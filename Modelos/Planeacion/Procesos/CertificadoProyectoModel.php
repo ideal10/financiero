@@ -11,40 +11,27 @@
         public function insertDatos($arrData){
             $this->arrData = $arrData;
             $intIdSolicitud = $this->arrData['id'];
-            $intPdt = $this->arrData['pdt_id'];
             $intValor = $this->arrData['total'];
-            $arrProyecto = $this->arrData['proyecto'];
-            $strObservaciones = $this->arrData['objeto'];
-            $strObjeto = $arrProyecto['objeto'];
-            $strBpin = $arrProyecto['bpin'];
-            $strSeccion = $arrProyecto['seccion'];
-            $strDependencia = $arrProyecto['dependencia'];
-            $intVigencia = $arrProyecto['vigencia'];
+            $strObjeto = $this->arrData['objeto'];
             $strFecha = $this->arrData['fecha_certificado'];
+            $intVigencia = getVigenciaActual();
 
-            $sql = "SELECT * FROM contrasolicitudproyecto WHERE solicitud_id = $intIdSolicitud AND estado = 'CE' AND vigencia = $intVigencia";
+            $sql = "SELECT * FROM contrasolicitudproyecto WHERE solicitud_id = $intIdSolicitud AND estado = 'CE'";
             $request = $this->select($sql);
             $return = "";
             if(empty($request)){
 
-                $sql = "INSERT INTO contrasolicitudproyecto(codsolicitud,codproyecto,vigencia,estado,
-                fecha,val_actividad,apor_municipio,observaciones,descripcion,solicitud_id,pdt_id,consecutivo,seccion,dependencia)
-                VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+                $sql = "INSERT INTO contrasolicitudproyecto(estado,fecha,val_actividad,apor_municipio,descripcion,solicitud_id,consecutivo,vigencia)
+                VALUES(?,?,?,?,?,?,?,?)";
                 $data = [ 
-                    $strBpin, 
-                    $strBpin, 
-                    $intVigencia, 
                     "CE", 
                     $strFecha,
                     $intValor,
                     $intValor,
-                    $strObservaciones,
                     $strObjeto,
                     $intIdSolicitud,
-                    $intPdt,
                     getConsecutivoVigencia("contrasolicitudproyecto",'consecutivo'),
-                    $strSeccion,
-                    $strDependencia
+                    $intVigencia,
                 ];
 
                 $this->intConsecutivo = $this->insert($sql,$data);
@@ -60,39 +47,25 @@
 
         private function insertDatosDet(){
             $arrDetalle = $this->arrData['detalle'];
-            $this->delete("DELETE FROM plan_certificado_indicadores WHERE cab_id = $this->intConsecutivo");
             $this->delete("DELETE FROM plan_certificado_metas WHERE cab_id = $this->intConsecutivo");
 
             foreach ($arrDetalle as $det) {
                 $indicadores = $det['indicadores_seleccionados'];
                 foreach ($indicadores as $indicador) {
                     $metas = $indicador['metas_seleccionadas'];
+                    $producto = substr($indicador['codigo'],0,7);
                     foreach ($metas as $meta) {
-                        $sql = "INSERT INTO plan_certificado_metas(cab_id,codigo,producto,indicador,periodo,cantidad) VALUES(?,?,?,?,?,?)";
+                        $sql = "INSERT INTO plan_certificado_metas(cab_id,codigo,producto,indicador,periodo,cantidad,banco_proyecto_id) VALUES(?,?,?,?,?,?,?)";
                         $data = [
                             $this->intConsecutivo,
                             $meta['codigo'],
-                            $det['codigo_producto'],
+                            $producto,
                             $indicador['codigo'],
                             $meta['periodo'],
-                            $meta['cantidad']
+                            $meta['cantidad'],
+                            $meta['proyecto_id']
                         ];
-
                         $this->insert($sql,$data);
-                        $fuentes = $meta['fuentes_seleccionadas'];
-                        foreach ($fuentes as $fuente) {
-                            $sql = "INSERT INTO plan_certificado_indicadores(cab_id,producto,indicador,fuente,valor,meta) VALUES(?,?,?,?,?,?)";
-                            $data = [
-                                $this->intConsecutivo,
-                                $det['codigo_producto'],
-                                $indicador['codigo'],
-                                $fuente['codigo'],
-                                $fuente['valor'],
-                                $meta['codigo']
-                            ];
-                            $this->insert($sql,$data);
-                        }
-                        
                     }
                 }
             }
@@ -100,60 +73,27 @@
 
         public function updateDatos($id,$arrData){
             $this->arrData = $arrData;
-            $intIdSolicitud = $this->arrData['id'];
-            $intPdt = $this->arrData['pdt_id'];
             $intValor = $this->arrData['total'];
-            $strObservaciones = $this->arrData['objeto'];
-            $strObjeto = $this->arrData['proyecto']['objeto'];
-            $strBpin = $this->arrData['proyecto']['bpin'];
-            $intVigencia = $this->arrData['proyecto']['vigencia'];
+            $strObjeto = $this->arrData['objeto'];
             $strFecha = $this->arrData['fecha_certificado'];
+            $intVigencia = date_format(date_create($strFecha),"Y");
 
             $sql = "SELECT * FROM contrasolicitudproyecto WHERE consecutivo != $id AND estado = 'CE' AND vigencia = $intVigencia";
-
             $request = $this->select($sql);
-            $sql = "UPDATE  contrasolicitudproyecto SET codsolicitud=?,codproyecto=?,vigencia=?,estado=?,
-            fecha=?,val_actividad=?,apor_municipio=?,observaciones=?,descripcion=?,solicitud_id=?,pdt_id=?
+
+            $sql = "UPDATE  contrasolicitudproyecto SET estado=?,fecha=?,val_actividad=?,apor_municipio=?,descripcion=?
             WHERE consecutivo = $id AND vigencia = $intVigencia";
-            $data = [ 
-                $strBpin, 
-                $strBpin, 
-                $intVigencia, 
-                "CE", 
-                $strFecha,
-                $intValor,
-                $intValor,
-                $strObservaciones,
-                $strObjeto,
-                $intIdSolicitud,
-                $intPdt
-            ];
+            $data = [  "CE", $strFecha, $intValor, $intValor, $strObjeto];
             $request = $this->update($sql,$data);
             return $request;
         }
 
-        public function selectSolicitudes($intPaginas,$intPaginaNow,$intCodigo,$strSearch,$intPdt="",$strSector="",$strPrograma=""){
+        public function selectSolicitudes($intPaginas,$intPaginaNow,$intCodigo,$strSearch){
             $limit ="";
             $intInicio = ($intPaginaNow-1)*$intPaginas;
 
             if($intPaginas != 0){
                 $limit = " LIMIT $intInicio,$intPaginas";
-            }
-
-            if($intCodigo != ""){
-                $intCodigo =" AND cab.id = '$intCodigo'";
-            }
-
-            if($intPdt != ""){
-                $intPdt =" AND cab.pdt_id = '$intPdt'";
-            }
-
-            if($strSector!=""){
-                $strSector = " AND cab.sector = '$strSector'";
-            }
-
-            if($strPrograma!=""){
-                $strPrograma = " AND cab.programa = '$strPrograma'";
             }
 
             $sql = "SELECT 
@@ -163,112 +103,21 @@
             DATE_FORMAT(cab.fecha_vencimiento,'%d/%m/%Y') as fecha_vencimiento,
             cab.estado,
             ar.nombrearea as solicita,
-            cab.total,
-            se.nombre as nombre_sector,
-            pro.nombre as nombre_programa,
-            cab.pdt_id,
-            cab.sector,
-            cab.programa
+            cab.total
             FROM plan_solicitud_proyectos_cab cab
             LEFT JOIN planacareas ar ON ar.codarea = cab.solicita
-            INNER JOIN ccpetsectores se ON cab.sector = se.codigo
-            INNER JOIN ccpetprogramas pro ON cab.programa = pro.codigo
-            WHERE (ar.nombrearea LIKE '$strSearch%' OR cab.objeto LIKE '$strSearch%')
-            AND cab.estado = 'S' $intCodigo $intPdt $strPrograma $strSector
+            WHERE cab.id LIKE '$intCodigo%' AND (ar.nombrearea LIKE '$strSearch%' OR cab.objeto LIKE '$strSearch%')
+            AND cab.estado = 'S'
             ORDER BY cab.id DESC $limit";
 
             $sqlTotal = "SELECT count(*) as total
             FROM plan_solicitud_proyectos_cab cab
             LEFT JOIN planacareas ar ON ar.codarea = cab.solicita
-            WHERE (ar.nombrearea LIKE '$strSearch%' OR cab.objeto LIKE '$strSearch%')
-            AND cab.estado = 'S' $intCodigo $intPdt
+            WHERE cab.id LIKE '$intCodigo%' AND (ar.nombrearea LIKE '$strSearch%' OR cab.objeto LIKE '$strSearch%')
+            AND cab.estado = 'S'
             ORDER BY cab.id DESC";
 
-            $vigencia = getVigenciaActual();
             $request = $this->select_all($sql);
-            $version = getVersionFuentesCcpet();
-            foreach ($request as &$cab) {
-                $pdt = $cab['pdt_id'];
-                $id = $cab['id'];
-                $sector = $cab['sector'];
-                $programa = $cab['programa'];
-
-                $sql = "SELECT 
-                det.producto as codigo_producto,
-                ind.producto as nombre_producto,
-                det.valor,
-                det.sector,
-                det.programa
-                FROM plan_solicitud_proyectos_det det 
-                INNER JOIN ccpetproductos ind ON det.producto = ind.cod_producto
-                WHERE det.solicitud_id = $id GROUP BY det.producto";
-
-                $arrDetalle = $this->select_all($sql);
-                $arrProyectos = [];
-                foreach ($arrDetalle as &$det) {
-
-                    $producto = $det['codigo_producto'];
-
-                    $sql = "SELECT det.indicador as codigo,
-                    pro.indicador_producto as nombre,
-                    pro.unidad_medida as unidad,
-                    cab.id,
-                    cab.bpin,
-                    cab.objeto,
-                    cab.seccion,
-                    cab.dependencia,
-                    sec.nombre as nombre_seccion,
-                    dep.nombre as nombre_dependencia,
-                    ins.vigencia
-                    FROM plan_banco_proyectos_det det
-                    INNER JOIN plan_banco_proyectos cab ON cab.id = det.banco_proyecto_id
-                    INNER JOIN plan_inscripcion_proyectos ins ON ins.banco_proyecto_id = cab.id
-                    INNER JOIN ccpetproductos pro ON pro.codigo_indicador = det.indicador
-                    LEFT JOIN pptouniejecu sec ON sec.id_cc = cab.seccion
-                    LEFT JOIN pptoseccion_presupuestal dep ON dep.id_seccion_presupuestal = cab.dependencia AND YEAR(cab.fecha_registro) = dep.vigencia
-                    WHERE cab.pdt_id = $pdt AND SUBSTR(det.indicador,1,7) = '$producto' AND ins.estado = 'S' AND ins.vigencia = $vigencia
-                    GROUP BY det.indicador,cab.bpin,cab.seccion,cab.dependencia";
-
-                    $arrIndicadores = $this->select_all($sql);
-                    $arrProyectos = $this->getProyectosRelacionados($arrProyectos,$arrIndicadores);
-
-                    foreach ($arrIndicadores as &$indicador) {
-                        $idProyecto = $indicador['id'];
-                        $sqlMetas = "SELECT met.codigo,met.nombre,met.cuatrenio,met.indicador
-                        FROM plan_indicativo_cab cab
-                        INNER JOIN  plan_indicativo_det_metas met ON met.plan_id = cab.id
-                        WHERE cab.sector = '$sector' AND cab.programa = '$programa' AND cab.pdt_id = $pdt 
-                        AND cab.estado = 'S' AND met.indicador='{$indicador['codigo']}'";
-
-                        $sqlActividades = "SELECT det.descripcion 
-                        FROM plan_banco_proyectos_det_actividades det
-                        WHERE det.banco_proyecto_id = '$idProyecto' AND det.indicador = '{$indicador['codigo']}'";
-
-                        $arrMetas = $this->select_all($sqlMetas);
-                        $arrMetas = $this->getMetasVigentes($arrMetas,$indicador,$idProyecto,$version);
-                        
-                        $indicador['actividades'] = $this->select_all($sqlActividades);
-                        $indicador['metas'] = $arrMetas;
-                        $indicador['metas_seleccionadas'] = [];
-                        $indicador['valor_producto'] = $det['valor'];
-                    }
-
-                    $sql = "SELECT * FROM plan_solicitud_proyectos_det_actividades 
-                    WHERE solicitud_id = $id AND producto = '$producto'";
-
-                    $det['actividades'] = $this->select_all($sql);
-                    $det['valor_total'] = 0;
-                    $det['indicadores'] = $arrIndicadores;
-                    $det['indicadores_seleccionados'] = [];
-                    $det['indicador'] = ["codigo"=>"","nombre"=>"","unidad"=>"","cantidad"=>0,"codigo_fuente"=>"","nombre_fuente"=>"","bpin"=>"","fuentes"=>[]];
-                    $det['fuente'] = ["codigo"=>"","nombre"=>"","valor"=>0];
-                    $det['vigencia'] = $this->intVigencia;
-                }
-                $cab['proyectos'] = $arrProyectos;
-                $cab['proyecto'] = ['id'=>"",'bpin'=>"",'nombre'=>""];
-                $cab['detalle'] = $arrDetalle;
-            }
-
             $totalRecords = $this->select($sqlTotal)['total'];
 
             $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
@@ -283,146 +132,140 @@
             return $arrResponse;
         }
 
-        public function selectSolicitud($intSolicitud){
-            $vigencia = getVigenciaActual();
-            $sql = "SELECT 
-            cab.id,
-            cab.objeto,
-            DATE_FORMAT(cab.fecha_solicitud,'%d/%m/%Y') as fecha_solicitud,
-            DATE_FORMAT(cab.fecha_vencimiento,'%d/%m/%Y') as fecha_vencimiento,
-            cab.estado,
-            ar.nombrearea as solicita,
-            cab.total,
-            se.nombre as nombre_sector,
-            pro.nombre as nombre_programa,
-            cab.pdt_id,
-            cab.sector,
-            cab.programa,
-            pdt.nombre_pdt as nombre_plan,
-            CONCAT(pg.vigencia_inicial, ' - ', pg.vigencia_final) AS periodo
+        public function selectSolicitud(int $intConsecutivo){
+            $this->intConsecutivo = $intConsecutivo;
+            $sql = "SELECT cab.*,
+            DATE_FORMAT(cab.fecha_solicitud,'%d/%m/%Y') as fecha_solicitud_formato,
+            DATE_FORMAT(cab.fecha_vencimiento,'%d/%m/%Y') as fecha_vencimiento_formato,
+            ar.nombrearea as nombre_solicita
             FROM plan_solicitud_proyectos_cab cab
-            LEFT JOIN planacareas ar ON ar.codarea = cab.solicita
-            INNER JOIN plan_pdt pdt ON cab.pdt_id = pdt.id
-            INNER JOIN para_periodos_gobierno AS pg ON pdt.periodo_gobierno_id = pg.id 
-            INNER JOIN ccpetsectores se ON cab.sector = se.codigo
-            INNER JOIN ccpetprogramas pro ON cab.programa = pro.codigo
-            WHERE cab.id = $intSolicitud";
-
+            INNER JOIN planacareas ar ON cab.solicita = ar.codarea
+            WHERE cab.id = $this->intConsecutivo";
             $request = $this->select($sql);
-            $sector = $request['sector'];
-            $programa = $request['programa'];
-            $pdt = $request['pdt_id'];
-            $id = $request['id'];
+            $arrDetalle = [];
+            if(!empty($request)){
+                $sql = "SELECT * FROM plan_solicitud_proyectos_det 
+                WHERE solicitud_id = $this->intConsecutivo GROUP BY banco_proyecto_id ORDER BY id";
 
+                $proyectos = $this->select_all($sql);
+                foreach ($proyectos as $proyecto) {
+                    $totalProyecto = 0;
+                    $arrProyecto = HelperPaginacion::bancoProyectos(1,1,"","","",$proyecto['banco_proyecto_id'])['data'][0];
+                    $arrProyecto = [
+                        "id"=>$arrProyecto['id'],
+                        "bpin"=>$arrProyecto['bpin'],
+                        "objeto"=>$arrProyecto['objeto'],
+                        "dependencia"=>["codigo"=>$arrProyecto['dependencia'],"nombre"=>$arrProyecto['nombre_dependencia']],
+                        "indicadores_seleccionados"=>[],
+                        "sector"=>["codigo"=>$arrProyecto['sector'],"nombre"=>$arrProyecto['nombre_sector']],
+                        "programa"=>["codigo"=>$arrProyecto['programa'],"nombre"=>$arrProyecto['nombre_programa']],
+                        "total_programado"=>$arrProyecto['total_programado'],
+                        "vigencia"=>$arrProyecto['vigencia']
+                    ];
 
-            $sql = "SELECT li.nombre,li.id
-            FROM plan_indicativo_det_lineas cab 
-            INNER JOIN plan_indicativo_cab ind ON cab.plan_id = ind.id
-            INNER JOIN plan_eje_estrategico li ON cab.linea_id = li.id
-            WHERE ind.sector = '$sector' AND ind.programa = '$programa' AND ind.estado = 'S'";
-            $lineas = $this->select_all($sql);
-            $arrLineas = [];
-            foreach ($lineas as &$linea) {
-                array_push($arrLineas,$linea['id']."-".$linea['nombre']);
-            }
+                    $sql = "SELECT * FROM plan_solicitud_proyectos_det 
+                    WHERE solicitud_id = $this->intConsecutivo AND banco_proyecto_id = '$proyecto[banco_proyecto_id]' GROUP BY indicador ORDER BY id";
+                    $indicadores = $this->select_all($sql);
+                    $arrIndicadores = [];
+                    foreach ($indicadores as $indicador) {
+                        $arrActividades = [];
+                        $sql = "SELECT descripcion, indicador, banco_proyecto_id as proyecto_id 
+                        FROM plan_solicitud_proyectos_det_actividades 
+                        WHERE solicitud_id = $this->intConsecutivo AND indicador = '$indicador[indicador]' 
+                        AND banco_proyecto_id = '$proyecto[banco_proyecto_id]' ORDER BY id";
+                        $actividades = $this->select_all($sql);
+                        foreach ($actividades as $ac) { $arrActividades[] = $ac;}
 
-            $request['lineas'] = implode(",",$arrLineas);
+                        $arrIndicador = HelperPaginacion::bancoProyectoIndicadores($proyecto['banco_proyecto_id'],1,1,$indicador['indicador'])['data'][0];
+                        $arrIndicador = [
+                            'proyecto_id'=>$proyecto['banco_proyecto_id'],
+                            'codigo'=>$arrIndicador['codigo'],
+                            'nombre'=>$arrIndicador['nombre'],
+                            'unidad'=>$arrIndicador['unidad_medida'],
+                            'metas_seleccionadas'=>[],
+                            'actividades'=>$arrActividades,
+                        ];
 
-            $sql = "SELECT 
-            det.producto as codigo_producto,
-            ind.producto as nombre_producto,
-            det.valor,
-            det.sector,
-            det.programa
-            FROM plan_solicitud_proyectos_det det 
-            INNER JOIN ccpetproductos ind ON det.producto = ind.cod_producto
-            WHERE det.solicitud_id = $id GROUP BY det.producto";
+                        $sql = "SELECT * FROM plan_solicitud_proyectos_det 
+                        WHERE solicitud_id = $this->intConsecutivo AND banco_proyecto_id = '$proyecto[banco_proyecto_id]' 
+                        AND indicador = '$indicador[indicador]' GROUP BY meta ORDER BY id";
 
-            $version = getVersionFuentesCcpet();
-            $arrDetalle = $this->select_all($sql);
-            $arrProyectos = [];
-            foreach ($arrDetalle as &$det) {
+                        $metas = $this->select_all($sql);
+                        $arrMetas = [];
+                        foreach ($metas as $meta) {
+                            $totalFuente = 0;
+                            $arrMeta = HelperPaginacion::bancoProyectoMetas($proyecto['banco_proyecto_id'],$indicador['indicador'],1,1,$meta['meta'])['data'][0];
+                            $arrMeta = [
+                                "indicador"=>$indicador['indicador'],
+                                "proyecto_id"=>$proyecto['banco_proyecto_id'],
+                                "codigo"=>$meta['meta'],
+                                "nombre"=>$arrMeta['nombre'],
+                                "cantidad_programada"=>$arrMeta['cantidad_programada'],
+                                "periodo"=>$arrMeta['periodo'],
+                                "cantidad"=>0,
+                                "fuentes_seleccionadas"=>[],
+                            ];
 
-                $producto = $det['codigo_producto'];
-                $sql = "SELECT det.indicador as codigo,
-                pro.indicador_producto as nombre,
-                pro.unidad_medida as unidad,
-                cab.id,
-                cab.bpin,
-                cab.objeto,
-                cab.seccion,
-                cab.dependencia,
-                ar.nombrearea as responsable,
-                sec.nombre as nombre_seccion,
-                dep.nombre as nombre_dependencia,
-                DATE_FORMAT(ins.fecha,'%Y') as vigencia
-                FROM plan_banco_proyectos_det det
-                INNER JOIN plan_banco_proyectos cab ON cab.id = det.banco_proyecto_id
-                LEFT JOIN planacareas ar ON ar.codarea = cab.responsable
-                INNER JOIN plan_inscripcion_proyectos ins ON ins.banco_proyecto_id = cab.id
-                INNER JOIN ccpetproductos pro ON pro.codigo_indicador = det.indicador
-                LEFT JOIN pptouniejecu sec ON sec.id_cc = cab.seccion
-                LEFT JOIN pptoseccion_presupuestal dep ON dep.id_seccion_presupuestal = cab.dependencia AND YEAR(cab.fecha_registro) = dep.vigencia
-                WHERE cab.pdt_id = $pdt AND SUBSTR(det.indicador,1,7) = '$producto' AND ins.estado = 'S' AND ins.vigencia = $vigencia
-                GROUP BY det.indicador,cab.bpin,cab.seccion,cab.dependencia";
+                            $sql = "SELECT * FROM plan_solicitud_proyectos_det 
+                            WHERE solicitud_id = $this->intConsecutivo AND banco_proyecto_id = '$proyecto[banco_proyecto_id]' 
+                            AND indicador = '$indicador[indicador]' AND meta = '$meta[meta]'
+                            GROUP BY fuente ORDER BY id";
+                            $fuentes = $this->select_all($sql);
+                            $arrFuentes = [];
 
-                $arrIndicadores = $this->select_all($sql);
-                $arrProyectos = $this->getProyectosRelacionados($arrProyectos,$arrIndicadores);
-
-                foreach ($arrIndicadores as &$indicador) {
-
-                    $idProyecto = $indicador['id'];
-                    $sqlMetas = "SELECT met.codigo,met.nombre,met.cuatrenio,met.indicador
-                    FROM plan_indicativo_cab cab
-                    INNER JOIN  plan_indicativo_det_metas met ON met.plan_id = cab.id
-                    WHERE cab.sector = '$sector' AND cab.programa = '$programa' AND cab.pdt_id = $pdt 
-                    AND cab.estado = 'S' AND met.indicador='{$indicador['codigo']}'";
-
-                    $sqlActividades = "SELECT det.descripcion 
-                    FROM plan_banco_proyectos_det_actividades det
-                    WHERE det.banco_proyecto_id = '$idProyecto' AND det.indicador = '{$indicador['codigo']}'";
-
-                    $arrMetas = $this->select_all($sqlMetas);
-                    $arrMetas = $this->getMetasVigentes($arrMetas,$indicador,$idProyecto,$version);
+                            foreach ($fuentes as $fuente) {
+                                $arrFuente = HelperPaginacion::bancoProyectoFuentes($proyecto['banco_proyecto_id'],$indicador['indicador'],$meta['meta'],1,1,$fuente['fuente'])['data'][0];
+                                $saldo = HelperPresupuesto::getEstadoRubro([
+                                    "tipo_presupuesto" => 3,
+                                    "bpin" => $arrProyecto['bpin'],
+                                    "dependencia" => $arrProyecto['dependencia']['codigo'],
+                                    "indicador"=>$indicador['indicador'],
+                                    "vigencia" => getVigenciaActual(),
+                                    "medio_pago"=>$fuente['medio_pago'],
+                                    "vig_gasto"=>1,
+                                    "fuente"=>$fuente['fuente'],
+                                    "meta"=>$meta['meta'],
+                                ])['saldo'];
+                                
+                                $arrFuente = [
+                                    "indicador"=>$indicador['indicador'],
+                                    "proyecto_id"=>$proyecto['banco_proyecto_id'],
+                                    "codigo"=>$fuente['fuente'],
+                                    "nombre"=>$arrFuente['nombre'],
+                                    "valor"=>$fuente['valor'],
+                                    "saldo"=>$saldo,
+                                    "medio_pago"=>$fuente['medio_pago'],
+                                ];
+                                $totalFuente+=$fuente['valor'];
+                                $totalProyecto +=$fuente['valor'];
+                                $arrFuentes[] = $arrFuente;
+                            }
+                            $porcentaje = $totalFuente/$arrProyecto['total_programado'];
+                            $arrMeta['cantidad'] = round($porcentaje*$arrMeta['cantidad_programada'],2);
+                            $arrMeta['fuentes_seleccionadas'] = $arrFuentes;
+                            $arrMeta['total_fuentes'] = $totalFuente;
+                            $arrMetas[] = $arrMeta;
+                        }
+                        $arrIndicador['metas_seleccionadas'] = $arrMetas;
+                        $arrIndicadores[] = $arrIndicador;
+                    }
                     
-                    $indicador['actividades'] = $this->select_all($sqlActividades);
-                    $indicador['metas'] = $arrMetas;
-                    $indicador['metas_seleccionadas'] = [];
+                    $arrProyecto['indicadores_seleccionados'] = $arrIndicadores;
+                    $arrProyecto['total_proyecto'] = $totalProyecto;
+                    $arrDetalle[] = $arrProyecto;
                 }
-
-                $sql = "SELECT * FROM plan_solicitud_proyectos_det_actividades 
-                WHERE solicitud_id = $id AND producto = '$producto'";
-
-                $det['actividades'] = $this->select_all($sql);
-                $det['valor_total'] = 0;
-                $det['indicadores'] = $arrIndicadores;
-                $det['indicadores_seleccionados'] = [];
-                $det['indicador'] = ["codigo"=>"","nombre"=>"","unidad"=>"","cantidad"=>0,"codigo_fuente"=>"","nombre_fuente"=>"","bpin"=>"","fuentes"=>[]];
-                $det['fuente'] = ["codigo"=>"","nombre"=>"","valor"=>0];
-                $det['vigencia'] = $this->intVigencia;
+                $request['detalle'] = $arrDetalle;
             }
-
-            $request['proyectos'] = $arrProyectos;
-            $request['proyecto'] = ['id'=>"",'bpin'=>"",'nombre'=>""];
-            $request['detalle'] = $arrDetalle;
             return $request;
         }
         
-        public function selectBuscar($intPaginas,$intPaginaNow,$intCodigo,$strSector="",$strPrograma="",$strBuscar){
+        public function selectBuscar($intPaginas,$intPaginaNow,$intCodigo){
             $vigencia = getVigenciaActual();
             $limit ="";
             $intInicio = ($intPaginaNow-1)*$intPaginas;
 
             if($intPaginas != 0){
                 $limit = " LIMIT $intInicio,$intPaginas";
-            }
-
-            if($strSector!=""){
-                $strSector = " AND sol.sector = '$strSector'";
-            }
-
-            if($strPrograma!=""){
-                $strPrograma = " AND sol.programa = '$strPrograma'";
             }
 
             if($intCodigo !=""){
@@ -432,35 +275,25 @@
             $sql = "SELECT 
             cab.codigo as id,
             cab.consecutivo,
-            cab.observaciones as objeto,
+            cab.descripcion as objeto,
             DATE_FORMAT(cab.fecha,'%d/%m/%Y') as fecha,
             cab.estado,
-            cab.codproyecto as bpin,
             cab.descripcion as nombre_proyecto,
             cab.vigencia,
             ar.nombrearea as responsable,
             sol.total,
-            se.nombre as nombre_sector,
-            pro.nombre as nombre_programa,
-            sol.pdt_id,
-            sol.id as solicitud,
-            sol.sector,
-            sol.programa
+            sol.id as solicitud
             FROM contrasolicitudproyecto cab
             INNER JOIN  plan_solicitud_proyectos_cab sol ON sol.id = cab.solicitud_id
             LEFT JOIN planacareas ar ON ar.codarea = sol.solicita
-            INNER JOIN ccpetsectores se ON sol.sector = se.codigo
-            INNER JOIN ccpetprogramas pro ON sol.programa = pro.codigo
-            WHERE cab.codproyecto LIKE '$strBuscar%' AND cab.vigencia = '$vigencia' $intCodigo $strPrograma $strSector
+            WHERE cab.vigencia = '$vigencia'
             ORDER BY cab.consecutivo DESC $limit";
 
             $sqlTotal = "SELECT count(*) as total
             FROM contrasolicitudproyecto cab
             INNER JOIN  plan_solicitud_proyectos_cab sol ON sol.id = cab.solicitud_id
             LEFT JOIN planacareas ar ON ar.codarea = sol.solicita
-            INNER JOIN ccpetsectores se ON sol.sector = se.codigo
-            INNER JOIN ccpetprogramas pro ON sol.programa = pro.codigo
-            WHERE cab.codproyecto LIKE '$strBuscar%' AND cab.vigencia = '$vigencia' $intCodigo $strPrograma $strSector";
+            WHERE cab.vigencia = '$vigencia'";
 
             $request = $this->select_all($sql);
             $totalRecords = $this->select($sqlTotal)['total'];
@@ -484,88 +317,39 @@
             $sql = "SELECT fecha,
             DATE_FORMAT(fecha,'%d/%m/%Y') as fecha_formato,
             solicitud_id, 
-            pdt_id,
             consecutivo, 
-            codproyecto as bpin,
             vigencia,
-            observaciones as objeto,
+            descripcion as objeto,
             estado,
-            seccion,
-            dependencia,
             codigo
             FROM contrasolicitudproyecto 
             WHERE consecutivo = $this->intConsecutivo AND vigencia = '$vigencia'";
 
             $request = $this->select($sql);
             if(!empty($request)){
-                
-                $strBpin = $request['bpin'];
-                $strDependencia = $request['dependencia'];
-                $strSeccion = $request['seccion'];
-                $intVigencia = $request['vigencia'];
-                $intId = $request['codigo'];
-                $arrIndicadoresSeleccionados = $this->select_all("SELECT * FROM plan_certificado_indicadores WHERE cab_id = $intId");
-                $arrColumnIndicadores = array_flip(array_column($arrIndicadoresSeleccionados,"indicador"));
-                $arrColumnMetas = array_flip(array_column($arrIndicadoresSeleccionados,"meta"));
-
-                $arrMetasVigentes = $this->select_all("SELECT * FROM plan_certificado_metas WHERE cab_id = $intId");
-
+                $intCodigo = $request['codigo'];
                 $arrSolicitud = $this->selectSolicitud($request['solicitud_id']);
-                $arrSolicitud['proyecto'] = array_values(array_filter($arrSolicitud['proyectos'],function($e)use($strDependencia,$strSeccion,$strBpin,$intVigencia){
-                    return $e['bpin'] == $strBpin && $intVigencia == $e['vigencia'] && $e['seccion']==$strSeccion && $e['dependencia'] == $strDependencia;
-                }))[0];
-
                 $arrDetalle = $arrSolicitud['detalle'];
-                foreach ($arrDetalle as &$producto) {
-                    $indicadores = $producto['indicadores'];
-                    $arrIndicadores = [];
-
-                    foreach ($indicadores as $indicador) {
-                        $metas = $indicador['metas'];
-                        $arrMetas = [];
-                        if(isset($arrColumnIndicadores[$indicador['codigo']]) && $indicador['seccion'] == $strSeccion 
-                        && $indicador['dependencia']==$strDependencia && $indicador['bpin'] == $strBpin){
-                            foreach ($metas as $meta) {
-                                $fuentes = $meta['fuentes'];
-                                if(isset($arrColumnMetas[$meta['codigo']])){
-                                    $arrFuentes = [];
-                                    $totalFuentes = 0;
-                                    foreach ($fuentes as &$fuente) {
-                                        $fuenteSeleccionada = array_values(array_filter($arrIndicadoresSeleccionados,function($e) use($indicador,$fuente,$meta){
-                                            return $fuente['codigo'] == $e['fuente'] && $indicador['codigo'] == $e['indicador'] && $meta['codigo'] == $e['meta'];
-                                        }));
-            
-                                        if(!empty($fuenteSeleccionada)){
-                                            $fuenteSeleccionada = $fuenteSeleccionada[0];
-                                            $fuente['valor_programado'] = $fuente['valor'];
-                                            $fuente['valor'] = $fuenteSeleccionada['valor'];
-                                            $fuente['bpin'] = $arrSolicitud['proyecto']['bpin'];
-                                            $fuente['dependencia'] = $indicador['dependencia'];
-                                            $totalFuentes+=$fuente['valor'];
-                                            array_push($arrFuentes,$fuente);
-                                        }
-                                    }
-    
-        
-                                    $metaSeleccionada = array_values(array_filter($arrMetasVigentes,function($e) use($indicador,$meta){
-                                        return $meta['codigo']== $e['codigo']  && $meta['periodo'] == $e['periodo']
-                                        && $indicador['codigo'] == $e['indicador'];
-                                    }));
-        
-                                    if(!empty($metaSeleccionada)){
-                                        $meta['cantidad'] = $metaSeleccionada[0]['cantidad'];
-                                        $meta['fuentes_seleccionadas'] = $arrFuentes;
-                                        $meta['total_fuentes'] = $totalFuentes;
-                                        array_push($arrMetas,$meta);
-                                    }
-                                }
-                            }
-                            $indicador['metas_seleccionadas'] = $arrMetas;
-                            array_push($arrIndicadores,$indicador);
+                foreach ($arrDetalle as &$proyecto) {
+                    $indicadores = $proyecto['indicadores_seleccionados'];
+                    foreach ($indicadores as &$indicador) {
+                        $metas = $indicador['metas_seleccionadas'];
+                        foreach ($metas as &$meta) {
+                            $sql = "SELECT cantidad 
+                            FROM plan_certificado_metas
+                            WHERE codigo = '$meta[codigo]' 
+                            AND cab_id = $intCodigo 
+                            AND indicador = '$indicador[codigo]' 
+                            AND periodo = $meta[periodo]
+                            AND banco_proyecto_id = $proyecto[id]";
+                            $cantidad = $this->select($sql)['cantidad'];
+                            $meta['cantidad'] = $cantidad;
                         }
+                        $indicador['metas_seleccionadas'] = $metas;
                     }
-                    $producto['indicadores_seleccionados'] = $arrIndicadores;
+                    $proyecto['indicadores_seleccionados'] = $indicadores;
                 }
+                
                 $arrSolicitud['detalle'] = $arrDetalle;
                 $arrSolicitud['objeto'] = $request['objeto'];
                 $request['solicitud'] = $arrSolicitud;
@@ -581,37 +365,44 @@
             $arrDetalle = $arrData['solicitud']['detalle'];
             $flag = false;
             $return ="";
-
             foreach ($arrDetalle as $det) {
                 $indicadores = $det['indicadores_seleccionados'];
                 foreach ($indicadores as $indicador) {
-                    $fuentes = $indicador['fuentes_seleccionadas'];
-                    foreach ($fuentes as $fuente) {
-                        $bpin = $fuente['bpin'];
-                        $codigoFuente = $fuente['codigo'];
-                        $dependencia = $fuente['dependencia'];
-                        $vigencia = $arrProyecto['vigencia'];
-                        $indicadorProducto = $fuente['indicador'];
-
-                        $sql = "SELECT *
-                        FROM ccpetcdp_detalle 
-                        WHERE bpim = '$bpin' AND fuente = '$codigoFuente' 
-                        AND indicador_producto = '$indicador' AND vigencia = '$vigencia' 
-                        AND codigo_vigenciag LIKE '1' AND medio_pago = 'CSF' 
-                        AND tipo_mov = '201' AND seccion_presupuestal LIKE '$dependencia'";
-
-                        $request = $this->select($sql);
-                        if(!empty($request)){
-                            $flag = true;
-                            $return ="existe";
+                    $metas = $indicador['metas_seleccionadas'];
+                    foreach ($metas as $meta) {
+                        $fuentes = $indicador['fuentes_seleccionadas'];
+                        foreach ($fuentes as $fuente) {
+                            $bpin = $det['bpin'];
+                            $dependencia = $det['dependencia']['codigo'];
+                            $codigoFuente = $fuente['codigo'];
+                            $vigencia = $det['vigencia'];
+                            $indicadorProducto = $fuente['indicador'];
+                            $meta = $meta['codigo'];
+                            $medioPago = $fuente['medio_pago'];
+    
+                            $sql = "SELECT *
+                            FROM ccpetcdp_detalle 
+                            WHERE bpim = '$bpin' AND fuente = '$codigoFuente' 
+                            AND indicador_producto = '$indicador' AND vigencia = '$vigencia' 
+                            AND codigo_vigenciag = '1' AND medio_pago = '$medioPago' 
+                            AND tipo_mov = '201' AND seccion_presupuestal = '$dependencia' AND meta = '$meta'";
+    
+                            $request = $this->select($sql);
+                            if(!empty($request)){
+                                $flag = true;
+                                $return ="existe";
+                                break;
+                            }
+                        }
+                        if($flag){
                             break;
                         }
                     }
+
                     if($flag){
                         break;
                     }
                 }
-
                 if($flag){
                     break;
                 }
@@ -627,74 +418,48 @@
             return $return;
         }
 
-        private function getMetasVigentes($data,$indicador,$idProyecto,$version){
-            $arrMetas = [];
-            $vigencia = $indicador['vigencia'];
+        public function selectTempProyectos(){
+            echo "inicio";
+            $sql = "SELECT ban.*,pro.descripcion, pro.codigo,pro.solicitud_id
+            FROM contrasolicitudproyecto pro
+            INNER JOIN plan_banco_proyectos ban ON ban.bpin = pro.codproyecto";
+            $proyectos = $this->select_all($sql);
+            $arrData = [];
+            foreach ($proyectos as $pro) {
+                $sql = "SELECT me.codigo,me.producto,me.indicador,me.periodo,me.cantidad,ind.fuente,ind.valor 
+                FROM plan_certificado_indicadores ind
+                INNER JOIN plan_certificado_metas me ON me.codigo = ind.meta
+                WHERE ind.cab_id = $pro[codigo] GROUP BY me.codigo,me.producto,me.indicador,ind.fuente";
+                $metas = $this->select_all($sql);
 
-            foreach ($data as $e) {
-                $cuatrenio = json_decode($e['cuatrenio'],true);
-                foreach ($cuatrenio as $periodo) {
-                    if($periodo['periodo'] == $vigencia){
-                        $sqlFuentes = "SELECT det.fuente as codigo,f.nombre,det.valor,det.indicador,det.meta 
-                        FROM plan_banco_proyectos_det det
-                        INNER JOIN ccpet_fuentes_cuipo f ON f.codigo_fuente = det.fuente
-                        WHERE det.banco_proyecto_id = '$idProyecto' AND f.version = $version 
-                        AND det.indicador = '{$indicador['codigo']}' AND det.meta = '{$e['codigo']}'";
+                $sql = "SELECT ind.producto,ind.indicador,act.descripcion
+                FROM plan_certificado_indicadores ind
+                INNER JOIN plan_solicitud_proyectos_det_actividades act ON ind.producto = act.producto
+                WHERE ind.cab_id = $pro[codigo] AND act.solicitud_id = $pro[solicitud_id]";
+                $actividades = $this->select_all($sql);
 
-                        array_push($arrMetas,[
-                            "codigo"=>$e['codigo'],
-                            "nombre"=>$e['nombre'],
-                            "periodo"=>$periodo['periodo'],
-                            "cantidad_programada"=>$periodo['cantidad'],
-                            "cantidad"=>$periodo['cantidad'],
-                            "observaciones"=>$periodo['observaciones'],
-                            "indicador"=>$e['indicador'],
-                            "fuentes"=> $this->select_all($sqlFuentes),
-                            "fuentes_seleccionadas"=>[]
-                        ]);
-                        break;
-                    }
+                foreach ($metas as $met) {
+                    $sql = "UPDATE plan_solicitud_proyectos_det SET indicador=?,meta=?,fuente=?,banco_proyecto_id=?
+                    WHERE solicitud_id = $pro[solicitud_id] AND producto = '$met[producto]'";
+                    $this->update($sql,[$met['indicador'],$met['codigo'],$met['fuente'],$pro['id']]);
+
+                    $sql = "UPDATE plan_certificado_metas SET banco_proyecto_id=?
+                    WHERE cab_id = $pro[codigo] AND producto = '$met[producto]' AND indicador = '$met[indicador]'
+                    AND codigo = '$met[codigo]' AND periodo = $met[periodo]";
+                    $this->update($sql,[$pro['id']]);
                 }
-            }
-            return $arrMetas;
-        }
 
-        private function getProyectosRelacionados($proyectos,$data){
-            foreach ($data as $e) {
-                $proyecto = array_filter($proyectos,function($pro) use($e){
-                    return $e['bpin'] == $pro['bpin'] && $e['dependencia'] == $pro['dependencia']
-                    && $e['seccion'] == $pro['seccion'];
-                });
-
-                if(empty($proyecto)){
-                    $arrEstadoPtto = getPttoEstadoRubro([
-                        "tipo_presupuesto" => 3,
-                        "bpin" => $e['bpin'],
-                        "dependencia" => $e['dependencia'],
-                        "vigencia" => $e['vigencia'],
-                        "medio_pago"=>"CSF"
-                    ]);
-    
-                    $sql = "SELECT sum(valor) as total FROM plan_banco_proyectos_det WHERE banco_proyecto_id = {$e['id']}";
-                    $totalProgramado = $this->select($sql)['total'];
-    
-                    array_push($proyectos,[
-                        "id"=>$e['id'],
-                        "bpin"=>$e['bpin'],
-                        "objeto"=>$e['objeto'],
-                        "seccion"=>$e['seccion'],
-                        "dependencia"=>$e['dependencia'],
-                        "nombre_seccion"=>$e['nombre_seccion'],
-                        "nombre_dependencia"=>$e['nombre_dependencia'],
-                        "saldo"=>$arrEstadoPtto['saldo'],
-                        "vigencia" => $e['vigencia'],
-                        "total_programado" =>$totalProgramado,
-                        "responsable"=>$e['responsable']
-                    ]);
+                foreach ($actividades as $act) {
+                    $sql = "UPDATE plan_solicitud_proyectos_det_actividades SET indicador=?,banco_proyecto_id=?
+                    WHERE solicitud_id = $pro[solicitud_id] AND producto = '$act[producto]'";
+                    $this->update($sql,[$act['indicador'],$pro['id']]);
                 }
-            }
-            return $proyectos;
-        }
 
+                $pro['detalle'] = $metas;
+                $pro['actividades'] = $actividades;
+                array_push($arrData,$pro);
+            }
+            echo "finalizado";
+        }
     }
 ?>

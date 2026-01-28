@@ -1,12 +1,16 @@
-
 var app = new Vue({ 
 	el: '#myapp',
 	data() {
 		return {
 			isModalNoticia: false,
-            isLoading:false,
+			isLoading: true,
             objNoticia:{},
 		};
+	},
+	mounted(){
+		window.addEventListener("load", () => {
+		this.isLoading = false;
+		});
 	},
 	methods: {
 		async loadContentIntoModal(id) {

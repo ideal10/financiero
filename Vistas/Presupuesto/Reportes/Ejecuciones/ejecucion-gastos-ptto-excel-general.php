@@ -5,12 +5,12 @@
     $strSituacion = $_POST['situacion'] != "" ? $_POST['situacion'] : "Todo";
     $strFechaInicial = implode("/",array_reverse(explode("-",$_POST['fecha_inicial'])));
     $strFechaFinal = implode("/",array_reverse(explode("-",$_POST['fecha_final'])));
-    $arrData = json_decode($_POST['data'],true);
-    $arrSecciones = array_column(json_decode($_POST['secciones'],true),"seleccionado");
-    $arrDependencias = array_column(json_decode($_POST['dependencias'],true),"seleccionado");
-    $arrVigencias = array_column(json_decode($_POST['vigencia'],true),"seleccionado");
-    $arrTipos = array_column(json_decode($_POST['tipo_cuentas'],true),"seleccionado");
-    $arrClasificadores = array_column(json_decode($_POST['clasificadores'],true),"seleccionado");
+    $arrData = $data['data'];
+    $arrSecciones = array_column(json_decode($_POST['secciones_filtro'],true),"seleccionado");
+    $arrDependencias = array_column(json_decode($_POST['dependencias_filtro'],true),"seleccionado");
+    $arrVigencias = array_column(json_decode($_POST['vigencia_filtro'],true),"seleccionado");
+    $arrTipos = array_column(json_decode($_POST['tipo_cuentas_filtro'],true),"seleccionado");
+    $arrClasificadores = array_column(json_decode($_POST['clasificadores_filtro'],true),"seleccionado");
     
     $strSecciones = !empty($arrSecciones) ? implode(", ",$arrSecciones) : "Todo";
     $strDependencias = !empty($arrDependencias) ? implode(", ",$arrDependencias) : "Todo";

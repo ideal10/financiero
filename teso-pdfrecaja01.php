@@ -217,9 +217,42 @@ EOD;
 		$pdf->SetFillColor(255,255,255);
 	}
 	
-	$pdf->ln(20);
-	$pdf->cell(60);
-	$pdf->Cell(80,5,'RECIBIDO Y SELLO','T',0,'C');
+	$pdf->ln(25);
+	$sqlr = "SELECT funcionario,nomcargo FROM firmaspdf_det WHERE idfirmas='15' AND estado ='S' AND fecha < '" . $_POST['fecha'] . "' ORDER BY orden";
+	$res = mysqli_query($linkbd, $sqlr);
+	while ($row = mysqli_fetch_row($res)) {
+		$_POST['ppto'][] = $row[0];
+		$_POST['nomcargo'][] = $row[1];
+	}
+	for ($x = 0; $x < count($_POST['ppto']); $x++) {
+		$pdf->ln(14);
+		$v = $pdf->gety();
+		if ($v >= 251) {
+			$pdf->AddPage();
+			$pdf->ln(20);
+			$v = $pdf->gety();
+		}
+		$pdf->setFont('helvetica', 'B', 8);
+		if (($x % 2) == 0) {
+			if (isset ($_POST['ppto'][$x + 1])) {
+				$pdf->Line(17, $v, 107, $v);
+				$pdf->Line(112, $v, 202, $v);
+				$v2 = $pdf->gety();
+				$pdf->Cell(104, 4, '' . $_POST['ppto'][$x], 0, 1, 'C', false, 0, 0, false, 'T', 'C');
+				$pdf->Cell(104, 4, '' . $_POST['nomcargo'][$x], 0, 1, 'C', false, 0, 0, false, 'T', 'C');
+				$pdf->SetY($v2);
+				$pdf->Cell(295, 4, '' . $_POST['ppto'][$x + 1], 0, 1, 'C', false, 0, 0, false, 'T', 'C');
+				$pdf->Cell(295, 4, '' . $_POST['nomcargo'][$x + 1], 0, 1, 'C', false, 0, 0, false, 'T', 'C');
+			} else {
+				$pdf->Line(50, $v, 160, $v);
+				$pdf->Cell(190, 4, '' . $_POST['ppto'][$x], 0, 1, 'C', false, 0, 0, false, 'T', 'C');
+				$pdf->Cell(190, 4, '' . $_POST['nomcargo'][$x], 0, 0, 'C', false, 0, 0, false, 'T', 'C');
+			}
+			$v3 = $pdf->gety();
+		}
+		$pdf->SetY($v3);
+		$pdf->SetFont('helvetica', '', 7);
+	}
 	// ---------------------------------------------------------
 	$pdf->Output('reporterecaudo.pdf', 'I');//Close and output PDF document
 ?>

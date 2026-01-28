@@ -9,33 +9,35 @@
             $request = $this->select($sql);
             if(empty($request)){
                 foreach ($data as $det) {
-                    $sql = "INSERT INTO ccpet_parametros_rubro(tipo,cuenta,fuente,dependencia,vigencia,medio_pago,indicador,bpin,meta)
-                    VALUES(?,?,?,?,?,?,?,?,?)";
+                    $sql = "INSERT INTO ccpet_parametros_rubro(tipo,cuenta,fuente,dependencia,vigencia,medio_pago,indicador,bpin,meta,subprograma)
+                    VALUES(?,?,?,?,?,?,?,?,?,?)";
                     $request = $this->insert($sql,[
                         $det['tipo'],
-                        $det['cuenta'],
-                        $det['fuente'],
-                        $det['dependencia'],
-                        $det['vigencia'],
-                        $det['medio_pago'],
-                        $det['indicador'],
-                        $det['bpin'],
-                        $det['meta'],
+                        intval($det['cuenta']),
+                        intval($det['fuente']),
+                        intval($det['dependencia']),
+                        intval($det['vigencia']),
+                        intval($det['medio_pago']),
+                        intval($det['indicador']),
+                        intval($det['bpin']),
+                        intval($det['meta']),
+                        intval($det['subprograma'])
                     ]);
                 }
             }else{
                 foreach ($data as $det) {
-                    $sql = "UPDATE ccpet_parametros_rubro SET cuenta=?,fuente=?,dependencia=?,vigencia=?,medio_pago=?,indicador=?,bpin=?,meta=?
+                    $sql = "UPDATE ccpet_parametros_rubro SET cuenta=?,fuente=?,dependencia=?,vigencia=?,medio_pago=?,indicador=?,bpin=?,meta=?,subprograma=?
                     WHERE tipo = '$det[tipo]'";
                     $request = $this->update($sql,[
-                        $det['cuenta'],
-                        $det['fuente'],
-                        $det['dependencia'],
-                        $det['vigencia'],
-                        $det['medio_pago'],
-                        $det['indicador'],
-                        $det['bpin'],
-                        $det['meta'],
+                        intval($det['cuenta']),
+                        intval($det['fuente']),
+                        intval($det['dependencia']),
+                        intval($det['vigencia']),
+                        intval($det['medio_pago']),
+                        intval($det['indicador']),
+                        intval($det['bpin']),
+                        intval($det['meta']),
+                        intval($det['subprograma'])
                     ]);
                 }
             }
@@ -56,6 +58,7 @@
                 $request['indicador'] = $request['indicador'] == 1 ? true : false;
                 $request['bpin'] = $request['bpin'] == 1 ? true : false;
                 $request['meta'] = $request['meta'] == 1 ? true : false;
+                $request['subprograma'] = $request['subprograma'] == 1 ? true : false;
             }
             return $request;
         }

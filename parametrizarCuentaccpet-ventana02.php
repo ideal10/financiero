@@ -46,7 +46,9 @@
 			<?php
 				if ($_POST['oculto']=='')
 				{
-					$_POST['cuenta'] = $_GET['cuenta'];
+                    $cuenta = explode('-', $_GET['cuenta']);
+                    $_POST['cuenta'] = $cuenta[0];
+					//$_POST['cuenta'] = $_GET['cuenta'];
 					$_POST['posicion'] = $_GET['posicion'];
 					$_POST['sector'] = $_GET['sector'];
 					$_POST['destino'] = $_GET['destino'];

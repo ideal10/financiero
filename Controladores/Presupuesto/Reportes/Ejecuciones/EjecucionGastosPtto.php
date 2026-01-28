@@ -29,17 +29,46 @@
 
         public function excel(){
             if(checkPermiso("r")){
-                $entidad = configBasica();
-                $intTipo = intval($_POST['tipo']);
-                $data['titulo_pagina'] = "REPORTE EJECUCIÓN PRESUPUESTAL DE GASTOS";
-                $data['modulo'] = "PRESUPUESTO - $entidad[razonsocial]";
-                $data['objeto'] = $this;
-                if($intTipo == 1){
-                    $data['nombre_archivo'] ="reporte_ejecucion_gastos_general_$entidad[razonsocial]_$entidad[nit]_".rand()*1000;
-                    $this->view->getView($this,"ejecucion-gastos-ptto-excel-general",$data);
-                }else{
-                    $data['nombre_archivo'] ="reporte_ejecucion_gastos_detallado_$entidad[razonsocial]_$entidad[nit]_".rand()*1000;
-                    $this->view->getView($this,"ejecucion-gastos-ptto-excel-detallado",$data);
+                if($_POST){
+                    $arrSecciones = json_decode($_POST['secciones'],true);
+                    $arrFuentes = json_decode($_POST['fuentes'],true);
+                    $arrDependencias = json_decode($_POST['dependencias'],true);
+                    $arrClasificadores = json_decode($_POST['clasificadores'],true);
+                    $arrTipos = json_decode($_POST['tipos'],true);
+                    $arrVigencias = json_decode($_POST['vigencias'],true);
+                    $arrAreas = json_decode($_POST['areas'],true);   
+                    $strSituacion = strClean($_POST['situacion']);
+                    $strFechaInicial = strClean($_POST['fecha_inicial']);
+                    $strFechaFinal = strClean($_POST['fecha_final']);
+                    $strCuentaInicial = strClean($_POST['cuenta_inicial']);
+                    $strCuentaFinal = strClean($_POST['cuenta_final']);
+                    $request = $this->getReporte(
+                        $strFechaInicial,
+                        $strFechaFinal,
+                        $strSituacion,
+                        $arrSecciones,
+                        $arrDependencias,
+                        $arrFuentes,
+                        $arrVigencias,
+                        $arrTipos,
+                        $arrAreas,
+                        $arrClasificadores,
+                        $strCuentaInicial,
+                        $strCuentaFinal,
+                    );
+                    $entidad = configBasica();
+                    $intTipo = intval($_POST['tipo']);
+                    $data['titulo_pagina'] = "REPORTE EJECUCIÓN PRESUPUESTAL DE GASTOS";
+                    $data['modulo'] = "PRESUPUESTO - $entidad[razonsocial]";
+                    $data['objeto'] = $this;
+                    $data['data'] = $request;
+                    if($intTipo == 1){
+                        $data['nombre_archivo'] ="reporte_ejecucion_gastos_general_$entidad[razonsocial]_$entidad[nit]_".rand()*1000;
+                        $this->view->getView($this,"ejecucion-gastos-ptto-excel-general",$data);
+                    }else{
+                        $data['nombre_archivo'] ="reporte_ejecucion_gastos_detallado_$entidad[razonsocial]_$entidad[nit]_".rand()*1000;
+                        $this->view->getView($this,"ejecucion-gastos-ptto-excel-detallado",$data);
+                    }
                 }
             }else{
                 header("location: ".URL);
@@ -102,6 +131,7 @@
                         $strCuentaInicial,
                         $strCuentaFinal,
                     );
+                    
                     $html = $this->getHtml($request);
                     $arrResponse = ["datos"=>$request,"html"=>$html];
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -305,7 +335,8 @@
                             $detalle['total_pagos'],
                             $detalle['definitivo']-$detalle['total_disponibilidad_definitivo']
                         );
-                        if($resaltar){$resaltar = 'bg-warning';}
+                        
+                        if($resaltar && $detalle['rubro'] == "41.03.1500.052.00-2024505770045-1.2.4.3.03-01-1-CSF"){$resaltar = 'bg-warning';}
                         $htmlBody.='
                             <tr class="'.$estilosTipo.' '.$resaltar.'" '.$auxiliar.'>
                                 <td class="text-start">'.$detalle['rubro'].'</td>
@@ -666,7 +697,8 @@
                             $indicador = "$arrSubprograma[0].$arrSubprograma[1].$arrSubprograma[2].$arrIndicador[2].$arrIndicador[3]";
                             if(!empty($parametrosRubro)){
                                 $arrRubro = $usada;
-                                $arrRubro['indicador'] = $indicador; 
+                                $arrRubro['indicador'] = $arrIndicador; 
+                                $arrRubro['subprograma'] = $arrSubprograma;
                                 $arrRubro['dependencia'] = $usada['seccion_presupuestal']; 
                                 $rubro = getPttoRubroFormato($parametrosRubro,$arrRubro);
                             }else{

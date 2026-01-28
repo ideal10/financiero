@@ -4,18 +4,6 @@
         <label class="form-label">Código:</label>
         <input type="text" v-model="strCodigo">
     </div>
-    <div class="form-control">
-        <label class="form-label">Bpin:</label>
-        <input type="text" v-model="strBuscar">
-    </div>
-    <div class="form-control">
-        <label class="form-label">Sector:</label>
-        <input type="text" v-model="strSector">
-    </div>
-    <div class="form-control">
-        <label class="form-label">Programa:</label>
-        <input type="text" v-model="strPrograma">
-    </div>
     <div class="form-control w-25">
         <label class="form-label" for="">Por página:</label>
         <select v-model="selectPorPagina">
@@ -42,10 +30,7 @@
                 <th>Solicitud</th>
                 <th>Fecha certificado</th>
                 <th>Objeto</th>
-                <th>BPIN</th>
                 <th>Vigencia</th>
-                <th>Sector</th>
-                <th>Programa</th>
                 <th>Total certificado</th>
                 <th>estado</th>
                 <th>Opciones</th>
@@ -57,11 +42,8 @@
                 <td class="text-center">{{data.solicitud}}</td>
                 <td class="text-center">{{data.fecha}}</td>
                 <td>{{data.objeto}}</td>
-                <td>{{data.bpin+"-"+data.nombre_proyecto}}</td>
                 <td class="text-center">{{data.vigencia}}</td>
-                <td>{{data.sector+"-"+data.nombre_sector}}</td>
-                <td>{{formatCodigo(data.programa,[2,2])+"-"+data.nombre_sector}}</td>
-                <td class="text-right">{{formatMoney(data.total)}}</td>
+                <td class="text-right">{{$formatNumber(data.total)}}</td>
                 <td class="text-center">
                     <span :class="[data.estado == 'CE'  ? 'badge-success' : 'badge-danger']" class="badge">
                         {{ data.estado == 'CE' ? 'Activo' : 'Anulado' }}

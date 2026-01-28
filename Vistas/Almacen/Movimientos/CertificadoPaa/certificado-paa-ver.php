@@ -46,7 +46,7 @@
             <label class="form-label m-0" for="">Valor a solicitar</label>
             <div class="form-number number-primary">
                 <span></span>
-                <input type="text" class="text-right" v-model="valorFormat" readonly>
+                <input type="text" class="text-right" v-model="valorFormat" @input="formatInputNumber('valorFormat', 'valor')">
             </div>
         </div>
     </div>

@@ -28,19 +28,24 @@
 
         public function modulo($params){
             $params = strClean($params);
-            $arrNavegacion = $_SESSION['navegacion'];
-            $arrModulo = array_values(array_filter($arrNavegacion,function($e) use($params){
-                return $e['ruta'] == $params;
-            }))[0];
-
-            if(isset($_SESSION['login']) && !empty($arrModulo)){
-                $_SESSION['modulo'] = $arrModulo;
-                $data['botones'] = [
-                    "ventana" => ["mostrar"=>true,"url"=>URL."/inicio"],
-                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/principal/modulo/$params"],
-                ];
-                $data['js'] = "modulo.js";
-                $this->view->getView($this,"modulo",$data);
+            if(isset($_SESSION['login'])){
+                $arrModulo = $this->model->selectModulo($params);
+                if(!empty($arrModulo)){
+                    $id = $arrModulo['id_modulo'];
+                    $arrModulo = array_values(array_filter($_SESSION['navegacion'],function($e)use($id){
+                        return $id == $e['id'];
+                    }))[0] ;
+                    $_SESSION['modulo'] = $arrModulo;
+                    $data['botones'] = [
+                        "ventana" => ["mostrar"=>true,"url"=>URL."/inicio"],
+                        "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/principal/modulo/$params"],
+                    ];
+                    $data['js'] = "modulo.js";
+                    $this->view->getView($this,"modulo",$data);
+                }else{
+                    header("location: ".URL."/principal/inicio");
+                    die();
+                }
             }else{
                 header("location: ".URL."/principal/inicio");
                 die();

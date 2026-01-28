@@ -249,9 +249,10 @@
                 det.seccion_presupuestal, 
                 det.codigo_vigenciag as vigencia_gasto, 
                 det.medio_pago, CASE WHEN det.area IS NULL THEN '' END as area,sum(det.valor) as valor  
-                FROM ccpetrp_detalle AS det, ccpetrp AS cab, humnomina_aprobado AS HN 
-                WHERE cab.consvigencia = det.consvigencia AND cab.vigencia = det.vigencia AND cab.consvigencia = HN.id_rp 
-                AND cab.vigencia = HN.vigencia AND HN.estado != 'N'  AND cab.tipo_mov='201' AND det.tipo_mov='201'
+                FROM ccpetrp_detalle AS det
+                INNER JOIN ccpetrp AS cab ON cab.consvigencia = det.consvigencia AND cab.vigencia = det.vigencia
+                INNER JOIN humnomina_aprobado AS HN ON cab.vigencia = HN.vigencia AND cab.consvigencia = HN.id_rp 
+                WHERE  HN.estado != 'N'  AND cab.tipo_mov='201' AND det.tipo_mov='201'
                 AND cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND (det.vigencia = '$intVigenciaInicial' OR det.vigencia = '$intVigenciaFinal')  
                 $strDependencia $strVigencia $strFuente $strSituacion $strArea $strTipo AND det.bpim = '' 
                 GROUP BY det.cuenta, det.fuente, det.seccion_presupuestal, det.codigo_vigenciag, det.medio_pago, det.area 
@@ -267,21 +268,24 @@
                 det.meta,
                 CASE WHEN det.area IS NULL THEN '' END as area,
                 sum(det.valor) as valor  
-                FROM ccpetrp_detalle AS det, ccpetrp AS cab, humnomina_aprobado AS HN 
-                WHERE cab.consvigencia = det.consvigencia AND cab.vigencia = det.vigencia AND cab.consvigencia = HN.id_rp 
-                AND cab.vigencia = HN.vigencia AND HN.estado != 'N'  AND cab.tipo_mov='201' AND det.tipo_mov='201'
+                FROM ccpetrp_detalle AS det
+                INNER JOIN ccpetrp AS cab ON cab.consvigencia = det.consvigencia AND cab.vigencia = det.vigencia
+                INNER JOIN humnomina_aprobado AS HN ON cab.vigencia = HN.vigencia AND cab.consvigencia = HN.id_rp 
+                WHERE  HN.estado != 'N'  AND cab.tipo_mov='201' AND det.tipo_mov='201'
                 AND cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND (det.vigencia = '$intVigenciaInicial' OR det.vigencia = '$intVigenciaFinal')  
                 $strDependencia $strVigencia $strFuente $strSituacion $strArea AND det.bpim != '' 
                 GROUP BY det.bpim,det.indicador_producto, det.fuente, det.seccion_presupuestal, det.codigo_vigenciag, det.medio_pago, det.area,det.meta";
+                
             }
             $request = $con->select_all($sql);
             foreach ($request as &$data) {
                 if($modo=="funcionamiento"){
                     $sql = "SELECT DISTINCT 
                     coalesce(sum(det.valor),0) as valor   
-                    FROM ccpetrp_detalle AS det, ccpetrp AS cab, humnomina_aprobado AS HN 
-                    WHERE cab.consvigencia = det.consvigencia AND cab.vigencia = det.vigencia AND cab.consvigencia = HN.id_rp 
-                    AND cab.vigencia = HN.vigencia AND HN.estado != 'N' AND cab.tipo_mov like '4%' AND det.tipo_mov like '4%'
+                    FROM ccpetrp_detalle AS det
+                    INNER JOIN ccpetrp AS cab ON cab.consvigencia = det.consvigencia AND cab.vigencia = det.vigencia
+                    INNER JOIN humnomina_aprobado AS HN ON cab.vigencia = HN.vigencia AND cab.consvigencia = HN.id_rp 
+                    WHERE HN.estado != 'N' AND cab.tipo_mov like '4%' AND det.tipo_mov like '4%'
                     AND cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND (det.vigencia = '$intVigenciaInicial' OR det.vigencia = '$intVigenciaFinal')  
                     AND det.cuenta = '$data[cuenta]' AND det.codigo_vigenciag='$data[vigencia_gasto]' AND det.medio_pago = '$data[medio_pago]' AND det.area = '$data[area]'
                     GROUP BY det.cuenta, det.fuente, det.seccion_presupuestal, det.codigo_vigenciag, det.medio_pago, det.area 
@@ -289,9 +293,10 @@
                 }else{
                     $sql = "SELECT DISTINCT 
                     coalesce(sum(det.valor),0) as valor  
-                    FROM ccpetrp_detalle AS det, ccpetrp AS cab, humnomina_aprobado AS HN 
-                    WHERE cab.consvigencia = det.consvigencia AND cab.vigencia = det.vigencia AND cab.consvigencia = HN.id_rp 
-                    AND cab.vigencia = HN.vigencia AND HN.estado != 'N' AND cab.tipo_mov like '4%' AND det.tipo_mov like '4%'
+                    FROM ccpetrp_detalle AS det
+                    INNER JOIN ccpetrp AS cab ON cab.consvigencia = det.consvigencia AND cab.vigencia = det.vigencia
+                    INNER JOIN humnomina_aprobado AS HN ON cab.vigencia = HN.vigencia AND cab.consvigencia = HN.id_rp  
+                    WHERE HN.estado != 'N' AND cab.tipo_mov like '4%' AND det.tipo_mov like '4%'
                     AND cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND (det.vigencia = '$intVigenciaInicial' OR det.vigencia = '$intVigenciaFinal')  
                     AND det.bpim = '$data[bpim]' AND det.codigo_vigenciag='$data[vigencia_gasto]' AND det.medio_pago = '$data[medio_pago]' 
                     AND det.area = '$data[area]' AND det.indicador_producto = '$data[indicador_producto]'
@@ -397,6 +402,7 @@
                 BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND cab.estado = 'S'  AND det.bpin = '' 
                 AND NOT(det.tipo='SE' OR det.tipo='PE' OR det.tipo='DS' OR det.tipo='RE' OR det.tipo='FS')
                 $strDependencia $strVigencia $strFuente $strSituacion $strTipo
+                AND ( SUBSTRING(det.cuentap, 1, 3) = '2.1' OR SUBSTRING(det.cuentap, 1, 3) = '2.2' OR SUBSTRING(det.cuentap, 1, 3) = '2.4')
                 GROUP BY det.cuentap, det.fuente, det.seccion_presupuestal, det.vigencia_gasto, det.medio_pago 
                 ORDER BY det.cuentap ASC ";
             }else{
@@ -414,9 +420,9 @@
                 WHERE (cab.vigencia = '$intVigenciaInicial' OR cab.vigencia = '$intVigenciaFinal')  AND cab.fecha 
                 BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND cab.estado = 'S'  AND det.bpin != '' 
                 AND NOT(det.tipo='SE' OR det.tipo='PE' OR det.tipo='DS' OR det.tipo='RE' OR det.tipo='FS')
+                AND SUBSTRING(det.cuentap, 1, 3) = '2.3' 
                 $strDependencia $strVigencia $strFuente $strSituacion
-                GROUP BY det.bpin,det.indicador_producto, det.fuente, det.seccion_presupuestal, det.vigencia_gasto, det.medio_pago,det.meta 
-                ORDER BY det.cuentap ASC";
+                GROUP BY det.bpin,det.indicador_producto, det.fuente, det.seccion_presupuestal, det.vigencia_gasto, det.medio_pago,det.meta";
             }
             $request = $con->select_all($sql);
             return $request;

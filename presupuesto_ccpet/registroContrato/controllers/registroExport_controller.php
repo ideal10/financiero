@@ -570,22 +570,36 @@
             $strTelefono = $request['telefono'] != "" ? "Telefonos: ".$request['telefono'] : "";
             $sql_funcion = "SELECT id FROM ccpet_funciones WHERE nombre = 'Registro Contrato'";
             $row_funcion = $con->select($sql_funcion);
-            $sql_auditoria = "SELECT usuario FROM ccpet_auditoria WHERE ccpet_funciones_id = $row_funcion[id] AND consecutivo = '$_POST[consecutivo]'";
+            $sql_auditoria = "SELECT usuario, cedula FROM ccpet_auditoria WHERE ccpet_funciones_id = $row_funcion[id] AND consecutivo = '$_POST[consecutivo]'";
             $row_auditoria = $con->select($sql_auditoria);
+            $strCargo = "";
             if ($row_auditoria["usuario"] != "") {
                 $strUsuario = $row_auditoria["usuario"];
+
+                $sql = "SELECT PC.nombrecargo AS nombre_area
+                FROM  planaccargos AS PC 
+                INNER JOIN planestructura_terceros AS PT ON PC.codcargo = PT.codcargo
+                WHERE PT.cedulanit = '".$row_auditoria["cedula"]."' AND PT.estado = 'S' LIMIT 1";
+                $data = $con->select($sql);
+                $strCargo = $data["nombre_area"];
+
+
             } else {
                 $strUsuario = searchUser($_SESSION['cedulausu'])['nom_usu'];
             }
+
+            
+
+
 			$strNick = $_SESSION['nickusu'];
 			$strFecha = date("d/m/Y H:i:s");
 			$strIp = $_SERVER['REMOTE_ADDR'];
 
-            $sqlr="SELECT formato_rubro FROM configbasica WHERE estado='S'";
+            /* $sqlr="SELECT formato_rubro FROM configbasica WHERE estado='S'";
             $rowr=$con->select($sqlr);
-            $formato_rubro_firma=$rowr["formato_rubro"];
+            $formato_rubro_firma=$rowr["formato_rubro"]; */
 
-            $nombreFirma = $formato_rubro_firma == 1 ? '' : strtoupper($strUsuario);
+            $nombreFirma = strtoupper($strUsuario);
 
             if ($this->last_page_flag) {
                 $this->setY(240);
@@ -605,7 +619,7 @@
                 $this->SetFont('helvetica','B',6);
                 $this->SetFillColor(255,255,255);
                 $this->setX(80);
-                $this->cell(70,4,' CARGO: ','LRTB',0,'L',1);
+                $this->cell(70,4,' CARGO: ' . strtoupper($strCargo),'LRTB',0,'L',1);
                 $this->ln();
                 $this->setX(80);
                 $this->cell(70,4,'','LRTB',0,'L',1);

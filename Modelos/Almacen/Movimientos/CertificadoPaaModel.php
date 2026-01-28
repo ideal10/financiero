@@ -303,16 +303,33 @@ class CertificadoPaaModel extends Mysql {
         return $row;
     }
 
-    public function updateDataCertificado($id, $fecha) {
+    public function updateDataCertificado($id, $fecha, $valorSolicitado) {
         $sql = "
             UPDATE
                 inve_certificado_paa
             SET
-                fecha = ?
+                fecha = ?,
+                valor_solicitado = ?
             WHERE
                 id = $id
         ";
-        $row = $this->update($sql, ["$fecha"]);
+        $row = $this->update($sql, ["$fecha", $valorSolicitado]);
         return $row;
+    }
+
+    public function getTotalSolicitado($id, $codigoPaa) {
+        $sql = "
+            SELECT
+                SUM(valor_solicitado) AS total_solicitado
+            FROM
+                inve_certificado_paa
+            WHERE
+                vigencia = '$this->vigenciaUsuario'
+                AND codigo_paa = $codigoPaa
+                AND id != $id
+                AND estado = 'S'
+        ";
+        $totalSolicitado = $this->select($sql)['total_solicitado'];
+        return $totalSolicitado;
     }
 }

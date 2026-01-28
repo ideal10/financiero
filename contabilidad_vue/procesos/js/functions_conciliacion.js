@@ -84,20 +84,21 @@ var app = new Vue({
 				cancelButtonText:"No, cancelar"
 			}).then(async function(result){
 				if(result.isConfirmed){
-					const formData = new FormData();
-					formData.append("action","save");
-					formData.append("fecha_inicial",app.txtFechaInicial);
-					formData.append("fecha_final",app.txtFechaFinal);
-					formData.append("extracto_calculado",app.txtSaldoExtractoCalculo);
-					formData.append("extracto_banco",app.txtSaldoExtracto);
-					formData.append("diferencia",app.txtDiferencia);
-					formData.append("cuenta",app.objCuenta.codigo);
-					formData.append("data",JSON.stringify(app.arrData));
 					app.isLoading = true;
-					const response = await fetch(URL,{method:"POST",body:formData});
-					const objData = await response.json();
-					app.isLoading = false;
-					if(objData.status){
+					try {
+						const response = await axios.post(URL, {
+							action: "save",
+							fecha_inicial: app.txtFechaInicial,
+							fecha_final: app.txtFechaFinal,
+							extracto_calculado: app.txtSaldoExtractoCalculo,
+							extracto_banco: app.txtSaldoExtracto,
+							diferencia: app.txtDiferencia,
+							cuenta: app.objCuenta.codigo,
+							data: app.arrData
+						});
+						const objData = response.data;
+						app.isLoading = false;
+						if(objData.status){
 						let arrFecha = app.txtFechaFinal.split("-");
 						const arrData = [...app.arrData];
 						arrData.forEach(function(e){
@@ -111,6 +112,11 @@ var app = new Vue({
 						Swal.fire("Guardado",objData.msg,"success");
 					}else{
 						Swal.fire("Error",objData.msg,"error");
+					}
+					} catch(error) {
+						app.isLoading = false;
+						Swal.fire("Error", "Error al guardar los datos", "error");
+						console.error(error);
 					}
 				}
 			});

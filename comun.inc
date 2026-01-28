@@ -1,5 +1,4 @@
 <?php
-	ob_end_clean();
 	session_start();
 	function obtenerCodigoDominio($dominio) {
 		$archivo = 'inizxy.txt';

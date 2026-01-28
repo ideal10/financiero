@@ -98,26 +98,66 @@
             if(checkPermiso("r","planeacion/procesos/solicitud-proyecto/buscar")){
                 if($_POST){
                     $arrData = json_decode($_POST['data'],true);
+                    $arrDetalle = $arrData['detalle'];
+                    $arrErrores = [];
                     $arrValid = [
                         "detalle"=>$arrData['detalle'],
                         "fecha_solicitud"=>$arrData['fecha_solicitud'],
                         "solicitante"=>$arrData['solicita'],
-                        "sector"=>$arrData['sector'],
-                        "programa"=>$arrData['programa'],
                         "objeto"=>$arrData['objeto'],
                     ];
 
                     $errores = validator()->validate([ 
-                        "detalle"=>"required|min:1;productos de solicitud",
+                        "detalle"=>"required|min:1;detalle bpin",
                         "fecha_solicitud"=>"required;fecha solicitud",
                         "solicitante"=>"required",
-                        "objeto"=>"required",
-                        "sector"=>"required",
-                        "programa"=>"required"
+                        "objeto"=>"required"
                     ], $arrValid)->getErrors();
 
+                    $arrData['errores'] = $errores;
+                    if(!empty($errores)){ array_push($arrErrores,$errores); }
 
-                    if(empty($errores)){
+                    foreach ($arrDetalle as &$det) {
+                        $indicadores = $det['indicadores_seleccionados'];
+                        $errores = validator()->validate(["indicador"=>"required|min:1",],["indicador"=>$indicadores])->getErrors();
+                        $det['errores'] = $errores;
+                        if(!empty($errores)){ array_push($arrErrores,$errores);}
+
+                        foreach ($indicadores as &$indicador) {
+                            $metas = $indicador['metas_seleccionadas'];
+                            $actividades = $indicador['actividades'];
+                            $errores = validator()->validate(["meta"=>"required|min:1","actividades"=>"required|min:1"],["meta"=>$metas,"actividades"=>$actividades])->getErrors();
+                            $indicador['errores'] = $errores;
+                            if(!empty($errores)){ array_push($arrErrores,$errores);}
+
+                            foreach ($metas as &$meta) {
+                                $fuentes = $meta['fuentes_seleccionadas'];
+                                $errores = validator()->validate(["fuente"=>"required|min:1",],["fuente"=>$fuentes])->getErrors();
+                                $meta['errores'] = $errores;
+                                if(!empty($errores)){ array_push($arrErrores,$errores);}
+
+                                foreach ($fuentes as &$fuente) {
+                                    $errores = validator()->validate( ["valor"=>"required",],["valor"=>$fuente['valor']])->getErrors();
+                                    $fuente['errores'] = $errores;
+                                    if(!empty($errores)){ array_push($arrErrores,$errores);}
+                                }
+                                $meta['fuentes_seleccionadas'] = $fuentes;
+                            }
+
+                            foreach ($actividades as &$actividad) {
+                                $errores = validator()->validate(["actividad"=>"required",],["actividad"=>$actividad['descripcion']])->getErrors();
+                                $actividad['errores'] = $errores;
+                                if(!empty($errores)){ array_push($arrErrores,$errores);}
+                            }
+
+                            $indicador['metas_seleccionadas'] = $metas;
+                            $indicador['actividades'] = $actividades;
+                        }
+                        $det['indicadores_seleccionados'] = $indicadores;
+                    }
+
+                    $arrData['detalle'] = $arrDetalle;
+                    if(empty($arrErrores)){
                         $intConsecutivo = intval($arrData['consecutivo']);
                         $opcion="";
 
@@ -147,7 +187,7 @@
                             $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo.");
                         }
                     }else{
-                        $arrResponse = array("status"=>false,"msg"=>"Por favor, revise los campos.","errores"=>$errores);
+                        $arrResponse = array("status"=>false,"msg"=>"Por favor, revise los campos.","errores"=>$arrData);
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }
@@ -181,16 +221,22 @@
                 $intPaginas = intval($_POST['paginas']);
                 $intPaginaNow = intval($_POST['pagina']);
                 $intCodigo = strClean($_POST['codigo']);
-                $strSector = strClean($_POST['sector']);
-                $strPrograma = strClean($_POST['programa']);
                 $strBuscar = strClean($_POST['buscar']);
+                $intBpin = intval($_POST['bpin']);
+                $strIndicador = strClean($_POST['indicador']);
+                $strMeta = strClean($_POST['meta']);
                 $strTipoBusqueda = strClean($_POST['tipo_busqueda']);
-                if($strTipoBusqueda == "sectores"){
-                    $request = getPaginacionSectoresPlanIndicativo($intPaginas,$intPaginaNow,$strBuscar);
-                }else if($strTipoBusqueda == "programas"){
-                    $request = getPaginacionProgramasPlanIndicativo($intPaginas,$intPaginaNow,$strSector,$strBuscar);
-                }else if($strTipoBusqueda == "productos"){
-                    $request = getPaginacionProductosPlanIndicativo($intPaginas,$intPaginaNow,$strPrograma,$strBuscar);
+
+                if($strTipoBusqueda == "banco_proyectos"){
+                    $strSector = strClean($_POST['sector']);
+                    $strPrograma = strClean($_POST['programa']);
+                    $request = HelperPaginacion::bancoProyectos($intPaginas,$intPaginaNow,$strSector,$strPrograma,$strBuscar);
+                }else if($strTipoBusqueda == "indicadores"){
+                    $request = HelperPaginacion::bancoProyectoIndicadores($intBpin,$intPaginas,$intPaginaNow,$strBuscar);
+                }else if($strTipoBusqueda == "metas"){
+                    $request = HelperPaginacion::bancoProyectoMetas($intBpin,$strIndicador,$intPaginas,$intPaginaNow,$strBuscar);
+                }else if($strTipoBusqueda == "fuentes"){
+                    $request = HelperPaginacion::bancoProyectoFuentes($intBpin,$strIndicador,$strMeta,$intPaginas,$intPaginaNow,$strBuscar);
                 }else{
                     $request = $this->model->selectBuscar($intPaginas,$intPaginaNow,$intCodigo,$strBuscar);
                 }

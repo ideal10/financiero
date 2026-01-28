@@ -1,0 +1,212 @@
+<?php
+    class HelperPaginacion{
+        public static function bancoProyectos($intPaginas,$intPaginaNow,$strSector,$strPrograma,$strBpin,$intBpin=""){
+            $limit ="";
+            $intInicio = ($intPaginaNow-1)*$intPaginas;
+            $intInscrito = $intInscrito ? " AND cab.inscrito = 1" : " AND cab.inscrito != 1";
+            $intBpin = $intBpin != "" ? " AND cab.id = $intBpin" : "";
+
+            if($intPaginas != 0){
+                $limit = " LIMIT $intInicio,$intPaginas";
+            }
+
+            $con = new Mysql();
+            $sql = "SELECT 
+            cab.id,
+            cab.bpin,
+            cab.sector,
+            cab.objeto,
+            cab.programa,
+            cab.subprograma,  
+            sec.nombre as nombre_seccion,
+            dep.nombre as nombre_dependencia,
+            pdt.nombre_pdt as nombre_plan,
+            pro.nombre as nombre_programa,
+            pro.nombre_subprograma,
+            se.nombre as nombre_sector,
+            cab.estado,
+            cab.pdt_id as plan,
+            cab.estado_proyecto,
+            cab.dependencia,
+            cab.seccion,
+            cab.inscrito,
+            DATE_FORMAT(cab.fecha_registro,'%d/%m/%Y') as fecha_registro,
+            DATE_FORMAT(cab.fecha_registro,'%Y') as vigencia,
+            DATE_FORMAT(cab.fecha_actualizacion,'%d/%m/%Y') as fecha_actualizacion,
+            CONCAT(pg.vigencia_inicial, ' - ', pg.vigencia_final) AS periodo,
+            pg.vigencia_inicial,
+            ar.nombrearea as responsable
+            FROM plan_banco_proyectos cab 
+            INNER JOIN plan_pdt pdt ON cab.pdt_id = pdt.id
+            INNER JOIN para_periodos_gobierno AS pg ON pdt.periodo_gobierno_id = pg.id 
+            INNER JOIN ccpetprogramas pro ON cab.programa = pro.codigo
+            INNER JOIN ccpetsectores se ON cab.sector = se.codigo
+            LEFT JOIN pptouniejecu sec ON sec.id_cc = cab.seccion
+            LEFT JOIN pptoseccion_presupuestal dep ON dep.id_seccion_presupuestal = cab.dependencia AND YEAR(cab.fecha_registro) = dep.vigencia
+            LEFT JOIN planacareas ar ON ar.codarea = cab.responsable
+            WHERE cab.sector LIKE '$strSector%' AND cab.programa LIKE '$strPrograma%'  AND cab.bpin LIKE '$strBpin%' AND cab.inscrito = 1 $intBpin
+            GROUP BY cab.bpin,cab.seccion,cab.dependencia,cab.sector,cab.programa
+            ORDER BY cab.id DESC $limit";
+
+            $sqlTotal = "SELECT count(*) as total
+            FROM plan_banco_proyectos cab 
+            INNER JOIN plan_pdt pdt ON cab.pdt_id = pdt.id
+            INNER JOIN para_periodos_gobierno AS pg ON pdt.periodo_gobierno_id = pg.id 
+            INNER JOIN ccpetprogramas pro ON cab.programa = pro.codigo
+            INNER JOIN ccpetsectores se ON cab.sector = se.codigo
+            LEFT JOIN pptouniejecu sec ON sec.id_cc = cab.seccion
+            LEFT JOIN pptoseccion_presupuestal dep ON dep.id_seccion_presupuestal = cab.dependencia AND YEAR(cab.fecha_registro) = dep.vigencia
+            WHERE cab.sector LIKE '$strSector%' AND cab.programa LIKE '$strPrograma%' 
+            AND cab.bpin LIKE '$strBpin%' AND cab.inscrito = 1 $intBpin
+            GROUP BY cab.bpin,cab.seccion,cab.dependencia,cab.sector,cab.programa";
+
+            $request = $con->select_all($sql);
+
+            foreach ($request as &$det) {
+                $sql="SELECT sum(valor) as valor FROM plan_banco_proyectos_det WHERE banco_proyecto_id = $det[id]";
+                $totalProgramado = $con->select($sql)['valor']; 
+                $det['total_programado'] = $totalProgramado;
+            }
+
+            $totalRecords = $con->select($sqlTotal)['total'];
+            $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
+            $totalPages = $totalPages == 0 ? 1 : $totalPages;
+            
+            $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));
+            if ($startPage + CANT_BTNS - 1 > $totalPages) {
+                $startPage = max(1, $totalPages - CANT_BTNS + 1);
+            }
+            $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
+            $arrResponse = array(
+                "data"=>$request,
+                "start_page"=>$startPage,
+                "limit_page"=>$limitPages,
+                "total_pages"=>$totalPages,
+                "programas"=>getProgramasBancoProyectos($strSector),
+                "sectores"=>getSectoresBancoProyectos()
+            );
+            return $arrResponse;
+        }
+
+        public static function bancoProyectoIndicadores(int $intBpin,string $intPaginas,string $intPaginaNow,string $strBuscar){
+            $limit ="";
+            $intInicio = ($intPaginaNow-1)*$intPaginas;
+            if($intPaginas != 0){
+                $limit = " LIMIT $intInicio,$intPaginas";
+            }
+
+            $con = new Mysql();
+            $sql = "SELECT det.indicador as codigo, ind.indicador_producto as nombre,ind.unidad_medida 
+            FROM plan_banco_proyectos_det det
+            INNER JOIN ccpetproductos ind ON ind.codigo_indicador = det.indicador AND det.banco_proyecto_id = $intBpin
+            WHERE det.indicador LIKE '$strBuscar%' OR ind.indicador_producto LIKE '$strBuscar%'
+            GROUP BY det.indicador $limit";
+
+            $sqlTotal = "SELECT count(*) as total
+            FROM ccpetproductos ind
+            INNER JOIN plan_banco_proyectos_det det ON ind.codigo_indicador = det.indicador AND det.banco_proyecto_id = $intBpin
+            WHERE det.indicador LIKE '$strBuscar%' OR ind.indicador_producto LIKE '$strBuscar%'
+            GROUP BY det.indicador";
+
+            $request = $con->select_all($sql);
+            $totalRecords = $con->select($sqlTotal)['total'];
+
+            foreach ($request as &$indicador) {
+                $sqlActividades = "SELECT id as codigo, descripcion,indicador FROM plan_banco_proyectos_det_actividades
+                WHERE banco_proyecto_id = '$intBpin' AND indicador = '{$indicador['codigo']}'";
+                $indicador['actividades'] = $con->select_all($sqlActividades);
+            }
+
+            $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
+            $totalPages = $totalPages == 0 ? 1 : $totalPages;
+
+            $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));
+            if ($startPage + CANT_BTNS - 1 > $totalPages) {
+                $startPage = max(1, $totalPages - CANT_BTNS + 1);
+            }
+
+            $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
+            $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
+            return $arrResponse;
+        }
+
+        public static function bancoProyectoMetas(int $intBpin,string $strIndicador,string $intPaginas,string $intPaginaNow,string $strBuscar){
+            $limit ="";
+            $intInicio = ($intPaginaNow-1)*$intPaginas;
+            if($intPaginas != 0){
+                $limit = " LIMIT $intInicio,$intPaginas";
+            }
+
+            $con = new Mysql();
+            $sql = "SELECT det.meta as codigo,ins.vigencia 
+            FROM plan_banco_proyectos_det det
+            INNER JOIN plan_inscripcion_proyectos ins ON det.banco_proyecto_id = ins.banco_proyecto_id
+            WHERE det.indicador = '$strIndicador' AND det.banco_proyecto_id = $intBpin AND det.meta LIKE '$strBuscar%'
+            GROUP BY det.meta $limit";
+
+            $sqlTotal = "SELECT count(*) as total
+            FROM plan_banco_proyectos_det det
+            INNER JOIN plan_inscripcion_proyectos ins ON det.banco_proyecto_id = ins.banco_proyecto_id
+            WHERE det.indicador = '$strIndicador' AND det.banco_proyecto_id = $intBpin AND det.meta LIKE '$strBuscar%'
+            GROUP BY det.meta";
+
+            $request = $con->select_all($sql);
+            $totalRecords = $con->select($sqlTotal)['total'];
+
+            foreach ($request as &$det) {
+                $arrMeta = HelperPlaneacion::getMeta(["bpin"=>$intBpin,"indicador"=>$strIndicador,"meta"=>$det['codigo'],"vigencia"=>$det['vigencia']]);
+                $det['nombre'] = $arrMeta['nombre'];
+                $det['cantidad_programada'] = $arrMeta['cantidad'];
+                $det['periodo'] = $arrMeta['periodo'];
+            }
+
+            $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
+            $totalPages = $totalPages == 0 ? 1 : $totalPages;
+
+            $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));
+            if ($startPage + CANT_BTNS - 1 > $totalPages) {
+                $startPage = max(1, $totalPages - CANT_BTNS + 1);
+            }
+
+            $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
+            $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
+            return $arrResponse;
+        }
+
+        public static function bancoProyectoFuentes(int $intBpin,string $strIndicador,string $strMeta,string $intPaginas,string $intPaginaNow,string $strBuscar){
+            $limit ="";
+            $intInicio = ($intPaginaNow-1)*$intPaginas;
+            if($intPaginas != 0){
+                $limit = " LIMIT $intInicio,$intPaginas";
+            }
+
+            $con = new Mysql();
+            $sql = "SELECT det.fuente as codigo,f.nombre,det.valor 
+            FROM plan_banco_proyectos_det det
+            INNER JOIN ccpet_fuentes_cuipo f ON f.codigo_fuente = det.fuente
+            WHERE det.indicador = '$strIndicador' AND det.banco_proyecto_id = $intBpin AND det.meta = '$strMeta' 
+            AND (det.fuente LIKE '$strBuscar%' or f.nombre LIKE '$strBuscar%') $limit";
+
+            $sqlTotal = "SELECT count(*) as total
+            FROM plan_banco_proyectos_det det
+            INNER JOIN ccpet_fuentes_cuipo f ON f.codigo_fuente = det.fuente
+            WHERE det.indicador = '$strIndicador' AND det.banco_proyecto_id = $intBpin AND det.meta = '$strMeta' 
+            AND (det.fuente LIKE '$strBuscar%' or f.nombre LIKE '$strBuscar%')";
+
+            $request = $con->select_all($sql);
+            $totalRecords = $con->select($sqlTotal)['total'];
+
+            $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
+            $totalPages = $totalPages == 0 ? 1 : $totalPages;
+
+            $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));
+            if ($startPage + CANT_BTNS - 1 > $totalPages) {
+                $startPage = max(1, $totalPages - CANT_BTNS + 1);
+            }
+
+            $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
+            $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
+            return $arrResponse;
+        }
+    }
+?>

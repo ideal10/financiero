@@ -1,4 +1,5 @@
 import Button from "../../Components/button.js";
+import { formatNumber,cleanFormatNumber,formatCode } from "../../utils/generales.js";
 const app = {
     components:{
         "app-button":Button,
@@ -186,194 +187,20 @@ const app = {
             }
         },
 
-        selectItem:function ({...data},type=""){
-            if(type =="solicitudes_proyecto"){
-                this.objSolicitud = data;
-                this.arrProyectos = data.proyectos;
-                this.isModalSolicitudes = false;
-            }else if(type=="proyectos"){
-                this.objSolicitud.proyecto = data;
-                this.objSolicitud.detalle.forEach(det => { det.indicadores_seleccionados = []; });
-                this.isModalProyectos = false;
-            }else if(type=="indicadores"){
-
-                const detalle = this.objSolicitud.detalle;
-                const index = detalle.findIndex(function(e){
-                    return e.codigo_producto == data.codigo.substring(0,7);
-                });
-                detalle[index].indicador.valor_producto = data.valor_producto;
-                detalle[index].indicador.codigo = data.codigo;
-                detalle[index].indicador.nombre = data.nombre;
-                detalle[index].indicador.unidad = data.unidad;
-                detalle[index].indicador.bpin = data.bpin;
-                detalle[index].indicador.fuentes = data.fuentes;
-                detalle[index].indicador.actividades = data.actividades;
-                detalle[index].indicador.metas = data.metas;
-                detalle[index].indicador.metas_seleccionadas = [];
-                detalle[index].indicador.meta = {codigo:"",nombre:""};
-                detalle[index].indicador.seccion = data.seccion;
-                detalle[index].indicador.dependencia = data.dependencia;
-
-                this.isModalIndicadores = false;
-            }else if(type=="metas"){
-                const detalle = this.objSolicitud.detalle;
-                const index = detalle.findIndex(function(e){
-                    return e.indicador.codigo == data.indicador;
-                });
-                const producto = detalle[index];
-                const indexIndicador = producto.indicadores_seleccionados.findIndex(function(e){
-                    return e.codigo == data.indicador;
-                });
-
-                const indicador = producto.indicadores_seleccionados[indexIndicador];
-                const metas = indicador.metas;
-                const indexMeta = metas.findIndex(function(e){
-                    return e.codigo == data.codigo;
-                });
-
-                const valorProducto = parseFloat(indicador.valor_producto);
-                const totalProgramado = parseFloat(this.objSolicitud.proyecto.total_programado);
-                const meta = metas[indexMeta];
-
-                let cantidad = parseFloat(meta.cantidad);
-                let porcentaje = cantidad == 0 ? 0 : valorProducto/totalProgramado;
-
-                meta.bpin = indicador.bpin;
-                meta.seccion = indicador.seccion;
-                meta.dependencia = indicador.dependencia;
-                meta.cantidad = Math.round((cantidad*porcentaje)*100)/100;
-                meta.fuente =  {codigo:"",nombre:""};
-                indicador.meta = meta;
-                this.isModalMetas = false;
-                
-            }else if(type=="fuentes"){
-                const detalle = this.objSolicitud.detalle;
-                const index = detalle.findIndex(function(e){
-                    return e.indicador.codigo == data.indicador;
-                });
-                const producto = detalle[index];
-                const indexIndicador = producto.indicadores_seleccionados.findIndex(function(e){
-                    return e.codigo == data.indicador;
-                });
-                const indicador = producto.indicadores_seleccionados[indexIndicador];
-                const metas = indicador.metas_seleccionadas;
-                const indexMeta = metas.findIndex(function(e){
-                    return e.codigo == data.meta;
-                });
-                const meta = metas[indexMeta];
-                meta['fuente'] = {
-                    codigo: data.codigo,
-                    nombre: data.nombre,
-                    valor:0,
-                    valor_programado: data.valor,
-                    ptto: data.ptto
-                }
-
-                this.isModalFuentes = false;
+        selectItem:async function (data,type=""){
+            this.isModalSolicitudes = false;
+            const formData = new FormData();
+            formData.append("id",data.id);
+            this.isLoading = true;
+            const response = await fetch(base_url+"/Planeacion/Procesos/CertificadoProyecto/getSolicitud",{method:"POST",body:formData});
+            const objData = await response.json();
+            this.isLoading = false;
+            if(objData.status){
+                this.objSolicitud = objData.data;
+                this.updateTotalFuentes();
+            }else{
+                Swal.fire("Error",objData.msg,"error");
             }
-        },
-
-        addItem:function(type="",data){
-            if(type=="indicadores"){
-                const arrIndicadores = data.indicadores_seleccionados;
-                const indicador = data.indicador;
-
-                if(indicador.codigo == ""){
-                    Swal.fire("Atención!","Debe seleccionar un indicador","warning");
-                    return false;
-                }
-
-                if(arrIndicadores.filter(function(e){return e.codigo == indicador.codigo}).length > 0){
-                    Swal.fire("Atención!","Este indicador ya fue agregado, intente con otro.","warning");
-                    return false;
-                }
-                arrIndicadores.push(JSON.parse(JSON.stringify(indicador)));
-            }else if(type=="metas"){
-                const metas = data.metas_seleccionadas;
-                const meta = data.meta;
-
-                if(metas.filter(function(e){return e.codigo == meta.codigo}).length > 0){
-                    Swal.fire("Atención!","Esta meta ya fue agregada, intente con otro.","warning");
-                    return false;
-                }
-                metas.push(JSON.parse(JSON.stringify(meta)));
-            }else if(type="fuentes"){
-                const fuentes = data.fuentes_seleccionadas;
-                const fuente = JSON.parse(JSON.stringify(data.fuente));
-
-                if(fuentes.filter(function(e){return e.codigo == fuente.codigo}).length > 0){
-                    Swal.fire("Atención!","Esta fuente ya fue agregada, intente con otra.","warning");
-                    return false;
-                }
-
-                if(fuente.valor <=0){
-                    Swal.fire("Atención!","El valor a agregar debe ser mayor a 0.","warning");
-                    return false;
-                }
-
-                if(fuente.valor > fuente.ptto.saldo){
-                    Swal.fire("Atención!","El valor de la fuente no puede superar el saldo.","warning");
-                    return false;
-                }
-                fuentes.push(fuente);
-                this.changeValor(data);
-            }
-        },
-
-        delItem:function(type="",data){
-            if(type=="indicadores"){
-                const arrIndicadores = data.data.indicadores_seleccionados;
-                const indicador = data.indicador;
-                const index = arrIndicadores.findIndex(function(e){ return e.codigo == indicador.codigo});
-                arrIndicadores.splice(index,1);
-
-            }else if(type=="metas"){
-                const arrMetas = data.indicador.metas_seleccionadas;
-                const meta = data.meta;
-                const index = arrMetas.findIndex(function(e){ return e.codigo == meta.codigo});
-                arrMetas.splice(index,1);
-
-            }else if(type="fuentes"){
-                const meta = data.meta;
-                const fuentes = meta.fuentes_seleccionadas;
-                const fuente = data.fuente;
-                const index = fuentes.findIndex(function(e){ return e.codigo == fuente.codigo});
-
-                fuentes.splice(index,1);
-                this.changeValor(meta);
-            }
-        },
-
-        changeValor:function(data){
-            let total = 0;
-            const meta = data;
-            const fuentes = meta.fuentes_seleccionadas;
-            const detalle = this.objSolicitud.detalle;
-
-            for (let i = 0; i < fuentes.length; i++) {
-                const e = fuentes[i];
-                if( e.valor > e.ptto.saldo ){
-                    Swal.fire("Atención","El valor de la fuente no puede superar el saldo","warning");
-                    return false;
-                }
-                total+= parseFloat(e.valor);
-            }
-
-            
-
-            meta.total_fuentes = total;
-
-            detalle.forEach(producto => {
-                const indicadores = producto.indicadores_seleccionados;
-                let total = 0;
-                indicadores.forEach(indicador => {
-                    const metas = indicador.metas_seleccionadas;
-                    metas.forEach(meta => {
-                        total += parseFloat(meta.total_fuentes);
-                    });
-                });
-                producto.valor_total = total;
-            });
         },
 
         view:function(id){
@@ -420,30 +247,11 @@ const app = {
             }
             window.location.href=base_url+'/planeacion/procesos/certificado-proyecto/ver/'+id;
         },
-
-        formatMoney:function(valor){
-            valor = new String(valor);
-            // Separar la parte entera y decimal
-            const [integerPart, decimalPart] = valor.split(".");
-
-            // Formatear la parte entera
-            const formattedInteger = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-            return decimalPart !== undefined
-            ? `$${formattedInteger},${decimalPart}`
-            : `$${formattedInteger}`;
-        },
-
-        formatCodigo:function(codigo, patron, separador = ".") {
-            let posicion = 0;
-            let resultado = [];
-
-            for (let longitud of patron) {
-                resultado.push(codigo.substr(posicion, longitud));
-                posicion += longitud;
-            }
-
-            return resultado.join(separador);
-        }
     },
 };
-Vue.createApp(app).mount("#myapp");
+
+const App = Vue.createApp(app);
+App.config.globalProperties.$formatNumber = formatNumber;
+App.config.globalProperties.$cleanFormatNumber = cleanFormatNumber;
+App.config.globalProperties.$formatCode = formatCode;
+App.mount("#myapp");

@@ -104,87 +104,41 @@
                     $intConsecutivo = intval($arrSolicitud['consecutivo']); 
 
                     if($intConsecutivo == 0){
-                        $arrValid = [ "solicitud" =>$arrSolicitud['id'], "bpin" =>$arrProyecto['bpin'], "fecha"=>$arrSolicitud['fecha_certificado'] ];
+                        $arrValid = [ "solicitud" =>$arrSolicitud['id'], "objeto" =>$arrSolicitud['objeto'], "fecha"=>$arrSolicitud['fecha_certificado'] ];
                         $errores = validator()->validate([ 
                             "solicitud"=>"required;solicitud de proyecto",
-                            "bpin"=>"required",
                             "objeto"=>"required",
                             "fecha"=>"required;fecha certificado"
                         ], $arrValid)->getErrors();
     
                         $arrSolicitud['errores'] = $errores;
     
-                        if(!empty($errores)){
-                            array_push($errores);
-                        }
+                        if(!empty($errores)){ array_push($arrErrores,$errores); }
     
                         foreach ($arrDetalle as &$det) {
-                            $codigoProducto = formatCodigo($det['codigo_producto'],[2,2,3]);
                             $indicadores = $det['indicadores_seleccionados'];
-                            $valorTotal = $det['valor_total'];
-                            $valorCertificar = $det['valor'];
-                            $arrValid = [ "indicadores" =>$indicadores,"valor_total" => $valorTotal];
-    
-                            $errores = validator()->validate([ 
-                                "indicadores"=>"required|array|min:1;indicadores",
-                                "valor_total"=>"equal:$valorCertificar;valor actual del producto $codigoProducto"
-                            ], $arrValid)->getErrors();
-                            if(!empty($errores)){
-                                array_push($arrErrores,$errores);
-                            }
-                            $det['errores'] = $errores;
-    
                             foreach ($indicadores as &$indicador) {
                                 $metas = $indicador['metas_seleccionadas'];
                                 
                                 foreach ($metas as &$meta) {
-                                    $fuentes = empty($meta['fuentes_seleccionadas']) ? [] : $meta['fuentes_seleccionadas'];
-                                    $arrValid = [ "fuentes" =>$fuentes];
-        
-                                    $errores = validator()->validate([ 
-                                        "fuentes"=>"required|array|min:1;fuente",
-                                    ], $arrValid)->getErrors();
-
-                                    if(!empty($errores)){
-                                        array_push($arrErrores,$errores);
-                                    }
-
-                                    $meta['errores'] = $errores;
-
-                                    $cantidad = $meta['cantidad'];
+                                    $fuentes = $meta['fuentes_seleccionadas'];
                                     $cantidadProgramada = $meta['cantidad_programada']+1;
-    
-                                    $arrValid = [ "cantidad" =>$cantidad];
-                                    $errores = validator()->validate([ 
-                                        "cantidad"=>"number|less:$cantidadProgramada|greater:0;cantidad",
-                                    ], $arrValid)->getErrors();
-                                    if(!empty($errores)){
-                                        array_push($arrErrores,$errores);
-                                    }
+                                    $errores = validator()->validate( [ "cantidad"=>"required|less:$cantidadProgramada"],["cantidad"=>doubleval($meta['cantidad'])])->getErrors();
                                     $meta['errores'] = $errores;
+                                    if(!empty($errores)){ array_push($arrErrores,$errores);}
 
                                     foreach ($fuentes as &$fuente) {
-                                        $valorFuente = $fuente['valor'];
-                                        $valorSaldo = $fuente['ptto']['saldo']+1;
-        
-                                        $arrValid = [ "valor" =>$valorFuente];
-                                        $errores = validator()->validate([ 
-                                            "valor"=>"number|less:$valorSaldo|greater:0",
-                                        ], $arrValid)->getErrors();
-                                        if(!empty($errores)){
-                                            array_push($arrErrores,$errores);
-                                        }
+                                        $saldo = $fuente['saldo']+1;
+                                        $errores = validator()->validate( ["valor"=>"required|less:$saldo;valor solicitado",],["valor"=>$fuente['valor']])->getErrors();
                                         $fuente['errores'] = $errores;
+                                        if(!empty($errores)){ array_push($arrErrores,$errores);}
                                     }
-        
                                     $meta['fuentes_seleccionadas'] = $fuentes;
                                 }
                                 $indicador['metas_seleccionadas'] = $metas;
-    
                             }
                             $det['indicadores_seleccionados'] = $indicadores;
                         }
-    
                         $arrSolicitud['detalle'] = $arrDetalle;
                     }
 
@@ -252,13 +206,27 @@
                 if($strTipoBusqueda == "solicitudes_proyecto"){ 
                     $request = $this->model->selectSolicitudes($intPaginas,$intPaginaNow,$intCodigo,$strBuscar);
                 }else{
-                    $strBuscarSector = strClean($_POST['buscar_sector']);
-                    $strBuscarPrograma = strClean($_POST['buscar_programa']);
-                    $request = $this->model->selectBuscar($intPaginas,$intPaginaNow,$intCodigo,$strBuscarSector,$strBuscarPrograma,$strBuscar);
+                    $request = $this->model->selectBuscar($intPaginas,$intPaginaNow,$intCodigo);
                 }
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }
             die();
+        }
+
+        public function getSolicitud(){
+            if(checkPermiso("r","planeacion/procesos/certificado-proyecto/buscar")){
+                if($_POST){
+                    $id = intval($_POST['id']);
+                    $request = $this->model->selectSolicitud($id);
+                    if(!empty($request)){
+                        $arrResponse = array("status"=>true,"data"=>$request);
+                    }else{
+                        $arrResponse = array("status"=>false,"msg"=>"La solicitud no existe");
+                    }
+                    echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+                }
+            }
+           die(); 
         }
 
         public function getSaldosFuentes(){
@@ -309,6 +277,13 @@
                     $arrResponse = array("status"=>false,"msg"=>"El código que intenta eliminar no existe.");
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            }
+            die();
+        }
+
+        public function moverInfo(){
+            if($_SESSION["id"]==1){
+                $request = $this->model->selectTempProyectos();
             }
             die();
         }

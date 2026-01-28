@@ -204,7 +204,7 @@ var app = new Vue({
 
             // Add the days
             const fechaFinal = new Date(fechaConMeses);
-            fechaFinal.setDate(fechaFinal.getDate() + diasAdicionales);
+            fechaFinal.setDate(fechaFinal.getDate() + diasAdicionales - 1);
             this.strFechaTerminacion = fechaFinal.toISOString().split("T")[0];
         },
         /* metodos para traer información */
@@ -888,6 +888,7 @@ var app = new Vue({
             addField("cod_cdp", this.codCdp);
             addField("seFirma", this.fecha);
             addField('tipo_contrato', this.tiposDeContrato[this.tipoContrato-1].text);
+            addField('codArea', this.codArea);
 
             const contrato = this.tiposDeContrato?.[Number(this.tipoContrato) - 1];
 
@@ -947,6 +948,7 @@ var app = new Vue({
             
             
             addField("seFirma", this.fecha);
+            addField('codArea', this.codArea);
 
             // ITEMS DE LA MINUTA
             addField("items", JSON.stringify(this.arrayItems));

@@ -57,7 +57,7 @@
                         </thead>
                         <tbody>
                             <tr v-if="arrData.length == 0"> 
-                                <td colspan="13" class="text-center">No hay proyectos a inscribir</td>
+                                <td colspan="13" class="text-center">No hay datos</td>
                             </tr>
                             <tr v-for="(data,index) in arrData" :key="index" @dblclick="selectItem(data,'banco_proyectos')">
                                 <td class="text-center">{{data.id}}</td>

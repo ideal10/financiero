@@ -1816,7 +1816,7 @@
                         "comando"=>"",
                         "orden"=>5,
                         "estado"=>1,
-                        "ruta"=>"serv-servicios-publicos/procesos/criticas/buscar",
+                        "ruta"=>"servicios-publicos/procesos/criticas/buscar",
                     ],
                     [
                         "nombre"=>"Menu facturacion",
@@ -2526,6 +2526,15 @@
                         "orden"=>2,
                         "estado"=>1,
                         "ruta"=>"ccp-informesdiari",
+                    ]
+                ],
+                "opciones"=>[
+                    [
+                        "nombre"=>"Reportes CUIPO",
+                        "comando"=>"",
+                        "orden"=>3,
+                        "estado"=>1,
+                        "ruta"=>"ccp-menucuipo",
                     ]
                 ],
             ],

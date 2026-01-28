@@ -154,8 +154,9 @@
 
         public function guardar(){
             if(checkPermiso("w")){
-                if($_POST){
-                    $intConsecutivo = intval($_POST['consecutivo']);
+                $data = json_decode(file_get_contents("php://input"),true);
+                if(!empty($data)){
+                    $intConsecutivo = intval($data['consecutivo']);
                     $arrValidaciones = [
                         "nombre"=>"required",
                         "usuario"=>"required",
@@ -169,18 +170,18 @@
                         $arrValidaciones["contrasena"] = "required|min:8";
                     }
                     
-                    $errores = validator()->validate($arrValidaciones)->getErrors();
+                    $errores = validator()->validate($arrValidaciones,$data)->getErrors();
 
                     if(empty($errores)){
-                        $strNombre = strClean(ucfirst(strtolower($_POST['nombre'])));
-                        $strUsuario = strClean(strtoupper($_POST['usuario']));
-                        $strDocumento = strClean($_POST['documento']);
-                        $strCorreo = strClean($_POST['correo']);
-                        $intPerfil = intval($_POST['perfil']);
-                        $intEstado = intval($_POST['estado']);
-                        $arrPermisos = json_decode($_POST['permisos'],true);
+                        $strNombre = strClean(ucfirst(strtolower($data['nombre'])));
+                        $strUsuario = strClean(strtoupper($data['usuario']));
+                        $strDocumento = strClean($data['documento']);
+                        $strCorreo = strClean($data['correo']);
+                        $intPerfil = intval($data['perfil']);
+                        $intEstado = intval($data['estado']);
+                        $arrPermisos = $data['permisos'];
 
-                        $strContrasena =  $_POST['contrasena'] != "" ? hash("SHA256",strClean($_POST['contrasena'])) :"";
+                        $strContrasena =  $data['contrasena'] != "" ? hash("SHA256",strClean($data['contrasena'])) :"";
                         
                         $strImagen =  "";
                         $arrImagen = [];

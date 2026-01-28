@@ -51,6 +51,15 @@
 <div class="d-flex justify-between">
     <div class="form-control">
         <div class="d-flex align-items-center ">
+            <label for="labelCheckSubprograma" class="me-2">Subprograma: </label>
+            <label for="labelCheckSubprograma" class="form-switch">
+                <input type="checkbox" id="labelCheckSubprograma" v-model="objInversion.subprograma">
+                <span></span>
+            </label>
+        </div>
+    </div>
+    <div class="form-control">
+        <div class="d-flex align-items-center ">
             <label for="labelCheckIndicador" class="me-2">Indicador: </label>
             <label for="labelCheckIndicador" class="form-switch">
                 <input type="checkbox" id="labelCheckIndicador" v-model="objInversion.indicador">

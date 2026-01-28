@@ -107,7 +107,6 @@ const app = {
             const response = await fetch(base_url+"/Presupuesto/Reportes/Ejecuciones/EjecucionGastosPtto/generar",{method:"POST",body:formData})
             const objData = await response.json()
             this.isLoading = false;
-            this.arrExportData = objData.datos;
             this.$refs.tablaDatos.innerHTML = objData.html;
         },
         exportData:function(tipo){
@@ -157,16 +156,30 @@ const app = {
                 input.value = value;
                 form.appendChild(input);
             }
-            addField("data",JSON.stringify(this.arrExportData));
+
+            let arrSeccionesOpciones = this.selectSecciones.map(function(e){return `'${e.split("-")[0]}'`})
+            let arrDependenciasOpciones = this.selectDependencias.map(function(e){return `'${e.split("-")[0]}'`})
+            let arrTiposOpciones = this.selectTipos.map(function(e){return `'${e.split("-")[0]}'`})
+            let arrFuentesOpciones = this.selectFuentes.map(function(e){return `'${e.split("-")[0]}'`})
+            let arrVigenciasOpciones = this.selectVigencias.map(function(e){return `'${e.split("-")[0]}'`})
+
             addField("tipo",tipo);
             addField("fecha_inicial",this.strFechaInicial);
             addField("fecha_final",this.strFechaFinal);
             addField("situacion",this.selectSituacion);
-            addField("secciones",JSON.stringify(arrSecciones));
-            addField("dependencias",JSON.stringify(arrDependencias));
-            addField("vigencia",JSON.stringify(arrVigencias));
-            addField("tipo_cuentas",JSON.stringify(arrTipos));
-            addField("clasificadores",JSON.stringify(arrClasificadores));
+            addField("secciones",JSON.stringify(arrSeccionesOpciones));
+            addField("dependencias",JSON.stringify(arrDependenciasOpciones));
+            addField("vigencias",JSON.stringify(arrVigenciasOpciones));
+            addField("tipos",JSON.stringify(arrTiposOpciones));
+            addField("clasificadores",JSON.stringify(this.selectClasificadores));
+            addField("fuentes",JSON.stringify(arrFuentesOpciones));
+
+            //Filtros con nombre
+            addField("secciones_filtro",JSON.stringify(arrSecciones));
+            addField("dependencias_filtro",JSON.stringify(arrDependencias));
+            addField("vigencia_filtro",JSON.stringify(arrVigencias));
+            addField("tipo_cuentas_filtro",JSON.stringify(arrTipos));
+            addField("clasificadores_filtro",JSON.stringify(arrClasificadores));
 
             document.body.appendChild(form);
             form.submit();

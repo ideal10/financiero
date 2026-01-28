@@ -68,6 +68,7 @@
 
             $sql = "SELECT 
             cer.id,
+            cer.banco_proyecto_id,
             cab.bpin,
             cab.sector,
             cab.objeto,
@@ -117,13 +118,13 @@
             $request = $this->select_all($sql);
 
             foreach ($request as &$data) {
-                $bpin = $data['bpin'];
+                $bpin = $data['banco_proyecto_id'];
                 $vigencia = $data['vigencia'];
-                $dependencia = $data['dependencia'];
-                $seccion = $data['seccion'];
 
-                $sql = "SELECT * FROM contrasolicitudproyecto 
-                WHERE codproyecto = '$bpin' AND estado = 'CE' AND vigencia='$vigencia' AND seccion = '$seccion' AND dependencia = '$dependencia'";
+                $sql = "SELECT * FROM plan_certificado_metas det
+                INNER JOIN plan_banco_proyectos ban ON det.banco_proyecto_id
+                INNER JOIN contrasolicitudproyecto cab ON cab.codigo = det.cab_id
+                WHERE det.banco_proyecto_id = $bpin AND det.periodo='$vigencia' AND cab.estado = 'CE' GROUP BY det.banco_proyecto_id";
                 $arrCertificado = $this->select($sql);
                 if(!empty($arrCertificado)){ $data['estado_inscripcion'] = "A"; }
             }
@@ -153,7 +154,8 @@
             ban.seccion,
             ban.dependencia,
             sec.nombre as nombre_seccion,
-            dep.nombre as nombre_dependencia 
+            dep.nombre as nombre_dependencia,
+            cab.banco_proyecto_id 
             FROM plan_inscripcion_proyectos cab
             INNER JOIN plan_banco_proyectos ban ON cab.banco_proyecto_id = ban.id
             LEFT JOIN pptouniejecu sec ON sec.id_cc = ban.seccion
@@ -161,10 +163,9 @@
             WHERE cab.id = $this->intConsecutivo";
             $request = $this->select($sql);
             if(!empty($request)){
+                $idBpin = $request['banco_proyecto_id'];
                 $bpin = $request['bpin'];
                 $vigencia = $request['vigencia'];
-                $dependencia = $data['dependencia'];
-                $seccion = $data['seccion'];
 
                 $arrProyecto = getPaginacionBancoProyectos(1,1,"","",$bpin,1)['data'][0];
                 $arrProyecto['estado_inscripcion'] = $request['estado'];
@@ -176,8 +177,11 @@
                 $arrProyecto['nombre_dependencia'] = $request['nombre_dependencia'];
                 $arrProyecto['nombre_seccion'] = $request['nombre_seccion'];
 
-                $sql = "SELECT * FROM contrasolicitudproyecto 
-                WHERE codproyecto = '$bpin' AND estado = 'CE' AND vigencia='$vigencia' AND seccion = '$seccion' AND dependencia = '$dependencia'";
+                $sql = "SELECT * FROM plan_certificado_metas det
+                INNER JOIN plan_banco_proyectos ban ON det.banco_proyecto_id
+                INNER JOIN contrasolicitudproyecto cab ON cab.codigo = det.cab_id
+                WHERE det.banco_proyecto_id = $idBpin AND det.periodo='$vigencia' AND cab.estado = 'CE' GROUP BY det.banco_proyecto_id";
+
                 $arrCertificado = $this->select($sql);
                 if(!empty($arrCertificado)){ $arrProyecto['estado_inscripcion'] = "A"; }
                 $request = $arrProyecto;

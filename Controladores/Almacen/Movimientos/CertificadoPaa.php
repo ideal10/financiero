@@ -203,8 +203,19 @@ class CertificadoPaa extends Controllers{
         if(checkPermiso("u", "almacen/movimientos/certificado-paa/buscar")) {
             $id = $_POST['id'];
             $fecha = $_POST['fecha'];
+            $valor = $_POST['valor'];
+            $valorPaa = $_POST['valor_paa'];
+            $codigoPaa = $_POST['codigo_paa'];
 
-            $requestUpdate = $this->model->updateDataCertificado($id, $fecha);
+            $totalSolicitado = $this->model->getTotalSolicitado($id, $codigoPaa);
+            $totalSolicitado = $totalSolicitado == null ? 0 : $totalSolicitado;
+            $saldoPaa = $valorPaa - $totalSolicitado;
+
+            if ($valor > $saldoPaa) {
+                error("No tiene saldo suficiente en este plan anual de adquisición");
+            }
+
+            $requestUpdate = $this->model->updateDataCertificado($id, $fecha, $valor);
              if ($requestUpdate < 0) {
                 error("Error al actualizar certificado");
             }
