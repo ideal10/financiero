@@ -9,7 +9,8 @@
         $con = new Mysql();
         $sql = "SELECT *, CASE WHEN razonsocial IS NULL OR razonsocial = ''
         THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)
-        ELSE razonsocial END AS nombre
+        ELSE razonsocial END AS nombre,
+        cedulanit as codigo
         FROM terceros WHERE  CONCAT_WS(' ', nombre1, nombre2, apellido1, apellido2, razonsocial,cedulanit) LIKE '%$strBuscar%' $limit";
 
         $sqlTotal = "SELECT count(*) as total
@@ -407,7 +408,7 @@
         return $arrResponse;
     }
 
-    function getPaginacionRubros(string $intPaginas,string $intPaginaNow,string $strBuscar,string $strSector,string $strPrograma,string $strProducto,$strIndicador=""){
+    function getPaginacionRubros(string $intPaginas,string $intPaginaNow,string $strBuscar,string $strSector,string $strPrograma,string $strProducto,$strIndicador="",$strFuente=""){
         $intVigencia = date_create()->format('Y');
         $limit ="";
         $intInicio = ($intPaginaNow-1)*$intPaginas;
@@ -441,7 +442,7 @@
             INNER JOIN pptoseccion_presupuestal secp ON secp.id_seccion_presupuestal = cp.idunidadej
             WHERE cp.estado = 'S' AND cp.vigencia =$intVigencia AND pro.sector LIKE '$strSector%'
             AND pro.programa LIKE '$strPrograma%' AND pro.producto LIKE '$strProducto%'
-            AND pro.indicador LIKE '$strIndicador%'
+            AND pro.indicador LIKE '$strIndicador%' AND cpp.id_fuente LIKE '$strFuente%'
             AND (cp.codigo LIKE '$strBuscar%' OR cp.nombre LIKE '$strBuscar%')
             ORDER BY cpp.id";
         $request = $con->select_all($sql);
