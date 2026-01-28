@@ -107,12 +107,12 @@
                     $arrDatos[$i]['format_saldo'] = formatNum($saldo);
                     $arrDatos[$i]['descripcion'] = $det['nombre_cuenta'];
                     if($det['bpin'] != ""){
-                        $arrDatos[$i]['rubro'] = $det['indicador_producto']."-".$det['bpin']."-".$det['fuente']."-".$det['dependencia']."-".$det['vigencia_gasto']."-".$det['medio_pago']."-".$det['area'];
+                        $arrDatos[$i]['rubro'] = $det['indicador_producto']."-".$det['bpin']."-".$det['fuente']."-".$det['dependencia']."-".$det['vigencia_gasto']."-".$det['medio_pago'];
                         $arrDatos[$i]['descripcion'] = $det['nombre_proyecto'];
                     }else if($det['bpin'] == "" && $det['productoservicio'] != ""){
-                        $arrDatos[$i]['rubro'] = $det['cuenta']."-".$det['productoservicio']."-".$det['fuente'];
+                        $arrDatos[$i]['rubro'] = $det['cuenta']."-".$det['productoservicio']."-".$det['fuente']."-".$det['dependencia']."-".$det['vigencia_gasto']."-".$det['medio_pago'];
                     }else{
-                        $arrDatos[$i]['rubro'] = $det['cuenta']."-".$det['fuente'];
+                        $arrDatos[$i]['rubro'] = $det['cuenta']."-".$det['fuente']."-".$det['dependencia']."-".$det['vigencia_gasto']."-".$det['medio_pago'];
                     }
                     $totalCdp += $arrDatos[$i]['valor_cdp'];
                     $totalRp += $arrDatos[$i]['valor_rp'];

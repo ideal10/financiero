@@ -105,12 +105,12 @@
                     $det['format_egreso'] = formatNum($det['valor_egreso']);
 
                     if($det['bpin'] != ""){
-                        $det['rubro'] = $det['indicador_producto']."-".$det['bpin']."-".$det['fuente']."-".$det['dependencia']."-".$det['vigencia_gasto']."-".$det['medio_pago']."-".$det['area'];
+                        $det['rubro'] = $det['indicador_producto']."-".$det['bpin']."-".$det['fuente']."-".$det['dependencia']."-".$det['vigencia_gasto']."-".$det['medio_pago'];
                         $det['descripcion'] = $det['nombre_proyecto'];
                     }else if($det['bpin'] == "" && $det['productoservicio'] != ""){
-                        $det['rubro'] = $det['cuenta']."-".$det['productoservicio']."-".$det['fuente'];
+                        $det['rubro'] = $det['cuenta']."-".$det['productoservicio']."-".$det['fuente']."-".$det['dependencia']."-".$det['vigencia_gasto']."-".$det['medio_pago'];
                     }else{
-                        $det['rubro'] = $det['cuenta']."-".$det['fuente'];
+                        $det['rubro'] = $det['cuenta']."-".$det['fuente']."-".$det['dependencia']."-".$det['vigencia_gasto']."-".$det['medio_pago'];
                     }
 
                     if($this->filtroDatos($strFiltroSaldo,$strFiltroPagar,$det)){
