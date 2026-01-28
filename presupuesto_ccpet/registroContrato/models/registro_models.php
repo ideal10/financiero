@@ -158,8 +158,8 @@
             return $data;
         }
 
-        private function get_search_consecutivo() {
-            $sql = "SELECT MAX(codigo) AS consecutivo FROM ccp_registro_contrato WHERE vigencia = '$this->vigencia'";
+        private function get_search_consecutivo($vigencia) {
+            $sql = "SELECT MAX(codigo) AS consecutivo FROM ccp_registro_contrato WHERE vigencia = '$vigencia'";
             $data = $this->select($sql);
             return $data["consecutivo"];
         }
@@ -356,10 +356,11 @@
         public function insert_cab($data, $items) {
             /* $sqlSolicitud = "UPDATE plan_solicitud_cdp SET tipo_contrato_o_acto =?,tipo_contrato=?,numero_acto=?,fecha_acto=? WHERE id = $data[id_solicitud]";
             $this->update($sqlSolicitud,[$data['tipo_documento'],$data['tipo_contrato'],$data['numero_acto'],$data['fecha_acto']]); */
-            $consecutivo = $this->get_search_consecutivo();
+            $vigencia = date("Y", strtotime($data["fecha"]));
+            $consecutivo = $this->get_search_consecutivo($vigencia);
             $sql = "INSERT INTO ccp_registro_contrato (codigo, contrato, fecha, vigencia, cdp, tercero, valor, plazo, plazo_dias, garantias,
             objeto, estado, forma_pago, cuenta_banco,fecha_inicio,fecha_terminacion,secop_codigo,secop_url,tipo_documento,tipo_contrato, supervisor) VALUES (?,?,?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? ,? ,?, ?, ?, ?)";
-            $vigencia = date("Y", strtotime($data["fecha"]));
+            
             $cab = [
                 $consecutivo + 1,
                 $data["contrato"],
