@@ -26,7 +26,7 @@
 			$arrData = [];
 			for ($i=0; $i < $total ; $i++) {
 				$data = $request[$i];
-				$sql = "SELECT * FROM tesoegresosnomina WHERE id_orden = {$data['nomina']}";
+				$sql = "SELECT * FROM tesoegresosnomina WHERE id_orden = {$data['nomina']} AND estado = 'S'";
 				$req = $this->select_all($sql);
 				if(empty($req)){array_push($arrData,$data);}
 			}
@@ -309,7 +309,7 @@
 			$this->strDescripcion = $strDescripcion;
 			$this->strLiquidacion = $strLiquidacion;
 			$this->intVigenciaV = substr($strFecha, 0, 4);
-			$sql = "SELECT * FROM tesoegresosnomina WHERE id_orden = $this->strLiquidacion";
+			$sql = "SELECT * FROM tesoegresosnomina WHERE id_orden = $this->strLiquidacion AND estado = 'S'";
 			$request = $this->select($sql);
 			$return ="";
 			if(empty($request)){
@@ -398,7 +398,7 @@
 			$this->intConsecutivo = $intConsecutivo;
 			$this->strLiquidacion = $strLiquidacion;
 			//$sql = "SELECT * FROM comprobante_cab WHERE tipo_comp = '4' AND numerotipo = $intCodigo";
-			$sql = "SELECT * FROM tesoegresosnomina WHERE id_orden = $this->strLiquidacion";
+			$sql = "SELECT * FROM tesoegresosnomina WHERE id_orden = $this->strLiquidacion AND estado = 'S'";
 			$request = $this->select($sql);
 			$return = "";
 			if(empty($request)){
@@ -441,7 +441,7 @@
 			WHERE cab.id_aprob = $this->intConsecutivo AND cab.tipo_mov = '201'";
 			$request = $this->select($sql);
 			if(!empty($request)){
-				$sqlComp = "SELECT * FROM tesoegresosnomina WHERE id_orden = {$request['nomina']}";
+				$sqlComp = "SELECT * FROM tesoegresosnomina WHERE id_orden = {$request['nomina']} AND estado = 'S'";
 				$comp = $this->select($sqlComp);
 				$request['comprobante'] = empty($comp) ? 0 : 1;
 				$request['format_solicitud'] = formatNum($request['total_solicitud']);
@@ -485,7 +485,7 @@
 			$total = count($request);
 			if($total > 0){
 				for ($i=0; $i < $total ; $i++) {
-					$sqlComp = "SELECT * FROM tesoegresosnomina WHERE id_orden = {$request[$i]['nomina']}";
+					$sqlComp = "SELECT * FROM tesoegresosnomina WHERE id_orden = {$request[$i]['nomina']} AND estado = 'S'";
 					$comp = $this->select($sqlComp);
 					$request[$i]['comprobante'] = empty($comp) ? 0 : 1;
 					$request[$i]['format_solicitud'] = formatNum($request[$i]['total_solicitud']);
