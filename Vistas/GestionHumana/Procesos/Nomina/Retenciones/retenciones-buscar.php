@@ -40,6 +40,7 @@
                     <span :class="[data.estado == 'S' && data.id_nom == 0  ? 'badge-success' : data.estado=='P' ? 'badge-primary' : data.id_nom > 0 && data.estado == 'S' ? 'badge-warning' : 'badge-danger']"class="badge">{{ data.estado == 'S' && data.id_nom==0 ? 'Activo' : data.estado=='P' ? 'Pagado' : data.id_nom > 0 && data.estado == 'S' ? 'Liquidado' : 'Inactivo' }}</span>
                 </td>
                 <td>
+                    <?php if(checkPermiso("u","gestion-humana/procesos/nomina/menu")){?>
                     <div class="d-flex justify-center" v-if="data.id_nom == 0">
                         <div class="d-flex align-items-center" >
                             <label :for="'labelCheckName'+index" class="form-switch">
@@ -48,6 +49,7 @@
                             </label>
                         </div>
                     </div>
+                    <?php }?>
                 </td>
             </tr>
         </tbody>

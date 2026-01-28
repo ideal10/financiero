@@ -51,25 +51,6 @@ var app = new Vue({
             this.intTotalPaginas = objData.total_pages;
             this.getBotones();
         },
-        genReporte:async function(){
-            if(this.objContrato.id != ""){
-                const formData = new FormData();
-                formData.append("id",this.objContrato.id);
-                formData.append("fecha_inicial",this.strFechaInicial);
-                formData.append("fecha_final",this.strFechaFinal);
-                const response = await fetch(base_url+"/GestionHumana/Reportes/DesprendibleNomina/getDesprendible",{method:"POST",body:formData});
-                const objData = await response.json();
-                if(objData.status){
-                    this.arrReporte = objData.data.data;
-                    this.objContrato.neto = objData.data.tercero.neto;
-                    this.objContrato.total_ingresos = objData.data.tercero.total_ingresos;
-                    this.objContrato.total_descuentos = objData.data.tercero.total_descuentos;
-                    this.objContrato.dias = objData.data.tercero.dias;
-                }else{
-                    Swal.fire("Error",objData.msg,"error");
-                }
-            }
-        },
         getBotones:function(){
             this.arrBotones = [];
             for (let i = this.intInicioPagina; i < this.intTotalBotones; i++) {

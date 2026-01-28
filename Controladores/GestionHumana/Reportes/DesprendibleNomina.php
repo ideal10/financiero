@@ -3,16 +3,15 @@
         public function __construct(){
             session_start();
             parent::__construct();
-            if(empty($_SESSION)){
+            if(!isset($_SESSION['login'])){
                 header("location: ".URL);
                 die();
             }
         }
         public function reporte(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r","gestion-humana/reportes/desprendible")){
                 $data['botones'] = [
-                    "ventana" => ["mostrar"=>true,"url"=>URL."/hum-principal"],
-                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/GestionHumana/Reportes/DesprendibleNomina/reporte"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/gestion-humana/reportes/desprendible"],
                     "pdf" => ["mostrar"=>true,"funcion"=>"exportarDatos()"],
                 ];
                 $data['titulo_pagina'] = "Desprendible de nómina";
@@ -26,7 +25,7 @@
             }
         }
         public function pdf($params){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r","gestion-humana/reportes/desprendible")){
                 $arrParams = explode(",",$params);
                 $intId = intval($arrParams[0]);
                 $strFechaInicial = strClean($arrParams[1]);
@@ -46,13 +45,13 @@
             }
         }
         public function getData(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r","gestion-humana/reportes/desprendible")){
                 echo json_encode(getMeses(false),JSON_UNESCAPED_UNICODE);
             }
             die();
         }
         public function getBuscar(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r","gestion-humana/reportes/desprendible")){
                 if($_POST){
                     $intPaginas = intval($_POST['paginas']);
                     $intPaginaNow = intval($_POST['pagina']);
@@ -70,7 +69,7 @@
             die();
         }
         public function getDesprendible(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r","gestion-humana/reportes/desprendible")){
                 if($_POST){
                     $intId = intval($_POST['id']);
                     $strFechaInicial = strClean($_POST['fecha_inicial']);
@@ -87,7 +86,7 @@
             }
             die();
         }
-        public function calcularReporte($intId,$strFechaInicial,$strFechaFinal,$intMes){
+        private function calcularReporte($intId,$strFechaInicial,$strFechaFinal,$intMes){
             $arrResponse = [];
             $request = $this->model->selectLiquidacion($intId,$strFechaInicial,$strFechaFinal,$intMes);
             if(!empty($request)){

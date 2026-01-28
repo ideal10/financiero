@@ -52,9 +52,11 @@
                 </span>
                 </td>
                 <td>
+                    <?php if(checkPermiso("d","gestion-humana/procesos/nomina/menu")){?>
                     <div class="d-flex justify-center" v-if="data.estado == 'S' && data.comprobante == 0">
                         <button class="btn btn-sm btn-danger" @click="changeStatus(data)">Anular</button>
                     </div>
+                    <?php }?>
                 </td>
             </tr>
         </tbody>

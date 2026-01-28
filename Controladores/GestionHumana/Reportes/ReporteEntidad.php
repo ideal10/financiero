@@ -3,19 +3,17 @@
         public function __construct(){
             session_start();
             parent::__construct();
-            if(empty($_SESSION)){
+            if(!isset($_SESSION['login'])){
                 header("location: ".URL);
                 die();
             }
         }
         public function nominas(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r","gestion-humana/reportes/nomina-entidad")){
                 $data['botones'] = [
-                    "ventana" => ["mostrar"=>true,"url"=>URL."/hum-principal"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/gestion-humana/reportes/nomina-entidad"],
                 ];
                 $data['titulo_pagina'] = "Reporte de nómina por entidad";
-                $data['modulo'] = "hum";
                 $data['js'] = "/GestionHumana/Reportes/reporte_nomina_entidad.js";
                 $this->view->getView($this,"reporte-nomina-entidad",$data);
             }else{
@@ -24,7 +22,7 @@
             }
         }
         public function pdf($params){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r","gestion-humana/reportes/nomina-entidad")){
                 $intId = strClean($params);
                 $request = $this->getLiquidacion($intId);
                 $data['titulo_pagina'] = "REPORTE NÓMINA POR ENTIDAD";
@@ -179,7 +177,7 @@
             $arrDescuentos = $this->orderData($arrDescuentos,'documento_entidad',"descuento");
             return ["salarios"=>$arrSalarios,"seguridad"=>$arrSeguridadSocial,"parafiscales"=>$arrParafiscales,"descuentos"=>$arrDescuentos];
         }
-        public function orderData($arrData,$columna,$tipo){
+        private function orderData($arrData,$columna,$tipo){
             $arrNewData = [];
             $arrTercero = array_unique(array_column($arrData,$columna));
             $arrTipoPagos = array_unique(array_column($arrData,"tipo_pago"));
@@ -236,7 +234,7 @@
             return $arrNewData;
         }
         public function getBuscar(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r","gestion-humana/reportes/nomina-entidad")){
                 if($_POST){
                     $intPaginas = intval($_POST['paginas']);
                     $intPaginaNow = intval($_POST['pagina']);
