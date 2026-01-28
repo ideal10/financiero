@@ -77,20 +77,6 @@
                 $strFecha = date("d/m/Y H:i:s");
                 $strIp = $_SERVER['REMOTE_ADDR'];
 
-                /* $this->setY(230);
-                $this->setX(60);
-                $this->SetFont('helvetica','B',9);
-                $this->SetFillColor(51, 153, 204);
-                $this->SetTextColor(255,255,255);
-                $this->cell(85,4,'Recibido y sello','LRTB',0,'C',1);
-                $this->ln();
-                $this->setX(60);
-                $this->SetFont('helvetica','',7);
-                $this->SetTextColor(0,0,0);
-                $this->SetFillColor(255,255,255);
-                $this->cell(85,20,'','LRTB',0,'L',1); */
-
-
                 $this->SetFont('helvetica', 'I', 8);
                 $txt = <<<EOD
                 $strDireccion $strTelefono
@@ -247,8 +233,9 @@
         $pdf->MultiCell(20,4,"Indicador","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(10,4,"Cod. meta","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(20,4,"Meta","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(20,4,"Cod. fuente","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(20,4,"Fuente","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(15,4,"Cod. fuente","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(15,4,"Fuente","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(10,4,"Medio pago","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(20,4,"Actividades","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(20,4,"Valor","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
@@ -265,7 +252,7 @@
             $lineasProducto = $pdf->getNumLines($nombreProducto,20);
             $lineasIndicador = $pdf->getNumLines($nombreIndicador,20);
             $lineasMeta = $pdf->getNumLines($nombreMeta,20);
-            $lineasFuente = $pdf->getNumLines($nombreFuente,20);
+            $lineasFuente = $pdf->getNumLines($nombreFuente,15);
             $lineasActividades = $pdf->getNumLines($actividades,30);
 
             $height = max($lineasProducto,$lineasIndicador,$lineasFuente,$lineasActividades)*4;
@@ -276,8 +263,9 @@
             $pdf->MultiCell(20,$height,$nombreIndicador,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(10,$height,$rubro['codigo_meta'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(20,$height,$nombreMeta,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(20,$height,$rubro['codigo'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(20,$height,$nombreFuente,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(15,$height,$rubro['codigo'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(15,$height,$nombreFuente,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(10,$height,$rubro['medio_pago'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(20,$height,$actividades,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(20,$height,formatNum($rubro['valor']),"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
             if($pdf->GetY() > 230){

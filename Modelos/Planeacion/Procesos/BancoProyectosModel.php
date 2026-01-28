@@ -60,13 +60,14 @@
             $this->delete("DELETE FROM plan_banco_proyectos_det_actividades WHERE banco_proyecto_id = $this->intConsecutivo");
 
             foreach ($this->arrData['rubros'] as $rubro) {
-                $sql = "INSERT INTO plan_banco_proyectos_det(banco_proyecto_id,indicador,fuente,valor,meta) VALUES(?,?,?,?,?)";
+                $sql = "INSERT INTO plan_banco_proyectos_det(banco_proyecto_id,indicador,fuente,valor,meta,medio_pago) VALUES(?,?,?,?,?,?)";
                 $data = [
                     $this->intConsecutivo,
                     $rubro['indicador'],
                     $rubro['codigo'],
                     $rubro['valor'],
                     $rubro['codigo_meta'],
+                    $rubro['medio_pago']
                 ];
                 $this->insert($sql,$data);
             }
@@ -277,15 +278,16 @@
                     $arrActividades = $this->select_all($sql);
 
                     foreach ($metas as &$meta) {
-                        $sql = "SELECT det.fuente as codigo,f.nombre,det.valor,det.indicador,det.meta 
+                        $sql = "SELECT det.fuente as codigo,f.nombre,det.valor,det.indicador,det.meta,det.medio_pago 
                         FROM plan_banco_proyectos_det det
                         INNER JOIN ccpet_fuentes_cuipo f ON f.codigo_fuente = det.fuente
                         WHERE det.banco_proyecto_id = '$this->intConsecutivo' AND f.version = $version 
                         AND det.indicador = '{$indicador['codigo']}' AND det.meta = '{$meta['codigo']}'";
                         $arrFuentes = $this->select_all($sql);
                         $total = 0;
-                        foreach ($arrFuentes as $fuente) { 
+                        foreach ($arrFuentes as &$fuente) { 
                             $total+=$fuente['valor']; 
+                            $fuente['valor_formato'] = formatNum($fuente['valor']);
                             array_push($arrRubros,[
                                 "codigo"=>$fuente['codigo'],
                                 "nombre"=>$fuente['nombre'],
@@ -297,6 +299,8 @@
                                 "codigo_producto"=>$indicador['producto']['codigo'],
                                 "nombre_producto"=>$indicador['producto']['nombre'],
                                 "valor"=>$fuente['valor'],
+                                "valor_formato"=>formatNum($fuente['valor']),
+                                "medio_pago"=>$fuente['medio_pago']
                             ]);
                         }
                         $meta['fuentes'] = $arrFuentes;

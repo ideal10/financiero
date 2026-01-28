@@ -2046,15 +2046,13 @@
             foreach ($metas as &$meta) { 
                 $meta['cuatrenio'] = json_decode($meta['cuatrenio'],true);
                 $meta['fuentes'] = [];
-                $meta['fuente'] = ["codigo"=>"","nombre"=>"","valor"=>0];
+                $meta['fuente'] = ["codigo"=>"","nombre"=>"","valor"=>0,"valor_formato"=>formatNum(0)];
                 $meta['valor_total'] = 0;
             }
 
             $indicador['metas'] = $metas;
             $indicador['sector'] = $meta['sector'];
             $indicador['programa'] = $meta['programa'];
-            $indicador['fuentes'] = [];
-            $indicador['fuente'] = ["codigo"=>"","nombre"=>"","valor"=>0];
             $indicador['actividades'] = [];
             $indicador['actividad'] = "";
             $indicador['valor_total'] = 0;

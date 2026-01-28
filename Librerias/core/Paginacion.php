@@ -1132,7 +1132,7 @@
                 }
 
                 foreach ($metas as &$meta) {
-                    $sql = "SELECT det.fuente as codigo,f.nombre,det.valor,det.indicador,det.meta 
+                    $sql = "SELECT det.fuente as codigo,f.nombre,det.valor,det.indicador,det.meta,det.medio_pago 
                     FROM plan_banco_proyectos_det det
                     INNER JOIN ccpet_fuentes_cuipo f ON f.codigo_fuente = det.fuente
                     WHERE det.banco_proyecto_id = '$intId' AND f.version = $version 
@@ -1154,6 +1154,7 @@
                             "codigo_producto"=>$indicador['producto']['codigo'],
                             "nombre_producto"=>$indicador['producto']['nombre'],
                             "valor"=>$fuente['valor'],
+                            "medio_pago"=>$fuente['medio_pago']
                         ]);
                     }
                     unset($fuente);

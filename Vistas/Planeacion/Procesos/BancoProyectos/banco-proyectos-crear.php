@@ -62,9 +62,16 @@
                                         </div>
                                     </div>
                                     <div class="form-control">
+                                        <label class="form-label">Medio de pago:</label>
+                                        <select v-model="meta.fuente.medio_pago">
+                                            <option value="CSF" selected>CSF</option>
+                                            <option value="SSF">SSF</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-control">
                                         <label class="form-label">Valor:</label>
                                         <div class="d-flex">
-                                            <input type="number" v-model="meta.fuente.valor" class="text-right">
+                                            <input type="text" v-model="meta.fuente.valor_formato" @input="formatInputNumber(meta.fuente,'valor_formato','valor')" class="text-right">
                                             <app-button color="primary" @click="addItem('fuente',meta)">Agregar</app-button>
                                         </div>
                                     </div>
@@ -77,6 +84,7 @@
                                         <tr class="text-center">
                                             <th class="bg-blue-water" >Código</th>
                                             <th class="bg-blue-water" >Nombre</th>
+                                            <th class="bg-blue-water">Medio pago</th>
                                             <th class="bg-blue-water" >Valor</th>
                                         </tr>
                                     </thead>
@@ -84,10 +92,11 @@
                                         <tr v-for="(fuente,k) in meta.fuentes" :key="k">
                                             <td class="text-center">{{fuente.codigo}}</td>
                                             <td>{{fuente.nombre}}</td>
+                                            <td class="text-center">{{fuente.medio_pago}}</td>
                                             <td class="text-center w-25">
                                                 <div class="form-control">
                                                     <div class="d-flex align-items-center">
-                                                        <input type="text" v-model="fuente.valor" @keyup="changeValor(meta)" placeholder="Digite valor" class="text-right">
+                                                        <input type="text" v-model="fuente.valor_formato" @input="formatInputNumber(fuente,'valor_formato','valor');" placeholder="Digite valor" class="text-right">
                                                         <app-button btn="eliminar" @click="delItem('fuente',fuente)"></app-button>
                                                     </div>
                                                 </div>
@@ -96,7 +105,7 @@
                                     </tbody>
                                     <tfoot>
                                         <tr>
-                                            <td colspan="2" class="text-right fw-bold">Total:</td>
+                                            <td colspan="3" class="text-right fw-bold">Total:</td>
                                             <td class="text-right fw-bold">{{formatMoney(meta.valor_total)}}</td>
                                         </tr>
                                     </tfoot>
@@ -203,6 +212,7 @@
                     <th>Meta</th>
                     <th>BPIN</th>
                     <th>Fuente</th>
+                    <th>Medio pago</th>
                     <th>Rubro</th>
                 </tr>
             </thead>
@@ -216,6 +226,7 @@
                     <td>{{data.codigo_meta+" - "+data.nombre_meta}}</td>
                     <td>{{strBpin}}</td>
                     <td>{{data.codigo+" - "+data.nombre}}</td>
+                    <td class="text-center">{{data.medio_pago}}</td>
                     <td>{{formatCodigo(data.codigo_indicador,[2,2,3,2])+"-"+strBpin+"-"+data.codigo_meta+"-"+data.codigo+"-"+intDependencia}}</td>
                 </tr>
             </tbody>

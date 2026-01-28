@@ -121,6 +121,7 @@
                     <th>Nombre meta</th>
                     <th>Código fuente</th>
                     <th>Nombre fuente</th>
+                    <th>Medio pago</th>
                     <th>Actividad</th>
                     <th>Valor</th>
                 </tr>
@@ -135,11 +136,12 @@
                     <td>{{data.nombre_meta}}</td>
                     <td>{{data.codigo}}</td>
                     <td>{{data.nombre}}</td>
+                    <td class="text-center">{{data.medio_pago}}</td>
                     <td>{{data.actividades}}</td>
                     <td class="text-right">{{formatMoney(data.valor)}}</td>
                 </tr>
                 <tr>
-                    <td colspan="9" class="fw-bold text-right">Total a inscribir</td>
+                    <td colspan="10" class="fw-bold text-right">Total inscrito</td>
                     <td class="text-right">{{formatMoney(objProyecto.valor_proyecto)}}</td>
                 </tr>
             </tbody>

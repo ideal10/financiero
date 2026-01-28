@@ -1,6 +1,7 @@
 import Button from "../../Components/button.js";
 import MultiselectOption from "../../Components/multiselect/multiselect_option.js";
 import Multiselect from "../../Components/multiselect/multiselect.js";
+import { formatNumber,cleanFormatNumber } from "../../utils/generales.js";
 const app = {
     components:{
         "app-button":Button,
@@ -196,7 +197,9 @@ const app = {
 
                 metas.forEach(meta => {
                     const fuentes = meta.fuentes;
+                    let totalFuente = 0;
                     fuentes.forEach(fuente => {
+                        totalFuente += parseFloat(fuente.valor);
                         fuente.codigo_indicador = indicador.codigo;
                         fuente.nombre_indicador = indicador.nombre;
                         fuente.codigo_meta = meta.codigo;
@@ -205,6 +208,7 @@ const app = {
                         fuente.nombre_producto = indicador.producto.nombre;
                         vue.arrRubros.push(fuente);
                     });
+                    meta.valor_total = totalFuente;
                 });
 
             }
@@ -349,8 +353,13 @@ const app = {
                     Swal.fire("Atención!","Debe seleccionar una fuente","warning");
                     return false;
                 }
+
+                if(fuente.medio_pago == ""){
+                    Swal.fire("Atención!","Debe seleccionar el medio de pago","warning");
+                    return false;
+                }
     
-                let flag = fuentes.filter(function(e){return e.codigo == fuente.codigo}).length > 0;
+                let flag = fuentes.filter(function(e){return e.codigo == fuente.codigo && e.medio_pago == fuente.medio_pago}).length > 0;
                 if(flag){
                     Swal.fire(
                         "Atención!",
@@ -419,12 +428,6 @@ const app = {
             }
         },
 
-        changeValor:function(data){
-            let total = 0;
-            data.fuentes.forEach(e => { total+= parseFloat(e.valor); });
-            data.valor_total = total;
-            this.setRubros();
-        },
 
         formatMoney:function(valor){
             valor = new String(valor);
@@ -448,7 +451,13 @@ const app = {
             }
 
             return resultado.join(separador);
-        }
+        },
+
+        formatInputNumber(data,conFormato, sinFormato) {
+            data[conFormato] = formatNumber(cleanFormatNumber(data[conFormato]));
+            data[sinFormato] = cleanFormatNumber(data[conFormato]);
+            this.setRubros();
+        },
     },
     computed:{
         totalValor:function(){
@@ -460,4 +469,7 @@ const app = {
         },
     }
 };
-Vue.createApp(app).mount("#myapp");
+const App = Vue.createApp(app);
+App.config.globalProperties.$formatNumber = formatNumber;
+App.config.globalProperties.$cleanFormatNumber = cleanFormatNumber;
+App.mount("#myapp");
