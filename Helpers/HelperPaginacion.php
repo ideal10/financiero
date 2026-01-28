@@ -181,7 +181,7 @@
             }
 
             $con = new Mysql();
-            $sql = "SELECT det.fuente as codigo,f.nombre,det.valor 
+            $sql = "SELECT det.fuente as codigo,f.nombre,det.valor,det.medio_pago 
             FROM plan_banco_proyectos_det det
             INNER JOIN ccpet_fuentes_cuipo f ON f.codigo_fuente = det.fuente
             WHERE det.indicador = '$strIndicador' AND det.banco_proyecto_id = $intBpin AND det.meta = '$strMeta' 

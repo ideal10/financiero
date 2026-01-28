@@ -214,7 +214,7 @@ const app = {
                     proyecto_id:data.proyecto_id,
                     codigo:data.codigo,
                     nombre:data.nombre,
-                    unidad:data.unidad,
+                    unidad:data.unidad_medida,
                     metas_seleccionadas:[],
                     meta:{proyecto_id:data.proyecto_id,codigo:"",nombre:""},
                     actividades:data.actividades,
@@ -305,7 +305,7 @@ const app = {
                 const meta = arrMetas.filter(function(e){return e.codigo == vue.strMeta})[0];
                 const arrFuentes = meta.fuentes_seleccionadas;
 
-                const validarDetalle = arrFuentes.filter(function(e){ return e.codigo == data.codigo;});
+                const validarDetalle = arrFuentes.filter(function(e){ return e.codigo == data.codigo && e.medio_pago == data.medio_pago;});
                 if(validarDetalle.length > 0){
                     Swal.fire("Atención!","Esta fuente ya fue agregada, intente con otra.","warning");
                     return false;
@@ -348,7 +348,7 @@ const app = {
                 const arrMetas = indicador.metas_seleccionadas;
                 const meta = arrMetas.filter(function(e){return e.codigo == vue.strMeta})[0];
                 const arrFuentes = meta.fuentes_seleccionadas;
-                const index = arrFuentes.findIndex(function(e){return e.codigo == data.codigo;});
+                const index = arrFuentes.findIndex(function(e){return e.codigo == data.codigo && e.medio_pago == data.medio_pago;});
                 arrFuentes.splice(index,1);
             }
             this.updateTotalFuentes();

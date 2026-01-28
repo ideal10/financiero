@@ -40,8 +40,8 @@
                     foreach ($metas as $meta) {
                         $fuentes = $meta['fuentes_seleccionadas'];
                         foreach ($fuentes as $fuente) {
-                            $sql = "INSERT INTO plan_solicitud_proyectos_det(solicitud_id,sector,programa,producto,indicador,meta,fuente,banco_proyecto_id,valor)
-                            VALUES(?,?,?,?,?,?,?,?,?)";
+                            $sql = "INSERT INTO plan_solicitud_proyectos_det(solicitud_id,sector,programa,producto,indicador,meta,fuente,banco_proyecto_id,valor,medio_pago)
+                            VALUES(?,?,?,?,?,?,?,?,?,?)";
                             $data = [
                                 $this->intConsecutivo,
                                 $sector,
@@ -51,7 +51,8 @@
                                 $meta['codigo'],
                                 $fuente['codigo'],
                                 $idBpin,
-                                $fuente['valor']
+                                $fuente['valor'],
+                                $fuente['medio_pago']
                             ];
                             $this->insert($sql,$data);
                         }
@@ -200,7 +201,7 @@
                             $sql = "SELECT * FROM plan_solicitud_proyectos_det 
                             WHERE solicitud_id = $this->intConsecutivo AND banco_proyecto_id = '$proyecto[banco_proyecto_id]' 
                             AND indicador = '$indicador[indicador]' AND meta = '$meta[meta]'
-                            GROUP BY fuente ORDER BY id";
+                            GROUP BY fuente,medio_pago ORDER BY id";
                             $fuentes = $this->select_all($sql);
                             $arrFuentes = [];
 
@@ -212,6 +213,7 @@
                                     "codigo"=>$fuente['fuente'],
                                     "nombre"=>$arrFuente['nombre'],
                                     "valor"=>$fuente['valor'],
+                                    "medio_pago"=>$fuente['medio_pago'],
                                     "valor_formato"=>formatNum($fuente['valor'],2)
                                 ];
                                 $totalProyecto +=$fuente['valor'];

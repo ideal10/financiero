@@ -209,7 +209,7 @@
                             $sql = "SELECT * FROM plan_solicitud_proyectos_det 
                             WHERE solicitud_id = $this->intConsecutivo AND banco_proyecto_id = '$proyecto[banco_proyecto_id]' 
                             AND indicador = '$indicador[indicador]' AND meta = '$meta[meta]'
-                            GROUP BY fuente ORDER BY id";
+                            GROUP BY fuente,medio_pago ORDER BY id";
                             $fuentes = $this->select_all($sql);
                             $arrFuentes = [];
 

@@ -59,7 +59,7 @@
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368">
                     <path d="M480-360 280-560h400L480-360Z"/>
                 </svg>
-                <app-button btn="eliminar" @click="delItem('banco_proyectos',data)"></app-button>
+                <app-button btn="eliminar" @click="intBpin =data.id;delItem('banco_proyectos',data)"></app-button>
             </div>
         </button>
         <div class="dropdown-content-submenu w-100 no-hide">
@@ -84,7 +84,7 @@
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368">
                                 <path d="M480-360 280-560h400L480-360Z"/>
                             </svg>
-                            <app-button btn="eliminar" @click="delItem('indicadores',indicador)"></app-button>
+                            <app-button btn="eliminar" @click="intBpin =data.id;strIndicador = indicador.codigo;delItem('indicadores',indicador)"></app-button>
                         </div>
                     </button>
                     <div class="dropdown-content-submenu w-100 no-hide">
@@ -110,7 +110,7 @@
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368">
                                             <path d="M480-360 280-560h400L480-360Z"/>
                                         </svg>
-                                        <app-button btn="eliminar" @click="delItem('metas',meta)"></app-button>
+                                        <app-button btn="eliminar" @click="intBpin =data.id;strIndicador = indicador.codigo;strMeta=meta.codigo;delItem('metas',meta)"></app-button>
                                     </div>
                                 </button>
                                 <div class="dropdown-content-submenu w-100 no-hide">
@@ -141,11 +141,12 @@
                                             <table class="table fw-normal exclude" v-if="meta.fuentes_seleccionadas">
                                                 <thead>
                                                     <tr class="text-center">
-                                                        <th class="bg-blue-water" colspan="3">Fuentes</th>
+                                                        <th class="bg-blue-water" colspan="4">Fuentes</th>
                                                     </tr>
                                                     <tr class="text-center">
                                                         <th class="bg-blue-water" >Código</th>
                                                         <th class="bg-blue-water" >Nombre</th>
+                                                        <th class="bg-blue-water" >Medio pago</th>
                                                         <th class="bg-blue-water" >Valor</th>
                                                     </tr>
                                                 </thead>
@@ -153,11 +154,12 @@
                                                     <tr class="dropdown-item exclude" v-for="(fuente,k) in meta.fuentes_seleccionadas" :key="k">
                                                         <td class="text-center">{{fuente.codigo}}</td>
                                                         <td>{{fuente.nombre}}</td>
+                                                        <td class="text-center">{{fuente.medio_pago}}</td>
                                                         <td class="w-25">
                                                             <div class="form-control">
                                                                 <div class="d-flex align-items-center">
                                                                     <input type="text" v-model="fuente.valor_formato" @input="formatInputNumber(fuente,'valor_formato','valor')" placeholder="Digite valor" class="text-right">
-                                                                    <app-button btn="eliminar" @click="delItem('fuentes',fuente)"></app-button>
+                                                                    <app-button btn="eliminar" @click="intBpin =data.id;strIndicador = indicador.codigo;strMeta=meta.codigo;delItem('fuentes',fuente)"></app-button>
                                                                 </div>
                                                                 <ul class="m-0 p-0 fs-22 list-style-none fw-bold exclude" v-if="fuente.errores">
                                                                     <li class="text-danger" v-for="(data,index) in fuente.errores.valor" :key="index">{{data}}</li>
@@ -166,7 +168,7 @@
                                                         </td>
                                                     </tr>
                                                     <tr>
-                                                        <td colspan="2" class="text-right fw-bold">Total:</td>
+                                                        <td colspan="3" class="text-right fw-bold">Total:</td>
                                                         <td class="text-right fw-bold">{{$formatNumber(meta.total_fuentes ? meta.total_fuentes : 0)}}</td>
                                                     </tr>
                                                 </tbody>

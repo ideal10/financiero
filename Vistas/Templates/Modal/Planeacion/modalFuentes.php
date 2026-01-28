@@ -30,6 +30,7 @@
                             <tr>
                                 <th class="text-center">Código</th>
                                 <th>Nombre</th>
+                                <th>Medio de pago</th>
                                 <th>Valor programado</th>
                             </tr>
                         </thead>
@@ -37,6 +38,7 @@
                             <tr v-for="(data,index) in arrData" :key="index" @dblclick="selectItem(data,'fuentes')">
                                 <td class="text-center">{{data.codigo}}</td>
                                 <td>{{data.nombre}}</td>
+                                <td class="text-center">{{data.medio_pago}}</td>
                                 <td class="text-right">{{$formatNumber(data.valor)}}</td>
                             </tr>
                         </tbody>

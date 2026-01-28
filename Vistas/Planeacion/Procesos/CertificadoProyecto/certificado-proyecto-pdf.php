@@ -266,23 +266,25 @@
                     $arrFuentes = $meta['fuentes_seleccionadas'];
                     $pdf->SetFillColor($colores['blue_light']['rgb']['r'],$colores['blue_light']['rgb']['g'],$colores['blue_light']['rgb']['b']);
                     $pdf->MultiCell(95,4,"Fuente","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->MultiCell(95,4,"Valor","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(15,4,"Medio pago","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(80,4,"Valor","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
                     $totalFuente = 0;
                     foreach ($arrFuentes as $fuente) {
                         $totalFuente += $fuente['valor'];
                         $pdf->SetFillColor($colores['white']['rgb']['r'],$colores['white']['rgb']['g'],$colores['white']['rgb']['b']);
                         $pdf->MultiCell(95,$pdf->getNumlines($fuente['nombre'],95)*4,$fuente['codigo']." - ".$fuente['nombre'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-                        $pdf->MultiCell(95,$pdf->getNumlines($fuente['nombre'],95)*4,formatNum($fuente['valor'],2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(15,$pdf->getNumlines($fuente['nombre'],95)*4,$fuente['medio_pago'],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(80,$pdf->getNumlines($fuente['nombre'],95)*4,formatNum($fuente['valor'],2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
                         $pdf->ln();
                         if($pdf->GetY() > 230){
                             $pdf->addPage();
                         }
                     }
                     $pdf->SetFillColor($colores['blue_light']['rgb']['r'],$colores['blue_light']['rgb']['g'],$colores['blue_light']['rgb']['b']);
-                    $pdf->MultiCell(95,4,"Total solicitado","LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(110,4,"Total solicitado","LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->SetFillColor($colores['white']['rgb']['r'],$colores['white']['rgb']['g'],$colores['white']['rgb']['b']);
-                    $pdf->MultiCell(95,4,formatNum($totalFuente,2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(80,4,formatNum($totalFuente,2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
                     if($pdf->GetY() > 230){
                         $pdf->addPage();
@@ -296,9 +298,9 @@
             }
         }
         $pdf->SetFillColor($colores['blue_light']['rgb']['r'],$colores['blue_light']['rgb']['g'],$colores['blue_light']['rgb']['b']);
-        $pdf->MultiCell(95,4,"Total general","LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(110,4,"Total general","LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->SetFillColor($colores['white']['rgb']['r'],$colores['white']['rgb']['g'],$colores['white']['rgb']['b']);
-        $pdf->MultiCell(95,4,$strValorCertificado,"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(80,4,$strValorCertificado,"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
 
         $arrMeses = getMeses();
