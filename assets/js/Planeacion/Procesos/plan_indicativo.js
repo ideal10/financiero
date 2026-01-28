@@ -55,6 +55,7 @@ const app = {
             arrIndicadores:[],
             objMeta:{tipo:"",indicador:"",codigo:"",nombre:"",cantidad:0,unidad:""},
             arrCuatrenio:[],
+            currentController:null
         };
     },
     mounted(){
@@ -137,6 +138,12 @@ const app = {
         },
 
         getSearch:async function(intPagina=1,tipoBusqueda="buscar",inputBusqueda = ""){
+            if (this.currentController) {
+                this.currentController.abort();
+            }
+            this.currentController = new AbortController();
+            const { signal } = this.currentController;
+
             if((tipoBusqueda == "sectores" || tipoBusqueda == "programas" || tipoBusqueda == "productos" 
                 || tipoBusqueda == "indicadores") && this.intPlanDesarrollo ==""){
                 this.isModalProgramas = false;
@@ -190,7 +197,7 @@ const app = {
             formData.append("buscar_subprograma",this.strSubprograma);
 
             this.isLoading = true;
-            const response = await fetch(base_url+"/Planeacion/Procesos/PlanIndicativo/getBuscar",{method:"POST",body:formData});
+            const response = await fetch(base_url+"/Planeacion/Procesos/PlanIndicativo/getBuscar",{method:"POST",body:formData,signal});
             const objData = await response.json();
             this.isLoading = false;
             this.arrData = objData.data;

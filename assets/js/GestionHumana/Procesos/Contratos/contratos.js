@@ -201,29 +201,17 @@ var app = new Vue({
                 this.selectJornada = data.jornada.jornada;
                 this.objTercero = {codigo:data.tercero,nombre:data.nombre_tercero,direccion:data.direccion,tipodoc:data.tipodoc,cuentas:data.cuentas};
                 this.terceroType=1;
-                await this.getSearch(1,"terceros",data.tercero);
-                await this.getSearch(1,"cargos",data.tercero);
 
-                if(data.seguridad.tercero_eps != ""){
-                    this.terceroType=2;
-                    await this.getSearch(1,"terceros",data.seguridad.tercero_eps);
-                }
-                if(data.seguridad.tercero_arl != ""){
-                    this.terceroType=3;
-                    await this.getSearch(1,"terceros",data.seguridad.tercero_arl);
-                }
-                if(data.seguridad.tercero_afp != ""){
-                    this.terceroType=4;
-                    await this.getSearch(1,"terceros",data.seguridad.tercero_afp);
-                }
-                if(data.seguridad.tercero_fondo != ""){
-                    this.terceroType=5;
-                    await this.getSearch(1,"terceros",data.seguridad.tercero_fondo);
-                }
-                await this.getSearch(1,"fuentes",data.ptto.fuente);
+                this.objTercero = data.tercero;
+                this.objCargo = data.cargo;
+                this.objEps = data.seguridad.tercero_eps;
+                this.objArl = data.seguridad.tercero_arl;
+                this.objAfp = data.seguridad.tercero_afp;
+                this.objFondo = data.seguridad.tercero_fondo;
+                
                 if(data.ptto.indicador != ""){
-                    await this.getSearch(1,"rubros");
-                    let proyecto = [...this.arrData.proyectos.filter(e=>e.id == data.ptto.id_bpin && data.ptto.indicador)][0];
+                    this.objFuente = data.ptto.fuente;
+                    let proyecto = data.ptto.proyecto;
                     this.objProyecto.sector = proyecto.sector;
                     this.objProyecto.programa = proyecto.programa;
                     this.objProyecto.producto = proyecto.producto;

@@ -246,6 +246,30 @@
                             }
                             $request['requisitos'] = $arrRequisitos;
                         }
+                        $arrSeguridad = $request['seguridad'];
+                        $arrPtto = $request['ptto'];
+                        $arrSeguridad['tercero_eps'] =  getPaginacionTerceros(1,1, $arrSeguridad['tercero_eps'])['data'][0];
+                        $arrSeguridad['tercero_arl'] =  getPaginacionTerceros(1,1, $arrSeguridad['tercero_arl'])['data'][0];
+                        $arrSeguridad['tercero_afp'] =  getPaginacionTerceros(1,1, $arrSeguridad['tercero_afp'])['data'][0];
+                        $arrSeguridad['tercero_fondo'] =  getPaginacionTerceros(1,1, $arrSeguridad['tercero_fondo'])['data'][0];
+                        $request['seguridad'] = $arrSeguridad;
+                        $request['cargo'] = getPaginacionCargos(1,1, $request['tercero'])['data'][0];
+                        $request['tercero'] = getPaginacionTerceros(1,1, $request['tercero'])['data'][0];
+
+                        if($request['ptto']['indicador'] != ""){
+                            $fuente = $arrPtto['fuente'];
+                            $indicador = $arrPtto['indicador'];
+                            $producto = substr($indicador,0,7);
+                            $programa = substr($producto,0,4);
+                            $sector = substr($programa,0,2);
+                            $bpin = $arrPtto['codigo_bpim'];
+                            $proyecto = getPaginacionRubros(1,1,$bpin,$sector,$programa,$producto,$indicador,$fuente)['data']['proyectos'][0];
+                            $fuente =  getPaginacionFuentes(1,1, $fuente)['data'][0];
+                            $arrPtto['fuente'] = $fuente;
+                            $arrPtto['proyecto'] = $proyecto;
+                            $request['ptto'] = $arrPtto;
+                        }
+
                         $arrResponse = array(
                             "status"=>true,
                             "data"=>$request,

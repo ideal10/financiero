@@ -57,6 +57,7 @@ const app = {
             strFechaVencimiento:"",
             strSector:"",
             strPrograma:"",
+            currentController:null,
         };
     },
     mounted(){
@@ -118,6 +119,12 @@ const app = {
         },
 
         getSearch:async function(intPagina=1,tipoBusqueda="buscar",inputBusqueda = ""){
+            if (this.currentController) {
+                this.currentController.abort();
+            }
+            this.currentController = new AbortController();
+            const { signal } = this.currentController;
+
             let strBuscar = inputBusqueda != "" ? inputBusqueda : this.strBuscar;
             this.intPagina = intPagina;
             const formData = new FormData();
@@ -133,7 +140,7 @@ const app = {
             formData.append("programa",this.strPrograma);
 
             this.isLoading = true;
-            const response = await fetch(base_url+"/Planeacion/Procesos/SolicitudProyecto/getBuscar",{method:"POST",body:formData});
+            const response = await fetch(base_url+"/Planeacion/Procesos/SolicitudProyecto/getBuscar",{method:"POST",body:formData,signal});
             const objData = await response.json();
             this.isLoading = false;
             this.arrData = objData.data;
@@ -304,6 +311,11 @@ const app = {
                 const arrMetas = indicador.metas_seleccionadas;
                 const meta = arrMetas.filter(function(e){return e.codigo == vue.strMeta})[0];
                 const arrFuentes = meta.fuentes_seleccionadas;
+
+                if(data.medio_pago == ""){
+                    Swal.fire("Atención!","Debe seleccionar el medio de pago.","warning");
+                    return false;
+                }
 
                 const validarDetalle = arrFuentes.filter(function(e){ return e.codigo == data.codigo && e.medio_pago == data.medio_pago;});
                 if(validarDetalle.length > 0){
