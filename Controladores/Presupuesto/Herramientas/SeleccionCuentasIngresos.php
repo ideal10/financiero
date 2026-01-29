@@ -52,6 +52,17 @@ class SeleccionCuentasIngresos extends Controllers{
     /* --------------------------
                 METODOS
     --------------------------- */
+    public function getBuscar(){
+        if(checkPermiso("r","ccp-visualizarclasificadorpresupuestal")){
+            $intPaginas = intval($_POST['paginas']);
+            $intPaginaNow = intval($_POST['pagina']);
+            $strBuscar = strClean($_POST['buscar']);
+            $request = HelperPaginacion::serviciosCpc($intPaginas,$intPaginaNow,$strBuscar);
+            echo json_encode($request,JSON_UNESCAPED_UNICODE);
+        }
+        die();
+    }
+
     public function getDataInitial() {
         if(checkPermiso("r", "ccp-visualizarclasificadorpresupuestal")){
             $arrResponse = array("dependencias" => getAllDependencias());
@@ -87,8 +98,9 @@ class SeleccionCuentasIngresos extends Controllers{
 
     public function saveCuentasAuxiliares() {
         if(checkPermiso("w", "ccp-visualizarclasificadorpresupuestal")){
-            $rubro = $_POST['rubro'];
-            $codigoDependencia = $_POST['codigo_dependencia'];
+            $rubro = strClean($_POST['rubro']);
+            $codigoDependencia = strClean($_POST['codigo_dependencia']);
+            $isCpc = intval($_POST['is_cpc']);
             $arrCuentasAuxiliares = json_decode($_POST['cuentas_auxiliares'], true);
 
             foreach ($arrCuentasAuxiliares as $cuenta) {
@@ -104,7 +116,7 @@ class SeleccionCuentasIngresos extends Controllers{
             $this->model->eliminaAuxiliaresDeRubro($rubro, $codigoDependencia);
 
             if (count($arrCuentasAuxiliares) > 0) {
-                $this->model->insertCuentasAuxiliares($rubro, $codigoDependencia, $arrCuentasAuxiliares);
+                $this->model->insertCuentasAuxiliares($rubro,$isCpc, $codigoDependencia, $arrCuentasAuxiliares);
             }
 
             $arrResponse = ["status" => true, "msg" => "Cuentas auxiliares guardadas con éxito"];
