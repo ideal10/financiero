@@ -137,76 +137,78 @@
                 $constitutivos = 0;
                 $totalFactor = 0;
                 $arrNovDet = $nov['novedades'];
-                $strDocumento = $nov['documento'];
-
-                $strMes = $arrNovDet[0]['mes'];
-
-                $porcentajeFijo = array_values(array_filter($arrPorcentajes,function($e)use($strDocumento){
-                    return $e['documento'] == $strDocumento;
-                }))[0]['porcentaje_fijo'];
-
-                $dependiente = array_values(array_filter($arrRetencionesGen,function($e)use($strDocumento){return $e['documento'] == $strDocumento;}));
-                $dependiente = empty($dependiente) ? "N" : $dependiente[0]['dependiente'];
-                $arrTotales = $nov['totales'];
-                $arrVariables = [];
-                foreach ($arrNovDet as $det) {
-                    if(strpos($det['nombre'],"VACACIONES - SUELDO PERSONAL DE NOMINA") === false && strpos($det['nombre'],"INCAPACIDADES - SUELDO PERSONAL DE NOMINA") === false){
-                        array_push($arrVariables,array("codigo"=>$det['tipo'],"nombre"=>$det['nombre']));
-                    }
-                    if($det['tipo'] != "06" || $det['tipo'] != "17"){$constitutivos+=$det['total'];}
-                    if($det['tipo'] =="05" || $det['tipo'] =="04" || $det['tipo'] =="01"){$totalFactor += $det['total'];}
-                }
-                $noConstitutivos = $arrTotales['total_salud_empleado']+$arrTotales['total_pension_empleado']+$arrTotales['total_fondo'];
-                $deducciones = $arrTotales['total_otros_desc'];
-                $subtotal = $constitutivos-$noConstitutivos;
-                $total = $constitutivos-($noConstitutivos+$deducciones);
-                $rentaExenta = 0;
-                if(($total*0.25) < ($uvt*790)/12){
-                    $rentaExenta = $total * 0.25;
-                }else{
-                    $rentaExenta = ($uvt*790)/12;
-                }
-                
-                if($dependiente == "S"){
-                    $valorDependientesPorcentaje = 0.1*$constitutivos;
-                    $valorDependientesUvt = $uvt*32;
-                    $deducciones += min($valorDependientesPorcentaje,$valorDependientesUvt);
-                }
-                $limite = $subtotal*0.4;
-                $minimo = min($limite,($rentaExenta+$deducciones));
-                $baseGravable = $total-$minimo;
-                $totalUvt = round($baseGravable/$uvt);
-                
-                //El mínimo uvt para aplicar retenciones es de 95, sin embargo se quita la condición para que digiten manualmente
+                if(!empty($arrNovDet)){
+                    $strDocumento = $nov['documento'];
+                    $strMes = $nov['mes'];
+                    
+                    $porcentajeFijo = array_values(array_filter($arrPorcentajes,function($e)use($strDocumento){
+                        return $e['documento'] == $strDocumento;
+                    }))[0]['porcentaje_fijo'];
     
-                $totalRetenido = round($baseGravable*$porcentajeFijo);
-                sort($arrVariables);
-                array_push($arrRetenciones,
-                    array(
-                        "id"=>$arrNovDet[0]['contrato_id'],
-                        "nombre"=>$arrNovDet[0]['nombre_tercero'],
-                        "documento"=>$arrNovDet[0]['documento'],
-                        "devengado"=>$constitutivos,
-                        "factor"=>$totalFactor,
-                        "salud"=>$arrTotales['total_salud_empleado'],
-                        "pension"=>$arrTotales['total_pension_empleado'],
-                        "fsp"=>$arrTotales['total_fondo'],
-                        "uvt"=>$totalUvt,
-                        "total_no_constitutivo"=>$noConstitutivos,
-                        "total_ingreso_neto"=>$subtotal,
-                        "deducciones"=>$deducciones,
-                        "total_neto"=>$total,
-                        "renta_exenta"=>round($rentaExenta),
-                        "limite"=>round($minimo),
-                        "base_retencion"=>round($baseGravable),
-                        "total_retenido"=>round($totalRetenido),
-                        "retencion"=>round($totalRetenido),
-                        "porcentaje"=>round($porcentajeFijo*100,2),
-                        "variables"=>$arrVariables,
-                        "dependiente"=>$dependiente,
-                        "mes"=>$strMes
-                    )
-                );
+                    $dependiente = array_values(array_filter($arrRetencionesGen,function($e)use($strDocumento){return $e['documento'] == $strDocumento;}));
+                    $dependiente = empty($dependiente) ? "N" : $dependiente[0]['dependiente'];
+                    $arrTotales = $nov['totales'];
+                    $arrVariables = [];
+                    foreach ($arrNovDet as $det) {
+                        if(strpos($det['nombre'],"VACACIONES - SUELDO PERSONAL DE NOMINA") === false && strpos($det['nombre'],"INCAPACIDADES - SUELDO PERSONAL DE NOMINA") === false){
+                            array_push($arrVariables,array("codigo"=>$det['tipo'],"nombre"=>$det['nombre']));
+                        }
+                        if($det['tipo'] != "06" || $det['tipo'] != "17"){$constitutivos+=$det['total'];}
+                        if($det['tipo'] =="05" || $det['tipo'] =="04" || $det['tipo'] =="01"){$totalFactor += $det['total'];}
+                    }
+                    $noConstitutivos = $arrTotales['total_salud_empleado']+$arrTotales['total_pension_empleado']+$arrTotales['total_fondo'];
+                    $deducciones = $arrTotales['total_otros_desc'];
+                    $subtotal = $constitutivos-$noConstitutivos;
+                    $total = $constitutivos-($noConstitutivos+$deducciones);
+                    $rentaExenta = 0;
+                    if(($total*0.25) < ($uvt*790)/12){
+                        $rentaExenta = $total * 0.25;
+                    }else{
+                        $rentaExenta = ($uvt*790)/12;
+                    }
+                    
+                    if($dependiente == "S"){
+                        $valorDependientesPorcentaje = 0.1*$constitutivos;
+                        $valorDependientesUvt = $uvt*32;
+                        $deducciones += min($valorDependientesPorcentaje,$valorDependientesUvt);
+                    }
+
+                    $limite = $subtotal*0.4;
+                    $minimo = min($limite,($rentaExenta+$deducciones));
+                    $baseGravable = $total-$minimo;
+                    $totalUvt = round($baseGravable/$uvt);
+                    
+                    //El mínimo uvt para aplicar retenciones es de 95, sin embargo se quita la condición para que digiten manualmente
+        
+                    $totalRetenido = round($baseGravable*$porcentajeFijo);
+                    sort($arrVariables);
+                    array_push($arrRetenciones,
+                        array(
+                            "id"=>$arrNovDet[0]['contrato_id'],
+                            "nombre"=>$arrNovDet[0]['nombre_tercero'],
+                            "documento"=>$arrNovDet[0]['documento'],
+                            "devengado"=>$constitutivos,
+                            "factor"=>$totalFactor,
+                            "salud"=>$arrTotales['total_salud_empleado'],
+                            "pension"=>$arrTotales['total_pension_empleado'],
+                            "fsp"=>$arrTotales['total_fondo'],
+                            "uvt"=>$totalUvt,
+                            "total_no_constitutivo"=>$noConstitutivos,
+                            "total_ingreso_neto"=>$subtotal,
+                            "deducciones"=>$deducciones,
+                            "total_neto"=>$total,
+                            "renta_exenta"=>round($rentaExenta),
+                            "limite"=>round($minimo),
+                            "base_retencion"=>round($baseGravable),
+                            "total_retenido"=>round($totalRetenido),
+                            "retencion"=>round($totalRetenido),
+                            "porcentaje"=>round($porcentajeFijo*100,2),
+                            "variables"=>$arrVariables,
+                            "dependiente"=>$dependiente,
+                            "mes"=>$strMes
+                        )
+                    );
+                }
             }
             return $arrRetenciones;
         }
