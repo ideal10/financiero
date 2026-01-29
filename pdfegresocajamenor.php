@@ -240,7 +240,7 @@ EOD;
 		$con=$con+1;
 	 }
 	$sqlr="select id_cargo,id_comprobante from pptofirmas where id_comprobante='37' and vigencia='".$_POST['vigencia']."'";
-	$res = mysqli_query($linkbd, $sqlr);
+	$res = mysqli_query($linkbd_V7, $sqlr);
 	while ($row = mysqli_fetch_assoc($res)) {
 		if ($row["id_cargo"] == '0') {
 			$_POST['ppto'][] = buscatercero($_POST['tercero']);
