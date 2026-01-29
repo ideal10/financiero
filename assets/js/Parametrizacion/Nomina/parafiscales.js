@@ -231,11 +231,14 @@ var app = new Vue({
                     vueContext.isLoading = true;
                     const response = await fetch(base_url+"/Parametrizacion/Nomina/Parafiscales/save",{method:"POST",body:formData});
                     const objData = await response.json();
-                    if(objData.status && objData.id && vueContext.txtConsecutivo == 0){
+                    
+                    if(objData.status){
                         Swal.fire("Guardado",objData.msg,"success");
-                        setTimeout(function(){
-                            window.location.href=base_url+'/parametrizacion/nomina/parafiscales/ver/'+objData.id;
-                        },2000);
+                        if(objData.id && vueContext.txtConsecutivo == 0){
+                            setTimeout(function(){
+                                window.location.href=base_url+'/parametrizacion/nomina/parafiscales/ver/'+objData.id;
+                            },1500);
+                        }
                     }else{
                         Swal.fire("Error",objData.msg,"error");
                     }
