@@ -105,7 +105,6 @@
 
             if ($this->last_page_flag) {
                 /* if($tipoEntidad == 'Mnpal'){ */
-
                     $this->setY(240);
                     $this->setX(70);
                     $this->SetFont('helvetica','B',6);
@@ -126,7 +125,8 @@
                     $this->SetFont('helvetica','',6);
                     $this->SetFillColor(255,255,255);
                     $this->cell(70,15,'','LRTB',0,'C',1);
-
+                    $this->Image('imagenes/Firma_Fabian.png', 70, 245, 70, 30, 'PNG');
+                   
                 /* }else{
                     $this->setY(240);
                     $this->setX(30);
