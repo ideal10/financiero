@@ -506,6 +506,13 @@
                         "estado"=>1,
                         "ruta"=>"teso-devolucion-comision-crear",
                     ],
+                    [
+                        "nombre"=>"Gestion egreso caja menor",
+                        "comando"=>"TPI",
+                        "orden"=>9,
+                        "estado"=>1,
+                        "ruta"=>"teso-gestioncajamenor",
+                    ],
                 ]
             ],
             [
