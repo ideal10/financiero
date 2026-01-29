@@ -39,13 +39,12 @@
                 $route = $arrUrl['route'];
                 $arrControllerFile = explode(".php",$controllerFile);
                 $controllerFile = count($arrControllerFile) > 1 ? $controllerFile : $controllerFile.".php";
-                if(file_exists($controllerFile)){//Validar si el directorio existe
+                if(file_exists($controllerFile)){
                     require_once $controllerFile;
                     $controller = str_replace(".php","",$controller);
-                    $controller = new $controller(); //Creo la instancia del controlador
+                    $controller = new $controller();
                     $controller->load($controllerFile);
-                    if(method_exists($controller, $method)){//Valido si existe el método
-                        getPermisos();
+                    if(method_exists($controller, $method)){
                         if(isset($_SESSION['opciones_permisos'])){
                             $arrPermits = $_SESSION['opciones_permisos'];
                             $arrKeysOptions = array_keys($arrPermits);
