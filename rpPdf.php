@@ -487,11 +487,14 @@
                     $nameCuentaCpc = "";
                 }
 
-                $temp = [
-                    'nombre_ccpet' => $nameCuenta,
-                    'nombre_fuente' => $nomFuente
-                ];
-                array_push($nombres, $temp);
+                /* $temp = [
+                    $fun["cuenta"] => $nameCuenta,
+                    $fun['fuente'] => $nomFuente
+                ]; */
+                //array_push($nombres, $temp);
+
+                $nombres[$fun["cuenta"]] = $nameCuenta;
+                $nombres[$fun['fuente']] = $nomFuente;
 
                 $pdf->SetFont('helvetica','',8);
                 $pdf->MultiCell(25,18,"$codTipoPresu - $nomTipoPresu","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
@@ -531,7 +534,7 @@
             $pdf->SetFillColor(255,255,255);
             $pdf->SetFont('helvetica','',8);
             $fill = true;
-
+            
             foreach ($cuentasInv as $inv) {
                 $codSector = $nombreSector = "";
                 $codIndicador = $inv["codIndicador"];
@@ -590,12 +593,14 @@
                     $nameCuentaCpc = "";
                 }
 
-                $temp = [
-                    'nombre_bpin' => $nomBpin,
-                    'nombre_meta' => $nombreMeta,
-                    'nombre_fuente' => $nomFuente
-                ];
-                array_push($nombres, $temp);
+                /* $temp = [
+                    $bpin => $nomBpin,
+                    $inv['meta'] => $nombreMeta,
+                    $inv['codFuente'] => $nomFuente
+                ]; */
+                $nombres[$bpin] = $nomBpin;
+                $nombres[$inv['meta']] = $nombreMeta;
+                $nombres[$inv['codFuente']] = $nomFuente;
 
                 $pdf->MultiCell(20,18,"$codSector - $nomSector","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->MultiCell(21,18,"$codPrograma - $nomPrograma","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
@@ -629,15 +634,15 @@
             $rubroActual = [];
             if ($d["codIndicador"] == "") {
                 $armadoNumero = "$d[cuenta]-$d[codFuente]";
-                $nombreCcpet = $nombres[$key]['nombre_ccpet'];
-                $nombreFuente = $nombres[$key]['nombre_fuente'];
+                $nombreCcpet = $nombres[$d['cuenta']];
+                $nombreFuente = $nombres[$d['codFuente']];
                 $nombreRubro = "$nombreCcpet - $d[codFuente] $nombreFuente";
             } else  if ($d["codIndicador"] != ""){
                 $codIndicador = $d["codIndicador"];
                 if($formato_rubro == 2){
                     $armadoNumero = "$codIndicador-$d[bpin]-$d[codFuente]-".substr($_POST['dsecPresupuestal'][$key], 0, 2)."-".substr($_POST['dvigGasto'][$key], 0, 1)."-".$_POST['dmedioPago'][$key];
                     //$nombreRubro = $nombres[$key]['bpim'];
-                    $nombreRubro = $nombres[$key]['nombre_bpin'];
+                    $nombreRubro = $nombres[$d['bpin']];
                 }else{
                     
                     $sector = substr($codIndicador, 0, 2);
@@ -649,9 +654,10 @@
                     $producto = substr($codIndicador, 4, 3);
                     $indicador = substr($codIndicador, 7, 2);
                 
-                    $nombreBpin = $nombres[$key]['nombre_bpin'];
-                    $nombreMeta = $nombres[$key]['nombre_meta'];
-                    $nombreFuente = $nombres[$key]['nombre_fuente'];
+                    $nombreBpin = $nombres[$d['bpin']];
+                    $nombreMeta = $nombres[$d['meta']];
+                    
+                    $nombreFuente = $nombres[$d['codFuente']];
 
                     $nombreRubro = "Proyecto: $nombreBpin - Meta: $nombreMeta - $d[codFuente] $nombreFuente";
                     
