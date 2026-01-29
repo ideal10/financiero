@@ -2566,6 +2566,41 @@
                     ],
                 ]
             ],
+            [
+                "nombre"=>"Contabilidad",
+                "orden"=>1,
+                "estado"=>1,
+                "opciones"=>[
+                    [
+                        "nombre"=>"Informacion Exogena",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>1,
+                        "ruta"=>"cont-parametrosexogena",
+                    ],
+                    [
+                        "nombre"=>"Saldos y Movimientos CHIP",
+                        "comando"=>"",
+                        "orden"=>2,
+                        "estado"=>1,
+                        "ruta"=>"cont-gestioninformecgr",
+                    ],
+                    [
+                        "nombre"=>"Informes Contraloria",
+                        "comando"=>"",
+                        "orden"=>3,
+                        "estado"=>1,
+                        "ruta"=>"cont-contraloriadpto",
+                    ],
+                    [
+                        "nombre"=>"Formatos Exogena Tesoreria",
+                        "comando"=>"",
+                        "orden"=>4,
+                        "estado"=>1,
+                        "ruta"=>"teso-gestionexogena",
+                    ],
+                ]
+            ],
             
         ]
     ];
