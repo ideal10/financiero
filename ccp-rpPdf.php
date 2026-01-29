@@ -265,7 +265,15 @@ for ($x = 0; $x < count($_POST['ppto']); $x++) {
     }
     $pdf->setFont('helvetica', 'B', 6);
     if (($x % 2) == 0) {
-        if (isset($_POST['ppto'][$x + 1])) {
+        if (isset($_POST['ppto'][$x])) {
+
+            if($_POST['ppto'][$x] == 'MARULANDA LOPEZ ESNEIDER FABIAN'){
+                
+                $pdf->Image('imagenes/Firma_Fabian.png', 50, $v-10, 80, 12, 'PNG');
+            }
+            if($_POST['ppto'][$x + 1] == 'YIMY RONEY HEREDIA ACHAGUA'){
+                $pdf->Image('imagenes/firma_yimy.png', 180, $v - 10, 60, 20, 'PNG');
+            }
 
             $pdf->Cell(25, 4, '', 0, 0, 'C', false, 0, 0, false, 'T', 'C');
             $pdf->Cell(100, 4, '' . $_POST['ppto'][$x], 'T', 0, 'C', false, 0, 0, false, 'T', 'C');
