@@ -143,6 +143,7 @@
 						"bpin"=>$vproyecto,
 						"indicador"=>$vprogramatico,
 						"vigencia"=>$vigenCDP,
+						"meta"=>''
 					];
 					$id++;
 					if(!empty($arrFormasPago)){
@@ -972,7 +973,7 @@
 			}
 		}
 		public function get_data_fuentes($tipoGasto, $proyecto, $programatico, $cuentaPresu) {
-			$fuentes = [];
+			$fuentes = [];//logContabilidad("verificarcdp", ['tipoGasto'=>$tipoGasto], 'cdpnomina');
 			$maxFuente = $this->versionFuentes;
 			switch ($tipoGasto) {
 				case 'G':
@@ -983,7 +984,7 @@
 					break;
 				case 'I':
 					$sql = "SELECT ccp_f.codigo_fuente, ccp_f.nombre FROM ccpet_fuentes_cuipo AS ccp_f, ccpproyectospresupuesto AS ccp_g_i, ccpproyectospresupuesto_presupuesto AS cpp_g_i_d WHERE ccp_f.version = '$maxFuente' AND ccp_f.codigo_fuente = cpp_g_i_d.id_fuente AND ccp_g_i.codigo = '$proyecto' AND (cpp_g_i_d.valorcsf > 0 OR cpp_g_i_d.valorssf > 0) AND cpp_g_i_d.indicador_producto = '$programatico' AND ccp_g_i.id = cpp_g_i_d.codproyecto GROUP BY ccp_f.codigo_fuente";
-					$cuentaAd = '';
+					$cuentaAd = '';logContabilidad("verificarcdp", ['$sql'=>$sql], 'cdpnomina');
 					$cuentaCred = '';
 					break;
 			}
