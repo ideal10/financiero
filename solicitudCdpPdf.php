@@ -125,7 +125,7 @@
                     $this->SetFont('helvetica','',6);
                     $this->SetFillColor(255,255,255);
                     $this->cell(70,15,'','LRTB',0,'C',1);
-                    $this->Image('imagenes/Firma_Fabian.png', 70, 245, 70, 30, 'PNG');
+                    $this->Image('imagenes/Firma_Fabian.png', 70, 255, 70, 10, 'PNG');
                    
                 /* }else{
                     $this->setY(240);
