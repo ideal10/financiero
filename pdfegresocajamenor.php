@@ -247,7 +247,7 @@ EOD;
 			$_POST['nomcargo'][] = 'BENEFICIARIO';
 		} else {
 			$sqlr1 = "SELECT cedulanit,(SELECT nombrecargo FROM planaccargos WHERE codcargo='" . $row["id_cargo"] . "') FROM planestructura_terceros WHERE codcargo='" . $row["id_cargo"] . "' AND estado='S'";
-			$res1 = mysqli_query($linkbd, $sqlr1);
+			$res1 = mysqli_query($linkbd_V7, $sqlr1);
 			$row1 = mysqli_fetch_row($res1);
 			$_POST['ppto'][] = buscatercero($row1[0]);
 			$_POST['nomcargo'][] = $row1[1];
