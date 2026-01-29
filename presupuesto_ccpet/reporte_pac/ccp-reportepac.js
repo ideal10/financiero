@@ -14,7 +14,7 @@ var app = new Vue({
             arrFuentesCopy:[],
             txtFechaInicial:new Date(new Date().getFullYear(),0,1).toISOString().split("T")[0],
             txtFechaFinal:new Date().toISOString().split("T")[0],
-            selectGasto:"",
+            selectGasto:"1",
             arrData: [],
             arrDataIngresos:[],
             mesesUnicos:[],
