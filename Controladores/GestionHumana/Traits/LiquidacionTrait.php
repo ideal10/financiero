@@ -180,6 +180,7 @@
                 //El mínimo uvt para aplicar retenciones es de 95, sin embargo se quita la condición para que digiten manualmente
     
                 $totalRetenido = round($baseGravable*$porcentajeFijo);
+                dep($arrVariables);
                 sort($arrVariables);
                 if($totalRetenido > 0){
                     array_push($arrRetenciones,
@@ -213,7 +214,7 @@
             return $arrRetenciones;
         }
         public function calcPorcentajeRet($uvt){
-            $totalUvt = 0;
+            $totalUvt = 1;
             if($uvt > 95 && $uvt<=150){
                 $totalUvt =($uvt-95)*0.19;
             }else if($uvt > 150 && $uvt<=360){
