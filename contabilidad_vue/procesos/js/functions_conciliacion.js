@@ -130,7 +130,7 @@ var app = new Vue({
 				action: type == 1 ? "pdf" : "excel",
 				fecha_inicial: this.txtFechaInicial,
 				fecha_final: this.txtFechaFinal,
-				data: JSON.stringify(this.arrData),
+				data: this.arrData,
 				extracto_calculado: this.txtSaldoExtractoCalculo,
 				extracto_banco: this.txtSaldoExtracto,
 				diferencia: this.txtDiferencia,

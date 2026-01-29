@@ -14,10 +14,10 @@
 			$json = json_decode($raw, true);
 
 			if(!empty($_SESSION)){
-				$arrData = json_decode($json['data'],true);
+				$arrData = $json['data'];
 				if(!empty($arrData)){
 					$strType = $json['type'];
-					$arrData = json_decode($json['data'],true);
+					$arrData = $json['data'];
 					$arrConciliados = array_filter($arrData,function($e){return $e['periodo_format'] != "" && $e['is_show'];});
 					$arrNoConciliados = array_filter($arrData,function($e){return $e['periodo_format'] == "" && $e['is_show'] || $e['periodo_format'] != ""  && !$e['is_show'];});
 					$arrFechaInicial = explode("-",$json['fecha_inicial']);
@@ -459,7 +459,7 @@
 				$arrFirmas = $con->select_all($sql);
 				define("FIRMAS",$arrFirmas);
 				$strType = $json['type'];
-				$arrData = json_decode($json['data'],true);
+				$arrData = $json['data'];
 				$arrConciliados = array_filter($arrData,function($e){return $e['periodo_format'] != "" && $e['is_show'];});
 				$arrNoConciliados = array_filter($arrData,function($e){return $e['periodo_format'] == "" && $e['is_show'] || $e['periodo_format'] != ""  && !$e['is_show'];});
 				$arrFechaInicial = explode("-",$json['fecha_inicial']);
