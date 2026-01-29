@@ -147,7 +147,7 @@
         $strObjeto = $arrSolicitud['objeto'];
         $strBpin = $arrProyecto['bpin'];
         
-        $strValorCertificado = formatNum($arrSolicitud['total']);
+        $strValorCertificado = formatNum($arrSolicitud['total'],2);
         $strNombreProyecto = $arrProyecto['objeto'];
         $strSolicita = $arrSolicitud['nombre_solicita'];
         $strResponsable = ucfirst(strtolower($arrProyecto['responsable']));
