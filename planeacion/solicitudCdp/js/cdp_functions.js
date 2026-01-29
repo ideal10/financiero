@@ -240,7 +240,7 @@ var app = new Vue({
         },
 
         async getTiposGastos() {
-            if (this.tipoPresupuesto == 1 || this.tipoPresupuesto == 4) {
+            if (this.tipoPresupuesto == 1 || this.tipoPresupuesto == 4 || this.tipoPresupuesto == 5) {
                 const formData = new FormData();
                 formData.append("action","getTipoGastos");
                 formData.append("tipo_presupuesto",this.tipoPresupuesto);
