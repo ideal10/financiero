@@ -181,7 +181,7 @@
     
                 $totalRetenido = round($baseGravable*$porcentajeFijo);
                 sort($arrVariables);
-                if($totalRetenido > 0 && $totalUvt >=95){
+                if($totalRetenido > 0){
                     array_push($arrRetenciones,
                         array(
                             "id"=>$arrNovDet[0]['contrato_id'],
