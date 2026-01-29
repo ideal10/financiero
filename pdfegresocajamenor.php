@@ -240,21 +240,17 @@ EOD;
 		$con=$con+1;
 	 }
 	$sqlr="select id_cargo,id_comprobante from pptofirmas where id_comprobante='37' and vigencia='".$_POST['vigencia']."'";
-	$res = mysqli_query($linkbd_V7, $sqlr);
-	while($row = mysqli_fetch_assoc($res))
-	{
-		if($row["id_cargo"]=='0')
-		{
-			$_POST['ppto'][]=iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",buscatercero($_POST['tercero']));
-			$_POST['nomcargo'][]='BENEFICIARIO';
-		}
-		else
-		{
-			$sqlr1="select cedulanit,(select nombrecargo from planaccargos where codcargo='".$row["id_cargo"]."') from planestructura_terceros where codcargo='".$row["id_cargo"]."' and estado='S'";
-			$res1 = mysqli_query($linkbd_V7, $sqlr);
+	$res = mysqli_query($linkbd, $sqlr);
+	while ($row = mysqli_fetch_assoc($res)) {
+		if ($row["id_cargo"] == '0') {
+			$_POST['ppto'][] = buscatercero($_POST['tercero']);
+			$_POST['nomcargo'][] = 'BENEFICIARIO';
+		} else {
+			$sqlr1 = "SELECT cedulanit,(SELECT nombrecargo FROM planaccargos WHERE codcargo='" . $row["id_cargo"] . "') FROM planestructura_terceros WHERE codcargo='" . $row["id_cargo"] . "' AND estado='S'";
+			$res1 = mysqli_query($linkbd, $sqlr1);
 			$row1 = mysqli_fetch_row($res1);
-			$_POST['ppto'][]=buscar_empleado($row1[0]);
-			$_POST['nomcargo'][]=$row1[1];
+			$_POST['ppto'][] = buscatercero($row1[0]);
+			$_POST['nomcargo'][] = $row1[1];
 		}
 	}
 	for($x=0;$x<count($_POST['ppto']);$x++)
