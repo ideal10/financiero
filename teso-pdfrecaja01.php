@@ -104,7 +104,7 @@
 
 			$this->SetY(-25);
 			$this->SetFont('helvetica','I',8);
-			$this->Cell(0, 0, 'Elaboró: '.$rowUsuario[0], 0, false, 'L',  0, '', 0, false, 'T', 'M');
+			$this->Cell(0, 0, 'Elaboró: '. strtoupper($rowUsuario[0]), 0, false, 'L',  0, '', 0, false, 'T', 'M');
 
 			$this->SetY(-16);
 			$this->SetFont('helvetica', 'BI', 8);
