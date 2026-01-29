@@ -133,19 +133,21 @@
             $arrNovedades = $arrNovedades['novedades'];
             $arrRetenciones = [];
             $total = count($arrNovedades);
-            for ($i=0; $i < $total; $i++) {
+            foreach ($arrNovedades as $nov){
                 $constitutivos = 0;
                 $totalFactor = 0;
-                $arrNovDet = $arrNovedades[$i]['novedades'];
-                $strDocumento = $arrNovDet[0]['documento'];
+                $arrNovDet = $nov['novedades'];
+                $strDocumento = $nov['documento'];
+
                 $strMes = $arrNovDet[0]['mes'];
 
                 $porcentajeFijo = array_values(array_filter($arrPorcentajes,function($e)use($strDocumento){
                     return $e['documento'] == $strDocumento;
                 }))[0]['porcentaje_fijo'];
+
                 $dependiente = array_values(array_filter($arrRetencionesGen,function($e)use($strDocumento){return $e['documento'] == $strDocumento;}));
                 $dependiente = empty($dependiente) ? "N" : $dependiente[0]['dependiente'];
-                $arrTotales = $arrNovedades[$i]['totales'];
+                $arrTotales = $nov['totales'];
                 $arrVariables = [];
                 foreach ($arrNovDet as $det) {
                     if(strpos($det['nombre'],"VACACIONES - SUELDO PERSONAL DE NOMINA") === false && strpos($det['nombre'],"INCAPACIDADES - SUELDO PERSONAL DE NOMINA") === false){
@@ -164,8 +166,6 @@
                 }else{
                     $rentaExenta = ($uvt*790)/12;
                 }
-
-                
                 
                 if($dependiente == "S"){
                     $valorDependientesPorcentaje = 0.1*$constitutivos;
