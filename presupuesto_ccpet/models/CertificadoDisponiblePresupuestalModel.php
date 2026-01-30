@@ -17,6 +17,7 @@ class CertificadoDisponiblePresupuestalModel extends Mysql{
     private $strFecha;
     private $strFechaFinal;
     private $isSsf;
+
     public function updateStatus(int $intConsecutivo, $vigencia = ''){
         $this->intConsecutivo = $intConsecutivo;
         $sql = "UPDATE ccpetcdp SET estado = ? WHERE consvigencia = ? AND vigencia = ?";
@@ -48,10 +49,15 @@ class CertificadoDisponiblePresupuestalModel extends Mysql{
         return $request;
     }
 
-    public function updateStatusIdSolicitud(int $intConsecutivo, $vigencia = ''){
-        $this->intConsecutivo = $intConsecutivo;
-        $sql = "UPDATE plan_solicitud_cdp SET estado = ? WHERE consecutivo = ? AND vigencia = ?";
-        $request = $this->update($sql,["S", $this->intConsecutivo, $vigencia]);
+    public function updateStatusIdSolicitud($intConsecutivo, $vigencia = ''){
+        $request ="";
+        try {
+            $this->intConsecutivo = $intConsecutivo;
+            $sql = "UPDATE plan_solicitud_cdp SET estado = ? WHERE consecutivo = ? AND vigencia = ?";
+            $request = $this->update($sql,["S", $this->intConsecutivo, $vigencia]);        
+        } catch (\Throwable $th) {
+            //throw $th;
+        }
         return $request;
     }
 
