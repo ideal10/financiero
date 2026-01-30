@@ -8,7 +8,7 @@ const app = ({
             isLoading:false,
             isModalCuentasSeleccionadas: false,
             isModalCpcServicios:false,
-            isCheckCpc:false,
+            isModalCreaCuentas: false,
             errores:[],
             
             //Paginación
@@ -20,13 +20,14 @@ const app = ({
             selectPorPagina:25,
             arrBotones:[],
             arrData:[],
+            strBuscar:"",
 
             //Variables
             filtroBusqueda: '',
             codigoDependencia: '',
             arrDependencias: [],
             arrCuentas: [],
-            isModalCreaCuentas: false,
+            isCheckCpc:false,
             arrCuentasAuxiliares: [],
             rubro: '',
             arrCuentasSeleccionadas: [],
@@ -34,7 +35,6 @@ const app = ({
         }
     },
     mounted() {
-        const intPageVal = this.$refs.pageType.value;
         this.getInitialDataSearch();
     },
 

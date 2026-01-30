@@ -1,4 +1,4 @@
-<?php headerAdmin($data);?>
+<?php headerAdmin($data);getModal("Presupuesto/modalCpcServicios");?>
 <div>
     <div class="d-flex">
         <div class="form-control">
@@ -97,44 +97,50 @@
                 <button type="button" @click="isModalCreaCuentas=false;" class="btn btn-close"><div></div><div></div></button>
             </div>
             <div class="modal-body">
-                <div class="d-flex">
-                    <div class="form-control justify-between">
-                        <div></div>
-                        <input type="search" placeholder="Buscar por rubro o nombre">
+                <div class="d-flex justify-between">
+                    <div class="form-control w-25">
+                        <label for="labelCheckCpc" class="me-2">¿Tiene CPC? </label>
+                        <label for="labelCheckCpc" class="form-switch">
+                            <input type="checkbox" id="labelCheckCpc" v-model="isCheckCpc" @click="arrCuentasAuxiliares=[]">
+                            <span></span>
+                        </label>
                     </div>
-
+                    <div class="form-control" v-if="isCheckCpc">
+                        <label class="form-label mb-0" for="">CPC <span class="text-danger fw-bolder">*</span>:</label>
+                        <input type="text" class="bg-warning cursor-pointer" :value="objCpc.codigo" readonly @dblclick="isModalCpcServicios=true;getSearch(1,'banco_proyectos');">
+                    </div>
                     <div class="form-control justify-between text-center w-25">
                         <label class="form-label m-0" for=""></label>
                             <button type="button" class="btn btn-primary" @click="agregaCuentaAuxiliar">Agregar auxiliar</button>
                         </div>
                     </div>  
-                </div>
-                <div class="overflow-auto max-vh-50 overflow-x-hidden " >
-                    <table class="table table-hover fw-normal">
-                        <thead>
-                            <tr>
-                                <th class="w-25">Rubro</th>
-                                <th>Nombre</th>
-                                <th>Opciones</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr v-for="(item,index) in arrCuentasAuxiliares" :key="index">
-                                <td>{{item.rubro}}</td>
-                                <td>
-                                    <div class="form-control">
-                                        <input type="text" v-model="item.nombre">
-                                        <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.nombre" :key="index">{{data}}</li></ul>
-                                    </div>
-                                </td>
-                                <td>
-                                    <div class="d-flex justify-center gap-2">
-                                        <boton btn="eliminar" @click="eliminaCuentaAuxiliar(index)"></boton>
-                                    </div>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
+                    <div class="overflow-auto max-vh-50 overflow-x-hidden " >
+                        <table class="table table-hover fw-normal">
+                            <thead>
+                                <tr>
+                                    <th class="w-25">Rubro</th>
+                                    <th>Nombre</th>
+                                    <th>Opciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr v-for="(item,index) in arrCuentasAuxiliares" :key="index">
+                                    <td>{{item.rubro}}</td>
+                                    <td>
+                                        <div class="form-control">
+                                            <input type="text" v-model="item.nombre">
+                                            <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.nombre" :key="index">{{data}}</li></ul>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex justify-center gap-2">
+                                            <boton btn="eliminar" @click="eliminaCuentaAuxiliar(index)"></boton>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
 
@@ -145,7 +151,5 @@
         </div>
     </div>
 </div>
-
-
 
 <?php footerAdmin($data);?>

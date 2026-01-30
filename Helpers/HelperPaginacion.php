@@ -218,12 +218,12 @@
             $con = new Mysql();
             $sql = "SELECT grupo as codigo, titulo as nombre
             FROM ccpetservicios
-            WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables) AND LENGTH(grupo) = 5 AND (grupo LIKE '$search%' OR titulo LIKE '%$search%')
+            WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables) AND LENGTH(grupo) = 5 AND (grupo LIKE '$strBuscar%' OR titulo LIKE '%$strBuscar%')
             ORDER BY grupo ASC $limit";
 
             $sqlTotal = "SELECT count(*) total
             FROM ccpetservicios
-            WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables) AND LENGTH(grupo) = 5 AND (grupo LIKE '$search%' OR titulo LIKE '%$search%')
+            WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables) AND LENGTH(grupo) = 5 AND (grupo LIKE '$strBuscar%' OR titulo LIKE '%$strBuscar%')
             ORDER BY grupo";
 
             $request = $con->select_all($sql);
