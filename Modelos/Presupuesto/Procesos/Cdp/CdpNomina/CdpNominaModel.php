@@ -8,28 +8,14 @@
 		private $intVigencia;
 		private $medioPago;
 
-		/* function __construct(){
-			parent::__construct();
-			$this->cedula = $_SESSION["cedulausu"];
-			$this->intVigencia = date_create(date_format("now"),"Y");
-			$this->vigencia = getVigenciaUsuario($this->cedula);
-			$this->versionGastos = getVersionGastosCcpet();
-			$this->versionFuentes = getVersionFuentesCcpet();
-			$this->medioPago = "CSF";
-			$this->intVigenciaPago = 1;
-			$this->intVigencia = date_format(date_create("now"),"Y");
-		} */
-
 		function __construct(){
 			parent::__construct();
 			$this->cedula = $_SESSION["cedulausu"];
 			$this->intVigencia = date("Y");
-			$this->vigencia = getVigenciaUsuario($this->cedula);
 			$this->versionGastos = getVersionGastosCcpet();
 			$this->versionFuentes = getVersionFuentesCcpet();
 			$this->medioPago = "CSF";
 			$this->intVigenciaPago = 1;
-			$this->intVigencia = date("Y");
 		}
 
 		public function get_tiposDeMovimiento() {
@@ -1082,6 +1068,7 @@
 		/* Create data */
 		public function insert_cab($data, $items, $items_aux) {
 			$consecutivo = $this->get_search_consecutivo();
+			$this->vigencia = explode("-",$data['fecha'])[0];
 			$sql = "INSERT INTO ccpetcdp (vigencia, consvigencia, fecha, valor, estado, solicita, objeto, saldo, tipo_mov, user) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 			$cab = [
 				$this->vigencia,
