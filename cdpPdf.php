@@ -562,7 +562,7 @@
             $fill = !$fill;
 
             $getY = $pdf->getY();
-            if ($getY > 220) {
+            if ($getY > 240) {
                 $pdf->AddPage();
             }
         }
@@ -673,7 +673,7 @@
             $fill = !$fill;
 
             $getY = $pdf->getY();
-            if ($getY > 220) {
+            if ($getY > 240) {
                 $pdf->AddPage();
             }
         }
@@ -712,7 +712,7 @@
             $fill = !$fill;
 
             $getY = $pdf->getY();
-            if ($getY > 220) {
+            if ($getY > 240) {
                 $pdf->AddPage();
             }
         }
@@ -809,7 +809,7 @@
         $pdf->ln();
 
         $getY = $pdf->getY();
-        if ($getY > 236) {
+        if ($getY > 240) {
             $pdf->AddPage();
         }
     }
@@ -829,7 +829,7 @@
         $pdf->ln();
 
         $getY = $pdf->getY();
-        if ($getY > 190) {
+        if ($getY > 240) {
             $pdf->AddPage();
         }
     }
@@ -845,7 +845,7 @@
         $pdf->ln();
 
         $getY = $pdf->getY();
-        if ($getY > 190) {
+        if ($getY > 240) {
             $pdf->AddPage();
         }
     }

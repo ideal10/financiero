@@ -94,7 +94,7 @@
 
             //firmas
             if ($this->last_page_flag) {
-                $this->setY(240);
+                $this->setY(246);
                 $this->setX(70);
                 $this->SetFont('helvetica','B',5);
                 $this->SetFillColor(153,221,255);
@@ -518,7 +518,7 @@
                 $fill = !$fill;
 
                 $getY = $pdf->getY();
-                if ($getY > 190) {
+                if ($getY > 240) {
                     $pdf->AddPage();
                 }
             }
@@ -626,7 +626,7 @@
                 $fill = !$fill;
 
                 $getY = $pdf->getY();
-                if ($getY > 190) {
+                if ($getY > 240) {
                     $pdf->AddPage();
                 }
             }
@@ -722,7 +722,7 @@
             $pdf->MultiCell(25,10,"$".number_format($valorTotalRubro, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->ln();
             $getY = $pdf->getY();
-            if ($getY > 190) {
+            if ($getY > 240) {
                 $pdf->AddPage();
             }
         }
@@ -742,7 +742,7 @@
             $pdf->ln();
 
             $getY = $pdf->getY();
-            if ($getY > 190) {
+            if ($getY > 240) {
                 $pdf->AddPage();
             }
         }
@@ -758,7 +758,7 @@
             $pdf->ln();
 
             $getY = $pdf->getY();
-            if ($getY > 190) {
+            if ($getY > 240) {
                 $pdf->AddPage();
             }
         }
