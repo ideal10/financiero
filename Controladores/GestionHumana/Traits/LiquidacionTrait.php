@@ -232,7 +232,7 @@
         public function calcNovedad($det,$arrFondoSolidario,$arrVariablesGenerales,$intRetroactivo=0,$intTipo=1){
             $intDias = $det['dias'];
             $intSalario = 0;
-            $intBaseIBC = 0;
+            $intBaseIBC = $det['total'];
             $intBasePara = 0;
             $intBaseArl = 0;
             $intSaludEmpleado = 0;
@@ -263,11 +263,11 @@
                 $intSalario = $arrVariablesGenerales['salario'];
             }
             //Calculo de IBC para pagos
-            if($det['tipo'] == "01" || $det['tipo'] == "40"){
+            /* if($det['tipo'] == "01" || $det['tipo'] == "40"){
                 $intBaseIBC = $intSalario/$det['periodo']*$intDias;
             }else{
                 $intBaseIBC = $det['total'];
-            }
+            } */
 
             if($intRetroactivo){
                 $intSalario = $det['total'] > 0 ? $det['salario_nuevo'] : 0;
