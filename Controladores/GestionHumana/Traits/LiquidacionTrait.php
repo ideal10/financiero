@@ -232,7 +232,7 @@
         public function calcNovedad($det,$arrFondoSolidario,$arrVariablesGenerales,$intRetroactivo=0,$intTipo=1){
             $intDias = $det['dias'];
             $intSalario = 0;
-            $intBaseIBC = $det['total'];
+            $intBaseIBC = 0;
             $intBasePara = 0;
             $intBaseArl = 0;
             $intSaludEmpleado = 0;
@@ -252,10 +252,10 @@
             $totalPorcentajePension = $det['pension']+$det['pension_empresa'];
 
             if(($det['tipo'] == "01" || $det['tipo'] == "05" || $det['tipo'] == "04") && $det['dias_vacaciones']>0 && !isset($det['novedad'])){
-                $intDiasMes = date('t', mktime(0, 0, 0, $det['mes'], 1, $det['vigencia']));
+                /* $intDiasMes = date('t', mktime(0, 0, 0, $det['mes'], 1, $det['vigencia']));
                 if($intDiasMes > 30){
                     $intDias++;
-                }
+                } */
             }
             if($det['tipo_contrato'] != 4 || $det['salario'] >= $arrVariablesGenerales['salario']){
                 $intSalario = $det['salario'];
@@ -263,11 +263,12 @@
                 $intSalario = $arrVariablesGenerales['salario'];
             }
             //Calculo de IBC para pagos
-            /* if($det['tipo'] == "01" || $det['tipo'] == "40"){
-                $intBaseIBC = $intSalario/$det['periodo']*$intDias;
+            if($det['tipo'] == "01" || $det['tipo'] == "40"){
+                $intBaseIBC = ($intSalario/$det['periodo'])*$intDias;
+                $intBasePara = $det['tipo_contrato'] != 4 ? $intBaseIBC : $intSalario;
             }else{
-                $intBaseIBC = $det['total'];
-            } */
+                $intBasePara = $det['tipo_contrato'] != 4 ? $intBasePara : $intSalario;
+            }
 
             if($intRetroactivo){
                 $intSalario = $det['total'] > 0 ? $det['salario_nuevo'] : 0;
@@ -281,12 +282,13 @@
             }else{
                 $intBaseIBC = 0;
             }
+            
             if($det['psr']=="S"){
                 $intTotalSalud = $totalPorcentajeSalud*$intBaseIBC;
                 $intSaludEmpresa = $intTotalSalud-$intSaludEmpleado;
-            }else{
-                $intBaseIBC = 0;
             }
+
+            
             //Calculo de pensión y fondo solidario
             if($det['ppe'] == "S"){
                 $intTotalPension = $totalPorcentajePension*$intBaseIBC;
@@ -297,38 +299,32 @@
                 if(!empty($arrPorcentajeFondo)){
                     $intFondoSolidario = $intBaseIBC*$arrPorcentajeFondo[0]['porcentaje'];
                 }
-            }else{
-                $intBaseIBC = 0;
             }
+
             if($det['ppr'] == "S"){
                 $intTotalPension = $totalPorcentajePension*$intBaseIBC;
                 $intPensionEmpleado = $intBaseIBC*$det['pension'];
                 $intPensionEmpresa = $intTotalPension-$intPensionEmpleado;
-            }else{
-                $intBaseIBC = 0;
             }
             //ARL
             if($det['parl'] =="S"){
-                $intBaseArl = $det['total'];
+                $intBaseArl = $intBaseIBC;
                 $intArl = $intBaseArl*$det['arl'];
-            }else{
-                $intBaseArl = 0;
             }
+
+            
             //Parafiscales
             if($det['pccf'] =="S" || $det['picbf'] =="S" || $det['psena'] =="S" || $det['pitec'] =="S" || $det['pesap'] =="S"){
-                $intBasePara = $det['tipo_contrato'] != 4 ? $det['total'] : $intSalario;
                 if($det['pccf'] =="S"){$intAporteCcf = $intBasePara*$det['aporte_ccf'];}
                 if($det['picbf'] =="S"){$intAporteIcbf = $intBasePara*$det['aporte_icbf'];}
                 if($det['psena'] =="S"){$intAporteSena = $intBasePara*$det['aporte_sena'];}
                 if($det['pitec'] =="S"){$intAporteInst = $intBasePara*$det['aporte_inst'];}
                 if($det['pesap'] =="S"){$intAporteEsap = $intBasePara*$det['aporte_esap'];}
-            }else{
-                $intBasePara = 0;
             }
+            
             //Calculo de seguridad social y para fiscales cuando hay novedades como vacaciones e incapacidades
             if(isset($det['novedad'])){
                 if($det['pse'] =="S"){
-                    $intBaseIBC = ($intSalario/$det['periodo'])*$intDias;
                     if($det['novedad'] == 2){
                         $intSaludEmpleado = 0;
                         $intPensionEmpleado = 0;
@@ -348,11 +344,9 @@
                     }
                 }
                 if($det['parl']=="S"){
-                    $intBaseArl = ($intSalario/$det['periodo'])*$intDias;
                     $intArl = $det['parl']*$intBaseArl;
                 }
                 if($det['pccf']=="S"){
-                    $intBasePara = ($intSalario/$det['periodo'])*$intDias;
                     //Parafiscales
                     $intAporteCcf = $intBasePara*$det['aporte_ccf'];
                     $intAporteIcbf = $intBasePara*$det['aporte_icbf'];
@@ -373,7 +367,8 @@
             $intAporteIcbf = ceil($intAporteIcbf/100)*100;
             $intAporteInst = ceil($intAporteInst/100)*100;
             $intAporteEsap = ceil($intAporteEsap/100)*100;
-            return [
+
+            $datos = [
                 "base_ibc"=>round($intBaseIBC),
                 "base_para"=>round($intBasePara),
                 "base_arl"=>round($intBaseArl),
@@ -391,6 +386,7 @@
                 "valor_aporte_inst"=>$intAporteInst,
                 "valor_aporte_esap"=>$intAporteEsap
             ];
+            return $datos; 
         }
         public function getCalcNovedadesT(array $arrNovedades,$intRetroactivo=0,$intTipo=1){
             $arrVariablesGenerales = $this->selectGeneralesT();
