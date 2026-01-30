@@ -24,27 +24,27 @@
 			}
 			//Parte Izquierda
 			$this->Image('imagenes/escudo.jpg',  13, 13, 20, 20, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
-			$this->SetFont('helvetica','B',8);
+			$this->SetFont('helvetica','B',7);
 			$this->SetY(10);
 			$this->RoundedRect(10, 10, 190, 25, 1,'');
 			$this->Cell(0.1);
 			$this->Cell(26,25,'','R',0,'L');
 			$this->SetY(8);
 			$this->SetX(40);
-			$this->SetFont('helvetica','B',9);
+			$this->SetFont('helvetica','B',8);
 			$this->Cell(140,15,strtoupper("$rs"),0,0,'C');
-			$this->SetFont('helvetica','B',7);
+			$this->SetFont('helvetica','B',6);
 			$this->SetY(12);
 			$this->SetX(40);
 			$this->Cell(140,15,'NIT: '.$nit,0,0,'C');
 			//*****************************************************************************************************************************
-			$this->SetFont('helvetica','B',9);
+			$this->SetFont('helvetica','B',8);
 			$this->SetY(23);
 			$this->SetX(36);
             $this->Cell(164,12,"REGISTRO PRESUPUESTAL DE COMPROMISO",'T',0,'C');
 
 
-            $this->SetFont('helvetica','B',9);
+            $this->SetFont('helvetica','B',8);
 			$this->SetY(10);
 			$this->SetX(167);
 			$this->Cell(30,7," FECHA: ". FECHA,"L",0,'L');
@@ -52,7 +52,7 @@
 			$this->SetX(167);
             $this->Cell(35,6,"","L",0,'L');
 
-            $this->SetFont('helvetica','B',9);
+            $this->SetFont('helvetica','B',8);
 			$this->SetY(15);
 			$this->SetX(167);
 			$this->Cell(30,7," NRO: ". CONSECUTIVO,"L",0,'L');
@@ -61,15 +61,10 @@
             $this->Cell(35,6,"","",0,'L');
 
 			//**********************************************************
-			$this->SetFont('times','B',10);
-			$this->ln(12);
+			/* $this->SetFont('times','B',10);
+			$this->ln(12); */
 			//**********************************************************
-            if($_POST["tipomov"]=="401" || $_POST["tipomov"] == "402"){
-                $img_file = "assets/img/reversado.png";
-                $this->SetAlpha(0.35);
-                $this->Image($img_file, 0, 20, 250, 280, '', '', '', false, 300, '', false, false, 300);
-                $this->SetAlpha(1);
-            }
+            
 		}
 		public function Footer()
 		{
@@ -101,34 +96,34 @@
             if ($this->last_page_flag) {
                 $this->setY(240);
                 $this->setX(70);
-                $this->SetFont('helvetica','B',6);
+                $this->SetFont('helvetica','B',5);
                 $this->SetFillColor(153,221,255);
                 $this->cell(70,4,'CERTIFICA','LRTB',0,'C',1);
                 $this->ln();
                 $this->setX(70);
-                $this->SetFont('helvetica','B',6);
+                $this->SetFont('helvetica','B',5);
                 $this->SetFillColor(255,255,255);
                 $this->cell(70,4,"NOMBRE: ".NOMBRE,'LRTB',0,'L',1);
                 $this->ln();
                 $this->setX(70);
-                $this->SetFont('helvetica','B',6);
+                $this->SetFont('helvetica','B',5);
                 $this->SetFillColor(255,255,255);
                 $this->cell(70,4,"CARGO: ".CARGO,'LRTB',0,'L',1);
                 $this->ln();
                 $this->setX(70);
-                $this->SetFont('helvetica','',6);
+                $this->SetFont('helvetica','',5);
                 $this->SetFillColor(255,255,255);
                 $this->cell(70,20,'Firma','LRTB',0,'C',1);
                 $this->ln();
             }
 
             $this->setY(280);
-			$this->SetFont('helvetica', 'I', 8);
+			$this->SetFont('helvetica', 'I', 7);
 			$txt = <<<EOD
 			$vardirec $vartelef
 			$varemail $varpagiw
 			EOD;
-			$this->SetFont('helvetica', 'I', 6);
+			$this->SetFont('helvetica', 'I', 5);
 			$this->Cell(277,10,'','T',0,'T');
 			$this->ln(2);
 			$this->Write(0, $txt , '', 0, 'C', true, 0, false, false, 0);
@@ -145,6 +140,13 @@
 			$this->Cell(30, 10, '', 0, false, 'C', 0, '', 0, false, 'T', 'M');
 			$this->Cell(30, 10, 'IDEAL.10 S.A.S', 0, false, 'C', 0, '', 0, false, 'T', 'M');
             $this->Cell(20, 10, 'Pagina '.$this->getAliasNumPage().'/'.$this->getAliasNbPages(), 0, false, 'C', 0, '', 0, false, 'T', 'M');
+
+            if($_POST["tipomov"]=="401" || $_POST["tipomov"] == "402"){
+                $img_file = "assets/img/reversado.png";
+                $this->SetAlpha(0.35);
+                $this->Image($img_file, 0, 20, 250, 280, '', '', '', false, 300, '', false, false, 300);
+                $this->SetAlpha(1);
+            }
 		}
 	}
         define("CONSECUTIVO",$_POST["idcomp"]);
@@ -305,14 +307,14 @@
             
         }
 
-        $pdf->SetFont('helvetica','B',9);
+        $pdf->SetFont('helvetica','B',8);
         $pdf->SetFillColor(153,221,255);
         $suscrito = CARGO == '' ? 'JEFE DE PRESUPUESTO' : CARGO;
         $pdf->MultiCell(190,10,"EL $suscrito \n CERTIFICA","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
         $pdf->SetFillColor(255,255,255);
         $pdf->SetTextColor(0,0,0);
-        $pdf->SetFont('Helvetica','',8);
+        $pdf->SetFont('Helvetica','',7);
         $pdf->MultiCell(26,5,"CONSECUTIVO RP:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(13,5,$codigoRp,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(20,5,"FECHA:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
@@ -322,11 +324,11 @@
         $pdf->MultiCell(20,5,"VALOR:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(35,5,"$".number_format($valorTotal, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
-        $pdf->SetFont('helvetica','B',9);
+        $pdf->SetFont('helvetica','B',8);
         $pdf->SetFillColor(153,221,255);
         $pdf->MultiCell(190,5,"INFORMACIÓN GENERAL","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
-        $pdf->SetFont('Helvetica','',8);
+        $pdf->SetFont('Helvetica','',7);
         $pdf->SetFillColor(255,255,255);
         $pdf->MultiCell(20,5,"TIPO VIGENCIA:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(25,5,$tipoVigencia,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
@@ -441,7 +443,7 @@
             $row_version_cuentas = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_version_cuentas));
             $versionCuentas = $row_version_cuentas["version"];
 
-            $pdf->SetFont('helvetica','B',8);
+            $pdf->SetFont('helvetica','B',7);
             $pdf->SetFillColor(153,221,255);
             $pdf->MultiCell(190,5,"DISCRIMINACIÓN PRESUPUESTAL","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->ln();
@@ -456,7 +458,7 @@
             $pdf->MultiCell(25,10,"Valor","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->ln();
             $pdf->SetFillColor(255,255,255);
-            $pdf->SetFont('helvetica','',8);
+            $pdf->SetFont('helvetica','',7);
             $fill = true;
 
             function search_name_cuenta($version, $cuenta){
@@ -496,7 +498,7 @@
                 $nombres[$fun["cuenta"]] = $nameCuenta;
                 $nombres[$fun['fuente']] = $nomFuente;
 
-                $pdf->SetFont('helvetica','',8);
+                $pdf->SetFont('helvetica','',7);
                 $pdf->MultiCell(25,18,"$codTipoPresu - $nomTipoPresu","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->MultiCell(25,18,"$codTipoGasto - $nomTipoGasto","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->MultiCell(25,18,"$codDivisionGasto - $nameDivisionGasto","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
@@ -516,7 +518,7 @@
         }
 
         if (!empty($cuentasInv)) {
-            $pdf->SetFont('helvetica','B',8);
+            $pdf->SetFont('helvetica','B',7);
             $pdf->SetFillColor(153,221,255);
             $pdf->MultiCell(190,5,"DISCRIMINACIÓN PRESUPUESTAL","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->ln();
@@ -563,7 +565,7 @@
                 $sql_fuentes = "SELECT nombre FROM ccpet_fuentes_cuipo WHERE codigo_fuente = '$inv[codFuente]'";
                 $row_fuentes = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_fuentes));
                 $nomFuente = $row_fuentes["nombre"];
-                $pdf->SetFont('helvetica','',8);
+                $pdf->SetFont('helvetica','',7);
 
                 if ($inv['meta'] != "") {
                     $sqlMeta = "
@@ -609,7 +611,7 @@
                 $pdf->MultiCell(21,18,"$inv[codIndicador] - $nomIndicador","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->MultiCell(23,18,"$inv[bpin] - $nomBpin","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->MultiCell(20,18,"$inv[codFuente] - $nomFuente","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
-                $pdf->SetFont('helvetica','',7);
+                $pdf->SetFont('helvetica','',6);
                 $pdf->MultiCell(20,18,"$inv[cpc] - $nameCuentaCpc","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->MultiCell(23,18,"$".number_format($inv["valor"], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
 
