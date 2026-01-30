@@ -77,7 +77,7 @@ class SeleccionCuentasGastosModel extends Mysql {
     }
 
     public function insertCuentasAuxiliares(string $rubro,int $isCpc, string $codigoDependencia, array $arrCuentasAuxiliares) {
-        $this->update("UPDATE cuentasingresosccpet SET cpc = ? WHERE codigo = '$rubro' AND version = $this->versionCatalogoGastos",[$isCpc]);
+        $this->update("UPDATE cuentasccpet SET cpc = ? WHERE codigo = '$rubro' AND version = $this->versionCatalogoGastos",[$isCpc]);
         $sqLDatosRubro = "
             SELECT
                 nombre,
