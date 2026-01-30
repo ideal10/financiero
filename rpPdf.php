@@ -147,6 +147,13 @@
                 $this->Image($img_file, 0, 20, 250, 280, '', '', '', false, 300, '', false, false, 300);
                 $this->SetAlpha(1);
             }
+
+            if($_POST["estadoc"]=="ANULADO"){
+                $img_file = "assets/img/anulado.png";
+                $this->SetAlpha(0.35);
+                $this->Image($img_file, 0, 20, 250, 280, '', '', '', false, 300, '', false, false, 300);
+                $this->SetAlpha(1);
+            }
 		}
 	}
         define("CONSECUTIVO",$_POST["idcomp"]);
@@ -714,7 +721,6 @@
             $pdf->MultiCell(100,10,$nombreRubro,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(25,10,"$".number_format($valorTotalRubro, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->ln();
-
             $getY = $pdf->getY();
             if ($getY > 190) {
                 $pdf->AddPage();

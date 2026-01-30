@@ -94,7 +94,7 @@
 
             //firmas
             if ($this->last_page_flag) {
-                $this->setY(240);
+                $this->setY(246);
                 $this->setX(70);
                 $this->SetFont('helvetica','B',5);
                 $this->SetFillColor(153,221,255);
@@ -142,6 +142,13 @@
 
             if($_POST["tipomov"]=="401" || $_POST["tipomov"] == "402"){
                 $img_file = "assets/img/reversado.png";
+                $this->SetAlpha(0.35);
+                $this->Image($img_file, 0, 20, 250, 280, '', '', '', false, 300, '', false, false, 300);
+                $this->SetAlpha(1);
+            }
+
+            if($_POST["estado"]=="N"){
+                $img_file = "assets/img/anulado.png";
                 $this->SetAlpha(0.35);
                 $this->Image($img_file, 0, 20, 250, 280, '', '', '', false, 300, '', false, false, 300);
                 $this->SetAlpha(1);
@@ -802,7 +809,7 @@
         $pdf->ln();
 
         $getY = $pdf->getY();
-        if ($getY > 190) {
+        if ($getY > 236) {
             $pdf->AddPage();
         }
     }
