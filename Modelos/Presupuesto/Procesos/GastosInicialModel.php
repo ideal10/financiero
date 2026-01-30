@@ -22,17 +22,32 @@ class GastosInicialModel extends Mysql {
 
     public function getValoresCuentas(array $arrCuentas, string $codigoDependencia, string $situacionFondo, string $codigoVigenciaGasto, string $vigencia) {
         foreach ($arrCuentas as $key => $cuenta) {
+            $arrCuenta = explode("-",$cuenta['codigo']);
+            $cuentaAuxiliar = count($arrCuenta) > 1 ? $arrCuenta[1] : "";
+            $cuentaOriginal = $arrCuenta[0];
+            $productoServicio ="";
+            if($cuentaAuxiliar != ""){
+                $sql = "SELECT cpc FROM cuentasccpet WHERE codigo = '$cuentaOriginal' AND codigo_auxiliar = '$cuentaAuxiliar'";
+                $cpc = intval($this->select($sql)['cpc']);
+                if($cpc){ 
+                    $productoServicio = $cuentaAuxiliar;
+                }else{
+                    $cuentaOriginal = $cuenta['codigo'];
+                }
+            }
+
             $sql = "
                 SELECT
                     SUM(valor) AS valor_total
                 FROM
                     ccpetinicialgastosfun
                 WHERE
-                    cuenta LIKE '$cuenta[codigo]%'
+                    cuenta LIKE '$cuentaOriginal%'
                     AND seccion_presupuestal = '$codigoDependencia'
                     AND vigencia_gasto = '$codigoVigenciaGasto'
                     AND medio_pago = '$situacionFondo'
                     AND vigencia = '$vigencia'
+                    AND producto_servicio = '$productoServicio'
             ";
             $row = $this->select($sql);
             $arrCuentas[$key]['valor_total'] = $row['valor_total'] == null ? 0 : floatval($row['valor_total']);
@@ -45,6 +60,19 @@ class GastosInicialModel extends Mysql {
         $situacionFondo = $parametros['situacion_fondo'];
         $codigoVigenciaGasto = $parametros['codigo_vigencia_gasto'];
         $vigencia = $parametros['vigencia'];
+
+        $arrCuenta = explode("-",$cuenta);
+        $cuentaAuxiliar = count($arrCuenta) > 1 ? $arrCuenta[1] : "";
+        $cuentaOriginal = $arrCuenta[0];
+        $productoServicio ="";
+        if($cuentaAuxiliar != ""){
+            $sql = "SELECT cpc FROM cuentasccpet WHERE codigo = '$cuentaOriginal' AND codigo_auxiliar = '$cuentaAuxiliar'";
+            $cpc = intval($this->select($sql)['cpc']);
+            if($cpc){ 
+                $productoServicio = $cuentaAuxiliar;
+                $cuenta = $cuentaOriginal;
+            }
+        }
 
         foreach ($fuentes as $key => $fuente) {
             $sql = "
@@ -59,6 +87,7 @@ class GastosInicialModel extends Mysql {
                     AND vigencia_gasto = '$codigoVigenciaGasto'
                     AND medio_pago = '$situacionFondo'
                     AND vigencia = '$vigencia'
+                    AND producto_servicio = '$productoServicio'
             ";
             $row = $this->select($sql);
 
@@ -73,6 +102,9 @@ class GastosInicialModel extends Mysql {
     }
 
     public function inserGastosInicial (array $data) {
+        $cuentaOriginal = $data['cuenta_original'];
+        $auxiliar = $data['auxiliar'];
+        $productoServicio="";
         $this->cuenta = $data['cuenta'];
         $this->fuente = $data['fuente'];
         $this->dependencia = $data['dependencia'];
@@ -80,6 +112,15 @@ class GastosInicialModel extends Mysql {
         $this->vigencia = $data['vigencia'];
         $this->situacionFondo = $data['situacion_fondo'];
         $this->valorPresupuesto = $data['valor_presupuesto'];
+
+        if($auxiliar != ""){
+            $sql = "SELECT cpc FROM cuentasccpet WHERE codigo = '$cuentaOriginal' AND codigo_auxiliar = '$auxiliar'";
+            $cpc = intval($this->select($sql)['cpc']);
+            if($cpc){ 
+                $productoServicio = $auxiliar;
+                $this->cuenta = $cuentaOriginal;
+            }
+        }
 
         $sqlDelete = "
             DELETE FROM 
@@ -90,7 +131,8 @@ class GastosInicialModel extends Mysql {
                 AND seccion_presupuestal = '$this->dependencia'
                 AND vigencia_gasto = '$this->vigenciaGasto'
                 AND medio_pago = '$this->situacionFondo'
-                AND vigencia = '$this->vigencia'
+                AND vigencia = '$this->vigencia' 
+                AND producto_servicio = '$productoServicio'
         ";
         $this->delete($sqlDelete);
 
@@ -118,7 +160,7 @@ class GastosInicialModel extends Mysql {
             $this->vigenciaGasto,
             $this->situacionFondo,
             $this->vigencia,
-            "",
+            $productoServicio,
             $this->valorPresupuesto
         ]);
         return $request;

@@ -150,10 +150,15 @@ class IngresosInicial extends Controllers{
             $fechaNorma = $_POST['fecha_norma'];
             $politicaPublica = $_POST['politica_publica'];
             $idEntidad = $_POST['id_entidad'];
+            $arrCuenta = explode("-",$cuenta);
+            $cuentaAuxiliar = count($arrCuenta) > 1 ? $arrCuenta[1] : "";
+            $cuentaOriginal = $arrCuenta[0];
 
             $dataIngreso = [
                 "cuenta" => $cuenta,
                 "fuente" => $fuente,
+                "cuenta_original"=>$cuentaOriginal,
+                "auxiliar"=>$cuentaAuxiliar,
                 "dependencia" => $dependencia,
                 "vigencia_gasto" => $vigenciaGasto,
                 "situacion_fondo" => $situacionFondo,
