@@ -28,6 +28,7 @@
 
         public function modulo($params){
             $params = strClean($params);
+            getPermisos();
             if(isset($_SESSION['login'])){
                 $arrModulo = $this->model->selectModulo($params);
                 if(!empty($arrModulo)){
