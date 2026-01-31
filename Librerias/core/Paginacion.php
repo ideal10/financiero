@@ -617,7 +617,7 @@
         return $arrResponse;
     }
 
-    function getPaginacionNominasAprobadas(string $intPaginas,string $intPaginaNow,string $strFechaInicial,string $strFechaFinal,string $strCodigo,string $strLiquidacion){
+    function getPaginacionNominasAprobadas(string $intPaginas,string $intPaginaNow,string $strFechaInicial,string $strFechaFinal,string $strCodigo,string $strLiquidacion,$intTipoEgreso=""){
         $limit ="";
         $intInicio = ($intPaginaNow-1)*$intPaginas;
         if($intPaginas != 0){
@@ -628,6 +628,13 @@
         }
         if($strCodigo !=""){
             $strCodigo = " AND cab.id_aprob ='$strCodigo'";
+        }
+        if($intTipoEgreso != ""){
+            if($intTipoEgreso != 2){
+                $intTipoEgreso = " AND nom.tipo = 1";
+            }else{
+                $intTipoEgreso = " AND nom.tipo = 2";
+            }
         }
         $con = new Mysql();
         $sql = "SELECT
@@ -649,20 +656,22 @@
             ELSE t.razonsocial END AS nombre,
             cab.tipo_mov
             FROM humnomina_aprobado cab
+            INNER JOIN humnomina nom ON cab.id_nom = nom.id_nom
             LEFT JOIN ccpetcdp cdp ON cab.id_cdp = cdp.consvigencia AND cab.vigencia = cdp.vigencia AND cdp.tipo_mov = '201'
             LEFT JOIN ccpetrp rp ON cab.id_rp = rp.consvigencia AND cab.vigencia = rp.vigencia AND cdp.tipo_mov = '201'
             LEFT JOIN ccpet_solicitudnomina_cdp_cab sol ON cab.id_solicitud = sol.consecutivo AND cab.vigencia = sol.vigencia
             LEFT JOIN terceros t ON cab.tercero = t.cedulanit
-            WHERE cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' $strLiquidacion $strCodigo
+            WHERE cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' $strLiquidacion $strCodigo $intTipoEgreso
             AND cab.tipo_mov = '201' AND cab.estado ='S' ORDER BY cab.id_aprob DESC $limit";
 
         $sqlTotal = "SELECT count(*) as total
             FROM humnomina_aprobado cab
+            INNER JOIN humnomina nom ON cab.id_nom = nom.id_nom
             LEFT JOIN ccpetcdp cdp ON cab.id_cdp = cdp.consvigencia AND cab.vigencia = cdp.vigencia AND cdp.tipo_mov = '201'
             LEFT JOIN ccpetrp rp ON cab.id_rp = rp.consvigencia AND cab.vigencia = rp.vigencia AND cdp.tipo_mov = '201'
             LEFT JOIN ccpet_solicitudnomina_cdp_cab sol ON cab.id_solicitud = sol.consecutivo AND cab.vigencia = sol.vigencia
             LEFT JOIN terceros t ON cab.tercero = t.cedulanit
-            WHERE cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' $strLiquidacion $strCodigo
+            WHERE cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' $strLiquidacion $strCodigo $intTipoEgreso
             AND cab.tipo_mov = '201' AND cab.estado ='S' ORDER BY cab.id_aprob DESC";
 
         $request = $con->select_all($sql);

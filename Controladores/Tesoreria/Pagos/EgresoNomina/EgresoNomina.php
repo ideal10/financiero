@@ -330,7 +330,7 @@
                         $request = $this->model->selectBuscar($intPaginas,$intPaginaNow,$strFechaInicial,$strFechaFinal,$strBuscar,$intTipoEgreso,$strTercero,$strCodigo,$strEstado);
                     }else if($strTipo == "nominas"){
                         if($strBuscar != ""){$strCodigo = $strBuscar;}
-                        $request = getPaginacionNominasAprobadas($intPaginas,$intPaginaNow, $strFechaInicial,$strFechaFinal,$strCodigo,$strLiquidacion);
+                        $request = getPaginacionNominasAprobadas($intPaginas,$intPaginaNow, $strFechaInicial,$strFechaFinal,$strCodigo,$strLiquidacion,$intTipoEgreso);
                     }else if($strTipo == "bancos"){
                         $request = getPaginacionCuentasBancarias($intPaginas,$intPaginaNow,$strBuscar);
                     }else if($strTipo == "terceros"){
