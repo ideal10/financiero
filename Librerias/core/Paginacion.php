@@ -633,7 +633,7 @@
             if($intTipoEgreso != 2){
                 $intTipoEgreso = " AND nom.tipo = 1";
             }else{
-                $intTipoEgreso = " AND nom.tipo = 2";
+                $intTipoEgreso ="";
             }
         }
         $con = new Mysql();
