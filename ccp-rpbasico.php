@@ -272,7 +272,7 @@
                     </table>
                     <?php
                         $data['botones'] = [
-                            "guardar" => ["mostrar"=>true,"evento"=>"onclick","funcion"=>"guardarRp()"],
+                            "guardar" => ["mostrar"=>true,"evento"=>"@click","funcion"=>"guardarRp()"],
                             "duplicar_ventana" => ["mostrar"=>true,"url"=>URL_LEGACY."/ccp-rpbasico.php"],
                             "buscar" => ["mostrar"=>true,"url"=>URL_LEGACY."/ccp-rrp-buscar.php"],
                         ];
