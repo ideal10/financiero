@@ -82,6 +82,10 @@ const app = ({
                 this.objTercero = data;
                 this.arrBancos = data.bancos;
                 this.arrDetalle = data.detalle;
+                this.isModalTercero = false;
+            }else if(type=="bancos"){
+                this.objBanco = data;
+                this.isModalBanco = false;
             }
         }
     },

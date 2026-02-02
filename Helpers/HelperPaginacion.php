@@ -270,7 +270,7 @@
                 if(!empty($requestTerceros)){
                     $terceros = array_unique(array_column($requestTerceros,'documento'));
                     foreach ($terceros as $tercero) {
-                        $detalleTercero = array_filter($requestTerceros,function($e)use($tercero){return $tercero == $e['documento'];});
+                        $detalleTercero = array_values(array_filter($requestTerceros,function($e)use($tercero){return $tercero == $e['documento'];}));
                         array_push($arrTerceros,[
                             "nombre"=>$detalleTercero[0]['nomFuncionario'],
                             "codigo"=>$detalleTercero[0]['documento'],
