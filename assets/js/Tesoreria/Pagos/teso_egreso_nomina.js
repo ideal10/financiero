@@ -107,19 +107,21 @@ var app = new Vue({
                 cancelButtonText:"No, cancelar"
             }).then(async function(result){
                 if(result.isConfirmed){
-                    const formData = new FormData();
-                    formData.append("banco",JSON.stringify(app.objBanco));
-                    formData.append("nomina",JSON.stringify(objNomina));
-                    formData.append("tercero",app.objTercero.cedulanit);
-                    formData.append("fecha",app.strFecha);
-                    formData.append("forma_pago",app.selectFormaPago);
-                    formData.append("medio_pago",app.selectMedioPago);
-                    formData.append("numero_transferencia",app.strTransferencia);
-                    formData.append("consecutivo",app.intConsecutivo);
-                    formData.append("total",app.intValorTotal);
-                    formData.append("tipo_egreso",app.intTipoEgreso);
+                    const obj = {
+                        "banco":app.objBanco,
+                        "nomina":app.objNomina,
+                        "tercero":app.objTercero.cedulanit,
+                        "fecha":app.strFecha,
+                        "forma_pago":app.selectFormaPago,
+                        "medio_pago":app.selectMedioPago,
+                        "numero_transfrencia":app.strTransferencia,
+                        "consecutivo":app.intConsecutivo,
+                        "total":app.intValorTotal,
+                        "tipo_egreso":app.intTipoEgreso
+                    }
+
                     app.isLoading = true;
-                    const response = await fetch(base_url+"/Tesoreria/Pagos/EgresoNomina/EgresoNomina/setEgreso",{method:"POST",body:formData});
+                    const response = await fetch(base_url+"/Tesoreria/Pagos/EgresoNomina/EgresoNomina/setEgreso",{method:"POST",body:JSON.stringify(obj)});
                     const objData = await response.json();
                     app.isLoading = false;
                     if(objData.status){

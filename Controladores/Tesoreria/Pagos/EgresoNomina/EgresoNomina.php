@@ -277,25 +277,25 @@
         }
         public function setEgreso(){
             if(!empty($_SESSION)){
-                if($_POST){
-                    $arrBanco = json_decode($_POST['banco'],true);
-                    $arrNomina = json_decode($_POST['nomina'],true);
-                    if(empty($_POST['forma_pago']) || empty($_POST['medio_pago']) || $arrBanco['cuenta_banco'] == "" || $arrNomina['id'] == "" ||  $arrNomina['descripcion'] == ""){
+                $data = json_decode(file_get_contents("php://input"),true);
+                if(!empty($data)){
+                    $arrBanco = $data['banco'];
+                    $arrNomina = $data['nomina'];
+                    if(empty($data['forma_pago']) || empty($data['medio_pago']) || $arrBanco['cuenta_banco'] == "" || $arrNomina['id'] == "" ||  $arrNomina['descripcion'] == ""){
                         $arrResponse = array("status"=>false,"msg"=>"Todos los campos con (*) son obligatorios");
                     }else if(empty($arrNomina['detalle']['liquidacion'])){
                         $arrResponse = array("status"=>false,"msg"=>"Debe pagar al menos un tercero");
-                    }else if($_POST['tipo_egreso'] == 2 && empty($_POST['tercero'])){
+                    }else if($data['tipo_egreso'] == 2 && empty($data['tercero'])){
                         $arrResponse = array("status"=>false,"msg"=>"Debe seleccionar el tercero");
                     }else{
-                        $arrNomina['tercero'] = strClean($_POST['tercero']);
-                        $strFecha = strClean($_POST['fecha']);
-                        $strFormaPago = strtolower(strClean($_POST['forma_pago']));
-                        $strMedioPago = strtolower(strClean($_POST['medio_pago']));
-                        $strTransferencia = strtoupper(strClean($_POST['numero_transferencia']));
+                        $arrNomina['tercero'] = strClean($data['tercero']);
+                        $strFecha = strClean($data['fecha']);
+                        $strFormaPago = strtolower(strClean($data['forma_pago']));
+                        $strMedioPago = strtolower(strClean($data['medio_pago']));
+                        $strTransferencia = strtoupper(strClean($data['numero_transferencia']));
                         $intVigencia = $arrNomina['vigencia'];
-                        $intTipoEgreso = intval($_POST['tipo_egreso']);
-                        //$intConsecutivo = intval($_POST['consecutivo']);
-                        $intValorTotal = intval($_POST['total']);
+                        $intTipoEgreso = intval($data['tipo_egreso']);
+                        $intValorTotal = intval($data['total']);
                         if($intTipoEgreso != 2 ){
                             $request = $this->model->insertEgreso($arrNomina,$arrBanco,$strFecha,$strFormaPago,$strMedioPago,$strTransferencia,$intVigencia,$intTipoEgreso);
                         }else{
