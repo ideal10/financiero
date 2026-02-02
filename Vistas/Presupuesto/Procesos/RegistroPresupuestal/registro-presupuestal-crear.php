@@ -59,7 +59,8 @@
         </thead>
         <tbody>
             <tr v-for="(data,index) in arrDetalle" :key="index" > 
-                
+                <td>{{data.seccionPresu}}</td>
+                <td>{{data.seccionPresu}}</td>
             </tr>
         </tbody>
     </table>

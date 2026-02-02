@@ -264,7 +264,17 @@
 
             
             foreach ($request as &$det) {
-                $sqlTerceros = "SELECT * FROM ccpetcdp_proyecto_aux WHERE consvigencia = '$det[codigo]' AND vigencia = '$det[vigencia]'";
+                $sqlTerceros = "SELECT aux.*,det.medio_pago,det.codigo_vigenciag as vigencia_gasto 
+                FROM ccpetcdp_proyecto_aux aux
+                INNER JOIN ccpetcdp_detalle det ON aux.consvigencia =det.consvigencia 
+                AND aux.vigencia = det.vigencia
+                AND aux.cuentaPresu = det.cuenta
+                AND aux.fuente = det.fuente
+                AND aux.seccionPresu = det.seccion_presupuestal
+                AND aux.programatico = det.indicador_producto
+                AND aux.proyecto = det.bpim
+                WHERE aux.consvigencia = '$det[codigo]' AND aux.vigencia = '$det[vigencia]'";
+                
                 $requestTerceros = $con->select_all($sqlTerceros);
                 $arrTerceros = [];
                 if(!empty($requestTerceros)){
