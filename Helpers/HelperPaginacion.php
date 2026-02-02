@@ -241,5 +241,60 @@
             $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
             return $arrResponse;
         }
+
+        public static function cdpsNomina(string $intPaginas,string $intPaginaNow,string $strBuscar,string $strFecha){
+            $vigencia = getVigenciaActual();
+            $limit ="";
+            $intInicio = ($intPaginaNow-1)*$intPaginas;
+            if($intPaginas != 0){
+                $limit = " LIMIT $intInicio,$intPaginas";
+            }
+            $con = new Mysql();
+            $sql = "SELECT consvigencia as codigo, vigencia, objeto as nombre,solicita,fecha 
+            FROM ccpetcdp 
+            WHERE vigencia = '$vigencia' AND tipo_mov = '201' AND estado NOT IN ('C','N') AND (objeto LIKE '$strBuscar%' OR solicita LIKE '$strBuscar%') 
+            ORDER BY consvigencia DESC $limit ";
+
+            $sqlTotal = "SELECT count(*) total
+            FROM ccpetcdp 
+            WHERE vigencia = '$vigencia' AND tipo_mov = '201' AND estado NOT IN ('C','N') AND (objeto LIKE '$strBuscar%' OR solicita LIKE '$strBuscar%')";
+
+            $request = $con->select_all($sql);
+            $totalRecords = $con->select($sqlTotal)['total'];
+
+            
+            foreach ($request as &$det) {
+                $sqlTerceros = "SELECT * FROM ccpetcdp_proyecto_aux WHERE consvigencia = '$det[codigo]' AND vigencia = '$det[vigencia]'";
+                $requestTerceros = $con->select_all($sqlTerceros);
+                $arrTerceros = [];
+                if(!empty($requestTerceros)){
+                    $terceros = array_unique(array_column($requestTerceros,'documento'));
+                    foreach ($terceros as $tercero) {
+                        $detalleTercero = array_filter($requestTerceros,function($e)use($tercero){return $tercero == $e['documento'];});
+                        array_push($arrTerceros,[
+                            "nombre"=>$detalleTercero[0]['nomFuncionario'],
+                            "codigo"=>$detalleTercero[0]['documento'],
+                            "detalle"=>$detalleTercero,
+                            "bancos"=>HelperVarios::getCuentasBancoTercero($detalleTercero[0]['documento'])
+                        ]);
+                    }
+                }
+                $det['terceros'] = $arrTerceros;
+                $det['saldo'] = HelperPresupuesto::getSaldoCdp(["id"=>$det['codigo'],"vigencia"=>$det['vigencia'],"fecha"=>$strFecha]);
+            }
+            unset($det);
+
+            $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
+            $totalPages = $totalPages == 0 ? 1 : $totalPages;
+
+            $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));
+            if ($startPage + CANT_BTNS - 1 > $totalPages) {
+                $startPage = max(1, $totalPages - CANT_BTNS + 1);
+            }
+
+            $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
+            $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
+            return $arrResponse;
+        }
     }
 ?>
