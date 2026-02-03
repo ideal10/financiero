@@ -240,12 +240,14 @@ var app = new Vue({
 				return false;
 			}
 			const sumaTotal = this.arrayDetalles.reduce((acc, item) => acc + parseFloat(item.valor || 0), 0);
+			let mensajeguardar = '';
 			if(sumaTotal < this.txtValor){
-				Swal.fire("Error","El valor de detalles debe ser igual al valor recaudado","error");
-				return false;
+				mensajeguardar = "El valor de detalles no es igual al valor recaudado ¿desea guardar de todos modos?"
+			}else{
+				mensajeguardar = "¿Estás segur@ de guardar?";
 			}
 			Swal.fire({
-				title:"¿Estás segur@ de guardar?",
+				title: mensajeguardar,
 				text:"",
 				icon: 'warning',
 				showCancelButton:true,
@@ -366,9 +368,9 @@ var app = new Vue({
 			dataTemp = ({
                 documento: this.objRetenido.cedulanit,
                 nombre: this.objRetenido.nombre,
-                valor: this.txtValorDet
+                valor: this.txtValorDet.replace(",", ".")
             });
-
+			console.log(dataTemp);
 			this.arrayDetalles.push(dataTemp);
 			this.objRetenido.cedulanit = '';
 			this.objRetenido.nombre = '';
