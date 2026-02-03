@@ -1,5 +1,6 @@
 <?php
 class RecaudoDoce extends Controllers{
+    private $request;
     public function __construct(){
         session_start();
         parent::__construct();
@@ -7,6 +8,8 @@ class RecaudoDoce extends Controllers{
             header("location: ".URL);
             die();
         }
+        $raw = file_get_contents('php://input');
+        $this->request = json_decode($raw, true);
     }
 
     /* --------------------------
@@ -17,7 +20,6 @@ class RecaudoDoce extends Controllers{
             $data['botones'] = [
                 "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
                 "buscar" => ["mostrar"=>true,"url"=>URL."/servicios-publicos/procesos/recaudo-doce/buscar"],
-                "ventana" => ["mostrar"=>true],
                 "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/servicios-publicos/procesos/recaudo-doce/crear"],
             ];
             $data['titulo_pagina'] = "Recaudo de factura";
@@ -37,7 +39,6 @@ class RecaudoDoce extends Controllers{
         if(checkPermiso("r")){
             $data['botones'] = [
                 "nuevo" => ["mostrar"=>true,"url"=>URL."/servicios-publicos/procesos/recaudo-doce/crear"],
-                "ventana" => ["mostrar"=>true],
                 "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/servicios-publicos/procesos/recaudo-doce/buscar"],
                 "excel" => ["mostrar"=>true,"funcion"=>"exportData('excel')"],
             ];
@@ -47,7 +48,7 @@ class RecaudoDoce extends Controllers{
             $data['modulo'] = "serv";
             $data['vue'] = true;
             $data['js'] = "/ServiciosPublicos/Procesos/recaudo_doce.js";
-            $this->view->getView($this,"ServiciosPublicos/Procesos/RecaudoAnticipo/recaudo-doce-buscar",$data,true);
+            $this->view->getView($this,"ServiciosPublicos/Procesos/RecaudoDoce/recaudo-doce-buscar",$data,true);
         }else{
             header("location: ".URL);
             die();
@@ -108,9 +109,10 @@ class RecaudoDoce extends Controllers{
     }
 
     /* Metodos */
-    public function getDataFactura() {
-        if(checkPermiso("r")) {
-            $numeroFactura = $_POST['numero_factura'];
+    public function getDataFactura() 
+    {
+        if(checkPermiso("r", "servicios-publicos/procesos/recaudo-doce/buscar")) {
+            $numeroFactura = $this->request['numero_factura'];
             $requestEstado = $this->model->getEstadoFactura($numeroFactura);
     
             if ($requestEstado == false) {
@@ -121,9 +123,55 @@ class RecaudoDoce extends Controllers{
                 error("Factura no se encuentra pendiente de pago");
             }
 
-            //Listado de facturas pendientes
-            $arrFacturasPendientes = getFacturasPendientePago($requestEstado['id_cliente'], $numeroFactura);
+            $dataCliente = $this->model->getDataCliente($requestEstado['id_cliente']);
+            $valorFactura = $this->model->getValorFactura($numeroFactura);
+
+            $arrResponse = array(
+                "status" => true,
+                "data_cliente" => $dataCliente,
+                "valor_factura" => $valorFactura
+            );
+            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
         die();
+    }
+
+    public function save() 
+    {
+        if(checkPermiso("w", "servicios-publicos/procesos/recaudo-doce/buscar")) {
+            $errores = validator()->validate([
+                "numero_factura"=>"required|number; numero de factura",
+                "cliente_id"=>"required|number; usuario id",
+                "medio_pago"=>"required; medio de pago",
+                "concepto"=>"required|string; concepto de pago",
+                "fecha"=>"required|string; fecha de recaudo",
+                "valor_pago"=>"required|number; valor de pago",
+                "documento"=>"required|string; documento de tercero",
+                "nombre"=>"required|string; nombre de tercero",
+                "codigo_usuario"=>"required; codigo de usuario",
+            ],$this->request)->getErrors();
+
+            $cuentaCaja = $this->model->getCuentaCaja();
+            $this->request['numero_cuenta'] =  $this->request['numero_cuenta'] != "" ? $this->request['numero_cuenta'] : $cuentaCaja;
+
+            if (!empty($errores)) {
+                error("Por favor, revise los campos", $errores);
+            }
+
+            $requestId = $this->model->insertReciboCaja($this->request);
+
+            if ($requestId <= 0) {
+                error("Error al guardar recaudo de factura");
+            }
+
+            $requestUpdateRow = $this->model->updateEstadoFactura($this->request['numero_factura'], 'P');
+
+            if ($requestUpdateRow <= 0) {
+                error("Error al actualizar estado de pago de la factura");
+            }
+
+            $arrResponse = ["status" => true, "msg" => "Recaudo de factura realizado con exito", "id" => $requestId];
+            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+        }
     }
 }
