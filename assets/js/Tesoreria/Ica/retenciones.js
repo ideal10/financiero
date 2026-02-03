@@ -68,6 +68,11 @@ var app = new Vue({
                 { value: '10-12', text: 'Octubre - Noviembre - Diciembre' }
             ],
 
+			semestres: [
+				{ value: '01-06', text: 'Enero-Junio' },
+				{ value: '07-12', text: 'Julio-Diciembre' }
+			],
+
 			txtConcepto:'',
 			arrayDetalles: [],
 
@@ -106,6 +111,9 @@ var app = new Vue({
                 } else if (this.tipoPeriodo === 'trimensual') {
                     const trimestre = this.trimestres.find(b => b.value === valor);
                     return trimestre ? trimestre.text : '';
+				}else if (this.tipoPeriodo === 'semestral') {
+					const semestre = this.semestres.find(s => s.value === valor);
+					return semestre ? semestre.text : '';
 				}
                 return '';
             }
