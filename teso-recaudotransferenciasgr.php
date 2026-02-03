@@ -457,7 +457,7 @@
 									<select name="retencion"  onKeyUp="return tabular(event,this)" style="width: 100%;">
 										<option value="">Seleccione ...</option>
 										<?php
-											$sqlr="SELECT * FROM tesoretenciones WHERE estado='S' AND destino = '$_POST[tiporet]' AND terceros='1' ORDER BY codigo ASC";
+											$sqlr="SELECT * FROM tesoretenciones as cab, tesoretenciones_det as det WHERE cab.estado='S' AND det.destino = '$_POST[tiporet]' AND cab.terceros='1' AND cab.codigo=det.codigo ORDER BY cab.codigo ASC";
 											$res = mysqli_query($linkbd,$sqlr);
 											while ($row = mysqli_fetch_row($res)){
 												if("$row[0]" == $_POST['retencion']){
@@ -728,7 +728,7 @@
 
 									for($x=0;$x<count($_POST['dndescuentos']);$x++){
 										$dd = $_POST['ddescuentos'][$x];
-										$sqlr = "select * from tesoretenciones_det,tesoretenciones where tesoretenciones_det.codigo=tesoretenciones.id and tesoretenciones.id='".$dd."'";
+										$sqlr = "select * from tesoretenciones_det,tesoretenciones where tesoretenciones_det.codigo=tesoretenciones.codigo and tesoretenciones.id='".$dd."'";
 										$rowdes = mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
 
 										$sq = "SELECT cuenta from conceptoscontables_det where codigo='$rowdes[3]' and modulo='4' and tipo='RE' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
