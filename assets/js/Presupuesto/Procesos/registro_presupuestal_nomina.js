@@ -8,8 +8,6 @@ const app = ({
         return {
             /* Modales */
             isModalCdpNomina: false,
-            isModalTercero:false,
-            isModalBanco:false,
 
             /* General */
             isLoading:false,
@@ -19,7 +17,7 @@ const app = ({
             intTotalBotones:1,
             selectPorPagina:25,
             arrBotones:[],
-            errores:[],
+            errores:{},
             arrData:[],
             strBuscar:"",
 
@@ -30,8 +28,6 @@ const app = ({
             strFecha:new Date().toISOString().split("T")[0],
             strContrato:"",
             objCdp:{ codigo:"", fecha:"",solicita:"",nombre:"" },
-            objTercero:{codigo:"",nombre:""},
-            objBanco:{codigo:"",nombre:"",cuenta:""}
         }
     },
     mounted() {
@@ -39,6 +35,49 @@ const app = ({
     },
 
     methods: {
+        save:async function(){
+            const vue =this;
+
+            Swal.fire({
+                title:"¿Estás segur@ de guardar?",
+                text:"",
+                icon: 'warning',
+                showCancelButton:true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText:"Sí, guardar",
+                cancelButtonText:"No, cancelar"
+            }).then(async function(result){
+                if(result.isConfirmed){
+                    const data = {
+                        "cdp":vue.objCdp.codigo,
+                        "cdp_vigencia":vue.objCdp.vigencia,
+                        "cdp_saldo":vue.objCdp.saldo,
+                        "contrato":vue.strContrato,
+                        "fecha":vue.strFecha,
+                        "detalle":vue.arrDetalle,
+                        "objeto":vue.objCdp.nombre,
+                    }
+                    app.isLoading = true;
+                    const response = await fetch(base_url+"/Presupuesto/Procesos/RegistroPresupuestal/guardar",{method:"POST",body:JSON.stringify(data)});
+                    const objData = await response.json();
+                    app.isLoading = false;
+
+                    if(objData.status){
+                        Swal.fire("Guardado",objData.msg,"success");
+                        const vigencia = objData.vigencia;
+                        const id = objData.id;
+                        setTimeout(function(){
+                            window.location.href=`${base_url}/ccp-rpVisualizar.php?is=${id}&vig=${vigencia}`;
+                        },1500);
+                    }else{
+                        Swal.fire("Error",objData.msg,"error");
+                        vue.errores = objData.errores ? objData.errores : {};
+                    }
+                }
+            });
+        },
+
         getSearch:async function(intPagina=1,tipoBusqueda="buscar",inputBusqueda = ""){
             if (this.currentController) {
                 this.currentController.abort();
@@ -74,28 +113,9 @@ const app = ({
         },
 
         selectItem:function(data,type=""){
-            if(type=="cdps_nomina"){
-                this.objCdp = data;
-                this.arrDetalle = data.terceros;
-                this.isModalCdpNomina = false;
-            }else if(type=="terceros"){
-                this.objTercero = data;
-                this.arrBancos = data.bancos;
-                this.arrDetalle = data.detalle;
-                this.isModalTercero = false;
-            }else if(type=="bancos"){
-                /* this.objBanco = data;
-                this.isModalBanco = false; */
-            }
-        }
-    },
-    computed:{
-        totalRp:function(){
-            let total = 0;
-            this.arrDetalle.forEach(e => {
-                total+=parseFloat(e.valor);
-            });
-            return viewFormatNumber(total);
+            this.objCdp = data;
+            this.arrDetalle = data.terceros;
+            this.isModalCdpNomina = false;
         }
     },
 })

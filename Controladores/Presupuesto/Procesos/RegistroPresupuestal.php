@@ -12,6 +12,8 @@
         public function crearNomina(){
             if(checkPermiso("w", "ccp-rpbasico")){
                 $data['botones'] = [
+                    "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/ccp-rrp-buscar.php"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/presupuesto/procesos/registro-presupuestal/nomina"],
                     "atras" => ["mostrar"=>true, "url"=>URL."/presupuesto/procesos/registro-presupuestal/menu"]
                 ];
@@ -40,6 +42,51 @@
                 header("location: ".URL);
                 die();
             }
+        }
+
+        public function guardar(){
+            if(checkPermiso("r","ccp-rpbasico")){
+                $data = json_decode(file_get_contents("php://input"),true);
+                if(!empty($data)){
+                    $arrValid = [
+                        "cdp"=>$data['cdp'],
+                        "saldo"=>doubleval($data['cdp_saldo']),
+                        "objeto"=>$data['objeto'],
+                        "fecha"=>$data['fecha'],
+                        "contrato"=>$data['contrato'],
+                    ];
+
+                    $errores = validator()->validate([
+                        "cdp"=>"required",
+                        "saldo"=>"greater:0",
+                        "objeto"=>"required",
+                        "fecha"=>"required",
+                        "contrato"=>"required",
+                    ],$arrValid)->getErrors();
+
+                    if(empty($errores)){
+                        if(!$this->model->selectBloqueoFecha($data['fecha'])){
+                            $request = $this->model->insertDatos($data);
+                            if($request > 0){
+                                $arrResponse = array(
+                                    "status"=>true,
+                                    "msg"=>"Datos guardados correctamente.",
+                                    "id"=>getConsecutivoVigencia("ccpetrp","consvigencia")-1,
+                                    "vigencia"=>getVigenciaActual(),
+                                );
+                            }else{
+                                $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, intente de nuevo.","error"=>$request);
+                            }
+                        }else{
+                            $arrResponse = array("status"=>false,"msg"=>"La fecha no puede ser menor a la fecha del registro presupuestal anterior.");
+                        }
+                    }else{
+                        $arrResponse = array("status"=>false,"msg"=>"Por favor, revise los campos.","errores"=>$errores);
+                    }
+                    echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+                }
+            }
+            die();
         }
 
         public function getBuscar(){

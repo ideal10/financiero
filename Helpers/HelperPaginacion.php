@@ -276,7 +276,13 @@
                 det.productoservicio as cpc,
                 aux.valor,
                 aux.documento,
-                aux.nomFuncionario
+                aux.nomFuncionario,
+                det.meta,
+                det.divipola,
+                det.chip,
+                det.area,
+                det.detalle_sectorial,
+                det.tipo_gasto
                 FROM ccpetcdp_proyecto_aux aux
                 INNER JOIN ccpetcdp_detalle det ON aux.consvigencia =det.consvigencia 
                 AND aux.vigencia = det.vigencia
@@ -293,10 +299,15 @@
                     $terceros = array_unique(array_column($requestTerceros,'documento'));
                     foreach ($terceros as $tercero) {
                         $detalleTercero = array_values(array_filter($requestTerceros,function($e)use($tercero){return $tercero == $e['documento'];}));
+                        $total = 0;
+                        foreach ($detalleTercero as $val) {
+                            $total+=$val['valor'];
+                        }
                         array_push($arrTerceros,[
                             "nombre"=>$detalleTercero[0]['nomFuncionario'],
                             "codigo"=>$detalleTercero[0]['documento'],
                             "detalle"=>$detalleTercero,
+                            "total"=>$total,
                             "bancos"=>HelperVarios::getCuentasBancoTercero($detalleTercero[0]['documento']),
                             "banco"=>["nombre"=>"","cuenta"=>""]
                         ]);
