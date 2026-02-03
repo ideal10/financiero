@@ -19,6 +19,18 @@
 		private $strModoPago;
 		private $strTercero;
 
+
+		private $intVigencia;
+		private $strFechaInicial;
+		private $strFechaFinal;
+		private $strCodigo;
+		private $strLiquidacion;
+		private $intMovimiento;
+		private $intTipoComp;
+		private $intIdComp;
+		private $intValor;
+		private $intVigenciaV;
+
 		function __construct(){
 			parent::__construct();
 		}
@@ -46,6 +58,7 @@
 		}
 		public function insertDet(int $intConsecutivo,array $data){
 			$this->intConsecutivo = $intConsecutivo;
+			
 			foreach ($data as $d) {
 				$sql="INSERT INTO tesoindustriaretenciones_det(id_cab, tercero, valor, estado) VALUES(?,?,?,?)";
 				$request = $this->insert($sql,[
@@ -56,6 +69,71 @@
 				]);
 			}
 			return $request;
+		}
+		public function insertComprobanteCab(int $strLiquidacion,string $strDescripcion,string $strFecha,int $intTipoComp,$intValor = 0){
+			$this->strLiquidacion = $strLiquidacion;
+			$this->strDescripcion = $strDescripcion;
+			$this->strFecha = $strFecha;
+			$this->intTipoComp = $intTipoComp;
+			$this->intValor = $intValor;
+			$sql="INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado)
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+			$data = array($this->strLiquidacion, $this->intTipoComp, $this->strFecha, $this->strDescripcion, 0, 0, 0, 0, 1);
+			$request = $this->insert($sql,$data);
+			return $request;
+		}
+		public function insertComprobanteDet(int $strLiquidacion,array $arrData,string $strFecha){
+			//$arrCuentasSectores =$this->selectCuentasSectores();
+			$this->strLiquidacion = $strLiquidacion;
+			$this->intVigenciaV = substr($strFecha, 0, 4);
+			foreach ($arrData as $det) {
+				//Cuenta sector
+				/* if($det['sector'] !=""){
+					$det['sector'] = array_values(array_filter($arrCuentasSectores,function($e) use($det){
+						return $det['sector'] == $e['id_sector'];
+					}))[0]['id_cuenta'];
+				} */
+				
+				//Pagos
+				if(!isset($det['cod_para']) && !isset($det['tipo_descuento'])){
+						if($det['tipo'] == 'F'){
+						$numero_sector = '';
+					}else {
+						$numero_sector = $det['sector'];
+					}
+					$arrConcepto = getConceptoDet($det['cod_pago'],2,$det['tipo'],$det['centro_costo'],"",$numero_sector)[0];
+					$arrDebito = $arrCredito = $arrConcepto;
+					$arrCredito['cuenta'] = $arrDebito['asociado_a'];
+					$arrCredito['debito'] = "N";
+					$arrCredito['credito'] = "S";
+					$arrConcepto = [$arrDebito,$arrCredito];
+				}
+				foreach($arrConcepto as $concepto){
+					$numero_cuenta = "4 ".$this->strLiquidacion;
+					if (!is_array($concepto) || !isset($concepto['cuenta'], $concepto['debito'], $concepto['credito'])) {
+						//$numero_cuenta = "Error Cuenta";
+						continue;
+					}
+					if (!($det['valor_neto'] <= 0 && $det['tipo_pago'] == '01')) {
+						$sql="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo)
+						VALUES (?,?,?,?,?,?,?,?,?,?,?)";
+						$data = [
+							$numero_cuenta,
+							$concepto['cuenta'],
+							(isset($concepto['credito']) && $concepto['credito'] == "S" && isset($det['entidad'])) ? $det['entidad'] : $det['documento'],
+							$det['centro_costo'] ?? null,
+							$det['detalle'] ?? '',
+							(isset($concepto['debito']) && $concepto['debito'] == "S") ? $det['total'] : 0,
+							(isset($concepto['credito']) && $concepto['credito'] == "S") ? $det['total'] : 0,
+							1,
+							$this->intVigenciaV,
+							4,
+							$this->strLiquidacion,
+						];
+						$this->insert($sql,$data);
+					}	
+				}
+			}
 		}
 		public function updateData(int $intConsecutivo,string $strDescripcion,string $strFecha, int $intContrato, float $intValorDeuda,int $intCuotas,
 		string $strModoPago, string $strVariableRetencion,string $strTercero){
