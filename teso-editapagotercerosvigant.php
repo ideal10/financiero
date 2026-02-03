@@ -762,7 +762,7 @@
 							$tm=strlen($_POST['dndescuentos'][$x]);
 							if(substr($_POST['dndescuentos'][$x],0,1)=='R')
 							{
-								$sqlr="select *from tesoretenciones_det,tesoretenciones where tesoretenciones.codigo='".substr($_POST['ddescuentos'][$x],2,$tm-2)."'  and tesoretenciones_det.codigo=tesoretenciones.codigo  order by tesoretenciones_det.codigo asc";
+								$sqlr="select *from tesoretenciones_det,tesoretenciones where tesoretenciones.id='".substr($_POST['ddescuentos'][$x],2,$tm-2)."'  and tesoretenciones_det.codigo=tesoretenciones.codigo  order by tesoretenciones_det.codigo asc";
 								$res2=mysqli_query($linkbd_v7, $sqlr);	
 								//echo $sqlr;
 								//$row2 =mysql_fetch_row($res2);
