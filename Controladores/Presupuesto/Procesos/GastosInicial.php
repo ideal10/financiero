@@ -140,10 +140,14 @@ class GastosInicial extends Controllers{
             $cuenta = $_POST['cuenta'];
             $fuente = $_POST['fuente'];
             $valorPresupuesto = $_POST['valor_presupuesto'];
-
+            $arrCuenta = explode("-",$cuenta);
+            $cuentaAuxiliar = count($arrCuenta) > 1 ? $arrCuenta[1] : "";
+            $cuentaOriginal = $arrCuenta[0];
             $dataIngreso = [
                 "cuenta" => $cuenta,
                 "fuente" => $fuente,
+                "cuenta_original"=>$cuentaOriginal,
+                "auxiliar"=>$cuentaAuxiliar,
                 "dependencia" => $dependencia,
                 "vigencia_gasto" => $vigenciaGasto,
                 "situacion_fondo" => $situacionFondo,

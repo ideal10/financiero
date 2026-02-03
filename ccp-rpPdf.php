@@ -265,7 +265,7 @@ for ($x = 0; $x < count($_POST['ppto']); $x++) {
     }
     $pdf->setFont('helvetica', 'B', 6);
     if (($x % 2) == 0) {
-        if (isset($_POST['ppto'][$x])) {
+        if (isset($_POST['ppto'][$x + 1])) {
 
             if($_POST['ppto'][$x] == 'MARULANDA LOPEZ ESNEIDER FABIAN'){
                 

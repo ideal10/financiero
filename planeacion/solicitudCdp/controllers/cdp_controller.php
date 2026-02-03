@@ -39,7 +39,7 @@
         public function cuentasccpet() {
             if (!empty($_SESSION)) {
                 $tipoPresupuesto = $_POST["tipoPresupuesto"];
-                if ($tipoPresupuesto == 1 || $tipoPresupuesto == 4) {
+                if ($tipoPresupuesto == 1 || $tipoPresupuesto == 4 || $tipoPresupuesto == 5) {
                     $tipoGasto = $_POST["tipoGasto"] != "" ? $_POST["tipoGasto"] : 0;
                     $arrResponse = array("cuentas" => $this->get_cuentas_ccpet_funcionamiento($tipoGasto));
                 } else {

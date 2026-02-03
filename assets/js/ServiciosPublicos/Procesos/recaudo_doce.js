@@ -23,7 +23,9 @@ const app = ({
             numeroFactura: '',
             codigoUsuario: '',
             valorPago: '0',
-            nombreUsuario: '',
+            clienteId: '',
+            documentoTercero: '',
+            nombreTercero: '',
             direccionUsuario: '',
             medioPago: '',
             banco: '',
@@ -51,29 +53,91 @@ const app = ({
         --------------------------- */
         getDataCrear: async function() {
             this.isLoading = true;
-            const response = await fetch(base_url+"/ServiciosPublicos/Procesos/RecaudoAnticipo/getDataCrear",{method:"POST"});
-            const objData = await response.json();
-            this.arrBancos = objData.bancos;
-            this.isLoading = false;
+
+            try {
+                const response = await axios.post(base_url+"/ServiciosPublicos/Procesos/RecaudoAnticipo/getDataCrear");
+                const objData = await response.data;
+                this.arrBancos = objData.bancos;
+            } catch (error) {
+                Swal.fire("Error", "Error al cargar datos inicial del crear", "error");
+				console.error(error);
+            } finally {
+                this.isLoading = false;
+            }
         },
 
         getDataFactura: async function() {
             if (this.numeroFactura == "") {
                 return false;
             }
-            // this.isLoading = true;
-            let formData = new FormData();
-            formData.append("numero_factura", this.numeroFactura);
-            const response = await fetch(base_url+"/ServiciosPublicos/Procesos/RecaudoDoce/getDataFactura",{method:"POST", body:formData});
-            const objData = await response.json();
-            
-            if (objData.status) {
 
-            } else {
-                Swal.fire("Error",objData.msg,"error");
+            this.isLoading = true;
+
+            try {
+                const response = await axios.post(base_url+"/ServiciosPublicos/Procesos/RecaudoDoce/getDataFactura", {
+                    numero_factura: this.numeroFactura
+                });
+                const objData = await response.data;
+                
+                if (objData.status) {
+                    this.codigoUsuario = objData.data_cliente.cod_usuario;
+                    this.valorPago = objData.valor_factura;
+                    this.documentoTercero = objData.data_cliente.documento_tercero;
+                    this.nombreTercero = objData.data_cliente.nombre_tercero;
+                    this.direccionUsuario = objData.data_cliente.direccion;
+                    this.clienteId = objData.data_cliente.id;
+                } else {
+                    Swal.fire("Error",objData.msg,"error");
+                }
+            } catch (error) {
+                Swal.fire("Error", "Error al cargar datos de factura", "error");
+				console.error(error);
+            } finally {
+                this.isLoading = false;
+            }
+        },
+
+        async save() {
+            if (this.medioPago == "banco" && this.banco == "") {
+                Swal.fire("Error", "La cuenta de banco es obligatoria", "error");
+                return false;
             }
 
-            this.isLoading = false;
+            const result = await mostrarConfirmacion("guardar", "guardar");
+
+            if (result.isConfirmed) {
+                this.isLoading = false;
+    
+                 try {
+                    const response = await axios.post(base_url+"/ServiciosPublicos/Procesos/RecaudoDoce/save", {
+                        numero_factura: this.numeroFactura,
+                        cliente_id: this.clienteId,
+                        medio_pago: this.medioPago,
+                        numero_cuenta: this.banco,
+                        concepto: this.conceptoPago,
+                        fecha: this.fechaRecaudo,
+                        valor_pago: this.valorPago,
+                        documento: this.documentoTercero,
+                        nombre: this.nombreTercero,
+                        codigo_usuario: this.codigoUsuario
+                    });
+                    const objData = await response.data;
+                    
+                    if (objData.status) {
+                        this.errores = [];
+                        Swal.fire("Guardado",objData.msg,"success");
+                    } else {
+                        Swal.fire("Error",objData.msg,"error");
+                        this.errores = objData.errores;
+                    }
+                } catch (error) {
+                    Swal.fire("Error", "Error al guardar recaudo", "error");
+                    console.error(error);
+                } finally {
+                    this.isLoading = false;
+                } 
+            }
+
         },
         /* --------------------------
             MÉTODOS GENERALES

@@ -747,7 +747,7 @@
 								for ($x=0;$x<count($_POST['dndescuentos']);$x++){
 									$tm=strlen($_POST['dndescuentos'][$x]);
 									if(substr($_POST['dndescuentos'][$x],0,1)=='R'){
-										$sqlr="select *from tesoretenciones_det,tesoretenciones where tesoretenciones.id='".substr($_POST['ddescuentos'][$x],2,$tm-2)."'  and tesoretenciones_det.codigo=tesoretenciones.id";
+										$sqlr="select *from tesoretenciones_det,tesoretenciones where tesoretenciones.id='".substr($_POST['ddescuentos'][$x],2,$tm-2)."'  and tesoretenciones_det.codigo=tesoretenciones.codigo";
 										$res2=mysqli_query($linkbd, $sqlr);	
 										while($row2=mysqli_fetch_row($res2)){
 											$rest=substr($row2[6],-2);

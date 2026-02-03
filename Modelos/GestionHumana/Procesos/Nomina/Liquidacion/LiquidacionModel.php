@@ -525,6 +525,7 @@
 
             $request = $this->select_all($sql);
             $strFecha = $request[0]['fecha'];
+            $strMes = $request[0]['mes'];
             $arrTerceros = array_values(array_unique(array_column($request,'documento')));
             $arrContratos = $this->selectContratos();
             $total = count($arrTerceros);
@@ -758,6 +759,7 @@
                     "parafiscales"=>$arrParafiscales,
                     "retenciones"=>$arrRetenciones,
                     "fecha"=>$strFecha,
+                    "mes"=>$strMes,
                     "documento"=>$contrato['tercero'],
                     "fecha_ingreso"=>$contrato['fecha_ingreso']
                 ));

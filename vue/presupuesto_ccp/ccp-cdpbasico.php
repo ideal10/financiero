@@ -21,37 +21,7 @@
     }
 
     if($action == 'show'){
-
-        $tiposDeMovimiento = array();
-
-        $user = $_SESSION['cedulausu'];
-        $sql = "SELECT * FROM permisos_movimientos WHERE usuario='$user' AND estado='T' ";
-        $res = mysqli_query($linkbd, $sql);
-        $num = mysqli_num_rows($res);
-        if($num == 1){
-            $sqlr = "SELECT id, codigo, descripcion FROM tipo_movdocumentos WHERE estado='S' AND modulo=3 AND (id='2' OR id='4')";
-            $resp = mysqli_query($linkbd, $sqlr);
-            while ($row = mysqli_fetch_row($resp))
-            {
-                $unionMovimiento = '';
-                $codigoMovimiento = array();
-
-                $unionMovimiento = $row[0]."".$row[1];
-
-                array_push($codigoMovimiento, $unionMovimiento);
-                array_push($codigoMovimiento, $row[2]);
-
-                array_push($tiposDeMovimiento, $codigoMovimiento);
-            }
-        }else{
-            $sql = "SELECT codmov,tipomov FROM permisos_movimientos WHERE usuario='$user' AND estado='S' AND modulo='3' AND transaccion='PGA' ";
-            $res = mysqli_query($linkbd, $sql);
-            while($row = mysqli_fetch_row($res)){
-                array_push($tiposDeMovimiento, $row);
-            }
-        }
-
-        $out['tiposDeMovimiento'] = $tiposDeMovimiento;
+        $out['tiposDeMovimiento'] = [[201,"CREAR DOCUMENTO MOVIMIENTO"],[401,"REVERSAR DOCUMENTO TOTAL"],[402,"REVERSAR DOCUMENTO PARCIAL"]];
     }
 
     if($action == 'seleccionarConsecutivo'){

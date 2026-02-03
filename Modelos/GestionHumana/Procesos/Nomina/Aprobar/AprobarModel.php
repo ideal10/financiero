@@ -49,7 +49,7 @@
 			INNER JOIN ccpetcdp cdp ON cdprp.cdp = cdp.consvigencia AND cdprp.vigencia = cdp.vigencia AND cdp.tipo_mov = '201'
 			INNER JOIN ccpetrp rp ON cdprp.rp = rp.consvigencia AND cdprp.vigencia = rp.vigencia AND rp.tipo_mov = '201'
 			INNER JOIN ccpet_solicitudnomina_cdp_cab sol ON cdprp.solicitud = sol.consecutivo AND cdprp.vigencia = sol.vigencia
-			WHERE cdprp.estado = 'S' AND sol.estado = 'S' AND hum.estado = 'S'";
+			WHERE cdprp.estado = 'S' AND sol.estado = 'S' AND hum.estado = 'S' AND cdp.estado = 'S'";
 			$request = $this->select_all($sql);
 			$total = count($request);
 			$arrData = [];
@@ -406,6 +406,7 @@
 				$this->update("UPDATE comprobante_cab SET estado = ? WHERE tipo_comp = '4' AND numerotipo = $this->strLiquidacion",[0]);
 				$this->delete("DELETE FROM comprobante_det  WHERE tipo_comp = '4' AND numerotipo = $this->strLiquidacion");
 				$this->update("UPDATE humnomina SET estado =? WHERE id_nom = $this->strLiquidacion",['S']);
+				$this->update("UPDATE hum_nom_cdp_rp SET cdp =?,rp=? WHERE nomina = $this->strLiquidacion",["",""]);
 				$request = $this->update($sql,['N']);
 				$return = $request;
 			}else{

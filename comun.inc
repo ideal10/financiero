@@ -27,8 +27,11 @@
 	}
 
 	if ($codigo_dominio) {
-		if(file_exists('Librerias/core/bases/zxy'.$codigo_dominio.'.inc.php')){
-			require 'Librerias/core/bases/zxy'.$codigo_dominio.'.inc.php';
+		$basePath = __DIR__ . '/Librerias/core/bases/';
+        $fileName = 'zxy' . $codigo_dominio . '.inc.php';
+
+        if (file_exists($basePath . $fileName)) {
+			require_once $basePath . $fileName;
 		}else{
 			require 'zxy.inc.php';
 		}

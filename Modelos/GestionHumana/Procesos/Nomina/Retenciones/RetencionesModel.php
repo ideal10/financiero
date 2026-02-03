@@ -175,8 +175,10 @@
             foreach ($arrTerceros as $tercero) {
                 $strFechaIngreso = new DateTime($tercero['fecha_ingreso']);
                 $strFechaFinal = new DateTime($strFecha);
-                $meses = $strFechaFinal->diff($strFechaIngreso)->m;
+                $diff = $strFechaIngreso->diff($strFechaFinal);
+                $meses = ($diff->y * 12) + $diff->m;
                 $meses = $meses > 12 ? 12 : $meses;
+                
                 
                 $strFechaInicial = $strFechaFinal->modify("-$meses months");
                 $strFechaInicial = $strFechaInicial->format("Y-m-d");

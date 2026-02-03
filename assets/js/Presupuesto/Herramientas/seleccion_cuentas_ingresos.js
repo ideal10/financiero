@@ -6,35 +6,36 @@ const app = ({
         return {
             /* General */
             isLoading:false,
-            paginaActual: 1,
+            isModalCuentasSeleccionadas: false,
+            isModalCpcServicios:false,
+            isModalCreaCuentas: false,
+            errores:[],
+            
+            //Paginación
+            intPagina:1,
             intInicioPagina:1,
             intTotalPaginas:1,
             intTotalBotones:1,
+            intTotalResultados:0,
             selectPorPagina:25,
-            errores:[],
-            /* Crear */
-            /* Vista */
-            /* Buscar */
+            arrBotones:[],
+            arrData:[],
+            strBuscar:"",
+
+            //Variables
             filtroBusqueda: '',
             codigoDependencia: '',
             arrDependencias: [],
             arrCuentas: [],
-            isModalCreaCuentas: false,
+            isCheckCpc:false,
             arrCuentasAuxiliares: [],
             rubro: '',
             arrCuentasSeleccionadas: [],
-            isModalCuentasSeleccionadas: false,
+            objCpc:{codigo:"",nombre:""}
         }
     },
     mounted() {
-        const intPageVal = this.$refs.pageType.value;
-        if(intPageVal == 3){
-            this.getInitialDataSearch();
-        }else if(intPageVal == 2){
-            
-        }else{
-            
-        }
+        this.getInitialDataSearch();
     },
 
     methods: {
@@ -44,6 +45,38 @@ const app = ({
         /* --------------------------
             MÉTODOS BUSCAR
         --------------------------- */
+        getSearch:async function(intPagina=1,tipoBusqueda="buscar",inputBusqueda = ""){
+            if (this.currentController) {
+                this.currentController.abort();
+            }
+            this.currentController = new AbortController();
+            const { signal } = this.currentController;
+
+            let strBuscar = inputBusqueda != "" ? inputBusqueda : this.strBuscar;
+            this.intPagina = intPagina;
+            const formData = new FormData();
+            formData.append("buscar",strBuscar);
+            formData.append("paginas",this.selectPorPagina);
+            formData.append("pagina",this.intPagina);
+
+            this.isLoading = true;
+            const response = await fetch(base_url+"/Presupuesto/Herramientas/SeleccionCuentasIngresos/getBuscar",{method:"POST",body:formData,signal});
+            const objData = await response.json();
+            this.isLoading = false;
+            this.arrData = objData.data;
+            this.intInicioPagina  = objData.start_page;
+            this.intTotalBotones = objData.limit_page;
+            this.intTotalPaginas = objData.total_pages;
+            this.getBotones();
+        },
+
+        getBotones:function(){
+            this.arrBotones = [];
+            for (let i = this.intInicioPagina; i < this.intTotalBotones; i++) {
+                this.arrBotones.push(i);
+            }
+        },
+
         getInitialDataSearch: async function() {
             this.isLoading = true;
             let formData = new FormData();
@@ -90,25 +123,47 @@ const app = ({
             const response = await fetch(base_url+"/Presupuesto/Herramientas/SeleccionCuentasIngresos/getCuentasAuxiliares",{method:"POST",body:formData});
             const objData = await response.json();
             this.arrCuentasAuxiliares = objData.cuentas_auxiliares;
+            if(this.arrCuentasAuxiliares.length > 0){
+                this.isCheckCpc = this.arrCuentasAuxiliares[0].cpc == 1 ? true : false;
+            }
             this.isLoading = false;
             this.isModalCreaCuentas = true;
         },
 
+        selectItem:function(data,type=""){
+            this.objCpc = data;
+            this.isModalCpcServicios = false;
+        },
+
         agregaCuentaAuxiliar: function() {
-            if (this.arrCuentasAuxiliares.length == 0) {
+            if(!this.isCheckCpc){
+                if (this.arrCuentasAuxiliares.length == 0) {
+                    this.arrCuentasAuxiliares.push({
+                        rubro: this.rubro + '-' + '01',
+                        nombre: "",
+                    });
+                } else {
+                    const ultimoRubro = this.arrCuentasAuxiliares[this.arrCuentasAuxiliares.length - 1].rubro;
+                    const partes = ultimoRubro.split("-");
+                    const ultimoNumero = parseInt(partes[1], 10);
+                    const nuevoNumero = (ultimoNumero + 1).toString().padStart(2, "0");
+                    const nuevoRubro = `${partes[0]}-${nuevoNumero}`;
+                    this.arrCuentasAuxiliares.push({
+                        rubro: nuevoRubro,
+                        nombre: "",
+                    });
+                }
+            }else{
+                const rubro = this.rubro + '-' + this.objCpc.codigo;
+                const validCuentas = this.arrCuentasAuxiliares.filter(function(e){return e.rubro == rubro});
+                if(validCuentas.length > 0){
+                    Swal.fire("Error","Este cpc ya fue agregado, intente con otro","error");
+                    return false;
+                }
+
                 this.arrCuentasAuxiliares.push({
-                    rubro: this.rubro + '-' + '01',
-                    nombre: ""
-                });
-            } else {
-                const ultimoRubro = this.arrCuentasAuxiliares[this.arrCuentasAuxiliares.length - 1].rubro;
-                const partes = ultimoRubro.split("-");
-                const ultimoNumero = parseInt(partes[1], 10);
-                const nuevoNumero = (ultimoNumero + 1).toString().padStart(2, "0");
-                const nuevoRubro = `${partes[0]}-${nuevoNumero}`;
-                this.arrCuentasAuxiliares.push({
-                    rubro: nuevoRubro,
-                    nombre: ""
+                    rubro: this.rubro + '-' + this.objCpc.codigo,
+                    nombre: this.objCpc.nombre,
                 });
             }
         },
@@ -124,6 +179,7 @@ const app = ({
             if (result.isConfirmed) {
                 let formData = new FormData();
                 formData.append("rubro", this.rubro);
+                formData.append("is_cpc",this.isCheckCpc ? 1 : 0);
                 formData.append("codigo_dependencia", this.codigoDependencia);
                 formData.append("cuentas_auxiliares", JSON.stringify(this.arrCuentasAuxiliares));
                 const response = await fetch(base_url+"/Presupuesto/Herramientas/SeleccionCuentasIngresos/saveCuentasAuxiliares",{method:"POST",body:formData});

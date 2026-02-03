@@ -50,15 +50,16 @@
 	} 
 
 	if ($codigo_dominio) {
-        $rutaZxy = BASE_URL."/Librerias/core/bases/zxy".$codigo_dominio.".inc.php";
-        if(file_exists($rutaZxy)){
-            require_once BASE_URL."/Librerias/core/bases/zxy".$codigo_dominio.".inc.php";
-        }else{
-            require_once BASE_URL."/zxy.inc.php";
+        $rutaZxy = __DIR__ . "/bases/zxy" . $codigo_dominio . ".inc.php";
+        
+        if (file_exists($rutaZxy)) {
+            require_once $rutaZxy;
+        } else {
+            require_once __DIR__ . "/../../zxy.inc.php"; // ajusta esta ruta si zxy.inc.php no está dos niveles arriba
         }
-	} else {
-		require_once BASE_URL."/zxy.inc.php";
-	}
+    } else {
+        require_once BASE_URL."/zxy.inc.php";
+    }
     
     /*ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');

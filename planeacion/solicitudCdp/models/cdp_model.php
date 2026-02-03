@@ -75,6 +75,9 @@
             } else if ($tipoPresupuesto == 4) {
                 $sql = "SELECT codigo, nombre FROM cuentasccpet WHERE codigo LIKE '2.2%' AND nivel = 3 AND version = $this->versionGastos ORDER BY codigo";
                 $data = $this->select_all($sql);
+            }else if ($tipoPresupuesto == 5) {
+                $sql = "SELECT codigo, nombre FROM cuentasccpet WHERE codigo LIKE '2.4%' AND nivel = 3 AND version = $this->versionGastos ORDER BY codigo";
+                $data = $this->select_all($sql);
             }
             return $data;
         }

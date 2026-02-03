@@ -115,9 +115,10 @@
                                         <option value="2">Inversión</option>
                                         <option value="3">Funcionamiento/Inversión</option>
                                         <option value="4">Servicio a la deuda</option>
+                                        <option value="5">Gastos de operacion</option>
                                     </select>
                                 </div>
-                                <div class="form-control" v-show="tipoPresupuesto==1 || tipoPresupuesto==4">
+                                <div class="form-control" v-show="tipoPresupuesto==1 || tipoPresupuesto==4 || tipoPresupuesto==5">
                                     <label class="form-label m-0" for="">Tipo de gasto<span class="text-danger fw-bolder">*</span></label>
                                     <select v-model="tipoGasto" @change="clearCuentas();">
                                         <option value="">Seleccione</option>

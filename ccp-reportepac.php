@@ -86,7 +86,6 @@
                         <div class="form-control">
                             <label class="form-label">Vigencia de gasto:</label>
                             <select v-model="selectGasto" @change="getData">
-                                <option value="">Todos</option>
                                 <option value="1">1. Vigencia actual</option>
                                 <option value="2">2. Reservas</option>
                                 <option value="3">3. Cuentas por pagar</option>

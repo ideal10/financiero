@@ -133,55 +133,55 @@
             $arrNovedades = $arrNovedades['novedades'];
             $arrRetenciones = [];
             $total = count($arrNovedades);
-            for ($i=0; $i < $total; $i++) {
+            foreach ($arrNovedades as $nov){
                 $constitutivos = 0;
                 $totalFactor = 0;
-                $arrNovDet = $arrNovedades[$i]['novedades'];
-                $strDocumento = $arrNovDet[0]['documento'];
-                $strMes = $arrNovDet[0]['mes'];
-
-                $porcentajeFijo = array_values(array_filter($arrPorcentajes,function($e)use($strDocumento){
-                    return $e['documento'] == $strDocumento;
-                }))[0]['porcentaje_fijo'];
-                $dependiente = array_values(array_filter($arrRetencionesGen,function($e)use($strDocumento){return $e['documento'] == $strDocumento;}));
-                $dependiente = empty($dependiente) ? "N" : $dependiente[0]['dependiente'];
-                $arrTotales = $arrNovedades[$i]['totales'];
-                $arrVariables = [];
-                foreach ($arrNovDet as $det) {
-                    if(strpos($det['nombre'],"VACACIONES - SUELDO PERSONAL DE NOMINA") === false && strpos($det['nombre'],"INCAPACIDADES - SUELDO PERSONAL DE NOMINA") === false){
-                        array_push($arrVariables,array("codigo"=>$det['tipo'],"nombre"=>$det['nombre']));
-                    }
-                    if($det['tipo'] != "06" || $det['tipo'] != "17"){$constitutivos+=$det['total'];}
-                    if($det['tipo'] =="05" || $det['tipo'] =="04" || $det['tipo'] =="01"){$totalFactor += $det['total'];}
-                }
-                $noConstitutivos = $arrTotales['total_salud_empleado']+$arrTotales['total_pension_empleado']+$arrTotales['total_fondo'];
-                $deducciones = $arrTotales['total_otros_desc'];
-                $subtotal = $constitutivos-$noConstitutivos;
-                $total = $constitutivos-($noConstitutivos+$deducciones);
-                $rentaExenta = 0;
-                if(($total*0.25) < ($uvt*790)/12){
-                    $rentaExenta = $total * 0.25;
-                }else{
-                    $rentaExenta = ($uvt*790)/12;
-                }
-
-                
-                
-                if($dependiente == "S"){
-                    $valorDependientesPorcentaje = 0.1*$constitutivos;
-                    $valorDependientesUvt = $uvt*32;
-                    $deducciones += min($valorDependientesPorcentaje,$valorDependientesUvt);
-                }
-                $limite = $subtotal*0.4;
-                $minimo = min($limite,($rentaExenta+$deducciones));
-                $baseGravable = $total-$minimo;
-                $totalUvt = round($baseGravable/$uvt);
-                
-                //El mínimo uvt para aplicar retenciones es de 95, sin embargo se quita la condición para que digiten manualmente
+                $arrNovDet = $nov['novedades'];
+                if(!empty($arrNovDet)){
+                    $strDocumento = $nov['documento'];
+                    $strMes = $nov['mes'];
+                    
+                    $porcentajeFijo = array_values(array_filter($arrPorcentajes,function($e)use($strDocumento){
+                        return $e['documento'] == $strDocumento;
+                    }))[0]['porcentaje_fijo'];
     
-                $totalRetenido = round($baseGravable*$porcentajeFijo);
-                sort($arrVariables);
-                if($totalRetenido > 0){
+                    $dependiente = array_values(array_filter($arrRetencionesGen,function($e)use($strDocumento){return $e['documento'] == $strDocumento;}));
+                    $dependiente = empty($dependiente) ? "N" : $dependiente[0]['dependiente'];
+                    $arrTotales = $nov['totales'];
+                    $arrVariables = [];
+                    foreach ($arrNovDet as $det) {
+                        if(strpos($det['nombre'],"VACACIONES - SUELDO PERSONAL DE NOMINA") === false && strpos($det['nombre'],"INCAPACIDADES - SUELDO PERSONAL DE NOMINA") === false){
+                            array_push($arrVariables,array("codigo"=>$det['tipo'],"nombre"=>$det['nombre']));
+                        }
+                        if($det['tipo'] != "06" || $det['tipo'] != "17"){$constitutivos+=$det['total'];}
+                        if($det['tipo'] =="05" || $det['tipo'] =="04" || $det['tipo'] =="01"){$totalFactor += $det['total'];}
+                    }
+                    $noConstitutivos = $arrTotales['total_salud_empleado']+$arrTotales['total_pension_empleado']+$arrTotales['total_fondo'];
+                    $deducciones = $arrTotales['total_otros_desc'];
+                    $subtotal = $constitutivos-$noConstitutivos;
+                    $total = $constitutivos-($noConstitutivos+$deducciones);
+                    $rentaExenta = 0;
+                    if(($total*0.25) < ($uvt*790)/12){
+                        $rentaExenta = $total * 0.25;
+                    }else{
+                        $rentaExenta = ($uvt*790)/12;
+                    }
+                    
+                    if($dependiente == "S"){
+                        $valorDependientesPorcentaje = 0.1*$constitutivos;
+                        $valorDependientesUvt = $uvt*32;
+                        $deducciones += min($valorDependientesPorcentaje,$valorDependientesUvt);
+                    }
+
+                    $limite = $subtotal*0.4;
+                    $minimo = min($limite,($rentaExenta+$deducciones));
+                    $baseGravable = $total-$minimo;
+                    $totalUvt = round($baseGravable/$uvt);
+                    
+                    //El mínimo uvt para aplicar retenciones es de 95, sin embargo se quita la condición para que digiten manualmente
+        
+                    $totalRetenido = round($baseGravable*$porcentajeFijo);
+                    sort($arrVariables);
                     array_push($arrRetenciones,
                         array(
                             "id"=>$arrNovDet[0]['contrato_id'],
@@ -251,42 +251,45 @@
             $totalPorcentajeSalud = $det['salud']+$det['salud_empresa'];
             $totalPorcentajePension = $det['pension']+$det['pension_empresa'];
 
+            
+
             if(($det['tipo'] == "01" || $det['tipo'] == "05" || $det['tipo'] == "04") && $det['dias_vacaciones']>0 && !isset($det['novedad'])){
                 $intDiasMes = date('t', mktime(0, 0, 0, $det['mes'], 1, $det['vigencia']));
-                if($intDiasMes > 30){
+                /* if($intDiasMes > 30){
                     $intDias++;
-                }
+                } */
             }
             if($det['tipo_contrato'] != 4 || $det['salario'] >= $arrVariablesGenerales['salario']){
                 $intSalario = $det['salario'];
             }else{
                 $intSalario = $arrVariablesGenerales['salario'];
             }
+            $baseIBCDias = ($intSalario/$det['periodo'])*$intDias;
+            $baseIBCTotal = $det['total'];
+
             //Calculo de IBC para pagos
             if($det['tipo'] == "01" || $det['tipo'] == "40"){
-                $intBaseIBC = $intSalario/$det['periodo']*$intDias;
+                $intBaseIBC = $baseIBCDias;
             }else{
-                $intBaseIBC = $det['total'];
+                $intBaseIBC = $baseIBCTotal;
             }
 
             if($intRetroactivo){
                 $intSalario = $det['total'] > 0 ? $det['salario_nuevo'] : 0;
-                $intBaseIBC = $det['total'];
+                $intBaseIBC = $baseIBCTotal;
             }
             
             //Calculo de seguirdad social
             if($det['pse'] == "S"){
                 $intTotalSalud = $totalPorcentajeSalud*$intBaseIBC;
                 $intSaludEmpleado = $intBaseIBC*$det['salud'];
-            }else{
-                $intBaseIBC = 0;
             }
+
             if($det['psr']=="S"){
                 $intTotalSalud = $totalPorcentajeSalud*$intBaseIBC;
                 $intSaludEmpresa = $intTotalSalud-$intSaludEmpleado;
-            }else{
-                $intBaseIBC = 0;
             }
+
             //Calculo de pensión y fondo solidario
             if($det['ppe'] == "S"){
                 $intTotalPension = $totalPorcentajePension*$intBaseIBC;
@@ -297,38 +300,34 @@
                 if(!empty($arrPorcentajeFondo)){
                     $intFondoSolidario = $intBaseIBC*$arrPorcentajeFondo[0]['porcentaje'];
                 }
-            }else{
-                $intBaseIBC = 0;
             }
+            
             if($det['ppr'] == "S"){
                 $intTotalPension = $totalPorcentajePension*$intBaseIBC;
                 $intPensionEmpleado = $intBaseIBC*$det['pension'];
                 $intPensionEmpresa = $intTotalPension-$intPensionEmpleado;
-            }else{
-                $intBaseIBC = 0;
             }
+            
             //ARL
             if($det['parl'] =="S"){
-                $intBaseArl = $det['total'];
+                $intBaseArl = $baseIBCDias;
                 $intArl = $intBaseArl*$det['arl'];
-            }else{
-                $intBaseArl = 0;
             }
+            
             //Parafiscales
             if($det['pccf'] =="S" || $det['picbf'] =="S" || $det['psena'] =="S" || $det['pitec'] =="S" || $det['pesap'] =="S"){
-                $intBasePara = $det['tipo_contrato'] != 4 ? $det['total'] : $intSalario;
+                $intBasePara = $det['tipo_contrato'] != 4 ? $baseIBCDias : $intSalario;
                 if($det['pccf'] =="S"){$intAporteCcf = $intBasePara*$det['aporte_ccf'];}
                 if($det['picbf'] =="S"){$intAporteIcbf = $intBasePara*$det['aporte_icbf'];}
                 if($det['psena'] =="S"){$intAporteSena = $intBasePara*$det['aporte_sena'];}
                 if($det['pitec'] =="S"){$intAporteInst = $intBasePara*$det['aporte_inst'];}
                 if($det['pesap'] =="S"){$intAporteEsap = $intBasePara*$det['aporte_esap'];}
-            }else{
-                $intBasePara = 0;
             }
+            
             //Calculo de seguridad social y para fiscales cuando hay novedades como vacaciones e incapacidades
             if(isset($det['novedad'])){
                 if($det['pse'] =="S"){
-                    $intBaseIBC = ($intSalario/$det['periodo'])*$intDias;
+                    $intBaseIBC = $baseIBCDias;
                     if($det['novedad'] == 2){
                         $intSaludEmpleado = 0;
                         $intPensionEmpleado = 0;
@@ -348,11 +347,11 @@
                     }
                 }
                 if($det['parl']=="S"){
-                    $intBaseArl = ($intSalario/$det['periodo'])*$intDias;
+                    $intBaseArl = $baseIBCDias;
                     $intArl = $det['parl']*$intBaseArl;
                 }
                 if($det['pccf']=="S"){
-                    $intBasePara = ($intSalario/$det['periodo'])*$intDias;
+                    $intBasePara = $baseIBCDias;
                     //Parafiscales
                     $intAporteCcf = $intBasePara*$det['aporte_ccf'];
                     $intAporteIcbf = $intBasePara*$det['aporte_icbf'];
@@ -361,6 +360,7 @@
                     $intAporteEsap = $intBasePara*$det['aporte_esap'];
                 }
             }
+
             $intSaludEmpleado = ceil($intSaludEmpleado/100)*100;
             $intPensionEmpleado = ceil($intPensionEmpleado/100)*100;
             $intFondoSolidario = ceil($intFondoSolidario/100)*100;
@@ -463,6 +463,7 @@
                     $intArl = 0;
 
                     $data = $this->calcNovedad($det,$arrFondoSolidario,$arrVariablesGenerales,$intRetroactivo,$intTipo);
+                    
                     $intBaseArl =  $data['base_arl'];
                     $intBaseIBC = $data['base_ibc'];
                     $intBasePara = $data['base_para'];
@@ -532,7 +533,6 @@
                     $det['valor_arl'] = $intArl;
                     $det['valor_neto'] = $intNeto;
                     $arrNovDet[$j] = $det;
-
                 }
 
                 $netoAporteCcf += $totalAporteCcf;

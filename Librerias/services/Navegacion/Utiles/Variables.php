@@ -506,6 +506,13 @@
                         "estado"=>1,
                         "ruta"=>"teso-devolucion-comision-crear",
                     ],
+                    [
+                        "nombre"=>"Gestion egreso caja menor",
+                        "comando"=>"TPI",
+                        "orden"=>9,
+                        "estado"=>1,
+                        "ruta"=>"teso-gestioncajamenor",
+                    ],
                 ]
             ],
             [
@@ -2563,6 +2570,41 @@
                         "orden"=>2,
                         "estado"=>1,
                         "ruta"=>"info-contratacion_f26D",
+                    ],
+                ]
+            ],
+            [
+                "nombre"=>"Contabilidad",
+                "orden"=>1,
+                "estado"=>1,
+                "opciones"=>[
+                    [
+                        "nombre"=>"Informacion Exogena",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>1,
+                        "ruta"=>"cont-parametrosexogena",
+                    ],
+                    [
+                        "nombre"=>"Saldos y Movimientos CHIP",
+                        "comando"=>"",
+                        "orden"=>2,
+                        "estado"=>1,
+                        "ruta"=>"cont-gestioninformecgr",
+                    ],
+                    [
+                        "nombre"=>"Informes Contraloria",
+                        "comando"=>"",
+                        "orden"=>3,
+                        "estado"=>1,
+                        "ruta"=>"cont-contraloriadpto",
+                    ],
+                    [
+                        "nombre"=>"Formatos Exogena Tesoreria",
+                        "comando"=>"",
+                        "orden"=>4,
+                        "estado"=>1,
+                        "ruta"=>"teso-gestionexogena",
                     ],
                 ]
             ],

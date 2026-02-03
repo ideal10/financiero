@@ -240,7 +240,7 @@ var app = new Vue({
         },
 
         async getTiposGastos() {
-            if (this.tipoPresupuesto == 1 || this.tipoPresupuesto == 4) {
+            if (this.tipoPresupuesto == 1 || this.tipoPresupuesto == 4 || this.tipoPresupuesto == 5) {
                 const formData = new FormData();
                 formData.append("action","getTipoGastos");
                 formData.append("tipo_presupuesto",this.tipoPresupuesto);
@@ -360,13 +360,13 @@ var app = new Vue({
                         return false;
                     }
 
-                    if ((this.tipoPresupuesto == 1 || this.tipoPresupuesto == 4) && this.tipoGasto == "") {
+                    if ((this.tipoPresupuesto == 1 || this.tipoPresupuesto == 4 || this.tipoPresupuesto == 5) && this.tipoGasto == "") {
                         Swal.fire("Atención!","Debe seleccionar primero el tipo de gasto","warning");
                         return false;
                     }
                     this.isLoading = true;
                     formData.append("action","cuentasccpet");
-                    if (this.tipoPresupuesto == 1 || this.tipoPresupuesto == 4) {
+                    if (this.tipoPresupuesto == 1 || this.tipoPresupuesto == 4 || this.tipoPresupuesto == 5) {
                         formData.append("tipoPresupuesto",this.tipoPresupuesto);
                         formData.append("tipoGasto",this.tipoGasto);
                     } else if (this.tipoPresupuesto == 2){
@@ -638,7 +638,7 @@ var app = new Vue({
         async calcularSaldo() {
             const formData = new FormData();
 
-            if ((this.tipoPresupuesto == 1 || this.tipoPresuDet == 1) || (this.tipoPresupuesto == 4 || this.tipoPresuDet == 4)) {
+            if ((this.tipoPresupuesto == 1 || this.tipoPresuDet == 1) || (this.tipoPresupuesto == 4 || this.tipoPresuDet == 4) || (this.tipoPresupuesto == 5 || this.tipoPresuDet == 5)) {
                 if (this.codDependencia.codigo == "" || this.medioPago == "" || this.vigGasto.codigo == "" || this.cuenta == "" || this.codFuente == "") {
                     return false;
                 }
@@ -709,7 +709,7 @@ var app = new Vue({
                 return false;
             }
 
-            if ((this.tipoPresupuesto == 1 || this.tipoPresuDet == 1) || (this.tipoPresupuesto == 4 || this.tipoPresuDet == 4)) {
+            if ((this.tipoPresupuesto == 1 || this.tipoPresuDet == 1) || (this.tipoPresupuesto == 4 || this.tipoPresuDet == 4) || (this.tipoPresupuesto == 5 || this.tipoPresuDet == 5)) {
                 /* dependencia, medio de pago, vig de gasto, cuenta, fuente, cpc, saldo y valor */
                 if (this.codDependencia.codigo == "" || this.medioPago == "" || this.vigGasto.codigo == "" || this.cuenta == "" || this.codFuente == "" || this.valor == "") {
                     Swal.fire("Atención!","Todos los campos con (*) son obligatorios","warning");
@@ -756,7 +756,7 @@ var app = new Vue({
             
             let dataTemp = [];
 
-            if ((this.tipoPresupuesto == 1 || this.tipoPresuDet == 1) || (this.tipoPresupuesto == 4 || this.tipoPresuDet == 4)) {
+            if ((this.tipoPresupuesto == 1 || this.tipoPresuDet == 1) || (this.tipoPresupuesto == 4 || this.tipoPresuDet == 4) || (this.tipoPresupuesto == 5 || this.tipoPresuDet == 5)) {
                 this.codBpin = this.codIndicador = "";
             }
 
@@ -838,7 +838,7 @@ var app = new Vue({
                 return false;
             }
 
-            if ((this.tipoPresupuesto == 1 || this.tipoPresupuesto == 4) && this.tipoGasto == "") {
+            if ((this.tipoPresupuesto == 1 || this.tipoPresupuesto == 4 || this.tipoPresupuesto == 5) && this.tipoGasto == "") {
                 Swal.fire("Atención!","Todos los campos con (*) son obligatorios","warning");
                 return false;
             } else if (this.tipoPresupuesto == 2 && this.codSector == "" ){

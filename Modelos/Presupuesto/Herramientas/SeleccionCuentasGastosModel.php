@@ -64,7 +64,7 @@ class SeleccionCuentasGastosModel extends Mysql {
         $sql = "
             SELECT
                 CASE WHEN codigo_auxiliar IS NULL OR codigo_auxiliar = '' THEN codigo ELSE CONCAT(codigo, '-', codigo_auxiliar) END AS rubro, 
-                nombre_auxiliar AS nombre
+                nombre_auxiliar AS nombre,cpc
             FROM
                 cuentasccpet
             WHERE
@@ -76,7 +76,8 @@ class SeleccionCuentasGastosModel extends Mysql {
         return $row;
     }
 
-    public function insertCuentasAuxiliares(string $rubro, string $codigoDependencia, array $arrCuentasAuxiliares) {
+    public function insertCuentasAuxiliares(string $rubro,int $isCpc, string $codigoDependencia, array $arrCuentasAuxiliares) {
+        $this->update("UPDATE cuentasccpet SET cpc = ? WHERE codigo = '$rubro' AND version = $this->versionCatalogoGastos",[$isCpc]);
         $sqLDatosRubro = "
             SELECT
                 nombre,
@@ -112,10 +113,11 @@ class SeleccionCuentasGastosModel extends Mysql {
                         codigo_auxiliar,
                         nombre_auxiliar,
                         dependencia,
-                        utilizadas
+                        utilizadas,
+                        cpc
                     )
                 VALUES (
-                    ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+                    ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?
                 )
             ";
 
@@ -131,7 +133,8 @@ class SeleccionCuentasGastosModel extends Mysql {
                 "$codigoAuxiliar",
                 "$cuenta[nombre]",
                 "$codigoDependencia",
-                "S"
+                "S",
+                "$isCpc"
             ]);
         }
 

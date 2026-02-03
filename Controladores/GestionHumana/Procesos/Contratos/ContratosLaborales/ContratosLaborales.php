@@ -246,10 +246,19 @@
                         }
                         $arrSeguridad = $request['seguridad'];
                         $arrPtto = $request['ptto'];
-                        $arrSeguridad['tercero_eps'] =  getPaginacionTerceros(1,1, $arrSeguridad['tercero_eps'])['data'][0];
-                        $arrSeguridad['tercero_arl'] =  getPaginacionTerceros(1,1, $arrSeguridad['tercero_arl'])['data'][0];
-                        $arrSeguridad['tercero_afp'] =  getPaginacionTerceros(1,1, $arrSeguridad['tercero_afp'])['data'][0];
-                        $arrSeguridad['tercero_fondo'] =  getPaginacionTerceros(1,1, $arrSeguridad['tercero_fondo'])['data'][0];
+
+                        if(!empty($arrSeguridad)){
+                            $arrSeguridad['tercero_eps'] =  getPaginacionTerceros(1,1, $arrSeguridad['tercero_eps'])['data'][0];
+                            $arrSeguridad['tercero_arl'] =  getPaginacionTerceros(1,1, $arrSeguridad['tercero_arl'])['data'][0];
+                            $arrSeguridad['tercero_afp'] =  getPaginacionTerceros(1,1, $arrSeguridad['tercero_afp'])['data'][0];
+                            $arrSeguridad['tercero_fondo'] =  getPaginacionTerceros(1,1, $arrSeguridad['tercero_fondo'])['data'][0];
+                        }else{
+                            $arrSeguridad['tercero_eps'] =  ["codigo"=>"","nombre"=>"","cedulanit"=>""];
+                            $arrSeguridad['tercero_arl'] =  ["codigo"=>"","nombre"=>"","cedulanit"=>""];
+                            $arrSeguridad['tercero_afp'] =  ["codigo"=>"","nombre"=>"","cedulanit"=>""];
+                            $arrSeguridad['tercero_fondo'] =  ["codigo"=>"","nombre"=>"","cedulanit"=>""];
+                        }
+                        
                         $request['seguridad'] = $arrSeguridad;
                         $request['cargo'] = getPaginacionCargos(1,1, $request['tercero'])['data'][0];
                         $request['tercero'] = getPaginacionTerceros(1,1, $request['tercero'])['data'][0];
