@@ -787,7 +787,7 @@
 
                                     if($_POST['tiporet']!='M')
                                     {
-                                        $sqlSelectRetention = "SELECT TRD.conceptocausa, TRD.conceptosgr FROM tesoretenciones  AS TR, tesoretenciones_det AS TRD WHERE TR.destino='$_POST[tiporet]' AND TR.id=TRD.codigo AND TR.estado='S' AND TRD.conceptocausa!='-1' AND TRD.conceptocausa!='' AND TR.tipo='S' LIMIT 1";
+                                        $sqlSelectRetention = "SELECT TRD.conceptocausa, TRD.conceptosgr FROM tesoretenciones  AS TR, tesoretenciones_det AS TRD WHERE TR.destino='$_POST[tiporet]' AND TR.codigo=TRD.codigo AND TR.estado='S' AND TRD.conceptocausa!='-1' AND TRD.conceptocausa!='' AND TR.tipo='S' LIMIT 1";
                                         $resConsult = mysqli_query($linkbd, $sqlSelectRetention);
                                         $rowRetention = mysqli_fetch_row($resConsult);
 
@@ -836,7 +836,7 @@
                             for($x=0;$x<count($_POST['dndescuentos']);$x++)
                             {
                                 $dd=$_POST['ddescuentos'][$x];
-                                $sqlr="select * from tesoretenciones_det,tesoretenciones where tesoretenciones_det.codigo=tesoretenciones.id and tesoretenciones.id='".$dd."'";
+                                $sqlr="select * from tesoretenciones_det,tesoretenciones where tesoretenciones_det.codigo=tesoretenciones.codigo and tesoretenciones.id='".$dd."'";
                                 $resdes=mysqli_query($linkbd, $sqlr);
                                 $valordes=0;
 
