@@ -674,7 +674,7 @@
                     <div class="subpantalla" style="height:40%">
                         <table class="inicio">
                             <tr>
-                                <td colspan="4" class="titulos">Detalle  Recaudos Transferencia SGR</td>
+                                <td colspan="4" class="titulos">Detalle Recaudos Transferencia SGR</td>
                             </tr>
                             <tr>
                                 <td class="titulos2">Codigo</td>
@@ -842,8 +842,8 @@
 
                                 while($rowdes=mysqli_fetch_row($resdes))
                                 {
-                                    if($rowdes[10]!='D' && $rowdes[10]!='N')
-                                    {
+                                    /* if($rowdes[10]!='D' && $rowdes[10]!='N')
+                                    { */
                                         $nomDescuento=$_POST['dndescuentos'][$x];
                                         $valordes=$_POST['ddesvalores'][$x];
                                         $sq="select fechainicial from conceptoscontables_det where codigo='$rowdes[3]' and modulo='$rowdes[5]' and tipo='RE' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
@@ -886,7 +886,7 @@
 
                                         $sqlr="insert into pptoingtranpptosgr (cuenta,idrecibo,valor,vigencia) values('".$row3['cuentapres']."',$consec,'".$_POST['ddesvalores'][$x]."','".$_POST['vigencia']."')";
                                         mysqli_query($linkbd, $sqlr);
-                                    }
+                                    /* } */
 
                                 }
                             }
