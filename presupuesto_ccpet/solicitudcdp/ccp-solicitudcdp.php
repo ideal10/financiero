@@ -667,7 +667,7 @@
 
         if($_POST["tipoDeMovimiento"] == '201'){
 
-            $sqlFechaUltimoCDP = "SELECT MAX(fecha) FROM ccpetcdp WHERE vigencia = '".$_POST["vigencia"]."' AND tipo_mov = '201'";
+            $sqlFechaUltimoCDP = "SELECT MAX(fecha) FROM ccpetcdp WHERE vigencia = '".$_POST["vigencia"]."' AND tipo_mov = '201' AND estado != 'N'";
             $resFecha = mysqli_query($linkbd, $sqlFechaUltimoCDP);
             $fechaUltimo = mysqli_fetch_row($resFecha)[0];
 
