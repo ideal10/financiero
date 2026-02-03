@@ -209,7 +209,7 @@ var app = new Vue({
                 this.objAfp = data.seguridad.tercero_afp;
                 this.objFondo = data.seguridad.tercero_fondo;
                 
-                if(data.ptto.indicador != ""){
+                if(data.ptto.indicador != "" && data.ptto.proyecto != null){
                     this.objFuente = data.ptto.fuente;
                     let proyecto = data.ptto.proyecto;
                     this.objProyecto.sector = proyecto.sector;
