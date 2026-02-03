@@ -297,7 +297,8 @@
                             "nombre"=>$detalleTercero[0]['nomFuncionario'],
                             "codigo"=>$detalleTercero[0]['documento'],
                             "detalle"=>$detalleTercero,
-                            "bancos"=>HelperVarios::getCuentasBancoTercero($detalleTercero[0]['documento'])
+                            "bancos"=>HelperVarios::getCuentasBancoTercero($detalleTercero[0]['documento']),
+                            "banco"=>["nombre"=>"","cuenta"=>""]
                         ]);
                     }
                 }

@@ -43,38 +43,54 @@
     </div>
 </div>
 <div class="table-responsive overflow-auto" style="height:40vh">
-    <table class="table table-hover fw-normal">
-        <thead>
-            <tr class="text-center">
-                <th>Dependencia</th>
-                <th>Medio de pago</th>
-                <th>Vigencia del gasto</th>
-                <th>CCPET</th>
-                <th>BPIM</th>
-                <th>Indicador</th>
-                <th>Fuente</th>
-                <th>CPC</th>
-                <th>Valor</th>
-            </tr>
-        </thead>
+
+    <table class="table table-hover fw-normal" v-for="(data,index) in arrDetalle">
+        <!-- <thead>
+            
+        </thead> -->
         <tbody>
-            <tr v-for="(data,index) in arrDetalle" :key="index" class="text-center"> 
-                <td >{{data.dependencia}}</td>
-                <td >{{data.medio_pago}}</td>
-                <td >{{data.vigencia_gasto}}</td>
-                <td >{{data.cuenta}}</td>
-                <td >{{data.bpim}}</td>
-                <td >{{data.indicador}}</td>
-                <td >{{data.fuente}}</td>
-                <td >{{data.cpc}}</td>
-                <td class="text-right">{{$viewFormatNumber(data.valor)}}</td>
+            <tr>
+                <td class="bg-blue-light" style="width:5%">Nombre: </td>
+                <td class="bg-blue-light" colspan="4" style="width:25%">{{data.nombre}}</td>
+                <td class="bg-blue-light" style="width:5%">Documento: </td>
+                <td class="bg-blue-light" >{{data.codigo}}</td>
+                <td class="bg-blue-light" style="width:5%">Banco: </td>
+                <td class="bg-blue-light" >
+                    <div class="form-control">
+                        <select v-model="data.banco.cuenta">
+                            <option v-for="(banco,j) in data.bancos" :key="j">{{banco.cuenta+"-"+banco.nombre}}</option>
+                        </select>
+                    </div>
+                </td>
             </tr>
-            <tr class="text-right fw-bold">
-                <td colspan="8">Total:</td>
-                <td>{{totalRp}}</td>
+            <tr class="text-center">
+                <td class="bg-blue-water">Dependencia</td>
+                <td class="bg-blue-water">Medio de pago</td>
+                <td class="bg-blue-water">Vigencia del gasto</td>
+                <td class="bg-blue-water">CCPET</td>
+                <td class="bg-blue-water">BPIM</td>
+                <td class="bg-blue-water">Indicador</td>
+                <td class="bg-blue-water">Fuente</td>
+                <td class="bg-blue-water">CPC</td>
+                <td class="bg-blue-water">Valor</td>
+            </tr>
+            <tr v-for="(detalle,k) in data.detalle" :key="k" class="text-center">
+                <td>{{detalle.dependencia}}</td>
+                <td>{{detalle.medio_pago}}</td>
+                <td>{{detalle.vigencia_gasto}}</td>
+                <td>{{detalle.cuenta}}</td>
+                <td>{{detalle.bpim}}</td>
+                <td>{{detalle.indicador}}</td>
+                <td>{{detalle.fuente}}</td>
+                <td>{{detalle.cpc}}</td>
+                <td class="text-right">{{$viewFormatNumber(detalle.valor)}}</td>
             </tr>
         </tbody>
     </table>
+    <!-- <tr class="text-right fw-bold">
+        <td colspan="8">Total:</td>
+        <td>{{totalRp}}</td>
+    </tr> -->
 </div>
 
 <!-- Modales -->
