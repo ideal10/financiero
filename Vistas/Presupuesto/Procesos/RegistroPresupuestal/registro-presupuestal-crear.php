@@ -35,7 +35,7 @@
         </div>
     </div>
     <div class="form-control">
-        <label class="form-label mb-0" for="">Bancos <span class="text-danger fw-bolder">*</span>:</label>
+        <label class="form-label mb-0" for="">Banco:</label>
         <div class="d-flex">
             <input type="text" class="bg-warning cursor-pointer w-25" readonly :value="objBanco.cuenta" @dblclick="isModalBanco=true;">
             <input type="text" :value="objBanco.nombre" disabled>
@@ -58,9 +58,20 @@
             </tr>
         </thead>
         <tbody>
-            <tr v-for="(data,index) in arrDetalle" :key="index" > 
-                <td>{{data.seccionPresu}}</td>
-                <td>{{data.seccionPresu}}</td>
+            <tr v-for="(data,index) in arrDetalle" :key="index" class="text-center"> 
+                <td >{{data.dependencia}}</td>
+                <td >{{data.medio_pago}}</td>
+                <td >{{data.vigencia_gasto}}</td>
+                <td >{{data.cuenta}}</td>
+                <td >{{data.bpim}}</td>
+                <td >{{data.indicador}}</td>
+                <td >{{data.fuente}}</td>
+                <td >{{data.cpc}}</td>
+                <td class="text-right">{{$viewFormatNumber(data.valor)}}</td>
+            </tr>
+            <tr class="text-right fw-bold">
+                <td colspan="8">Total:</td>
+                <td>{{totalRp}}</td>
             </tr>
         </tbody>
     </table>

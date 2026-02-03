@@ -76,7 +76,7 @@ const app = ({
         selectItem:function(data,type=""){
             if(type=="cdps_nomina"){
                 this.objCdp = data;
-                this.arrTerceros = data.terceros;
+                this.arrDetalle = data.terceros;
                 this.isModalCdpNomina = false;
             }else if(type=="terceros"){
                 this.objTercero = data;
@@ -84,9 +84,18 @@ const app = ({
                 this.arrDetalle = data.detalle;
                 this.isModalTercero = false;
             }else if(type=="bancos"){
-                this.objBanco = data;
-                this.isModalBanco = false;
+                /* this.objBanco = data;
+                this.isModalBanco = false; */
             }
+        }
+    },
+    computed:{
+        totalRp:function(){
+            let total = 0;
+            this.arrDetalle.forEach(e => {
+                total+=parseFloat(e.valor);
+            });
+            return viewFormatNumber(total);
         }
     },
 })

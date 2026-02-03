@@ -250,21 +250,33 @@
                 $limit = " LIMIT $intInicio,$intPaginas";
             }
             $con = new Mysql();
-            $sql = "SELECT consvigencia as codigo, vigencia, objeto as nombre,solicita,fecha 
-            FROM ccpetcdp 
-            WHERE vigencia = '$vigencia' AND tipo_mov = '201' AND estado NOT IN ('C','N') AND (objeto LIKE '$strBuscar%' OR solicita LIKE '$strBuscar%') 
-            ORDER BY consvigencia DESC $limit ";
+            $sql = "SELECT cdp.consvigencia as codigo, cdp.vigencia, cdp.objeto as nombre,cdp.solicita,cdp.fecha 
+            FROM ccpetcdp cdp
+            INNER JOIN hum_nom_cdp_rp nom ON nom.vigencia = cdp.vigencia AND cdp.consvigencia = nom.cdp
+            WHERE cdp.vigencia = '$vigencia' AND cdp.tipo_mov = '201' AND cdp.estado NOT IN ('C','N') AND (cdp.objeto LIKE '$strBuscar%' OR cdp.solicita LIKE '$strBuscar%') 
+            ORDER BY cdp.consvigencia DESC $limit ";
 
             $sqlTotal = "SELECT count(*) total
-            FROM ccpetcdp 
-            WHERE vigencia = '$vigencia' AND tipo_mov = '201' AND estado NOT IN ('C','N') AND (objeto LIKE '$strBuscar%' OR solicita LIKE '$strBuscar%')";
+            FROM ccpetcdp cdp
+            INNER JOIN hum_nom_cdp_rp nom ON nom.vigencia = cdp.vigencia AND cdp.consvigencia = nom.cdp
+            WHERE cdp.vigencia = '$vigencia' AND cdp.tipo_mov = '201' AND cdp.estado NOT IN ('C','N') AND (cdp.objeto LIKE '$strBuscar%' OR cdp.solicita LIKE '$strBuscar%')";
 
             $request = $con->select_all($sql);
             $totalRecords = $con->select($sqlTotal)['total'];
 
             
             foreach ($request as &$det) {
-                $sqlTerceros = "SELECT aux.*,det.medio_pago,det.codigo_vigenciag as vigencia_gasto 
+                $sqlTerceros = "SELECT aux.seccionPresu as dependencia,
+                det.medio_pago,
+                det.codigo_vigenciag as vigencia_gasto,
+                aux.cuentaPresu as cuenta,
+                det.bpim,
+                det.indicador_producto as indicador,
+                aux.fuente,
+                det.productoservicio as cpc,
+                aux.valor,
+                aux.documento,
+                aux.nomFuncionario
                 FROM ccpetcdp_proyecto_aux aux
                 INNER JOIN ccpetcdp_detalle det ON aux.consvigencia =det.consvigencia 
                 AND aux.vigencia = det.vigencia
