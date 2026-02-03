@@ -128,13 +128,14 @@
 					$det = $request[$i];
 					$sector = substr($det['indicador_producto'],0,2);
 					$contrato = getContratoLaboral($det['documento']);
-					if($det['valor_descuento'] != 0){
+					if($det['valor_descuento'] != 0 || $det['valor_retencion'] != 0){
 						$descuentos = array_values(array_filter($arrDescuentos,function($e) use($det){
 							return $det['id'] == $e['contrato_id'] && $det['tipo_pago'] == $e['tipo_pago'];
 						}));
 					} else {
-						$descuentos = '';
+						$descuentos = [];
 					}
+
 					if(!empty($descuentos)){
 						$request[$i]['descuentos'] = $descuentos;
 					}
@@ -397,7 +398,6 @@
 		public function updateStatus(int $intConsecutivo, int $strLiquidacion){
 			$this->intConsecutivo = $intConsecutivo;
 			$this->strLiquidacion = $strLiquidacion;
-			//$sql = "SELECT * FROM comprobante_cab WHERE tipo_comp = '4' AND numerotipo = $intCodigo";
 			$sql = "SELECT * FROM tesoegresosnomina WHERE id_orden = $this->strLiquidacion AND estado = 'S'";
 			$request = $this->select($sql);
 			$return = "";
@@ -406,7 +406,6 @@
 				$this->update("UPDATE comprobante_cab SET estado = ? WHERE tipo_comp = '4' AND numerotipo = $this->strLiquidacion",[0]);
 				$this->delete("DELETE FROM comprobante_det  WHERE tipo_comp = '4' AND numerotipo = $this->strLiquidacion");
 				$this->update("UPDATE humnomina SET estado =? WHERE id_nom = $this->strLiquidacion",['S']);
-				$this->update("UPDATE hum_nom_cdp_rp SET cdp =?,rp=? WHERE nomina = $this->strLiquidacion",["",""]);
 				$request = $this->update($sql,['N']);
 				$return = $request;
 			}else{
