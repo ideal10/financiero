@@ -109,7 +109,7 @@ var app = new Vue({
                 if(result.isConfirmed){
                     const obj = {
                         "banco":app.objBanco,
-                        "nomina":app.objNomina,
+                        "nomina":objNomina,
                         "tercero":app.objTercero.cedulanit,
                         "fecha":app.strFecha,
                         "forma_pago":app.selectFormaPago,
