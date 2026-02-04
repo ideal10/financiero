@@ -53,7 +53,7 @@
                 <td>{{data.descripcion}}</td>
                 <td class="text-center">{{data.vigencia}}</td>
                 <td class="text-center">
-                    <span :class="[data.estado == 'S'  ? 'badge-success' : data.estado == 'P' ? 'badge-primary' : 'badge-danger']"class="badge">{{ data.estado == 'S' ? 'Activo'  : data.estado=='P' ? 'Pagado' : 'Anulado'}}</span>
+                    <span :class="[data.estado == 'S'  ? 'badge-success' : data.estado == 'P' ? 'badge-primary' : 'badge-danger']"class="badge">{{ data.estado == 'S' ? 'Activo'  : data.estado=='P' ? 'Aprobado' : 'Anulado'}}</span>
                 </td>
                 <td>
                     <?php if(checkPermiso("d","gestion-humana/procesos/nomina/menu")){?>

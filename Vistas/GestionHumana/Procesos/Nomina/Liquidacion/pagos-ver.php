@@ -11,7 +11,7 @@
     </div>
     <div class="form-control w-25">
         <label class="form-label">Estado:</label>
-        <span :class="[txtEstado == 'S'  ? 'badge-success' : txtEstado == 'P' ? 'badge-primary' : 'badge-danger']" class="badge">{{ txtEstado == 'S' ? 'Activo'  : txtEstado=='P' ? 'Pagado' : 'Anulado'}}</span>
+        <span :class="[txtEstado == 'S'  ? 'badge-success' : txtEstado == 'P' ? 'badge-primary' : 'badge-danger']" class="badge">{{ txtEstado == 'S' ? 'Activo'  : txtEstado=='P' ? 'Aprobado' : 'Anulado'}}</span>
     </div>
     <div class="form-control">
         <label class="form-label">Fecha:</label>

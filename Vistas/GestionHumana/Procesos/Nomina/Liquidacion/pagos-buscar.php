@@ -54,7 +54,7 @@
                 <td class="text-center">{{data.vigencia}}</td>
                 <td class="text-center">
                     <span :class="[data.planilla && data.estado == 'S' ? 'badge-warning' : data.estado == 'S'  ? 'badge-success' : data.estado == 'P' ? 'badge-primary' : 'badge-danger']"class="badge">
-                        {{ data.planilla && data.estado == 'S' ? 'Con planilla' : data.estado == 'S' ? 'Activo'  : data.estado=='P' ? 'Pagado' : 'Anulado'}}
+                        {{ data.planilla && data.estado == 'S' ? 'Con planilla' : data.estado == 'S' ? 'Activo'  : data.estado=='P' ? 'Aprobado' : 'Anulado'}}
                     </span>
                 </td>
                 <td>
