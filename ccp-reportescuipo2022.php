@@ -344,7 +344,7 @@
 						<select name="vigeactual" style="width:98%;height:30px;">
 							<option value="0">Año</option>
 							<?php
-								for($i=2025;$i>=2020;$i--){
+								for($i=2030;$i>=2020;$i--){
 									echo "<option value='$i'";
 									if ($_POST['vigeactual'] == $i) echo "selected";
 									echo">$i</option>";
