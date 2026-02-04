@@ -65,7 +65,7 @@
             <tbody>
                 <tr class="text-center" v-for="(item,index) in arrDataSearch" :key="index" @dblclick="redireccionVer(item.id)">
                     <td>{{ item.id }}</td>
-                    <td>{{ item.fecha }}</td>
+                    <td>{{ formatFecha(item.fecha) }}</td>
                     <td>{{ item.cod_usuario }}</td>
                     <td class="text-left">{{ item.cedulanit }} - {{ item.nombre }}</td>
                     <td>{{ item.medio_pago }}</td>
