@@ -267,7 +267,7 @@
                             $_POST['dcoding'][$cont]=$row[15];
                             $_POST['banco']=$row[3];
                             $_POST['dnbanco']=buscatercero($row[4]);
-                            $sqlNomCod = "SELECT nombre FROM tesomediopago WHERE id = '$row[15]' AND estado = 'S'";
+                            $sqlNomCod = "SELECT nombre FROM tesomediodepago WHERE id = '$row[15]' AND estado = 'S'";
                             $resNomCod = mysqli_query($linkbd, $sqlNomCod);
                             $rowNomCod = mysqli_fetch_row($resNomCod);
                             $_POST['dncoding'][$cont]=$rowNomCod[0];
@@ -755,7 +755,7 @@
 
                             for($x=0;$x<count($_POST['dcoding']);$x++)
                             {
-                                $selectCuenta = "SELECT cuentacontable FROM tesomediopago WHERE id = '".$_POST['dcoding'][$x]."' AND estado = 'S' LIMIT 1";
+                                $selectCuenta = "SELECT cuentacontable FROM tesomediodepago WHERE id = '".$_POST['dcoding'][$x]."' AND estado = 'S' LIMIT 1";
                                 $resCuenta = mysqli_query($linkbd, $selectCuenta);
                                 $rowCuenta = mysqli_fetch_row($resCuenta);
                                 $valorcred=$_POST['dvalores'][$x];
