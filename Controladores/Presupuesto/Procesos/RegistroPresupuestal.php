@@ -10,7 +10,7 @@
         }
 
         public function crearNomina(){
-            if(checkPermiso("w", "ccp-rpbasico")){
+            if(checkPermiso("w", "presupuesto/procesos/registro-presupuestal/menu")){
                 $data['botones'] = [
                     "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/ccp-rrp-buscar.php"],
@@ -30,7 +30,7 @@
         }
 
         public function menu(){
-            if(checkPermiso("r","ccp-rpbasico")){
+            if(checkPermiso("r","presupuesto/procesos/registro-presupuestal/menu")){
                 $data['botones'] = [
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/presupuesto/procesos/registro-presupuestal/menu"],
                 ];
@@ -45,7 +45,7 @@
         }
 
         public function guardar(){
-            if(checkPermiso("r","ccp-rpbasico")){
+            if(checkPermiso("r","presupuesto/procesos/registro-presupuestal/menu")){
                 $data = json_decode(file_get_contents("php://input"),true);
                 if(!empty($data)){
                     $arrValid = [
@@ -90,7 +90,7 @@
         }
 
         public function getBuscar(){
-            if(checkPermiso("r","ccp-rpbasico")){
+            if(checkPermiso("r","presupuesto/procesos/registro-presupuestal/menu")){
                 $intPaginas = intval($_POST['paginas']);
                 $intPaginaNow = intval($_POST['pagina']);
                 $intCodigo = strClean($_POST['codigo']);
