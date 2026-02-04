@@ -310,4 +310,5 @@ const app = ({
 })
 const App = Vue.createApp(app);
 App.config.globalProperties.$formatNumber = viewFormatNumber;
+App.config.globalProperties.formatFecha = formatFecha;
 App.mount("#myapp");

@@ -1,12 +1,15 @@
 <?php
 
-class RecaudoDoceModel extends Mysql {
-   
-    function __construct(){
+class RecaudoDoceModel extends Mysql
+{
+
+    function __construct()
+    {
         parent::__construct();
     }
 
-    public function getEstadoFactura($numeroFactura) {
+    public function getEstadoFactura($numeroFactura)
+    {
         $sql = "
             SELECT
                 estado_pago,
@@ -20,7 +23,8 @@ class RecaudoDoceModel extends Mysql {
         return $row;
     }
 
-    public function getDataCliente($clienteId) {
+    public function getDataCliente($clienteId)
+    {
         $sqlCliente = "
             SELECT
                 cliente.id,
@@ -53,7 +57,8 @@ class RecaudoDoceModel extends Mysql {
         return $rowCliente;
     }
 
-    public function getValorFactura($numeroFactura) {
+    public function getValorFactura($numeroFactura)
+    {
         $sql = "
             SELECT  
                 (SUM(credito) - SUM(debito)) AS valor_total
@@ -67,7 +72,8 @@ class RecaudoDoceModel extends Mysql {
         return round($row['valor_total'], 2);
     }
 
-    public function getCuentaCaja() {
+    public function getCuentaCaja()
+    {
         $sql = "
             SELECT cuentacaja
             FROM tesoparametros
@@ -76,7 +82,7 @@ class RecaudoDoceModel extends Mysql {
         return $result['cuentacaja'] != null ? $result['cuentacaja'] : "";
     }
 
-    public function insertReciboCaja(array $datos) 
+    public function insertReciboCaja(array $datos)
     {
         $sqlInsert = "
             INSERT INTO srvrecibo_caja (numero_factura, id_cliente, tipo_pago, numero_cuenta, concepto, fecha, valor_pago, usuario, estado)
@@ -98,7 +104,8 @@ class RecaudoDoceModel extends Mysql {
         return $resultId;
     }
 
-    public function updateEstadoFactura($numeroFactura, $estado) {
+    public function updateEstadoFactura($numeroFactura, $estado)
+    {
         $sql = "
             UPDATE srvcortes_detalle
             SET estado_pago = ?
@@ -106,5 +113,90 @@ class RecaudoDoceModel extends Mysql {
         ";
         $row = $this->update($sql, [$estado]);
         return $row;
+    }
+
+    public function getAllRecaudosFacturas(array $filtrosBusqueda, int $limitePagina, int $paginaActual)
+    {
+        $limit = "";
+        $inicio = ($paginaActual - 1) * $limitePagina;
+
+        if (!empty($limitePagina)) {
+            $limit = "LIMIT $inicio, $limitePagina";
+        }
+
+        $filtroCodigoUsuario = $filtrosBusqueda['codigoUsuario'] != "" ? " AND cliente.cod_usuario LIKE '$filtrosBusqueda[codigoUsuario]%' " : "";
+        $filtroTercero = $filtrosBusqueda['tercero'] != "" ? " AND tercero.cedulanit LIKE '%$filtrosBusqueda[tercero]%' OR CONCAT_WS(' ', tercero.nombre1, tercero.nombre2, tercero.apellido1, tercero.apellido2, tercero.razonsocial) LIKE '%$filtrosBusqueda[tercero]%' " : "";
+        $filtroNumeroFactura = $filtrosBusqueda['numeroFactura'] != "" ? " AND recaudo.numero_factura = $filtrosBusqueda[numeroFactura] " : "";
+        $filtroConsecutivo = $filtrosBusqueda['consecutivoRecaudo'] != "" ? " AND recaudo.consecutivo = $filtrosBusqueda[consecutivoRecaudo] " : "";
+        $filtroEstado = $filtrosBusqueda['estadoFactura'] != "" ? " AND recaudo.estado = '$filtrosBusqueda[estadoFactura]'" : "";
+
+        $sql = "
+            SELECT recaudo.consecutivo, recaudo.fecha, recaudo.numero_factura, recaudo.valor_pago, recaudo.estado, cliente.cod_usuario, tercero.cedulanit, CASE WHEN tercero.razonsocial IS NULL OR tercero.razonsocial = '' THEN CONCAT(tercero.nombre1,' ',tercero.nombre2,' ',tercero.apellido1,' ',tercero.apellido2) ELSE tercero.razonsocial END AS nombre
+            FROM srvrecibo_caja recaudo
+            INNER JOIN srvclientes cliente ON cliente.id = recaudo.id_cliente
+            INNER JOIN terceros tercero ON tercero.id_tercero = cliente.id_tercero
+            WHERE recaudo.consecutivo > 0 $filtroCodigoUsuario $filtroTercero $filtroNumeroFactura $filtroConsecutivo $filtroEstado
+            ORDER BY recaudo.consecutivo DESC
+            $limit
+        ";
+        $row = $this->select_all($sql);
+
+
+        $sqlTotal = "
+            SELECT COUNT(*) AS total
+            FROM srvrecibo_caja recaudo
+            INNER JOIN srvclientes cliente ON cliente.id = recaudo.id_cliente
+            INNER JOIN terceros tercero ON tercero.id_tercero = cliente.id_tercero
+            WHERE recaudo.consecutivo > 0 $filtroCodigoUsuario $filtroTercero $filtroNumeroFactura $filtroConsecutivo $filtroEstado
+            ORDER BY recaudo.consecutivo DESC
+        ";
+        $totalRegistros = $this->select($sqlTotal)["total"];
+        $totalPaginas = intval($totalRegistros > 0 ? ceil($totalRegistros / $limitePagina) : 0);
+        $totalPaginas = $totalPaginas == 0 ? 1 : $totalPaginas;
+
+        $paginaInicial = max(1, $paginaActual - floor(CANT_BTNS / 2));
+        if ($paginaInicial + CANT_BTNS - 1 > $totalPaginas) {
+            $paginaInicial = max(1, $totalPaginas - CANT_BTNS + 1);
+        }
+        $limitePaginas = min($paginaInicial + CANT_BTNS, $totalPaginas + 1);
+
+        return array("data" => $row, "start_page" => $paginaActual, "limit_page" => $limitePaginas, "total_pages" => $totalPaginas);
+    }
+
+    public function getDatosRecaudoByConsecutivo(int $consecutivo)
+    {
+        $sql = "
+            SELECT recaudo.consecutivo, recaudo.fecha, recaudo.numero_factura, recaudo.valor_pago, recaudo.estado, recaudo.concepto, recaudo.tipo_pago AS medio_pago, recaudo.numero_cuenta, cliente.cod_usuario, direccion.direccion, tercero.cedulanit, CASE WHEN tercero.razonsocial IS NULL OR tercero.razonsocial = '' THEN CONCAT(tercero.nombre1,' ',tercero.nombre2,' ',tercero.apellido1,' ',tercero.apellido2) ELSE tercero.razonsocial END AS nombre
+            FROM srvrecibo_caja recaudo
+            INNER JOIN srvclientes cliente ON cliente.id = recaudo.id_cliente
+            INNER JOIN srvdireccion_cliente direccion ON recaudo.id_cliente = direccion.id_cliente 
+            INNER JOIN terceros tercero ON tercero.id_tercero = cliente.id_tercero
+            WHERE recaudo.consecutivo = $consecutivo
+        ";
+        $result = $this->select($sql);
+
+        if ($result['medio_pago'] == 'caja') {
+            $result['numero_cuenta'] = "";
+        }
+
+        return $result;
+    }
+
+    public function updateAnularRecaudo($consecutivo, $numeroFactura) {
+        try {
+            $this->beginTransaction();
+            
+            $sqlRecaudo = "UPDATE srvrecibo_caja SET estado = ? WHERE consecutivo = $consecutivo";
+            $this->update($sqlRecaudo, ["N"]);
+
+            $sqlFactura = "UPDATE srvcortes_detalle SET estado_pago = ? WHERE numero_facturacion = $numeroFactura";
+            $this->update($sqlFactura, ["S"]);
+
+            $this->commit();
+            return array("status" => true, "msg" => "Factura anulada con exito");
+        } catch (Exception $e) {
+            $this->rollBack();
+            return array("status" => false, "msg" => $e->getMessage());
+        }
     }
 }

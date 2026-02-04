@@ -1,11 +1,13 @@
 <?php
-class RecaudoDoce extends Controllers{
+class RecaudoDoce extends Controllers
+{
     private $request;
-    public function __construct(){
+    public function __construct()
+    {
         session_start();
         parent::__construct();
-        if(empty($_SESSION)){
-            header("location: ".URL);
+        if (empty($_SESSION)) {
+            header("location: " . URL);
             die();
         }
         $raw = file_get_contents('php://input');
@@ -15,12 +17,13 @@ class RecaudoDoce extends Controllers{
     /* --------------------------
                 VISTAS
     --------------------------- */
-    public function crear(){
-        if(checkPermiso("w")){
+    public function crear()
+    {
+        if (checkPermiso("w")) {
             $data['botones'] = [
-                "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
-                "buscar" => ["mostrar"=>true,"url"=>URL."/servicios-publicos/procesos/recaudo-doce/buscar"],
-                "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/servicios-publicos/procesos/recaudo-doce/crear"],
+                "guardar" => ["mostrar" => true, "funcion" => "save()"],
+                "buscar" => ["mostrar" => true, "url" => URL . "/servicios-publicos/procesos/recaudo-doce/buscar"],
+                "duplicar_ventana" => ["mostrar" => true, "url" => URL . "/servicios-publicos/procesos/recaudo-doce/crear"],
             ];
             $data['titulo_pagina'] = "Recaudo de factura";
             $data['nombre_tipo_pagina'] = "Crear";
@@ -28,19 +31,20 @@ class RecaudoDoce extends Controllers{
             $data['modulo'] = "serv";
             $data['vue'] = true;
             $data['js'] = "/ServiciosPublicos/Procesos/recaudo_doce.js";
-            $this->view->getView($this,"ServiciosPublicos/Procesos/RecaudoDoce/recaudo-doce-crear",$data,true);
-        }else{
-            header("location: ".URL);
+            $this->view->getView($this, "ServiciosPublicos/Procesos/RecaudoDoce/recaudo-doce-crear", $data, true);
+        } else {
+            header("location: " . URL);
             die();
         }
     }
 
-    public function buscar(){
-        if(checkPermiso("r")){
+    public function buscar()
+    {
+        if (checkPermiso("r")) {
             $data['botones'] = [
-                "nuevo" => ["mostrar"=>true,"url"=>URL."/servicios-publicos/procesos/recaudo-doce/crear"],
-                "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/servicios-publicos/procesos/recaudo-doce/buscar"],
-                "excel" => ["mostrar"=>true,"funcion"=>"exportData('excel')"],
+                "nuevo" => ["mostrar" => true, "url" => URL . "/servicios-publicos/procesos/recaudo-doce/crear"],
+                "duplicar_ventana" => ["mostrar" => true, "url" => URL . "/servicios-publicos/procesos/recaudo-doce/buscar"],
+                "excel" => ["mostrar" => true, "funcion" => "exportData('excel')"],
             ];
             $data['titulo_pagina'] = "Recaudo de factura";
             $data['nombre_tipo_pagina'] = "Buscar";
@@ -48,21 +52,22 @@ class RecaudoDoce extends Controllers{
             $data['modulo'] = "serv";
             $data['vue'] = true;
             $data['js'] = "/ServiciosPublicos/Procesos/recaudo_doce.js";
-            $this->view->getView($this,"ServiciosPublicos/Procesos/RecaudoDoce/recaudo-doce-buscar",$data,true);
-        }else{
-            header("location: ".URL);
+            $this->view->getView($this, "ServiciosPublicos/Procesos/RecaudoDoce/recaudo-doce-buscar", $data, true);
+        } else {
+            header("location: " . URL);
             die();
         }
     }
 
-    public function ver($params){
-        if(checkPermiso("r")){
+    public function ver($params)
+    {
+        if (checkPermiso("r")) {
             $data['botones'] = [
-                "nuevo" => ["mostrar"=>true,"url"=>URL."/servicios-publicos/procesos/recaudo-doce/crear"],
-                "guardar" => ["mostrar"=>false,"funcion"=>"update()"],
-                "buscar" => ["mostrar"=>true,"url"=>URL."/servicios-publicos/procesos/recaudo-doce/buscar"],
-                "ventana" => ["mostrar"=>true],
-                "pdf" => ["mostrar"=>true,"funcion"=>"exportData('pdf')"],
+                "nuevo" => ["mostrar" => true, "url" => URL . "/servicios-publicos/procesos/recaudo-doce/crear"],
+                "guardar" => ["mostrar" => false, "funcion" => "update()"],
+                "buscar" => ["mostrar" => true, "url" => URL . "/servicios-publicos/procesos/recaudo-doce/buscar"],
+                "ventana" => ["mostrar" => true],
+                "pdf" => ["mostrar" => true, "funcion" => "exportData('pdf')"],
             ];
             $data['titulo_pagina'] = "Recaudo de anticipo";
             $data['nombre_tipo_pagina'] = "Ver";
@@ -70,51 +75,55 @@ class RecaudoDoce extends Controllers{
             $data['modulo'] = "serv";
             $data['vue'] = true;
             $data['consecutivo'] = $params;
-            $data['js'] = "/ServiciosPublicos/Procesos/recaudo_anticipo.js";
-            $this->view->getView($this,"ServiciosPublicos/Procesos/RecaudoAnticipo/recaudo-doce-ver",$data,true);
-        }else{
-            header("location: ".URL);
+            $data['js'] = "/ServiciosPublicos/Procesos/recaudo_doce.js";
+            $this->view->getView($this, "ServiciosPublicos/Procesos/RecaudoDoce/recaudo-doce-ver", $data, true);
+        } else {
+            header("location: " . URL);
             die();
         }
     }
 
-    public function pdfVer() {
-        if(checkPermiso("r")){
-            $dataAnticipo = json_decode($_POST['data'], true);
-            $data['titulo_pagina'] = "RECAUDO POR ANTICIPO";
+    public function pdfVer()
+    {
+        if (checkPermiso("r")) {
+            $dataRecaudo = json_decode($_POST['data'], true);
+            $data['titulo_pagina'] = "RECAUDO DE FACTURA";
             $data['modulo'] = "SERVICIOS PÚBLICOS";
-            $data['nombre_archivo'] ="recaudo_anticipo_" . $dataAnticipo['consecutivo'];
-            $data['data'] = $dataAnticipo;
-            $this->view->getView($this,"ServiciosPublicos/Procesos/RecaudoAnticipo/recaudo-doce-pdf-ver",$data,true);
-        }else{
-            header("location: ".URL);
+            $data['nombre_archivo'] = "recaudo_factura_" . $dataRecaudo['consecutivo'];
+            $data['data'] = $dataRecaudo;
+            $this->view->getView($this, "ServiciosPublicos/Procesos/RecaudoDoce/recaudo-doce-pdf", $data, true);
+        } else {
+            header("location: " . URL);
             die();
         }
     }
 
-    public function excelBuscar() {
-        if(checkPermiso("r")){
-            $data['titulo_pagina'] = "RECAUDO DE ANTICIPOS";
+    public function excelBuscar()
+    {
+        if (checkPermiso("r")) {
+            $data['titulo_pagina'] = "RECAUDO DE FACTURAS";
             $data['modulo'] = "SERVICIOS PUBLICOS";
-            $data['nombre_archivo'] ="listado_anticipos";
-            $data['data'] = [
-                "data_anticipos" => $_POST['data_anticipos']
+            $data['nombre_archivo'] = "recaudos_facturas";
+            $data['filtros'] = [
+                "filtro_busqueda" => $_POST['filtro_busqueda'],
+                "limite_pagina" => $_POST['limite_pagina'],
+                "pagina_actual" => $_POST['pagina_actual']
             ];
-            
-            $this->view->getView($this,"ServiciosPublicos/Procesos/RecaudoAnticipo/recaudo-doce-excel-buscar",$data,true);
-        }else{
-            header("location: ".URL);
+
+            $this->view->getView($this, "ServiciosPublicos/Procesos/RecaudoDoce/recaudo-doce-excel", $data, true);
+        } else {
+            header("location: " . URL);
             die();
         }
     }
 
     /* Metodos */
-    public function getDataFactura() 
+    public function getDataFactura()
     {
-        if(checkPermiso("r", "servicios-publicos/procesos/recaudo-doce/buscar")) {
+        if (checkPermiso("r", "servicios-publicos/procesos/recaudo-doce/buscar")) {
             $numeroFactura = $this->request['numero_factura'];
             $requestEstado = $this->model->getEstadoFactura($numeroFactura);
-    
+
             if ($requestEstado == false) {
                 error("Factura no ha sido encontrada");
             }
@@ -131,25 +140,25 @@ class RecaudoDoce extends Controllers{
                 "data_cliente" => $dataCliente,
                 "valor_factura" => $valorFactura
             );
-            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
         }
         die();
     }
 
-    public function save() 
+    public function save()
     {
-        if(checkPermiso("w", "servicios-publicos/procesos/recaudo-doce/buscar")) {
+        if (checkPermiso("w", "servicios-publicos/procesos/recaudo-doce/buscar")) {
             $errores = validator()->validate([
-                "numero_factura"=>"required|number; numero de factura",
-                "cliente_id"=>"required|number; usuario id",
-                "medio_pago"=>"required; medio de pago",
-                "concepto"=>"required|string; concepto de pago",
-                "fecha"=>"required|string; fecha de recaudo",
-                "valor_pago"=>"required|number; valor de pago",
-                "documento"=>"required|string; documento de tercero",
-                "nombre"=>"required|string; nombre de tercero",
-                "codigo_usuario"=>"required; codigo de usuario",
-            ],$this->request)->getErrors();
+                "numero_factura" => "required|number; numero de factura",
+                "cliente_id" => "required|number; usuario id",
+                "medio_pago" => "required; medio de pago",
+                "concepto" => "required|string; concepto de pago",
+                "fecha" => "required|string; fecha de recaudo",
+                "valor_pago" => "required|number; valor de pago",
+                "documento" => "required|string; documento de tercero",
+                "nombre" => "required|string; nombre de tercero",
+                "codigo_usuario" => "required; codigo de usuario",
+            ], $this->request)->getErrors();
 
             $cuentaCaja = $this->model->getCuentaCaja();
             $this->request['numero_cuenta'] =  $this->request['numero_cuenta'] != "" ? $this->request['numero_cuenta'] : $cuentaCaja;
@@ -171,7 +180,44 @@ class RecaudoDoce extends Controllers{
             }
 
             $arrResponse = ["status" => true, "msg" => "Recaudo de factura realizado con exito", "id" => $requestId];
-            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
+        }
+    }
+
+    public function getRecaudosFacturas()
+    {
+        if (checkPermiso("r", "servicios-publicos/procesos/recaudo-doce/buscar")) {
+            $dataRecaudos = $this->model->getAllRecaudosFacturas($this->request['filtro_busqueda'], $this->request['limite_pagina'], $this->request['pagina_actual']);
+            echo json_encode($dataRecaudos, JSON_UNESCAPED_UNICODE);
+        }
+    }
+
+    public function getDatosInicialesVer()
+    {
+        if (checkPermiso("r", "servicios-publicos/procesos/recaudo-doce/buscar")) {
+            $consecutivo = $this->request['consecutivo'];
+            $datosRecaudo = $this->model->getDatosRecaudoByConsecutivo($consecutivo);
+            $arrResponse = array(
+                "status" => true,
+                "data_recaudo" => $datosRecaudo,
+                "consecutivos" => getConsecutivos('srvrecibo_caja', 'consecutivo')
+            );
+            echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
+        }
+    }
+
+    public function anularRecaudo()
+    {
+        if (checkPermiso("u", "servicios-publicos/procesos/recaudo-doce/buscar")) {
+            $consecutivo = $this->request['consecutivo'];
+            $numeroFactura = $this->request['numero_factura'];
+
+            $result = $this->model->updateAnularRecaudo($consecutivo, $numeroFactura);
+            $arrResponse = array(
+                "status" => $result['status'],
+                "msg" => $result['msg']
+            );
+            echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
         }
     }
 }
