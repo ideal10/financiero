@@ -55,7 +55,6 @@
                 $intId = $params;
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/gestion-humana/procesos/nomina/aprobar/crear"],
-                    "guardar" => ["mostrar"=>checkPermiso("u"),"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/aprobar/buscar"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/hum-principal"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/aprobar/ver/$intId"],
@@ -75,83 +74,62 @@
         }
 
         public function save(){
-            if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
-                $arrTercero = json_decode($_POST['tercero'],true);
-                $arrLiquidacion = json_decode($_POST['liquidacion'],true);
-                $intMovimiento = intval($_POST['movimiento']);
-                if($intMovimiento == 201 && checkPermiso("w")){
-                    if(empty($arrTercero) || empty($arrLiquidacion)){
-                        $arrResponse = array("status"=>false,"msg"=>"Error de datos");
-                    }else if($arrLiquidacion['total_solicitud'] != $arrLiquidacion['total_cdp'] || $arrLiquidacion['total_solicitud'] != $arrLiquidacion['total_rp'] ){
-                        $arrResponse = array("status"=>false,"msg"=>"El valor de la solicitud, CDP y RP deben ser iguales.");
+            if(checkPermiso("w","gestion-humana/procesos/nomina/menu")){
+                $data = json_decode(file_get_contents("php://input"),true);
+                if(!empty($data)){
+                    $arrTercero = $data['tercero'];
+                    $arrLiquidacion = $data['liquidacion'];
+                    $intTotalSolicitud = $arrLiquidacion['total_solicitud'];
+                    $intTotalCdp = $arrLiquidacion['total_cdp'];
+                    $intTotalRp = $arrLiquidacion['total_rp'];
+                    $intMovimiento = intval($data['movimiento']);
+
+                    $arrCampos = ["liquidacion"=>$arrLiquidacion['nomina'],"tercero"=>$arrTercero['codigo']];
+                    $arrValidaciones = [ "liquidacion"=>"required", "tercero"=>"required"];
+                    if($arrLiquidacion['nomina'] != ""){
+                        $arrCampos["cdp"]=$intTotalCdp;
+                        $arrCampos["rp"]=$intTotalRp;
+
+                        $arrValidaciones["cdp"]= "equal:$intTotalSolicitud";
+                        $arrValidaciones["rp"]= "equal:$intTotalSolicitud";
+                    }
+                    
+                    $errores = validator()->validate($arrValidaciones,$arrCampos)->getErrors();
+                    if(!empty($errores)){
+                        $arrResponse = array("status"=>false,"msg"=>"Por favor, revise los campos.","errores"=>$errores);
                     }else{
-                        $strFecha = strClean($_POST['fecha']);
+                        $strFecha = strClean($data['fecha']);
                         $intMes = intval($arrLiquidacion['mes']);
                         $intMes = $intMes < 10 ? "0".$intMes : $intMes;
                         $strMes = getMeses()[$intMes];
-                        /* $detalle = $this->model->selectNominaDetalle($arrLiquidacion['nomina']);
-                        $detalle = $this->model->orderData($detalle,$strMes);
-                        dep($detalle);exit; */
-                        $request = $this->model->insertData($arrTercero,$arrLiquidacion,$strFecha,$intMovimiento);
-                        if($request > 0){
-                            $descripcion = "CAUSACION ".$arrLiquidacion['nomina']." MES $strMes";
-                            $requestComp = $this->model->insertComprobanteCab($arrLiquidacion['nomina'],$descripcion,$strFecha,4);
-                            if($requestComp > 0){
-                                $detalle = $this->model->selectNominaDetalle($arrLiquidacion['nomina']);
-                                $detalle = $this->model->orderData($detalle,$strMes);
-                                insertAuditoria("hum_auditoria","hum_funciones_id",9,"Crear",$request,"Aprobar nomina","hum_funciones");
-                                $this->model->insertComprobanteDet($arrLiquidacion['nomina'],$detalle,$strFecha);
-                                $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
-                            }else{
-                                $arrResponse = array("status"=>false,"msg"=>"Error al guardar comprobante.");
+                        try {
+                            $this->model->beginTransaction();
+                            $request = $this->model->insertData($arrTercero,$arrLiquidacion,$strFecha,$intMovimiento);
+                            if($request > 0){
+                                $descripcion = "CAUSACION ".$arrLiquidacion['nomina']." MES $strMes";
+                                $requestComp = $this->model->insertComprobanteCab($arrLiquidacion['nomina'],$descripcion,$strFecha,4);
+                                if($requestComp > 0){
+                                    $detalle = $this->model->selectNominaDetalle($arrLiquidacion['nomina']);
+                                    $detalle = $this->model->orderData($detalle,$strMes);
+                                    insertAuditoria("hum_auditoria","hum_funciones_id",9,"Crear",$request,"Aprobar nomina","hum_funciones");
+                                    $this->model->insertComprobanteDet($arrLiquidacion['nomina'],$detalle,$strFecha);
+                                    $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
+                                    $this->model->commit();
+                                }else{
+                                    $arrResponse = array("status"=>false,"msg"=>"Error al guardar comprobante.");
+                                }
+                            }else if($request =="existe"){
+                                $arrResponse = array("status"=>false,"msg"=>"Esta liquidación ya fue aprobada, pruebe con otra.");
                             }
-                        }else if($request =="existe"){
-                            $arrResponse = array("status"=>false,"msg"=>"Esta liquidación ya fue aprobada, pruebe con otra.");
-                        }else{
-                            $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo.");
+                        } catch (Exception $e) {
+                            $this->model->rollback();
+                            $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo.","error"=>$e->getMessage());
                         }
                     }
                 }else{
-                    if((checkPermiso("u"))){
-                        if(empty($_POST['descripcion_rev']) || empty($_POST['nomina_rev'])){
-                            $arrResponse = array("status"=>false,"msg"=>"Error de datos");
-                        }else{
-                            $strDescripcion = strClean($_POST['descripcion_rev']);
-                            $intNomina = intval($_POST['nomina_rev']);
-                            $strFecha = strClean($_POST['fecha_rev']);
-                            $intAprobado = intval($_POST['aprobado']);
-                            $request = $this->model->insertReversar($strDescripcion,$intNomina,$strFecha,$intAprobado);
-                            if($request > 0){
-                                $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente","id"=>$request);
-                            }else if($request == "aprob"){
-                                $arrResponse = array("status"=>false,"msg"=>"Error al actualizar la aprobación");
-                            }else if($request == "aprov_rev"){
-                                $arrResponse = array("status"=>false,"msg"=>"Error al guardar la aprobación reversada");
-                            }else if($request == "comp_det"){
-                                $arrResponse = array("status"=>false,"msg"=>"Error al guardar detalle de comprobante de ingreso reversado");
-                            }else if($request == "comp"){
-                                $arrResponse = array("status"=>false,"msg"=>"Error al guardar cabecera de comprobante de ingreso reversado");
-                            }else if($request == "existe"){
-                                $arrResponse = array("status"=>false,"msg"=>"Esta liquidación ya se ha reversado, intente con otro.");
-                            }else if($request == "egreso"){
-                                $arrResponse = array("status"=>false,"msg"=>"La liquidación ".$intNomina." ya tiene egreso, no puede reversar.");
-                            }
-                        }
-                    }
+                    $arrResponse = array("status"=>false,"msg"=>"Error de datos");
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
-            }
-            die();
-        }
-
-        public function getData(){
-            if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
-                $arrData = array(
-                    "liquidaciones" =>$this->model->selectLiquidaciones(),
-                    "terceros"=>getTerceros(),
-                    "aprobados"=>$this->model->selectAprobados()
-                );
-                echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
             }
             die();
         }
@@ -170,13 +148,25 @@
             die();
         }
 
-        public function getSearch(){
+        public function getBuscar(){
             if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
                 $strFechaInicial = strClean($_POST['fecha_inicial']);
                 $strFechaFinal = strClean($_POST['fecha_final']);
                 $strCodigo = strClean($_POST['codigo']);
                 $strLiquidacion = strClean($_POST['liquidacion']);
-                $request = $this->model->selectSearch($strFechaInicial,$strFechaFinal,$strCodigo,$strLiquidacion);
+                $intPaginas = intval($_POST['paginas']);
+                $intPaginaNow = intval($_POST['pagina']);
+                $strBuscar = replaceChar(strClean($_POST['buscar']));
+                $strTipo = strtolower(replaceChar(strClean($_POST['tipo'])));
+
+                if($strTipo=="terceros"){
+                    $request = HelperPaginacion::terceros($intPaginas,$intPaginaNow, $strBuscar);
+                }else if($strTipo=="aprobar_liquidaciones"){
+                    $request = HelperPaginacion::aprobarLiquidaciones($intPaginas,$intPaginaNow, $strBuscar);
+                }else{
+                    $request = $this->model->selectSearch($intPaginas,$intPaginaNow, $strFechaInicial,$strFechaFinal,$strCodigo,$strLiquidacion);
+                }
+
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }
             die();

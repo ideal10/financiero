@@ -9,7 +9,7 @@
             }
         }
         public function menu(){
-            if(checkPermiso("r")){
+            if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
                 $data['botones'] = [
                     "ventana" => ["mostrar"=>true,"url"=>URL."/hum-principal"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/menu"],

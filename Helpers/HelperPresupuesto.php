@@ -261,5 +261,39 @@
             ];
             return $arrData;
         }
+
+        public static function getSaldoCdp($data){
+            $id = $data['id'];
+            $vigencia = $data['vigencia'];
+            $fecha = $data['fecha'];
+            $cuenta = isset($data['cuenta']) ? $data['cuenta'] : "%";
+            $fuente = isset($data['fuente']) ? $data['fuente'] : "%";
+            $cpc = isset($data['cpc']) ? $data['cpc'] : "%";
+            $indicador = isset($data['indicador']) ? $data['indicador'] : "%";
+            $bpin = isset($data['bpin']) ? $data['bpin'] : "%";
+            $dependencia = isset($data['dependencia']) ? $data['dependencia'] : "%";
+            $medioPago = isset($data['medio_pago']) ? $data['medio_pago'] : "%";
+            $vigenciaGasto = isset($data['vigencia_gasto']) ? $data['vigencia_gasto'] : "%";
+            $detalleSectorial = isset($data['detalle_sectorial']) ? $data['detalle_sectorial'] : "%";
+            
+            $con = new Mysql();
+            $sql = "SELECT fx_ccpet_saldodisponibilidad(
+                '$id',
+                '$vigencia',
+                '$cuenta',
+                '$fecha',
+                '$fuente', 
+                '$cpc', 
+                '$indicador', 
+                '$bpin', 
+                '$dependencia', 
+                '$medioPago', 
+                '$vigenciaGasto', 
+                '$detalleSectorial'
+            ) as saldo";		
+            $request = $con->select($sql)['saldo'];
+            return $request;
+            
+        }
     }
 ?>

@@ -2046,7 +2046,7 @@
                                 "comando"=>"PPDR",
                                 "estado"=>1,
                                 "orden"=>4,
-                                "ruta"=>"ccp-rpbasico",
+                                "ruta"=>"presupuesto/procesos/registro-presupuestal/menu",
                             ]
                         ],
                     ],

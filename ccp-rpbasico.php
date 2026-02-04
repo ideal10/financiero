@@ -5,7 +5,7 @@
 	require 'comun.inc';
 	require 'funciones.inc';
 
-    if(!checkPermisoLegacy("w","ccp-rpbasico")){
+    if(!checkPermisoLegacy("w","presupuesto/procesos/registro-presupuestal/menu")){
 		header("location: index2");
 		die();
 	}
@@ -273,8 +273,9 @@
                     <?php
                         $data['botones'] = [
                             "guardar" => ["mostrar"=>true,"evento"=>"@click","funcion"=>"guardarRp()"],
-                            "duplicar_ventana" => ["mostrar"=>true,"url"=>URL_LEGACY."/ccp-rpbasico.php"],
+                            "duplicar_ventana" => ["mostrar"=>true,"url"=>URL_LEGACY."/ccp-rpbasico"],
                             "buscar" => ["mostrar"=>true,"url"=>URL_LEGACY."/ccp-rrp-buscar.php"],
+                            "atras" => ["mostrar"=>true,"url"=>URL_LEGACY."/presupuesto/procesos/registro-presupuestal/menu"],
                         ];
                         getTemplateLegacy('navButtons',$data);
                     ?>

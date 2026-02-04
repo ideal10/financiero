@@ -26,6 +26,8 @@ class CertificadoDisponiblePresupuestalModel extends Mysql{
             $sql = "UPDATE ccpetcdp_detalle SET valor = ? WHERE consvigencia = ? AND vigencia = ?";
             $request = $this->update($sql,["0", $this->intConsecutivo, $vigencia]);
 
+            $sql = "UPDATE hum_nom_cdp_rp SET cdp = ? WHERE cdp = ? AND vigencia = ?";
+            $request = $this->update($sql,["0", $this->intConsecutivo, $vigencia]);
         }
 
         $this->create_auditoria("Anular", $this->intConsecutivo);

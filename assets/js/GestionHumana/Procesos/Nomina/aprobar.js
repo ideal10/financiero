@@ -5,32 +5,37 @@ var app = new Vue({
         return {
             isLoading:false,
             isModalTercero:false,
-            intPageVal: "",
+            isModalAprobarLiquidacion:false,
+
+            //Paginación
+            intPagina:1,
+            intInicioPagina:1,
+            intTotalPaginas:1,
+            intTotalBotones:1,
+            intTotalResultados:0,
+            selectPorPagina:25,
+			arrBotones:[],
+            arrData:[],
+
+            //Filtros
+            strBuscar:"",
+            strCodigo:"",
+
+            //Variables
             txtConsecutivo:0,
             arrLiquidaciones:[],
-            arrSearch:[],
-            arrSearchCopy:[],
-            selectLiquidacion:"",
-            txtSearch:"",
-            txtResultados:0,
+            errores:[],
             arrConsecutivos:[],
             txtEstado:"",
             objTercero:{codigo:"",nombre:""},
             objLiquidacion:{cdp:"",rp:"",solicitud:"",nomina:"",descripcion:"",format_solicitud:"0",format_cdp:"0",format_rp:"0",vigencia:""},
-            arrTerceros:[],
-            arrTercerosCopy:[],
-            arrAprobados:[],
-            txtSearchTercero:"",
-            txtResultadosTerceros:0,
             txtFecha:new Date().toISOString().split("T")[0],
-            searchFechaInicial:new Date(new Date().getFullYear(), 0, 1).toISOString().split("T")[0],
-            searchFechaFinal:new Date().toISOString().split("T")[0],
-            searchCodigo:"",
-            searchLiquidacion:"",
+            strFechaInicial:new Date(new Date().getFullYear(), 0, 1).toISOString().split("T")[0],
+            strFechaFinal:new Date().toISOString().split("T")[0],
+            strCodigo:"",
+            strLiquidacion:"",
             selectMovimiento:"201",
-            txtDescripcionRev:"",
-            txtFechaRev:new Date().toISOString().split("T")[0],
-            selectRevLiquidacion: "",
+            currentController:null,
         }
     },
     mounted() {
@@ -39,29 +44,10 @@ var app = new Vue({
             this.getEdit();
         }else if(intPageVal == 3){
             this.getSearch();
-        }else{
-            this.getData();
         }
     },
     methods: {
-        getData:async function(){
-            this.isLoading = true;
-            const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Aprobar/Aprobar/getData");
-            const objData = await response.json();
-            this.isLoading = false;
-            this.arrLiquidaciones = objData.liquidaciones;
-            this.arrTerceros = objData.terceros;
-            this.arrTercerosCopy = objData.terceros;
-            this.arrAprobados = objData.aprobados;
-            this.txtResultadosTerceros = objData.terceros.length;
-        },
-        setLiquidacion:async function(){
-            if(app.selectLiquidacion != ""){
-                this.objLiquidacion = this.arrLiquidaciones.filter(function(e){return e.nomina == app.selectLiquidacion})[0];
-            }else{
-                this.objLiquidacion ={cdp:"",rp:"",solicitud:"",nomina:"",descripcion:"",format_solicitud:"0",format_cdp:"0",format_rp:"0",vigencia:""};
-            }
-        },
+
         getEdit:async function(){
             const codigo = this.$refs.intConsecutivo.value;
             let formData = new FormData();
@@ -94,41 +80,56 @@ var app = new Vue({
                 window.location.href=base_url+'/gestion-humana/procesos/nomina/aprobar/ver/'+objData.consecutivo;
             }
         },
-        getSearch:async function(){
+
+        getSearch:async function(intPagina=1,tipoBusqueda="buscar",inputBusqueda = ""){
+            if (this.currentController) {
+                this.currentController.abort();
+            }
+            this.currentController = new AbortController();
+            const { signal } = this.currentController;
+
+            let strBuscar = inputBusqueda != "" ? inputBusqueda : this.strBuscar;
+            this.intPagina = intPagina;
             const formData = new FormData();
-            formData.append("fecha_inicial",this.searchFechaInicial);
-            formData.append("fecha_final",this.searchFechaFinal);
-            formData.append("codigo",this.searchCodigo);
-            formData.append("liquidacion",this.searchLiquidacion);
+            formData.append("action","search");
+            formData.append("codigo",this.strCodigo);
+            formData.append("buscar",strBuscar);
+            formData.append("paginas",this.selectPorPagina);
+            formData.append("pagina",this.intPagina);
+            formData.append("fecha_inicial",this.strFechaInicial);
+            formData.append("fecha_final",this.strFechaFinal);
+            formData.append("tipo",tipoBusqueda);
+            formData.append("liquidacion",this.strLiquidacion);
+            
             this.isLoading = true;
-            const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Aprobar/Aprobar/getSearch",{method:"POST",body:formData});
+            const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Aprobar/Aprobar/getBuscar",{method:"POST",body:formData,signal});
             const objData = await response.json();
             this.isLoading = false;
-            this.arrSearch = objData;
-            this.arrSearchCopy = objData;
-            this.txtResultados = this.arrSearchCopy.length;
+            this.arrData = objData.data;
+            this.intInicioPagina  = objData.start_page;
+            this.intTotalBotones = objData.limit_page;
+            this.intTotalPaginas = objData.total_pages;
+            this.getBotones();
         },
-        selectItem:function ({...data}){
-            this.objTercero = data;
-            this.isModalTercero = false;
-        },
-        save:async function(){
-            if(this.selectMovimiento == "201"){
-                if(this.selectLiquidacion=="" || this.objTercero.codigo==""){
-                    Swal.fire("Atención!","Todos los campos con (*) son obligatorios.","warning");
-                    return false;
-                }
-                if(this.objLiquidacion.total_cdp != this.objLiquidacion.total_solicitud || this.objLiquidacion.total_rp != this.objLiquidacion.total_solicitud){
-                    Swal.fire("Atención!","El valor de la solicitud, CDP y RP deben ser iguales.","warning");
-                    return false;
-                }
-            }else{
-                if(this.txtDescripcionRev == "" || this.selectRevLiquidacion == ""){
-                    Swal.fire("Atención!","Todos los campos con (*) son obligatorios.","warning");
-                    return false;
-                }
-            }
 
+        getBotones:function(){
+            this.arrBotones = [];
+            for (let i = this.intInicioPagina; i < this.intTotalBotones; i++) {
+                this.arrBotones.push(i);
+            }
+        },
+
+        selectItem:function ({...data},type=""){
+            if(type=="tercero"){
+                this.objTercero = data;
+                this.isModalTercero = false;
+            }else{
+                this.objLiquidacion = data;
+                this.isModalAprobarLiquidacion = false;
+            }
+        },
+
+        save:async function(){
             Swal.fire({
                 title:"¿Estás segur@ de guardar?",
                 text:"",
@@ -140,22 +141,16 @@ var app = new Vue({
                 cancelButtonText:"No, cancelar"
             }).then(async function(result){
                 if(result.isConfirmed){
-                    const formData = new FormData();
-                    formData.append("action","save");
-                    formData.append("fecha",app.txtFecha);
-                    formData.append("tercero",JSON.stringify(app.objTercero));
-                    formData.append("liquidacion",JSON.stringify(app.objLiquidacion));
-                    formData.append("consecutivo",app.txtConsecutivo);
-                    formData.append("movimiento",app.selectMovimiento);
-                    formData.append("fecha_rev",app.txtFechaRev);
-                    formData.append("descripcion_rev",app.txtDescripcionRev);
-                    formData.append("aprobado",app.selectRevLiquidacion);
-                    if(app.arrAprobados.length > 0 && app.selectRevLiquidacion !="" ){
-                        let intIdNomina = app.arrAprobados.filter(function(e){return e.id == app.selectRevLiquidacion})[0].nomina;
-                        formData.append("nomina_rev",intIdNomina);
+                    const data = {
+                        "fecha":app.txtFecha,
+                        "tercero":app.objTercero,
+                        "liquidacion":app.objLiquidacion,
+                        "consecutivo":app.txtConsecutivo,
+                        "movimiento":app.selectMovimiento
                     }
+
                     app.isLoading = true;
-                    const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Aprobar/Aprobar/save",{method:"POST",body:formData});
+                    const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Aprobar/Aprobar/save",{method:"POST",body:JSON.stringify(data)});
                     const objData = await response.json();
                     app.isLoading = false;
                     if(objData.status){
@@ -167,22 +162,12 @@ var app = new Vue({
                         }
                     }else{
                         Swal.fire("Error",objData.msg,"error");
+                        app.errores = objData.errores ? objData.errores : [];
                     }
                 }
             });
         },
-        search:function(type=""){
-            let search = "";
-            if(type=="modal_tercero"){
-                search = this.txtSearchTercero.toLowerCase();
-                this.arrTercerosCopy = [...this.arrTerceros.filter(e=>e.codigo.toLowerCase().includes(search) || e.nombre.toLowerCase().includes(search))];
-                this.txtResultadosTerceros = this.arrTercerosCopy.length;
-            }else if(type=="cod_tercero"){
-                search = this.objTercero.codigo;
-                const data = [...this.arrTerceros.filter(e=>e.codigo == search)];
-                this.objTercero = data.length > 0 ? JSON.parse(JSON.stringify(data[0])) : {codigo:"",nombre:""};
-            }
-        },
+
         changeStatus:function(item){
             Swal.fire({
                 title:"¿Estás segur@ de anular?",
@@ -214,6 +199,7 @@ var app = new Vue({
             });
 
         },
+
         nextItem:function(type){
             let id = this.txtConsecutivo;
             let index = this.arrConsecutivos.findIndex(function(e){return e.id == id});
@@ -224,6 +210,7 @@ var app = new Vue({
             }
            window.location.href=base_url+'/gestion-humana/procesos/nomina/aprobar/ver/'+id;
         },
+
         formatMoney:function(valor){
             valor = new String(valor);
             // Separar la parte entera y decimal
