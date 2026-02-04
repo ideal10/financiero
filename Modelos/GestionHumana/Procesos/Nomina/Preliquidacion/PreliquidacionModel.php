@@ -249,7 +249,8 @@
             return $arrResponse;
         }
         public function selectGenerales(){
-            $sql = "SELECT salario,transporte,alimentacion FROM admfiscales ORDER BY vigencia DESC";
+            $vigencia = getVigenciaActual();
+            $sql = "SELECT salario,transporte,alimentacion FROM admfiscales WHERE vigencia = $vigencia";
             $request = $this->select($sql);
             return $request;
         }
