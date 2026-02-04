@@ -406,7 +406,7 @@
                 WHERE rp.tipo_mov = '201' AND rp.estado = 'S' 
                 GROUP BY rp.vigencia, rp.idcdp
             ) AS rp ON rp.idcdp = cdprp.cdp AND rp.vigencia = cdprp.vigencia
-			WHERE cdprp.estado = 'S' AND sol.estado = 'S' AND hum.estado = 'S' AND cdp.estado = 'S' 
+			WHERE cdprp.estado = 'S' AND sol.estado = 'S' AND hum.estado = 'S' AND cdp.estado = 'C'
             AND (hum.descripcion LIKE '$strBuscar%' OR cdprp.nomina LIKE '$strBuscar%')
             AND NOT EXISTS(SELECT 1 FROM humnomina_aprobado ha WHERE ha.id_nom = cdprp.nomina AND ha.estado = 'S')";
 
@@ -421,6 +421,139 @@
             }
             $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
             $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
+            return $arrResponse;
+        }
+
+        public static function rubros(string $intPaginas,string $intPaginaNow,string $strBuscar,string $strSector,string $strPrograma,string $strProducto,$strIndicador="",$strFuente="",$isSaldo=false){
+            $limit ="";
+            $intInicio = ($intPaginaNow-1)*$intPaginas;
+            if($intPaginas != 0){
+                $limit = " LIMIT $intInicio,$intPaginas";
+            }
+
+            $vigencia = getVigenciaActual();
+            $con = new Mysql();
+            $sql = "SELECT DISTINCT
+            cp.id,
+            cp.codigo,
+            cp.vigencia as vigencia_proyecto,
+            cp.nombre,
+            pro.indicador,
+            pro.sector,
+            pro.programa,
+            pro.producto,
+            sec.nombre as nombre_sector,
+            cpro.nombre as nombre_programa,
+            p.producto as nombre_producto,
+            cpp.id_fuente as fuente,
+            secp.id_seccion_presupuestal as seccion,
+            secp.nombre as nombre_seccion,
+            cpp.vigencia_gasto as vigencia,
+            cpp.medio_pago as pago
+            FROM ccpproyectospresupuesto cp
+            LEFT JOIN ccpproyectospresupuesto_presupuesto cpp ON cpp.codproyecto = cp.id
+            INNER JOIN ccpproyectospresupuesto_productos pro ON pro.codproyecto = cp.id
+            INNER JOIN ccpetsectores sec ON pro.sector = sec.codigo
+            INNER JOIN ccpetprogramas cpro ON cpro.codigo = pro.programa
+            INNER JOIN ccpetproductos p ON p.cod_producto = pro.producto AND pro.indicador = p.codigo_indicador
+            INNER JOIN pptoseccion_presupuestal secp ON secp.id_seccion_presupuestal = cp.idunidadej
+            WHERE cp.estado = 'S' AND cp.vigencia =$vigencia AND pro.sector LIKE '$strSector%'
+            AND pro.programa LIKE '$strPrograma%' AND pro.producto LIKE '$strProducto%'
+            AND pro.indicador LIKE '$strIndicador%' AND cpp.id_fuente LIKE '$strFuente%'
+            AND (cp.codigo LIKE '$strBuscar%' OR cp.nombre LIKE '$strBuscar%')
+            ORDER BY cpp.id $limit";
+
+            $sqlTotal = "SELECT DISTINCT count(*) as total
+            FROM ccpproyectospresupuesto cp
+            LEFT JOIN ccpproyectospresupuesto_presupuesto cpp ON cpp.codproyecto = cp.id
+            INNER JOIN ccpproyectospresupuesto_productos pro ON pro.codproyecto = cp.id
+            INNER JOIN ccpetsectores sec ON pro.sector = sec.codigo
+            INNER JOIN ccpetprogramas cpro ON cpro.codigo = pro.programa
+            INNER JOIN ccpetproductos p ON p.cod_producto = pro.producto AND pro.indicador = p.codigo_indicador
+            INNER JOIN pptoseccion_presupuestal secp ON secp.id_seccion_presupuestal = cp.idunidadej
+            WHERE cp.estado = 'S' AND cp.vigencia =$vigencia AND pro.sector LIKE '$strSector%'
+            AND pro.programa LIKE '$strPrograma%' AND pro.producto LIKE '$strProducto%'
+            AND pro.indicador LIKE '$strIndicador%' AND cpp.id_fuente LIKE '$strFuente%'
+            AND (cp.codigo LIKE '$strBuscar%' OR cp.nombre LIKE '$strBuscar%')";
+
+            $request = $con->select_all($sql);
+            $totalRecords = $con->select($sqlTotal)['total'];
+
+            foreach ($request as &$pro) {
+                $strBpin = $pro['codigo'];
+                $strDependencia = $pro['seccion'];
+                $strMedioPago = $pro['pago'];
+                $strFuente = $pro['fuente'];
+                $strMeta = $pro['meta'] != "" && $pro['meta'] != 0 ? $pro['meta'] : "";
+                $strIndicador = $pro['indicador'];
+                $saldo = 0;
+                $arrIndicador = explode(".",formatCodigo($strIndicador,[2,2,3,2]));
+                $strSector = $arrIndicador[0];
+                $strPrograma = $arrIndicador[0].$arrIndicador[1];
+                $strProducto = $arrIndicador[0].$arrIndicador[1].$arrIndicador[2];
+
+                if($isSaldo){
+                    $arrPtto = getPttoEstadoRubro([
+                        "tipo_presupuesto" => 3,
+                        "bpin" => $strBpin,
+                        "dependencia" => $strDependencia,
+                        "indicador"=>$strIndicador,
+                        "vigencia" => $vigencia,
+                        "medio_pago"=>$strMedioPago,
+                        "fuente"=>$strFuente,
+                        "meta"=>$strMeta
+                    ]);
+    
+                    if(!empty($arrPtto)){
+                        $saldo = $arrPtto['saldo'];
+                    }
+                }
+
+
+                $pro['sector'] = $strSector;
+                $pro['programa'] = $strPrograma;
+                $pro['producto'] = $strProducto;
+                $pro['nombre_fuente'] = getPaginacionFuentes(1,1,$strFuente)['data'][0]['nombre'];
+                $pro['nombre_sector'] = getPaginacionSectores(1,1,$strSector)['data'][0]['nombre'];
+                $pro['nombre_programa'] = getPaginacionProgramas(1,1,$strSector,$strPrograma)['data'][0]['nombre'];
+                $pro['nombre_producto'] = getPaginacionProductos(1,1,$strPrograma,$strProducto)['data'][0]['nombre'];
+                $pro['nombre_indicador'] = getPaginacionIndicadores(1,1,$strProducto,$pro['indicador'])['data'][0]['nombre'];
+                $pro['programa_format'] = formatCodigo($pro['programa'],[2,2]);
+                $pro['producto_format'] = formatCodigo($pro['producto'],[2,2,3]);
+                $pro['indicador_format'] = formatCodigo($pro['indicador'],[2,2,3,2]);
+                $pro['saldo'] = $saldo;
+                $pro['saldo_format'] = formatNum($pro['saldo']);
+                $pro['meta'] = $strMeta;
+                $pro['nombre_meta'] = getPlanNombreMeta([
+                    "bpin"=>$strBpin,
+                    "meta"=>$strMeta,
+                    "indicador"=>$strIndicador,
+                    "vigencia"=>$vigencia
+                ]);
+            }
+
+            $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
+            $totalPages = $totalPages == 0 ? 1 : $totalPages;
+
+            $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));
+            if ($startPage + CANT_BTNS - 1 > $totalPages) {
+                $startPage = max(1, $totalPages - CANT_BTNS + 1);
+            }
+            $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
+
+            $arrSectores = $con->select_all('SELECT DISTINCT codigo, nombre FROM ccpetsectores');
+            $arrProgramas = $con->select_all("SELECT DISTINCT codigo, nombre FROM ccpetprogramas WHERE SUBSTR(codigo,1,2) = '$strSector'");
+            $arrProductos = $con->select_all("SELECT DISTINCT cod_producto as codigo, producto as nombre FROM ccpetproductos WHERE SUBSTR(cod_producto,1,4) = '$strPrograma'");
+
+            $arrResponse = array(
+                "data"=>$request,
+                "start_page"=>$startPage,
+                "limit_page"=>$limitPages,
+                "total_pages"=>$totalPages,
+                "sectores"=>$arrSectores,
+                "programas"=>$arrProgramas,
+                "productos"=>$arrProductos
+            );
             return $arrResponse;
         }
     }
