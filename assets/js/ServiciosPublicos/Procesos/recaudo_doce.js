@@ -107,7 +107,7 @@ const app = ({
                 Swal.fire("Error", "La cuenta de banco es obligatoria", "error");
                 return false;
             }
-
+            const vue = this;
             const result = await mostrarConfirmacion("guardar", "guardar");
 
             if (result.isConfirmed) {
