@@ -287,7 +287,8 @@ var app = new Vue({
 			this.changeDiferencia();
 		},
 		changeDiferencia: function () {
-			this.txtDiferencia = this.txtSaldoExtracto - this.txtSaldoExtractoCalculo;
+            //redondear a dos decimales
+			this.txtDiferencia = parseFloat((this.txtSaldoExtracto - this.txtSaldoExtractoCalculo).toFixed(2));
 		},
 		selectItem: function ({ ...item }) {
 			this.objCuenta = item;
