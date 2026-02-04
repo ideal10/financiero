@@ -267,7 +267,10 @@
                             $_POST['dcoding'][$cont]=$row[15];
                             $_POST['banco']=$row[3];
                             $_POST['dnbanco']=buscatercero($row[4]);
-                            $_POST['dncoding'][$cont]=buscaingreso($row[15]);
+                            $sqlNomCod = "SELECT nombre FROM tesomediopago WHERE id = '$row[15]' AND estado = 'S'";
+                            $resNomCod = mysqli_query($linkbd, $sqlNomCod);
+                            $rowNomCod = mysqli_fetch_row($resNomCod);
+                            $_POST['dncoding'][$cont]=$rowNomCod[0];
                             $_POST['tercero']=$row[7];
                             $_POST['ntercero']=buscatercero($row[7]);
                             $_POST['concepto']=$row[5];
@@ -752,8 +755,20 @@
 
                             for($x=0;$x<count($_POST['dcoding']);$x++)
                             {
+                                $selectCuenta = "SELECT cuentacontable FROM tesomediopago WHERE id = '".$_POST['dcoding'][$x]."' AND estado = 'S' LIMIT 1";
+                                $resCuenta = mysqli_query($linkbd, $selectCuenta);
+                                $rowCuenta = mysqli_fetch_row($resCuenta);
+                                $valorcred=$_POST['dvalores'][$x];
+                                $valordeb=0;
+                                $sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('46 $consec','".$rowCuenta[0]."','".$_POST['tercero']."','".$_POST['cc']."','Recaudo Transferencia".strtoupper($_POST['dncoding'][$x])."','',".$valordeb.",".$valorcred.",'1','".$_POST['vigencia']."')";
+                                mysqli_query($linkbd, $sqlr);
+                                $valordeb=$_POST['dvalores'][$x];
+                                $valorcred=0;
+                                $sqlr="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('46 $consec','".$_POST['banco']."','".$_POST['tercero']."','".$_POST['cc']."','Recaudo Transferencia".strtoupper($_POST['dncoding'][$x])."','',".$valordeb.",".$valorcred.",'1','".$_POST['vigencia']."')";
+                                mysqli_query($linkbd, $sqlr);
+
                                 //***** BUSQUEDA INGRESO ********
-                                $sqlri="Select * from tesoingresos_det where codigo='".$_POST['dcoding'][$x]."'  and vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det where codigo='".$_POST['dcoding'][$x]."')";
+                                /* $sqlri="Select * from tesoingresos_det where codigo='".$_POST['dcoding'][$x]."'  and vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det where codigo='".$_POST['dcoding'][$x]."')";
                                 $resi=mysqli_query($linkbd, $sqlri);
                                 while($rowi=mysqli_fetch_row($resi))
                                 {
@@ -828,8 +843,8 @@
                                                 mysqli_query($linkbd, $sqlr);
                                             }
                                         }
-                                    }
-                                }
+                                    } 
+                                }*/
                             }
                             $sqlr = "DELETE FROM pptoingtranpptosgr WHERE idrecibo = '$consec' AND vigencia='$_POST[vigencia]'";
                             mysqli_query($linkbd, $sqlr);
