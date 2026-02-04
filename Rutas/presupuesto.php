@@ -13,13 +13,13 @@
     $router->setRoute("presupuesto/procesos/cdp/nomina/buscar/","Presupuesto/Procesos/Cdp/CdpNomina/CdpNomina/buscar");
     $router->setRoute("presupuesto/procesos/cdp/nomina/ver/","Presupuesto/Procesos/Cdp/CdpNomina/CdpNomina/ver");
 
-    //Captura presupuesto inicial ingresos
+    //Rp
+    $router->setRoute("presupuesto/procesos/registro-presupuestal/menu/","Presupuesto/Procesos/RegistroPresupuestal/menu");
+    $router->setRoute("presupuesto/procesos/registro-presupuestal/nomina-crear/","Presupuesto/Procesos/RegistroPresupuestal/crearNomina");
+
+    //Captura presupuesto inicial
     $router->setRoute("presupuesto/procesos/captura-presupuesto-inicial-ingresos/buscar/","Presupuesto/Procesos/IngresosInicial/buscar");
-
-    //Captura presupuesto inicial gastos
     $router->setRoute("presupuesto/procesos/captura-presupuesto-inicial-gastos/buscar/","Presupuesto/Procesos/GastosInicial/buscar");
-
-    //Captura presupuesto inicial inversión
     $router->setRoute("presupuesto/procesos/captura-presupuesto-inicial-inversion/buscar/","Presupuesto/Procesos/InversionInicial/buscar");
 
     /* Herramientas */
