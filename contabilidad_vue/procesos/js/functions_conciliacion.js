@@ -92,7 +92,7 @@ var app = new Vue({
 							fecha_final: app.txtFechaFinal,
 							extracto_calculado: app.txtSaldoExtractoCalculo,
 							extracto_banco: app.txtSaldoExtracto,
-							diferencia: app.txtDiferencia,
+							diferencia: parseFloat(app.txtDiferencia).toFixed(2),
 							cuenta: app.objCuenta.codigo,
 							data: app.arrData
 						});
@@ -133,7 +133,7 @@ var app = new Vue({
 				data: this.arrData,
 				extracto_calculado: this.txtSaldoExtractoCalculo,
 				extracto_banco: this.txtSaldoExtracto,
-				diferencia: this.txtDiferencia,
+				diferencia: parseFloat(this.txtDiferencia).toFixed(2),
 				cuenta: this.objCuenta.codigo,
 				nombre: this.objCuenta.nombre,
 				saldo_inicial: this.txtSaldoInicial,
@@ -199,7 +199,7 @@ var app = new Vue({
 			const objData = await response.json();
 			this.isLoading = false;
 			if (objData.status) {
-				this.txtDiferencia = objData.data.diferencia;
+				this.txtDiferencia = parseFloat(objData.data.diferencia).toFixed(2);
 				this.txtSaldoExtracto = objData.data.saldo_extracto;
 				this.txtSaldoInicial = objData.data.saldo_inicial;
 				this.txtSaldoFinal = objData.data.saldo_final;
