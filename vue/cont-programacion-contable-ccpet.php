@@ -19,7 +19,15 @@ if($action == 'show'){
     $vigencia = $_GET['vigencia'];
     $unidadEjecutora = $_GET['unidadEjecutora'];
     $medioPago = $_GET['medioPago'];
-    $sql = "SELECT codigo, nombre, tipo FROM cuentasccpet WHERE version='$maxVersion' AND municipio=1 ORDER BY id ASC";
+    $sql = "SELECT
+                    IF(codigo_auxiliar IS NULL OR codigo_auxiliar = '', codigo, CONCAT(codigo, '-', codigo_auxiliar)) AS codigo, 
+                    IF(codigo_auxiliar IS NULL OR codigo_auxiliar = '', nombre, CONCAT(nombre, '-', nombre_auxiliar)) AS nombre, 
+                    tipo 
+                FROM cuentasccpet 
+                WHERE 
+                    version='$maxVersion' 
+                ORDER BY id ASC";
+    //$sql = "SELECT codigo, nombre, tipo FROM cuentasccpet WHERE version='$maxVersion' AND municipio=1 ORDER BY id ASC";
     $res = mysqli_query($linkbd,$sql);
     $gastos = array();
     $valorPorCuenta = array();
