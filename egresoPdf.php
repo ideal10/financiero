@@ -556,6 +556,11 @@
 
     $pdf->ln();
 
+    $sqlr="SELECT formato_rubro FROM configbasica WHERE estado='S'";
+    $resultr=mysqli_query($linkbd,$sqlr);
+    $rowr=mysqli_fetch_assoc($resultr);
+    $formato_rubro=$rowr["formato_rubro"];
+
     foreach ($data as $key => $d) {
         if ($d["codIndicador"] == "") {
             $armadoNumero = "$d[cuenta]-$d[codFuente]";
