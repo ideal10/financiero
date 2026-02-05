@@ -74,32 +74,38 @@
             }
             return $arrData;
         }
+
         public function selectBancos(){
             $sql = "SELECT codigo, nombre FROM hum_bancosfun WHERE estado='S' ORDER BY CONVERT(codigo, SIGNED INTEGER)";
             $request = $this->select_all($sql);
             return $request;
         }
+
         public function selectPeriodos(){
             $sql = "SELECT id_periodo as codigo,nombre,dias FROM humperiodos ORDER BY id_periodo";
             $request = $this->select_all($sql);
             return $request;
         }
+
         public function selectUnidades(){
             $sql = "SELECT id_cc as codigo, nombre FROM pptouniejecu WHERE estado = 'S' ORDER BY id_cc ASC";
             $request = $this->select_all($sql);
             return $request;
         }
+
         public function selecSecciones(){
             $sql = "SELECT id_seccion_presupuestal as codigo, nombre,id_unidad_ejecutora as unidad FROM pptoseccion_presupuestal";
             $request = $this->select_all($sql);
             return $request;
         }
+
         public function selectRiesgos(){
             $sql = "SELECT id as codigo, tarifa, detalle as nombre FROM hum_nivelesarl WHERE estado = 'S' ORDER BY id";
             $request = $this->select_all($sql);
             array_unshift($request,array("codigo"=>0,"tarifa"=>0,"nombre"=>"No aplica"));
             return $request;
         }
+
         public function selectCentros(){
             $sql = "SELECT T1.id_cc as codigo, T1.nombre,T3.id_seccion_presupuestal as seccion
             FROM centrocosto AS T1
@@ -109,6 +115,7 @@
             $request = $this->select_all($sql);
             return $request;
         }
+
         public function selectEdit(int $intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;
             $sql = "SELECT
@@ -186,6 +193,7 @@
             }
             return $request;
         }
+
         public function selectTempFuncionarios(){
 
             $arrCargos = $this->selectCargos();
@@ -286,6 +294,7 @@
                 }
             }
         }
+
         public function selectTempCampoFuncionario($campo,$id){
             $sql = "SELECT COALESCE(h.descripcion, '') AS descripcion
                     FROM hum_funcionarios AS h
@@ -302,6 +311,7 @@
             $request = $this->select($sql);
             return $request['descripcion'];
         }
+
         public function insertContrato(string $strTercero, int $intTipoContrato, int $intPeriodoId, string $strFechaInicio, string $strFechaFinal,
             string $strBancoId, string $strCuentaBanco, int $intCargoId, string $strJornada, string $strContrato, int $intAutomatico,array $requisitos){
 
@@ -356,7 +366,7 @@
             return $return;
         }
         public function insertPtto(int $intConsecutivo,string $strVinculacion,string $strPttoSalarios,string $strPttoPagos,string $intUnidad,string $intSeccion,
-        string $strCentro,string $strPttoPara,string $strFuente,string $intIdbpin,string $strIndicador,array $arrFormaPago){
+        string $strCentro,string $strPttoPara,string $strFuente,string $intIdbpin,string $strIndicador,array $arrFormaPago,string $strMeta){
             $this->intConsecutivo = $intConsecutivo;
             $this->strVinculacion = $strVinculacion;
             $this->strPttoSalarios = $strPttoSalarios;
@@ -368,7 +378,8 @@
             $this->strFuente = $strFuente;
             $this->intIdbpin = $intIdbpin;
             $this->strIndicador = $strIndicador;
-            $sql = "INSERT INTO hum_contratos_ptto(contrato_id,vinculacion,ptto_salario,ptto_pago,unidad_id,seccion_id,cc_id,ptto_para,fuente,id_bpin,indicador) VALUES(?,?,?,?,?,?,?,?,?,?,?)";
+            $sql = "INSERT INTO hum_contratos_ptto(contrato_id,vinculacion,ptto_salario,ptto_pago,unidad_id,seccion_id,cc_id,ptto_para,fuente,id_bpin,indicador,meta) 
+            VALUES(?,?,?,?,?,?,?,?,?,?,?,?)";
             $request = $this->insert($sql,[
                 $this->intConsecutivo,
                 $this->strVinculacion,
@@ -380,7 +391,8 @@
                 $this->strPttoPara,
                 $this->strFuente,
                 $this->intIdbpin,
-                $this->strIndicador
+                $this->strIndicador,
+                $strMeta
             ]);
             $this->update("UPDATE hum_contratos_ptto_pagos SET estado = ? WHERE contrato_id = $this->intConsecutivo",['N']);
             foreach ($arrFormaPago as $data) {
@@ -389,6 +401,7 @@
             }
             return $request;
         }
+
         public function insertSeguridad(int $intConsecutivo,string $strTerceroEps,string $strTerceroArl,string $strTerceroAfp,string $strTerceroFondo,string $strFechaEps,string $strFechaArl,string $strFechaAfp,
         string $strFechaFondo,string $intCesantias,int $intRiesgo,float $floatSalud,float $floatPension){
             $this->intConsecutivo = $intConsecutivo;
@@ -423,6 +436,7 @@
             ]);
             return $request;
         }
+
         public function updateContrato(int $intConsecutivo,string $strTercero, int $intAutomatico, array $requisitos,int $intCargoId){
             $this->intConsecutivo = $intConsecutivo;
             $this->strTercero = $strTercero;
@@ -452,6 +466,7 @@
             }
             return $request;
         }
+
         public function insertRuta($id,$ruta){
             $sql = "INSERT INTO hum_contratos_anexos(tipo,documento_id,ruta) VALUES(?,?,?)";
             $this->intConsecutivo = $id;
@@ -459,6 +474,7 @@
             $request = $this->insert($sql,["CONTRATO",$this->intConsecutivo,$this->strRuta]);
             return $request;
         }
+
         public function updateRuta($id,$ruta){
             $this->intConsecutivo = $id;
             $this->strRuta = $ruta;

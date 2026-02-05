@@ -1,7 +1,7 @@
 <?php 
     headerAdmin($data);
     getModal("modalTerceros");
-    getModal("modalRubros");
+    getModal("Presupuesto/modalRubros");
     getModal("modalCargos");
     getModal("modalFuentes");
 ?>
@@ -264,7 +264,7 @@
                     <div class="d-flex w-50">
                         <div class="form-control" >
                             <label class="form-label m-0" for="">Sector<span class="text-danger fw-bolder">*</span></label>
-                            <input type="text" class="text-center colordobleclik" v-model="objProyecto.sector" @dblclick="isModalRubro = true;getSearch(1,'rubros');" readonly>
+                            <input type="text" class="text-center colordobleclik cursor-pointer" v-model="objProyecto.sector" @dblclick="isModalRubro = true;getSearch(1,'rubros');" readonly>
                         </div>
                         <div class="form-control" >
                             <label class="form-label m-0" for="">Programa<span class="text-danger fw-bolder">*</span></label>
@@ -279,6 +279,10 @@
                         <div class="form-control" >
                             <label class="form-label m-0" for="">Indicador<span class="text-danger fw-bolder">*</span></label>
                             <input type="text" class="text-center" v-model="objProyecto.indicador"  readonly>
+                        </div>
+                        <div class="form-control" >
+                            <label class="form-label m-0" for="">Meta</label>
+                            <input type="text" class="text-center" v-model="objProyecto.meta"  readonly>
                         </div>
                         <div class="form-control" >
                             <label class="form-label m-0" for="">BPIN<span class="text-danger fw-bolder">*</span></label>

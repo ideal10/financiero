@@ -8,6 +8,7 @@
                 die();
             }
         }
+
         public function buscar(){
             if(checkPermiso("r","gestion-humana/procesos/contratos/menu")){
                 $data['botones'] = [
@@ -25,6 +26,7 @@
                 die();
             }
         }
+
         public function crear(){
             if(checkPermiso("w","gestion-humana/procesos/contratos/menu")){
                 $data['botones'] = [
@@ -43,6 +45,7 @@
                 die();
             }
         }
+
         public function ver($params){
             if(checkPermiso("r","gestion-humana/procesos/contratos/menu")){
                 $intId = $params;
@@ -64,6 +67,7 @@
                 die();
             }
         }
+
         public function pdf(){
             if(checkPermiso("r","gestion-humana/procesos/contratos/menu")){
                 $data['titulo_pagina'] = "CONTRATO LABORAL";
@@ -76,6 +80,7 @@
                 die();
             }
         }
+
         public function initialData(){
             if(checkPermiso("r","gestion-humana/procesos/contratos/menu")){
                 $arrResponse = array(
@@ -89,6 +94,7 @@
             }
             die();
         }
+
         public function save(){
             if(checkPermiso("r","gestion-humana/procesos/contratos/menu")){
                 if($_POST){
@@ -127,6 +133,7 @@
                             $intUnidad = strClean($_POST['unidad']);
                             $intSeccion = strClean($_POST['seccion']);
                             $intIdbpin = strClean($_POST['id_bpin']);
+                            $strMeta = strClean($_POST['meta']);
                             $strIndicador = strClean($_POST['indicador']);
                             $strFuente = strClean($_POST['fuente']);
                             $strCentro = strClean($_POST['centro']);
@@ -175,7 +182,7 @@
     
                             if($request > 0){
                                 $request_ptto = $this->model->insertPtto($id,$strVinculacion,$strPttoSalarios,$strPttoPagos,
-                                $intUnidad,$intSeccion,$strCentro,$strPttoPara,$strFuente,$intIdbpin,$strIndicador,$arrFormaPago);
+                                $intUnidad,$intSeccion,$strCentro,$strPttoPara,$strFuente,$intIdbpin,$strIndicador,$arrFormaPago,$strMeta);
                                 if($request_ptto > 0){
                                     $request_seguridad = $this->model->insertSeguridad($id,$strTerceroEps,$strTerceroArl,$strTerceroAfp,$strTerceroFondo,
                                         $strFechaEps,$strFechaArl,$strFechaAfp, $strFechaFondo,$intCesantias,$intRiesgo,$floatSalud,$floatPension);
@@ -211,6 +218,7 @@
             }
             die();
         }
+
         public function getEdit(){
             if(checkPermiso("r","gestion-humana/procesos/contratos/menu")){
                 if($_POST){
@@ -295,6 +303,7 @@
             }
             die();
         }
+
         public function getSearch(){
             if(checkPermiso("r","gestion-humana/procesos/contratos/menu")){
                 if($_POST){
@@ -316,7 +325,7 @@
                     }else if($strTipo == "cargos"){
                         $request = getPaginacionCargos($intPaginas,$intPaginaNow,$strBuscar);
                     }else if($strTipo == "rubros"){
-                        $request = getPaginacionRubros($intPaginas,$intPaginaNow,$strBuscar,$strSector,$strPrograma,$strProducto,$strIndicador);
+                        $request = HelperPaginacion::rubros($intPaginas,$intPaginaNow,$strBuscar,$strSector,$strPrograma,$strProducto,$strIndicador);
                     }else if($strTipo == "fuentes"){
                         $request = getPaginacionFuentes($intPaginas,$intPaginaNow,$strBuscar);
                     }

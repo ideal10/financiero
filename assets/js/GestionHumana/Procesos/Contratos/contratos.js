@@ -107,7 +107,7 @@ var app = new Vue({
             objFondo:{codigo:"",nombre:"",cedulanit:""},
             objCargo:{codigo:"",nombre:"",valor:0,requisitos:""},
             objFuente:{codigo:"",nombre:""},
-            objProyecto:{id:"",sector:"",programa:"",producto:"",indicador:"",bpin:"",nombre:""},
+            objProyecto:{id:"",sector:"",programa:"",producto:"",indicador:"",meta:"",bpin:"",nombre:""},
             pdfContrato:"",
             intPageVal: "",
             txtConsecutivo:0,
@@ -118,6 +118,11 @@ var app = new Vue({
             txtResultados:0,
             isAutomatico:0,
             txtEstado:"",
+            objFiltros:{
+                sectores:[],
+                programas:[],
+                productos:[],
+            }
         }
     },
     mounted() {
@@ -218,6 +223,7 @@ var app = new Vue({
                     this.objProyecto.indicador = proyecto.indicador;
                     this.objProyecto.bpin = proyecto.codigo;
                     this.objProyecto.id = proyecto.id;
+                    this.objProyecto.meta = proyecto.meta;
                     this.objProyecto.nombre = proyecto.nombre;
                 }
 
@@ -260,6 +266,7 @@ var app = new Vue({
             }
             this.isLoading = false;
         },
+
         getSearch:async function (intPagina=1,tipoBusqueda="buscar",inputBusqueda = ""){
             let strBuscar = inputBusqueda != "" ? inputBusqueda : this.strBuscar;
             this.intPagina = intPagina;
@@ -285,6 +292,7 @@ var app = new Vue({
             this.intInicioPagina  = objData.start_page;
             this.intTotalBotones = objData.limit_page;
             this.intTotalPaginas = objData.total_pages;
+
             if(tipoBusqueda == "terceros" && inputBusqueda != ""){
                 if(this.arrData.length > 0){
                     let data = this.arrData[0];
@@ -312,30 +320,24 @@ var app = new Vue({
                     let data = this.arrData[0];
                     this.objFuente = data;
                 }else{this.objFuente = {nombre:"",codigo:""}}
-            }else if(tipoBusqueda == "rubros" && inputBusqueda != ""){
-                if(this.arrData.length > 0 ){
-                    let data = this.arrData[0];
-                    if(data.fuente!=""){
-                        this.objFuente.codigo = data.fuente;
-                        this.objFuente.nombre = data.nombre_fuente;
-                    }
-                    this.objProyecto.sector = data.sector;
-                    this.objProyecto.programa = data.programa;
-                    this.objProyecto.producto = data.producto;
-                    this.objProyecto.indicador = data.indicador;
-                    this.objProyecto.bpin = data.codigo;
-                    this.objProyecto.id = data.id;
-                    this.objProyecto.nombre = data.nombre;
+            }
+            if(tipoBusqueda == "rubros"){
+                this.objFiltros = {
+                    sectores:objData.sectores,
+                    programas:objData.programas,
+                    productos:objData.productos,
                 }
             }
             this.getBotones();
         },
+
         getBotones:function(){
             this.arrBotones = [];
             for (let i = this.intInicioPagina; i < this.intTotalBotones; i++) {
                 this.arrBotones.push(i);
             }
         },
+
         save:async function(){
             let arrDescuentosNomina = [];
             if(this.objTercero.codigo == ""){
@@ -347,14 +349,7 @@ var app = new Vue({
                 Swal.fire("Atención","Todos los campos de afectación presupuestal son obligatorios.","warning");
                 return false;
             }
-            /*
-            if(this.objAfp.codigo =="" || this.objArl.codigo=="" || this.objEps.codigo=="" || this.objFondo.codigo=="" || this.selectPagoCesantias==""
-                || this.selectRiesgo =="" || this.txtParaSaludFuncionario == "" || this.txtParaSaludFuncionario <= 0
-                || this.txtParaPensionFuncionario == "" || this.txtParaPensionFuncionario <= 0
-            ){
-                Swal.fire("Atención","Todos los campos de seguridad social son obligatorios.","warning");
-                return false;
-            }*/
+
             if(this.selectPttoSalario == "I"){
                 if(this.objProyecto.id ==""){
                     Swal.fire("Atención","Debe seleccionar el proyecto.","warning");
@@ -447,6 +442,7 @@ var app = new Vue({
                     formData.append("fuente",app.objFuente.codigo);
                     formData.append("id_bpin",app.objProyecto.id);
                     formData.append("indicador",app.objProyecto.indicador);
+                    formData.append("meta",app.objProyecto.meta);
                     formData.append("ptto_para",app.selectPttoPara);
                     formData.append("unidad",app.selectUnidad);
                     formData.append("seccion",app.selectSeccion);
@@ -482,6 +478,7 @@ var app = new Vue({
                 }
             });
         },
+
         selectTipoPtto:function(){
             if(this.selectPttoSalario == "F"){
                 this.selectPttoPara = "F";
@@ -493,6 +490,7 @@ var app = new Vue({
                 this.selectPttoSalario = "G";
             }
         },
+
         selectItem:function ({...data},type=""){
             if(type =="tercero"){
                 data.codigo = data.cedulanit;
@@ -530,6 +528,7 @@ var app = new Vue({
                 this.isModalFuente = false;
             }
         },
+
         addObligacion:function(type=1){
             if((type==2 && this.txtObligacionEmpleado == "") || (type==1 && this.txtObligacionEmpleador == "")){
                 Swal.fire("Atención","El campo no puede estar vacio.","warning");
@@ -540,6 +539,7 @@ var app = new Vue({
             this.txtObligacionEmpleador = type == 1 ? "" : this.txtObligacionEmpleador;
             this.txtObligacionEmpleado = type == 2 ? "" : this.txtObligacionEmpleado;
         },
+
         delItem:function(index,type=1){
             if(type==1){
                 this.arrObligaciones.splice(index,1);
@@ -549,6 +549,7 @@ var app = new Vue({
                 this.arrFormasPago.splice(index,1);
             }
         },
+
         addClausula:function(){
             if(this.txtClausula == ""){
                 Swal.fire("Atención","El campo no puede estar vacio.","warning");
@@ -561,6 +562,7 @@ var app = new Vue({
             this.txtClausula = "";
             this.txtParagrafo = "";
         },
+
         addFormaPago:function(){
             this.totalFormaPorcentaje = parseFloat(this.totalFormaPorcentaje);
             this.txtFormaPorcentaje = parseFloat(this.txtFormaPorcentaje);
@@ -595,9 +597,11 @@ var app = new Vue({
                 porcentaje:app.txtFormaPorcentaje,
             });
         },
+
         changeCuenta:function(){
             this.txtCuentaBancaria = JSON.parse(JSON.stringify([...this.objTercero.cuentas.filter(e=>e.codigo == app.selectBancos)][0].cuenta));
         },
+
         exportData:function(){
             if(this.selectContrato == 2){
                 if(this.txtFechaTerminacion == ""){
@@ -673,12 +677,15 @@ var app = new Vue({
             form.submit();
             document.body.removeChild(form);
         },
+
         uploadFile:function(element){
             this.pdfContrato = element.event.target.files[0];
         },
+
         formatNum: function(valor){
             return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
         },
+
         showTab:function(tab){
             let tabs = this.$refs.rTabs.children;
             let tabsContent = this.$refs.rTabsContent.children;
@@ -689,6 +696,7 @@ var app = new Vue({
             tabs[tab-1].classList.add("active");
             tabsContent[tab-1].classList.add("active")
         },
+
         formatAMPM:function(date) {
             const arrDate = date.split(":");
             let hours = parseInt(arrDate[0]);
@@ -700,6 +708,7 @@ var app = new Vue({
             let strTime = hours + ':' + minutes + ' ' + ampm;
             return strTime;
         },
+
         nextItem:function(type){
             let id = this.txtConsecutivo;
             let index = this.arrConsecutivos.findIndex(function(e){return e.id == id});

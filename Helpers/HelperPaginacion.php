@@ -424,7 +424,7 @@
             return $arrResponse;
         }
 
-        public static function rubros(string $intPaginas,string $intPaginaNow,string $strBuscar,string $strSector,string $strPrograma,string $strProducto,$strIndicador="",$strFuente="",$isSaldo=false){
+        public static function rubros(string $intPaginas,string $intPaginaNow,string $strBuscar,string $strSector,string $strPrograma,string $strProducto,$strIndicador="",$strFuente="",$strMeta="",$isSaldo=false){
             $limit ="";
             $intInicio = ($intPaginaNow-1)*$intPaginas;
             if($intPaginas != 0){
