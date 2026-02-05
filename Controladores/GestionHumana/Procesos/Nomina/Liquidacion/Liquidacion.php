@@ -128,6 +128,7 @@
                 die();
             }
         }
+
         public function ver($params){
             if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
                 $intId = intval($params);
@@ -159,6 +160,7 @@
                 die();
             }
         }
+
         public function excel(){
             if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
                 $intTipo = intval($_POST['tipo']);
@@ -177,6 +179,7 @@
                 die();
             }
         }
+
         public function getData(){
             if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
                 if($_POST){
@@ -192,41 +195,46 @@
             }
             die();
         }
+
         public function save(){
             if(checkPermiso("w","gestion-humana/procesos/nomina/menu")){
                 $arrData = json_decode($_POST['data'],true);
                 $arrNovedad = json_decode($_POST['novedad'],true);
                 $arrLiquidaciones = json_decode($_POST['liquidaciones'],true);
+                
                 if( empty($arrData)){
                     $arrResponse = array("status"=>false,"msg"=>"Error de datos");
                 }else{
-                    $intConsecutivo = intval($_POST['consecutivo']);
-                    $strFecha = strClean($_POST['fecha']);
-                    $intMes = intval($arrNovedad['mes']);
-                    $intVigencia = intval($arrNovedad['vigencia']);
-                    $intRetroactivo = intval($_POST['retroactivo']);
-                    $strDescripcion ="";
-                    $intTipo = intval($_POST['tipo_pago']);
-                    $intIdNovedad = intval($arrNovedad['id']);
-                    $arrDescuentos = json_decode($_POST['descuentos'],true);
-                    $arrRetenciones = json_decode($_POST['retenciones'],true);
-                    $opcion = 2;
-                    if($intConsecutivo == 0 ){
-                        $opcion = 1;
-                        if($intTipo == 1){
-                            $strDescripcion = strClean($arrNovedad['descripcion']);
-                        }else if($intTipo == 2){
-                            $fecha = date_create($strFecha);
-                            $intVigencia = date_format($fecha,"Y");
-                            $intMes = date_format($fecha,"m");
-                            $intMes = substr($intMes,0,1) == 0 ? substr($intMes,1,1) : $intMes;
-                            $intIdNovedad = 0;
-                            $strDescripcion = "Planilla para pagos ".implode(",",array_column($arrLiquidaciones,"id"));
+                    try {
+                        $this->model->beginTransaction();
+                        $this->model->commit();
+                        $intConsecutivo = intval($_POST['consecutivo']);
+                        $strFecha = strClean($_POST['fecha']);
+                        $intMes = intval($arrNovedad['mes']);
+                        $intVigencia = intval($arrNovedad['vigencia']);
+                        $intRetroactivo = intval($_POST['retroactivo']);
+                        $strDescripcion ="";
+                        $intTipo = intval($_POST['tipo_pago']);
+                        $intIdNovedad = intval($arrNovedad['id']);
+                        $arrDescuentos = json_decode($_POST['descuentos'],true);
+                        $arrRetenciones = json_decode($_POST['retenciones'],true);
+                        $opcion = 2;
+                        if($intConsecutivo == 0 ){
+                            $opcion = 1;
+                            if($intTipo == 1){
+                                $strDescripcion = strClean($arrNovedad['descripcion']);
+                            }else if($intTipo == 2){
+                                $fecha = date_create($strFecha);
+                                $intVigencia = date_format($fecha,"Y");
+                                $intMes = date_format($fecha,"m");
+                                $intMes = substr($intMes,0,1) == 0 ? substr($intMes,1,1) : $intMes;
+                                $intIdNovedad = 0;
+                                $strDescripcion = "Planilla para pagos ".implode(",",array_column($arrLiquidaciones,"id"));
+                            }
+                            $strDescripcion = $intRetroactivo ? "Retroactivos - ".$strDescripcion : $strDescripcion;
+                            $request = $this->model->insertLiquidacion($strFecha,$intMes,$intVigencia,$intIdNovedad,$strDescripcion,$intRetroactivo,$intTipo,$arrLiquidaciones);
                         }
-                        $strDescripcion = $intRetroactivo ? "Retroactivos - ".$strDescripcion : $strDescripcion;
-                        $request = $this->model->insertLiquidacion($strFecha,$intMes,$intVigencia,$intIdNovedad,$strDescripcion,$intRetroactivo,$intTipo,$arrLiquidaciones);
-                    }
-                    if($request > 0 || $intConsecutivo > 0){
+
                         if($opcion == 1){
                             $this->model->insertLiquidacionDet($request,$arrData,$arrDescuentos,$arrRetenciones,$intTipo);
                             insertAuditoria("hum_auditoria","hum_funciones_id",4,"Crear",$request,"Liquidaciones de nomina","hum_funciones");
@@ -236,8 +244,14 @@
                             insertAuditoria("hum_auditoria","hum_funciones_id",4,"Editar",$intConsecutivo,"Liquidaciones de nomina","hum_funciones");
                             $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.");
                         } 
-                    }else{
-                        $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo.");
+
+                        if($request > 0 || $intConsecutivo > 0){
+                        }else{
+                            $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo.");
+                        }
+                    } catch (Exception $e) {
+                        $this->model->rollback();
+                        $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo.","error"=>$e->getMessage());
                     }
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -379,6 +393,7 @@
                                 "ptto_pago"=>$det['ptto_pago'],
                                 "ptto_para"=>$det['ptto_para'],
                                 "bpin"=>$det['bpin'],
+                                "meta"=>$det['meta'],
                                 "indicador"=>$det['indicador'],
                                 "fuente"=>$det['fuente'],
                                 "cesantias"=>$det['cesantias'],

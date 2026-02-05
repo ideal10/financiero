@@ -47,8 +47,8 @@
                     sena, icbf, instecnicos, esap, tipofondopension, basepara, basearp, arp, totalsalud,
                     totalpension, tipopago, idfuncionario,detalle,vinculacion,ptto_salario,ptto_pago,ptto_para,bpin,indicador_producto,fuente,cc,
                     cesantias,tercero_eps,tercero_arl,tercero_afp,tercero_fondo,seccion_presupuestal,tipo_contrato,valor_empleado,valor_resultado,
-                    valor_salud_empleado,valor_pension_empleado,valor_fondo)
-                    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+                    valor_salud_empleado,valor_pension_empleado,valor_fondo,meta)
+                    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
                     $arrInsert = [
                         $this->intConsecutivo,
                         $data['documento'],
@@ -100,6 +100,7 @@
                         $data['valor_salud_empleado'],
                         $data['valor_pension_empleado'],
                         $data['valor_fondo'],
+                        $data['meta'] != "" ? $data['meta'] : "",
                     ];
                     $this->insert($sql,$arrInsert);
                 }
@@ -147,8 +148,8 @@
                     sena, icbf, instecnicos, esap, tipofondopension, basepara, basearp, arp, totalsalud,
                     totalpension, tipopago, idfuncionario,detalle,vinculacion,ptto_salario,ptto_pago,ptto_para,bpin,indicador_producto,fuente,cc,
                     cesantias,tercero_eps,tercero_arl,tercero_afp,tercero_fondo,seccion_presupuestal,tipo_contrato,valor_empleado,valor_resultado,
-                    valor_salud_empleado,valor_pension_empleado,valor_fondo)
-                    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+                    valor_salud_empleado,valor_pension_empleado,valor_fondo,meta)
+                    VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
                     $this->insert($sql,[
                         
                         $this->intConsecutivo,
@@ -201,6 +202,7 @@
                         $data['valor_salud_empleado'],
                         $data['valor_pension_empleado'],
                         $data['fondo_empleado'],
+                        $data['meta'],
                     ]);
                 }
             }
@@ -352,6 +354,7 @@
                 det.tercero_fondo,
                 det.seccion_presupuestal as seccion,
                 det.tipo_contrato,
+                det.meta,
                 CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
                 THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
                 ELSE t.razonsocial END AS nombre
@@ -743,6 +746,7 @@
                     $novedad['vinculacion'] = $presupuesto['vinculacion'];
                     $novedad['bpin'] = $presupuesto['bpin'];
                     $novedad['indicador'] = $presupuesto['indicador'];
+                    $novedad['meta'] = $presupuesto['meta'];
                     $novedad['fuente'] = $presupuesto['fuente'];
                     $novedad['seccion'] = $presupuesto['seccion'];
                     $novedad['centro'] = $presupuesto['centro'];
