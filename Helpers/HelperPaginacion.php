@@ -433,47 +433,31 @@
 
             $vigencia = getVigenciaActual();
             $con = new Mysql();
-            $sql = "SELECT DISTINCT
+            $sql = "SELECT
             cp.id,
             cp.codigo,
             cp.vigencia as vigencia_proyecto,
             cp.nombre,
-            pro.indicador,
-            pro.sector,
-            pro.programa,
-            pro.producto,
-            sec.nombre as nombre_sector,
-            cpro.nombre as nombre_programa,
-            p.producto as nombre_producto,
+            cpp.indicador_producto as indicador,
             cpp.id_fuente as fuente,
-            secp.id_seccion_presupuestal as seccion,
-            secp.nombre as nombre_seccion,
+            cp.idunidadej as seccion,
             cpp.vigencia_gasto as vigencia,
-            cpp.medio_pago as pago
+            cpp.medio_pago as pago,
+            cpp.metas as meta
             FROM ccpproyectospresupuesto cp
             LEFT JOIN ccpproyectospresupuesto_presupuesto cpp ON cpp.codproyecto = cp.id
-            INNER JOIN ccpproyectospresupuesto_productos pro ON pro.codproyecto = cp.id
-            INNER JOIN ccpetsectores sec ON pro.sector = sec.codigo
-            INNER JOIN ccpetprogramas cpro ON cpro.codigo = pro.programa
-            INNER JOIN ccpetproductos p ON p.cod_producto = pro.producto AND pro.indicador = p.codigo_indicador
-            INNER JOIN pptoseccion_presupuestal secp ON secp.id_seccion_presupuestal = cp.idunidadej
-            WHERE cp.estado = 'S' AND cp.vigencia =$vigencia AND pro.sector LIKE '$strSector%'
-            AND pro.programa LIKE '$strPrograma%' AND pro.producto LIKE '$strProducto%'
-            AND pro.indicador LIKE '$strIndicador%' AND cpp.id_fuente LIKE '$strFuente%'
+            WHERE cp.estado = 'S' AND cp.vigencia =$vigencia AND cpp.indicador_producto LIKE '$strSector%'
+            AND cpp.indicador_producto LIKE '$strPrograma%' AND cpp.indicador_producto LIKE '$strProducto%'
+            AND cpp.indicador_producto LIKE '$strIndicador%' AND cpp.id_fuente LIKE '$strFuente%'
             AND (cp.codigo LIKE '$strBuscar%' OR cp.nombre LIKE '$strBuscar%')
             ORDER BY cpp.id $limit";
 
             $sqlTotal = "SELECT DISTINCT count(*) as total
             FROM ccpproyectospresupuesto cp
             LEFT JOIN ccpproyectospresupuesto_presupuesto cpp ON cpp.codproyecto = cp.id
-            INNER JOIN ccpproyectospresupuesto_productos pro ON pro.codproyecto = cp.id
-            INNER JOIN ccpetsectores sec ON pro.sector = sec.codigo
-            INNER JOIN ccpetprogramas cpro ON cpro.codigo = pro.programa
-            INNER JOIN ccpetproductos p ON p.cod_producto = pro.producto AND pro.indicador = p.codigo_indicador
-            INNER JOIN pptoseccion_presupuestal secp ON secp.id_seccion_presupuestal = cp.idunidadej
-            WHERE cp.estado = 'S' AND cp.vigencia =$vigencia AND pro.sector LIKE '$strSector%'
-            AND pro.programa LIKE '$strPrograma%' AND pro.producto LIKE '$strProducto%'
-            AND pro.indicador LIKE '$strIndicador%' AND cpp.id_fuente LIKE '$strFuente%'
+            WHERE cp.estado = 'S' AND cp.vigencia =$vigencia AND cpp.indicador_producto LIKE '$strSector%'
+            AND cpp.indicador_producto LIKE '$strPrograma%' AND cpp.indicador_producto LIKE '$strProducto%'
+            AND cpp.indicador_producto LIKE '$strIndicador%' AND cpp.id_fuente LIKE '$strFuente%'
             AND (cp.codigo LIKE '$strBuscar%' OR cp.nombre LIKE '$strBuscar%')";
 
             $request = $con->select_all($sql);

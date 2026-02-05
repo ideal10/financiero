@@ -522,6 +522,7 @@ var app = new Vue({
                 this.objProyecto.bpin = data.codigo;
                 this.objProyecto.id = data.id;
                 this.objProyecto.nombre = data.nombre;
+                this.objProyecto.meta = data.meta;
                 this.isModalRubro = false;
             }else if(type=="fuente"){
                 this.objFuente = data;
