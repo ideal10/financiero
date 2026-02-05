@@ -336,7 +336,7 @@
     $row_version = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_version));
     $version = $row_version["version"];
 
-    $sql_det = "SELECT cuentap AS cuenta, fuente AS codFuente, indicador_producto AS codIndicador, bpim AS bpin, meta, valor FROM tesoordenpago_det WHERE id_orden = $codObligacion";
+    $sql_det = "SELECT cuentap AS cuenta, fuente AS codFuente, indicador_producto AS codIndicador, bpim AS bpin, meta, valor, seccion_presupuestal, codigo_vigenciag, medio_pago FROM tesoordenpago_det WHERE id_orden = $codObligacion";
     $row_det = mysqli_fetch_all(mysqli_query($linkbd, $sql_det), MYSQLI_ASSOC);
     $data = $row_det;
     $nombres = [];
@@ -386,9 +386,9 @@
                 'nombre_fuente' => $nomFuente
             ];
             array_push($nombres, $temp); */
-            $nombres[$bpin] = $nomBpin;
-            $nombres[$inv['meta']] = $nombreMeta;
-            $nombres[$inv['codFuente']] = $nomFuente;
+            $nombres[$d['bpin']] = $nomBpin;
+            $nombres[$d['meta']] = $nombreMeta;
+            $nombres[$d['codFuente']] = $nomFuente;
 
         } else {
             $sql = "SELECT nombre FROM cuentasccpet WHERE codigo = '$d[cuenta]' AND version = $version";
@@ -404,8 +404,8 @@
                 'nombre_fuente' => $nomFuente
             ];
             array_push($nombres, $temp); */
-            $nombres[$fun["cuenta"]] = $nameCuenta;
-            $nombres[$fun['fuente']] = $nomFuente;
+            $nombres[$d['cuenta']] = $nameCuenta;
+            $nombres[$d['codFuente']] = $nomFuente;
         }
     }
 
@@ -575,7 +575,7 @@
         } else  if ($d["codIndicador"] != ""){
             $codIndicador = $d["codIndicador"];
             if($formato_rubro == 2){
-                $armadoNumero = "$codIndicador-$d[bpin]-$d[codFuente]-".substr($_POST['dseccion'][$key], 0, 2)."-".substr($_POST['dvigasto'][$key], 0, 1)."-".$_POST['dmediopago'][$key];
+                $armadoNumero = "$codIndicador-$d[bpin]-$d[codFuente]-$d[seccion_presupuestal]-$d[codigo_vigenciag]-$d[medio_pago]";
                 //$nombreRubro = $nombres[$key]['bpim'];
                 $nombreRubro = $nombres[$d['bpin']];
             }else{
