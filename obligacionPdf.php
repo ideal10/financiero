@@ -537,11 +537,15 @@
             $row_fuentes = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_fuentes));
             $nomFuente = $row_fuentes["nombre"];
 
-            $temp = [
+            /* $temp = [
                 'nombre_ccpet' => $nameCuenta,
                 'nombre_fuente' => $nomFuente
-            ];
-            array_push($nombres, $temp);
+            ]; */
+
+            $nombres[$fun["cuenta"]] = $nameCuenta;
+            $nombres[$fun['fuente']] = $nomFuente;
+
+            //array_push($nombres, $temp);
 
             $pdf->SetFont('helvetica','',8);
             $pdf->MultiCell(25,18,"$codTipoPresu - $nomTipoPresu","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
@@ -635,12 +639,16 @@
                 $nombreMeta = $requestMeta['nombre'];
             }
 
-            $temp = [
+            /* $temp = [
                 'nombre_bpin' => $nomBpin,
                 'nombre_meta' => $nombreMeta,
                 'nombre_fuente' => $nomFuente
             ];
-            array_push($nombres, $temp);
+            array_push($nombres, $temp); */
+
+            $nombres[$bpin] = $nomBpin;
+            $nombres[$inv['meta']] = $nombreMeta;
+            $nombres[$inv['codFuente']] = $nomFuente;
 
             $pdf->MultiCell(18,18,"$codSector - $nomSector","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(18,18,"$codPrograma - $nomPrograma","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
@@ -675,15 +683,15 @@
     foreach ($data as $key => $d) {
         if ($d["codIndicador"] == "") {
             $armadoNumero = "$d[cuenta]-$d[codFuente]";
-            $nombreCcpet = $nombres[$key]['nombre_ccpet'];
-            $nombreFuente = $nombres[$key]['nombre_fuente'];
+            $nombreCcpet = $nombres[$d['cuenta']];
+            $nombreFuente = $nombres[$d['codFuente']];
             $nombreRubro = "$nombreCcpet - $d[codFuente] $nombreFuente";
         } else  if ($d["codIndicador"] != ""){
             $codIndicador = $d["codIndicador"];
             if($formato_rubro == 2){
                 $armadoNumero = "$codIndicador-$d[bpin]-$d[codFuente]-".substr($_POST['dseccion'][$key], 0, 2)."-".substr($_POST['dvigasto'][$key], 0, 1)."-".$_POST['dmediopago'][$key];
                 //$nombreRubro = $nombres[$key]['bpim'];
-                $nombreRubro = $nombres[$key]['nombre_bpin'];
+                $nombreRubro = $nombres[$d['bpin']];
             }else{
                 
                 $sector = substr($codIndicador, 0, 2);
@@ -695,9 +703,9 @@
                 $producto = substr($codIndicador, 4, 3);
                 $indicador = substr($codIndicador, 7, 2);
             
-                $nombreBpin = $nombres[$key]['nombre_bpin'];
-                $nombreMeta = $nombres[$key]['nombre_meta'];
-                $nombreFuente = $nombres[$key]['nombre_fuente'];
+                $nombreBpin = $nombres[$d['bpin']];
+                $nombreMeta = $nombres[$d['meta']];
+                $nombreFuente = $nombres[$d['codFuente']];
 
                 $nombreRubro = "Proyecto: $nombreBpin - Meta: $nombreMeta - $d[codFuente] $nombreFuente";
                 
