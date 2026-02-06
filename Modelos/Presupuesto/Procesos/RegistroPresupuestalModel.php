@@ -36,7 +36,6 @@
             $cdp = $this->arrData['cdp'];
             $usuario = $_SESSION['info']['usuario'];
             $id = getConsecutivoVigencia("ccpetrp","consvigencia");
-            //$sql ="UPDATE hum_nom_cdp_rp SET rp=? WHERE cdp='$this->arrData[cdp]' AND vigencia='$this->intVigencia'";
             $sql = "SELECT * FROM hum_nom_cdp_rp WHERE cdp='$cdp' AND vigencia='$this->intVigencia'";
             $arrHumNomina = $this->select($sql);
             $this->delete("DELETE FROM hum_nom_cdp_rp WHERE cdp='$cdp' AND vigencia='$this->intVigencia'");
