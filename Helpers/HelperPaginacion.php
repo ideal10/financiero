@@ -393,7 +393,7 @@
 			WHERE cdprp.estado = 'S' AND sol.estado = 'S' AND hum.estado = 'S' 
             AND (hum.descripcion LIKE '$strBuscar%' OR cdprp.nomina LIKE '$strBuscar%') 
             AND NOT EXISTS(SELECT 1 FROM humnomina_aprobado ha WHERE ha.id_nom = cdprp.nomina AND ha.estado = 'S')
-            ORDER BY hum.id_nom DESC $limit";
+            GROUP BY cdprp.nomina,cdprp.cdp,cdprp.solicitud ORDER BY hum.id_nom DESC $limit";
 
             $sqlTotal = "SELECT count(*) as total
 			FROM hum_nom_cdp_rp cdprp
@@ -408,7 +408,8 @@
             ) AS rp ON rp.idcdp = cdprp.cdp AND rp.vigencia = cdprp.vigencia
 			WHERE cdprp.estado = 'S' AND sol.estado = 'S' AND hum.estado = 'S'
             AND (hum.descripcion LIKE '$strBuscar%' OR cdprp.nomina LIKE '$strBuscar%')
-            AND NOT EXISTS(SELECT 1 FROM humnomina_aprobado ha WHERE ha.id_nom = cdprp.nomina AND ha.estado = 'S')";
+            AND NOT EXISTS(SELECT 1 FROM humnomina_aprobado ha WHERE ha.id_nom = cdprp.nomina AND ha.estado = 'S')
+            GROUP BY cdprp.nomina,cdprp.cdp,cdprp.solicitud";
 
             $request = $con->select_all($sql);
             $totalRecords = $con->select($sqlTotal)['total'];
