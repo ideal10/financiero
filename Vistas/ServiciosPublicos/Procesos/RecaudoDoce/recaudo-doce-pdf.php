@@ -200,7 +200,7 @@ if ($dataRecaudo['medio_pago'] == 'banco') {
     FROM srvrecibo_caja AS recaudo 
     JOIN tesobancosctas AS banco
     ON recaudo.numero_cuenta = banco.cuenta
-    WHERE recaudo.id = $consecutivo";
+    WHERE recaudo.consecutivo = $consecutivo";
     $rowPago = $con->select($sqlPago);
 
     $cuentaBanco = $rowPago['ncuentaban'] . " - " . $rowPago['tipo'];
