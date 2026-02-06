@@ -81,8 +81,7 @@
             FROM ccpet_solicitudnomina_cdp_cab cab
             LEFT JOIN hum_nom_cdp_rp cdp ON cdp.nomina = cab.id_nom AND cdp.estado = 'S'
             WHERE cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' $strCodigo
-            $strLiquidacion
-            ORDER BY cab.consecutivo DESC $limit";
+            $strLiquidacion GROUP BY cab.id ORDER BY cab.consecutivo DESC $limit";
 
             $sqlTotal = "SELECT count(*) as total
             FROM ccpet_solicitudnomina_cdp_cab cab
