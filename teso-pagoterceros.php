@@ -747,7 +747,8 @@
 								$arreglo=mysqli_fetch_row($resultado);
 								if(substr($_POST['ddescuentos'][$x],2,$tm-2)=='34')
 								{
-									$sqlrete="SELECT SUM(valorretencion) FROM hum_retencionesfun WHERE tiporetencion='34' AND vigencia='$_POST[vigencias]' AND mes='$_POST[mes]' AND estadopago='N'";
+									//$sqlrete="SELECT SUM(valorretencion) FROM hum_retencionesfun WHERE tiporetencion='34' AND vigencia='$_POST[vigencias]' AND mes='$_POST[mes]' AND estadopago='N'";
+									$sqlrete = "SELECT SUM(ret.valor) FROM humnomina_det_desc AS ret INNER JOIN humnomina AS nom on ret.id_nom = nom.id_nom WHERE ret.tipo_descuento = 'RE' AND ret.tipo_retencion = '34' AND nom.vigencia = '$_POST[vigencias]' AND nom.mes = '$_POST[mes]' AND ret.estado = 'S'";
 									$resrete = mysqli_query($linkbd,$sqlrete);
 									$rowrete =mysqli_fetch_row($resrete);
 									$vpor=100;
