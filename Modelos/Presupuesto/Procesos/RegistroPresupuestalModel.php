@@ -33,8 +33,15 @@
 
         public function insertDatosDetalle(){
             $terceros = $this->arrData['detalle'];
+            $cdp = $this->arrData['cdp'];
             $usuario = $_SESSION['info']['usuario'];
             $id = getConsecutivoVigencia("ccpetrp","consvigencia");
+            $sql = "SELECT * FROM hum_nom_cdp_rp WHERE cdp='$cdp' AND vigencia='$this->intVigencia'";
+            $arrHumNomina = $this->select($sql);
+            $this->delete("DELETE FROM hum_nom_cdp_rp WHERE cdp='$cdp' AND vigencia='$this->intVigencia'");
+
+            $nomina = $arrHumNomina['nomina'];
+            $solicitud = $arrHumNomina['solicitud'];
             foreach ($terceros as $tercero) {
                 $detalle = $tercero['detalle'];
                 $sql = "INSERT INTO ccpetrp (vigencia, consvigencia, idcdp, estado, fecha, tercero, valor, saldo, 
@@ -43,7 +50,7 @@
                 $this->insert($sql,[
                     $this->intVigencia,
                     $id,
-                    $this->arrData['cdp'],
+                    $cdp,
                     "S",
                     $this->arrData['fecha'],
                     $tercero['codigo'],
@@ -87,7 +94,9 @@
                         $det['meta'],
                     ]);
                 }
-
+                
+                $sql = "INSERT INTO hum_nom_cdp_rp(nomina,rp,cdp,solicitud,vigencia,estado) VALUES(?,?,?,?,?,?)";
+                $this->insert($sql,[$nomina,$id,$cdp,$solicitud,$this->intVigencia,"S"]);
                 insertAuditoria("ccpet_auditoria","ccpet_funciones_id",8,"Crear",$sql,"Cdp","ccpet_funciones");
                 $id++;
             }

@@ -42,7 +42,7 @@ function getFacturasPendientePago($clienteId, $facturaInicial) {
  */
 function getServicios() {
     $con = new Mysql();
-    $sqlServicios = "SELECT id, nombre, unidad_medida FROM srvservicios WHERE estado = 'S'";
+    $sqlServicios = "SELECT id, nombre, unidad_medida, cc, seccion_presupuestal AS dependencia FROM srvservicios WHERE estado = 'S'";
     $resultServicios = $con->select_all($sqlServicios);
     return $resultServicios;
 }
@@ -219,6 +219,63 @@ function getAllTercerosPaginacion($campoBusqueda, $limitePagina, $paginaActual) 
     $totalPages = $totalPages == 0 ? 1 : $totalPages;
 
     return array("data"=>$row,"total"=>$totalPages);
+}
+
+function getAllClientesPaginacion($campoBusqueda, $limitePagina, $paginaActual) {
+    $con = new Mysql();
+    $limit = $filtroBusqueda = "";
+
+
+    $inicio = ($paginaActual - 1) * $limitePagina;
+
+    if (!empty($limitePagina)) {
+        $limit = "LIMIT $inicio, $limitePagina";
+    }
+
+    if (!empty($campoBusqueda)) {
+        $filtroBusqueda = " AND cliente.cod_usuario LIKE '%$campoBusqueda%' OR tercero.cedulanit LIKE '$campoBusqueda%' OR CONCAT_WS(' ', tercero.nombre1, tercero.nombre2, tercero.apellido1, tercero.apellido2, tercero.razonsocial) LIKE '%$campoBusqueda%'";
+    }
+
+    $sqlClientes = "
+        SELECT
+            cliente.id,
+            cliente.cod_usuario,
+            cliente.cod_catastral,
+            direccion.direccion,
+            CASE WHEN tercero.razonsocial IS NULL OR tercero.razonsocial = '' THEN CONCAT(tercero.nombre1,' ',tercero.nombre2,' ',tercero.apellido1,' ',tercero.apellido2) ELSE tercero.razonsocial END AS nombre_usuario,
+            tercero.cedulanit AS documento
+        FROM
+            srvclientes cliente
+        INNER JOIN
+            terceros tercero ON tercero.id_tercero = cliente.id_tercero
+        INNER JOIN 
+            srvdireccion_cliente direccion ON direccion.id_cliente = cliente.id
+        WHERE
+            cliente.estado = 'S'
+            $filtroBusqueda
+        ORDER BY cliente.id ASC
+        $limit
+    ";
+    $rowClientes = $con->select_all($sqlClientes);
+
+    $sqlTotal = "
+        SELECT
+            COUNT(*) AS total
+        FROM
+            srvclientes cliente
+        INNER JOIN
+            terceros tercero ON tercero.id_tercero = cliente.id_tercero
+        INNER JOIN 
+            srvdireccion_cliente direccion ON direccion.id_cliente = cliente.id
+        WHERE 
+            cliente.estado = 'S'
+            $filtroBusqueda
+    ";
+    $totalRegistros = $con->select($sqlTotal)["total"];
+    $totalPages = intval($totalRegistros > 0 ? ceil($totalRegistros/$limitePagina) : 0);
+    $totalPages = $totalPages == 0 ? 1 : $totalPages;
+
+    return array("data"=>$rowClientes,"total"=>$totalPages);
 }
 
 /**
