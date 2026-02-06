@@ -7,7 +7,6 @@
     session_start();
 
     class crearDepreciacion extends Mysql {
-        
         public function getData(){
             if(!empty($_SESSION)){
                 
@@ -21,8 +20,10 @@
 
         public function searchsActives() {
             if (!empty($_SESSION)) {
+                $raw = file_get_contents('php://input');
+	            $json = json_decode($raw, true);
                 $data = [];
-                $fechaDepreciar = $_POST["fechaDepreciar"]."-01";
+                $fechaDepreciar = $json["fechaDepreciar"]."-01";
                 $fechaComoEntero = strtotime($fechaDepreciar);
                 $vigencia = date("Y", $fechaComoEntero);
                 $mes = intval(date("m", $fechaComoEntero));
@@ -79,8 +80,10 @@
 
         public function calcularValores() {
             if (!empty($_SESSION)) {
+                $raw = file_get_contents('php://input');
+	            $json = json_decode($raw, true);
                 $data = [];
-                $activos = json_decode($_POST['activos'], true);
+                $activos = $json['activos'];
 
                 foreach ($activos as $key => $activo) {
                     $arrayTemp = [];
@@ -130,10 +133,12 @@
 
         public function save() {
             if (!empty($_SESSION)) {
-                $activos = json_decode($_POST['activos'], true);
-                $fechaDocumento = $_POST["fechaDocumento"];
-                $fechaDepreciacion = $_POST["fechaDepreciacion"]."-01";
-                $consecutivo = $_POST["consecutivo"];
+                $raw = file_get_contents('php://input');
+	            $json = json_decode($raw, true);
+                $activos = $json['activos'];
+                $fechaDocumento = $json["fechaDocumento"];
+                $fechaDepreciacion = $json["fechaDepreciacion"]."-01";
+                $consecutivo = $json["consecutivo"];
                 $fechaComoEntero = strtotime($fechaDepreciacion);
                 $vigencia = date("Y", $fechaComoEntero);
                 $mes = intval(date("m", $fechaComoEntero));
@@ -190,19 +195,25 @@
         }
     }
 
-    if($_POST){
+    // Validar si viene por POST o por Axios (JSON)
+	$raw = file_get_contents('php://input');
+	$json = json_decode($raw, true);
+
+    $accion = $json['action'];
+
+    if($accion){
         $obj = new crearDepreciacion();
 
-        if($_POST['action'] == "getData"){
+        if($accion == "getData"){
             $obj->getData();
         }
-        else if ($_POST["action"] == "searchActives") {
+        else if ($accion == "searchActives") {
             $obj->searchsActives();
         }
-        else if ($_POST["action"] == "calculaValores") {
+        else if ($accion == "calculaValores") {
             $obj->calcularValores();
         }
-        else if ($_POST["action"] == "save") {
+        else if ($accion == "save") {
             $obj->save();
         }
     }
