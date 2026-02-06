@@ -9,7 +9,7 @@ export default{
                     <svg xmlns="http://www.w3.org/2000/svg" stroke-width="30" stroke="#000000" class="fs-" height="18px" viewBox="0 -960 960 960" width="18px" fill="#1f1f1f"><path d="M480-344 240-584l56-56 184 184 184-184 56 56-240 240Z"/></svg>
                 </div>
                 <ul class="select-multiple-content" v-show="isShow">
-                    <input v-show="search=='true'" type="search" placeholder="buscar" v-model="strSearch">
+                    <input v-show="search=='true'" type="search" style="position:sticky;top:0" placeholder="buscar" v-model="strSearch">
                     <li>
                         <label :for="'selectMultiple'+tag+'All'" >
                             <input type="checkbox"  v-model="intCheckAll"  :id="'selectMultiple'+tag+'All'" @click="checkAll">
