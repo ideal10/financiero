@@ -10,8 +10,8 @@
             $request = $this->select($sql);
             if(empty($request)){
                 $sql = "INSERT INTO ccpethumvariables (codigo, nombre, pparafiscal, estado, provision, psalud, ppension, parl,
-                funcionamiento, funtemporal, inversion, invtemporal, gastoscomerc, gastoscomerctemporal)
-                VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+                funcionamiento, funtemporal, inversion, invtemporal, gastoscomerc, gastoscomerctemporal, servicios)
+                VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
                 $arrData = [
                     $arrData['consecutivo'],
                     $arrData['nombre'],
@@ -26,7 +26,8 @@
                     $arrData['cod_inversion'],
                     $arrData['cod_temp_inversion'],
                     $arrData['cod_comercio'],
-                    $arrData['cod_temp_comercio']
+                    $arrData['cod_temp_comercio'],
+                    $arrData['cod_servicios']
                 ];
                 $request = $this->insert($sql,$arrData);
                 if(count($arrVariables)>0){
@@ -48,7 +49,7 @@
             $request = $this->select($sql);
             if(empty($request)){
                 $sql = "UPDATE ccpethumvariables SET nombre=?, pparafiscal = ?, provision=?, psalud=?,
-                ppension=?, parl=?, funcionamiento=?, funtemporal=?, inversion=?, invtemporal=?, gastoscomerc=?, gastoscomerctemporal=?
+                ppension=?, parl=?, funcionamiento=?, funtemporal=?, inversion=?, invtemporal=?, gastoscomerc=?, gastoscomerctemporal=?, servicios=?
                 WHERE codigo='$intConsecutivo'";
                 $arrData = [
                     $arrData['nombre'],
@@ -62,7 +63,8 @@
                     $arrData['cod_inversion'],
                     $arrData['cod_temp_inversion'],
                     $arrData['cod_comercio'],
-                    $arrData['cod_temp_comercio']
+                    $arrData['cod_temp_comercio'],
+                    $arrData['cod_servicios']
                 ];
                 $request = $this->update($sql,$arrData);
                 if(count($arrVariables)>0){
@@ -111,8 +113,8 @@
             return $request;
         }
         public function selectConceptos(){
-            $sql = "SELECT * FROM conceptoscontables WHERE modulo='2'
-            AND (tipo= 'FT' OR tipo='IN' OR tipo='IT' OR tipo = 'CP' OR tipo ='CT' OR tipo = 'F') ORDER BY codigo";
+            //$sql = "SELECT * FROM conceptoscontables WHERE modulo='2' AND (tipo = 'FT' OR tipo = 'IN' OR tipo = 'IT' OR tipo = 'CP' OR tipo = 'CT' OR tipo = 'F' OR tipo = 'F2') ORDER BY codigo";
+            $sql = "SELECT * FROM conceptoscontables WHERE (modulo = '2' AND (tipo IN ('FT', 'IN', 'IT', 'CP', 'CT', 'F'))) OR (modulo = '3' AND tipo = 'F2') ORDER BY codigo";
             $request = $this->select_all($sql);
             $arrData = array(
                 "funcionamiento"=>array_values(array_filter($request,function($e){return $e['tipo']=="F";})),
@@ -120,7 +122,8 @@
                 "inversion"=>array_values(array_filter($request,function($e){return $e['tipo']=="IN";})),
                 "temp_inversion"=>array_values(array_filter($request,function($e){return $e['tipo']=="IT";})),
                 "comercio"=>array_values(array_filter($request,function($e){return $e['tipo']=="CP";})),
-                "temp_comercio"=>array_values(array_filter($request,function($e){return $e['tipo']=="CT";}))
+                "temp_comercio"=>array_values(array_filter($request,function($e){return $e['tipo']=="CT";})),
+                "servicios"=>array_values(array_filter($request,function($e){return $e['tipo']=="F2";}))
             );
             return $arrData;
         }
