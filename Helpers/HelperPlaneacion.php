@@ -86,5 +86,87 @@
             }
             return $request;
         }
+
+        public static function getSectoresBancoProyectos(){
+            $con = new Mysql();
+            $sql = "SELECT 
+            cab.sector as codigo,
+            se.nombre
+            FROM plan_banco_proyectos cab 
+            INNER JOIN plan_pdt pdt ON cab.pdt_id = pdt.id
+            INNER JOIN ccpetprogramas pro ON cab.programa = pro.codigo
+            INNER JOIN ccpetsectores se ON cab.sector = se.codigo
+            GROUP BY cab.sector ORDER BY cab.sector";
+            $request = $con->select_all($sql);
+            return $request;
+        }
+
+        public static function getProgramasBancoProyectos(){
+            $con = new Mysql();
+            $sql = "SELECT 
+            cab.sector,
+            cab.programa as codigo,
+            pro.nombre
+            FROM plan_banco_proyectos cab 
+            INNER JOIN plan_pdt pdt ON cab.pdt_id = pdt.id
+            INNER JOIN ccpetprogramas pro ON cab.programa = pro.codigo
+            $sector GROUP BY cab.programa ORDER BY cab.sector";
+            $request = $con->select_all($sql);
+            return $request;
+        }
+
+        public static function getProductosBancoProyectos($programa=""){
+            $con = new Mysql();
+            $sql = "SELECT 
+            cab.programa,
+            SUBSTR(det.indicador,1,7) as codigo,
+            cpro.producto as nombre
+            FROM plan_banco_proyectos cab 
+            INNER JOIN plan_banco_proyectos_det det ON det.banco_proyecto_id = cab.id
+            INNER JOIN plan_pdt pdt ON cab.pdt_id = pdt.id
+            INNER JOIN ccpetprogramas pro ON cab.programa = pro.codigo
+            INNER JOIN ccpetproductos cpro ON cpro.cod_producto = SUBSTR(det.indicador,1,7)
+            GROUP BY SUBSTR(det.indicador,1,7) ORDER BY cab.sector";
+            $request = $con->select_all($sql);
+            return $request;
+        }
+
+        public static function getIndicadoresBancoProyectos($producto=""){
+            $con = new Mysql();
+            $sql = "SELECT 
+            cpro.cod_producto as producto,
+            det.indicador as codigo,
+            cpro.indicador_producto as nombre
+            FROM plan_banco_proyectos cab 
+            INNER JOIN plan_banco_proyectos_det det ON det.banco_proyecto_id = cab.id
+            INNER JOIN plan_pdt pdt ON cab.pdt_id = pdt.id
+            INNER JOIN ccpetprogramas pro ON cab.programa = pro.codigo
+            INNER JOIN ccpetproductos cpro ON cpro.codigo_indicador = det.indicador
+            GROUP BY det.indicador ORDER BY cab.sector";
+            $request = $con->select_all($sql);
+            return $request;
+        }
+
+        public static function getMetasBancoProyectos($indicador=""){
+            $con = new Mysql();
+            $sql = "SELECT 
+            det.indicador,
+            cab.bpin,
+            det.meta as codigo
+            FROM plan_banco_proyectos cab 
+            INNER JOIN plan_banco_proyectos_det det ON det.banco_proyecto_id = cab.id
+            INNER JOIN plan_pdt pdt ON cab.pdt_id = pdt.id
+            GROUP BY det.meta ORDER BY det.indicador";
+            $request = $con->select_all($sql);
+            foreach ($request as &$det) {
+                $det['nombre'] = HelperPlaneacion::getNombreMeta([
+                    "indicador"=>$det['indicador'],
+                    "bpin"=>$det['bpin'],
+                    "meta"=>$det['codigo'],
+                ]);
+            }
+            unset($det);
+            return $request;
+        }
     }
 ?>

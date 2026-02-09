@@ -30,6 +30,16 @@ const app = {
             selectTipos:[],
             selectCuentas:[],
             selectClasificadores:[],
+            selectSectores:[],
+            selectProgramas:[],
+            selectProductos:[],
+            selectIndicadores:[],
+            selectMetas:[],
+            arrSectores:[],
+            arrProgramas:[],
+            arrProductos:[],
+            arrIndicadores:[],
+            arrMetas:[],
             arrClasificadores:[],
             arrSecciones:[],
             arrTipos:[],
@@ -62,12 +72,19 @@ const app = {
             this.arrData = objData;
         },
         getDatos:async function(){
+            this.isLoading = true;
             const response = await fetch(base_url+"/Presupuesto/Reportes/Ejecuciones/EjecucionGastosPtto/getDatos");
             const objData = await response.json();
+            this.isLoading = false;
             this.arrDependencias = objData.dependencias;
             this.arrTipos = objData.tipos;
             this.arrFuentes = objData.fuentes;
             this.arrSecciones = objData.secciones;
+            this.arrSectores = objData.sectores;
+            this.arrProgramas = objData.programas;
+            this.arrProductos = objData.productos;
+            this.arrIndicadores = objData.indicadores;
+            this.arrMetas = objData.metas;
             this.arrClasificadores = objData.clasificadores;
             this.selectSecciones = [this.arrSecciones[0].codigo];
             this.selectDependencias = [this.filterDependencias[0].codigo];
@@ -91,6 +108,12 @@ const app = {
             let arrTiposOpciones = this.selectTipos.map(function(e){return `'${e.split("-")[0]}'`})
             let arrFuentesOpciones = this.selectFuentes.map(function(e){return `'${e.split("-")[0]}'`})
             let arrVigenciasOpciones = this.selectVigencias.map(function(e){return `'${e.split("-")[0]}'`})
+            let arrSectoresOpciones = this.selectSectores.map(function(e){return `'${e.split("-")[0]}'`})
+            let arrProgramasOpciones = this.selectProgramas.map(function(e){return `'${e.split("-")[0]}'`})
+            let arrProductosOpciones = this.selectProductos.map(function(e){return `'${e.split("-")[0]}'`})
+            let arrIndicadoresOpciones = this.selectIndicadores.map(function(e){return `'${e.split("-")[0]}'`})
+            let arrMetasOpciones = this.selectMetas.map(function(e){return `'${e.split("-")[0]}'`})
+
             const formData = new FormData()
             formData.append("secciones",JSON.stringify(arrSeccionesOpciones))
             formData.append("dependencias",JSON.stringify(arrDependenciasOpciones))
@@ -98,6 +121,11 @@ const app = {
             formData.append("vigencias",JSON.stringify(arrVigenciasOpciones))
             formData.append("fuentes",JSON.stringify(arrFuentesOpciones))
             formData.append("clasificadores",JSON.stringify(this.selectClasificadores));
+            formData.append("sectores",JSON.stringify(arrSectoresOpciones));
+            formData.append("programas",JSON.stringify(arrProgramasOpciones));
+            formData.append("productos",JSON.stringify(arrProductosOpciones));
+            formData.append("indicadores",JSON.stringify(arrIndicadoresOpciones));
+            formData.append("metas",JSON.stringify(arrMetasOpciones));
             formData.append("fecha_inicial",this.strFechaInicial)
             formData.append("fecha_final",this.strFechaFinal)
             formData.append("cuenta_inicial",this.strCuentaInicial)
@@ -185,11 +213,82 @@ const app = {
             form.submit();
             document.body.removeChild(form);
         },
+
+        cleanFiltroInversion:function(tipo="sector"){
+            if(tipo=="sector"){
+                this.selectProgramas = [];
+                this.selectProductos = [];
+                this.selectIndicadores = [];
+                this.selectMetas=[];
+            }else if(tipo=="programas"){
+                this.selectProductos = [];
+                this.selectIndicadores = [];
+                this.selectMetas=[];
+            }else if(tipo=="productos"){
+                this.selectIndicadores = [];
+                this.selectMetas=[];
+            }else if(tipo=="indicadores"){
+                this.selectMetas=[];
+            }
+        }
     },
     computed:{
+        flagInversion:function(){
+            return this.selectTipos.includes("2.3");
+        },
+
+        filterProgramas:function(){
+            const selected = this.selectSectores;
+            const arrData = this.arrProgramas;
+            const filtro = [];
+            selected.forEach(function(data){
+                arrData.forEach(function(det){
+                    if(data == det.sector){ filtro.push(det); }
+                })
+            });
+            return filtro;
+        },
+
+        filterProductos:function(){
+            const selected = this.selectProgramas;
+            const arrData = this.arrProductos;
+            const filtro = [];
+            selected.forEach(function(data){
+                arrData.forEach(function(det){
+                    if(data == det.programa){ filtro.push(det); }
+                })
+            });
+            return filtro;
+        },
+
+        filterIndicadores:function(){
+            const selected = this.selectProductos;
+            const arrData = this.arrIndicadores;
+            const filtro = [];
+            selected.forEach(function(data){
+                arrData.forEach(function(det){
+                    if(data == det.producto){ filtro.push(det); }
+                })
+            });
+            return filtro;
+        },
+
+        filterMetas:function(){
+            const selected = this.selectIndicadores;
+            const arrData = this.arrMetas;
+            const filtro = [];
+            selected.forEach(function(data){
+                arrData.forEach(function(det){
+                    if(data == det.indicador){ filtro.push(det); }
+                })
+            });
+            return filtro;
+        },
+
         filterRubros:function(){
             return filterArray(this.arrData,this.strBuscar);
         },
+
         filterDependencias:function(){
             const dependencias = [];
             const secciones = this.selectSecciones;
