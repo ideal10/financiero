@@ -24,9 +24,9 @@ date_default_timezone_set("America/Bogota");
     <link href="css/css4.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" />
     <link href="sweetalert2/dist/sweetalert2.min.css" rel="stylesheet">
     <script src="sweetalert2/dist/sweetalert2.min.js"></script>
+    <script type="text/javascript" src="assets/plugins/jquery/jquery.min.js"></script>
     <script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
     <script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
-    <script type="text/javascript" src="JQuery/jquery-2.1.4.min.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
     <script>
         function guardar() {
             Swal.fire({
@@ -36,14 +36,13 @@ date_default_timezone_set("America/Bogota");
                 confirmButtonText: 'Guardar',
                 confirmButtonColor: '#01CC42',
                 denyButtonText: 'Cancelar',
-                denyButtonColor: '#FF121A',                
+                denyButtonColor: '#FF121A',
             }).then(
                 (result) => {
                     if (result.isConfirmed) {
                         document.form2.oculto.value = 2;
                         document.form2.submit();
-                    }
-                    else if (result.isDenied) {
+                    } else if (result.isDenied) {
                         Swal.fire({
                             icon: 'info',
                             title: 'No se actualizo',
@@ -55,12 +54,14 @@ date_default_timezone_set("America/Bogota");
                 }
             )
         }
+
         function validar(formulario) {
             var x = document.getElementById("tipomov").value;
             document.form2.movimiento.value = x;
             document.form2.action = "ccp-rpVisualizar.php";
             document.form2.submit();
         }
+
         function pdfMunicipal() {
             document.form2.action = "ccp-rpPdf";
             document.form2.target = "_BLANK";
@@ -68,6 +69,7 @@ date_default_timezone_set("America/Bogota");
             document.form2.action = "";
             document.form2.target = "";
         }
+
         function pdfDepartamental() {
             document.form2.action = "rpPdf.php";
             document.form2.target = "_BLANK";
@@ -75,6 +77,7 @@ date_default_timezone_set("America/Bogota");
             document.form2.action = "";
             document.form2.target = "";
         }
+
         function finaliza() {
             if (confirm("Confirme Guardando el Documento, al completar el Proceso")) {
                 document.form2.fin.value = 1;
@@ -84,6 +87,7 @@ date_default_timezone_set("America/Bogota");
             }
             document.form2.fin.checked = false;
         }
+
         function capturaTecla(e) {
             var tcl = (document.all) ? e.keyCode : e.which;
             if (tcl == 115) {
@@ -91,6 +95,7 @@ date_default_timezone_set("America/Bogota");
                 return tabular(e, elemento);
             }
         }
+
         function adelante() {
             if (parseFloat(document.form2.ncomp.value) < parseFloat(document.form2.maximo.value)) {
                 document.form2.oculto.value = 1;
@@ -100,6 +105,7 @@ date_default_timezone_set("America/Bogota");
                 document.form2.submit();
             }
         }
+
         function atrasc() {
             if (document.form2.ncomp.value > 1) {
                 document.form2.oculto.value = 1;
@@ -109,12 +115,14 @@ date_default_timezone_set("America/Bogota");
                 document.form2.submit();
             }
         }
+
         function validar2() {
             document.form2.oculto.value = 1;
             document.form2.ncomp.value = document.form2.idcomp.value;
             document.form2.action = "ccp-rpVisualizar.php";
             document.form2.submit();
         }
+
         function desplegarmodal(_valor, pos) {
             document.getElementById("bgventanamodal2").style.visibility = _valor;
             if (_valor == "hidden") {
@@ -123,29 +131,38 @@ date_default_timezone_set("America/Bogota");
                 document.getElementById('ventana2').src = "fuentesCuipo-ventana.php?pos=" + pos;
             }
         }
+
         function despliegamodal2(_valor, ventana, pos) {
             document.getElementById("bgventanamodal2").style.visibility = _valor;
             if (_valor == "hidden" && ventana == "") {
                 document.getElementById('ventana2').src = "";
             } else if (ventana == 1) {
                 document.getElementById('ventana2').src = "ventana-funcionarios.php?documento=supervisor&nombre=nsupervisor";
+            } else if (ventana == 2) {
+                document.getElementById('ventana2').src = "terceros-ventana";
             }
         }
         var ctrlPressed = false;
-        var tecla01 = 17, tecla02 = 37, tecla03 = 39;
-        $(document).keydown(function (e) {
-            if (e.keyCode == tecla01) { ctrlPressed = true; }
+        var tecla01 = 17,
+            tecla02 = 37,
+            tecla03 = 39;
+        $(document).keydown(function(e) {
+            if (e.keyCode == tecla01) {
+                ctrlPressed = true;
+            }
             if (ctrlPressed && (e.keyCode == tecla02)) {
                 atrasc();
             }
         });
-        $(document).keydown(function (e) {
+        $(document).keydown(function(e) {
             if (ctrlPressed && (e.keyCode == tecla03)) {
                 adelante();
             }
         });
-        $(document).keyup(function (e) {
-            if (e.keyCode == tecla01) { ctrlPressed = false; }
+        $(document).keyup(function(e) {
+            if (e.keyCode == tecla01) {
+                ctrlPressed = false;
+            }
         });
     </script>
     <?php titlepag(); ?>
@@ -156,7 +173,9 @@ date_default_timezone_set("America/Bogota");
     <span id="todastablas2"></span>
     <table>
         <tr>
-            <script>barra_imagenes("ccpet");</script><?php cuadro_titulos(); ?>
+            <script>
+                barra_imagenes("ccpet");
+            </script><?php cuadro_titulos(); ?>
         </tr>
         <tr><?php menu_desplegable("ccpet"); ?></tr>
     </table>
@@ -190,37 +209,37 @@ date_default_timezone_set("America/Bogota");
                 </path>
             </svg>
         </button>
-        
-        <?php 
-            $sqlr = "SELECT version FROM configbasica";
-            $resr = mysqli_query($linkbd, $sqlr);
-            $rowr = mysqli_fetch_array($resr);
-            $orden = $rowr['version'];
-            if ($orden == 2) {
-                ?>
-                    <button type="button" onclick="pdfDepartamental()" class="btn btn-danger btn-danger-hover d-flex justify-between align-items-center">
-            
-                        <span>Exportar PDF</span>
-                        <svg xmlns="http://www.w3.org/2000/svg"
-                            viewBox="0 0 512 512">
-                            <path d="M64 464l48 0 0 48-48 0c-35.3 0-64-28.7-64-64L0 64C0 28.7 28.7 0 64 0L229.5 0c17 0 33.3 6.7 45.3 18.7l90.5 90.5c12 12 18.7 28.3 18.7 45.3L384 304l-48 0 0-144-80 0c-17.7 0-32-14.3-32-32l0-80L64 48c-8.8 0-16 7.2-16 16l0 384c0 8.8 7.2 16 16 16zM176 352l32 0c30.9 0 56 25.1 56 56s-25.1 56-56 56l-16 0 0 32c0 8.8-7.2 16-16 16s-16-7.2-16-16l0-48 0-80c0-8.8 7.2-16 16-16zm32 80c13.3 0 24-10.7 24-24s-10.7-24-24-24l-16 0 0 48 16 0zm96-80l32 0c26.5 0 48 21.5 48 48l0 64c0 26.5-21.5 48-48 48l-32 0c-8.8 0-16-7.2-16-16l0-128c0-8.8 7.2-16 16-16zm32 128c8.8 0 16-7.2 16-16l0-64c0-8.8-7.2-16-16-16l-16 0 0 96 16 0zm80-112c0-8.8 7.2-16 16-16l48 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-32 0 0 32 32 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-32 0 0 48c0 8.8-7.2 16-16 16s-16-7.2-16-16l0-64 0-64z">
-                            </path>
-                        </svg>
-                    </button>
-                <?php
-            }else{
-                ?>
-                    <button type="button" onclick="pdfMunicipal()" class="btn btn-danger btn-danger-hover d-flex justify-between align-items-center">
-            
-                        <span>Exportar PDF</span>
-                        <svg xmlns="http://www.w3.org/2000/svg"
-                            viewBox="0 0 512 512">
-                            <path d="M64 464l48 0 0 48-48 0c-35.3 0-64-28.7-64-64L0 64C0 28.7 28.7 0 64 0L229.5 0c17 0 33.3 6.7 45.3 18.7l90.5 90.5c12 12 18.7 28.3 18.7 45.3L384 304l-48 0 0-144-80 0c-17.7 0-32-14.3-32-32l0-80L64 48c-8.8 0-16 7.2-16 16l0 384c0 8.8 7.2 16 16 16zM176 352l32 0c30.9 0 56 25.1 56 56s-25.1 56-56 56l-16 0 0 32c0 8.8-7.2 16-16 16s-16-7.2-16-16l0-48 0-80c0-8.8 7.2-16 16-16zm32 80c13.3 0 24-10.7 24-24s-10.7-24-24-24l-16 0 0 48 16 0zm96-80l32 0c26.5 0 48 21.5 48 48l0 64c0 26.5-21.5 48-48 48l-32 0c-8.8 0-16-7.2-16-16l0-128c0-8.8 7.2-16 16-16zm32 128c8.8 0 16-7.2 16-16l0-64c0-8.8-7.2-16-16-16l-16 0 0 96 16 0zm80-112c0-8.8 7.2-16 16-16l48 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-32 0 0 32 32 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-32 0 0 48c0 8.8-7.2 16-16 16s-16-7.2-16-16l0-64 0-64z">
-                            </path>
-                        </svg>
-                    </button>
-                <?php
-            }
+
+        <?php
+        $sqlr = "SELECT version FROM configbasica";
+        $resr = mysqli_query($linkbd, $sqlr);
+        $rowr = mysqli_fetch_array($resr);
+        $orden = $rowr['version'];
+        if ($orden == 2) {
+        ?>
+            <button type="button" onclick="pdfDepartamental()" class="btn btn-danger btn-danger-hover d-flex justify-between align-items-center">
+
+                <span>Exportar PDF</span>
+                <svg xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 512 512">
+                    <path d="M64 464l48 0 0 48-48 0c-35.3 0-64-28.7-64-64L0 64C0 28.7 28.7 0 64 0L229.5 0c17 0 33.3 6.7 45.3 18.7l90.5 90.5c12 12 18.7 28.3 18.7 45.3L384 304l-48 0 0-144-80 0c-17.7 0-32-14.3-32-32l0-80L64 48c-8.8 0-16 7.2-16 16l0 384c0 8.8 7.2 16 16 16zM176 352l32 0c30.9 0 56 25.1 56 56s-25.1 56-56 56l-16 0 0 32c0 8.8-7.2 16-16 16s-16-7.2-16-16l0-48 0-80c0-8.8 7.2-16 16-16zm32 80c13.3 0 24-10.7 24-24s-10.7-24-24-24l-16 0 0 48 16 0zm96-80l32 0c26.5 0 48 21.5 48 48l0 64c0 26.5-21.5 48-48 48l-32 0c-8.8 0-16-7.2-16-16l0-128c0-8.8 7.2-16 16-16zm32 128c8.8 0 16-7.2 16-16l0-64c0-8.8-7.2-16-16-16l-16 0 0 96 16 0zm80-112c0-8.8 7.2-16 16-16l48 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-32 0 0 32 32 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-32 0 0 48c0 8.8-7.2 16-16 16s-16-7.2-16-16l0-64 0-64z">
+                    </path>
+                </svg>
+            </button>
+        <?php
+        } else {
+        ?>
+            <button type="button" onclick="pdfMunicipal()" class="btn btn-danger btn-danger-hover d-flex justify-between align-items-center">
+
+                <span>Exportar PDF</span>
+                <svg xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 512 512">
+                    <path d="M64 464l48 0 0 48-48 0c-35.3 0-64-28.7-64-64L0 64C0 28.7 28.7 0 64 0L229.5 0c17 0 33.3 6.7 45.3 18.7l90.5 90.5c12 12 18.7 28.3 18.7 45.3L384 304l-48 0 0-144-80 0c-17.7 0-32-14.3-32-32l0-80L64 48c-8.8 0-16 7.2-16 16l0 384c0 8.8 7.2 16 16 16zM176 352l32 0c30.9 0 56 25.1 56 56s-25.1 56-56 56l-16 0 0 32c0 8.8-7.2 16-16 16s-16-7.2-16-16l0-48 0-80c0-8.8 7.2-16 16-16zm32 80c13.3 0 24-10.7 24-24s-10.7-24-24-24l-16 0 0 48 16 0zm96-80l32 0c26.5 0 48 21.5 48 48l0 64c0 26.5-21.5 48-48 48l-32 0c-8.8 0-16-7.2-16-16l0-128c0-8.8 7.2-16 16-16zm32 128c8.8 0 16-7.2 16-16l0-64c0-8.8-7.2-16-16-16l-16 0 0 96 16 0zm80-112c0-8.8 7.2-16 16-16l48 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-32 0 0 32 32 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-32 0 0 48c0 8.8-7.2 16-16 16s-16-7.2-16-16l0-64 0-64z">
+                    </path>
+                </svg>
+            </button>
+        <?php
+        }
         ?>
 
         <button type="button" onclick="location.href='ccp-rrp-buscar'" class="btn btn-success btn-success-hover d-flex justify-between align-items-center">
@@ -269,6 +288,24 @@ date_default_timezone_set("America/Bogota");
             $_POST['valorrp'] = $row[6];
             $_POST['saldo'] = $row[7];
             $_POST['tercero'] = $row[5];
+
+            $sqlTercero = "SELECT id_tercero FROM terceros WHERE cedulanit = $row[5]";
+            $rowTercero = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlTercero));
+
+            $_POST['tercero_id'] = $rowTercero['id_tercero'];
+
+            $sqlBanco = "
+                SELECT rp.banco AS numero_cuenta, tercero.tipo_cuenta, hum.nombre AS nombre_banco
+                FROM ccpetrp_banco AS rp
+                INNER JOIN teso_cuentas_terceros AS tercero ON rp.banco = tercero.numero_cuenta 
+                INNER JOIN hum_bancosfun AS hum ON hum.codigo = tercero.codigo_banco
+                WHERE rp.vigencia = '$row[0]' AND rp.consvigencia = '$_POST[ncomp]'
+            ";
+            $rowBanco = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlBanco));
+
+            $_POST['numero_banco'] = $rowBanco['numero_cuenta'];
+            $_POST['nombre_banco'] = "$rowBanco[numero_cuenta] - $rowBanco[tipo_cuenta] - $rowBanco[nombre_banco]";
+
             $_POST['user'] = $row[12];
             $_POST['ntercero'] = buscatercero($row[5]);
             $_POST['supervisor'] = $row[13];
@@ -386,7 +423,7 @@ date_default_timezone_set("America/Bogota");
         <input type="hidden" value="a" name="atras">
         <input type="hidden" value="s" name="siguiente" />
         <input type="hidden" value="<?php echo $_POST['maximo'] ?>" name="maximo" />
-        <input name="user" type="hidden" id="user" value="<?php echo $_POST['user'] ?>"  />
+        <input name="user" type="hidden" id="user" value="<?php echo $_POST['user'] ?>" />
         <input type="hidden" name="numero" id="numero" value="<?php echo $_POST['numero'] ?>" />
         <input type="hidden" value="1" name="oculto">
         <table class="inicio ancho">
@@ -396,17 +433,16 @@ date_default_timezone_set("America/Bogota");
                 <td class="cerrar" style='width:7%' onClick="location.href='ccp-principal.php'">Cerrar</td>
             </tr>
             <tr>
-                <td class="textonew01" style="width:2.8cm">N&uacute;mero:</td> 
+                <td class="textonew01" style="width:2.8cm">N&uacute;mero:</td>
                 <td style="width:8%">
                     <img src="imagenes/back.png" title="Anterior" onClick="atrasc()" class="icobut">
-                    <input type="text" style="width:50%" name="idcomp" value="<?php echo $_POST['idcomp'] ?>" onKeyUp="return tabular(event,this)" onBlur="validar2()" readonly/>
+                    <input type="text" style="width:50%" name="idcomp" value="<?php echo $_POST['idcomp'] ?>" onKeyUp="return tabular(event,this)" onBlur="validar2()" readonly />
                     <img src="imagenes/next.png" title="Siguiente" onClick="adelante()" class="icobut">
                 </td>
 
                 <td class="textonew01" style="width:2.8cm">Fecha:</td>
                 <td style="width:9%"><input type="date" name="fecha" id="fc_1198971545"
-                        value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " style="width:100%"
-                         /></td>
+                        value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " style="width:100%" /></td>
                 <td class="textonew01" style="width:2.8cm">Vigencia:</td>
                 <td style="width:9%"><input type="text" name="vigencia" value="<?php echo $_POST['vigencia'] ?>"
                         style="width:100%" readonly></td>
@@ -448,37 +484,59 @@ date_default_timezone_set("America/Bogota");
                 <td>
                 <td>
             </tr>
+
             <tr>
                 <td class="textonew01">Numero CDP:</td>
-                <td><input type="text" name="numerocdp" id="numerocdp" onKeyUp="return tabular(event,this)"
-                        value="<?php echo $_POST['numerocdp'] ?>" style="width:100%" readonly></td>
+                <td>
+                    <input type="text" name="numerocdp" id="numerocdp" onKeyUp="return tabular(event,this)"
+                        value="<?php echo $_POST['numerocdp'] ?>" style="width:100%" readonly>
+                </td>
+
                 <td class="textonew01">Fecha CDP:</td>
-                <td><input type="text" name="fechacdp" id="fc_1198971546" value="<?php echo $_POST['fechacdp']; ?>"
-                        onKeyUp="return tabular(event,this)" style="width:100%" readonly></td>
+                <td>
+                    <input type="text" name="fechacdp" id="fc_1198971546" value="<?php echo $_POST['fechacdp']; ?>"
+                        onKeyUp="return tabular(event,this)" style="width:100%" readonly>
+                </td>
+
                 <td class="textonew01">Tercero:</td>
-                <td><input id="tercero" type="text" name="tercero" onKeyUp="return tabular(event,this)"
-                        value="<?php echo $_POST['tercero'] ?>" style="width:100%" readonly></td>
-                <td colspan="4"><input type="text" name="ntercero" value="<?php echo $_POST['ntercero'] ?>"
-                        style="width:100%" readonly></td>
+                <td>
+                    <input id="tercero" type="text" name="tercero" class="colordobleclik" ondblclick="despliegamodal2('visible', '2');" value="<?php echo $_POST['tercero'] ?>" style="width:100%" readonly>
+                    <input type="hidden" id="tercero_id" name="tercero_id" value="<?php echo $_POST['tercero_id'] ?>">
+                </td>
+
+                <td colspan="2">
+                    <input type="text" name="ntercero" value="<?php echo $_POST['ntercero'] ?>" style="width:100%" readonly>
+                </td>
+
+                <td class="textonew01">Banco:</td>
+                <td>
+                    <input class="colordobleclik" style="width:100%" id="nombre_banco" type="text" name="nombre_banco" value="<?php echo $_POST['nombre_banco'] ?>" readonly>
+                    <input type="hidden" id="numero_banco" name="numero_banco" value="<?php echo $_POST['numero_banco'] ?>">
+                </td>
             </tr>
+
             <tr>
                 <td class="textonew01">Solicita:</td>
-                <td colspan="3"><input name="solicita" type="text" id="solicita" onKeyUp="return tabular(event,this)"
-                        value="<?php echo $_POST['solicita'] ?>" style="width:100%" readonly></td>
+                <td colspan="3">
+                    <input name="solicita" type="text" id="solicita" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['solicita'] ?>" style="width:100%" readonly>
+                </td>
+
                 <td class="textonew01">Supervisor:</td>
-                <td><input type="text" id="supervisor" name="supervisor" onKeyUp="return tabular(event,this)"
-                        onchange="buscater(event)" value="<?php echo $_POST['supervisor'] ?>" style="width:100%"
-                        title="Lista de Funcionarios" onDblClick="despliegamodal2('visible','1');"
-                        class="colordobleclik" autocomplete="off" ></td>
-                <td colspan="4"><input type="text" name="nsupervisor" id='nsupervisor'
-                        value="<?php echo $_POST['nsupervisor'] ?>" style="width:100%" ></td>
+                <td>
+                    <input type="text" id="supervisor" name="supervisor" onKeyUp="return tabular(event,this)" onchange="buscater(event)" value="<?php echo $_POST['supervisor'] ?>" style="width:100%" title="Lista de Funcionarios" onDblClick="despliegamodal2('visible','1');" class="colordobleclik" autocomplete="off">
+                </td>
+
+                <td colspan="4">
+                    <input type="text" name="nsupervisor" id='nsupervisor' value="<?php echo $_POST['nsupervisor'] ?>" style="width:100%">
+                </td>
             </tr>
+
             <tr>
                 <td class="textonew01">Objeto:</td>
                 <td colspan="9">
-                <input type="text" name="objeto" id="objeto" onKeyUp="return tabular(event,this)"
-                    value="<?php echo htmlspecialchars($_POST['objeto'])?>" style="width:100%">
-            </td>
+                    <input type="text" name="objeto" id="objeto" onKeyUp="return tabular(event,this)"
+                        value="<?php echo htmlspecialchars($_POST['objeto']) ?>" style="width:100%">
+                </td>
             </tr>
             <tr>
                 <!-- <td class="textonew01">Versión TRD:</td>
@@ -606,6 +664,16 @@ date_default_timezone_set("America/Bogota");
                 </IFRAME>
             </div>
         </div>
+        <!-- Modal para mostrar bancos del tercero -->
+        <div id="bgModalBancos" style="display:none; position:fixed; left:0; top:0; right:0; bottom:0; background:rgba(0,0,0,0.6); z-index:9999;">
+            <div id="modalBancos" style="background:#fff; width:760px; max-width:95%; margin:6% auto; border-radius:6px; overflow:hidden;">
+                <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 12px; border-bottom:1px solid #ddd;">
+                    <h3 style="margin:0; font-size:16px;">Cuentas bancarias</h3>
+                    <button type="button" id="closeModalBancos" style="background:transparent; border:none; font-size:18px; cursor:pointer;">&times;</button>
+                </div>
+                <div class="modal-body" style="padding:12px; max-height:60vh; overflow:auto;">Cargando...</div>
+            </div>
+        </div>
         <?php
         if ($_POST['oculto'] == '2') {
 
@@ -615,12 +683,12 @@ date_default_timezone_set("America/Bogota");
 
             $resAnterior = mysqli_query($linkbd, $sqlAnterior);
             $rowAnterior = mysqli_fetch_assoc($resAnterior);
-            
+
             $resSiguiente = mysqli_query($linkbd, $sqlSiguiente);
             $rowSiguiente = mysqli_fetch_assoc($resSiguiente);
 
             $resActual = mysqli_query($linkbd, $sqlActual);
-            $rowActual = mysqli_fetch_assoc( $resActual);
+            $rowActual = mysqli_fetch_assoc($resActual);
 
             /* var_dump( $rowAnterior);
             var_dump( $rowSiguiente);
@@ -632,7 +700,7 @@ date_default_timezone_set("America/Bogota");
 
             //echo $rowActual." - ".$rowAnterior." - ".$rowSiguiente."<br>";
             //echo $rowActual['fecha']." - ".$rowAnterior['fecha']." - ".$rowSiguiente['fecha']."<br>";
-            if (($rowAnterior['fecha'] !== null && $fechaNuevo < $rowAnterior['fecha']) || ($rowSiguiente['fecha'] !== null && $fechaNuevo > $rowSiguiente['fecha'])) {
+            if (($rowAnterior['fecha'] !== null && $fechaNuevo < $rowAnterior['fecha']) || ($rowSiguiente['fecha'] !== null && $fechaNuevo > $rowSiguiente['fecha']) || ($_POST['numero_banco'] == "")) {
                 //echo " No se puede guardar: la fecha actual está fuera del rango permitido.";
                 echo "
                     <script>
@@ -659,10 +727,21 @@ date_default_timezone_set("America/Bogota");
                 contrato='$_POST[ncontrato]', 
                 fecha='$fechaNuevo',
                 supervisor='$_POST[supervisor]', 
-                detalle='$_POST[objeto]'  
+                detalle='$_POST[objeto]',
+                tercero = '$_POST[tercero]'
                 WHERE vigencia = '$_POST[vigencia]' AND consvigencia = '$_POST[idcomp]' AND tipo_mov = '$_POST[tipomov]'";
-                //echo $sqlr; 
-                mysqli_query($linkbd, $sqlr);
+                mysqli_query($linkbd, $sqlr);                
+
+                $sql_banco = "
+                    UPDATE
+                        ccpetrp_banco
+                    SET
+                        banco = '$_POST[numero_banco]'
+                    WHERE
+                        vigencia = '$_POST[vigencia]' AND consvigencia = '$_POST[idcomp]'
+                ";
+                mysqli_query($linkbd, $sql_banco);
+
                 echo "
                 <script>
                     Swal.fire({
@@ -674,9 +753,7 @@ date_default_timezone_set("America/Bogota");
                     });
                     document.form2.oculto.value = '1';
                 </script>";
-
             }
-
         }
 
 
@@ -685,11 +762,13 @@ date_default_timezone_set("America/Bogota");
     </form>
 </body>
 <script>
-    jQuery(function ($) {
+    jQuery(function($) {
         var user = "<?php echo $_SESSION['cedulausu']; ?>";
         var bloque = '';
-        $.post('peticionesjquery/seleccionavigencia.php', { usuario: user }, selectresponse);
-        $('#cambioVigencia').change(function (event) {
+        $.post('peticionesjquery/seleccionavigencia.php', {
+            usuario: user
+        }, selectresponse);
+        $('#cambioVigencia').change(function(event) {
             var valor = $('#cambioVigencia').val();
             var user = "<?php echo $_SESSION['cedulausu']; ?>";
             var confirma = confirm('¿Realmente desea cambiar la vigencia?');
@@ -697,27 +776,86 @@ date_default_timezone_set("America/Bogota");
                 var anobloqueo = bloqueo.split("-");
                 var ano = anobloqueo[0];
                 if (valor < ano) {
-                    if (confirm("Tenga en cuenta va a entrar a un periodo bloqueado. Desea continuar")) { $.post('peticionesjquery/cambiovigencia.php', { valor: valor, usuario: user }, updateresponse); }
-                    else { location.reload(); }
+                    if (confirm("Tenga en cuenta va a entrar a un periodo bloqueado. Desea continuar")) {
+                        $.post('peticionesjquery/cambiovigencia.php', {
+                            valor: valor,
+                            usuario: user
+                        }, updateresponse);
+                    } else {
+                        location.reload();
+                    }
                 } else {
-                    $.post('peticionesjquery/cambiovigencia.php', { valor: valor, usuario: user }, updateresponse);
+                    $.post('peticionesjquery/cambiovigencia.php', {
+                        valor: valor,
+                        usuario: user
+                    }, updateresponse);
                 }
             } else {
                 location.reload();
             }
         });
+
         function updateresponse(data) {
             json = eval(data);
-            if (json[0].respuesta == '2') { alert("Vigencia modificada con exito"); }
-            else if (json[0].respuesta == '3') { lert("Error al modificar la vigencia"); }
+            if (json[0].respuesta == '2') {
+                alert("Vigencia modificada con exito");
+            } else if (json[0].respuesta == '3') {
+                lert("Error al modificar la vigencia");
+            }
             location.reload();
         }
+
         function selectresponse(data) {
             json = eval(data);
             $('#cambioVigencia').val(json[0].vigencia);
             bloqueo = json[0].bloqueo;
         }
     });
+</script>
+
+<script>
+    (function($) {
+        window.selectBanco = function(numero, tipo, nombre) {
+            $('#numero_banco').val(numero);
+            $('#nombre_banco').val(numero + ' - ' + tipo + ' - ' + nombre);
+            $('#bgModalBancos').hide();
+        }
+
+        $(function() {
+            $('#nombre_banco').on('click', function() {
+                var tercero_id = $('#tercero_id').val();
+                if (!tercero_id) {
+                    Swal.fire({
+                        icon: 'info',
+                        title: 'No hay tercero seleccionado',
+                        timer: 2000
+                    });
+                    return;
+                }
+                $('#bgModalBancos .modal-body').html('Cargando...');
+                $('#bgModalBancos').show();
+                $.post('peticionesjquery/getBancosTercero.php', {
+                    tercero_id: tercero_id
+                }, function(data) {
+                    $('#bgModalBancos .modal-body').html(data);
+                });
+            });
+
+            $('#closeModalBancos').on('click', function() {
+                $('#bgModalBancos').hide();
+            });
+            // click fuera del modal para cerrar
+            $('#bgModalBancos').on('click', function(e) {
+                if (e.target.id === 'bgModalBancos') {
+                    $('#bgModalBancos').hide();
+                }
+            });
+            // evitar que click dentro del contenido cierre
+            $('#modalBancos').on('click', function(e) {
+                e.stopPropagation();
+            });
+        });
+    })(jQuery);
 </script>
 
 </html>
