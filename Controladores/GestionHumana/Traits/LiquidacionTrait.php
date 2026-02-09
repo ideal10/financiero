@@ -316,7 +316,7 @@
             
             //Parafiscales
             if($det['pccf'] =="S" || $det['picbf'] =="S" || $det['psena'] =="S" || $det['pitec'] =="S" || $det['pesap'] =="S"){
-                $intBasePara = $det['tipo_contrato'] != 4 ? $baseIBCDias : $intSalario;
+                $intBasePara = $det['tipo_contrato'] != 4 ? $intBaseIBC : $intSalario;
                 if($det['pccf'] =="S"){$intAporteCcf = $intBasePara*$det['aporte_ccf'];}
                 if($det['picbf'] =="S"){$intAporteIcbf = $intBasePara*$det['aporte_icbf'];}
                 if($det['psena'] =="S"){$intAporteSena = $intBasePara*$det['aporte_sena'];}
