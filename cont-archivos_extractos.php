@@ -51,6 +51,27 @@
 					saldo.value = 0;
 				}
 			}
+			function eliminar(id, archivo){
+				Swal.fire({
+						icon: 'question',
+						title: 'Seguro que quieres eliminar el pdf?',
+						showDenyButton: true,
+						confirmButtonText: 'Eliminar',
+						denyButtonText: 'Cancelar',
+					}).then(
+						(result) => {
+							if (result.isConfirmed){
+								document.getElementById('id_elimina').value = id;
+								document.getElementById('archivo_elimina').value = archivo;
+								document.getElementById('oculto').value = 3;
+								document.form2.submit();
+							}
+							else if (result.isDenied){
+								Swal.fire('No se elimino el pdf', '', 'info');
+							}
+						}
+					)
+			}
 		</script> 
 		<?php titlepag();?>
 	</head>
@@ -64,17 +85,34 @@
 					$_POST['fechafin'] = $_GET['fecha2'];
 					$_POST['saldocal'] = $_GET['saldocal'];
 					$_POST['diferencia'] = $_GET['difer'];
+					$_POST['id_elimina'] = '';
+					$_POST['archivo_elimina'] = '';
 					if($_GET['saldoex'] != ''){
 						$_POST['saldoext'] = $_GET['saldoex'];
 					}else{
 						$_POST['saldoext'] = 0;
 					}
-					$_POST['rutaad'] = "informacion/extractos/temp/";
-					$ruta = "informacion/extractos/temp";
-					if(!file_exists($ruta)){
-						mkdir ($ruta);
-					}else {
-						array_map('unlink', glob("informacion/extractos/temp/*"));mkdir ($ruta);
+
+					$codigo_dominio = $_SESSION['codigo_dominio'];
+					$ruta_base = "informacion/extractos/temp";
+
+					// Crear directorio base
+					if(!file_exists($ruta_base)) {
+						mkdir($ruta_base, 0777, true);
+					}
+
+					// Definir ruta completa
+					$ruta = $codigo_dominio ? $ruta_base . "/" . $codigo_dominio : $ruta_base;
+					$_POST['rutaad'] = $codigo_dominio ? $ruta : $ruta_base . "/";
+
+					// Manejar el directorio
+					if(!file_exists($ruta)) {
+						mkdir($ruta, 0777, true);
+					} else {
+						// Limpiar solo archivos, no subdirectorios
+						foreach(glob($ruta . "/*") as $archivo) {
+							if(is_file($archivo)) unlink($archivo);
+						}
 					}
 				}
 			?>
@@ -105,6 +143,8 @@
 					<input type="hidden" name="bandera" id="bandera" value="<?php echo $_POST['bandera']?>">
 					<input type="hidden" name="saldocal" id="saldocal" value="<?php echo $_POST['saldocal']?>">
 					<input type="hidden" name="diferencia" id="diferencia" value="<?php echo $_POST['diferencia']?>">
+					<input type="hidden" name="id_elimina" id="id_elimina" value="<?php echo $_POST['id_elimina']?>">
+					<input type="hidden" name="archivo_elimina" id="archivo_elimina" value="<?php echo $_POST['archivo_elimina']?>">
 					<input type="hidden" name="oculto" id="oculto" value="1">
 					<?php 
 						preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechaini'],$fecha);
@@ -114,14 +154,25 @@
 						$fecha2 = $fecha[3]."-".$fecha[2]."-".$fecha[1];
 						$fechahoy = date("Y-m-d");
 						if($_POST['oculto'] == '2'){
+
 							$consec = selconsecutivo("cont_extractos_conciliacion","id");
 							$nomarchivo = "extracto_".$_POST['cuenta']."_$consec.pdf";
 							$sql = "UPDATE cont_extractos_conciliacion SET estado = 'N' WHERE cuenta = '".$_POST['cuenta']."' AND fechaini >= '$fecha1' AND fechafin <= '$fecha2'";
 							mysqli_query($linkbd,$sql);
+
 							$sql = "INSERT INTO cont_extractos_conciliacion (id, cuenta, archivo, saldo, fechaini, fechafin, usuario, creado, estado) VALUES ('$consec', '".$_POST['cuenta']."', '$nomarchivo', '".$_POST['saldoext']."', '$fecha1', '$fecha2', '".$_SESSION['cedulausu']."', '$fechahoy', 'S')";
 							mysqli_query($linkbd,$sql);
+
 							$dirorigen = $_POST['rutaad'].$_POST['nomarch'];
-							$dirdestino = "informacion/extractos/".$nomarchivo;
+							// Construir destino
+							$destino_base = "informacion/extractos/";
+							if($codigo_dominio) {
+								$destino_base .= $codigo_dominio . "/";
+								if(!file_exists($destino_base)) mkdir($destino_base, 0777, true);
+							}
+
+							$dirdestino = $destino_base . $nomarchivo;
+							
 							copy($dirorigen,$dirdestino);
 
 							$sql = "DELETE FROM conciliacion_cab WHERE cuenta = '".$_POST['cuenta']."' AND periodo1 ='$fecha1' AND periodo2 = '$fecha2'";
@@ -142,6 +193,23 @@
 							</script>
 							";
 						}
+						if($_POST['oculto'] == '3' && !empty($_POST['archivo_elimina'])) {
+							$archivo = basename($_POST['archivo_elimina']);
+							$codigo_dominio = $_SESSION['codigo_dominio'] ?? null;
+							
+							$ruta = "informacion/extractos/";
+							if($codigo_dominio) $ruta .= $codigo_dominio . "/";
+							$ruta .= $archivo;
+							
+							if(file_exists($ruta)) {
+								unlink($ruta) ? print("Archivo eliminado") : print("Error al eliminar");
+								$sqldel = "DELETE FROM cont_extractos_conciliacion WHERE id = '".$_POST['id_elimina']."'";
+								mysqli_query($linkbd,$sqldel);
+							} else {
+								print("El archivo no existe");
+							}
+							$_POST['id_elimina'] = $_POST['archivo_elimina'] = '';
+						}
 						$sqlr = "SELECT * FROM cont_extractos_conciliacion WHERE cuenta = '".$_POST['cuenta']."' AND fechaini >= '$fecha1' AND fechafin <= '$fecha2' ORDER BY id DESC";
 						$resp = mysqli_query($linkbd,$sqlr);
 						$totalbusqueda = mysqli_num_rows($resp);
@@ -155,6 +223,7 @@
 							<th class='titulosnew00' style='width:10.5%;'>SALDO</th>
 							<th class='titulosnew00' style='width:40%;'>USUARIO</th>
 							<th class='titulosnew00' >CREADO</th>
+							<th class='titulosnew00' >Eliminar</th>
 						</tr>";
 					?>
 				</thead>
@@ -174,6 +243,7 @@
 								<td class='$iter' style='width:10.5%;text-align:right;'>$".number_format($row[3],2,',','.')."</td>
 								<td class='$iter' style='width:40%;text-align:center;'>$rowuser[0]</td>
 								<td class='$iter' style='text-align:center;'>$row[7]</td>
+								<td class='$iter' style='text-align:center;'><img src='imagenes/anular.png' onClick=\"eliminar('$row[0]','$row[2]')\" class='icoop' title='Anular'/></td>
 							</tr>";
 							$aux = $iter;
 							$iter = $iter2;
