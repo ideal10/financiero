@@ -239,8 +239,18 @@
 							if ($val != 0 || $row1[2] != 0 || $saldoperant != 0)
 							{
 								if($nomarchivo != ''){
-									$imgdescarga = "<a href='informacion/extractos/$nomarchivo' target='_blank'><img src='imagenes/descargar_pdf.png' style='height:25px; width:25px;' title='Descargar Extracto'></a>";
+									$codigo_dominio = $_SESSION['codigo_dominio'] ?? null;
+
+									if($codigo_dominio) {
+										$ruta_descarga = "informacion/extractos/" . $codigo_dominio . "/" . $nomarchivo;
+									} else {
+										$ruta_descarga = "informacion/extractos/" . $nomarchivo;
+									}
+
+									$imgdescarga = "<a href='$ruta_descarga' target='_blank'><img src='imagenes/descargar_pdf.png' style='height:25px; width:25px;' title='Descargar Extracto'></a>";
+
 								}else{
+									
 									$imgdescarga = "<img src='imagenes/descargar_pdf2.png' style='height:25px; width:25px;' title='Sin Extracto'/>";
 								}
 								echo"<tr class='$iter' ondblclick='direccionaCuentaGastos(this)' style='$estilo' title='$estado'>
