@@ -16,6 +16,7 @@ var app = new Vue({
             arrTempInversion:[],
             arrComercio:[],
             arrTempComercio:[],
+            arrServicios:[],
             arrVariables:[],
             arrSelVariables:[],
             selectVariable:0,
@@ -25,6 +26,7 @@ var app = new Vue({
             selectTempInversion:0,
             selectComercio:0,
             selectTempComercio:0,
+            selectServicios:0,
             txtResults:0,
             txtSearch:"",
             arrData:[],
@@ -82,6 +84,7 @@ var app = new Vue({
             this.arrTempInversion = objData.conceptos.temp_inversion;
             this.arrComercio = objData.conceptos.comercio;
             this.arrTempComercio = objData.conceptos.temp_comercio;
+            this.arrServicios = objData.conceptos.servicios;
             this.arrVariables = objData.variables.filter(function(e){return e.estado=="S"});
             this.isLoading = false;
         },
@@ -109,6 +112,7 @@ var app = new Vue({
                 this.selectTempInversion=data.invtemporal;
                 this.selectComercio=data.gastoscomerc;
                 this.selectTempComercio=data.gastoscomerctemporal;
+                this.selectServicios=data.servicios;
                 this.arrSelVariables = data.variables;
             }else{
                 window.location.href=base_url+'/parametrizacion/nomina/pagos/ver/'+objData.consecutivo;
@@ -160,7 +164,7 @@ var app = new Vue({
                 cod_inversion:this.selectInversion,
                 cod_temp_inversion:this.selectTempInversion,
                 cod_comercio:this.selectComercio,
-                cod_temp_comercio:this.selectTempComercio
+                cod_servicios:this.selectServicios
             }
             Swal.fire({
                 title:"¿Estás segur@ de guardar?",

@@ -16,10 +16,10 @@ var app = new Vue({
     },
     methods: {
         getData: async function(){
-            const formData = new FormData();
-            formData.append("action","getData");
-            const response = await fetch(URL,{method:"POST",body:formData});
-            const objData = await response.json();
+            const response = await axios.post(URL, {
+                action: "getData",
+            });
+            const objData = await response.data;
 
             this.consecutivo = objData;
         },
@@ -27,12 +27,12 @@ var app = new Vue({
         searchActivos: async function() {
 
             if (this.fecha != "" &&  this.mes) {
-                const formData = new FormData();
-                formData.append("action","searchActives");
-                formData.append("fechaDepreciar", this.mes);
                 this.isLoading = true;
-                const response = await fetch(URL,{method:"POST",body:formData});
-                const objData = await response.json();
+                const response = await axios.post(URL, {
+                    action: "searchActives",
+                    fechaDepreciar: this.mes,
+                });
+                const objData = await response.data;
                 this.isLoading = false;
                 
                 if (objData.status == true) {
@@ -50,25 +50,31 @@ var app = new Vue({
 
         calculaValores: async function() {
             if (this.activos.length > 0) {
-                const formData = new FormData();
-                formData.append("action","calculaValores");
-                formData.append("activos", JSON.stringify(this.activos));
                 this.isLoading = true;
-                const response = await fetch(URL,{method:"POST",body:formData});
-                const objData = await response.json();
-
-                if (objData.status == true) {
-                    this.activos.forEach(activo => {
-                        
-                        let values;
-
-                        values = objData.data.filter(function(e){
-                            return e.placa == activo.placa}
-                        )[0];
-
-                        activo.valorADepreciar = values.valorADepreciar;
-                        activo.valorDepreciarMensual = values.valorDepreciarMensual;
+                try {
+                    const response = await axios.post(URL, {
+                        action: "calculaValores",
+                        activos: this.activos,
                     });
+                    const objData = await response.data;
+                    if (objData.status == true) {
+                        this.activos.forEach(activo => {
+                            
+                            let values;
+
+                            values = objData.data.filter(function(e){
+                                return e.placa == activo.placa}
+                            )[0];
+
+                            activo.valorADepreciar = values.valorADepreciar;
+                            activo.valorDepreciarMensual = values.valorDepreciarMensual;
+                        });
+                    }
+                } catch (error) {
+                    this.isLoading = false;
+                    Swal.fire("info", "Error al calcular valores de depreciacion", "info");
+                    console.error("Error al calcular valores de depreciacion:", error);
+                } finally {
                     this.isLoading = false;
                 }
             }
@@ -91,16 +97,15 @@ var app = new Vue({
                     cancelButtonText:"No, cancelar"
                 }).then(async function(result){
                     if(result.isConfirmed) {
-                        const formData = new FormData();
-                        formData.append("action","save");
-                        formData.append("activos", JSON.stringify(app.activos));
-                        formData.append("fechaDocumento",app.fecha);
-                        formData.append("fechaDepreciacion",app.mes);
-                        formData.append("consecutivo",app.consecutivo);
-
                         app.isLoading = true;
-                        const response = await fetch(URL,{method:"POST",body:formData});
-                        const objData = await response.json();
+                        const response = await axios.post(URL, {
+                            action: "save",
+                            activos: app.activos,
+                            fechaDocumento: app.fecha,
+                            fechaDepreciacion: app.mes,
+                            consecutivo: app.consecutivo
+                        });
+                        const objData = await response.data;
                         app.isLoading = false;
 
                         if (objData.status == true) {

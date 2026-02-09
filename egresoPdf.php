@@ -336,7 +336,7 @@
     $row_version = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_version));
     $version = $row_version["version"];
 
-    $sql_det = "SELECT cuentap AS cuenta, fuente AS codFuente, indicador_producto AS codIndicador, bpim AS bpin, meta, valor FROM tesoordenpago_det WHERE id_orden = $codObligacion";
+    $sql_det = "SELECT cuentap AS cuenta, fuente AS codFuente, indicador_producto AS codIndicador, bpim AS bpin, meta, valor, seccion_presupuestal, codigo_vigenciag, medio_pago FROM tesoordenpago_det WHERE id_orden = $codObligacion";
     $row_det = mysqli_fetch_all(mysqli_query($linkbd, $sql_det), MYSQLI_ASSOC);
     $data = $row_det;
     $nombres = [];
@@ -379,13 +379,16 @@
                 $nombreMeta = $requestMeta['nombre'];
             }
 
-            $temp = [
+            /* $temp = [
                 'nombre_ccpet' => $nameCuenta,
                 'nombre_bpin' => $nomBpin,
                 'nombre_meta' => $nombreMeta,
                 'nombre_fuente' => $nomFuente
             ];
-            array_push($nombres, $temp);
+            array_push($nombres, $temp); */
+            $nombres[$d['bpin']] = $nomBpin;
+            $nombres[$d['meta']] = $nombreMeta;
+            $nombres[$d['codFuente']] = $nomFuente;
 
         } else {
             $sql = "SELECT nombre FROM cuentasccpet WHERE codigo = '$d[cuenta]' AND version = $version";
@@ -396,11 +399,13 @@
             $row_fuentes = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_fuentes));
             $nomFuente = $row_fuentes["nombre"];
 
-            $temp = [
+            /* $temp = [
                 'nombre_ccpet' => $nameCuenta,
                 'nombre_fuente' => $nomFuente
             ];
-            array_push($nombres, $temp);
+            array_push($nombres, $temp); */
+            $nombres[$d['cuenta']] = $nameCuenta;
+            $nombres[$d['codFuente']] = $nomFuente;
         }
     }
 
@@ -556,18 +561,23 @@
 
     $pdf->ln();
 
+    $sqlr="SELECT formato_rubro FROM configbasica WHERE estado='S'";
+    $resultr=mysqli_query($linkbd,$sqlr);
+    $rowr=mysqli_fetch_assoc($resultr);
+    $formato_rubro=$rowr["formato_rubro"];
+
     foreach ($data as $key => $d) {
         if ($d["codIndicador"] == "") {
             $armadoNumero = "$d[cuenta]-$d[codFuente]";
-            $nombreCcpet = $nombres[$key]['nombre_ccpet'];
-            $nombreFuente = $nombres[$key]['nombre_fuente'];
+            $nombreCcpet = $nombres[$d['cuenta']];
+            $nombreFuente = $nombres[$d['codFuente']];
             $nombreRubro = "$nombreCcpet - $d[codFuente] $nombreFuente";
         } else  if ($d["codIndicador"] != ""){
             $codIndicador = $d["codIndicador"];
             if($formato_rubro == 2){
-                $armadoNumero = "$codIndicador-$d[bpin]-$d[codFuente]-".substr($_POST['dsecPresupuestal'][$key], 0, 2)."-".substr($_POST['dvigGasto'][$key], 0, 1)."-".$_POST['dmedioPago'][$key];
+                $armadoNumero = "$codIndicador-$d[bpin]-$d[codFuente]-$d[seccion_presupuestal]-$d[codigo_vigenciag]-$d[medio_pago]";
                 //$nombreRubro = $nombres[$key]['bpim'];
-                $nombreRubro = $nombres[$key]['nombre_bpin'];
+                $nombreRubro = $nombres[$d['bpin']];
             }else{
                 
                 $sector = substr($codIndicador, 0, 2);
@@ -579,9 +589,9 @@
                 $producto = substr($codIndicador, 4, 3);
                 $indicador = substr($codIndicador, 7, 2);
             
-                $nombreBpin = $nombres[$key]['nombre_bpin'];
-                $nombreMeta = $nombres[$key]['nombre_meta'];
-                $nombreFuente = $nombres[$key]['nombre_fuente'];
+                $nombreBpin = $nombres[$d['bpin']];
+                $nombreMeta = $nombres[$d['meta']];
+                $nombreFuente = $nombres[$d['codFuente']];
 
                 $nombreRubro = "Proyecto: $nombreBpin - Meta: $nombreMeta - $d[codFuente] $nombreFuente";
                 

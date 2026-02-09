@@ -1113,7 +1113,7 @@ function getUrl(){
 }
 
 function toggleWorkstation(element){
-	const htmlSidebar = element.parentElement.parentElement;
+	const htmlSidebar = element.parentElement.children[0];
 	htmlSidebar.classList.toggle("toggle");
 }
 

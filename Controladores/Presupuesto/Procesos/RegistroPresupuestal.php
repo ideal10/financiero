@@ -33,6 +33,7 @@
             if(checkPermiso("r","presupuesto/procesos/registro-presupuestal/menu")){
                 $data['botones'] = [
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/presupuesto/procesos/registro-presupuestal/menu"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/ccp-rrp-buscar.php"],
                 ];
                 $data['titulo_pagina'] = "Registro presupuestal";
                 $data['nombre_tipo_pagina'] ="Menú";

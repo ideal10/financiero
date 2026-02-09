@@ -57,6 +57,11 @@
     $router->setRoute("servicios-publicos/procesos/recaudo-doce/ver/", "ServiciosPublicos/Procesos/RecaudoDoce/ver");
     $router->setRoute("servicios-publicos/procesos/recaudo-doce/buscar/", "ServiciosPublicos/Procesos/RecaudoDoce/buscar");
 
+    /* Cargos adicionales */
+    $router->setRoute("servicios-publicos/procesos/cargo-adicional/crear/", "ServiciosPublicos/Procesos/CargosAdicionales/crear");
+    $router->setRoute("servicios-publicos/procesos/cargo-adicional/ver/", "ServiciosPublicos/Procesos/CargosAdicionales/ver");
+    $router->setRoute("servicios-publicos/procesos/cargo-adicional/buscar/", "ServiciosPublicos/Procesos/CargosAdicionales/buscar");
+
     /* HERRAMIENTAS */
 
     /* Reversa factura */

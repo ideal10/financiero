@@ -77,7 +77,7 @@
 						<select id="labelSelectName2" v-model="selectFuncionamiento">
 							<option value="0" selected>Seleccione</option>
 							<option v-for="(data,index) in arrFuncionamiento" :key="index" :value="data.codigo">
-								{{ data.nombre}}
+								{{ data.codigo}} - {{ data.nombre}}
 							</option>
 						</select>
 					</div>
@@ -86,7 +86,7 @@
 						<select id="labelSelectName2" v-model="selectTempFuncionamiento">
 							<option value="0" selected>Seleccione</option>
 							<option v-for="(data,index) in arrTempFuncionamiento" :key="index" :value="data.codigo">
-								{{ data.nombre}}
+								{{ data.codigo}} - {{ data.nombre}}
 							</option>
 						</select>
 					</div>
@@ -95,7 +95,7 @@
 						<select id="labelSelectName2" v-model="selectInversion">
 							<option value="0" selected>Seleccione</option>
 							<option v-for="(data,index) in arrInversion" :key="index" :value="data.codigo">
-								{{ data.nombre}}
+								{{ data.codigo}} - {{ data.nombre}}
 							</option>
 						</select>
 					</div>
@@ -106,7 +106,7 @@
 						<select id="labelSelectName2" v-model="selectTempInversion">
 							<option value="0" selected>Seleccione</option>
 							<option v-for="(data,index) in arrTempInversion" :key="index" :value="data.codigo">
-								{{ data.nombre}}
+								{{ data.codigo}} - {{ data.nombre}}
 							</option>
 						</select>
 					</div>
@@ -115,7 +115,7 @@
 						<select id="labelSelectName2" v-model="selectComercio">
 							<option value="0" selected>Seleccione</option>
 							<option v-for="(data,index) in arrComercio" :key="index" :value="data.codigo">
-								{{ data.nombre}}
+								{{ data.codigo}} - {{ data.nombre}}
 							</option>
 						</select>
 					</div>
@@ -124,10 +124,23 @@
 						<select id="labelSelectName2" v-model="selectTempComercio">
 							<option value="0" selected>Seleccione</option>
 							<option v-for="(data,index) in arrTempComercio" :key="index" :value="data.codigo">
-								{{ data.nombre}}
+								{{ data.codigo}} - {{ data.nombre}}
 							</option>
 						</select>
 					</div>
+				</div>
+				<div class="d-flex">
+					<div class="form-control">
+						<label class="form-label" for="labelSelectName2">Viaticos:</label>
+						<select id="labelSelectName2" v-model="selectServicios">
+							<option value="0" selected>Seleccione</option>
+							<option v-for="(data,index) in arrServicios" :key="index" :value="data.codigo">
+								{{ data.codigo}} - {{ data.nombre}}
+							</option>
+						</select>
+					</div>
+					<div class="form-control"></div>
+					<div class="form-control"></div>
 				</div>
 			</div>
 		</div>

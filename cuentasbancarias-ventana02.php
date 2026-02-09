@@ -155,7 +155,7 @@
 					}
 					else{$varcol=$iter;}
 					$razonsocial=iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$row[0]);
-					$nomcuenta=iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$row[1]);
+					$nomcuenta=$row[1];
 					echo"<tr class='$varcol' style='text-transform:uppercase' onClick=\"javascript:ponprefijo('$row[2]','$nomcuenta','$row[5]', '$row[3]','$row[5]','$_POST[tobjeto01]','$_POST[tobjeto02]','$_POST[tobjeto03]','$_POST[tobjeto04]','$_POST[tobjeto05]')\">
 					<td>$con2 $colval </td>
 						<td>$razonsocial</td>

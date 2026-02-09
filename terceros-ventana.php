@@ -21,7 +21,7 @@ date_default_timezone_set("America/Bogota");
     <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" />
     <script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
     <script>
-        function ponprefijo(pref, opc, tipoDoc) {
+        function ponprefijo(pref, opc, tipoDoc, id) {
             var tipodocumento = '';
             if (tipoDoc == 31) {
                 tipodocumento = 'Nit';
@@ -34,10 +34,16 @@ date_default_timezone_set("America/Bogota");
             } else if (tipoDoc == 41) {
                 tipodocumento = 'Pasaporte';
             }
-            opener.document.form2.tercero.value = pref;
-            opener.document.form2.ntercero.value = opc;
-            opener.document.form2.tercero.focus();
-            window.close();
+            // Usar parent.document en lugar de opener.document para iframes
+            parent.document.form2.tercero.value = pref;
+            parent.document.form2.ntercero.value = opc;
+            parent.document.form2.tercero_id.value = id;
+            parent.document.form2.numero_banco.value = "";
+            parent.document.form2.nombre_banco.value = "";
+            parent.document.form2.tercero.focus();
+            // Ocultar el modal
+            parent.document.getElementById("bgventanamodal2").style.visibility = "hidden";
+            parent.document.getElementById('ventana2').src = "";
         }
     </script>
 </head>
@@ -100,7 +106,7 @@ date_default_timezone_set("America/Bogota");
                         $ntercero = $row[3] . ' ' . $row[4] . ' ' . $row[1] . ' ' . $row[2];
                     }
                     echo "
-								<tr class='$iter' onClick=\"javascript:ponprefijo('$row[12]','$ntercero','$row[11]')\">
+								<tr class='$iter' onClick=\"javascript:ponprefijo('$row[12]','$ntercero','$row[11]', '$row[0]')\">
 									<td>$con</td>
 									<td>" . strtoupper($row[5]) . "</td>
 									<td>" . strtoupper($row[3]) . "</td>

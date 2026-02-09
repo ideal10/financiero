@@ -185,8 +185,8 @@
                         <th>% Pagos</th>
                         <th>Saldo por disponer</th>
                         <th>Saldo por comprometer</th>
-                        <th>Cuentas por pagar</th>
                         <th>Compromisos por ejecutar</th>
+                        <th>Cuentas por pagar</th>
                     </tr>
                 </thead>
         </table>

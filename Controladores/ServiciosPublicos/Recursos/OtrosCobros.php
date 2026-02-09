@@ -124,6 +124,9 @@ class OtrosCobros extends Controllers{
                 "fuente"=>"required|string;fuente presupuestal"
             ],$data)->getErrors();
     
+            $data['nombre'] = replaceChar(strClean($data['nombre']));
+            $data['nombre'] = strtoupper($data['nombre']);
+
             if (!empty($errores)) {
                 error("Por favor, revise los campos", $errores);
             }
