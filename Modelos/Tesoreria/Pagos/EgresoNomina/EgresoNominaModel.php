@@ -29,7 +29,7 @@
         }
 
         public function insertEgreso(array $arrNomina,array $arrBanco,string $strFecha,string $strFormaPago,string $strMedioPago,string $strTransferencia,int $intVigencia,int $intTipoEgreso){
-            $tipoComprobante = $arrNomina['detalle']['tipo_comprobante'];
+            $tipoComprobante = 17;
             $this->strFecha = $strFecha;
             $this->intIdOrden = $arrNomina['id'];
             $this->intVigencia = $intVigencia;
@@ -205,7 +205,7 @@
         }
 
         public function insertEgresoPlanilla(array $arrNomina,array $arrBanco,string $strFecha,string $strFormaPago,string $strMedioPago,string $strTransferencia,int $intVigencia,int $intValorTotal){
-            $tipoComprobante = $arrNomina['detalle']['tipo_comprobante'];
+            $tipoComprobante = 17;
             $this->strFecha = $strFecha;
             $this->intIdOrden = $arrNomina['id'];
             $this->intVigencia = $intVigencia;
@@ -502,7 +502,6 @@
                 WHERE det.id_nom = $this->intConsecutivo AND det.cedulanit = '$strTercero'";
                 $arrDetalle = $this->select_all($sql);
                 $flag = false;
-                $comprobante = 417;
                 if(empty($arrDetalle)){
                     $sql = "SELECT det.id_nom,
                     det.cedulanit as documento,
@@ -552,7 +551,6 @@
                     WHERE det.id_nom = $this->intConsecutivo";
                     $arrDetalle = $this->select_all($sql);
                     $flag = true;
-                    $comprobante = 17;
                 }
 
                 $total = count($arrDetalle);
@@ -576,7 +574,6 @@
                     }
                     $arrDetalle[$i] = $det;
                 }
-                $request['tipo_comprobante'] = $comprobante;
                 $request['detalle'] = $arrDetalle;
             }
             return $request;

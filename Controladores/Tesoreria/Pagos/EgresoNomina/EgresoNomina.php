@@ -370,7 +370,6 @@
                 $request = $this->model->selectLiquidacion($intId,$intIdCdp,$intVigencia,$strTercero);
                 $strMes = $request['id_mes'] < 10 ? "0".$request['id_mes']:$request['id_mes'];
                 $strFecha = $request['vigencia']."-".$strMes;
-                $tipoComprobante = $request['tipo_comprobante'];
                 $arrLiquidacion = [];
                 $arrDescuentosLiquidacion = [];
     
@@ -718,7 +717,7 @@
                 if($intTipoEgreso == 3){
                     $arrLiquidacion = $this->orderDescuentos($arrDescuentosLiquidacion,$intTipoEgreso,$intIdAprobado);
                 }
-                $arrResponse = array( "liquidacion"=>$arrLiquidacion, "mes"=>$request['mes'],"tipo_comprobante"=>$tipoComprobante);
+                $arrResponse = array( "liquidacion"=>$arrLiquidacion, "mes"=>$request['mes']);
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
