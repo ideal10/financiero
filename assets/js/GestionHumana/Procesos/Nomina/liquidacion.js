@@ -63,8 +63,10 @@ var app = {
             let formData = new FormData();
             formData.append("codigo",codigo);
             formData.append("tipo",this.intTipoPago);
+            this.isLoading = true;
             const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Liquidacion/Liquidacion/getEdit",{method:"POST",body:formData});
             const objData = await response.json();
+            this.isLoading = false;
             if(objData.status){
                 const detalle = objData.data.detalle;
                 this.txtConsecutivo = objData.data.id;
@@ -115,8 +117,10 @@ var app = {
             const formData = new FormData();
             formData.append("action","get");
             formData.append("tipo",this.intTipoPago);
+            this.isLoading = true;
             const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Liquidacion/Liquidacion/getData",{method:"POST",body:formData});
             const objData = await response.json();
+            this.isLoading = false;
             if(this.intTipoPago == 1){
                 this.arrNovedades = objData;
             }else{
@@ -129,8 +133,10 @@ var app = {
                 formData.append("tipo",this.intTipoPago);
                 formData.append("codigo",this.selectNovedad);
                 formData.append("liquidaciones",JSON.stringify(this.filterLiquidaciones));
+                this.isLoading = true;
                 const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Liquidacion/Liquidacion/getSelectNov",{method:"POST",body:formData});
                 const objData = await response.json();
+                this.isLoading = false;
                 this.arrLiquidacion = objData.liquidacion;
                 this.arrDescuentos = objData.descuentos;
                 this.arrParafiscales = objData.parafiscales;

@@ -88,13 +88,15 @@ export default{
     methods:{
         //Asigna valores por defecto
         setDefault:function(){
-            const defaultKey= [Object.keys(this.options[0])[0]];
-            this.filteredOptions.forEach(e => {
-                if(this.modelValue.filter(function(n){return e[defaultKey] == n;}).length){
-                    e.is_checked = true;
-                }
-            });
-            this.getChecked();
+            if(this.options.length > 0){
+                const defaultKey= [Object.keys(this.options[0])[0]];
+                this.filteredOptions.forEach(e => {
+                    if(this.modelValue.filter(function(n){return e[defaultKey] == n;}).length){
+                        e.is_checked = true;
+                    }
+                });
+                this.getChecked();
+            }
         },
         //Si no hay datos seleccionados, me muestra el valor asignado en el placeholder
         validSelected:function(){
