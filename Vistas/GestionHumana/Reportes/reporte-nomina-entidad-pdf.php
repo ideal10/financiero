@@ -406,7 +406,7 @@
             if($pdf->getY() > 200){
                 $pdf->AddPage();
             }
-            $arrAlcalde = firmaCargo(1);
+            $arrAlcalde = firmaCargo(2);
             $pdf->setY(240);
             $pdf->setX(60);
             $pdf->SetFont('helvetica','B',9);
