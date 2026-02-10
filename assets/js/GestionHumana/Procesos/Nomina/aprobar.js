@@ -36,6 +36,7 @@ var app = new Vue({
             strLiquidacion:"",
             selectMovimiento:"201",
             currentController:null,
+            intModo:1,
         }
     },
     mounted() {
@@ -146,7 +147,8 @@ var app = new Vue({
                         "tercero":app.objTercero,
                         "liquidacion":app.objLiquidacion,
                         "consecutivo":app.txtConsecutivo,
-                        "movimiento":app.selectMovimiento
+                        "movimiento":app.selectMovimiento,
+                        "modo":app.intModo,
                     }
 
                     app.isLoading = true;
@@ -189,12 +191,12 @@ var app = new Vue({
                     const objData = await response.json();
                     if(objData.status){
                         Swal.fire("Anulado correctamente","","success");
-                        app.getSearch();
+                        app.getSearch(app.intPagina);
                     }else{
                         Swal.fire("Error",objData.msg,"error");
                     }
                 }else{
-                    app.getSearch();
+                    app.getSearch(app.intPagina);
                 }
             });
 
