@@ -45,6 +45,8 @@
                                 <th>Liquidación</th>
                                 <th>Solicitud</th>
                                 <th>CDP</th>
+                                <th>RP</th>
+                                <th>Tercero</th>
                                 <th>Descripción</th>
                             </tr>
                         </thead>
@@ -55,6 +57,8 @@
                                 <td class="text-center">{{data.nomina}}</td>
                                 <td class="text-center">{{data.solicitud}}</td>
                                 <td class="text-center">{{data.cdp}}</td>
+                                <td class="text-center">{{data.rp}}</td>
+                                <td>{{data.codigo+"-"+data.nombre}}</td>
                                 <td>{{data.descripcion}}</td>
                             </tr>
                         </tbody>

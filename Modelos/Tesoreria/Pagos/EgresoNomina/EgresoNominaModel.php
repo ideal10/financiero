@@ -23,10 +23,13 @@
         private $strTercero;
         private $intValorTotal;
         private $intValorDevengado;
+
         function __construct(){
             parent::__construct();
         }
+
         public function insertEgreso(array $arrNomina,array $arrBanco,string $strFecha,string $strFormaPago,string $strMedioPago,string $strTransferencia,int $intVigencia,int $intTipoEgreso){
+            $tipoComprobante = $arrNomina['detalle']['tipo_comprobante'];
             $this->strFecha = $strFecha;
             $this->intIdOrden = $arrNomina['id'];
             $this->intVigencia = $intVigencia;
@@ -70,7 +73,7 @@
                 ];
                 $this->intIdEgreso = $this->insert($sql,$arrData);
                 insertAuditoria("teso_auditoria","teso_funciones_id",16,"Crear",$this->intIdEgreso,"Egreso nomina","teso_funciones");
-                setComprobanteCab($this->intIdEgreso,$strFecha,$arrNomina['descripcion'],$this->intValorTotal,17);
+                setComprobanteCab($this->intIdEgreso,$strFecha,$arrNomina['descripcion'],$this->intValorTotal,$tipoComprobante);
                 //Guardo detalle del egreso
                 foreach ($arrDet as $det) {
                     $arrPtto = $det['presupuesto'];
@@ -137,7 +140,7 @@
                             $requestDesc = $this->select_all("SELECT * FROM humretenempleados_det WHERE cab_id = $det[id_descuento] AND estado = 'S'");
                             if(empty($requestDesc)){ $this->update("UPDATE humretenempleados SET estado =? WHERE id = $det[id_descuento]",['P']); }
                         }
-                        setComprobanteDet($arrCont['concepto'],$arrPtto['centroCosto'],17,$this->intIdEgreso,$det['valor_neto'],$strTercero,$strConcepto,$this->intVigencia,2,$arrCont['tipo'],1,$arrConceptos);
+                        setComprobanteDet($arrCont['concepto'],$arrPtto['centroCosto'],$tipoComprobante,$this->intIdEgreso,$det['valor_neto'],$strTercero,$strConcepto,$this->intVigencia,2,$arrCont['tipo'],1,$arrConceptos);
                     }else{
                         foreach ($arrPtto as $ptto) {
 
@@ -192,7 +195,7 @@
                                 if(empty($requestDesc)){ $this->update("UPDATE humretenempleados SET estado =? WHERE id = $det[id_descuento]",['P']); }
                             }
                             
-                            setComprobanteDet($arrCont['concepto'],$ptto['centroCosto'],17,$this->intIdEgreso,$valor,$strTercero,$strConcepto,$this->intVigencia,2,$arrCont['tipo'],1,$arrConceptos);
+                            setComprobanteDet($arrCont['concepto'],$ptto['centroCosto'],$tipoComprobante,$this->intIdEgreso,$valor,$strTercero,$strConcepto,$this->intVigencia,2,$arrCont['tipo'],1,$arrConceptos);
                         }
                     }
                     
@@ -202,6 +205,7 @@
         }
 
         public function insertEgresoPlanilla(array $arrNomina,array $arrBanco,string $strFecha,string $strFormaPago,string $strMedioPago,string $strTransferencia,int $intVigencia,int $intValorTotal){
+            $tipoComprobante = $arrNomina['detalle']['tipo_comprobante'];
             $this->strFecha = $strFecha;
             $this->intIdOrden = $arrNomina['id'];
             $this->intVigencia = $intVigencia;
@@ -235,7 +239,7 @@
             ];
             $this->intIdEgreso = $this->insert($sql,$arrData);
             insertAuditoria("teso_auditoria","teso_funciones_id",16,"Crear",$this->intIdEgreso,"Egreso nomina","teso_funciones");
-            setComprobanteCab($this->intIdEgreso,$strFecha,$arrNomina['descripcion'],$intValorTotal,17);
+            setComprobanteCab($this->intIdEgreso,$strFecha,$arrNomina['descripcion'],$intValorTotal,$tipoComprobante);
             foreach ($arrDet as $det) {
                 //Guardo detalle del egreso
                 $arrPtto = $det['presupuesto'];
@@ -295,7 +299,7 @@
                         $arrConceptos[0] = $arrDebito;
                         $arrConceptos[1] = ["debito"=>"N","credito"=>"S","cuenta"=>$this->strCuentaContable];
                     }
-                    setComprobanteDet($arrCont['concepto'],$arrPtto['centroCosto'],17,$this->intIdEgreso,$det['valor_neto'],$strTercero,$strConcepto,$this->intVigencia,2,$arrCont['tipo'],1,$arrConceptos);
+                    setComprobanteDet($arrCont['concepto'],$arrPtto['centroCosto'],$tipoComprobante,$this->intIdEgreso,$det['valor_neto'],$strTercero,$strConcepto,$this->intVigencia,2,$arrCont['tipo'],1,$arrConceptos);
                 }else{
                     foreach ($arrPtto as $ptto) {
                         $valor = $det['valor_neto']*($ptto['porcentaje']/100);
@@ -341,7 +345,7 @@
                             $arrConceptos[0] = $arrDebito;
                             $arrConceptos[1] = ["debito"=>"N","credito"=>"S","cuenta"=>$this->strCuentaContable];
                         }
-                        setComprobanteDet($arrCont['concepto'],$ptto['centroCosto'],17,$this->intIdEgreso,$valor,$strTercero,$strConcepto,$this->intVigencia,2,$arrCont['tipo'],1,$arrConceptos);
+                        setComprobanteDet($arrCont['concepto'],$ptto['centroCosto'],$tipoComprobante,$this->intIdEgreso,$valor,$strTercero,$strConcepto,$this->intVigencia,2,$arrCont['tipo'],1,$arrConceptos);
                     }
                 }
 
@@ -438,7 +442,7 @@
             return $arrResponse;
         }
 
-        public function selectLiquidacion(int $intConsecutivo,int $intIdCdp, int $intVigencia){
+        public function selectLiquidacion(int $intConsecutivo,int $intIdCdp, int $intVigencia,$strTercero){
             $this->intConsecutivo = $intConsecutivo;
             $this->intIdCdp = $intIdCdp;
             $this->intVigencia = $intVigencia;
@@ -491,13 +495,68 @@
                 det.tercero_eps,
                 det.tercero_arl,
                 det.tercero_afp,
-                det.tercero_fondo
+                det.tercero_fondo,
+                det.meta
                 FROM humnomina_det det
                 LEFT JOIN ccpethumvariables vap ON det.tipopago = vap.codigo
-                WHERE det.id_nom = $this->intConsecutivo";
+                WHERE det.id_nom = $this->intConsecutivo AND det.cedulanit = '$strTercero'";
                 $arrDetalle = $this->select_all($sql);
+                $flag = false;
+                $comprobante = 417;
+                if(empty($arrDetalle)){
+                    $sql = "SELECT det.id_nom,
+                    det.cedulanit as documento,
+                    det.salbas as salario,
+                    det.diaslab dias,
+                    det.devendias as total,
+                    det.ibc as valor_ibc,
+                    det.salud as valor_salud_empleado,
+                    det.saludemp as valor_salud_empresa,
+                    det.pension as valor_pension_empleado,
+                    det.pensionemp as valor_pension_empresa,
+                    det.fondosolid as valor_fondo,
+                    det.retefte as valor_retencion,
+                    det.otrasdeduc as valor_descuento,
+                    det.totaldeduc as valor_total_descuentos,
+                    det.netopagar as valor_neto,
+                    det.cajacf as valor_aporte_ccf,
+                    det.sena as valor_aporte_sena,
+                    det.icbf as valor_aporte_icbf,
+                    det.instecnicos as valor_aporte_inst,
+                    det.esap as valor_aporte_esap,
+                    det.basepara as valor_ibc_para,
+                    det.basearp as valor_ibc_arl,
+                    det.arp as valor_arl,
+                    det.totalsalud as valor_total_salud,
+                    det.totalpension as valor_total_pension,
+                    det.tipopago as tipo_pago,
+                    det.idfuncionario as id,
+                    det.detalle as descripcion,
+                    vap.nombre as nombre_variable,
+                    det.vinculacion,
+                    det.ptto_salario,
+                    det.ptto_pago,
+                    det.ptto_para,
+                    vap.funcionamiento,
+                    vap.inversion,
+                    vap.gastoscomerc as comercial,
+                    det.cc as centro_costo,
+                    det.indicador_producto,
+                    det.tercero_eps,
+                    det.tercero_arl,
+                    det.tercero_afp,
+                    det.tercero_fondo,
+                    det.meta
+                    FROM humnomina_det det
+                    LEFT JOIN ccpethumvariables vap ON det.tipopago = vap.codigo
+                    WHERE det.id_nom = $this->intConsecutivo";
+                    $arrDetalle = $this->select_all($sql);
+                    $flag = true;
+                    $comprobante = 17;
+                }
+
                 $total = count($arrDetalle);
-                $arrCdpDet = $this->selectNominaCdpDet();
+                $arrCdpDet = $this->selectNominaCdpDet($flag,$strTercero);
                 for ($i=0; $i < $total ; $i++) {
                     $det = $arrDetalle[$i];
                     $cdpDet = array_values(array_filter($arrCdpDet,function($e) use($det){
@@ -517,10 +576,12 @@
                     }
                     $arrDetalle[$i] = $det;
                 }
+                $request['tipo_comprobante'] = $comprobante;
                 $request['detalle'] = $arrDetalle;
             }
             return $request;
         }
+
         public function selectNomina(int $intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;
             $sql = "SELECT id_aprob as id,
@@ -528,21 +589,25 @@
             id_cdp as cdp,
             id_rp as rp,
             id_solicitud as solicitud,
-            vigencia
+            vigencia,
+            tercero
             FROM humnomina_aprobado WHERE id_aprob = $this->intConsecutivo";
             $request = $this->select($sql);
             return $request;
         }
-        public function selectNominaCdpDet(){
+
+        public function selectNominaCdpDet($flag,$strTercero){
+            $strTercero = !$flag ? "AND aux.documento = '$strTercero'" : ""; 
             $sql = "SELECT aux.*, ptto.porcentaje 
             FROM ccpetcdp_proyecto_aux aux
             LEFT JOIN hum_contratos_ptto_pagos ptto 
             ON ptto.contrato_id = aux.codFuncionario AND estado = 'S'
             AND aux.seccionPresu = ptto.seccion AND ptto.centro = aux.centroCosto 
-            WHERE consvigencia = $this->intIdCdp AND vigencia = $this->intVigencia";
+            WHERE consvigencia = $this->intIdCdp AND vigencia = $this->intVigencia $strTercero";
             $request = $this->select_all($sql);
             return $request;
         }
+
         public function selectNominaDescuentos(int $intConsecutivo,int $intContrato,string $strTipoPago){
             $this->intConsecutivo = $intConsecutivo;
             $sql = "SELECT * FROM humnomina_det_desc
@@ -553,6 +618,7 @@
             }
             return $request;
         }
+
         public function selectCuentaDescuento($codigo){
             $sql = "SELECT DISTINCT T1.nombre,T1.beneficiario,T2.cuenta
                 FROM humvariablesretenciones AS T1
@@ -561,12 +627,14 @@
 
             return $this->select($sql);
         }
+
         public function selectCuentaRetencion($codigo){
             $sql = "SELECT T2.conceptoingreso as codigo, T1.nombre FROM tesoretenciones T1, tesoretenciones_det T2
             WHERE T1.id = T2.codigo AND T1.id = '$codigo'";
             $request = $this->select($sql);
             return $request;
         }
+
         public function validarEgresos($intTipoEgreso,$strTercero,$intIdOrden,$strEntidad =""){
             $this->strTercero = $strTercero;
             $this->intIdOrden = $intIdOrden;
@@ -587,6 +655,7 @@
             $request = $this->select_all($sql);
             return empty($request) ? false : true;
         }
+
         public function selectDatos(int $intConsecutivo,$intTipoEgreso=""){
             $this->intConsecutivo = $intConsecutivo;
             $sql = "SELECT * FROM tesoegresosnomina WHERE id_egreso = $this->intConsecutivo";
@@ -616,12 +685,14 @@
             }
             return $request;
         }
+
         public function selectId(int $intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;
             $sql = "SELECT * FROM tesoegresosnomina WHERE id_egreso = $this->intConsecutivo";
             $request = $this->select($sql);
             return $request;
         }
+
         public function updateAnular(int $intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;
             $request = $this->update("UPDATE tesoegresosnomina SET estado=? WHERE id_egreso='{$this->intConsecutivo}'",['N']);
@@ -643,6 +714,7 @@
             insertAuditoria("teso_auditoria","teso_funciones_id",16,"Anular",$this->intConsecutivo,"Egreso nomina","teso_funciones");
             return $request;
         }
+
         public function selectConsecutivos(int $intTipoEgreso){
             $strTipoEgreso ="";
             if($intTipoEgreso == 1){
