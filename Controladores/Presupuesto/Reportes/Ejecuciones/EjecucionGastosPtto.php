@@ -435,7 +435,7 @@
             /*
              * Conexión a bases de datos
              */
-            $arrClasificadores = $this->model->selectClasificadores("det",$arrClasificadores);
+            $arrFiltros['clasificadores'] = $this->model->selectClasificadores("det",$arrFiltros['clasificadores']);
             $arrDependenciasLoop = $this->model->selectSeccionesPresupuestales();
             $arrBases = getBases();
             $arrBasesTemp = [];
@@ -468,8 +468,8 @@
              */
             $intVigenciaInicial = explode("-",$arrFiltros['fecha_inicial'])[0];
             $intVigenciaFinal = explode("-",$arrFiltros['fecha_final'])[0];
-            $arrFiltros["fecha_inicial_formato"]=date_format(date_create($strFechaInicial),"d/m/Y");
-            $arrFiltros["fecha_final_formato"]=date_format(date_create($strFechaFinal),"d/m/Y");
+            $arrFiltros["fecha_inicial_formato"]=date_format(date_create($arrFiltros['fecha_inicial']),"d/m/Y");
+            $arrFiltros["fecha_final_formato"]=date_format(date_create($arrFiltros['fecha_final']),"d/m/Y");
             $arrFiltros["vigencia_inicial"]=$intVigenciaInicial;
             $arrFiltros["vigencia_final"]=$intVigenciaFinal;
 
