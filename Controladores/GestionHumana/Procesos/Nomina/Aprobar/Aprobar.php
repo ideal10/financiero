@@ -83,9 +83,15 @@
                     $intTotalCdp = $arrLiquidacion['total_cdp'];
                     $intTotalRp = $arrLiquidacion['total_rp'];
                     $intMovimiento = intval($data['movimiento']);
+                    $intModo = intval($data['modo']);
 
-                    $arrCampos = ["liquidacion"=>$arrLiquidacion['nomina'],"tercero"=>$arrTercero['codigo']];
-                    $arrValidaciones = [ "liquidacion"=>"required", "tercero"=>"required"];
+                    $arrCampos = ["liquidacion"=>$arrLiquidacion['nomina'],"modo"=>$intModo];
+                    $arrValidaciones = [ "liquidacion"=>"required","modo"=>"required"];
+                    if($intModo==1){
+                        $arrCampos['tercero'] = $arrTercero['codigo'];
+                        $arrValidaciones['tercero'] = "required";
+                    }
+
                     if($arrLiquidacion['nomina'] != ""){
                         $arrCampos["cdp"]=$intTotalCdp;
                         $arrCampos["rp"]=$intTotalRp;
@@ -98,32 +104,14 @@
                     if(!empty($errores)){
                         $arrResponse = array("status"=>false,"msg"=>"Por favor, revise los campos.","errores"=>$errores);
                     }else{
-                        $strFecha = strClean($data['fecha']);
-                        $intMes = intval($arrLiquidacion['mes']);
-                        $intMes = $intMes < 10 ? "0".$intMes : $intMes;
-                        $strMes = getMeses()[$intMes];
-                        try {
-                            $this->model->beginTransaction();
-                            $request = $this->model->insertData($arrTercero,$arrLiquidacion,$strFecha,$intMovimiento);
-                            if($request > 0){
-                                $descripcion = "CAUSACION ".$arrLiquidacion['nomina']." MES $strMes";
-                                $requestComp = $this->model->insertComprobanteCab($arrLiquidacion['nomina'],$descripcion,$strFecha,4);
-                                if($requestComp > 0){
-                                    $detalle = $this->model->selectNominaDetalle($arrLiquidacion['nomina']);
-                                    $detalle = $this->model->orderData($detalle,$strMes);
-                                    insertAuditoria("hum_auditoria","hum_funciones_id",9,"Crear",$request,"Aprobar nomina","hum_funciones");
-                                    $this->model->insertComprobanteDet($arrLiquidacion['nomina'],$detalle,$strFecha);
-                                    $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
-                                    $this->model->commit();
-                                }else{
-                                    $arrResponse = array("status"=>false,"msg"=>"Error al guardar comprobante.");
-                                }
-                            }else if($request =="existe"){
-                                $arrResponse = array("status"=>false,"msg"=>"Esta liquidación ya fue aprobada, pruebe con otra.");
-                            }
-                        } catch (Exception $e) {
-                            $this->model->rollback();
-                            $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo.","error"=>$e->getMessage());
+                        $request = $this->model->insertData($data);
+                        if($request > 0){
+                            insertAuditoria("hum_auditoria","hum_funciones_id",9,"Crear",$request,"Aprobar nomina","hum_funciones");
+                            $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
+                        }else if($request =="existe"){
+                            $arrResponse = array("status"=>false,"msg"=>"Esta liquidación ya fue aprobada, pruebe con otra.");
+                        }else{
+                            $arrResponse = array("status"=>false,"msg"=>"Esta liquidación ya fue aprobada, pruebe con otra.","error"=>$request);
                         }
                     }
                 }else{

@@ -14,6 +14,8 @@
 		private $intIdComp;
 		private $intValor;
 		private $intVigenciaV;
+		private $arrData;
+		private $strMes;
 
 		function __construct(){
 			parent::__construct();
@@ -118,40 +120,103 @@
 			return $request;
 		}
 
-		public function insertData(array $arrTercero,array $arrLiquidacion,string $strFecha, int $intMovimiento){
-			$this->strFecha = $strFecha;
-			$this->intMovimiento = $intMovimiento;
-			$sql = "SELECT * FROM humnomina_aprobado
-			WHERE estado = 'S' AND tipo_mov = '201' AND id_nom ={$arrLiquidacion['nomina']}";
-			$request = $this->select_all($sql);
-			$return = "";
-			if(empty($request)){
-				$sql = "INSERT INTO humnomina_aprobado (id_nom,fecha,estado,tipo_mov,id_cdp,tercero,vigencia,id_solicitud,descripcion)
-				VALUES (?,?,?,?,?,?,?,?,?)";
-				$arrData = [
+		private function insertBasico(){
+			$arrLiquidacion = $this->arrData['liquidacion'];
+			$arrTercero = $this->arrData['tercero'];
+
+			$sql = "INSERT INTO humnomina_aprobado (id_nom,fecha,estado,tipo_mov,id_cdp,tercero,vigencia,id_solicitud,descripcion)
+			VALUES (?,?,?,?,?,?,?,?,?)";
+			$values = [
+				$arrLiquidacion['nomina'],
+				$this->strFecha,
+				"S",
+				$this->intMovimiento,
+				$arrLiquidacion['cdp'],
+				$arrTercero['codigo'],
+				$arrLiquidacion['vigencia'],
+				$arrLiquidacion['solicitud'],
+				$arrLiquidacion['descripcion']
+			];
+			$this->update("UPDATE humnomina SET estado =? WHERE id_nom = '{$arrLiquidacion['nomina']}'",['P']);
+			$request = $this->insert($sql,$values);
+
+			$descripcion = "CAUSACION ".$arrLiquidacion['nomina']." MES $this->strMes";
+			$this->insertComprobanteCab($arrLiquidacion['nomina'],$descripcion,4);
+			$detalle = $this->selectNominaDetalle($arrLiquidacion['nomina']);
+			$detalle = $this->orderData($detalle,$this->strMes);
+			$this->insertComprobanteDet($arrLiquidacion['nomina'],$detalle);
+
+			return $request;
+		}
+
+		private function insertMultiple(){
+			$tipoComprobante = 4;
+			$arrLiquidacion = $this->arrData['liquidacion'];
+			$arrRps = $arrLiquidacion['detalle_rp'];
+			$arrTercero = $this->arrData['tercero'];
+			$detalle = $this->selectNominaDetalle($arrLiquidacion['nomina']);
+			$detalle = $this->orderData($detalle,$this->strMes);
+			$terceros = array_unique(array_column($detalle,'tercero'));
+			$request = "";
+			$id = $this->selectLastNomina();
+			foreach ($terceros as $tercero) {
+				$nombreTercero = getNombreTercero($tercero);
+				$det = array_filter($detalle,function($e)use($tercero){return $tercero == $e['tercero'];});
+				$rp = array_values(array_filter($arrRps,function($e)use($tercero){return $tercero == $e['tercero'];}))[0]['rp'];
+				$sql = "INSERT INTO humnomina_aprobado (id_aprob,id_nom,fecha,estado,tipo_mov,id_cdp,tercero,vigencia,id_solicitud,descripcion,id_rp)
+				VALUES (?,?,?,?,?,?,?,?,?,?,?)";
+				$values = [
+					$id,
 					$arrLiquidacion['nomina'],
 					$this->strFecha,
 					"S",
 					$this->intMovimiento,
 					$arrLiquidacion['cdp'],
-					$arrTercero['codigo'],
+					$tercero,
 					$arrLiquidacion['vigencia'],
 					$arrLiquidacion['solicitud'],
-					$arrLiquidacion['descripcion']
+					$arrLiquidacion['descripcion']." $tercero-$nombreTercero",
+					$rp
 				];
 				$this->update("UPDATE humnomina SET estado =? WHERE id_nom = '{$arrLiquidacion['nomina']}'",['P']);
-				$request = $this->insert($sql,$arrData);
-				$return = $request;
-			}else{
-				$return = "existe";
+				$request = $this->insert($sql,$values);
+				$descripcion = "CAUSACION ".$request." MES $this->strMes, $tercero-$nombreTercero";
+				$this->insertComprobanteCab($request,$descripcion,$tipoComprobante);
+				$this->insertComprobanteDet($request,$det);
+				$id++;
+			}
+			return $request;
+		}
+
+		public function insertData(array $data){
+			$this->arrData = $data;
+			$arrLiquidacion = $this->arrData['liquidacion'];
+			$arrTercero = $this->arrData['tercero'];
+			$strFecha = strClean($this->arrData['fecha']);
+			$intMes = intval($arrLiquidacion['mes']);
+			$intMes = $intMes < 10 ? "0".$intMes : $intMes;
+			$this->strMes = getMeses()[$intMes];
+			$this->strFecha = $strFecha;
+			$this->intMovimiento = $this->arrData['movimiento'];
+
+			try {
+				$this->beginTransaction();
+				if($this->arrData['modo'] == 1){
+					$return = $this->insertBasico();
+				}else{
+					$return = $this->insertMultiple();
+				}
+				$this->commit();
+			} catch (Exception $e) {
+				$this->rollback();
+				$return = $e->getMessage();
 			}
 			return $return;
 		}
 
-		public function insertComprobanteCab(int $strLiquidacion,string $strDescripcion,string $strFecha,int $intTipoComp,$intValor = 0){
+		public function insertComprobanteCab(int $strLiquidacion,string $strDescripcion,int $intTipoComp,$intValor = 0){
 			$this->strLiquidacion = $strLiquidacion;
 			$this->strDescripcion = $strDescripcion;
-			$this->strFecha = $strFecha;
 			$this->intTipoComp = $intTipoComp;
 			$this->intValor = $intValor;
 			$sql="INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado)
@@ -161,11 +226,11 @@
 			return $request;
 		}
 
-		public function insertComprobanteDet(int $strLiquidacion,array $arrData,string $strFecha){
+		public function insertComprobanteDet(int $strLiquidacion,array $arrData){
 			$arrVariablesPara = $this->selectVariablesPara();
 			$arrCuentasSectores =$this->selectCuentasSectores();
 			$this->strLiquidacion = $strLiquidacion;
-			$this->intVigenciaV = substr($strFecha, 0, 4);
+			$this->intVigenciaV = substr($this->strFecha, 0, 4);
 			foreach ($arrData as $det) {
 				//Cuenta sector
 				if($det['sector'] !=""){
@@ -254,13 +319,20 @@
 							(isset($concepto['credito']) && $concepto['credito'] == "S") ? $det['total'] : 0,
 							1,
 							$this->intVigenciaV,
-							4,
+							$this->intTipoComp,
 							$this->strLiquidacion,
 						];
 						$this->insert($sql,$data);
 					}	
 				}
 			}
+		}
+
+		private function selectLastNomina(){
+			$nomina = $this->select("SELECT id_nom as id FROM humnomina ORDER BY id_nom DESC")['id'];
+			$aprobado = $this->select("SELECT id_aprob as id FROM humnomina_aprobado ORDER BY id_aprob DESC")['id'];
+			$id = max($nomina,$aprobado)+1;
+			return $id;
 		}
 
 		public function updateStatus(int $intConsecutivo, int $strLiquidacion){
@@ -324,15 +396,16 @@
 
 		public function selectSearch($intPaginas,$intPaginaNow, $strFechaInicial,$strFechaFinal,$strCodigo,$strLiquidacion){
 			$limit ="";
-            $intInicio = ($intPaginaNow-1)*$intPaginas;
-            if($intPaginas != 0){
-                $limit = " LIMIT $intInicio,$intPaginas";
-            }
+			$intInicio = ($intPaginaNow-1)*$intPaginas;
+			if($intPaginas != 0){
+				$limit = " LIMIT $intInicio,$intPaginas";
+			}
 
 			$sql = "SELECT
 			cab.id_aprob as id,
 			cab.id_nom as nomina,
 			cab.id_cdp as cdp,
+			cab.id_rp as rp,
 			cab.id_solicitud as solicitud,
 			cab.descripcion,
 			cab.vigencia,
@@ -344,19 +417,15 @@
 			ELSE t.razonsocial END AS nombre,
 			cab.tipo_mov
 			FROM humnomina_aprobado cab
-			LEFT JOIN ccpetcdp cdp ON cab.id_cdp = cdp.consvigencia AND cab.vigencia = cdp.vigencia AND cdp.tipo_mov = '201'
-			LEFT JOIN ccpet_solicitudnomina_cdp_cab sol ON cab.id_solicitud = sol.consecutivo AND cab.vigencia = sol.vigencia
 			LEFT JOIN terceros t ON cab.tercero = t.cedulanit
 			WHERE cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND cab.id_nom LIKE '$strLiquidacion%'
 			AND cab.id_aprob LIKE '$strCodigo%' AND cab.tipo_mov = '201' ORDER BY cab.id_aprob DESC $limit";
 
 			$sqlTotal = "SELECT count(*) total
 			FROM humnomina_aprobado cab
-			LEFT JOIN ccpetcdp cdp ON cab.id_cdp = cdp.consvigencia AND cab.vigencia = cdp.vigencia AND cdp.tipo_mov = '201'
-			LEFT JOIN ccpet_solicitudnomina_cdp_cab sol ON cab.id_solicitud = sol.consecutivo AND cab.vigencia = sol.vigencia
 			LEFT JOIN terceros t ON cab.tercero = t.cedulanit
 			WHERE cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND cab.id_nom LIKE '$strLiquidacion%'
-			AND cab.id_aprob LIKE '$strCodigo%' AND cab.tipo_mov = '201' ORDER BY cab.id_aprob DESC $limit";
+			AND cab.id_aprob LIKE '$strCodigo%' AND cab.tipo_mov = '201'";
 
 			$request = $this->select_all($sql);
 			$totalRecords = $this->select($sqlTotal)['total'];
@@ -368,7 +437,6 @@
 					$request[$i]['comprobante'] = empty($comp) ? 0 : 1;
 				}
 			}
-
 			
             $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
             $totalPages = $totalPages == 0 ? 1 : $totalPages;
@@ -492,7 +560,8 @@
 							"detalle"=>$det['nombre_variable']." mes de ".$strMes,
 							"sector"=>$det['sector'],
 							"tipo_pago" => $det['tipo_pago'],
-							"valor_neto" => $det['valor_neto']
+							"valor_neto" => $det['valor_neto'],
+							"tercero"=>$det['documento'],
 
 						];
 						array_push($arrCuentas,$data);
@@ -508,7 +577,8 @@
 							"tipo"=>$det['ptto_salario'],
 							"cod_pago"=>$tipo,
 							"detalle"=>$det['nombre_variable']." mes de ".$strMes,
-							"sector"=>$det['sector']
+							"sector"=>$det['sector'],
+							"tercero"=>$det['documento'],
 						];
 						array_push($arrCuentas, $data);
 						if(isset($det['descuentos'])){$arrCuentas = $this->setDescuentos($arrCuentas,$det['descuentos'],$data,$strMes,$arrConfigBasica);}
@@ -523,7 +593,8 @@
 							"tipo"=>$det['ptto_salario'],
 							"cod_pago"=>$tipo,
 							"detalle"=>$det['nombre_variable']." mes de ".$strMes,
-							"sector"=>$det['sector']
+							"sector"=>$det['sector'],
+							"tercero"=>$det['documento'],
 						];
 						array_push($arrCuentas, $data);
 						if(isset($det['descuentos'])){$arrCuentas = $this->setDescuentos($arrCuentas,$det['descuentos'],$data,$strMes,$arrConfigBasica);}
@@ -543,7 +614,8 @@
 							"cod_pago"=>$det['cod_pago'],
 							"detalle"=>$det['nombre_variable']." mes de ".$strMes,
 							"provision"=>$resultado,
-							"sector"=>$det['sector']
+							"sector"=>$det['sector'],
+							"tercero"=>$det['documento'],
 						];
 						array_push($arrCuentas,$data);
 						if(isset($det['descuentos'])){$arrCuentas = $this->setDescuentos($arrCuentas,$det['descuentos'],$data,$strMes,$arrConfigBasica);}
@@ -560,7 +632,8 @@
 								"tipo"=>$det['ptto_para'],
 								"detalle"=>"Aporte pensión empleador mes de ".$strMes,
 								"cod_para"=>$tipo,
-								"sector"=>$det['sector']
+								"sector"=>$det['sector'],
+								"tercero"=>$det['documento'],
 							]
 						);
 					}
@@ -577,6 +650,7 @@
 								"cod_para"=>$tipo,
 								"tipo_para"=>"empleado",
 								"entidad"=>$det['tercero_afp'],
+								"tercero"=>$det['documento'],
 							]
 						);
 					}
@@ -594,6 +668,7 @@
 								"cod_para"=>$tipo,
 								"tipo_para"=>"empleado",
 								"entidad"=>$det['tercero_afp'],
+								"tercero"=>$det['documento'],
 							]
 						);
 					}
@@ -608,7 +683,8 @@
 								"tipo"=>$det['ptto_para'],
 								"detalle"=>"Aporte salud empleador mes de ".$strMes,
 								"cod_para"=>$tipo,
-								"sector"=>$det['sector']
+								"sector"=>$det['sector'],
+								"tercero"=>$det['documento'],
 							]
 						);
 					}
@@ -625,6 +701,7 @@
 								"cod_para"=>$tipo,
 								"tipo_para"=>"empleado",
 								"entidad"=>$det['tercero_eps'],
+								"tercero"=>$det['documento'],
 							]
 						);
 					}
@@ -640,7 +717,8 @@
 								"tipo"=>$det['ptto_para'],
 								"detalle"=>"Aporte caja compensación mes de ".$strMes,
 								"cod_para"=>$tipo,
-								"sector"=>$det['sector']
+								"sector"=>$det['sector'],
+								"tercero"=>$det['documento'],
 							]
 						);
 					}
@@ -655,7 +733,8 @@
 								"tipo"=>$det['ptto_para'],
 								"detalle"=>"Aporte ARL mes de ".$strMes,
 								"cod_para"=>$tipo,
-								"sector"=>$det['sector']
+								"sector"=>$det['sector'],
+								"tercero"=>$det['documento'],
 							]
 						);
 					}
@@ -670,7 +749,8 @@
 								"tipo"=>$det['ptto_para'],
 								"detalle"=>"Aporte ICBF mes de ".$strMes,
 								"cod_para"=>$tipo,
-								"sector"=>$det['sector']
+								"sector"=>$det['sector'],
+								"tercero"=>$det['documento'],
 							]
 						);
 					}
@@ -685,7 +765,8 @@
 								"tipo"=>$det['ptto_para'],
 								"detalle"=>"Aporte SENA mes de ".$strMes,
 								"cod_para"=>$tipo,
-								"sector"=>$det['sector']
+								"sector"=>$det['sector'],
+								"tercero"=>$det['documento'],
 							]
 						);
 					}
@@ -700,7 +781,8 @@
 								"tipo"=>$det['ptto_para'],
 								"detalle"=>"Aporte ESAP mes de ".$strMes,
 								"cod_para"=>$tipo,
-								"sector"=>$det['sector']
+								"sector"=>$det['sector'],
+								"tercero"=>$det['documento'],
 							]
 						);
 					}
@@ -715,7 +797,8 @@
 								"tipo"=>$det['ptto_para'],
 								"detalle"=>"Aporte institutos técnicos mes de ".$strMes,
 								"cod_para"=>$tipo,
-								"sector"=>$det['sector']
+								"sector"=>$det['sector'],
+								"tercero"=>$det['documento'],
 							]
 						);
 					}
@@ -750,6 +833,7 @@
 							"tipo_retencion"=>$tipoRetencion,
 							"cuenta"=>$cuenta,
 							"entidad"=>$documento,
+							"tercero"=>$det['documento'],
 						]
 					);
 				}
