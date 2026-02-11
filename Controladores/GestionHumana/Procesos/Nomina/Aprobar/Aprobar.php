@@ -85,8 +85,8 @@
                     $intMovimiento = intval($data['movimiento']);
                     $intModo = intval($data['modo']);
 
-                    $arrCampos = ["liquidacion"=>$arrLiquidacion['nomina']];
-                    $arrValidaciones = [ "liquidacion"=>"required"];
+                    $arrCampos = ["liquidacion"=>$arrLiquidacion['nomina'],"modo"=>$intModo];
+                    $arrValidaciones = [ "liquidacion"=>"required","modo"=>"required"];
                     if($intModo==1){
                         $arrCampos['tercero'] = $arrTercero['codigo'];
                         $arrValidaciones['tercero'] = "required";

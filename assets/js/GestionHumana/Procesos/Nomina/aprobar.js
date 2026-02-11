@@ -36,7 +36,7 @@ var app = new Vue({
             strLiquidacion:"",
             selectMovimiento:"201",
             currentController:null,
-            intModo:1,
+            intModo:"",
         }
     },
     mounted() {
