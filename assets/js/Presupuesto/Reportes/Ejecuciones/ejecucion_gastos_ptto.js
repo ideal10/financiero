@@ -143,6 +143,7 @@ const app = {
             const selectTipos = this.selectTipos;
             const selectVigencias = this.selectVigencias;
             const selectClasificadores = this.selectClasificadores;
+            
             let arrSecciones = this.arrSecciones.filter(function(e){ 
                 e.seleccionado = e.codigo+" - "+e.nombre;
                 return selectSecciones.filter(function(f){
@@ -190,12 +191,22 @@ const app = {
             let arrTiposOpciones = this.selectTipos.map(function(e){return `'${e.split("-")[0]}'`})
             let arrFuentesOpciones = this.selectFuentes.map(function(e){return `'${e.split("-")[0]}'`})
             let arrVigenciasOpciones = this.selectVigencias.map(function(e){return `'${e.split("-")[0]}'`})
+            let arrSectoresOpciones = this.selectSectores.map(function(e){return `'${e.split("-")[0]}'`})
+            let arrProgramasOpciones = this.selectProgramas.map(function(e){return `'${e.split("-")[0]}'`})
+            let arrProductosOpciones = this.selectProductos.map(function(e){return `'${e.split("-")[0]}'`})
+            let arrIndicadoresOpciones = this.selectIndicadores.map(function(e){return `'${e.split("-")[0]}'`})
+            let arrMetasOpciones = this.selectMetas.map(function(e){return `'${e.split("-")[0]}'`})
 
             addField("tipo",tipo);
             addField("fecha_inicial",this.strFechaInicial);
             addField("fecha_final",this.strFechaFinal);
             addField("situacion",this.selectSituacion);
             addField("secciones",JSON.stringify(arrSeccionesOpciones));
+            addField("sectores",JSON.stringify(arrSectoresOpciones));
+            addField("programas",JSON.stringify(arrProgramasOpciones));
+            addField("productos",JSON.stringify(arrProductosOpciones));
+            addField("indicadores",JSON.stringify(arrIndicadoresOpciones));
+            addField("metas",JSON.stringify(arrMetasOpciones));
             addField("dependencias",JSON.stringify(arrDependenciasOpciones));
             addField("vigencias",JSON.stringify(arrVigenciasOpciones));
             addField("tipos",JSON.stringify(arrTiposOpciones));

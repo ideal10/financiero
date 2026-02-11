@@ -30,32 +30,26 @@
         public function excel(){
             if(checkPermiso("r")){
                 if($_POST){
-                    $arrSecciones = json_decode($_POST['secciones'],true);
-                    $arrFuentes = json_decode($_POST['fuentes'],true);
-                    $arrDependencias = json_decode($_POST['dependencias'],true);
-                    $arrClasificadores = json_decode($_POST['clasificadores'],true);
-                    $arrTipos = json_decode($_POST['tipos'],true);
-                    $arrVigencias = json_decode($_POST['vigencias'],true);
-                    $arrAreas = json_decode($_POST['areas'],true);   
-                    $strSituacion = strClean($_POST['situacion']);
-                    $strFechaInicial = strClean($_POST['fecha_inicial']);
-                    $strFechaFinal = strClean($_POST['fecha_final']);
-                    $strCuentaInicial = strClean($_POST['cuenta_inicial']);
-                    $strCuentaFinal = strClean($_POST['cuenta_final']);
-                    $request = $this->getReporte(
-                        $strFechaInicial,
-                        $strFechaFinal,
-                        $strSituacion,
-                        $arrSecciones,
-                        $arrDependencias,
-                        $arrFuentes,
-                        $arrVigencias,
-                        $arrTipos,
-                        $arrAreas,
-                        $arrClasificadores,
-                        $strCuentaInicial,
-                        $strCuentaFinal,
-                    );
+                    $data = [
+                        "secciones"=> json_decode($_POST['secciones'],true),
+                        "sectores"=> json_decode($_POST['sectores'],true),
+                        "programas"=> json_decode($_POST['programas'],true),
+                        "productos" => json_decode($_POST['productos'],true),
+                        "indicadores" => json_decode($_POST['indicadores'],true),
+                        "metas" => json_decode($_POST['metas'],true),
+                        "fuentes" => json_decode($_POST['fuentes'],true),
+                        "dependencias" => json_decode($_POST['dependencias'],true),
+                        "clasificadores" => json_decode($_POST['clasificadores'],true),
+                        "tipos"=> json_decode($_POST['tipos'],true),
+                        "vigencias" => json_decode($_POST['vigencias'],true),
+                        "areas" => json_decode($_POST['areas'],true),   
+                        "medio_pago" => strClean($_POST['situacion']),
+                        "fecha_inicial" => strClean($_POST['fecha_inicial']),
+                        "fecha_final" => strClean($_POST['fecha_final']),
+                        "cuenta_inicial" => strClean($_POST['cuenta_inicial']),
+                        "cuenta_final" => strClean($_POST['cuenta_final']),
+                    ];
+                    $request = $this->getReporte($data);
                     $entidad = configBasica();
                     $intTipo = intval($_POST['tipo']);
                     $data['titulo_pagina'] = "REPORTE EJECUCIÓN PRESUPUESTAL DE GASTOS";
