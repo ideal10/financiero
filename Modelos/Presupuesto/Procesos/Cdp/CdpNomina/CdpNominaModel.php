@@ -83,7 +83,8 @@ class CdpNominaModel extends Mysql
 			ptto_para, 
 			bpin, 
 			indicador_producto, 
-			fuente  
+			fuente,
+			meta  
 			FROM humnomina_det 
 			WHERE id_nom = '$nomina' 
 			GROUP BY idfuncionario, tipopago";
@@ -135,7 +136,7 @@ class CdpNominaModel extends Mysql
 					"bpin" => $vproyecto,
 					"indicador" => $vprogramatico,
 					"vigencia" => $vigenCDP,
-					"meta" => ''
+					"meta" => $liq['meta'],
 				];
 				$id++;
 				if (!empty($arrFormasPago)) {
@@ -161,6 +162,7 @@ class CdpNominaModel extends Mysql
 							"nombreProyecto" => $this->nombre_proyecto($vproyecto, $vigenCDP) ?? "",
 							"programatico" => $vprogramatico ?? "",
 							"nombreProgramatico" => $this->nombre_programatico($vprogramatico) ?? "",
+							"meta"=>$liq['meta'],
 							"fuente" => $vfuente ?? "",
 							"tipoGasto" => $tipoGasto ?? "",
 							"saldo" => saldoRubroGastoCcpet($saldoParametros)  ?? 0,
@@ -190,6 +192,7 @@ class CdpNominaModel extends Mysql
 						"fuente" => $vfuente,
 						"tipoGasto" => $tipoGasto,
 						"saldo" => saldoRubroGastoCcpet($saldoParametros),
+						"meta"=>$liq['meta'],
 					);
 					array_push($data, $dataArray);
 				}
@@ -237,6 +240,7 @@ class CdpNominaModel extends Mysql
 					"bpin" => $vproyecto,
 					"indicador" => $vprogramatico,
 					"vigencia" => $vigenCDP,
+					"meta" => $liq['meta'],
 				];
 				if (!empty($arrFormasPago)) {
 					foreach ($arrFormasPago as $pago) {
@@ -264,6 +268,7 @@ class CdpNominaModel extends Mysql
 							"fuente" => $vfuente,
 							"tipoGasto" => $tipoGasto,
 							"saldo" => saldoRubroGastoCcpet($saldoParametros),
+							"meta" => $liq['meta'],
 						);
 						array_push($data, $dataArray);
 					}
@@ -289,6 +294,7 @@ class CdpNominaModel extends Mysql
 						"fuente" => $vfuente,
 						"tipoGasto" => $tipoGasto,
 						"saldo" => saldoRubroGastoCcpet($saldoParametros),
+						"meta" => $liq['meta'],
 					);
 					array_push($data, $dataArray);
 				}
@@ -324,6 +330,7 @@ class CdpNominaModel extends Mysql
 					"bpin" => $vproyecto,
 					"indicador" => $vprogramatico,
 					"vigencia" => $vigenCDP,
+					"meta" => $liq['meta'],
 				];
 				if (!empty($arrFormasPago)) {
 					foreach ($arrFormasPago as $pago) {
@@ -351,6 +358,7 @@ class CdpNominaModel extends Mysql
 							"fuente" => $vfuente,
 							"tipoGasto" => $tipoGasto,
 							"saldo" => saldoRubroGastoCcpet($saldoParametros),
+							"meta" => $liq['meta'],
 						);
 						array_push($data, $dataArray);
 					}
@@ -376,6 +384,7 @@ class CdpNominaModel extends Mysql
 						"fuente" => $vfuente,
 						"tipoGasto" => $tipoGasto,
 						"saldo" => saldoRubroGastoCcpet($saldoParametros),
+						"meta" => $liq['meta'],
 					);
 					array_push($data, $dataArray);
 				}
@@ -411,6 +420,7 @@ class CdpNominaModel extends Mysql
 					"bpin" => $vproyecto,
 					"indicador" => $vprogramatico,
 					"vigencia" => $vigenCDP,
+					"meta" => $liq['meta'],
 				];
 				if (!empty($arrFormasPago)) {
 					foreach ($arrFormasPago as $pago) {
@@ -438,6 +448,7 @@ class CdpNominaModel extends Mysql
 							"fuente" => $vfuente,
 							"tipoGasto" => $tipoGasto,
 							"saldo" => saldoRubroGastoCcpet($saldoParametros),
+							"meta" => $liq['meta'],
 						);
 						array_push($data, $dataArray);
 					}
@@ -463,6 +474,7 @@ class CdpNominaModel extends Mysql
 						"fuente" => $vfuente,
 						"tipoGasto" => $tipoGasto,
 						"saldo" => saldoRubroGastoCcpet($saldoParametros),
+						"meta" => $liq['meta'],
 					);
 					array_push($data, $dataArray);
 				}
@@ -498,6 +510,7 @@ class CdpNominaModel extends Mysql
 					"bpin" => $vproyecto,
 					"indicador" => $vprogramatico,
 					"vigencia" => $vigenCDP,
+					"meta" => $liq['meta'],
 				];
 				if (!empty($arrFormasPago)) {
 					foreach ($arrFormasPago as $pago) {
@@ -525,6 +538,7 @@ class CdpNominaModel extends Mysql
 							"fuente" => $vfuente,
 							"tipoGasto" => $tipoGasto,
 							"saldo" => saldoRubroGastoCcpet($saldoParametros),
+							"meta" => $liq['meta'],
 						);
 						array_push($data, $dataArray);
 					}
@@ -550,6 +564,7 @@ class CdpNominaModel extends Mysql
 						"fuente" => $vfuente,
 						"tipoGasto" => $tipoGasto,
 						"saldo" => saldoRubroGastoCcpet($saldoParametros),
+						"meta" => $liq['meta'],
 					);
 					array_push($data, $dataArray);
 				}
@@ -585,6 +600,7 @@ class CdpNominaModel extends Mysql
 					"bpin" => $vproyecto,
 					"indicador" => $vprogramatico,
 					"vigencia" => $vigenCDP,
+					"meta" => $liq['meta'],
 				];
 				if (!empty($arrFormasPago)) {
 					foreach ($arrFormasPago as $pago) {
@@ -612,6 +628,7 @@ class CdpNominaModel extends Mysql
 							"fuente" => $vfuente,
 							"tipoGasto" => $tipoGasto,
 							"saldo" => saldoRubroGastoCcpet($saldoParametros),
+							"meta" => $liq['meta'],
 						);
 						array_push($data, $dataArray);
 					}
@@ -637,6 +654,7 @@ class CdpNominaModel extends Mysql
 						"fuente" => $vfuente,
 						"tipoGasto" => $tipoGasto,
 						"saldo" => saldoRubroGastoCcpet($saldoParametros),
+						"meta" => $liq['meta'],
 					);
 					array_push($data, $dataArray);
 				}
@@ -672,6 +690,7 @@ class CdpNominaModel extends Mysql
 					"bpin" => $vproyecto,
 					"indicador" => $vprogramatico,
 					"vigencia" => $vigenCDP,
+					"meta" => $liq['meta'],
 				];
 				if (!empty($arrFormasPago)) {
 					foreach ($arrFormasPago as $pago) {
@@ -699,6 +718,7 @@ class CdpNominaModel extends Mysql
 							"fuente" => $vfuente,
 							"tipoGasto" => $tipoGasto,
 							"saldo" => saldoRubroGastoCcpet($saldoParametros),
+							"meta" => $liq['meta'],
 						);
 						array_push($data, $dataArray);
 					}
@@ -724,6 +744,7 @@ class CdpNominaModel extends Mysql
 						"fuente" => $vfuente,
 						"tipoGasto" => $tipoGasto,
 						"saldo" => saldoRubroGastoCcpet($saldoParametros),
+						"meta" => $liq['meta'],
 					);
 					array_push($data, $dataArray);
 				}
@@ -759,6 +780,7 @@ class CdpNominaModel extends Mysql
 					"bpin" => $vproyecto,
 					"indicador" => $vprogramatico,
 					"vigencia" => $vigenCDP,
+					"meta" => $liq['meta'],
 				];
 				if (!empty($arrFormasPago)) {
 					foreach ($arrFormasPago as $pago) {
@@ -786,6 +808,7 @@ class CdpNominaModel extends Mysql
 							"fuente" => $vfuente,
 							"tipoGasto" => $tipoGasto,
 							"saldo" => saldoRubroGastoCcpet($saldoParametros),
+							"meta" => $liq['meta'],
 						);
 						array_push($data, $dataArray);
 					}
@@ -811,6 +834,7 @@ class CdpNominaModel extends Mysql
 						"fuente" => $vfuente,
 						"tipoGasto" => $tipoGasto,
 						"saldo" => saldoRubroGastoCcpet($saldoParametros),
+						"meta" => $liq['meta'],
 					);
 					array_push($data, $dataArray);
 				}
@@ -846,6 +870,7 @@ class CdpNominaModel extends Mysql
 					"bpin" => $vproyecto,
 					"indicador" => $vprogramatico,
 					"vigencia" => $vigenCDP,
+					"meta" => $liq['meta'],
 				];
 				if (!empty($arrFormasPago)) {
 					foreach ($arrFormasPago as $pago) {
@@ -873,6 +898,7 @@ class CdpNominaModel extends Mysql
 							"fuente" => $vfuente,
 							"tipoGasto" => $tipoGasto,
 							"saldo" => saldoRubroGastoCcpet($saldoParametros),
+							"meta" => $liq['meta'],
 						);
 						array_push($data, $dataArray);
 					}
@@ -898,6 +924,7 @@ class CdpNominaModel extends Mysql
 						"fuente" => $vfuente,
 						"tipoGasto" => $tipoGasto,
 						"saldo" => saldoRubroGastoCcpet($saldoParametros),
+						"meta" => $liq['meta'],
 					);
 					array_push($data, $dataArray);
 				}
@@ -976,7 +1003,7 @@ class CdpNominaModel extends Mysql
 			return $data[$valBusqueda2];
 		}
 	}
-	public function get_data_fuentes($tipoGasto, $proyecto, $programatico, $cuentaPresu)
+	public function get_data_fuentes($tipoGasto, $proyecto, $programatico, $cuentaPresu,$meta="")
 	{
 		$fuentes = []; //logContabilidad("verificarcdp", ['tipoGasto'=>$tipoGasto], 'cdpnomina');
 		$maxFuente = $this->versionFuentes;
@@ -988,9 +1015,14 @@ class CdpNominaModel extends Mysql
 				$cuentaCred = "AND ccp_cred.cuenta LIKE '%$cuentaPresu%'";
 				break;
 			case 'I':
-				$sql = "SELECT ccp_f.codigo_fuente, ccp_f.nombre FROM ccpet_fuentes_cuipo AS ccp_f, ccpproyectospresupuesto AS ccp_g_i, ccpproyectospresupuesto_presupuesto AS cpp_g_i_d WHERE ccp_f.version = '$maxFuente' AND ccp_f.codigo_fuente = cpp_g_i_d.id_fuente AND ccp_g_i.codigo = '$proyecto' AND (cpp_g_i_d.valorcsf > 0 OR cpp_g_i_d.valorssf > 0) AND cpp_g_i_d.indicador_producto = '$programatico' AND ccp_g_i.id = cpp_g_i_d.codproyecto GROUP BY ccp_f.codigo_fuente";
+				$meta = $meta !="" && $meta != 0 ? " AND cpp_g_i_d.metas = '$meta'" : "";
+				$sql = "SELECT ccp_f.codigo_fuente, ccp_f.nombre 
+				FROM ccpet_fuentes_cuipo AS ccp_f, ccpproyectospresupuesto AS ccp_g_i, ccpproyectospresupuesto_presupuesto AS cpp_g_i_d 
+				WHERE ccp_f.version = '$maxFuente' AND ccp_f.codigo_fuente = cpp_g_i_d.id_fuente AND ccp_g_i.codigo = '$proyecto' 
+				AND (cpp_g_i_d.valorcsf > 0 OR cpp_g_i_d.valorssf > 0) AND cpp_g_i_d.indicador_producto = '$programatico' $meta
+				AND ccp_g_i.id = cpp_g_i_d.codproyecto GROUP BY ccp_f.codigo_fuente";
+
 				$cuentaAd = '';
-				logContabilidad("verificarcdp", ['$sql' => $sql], 'cdpnomina');
 				$cuentaCred = '';
 				break;
 		}
@@ -1099,8 +1131,7 @@ class CdpNominaModel extends Mysql
 	}
 
 	/* Create data */
-	public function insert_cab($data, $items, $items_aux)
-	{
+	public function insert_cab($data, $items, $items_aux){
 		$this->vigencia = explode("-", $data['fecha'])[0];
 		$consecutivo = $this->get_search_consecutivo() + 1;
 		$sql = "INSERT INTO ccpetcdp (vigencia, consvigencia, fecha, valor, estado, solicita, objeto, saldo, tipo_mov, user) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
@@ -1133,7 +1164,9 @@ class CdpNominaModel extends Mysql
 	private function insert_items($items, $consecutivo)
 	{
 		$divipola = $this->get_divipola();
-		$sql = "INSERT INTO ccpetcdp_detalle (vigencia, consvigencia, cuenta, productoservicio, fuente, valor, estado, saldo, saldo_liberado, tipo_mov, indicador_producto, medio_pago, proyecto, codigo_vigenciag, codigo_politicap, bpim, seccion_presupuestal, tipo_gasto, divipola, chip, area, detalle_sectorial) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+		$sql = "INSERT INTO ccpetcdp_detalle (vigencia, consvigencia, cuenta, productoservicio, fuente, valor, estado, saldo, saldo_liberado, 
+		tipo_mov, indicador_producto, medio_pago, proyecto, codigo_vigenciag, codigo_politicap, bpim, seccion_presupuestal, tipo_gasto, divipola, 
+		chip, area, detalle_sectorial,meta) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?)";
 		foreach ($items as $item) {
 			if ($item["tipoGasto"] == 'F') {
 				$tipoGasto = "Funcionamiento";
@@ -1165,7 +1198,8 @@ class CdpNominaModel extends Mysql
 				$divipola,
 				"1",
 				"",
-				""
+				"",
+				$item['meta']
 			];
 			$this->insert($sql, $data);
 		}
@@ -1173,7 +1207,7 @@ class CdpNominaModel extends Mysql
 
 	private function insert_items_aux($items, $consecutivo)
 	{
-		$sql = "INSERT INTO ccpetcdp_proyecto_aux (vigencia, consvigencia, id, idAux, documento, codFuncionario, nomFuncionario, tipoPago, valor, seccionPresu, centroCosto, cuentaPresu, proyecto, programatico, fuente, tipoGasto) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+		$sql = "INSERT INTO ccpetcdp_proyecto_aux (vigencia, consvigencia, id, idAux, documento, codFuncionario, nomFuncionario, tipoPago, valor, seccionPresu, centroCosto, cuentaPresu, proyecto, programatico, fuente, tipoGasto,meta) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?)";
 		foreach ($items as $item) {
 			$data = [
 				$this->vigencia,
@@ -1191,7 +1225,8 @@ class CdpNominaModel extends Mysql
 				$item["proyecto"],
 				$item["programatico"],
 				$item["fuente"],
-				$item["tipoGasto"]
+				$item["tipoGasto"],
+				$item['meta']
 			];
 			$this->insert($sql, $data);
 		}

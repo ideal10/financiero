@@ -69,7 +69,8 @@
                     </td>
 
                     <td class="text-left">{{data.cuentaPresu}} - {{data.NombreCuentaP}}</td>
-                    <td><input type="text" v-model="valorFuentes[data.id]" class="colordobleclik" @click="optenerFuentes(data.tipoGasto, data.proyecto, data.programatico, data.cuentaPresu, data.fuente, data.seccionPresu)" readonly></td>
+                    <td><input type="text" v-model="valorFuentes[data.id]" class="colordobleclik" 
+                    @click="optenerFuentes(data.tipoGasto, data.proyecto, data.programatico, data.cuentaPresu, data.fuente, data.seccionPresu,data.meta)" readonly></td>
                     <td class="text-right">{{formatonumero(data.valor)}}</td>
                     <td class="text-right">{{formatonumero(data.saldo)}}</td>
                 </tr>
@@ -151,7 +152,9 @@
                                 <td class="text-left">{{vFuncionario.nomFuncionario}}</td>
                                 <td class="text-center">{{vFuncionario.programatico}}</td>
                                 <td class="text-center">{{vFuncionario.cuentaPresu}}</td>
-                                <td><input type="text" v-model="valorFuentesG[vFuncionario.id]" class="colordobleclik" @dblclick="optenerFuentes(vFuncionario.tipoGasto, vFuncionario.proyecto, vFuncionario.programatico, vFuncionario.cuentaPresu, vFuncionario.fuente, vFuncionario.seccionPresu, vFuncionario.id)" readonly></td>
+                                <td><input type="text" v-model="valorFuentesG[vFuncionario.id]" class="colordobleclik" 
+                                @dblclick="optenerFuentes(vFuncionario.tipoGasto, vFuncionario.proyecto, vFuncionario.programatico, 
+                                vFuncionario.cuentaPresu, vFuncionario.fuente, vFuncionario.seccionPresu,vFuncionario.meta, vFuncionario.id)" readonly></td>
                                 <td class="text-center">{{vFuncionario.valor}}</td>
                             </tr>
                         </tbody>
@@ -198,7 +201,9 @@
                                 <td class="text-left">{{vDivFuncionario.nomFuncionario}}</td>
                                 <td class="text-center">{{vDivFuncionario.programatico}}</td>
                                 <td class="text-center">{{vDivFuncionario.cuentaPresu}}</td>
-                                <td><input type="text" v-model="valorFuentesG[vDivFuncionario.id]" class="colordobleclik" @dblclick="optenerFuentes(vDivFuncionario.tipoGasto, vDivFuncionario.proyecto, vDivFuncionario.programatico, vDivFuncionario.cuentaPresu, vDivFuncionario.fuente, vDivFuncionario.seccionPresu, vDivFuncionario.id)" readonly></td>
+                                <td><input type="text" v-model="valorFuentesG[vDivFuncionario.id]" class="colordobleclik"
+                                 @dblclick="optenerFuentes(vDivFuncionario.tipoGasto, vDivFuncionario.proyecto, vDivFuncionario.programatico, 
+                                 vDivFuncionario.cuentaPresu, vDivFuncionario.fuente, vDivFuncionario.seccionPresu,vDivFuncionario.meta, vDivFuncionario.id)" readonly></td>
                                 <td class="text-center">{{vDivFuncionario.valor}}</td>
 
                             </tr>
