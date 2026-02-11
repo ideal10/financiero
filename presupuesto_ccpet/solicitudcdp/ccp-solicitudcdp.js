@@ -945,7 +945,13 @@ var app = new Vue({
             .then((response) => {
                 app.cdpCabRev = response.data.cdpCab;
                 app.detallesRev = response.data.cdpDet;
-                app.valorRev = response.data.valorReg;
+                // Transformar valorReg en objetos con original y valor editable
+                app.valorRev = response.data.valorReg.map(function(valor){
+                    return {
+                        original: valor,
+                        valor: valor
+                    };
+                });
                 app.llenarInformacionCdpRev();
                 //app.consecutivo = response.data.consecutivo;
             }).finally(() => {
@@ -960,6 +966,29 @@ var app = new Vue({
                 this.objetoCdp = this.cdpCabRev[x][3];
             }
             //console.log(this.detallesCdp);
+        },
+
+        validarValorRev: function(index, item){
+            // Validar que el valor no sea mayor al original
+            if(item.valor > item.original){
+                Swal.fire(
+                    'Valor inválido',
+                    'El valor a reversar no puede ser mayor al valor original ('+this.formatonumero(item.original)+')',
+                    'warning'
+                );
+                item.valor = item.original;
+                return;
+            }
+            // Validar que el valor no sea menor a cero
+            if(item.valor < 0){
+                Swal.fire(
+                    'Valor inválido',
+                    'El valor a reversar no puede ser menor a cero',
+                    'warning'
+                );
+                item.valor = 0;
+                return;
+            }
         },
 
         /* searchMonitorCdpRev: function(){
@@ -2662,8 +2691,9 @@ var app = new Vue({
                                     formData.append("detallesCdp["+i+"][]", Object.values(this.detallesRev[i])[x]);
 
                                 }
-                                formData.append("valorRev["+i+"]", this.valorRev[i]);
-
+                                
+                                // Enviar el valor editado (no el original)
+                                formData.append("valorRev["+i+"]", this.valorRev[i].valor);
                             }
 
                             /* var vig = document.getElementById('vigencia').value; */
