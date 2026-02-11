@@ -139,7 +139,7 @@ date_default_timezone_set("America/Bogota");
             } else if (ventana == 1) {
                 document.getElementById('ventana2').src = "ventana-funcionarios.php?documento=supervisor&nombre=nsupervisor";
             } else if (ventana == 2) {
-                document.getElementById('ventana2').src = "terceros-ventana";
+                document.getElementById('ventana2').src = "terceros-ventana-rp";
             }
         }
         var ctrlPressed = false;
