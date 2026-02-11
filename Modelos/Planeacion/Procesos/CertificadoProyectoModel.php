@@ -241,8 +241,8 @@
                                 $totalProyecto +=$fuente['valor'];
                                 $arrFuentes[] = $arrFuente;
                             }
-                            $porcentaje = $this->selectPorcentajeCantidad($proyecto['banco_proyecto_id'],$indicador['indicador'],$metas,$totalFuente);
-                            $arrMeta['cantidad'] = $porcentaje*$arrMeta['cantidad_programada'];
+                            $porcentaje = $this->selectPorcentajeCantidad($proyecto['banco_proyecto_id'],$indicador['indicador'],$totalFuente);
+                            $arrMeta['cantidad'] = round($porcentaje*$arrMeta['cantidad_programada'],2);
                             $arrMeta['fuentes_seleccionadas'] = $arrFuentes;
                             $arrMeta['total_fuentes'] = $totalFuente;
                             $arrMetas[] = $arrMeta;
@@ -260,16 +260,10 @@
             return $request;
         }
 
-        private function selectPorcentajeCantidad($proyecto,$indicador,$metas,$totalFuente){
-            $totalIndicador = 0;
-            foreach ($metas as $meta) {
-                $sql = "SELECT * FROM plan_solicitud_proyectos_det 
-                WHERE solicitud_id = $this->intConsecutivo AND banco_proyecto_id = '$proyecto' 
-                AND indicador = '$indicador' AND meta = '$meta[meta]'
-                GROUP BY fuente,medio_pago ORDER BY id";
-                $fuentes = $this->select_all($sql);
-                foreach ($fuentes as $fuente) { $totalIndicador+=$fuente['valor']; }
-            }
+        private function selectPorcentajeCantidad($proyecto,$indicador,$totalFuente){
+            $sql = "SELECT SUM(valor) as total FROM plan_banco_proyectos_det 
+            WHERE banco_proyecto_id = $proyecto AND indicador = '$indicador'";
+            $totalIndicador = $this->select($sql)['total'];
             $porcentaje = $totalFuente/$totalIndicador;
             return $porcentaje;
         }
