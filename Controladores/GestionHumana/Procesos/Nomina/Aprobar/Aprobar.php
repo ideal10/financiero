@@ -111,7 +111,7 @@
                         }else if($request =="existe"){
                             $arrResponse = array("status"=>false,"msg"=>"Esta liquidación ya fue aprobada, pruebe con otra.");
                         }else{
-                            $arrResponse = array("status"=>false,"msg"=>"Esta liquidación ya fue aprobada, pruebe con otra.","error"=>$request);
+                            $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, intente de nuevo.","error"=>$request);
                         }
                     }
                 }else{
