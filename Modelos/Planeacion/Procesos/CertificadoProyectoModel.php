@@ -241,8 +241,8 @@
                                 $totalProyecto +=$fuente['valor'];
                                 $arrFuentes[] = $arrFuente;
                             }
-                            $porcentaje = $totalFuente/$arrProyecto['total_programado'];
-                            $arrMeta['cantidad'] = round($porcentaje*$arrMeta['cantidad_programada'],2);
+                            $porcentaje = $this->selectPorcentajeCantidad($proyecto['banco_proyecto_id'],$indicador['indicador'],$metas,$totalFuente);
+                            $arrMeta['cantidad'] = $porcentaje*$arrMeta['cantidad_programada'];
                             $arrMeta['fuentes_seleccionadas'] = $arrFuentes;
                             $arrMeta['total_fuentes'] = $totalFuente;
                             $arrMetas[] = $arrMeta;
@@ -258,6 +258,20 @@
                 $request['detalle'] = $arrDetalle;
             }
             return $request;
+        }
+
+        private function selectPorcentajeCantidad($proyecto,$indicador,$metas,$totalFuente){
+            $totalIndicador = 0;
+            foreach ($metas as $meta) {
+                $sql = "SELECT * FROM plan_solicitud_proyectos_det 
+                WHERE solicitud_id = $this->intConsecutivo AND banco_proyecto_id = '$proyecto' 
+                AND indicador = '$indicador' AND meta = '$meta[meta]'
+                GROUP BY fuente,medio_pago ORDER BY id";
+                $fuentes = $this->select_all($sql);
+                foreach ($fuentes as $fuente) { $totalIndicador+=$fuente['valor']; }
+            }
+            $porcentaje = $totalFuente/$totalIndicador;
+            return $porcentaje;
         }
         
         public function selectBuscar($intPaginas,$intPaginaNow,$intCodigo){
