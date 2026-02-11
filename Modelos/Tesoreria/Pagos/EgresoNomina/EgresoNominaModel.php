@@ -85,14 +85,15 @@
                             "programatico"=>"",
                             "proyecto"=>"",
                             "seccionPresu"=>"",
+                            "meta"=>"",
                         );
                     }
                     
 
                     $sql = "INSERT INTO tesoegresosnomina_det (id_egreso, id_orden, tipo, tercero, ntercero_det, cuentap, cc, valor, estado,
                     ndes, valordevengado, fuente, indicador_producto, bpin, medio_pago, codigo_politicap,
-                    tipo_mov, cod_fun, seccion_presupuestal, vigencia_gasto,mes)
-                    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+                    tipo_mov, cod_fun, seccion_presupuestal, vigencia_gasto,mes,meta)
+                    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
                     if(isset($arrPtto['cuentaPresu'])){
                         $sqlCont = "SELECT concepto_cont as concepto, tipo FROM ccpetcuentas_concepto_contable WHERE cuenta_p = '{$arrPtto['cuentaPresu']}' AND estado = 'S'";
                         $arrCont = $this->select($sqlCont);
@@ -118,6 +119,7 @@
                             $arrPtto['seccionPresu'],
                             1,
                             isset($det['id_descuento']) ? $det['mes'] : "",
+                            $arrPtto['meta'],
                         ];
                         $this->insert($sql,$arrData);
                         //Contabilidad Salario, otros pagos y parafiscales
@@ -169,6 +171,7 @@
                                 $ptto['seccionPresu'],
                                 1,
                                 isset($det['id_descuento']) ? $det['mes'] : "",
+                                $ptto['meta']
                             ];
                             $this->insert($sql,$arrData);
 
@@ -251,14 +254,15 @@
                         "programatico"=>"",
                         "proyecto"=>"",
                         "seccionPresu"=>"",
+                        "meta"=>"",
                     );
                 }
                 $arrCont = $det['contabilidad'];
                 
                 $sql = "INSERT INTO tesoegresosnomina_det (id_egreso, id_orden, tipo, tercero, ntercero_det, cuentap, cc, valor, estado,
                 ndes, valordevengado, fuente, indicador_producto, bpin, medio_pago, codigo_politicap,
-                tipo_mov, cod_fun, seccion_presupuestal, vigencia_gasto)
-                VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+                tipo_mov, cod_fun, seccion_presupuestal, vigencia_gasto,meta)
+                VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
                 if(isset($arrPtto['cuentaPresu'])){
                     $arrData = [
                         $this->intIdEgreso,
@@ -281,6 +285,7 @@
                         $det['id'],
                         $arrPtto['seccionPresu'],
                         1,
+                        $arrPtto['meta'],
                     ];
                     $this->insert($sql,$arrData);
                     //Contabilidad Salario, otros pagos y parafiscales
@@ -324,6 +329,7 @@
                             $det['id'],
                             $ptto['seccionPresu'],
                             1,
+                            $ptto['meta'],
                         ];
                         $this->insert($sql,$arrData);
 

@@ -287,15 +287,22 @@
                         $intVigencia = $arrNomina['vigencia'];
                         $intTipoEgreso = intval($data['tipo_egreso']);
                         $intValorTotal = intval($data['total']);
-                        if($intTipoEgreso != 2 ){
-                            $request = $this->model->insertEgreso($arrNomina,$arrBanco,$strFecha,$strFormaPago,$strMedioPago,$strTransferencia,$intVigencia,$intTipoEgreso);
-                        }else{
-                            $request = $this->model->insertEgresoPlanilla($arrNomina,$arrBanco,$strFecha,$strFormaPago,$strMedioPago,$strTransferencia,$intVigencia,$intValorTotal);
-                        }
-                        if($request > 0){
-                            $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
-                        }else{
-                            $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, intente de nuevo.");
+                        try {
+                            $this->model->beginTransaction();
+                            if($intTipoEgreso != 2 ){
+                                $request = $this->model->insertEgreso($arrNomina,$arrBanco,$strFecha,$strFormaPago,$strMedioPago,$strTransferencia,$intVigencia,$intTipoEgreso);
+                            }else{
+                                $request = $this->model->insertEgresoPlanilla($arrNomina,$arrBanco,$strFecha,$strFormaPago,$strMedioPago,$strTransferencia,$intVigencia,$intValorTotal);
+                            }
+                            if($request > 0){
+                                $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
+                            }else{
+                                $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, intente de nuevo.");
+                            }
+                            $this->model->commit();
+                        } catch (Exception $e) {
+                            $this->model->rollback();
+                            $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, intente de nuevo.","error"=>$e->getMessage());
                         }
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
