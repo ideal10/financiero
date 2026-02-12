@@ -1212,8 +1212,8 @@
 							$bominteres = 0;
 						}
 					}
-					$consec = selconsecutivo("tesoindustria","id_industria");
-					$_POST['idcomp'] = $consec;	
+					//$consec = selconsecutivo("tesoindustria","id_industria");
+					//$_POST['idcomp'] = $consec;	
 					$idliquidacion = $_POST['idcomp'];
 					if( $_POST['consorcio'] == 1){
 						$n1check = 'S';
@@ -1332,5 +1332,5 @@
 			<script type="text/javascript">$('#id37').numeric({allowThouSep: true,allowDecSep: false,allowMinus: false});</script>
 			<script type="text/javascript">$('#id39').numeric({allowThouSep: true,allowDecSep: false,allowMinus: false});</script>
 		</form>
-	</body>
+	</body>                                                                                                                                   
 </html>
