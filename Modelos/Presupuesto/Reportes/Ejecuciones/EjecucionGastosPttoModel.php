@@ -141,7 +141,7 @@
                 CASE WHEN det.area IS NULL THEN '' END as area,
                 sum(det.valor) as valor  
                 FROM ccpet_traslados det
-                WHERE det.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND det.bpim = ''
+                WHERE det.tipo = '$tipo' AND det.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND det.bpim = ''
                 $filtros[dependencia] $filtros[vigencias_otro] $filtros[fuentes] $filtros[medio_pago] $filtros[area] $filtros[tipos]
                 GROUP BY det.cuenta, det.fuente, det.seccion_presupuestal, det.codigo_vigenciag, det.medio_pago, det.area 
                 ORDER BY det.cuenta ASC";
