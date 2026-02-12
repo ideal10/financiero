@@ -126,10 +126,12 @@
                         if($intTipoEgreso == 1){
                             $strConcepto = $det['nombre_variable'];
                             $strTercero = $det['documento'];
-                            $arrConceptos = getConceptoDet($arrCont['concepto'],2,$arrCont['tipo'],$arrPtto['centroCosto'],"","",false,"credito");
-                            $arrConceptos[0]['debito'] = "S";
-                            $arrConceptos[0]['credito'] = "N";
-                            $arrConceptos[1] = ["debito"=>"N","credito"=>"S","cuenta"=>$this->strCuentaContable];
+                            $params = ["concepto"=>$arrCont['concepto'],"modulo"=>2,"tipo"=>$arrCont['tipo'],"centro_costo"=>$arrPtto['centroCosto']];
+                            $arrCuenta = HelperContabilidad::getCuentaContable($params);
+                            $arrConceptos = [
+                                ["debito"=>"S","credito"=>"N","cuenta"=>$arrCuenta['asociado_a']],
+                                ["debito"=>"N","credito"=>"S","cuenta"=>$this->strCuentaContable]
+                            ];
                         }else{
                             $strConcepto = $det['nombre_tipo'];
                             $strTercero = $det['documento_entidad'];
@@ -197,7 +199,6 @@
                                 $requestDesc = $this->select_all("SELECT * FROM humretenempleados_det WHERE cab_id = $det[id_descuento] AND estado = 'S'");
                                 if(empty($requestDesc)){ $this->update("UPDATE humretenempleados SET estado =? WHERE id = $det[id_descuento]",['P']); }
                             }
-                            
                             setComprobanteDet($arrCont['concepto'],$ptto['centroCosto'],$tipoComprobante,$this->intIdEgreso,$valor,$strTercero,$strConcepto,$this->intVigencia,2,$arrCont['tipo'],1,$arrConceptos);
                         }
                     }

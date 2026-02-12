@@ -302,7 +302,7 @@
                             $this->model->commit();
                         } catch (Exception $e) {
                             $this->model->rollback();
-                            $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, intente de nuevo.","error"=>$e->getMessage());
+                            $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, intente de nuevo.","error"=>$e->getTrace());
                         }
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
