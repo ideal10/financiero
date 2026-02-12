@@ -98,19 +98,19 @@
 				];
 				$itemsR = $data['itemsR'];
 				$itemsG = $data['itemsG'];
-				$id = $this->model->insert_cab($cab, $itemsR, $itemsG);
-
-				if ($id > 0) {
-					$arrResponse = array(
-						"status" => true,
-						"msg" => "Guardado exitoso!",
-						"id" => $id
-					);
-				} else {
-					$arrResponse = array(
-						"status" => false,
-						"msg" => "Error en guardado!"
-					);
+				try {
+					$this->model->beginTransaction();
+					$id = $this->model->insert_cab($cab, $itemsR, $itemsG);
+	
+					if ($id > 0) {
+						$arrResponse = array( "status" => true, "msg" => "Guardado exitoso!", "id" => $id);
+					} else {
+						$arrResponse = array( "status" => false, "msg" => "Error en guardado!");
+					}
+					$this->model->commit();
+				} catch (Exception $e) {
+					$this->model->rollback();
+					$arrResponse = array( "status" => false, "msg" => "Error en guardado!" ,"error"=>$e->getMessage());
 				}
 				
 				echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);    
