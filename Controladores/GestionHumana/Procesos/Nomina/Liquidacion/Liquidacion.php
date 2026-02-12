@@ -655,6 +655,16 @@
                             $totalEmpleado = 0;
                             $totalResultado = 0;
                             $totalFondo = 0;
+                            $arrPagoSalario = array_filter($arr,function($e){return $e['tipo_pago'] == "01";});
+                            if(count($arrPagoSalario) > 0){
+                                $keys = array_keys($arrPagoSalario);
+                                $diasSalario = $arrPagoSalario[$keys[1]]['dias'];
+                                $diasNovedad = $arrPagoSalario[$keys[0]]['dias'];
+                                $totalDias = $diasNovedad+$diasSalario;
+                                if($totalDias > 30){
+                                    $arr[$keys[1]]['dias'] = $diasSalario-1;
+                                }
+                            }
                             foreach ($arr as $det) {
                                 if($det['tipo_pago'] != 40){
                                     $valorNeto = $det['valor_aporte_ccf']+$det['valor_aporte_esap']+$det['valor_aporte_icbf']+$det['valor_aporte_inst']
