@@ -750,6 +750,13 @@
                         "orden"=>4,
                         "estado"=>1,
                         "ruta"=>"tesoreria/ica/crear",
+                    ],
+                    [
+                        "nombre"=>"Actualizar Historia Industria y Comercio",
+                        "comando"=>"",
+                        "orden"=>5,
+                        "estado"=>1,
+                        "ruta"=>"teso-industria_historial",
                     ]
                 ]
             ],
