@@ -370,6 +370,7 @@
             $con = new Mysql();
 
             $sql = "SELECT
+            cdprp.id,
 			cdprp.nomina,
 			cdprp.cdp,
 			cdprp.solicitud,
@@ -413,6 +414,23 @@
 
             $request = $con->select_all($sql);
             $totalRecords = $con->select($sqlTotal)['total'];
+
+            foreach ($request as &$det) {
+                $sql = "SELECT
+                cdprp.rp,
+                rp.tercero
+                FROM hum_nom_cdp_rp cdprp
+                INNER JOIN humnomina hum ON cdprp.nomina = hum.id_nom
+                INNER JOIN ccpetcdp cdp ON cdprp.cdp = cdp.consvigencia AND cdprp.vigencia = cdp.vigencia AND cdp.tipo_mov = '201'
+                INNER JOIN ccpet_solicitudnomina_cdp_cab sol ON cdprp.solicitud = sol.consecutivo AND cdprp.vigencia = sol.vigencia
+                INNER JOIN ccpetrp rp ON rp.idcdp = cdprp.cdp AND rp.vigencia = cdprp.vigencia AND rp.consvigencia = cdprp.rp AND rp.tipo_mov = '201' AND rp.estado = 'S' 
+                WHERE cdprp.estado = 'S' AND sol.estado = 'S' AND hum.estado = 'S' 
+                AND NOT EXISTS(SELECT 1 FROM humnomina_aprobado ha WHERE ha.id_nom = cdprp.nomina AND ha.estado = 'S')
+                AND cdprp.cdp = $det[cdp]
+                GROUP BY cdprp.nomina,cdprp.cdp,cdprp.solicitud,cdprp.rp ORDER BY hum.id_nom DESC";
+                $det['detalle_rp'] = $con->select_all($sql);
+            }
+
             $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
             $totalPages = $totalPages == 0 ? 1 : $totalPages;
 

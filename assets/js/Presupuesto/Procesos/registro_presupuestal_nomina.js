@@ -58,10 +58,10 @@ const app = ({
                         "detalle":vue.arrDetalle,
                         "objeto":vue.objCdp.nombre,
                     }
-                    app.isLoading = true;
+                    vue.isLoading = true;
                     const response = await fetch(base_url+"/Presupuesto/Procesos/RegistroPresupuestal/guardar",{method:"POST",body:JSON.stringify(data)});
                     const objData = await response.json();
-                    app.isLoading = false;
+                    vue.isLoading = false;
 
                     if(objData.status){
                         Swal.fire("Guardado",objData.msg,"success");

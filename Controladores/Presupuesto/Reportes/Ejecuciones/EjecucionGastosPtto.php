@@ -30,32 +30,26 @@
         public function excel(){
             if(checkPermiso("r")){
                 if($_POST){
-                    $arrSecciones = json_decode($_POST['secciones'],true);
-                    $arrFuentes = json_decode($_POST['fuentes'],true);
-                    $arrDependencias = json_decode($_POST['dependencias'],true);
-                    $arrClasificadores = json_decode($_POST['clasificadores'],true);
-                    $arrTipos = json_decode($_POST['tipos'],true);
-                    $arrVigencias = json_decode($_POST['vigencias'],true);
-                    $arrAreas = json_decode($_POST['areas'],true);   
-                    $strSituacion = strClean($_POST['situacion']);
-                    $strFechaInicial = strClean($_POST['fecha_inicial']);
-                    $strFechaFinal = strClean($_POST['fecha_final']);
-                    $strCuentaInicial = strClean($_POST['cuenta_inicial']);
-                    $strCuentaFinal = strClean($_POST['cuenta_final']);
-                    $request = $this->getReporte(
-                        $strFechaInicial,
-                        $strFechaFinal,
-                        $strSituacion,
-                        $arrSecciones,
-                        $arrDependencias,
-                        $arrFuentes,
-                        $arrVigencias,
-                        $arrTipos,
-                        $arrAreas,
-                        $arrClasificadores,
-                        $strCuentaInicial,
-                        $strCuentaFinal,
-                    );
+                    $data = [
+                        "secciones"=> json_decode($_POST['secciones'],true),
+                        "sectores"=> json_decode($_POST['sectores'],true),
+                        "programas"=> json_decode($_POST['programas'],true),
+                        "productos" => json_decode($_POST['productos'],true),
+                        "indicadores" => json_decode($_POST['indicadores'],true),
+                        "metas" => json_decode($_POST['metas'],true),
+                        "fuentes" => json_decode($_POST['fuentes'],true),
+                        "dependencias" => json_decode($_POST['dependencias'],true),
+                        "clasificadores" => json_decode($_POST['clasificadores'],true),
+                        "tipos"=> json_decode($_POST['tipos'],true),
+                        "vigencias" => json_decode($_POST['vigencias'],true),
+                        "areas" => json_decode($_POST['areas'],true),   
+                        "medio_pago" => strClean($_POST['situacion']),
+                        "fecha_inicial" => strClean($_POST['fecha_inicial']),
+                        "fecha_final" => strClean($_POST['fecha_final']),
+                        "cuenta_inicial" => strClean($_POST['cuenta_inicial']),
+                        "cuenta_final" => strClean($_POST['cuenta_final']),
+                    ];
+                    $request = $this->getReporte($data);
                     $entidad = configBasica();
                     $intTipo = intval($_POST['tipo']);
                     $data['titulo_pagina'] = "REPORTE EJECUCIÓN PRESUPUESTAL DE GASTOS";
@@ -84,6 +78,11 @@
                     "fuentes"=>getFuentesCcpet(),
                     "areas"=>getAreasPlaneacion(),
                     "secciones"=>getBases(),
+                    "sectores"=>HelperPlaneacion::getSectoresBancoProyectos(),
+                    "programas"=>HelperPlaneacion::getProgramasBancoProyectos(),
+                    "productos"=>HelperPlaneacion::getProductosBancoProyectos(),
+                    "indicadores"=>HelperPlaneacion::getIndicadoresBancoProyectos(),
+                    "metas"=>HelperPlaneacion::getMetasBancoProyectos(),
                     "clasificadores"=>$this->model->selectClasificadores()
                 ];
                 echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
@@ -105,32 +104,27 @@
         public function generar(){
             if(checkPermiso("r")){
                 if($_POST){
-                    $arrSecciones = json_decode($_POST['secciones'],true);
-                    $arrFuentes = json_decode($_POST['fuentes'],true);
-                    $arrDependencias = json_decode($_POST['dependencias'],true);
-                    $arrClasificadores = json_decode($_POST['clasificadores'],true);
-                    $arrTipos = json_decode($_POST['tipos'],true);
-                    $arrVigencias = json_decode($_POST['vigencias'],true);
-                    $arrAreas = json_decode($_POST['areas'],true);   
-                    $strSituacion = strClean($_POST['situacion']);
-                    $strFechaInicial = strClean($_POST['fecha_inicial']);
-                    $strFechaFinal = strClean($_POST['fecha_final']);
-                    $strCuentaInicial = strClean($_POST['cuenta_inicial']);
-                    $strCuentaFinal = strClean($_POST['cuenta_final']);
-                    $request = $this->getReporte(
-                        $strFechaInicial,
-                        $strFechaFinal,
-                        $strSituacion,
-                        $arrSecciones,
-                        $arrDependencias,
-                        $arrFuentes,
-                        $arrVigencias,
-                        $arrTipos,
-                        $arrAreas,
-                        $arrClasificadores,
-                        $strCuentaInicial,
-                        $strCuentaFinal,
-                    );
+                    $data = [
+                        "secciones"=> json_decode($_POST['secciones'],true),
+                        "sectores"=> json_decode($_POST['sectores'],true),
+                        "programas"=> json_decode($_POST['programas'],true),
+                        "productos" => json_decode($_POST['productos'],true),
+                        "indicadores" => json_decode($_POST['indicadores'],true),
+                        "metas" => json_decode($_POST['metas'],true),
+                        "fuentes" => json_decode($_POST['fuentes'],true),
+                        "dependencias" => json_decode($_POST['dependencias'],true),
+                        "clasificadores" => json_decode($_POST['clasificadores'],true),
+                        "tipos"=> json_decode($_POST['tipos'],true),
+                        "vigencias" => json_decode($_POST['vigencias'],true),
+                        "areas" => json_decode($_POST['areas'],true),   
+                        "medio_pago" => strClean($_POST['situacion']),
+                        "fecha_inicial" => strClean($_POST['fecha_inicial']),
+                        "fecha_final" => strClean($_POST['fecha_final']),
+                        "cuenta_inicial" => strClean($_POST['cuenta_inicial']),
+                        "cuenta_final" => strClean($_POST['cuenta_final']),
+                    ];
+
+                    $request = $this->getReporte($data);
                     
                     $html = $this->getHtml($request);
                     $arrResponse = ["datos"=>$request,"html"=>$html];
@@ -431,11 +425,11 @@
             return $html;
         }
 
-        public function getReporte($strFechaInicial,$strFechaFinal,$strSituacion,$arrSecciones,$arrDependencias,$arrFuentes,$arrVigencias,$arrTipos,$arrAreas,$arrClasificadores,$strCuentaInicial,$strCuentaFinal){
+        public function getReporte($arrFiltros){
             /*
              * Conexión a bases de datos
              */
-            $arrClasificadores = $this->model->selectClasificadores("det",$arrClasificadores);
+            $arrFiltros['clasificadores'] = $this->model->selectClasificadores("det",$arrFiltros['clasificadores']);
             $arrDependenciasLoop = $this->model->selectSeccionesPresupuestales();
             $arrBases = getBases();
             $arrBasesTemp = [];
@@ -466,25 +460,13 @@
             /*
              * Condiciones de búsqueda
              */
-            $intVigenciaInicial = explode("-",$strFechaInicial)[0];
-            $intVigenciaFinal = explode("-",$strFechaFinal)[0];
-            $arrFiltros = [
-                "fecha_inicial"=>$strFechaInicial,
-                "fecha_final"=>$strFechaFinal,
-                "fecha_inicial_formato"=>date_format(date_create($strFechaInicial),"d/m/Y"),
-                "fecha_final_formato"=>date_format(date_create($strFechaFinal),"d/m/Y"),
-                "vigencia_inicial"=>$intVigenciaInicial,
-                "vigencia_final"=>$intVigenciaFinal,
-                "medio_pago"=>$strSituacion,
-                "dependencias"=>$arrDependencias,
-                "fuentes"=>$arrFuentes,
-                "vigencias"=>$arrVigencias,
-                "tipos"=>$arrTipos,
-                "areas"=>$arrAreas,
-                "clasificadores"=>$arrClasificadores,
-                "cuenta_inicial"=>$strCuentaInicial,
-                "cuenta_final"=>$strCuentaFinal
-            ];
+            $intVigenciaInicial = explode("-",$arrFiltros['fecha_inicial'])[0];
+            $intVigenciaFinal = explode("-",$arrFiltros['fecha_final'])[0];
+            $arrFiltros["fecha_inicial_formato"]=date_format(date_create($arrFiltros['fecha_inicial']),"d/m/Y");
+            $arrFiltros["fecha_final_formato"]=date_format(date_create($arrFiltros['fecha_final']),"d/m/Y");
+            $arrFiltros["vigencia_inicial"]=$intVigenciaInicial;
+            $arrFiltros["vigencia_final"]=$intVigenciaFinal;
+
             /*
              * Consultas presupuestales
              */

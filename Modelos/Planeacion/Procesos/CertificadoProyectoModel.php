@@ -241,7 +241,7 @@
                                 $totalProyecto +=$fuente['valor'];
                                 $arrFuentes[] = $arrFuente;
                             }
-                            $porcentaje = $totalFuente/$arrProyecto['total_programado'];
+                            $porcentaje = $this->selectPorcentajeCantidad($proyecto['banco_proyecto_id'],$indicador['indicador'],$totalFuente);
                             $arrMeta['cantidad'] = round($porcentaje*$arrMeta['cantidad_programada'],2);
                             $arrMeta['fuentes_seleccionadas'] = $arrFuentes;
                             $arrMeta['total_fuentes'] = $totalFuente;
@@ -258,6 +258,14 @@
                 $request['detalle'] = $arrDetalle;
             }
             return $request;
+        }
+
+        private function selectPorcentajeCantidad($proyecto,$indicador,$totalFuente){
+            $sql = "SELECT SUM(valor) as total FROM plan_banco_proyectos_det 
+            WHERE banco_proyecto_id = $proyecto AND indicador = '$indicador'";
+            $totalIndicador = $this->select($sql)['total'];
+            $porcentaje = $totalFuente/$totalIndicador;
+            return $porcentaje;
         }
         
         public function selectBuscar($intPaginas,$intPaginaNow,$intCodigo){

@@ -1034,7 +1034,14 @@
                                         <td style="width:15%;">{{ row[4] }}</td>
                                         <td style="width:8%;">{{ row[19] }}</td>
                                         <td style="width:8%;">{{ row[20] }}</td>
-                                        <td style="width:8%; text-align: right;">{{ formatonumero(valorRev[index]) }}</td>
+                                        <td style="width:8%; text-align: right;">
+                                            <input 
+                                                type="number" 
+                                                v-model.number="valorRev[index].valor" 
+                                                @change="validarValorRev(index, valorRev[index])"
+                                                :placeholder="valorRev[index].original"
+                                                style="width: 100%; text-align: right; border: 1px solid #ccc; padding: 4px;">
+                                        </td>
                                     </tr>
                                 </tbody>
                             </table>

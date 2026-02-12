@@ -56,8 +56,9 @@
 				$proyecto = $_POST['proyecto'];
 				$programatico = $_POST['programatico'];
 				$cuentaPresu = $_POST['cuentaPresu'];
+				$meta = $_POST['meta'];
 				$arrResponse = array(
-					"dataFuentes" => $this->model->get_data_fuentes($tipoGasto, $proyecto, $programatico, $cuentaPresu)
+					"dataFuentes" => $this->model->get_data_fuentes($tipoGasto, $proyecto, $programatico, $cuentaPresu,$meta)
 				);
 				echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);    
 			}

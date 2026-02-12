@@ -125,7 +125,7 @@ var app = new Vue({
 			let vid = 0;
 			let groupedData = {};
 			for (let curr of this.arrData) {
-				let key = `${curr.seccionPresu}-${curr.centroCosto}-${curr.cuentaPresu}-${curr.proyecto}-${curr.programatico}-${curr.fuente}`;
+				let key = `${curr.seccionPresu}-${curr.centroCosto}-${curr.cuentaPresu}-${curr.proyecto}-${curr.programatico}-${curr.fuente}-${curr.meta}`;
 				if (!groupedData[key]) {
 					groupedData[key] = {
 						id: vid,
@@ -142,7 +142,8 @@ var app = new Vue({
 						fuente: curr.fuente,
 						tipoGasto: curr.tipoGasto,
 						valor: 0,
-						saldo: curr.saldo
+						saldo: curr.saldo,
+						meta:curr.meta,
 					};
 					this.valorFuentes[vid] = curr.fuente;
 					vid++;
@@ -166,7 +167,7 @@ var app = new Vue({
 		
 		
 
-		async optenerFuentes(tipoGasto, proyecto, programatico, cuentaPresu, fuente, seccionPresu, id = ''){
+		async optenerFuentes(tipoGasto, proyecto, programatico, cuentaPresu, fuente, seccionPresu,meta, id = ''){
 			this.objTemporal.proyecto = proyecto;
 			this.objTemporal.programatico = programatico;
 			this.objTemporal.cuentaPresu = cuentaPresu
@@ -178,6 +179,7 @@ var app = new Vue({
 			formData.append("tipoGasto",tipoGasto);
 			formData.append("proyecto",proyecto);
 			formData.append("programatico",programatico);
+			formData.append("meta",meta);
 			formData.append("cuentaPresu",cuentaPresu);
 			this.isLoading = true;
 			const response = await fetch(base_url+"/Presupuesto/Procesos/Cdp/CdpNomina/CdpNomina/obtenerFuentes",{method:"POST",body:formData});
@@ -189,7 +191,8 @@ var app = new Vue({
 		
 		desplegarFuncionarios(vproyecto, vprogramatico, vcuentaPresu, vfuente, vseccionPresu, vcentroCosto, vnombreSeccionP, vnombreProyecto) {
 			this.arrAuxDataFuncionarios = this.arrDataFuncionarios = this.arrData.reduce((acc, item) => {
-				if (item.seccionPresu === vseccionPresu && item.centroCosto === vcentroCosto && item.proyecto === vproyecto && item.programatico === vprogramatico && item.cuentaPresu === vcuentaPresu && item.fuente === vfuente){
+				if (item.seccionPresu === vseccionPresu && item.centroCosto === vcentroCosto && item.proyecto === vproyecto 
+					&& item.programatico === vprogramatico && item.cuentaPresu === vcuentaPresu && item.fuente === vfuente){
 					this.valorFuentesG[item.id] = item.fuente;
 					acc.push(item);
 				}
