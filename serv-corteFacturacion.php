@@ -10,11 +10,6 @@
 	$linkbd = conectar_v7();
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
-
-	if(!checkPermisoLegacy("r","serv-menuFacturacionNew.php")){
-		header("location: index2");
-		die();
-	}
 ?>
 <!DOCTYPE >
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
