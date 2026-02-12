@@ -287,7 +287,7 @@
 					$objPHPExcel->getActiveSheet()->getStyle("H8")->getFont()->setBold(true);
 					$objPHPExcel->getActiveSheet()->getStyle("D7")->getFont()->setBold(true);
 					$row = 11;
-					if(!empty($arrNoConciliados)){
+					if(!empty($arrNoConciliados) && $strType == 0){
 						$objPHPExcel->setActiveSheetIndex(0)
 						->mergeCells('A9:J9')
 						->setCellValue("A9","No conciliados");
@@ -359,7 +359,7 @@
 						$objPHPExcel->getActiveSheet()->getStyle("A$row:J$row")->applyFromArray($borders);
 						$row++;
 					}
-					if(!empty($arrConciliados) && $strType == "true"){
+					if(!empty($arrConciliados) && $strType == 1){
 						$objPHPExcel->setActiveSheetIndex(0)
 						->mergeCells("A$row:J$row")
 						->setCellValue("A$row", 'Conciliados');
@@ -605,7 +605,8 @@
 				$pdf->SetFont('Helvetica','',9);
 				$pdf->MultiCell(25 ,4,$floatDiferencia >= 0 && $floatDiferencia <= 1 ? "Conciliado" : "No conciliado","RBTL",'R',true,0,'','',true,0,false,true,0,'M',true);
 				$pdf->ln();
-				if(!empty($arrNoConciliados)){
+
+				if(!empty($arrNoConciliados) && $strType == 0){
 					$pdf->MultiCell(190,4,"No conciliados","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
 					$pdf->ln();
 					$floatTotalDebito = 0;
@@ -664,7 +665,8 @@
 					$pdf->MultiCell(20,4,formatNum($floatTotalDebito, 2),"",'R',0,0,'','',true,0,false,true,0,'M',true);
 					$pdf->MultiCell(20,4,formatNum($floatTotalCredito, 2),"",'R',0,0,'','',true,0,false,true,0,'M',true);
 				}
-				if(!empty($arrConciliados) && $strType =="true"){
+				
+				if(!empty($arrConciliados) && $strType == 1){
 					$floatTotalDebito = 0;
 					$floatTotalCredito = 0;
 					$pdf->ln();
