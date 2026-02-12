@@ -304,9 +304,11 @@
             $arrFechaFinal = explode("-",$strFechaFinal);
             $strFechaInicial = intval($arrFechaInicial[1]);
             $strFechaFinal = intval($arrFechaFinal[1]);
-            $sql="SELECT COALESCE(SUM(valorretencion),0) as total,docfuncionario,nomfuncionario
+            /* $sql="SELECT COALESCE(SUM(valorretencion),0) as total,docfuncionario,nomfuncionario
             FROM hum_retencionesfun
-            WHERE tiporetencion='34' AND mes BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND estadopago='N' AND vigencia = $arrFechaFinal[0]";
+            WHERE tiporetencion='34' AND mes BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND estadopago='N' AND vigencia = $arrFechaFinal[0]"; */
+
+            $sql = "SELECT SUM(ret.valor) FROM humnomina_det_desc AS ret INNER JOIN humnomina AS nom on ret.id_nom = nom.id_nom WHERE ret.tipo_descuento = 'RE' AND ret.tipo_retencion = '34' AND nom.vigencia = '$arrFechaFinal[0]' AND nom.mes BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND ret.estado = 'S'";
             $request = $this->select($sql);
             $arrData['nombre'] = $data['nombre'];
             $arrData['valor'] = $request['total'];
