@@ -55,6 +55,7 @@ const app = {
                 {id:4,nombre:"Vigencias futuras - vigencia actual"},
                 {id:5,nombre:"Vigencias futuras - reservas"},
                 {id:6,nombre:"Vigencias futuras - cuentas por pagar"},
+                {id:7,nombre:"Vigencias Expiradas"},
             ]
         }
     },

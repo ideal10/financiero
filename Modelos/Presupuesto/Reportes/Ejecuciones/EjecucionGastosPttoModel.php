@@ -229,7 +229,7 @@
                 FROM ccpetrp_detalle AS det, ccpetrp cab 
                 WHERE cab.consvigencia = det.consvigencia AND cab.vigencia = det.vigencia AND cab.fecha 
                 BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND det.bpim = ''
-                
+                $filtros[dependencia] $filtros[vigencias_otro] $filtros[fuentes] $filtros[medio_pago] $filtros[area] $filtros[tipos] $tipo
                 GROUP BY det.cuenta, det.fuente, det.seccion_presupuestal, det.codigo_vigenciag, det.medio_pago, det.area 
                 ORDER BY det.cuenta ASC";
             }else{
