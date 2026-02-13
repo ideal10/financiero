@@ -301,7 +301,36 @@
                 $con = new Mysql();
                 $sql = "SELECT * FROM ccpet_parametros_rubro WHERE tipo = '$tipo'";
                 $request = $con->select($sql);
-                if(empty($request)){ $request = []; }
+                if(empty($request)){ 
+                    $request = [
+                        "funcionamiento"=>[
+                            'bpin'=>0,
+                            'meta'=>0,
+                            'fuente'=>1,
+                            'dependencia'=>0,
+                            'vigencia'=>0,
+                            'medio_pago'=>0,
+                            'cuenta'=>1,
+                            'indicador'=>0,
+                            'subprograma'=>0,
+                            "tipo"=>"funcionamiento",
+                        ],
+                        "inversion"=>[
+                            'bpin'=>1,
+                            'meta'=>1,
+                            'fuente'=>1,
+                            'dependencia'=>0,
+                            'vigencia'=>0,
+                            'medio_pago'=>0,
+                            'cuenta'=>0,
+                            'indicador'=>1,
+                            'subprograma'=>1,
+                            "tipo"=>"inversion"
+                        ]
+                        
+                    ]; 
+                    $request = $request[$tipo];
+                }
             } catch (\Throwable $th) {
                 $request = [];
             }

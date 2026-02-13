@@ -400,14 +400,15 @@
 				FROM ccpetrp_detalle 
 				WHERE vigencia = $request[vigencia] AND consvigencia = $request[rp]";
 				$presupuesto = $this->select_all($sql);
-				
 				$totalPresupuesto = 0;
 				foreach ($presupuesto as &$ptto) {
-					$ptto['subprograma'] = HelperPresupuesto::getSubprograma(substr($ptto['indicador'],0,4))['partes'];
-					$ptto['indicador'] = HelperPresupuesto::getIndicador($ptto['indicador'])['partes'];
-					$parametrosRubro = $ptto['bpim'] != "" 
-					? HelperPresupuesto::getParametroRubro('inversion') 
-					: HelperPresupuesto::getParametroRubro('funcionamiento');
+					if($ptto['bpim'] != ""){
+						$ptto['subprograma'] = HelperPresupuesto::getSubprograma(substr($ptto['indicador'],0,4))['partes'];
+						$ptto['indicador'] = HelperPresupuesto::getIndicador($ptto['indicador'])['partes'];
+						$parametrosRubro = HelperPresupuesto::getParametroRubro('inversion');
+					}else{
+						$parametrosRubro = HelperPresupuesto::getParametroRubro('funcionamiento');
+					}
 					$rubro = HelperPresupuesto::getRubro($parametrosRubro,$ptto);
 					$ptto['rubro'] = $rubro;
 					$ptto['nombre'] = HelperPresupuesto::getNombreRubro($ptto);
