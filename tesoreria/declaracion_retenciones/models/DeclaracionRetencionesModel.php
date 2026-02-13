@@ -310,15 +310,17 @@
 
             $sql = "SELECT SUM(ret.valor) as total, ret.tercero as docfuncionario, ret.descripcion as descripcion FROM humnomina_det_desc AS ret INNER JOIN humnomina AS nom on ret.id_nom = nom.id_nom WHERE ret.tipo_descuento = 'RE' AND ret.tipo_retencion = '34' AND nom.vigencia = '$arrFechaFinal[0]' AND nom.mes BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND ret.estado = 'S'";
             $request = $this->select($sql);
-            $arrData['nombre'] = $data['nombre'];
-            $arrData['valor'] = $request['total'];
-            $arrData['cuentas'] = 0;
-            $arrData['bancos'] = "";
-            $arrData['cuenta_bancos'] = $request['descripcion'];
-            $arrData['tercero'] = $request['docfuncionario'];
-            $arrData['nombre_tercero'] = getNombreTercero($request['docfuncionario']);
-            $arrData['descuentos'] = 35;
-            $arrData['nombre_descuentos'] = getNombreRetencion(34);
+            if(!empty($request)){
+                $arrData['nombre'] = $data['nombre'];
+                $arrData['valor'] = $request['total'];
+                $arrData['cuentas'] = 0;
+                $arrData['bancos'] = "";
+                $arrData['cuenta_bancos'] = $request['descripcion'];
+                $arrData['tercero'] = $request['docfuncionario'];
+                $arrData['nombre_tercero'] = getNombreTercero($request['docfuncionario']);
+                $arrData['descuentos'] = 35;
+                $arrData['nombre_descuentos'] = getNombreRetencion(34);
+            }
             return [$arrData];
         }
         public function selectParametros(){
