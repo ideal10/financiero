@@ -754,7 +754,7 @@ var app = new Vue({
         guardar: function(){
 
             var totDif = this.quitarPesosYComas(this.diferencia);
-            let isSaldo = this.arrFuentes.every(function(e){return e.saldo == 0});
+            /* let isSaldo = this.arrFuentes.every(function(e){return e.saldo == 0});
             if(!isSaldo){
                 this.loading =  false;
                 Swal.fire(
@@ -763,7 +763,7 @@ var app = new Vue({
                     'warning'
                 );
                 return false;
-            }
+            } */
             
             if(parseFloat(totDif) == 0){
 
