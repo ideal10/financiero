@@ -449,7 +449,7 @@
             return $arrResponse;
         }
 
-        public function selectLiquidacion(int $intConsecutivo,int $intIdCdp, int $intVigencia,$strTercero){
+        public function selectLiquidacion(int $intConsecutivo,int $intIdCdp,int $intIdRp, int $intVigencia,$strTercero){
             $this->intConsecutivo = $intConsecutivo;
             $this->intIdCdp = $intIdCdp;
             $this->intVigencia = $intVigencia;
@@ -461,55 +461,8 @@
             WHERE cab.id_nom = $this->intConsecutivo";
             $request = $this->select($sql);
             if(!empty($request)){
-                $sql = "SELECT det.id_nom,
-                det.cedulanit as documento,
-                det.salbas as salario,
-                det.diaslab dias,
-                det.devendias as total,
-                det.ibc as valor_ibc,
-                det.salud as valor_salud_empleado,
-                det.saludemp as valor_salud_empresa,
-                det.pension as valor_pension_empleado,
-                det.pensionemp as valor_pension_empresa,
-                det.fondosolid as valor_fondo,
-                det.retefte as valor_retencion,
-                det.otrasdeduc as valor_descuento,
-                det.totaldeduc as valor_total_descuentos,
-                det.netopagar as valor_neto,
-                det.cajacf as valor_aporte_ccf,
-                det.sena as valor_aporte_sena,
-                det.icbf as valor_aporte_icbf,
-                det.instecnicos as valor_aporte_inst,
-                det.esap as valor_aporte_esap,
-                det.basepara as valor_ibc_para,
-                det.basearp as valor_ibc_arl,
-                det.arp as valor_arl,
-                det.totalsalud as valor_total_salud,
-                det.totalpension as valor_total_pension,
-                det.tipopago as tipo_pago,
-                det.idfuncionario as id,
-                det.detalle as descripcion,
-                vap.nombre as nombre_variable,
-                det.vinculacion,
-                det.ptto_salario,
-                det.ptto_pago,
-                det.ptto_para,
-                vap.funcionamiento,
-                vap.inversion,
-                vap.gastoscomerc as comercial,
-                det.cc as centro_costo,
-                det.indicador_producto,
-                det.tercero_eps,
-                det.tercero_arl,
-                det.tercero_afp,
-                det.tercero_fondo,
-                det.meta
-                FROM humnomina_det det
-                LEFT JOIN ccpethumvariables vap ON det.tipopago = vap.codigo
-                WHERE det.id_nom = $this->intConsecutivo AND det.cedulanit = '$strTercero'";
-                $arrDetalle = $this->select_all($sql);
-                $flag = false;
-                if(empty($arrDetalle)){
+                
+                if($intIdRp == 0){
                     $sql = "SELECT det.id_nom,
                     det.cedulanit as documento,
                     det.salbas as salario,
@@ -558,6 +511,55 @@
                     WHERE det.id_nom = $this->intConsecutivo";
                     $arrDetalle = $this->select_all($sql);
                     $flag = true;
+                }else{
+                    $sql = "SELECT det.id_nom,
+                    det.cedulanit as documento,
+                    det.salbas as salario,
+                    det.diaslab dias,
+                    det.devendias as total,
+                    det.ibc as valor_ibc,
+                    det.salud as valor_salud_empleado,
+                    det.saludemp as valor_salud_empresa,
+                    det.pension as valor_pension_empleado,
+                    det.pensionemp as valor_pension_empresa,
+                    det.fondosolid as valor_fondo,
+                    det.retefte as valor_retencion,
+                    det.otrasdeduc as valor_descuento,
+                    det.totaldeduc as valor_total_descuentos,
+                    det.netopagar as valor_neto,
+                    det.cajacf as valor_aporte_ccf,
+                    det.sena as valor_aporte_sena,
+                    det.icbf as valor_aporte_icbf,
+                    det.instecnicos as valor_aporte_inst,
+                    det.esap as valor_aporte_esap,
+                    det.basepara as valor_ibc_para,
+                    det.basearp as valor_ibc_arl,
+                    det.arp as valor_arl,
+                    det.totalsalud as valor_total_salud,
+                    det.totalpension as valor_total_pension,
+                    det.tipopago as tipo_pago,
+                    det.idfuncionario as id,
+                    det.detalle as descripcion,
+                    vap.nombre as nombre_variable,
+                    det.vinculacion,
+                    det.ptto_salario,
+                    det.ptto_pago,
+                    det.ptto_para,
+                    vap.funcionamiento,
+                    vap.inversion,
+                    vap.gastoscomerc as comercial,
+                    det.cc as centro_costo,
+                    det.indicador_producto,
+                    det.tercero_eps,
+                    det.tercero_arl,
+                    det.tercero_afp,
+                    det.tercero_fondo,
+                    det.meta
+                    FROM humnomina_det det
+                    LEFT JOIN ccpethumvariables vap ON det.tipopago = vap.codigo
+                    WHERE det.id_nom = $this->intConsecutivo AND det.cedulanit = '$strTercero'";
+                    $arrDetalle = $this->select_all($sql);
+                    $flag = false;
                 }
 
                 $total = count($arrDetalle);
