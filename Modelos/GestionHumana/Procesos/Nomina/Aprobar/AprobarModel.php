@@ -403,6 +403,8 @@
 				
 				$totalPresupuesto = 0;
 				foreach ($presupuesto as &$ptto) {
+					$ptto['subprograma'] = HelperPresupuesto::getSubprograma(substr($ptto['indicador'],0,4))['partes'];
+					$ptto['indicador'] = HelperPresupuesto::getIndicador($ptto['indicador'])['partes'];
 					$parametrosRubro = $ptto['bpim'] != "" 
 					? HelperPresupuesto::getParametroRubro('inversion') 
 					: HelperPresupuesto::getParametroRubro('funcionamiento');
