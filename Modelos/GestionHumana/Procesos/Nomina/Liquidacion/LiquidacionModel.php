@@ -568,25 +568,95 @@
                     $arrExtra['contrato_id'] = $idFuncionario;
                     array_push($arrNovedades,$arrExtra);
                 } */
-                //Vacaciones
-                $sqlVacaciones = "SELECT COALESCE(SUM(det.dias_vaca),0) as dias,
-                COALESCE(SUM(det.valor_total),0) as total,cab.paga_ibc,cab.paga_arl,cab.paga_para,cab.salario
-                FROM hum_vacaciones_det det
-                LEFT JOIN hum_vacaciones cab ON cab.num_vaca = det.num_vaca
-                WHERE det.doc_funcionario = '$tercero' AND det.mes = '$mes'
-                AND det.vigencia = '$vigencia' AND cab.estado = 'S'";
 
-                //Incapacidades
-                $sqlIncapacidad = "SELECT COALESCE(SUM(det.dias_inca),0) as dias,
-                COALESCE(SUM(det.valor_total),0) as total,
-                cab.paga_ibc,
-                cab.paga_arl,
-                cab.paga_para,
-                cab.salario
-                FROM hum_incapacidades_det det
-                LEFT JOIN hum_incapacidades cab ON cab.num_inca = det.num_inca
-                WHERE det.doc_funcionario = '$tercero' AND det.mes = '$mes'
-                AND det.vigencia = '$vigencia' AND cab.estado = 'S' AND det.tipo_inca != 'LNR'";
+                //Valida si existe el pago por salario
+                if(!empty(array_filter($arrNovedades,function($e){return $e['tipo'] == "01";}))){
+                    $sqlVacaciones = "SELECT COALESCE(SUM(det.dias_vaca),0) as dias,
+                    COALESCE(SUM(det.valor_total),0) as total,cab.paga_ibc,cab.paga_arl,cab.paga_para,cab.salario
+                    FROM hum_vacaciones_det det
+                    LEFT JOIN hum_vacaciones cab ON cab.num_vaca = det.num_vaca
+                    WHERE det.doc_funcionario = '$tercero' AND det.mes = '$mes'
+                    AND det.vigencia = '$vigencia' AND cab.estado = 'S'";
+    
+                    //Incapacidades
+                    $sqlIncapacidad = "SELECT COALESCE(SUM(det.dias_inca),0) as dias,
+                    COALESCE(SUM(det.valor_total),0) as total,
+                    cab.paga_ibc,
+                    cab.paga_arl,
+                    cab.paga_para,
+                    cab.salario
+                    FROM hum_incapacidades_det det
+                    LEFT JOIN hum_incapacidades cab ON cab.num_inca = det.num_inca
+                    WHERE det.doc_funcionario = '$tercero' AND det.mes = '$mes'
+                    AND det.vigencia = '$vigencia' AND cab.estado = 'S' AND det.tipo_inca != 'LNR'";
+    
+                    
+                    $arrVacaciones = $this->select($sqlVacaciones);
+                    $arrIncapacidad = $this->select($sqlIncapacidad);
+                    $totalDiasNovedad = 0;
+                    if(!empty($arrVacaciones) && $arrVacaciones['total'] > 0){
+                        $totalDiasNovedad += $arrVacaciones['dias'];
+                        $tipoVacaciones = array_filter($arrNovedades,function($e){return $e['tipo'] == 40;});
+                        if(empty($tipoVacaciones)){
+                            if($intRetroactivo){
+                                $salarioNuevo = $contrato['salario'];
+                                $dias = $contrato['dias'];
+                                $devengado = round(($salarioNuevo/$dias)*$arrVacaciones['dias']);
+                                $retroactivo = $devengado-$arrVacaciones['total'];
+                                $arrVacaciones['total'] = $retroactivo >= 0 ? $retroactivo : 0 ;
+                                $arrVacaciones['salario'] = $salarioNuevo;
+                            }
+                            array_push($arrNovedades,[
+                                "documento"=>$tercero,
+                                "salario"=>$arrVacaciones['salario'],
+                                "nombre_tercero"=>$arrComun['nombre_tercero'],
+                                "nombre"=>"VACACIONES - SUELDO PERSONAL DE NOMINA",
+                                "dias"=>$arrVacaciones['dias'],
+                                "total"=>round($arrVacaciones['total']),
+                                "pse"=>$arrVacaciones['paga_ibc'],
+                                "psr"=>$arrVacaciones['paga_ibc'],
+                                "ppe"=>$arrVacaciones['paga_ibc'],
+                                "ppr"=>$arrVacaciones['paga_ibc'],
+                                "parl"=>$arrVacaciones['paga_arl'],
+                                "pccf"=>$arrVacaciones['paga_para'],
+                                "psena"=>$arrVacaciones['paga_para'],
+                                "picbf"=>$arrVacaciones['paga_para'],
+                                "pitec"=>$arrVacaciones['paga_para'],
+                                "pesap"=>$arrVacaciones['paga_para'],
+                                "periodo"=>$contrato['dias'],
+                                "tipo_contrato"=>$contrato['tipo'],
+                                "novedad"=>2,
+                                "tipo"=>"01",
+                                "contrato_id"=>$idFuncionario
+                            ]);
+                        }
+                    }
+                    if(!empty($arrIncapacidad) && $arrIncapacidad['total'] > 0){
+                        $totalDiasNovedad += $arrIncapacidad['dias'];
+                        array_push($arrNovedades,[
+                            "documento"=>$tercero,
+                            "salario"=>$arrIncapacidad['salario'],
+                            "nombre_tercero"=>$arrComun['nombre_tercero'],
+                            "nombre"=>"INCAPACIDADES - SUELDO PERSONAL DE NOMINA",
+                            "dias"=>$arrIncapacidad['dias'],
+                            "total"=>round($arrIncapacidad['total']),
+                            "pse"=>$arrIncapacidad['paga_ibc'],
+                            "psr"=>$arrIncapacidad['paga_ibc'],
+                            "ppe"=>$arrIncapacidad['paga_ibc'],
+                            "ppr"=>$arrIncapacidad['paga_ibc'],
+                            "parl"=>$arrIncapacidad['paga_arl'],
+                            "pccf"=>$arrIncapacidad['paga_para'],
+                            "psena"=>$arrIncapacidad['paga_para'],
+                            "picbf"=>$arrIncapacidad['paga_para'],
+                            "pitec"=>$arrIncapacidad['paga_para'],
+                            "pesap"=>$arrIncapacidad['paga_para'],
+                            "periodo"=>$contrato['dias'],
+                            "novedad"=>1,
+                            "tipo"=>"01",
+                            "contrato_id"=>$idFuncionario
+                        ]);
+                    }
+                }
 
                 //Descuentos
                 $arrDescuentos=[];
@@ -607,71 +677,7 @@
                     AND SUBSTR(det.mes,1,7) = '$fechaDescuento' AND cab.estado = 'S' AND det.estado='S'";
                     $arrDescuentos = $this->select_all($sqlDescuentos);
                 }
-                $arrVacaciones = $this->select($sqlVacaciones);
-                $arrIncapacidad = $this->select($sqlIncapacidad);
-                $totalDiasNovedad = 0;
-                if(!empty($arrVacaciones) && $arrVacaciones['total'] > 0){
-                    $totalDiasNovedad += $arrVacaciones['dias'];
-                    $tipoVacaciones = array_filter($arrNovedades,function($e){return $e['tipo'] == 40;});
-                    if(empty($tipoVacaciones)){
-                        if($intRetroactivo){
-                            $salarioNuevo = $contrato['salario'];
-                            $dias = $contrato['dias'];
-                            $devengado = round(($salarioNuevo/$dias)*$arrVacaciones['dias']);
-                            $retroactivo = $devengado-$arrVacaciones['total'];
-                            $arrVacaciones['total'] = $retroactivo >= 0 ? $retroactivo : 0 ;
-                            $arrVacaciones['salario'] = $salarioNuevo;
-                        }
-                        array_push($arrNovedades,[
-                            "documento"=>$tercero,
-                            "salario"=>$arrVacaciones['salario'],
-                            "nombre_tercero"=>$arrComun['nombre_tercero'],
-                            "nombre"=>"VACACIONES - SUELDO PERSONAL DE NOMINA",
-                            "dias"=>$arrVacaciones['dias'],
-                            "total"=>round($arrVacaciones['total']),
-                            "pse"=>$arrVacaciones['paga_ibc'],
-                            "psr"=>$arrVacaciones['paga_ibc'],
-                            "ppe"=>$arrVacaciones['paga_ibc'],
-                            "ppr"=>$arrVacaciones['paga_ibc'],
-                            "parl"=>$arrVacaciones['paga_arl'],
-                            "pccf"=>$arrVacaciones['paga_para'],
-                            "psena"=>$arrVacaciones['paga_para'],
-                            "picbf"=>$arrVacaciones['paga_para'],
-                            "pitec"=>$arrVacaciones['paga_para'],
-                            "pesap"=>$arrVacaciones['paga_para'],
-                            "periodo"=>$contrato['dias'],
-                            "tipo_contrato"=>$contrato['tipo'],
-                            "novedad"=>2,
-                            "tipo"=>"01",
-                            "contrato_id"=>$idFuncionario
-                        ]);
-                    }
-                }
-                if(!empty($arrIncapacidad) && $arrIncapacidad['total'] > 0){
-                    $totalDiasNovedad += $arrIncapacidad['dias'];
-                    array_push($arrNovedades,[
-                        "documento"=>$tercero,
-                        "salario"=>$arrIncapacidad['salario'],
-                        "nombre_tercero"=>$arrComun['nombre_tercero'],
-                        "nombre"=>"INCAPACIDADES - SUELDO PERSONAL DE NOMINA",
-                        "dias"=>$arrIncapacidad['dias'],
-                        "total"=>round($arrIncapacidad['total']),
-                        "pse"=>$arrIncapacidad['paga_ibc'],
-                        "psr"=>$arrIncapacidad['paga_ibc'],
-                        "ppe"=>$arrIncapacidad['paga_ibc'],
-                        "ppr"=>$arrIncapacidad['paga_ibc'],
-                        "parl"=>$arrIncapacidad['paga_arl'],
-                        "pccf"=>$arrIncapacidad['paga_para'],
-                        "psena"=>$arrIncapacidad['paga_para'],
-                        "picbf"=>$arrIncapacidad['paga_para'],
-                        "pitec"=>$arrIncapacidad['paga_para'],
-                        "pesap"=>$arrIncapacidad['paga_para'],
-                        "periodo"=>$contrato['dias'],
-                        "novedad"=>1,
-                        "tipo"=>"01",
-                        "contrato_id"=>$idFuncionario
-                    ]);
-                }
+
                 $totalNovedades = count($arrNovedades);
                 for ($j=0; $j < $totalNovedades; $j++) {
                     $totalDescuentos = 0;
