@@ -126,7 +126,8 @@ var app = new Vue({
                         if(fuente.fuente == detalle[13].split('_')[0]){
                             fuente.credito+=parseFloat(credito);
                             fuente.contra_credito+=parseFloat(contraCredito);
-                            fuente.saldo = parseFloat(fuente.credito) - parseFloat(fuente.contra_credito)
+                            //fuente.saldo = parseFloat(fuente.credito) - parseFloat(fuente.contra_credito)
+                            fuente.saldo = +(fuente.credito - fuente.contra_credito).toFixed(2)
                             flag = true;
                             break;
                         }
