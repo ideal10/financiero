@@ -424,7 +424,7 @@
             $sql = "SELECT tr.id_recibos,
             tr.id_recaudo,
             tr.fecha,
-            cab.concepto,
+            tsr.concepto,
             tr.valor,
             tsr.tercero,
             tr.estado,
@@ -434,7 +434,6 @@
             tsr.medio_pago,
             tr.mediopago
             FROM tesosinreciboscaja tr
-            LEFT JOIN comprobante_cab cab ON tr.id_comp = cab.id_comp
             INNER JOIN tesosinrecaudos tsr ON tsr.id_recaudo = tr.id_recaudo
             WHERE tr.id_recibos = $this->intConsecutivo";
             $request = $this->select_all($sql);
