@@ -59,20 +59,7 @@ var app = new Vue({
             this.isLoading = false;
             if(objData.status){
                 this.txtConsecutivo = objData.data.id;
-                this.objLiquidacion ={
-                    cdp:objData.data.cdp,
-                    rp:objData.data.rp,
-                    solicitud:objData.data.solicitud,
-                    nomina:objData.data.nomina,
-                    descripcion:objData.data.descripcion,
-                    format_solicitud:objData.data.format_solicitud,
-                    format_cdp:objData.data.format_cdp,
-                    format_rp:objData.data.format_rp,
-                    vigencia:objData.data.vigencia,
-                    estado:objData.data.estado,
-                    comprobante:objData.data.comprobante,
-                    reversado:objData.data.reversado
-                };
+                this.objLiquidacion = objData.data;
                 this.txtFecha = objData.data.fecha;
                 this.objTercero = {codigo:objData.data.codigo,nombre:objData.data.nombre};
                 this.arrConsecutivos = objData.consecutivos;
@@ -216,13 +203,28 @@ var app = new Vue({
         formatMoney:function(valor){
             valor = new String(valor);
             // Separar la parte entera y decimal
-            const [integerPart, decimalPart] = valor.split(",");
+            const [integerPart, decimalPart] = valor.split(".");
 
             // Formatear la parte entera
-            const formattedInteger = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+            const formattedInteger = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
             return decimalPart !== undefined
             ? `$${formattedInteger},${decimalPart}`
             : `$${formattedInteger}`;
         },
+
+        showTab:function(tab){
+            let tabs = this.$refs.rTabs.children;
+            let tabsContent = this.$refs.rTabsContent.children;
+            for (let i = 0; i < tabs.length; i++) {
+                tabs[i].classList.remove("active");
+                tabsContent[i].classList.remove("active")
+            }
+            tabs[tab-1].classList.add("active");
+            tabsContent[tab-1].classList.add("active")
+        },
+
+        pdf:function(){
+            window.open(base_url+"/gestion-humana/procesos/nomina/aprobar/pdf/"+this.txtConsecutivo, '_blank');
+        }
     },
 })

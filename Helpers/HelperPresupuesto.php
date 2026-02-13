@@ -295,5 +295,96 @@
             return $request;
             
         }
+
+        public static function getParametroRubro($tipo){
+            try {
+                $con = new Mysql();
+                $sql = "SELECT * FROM ccpet_parametros_rubro WHERE tipo = '$tipo'";
+                $request = $con->select($sql);
+                if(empty($request)){ $request = []; }
+            } catch (\Throwable $th) {
+                $request = [];
+            }
+            return $request;
+        }
+
+        public static function getRubro($parametros,$data){
+            $rubro = [];
+            if($parametros['tipo']=="inversion"){
+                if($parametros['indicador']){
+                    $arrIndicador = $data['indicador'];
+                    $arrSubprograma = $data['subprograma'];
+                    $indicador = "$arrSubprograma[0].$arrSubprograma[1].$arrIndicador[2].$arrIndicador[3]";
+                    if($parametros['subprograma']){
+                        $indicador = "$arrSubprograma[0].$arrSubprograma[1].$arrSubprograma[2].$arrIndicador[2].$arrIndicador[3]";
+                    }
+                    $rubro[] = $indicador;
+                }
+                if($parametros['bpin']){$rubro[] = $data['bpim'];}
+                if($parametros['meta']){if($data['meta'] != 0){$rubro[] = $data['meta'];}}
+                if($parametros['fuente']){$rubro[] = $data['fuente'];}
+                if($parametros['dependencia']){$rubro[] = $data['dependencia'];}
+                if($parametros['vigencia']){$rubro[] = $data['vigencia_gasto'];}
+                if($parametros['medio_pago']){$rubro[] = $data['medio_pago'];}
+            }else if($parametros['tipo']=="funcionamiento"){
+                if($parametros['cuenta']){$rubro[] = $data['cuenta'];}
+                if($parametros['fuente']){$rubro[] = $data['fuente'];}
+                if($parametros['dependencia']){$rubro[] = $data['dependencia'];}
+                if($parametros['vigencia']){$rubro[] = $data['vigencia_gasto'];}
+                if($parametros['medio_pago']){$rubro[] = $data['medio_pago'];}
+            }
+            $rubro = implode("-",$rubro);
+            return $rubro;
+        }
+
+        public static function getNombreRubro($data){
+            $version = getVersionGastosCcpet();
+            $con = new Mysql();
+            $nombre ="";
+            $meta="";
+            if($data['bpim'] != ""){
+                $sql = "SELECT nombre FROM ccpproyectospresupuesto WHERE codigo = '$data[bpim]'";
+                $nombre = $con->select($sql)['nombre'];
+
+                if($data['meta']!=""){
+                    $meta = HelperPlaneacion::getNombreMeta(["bpin"=>$data['bpim'],"indicador"=>$data['indicador'],"meta"=>$data['meta']]);
+                    $meta = " - Meta: $meta";
+                }
+            }else{
+                $sql = "SELECT nombre FROM cuentasccpet WHERE version = $version AND codigo = '$data[cuenta]'";
+                $nombre = $con->select($sql)['nombre'];
+            }
+
+            $fuente = $data['fuente']."-".HelperPresupuesto::getNombreFuente($data['fuente']);
+            $nombre = "$nombre - $fuente$meta";
+            if($data['medio_pago']=="SSF"){
+                $nombre.=" / Sin situación de fondos";
+            }
+
+            return $nombre;
+        }
+
+        public static function getSubprograma($codigo){
+            $con = new Mysql();
+            $sql = "SELECT concat(codigo,codigo_subprograma) as codigo FROM ccpetprogramas WHERE codigo = '$codigo'";
+            $codigo = $con->select($sql)['codigo'];
+            $codigoFormato = formatCodigo($codigo,[2,2,4]);
+            $data = ["codigo"=>$codigo,"formato"=>$codigoFormato,"partes"=>explode(".",$codigoFormato)];
+            return $data;
+        }
+
+        public static function getIndicador($codigo){
+            $codigoFormato = formatCodigo($codigo,[2,2,3,3]);
+            $data = ["codigo"=>$codigo,"formato"=>$codigoFormato,"partes"=>explode(".",$codigoFormato)];
+            return $data; 
+        }
+
+        public static function getNombreFuente($codigo){
+            $version = getVersionGastosCcpet();
+            $con = new Mysql();
+            $sql = "SELECT nombre FROM ccpet_fuentes_cuipo WHERE  codigo_fuente = '$codigo'";
+            $request = $con->select($sql)['nombre'];
+            return $request;
+        }
     }
 ?>

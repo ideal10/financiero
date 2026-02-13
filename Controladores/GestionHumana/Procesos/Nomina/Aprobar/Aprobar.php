@@ -59,6 +59,7 @@
                     "ventana" => ["mostrar"=>true,"url"=>URL."/hum-principal"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/aprobar/ver/$intId"],
                     "atras" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/aprobar/buscar"],
+                    "pdf" => ["mostrar"=>true,"funcion"=>"pdf()"],
                 ];
                 $data['consecutivo'] = $intId;
                 $data['titulo_pagina'] = "Aprobar liquidación";
@@ -67,6 +68,26 @@
                 $data['modulo'] = "hum";
                 $data['js'] = "/GestionHumana/Procesos/Nomina/aprobar.js";
                 $this->view->getView($this,"aprobar-ver",$data);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
+
+        public function pdf($params){
+            if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
+                $intId = intval($params);
+                $request = $this->model->selectEdit($intId);
+                if(!empty($request)){
+                    $data['titulo_pagina'] = "OBLIGACIÓN DE NÓMINA No.$intId";
+                    $data['modulo'] = "GESTIÓN HUMANA";
+                    $data['nombre_archivo'] ="obligacion_nomina_$intId";
+                    $data['data'] = $request;
+                    $this->view->getView($this,"aprobar-pdf",$data);
+                }else{
+                    echo "Error de datos";
+                }
+
             }else{
                 header("location: ".URL);
                 die();

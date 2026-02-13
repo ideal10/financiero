@@ -32,4 +32,61 @@
     <label class="form-label">Descripción:</label>
     <input type="text" :value="objLiquidacion.descripcion" disabled>
 </div>
+<div ref="rTabs" class="nav-tabs p-1">
+    <div class="nav-item active" @click="showTab(1)">Afectación contable</div>
+    <div class="nav-item" @click="showTab(2)">Afectación presupuestal</div>
+</div>
+<div ref="rTabsContent" class="nav-tabs-content">
+    <div class="nav-content active">
+        <table class="table table-hover fw-normal">
+            <thead>
+                <tr class="text-center">
+                    <th>Cuenta</th>
+                    <th>Nombre</th>
+                    <th>Débito</th>
+                    <th>Crédito</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr v-for="(data,index) in objLiquidacion.contabilidad" :key="index">
+                    <td>{{data.cuenta}}</td>
+                    <td>{{data.nombre}}</td>
+                    <td class="text-right">{{formatMoney(data.debito)}}</td>
+                    <td class="text-right">{{formatMoney(data.credito)}}</td>
+                </tr>
+                <tr class="text-right fw-bold">
+                    <td colspan="2">Totales:</td>
+                    <td>{{formatMoney(objLiquidacion.total_debito)}}</td>
+                    <td>{{formatMoney(objLiquidacion.total_credito)}}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="nav-content">
+        <table class="table table-hover fw-normal">
+            <thead>
+                <tr class="text-center">
+                    <th>CCPET</th>
+                    <th>Descripción</th>
+                    <th>CDP</th>
+                    <th>RP</th>
+                    <th>Valor</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr v-for="(data,index) in objLiquidacion.presupuesto" :key="index">
+                    <td>{{data.rubro}}</td>
+                    <td>{{data.nombre}}</td>
+                    <td class="text-center">{{objLiquidacion.cdp}}</td>
+                    <td class="text-center">{{objLiquidacion.rp}}</td>
+                    <td class="text-right">{{formatMoney(data.valor)}}</td>
+                </tr>
+                <tr class="text-right fw-bold">
+                    <td colspan="4">Total:</td>
+                    <td>{{formatMoney(objLiquidacion.total_ptto)}}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
 <?php footerAdmin($data); ?>

@@ -20,6 +20,7 @@
 		function __construct(){
 			parent::__construct();
 			$this->intVigencia = date_create(date("Y-m-d"))->format('Y');
+			$this->intTipoComp = 4;
 		}
 
 		public function selectNominaDetalle(int $strLiquidacion){
@@ -150,7 +151,6 @@
 		}
 
 		private function insertMultiple(){
-			$tipoComprobante = 4;
 			$arrLiquidacion = $this->arrData['liquidacion'];
 			$arrRps = $arrLiquidacion['detalle_rp'];
 			$arrTercero = $this->arrData['tercero'];
@@ -181,7 +181,7 @@
 				$this->update("UPDATE humnomina SET estado =? WHERE id_nom = '{$arrLiquidacion['nomina']}'",['P']);
 				$request = $this->insert($sql,$values);
 				$descripcion = "CAUSACION ".$request." MES $this->strMes, $tercero-$nombreTercero";
-				$this->insertComprobanteCab($request,$descripcion,$tipoComprobante);
+				$this->insertComprobanteCab($request,$descripcion,$this->intTipoComp);
 				$this->insertComprobanteDet($request,$det);
 				$id++;
 			}
@@ -217,7 +217,6 @@
 		public function insertComprobanteCab(int $strLiquidacion,string $strDescripcion,int $intTipoComp,$intValor = 0){
 			$this->strLiquidacion = $strLiquidacion;
 			$this->strDescripcion = $strDescripcion;
-			$this->intTipoComp = $intTipoComp;
 			$this->intValor = $intValor;
 			$sql="INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado)
 			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
@@ -368,6 +367,7 @@
 			coalesce(rp.valor,0) as total_rp,
 			hum.descripcion,
 			cab.fecha,
+			DATE_FORMAT(cab.fecha,'%d/%m/%Y') as fecha_formato,
 			cab.vigencia,
 			cab.estado,
 			cab.tipo_mov,
@@ -383,13 +383,46 @@
 			WHERE cab.id_aprob = $this->intConsecutivo AND cab.tipo_mov = '201'";
 			$request = $this->select($sql);
 			if(!empty($request)){
-				$sqlComp = "SELECT * FROM tesoegresosnomina WHERE id_orden = {$request['nomina']} AND estado = 'S'";
-				$comp = $this->select($sqlComp);
-				$request['comprobante'] = empty($comp) ? 0 : 1;
-				$request['format_solicitud'] = formatNum($request['total_solicitud']);
-				$request['format_cdp'] = formatNum($request['total_cdp']);
-				$request['format_rp'] = formatNum($request['total_rp']);
-				$request['reversado'] = $this->select("SELECT * FROM humnomina_aprobado WHERE id_aprob = $this->intConsecutivo AND tipo_mov = '401'");
+				$sql = "SELECT detalle as nombre, valdebito as debito,valcredito as credito,cuenta 
+				FROM comprobante_det 
+				WHERE numerotipo = $request[id] AND tipo_comp = $this->intTipoComp";
+				$contabilidad = $this->select_all($sql);
+
+				$sql = "SELECT codigo_vigenciag as vigencia_gasto,
+				cuenta,
+				fuente,
+				seccion_presupuestal as dependencia,
+				medio_pago,
+				bpim,
+				indicador_producto as indicador,
+				meta,
+				valor
+				FROM ccpetrp_detalle 
+				WHERE vigencia = $request[vigencia] AND consvigencia = $request[rp]";
+				$presupuesto = $this->select_all($sql);
+				
+				$totalPresupuesto = 0;
+				foreach ($presupuesto as &$ptto) {
+					$parametrosRubro = $ptto['bpim'] != "" 
+					? HelperPresupuesto::getParametroRubro('inversion') 
+					: HelperPresupuesto::getParametroRubro('funcionamiento');
+					$rubro = HelperPresupuesto::getRubro($parametrosRubro,$ptto);
+					$ptto['rubro'] = $rubro;
+					$ptto['nombre'] = HelperPresupuesto::getNombreRubro($ptto);
+					$totalPresupuesto+=$ptto['valor'];
+				}
+
+				$debito = 0;
+				$credito = 0;
+				foreach ($contabilidad as $cont) {
+					$debito+=$cont['debito'];
+					$credito+=$cont['credito'];
+				}
+				$request['contabilidad'] = $contabilidad;
+				$request['presupuesto'] = $presupuesto;
+				$request['total_debito'] = $debito;
+				$request['total_credito'] = $credito;
+				$request['total_ptto'] = $totalPresupuesto;
 			}
 			return $request;
 		}
