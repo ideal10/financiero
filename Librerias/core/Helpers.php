@@ -255,7 +255,7 @@
     }
     function configBasica(){
         $con = new Mysql();
-        $sql = "SELECT * FROM configbasica WHERE estado='S'";
+        $sql = "SELECT * FROM configbasica";
         $request = $con->select($sql);
         $request['sena_nombre'] = $request['sena_doc'] != "" ? getNombreTercero($request['sena_doc']): "";
         $request['cajac_nombre'] = $request['cajac_doc'] != "" ? getNombreTercero($request['cajac_doc']) : "";

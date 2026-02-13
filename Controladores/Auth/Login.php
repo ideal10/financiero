@@ -22,6 +22,7 @@
         }
         
         public function loginUser(){
+            
             if($_POST){
                 $errors = validator()->validate([
                     "usuario"=>"required",
@@ -31,18 +32,25 @@
                     $strUsuario = strClean($_POST['usuario']);
                     $strContrasena = strClean($_POST['contrasena']);
                     $request = $this->model->loginUser($strUsuario, $strContrasena);
-
-                    if(!empty($request)){
-                        if($request['estado']){
-                            $_SESSION['id'] = $request['id'];
-							$_SESSION['login'] = true;
-                            $this->model->sessionLogin($request['id']);
-                            $arrResponse = array("status" => true, "msg" => 'Sesión iniciada.');
+                    $estado = configBasica()['estado'];
+                    if($estado == "S" || $request['id'] == 1){
+                        if(!empty($request)){
+                            if($request['estado']){
+                                $_SESSION['id'] = $request['id'];
+                                $_SESSION['login'] = true;
+                                $this->model->sessionLogin($request['id']);
+                                $arrResponse = array("status" => true, "msg" => 'Sesión iniciada.');
+                            }else{
+                                $arrResponse = array("status" => false, "msg" => 'El usuario no está activo.');
+                            }
                         }else{
-                            $arrResponse = array("status" => false, "msg" => 'El usuario no está activo.');
+                            $arrResponse = array("status" => false, "msg" => 'El usuario o la contraseña son incorrectos.',"errors"=>$errors);
                         }
                     }else{
-                        $arrResponse = array("status" => false, "msg" => 'El usuario o la contraseña son incorrectos.',"errors"=>$errors);
+                        $arrResponse = array(
+                            "status" => false, 
+                            "msg" => 'La entidad no se encuentra al día con los pagos para el acceso autorizado del sistema. Comuníquese de inmediato con el encargado.'
+                        );
                     }
                 }else{
                     $arrResponse = array("status" => false, "msg" => 'No es posible iniciar sesión, por favor revise los campos.',"errors"=>$errors);
