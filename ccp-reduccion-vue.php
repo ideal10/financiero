@@ -734,7 +734,7 @@
                                             <th>Fuente</th>
                                             <th class="text-right">Ingresos</th>
                                             <th class="text-right">Gastos</th>
-                                            <th class="text-right">Saldo</th>
+                                            <th class="text-right">Saldo.</th>
                                         </tr>
                                     </thead>
                                     <tbody>
