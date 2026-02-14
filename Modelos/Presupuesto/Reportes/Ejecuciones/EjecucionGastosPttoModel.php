@@ -15,7 +15,7 @@
                 sum(det.valor) as valor 
                 FROM ccpetinicialgastosfun det
                 WHERE (vigencia = '$filtros[vigencia_inicial]' OR vigencia = '$filtros[vigencia_final]')
-                $filtros[dependencia] $filtros[vigencias] $filtros[fuentes_otro] $filtros[medio_pago] $filtros[area] $filtros[tipos]
+                $filtros[dependencia] $filtros[vigencias] $filtros[fuentes] $filtros[medio_pago] $filtros[area] $filtros[tipos]
                 GROUP BY det.cuenta, det.fuente, det.seccion_presupuestal, det.vigencia_gasto, det.medio_pago, det.area 
                 ORDER BY det.cuenta ASC";
             }else{
