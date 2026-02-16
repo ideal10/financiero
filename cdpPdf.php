@@ -786,7 +786,7 @@
     foreach ($rubroAcumulado as $item) {
         $codigo      = $item[0];
         $descripcion = $item[1];
-        $valor       = (int)$item[2];
+        $valor       = (double)$item[2];
 
         if (!isset($resultado[$codigo])) {
             $resultado[$codigo] = [
