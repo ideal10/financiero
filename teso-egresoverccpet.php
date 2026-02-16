@@ -152,7 +152,6 @@ if ($_POST['oculto'] == '2') {
         }
         function atrasc(scrtop=0, numpag=0, limreg=0, filtro='') {
             //document.form2.oculto.value=2;
-            alert("Balance Descuadrado");
             if (document.form2.ncomp.value > 1) {
                 document.form2.oculto.value = 1;
                 //document.form2.agregadet.value='';
