@@ -322,7 +322,15 @@
 
     $sql_cuentas_inv = "SELECT s.indicador AS codIndicador, b.codigo AS bpin, s.fuente AS codFuente, s.cuenta, s.valor, s.meta FROM plan_solicitud_cdp_det AS s LEFT JOIN ccpproyectospresupuesto AS b ON s.id_bpin = b.id WHERE s.id_solicitud_cdp = $solicitudCdpId AND s.indicador != ''";
     $row_cuentas_inv = mysqli_fetch_all(mysqli_query($linkbd, $sql_cuentas_inv), MYSQLI_ASSOC);
+
+    if(empty($row_cuentas_inv)) {
+        $sql_cuentas_inv = "SELECT indicador_producto AS codIndicador, bpim AS bpin, fuente AS codFuente, cuenta, valor, meta FROM ccpetcdp_detalle WHERE consvigencia = $codigoCdp AND vigencia = '$vigencia' AND tipo_mov = '$_POST[tipomov]' AND indicador_producto != ''";
+        $row_cuentas_inv = mysqli_fetch_all(mysqli_query($linkbd, $sql_cuentas_inv), MYSQLI_ASSOC);
+    }
+
     $cuentasInv = $row_cuentas_inv;
+
+
 
     if(count($data) == 0) {
 
@@ -567,7 +575,7 @@
             }
         }
     }
-
+    //dep($cuentasInv); exit;
     if (!empty($cuentasInv)) {
         $pdf->SetFont('helvetica','B',7);
         $pdf->SetFillColor(153,221,255);
@@ -588,7 +596,7 @@
         $pdf->SetFillColor(255,255,255);
         $pdf->SetFont('helvetica','',7);
         $fill = true;
-        // dep($cuentasInv); exit;
+        
         foreach ($cuentasInv as $inv) {
             $codSector = $nombreSector = "";
             $codIndicador = $inv["codIndicador"];
