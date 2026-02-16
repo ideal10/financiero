@@ -109,7 +109,7 @@
 
                     $arrCampos = ["liquidacion"=>$arrLiquidacion['nomina'],"modo"=>$intModo];
                     $arrValidaciones = [ "liquidacion"=>"required","modo"=>"required"];
-                    if($intModo==1){
+                    if($intModo==2){
                         $arrCampos['tercero'] = $arrTercero['codigo'];
                         $arrValidaciones['tercero'] = "required";
                     }
