@@ -616,7 +616,7 @@
         }
 
         $pdf->MultiCell(65,12,$armadoNumero,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(100,12,$nombreRubro,"LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(100,12,$nombreRubro,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(25,12,"$".number_format($d["valor"], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
 
