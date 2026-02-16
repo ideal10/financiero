@@ -121,12 +121,12 @@
 			return $request;
 		}
 
-		private function insertBasico(){
+		private function insertPlanilla(){
 			$arrLiquidacion = $this->arrData['liquidacion'];
 			$arrTercero = $this->arrData['tercero'];
-
-			$sql = "INSERT INTO humnomina_aprobado (id_nom,fecha,estado,tipo_mov,id_cdp,tercero,vigencia,id_solicitud,descripcion)
-			VALUES (?,?,?,?,?,?,?,?,?)";
+			$rp = $arrLiquidacion['detalle_rp'][0]['rp'];
+			$sql = "INSERT INTO humnomina_aprobado (id_nom,fecha,estado,tipo_mov,id_cdp,tercero,vigencia,id_solicitud,descripcion,id_rp)
+			VALUES (?,?,?,?,?,?,?,?,?,?)";
 			$values = [
 				$arrLiquidacion['nomina'],
 				$this->strFecha,
@@ -136,7 +136,8 @@
 				$arrTercero['codigo'],
 				$arrLiquidacion['vigencia'],
 				$arrLiquidacion['solicitud'],
-				$arrLiquidacion['descripcion']
+				$arrLiquidacion['descripcion'],
+				$rp
 			];
 			$this->update("UPDATE humnomina SET estado =? WHERE id_nom = '{$arrLiquidacion['nomina']}'",['P']);
 			$request = $this->insert($sql,$values);
@@ -150,7 +151,7 @@
 			return $request;
 		}
 
-		private function insertMultiple(){
+		private function insertEmpleados(){
 			$arrLiquidacion = $this->arrData['liquidacion'];
 			$arrRps = $arrLiquidacion['detalle_rp'];
 			$arrTercero = $this->arrData['tercero'];
@@ -198,13 +199,12 @@
 			$this->strMes = getMeses()[$intMes];
 			$this->strFecha = $strFecha;
 			$this->intMovimiento = $this->arrData['movimiento'];
-
 			try {
 				$this->beginTransaction();
-				if($this->arrData['modo'] == 1){
-					$return = $this->insertBasico();
+				if($this->arrData['modo'] == 2){
+					$return = $this->insertPlanilla();
 				}else{
-					$return = $this->insertMultiple();
+					$return = $this->insertEmpleados();
 				}
 				$this->commit();
 			} catch (Exception $e) {
@@ -376,30 +376,26 @@
 			cab.id_cdp as cdp,
 			cab.id_rp as rp,
 			cab.id_solicitud as solicitud,
-			coalesce(sol.total,0) as total_solicitud,
-			coalesce(cdp.valor,0) as total_cdp,
-			coalesce(rp.valor,0) as total_rp,
 			hum.descripcion,
 			cab.fecha,
 			DATE_FORMAT(cab.fecha,'%d/%m/%Y') as fecha_formato,
 			cab.vigencia,
 			cab.estado,
 			cab.tipo_mov,
+			hum.tipo,
 			t.cedulanit as codigo,CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
 			THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
 			ELSE t.razonsocial END AS nombre
 			FROM humnomina_aprobado cab
 			LEFT JOIN humnomina hum ON cab.id_nom  = hum.id_nom
-			LEFT JOIN ccpetcdp cdp ON cab.id_cdp = cdp.consvigencia AND cab.vigencia = cdp.vigencia AND cdp.tipo_mov = '201'
-			LEFT JOIN ccpetrp rp ON cab.id_rp = rp.consvigencia AND cab.vigencia = rp.vigencia AND cdp.tipo_mov = '201'
-			LEFT JOIN ccpet_solicitudnomina_cdp_cab sol ON cab.id_solicitud = sol.consecutivo AND cab.vigencia = sol.vigencia
 			LEFT JOIN terceros t ON cab.tercero = t.cedulanit
 			WHERE cab.id_aprob = $this->intConsecutivo AND cab.tipo_mov = '201'";
 			$request = $this->select($sql);
 			if(!empty($request)){
-				$sql = "SELECT detalle as nombre, valdebito as debito,valcredito as credito,cuenta 
+				$id = $request['tipo'] == 1 ? $request['id'] :$request['nomina'];
+				$sql = "SELECT detalle as nombre, sum(valdebito) as debito,sum(valcredito) as credito,cuenta 
 				FROM comprobante_det 
-				WHERE numerotipo = $request[id] AND tipo_comp = $this->intTipoComp";
+				WHERE numerotipo = $id AND tipo_comp = $this->intTipoComp GROUP BY cuenta";
 				$contabilidad = $this->select_all($sql);
 
 				$sql = "SELECT codigo_vigenciag as vigencia_gasto,

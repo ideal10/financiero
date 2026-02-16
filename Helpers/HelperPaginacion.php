@@ -380,7 +380,8 @@
 			hum.descripcion,
 			hum.mes,
             DATE_FORMAT(hum.fecha,'%d/%m/%Y') as fecha_formato,
-			cdprp.vigencia
+			cdprp.vigencia,
+            hum.tipo
 			FROM hum_nom_cdp_rp cdprp
 			INNER JOIN humnomina hum ON cdprp.nomina = hum.id_nom
 			INNER JOIN ccpetcdp cdp ON cdprp.cdp = cdp.consvigencia AND cdprp.vigencia = cdp.vigencia AND cdp.tipo_mov = '201'

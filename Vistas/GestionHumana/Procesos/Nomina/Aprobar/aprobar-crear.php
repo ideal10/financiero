@@ -17,15 +17,15 @@
         <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.rp" :key="index">{{data}}</li></ul>
     </div>
     <div class="form-control">
-        <label class="form-label">Modo <span class="text-danger fw-bolder">*</span>:</label>
-        <select v-model="intModo">
+        <label class="form-label">Modo:</label>
+        <select :value="intModo" disabled>
             <option value="">Seleccione</option>
-            <option value="1">Básico</option>
-            <option value="2">Multiple</option>
+            <option value="2">Planilla</option>
+            <option value="1">Empleados (aprobar por empleado)</option>
         </select>
         <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.modo" :key="index">{{data}}</li></ul>
     </div>
-    <div class="form-control" v-if="intModo == 1">
+    <div class="form-control" v-if="intModo == 2">
         <label class="form-label">Tercero <span class="text-danger fw-bolder">*</span>:</label>
         <div class="d-flex">
             <input type="text" class="w-25 bg-warning cursor-pointer" v-model="objTercero.codigo" @dblclick="isModalTercero=true;getSearch(1,'terceros');" >

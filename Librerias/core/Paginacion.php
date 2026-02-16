@@ -629,13 +629,15 @@
         if($strCodigo !=""){
             $strCodigo = " AND cab.id_aprob ='$strCodigo'";
         }
+
         if($intTipoEgreso != ""){
             if($intTipoEgreso != 2){
-                $intTipoEgreso = " AND nom.tipo = 1";
+                $intTipoEgreso = " AND hum.tipo = 1";
             }else{
-                $intTipoEgreso ="";
+                $intTipoEgreso = " AND hum.tipo = 2";
             }
         }
+
         $con = new Mysql();
         $sql = "SELECT
             cab.id_aprob as id,
@@ -651,40 +653,34 @@
             t.cedulanit as codigo,CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
             THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
             ELSE t.razonsocial END AS nombre,
-            cab.tipo_mov
+            cab.tipo_mov,
+            hum.tipo
             FROM humnomina_aprobado cab
-            INNER JOIN humnomina nom ON cab.id_nom = nom.id_nom
-            LEFT JOIN ccpetcdp cdp ON cab.id_cdp = cdp.consvigencia AND cab.vigencia = cdp.vigencia AND cdp.tipo_mov = '201'
-            LEFT JOIN ccpetrp rp ON cab.id_rp = rp.consvigencia AND cab.vigencia = rp.vigencia AND cdp.tipo_mov = '201'
-            LEFT JOIN ccpet_solicitudnomina_cdp_cab sol ON cab.id_solicitud = sol.consecutivo AND cab.vigencia = sol.vigencia
+            INNER JOIN humnomina hum ON cab.id_nom = hum.id_nom
             LEFT JOIN terceros t ON cab.tercero = t.cedulanit
             WHERE cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' $strLiquidacion $strCodigo $intTipoEgreso
-            AND cab.tipo_mov = '201' AND cab.estado ='S' ORDER BY cab.id_aprob DESC $limit";
+            AND cab.tipo_mov = '201' AND cab.estado ='S' AND NOT EXISTS (
+                SELECT 1
+                FROM tesoegresosnomina eg
+                WHERE (eg.id_orden = cab.id_nom OR eg.id_orden = cab.id_aprob) AND eg.estado = 'S'
+            ) 
+            ORDER BY cab.id_aprob DESC $limit";
 
         $sqlTotal = "SELECT count(*) as total
             FROM humnomina_aprobado cab
-            INNER JOIN humnomina nom ON cab.id_nom = nom.id_nom
-            LEFT JOIN ccpetcdp cdp ON cab.id_cdp = cdp.consvigencia AND cab.vigencia = cdp.vigencia AND cdp.tipo_mov = '201'
-            LEFT JOIN ccpetrp rp ON cab.id_rp = rp.consvigencia AND cab.vigencia = rp.vigencia AND cdp.tipo_mov = '201'
-            LEFT JOIN ccpet_solicitudnomina_cdp_cab sol ON cab.id_solicitud = sol.consecutivo AND cab.vigencia = sol.vigencia
+            INNER JOIN humnomina hum ON cab.id_nom = hum.id_nom
             LEFT JOIN terceros t ON cab.tercero = t.cedulanit
             WHERE cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' $strLiquidacion $strCodigo $intTipoEgreso
-            AND cab.tipo_mov = '201' AND cab.estado ='S' ORDER BY cab.id_aprob DESC";
+            AND cab.tipo_mov = '201' AND cab.estado ='S' AND NOT EXISTS (
+                SELECT 1
+                FROM tesoegresosnomina eg
+                WHERE (eg.id_orden = cab.id_nom OR eg.id_orden = cab.id_aprob) AND eg.estado = 'S'
+            )   
+            ORDER BY cab.id_aprob DESC";
 
         $request = $con->select_all($sql);
         $totalRecords = $con->select($sqlTotal)['total'];
 
-        if($totalRecords > 0){
-            $total= count($request);
-            for ($i=0; $i < $total ; $i++) {
-                $sqlComp = "SELECT * FROM tesoegresosnomina WHERE id_orden = {$request[$i]['nomina']}";
-                $comp = $con->select($sqlComp);
-                $request[$i]['comprobante'] = empty($comp) ? 0 : 1;
-                $request[$i]['format_solicitud'] = formatNum($request[$i]['total_solicitud']);
-                $request[$i]['format_cdp'] = formatNum($request[$i]['total_cdp']);
-                $request[$i]['format_rp'] = formatNum($request[$i]['total_rp']);
-            }
-        }
         $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
         $totalPages = $totalPages == 0 ? 1 : $totalPages;
 
