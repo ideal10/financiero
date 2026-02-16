@@ -75,6 +75,11 @@
                     "nombre"=>"Solicitud de proyecto",
                     "modulo"=>9
                 ],
+                [
+                    "id"=>3,
+                    "nombre"=>"Aprobar nomina",
+                    "modulo"=>2
+                ],
             ]);
             $nav = new Navegacion(new Mysql());
             $nav->update();

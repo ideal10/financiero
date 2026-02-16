@@ -157,6 +157,32 @@ var app = new Vue({
             });
         },
 
+        update:async function(){
+            Swal.fire({
+                title:"¿Estás segur@ de guardar?",
+                text:"",
+                icon: 'warning',
+                showCancelButton:true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText:"Sí, guardar",
+                cancelButtonText:"No, cancelar"
+            }).then(async function(result){
+                if(result.isConfirmed){
+                    app.isLoading = true;
+                    const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Aprobar/Aprobar/update");
+                    const objData = await response.json();
+                    app.isLoading = false;
+                    if(objData.status){
+                        Swal.fire("Guardado",objData.msg,"success");
+                        app.getSearch(app.intPagina);
+                    }else{
+                        Swal.fire("Error",objData.msg,"error");
+                    }
+                }
+            });
+        },
+
         changeStatus:function(item){
             Swal.fire({
                 title:"¿Estás segur@ de anular?",
