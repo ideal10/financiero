@@ -391,9 +391,19 @@
             $nombres[$d['codFuente']] = $nomFuente;
 
         } else {
+
+            $partsCuenta = explode("-", $d["cuenta"]);
+            $d["cuenta"] = $partsCuenta[0];
+
             $sql = "SELECT nombre FROM cuentasccpet WHERE codigo = '$d[cuenta]' AND version = $version";
             $row = mysqli_fetch_assoc(mysqli_query($linkbd, $sql));
             $nameCuenta = $row['nombre'];
+
+            if($partsCuenta[1] != ''){
+                $sqlAux = "SELECT nombre_auxiliar FROM cuentasccpet WHERE codigo = '$d[cuenta]' AND codigo_auxiliar = '$partsCuenta[1]' AND version = $version";
+                $row_aux = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlAux));
+                $nameCuenta = $row["nombre"]." - ".$row_aux["nombre_auxiliar"];
+            }
 
             $sql_fuentes = "SELECT nombre FROM ccpet_fuentes_cuipo WHERE codigo_fuente = '$d[codFuente]'";
             $row_fuentes = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_fuentes));
