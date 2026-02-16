@@ -223,7 +223,7 @@ var app = new Vue({
         },
         getNominaDetalle:async function(){
             const formData = new FormData();
-            formData.append("id",this.objNomina.id);
+            formData.append("data",JSON.stringify(this.objNomina));
             formData.append("tipo",this.intTipoEgreso);
             this.isLoading = true;
             const response = await fetch(base_url+"/Tesoreria/Pagos/EgresoNomina/EgresoNomina/getLiquidacion",{method:"POST",body:formData});

@@ -364,18 +364,17 @@
 
         public function getLiquidacion(){
             if(checkPermiso("r","tesoreria/pagos/nomina/menu")){
-                $intIdNomina = intval($_POST['id']);
                 $intTipoEgreso = intval($_POST['tipo']);
                 $arrConfig = configBasica();
-                $arrNomina = $this->model->selectNomina($intIdNomina);
+                $arrNomina = json_decode($_POST['data'],true);
                 $intIdAprobado = $arrNomina['id'];
                 $intId = $arrNomina['nomina'];
                 $intIdCdp = $arrNomina['cdp'];
-                $intIdRp = $arrNomina['rp'];
+                $intTipo = $arrNomina['tipo'];
                 $intVigencia = $arrNomina['vigencia'];
-                $strTercero = $arrNomina['tercero'];
+                $strTercero = $arrNomina['codigo'];
     
-                $request = $this->model->selectLiquidacion($intId,$intIdCdp,$intIdRp,$intVigencia,$strTercero);
+                $request = $this->model->selectLiquidacion($intId,$intIdCdp,$intTipo,$intVigencia,$strTercero);
                 $strMes = $request['id_mes'] < 10 ? "0".$request['id_mes']:$request['id_mes'];
                 $strFecha = $request['vigencia']."-".$strMes;
                 $arrLiquidacion = [];
@@ -404,7 +403,31 @@
                     $totalValor = 0;
                     $totalNeto = 0;
                     foreach ($detalle as $det) {
-                        if($intTipoEgreso != 3 && !$this->model->validarEgresos($intTipoEgreso,$tercero,$intIdAprobado)){
+
+                        if($intTipoEgreso == 3){
+                            $arrDescuentos = $det['descuentos'];
+                            foreach ($arrDescuentos as $desc) {
+                                array_push($arrDescuentosLiquidacion,array(
+                                    "id_descuento"=>$desc['id_descuento'],
+                                    "nombre_tipo"=>$desc['detalle']['nombre'],
+                                    "documento_entidad"=>$desc['detalle']['beneficiario'],
+                                    "nombre"=>$det['nombre'],
+                                    "documento"=>$det['documento'],
+                                    "tipo_descuento"=>"DS",
+                                    "tipo_pago"=>$desc['tipo_pago'],
+                                    "tipo_retencion"=>$desc['tipo_retencion'],
+                                    "valor_neto"=>$desc['valor'],
+                                    "type"=>"det",
+                                    "selected"=>1,
+                                    "cuenta"=>$desc['detalle']['cuenta'],
+                                    "presupuesto"=>[],
+                                    "contabilidad"=>$det['contabilidad'],
+                                    "id"=>$desc['contrato_id'],
+                                    "mes"=>$strFecha,
+                                    "centro_costo"=>$det['centro_costo'],
+                                ));
+                            }
+                        }else{
                             if($intTipoEgreso == 1 && $det['valor_neto'] > 0){
                                 
                                 $arr = $det;
@@ -659,30 +682,6 @@
                                     $arr['presupuesto'] = $arrPtto;
                                     array_push($arrTemp,$arr);
                                 }
-                            }
-                        }
-                        if($intTipoEgreso == 3){
-                            $arrDescuentos = $det['descuentos'];
-                            foreach ($arrDescuentos as $desc) {
-                                array_push($arrDescuentosLiquidacion,array(
-                                    "id_descuento"=>$desc['id_descuento'],
-                                    "nombre_tipo"=>$desc['detalle']['nombre'],
-                                    "documento_entidad"=>$desc['detalle']['beneficiario'],
-                                    "nombre"=>$det['nombre'],
-                                    "documento"=>$det['documento'],
-                                    "tipo_descuento"=>"DS",
-                                    "tipo_pago"=>$desc['tipo_pago'],
-                                    "tipo_retencion"=>$desc['tipo_retencion'],
-                                    "valor_neto"=>$desc['valor'],
-                                    "type"=>"det",
-                                    "selected"=>1,
-                                    "cuenta"=>$desc['detalle']['cuenta'],
-                                    "presupuesto"=>[],
-                                    "contabilidad"=>$det['contabilidad'],
-                                    "id"=>$desc['contrato_id'],
-                                    "mes"=>$strFecha,
-                                    "centro_costo"=>$det['centro_costo'],
-                                ));
                             }
                         }
                     }

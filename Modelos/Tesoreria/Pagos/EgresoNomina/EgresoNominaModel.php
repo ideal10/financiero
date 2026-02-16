@@ -449,7 +449,7 @@
             return $arrResponse;
         }
 
-        public function selectLiquidacion(int $intConsecutivo,int $intIdCdp,int $intIdRp, int $intVigencia,$strTercero){
+        public function selectLiquidacion(int $intConsecutivo,int $intIdCdp,int $intTipo, int $intVigencia,$strTercero){
             $this->intConsecutivo = $intConsecutivo;
             $this->intIdCdp = $intIdCdp;
             $this->intVigencia = $intVigencia;
@@ -461,8 +461,7 @@
             WHERE cab.id_nom = $this->intConsecutivo";
             $request = $this->select($sql);
             if(!empty($request)){
-                
-                if($intIdRp == 0){
+                if($intTipo == 2){
                     $sql = "SELECT det.id_nom,
                     det.cedulanit as documento,
                     det.salbas as salario,
@@ -585,20 +584,6 @@
                 }
                 $request['detalle'] = $arrDetalle;
             }
-            return $request;
-        }
-
-        public function selectNomina(int $intConsecutivo){
-            $this->intConsecutivo = $intConsecutivo;
-            $sql = "SELECT id_aprob as id,
-            id_nom as nomina,
-            id_cdp as cdp,
-            id_rp as rp,
-            id_solicitud as solicitud,
-            vigencia,
-            tercero
-            FROM humnomina_aprobado WHERE id_aprob = $this->intConsecutivo";
-            $request = $this->select($sql);
             return $request;
         }
 
