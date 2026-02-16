@@ -75,6 +75,8 @@
                                     "id"=>getConsecutivoVigencia("ccpetrp","consvigencia")-1,
                                     "vigencia"=>getVigenciaActual(),
                                 );
+                            }else if($request=="existe"){
+                                $arrResponse = array("status"=>false,"msg"=>"El CDP pertenece a una planilla, por favor use el rp básico.");
                             }else{
                                 $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, intente de nuevo.","error"=>$request);
                             }

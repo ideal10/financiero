@@ -6,28 +6,39 @@
 
         function __construct(){
             parent::__construct();
-            $this->intVigencia = getVigenciaActual();
         }
 
         public function insertDatos(array $data){
             $this->arrData = $data;
-            
-            $result ="";
-            try {
-                $this->beginTransaction();
-                $sql = "UPDATE ccp_registro_contrato SET estado = ? WHERE codigo = '$this->arrData[contrato]'";
-                $request = $this->update($sql,["A"]);
+            $this->intVigencia = $this->arrData['cdp_vigencia'];
 
-                /* $sql ="UPDATE hum_nom_cdp_rp SET rp=? WHERE cdp='$this->arrData[cdp]' AND vigencia='$this->intVigencia'";
-                $request = $this->update($sql,[$this->intId]); */
-                $this->insertDatosDetalle();
-                $this->intId = getConsecutivoVigencia("ccpetrp","consvigencia")-1;
-                $result = $this->intId;
-                $this->commit();
-            } catch (Exception $e) {
-                $this->rollBack();
-                $result = $e->getMessage();
+            $sql = "SELECT cdprp.cdp 
+            FROM hum_nom_cdp_rp cdprp
+            INNER JOIN humnomina hum ON cdprp.nomina = hum.id_nom
+            WHERE cdprp.cdp = {$this->arrData['cdp']} 
+            AND cdprp.vigencia = $this->intVigencia AND hum.tipo = 2";
+
+            $result ="";
+            if(empty($this->select($sql))){
+                try {
+                    $this->beginTransaction();
+                    $sql = "UPDATE ccp_registro_contrato SET estado = ? WHERE codigo = '$this->arrData[contrato]'";
+                    $request = $this->update($sql,["A"]);
+    
+                    /* $sql ="UPDATE hum_nom_cdp_rp SET rp=? WHERE cdp='$this->arrData[cdp]' AND vigencia='$this->intVigencia'";
+                    $request = $this->update($sql,[$this->intId]); */
+                    $this->insertDatosDetalle();
+                    $this->intId = getConsecutivoVigencia("ccpetrp","consvigencia")-1;
+                    $result = $this->intId;
+                    $this->commit();
+                } catch (Exception $e) {
+                    $this->rollBack();
+                    $result = $e->getMessage();
+                }
+            }else{
+                $result = "existe";
             }
+            
             return $result;
         }
 
