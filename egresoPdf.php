@@ -392,15 +392,17 @@
 
         } else {
 
-            $partsCuenta = explode("-", $d["cuenta"]);
-            $d["cuenta"] = $partsCuenta[0];
+            $cuentaSearch = '';
 
-            $sql = "SELECT nombre FROM cuentasccpet WHERE codigo = '$d[cuenta]' AND version = $version";
+            $partsCuenta = explode("-", $d["cuenta"]);
+            $cuentaSearch = $partsCuenta[0];
+
+            $sql = "SELECT nombre FROM cuentasccpet WHERE codigo = '$cuentaSearch' AND version = $version";
             $row = mysqli_fetch_assoc(mysqli_query($linkbd, $sql));
             $nameCuenta = $row['nombre'];
 
             if($partsCuenta[1] != ''){
-                $sqlAux = "SELECT nombre_auxiliar FROM cuentasccpet WHERE codigo = '$d[cuenta]' AND codigo_auxiliar = '$partsCuenta[1]' AND version = $version";
+                $sqlAux = "SELECT nombre_auxiliar FROM cuentasccpet WHERE codigo = '$cuentaSearch' AND codigo_auxiliar = '$partsCuenta[1]' AND version = $version";
                 $row_aux = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlAux));
                 $nameCuenta = $row["nombre"]." - ".$row_aux["nombre_auxiliar"];
             }
