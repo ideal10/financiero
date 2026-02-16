@@ -9,12 +9,6 @@
             public $strEstado;
 
             public function Header(){
-                /* $arrData = explode(",",$this->getHeaderData()['string']);
-                $this->intConsecutivo = $arrData[0];
-                $this->strFecha = $arrData[1];
-                $this->strEstado = $arrData[2];
-                $this->strTitulo = $arrData[3];
-                $this->strModulo = $arrData[4]; */
                 $request = configBasica();
                 $strNit = $request['nit'];
                 $strRazon = $request['razonsocial'];
@@ -100,6 +94,11 @@
         $strFileName = $data['nombre_archivo'];
         $strFecha = $arrData['fecha_formato'];
         $colores = getColores();
+
+        setFirmaPdf(["firma"=>3,"consecutivo"=>$arrData['id'],"fecha"=>$arrData['fecha']]);
+        $firma = getFirmaPdf(["firma"=>3,"consecutivo"=>$arrData['id'],"fecha"=>$arrData['fecha']]);
+        $nombreFirma = !empty($firma) ? ucwords(strtolower($firma[0]['nombre'])) : "";
+        $cargoFirma = !empty($firma) ? ucfirst(strtolower($firma[0]['cargo'])) : "";
 
         $pdf = new MYPDF('P','mm','Letter', true, 'iso-8859-1', false);
         $pdf->SetDocInfoUnicode (true);
@@ -212,6 +211,28 @@
 
         $pdf->ln();
         $pdf->ln();
+
+        $pdf->setY(230);
+        $pdf->MultiCell(190,4,$strFirma,"",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->ln(); 
+        $pdf->ln();
+        
+        $pdf->setX(60);
+        $pdf->SetFont('helvetica','B',9);
+        $pdf->SetFillColor($colores['blue_light']['rgb']['r'],$colores['blue_light']['rgb']['g'],$colores['blue_light']['rgb']['b']);
+        $pdf->cell(90,4,"Firma",'LRTB',0,'C',1);
+        $pdf->ln();
+        $pdf->setX(60);
+        $pdf->SetFont('helvetica','',7);
+        $pdf->SetFillColor($colores['white']['rgb']['r'],$colores['white']['rgb']['g'],$colores['white']['rgb']['b']);
+        $pdf->cell(90,20,'','LRTB',0,'L',1);
+        $pdf->ln();
+        $pdf->setX(60);
+        $pdf->cell(90,4,"Nombre: $nombreFirma",'LRTB',0,'L',1);
+        $pdf->ln();
+        $pdf->setX(60);
+        $pdf->cell(90,4,"Cargo: $cargoFirma",'LRTB',0,'L',1);
+
         $pdf->Output($strFileName.'.pdf', 'I');
     }
 

@@ -150,7 +150,7 @@ if ($_POST['oculto'] == '2') {
                 document.form2.submit();
             }
         }
-        function atrasc(scrtop, numpag, limreg, filtro) {
+        function atrasc(scrtop=0, numpag=0, limreg=0, filtro='') {
             //document.form2.oculto.value=2;
             if (document.form2.ncomp.value > 1) {
                 document.form2.oculto.value = 1;
@@ -176,8 +176,8 @@ if ($_POST['oculto'] == '2') {
 <body>
     <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
     <span id="todastablas2"></span>
-    <?php $numpag = $_GET['numpag'];
-    $limreg = $_GET['limreg'];
+    <?php $numpag = $_GET['numpag'] ?? 1;
+    $limreg = $_GET['limreg'] ?? 10;
     $scrtop = 27 * $totreg; ?>
     <table>
         <tr>

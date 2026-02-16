@@ -13,6 +13,7 @@
             if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/gestion-humana/procesos/nomina/aprobar/crear"],
+                    "guardar"=>["mostrar"=>$_SESSION['id'] == 1,"funcion"=>"update()"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/hum-principal"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/aprobar/buscar"],
                     "atras" => ["mostrar"=>true,"url"=>URL."/gestion-humana/procesos/nomina/menu"],
@@ -137,6 +138,23 @@
                     }
                 }else{
                     $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+                }
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            }
+            die();
+        }
+
+        public function update(){
+            if(checkPermiso("u","gestion-humana/procesos/nomina/menu")){
+                try {
+                    $request = $this->model->updateRps();
+                    if($request > 0){
+                        $arrResponse = ["status"=>true,"msg"=>"Datos actualizados"];
+                    }else{
+                        $arrResponse = ["status"=>false,"msg"=>"No se ha podido guardar, intente de nuevo"];
+                    }
+                } catch (Exception $e) {
+                    $arrResponse = ["status"=>false,"msg"=>"Ha ocurrido un error, intente de nuevo","error"=>$e->getMessage()];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }

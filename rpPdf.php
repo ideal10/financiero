@@ -471,8 +471,19 @@
             function search_name_cuenta($version, $cuenta){
                 $linkbd = conectar_v7();
                 $linkbd -> set_charset("utf8");
+
+                $partsCuenta = explode("-", $cuenta);
+                $cuenta = $partsCuenta[0];
+
                 $sql = "SELECT nombre FROM cuentasccpet WHERE codigo = '$cuenta' AND version = $version";
                 $row = mysqli_fetch_assoc(mysqli_query($linkbd, $sql));
+
+                if($partsCuenta[1] != ''){
+                    $sqlAux = "SELECT nombre_auxiliar FROM cuentasccpet WHERE codigo = '$cuenta' AND codigo_auxiliar = '$partsCuenta[1]' AND version = $version";
+                    $row_aux = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlAux));
+                    return $row["nombre"]." - ".$row_aux["nombre_auxiliar"];
+                }
+
                 return $row["nombre"];
             }
 
@@ -700,7 +711,7 @@
         foreach ($rubroAcumulado as $item) {
             $codigo      = $item[0];
             $descripcion = $item[1];
-            $valor       = (int)$item[2];
+            $valor       = (double)$item[2];
 
             if (!isset($resultado[$codigo])) {
                 $resultado[$codigo] = [

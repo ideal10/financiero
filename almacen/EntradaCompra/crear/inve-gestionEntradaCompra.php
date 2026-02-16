@@ -138,7 +138,7 @@
                         $strUsuario = $_SESSION['cedulausu'];
                         $intTipoComprobante = $intMov == 1 ? 50:2050;
                         $intEstado = 1;
-                        $strTercero = $this->selectTercero();
+                        $strTercero = $this->selectTercero($strVigencia, $intIdrp);
                         $totalArticulos = count($arrDetalle);
                         $intConsecEntrada = 0;
                         if(isset($arrRegistro['entrada_consec'])){
@@ -348,9 +348,9 @@
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             return $request;
         }
-        public function selectTercero(){
-            $sql = "SELECT nit FROM configbasica WHERE estado = 'S'";
-            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['nit'];
+        public function selectTercero($vigencia, $rp){
+            $sql = "SELECT tercero FROM ccpetrp WHERE vigencia = '$vigencia' AND consvigencia = $rp";
+            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['tercero'];
             return $request;
         }
         public function selectRevConsecutivo(){

@@ -330,7 +330,7 @@
                             $detalle['definitivo']-$detalle['total_disponibilidad_definitivo']
                         );
                         
-                        if($resaltar && $detalle['rubro'] == "41.03.1500.052.00-2024505770045-1.2.4.3.03-01-1-CSF"){$resaltar = 'bg-warning';}
+                        if($resaltar){$resaltar = 'bg-warning';}
                         $htmlBody.='
                             <tr class="'.$estilosTipo.' '.$resaltar.'" '.$auxiliar.'>
                                 <td class="text-start">'.$detalle['rubro'].'</td>
@@ -433,6 +433,7 @@
             $arrDependenciasLoop = $this->model->selectSeccionesPresupuestales();
             $arrBases = getBases();
             $arrBasesTemp = [];
+            $arrDependencias = $arrFiltros['dependencias'];
             if(!empty($arrSecciones)){
                 foreach ($arrSecciones as $seccion) {
                     $base = array_values(array_filter($arrBases,function($e)use($seccion){ return $seccion == "'$e[codigo]'"; }))[0];
@@ -513,13 +514,13 @@
             $flag=false;
             if($definitivo < 0){
                 $flag = true;
-            }else if($saldo < 0 ){
+            }if($saldo < 0 ){
                 $flag = true;
-            }else if($compromiso > $disponibilidad){
+            }if($compromiso > $disponibilidad){
                 $flag = true;
-            }else if($obligacion > $compromiso){
+            }if($obligacion > $compromiso){
                 $flag = true;
-            }else if($egreso > $obligacion){
+            }if($egreso > $obligacion){
                 $flag = true;
             }
             return $flag;

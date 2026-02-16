@@ -354,6 +354,20 @@
 			return $return;
 		}
 
+		public function updateRps(){
+			$sql = "SELECT * FROM humnomina_aprobado WHERE id_rp = 0 AND estado != 'N'";
+			$request = $this->select_all($sql);
+			$return = 0;
+			foreach ($request as $det) {
+				$sql = "SELECT * FROM ccpetrp WHERE idcdp = $det[id_cdp] AND vigencia = $det[vigencia]";
+				$rp = $this->select($sql)['consvigencia'];
+				
+				$sql = "UPDATE humnomina_aprobado SET id_rp = ? WHERE id_aprob = ?";
+				$return = $this->update($sql,[$rp,$det['id_aprob']]);
+			}
+			return $return;
+		}
+
 		public function selectEdit(int $intConsecutivo){
 			$this->intConsecutivo = $intConsecutivo;
 			$sql = "SELECT
