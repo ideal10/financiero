@@ -113,6 +113,7 @@ var app = new Vue({
                 this.isModalTercero = false;
             }else{
                 this.objLiquidacion = data;
+                this.intModo = data.tipo;
                 this.isModalAprobarLiquidacion = false;
             }
         },
