@@ -60,7 +60,8 @@
 					if ($_POST['documento'] != ""){
 						$crit2 = "AND codigo LIKE '%".$_POST['documento']."%'";
 					}
-					$sqlr = "SELECT * FROM codigosciiu WHERE porcentaje<>'' $crit1 $crit2 ORDER BY codigo";
+					//$sqlr = "SELECT * FROM codigosciiu WHERE porcentaje<>'' $crit1 $crit2 ORDER BY codigo";
+					$sqlr = "SELECT c.* FROM codigosciiu c INNER JOIN ( SELECT codigo, MAX(version) as max_version FROM codigosciiu WHERE porcentaje <> '' GROUP BY codigo ) m ON c.codigo = m.codigo AND c.version = m.max_version WHERE c.porcentaje <> '' $crit1 $crit2 ORDER BY c.codigo";
 					$resp = mysqli_query($linkbd,$sqlr);
 					$ntr = mysqli_num_rows($resp);
 					$con = 1;
