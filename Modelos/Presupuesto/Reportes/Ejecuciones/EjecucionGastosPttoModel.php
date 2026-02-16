@@ -317,7 +317,8 @@
                     WHERE HN.estado != 'N' AND cab.tipo_mov like '4%' AND det.tipo_mov like '4%'
                     AND cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' 
                     AND det.bpim = '$data[bpim]' AND det.codigo_vigenciag='$data[vigencia_gasto]' AND det.medio_pago = '$data[medio_pago]' 
-                    AND det.area = '$data[area]' AND det.indicador_producto = '$data[indicador_producto]'
+                    AND det.area = '$data[area]' AND det.indicador_producto = '$data[indicador_producto]' AND det.indicador_producto = '$data[indicador_producto]'
+                    AND det.indicador_producto = '$data[meta]'
                     GROUP BY det.bpim,det.indicador_producto, det.fuente, det.seccion_presupuestal, det.codigo_vigenciag, det.medio_pago, det.area,det.meta";
                 }
                 $arrRev = $con->select($sql);
@@ -585,6 +586,7 @@
                 "obligaciones_anterior"=>$arrObligacionesCuentasAnterior,
                 "egresos_anterior"=>$arrEgresosCuentasAnterior,
             ];
+
             if($modo =="inversion"){
                 return ["bloque"=>$arrBloqueCuentas,"cuentas"=>getCuentasGastosInversion()];
             }
