@@ -269,6 +269,50 @@
                 }
             break;
 
+            case 11:
+                $sqlServicio = "SELECT subsidio_cs_u, nombre FROM srvservicios WHERE id = '$servicioId' ";
+                $rowServicio = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlServicio));
+
+                if ($servicioId == 1) {
+                    $codigo = '01';
+                    $servicio = "ACUEDUCTO";
+                    $cc = '01';
+                } else if ($servicioId == 2) {
+                    $codigo = '02';
+                    $servicio = "ALCANTARILLADO";
+                    $cc = '02';
+                } else {
+                    $codigo = '03';
+                    $servicio = "ASEO";
+                    $cc = '03';
+                }
+
+                $descripcion = "Descuento";
+                $valor = $debito;
+                $cuentas = concepto_cuentasn2($codigo,'SD',10,$cc,$fechaCorte);
+
+                for ($i=0; $i < count($cuentas); $i++) { 
+
+                    //debito
+                    if($cuentas[$i][3] == 'N' and $cuentas[$i][2] == 'S') {
+                        
+                        $cuentaDebito = $cuentas[$i][0];
+
+                        $valuesDescuento = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES ('$codigoComprobante $numeroFactura', '$cuentaDebito', '$cedulaId', '$cc', '$descripcion del servicio $servicio de la factura $numeroFactura', $valor, 0, '1', '$vigencia')";
+                        mysqli_query($linkbd, $valuesDescuento);
+                    }
+
+                    //credito
+                    if($cuentas[$i][3] == 'S' and $cuentas[$i][2] == 'N') {
+                        
+                        $cuentaCredito = $cuentas[$i][0];
+    
+                        $valuesDescuento = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES ('$codigoComprobante $numeroFactura', '$cuentaCredito', '$cedulaId', '$cc', '$descripcion del servicio $servicio de la factura $numeroFactura', 0, $valor, '1', '$vigencia')";
+                        mysqli_query($linkbd, $valuesDescuento);
+                    }
+                }
+                break;
+
             /* case 10:
                 $sqlServicio = "SELECT interes_moratorio, nombre FROM srvservicios WHERE id = '$servicioId' ";
                 $rowServicio = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlServicio));
