@@ -426,8 +426,11 @@
                     }
 
                     $pdf->ln(5);
+
+                    $rubroAcumulado = [];
                     
                     foreach ($data as $key => $d) {
+                        $rubroActual = [];
                         $valorTotal += $d['valor'];
                         if ($d["indicador_producto"] == "") {
                             $armadoNumero = "$d[cuenta]-$d[fuente]";
@@ -465,13 +468,46 @@
                             
                         }
 
-                        $pdf->MultiCell(65,12,$armadoNumero,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-                        $pdf->MultiCell(100,12,$nombreRubro,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-                        $pdf->MultiCell(25,12,"$".number_format($d["valor"], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+                         array_push($rubroActual, $armadoNumero);
+                        array_push($rubroActual, $nombreRubro);
+                        array_push($rubroActual, $d["valor"]);
+
+                        array_push($rubroAcumulado, $rubroActual);     
+
+                        
+                    }
+
+                    $resultado = [];
+
+                    foreach ($rubroAcumulado as $item) {
+                        $codigo      = $item[0];
+                        $descripcion = $item[1];
+                        $valor       = (double)$item[2];
+
+                        if (!isset($resultado[$codigo])) {
+                            $resultado[$codigo] = [
+                                'descripcion' => $descripcion,
+                                'total'       => 0
+                            ];
+                        }
+
+                        $resultado[$codigo]['total'] += $valor;
+                    }
+
+
+
+                    foreach ($resultado as $codigo => $valor) {
+                        $armadoNumero = $codigo;
+                        $nombreRubro = $valor['descripcion'];
+                        $valorTotalRubro = $valor['total'];
+
+                        $pdf->MultiCell(65,10,$armadoNumero,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(100,10,$nombreRubro,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(25,10,"$".number_format($valorTotalRubro, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
                         $pdf->ln();
 
                         $getY = $pdf->getY();
-                        if ($getY > 220) {
+                        if ($getY > 190) {
                             $pdf->AddPage();
                         }
                     }
