@@ -5047,7 +5047,7 @@
 									fputs($Descriptor1, "D;".$rowver[1].";".$rowver[4].";".$rowver[3].";".$valpromga.";".$valcpcd.";".$rowver[19].";".$valfuented.";".$rowver[6].";".$rowver[9].";".$valppd.";".$rowver[11].";".round($rowver[12]).";".round($rowver[13]).";".round($rowver[14])."\r\n");
 									fputs($Descriptor2, "D\t".$rowver[1]."\t".$rowver[4]."\t".$rowver[3]."\t".$valpromga."\t".$valcpcd."\t".$rowver[19]."\t".$valfuented."\t".$rowver[6]."\t".$rowver[9]."\t".$valppd."\t".$rowver[11]."\t".round($rowver[12])."\t".round($rowver[13])."\t".round($rowver[14])."\r\n");
 									fputs($Descriptor3, "D\t".$rowver[1]."\t".$rowver[4]."\t".$rowver[3]."\t".$valpromga."\t".$valcpcd."\t".$valfuented."\t".$rowver[9]."\t".$valppd."\t".$rowver[11]."\t".round($rowver[12])."\t".round($rowver[13])."\t".round($rowver[14])."\r\n");
-									fputs($Descriptor4, "D\t".$rowver[1]."\t".$rowver[3]."\t".$rowver[4]."\t".$valcpcd."\t".$valpromga."\t".$rowver[12]."\t".$rowver[13]."\t".$rowver[14]."\r\n");
+									fputs($Descriptor4, "D\t".$rowver[1]."\t".$rowver[3]."\t".$rowver[4]."\t".$valcpcd."\t".$valpromga."\t".round($rowver[12])."\t".round($rowver[13])."\t".round($rowver[14])."\r\n");
 									fputs($Descriptor5, "D\t".$rowver[1]."\t".$valcpcSGR."\t".$rowver[4]."\t".$rowver[5]."\t".$rowver[6]."\t".$rowver[7]."\t".$rowver[8]."\t".$rowver[9]."\t".$politicaPublicaSGR."\t".$rowver[11]."\t".round($rowver[12])."\t".round($rowver[13])."\t".round($rowver[14])."\r\n");
 								}
 							}
