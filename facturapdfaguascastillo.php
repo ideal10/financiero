@@ -139,7 +139,7 @@
 
 			$saldo_ap = $rowAcuerdoSaldo[0];
 
-			$sqlservicio1 = "SELECT deuda_anterior, interes_mora, venta_medidor, desincentivo, SUM(acuerdo_pago) FROM srvfacturas WHERE num_factura = '$numfac' AND id_servicio = '1'";
+			$sqlservicio1 = "SELECT deuda_anterior, interes_mora, venta_medidor, desincentivo, SUM(acuerdo_pago), descuento FROM srvfacturas WHERE num_factura = '$numfac' AND id_servicio = '1'";
 			$resservicio1 = mysqli_query($linkbd,$sqlservicio1);
 			$rowservicio1 = mysqli_fetch_assoc($resservicio1);
 
@@ -171,7 +171,14 @@
 				$zyx++;
 			}
 
-			$sqlservicio2 = "SELECT deuda_anterior, interes_mora, venta_medidor, desincentivo FROM srvfacturas WHERE num_factura = '$numfac' AND id_servicio = '2'";
+			if($rowservicio1["descuento"] > 0){
+				$concepto_otros[$zyx] = "DESCUENTO ACUEDUCTO: ";
+				$valor_otros[$zyx] = $rowservicio1["descuento"];
+				$saldosOtrosPagos -= $rowservicio1["descuento"];
+				$zyx++;
+			}
+
+			$sqlservicio2 = "SELECT deuda_anterior, interes_mora, venta_medidor, desincentivo, descuento FROM srvfacturas WHERE num_factura = '$numfac' AND id_servicio = '2'";
 			$resservicio2 = mysqli_query($linkbd,$sqlservicio2);
 			$rowservicio2 = mysqli_fetch_assoc($resservicio2);
 
@@ -203,27 +210,52 @@
 				$zyx++;
 			}
 
-			$sqlotrostipo = "SELECT SUM(credito) FROM srvdetalles_facturacion WHERE numero_facturacion='$numfac' AND id_servicio='3' AND id_tipo_cobro = '8'";
-			$resotrostipo = mysqli_query($linkbd,$sqlotrostipo);
-			$rowotrostipo = mysqli_fetch_row($resotrostipo);
-			
-			if($rowotrostipo[0]!= 0){
-				$concepto_otros[$zyx] = "SALDO ASEO: ";
-				$valor_otros[$zyx] = $rowotrostipo[0];
-				$saldosOtrosPagos += $rowotrostipo[0];
+			if($rowservicio2["descuento"] > 0){
+				$concepto_otros[$zyx] = "DESCUENTO ALCANTARILLADO: ";
+				$valor_otros[$zyx] = $rowservicio2["descuento"];
+				$saldosOtrosPagos -= $rowservicio2["descuento"];
 				$zyx++;
 			}
 
-			$sqlotrostipo = "SELECT SUM(credito) FROM srvdetalles_facturacion WHERE numero_facturacion='$numfac' AND id_servicio='3' AND id_tipo_cobro = '10'";
-			$resotrostipo = mysqli_query($linkbd,$sqlotrostipo);
-			$rowotrostipo = mysqli_fetch_row($resotrostipo);
-			
-			if($rowotrostipo[0]!= 0){
-				$concepto_otros[$zyx] = "INTERES ASEO: ";
-				$valor_otros[$zyx] = $rowotrostipo[0];
-				$saldosOtrosPagos += $rowotrostipo[0];
+			$sqlservicio3 = "SELECT deuda_anterior, interes_mora, venta_medidor, desincentivo, descuento FROM srvfacturas WHERE num_factura = '$numfac' AND id_servicio = '3'";
+			$resservicio3 = mysqli_query($linkbd,$sqlservicio3);
+			$rowservicio3 = mysqli_fetch_assoc($resservicio3);
+
+			if($rowservicio3["deuda_anterior"] > 0){
+				$concepto_otros[$zyx] = "SALDO ASEO: ";
+				$valor_otros[$zyx] = $rowservicio3["deuda_anterior"];
+				$saldosOtrosPagos += $rowservicio3["deuda_anterior"];
 				$zyx++;
 			}
+			
+			if($rowservicio3["interes_mora"] > 0){
+				$concepto_otros[$zyx] = "INTERES ASEO: ";
+				$valor_otros[$zyx] = $rowservicio3["interes_mora"];
+				$saldosOtrosPagos += $rowservicio3["interes_mora"];
+				$zyx++;
+			}
+			
+			if($rowservicio3["venta_medidor"] > 0){
+				$concepto_otros[$zyx] = "OTROS COBROS ASEO: ";
+				$valor_otros[$zyx] = $rowservicio3["venta_medidor"];
+				$saldosOtrosPagos += $rowservicio3["venta_medidor"];
+				$zyx++;
+			}
+
+			if($rowservicio3["desincentivo"] > 0){
+				$concepto_otros[$zyx] = "DESINCENTIVO ASEO: ";
+				$valor_otros[$zyx] = $rowservicio3["desincentivo"];
+				$saldosOtrosPagos += $rowservicio3["desincentivo"];
+				$zyx++;
+			}
+
+			if($rowservicio3["descuento"] > 0){
+				$concepto_otros[$zyx] = "DESCUENTO ASEO: ";
+				$valor_otros[$zyx] = $rowservicio3["descuento"];
+				$saldosOtrosPagos -= $rowservicio3["descuento"];
+				$zyx++;
+			}
+		
 
 			$FacturasVencidas = 0;
 			$sqlFacturasVencidas = "SELECT estado_pago FROM srvcortes_detalle WHERE id_cliente = '$idcliente' AND id_corte < '$numcorte' ORDER BY id_corte DESC ";
