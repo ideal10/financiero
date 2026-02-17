@@ -373,15 +373,24 @@ var app = new Vue({
             }else{
                 if(this.objIngreso.tipo == "C"){
                     let fuentes = this.objIngreso.fuentes
-                    fuentes.forEach(e => {
-                        let calculo = ((parseFloat(e.porcentaje)/100) * this.txtValor).toFixed(2);
+                    if(fuentes.length > 0){
+                        fuentes.forEach(e => {
+                            let calculo = ((parseFloat(e.porcentaje)/100) * this.txtValor).toFixed(2);
+                            this.arrData.push({
+                                ingreso:JSON.parse(JSON.stringify(this.objIngreso)),
+                                fuente:e.codigo !=null ? JSON.parse(JSON.stringify(e)) : {nombre:"",codigo:""},
+                                centro:app.arrCentros.filter(sec=>e.seccion == sec.codigo)[0],
+                                valor:calculo
+                            })
+                        });
+                    }else{
                         this.arrData.push({
                             ingreso:JSON.parse(JSON.stringify(this.objIngreso)),
-                            fuente:e.codigo !=null ? JSON.parse(JSON.stringify(e)) : {nombre:"",codigo:""},
-                            centro:app.arrCentros.filter(sec=>e.seccion == sec.codigo)[0],
-                            valor:calculo
+                            fuente:{codigo:"",nombre:""},
+                            centro:app.arrCentros.filter(sec=>app.selectCentro == sec.codigo)[0],
+                            valor:app.txtValor
                         })
-                    });
+                    }
                 }else{
                     this.arrData.push({
                         ingreso:JSON.parse(JSON.stringify(this.objIngreso)),
