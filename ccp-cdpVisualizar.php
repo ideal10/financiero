@@ -65,7 +65,9 @@ date_default_timezone_set("America/Bogota");
         function validar(formulario) {
             var x = document.getElementById("tipomov").value;
             document.form2.movimiento.value = x;
-            document.form2.action = "ccp-cdpVisualizar.php";
+            let ncomp = document.form2.ncomp.value;
+            let vigencia = document.form2.vigencia.value;
+            document.form2.action = "ccp-cdpVisualizar.php?is=" + ncomp + "&vig=" + vigencia;
             document.form2.submit();
         }
         function pdf() {
