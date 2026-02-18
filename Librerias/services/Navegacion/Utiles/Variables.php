@@ -2933,6 +2933,76 @@
                     */
                 ]
             ],
+            [
+                "nombre"=>"Nomina",
+                "orden"=>5,
+                "estado"=>1,
+                "opciones"=>[
+                    [
+                        "nombre"=>"Funcionarios",
+                        "comando"=>"HAK",
+                        "orden"=>1,
+                        "estado"=>0,
+                        "ruta"=>"hum-funcionarios.php",
+                    ],
+                    [
+                        "nombre"=>"Variables Generales",
+                        "comando"=>"HAH",
+                        "orden"=>1,
+                        "estado"=>1,
+                        "ruta"=>"parametrizacion/nomina/generales/buscar",
+                    ],
+                    [
+                        "nombre"=>"Periodos",
+                        "comando"=>"HAG",
+                        "orden"=>2,
+                        "estado"=>1,
+                        "ruta"=>"parametrizacion/nomina/periodos/buscar",
+                    ],
+                    [
+                        "nombre"=>"Parametros de Nomina",
+                        "comando"=>"HAI",
+                        "orden"=>3,
+                        "estado"=>1,
+                        "ruta"=>"parametrizacion/nomina/parametros",
+                    ],
+                    [
+                        "nombre"=>"Variables Pago CCPET",
+                        "comando"=>"GH10",
+                        "orden"=>4,
+                        "estado"=>1,
+                        "ruta"=>"parametrizacion/nomina/pagos/buscar",
+                    ],
+                    [
+                        "nombre"=>"Tablas Parafiscales CCPET",
+                        "comando"=>"GH11",
+                        "orden"=>5,
+                        "estado"=>1,
+                        "ruta"=>"parametrizacion/nomina/parafiscales/buscar",
+                    ],
+                    [
+                        "nombre"=>"Nivel Salarial",
+                        "comando"=>"HAD",
+                        "orden"=>6,
+                        "estado"=>1,
+                        "ruta"=>"parametrizacion/nomina/nivel-salarial/buscar",
+                    ],
+                    [
+                        "nombre"=>"Variables Retencion",
+                        "comando"=>"HAB",
+                        "orden"=>7,
+                        "estado"=>1,
+                        "ruta"=>"hum-buscavariablesretenciones.php",
+                    ],
+                    [
+                        "nombre"=>"Horas mensuales",
+                        "comando"=>"HME",
+                        "orden"=>8,
+                        "estado"=>1,
+                        "ruta"=>"parametrizacion/nomina/horas-mensuales/buscar",
+                    ],
+                ]
+            ],
         ]
     ];
 

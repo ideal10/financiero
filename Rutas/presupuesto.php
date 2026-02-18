@@ -43,4 +43,8 @@
 
     $router->setRoute("presupuesto/reportes/ejecuciones/ingresos/","Presupuesto/Reportes/Ejecuciones/EjecucionIngresosPtto/reporte");
     $router->setRoute("presupuesto/reportes/ejecuciones/ingresos-general-excel/","Presupuesto/Reportes/Ejecuciones/EjecucionIngresosPtto/excel");
+
+    //comparar Nomina - CDP - RP - Egresos
+    $router->setRoute("presupuesto/reportes/nomina-cdp-rp-egreso/","Presupuesto/Reportes/NominaCdpRpEgreso/reporte");
+
 ?>
