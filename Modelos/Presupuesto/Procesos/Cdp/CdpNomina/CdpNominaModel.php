@@ -1166,7 +1166,7 @@ class CdpNominaModel extends Mysql
 		$divipola = $this->get_divipola();
 		$sql = "INSERT INTO ccpetcdp_detalle (vigencia, consvigencia, cuenta, productoservicio, fuente, valor, estado, saldo, saldo_liberado, 
 		tipo_mov, indicador_producto, medio_pago, proyecto, codigo_vigenciag, codigo_politicap, bpim, seccion_presupuestal, tipo_gasto, divipola, 
-		chip, area, detalle_sectorial,meta) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?)";
+		chip, area, detalle_sectorial,meta) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 		foreach ($items as $item) {
 			if ($item["tipoGasto"] == 'F') {
 				$tipoGasto = "Funcionamiento";
@@ -1199,7 +1199,7 @@ class CdpNominaModel extends Mysql
 				"1",
 				"",
 				"",
-				$item['meta']
+				$item['meta'] ?? ''
 			];
 			$this->insert($sql, $data);
 		}
@@ -1207,7 +1207,7 @@ class CdpNominaModel extends Mysql
 
 	private function insert_items_aux($items, $consecutivo)
 	{
-		$sql = "INSERT INTO ccpetcdp_proyecto_aux (vigencia, consvigencia, id, idAux, documento, codFuncionario, nomFuncionario, tipoPago, valor, seccionPresu, centroCosto, cuentaPresu, proyecto, programatico, fuente, tipoGasto,meta) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?)";
+		$sql = "INSERT INTO ccpetcdp_proyecto_aux (vigencia, consvigencia, id, idAux, documento, codFuncionario, nomFuncionario, tipoPago, valor, seccionPresu, centroCosto, cuentaPresu, proyecto, programatico, fuente, tipoGasto,meta) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 		foreach ($items as $item) {
 			$data = [
 				$this->vigencia,
@@ -1226,7 +1226,7 @@ class CdpNominaModel extends Mysql
 				$item["programatico"],
 				$item["fuente"],
 				$item["tipoGasto"],
-				$item['meta']
+				$item['meta'] ?? ''
 			];
 			$this->insert($sql, $data);
 		}
