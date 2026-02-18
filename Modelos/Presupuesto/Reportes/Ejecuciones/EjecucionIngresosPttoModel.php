@@ -299,7 +299,7 @@
             INNER JOIN srv_recaudo_factura trc ON trc.codigo_recaudo=det.codigo_recaudo
             WHERE (det.vigencia = '$intVigenciaInicial' OR det.vigencia = '$intVigenciaFinal') 
             AND NOT(trc.estado='REVERSADO') AND trc.fecha_recaudo BETWEEN '$strFechaInicial' AND '$strFechaFinal' 
-            AND det.seccion_presupuestal LIKE '$secPresu' AND det.medio_pago LIKE '$medioPago' AND det.vigencia_gasto LIKE '$vigGasto' 
+             
             $strSituacion $strDependencia $strVigencia $strFuente
             GROUP BY det.fuente, det.seccion_presupuestal, det.medio_pago, det.vigencia_gasto, det.producto_servicio,det.cuenta
             ORDER BY det.cuenta ASC";
