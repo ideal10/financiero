@@ -30,6 +30,8 @@ const app = ({
             intTipoAcuerdo:"",
             strDescripcion:"",
             intConsecutivo:"",
+            intVigencia:"",
+            strEstado:"",
             objValores:{
                 "inicial":{"valor":0,"valor_formato":"$0"},
                 "adicion":{"valor":0,"valor_formato":"$0"},
@@ -37,6 +39,9 @@ const app = ({
                 "traslado":{"valor":0,"valor_formato":"$0"},
             },
             strArchivo:"",
+            strLink:"",
+            strFechaInicial:new Date(new Date().getFullYear(), 0, 1).toISOString().split("T")[0],
+            strFechaFinal:new Date().toISOString().split("T")[0],
         }
     },
     mounted() {
@@ -75,21 +80,24 @@ const app = ({
                         "adicion":vue.objValores.adicion.valor,
                         "reduccion":vue.objValores.reduccion.valor,
                         "traslado":vue.objValores.traslado.valor,
+                        "vigencia":vue.intVigencia,
                     }
                     formData.append("data",JSON.stringify(data));
                     formData.append("archivo",vue.strArchivo);
-                    //vue.isLoading = true;
+                    vue.isLoading = true;
                     const response = await fetch(base_url+"/Presupuesto/Procesos/ActoAdministrativo/guardar",{method:"POST",body:formData});
                     const objData = await response.json();
-                    //vue.isLoading = false;
+                    vue.isLoading = false;
 
                     if(objData.status){
                         Swal.fire("Guardado",objData.msg,"success");
-                        const vigencia = objData.vigencia;
-                        const id = objData.id;
-                        /* setTimeout(function(){
-                            window.location.href=`${base_url}/ccp-rpVisualizar.php?is=${id}&vig=${vigencia}`;
-                        },1500); */
+                        if(vue.intConsecutivo == ""){
+                            setTimeout(function(){
+                                window.location.href=base_url+'/presupuesto/procesos/acto-administrativo/ver/'+objData.consecutivo+"/"+objData.vigencia;
+                            },1500);
+                        }else{
+                            vue.getEdit();
+                        }
                     }else{
                         Swal.fire("Error",objData.msg,"error");
                         vue.errores = objData.errores ? objData.errores : {};
@@ -111,11 +119,11 @@ const app = ({
             formData.append("buscar",strBuscar);
             formData.append("paginas",this.selectPorPagina);
             formData.append("pagina",this.intPagina);
-            formData.append("tipo_busqueda",tipoBusqueda);
-            formData.append("fecha",this.strFecha);
+            formData.append("fecha_inicial",this.strFechaInicial);
+            formData.append("fecha_final",this.strFechaFinal);
 
             this.isLoading = true;
-            const response = await fetch(base_url+"/Presupuesto/Procesos/RegistroPresupuestal/getBuscar",{method:"POST",body:formData,signal});
+            const response = await fetch(base_url+"/Presupuesto/Procesos/ActoAdministrativo/getBuscar",{method:"POST",body:formData,signal});
             const objData = await response.json();
             this.isLoading = false;
             this.arrData = objData.data;
@@ -125,6 +133,80 @@ const app = ({
             this.getBotones();
         },
 
+        getEdit:async function(){
+            const codigo = this.$refs.intConsecutivo.value;
+            const vigencia = this.$refs.intVigencia.value;
+            let formData = new FormData();
+            formData.append("codigo",codigo);
+            formData.append("vigencia",vigencia);
+            this.isLoading = true;
+            const response = await fetch(base_url+"/Presupuesto/Procesos/ActoAdministrativo/getDatos",{method:"POST",body:formData});
+            const objData = await response.json();
+            this.isLoading = false;
+            if(objData.status){
+                const data = objData.data;
+                this.intConsecutivo = data.consecutivo;
+                this.intVigencia = data.vigencia;
+                this.intTipoActo = data.tipo_acto;
+                this.intTipoAcuerdo = data.tipo_acuerdo;
+                this.strEstado = data.estado;
+                this.strFecha = data.fecha;
+                this.strNumero = data.numero;
+                this.objValores = {
+                    "inicial":{"valor":data.inicial,"valor_formato":formatNumber(data.inicial)},
+                    "adicion":{"valor":data.adicion,"valor_formato":formatNumber(data.adicion)},
+                    "reduccion":{"valor":data.reduccion,"valor_formato":formatNumber(data.reduccion)},
+                    "traslado":{"valor":data.traslado,"valor_formato":formatNumber(data.traslado)},
+                }
+                this.strLink = data.archivo != "" ? base_url+"/assets/files/"+data.archivo : "";
+                this.arrConsecutivos = objData.consecutivos;
+            }else{
+                window.location.href=base_url+'/presupuesto/procesos/acto-administrativo/ver/'+objData.consecutivo+"/"+vigencia;
+            }
+        },
+
+        changeStatus:function(id,vigencia){
+            const vueObject = this;
+            Swal.fire({
+                title:"¿Estás seguro de anular?",
+                text:"Tendrás que volverlo a hacer...",
+                icon: 'warning',
+                showCancelButton:true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText:"Sí",
+                cancelButtonText:"No, cancelar"
+            }).then(async function(result){
+                if(result.isConfirmed){
+                    const formData = new FormData();
+                    formData.append("id",id);
+                    formData.append("vigencia",vigencia);
+                    const response = await fetch(base_url+"/Presupuesto/Procesos/ActoAdministrativo/anular",{method:"POST",body:formData});
+                    const objData = await response.json();
+                    if(objData.status){
+                        vueObject.getSearch();
+                        Swal.fire(objData.msg,"","success");
+                    }else{
+                        Swal.fire("Error",objData.msg,"error");
+                    }
+                }else{
+                    vueObject.getSearch();
+                }
+            });
+
+        },
+
+        nextItem:function(type){
+            let id = this.intConsecutivo;
+            let index = this.arrConsecutivos.findIndex(function(e){return e.id == id});
+            if(type=="next" && this.arrConsecutivos[++index]){
+                id = this.arrConsecutivos[index++].id;
+            }else if(type=="prev" && this.arrConsecutivos[--index]){
+                id = this.arrConsecutivos[index--].id;
+            }
+            window.location.href=base_url+'/presupuesto/procesos/acto-administrativo/ver/'+id+"/"+this.intVigencia;
+        },
+
         getBotones:function(){
             this.arrBotones = [];   
             for (let i = this.intInicioPagina; i < this.intTotalBotones; i++) {
@@ -132,10 +214,14 @@ const app = ({
             }
         },
 
-        selectItem:function(data,type=""){
-            this.objCdp = data;
-            this.arrDetalle = data.terceros;
-            this.isModalCdpNomina = false;
+        view(tipo="ver",id="",vigencia="",archivo=""){
+            if(tipo == "ver"){
+                window.open(this.strLink,'','');mypop.focus();
+            }else if(tipo=="buscar"){
+                window.open(base_url+"/assets/files/"+archivo,'','');mypop.focus();
+            }else{
+                window.location.href=base_url+'/presupuesto/procesos/acto-administrativo/ver/'+id+"/"+vigencia;
+            }
         },
 
         formatInputNumber(data,conFormato, sinFormato) {

@@ -17,10 +17,11 @@
         <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.tipo_acto" :key="index">{{data}}</li></ul>
     </div>
     <div class="form-control">
-        <label class="form-label" for="">Número <span class="text-danger fw-bolder">*</span>:</label>
-        <input  type="text" v-model="strNumero">
-        <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.numero" :key="index">{{data}}</li></ul>
+        <label class="form-label">Documento:</label>
+        <input type="file" @change="uploadFile($event)" accept="application/*">
     </div>
+</div>
+<div class="d-flex">
     <div class="form-control">
         <label class="form-label">Tipo de acuerdo <span class="text-danger fw-bolder">*</span>:</label>
         <select v-model="intTipoAcuerdo">
@@ -30,34 +31,30 @@
         </select>
         <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.tipo_acuerdo" :key="index">{{data}}</li></ul>
     </div>
-    <div class="form-control">
-        <label class="form-label">Documento:</label>
-        <input type="file" @change="uploadFile($event)" accept="application/*">
-    </div>
     <div class="form-control" v-if="intTipoAcuerdo == 'I'">
-        <label class="form-label" for="">Inicial <span class="text-danger fw-bolder">*</span>:</label>
+        <label class="form-label" for="">Inicial:</label>
         <input  type="text" class="text-right" v-model="objValores.inicial.valor_formato" @input="formatInputNumber(objValores.inicial,'valor_formato','valor')" >
         <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.inicial" :key="index">{{data}}</li></ul>
     </div>
     <div class="form-control" v-if="intTipoAcuerdo == 'M'">
-        <label class="form-label" for="">Adición <span class="text-danger fw-bolder">*</span>:</label>
+        <label class="form-label" for="">Adición:</label>
         <input  type="text" class="text-right" v-model="objValores.adicion.valor_formato" @input="formatInputNumber(objValores.adicion,'valor_formato','valor')" >
         <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.adicion" :key="index">{{data}}</li></ul>
     </div>
     <div class="form-control" v-if="intTipoAcuerdo == 'M'">
-        <label class="form-label" for="">Reducción <span class="text-danger fw-bolder">*</span>:</label>
+        <label class="form-label" for="">Reducción:</label>
         <input  type="text" class="text-right" v-model="objValores.reduccion.valor_formato" @input="formatInputNumber(objValores.reduccion,'valor_formato','valor')" >
         <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.reduccion" :key="index">{{data}}</li></ul>
     </div>
     <div class="form-control" v-if="intTipoAcuerdo == 'M'">
-        <label class="form-label" for="">Traslados <span class="text-danger fw-bolder">*</span>:</label>
+        <label class="form-label" for="">Traslados:</label>
         <input  type="text" class="text-right" v-model="objValores.traslado.valor_formato" @input="formatInputNumber(objValores.traslado,'valor_formato','valor')" >
         <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.traslado" :key="index">{{data}}</li></ul>
     </div>
 </div>
 <div class="form-control">
     <label class="form-label" for="">Descripcion <span class="text-danger fw-bolder">*</span>:</label>
-    <textarea v-model="strDescripcion" rows="5"></textarea>
-    <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.descripcion" :key="index">{{data}}</li></ul>
+    <textarea v-model="strNumero" rows="5"></textarea>
+    <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.numero" :key="index">{{data}}</li></ul>
 </div>
 <?php footerAdmin($data); ?>

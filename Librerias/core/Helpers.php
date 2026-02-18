@@ -2139,8 +2139,8 @@
         return $consecutivo;
     }
 
-    function getConsecutivosVigencia(string $tabla, string $campo,$campoVigencia="vigencia"){
-        $vigencia = getVigenciaActual();
+    function getConsecutivosVigencia(string $tabla, string $campo,$campoVigencia="vigencia",$vigencia=""){
+        $vigencia = $vigencia == "" ? getVigenciaActual() :$vigencia;
         $con = new Mysql();
         $sql = "SELECT $campo AS id FROM $tabla WHERE $campoVigencia = $vigencia";
         $request = $con->select_all($sql);
