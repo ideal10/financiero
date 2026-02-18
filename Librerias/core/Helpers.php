@@ -80,7 +80,11 @@
     }
     function uploadFile(array $data, string $nombre,$ruta="/informacion/proyectos/temp/"){
         $url_temp = $data['tmp_name'];
-        $ruta = BASE_URL.$ruta.$nombre;
+        $directorio = BASE_URL.$ruta;
+        $ruta = $directorio.$nombre;
+        if(!file_exists($directorio)){
+            mkdir($directorio);
+        }
         move_uploaded_file($url_temp, $ruta);
     }
     function deleteFile(string $nombre,$ruta="/informacion/proyectos/temp/"){
