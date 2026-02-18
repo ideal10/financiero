@@ -22,6 +22,11 @@
     $router->setRoute("presupuesto/procesos/captura-presupuesto-inicial-gastos/buscar/","Presupuesto/Procesos/GastosInicial/buscar");
     $router->setRoute("presupuesto/procesos/captura-presupuesto-inicial-inversion/buscar/","Presupuesto/Procesos/InversionInicial/buscar");
 
+    //Acto administrativo
+    $router->setRoute("presupuesto/procesos/acto-administrativo/crear/","Presupuesto/Procesos/ActoAdministrativo/crear");
+    $router->setRoute("presupuesto/procesos/acto-administrativo/ver/","Presupuesto/Procesos/ActoAdministrativo/ver");
+    $router->setRoute("presupuesto/procesos/acto-administrativo/buscar/","Presupuesto/Procesos/ActoAdministrativo/buscar");
+
     /* Herramientas */
 
     //Selecciona cuentas ingresos
