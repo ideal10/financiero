@@ -272,7 +272,7 @@
                 WHERE  HN.estado != 'N'  AND cab.tipo_mov='201' AND det.tipo_mov='201'
                 AND cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND det.bpim = '' 
                 $filtros[dependencia] $filtros[vigencias_otro] $filtros[fuentes] $filtros[medio_pago] $filtros[area] $filtros[tipos] 
-                GROUP BY det.cuenta, det.fuente, det.seccion_presupuestal, det.codigo_vigenciag, det.medio_pago, det.area 
+                GROUP BY det.cuenta, det.fuente, det.seccion_presupuestal, det.codigo_vigenciag, det.medio_pago 
                 ORDER BY det.cuenta ASC";
             }else{
                 $sql = "SELECT DISTINCT 
@@ -292,7 +292,7 @@
                 AND cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'  
                 $filtros[dependencia] $filtros[vigencias_otro] $filtros[fuentes] $filtros[medio_pago] $filtros[area]
                 $filtros[sectores_otro] $filtros[programas_otro] $filtros[productos_otro] $filtros[indicadores_otro] $filtros[metas] AND det.bpim != '' 
-                GROUP BY det.bpim,det.indicador_producto, det.fuente, det.seccion_presupuestal, det.codigo_vigenciag, det.medio_pago, det.area,det.meta";
+                GROUP BY det.bpim,det.indicador_producto, det.fuente, det.seccion_presupuestal, det.codigo_vigenciag, det.medio_pago,det.meta";
                 
             }
             $request = $con->select_all($sql);
@@ -306,7 +306,7 @@
                     WHERE HN.estado != 'N' AND cab.tipo_mov like '4%' AND det.tipo_mov like '4%'
                     AND cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' 
                     AND det.cuenta = '$data[cuenta]' AND det.codigo_vigenciag='$data[vigencia_gasto]' AND det.medio_pago = '$data[medio_pago]' AND det.area = '$data[area]'
-                    GROUP BY det.cuenta, det.fuente, det.seccion_presupuestal, det.codigo_vigenciag, det.medio_pago, det.area 
+                    GROUP BY det.cuenta, det.fuente, det.seccion_presupuestal, det.codigo_vigenciag, det.medio_pago 
                     ORDER BY det.cuenta ASC";
                 }else{
                     $sql = "SELECT DISTINCT 
@@ -319,7 +319,7 @@
                     AND det.bpim = '$data[bpim]' AND det.codigo_vigenciag='$data[vigencia_gasto]' AND det.medio_pago = '$data[medio_pago]' 
                     AND det.area = '$data[area]' AND det.indicador_producto = '$data[indicador_producto]' AND det.indicador_producto = '$data[indicador_producto]'
                     AND det.indicador_producto = '$data[meta]'
-                    GROUP BY det.bpim,det.indicador_producto, det.fuente, det.seccion_presupuestal, det.codigo_vigenciag, det.medio_pago, det.area,det.meta";
+                    GROUP BY det.bpim,det.indicador_producto, det.fuente, det.seccion_presupuestal, det.codigo_vigenciag, det.medio_pago,det.meta";
                 }
                 $arrRev = $con->select($sql);
                 $valor = empty($arrRev) ? 0 : $arrRev['valor'];
@@ -345,7 +345,7 @@
                 WHERE cab.id_orden = det.id_orden AND cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND cab.estado != 'R'
                 AND cab.estado != 'N' AND det.bpim = '' 
                 $filtros[dependencia] $filtros[vigencias_otro] $filtros[fuentes] $filtros[medio_pago] $filtros[area] $filtros[tipos_otro] 
-                GROUP BY det.cuentap, det.fuente, det.seccion_presupuestal, det.codigo_vigenciag, det.medio_pago, det.area 
+                GROUP BY det.cuentap, det.fuente, det.seccion_presupuestal, det.codigo_vigenciag, det.medio_pago
                 ORDER BY det.cuentap ASC";
             }else{
                 $sql = "SELECT DISTINCT 
@@ -363,7 +363,7 @@
                 AND cab.estado != 'R' AND cab.estado != 'N' AND det.bpim != '' 
                 $filtros[dependencia] $filtros[vigencias_otro] $filtros[fuentes] $filtros[medio_pago] $filtros[area]
                 $filtros[sectores_otro] $filtros[programas_otro] $filtros[productos_otro] $filtros[indicadores_otro] $filtros[metas]
-                GROUP BY det.bpim,det.indicador_producto, det.fuente, det.seccion_presupuestal, det.codigo_vigenciag, det.medio_pago, det.area,det.meta";
+                GROUP BY det.bpim,det.indicador_producto, det.fuente, det.seccion_presupuestal, det.codigo_vigenciag, det.medio_pago,det.meta";
             }
             $request = $con->select_all($sql);
             return $request;
@@ -389,7 +389,7 @@
                 INNER JOIN tesoegresos AS cab ON det.id_orden = cab.id_orden
                 WHERE (det.vigencia = '$vigencia_ini' OR det.vigencia = '$vigencia_fin') AND cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND cab.estado != 'N' AND cab.estado != 'R' AND det.bpim = '' 
                 $filtros[dependencia] $filtros[vigencias_otro] $filtros[fuentes] $filtros[medio_pago] $filtros[area] $filtros[tipos_otro] 
-                GROUP BY det.cuentap, det.fuente, det.seccion_presupuestal, det.codigo_vigenciag, det.medio_pago, det.area 
+                GROUP BY det.cuentap, det.fuente, det.seccion_presupuestal, det.codigo_vigenciag, det.medio_pago 
                 ORDER BY det.cuentap ASC";
             }else{
                 $sql = "SELECT DISTINCT 
@@ -407,7 +407,7 @@
                 WHERE (det.vigencia = '$vigencia_ini' OR det.vigencia = '$vigencia_fin') AND cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND cab.estado != 'N' AND cab.estado != 'R' AND det.bpim != '' 
                 $filtros[dependencia] $filtros[vigencias_otro] $filtros[fuentes] $filtros[medio_pago] $filtros[area]
                 $filtros[sectores_otro] $filtros[programas_otro] $filtros[productos_otro] $filtros[indicadores_otro] $filtros[metas]
-                GROUP BY det.bpim, det.indicador_producto,det.fuente, det.seccion_presupuestal, det.codigo_vigenciag, det.medio_pago, det.area,det.meta";
+                GROUP BY det.bpim, det.indicador_producto,det.fuente, det.seccion_presupuestal, det.codigo_vigenciag, det.medio_pago,det.meta";
             }
             $request = $con->select_all($sql);
             return $request;
