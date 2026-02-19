@@ -373,6 +373,9 @@
             $strFechaInicial = $anterior ? $filtros['fecha_inicial_anterior'] : $filtros['fecha_inicial'];
             $strFechaFinal = $anterior ? $filtros['fecha_final_anterior'] : $filtros['fecha_final'];
 
+            $vigencia_ini = explode("-",$strFechaInicial)[0];
+            $vigencia_fin = explode("-",$strFechaFinal)[0];
+
             if($modo=="funcionamiento"){
                 $sql = "SELECT DISTINCT 
                 det.cuentap as cuenta, 
@@ -384,7 +387,7 @@
                 sum(det.valor) as valor  
                 FROM tesoordenpago_det AS det 
                 INNER JOIN tesoegresos AS cab ON det.id_orden = cab.id_orden
-                WHERE cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND cab.estado != 'N' AND cab.estado != 'R' AND det.bpim = '' 
+                WHERE (det.vigencia = '$vigencia_ini' OR det.vigencia = '$vigencia_fin') AND cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND cab.estado != 'N' AND cab.estado != 'R' AND det.bpim = '' 
                 $filtros[dependencia] $filtros[vigencias_otro] $filtros[fuentes] $filtros[medio_pago] $filtros[area] $filtros[tipos_otro] 
                 GROUP BY det.cuentap, det.fuente, det.seccion_presupuestal, det.codigo_vigenciag, det.medio_pago, det.area 
                 ORDER BY det.cuentap ASC";
@@ -401,7 +404,7 @@
                 sum(det.valor) as valor  
                 FROM tesoordenpago_det AS det 
                 INNER JOIN tesoegresos AS cab ON det.id_orden = cab.id_orden
-                WHERE cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND cab.estado != 'N' AND cab.estado != 'R' AND det.bpim != '' 
+                WHERE (det.vigencia = '$vigencia_ini' OR det.vigencia = '$vigencia_fin') AND cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND cab.estado != 'N' AND cab.estado != 'R' AND det.bpim != '' 
                 $filtros[dependencia] $filtros[vigencias_otro] $filtros[fuentes] $filtros[medio_pago] $filtros[area]
                 $filtros[sectores_otro] $filtros[programas_otro] $filtros[productos_otro] $filtros[indicadores_otro] $filtros[metas]
                 GROUP BY det.bpim, det.indicador_producto,det.fuente, det.seccion_presupuestal, det.codigo_vigenciag, det.medio_pago, det.area,det.meta";
