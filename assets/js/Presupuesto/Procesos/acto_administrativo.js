@@ -93,7 +93,7 @@ const app = ({
                         Swal.fire("Guardado",objData.msg,"success");
                         if(vue.intConsecutivo == ""){
                             setTimeout(function(){
-                                window.location.href=base_url+'/presupuesto/procesos/acto-administrativo/ver/'+objData.consecutivo+"/"+objData.vigencia;
+                                window.location.href=base_url+'/presupuesto/procesos/acto-administrativo/ver/'+objData.id+"/"+objData.vigencia;
                             },1500);
                         }else{
                             vue.getEdit();

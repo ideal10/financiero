@@ -125,7 +125,7 @@
                                     $arrResponse = array( 
                                         "status"=>true, 
                                         "msg"=>"Datos guardados.", 
-                                        "id"=>$id-1,
+                                        "id"=>$id,
                                         "vigencia"=>getVigenciaActual(),
                                     );
                                     insertAuditoria("ccpet_auditoria","ccpet_funciones_id",9,"Crear",$id,"Acto administrativo","ccpet_funciones");
