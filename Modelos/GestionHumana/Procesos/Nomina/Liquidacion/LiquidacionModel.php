@@ -589,6 +589,7 @@
                     LEFT JOIN hum_incapacidades cab ON cab.num_inca = det.num_inca
                     WHERE det.doc_funcionario = '$tercero' AND det.mes = '$mes'
                     AND det.vigencia = '$vigencia' AND cab.estado = 'S' AND det.tipo_inca != 'LNR'";
+                    
     
                     
                     $arrVacaciones = $this->select($sqlVacaciones);
@@ -631,7 +632,7 @@
                             ]);
                         }
                     }
-                    if(!empty($arrIncapacidad) && $arrIncapacidad['total'] > 0){
+                    if(!empty($arrIncapacidad)){
                         $totalDiasNovedad += $arrIncapacidad['dias'];
                         array_push($arrNovedades,[
                             "documento"=>$tercero,
@@ -761,7 +762,9 @@
                     $arrNovedades[$j] = $novedad;
 
                 }
-                $arrNovedades = array_values(array_filter($arrNovedades,function($e){return $e['total'] > 0;}));
+                $arrNovedades = array_values(array_filter($arrNovedades,function($e){
+                    return $e['total'] > 0 || isset($e['novedad']) && is_numeric($e['salario']);
+                }));
                 sort($arrNovedades);
                 array_push($arrData,array(
                     "novedades"=>$arrNovedades,
