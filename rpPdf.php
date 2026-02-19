@@ -253,7 +253,7 @@
         $row_dependencia = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_dependencia));
         $nomDependencia = $row_dependencia["nombre_dependencia"];
 
-        $sql_cargo = "SELECT id_cargo FROM pptofirmas WHERE id_comprobante='6' AND vigencia='$vigencia' ORDER BY id_cargo DESC";
+        $sql_cargo = "SELECT id_cargo FROM pptofirmas WHERE id_comprobante='7' AND vigencia='$vigencia' ORDER BY id_cargo DESC";
         $row_cargo = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_cargo));
 
         $sql_nom_cargo = "SELECT nombrecargo FROM planaccargos WHERE codpadre = 1 AND codcargo = $row_cargo[id_cargo]";
