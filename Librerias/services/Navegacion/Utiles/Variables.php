@@ -2081,7 +2081,7 @@
                                 "comando"=>"PPMC",
                                 "estado"=>1,
                                 "orden"=>2,
-                                "ruta"=>"ccp-crearActoAdministrativo",
+                                "ruta"=>"presupuesto/procesos/acto-administrativo/buscar",
                             ],
                             [
                                 "nombre"=>"Adicion",
