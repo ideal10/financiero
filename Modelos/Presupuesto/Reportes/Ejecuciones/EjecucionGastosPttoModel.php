@@ -186,7 +186,7 @@
                 WHERE cab.consvigencia = det.consvigencia AND cab.vigencia = det.vigencia AND cab.fecha 
                 BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND det.bpim = '' 
                 $filtros[dependencia] $filtros[vigencias_otro] $filtros[fuentes] $filtros[medio_pago] $filtros[area] $filtros[tipos] $tipo 
-                GROUP BY det.cuenta, det.fuente, det.seccion_presupuestal, det.codigo_vigenciag, det.medio_pago, det.area 
+                GROUP BY det.cuenta, det.fuente, det.seccion_presupuestal, det.codigo_vigenciag, det.medio_pago 
                 ORDER BY det.cuenta ASC";
             }else{
                 $sql = "SELECT DISTINCT  det.bpim,
@@ -203,7 +203,7 @@
                 BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND det.bpim != '' 
                 $filtros[dependencia] $filtros[vigencias_otro] $filtros[fuentes] $filtros[medio_pago] $filtros[area]
                 $filtros[sectores_otro] $filtros[programas_otro] $filtros[productos_otro] $filtros[indicadores_otro] $filtros[metas] $tipo 
-                GROUP BY det.bpim,det.indicador_producto, det.fuente, det.seccion_presupuestal, det.codigo_vigenciag, det.medio_pago, det.area,det.meta 
+                GROUP BY det.bpim,det.indicador_producto, det.fuente, det.seccion_presupuestal, det.codigo_vigenciag, det.medio_pago,det.meta 
                 ORDER BY det.cuenta ASC";
             }
             $request = $con->select_all($sql);
@@ -230,7 +230,7 @@
                 WHERE cab.consvigencia = det.consvigencia AND cab.vigencia = det.vigencia AND cab.fecha 
                 BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND det.bpim = ''
                 $filtros[dependencia] $filtros[vigencias_otro] $filtros[fuentes] $filtros[medio_pago] $filtros[area] $filtros[tipos] $tipo
-                GROUP BY det.cuenta, det.fuente, det.seccion_presupuestal, det.codigo_vigenciag, det.medio_pago, det.area 
+                GROUP BY det.cuenta, det.fuente, det.seccion_presupuestal, det.codigo_vigenciag, det.medio_pago 
                 ORDER BY det.cuenta ASC";
             }else{
                 $sql = "SELECT DISTINCT  
@@ -248,7 +248,7 @@
                 BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND det.bpim != '' 
                 $filtros[dependencia] $filtros[vigencias_otro] $filtros[fuentes] $filtros[medio_pago] $filtros[area] 
                 $filtros[sectores_otro] $filtros[programas_otro] $filtros[productos_otro] $filtros[indicadores_otro] $filtros[metas] $tipo
-                GROUP BY det.bpim,det.indicador_producto, det.fuente, det.seccion_presupuestal, det.codigo_vigenciag, det.medio_pago, det.area,det.meta";
+                GROUP BY det.bpim,det.indicador_producto, det.fuente, det.seccion_presupuestal, det.codigo_vigenciag, det.medio_pago,det.meta";
             }
 
             $request = $con->select_all($sql);
