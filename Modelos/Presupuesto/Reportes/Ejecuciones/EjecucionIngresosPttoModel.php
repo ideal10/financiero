@@ -313,7 +313,7 @@
             det.seccion_presupuestal, 
             det.medio_pago, 
             det.vigencia_gasto, 
-            SUM(det.valor), 
+            SUM(det.valor) as valor, 
             det.producto_servicio as cpc,
             det.cuenta
             FROM srv_acuerdo_ppto det
