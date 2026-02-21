@@ -1095,7 +1095,15 @@
 			$pdf->SetX(150+$xx);
 			$pdf->SetFont('helvetica', '', 6);
 			$pdf->MultiCell(45,0,'La presente factura presta mérito ejecutivo Art. 130 Ley 142/94',0,'C',false,0,'','',true,0,false,true,19,'T',false);
-			$pdf->Image('imagenes/firma.png',157,180,50,28);
+
+			$codigo_dominio = $_SESSION['codigo_dominio'] ?? null;
+			if($codigo_dominio) {
+				$rutaFirma = "imagenes/firmas/" . $codigo_dominio . "/firma.png";
+			} else {
+				$rutaFirma = "imagenes/firma.png";
+			}
+			$pdf->Image($rutaFirma,157,180,50,28);
+			
 			$pdf->SetY(194 +$yy);
 			$pdf->SetX(152+$xx);
 			$pdf->SetFont('helvetica', 'B', 8);
