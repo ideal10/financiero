@@ -143,6 +143,15 @@ $pdf->MultiCell(150,6,$strFecha,"R",'L',true,0,'','',true,0,false,true,0,'M',tru
 $pdf->ln();
 $pdf->SetFont('Helvetica','B',9);
 $pdf->SetFillColor(153,221,255);
+$pdf->MultiCell(40,6,"Número de factura:","LR",'L',true,0,'','',true,0,false,true,0,'M',true);
+
+$pdf->SetFont('Helvetica','',9);
+$pdf->SetFillColor(255,255,255);
+$pdf->MultiCell(150,6,$dataRecaudo['numero_factura'],"R",'L',true,0,'','',true,0,false,true,0,'M',true);
+
+$pdf->ln();
+$pdf->SetFont('Helvetica','B',9);
+$pdf->SetFillColor(153,221,255);
 $pdf->MultiCell(40,6,"Codigo Usuario:","LR",'L',true,0,'','',true,0,false,true,0,'M',true);
 
 $pdf->SetFont('Helvetica','',9);
