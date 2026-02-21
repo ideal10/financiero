@@ -146,8 +146,6 @@ const app = {
                 }
 
                 const arrRubro = this.strRubro.split("-");
-                console.log(arrRubro);
-                
                 const funcionamiento = this.objParametros.funcionamiento;
                 const inversion = this.objParametros.inversion;
                 if(this.selectTipoGasto == 3){
@@ -157,41 +155,40 @@ const app = {
                         this.objProyecto.programa = indicador[0]+indicador[1];
                         this.objProyecto.producto = indicador[0]+indicador[1]+indicador[3];
                         this.objProyecto.indicador = arrRubro[0];
-                    }
 
-                    if(inversion.bpin == 1){
-                        this.objProyecto.codigo = arrRubro[1];
-                    }
+                        if(inversion.subprograma == 1 && inversion.meta == 1){
+                            indicador = arrRubro[0].split(".");
+                            indicador = indicador[0]+indicador[1]+indicador[3]+indicador[4];
+                            this.objProyecto.indicador = indicador;
+                            this.objProyecto.codigo = arrRubro[1];
+                            this.objFuente.codigo = arrRubro[2];
+                            this.selectDependencia = arrRubro[3];
+                            this.selectVigenciaGasto = arrRubro[4];
+                            this.selectMedioPago = arrRubro[5];
+                        }else if(inversion.subprograma == 1){
 
-                    if(inversion.subprograma == 1 && inversion.meta == 1){
-                        let indicador = arrRubro[0].split(".");
-                        indicador = indicador[0]+indicador[1]+indicador[3]+indicador[4];
-                        this.objProyecto.indicador = indicador;
-                        this.objProyecto.fuente.codigo = arrRubro[3];
-                        this.selectDependencia = arrRubro[4];
-                        this.selectVigenciaGasto = arrRubro[5];
-                        this.selectMedioPago = arrRubro[6];
-                    }else if(inversion.subprograma == 1){
-
+                            this.objFuente.codigo = arrRubro[2];
+                            this.selectDependencia = arrRubro[3];
+                            this.selectVigenciaGasto = arrRubro[4];
+                            this.selectMedioPago = arrRubro[5];
+                        }
                     }else{
-                        this.objProyecto.fuente.codigo = arrRubro[2];
-                        this.selectDependencia = arrRubro[3];
-                        this.selectVigenciaGasto = arrRubro[4];
-                        this.selectMedioPago = arrRubro[5];
-                    }
+                        this.objCuenta.codig = arrRubro[0];
+                        this.objFuente.codigo = arrRubro[1];
+                        if(funcionamiento.dependencia == 1){
+                            this.selectDependencia = arrRubro[2];
+                        }
 
-                    if(inversion.meta == 1){
+                        if(funcionamiento.vigencia == 1){
+                            this.selectVigenciaGasto = arrRubro[3];
+                        }
 
-                    }else{
-                        this.objProyecto.fuente.codigo = arrRubro[2];
-                        this.selectDependencia = arrRubro[3];
-                        this.selectVigenciaGasto = arrRubro[4];
-                        this.selectMedioPago = arrRubro[5];
+                        if(funcionamiento.medio_pago == 1){
+                            this.selectMedioPago = arrRubro[4];
+                        }
+
                     }
                 }
-
-                
-                
             }
         },
 
