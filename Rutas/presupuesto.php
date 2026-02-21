@@ -2,9 +2,9 @@
     /* Modificaciones */
 
     //Adición
-    $router->setRoute("presupuesto/modificaciones/adicion/crear/","Presupuesto/Modificaciones/Adicion/crear");
-    $router->setRoute("presupuesto/modificaciones/adicion/buscar/","Presupuesto/Modificaciones/Adicion/buscar");
-    $router->setRoute("presupuesto/modificaciones/adicion/ver/","Presupuesto/Modificaciones/Adicion/ver");
+    $router->setRoute("presupuesto/procesos/modificacion-programacion-presupuestal/crear/","Presupuesto/Procesos/Modificaciones/crear");
+    $router->setRoute("presupuesto/procesos/modificacion-programacion-presupuestal/buscar/","Presupuesto/Procesos/Modificaciones/buscar");
+    $router->setRoute("presupuesto/procesos/modificacion-programacion-presupuestal/ver/","Presupuesto/Procesos/Modificaciones/ver");
     
     /* Procesos */
 

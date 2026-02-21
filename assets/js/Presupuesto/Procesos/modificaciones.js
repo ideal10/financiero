@@ -1,8 +1,10 @@
 import Button from "../../Components/button.js";
+import { formatNumber,cleanFormatNumber } from "../../utils/generales.js";
 const app = {
     components:{
         "app-button":Button
     },
+
     data() {
         return {
             //Comun
@@ -29,6 +31,8 @@ const app = {
             strFecha:new Date().toISOString().split("T")[0],
             strRubro:"",
             selectActo:"",
+            selectModificacion:"",
+            selectTraslado:"",
             selectTipoCuenta:"I",
             selectTipoGasto:"1",
             selectSeccion:"",
@@ -39,15 +43,28 @@ const app = {
             intValorActo:0,
             objCuenta:{nombre:"",codigo:""},
             objFuente:{nombre:"",codigo:""},
-            objProyecto:{nombre:"",codigo:""},
+            objProyecto:{
+                nombre:"",
+                codigo:"",
+                sector:"",
+                programa:"",
+                producto:"",
+                indicador:"",
+                meta:"",
+                rubro:"",
+                fuente:{nombre:"",codigo:""},
+            },
             objProgramatico:{nombre:"",codigo:""},
             objClasificador:{nombre:"",codigo:""},
+            objParametros:{funcionamiento:"",inversion:""},
             arrVigencias:[],
             arrSecciones:[],
             arrDependencias:[],
             arrAreas:[],
+            arrActos:[],
         }
     },
+
     mounted() {
         const intPageVal = this.$refs.pageType.value;
         if(intPageVal == 1){
@@ -59,14 +76,17 @@ const app = {
         }
     },
     methods: {
+
         getData:async function(){
-            const response = await fetch(base_url+"/Presupuesto/Modificaciones/Adicion/getData");
+            const response = await fetch(base_url+"/Presupuesto/Procesos/Modificaciones/getDatosIniciales");
             const objData = await response.json();
-            this.arrAreas = objData.areas;
-            this.arrVigencias = objData.vigencias;
-            this.arrSecciones = objData.secciones;
+            this.arrActos = objData.actos;
             this.arrDependencias = objData.dependencias;
+            this.arrVigencias = objData.vigencias;
+            this.arrAreas = objData.areas;
+            this.objParametros = {funcionamiento:objData.funcionamiento,inversion:objData.inversion};
         },
+
         getSearch:async function (intPagina=1,tipoBusqueda="buscar",inputBusqueda = ""){
             let strBuscar = inputBusqueda != "" ? inputBusqueda : this.strBuscar;
             this.intPagina = intPagina;
@@ -94,6 +114,7 @@ const app = {
             }
             this.getBotones();
         },
+
         selectItem:function({...item},type=""){
             if(type =="cuentas_ingresos_ccpet"){
                 this.objCuenta = item;
@@ -111,28 +132,91 @@ const app = {
                 this.isModalFuente = false;
             }
         },
+
+        getRubro:function(){
+            const arrTipoRubros = { "2.1":{cuenta:"G",tipo:1}, "2.2":{cuenta:"G",tipo:2}, "1.1":{cuenta:"I",tipo:""} };
+            if(this.strRubro != ""){
+                const tipoRubro = this.strRubro.slice(0,3);
+                if(arrTipoRubros[tipoRubro]){
+                    this.selectTipoCuenta = arrTipoRubros[tipoRubro].cuenta;
+                    this.selectTipoGasto = arrTipoRubros[tipoRubro].tipo;
+                }else{
+                    this.selectTipoCuenta = "G";
+                    this.selectTipoGasto = 3;
+                }
+
+                const arrRubro = this.strRubro.split("-");
+                console.log(arrRubro);
+                
+                const funcionamiento = this.objParametros.funcionamiento;
+                const inversion = this.objParametros.inversion;
+                if(this.selectTipoGasto == 3){
+                    if(inversion.indicador == 1){
+                        let indicador = arrRubro[0].split(".");
+                        this.objProyecto.sector = indicador[0];
+                        this.objProyecto.programa = indicador[0]+indicador[1];
+                        this.objProyecto.producto = indicador[0]+indicador[1]+indicador[3];
+                        this.objProyecto.indicador = arrRubro[0];
+                    }
+
+                    if(inversion.bpin == 1){
+                        this.objProyecto.codigo = arrRubro[1];
+                    }
+
+                    if(inversion.subprograma == 1 && inversion.meta == 1){
+                        let indicador = arrRubro[0].split(".");
+                        indicador = indicador[0]+indicador[1]+indicador[3]+indicador[4];
+                        this.objProyecto.indicador = indicador;
+                        this.objProyecto.fuente.codigo = arrRubro[3];
+                        this.selectDependencia = arrRubro[4];
+                        this.selectVigenciaGasto = arrRubro[5];
+                        this.selectMedioPago = arrRubro[6];
+                    }else if(inversion.subprograma == 1){
+
+                    }else{
+                        this.objProyecto.fuente.codigo = arrRubro[2];
+                        this.selectDependencia = arrRubro[3];
+                        this.selectVigenciaGasto = arrRubro[4];
+                        this.selectMedioPago = arrRubro[5];
+                    }
+
+                    if(inversion.meta == 1){
+
+                    }else{
+                        this.objProyecto.fuente.codigo = arrRubro[2];
+                        this.selectDependencia = arrRubro[3];
+                        this.selectVigenciaGasto = arrRubro[4];
+                        this.selectMedioPago = arrRubro[5];
+                    }
+                }
+
+                
+                
+            }
+        },
+
         getBotones:function(){
             this.arrBotones = [];
             for (let i = this.intInicioPagina; i < this.intTotalBotones; i++) {
                 this.arrBotones.push(i);
             }
         },
-        showTab:function(tab){
-            let tabs = this.$refs.rTabs.children;
-            let tabsContent = this.$refs.rTabsContent.children;
-            for (let i = 0; i < tabs.length; i++) {
-                tabs[i].classList.remove("active");
-                tabsContent[i].classList.remove("active")
-            }
-            tabs[tab-1].classList.add("active");
-            tabsContent[tab-1].classList.add("active")
-        },
     },
     computed:{
-        filterDependencias:function(){
-            let seccion = this.selectSeccion;
-            return this.arrDependencias.filter(e=>e.unidad == seccion)
-        }
+        objActo:function(){
+            const id = this.selectActo;
+            let data = this.arrActos.filter(function(e){return e.id == id;});
+            if(data.length > 0){
+                data = data[0];
+            }else{
+                data = {tipo:"",inicial:0,adicion:0,reduccion:0,traslado:0};
+            }
+            return data;
+        },
     }
 }
-Vue.createApp(app).mount("#myapp");
+
+const App = Vue.createApp(app);
+App.config.globalProperties.$formatNumber = formatNumber;
+App.config.globalProperties.$cleanFormatNumber = cleanFormatNumber;
+App.mount("#myapp");
