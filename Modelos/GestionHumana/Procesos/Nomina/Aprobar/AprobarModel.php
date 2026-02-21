@@ -393,10 +393,17 @@
 			$request = $this->select($sql);
 			if(!empty($request)){
 				$id = $request['tipo'] == 1 ? $request['id'] :$request['nomina'];
-				$sql = "SELECT detalle as nombre, sum(valdebito) as debito,sum(valcredito) as credito,cuenta 
+				$sql = "SELECT detalle as nombre, sum(valdebito) as debito,cuenta 
 				FROM comprobante_det 
-				WHERE numerotipo = $id AND tipo_comp = $this->intTipoComp GROUP BY cuenta";
-				$contabilidad = $this->select_all($sql);
+				WHERE numerotipo = $id AND tipo_comp = $this->intTipoComp  AND valcredito = 0
+				GROUP BY cuenta";
+				$arrDebito = $this->select_all($sql);
+
+				$sql = "SELECT detalle as nombre, sum(valcredito) as credito,cuenta 
+				FROM comprobante_det 
+				WHERE numerotipo = $id AND tipo_comp = $this->intTipoComp  AND valdebito = 0
+				GROUP BY cuenta";
+				$arrCredito = $this->select_all($sql);
 
 				$sql = "SELECT codigo_vigenciag as vigencia_gasto,
 				cuenta,
@@ -427,9 +434,16 @@
 
 				$debito = 0;
 				$credito = 0;
-				foreach ($contabilidad as $cont) {
+				$contabilidad = [];
+				foreach ($arrDebito as $cont) {
+					$cont['credito'] = 0;
 					$debito+=$cont['debito'];
+					$contabilidad[] = $cont;
+				}
+				foreach ($arrCredito as $cont) {
+					$cont['debito'] = 0;
 					$credito+=$cont['credito'];
+					$contabilidad[] = $cont;
 				}
 				$request['contabilidad'] = $contabilidad;
 				$request['presupuesto'] = $presupuesto;
