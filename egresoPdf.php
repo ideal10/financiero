@@ -261,7 +261,7 @@
     $nomBeneficiario = $_POST["ntercero"];
     $cuentaBancaria = "$_POST[tercerocta]";
     $cuentaBancariaEntidad = "$_POST[nbanco] - $_POST[tcta] - $_POST[cb]";
-    $formaPago = strtoupper($_POST["tipop"]);
+    $formaPago = strtoupper($_POST["tipop"]) == 'CHEQUE' ? 'CHEQUE: ' . $_POST["ncheque"] : strtoupper($_POST["tipop"]);
     $estado = $_POST["estado"];
     $tipoComprobante = 6;
 
