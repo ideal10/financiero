@@ -89,18 +89,24 @@
             die();
         }
 
-        public function getSearch(){
+        public function getBuscar(){
             if(!empty($_SESSION)){
                 $intPaginas = intval($_POST['paginas']);
                 $intPaginaNow = intval($_POST['pagina']);
                 $strBuscar = replaceChar(strClean($_POST['buscar']));
                 $strTipo = strtolower(replaceChar(strClean($_POST['tipo'])));
+                $strSector = strClean($_POST['buscar_sector']);
+                $strPrograma = strClean($_POST['buscar_programa']);
+                $strProducto = strClean($_POST['buscar_producto']);
+                $strBpin = strClean($_POST['buscar_bpin']);
                 if($strTipo == "fuentes"){
                     $request = getPaginacionFuentes($intPaginas,$intPaginaNow,$strBuscar);
-                }else if($strTipo=="cuentas_ingresos_ccpet"){
-                    $request = getPaginacionCuentasIngresosCCPET($intPaginas,$intPaginaNow,$strBuscar);
-                }else if($strTipo=="cuentas_gastos_ccpet"){
-                    $request = getPaginacionCuentasGastosCCPET($intPaginas,$intPaginaNow,$strBuscar);
+                }else if($strTipo=="rubro_ingreso"){
+                    $request = HelperPaginacion::rubrosIngresos($intPaginas,$intPaginaNow,$strBuscar);
+                }else if($strTipo=="rubro_gasto"){
+                    $request = HelperPaginacion::rubrosGastos($intPaginas,$intPaginaNow,$strBuscar);
+                }else if($strTipo=="proyecto_bpin"){
+                    $request = HelperPaginacion::rubrosInversion($intPaginas,$intPaginaNow,$strSector,$strPrograma,$strProducto,$strBuscar);
                 }
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }

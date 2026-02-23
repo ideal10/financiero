@@ -1,8 +1,9 @@
 <?php 
     headerAdmin($data);
     getModal("modalFuentes");
-    getModal("modalCuentasIngresosCcpet");
-    getModal("modalCuentasGastosCcpet");
+    getModal("Presupuesto/modalRubroIngresos");
+    getModal("Presupuesto/modalRubroGastos");
+    getModal("modalProyectosBpin");
 ?>
 <div>
     <div class="d-flex mb-3">
@@ -78,136 +79,168 @@
         <div class="w-50 d-flex">
             <div class="form-control">
                 <label class="form-label">Rubro:</label>
-                <input type="text" class="bg-warning cursor-pointer" @change="getRubro()" v-model="strRubro">
+                <input type="text" @change="getRubro()" v-model="strRubro">
             </div>
         </div>
     </div>
     <div class="d-flex">
         <div class="w-50 d-flex">
-            <div class="form-control">
-                <label class="form-label">Dependencia <span class="text-danger fw-bolder">*</span>:</label>
-                <select v-model="selectDependencia">
-                    <option value="">Seleccione</option>
-                    <option v-for="(data,index) in arrDependencias" :key="index" :value="data.codigo">{{data.codigo+" - "+data.nombre}}</option>
-                </select>
-            </div>
-            <div class="form-control">
-                <label class="form-label">Medio de pago <span class="text-danger fw-bolder">*</span>:</label>
-                <select v-model="selectMedioPago">
-                    <option value="">Seleccione</option>
-                    <option value="CSF">CSF</option>
-                    <option value="SSF">SSF</option>
-                </select>
-            </div>
-        </div>
-        <div class="w-50 d-flex">
-            <div class="form-control">
-                <label class="form-label">Vigencia de gasto <span class="text-danger fw-bolder">*</span>:</label>
-                <select v-model="selectVigenciaGasto">
-                    <option value="">Seleccione</option>
-                    <option v-for="(data,index) in arrVigencias" :key="index" :value="data.codigo">{{data.codigo+" - "+data.nombre}}</option>
-                </select>
-            </div>
-            <div class="form-control" v-show="selectTipoGasto !=3">
-                <label class="form-label">Área <span class="text-danger fw-bolder">*</span>:</label>
-                <select v-model="selectArea">
-                    <option value="">Seleccione</option>
-                    <option v-for="(data,index) in arrAreas" :key="index" :value="data.codigo">{{data.codigo+" - "+data.nombre}}</option>
-                </select>
-            </div>
-        </div>
-    </div>
-    <div class="d-flex">
-        <div class="w-50 d-flex">
-            <div class="form-control" v-show="selectTipoGasto !=3">
-                <label class="form-label" for="">Cuenta presupuestal <span class="text-danger fw-bolder">*</span>:</label>
+            <div class="form-control" v-show="selectTipoCuenta == 'I'">
+                <label class="form-label" for="">Rubro de ingresos <span class="text-danger fw-bolder">*</span>:</label>
                 <div class="d-flex">
-                    <input type="text"  class="colordobleclik w-25"  v-show="selectTipoCuenta == 'I'" v-model="objCuenta.codigo" @dblclick="isModalCuentasIngresosCcpet=true;getSearch(1,'cuentas_ingresos_ccpet')" @change="getSearch(1,'cuentas_ingresos_ccpet',objCuenta.codigo)" >
-                    <input type="text"  class="colordobleclik w-25"  v-show="selectTipoCuenta == 'G'" v-model="objCuenta.codigo" @dblclick="isModalCuentasGastosCcpet=true;getSearch(1,'cuentas_gastos_ccpet')" @change="getSearch(1,'cuentas_gastos_ccpet',objCuenta.codigo)" >
+                    <input type="text"  class="colordobleclik w-25 cursor-pointer"  readonly v-model="objCuenta.codigo" @dblclick="isModalRubroIngreso=true;getSearch(1,'rubro_ingreso')">
                     <input type="text" disabled readonly v-model="objCuenta.nombre">
                 </div>
             </div>
-            <div class="form-control" v-show="selectTipoGasto !=3 && isClasificador">
-                <label class="form-label" for="">Clasificador <span class="text-danger fw-bolder">*</span>:</label>
+            <div class="form-control" v-show="selectTipoGasto !=3 && selectTipoCuenta == 'G'">
+                <label class="form-label" for="">Rubro de gastos <span class="text-danger fw-bolder">*</span>:</label>
                 <div class="d-flex">
-                    <input type="text"  class="colordobleclik w-25"  v-model="objClasificador.codigo" >
-                    <input type="text" disabled readonly v-model="objClasificador.nombre">
+                    <input type="text"  class="colordobleclik w-25 cursor-pointer"  readonly v-model="objCuenta.codigo" @dblclick="isModalRubroGasto=true;getSearch(1,'rubro_gasto')">
+                    <input type="text" disabled readonly v-model="objCuenta.nombre">
                 </div>
             </div>
-            <div class="form-control" v-show="selectTipoGasto == 3">
+            <div class="form-control" v-show="selectTipoGasto == 3 && selectTipoCuenta=='G'">
                 <label class="form-label" for="">Sector:</label>
-                <input type="text"  disabled :value ="objProyecto.sector" >
+                <input type="text"  readonly class="colordobleclik cursor-pointer" @dblclick="isModalRubro=true;getSearch(1,'proyecto_bpin');" :value ="objProyecto.sector" >
             </div>
-            <div class="form-control" v-show="selectTipoGasto == 3">
+            <div class="form-control" v-show="selectTipoGasto == 3 && selectTipoCuenta=='G'">
                 <label class="form-label" for="">Programa:</label>
                 <input type="text"  disabled :value ="objProyecto.programa" >
             </div>
-            <div class="form-control" v-show="selectTipoGasto == 3">
+            <div class="form-control" v-show="selectTipoGasto == 3 && selectTipoCuenta=='G'">
                 <label class="form-label" for="">Producto:</label>
                 <input type="text"  disabled :value ="objProyecto.producto" >
             </div>
-            <div class="form-control" v-show="selectTipoGasto == 3">
+            <div class="form-control" v-show="selectTipoGasto == 3 && selectTipoCuenta=='G'">
                 <label class="form-label" for="">Indicador:</label>
                 <input type="text"  disabled :value ="objProyecto.indicador" >
             </div>
-            <div class="form-control" v-show="selectTipoGasto == 3">
+            <div class="form-control" v-show="selectTipoGasto == 3 && selectTipoCuenta=='G'">
                 <label class="form-label" for="">Meta:</label>
-                <input type="text"  disabled :value ="objProgramatico.codigo" >
+                <input type="text"  disabled :value ="objProyecto.meta" >
             </div>
-            <div class="form-control" v-show="selectTipoGasto == 3">
+            <div class="form-control" v-show="selectTipoGasto == 3 && selectTipoCuenta=='G'">
                 <label class="form-label" for="">Bpin:</label>
                 <input type="text"  disabled :value="objProyecto.codigo" >
             </div>
         </div>
         <div class="w-50 d-flex">
             <div class="form-control">
-                <label class="form-label" for="">Fuente <span class="text-danger fw-bolder">*</span>:</label>
+                <label class="form-label" for="">Fuente:</label>
                 <div class="d-flex">
-                    <input type="text"  class="colordobleclik w-25" v-model="objFuente.codigo" @dblclick="isModalFuente=true;getSearch(1,'fuentes')" @change="getSearch(1,'fuentes',objFuente.codigo);">
-                    <input type="text" v-model="objFuente.nombre" disabled readonly>
+                    <input type="text"  class="w-25" :value="objFuente.codigo" disabled>
+                    <input type="text" :value="objFuente.nombre" disabled>
                 </div>
+            </div>
+        </div>
+    </div>
+    <div class="d-flex">
+        <div class="w-50 d-flex">
+            <div class="form-control">
+                <label class="form-label">Vigencia de gasto:</label>
+                <select :value="selectVigenciaGasto" disabled>
+                    <option value="">Seleccione</option>
+                    <option v-for="(data,index) in arrVigencias" :key="index" :value="data.codigo">{{data.codigo+" - "+data.nombre}}</option>
+                </select>
+            </div>
+            <div class="form-control">
+                <label class="form-label">Dependencia:</label>
+                <select :value="selectDependencia" disabled>
+                    <option value="">Seleccione</option>
+                    <option v-for="(data,index) in arrDependencias" :key="index" :value="data.codigo">{{data.codigo+" - "+data.nombre}}</option>
+                </select>
+            </div>
+        </div>
+        <div class="w-50 d-flex">
+            <div class="form-control">
+                <label class="form-label">Medio de pago:</label>
+                <select :value="selectMedioPago" disabled>
+                    <option value="">Seleccione</option>
+                    <option value="CSF">CSF</option>
+                    <option value="SSF">SSF</option>
+                </select>
             </div>
             <div class="form-control">
                 <label class="form-label">Valor <span class="text-danger fw-bolder">*</span>:</label>
                 <div class="d-flex">
-                    <input type="text">
-                    <button type="button" class="btn btn-primary">Agregar</button>
+                    <input type="text" class="text-right" v-model="objValor.valor_formato" @input="formatInputNumber(objValor,'valor_formato','valor')">
+                    <app-button  @click="addItem()" color="primary">Agregar</app-button>
                 </div>
             </div>
         </div>
     </div>
     <div class="overflow-auto max-vh-30 overflow-x-hidden " >
-        <table class="table table-hover fw-normal">
+        <table class="table fw-normal">
             <thead>
                 <tr>
+                    <th>Indicador</th>
+                    <th>Meta</th>
+                    <th>BPIN</th>
+                    <th>CCPET</th>
+                    <th>Fuente</th>
                     <th>Dependencia</th>
-                    <th>Medio de pago</th>
                     <th>Vigencia del gasto</th>
-                    <th>Rubro</th>
-                    <th>Clasificador</th>
-                    <th>{{selectModificacion==3 ? 'Crédito' : 'Ingresos'}}</th>
-                    <th>{{selectModificacion==3 ? 'Contracrédito' : 'Gastos'}}</th>
+                    <th>Medio de pago</th>
+                    <th>{{selectModificacion==3 ? 'Crédito' : 'Ingreso'}}</th>
+                    <th>{{selectModificacion==3 ? 'Contracrédito' : 'Gasto'}}</th>
                     <th>Opciones</th>
                 </tr>
             </thead>
             <tbody>
-                <tr></tr>
+                <tr v-for="(data,index) in arrDetalle">
+                    <td>{{data.indicador+"-"+data.nombre_indicador}}</td>
+                    <td>{{data.meta+"-"+data.nombre_meta}}</td>
+                    <td>{{data.bpin+"-"+data.nombre_bpin}}</td>
+                    <td>{{data.cuenta.codigo+"-"+data.cuenta.nombre}}</td>
+                    <td>{{data.fuente.codigo+"-"+data.fuente.nombre}}</td>
+                    <td>{{data.dependencia+"-"+data.nombre_dependencia}}</td>
+                    <td>{{data.vigencia+"-"+data.nombre_vigencia}}</td>
+                    <td class="text-center">{{data.medio_pago}}</td>
+                    <td>
+                        <div class="form-control" v-if="data.tipo_cuenta == 'I'">
+                            <input type="text"  class="text-right" v-model="data.ingreso.valor_formato" @input="formatInputNumber(data.ingreso,'valor_formato','valor')">
+                        </div>
+                        <div v-else class="text-right">{{data.ingreso.valor_formato}}</div>
+                    </td>
+                    <td>
+                        <div class="form-control" v-if="data.tipo_cuenta == 'G'">
+                            <input type="text"  class="text-right" v-model="data.gasto.valor_formato" @input="formatInputNumber(data.gasto,'valor_formato','valor')">
+                        </div>
+                        <div v-else class="text-right">{{data.gasto.valor_formato}}</div>
+                    </td>
+                    <td>
+                        <div class="d-flex justify-center gap-2">
+                                <app-button btn="eliminar" @click="delItem(index)"></app-button>
+                        </div> 
+                    </td>
+                </tr>
+                <tr class="text-right fw-bold">
+                    <td class="text-nowrap" colspan="8" :class="totales.diferencia != 0 ? 'text-danger' : ''">Diferencia: {{$formatNumber(totales.diferencia)}}</td>
+                    <td class="text-nowrap">Total ingresos: {{$formatNumber(totales.ingresos)}}</td>
+                    <td class="text-nowrap">Total gastos: {{$formatNumber(totales.gastos)}}</td>
+                </tr>
             </tbody>
         </table>
     </div>
 </div>
-<div class="overflow-auto max-vh-50 overflow-x-hidden " >
-    <table class="table table-hover fw-normal">
+<div class="overflow-auto max-vh-50 overflow-x-hidden mt-2">
+    <table class="table fw-normal">
         <thead>
+            <tr><th colspan="4" class="text-center">Control de fuentes</th></tr>
             <tr>
                 <th>Fuente</th>
                 <th>{{selectModificacion==3 ? 'Crédito' : 'Ingresos'}}</th>
                 <th>{{selectModificacion==3 ? 'Contracrédito' : 'Gastos'}}</th>
-                <th>Saldo</th>
+                <th>Diferencia</th>
             </tr>
         </thead>
         <tbody>
-            <tr></tr>
+            <tr v-for="(data,index) in fuentes" :key="index" :class="data.diferencia != 0 ? 'text-danger fw-bold' : ''">
+                <td>{{data.codigo+"-"+data.nombre}}</td>
+                <td class="text-right">{{$formatNumber(data.ingreso)}}</td>
+                <td class="text-right">{{$formatNumber(data.gasto)}}</td>
+                <td class="text-right">{{$formatNumber(data.diferencia)}}</td>
+            </tr>
         </tbody>
     </table>
 </div>

@@ -2,7 +2,7 @@
     <div class="modal-dialog modal-xl" >
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">Buscar proyectos</h5>
+                <h5 class="modal-title">Buscar rubros de inversión</h5>
                 <button type="button" @click="isModalRubro=false;" class="btn btn-close"><div></div><div></div></button>
             </div>
             
@@ -40,7 +40,7 @@
                     <div class="w-75">
                         <div class="form-control justify-between">
                             <label class="form-label" for="">Buscar:</label>
-                            <input type="search" v-model="strBuscar" @keyup="getSearch(1,'proyecto_bpin')" placeholder="buscar por codigo bpin o nombre">
+                            <input type="search" v-model="strBuscar" @keyup="getSearch(1,'proyecto_bpin')">
                         </div>
                     </div>
                     <div class="w-25">
@@ -68,7 +68,10 @@
                                 <th>Indicador</th>
                                 <th>Meta</th>
                                 <th>Proyecto</th>
+                                <th>Dependencia</th>
                                 <th>Fuente</th>
+                                <th>Vigencia</th>
+                                <th>Medio pago</th>
                                 <th>Saldo</th>
                             </tr>
                         </thead>
@@ -80,7 +83,10 @@
                                 <td>{{data.indicador_format+" - "+data.nombre_indicador}}</td>
                                 <td>{{data.meta+" - "+data.nombre_meta}}</td>
                                 <td>{{data.codigo+" - "+data.nombre}}</td>
+                                <td>{{data.seccion+" - "+data.nombre_seccion}}</td>
                                 <td>{{data.fuente+" - "+data.nombre_fuente}}</td>
+                                <td>{{data.vigencia+" - "+data.nombre_vigencia}}</td>
+                                <td class="text-center">{{data.pago}}</td>
                                 <td class="text-right">{{data.saldo_format}}</td>
                             </tr>
                         </tbody>
