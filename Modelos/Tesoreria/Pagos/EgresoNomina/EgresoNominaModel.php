@@ -472,7 +472,7 @@
                     det.saludemp as valor_salud_empresa,
                     det.valor_pension_empleado,
                     det.pensionemp as valor_pension_empresa,
-                    det.fondosolid as valor_fondo,
+                    det.valor_fondo,
                     det.retefte as valor_retencion,
                     det.otrasdeduc as valor_descuento,
                     det.totaldeduc as valor_total_descuentos,
