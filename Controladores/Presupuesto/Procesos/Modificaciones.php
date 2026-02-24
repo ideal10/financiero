@@ -99,18 +99,104 @@
                 $strPrograma = strClean($_POST['buscar_programa']);
                 $strProducto = strClean($_POST['buscar_producto']);
                 $strBpin = strClean($_POST['buscar_bpin']);
-                if($strTipo == "fuentes"){
-                    $request = getPaginacionFuentes($intPaginas,$intPaginaNow,$strBuscar);
-                }else if($strTipo=="rubro_ingreso"){
-                    $request = HelperPaginacion::rubrosIngresos($intPaginas,$intPaginaNow,$strBuscar);
+                $strRubro = strClean($_POST['rubro']);
+                if($strTipo=="rubro_ingreso"){
+                    if($strRubro != ""){
+                        $arrRubro = explode("-",$strRubro);
+                        $filtros['cuenta'] = $arrRubro[0];
+                        $filtros['fuente'] = $arrRubro[1];
+                    }
+                    $request = HelperPaginacion::rubrosIngresos($intPaginas,$intPaginaNow,$strBuscar,$filtros);
                 }else if($strTipo=="rubro_gasto"){
-                    $request = HelperPaginacion::rubrosGastos($intPaginas,$intPaginaNow,$strBuscar);
+                    if($strRubro != ""){
+                        $params = HelperPresupuesto::getParametroRubro('funcionamiento');
+                        $arrRubro = explode("-",$strRubro);
+                        $filtros['cuenta'] = $arrRubro[0];
+                        $filtros['fuente'] = $arrRubro[1];
+                        if($params['dependencia'] == 1){
+                            $filtros['dependencia'] = $arrRubro[2];
+                        }
+                        if($params['vigencia'] == 1){
+                            $filtros['vigencia'] = $arrRubro[3];
+                        }
+                        if($params['medio_pago'] == 1){
+                            $filtros['medio_pago'] = $arrRubro[4];
+                        }
+                    }
+                    $request = HelperPaginacion::rubrosGastos($intPaginas,$intPaginaNow,$strBuscar,$filtros);
                 }else if($strTipo=="proyecto_bpin"){
-                    $request = HelperPaginacion::rubrosInversion($intPaginas,$intPaginaNow,$strSector,$strPrograma,$strProducto,$strBuscar);
+                    if($strRubro != ""){
+                        $params = HelperPresupuesto::getParametroRubro('inversion');
+                        $arrRubro = explode("-",$strRubro);
+                        $arrIndicador = explode(".",$arrRubro[0]);
+                        $indicador = $arrIndicador[0].$arrIndicador[1].$arrIndicador[2].$arrIndicador[3];
+                        $filtros['indicador'] = $indicador;
+                        $filtros['bpin'] = $arrRubro[1];
+                        $filtros['fuente'] = $arrRubro[2];
+                        $filtros['dependencia'] = $arrRubro[3];
+                        $filtros['vigencia'] = $arrRubro[4];
+                        $filtros['medio_pago'] = $arrRubro[5];
+                        if($params['subprograma']==1){
+                            $indicador = $arrIndicador[0].$arrIndicador[1].$arrIndicador[3].$arrIndicador[4];
+                            $filtros['indicador'] = $indicador;
+                        }
+
+                        if($params['meta'] == 1 && $filtros['meta'] != ""){
+                            $filtros['meta'] = $arrRubro[2];
+                            $filtros['fuente'] = $arrRubro[3];
+                            $filtros['dependencia'] = $arrRubro[4];
+                            $filtros['vigencia'] = $arrRubro[5];
+                            $filtros['medio_pago'] = $arrRubro[6];
+                        }
+                    }
+                    $request = HelperPaginacion::rubrosInversion($intPaginas,$intPaginaNow,$strSector,$strPrograma,$strProducto,$strBuscar,$filtros);
                 }
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }
             die();
+        }
+
+        public function guardar(){
+            $data = json_decode(file_get_contents("php://input"),true);
+            $diferenciaFuente = intval($data['diferencia_fuente']);
+            $diferenciaDetalle = intval($data['diferencia_detalle']);
+            $modificacion = intval($data['modificacion']);
+            $arrDetalle = $data['detalle'];
+            $arrValid = [
+                "acto_id"=>$data['acto_id'],
+                "modificacion"=>$data['modificacion'],
+                "fecha"=>$data['fecha'],
+            ];
+
+            $arrCampos = [
+                "acto_id"=>"required;acto administrativo",
+                "modificacion"=>"required;tipo de modificación",
+                "fecha"=>"required",
+            ];
+
+            $arrErrores = [];
+            $errores = validator()->validate($arrCampos,$arrValid)->getErrors();
+
+            if($diferenciaFuente){
+                $errores['diferencia_fuente'] = ["No puede haber diferencias en las fuentes"];
+            }
+
+            if($diferenciaDetalle){
+                $errores['diferencia_detalle'] = ["No puede haber diferencias en los rubros"];
+            }
+
+            if(!empty($errores)){
+                $arrErrores[] = $errores;
+            }
+
+            foreach ($arrDetalle as &$det) {
+                
+            }
+
+            if(!empty($arrErrores)){
+                $arrResponse = array("status"=>false,"msg"=>"Por favor, revise los campos.","errores"=>$errores);
+            }
+            dep($errores);exit;
         }
     }
 ?>

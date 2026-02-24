@@ -262,6 +262,61 @@
             return $arrData;
         }
 
+        public static function getEstadoRubroIngreso($parametros){
+            /* Parametros para esta función sera los siguientes:
+            cuenta => cuentas ccpet
+            fuente => fuente presupuestal
+            dependencia => antigua sección presupuestal,
+            medio_pago => medio de pago CSF o SSF
+            vig_gasto => vigencia del gasto
+            vigencia => año de consulta
+            */
+            $con = new Mysql();
+            
+            $sql_inicial = "SELECT SUM(valor) AS valor_total_inicial 
+            FROM ccpetinicialing 
+            WHERE cuenta = '$parametros[cuenta]' 
+            AND fuente = '$parametros[fuente]' 
+            AND vigencia = '$parametros[vigencia]' 
+            AND seccion_presupuestal = '$parametros[dependencia]' 
+            AND medio_pago = '$parametros[medio_pago]' 
+            AND vigencia_gasto = '$parametros[vig_gasto]'";
+            $data_inicial = $con->select($sql_inicial);
+            $inicial += $data_inicial["valor_total_inicial"];
+            $cuentaValida = $parametros['cuenta'];
+
+            /* adición a presupuesto */
+            $sql_adicion = "SELECT SUM(valor) AS valot_total_adicion 
+            FROM ccpet_adiciones 
+            WHERE cuenta LIKE '$cuentaValida%' 
+            AND fuente LIKE '$parametros[fuente]%' 
+            AND vigencia LIKE '$parametros[vigencia]%' 
+            AND seccion_presupuestal LIKE '$parametros[dependencia]%' 
+            AND codigo_vigenciag LIKE '$parametros[vig_gasto]%' 
+            AND medio_pago LIKE '$parametros[medio_pago]%' AND tipo_cuenta = 'I'";
+
+            $data_adicion = $con->select($sql_adicion);
+            $adicion = $data_adicion["valot_total_adicion"];
+
+            /* reduccion a presupuesto */
+            $sql_reduccion = "SELECT SUM(valor) AS valor_total_reduccion 
+            FROM ccpet_reducciones 
+            WHERE cuenta LIKE '$cuentaValida%' 
+            AND fuente LIKE '$parametros[fuente]%' 
+            AND vigencia LIKE '$parametros[vigencia]%' 
+            AND seccion_presupuestal LIKE '$parametros[dependencia]%' 
+            AND codigo_vigenciag LIKE '$parametros[vig_gasto]%' 
+            AND medio_pago LIKE '$parametros[medio_pago]%' AND tipo_cuenta = 'I'";
+
+            $data_reduccion = $con->select($sql_reduccion);
+            $reduccion = $data_reduccion["valor_total_reduccion"];
+
+            $saldo = $inicial+$adicion-$reduccion;
+            $saldo = round($saldo, 2);
+            $data = ["saldo"=>$saldo];
+            return $data;
+        }
+
         public static function getSaldoCdp($data){
             $id = $data['id'];
             $vigencia = $data['vigencia'];

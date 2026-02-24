@@ -33,6 +33,7 @@
                                 <th>Dependencia</th>
                                 <th>Vigencia</th>
                                 <th>Medio pago</th>
+                                <th>Saldo</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -42,6 +43,7 @@
                                 <td class="text-nowrap">{{data.dependencia+" - "+data.nombre_dependencia}}</td>
                                 <td class="text-nowrap">{{data.vigencia+" - "+data.nombre_vigencia}}</td>
                                 <td class="text-center">{{data.medio_pago}}</td>
+                                <td class="text-right">{{data.saldo_format}}</td>
                             </tr>
                         </tbody>
                     </table>

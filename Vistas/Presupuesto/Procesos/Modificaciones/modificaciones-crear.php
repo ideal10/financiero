@@ -20,22 +20,22 @@
         </div>
         <div class="form-control">
             <label class="form-label">Tipo de modificación <span class="text-danger fw-bolder">*</span>:</label>
-            <select v-model="selectModificacion">
+            <select v-model="selectModificacion" :disabled="arrDetalle.length > 0 ? '' : false">
                 <option value="">Seleccione</option>
                 <option value="1">Adición</option>
                 <option value="2">Reducción</option>
                 <option value="3">Traslado</option>
             </select>
         </div>
-        <div class="form-control" v-if="objActo.tipo == 'M'">
+        <div class="form-control" v-if="objActo.tipo == 'M' && selectModificacion == 1">
             <label class="form-label" for="">Adición:</label>
             <input  type="text" class="text-right" :value="$formatNumber(objActo.adicion)" disabled>
         </div>
-        <div class="form-control" v-if="objActo.tipo == 'M'">
+        <div class="form-control" v-if="objActo.tipo == 'M' && selectModificacion == 2">
             <label class="form-label" for="">Reducción:</label>
             <input  type="text" class="text-right" :value="$formatNumber(objActo.reduccion)" disabled>
         </div>
-        <div class="form-control" v-if="objActo.tipo == 'M'">
+        <div class="form-control" v-if="objActo.tipo == 'M' && selectModificacion == 3">
             <label class="form-label" for="">Traslados:</label>
             <input  type="text" class="text-right" :value="$formatNumber(objActo.traslado)" disabled>
         </div>
@@ -43,7 +43,7 @@
             <label for="labelCheckName3" class="me-2">Finalizar: </label>
             <div class="d-flex">
                 <label for="labelCheckName3" class="form-switch">
-                    <input type="checkbox" id="labelCheckName3" v-model="isFinalizar">
+                    <input type="checkbox" id="labelCheckName3" disabled :checked="finalizar">
                     <span></span>
                 </label>
             </div>
@@ -55,7 +55,6 @@
             <div class="form-control" v-if="selectModificacion==3">
                 <label class="form-label">Tipo de traslado <span class="text-danger fw-bolder">*</span>:</label>
                 <select v-model="selectTraslado">
-                    <option value="">Seleccione</option>
                     <option value="R">Contracrédito</option>
                     <option value="C">Crédito</option>
                 </select>
@@ -67,7 +66,7 @@
                     <option value="G">Gastos</option>
                 </select>
             </div>
-            <div class="form-control" v-show="selectTipoCuenta == 'G'">
+            <div class="form-control" v-show="selectTipoCuenta == 'G' || selectModificacion == 3">
                 <label class="form-label">Tipo de gasto <span class="text-danger fw-bolder">*</span>:</label>
                 <select v-model="selectTipoGasto">
                     <option value="1">Funcionamiento</option>
@@ -85,41 +84,41 @@
     </div>
     <div class="d-flex">
         <div class="w-50 d-flex">
-            <div class="form-control" v-show="selectTipoCuenta == 'I'">
+            <div class="form-control" v-show="selectTipoCuenta == 'I' && selectModificacion != 3">
                 <label class="form-label" for="">Rubro de ingresos <span class="text-danger fw-bolder">*</span>:</label>
                 <div class="d-flex">
                     <input type="text"  class="colordobleclik w-25 cursor-pointer"  readonly v-model="objCuenta.codigo" @dblclick="isModalRubroIngreso=true;getSearch(1,'rubro_ingreso')">
                     <input type="text" disabled readonly v-model="objCuenta.nombre">
                 </div>
             </div>
-            <div class="form-control" v-show="selectTipoGasto !=3 && selectTipoCuenta == 'G'">
+            <div class="form-control" v-show="selectTipoGasto !=3 && selectTipoCuenta == 'G' || selectModificacion == 3 && selectTipoGasto !=3 ">
                 <label class="form-label" for="">Rubro de gastos <span class="text-danger fw-bolder">*</span>:</label>
                 <div class="d-flex">
                     <input type="text"  class="colordobleclik w-25 cursor-pointer"  readonly v-model="objCuenta.codigo" @dblclick="isModalRubroGasto=true;getSearch(1,'rubro_gasto')">
                     <input type="text" disabled readonly v-model="objCuenta.nombre">
                 </div>
             </div>
-            <div class="form-control" v-show="selectTipoGasto == 3 && selectTipoCuenta=='G'">
+            <div class="form-control" v-show="selectTipoGasto == 3 && selectTipoCuenta=='G' || selectModificacion == 3 && selectTipoGasto == 3">
                 <label class="form-label" for="">Sector:</label>
                 <input type="text"  readonly class="colordobleclik cursor-pointer" @dblclick="isModalRubro=true;getSearch(1,'proyecto_bpin');" :value ="objProyecto.sector" >
             </div>
-            <div class="form-control" v-show="selectTipoGasto == 3 && selectTipoCuenta=='G'">
+            <div class="form-control" v-show="selectTipoGasto == 3 && selectTipoCuenta=='G' || selectModificacion == 3 && selectTipoGasto == 3">
                 <label class="form-label" for="">Programa:</label>
                 <input type="text"  disabled :value ="objProyecto.programa" >
             </div>
-            <div class="form-control" v-show="selectTipoGasto == 3 && selectTipoCuenta=='G'">
+            <div class="form-control" v-show="selectTipoGasto == 3 && selectTipoCuenta=='G' || selectModificacion == 3 && selectTipoGasto == 3">
                 <label class="form-label" for="">Producto:</label>
                 <input type="text"  disabled :value ="objProyecto.producto" >
             </div>
-            <div class="form-control" v-show="selectTipoGasto == 3 && selectTipoCuenta=='G'">
+            <div class="form-control" v-show="selectTipoGasto == 3 && selectTipoCuenta=='G' || selectModificacion == 3 && selectTipoGasto == 3">
                 <label class="form-label" for="">Indicador:</label>
                 <input type="text"  disabled :value ="objProyecto.indicador" >
             </div>
-            <div class="form-control" v-show="selectTipoGasto == 3 && selectTipoCuenta=='G'">
+            <div class="form-control" v-show="selectTipoGasto == 3 && selectTipoCuenta=='G' || selectModificacion == 3 && selectTipoGasto == 3">
                 <label class="form-label" for="">Meta:</label>
                 <input type="text"  disabled :value ="objProyecto.meta" >
             </div>
-            <div class="form-control" v-show="selectTipoGasto == 3 && selectTipoCuenta=='G'">
+            <div class="form-control" v-show="selectTipoGasto == 3 && selectTipoCuenta=='G' || selectModificacion == 3 && selectTipoGasto == 3">
                 <label class="form-label" for="">Bpin:</label>
                 <input type="text"  disabled :value="objProyecto.codigo" >
             </div>
@@ -160,6 +159,10 @@
                     <option value="SSF">SSF</option>
                 </select>
             </div>
+            <div class="form-control" v-if="selectModificacion == 2 || selectTraslado =='R' && selectModificacion == 3">
+                <label class="form-label">Saldo:</label>
+                <input type="text" class="text-right" :value="$formatNumber(saldo)" disabled>
+            </div>
             <div class="form-control">
                 <label class="form-label">Valor <span class="text-danger fw-bolder">*</span>:</label>
                 <div class="d-flex">
@@ -197,13 +200,13 @@
                     <td>{{data.vigencia+"-"+data.nombre_vigencia}}</td>
                     <td class="text-center">{{data.medio_pago}}</td>
                     <td>
-                        <div class="form-control" v-if="data.tipo_cuenta == 'I'">
+                        <div class="form-control" v-if="data.tipo_cuenta == 'I' || data.tipo_cuenta == 'C'">
                             <input type="text"  class="text-right" v-model="data.ingreso.valor_formato" @input="formatInputNumber(data.ingreso,'valor_formato','valor')">
                         </div>
                         <div v-else class="text-right">{{data.ingreso.valor_formato}}</div>
                     </td>
                     <td>
-                        <div class="form-control" v-if="data.tipo_cuenta == 'G'">
+                        <div class="form-control" v-if="data.tipo_cuenta == 'G' || data.tipo_cuenta == 'R'">
                             <input type="text"  class="text-right" v-model="data.gasto.valor_formato" @input="formatInputNumber(data.gasto,'valor_formato','valor')">
                         </div>
                         <div v-else class="text-right">{{data.gasto.valor_formato}}</div>
@@ -216,8 +219,8 @@
                 </tr>
                 <tr class="text-right fw-bold">
                     <td class="text-nowrap" colspan="8" :class="totales.diferencia != 0 ? 'text-danger' : ''">Diferencia: {{$formatNumber(totales.diferencia)}}</td>
-                    <td class="text-nowrap">Total ingresos: {{$formatNumber(totales.ingresos)}}</td>
-                    <td class="text-nowrap">Total gastos: {{$formatNumber(totales.gastos)}}</td>
+                    <td class="text-nowrap">{{selectModificacion==3 ? 'Total crédito' : 'Total ingreso'}}: {{$formatNumber(totales.ingresos)}}</td>
+                    <td class="text-nowrap">{{selectModificacion==3 ? 'Total contracrédito' : 'Total gastos'}}: {{$formatNumber(totales.gastos)}}</td>
                 </tr>
             </tbody>
         </table>
