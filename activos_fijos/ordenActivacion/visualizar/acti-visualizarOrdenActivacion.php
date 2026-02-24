@@ -1,4 +1,4 @@
-e<?php
+<?php
 	require_once '../../../comun.inc';
     require '../../../funciones.inc';
     require '../../../conversor.php';
