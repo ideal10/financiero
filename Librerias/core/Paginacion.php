@@ -631,10 +631,25 @@
         }
 
         if($intTipoEgreso != ""){
-            if($intTipoEgreso != 2){
-                $intTipoEgreso = " AND hum.tipo = 1";
+            if($intTipoEgreso == 1){
+                $intTipoEgreso = " AND hum.tipo = 1 AND NOT EXISTS (
+                    SELECT 1
+                    FROM tesoegresosnomina eg
+                    WHERE (eg.id_orden = cab.id_nom OR eg.id_orden = cab.id_aprob) AND eg.estado = 'S'
+                ) ";
+            }else if($intTipoEgreso == 3){
+                $intTipoEgreso = " AND hum.tipo = 1 AND NOT EXISTS (
+                    SELECT 1
+                    FROM tesoegresosnomina eg
+                    INNER JOIN tesoegresosnomina_det det ON eg.id_orden = det.id_orden AND det.estado = 'S'
+                    WHERE (eg.id_orden = cab.id_nom OR eg.id_orden = cab.id_aprob) AND eg.estado = 'S' AND det.tipo ='DS'
+                ) ";
             }else{
-                $intTipoEgreso = " AND hum.tipo = 2";
+                $intTipoEgreso = " AND hum.tipo = 2 AND NOT EXISTS (
+                    SELECT 1
+                    FROM tesoegresosnomina eg
+                    WHERE (eg.id_orden = cab.id_nom OR eg.id_orden = cab.id_aprob) AND eg.estado = 'S'
+                ) ";
             }
         }
 
@@ -659,11 +674,7 @@
             INNER JOIN humnomina hum ON cab.id_nom = hum.id_nom
             LEFT JOIN terceros t ON cab.tercero = t.cedulanit
             WHERE cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' $strLiquidacion $strCodigo $intTipoEgreso
-            AND cab.tipo_mov = '201' AND cab.estado ='S' AND NOT EXISTS (
-                SELECT 1
-                FROM tesoegresosnomina eg
-                WHERE (eg.id_orden = cab.id_nom OR eg.id_orden = cab.id_aprob) AND eg.estado = 'S'
-            ) 
+            AND cab.tipo_mov = '201' AND cab.estado ='S' 
             ORDER BY cab.id_aprob DESC $limit";
 
         $sqlTotal = "SELECT count(*) as total
@@ -671,11 +682,7 @@
             INNER JOIN humnomina hum ON cab.id_nom = hum.id_nom
             LEFT JOIN terceros t ON cab.tercero = t.cedulanit
             WHERE cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' $strLiquidacion $strCodigo $intTipoEgreso
-            AND cab.tipo_mov = '201' AND cab.estado ='S' AND NOT EXISTS (
-                SELECT 1
-                FROM tesoegresosnomina eg
-                WHERE (eg.id_orden = cab.id_nom OR eg.id_orden = cab.id_aprob) AND eg.estado = 'S'
-            )   
+            AND cab.tipo_mov = '201' AND cab.estado ='S'
             ORDER BY cab.id_aprob DESC";
 
         $request = $con->select_all($sql);

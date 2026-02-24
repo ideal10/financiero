@@ -738,13 +738,11 @@
                 $totalValor = 0;
                 $detalle = array_values(array_filter($arrData,function($e)use($tercero){return $tercero == $e['documento_entidad'];}));
                 foreach ($detalle as $det) {
-                    if(!$this->model->validarEgresos($intTipoEgreso,$det['documento'],$intIdAprobado,$det['documento_entidad'])){
-                        $totalNeto += $det['valor_neto'];
-                        $totalValor+=$det['valor_neto'];
-                        $det['selected'] = 1;
-                        $det['nombre_entidad'] = getNombreTercero($det['documento_entidad']);
-                        array_push($arrLiquidacion,$det);
-                    }
+                    $totalNeto += $det['valor_neto'];
+                    $totalValor+=$det['valor_neto'];
+                    $det['selected'] = 1;
+                    $det['nombre_entidad'] = getNombreTercero($det['documento_entidad']);
+                    array_push($arrLiquidacion,$det);
                 }
                 if($totalNeto > 0){
                     array_push($arrLiquidacion,array("type"=>"total","tercero"=>$tercero,"selected" => 1,"total_neto"=> $totalNeto,"total_valor"=> $totalValor));
