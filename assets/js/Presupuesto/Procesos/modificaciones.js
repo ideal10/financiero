@@ -70,7 +70,8 @@ const app = {
             arrActos:[],
             arrSectores:[],
             arrProgramas:[],
-            arrProductos:[]
+            arrProductos:[],
+            errores:{}
         }
     },
 
@@ -189,6 +190,7 @@ const app = {
                     }else{
                         Swal.fire("Error",objData.msg,"error");
                         vue.errores = objData.errores ? objData.errores : {};
+                        vue.arrDetalle = objData.detalle ? objData.detalle : [];
                     }
                 }
             });
@@ -297,7 +299,8 @@ const app = {
                 "meta":this.objProyecto.meta,
                 "nombre_meta":this.objProyecto.nombre_meta ? this.objProyecto.nombre_meta : "",
                 "nombre_vigencia":this.objCuenta.nombre_vigencia ? this.objCuenta.nombre_vigencia : this.objProyecto.nombre_vigencia,
-                "nombre_dependencia":this.objCuenta.nombre_dependencia ? this.objCuenta.nombre_dependencia : this.objProyecto.nombre_seccion 
+                "nombre_dependencia":this.objCuenta.nombre_dependencia ? this.objCuenta.nombre_dependencia : this.objProyecto.nombre_seccion,
+                "saldo":this.saldo, 
             }
 
             if(this.selectModificacion == 3){
@@ -309,8 +312,7 @@ const app = {
             }
 
             let flag = this.arrDetalle.filter(function(e){
-                return e.tipo_cuenta == obj.tipo_cuenta && e.tipo_gasto == obj.tipo_gasto &&
-                e.dependencia == obj.dependencia &&  e.vigencia == obj.vigencia &&
+                return  e.dependencia == obj.dependencia &&  e.vigencia == obj.vigencia &&
                 e.medio_pago == obj.medio_pago && e.cuenta == obj.cuenta &&
                 e.fuente == obj.fuente && e.bpin == obj.bpin &&
                 e.indicador == obj.indicador && e.meta == obj.meta

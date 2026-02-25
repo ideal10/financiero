@@ -166,23 +166,25 @@
                 "acto_id"=>$data['acto_id'],
                 "modificacion"=>$data['modificacion'],
                 "fecha"=>$data['fecha'],
+                "detalle"=>$arrDetalle
             ];
 
             $arrCampos = [
                 "acto_id"=>"required;acto administrativo",
                 "modificacion"=>"required;tipo de modificación",
                 "fecha"=>"required",
+                "detalle"=>"required;detalle de modificación"
             ];
 
             $arrErrores = [];
             $errores = validator()->validate($arrCampos,$arrValid)->getErrors();
 
             if($diferenciaFuente){
-                $errores['diferencia_fuente'] = ["No puede haber diferencias en las fuentes"];
+                $errores['diferencia_fuente'][] = "No puede haber diferencias en las fuentes";
             }
 
             if($diferenciaDetalle){
-                $errores['diferencia_detalle'] = ["No puede haber diferencias en los rubros"];
+                $errores['detalle'][] = "No puede haber diferencias en los rubros";
             }
 
             if(!empty($errores)){
@@ -190,13 +192,34 @@
             }
 
             foreach ($arrDetalle as &$det) {
-                
+                $tipoCuenta = $det['tipo_cuenta'];
+                $saldo = $det['saldo'];
+                $ingreso = $det['ingreso']['valor'];
+                $gasto = $det['gasto']['valor'];
+                if($modificacion !=  1){
+                    if($tipoCuenta == "I" && $ingreso > $saldo || ($tipoCuenta == "G" || $tipoCuenta == "R") && $gasto > $saldo){
+                        $det['errores'][] = "El valor no puede ser mayor al saldo";
+                        $arrErrores[] = "El valor no puede ser mayor al saldo";
+                    }
+                }
+            } 
+            
+            if(!empty($arrErrores)){
+                $arrResponse = array("status"=>false,"msg"=>"Por favor, revise los campos.","errores"=>$errores,"detalle"=>$arrDetalle);
+            }else{
+                try {
+                    $this->model->beginTransaction();
+                    $request = $this->model->insertDatos($data);
+                    $arrResponse = array("status"=>true,"msg"=>"Datos guardados.");
+                    $this->model->commit();
+                } catch (Exception $e) {
+                    $this->model->rollback();
+                    $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, intente de nuevo.","error"=>$e->getMessage());
+                }
             }
 
-            if(!empty($arrErrores)){
-                $arrResponse = array("status"=>false,"msg"=>"Por favor, revise los campos.","errores"=>$errores);
-            }
-            dep($errores);exit;
+            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            die();
         }
     }
 ?>

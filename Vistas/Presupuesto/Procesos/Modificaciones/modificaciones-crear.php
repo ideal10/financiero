@@ -10,6 +10,7 @@
         <div class="form-control">
             <label class="form-label">Fecha <span class="text-danger fw-bolder">*</span>:</label>
             <input type="date" v-model="strFecha">
+            <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.fecha" :key="index">{{data}}</li></ul>
         </div>
         <div class="form-control">
             <label class="form-label">Acto administrativo <span class="text-danger fw-bolder">*</span>:</label>
@@ -17,6 +18,7 @@
                 <option value="">Seleccione</option>
                 <option v-for="(data,index) in arrActos" :value="data.id">{{data.consecutivo+"-"+data.descripcion}}</option>
             </select>
+            <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.acto_id" :key="index">{{data}}</li></ul>
         </div>
         <div class="form-control">
             <label class="form-label">Tipo de modificación <span class="text-danger fw-bolder">*</span>:</label>
@@ -26,6 +28,7 @@
                 <option value="2">Reducción</option>
                 <option value="3">Traslado</option>
             </select>
+            <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.modificacion" :key="index">{{data}}</li></ul>
         </div>
         <div class="form-control" v-if="objActo.tipo == 'M' && selectModificacion == 1">
             <label class="form-label" for="">Adición:</label>
@@ -172,6 +175,7 @@
             </div>
         </div>
     </div>
+    <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.detalle" :key="index">{{data}}</li></ul>
     <div class="overflow-auto max-vh-30 overflow-x-hidden " >
         <table class="table fw-normal">
             <thead>
@@ -202,12 +206,14 @@
                     <td>
                         <div class="form-control" v-if="data.tipo_cuenta == 'I' || data.tipo_cuenta == 'C'">
                             <input type="text"  class="text-right" v-model="data.ingreso.valor_formato" @input="formatInputNumber(data.ingreso,'valor_formato','valor')">
+                            <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(error,e) in data.errores" :key="e">{{error}}</li></ul>
                         </div>
                         <div v-else class="text-right">{{data.ingreso.valor_formato}}</div>
                     </td>
                     <td>
                         <div class="form-control" v-if="data.tipo_cuenta == 'G' || data.tipo_cuenta == 'R'">
                             <input type="text"  class="text-right" v-model="data.gasto.valor_formato" @input="formatInputNumber(data.gasto,'valor_formato','valor')">
+                            <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(error,e) in data.errores" :key="e">{{error}}</li></ul>
                         </div>
                         <div v-else class="text-right">{{data.gasto.valor_formato}}</div>
                     </td>
@@ -226,6 +232,7 @@
         </table>
     </div>
 </div>
+<ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.diferencia_fuente" :key="index">{{data}}</li></ul>
 <div class="overflow-auto max-vh-50 overflow-x-hidden mt-2">
     <table class="table fw-normal">
         <thead>
