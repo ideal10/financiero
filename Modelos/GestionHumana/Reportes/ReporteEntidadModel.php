@@ -114,7 +114,7 @@
             INNER JOIN humvariablesretenciones re ON det.tipo_retencion = re.codigo
             INNER JOIN terceros ter ON re.beneficiario = ter.cedulanit
             LEFT JOIN terceros t ON det.tercero = t.cedulanit
-            WHERE det.id_nom = $this->intConsecutivo";
+            WHERE det.id_nom = $this->intConsecutivo AND det.estado = 'P'";
             $request = $this->select_all($sql);
             foreach ($request as &$det) {$det['tipo'] = "descuento";}
             return $request;
