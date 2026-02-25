@@ -109,7 +109,7 @@
                 </td>
                 <td >
                     <?php if(checkPermiso("u","gestion-humana/procesos/nomina/menu")){?>
-                    <div class="d-flex justify-center" v-if="data.estado != 'P' && data.cuotas_pagas <= 0">
+                    <div class="d-flex justify-center" v-if="data.estado != 'P'">
                         <div class="d-flex align-items-center" >
                             <label :for="'labelCheckName'+index" class="form-switch">
                                 <input type="checkbox" :id="'labelCheckName'+index" :checked="data.is_status" @change="changeStatus(data)">
