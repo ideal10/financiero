@@ -1238,7 +1238,7 @@
         $sql="SELECT cedulanit as documento,(SELECT nombrecargo FROM planaccargos WHERE codcargo='$cargo') as cargo
         FROM planestructura_terceros WHERE codcargo='$cargo' AND estado='S'";
         $request = $con->select($sql);
-        $request['nombre'] = getNombreTercero($request['documento']);
+        $request['nombre'] = $request['documento'] != "" ? getNombreTercero($request['documento']) : "";
         return $request;
     }
     function getError($codigo){
