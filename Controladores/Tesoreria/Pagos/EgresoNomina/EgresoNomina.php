@@ -374,7 +374,7 @@
                 $intVigencia = $arrNomina['vigencia'];
                 $strTercero = $arrNomina['codigo'];
     
-                $request = $this->model->selectLiquidacion($intId,$intIdCdp,$intTipo,$intVigencia,$strTercero);
+                $request = $this->model->selectLiquidacion($intId,$intIdCdp,$intTipo,$intVigencia,$strTercero,$intTipoEgreso);
                 $strMes = $request['id_mes'] < 10 ? "0".$request['id_mes']:$request['id_mes'];
                 $strFecha = $request['vigencia']."-".$strMes;
                 $arrLiquidacion = [];

@@ -449,7 +449,7 @@
             return $arrResponse;
         }
 
-        public function selectLiquidacion(int $intConsecutivo,int $intIdCdp,int $intTipo, int $intVigencia,$strTercero){
+        public function selectLiquidacion(int $intConsecutivo,int $intIdCdp,int $intTipo, int $intVigencia,$strTercero,$intTipoEgreso){
             $this->intConsecutivo = $intConsecutivo;
             $this->intIdCdp = $intIdCdp;
             $this->intVigencia = $intVigencia;
@@ -461,7 +461,7 @@
             WHERE cab.id_nom = $this->intConsecutivo";
             $request = $this->select($sql);
             if(!empty($request)){
-                if($intTipo == 2){
+                if($intTipo == 2 || $intTipoEgreso == 3){
                     $sql = "SELECT det.id_nom,
                     det.cedulanit as documento,
                     det.salbas as salario,
