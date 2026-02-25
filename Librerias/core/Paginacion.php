@@ -629,15 +629,21 @@
         if($strCodigo !=""){
             $strCodigo = " AND cab.id_aprob ='$strCodigo'";
         }
-
+        $innerDesc ="";
         if($intTipoEgreso != ""){
             if($intTipoEgreso == 1){
                 $intTipoEgreso = " AND hum.tipo = 1 AND NOT EXISTS (
                     SELECT 1
                     FROM tesoegresosnomina eg
+                    INNER JOIN tesoegresosnomina_det det ON eg.id_orden = det.id_orden AND det.estado = 'S'
                     WHERE (eg.id_orden = cab.id_nom OR eg.id_orden = cab.id_aprob) AND eg.estado = 'S'
+                    AND det.tipo NOT IN('SE','PE','DS','RE','FS','PR','SR','F')
                 ) ";
             }else if($intTipoEgreso == 3){
+                $innerDesc = "INNER JOIN humnomina_det_desc des 
+                    ON des.id_nom = cab.id_nom 
+                AND des.tercero = cab.tercero 
+                AND des.estado = 'S'";
                 $intTipoEgreso = " AND hum.tipo = 1 AND NOT EXISTS (
                     SELECT 1
                     FROM tesoegresosnomina eg
@@ -648,7 +654,9 @@
                 $intTipoEgreso = " AND hum.tipo = 2 AND NOT EXISTS (
                     SELECT 1
                     FROM tesoegresosnomina eg
+                    INNER JOIN tesoegresosnomina_det det ON eg.id_orden = det.id_orden AND det.estado = 'S'
                     WHERE (eg.id_orden = cab.id_nom OR eg.id_orden = cab.id_aprob) AND eg.estado = 'S'
+                    AND det.tipo IN('SE','PE','DS','RE','FS','PR','SR','F')
                 ) ";
             }
         }
@@ -672,18 +680,20 @@
             hum.tipo
             FROM humnomina_aprobado cab
             INNER JOIN humnomina hum ON cab.id_nom = hum.id_nom
+            $innerDesc
             LEFT JOIN terceros t ON cab.tercero = t.cedulanit
             WHERE cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' $strLiquidacion $strCodigo $intTipoEgreso
             AND cab.tipo_mov = '201' AND cab.estado ='S' 
-            ORDER BY cab.id_aprob DESC $limit";
+            GROUP BY cab.id_aprob ORDER BY cab.id_aprob DESC $limit";
 
         $sqlTotal = "SELECT count(*) as total
             FROM humnomina_aprobado cab
             INNER JOIN humnomina hum ON cab.id_nom = hum.id_nom
+            $innerDesc
             LEFT JOIN terceros t ON cab.tercero = t.cedulanit
             WHERE cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' $strLiquidacion $strCodigo $intTipoEgreso
             AND cab.tipo_mov = '201' AND cab.estado ='S'
-            ORDER BY cab.id_aprob DESC";
+            GROUP BY cab.id_aprob ORDER BY cab.id_aprob DESC";
 
         $request = $con->select_all($sql);
         $totalRecords = $con->select($sqlTotal)['total'];

@@ -741,7 +741,7 @@
                     $totalNeto += $det['valor_neto'];
                     $totalValor+=$det['valor_neto'];
                     $det['selected'] = 1;
-                    $det['nombre_entidad'] = getNombreTercero($det['documento_entidad']);
+                    $det['nombre_entidad'] = $det['documento_entidad'] != "" ? getNombreTercero($det['documento_entidad']) : "";
                     array_push($arrLiquidacion,$det);
                 }
                 if($totalNeto > 0){

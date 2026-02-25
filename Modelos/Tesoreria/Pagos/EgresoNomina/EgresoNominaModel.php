@@ -461,7 +461,7 @@
             WHERE cab.id_nom = $this->intConsecutivo";
             $request = $this->select($sql);
             if(!empty($request)){
-                if($intTipo == 2 || $intTipoEgreso == 3){
+                if($intTipo == 2){
                     $sql = "SELECT det.id_nom,
                     det.cedulanit as documento,
                     det.salbas as salario,
@@ -558,6 +558,55 @@
                     LEFT JOIN ccpethumvariables vap ON det.tipopago = vap.codigo
                     WHERE det.id_nom = $this->intConsecutivo AND det.cedulanit = '$strTercero'";
                     $arrDetalle = $this->select_all($sql);
+                    if($intTipoEgreso == 3 && empty($arrDetalle)){
+                        $sql = "SELECT det.id_nom,
+                        det.cedulanit as documento,
+                        det.salbas as salario,
+                        det.diaslab dias,
+                        det.devendias as total,
+                        det.ibc as valor_ibc,
+                        det.valor_salud_empleado,
+                        det.saludemp as valor_salud_empresa,
+                        det.valor_pension_empleado,
+                        det.pensionemp as valor_pension_empresa,
+                        det.valor_fondo,
+                        det.retefte as valor_retencion,
+                        det.otrasdeduc as valor_descuento,
+                        det.totaldeduc as valor_total_descuentos,
+                        det.netopagar as valor_neto,
+                        det.cajacf as valor_aporte_ccf,
+                        det.sena as valor_aporte_sena,
+                        det.icbf as valor_aporte_icbf,
+                        det.instecnicos as valor_aporte_inst,
+                        det.esap as valor_aporte_esap,
+                        det.basepara as valor_ibc_para,
+                        det.basearp as valor_ibc_arl,
+                        det.arp as valor_arl,
+                        det.totalsalud as valor_total_salud,
+                        det.totalpension as valor_total_pension,
+                        det.tipopago as tipo_pago,
+                        det.idfuncionario as id,
+                        det.detalle as descripcion,
+                        vap.nombre as nombre_variable,
+                        det.vinculacion,
+                        det.ptto_salario,
+                        det.ptto_pago,
+                        det.ptto_para,
+                        vap.funcionamiento,
+                        vap.inversion,
+                        vap.gastoscomerc as comercial,
+                        det.cc as centro_costo,
+                        det.indicador_producto,
+                        det.tercero_eps,
+                        det.tercero_arl,
+                        det.tercero_afp,
+                        det.tercero_fondo,
+                        det.meta
+                        FROM humnomina_det det
+                        LEFT JOIN ccpethumvariables vap ON det.tipopago = vap.codigo
+                        WHERE det.id_nom = $this->intConsecutivo";
+                        $arrDetalle = $this->select_all($sql);
+                    }
                     $flag = false;
                 }
 
@@ -576,10 +625,7 @@
                     $det['nombre_arl'] = getNombreTercero($det['tercero_arl']);
                     $det['nombre_afp'] = getNombreTercero($det['tercero_afp']);
                     $det['nombre_fondo'] = getNombreTercero($det['tercero_fondo']);
-                    $det['descuentos'] = [];
-                    if(strpos($det['descripcion'], "VACACIONES - SUELDO PERSONAL DE NOMINA") === false && strpos($det['descripcion'], "INCAPACIDADES - SUELDO PERSONAL DE NOMINA") === false){
-                        $det['descuentos'] = $this->selectNominaDescuentos($this->intConsecutivo,$det['id'],$det['tipo_pago']);
-                    }
+                    $det['descuentos'] = $this->selectNominaDescuentos($this->intConsecutivo,$det['id'],$det['tipo_pago']);
                     $arrDetalle[$i] = $det;
                 }
                 $request['detalle'] = $arrDetalle;
