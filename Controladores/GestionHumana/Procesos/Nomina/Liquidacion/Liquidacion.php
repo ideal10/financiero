@@ -406,17 +406,17 @@
                                 "tipo_fondo"=>$det['tipo_fondo'],
                                 "centro"=>$det['centro'],
 
-                                "valor_arl_formato"=>formatNum($det['valor_arl'],0,",","."),
-                                "valor_salud_empleado_formato"=>formatNum($det['valor_salud_empleado'],0,",","."),
-                                "valor_salud_empresa_formato"=>formatNum($det['valor_salud_empresa'],0,",","."),
-                                "valor_pension_empleado_formato"=>formatNum($det['valor_pension_empleado'],0,",","."),
-                                "valor_pension_empresa_formato"=>formatNum($det['valor_pension_empresa'],0,",","."),
-                                "valor_fondo_formato"=>formatNum($det['valor_fondo'],0,",","."),
-                                "valor_aporte_ccf_formato"=>formatNum($det['valor_aporte_ccf'],0,",","."),
-                                "valor_aporte_sena_formato"=>formatNum($det['valor_aporte_sena'],0,",","."),
-                                "valor_aporte_icbf_formato"=>formatNum($det['valor_aporte_icbf'],0,",","."),
-                                "valor_aporte_inst_formato"=>formatNum($det['valor_aporte_inst'],0,",","."),
-                                "valor_aporte_esap_formato"=>formatNum($det['valor_aporte_esap'],0,",","."),
+                                "valor_arl_formato"=>formatNum($det['valor_arl']),
+                                "valor_salud_empleado_formato"=>formatNum($det['valor_salud_empleado']),
+                                "valor_salud_empresa_formato"=>formatNum($det['valor_salud_empresa']),
+                                "valor_pension_empleado_formato"=>formatNum($det['valor_pension_empleado']),
+                                "valor_pension_empresa_formato"=>formatNum($det['valor_pension_empresa']),
+                                "valor_fondo_formato"=>formatNum($det['valor_fondo']),
+                                "valor_aporte_ccf_formato"=>formatNum($det['valor_aporte_ccf']),
+                                "valor_aporte_sena_formato"=>formatNum($det['valor_aporte_sena']),
+                                "valor_aporte_icbf_formato"=>formatNum($det['valor_aporte_icbf']),
+                                "valor_aporte_inst_formato"=>formatNum($det['valor_aporte_inst']),
+                                "valor_aporte_esap_formato"=>formatNum($det['valor_aporte_esap']),
                             ));
                         }
                         $valorNetoSaludEmpleado+= $valorTotalSaludEmpleado;
@@ -443,6 +443,7 @@
                         $netoTotalEmpleado+=$totalEmpleado;
                         $netoTotalResultado+=$totalResultado;
                         array_push($arrLiquidacion,array(
+                            "documento"=>$tercero,
                             "type"=>"total",
                             "total"=> array(
                                 'total_valor' =>$totalValor,
@@ -690,17 +691,17 @@
                                     $det['valor_empleado'] = $valorNetoEmpleado;
                                     $det['resultado'] = $resultado;
     
-                                    $det["valor_arl_formato"]=formatNum($det['valor_arl'],0,",",".");
-                                    $det["valor_salud_empleado_formato"]=formatNum($det['valor_salud_empleado'],0,",",".");
-                                    $det["valor_salud_empresa_formato"]=formatNum($det['valor_salud_empresa'],0,",",".");
-                                    $det["valor_pension_empleado_formato"]=formatNum($det['valor_pension_empleado'],0,",",".");
-                                    $det["valor_pension_empresa_formato"]=formatNum($det['valor_pension_empresa'],0,",",".");
-                                    $det["valor_fondo_formato"]=formatNum($det['valor_fondo'],0,",",".");
-                                    $det["valor_aporte_ccf_formato"]=formatNum($det['valor_aporte_ccf'],0,",",".");
-                                    $det["valor_aporte_sena_formato"]=formatNum($det['valor_aporte_sena'],0,",",".");
-                                    $det["valor_aporte_icbf_formato"]=formatNum($det['valor_aporte_icbf'],0,",",".");
-                                    $det["valor_aporte_inst_formato"]=formatNum($det['valor_aporte_inst'],0,",",".");
-                                    $det["valor_aporte_esap_formato"]=formatNum($det['valor_aporte_esap'],0,",",".");
+                                    $det["valor_arl_formato"]=formatNum($det['valor_arl']);
+                                    $det["valor_salud_empleado_formato"]=formatNum($det['valor_salud_empleado']);
+                                    $det["valor_salud_empresa_formato"]=formatNum($det['valor_salud_empresa']);
+                                    $det["valor_pension_empleado_formato"]=formatNum($det['valor_pension_empleado']);
+                                    $det["valor_pension_empresa_formato"]=formatNum($det['valor_pension_empresa']);
+                                    $det["valor_fondo_formato"]=formatNum($det['valor_fondo'],0);
+                                    $det["valor_aporte_ccf_formato"]=formatNum($det['valor_aporte_ccf']);
+                                    $det["valor_aporte_sena_formato"]=formatNum($det['valor_aporte_sena']);
+                                    $det["valor_aporte_icbf_formato"]=formatNum($det['valor_aporte_icbf']);
+                                    $det["valor_aporte_inst_formato"]=formatNum($det['valor_aporte_inst']);
+                                    $det["valor_aporte_esap_formato"]=formatNum($det['valor_aporte_esap']);
                                     array_push($arrData,$det);
                                 }
                             }
@@ -720,6 +721,7 @@
                             $netoPago +=$totalPago;
                             $netoTotalValor +=$totalValor;
                             array_push($arrData,[
+                                "documento"=>$tercero,
                                 "type"=>"total",
                                 "total"=>[
                                     "total_aporte_ccf"=>$totalAporteCcf,
