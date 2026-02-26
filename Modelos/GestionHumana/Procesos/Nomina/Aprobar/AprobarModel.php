@@ -393,17 +393,14 @@
 			$request = $this->select($sql);
 			if(!empty($request)){
 				$id = $request['tipo'] == 1 ? $request['id'] :$request['nomina'];
-				$sql = "SELECT detalle as nombre, sum(valdebito) as debito,cuenta 
+				$sql = "SELECT detalle as nombre, 
+				sum(valdebito) as debito,
+				sum(valcredito) as credito,
+				cuenta 
 				FROM comprobante_det 
-				WHERE numerotipo = $id AND tipo_comp = $this->intTipoComp  AND valcredito = 0
-				GROUP BY cuenta";
-				$arrDebito = $this->select_all($sql);
-
-				$sql = "SELECT detalle as nombre, sum(valcredito) as credito,cuenta 
-				FROM comprobante_det 
-				WHERE numerotipo = $id AND tipo_comp = $this->intTipoComp  AND valdebito = 0
-				GROUP BY cuenta";
-				$arrCredito = $this->select_all($sql);
+				WHERE numerotipo = $id AND tipo_comp = $this->intTipoComp
+				GROUP BY cuenta,detalle";
+				$contabilidad = $this->select_all($sql);
 
 				$sql = "SELECT codigo_vigenciag as vigencia_gasto,
 				cuenta,
@@ -434,18 +431,47 @@
 
 				$debito = 0;
 				$credito = 0;
-				$contabilidad = [];
-				foreach ($arrDebito as $cont) {
-					$cont['credito'] = 0;
-					$debito+=$cont['debito'];
-					$contabilidad[] = $cont;
+
+				$cuentas = [];
+				foreach ($contabilidad as $cuenta) {
+					if(!empty($cuentas)){
+						$flag = true;
+						$total = count($cuentas);
+						for ($i=0; $i < $total; $i++) { 
+							$e = $cuentas[$i];
+							if($e['cuenta'] == $cuenta['cuenta']){
+								$e['debito']+=$cuenta['debito'];
+								$e['credito']+=$cuenta['credito'];
+								$cuentas[$i] = $e;
+								$flag = false;
+								break;
+							}
+						}
+
+						if($flag){
+							array_push($cuentas,$cuenta);
+						}
+					}else{
+						array_push($cuentas,$cuenta);
+					}
 				}
-				foreach ($arrCredito as $cont) {
-					$cont['debito'] = 0;
-					$credito+=$cont['credito'];
-					$contabilidad[] = $cont;
+
+				foreach ($cuentas as &$cont) {
+					$saldoCuenta = round($cont["debito"],2) - round($cont["credito"], 2);
+					if($saldoCuenta < 0){
+						$valDebito = 0;
+						$valCredito = abs($saldoCuenta);
+					}else{
+						$valDebito = abs($saldoCuenta);
+						$valCredito = 0;
+					}
+					$cont['debito'] = $valDebito;
+					$cont['credito'] = $valCredito;
+					$debito += $valDebito;
+					$credito += $valCredito;
 				}
-				$request['contabilidad'] = $contabilidad;
+
+				$request['contabilidad'] = $cuentas;
 				$request['presupuesto'] = $presupuesto;
 				$request['total_debito'] = $debito;
 				$request['total_credito'] = $credito;
