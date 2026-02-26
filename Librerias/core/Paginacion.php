@@ -640,14 +640,11 @@
                     AND det.tipo NOT IN('SE','PE','DS','RE','FS','PR','SR','F')
                 ) ";
             }else if($intTipoEgreso == 3){
-                $innerDesc = "INNER JOIN humnomina_det_desc des 
-                    ON des.id_nom = cab.id_nom 
-                AND des.tercero = cab.tercero 
-                AND des.estado = 'S'";
+                $innerDesc = "INNER JOIN humnomina_det_desc des  ON des.id_nom = cab.id_nom AND des.estado = 'S'";
                 $intTipoEgreso = " AND hum.tipo = 1 AND NOT EXISTS (
                     SELECT 1
                     FROM tesoegresosnomina eg
-                    INNER JOIN tesoegresosnomina_det det ON eg.id_orden = det.id_orden AND det.estado = 'S'
+                    INNER JOIN tesoegresosnomina_det det ON eg.id_orden = det.id_orden AND det.estado = 'S' AND des.tercero = det.tercero
                     WHERE (eg.id_orden = cab.id_nom OR eg.id_orden = cab.id_aprob) AND eg.estado = 'S' AND det.tipo ='DS'
                 ) ";
             }else{
