@@ -29,8 +29,7 @@
 		<script type="text/javascript" src="jquery-1.11.0.min.js"></script> 
 
 		<script>
-			function buscarbotonfiltro()
-			{
+			function buscarbotonfiltro(){
 				if((document.form2.fecha.value != "" && document.form2.fecha2.value == "") || (document.form2.fecha.value == "" && document.form2.fecha2.value != "")){
 					alert("Falta digitar fecha");
 				}else{
@@ -38,7 +37,6 @@
 					document.getElementById('nummul').value=0;
 					document.form2.submit();
 				}
-				
 			}
 			
 			function crearexcel(){
@@ -181,15 +179,6 @@
 						mysqli_query($linkbd, $sqlr);
 
 						//********Comprobante contable detalle
-						/* $sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='04' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='04' AND tipo='C' AND fechainicial<='$row->fecha')";
-						$res2 = mysqli_query($linkbd, $sqlr2);
-						while($row2 = mysqli_fetch_row($res2)){
-							if($row2[3]=='N'){
-								if($row2[6]=='S'){
-									$cuenta_retencionica = $row2[4];
-								}
-							}
-						} */
 						$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P11' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P11' AND tipo='C' AND fechainicial<='$row->fecha')";
 						$res2 = mysqli_query($linkbd, $sqlr2);
 						while($row2 = mysqli_fetch_row($res2)){
@@ -218,11 +207,7 @@
 									$cuenta_retencionica = $row2[4];
 									$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) VALUES ('43 $consec', '$row2[4]','$row->tercero','$row2[5]','Retenciones Industria y Comercio','','$valordeb','$valorcred', '1', '$vigentem')";
 									mysqli_query($linkbd, $sqlr);
-
 								}
-									
-									
-								
 							}
 						}
 						
