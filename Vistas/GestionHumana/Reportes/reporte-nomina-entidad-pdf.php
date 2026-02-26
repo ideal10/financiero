@@ -149,41 +149,103 @@
                 $pdf->SetFont('helvetica','B',9);
                 $pdf->MultiCell(190,4,"Salarios","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->ln();
-                $fill = false;
-                foreach ($arrSalarios as $data) {
-                    if($data['tipo']=="cab"){
-                        $pdf->SetFillColor(153,221,255);
-                        $pdf->SetTextColor(0,0,0);
-                        $pdf->SetFont('helvetica','B',9);
-                        $pdf->MultiCell(190,4,$arrConfig['nit']." - ".$arrConfig['razonsocial']." - ".$data['tipo_dato'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-                        $pdf->ln();
 
-                        $pdf->MultiCell(45,4,"CC/NIT","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-                        $pdf->MultiCell(100,4,"Nombre","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-                        $pdf->MultiCell(45,4,"Valor","LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
-                        $pdf->ln();
-                        if($pdf->GetY()>$limiteSalto){
-                            $pdf->AddPage();
+                // Agrupar los datos por tipo_dato
+                $datosPorTipo = [];
+                $tipoDatoActual = '';
+                $totalGeneral = 0;
+
+                foreach ($arrSalarios as $data) {
+                    if ($data['tipo'] == 'cab') {
+                        $tipoDatoActual = $data['tipo_dato'];
+                        
+                        // Inicializar el grupo si no existe
+                        if (!isset($datosPorTipo[$tipoDatoActual])) {
+                            $datosPorTipo[$tipoDatoActual] = [
+                                'nit' => $arrConfig['nit'],
+                                'razonsocial' => $arrConfig['razonsocial'],
+                                'tipo_dato' => $tipoDatoActual,
+                                'detalles' => [],
+                                'total_tipo' => 0
+                            ];
                         }
                     }
-                    if($data['tipo']=="det"){
-                        $pdf->SetFillColor(245,245,245);
-                        $pdf->SetFont('helvetica','',9);
-                        $fill = !$fill;
-                        $pdf->MultiCell(45,4,$data['documento'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
-                        $pdf->MultiCell(100,4,$data['nombre'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
-                        $pdf->MultiCell(45,4,formatNum($data['valor_neto']),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
-                        $pdf->ln();
-                        if($pdf->GetY()>$limiteSalto){
-                            $pdf->AddPage();
-                        }
+                    
+                    if ($data['tipo'] == 'det' && !empty($tipoDatoActual)) {
+                        // Agregar detalle al grupo actual
+                        $datosPorTipo[$tipoDatoActual]['detalles'][] = $data;
+                        $datosPorTipo[$tipoDatoActual]['total_tipo'] += $data['valor_neto'];
+                        $totalGeneral += $data['valor_neto'];
                     }
                 }
-                $pdf->SetFillColor(153,221,255);
-                $pdf->SetTextColor(0,0,0);
-                $pdf->SetFont('helvetica','B',9);
-                $pdf->MultiCell(145,4,"Total salarios","LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
-                $pdf->MultiCell(45,4,formatNum($arrSalarioNeto['total_neto']),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+
+                //Recorrer cada grupo (cada tipo_dato)
+                $fill = false;
+                $limiteSalto = 250;
+
+                foreach ($datosPorTipo as $tipo => $grupo) {
+                    //ENCABEZADO DEL GRUPO (tipo_dato)
+                    $pdf->SetFillColor(153, 221, 255);
+                    $pdf->SetTextColor(0, 0, 0);
+                    $pdf->SetFont('helvetica', 'B', 9);
+                    $pdf->MultiCell(190, 4, 
+                        $grupo['nit'] . " - " . $grupo['razonsocial'] . " - " . $grupo['tipo_dato'], 
+                        "LRBT", 'L', true, 0, '', '', true, 0, false, true, 0, 'M', true
+                    );
+                    $pdf->ln();
+
+                    // Encabezados de columnas
+                    $pdf->MultiCell(45, 4, "CC/NIT", "LRBT", 'L', true, 0, '', '', true, 0, false, true, 0, 'M', true);
+                    $pdf->MultiCell(100, 4, "Nombre", "LRBT", 'L', true, 0, '', '', true, 0, false, true, 0, 'M', true);
+                    $pdf->MultiCell(45, 4, "Valor", "LRBT", 'R', true, 0, '', '', true, 0, false, true, 0, 'M', true);
+                    $pdf->ln();
+
+                    // Verificar salto de página
+                    if ($pdf->GetY() > $limiteSalto) {
+                        $pdf->AddPage();
+                    }
+
+                    //DETALLES DEL GRUPO
+                    foreach ($grupo['detalles'] as $data) {
+                        $pdf->SetFillColor(245, 245, 245);
+                        $pdf->SetFont('helvetica', '', 9);
+                        $fill = !$fill;
+
+                        $pdf->MultiCell(45, 4, $data['documento'], "", 'L', $fill, 0, '', '', true, 0, false, true, 0, 'M', true);
+                        $pdf->MultiCell(100, 4, $data['nombre'], "", 'L', $fill, 0, '', '', true, 0, false, true, 0, 'M', true);
+                        $pdf->MultiCell(45, 4, formatNum($data['valor_neto']), "", 'R', $fill, 0, '', '', true, 0, false, true, 0, 'M', true);
+                        $pdf->ln();
+
+                        // Verificar salto de página
+                        if ($pdf->GetY() > $limiteSalto) {
+                            $pdf->AddPage();
+                            // Opcional: reimprimir encabezados de columna
+                            $pdf->SetFillColor(153, 221, 255);
+                            $pdf->SetTextColor(0, 0, 0);
+                            $pdf->SetFont('helvetica', 'B', 9);
+                            $pdf->MultiCell(45, 4, "CC/NIT", "LRBT", 'L', true, 0, '', '', true, 0, false, true, 0, 'M', true);
+                            $pdf->MultiCell(100, 4, "Nombre", "LRBT", 'L', true, 0, '', '', true, 0, false, true, 0, 'M', true);
+                            $pdf->MultiCell(45, 4, "Valor", "LRBT", 'R', true, 0, '', '', true, 0, false, true, 0, 'M', true);
+                            $pdf->ln();
+                        }
+                    }
+
+                    // --- TOTAL DEL GRUPO (por tipo_dato) ---
+                    $pdf->SetFillColor(153, 221, 255);
+                    $pdf->SetTextColor(0, 0, 0);
+                    $pdf->SetFont('helvetica', 'B', 9);
+                    $pdf->MultiCell(145, 4, "Total " . $grupo['tipo_dato'], "LRBT", 'R', true, 0, '', '', true, 0, false, true, 0, 'M', true);
+                    $pdf->MultiCell(45, 4, formatNum($grupo['total_tipo']), "LRBT", 'R', true, 0, '', '', true, 0, false, true, 0, 'M', true);
+                    $pdf->ln();
+                    $pdf->ln(); // Espacio entre grupos
+                }
+
+                // --- TOTAL GENERAL (opcional) ---
+                $pdf->SetFillColor(153, 221, 255);
+                $pdf->SetTextColor(0, 0, 0);
+                $pdf->SetFont('helvetica', 'B', 9);
+                $pdf->MultiCell(145, 4, "TOTAL GENERAL", "LRBT", 'R', true, 0, '', '', true, 0, false, true, 0, 'M', true);
+                $pdf->MultiCell(45, 4, formatNum($totalGeneral), "LRBT", 'R', true, 0, '', '', true, 0, false, true, 0, 'M', true);
                 $pdf->ln();
                 $pdf->ln();
             }
