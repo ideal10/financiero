@@ -1,5 +1,7 @@
 <?php
     require_once '../../../Librerias/core/Helpers.php';
+    require_once '../../../PHPExcel/Classes/PHPExcel.php';
+    require_once '../../../PHPExcel/Classes/PHPExcel/IOFactory.php';
     require_once '../models/registro_models.php';
     session_start();
     header('Content-Type: application/json');
@@ -49,6 +51,189 @@
             die();
         }
 
+        public function articulosAlmacen() {
+            if (!empty($_SESSION)) {
+                $limitePagina = $_POST['limite_pagina'];
+                $paginaActual = $_POST['pagina_actual'];
+                $campoBusqueda = $_POST['campo_busqueda'];
+                $result = $this->getAllArticulos($limitePagina, $paginaActual, $campoBusqueda);
+                echo json_encode($result,JSON_UNESCAPED_UNICODE);
+            }
+        }
+
+        public function carguePlantillaInventario() {
+            if (!empty($_SESSION)) {
+                $arrResponse = [];
+                $rows = [];
+                $errors = [];
+
+                if (!isset($_FILES['file']) || $_FILES['file']['error'] !== UPLOAD_ERR_OK) {
+                    $arrResponse = [
+                        "status" => false,
+                        "msg"    => "No se recibió el archivo de la plantilla o se produjo un error al subirlo."
+                    ];
+                    echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
+                    die();
+                }
+
+                $tmpfname = $_FILES['file']['tmp_name'];
+
+                try {
+                    $excelReader = PHPExcel_IOFactory::createReaderForFile($tmpfname);
+                    $excelObj    = $excelReader->load($tmpfname);
+                } catch (Exception $e) {
+                    $arrResponse = [
+                        "status" => false,
+                        "msg"    => "No fue posible leer la plantilla. Verifique que corresponda al formato generado por el sistema."
+                    ];
+                    echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
+                    die();
+                }
+
+                $hojaDatos       = $excelObj->getSheet(0);
+                // Fila máxima según PHPExcel (puede incluir filas vacías formateadas)
+                $lastRowFormatos = $hojaDatos->getHighestRow();
+                // Ajustar para que solo considere hasta la última fila con código de inventario (columna A)
+                for ($r = $lastRowFormatos; $r >= 5; $r--) {
+                    $codigoTmp = trim((string)$hojaDatos->getCell("A$r")->getValue());
+                    if ($codigoTmp !== "") {
+                        $lastRowFormatos = $r;
+                        break;
+                    }
+                    // Si ninguna fila desde 5 tiene datos en A, no se procesa nada
+                    if ($r == 5 && $codigoTmp === "") {
+                        $lastRowFormatos = 4;
+                    }
+                }
+
+                // Helper para normalizar números (quita separadores de miles, espacios y adapta coma/punto)
+                $normalizarNumero = function($valor) {
+                    if (is_null($valor)) return "";
+                    if (is_numeric($valor)) return (string)$valor;
+
+                    $valor = trim((string)$valor);
+                    if ($valor === "") return "";
+
+                    // Quitar espacios (incluye espacio no separable)
+                    $valor = str_replace([" ", "\xC2\xA0"], "", $valor);
+
+                    $tienePunto = strpos($valor, ".") !== false;
+                    $tieneComa  = strpos($valor, ",") !== false;
+
+                    if ($tienePunto && $tieneComa) {
+                        // Asumir formato 1.234,56 -> 1234.56
+                        $valor = str_replace(".", "", $valor);
+                        $valor = str_replace(",", ".", $valor);
+                    } elseif (!$tienePunto && $tieneComa) {
+                        // Asumir formato 1234,56 -> 1234.56
+                        $valor = str_replace(",", ".", $valor);
+                    }
+
+                    // Quitar cualquier otro carácter extraño (moneda, etc.)
+                    $valor = preg_replace('/[^0-9.\-]/', '', $valor);
+
+                    return $valor;
+                };
+
+                // La información comienza en la fila 5 (fila 4 son encabezados)
+                for ($i = 5; $i <= $lastRowFormatos; $i++) {
+                    $codigoArticulo = trim((string)$hojaDatos->getCell("A$i")->getValue());
+                    $dataArticulos = $this->getDatosArticulo($codigoArticulo);
+                    // Usar getCalculatedValue para soportar fórmulas también en nombre y unidad
+                    $cantidadCell = $hojaDatos->getCell("D$i");
+                    $valorUnitCell= $hojaDatos->getCell("E$i");
+                    $subtotalCell = $hojaDatos->getCell("F$i");
+
+                    $nombreArticulo = $dataArticulos['nombre'];
+                    $unidadMedida   = $dataArticulos['unidad'];
+                    $cantidad       = $normalizarNumero($cantidadCell->getCalculatedValue());
+                    $valorUnitario  = $normalizarNumero($valorUnitCell->getCalculatedValue());
+                    $subTotal       = $normalizarNumero($subtotalCell->getCalculatedValue());
+                    // Si toda la fila está vacía, la omitimos
+                    if (
+                        $codigoArticulo === "" &&
+                        $nombreArticulo === "" &&
+                        $unidadMedida === "" &&
+                        $cantidad === "" &&
+                        $valorUnitario === "" &&
+                        $subTotal === ""
+                    ) {
+                        continue;
+                    }
+
+                    $rowErrors = [];
+                    $subTotalFloat = null;
+
+                    if ($codigoArticulo === "") {
+                        $rowErrors[] = "El código de inventario es obligatorio.";
+                    }
+
+                    // Validar cantidad
+                    if ($cantidad === null || $cantidad === "") {
+                        $rowErrors[] = "La cantidad es obligatoria.";
+                    } elseif (!is_numeric($cantidad)) {
+                        $rowErrors[] = "La cantidad debe ser numérica.";
+                    } else {
+                        $cantidadFloat = floatval($cantidad);
+                        if (abs($cantidadFloat - round($cantidadFloat, 2)) > 0.000001) {
+                            $rowErrors[] = "La cantidad solo puede tener máximo dos decimales.";
+                        }
+                    }
+
+                    // Validar valor unitario
+                    if ($valorUnitario === null || $valorUnitario === "") {
+                        $rowErrors[] = "El valor unitario es obligatorio.";
+                    } elseif (!is_numeric($valorUnitario)) {
+                        $rowErrors[] = "El valor unitario debe ser numérico.";
+                    } else {
+                        $valorUnitFloat = floatval($valorUnitario);
+                        if (abs($valorUnitFloat - round($valorUnitFloat, 2)) > 0.000001) {
+                            $rowErrors[] = "El valor unitario solo puede tener máximo dos decimales.";
+                        }
+                    }
+
+                    // Calcular subtotal en servidor (Cantidad x Valor unitario, con 2 decimales)
+                    if (empty($rowErrors)) {
+                        $subTotalFloat = round(floatval($cantidad) * floatval($valorUnitario), 2);
+                    }
+
+                    if (!empty($rowErrors)) {
+                        $errors[] = [
+                            "fila"    => $i,
+                            "errores" => $rowErrors
+                        ];
+                        continue;
+                    }
+
+                    // Fila válida: se agrega al arreglo de datos ya formateado
+                    $rows[] = [
+                        "codigo_articulo"  => $codigoArticulo,
+                        "nombre_articulo"  => $nombreArticulo,
+                        "unidad_medida"    => $unidadMedida,
+                        "cantidad"         => number_format((float)$cantidad, 2, '.', ''),
+                        "valor_unitario"   => number_format((float)$valorUnitario, 2, '.', ''),
+                        "subtotal"         => number_format((float)$subTotalFloat, 2, '.', ''),
+                    ];
+                }
+
+                if (!empty($errors)) {
+                    $arrResponse = [
+                        "status" => false,
+                        "msg"    => "Se encontraron errores en la plantilla de inventario.",
+                        "errors" => $errors
+                    ];
+                } else {
+                    $arrResponse = [
+                        "status" => true,
+                        "msg"    => "Plantilla cargada correctamente.",
+                        "data"   => $rows
+                    ];
+                }
+
+                echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
+            }
+        }
+
         public function save() {
             if (!empty($_SESSION)) {
                 $intCodigo = intval($_POST['consecutivo']);
@@ -76,7 +261,8 @@
                     "secop_url"=>$_POST['secop_url'],
                     "secop_codigo"=>$_POST['secop_codigo'],
                     "es_adicion"=>$_POST['es_adicion']=="false" ? 0 : 1,
-                    "supervisor"=>$_POST['supervisor']
+                    "supervisor"=>$_POST['supervisor'],
+                    "ingresa_almacen" => $_POST['ingresa_almacen']
                 ];
                 $opcion = "";
                 $items = json_decode($_POST["items"], true);
@@ -273,7 +459,7 @@
             if (!empty($_SESSION)) {
                 $id = intval($_POST["id"]);
                 $dataCab = $this->get_data_edit($id);
-                $dataDet = $this->get_data_edit_det($dataCab["consecutivo"]);
+                $dataDet = $this->get_data_edit_det($dataCab["consecutivo"], $dataCab['ingresa_almacen']);
                 $dataAdiciones = $this->selectDetAdiciones($dataCab['consecutivo']);
                 $dataDocumentos = [
                     "precontractual"=>[
@@ -349,8 +535,10 @@
             $obj->getSearchTerceros();
         }else if ($accion == "getAreaSupervisor") {
             $obj->getAreaSupervisor();
-        }else {
-            //code
+        }else if ($accion == "getDataArticulos") {
+            $obj->articulosAlmacen();
+        } else if ($accion == "carguePlantillaInventario") {
+            $obj->carguePlantillaInventario();
         }
     }
 ?>

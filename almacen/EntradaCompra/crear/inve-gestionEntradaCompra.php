@@ -16,6 +16,8 @@
             $obj->save($_POST['entrada']);
         }else if($_POST['action'] == "registros"){
             echo json_encode($obj->selectRegistros($_POST['vigencia']),JSON_UNESCAPED_UNICODE);
+        } else if($_POST['action'] == "getArticulosContrato") {
+            $obj->articulosEnRegistroContrato();
         }
     }
 
@@ -101,6 +103,24 @@
                 AND t2.debito = 'S' AND t2.modulo = '5' AND t2.tipo='AE'"
             )->fetch_assoc()['cuenta'];
             echo json_encode($request,JSON_UNESCAPED_UNICODE);
+            die();
+        }
+
+        public function articulosEnRegistroContrato() {
+            if(!empty($_SESSION)) {
+                $codigoCdp = $_POST['codigo_cdp'];
+                $vigencia = $_POST['vigencia'];
+                $credito = $_POST['credito'];
+
+                $articulos = $this->getArticulosRegistroContrato($vigencia, $codigoCdp, $credito);
+
+                if ($articulos != false) {
+                    $arrResponse = array('status' => true, 'data' => $articulos);
+                } else {
+                    $arrResponse = array('status' => false);
+                }
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            }
             die();
         }
 
@@ -297,7 +317,7 @@
                 }
                 if($totalRp < $requestRD[$i]['total']){
                     $registro = mysqli_query($this->linkbd,
-                    "SELECT DATE_FORMAT(fecha,'%d/%m/%Y') as fecha,detalle,valor,consvigencia
+                    "SELECT DATE_FORMAT(fecha,'%d/%m/%Y') as fecha,detalle,valor,consvigencia, idcdp AS codigo_cdp
                     FROM ccpetrp
                     WHERE consvigencia='$idRp' and vigencia='$this->strVigencia'")->fetch_assoc();
                     $registro['credito'] = $requestRD[$i]['credito'];
@@ -413,6 +433,86 @@
             VALUES('$idComprobante','$cuenta','$tercero','$centro','$detalle',$valorDeb,$valorCre,$estado,'$vigencia',$tipoComp,$numeroTipo,'$codigo',$cantidad,'$bodega')";
             $request = mysqli_query($this->linkbd,$sql);
             return $request;
+        }
+
+        public function getArticulosRegistroContrato($vigencia, $codigoCdp, $credito) {
+            $codigoCdp = (int)$codigoCdp;
+
+            $sql = "
+                SELECT
+                    codigo,
+                    ingresa_almacen
+                FROM
+                    ccp_registro_contrato
+                WHERE
+                    vigencia = '$vigencia'
+                    AND cdp = $codigoCdp
+            ";
+
+            $result = mysqli_fetch_assoc(mysqli_query($this->linkbd, $sql));
+
+            if (!$result || $result['ingresa_almacen'] !== 'S') {
+                return false;
+            }
+
+            $codigoRegistroContrato = (int)$result['codigo'];
+
+            $sql = "
+                SELECT
+                    cod_articulo,
+                    descripcion,
+                    unidad,
+                    cantidad,
+                    valor_unitario,
+                    valor_total
+                FROM
+                    ccp_registro_contrato_det
+                WHERE
+                    codigo = $codigoRegistroContrato
+            ";
+
+            $rows = mysqli_fetch_all(mysqli_query($this->linkbd, $sql), MYSQLI_ASSOC);
+
+            if (empty($rows)) {
+                return [];
+            }
+
+            $articulos = [];
+
+            foreach ($rows as $item) {
+                $nombre = ucfirst(mb_strtolower($item['descripcion'], 'UTF-8'));
+                $this->strCodigoCentro = "01";
+                $this->strCodigoGrupo = substr($item['cod_articulo'],0,4);
+                $debito = mysqli_query(
+                    $this->linkbd,
+                    "SELECT t2.cuenta, MAX(t2.fechainicial) as fecha
+                    FROM conceptoscontables_det t2
+                    INNER JOIN almgrupoinv t1
+                    ON t1.concepent = t2.codigo
+                    WHERE t1.codigo ='$this->strCodigoGrupo' AND t2.cc = '$this->strCodigoCentro'
+                    AND t2.debito = 'S' AND t2.modulo = '5' AND t2.tipo='AE'"
+                )->fetch_assoc()['cuenta'];
+
+                $articulos[] = [
+                    "codigo"        => $item['cod_articulo'],
+                    "codunspsc"     => "",
+                    "nombre"        => $nombre,
+                    "unidad"        => $item['unidad'],
+                    "cantidad"      => $item['cantidad'],
+                    "valor"         => $item['valor_unitario'],
+                    "total"         => $item['valor_total'],
+                    "marca"         => "",
+                    "modelo"        => "",
+                    "serie"         => "",
+                    "obj_bodega"    => ["id" => '01', "text" => "BODEGA GENERAL"],
+                    "obj_centro"    => ["id" => '01', "text" => "ADMINISTRACION CENTRAL"],
+                    "bodega"        => "01",
+                    "centro"        => "01",
+                    "credito"       => $credito,
+                    "debito"        => $debito,
+                ];
+            }
+            return $articulos;
         }
     }
 ?>

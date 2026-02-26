@@ -44,7 +44,7 @@
             <div class="loading-container" v-show="isLoading" >
                 <p class="text-loading"data-loading="IDEAL 10">IDEAL 10</p>
             </div>
-			<div class="main-container">
+			<div class="main-container overflow-auto max-h-100">
 				<header>
 					<table>
 						<tr><script>barra_imagenes("ccpet");</script><?php cuadro_titulos();?></tr>
@@ -256,9 +256,16 @@
 										<label class="form-label" for="">Código SECOP</label>
 										<input type="text" v-model="strSecopCodigo">
 									</div>
+									<div class="form-control">
+										<label class="form-label" for="">ingresa almacen</label>
+										<select v-model="ingresaAlmacen">
+											<option value="N">No ingresa</option>
+											<option value="S">Si ingresa</option>
+										</select>
+									</div>
 								</div>
 
-								<div class="bg-white">
+								<div class="bg-white" v-show="ingresaAlmacen == 'N'">
 									<h2 class="titulos m-0">Items</h2>
 									<div class="d-flex w-100">
 										<div class="form-control ">
@@ -271,11 +278,11 @@
 										</div>
 										<div class="form-control w-25">
 											<label class="form-label" for="">Cantidad<span class="text-danger fw-bolder">*</span>:</label>
-											<input type="text" class="text-center" v-model="cantidad" @change="calcularSubTotal()">
+											<input type="text" class="text-center" v-model="cantidad" @change="calcularSubTotal('no_almacen')">
 										</div>
 										<div class="form-control w-25">
 											<label class="form-label">Valor unitario <span class="text-danger fw-bolder">*</span>:</label>
-											<input type="text" class="text-right" v-model="valorUnitarioFormat" @input="formatInputNumber('valorUnitarioFormat', 'valorUnitario')" @change="calcularSubTotal()">
+											<input type="text" class="text-right" v-model="valorUnitarioFormat" @input="formatInputNumber('valorUnitarioFormat', 'valorUnitario')" @change="calcularSubTotal('no_almacen')">
 										</div>
 										<div class="form-control w-25">
 											<label class="form-label">Subtotal <span class="text-danger fw-bolder">*</span>:</label>
@@ -324,6 +331,95 @@
 									</div>
 								</div>
 
+								<div class="bg-white" v-show="ingresaAlmacen == 'S'">
+									<h2 class="titulos m-0">Items</h2>
+									<div class="d-flex w-50">
+										<div class="form-control justify-between">
+											<label class="form-label" for=""></label>
+											<button type="button" class="btn btn-primary btn-sm" @click="downloadFormatoInventario()">Descargar plantilla</button>
+										</div>
+
+										<div class="form-control justify-between">
+											<label class="form-label" for=""></label>
+											<input type="file" @change="getFile(this)" accept="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel">
+										</div>
+
+										<div class="form-control justify-between">
+											<label class="form-label" for=""></label>
+											<button type="button" class="btn btn-primary btn-sm m-0" @click="cargueFormatoInventario()">Cargar plantilla</button>    
+										</div>
+									</div>
+									
+									<div class="d-flex w-100">
+										<div class="form-control w-25">
+											<label class="form-label" for="">Código articulo<span class="text-danger fw-bolder">*</span>:</label>
+											<input type="text" class="colordobleclik" v-model="formArticulo.codigoArticulo" @dblclick="getDatosArticulos()" readonly>
+										</div>
+
+										<div class="form-control">
+											<label class="form-label" for="">Descripción<span class="text-danger fw-bolder">*</span>:</label>
+											<input type="text" v-model="formArticulo.nombreArticulo" readonly>
+										</div>
+										<div class="form-control w-50">
+											<label class="form-label" for="">Unidad de Medida<span class="text-danger fw-bolder">*</span>:</label>
+											<input type="text" class="text-center" v-model="formArticulo.unidadMedida" readonly>
+										</div>
+										<div class="form-control w-25">
+											<label class="form-label" for="">Cantidad<span class="text-danger fw-bolder">*</span>:</label>
+											<input type="number" class="text-center" v-model="formArticulo.cantidad" @change="calcularSubTotal('si_almacen')">
+										</div>
+										<div class="form-control w-25">
+											<label class="form-label">Valor unitario <span class="text-danger fw-bolder">*</span>:</label>
+											<input type="text" class="text-right" v-model="formArticulo.valorUnitarioFormat" @input="formatInputNumberArray('formArticulo.valorUnitarioFormat', 'formArticulo.valorUnitario')" @change="calcularSubTotal('si_almacen')">
+										</div>
+										<div class="form-control w-25">
+											<label class="form-label">Subtotal <span class="text-danger fw-bolder">*</span>:</label>
+											<input type="text" class="text-right" :value="viewFormatNumber(formArticulo.subTotal)" readonly>
+										</div>
+										<div class="form-control justify-between w-25">
+											<label for=""></label>
+											<button type="button" class="btn btn-primary" @click="addItem('almacen')">Agregar Item</button>
+										</div>
+									</div>
+									<div class="table-responsive" style="height: 250px;">
+										<table class="table table-hover fw-normal">
+											<thead>
+												<tr class="text-center">
+													<th>No</th>
+													<th>Código articulo</th>
+													<th>Descripción</th>
+													<th>Unidad de Medida</th>
+													<th>Cantidad</th>
+													<th>Valor Unitario</th>
+													<th>Subtotal</th>
+													<th>Eliminar</th>
+												</tr>
+											</thead>
+											<tbody>
+												<tr v-for="(data,index) in listArticulosAgregados" :key="index">
+													<td>{{index+1}}</td>
+													<td class="text-center">{{ data.codigo_articulo }}</td>
+													<td>{{data.nombre_articulo}}</td>
+													<td class="text-center">{{data.unidad_medida}}</td>
+													<td class="text-center">{{data.cantidad}}</td>
+													<td class="text-right">{{viewFormatNumber(data.valor_unitario)}}</td>
+													<td class="text-right">{{viewFormatNumber(data.subtotal)}}</td>
+													<td>
+														<div class="d-flex justify-center">
+															<button type="button" @click="delItem(index, 'articulo')" class="btn btn-danger">x</button>
+														</div>
+													</td>
+												</tr>
+											</tbody>
+											<tfoot>
+												<tr class="bg-secondary fw-bold text-right">
+													<td colspan="6">Total</td>
+													<td>{{viewFormatNumber(valorTotalArticulos)}}</td>
+												</tr>
+											</tfoot>
+										</table>
+									</div>
+								</div>
 							</div>
 						</div>
 
@@ -736,6 +832,80 @@
                         </div>
                     </div>
                 </div>
+
+				<div v-show="isModalArticulo" class="modal">
+					<div class="modal-dialog modal-xl">
+						<div class="modal-content">
+							<div class="modal-header">
+								<h5 class="modal-title">Listado de articulos registrados</h5>
+								<button type="button" @click="isModalArticulo=false;" class="btn btn-close"><div></div><div></div></button>
+							</div>
+							<div class="modal-body">
+								<div class="d-flex">
+									<div class="form-control justify-between">
+										<label class="form-label m-0" for=""></label>
+										<input type="search" v-model="searchArticulo" placeholder="Busca por código o nombre de articulo" @keyup.enter="getDatosArticulos()">
+									</div>
+
+									<div class="form-control w-25">
+										<label class="form-label m-0" for="">Por página:</label>
+										<select class="text-center" v-model="selectPorPagina">
+											<option value="25">25</option>
+											<option value="50">50</option>
+											<option value="100">100</option>
+											<option value="250">250</option>
+											<option value="500">500</option>
+											<option value="1000">1000</option>
+											<option value="">Todo</option>
+										</select>
+									</div>
+
+									<div class="form-control justify-between text-center w-25">
+										<label class="form-label m-0" for=""></label>
+										<button type="button" @click="getDatosArticulos()" class="btn btn-primary">Buscar</button>
+									</div>
+								</div>
+								<div class="overflow-auto max-vh-50 overflow-x-hidden" >
+									<table class="table table-hover fw-normal">
+										<thead>
+											<tr class="text-center">
+												<th>Código</th>
+												<th>Nombre</th>
+												<th>Unidad</th>
+											</tr>
+										</thead>
+										<tbody>
+											<tr v-show="listArticulos.length == 0">
+												<td colspan="3">
+													<div style="text-align: center; font-size:large" class="h4 text-center">
+														No hay articulos registrados en el sistema
+													</div>
+												</td>
+											</tr>
+
+											<tr v-for="(data,index) in listArticulos" :key="index" @click="selectItem(data, 'articulo')">
+												<td class="text-center w-15">{{ data.cod_articulo }}</td>
+												<td>{{ data.nombre }}</td>
+												<td class="text-center w-15">{{ data.unidad }}</td>
+											</tr>
+										</tbody>
+									</table>
+								</div>
+
+								<div v-if="listArticulos.length > 0" class="list-pagination-container">
+									<p>Página {{ paginaActual }} de {{ intTotalPaginas }}</p>
+									<ul class="list-pagination">
+										<li v-show="paginaActual > 1" @click="getDatosArticulos(paginaActual = 1)"><< </li>
+										<li v-show="paginaActual > 1" @click="getDatosArticulos(--paginaActual)"><</li>
+										<li v-for="(pagina,index) in arrBotones" :class="paginaActual == pagina ? 'active' : ''" @click="getDatosArticulos(pagina)" :key="index">{{pagina}}</li>
+										<li v-show="paginaActual < intTotalPaginas" @click="getDatosArticulos(++paginaActual)">></li>
+										<li v-show="paginaActual < intTotalPaginas" @click="getDatosArticulos(paginaActual = intTotalPaginas)" >>></li>
+									</ul>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
 
 			</div>
 		</section>

@@ -117,9 +117,26 @@ var app = new Vue({
                 this.intRevConsecutivo = item.consec;
                 this.isSelectAll = true;
             }else{
-                this.objRegistro = item;
+                this.isLoading = true;
                 this.intTotalValor=0;
                 this.arrProductos = [];
+                let formData = new FormData();
+                formData.append("action", "getArticulosContrato");
+                formData.append("codigo_cdp", item.codigo_cdp);
+                formData.append("vigencia", this.selectVigencia);
+                formData.append("credito", item.credito);
+                const response = await fetch(URL,{method:"POST",body:formData});
+                const objData = await response.json();
+                if (objData.status) {
+                    this.arrProductos = objData.data;
+                    let total = 0;
+                    this.arrProductos.forEach(element => {
+                        total += parseFloat(element.total);
+                    });
+                    this.intTotalValor = total;
+                }
+                this.objRegistro = item;
+                this.isLoading = false;
             }
         },
         addProducto: async function(){
@@ -203,6 +220,7 @@ var app = new Vue({
                 const response = await fetch(URL,{method:"POST",body:formData});
                 objProduct['debito'] = await response.json();
                 this.arrProductos.push(objProduct);
+                console.log(this.arrProductos);
                 this.strBuscarCodArticulo = "";
                 this.objArticulo.nombre = "";
                 this.strMedida = "";

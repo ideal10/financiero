@@ -257,7 +257,7 @@
         public function get_data_edit($id) {
             $sql = "SELECT codigo AS consecutivo, contrato, fecha, cdp, tercero, valor, plazo,
             plazo_dias, garantias, objeto, forma_pago, cuenta_banco, estado,fecha_inicio,fecha_terminacion,
-            secop_codigo,secop_url,es_adicion, vigencia, tipo_documento, tipo_contrato, supervisor
+            secop_codigo,secop_url,es_adicion, vigencia, tipo_documento, tipo_contrato, supervisor, ingresa_almacen
             FROM ccp_registro_contrato WHERE id = $id";
             $data = $this->select($sql);
 
@@ -322,8 +322,9 @@
             return $data;
         }
 
-        public function get_data_edit_det($codigo) {
-            $sql = "SELECT descripcion, unidad, cantidad, valor_unitario AS valor, valor_total AS subtotal FROM ccp_registro_contrato_det WHERE codigo = $codigo";
+        public function get_data_edit_det($codigo, $ingresaAlmacen) {
+            if ($ingresaAlmacen == 'N') $sql = "SELECT descripcion, unidad, cantidad, valor_unitario AS valor, valor_total AS subtotal FROM ccp_registro_contrato_det WHERE codigo = $codigo";
+            else $sql = "SELECT cod_articulo AS codigo_articulo, descripcion AS nombre_articulo, unidad AS unidad_medida, cantidad, valor_unitario, valor_total AS subtotal FROM ccp_registro_contrato_det WHERE codigo = $codigo";
             $data = $this->select_all($sql);
             return $data;
         }
@@ -352,6 +353,65 @@
             foreach ($request as &$data) { $data['valor_format'] = formatNum($data['valor']); }
             return $request;
         }
+
+         public function getAllArticulos(int $limitePagina, int $paginaActual, string $campoBusqueda) {
+            $limit = $search = $inicio = "";
+
+            $inicio = ($paginaActual - 1) * $limitePagina;
+
+            if ($limitePagina != "") {
+                $limit = "LIMIT $inicio, $limitePagina";
+            }
+
+            if ($campoBusqueda != "") {
+                $search = "AND CONCAT(grupoinven, codigo) LIKE '$campoBusqueda%' OR nombre LIKE '%$campoBusqueda%'";
+            }
+
+            $sql_articulos = "SELECT CONCAT(grupoinven, codigo) AS cod_articulo, nombre FROM almarticulos WHERE estado = 'S' $search $limit";
+            $row_articulos = $this->select_all($sql_articulos);
+
+            foreach ($row_articulos as $key => $articulo) {
+                $sql_unidad = "SELECT unidad FROM almarticulos_det WHERE articulo = $articulo[cod_articulo]";
+                $row_unidad = $this->select($sql_unidad);
+                $row_articulos[$key]["unidad"] = $row_unidad["unidad"];
+                $lower_name = mb_strtolower($articulo["nombre"], 'UTF-8');
+                $name = ucfirst($lower_name);
+                $row_articulos[$key]["nombre"] = $name;
+            }
+
+            $sql_total = "SELECT COUNT(*) AS total_row FROM almarticulos WHERE estado = 'S' $search";
+            $total_registros = $this->select($sql_total)["total_row"];
+            $totalPaginas = intval($total_registros > 0 ? ceil($total_registros/$limitePagina) : 0);
+            $totalPaginas = $totalPaginas == 0 ? 1 : $totalPaginas;
+            $startPage = max(1, $paginaActual - floor(CANT_BTNS / 2));
+            if ($startPage + CANT_BTNS - 1 > $totalPaginas) {
+                $startPage = max(1, $totalPaginas - CANT_BTNS + 1);
+            }
+            $limitePaginas = min($startPage + CANT_BTNS, $totalPaginas+1);
+
+            return array(
+                "articulos" => $row_articulos,
+                "start_page"=>$startPage,"limit_page"=>$limitePaginas,"total_pages"=>$totalPaginas
+            );
+        }
+
+        public function getDatosArticulo($codigoArticulo) {
+            $sql = "
+                SELECT
+                    cab.nombre,
+                    det.unidad
+                FROM
+                    almarticulos AS cab
+                INNER JOIN
+                    almarticulos_det AS det
+                    ON CONCAT(cab.grupoinven, cab.codigo) = det.articulo
+                WHERE
+                    CONCAT(cab.grupoinven, cab.codigo) = $codigoArticulo
+            ";
+            $result = $this->select($sql);
+            return $result;
+        }
+
         /* Create data */
         public function insert_cab($data, $items) {
             /* $sqlSolicitud = "UPDATE plan_solicitud_cdp SET tipo_contrato_o_acto =?,tipo_contrato=?,numero_acto=?,fecha_acto=? WHERE id = $data[id_solicitud]";
@@ -359,7 +419,7 @@
             $vigencia = date("Y", strtotime($data["fecha"]));
             $consecutivo = $this->get_search_consecutivo($vigencia);
             $sql = "INSERT INTO ccp_registro_contrato (codigo, contrato, fecha, vigencia, cdp, tercero, valor, plazo, plazo_dias, garantias,
-            objeto, estado, forma_pago, cuenta_banco,fecha_inicio,fecha_terminacion,secop_codigo,secop_url,tipo_documento,tipo_contrato, supervisor) VALUES (?,?,?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? ,? ,?, ?, ?, ?)";
+            objeto, estado, forma_pago, cuenta_banco,fecha_inicio,fecha_terminacion,secop_codigo,secop_url,tipo_documento,tipo_contrato, supervisor, ingresa_almacen) VALUES (?,?,?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? ,? ,?, ?, ?, ?, ?)";
             
             $cab = [
                 $consecutivo + 1,
@@ -382,13 +442,14 @@
                 $data['secop_url'],
                 $data['tipo_documento'],
                 $data['tipo_contrato'],
-                $data['supervisor']
+                $data['supervisor'],
+                $data['ingresa_almacen']
             ];
 
             $id = $this->insert($sql, $cab);
             $this->create_auditoria("Crear", $consecutivo + 1);
             if ($id > 0) {
-                $this->insert_items($items, $consecutivo + 1);
+                $this->insert_items($items, $consecutivo + 1, '', $data['ingresa_almacen']);
             }
 
             return $id;
@@ -398,7 +459,7 @@
             $this->update($sqlSolicitud,[$data['tipo_documento'],$data['tipo_contrato'],$data['numero_acto'],$data['fecha_acto']]);
             $vigencia = date("Y", strtotime($data["fecha"]));
             $sql = "UPDATE ccp_registro_contrato SET contrato=?, fecha=?, vigencia=?, cdp=?, tercero=?, valor=?, plazo=?, plazo_dias=?, garantias=?,
-            objeto=?,forma_pago=?, cuenta_banco=?,fecha_inicio=?,fecha_terminacion=?,secop_codigo=?,secop_url=?,es_adicion=?, tipo_documento=?, tipo_contrato=?, supervisor=? WHERE codigo = $intConsecutivo AND vigencia = '$vigencia'";
+            objeto=?,forma_pago=?, cuenta_banco=?,fecha_inicio=?,fecha_terminacion=?,secop_codigo=?,secop_url=?,es_adicion=?, tipo_documento=?, tipo_contrato=?, supervisor=?, ingresa_almacen = ? WHERE codigo = $intConsecutivo AND vigencia = '$vigencia'";
             
             $cab = [
                 $data["contrato"],
@@ -420,32 +481,51 @@
                 $data['es_adicion'],
                 $data['tipo_documento'],
                 $data['tipo_contrato'],
-                $data['supervisor']
+                $data['supervisor'],
+                $data['ingresa_almacen']
             ];
 
             $request = $this->update($sql, $cab);
             $this->create_auditoria("Editar", $intConsecutivo);
             if ($request > 0) {
-                $this->insert_items($items, $intConsecutivo,$arrAdiciones);
+                $this->insert_items($items, $intConsecutivo,$arrAdiciones, $data['ingresa_almacen']);
             }
 
             return $request;
         }
-        private function insert_items($items, $consecutivo,$arrAdiciones = []) {
+        private function insert_items($items, $consecutivo,$arrAdiciones = [], $ingresaAlmacen) {
             $this->delete("DELETE FROM ccp_registro_contrato_det WHERE codigo = $consecutivo");
             $this->delete("DELETE FROM ccp_registro_contrato_adiciones WHERE codigo = $consecutivo");
-            $sql = "INSERT INTO ccp_registro_contrato_det (codigo, descripcion, unidad, cantidad, valor_unitario, valor_total) VALUES (?, ?, ?, ?, ?, ?)";
-            foreach ($items as $item) {
-                $data = [
-                    $consecutivo,
-                    $item["descripcion"],
-                    $item["unidad"],
-                    $item["cantidad"],
-                    $item["valor"],
-                    $item["subtotal"]
-                ];
-                $this->insert($sql, $data);
+
+            if ($ingresaAlmacen == 'N') {
+                $sql = "INSERT INTO ccp_registro_contrato_det (codigo, descripcion, unidad, cantidad, valor_unitario, valor_total) VALUES (?, ?, ?, ?, ?, ?)";
+                foreach ($items as $item) {
+                    $data = [
+                        $consecutivo,
+                        $item["descripcion"],
+                        $item["unidad"],
+                        $item["cantidad"],
+                        $item["valor"],
+                        $item["subtotal"]
+                    ];
+                    $this->insert($sql, $data);
+                }
+            } else {
+                $sql = "INSERT INTO ccp_registro_contrato_det (codigo, cod_articulo, descripcion, unidad, cantidad, valor_unitario, valor_total) VALUES (?, ?, ?, ?, ?, ?, ?)";
+                foreach ($items as $item) {
+                    $data = [
+                        $consecutivo,
+                        $item['codigo_articulo'],
+                        $item["nombre_articulo"],
+                        $item["unidad_medida"],
+                        $item["cantidad"],
+                        $item["valor_unitario"],
+                        $item["subtotal"]
+                    ];
+                    $this->insert($sql, $data);
+                }
             }
+
             $sql = "INSERT INTO ccp_registro_contrato_adiciones (codigo, cdp,meses,dias,valor) VALUES (?, ?,?,?,?)";
             foreach ($arrAdiciones as $item) {
                 $data = [$consecutivo,$item["consvigencia"],$item['meses'],$item['dias'],$item['valor']];

@@ -1,8 +1,19 @@
 const URL = "presupuesto_ccpet/registroContrato/controllers/registro_controller.php";
-// const URLEXCEL = "";
+// const URLEXCEL = "";carguePaa_functions
 const URLPDF = "presupuesto_ccpet/registroContrato/controllers/registroExport_controller.php";
 const URLMINUTA = "presupuesto_ccpet/registroContrato/controllers/registroMinuta_controller.php";
 const URL_ACTA_INICIO = "presupuesto_ccpet/registroContrato/controllers/registroActaInicio_controller.php";
+const URL_FORMATO_CARGUE_INVENTARIO = "presupuesto_ccpet/registroContrato/controllers/registro_formato_cargue_inventario.php";
+
+const inicialFormArticulo = () => ({
+    codigoArticulo: '',
+    nombreArticulo: '',
+    unidadMedida: '',
+    cantidad: '',
+    valorUnitario: '',
+    valorUnitarioFormat: '',
+    subTotal: '',
+});
 
 var app = new Vue({
     el:"#myapp",
@@ -171,6 +182,19 @@ var app = new Vue({
             supervisorName: '',
             isModalSupervisor: false,
             codArea: '',
+
+            /* Informacion de almacen */
+            ingresaAlmacen: 'N',
+            
+            listArticulos: [],
+            searchArticulo: '',
+            isModalArticulo: false,
+
+            formArticulo: inicialFormArticulo(),
+
+            inputFile: "",
+            listArticulosAgregados: [],
+            valorTotalArticulos: '',
         }
     },
     mounted() {
@@ -327,11 +351,14 @@ var app = new Vue({
             this.estado = objData.arrCab.estado;
             this.strSecopCodigo = objData.arrCab.secop_codigo;
             this.strSecopUrl = objData.arrCab.secop_url;
+            this.ingresaAlmacen = objData.arrCab.ingresa_almacen;
             this.isAdicion = objData.arrCab.es_adicion == 0 ? false : true;
-            this.arrayItems = objData.arrDet;
+            if (this.ingresaAlmacen == 'N') this.arrayItems = objData.arrDet;
+            else this.listArticulosAgregados = objData.arrDet;
             this.arrAdiciones = objData.arrAdiciones;
             this.intTotalAdiciones = this.arrAdiciones.reduce((acc, item) => acc + parseFloat(item.valor), 0);
             this.totalItems = this.arrayItems.reduce((acc, item) => acc + parseFloat(item.subtotal), 0);
+            this.valorTotalArticulos = this.listArticulosAgregados.reduce((acc, item) => acc + parseFloat(item.subtotal), 0);
             this.arrConsecutivos = objData.arrIds;
             this.objDocumentos = objData.arrDocumentos;
             this.formatInputNumber('valorFormat', 'valor');
@@ -472,6 +499,12 @@ var app = new Vue({
                 
                 this.buscarAreaSupervisor();
                     
+            } else if (type='articulo') {
+                this.formArticulo.codigoArticulo = item.cod_articulo;
+                this.formArticulo.nombreArticulo = item.nombre;
+                this.formArticulo.unidadMedida = item.unidad;
+                this.searchArticulo = "";
+                this.isModalArticulo = false;
             }
         },
 
@@ -484,15 +517,21 @@ var app = new Vue({
             this.codArea = objData.areas.nombre_area;
         },
 
-        calcularSubTotal() {
-            if (this.cantidad == "" || this.valorUnitario == "") {
-                return false;
+        calcularSubTotal(type) {
+            if (type == 'no_almacen') {
+                if (this.cantidad == "" || this.valorUnitario == "") {
+                    return false;
+                }
+
+                let total = parseFloat(this.cantidad) * parseFloat(this.valorUnitario);
+                total = total.toFixed(2);
+                this.subTotal = total;
+            } else if (type == 'si_almacen') {
+                const cantidad  = this.formArticulo.cantidad != "" ? parseFloat(this.formArticulo.cantidad) : 0;
+                const valorUnitario = this.formArticulo.valorUnitario != "" ? parseFloat(this.formArticulo.valorUnitario) : 0;
+                let valorSubTotal = (valorUnitario * cantidad).toFixed(2);
+                this.formArticulo.subTotal = valorSubTotal;
             }
-
-            let total = parseFloat(this.cantidad) * parseFloat(this.valorUnitario);
-            total = total.toFixed(2);
-            this.subTotal = total;
-
         },
 
         addItem(tipo="item") {
@@ -551,6 +590,29 @@ var app = new Vue({
                     meses:0,
                     dias:0,
                 }
+            } else if (tipo == 'almacen') {
+                if(this.formArticulo.codigoArticulo == "" || this.formArticulo.nombreArticulo == "" || this.formArticulo.unidadMedida == "" || this.formArticulo.cantidad == "" || this.formArticulo.valorUnitario =="" ){
+                    Swal.fire("Atención!","Todos los campos con (*) son obligatorios, para agregar un articulo","warning");
+                    return false;
+                }
+
+                if (parseFloat(this.formArticulo.subTotal) <= 0) {
+                    Swal.fire("Atención", "El valor subtotal debe ser mayor a 0 para poder agregar el ITEM","warning");
+                    return false;
+                }
+
+                this.listArticulosAgregados.push({
+                    "codigo_articulo": this.formArticulo.codigoArticulo,
+                    "nombre_articulo":this.formArticulo.nombreArticulo,
+                    "unidad_medida": this.formArticulo.unidadMedida,
+                    "cantidad": this.formArticulo.cantidad,
+                    "valor_unitario": this.formArticulo.valorUnitario,
+                    "subtotal": this.formArticulo.subTotal
+                });
+
+                this.valorTotalArticulos = this.listArticulosAgregados.reduce((acc, item) => acc + parseFloat(item.subtotal), 0);
+
+                this.formArticulo = inicialFormArticulo();
             }
         },
 
@@ -565,7 +627,29 @@ var app = new Vue({
                 this.duracion_dias = parseFloat(this.duracion_dias)-parseFloat(adicion.dias);
                 this.intTotalAdiciones = this.arrAdiciones.reduce((acc, item) => acc + parseFloat(item.valor), 0);
                 this.calcularFechaFinal();
+            } else if (tipo == 'articulo') {
+                this.listArticulosAgregados.splice(index, 1);
+                this.valorTotalArticulos = this.listArticulosAgregados.reduce((acc, item) => acc + parseFloat(item.subtotal), 0);
             }
+        },
+
+        async getDatosArticulos(intPagina = 1) {
+            this.paginaActual = intPagina;
+            let formData = new FormData();
+            formData.append("action", "getDataArticulos");
+            formData.append("campo_busqueda", this.searchArticulo);
+            formData.append("limite_pagina", this.selectPorPagina);
+            formData.append("pagina_actual", this.paginaActual);
+            this.isLoading = true;
+            const response = await fetch(URL,{method:"POST",body:formData});
+            const objData = await response.json();
+            this.listArticulos = objData.articulos;
+            this.intInicioPagina  = objData.start_page;
+            this.intTotalBotones = objData.limit_page;
+            this.intTotalPaginas = objData.total_pages;
+            this.getBotones();
+            this.isModalArticulo = true;
+            this.isLoading = false;
         },
 
         nextItem:function(type){
@@ -640,8 +724,10 @@ var app = new Vue({
             formData.append("formaPago",this.formaPago);
             formData.append("cuentaBanco",this.numCuentaBanco);
             formData.append("es_adicion",this.isAdicion);
+            formData.append("ingresa_almacen",this.ingresaAlmacen);
             formData.append("adiciones",JSON.stringify(this.arrAdiciones));
-            formData.append("items", JSON.stringify(this.arrayItems));
+            if (this.ingresaAlmacen == 'N') formData.append("items", JSON.stringify(this.arrayItems));
+            else formData.append("items", JSON.stringify(this.listArticulosAgregados));
             formData.append("precontractual_compras",this.pdfCompras);
             formData.append("precontractual_proyectos",this.pdfProyectos);
             formData.append("precontractual_disponibilidad",this.pdfDisponibilidad);
@@ -756,6 +842,45 @@ var app = new Vue({
             return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
         },
 
+        formatNumberType(number) {
+            if (!number) return "";
+            number = number.toString().replace(/[^0-9.]/g, "");
+            const [integerPart, decimalPart] = number.split(".");
+            const formattedInteger = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+            return decimalPart !== undefined
+                ? `${formattedInteger}.${decimalPart.slice(0, 2)}`
+                : formattedInteger;
+        },
+
+        formatInputNumberArray(conFormatoPath, sinFormatoPath) {
+            // Soporta rutas con punto, p.ej. "formOtroCobro.otroCobroValorFormat"
+            const getNested = (obj, path) => {
+                return path.split('.').reduce((acc, key) => (acc && acc[key] !== undefined) ? acc[key] : undefined, obj);
+            };
+            const setNested = (obj, path, value) => {
+                const keys = path.split('.');
+                const last = keys.pop();
+                const parent = keys.reduce((acc, key) => {
+                    if (!acc[key]) acc[key] = {};
+                    return acc[key];
+                }, obj);
+                parent[last] = value;
+            };
+
+            const currentValue = getNested(this, conFormatoPath) || '';
+            // Primero extraer solo números y punto decimal del valor actual
+            const cleanValue = currentValue.replace(/[^0-9.]/g, "");
+            
+            // Guardar el valor limpio en el campo sin formato
+            setNested(this, sinFormatoPath, cleanValue);
+            
+            // Solo formatear si el valor tiene contenido
+            if (cleanValue) {
+                const formatted = this.formatNumberType(cleanValue);
+                setNested(this, conFormatoPath, formatted);
+            }
+        },
+
         formatFecha: function(fecha) {
             // Separar la fecha en componentes
             const parts = fecha.split('-');
@@ -844,7 +969,9 @@ var app = new Vue({
             addField("objeto",this.objeto);
             addField("formaPago",this.formaPago);
             addField("estado",this.estado);
-            addField("items", JSON.stringify(this.arrayItems));
+            addField("ingresa_almacen",this.ingresaAlmacen);
+            if (this.ingresaAlmacen == 'N') addField("items", JSON.stringify(this.arrayItems));
+            else addField("items", JSON.stringify(this.listArticulosAgregados));
 
             document.body.appendChild(form);
             form.submit();
@@ -958,5 +1085,65 @@ var app = new Vue({
             document.body.removeChild(form);
         },
 
+
+        async downloadFormatoInventario() {
+            const form = document.createElement("form");
+            form.method = "post";
+            form.target = "_blank";
+            form.action = URL_FORMATO_CARGUE_INVENTARIO;
+
+            function addField(name, value) {
+                const input = document.createElement("input");
+                input.type = "hidden";
+                input.name = name;
+                input.value = value;
+                form.appendChild(input);
+            }
+
+            document.body.appendChild(form);
+            form.submit();
+            document.body.removeChild(form);
+        },
+
+        getFile(element){
+            this.inputFile = "";
+            this.inputFile = element.event.target.files;
+        },     
+
+        async cargueFormatoInventario() {
+            let inputFile = this.inputFile;
+            this.listArticulosAgregados = [];
+            this.valorTotalArticulos = 0;
+
+            if(inputFile.length == 0){
+                Swal.fire("Error","Debe subir la plantilla.","error");
+                return false;
+            }
+
+            let file = inputFile[0];
+            let extension = file.name.split(".")[1];
+
+            if(extension != "xlsx"){
+                Swal.fire("Error","El archivo es incorrecto; por favor, utiliza nuestra plantilla.","error");
+                return false;
+            }
+
+
+            let formData = new FormData();
+            formData.append("action","carguePlantillaInventario");
+            formData.append("file",file);
+
+            this.isLoading = true;
+            const response = await fetch(URL,{method:"POST",body:formData});
+            const objData = await response.json();
+            if(objData.status){
+                this.listArticulosAgregados = objData.data;
+                this.valorTotalArticulos = this.listArticulosAgregados.reduce((acc, item) => acc + parseFloat(item.subtotal), 0);
+                Swal.fire("Exito",objData.msg,"success");
+            }else{
+                Swal.fire("Error",objData.msg,"error");
+            }
+            this.isLoading = false;
+        }
     },
 })

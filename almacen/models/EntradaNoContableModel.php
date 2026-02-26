@@ -11,10 +11,11 @@
             $row_rps = $this->select_all($sql_rps);
             
             foreach ($row_rps as $key => $rp) {
-                $sql_objeto = "SELECT detalle FROM ccpetrp WHERE vigencia = $vigencia AND consvigencia = $rp[idrp]";
+                $sql_objeto = "SELECT detalle, idcdp FROM ccpetrp WHERE vigencia = $vigencia AND consvigencia = $rp[idrp]";
                 $row_objeto = $this->select($sql_objeto);
 
                 $row_rps[$key]["objeto"] = $row_objeto["detalle"];
+                $row_rps[$key]["codigo_cdp"] = $row_objeto["idcdp"];
                 $row_rps[$key]["valor"] = round($rp["valor"], 2); 
                 $row_rps[$key]["saldo"] = $rp["valor"] - $this->calculaSaldoRp($vigencia, $rp["idrp"]);
             }
@@ -227,6 +228,71 @@
             insertAuditoria("alm_auditoria","alm_funciones_id",$funcion["id"],"Anular",$id);
 
             return true;
+        }
+
+        public function getArticulosRegistroContrato($vigencia, $codigoCdp) {
+            $codigoCdp = (int)$codigoCdp;
+
+            $sql = "
+                SELECT
+                    codigo,
+                    ingresa_almacen
+                FROM
+                    ccp_registro_contrato
+                WHERE
+                    vigencia = '$vigencia'
+                    AND cdp = $codigoCdp
+            ";
+
+            $result = $this->select($sql);
+
+            if (!$result || $result['ingresa_almacen'] !== 'S') {
+                return false;
+            }
+
+            $codigoRegistroContrato = (int)$result['codigo'];
+
+            $sql = "
+                SELECT
+                    cod_articulo,
+                    descripcion,
+                    unidad,
+                    cantidad,
+                    valor_unitario,
+                    valor_total
+                FROM
+                    ccp_registro_contrato_det
+                WHERE
+                    codigo = $codigoRegistroContrato
+            ";
+
+            $rows = $this->select_all($sql);
+
+            if (empty($rows)) {
+                return [];
+            }
+
+            $articulos = [];
+
+            foreach ($rows as $item) {
+                $nombre = ucfirst(mb_strtolower($item['descripcion'], 'UTF-8'));
+
+                $articulos[] = [
+                    "codigo"        => $item['cod_articulo'],
+                    "nombre"        => $nombre,
+                    "unidad"        => $item['unidad'],
+                    "marca"         => "",
+                    "modelo"        => "",
+                    "serie"         => "",
+                    "codigoBodega"  => "01",
+                    "nombreBodega"  => "BODEGA GENERAL",
+                    "cantidad"      => $item['cantidad'],
+                    "valorUnitario" => $item['valor_unitario'],
+                    "valorSubTotal" => $item['valor_total']
+                ];
+            }
+
+            return $articulos;
         }
     }
 ?>

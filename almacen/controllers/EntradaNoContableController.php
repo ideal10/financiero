@@ -140,6 +140,23 @@
             }
             die();
         }
+
+        public function articulosEnRegistroContrato() {
+            if(!empty($_SESSION)) {
+                $codigoCdp = $_POST['codigo_cdp'];
+                $vigencia = $_POST['vigencia'];
+
+                $articulos = $this->getArticulosRegistroContrato($vigencia, $codigoCdp);
+
+                if ($articulos != false) {
+                    $arrResponse = array('status' => true, 'data' => $articulos);
+                } else {
+                    $arrResponse = array('status' => false);
+                }
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            }
+            die();
+        }
     }
 
     if($_POST){
@@ -156,6 +173,8 @@
             $obj->getInitialDataSearch();
         } else if ($_POST["action"] == "anular") {
             $obj->anular();
+        } else if ($_POST['action'] == 'getArticulosContrato') {
+            $obj->articulosEnRegistroContrato();
         }
     }
 

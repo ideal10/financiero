@@ -132,15 +132,30 @@ var app = new Vue({
             }
         },
 
-        fillDataFromModal(option, items) {
+        async fillDataFromModal(option, items) {
             if (option == "Rp") {
+                this.isLoading = true;
+                this.arrDetalle = [];
+                this.floatTotalDet = 0;
                 this.intRp = items.idrp;
                 this.textObjetoRp = items.objeto;
                 this.floatValorRp = items.valor;
                 this.floatSaldoRp = items.saldo;
+                let formData = new FormData();
+                formData.append("action", "getArticulosContrato");
+                formData.append("codigo_cdp", items.codigo_cdp);
+                formData.append("vigencia", this.selectVigencia);
+                const response = await fetch(URL,{method:"POST",body:formData});
+                const objData = await response.json();
+                if (objData.status) {
+                    this.arrDetalle = objData.data;
+                }
                 this.modalRps = false;
                 this.txtSearchRp = "";
                 this.arrRps = this.arrRpsFilter;
+                this.isLoading = false;
+                this.floatTotalDet = this.arrDetalle.reduce((acc, item) => acc + parseFloat(item.valorSubTotal), 0);
+                this.floatTotalDet = this.floatTotalDet.toFixed(2);
             } else if (option == "Articulo") {
                 this.intCodArticulo = items.cod_articulo;
                 this.txtNombreArticulo = items.nombre;
