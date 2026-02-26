@@ -211,9 +211,9 @@
                         $pdf->SetFont('helvetica', '', 9);
                         $fill = !$fill;
 
-                        $pdf->MultiCell(45, 4, $data['documento'], "", 'L', $fill, 0, '', '', true, 0, false, true, 0, 'M', true);
+                        $pdf->MultiCell(45, 4, $data['documento'], "L", 'L', $fill, 0, '', '', true, 0, false, true, 0, 'M', true);
                         $pdf->MultiCell(100, 4, $data['nombre'], "", 'L', $fill, 0, '', '', true, 0, false, true, 0, 'M', true);
-                        $pdf->MultiCell(45, 4, formatNum($data['valor_neto']), "", 'R', $fill, 0, '', '', true, 0, false, true, 0, 'M', true);
+                        $pdf->MultiCell(45, 4, formatNum($data['valor_neto']), "R", 'R', $fill, 0, '', '', true, 0, false, true, 0, 'M', true);
                         $pdf->ln();
 
                         // Verificar salto de página
@@ -280,9 +280,9 @@
                         $pdf->SetFillColor(245,245,245);
                         $pdf->SetFont('helvetica','',9);
                         $fill = !$fill;
-                        $pdf->MultiCell(45,4,$data['documento'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(45,4,$data['documento'],"L",'L',$fill,0,'','',true,0,false,true,0,'M',true);
                         $pdf->MultiCell(100,4,$data['nombre'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
-                        $pdf->MultiCell(45,4,formatNum($data['valor_neto']),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(45,4,formatNum($data['valor_neto']),"R",'R',$fill,0,'','',true,0,false,true,0,'M',true);
                         $pdf->ln();
                         if($pdf->GetY()>$limiteSalto){
                             $pdf->AddPage();
@@ -340,9 +340,9 @@
                         $pdf->SetFillColor(245,245,245);
                         $pdf->SetFont('helvetica','',9);
                         $fill = !$fill;
-                        $pdf->MultiCell(45,4,$data['documento'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(45,4,$data['documento'],"L",'L',$fill,0,'','',true,0,false,true,0,'M',true);
                         $pdf->MultiCell(100,4,$data['nombre'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
-                        $pdf->MultiCell(45,4,formatNum($data['valor_neto']),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(45,4,formatNum($data['valor_neto']),"R",'R',$fill,0,'','',true,0,false,true,0,'M',true);
                         $pdf->ln();
                         if($pdf->GetY()>$limiteSalto){
                             $pdf->AddPage();
@@ -400,9 +400,9 @@
                         $pdf->SetFillColor(245,245,245);
                         $pdf->SetFont('helvetica','',9);
                         $fill = !$fill;
-                        $pdf->MultiCell(45,4,$data['documento'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(45,4,$data['documento'],"L",'L',$fill,0,'','',true,0,false,true,0,'M',true);
                         $pdf->MultiCell(100,4,$data['nombre'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
-                        $pdf->MultiCell(45,4,formatNum($data['valor_neto']),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(45,4,formatNum($data['valor_neto']),"R",'R',$fill,0,'','',true,0,false,true,0,'M',true);
                         $pdf->ln();
                         if($pdf->GetY()>$limiteSalto){
                             $pdf->AddPage();
@@ -447,17 +447,17 @@
 
             $pdf->SetFillColor(245,245,245);
 
-            $pdf->MultiCell(145,4,"Salarios","",'L',true,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(45,4,formatNum($arrSalarioNeto['total_neto']),"",'R',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(145,4,"Salarios","L",'L',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(45,4,formatNum($arrSalarioNeto['total_neto']),"R",'R',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->ln();
-            $pdf->MultiCell(145,4,"Seguridad social","",'L',false,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(45,4,formatNum($arrSeguridadNeto['total_neto']),"",'R',false,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(145,4,"Seguridad social","L",'L',false,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(45,4,formatNum($arrSeguridadNeto['total_neto']),"R",'R',false,0,'','',true,0,false,true,0,'M',true);
             $pdf->ln();
-            $pdf->MultiCell(145,4,"Parafiscales","",'L',true,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(45,4,formatNum($arrParafiscalesNeto['total_neto']),"",'R',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(145,4,"Parafiscales","L",'L',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(45,4,formatNum($arrParafiscalesNeto['total_neto']),"R",'R',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->ln();
-            $pdf->MultiCell(145,4,"Descuentos","",'L',false,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(45,4,formatNum($arrDescuentosNeto['total_neto']),"",'R',false,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(145,4,"Descuentos","L",'L',false,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(45,4,formatNum($arrDescuentosNeto['total_neto']),"R",'R',false,0,'','',true,0,false,true,0,'M',true);
             $pdf->ln();
 
             $pdf->SetFillColor(153,221,255);
@@ -468,7 +468,8 @@
             if($pdf->getY() > 200){
                 $pdf->AddPage();
             }
-            $arrAlcalde = firmaCargo(4);
+            $arrFirmas = firmasPdf('16', '');
+
             $pdf->setY(240);
             $pdf->setX(60);
             $pdf->SetFont('helvetica','B',9);
@@ -483,10 +484,10 @@
             $pdf->cell(85,15,'','LRTB',0,'L',1);
             $pdf->ln();
             $pdf->setX(60);
-            $pdf->cell(85,4," Nombre: ".strtoupper( $arrAlcalde['nombre']),'LRTB',0,'L',1);
+            $pdf->cell(85,4," Nombre: ".strtoupper( $arrFirmas[0]['nombre']),'LRTB',0,'L',1);
             $pdf->ln();
             $pdf->setX(60);
-            $pdf->cell(85,4," Cargo: ".strtoupper( $arrAlcalde['cargo']),'LRTB',0,'L',1);
+            $pdf->cell(85,4," Cargo: ".strtoupper( $arrFirmas[0]['cargo']),'LRTB',0,'L',1);
         }
         $pdf->ln();
         $pdf->Output($strFileName.'.pdf', 'I');
