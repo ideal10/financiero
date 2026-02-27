@@ -143,15 +143,15 @@
                 <td class="text-right">{{$formatNumber(totales.neto_salud_empresa)}}</td>
                 <td class="text-right bg-blue text-white">{{$formatNumber(totales.neto_salud)}}</td>
                 <td class="text-right">{{$formatNumber(totales.neto_pension_empleado)}}</td>
-                <td class="text-right">{{$formatNumber(totales.neto_fondo)}}</td>
+                <td class="text-right">{{$formatNumber(totales.neto_fsp)}}</td>
                 <td class="text-right">{{$formatNumber(totales.neto_pension_empresa)}}</td>
-                <td class="text-right bg-blue text-white">{{$formatNumber(arrNeto.neto_pension)}}</td>
+                <td class="text-right bg-blue text-white">{{$formatNumber(totales.neto_pension)}}</td>
                 <td class="text-right">{{$formatNumber(totales.neto_ccf)}}</td>
                 <td class="text-right">{{$formatNumber(totales.neto_sena)}}</td>
                 <td class="text-right">{{$formatNumber(totales.neto_icbf)}}</td>
                 <td class="text-right">{{$formatNumber(totales.neto_inst)}}</td>
                 <td class="text-right">{{$formatNumber(totales.neto_esap)}}</td>
-                <td class="text-right bg-blue text-white">{{$formatNumber(totales.neto_pago)}}</td>
+                <td class="text-right bg-blue text-white">{{$formatNumber(totales.neto_total_pagado)}}</td>
                 <td class="text-right bg-blue text-white">{{$formatNumber(totales.neto_empleado)}}</td>
                 <td class="text-right bg-blue text-white">{{$formatNumber(totales.neto_resultado)}}</td>
             </tr>

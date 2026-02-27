@@ -478,16 +478,24 @@ var app = {
                 }
                 data.valor_total_descuentos = descuentos+parafiscales;
             }else{
-                let parafiscales =parseFloat(data.valor_arl)+parseFloat(data.valor_salud_empresa)+parseFloat(data.valor_pension_empresa)
+                let saludEmpresa = parseFloat(data.valor_salud_empresa);
+                let saludEmpleado = data.salud_empleado ? parseFloat(data.salud_empleado) : parseFloat(data.valor_salud_empleado);
+                let pensionEmpresa = parseFloat(data.valor_pension_empresa);
+                let pensionEmpleado = data.pension_empleado ? parseFloat(data.pension_empleado) : parseFloat(data.valor_pension_empleado);
+                let fondo = data.fondo_empleado ? parseFloat(data.fondo_empleado) : parseFloat(data.valor_fondo);
+                let parafiscales =parseFloat(data.valor_arl)+saludEmpresa+pensionEmpresa
                 +parseFloat(data.valor_aporte_ccf)+parseFloat(data.valor_aporte_sena)+parseFloat(data.valor_aporte_icbf)+parseFloat(data.valor_aporte_inst)
                 +parseFloat(data.valor_aporte_esap);
                 
-                let salud = parseFloat(data.valor_salud_empresa)+parseFloat(data.valor_salud_empleado);
-                let pension = parseFloat(data.valor_pension_empresa)+parseFloat(data.valor_pension_empleado)+data.valor_fondo;
+                let salud = saludEmpresa+saludEmpleado;
+                let pension = pensionEmpresa+pensionEmpleado+fondo;
+
+                data.valor_empleado = pensionEmpleado+saludEmpleado+fondo;
                 data.valor_neto = parafiscales;
                 data.valor_total_descuentos = parafiscales;
                 data.valor_total_salud = salud;
                 data.valor_total_pension = pension;
+                data.resultado = pensionEmpleado+saludEmpleado+fondo+parafiscales;
             }
 
             let pagos = this.arrLiquidacion.filter(function(e){return e.type != 'total' && e.documento == data.documento}); 
@@ -506,7 +514,8 @@ var app = {
             let totalOtrosDesc = 0;
             let totalDescuentos = 0;
             let totalNeto = 0;
-            let totalEmpresa = 0;
+            let totalEmpleado = 0;
+            let totalResultado = 0;
 
             pagos.forEach(e => {
                 totalSaludEmpleado+=parseFloat(e.valor_salud_empleado);
@@ -526,11 +535,15 @@ var app = {
                 totalEsap+=parseFloat(e.valor_aporte_esap);
                 totalSaludEmpresa+=parseFloat(e.valor_salud_empresa);
                 totalPensionEmpresa+=parseFloat(e.valor_pension_empresa);
+                totalEmpleado+=parseFloat(e.valor_empleado);
+                totalResultado +=parseFloat(e.resultado);
             });
 
             const index = this.arrLiquidacion.findIndex(function(e){return e.documento == data.documento && e.type == "total"});
             this.arrLiquidacion[index].total.total_pension_empleado = totalPensionEmpleado;
+            this.arrLiquidacion[index].total.valor_total_pension = totalPensionEmpleado;
             this.arrLiquidacion[index].total.total_salud_empleado = totalSaludEmpleado;
+            this.arrLiquidacion[index].total.valor_total_salud_empleado = totalSaludEmpleado;
             this.arrLiquidacion[index].total.total_fondo = totalFondo;
             this.arrLiquidacion[index].total.total_otros_desc = totalOtrosDesc;
             this.arrLiquidacion[index].total.total_descuentos = totalDescuentos;
@@ -548,8 +561,8 @@ var app = {
 
             this.arrLiquidacion[index].total.total_salud = totalSaludEmpresa+totalSaludEmpleado;
             this.arrLiquidacion[index].total.total_pension = totalPensionEmpresa+totalPensionEmpleado;
-            this.arrLiquidacion[index].total.total_empleado = 0;
-            this.arrLiquidacion[index].total.total_resultado = 0;
+            this.arrLiquidacion[index].total.total_empleado = totalEmpleado;
+            this.arrLiquidacion[index].total.total_resultado = totalResultado;
         }
 
     },
@@ -567,6 +580,19 @@ var app = {
             let netoTotalDescuentos = 0;
             let netoTotalPagado = 0;
 
+            let netoTotalArl=0;
+            let netoTotalCcf=0;
+            let netoTotalSena=0;
+            let netoTotalIcbf=0;
+            let netoTotalInst=0;
+            let netoTotalEsap=0;
+            let netoTotalSaludEmpresa=0;
+            let netoTotalPensionEmpresa=0;
+            let netoSalud = 0;
+            let netoPension = 0;
+            let netoEmpleado = 0;
+            let netoResultado = 0;
+
             this.arrLiquidacion.forEach(function(e){
                 if(e.type == "total"){
                     netoSaludEmpleado += parseFloat(e.total.total_salud_empleado);
@@ -576,6 +602,20 @@ var app = {
                     netoOtrosDescuentos += parseFloat(e.total.total_otros_desc);
                     netoTotalDescuentos += parseFloat(e.total.total_descuentos);
                     netoTotalPagado += parseFloat(e.total.total_neto);
+
+                    netoTotalArl += parseFloat(e.total.total_arl);
+                    netoTotalCcf += parseFloat(e.total.total_aporte_ccf);
+                    netoTotalSena += parseFloat(e.total.total_aporte_sena);
+                    netoTotalIcbf += parseFloat(e.total.total_aporte_icbf);
+                    netoTotalInst += parseFloat(e.total.total_aporte_inst);
+                    netoTotalEsap += parseFloat(e.total.total_aporte_esap);
+                    netoTotalSaludEmpresa += parseFloat(e.total.total_salud_empresa);
+                    netoTotalPensionEmpresa += parseFloat(e.total.total_pension_empresa);
+                    netoSalud += parseFloat(e.total.total_salud);
+                    netoPension += parseFloat(e.total.total_pension);
+                    
+                    netoEmpleado += parseFloat(e.total.total_empleado);
+                    netoResultado += parseFloat(e.total.total_resultado);
                 }
             });
 
@@ -587,6 +627,18 @@ var app = {
                 "neto_otros_descuentos":netoOtrosDescuentos,
                 "neto_total_descuentos":netoTotalDescuentos,
                 "neto_total_pagado":netoTotalPagado,
+                "neto_arl":netoTotalArl,
+                "neto_ccf":netoTotalCcf,
+                "neto_sena":netoTotalSena,
+                "neto_icbf":netoTotalIcbf,
+                "neto_inst":netoTotalInst,
+                "neto_esap":netoTotalEsap,
+                "neto_salud_empresa":netoTotalSaludEmpresa,
+                "neto_pension_empresa":netoTotalPensionEmpresa,
+                "neto_salud":netoSalud,
+                "neto_pension":netoPension,
+                "neto_empleado":netoEmpleado,
+                "neto_resultado":netoResultado,
             }
         }
     }
