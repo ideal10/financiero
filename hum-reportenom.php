@@ -268,19 +268,19 @@
 							$aux=$iter;
 							$iter=$iter2;
 							$iter2=$aux;
-							$_POST['totaldevini']=@$_POST['totaldevini']+$devenfun;
-							$_POST['totalauxalim']=@$_POST['totalauxalim']+$pagosubali;
-							$_POST['totalauxtra']=@$_POST['totalauxtra']+$rowt[7];
-							$_POST['totalhorex']=@$_POST['totalhorex']+$rowt[8];
-							$_POST['totaldevtot']=@$_POST['totaldevtot']+$rowt[4];
-							$_POST['totalibc']=@$_POST['totalibc']+$rowt[5];
-							$_POST['totalsalud']=@$_POST['totalsalud']+$rowt[10];
-							$_POST['totalpension']=@$_POST['totalpension']+$rowt[12];
-							$_POST['totalfondosolida']=@$_POST['totalfondosolida']+$rowt[14];
-							$_POST['totalretef']=@$_POST['totalretef']+$rowt[15];
-							$_POST['totalotrasreducciones']=@$_POST['totalotrasreducciones']+$rowt[16];
-							$_POST['totaldeductot']=@$_POST['totaldeductot']+$rowt[17];
-							$_POST['totalnetopago']=@$_POST['totalnetopago']+$rowt[18];
+							$_POST['totaldevini'] += $devenfun;
+							$_POST['totalauxalim'] += $pagosubali;
+							$_POST['totalauxtra'] += $pagosubtrans;
+							$_POST['totalhorex'] += $rowt[8];
+							$_POST['totaldevtot'] += $rowt[4];
+							$_POST['totalibc'] += $rowt[5];
+							$_POST['totalsalud'] += $rowt[10];
+							$_POST['totalpension'] += $rowt[12];
+							$_POST['totalfondosolida'] += $rowt[14];
+							$_POST['totalretef'] += $rowt[15];
+							$_POST['totalotrasreducciones'] += $rowt[16];
+							$_POST['totaldeductot'] += $rowt[17];
+							$_POST['totalnetopago'] += $rowt[18];
 						}
 						echo "
 							<tr class='saludo3'>
