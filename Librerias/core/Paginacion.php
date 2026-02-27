@@ -630,34 +630,14 @@
             $strCodigo = " AND cab.id_aprob ='$strCodigo'";
         }
         $innerDesc ="";
+        $tipoEgreso ="";
         if($intTipoEgreso != ""){
             if($intTipoEgreso == 1){
-                $intTipoEgreso = " AND hum.tipo = 1 AND NOT EXISTS (
-                    SELECT 1
-                    FROM tesoegresosnomina eg
-                    INNER JOIN tesoegresosnomina_det det ON eg.id_orden = det.id_orden AND det.estado = 'S'
-                    WHERE (eg.id_orden = cab.id_nom OR eg.id_orden = cab.id_aprob) AND eg.estado = 'S'
-                    AND det.tipo NOT IN('SE','PE','DS','RE','FS','PR','SR','F')
-                ) ";
+                $tipoEgreso = " AND hum.tipo = 1";
             }else if($intTipoEgreso == 3){
-                $innerDesc = "INNER JOIN humnomina_det_desc des 
-                    ON des.id_nom = cab.id_nom 
-                AND des.tercero = cab.tercero 
-                AND des.estado = 'S'";
-                $intTipoEgreso = " AND hum.tipo = 1 AND NOT EXISTS (
-                    SELECT 1
-                    FROM tesoegresosnomina eg
-                    INNER JOIN tesoegresosnomina_det det ON eg.id_orden = det.id_orden AND det.estado = 'S'
-                    WHERE (eg.id_orden = cab.id_nom OR eg.id_orden = cab.id_aprob) AND eg.estado = 'S' AND det.tipo ='DS'
-                ) ";
+                $tipoEgreso = " AND hum.tipo = 1";
             }else{
-                $intTipoEgreso = " AND hum.tipo = 2 AND NOT EXISTS (
-                    SELECT 1
-                    FROM tesoegresosnomina eg
-                    INNER JOIN tesoegresosnomina_det det ON eg.id_orden = det.id_orden AND det.estado = 'S'
-                    WHERE (eg.id_orden = cab.id_nom OR eg.id_orden = cab.id_aprob) AND eg.estado = 'S'
-                    AND det.tipo IN('SE','PE','DS','RE','FS','PR','SR','F')
-                ) ";
+                $tipoEgreso = " AND hum.tipo = 2";
             }
         }
 
@@ -682,21 +662,79 @@
             INNER JOIN humnomina hum ON cab.id_nom = hum.id_nom
             $innerDesc
             LEFT JOIN terceros t ON cab.tercero = t.cedulanit
-            WHERE cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' $strLiquidacion $strCodigo $intTipoEgreso
+            WHERE cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' $strLiquidacion $strCodigo $tipoEgreso
             AND cab.tipo_mov = '201' AND cab.estado ='S' 
             GROUP BY cab.id_aprob ORDER BY cab.id_aprob DESC $limit";
 
-        $sqlTotal = "SELECT count(*) as total
-            FROM humnomina_aprobado cab
-            INNER JOIN humnomina hum ON cab.id_nom = hum.id_nom
-            $innerDesc
-            LEFT JOIN terceros t ON cab.tercero = t.cedulanit
-            WHERE cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' $strLiquidacion $strCodigo $intTipoEgreso
-            AND cab.tipo_mov = '201' AND cab.estado ='S'
-            GROUP BY cab.id_aprob ORDER BY cab.id_aprob DESC";
-
         $request = $con->select_all($sql);
-        $totalRecords = $con->select($sqlTotal)['total'];
+        $datos = [];
+        $nit = configBasica()['nit'];
+        foreach ($request as $det) {
+            if($intTipoEgreso == 1){
+                $sql = "SELECT 1
+                FROM tesoegresosnomina eg
+                INNER JOIN tesoegresosnomina_det det ON eg.id_orden = det.id_orden AND det.estado = 'S'
+                WHERE eg.id_orden = $det[id] AND eg.estado = 'S'
+                AND det.tipo NOT IN('SE','PE','DS','RE','FS','PR','SR','F')";
+                $req = $con->select($sql);
+                if(empty($req)){
+                    $datos[] = $det;
+                }
+                
+            }else if($intTipoEgreso == 2){
+                $sql = "SELECT 1
+                FROM tesoegresosnomina eg
+                INNER JOIN tesoegresosnomina_det det ON eg.id_orden = det.id_orden AND det.estado = 'S'
+                WHERE eg.id_orden = $det[id] AND eg.estado = 'S'
+                AND det.tipo IN('SE','PE','DS','RE','FS','PR','SR','F')";
+                $req = $con->select($sql);
+                if(empty($req)){
+                    $datos[] = $det;
+                }
+            }else{
+                $sql = "SELECT des.tipo_retencion,ret.modo_pago
+                FROM humnomina_aprobado cab
+                INNER JOIN humnomina_det_desc des  ON des.id_nom = cab.id_nom
+                INNER JOIN humretenempleados ret ON ret.id = des.id_descuento
+                WHERE cab.id_nom = $det[nomina] AND des.estado = 'S' AND des.tipo_descuento = 'DE' AND des.tercero = '$det[codigo]' 
+                GROUP BY des.tipo_retencion";
+                $desc = $con->select_all($sql);
+                if(!empty($desc)){
+                    $flag = false;
+                    foreach ($desc as $d) {
+                        if($d['modo_pago'] =="CSF"){
+                            $sql = "SELECT * FROM humvariablesretenciones cab
+                            INNER JOIN tesoegresosnomina_det det ON  cab.beneficiario = det.tercero
+                            INNER JOIN tesoegresosnomina eg ON det.id_orden = eg.id_orden
+                            WHERE det.tercero = '$det[codigo]' AND det.id_orden = '$det[id]' AND eg.estado = 'S'";
+                            $resp = $con->select($sql);
+                            if(empty($resp)){
+                                $flag = true;
+                                break;
+                            }
+                        }else{
+                            $sql = "SELECT * FROM tesoegresosnomina eg
+                            INNER JOIN tesoegresosnomina_det det ON eg.id_orden = det.id_orden
+                            WHERE eg.estado = 'S' AND det.tercero = '$nit'";
+                            $resp = $con->select($sql);
+                            if(empty($resp)){
+                                $flag = true;
+                                break;
+                            }
+                        }
+                    }
+                    if($flag){
+                        $datos[] = $det;
+                    }
+                }
+
+                /* INNER JOIN tesoegresosnomina eg ON cab.id_aprob = eg.id_orden
+                INNER JOIN tesoegresosnomina_det det ON eg.id_orden = det.id_orden AND det.estado = 'S' AND des.tercero = det.tercero */
+            }
+        }
+
+        $request = $datos;
+        $totalRecords = count($request);
 
         $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
         $totalPages = $totalPages == 0 ? 1 : $totalPages;

@@ -953,9 +953,18 @@
             }
             return $request;
         }
+
         public function selectConsecutivos($intTipo){
             $sql = "SELECT id_nom as id FROM humnomina WHERE tipo = $intTipo ORDER BY id_nom";
             $request = $this->select_all($sql);
+            return $request;
+        }
+
+        public function selectPagoEmpleado($liquidacion,$tercero,$pago){
+            $sql = "SELECT valor_salud_empleado,valor_pension_empleado,valor_fondo 
+            FROM humnomina_det 
+            WHERE cedulanit = '$tercero' AND id_nom = $liquidacion AND tipopago = '$pago'";
+            $request = $this->select($sql);
             return $request;
         }
     }

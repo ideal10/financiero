@@ -18,6 +18,7 @@
             ];
 
             if($modificacion == 1){
+                $this->delete("DELETE FROM ccpet_adiciones WHERE id_acuerdo = $acto");
                 foreach ($detalle as $det) {
                     $tipoGasto = $det['tipo_cuenta'] == "G" ? $arrCuentas[$det['tipo_cuenta']][$det['tipo_gasto']] : $arrCuentas[$det['tipo_cuenta']]; 
                     $valor = $det['tipo_cuenta'] == "G" ? $det['gasto']['valor'] : $det['ingreso']['valor'];
@@ -45,6 +46,7 @@
                     ]);
                 }
             }else if($modificacion == 2){
+                $this->delete("DELETE FROM ccpet_reducciones WHERE id_acuerdo = $acto");
                 foreach ($detalle as $det) {
                     $tipoGasto = $det['tipo_cuenta'] == "G" ? $arrCuentas[$det['tipo_cuenta']][$det['tipo_gasto']] : $arrCuentas[$det['tipo_cuenta']]; 
                     $valor = $det['tipo_cuenta'] == "G" ? $det['gasto']['valor'] : $det['ingreso']['valor'];
@@ -71,6 +73,7 @@
                     ]);
                 }
             }else if($modificacion == 3){
+                $this->delete("DELETE FROM ccpet_traslados WHERE id_acuerdo = $acto");
                 foreach ($detalle as $det) {
                     $valor = $det['tipo_cuenta'] == "R" ? $det['gasto']['valor'] : $det['ingreso']['valor'];
                     $sql = "INSERT INTO ccpet_traslados(id_acuerdo,fecha,vigencia,tipo,tipo_gasto,seccion_presupuestal,medio_pago,codigo_vigenciag,
@@ -112,6 +115,9 @@
             FROM ccpetacuerdos 
             WHERE estado='S' AND vigencia = $vigencia AND tipo != 'I' ORDER BY id_acuerdo DESC";
             $request = $this->select_all($sql);
+            foreach ($variable as $key => $value) {
+                # code...
+            }
             return $request;
         }
     }
