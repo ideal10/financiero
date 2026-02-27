@@ -522,7 +522,7 @@
 			$total = count($request);
 			if($total > 0){
 				for ($i=0; $i < $total ; $i++) {
-					$sqlComp = "SELECT * FROM tesoegresosnomina WHERE id_orden = {$request[$i]['nomina']} AND estado = 'S'";
+					$sqlComp = "SELECT * FROM tesoegresosnomina WHERE id_orden = {$request[$i]['id']} AND estado = 'S'";
 					$comp = $this->select($sqlComp);
 					$request[$i]['comprobante'] = empty($comp) ? 0 : 1;
 				}
