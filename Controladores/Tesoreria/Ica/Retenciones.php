@@ -77,9 +77,12 @@
 			if(checkPermiso("r","tesoreria/ica/crear")){
 				$dataCab = [
 					"fechaSolicitud" => strClean($_POST["fecha"]),
+					"vigenciaPeriodo" => strClean($_POST["vigencia"]),
 					"tipoPeriodo" => strClean($_POST["periodo"]),
 					"mesPeriodo" => strClean($_POST["mes"]),
 					"cuentaBanco" => strClean($_POST["cuenta"]),
+					"valorSanciones" => strClean($_POST["sanciones"]),
+					"valorIntereses" => strClean($_POST["intereses"]),
 					"valorTotal" => floatval($_POST['valor']),
 					"terceroRecaudo" => strClean($_POST['codigo']),
 					"objeto" => strClean(replaceChar($_POST["descripcion"]))

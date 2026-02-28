@@ -9,6 +9,9 @@
 		private $strTerceroRecaudo;
 		private $strObjeto;
 		private $intConsecutivo;
+		private $strVigencia;
+		private $intSanciones;
+		private $intIntereses;
 		
 		private $strDescripcion;
 		private $intContrato;
@@ -43,16 +46,23 @@
 			$this->intValorTotal = $data['valorTotal'];
 			$this->strTerceroRecaudo = $data['terceroRecaudo'];
 			$this->strObjeto = $data['objeto'];
-			$sql="INSERT INTO tesoindustriaretenciones_cab(fecha, periodo, mes, valor, tercero, banco, concepto, estado) VALUES(?,?,?,?,?,?,?,?)";
+			$this->strVigencia = $data['vigenciaPeriodo'];
+			$this->intSanciones = $data['valorSanciones'];
+			$this->intIntereses = $data['valorIntereses'];
+
+			$sql="INSERT INTO tesoindustriaretenciones_cab(fecha, periodo, mes, valor, tercero, banco, concepto, estado, vigencia, sanciones, intereses) VALUES(?,?,?,?,?,?,?,?,?,?,?)";
 			$request = $this->insert($sql,[
 				$this->strFecha,
 				$this->strTipoPeriodo,
 				$this->strMesPeriodo,
-				$this->intValorTotal,
+				$this->intValorTotal ?? 0,
 				$this->strTerceroRecaudo,
 				$this->strCuentaBanco,
 				$this->strObjeto,
-				'S'
+				'S',
+				$this->strVigencia,
+				$this->intSanciones ?? 0,
+				$this->intIntereses ?? 0,
 			]);
 			return $request;
 		}
@@ -93,8 +103,6 @@
 						return $det['sector'] == $e['id_sector'];
 					}))[0]['id_cuenta'];
 				} */
-				
-				//Pagos
 				if(!isset($det['cod_para']) && !isset($det['tipo_descuento'])){
 						if($det['tipo'] == 'F'){
 						$numero_sector = '';
@@ -174,7 +182,7 @@
 		}
 		public function selectEdit($intConsecutivo){
 			$this->intConsecutivo = $intConsecutivo;
-			$sql = "SELECT id, fecha, periodo, mes, valor, tercero, banco, concepto
+			$sql = "SELECT id, fecha, periodo, mes, valor, tercero, banco, concepto, vigencia, sanciones, intereses
 			FROM tesoindustriaretenciones_cab WHERE id = $this->intConsecutivo";
 			$request = $this->select($sql);
 			$nombrebanco = getPaginacionCuentasBancarias(1,1,$request['banco']);

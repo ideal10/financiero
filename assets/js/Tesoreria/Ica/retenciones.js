@@ -30,12 +30,16 @@ var app = new Vue({
 			arrTercerosCopy:[],
 			arrTerceros:[],
 			txtValor:"",
-			txtValorDet:"",
+			txtValorDet:'',
 			txtValorRetencion:0,
 			txtValorDetalle:0,
 			tipoPeriodo: '',
             periodoSeleccionado: '',
 			selectBusqueda:0,
+			vigencia: new Date().getFullYear().toString(),
+			txtSanciones:'',
+			txtInteresesMora:'',
+
 
 			meses: [
                 { value: '01', text: 'Enero' },
@@ -100,6 +104,14 @@ var app = new Vue({
 			return this.formatMoney(this.txtValorDet)
 		},
 
+		sanciones: function() {
+			return this.formatMoney(this.txtSanciones)
+		},
+
+		interesesMora: function() {
+			return this.formatMoney(this.txtInteresesMora)
+		},
+
 		obtenerTextoPeriodo() {
             return (valor) => {
                 if (this.tipoPeriodo === 'mensual') {
@@ -128,6 +140,11 @@ var app = new Vue({
 		}
 	},
 	methods: {
+		actualizarVigencia(event) {
+			const soloNumeros = event.target.value.replace(/[^0-9]/g, '');
+			this.vigencia = soloNumeros.slice(0, 4);
+		},
+
 		cambiarTipoPeriodo() {
             this.periodoSeleccionado = '';
         },
@@ -179,6 +196,9 @@ var app = new Vue({
 			this.isLoading = false;
 
 			if(objData.status){
+				this.vigencia = objData.data.vigencia ?? '';
+				this.txtSanciones = objData.data.sanciones;
+				this.txtInteresesMora = objData.data.intereses;
 				this.txtValor = objData.data.valor;
 				this.txtFecha = objData.data.fecha;
 				this.tipoPeriodo = objData.data.periodo;
@@ -269,7 +289,10 @@ var app = new Vue({
 					const formData = new FormData();
 					formData.append("action","save");
 					formData.append("codigo",app.objRetenedor.cedulanit);
+					formData.append("vigencia",app.vigencia);
 					formData.append("valor",app.txtValor);
+					formData.append("sanciones",app.txtSanciones);
+					formData.append("intereses",app.txtInteresesMora);
 					formData.append("fecha",app.txtFecha);
 					formData.append("descripcion",app.txtConcepto);
 					formData.append("periodo",app.tipoPeriodo);
@@ -313,9 +336,17 @@ var app = new Vue({
 			const input = event.target.value;
 			const numericValue = input.replace(/[^0-9,]/g, "");
 			const parts = numericValue.split(",");
-			const targetProperty = type == 1 ? 'txtValor' : 'txtValorDet';
 			const valueToAssign = parts.length > 2 ? parts[0] + "," + parts[1] : numericValue;
-			this[targetProperty] = valueToAssign;
+			
+			const propertyMap = {
+				1: 'txtValor',
+				2: 'txtSanciones', 
+				3: 'txtInteresesMora',
+				4: 'txtValorDet'
+			};
+			
+			const prop = propertyMap[type];
+			if (prop) this[prop] = valueToAssign;
 		},
 
 		selectItem:function ({...data},type=""){

@@ -55,6 +55,26 @@
 				</select>
 			</div>
 			<div class="form-control w-25">
+				<label class="form-label">Vigencia<span class="text-danger fw-bolder">*</span>:</label>
+				<div class="d-flex">
+					<input type="text" v-model="vigencia" @input="actualizarVigencia" maxlength="4">
+				</div>
+			</div>
+		</div>
+		<div class="d-flex">
+			<div class="form-control w-25">
+				<label class="form-label">Sanciones<span class="text-danger fw-bolder">*</span>:</label>
+				<div class="d-flex">
+					<input type="text" :value="sanciones" @keyup="setValue(event, 2);" class="text-right">
+				</div>
+			</div>
+			<div class="form-control w-25">
+				<label class="form-label">Intereses Por Mora<span class="text-danger fw-bolder">*</span>:</label>
+				<div class="d-flex">
+					<input type="text" :value="interesesMora" @keyup="setValue(event, 3);" class="text-right">
+				</div>
+			</div>
+			<div class="form-control w-25">
 				<label class="form-label">Valor Retención<span class="text-danger fw-bolder">*</span>:</label>
 				<div class="d-flex">
 					<input type="text" :value="valorRetencion" @keyup="setValue(event,1);" class="text-right">
@@ -101,7 +121,7 @@
 			<div class="form-control w-25">
 				<label class="form-label">Valor Retención<span class="text-danger fw-bolder">*</span>:</label>
 				<div class="d-flex">
-					<input type="text" :value="valorDetalle" @keyup="setValue(event,2);" class="text-right">
+					<input type="text" :value="valorDetalle" @keyup="setValue(event,4);" class="text-right">
 				</div>
 			</div>
 			<div class="form-control w-25 justify-between">
