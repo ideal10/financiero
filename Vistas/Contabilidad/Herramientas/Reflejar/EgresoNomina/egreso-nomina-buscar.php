@@ -44,8 +44,8 @@
         <table class="table table-hover fw-normal">
             <thead>
                 <tr class="text-center">
-                    <th>Código</th>
-                    <th>Nómina aprobada</th>
+                    <th>Egreso</th>
+                    <th>Obligación</th>
                     <th>CC/NIT</th>
                     <th>Nombre</th>
                     <th>Banco</th>
