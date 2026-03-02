@@ -680,6 +680,8 @@
                 }
 
                 $totalNovedades = count($arrNovedades);
+                $arrOtraNovedad = array_values(array_filter($arrNovedades,function($e){return isset($e['novedad']) && $e['novedad'] == 1;}));
+                $totalOtraNovedad = count($arrOtraNovedad);
                 for ($j=0; $j < $totalNovedades; $j++) {
                     $totalDescuentos = 0;
                     $novedad = $arrNovedades[$j];
@@ -690,20 +692,27 @@
                     $novedad['retencion'] = 0;
 
                     $arrNovedadDescuento = [];
-                    if(strpos($novedad['nombre'],"VACACIONES - SUELDO PERSONAL DE NOMINA") === false && strpos($novedad['nombre'],"INCAPACIDADES - SUELDO PERSONAL DE NOMINA") === false){
+                    if($totalOtraNovedad > 0 && $arrOtraNovedad[0]['novedad'] == $novedad['novedad']){
+                        $arrNovedadDescuento = array_values(array_filter($arrDescuentos,function($e) use($novedad){
+                            return $novedad['tipo'] == $e['tipo'];
+                        }));
+                    }else if($totalOtraNovedad == 0){
                         $arrNovedadDescuento = array_values(array_filter($arrDescuentos,function($e) use($novedad){
                             return $novedad['tipo'] == $e['tipo'];
                         }));
                     }
+
                     if(!empty($arrRetenciones) && $novedad['tipo'] == $arrRetenciones[0]['tipo_pago']){
                         if(strpos($novedad['nombre'],"VACACIONES - SUELDO PERSONAL DE NOMINA") === false && strpos($novedad['nombre'],"INCAPACIDADES - SUELDO PERSONAL DE NOMINA") === false){
                             $novedad['retencion'] = $arrRetenciones[0]['retencion'];
                         }
                     }
+
                     if(!empty($arrNovedadDescuento)){
                         foreach ($arrNovedadDescuento as $desc) {$totalDescuentos += $desc['valor'];}
                         $novedad['descuento'] = $totalDescuentos;
                     }
+
                     if($novedad['tipo'] == "01" && !isset($novedad['novedad'])){
                         if($intRetroactivo){
                             $dias = $contrato['dias'];
@@ -762,9 +771,11 @@
                     $arrNovedades[$j] = $novedad;
 
                 }
+                
                 $arrNovedades = array_values(array_filter($arrNovedades,function($e){
                     return $e['total'] > 0 || isset($e['novedad']) && is_numeric($e['salario']);
                 }));
+
                 sort($arrNovedades);
                 array_push($arrData,array(
                     "novedades"=>$arrNovedades,

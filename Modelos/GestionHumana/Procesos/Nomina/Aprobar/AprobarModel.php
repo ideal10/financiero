@@ -340,7 +340,7 @@
 		public function updateStatus(int $intConsecutivo, int $strLiquidacion){
 			$this->intConsecutivo = $intConsecutivo;
 			$this->strLiquidacion = $strLiquidacion;
-			$sql = "SELECT * FROM tesoegresosnomina WHERE id_orden = $this->strLiquidacion AND estado = 'S'";
+			$sql = "SELECT * FROM tesoegresosnomina WHERE id_orden = $this->intConsecutivo AND estado = 'S'";
 			$request = $this->select($sql);
 			$return = "";
 			if(empty($request)){
