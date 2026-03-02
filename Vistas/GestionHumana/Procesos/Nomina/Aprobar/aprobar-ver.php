@@ -66,7 +66,7 @@
         <table class="table table-hover fw-normal">
             <thead>
                 <tr class="text-center">
-                    <th>CCPET</th>
+                    <th>Rubro Presupuestal</th>
                     <th>Descripción</th>
                     <th>CDP</th>
                     <th>RP</th>
