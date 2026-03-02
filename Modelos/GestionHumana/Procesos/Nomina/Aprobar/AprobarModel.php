@@ -103,7 +103,10 @@
 
 		public function selectNominaDescuentos(int $strLiquidacion){
 			$this->strLiquidacion = $strLiquidacion;
-			$sql = "SELECT * FROM humnomina_det_desc WHERE id_nom = $this->strLiquidacion";
+			$sql = "SELECT cab.* ,des.modo_pago
+			FROM humnomina_det_desc cab
+			INNER JOIN humretenempleados des ON des.id = cab.id_descuento
+			WHERE id_nom = $this->strLiquidacion";
 			$request = $this->select_all($sql);
 			return $request;
 		}
@@ -393,17 +396,15 @@
 			$request = $this->select($sql);
 			if(!empty($request)){
 				$id = $request['tipo'] == 1 ? $request['id'] :$request['nomina'];
-				$sql = "SELECT detalle as nombre, sum(valdebito) as debito,cuenta 
-				FROM comprobante_det 
-				WHERE numerotipo = $id AND tipo_comp = $this->intTipoComp  AND valcredito = 0
-				GROUP BY cuenta";
-				$arrDebito = $this->select_all($sql);
-
-				$sql = "SELECT detalle as nombre, sum(valcredito) as credito,cuenta 
-				FROM comprobante_det 
-				WHERE numerotipo = $id AND tipo_comp = $this->intTipoComp  AND valdebito = 0
-				GROUP BY cuenta";
-				$arrCredito = $this->select_all($sql);
+				$sql = "SELECT cta.nombre, 
+				sum(det.valdebito) as debito,
+				sum(det.valcredito) as credito,
+				det.cuenta 
+				FROM comprobante_det det
+				INNER JOIN cuentasnicsp cta ON det.cuenta = cta.cuenta
+				WHERE det.numerotipo = $id AND det.tipo_comp = $this->intTipoComp
+				GROUP BY det.cuenta,det.detalle";
+				$contabilidad = $this->select_all($sql);
 
 				$sql = "SELECT codigo_vigenciag as vigencia_gasto,
 				cuenta,
@@ -434,18 +435,47 @@
 
 				$debito = 0;
 				$credito = 0;
-				$contabilidad = [];
-				foreach ($arrDebito as $cont) {
-					$cont['credito'] = 0;
-					$debito+=$cont['debito'];
-					$contabilidad[] = $cont;
+
+				$cuentas = [];
+				foreach ($contabilidad as $cuenta) {
+					if(!empty($cuentas)){
+						$flag = true;
+						$total = count($cuentas);
+						for ($i=0; $i < $total; $i++) { 
+							$e = $cuentas[$i];
+							if($e['cuenta'] == $cuenta['cuenta']){
+								$e['debito']+=$cuenta['debito'];
+								$e['credito']+=$cuenta['credito'];
+								$cuentas[$i] = $e;
+								$flag = false;
+								break;
+							}
+						}
+
+						if($flag){
+							array_push($cuentas,$cuenta);
+						}
+					}else{
+						array_push($cuentas,$cuenta);
+					}
 				}
-				foreach ($arrCredito as $cont) {
-					$cont['debito'] = 0;
-					$credito+=$cont['credito'];
-					$contabilidad[] = $cont;
+
+				foreach ($cuentas as &$cont) {
+					$saldoCuenta = round($cont["debito"],2) - round($cont["credito"], 2);
+					if($saldoCuenta < 0){
+						$valDebito = 0;
+						$valCredito = abs($saldoCuenta);
+					}else{
+						$valDebito = abs($saldoCuenta);
+						$valCredito = 0;
+					}
+					$cont['debito'] = $valDebito;
+					$cont['credito'] = $valCredito;
+					$debito += $valDebito;
+					$credito += $valCredito;
 				}
-				$request['contabilidad'] = $contabilidad;
+
+				$request['contabilidad'] = $cuentas;
 				$request['presupuesto'] = $presupuesto;
 				$request['total_debito'] = $debito;
 				$request['total_credito'] = $credito;
@@ -492,7 +522,7 @@
 			$total = count($request);
 			if($total > 0){
 				for ($i=0; $i < $total ; $i++) {
-					$sqlComp = "SELECT * FROM tesoegresosnomina WHERE id_orden = {$request[$i]['nomina']} AND estado = 'S'";
+					$sqlComp = "SELECT * FROM tesoegresosnomina WHERE id_orden = {$request[$i]['id']} AND estado = 'S'";
 					$comp = $this->select($sqlComp);
 					$request[$i]['comprobante'] = empty($comp) ? 0 : 1;
 				}
@@ -535,12 +565,19 @@
 			return $request;
 		}
 
-		public function selectCuentaDescuento($codigo){
-			$sql = "SELECT DISTINCT T1.nombre,T1.beneficiario,T2.cuenta
-				FROM humvariablesretenciones AS T1
-				INNER JOIN humvariablesretenciones_det AS T2 ON T1.codigo = T2.codigo
-				WHERE T1.codigo = '$codigo' AND T2.credito = 'S' ORDER BY T2.fechainicial LIMIT 1";
-			return $this->select($sql);
+		public function selectCuentaDescuento($codigo,$medio="CSF"){
+			if($medio =="CSF"){
+				$sql = "SELECT DISTINCT T1.nombre,T1.beneficiario,T2.cuenta
+					FROM humvariablesretenciones AS T1
+					INNER JOIN humvariablesretenciones_det AS T2 ON T1.codigo = T2.codigo
+					WHERE T1.codigo = '$codigo' AND T2.credito = 'S' ORDER BY T2.fechainicial LIMIT 1";
+				$request = $this->select($sql);
+			}else{
+				$sql = "SELECT nombre,cuentacontable as cuenta FROM tesomediodepagossf WHERE id = '$codigo'";
+				$request = $this->select($sql);
+				$request['beneficiario'] = configBasica()['nit'];
+			}
+			return $request;
 		}
 
 		public function selectCuentaRetencion($codigo){
@@ -873,7 +910,7 @@
 				$cuenta="";
 				$tipoRetencion = $desc['tipo_retencion'];
 				if($desc['tipo_descuento'] =="DE"){
-					$arrCuenta = $this->selectCuentaDescuento($desc['tipo_retencion']);
+					$arrCuenta = $this->selectCuentaDescuento($desc['tipo_retencion'],$desc['modo_pago']);
 					$cuenta = $arrCuenta['cuenta'];
 					$documento = $arrCuenta['beneficiario'];
 				}else{

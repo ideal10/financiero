@@ -59,6 +59,26 @@
 				</select>
 			</div>
 			<div class="form-control w-25">
+				<label class="form-label">Vigencia<span class="text-danger fw-bolder">*</span>:</label>
+				<div class="d-flex">
+					<input type="text" v-model="vigencia" disabled>
+				</div>
+			</div>
+		</div>
+		<div class="d-flex">
+			<div class="form-control w-25">
+				<label class="form-label">Sanciones<span class="text-danger fw-bolder">*</span>:</label>
+				<div class="d-flex">
+					<input type="text" :value="sanciones" disabled class="text-right">
+				</div>
+			</div>
+			<div class="form-control w-25">
+				<label class="form-label">Intereses Por Mora<span class="text-danger fw-bolder">*</span>:</label>
+				<div class="d-flex">
+					<input type="text" :value="interesesMora" disabled class="text-right">
+				</div>
+			</div>
+			<div class="form-control w-25">
 				<label class="form-label">Valor Retención<span class="text-danger fw-bolder">*</span>:</label>
 				<div class="d-flex">
 					<input type="text" :value="valorRetencion" disabled class="text-right">

@@ -26,81 +26,79 @@
         <input type="text" disabled v-model="txtMes">
     </div>
 </div>
-<div class="overflow-auto" style="height:60vh">
-    <table class="table fw-normal">
-        <thead class="text-center">
-            <tr>
-                <th>Tipo</th>
-                <th>Empleado</th>
-                <th>CC/NIT</th>
-                <th>Básico</th>
-                <th>Dias liquidados</th>
-                <th>Valor</th>
-                <th>IBC</th>
-                <th>Salud</th>
-                <th>Pensión</th>
-                <th>FSP</th>
-                <th>Retencion en la fuente</th>
-                <th>Otras deducciones</th>
-                <th>Total deducciones</th>
-                <th>Neto a pagar</th>
-            </tr>
-        </thead>
-        <tbody ref="tableData">
-            <tr :class="[data.type=='total' ? 'bg-secondary' : '']" v-for="(data,index) in arrLiquidacion">
-                <td v-if="data.type!='total'">{{data.nombre}}</td>
-                <td v-if="data.type!='total'">{{data.nombre_tercero}}</td>
-                <td v-if="data.type!='total'">{{data.documento}}</td>
-                <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.salario)}}</td>
-                <td v-if="data.type!='total'" class="text-center">{{data.dias}}</td>
-                <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.total)}}</td>
-                <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.valor_ibc)}}</td>
-                <td v-if="data.type!='total'" class="text-right">
-                    <div class="d-flex" style="width:150px;">
-                        <div class="form-control">
-                            <input type="text" class="text-right"  v-model="data.valor_salud_empleado_formato" @keyup="updateValores">
-                        </div>
+<table class="table fw-normal">
+    <thead class="text-center">
+        <tr>
+            <th>Tipo</th>
+            <th>Empleado</th>
+            <th>CC/NIT</th>
+            <th>Básico</th>
+            <th>Dias liquidados</th>
+            <th>Valor</th>
+            <th>IBC</th>
+            <th>Salud</th>
+            <th>Pensión</th>
+            <th>FSP</th>
+            <th>Retencion en la fuente</th>
+            <th>Otras deducciones</th>
+            <th>Total deducciones</th>
+            <th>Neto a pagar</th>
+        </tr>
+    </thead>
+    <tbody ref="tableData">
+        <tr :class="[data.type=='total' ? 'bg-blue-light' : '']" v-for="(data,index) in arrLiquidacion">
+            <td v-if="data.type!='total'">{{data.nombre}}</td>
+            <td v-if="data.type!='total'">{{data.nombre_tercero}}</td>
+            <td v-if="data.type!='total'">{{data.documento}}</td>
+            <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.salario)}}</td>
+            <td v-if="data.type!='total'" class="text-center">{{data.dias}}</td>
+            <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.total)}}</td>
+            <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.valor_ibc)}}</td>
+            <td v-if="data.type!='total'" class="text-right">
+                <div class="d-flex" style="width:150px;">
+                    <div class="form-control">
+                        <input type="text" class="text-right"  v-model="data.valor_salud_empleado_formato" @input="formatInputNumber(data,'valor_salud_empleado_formato','valor_salud_empleado')">
                     </div>
-                </td>
-                <td v-if="data.type!='total'" class="text-right">
-                    <div class="d-flex" style="width:150px;">
-                        <div class="form-control">
-                            <input type="text" class="text-right"  v-model="data.valor_pension_empleado_formato" @keyup="updateValores">
-                        </div>
+                </div>
+            </td>
+            <td v-if="data.type!='total'" class="text-right">
+                <div class="d-flex" style="width:150px;">
+                    <div class="form-control">
+                        <input type="text" class="text-right"  v-model="data.valor_pension_empleado_formato" @input="formatInputNumber(data,'valor_pension_empleado_formato','valor_pension_empleado')">
                     </div>
-                </td>
-                <td v-if="data.type!='total'" class="text-right">
-                    <div class="d-flex" style="width:150px;">
-                        <div class="form-control">
-                            <input type="text" class="text-right"  v-model="data.valor_fondo_formato" @keyup="updateValores">
-                        </div>
+                </div>
+            </td>
+            <td v-if="data.type!='total'" class="text-right">
+                <div class="d-flex" style="width:150px;">
+                    <div class="form-control">
+                        <input type="text" class="text-right"  v-model="data.valor_fondo_formato" @input="formatInputNumber(data,'valor_fondo_formato','valor_fondo')">
                     </div>
-                </td>
-                <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.valor_retencion)}}</td>
-                <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.valor_descuento)}}</td>
-                <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.valor_total_descuentos)}}</td>
-                <td v-if="data.type!='total'" class="text-right fw-bold">{{formatMoney(data.valor_neto)}}</td>
+                </div>
+            </td>
+            <td v-if="data.type!='total'" class="text-right">{{$formatNumber(data.valor_retencion)}}</td>
+            <td v-if="data.type!='total'" class="text-right">{{$formatNumber(data.valor_descuento)}}</td>
+            <td v-if="data.type!='total'" class="text-right">{{formatMoney(data.valor_total_descuentos)}}</td>
+            <td v-if="data.type!='total'" class="text-right fw-bold">{{$formatNumber(data.valor_neto)}}</td>
 
-                <td v-if="data.type=='total'" class="text-right fw-bold" colspan="7">Total</td>
-                <td v-if="data.type=='total'" class="text-right fw-bold">{{formatMoney(data.total.total_salud_empleado)}}</td>
-                <td v-if="data.type=='total'" class="text-right fw-bold">{{formatMoney(data.total.total_pension_empleado)}}</td>
-                <td v-if="data.type=='total'" class="text-right fw-bold">{{formatMoney(data.total.total_fondo)}}</td>
-                <td v-if="data.type=='total'" class="text-right fw-bold">{{formatMoney(data.total.total_retencion)}}</td>
-                <td v-if="data.type=='total'" class="text-right fw-bold">{{formatMoney(data.total.total_otros_desc)}}</td>
-                <td v-if="data.type=='total'" class="text-right fw-bold">{{formatMoney(data.total.total_descuentos)}}</td>
-                <td v-if="data.type=='total'" class="text-right fw-bold">{{formatMoney(data.total.total_neto)}}</td>
-            </tr>
-            <tr class="bg-secondary fw-bold" v-if="arrLiquidacion.length > 0">
-                <td class="text-right" colspan="7">Neto</td>
-                <td class="text-right">{{formatMoney(arrNeto.neto_salud_empleado)}}</td>
-                <td class="text-right">{{formatMoney(arrNeto.neto_pension_empleado)}}</td>
-                <td class="text-right">{{formatMoney(arrNeto.neto_fsp)}}</td>
-                <td class="text-right">{{formatMoney(arrNeto.neto_retencion)}}</td>
-                <td class="text-right">{{formatMoney(arrNeto.neto_otros_descuentos)}}</td>
-                <td class="text-right">{{formatMoney(arrNeto.neto_total_descuentos)}}</td>
-                <td class="text-right">{{formatMoney(arrNeto.neto_total_pagado)}}</td>
-            </tr>
-        </tbody>
-    </table>
-</div>
+            <td v-if="data.type=='total'" class="text-right fw-bold" colspan="7">Total</td>
+            <td v-if="data.type=='total'" class="text-right fw-bold">{{$formatNumber(data.total.total_salud_empleado)}}</td>
+            <td v-if="data.type=='total'" class="text-right fw-bold">{{$formatNumber(data.total.total_pension_empleado)}}</td>
+            <td v-if="data.type=='total'" class="text-right fw-bold">{{$formatNumber(data.total.total_fondo)}}</td>
+            <td v-if="data.type=='total'" class="text-right fw-bold">{{$formatNumber(data.total.total_retencion)}}</td>
+            <td v-if="data.type=='total'" class="text-right fw-bold">{{$formatNumber(data.total.total_otros_desc)}}</td>
+            <td v-if="data.type=='total'" class="text-right fw-bold">{{$formatNumber(data.total.total_descuentos)}}</td>
+            <td v-if="data.type=='total'" class="text-right fw-bold">{{$formatNumber(data.total.total_neto)}}</td>
+        </tr>
+        <tr class="bg-blue-light fw-bold" v-if="arrLiquidacion.length > 0">
+            <td class="text-right" colspan="7">Neto</td>
+            <td class="text-right">{{$formatNumber(totales.neto_salud_empleado)}}</td>
+            <td class="text-right">{{$formatNumber(totales.neto_pension_empleado)}}</td>
+            <td class="text-right">{{$formatNumber(totales.neto_fsp)}}</td>
+            <td class="text-right">{{$formatNumber(totales.neto_retencion)}}</td>
+            <td class="text-right">{{$formatNumber(totales.neto_otros_descuentos)}}</td>
+            <td class="text-right">{{$formatNumber(totales.neto_total_descuentos)}}</td>
+            <td class="text-right">{{$formatNumber(totales.neto_total_pagado)}}</td>
+        </tr>
+    </tbody>
+</table>
 <?php footerAdmin($data); ?>

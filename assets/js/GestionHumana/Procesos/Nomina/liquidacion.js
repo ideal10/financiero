@@ -1,5 +1,6 @@
 import MultiselectOption from "../../../Components/multiselect/multiselect_option.js";
 import Multiselect from "../../../Components/multiselect/multiselect.js";
+import { formatNumber,cleanFormatNumber } from "../../../utils/generales.js";
 var app = {
     components:{
         "multiselect":Multiselect,
@@ -87,6 +88,7 @@ var app = {
                 }
             }
         },
+
         getSearch:async function(intPagina=1,tipoBusqueda="buscar",inputBusqueda = ""){
             this.intPagina = intPagina;
             const formData = new FormData();
@@ -107,12 +109,14 @@ var app = {
             this.intTotalPaginas = objData.total_pages;
             this.getBotones();
         },
+        
         getBotones:function(){
             this.arrBotones = [];
             for (let i = this.intInicioPagina; i < this.intTotalBotones; i++) {
                 this.arrBotones.push(i);
             }
         },
+
         getData:async function(){
             const formData = new FormData();
             formData.append("action","get");
@@ -127,6 +131,7 @@ var app = {
                 this.arrLiquidaciones = objData;
             }
         },
+
         getSelectedNovedad:async function(){
             if(this.selectNovedad !="" || this.filterLiquidaciones.length > 0){
                 const formData = new FormData();
@@ -144,6 +149,7 @@ var app = {
                 this.arrNeto = objData.neto;
             }
         },
+
         exportData:function(){
             const form = document.createElement("form");
             form.method ="post";
@@ -166,6 +172,7 @@ var app = {
             form.submit();
             document.body.removeChild(form);
         },
+
         save:async function(){
             const vueObject = this;
             if(this.selectNovedad=="" && this.filterLiquidaciones.length == 0 && this.txtConsecutivo == 0){
@@ -214,6 +221,7 @@ var app = {
                 }
             });
         },
+
         changeStatus:function(item,modo){
             const vueObject = this;
             Swal.fire({
@@ -246,6 +254,7 @@ var app = {
             });
 
         },
+
         nextItem:function(type){
             let id = this.txtConsecutivo;
             let index = this.arrConsecutivos.findIndex(function(e){return e.id == id});
@@ -260,6 +269,7 @@ var app = {
                 window.location.href=base_url+'/gestion-humana/procesos/nomina/planilla/ver/'+id;
             }
         },
+
         formatMoney:function(valor){
             valor = new String(valor);
             // Separar la parte entera y decimal
@@ -271,6 +281,7 @@ var app = {
             ? `$${formattedInteger},${decimalPart}`
             : `$${formattedInteger}`;
         },
+
         showTab:function(tab){
             let tabs = this.$refs.rTabs.children;
             let tabsContent = this.$refs.rTabsContent.children;
@@ -281,6 +292,7 @@ var app = {
             tabs[tab-1].classList.add("active");
             tabsContent[tab-1].classList.add("active")
         },
+
         viewEdit:function(id){
             if(this.intTipoPago == 1){
                 window.location.href=base_url+'/gestion-humana/procesos/nomina/pagos/ver/'+id;
@@ -288,7 +300,8 @@ var app = {
                 window.location.href=base_url+'/gestion-humana/procesos/nomina/planilla/ver/'+id;
             }
         },
-        updateValores:function(){
+
+        /* updateValores:function(){
             let totalArl = 0;
             let totalSaludEmpresa = 0;
             let totalSaludEmpleado = 0;
@@ -326,31 +339,9 @@ var app = {
                 neto_empleado:0,
                 neto_resultado:0,
             }
+
             this.arrLiquidacion.forEach(e => {
                 if(e.type=="det"){
-                    e.valor_arl = this.setValueElement(e.valor_arl_formato);
-                    e.valor_salud_empresa = this.setValueElement(e.valor_salud_empresa_formato);
-                    e.valor_pension_empresa = this.setValueElement(e.valor_pension_empresa_formato);
-                    e.valor_salud_empleado = this.setValueElement(e.valor_salud_empleado_formato);
-                    e.valor_pension_empleado = this.setValueElement(e.valor_pension_empleado_formato);
-                    e.valor_fondo = this.setValueElement(e.valor_fondo_formato);
-                    e.valor_aporte_ccf = this.setValueElement(e.valor_aporte_ccf_formato);
-                    e.valor_aporte_sena = this.setValueElement(e.valor_aporte_sena_formato);
-                    e.valor_aporte_icbf = this.setValueElement(e.valor_aporte_icbf_formato);
-                    e.valor_aporte_inst = this.setValueElement(e.valor_aporte_inst_formato);
-                    e.valor_aporte_esap = this.setValueElement(e.valor_aporte_esap_formato);
-
-                    e.valor_arl_formato = this.formatMoney(e.valor_arl);
-                    e.valor_salud_empresa_formato = this.formatMoney(e.valor_salud_empresa);
-                    e.valor_pension_empresa_formato = this.formatMoney(e.valor_pension_empresa);
-                    e.valor_salud_empleado_formato = this.formatMoney(e.valor_salud_empleado);
-                    e.valor_pension_empleado_formato = this.formatMoney(e.valor_pension_empleado);
-                    e.valor_fondo_formato = this.formatMoney(e.valor_fondo);
-                    e.valor_aporte_ccf_formato = this.formatMoney(e.valor_aporte_ccf);
-                    e.valor_aporte_sena_formato = this.formatMoney(e.valor_aporte_sena);
-                    e.valor_aporte_icbf_formato = this.formatMoney(e.valor_aporte_icbf);
-                    e.valor_aporte_inst_formato = this.formatMoney(e.valor_aporte_inst);
-                    e.valor_aporte_esap_formato = this.formatMoney(e.valor_aporte_esap);
                     e.valor_neto = parseFloat(e.valor_neto);
                     e.valor_empleado = parseFloat(e.valor_empleado);
                     if(this.txtConsecutivo == 0){
@@ -359,10 +350,6 @@ var app = {
                     }else{
                         e.valor_total_pension = parseFloat(e.valor_pension_empresa) + parseFloat(e.pension_empleado);
                         e.valor_total_salud = parseFloat(e.valor_salud_empresa) + parseFloat(e.salud_empleado);
-                        e.valor_salud_empleado = this.setValueElement(e.salud_empleado);
-                        e.valor_pension_empleado = this.setValueElement(e.pension_empleado);
-                        e.valor_salud_empleado_formato = this.formatMoney(e.valor_salud_empleado);
-                        e.valor_pension_empleado_formato = this.formatMoney(e.valor_pension_empleado);
                     }
                     let descuentos = parseFloat(e.valor_retencion)+parseFloat(e.valor_descuento);
                     let valor = parseFloat(e.total);
@@ -471,22 +458,193 @@ var app = {
             this.arrNeto.neto_total_descuentos = arrNeto.neto_total_descuentos;
             this.arrNeto.neto_empleado = arrNeto.neto_empleado;
             this.arrNeto.neto_resultado = arrNeto.neto_resultado;
+        }, */
+
+        formatInputNumber(data,conFormato, sinFormato) {
+            data[conFormato] = formatNumber(cleanFormatNumber(data[conFormato]));
+            data[sinFormato] = cleanFormatNumber(data[conFormato]);
+            this.updateValores(data);
         },
-        setValueElement:function(valor){
-            const numericValue = valor.replace(/[^0-9,]/g, "");
-            const parts = numericValue.split(",");
-            if (parts.length > 2) {
-                valor = parts[0] + "," + parts[1];
-            } else {
-                valor = numericValue;
+
+        updateValores:function(data){
+            
+            let valor = parseFloat(data.total);
+            if(this.intTipoPago == 1){
+                let descuentos = parseFloat(data.valor_retencion)+parseFloat(data.valor_descuento);
+                let parafiscales =parseFloat(data.valor_salud_empleado)+parseFloat(data.valor_pension_empleado)+parseFloat(data.valor_fondo);
+                data.valor_neto = valor-(descuentos+parafiscales);
+                if(data.nombre.includes("VACACIONES - SUELDO PERSONAL DE NOMINA")){
+                    data.valor_neto = 0;
+                }
+                data.valor_total_descuentos = descuentos+parafiscales;
+            }else{
+                let saludEmpresa = parseFloat(data.valor_salud_empresa);
+                let saludEmpleado = data.salud_empleado ? parseFloat(data.salud_empleado) : parseFloat(data.valor_salud_empleado);
+                let pensionEmpresa = parseFloat(data.valor_pension_empresa);
+                let pensionEmpleado = data.pension_empleado ? parseFloat(data.pension_empleado) : parseFloat(data.valor_pension_empleado);
+                let fondo = data.fondo_empleado ? parseFloat(data.fondo_empleado) : parseFloat(data.valor_fondo);
+                let parafiscales =parseFloat(data.valor_arl)+saludEmpresa+pensionEmpresa
+                +parseFloat(data.valor_aporte_ccf)+parseFloat(data.valor_aporte_sena)+parseFloat(data.valor_aporte_icbf)+parseFloat(data.valor_aporte_inst)
+                +parseFloat(data.valor_aporte_esap);
+                
+                let salud = saludEmpresa+saludEmpleado;
+                let pension = pensionEmpresa+pensionEmpleado+fondo;
+
+                data.valor_empleado = pensionEmpleado+saludEmpleado+fondo;
+                data.valor_neto = parafiscales;
+                data.valor_total_descuentos = parafiscales;
+                data.valor_total_salud = salud;
+                data.valor_total_pension = pension;
+                data.resultado = pensionEmpleado+saludEmpleado+fondo+parafiscales;
             }
-            return parseFloat(valor);
-        },
+
+            let pagos = this.arrLiquidacion.filter(function(e){return e.type != 'total' && e.documento == data.documento}); 
+            let totalSaludEmpleado = 0;
+            let totalPensionEmpleado = 0;
+            let totalSaludEmpresa = 0;
+            let totalPensionEmpresa = 0;
+            let totalArl = 0;
+            let totalCcf = 0;
+            let totalSena = 0;
+            let totalIcbf = 0;
+            let totalInst = 0;
+            let totalEsap = 0;
+            let totalFondo = 0;
+            let totalRetencion = 0;
+            let totalOtrosDesc = 0;
+            let totalDescuentos = 0;
+            let totalNeto = 0;
+            let totalEmpleado = 0;
+            let totalResultado = 0;
+
+            pagos.forEach(e => {
+                totalSaludEmpleado+=parseFloat(e.valor_salud_empleado);
+                totalPensionEmpleado+=parseFloat(e.valor_pension_empleado);
+                
+                totalFondo+=parseFloat(e.valor_fondo);
+                totalRetencion+=parseFloat(e.valor_retencion);
+                totalOtrosDesc+=parseFloat(e.valor_descuento);
+                totalDescuentos+=parseFloat(e.valor_total_descuentos);
+                totalNeto+=parseFloat(e.valor_neto);
+
+                totalArl+=parseFloat(e.valor_arl);
+                totalCcf+=parseFloat(e.valor_aporte_ccf);
+                totalSena+=parseFloat(e.valor_aporte_sena);
+                totalIcbf+=parseFloat(e.valor_aporte_icbf);
+                totalInst+=parseFloat(e.valor_aporte_inst);
+                totalEsap+=parseFloat(e.valor_aporte_esap);
+                totalSaludEmpresa+=parseFloat(e.valor_salud_empresa);
+                totalPensionEmpresa+=parseFloat(e.valor_pension_empresa);
+                totalEmpleado+=parseFloat(e.valor_empleado);
+                totalResultado +=parseFloat(e.resultado);
+            });
+
+            const index = this.arrLiquidacion.findIndex(function(e){return e.documento == data.documento && e.type == "total"});
+            this.arrLiquidacion[index].total.total_pension_empleado = totalPensionEmpleado;
+            this.arrLiquidacion[index].total.valor_total_pension = totalPensionEmpleado;
+            this.arrLiquidacion[index].total.total_salud_empleado = totalSaludEmpleado;
+            this.arrLiquidacion[index].total.valor_total_salud_empleado = totalSaludEmpleado;
+            this.arrLiquidacion[index].total.total_fondo = totalFondo;
+            this.arrLiquidacion[index].total.total_otros_desc = totalOtrosDesc;
+            this.arrLiquidacion[index].total.total_descuentos = totalDescuentos;
+            this.arrLiquidacion[index].total.total_retencion = totalRetencion;
+            this.arrLiquidacion[index].total.total_neto = totalNeto;
+
+            this.arrLiquidacion[index].total.total_arl = totalArl;
+            this.arrLiquidacion[index].total.total_salud_empresa = totalSaludEmpresa;
+            this.arrLiquidacion[index].total.total_pension_empresa = totalPensionEmpresa;
+            this.arrLiquidacion[index].total.total_aporte_ccf = totalCcf;
+            this.arrLiquidacion[index].total.total_aporte_sena = totalSena;
+            this.arrLiquidacion[index].total.total_aporte_icbf = totalIcbf;
+            this.arrLiquidacion[index].total.total_aporte_inst = totalInst;
+            this.arrLiquidacion[index].total.total_aporte_esap = totalEsap;
+
+            this.arrLiquidacion[index].total.total_salud = totalSaludEmpresa+totalSaludEmpleado;
+            this.arrLiquidacion[index].total.total_pension = totalPensionEmpresa+totalPensionEmpleado;
+            this.arrLiquidacion[index].total.total_empleado = totalEmpleado;
+            this.arrLiquidacion[index].total.total_resultado = totalResultado;
+        }
+
     },
     computed:{
         filterLiquidaciones:function(){
             return this.arrLiquidaciones.filter(function(e){return e.is_checked;});
+        },
+    
+        totales:function(){
+            let netoSaludEmpleado = 0;
+            let netoPensionEmpleado = 0;
+            let netoFsp = 0;
+            let netoRetencion = 0;
+            let netoOtrosDescuentos = 0;
+            let netoTotalDescuentos = 0;
+            let netoTotalPagado = 0;
+
+            let netoTotalArl=0;
+            let netoTotalCcf=0;
+            let netoTotalSena=0;
+            let netoTotalIcbf=0;
+            let netoTotalInst=0;
+            let netoTotalEsap=0;
+            let netoTotalSaludEmpresa=0;
+            let netoTotalPensionEmpresa=0;
+            let netoSalud = 0;
+            let netoPension = 0;
+            let netoEmpleado = 0;
+            let netoResultado = 0;
+
+            this.arrLiquidacion.forEach(function(e){
+                if(e.type == "total"){
+                    netoSaludEmpleado += parseFloat(e.total.total_salud_empleado);
+                    netoPensionEmpleado += parseFloat(e.total.total_pension_empleado);
+                    netoFsp += parseFloat(e.total.total_fondo);
+                    netoRetencion += parseFloat(e.total.total_retencion);
+                    netoOtrosDescuentos += parseFloat(e.total.total_otros_desc);
+                    netoTotalDescuentos += parseFloat(e.total.total_descuentos);
+                    netoTotalPagado += parseFloat(e.total.total_neto);
+
+                    netoTotalArl += parseFloat(e.total.total_arl);
+                    netoTotalCcf += parseFloat(e.total.total_aporte_ccf);
+                    netoTotalSena += parseFloat(e.total.total_aporte_sena);
+                    netoTotalIcbf += parseFloat(e.total.total_aporte_icbf);
+                    netoTotalInst += parseFloat(e.total.total_aporte_inst);
+                    netoTotalEsap += parseFloat(e.total.total_aporte_esap);
+                    netoTotalSaludEmpresa += parseFloat(e.total.total_salud_empresa);
+                    netoTotalPensionEmpresa += parseFloat(e.total.total_pension_empresa);
+                    netoSalud += parseFloat(e.total.total_salud);
+                    netoPension += parseFloat(e.total.total_pension);
+                    
+                    netoEmpleado += parseFloat(e.total.total_empleado);
+                    netoResultado += parseFloat(e.total.total_resultado);
+                }
+            });
+
+            return {
+                "neto_salud_empleado":netoSaludEmpleado,
+                "neto_pension_empleado":netoPensionEmpleado,
+                "neto_fsp":netoFsp,
+                "neto_retencion":netoRetencion,
+                "neto_otros_descuentos":netoOtrosDescuentos,
+                "neto_total_descuentos":netoTotalDescuentos,
+                "neto_total_pagado":netoTotalPagado,
+                "neto_arl":netoTotalArl,
+                "neto_ccf":netoTotalCcf,
+                "neto_sena":netoTotalSena,
+                "neto_icbf":netoTotalIcbf,
+                "neto_inst":netoTotalInst,
+                "neto_esap":netoTotalEsap,
+                "neto_salud_empresa":netoTotalSaludEmpresa,
+                "neto_pension_empresa":netoTotalPensionEmpresa,
+                "neto_salud":netoSalud,
+                "neto_pension":netoPension,
+                "neto_empleado":netoEmpleado,
+                "neto_resultado":netoResultado,
+            }
         }
     }
 }
-Vue.createApp(app).mount("#myapp");
+
+const App = Vue.createApp(app);
+App.config.globalProperties.$formatNumber = formatNumber;
+App.config.globalProperties.$cleanFormatNumber = cleanFormatNumber;
+App.mount("#myapp");
