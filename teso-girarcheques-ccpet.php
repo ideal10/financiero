@@ -1393,12 +1393,12 @@ if(!empty($arrNotificacion)){ echo '<script>alert("Observaciones asociadas al te
                             $sqlrRetencion = "SELECT TB1.*, TB2.codigo FROM tesoordenpago_retenciones AS TB1, tesoretenciones AS TB2 WHERE TB1.id_orden='" . $_POST['orden'] . "' AND TB1.id_retencion = TB2.id AND TB2.terceros != 1";
                             $resRetencion = mysqli_query($linkbd, $sqlrRetencion);
                             while ($rowRetencion = mysqli_fetch_row($resRetencion)) {
-                                $sqlr = "SELECT * FROM tesoretenciones_det,tesoretenciones_det_presu WHERE tesoretenciones_det.codigo=tesoretenciones_det_presu.codigo AND tesoretenciones_det.codigo='" . $rowRetencion[8] . "'";
+                                $sqlr = "SELECT * FROM tesoretenciones, tesoretenciones_det,tesoretenciones_det_presu WHERE tesoretenciones.codigo=tesoretenciones_det.codigo AND tesoretenciones_det.codigo=tesoretenciones_det_presu.codigo AND tesoretenciones_det.codigo='" . $rowRetencion[8] . "'";
                                 $sqlr = "";
                                 $resdes = mysqli_query($linkbd, $sqlr);
                                 $valordescuento = 0;
                                 while ($rowdes = mysqli_fetch_assoc($resdes)) {
-                                    if ($_POST['iva'] > 0 && $rowdes['tercero'] == 1) {
+                                    if ($_POST['iva'] > 0 && $rowdes['terceros'] == 1) {
                                         $valordescuento = round($rowRetencion[3] * ($rowdes['porcentaje'] / 100), 0);
                                     } else {
                                         $valordescuento = round(($rowRetencion[3]) * ($rowdes['porcentaje'] / 100), 0);
