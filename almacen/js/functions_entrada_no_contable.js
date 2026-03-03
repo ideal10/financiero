@@ -148,7 +148,16 @@ var app = new Vue({
                 const response = await fetch(URL,{method:"POST",body:formData});
                 const objData = await response.json();
                 if (objData.status) {
-                    this.arrDetalle = objData.data;
+                    this.arrDetalle = objData.data.map(det => {
+                        const valorUnitario = parseFloat(det.valorUnitario) || 0;
+                        const valorSubTotal = parseFloat(det.valorSubTotal) || 0;
+                        return {
+                            ...det,
+                            valorUnitario: valorUnitario,
+                            valorUnitarioFormat: this.formatNumber(String(valorUnitario)),
+                            valorSubTotal: valorSubTotal
+                        };
+                    });
                 }
                 this.modalRps = false;
                 this.txtSearchRp = "";
@@ -169,11 +178,12 @@ var app = new Vue({
             let valorUnitario = parseFloat(this.txtValorUnitario);
             let cantidad = parseFloat(this.intCantidad);
 
-            if(valorUnitario >= 0 && this.cantida >= 0) {
-                return false;
+            if (isNaN(valorUnitario) || isNaN(cantidad) || valorUnitario < 0 || cantidad < 0) {
+                this.floatValorSubTotal = 0;
+                return;
             }
 
-            this.floatValorSubTotal = (valorUnitario * cantidad).toFixed(2);
+            this.floatValorSubTotal = parseFloat((valorUnitario * cantidad).toFixed(2));
         },
 
         addDetalle() {
@@ -193,6 +203,7 @@ var app = new Vue({
                 "nombreBodega":this.selectBodega.nombre,
                 "cantidad":parseInt(this.intCantidad),
                 "valorUnitario":parseFloat(this.txtValorUnitario),
+                "valorUnitarioFormat": this.formatNumber(String(this.txtValorUnitario)),
                 "valorSubTotal":parseFloat(this.floatValorSubTotal)
             });
 
@@ -201,6 +212,22 @@ var app = new Vue({
 
             this.intCodArticulo = this.txtNombreArticulo = this.txtUnidad = this.txtMarca = this.txtModelo = this.txtSerie = this.txtValorUnitarioFormat = this.txtValorUnitario = "";
             this.intCantidad = this.floatValorSubTotal = 0; 
+        },
+
+        updateItemFromDetail(item) {
+            const valorUnitario = parseFloat(item.valorUnitario) || 0;
+            const cantidad = parseFloat(item.cantidad) || 0;
+
+            const subTotal = valorUnitario * cantidad;
+            item.valorSubTotal = parseFloat(subTotal.toFixed(2));
+
+            this.floatTotalDet = this.arrDetalle.reduce((acc, det) => {
+                return acc + (parseFloat(det.valorSubTotal) || 0);
+            }, 0);
+            this.floatTotalDet = parseFloat(this.floatTotalDet.toFixed(2));
+
+            // actualiza también el formato mostrado
+            item.valorUnitarioFormat = this.formatNumber(String(valorUnitario));
         },
 
         delItem(index) {
@@ -344,6 +371,12 @@ var app = new Vue({
         formatInputNumber(conFormato, sinFormato) {
             this[conFormato] = this.formatNumber(this[conFormato]);
             this[sinFormato] = this[conFormato].replace(/[^0-9.]/g, "");
+        },
+
+        formatInputNumberItem(item, conFormato, sinFormato) {
+            item[conFormato] = this.formatNumber(item[conFormato] || "");
+            const numeric = item[conFormato].replace(/[^0-9.]/g, "");
+            item[sinFormato] = numeric === "" ? 0 : parseFloat(numeric);
         },
 
         formatNumber(number) {

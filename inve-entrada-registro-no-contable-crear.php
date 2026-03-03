@@ -220,8 +220,23 @@
                                 <td>{{ item.modelo }}</td>
                                 <td>{{ item.serie }}</td>
                                 <td class="text-center">{{ item.nombreBodega }}</td>
-                                <td class="text-right">{{ viewFormatNumber(item.valorUnitario) }}</td>
-                                <td class="text-center">{{ item.cantidad }}</td>
+                                <td class="text-right">
+                                    <div class="form-control">
+                                        <input type="text"
+                                            class="text-right"
+                                            v-model="item.valorUnitarioFormat"
+                                            @input="formatInputNumberItem(item, 'valorUnitarioFormat', 'valorUnitario'); updateItemFromDetail(item)">
+                                    </div>
+                                </td>
+                                <td class="text-center">
+                                    <div class="form-control">
+                                        <input type="number"
+                                            class="text-center"
+                                            v-model.number="item.cantidad"
+                                            min="0"
+                                            @input="updateItemFromDetail(item)">
+                                    </div>
+                                </td>
                                 <td class="text-right">{{ viewFormatNumber(item.valorSubTotal) }}</td>
                                 <td>
                                     <div class="d-flex justify-center">
