@@ -420,8 +420,10 @@
 				$presupuesto = $this->select_all($sql);
 				$totalPresupuesto = 0;
 				foreach ($presupuesto as &$ptto) {
+					$indicador ="";
 					if($ptto['bpim'] != ""){
 						$ptto['subprograma'] = HelperPresupuesto::getSubprograma(substr($ptto['indicador'],0,4))['partes'];
+						$ptto['indicador_codigo'] = $ptto['indicador'];
 						$ptto['indicador'] = HelperPresupuesto::getIndicador($ptto['indicador'])['partes'];
 						$parametrosRubro = HelperPresupuesto::getParametroRubro('inversion');
 					}else{
@@ -429,6 +431,7 @@
 					}
 					$rubro = HelperPresupuesto::getRubro($parametrosRubro,$ptto);
 					$ptto['rubro'] = $rubro;
+					$ptto['indicador'] = $ptto['indicador_codigo'];
 					$ptto['nombre'] = HelperPresupuesto::getNombreRubro($ptto);
 					$totalPresupuesto+=$ptto['valor'];
 				}
