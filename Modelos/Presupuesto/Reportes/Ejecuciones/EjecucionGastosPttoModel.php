@@ -293,7 +293,6 @@
                 $filtros[dependencia] $filtros[vigencias_otro] $filtros[fuentes] $filtros[medio_pago] $filtros[area]
                 $filtros[sectores_otro] $filtros[programas_otro] $filtros[productos_otro] $filtros[indicadores_otro] $filtros[metas] AND det.bpim != '' 
                 GROUP BY det.bpim,det.indicador_producto, det.fuente, det.seccion_presupuestal, det.codigo_vigenciag, det.medio_pago,det.meta";
-                
             }
             $request = $con->select_all($sql);
             foreach ($request as &$data) {
@@ -306,6 +305,7 @@
                     WHERE HN.estado != 'N' AND cab.tipo_mov like '4%' AND det.tipo_mov like '4%'
                     AND cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' 
                     AND det.cuenta = '$data[cuenta]' AND det.codigo_vigenciag='$data[vigencia_gasto]' AND det.medio_pago = '$data[medio_pago]' AND det.area = '$data[area]'
+                    AND det.fuente = '$data[fuente]' AND det.seccion_presupuestal = '$data[seccion_presupuestal]' 
                     GROUP BY det.cuenta, det.fuente, det.seccion_presupuestal, det.codigo_vigenciag, det.medio_pago 
                     ORDER BY det.cuenta ASC";
                 }else{
@@ -317,8 +317,8 @@
                     WHERE HN.estado != 'N' AND cab.tipo_mov like '4%' AND det.tipo_mov like '4%'
                     AND cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' 
                     AND det.bpim = '$data[bpim]' AND det.codigo_vigenciag='$data[vigencia_gasto]' AND det.medio_pago = '$data[medio_pago]' 
-                    AND det.area = '$data[area]' AND det.indicador_producto = '$data[indicador_producto]' AND det.indicador_producto = '$data[indicador_producto]'
-                    AND det.indicador_producto = '$data[meta]'
+                    AND det.area = '$data[area]' AND det.indicador_producto = '$data[indicador]' AND det.meta = '$data[meta]' AND det.fuente = '$data[fuente]'
+                    AND det.fuente = '$data[fuente]' AND det.seccion_presupuestal = '$data[seccion_presupuestal]' 
                     GROUP BY det.bpim,det.indicador_producto, det.fuente, det.seccion_presupuestal, det.codigo_vigenciag, det.medio_pago,det.meta";
                 }
                 $arrRev = $con->select($sql);
