@@ -17,6 +17,11 @@
         <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.tipo_acto" :key="index">{{data}}</li></ul>
     </div>
     <div class="form-control">
+        <label class="form-label" for="">Número <span class="text-danger fw-bolder">*</span>:</label>
+        <input  type="number" v-model="intNumero">
+        <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.consecutivo" :key="index">{{data}}</li></ul>
+    </div>
+    <div class="form-control">
         <label class="form-label">Documento:</label>
         <input type="file" @change="uploadFile($event)" accept="application/*">
     </div>
@@ -54,7 +59,7 @@
 </div>
 <div class="form-control">
     <label class="form-label" for="">Descripcion <span class="text-danger fw-bolder">*</span>:</label>
-    <textarea v-model="strNumero" rows="5"></textarea>
+    <textarea v-model="strDescripcion" rows="5"></textarea>
     <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.numero" :key="index">{{data}}</li></ul>
 </div>
 <?php footerAdmin($data); ?>
