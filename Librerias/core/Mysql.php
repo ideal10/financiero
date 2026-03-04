@@ -90,13 +90,14 @@
 		 * @param string $query  Consulta SQL completa sin parámetros.
 		 * @return array|null    Retorna el primer registro como arreglo asociativo, o null si no existen filas.
 		 */
-		public function select(string $query)
-		{
+
+		public function select(string $query,$values=[]){
 			$this->strquery = $query;
-			$result = $this->conexion->prepare($this->strquery);
-			$result->execute();
-			$data = $result->fetch(PDO::FETCH_ASSOC);
-			return $data;
+			$this->arrValues = $values;
+        	$result = $this->conexion->prepare($this->strquery);
+			$result->execute($this->arrValues);
+        	$data = $result->fetch(PDO::FETCH_ASSOC);
+        	return $data;
 		}
 		
 		/**
@@ -106,13 +107,14 @@
 		 * @param string $query  Consulta SQL completa sin parámetros.
 		 * @return array Arreglo de todas las filas obtenidas. Cada fila es un arreglo asociativo con nombre de columna como índice.
 		 */
-		public function select_all(string $query)
-		{
+
+		public function select_all(string $query,$values=[]){
 			$this->strquery = $query;
-			$result = $this->conexion->prepare($this->strquery);
-			$result->execute();
-			$data = $result->fetchall(PDO::FETCH_ASSOC);
-			return $data;
+			$this->arrValues = $values;
+        	$result = $this->conexion->prepare($this->strquery);
+			$result->execute($this->arrValues);
+        	$data = $result->fetchall(PDO::FETCH_ASSOC);
+        	return $data;
 		}
 		
 		/**
@@ -149,12 +151,16 @@
 		 * @return bool          true si la sentencia se ejecutó con éxito, 
 		 * 						 false si ocurrió un error sin excepción.
 		 */
-		public function delete(string $query)
-		{
+
+		public function delete(string $query,$values=[]){
 			$this->strquery = $query;
-			$result = $this->conexion->prepare($this->strquery);
-			$del = $result->execute();
-			return $del;
+			$this->arrValues = $values;
+			try {
+                $result = $this->conexion->prepare($this->strquery);
+			    return $result->execute($this->arrValues);
+            } catch (Exception  $e) {
+                $this->getColumnsError($e);
+            }
 		}
 
 		/**
@@ -203,6 +209,17 @@
 		public function beginTransaction()
 		{
 			return $this->conexion->beginTransaction();
+		}
+
+		/**
+		 * Valida si hay una transacción en curso.
+		 *
+		 * @return bool  true si existe una transacción, 
+		 * 				 false si no existe un transacción.
+		 */
+		public function inTransaction()
+		{
+			return $this->conexion->inTransaction();
 		}
 
 		/**

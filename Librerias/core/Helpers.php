@@ -2221,4 +2221,29 @@
         return $request;
     }
 
+    function runMigrations($action = 'up'){
+        $migrator = new Migrator();
+        switch ($action) {
+            case 'up':
+            case 'migrate':
+                $executed = $migrator->migrate();
+                return ['executed' => $executed, 'count' => count($executed)];
+            case 'rollback':
+                $rolledBack = $migrator->rollbackLastBatch();
+                return ['rolled_back' => $rolledBack, 'count' => count($rolledBack)];
+            case 'refresh':
+                $result = $migrator->refresh();
+                return [
+                    'rolled_back' => $result['rolled_back'],
+                    'migrated' => $result['migrated'],
+                    'count_rolled' => count($result['rolled_back']),
+                    'count_migrated' => count($result['migrated'])
+                ];
+            case 'status':
+                return ['status' => $migrator->status()];
+            default:
+                return ['error' => 'Acción no válida. Use: up, rollback, refresh, status.'];
+        }
+    }
+
 ?>
