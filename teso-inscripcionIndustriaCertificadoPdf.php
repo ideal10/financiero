@@ -201,6 +201,8 @@
         $pdf->setX(55);
         $pdf->cell(100,4,$arrFuncionario['cargo'],'',0,'C',1);
         $pdf->ln();
+        $pdf->ln();
+        $pdf->ln();
 
         $user = $_SESSION['nickusu'];
         $sqlrcc="SELECT nom_usu FROM `usuarios` WHERE `usu_usu` = '$user'";
