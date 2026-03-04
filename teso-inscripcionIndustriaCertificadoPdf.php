@@ -201,6 +201,13 @@
         $pdf->setX(55);
         $pdf->cell(100,4,$arrFuncionario['cargo'],'',0,'C',1);
         $pdf->ln();
+
+        $user = $_SESSION['nickusu'];
+        $sqlrcc="SELECT nom_usu FROM `usuarios` WHERE `usu_usu` = '$user'";
+        $respcc=mysqli_query($linkbd, $sqlrcc);
+        $rowcc=mysqli_fetch_row($respcc);
+        $pdf->cell(100,4,'Proyectó: '.$rowcc[0],'',0,'L',1);
+
         $pdf->Output('certificado_industria_y_comercio'.'.pdf', 'I');
     }
 ?>
