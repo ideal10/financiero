@@ -207,7 +207,7 @@
                                     $arrResponse = array("status"=>false,"msg"=>"Error al guardar afectación presupuestal.");
                                 }
                             }else if($request =="existe" && $intConsecutivo == 0){
-                                $arrResponse = array("status"=>false,"msg"=>"El tercero ya tiene un contrato asignado. En caso de modificaciones debe dirigirse a novedades de contrato");
+                                $arrResponse = array("status"=>false,"msg"=>"El tercero ya tiene un contrato asignado con el mismo cargo. En caso de modificaciones debe dirigirse a novedades de contrato");
                             }else{
                                 $arrResponse = array("status"=>false,"msg"=>"Error al guardar, inténtelo de nuevo.");
                             }
