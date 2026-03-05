@@ -23,7 +23,8 @@
 			$this->intTipoComp = 4;
 		}
 
-		public function selectNominaDetalle(int $strLiquidacion){
+		public function selectNominaDetalle(int $strLiquidacion,$tipo,$tercero=""){
+			$tercero = $tipo == 1 ? " AND det.cedulanit = '$tercero'" : "";
 			$this->strLiquidacion = $strLiquidacion;
 			$sql = "SELECT det.id_nom,
 					det.cedulanit as documento,
@@ -74,7 +75,7 @@
 					FROM humnomina_det det
 					LEFT JOIN ccpethumvariables vap ON det.tipopago = vap.codigo
 					LEFT JOIN terceros t ON det.cedulanit = t.cedulanit
-					WHERE det.id_nom = $this->strLiquidacion";
+					WHERE det.id_nom = $this->strLiquidacion $tercero";
 			$request = $this->select_all($sql);
 			$total = count($request);
 			if($total){
@@ -380,6 +381,7 @@
 			cab.id_rp as rp,
 			cab.id_solicitud as solicitud,
 			hum.descripcion,
+			hum.mes,
 			cab.fecha,
 			DATE_FORMAT(cab.fecha,'%d/%m/%Y') as fecha_formato,
 			cab.vigencia,
@@ -395,6 +397,13 @@
 			WHERE cab.id_aprob = $this->intConsecutivo AND cab.tipo_mov = '201'";
 			$request = $this->select($sql);
 			if(!empty($request)){
+				$tercero = $request['tipo'] == 1 ? " AND det.cedulanit = '$request[codigo]'" : "";
+				$sql = "SELECT SUM(det.netopagar) as total
+					FROM humnomina_det det
+					WHERE det.id_nom = $request[nomina] $tercero";
+				$netoPago = $this->select($sql)['total'];
+				$request['neto_pago'] = $netoPago;
+
 				$id = $request['tipo'] == 1 ? $request['id'] :$request['nomina'];
 				$sql = "SELECT cta.nombre, 
 				sum(det.valdebito) as debito,
