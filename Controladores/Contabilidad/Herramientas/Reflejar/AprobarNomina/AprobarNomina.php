@@ -67,8 +67,7 @@
                 $request = $this->con->selectEdit($intId);
                 if(checkBlock($_SESSION['cedulausu'],$request['fecha'])){
                     if(!empty($request)){ 
-                        $strFecha = strClean($request['fecha']);
-                        $intMes = intval(explode("-",$strFecha)[1]);
+                        $intMes = $request['mes'];
                         $intMes = $intMes < 10 ? "0".$intMes : $intMes;
                         $strMes = getMeses()[$intMes];
                         $concepto = "CAUSACION $request[descripcion] MES $strMes";

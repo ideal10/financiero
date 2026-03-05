@@ -381,6 +381,7 @@
 			cab.id_rp as rp,
 			cab.id_solicitud as solicitud,
 			hum.descripcion,
+			hum.mes,
 			cab.fecha,
 			DATE_FORMAT(cab.fecha,'%d/%m/%Y') as fecha_formato,
 			cab.vigencia,
