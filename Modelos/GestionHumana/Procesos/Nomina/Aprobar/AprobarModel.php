@@ -23,7 +23,8 @@
 			$this->intTipoComp = 4;
 		}
 
-		public function selectNominaDetalle(int $strLiquidacion){
+		public function selectNominaDetalle(int $strLiquidacion,$tipo,$tercero=""){
+			$tercero = $tipo == 1 ? " AND det.cedulanit = '$tercero'" : "";
 			$this->strLiquidacion = $strLiquidacion;
 			$sql = "SELECT det.id_nom,
 					det.cedulanit as documento,
@@ -74,7 +75,7 @@
 					FROM humnomina_det det
 					LEFT JOIN ccpethumvariables vap ON det.tipopago = vap.codigo
 					LEFT JOIN terceros t ON det.cedulanit = t.cedulanit
-					WHERE det.id_nom = $this->strLiquidacion";
+					WHERE det.id_nom = $this->strLiquidacion $tercero";
 			$request = $this->select_all($sql);
 			$total = count($request);
 			if($total){

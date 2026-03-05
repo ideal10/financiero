@@ -72,11 +72,11 @@
                         $intMes = $intMes < 10 ? "0".$intMes : $intMes;
                         $strMes = getMeses()[$intMes];
                         $concepto = "CAUSACION $request[descripcion] MES $strMes";
-                        $requestComp = setComprobanteCab($request['nomina'],$request['fecha'],$concepto,0,4,1,true);
+                        $requestComp = setComprobanteCab($request['id'],$request['fecha'],$concepto,0,4,1,true);
                         if($requestComp > 0){
-                            $detalle = $this->con->selectNominaDetalle($request['nomina']);
+                            $detalle = $this->con->selectNominaDetalle($request['nomina'],$request['tipo'],$request['codigo']);
                             $detalle = $this->con->orderData($detalle,$strMes);
-                            $this->con->insertComprobanteDet($request['nomina'],$detalle,$strFecha);
+                            $this->con->insertComprobanteDet($request['id'],$detalle,$strFecha);
                             $arrResponse = array("status"=>true,"msg"=>"Se ha reflejado correctamente.");
                         }else{
                             $arrResponse = array("status"=>false,"msg"=>"No se reflejó la nómina, intente de nuevo.");
@@ -98,11 +98,11 @@
                             $intMes = $intMes < 10 ? "0".$intMes : $intMes;
                             $strMes = getMeses()[$intMes];
                             $concepto = "CAUSACION $request[descripcion] MES $strMes";
-                            $requestComp = setComprobanteCab($request['nomina'],$cab['fecha'],$concepto,0,4,1,true);
+                            $requestComp = setComprobanteCab($request['id'],$cab['fecha'],$concepto,0,4,1,true);
                             if($requestComp > 0){
-                                $detalle = $this->con->selectNominaDetalle($request['nomina']);
+                                $detalle = $this->con->selectNominaDetalle($request['nomina'],$request['tipo'],$request['codigo']);
                                 $detalle = $this->con->orderData($detalle,$strMes);
-                                $this->con->insertComprobanteDet($request['nomina'],$detalle);
+                                $this->con->insertComprobanteDet($request['id'],$detalle);
                                 $arrResponse = array("status"=>true,"msg"=>"Se ha reflejado correctamente.");
                             }else{
                                 $arrResponse = array("status"=>false,"msg"=>"No se reflejó la nómina ".$cab['id'].", intente de nuevo.");
