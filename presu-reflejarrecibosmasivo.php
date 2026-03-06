@@ -275,7 +275,7 @@
 						$rw = mysqli_fetch_row($rs);
 
                         if($rw[0] != null){
-
+							echo $rw[0]."<br>";
 							if($rw[0] == 3208 || $rw[0] == 3209){
 								continue;
 							}
