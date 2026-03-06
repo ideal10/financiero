@@ -136,7 +136,8 @@
 						while ($row1 =mysqli_fetch_row($resp)){
 							echo "<script> document.form2.vigencias.value = $row1[7]; </script>";
 						}
-						$sqlrt = "SELECT id_nom, cedulanit, salbas, diaslab, SUM(devendias), SUM(ibc), SUM(auxalim), SUM(auxtran), SUM(valhorex), SUM(totaldev), SUM(salud), SUM(saludemp), SUM(pension), SUM(pensionemp), SUM(fondosolid), SUM(retefte), SUM(otrasdeduc), SUM(totaldeduc), SUM(netopagar), idfuncionario FROM humnomina_det WHERE id_nom = '".$_POST['nnomina']."' GROUP BY idfuncionario ";
+						//$sqlrt = "SELECT id_nom, cedulanit, salbas, diaslab, SUM(devendias), SUM(ibc), SUM(auxalim), SUM(auxtran), SUM(valhorex), SUM(totaldev), SUM(salud), SUM(saludemp), SUM(pension), SUM(pensionemp), SUM(fondosolid), SUM(retefte), SUM(otrasdeduc), SUM(totaldeduc), SUM(netopagar), idfuncionario FROM humnomina_det WHERE id_nom = '".$_POST['nnomina']."' GROUP BY idfuncionario ";
+						$sqlrt = "SELECT id_nom, cedulanit, salbas, diaslab, SUM(devendias) as devendias, SUM(CASE WHEN salud != 0 OR saludemp != 0 OR pension != 0 OR pensionemp != 0 THEN ibc ELSE 0 END) as ibc, SUM(auxalim) as auxalim, SUM(auxtran) as auxtran, SUM(valhorex) as valhorex, SUM(totaldev) as totaldev, SUM(salud) as salud, SUM(saludemp) as saludemp, SUM(pension) as pension, SUM(pensionemp) as pensionemp, SUM(fondosolid) as fondosolid, SUM(retefte) as retefte, SUM(otrasdeduc) as otrasdeduc, SUM(totaldeduc) as totaldeduc, SUM(netopagar) as netopagar, idfuncionario FROM humnomina_det WHERE id_nom = '".$_POST['nnomina']."' GROUP BY idfuncionario";
 						$respt = mysqli_query($linkbd,$sqlrt);
 						$ntr = mysqli_num_rows($respt);
 						echo "
