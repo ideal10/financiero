@@ -224,7 +224,7 @@
 						$respBase = mysqli_query($linkbd, $sqlrBase);
 						$rowBase = mysqli_fetch_row($respBase);
 						if($rowBase[0]=='u657666394_alcaldiarosa'){
-							$crit3=" and tesoliquidapredial.idpredial != 568 ";
+							$crit3=" and tesoliquidapredial.idpredial != 568 and tesoliquidapredial.idpredial != 2737 and tesoliquidapredial.idpredial != 2620";
 						}
 						$sqlr="select *from tesoliquidapredial,tesoliquidapredial_det, tesoreciboscaja where tesoliquidapredial.estado<>'' and tesoreciboscaja.fecha BETWEEN '$fechaf' AND '$fechaf2' and tesoliquidapredial.idpredial=tesoreciboscaja.id_recaudo and tesoreciboscaja.tipo=1 and tesoreciboscaja.estado!='N' and tesoliquidapredial.idpredial=tesoliquidapredial_det.idpredial $crit3 order by tesoliquidapredial.idpredial ASC";
 						// echo "<div><div>sqlr:".$sqlr."</div></div>";
