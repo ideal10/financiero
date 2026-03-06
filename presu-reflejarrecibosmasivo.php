@@ -276,6 +276,9 @@
 
                         if($rw[0] != null){
 
+							if($rw[0] == 3208 || $rw[0] == 3209){
+								continue;
+							}
                             $dif=$row[1]-round($rw[1]);
                             $difround = round($dif,-1);
                             if ($difround!=0)
