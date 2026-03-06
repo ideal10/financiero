@@ -274,7 +274,7 @@
 						$rs = mysqli_query($linkbd_v7, $sql);
 						$rw = mysqli_fetch_row($rs);
 						
-						if($rw[0] == 3208 || $rw[0] == 3209){
+						if($row[0] == 3208 || $row[0] == 3209){
 							continue;
 						}
 
