@@ -23,7 +23,7 @@
 			$this->intTipoComp = 4;
 		}
 
-		public function selectNominaDetalle(int $strLiquidacion,$tipo,$tercero=""){
+		public function selectNominaDetalle(int $strLiquidacion,$tipo="",$tercero=""){
 			$tercero = $tipo == 1 ? " AND det.cedulanit = '$tercero'" : "";
 			$this->strLiquidacion = $strLiquidacion;
 			$sql = "SELECT det.id_nom,
@@ -106,7 +106,7 @@
 			$this->strLiquidacion = $strLiquidacion;
 			$sql = "SELECT cab.* ,des.modo_pago
 			FROM humnomina_det_desc cab
-			INNER JOIN humretenempleados des ON des.id = cab.id_descuento
+			LEFT JOIN humretenempleados des ON des.id = cab.id_descuento
 			WHERE id_nom = $this->strLiquidacion";
 			$request = $this->select_all($sql);
 			return $request;
