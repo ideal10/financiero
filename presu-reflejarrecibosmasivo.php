@@ -273,13 +273,17 @@
 						$sql="select C.idrecibo,sum(C.valor),C.cuenta from pptorecibocajappto C  where C.idrecibo=$row[0]";
 						$rs = mysqli_query($linkbd_v7, $sql);
 						$rw = mysqli_fetch_row($rs);
+						
+						if($row[0] == 3208 || $row[0] == 3209){
+							continue;
+						}
 
                         if($rw[0] != null){
-
+							
                             $dif=$row[1]-round($rw[1]);
                             $difround = round($dif,-1);
                             if ($difround!=0)
-                            {
+                            {								
                                 $_POST['recaudocc'][] = $row[0];
                                 $_POST['conceptocc'][] = $row[4];
                                 $_POST['valtotaltescc'][] = $row[1];
