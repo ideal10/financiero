@@ -51,7 +51,7 @@
             </tr>
         </thead>
         <tbody>
-            <tr v-for="(data,index) in arrData" :key="index" @dblclick="window.location.href='<?=URL?>/gestion-humana/procesos/nomina/vacaciones/ver/'+data.num_vaca">
+            <tr v-for="(data,index) in arrData" :key="index" @dblclick="view(data.num_vaca)">
                 <td class="text-center">{{data.num_vaca}}</td>
                 <td>{{data.tercero}}</td>
                 <td>{{data.nombre}}</td>
@@ -60,7 +60,7 @@
                 <td class="text-center">{{data.fecha_final}}</td>
                 <td>{{data.meses}}</td>
                 <td class="text-center">{{data.dias}}</td>
-                <td class="text-right">{{formatMoney(data.valor_total)}}</td>
+                <td class="text-right">{{$formatNumber(data.valor_total)}}</td>
                 <td class="text-center">
                     <span :class="[data.estado == 'S'  ? 'badge-success' : 'badge-danger']"class="badge">{{ data.estado == 'S' ? 'Activo' : 'Inactivo' }}</span>
                 </td>

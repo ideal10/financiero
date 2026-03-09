@@ -1,5 +1,5 @@
-var app = new Vue({
-    el:"#myapp",
+import { formatNumber,cleanFormatNumber } from "../../../utils/generales.js"
+const app = {
     data() {
         return {
             isLoading:false,
@@ -48,6 +48,7 @@ var app = new Vue({
             txtTotal:0,
         }
     },
+
     mounted() {
         const intPageVal = this.$refs.pageType.value;
         if(intPageVal == 2){
@@ -58,23 +59,15 @@ var app = new Vue({
             this.getData();
         }
     },
+
     computed:{
         valorDato:function() {
             return this.formatMoney(this.objContrato.salario)
         },
     },
-    methods: {
-        formatMoney:function(valor){
-            valor = new String(valor);
-            // Separar la parte entera y decimal
-            const [integerPart, decimalPart] = valor.split(",");
 
-            // Formatear la parte entera
-            const formattedInteger = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-            return decimalPart !== undefined
-            ? `$${formattedInteger},${decimalPart}`
-            : `$${formattedInteger}`;
-        },
+    methods: {
+
         getData:async function(){
             const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Incapacidades/Incapacidades/getData");
             const objData = await response.json();
@@ -88,6 +81,7 @@ var app = new Vue({
             this.txtResultadosContrato = objData.contratos.length;
             this.arrMeses = objData.meses;
         },
+
         search:function(type=""){
             let search = "";
             if(type == "modal_contrato")search = this.txtSearchContrato.toLowerCase();
@@ -102,7 +96,9 @@ var app = new Vue({
                 this.arrDetalle = [];
             }
         },
+
         getEdit:async function(){
+            const app = this;
             const codigo = this.$refs.intConsecutivo.value;
             let formData = new FormData();
             formData.append("codigo",codigo);
@@ -123,6 +119,7 @@ var app = new Vue({
                 this.selectLicencia = this.arrLicencias[0].id;
                 this.txtSalarioMinimo = parseInt(objData.generales.salario);
                 this.objContrato = data.contrato;
+                this.objContrato['salario_formato'] = formatNumber(this.objContrato.salario);
                 this.txtEstado = data.estado;
                 this.txtCodEps = data.cod_inca_n;
                 this.txtCodAntEps = data.cod_inca_a;
@@ -149,6 +146,7 @@ var app = new Vue({
                 window.location.href=base_url+'/gestion-humana/procesos/nomina/incapacidades/ver/'+objData.consecutivo;
             }
         },
+
         getSearch:async function(intPagina=1,tipoBusqueda="buscar",inputBusqueda = ""){
             let strBuscar = inputBusqueda != "" ? inputBusqueda : this.strBuscar;
             this.intPagina = intPagina;
@@ -171,13 +169,16 @@ var app = new Vue({
             this.intTotalPaginas = objData.total_pages;
             this.getBotones();
         },
+
         getBotones:function(){
             this.arrBotones = [];
             for (let i = this.intInicioPagina; i < this.intTotalBotones; i++) {
                 this.arrBotones.push(i);
             }
         },
+
         save:async function(){
+            const app = this;
             if(app.objContrato.codigo == "" || app.objContrato.salario == "" || app.objContrato.salario <=0 || this.txtFechaFinal == "" ){
                 Swal.fire("Atención!","Los campos con (*) son obligatorios.","warning");
                 return false;
@@ -228,7 +229,9 @@ var app = new Vue({
                 }
             });
         },
+
         changeStatus:function(item){
+            const app = this;
             Swal.fire({
                 title:"¿Estás segur@ de cambiar el estado?",
                 text:"",
@@ -258,7 +261,9 @@ var app = new Vue({
             });
 
         },
+
         nextItem:function(type){
+            const app = this;
             let id = this.txtConsecutivo;
             let index = this.arrConsecutivos.findIndex(function(e){return e.id == id});
             if(type=="next" && app.arrConsecutivos[++index]){
@@ -268,6 +273,7 @@ var app = new Vue({
             }
            window.location.href=base_url+'/gestion-humana/procesos/nomina/incapacidades/ver/'+id;
         },
+
         setValue:function(event){
             const input = event.target.value;
             const numericValue = input.replace(/[^0-9,]/g, "");
@@ -279,10 +285,9 @@ var app = new Vue({
                 this.objContrato.salario = numericValue;
             }
         },
-        formatNum: function(valor){
-            return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
-        },
+
         recalDias: function(){
+            const app = this;
             this.txtDias = 0;
             this.txtTotal = 0;
             for (let i = 0; i < app.arrDetalle.length; i++) {
@@ -291,13 +296,16 @@ var app = new Vue({
                 const intValorDia = parseInt(e.valor_dia);
                 const intValorTotal = intDias*intValorDia;
                 e.dias = intDias;
+                e.valor_dia_formato = formatNumber(intValorDia);
                 e.valor_total = intValorTotal;
                 this.txtDias += intDias;
                 this.txtTotal += intValorTotal;
                 app.arrDetalle[i] = e;
             }
         },
+
         calcularDias: async function(){
+            const app = this;
             if(app.objContrato.codigo == ""){
                 this.txtFechaFinal = "";
                 Swal.fire("Atención!","Debe seleccionar el contrato laboral.","warning");
@@ -352,6 +360,7 @@ var app = new Vue({
                         "dias":0,
                         "porcentaje":porcentaje,
                         "valor_dia":0,
+                        "valor_dia_formato":"$0",
                         "valor_total":0
                     }
                     arrData.push(objMes);
@@ -366,12 +375,16 @@ var app = new Vue({
             this.arrDetalle = arrData;
             this.txtDias = totalDias;
             this.txtTotal = totalValor;
+            this.recalDias();
         },
+
         selectItem:function ({...data}){
             this.objContrato = data;
+            this.objContrato['salario_formato'] = formatNumber(this.objContrato.salario);
             this.arrDetalle = [];
             this.isModalContrato = false;
         },
+
         showTab:function(tab){
             let tabs = this.$refs.rTabs.children;
             let tabsContent = this.$refs.rTabsContent.children;
@@ -382,5 +395,20 @@ var app = new Vue({
             tabs[tab-1].classList.add("active");
             tabsContent[tab-1].classList.add("active")
         },
+
+        formatInputNumber(data,conFormato, sinFormato) {
+            data[conFormato] = formatNumber(cleanFormatNumber(data[conFormato]));
+            data[sinFormato] = cleanFormatNumber(data[conFormato]);
+            this.recalDias();
+        },
+
+        view(id){
+            window.location.href=base_url+"/gestion-humana/procesos/nomina/incapacidades/ver/"+id
+        }
     },
-})
+}
+
+const App = Vue.createApp(app);
+App.config.globalProperties.$formatNumber = formatNumber;
+App.config.globalProperties.$cleanFormatNumber = cleanFormatNumber;
+App.mount("#myapp");

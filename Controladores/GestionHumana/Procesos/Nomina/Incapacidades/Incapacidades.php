@@ -20,7 +20,7 @@
                 $data['titulo_pagina'] = "Incapacidades";
                 $data['nombre_tipo_pagina'] = "Buscar";
                 $data['tipo_pagina'] = 3;
-                $data['modulo'] = "hum";
+                $data['vue'] = 1;
                 $data['js'] = "/GestionHumana/Procesos/Nomina/incapacidades.js";
                 $this->view->getView($this,"incapacidades-buscar",$data);
             }else{
@@ -41,7 +41,7 @@
                 $data['titulo_pagina'] = "Incapacidades";
                 $data['nombre_tipo_pagina'] = "Crear";
                 $data['tipo_pagina'] = 1;
-                $data['modulo'] = "hum";
+                $data['vue'] = 1;
                 $data['js'] = "/GestionHumana/Procesos/Nomina/incapacidades.js";
                 $this->view->getView($this,"incapacidades-crear",$data);
             }else{
@@ -65,7 +65,7 @@
                 $data['titulo_pagina'] = "Incapacidades";
                 $data['nombre_tipo_pagina'] = "Ver";
                 $data['tipo_pagina'] = 2;
-                $data['modulo'] = "hum";
+                $data['vue'] = 1;
                 $data['js'] = "/GestionHumana/Procesos/Nomina/incapacidades.js";
                 $this->view->getView($this,"incapacidades-ver",$data);
             }else{
