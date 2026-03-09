@@ -55,13 +55,13 @@
 				<?php
 					$crit1="";
 					if ($_POST['nombre']!=""){$crit1="AND concat_ws(' ', cuenta, nombre) LIKE '%$_POST[nombre]%'";}
-					$sqlr="SELECT * FROM (SELECT cn1.cuenta,cn1.nombre,cn1.naturaleza,cn1.centrocosto,cn1.tercero,cn1.tipo,cn1.estado FROM cuentasnicsp AS cn1 INNER JOIN cuentasnicsp AS cn2 ON cn2.tipo='Auxiliar' AND (cn1.cuenta LIKE '5108%' OR cn1.cuenta LIKE '5111%' OR cn1.cuenta LIKE '7504%') AND cn2.cuenta LIKE CONCAT( cn1.cuenta, '%' ) WHERE cn1.tipo='Mayor' GROUP BY cn1.cuenta UNION SELECT cuenta,nombre,naturaleza,centrocosto,tercero,tipo,estado FROM cuentasnicsp WHERE tipo='Auxiliar' AND (cuenta LIKE '5108%' OR cuenta LIKE '5111%'  OR cuenta LIKE '7504%')) AS tabla $cond ORDER BY 1";
+					$sqlr="SELECT * FROM (SELECT cn1.cuenta,cn1.nombre,cn1.naturaleza,cn1.centrocosto,cn1.tercero,cn1.tipo,cn1.estado FROM cuentasnicsp AS cn1 INNER JOIN cuentasnicsp AS cn2 ON cn2.tipo='Auxiliar' AND (cn1.cuenta LIKE '5108%' OR cn1.cuenta LIKE '5111%' OR cn1.cuenta LIKE '7504%' OR cn1.cuenta LIKE '7502%') AND cn2.cuenta LIKE CONCAT( cn1.cuenta, '%' ) WHERE cn1.tipo='Mayor' GROUP BY cn1.cuenta UNION SELECT cuenta,nombre,naturaleza,centrocosto,tercero,tipo,estado FROM cuentasnicsp WHERE tipo='Auxiliar' AND (cuenta LIKE '5108%' OR cuenta LIKE '5111%'  OR cuenta LIKE '7504%' OR cuenta LIKE '7502%')) AS tabla $cond ORDER BY 1";
 					$resp = mysqli_query($linkbd,$sqlr);		
 					$_POST['numtop']=mysqli_num_rows($resp);
 					$nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);
 					$cond2="";
 					if ($_POST['numres']!="-1"){$cond2="LIMIT $_POST[numpos], $_POST[numres]";}
-					$sqlr="SELECT * FROM (SELECT cn1.cuenta,cn1.nombre,cn1.naturaleza,cn1.centrocosto,cn1.tercero,cn1.tipo,cn1.estado FROM cuentasnicsp AS cn1 INNER JOIN cuentasnicsp AS cn2 ON cn2.tipo='Auxiliar' AND (cn1.cuenta LIKE '5108%' OR cn1.cuenta LIKE '5111%'  OR cn1.cuenta LIKE '7504%') AND cn2.cuenta LIKE CONCAT( cn1.cuenta, '%' ) WHERE cn1.tipo='Mayor' GROUP BY cn1.cuenta UNION SELECT cuenta,nombre,naturaleza,centrocosto,tercero,tipo,estado FROM cuentasnicsp WHERE tipo='Auxiliar' AND (cuenta LIKE '5108%' OR cuenta LIKE '5111%'  OR cuenta LIKE '7504%')) AS tabla $cond ORDER BY 1";
+					$sqlr="SELECT * FROM (SELECT cn1.cuenta,cn1.nombre,cn1.naturaleza,cn1.centrocosto,cn1.tercero,cn1.tipo,cn1.estado FROM cuentasnicsp AS cn1 INNER JOIN cuentasnicsp AS cn2 ON cn2.tipo='Auxiliar' AND (cn1.cuenta LIKE '5108%' OR cn1.cuenta LIKE '5111%'  OR cn1.cuenta LIKE '7504%' OR cn1.cuenta LIKE '7502%') AND cn2.cuenta LIKE CONCAT( cn1.cuenta, '%' ) WHERE cn1.tipo='Mayor' GROUP BY cn1.cuenta UNION SELECT cuenta,nombre,naturaleza,centrocosto,tercero,tipo,estado FROM cuentasnicsp WHERE tipo='Auxiliar' AND (cuenta LIKE '5108%' OR cuenta LIKE '5111%'  OR cuenta LIKE '7504%' OR cuenta LIKE '7502%')) AS tabla $cond ORDER BY 1";
 					$resp = mysqli_query($linkbd,$sqlr);	
 					$co='saludo1a';
 					$co2='saludo2';	
