@@ -664,7 +664,7 @@
             LEFT JOIN terceros t ON cab.tercero = t.cedulanit
             WHERE cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' $strLiquidacion $strCodigo $tipoEgreso
             AND cab.tipo_mov = '201' AND cab.estado ='S' 
-            GROUP BY cab.id_aprob ORDER BY cab.id_aprob DESC $limit";
+            GROUP BY cab.id_aprob ORDER BY cab.id_aprob DESC";
 
         $request = $con->select_all($sql);
         $datos = [];
@@ -692,6 +692,7 @@
                     $datos[] = $det;
                 }
             }else{
+                $datos[] = $det;
                 $sql = "SELECT des.tipo_retencion,ret.modo_pago
                 FROM humnomina_aprobado cab
                 INNER JOIN humnomina_det_desc des  ON des.id_nom = cab.id_nom
@@ -727,24 +728,11 @@
                         $datos[] = $det;
                     }
                 }
-
-                /* INNER JOIN tesoegresosnomina eg ON cab.id_aprob = eg.id_orden
-                INNER JOIN tesoegresosnomina_det det ON eg.id_orden = det.id_orden AND det.estado = 'S' AND des.tercero = det.tercero */
             }
         }
 
         $request = $datos;
-        $totalRecords = count($request);
-
-        $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
-        $totalPages = $totalPages == 0 ? 1 : $totalPages;
-
-        $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));
-        if ($startPage + CANT_BTNS - 1 > $totalPages) {
-            $startPage = max(1, $totalPages - CANT_BTNS + 1);
-        }
-        $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
-        $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
+        $arrResponse = array("data"=>$request,"start_page"=>1,"limit_page"=>1,"total_pages"=>1);
         return $arrResponse;
     }
 

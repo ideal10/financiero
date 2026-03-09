@@ -10,7 +10,7 @@
     </div>
     <div class="form-control w-50">
         <label class="form-label">Salario básico <span class="text-danger fw-bolder">*</span>:</label>
-        <input type="text" :value="valorDato" @keyup="setValue(event);">
+        <input type="text" v-model="objContrato.salario_formato" disabled>
     </div>
     <div class="form-control w-25">
         <label class="form-label">No. Resolución</label>
@@ -77,14 +77,18 @@
                         </div>
                     </div>
                 </td>
-                <td class="text-right">{{formatMoney(data.valor_dia)}}</td>
-                <td class="text-right">{{formatMoney(data.valor_total)}}</td>
+                <td class="text-right">
+                    <div class="form-control">
+                        <input type="text" v-model="data.valor_dia_formato" @input="formatInputNumber(data,'valor_dia_formato','valor_dia')">
+                    </div>    
+                </td>
+                <td class="text-right">{{$formatNumber(data.valor_total)}}</td>
             </tr>
         </tbody>
         <tfoot>
             <tr class="bg-secondary fw-bold">
                 <td colspan="3" class="text-right">Total</td>
-                <td class="text-right">{{formatMoney(txtTotal)}}</td>
+                <td class="text-right">{{$formatNumber(txtTotal)}}</td>
             </tr>
         </tfoot>
     </table>

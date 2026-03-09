@@ -20,7 +20,7 @@
                 $data['titulo_pagina'] = "Vacaciones";
                 $data['nombre_tipo_pagina'] = "Buscar";
                 $data['tipo_pagina'] = 3;
-                $data['modulo'] = "hum";
+                $data['vue'] = 1;
                 $data['js'] = "/GestionHumana/Procesos/Nomina/vacaciones.js";
                 $this->view->getView($this,"vacaciones-buscar",$data);
             }else{
@@ -41,7 +41,7 @@
                 $data['titulo_pagina'] = "Vacaciones";
                 $data['nombre_tipo_pagina'] = "Crear";
                 $data['tipo_pagina'] = 1;
-                $data['modulo'] = "hum";
+                $data['vue'] = 1;
                 $data['js'] = "/GestionHumana/Procesos/Nomina/vacaciones.js";
                 $this->view->getView($this,"vacaciones-crear",$data);
             }else{
@@ -64,7 +64,7 @@
                 $data['titulo_pagina'] = "Vacaciones";
                 $data['nombre_tipo_pagina'] = "Ver";
                 $data['tipo_pagina'] = 2;
-                $data['modulo'] = "hum";
+                $data['vue'] = 1;
                 $data['js'] = "/GestionHumana/Procesos/Nomina/vacaciones.js";
                 $this->view->getView($this,"vacaciones-ver",$data);
             }else{

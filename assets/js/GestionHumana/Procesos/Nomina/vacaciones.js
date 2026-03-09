@@ -1,5 +1,5 @@
-var app = new Vue({
-    el:"#myapp",
+import { formatNumber,cleanFormatNumber } from "../../../utils/generales.js"
+const app = {
     data() {
         return {
             isLoading:false,
@@ -45,6 +45,7 @@ var app = new Vue({
             txtTotal:0,
         }
     },
+
     mounted() {
         const intPageVal = this.$refs.pageType.value;
         if(intPageVal == 2){
@@ -55,23 +56,9 @@ var app = new Vue({
             this.getData();
         }
     },
-    computed:{
-        valorDato:function() {
-            return this.formatMoney(this.objContrato.salario)
-        },
-    },
-    methods: {
-        formatMoney:function(valor){
-            valor = new String(valor);
-            // Separar la parte entera y decimal
-            const [integerPart, decimalPart] = valor.split(",");
 
-            // Formatear la parte entera
-            const formattedInteger = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
-            return decimalPart !== undefined
-            ? `$${formattedInteger},${decimalPart}`
-            : `$${formattedInteger}`;
-        },
+    methods: {
+
         getData:async function(){
             const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Vacaciones/Vacaciones/getData");
             const objData = await response.json();
@@ -80,6 +67,7 @@ var app = new Vue({
             this.txtResultadosContrato = objData.contratos.length;
             this.arrMeses = objData.meses;
         },
+
         search:function(type=""){
             let search = "";
             if(type == "modal_contrato")search = this.txtSearchContrato.toLowerCase();
@@ -94,6 +82,7 @@ var app = new Vue({
                 this.arrVacaciones = [];
             }
         },
+
         getEdit:async function(){
             const codigo = this.$refs.intConsecutivo.value;
             let formData = new FormData();
@@ -110,6 +99,7 @@ var app = new Vue({
                 this.txtResultadosContrato = objData.contratos.length;
                 this.arrMeses = objData.meses;
                 this.objContrato = data.contrato;
+                this.objContrato['salario_formato'] = formatNumber(this.objContrato.salario);
                 this.txtEstado = data.estado;
                 this.txtResolucion = data.num_resolucion;
                 this.selectMes = 1;
@@ -133,6 +123,7 @@ var app = new Vue({
                 window.location.href=base_url+'/gestion-humana/procesos/nomina/vacaciones/ver/'+objData.consecutivo;
             }
         },
+
         getSearch:async function(intPagina=1,tipoBusqueda="buscar",inputBusqueda = ""){
             let strBuscar = inputBusqueda != "" ? inputBusqueda : this.strBuscar;
             this.intPagina = intPagina;
@@ -154,13 +145,16 @@ var app = new Vue({
             this.intTotalPaginas = objData.total_pages;
             this.getBotones();
         },
+
         getBotones:function(){
             this.arrBotones = [];
             for (let i = this.intInicioPagina; i < this.intTotalBotones; i++) {
                 this.arrBotones.push(i);
             }
         },
+
         save:async function(){
+            const app = this;
             if(app.objContrato.codigo == "" || app.objContrato.salario == "" || app.objContrato.salario <=0 || this.txtFechaFinal == "" ){
                 Swal.fire("Atención!","Los campos con (*) son obligatorios.","warning");
                 return false;
@@ -208,7 +202,9 @@ var app = new Vue({
                 }
             });
         },
+
         changeStatus:function(item){
+            const app = this;
             Swal.fire({
                 title:"¿Estás segur@ de cambiar el estado?",
                 text:"",
@@ -238,7 +234,9 @@ var app = new Vue({
             });
 
         },
+
         nextItem:function(type){
+            const app = this;
             let id = this.txtConsecutivo;
             let index = this.arrConsecutivos.findIndex(function(e){return e.id == id});
             if(type=="next" && app.arrConsecutivos[++index]){
@@ -246,23 +244,11 @@ var app = new Vue({
             }else if(type=="prev" && app.arrConsecutivos[--index]){
                 id = this.arrConsecutivos[index--].id;
             }
-           window.location.href=base_url+'/gestion-humana/procesos/nomina/vacaciones/ver/'+id;
+            window.location.href=base_url+'/gestion-humana/procesos/nomina/vacaciones/ver/'+id;
         },
-        setValue:function(event){
-            const input = event.target.value;
-            const numericValue = input.replace(/[^0-9,]/g, "");
-            const parts = numericValue.split(",");
-            this.objContrato.salario = numericValue;
-            if (parts.length > 2) {
-                this.objContrato.salario = parts[0] + "," + parts[1];
-            } else {
-                this.objContrato.salario = numericValue;
-            }
-        },
-        formatNum: function(valor){
-            return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
-        },
+
         recalDias: function(){
+            const app = this;
             this.txtDias = 0;
             this.txtTotal = 0;
             for (let i = 0; i < app.arrVacaciones.length; i++) {
@@ -271,13 +257,16 @@ var app = new Vue({
                 const intValorDia = parseInt(e.valor_dia);
                 const intValorTotal = intDias*intValorDia;
                 e.dias = intDias;
+                e.valor_dia_formato = formatNumber(intValorDia);
                 e.valor_total = intValorTotal;
                 this.txtDias += intDias;
                 this.txtTotal += intValorTotal;
                 app.arrVacaciones[i] = e;
             }
         },
+
         calcularDias: function(){
+            const app = this;
             if(app.objContrato.codigo == ""){
                 this.txtFechaFinal = "";
                 Swal.fire("Atención!","Debe seleccionar el contrato laboral.","warning");
@@ -291,17 +280,12 @@ var app = new Vue({
             const [vigenciaFinal,mesFinal,diaFinal] = this.txtFechaFinal.split("-");
             const fechaInicial = new Date(vigenciaInicial,mesInicial-1,diaInicial);
             const fechaFinal = new Date(vigenciaFinal,mesFinal-1,diaFinal);
-            /*const responseFestivosInicial = await fetch("https://api-colombia.com/api/v1/Holiday/year/"+fechaInicial.getFullYear());
-            const responseFestivosFinal = await fetch("https://api-colombia.com/api/v1/Holiday/year/"+fechaFinal.getFullYear());
-            let festivosInicial = await responseFestivosInicial.json();
-            let festivosFinal = await responseFestivosFinal.json();
-            festivosInicial = festivosInicial.map(function(e){return new Date(e.date).toISOString().split("T")[0]});
-            festivosFinal = festivosFinal.map(function(e){return new Date(e.date).toISOString().split("T")[0]});*/
+
             while (fechaInicial <= fechaFinal) {
                 let mesActual = fechaInicial.getMonth()+1;
                 let vigencia = fechaInicial.getFullYear();
                 let objMes = arrData.find(function(e){return e.mes ===mesActual && e.vigencia == vigencia});
-                //let dateString = fechaInicial.toISOString().split("T")[0];
+
                 if(!objMes){
                     objMes = {
                         "mes":mesActual,
@@ -309,7 +293,8 @@ var app = new Vue({
                         "vigencia":vigencia,
                         "dias":0,
                         "valor_dia":0,
-                        "valor_total":0
+                        "valor_dia_formato":"$0",
+                        "valor_total":0,
                     }
                     arrData.push(objMes);
                 }
@@ -323,12 +308,16 @@ var app = new Vue({
             this.arrVacaciones = arrData;
             this.txtDias = totalDias;
             this.txtTotal = totalValor;
+            this.recalDias();
         },
+
         selectItem:function ({...data}){
             this.objContrato = data;
+            this.objContrato['salario_formato'] = formatNumber(this.objContrato.salario);
             this.arrVacaciones = [];
             this.isModalContrato = false;
         },
+
         showTab:function(tab){
             let tabs = this.$refs.rTabs.children;
             let tabsContent = this.$refs.rTabsContent.children;
@@ -339,5 +328,20 @@ var app = new Vue({
             tabs[tab-1].classList.add("active");
             tabsContent[tab-1].classList.add("active")
         },
+
+        formatInputNumber(data,conFormato, sinFormato) {
+            data[conFormato] = formatNumber(cleanFormatNumber(data[conFormato]));
+            data[sinFormato] = cleanFormatNumber(data[conFormato]);
+            this.recalDias();
+        },
+
+        view(id){
+            window.location.href=base_url+"/gestion-humana/procesos/nomina/vacaciones/ver/"+id
+        }
     },
-})
+}
+
+const App = Vue.createApp(app);
+App.config.globalProperties.$formatNumber = formatNumber;
+App.config.globalProperties.$cleanFormatNumber = cleanFormatNumber;
+App.mount("#myapp");
