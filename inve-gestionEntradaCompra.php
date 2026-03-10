@@ -300,7 +300,7 @@
                                             <td style="text-align:center">{{ formatNumero(producto.total)}}</td>
                                             <td style="text-align:center">{{producto.credito}}</td>
                                             <td style="text-align:center">{{producto.debito}}</td>
-                                            <td style="text-align:center;"><img src="imagenes/eliminar.png" width="40px" height="40px" @click="delProducto(producto)"></td>
+                                            <td style="text-align:center;"><img src="imagenes/eliminar.png" width="40px" height="40px" @click="delProducto(index)"></td>
                                         </tr>
                                         <tr>
                                             <td colspan="10" align="right">Total:</td>
