@@ -43,7 +43,6 @@
                 $data['titulo_pagina'] = "Adición";
                 $data['nombre_tipo_pagina'] = "Ver";
                 $data['tipo_pagina'] = 2;
-                $data['modulo'] = "ccpet";
                 $data['vue'] =true;
                 $data['js'] = "Presupuesto/Modificaciones/adicion.js";
                 $this->view->getView($this,"Presupuesto/Modificaciones/Adicion/adicion-ver",$data,true);
@@ -64,7 +63,6 @@
                 $data['titulo_pagina'] = "Adición";
                 $data['nombre_tipo_pagina'] = "Buscar";
                 $data['tipo_pagina'] = 3;
-                $data['modulo'] = "ccpet";
                 $data['vue'] =true;
                 $data['js'] = "Presupuesto/Modificaciones/adicion.js";
                 $this->view->getView($this,"Presupuesto/Modificaciones/Adicion/adicion-buscar",$data,true);
@@ -77,7 +75,6 @@
         public function getDatosIniciales(){
             if(!empty($_SESSION)){
                 $arrResponse = [
-                    "actos"=>$this->model->selectActosAdministrativos(),
                     "dependencias"=>getSeccionesPresupuestales("",getVigenciaActual()),
                     "vigencias"=>getVigenciasGasto(),
                     "areas"=>getAreasPlaneacion(),
@@ -85,6 +82,15 @@
                     "inversion"=>HelperPresupuesto::getParametroRubro('inversion')
                 ];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            }
+            die();
+        }
+
+        public function getActos(){
+            if($_POST){
+                $intTipo = intval($_POST['tipo']);
+                $request = $this->model->selectActosAdministrativos($intTipo);
+                echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }
             die();
         }

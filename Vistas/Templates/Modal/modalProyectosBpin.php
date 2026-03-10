@@ -10,14 +10,14 @@
                 <div class="d-flex">
                     <div class="w-75 d-flex">
                         <div class="form-control">
-                            <label class="form-label" for="">Sector:</label>
+                            <label class="form-label m-0" for="">Sector:</label>
                             <select v-model="selectSector" @change="selectPrograma='';selectProducto='';getSearch(1,'proyecto_bpin');">
                                 <option value="">Seleccione</option>
                                 <option :value="data.codigo" v-for="(data,index) in filterSectores" :key="index">{{data.codigo+"-"+data.nombre}}</option>
                             </select>
                         </div>
                         <div class="form-control">
-                            <label class="form-label" for="">Programa:</label>
+                            <label class="form-label m-0" for="">Programa:</label>
                             <select v-model="selectPrograma" @change="selectProducto='';getSearch(1,'proyecto_bpin')">
                                 <option value="">Seleccione</option>
                                 <option :value="data.codigo" v-for="(data,index) in filterProgramas" :key="index">{{data.codigo+"-"+data.nombre}}</option>

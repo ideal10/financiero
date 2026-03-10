@@ -638,6 +638,7 @@
             $filtros['fuente'] = isset($filtros['fuente']) ? " AND det.fuente = '$filtros[fuente]'" : ""; 
             $filtros['dependencia'] = isset($filtros['dependencia']) ? " AND det.seccion_presupuestal = '$filtros[dependencia]'" : ""; 
             $filtros['medio_pago'] = isset($filtros['medio_pago']) ? " AND det.medio_pago = '$filtros[medio_pago]'" : ""; 
+            $filtros['vigencia_gasto'] = isset($filtros['vigencia_gasto']) ? " AND det.vigencia_gasto = '$filtros[vigencia_gasto]'" : ""; 
             if($intPaginas != 0){
                 $limit = " LIMIT $intInicio,$intPaginas";
             }
@@ -658,7 +659,7 @@
             INNER JOIN ccpet_vigenciadelgasto vig ON vig.codigo = det.vigencia_gasto
             WHERE det.vigencia = $vigencia AND cab.tipo = 'C' 
             AND (cab.nombre LIKE '$strBuscar%' OR cab.codigo LIKE '$strBuscar%' OR det.fuente LIKE '$strBuscar%')
-            $filtros[cuenta] $filtros[fuente] $filtros[dependencia] $filtros[medio_pago] 
+            $filtros[cuenta] $filtros[fuente] $filtros[dependencia] $filtros[medio_pago] $filtros[vigencia_gasto] 
             GROUP BY det.cuenta,det.fuente,det.seccion_presupuestal,det.vigencia_gasto,det.medio_pago $limit";
 
             $sqlTotal = "SELECT count(*) as total
@@ -666,7 +667,7 @@
             INNER JOIN ccpetinicialgastosfun det ON det.cuenta = cab.codigo
             WHERE det.vigencia = $vigencia AND cab.tipo = 'C' 
             AND (cab.nombre LIKE '$strBuscar%' OR cab.codigo LIKE '$strBuscar%' OR det.fuente LIKE '$strBuscar%')
-            $filtros[cuenta] $filtros[fuente] $filtros[dependencia] $filtros[medio_pago]
+            $filtros[cuenta] $filtros[fuente] $filtros[dependencia] $filtros[medio_pago] $filtros[vigencia_gasto] 
             GROUP BY det.cuenta,det.fuente,det.seccion_presupuestal,det.vigencia_gasto,det.medio_pago";
 
             $request = $con->select_all($sql);
@@ -713,6 +714,7 @@
             $filtros['indicador'] = isset($filtros['indicador']) ? " AND cpp.indicador_producto = '$filtros[indicador]'" : ""; 
             $filtros['bpin'] = isset($filtros['bpin']) ? " AND cp.codigo = '$filtros[bpin]'" : ""; 
             $filtros['meta'] = isset($filtros['meta']) ? " AND cpp.metas = '$filtros[meta]'" : ""; 
+            $filtros['vigencia_gasto'] = isset($filtros['vigencia_gasto']) ? " AND cpp.vigencia_gasto = '$filtros[vigencia_gasto]'" : ""; 
 
             if($intPaginas != 0){
                 $limit = " LIMIT $intInicio,$intPaginas";
@@ -750,7 +752,7 @@
             INNER JOIN ccpet_vigenciadelgasto vig ON vig.codigo = cpp.vigencia_gasto
             WHERE cp.estado = 'S' AND (cp.codigo LIKE '$strBuscar%' OR cp.nombre LIKE '$strBuscar%' OR cpp.id_fuente LIKE '$strBuscar%') 
             AND cp.vigencia = $intVigencia $strSector $strPrograma $strProducto
-            $filtros[bpin] $filtros[fuente] $filtros[dependencia] $filtros[medio_pago] $filtros[indicador] $filtros[meta]
+            $filtros[bpin] $filtros[fuente] $filtros[dependencia] $filtros[medio_pago] $filtros[indicador] $filtros[meta] $filtros[vigencia_gasto]
             ORDER BY cpp.id DESC $limit";
 
             $sqlTotal = "SELECT DISTINCT count(*) as total
@@ -759,7 +761,7 @@
             INNER JOIN pptoseccion_presupuestal secp ON secp.id_seccion_presupuestal = cp.idunidadej
             WHERE cp.estado = 'S' AND (cp.codigo LIKE '$strBuscar%' OR cp.nombre LIKE '$strBuscar%' OR cpp.id_fuente LIKE '$strBuscar%') 
             AND cp.vigencia =$intVigencia $strSector $strPrograma $strProducto
-            $filtros[bpin] $filtros[fuente] $filtros[dependencia] $filtros[medio_pago] $filtros[indicador] $filtros[meta]";
+            $filtros[bpin] $filtros[fuente] $filtros[dependencia] $filtros[medio_pago] $filtros[indicador] $filtros[meta] $filtros[vigencia_gasto]";
 
             $request = $con->select_all($sql);
             foreach ($request as &$pro) {
