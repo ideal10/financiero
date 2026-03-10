@@ -434,6 +434,7 @@
             $arrBases = getBases();
             $arrBasesTemp = [];
             $arrDependencias = $arrFiltros['dependencias'];
+            $arrSecciones = $arrFiltros['secciones'];
             if(!empty($arrSecciones)){
                 foreach ($arrSecciones as $seccion) {
                     $base = array_values(array_filter($arrBases,function($e)use($seccion){ return $seccion == "'$e[codigo]'"; }))[0];
