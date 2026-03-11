@@ -710,7 +710,7 @@
 							</td> 
 							<td>
 								<input type="hidden" value="<?php echo $_POST['nretencion']?>" name="nretencion">
-								<input type="hidden" name="agregard" id="agregard" value="   Agregar   " onClick="agregardetalled()" >
+								<input type="button" name="agregard" id="agregard" value="   Agregar   " onClick="agregardetalled()" >
 								<input type="hidden" value="0" name="agregadetdes">
 							</td>  
 						</tr>	
