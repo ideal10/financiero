@@ -2,7 +2,7 @@
 
 class Migrator{
     /**
-     * @var string
+     * @var Mysql
      */
     private $con;
     /**
@@ -155,14 +155,14 @@ class Migrator{
     }
 
     private function createMigrationsTable(){
-    
-        $sql = "CREATE TABLE IF NOT EXISTS migrations (
-            id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-            migration VARCHAR(255) NOT NULL UNIQUE,
-            batch INT UNSIGNED NOT NULL
-        ) ENGINE=InnoDB";
-
-        $this->con->select($sql);
+        try {
+            $sql = "CREATE TABLE IF NOT EXISTS migrations (
+                id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+                migration VARCHAR(255) NOT NULL UNIQUE,
+                batch INT UNSIGNED NOT NULL
+            ) ENGINE=InnoDB";
+            $this->con->select($sql);
+        } catch (Exception $e) { }
     }
 
     /**
