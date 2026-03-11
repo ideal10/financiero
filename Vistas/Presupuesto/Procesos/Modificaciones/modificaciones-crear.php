@@ -19,7 +19,7 @@
         </div>
         <div class="form-control">
             <label class="form-label">Acto administrativo <span class="text-danger fw-bolder">*</span>:</label>
-            <select v-model="selectActo">
+            <select v-model="selectActo" @change="getDetalle()">
                 <option value="">Seleccione</option>
                 <option v-for="(data,index) in arrActos" :value="data.id">{{data.consecutivo+"-"+data.descripcion}}</option>
             </select>

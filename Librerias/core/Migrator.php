@@ -50,10 +50,11 @@ class Migrator{
                 $executed[] = $migrationName;
             }
             $this->con->commit();
-        } catch (Exception $e) {
+        } catch (\Throwable $e) {
             if($this->con->inTransaction()){
                 $this->con->rollBack();
             }
+            throw $e;exit;
         }
         return $executed;
     }
@@ -155,14 +156,14 @@ class Migrator{
     }
 
     private function createMigrationsTable(){
-        try {
-            $sql = "CREATE TABLE IF NOT EXISTS migrations (
-                id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-                migration VARCHAR(255) NOT NULL UNIQUE,
-                batch INT UNSIGNED NOT NULL
-            ) ENGINE=InnoDB";
-            $this->con->select($sql);
-        } catch (Exception $e) { }
+    
+        $sql = "CREATE TABLE IF NOT EXISTS migrations (
+            id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+            migration VARCHAR(255) NOT NULL UNIQUE,
+            batch INT UNSIGNED NOT NULL
+        ) ENGINE=InnoDB";
+        // Usamos update para ejecutar la sentencia DDL sin intentar hacer fetch de resultados.
+        $this->con->update($sql, []);
     }
 
     /**

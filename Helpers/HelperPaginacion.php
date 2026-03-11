@@ -566,6 +566,7 @@
             $limit ="";
             $filtros['cuenta'] = isset($filtros['cuenta']) ? " AND t1.codigo = '$filtros[cuenta]'" : "";
             $filtros['fuente'] = isset($filtros['fuente']) ? " AND t2.fuente = '$filtros[fuente]'" : ""; 
+            $filtros['vigencia_gasto'] = isset($filtros['vigencia_gasto']) ? " AND t2.vigencia_gasto = '$filtros[vigencia_gasto]'" : ""; 
             $intInicio = ($intPaginaNow-1)*$intPaginas;
             if($intPaginas != 0){
                 $limit = " LIMIT $intInicio,$intPaginas";
@@ -634,7 +635,7 @@
             $vigencia = getVigenciaActual();
             $limit ="";
             $intInicio = ($intPaginaNow-1)*$intPaginas;
-            $filtros['cuenta'] = isset($filtros['cuenta']) ? " AND cab.codigo = '$filtros[cuenta]'" : "";
+            $filtros['cuenta'] = isset($filtros['cuenta']) ? " AND (cab.codigo = '$filtros[cuenta]' OR det.cuenta = '$filtros[cuenta]')" : "";
             $filtros['fuente'] = isset($filtros['fuente']) ? " AND det.fuente = '$filtros[fuente]'" : ""; 
             $filtros['dependencia'] = isset($filtros['dependencia']) ? " AND det.seccion_presupuestal = '$filtros[dependencia]'" : ""; 
             $filtros['medio_pago'] = isset($filtros['medio_pago']) ? " AND det.medio_pago = '$filtros[medio_pago]'" : ""; 
@@ -644,31 +645,62 @@
             }
 
             $con = new Mysql();
-            $sql = "SELECT IF(cab.codigo_auxiliar IS NULL OR cab.codigo_auxiliar = '', cab.codigo, CONCAT(cab.codigo, '-', cab.codigo_auxiliar)) AS codigo,
+            $sql = "SELECT 
+            IF(cab.codigo_auxiliar IS NULL OR cab.codigo_auxiliar = '', cab.codigo, CONCAT(cab.codigo, '-', cab.codigo_auxiliar)) AS codigo,
             IF(cab.codigo_auxiliar IS NULL OR cab.codigo_auxiliar = '', cab.nombre, CONCAT(cab.nombre, '-', cab.nombre_auxiliar)) AS nombre,
             det.fuente,
-            det.seccion_presupuestal as dependencia,
-            secp.nombre as nombre_dependencia,
-            det.vigencia_gasto as vigencia,
-            vig.nombre as nombre_vigencia,
+            det.seccion_presupuestal AS dependencia,
+            secp.nombre AS nombre_dependencia,
+            det.vigencia_gasto AS vigencia,
+            vig.nombre AS nombre_vigencia,
             det.medio_pago,
-            det.vigencia as vigencia_cuenta 
-            FROM cuentasccpet cab 
-            INNER JOIN ccpetinicialgastosfun det ON det.cuenta = cab.codigo
-            INNER JOIN pptoseccion_presupuestal secp ON secp.id_seccion_presupuestal = det.seccion_presupuestal
-            INNER JOIN ccpet_vigenciadelgasto vig ON vig.codigo = det.vigencia_gasto
-            WHERE det.vigencia = $vigencia AND cab.tipo = 'C' 
+            det.vigencia AS vigencia_cuenta,
+            det.origen
+            FROM cuentasccpet cab
+            LEFT JOIN (
+                SELECT cuenta, fuente, seccion_presupuestal, vigencia_gasto, medio_pago, vigencia, 'inicial' AS origen
+                FROM ccpetinicialgastosfun
+                UNION ALL
+                SELECT cuenta, fuente, seccion_presupuestal, codigo_vigenciag as vigencia_gasto, medio_pago, vigencia, 'traslado' AS origen
+                FROM ccpet_traslados
+                UNION ALL
+                SELECT cuenta, fuente, seccion_presupuestal, codigo_vigenciag as vigencia_gasto, medio_pago, vigencia, 'adicion' AS origen
+                FROM ccpet_adiciones
+                UNION ALL
+                SELECT cuenta, fuente, seccion_presupuestal, codigo_vigenciag as vigencia_gasto, medio_pago, vigencia, 'reduccion' AS origen
+                FROM ccpet_reducciones
+            ) det ON det.cuenta = cab.codigo OR CONCAT(cab.codigo, '-', cab.codigo_auxiliar) = det.cuenta
+            LEFT JOIN pptoseccion_presupuestal secp ON secp.id_seccion_presupuestal = det.seccion_presupuestal
+            LEFT JOIN ccpet_vigenciadelgasto vig ON vig.codigo = det.vigencia_gasto
+            WHERE det.vigencia = $vigencia 
+            AND cab.tipo = 'C'
             AND (cab.nombre LIKE '$strBuscar%' OR cab.codigo LIKE '$strBuscar%' OR det.fuente LIKE '$strBuscar%')
-            $filtros[cuenta] $filtros[fuente] $filtros[dependencia] $filtros[medio_pago] $filtros[vigencia_gasto] 
-            GROUP BY det.cuenta,det.fuente,det.seccion_presupuestal,det.vigencia_gasto,det.medio_pago $limit";
+            $filtros[cuenta] $filtros[fuente] $filtros[dependencia] $filtros[medio_pago] $filtros[vigencia_gasto]
+            GROUP BY det.cuenta, det.fuente, det.seccion_presupuestal, det.vigencia_gasto, det.medio_pago
+            ORDER BY FIELD(det.origen, 'inicial','traslado','adicion','reduccion')
+            $limit";
 
-            $sqlTotal = "SELECT count(*) as total
-            FROM cuentasccpet cab 
-            INNER JOIN ccpetinicialgastosfun det ON det.cuenta = cab.codigo
-            WHERE det.vigencia = $vigencia AND cab.tipo = 'C' 
+            $sqlTotal = "SELECT COUNT(*) AS total
+            FROM cuentasccpet cab
+            LEFT JOIN (
+                SELECT cuenta, fuente, seccion_presupuestal, vigencia_gasto, medio_pago, vigencia, 'inicial' AS origen
+                FROM ccpetinicialgastosfun
+                UNION ALL
+                SELECT cuenta, fuente, seccion_presupuestal, codigo_vigenciag as vigencia_gasto, medio_pago, vigencia, 'traslado' AS origen
+                FROM ccpet_traslados
+                UNION ALL
+                SELECT cuenta, fuente, seccion_presupuestal, codigo_vigenciag as vigencia_gasto, medio_pago, vigencia, 'adicion' AS origen
+                FROM ccpet_adiciones
+                UNION ALL
+                SELECT cuenta, fuente, seccion_presupuestal, codigo_vigenciag as vigencia_gasto, medio_pago, vigencia, 'reduccion' AS origen
+                FROM ccpet_reducciones
+            ) det ON det.cuenta = cab.codigo OR CONCAT(cab.codigo, '-', cab.codigo_auxiliar) = det.cuenta
+            WHERE det.vigencia = $vigencia 
+            AND cab.tipo = 'C'
             AND (cab.nombre LIKE '$strBuscar%' OR cab.codigo LIKE '$strBuscar%' OR det.fuente LIKE '$strBuscar%')
-            $filtros[cuenta] $filtros[fuente] $filtros[dependencia] $filtros[medio_pago] $filtros[vigencia_gasto] 
-            GROUP BY det.cuenta,det.fuente,det.seccion_presupuestal,det.vigencia_gasto,det.medio_pago";
+            $filtros[cuenta] $filtros[fuente] $filtros[dependencia] $filtros[medio_pago] $filtros[vigencia_gasto]
+            GROUP BY det.cuenta, det.fuente, det.seccion_presupuestal, det.vigencia_gasto, det.medio_pago
+            ";
 
             $request = $con->select_all($sql);
             $totalRecords = $con->select($sqlTotal)['total'];
