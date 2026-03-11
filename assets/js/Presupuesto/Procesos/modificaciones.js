@@ -79,10 +79,8 @@ const app = {
         const intPageVal = this.$refs.pageType.value;
         if(intPageVal == 1){
             this.getData();
-        }else if(intPageVal == 2){
-            this.getEdit();
         }else{
-            this.getSearch(1,"buscar");
+            //this.getSearch(1,"buscar");
         }
     },
     methods: {
@@ -91,9 +89,24 @@ const app = {
             if(this.selectModificacion != ""){
                 const formData = new FormData();
                 formData.append("tipo",this.selectModificacion);
+                this.isLoading = true;
                 const response = await fetch(base_url+"/Presupuesto/Procesos/Modificaciones/getActos",{"method":"POST",body:formData});
                 const objData = await response.json();
+                this.isLoading = false;
                 this.arrActos = objData;
+            }
+        },
+
+        getDetalle:async function(){
+            if(this.selectActo != ""){
+                const formData = new FormData();
+                formData.append("acto",this.selectActo);
+                formData.append("tipo",this.selectModificacion);
+                this.isLoading = true;
+                const response = await fetch(base_url+"/Presupuesto/Procesos/Modificaciones/getActoDetalle",{"method":"POST",body:formData});
+                const objData = await response.json();
+                this.isLoading = false;
+                this.arrDetalle = objData;
             }
         },
 

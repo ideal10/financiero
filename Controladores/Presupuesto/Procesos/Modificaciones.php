@@ -29,43 +29,22 @@
             }
         } 
 
-        public function ver($params){
-            if(!empty($_SESSION)){
-                $id = intval($params);
-                $data['botones'] = [
-                    "nuevo" => ["mostrar"=>true,"url"=>URL."/presupuesto/procesos/modificaciones/adicion/crear"],
-                    "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
-                    "buscar" => ["mostrar"=>true,"url"=>URL."/presupuesto/procesos/modificaciones/adicion/buscar"],
-                    "ventana" => ["mostrar"=>true,"url"=>URL."/ccp-principal"],
-                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/presupuesto/modificaciones/adicion/ver/$id"],
-                    "atras" => ["mostrar"=>true,"url"=>URL."/presupuesto/procesos/modificaciones/adicion/buscar"],
-                ];
-                $data['titulo_pagina'] = "Adición";
-                $data['nombre_tipo_pagina'] = "Ver";
-                $data['tipo_pagina'] = 2;
-                $data['vue'] =true;
-                $data['js'] = "Presupuesto/Modificaciones/adicion.js";
-                $this->view->getView($this,"Presupuesto/Modificaciones/Adicion/adicion-ver",$data,true);
-            }else{
-                header("location: ".URL);
-                die();
-            }
-        } 
-
         public function buscar(){
             if(!empty($_SESSION)){
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=>true,"url"=>URL."/presupuesto/procesos/modificaciones/adicion/crear"],
-                    "buscar" => ["mostrar"=>true,"url"=>URL."/presupuesto/procesos/modificaciones/adicion/buscar"],
+                    "nuevo" => ["mostrar"=>true,"url"=>URL."/presupuesto/procesos/modificacion-programacion-presupuestal/crear"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/presupuesto/procesos/modificacion-programacion-presupuestal/buscar"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/ccp-principal"],
-                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/presupuesto/modificaciones/adicion/buscar"],
+                    "pdf" => ["mostrar"=>true],
+                    "excel" => ["mostrar"=>true],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/presupuesto/procesos/modificacion-programacion-presupuestal/buscar"],
                 ];
-                $data['titulo_pagina'] = "Adición";
+                $data['titulo_pagina'] = "Modificación a la programación presupuestal";
                 $data['nombre_tipo_pagina'] = "Buscar";
                 $data['tipo_pagina'] = 3;
                 $data['vue'] =true;
-                $data['js'] = "Presupuesto/Modificaciones/adicion.js";
-                $this->view->getView($this,"Presupuesto/Modificaciones/Adicion/adicion-buscar",$data,true);
+                $data['js'] = "Presupuesto/Procesos/modificaciones.js";
+                $this->view->getView($this,"Presupuesto/Procesos/Modificaciones/modificaciones-buscar",$data,true);
             }else{
                 header("location: ".URL);
                 die();
@@ -90,6 +69,16 @@
             if($_POST){
                 $intTipo = intval($_POST['tipo']);
                 $request = $this->model->selectActosAdministrativos($intTipo);
+                echo json_encode($request,JSON_UNESCAPED_UNICODE);
+            }
+            die();
+        }
+
+        public function getActoDetalle(){
+            if($_POST){
+                $intTipo = intval($_POST['tipo']);
+                $intActo = intval($_POST['acto']);
+                $request = $this->model->selectActoDetalle($intTipo,$intActo);
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -198,12 +187,13 @@
             }
 
             foreach ($arrDetalle as &$det) {
+                $det['errores'] = [];
                 $tipoCuenta = $det['tipo_cuenta'];
-                $saldo = $det['saldo'];
+                $saldo = doubleval($det['saldo']);
                 $ingreso = $det['ingreso']['valor'];
                 $gasto = $det['gasto']['valor'];
                 if($modificacion !=  1){
-                    if($tipoCuenta == "I" && $ingreso > $saldo || ($tipoCuenta == "G" || $tipoCuenta == "R") && $gasto > $saldo){
+                    if(($tipoCuenta == "I"  || $tipoCuenta == "C" ) && $ingreso > $saldo || ($tipoCuenta == "G" || $tipoCuenta == "R") && $gasto > $saldo){
                         $det['errores'][] = "El valor no puede ser mayor al saldo";
                         $arrErrores[] = "El valor no puede ser mayor al saldo";
                     }

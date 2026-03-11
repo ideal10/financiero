@@ -24,7 +24,7 @@
                     $valor = $det['tipo_cuenta'] == "G" ? $det['gasto']['valor'] : $det['ingreso']['valor'];
                     $sql = "INSERT INTO ccpet_adiciones(id_acuerdo,fecha,vigencia,tipo_cuenta,tipo_gasto,seccion_presupuestal,medio_pago,codigo_vigenciag,
                     bpim,programatico,cuenta,fuente,valor,estado,origen,clasificador,area,meta) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
-                    $request = $this->insert($sql,[
+                    $this->insert($sql,[
                         $acto,
                         $fecha,
                         $vigencia,
@@ -52,7 +52,7 @@
                     $valor = $det['tipo_cuenta'] == "G" ? $det['gasto']['valor'] : $det['ingreso']['valor'];
                     $sql = "INSERT INTO ccpet_reducciones(id_acuerdo,fecha,vigencia,tipo_cuenta,tipo_gasto,seccion_presupuestal,medio_pago,codigo_vigenciag,
                     bpim,programatico,cuenta,fuente,valor,estado,area,producto_servicio,meta) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
-                    $request = $this->insert($sql,[
+                    $this->insert($sql,[
                         $acto,
                         $fecha,
                         $vigencia,
@@ -78,7 +78,7 @@
                     $valor = $det['tipo_cuenta'] == "R" ? $det['gasto']['valor'] : $det['ingreso']['valor'];
                     $sql = "INSERT INTO ccpet_traslados(id_acuerdo,fecha,vigencia,tipo,tipo_gasto,seccion_presupuestal,medio_pago,codigo_vigenciag,
                     bpim,programatico,cuenta,fuente,valor,estado,area,producto_servicio,meta) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
-                    $request = $this->insert($sql,[
+                    $this->insert($sql,[
                         $acto,
                         $fecha,
                         $vigencia,
@@ -126,97 +126,118 @@
             FROM ccpetacuerdos 
             WHERE estado='S' AND vigencia = $vigencia AND tipo != 'I' $condicion ORDER BY id_acuerdo DESC";
             $request = $this->select_all($sql);
-            foreach ($request as &$cab) {
-                if($tipo == 1){
-                    $sql = "SELECT tipo_cuenta as tipo,
-                    seccion_presupuestal as dependencia,
-                    medio_pago,
-                    codigo_vigenciag as codigo_vigencia, 
-                    vigencia,
-                    bpim,
-                    programatico as indicador,
-                    cuenta,
-                    fuente,
-                    valor,
-                    meta
-                    FROM ccpet_adiciones WHERE id_acuerdo = $cab[id]";
-                }else if($tipo == 2){
-                    $sql = "SELECT tipo_cuenta as tipo,
-                    seccion_presupuestal as dependencia,
-                    medio_pago,
-                    codigo_vigenciag as codigo_vigencia, 
-                    vigencia,
-                    bpim,
-                    programatico as indicador,
-                    cuenta,
-                    fuente,
-                    valor,
-                    meta
-                    FROM ccpet_reducciones WHERE id_acuerdo = $cab[id]";
-                }else{
-                    $sql = "SELECT tipo,
-                    seccion_presupuestal as dependencia,
-                    medio_pago,
-                    codigo_vigenciag as codigo_vigencia, 
-                    vigencia,
-                    bpim,
-                    programatico as indicador,
-                    cuenta,
-                    fuente,
-                    valor,
-                    meta
-                    FROM ccpet_traslados WHERE id_acuerdo = $cab[id]";
-                }
-                $detalle = $this->select_all($sql);
-                foreach ($detalle as $cta) {
-                    if($cta['tipo'] == "R" || $cta['tipo']=="C" || $cta['tipo']=="G"){
-                        if($cta['bpim'] != ""){
-                            $rubro = HelperPaginacion::rubrosInversion(1,1,"","","","",[
-                                "cuenta"=>$cta['cuenta'],
-                                "fuente"=>$cta['fuente'],
-                                "dependencia"=>$cta['dependencia'],
-                                "medio_pago"=>$cta['medio_pago'],
-                                "indicador"=>$cta['indicador'],
-                                "bpin"=>$cta['bpim'],
-                                "meta"=>$cta['meta'],
-                            ])['data'][0];
-                        }else{
-                            $rubro = HelperPaginacion::rubrosGastos(1,1,"",[
-                                "cuenta"=>$cta['cuenta'],
-                                "fuente"=>$cta['fuente'],
-                                "dependencia"=>$cta['dependencia'],
-                                "medio_pago"=>$cta['medio_pago']
-                            ])['data'][0];
-                            dep($rubro);exit;
-                        }
-                    }else{
-                        $rubro = HelperPaginacion::rubrosIngresos(1,1,"",[
+            return $request;
+        }
+
+        public function selectActoDetalle($tipo,$acto){
+            if($tipo == 1){
+                $sql = "SELECT tipo_cuenta as tipo,
+                seccion_presupuestal as dependencia,
+                medio_pago,
+                codigo_vigenciag as codigo_vigencia, 
+                vigencia,
+                bpim,
+                programatico as indicador,
+                cuenta,
+                fuente,
+                sum(valor) as valor,
+                meta,
+                tipo_gasto
+                FROM ccpet_adiciones WHERE id_acuerdo = $acto
+                GROUP BY cuenta,fuente,seccion_presupuestal,codigo_vigenciag,medio_pago,bpim,programatico,meta,tipo_cuenta,tipo_gasto";
+            }else if($tipo == 2){
+                $sql = "SELECT tipo_cuenta as tipo,
+                seccion_presupuestal as dependencia,
+                medio_pago,
+                codigo_vigenciag as codigo_vigencia, 
+                vigencia,
+                bpim,
+                programatico as indicador,
+                cuenta,
+                fuente,
+                sum(valor) as valor,
+                meta,
+                tipo_gasto
+                FROM ccpet_reducciones WHERE id_acuerdo = $acto
+                GROUP BY cuenta,fuente,seccion_presupuestal,codigo_vigenciag,medio_pago,bpim,programatico,meta,tipo_cuenta,tipo_gasto";
+            }else{
+                $sql = "SELECT tipo,
+                seccion_presupuestal as dependencia,
+                medio_pago,
+                codigo_vigenciag as codigo_vigencia, 
+                vigencia,
+                bpim,
+                programatico as indicador,
+                cuenta,
+                fuente,
+                sum(valor) as valor,
+                meta,
+                tipo_gasto
+                FROM ccpet_traslados WHERE id_acuerdo = $acto
+                GROUP BY cuenta,fuente,seccion_presupuestal,codigo_vigenciag,medio_pago,bpim,programatico,meta,tipo,tipo_gasto";
+            }
+            $detalle = $this->select_all($sql);
+            foreach ($detalle as &$cta) {
+                if($cta['tipo'] == "R" || $cta['tipo']=="C" || $cta['tipo']=="G"){
+                    if($cta['bpim'] != ""){
+                        $rubro = HelperPaginacion::rubrosInversion(1,1,"","","","",[
                             "cuenta"=>$cta['cuenta'],
                             "fuente"=>$cta['fuente'],
+                            "dependencia"=>$cta['dependencia'],
+                            "medio_pago"=>$cta['medio_pago'],
+                            "indicador"=>$cta['indicador'],
+                            "bpin"=>$cta['bpim'],
+                            "meta"=>$cta['meta'],
+                            "vigencia_gasto"=>$cta['codigo_vigencia'],
+                        ])['data'][0];
+                    }else{
+                        $rubro = HelperPaginacion::rubrosGastos(1,1,"",[
+                            "cuenta"=>$cta['cuenta'],
+                            "fuente"=>$cta['fuente'],
+                            "dependencia"=>$cta['dependencia'],
+                            "medio_pago"=>$cta['medio_pago'],
+                            "vigencia_gasto"=>$cta['codigo_vigencia'],
                         ])['data'][0];
                     }
-                    /* $rubro = [
-                        "tipo_cuenta"=>this.selectModificacion != 3 ? this.selectTipoCuenta : this.selectTraslado,
-                        "tipo_gasto"=>this.selectTipoGasto,
-                        "dependencia"=>this.selectDependencia,
-                        "vigencia"=>this.selectVigenciaGasto,
-                        "medio_pago"=>this.selectMedioPago,
-                        "cuenta"=>this.objCuenta,
-                        "fuente"=>this.objFuente,
-                        "bpin"=>this.objProyecto.codigo,
-                        "nombre_bpin"=>this.objProyecto.nombre,
-                        "indicador"=>this.objProyecto.indicador,
-                        "nombre_indicador"=>this.objProyecto.nombre_indicador ? this.objProyecto.nombre_indicador : "",
-                        "meta"=>this.objProyecto.meta,
-                        "nombre_meta"=>this.objProyecto.nombre_meta ? this.objProyecto.nombre_meta : "",
-                        "nombre_vigencia"=>this.objCuenta.nombre_vigencia ? this.objCuenta.nombre_vigencia : this.objProyecto.nombre_vigencia,
-                        "nombre_dependencia"=>this.objCuenta.nombre_dependencia ? this.objCuenta.nombre_dependencia : this.objProyecto.nombre_seccion,
-                        "saldo"=>this.saldo, 
-                    ]; */
+                }else{
+                    $rubro = HelperPaginacion::rubrosIngresos(1,1,"",[
+                        "cuenta"=>$cta['cuenta'],
+                        "fuente"=>$cta['fuente'],
+                        "vigencia_gasto"=>$cta['codigo_vigencia'],
+                    ])['data'][0];
                 }
-                $cab['detalle'] = $detalle;
+
+                $ingreso = $cta['tipo'] == "C" || $cta['tipo'] == "I" ? $cta['valor'] : 0;
+                $gasto = $cta['tipo'] == "R" || $cta['tipo'] == "G" ? $cta['valor'] : 0;
+                $saldo = 0;
+                $valor = $ingreso > 0 ? $ingreso : $gasto;
+                if($valor >= $rubro['saldo']){
+                    $saldo = $valor; 
+                }
+                $rubro = [
+                    "tipo_gasto"=>$cta['tipo_gasto'],
+                    "tipo_cuenta"=>$cta['tipo'],
+                    "dependencia"=>$cta['dependencia'],
+                    "vigencia"=>$cta['codigo_vigencia'],
+                    "medio_pago"=>$cta['medio_pago'],
+                    "cuenta"=>["codigo"=>$cta['cuenta'],"nombre"=>$rubro['nombre']],
+                    "fuente"=>["codigo"=>$rubro['fuente'],"nombre"=>$rubro['nombre_fuente']],
+                    "bpin"=>$cta['bpim'],
+                    "nombre_bpin"=>$rubro['nombre'],
+                    "indicador"=>isset($rubro['indicador']) ? $rubro['indicador'] : "",
+                    "nombre_indicador"=>isset($rubro['indicador']) ? $rubro['nombre_indicador'] : "",
+                    "meta"=>isset($rubro['meta']) ? $rubro['meta'] : "",
+                    "nombre_meta"=>isset($rubro['nombre_meta']) ? $rubro['nombre_meta'] : "",
+                    "nombre_vigencia"=>$rubro['nombre_vigencia'],
+                    "nombre_dependencia"=>isset($rubro['nombre_dependencia']) ? $rubro['nombre_dependencia'] : $rubro['nombre_seccion'],
+                    "saldo"=>$saldo, 
+                    "ingreso"=>["valor"=>$ingreso,"valor_formato"=>formatNum($ingreso)],
+                    "gasto"=>["valor"=>$gasto,"valor_formato"=>formatNum($gasto)],
+                ];
+                $cta = $rubro;
             }
-            return $request;
+
+            return $detalle;
         }
     }
 ?>
