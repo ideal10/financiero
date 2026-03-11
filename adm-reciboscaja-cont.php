@@ -199,15 +199,17 @@
 
 								if($_POST['tiporec']!=""){$crit2=" AND T.tipo='$_POST[tiporec]' ";}
 								$crit3 = '';
+								$crit4 = '';
+								$crit5 = '';
 								$sqlrBase = "SELECT base FROM redglobal WHERE base = 'u657666394_alcaldiarosa'";
 								$respBase = mysqli_query($linkbd, $sqlrBase);
 								$rowBase = mysqli_fetch_row($respBase);
 								if($rowBase[0]=='u657666394_alcaldiarosa'){
-									//$crit3=" AND T.id_recibos != 1188 AND T.id_recibos != 1189 ";
-									//$crit3=" AND T.id_recibos != 2442 AND T.id_recibos != 2443 ";
-									$crit3=" AND T.id_recibos != 3208 AND T.id_recibos != 3209 ";
+									$crit3=" AND T.id_recibos != 1188 AND T.id_recibos != 1189 ";
+									$crit4=" AND T.id_recibos != 2442 AND T.id_recibos != 2443 ";
+									$crit5=" AND T.id_recibos != 3208 AND T.id_recibos != 3209 ";
 								}
-								$sqlr="select T.id_recibos, T.valor, T.estado,T.id_comp,T.descripcion from tesoreciboscaja T where  $queryDate $crit2 $crit3 group by T.id_recibos";
+								$sqlr="select T.id_recibos, T.valor, T.estado,T.id_comp,T.descripcion from tesoreciboscaja T where  $queryDate $crit2 $crit3 $crit4 $crit5 group by T.id_recibos";
 
 								$resp=mysqli_query($linkbd, $sqlr);
 								$arreglo=Array();
