@@ -8,9 +8,14 @@
 <div>
     <div class="d-flex mb-3">
         <div class="form-control">
-            <label class="form-label">Fecha <span class="text-danger fw-bolder">*</span>:</label>
-            <input type="date" v-model="strFecha">
-            <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.fecha" :key="index">{{data}}</li></ul>
+            <label class="form-label">Tipo de modificación <span class="text-danger fw-bolder">*</span>:</label>
+            <select v-model="selectModificacion" :disabled="arrDetalle.length > 0 ? '' : false" @change="getActos()">
+                <option value="">Seleccione</option>
+                <option value="1">Adición</option>
+                <option value="2">Reducción</option>
+                <option value="3">Traslado</option>
+            </select>
+            <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.modificacion" :key="index">{{data}}</li></ul>
         </div>
         <div class="form-control">
             <label class="form-label">Acto administrativo <span class="text-danger fw-bolder">*</span>:</label>
@@ -21,14 +26,8 @@
             <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.acto_id" :key="index">{{data}}</li></ul>
         </div>
         <div class="form-control">
-            <label class="form-label">Tipo de modificación <span class="text-danger fw-bolder">*</span>:</label>
-            <select v-model="selectModificacion" :disabled="arrDetalle.length > 0 ? '' : false">
-                <option value="">Seleccione</option>
-                <option value="1">Adición</option>
-                <option value="2">Reducción</option>
-                <option value="3">Traslado</option>
-            </select>
-            <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.modificacion" :key="index">{{data}}</li></ul>
+            <label class="form-label">Fecha <span class="text-danger fw-bolder">*</span>:</label>
+            <input type="text" :value="objActo.fecha_formato" disabled>
         </div>
         <div class="form-control" v-if="objActo.tipo == 'M' && selectModificacion == 1">
             <label class="form-label" for="">Adición:</label>

@@ -102,7 +102,16 @@
         }
         
 
-        public function selectActosAdministrativos(){
+        public function selectActosAdministrativos($tipo){
+            $condicion ="";
+            if($tipo == 1){
+                $condicion = " AND valoradicion  > 0";
+            }else if($tipo == 2){
+                $condicion = " AND valorreduccion  > 0";
+            }else if($tipo == 3){
+                $condicion = " AND valortraslado  > 0";
+            }
+
             $vigencia = getVigenciaActual();
             $sql = "SELECT id_acuerdo as id,
             consecutivo, 
@@ -111,12 +120,101 @@
             valorreduccion as reduccion,
             valortraslado as traslado,
             valorinicial as inicial,
-            tipo
+            tipo,
+            fecha,
+            DATE_FORMAT(fecha,'%d/%m/%Y') as fecha_formato
             FROM ccpetacuerdos 
-            WHERE estado='S' AND vigencia = $vigencia AND tipo != 'I' ORDER BY id_acuerdo DESC";
+            WHERE estado='S' AND vigencia = $vigencia AND tipo != 'I' $condicion ORDER BY id_acuerdo DESC";
             $request = $this->select_all($sql);
-            foreach ($variable as $key => $value) {
-                # code...
+            foreach ($request as &$cab) {
+                if($tipo == 1){
+                    $sql = "SELECT tipo_cuenta as tipo,
+                    seccion_presupuestal as dependencia,
+                    medio_pago,
+                    codigo_vigenciag as codigo_vigencia, 
+                    vigencia,
+                    bpim,
+                    programatico as indicador,
+                    cuenta,
+                    fuente,
+                    valor,
+                    meta
+                    FROM ccpet_adiciones WHERE id_acuerdo = $cab[id]";
+                }else if($tipo == 2){
+                    $sql = "SELECT tipo_cuenta as tipo,
+                    seccion_presupuestal as dependencia,
+                    medio_pago,
+                    codigo_vigenciag as codigo_vigencia, 
+                    vigencia,
+                    bpim,
+                    programatico as indicador,
+                    cuenta,
+                    fuente,
+                    valor,
+                    meta
+                    FROM ccpet_reducciones WHERE id_acuerdo = $cab[id]";
+                }else{
+                    $sql = "SELECT tipo,
+                    seccion_presupuestal as dependencia,
+                    medio_pago,
+                    codigo_vigenciag as codigo_vigencia, 
+                    vigencia,
+                    bpim,
+                    programatico as indicador,
+                    cuenta,
+                    fuente,
+                    valor,
+                    meta
+                    FROM ccpet_traslados WHERE id_acuerdo = $cab[id]";
+                }
+                $detalle = $this->select_all($sql);
+                foreach ($detalle as $cta) {
+                    if($cta['tipo'] == "R" || $cta['tipo']=="C" || $cta['tipo']=="G"){
+                        if($cta['bpim'] != ""){
+                            $rubro = HelperPaginacion::rubrosInversion(1,1,"","","","",[
+                                "cuenta"=>$cta['cuenta'],
+                                "fuente"=>$cta['fuente'],
+                                "dependencia"=>$cta['dependencia'],
+                                "medio_pago"=>$cta['medio_pago'],
+                                "indicador"=>$cta['indicador'],
+                                "bpin"=>$cta['bpim'],
+                                "meta"=>$cta['meta'],
+                            ])['data'][0];
+                        }else{
+                            $rubro = HelperPaginacion::rubrosGastos(1,1,"",[
+                                "cuenta"=>$cta['cuenta'],
+                                "fuente"=>$cta['fuente'],
+                                "dependencia"=>$cta['dependencia'],
+                                "medio_pago"=>$cta['medio_pago']
+                            ])['data'][0];
+                            dep($rubro);exit;
+                        }
+                    }else{
+                        $rubro = HelperPaginacion::rubrosIngresos(1,1,"",[
+                            "cuenta"=>$cta['cuenta'],
+                            "fuente"=>$cta['fuente'],
+                        ])['data'][0];
+                    }
+                    /* $rubro = [
+                        "tipo_cuenta"=>this.selectModificacion != 3 ? this.selectTipoCuenta : this.selectTraslado,
+                        "tipo_gasto"=>this.selectTipoGasto,
+                        "dependencia"=>this.selectDependencia,
+                        "vigencia"=>this.selectVigenciaGasto,
+                        "medio_pago"=>this.selectMedioPago,
+                        "cuenta"=>this.objCuenta,
+                        "fuente"=>this.objFuente,
+                        "bpin"=>this.objProyecto.codigo,
+                        "nombre_bpin"=>this.objProyecto.nombre,
+                        "indicador"=>this.objProyecto.indicador,
+                        "nombre_indicador"=>this.objProyecto.nombre_indicador ? this.objProyecto.nombre_indicador : "",
+                        "meta"=>this.objProyecto.meta,
+                        "nombre_meta"=>this.objProyecto.nombre_meta ? this.objProyecto.nombre_meta : "",
+                        "nombre_vigencia"=>this.objCuenta.nombre_vigencia ? this.objCuenta.nombre_vigencia : this.objProyecto.nombre_vigencia,
+                        "nombre_dependencia"=>this.objCuenta.nombre_dependencia ? this.objCuenta.nombre_dependencia : this.objProyecto.nombre_seccion,
+                        "saldo"=>this.saldo, 
+                    ]; */
+                }
+                $cab['detalle'] = $detalle;
             }
             return $request;
         }

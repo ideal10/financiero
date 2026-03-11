@@ -159,7 +159,8 @@
                                 <th>Unidad</th>
                                 <th>Bodega</th>
                                 <th>Valor unitario</th>
-                                <th>Cantidad</th>
+                                <th>Cantidad salida</th>
+                                <th>Cantidad disponible</th>
                                 <th>Valor subtotal</th>
                                 <th>Opción</th>
                             </tr>
@@ -171,7 +172,18 @@
                                 <td>{{ item.unidad }}</td>
                                 <td>{{ item.nombreBodega }}</td>
                                 <td>{{ viewFormatNumber(item.valorUnitario) }}</td>
-                                <td>{{ item.cantidad }}</td>
+                                <td>
+                                    <div class="form-control">
+                                        <input
+                                            type="number"
+                                            class="text-center"
+                                            v-model.number="item.cantidad"
+                                            min="0"
+                                            @change="updateItem(index)"
+                                        >
+                                    </div>
+                                </td>
+                                <td>{{ item.cantidadDisponible }}</td>
                                 <td>{{ viewFormatNumber(item.valorSubTotal) }}</td>
                                 <td>
                                     <div class="d-flex justify-center">
@@ -182,7 +194,7 @@
                         </tbody>
                         <tfoot>
                             <tr class="bg-secondary fw-bold text-right">
-                                <td colspan="6">Total</td>
+                                <td colspan="7">Total</td>
                                 <td>{{ viewFormatNumber(floatTotalItems) }}</td>
                             </tr>
                         </tfoot>

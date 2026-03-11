@@ -87,10 +87,19 @@ const app = {
     },
     methods: {
 
+        getActos:async function(){
+            if(this.selectModificacion != ""){
+                const formData = new FormData();
+                formData.append("tipo",this.selectModificacion);
+                const response = await fetch(base_url+"/Presupuesto/Procesos/Modificaciones/getActos",{"method":"POST",body:formData});
+                const objData = await response.json();
+                this.arrActos = objData;
+            }
+        },
+
         getData:async function(){
             const response = await fetch(base_url+"/Presupuesto/Procesos/Modificaciones/getDatosIniciales");
             const objData = await response.json();
-            this.arrActos = objData.actos;
             this.arrDependencias = objData.dependencias;
             this.arrVigencias = objData.vigencias;
             this.arrAreas = objData.areas;
@@ -356,7 +365,7 @@ const app = {
             if(data.length > 0){
                 data = data[0];
             }else{
-                data = {tipo:"",inicial:0,adicion:0,reduccion:0,traslado:0};
+                data = {tipo:"",inicial:0,adicion:0,reduccion:0,traslado:0,fecha:"",fecha_formato:""};
             }
             return data;
         },
