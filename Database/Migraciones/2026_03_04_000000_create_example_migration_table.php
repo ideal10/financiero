@@ -8,11 +8,11 @@ return new class($con) extends Migration {
             created_at TIMESTAMP NULL DEFAULT NULL,
             updated_at TIMESTAMP NULL DEFAULT NULL
         ) ENGINE=InnoDB";
-        $this->con->select($sql);
+        $this->con->update($sql,[]);
     }
 
     public function down(){
-        $this->con->select("DROP TABLE IF EXISTS example_table");
+        $this->con->update("DROP TABLE IF EXISTS example_table",[]);
     }
 };
 ?>

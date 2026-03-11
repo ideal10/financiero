@@ -8,11 +8,11 @@ return new class($con) extends Migration {
         modulo_id int(11) NOT NULL,
         estado tinyint(4) NOT NULL DEFAULT 1,
         fecha date NOT NULL)";
-        $this->con->select($sql);
+        $this->con->update($sql,[]);
     }
 
     public function down(){
-        $this->con->select("DROP TABLE IF EXISTS adm_firma");
+        $this->con->update("DROP TABLE IF EXISTS adm_firma",[]);
     }
 };
 ?>
