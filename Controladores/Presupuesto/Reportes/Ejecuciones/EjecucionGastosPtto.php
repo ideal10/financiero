@@ -295,7 +295,7 @@
                     ';
                     $detalles = $dependencia['detalle'];
                     foreach ($detalles as $detalle) {
-                        $estilosTipo = $detalle['tipo'] =="C" ? "bg-white cursor-pointer" : "bg-gray";
+                        $estilosTipo = $detalle['tipo'] =="C" ? "bg-white cursor-pointer" : "bg-gray color-black";
                         $rubro = "";
                         $nombre = $detalle['nombre'];
                         $fuente ="";
