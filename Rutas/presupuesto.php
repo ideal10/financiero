@@ -25,7 +25,8 @@
     //Modificaciones
     $router->setRoute("presupuesto/procesos/modificacion-programacion-presupuestal/crear/","Presupuesto/Procesos/Modificaciones/crear");
     $router->setRoute("presupuesto/procesos/modificacion-programacion-presupuestal/buscar/","Presupuesto/Procesos/Modificaciones/buscar");
-    $router->setRoute("presupuesto/procesos/modificacion-programacion-presupuestal/ver/","Presupuesto/Procesos/Modificaciones/ver");
+    $router->setRoute("presupuesto/procesos/modificacion-programacion-presupuestal/pdf/","Presupuesto/Procesos/Modificaciones/pdf");
+    $router->setRoute("presupuesto/procesos/modificacion-programacion-presupuestal/excel/","Presupuesto/Procesos/Modificaciones/excel");
 
     /* Herramientas */
 

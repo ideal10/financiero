@@ -435,7 +435,7 @@
                     $meta = " - Meta: $meta";
                 }
             }else{
-                $sql = "SELECT nombre FROM cuentasccpet WHERE version = $version AND codigo = '$data[cuenta]'";
+                $sql = "SELECT nombre FROM cuentasccpet WHERE version = $version AND codigo = '$data[cuenta]' OR concat(codigo,'-',codigo_auxiliar) = '$data[cuenta]'";
                 $nombre = $con->select($sql)['nombre'];
             }
 

@@ -17,6 +17,10 @@ export function formatNumber(valor){
     : `$${formattedInteger}`;
 }
 
+export function openWindow(url){
+    mypop=window.open(url,'',''); mypop.focus();
+}
+
 export function cleanFormatNumber(valor){
     valor = valor.replace(/[^0-9.]/g, "");
     return valor;

@@ -80,6 +80,11 @@
                     "nombre"=>"Aprobar nomina",
                     "modulo"=>2
                 ],
+                [
+                    "id"=>4,
+                    "nombre"=>"Modificación a la programación presupuestal",
+                    "modulo"=>11
+                ],
             ]);
             $nav = new Navegacion(new Mysql());
             $nav->update();

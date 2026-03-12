@@ -5,6 +5,8 @@
     getModal("Presupuesto/modalRubroGastos");
     getModal("modalProyectosBpin");
 ?>
+<input type="hidden" ref="modificacion" value = "<?= $data['modificacion'] ?>">
+<input type="hidden" ref="acto" value = "<?= $data['acto'] ?>">
 <div>
     <div class="d-flex mb-3">
         <div class="form-control">

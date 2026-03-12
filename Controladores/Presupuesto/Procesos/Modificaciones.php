@@ -9,8 +9,12 @@
             }
         }
 
-        public function crear(){
+        public function crear($params){
             if(!empty($_SESSION)){
+                $modificacion ="";
+                $acto ="";
+                if(!empty($params))list($modificacion,$acto) = explode(",",$params);
+                
                 $data['botones'] = [
                     "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/presupuesto/procesos/modificacion-programacion-presupuestal/buscar"],
@@ -21,6 +25,8 @@
                 $data['nombre_tipo_pagina'] = "Crear";
                 $data['tipo_pagina'] = 1;
                 $data['vue'] =true;
+                $data['modificacion'] = $modificacion;
+                $data['acto'] = $acto;
                 $data['js'] = "Presupuesto/Procesos/modificaciones.js";
                 $this->view->getView($this,"Presupuesto/Procesos/Modificaciones/modificaciones-crear",$data,true);
             }else{
@@ -33,10 +39,9 @@
             if(!empty($_SESSION)){
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>true,"url"=>URL."/presupuesto/procesos/modificacion-programacion-presupuestal/crear"],
-                    "buscar" => ["mostrar"=>true,"url"=>URL."/presupuesto/procesos/modificacion-programacion-presupuestal/buscar"],
                     "ventana" => ["mostrar"=>true,"url"=>URL."/ccp-principal"],
-                    "pdf" => ["mostrar"=>true],
-                    "excel" => ["mostrar"=>true],
+                    "pdf" => ["mostrar"=>true,"evento"=>"@click","funcion"=>"exportData(1)"],
+                    "excel" => ["mostrar"=>true,"evento"=>"@click","funcion"=>"exportData(2)"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/presupuesto/procesos/modificacion-programacion-presupuestal/buscar"],
                 ];
                 $data['titulo_pagina'] = "Modificación a la programación presupuestal";
@@ -49,6 +54,35 @@
                 header("location: ".URL);
                 die();
             }
+        }
+
+        public function pdf($params){
+           if(checkPermiso("r","planeacion/procesos/certificado-proyecto/buscar")){
+                list($modificacion,$acto) = explode(",",$params);
+                $request = $this->model->selectActoDetalle($modificacion,$acto);
+                if(!empty($request)){
+                    if($modificacion == 1){
+                        $data['titulo_pagina'] = "CERTIFICADO DE ADICIÓN PRESUPUESTAL";
+                        $data['nombre_archivo'] ="certificado_adicion_presupuestal_".rand()*1000;
+                    }else if($modificacion == 2){
+                        $data['titulo_pagina'] = "CERTIFICADO DE REDUCCIÓN PRESUPUESTAL";
+                        $data['nombre_archivo'] ="certificado_reducción_presupuestal_".rand()*1000;
+                    }else{
+                        $data['titulo_pagina'] = "CERTIFICADO DE TRASLADO PRESUPUESTAL";
+                        $data['nombre_archivo'] ="certificado_traslado_presupuestal_".rand()*1000;
+                    }
+
+                    $data['modulo'] = "PRESUPUESTO";
+                    $data['data'] = $request;
+                    $this->view->getView($this,"Presupuesto/Procesos/Modificaciones/modificaciones-pdf",$data,true);
+                }else{
+                    header("location: ".URL);
+                    die();
+                }
+            }else{
+                header("location: ".URL);
+                die();
+            } 
         }
 
         public function getDatosIniciales(){
@@ -78,7 +112,7 @@
             if($_POST){
                 $intTipo = intval($_POST['tipo']);
                 $intActo = intval($_POST['acto']);
-                $request = $this->model->selectActoDetalle($intTipo,$intActo);
+                $request = $this->model->selectActoDetalle($intTipo,$intActo)['detalle'];
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }
             die();

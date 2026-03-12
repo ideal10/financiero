@@ -130,6 +130,20 @@
         }
 
         public function selectActoDetalle($tipo,$acto){
+            $sql = "SELECT id_acuerdo as id,
+            consecutivo, 
+            numero_acuerdo as descripcion,
+            valoradicion as adicion,
+            valorreduccion as reduccion,
+            valortraslado as traslado,
+            valorinicial as inicial,
+            tipo,
+            fecha,
+            DATE_FORMAT(fecha,'%d/%m/%Y') as fecha_formato
+            FROM ccpetacuerdos 
+            WHERE id_acuerdo =  $acto ORDER BY id_acuerdo DESC";
+            $request = $this->select($sql);
+
             if($tipo == 1){
                 $sql = "SELECT tipo_cuenta as tipo,
                 seccion_presupuestal as dependencia,
@@ -190,6 +204,10 @@
                             "meta"=>$cta['meta'],
                             "vigencia_gasto"=>$cta['codigo_vigencia'],
                         ])['data'][0];
+                        $rubro['subprograma'] = HelperPresupuesto::getSubprograma(substr($cta['indicador'],0,4))['partes'];
+                        $rubro['indicador_codigo'] = $cta['indicador'];
+						$rubro['indicador'] = HelperPresupuesto::getIndicador($cta['indicador'])['partes'];
+						$parametrosRubro = HelperPresupuesto::getParametroRubro('inversion');
                     }else{
                         $rubro = HelperPaginacion::rubrosGastos(1,1,"",[
                             "cuenta"=>$cta['cuenta'],
@@ -198,14 +216,26 @@
                             "medio_pago"=>$cta['medio_pago'],
                             "vigencia_gasto"=>$cta['codigo_vigencia'],
                         ])['data'][0];
+                        $parametrosRubro = HelperPresupuesto::getParametroRubro('funcionamiento');
                     }
+                    $rubro['cuenta'] = $rubro['codigo'];
+                    $rubro['bpim'] = $cta['bpim'];
+                    $rubro['rubro'] = HelperPresupuesto::getRubro($parametrosRubro,$rubro);
+                    $rubro['indicador'] = $rubro['indicador_codigo'];
+                    $rubro['nombre_rubro'] = HelperPresupuesto::getNombreRubro($rubro);
+                    $codigoRubro = $rubro['rubro'];
+                    $nombreRubro = $rubro['nombre_rubro'];
                 }else{
                     $rubro = HelperPaginacion::rubrosIngresos(1,1,"",[
                         "cuenta"=>$cta['cuenta'],
                         "fuente"=>$cta['fuente'],
                         "vigencia_gasto"=>$cta['codigo_vigencia'],
                     ])['data'][0];
+                    
+                    $codigoRubro = $rubro['codigo']."-".$rubro['fuente'];
+                    $nombreRubro = $rubro['nombre']."-".$rubro['nombre_fuente'];
                 }
+                
 
                 $ingreso = $cta['tipo'] == "C" || $cta['tipo'] == "I" ? $cta['valor'] : 0;
                 $gasto = $cta['tipo'] == "R" || $cta['tipo'] == "G" ? $cta['valor'] : 0;
@@ -220,10 +250,10 @@
                     "dependencia"=>$cta['dependencia'],
                     "vigencia"=>$cta['codigo_vigencia'],
                     "medio_pago"=>$cta['medio_pago'],
-                    "cuenta"=>["codigo"=>$cta['cuenta'],"nombre"=>$rubro['nombre']],
+                    "cuenta"=>["codigo"=>$cta['cuenta'],"nombre"=>$cta['cuenta'] != "" ? $rubro['nombre'] : ""],
                     "fuente"=>["codigo"=>$rubro['fuente'],"nombre"=>$rubro['nombre_fuente']],
                     "bpin"=>$cta['bpim'],
-                    "nombre_bpin"=>$rubro['nombre'],
+                    "nombre_bpin"=>$cta['bpim'] != "" ? $rubro['nombre'] : "",
                     "indicador"=>isset($rubro['indicador']) ? $rubro['indicador'] : "",
                     "nombre_indicador"=>isset($rubro['indicador']) ? $rubro['nombre_indicador'] : "",
                     "meta"=>isset($rubro['meta']) ? $rubro['meta'] : "",
@@ -233,11 +263,14 @@
                     "saldo"=>$saldo, 
                     "ingreso"=>["valor"=>$ingreso,"valor_formato"=>formatNum($ingreso)],
                     "gasto"=>["valor"=>$gasto,"valor_formato"=>formatNum($gasto)],
+                    "rubro"=>$codigoRubro,
+                    "nombre_rubro"=>$nombreRubro
                 ];
                 $cta = $rubro;
             }
 
-            return $detalle;
+            $request['detalle'] = $detalle;
+            return $request;
         }
     }
 ?>

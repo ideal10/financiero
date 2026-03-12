@@ -1,5 +1,5 @@
 import Button from "../../Components/button.js";
-import { formatNumber,cleanFormatNumber } from "../../utils/generales.js";
+import { formatNumber,cleanFormatNumber,openWindow } from "../../utils/generales.js";
 const app = {
     components:{
         "app-button":Button
@@ -75,13 +75,22 @@ const app = {
         }
     },
 
-    mounted() {
+    async mounted() {
         const intPageVal = this.$refs.pageType.value;
+        const modificacion = this.$refs.modificacion.value;
+        const acto = this.$refs.acto.value;
         if(intPageVal == 1){
             this.getData();
-        }else{
-            //this.getSearch(1,"buscar");
         }
+
+        if(acto != ""){
+            this.selectModificacion = modificacion;
+            this.selectActo = acto;
+
+            await this.getActos();
+            await this.getDetalle();
+        }
+        
     },
     methods: {
 
@@ -364,6 +373,18 @@ const app = {
 
         delItem:function(index){
             this.arrDetalle.splice(index,1);
+        },
+
+        view:function(){
+            window.location.href=`${base_url}/presupuesto/procesos/modificacion-programacion-presupuestal/crear/${this.selectModificacion}/${this.selectActo}`;
+        },
+
+        exportData:function(type){
+            if(type == 1){
+                openWindow(`${base_url}/presupuesto/procesos/modificacion-programacion-presupuestal/pdf/${this.selectModificacion}/${this.selectActo}`)
+            }else{
+                openWindow(`${base_url}/presupuesto/procesos/modificacion-programacion-presupuestal/excel/${this.selectModificacion}/${this.selectActo}`)
+            }
         },
 
         formatInputNumber:function(data,conFormato, sinFormato) {
