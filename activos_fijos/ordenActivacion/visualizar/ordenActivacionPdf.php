@@ -39,7 +39,7 @@
 
                 $pdf->SetFont('helvetica','B',9);
                 $pdf->SetFillColor(153,221,255);
-                $pdf->MultiCell(190,6,"DATOS BASICOS","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(190,6,"DATOS DE ASIGNACIÓN DE BIENES DEVOLUTIVOS","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                 $pdf->ln();
                 $pdf->SetFillColor(255,255,255);
                 $pdf->SetTextColor(0,0,0);
@@ -57,7 +57,7 @@
                     $pdf->ln();
                     $pdf->SetFont('helvetica','B',9);
                     $pdf->SetFillColor(153,221,255);
-                    $pdf->MultiCell(190,6,"DISCRIMINACIÓN DE BIENES EN SERVICIO","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(190,6,"DISCRIMINACIÓN DE BIENES DEVOLUTIVOS","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
                     $pdf->MultiCell(20,10,"Placa","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->MultiCell(45,10,"Nombre","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
@@ -137,7 +137,7 @@
 			$this->SetFont('helvetica','B',9);
 			$this->SetY(23);
 			$this->SetX(36);
-            $this->Cell(164,12,"ORDEN DE ACTIVACIÓN DE BIENES EN SERVICIO",'T',0,'C');
+            $this->Cell(164,12,"ORDEN DE ACTIVACIÓN DE BIENES DEVOLUTIVOS",'T',0,'C');
 
 			//**********************************************************
 			$this->SetFont('times','B',10);
@@ -171,6 +171,12 @@
                 $docResponsable = $row_responsable["tercero"];
                 $nameResponsable = getNombreTercero($docResponsable);
 
+                 $sql_firma = "SELECT funcionario, documento FROM firmaspdf_det WHERE idfirmas = 6 AND estado = 'S' ORDER BY fecha DESC";
+				$row_firma = $con->select($sql_firma);
+
+				$nombre_almacenista = strtoupper($row_firma["funcionario"]);
+				$documento_almacenista = strtoupper($row_firma["documento"]);
+
                 $this->setY(240);
                 $this->setX(30);
                 $this->SetFont('helvetica','B',6);
@@ -182,14 +188,14 @@
                 $this->setX(30);
                 $this->SetFont('helvetica','B',6);
                 $this->SetFillColor(255,255,255);
-                $this->MultiCell(70,4," NOMBRE: ","LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
+                $this->MultiCell(70,4," NOMBRE: $nombre_almacenista","LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
                 $this->setX(110);
                 $this->cell(70,4," NOMBRE: $nameResponsable",'LRTB',0,'L',1);
                 $this->ln();
                 $this->setX(30);
                 $this->SetFont('helvetica','B',6);
                 $this->SetFillColor(255,255,255);
-                $this->MultiCell(70,4," DOCUMENTO: ","LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
+                $this->MultiCell(70,4," DOCUMENTO: $documento_almacenista","LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
                 $this->setX(110);
                 $this->MultiCell(70,4," DOCUMENTO: $docResponsable","LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
                 $this->ln();
