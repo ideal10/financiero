@@ -47,7 +47,7 @@
             <label for="labelCheckName3" class="me-2">Finalizar: </label>
             <div class="d-flex">
                 <label for="labelCheckName3" class="form-switch">
-                    <input type="checkbox" id="labelCheckName3" disabled :checked="finalizar">
+                    <input type="checkbox" id="labelCheckName3" v-model="finalizar">
                     <span></span>
                 </label>
             </div>

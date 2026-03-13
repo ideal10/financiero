@@ -29,6 +29,7 @@ const app = {
             //Variables
             isClasificador:false,
             isFuentes:false,
+            isFinalizar:false,
             strFecha:new Date().toISOString().split("T")[0],
             strRubro:"",
             selectSector:"",
@@ -197,7 +198,7 @@ const app = {
                         "id":vue.intConsecutivo,
                         "acto_id":vue.objActo.id,
                         "modificacion":vue.selectModificacion,
-                        "finalizar":vue.finalizar,
+                        "finalizar":vue.isFinalizar,
                         "fecha":vue.strFecha,
                         "detalle":vue.arrDetalle,
                         "diferencia_fuente":vue.isFuentes,
@@ -475,18 +476,6 @@ const app = {
             }
             return saldo;
         },
-
-        finalizar:function(){
-            let flag = false;
-            if(this.selectModificacion == 1 && this.totales.ingresos == this.objActo.adicion && this.totales.gastos == this.objActo.adicion){
-                flag = true;
-            }else if(this.selectModificacion == 2 && this.totales.ingresos == this.objActo.reduccion && this.totales.gastos == this.objActo.reduccion){
-                flag = true;
-            }else if(this.selectModificacion == 3 && this.totales.ingresos == this.objActo.traslado && this.totales.gastos == this.objActo.traslado){
-                flag = true;
-            }
-            return flag;
-        }
 
     }
 }

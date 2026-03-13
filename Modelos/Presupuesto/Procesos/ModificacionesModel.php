@@ -17,6 +17,8 @@
                 "R"=>[1=>"Funcionamiento",2=>"Servicio a la deuda",3=>"Inversion"]
             ];
 
+            dep($data);exit;
+
             if($modificacion == 1){
                 $this->delete("DELETE FROM ccpet_adiciones WHERE id_acuerdo = $acto");
                 foreach ($detalle as $det) {
