@@ -57,7 +57,7 @@
         }
 
         public function pdf($params){
-           if(checkPermiso("r","planeacion/procesos/certificado-proyecto/buscar")){
+           if(!empty($_SESSION)){
                 list($modificacion,$acto) = explode(",",$params);
                 $request = $this->model->selectActoDetalle($modificacion,$acto);
                 if(!empty($request)){
@@ -75,6 +75,35 @@
                     $data['modulo'] = "PRESUPUESTO";
                     $data['data'] = $request;
                     $this->view->getView($this,"Presupuesto/Procesos/Modificaciones/modificaciones-pdf",$data,true);
+                }else{
+                    header("location: ".URL);
+                    die();
+                }
+            }else{
+                header("location: ".URL);
+                die();
+            } 
+        }
+
+        public function excel($params){
+           if(!empty($_SESSION)){
+                list($modificacion,$acto) = explode(",",$params);
+                $request = $this->model->selectActoDetalle($modificacion,$acto);
+                if(!empty($request)){
+                    if($modificacion == 1){
+                        $data['titulo_pagina'] = "CERTIFICADO DE ADICIÓN PRESUPUESTAL";
+                        $data['nombre_archivo'] ="certificado_adicion_presupuestal_".rand()*1000;
+                    }else if($modificacion == 2){
+                        $data['titulo_pagina'] = "CERTIFICADO DE REDUCCIÓN PRESUPUESTAL";
+                        $data['nombre_archivo'] ="certificado_reducción_presupuestal_".rand()*1000;
+                    }else{
+                        $data['titulo_pagina'] = "CERTIFICADO DE TRASLADO PRESUPUESTAL";
+                        $data['nombre_archivo'] ="certificado_traslado_presupuestal_".rand()*1000;
+                    }
+
+                    $data['modulo'] = "PRESUPUESTO";
+                    $data['data'] = $request;
+                    $this->view->getView($this,"Presupuesto/Procesos/Modificaciones/modificaciones-excel",$data,true);
                 }else{
                     header("location: ".URL);
                     die();

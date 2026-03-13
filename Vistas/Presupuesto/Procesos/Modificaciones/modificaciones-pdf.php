@@ -103,6 +103,7 @@
         $strFecha = $arrData['fecha_formato'];
         $strRazon = configBasica()['razonsocial'];
         $intConsecutivo = $arrData['consecutivo'];
+        $strDescripcion = $arrData['descripcion'];
         $intId = $arrData['id'];
         $strTipo ="";
         $valor = 0;
@@ -161,13 +162,13 @@
         $pdf->MultiCell(150,4,$strTipo,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
 
-        $alturaDescripcion = $pdf->getNumLines($arrData['descripcion'],160)*4;
+        $alturaDescripcion = $pdf->getNumLines($strDescripcion,160)*4;
         $pdf->SetFont('Helvetica','B',8);
         $pdf->SetFillColor($colores['blue_light']['rgb']['r'],$colores['blue_light']['rgb']['g'],$colores['blue_light']['rgb']['b']);
         $pdf->MultiCell(40,$alturaDescripcion,"Descripción","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->SetFillColor($colores['white']['rgb']['r'],$colores['white']['rgb']['g'],$colores['white']['rgb']['b']);
         $pdf->SetFont('Helvetica','',8);
-        $pdf->MultiCell(150,$alturaDescripcion,$arrData['descripcion'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(150,$alturaDescripcion,$strDescripcion,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
 
         $pdf->SetFont('Helvetica','B',8);
@@ -183,13 +184,8 @@
         $pdf->MultiCell(40,4,"Rubro","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(100,4,"Descripción","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
 
-        if($arrData['traslado'] > 0){
-            $pdf->MultiCell(25,4,"Crédito","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(25,4,"Contracrédito","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-        }else{
-            $pdf->MultiCell(25,4,"Ingreso","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(25,4,"Gasto","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-        }
+        $pdf->MultiCell(25,4,$arrData['traslado'] > 0 ? "Crédito" : "Ingreso","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(25,4,$arrData['traslado'] > 0 ? "Contracrédito" : "Gasto","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
 
         $pdf->ln();
         $pdf->SetFillColor($colores['white']['rgb']['r'],$colores['white']['rgb']['g'],$colores['white']['rgb']['b']);
@@ -250,14 +246,9 @@
         $pdf->MultiCell(190,4,"Control de fuentes","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
         $pdf->MultiCell(140,4,"Fuente","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-
-        if($arrData['traslado'] > 0){
-            $pdf->MultiCell(25,4,"Crédito","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(25,4,"Contracrédito","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-        }else{
-            $pdf->MultiCell(25,4,"Ingreso","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(25,4,"Gasto","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-        }
+    
+        $pdf->MultiCell(25,4,$arrData['traslado'] > 0 ? "Crédito" : "Ingreso","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(25,4,$arrData['traslado'] > 0 ? "Contracrédito" : "Gasto","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
 
         $pdf->ln();
         $pdf->SetFillColor($colores['white']['rgb']['r'],$colores['white']['rgb']['g'],$colores['white']['rgb']['b']);

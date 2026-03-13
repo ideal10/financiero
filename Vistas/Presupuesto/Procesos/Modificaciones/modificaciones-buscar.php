@@ -32,7 +32,7 @@
         </tr>
     </thead>
     <tbody>
-        <tr v-for="(data,index) in arrDetalle" @dblclick="view()">
+        <tr v-for="(data,index) in arrDetalle" v-if="arrDetalle.length > 0" @dblclick="view()">
             <td>{{data.rubro}}</td>
             <td>{{data.nombre_rubro}}</td>
             <td class="text-right">{{data.ingreso.valor_formato}}</td>
@@ -42,6 +42,23 @@
             <td class="text-nowrap" colspan="2">Totales</td>
             <td class="text-nowrap">{{$formatNumber(totales.ingresos)}}</td>
             <td class="text-nowrap">{{$formatNumber(totales.gastos)}}</td>
+        </tr>
+    </tbody>
+</table>
+<table class="table fw-normal" v-if="fuentes.length > 0">
+    <thead>
+        <tr><th colspan="4" class="text-center">Control de fuentes</th></tr>
+        <tr>
+            <th>Fuente</th>
+            <th>{{selectModificacion==3 ? 'Crédito' : 'Ingresos'}}</th>
+            <th>{{selectModificacion==3 ? 'Contracrédito' : 'Gastos'}}</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr v-for="(data,index) in fuentes" :key="index" :class="data.diferencia != 0 ? 'text-danger fw-bold' : ''">
+            <td>{{data.codigo+"-"+data.nombre}}</td>
+            <td class="text-right">{{$formatNumber(data.ingreso)}}</td>
+            <td class="text-right">{{$formatNumber(data.gasto)}}</td>
         </tr>
     </tbody>
 </table>
