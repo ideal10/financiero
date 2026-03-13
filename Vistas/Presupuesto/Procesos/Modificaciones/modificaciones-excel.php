@@ -10,6 +10,7 @@
     $strTipo ="";
     $valor = 0;
     $colores = getColores();
+    $formato = "#,##0.00";
     
     if($arrData['traslado'] > 0){
         $strTipo = "Traslado";
@@ -118,7 +119,9 @@
     $objPHPExcel-> getActiveSheet ()->getStyle ("A6")->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ($colores['blue_light']['hex']);
     $objPHPExcel-> getActiveSheet ()->getStyle ("A7")->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ($colores['blue_light']['hex']);
     $objPHPExcel-> getActiveSheet ()->getStyle ("A8")->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ($colores['blue_light']['hex']);
-
+    
+    $objPHPExcel->getActiveSheet()->getStyle("B7")->getNumberFormat()->setFormatCode($formato);
+    
     $objPHPExcel->getActiveSheet()->getColumnDimension('A')->setAutoSize(true);
     $objPHPExcel->getActiveSheet()->getColumnDimension('B')->setWidth(100);
     $objPHPExcel->getActiveSheet()->getColumnDimension('C')->setAutoSize(true);
@@ -129,7 +132,7 @@
     $totalFuenteGasto = 0;
     $totalFuenteIngreso = 0;
     $fuentes = [];
-    $formato = "#,##0.00";
+    
     $row =9;
     foreach ($arrDetalle as $det) {
         $ingreso = $det['ingreso']['valor'];
