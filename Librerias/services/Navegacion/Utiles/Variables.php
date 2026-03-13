@@ -2079,7 +2079,7 @@
                             [
                                 "nombre"=>"Actos Administrativos",
                                 "comando"=>"PPMC",
-                                "estado"=>2,
+                                "estado"=>1,
                                 "orden"=>2,
                                 "ruta"=>"presupuesto/procesos/acto-administrativo/buscar",
                             ],
