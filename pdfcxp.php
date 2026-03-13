@@ -440,7 +440,7 @@
 				$pdf->ln(5);
 
                 if($_POST['ppto'][$x] == 'YIMY RONEY HEREDIA ACHAGUA'){
-                    $pdf->Image('imagenes/firma_yimy.png', 130, $v-10, 60, 20, 'PNG');
+                    $pdf->Image('imagenes/firma_yimy.png', 120, $v-10, 60, 20, 'PNG');
                 }
 
 				$pdf->Line(105,$v,195,$v);
