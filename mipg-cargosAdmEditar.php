@@ -118,6 +118,32 @@
                                             </select>
                                         </div>
                                     </div>
+                                    <div class="d-flex w-100">
+                                        <div class="form-control">
+                                            <label class="form-label" for="">Tipo de Cargo:</label>
+                                            <select id="labelSelectName2" v-model="tipoCargo" >
+                                                <option value="0" selected>NINGUNO</option>
+                                                <option value="1.02" selected>1.02 - DIRECTIVO</option>
+                                                <option value="1.08" selected>1.08 - PROFESIONAL</option>
+                                                <option value="1.10" selected>1.10 - TÉCNICO</option>
+                                                <option value="1.12" selected>1.12 - ASISTENCIAL</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-control">
+                                            <label class="form-label" for="">Grado :</label>
+                                            <select id="labelSelectName2" v-model="gradoCargo" >
+                                                <option value="0" selected>NINGUNO</option>
+                                                <option value="1" selected>GRADO 1</option>
+                                                <option value="2" selected>GRADO 2</option>
+                                                <option value="3" selected>GRADO 3</option>
+                                                <option value="4" selected>GRADO 4</option>
+                                                <option value="5" selected>GRADO 5</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-control">
+                                        
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                             <div class="w-50" v-if="arrRequisitos.length > 0">
