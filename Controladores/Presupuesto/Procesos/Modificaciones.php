@@ -133,7 +133,8 @@
             if(checkPermiso("r","presupuesto/procesos/modificacion-programacion-presupuestal/buscar")){
                 if($_POST){
                     $intTipo = intval($_POST['tipo']);
-                    $request = $this->model->selectActosAdministrativos($intTipo);
+                    $intEstadoActo = intval($_POST['acto']);
+                    $request = $this->model->selectActosAdministrativos($intTipo,$intEstadoActo);
                     echo json_encode($request,JSON_UNESCAPED_UNICODE);
                 }
             }
