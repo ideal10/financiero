@@ -95,10 +95,11 @@ const app = {
     },
     methods: {
 
-        getActos:async function(){
+        getActos:async function(flag=0){
             if(this.selectModificacion != ""){
                 const formData = new FormData();
                 formData.append("tipo",this.selectModificacion);
+                formData.append("acto",flag);
                 this.isLoading = true;
                 const response = await fetch(base_url+"/Presupuesto/Procesos/Modificaciones/getActos",{"method":"POST",body:formData});
                 const objData = await response.json();
@@ -205,20 +206,13 @@ const app = {
                         "diferencia_detalle":vue.totales.diferencia != 0,
                     }
 
-                    //vue.isLoading = true;
+                    vue.isLoading = true;
                     const response = await fetch(base_url+"/Presupuesto/Procesos/Modificaciones/guardar",{method:"POST",body:JSON.stringify(data)});
                     const objData = await response.json();
-                    //vue.isLoading = false;
+                    vue.isLoading = false;
 
                     if(objData.status){
                         Swal.fire("Guardado",objData.msg,"success");
-                        /* if(vue.intConsecutivo == ""){
-                            setTimeout(function(){
-                                window.location.href=base_url+'/presupuesto/procesos/acto-administrativo/ver/'+objData.id+"/"+objData.vigencia;
-                            },1500);
-                        }else{
-                            vue.getEdit();
-                        } */
                     }else{
                         Swal.fire("Error",objData.msg,"error");
                         vue.errores = objData.errores ? objData.errores : {};
