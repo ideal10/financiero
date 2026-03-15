@@ -306,6 +306,13 @@
                         "estado"=>1,
                         "ruta"=>"gestion-humana/reportes/nomina-entidad",
                     ],
+                    [
+                        "nombre"=>"Informe Personal y costos General",
+                        "comando"=>"",
+                        "orden"=>5,
+                        "estado"=>1,
+                        "ruta"=>"hum-reporteCostosGlobal.php",
+                    ],
                 ]
             ],
         ]
