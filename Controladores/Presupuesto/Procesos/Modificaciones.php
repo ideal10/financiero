@@ -133,7 +133,8 @@
             if(checkPermiso("r","presupuesto/procesos/modificacion-programacion-presupuestal/buscar")){
                 if($_POST){
                     $intTipo = intval($_POST['tipo']);
-                    $request = $this->model->selectActosAdministrativos($intTipo);
+                    $intEstadoActo = intval($_POST['acto']);
+                    $request = $this->model->selectActosAdministrativos($intTipo,$intEstadoActo);
                     echo json_encode($request,JSON_UNESCAPED_UNICODE);
                 }
             }
@@ -161,64 +162,40 @@
                 $strSector = strClean($_POST['buscar_sector']);
                 $strPrograma = strClean($_POST['buscar_programa']);
                 $strProducto = strClean($_POST['buscar_producto']);
-                $strBpin = strClean($_POST['buscar_bpin']);
                 $strRubro = strClean($_POST['rubro']);
                 if($strTipo=="rubro_ingreso"){
                     if($strRubro != ""){
                         $arrRubro = explode("-",$strRubro);
                         $filtros['cuenta'] = $arrRubro[0];
                         $filtros['fuente'] = $arrRubro[1];
+                        $filtros['dependencia'] = $arrRubro[2];
+                        $filtros['vigencia'] = $arrRubro[3];
+                        $filtros['medio_pago'] = $arrRubro[4];
+                        $strBuscar ="";
                     }
                     $request = HelperPaginacion::rubrosIngresos($intPaginas,$intPaginaNow,$strBuscar,$filtros);
                 }else if($strTipo=="rubro_gasto"){
                     if($strRubro != ""){
-                        $params = HelperPresupuesto::getParametroRubro('funcionamiento');
                         $arrRubro = explode("-",$strRubro);
                         $filtros['cuenta'] = $arrRubro[0];
                         $filtros['fuente'] = $arrRubro[1];
-                        if($params['dependencia'] == 1){
-                            $filtros['dependencia'] = $arrRubro[2];
-                        }
-                        if($params['vigencia'] == 1){
-                            $filtros['vigencia'] = $arrRubro[3];
-                        }
-                        if($params['medio_pago'] == 1){
-                            $filtros['medio_pago'] = $arrRubro[4];
-                        }
+                        $filtros['dependencia'] = $arrRubro[2];
+                        $filtros['vigencia'] = $arrRubro[3];
+                        $filtros['medio_pago'] = $arrRubro[4];
+                        $strBuscar ="";
                     }
                     $request = HelperPaginacion::rubrosGastos($intPaginas,$intPaginaNow,$strBuscar,$filtros);
                 }else if($strTipo=="proyecto_bpin"){
                     if($strRubro != ""){
-                        $params = HelperPresupuesto::getParametroRubro('inversion');
                         $arrRubro = explode("-",$strRubro);
-                        $arrIndicador = explode(".",$arrRubro[0]);
-                        $indicador = $arrIndicador[0].$arrIndicador[1].$arrIndicador[2].$arrIndicador[3];
-                        $filtros['indicador'] = $indicador;
+                        $filtros['indicador'] = $arrRubro[0];
                         $filtros['bpin'] = $arrRubro[1];
-                        $filtros['fuente'] = $arrRubro[2];
-                        $filtros['dependencia'] = $arrRubro[3];
-                        $filtros['vigencia'] = $arrRubro[4];
-                        $filtros['medio_pago'] = $arrRubro[5];
-                        if($params['subprograma']==1){
-                            $indicador = $arrIndicador[0].$arrIndicador[1].$arrIndicador[3].$arrIndicador[4];
-                            $filtros['indicador'] = $indicador;
-                        }
-
-                        if($params['meta'] == 1 && $filtros['meta'] != ""){
-                            $filtros['meta'] = $arrRubro[2];
-                            $filtros['fuente'] = $arrRubro[3];
-                            $filtros['dependencia'] = $arrRubro[4];
-                            $filtros['vigencia'] = $arrRubro[5];
-                            $filtros['medio_pago'] = $arrRubro[6];
-                        }
-
-                        if($params['dependencia'] != 1 && $params['meta'] == 1 ){
-                            $filtros['meta'] = $arrRubro[2];
-                            $filtros['fuente'] = $arrRubro[3];
-                            unset($filtros['dependencia']);
-                            unset($filtros['vigencia']);
-                            unset($filtros['medio_pago']);
-                        }
+                        $filtros['meta'] = $arrRubro[2];
+                        $filtros['fuente'] = $arrRubro[3];
+                        $filtros['dependencia'] = $arrRubro[4];
+                        $filtros['vigencia'] = $arrRubro[5];
+                        $filtros['medio_pago'] = $arrRubro[6];
+                        $strBuscar ="";
                     }
                     $request = HelperPaginacion::rubrosInversion($intPaginas,$intPaginaNow,$strSector,$strPrograma,$strProducto,$strBuscar,$filtros);
                 }

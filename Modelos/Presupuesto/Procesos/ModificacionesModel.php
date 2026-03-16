@@ -17,10 +17,16 @@
                 "R"=>[1=>"Funcionamiento",2=>"Servicio a la deuda",3=>"Inversion"]
             ];
 
+            if($data['finalizar']){
+                $sql = "UPDATE ccpetacuerdos SET estado = ? WHERE id_acuerdo = ?";
+                $this->update($sql,["F",$acto]);
+            }
+
             if($modificacion == 1){
                 $this->delete("DELETE FROM ccpet_adiciones WHERE id_acuerdo = $acto");
                 foreach ($detalle as $det) {
                     $tipoGasto = $det['tipo_cuenta'] == "G" ? $arrCuentas[$det['tipo_cuenta']][$det['tipo_gasto']] : $arrCuentas[$det['tipo_cuenta']]; 
+                    $tipoGasto = $tipoGasto != "" ? $tipoGasto : $det['tipo_gasto'];
                     $valor = $det['tipo_cuenta'] == "G" ? $det['gasto']['valor'] : $det['ingreso']['valor'];
                     $sql = "INSERT INTO ccpet_adiciones(id_acuerdo,fecha,vigencia,tipo_cuenta,tipo_gasto,seccion_presupuestal,medio_pago,codigo_vigenciag,
                     bpim,programatico,cuenta,fuente,valor,estado,origen,clasificador,area,meta) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
@@ -49,6 +55,7 @@
                 $this->delete("DELETE FROM ccpet_reducciones WHERE id_acuerdo = $acto");
                 foreach ($detalle as $det) {
                     $tipoGasto = $det['tipo_cuenta'] == "G" ? $arrCuentas[$det['tipo_cuenta']][$det['tipo_gasto']] : $arrCuentas[$det['tipo_cuenta']]; 
+                    $tipoGasto = $tipoGasto != "" ? $tipoGasto : $det['tipo_gasto'];
                     $valor = $det['tipo_cuenta'] == "G" ? $det['gasto']['valor'] : $det['ingreso']['valor'];
                     $sql = "INSERT INTO ccpet_reducciones(id_acuerdo,fecha,vigencia,tipo_cuenta,tipo_gasto,seccion_presupuestal,medio_pago,codigo_vigenciag,
                     bpim,programatico,cuenta,fuente,valor,estado,area,producto_servicio,meta) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
@@ -102,8 +109,9 @@
         }
         
 
-        public function selectActosAdministrativos($tipo){
+        public function selectActosAdministrativos($tipo,$intEstadoActo){
             $condicion ="";
+            $intEstadoActo = $intEstadoActo == 1 ? " AND estado != 'N'" : "AND estado='S'" ;
             if($tipo == 1){
                 $condicion = " AND valoradicion  > 0";
             }else if($tipo == 2){
@@ -124,7 +132,7 @@
             fecha,
             DATE_FORMAT(fecha,'%d/%m/%Y') as fecha_formato
             FROM ccpetacuerdos 
-            WHERE estado='S' AND vigencia = $vigencia AND tipo != 'I' $condicion ORDER BY id_acuerdo DESC";
+            WHERE  vigencia = $vigencia AND tipo != 'I' $intEstadoActo $condicion ORDER BY id_acuerdo DESC";
             $request = $this->select_all($sql);
             return $request;
         }

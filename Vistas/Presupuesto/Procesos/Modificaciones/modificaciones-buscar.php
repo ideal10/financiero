@@ -2,7 +2,7 @@
 <div class="d-flex">
     <div class="form-control">
         <label class="form-label">Tipo de modificación:</label>
-        <select v-model="selectModificacion" @change="getActos()">
+        <select v-model="selectModificacion" @change="getActos(1)">
             <option value="">Seleccione</option>
             <option value="1">Adición</option>
             <option value="2">Reducción</option>
@@ -31,7 +31,7 @@
             <th>{{selectModificacion==3 ? 'Contracrédito' : 'Gasto'}}</th>
         </tr>
     </thead>
-    <tbody>
+    <tbody v-if="arrDetalle.length > 0">
         <tr v-for="(data,index) in arrDetalle" v-if="arrDetalle.length > 0" @dblclick="view()">
             <td>{{data.rubro}}</td>
             <td>{{data.nombre_rubro}}</td>
@@ -42,6 +42,11 @@
             <td class="text-nowrap" colspan="2">Totales</td>
             <td class="text-nowrap">{{$formatNumber(totales.ingresos)}}</td>
             <td class="text-nowrap">{{$formatNumber(totales.gastos)}}</td>
+        </tr>
+    </tbody>
+    <tbody v-else>
+        <tr>
+            <td colspan="4" class="fw-bold text-center">No hay datos</td>
         </tr>
     </tbody>
 </table>

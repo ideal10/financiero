@@ -224,7 +224,7 @@
         $pdf->ln();
         $pdf->cell(95,4,'Nombre: '.$tesorero,'LRT',0,'L',1);
         $pdf->ln();
-        $pdf->cell(95,4,'SECRETARIO DE HACIENDA','LRB',0,'L',1);
+        $pdf->cell(95,4,'SECRETARIA DE HACIENDA','LRB',0,'L',1);
 
         //Firma contribuyente
         $pdf->setY($getY);

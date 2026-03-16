@@ -174,10 +174,19 @@
                             $auxiliar = 'ondblclick="mypop=window.open('."'".$detalle['auxiliar']."'".','."''".','."''".');mypop.focus();"';
                         }
 
+                        $copiar = $detalle['tipo']=="C" ? 
+                        '<button type="button"  onclick="navigator.clipboard.writeText('."'".$detalle['rubro_original']."'".')" class="btn btn-primary">copiar</button>' 
+                        : "";
+
                         if($this->validarPresupuesto($detalle['definitivo'])){$resaltar = 'bg-warning';}
                         $htmlBody.='
-                            <tr class="'.$estilosTipo.' '.$resaltar.'" '.$auxiliar.'>
-                                <td class="text-start">'.$detalle['rubro'].'</td>
+                            <tr onclick="navigator.clipboard.writeText('."'".$detalle['rubro_original']."'".')" class="'.$estilosTipo.' '.$resaltar.'" '.$auxiliar.'>
+                                <td class="text-start">
+                                    <div class="d-flex gap-1 align-items-center">
+                                        '.$copiar.'
+                                        '.$detalle['rubro'].'
+                                    </div>
+                                </td>
                                 <td class="text-start">'.$nombre.'</td>
                                 <td class="text-right">'.formatNum($detalle['inicial'],2).'</td>
                                 <td class="text-right">'.formatNum($detalle['total_adicion'],2).'</td>
@@ -351,7 +360,7 @@
                             $auxiliar.="&fechaFin=$arrFiltros[fecha_final_formato]";
                             $rubro = "$usada[cuenta]-$usada[fuente]";
                             $rubro.= $cpc != "" ? "-".$cpc : "";
-
+                            $usada['rubro_original'] = "$usada[cuenta]-$usada[fuente]-$usada[seccion_presupuestal]-$usada[vigencia_gasto]-$usada[medio_pago]-$usada[cpc]";
                             $usada['rubro'] = $rubro;
                             $usada['auxiliar'] = $auxiliar;
                             $usada['codigo'] = $cuenta['codigo'];
