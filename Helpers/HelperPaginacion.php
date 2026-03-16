@@ -701,6 +701,7 @@
             AND (cab.nombre LIKE '$strBuscar%' OR cab.codigo LIKE '$strBuscar%' OR det.fuente LIKE '$strBuscar%')
             $filtros[cuenta] $filtros[fuente] $filtros[dependencia] $filtros[medio_pago] $filtros[vigencia_gasto]
             GROUP BY det.cuenta, det.fuente, det.seccion_presupuestal, det.vigencia_gasto, det.medio_pago
+            ORDER BY FIELD(det.origen, 'inicial','traslado','adicion','reduccion')
             ";
 
             $request = $con->select_all($sql);
@@ -741,60 +742,215 @@
             $intVigencia = getVigenciaActual();
             $limit ="";
             $intInicio = ($intPaginaNow-1)*$intPaginas;
-            $filtros['fuente'] = isset($filtros['fuente']) ? " AND cpp.id_fuente = '$filtros[fuente]'" : ""; 
-            $filtros['dependencia'] = isset($filtros['dependencia']) ? " AND cp.idunidadej = '$filtros[dependencia]'" : ""; 
-            $filtros['medio_pago'] = isset($filtros['medio_pago']) ? " AND cpp.medio_pago = '$filtros[medio_pago]'" : ""; 
-            $filtros['indicador'] = isset($filtros['indicador']) ? " AND cpp.indicador_producto = '$filtros[indicador]'" : ""; 
-            $filtros['bpin'] = isset($filtros['bpin']) ? " AND cp.codigo = '$filtros[bpin]'" : ""; 
-            $filtros['meta'] = isset($filtros['meta']) && $filtros['meta'] !="" ? " AND cpp.metas = '$filtros[meta]'" : ""; 
-            $filtros['vigencia_gasto'] = isset($filtros['vigencia_gasto']) ? " AND cpp.vigencia_gasto = '$filtros[vigencia_gasto]'" : ""; 
+            $filtros['fuente'] = isset($filtros['fuente']) ? " AND cpp.fuente = '$filtros[fuente]'" : ""; 
+            $filtros['dependencia'] = isset($filtros['dependencia']) ? " AND cpp.seccion = '$filtros[dependencia]'" : ""; 
+            $filtros['medio_pago'] = isset($filtros['medio_pago']) ? " AND cpp.pago = '$filtros[medio_pago]'" : ""; 
+            $filtros['indicador'] = isset($filtros['indicador']) ? " AND cpp.indicador = '$filtros[indicador]'" : ""; 
+            $filtros['bpin'] = isset($filtros['bpin']) ? " AND cpp.codigo = '$filtros[bpin]'" : ""; 
+            $filtros['meta'] = isset($filtros['meta']) && $filtros['meta'] !="" ? " AND cpp.meta = '$filtros[meta]'" : ""; 
+            $filtros['vigencia_gasto'] = isset($filtros['vigencia_gasto']) ? " AND cpp.vigencia = '$filtros[vigencia_gasto]'" : ""; 
 
             if($intPaginas != 0){
                 $limit = " LIMIT $intInicio,$intPaginas";
             }
 
             if($strSector!=""){
-                $strSector = " AND SUBSTR(cpp.indicador_producto,1,2) = '$strSector'";
+                $strSector = " AND SUBSTR(cpp.indicador,1,2) = '$strSector'";
             }
 
             if($strPrograma!=""){
-                $strPrograma = " AND SUBSTR(cpp.indicador_producto,1,4) = '$strPrograma'";
+                $strPrograma = " AND SUBSTR(cpp.indicador,1,4) = '$strPrograma'";
             }
 
             if($strProducto!=""){
-                $strProducto = " AND SUBSTR(cpp.indicador_producto,1,7) = '$strProducto'";
+                $strProducto = " AND SUBSTR(cpp.indicador,1,7) = '$strProducto'";
             }
 
             $con = new Mysql();
             $sql = "SELECT DISTINCT
-            cp.id,
-            cp.codigo,
-            cp.vigencia as vigencia_proyecto,
-            cp.nombre,
-            cpp.indicador_producto as indicador,
-            cpp.id_fuente as fuente,
-            secp.id_seccion_presupuestal as seccion,
+            cpp.id,
+            cpp.codigo,
+            cpp.vigencia_proyecto,
+            cpp.nombre,
+            cpp.indicador,
+            cpp.fuente,
+            cpp.seccion,
             secp.nombre as nombre_seccion,
-            cpp.vigencia_gasto as vigencia,
-            cpp.medio_pago as pago,
-            cpp.metas as meta,
+            cpp.vigencia,
+            cpp.pago,
+            cpp.meta,
+            cpp.origen,
             vig.nombre as nombre_vigencia
-            FROM ccpproyectospresupuesto cp
-            INNER JOIN ccpproyectospresupuesto_presupuesto cpp ON cpp.codproyecto = cp.id
-            INNER JOIN pptoseccion_presupuestal secp ON secp.id_seccion_presupuestal = cp.idunidadej
-            INNER JOIN ccpet_vigenciadelgasto vig ON vig.codigo = cpp.vigencia_gasto
-            WHERE cp.estado = 'S' AND (cp.codigo LIKE '$strBuscar%' OR cp.nombre LIKE '$strBuscar%' OR cpp.id_fuente LIKE '$strBuscar%') 
-            AND cp.vigencia = $intVigencia $strSector $strPrograma $strProducto
+            FROM (
+                SELECT 
+                    cap.id,
+                    cap.codigo,
+                    cap.nombre,
+                    pp.codproyecto AS proyecto_id,
+                    cap.vigencia AS vigencia_proyecto,
+                    pp.id_fuente AS fuente,
+                    cap.idunidadej AS seccion,
+                    pp.vigencia_gasto AS vigencia,
+                    pp.medio_pago AS pago,
+                    pp.indicador_producto AS indicador,
+                    pp.metas AS meta,
+                    'inicial' AS origen
+                FROM ccpproyectospresupuesto_presupuesto pp
+                JOIN ccpproyectospresupuesto cap 
+                    ON cap.id = pp.codproyecto
+
+                UNION ALL
+
+                SELECT 
+                    cap.id,
+                    cap.codigo,
+                    cap.nombre,
+                    cap.id AS proyecto_id,
+                    pp.vigencia,
+                    pp.fuente,
+                    pp.seccion_presupuestal,
+                    pp.codigo_vigenciag,
+                    pp.medio_pago,
+                    pp.programatico,
+                    pp.meta,
+                    'traslado'
+                FROM ccpet_traslados pp
+                JOIN ccpproyectospresupuesto cap 
+                    ON cap.codigo = pp.bpim
+
+                UNION ALL
+
+                SELECT 
+                    cap.id,
+                    cap.codigo,
+                    cap.nombre,
+                    cap.id AS proyecto_id,
+                    pp.vigencia,
+                    pp.fuente,
+                    pp.seccion_presupuestal,
+                    pp.codigo_vigenciag,
+                    pp.medio_pago,
+                    pp.programatico,
+                    pp.meta,
+                    'adicion'
+                FROM ccpet_adiciones pp
+                JOIN ccpproyectospresupuesto cap 
+                    ON cap.codigo = pp.bpim
+
+                UNION ALL
+
+                SELECT 
+                    cap.id,
+                    cap.codigo,
+                    cap.nombre,
+                    cap.id AS proyecto_id,
+                    pp.vigencia,
+                    pp.fuente,
+                    pp.seccion_presupuestal,
+                    pp.codigo_vigenciag,
+                    pp.medio_pago,
+                    pp.programatico,
+                    pp.meta,
+                    'reduccion'
+                FROM ccpet_reducciones pp
+                JOIN ccpproyectospresupuesto cap 
+                    ON cap.codigo = pp.bpim
+
+            ) cpp
+			LEFT JOIN ccpproyectospresupuesto cp ON cp.id = cpp.proyecto_id
+            INNER JOIN pptoseccion_presupuestal secp ON secp.id_seccion_presupuestal = cpp.seccion
+            INNER JOIN ccpet_vigenciadelgasto vig ON vig.codigo = cpp.vigencia
+            WHERE cp.estado = 'S' AND (cpp.codigo LIKE '$strBuscar%' OR cpp.nombre LIKE '$strBuscar%' OR cpp.fuente LIKE '$strBuscar%') 
+            AND cp.vigencia = $intVigencia AND cpp.vigencia_proyecto = $intVigencia $strSector $strPrograma $strProducto
             $filtros[bpin] $filtros[fuente] $filtros[dependencia] $filtros[medio_pago] $filtros[indicador] $filtros[meta] $filtros[vigencia_gasto]
+            GROUP BY cpp.codigo, cpp.fuente, cpp.seccion, cpp.vigencia, cpp.pago,cpp.indicador,cpp.meta
             ORDER BY cpp.id DESC $limit";
 
             $sqlTotal = "SELECT DISTINCT count(*) as total
-            FROM ccpproyectospresupuesto cp
-            INNER JOIN ccpproyectospresupuesto_presupuesto cpp ON cpp.codproyecto = cp.id
-            INNER JOIN pptoseccion_presupuestal secp ON secp.id_seccion_presupuestal = cp.idunidadej
-            WHERE cp.estado = 'S' AND (cp.codigo LIKE '$strBuscar%' OR cp.nombre LIKE '$strBuscar%' OR cpp.id_fuente LIKE '$strBuscar%') 
-            AND cp.vigencia =$intVigencia $strSector $strPrograma $strProducto
-            $filtros[bpin] $filtros[fuente] $filtros[dependencia] $filtros[medio_pago] $filtros[indicador] $filtros[meta] $filtros[vigencia_gasto]";
+            FROM (
+                SELECT 
+                    cap.id,
+                    cap.codigo,
+                    cap.nombre,
+                    pp.codproyecto AS proyecto_id,
+                    cap.vigencia AS vigencia_proyecto,
+                    pp.id_fuente AS fuente,
+                    cap.idunidadej AS seccion,
+                    pp.vigencia_gasto AS vigencia,
+                    pp.medio_pago AS pago,
+                    pp.indicador_producto AS indicador,
+                    pp.metas AS meta,
+                    'inicial' AS origen
+                FROM ccpproyectospresupuesto_presupuesto pp
+                JOIN ccpproyectospresupuesto cap 
+                    ON cap.id = pp.codproyecto
+
+                UNION ALL
+
+                SELECT 
+                    cap.id,
+                    cap.codigo,
+                    cap.nombre,
+                    cap.id AS proyecto_id,
+                    pp.vigencia,
+                    pp.fuente,
+                    pp.seccion_presupuestal,
+                    pp.codigo_vigenciag,
+                    pp.medio_pago,
+                    pp.programatico,
+                    pp.meta,
+                    'traslado'
+                FROM ccpet_traslados pp
+                JOIN ccpproyectospresupuesto cap 
+                    ON cap.codigo = pp.bpim
+
+                UNION ALL
+
+                SELECT 
+                    cap.id,
+                    cap.codigo,
+                    cap.nombre,
+                    cap.id AS proyecto_id,
+                    pp.vigencia,
+                    pp.fuente,
+                    pp.seccion_presupuestal,
+                    pp.codigo_vigenciag,
+                    pp.medio_pago,
+                    pp.programatico,
+                    pp.meta,
+                    'adicion'
+                FROM ccpet_adiciones pp
+                JOIN ccpproyectospresupuesto cap 
+                    ON cap.codigo = pp.bpim
+
+                UNION ALL
+
+                SELECT 
+                    cap.id,
+                    cap.codigo,
+                    cap.nombre,
+                    cap.id AS proyecto_id,
+                    pp.vigencia,
+                    pp.fuente,
+                    pp.seccion_presupuestal,
+                    pp.codigo_vigenciag,
+                    pp.medio_pago,
+                    pp.programatico,
+                    pp.meta,
+                    'reduccion'
+                FROM ccpet_reducciones pp
+                JOIN ccpproyectospresupuesto cap 
+                    ON cap.codigo = pp.bpim
+
+            ) cpp
+			LEFT JOIN ccpproyectospresupuesto cp ON cp.id = cpp.proyecto_id
+            INNER JOIN pptoseccion_presupuestal secp ON secp.id_seccion_presupuestal = cpp.seccion
+            INNER JOIN ccpet_vigenciadelgasto vig ON vig.codigo = cpp.vigencia
+            WHERE cp.estado = 'S' AND (cpp.codigo LIKE '$strBuscar%' OR cpp.nombre LIKE '$strBuscar%' OR cpp.fuente LIKE '$strBuscar%') 
+            AND cp.vigencia = $intVigencia AND cpp.vigencia_proyecto = $intVigencia $strSector $strPrograma $strProducto
+            $filtros[bpin] $filtros[fuente] $filtros[dependencia] $filtros[medio_pago] $filtros[indicador] $filtros[meta] $filtros[vigencia_gasto]
+            GROUP BY cpp.codigo, cpp.fuente, cpp.seccion, cpp.vigencia, cpp.pago,cpp.indicador,cpp.meta";
+            
 
             $request = $con->select_all($sql);
             foreach ($request as &$pro) {
@@ -868,6 +1024,105 @@
                 "programas"=>getProgramasBancoProyectos(),
                 "productos"=>getProductosBancoProyectos(),
             );
+            return $arrResponse;
+        }
+
+        public static function fuentes(string $intPaginas,string $intPaginaNow,string $strBuscar){
+            $limit ="";
+            $intInicio = ($intPaginaNow-1)*$intPaginas;
+            if($intPaginas != 0){
+                $limit = " LIMIT $intInicio,$intPaginas";
+            }
+            $con = new Mysql();
+            $sql="SELECT codigo_fuente as codigo, nombre
+            FROM ccpet_fuentes_cuipo
+            WHERE version = '1' AND (codigo_fuente LIKE '%$strBuscar%' OR nombre LIKE '%$strBuscar%') ORDER BY codigo_fuente $limit";
+
+            $sqlTotal = "SELECT count(*) as total
+            FROM ccpet_fuentes_cuipo
+            WHERE version = '1' AND (codigo_fuente LIKE '%$strBuscar%' OR nombre LIKE '%$strBuscar%') ORDER BY codigo_fuente";
+            $request = $con->select_all($sql);
+            $totalRecords = $con->select($sqlTotal)['total'];
+
+            $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
+            $totalPages = $totalPages == 0 ? 1 : $totalPages;
+
+            $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));
+            if ($startPage + CANT_BTNS - 1 > $totalPages) {
+                $startPage = max(1, $totalPages - CANT_BTNS + 1);
+            }
+            $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
+            $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
+            return $arrResponse;
+        }
+
+        public static function cuentasIngresosCCPET(string $intPaginas,string $intPaginaNow,string $strBuscar){
+            $maxVersion = getVersionIngresosCcpet();
+            $limit ="";
+            $intInicio = ($intPaginaNow-1)*$intPaginas;
+            if($intPaginas != 0){
+                $limit = " LIMIT $intInicio,$intPaginas";
+            }
+            $con = new Mysql();
+            $sql = "SELECT
+                    IF(t1.codigo_auxiliar IS NULL OR t1.codigo_auxiliar = '', t1.codigo, CONCAT(t1.codigo, '-', t1.codigo_auxiliar)) AS codigo,
+                    IF(t1.codigo_auxiliar IS NULL OR t1.codigo_auxiliar = '', t1.nombre, CONCAT(t1.nombre, '-', t1.nombre_auxiliar)) AS nombre,
+                    t1.tipo
+                FROM cuentasingresosccpet t1
+                INNER JOIN cuentasingresosccpetseleccionadas t2 ON t1.codigo = t2.codigo
+                WHERE t1.version = $maxVersion AND (t1.nombre LIKE '$strBuscar%' OR t1.codigo LIKE '$strBuscar%') $limit";
+
+            $sqlTotal = "SELECT count(*) as total
+                FROM cuentasingresosccpet t1
+                INNER JOIN cuentasingresosccpetseleccionadas t2 ON t1.codigo = t2.codigo
+                WHERE t1.version = $maxVersion AND (t1.nombre LIKE '$strBuscar%' OR t1.codigo LIKE '$strBuscar%')";
+            $request = $con->select_all($sql);
+            $totalRecords = $con->select($sqlTotal)['total'];
+
+            $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
+            $totalPages = $totalPages == 0 ? 1 : $totalPages;
+
+            $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));
+            if ($startPage + CANT_BTNS - 1 > $totalPages) {
+                $startPage = max(1, $totalPages - CANT_BTNS + 1);
+            }
+            $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
+            $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
+            return $arrResponse;
+        }
+
+        public static function cuentasGastosCCPET(string $intPaginas,string $intPaginaNow,string $strBuscar){
+            $maxVersion = getVersionGastosCcpet();
+            $limit ="";
+            $intInicio = ($intPaginaNow-1)*$intPaginas;
+            if($intPaginas != 0){
+                $limit = " LIMIT $intInicio,$intPaginas";
+            }
+            $con = new Mysql();
+            $sql = "SELECT 
+            IF(codigo_auxiliar IS NULL OR codigo_auxiliar = '', codigo, CONCAT(codigo, '-', codigo_auxiliar)) AS codigo,
+            IF(codigo_auxiliar IS NULL OR codigo_auxiliar = '', nombre, CONCAT(nombre, '-', nombre_auxiliar)) AS nombre
+            FROM cuentasccpet 
+            WHERE version = $maxVersion AND tipo = 'C' 
+            AND (nombre LIKE '$strBuscar%' OR codigo LIKE '$strBuscar%') $limit";
+
+            $sqlTotal = "SELECT count(*) as total
+            FROM cuentasccpet 
+            WHERE version = $maxVersion AND tipo = 'C' 
+            AND (nombre LIKE '$strBuscar%' OR codigo LIKE '$strBuscar%')";
+
+            $request = $con->select_all($sql);
+            $totalRecords = $con->select($sqlTotal)['total'];
+
+            $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
+            $totalPages = $totalPages == 0 ? 1 : $totalPages;
+
+            $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));
+            if ($startPage + CANT_BTNS - 1 > $totalPages) {
+                $startPage = max(1, $totalPages - CANT_BTNS + 1);
+            }
+            $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
+            $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
             return $arrResponse;
         }
     }

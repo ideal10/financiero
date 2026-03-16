@@ -2,6 +2,10 @@
     require_once '../../../Librerias/core/Helpers.php';
     require_once '../../../PHPExcel/Classes/PHPExcel.php';
     require_once '../models/RubroModel.php';
+    foreach (glob(__DIR__ . '/../../../Helpers/*.php') as $file) {
+        require_once $file;
+    }
+
     session_start();
 
     class RubroController extends RubroModel{
@@ -46,7 +50,7 @@
                 $strPrograma = strClean($_POST['buscar_programa']);
                 $strProducto = strClean($_POST['buscar_producto']);
                 $strBuscar = strClean($_POST['buscar']);
-                $data = getPaginacionProyectosBpin($intPaginas,$intPaginaNow,$strSector,$strPrograma,$strProducto,$strBuscar);
+                $data = HelperPaginacion::rubrosInversion($intPaginas,$intPaginaNow,$strSector,$strPrograma,$strProducto,$strBuscar);
                 echo json_encode($data,JSON_UNESCAPED_UNICODE);
             }
         }
