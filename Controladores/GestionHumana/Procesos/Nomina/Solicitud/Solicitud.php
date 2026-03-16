@@ -151,6 +151,7 @@
                             }else{
                                 $det['cod_pago'] = $det['funcionamiento'];
                             }
+
                             $pensionTipo = $det['ptto_para'] =="IN" ? $arrPension['inversion'] : ($det['ptto_para'] =="F" ? $arrPension['funcionamiento'] : $arrPension['comercial']);
                             $saludTipo = $det['ptto_para'] =="IN" ? $arrSalud['inversion'] : ($det['ptto_para'] =="F" ? $arrSalud['funcionamiento'] : $arrSalud['comercial']);
                             $ccfTipo = $det['ptto_para'] =="IN" ? $arrCcf['inversion'] : ($det['ptto_para'] =="F" ? $arrCcf['funcionamiento'] : $arrCcf['comercial']);
@@ -173,14 +174,14 @@
                             //Transporte
                             if($det['tipo_pago'] == "05"){
                                 $tipo = $det['ptto_para'] =="IN" ? $arrTransporte['inversion'] : ($det['ptto_para'] =="F" ? $arrTransporte['funcionamiento'] : $arrTransporte['gastoscomerc']);
-                                if($tipo ==  $cuenta['tipo_pago'] && $det['ptto_salario'] == $cuenta['tipo']){
+                                if($tipo ==  $cuenta['tipo_pago'] && $det['ptto_pago'] == $cuenta['tipo']){
                                     $total += $det['total'];
                                 }
                             }
                             //Alimentación
                             if($det['tipo_pago'] == "04"){
                                 $tipo = $det['ptto_para'] =="IN" ? $arrAlimento['inversion'] : ($det['ptto_para'] =="F" ? $arrAlimento['funcionamiento'] : $arrAlimento['gastoscomerc']);
-                                if($tipo ==  $cuenta['tipo_pago'] && $det['ptto_salario'] == $cuenta['tipo']){
+                                if($tipo ==  $cuenta['tipo_pago'] && $det['ptto_pago'] == $cuenta['tipo']){
                                     $total += $det['total'];
                                 }
                             }
