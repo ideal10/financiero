@@ -19,36 +19,6 @@
             return $data;
         }
 
-        public function get_productos_nivel_uno() {
-            $sql = "SELECT codigo, nombre FROM productospaa WHERE tipo = 1 AND estado = 'S' ORDER BY codigo";
-            $data = $this->select_all($sql);
-            return $data;
-        }
-
-        public function get_pruductos_nivel_dos() {
-            $sql = "SELECT codigo, nombre, padre FROM productospaa WHERE tipo = 2 AND estado = 'S' ORDER BY codigo";
-            $data = $this->select_all($sql);
-            return $data;
-        }
-
-        public function get_pruductos_nivel_tres() {
-            $sql = "SELECT codigo, nombre, padre FROM productospaa WHERE tipo = 3 AND estado = 'S' ORDER BY codigo";
-            $data = $this->select_all($sql);
-            return $data;
-        }
-
-        public function get_pruductos_nivel_cuatro() {
-            $sql = "SELECT codigo, nombre, padre FROM productospaa WHERE tipo = 4 AND estado = 'S' ORDER BY codigo";
-            $data = $this->select_all($sql);
-            return $data;
-        }
-
-        public function get_pruductos_nivel_cinco($padre) {
-            $sql = "SELECT codigo, nombre FROM productospaa WHERE tipo = 5 AND estado = 'S' AND padre = $padre ORDER BY codigo";
-            $data = $this->select_all($sql);
-            return $data;
-        }
-
         public function get_producto($codigo) {
             $sql = "SELECT nombre FROM productospaa WHERE estado = 'S' AND codigo = $codigo";
             $data = $this->select($sql);
@@ -66,6 +36,63 @@
             $resp = $this->select($sql);
             $consecutivo = $resp["cod"] == "" ? 1 : $resp["cod"] + 1;
             return $consecutivo;
+        }
+
+        public function getPaginacionCodigosUnspsc($campoBusqueda, $paginaActual, $limitePagina) {
+            $limit = $search = $inicio = "";
+
+            $inicio = ($paginaActual - 1) * $limitePagina;
+
+            if ($limitePagina != "") {
+                $limit = "LIMIT $inicio, $limitePagina";
+            }
+
+            if ($campoBusqueda != "") {
+                $search = "AND codigo LIKE '$campoBusqueda%' OR nombre LIKE '%$campoBusqueda%'";
+            }
+
+            $sql = "
+                SELECT 
+                    tipo, 
+                    codigo, 
+                    nombre, 
+                    padre 
+                FROM 
+                    productospaa 
+                WHERE 
+                    tipo = 5
+                    AND estado = 'S'
+                    $search
+                ORDER BY 
+                    codigo ASC
+                $limit
+            ";
+            $row = $this->select_all($sql);
+            
+            $sqlTotal = "
+                SELECT 
+                    COUNT(*) AS total
+                FROM 
+                    productospaa 
+                WHERE 
+                    tipo = 5
+                    AND estado = 'S'
+                    $search
+            ";
+            $totalRegistros = $this->select($sqlTotal)['total'];
+            $totalPaginas = intval($totalRegistros > 0 ? ceil($totalRegistros/$limitePagina) : 0);
+            $totalPaginas = $totalPaginas == 0 ? 1 : $totalPaginas;
+
+            $startPage = max(1, $paginaActual - floor(CANT_BTNS / 2));
+            if ($startPage + CANT_BTNS - 1 > $totalPaginas) {
+                $startPage = max(1, $totalPaginas - CANT_BTNS + 1);
+            }
+            $limitPages = min($startPage + CANT_BTNS, $totalPaginas+1);
+
+            return array(
+                "data" => $row,
+                "start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPaginas
+            );
         }
 
         public function get_ids() {

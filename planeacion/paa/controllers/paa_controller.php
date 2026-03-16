@@ -8,16 +8,7 @@
         /* crear */
         public function get() {
             if (!empty($_SESSION)) {
-                $arrResponse = array("modalidades" => $this->get_modalidades(), "fuentes" => $this->get_fuentes(), "nivel_uno" => $this->get_productos_nivel_uno(), "nivel_dos" => $this->get_pruductos_nivel_dos(), "nivel_tres" => $this->get_pruductos_nivel_tres(), "nivel_cuatro" => $this->get_pruductos_nivel_cuatro());
-                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
-            }
-            die();
-        }
-
-        public function productos() {
-            if (!empty($_SESSION)) {
-                $padre = $_POST["padre"];
-                $arrResponse = array("nivel_cinco" => $this->get_pruductos_nivel_cinco($padre));
+                $arrResponse = array("modalidades" => $this->get_modalidades(), "fuentes" => $this->get_fuentes());
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -32,6 +23,17 @@
                     $arrResponse = array("status" => false, "msg" => "Código UNSPSC no existe o no es un producto, verifique el código ingresado");
                 }
 
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            }
+            die();
+        }
+
+        public function getListadoUnspsc() {
+            if (!empty($_SESSION)) {
+                $txt_search = $_POST["txt_search"];
+                $limite_pagina = $_POST["limite_pagina"];
+                $pagina_actual = $_POST["pagina_actual"];
+                $arrResponse = $this->getPaginacionCodigosUnspsc($txt_search, $pagina_actual, $limite_pagina);
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -87,7 +89,7 @@
         public function getEdit() {
             if (!empty($_SESSION)) {
                 $id = $_POST["id"];
-                $arrResponse = array("modalidades" => $this->get_modalidades(), "fuentes" => $this->get_fuentes(), "nivel_uno" => $this->get_productos_nivel_uno(), "nivel_dos" => $this->get_pruductos_nivel_dos(), "nivel_tres" => $this->get_pruductos_nivel_tres(), "nivel_cuatro" => $this->get_pruductos_nivel_cuatro(), "data" => $this->get_data_edit($id), "ids" => $this->get_ids());
+                $arrResponse = array("modalidades" => $this->get_modalidades(), "fuentes" => $this->get_fuentes(), "data" => $this->get_data_edit($id), "ids" => $this->get_ids());
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -144,11 +146,8 @@
     if($_POST){
         $obj = new paaController();
         $accion = $_POST["action"];
-
         if ($accion == "get") {
             $obj->get();
-        } else if ($accion == "nivelCinco") {
-            $obj->productos();
         } else if ($accion == "searchProducto") {
             $obj->searchProducto();
         } else if ($accion == "save") {
@@ -157,6 +156,8 @@
             $obj->getEdit();
         } else if ($accion == "update") {
             $obj->updateEdit();
+        } else if ($accion == "getDatosUnspsc") {
+            $obj->getListadoUnspsc();
         }
     }
 ?>

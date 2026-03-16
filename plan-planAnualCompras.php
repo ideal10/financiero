@@ -179,7 +179,7 @@
                         <div class="d-flex">
                             <div class="form-control w-25">
                                 <label class="form-label m-0" for="">Producto<span class="text-danger fw-bolder">*</span></label>
-                                <input type="text" v-model="codProducto" @dblclick="modalProductos=true;" @change="getProducto()" class="colordobleclik" placeholder="Código UNSPSC">
+                                <input type="text" v-model="codProducto" @dblclick="getPaginacionCodigosUnspsc();" @change="getProducto()" class="colordobleclik" placeholder="Código UNSPSC">
                             </div>
 
                             <div class="form-control justify-between">
@@ -223,67 +223,68 @@
                     <div class="modal-dialog modal-xl">
                         <div class="modal-content">
                             <div class="modal-header">
-                                <h5 class="modal-title">Productos</h5>
+                                <h5 class="modal-title">Productos y servicios finales</h5>
                                 <button type="button" @click="modalProductos=false;" class="btn btn-close"><div></div><div></div></button>
                             </div>
                             <div class="modal-body">
-                                <div class="overflow-auto max-vh-50 overflow-x-hidden">
-                                    <div class="d-flex">
-                                        <div class="form-control">
-                                            <label class="form-label m-0" for="">Nivel uno<span class="text-danger fw-bolder">*</span></label>
-                                            <select v-model="nivelUno" @change="clearNiveles()">
-                                                <option value="">Seleccione</option>
-                                                <option v-for="uno in productosNivelUno" :value="uno.codigo">{{uno.codigo}}-{{uno.nombre}}</option>
-                                            </select>
-                                        </div>
-
-                                        <div class="form-control">
-                                            <label class="form-label m-0" for="">Nivel dos<span class="text-danger fw-bolder">*</span></label>
-                                            <select v-model="nivelDos" @change="clearNiveles()">
-                                                <option value="">Seleccione</option>
-                                                <option v-for="dos in productosNivelDos" :value="dos.codigo" v-if="dos.padre == nivelUno">{{dos.codigo}}-{{dos.nombre}}</option>
-                                            </select>
-                                        </div>
+                                <div class="d-flex">
+                                    <div class="form-control justify-between">
+                                        <label class="form-label m-0" for=""></label>
+                                        <input type="search" v-model="txtSearch" placeholder="Busca por código o nombre" @keyup.enter="getPaginacionCodigosUnspsc()">
                                     </div>
 
-                                    <div class="d-flex">
-                                        <div class="form-control">
-                                            <label class="form-label m-0" for="">Nivel tres<span class="text-danger fw-bolder">*</span></label>
-                                            <select v-model="nivelTres" @change="clearNiveles()">
-                                                <option value="">Seleccione</option>
-                                                <option v-for="tres in productosNivelTres" :value="tres.codigo" v-if="tres.padre == nivelDos">{{tres.codigo}}-{{tres.nombre}}</option>
-                                            </select>
-                                        </div>
-
-                                        <div class="form-control">
-                                            <label class="form-label m-0" for="">Nivel cuatro<span class="text-danger fw-bolder">*</span></label>
-                                            <select v-model="nivelCuatro" @change="getNivelCinco()">
-                                                <option value="">Seleccione</option>
-                                                <option v-for="cuatro in productosNivelCuatro" :value="cuatro.codigo" v-if="cuatro.padre == nivelTres">{{cuatro.codigo}}-{{cuatro.nombre}}</option>
-                                            </select>
-                                        </div>
-                                    </div>
-                                    <br>
-                                    <div class="d-flex flex-column">
-                                        <div class="form-control m-0 mb-3">
-                                            <input type="search" v-model="txtSearch" @keyup="searchData('modalProductos')" placeholder="Busca código o nombre">
-                                        </div>
+                                    <div class="form-control w-25">
+                                        <label class="form-label m-0" for="">Por página:</label>
+                                        <select class="text-center" v-model="selectPorPagina">
+                                            <option value="25">25</option>
+                                            <option value="50">50</option>
+                                            <option value="100">100</option>
+                                            <option value="250">250</option>
+                                            <option value="500">500</option>
+                                            <option value="1000">1000</option>
+                                            <option value="">Todo</option>
+                                        </select>
                                     </div>
 
+                                    <div class="form-control justify-between text-center w-25">
+                                        <label class="form-label m-0" for=""></label>
+                                        <button type="button" @click="getPaginacionCodigosUnspsc()" class="btn btn-primary">Buscar</button>
+                                    </div>
+                                </div>
+                                <div class="overflow-auto max-vh-50 overflow-x-hidden" >
                                     <table class="table table-hover fw-normal">
                                         <thead>
-                                            <tr>
-                                                <th class="text-center" style="width: 20%;">Código</th>
+                                            <tr class="text-center">
+                                                <th>Código</th>
                                                 <th>Nombre</th>
                                             </tr>
                                         </thead>
                                         <tbody>
-                                            <tr v-for="(producto,index) in productos" :key="index" @click="selectItem('selectProducto', producto)">
-                                                <td class="text-center">{{producto.codigo}}</td>
-                                                <td>{{producto.nombre}}</td>
+                                            <tr v-show="productos.length == 0">
+                                                <td colspan="3">
+                                                    <div style="text-align: center; font-size:large" class="h4 text-center">
+                                                        Articulo no encontrados
+                                                    </div>
+                                                </td>
+                                            </tr>
+
+                                            <tr v-for="(data,index) in productos" :key="index" @click="selectItem('selectProducto', data)">
+                                                <td class="text-center w-15">{{ data.codigo }}</td>
+                                                <td>{{ data.nombre }}</td>
                                             </tr>
                                         </tbody>
                                     </table>
+                                </div>
+
+                                <div v-if="productos.length > 0" class="list-pagination-container">
+                                    <p>Página {{ paginaActual }} de {{ intTotalPaginas }}</p>
+                                    <ul class="list-pagination">
+                                        <li v-show="paginaActual > 1" @click="getPaginacionCodigosUnspsc(paginaActual = 1)"><< </li>
+                                        <li v-show="paginaActual > 1" @click="getPaginacionCodigosUnspsc(--paginaActual)"><</li>
+                                        <li v-for="(pagina,index) in arrBotones" :class="paginaActual == pagina ? 'active' : ''" @click="getPaginacionCodigosUnspsc(pagina)" :key="index">{{pagina}}</li>
+                                        <li v-show="paginaActual < intTotalPaginas" @click="getPaginacionCodigosUnspsc(++paginaActual)">></li>
+                                        <li v-show="paginaActual < intTotalPaginas" @click="getPaginacionCodigosUnspsc(paginaActual = intTotalPaginas)" >>></li>
+                                    </ul>
                                 </div>
                             </div>
                         </div>
