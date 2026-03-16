@@ -271,7 +271,7 @@
                     $ingreso = $det['ingreso']['valor'];
                     $gasto = $det['gasto']['valor'];
                     if($modificacion !=  1){
-                        if(($tipoCuenta == "I"  || $tipoCuenta == "C" ) && $ingreso > $saldo || ($tipoCuenta == "G" || $tipoCuenta == "R") && $gasto > $saldo){
+                        if($tipoCuenta == "I" && $ingreso > $saldo || ($tipoCuenta == "G" || $tipoCuenta == "R") && $gasto > $saldo){
                             $det['errores'][] = "El valor no puede ser mayor al saldo";
                             $arrErrores[] = "El valor no puede ser mayor al saldo";
                         }
