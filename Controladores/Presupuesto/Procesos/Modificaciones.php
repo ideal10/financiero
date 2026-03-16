@@ -10,7 +10,7 @@
         }
 
         public function crear($params){
-            if(checkPermiso("w","presupuesto/procesos/modificacion-programacion-presupuestal/buscar")){
+            if(checkPermiso("w","presupuesto/procesos/modificacion-programacion-presupuestal/crear")){
                 $modificacion ="";
                 $acto ="";
                 if(!empty($params))list($modificacion,$acto) = explode(",",$params);
@@ -37,10 +37,9 @@
         } 
 
         public function buscar(){
-            if(checkPermiso("r","presupuesto/procesos/modificacion-programacion-presupuestal/buscar")){
+            if(checkPermiso("r","presupuesto/procesos/modificacion-programacion-presupuestal/crear")){
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=>checkPermiso("r"),"url"=>URL."/presupuesto/procesos/modificacion-programacion-presupuestal/crear"],
-                    "ventana" => ["mostrar"=>true,"url"=>URL."/ccp-principal"],
+                    "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/presupuesto/procesos/modificacion-programacion-presupuestal/crear"],
                     "pdf" => ["mostrar"=>true,"evento"=>"@click","funcion"=>"exportData(1)"],
                     "excel" => ["mostrar"=>true,"evento"=>"@click","funcion"=>"exportData(2)"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/presupuesto/procesos/modificacion-programacion-presupuestal/buscar"],
@@ -58,7 +57,7 @@
         }
 
         public function pdf($params){
-           if(checkPermiso("r","presupuesto/procesos/modificacion-programacion-presupuestal/buscar")){
+           if(checkPermiso("r","presupuesto/procesos/modificacion-programacion-presupuestal/crear")){
                 list($modificacion,$acto) = explode(",",$params);
                 $request = $this->model->selectActoDetalle($modificacion,$acto);
                 if(!empty($request)){
@@ -87,7 +86,7 @@
         }
 
         public function excel($params){
-           if(checkPermiso("r","presupuesto/procesos/modificacion-programacion-presupuestal/buscar")){
+           if(checkPermiso("r","presupuesto/procesos/modificacion-programacion-presupuestal/crear")){
                 list($modificacion,$acto) = explode(",",$params);
                 $request = $this->model->selectActoDetalle($modificacion,$acto);
                 if(!empty($request)){
@@ -116,7 +115,7 @@
         }
 
         public function getDatosIniciales(){
-            if(checkPermiso("r","presupuesto/procesos/modificacion-programacion-presupuestal/buscar")){
+            if(checkPermiso("r","presupuesto/procesos/modificacion-programacion-presupuestal/crear")){
                 $arrResponse = [
                     "dependencias"=>getSeccionesPresupuestales("",getVigenciaActual()),
                     "vigencias"=>getVigenciasGasto(),
@@ -130,7 +129,7 @@
         }
 
         public function getActos(){
-            if(checkPermiso("r","presupuesto/procesos/modificacion-programacion-presupuestal/buscar")){
+            if(checkPermiso("r","presupuesto/procesos/modificacion-programacion-presupuestal/crear")){
                 if($_POST){
                     $intTipo = intval($_POST['tipo']);
                     $intEstadoActo = intval($_POST['acto']);
@@ -142,7 +141,7 @@
         }
 
         public function getActoDetalle(){
-            if(checkPermiso("r","presupuesto/procesos/modificacion-programacion-presupuestal/buscar")){
+            if(checkPermiso("r","presupuesto/procesos/modificacion-programacion-presupuestal/crear")){
                 if($_POST){
                     $intTipo = intval($_POST['tipo']);
                     $intActo = intval($_POST['acto']);
@@ -154,7 +153,7 @@
         }
 
         public function getBuscar(){
-            if(checkPermiso("r","presupuesto/procesos/modificacion-programacion-presupuestal/buscar")){
+            if(checkPermiso("r","presupuesto/procesos/modificacion-programacion-presupuestal/crear")){
                 $intPaginas = intval($_POST['paginas']);
                 $intPaginaNow = intval($_POST['pagina']);
                 $strBuscar = replaceChar(strClean($_POST['buscar']));
@@ -205,8 +204,8 @@
         }
 
         public function guardar(){
-            if(checkPermiso("w","presupuesto/procesos/modificacion-programacion-presupuestal/buscar") || 
-                checkPermiso("u","presupuesto/procesos/modificacion-programacion-presupuestal/buscar")){
+            if(checkPermiso("w","presupuesto/procesos/modificacion-programacion-presupuestal/crear") || 
+                checkPermiso("u","presupuesto/procesos/modificacion-programacion-presupuestal/crear")){
                 $data = json_decode(file_get_contents("php://input"),true);
                 $diferenciaFuente = intval($data['diferencia_fuente']);
                 $diferenciaDetalle = intval($data['diferencia_detalle']);

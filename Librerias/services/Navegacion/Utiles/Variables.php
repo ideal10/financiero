@@ -2088,14 +2088,14 @@
                                 "comando"=>"PPMC",
                                 "estado"=>1,
                                 "orden"=>2,
-                                "ruta"=>"presupuesto/procesos/acto-administrativo/buscar",
+                                "ruta"=>"presupuesto/procesos/acto-administrativo/crear",
                             ],
                             [
                                 "nombre"=>"Modificacion a la programacion presupuestal",
                                 "comando"=>"PPMP",
                                 "estado"=>1,
                                 "orden"=>4,
-                                "ruta"=>"presupuesto/procesos/modificacion-programacion-presupuestal/buscar",
+                                "ruta"=>"presupuesto/procesos/modificacion-programacion-presupuestal/crear",
                             ],
                             [
                                 "nombre"=>"Adicion",

@@ -10,7 +10,7 @@
         }
 
         public function crear(){
-            if(checkPermiso("w","presupuesto/procesos/acto-administrativo/buscar")){
+            if(checkPermiso("w","presupuesto/procesos/acto-administrativo/crear")){
                 $data['botones'] = [
                     "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/presupuesto/procesos/acto-administrativo/buscar"],
@@ -30,7 +30,7 @@
         }
 
         public function ver($params){
-            if(checkPermiso("r","presupuesto/procesos/acto-administrativo/buscar")){
+            if(checkPermiso("r","presupuesto/procesos/acto-administrativo/crear")){
                 $request = $this->model->selectDato($params);
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/presupuesto/procesos/acto-administrativo/crear"],
@@ -53,7 +53,7 @@
         }
 
         public function buscar(){
-            if(checkPermiso("r","presupuesto/procesos/acto-administrativo/buscar")){
+            if(checkPermiso("r","presupuesto/procesos/acto-administrativo/crear")){
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/presupuesto/procesos/acto-administrativo/crear"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/presupuesto/procesos/acto-administrativo/buscar"],
@@ -71,7 +71,7 @@
         }
 
         public function guardar(){
-            if(checkPermiso("r","presupuesto/procesos/acto-administrativo/buscar")){
+            if(checkPermiso("r","presupuesto/procesos/acto-administrativo/crear")){
                 if(!empty($_POST)){
                     $data = json_decode($_POST['data'],true);
                     $arrValid = [
@@ -107,12 +107,12 @@
                             $data['archivo'] = $strArchivo;
                             $this->model->beginTransaction();
                             if($intId == 0){
-                                if(checkPermiso("w","presupuesto/procesos/acto-administrativo/buscar")){
+                                if(checkPermiso("w","presupuesto/procesos/acto-administrativo/crear")){
                                     $request = $this->model->insertDatos($data);
                                     $opcion = 1;
                                 }
                             }else{
-                                if(checkPermiso("u","presupuesto/procesos/acto-administrativo/buscar")){
+                                if(checkPermiso("u","presupuesto/procesos/acto-administrativo/crear")){
                                     $request = $this->model->updateDatos($data);
                                     $opcion = 2;
                                 }
@@ -145,7 +145,7 @@
         }
 
         public function getBuscar(){
-            if(checkPermiso("r","presupuesto/procesos/acto-administrativo/buscar")){
+            if(checkPermiso("r","presupuesto/procesos/acto-administrativo/crear")){
                 if($_POST){
                     $intPaginas = intval($_POST['paginas']);
                     $intPaginaNow = intval($_POST['pagina']);
@@ -160,7 +160,7 @@
         }
 
         public function getDatos(){
-            if(checkPermiso("r","presupuesto/procesos/acto-administrativo/buscar")){
+            if(checkPermiso("r","presupuesto/procesos/acto-administrativo/crear")){
                 if($_POST){
                     $id = intval($_POST['codigo']);
                     $request = $this->model->selectDato($id);
