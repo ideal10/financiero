@@ -28,6 +28,9 @@
     $router->setRoute("presupuesto/procesos/modificacion-programacion-presupuestal/pdf/","Presupuesto/Procesos/Modificaciones/pdf");
     $router->setRoute("presupuesto/procesos/modificacion-programacion-presupuestal/excel/","Presupuesto/Procesos/Modificaciones/excel");
 
+    //Creación de rubros
+    $router->setRoute("presupuesto/procesos/creacion-rubros/crear/","Presupuesto/Procesos/CrearRubros/crear");
+
     /* Herramientas */
 
     //Selecciona cuentas ingresos
