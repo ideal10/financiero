@@ -55,6 +55,7 @@
 				$intId = $params;
 				$data['botones'] = [
 					"nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/tesoreria/ica/crear"],
+					"guardar" => ["mostrar"=>true,"funcion"=>"editar()"],
 					"buscar" => ["mostrar"=>true,"url"=>URL."/tesoreria/ica/buscar"],
 					"ventana" => ["mostrar"=>true,"url"=>URL."/teso-principal"],
 					"duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/tesoreria/ica/ver/$intId"],
@@ -93,6 +94,41 @@
 				if(checkPermiso("w","tesoreria/ica/crear")){
 					$request = $this->model->insertCab($dataCab);
 					$id = $request;
+				
+					if($request > 0){
+						$this->model->insertDet($id,$arrData);
+						$arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
+					}else{
+						$arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo.");
+					}
+				}
+				
+				echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+			}
+			die();
+		}
+
+		public function editar(){
+			if(checkPermiso("r","tesoreria/ica/crear")){
+				$dataCab = [
+					"idConsecutivo"=> strClean($_POST["consecutivo"]),
+					"fechaSolicitud" => strClean($_POST["fecha"]),
+					"vigenciaPeriodo" => strClean($_POST["vigencia"]),
+					"tipoPeriodo" => strClean($_POST["periodo"]),
+					"mesPeriodo" => strClean($_POST["mes"]),
+					"cuentaBanco" => strClean($_POST["cuenta"]),
+					"valorSanciones" => strClean($_POST["sanciones"]),
+					"valorIntereses" => strClean($_POST["intereses"]),
+					"valorTotal" => floatval($_POST['valor']),
+					"terceroRecaudo" => strClean($_POST['codigo']),
+					"objeto" => strClean(replaceChar($_POST["descripcion"]))
+				];
+
+				$arrData = json_decode($_POST['detalles'],true);
+
+				if(checkPermiso("w","tesoreria/ica/crear")){
+					$request = $this->model->updateData($dataCab);
+					$id = strClean($_POST["consecutivo"]);
 				
 					if($request > 0){
 						$this->model->insertDet($id,$arrData);
