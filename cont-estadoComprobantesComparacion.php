@@ -86,6 +86,7 @@
 								<ol>
 									<!-- <li onClick="location.href='cont-comparaegresocxp.php'" class='mgbt3'>Comparar cuentas de egreso y cxp en contabilidad </li> -->
 									<li onClick="location.href='cont-comparacion-liquidacionNomina.php'" class='mgbt3'>Comparar Liquidación de nomina - contabilidad</li>
+									<li onClick="location.href='cont-comparacion-liquidacionNomina2026.php'" class='mgbt3'>Comparar Liquidación de nomina - contabilidad 2026</li>
 									<li onClick="location.href='cont-comparacion-nomina_egreso.php'" class='mgbt3'>Comparar Nomina - Egresos </li>
 									<li onClick="location.href='cont-comparacion-liquidacion_ingresos.php'" class='mgbt3'>Comparar Liquidacion - Ingresos </li>
 									<li onClick="location.href='cont-comparasalidasalmacencontabilidad.php'"class='mgbt3'>Comparar salida por reservas de almacen - contabilidad </li>
