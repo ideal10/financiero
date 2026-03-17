@@ -37,6 +37,7 @@
             $this->insert($sqlNom,[$request,0,0,0,$this->intVigencia,"S",0]);
             return $request;
         }
+
         public function insertLiquidacionDet(int $intConsecutivo,array $arrData,array $arrDescuentos,array $arrRetenciones,$intTipo){
             $this->intConsecutivo = $intConsecutivo;
             foreach ($arrData as $data) {
@@ -137,6 +138,7 @@
                 $this->insert($sql,$dato);
             }
         }
+
         public function updateLiquidacionDet(int $intConsecutivo,array $arrData,$intTipo){
             $this->intConsecutivo = $intConsecutivo;
             $this->delete("DELETE FROM humnomina_det WHERE id_nom = $this->intConsecutivo");
@@ -199,14 +201,15 @@
                         $data['tipo_contrato'],
                         $intTipo == 2 ? $data['valor_empleado'] : 0,
                         $intTipo == 2 ? $data['resultado'] : 0,
-                        $data['valor_salud_empleado'],
-                        $data['valor_pension_empleado'],
-                        $data['fondo_empleado'],
+                        $intTipo == 2 ? $data['salud_empleado'] : $data['valor_salud_empleado'],
+                        $intTipo == 2 ? $data['pension_empleado'] : $data['valor_pension_empleado'],
+                        $intTipo == 2 ? $data['fondo_empleado'] : $data['valor_fondo'],
                         $data['meta'],
                     ]);
                 }
             }
         }
+
         public function updateLiquidacion(int $intConsecutivo,int $intModo,$intTipo){
             $this->intConsecutivo = $intConsecutivo;
             $this->intIdNovedad = $this->select("SELECT novedad_id FROM humnomina WHERE id_nom = $this->intConsecutivo")['novedad_id'];
@@ -240,6 +243,7 @@
             }
             return $return;
         }
+
         public function selectLiquidacionesSearch($intPaginas,$intPaginaNow,$strFechaInicial,$strFechaFinal,$strCodigo,$intTipo){
             $limit ="";
             $intInicio = ($intPaginaNow-1)*$intPaginas;
@@ -288,6 +292,7 @@
             $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
             return $arrResponse;
         }
+
         public function selectLiquidacion(int $intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;
             $sql="SELECT cab.id_nom,cab.fecha,m.nombre as mes,cab.tipo,
@@ -384,6 +389,7 @@
             }
             return $request;
         }
+
         public function selectLiquidaciones(){
             $sql="SELECT cab.id_nom as id,cab.fecha,m.nombre as mes,cab.novedad_id,
             cab.vigencia,cab.estado,cab.descripcion
@@ -460,6 +466,7 @@
             }
             return $arrData;
         }
+
         public function selectNominaDescuentos(int $intConsecutivo,int $intContrato,string $strTipoPago){
             $this->intConsecutivo = $intConsecutivo;
             $sql = "SELECT cab.*,det.nombre
@@ -470,6 +477,7 @@
             $request = $this->select_all($sql);
             return $request;
         }
+
         public function selectNovedades($intRetroactivo=0){
             $cond="cab.estado ='S' AND cab.prenomina =0";
             if($intRetroactivo){
@@ -487,6 +495,7 @@
             $request = $this->select_all($sql);
             return $request;
         }
+
         public function selectNovedad(int $intConsecutivo,$intRetroactivo = 0){
             $arrParafiscales = $this->selectParafiscales();
             $arrGenerales = $this->selectGenerales();
@@ -788,6 +797,7 @@
             }
             return $arrData;
         }
+
         public function selectParafiscales(){
             $sql = "SELECT codigo,nombre,tipo,estado,porcentaje FROM humparafiscalesccpet";
             $request = $this->select_all($sql);
@@ -801,6 +811,7 @@
                 "aporte_esap"=>array_values(array_filter($request,function($e){return $e['codigo']==32;}))[0],
             ];
         }
+
         public function selectFondoSolidario(){
             $salario = $this->selectGenerales()['salario'];
             $sql = "SELECT * FROM humfondosoli WHERE estado = 'S'";
@@ -812,6 +823,7 @@
                 return $e;
             },$request);
         }
+
         public function selectVariablesPago(){
             $sql = "SELECT * FROM ccpethumvariables WHERE estado = 'S'";
             $request = $this->select_all($sql);
@@ -834,21 +846,25 @@
             }
             return $request;
         }
+
         public function selectParametrosNomina(){
             $sql = "SELECT * FROM humparametrosliquida";
             $request = $this->select($sql);
             return $request;
         }
+
         public function selectGenerales(){
             $sql = "SELECT salario,transporte,alimentacion,uvt FROM admfiscales ORDER BY vigencia DESC";
             $request = $this->select($sql);
             return $request;
         }
+
         public function selectMeses(){
             $sql = "SELECT * FROM meses WHERE estado = 'S'";
             $request = $this->select_all($sql);
             return $request;
         }
+
         public function selectContratos(){
             $sql = "SELECT
             cab.id as codigo,
