@@ -67,7 +67,16 @@ const app = {
 
     methods: {
 
+        getRubros:async function(){
+            const formData = new FormData();
+            formData.append("tipo",this.selectTipoCuenta);
+            const response = await fetch(base_url+"/Presupuesto/Procesos/CrearRubros/getRubros",{method:"POST",body:formData});
+            const objData = await response.json();
+            this.arrDetalle = objData;
+        },
+
         getData:async function(){
+            await this.getRubros();
             const response = await fetch(base_url+"/Presupuesto/Procesos/CrearRubros/getDatosIniciales");
             const objData = await response.json();
             this.arrDependencias = objData.dependencias;
@@ -122,27 +131,20 @@ const app = {
             }).then(async function(result){
                 if(result.isConfirmed){
                     const data = {
-                        "id":vue.intConsecutivo,
-                        "acto_id":vue.objActo.id,
-                        "modificacion":vue.selectModificacion,
-                        "finalizar":vue.isFinalizar,
-                        "fecha":vue.strFecha,
-                        "detalle":vue.arrDetalle,
-                        "diferencia_fuente":vue.isFuentes,
-                        "diferencia_detalle":vue.totales.diferencia != 0,
+                        "tipo":vue.selectTipoCuenta,
+                        "rubros":vue.rubros,
                     }
 
                     vue.isLoading = true;
-                    const response = await fetch(base_url+"/Presupuesto/Procesos/Modificaciones/guardar",{method:"POST",body:JSON.stringify(data)});
+                    const response = await fetch(base_url+"/Presupuesto/Procesos/CrearRubros/guardar",{method:"POST",body:JSON.stringify(data)});
                     const objData = await response.json();
                     vue.isLoading = false;
 
                     if(objData.status){
                         Swal.fire("Guardado",objData.msg,"success");
+                        vue.getRubros();
                     }else{
                         Swal.fire("Error",objData.msg,"error");
-                        vue.errores = objData.errores ? objData.errores : {};
-                        vue.arrDetalle = objData.detalle ? objData.detalle : [];
                     }
                 }
             });
@@ -162,86 +164,72 @@ const app = {
         },
 
         addItem:function(){
-            if(this.selectActo == ""){
-                Swal.fire("Atención!","Debe seleccionar el acto administrativo","warning");
-                return false;
-            }
-
-            if(this.selectModificacion == ""){
-                Swal.fire("Atención!","Debe seleccionar el tipo de modificación","warning");
+            if(this.selectTipoCuenta == ""){
+                Swal.fire("Atención!","Debe seleccionar el tipo de cuenta","warning");
                 return false;
             }
 
             if(this.objFuente.codigo ==""){
-                Swal.fire("Atención!","Debe seleccionar un rubro","warning");
+                Swal.fire("Atención!","Debe seleccionar la fuente","warning");
                 return false;
             }
 
-            if(this.objValor.valor <= 0 || this.objValor.valor == ""){
-                Swal.fire("Atención!","El valor no puede ser menor o igual a cero","warning");
+            if(this.objCuenta.codigo ==""){
+                Swal.fire("Atención!","Debe seleccionar la cuenta","warning");
                 return false;
             }
 
-            if(this.selectModificacion == 2 && this.saldo < parseFloat(this.objValor.valor) || 
-            this.selectModificacion == 3 && this.saldo < parseFloat(this.objValor.valor) && this.selectTraslado == "R" ){
-                Swal.fire("Atención!","El valor no puede ser mayor al saldo","warning");
+            if(this.selectDependencia ==""){
+                Swal.fire("Atención!","Debe seleccionar la dependencia","warning");
                 return false;
             }
+
+            if(this.selectVigenciaGasto ==""){
+                Swal.fire("Atención!","Debe seleccionar la vigencia","warning");
+                return false;
+            }
+
+            if(this.selectMedioPago ==""){
+                Swal.fire("Atención!","Debe seleccionar el medio de pago","warning");
+                return false;
+            }
+
+            const dependencia = this.selectDependencia;
+            const vigencia = this.selectVigenciaGasto;
 
             const obj = {
-                "tipo_cuenta":this.selectModificacion != 3 ? this.selectTipoCuenta : this.selectTraslado,
-                "tipo_gasto":this.selectTipoGasto,
+                "existe":0,
+                "tipo_cuenta":this.selectTipoCuenta,
                 "dependencia":this.selectDependencia,
                 "vigencia":this.selectVigenciaGasto,
                 "medio_pago":this.selectMedioPago,
-                "cuenta":this.objCuenta,
-                "fuente":this.objFuente,
-                "bpin":this.objProyecto.codigo,
-                "nombre_bpin":this.objProyecto.nombre,
-                "indicador":this.objProyecto.indicador,
-                "nombre_indicador":this.objProyecto.nombre_indicador ? this.objProyecto.nombre_indicador : "",
-                "meta":this.objProyecto.meta,
-                "nombre_meta":this.objProyecto.nombre_meta ? this.objProyecto.nombre_meta : "",
-                "nombre_vigencia":this.objCuenta.nombre_vigencia ? this.objCuenta.nombre_vigencia : this.objProyecto.nombre_vigencia,
-                "nombre_dependencia":this.objCuenta.nombre_dependencia ? this.objCuenta.nombre_dependencia : this.objProyecto.nombre_seccion,
-                "saldo":this.saldo, 
-            }
-
-            if(this.selectModificacion == 3){
-                obj['ingreso'] = this.selectTraslado == "C" ? this.objValor: {valor:0,valor_formato:"$0"}
-                obj['gasto'] = this.selectTraslado == "R" ? this.objValor: {valor:0,valor_formato:"$0"}
-            }else{
-                obj['ingreso'] = this.selectTipoCuenta == "I" ? this.objValor: {valor:0,valor_formato:"$0"}
-                obj['gasto'] = this.selectTipoCuenta == "G" ? this.objValor: {valor:0,valor_formato:"$0"}
+                "nombre":this.objCuenta.nombre,
+                "codigo":this.objCuenta.codigo,
+                "codigo_fuente":this.objFuente.codigo,
+                "nombre_fuente":this.objFuente.nombre,
+                "nombre_vigencia":this.arrVigencias.filter(function(e){return e.codigo == vigencia})[0]['nombre'],
+                "nombre_dependencia":this.arrDependencias.filter(function(e){return e.codigo == dependencia})[0]['nombre'],
             }
 
             let flag = this.arrDetalle.filter(function(e){
-                return  e.dependencia == obj.dependencia &&  e.vigencia == obj.vigencia &&
-                e.medio_pago == obj.medio_pago && e.cuenta == obj.cuenta &&
-                e.fuente == obj.fuente && e.bpin == obj.bpin &&
-                e.indicador == obj.indicador && e.meta == obj.meta
+                return  e.dependencia == obj.dependencia 
+                &&  e.vigencia == obj.vigencia 
+                && e.medio_pago == obj.medio_pago 
+                && e.cuenta == obj.cuenta 
+                && e.fuente == obj.fuente
             }).length > 0;
 
             if(flag){
-                Swal.fire("Atención!","Este detalle ya fue agregado, intente con otro.","warning");
+                Swal.fire("Atención!","Este rubro ya fue agregado, intente con otro.","warning");
                 return false;
             }
 
-            this.arrDetalle.push(JSON.parse(JSON.stringify(obj)));
-
-            this.objProyecto={
-                nombre:"",
-                codigo:"",
-                sector:"",
-                programa:"",
-                producto:"",
-                indicador:"",
-                meta:"",
-                rubro:"",
-            }
+            this.arrDetalle.unshift(JSON.parse(JSON.stringify(obj)));
             this.objCuenta={nombre:"",codigo:""};
             this.objFuente={nombre:"",codigo:""};
-            this.strRubro ="";
+            this.selectVigenciaGasto ="";
+            this.selectMedioPago ="";
+            this.selectDependencia ="";
         },
 
         delItem:function(index){
@@ -249,8 +237,9 @@ const app = {
         },
     },
     computed:{
-        
-
+        rubros:function(){
+            return this.arrDetalle.filter(function(e){return e.existe == 0});
+        }
     }
 }
 

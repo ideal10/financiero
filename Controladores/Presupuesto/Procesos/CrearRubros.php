@@ -10,15 +10,12 @@
         }
 
         public function crear(){
-            if(checkPermiso("w","presupuesto/procesos/modificacion-programacion-presupuestal/buscar")){
+            if(checkPermiso("w","presupuesto/procesos/creacion-rubros/crear")){
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=>checkPermiso("r"),"url"=>URL."/presupuesto/procesos/creacion-rubros/crear"],
                     "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
-                    "buscar" => ["mostrar"=>true,"url"=>URL."/presupuesto/procesos/creacion-rubros/buscar"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/presupuesto/creacion-rubros/crear"],
-                    "atras" => ["mostrar"=>true,"url"=>URL."/presupuesto/procesos/creacion-rubros/buscar"],
                 ];
-                $data['titulo_pagina'] = "Modificación a la programación presupuestal";
+                $data['titulo_pagina'] = "Creación de rubros";
                 $data['nombre_tipo_pagina'] = "Crear";
                 $data['tipo_pagina'] = 1;
                 $data['vue'] =true;
@@ -31,7 +28,7 @@
         }
 
         public function getBuscar(){
-            if(checkPermiso("r","presupuesto/procesos/modificacion-programacion-presupuestal/buscar")){
+            if(checkPermiso("r","presupuesto/procesos/creacion-rubros/crear")){
                 $intPaginas = intval($_POST['paginas']);
                 $intPaginaNow = intval($_POST['pagina']);
                 $strBuscar = replaceChar(strClean($_POST['buscar']));
@@ -49,13 +46,46 @@
         }
 
         public function getDatosIniciales(){
-            if(checkPermiso("r","presupuesto/procesos/modificacion-programacion-presupuestal/buscar")){
+            if(checkPermiso("r","presupuesto/procesos/creacion-rubros/crear")){
                 $arrResponse = [
                     "dependencias"=>getSeccionesPresupuestales("",getVigenciaActual()),
                     "vigencias"=>getVigenciasGasto(),
                     "areas"=>getAreasPlaneacion(),
                 ];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            }
+            die();
+        }
+
+        public function guardar(){
+            if(checkPermiso("w","presupuesto/procesos/creacion-rubros/crear")){
+                $data = json_decode(file_get_contents("php://input"),true);
+                try {
+                    $this->model->beginTransaction();
+                    $this->model->insertDatos($data);
+                    $arrResponse = array("status"=>true,"msg"=>"Datos guardados.");
+                    $this->model->commit();
+                } catch (Exception $e) {
+                    $arrResponse = array("status"=>false,"msg"=>"Ha ocurrido un error, inténtelo de nuevo.","error"=>$e);
+                }
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            }
+            die();
+        }
+
+        public function getRubros(){
+            if(checkPermiso("r","presupuesto/procesos/creacion-rubros/crear")){
+                if($_POST){
+                    $tipo = strClean($_POST['tipo']);
+    
+                    if($tipo == "I"){
+                        $request = $this->model->selectIngresos();
+                    }else{
+                        $request = $this->model->selectGastos();
+                    }
+    
+                    echo json_encode($request,JSON_UNESCAPED_UNICODE);
+                }
             }
             die();
         }

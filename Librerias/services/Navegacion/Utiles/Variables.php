@@ -2081,7 +2081,7 @@
                                 "comando"=>"PPMB",
                                 "estado"=>1,
                                 "orden"=>1,
-                                "ruta"=>"ccp-rubros",
+                                "ruta"=>"presupuesto/procesos/creacion-rubros/crear",
                             ],
                             [
                                 "nombre"=>"Actos Administrativos",
