@@ -262,9 +262,11 @@ $pdf->ln();
 $pdf->SetFont('helvetica','',8);
 $pdf->SetFillColor(255,255,255);
 $fill = true;
+$lastIndex = count($dataProductos) - 1;
 foreach ($dataProductos as $key => $item) {
     $getY = $pdf->getY();
-    if ($getY > 200) {
+    $threshold = ($key === $lastIndex) ? 220 : 260;
+    if ($getY > $threshold) {
         $pdf->AddPage();
     }
 
