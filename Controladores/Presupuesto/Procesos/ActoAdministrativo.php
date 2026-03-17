@@ -180,7 +180,7 @@
         }
 
         public function anular(){
-            if(checkPermiso("d","gestion-humana/procesos/contratos/menu")){
+            if(checkPermiso("d","presupuesto/procesos/acto-administrativo/crear")){
                 if($_POST){
                     $id = intval($_POST['id']);
                     $vigencia = intval($_POST['vigencia']);

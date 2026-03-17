@@ -374,8 +374,8 @@ class InversionInicialModel extends Mysql {
             $this->medioPago,
             $this->valor,
             "S",
-            $arrDet['check_indicador'] == true ? $this->indicadorProducto : $this->producto,
-            $arrDet['check_meta'] == true ? $this->meta : "",
+            $arrDet['check_indicador']  ? $this->indicadorProducto : $this->producto,
+            $arrDet['check_meta'] ? $this->meta : "",
             $this->politicaPublica,
             $this->vigenciaGasto,
             $this->detalleSectorial

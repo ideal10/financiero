@@ -167,14 +167,16 @@ const app = ({
             formData.append("vigencia", this.vigencia);
             formData.append("medio_pago", this.situacionFondos);
             formData.append("valor", this.valorPresupuesto);
-            formData.append("check_indicador", this.checkIndicadorProducto);
-            formData.append("check_meta", this.checkMeta);
+            formData.append("check_indicador", this.checkIndicadorProducto ? 1 : 0);
+            formData.append("check_meta", this.checkMeta ? 1 : 0);
             formData.append("arr_item", JSON.stringify(this.arrItem));
             formData.append("politica_publica", this.codigoPoliticaPublica);
             formData.append("vigencia_gasto", this.codigoVigenciaGasto);
             formData.append("detalle_sectorial", this.detalleSectorial);
+            this.isLoading = true;
             const response = await fetch(base_url+"/Presupuesto/Procesos/InversionInicial/saveAtributos",{method:"POST",body:formData});
             const objData = await response.json();
+            this.isLoading = false;
 
             if(objData.status) {        
                 Swal.fire("Guardado",objData.msg,"success");
