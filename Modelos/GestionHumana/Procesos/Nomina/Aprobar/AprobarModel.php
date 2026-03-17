@@ -676,40 +676,9 @@
 						array_push($arrCuentas,$data);
 						if(isset($det['descuentos'])){$arrCuentas = $this->setDescuentos($arrCuentas,$det['descuentos'],$data,$strMes,$arrConfigBasica);}
 					}
-					//Transporte
-					if($det['total'] > 0 && $det['tipo_pago'] == "05"){
-						$tipo = ($det['ptto_para'] =="IN" ? $arrTransporte['inversion'] : $det['ptto_para'] =="F") ? $arrTransporte['funcionamiento'] : $arrTransporte['gastoscomerc'];
-						$data = [
-							"centro_costo"=>$det['centro_costo'],
-							"documento"=>$det['documento'],
-							"total"=>$det['total'],
-							"tipo"=>$det['ptto_salario'],
-							"cod_pago"=>$tipo,
-							"detalle"=>$det['nombre_variable']." mes de ".$strMes,
-							"sector"=>$det['sector'],
-							"tercero"=>$det['documento'],
-						];
-						array_push($arrCuentas, $data);
-						if(isset($det['descuentos'])){$arrCuentas = $this->setDescuentos($arrCuentas,$det['descuentos'],$data,$strMes,$arrConfigBasica);}
-					}
-					//Alimentación
-					if($det['total'] > 0 && $det['tipo_pago'] == "04"){
-						$tipo = ($det['ptto_para'] =="IN" ? $arrAlimento['inversion'] : $det['ptto_para'] =="F") ? $arrAlimento['funcionamiento'] : $arrAlimento['gastoscomerc'];
-						$data = [
-							"centro_costo"=>$det['centro_costo'],
-							"documento"=>$det['documento'],
-							"total"=>$det['total'],
-							"tipo"=>$det['ptto_salario'],
-							"cod_pago"=>$tipo,
-							"detalle"=>$det['nombre_variable']." mes de ".$strMes,
-							"sector"=>$det['sector'],
-							"tercero"=>$det['documento'],
-						];
-						array_push($arrCuentas, $data);
-						if(isset($det['descuentos'])){$arrCuentas = $this->setDescuentos($arrCuentas,$det['descuentos'],$data,$strMes,$arrConfigBasica);}
-					}
+
 					//Otros pagos
-					if($det['total'] > 0 && $det['tipo_pago'] != "01" && $det['tipo_pago'] != "04" && $det['tipo_pago'] != "05"){
+					if($det['total'] > 0 && $det['tipo_pago'] != "01"){
 						$resultado = 0;
 						if(!empty($arrProvisiones)){
 							$arrPagos = array_filter($detalle,function($e) use($det){return $e['documento'] == $det['documento'];});
