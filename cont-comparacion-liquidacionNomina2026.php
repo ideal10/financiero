@@ -251,7 +251,7 @@
 								}
 								$nombreTercero = buscatercero($rowReciboCaja['tercero']);
 								echo "
-								<tr class='$co' style='text-transform:uppercase; text-align:center; $estilo;' ondblclick=\"direccionaComprobante(".$rowIdCat['id_cat'].", $codigoComprobante, ".$rowReciboCaja['id_nom'].");\">
+								<tr class='$co' style='text-transform:uppercase; text-align:center; $estilo;' ondblclick=\"direccionaComprobante(".$rowIdCat['id_cat'].", $codigoComprobante, ".$rowReciboCaja['id_aprob'].");\">
 									<td> ".$rowReciboCaja['id_aprob']." (".$rowReciboCaja['id_nom'].") </td>
 									<td> ".date('d-m-Y',strtotime($rowReciboCaja['fecha']))." </td>
 									<td style='text-align: left;'> ".$rowComprobanteCab['concepto']." - $nombreTercero</td>
