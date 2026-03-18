@@ -417,7 +417,7 @@
 					$_POST['fecha'] = date('d-m-Y',strtotime($row[3]));
 					$_POST['contrato'] = $row[4];
 					$_POST['idcdp'] = $row[5];
-					$_POST['ntercero'] = number_format($row[6],0,',','.');
+					$_POST['ntercero'] = $row[6];
 					$sqlrter = "SELECT nombre1, nombre2, apellido1, apellido2, razonsocial FROM terceros WHERE cedulanit = '$row[6]'";
 					$rester = mysqli_query($linkbd,$sqlrter);
 					$rowter = mysqli_fetch_row($rester);
