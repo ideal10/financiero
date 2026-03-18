@@ -207,7 +207,7 @@
 								if($rowReciboCaja['tipo'] == 1){
 									if($rowReciboCaja['cc'] == "-1"){ 
 										$sqlReciboCajaDetalles = "SELECT SUM(
-											CASE WHEN netopagar != 0 THEN totaldev ELSE 0 END + cajacf + sena + icbf + instecnicos + esap + arp + salud + saludemp + pension + pensionemp + fondosolid + retefte + otrasdeduc
+											CASE WHEN netopagar != 0 THEN totaldev ELSE 0 END + salud + pension + fondosolid + retefte + otrasdeduc 
 										) AS total_general 
 										FROM humnomina_det 
 										WHERE id_nom = $rowReciboCaja[id_nom] AND estado != 'N'";
