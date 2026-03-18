@@ -48,7 +48,14 @@ class SeguimientoPdt extends Controllers{
 
     public function getDatosIniciales(){
         if(true){
-            $data = $this->model->selectPDTs();
+            $data = [
+                "pdts"=>$this->model->selectPDTs(),
+                "sectores"=>HelperPlaneacion::getSectoresBancoProyectos(),
+                "programas"=>HelperPlaneacion::getProgramasBancoProyectos(),
+                "productos"=>HelperPlaneacion::getProductosBancoProyectos(),
+                "indicadores"=>HelperPlaneacion::getIndicadoresBancoProyectos(),
+                "metas"=>HelperPlaneacion::getMetasBancoProyectos(),
+            ];
             echo json_encode($data,JSON_UNESCAPED_UNICODE);
         }
         die();

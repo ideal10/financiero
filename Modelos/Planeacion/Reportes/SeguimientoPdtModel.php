@@ -26,7 +26,36 @@ class SeguimientoPdtModel extends Mysql {
     public function selectDatos($filtros=[]){
         $pdt = intval($filtros['pdt']);
         $vigencia = intval($filtros['vigencia']);
+        $sectores = $filtros['sectores'];
+        $programas = $filtros['programas'];
+        $productos = $filtros['productos'];
+        $indicadores = $filtros['indicadores'];
+        $metas = $filtros['metas'];
 
+        if(!empty($sectores)){
+            $datos = implode(",",$sectores);
+            $sectores = " AND SUBSTRING(det.indicador, 1, 2) IN ($datos)";
+        }else {$sectores ="";}
+
+        if(!empty($programas)){
+            $datos = implode(",",$programas);
+            $programas = " AND SUBSTRING(det.indicador, 1, 4) IN ($datos)";
+        }else {$programas ="";}
+
+        if(!empty($productos)){
+            $datos = implode(",",$productos);
+            $productos = " AND SUBSTRING(det.indicador, 1, 7) IN ($datos)";
+        }else {$productos ="";}
+
+        if(!empty($indicadores)){
+            $datos = implode(",",$indicadores);
+            $indicadores = " AND det.indicador IN ($datos)";
+        }else {$indicadores ="";}
+
+        if(!empty($metas)){
+            $datos = implode(",",$metas);
+            $metas = " AND det.meta IN ($datos)";
+        }else {$metas ="";}
         
 
         $sql = "SELECT 
@@ -59,7 +88,7 @@ class SeguimientoPdtModel extends Mysql {
         INNER JOIN para_periodos_gobierno AS pg ON pdt.periodo_gobierno_id = pg.id 
         INNER JOIN ccpetprogramas pro ON cab.programa = pro.codigo
         INNER JOIN ccpetsectores se ON cab.sector = se.codigo
-        WHERE cab.inscrito = 1 AND pdt.id = $pdt
+        WHERE cab.inscrito = 1 AND pdt.id = $pdt $sectores $programas $productos $indicadores $metas
         GROUP BY det.meta,det.indicador,cab.programa,cab.sector,cab.bpin
         ORDER BY cab.id DESC";
 
@@ -88,165 +117,168 @@ class SeguimientoPdtModel extends Mysql {
     }
 
     private function getMeta($data){
-            $con = new Mysql();
-            $indicador = $data['indicador'];
-            $meta = $data['meta'];
-            $bpin = $data['bpin'];
-            $vigencia = $data['vigencia'];
+        $indicador = $data['indicador'];
+        $meta = $data['meta'];
+        $bpin = $data['bpin'];
+        $vigencia = $data['vigencia'];
 
-            $sql = "SELECT det.*
+        $sql = "SELECT det.*,COALESCE(sum(prodet.valor),0) as valor,pro.bpin
+        FROM plan_inscripcion_proyectos cab
+        INNER JOIN plan_banco_proyectos pro ON pro.id = cab.banco_proyecto_id
+        INNER JOIN plan_banco_proyectos_det prodet ON prodet.banco_proyecto_id = pro.id
+        INNER JOIN plan_indicativo_cab ind ON ind.pdt_id = pro.pdt_id
+        INNER JOIN plan_indicativo_det_metas det ON ind.id = det.plan_id
+        WHERE (pro.bpin = '$bpin' OR pro.id = $bpin) AND det.indicador = '$indicador'
+        AND det.codigo = '$meta'";
+        
+        $request = $this->select($sql);
+        $codigoBpin = $request['bpin'];
+        $cuatrenio = json_decode($request['cuatrenio'],true);
+        $arrCuatrenio = [];
+        $arrCuatrenioEjecucion = [];
+        $periodos = [];
+
+        foreach ($cuatrenio as $c) {
+            $cantidad = $c['cantidad'];
+            $periodo = $c['periodo'];
+
+            $sql = "SELECT COALESCE(sum(det.valor),0) as valor
             FROM plan_inscripcion_proyectos cab
-            INNER JOIN plan_banco_proyectos pro ON pro.id = cab.banco_proyecto_id
-            INNER JOIN plan_indicativo_cab ind ON ind.pdt_id = pro.pdt_id
-            INNER JOIN plan_indicativo_det_metas det ON ind.id = det.plan_id
-            WHERE (pro.bpin = '$bpin' OR pro.id = $bpin) AND det.indicador = '$indicador'
-            AND det.codigo = '$meta'";
-            
-            $request = $con->select($sql);
-            
-            $cuatrenio = json_decode($request['cuatrenio'],true);
-            $arrCuatrenio = [];
-            $arrCuatrenioEjecucion = [];
-            $periodos = [];
-            foreach ($cuatrenio as $c) {
-                $cantidad = $c['cantidad'];
-                $periodo = $c['periodo'];
-                if($vigencia == "" || $vigencia == $periodo || $vigencia-1 == $periodo){
-                    $sql = "SELECT COALESCE(sum(cantidad),0) as cantidad 
-                    FROM plan_certificado_metas 
-                    WHERE codigo = '$meta' 
-                    AND banco_proyecto_id = $bpin 
-                    AND indicador = '$indicador'
-                    AND periodo = $periodo";
-    
-                    $ejecucion = $this->select($sql)['cantidad'];
-                    $porcentaje = ($ejecucion > 0 ? $ejecucion/$cantidad : 0);
-                    $porcentaje = round($porcentaje,2)*100;
-                    $c['porcentaje'] = $porcentaje;
-                    $c['ejecucion'] = $ejecucion;
-                    $arrCuatrenioEjecucion[] = $c;
-                    $periodos[] = $periodo;
-                }
-                $arrCuatrenio[] = $c;
+            INNER JOIN plan_banco_proyectos_det det ON det.banco_proyecto_id = cab.id
+            WHERE cab.id = $bpin AND det.indicador = '$indicador' AND det.meta = '$meta' AND cab.vigencia = $periodo";
+            $valor = $this->select($sql)['valor'];
+            $c['valor'] = formatNum($valor,2);
 
+            if($vigencia == "" || $vigencia == $periodo || $vigencia-1 == $periodo){
+                $sql = "SELECT COALESCE(sum(cantidad),0) as cantidad 
+                FROM plan_certificado_metas 
+                WHERE codigo = '$meta'  AND banco_proyecto_id = $bpin 
+                AND indicador = '$indicador' AND periodo = $periodo";
+
+                $estadoRubro = $this->calcularEstadoRubro($codigoBpin,$indicador,$meta,$periodo,$valor);
+
+                $ejecucion = $this->select($sql)['cantidad'];
+                $porcentaje = ($ejecucion > 0 ? $ejecucion/$cantidad : 0);
+                $porcentaje = number_format($porcentaje*100,2);
+
+                $c['msg'] = $this->getMensaje($porcentaje);
+                $c['porcentaje'] = $porcentaje;
+                $c['ejecucion'] = $ejecucion;
+                $c['estado_rubro'] = $estadoRubro;
+
+                $arrCuatrenioEjecucion[] = $c;
+                $periodos[] = $periodo;
             }
-
-            $request['cuatrenio'] = $arrCuatrenio;
-            $request['cuatrenio_ejecucion'] = $arrCuatrenioEjecucion;
-            $request['periodos'] = $periodos;
-            return $request;
+            $arrCuatrenio[] = $c;
         }
 
-    public function getDataInforme($pdtId) {
-        $this->pdtId = $pdtId;
+        $request['valor'] = formatNum($request['valor'],2);
+        $request['cuatrenio'] = $arrCuatrenio;
+        $request['cuatrenio_ejecucion'] = $arrCuatrenioEjecucion;
+        $request['periodos'] = $periodos;
+        return $request;
+    }
 
-        $sqlLineas = "
-            SELECT
-                indicativo_cab.id AS plan_indicativo_id,
-                indicativo_lineas.linea_id,
-                eje_estrategico.nombre AS nombre_linea_estrategica,
-                indicativo_cab.sector,
-                sectores.nombre AS nombre_sector,
-                indicativo_cab.programa,
-                programas.nombre AS nombre_programa
-            FROM
-                plan_indicativo_det_lineas AS indicativo_lineas
-            INNER JOIN
-                plan_indicativo_cab AS indicativo_cab ON indicativo_lineas.plan_id = indicativo_cab.id
-            INNER JOIN
-                plan_eje_estrategico AS eje_estrategico ON indicativo_lineas.linea_id = eje_estrategico.id
-            INNER JOIN
-                ccpetsectores AS sectores ON indicativo_cab.sector = sectores.codigo
-            INNER JOIN
-                ccpetprogramas AS programas ON indicativo_cab.programa = programas.codigo
-            WHERE
-                indicativo_cab.pdt_id = $this->pdtId
-            ORDER BY
-                indicativo_lineas.linea_id ASC, indicativo_cab.sector ASC, indicativo_cab.programa ASC            
-        ";
-        $rowLineas = $this->select_all($sqlLineas);
-        $arrData = [];
+    private function getMensaje($porcentaje){
+        $msg = "No se ejecutó";
 
-        foreach ($rowLineas as $key => $linea) {
-            $sqlMetas = "
-                SELECT
-                    codigo,
-                    nombre,
-                    cantidad,
-                    unidad,
-                    indicador,
-                    tipo_linea,
-                    linea_base
-                FROM
-                    plan_indicativo_det_metas
-                WHERE
-                    plan_id = '$linea[plan_indicativo_id]'
-                ORDER BY
-                    codigo ASC
-            ";
-            $rowMetas = $this->select_all($sqlMetas);
-            foreach ($rowMetas as $key => $meta) {
-                $codigoProducto = substr($meta['indicador'], 0, 7);
-
-                $sqlProducto = "
-                    SELECT DISTINCT
-                        producto
-                    FROM
-                        ccpetproductos
-                    WHERE
-                        cod_producto = $codigoProducto
-                ";
-                $rowProducto = $this->select($sqlProducto);
-
-                $sqlIndicador = "
-                    SELECT DISTINCT
-                        indicador_producto
-                    FROM
-                        ccpetproductos
-                    WHERE
-                        codigo_indicador = '$meta[indicador]'
-                ";
-                $rowIndicador = $this->select($sqlIndicador);
-
-                $sqlBancoProyectos = "
-                    SELECT
-                        bpin,
-                        objeto
-                    FROM
-                        plan_banco_proyectos
-                    WHERE
-                        programa = '$linea[programa]'
-                        AND estado = 'S'
-                ";
-                $rowBancoProyectos = $this->select($sqlBancoProyectos);
-
-                $bpinProyecto = $rowBancoProyectos['bpin'] != '' ? $rowBancoProyectos['bpin'] : "";
-                $nombreProyecto = $rowBancoProyectos['objeto'] != '' ? $rowBancoProyectos['objeto'] : "";
-
-                $arrTemp = [
-                    "plan_indicativo_id" => $linea['plan_indicativo_id'],
-                    "linea_id" => $linea['linea_id'],
-                    "nombre_linea_estrategica" => $linea['nombre_linea_estrategica'],
-                    "sector" => $linea['sector'],
-                    "nombre_sector" => $linea['nombre_sector'],
-                    "programa" => $linea['programa'],
-                    "nombre_programa" => $linea['nombre_programa'],
-                    "codigo_meta" => $meta['codigo'],
-                    "nombre_meta" => $meta['nombre'],
-                    "bpin_proyecto" => $bpinProyecto,
-                    "nombre_proyecto" => $nombreProyecto,
-                    "nombre_producto" => $rowProducto['producto'],
-                    "indicador_producto" => $meta['indicador'],
-                    "nombre_indicador_producto" => $rowIndicador['indicador_producto'],
-                    "unidad_medida" => $meta['unidad'],
-                    "linea_base" => $meta['linea_base'],
-                    "meta" => $meta['cantidad'],
-                ];
-
-                array_push($arrData, $arrTemp);
-            }
+        if($porcentaje < 100 && $porcentaje > 0){
+            $msg = "Lo ejecutado está por debajo de lo programado";
+        }else if($porcentaje == 100){
+            $msg = "Se ejecutó al 100% lo programado";
+        }else if($porcentaje > 100){
+            $msg = "Se ejecutó más de lo programado";
         }
+        
+        return $msg;
+    }
 
-        return $arrData;
+    private function calcularEstadoRubro($bpin,$indicador,$meta,$periodo,$valor){
+        $compromisos = $this->selectCompromisos($bpin,$indicador,$meta,$periodo);
+        
+        $nomina = $this->selectNominaNueva($bpin,$indicador,$meta,$periodo);
+        $orden = $this->selectOrdenPago($bpin,$indicador,$meta,$periodo);
+        
+        $obligaciones = $nomina+$orden;
+
+        $egresoOrden = $this->selectNominaNueva($bpin,$indicador,$meta,$periodo);
+        $egresoNomina = $this->selectOrdenPago($bpin,$indicador,$meta,$periodo);
+        
+        $pagos = $egresoOrden+$egresoNomina;
+        $porcentaje = $valor > 0 ? $obligaciones/$valor : 0;
+        $porcentaje = $porcentaje*100;
+        return [
+            "compromisos"=>$compromisos,
+            "obligaciones"=>$obligaciones,
+            "pagos"=>$pagos,
+            "porcentaje"=>number_format($porcentaje,2),
+            "msg"=>$this->getMensaje($porcentaje)
+        ];
+    }
+
+    private function selectCompromisos($bpin,$indicador,$meta,$periodo){
+        $sql = "SELECT COALESCE(sum(det.valor),0) as valor 
+        FROM ccpetrp_detalle AS det, ccpetrp cab 
+        WHERE cab.consvigencia = det.consvigencia AND cab.vigencia = det.vigencia 
+        AND cab.vigencia = $periodo AND det.vigencia = $periodo AND cab.tipo_mov='201' AND det.tipo_mov='201'
+        AND det.bpim = '$bpin' AND det.indicador_producto='$indicador' AND det.meta = '$meta'";
+        $request = $this->select($sql)['valor'];
+        return $request;
+    }
+
+    private function selectNominaNueva($bpin,$indicador,$meta,$periodo){
+
+        $sql = "SELECT COALESCE(sum(det.valor),0) as valor  
+        FROM ccpetrp_detalle AS det
+        INNER JOIN ccpetrp AS cab ON cab.consvigencia = det.consvigencia AND cab.vigencia = det.vigencia
+        INNER JOIN humnomina_aprobado AS HN ON cab.vigencia = HN.vigencia AND cab.consvigencia = HN.id_rp 
+        WHERE  HN.estado != 'N'  AND cab.tipo_mov='201' AND det.tipo_mov='201' AND cab.vigencia =$periodo AND  HN.vigencia = $periodo
+        AND det.bpim = '$bpin' AND det.indicador_producto = '$indicador' AND det.meta = '$meta'";
+        $valor = $this->select($sql)['valor'];
+
+        $sql = "SELECT coalesce(sum(det.valor),0) as valor  
+        FROM ccpetrp_detalle AS det
+        INNER JOIN ccpetrp AS cab ON cab.consvigencia = det.consvigencia AND cab.vigencia = det.vigencia
+        INNER JOIN humnomina_aprobado AS HN ON cab.vigencia = HN.vigencia AND cab.consvigencia = HN.id_rp  
+        WHERE HN.estado != 'N' AND cab.tipo_mov like '4%' AND det.tipo_mov like '4%'
+        AND cab.vigencia =$periodo AND  HN.vigencia = $periodo
+        AND det.bpim = '$bpin' AND det.indicador_producto = '$indicador' AND det.meta = '$meta'";
+        $valorRev = $this->select($sql)['valor'];
+
+        $valor = $valor-$valorRev;
+        return $valor;
+    }
+
+    private function selectOrdenPago($bpin,$indicador,$meta,$periodo){
+        $sql = "SELECT COALESCE(sum(det.valor),0) as valor  
+        FROM tesoordenpago_det AS det
+        INNER JOIN tesoordenpago AS cab ON cab.id_orden = det.id_orden 
+        WHERE cab.estado != 'R' AND cab.estado != 'N' AND det.vigencia = $periodo AND cab.vigencia = $periodo
+        AND det.bpim = '$bpin' AND det.indicador_producto = '$indicador' AND det.meta = '$meta'";
+        $request = $this->select($sql)['valor'];
+        return $request;
+    }
+
+    private function selectEgresoOrden($bpin,$indicador,$meta,$periodo){
+        $sql = "SELECT COALESCE(sum(det.valor),0) as valor  
+        FROM tesoordenpago_det AS det 
+        INNER JOIN tesoegresos AS cab ON det.id_orden = cab.id_orden
+        WHERE cab.vigencia = '$periodo' AND det.vigencia = '$periodo' AND cab.estado != 'N' AND cab.estado != 'R' 
+        AND det.bpim = '$bpin'  det.indicador_producto = '$indicador' AND det.meta ='$meta'";
+        
+        $request = $this->select($sql)['valor'];
+        return $request;
+    }
+
+    private function selectEgresoNomina($bpin,$indicador,$meta,$periodo){
+        $sql = "SELECT COALESCE(sum(det.valordevengado),0) as valor  
+        FROM tesoegresosnomina_det AS det
+        INNER JOIN tesoegresosnomina AS cab ON det.id_egreso = cab.id_egreso
+        WHERE cab.estado = 'S'  AND cab.vigencia = $periodo 
+        AND NOT(det.tipo='SE' OR det.tipo='PE' OR det.tipo='DS' OR det.tipo='RE' OR det.tipo='FS') AND SUBSTRING(det.cuentap, 1, 3) = '2.3' 
+        AND det.bpin = '$bpin' AND det.indicador_producto = '$indicador' AND det.meta = '$meta'";
+        
+        $request = $this->select($sql)['valor'];
+        return $request;
     }
 }
