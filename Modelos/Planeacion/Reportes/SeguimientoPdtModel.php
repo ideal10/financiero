@@ -25,6 +25,9 @@ class SeguimientoPdtModel extends Mysql {
 
     public function selectDatos($filtros=[]){
         $pdt = intval($filtros['pdt']);
+        $vigencia = intval($filtros['vigencia']);
+
+        
 
         $sql = "SELECT 
         cab.id,
@@ -75,10 +78,10 @@ class SeguimientoPdtModel extends Mysql {
             $pro['nombre_producto'] = getPaginacionProductos(1,1,$strPrograma,$strProducto)['data'][0]['nombre'];
             $pro['nombre_indicador'] = getPaginacionIndicadores(1,1,$strProducto,$pro['indicador'])['data'][0]['nombre'];
             $pro['meta'] = $this->getMeta([
-                "bpin"=>$pro['bpin'],
+                "bpin"=>$pro['id'],
                 "meta"=>$strMeta,
                 "indicador"=>$strIndicador,
-                "vigencia"=>$vigencia
+                "vigencia"=>$vigencia,
             ]);
         }
         return $request;
@@ -100,13 +103,37 @@ class SeguimientoPdtModel extends Mysql {
             AND det.codigo = '$meta'";
             
             $request = $con->select($sql);
-            $request['cuatrenio'] = json_decode($request['cuatrenio'],true);
-            /* if(!empty($request)){
-                $arrCuatrenio = json_decode($request['cuatrenio'],true);
-                $arrPeriodo = array_values(array_filter($arrCuatrenio,function($e)use($vigencia){return $e['periodo'] == $vigencia; }))[0];
-                $request['cantidad'] = $arrPeriodo['cantidad'];
-                $request['periodo'] = $arrPeriodo['periodo'];
-            } */
+            
+            $cuatrenio = json_decode($request['cuatrenio'],true);
+            $arrCuatrenio = [];
+            $arrCuatrenioEjecucion = [];
+            $periodos = [];
+            foreach ($cuatrenio as $c) {
+                $cantidad = $c['cantidad'];
+                $periodo = $c['periodo'];
+                if($vigencia == "" || $vigencia == $periodo || $vigencia-1 == $periodo){
+                    $sql = "SELECT COALESCE(sum(cantidad),0) as cantidad 
+                    FROM plan_certificado_metas 
+                    WHERE codigo = '$meta' 
+                    AND banco_proyecto_id = $bpin 
+                    AND indicador = '$indicador'
+                    AND periodo = $periodo";
+    
+                    $ejecucion = $this->select($sql)['cantidad'];
+                    $porcentaje = ($ejecucion > 0 ? $ejecucion/$cantidad : 0);
+                    $porcentaje = round($porcentaje,2)*100;
+                    $c['porcentaje'] = $porcentaje;
+                    $c['ejecucion'] = $ejecucion;
+                    $arrCuatrenioEjecucion[] = $c;
+                    $periodos[] = $periodo;
+                }
+                $arrCuatrenio[] = $c;
+
+            }
+
+            $request['cuatrenio'] = $arrCuatrenio;
+            $request['cuatrenio_ejecucion'] = $arrCuatrenioEjecucion;
+            $request['periodos'] = $periodos;
             return $request;
         }
 

@@ -14,7 +14,7 @@ const app = {
             arrDetalle:[],
             intPdt:"",
             intLinea:"",
-            intVigencia:"",
+            intVigencia:new Date().getFullYear(),
         }
     },
 
@@ -34,11 +34,33 @@ const app = {
             let indice = this.arrPdts.findIndex(item => item.id === this.intPdt);
             let vigenciaInicial = parseInt(this.arrPdts[indice].vigencia_inicial);
             this.arrVigencias = [
-                vigenciaInicial,
-                vigenciaInicial + 1,
-                vigenciaInicial + 2,
-                vigenciaInicial + 3,
+                {
+                    periodo:vigenciaInicial,
+                    msg1:"Ejecución física",
+                    msg2:"Avance físico",
+                    msg3:"Explicación del valor",
+                },
+                {
+                    periodo:vigenciaInicial + 1,
+                    msg1:"Ejecución física",
+                    msg2:"Avance físico",
+                    msg3:"Explicación del valor",
+                },
+                {
+                    periodo:vigenciaInicial + 2,
+                    msg1:"Ejecución física",
+                    msg2:"Avance físico",
+                    msg3:"Explicación del valor",
+                },
+                {
+                    periodo:vigenciaInicial + 3,
+                    msg1:"Ejecución física",
+                    msg2:"Avance físico",
+                    msg3:"Explicación del valor",
+                },
             ];
+
+
             this.arrLineas = [];
             this.intLinea = "";
             if (this.intPdt == "") {
@@ -77,7 +99,16 @@ const app = {
         },
     },
     computed:{
-        
+        vigenciasSeleccionadas:function(){
+            const vigencias = this.arrVigencias;
+            const detalle = this.arrDetalle;
+            const periodos = detalle.length > 0 ? detalle[0].meta.periodos : [];
+            const resultado = [];
+            periodos.forEach(e => {
+                resultado.push(vigencias.filter(function(v){return e == v.periodo})[0]);
+            });
+            return resultado;
+        }
     }
 }
 

@@ -11,7 +11,7 @@
         <label class="form-label m-0" for="">Vigencia <span class="text-danger fw-bolder">*</span></label>
         <select v-model="intVigencia">
             <option value="">Todo</option>
-            <option v-for="item in arrVigencias" :value="item">{{ item }}</option>
+            <option v-for="item in arrVigencias" :value="item.periodo">{{ item.periodo }}</option>
         </select>
     </div>
     <div class="form-control">
@@ -31,7 +31,7 @@
     <div class="nav-item active" @click="showTab(1)">Detalle seguimiento físico</div>
     <div class="nav-item" @click="showTab(2)">Detalle seguimiento financiero</div>
 </div>
-<div ref="rTabsContent" class="nav-tabs-content">
+<div ref="rTabsContent" class="nav-tabs-content overflow-x">
     <div class="nav-content active">
         <table class="table fw-normal">
             <thead>
@@ -52,10 +52,15 @@
                     <th rowspan="2">Unidad</th>
                     <th rowspan="2">Meta cuatrenio</th>
                     <th colspan="4">Programación física</th>
-                    
+                    <th colspan="3" v-for="(data,index) in vigenciasSeleccionadas" :key="index">{{"Ejecución "+data.periodo}}</th>
                 </tr>
                 <tr>
-                    <th v-for="(data,index) in arrVigencias" :key="index">{{data}}</th>
+                    <th v-for="(data,index) in arrVigencias" :key="index">{{data.periodo}}</th>
+                    <template v-for="(data,index) in vigenciasSeleccionadas" :key="'sub-'+index">
+                        <th>{{ data.msg1 }}</th>
+                        <th>{{ data.msg2 }}</th>
+                        <th>{{ data.msg3 }}</th>
+                    </template>
                 </tr>
             </thead>
             <tbody>
@@ -75,7 +80,28 @@
                     <td class="text-center">{{data.meta.tendencia}}</td>
                     <td class="text-center">{{data.meta.unidad}}</td>
                     <td class="text-center">{{data.meta.cantidad}}</td>
-                    <td class="text-center" v-for="(vigencia,v) in data.meta.cuatrenio" :key="v">{{vigencia.cantidad}}</td>
+                    <td class="text-center" v-for="(vigencia,v) in data.meta.cuatrenio" :key="'vigencia'+v">{{vigencia.cantidad}}</td>
+                    <template v-for="(vigencia,v) in data.meta.cuatrenio_ejecucion" :key="'ejecucion'+v">
+                        <td class="text-center">{{vigencia.ejecucion}}</td>
+                        <td class="text-center">
+                            <span :class="[
+                                vigencia.porcentaje < 100 && vigencia.porcentaje > 0  ? 'badge-warning' 
+                                : vigencia.porcentaje == 100 ? 'badge-success' 
+                                : vigencia.porcentaje > 100 ? 'badge-primary' 
+                                : 'badge-danger'
+                            ]" class="badge">
+                                {{vigencia.porcentaje}}%
+                            </span>
+                        </td>
+                        <td class="text-center">
+                            {{
+                                vigencia.porcentaje < 100 && vigencia.porcentaje > 0  ? 'Lo ejecutado está por debajo de lo programado' 
+                                : vigencia.porcentaje == 100 ? 'Se ejecutó al 100% lo programado' 
+                                : vigencia.porcentaje > 100 ? 'Se ejecutó más de lo programado' 
+                                : 'No se ejecutó'
+                            }}
+                        </td>
+                    </template>
                 </tr>
             </tbody>
         </table>
