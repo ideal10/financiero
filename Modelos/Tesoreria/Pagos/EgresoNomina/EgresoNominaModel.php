@@ -307,7 +307,6 @@
                     }
                     setComprobanteDet($arrCont['concepto'],$arrPtto['centroCosto'],$tipoComprobante,$this->intIdEgreso,$det['valor_neto'],$strTercero,$strConcepto,$this->intVigencia,2,$arrCont['tipo'],1,$arrConceptos);
                 }else{
-                    dep($arrPtto);exit;
                     foreach ($arrPtto as $ptto) {
                         $valor = $det['valor_neto']*($ptto['porcentaje']/100);
                         $arrData = [
