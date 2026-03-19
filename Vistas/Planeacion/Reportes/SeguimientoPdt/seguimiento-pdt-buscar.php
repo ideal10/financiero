@@ -183,9 +183,9 @@
                         <td class="text-right">{{$formatNumber(vigencia.estado_rubro.pagos)}}</td>
                         <td class="text-center">
                             <span :class="[
-                                vigencia.porcentaje < 100 && vigencia.porcentaje > 0  ? 'badge-warning' 
-                                : vigencia.porcentaje == 100 ? 'badge-success' 
-                                : vigencia.porcentaje > 100 ? 'badge-primary' 
+                                vigencia.estado_rubro.porcentaje < 100 && vigencia.estado_rubro.porcentaje > 0  ? 'badge-warning' 
+                                : vigencia.estado_rubro.porcentaje == 100 ? 'badge-success' 
+                                : vigencia.estado_rubro.porcentaje > 100 ? 'badge-primary' 
                                 : 'badge-danger'
                             ]" class="badge">
                                 {{vigencia.estado_rubro.porcentaje}}%
