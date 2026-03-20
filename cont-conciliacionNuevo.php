@@ -5,14 +5,13 @@
 	require 'comun.inc';
 	require 'funciones.inc';
 	session_start();
-	if(empty($_SESSION)){
-		header("location: index.php");
-	}
+
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
 	date_default_timezone_set("America/Bogota");
-	if(!checkPermisoLegacy("u","cont-conciliacionNuevo")){
+
+	if(!checkPermisoLegacy("u","cont-buscaconciliacion")){
 		header("location: index2");
 		die();  
 	}

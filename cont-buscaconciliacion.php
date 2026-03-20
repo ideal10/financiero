@@ -203,7 +203,9 @@
 							$iter = $iter2;
 							$iter2 = $aux;
 							$estilo = '';
-							$sqlrbook = "SELECT  det.cuenta, (SUM(det.valdebito)-SUM(det.valcredito)) as saldof
+							$saldoperant = 0;
+							$saldogeneral = 0;
+							$sqlrbook = "SELECT  det.cuenta, (SUM(det.valdebito)-SUM(det.valcredito)) as saldof, (SUM(det.valdebito)+SUM(det.valcredito)) as saldoG
 							FROM comprobante_cab AS cab
 							INNER JOIN comprobante_det AS det ON det.tipo_comp = cab.tipo_comp AND det.numerotipo = cab.numerotipo
 							WHERE det.cuenta = '$row[1]' AND cab.fecha BETWEEN '' AND '$fechafin' AND cab.estado = '1'
@@ -213,6 +215,7 @@
 							$saldoperant = 0;
 							while ($rowbook = mysqli_fetch_row($resbook)){
 								$saldoperant = $rowbook[1];
+								$saldogeneral = $rowbook[2];
 							}
 							$saldoperant = round($saldoperant,2);
 							if($dif < 1 && $val != 0 && $num_cols > 0){
@@ -236,7 +239,8 @@
 								$estilo = '';
 								$estado = "Conciliado";
 							}
-							if ($val != 0 || $row1[2] != 0 || $saldoperant != 0)
+							//if ($val != 0 || $row1[2] != 0 || $saldoperant != 0)
+							if ($saldogeneral != 0)
 							{
 								if($nomarchivo != ''){
 									$codigo_dominio = $_SESSION['codigo_dominio'] ?? null;
