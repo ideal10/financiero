@@ -255,7 +255,7 @@
 							}
 							
 							//if ($val != 0 || $row1[2] != 0 || $saldoperant != 0)
-							if ($saldogeneral != 0)
+							if ($saldoperant != 0 || $saldogeneral != 0)
 							{
 								if($nomarchivo != ''){
 									$codigo_dominio = $_SESSION['codigo_dominio'] ?? null;
