@@ -1589,6 +1589,14 @@
                         "estado"=>1,
                         "ruta"=>"planeacion/reportes/informe-sgp/buscar",
                     ],
+
+                    [
+                        "nombre"=>"Seguimiento PDT",
+                        "comando"=>"",
+                        "orden"=>3,
+                        "estado"=>1,
+                        "ruta"=>"planeacion/reportes/seguimiento-pdt/buscar",
+                    ],
                 ],
             ]
         ],
