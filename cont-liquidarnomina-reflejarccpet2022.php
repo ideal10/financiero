@@ -749,7 +749,7 @@ ini_set('max_execution_time', 7200);
 						$iter2 = $aux;
 						$con += 1;
 						//credito
-						if ($rowd1[3] == 'CSF') {
+						//if ($rowd1[3] == 'CSF') {
 							$sqlrcu = "SELECT DISTINCT T1.nombre, T1.beneficiario, T2.cuenta FROM humvariablesretenciones T1, humvariablesretenciones_det T2 WHERE T1.codigo = '$rowd1[1]' AND T1.codigo = T2.codigo AND T2.credito = 'S' AND fechainicial=(SELECT MAX(T3.fechainicial) FROM humvariablesretenciones_det T3 WHERE T3.codigo=T2.codigo AND T3.credito = 'S' AND T3.fechainicial<='" . $_POST['fechafi'] . "')";
 							$respcu = mysqli_query($linkbd, $sqlrcu);
 							while ($rowcu = mysqli_fetch_row($respcu)) {
@@ -757,7 +757,7 @@ ini_set('max_execution_time', 7200);
 								$docbenefi = $rowcu[1];
 								$nomdescu = ucwords(strtolower($rowcu[0]));
 							}
-						} else {
+						/* } else {
 							$sqlrcu = "SELECT cuentacontable, tercero FROM tesomediodepagossf WHERE id = '$rowd1[1]'";
 							$respcu = mysqli_query($linkbd, $sqlrcu);
 							while ($rowcu = mysqli_fetch_row($respcu)) {
@@ -765,7 +765,7 @@ ini_set('max_execution_time', 7200);
 								$docbenefi = $row[0];
 								$nomdescu = ucwords(strtolower($rowcu[0]));
 							}
-						}
+						} */
 						//Cuenta credito otras deducciones
 						$nresul = buscacuenta($ctaconcepto);
 						$nombenefi = buscatercero($docbenefi);
