@@ -2404,7 +2404,7 @@ require __DIR__ . '/vendor/autoload.php';
 											$res_cuen = mysqli_query($linkbd,$sql_cuen);
 											$row_cuen = mysqli_fetch_row($res_cuen);
 											$_POST['cuentabanco'] = $row_cuen[0];
-
+											$numcc = '01';
 											$sqlri = "SELECT concepto, cuentapres, fuente FROM tesoingresos_ica_det WHERE (codigo = '$codingreso' OR codigo = '04') AND vigencia = (SELECT MAX(vigencia) FROM tesoingresos_ica_det WHERE codigo = '$codingreso' OR codigo = '04') ORDER BY concepto";
 											$res = mysqli_query($linkbd,$sqlri);
 											while($row = mysqli_fetch_row($res)){
@@ -2414,7 +2414,7 @@ require __DIR__ . '/vendor/autoload.php';
 															$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='00' AND tipo='C' AND tipocuenta='N' AND debito='S' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='00' AND tipo='C' AND tipocuenta='N' AND debito='S' AND fechainicial<='$fechaf')";
 															$res2 = mysqli_query($linkbd,$sqlr2);
 															while($row2 = mysqli_fetch_row($res2)){
-																if($numcc == ''){
+																if(empty($numcc) && !empty($row2[5])){
 																	$numcc = $row2[5];
 																}
 																if($row2[3]=='N'){
@@ -2449,7 +2449,7 @@ require __DIR__ . '/vendor/autoload.php';
 															$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='04' AND tipo='C' AND fechainicial = (SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='04' AND tipo='C' AND fechainicial<='$fechaf')";
 															$res2 = mysqli_query($linkbd,$sqlr2);
 															while($row2 = mysqli_fetch_row($res2)){
-																if($numcc == ''){
+																if(empty($numcc) && !empty($row2[5])){
 																	$numcc = $row2[5];
 																}
 																if($row2[3]=='N'){
@@ -2483,7 +2483,7 @@ require __DIR__ . '/vendor/autoload.php';
 															$sqlr2="SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='05' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='05' AND tipo='C' AND fechainicial<='$fechaf')";
 															$res2 = mysqli_query($linkbd,$sqlr2);
 															while($row2 = mysqli_fetch_row($res2)){
-																if($numcc == ''){
+																if(empty($numcc) && !empty($row2[5])){
 																	$numcc = $row2[5];
 																}
 																if($row2[3]=='N'){
@@ -2516,7 +2516,7 @@ require __DIR__ . '/vendor/autoload.php';
 															$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='06' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='06' AND tipo='C' AND fechainicial<='$fechaf')";
 															$res2 = mysqli_query($linkbd,$sqlr2);
 															while($row2=mysqli_fetch_row($res2)){
-																if($numcc == ''){
+																if(empty($numcc) && !empty($row2[5])){
 																	$numcc = $row2[5];
 																}
 																if($row2[3]=='N'){
@@ -2549,7 +2549,7 @@ require __DIR__ . '/vendor/autoload.php';
 															$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P12' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P12' AND tipo='C' AND fechainicial<='$fechaf')";
 															$res2 = mysqli_query($linkbd,$sqlr2);
 															while($row2 = mysqli_fetch_row($res2)){
-																if($numcc == ''){
+																if(empty($numcc) && !empty($row2[5])){
 																	$numcc = $row2[5];
 																}
 																if($row2[3]=='N'){
@@ -2579,7 +2579,7 @@ require __DIR__ . '/vendor/autoload.php';
 															$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P16' AND tipo='C' AND debito='S' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P16' AND tipo='C' AND debito='S' AND fechainicial<='$fechaf')";
 															$res2 = mysqli_query($linkbd,$sqlr2);
 															while($row2 = mysqli_fetch_row($res2)){
-																if($numcc == ''){
+																if(empty($numcc) && !empty($row2[5])){
 																	$numcc = $row2[5];
 																}
 																if($row2[3]=='N'){
