@@ -14,7 +14,7 @@
             if($cuenta !=""){
                 $sql = "SELECT COALESCE(SUM(valor),0) as valor, vigencia
                 FROM ccpetinicialgastosfun
-                WHERE cuenta = '$cuenta' 
+                WHERE cuenta = '$filtros[cuenta]' 
                 AND seccion_presupuestal = '$filtros[dependencia]'
                 AND vigencia_gasto = '$filtros[vigencia_gasto]'
                 AND medio_pago = '$filtros[medio_pago]' 
@@ -31,8 +31,9 @@
                 AND TB2.id_fuente = '$filtros[fuente]' 
                 AND TB2.medio_pago = '$filtros[medio_pago]' 
                 AND TB2.indicador_producto = '$filtros[proyecto][indicador]' 
+                AND TB2.metas = '$filtros[proyecto][meta]' 
                 AND TB2.vigencia_gasto = '$filtros[vigencia_gasto]' 
-                GROUP BY TB1.codigo, TB1.vigencia, TB2.id_fuente, TB2.medio_pago, TB2.vigencia_gasto, TB2.indicador_producto";
+                GROUP BY TB1.codigo, TB1.vigencia, TB2.id_fuente, TB2.medio_pago, TB2.vigencia_gasto, TB2.indicador_producto,TB2.metas";
             }
 
             $request = $this->select($sql);
@@ -56,24 +57,29 @@
             return array("data"=>$arrData,"total"=>$total);
         }
 
-        public function selectTraslados($cuenta,$secPresupuestal,$vigGasto,$medioPago,$fuente,$bpim,$programatico,$strFechaInicial,$strFechaFinal,$tipo){
+        public function selectTraslados($filtros,$tipo){
             $arrData = [];
-            $vigGasto = $vigGasto != 0 ? " AND codigo_vigenciag LIKE '$vigGasto'" : "";
-            $secPresupuestal = $secPresupuestal != 0 ? " AND seccion_presupuestal LIKE '$secPresupuestal'" : "";
-            $medioPago = $medioPago != 0 ? " AND medio_pago LIKE '$medioPago'" : "";
 
             $sql = "SELECT id_acuerdo, fecha, valor, estado FROM ccpet_traslados
-            WHERE cuenta LIKE '%$cuenta%' AND tipo = '$tipo' $secPresupuestal $medioPago $vigGasto AND fuente = '$fuente'
-            AND estado = 'S' AND bpim LIKE '%$bpim%' AND programatico LIKE '%$programatico%' AND fecha
-            BETWEEN '$strFechaInicial' AND '$strFechaFinal'";
+            WHERE cuenta LIKE '$filtros[cuenta]%' 
+            AND tipo = '$tipo' 
+            AND seccion_presupuestal = '$filtros[dependencia]'
+            AND medio_pago = '$filtros[medio_pago]' 
+            AND codigo_vigenciag = '$filtros[vigencia_gasto]' 
+            AND fuente = '$filtros[fuente]'
+            AND estado = 'S' 
+            AND bpim LIKE '$filtros[proyecto][codigo]%' 
+            AND meta LIKE '$filtros[proyecto][meta]%'
+            AND programatico LIKE '$filtros[proyecto][indicador]%' 
+            AND fecha BETWEEN '$filtros[fecha_inicial]' AND '$filtros[fecha_final]'";
 
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = $this->select_all($sql);
             $total = 0;
 
             if(!empty($request)){
                 foreach ($request as $e) {
                     $sqlAcuerdo = "SELECT consecutivo, tipo_acto_adm FROM ccpetacuerdos WHERE id_acuerdo = $e[id_acuerdo]";
-                    $requestAcuerdo = mysqli_query($this->linkbd,$sqlAcuerdo)->fetch_assoc();
+                    $requestAcuerdo = $this->select($sqlAcuerdo);
                     $tipoActo = '';
                     $estado = $e['estado'] == 'S' ? 'Activo' : 'Anulado';
                     if($requestAcuerdo['tipo_acto_adm'] == 1) {
@@ -107,23 +113,31 @@
             return array("data"=>$arrData,"total"=>$total);
         }
 
-        public function selectReduccion($cuenta,$secPresupuestal,$vigGasto,$medioPago,$fuente,$bpim,$programatico,$strFechaInicial,$strFechaFinal){
+        public function selectReduccion($filtros){
             $arrData = [];
             $vigGasto = $vigGasto != 0 ? " AND codigo_vigenciag LIKE '$vigGasto'" : "";
             $secPresupuestal = $secPresupuestal != 0 ? " AND seccion_presupuestal LIKE '$secPresupuestal'" : "";
             $medioPago = $medioPago != 0 ? " AND medio_pago LIKE '$medioPago'" : "";
 
-            $sql = "SELECT id_adicion, fecha, valor, estado FROM ccpet_reducciones
-            WHERE cuenta LIKE '%$cuenta%' AND tipo_cuenta = 'G' $secPresupuestal $medioPago $vigGasto AND fuente = '$fuente'
-            AND estado = 'S' AND bpim LIKE '%$bpim%' AND programatico LIKE '%$programatico%' AND fecha
-            BETWEEN '$strFechaInicial' AND '$strFechaFinal'";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $sql = "SELECT id_adicion, fecha, valor, estado 
+            FROM ccpet_reducciones
+            WHERE cuenta LIKE '$cuenta%' AND tipo_cuenta = 'G' 
+            AND seccion_presupuestal LIKE '$filtros[dependencia]' 
+            AND medio_pago LIKE '$filtros[medio_pago]'
+            AND codigo_vigenciag LIKE '$filtros[vigencia_gasto]' 
+            AND fuente = '$filtros[fuente]'
+            AND estado = 'S' 
+            AND bpim LIKE '$filtros[proyecto][codigo]%' 
+            AND programatico LIKE '$filtros[proyecto][indicador]%'
+            AND meta LIKE '$filtros[proyecto][meta]%' 
+            AND fecha BETWEEN '$filtros[fecha_inicial]' AND '$filtros[fecha_final]'";
+            $request = $this->select_all($sql);
             $total = 0;
 
             if(!empty($request)){
                 foreach ($request as $e) {
                     $sqlAcuerdo = "SELECT consecutivo, tipo_acto_adm FROM ccpetacuerdos WHERE id_acuerdo = $e[id_acuerdo]";
-                    $requestAcuerdo = mysqli_query($this->linkbd,$sqlAcuerdo)->fetch_assoc();
+                    $requestAcuerdo = $this->select($sqlAcuerdo);
                     $tipoActo = '';
                     $estado = $e['estado'] == 'S' ? 'Activo' : 'Anulado';
                     if($requestAcuerdo['tipo_acto_adm'] == 1) {
@@ -156,23 +170,30 @@
             return array("data"=>$arrData,"total"=>$total);
         }
 
-        public function selectAdicion($cuenta,$secPresupuestal,$vigGasto,$medioPago,$fuente,$bpim,$programatico,$strFechaInicial,$strFechaFinal){
+        public function selectAdicion($filtros){
             $arrData = [];
-            $vigGasto = $vigGasto != 0 ? " AND codigo_vigenciag LIKE '$vigGasto'" : "";
-            $secPresupuestal = $secPresupuestal != 0 ? " AND seccion_presupuestal LIKE '$secPresupuestal'" : "";
-            $medioPago = $medioPago != 0 ? " AND medio_pago LIKE '$medioPago'" : "";
+            $sql = "SELECT id_acuerdo, fecha, valor, estado 
+            FROM ccpet_adiciones
+            WHERE cuenta LIKE '$filtros[cuenta]%' 
+            AND tipo = '$tipo' 
+            AND tipo_cuenta = 'G' 
+            AND seccion_presupuestal LIKE '$filtros[dependencia]'
+            AND medio_pago LIKE '$filtros[medio_pago]' 
+            AND codigo_vigenciag LIKE '$filtros[vigencia_gasto]' 
+            AND fuente = '$filtros[fuente]'
+            AND estado = 'S' 
+            AND bpim LIKE '$filtros[proyecto][codigo]%' 
+            AND programatico LIKE '$filtros[proyecto][indicador]%' 
+            AND meta LIKE '$filtros[proyecto][meta]%' 
+            AND fecha BETWEEN '$filtros[fecha_inicial]' AND '$filtros[fecha_final]'";
 
-            $sql = "SELECT id_acuerdo, fecha, valor, estado FROM ccpet_adiciones
-            WHERE cuenta LIKE '%$cuenta%' AND tipo_cuenta = 'G' $secPresupuestal $medioPago $vigGasto AND fuente = '$fuente'
-            AND estado = 'S' AND bpim LIKE '%$bpim%' AND programatico LIKE '%$programatico%' AND fecha
-            BETWEEN '$strFechaInicial' AND '$strFechaFinal'";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = $this->select_all($sql);
             $total = 0;
 
             if(!empty($request)){
                 foreach ($request as $e) {
                     $sqlAcuerdo = "SELECT consecutivo, tipo_acto_adm FROM ccpetacuerdos WHERE id_acuerdo = $e[id_acuerdo]";
-                    $requestAcuerdo = mysqli_query($this->linkbd,$sqlAcuerdo)->fetch_assoc();
+                    $requestAcuerdo = $this->select($sqlAcuerdo);
                     $tipoActo = '';
                     $estado = $e['estado'] == 'S' ? 'Activo' : 'Anulado';
                     if($requestAcuerdo['tipo_acto_adm'] == 1) {
@@ -206,17 +227,23 @@
             return array("data"=>$arrData,"total"=>$total);
         }
 
-        public function selectNomina($cuenta,$secPresupuestal,$vigGasto,$medioPago,$fuente,$bpim,$programatico,$strFechaInicial,$strFechaFinal){
+        public function selectNomina($filtros){
             $arrData = [];
-            $vigGasto = $vigGasto != 0 ? " AND HD.vigencia_gasto LIKE '$vigGasto'" : "";
-            $secPresupuestal = $secPresupuestal != 0 ? " AND HD.seccion_presupuestal LIKE '$secPresupuestal'" : "";
-            $medioPago = !is_numeric($medioPago) ? " AND HD.medio_pago LIKE '$medioPago' " : "";
 
-            $sql = "SELECT HN.id_aprob, HN.fecha, HD.valor,HN.tercero
-            FROM humnom_presupuestal AS HD, humnomina_aprobado AS HN
-            WHERE HN.id_nom = HD.id_nom AND HN.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
-            AND HN.estado!='N' AND HD.estado='P' AND HD.cuenta LIKE '%$cuenta%' $secPresupuestal $vigGasto $medioPago
-            AND HD.fuente = '$fuente' AND HD.bpin LIKE '%$bpim%' AND HD.indicador LIKE '%$programatico%'";
+            $sql = "SELECT  HN.id_aprob, HN.fecha, cab.valor,HN.tercero
+            FROM ccpetrp_detalle AS det
+            INNER JOIN ccpetrp AS cab ON cab.consvigencia = det.consvigencia AND cab.vigencia = det.vigencia
+            INNER JOIN humnomina_aprobado AS HN ON cab.vigencia = HN.vigencia AND cab.consvigencia = HN.id_rp 
+            WHERE  HN.estado != 'N'  AND cab.tipo_mov='201' AND det.tipo_mov='201'
+            AND HN.fecha BETWEEN '$filtros[fecha_inicial]' AND '$filtros[fecha_final]'  
+            AND det.cuenta LIKE '$filtros[cuenta]%'
+            AND det.seccion_presupuestal = '$filtros[dependencia]' 
+            AND det.codigo_vigenciag = '$filtros[vigencia_gasto]' 
+            AND det.fuente = '$filtros[fuente]' 
+            AND det.medio_pago = '$filtros[medio_pago]'
+            AND det.meta LIKE '$filtros[proyecto][meta]%' 
+            AND det.indicador_producto LIKE '$filtros[proyecto][indicador]%' 
+            AND det.bpim LIKE '$filtros[proyecto][codigo]%'";
 
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             $total = 0;
@@ -246,23 +273,33 @@
             return array("data"=>$arrData,"total"=>$total);
         }
 
-        public function selectCxp($cuenta,$secPresupuestal,$vigGasto,$medioPago,$fuente,$bpim,$programatico,$strFechaInicial,$strFechaFinal){
-            $vigenciaIni = explode("-",$strFechaInicial)[0];
-            $vigenciaFin = explode("-",$strFechaFinal)[0];
+        public function selectCxp($filtros){
+            $vigenciaIni = explode("-",$filtros['fecha_inicial'])[0];
+            $vigenciaFin = explode("-",$filtros['fecha_final'])[0];
             $arrData = [];
-            $vigGasto = $vigGasto != 0 ? " AND DET.codigo_vigenciag LIKE '$vigGasto'" : "";
-            $secPresupuestal = $secPresupuestal != 0 ? " AND DET.seccion_presupuestal LIKE '$secPresupuestal'" : "";
-            $medioPago = !is_numeric($medioPago) ? " AND DET.medio_pago LIKE '$medioPago' " : "";
 
-            $sql = "SELECT CAB.id_orden, CAB.fecha, DET.valor, CAB.estado,
-            CAB.tercero,CAB.conceptorden
+            $sql = "SELECT CAB.id_orden, 
+            CAB.fecha, 
+            DET.valor, 
+            CAB.estado,
+            CAB.tercero,
+            CAB.conceptorden
             FROM tesoordenpago_det AS DET, tesoordenpago AS CAB
-            WHERE CAB.id_orden = DET.id_orden AND CAB.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
-            AND (DET.vigencia = '$vigenciaIni' OR DET.vigencia = '$vigenciaFin') AND DET.cuentap LIKE '%$cuenta%'
-            $secPresupuestal $medioPago $vigGasto AND DET.fuente = '$fuente' AND DET.bpim LIKE '%$bpim%'
-            AND DET.indicador_producto LIKE '%$programatico%' AND CAB.estado != 'R' AND CAB.estado != 'N'";
+            WHERE CAB.id_orden = DET.id_orden 
+            AND CAB.fecha BETWEEN '$filtros[fecha_inicial]' AND '$filtros[fecha_final]'
+            AND (DET.vigencia = '$vigenciaIni' OR DET.vigencia = '$vigenciaFin') 
+            AND DET.cuentap LIKE '$filtros[cuenta]%'
+            AND DET.codigo_vigenciag LIKE '$filtros[vigencia_gasto]'
+            AND DET.seccion_presupuestal LIKE '$filtros[dependencia]'
+            AND DET.medio_pago LIKE '$filtros[medio_pago]'
+            AND DET.fuente = '$filtros[fuente]' 
+            AND DET.bpim LIKE '$filtros[proyecto][codigo]%'
+            AND DET.indicador_producto LIKE '$filtros[proyecto][indicador]%' 
+            AND DET.meta LIKE '$filtros[proyecto][meta]%' 
+            AND CAB.estado != 'R' 
+            AND CAB.estado != 'N'";
 
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = $this->select_all($sql);
             $total = 0;
 
             if(!empty($request)){
@@ -271,7 +308,7 @@
                     CASE WHEN razonsocial IS NULL OR razonsocial = ''
                     THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)
                     ELSE razonsocial END AS nombre FROM terceros  WHERE cedulanit = '$e[tercero]'";
-                    $arrTercero = mysqli_query($this->linkbd,$sql)->fetch_assoc();
+                    $arrTercero = $this->select($sql);
                     array_push($arrData,array(
                         "url"=>'teso-egresoverccpet.php?idop='.$e['id_orden'],
                         "tipo"=>"D",
@@ -290,22 +327,31 @@
             return array("data"=>$arrData,"total"=>$total);
         }
 
-        public function selectRp($cuenta,$secPresupuestal,$vigGasto,$medioPago,$fuente,$bpim,$programatico,$strFechaInicial,$strFechaFinal){
-            $vigenciaIni = explode("-",$strFechaInicial)[0];
-            $vigenciaFin = explode("-",$strFechaFinal)[0];
+        public function selectRp($filtros){
+            $vigenciaIni = explode("-",$filtros['fecha_inicial'])[0];
+            $vigenciaFin = explode("-",$filtros['fecha_final'])[0];
             $arrData = [];
-            $vigGasto = $vigGasto != 0 ? " AND TB2.codigo_vigenciag LIKE '$vigGasto'" : "";
-            $secPresupuestal = $secPresupuestal != 0 ? " AND TB2.seccion_presupuestal LIKE '$secPresupuestal'" : "";
-            $medioPago = !is_numeric($medioPago) ? " AND TB2.medio_pago LIKE '$medioPago' " : "";
 
-            $sql = "SELECT TB2.consvigencia, TB1.fecha, TB2.valor, TB1.vigencia, TB1.estado,
-            TB1.detalle,TB1.tercero
+            $sql = "SELECT TB2.consvigencia, 
+            TB1.fecha, 
+            TB2.valor, 
+            TB1.vigencia, 
+            TB1.estado,
+            TB1.detalle,
+            TB1.tercero
             FROM ccpetrp AS TB1, ccpetrp_detalle AS TB2
-            WHERE TB1.vigencia = TB2.vigencia AND TB1.consvigencia = TB2.consvigencia AND (TB1.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal')
-            AND (TB1.vigencia = '$vigenciaIni' OR TB1.vigencia = '$vigenciaFin')  $secPresupuestal
-            $medioPago $vigGasto AND TB2.bpim LIKE '%$bpim%' AND TB2.indicador_producto LIKE '%$programatico%'
-            AND TB2.cuenta LIKE '%$cuenta%' AND TB1.tipo_mov = '201'
-            AND TB2.tipo_mov LIKE '201' AND TB2.fuente = '$fuente'";
+            WHERE TB1.vigencia = TB2.vigencia AND TB1.consvigencia = TB2.consvigencia 
+            AND (TB1.fecha BETWEEN '$filtros[fecha_inicial]' AND '$filtros[fecha_final]')
+            AND (TB1.vigencia = '$vigenciaIni' OR TB1.vigencia = '$vigenciaFin')  
+            AND TB2.seccion_presupuestal = '$filtros[dependencia]'
+            AND TB2.medio_pago = '$filtros[medio_pago]'
+            AND TB2.codigo_vigenciag = '$filtros[vigencia_gasto]' 
+            AND TB2.bpim LIKE '$filtros[proyecto][codigo]%' 
+            AND TB2.indicador_producto LIKE '$filtros[proyecto][indicador]%'
+            AND TB2.meta LIKE '$filtros[proyecto][meta]%'
+            AND TB2.cuenta LIKE '$filtros[cuenta]%' 
+            AND TB1.tipo_mov = '201'
+            AND TB2.tipo_mov LIKE '201' AND TB2.fuente = '$filtros[fuente]'";
 
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             $total = 0;
@@ -314,23 +360,37 @@
                 foreach ($request as $e) {
                     $sqlRev = "SELECT COALESCE(SUM(TB2.valor),0) as valor
                     FROM ccpetrp_detalle AS TB2, ccpetrp AS TB1
-                    WHERE TB1.consvigencia = TB2.consvigencia AND TB1.vigencia = TB2.vigencia AND TB1.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
-                    AND TB1.consvigencia = '$e[consvigencia]'  AND TB1.vigencia = '$e[vigencia]' AND (TB2.vigencia = '$vigenciaIni' OR TB2.vigencia = '$vigenciaFin')
-                    AND TB2.cuenta LIKE '%$cuenta%' AND TB1.tipo_mov LIKE '4%' AND TB2.tipo_mov LIKE '4%' AND TB2.bpim LIKE '%$bpim%'
-                    AND TB2.indicador_producto LIKE '%$programatico%' $secPresupuestal AND TB2.fuente = '$fuente'
+                    WHERE TB1.consvigencia = TB2.consvigencia 
+                    AND TB1.vigencia = TB2.vigencia 
+                    AND TB1.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
+                    AND TB1.consvigencia = '$e[consvigencia]'  
+                    AND TB1.vigencia = '$e[vigencia]' 
+                    AND (TB2.vigencia = '$vigenciaIni' OR TB2.vigencia = '$vigenciaFin')
+                    AND TB2.cuenta LIKE '$filtros[cuenta]' 
+                    AND TB1.tipo_mov LIKE '4%' 
+                    AND TB2.tipo_mov LIKE '4%' 
+                    AND TB2.bpim LIKE '$filtros[proyecto][codigo]'
+                    AND TB2.indicador_producto LIKE '$filtros[proyecto][indicador]%' 
+                    AND TB2.seccion_presupuestal = '$filtros[dependencia]' 
+                    AND TB2.fuente = '$filtros[fuente]'
+                    AND TB2.medio_pago = '$filtros[medio_pago]'
+                    
                     $medioPago $vigGasto";
                     $estado = $e['estado'] != 'N' ? 'Activo' : 'Anulado';
                     $requestRev = mysqli_query($this->linkbd,$sqlRev)->fetch_assoc();
                     $valor = $e['valor'];
+
                     if(!empty($requestRev)){
                         $valor = $e['valor']-$requestRev['valor'];
                     }
+
                     $strFecha = explode("-",$e['fecha'])[0];
                     $sql="SELECT cedulanit as documento,
                     CASE WHEN razonsocial IS NULL OR razonsocial = ''
                     THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)
                     ELSE razonsocial END AS nombre FROM terceros  WHERE cedulanit = '$e[tercero]'";
                     $arrTercero = mysqli_query($this->linkbd,$sql)->fetch_assoc();
+
                     array_push($arrData,array(
                         "url"=>'ccp-rpVisualizar.php?is='.$e['consvigencia'].'&vig='.$strFecha,
                         "tipo"=>"D",
