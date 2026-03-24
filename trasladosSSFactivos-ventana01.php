@@ -113,8 +113,8 @@
 
 					echo" 
 					<tr class='$iter' onClick=\"javascript:ponprefijo('$vid', '$numtran', '$vnconcepto', '$ccorigen', '$ccdestino','$numcuenta1', '$numcuenta2', '$vvalor')\" >
-						<td>$con</td>
-						<td>$vid</td>
+						<td width='10%'>$con</td>
+						<td width='10%'>$vid</td>
 						<td>$vnconcepto</td>
 					</tr>";
 					
