@@ -144,7 +144,7 @@
             return $request;
         }
         public function selectIngresoDet($codigo,$flag=false){
-            $sql="SELECT
+            $sql="SELECT DISTINCT
             d.codigo,
             d.concepto,
             d.tipoconce,
@@ -158,6 +158,7 @@
             LEFT JOIN cuentasingresosccpetseleccionadas c
             ON d.cuentapres = c.codigo
             WHERE d.codigo = '$codigo'";
+
             if($flag){
                 $request = $this->select_all($sql);
             }else{
@@ -266,7 +267,7 @@
             return $request;
         }
         public function selectCuentas($search){
-            $sql = "SELECT codigo, nombre, tipo, nivel
+            $sql = "SELECT distinct codigo, nombre, tipo, nivel
             FROM cuentasingresosccpetseleccionadas
             WHERE nombre like '$search%' OR codigo like '$search%'";
             $request['data'] = $this->select_all($sql);
