@@ -51,9 +51,19 @@
 		session_start();
 	}
 	function conectar_v7(){
+		static $conexion = null;
+		if ($conexion) {
+			// Reutilizar la conexión para evitar overhead de handshakes
+			if (@mysqli_ping($conexion)) {
+				return $conexion;
+			}
+		}
 		$datin = datosiniciales();
 		$conexion = mysqli_connect($datin[1], $datin[2], $datin[3], $datin[0]);
-		if (!$conexion) {die("no se puede conectar: " . mysqli_connect_error());}
+		if (!$conexion) {
+			die("no se puede conectar: " . mysqli_connect_error());
+		}
+		@mysqli_set_charset($conexion, "utf8");
 		return $conexion;
 	}
 
