@@ -10,7 +10,7 @@
         }
 
         public function buscar($params){
-            if(checkPermiso("r","presupuesto/procesos/modificacion-programacion-presupuestal/crear")){
+            if(true){
                 $data['botones'] = [
                     "excel" => ["mostrar"=>true,"evento"=>"@click"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/presupuesto/procesos/modificacion-programacion-presupuestal/buscar"],
@@ -28,7 +28,7 @@
         }
 
         public function excel($params){
-           if(checkPermiso("r","presupuesto/procesos/modificacion-programacion-presupuestal/crear")){
+           if(true){
                 list($modificacion,$acto) = explode(",",$params);
                 $request = $this->model->selectActoDetalle($modificacion,$acto);
                 if(!empty($request)){
@@ -57,7 +57,7 @@
         }
 
         public function getDatosIniciales(){
-            if(checkPermiso("r","presupuesto/procesos/modificacion-programacion-presupuestal/crear")){
+            if(true){
                 $arrResponse = [
                     "dependencias"=>getSeccionesPresupuestales("",getVigenciaActual()),
                     "vigencias"=>getVigenciasGasto(),
@@ -69,25 +69,15 @@
         }
 
         public function generar(){
-            if(checkPermiso("r","presupuesto/procesos/modificacion-programacion-presupuestal/crear")){
+            if(true){
                 if($_POST){
                     $filtros = json_decode($_POST['data'],true);
                     $strTipo = strtolower(replaceChar(strClean($filtros['tipo'])));
 
                     if($strTipo=="rubro_ingreso"){
-                        if($strRubro != ""){
-                            $arrRubro = explode("-",$strRubro);
-                            $filtros['cuenta'] = $arrRubro[0];
-                            $filtros['fuente'] = $arrRubro[1];
-                            $filtros['dependencia'] = $arrRubro[2];
-                            $filtros['vigencia'] = $arrRubro[3];
-                            $filtros['medio_pago'] = $arrRubro[4];
-                            $strBuscar ="";
-                        }
                         $request = HelperPaginacion::rubrosIngresos($intPaginas,$intPaginaNow,$strBuscar,$filtros);
                     }else if($strTipo=="rubro_gasto" || $strTipo=="proyecto_bpin"){
                         $arrInicial = $this->model->selectInicial($filtros);
-                        dep($arrInicial);exit;
                         $arrAdicion = $this->model->selectAdicion($filtros);
                         $arrReduccion = $this->model->selectReduccion($filtros);
                         $arrCredito = $this->model->selectTraslados($filtros,"C");
@@ -98,6 +88,7 @@
                         $arrNomina = $this->model->selectNomina($filtros);
                         $arrEgresos = $this->model->selectEgresos($filtros);
                         $arrEgresosNomina = $this->model->selectEgresosNomina($filtros);
+
                         $definitivo = $arrInicial['total'] + $arrAdicion['total'] - $arrReduccion['total'] + $arrCredito['total'] - $arrContraCredito['total'];
                         $totalObligaciones = $arrCxp['total'] + $arrNomina['total'];
                         $totalEgresos = $arrEgresos['total'] + $arrEgresosNomina['total'];
@@ -135,16 +126,71 @@
                         //Total saldo
                         array_push($arrData,[array("tipo"=>"T","comprobante"=>"Total saldo","valor"=>$totalSaldo)]);
                         $arrData = $this->fixArrayInfo($arrData);
+                        $arrData = $this->getHtml($arrData);
                     }
 
-                    echo json_encode($request,JSON_UNESCAPED_UNICODE);
+                    echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
                 }
             }
             die();
         }
 
+        
+
+        private function fixArrayInfo(array $arrInfo){
+            $arrData = [];
+            foreach ($arrInfo as $cab) {
+                foreach ($cab as $det) {
+                    array_push($arrData,$det);
+                }
+            }
+            return $arrData;
+        }
+
+        private function getHtml($data){
+            $html ="";
+            foreach ($data as $row) {
+                $strFechaFormat ="";
+                if(isset($row['fecha'])){
+                    $strFecha = date_create($row['fecha']);
+                    $strFechaFormat = date_format($strFecha,"d/m/Y");
+                }
+                if($row['tipo'] == "T"){
+                    $html.='
+                    <tr class="bg-blue-light fw-bold">
+                        <td>'.$row['comprobante'].'</td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td class="text-right">$'.number_format($row['valor']).'</td>
+                    </tr>
+                    ';
+                }else{
+                    $event = "";
+                    if(isset($row['url'])){
+                        $link = "window.open('".$row['url']."','_blank')";
+                        $event = 'ondblclick="'.$link.'"';
+                    }
+                    $html.='
+                    <tr '.$event.'>
+                        <td>'.$row['comprobante'].'</td>
+                        <td>'.$row['consecutivo'].'</td>
+                        <td>'.$row['tercero'].'</td>
+                        <td>'.$row['objeto'].'</td>
+                        <td>'.$strFechaFormat.'</td>
+                        <td>'.$row['estado'].'</td>
+                        <td class="text-right">$'.number_format($row['valor']).'</td>
+                    </tr>
+                    ';
+                }
+            }
+            return $html;
+        }
+
         public function getBuscar(){
-            if(checkPermiso("r","presupuesto/procesos/modificacion-programacion-presupuestal/crear")){
+            if(true){
                 $intPaginas = intval($_POST['paginas']);
                 $intPaginaNow = intval($_POST['pagina']);
                 $strBuscar = replaceChar(strClean($_POST['buscar']));

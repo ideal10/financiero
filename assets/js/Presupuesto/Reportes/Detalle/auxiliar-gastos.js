@@ -51,7 +51,7 @@ const app = {
                 rubro:"",
                 fuente:{nombre:"",codigo:""},
             },
-            arrDetalle:[],
+            
             arrVigencias:[],
             arrSecciones:[],
             arrDependencias:[],
@@ -66,7 +66,6 @@ const app = {
 
     async mounted() {
         this.getData();
-        
     },
     methods: {
         generar:async function(){
@@ -87,8 +86,8 @@ const app = {
 
             const response = await fetch(base_url+"/Presupuesto/Reportes/Detalle/Auxiliar/generar",{method:"POST",body:formData});
             const objData = await response.json();
-
-            console.log(objData);
+            
+            this.$refs.tableData.innerHTML = objData;
         },
 
         getSearch:async function (intPagina=1,tipoBusqueda="buscar",inputBusqueda = ""){

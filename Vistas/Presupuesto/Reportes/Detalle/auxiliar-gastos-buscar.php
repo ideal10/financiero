@@ -128,14 +128,9 @@
                     <th>Fecha</th>
                     <th>Estado</th>
                     <th>Valor</th>
-                    <th>Opciones</th>
                 </tr>
             </thead>
-            <tbody>
-                <tr v-for="(data,index) in arrDetalle">
-                    
-                </tr>
-            </tbody>
+            <tbody ref="tableData"></tbody>
         </table>
     </div>
 </div>
