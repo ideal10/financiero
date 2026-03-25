@@ -18,30 +18,23 @@
             </div>
         </div>
         <div class="w-50 d-flex">
-            <div class="form-control" v-if="selectModificacion!=3">
-                <label class="form-label">Tipo de cuenta <span class="text-danger fw-bolder">*</span>:</label>
-                <select v-model="selectTipoCuenta" @change="objCuenta = {nombre:'',codigo:''}">
-                    <option value="I">Ingresos</option>
-                    <option value="G">Gastos</option>
-                </select>
-            </div>
             <div class="form-control" v-show="selectTipoCuenta == 'G' || selectModificacion == 3">
                 <label class="form-label">Tipo de gasto <span class="text-danger fw-bolder">*</span>:</label>
-                <select v-model="selectTipoGasto">
+                <select v-model="selectTipoGasto" @change="objCuenta = {nombre:'',codigo:''};objProyecto = {nombre:'',codigo:''}">
                     <option value="1">Funcionamiento/Servicio a la deuda</option>
                     <option value="3">Inversión</option>
                 </select>
             </div>
+            <div class="form-control" v-show="selectTipoCuenta == 'I' && selectModificacion != 3">
+                <label class="form-label" for="">Rubro de ingresos <span class="text-danger fw-bolder">*</span>:</label>
+                <div class="d-flex">
+                    <input type="text"  class="colordobleclik w-25 cursor-pointer"  readonly v-model="objCuenta.codigo" @dblclick="isModalRubroIngreso=true;getSearch(1,'rubro_ingreso')">
+                    <input type="text" disabled readonly v-model="objCuenta.nombre">
+                </div>
+            </div>
         </div>
     </div>
     <div class="d-flex">
-        <div class="form-control" v-show="selectTipoCuenta == 'I' && selectModificacion != 3">
-            <label class="form-label" for="">Rubro de ingresos <span class="text-danger fw-bolder">*</span>:</label>
-            <div class="d-flex">
-                <input type="text"  class="colordobleclik w-25 cursor-pointer"  readonly v-model="objCuenta.codigo" @dblclick="isModalRubroIngreso=true;getSearch(1,'rubro_ingreso')">
-                <input type="text" disabled readonly v-model="objCuenta.nombre">
-            </div>
-        </div>
         <div class="form-control" v-show="selectTipoGasto !=3 && selectTipoCuenta == 'G' || selectModificacion == 3 && selectTipoGasto !=3 ">
             <label class="form-label" for="">Rubro de gastos <span class="text-danger fw-bolder">*</span>:</label>
             <div class="d-flex">
@@ -118,7 +111,7 @@
         </div>
     </div>
     <div class="overflow-auto max-vh-30 overflow-x-hidden " >
-        <table class="table fw-normal">
+        <table class="table fw-normal table-hover" ref="tableData">
             <thead>
                 <tr>
                     <th>Tipo comprobante</th>
@@ -130,7 +123,7 @@
                     <th>Valor</th>
                 </tr>
             </thead>
-            <tbody ref="tableData"></tbody>
+            <tbody ></tbody>
         </table>
     </div>
 </div>

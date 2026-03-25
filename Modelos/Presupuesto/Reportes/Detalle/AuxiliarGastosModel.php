@@ -1,5 +1,5 @@
 <?php
-    class AuxiliarModel extends Mysql{
+    class AuxiliarGastosModel extends Mysql{
         function __construct(){
             parent::__construct();
         }
@@ -500,11 +500,14 @@
             TE.fecha, 
             TD.valordevengado as valor,
             TE.concepto,
-            TE.tercero
-            FROM tesoegresosnomina_det AS TD, tesoegresosnomina AS TE
+            TE.tercero,
+            hum.tipo
+            FROM tesoegresosnomina_det AS TD
+            INNER JOIN tesoegresosnomina AS TE ON TE.id_egreso = TD.id_egreso
+            INNER JOIN humnomina_aprobado ap ON ap.id_aprob = TE.id_orden
+            INNER JOIN humnomina hum ON hum.id_nom = ap.id_nom
             WHERE (TE.vigencia = '$vigenciaIni' OR TE.vigencia = '$vigenciaFin') 
             AND TE.fecha BETWEEN '$filtros[fecha_inicial]' AND '$filtros[fecha_final]'
-            AND TD.id_egreso = TE.id_egreso 
             AND TE.estado = 'S' 
             AND NOT(TD.tipo='SE' OR TD.tipo='PE' OR TD.tipo='DS' OR TD.tipo='RE' OR TD.tipo='FS')
             AND TD.cuentap LIKE '$filtros[cuenta]%'
@@ -521,9 +524,13 @@
 
             if(!empty($request)){
                 foreach ($request as $e) {
+                    $url = $e['tipo'] == 1 ? 
+                    URL.'/tesoreria/pagos/nomina/empleados/ver/1/'.$e['id_egreso'] 
+                    : URL.'/tesoreria/pagos/nomina/planilla/ver/2/'.$e['id_egreso'];
+
                     $arrTercero = getTercero($e['tercero']);
                     array_push($arrData,array(
-                        "url"=>'teso-pagonominaver.php?idegre='.$e['id_egreso'],
+                        "url"=>$url,
                         "tipo"=>"D",
                         "comprobante"=>"Egresos nomina",
                         "consecutivo"=>$e['id_egreso'],
@@ -550,12 +557,12 @@
             TD.valor,
             TE.tercero,
             TE.concepto
-            FROM tesoordenpago_det AS TD, tesoegresos AS TE
+            FROM tesoordenpago_det AS TD
+            INNER JOIN tesoegresos AS TE ON TE.id_orden = TD.id_orden
             WHERE (TD.vigencia = '$vigenciaIni' OR TD.vigencia = '$vigenciaFin') 
             AND TE.fecha BETWEEN '$filtros[fecha_inicial]' AND '$filtros[fecha_final]'
             AND TE.estado != 'N' 
             AND TE.estado != 'R' 
-            AND TD.id_orden = TE.id_orden 
             AND TD.cuentap LIKE '$filtros[cuenta]%'
             AND TD.codigo_vigenciag = '$filtros[vigencia_gasto]'
             AND TD.medio_pago = '$filtros[medio_pago]'
@@ -572,7 +579,7 @@
                 foreach ($request as $e) {
                     $arrTercero = getTercero($e['tercero']);
                     array_push($arrData,array(
-                        "url"=>'teso-girarchequesver-ccpet.php?idegre='.$e['id_egreso'],
+                        "url"=>URL.'/teso-girarchequesver-ccpet.php?idegre='.$e['id_egreso'],
                         "tipo"=>"D",
                         "comprobante"=>"Egresos",
                         "consecutivo"=>$e['id_egreso'],

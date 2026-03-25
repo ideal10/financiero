@@ -65,6 +65,7 @@ const app = {
     },
 
     async mounted() {
+        this.selectTipoCuenta = this.$refs.pageType.value;
         this.getData();
     },
     methods: {
@@ -73,6 +74,7 @@ const app = {
                 fecha_inicial:this.strFechaInicial,
                 fecha_final:this.strFechaFinal,
                 tipo:this.strTipo,
+                tipo_cuenta:this.selectTipoCuenta,
                 cuenta:this.objCuenta.codigo,
                 proyecto:this.objProyecto,
                 fuente:this.objFuente.codigo,
@@ -83,9 +85,11 @@ const app = {
 
             const formData = new FormData();
             formData.append("data",JSON.stringify(obj));
-
+            
+            this.isLoading = true;
             const response = await fetch(base_url+"/Presupuesto/Reportes/Detalle/Auxiliar/generar",{method:"POST",body:formData});
             const objData = await response.json();
+            this.isLoading = false;
             
             this.$refs.tableData.innerHTML = objData;
         },
@@ -183,16 +187,36 @@ const app = {
             }
         },
 
-        view:function(){
-            window.location.href=`${base_url}/presupuesto/procesos/modificacion-programacion-presupuestal/crear/${this.selectModificacion}/${this.selectActo}`;
-        },
-
-        exportData:function(type){
-            if(type == 1){
-                openWindow(`${base_url}/presupuesto/procesos/modificacion-programacion-presupuestal/pdf/${this.selectModificacion}/${this.selectActo}`)
-            }else{
-                openWindow(`${base_url}/presupuesto/procesos/modificacion-programacion-presupuestal/excel/${this.selectModificacion}/${this.selectActo}`)
+        exportData:function(){
+            const obj = {
+                fecha_inicial:this.strFechaInicial,
+                fecha_final:this.strFechaFinal,
+                tipo:this.strTipo,
+                tipo_cuenta:this.selectTipoCuenta,
+                cuenta:this.objCuenta.codigo,
+                proyecto:this.objProyecto,
+                fuente:this.objFuente.codigo,
+                dependencia: this.selectDependencia,
+                medio_pago: this.selectMedioPago,
+                vigencia_gasto: this.selectVigenciaGasto,
             }
+
+            const form = document.createElement("form");
+            form.method ="post";
+            form.target="_blank";
+            form.action = base_url+"/presupuesto/reportes/auxiliar/excel";
+            function addField(name,value){
+                const input = document.createElement("input");
+                input.type="hidden";
+                input.name=name;
+                input.value = value;
+                form.appendChild(input);
+            }
+
+            addField("data",JSON.stringify(obj));
+            document.body.appendChild(form);
+            form.submit();
+            document.body.removeChild(form);
         },
 
         formatInputNumber:function(data,conFormato, sinFormato) {

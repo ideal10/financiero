@@ -1,5 +1,10 @@
 <?php
+    require "Modelos/Presupuesto/Reportes/Detalle/AuxiliarGastosModel.php";
+    require "Modelos/Presupuesto/Reportes/Detalle/AuxiliarIngresosModel.php";
     class Auxiliar extends Controllers{
+        private $gastos;
+        private $ingresos;
+
         public function __construct(){
             session_start();
             parent::__construct();
@@ -7,45 +12,67 @@
                 header("location: ".URL);
                 die();
             }
+
+            $this->gastos = new AuxiliarGastosModel();
+            $this->ingresos = new AuxiliarIngresosModel();
         }
 
-        public function buscar($params){
+        public function gastos($params){
             if(true){
                 $data['botones'] = [
-                    "excel" => ["mostrar"=>true,"evento"=>"@click"],
-                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/presupuesto/procesos/modificacion-programacion-presupuestal/buscar"],
+                    "excel" => ["mostrar"=>true,"evento"=>"@click","funcion"=>"exportData()"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/presupuesto/reportes/auxiliar/gastos"],
                 ];
                 $data['titulo_pagina'] = "Auxiliar de gastos";
                 $data['nombre_tipo_pagina'] = "";
-                $data['tipo_pagina'] = 3;
+                $data['tipo_pagina'] = "G";
                 $data['vue'] =true;
-                $data['js'] = "Presupuesto/Reportes/Detalle/auxiliar-gastos.js";
-                $this->view->getView($this,"Presupuesto/Reportes/Detalle/auxiliar-gastos-buscar",$data,true);
+                $data['js'] = "Presupuesto/Reportes/Detalle/auxiliar.js";
+                $this->view->getView($this,"Presupuesto/Reportes/Detalle/auxiliar",$data,true);
             }else{
                 header("location: ".URL);
                 die();
             }
         }
 
-        public function excel($params){
+        public function ingresos($params){
+            if(true){
+                $data['botones'] = [
+                    "excel" => ["mostrar"=>true,"evento"=>"@click","funcion"=>"exportData()"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/presupuesto/reportes/auxiliar/ingresos"],
+                ];
+                $data['titulo_pagina'] = "Auxiliar de ingresos";
+                $data['nombre_tipo_pagina'] = "";
+                $data['tipo_pagina'] = "I";
+                $data['vue'] =true;
+                $data['js'] = "Presupuesto/Reportes/Detalle/auxiliar.js";
+                $this->view->getView($this,"Presupuesto/Reportes/Detalle/auxiliar",$data,true);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
+        
+
+        public function excel(){
            if(true){
-                list($modificacion,$acto) = explode(",",$params);
-                $request = $this->model->selectActoDetalle($modificacion,$acto);
-                if(!empty($request)){
-                    if($modificacion == 1){
-                        $data['titulo_pagina'] = "CERTIFICADO DE ADICIÓN PRESUPUESTAL";
-                        $data['nombre_archivo'] ="certificado_adicion_presupuestal_".rand()*1000;
-                    }else if($modificacion == 2){
-                        $data['titulo_pagina'] = "CERTIFICADO DE REDUCCIÓN PRESUPUESTAL";
-                        $data['nombre_archivo'] ="certificado_reducción_presupuestal_".rand()*1000;
+               if(!empty($_POST)){
+                    $filtros = json_decode($_POST['data'],JSON_UNESCAPED_UNICODE);
+                    $strTipo = strtoupper(replaceChar(strClean($filtros['tipo_cuenta'])));
+                    if($strTipo=="I"){
+                        $request = $this->getIngresos($filtros);
+                        $data['titulo_pagina'] = "REPORTE AUXILIAR DE INGRESOS";
+                        $data['nombre_archivo'] ="reporte_auxiliar_ingresos_".rand()*1000;
                     }else{
-                        $data['titulo_pagina'] = "CERTIFICADO DE TRASLADO PRESUPUESTAL";
-                        $data['nombre_archivo'] ="certificado_traslado_presupuestal_".rand()*1000;
+                        $request = $this->getGastos($filtros);
+                        $data['titulo_pagina'] = "REPORTE AUXILIAR DE GASTOS";
+                        $data['nombre_archivo'] ="reporte_auxiliar_gastos_".rand()*1000;
                     }
 
                     $data['modulo'] = "PRESUPUESTO";
                     $data['data'] = $request;
-                    $this->view->getView($this,"Presupuesto/Procesos/Modificaciones/modificaciones-excel",$data,true);
+                    $data['filtros'] = $filtros;
+                    $this->view->getView($this,"Presupuesto/Reportes/Detalle/auxiliar-excel",$data,true);
                 }else{
                     header("location: ".URL);
                     die();
@@ -72,70 +99,150 @@
             if(true){
                 if($_POST){
                     $filtros = json_decode($_POST['data'],true);
-                    $strTipo = strtolower(replaceChar(strClean($filtros['tipo'])));
+                    $strTipo = strtoupper(replaceChar(strClean($filtros['tipo_cuenta'])));
+                    $html="";
 
-                    if($strTipo=="rubro_ingreso"){
-                        $request = HelperPaginacion::rubrosIngresos($intPaginas,$intPaginaNow,$strBuscar,$filtros);
-                    }else if($strTipo=="rubro_gasto" || $strTipo=="proyecto_bpin"){
-                        $arrInicial = $this->model->selectInicial($filtros);
-                        $arrAdicion = $this->model->selectAdicion($filtros);
-                        $arrReduccion = $this->model->selectReduccion($filtros);
-                        $arrCredito = $this->model->selectTraslados($filtros,"C");
-                        $arrContraCredito = $this->model->selectTraslados($filtros,"R");
-                        $arrCdp = $this->model->selectCdp($filtros);
-                        $arrRp = $this->model->selectRp($filtros);
-                        $arrCxp = $this->model->selectCxp($filtros);
-                        $arrNomina = $this->model->selectNomina($filtros);
-                        $arrEgresos = $this->model->selectEgresos($filtros);
-                        $arrEgresosNomina = $this->model->selectEgresosNomina($filtros);
-
-                        $definitivo = $arrInicial['total'] + $arrAdicion['total'] - $arrReduccion['total'] + $arrCredito['total'] - $arrContraCredito['total'];
-                        $totalObligaciones = $arrCxp['total'] + $arrNomina['total'];
-                        $totalEgresos = $arrEgresos['total'] + $arrEgresosNomina['total'];
-                        $totalSaldo = $definitivo - $arrCdp['total'];
-
-                        $arrData = [];
-
-                        //Inicial
-                        array_push($arrData,$arrInicial['data']);
-                        //Adicion
-                        array_push($arrData,$arrAdicion['data']);
-                        //Reducción
-                        array_push($arrData,$arrReduccion['data']);
-                        //Crédito
-                        array_push($arrData,$arrCredito['data']);
-                        //Contra crédito
-                        array_push($arrData,$arrContraCredito['data']);
-                        //Definitivo
-                        array_push($arrData,[array("tipo"=>"T","comprobante"=>"Definitivo","valor"=>$definitivo)]);
-                        //Cdp
-                        array_push($arrData,$arrCdp['data']);
-                        //Rp
-                        array_push($arrData,$arrRp['data']);
-                        //CXP
-                        array_push($arrData,$arrCxp['data']);
-                        //Nomina
-                        array_push($arrData,$arrNomina['data']);
-                        //Total obligaciones
-                        array_push($arrData,[array("tipo"=>"T","comprobante"=>"Total obligaciones","valor"=>$totalObligaciones)]);
-                        //Egresos
-                        array_push($arrData,$arrEgresos['data']);
-                        array_push($arrData,$arrEgresosNomina['data']);
-                        //Total egresos
-                        array_push($arrData,[array("tipo"=>"T","comprobante"=>"Total egresos","valor"=>$totalEgresos)]);
-                        //Total saldo
-                        array_push($arrData,[array("tipo"=>"T","comprobante"=>"Total saldo","valor"=>$totalSaldo)]);
-                        $arrData = $this->fixArrayInfo($arrData);
-                        $arrData = $this->getHtml($arrData);
+                    if($strTipo=="I"){
+                        $html = $this->getHeadTable(["Tipo comprobante","Consecutivo","Tercero","Objeto","Fecha","Estado","Valor"]);
+                        $arrData = $this->getIngresos($filtros);
+                    }else{
+                        $html = $this->getHeadTable(["Tipo comprobante","Consecutivo","Tercero","Objeto","Fecha","Estado","Valor"]);
+                        $arrData = $this->getGastos($filtros);
                     }
-
-                    echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
+                    
+                    $html .= $this->getBodyTable($arrData);
+                    echo json_encode($html,JSON_UNESCAPED_UNICODE);
                 }
             }
             die();
         }
 
-        
+        private function getIngresos($filtros){
+            $arrData = [];
+            
+            $arrInicial = $this->ingresos->selectInicial($filtros);
+            $arrAdicion = $this->ingresos->selectAdicion($filtros);
+            $arrReduccion = $this->ingresos->selectReduccion($filtros);
+            $arrReservas = $this->ingresos->selectReservas($filtros);
+            $arrRecibos = $this->ingresos->selectRecibos($filtros);
+            $arrSuperavit = $this->ingresos->selectSuperavit($filtros);
+            $arrSinRecibo = $this->ingresos->selectSinRecibo($filtros);
+            $arrBienesYServicios = $this->ingresos->selectBienesYServicios($filtros);
+            $arrNotasBancarias = $this->ingresos->selectNotasBancarias($filtros);
+            $arrTransferencias = $this->ingresos->selectTransferencias($filtros);
+            $arrCumariboSp = $this->ingresos->selectCumariboSp($filtros);
+            $arrEgresos = $this->ingresos->selectRetencionEgresos($filtros);
+            $arrOtrosEgresos = $this->ingresos->selectRetencionOtrosEgresos($filtros);
+            $arrOrdenPago = $this->ingresos->selectRetencionOrdenPago($filtros);
+            $arrRecaudoFactura = $this->ingresos->selectRecaudoFactura($filtros);
+            $arrCumariboSpAntiguo = $this->ingresos->selectCumariboSpAntiguo($filtros);
+            $arrRecaudoFacturaAcuerdo = $this->ingresos->selectRecaudoFacturaAcuerdo($filtros);
+
+            $total = $arrReservas['total']+$arrRecibos['total']+$arrSuperavit['total']+$arrSinRecibo['total']+$arrNotasBancarias['total']+$arrTransferencias['total']+$arrBienesYServicios['total']
+            +$arrCumariboSp['total']+$arrEgresos['total']+$arrOtrosEgresos['total']+$arrOrdenPago['total']+$arrRecaudoFactura['total']+$arrCumariboSpAntiguo['total']
+            +$arrRecaudoFacturaAcuerdo['total'];
+
+            $definitivo = $arrInicial['total'] + $arrAdicion['total'] - $arrReduccion['total'];
+            $saldo = $definitivo-$total;
+            //Inicial
+            array_push($arrData,$arrInicial['data']);
+            //Adicion
+            array_push($arrData,$arrAdicion['data']);
+            //Reducción
+            array_push($arrData,$arrReduccion['data']);
+            //Definitivo
+            array_push($arrData,[array("tipo"=>"T","comprobante"=>"Definitivo","valor"=>$definitivo)]);
+            //Reservas
+            array_push($arrData,$arrReservas['data']);
+            //Recibos
+            array_push($arrData,$arrRecibos['data']);
+            //Superavit
+            array_push($arrData,$arrSuperavit['data']);
+            //Sin recibos
+            array_push($arrData,$arrSinRecibo['data']);
+            //Bienes y servicios
+            array_push($arrData,$arrBienesYServicios['data']);
+            //Notas bancarias
+            array_push($arrData,$arrNotasBancarias['data']);
+            //Transferencias
+            array_push($arrData,$arrTransferencias['data']);
+            //Cumaribo
+            array_push($arrData,$arrCumariboSp['data']);
+            //Egresos
+            array_push($arrData,$arrEgresos['data']);
+            //Otros egresos
+            array_push($arrData,$arrOtrosEgresos['data']);
+            //Orden pago
+            array_push($arrData,$arrOrdenPago['data']);
+            //Facturas
+            array_push($arrData,$arrRecaudoFactura['data']);
+            //Cumaribo antiguo
+            array_push($arrData,$arrCumariboSpAntiguo['data']);
+            //Facturas acuerdo de pago
+            array_push($arrData,$arrRecaudoFacturaAcuerdo['data']);
+            //Total consulta
+            array_push($arrData,[array("tipo"=>"T","comprobante"=>"Total consulta","valor"=>$total)]);
+            //Total recaudos
+            array_push($arrData,[array("tipo"=>"T","comprobante"=>"Total recaudos","valor"=>$total)]);
+            //Saldo por recaudar
+            array_push($arrData,[array("tipo"=>"T","comprobante"=>"Saldo por recaudar","valor"=>$saldo)]);
+
+            $arrData = $this->fixArrayInfo($arrData);
+            return $arrData;
+        }
+
+        private function getGastos($filtros){
+            $arrInicial = $this->gastos->selectInicial($filtros);
+            $arrAdicion = $this->gastos->selectAdicion($filtros);
+            $arrReduccion = $this->gastos->selectReduccion($filtros);
+            $arrCredito = $this->gastos->selectTraslados($filtros,"C");
+            $arrContraCredito = $this->gastos->selectTraslados($filtros,"R");
+            $arrCdp = $this->gastos->selectCdp($filtros);
+            $arrRp = $this->gastos->selectRp($filtros);
+            $arrCxp = $this->gastos->selectCxp($filtros);
+            $arrNomina = $this->gastos->selectNomina($filtros);
+            $arrEgresos = $this->gastos->selectEgresos($filtros);
+            $arrEgresosNomina = $this->gastos->selectEgresosNomina($filtros);
+
+            $definitivo = $arrInicial['total'] + $arrAdicion['total'] - $arrReduccion['total'] + $arrCredito['total'] - $arrContraCredito['total'];
+            $totalObligaciones = $arrCxp['total'] + $arrNomina['total'];
+            $totalEgresos = $arrEgresos['total'] + $arrEgresosNomina['total'];
+            $totalSaldo = $definitivo - $arrCdp['total'];
+
+            $arrData = [];
+
+            //Inicial
+            array_push($arrData,$arrInicial['data']);
+            //Adicion
+            array_push($arrData,$arrAdicion['data']);
+            //Reducción
+            array_push($arrData,$arrReduccion['data']);
+            //Crédito
+            array_push($arrData,$arrCredito['data']);
+            //Contra crédito
+            array_push($arrData,$arrContraCredito['data']);
+            //Definitivo
+            array_push($arrData,[array("tipo"=>"T","comprobante"=>"Definitivo","valor"=>$definitivo)]);
+            //Cdp
+            array_push($arrData,$arrCdp['data']);
+            //Rp
+            array_push($arrData,$arrRp['data']);
+            //CXP
+            array_push($arrData,$arrCxp['data']);
+            //Nomina
+            array_push($arrData,$arrNomina['data']);
+            //Total obligaciones
+            array_push($arrData,[array("tipo"=>"T","comprobante"=>"Total obligaciones","valor"=>$totalObligaciones)]);
+            //Egresos
+            array_push($arrData,$arrEgresos['data']);
+            array_push($arrData,$arrEgresosNomina['data']);
+            //Total egresos
+            array_push($arrData,[array("tipo"=>"T","comprobante"=>"Total egresos","valor"=>$totalEgresos)]);
+            //Total saldo
+            array_push($arrData,[array("tipo"=>"T","comprobante"=>"Total saldo","valor"=>$totalSaldo)]);
+            $arrData = $this->fixArrayInfo($arrData);            
+            return $arrData;
+        }
 
         private function fixArrayInfo(array $arrInfo){
             $arrData = [];
@@ -147,7 +254,18 @@
             return $arrData;
         }
 
-        private function getHtml($data){
+        private function getHeadTable(array $headers){
+            $html = "<thead><tr>";
+
+            foreach ($headers as $h) {
+                $html.='<th>'.$h.'</th>';
+            }
+
+            $html .= "</tr></thead>";
+            return $html;
+        }
+
+        private function getBodyTable($data){
             $html ="";
             foreach ($data as $row) {
                 $strFechaFormat ="";

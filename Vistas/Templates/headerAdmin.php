@@ -77,7 +77,7 @@ if(isset($data['header']) && !$data['header']){ $isHeader = false; }
             <div>
                 <input type="hidden" value = "<?=$data['tipo_pagina']?>" ref="pageType">
                 <?php if($data['tipo_pagina'] == 2){ ?> <input type="hidden" value = "<?=$data['consecutivo']?>" ref="intConsecutivo"> <?php } ?>
-                <?php if($strNombrePagina != ""){?>
+                <?php if($strNombrePagina != "" || $strTitulo != ""){?>
                 <h2 class="titulos m-0"><?=$strTitulo?></h2>
                 <?php }?>
 
