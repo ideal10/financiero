@@ -105,6 +105,7 @@
             }
 
             array_push($arrData,array(
+                "url"=>URL.'/presupuesto/procesos/modificacion-programacion-presupuestal/buscar/3/'.$e['id_acuerdo'],
                 "tipo"=>"T",
                 "comprobante"=>$tipo == "C" ? "Total creditos" :"Total contra creditos",
                 "valor"=>$total,
@@ -145,6 +146,7 @@
                         $tipoActo = 'Decreto';
                     }
                     array_push($arrData,array(
+                        "url"=>URL.'/presupuesto/procesos/modificacion-programacion-presupuestal/buscar/2/'.$e['id_acuerdo'],
                         "tipo"=>"D",
                         "comprobante"=>"Reducción",
                         "consecutivo"=>$e['id_adicion']."-".$tipoActo.":".$requestAcuerdo['consecutivo'],
@@ -200,7 +202,7 @@
                         $tipoActo = 'Decreto';
                     }
                     array_push($arrData,array(
-                        "url"=>'ccp-visualizaAdicion.php?id='.$e['id_acuerdo'],
+                        "url"=>URL.'/presupuesto/procesos/modificacion-programacion-presupuestal/buscar/1/'.$e['id_acuerdo'],
                         "tipo"=>"D",
                         "comprobante"=>"Adición",
                         "consecutivo"=>$e['id_acuerdo']."-".$tipoActo.":".$requestAcuerdo['consecutivo'],
@@ -381,7 +383,7 @@
                     $arrTercero = getTercero($e['tercero']);
 
                     array_push($arrData,array(
-                        "url"=>'ccp-rpVisualizar.php?is='.$e['consvigencia'].'&vig='.$strFecha,
+                        "url"=>URL.'/ccp-rpVisualizar.php?is='.$e['consvigencia'].'&vig='.$strFecha,
                         "tipo"=>"D",
                         "comprobante"=>"Compromisos",
                         "consecutivo"=>$e['consvigencia'],
@@ -466,7 +468,7 @@
                     $arrTercero = $this->select($sql);
 
                     array_push($arrData,array(
-                        "url"=>'ccp-cdpVisualizar.php?is='.$e['consvigencia'].'&vig='.$strFecha,
+                        "url"=>URL.'/ccp-cdpVisualizar.php?is='.$e['consvigencia'].'&vig='.$strFecha,
                         "tipo"=>"D",
                         "comprobante"=>"Disponibilidad",
                         "consecutivo"=>$e['consvigencia'],
