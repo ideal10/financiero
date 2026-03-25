@@ -18,7 +18,7 @@
         }
 
         public function gastos(){
-            if(true){
+            if(checkPermiso("r","presupuesto/reportes/auxiliar/gastos")){
                 $data['botones'] = [
                     "excel" => ["mostrar"=>true,"evento"=>"@click","funcion"=>"exportData()"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/presupuesto/reportes/auxiliar/gastos"],
@@ -40,7 +40,7 @@
         }
 
         public function ingresos(){
-            if(true){
+            if(checkPermiso("r","presupuesto/reportes/auxiliar/ingresos")){
                 $data['botones'] = [
                     "excel" => ["mostrar"=>true,"evento"=>"@click","funcion"=>"exportData()"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/presupuesto/reportes/auxiliar/ingresos"],
@@ -63,7 +63,7 @@
         
 
         public function excel(){
-           if(true){
+           if(checkPermiso("r","presupuesto/reportes/auxiliar/ingresos") || checkPermiso("r","presupuesto/reportes/auxiliar/gastos")){
                if(!empty($_POST)){
                     $filtros = json_decode($_POST['data'],JSON_UNESCAPED_UNICODE);
                     $strTipo = strtoupper(replaceChar(strClean($filtros['tipo_cuenta'])));
@@ -92,7 +92,7 @@
         }
 
         public function getDatosIniciales(){
-            if(true){
+            if(checkPermiso("r","presupuesto/reportes/auxiliar/ingresos") || checkPermiso("r","presupuesto/reportes/auxiliar/gastos")){
                 $arrResponse = [
                     "dependencias"=>getSeccionesPresupuestales("",getVigenciaActual()),
                     "vigencias"=>getVigenciasGasto(),
@@ -104,7 +104,7 @@
         }
 
         public function generar(){
-            if(true){
+            if(checkPermiso("r","presupuesto/reportes/auxiliar/ingresos") || checkPermiso("r","presupuesto/reportes/auxiliar/gastos")){
                 if($_POST){
                     $filtros = json_decode($_POST['data'],true);
                     $strTipo = strtoupper(replaceChar(strClean($filtros['tipo_cuenta'])));
@@ -126,7 +126,7 @@
         }
 
         public function getBuscar(){
-            if(true){
+            if(checkPermiso("r","presupuesto/reportes/auxiliar/ingresos") || checkPermiso("r","presupuesto/reportes/auxiliar/gastos")){
                 $intPaginas = intval($_POST['paginas']);
                 $intPaginaNow = intval($_POST['pagina']);
                 $strBuscar = replaceChar(strClean($_POST['buscar']));
