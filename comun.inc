@@ -51,13 +51,6 @@
 		session_start();
 	}
 	function conectar_v7(){
-		static $conexion = null;
-		if ($conexion) {
-			// Reutilizar la conexión para evitar overhead de handshakes
-			if (@mysqli_ping($conexion)) {
-				return $conexion;
-			}
-		}
 		$datin = datosiniciales();
 		$conexion = mysqli_connect($datin[1], $datin[2], $datin[3], $datin[0]);
 		if (!$conexion) {
