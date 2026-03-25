@@ -5,6 +5,10 @@
     getModal("Presupuesto/modalRubroGastos");
     getModal("modalProyectosBpin");
 ?>
+<input type="hidden" value = "<?=$data['rubro']?>" ref="rubro">
+<input type="hidden" value = "<?=$data['rubro_tipo']?>" ref="rubroTipo">
+<input type="hidden" value = "<?=$data['fecha_inicial']?>" ref="fechaInicial">
+<input type="hidden" value = "<?=$data['fecha_final']?>" ref="fechaFinal">
 <div>
     <div class="d-flex mb-3">
         <div class="w-50 d-flex">

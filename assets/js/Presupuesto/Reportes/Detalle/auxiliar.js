@@ -28,6 +28,7 @@ const app = {
             strFechaInicial:new Date(new Date().getFullYear(), 0, 1).toISOString().split("T")[0],
             strFechaFinal:new Date().toISOString().split("T")[0],
             strTipo:"",
+            strRubro:"",
             selectSector:"",
             selectPrograma:"",
             selectProducto:"",
@@ -66,7 +67,25 @@ const app = {
 
     async mounted() {
         this.selectTipoCuenta = this.$refs.pageType.value;
-        this.getData();
+        await this.getData();
+
+        const rubro = this.$refs.rubro.value;
+        const rubroTipo = this.$refs.rubroTipo.value;
+        const fechaInicial = this.$refs.fechaInicial.value;
+        const fechaFinal = this.$refs.fechaFinal.value;
+        if(rubro != ""){
+            this.strRubro = rubro;
+            this.strFechaInicial = fechaInicial;
+            this.strFechaFinal = fechaFinal;
+            if(rubroTipo=="rubro_gasto"){
+                this.selectTipoGasto = 1
+            }else if(rubroTipo=="proyecto_bpin"){
+                this.selectTipoGasto = 3
+            }
+
+            await this.getSearch(1,rubroTipo)
+            await this.generar();
+        }
     },
     methods: {
         generar:async function(){
@@ -106,6 +125,7 @@ const app = {
             formData.append("buscar_producto",this.selectProducto);
             formData.append("tipo",tipoBusqueda);
             formData.append("buscar",this.strBuscar);
+            formData.append("rubro",this.strRubro);
             this.isLoading = true;
             const response = await fetch(base_url+"/Presupuesto/Reportes/Detalle/Auxiliar/getBuscar",{method:"POST",body:formData});
             const objData = await response.json();
@@ -120,13 +140,13 @@ const app = {
             this.intTotalResultados = objData.total_records;
             this.arrEstados = objData.estados;
 
-            if((tipoBusqueda == "rubro_gasto" || tipoBusqueda =="rubro_ingreso") && inputBusqueda != ""){
+            if((tipoBusqueda == "rubro_gasto" || tipoBusqueda =="rubro_ingreso")){
                 this.objCuenta = this.arrData.length > 0 ? this.arrData[0] : {"nombre":"","codigo":""};
                 this.selectDependencia = this.objCuenta.dependencia;
                 this.selectMedioPago = this.objCuenta.medio_pago;
                 this.selectVigenciaGasto = this.objCuenta.vigencia;
                 this.objFuente = {codigo:this.objCuenta.fuente,nombre:this.objCuenta.nombre_fuente}
-            }else if(tipoBusqueda =="proyecto_bpin" && inputBusqueda != ""){
+            }else if(tipoBusqueda =="proyecto_bpin"){
                 this.objProyecto = this.arrData.length > 0 ? this.arrData[0] :{
                     nombre:"",
                     codigo:"",
