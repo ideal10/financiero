@@ -102,10 +102,9 @@ if (!checkPermisoLegacy("u", "plan-menuPlanAnualAdquisiciones")) {
                             <div class="form-control w-50">
                                 <label class="form-label m-0" for="">Consecutivo:</label>
                                 <div class="d-flex">
-                                    <button type="button" class="btn btn-primary" @click="nextItem('prev')">
-                                        << /button>
-                                            <input type="text" style="text-align:center;" v-model="consecutivo" readonly>
-                                            <button type="button" class="btn btn-primary" @click="nextItem('next')">></button>
+                                    <button type="button" class="btn btn-primary" @click="nextItem('prev')"><</button>
+                                    <input type="text" style="text-align:center;" v-model="consecutivo" readonly>
+                                    <button type="button" class="btn btn-primary" @click="nextItem('next')">></button>
                                 </div>
                             </div>
                             <div class="form-control w-50">
