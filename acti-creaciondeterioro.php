@@ -19,7 +19,7 @@ date_default_timezone_set("America/Bogota");
 	<title>:: IDEAL 10 - Contabilidad</title>
 	<link href="favicon.ico" rel="shortcut icon" />
 	<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" />
-	<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" />
+	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
 	<script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
 	<script type='text/javascript' src='JQuery/jquery-2.1.4.min.js'></script>
 	<script type="text/javascript" src="JQuery/alphanum/jquery.alphanum.js"></script>

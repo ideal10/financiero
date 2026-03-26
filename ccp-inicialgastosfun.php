@@ -26,7 +26,7 @@ date_default_timezone_set("America/Bogota");
 
     <link href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
     <script type="text/javascript" src="bootstrap/fontawesome.5.11.2/js/all.js"></script>
-    <link href="css/style.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
+    <link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
     <?php titlepag(); ?>
 
     <style>
