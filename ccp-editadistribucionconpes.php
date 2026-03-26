@@ -438,7 +438,7 @@
 									while($rowi=mysqli_fetch_row($resi))
 									{
 										//**** busqueda concepto contable*****
-										$sq="select fechainicial from conceptoscontables_det where codigo=".$rowi[2]." and modulo='4' and tipo='C' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
+										$sq="select fechainicial from conceptoscontables_det where codigo=".$rowi[2]." and modulo='4' and tipo='C' and fechainicial<='$fechaf' and cuenta!='' order by fechainicial asc";
 										$re=mysqli_query($linkbd, $sq);
 										while($ro=mysqli_fetch_assoc($re))
 										{
