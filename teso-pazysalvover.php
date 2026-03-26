@@ -1,14 +1,14 @@
 <?php
-    header("Cache-control: no-cache, no-store, must-revalidate");
-    header("Content-Type: text/html;charset=utf8");
-    require 'comun.inc';
-    require 'funciones.inc';
-    require 'conversor.php';
-    session_start();
-    $linkbd = conectar_v7();
-    $linkbd->set_charset("utf8");
-    cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
-    date_default_timezone_set("America/Bogota");
+header("Cache-control: no-cache, no-store, must-revalidate");
+header("Content-Type: text/html;charset=utf8");
+require 'comun.inc';
+require 'funciones.inc';
+require 'conversor.php';
+session_start();
+$linkbd = conectar_v7();
+$linkbd->set_charset("utf8");
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
+date_default_timezone_set("America/Bogota");
 ?>
 <html xmlns="http://www.w3.org/1999/xhtml">
 
@@ -61,8 +61,7 @@
                 document.form2.agregadet.value = 1;
                 //			document.form2.chacuerdo.value=2;
                 document.form2.submit();
-            }
-            else {
+            } else {
                 alert("Falta informacion para poder Agregar");
             }
         }
@@ -89,14 +88,12 @@
                     document.form2.oculto.value = 2;
                     document.form2.submit();
                 }
-            }
-            else {
+            } else {
                 if (vvigencias.length > 0) {
                     alert('El Predio tiene Pagos Pendientes');
                     document.form2.recibo.focus();
                     document.form2.recibo.select();
-                }
-                else {
+                } else {
                     alert('Faltan datos para completar el registro' + document.form2.recibo.value);
                     document.form2.recibo.focus();
                     document.form2.recibo.select();
@@ -191,6 +188,7 @@
             }
 
         }
+
         function iratras() {
             location.href = "teso-buscapazysalvo.php";
         }
@@ -204,11 +202,13 @@
 </head>
 
 <body>
-    <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+
     <span id="todastablas2"></span>
     <table>
         <tr>
-            <script>barra_imagenes("teso");</script><?php cuadro_titulos(); ?>
+            <script>
+                barra_imagenes("teso");
+            </script><?php cuadro_titulos(); ?>
         </tr>
         <tr><?php menu_desplegable("teso"); ?></tr>
     </table>
@@ -278,7 +278,7 @@
                 $consec += 1;
                 $_POST['numpredial'] = $r[0];
                 //$fec=date("d/m/Y");
-//		 $fec=$r[3];
+                //		 $fec=$r[3];
                 preg_match("/([0-9]{4})\-([0-9]{2})\-([0-9]{2})/", $r[3], $fec);
                 $fechaf = $fec[3] . "/" . $fec[2] . "/" . $fec[1];
                 $_POST['vigencia'] = $fec[1];
@@ -286,7 +286,6 @@
                 $_POST['recibo'] = $r[2];
                 $_POST['codcat'] = $r[1];
                 $_POST['destino'] = $r[5];
-
             }
 
             //NEXT
@@ -368,13 +367,13 @@
                     $_POST['detallerc'] = $row[1];
                 }
                 if ($_POST['detallerc'] == '') {
-                    ?>
+                ?>
                     <script>
                         //alert("Recibo de Caja Incorrecto");
                         document.form2.recibo.focus();
                         document.form2.recibo.select();
                     </script>
-                    <?php
+                <?php
                 }
                 ?>
                 <table class="inicio" align="center">
@@ -511,16 +510,16 @@
                         <td width="202"><select name="tipop" onChange="validar();" disabled>
                                 <option value="">Seleccione ...</option>
                                 <option value="urbano" <?php if ($_POST['tipop'] == 'urbano')
-                                    echo "SELECTED" ?>>Urbano
-                                    </option>
-                                    <option value="rural" <?php if ($_POST['tipop'] == 'rural')
-                                    echo "SELECTED" ?>>Rural
-                                    </option>
-                                </select>
-                            </td>
-                            <?php
-                                if ($_POST['tipop'] == 'urbano') {
-                                    ?>
+                                                            echo "SELECTED" ?>>Urbano
+                                </option>
+                                <option value="rural" <?php if ($_POST['tipop'] == 'rural')
+                                                            echo "SELECTED" ?>>Rural
+                                </option>
+                            </select>
+                        </td>
+                        <?php
+                        if ($_POST['tipop'] == 'urbano') {
+                        ?>
                             <td class="saludo1">Estratos:</td>
                             <td><select name="estrato" disabled>
                                     <option value="">Seleccione ...</option>
@@ -540,9 +539,9 @@
                                     ?>
                                 </select> <input type="hidden" value="<?php echo $_POST['nestrato'] ?>" name="nestrato">
                             </td>
-                            <?php
-                                } else {
-                                    ?>
+                        <?php
+                        } else {
+                        ?>
                             <td class="saludo1">Rango Avaluo:</td>
                             <td>
                                 <select name="rangos">
@@ -565,9 +564,9 @@
                                 <input type="hidden" value="<?php echo $_POST['nrango'] ?>" name="nrango"> <input
                                     type="hidden" value="0" name="agregadet">
                             </td>
-                            <?php
-                                }
-                                ?>
+                        <?php
+                        }
+                        ?>
                     </tr>
                 </table>
                 <div class="subpantallac">

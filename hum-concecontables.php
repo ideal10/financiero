@@ -44,8 +44,7 @@ date_default_timezone_set("America/Bogota");
                     document.form2.oculto.value = 2;
                     document.form2.submit();
                 }
-            }
-            else {
+            } else {
                 alert('Faltan datos para completar el registro');
                 document.form2.fecha.focus();
                 document.form2.fecha.select();
@@ -64,11 +63,13 @@ date_default_timezone_set("America/Bogota");
 </head>
 
 <body>
-    <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+
     <span id="todastablas2"></span>
     <table>
         <tr>
-            <script>barra_imagenes("para");</script>
+            <script>
+                barra_imagenes("para");
+            </script>
             <?php cuadro_titulos(); ?>
         </tr>
         <tr>

@@ -58,7 +58,7 @@ date_default_timezone_set("America/Bogota");
         function validar(formulario) {
             var x = document.getElementById("tipomov").value;
             document.form2.movimiento.value = x;
-            let  ncomp = document.form2.ncomp.value;
+            let ncomp = document.form2.ncomp.value;
             let vigencia = document.form2.vigencia.value;
             document.form2.action = "ccp-rpVisualizar.php?is=" + ncomp + "&vig=" + vigencia;
             document.form2.submit();
@@ -171,7 +171,7 @@ date_default_timezone_set("America/Bogota");
 </head>
 
 <body>
-    <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+
     <span id="todastablas2"></span>
     <table>
         <tr>
@@ -723,7 +723,7 @@ date_default_timezone_set("America/Bogota");
                 echo "<script>document.form2.fecha.focus();</script>";
             } else {
                 //echo " Fecha válida. Se puede continuar con el guardado.";
-                
+
                 $sqlr = "UPDATE ccpetrp 
                 SET 
                 contrato='$_POST[ncontrato]', 
@@ -732,7 +732,7 @@ date_default_timezone_set("America/Bogota");
                 detalle='$_POST[objeto]',
                 tercero = '$_POST[tercero]'
                 WHERE vigencia = '$_POST[vigencia]' AND consvigencia = '$_POST[idcomp]' AND tipo_mov = '$_POST[tipomov]'";
-                mysqli_query($linkbd, $sqlr);                
+                mysqli_query($linkbd, $sqlr);
 
                 $sql_banco = "
                     UPDATE

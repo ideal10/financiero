@@ -30,15 +30,18 @@ date_default_timezone_set("America/Bogota");
                 document.form2.submit();
             }
         }
+
         function validar() {
             document.form2.submit();
         }
+
         function buscater(e) {
             if (document.form2.tercero.value != "") {
                 document.form2.bt.value = '1';
                 document.form2.submit();
             }
         }
+
         function agregardetalle() {
             if (document.form2.numero.value != "" && document.form2.valor.value > 0 && document.form2.banco.value != "") {
                 document.form2.agregadet.value = 1;
@@ -47,6 +50,7 @@ date_default_timezone_set("America/Bogota");
                 alert("Falta informacion para poder Agregar");
             }
         }
+
         function eliminar(idr) {
             if (confirm("Esta Seguro de Eliminar el Recibo de Caja")) {
                 document.form2.oculto.value = 2;
@@ -54,6 +58,7 @@ date_default_timezone_set("America/Bogota");
                 document.form2.submit();
             }
         }
+
         function guardar() {
             if (document.form2.fecha.value != '') {
                 if (confirm("Esta Seguro de Guardar")) {
@@ -66,6 +71,7 @@ date_default_timezone_set("America/Bogota");
                 document.form2.fecha.select();
             }
         }
+
         function pdf() {
             document.form2.action = "teso-pdfconsignaciones.php";
             document.form2.target = "_BLANK";
@@ -77,11 +83,13 @@ date_default_timezone_set("America/Bogota");
 </head>
 
 <body>
-    <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+
     <span id="todastablas2"></span>
     <table>
         <tr>
-            <script>barra_imagenes("teso");</script><?php cuadro_titulos(); ?>
+            <script>
+                barra_imagenes("teso");
+            </script><?php cuadro_titulos(); ?>
         </tr>
         <tr><?php menu_desplegable("teso"); ?></tr>
     </table>

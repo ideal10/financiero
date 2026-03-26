@@ -22,7 +22,7 @@ date_default_timezone_set("America/Bogota");
     <link href="favicon.ico" rel="shortcut icon" />
     <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css">
     <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css">
-    <link href = "css/style.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css">
+    <link href="css/style.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css">
     <script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
     <script type="text/javascript" src="JQuery/jquery-2.1.4.min.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
     <script type="text/javascript" src="jquery-1.11.0.min.js"></script>
@@ -43,41 +43,60 @@ date_default_timezone_set("America/Bogota");
     <script>
         function cambioswitch(id, valor) {
             document.getElementById('idestado').value = id;
-            if (valor == 1) { despliegamodalm('visible', '4', 'Desea activar Estado', '1'); }
-            else { despliegamodalm('visible', '4', 'Desea Desactivar Estado', '2'); }
+            if (valor == 1) {
+                despliegamodalm('visible', '4', 'Desea activar Estado', '1');
+            } else {
+                despliegamodalm('visible', '4', 'Desea Desactivar Estado', '2');
+            }
         }
+
         function despliegamodalm(_valor, _tip, mensa, pregunta) {
             document.getElementById("bgventanamodalm").style.visibility = _valor;
-            if (_valor == "hidden") { document.getElementById('ventanam').src = ""; }
-            else {
+            if (_valor == "hidden") {
+                document.getElementById('ventanam').src = "";
+            } else {
                 switch (_tip) {
                     case "1":
-                        document.getElementById('ventanam').src = "ventana-mensaje1.php?titulos=" + mensa; break;
+                        document.getElementById('ventanam').src = "ventana-mensaje1.php?titulos=" + mensa;
+                        break;
                     case "2":
-                        document.getElementById('ventanam').src = "ventana-mensaje3.php?titulos=" + mensa; break;
+                        document.getElementById('ventanam').src = "ventana-mensaje3.php?titulos=" + mensa;
+                        break;
                     case "3":
-                        document.getElementById('ventanam').src = "ventana-mensaje2.php?titulos=" + mensa; break;
+                        document.getElementById('ventanam').src = "ventana-mensaje2.php?titulos=" + mensa;
+                        break;
                     case "4":
-                        document.getElementById('ventanam').src = "ventana-consulta2.php?titulos=" + mensa + "&idresp=" + pregunta; break;
+                        document.getElementById('ventanam').src = "ventana-consulta2.php?titulos=" + mensa + "&idresp=" + pregunta;
+                        break;
                 }
             }
         }
-        function funcionmensaje() { }
+
+        function funcionmensaje() {}
+
         function respuestaconsulta(estado, pregunta) {
             if (estado == "S") {
                 switch (pregunta) {
-                    case "1": document.form2.cambioestado.value = "1"; break;
-                    case "2": document.form2.cambioestado.value = "0"; break;
+                    case "1":
+                        document.form2.cambioestado.value = "1";
+                        break;
+                    case "2":
+                        document.form2.cambioestado.value = "0";
+                        break;
                 }
-            }
-            else {
+            } else {
                 switch (pregunta) {
-                    case "1": document.form2.nocambioestado.value = "1"; break;
-                    case "2": document.form2.nocambioestado.value = "0"; break;
+                    case "1":
+                        document.form2.nocambioestado.value = "1";
+                        break;
+                    case "2":
+                        document.form2.nocambioestado.value = "0";
+                        break;
                 }
             }
             document.form2.submit();
         }
+
         function direccionaEdita(row) {
             var cell = row.getElementsByTagName("td")[0];
             var id = cell.innerHTML;
@@ -98,11 +117,13 @@ date_default_timezone_set("America/Bogota");
 </head>
 
 <body>
-    <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+
     <span id="todastablas2"></span>
     <table>
         <tr>
-            <script>barra_imagenes("para");</script><?php cuadro_titulos(); ?>
+            <script>
+                barra_imagenes("para");
+            </script><?php cuadro_titulos(); ?>
         </tr>
         <tr><?php menu_desplegable("para"); ?></tr>
     </table>
@@ -310,8 +331,7 @@ date_default_timezone_set("America/Bogota");
                         $_POST['lswitch1'][$row[0]] = 0;
                     } else {
                         $imgsem = "src='imagenes/sema_rojoON.jpg' title='Inactivo'";
-                        $coloracti = "#C00";
-                        ;
+                        $coloracti = "#C00";;
                         $_POST['lswitch1'][$row[0]] = 1;
                     }
 

@@ -1,123 +1,141 @@
 <?php
-	header("Cache-control: no-cache, no-store, must-revalidate");
-	header("Content-Type: text/html;charset=utf8");
-	require "comun.inc";
-	require "funciones.inc";
-	session_start();
-	$linkbd = conectar_v7();
-	$linkbd -> set_charset("utf8");
-	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
-	date_default_timezone_set("America/Bogota");
+header("Cache-control: no-cache, no-store, must-revalidate");
+header("Content-Type: text/html;charset=utf8");
+require "comun.inc";
+require "funciones.inc";
+session_start();
+$linkbd = conectar_v7();
+$linkbd->set_charset("utf8");
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
+date_default_timezone_set("America/Bogota");
 ?>
-<!DOCTYPE >
+<!DOCTYPE>
 <html lang="es">
-	<head>
-		<meta charset="utf-8">
-		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
-		<meta name="viewport" content="user-scalable=no">
-		<title>:: IDEAL 10 - Meci Calidad</title>
-		<link href="favicon.ico" rel="shortcut icon"/>
-		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet"/>
-		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet"/>
-		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet"/>
-		<link href="sweetalert2/dist/sweetalert2.min.css" rel="stylesheet">
-		<script src="sweetalert2/dist/sweetalert2.min.js"></script>
-		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
-	</head>
-	<body>
-	<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+
+<head>
+	<meta charset="utf-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
+	<meta name="viewport" content="user-scalable=no">
+	<title>:: IDEAL 10 - Meci Calidad</title>
+	<link href="favicon.ico" rel="shortcut icon" />
+	<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" />
+	<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" />
+	<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" />
+	<link href="sweetalert2/dist/sweetalert2.min.css" rel="stylesheet">
+	<script src="sweetalert2/dist/sweetalert2.min.js"></script>
+	<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
+</head>
+
+<body>
+
 	<span id="todastablas2"></span>
-		<table>
-			<tr><script>barra_imagenes("meci");</script><?php cuadro_titulos();?></tr>	 
-			<tr><?php menu_desplegable("meci");?></tr>
-			<tr>
-				<td colspan="3" class="cinta">
-					<a href="#"><img src="imagenes/add2.png"/></a>
-					<a href="#" onClick="guardar()" class="mgbt"><img src="imagenes/guardad.png"/></a> 
-					<a href="#" onClick="document.form2.menubotones.value='1';document.form2.submit();" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a> 
-					<a href="#" onClick="mypop=window.open('meci-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
+	<table>
+		<tr>
+			<script>
+				barra_imagenes("meci");
+			</script><?php cuadro_titulos(); ?>
+		</tr>
+		<tr><?php menu_desplegable("meci"); ?></tr>
+		<tr>
+			<td colspan="3" class="cinta">
+				<a href="#"><img src="imagenes/add2.png" /></a>
+				<a href="#" onClick="guardar()" class="mgbt"><img src="imagenes/guardad.png" /></a>
+				<a href="#" onClick="document.form2.menubotones.value='1';document.form2.submit();" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a>
+				<a href="#" onClick="mypop=window.open('meci-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
 				<?php
-				if ($_POST['menubotones']==""){echo'<a href="#"><img src="imagenes/csvb.png"></a>';}
-				else
-				{echo'<a href="informacion/calidad_documental/temp/historial_cambios.csv" target="_blank""><img src="imagenes/csv.png"  title="csv"></a>';}
+				if ($_POST['menubotones'] == "") {
+					echo '<a href="#"><img src="imagenes/csvb.png"></a>';
+				} else {
+					echo '<a href="informacion/calidad_documental/temp/historial_cambios.csv" target="_blank""><img src="imagenes/csv.png"  title="csv"></a>';
+				}
 				?>
-				</td>
-			</tr>
-		</table>	
-		<form name="form2" method="post" action="meci-dochistorialcambios.php" enctype="multipart/form-data">
-		<table  class="inicio" >
+			</td>
+		</tr>
+	</table>
+	<form name="form2" method="post" action="meci-dochistorialcambios.php" enctype="multipart/form-data">
+		<table class="inicio">
 			<tr>
 				<td class="titulos" colspan="8">:: Historial de Cambios</td>
-				<td width="11%" class="cerrar" ><a href="meci-principal.php">Cerrar</a></td>
+				<td width="11%" class="cerrar"><a href="meci-principal.php">Cerrar</a></td>
 			</tr>
 			<tr>
 				<td style="width:5%" class="saludo1">Proceso:</td>
 				<td style="width:25%"><input name="nombre" type="text" value="" style="width:90%"></td>
 				<td style="width:10%" class="saludo1">C&oacute;digo SPID:</td>
-				<td style="width:15%"><input name="documento" type="text" id="documento" style="width:90%" value=""  maxlength="16"></td>
-				<td style="width:5%" class="saludo1">Mes:</td>   
+				<td style="width:15%"><input name="documento" type="text" id="documento" style="width:90%" value="" maxlength="16"></td>
+				<td style="width:5%" class="saludo1">Mes:</td>
 				<td style="width:10%">
 					<select name="mes">
 						<?php
-							$meses=array("Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre");
-							for ($i=-1; $i<=11; $i++)
-							{
-								if($_POST['mes']==$i){$seleccion=" SELECTED";}
-								else{$seleccion="";}
-								if($i>=0){echo '<option value="'.$i.'" '.$seleccion.'>'.$meses[$i].'</option>';}
-								else {echo '<option value="'.$i.'" '.$seleccion.'>Seleccione...</option>';}
+						$meses = array("Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre");
+						for ($i = -1; $i <= 11; $i++) {
+							if ($_POST['mes'] == $i) {
+								$seleccion = " SELECTED";
+							} else {
+								$seleccion = "";
 							}
+							if ($i >= 0) {
+								echo '<option value="' . $i . '" ' . $seleccion . '>' . $meses[$i] . '</option>';
+							} else {
+								echo '<option value="' . $i . '" ' . $seleccion . '>Seleccione...</option>';
+							}
+						}
 						?>
-					</select> 
-				</td> 
-				<td style="width:5%" class="saludo1">A&ntilde;o:</td>  
+					</select>
+				</td>
+				<td style="width:5%" class="saludo1">A&ntilde;o:</td>
 				<td>
 					<select name="ano">
 						<?php
-							for($i=date('o'); $i>=1910; $i--)
-							{
-								if($_POST['ano']==$i){$seleccion=" SELECTED";}
-								else{$seleccion="";}	
-								echo '<option value="'.$i.'" '.$seleccion.'>'.$i.'</option>';
+						for ($i = date('o'); $i >= 1910; $i--) {
+							if ($_POST['ano'] == $i) {
+								$seleccion = " SELECTED";
+							} else {
+								$seleccion = "";
 							}
+							echo '<option value="' . $i . '" ' . $seleccion . '>' . $i . '</option>';
+						}
 						?>
 					</select>
-				</td>       
-			</tr>                       
+				</td>
+			</tr>
 		</table>
 		<input name="oculto" type="hidden" value="1">
-		<input name="oculmes" type="hidden" value="<?php echo $_POST['oculmes']?>">
-		<input name="conarch" type="hidden" value="<?php echo $_POST['conarch']?>">
-		<input name="menubotones" id="menubotones" type="hidden" value="<?php echo $_POST['menubotones']?>">
+		<input name="oculmes" type="hidden" value="<?php echo $_POST['oculmes'] ?>">
+		<input name="conarch" type="hidden" value="<?php echo $_POST['conarch'] ?>">
+		<input name="menubotones" id="menubotones" type="hidden" value="<?php echo $_POST['menubotones'] ?>">
 		<div class="subpantallac5" style="height:68%">
-		<?php
-			if($_POST['oculmes']=="")
-			{
-				?><script>document.form2.mes.value=-1;document.form2.oculmes.value=1</script><?php
-			}
-			$oculto=$_POST['oculto'];
-			if($_POST['oculto'])
-			{
-				$contad=0;
-				$crit1=" ";
-				$crit2=" ";
-				$crit3=" ";
-				$namearch="informacion/calidad_documental/temp/historial_cambios.csv";
-				$Descriptor1 = fopen($namearch,"w+"); 
-				if ($_POST['nombre']!="")
-				{$crit1=" AND cgd.proceso= ANY (SELECT id FROM calprocesos WHERE nombre LIKE '%".$_POST['nombre']."%') ";}
-				if ($_POST['documento']!=""){$crit2=" AND cgd.codigospid LIKE '%$_POST[documento]%' ";}
-				if($_POST['mes'] != -1)
-				{
-					$ames=$_POST['mes']+1;
-					$crit3=" AND (cld.fechaprov >= '".$_POST['ano']."-".$ames."-01' AND cld.fechaprov <= '".$_POST['ano']."-".$ames."-31') ";
-				}
-				//sacar el consecutivo 
-				$sqlr="SELECT cgd.*, cld.* FROM calgestiondoc cgd, callistadoc cld WHERE cgd.idarchivo=cld.id AND cld.mejocam = '1' ".$crit1.$crit2.$crit3." ORDER BY cgd.proceso, cgd.id";
-				$resp = mysqli_query($linkbd,$sqlr);
-				$ntr = mysqli_num_rows($resp);
-				$con=1;
-				echo "
+			<?php
+			if ($_POST['oculmes'] == "") {
+			?><script>
+					document.form2.mes.value = -1;
+					document.form2.oculmes.value = 1
+				</script><?php
+						}
+						$oculto = $_POST['oculto'];
+						if ($_POST['oculto']) {
+							$contad = 0;
+							$crit1 = " ";
+							$crit2 = " ";
+							$crit3 = " ";
+							$namearch = "informacion/calidad_documental/temp/historial_cambios.csv";
+							$Descriptor1 = fopen($namearch, "w+");
+							if ($_POST['nombre'] != "") {
+								$crit1 = " AND cgd.proceso= ANY (SELECT id FROM calprocesos WHERE nombre LIKE '%" . $_POST['nombre'] . "%') ";
+							}
+							if ($_POST['documento'] != "") {
+								$crit2 = " AND cgd.codigospid LIKE '%$_POST[documento]%' ";
+							}
+							if ($_POST['mes'] != -1) {
+								$ames = $_POST['mes'] + 1;
+								$crit3 = " AND (cld.fechaprov >= '" . $_POST['ano'] . "-" . $ames . "-01' AND cld.fechaprov <= '" . $_POST['ano'] . "-" . $ames . "-31') ";
+							}
+							//sacar el consecutivo 
+							$sqlr = "SELECT cgd.*, cld.* FROM calgestiondoc cgd, callistadoc cld WHERE cgd.idarchivo=cld.id AND cld.mejocam = '1' " . $crit1 . $crit2 . $crit3 . " ORDER BY cgd.proceso, cgd.id";
+							$resp = mysqli_query($linkbd, $sqlr);
+							$ntr = mysqli_num_rows($resp);
+							$con = 1;
+							echo "
 					<table class='inicio' align='center' width='80%'>
 						<tr>
 							<td colspan='11' class='titulos'>.: Resultados Busqueda:</td>
@@ -133,57 +151,62 @@
 							<td class='titulos2' style=\"width:3%\" >Descripci&oacute;n</td>
 							<td class='titulos2' style=\"width:3%\">Versi&oacute;n</td>
 							<td class='titulos2' style=\"width:4%\">Fecha de cambio</td>
-						</tr>";	
-				fputs($Descriptor1,"ITEM;CODIGO SPID;PROCESOS-DOCUMENTOS-POLITICAS;ARCHIVO;CAMBIOS;VERSION;FECHA CAMBIOS\r\n");
-				$iter='saludo1';
-				$iter2='saludo2';
-				while ($row =mysqli_fetch_row($resp)) 
-				{
-					$sqlr2="SELECT nombre FROM calprocesos WHERE id='".$row[1]."'";
-					$res2=mysqli_query($linkbd,$sqlr2);
-					$row2 = mysqli_fetch_row($res2);
-					$procesos=$row2[0];
-					$sqlr2="SELECT nombre FROM caldocumentos WHERE id='".$row[2]."'";
-					$res2=mysqli_query($linkbd,$sqlr2);
-					$row2 = mysqli_fetch_row($res2);
-					$documentos=$row2[0];
-					$sqlr2="SELECT descripcion_valor FROM dominios WHERE nombre_dominio='TIPOS_DE_POLITICAS' AND valor_inicial='".$row[3]."'";
-					$res2=mysqli_query($linkbd,$sqlr2);
-					$row2 = mysqli_fetch_row($res2);
-					$politicas=$row2[0];
-					$bdescargar='<a href="informacion/calidad_documental/documentos/'.$row[15].'" target="_blank" ><img src="imagenes/descargar.png" title=\'(Descargar)\' title="(Descargar)" ></a>';
-					$bdescrip='<a href="informacion/calidad_documental/cambios/'.$row[18].'" target="_blank" ><img src="imagenes/stock_task.png" style="width:20px; height:20px" title="(Mejoras o cambios)"></a>';
-					$contad++;
-					if($politicas==""){$nprocesos=$procesos." - ".$documentos;}
-					else{$nprocesos=$procesos." - ".$documentos." - ".$politicas;}
-					
-					echo "
-						<tr class='$iter'>
-							<td>".$con."</td>
-							<td>".$row[4]."</td>
-							<td>".strtoupper($nprocesos)."</td>
-							<td align=\"middle\">".$bdescargar."</td>
-							<td align=\"middle\">".$bdescrip."</td>
-							<td align=\"middle\">".$row[11]."</td>
-							<td align=\"middle\">".$row[13]."</td>
 						</tr>";
-					$archivo ="informacion/calidad_documental/cambios/".$row[18];
-					$handle = fopen($archivo, "r"); // Abris el archivo
-					$contenido = fread ($handle, filesize ($archivo)); //Lees el archivo
-					$_POST['conarch']="";//trim($contenido,"[\n|\r|\n\r]");
-					fclose($archivo);
-					fputs($Descriptor1,$con.";".$row[4].";".strtoupper($procesos)."-".strtoupper($documentos)."-".strtoupper($politicas).";".$row[15].";".$_POST['conarch'].";".$row[11].";".$row[13]."\r\n");
-					$con+=1;
-					$aux=$iter;
-					$iter=$iter2;
-					$iter2=$aux;
-				}
-				echo"</table>";
-				fclose($Descriptor1);
-			}
-		?>
-	</div></form>
-	</td></tr>     
+							fputs($Descriptor1, "ITEM;CODIGO SPID;PROCESOS-DOCUMENTOS-POLITICAS;ARCHIVO;CAMBIOS;VERSION;FECHA CAMBIOS\r\n");
+							$iter = 'saludo1';
+							$iter2 = 'saludo2';
+							while ($row = mysqli_fetch_row($resp)) {
+								$sqlr2 = "SELECT nombre FROM calprocesos WHERE id='" . $row[1] . "'";
+								$res2 = mysqli_query($linkbd, $sqlr2);
+								$row2 = mysqli_fetch_row($res2);
+								$procesos = $row2[0];
+								$sqlr2 = "SELECT nombre FROM caldocumentos WHERE id='" . $row[2] . "'";
+								$res2 = mysqli_query($linkbd, $sqlr2);
+								$row2 = mysqli_fetch_row($res2);
+								$documentos = $row2[0];
+								$sqlr2 = "SELECT descripcion_valor FROM dominios WHERE nombre_dominio='TIPOS_DE_POLITICAS' AND valor_inicial='" . $row[3] . "'";
+								$res2 = mysqli_query($linkbd, $sqlr2);
+								$row2 = mysqli_fetch_row($res2);
+								$politicas = $row2[0];
+								$bdescargar = '<a href="informacion/calidad_documental/documentos/' . $row[15] . '" target="_blank" ><img src="imagenes/descargar.png" title=\'(Descargar)\' title="(Descargar)" ></a>';
+								$bdescrip = '<a href="informacion/calidad_documental/cambios/' . $row[18] . '" target="_blank" ><img src="imagenes/stock_task.png" style="width:20px; height:20px" title="(Mejoras o cambios)"></a>';
+								$contad++;
+								if ($politicas == "") {
+									$nprocesos = $procesos . " - " . $documentos;
+								} else {
+									$nprocesos = $procesos . " - " . $documentos . " - " . $politicas;
+								}
+
+								echo "
+						<tr class='$iter'>
+							<td>" . $con . "</td>
+							<td>" . $row[4] . "</td>
+							<td>" . strtoupper($nprocesos) . "</td>
+							<td align=\"middle\">" . $bdescargar . "</td>
+							<td align=\"middle\">" . $bdescrip . "</td>
+							<td align=\"middle\">" . $row[11] . "</td>
+							<td align=\"middle\">" . $row[13] . "</td>
+						</tr>";
+								$archivo = "informacion/calidad_documental/cambios/" . $row[18];
+								$handle = fopen($archivo, "r"); // Abris el archivo
+								$contenido = fread($handle, filesize($archivo)); //Lees el archivo
+								$_POST['conarch'] = ""; //trim($contenido,"[\n|\r|\n\r]");
+								fclose($archivo);
+								fputs($Descriptor1, $con . ";" . $row[4] . ";" . strtoupper($procesos) . "-" . strtoupper($documentos) . "-" . strtoupper($politicas) . ";" . $row[15] . ";" . $_POST['conarch'] . ";" . $row[11] . ";" . $row[13] . "\r\n");
+								$con += 1;
+								$aux = $iter;
+								$iter = $iter2;
+								$iter2 = $aux;
+							}
+							echo "</table>";
+							fclose($Descriptor1);
+						}
+							?>
+		</div>
+	</form>
+	</td>
+	</tr>
 	</table>
-	</body>
+</body>
+
 </html>

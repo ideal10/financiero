@@ -30,27 +30,35 @@ $filtro = "'" . $_GET['filtro'] . "'";
     <script type="text/javascript" src="JQuery/alphanum/jquery.alphanum.js"></script>
     <script type="text/javascript" src="JQuery/autoNumeric-master/autoNumeric-min.js"></script>
     <script>
-        function validar() { document.form2.submit(); }
+        function validar() {
+            document.form2.submit();
+        }
+
         function agregardetalle() {
             var validacion00 = document.getElementById('numero').value;
             if (validacion00.trim() != '' && document.form2.valor.value > 0 && document.form2.banco.value != "") {
                 document.form2.agregadet.value = 1;
                 document.form2.submit();
+            } else {
+                despliegamodalm('visible', '2', 'Falta informacion para poder agregar');
             }
-            else { despliegamodalm('visible', '2', 'Falta informacion para poder agregar'); }
         }
+
         function eliminar(variable) {
             document.form2.elimina.value = variable;
             despliegamodalm('visible', '4', 'Esta Seguro de eliminar el detalle', '1');
         }
+
         function guardar() {
-            if (document.form2.fecha.value != '') { despliegamodalm('visible', '4', 'Esta Seguro de Guardar', '2'); }
-            else {
+            if (document.form2.fecha.value != '') {
+                despliegamodalm('visible', '4', 'Esta Seguro de Guardar', '2');
+            } else {
                 despliegamodalm('visible', '2', 'Faltan datos para completar el registro');
                 document.form2.fecha.focus();
                 document.form2.fecha.select();
             }
         }
+
         function pdf() {
             document.form2.action = "teso-consignacionespdf";
             document.form2.target = "_BLANK";
@@ -58,32 +66,48 @@ $filtro = "'" . $_GET['filtro'] . "'";
             document.form2.action = "";
             document.form2.target = "";
         }
+
         function despliegamodalm(_valor, _tip, mensa, pregunta) {
             document.getElementById("bgventanamodalm").style.visibility = _valor;
-            if (_valor == "hidden") { document.getElementById('ventanam').src = ""; }
-            else {
+            if (_valor == "hidden") {
+                document.getElementById('ventanam').src = "";
+            } else {
                 switch (_tip) {
                     case "1":
-                        document.getElementById('ventanam').src = "ventana-mensaje1.php?titulos=" + mensa; break;
+                        document.getElementById('ventanam').src = "ventana-mensaje1.php?titulos=" + mensa;
+                        break;
                     case "2":
-                        document.getElementById('ventanam').src = "ventana-mensaje3.php?titulos=" + mensa; break;
+                        document.getElementById('ventanam').src = "ventana-mensaje3.php?titulos=" + mensa;
+                        break;
                     case "3":
-                        document.getElementById('ventanam').src = "ventana-mensaje2.php?titulos=" + mensa; break;
+                        document.getElementById('ventanam').src = "ventana-mensaje2.php?titulos=" + mensa;
+                        break;
                     case "4":
-                        document.getElementById('ventanam').src = "ventana-consulta1.php?titulos=" + mensa + "&idresp=" + pregunta; break;
+                        document.getElementById('ventanam').src = "ventana-consulta1.php?titulos=" + mensa + "&idresp=" + pregunta;
+                        break;
                 }
             }
         }
-        function funcionmensaje() { document.location.href = "teso-consignaciones"; }
+
+        function funcionmensaje() {
+            document.location.href = "teso-consignaciones";
+        }
+
         function respuestaconsulta(pregunta) {
             switch (pregunta) {
-                case "1": document.form2.oculto.value = "5";
-                    document.form2.submit(); break;
-                case "2": document.form2.oculto.value = "2";
-                    document.form2.submit(); break;
+                case "1":
+                    document.form2.oculto.value = "5";
+                    document.form2.submit();
+                    break;
+                case "2":
+                    document.form2.oculto.value = "2";
+                    document.form2.submit();
+                    break;
             }
         }
-        jQuery(function ($) { $('#valorvl').autoNumeric('init'); });
+        jQuery(function($) {
+            $('#valorvl').autoNumeric('init');
+        });
     </script>
     <script>
         function iratras(scrtop, numpag, limreg, filtro) {
@@ -94,14 +118,16 @@ $filtro = "'" . $_GET['filtro'] . "'";
 </head>
 
 <body>
-    <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+
     <span id="todastablas2"></span>
     <?php $numpag = $_GET['numpag'];
     $limreg = $_GET['limreg'];
     $scrtop = 34 * $totreg; ?>
     <table>
         <tr>
-            <script>barra_imagenes("teso");</script><?php cuadro_titulos(); ?>
+            <script>
+                barra_imagenes("teso");
+            </script><?php cuadro_titulos(); ?>
         </tr>
         <tr><?php menu_desplegable("teso"); ?></tr>
     </table>
@@ -446,8 +472,16 @@ $filtro = "'" . $_GET['filtro'] . "'";
             //****fin if bloqueo
         }
         ?>
-        <script type="text/javascript">$('#concepto').alphanum({ allow: '_-' });</script>
-        <script type="text/javascript">$('#numero').alphanum({ allow: '' });</script>
+        <script type="text/javascript">
+            $('#concepto').alphanum({
+                allow: '_-'
+            });
+        </script>
+        <script type="text/javascript">
+            $('#numero').alphanum({
+                allow: ''
+            });
+        </script>
     </form>
 </body>
 

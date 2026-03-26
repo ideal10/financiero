@@ -1,188 +1,202 @@
 <?php
-	header("Cache-control: no-cache, no-store, must-revalidate");
-	header("Content-Type: text/html;charset=utf8");
+header("Cache-control: no-cache, no-store, must-revalidate");
+header("Content-Type: text/html;charset=utf8");
 
-	require "comun.inc";
-	require "funciones.inc";
+require "comun.inc";
+require "funciones.inc";
 
-	$linkbd = conectar_v7();
-	$linkbd -> set_charset("utf8");
+$linkbd = conectar_v7();
+$linkbd->set_charset("utf8");
 
-	session_start();
-	date_default_timezone_set("America/Bogota");
+session_start();
+date_default_timezone_set("America/Bogota");
 ?>
-<!DOCTYPE >
+<!DOCTYPE>
 <html lang="es">
-	<head>
-		<meta charset="utf-8"/>
-		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
-		<meta name="viewport" content="user-scalable=no">
-		<title>:: IDEAL 10 - Informes</title>
-		<link href="favicon.ico" rel="shortcut icon"/>
-        <link href="css/css2.css" rel="stylesheet" type="text/css" />
-        <link href="css/css3.css" rel="stylesheet" type="text/css" />
-        <link href="css/tabs.css" rel="stylesheet" type="text/css"/>
-		<script type="text/javascript" src="jquery-1.11.0.min.js"></script>
-        <script type="text/javascript" src="css/programas.js"></script>
-		<script type="text/javascript" src="css/calendario.js"></script>
-		<script>
-			function verUltimaPos(idcta, filas, filtro){
-				var scrtop=$('#divdet').scrollTop();
-				var altura=$('#divdet').height();
-				var numpag=$('#nummul').val();
-				var limreg=$('#numres').val();
-				if((numpag<=0)||(numpag==""))
-					numpag=0;
-				if((limreg==0)||(limreg==""))
-					limreg=10;
-				numpag++;
-				var fi=document.getElementById("fc_1198971545").value;
-				var ff=document.getElementById("fc_1198971546").value;
-				location.href="teso-egresover.php?idop="+idcta+"&scrtop="+scrtop+"&totreg="+filas+"&altura="+altura+"&numpag="+numpag+"&limreg="+limreg+"&filtro="+filtro+"&fini="+fi+"&ffin="+ff;
-			}
+
+<head>
+	<meta charset="utf-8" />
+	<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
+	<meta name="viewport" content="user-scalable=no">
+	<title>:: IDEAL 10 - Informes</title>
+	<link href="favicon.ico" rel="shortcut icon" />
+	<link href="css/css2.css" rel="stylesheet" type="text/css" />
+	<link href="css/css3.css" rel="stylesheet" type="text/css" />
+	<link href="css/tabs.css" rel="stylesheet" type="text/css" />
+	<script type="text/javascript" src="jquery-1.11.0.min.js"></script>
+	<script type="text/javascript" src="css/programas.js"></script>
+	<script type="text/javascript" src="css/calendario.js"></script>
+	<script>
+		function verUltimaPos(idcta, filas, filtro) {
+			var scrtop = $('#divdet').scrollTop();
+			var altura = $('#divdet').height();
+			var numpag = $('#nummul').val();
+			var limreg = $('#numres').val();
+			if ((numpag <= 0) || (numpag == ""))
+				numpag = 0;
+			if ((limreg == 0) || (limreg == ""))
+				limreg = 10;
+			numpag++;
+			var fi = document.getElementById("fc_1198971545").value;
+			var ff = document.getElementById("fc_1198971546").value;
+			location.href = "teso-egresover.php?idop=" + idcta + "&scrtop=" + scrtop + "&totreg=" + filas + "&altura=" + altura + "&numpag=" + numpag + "&limreg=" + limreg + "&filtro=" + filtro + "&fini=" + fi + "&ffin=" + ff;
+		}
 
 
-			function crearexcel(){
-				document.form2.action="teso-buscaegresoexcel.php";
-				document.form2.target="_BLANK";
+		function crearexcel() {
+			document.form2.action = "teso-buscaegresoexcel.php";
+			document.form2.target = "_BLANK";
+			document.form2.submit();
+			//refrescar();
+		}
+
+		function eliminar(idr) {
+			if (confirm("Esta Seguro de Eliminar la liquidacion No " + idr)) {
+				document.form2.oculto.value = 2;
+				document.form2.var1.value = idr;
 				document.form2.submit();
-				//refrescar();
 			}
+		}
 
-			function eliminar(idr){
-				if (confirm("Esta Seguro de Eliminar la liquidacion No "+idr)){
-				document.form2.oculto.value=2;
-				document.form2.var1.value=idr;
-				document.form2.submit();
-				}
-			}
-            function actualizar()
-            {
-                document.form2.submit();
-            }
-		</script>
-        <?php
-				if(isset($_GET['fini']) && isset($_GET['ffin'])){
-					if(!empty($_GET['fini']) && !empty($_GET['ffin'])){
-						$_POST['fecha']=$_GET['fini'];
-						$_POST['fecha2']=$_GET['ffin'];
-					}
-				}
-				$fech1=explode("/",$_POST['fecha']);
-				$fech2=explode("/",$_POST['fecha2']);
-				$f1=$fech1[2]."-".$fech1[1]."-".$fech1[0];
-				$f2=$fech2[2]."-".$fech2[1]."-".$fech2[0];
+		function actualizar() {
+			document.form2.submit();
+		}
+	</script>
+	<?php
+	if (isset($_GET['fini']) && isset($_GET['ffin'])) {
+		if (!empty($_GET['fini']) && !empty($_GET['ffin'])) {
+			$_POST['fecha'] = $_GET['fini'];
+			$_POST['fecha2'] = $_GET['ffin'];
+		}
+	}
+	$fech1 = explode("/", $_POST['fecha']);
+	$fech2 = explode("/", $_POST['fecha2']);
+	$f1 = $fech1[2] . "-" . $fech1[1] . "-" . $fech1[0];
+	$f2 = $fech2[2] . "-" . $fech2[1] . "-" . $fech2[0];
 
-		$scrtop=$_GET['scrtop'];
-		if($scrtop=="") $scrtop=0;
-		echo"<script>
+	$scrtop = $_GET['scrtop'];
+	if ($scrtop == "") $scrtop = 0;
+	echo "<script>
 			window.onload=function(){
-				$('#divdet').scrollTop(".$scrtop.")
+				$('#divdet').scrollTop(" . $scrtop . ")
 			}
 		</script>";
-		$gidcta=$_GET['idcta'];
-		if(isset($_GET['filtro']))
-			$_POST['nombre']=$_GET['filtro'];
-		?>
-    </head>
-    <body>
-        <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
-        <span id="todastablas2"></span>
-        <table>
-            <tr><script>barra_imagenes("info");</script><?php cuadro_titulos();?></tr>
-            <tr><?php menu_desplegable("info");?></tr>
-        	<tr>
-          		<td colspan="3" class="cinta">
-				<a href="teso-reportecxp.php" accesskey="n" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
-				<a class="mgbt"><img src="imagenes/guardad.png"/></a>
-				<a onClick="document.form2.submit();" href="#" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a>
-				<a href="#" onClick="<?php echo paginasnuevas("info");?>" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
-				<a href="#" onclick="crearexcel()" class="mgbt"><img src="imagenes/excel.png" title="Excell"></a></td>
-        	</tr>
-        </table>
-        <?php
-		if($_GET['numpag']!=""){
-			$oculto=$_POST['oculto'];
-			if($oculto!=2){
-				$_POST['numres']=$_GET['limreg'];
-				$_POST['numpos']=$_GET['limreg']*($_GET['numpag']-1);
-				$_POST['nummul']=$_GET['numpag']-1;
-			}
+	$gidcta = $_GET['idcta'];
+	if (isset($_GET['filtro']))
+		$_POST['nombre'] = $_GET['filtro'];
+	?>
+</head>
+
+<body>
+
+	<span id="todastablas2"></span>
+	<table>
+		<tr>
+			<script>
+				barra_imagenes("info");
+			</script><?php cuadro_titulos(); ?>
+		</tr>
+		<tr><?php menu_desplegable("info"); ?></tr>
+		<tr>
+			<td colspan="3" class="cinta">
+				<a href="teso-reportecxp.php" accesskey="n" class="mgbt"><img src="imagenes/add.png" title="Nuevo" /></a>
+				<a class="mgbt"><img src="imagenes/guardad.png" /></a>
+				<a onClick="document.form2.submit();" href="#" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a>
+				<a href="#" onClick="<?php echo paginasnuevas("info"); ?>" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
+				<a href="#" onclick="crearexcel()" class="mgbt"><img src="imagenes/excel.png" title="Excell"></a>
+			</td>
+		</tr>
+	</table>
+	<?php
+	if ($_GET['numpag'] != "") {
+		$oculto = $_POST['oculto'];
+		if ($oculto != 2) {
+			$_POST['numres'] = $_GET['limreg'];
+			$_POST['numpos'] = $_GET['limreg'] * ($_GET['numpag'] - 1);
+			$_POST['nummul'] = $_GET['numpag'] - 1;
 		}
-		else{
-			if($_POST['nummul']==""){
-				$_POST['numres']=10;
-				$_POST['numpos']=0;
-				$_POST['nummul']=0;
-			}
+	} else {
+		if ($_POST['nummul'] == "") {
+			$_POST['numres'] = 10;
+			$_POST['numpos'] = 0;
+			$_POST['nummul'] = 0;
+		}
+	}
+	?>
+	<form name="form2" method="post" action="teso-reportecxp.php">
+		<?php
+		if ($_POST['oculto'] == "") {
+			$_POST['iddeshff'] = 0;
+			$_POST['tabgroup1'] = 1;
+		}
+		switch ($_POST['tabgroup1']) {
+			case 1:
+				$check1 = 'checked';
+				break;
+			case 2:
+				$check2 = 'checked';
+				break;
+			case 3:
+				$check3 = 'checked';
+				break;
 		}
 		?>
- 		<form name="form2" method="post" action="teso-reportecxp.php">
- 		<?php
-				if ($_POST['oculto']==""){$_POST['iddeshff']=0;$_POST['tabgroup1']=1;}
-				 switch($_POST['tabgroup1'])
-                {
-                    case 1:	$check1='checked';break;
-                    case 2:	$check2='checked';break;
-                    case 3:	$check3='checked';break;
-                }
-			?>
-         	<input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres'];?>"/>
-       		<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos'];?>"/>
-         	<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul'];?>"/>
-         	<input name="excel"  id="excel"  type="hidden" value="<?php echo $_POST['excel'] ?>" >
-			<table  class="inicio" align="center" >
-      			<tr>
-        			<td class="titulos" colspan="10">:. Buscar Liquidaciones CxP</td>
-        			<td class="cerrar" style='width:7%'><a href="info-principal.php">&nbsp;Cerrar</a></td>
-              	</tr>
-              	<tr>
-              		<td class="saludo1" style="width:3.1cm;">Fecha Inicial:</td>
-       				<td style="width:12%;"><input name="fecha"  type="text" value="<?php echo $_POST['fecha']?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onchange="" onKeyUp="return tabular(event,this)"  id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" style="width:80%;" title="DD/MM/YYYY"/>&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971545');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;"/></a></td>
-       				<td class="saludo1" style="width:3.1cm;">Fecha Final:</td>
-       				<td style="width:12%;"><input name="fecha2" type="text" value="<?php echo $_POST['fecha2']?>" maxlength="10"  onKeyPress="javascript:return solonumeros(event)" onchange="" onKeyUp="return tabular(event,this)"  id="fc_1198971546" onKeyDown="mascara(this,'/',patron,true)" style="width:80%;" title="DD/MM/YYYY"/>&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971546');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;"/></a></td>
-                 	<td style="width:4.5cm" class="saludo1">N&uacute;mero o Detalle Orden: </td>
-    				<td >
-                		<input type="search" name="nombre" id="nombre" value="<?php echo $_POST['nombre'];?>" style="width:50%" >
+		<input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres']; ?>" />
+		<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos']; ?>" />
+		<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul']; ?>" />
+		<input name="excel" id="excel" type="hidden" value="<?php echo $_POST['excel'] ?>">
+		<table class="inicio" align="center">
+			<tr>
+				<td class="titulos" colspan="10">:. Buscar Liquidaciones CxP</td>
+				<td class="cerrar" style='width:7%'><a href="info-principal.php">&nbsp;Cerrar</a></td>
+			</tr>
+			<tr>
+				<td class="saludo1" style="width:3.1cm;">Fecha Inicial:</td>
+				<td style="width:12%;"><input name="fecha" type="text" value="<?php echo $_POST['fecha'] ?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onchange="" onKeyUp="return tabular(event,this)" id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" style="width:80%;" title="DD/MM/YYYY" />&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971545');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;" /></a></td>
+				<td class="saludo1" style="width:3.1cm;">Fecha Final:</td>
+				<td style="width:12%;"><input name="fecha2" type="text" value="<?php echo $_POST['fecha2'] ?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onchange="" onKeyUp="return tabular(event,this)" id="fc_1198971546" onKeyDown="mascara(this,'/',patron,true)" style="width:80%;" title="DD/MM/YYYY" />&nbsp;<a href="#" onClick="displayCalendarFor('fc_1198971546');" title="Calendario"><img src="imagenes/calendario04.png" style="width:20px;" /></a></td>
+				<td style="width:4.5cm" class="saludo1">N&uacute;mero o Detalle Orden: </td>
+				<td>
+					<input type="search" name="nombre" id="nombre" value="<?php echo $_POST['nombre']; ?>" style="width:50%">
 
-               		</td>
-                    <td class="saludo1"> Estado</td>
-                    <td>
-                        <select name="est" id="est">
-                            <option value="-1">...</option>
-                            <option value="S">ACTIVO</option>
-                            <option value="P">PAGO</option>
-                            <option value="R">REVERSADO</option>
-                            <option value="N">ANULADO</option>
-                        </select>
-                        <input type="button" name="bboton" onClick="actualizar();" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" />
-                        <input name="estado" id="estado" type="hidden" value="<?php echo $_POST['est']; ?>">
-                    </td>
-       			</tr>
+				</td>
+				<td class="saludo1"> Estado</td>
+				<td>
+					<select name="est" id="est">
+						<option value="-1">...</option>
+						<option value="S">ACTIVO</option>
+						<option value="P">PAGO</option>
+						<option value="R">REVERSADO</option>
+						<option value="N">ANULADO</option>
+					</select>
+					<input type="button" name="bboton" onClick="actualizar();" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" />
+					<input name="estado" id="estado" type="hidden" value="<?php echo $_POST['est']; ?>">
+				</td>
+			</tr>
 
-    		</table>
-            <input name="oculto" id="oculto" type="hidden" value="1">
-            <input name="var1" type="hidden" value=<?php echo $_POST['var1'];?>>
-    		<script>
-    			document.form2.nombre.focus();
-	    		document.form2.nombre.select();
-    		</script>
-    		<input type="hidden" name="fecham1"  id="fecham1" value="<?php echo $_POST['fecham1']; ?>"/>
-    		<input type="hidden" name="fecham2" id="fecham2" value="<?php echo $_POST['fecham2']; ?>"/>
-     		<div class="tabsmeci" style="height:64.5%; width:99.6%;">
-             	<div class="tab">
-                    <input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo $check1;?> >
-                    <label for="tab-1">CxP General</label>
-           	<div class="content" style="overflow-x:hidden;" id="divdet">
-      			<?php
-	  			$vigusu=vigencia_usuarios($_SESSION['cedulausu']);
+		</table>
+		<input name="oculto" id="oculto" type="hidden" value="1">
+		<input name="var1" type="hidden" value=<?php echo $_POST['var1']; ?>>
+		<script>
+			document.form2.nombre.focus();
+			document.form2.nombre.select();
+		</script>
+		<input type="hidden" name="fecham1" id="fecham1" value="<?php echo $_POST['fecham1']; ?>" />
+		<input type="hidden" name="fecham2" id="fecham2" value="<?php echo $_POST['fecham2']; ?>" />
+		<div class="tabsmeci" style="height:64.5%; width:99.6%;">
+			<div class="tab">
+				<input type="radio" id="tab-1" name="tabgroup1" value="1" <?php echo $check1; ?>>
+				<label for="tab-1">CxP General</label>
+				<div class="content" style="overflow-x:hidden;" id="divdet">
+					<?php
+					$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 
-				$_POST['fecham1']=$f1;
-				$_POST['fecham2']=$f2;
-				//$_POST[fecha]=$f1;
-				//$_POST[fecha2]=$f2;
-				if($_POST['oculto']==2){
-				 	/* $sqlr="select * from tesoordenpago where id_orden=$_POST[var1] and tipo_mov='201' ";
+					$_POST['fecham1'] = $f1;
+					$_POST['fecham2'] = $f2;
+					//$_POST[fecha]=$f1;
+					//$_POST[fecha2]=$f2;
+					if ($_POST['oculto'] == 2) {
+						/* $sqlr="select * from tesoordenpago where id_orden=$_POST[var1] and tipo_mov='201' ";
 				 	$resp = mysqli_query($linkbd, $sqlr);
 				 	$row = mysqli_fetch_row($resp);
 				 	$rpe=$row[4];
@@ -213,64 +227,60 @@
 				  	mysqli_query($linkbd, $sqlr);
 				  	$sqlr="update pptorp set saldo=saldo+$vpa where vigencia='".$vigop."' and consvigencia=$rpe and tipo_mov='201' ";
 				  	mysqli_query($linkbd, $sqlr);	  */
-				}
+					}
 
-				//******
-				$crit1="";
+					//******
+					$crit1 = "";
 
-				if ($_POST['nombre']!="")
-                    $crit1="and concat_ws(' ', id_orden, conceptorden) LIKE '%$_POST[nombre]%'";
-                if ($_POST['estado']!='')
-                    $crit3="and estado='$_POST[estado]'";
-				//sacar el consecutivo
-				if($_POST['nombre']!="" || $_POST['fecha']!="" || $_POST['fecha2']!="")
-				{
-					$sqlr="select * from tesoordenpago where tesoordenpago.id_orden>-1 $crit1 and tipo_mov='201' order by tesoordenpago.id_orden DESC";
-					if(isset($_POST['fecha']) && isset($_POST['fecha2'])){
-						if(!empty($_POST['fecha']) && !empty($_POST['fecha2'])){
-							$sqlr="select * from tesoordenpago where tesoordenpago.id_orden>-1 $crit1 and fecha between '$f1' AND '$f2' and tipo_mov='201' order by tesoordenpago.id_orden DESC";
+					if ($_POST['nombre'] != "")
+						$crit1 = "and concat_ws(' ', id_orden, conceptorden) LIKE '%$_POST[nombre]%'";
+					if ($_POST['estado'] != '')
+						$crit3 = "and estado='$_POST[estado]'";
+					//sacar el consecutivo
+					if ($_POST['nombre'] != "" || $_POST['fecha'] != "" || $_POST['fecha2'] != "") {
+						$sqlr = "select * from tesoordenpago where tesoordenpago.id_orden>-1 $crit1 and tipo_mov='201' order by tesoordenpago.id_orden DESC";
+						if (isset($_POST['fecha']) && isset($_POST['fecha2'])) {
+							if (!empty($_POST['fecha']) && !empty($_POST['fecha2'])) {
+								$sqlr = "select * from tesoordenpago where tesoordenpago.id_orden>-1 $crit1 and fecha between '$f1' AND '$f2' and tipo_mov='201' order by tesoordenpago.id_orden DESC";
+							}
+						}
+
+						$resp = mysqli_query($linkbd, $sqlr);
+						$ntr = mysqli_num_rows($resp);
+						$_POST['numtop'] = $ntr;
+						$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
+						$cond2 = "";
+						if ($_POST['numres'] != "-1") {
+							$cond2 = "LIMIT $_POST[numpos], $_POST[numres]";
+						}
+						$sqlr = "select * from tesoordenpago where tesoordenpago.id_orden>-1 $crit1 and tipo_mov='201' order by tesoordenpago.id_orden desc $cond2";
+						if (isset($_POST['fecha']) && isset($_POST['fecha2'])) {
+							if (!empty($_POST['fecha']) && !empty($_POST['fecha2'])) {
+								$sqlr = "select * from tesoordenpago where tesoordenpago.id_orden>-1 $crit1 and fecha between '$f1' AND '$f2' and tipo_mov='201' order by tesoordenpago.id_orden DESC";
+							}
 						}
 					}
 
 					$resp = mysqli_query($linkbd, $sqlr);
-					$ntr = mysqli_num_rows($resp);
-					$_POST['numtop']=$ntr;
-					$nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);
-					$cond2="";
-					if ($_POST['numres']!="-1"){
-						$cond2="LIMIT $_POST[numpos], $_POST[numres]";
+					$con = 1;
+					$numcontrol = $_POST['nummul'] + 1;
+					if (($nuncilumnas == $numcontrol) || ($_POST['numres'] == "-1")) {
+						$imagenforward = "<img src='imagenes/forward02.png' style='width:17px'>";
+						$imagensforward = "<img src='imagenes/skip_forward02.png' style='width:16px' >";
+					} else {
+						$imagenforward = "<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
+						$imagensforward = "<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
 					}
-					$sqlr="select * from tesoordenpago where tesoordenpago.id_orden>-1 $crit1 and tipo_mov='201' order by tesoordenpago.id_orden desc $cond2";
-					if(isset($_POST['fecha']) && isset($_POST['fecha2'])){
-						if(!empty($_POST['fecha']) && !empty($_POST['fecha2'])){
-							$sqlr="select * from tesoordenpago where tesoordenpago.id_orden>-1 $crit1 and fecha between '$f1' AND '$f2' and tipo_mov='201' order by tesoordenpago.id_orden DESC";
-						}
+					if (($_POST['numpos'] == 0) || ($_POST['numres'] == "-1")) {
+						$imagenback = "<img src='imagenes/back02.png' style='width:17px'>";
+						$imagensback = "<img src='imagenes/skip_back02.png' style='width:16px'>";
+					} else {
+						$imagenback = "<img src='imagenes/back01.png' style='width:17px' title='Anterior' onClick='numanterior();'>";
+						$imagensback = "<img src='imagenes/skip_back01.png' style='width:16px' title='Inicio' onClick='saltocol(\"1\")'>";
 					}
 
-				}
-
-				$resp = mysqli_query($linkbd, $sqlr);
-				$con=1;
-				$numcontrol=$_POST['nummul']+1;
-				if(($nuncilumnas==$numcontrol)||($_POST['numres']=="-1")){
-					$imagenforward="<img src='imagenes/forward02.png' style='width:17px'>";
-					$imagensforward="<img src='imagenes/skip_forward02.png' style='width:16px' >";
-				}
-				else{
-					$imagenforward="<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
-					$imagensforward="<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
-				}
-				if(($_POST['numpos']==0)||($_POST['numres']=="-1")){
-					$imagenback="<img src='imagenes/back02.png' style='width:17px'>";
-					$imagensback="<img src='imagenes/skip_back02.png' style='width:16px'>";
-				}
-				else{
-					$imagenback="<img src='imagenes/back01.png' style='width:17px' title='Anterior' onClick='numanterior();'>";
-					$imagensback="<img src='imagenes/skip_back01.png' style='width:16px' title='Inicio' onClick='saltocol(\"1\")'>";
-				}
-
-				$con=1;
-				echo "<table class='inicio' align='center'>
+					$con = 1;
+					echo "<table class='inicio' align='center'>
 					<tr>
 						<td colspan='7' class='titulos'>.: Resultados Busqueda:</td>
 
@@ -288,74 +298,72 @@
 						<td class='titulos2' style='width:6.5%'>Fecha</td>
 						<td class='titulos2' style='width:5%'>Estado</td>
 					</tr>";
-                    $iter='saludo1a';
-                    $iter2='saludo2';
-					$filas=1;
- 					while ($row =mysqli_fetch_row($resp)){
- 						$detalle=$row[2];
- 						$ntr=buscatercero($row[11]);
- 						switch ($row[13]){
+					$iter = 'saludo1a';
+					$iter2 = 'saludo2';
+					$filas = 1;
+					while ($row = mysqli_fetch_row($resp)) {
+						$detalle = $row[2];
+						$ntr = buscatercero($row[11]);
+						switch ($row[13]) {
 							case "S":
-								$imagen="src='imagenes/confirm.png' title='Activo'";
-								$camcelda="<td style='text-align:center;'><a href='#' onClick=eliminar($row[0])><img src='imagenes/anular.png' title='Anular'></a></td>";
+								$imagen = "src='imagenes/confirm.png' title='Activo'";
+								$camcelda = "<td style='text-align:center;'><a href='#' onClick=eliminar($row[0])><img src='imagenes/anular.png' title='Anular'></a></td>";
 								break;
 							case "P":
-								$imagen="src='imagenes/dinero3.png' title='Pago'";
-								$camcelda="<td style='text-align:center;'><img src='imagenes/candado.png' title='bloqueado' style='width:18px'/></td>";
+								$imagen = "src='imagenes/dinero3.png' title='Pago'";
+								$camcelda = "<td style='text-align:center;'><img src='imagenes/candado.png' title='bloqueado' style='width:18px'/></td>";
 								break;
 							case "N":
-								$imagen="src='imagenes/cross.png' title='Anulado'";
-								$camcelda="<td style='text-align:center;'><img src='imagenes/candado.png' title='bloqueado' style='width:18px'/></td>";
+								$imagen = "src='imagenes/cross.png' title='Anulado'";
+								$camcelda = "<td style='text-align:center;'><img src='imagenes/candado.png' title='bloqueado' style='width:18px'/></td>";
 							case "R":
-								$imagen="src='imagenes/reversado.png' title='Reversado'";
-								$camcelda="<td style='text-align:center;'><img src='imagenes/candado.png' title='bloqueado' style='width:18px'/></td>";
+								$imagen = "src='imagenes/reversado.png' title='Reversado'";
+								$camcelda = "<td style='text-align:center;'><img src='imagenes/candado.png' title='bloqueado' style='width:18px'/></td>";
 						}
-						if($gidcta!=""){
-							if($gidcta==$row[0]){
-								$estilo='background-color:#FF9';
+						if ($gidcta != "") {
+							if ($gidcta == $row[0]) {
+								$estilo = 'background-color:#FF9';
+							} else {
+								$estilo = "";
 							}
-							else{
-								$estilo="";
-							}
+						} else {
+							$estilo = "";
 						}
-						else{
-							$estilo="";
-						}
-						$idcta="'$row[0]'";
-						$numfil="'$filas'";
-						$filtro="'$_POST[nombre]'";
-						echo"<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+						$idcta = "'$row[0]'";
+						$numfil = "'$filas'";
+						$filtro = "'$_POST[nombre]'";
+						echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 			onMouseOut=\"this.style.backgroundColor=anterior\"  style='text-transform:uppercase; $estilo' >
 						 	<td>$row[0]</td>
 						 	<td>$row[3]</td>
 						 	<td>$row[4]</td>
 						 	<td>$row[7]</td>
-						 	<td style='text-align:right;'>$ ".number_format($row[10],$_SESSION["ndecimales"],$_SESSION["spdecimal"],$_SESSION["spmillares"])."&nbsp;&nbsp;</td>
-						 	<td>".date('d-m-Y',strtotime($row[2]))."</td>
+						 	<td style='text-align:right;'>$ " . number_format($row[10], $_SESSION["ndecimales"], $_SESSION["spdecimal"], $_SESSION["spmillares"]) . "&nbsp;&nbsp;</td>
+						 	<td>" . date('d-m-Y', strtotime($row[2])) . "</td>
                              <td style='text-align:center;'><img $imagen style='width:18px'></td>
                              </tr>";
-                    	$con+=1;
-                        $aux=$iter;
-                        $iter=$iter2;
-                        $iter2=$aux;
+						$con += 1;
+						$aux = $iter;
+						$iter = $iter2;
+						$iter2 = $aux;
 						$filas++;
- 					}
-                        echo"</table>";
-?></div>
-            	</div>
-          <div class="tab">
-                    <input type="radio" id="tab-2" name="tabgroup1" value="2" <?php echo $check2;?> >
-                    <label for="tab-2">CxP Reversado</label>
-           	<div class="content" style="overflow-x:hidden;" id="divdet">
-      			<?php
-	  			$vigusu=vigencia_usuarios($_SESSION['cedulausu']);
-				$_POST['vigencia']=$vigusu;
-				$oculto=$_POST['oculto'];
-				$fech1=explode("/",$_POST['fecha']);
-				$fech2=explode("/",$_POST['fecha2']);
-				$f1=$fech1[2]."-".$fech1[1]."-".$fech1[0];
-				$f2=$fech2[2]."-".$fech2[1]."-".$fech2[0];
-				/* if($_POST['oculto']==2){
+					}
+					echo "</table>";
+					?></div>
+			</div>
+			<div class="tab">
+				<input type="radio" id="tab-2" name="tabgroup1" value="2" <?php echo $check2; ?>>
+				<label for="tab-2">CxP Reversado</label>
+				<div class="content" style="overflow-x:hidden;" id="divdet">
+					<?php
+					$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
+					$_POST['vigencia'] = $vigusu;
+					$oculto = $_POST['oculto'];
+					$fech1 = explode("/", $_POST['fecha']);
+					$fech2 = explode("/", $_POST['fecha2']);
+					$f1 = $fech1[2] . "-" . $fech1[1] . "-" . $fech1[0];
+					$f2 = $fech2[2] . "-" . $fech2[1] . "-" . $fech2[0];
+					/* if($_POST['oculto']==2){
 
 				 	$sqlr="select * from tesoordenpago where id_orden=$_POST[var1] and vigencia=$vigusu and tipo_mov='401' ";
 				 	if(isset($_POST['fecha']) && isset($_POST['fecha2'])){
@@ -396,60 +404,58 @@
 				  	mysql_query($sqlr,$linkbd);
 				} */
 
-				//******
-				$crit1="";
-				if ($_POST['nombre']!="")
-					$crit1="and concat_ws(' ', id_orden, conceptorden) LIKE '%$_POST[nombre]%'";
-				//sacar el consecutivo
-				//$sqlr="select * from tesoordenpago_cab_r where tesoordenpago_cab_r.id_orden>-1 $crit1 order by tesoordenpago_cab_r.id_orden DESC";
-				$sqlr="select * from tesoordenpago where tesoordenpago.id_orden>-1 $crit1 and tesoordenpago.tipo_mov='401' order by tesoordenpago.id_orden DESC";
+					//******
+					$crit1 = "";
+					if ($_POST['nombre'] != "")
+						$crit1 = "and concat_ws(' ', id_orden, conceptorden) LIKE '%$_POST[nombre]%'";
+					//sacar el consecutivo
+					//$sqlr="select * from tesoordenpago_cab_r where tesoordenpago_cab_r.id_orden>-1 $crit1 order by tesoordenpago_cab_r.id_orden DESC";
+					$sqlr = "select * from tesoordenpago where tesoordenpago.id_orden>-1 $crit1 and tesoordenpago.tipo_mov='401' order by tesoordenpago.id_orden DESC";
 
-				if(isset($_POST['fecha']) && isset($_POST['fecha2'])){
-					if(!empty($_POST['fecha']) && !empty($_POST['fecha2'])){
+					if (isset($_POST['fecha']) && isset($_POST['fecha2'])) {
+						if (!empty($_POST['fecha']) && !empty($_POST['fecha2'])) {
 
-						$sqlr="select * from tesoordenpago where tesoordenpago.id_orden>-1 $crit1 and tesoordenpago.tipo_mov='401' and fecha between '$f1' AND '$f2' order by tesoordenpago.id_orden DESC";
+							$sqlr = "select * from tesoordenpago where tesoordenpago.id_orden>-1 $crit1 and tesoordenpago.tipo_mov='401' and fecha between '$f1' AND '$f2' order by tesoordenpago.id_orden DESC";
+						}
 					}
-				}
 
 
-				$resp = mysqli_query($linkbd, $sqlr);
-				$ntr = mysqli_num_rows($resp);
-				$_POST['numtop']=$ntr;
-				$nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);
-				$cond2="";
-				if ($_POST['numres']!="-1"){
-					$cond2="LIMIT $_POST[numpos], $_POST[numres]";
-				}
-
-				$sqlr="select tesoordenpago.id_orden,tesoordenpago.fecha,tesoordenpago.vigencia,tesoordenpago.id_rp,tesoordenpago.conceptorden,sum(tesoordenpago_det.valor),tesoordenpago.user,(select top.valorrp from tesoordenpago as top where top.id_orden=tesoordenpago.id_orden and top.tipo_mov='201' and top.tipo_mov>-1),(select top1.estado from tesoordenpago as top1 where top1.id_orden=tesoordenpago.id_orden and top1.tipo_mov='201' and top1.tipo_mov>-1) from tesoordenpago,tesoordenpago_det where  tesoordenpago.id_orden>-1 and tesoordenpago_det.id_orden=tesoordenpago.id_orden and tesoordenpago.tipo_mov='401' and tesoordenpago_det.tipo_mov='401'  $crit1 group by tesoordenpago.id_orden order by tesoordenpago.id_orden desc $cond2";
-				if(isset($_POST['fecha']) && isset($_POST['fecha2'])){
-					if(!empty($_POST['fecha']) && !empty($_POST['fecha2'])){
-						$sqlr="select tesoordenpago.id_orden,tesoordenpago.fecha,tesoordenpago.vigencia,tesoordenpago.id_rp,tesoordenpago.conceptorden,sum(tesoordenpago_det.valor),tesoordenpago.user,(select top.valorrp from tesoordenpago as top where top.id_orden=tesoordenpago.id_orden and top.tipo_mov='201' and top.tipo_mov>-1 and top.fecha between '$f1' AND '$f2'),(select top1.estado from tesoordenpago as top1 where top1.id_orden=tesoordenpago.id_orden and top1.tipo_mov='201' and top1.tipo_mov>-1 and top1.fecha between '$f1' AND '$f2') from tesoordenpago,tesoordenpago_det where  tesoordenpago.id_orden>-1 and tesoordenpago_det.id_orden=tesoordenpago.id_orden and tesoordenpago.tipo_mov='401' and tesoordenpago_det.tipo_mov='401' and tesoordenpago.fecha between '$f1' AND '$f2'  $crit1 group by tesoordenpago.id_orden order by tesoordenpago.id_orden desc $cond2";
+					$resp = mysqli_query($linkbd, $sqlr);
+					$ntr = mysqli_num_rows($resp);
+					$_POST['numtop'] = $ntr;
+					$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
+					$cond2 = "";
+					if ($_POST['numres'] != "-1") {
+						$cond2 = "LIMIT $_POST[numpos], $_POST[numres]";
 					}
-				}
 
-				$resp = mysqli_query($linkbd, $sqlr);
-				$con=1;
-				$numcontrol=$_POST['nummul']+1;
-				if(($nuncilumnas==$numcontrol)||($_POST['numres']=="-1")){
-					$imagenforward="<img src='imagenes/forward02.png' style='width:17px'>";
-					$imagensforward="<img src='imagenes/skip_forward02.png' style='width:16px' >";
-				}
-				else{
-					$imagenforward="<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
-					$imagensforward="<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
-				}
-				if(($_POST['numpos']==0)||($_POST['numres']=="-1")){
-					$imagenback="<img src='imagenes/back02.png' style='width:17px'>";
-					$imagensback="<img src='imagenes/skip_back02.png' style='width:16px'>";
-				}
-				else{
-					$imagenback="<img src='imagenes/back01.png' style='width:17px' title='Anterior' onClick='numanterior();'>";
-					$imagensback="<img src='imagenes/skip_back01.png' style='width:16px' title='Inicio' onClick='saltocol(\"1\")'>";
-				}
+					$sqlr = "select tesoordenpago.id_orden,tesoordenpago.fecha,tesoordenpago.vigencia,tesoordenpago.id_rp,tesoordenpago.conceptorden,sum(tesoordenpago_det.valor),tesoordenpago.user,(select top.valorrp from tesoordenpago as top where top.id_orden=tesoordenpago.id_orden and top.tipo_mov='201' and top.tipo_mov>-1),(select top1.estado from tesoordenpago as top1 where top1.id_orden=tesoordenpago.id_orden and top1.tipo_mov='201' and top1.tipo_mov>-1) from tesoordenpago,tesoordenpago_det where  tesoordenpago.id_orden>-1 and tesoordenpago_det.id_orden=tesoordenpago.id_orden and tesoordenpago.tipo_mov='401' and tesoordenpago_det.tipo_mov='401'  $crit1 group by tesoordenpago.id_orden order by tesoordenpago.id_orden desc $cond2";
+					if (isset($_POST['fecha']) && isset($_POST['fecha2'])) {
+						if (!empty($_POST['fecha']) && !empty($_POST['fecha2'])) {
+							$sqlr = "select tesoordenpago.id_orden,tesoordenpago.fecha,tesoordenpago.vigencia,tesoordenpago.id_rp,tesoordenpago.conceptorden,sum(tesoordenpago_det.valor),tesoordenpago.user,(select top.valorrp from tesoordenpago as top where top.id_orden=tesoordenpago.id_orden and top.tipo_mov='201' and top.tipo_mov>-1 and top.fecha between '$f1' AND '$f2'),(select top1.estado from tesoordenpago as top1 where top1.id_orden=tesoordenpago.id_orden and top1.tipo_mov='201' and top1.tipo_mov>-1 and top1.fecha between '$f1' AND '$f2') from tesoordenpago,tesoordenpago_det where  tesoordenpago.id_orden>-1 and tesoordenpago_det.id_orden=tesoordenpago.id_orden and tesoordenpago.tipo_mov='401' and tesoordenpago_det.tipo_mov='401' and tesoordenpago.fecha between '$f1' AND '$f2'  $crit1 group by tesoordenpago.id_orden order by tesoordenpago.id_orden desc $cond2";
+						}
+					}
 
-				$con=1;
-				echo "<table class='inicio' align='center'>
+					$resp = mysqli_query($linkbd, $sqlr);
+					$con = 1;
+					$numcontrol = $_POST['nummul'] + 1;
+					if (($nuncilumnas == $numcontrol) || ($_POST['numres'] == "-1")) {
+						$imagenforward = "<img src='imagenes/forward02.png' style='width:17px'>";
+						$imagensforward = "<img src='imagenes/skip_forward02.png' style='width:16px' >";
+					} else {
+						$imagenforward = "<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
+						$imagensforward = "<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
+					}
+					if (($_POST['numpos'] == 0) || ($_POST['numres'] == "-1")) {
+						$imagenback = "<img src='imagenes/back02.png' style='width:17px'>";
+						$imagensback = "<img src='imagenes/skip_back02.png' style='width:16px'>";
+					} else {
+						$imagenback = "<img src='imagenes/back01.png' style='width:17px' title='Anterior' onClick='numanterior();'>";
+						$imagensback = "<img src='imagenes/skip_back01.png' style='width:16px' title='Inicio' onClick='saltocol(\"1\")'>";
+					}
+
+					$con = 1;
+					echo "<table class='inicio' align='center'>
 					<tr>
 						<td colspan='9' class='titulos'>.: Resultados Busqueda:</td>
 
@@ -468,68 +474,67 @@
 						<td class='titulos2' style='width:6.5%'>Fecha Reintegro</td>
 						<td class='titulos2' style='width:5%'>Estado</td>
 					</tr>";
-                    $iter='saludo1a';
-                    $iter2='saludo2';
-					$filas=1;
- 					while ($row =mysqli_fetch_row($resp)){
- 						$detalle=$row[2];
- 						$ntr=buscatercero($row[11]);
- 						switch ($row[8]){
+					$iter = 'saludo1a';
+					$iter2 = 'saludo2';
+					$filas = 1;
+					while ($row = mysqli_fetch_row($resp)) {
+						$detalle = $row[2];
+						$ntr = buscatercero($row[11]);
+						switch ($row[8]) {
 							case "S":
-								$imagen="src='imagenes/confirm.png' title='Activo'";
-								$camcelda="<td style='text-align:center;'><a href='#' onClick=eliminar($row[0])><img src='imagenes/anular.png' title='Anular'></a></td>";
+								$imagen = "src='imagenes/confirm.png' title='Activo'";
+								$camcelda = "<td style='text-align:center;'><a href='#' onClick=eliminar($row[0])><img src='imagenes/anular.png' title='Anular'></a></td>";
 								break;
 							case "P":
-								$imagen="src='imagenes/dinero3.png' title='Pago'";
-								$camcelda="<td style='text-align:center;'><img src='imagenes/candado.png' title='bloqueado' style='width:18px'/></td>";
+								$imagen = "src='imagenes/dinero3.png' title='Pago'";
+								$camcelda = "<td style='text-align:center;'><img src='imagenes/candado.png' title='bloqueado' style='width:18px'/></td>";
 								break;
 							case "N":
-								$imagen="src='imagenes/cross.png' title='Anulado'";
-								$camcelda="<td style='text-align:center;'><img src='imagenes/candado.png' title='bloqueado' style='width:18px'/></td>";
+								$imagen = "src='imagenes/cross.png' title='Anulado'";
+								$camcelda = "<td style='text-align:center;'><img src='imagenes/candado.png' title='bloqueado' style='width:18px'/></td>";
 							case "R":
-								$imagen="src='imagenes/reversado.png' title='Reversado'";
-								$camcelda="<td style='text-align:center;'><img src='imagenes/candado.png' title='bloqueado' style='width:18px'/></td>";
+								$imagen = "src='imagenes/reversado.png' title='Reversado'";
+								$camcelda = "<td style='text-align:center;'><img src='imagenes/candado.png' title='bloqueado' style='width:18px'/></td>";
 						}
-						if($gidcta!=""){
-							if($gidcta==$row[0]){
-								$estilo='background-color:#FF9';
+						if ($gidcta != "") {
+							if ($gidcta == $row[0]) {
+								$estilo = 'background-color:#FF9';
+							} else {
+								$estilo = "";
 							}
-							else{
-								$estilo="";
-							}
+						} else {
+							$estilo = "";
 						}
-						else{
-							$estilo="";
-						}
-						$idcta="'$row[0]'";
-						$numfil="'$filas'";
-						$filtro="'$_POST[nombre]'";
+						$idcta = "'$row[0]'";
+						$numfil = "'$filas'";
+						$filtro = "'$_POST[nombre]'";
 
-						if($row[8]!='R'){
-							$estilo='background-color:yellow !important';
+						if ($row[8] != 'R') {
+							$estilo = 'background-color:yellow !important';
 						}
-						echo"<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
+						echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 			onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase; $estilo' >
 						 	<td>$row[0]</td>
 						 	<td>$row[2]</td>
 						 	<td>$row[3]</td>
 						 	<td>$row[4]</td>
-						 	<td style='text-align:right;'>$ ".number_format($row[7],$_SESSION["ndecimales"],$_SESSION["spdecimal"],$_SESSION["spmillares"])."&nbsp;&nbsp;</td>
-						 	<td style='text-align:right;'>$ ".number_format($row[5],$_SESSION["ndecimales"],$_SESSION["spdecimal"],$_SESSION["spmillares"])."&nbsp;&nbsp;</td>
-						 	<td>".$row[6]."</td>
-						 	<td>".date('d-m-Y',strtotime($row[1]))."</td>
+						 	<td style='text-align:right;'>$ " . number_format($row[7], $_SESSION["ndecimales"], $_SESSION["spdecimal"], $_SESSION["spmillares"]) . "&nbsp;&nbsp;</td>
+						 	<td style='text-align:right;'>$ " . number_format($row[5], $_SESSION["ndecimales"], $_SESSION["spdecimal"], $_SESSION["spmillares"]) . "&nbsp;&nbsp;</td>
+						 	<td>" . $row[6] . "</td>
+						 	<td>" . date('d-m-Y', strtotime($row[1])) . "</td>
 						 	<td style='text-align:center;'><img $imagen style='width:18px'></td>
 						</tr>";
-                    	$con+=1;
-                        $aux=$iter;
-                        $iter=$iter2;
-                        $iter2=$aux;
+						$con += 1;
+						$aux = $iter;
+						$iter = $iter2;
+						$iter2 = $aux;
 						$filas++;
- 					}
+					}
 
-?></div>
-            	</div>
-            </div>
-</form>
+					?></div>
+			</div>
+		</div>
+	</form>
 </body>
+
 </html>

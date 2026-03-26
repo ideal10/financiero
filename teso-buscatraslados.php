@@ -35,9 +35,11 @@ date_default_timezone_set("America/Bogota");
             document.form2.action = "";
             document.form2.target = "";
         }
+
         function validar() {
             document.form2.submit();
         }
+
         function anular(idr) {
             Swal.fire({
                 icon: 'question',
@@ -53,8 +55,7 @@ date_default_timezone_set("America/Bogota");
                         document.form2.oculto.value = 2;
                         document.form2.var1.value = idr;
                         document.form2.submit();
-                    }
-                    else if (result.isDenied) {
+                    } else if (result.isDenied) {
                         Swal.fire({
                             icon: 'info',
                             title: 'No se anulo el traslado',
@@ -66,6 +67,7 @@ date_default_timezone_set("America/Bogota");
                 }
             )
         }
+
         function pdf() {
             document.form2.action = "teso-pdftraslados.php";
             document.form2.target = "_BLANK";
@@ -73,6 +75,7 @@ date_default_timezone_set("America/Bogota");
             document.form2.action = "";
             document.form2.target = "";
         }
+
         function verUltimaPos(idr, dc) {
             var scrtop = $('#divdet').scrollTop();
             document.location.href = "teso-trasladosvisualizar.php?idr=" + idr + "&dc=" + dc + "&scrtop=" + scrtop;
@@ -90,11 +93,13 @@ date_default_timezone_set("America/Bogota");
 </head>
 
 <body>
-    <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+
     <span id="todastablas2"></span>
     <table>
         <tr>
-            <script>barra_imagenes("teso");</script><?php cuadro_titulos(); ?>
+            <script>
+                barra_imagenes("teso");
+            </script><?php cuadro_titulos(); ?>
         </tr>
         <tr><?php menu_desplegable("teso"); ?></tr>
     </table>

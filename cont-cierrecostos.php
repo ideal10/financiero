@@ -11,10 +11,10 @@ $linkbd->set_charset("utf8");
 session_start();
 date_default_timezone_set("America/Bogota");
 
-if(!checkPermisoLegacy("w","cont-cierrecostos")){
-		header("location: index2");
-		die();  
-	}
+if (!checkPermisoLegacy("w", "cont-cierrecostos")) {
+    header("location: index2");
+    die();
+}
 ?>
 
 <!DOCTYPE>
@@ -32,33 +32,62 @@ if(!checkPermisoLegacy("w","cont-cierrecostos")){
     <script>
         function guardar() {
             if ((document.getElementById('ages').value != "") && (document.getElementById('periodo').value != "-1")) {
-                if (document.getElementById('oculto2').value == "1") { despliegamodalm('visible', '4', 'Esta Seguro de Guardar', '1'); }
-                else { despliegamodalm('visible', '2', 'Se debe "Generar" primero'); }
+                if (document.getElementById('oculto2').value == "1") {
+                    despliegamodalm('visible', '4', 'Esta Seguro de Guardar', '1');
+                } else {
+                    despliegamodalm('visible', '2', 'Se debe "Generar" primero');
+                }
+            } else {
+                despliegamodalm('visible', '2', 'Debe ingresar Vigencia y Mes Inicial');
             }
-            else { despliegamodalm('visible', '2', 'Debe ingresar Vigencia y Mes Inicial'); }
         }
-        function buscactac(e) { if (document.form2.cuentamiles.value != "") { document.form2.bcc.value = '1'; document.form2.submit(); } }
-        function buscactace(e) { if (document.form2.cuentac.value != "") { document.form2.bcce.value = '1'; document.form2.submit(); } }
-        function buscactacd(e) { if (document.form2.cuentac.value != "") { document.form2.bccd.value = '1'; document.form2.submit(); } }
+
+        function buscactac(e) {
+            if (document.form2.cuentamiles.value != "") {
+                document.form2.bcc.value = '1';
+                document.form2.submit();
+            }
+        }
+
+        function buscactace(e) {
+            if (document.form2.cuentac.value != "") {
+                document.form2.bcce.value = '1';
+                document.form2.submit();
+            }
+        }
+
+        function buscactacd(e) {
+            if (document.form2.cuentac.value != "") {
+                document.form2.bccd.value = '1';
+                document.form2.submit();
+            }
+        }
+
         function generar() {
             if ((document.getElementById('ages').value != "") && (document.getElementById('periodo').value != "-1")) {
                 document.getElementById('oculto2').value = "1";
-                document.form2.gencom.value = 1; document.form2.oculto.value = 1; document.form2.submit();
+                document.form2.gencom.value = 1;
+                document.form2.oculto.value = 1;
+                document.form2.submit();
+            } else {
+                despliegamodalm('visible', '2', 'Debe ingresar Vigencia y Mes Inicial');
             }
-            else { despliegamodalm('visible', '2', 'Debe ingresar Vigencia y Mes Inicial'); }
         }
+
         function trasladarctas() {
             document.form2.gencom.value = 0;
             document.form2.gentrasladar.value = 1;
             document.form2.oculto.value = 0;
             document.form2.submit();
         }
+
         function trasladarctas2() {
             document.form2.gencom.value = 0;
             document.form2.gentrasladar.value = 1;
             document.form2.oculto.value = 3;
             document.form2.submit();
         }
+
         function callprogress(vValor) {
             document.getElementById("getprogress").innerHTML = vValor;
             document.getElementById("getProgressBarFill").innerHTML = '<div class="ProgressBarFill" style="width: ' + vValor + '%;"></div>';
@@ -71,26 +100,35 @@ if(!checkPermisoLegacy("w","cont-cierrecostos")){
                 document.getElementById("getProgressBarFill").style.display = 'block'
             }
         }
+
         function despliegamodalm(_valor, _tip, mensa, pregunta) {
             document.getElementById("bgventanamodalm").style.visibility = _valor;
-            if (_valor == "hidden") { document.getElementById('ventanam').src = ""; }
-            else {
+            if (_valor == "hidden") {
+                document.getElementById('ventanam').src = "";
+            } else {
                 switch (_tip) {
                     case "1":
-                        document.getElementById('ventanam').src = "ventana-mensaje1.php?titulos=" + mensa; break;
+                        document.getElementById('ventanam').src = "ventana-mensaje1.php?titulos=" + mensa;
+                        break;
                     case "2":
-                        document.getElementById('ventanam').src = "ventana-mensaje3.php?titulos=" + mensa; break;
+                        document.getElementById('ventanam').src = "ventana-mensaje3.php?titulos=" + mensa;
+                        break;
                     case "3":
-                        document.getElementById('ventanam').src = "ventana-mensaje2.php?titulos=" + mensa; break;
+                        document.getElementById('ventanam').src = "ventana-mensaje2.php?titulos=" + mensa;
+                        break;
                     case "4":
-                        document.getElementById('ventanam').src = "ventana-consulta1.php?titulos=" + mensa + "&idresp=" + pregunta; break;
+                        document.getElementById('ventanam').src = "ventana-consulta1.php?titulos=" + mensa + "&idresp=" + pregunta;
+                        break;
                 }
             }
         }
-        function funcionmensaje() { }
+
+        function funcionmensaje() {}
+
         function respuestaconsulta(pregunta) {
             switch (pregunta) {
-                case "1": document.form2.oculto.value = 2;
+                case "1":
+                    document.form2.oculto.value = 2;
                     document.form2.submit();
                     break;
             }
@@ -99,17 +137,19 @@ if(!checkPermisoLegacy("w","cont-cierrecostos")){
 </head>
 
 <body>
-    <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+
     <span id="todastablas2"></span>
     <table>
         <tr>
-            <script>barra_imagenes("cont");</script><?php cuadro_titulos(); ?>
+            <script>
+                barra_imagenes("cont");
+            </script><?php cuadro_titulos(); ?>
         </tr>
         <tr><?php menu_desplegable("cont"); ?></tr>
     </table>
     <div class="bg-white group-btn p-1"><button type="button" onclick="guardar()"
             class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
-            <span><?=$data['botones']['guardar']['nombre'] != "" ? $data['botones']['guardar']['nombre'] : "Guardar"?></span>
+            <span><?= $data['botones']['guardar']['nombre'] != "" ? $data['botones']['guardar']['nombre'] : "Guardar" ?></span>
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
                 <path
                     d="M840-680v480q0 33-23.5 56.5T760-120H200q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h480l160 160Zm-80 34L646-760H200v560h560v-446ZM480-240q50 0 85-35t35-85q0-50-35-85t-85-35q-50 0-85 35t-35 85q0 50 35 85t85 35ZM240-560h360v-160H240v160Zm-40-86v446-560 114Z">
@@ -117,7 +157,7 @@ if(!checkPermisoLegacy("w","cont-cierrecostos")){
             </svg>
         </button><button type="button" onclick="location.href='cont-buscaCierreCostos.php'"
             class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
-            <span><?=$data['botones']['buscar']['nombre'] != "" ? $data['botones']['buscar']['nombre'] : "Buscar"?></span>
+            <span><?= $data['botones']['buscar']['nombre'] != "" ? $data['botones']['buscar']['nombre'] : "Buscar" ?></span>
             <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 -960 960 960">
                 <path
@@ -126,7 +166,7 @@ if(!checkPermisoLegacy("w","cont-cierrecostos")){
             </svg>
         </button><button type="button" onclick="window.open('cont-principal');"
             class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
-            <span><?=$data['botones']['ventana']['nombre'] != "" ? $data['botones']['ventana']['nombre'] : "Nueva ventana"?></span>
+            <span><?= $data['botones']['ventana']['nombre'] != "" ? $data['botones']['ventana']['nombre'] : "Nueva ventana" ?></span>
             <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 -960 960 960">
                 <path
@@ -512,7 +552,6 @@ onMouseOut=\"this.style.backgroundColor=anterior\" >
                 echo "<script>despliegamodalm('visible','3','Se ha almacenado el Comprobante de Cierre con Exito');</script>";
             } else {
                 echo "<script>despliegamodalm('visible','2','Manejador de Errores de la Clase BD, No se pudo ejecutar la petici�n')</script>;";
-
             }
             echo "</table></div>";
         }

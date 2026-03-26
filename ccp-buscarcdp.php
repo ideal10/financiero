@@ -31,29 +31,47 @@ date_default_timezone_set("America/Bogota");
             var altura = $('#divdet').height();
             var numpag = $('#nummul').val();
             var limreg = $('#numres').val();
-            if ((numpag <= 0) || (numpag == "")) { numpag = 0; }
-            if ((limreg == 0) || (limreg == "")) { limreg = 10; }
+            if ((numpag <= 0) || (numpag == "")) {
+                numpag = 0;
+            }
+            if ((limreg == 0) || (limreg == "")) {
+                limreg = 10;
+            }
             numpag++;
             location.href = "ccp-cdpVisualizar.php?is=" + is + "&vig=" + vigusu;
         }
+
         function selexcel() {
             tipocdp = document.form2.tabgroup1.value;
             switch (tipocdp) {
-                case "1": document.form2.action = "ccp-buscacdpexcel.php"; break;
-                case "2": document.form2.action = "ccp-buscacdpexcelr.php"; break;
-                case "3": document.form2.action = "ccp-buscacdpexcelpr.php"; break;
+                case "1":
+                    document.form2.action = "ccp-buscacdpexcel.php";
+                    break;
+                case "2":
+                    document.form2.action = "ccp-buscacdpexcelr.php";
+                    break;
+                case "3":
+                    document.form2.action = "ccp-buscacdpexcelpr.php";
+                    break;
             }
             document.form2.target = "_BLANK";
             document.form2.submit();
             document.form2.action = "";
             document.form2.target = "";
         }
+
         function selpdf() {
             tipocdp = document.form2.tabgroup1.value;
             switch (tipocdp) {
-                case "1": document.form2.action = "ccp-pdfbuscacdp.php"; break;
-                case "2": document.form2.action = "ccp-buscacdppdfr.php"; break;
-                case "3": document.form2.action = "ccp-buscacdppdfpr.php"; break;
+                case "1":
+                    document.form2.action = "ccp-pdfbuscacdp.php";
+                    break;
+                case "2":
+                    document.form2.action = "ccp-buscacdppdfr.php";
+                    break;
+                case "3":
+                    document.form2.action = "ccp-buscacdppdfpr.php";
+                    break;
             }
             document.form2.target = "_BLANK";
             document.form2.submit();
@@ -79,11 +97,13 @@ date_default_timezone_set("America/Bogota");
 </head>
 
 <body>
-    <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+
     <span id="todastablas2"></span>
     <table>
         <tr>
-            <script>barra_imagenes("ccpet");</script>
+            <script>
+                barra_imagenes("ccpet");
+            </script>
             <?php cuadro_titulos(); ?>
         </tr>
         <tr><?php menu_desplegable("ccpet"); ?></tr>

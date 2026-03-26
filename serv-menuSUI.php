@@ -8,7 +8,7 @@ cargarcodigopag(@$_GET['codpag'], @$_SESSION['nivel']);
 header('Cache-control: private');
 date_default_timezone_set('America/Bogota')
 ?>
-<!DOCTYPE >
+<!DOCTYPE>
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 
 <head>
@@ -24,7 +24,7 @@ date_default_timezone_set('America/Bogota')
 </head>
 
 <body>
-    <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+
     <span id="todastablas2"></span>
     <table>
         <tr>

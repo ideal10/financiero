@@ -30,11 +30,13 @@ date_default_timezone_set("America/Bogota");
 </head>
 
 <body>
-    <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+
     <span id="todastablas2"></span>
     <table>
         <tr>
-            <script>barra_imagenes("ccpet");</script><?php cuadro_titulos(); ?>
+            <script>
+                barra_imagenes("ccpet");
+            </script><?php cuadro_titulos(); ?>
         </tr>
         <tr><?php menu_desplegable("ccpet"); ?></tr>
     </table>
@@ -80,11 +82,13 @@ date_default_timezone_set("America/Bogota");
     </form>
 </body>
 <script>
-    jQuery(function ($) {
+    jQuery(function($) {
         var user = "<?php echo $_SESSION['cedulausu']; ?>";
         var bloque = '';
-        $.post('peticionesjquery/seleccionavigencia.php', { usuario: user }, selectresponse);
-        $('#cambioVigencia').change(function (event) {
+        $.post('peticionesjquery/seleccionavigencia.php', {
+            usuario: user
+        }, selectresponse);
+        $('#cambioVigencia').change(function(event) {
             var valor = $('#cambioVigencia').val();
             var user = "<?php echo $_SESSION['cedulausu']; ?>";
             var confirma = confirm('¿Realmente desea cambiar la vigencia?');
@@ -93,17 +97,24 @@ date_default_timezone_set("America/Bogota");
                 var ano = anobloqueo[0];
                 if (valor < ano) {
                     if (confirm("Tenga en cuenta va a entrar a un periodo bloqueado. Desea continuar")) {
-                        $.post('peticionesjquery/cambiovigencia.php', { valor: valor, usuario: user }, updateresponse);
+                        $.post('peticionesjquery/cambiovigencia.php', {
+                            valor: valor,
+                            usuario: user
+                        }, updateresponse);
                     } else {
                         location.reload();
                     }
                 } else {
-                    $.post('peticionesjquery/cambiovigencia.php', { valor: valor, usuario: user }, updateresponse);
+                    $.post('peticionesjquery/cambiovigencia.php', {
+                        valor: valor,
+                        usuario: user
+                    }, updateresponse);
                 }
             } else {
                 location.reload();
             }
         });
+
         function updateresponse(data) {
             json = eval(data);
             if (json[0].respuesta == '2') {
@@ -113,6 +124,7 @@ date_default_timezone_set("America/Bogota");
             }
             location.reload();
         }
+
         function selectresponse(data) {
             json = eval(data);
             $('#cambioVigencia').val(json[0].vigencia);

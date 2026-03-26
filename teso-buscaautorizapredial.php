@@ -1,112 +1,126 @@
 <?php
-	header("Cache-control: no-cache, no-store, must-revalidate");
-	header("Content-Type: text/html;charset=utf8");
+header("Cache-control: no-cache, no-store, must-revalidate");
+header("Content-Type: text/html;charset=utf8");
 
-	require "comun.inc";
-	require "funciones.inc";
-	require "conversor.php";
-	require "validaciones.inc";
+require "comun.inc";
+require "funciones.inc";
+require "conversor.php";
+require "validaciones.inc";
 
-	$linkbd = conectar_v7();
-	$linkbd -> set_charset("utf8");
+$linkbd = conectar_v7();
+$linkbd->set_charset("utf8");
 
-	session_start();
-	date_default_timezone_set("America/Bogota");
+session_start();
+date_default_timezone_set("America/Bogota");
 ?>
-<!DOCTYPE > 
+<!DOCTYPE>
 <html lang="es">
-	<head>
-		<meta charset="utf-8"/>
-		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
-		<meta name="viewport" content="user-scalable=no">
-		<title>:: IDEAL 10 - Tesorer&iacute;a</title>
-		<link href="favicon.ico" rel="shortcut icon"/>
-        <link href="css/css2.css" rel="stylesheet" type="text/css" />
-        <link href="css/css3.css" rel="stylesheet" type="text/css" />
-		<script type="text/javascript" src="css/programas.js"></script>
-		<script type="text/javascript" src="css/calendario.js"></script>
-        <script>
-			function consul()
+
+<head>
+	<meta charset="utf-8" />
+	<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
+	<meta name="viewport" content="user-scalable=no">
+	<title>:: IDEAL 10 - Tesorer&iacute;a</title>
+	<link href="favicon.ico" rel="shortcut icon" />
+	<link href="css/css2.css" rel="stylesheet" type="text/css" />
+	<link href="css/css3.css" rel="stylesheet" type="text/css" />
+	<script type="text/javascript" src="css/programas.js"></script>
+	<script type="text/javascript" src="css/calendario.js"></script>
+	<script>
+		function consul() {
+			document.getElementById('consul1').value = "";
+			document.getElementById('consul2').value = "";
+			switch (document.getElementById('tbusqueda').value) {
+				case "":
+					document.getElementById('escon1').value = "none";
+					document.getElementById('escon2').value = "none";
+					break;
+				case "2":
+
+					document.getElementById('escon1').value = "none";
+					document.getElementById('escon2').value = "inline";
+					break;
+				case "1":
+				case "3":
+
+					document.getElementById('escon1').value = "inline";
+					document.getElementById('escon2').value = "none";
+			}
+			document.form2.submit();
+		}
+	</script>
+</head>
+
+<body>
+
+	<span id="todastablas2"></span>
+	<table>
+		<tr>
+			<script>
+				barra_imagenes("teso");
+			</script><?php cuadro_titulos(); ?>
+		</tr>
+		<tr><?php menu_desplegable("teso"); ?></tr>
+		<tr>
+			<td colspan="3" class="cinta"><a href="teso-autorizapredial.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo" /></a><a class="mgbt"><img src="imagenes/guardad.png" /></a><a onClick="document.form2.submit();" href="#" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a><a href="#" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a></td>
+		</tr>
+	</table>
+	<form name="form2" method="post" action="teso-buscaautorizapredial.php">
+		<?php if ($_POST['oculto'] == "") {
+			$_POST['escon1'] = "none";
+			$_POST['escon2'] = "none";
+		} ?>
+		<table class="inicio">
+			<tr>
+				<td class="titulos" colspan="6" style='width:93%'>:. Buscar Autorizaciones Liquidaci&oacute;n Predial</td>
+				<td width="139" class="cerrar" style='width:7%'><a href="teso-principal.php">Cerrar</a></td>
+			</tr>
+			<tr>
+				<td class="saludo1" style='width:8%'>Buscar Por:</td>
+				<td>
+					<select name="tbusqueda" id="tbusqueda" onChange="consul();">
+						<option value="" <?php if ($_POST['tbusqueda'] == "") {
+												echo "SELECTED";
+											} ?>>Seleccione ...</option>
+						<option value="1" <?php if ($_POST['tbusqueda'] == "1") {
+												echo "SELECTED";
+											} ?>>N&deg; Autorizaci&oacute;</option>
+						<option value="2" <?php if ($_POST['tbusqueda'] == "2") {
+												echo "SELECTED";
+											} ?>>Fecha</option>
+						<option value="3" <?php if ($_POST['tbusqueda'] == "3") {
+												echo "SELECTED";
+											} ?>>Autoriza</option>
+					</select>
+					<input type="text" name="consul1" id="consul1" style="display:<?php echo $_POST['escon1']; ?>; width:30%">
+					<input type="date" name="consul2" id="consul2" style="display:<?php echo $_POST['escon2']; ?>">
+					<input type="hidden" name="escon1" id="escon1" value="<?php echo $_POST['escon1']; ?>">
+					<input type="hidden" name="escon2" id="escon2" value="<?php echo $_POST['escon2']; ?>">
+					<input name="oculto" type="hidden" value="1">
+				</td>
+			</tr>
+		</table>
+		<div class="subpantallap" style="height:68.5%; width:99.6%;">
+			<?php
+			//if($_POST[oculto])
 			{
-				document.getElementById('consul1').value="";
-				document.getElementById('consul2').value="";
-				switch (document.getElementById('tbusqueda').value) 
-				{
+				switch ($_POST['tbusqueda']) {
 					case "":
-						document.getElementById('escon1').value="none";
-						document.getElementById('escon2').value="none";
-						break;
-					case "2":
-						
-						document.getElementById('escon1').value="none";
-						document.getElementById('escon2').value="inline";
+						$sqlr = "SELECT * FROM tesoautorizapredial ORDER BY id_auto DESC";
 						break;
 					case "1":
+						$sqlr = "SELECT * FROM tesoautorizapredial WHERE id_auto LIKE '%$_POST[consul1]%' ORDER BY id_auto DESC";
+						break;
+					case "2":
+						$sqlr = "SELECT * FROM tesoautorizapredial WHERE fecha_auto='$_POST[consul2]' ORDER BY id_auto DESC";
+						break;
 					case "3":
-						
-						document.getElementById('escon1').value="inline";
-						document.getElementById('escon2').value="none";
+						$sqlr = "SELECT * FROM tesoautorizapredial WHERE autoriza LIKE '%$_POST[consul1]%' ORDER BY id_auto DESC";
 				}
-				document.form2.submit();
-			}
-		</script>
-    </head>
-    <body>
-        <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
-        <span id="todastablas2"></span>
-        <table>
-            <tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>	 
-            <tr><?php menu_desplegable("teso");?></tr>
-        	<tr>
-          		<td colspan="3" class="cinta"><a href="teso-autorizapredial.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a><a class="mgbt"><img src="imagenes/guardad.png"/></a><a onClick="document.form2.submit();" href="#" class="mgbt"><img src="imagenes/busca.png" title="Buscar"/></a><a href="#" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a></td>				
-           </tr>	
-		</table>
- 		<form name="form2" method="post" action="teso-buscaautorizapredial.php">
-        	<?php if($_POST['oculto']==""){$_POST['escon1']="none";$_POST['escon2']="none";}?>
-			<table  class="inicio">
-      			<tr>
-        			<td class="titulos" colspan="6" style='width:93%'>:. Buscar Autorizaciones Liquidaci&oacute;n Predial</td>
-        			<td width="139" class="cerrar" style='width:7%'><a href="teso-principal.php">Cerrar</a></td>
-      			</tr>
-      			<tr>
-                	<td class="saludo1" style='width:8%'>Buscar Por:</td>
-                	<td >
-                        <select name="tbusqueda" id="tbusqueda" onChange="consul();">
-                            <option value="" <?php if($_POST['tbusqueda']==""){echo "SELECTED";}?>>Seleccione ...</option>
-                            <option value="1" <?php if($_POST['tbusqueda']=="1"){echo "SELECTED";}?>>N&deg; Autorizaci&oacute;</option>
-                            <option value="2" <?php if($_POST['tbusqueda']=="2"){echo "SELECTED";}?>>Fecha</option>
-                            <option value="3" <?php if($_POST['tbusqueda']=="3"){echo "SELECTED";}?>>Autoriza</option>
-                        </select>
-                        <input type="text" name="consul1" id="consul1" style="display:<?php echo $_POST['escon1'];?>; width:30%"> 
-                        <input type="date" name="consul2" id="consul2" style="display:<?php echo $_POST['escon2'];?>">
-                        <input type="hidden" name="escon1" id="escon1" value="<?php echo $_POST['escon1'];?>"> 
-                        <input type="hidden" name="escon2" id="escon2" value="<?php echo $_POST['escon2'];?>">                     
-                        <input name="oculto" type="hidden" value="1">
-                	</td>
-        		</tr>                       
-    		</table>    
-     		<div class="subpantallap" style="height:68.5%; width:99.6%;">
-      		<?php
-				//if($_POST[oculto])
-				{
-					switch ($_POST['tbusqueda']) 
-					{
-						case "":
-							$sqlr="SELECT * FROM tesoautorizapredial ORDER BY id_auto DESC";
-							break;
-						case "1":
-							$sqlr="SELECT * FROM tesoautorizapredial WHERE id_auto LIKE '%$_POST[consul1]%' ORDER BY id_auto DESC";
-							break;
-						case "2":
-							$sqlr="SELECT * FROM tesoautorizapredial WHERE fecha_auto='$_POST[consul2]' ORDER BY id_auto DESC";
-							break;
-						case "3":
-							$sqlr="SELECT * FROM tesoautorizapredial WHERE autoriza LIKE '%$_POST[consul1]%' ORDER BY id_auto DESC";
-					}
-					$resp = mysqli_query($linkbd, $sqlr);
-					$ntr = mysqli_num_rows($resp);
-					$con=1;
-					echo "
+				$resp = mysqli_query($linkbd, $sqlr);
+				$ntr = mysqli_num_rows($resp);
+				$con = 1;
+				echo "
 					<table class='inicio'>
 						<tr><td colspan='12' class='titulos'>.: Resultados Busqueda:</td></tr>
 						<tr><td colspan='12'>Autorizaciones Encontradas: $ntr</td></tr>
@@ -123,54 +137,55 @@
 							<td class='titulos2' style='width:3%'>Estado</td>
 							<td class='titulos2' style='width:3%'>Anular</td>
 							<td class='titulos2' style='width:3%'>Ver</td>
-						</tr>";	
-					$iter='zebra1';
-					$iter2='zebra2';
-					while ($row =mysqli_fetch_row($resp)) 
- 					{
-						$anos="";
-						$sqlra="SELECT vigencia FROM tesoautorizapredial_det WHERE id_auto='$row[0]' ORDER BY vigencia DESC";
-						$respa = mysqli_query($linkbd, $sqlra);
-						while ($rowa =mysqli_fetch_row($respa)){$anos=$anos.$rowa[0].", ";}
-						switch ($row[10]) 
-						{
-							case "P":
-								$imgsem="src='imagenes/sema_verdeON.jpg' title='Pagada'";
-								$imganu="<a href='#'><img src='imagenes/anulard.png' title='No se puede Anular' style='width:20px'/></a>";
-								break;
-							case "S":
-								$imgsem="src='imagenes/sema_amarilloON.jpg' title='Activa'";
-								$imganu="<a href='#'><img src='imagenes/anular.png' title='Anular' style='width:20px'/></a>";
-								break;
-							case "N":
-								$imgsem="src='imagenes/sema_rojoON.jpg' title='Anulada'";
-								$imganu="<a href='#'><img src='imagenes/anulard.png' title='Ya est&aacute; Anulada' style='width:20px'/></a>";
-						}
-	 					echo "
+						</tr>";
+				$iter = 'zebra1';
+				$iter2 = 'zebra2';
+				while ($row = mysqli_fetch_row($resp)) {
+					$anos = "";
+					$sqlra = "SELECT vigencia FROM tesoautorizapredial_det WHERE id_auto='$row[0]' ORDER BY vigencia DESC";
+					$respa = mysqli_query($linkbd, $sqlra);
+					while ($rowa = mysqli_fetch_row($respa)) {
+						$anos = $anos . $rowa[0] . ", ";
+					}
+					switch ($row[10]) {
+						case "P":
+							$imgsem = "src='imagenes/sema_verdeON.jpg' title='Pagada'";
+							$imganu = "<a href='#'><img src='imagenes/anulard.png' title='No se puede Anular' style='width:20px'/></a>";
+							break;
+						case "S":
+							$imgsem = "src='imagenes/sema_amarilloON.jpg' title='Activa'";
+							$imganu = "<a href='#'><img src='imagenes/anular.png' title='Anular' style='width:20px'/></a>";
+							break;
+						case "N":
+							$imgsem = "src='imagenes/sema_rojoON.jpg' title='Anulada'";
+							$imganu = "<a href='#'><img src='imagenes/anulard.png' title='Ya est&aacute; Anulada' style='width:20px'/></a>";
+					}
+					echo "
 						<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
 					 		<td>$con</td>
 					 		<td>$row[0]</td>
-					 		<td>".date('d-m-Y',strtotime($row[2]))."</td>
-							<td>".date('d-m-Y',strtotime($row[3]))."</td>
+					 		<td>" . date('d-m-Y', strtotime($row[2])) . "</td>
+							<td>" . date('d-m-Y', strtotime($row[3])) . "</td>
 							<td>$row[1]</td>
 							<td>$row[5]</td>
 							<td>$row[6]</td>
-							<td style='text-align:right;'>$".number_format($row[4],2)."</td>
+							<td style='text-align:right;'>$" . number_format($row[4], 2) . "</td>
 							<td>$anos</td>
 							<td style='text-align:center;width:4%'><img $imgsem style='width:18px'/></td>
 							<td style='text-align:center;width:4%'>$imganu</td>
 							<td style='text-align:center;width:4%'><a href='teso-autorizapredialmirar.php?idauto=$row[0]'><img src='imagenes/buscarep.png'></a></td>
 							
 						</tr>";
-						$con+=1;
-						$aux=$iter;
-						$iter=$iter2;
-					 	$iter2=$aux;
- 					}
- 					echo"</table>";
+					$con += 1;
+					$aux = $iter;
+					$iter = $iter2;
+					$iter2 = $aux;
 				}
+				echo "</table>";
+			}
 			?>
-            </div>
-		</form>
-	</body>
+		</div>
+	</form>
+</body>
+
 </html>

@@ -33,34 +33,63 @@ date_default_timezone_set("America/Bogota");
     <script type="text/javascript" src="JQuery/jquery-2.1.4.min.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
 
     <script>
-
         function agregardetalle() {
             valordeb = quitarpuntos(document.form2.vlrdeb.value)
             valorcred = quitarpuntos(document.form2.vlrcre.value)
-            if ((document.form2.cuenta.value != "") && (document.form2.tercero.value != "") && (document.form2.cc.value != "") && (document.form2.detalle.value != "") && (valordeb > 0 || valorcred > 0)) { document.form2.agregadet.value = 1; document.form2.submit(); }
-            else { despliegamodalm('visible', '2', 'Falta informaci�n para poder Agregar'); }
+            if ((document.form2.cuenta.value != "") && (document.form2.tercero.value != "") && (document.form2.cc.value != "") && (document.form2.detalle.value != "") && (valordeb > 0 || valorcred > 0)) {
+                document.form2.agregadet.value = 1;
+                document.form2.submit();
+            } else {
+                despliegamodalm('visible', '2', 'Falta informaci�n para poder Agregar');
+            }
         }
+
         function eliminar(variable) {
             document.form2.elimina.value = variable;
             despliegamodalm('visible', '4', 'Esta Seguro de Eliminar', '3');
         }
-        function validar() { document.form2.submit(); }
+
+        function validar() {
+            document.form2.submit();
+        }
+
         function guardar() {
             //valor=Math.round(Math.abs(parseFloat(document.form2.diferencia.value)));
             let valor1 = parseFloat(document.form2.diferencia.value);
             if (valor1 == '0') {
                 var validacion01 = document.getElementById('concepto').value;
-                if ((document.form2.fecha.value != '') && (document.form2.tipocomprobante.value != "") && (validacion01.trim() != '')) { despliegamodalm('visible', '4', 'Esta Seguro de Guardar', '2'); }
-                else { despliegamodalm('visible', '2', "Falta informaci�n para poder guardar") }
-            }
-            else {
+                if ((document.form2.fecha.value != '') && (document.form2.tipocomprobante.value != "") && (validacion01.trim() != '')) {
+                    despliegamodalm('visible', '4', 'Esta Seguro de Guardar', '2');
+                } else {
+                    despliegamodalm('visible', '2', "Falta informaci�n para poder guardar")
+                }
+            } else {
                 var nomtitul = 'Comprobante descuadrado Diferencia: \"' + valor1 + '\"';
                 despliegamodalm('visible', '2', nomtitul)
             }
         }
-        function buscacta(e) { if (document.form2.cuenta.value != "") { document.form2.bc.value = '1'; document.form2.submit(); } }
-        function buscacc(e) { if (document.form2.cc.value != "") { document.form2.bcc.value = '1'; document.form2.submit(); } }
-        function buscater(e) { if (document.form2.tercero.value != "") { document.form2.bt.value = '1'; document.form2.submit(); } }
+
+        function buscacta(e) {
+            if (document.form2.cuenta.value != "") {
+                document.form2.bc.value = '1';
+                document.form2.submit();
+            }
+        }
+
+        function buscacc(e) {
+            if (document.form2.cc.value != "") {
+                document.form2.bcc.value = '1';
+                document.form2.submit();
+            }
+        }
+
+        function buscater(e) {
+            if (document.form2.tercero.value != "") {
+                document.form2.bt.value = '1';
+                document.form2.submit();
+            }
+        }
+
         function llamarventanacta(e) {
             tecla = (document.all) ? e.keyCode : e.which;
             if (tecla == 27) {
@@ -68,6 +97,7 @@ date_default_timezone_set("America/Bogota");
                 mypop.focus();
             }
         }
+
         function llamarventanater(e) {
             tecla = (document.all) ? e.keyCode : e.which;
             if (tecla == 27) {
@@ -78,83 +108,119 @@ date_default_timezone_set("America/Bogota");
 
         function despliegamodal2(_valor, _nomve) {
             document.getElementById("bgventanamodal2").style.visibility = _valor;
-            if (_valor == "hidden") { document.getElementById('ventana2').src = ""; }
-            else {
+            if (_valor == "hidden") {
+                document.getElementById('ventana2').src = "";
+            } else {
                 switch (_nomve) {
-                    case "1": document.getElementById('ventana2').src = "terceros-ventana1.php"; break;
-                    case "2": document.getElementById('ventana2').src = "cuentas-ventana01.php"; break;
-                    case "3": document.getElementById('ventana2').src = "cc-ventana01.php"; break;
+                    case "1":
+                        document.getElementById('ventana2').src = "terceros-ventana1.php";
+                        break;
+                    case "2":
+                        document.getElementById('ventana2').src = "cuentas-ventana01.php";
+                        break;
+                    case "3":
+                        document.getElementById('ventana2').src = "cc-ventana01.php";
+                        break;
                 }
 
             }
         }
+
         function despliegamodalm(_valor, _tip, mensa, pregunta) {
             document.getElementById("bgventanamodalm").style.visibility = _valor;
             if (_valor == "hidden") {
                 document.getElementById('ventanam').src = "";
                 switch (document.getElementById('valfocus').value) {
-                    case "2": document.getElementById('valfocus').value = '1';
+                    case "2":
+                        document.getElementById('valfocus').value = '1';
                         document.getElementById('cuenta').focus();
                         document.getElementById('cuenta').select();
                         break;
-                    case "3": document.getElementById('valfocus').value = '1';
+                    case "3":
+                        document.getElementById('valfocus').value = '1';
                         document.getElementById('cc').focus();
                         document.getElementById('cc').select();
                         break;
                 }
-            }
-            else {
+            } else {
                 switch (_tip) {
                     case "1":
-                        document.getElementById('ventanam').src = "ventana-mensaje1.php?titulos=" + mensa; break;
+                        document.getElementById('ventanam').src = "ventana-mensaje1.php?titulos=" + mensa;
+                        break;
                     case "2":
-                        document.getElementById('ventanam').src = "ventana-mensaje3.php?titulos=" + mensa; break;
+                        document.getElementById('ventanam').src = "ventana-mensaje3.php?titulos=" + mensa;
+                        break;
                     case "3":
-                        document.getElementById('ventanam').src = "ventana-mensaje2.php?titulos=" + mensa; break;
+                        document.getElementById('ventanam').src = "ventana-mensaje2.php?titulos=" + mensa;
+                        break;
                     case "4":
-                        document.getElementById('ventanam').src = "ventana-consulta2.php?titulos=" + mensa + "&idresp=" + pregunta; break;
+                        document.getElementById('ventanam').src = "ventana-consulta2.php?titulos=" + mensa + "&idresp=" + pregunta;
+                        break;
                 }
             }
         }
-        function funcionmensaje() { document.location.href = "cont-comprobantes.php"; }
+
+        function funcionmensaje() {
+            document.location.href = "cont-comprobantes.php";
+        }
+
         function respuestaconsulta(estado, pregunta) {
             if (estado == "S") {
                 switch (pregunta) {
-                    case "1": document.getElementById('bt').value = "0";
-                        mypop = window.open('cont-terceros.php', '', ''); break;
-                    case "2": document.form2.oculto.value = 2;
+                    case "1":
+                        document.getElementById('bt').value = "0";
+                        mypop = window.open('cont-terceros.php', '', '');
+                        break;
+                    case "2":
+                        document.form2.oculto.value = 2;
                         document.form2.action = "cont-comprobantes.php";
                         document.form2.submit();
                         break;
-                    case "3": document.form2.elidet.value = "1";
-                        document.form2.submit(); break;
+                    case "3":
+                        document.form2.elidet.value = "1";
+                        document.form2.submit();
+                        break;
                 }
-            }
-            else {
+            } else {
                 switch (pregunta) {
-                    case "1": document.getElementById('bt').value = "0";
+                    case "1":
+                        document.getElementById('bt').value = "0";
                         document.getElementById('tercero').focus();
                         document.getElementById('tercero').select();
                         break;
-                    case "2": break;
-                    case "3": document.form2.elimina.value = ""; break;
+                    case "2":
+                        break;
+                    case "3":
+                        document.form2.elimina.value = "";
+                        break;
                 }
             }
         }
+
         function llamadoesc(e, _opc) {
             tecla = (document.all) ? e.keyCode : e.which;
             if (tecla == 27) {
                 switch (_opc) {
-                    case "1": document.getElementById("bgventanamodal2").style.visibility = "visible";
-                        document.getElementById('ventana2').src = "cuentas-ventana01.php"; break;
-                    case "2": document.getElementById("bgventanamodal2").style.visibility = "visible";
-                        document.getElementById('ventana2').src = "terceros-ventana1.php"; break;
-                    case "3": document.getElementById("bgventanamodal2").style.visibility = "visible";
-                        document.getElementById('ventana2').src = "cc-ventana01.php"; break;
+                    case "1":
+                        document.getElementById("bgventanamodal2").style.visibility = "visible";
+                        document.getElementById('ventana2').src = "cuentas-ventana01.php";
+                        break;
+                    case "2":
+                        document.getElementById("bgventanamodal2").style.visibility = "visible";
+                        document.getElementById('ventana2').src = "terceros-ventana1.php";
+                        break;
+                    case "3":
+                        document.getElementById("bgventanamodal2").style.visibility = "visible";
+                        document.getElementById('ventana2').src = "cc-ventana01.php";
+                        break;
                 }
             }
         }
-        function valtipcom() { document.getElementById('oculto').value = "6"; document.form2.submit(); }
+
+        function valtipcom() {
+            document.getElementById('oculto').value = "6";
+            document.form2.submit();
+        }
 
         function downloadPlantilla() {
             document.form2.action = "cont-formato-comprobante.php";
@@ -167,11 +233,13 @@ date_default_timezone_set("America/Bogota");
 </head>
 
 <body>
-    <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+
     <span id="todastablas2"></span>
     <table>
         <tr>
-            <script>barra_imagenes("cont");</script><?php cuadro_titulos(); ?>
+            <script>
+                barra_imagenes("cont");
+            </script><?php cuadro_titulos(); ?>
         </tr>
         <tr><?php menu_desplegable("cont"); ?></tr>
     </table>
@@ -271,7 +339,7 @@ date_default_timezone_set("America/Bogota");
     }
 
     if (isset($_FILES["excelFile"]) && !empty($_FILES["excelFile"]) && $_FILES['excelFile']['tmp_name'] != "") {
-        
+
         $_POST["dcuentas"] = $_POST["dncuentas"] = $_POST["dterceros"] = $_POST["dccs"] = $_POST["ddetalles"] = $_POST["ddebitos"] = $_POST["dcreditos"] = [];
 
         $tmpfname = $_FILES['excelFile']['tmp_name'];
@@ -281,7 +349,7 @@ date_default_timezone_set("America/Bogota");
         $lastRowFormatos = $hojaDatos->getHighestRow();
         $status = true;
 
-        for ($i=4; $i <= $lastRowFormatos ; $i++) {
+        for ($i = 4; $i <= $lastRowFormatos; $i++) {
             $cuenta = (int) $hojaDatos->getCell("A$i")->getValue(); //Validar si existe
             $tercero = (int) $hojaDatos->getCell("B$i")->getValue(); //Validar si existe
             $centroCostos = str_pad($hojaDatos->getCell("C$i")->getValue(), 2, "0", STR_PAD_LEFT); //Agregar un cero por delante y validar si existe

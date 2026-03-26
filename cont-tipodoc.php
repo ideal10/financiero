@@ -1,15 +1,15 @@
 <?php
-    header("Cache-control: no-cache, no-store, must-revalidate");
-    header("Content-Type: text/html;charset=utf8");
+header("Cache-control: no-cache, no-store, must-revalidate");
+header("Content-Type: text/html;charset=utf8");
 
-    require 'comun.inc';
-    require 'funciones.inc';
+require 'comun.inc';
+require 'funciones.inc';
 
-    $linkbd = conectar_v7();
-    $linkbd->set_charset("utf8");
+$linkbd = conectar_v7();
+$linkbd->set_charset("utf8");
 
-    session_start();
-    date_default_timezone_set("America/Bogota");
+session_start();
+date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
 <html lang="es">
@@ -31,8 +31,7 @@
 
             if ((validacion01.trim() != '') && (validacion02.trim() != '')) {
                 despliegamodalm('visible', '4', 'Esta Seguro de Guardar', '1');
-            }
-            else {
+            } else {
                 despliegamodalm('visible', '2', 'Falta informacion para Crear el Comprobante');
             }
         }
@@ -48,8 +47,7 @@
                     document.getElementById('codigo').focus();
                     document.getElementById('codigo').select();
                 }
-            }
-            else {
+            } else {
                 switch (_tip) {
                     case "1":
                         document.getElementById('ventanam').src = "ventana-mensaje1.php?titulos=" + mensa;
@@ -84,19 +82,22 @@
         }
 
         function valcodigo() {
-            document.form2.oculto.value = "8"; document.form2.submit();
+            document.form2.oculto.value = "8";
+            document.form2.submit();
         }
     </script>
 
 </head>
 
 <body>
-    <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+
     <span id="todastablas2"></span>
 
     <table>
         <tr>
-            <script>barra_imagenes("para");</script><?php cuadro_titulos(); ?>
+            <script>
+                barra_imagenes("para");
+            </script><?php cuadro_titulos(); ?>
         </tr>
 
         <tr>
@@ -197,11 +198,11 @@
                 <td style="width:15%;">
                     <select name="estado" id="estado" style="width:100%;">
                         <option value="S" <?php if ($_POST['estado'] == 'S') {
-                            echo "SELECTED";
-                        } ?>>SI</option>
+                                                echo "SELECTED";
+                                            } ?>>SI</option>
                         <option value="N" <?php if ($_POST['estado'] == 'N') {
-                            echo "SELECTED";
-                        } ?>>NO</option>
+                                                echo "SELECTED";
+                                            } ?>>NO</option>
                     </select>
                 </td>
             </tr>
@@ -233,9 +234,9 @@
                 <td style="width:15%;">
                     <select name="tipomov" id="tipomov" style="width:100%;">
                         <option value="1" <?php if ($_POST['tipomov'] == '1')
-                            echo "SELECTED"; ?>>1 - Entrada </option>
+                                                echo "SELECTED"; ?>>1 - Entrada </option>
                         <option value="2" <?php if ($_POST['tipomov'] == '2')
-                            echo "SELECTED"; ?>>2 - Salida </option>
+                                                echo "SELECTED"; ?>>2 - Salida </option>
                     </select>
                 </td>
             </tr>

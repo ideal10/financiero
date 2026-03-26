@@ -45,8 +45,7 @@ ini_set('max_execution_time', 7200);
 						if (result.isConfirmed) {
 							document.form2.oculto.value = 2;
 							document.form2.submit();
-						}
-						else if (result.isDenied) {
+						} else if (result.isDenied) {
 							Swal.fire({
 								icon: 'info',
 								title: 'No se reflejo la información',
@@ -57,8 +56,7 @@ ini_set('max_execution_time', 7200);
 						}
 					}
 				)
-			}
-			else {
+			} else {
 				Swal.fire({
 					icon: 'error',
 					title: 'Error!',
@@ -69,23 +67,25 @@ ini_set('max_execution_time', 7200);
 				});
 			}
 		}
+
 		function validar(formulario) {
 			document.form2.action = "cont-liquidarnomina-reflejarccpet2022.php";
 			document.form2.submit();
 		}
+
 		function marcar(indice, posicion) {
 			vvigencias = document.getElementsByName('empleados[]');
 			vtabla = document.getElementById('fila' + indice);
 			clase = vtabla.className;
 			if (vvigencias.item(posicion).checked) {
 				vtabla.style.backgroundColor = '#3399bb';
-			}
-			else {
+			} else {
 				e = vvigencias.item(posicion).value;
 				document.getElementById('fila' + e).style.backgroundColor = '#ffffff';
 			}
 			sumarconc();
 		}
+
 		function excell() {
 			document.form2.action = "hum-liquidarnominaexcel.php";
 			document.form2.target = "_BLANK";
@@ -93,6 +93,7 @@ ini_set('max_execution_time', 7200);
 			document.form2.action = "";
 			document.form2.target = "";
 		}
+
 		function pdf() {
 			document.form2.action = "pdfplanillapago.php";
 			document.form2.target = "_BLANK";
@@ -104,24 +105,26 @@ ini_set('max_execution_time', 7200);
 </head>
 
 <body>
-	<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+
 	<span id="todastablas2"></span>
 	<table>
 		<tr>
-			<script>barra_imagenes("cont");</script><?php cuadro_titulos(); ?>
+			<script>
+				barra_imagenes("cont");
+			</script><?php cuadro_titulos(); ?>
 		</tr>
 		<tr><?php menu_desplegable("cont"); ?></tr>
 	</table>
 	<div class="bg-white group-btn p-1"><button type="button"
 			onclick="location.href='cont-liquidarnomina-reflejarccpet.php'"
 			class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
-        	<span><?=$data['botones']['nuevo']['nombre'] != "" ? $data['botones']['nuevo']['nombre'] : "Nuevo"?></span>
+			<span><?= $data['botones']['nuevo']['nombre'] != "" ? $data['botones']['nuevo']['nombre'] : "Nuevo" ?></span>
 			<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
 				<path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"></path>
 			</svg>
 		</button><button type="button" onclick="mypop=window.open('cont-principal.php','','');mypop.focus();"
 			class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
-        	<span><?=$data['botones']['ventana']['nombre'] != "" ? $data['botones']['ventana']['nombre'] : "Nueva ventana"?></span>
+			<span><?= $data['botones']['ventana']['nombre'] != "" ? $data['botones']['ventana']['nombre'] : "Nueva ventana" ?></span>
 			<svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg"
 				viewBox="0 -960 960 960">
 				<path
@@ -131,7 +134,7 @@ ini_set('max_execution_time', 7200);
 		</button><button type="button"
 			onclick="mypop=window.open('/financiero/cont-liquidarnomina-reflejarccpet2022.php','','');mypop.focus();"
 			class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
-	        <span><?=$data['botones']['duplicar_ventana']['nombre'] != "" ? $data['botones']['duplicar_ventana']['nombre'] : "Duplicar ventana"?></span>
+			<span><?= $data['botones']['duplicar_ventana']['nombre'] != "" ? $data['botones']['duplicar_ventana']['nombre'] : "Duplicar ventana" ?></span>
 			<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
 				<path
 					d="M640-160v-360H160v360h480Zm80-200v-80h80v-360H320v200h-80v-200q0-33 23.5-56.5T320-880h480q33 0 56.5 23.5T880-800v360q0 33-23.5 56.5T800-360h-80ZM160-80q-33 0-56.5-23.5T80-160v-360q0-33 23.5-56.5T160-600h480q33 0 56.5 23.5T720-520v360q0 33-23.5 56.5T640-80H160Zm400-603ZM400-340Z">
@@ -147,7 +150,7 @@ ini_set('max_execution_time', 7200);
 			</svg>
 		</button><button type="button" onclick="excell()"
 			class="btn btn-success btn-success-hover d-flex justify-between align-items-center">
-        	<span><?=$data['botones']['excel']['nombre'] != "" ? $data['botones']['excel']['nombre'] : "Exportar Excel"?></span>
+			<span><?= $data['botones']['excel']['nombre'] != "" ? $data['botones']['excel']['nombre'] : "Exportar Excel" ?></span>
 			<svg class="fill-black group-hover:fill-white w-4 h-4" xmlns="http://www.w3.org/2000/svg"
 				viewBox="0 0 384 512"><!--!Font Awesome Free 6.5.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2024 Fonticons, Inc. -->
 				<path
@@ -156,7 +159,7 @@ ini_set('max_execution_time', 7200);
 			</svg>
 		</button><button type="button" onclick="location.href='cont-reflejardocsccpet.php'"
 			class="btn btn-success btn-success-hover d-flex justify-between align-items-center">
-        	<span><?=$data['botones']['atras']['nombre'] != "" ? $data['botones']['atras']['nombre'] : "Atrás"?></span>
+			<span><?= $data['botones']['atras']['nombre'] != "" ? $data['botones']['atras']['nombre'] : "Atrás" ?></span>
 			<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
 				<path
 					d="M760-200v-160q0-50-35-85t-85-35H273l144 144-57 56-240-240 240-240 57 56-144 144h367q83 0 141.5 58.5T840-360v160h-80Z">
@@ -241,52 +244,52 @@ ini_set('max_execution_time', 7200);
 				<td>
 					<select name="causacion" id="causacion" onKeyUp="return tabular(event,this)" style="width: 100%;">
 						<option value="1" <?php if ($_POST['causacion'] == '1')
-							echo "selected" ?>>Si</option>
-							<option value="2" <?php if ($_POST['causacion'] == '2')
-							echo "selected" ?>>No</option>
-						</select>
-					</td>
-					<?php
-						if (!$_POST['oculto']) {
-							$_POST['diast'] = array();
-							$_POST['devengado'] = array();
-							$_POST['empleados'] = array();
-						}
-						$sqlr = "SELECT balimentacion,btransporte,bfsol,alimentacion,transporte,salario,cajas,icbf,sena,esap,iti FROM admfiscales WHERE vigencia = '" . $_POST['vigenomi'] . "'";
-						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
-							$_POST['balim'] = $row[0];
-							$_POST['btrans'] = $row[1];
-							$_POST['bfsol'] = $row[2];
-							$_POST['alim'] = $row[3];
-							$_POST['transp'] = $row[4];
-							$_POST['salmin'] = $row[5];
-							$_POST['cajacomp'] = $row[6];
-							$_POST['icbf'] = $row[7];
-							$_POST['sena'] = $row[8];
-							$_POST['esap'] = $row[9];
-							$_POST['iti'] = $row[10];
-						}
-						$sqlr = "SELECT sueldo,cajacompensacion,icbf,sena,iti,esap,arp,salud_empleador,salud_empleado,pension_empleador,pension_empleado, sub_alimentacion,aux_transporte,prima_navidad FROM humparametrosliquida";
-						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
-							$_POST['psalmin'] = $row[0];
-							$_POST['pcajacomp'] = $row[1];
-							$_POST['picbf'] = $row[2];
-							$_POST['psena'] = $row[3];
-							$_POST['piti'] = $row[4];
-							$_POST['pesap'] = $row[5];
-							$_POST['parp'] = $row[6];
-							$_POST['psalud_empleador'] = $row[7];
-							$_POST['psalud_empleado'] = $row[8];
-							$_POST['ppension_empleador'] = $row[9];
-							$_POST['ppension_empleado'] = $row[10];
-							$_POST['palim'] = $row[11];
-							$_POST['ptransp'] = $row[12];
-							$_POST['pbfsol'] = $_POST['ppension_empleado'];
-							$_POST['tprimanav'] = $row[13];
-						}
-						?>
+												echo "selected" ?>>Si</option>
+						<option value="2" <?php if ($_POST['causacion'] == '2')
+												echo "selected" ?>>No</option>
+					</select>
+				</td>
+				<?php
+				if (!$_POST['oculto']) {
+					$_POST['diast'] = array();
+					$_POST['devengado'] = array();
+					$_POST['empleados'] = array();
+				}
+				$sqlr = "SELECT balimentacion,btransporte,bfsol,alimentacion,transporte,salario,cajas,icbf,sena,esap,iti FROM admfiscales WHERE vigencia = '" . $_POST['vigenomi'] . "'";
+				$resp = mysqli_query($linkbd, $sqlr);
+				while ($row = mysqli_fetch_row($resp)) {
+					$_POST['balim'] = $row[0];
+					$_POST['btrans'] = $row[1];
+					$_POST['bfsol'] = $row[2];
+					$_POST['alim'] = $row[3];
+					$_POST['transp'] = $row[4];
+					$_POST['salmin'] = $row[5];
+					$_POST['cajacomp'] = $row[6];
+					$_POST['icbf'] = $row[7];
+					$_POST['sena'] = $row[8];
+					$_POST['esap'] = $row[9];
+					$_POST['iti'] = $row[10];
+				}
+				$sqlr = "SELECT sueldo,cajacompensacion,icbf,sena,iti,esap,arp,salud_empleador,salud_empleado,pension_empleador,pension_empleado, sub_alimentacion,aux_transporte,prima_navidad FROM humparametrosliquida";
+				$resp = mysqli_query($linkbd, $sqlr);
+				while ($row = mysqli_fetch_row($resp)) {
+					$_POST['psalmin'] = $row[0];
+					$_POST['pcajacomp'] = $row[1];
+					$_POST['picbf'] = $row[2];
+					$_POST['psena'] = $row[3];
+					$_POST['piti'] = $row[4];
+					$_POST['pesap'] = $row[5];
+					$_POST['parp'] = $row[6];
+					$_POST['psalud_empleador'] = $row[7];
+					$_POST['psalud_empleado'] = $row[8];
+					$_POST['ppension_empleador'] = $row[9];
+					$_POST['ppension_empleado'] = $row[10];
+					$_POST['palim'] = $row[11];
+					$_POST['ptransp'] = $row[12];
+					$_POST['pbfsol'] = $_POST['ppension_empleado'];
+					$_POST['tprimanav'] = $row[13];
+				}
+				?>
 				<input type="hidden" id="cajacomp" name="cajacomp" value="<?php echo $_POST['cajacomp'] ?>" />
 				<input type="hidden" id="icbf" name="icbf" value="<?php echo $_POST['icbf'] ?>" />
 				<input type="hidden" id="sena" name="sena" value="<?php echo $_POST['sena'] ?>" />
@@ -324,8 +327,8 @@ ini_set('max_execution_time', 7200);
 				<td>
 					<select name="cc" onChange="validar()" onKeyUp="return tabular(event,this)" style="width: 100%;">
 						<option value='' <?php if ($_POST['cc'] == '')
-							echo "SELECTED" ?>>Todos</option>
-							<?php
+												echo "SELECTED" ?>>Todos</option>
+						<?php
 						$sqlr = "SELECT * FROM centrocosto WHERE estado='S'";
 						$res = mysqli_query($linkbd, $sqlr);
 						while ($row = mysqli_fetch_row($res)) {
@@ -1550,7 +1553,6 @@ ini_set('max_execution_time', 7200);
 								});
 							</script>";
 				}
-
 			} else {
 				echo "
 					<script>

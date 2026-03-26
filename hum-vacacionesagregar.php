@@ -1,440 +1,468 @@
 <?php
-	header("Cache-control: no-cache, no-store, must-revalidate");
-	header("Content-Type: text/html;charset=utf8");
-	require "comun.inc";
-	require "funciones.inc";
-	require "conversor.php";
-	sesion();
-	$linkbd = conectar_v7();
-	$linkbd -> set_charset("utf8");
-	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
-	date_default_timezone_set("America/Bogota");
+header("Cache-control: no-cache, no-store, must-revalidate");
+header("Content-Type: text/html;charset=utf8");
+require "comun.inc";
+require "funciones.inc";
+require "conversor.php";
+sesion();
+$linkbd = conectar_v7();
+$linkbd->set_charset("utf8");
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
+date_default_timezone_set("America/Bogota");
 ?>
-<!DOCTYPE >
+<!DOCTYPE>
 <html lang="es">
-	<head>
-		<meta charset="utf-8">
-		<meta http-equiv="X-UA-Compatible" content="ie=edge"/>
-		<title>:: IDEAL 10 - Gesti&oacute;n humana</title>
-		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
-		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
-		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
-		<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
-		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
-		<script>
-			function guardar()
-			{
-				if(document.form2.totalinca.value > 0)
-				{
-					if (document.form2.tercero.value != '' && document.form2.periodo.value != '')
-					{
-						despliegamodalm('visible','4','Esta seguro de guardar','1');
-					}
-					else{despliegamodalm('visible','2','Faltan datos para completar las vacaciones');}
+
+<head>
+	<meta charset="utf-8">
+	<meta http-equiv="X-UA-Compatible" content="ie=edge" />
+	<title>:: IDEAL 10 - Gesti&oacute;n humana</title>
+	<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css">
+	<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css">
+	<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css">
+	<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
+	<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
+	<script>
+		function guardar() {
+			if (document.form2.totalinca.value > 0) {
+				if (document.form2.tercero.value != '' && document.form2.periodo.value != '') {
+					despliegamodalm('visible', '4', 'Esta seguro de guardar', '1');
+				} else {
+					despliegamodalm('visible', '2', 'Faltan datos para completar las vacaciones');
 				}
-				else{despliegamodalm('visible','2','Falta asignar detalles a las vacaciones');}
+			} else {
+				despliegamodalm('visible', '2', 'Falta asignar detalles a las vacaciones');
 			}
-			function validar(formulario){document.form2.submit();}
-			function buscater(e)
-			{
-				if (document.form2.tercero.value != "")
-				{
- 					document.form2.bt.value = '1';
- 					document.form2.submit();
- 				}
- 			}
-			function despliegamodalm(_valor,_tip,mensa,pregunta)
-			{
-				document.getElementById("bgventanamodalm").style.visibility=_valor;
-				if(_valor=="hidden"){document.getElementById('ventanam').src="";}
-				else
-				{
-					switch(_tip)
-					{
-						case "1":
-							document.getElementById('ventanam').src = "ventana-mensaje1.php?titulos=" + mensa;break;
-						case "2":
-							document.getElementById('ventanam').src = "ventana-mensaje3.php?titulos=" + mensa;break;
-						case "3":
-							document.getElementById('ventanam').src = "ventana-mensaje2.php?titulos=" + mensa;break;
-						case "4":
-							document.getElementById('ventanam').src = "ventana-consulta1.php?titulos=" + mensa + "&idresp=" + pregunta;break;
-					}
-				}
-			}
-			function funcionmensaje()
-			{
-				var numid = document.getElementById('idcomp').value;
-				document.location.href = "hum-vacacioneseditar.php?idvaca=" + numid;
-			}
-			function respuestaconsulta(pregunta)
-			{
-				switch(pregunta)
-				{
-					case "1":
-						document.form2.oculto.value = "2";
-						document.form2.submit();
-						break;
-					case "2": 
-						document.form2.oculto.value = "3";
-						document.form2.submit();
-						break;
-				}
-			}
-			function despliegamodal2(_valor,_num)
-			{
-				document.getElementById("bgventanamodal2").style.visibility = _valor;
-				if(_valor == "hidden"){document.getElementById('ventana2').src = "";}
-				else
-				{
-					document.getElementById('ventana2').src = "ventanacargafuncionariosretenciones.php?objeto=tercero";
-				}
-			}
-			function fagregar()
-			{
-				if(document.form2.vigenciat.value != "")
-				{
-					if(document.form2.periodo.value != "-1")
-					{
-						if(document.form2.diasperiodo.value != "")
-						{
-							if(document.form2.salbas.value != "")
-							{
-								document.form2.oculto.value = "4";
-								document.form2.submit();
-							}
-							else{despliegamodalm('visible','2','Falta un funcionario con cargo asignado');}
-						}
-						else{despliegamodalm('visible','2','Falta asignar días de vacaciones');}
-					}
-					else{despliegamodalm('visible','2','Falta asignar el mes');}
-				}
-				else{despliegamodalm('visible','2','Falta activar la vigencia actual');}
-			}
-			function eliminar(variable)
-			{
-				document.getElementById('elimina').value = variable;
-				despliegamodalm('visible','4','Esta seguro de eliminar','2');
-			}
-			function cambiocheck(id)
-			{
-				switch(id)
-				{
-					case '1':
-						if(document.getElementById('idswibc').value == 'S'){document.getElementById('idswibc').value = 'N';}
-						else {document.getElementById('idswibc').value = 'S';}
-						break;
-					case '2':
-						if(document.getElementById('idswarl').value == 'S'){document.getElementById('idswarl').value = 'N';}
-						else {document.getElementById('idswarl').value = 'S';}
-						break;
-					case '3':
-						if(document.getElementById('idswparafiscal').value == 'S'){document.getElementById('idswparafiscal').value = 'N';}
-						else {document.getElementById('idswparafiscal').value = 'S';}
-				}
+		}
+
+		function validar(formulario) {
+			document.form2.submit();
+		}
+
+		function buscater(e) {
+			if (document.form2.tercero.value != "") {
+				document.form2.bt.value = '1';
 				document.form2.submit();
 			}
-		</script>
-		<?php titlepag();?>
-	</head>
-	<body>
-		<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
-		<span id="todastablas2"></span>
-		<table>
-			<tr><script>barra_imagenes("hum");</script><?php cuadro_titulos();?></tr>
-			<tr><?php menu_desplegable("hum");?></tr>
-			<tr>
-				<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='hum-vacacionesagregar.php'" class="mgbt"><img src="imagenes/guarda.png" title="Guardar" onClick="guardar()" class="mgbt"><img src="imagenes/busca.png" title="Buscar" onClick="location.href='hum-vacacionesagregarbuscar.php'" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana" onClick="mypop=window.open('hum-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a" onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src='imagenes/iratras.png' title="Atr&aacute;s" onClick="location.href='hum-vacacionesagregarbuscar.php'" class="mgbt"></td>
-			</tr>
-		</table>
-		<div id="bgventanamodalm" class="bgventanamodalm">
-			<div id="ventanamodalm" class="ventanamodalm">
-				<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"> 
-				</IFRAME>
-			</div>
-		</div>
-		<form name="form2" method="post" action="">
-			<?php
-				$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
-				if($_POST['oculto']=='')
-				{
-					$consec = selconsecutivo('hum_vacaciones','num_vaca');
-	 				$_POST['idcomp'] = $consec;
-					$_POST['fecha'] = date("d/m/Y");
-					$_POST['vigenciat'] = $vigusu;
-					$sqlr = "SELECT salario FROM admfiscales WHERE vigencia = '$vigusu'";
-					$resp = mysqli_query($linkbd,$sqlr);
-					while ($row =mysqli_fetch_row($resp)){$_POST['salmin'] = $row[0];}
-					$_POST['swibc'] = 'S';
-					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/",$_POST['fecha'],$fecha1);
-					$_POST['vigenciat'] = $fecha1[3];
+		}
+
+		function despliegamodalm(_valor, _tip, mensa, pregunta) {
+			document.getElementById("bgventanamodalm").style.visibility = _valor;
+			if (_valor == "hidden") {
+				document.getElementById('ventanam').src = "";
+			} else {
+				switch (_tip) {
+					case "1":
+						document.getElementById('ventanam').src = "ventana-mensaje1.php?titulos=" + mensa;
+						break;
+					case "2":
+						document.getElementById('ventanam').src = "ventana-mensaje3.php?titulos=" + mensa;
+						break;
+					case "3":
+						document.getElementById('ventanam').src = "ventana-mensaje2.php?titulos=" + mensa;
+						break;
+					case "4":
+						document.getElementById('ventanam').src = "ventana-consulta1.php?titulos=" + mensa + "&idresp=" + pregunta;
+						break;
 				}
-				if($_POST['bt'] == '1')
-				{
-					$nresul = buscatercero($_POST['tercero']);
-					if($nresul != '')
-					{
-						$_POST['ntercero'] = $nresul;
-						$sqlr = "
+			}
+		}
+
+		function funcionmensaje() {
+			var numid = document.getElementById('idcomp').value;
+			document.location.href = "hum-vacacioneseditar.php?idvaca=" + numid;
+		}
+
+		function respuestaconsulta(pregunta) {
+			switch (pregunta) {
+				case "1":
+					document.form2.oculto.value = "2";
+					document.form2.submit();
+					break;
+				case "2":
+					document.form2.oculto.value = "3";
+					document.form2.submit();
+					break;
+			}
+		}
+
+		function despliegamodal2(_valor, _num) {
+			document.getElementById("bgventanamodal2").style.visibility = _valor;
+			if (_valor == "hidden") {
+				document.getElementById('ventana2').src = "";
+			} else {
+				document.getElementById('ventana2').src = "ventanacargafuncionariosretenciones.php?objeto=tercero";
+			}
+		}
+
+		function fagregar() {
+			if (document.form2.vigenciat.value != "") {
+				if (document.form2.periodo.value != "-1") {
+					if (document.form2.diasperiodo.value != "") {
+						if (document.form2.salbas.value != "") {
+							document.form2.oculto.value = "4";
+							document.form2.submit();
+						} else {
+							despliegamodalm('visible', '2', 'Falta un funcionario con cargo asignado');
+						}
+					} else {
+						despliegamodalm('visible', '2', 'Falta asignar días de vacaciones');
+					}
+				} else {
+					despliegamodalm('visible', '2', 'Falta asignar el mes');
+				}
+			} else {
+				despliegamodalm('visible', '2', 'Falta activar la vigencia actual');
+			}
+		}
+
+		function eliminar(variable) {
+			document.getElementById('elimina').value = variable;
+			despliegamodalm('visible', '4', 'Esta seguro de eliminar', '2');
+		}
+
+		function cambiocheck(id) {
+			switch (id) {
+				case '1':
+					if (document.getElementById('idswibc').value == 'S') {
+						document.getElementById('idswibc').value = 'N';
+					} else {
+						document.getElementById('idswibc').value = 'S';
+					}
+					break;
+				case '2':
+					if (document.getElementById('idswarl').value == 'S') {
+						document.getElementById('idswarl').value = 'N';
+					} else {
+						document.getElementById('idswarl').value = 'S';
+					}
+					break;
+				case '3':
+					if (document.getElementById('idswparafiscal').value == 'S') {
+						document.getElementById('idswparafiscal').value = 'N';
+					} else {
+						document.getElementById('idswparafiscal').value = 'S';
+					}
+			}
+			document.form2.submit();
+		}
+	</script>
+	<?php titlepag(); ?>
+</head>
+
+<body>
+
+	<span id="todastablas2"></span>
+	<table>
+		<tr>
+			<script>
+				barra_imagenes("hum");
+			</script><?php cuadro_titulos(); ?>
+		</tr>
+		<tr><?php menu_desplegable("hum"); ?></tr>
+		<tr>
+			<td colspan="3" class="cinta"><img src="imagenes/add.png" title="Nuevo" onClick="location.href='hum-vacacionesagregar.php'" class="mgbt"><img src="imagenes/guarda.png" title="Guardar" onClick="guardar()" class="mgbt"><img src="imagenes/busca.png" title="Buscar" onClick="location.href='hum-vacacionesagregarbuscar.php'" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana" onClick="mypop=window.open('hum-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a" onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src='imagenes/iratras.png' title="Atr&aacute;s" onClick="location.href='hum-vacacionesagregarbuscar.php'" class="mgbt"></td>
+		</tr>
+	</table>
+	<div id="bgventanamodalm" class="bgventanamodalm">
+		<div id="ventanamodalm" class="ventanamodalm">
+			<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;">
+			</IFRAME>
+		</div>
+	</div>
+	<form name="form2" method="post" action="">
+		<?php
+		$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
+		if ($_POST['oculto'] == '') {
+			$consec = selconsecutivo('hum_vacaciones', 'num_vaca');
+			$_POST['idcomp'] = $consec;
+			$_POST['fecha'] = date("d/m/Y");
+			$_POST['vigenciat'] = $vigusu;
+			$sqlr = "SELECT salario FROM admfiscales WHERE vigencia = '$vigusu'";
+			$resp = mysqli_query($linkbd, $sqlr);
+			while ($row = mysqli_fetch_row($resp)) {
+				$_POST['salmin'] = $row[0];
+			}
+			$_POST['swibc'] = 'S';
+			preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fecha1);
+			$_POST['vigenciat'] = $fecha1[3];
+		}
+		if ($_POST['bt'] == '1') {
+			$nresul = buscatercero($_POST['tercero']);
+			if ($nresul != '') {
+				$_POST['ntercero'] = $nresul;
+				$sqlr = "
 						SELECT codfun, GROUP_CONCAT(descripcion ORDER BY CONVERT(valor, SIGNED INTEGER) SEPARATOR '<->')
 						FROM hum_funcionarios
-						WHERE (item = 'VALESCALA') AND codfun=(SELECT codfun FROM hum_funcionarios WHERE descripcion='".$_POST['tercero']."' AND estado='S') AND estado='S'
+						WHERE (item = 'VALESCALA') AND codfun=(SELECT codfun FROM hum_funcionarios WHERE descripcion='" . $_POST['tercero'] . "' AND estado='S') AND estado='S'
 						GROUP BY codfun";
-						$resp2 = mysqli_query($linkbd,$sqlr);
-						$row2 =mysqli_fetch_row($resp2);
-						$_POST['salbas'] = $row2[1];
-						$_POST['codfun'] = $row2[0];
-					}
-					else {$_POST['ntercero'] = "";}
+				$resp2 = mysqli_query($linkbd, $sqlr);
+				$row2 = mysqli_fetch_row($resp2);
+				$_POST['salbas'] = $row2[1];
+				$_POST['codfun'] = $row2[0];
+			} else {
+				$_POST['ntercero'] = "";
+			}
+		}
+		$pf[] = array();
+		$pfcp = array();
+		if ($_POST['vactodos'] == 1) {
+			$checkt = " checked";
+		} else {
+			$checkt = " ";
+		}
+		?>
+		<table class="inicio ancho">
+			<tr>
+				<td class="titulos" colspan="7">:: Asignar Vacaciones</td>
+				<td class="cerrar" style="width:7%" onClick="location.href='hum-principal.php'">Cerrar</td>
+			</tr>
+			<tr>
+				<td class="saludo1" style="width:3.5cm;">No Vacaciones:</td>
+				<td style="width:12%"><input name="idcomp" id="idcomp" type="text" value="<?php echo $_POST['idcomp'] ?>" style="width:98%;" readonly></td>
+				<td class="saludo1" style="width:4cm;">Fecha Registro:</td>
+				<td style="width:12%"><input type="text" name="fecha" value="<?php echo $_POST['fecha'] ?>" style="width:98%;" readonly></td>
+				<td class="saludo1" style="width:3.5cm;">Vigencia:</td>
+				<td style="width:14%"><input type="text" name="vigenciat" id="vigenciat" value="<?php echo $_POST['vigenciat']; ?>" style="width:100%;" readonly></td>
+				<td rowspan="6" colspan="2" style="background:url(imagenes/vacaciones2.png); background-repeat:no-repeat; background-position:center; background-size: 60% 100%;"></td>
+			</tr>
+			<tr>
+				<td class="saludo1">Funcionario:</td>
+				<td><input type="text" id="tercero" name="tercero" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['tercero'] ?>" onChange="buscater(event)" style="width:100%;" class="colordobleclik" autocomplete="off" onDblClick="despliegamodal2('visible');"></td>
+				<td colspan="4"><input type="text" name="ntercero" id="ntercero" value="<?php echo $_POST['ntercero'] ?>" style="width: 100%;" readonly></td>
+				<input type="hidden" name="bt" id="bt" value="0" />
+			</tr>
+			<tr>
+				<td class="saludo1">No. Resoluci&oacute;n:</td>
+				<td><input type="text" name="incaeps" id="incaeps" value="<?php echo $_POST['incaeps'] ?>" style="width:98%;" /></td>
+				<td class="saludo1">Fecha Inicial:</td>
+				<td><input type="text" name="fechai" value="<?php echo $_POST['fechai'] ?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:100%;" class="colordobleclik" onDblClick="displayCalendarFor('fc_1198971545');" autocomplete="off" onChange=""></td>
+				<td class="saludo1">Fecha Final:</td>
+				<td><input type="text" name="fechaf" value="<?php echo $_POST['fechaf'] ?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" id="fc_1198971546" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:100%;" class="colordobleclik" onDblClick="displayCalendarFor('fc_1198971546');" autocomplete="off" onChange=""></td>
+			</tr>
+			<tr>
+				<td class="saludo1">Salario Basico:</td>
+				<td><input type="text" name="salbas" value="<?php echo $_POST['salbas'] ?>" style="width:100%;"></td>
+				<td class="saludo1">Mes:</td>
+				<td>
+					<select name="periodo" id="periodo" style="width:98%;">
+						<option value="-1">Seleccione ....</option>
+						<?php
+						$sqlr = "SELECT * FROM meses WHERE estado='S' ";
+						$resp = mysqli_query($linkbd, $sqlr);
+						while ($row = mysqli_fetch_row($resp)) {
+							if ($row[0] == $_POST['periodo']) {
+								echo "<option value='$row[0]' SELECTED>$row[1]</option>";
+								$_POST['periodonom'] = $row[1];
+								$_POST['periodonom'] = $row[2];
+							} else {
+								echo "<option value='$row[0]'>$row[1]</option>";
+							}
+						}
+						?>
+					</select>
+				</td>
+				<td class="saludo1">Dias Vacaciones:</td>
+				<td><input type="text" name="diasperiodo" id="diasperiodo" value="<?php echo $_POST['diasperiodo'] ?>" style="width:98%;" /></td>
+			</tr>
+			<tr>
+				<td class="saludo1">Pagar EPS y AFP:</td>
+				<td style="width:7%">
+					<div class="swsino">
+						<input type="checkbox" name="swibc" class="swsino-checkbox" id="idswibc" value="<?php echo $_POST['swibc']; ?>" <?php if ($_POST['swibc'] == 'S') {
+																																			echo "checked";
+																																		} ?> onChange="cambiocheck('1');" />
+						<label class="swsino-label" for="idswibc">
+							<span class="swsino-inner"></span>
+							<span class="swsino-switch"></span>
+						</label>
+					</div>
+				</td>
+				<td class="saludo1">Pagar ARL:</td>
+				<td style="width:7%">
+					<div class="swsino">
+						<input type="checkbox" name="swarl" class="swsino-checkbox" id="idswarl" value="<?php echo $_POST['swarl']; ?>" <?php if ($_POST['swarl'] == 'S') {
+																																			echo "checked";
+																																		} ?> onChange="cambiocheck('2');" />
+						<label class="swsino-label" for="idswarl">
+							<span class="swsino-inner"></span>
+							<span class="swsino-switch"></span>
+						</label>
+					</div>
+				</td>
+				<td class="saludo1">Pagar Parafiscales:</td>
+				<td style="width:7%">
+					<div class="swsino">
+						<input type="checkbox" name="swparafiscal" class="swsino-checkbox" id="idswparafiscal" value="<?php echo $_POST['swparafiscal']; ?>" <?php if ($_POST['swparafiscal'] == 'S') {
+																																								echo "checked";
+																																							} ?> onChange="cambiocheck('3');" />
+						<label class="swsino-label" for="idswparafiscal">
+							<span class="swsino-inner"></span>
+							<span class="swsino-switch"></span>
+						</label>
+					</div>
+				</td>
+			</tr>
+			<tr>
+				<td style="height:35px;"><em class="botonflechaverde" onClick="fagregar();">Agragar</em></td>
+			</tr>
+		</table>
+		<input type="hidden" name="codfun" id="codfun" value="<?php echo $_POST['codfun'] ?>">
+		<input type="hidden" name="oculto" id="oculto" value="1">
+		<input type="hidden" name="salmin" id="salmin" value="<?php echo $_POST['salmin'] ?>">
+		<div class="subpantalla" style="height:38%; width:99.5%;overflow-x:hidden">
+			<table class="inicio" width="99%">
+				<tr>
+					<td class="titulos" colspan="9">Detalles Vacaciones</td>
+				</tr>
+				<tr>
+					<td class="titulos2" style="width:6%">Item</td>
+					<td class="titulos2">Vigencia</td>
+					<td class="titulos2">Mes</td>
+					<td class="titulos2">Dias</td>
+					<td class="titulos2">Valor Dia</td>
+					<td class="titulos2">Valor Total</td>
+					<td class="titulos2" style="width:8%">Eliminar</td>
+				</tr>
+				<?php
+				if ($_POST['oculto'] == '3') {
+					$posi = $_POST['elimina'];
+					unset($_POST['viginca'][$posi]);
+					unset($_POST['mesinca'][$posi]);
+					unset($_POST['diasinca'][$posi]);
+					unset($_POST['valordiainca'][$posi]);
+					unset($_POST['valorinca'][$posi]);
+					$_POST['viginca'] = array_values($_POST['viginca']);
+					$_POST['mesinca'] = array_values($_POST['mesinca']);
+					$_POST['diasinca'] = array_values($_POST['diasinca']);
+					$_POST['valordiainca'] = array_values($_POST['valordiainca']);
+					$_POST['valorinca'] = array_values($_POST['valorinca']);
+					$_POST['elimina'] = '';
 				}
-				$pf[] = array();
-				$pfcp = array();
-				if($_POST['vactodos'] == 1){$checkt = " checked";}
-				else {$checkt=" ";}
-			?>
-			<table class="inicio ancho">
-				<tr>
-					<td class="titulos" colspan="7">:: Asignar Vacaciones</td>
-					<td class="cerrar" style="width:7%" onClick="location.href='hum-principal.php'">Cerrar</td>
-				</tr>
-				<tr> 
-					<td class="saludo1" style="width:3.5cm;">No Vacaciones:</td>
-					<td style="width:12%"><input name="idcomp" id="idcomp" type="text" value="<?php echo $_POST['idcomp']?>" style="width:98%;" readonly></td>
-					<td class="saludo1" style="width:4cm;">Fecha Registro:</td>
-					<td style="width:12%"><input type="text" name="fecha" value="<?php echo $_POST['fecha']?>" style="width:98%;" readonly></td>
-					<td class="saludo1" style="width:3.5cm;">Vigencia:</td>
-					<td style="width:14%"><input type="text" name="vigenciat" id="vigenciat" value="<?php echo $_POST['vigenciat'];?>" style="width:100%;" readonly></td>
-					<td rowspan="6" colspan="2" style="background:url(imagenes/vacaciones2.png); background-repeat:no-repeat; background-position:center; background-size: 60% 100%;" ></td>
-				</tr>
-				<tr>
-					<td class="saludo1">Funcionario:</td>
-					<td><input type="text" id="tercero" name="tercero" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['tercero']?>" onChange="buscater(event)" style="width:100%;" class="colordobleclik" autocomplete="off" onDblClick="despliegamodal2('visible');"></td>
-					<td colspan="4"><input type="text" name="ntercero" id="ntercero" value="<?php echo $_POST['ntercero']?>" style="width: 100%;"readonly></td> 
-					<input type="hidden" name="bt" id="bt" value="0"/>
-				</tr>
-				<tr>
-					<td class="saludo1">No. Resoluci&oacute;n:</td>
-					<td><input type="text" name="incaeps" id="incaeps" value="<?php echo $_POST['incaeps']?>" style="width:98%;"/></td>
-					<td class="saludo1">Fecha Inicial:</td>
-					<td><input type="text" name="fechai" value="<?php echo $_POST['fechai']?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY" style="width:100%;" class="colordobleclik" onDblClick="displayCalendarFor('fc_1198971545');" autocomplete="off" onChange=""></td>
-					<td class="saludo1">Fecha Final:</td>
-					<td><input type="text" name="fechaf" value="<?php echo $_POST['fechaf']?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)"  id="fc_1198971546" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY"  style="width:100%;" class="colordobleclik" onDblClick="displayCalendarFor('fc_1198971546');" autocomplete="off" onChange=""></td>
-				</tr>
-				<tr>
-					<td class="saludo1">Salario Basico:</td>
-					<td><input type="text" name="salbas" value="<?php echo $_POST['salbas']?>" style="width:100%;"></td>
-					<td class="saludo1">Mes:</td>
-					<td>
-						<select name="periodo" id="periodo" style="width:98%;">
-							<option value="-1">Seleccione ....</option>
-							<?php
-								$sqlr="SELECT * FROM meses WHERE estado='S' ";
-								$resp = mysqli_query($linkbd,$sqlr);
-								while ($row =mysqli_fetch_row($resp))
-								{
-									if($row[0] == $_POST['periodo'])
-									{
-										echo "<option value='$row[0]' SELECTED>$row[1]</option>";
-										$_POST['periodonom'] = $row[1];
-										$_POST['periodonom']= $row[2];
-									}
-									else {echo "<option value='$row[0]'>$row[1]</option>";}
-								}
-							?>
-						</select>
-					</td>
-					<td class="saludo1">Dias Vacaciones:</td>
-					<td><input type="text" name="diasperiodo" id="diasperiodo" value="<?php echo $_POST['diasperiodo']?>" style="width:98%;" /></td>
-				</tr>
-				<tr>
-					<td class="saludo1" >Pagar EPS y AFP:</td>
-					<td style="width:7%">
-						<div class="swsino">
-							<input type="checkbox" name="swibc" class="swsino-checkbox" id="idswibc" value="<?php echo $_POST['swibc'];?>" <?php if($_POST['swibc'] == 'S'){echo "checked";}?> onChange="cambiocheck('1');"/>
-							<label class="swsino-label" for="idswibc">
-								<span class="swsino-inner"></span>
-								<span class="swsino-switch"></span>
-							</label>
-						</div>
-					</td>
-					<td class="saludo1" >Pagar ARL:</td>
-					<td style="width:7%">
-						<div class="swsino">
-							<input type="checkbox" name="swarl" class="swsino-checkbox" id="idswarl" value="<?php echo $_POST['swarl'];?>" <?php if($_POST['swarl']=='S'){echo "checked";}?> onChange="cambiocheck('2');"/>
-							<label class="swsino-label" for="idswarl">
-								<span class="swsino-inner"></span>
-								<span class="swsino-switch"></span>
-							</label>
-						</div>
-					</td>
-					<td class="saludo1" >Pagar Parafiscales:</td>
-					<td style="width:7%">
-						<div class="swsino">
-							<input type="checkbox" name="swparafiscal" class="swsino-checkbox" id="idswparafiscal" value="<?php echo $_POST['swparafiscal'];?>" <?php if($_POST['swparafiscal']=='S'){echo "checked";}?> onChange="cambiocheck('3');"/>
-							<label class="swsino-label" for="idswparafiscal">
-								<span class="swsino-inner"></span>
-								<span class="swsino-switch"></span>
-							</label>
-						</div>
-					</td>
-				</tr>
-				<tr>
-					<td style="height:35px;"><em class="botonflechaverde" onClick="fagregar();">Agragar</em></td>
-				</tr>
-			</table>
-			<input type="hidden" name="codfun" id="codfun" value="<?php echo $_POST['codfun']?>">
-			<input type="hidden" name="oculto" id="oculto" value="1">
-			<input type="hidden" name="salmin" id="salmin" value="<?php echo $_POST['salmin']?>">
-			<div class="subpantalla" style="height:38%; width:99.5%;overflow-x:hidden"> 
-				<table class="inicio" width="99%">
-					<tr><td class="titulos" colspan="9">Detalles Vacaciones</td></tr>
-					<tr>
-						<td class="titulos2" style="width:6%">Item</td>
-						<td class="titulos2">Vigencia</td>
-						<td class="titulos2">Mes</td>
-						<td class="titulos2">Dias</td>
-						<td class="titulos2">Valor Dia</td>
-						<td class="titulos2">Valor Total</td>
-						<td class="titulos2" style="width:8%">Eliminar</td>
-					</tr>
-					<?php
-						if ($_POST['oculto'] == '3')
-						{
-							$posi=$_POST['elimina'];
-							unset($_POST['viginca'][$posi]);
-							unset($_POST['mesinca'][$posi]);
-							unset($_POST['diasinca'][$posi]);
-							unset($_POST['valordiainca'][$posi]);
-							unset($_POST['valorinca'][$posi]);
-							$_POST['viginca']= array_values($_POST['viginca']);
-							$_POST['mesinca']= array_values($_POST['mesinca']);
-							$_POST['diasinca']= array_values($_POST['diasinca']);
-							$_POST['valordiainca']= array_values($_POST['valordiainca']);
-							$_POST['valorinca'] = array_values($_POST['valorinca']);
-							$_POST['elimina'] = '';
-						}
-						if ($_POST['oculto'] == '4')
-						{
-									$totaldias = $_POST['diasperiodo'];
-									$saldia = $_POST['salbas'] / 30;
-									$saldo1 = $saldia * $totaldias;
-									$_POST['viginca'][] = $_POST['vigenciat'];
-									$_POST['mesinca'][] = $_POST['periodo'];
-									$_POST['diasinca'][] = $totaldias;
-									$_POST['valordiainca'][] = $saldia;
-									$_POST['valorinca'][] = $saldo1;
-						}
-					?>
-					<input type='hidden' name='elimina' id='elimina'/>
-					<?php
-						$co="saludo1a";
-						$co2="saludo2";
-						$sumtotal=0;
-						$_POST['totalinca'] = count($_POST['valorinca']);
-						$_POST['mestemp'] = "";
-						$_POST['mesletras'] = "";
-						$_POST['totaldiasinca'] = 0;
-						for ($x=0; $x<$_POST['totalinca']; $x++)
-						{
-							echo "
-							<input type='hidden' name='mesinca[]' value='".$_POST['mesinca'][$x]."'/>
-							<input type='hidden' name='diasinca[]' value='".$_POST['diasinca'][$x]."'/>
-							<input type='hidden' name='valordiainca[]' value='".$_POST['valordiainca'][$x]."'/>
-							<input type='hidden' name='valorinca[]' value='".$_POST['valorinca'][$x]."'/>
+				if ($_POST['oculto'] == '4') {
+					$totaldias = $_POST['diasperiodo'];
+					$saldia = $_POST['salbas'] / 30;
+					$saldo1 = $saldia * $totaldias;
+					$_POST['viginca'][] = $_POST['vigenciat'];
+					$_POST['mesinca'][] = $_POST['periodo'];
+					$_POST['diasinca'][] = $totaldias;
+					$_POST['valordiainca'][] = $saldia;
+					$_POST['valorinca'][] = $saldo1;
+				}
+				?>
+				<input type='hidden' name='elimina' id='elimina' />
+				<?php
+				$co = "saludo1a";
+				$co2 = "saludo2";
+				$sumtotal = 0;
+				$_POST['totalinca'] = count($_POST['valorinca']);
+				$_POST['mestemp'] = "";
+				$_POST['mesletras'] = "";
+				$_POST['totaldiasinca'] = 0;
+				for ($x = 0; $x < $_POST['totalinca']; $x++) {
+					echo "
+							<input type='hidden' name='mesinca[]' value='" . $_POST['mesinca'][$x] . "'/>
+							<input type='hidden' name='diasinca[]' value='" . $_POST['diasinca'][$x] . "'/>
+							<input type='hidden' name='valordiainca[]' value='" . $_POST['valordiainca'][$x] . "'/>
+							<input type='hidden' name='valorinca[]' value='" . $_POST['valorinca'][$x] . "'/>
 							<tr class='$co'>
-								<td style='text-align:right;'>".($x+1)."&nbsp;</td>
-								<td style='text-align:right;'><input type='text' name='viginca[]' value='".$_POST['viginca'][$x]."' style='text-align:right; width:100%' class='inpnovisibles'/></td>
-								<td style='text-align:right;'>".$_POST['mesinca'][$x]."&nbsp;</td>
-								<td style='text-align:right;'>".$_POST['diasinca'][$x]."&nbsp;</td>
-								<td style='text-align:right;'>$ ".number_format($_POST['valordiainca'][$x],0)."&nbsp;</td>
-								<td style='text-align:right;'>$ ".number_format($_POST['valorinca'][$x],0)."&nbsp;</td>
+								<td style='text-align:right;'>" . ($x + 1) . "&nbsp;</td>
+								<td style='text-align:right;'><input type='text' name='viginca[]' value='" . $_POST['viginca'][$x] . "' style='text-align:right; width:100%' class='inpnovisibles'/></td>
+								<td style='text-align:right;'>" . $_POST['mesinca'][$x] . "&nbsp;</td>
+								<td style='text-align:right;'>" . $_POST['diasinca'][$x] . "&nbsp;</td>
+								<td style='text-align:right;'>$ " . number_format($_POST['valordiainca'][$x], 0) . "&nbsp;</td>
+								<td style='text-align:right;'>$ " . number_format($_POST['valorinca'][$x], 0) . "&nbsp;</td>
 								<td style='text-align:center;'><img src='imagenes/del.png' onclick='eliminar($x)' class='icoop'></td>
 							</tr>";
-							$_POST['totaldiasinca'] += $_POST['diasinca'][$x];
-							$sumtotal += $_POST['valorinca'][$x];
-							$aux = $co;
-							$co = $co2;
-							$co2 = $aux;
-							if($_POST['mestemp'] == "")
-							{
-								$_POST['mesletras'] = mesletras($_POST['mesinca'][$x]);
-								$_POST['mestemp'] = $_POST['mesinca'][$x];
-							}
-							elseif($_POST['mestemp']!=$_POST['mesinca'][$x])
-							{
-								$_POST['mesletras'] = $_POST['mesletras']." - ".mesletras($_POST['mesinca'][$x]);
-								$_POST['mestemp'] = $_POST['mesinca'][$x];
-							}
-						}
-						$totalred = round($sumtotal, 0, PHP_ROUND_HALF_UP);
-						$_POST['valinca'] = $totalred;
-						$resultado = convertir($totalred);
-						
-						echo "
+					$_POST['totaldiasinca'] += $_POST['diasinca'][$x];
+					$sumtotal += $_POST['valorinca'][$x];
+					$aux = $co;
+					$co = $co2;
+					$co2 = $aux;
+					if ($_POST['mestemp'] == "") {
+						$_POST['mesletras'] = mesletras($_POST['mesinca'][$x]);
+						$_POST['mestemp'] = $_POST['mesinca'][$x];
+					} elseif ($_POST['mestemp'] != $_POST['mesinca'][$x]) {
+						$_POST['mesletras'] = $_POST['mesletras'] . " - " . mesletras($_POST['mesinca'][$x]);
+						$_POST['mestemp'] = $_POST['mesinca'][$x];
+					}
+				}
+				$totalred = round($sumtotal, 0, PHP_ROUND_HALF_UP);
+				$_POST['valinca'] = $totalred;
+				$resultado = convertir($totalred);
+
+				echo "
 							<tr class='$iter' style='text-align:right;'>
 								<td colspan='5'>Total:</td>
-								<td>$ ".number_format($sumtotal,0)."</td>
+								<td>$ " . number_format($sumtotal, 0) . "</td>
 							 </tr>
 							<tr class='titulos2'>
 								<td>Son:</td>
 								<td colspan='6'>$resultado PESOS</td>
 							</tr>";
-					?>
-					<input type="hidden" name="valinca" value="<?php echo $_POST['valinca']?>">
-					<input type="hidden" name="totalinca" id="totalinca" value="<?php echo $_POST['totalinca']?>">
-					<input type="hidden" name="mesletras" value="<?php echo $_POST['mesletras']?>"/>
-					<input type="hidden" name="mestemp" value="<?php echo $_POST['mestemp']?>"/>
-					<input type="hidden" name="totaldiasinca" value="<?php echo $_POST['totaldiasinca']?>"/>
-				</table>
-			</div>
-			<?php
-				if($_POST['bt'] == '1')
-				{
-					$nresul = buscatercero($_POST['tercero']);
-					if($nresul != ''){$_POST['ntercero'] = $nresul;}
-					else
-					{
-						$_POST['ntercero'] = "";
-						echo"
+				?>
+				<input type="hidden" name="valinca" value="<?php echo $_POST['valinca'] ?>">
+				<input type="hidden" name="totalinca" id="totalinca" value="<?php echo $_POST['totalinca'] ?>">
+				<input type="hidden" name="mesletras" value="<?php echo $_POST['mesletras'] ?>" />
+				<input type="hidden" name="mestemp" value="<?php echo $_POST['mestemp'] ?>" />
+				<input type="hidden" name="totaldiasinca" value="<?php echo $_POST['totaldiasinca'] ?>" />
+			</table>
+		</div>
+		<?php
+		if ($_POST['bt'] == '1') {
+			$nresul = buscatercero($_POST['tercero']);
+			if ($nresul != '') {
+				$_POST['ntercero'] = $nresul;
+			} else {
+				$_POST['ntercero'] = "";
+				echo "
 						<script>
 							alert('Tercero Incorrecto o no Existe');
 							document.form2.tercero.value='';
 							document.form2.tercero.focus();
 						</script>";
-					}
+			}
+		}
+		if ($_POST['oculto'] == 2) {
+			$consec = selconsecutivo('hum_vacaciones', 'num_vaca');
+			preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechai'], $fecha);
+			$fechai = "$fecha[3]-$fecha[2]-$fecha[1]";
+			preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechaf'], $fecha);
+			$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
+			if ($_POST['swibc'] == 'S') {
+				$pagoibc = 'S';
+			} else {
+				$pagoibc = 'N';
+			}
+			if ($_POST['swarl'] == 'S') {
+				$pagoarl = 'S';
+			} else {
+				$pagoarl = 'N';
+			}
+			if ($_POST['swparafiscal'] == 'S') {
+				$pagopara = 'S';
+			} else {
+				$pagopara = 'N';
+			}
+			$sqlr = "INSERT INTO hum_vacaciones (num_vaca, fecha, vigencia, doc_funcionario, nom_funcionario, num_resolucion, salario, fecha_ini, fecha_fin, valor_total, paga_ibc, paga_arl, paga_para, meses, dias_total, estado, cod_fun) VALUES ('$consec', '" . $_POST['fecha'] . "','" . $_POST['vigenciat'] . "', '" . $_POST['tercero'] . "', '" . $_POST['ntercero'] . "', '" . $_POST['incaeps'] . "', '" . $_POST['salbas'] . "', '$fechai', '$fechaf', '" . $_POST['valinca'] . "', '$pagoibc', '$pagoarl', '$pagopara', '" . $_POST['mesletras'] . "', '" . $_POST['totaldiasinca'] . "', 'S','" . $_POST['codfun'] . "')";
+			if (mysqli_query($linkbd, $sqlr)) {
+				echo "<script>despliegamodalm('visible','1','Incapacidad Almacenada Exitosamente');</script>";
+				for ($y = 0; $y < $_POST['totalinca']; $y++) {
+					$consdet = selconsecutivo('hum_vacaciones_det', 'id_det');
+					$sqlr = "INSERT INTO hum_vacaciones_det (id_det, doc_funcionario, num_vaca, vigencia, mes, dias_vaca, valor_dia, valor_total, pagar_ibc, pagar_arl, pagar_para, estado, cod_fun) VALUES ('$consdet', '" . $_POST['tercero'] . "', '$consec', '" . $_POST['viginca'][$y] . "', '" . $_POST['mesinca'][$y] . "', '" . $_POST['diasinca'][$y] . "', '" . $_POST['valordiainca'][$y] . "', '" . $_POST['valorinca'][$y] . "', '$pagoibc', '$pagoarl', '$pagopara', 'S','" . $_POST['codfun'] . "')";
+					mysqli_query($linkbd, $sqlr);
 				}
-				if($_POST['oculto'] == 2)
-				{
-					$consec = selconsecutivo('hum_vacaciones','num_vaca');
-					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechai'],$fecha);
-					$fechai = "$fecha[3]-$fecha[2]-$fecha[1]";
-					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechaf'],$fecha);
-					$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
-					if($_POST['swibc']=='S'){$pagoibc='S';}
-					else {$pagoibc='N';}
-					if($_POST['swarl']=='S'){$pagoarl='S';}
-					else {$pagoarl='N';}
-					if($_POST['swparafiscal'] == 'S'){$pagopara='S';}
-					else {$pagopara='N';}
-					$sqlr="INSERT INTO hum_vacaciones (num_vaca, fecha, vigencia, doc_funcionario, nom_funcionario, num_resolucion, salario, fecha_ini, fecha_fin, valor_total, paga_ibc, paga_arl, paga_para, meses, dias_total, estado, cod_fun) VALUES ('$consec', '".$_POST['fecha']."','".$_POST['vigenciat']."', '".$_POST['tercero']."', '".$_POST['ntercero']."', '".$_POST['incaeps']."', '".$_POST['salbas']."', '$fechai', '$fechaf', '".$_POST['valinca']."', '$pagoibc', '$pagoarl', '$pagopara', '".$_POST['mesletras']."', '".$_POST['totaldiasinca']."', 'S','".$_POST['codfun']."')";
-					if (mysqli_query($linkbd,$sqlr))
-					{
-						echo "<script>despliegamodalm('visible','1','Incapacidad Almacenada Exitosamente');</script>";
-						for($y=0; $y<$_POST['totalinca']; $y++)
-						{
-							$consdet = selconsecutivo('hum_vacaciones_det','id_det');
-							$sqlr="INSERT INTO hum_vacaciones_det (id_det, doc_funcionario, num_vaca, vigencia, mes, dias_vaca, valor_dia, valor_total, pagar_ibc, pagar_arl, pagar_para, estado, cod_fun) VALUES ('$consdet', '".$_POST['tercero']."', '$consec', '".$_POST['viginca'][$y]."', '".$_POST['mesinca'][$y]."', '".$_POST['diasinca'][$y]."', '".$_POST['valordiainca'][$y]."', '".$_POST['valorinca'][$y]."', '$pagoibc', '$pagoarl', '$pagopara', 'S','".$_POST['codfun']."')";
-							mysqli_query($linkbd,$sqlr);
-						}
-					}
-					else {echo"<script>despliegamodalm('visible','2','Error al Almacenar Incapacidad');</script>";}
- 				}
-			?>
-		</form>
-		<div id="bgventanamodal2">
-			<div id="ventanamodal2">
-				<IFRAME  src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;"></IFRAME>
-			</div>
+			} else {
+				echo "<script>despliegamodalm('visible','2','Error al Almacenar Incapacidad');</script>";
+			}
+		}
+		?>
+	</form>
+	<div id="bgventanamodal2">
+		<div id="ventanamodal2">
+			<IFRAME src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;"></IFRAME>
 		</div>
-	</body>
+	</div>
+</body>
+
 </html>

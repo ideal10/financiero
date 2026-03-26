@@ -32,9 +32,13 @@ date_default_timezone_set("America/Bogota");
         function guardar() {
             var validacion01 = document.getElementById('codigo').value;
             var validacion02 = document.getElementById('nombre').value;
-            if ((validacion01.trim() != '') && (validacion02.trim() != '') && (document.getElementById('tipo').value != "")) { despliegamodalm('visible', '4', 'Esta Seguro de Guardar', '1'); }
-            else { despliegamodalm('visible', '2', 'Falta informacion para Crear el Centro Costo'); }
+            if ((validacion01.trim() != '') && (validacion02.trim() != '') && (document.getElementById('tipo').value != "")) {
+                despliegamodalm('visible', '4', 'Esta Seguro de Guardar', '1');
+            } else {
+                despliegamodalm('visible', '2', 'Falta informacion para Crear el Centro Costo');
+            }
         }
+
         function despliegamodalm(_valor, _tip, mensa, pregunta) {
             document.getElementById("bgventanamodalm").style.visibility = _valor;
             if (_valor == "hidden") {
@@ -44,21 +48,28 @@ date_default_timezone_set("America/Bogota");
                     document.getElementById('codigo').focus();
                     document.getElementById('codigo').select();
                 }
-            }
-            else {
+            } else {
                 switch (_tip) {
                     case "1":
-                        document.getElementById('ventanam').src = "ventana-mensaje1.php?titulos=" + mensa; break;
+                        document.getElementById('ventanam').src = "ventana-mensaje1.php?titulos=" + mensa;
+                        break;
                     case "2":
-                        document.getElementById('ventanam').src = "ventana-mensaje3.php?titulos=" + mensa; break;
+                        document.getElementById('ventanam').src = "ventana-mensaje3.php?titulos=" + mensa;
+                        break;
                     case "3":
-                        document.getElementById('ventanam').src = "ventana-mensaje2.php?titulos=" + mensa; break;
+                        document.getElementById('ventanam').src = "ventana-mensaje2.php?titulos=" + mensa;
+                        break;
                     case "4":
-                        document.getElementById('ventanam').src = "ventana-consulta1.php?titulos=" + mensa + "&idresp=" + pregunta; break;
+                        document.getElementById('ventanam').src = "ventana-consulta1.php?titulos=" + mensa + "&idresp=" + pregunta;
+                        break;
                 }
             }
         }
-        function funcionmensaje() { document.location.href = "cont-centrocostos.php"; }
+
+        function funcionmensaje() {
+            document.location.href = "cont-centrocostos.php";
+        }
+
         function respuestaconsulta(pregunta) {
             switch (pregunta) {
                 case "1":
@@ -67,14 +78,18 @@ date_default_timezone_set("America/Bogota");
                     break;
             }
         }
-        function valcodigo() { document.form2.oculto.value = "8"; document.form2.submit(); }
+
+        function valcodigo() {
+            document.form2.oculto.value = "8";
+            document.form2.submit();
+        }
+
         function despliegamodal2(_valor) {
             document.getElementById("bgventanamodal2").style.visibility = _valor;
             if (_valor == "hidden") {
                 document.getElementById('ventana2').src = "";
                 document.form2.submit();
-            }
-            else {
+            } else {
                 document.getElementById('ventana2').src = "ventana-cuentaspatrimonio.php";
             }
         }
@@ -82,11 +97,13 @@ date_default_timezone_set("America/Bogota");
 </head>
 
 <body>
-    <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+
     <span id="todastablas2"></span>
     <table>
         <tr>
-            <script>barra_imagenes("para");</script><?php cuadro_titulos(); ?>
+            <script>
+                barra_imagenes("para");
+            </script><?php cuadro_titulos(); ?>
         </tr>
         <tr><?php menu_desplegable("para"); ?></tr>
     </table>
@@ -184,11 +201,11 @@ date_default_timezone_set("America/Bogota");
                     <select name="tipo" id="tipo" style="width:98%;">
                         <option value="">Seleccione...</option>
                         <option value="S" <?php if ($_POST['tipo'] == "S") {
-                            echo "selected";
-                        } ?>>Entidad</option>
+                                                echo "selected";
+                                            } ?>>Entidad</option>
                         <option value="N" <?php if ($_POST['tipo'] == "N") {
-                            echo "selected";
-                        } ?>>Externo</option>
+                                                echo "selected";
+                                            } ?>>Externo</option>
                     </select>
                 </td>
                 <td class="saludo1">.: Cuenta Patrimonio:</td>
@@ -201,11 +218,11 @@ date_default_timezone_set("America/Bogota");
                 <td>
                     <select name="estado" id="estado">
                         <option value="S" <?php if ($_POST['estado'] == "S") {
-                            echo "selected";
-                        } ?>>SI</option>
+                                                echo "selected";
+                                            } ?>>SI</option>
                         <option value="N" <?php if ($_POST['estado'] == "N") {
-                            echo "selected";
-                        } ?>>NO</option>
+                                                echo "selected";
+                                            } ?>>NO</option>
                     </select>
                 </td>
             </tr>
@@ -233,9 +250,20 @@ date_default_timezone_set("America/Bogota");
             }
         }
         ?>
-        <script type="text/javascript">$('#nombre').alphanum({ allow: '' });</script>
+        <script type="text/javascript">
+            $('#nombre').alphanum({
+                allow: ''
+            });
+        </script>
         <script
-            type="text/javascript">$('#codigo').numeric({ allowThouSep: false, allowDecSep: false, allowMinus: false, maxDigits: 2 });</script>
+            type="text/javascript">
+            $('#codigo').numeric({
+                allowThouSep: false,
+                allowDecSep: false,
+                allowMinus: false,
+                maxDigits: 2
+            });
+        </script>
     </form>
     <div id="bgventanamodal2">
         <div id="ventanamodal2">

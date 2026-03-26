@@ -34,15 +34,18 @@ date_default_timezone_set("America/Bogota");
                 document.form2.submit();
             }
         }
+
         function validar() {
             document.form2.submit();
         }
+
         function buscater(e) {
             if (document.form2.tercero.value != "") {
                 document.form2.bt.value = '1';
                 document.form2.submit();
             }
         }
+
         function pdf() {
             document.form2.action = "teso-trasladospdf";
             document.form2.target = "_BLANK";
@@ -57,16 +60,26 @@ date_default_timezone_set("America/Bogota");
                 document.getElementById('ventanam').src = "";
             } else {
                 switch (_tip) {
-                    case "1": document.getElementById('ventanam').src = "ventana-mensaje1.php?titulos=" + mensa; break;
-                    case "2": document.getElementById('ventanam').src = "ventana-mensaje3.php?titulos=" + mensa; break;
-                    case "3": document.getElementById('ventanam').src = "ventana-mensaje2.php?titulos=" + mensa; break;
-                    case "4": document.getElementById('ventanam').src = "ventana-consulta1.php?titulos=" + mensa + "&idresp=" + pregunta; break;
+                    case "1":
+                        document.getElementById('ventanam').src = "ventana-mensaje1.php?titulos=" + mensa;
+                        break;
+                    case "2":
+                        document.getElementById('ventanam').src = "ventana-mensaje3.php?titulos=" + mensa;
+                        break;
+                    case "3":
+                        document.getElementById('ventanam').src = "ventana-mensaje2.php?titulos=" + mensa;
+                        break;
+                    case "4":
+                        document.getElementById('ventanam').src = "ventana-consulta1.php?titulos=" + mensa + "&idresp=" + pregunta;
+                        break;
                 }
             }
         }
+
         function funcionmensaje() {
             //document.location.href = "hum-liquidarnominamirar.php?idnomi="+document.form2.idcomp.value;
         }
+
         function respuestaconsulta(pregunta) {
             switch (pregunta) {
                 case "1":
@@ -79,18 +92,25 @@ date_default_timezone_set("America/Bogota");
                     break;
             }
         }
+
         function atrasc() {
             let codig = document.form2.idcomp.value;
             let minim = document.form2.minimo.value;
             codig = parseFloat(codig) - 1;
-            if (codig >= minim) { location.href = "teso-trasladosvisualizar?idr=" + codig + "&dc=" + codig; }
+            if (codig >= minim) {
+                location.href = "teso-trasladosvisualizar?idr=" + codig + "&dc=" + codig;
+            }
         }
+
         function adelante() {
             let codig = document.form2.idcomp.value;
             let maxim = document.form2.maximo.value;
             codig = parseFloat(codig) + 1;
-            if (codig <= maxim) { location.href = "teso-trasladosvisualizar?idr=" + codig + "&dc=" + codig; }
+            if (codig <= maxim) {
+                location.href = "teso-trasladosvisualizar?idr=" + codig + "&dc=" + codig;
+            }
         }
+
         function iratras() {
             let codig = document.form2.idcomp.value;
             let scrtop = document.form2.scrtop.value;
@@ -101,11 +121,13 @@ date_default_timezone_set("America/Bogota");
 </head>
 
 <body>
-    <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+
     <span id="todastablas2"></span>
     <table>
         <tr>
-            <script>barra_imagenes("teso");</script><?php cuadro_titulos(); ?>
+            <script>
+                barra_imagenes("teso");
+            </script><?php cuadro_titulos(); ?>
         </tr>
         <tr><?php menu_desplegable("teso"); ?></tr>
     </table>
@@ -344,8 +366,7 @@ date_default_timezone_set("America/Bogota");
                         case "INT":
                             $tipotraslado = 'Interno';
                             $nomorigen = $_POST['dorigen'] . " - " . $_POST['norigen'];
-                            $nomdestino = $_POST['dorigen'] . " - " . $_POST['norigen'];
-                            ;
+                            $nomdestino = $_POST['dorigen'] . " - " . $_POST['norigen'];;
                             break;
                         case "EXT":
                             $tipotraslado = 'Externo';

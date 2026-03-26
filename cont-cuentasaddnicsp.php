@@ -27,17 +27,23 @@ date_default_timezone_set("America/Bogota");
     <script type="text/javascript" src="JQuery/jquery-2.1.4.min.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
     <script type="text/javascript" src="JQuery/alphanum/jquery.alphanum.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
     <script>
-        function buscacta(e) { if (document.form2.cuenta.value != "") { document.form2.bc.value = '1'; document.form2.submit(); } }
+        function buscacta(e) {
+            if (document.form2.cuenta.value != "") {
+                document.form2.bc.value = '1';
+                document.form2.submit();
+            }
+        }
+
         function guardar() {
             var validacion01 = document.getElementById('cuenta').value;
             var validacion02 = document.getElementById('descripcion').value;
             if ((validacion01.trim() != '') && (validacion02.trim() != '')) {
                 despliegamodalm('visible', '4', 'Esta Seguro de Guardar', '1');
-            }
-            else {
+            } else {
                 despliegamodalm('visible', '2', 'Falta informacion para Crear la Cuenta');
             }
         }
+
         function despliegamodalm(_valor, _tip, mensa, pregunta) {
             document.getElementById("bgventanamodalm").style.visibility = _valor;
             if (_valor == "hidden") {
@@ -47,21 +53,28 @@ date_default_timezone_set("America/Bogota");
                     document.getElementById('cuenta').focus();
                     document.getElementById('cuenta').select();
                 }
-            }
-            else {
+            } else {
                 switch (_tip) {
                     case "1":
-                        document.getElementById('ventanam').src = "ventana-mensaje1.php?titulos=" + mensa; break;
+                        document.getElementById('ventanam').src = "ventana-mensaje1.php?titulos=" + mensa;
+                        break;
                     case "2":
-                        document.getElementById('ventanam').src = "ventana-mensaje3.php?titulos=" + mensa; break;
+                        document.getElementById('ventanam').src = "ventana-mensaje3.php?titulos=" + mensa;
+                        break;
                     case "3":
-                        document.getElementById('ventanam').src = "ventana-mensaje2.php?titulos=" + mensa; break;
+                        document.getElementById('ventanam').src = "ventana-mensaje2.php?titulos=" + mensa;
+                        break;
                     case "4":
-                        document.getElementById('ventanam').src = "ventana-consulta1.php?titulos=" + mensa + "&idresp=" + pregunta; break;
+                        document.getElementById('ventanam').src = "ventana-consulta1.php?titulos=" + mensa + "&idresp=" + pregunta;
+                        break;
                 }
             }
         }
-        function funcionmensaje() { document.location.href = "cont-cuentasaddnicsp.php"; }
+
+        function funcionmensaje() {
+            document.location.href = "cont-cuentasaddnicsp.php";
+        }
+
         function respuestaconsulta(pregunta) {
             switch (pregunta) {
                 case "1":
@@ -78,11 +91,13 @@ date_default_timezone_set("America/Bogota");
 </head>
 
 <body>
-    <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+
     <span id="todastablas2"></span>
     <table>
         <tr>
-            <script>barra_imagenes("cont");</script><?php cuadro_titulos(); ?>
+            <script>
+                barra_imagenes("cont");
+            </script><?php cuadro_titulos(); ?>
         </tr>
         <tr><?php menu_desplegable("cont"); ?></tr>
     </table>
@@ -175,12 +190,12 @@ date_default_timezone_set("America/Bogota");
                 <td>
                     <select name="naturaleza" id="natualeza" style="width:98%;">
                         <option value="CREDITO" <?php if ($_POST['naturaleza'] == "CREDITO") {
-                            echo "selected";
-                        } ?>>CREDITO
+                                                    echo "selected";
+                                                } ?>>CREDITO
                         </option>
                         <option value="DEBITO" <?php if ($_POST['naturaleza'] == "DEBITO") {
-                            echo "selected";
-                        } ?>>DEBITO
+                                                    echo "selected";
+                                                } ?>>DEBITO
                         </option>
                     </select>
                 </td>
@@ -188,33 +203,33 @@ date_default_timezone_set("America/Bogota");
                 <td style="width:6%;">
                     <select name="cc" id="cc" style="width:95%;">
                         <option value="S" <?php if ($_POST['cc'] == "S") {
-                            echo "selected";
-                        } ?>>SI</option>
+                                                echo "selected";
+                                            } ?>>SI</option>
                         <option value="N" <?php if ($_POST['cc'] == "N") {
-                            echo "selected";
-                        } ?>>NO</option>
+                                                echo "selected";
+                                            } ?>>NO</option>
                     </select>
                 </td>
                 <td class="saludo1" style="width:8%;">.: Tercero:</td>
                 <td style="width:6%;">
                     <select name="tercero" id="tercero" style="width:95%;">
                         <option value="S" <?php if ($_POST['tercero'] == "S") {
-                            echo "selected";
-                        } ?>>SI</option>
+                                                echo "selected";
+                                            } ?>>SI</option>
                         <option value="N" <?php if ($_POST['tercero'] == "N") {
-                            echo "selected";
-                        } ?>>NO</option>
+                                                echo "selected";
+                                            } ?>>NO</option>
                     </select>
                 </td>
                 <td class="saludo1" style="width:8%;">.: Tipo:</td>
                 <td>
                     <select name="tipo" id="tipo" disabled style="width:30%;">
                         <option value="Mayor" <?php if ($_POST['tipo'] == "Mayor") {
-                            echo "selected";
-                        } ?>>Mayor</option>
+                                                    echo "selected";
+                                                } ?>>Mayor</option>
                         <option value="Auxiliar" <?php if ($_POST['tipo'] == "Auxiliar") {
-                            echo "selected";
-                        } ?>>Auxiliar
+                                                        echo "selected";
+                                                    } ?>>Auxiliar
                         </option>
                     </select>
                     <input type="hidden" name="oculto" id="oculto" value="1" />
@@ -280,7 +295,6 @@ date_default_timezone_set("America/Bogota");
                                 }
 
                                 echo "<script>document.form2.tipo.value='Mayor';document.form2.tercero.value='N';document.form2.tercero.disabled='disabled'; document.form2.descripcion.focus();document.form2.cc.value='N';document.form2.cc.disabled='disabled';</script>";
-
                             } else if ($cant == $maxposiciones) {
                                 if ($digito == 2 || $digito == 3 || $digito == 4) {
                                     echo "<script>document.form2.natualeza.value='CREDITO'; </script>";
@@ -315,8 +329,17 @@ date_default_timezone_set("America/Bogota");
             }
         }
         ?>
-        <script type="text/javascript">$('#descripcion').alphanum({ allow: '.' });</script>
-        <script type="text/javascript">$('#cuenta').numeric({ allowThouSep: false, allowDecSep: false });</script>
+        <script type="text/javascript">
+            $('#descripcion').alphanum({
+                allow: '.'
+            });
+        </script>
+        <script type="text/javascript">
+            $('#cuenta').numeric({
+                allowThouSep: false,
+                allowDecSep: false
+            });
+        </script>
 
     </form>
 </body>

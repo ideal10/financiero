@@ -36,25 +36,31 @@ date_default_timezone_set("America/Bogota");
                     document.getElementById('documento').focus();
                     document.getElementById('documento').select();
                 }
-            }
-            else {
+            } else {
                 switch (_tip) {
                     case "1":
-                        document.getElementById('ventanam').src = "ventana-mensaje1.php?titulos=" + mensa; break;
+                        document.getElementById('ventanam').src = "ventana-mensaje1.php?titulos=" + mensa;
+                        break;
                     case "2":
-                        document.getElementById('ventanam').src = "ventana-mensaje3.php?titulos=" + mensa; break;
+                        document.getElementById('ventanam').src = "ventana-mensaje3.php?titulos=" + mensa;
+                        break;
                     case "3":
-                        document.getElementById('ventanam').src = "ventana-mensaje2.php?titulos=" + mensa; break;
+                        document.getElementById('ventanam').src = "ventana-mensaje2.php?titulos=" + mensa;
+                        break;
                     case "4":
-                        document.getElementById('ventanam').src = "ventana-consulta1.php?titulos=" + mensa + "&idresp=" + pregunta; break;
+                        document.getElementById('ventanam').src = "ventana-consulta1.php?titulos=" + mensa + "&idresp=" + pregunta;
+                        break;
                     case "5":
-                        document.getElementById('ventanam').src = "ventana-elimina1.php?titulos=" + mensa + "&idresp=" + pregunta + "&variable=" + variable; break;
+                        document.getElementById('ventanam').src = "ventana-elimina1.php?titulos=" + mensa + "&idresp=" + pregunta + "&variable=" + variable;
+                        break;
                 }
             }
         }
+
         function funcionmensaje() {
             document.location.href = "inve-editadestinocompra.php?is=" + document.getElementById('numero').value + "&scrtop=0&totreg=0&altura=0&numpag=1&limreg=10&filtro=";
         }
+
         function respuestaconsulta(pregunta) {
             switch (pregunta) {
                 case "1":
@@ -63,23 +69,25 @@ date_default_timezone_set("America/Bogota");
                     break;
                 case "2":
                     document.getElementById('oculto').value = "6";
-                    document.form2.submit(); break;
+                    document.form2.submit();
+                    break;
                     break;
             }
         }
+
         function guardar() {
             var val1 = document.getElementById('numero').value;
             var val2 = document.getElementById('nombre').value;
             var val3 = document.getElementById('cuenta').value;
             if ((val1.trim() != '') && (val2.trim() != '')) {
                 despliegamodalm('visible', '4', 'Esta Seguro de Guardar', '1');
-            }
-            else {
+            } else {
                 document.form2.numero.focus();
                 document.form2.numero.select();
                 despliegamodalm('visible', '2', 'Faltan Datos para Completar el Registro');
             }
         }
+
         function agregardetalle() {
             var val1 = document.getElementById('cuenta').value;
             var val2 = document.getElementById('cuentaF').value;
@@ -87,29 +95,30 @@ date_default_timezone_set("America/Bogota");
             if ((val1.trim() != '') && (val2.trim() != '')) {
                 document.form2.agregadet.value = 1;
                 document.form2.submit();
-            }
-            else {
+            } else {
                 despliegamodalm('visible', '2', 'Faltan informacion para el detalle');
             }
         }
+
         function buscacta(e) {
             if (document.form2.cuenta.value != "") {
                 document.form2.bcnt.value = '1';
                 document.form2.submit();
             }
         }
+
         function buscacta2(e) {
             if (document.form2.cuentaF.value != "") {
                 document.form2.bcnt2.value = '1';
                 document.form2.submit();
             }
         }
+
         function despliegamodal2(_valor, _nomve) {
             document.getElementById("bgventanamodal2").style.visibility = _valor;
             if (_valor == "hidden") {
                 document.getElementById('ventana2').src = "";
-            }
-            else {
+            } else {
                 switch (_nomve) {
                     case "1":
                         document.getElementById('ventana2').src = "cuentas-ventana04.php?cuenta=cuenta&ncuenta=ncuenta";
@@ -117,8 +126,7 @@ date_default_timezone_set("America/Bogota");
                     case "2":
                         if (document.getElementById('cuenta').value != '') {
                             document.getElementById('ventana2').src = "cuentas-ventana04.php?cuenta=cuentaF&ncuenta=nomCuentaF&limite=" + document.getElementById('cuenta').value;
-                        }
-                        else {
+                        } else {
                             document.getElementById("bgventanamodal2").style.visibility = 'hidden';
                             despliegamodalm('visible', '2', 'Error, Se debe ingresar una cuenta inicial ');
                         }
@@ -126,17 +134,18 @@ date_default_timezone_set("America/Bogota");
                 }
             }
         }
+
         function agregarcuentas() {
             var val1 = document.getElementById('cuenta').value;
             var val2 = document.getElementById('cuentaF').value;
             if ((val1.trim() != '') && (val2.trim() != '')) {
                 document.form2.agregadet.value = 1;
                 document.form2.submit();
-            }
-            else {
+            } else {
                 despliegamodalm('visible', '2', 'Error, Se debe ingresar toda la informaci�n de las cuentas para agregar ');
             }
         }
+
         function eliminar(variable) {
             document.form2.elimina.value = variable;
             despliegamodalm('visible', '4', 'Esta seguro de eliminar detalle', '2');
@@ -145,11 +154,13 @@ date_default_timezone_set("America/Bogota");
 </head>
 
 <body>
-    <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+
     <span id="todastablas2"></span>
     <table>
         <tr>
-            <script>barra_imagenes("para");</script><?php cuadro_titulos(); ?>
+            <script>
+                barra_imagenes("para");
+            </script><?php cuadro_titulos(); ?>
         </tr>
         <tr><?php menu_desplegable("para"); ?></tr>
     </table>

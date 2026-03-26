@@ -41,8 +41,7 @@ date_default_timezone_set("America/Bogota");
 
             if (_table == '') {
                 document.getElementById('ventana2').src = '';
-            }
-            else if (_table == '') {
+            } else if (_table == '') {
                 document.getElementById('ventana2').src = '';
             }
         }
@@ -52,8 +51,7 @@ date_default_timezone_set("America/Bogota");
 
             if (_valor == "hidden") {
                 document.getElementById('ventanam').src = "";
-            }
-            else {
+            } else {
                 switch (_tip) {
                     case "1":
                         document.getElementById('ventanam').src = "ventana-mensaje1.php?titulos=" + mensa;
@@ -112,12 +110,10 @@ date_default_timezone_set("America/Bogota");
                 if (codCC != '-1' && nomSP != '') {
                     document.form2.oculto.value = '4';
                     document.form2.submit();
-                }
-                else {
+                } else {
                     swal("Error", "NO HAS SELECCIONADO CENTRO DE COSTOS!", "error");
                 }
-            }
-            else {
+            } else {
                 swal("Error", "NO HAS SELECCIONADO SECCIÓN PRESUPUESTAL!", "error");
             }
         }
@@ -155,11 +151,13 @@ date_default_timezone_set("America/Bogota");
 </head>
 
 <body>
-    <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+
     <span id="todastablas2"></span>
     <table>
         <tr>
-            <script>barra_imagenes("para");</script><?php cuadro_titulos(); ?>
+            <script>
+                barra_imagenes("para");
+            </script><?php cuadro_titulos(); ?>
         </tr>
 
         <tr><?php menu_desplegable("para"); ?></tr>
