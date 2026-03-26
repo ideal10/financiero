@@ -740,7 +740,7 @@ ini_set('max_execution_time', 7200);
 						$listaterceros[] = $row[0];
 						$listanombreterceros[] = $empleado;
 						$listaccs[] = $row[18];
-						$listadetalles[] = "Decuento $nomdescu Mes $meslnomina";
+						$listadetalles[] = "Descuento $nomdescu Mes $meslnomina";
 						$listadebitos[] = $rowd1[0];
 						$listacreditos[] = 0;
 						$listatipo[] = "DS<->DB";
@@ -749,7 +749,8 @@ ini_set('max_execution_time', 7200);
 						$iter2 = $aux;
 						$con += 1;
 						//credito
-						if ($rowd1[3] == 'CSF') {
+						/* if ($rowd1[3] == 'CSF') { */
+						if (1 == 1) {
 							$sqlrcu = "SELECT DISTINCT T1.nombre, T1.beneficiario, T2.cuenta FROM humvariablesretenciones T1, humvariablesretenciones_det T2 WHERE T1.codigo = '$rowd1[1]' AND T1.codigo = T2.codigo AND T2.credito = 'S' AND fechainicial=(SELECT MAX(T3.fechainicial) FROM humvariablesretenciones_det T3 WHERE T3.codigo=T2.codigo AND T3.credito = 'S' AND T3.fechainicial<='" . $_POST['fechafi'] . "')";
 							$respcu = mysqli_query($linkbd, $sqlrcu);
 							while ($rowcu = mysqli_fetch_row($respcu)) {
@@ -782,7 +783,7 @@ ini_set('max_execution_time', 7200);
 								<td>$docbenefi</td>
 								<td>$nombenefi</td>
 								<td>$row[18]</td>
-								<td>Decuento $nomdescu Mes $meslnomina</td>
+								<td>Descuento $nomdescu Mes $meslnomina</td>
 								<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format(0, 0) . "</td>
 								<td style='text-align:right;font-size:10px;'>&nbsp;$" . number_format($rowd1[0], 0) . "</td>
 							</tr>";

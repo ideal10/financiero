@@ -37,6 +37,7 @@
 					$floatDebitoNoConciliado = floatval($json['debito_noconciliado']);
 					$floatTotalDebito = floatval($json['total_debito']);
 					$floatTotalCredito = floatval($json['total_credito']);
+					$validaExcel = $json['tipo_dato'];
 
 					$objPHPExcel = new PHPExcel();
 					$objPHPExcel->getActiveSheet()->getStyle('A:J')->applyFromArray(
@@ -359,7 +360,7 @@
 						$objPHPExcel->getActiveSheet()->getStyle("A$row:J$row")->applyFromArray($borders);
 						$row++;
 					}
-					if(!empty($arrConciliados) && $strType == 1){
+					if(!empty($arrConciliados) && ($strType == 1 || $validaExcel == 1)){
 						$objPHPExcel->setActiveSheetIndex(0)
 						->mergeCells("A$row:J$row")
 						->setCellValue("A$row", 'Conciliados');

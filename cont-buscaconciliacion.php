@@ -192,6 +192,7 @@
 							$resp1 = mysqli_query($linkbd, $sqlr1);
 							$row1 = mysqli_fetch_row($resp1);
 							$num_cols = mysqli_num_fields($resp1);
+							$num_filas = mysqli_num_rows($resp1);
 							$val = round($row1[1],2);
 							$dif = $val - $row1[2];
 							$dif = round($dif,2);
@@ -203,21 +204,34 @@
 							$iter = $iter2;
 							$iter2 = $aux;
 							$estilo = '';
+							$estado = "Sin Conciliar";
 							$saldoperant = 0;
 							$saldogeneral = 0;
-							$sqlrbook = "SELECT  det.cuenta, (SUM(det.valdebito)-SUM(det.valcredito)) as saldof, (SUM(det.valdebito)+SUM(det.valcredito)) as saldoG
+
+							$sqlrbookMes = "SELECT  (SUM(det.valdebito)+SUM(det.valcredito)) as saldoG
+							FROM comprobante_cab AS cab
+							INNER JOIN comprobante_det AS det ON det.tipo_comp = cab.tipo_comp AND det.numerotipo = cab.numerotipo
+							WHERE det.cuenta = '$row[1]' AND cab.fecha BETWEEN '$fechaini' AND '$fechafin' AND cab.estado = '1'
+							GROUP BY det.cuenta
+							ORDER BY cab.tipo_comp, cab.numerotipo, det.id_det, cab.fecha";
+							$resbookMes = mysqli_query($linkbd, $sqlrbookMes);
+							while ($rowbookMes = mysqli_fetch_row($resbookMes)){
+								$saldogeneral = $rowbookMes[0];
+							}
+
+
+							$sqlrbook = "SELECT  det.cuenta, (SUM(det.valdebito)-SUM(det.valcredito)) as saldof
 							FROM comprobante_cab AS cab
 							INNER JOIN comprobante_det AS det ON det.tipo_comp = cab.tipo_comp AND det.numerotipo = cab.numerotipo
 							WHERE det.cuenta = '$row[1]' AND cab.fecha BETWEEN '' AND '$fechafin' AND cab.estado = '1'
 							GROUP BY det.cuenta
 							ORDER BY cab.tipo_comp, cab.numerotipo, det.id_det, cab.fecha";
 							$resbook = mysqli_query($linkbd, $sqlrbook);
-							$saldoperant = 0;
 							while ($rowbook = mysqli_fetch_row($resbook)){
 								$saldoperant = $rowbook[1];
-								$saldogeneral = $rowbook[2];
 							}
 							$saldoperant = round($saldoperant,2);
+							
 							if($dif < 1 && $val != 0 && $num_cols > 0){
 								$estilo = 'background-color:#84b6f4';
 								$estado = "Conciliado";
@@ -235,12 +249,13 @@
 								$estado = "Sin Conciliar";
 								$row1[2] = 0;
 							}
-							if($dif<1 && $val==0 && $row1[2]==0 && $saldoperant==0 && $num_cols > 0){
-								$estilo = '';
+							if($dif<1 && $val==0 && $row1[2]==0 && $saldoperant==0 && $num_filas > 0){
+								$estilo = 'background-color:#84b6f4';
 								$estado = "Conciliado";
 							}
+							
 							//if ($val != 0 || $row1[2] != 0 || $saldoperant != 0)
-							if ($saldogeneral != 0)
+							if ($saldoperant != 0 || $saldogeneral != 0)
 							{
 								if($nomarchivo != ''){
 									$codigo_dominio = $_SESSION['codigo_dominio'] ?? null;

@@ -160,12 +160,14 @@
 					'grupo1' => [28, 14],
 					'grupo2' => [26, 25],
 					'grupo3' => [3, 5],
-					'grupo4' => [1, 5]
+					'grupo4' => [1, 5],
+					'grupo5' => [2, 5],
+					'grupo6' => [15, 6]
 				];
 			?>
 			<table class="inicio ancho">
 				<tr>
-					<td class="titulos" colspan="8">Comparación Liquidación de nomina - egresos</td>
+					<td class="titulos" colspan="8">Comparación Ingresos Liquidacion - Recibos de caja</td>
 					<td class="cerrar" style="width:7%" onClick="location.href='cont-principal.php'">Cerrar</td>
 				</tr>
 				<tr>
@@ -238,6 +240,14 @@
 									$grupoSeleccionado = 'grupo4';
 								} 
 								echo ">4 - Reconocimiento Predial</option>";
+
+								echo"<option value='5'";
+								if($_POST['tipoB'] == '5'){ 
+									echo "SELECTED";
+									$grupoSeleccionado = 'grupo5';
+								} 
+								echo ">5 - Otros Ingresos</option>";
+
 								
 							?>
 						</select>
@@ -271,10 +281,10 @@
 						<td >CC</td>
 						<td >Tercero</td>
 						<td >Detalle</td>
-						<td >Saldo Ant.</td>
+						<!-- <td >Saldo Ant.</td> -->
 						<td >Debito</td>
 						<td >Credito</td>
-						<td >Nuevo Saldo</td>
+						<!-- <td >Nuevo Saldo</td> -->
 						<td >Recaudo</td>
 						<td >Valor</td>
 						<td >Diferencia</td>
@@ -497,11 +507,12 @@
 										<td $estilo_td>" . $idvalida . "</td>
 										<td $estilo_td>" . $ccs[$x] . "</td>
 										<td $estilo_td>" . $nterceros[$x] . "</td>
-										<td $estilo_td>" . $detalles[$x] . "</td>
-										<td $estilo_td>" . number_format($saldanteriores[$x], 2) . "</td>
+										<td $estilo_td>" . $detalles[$x] . "</td>";
+										/* <td $estilo_td>" . number_format($saldanteriores[$x], 2) . "</td> */
+									echo"
 										<td $estilo_td>" . number_format($debitos[$x], 2) . "</td>
-										<td $estilo_td>" . number_format($creditos[$x], 2) . "</td>
-										<td $estilo_td>" . number_format($nuevosaldos[$x], 2) . "</td>";
+										<td $estilo_td>" . number_format($creditos[$x], 2) . "</td>";
+										/* <td $estilo_td>" . number_format($nuevosaldos[$x], 2) . "</td>"; */
 									switch ($vtipocomps[$x]){
 										case 28:{
 											$vnominas = '';
@@ -610,6 +621,68 @@
 												INNER JOIN comprobante_cab cab
 												ON det.numerotipo = cab.numerotipo AND det.tipo_comp = cab.tipo_comp
 												WHERE det.tipo_comp = '5' AND det.numerotipo = '$rowvl[0]' AND det.cuenta = '$vncuenta' AND cab.estado = '1'";
+												$resvk = mysqli_query($linkbd, $sqlvk);
+												$rowvk = mysqli_fetch_row($resvk);
+												$valorvk += $rowvk[0] - $rowvk[1];
+												if ($vnominas == ''){
+													$vnominas = $rowvk[2];
+												} else {
+													$vnominas = $vnominas . " - " . $rowvk[2];
+												}
+											}
+											$diferencia = $creditos[$x] - $debitos[$x] - $valorvk ;
+											echo "
+												<td $estilo_td onmouseover=\"resaltarFila('14_$vnominas', 'yellow')\" onmouseout=\"resaltarFila('5_$vnominas', '')\">" . $vnominas . "</td>
+												<td $estilo_td>" . number_format($valorvk, 2) . "</td>
+												<td $estilo_td>" . number_format($diferencia, 2) . "</td>
+											</tr>";
+
+										}break;
+										
+										case 2:{
+											$vnominas = '';
+											$valorvk = 0;
+											$sqlvl = "SELECT id_recibos
+											FROM tesoreciboscaja
+											WHERE id_recaudo = '$idvalida' AND tipo = '2' AND estado = 'S'";
+											$resvl = mysqli_query($linkbd, $sqlvl);
+											while($rowvl = mysqli_fetch_row($resvl)){
+												$sqlvk = "SELECT SUM(det.valdebito), SUM(det.valcredito), det.numerotipo
+												FROM comprobante_det det
+												INNER JOIN comprobante_cab cab
+												ON det.numerotipo = cab.numerotipo AND det.tipo_comp = cab.tipo_comp
+												WHERE det.tipo_comp = '5' AND det.numerotipo = '$rowvl[0]' AND det.cuenta = '$vncuenta' AND cab.estado = '1'";
+												$resvk = mysqli_query($linkbd, $sqlvk);
+												$rowvk = mysqli_fetch_row($resvk);
+												$valorvk += $rowvk[0] - $rowvk[1];
+												if ($vnominas == ''){
+													$vnominas = $rowvk[2];
+												} else {
+													$vnominas = $vnominas . " - " . $rowvk[2];
+												}
+											}
+											$diferencia = $creditos[$x] - $debitos[$x] - $valorvk ;
+											echo "
+												<td $estilo_td onmouseover=\"resaltarFila('14_$vnominas', 'yellow')\" onmouseout=\"resaltarFila('5_$vnominas', '')\">" . $vnominas . "</td>
+												<td $estilo_td>" . number_format($valorvk, 2) . "</td>
+												<td $estilo_td>" . number_format($diferencia, 2) . "</td>
+											</tr>";
+
+										}break;
+
+										case 15:{
+											$vnominas = '';
+											$valorvk = 0;
+											$sqlvl = "SELECT id_pago
+											FROM tesopagotercerosvigant
+											WHERE id_pago = '$idvalida'  AND estado = 'S'";
+											$resvl = mysqli_query($linkbd, $sqlvl);
+											while($rowvl = mysqli_fetch_row($resvl)){
+												$sqlvk = "SELECT SUM(det.valdebito), SUM(det.valcredito), det.numerotipo
+												FROM comprobante_det det
+												INNER JOIN comprobante_cab cab
+												ON det.numerotipo = cab.numerotipo AND det.tipo_comp = cab.tipo_comp
+												WHERE det.tipo_comp = '6' AND det.numerotipo = '$rowvl[0]' AND det.cuenta = '$vncuenta' AND cab.estado = '1'";
 												$resvk = mysqli_query($linkbd, $sqlvk);
 												$rowvk = mysqli_fetch_row($resvk);
 												$valorvk += $rowvk[0] - $rowvk[1];

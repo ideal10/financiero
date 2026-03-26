@@ -355,13 +355,16 @@
 
                         if($flag){
                             $cpc = isset($usada['cpc']) && $usada['cpc'] != "" ? "-".$usada['cpc'] : "";
-                            $auxiliar =URL."/ccp-auxiliarIngresosCuenta.php?vig=$usada[vigencia_gasto]&sec=$usada[seccion_presupuestal]";
-                            $auxiliar.="&cuenta=$usada[cuenta]&fuente=$usada[fuente]&medio=$usada[medio_pago]&cpc=$cpc&fechaIni=$arrFiltros[fecha_inicial_formato]";
-                            $auxiliar.="&fechaFin=$arrFiltros[fecha_final_formato]";
+
+                            $rubroOriginal = "$usada[cuenta]-$usada[fuente]-$usada[seccion_presupuestal]-$usada[vigencia_gasto]-$usada[medio_pago]-$usada[cpc]";
+                            $auxiliar =URL."/presupuesto/reportes/auxiliar/ingresos";
+                            $auxiliar.="?fecha_inicial=$arrFiltros[fecha_inicial]&fecha_final=$arrFiltros[fecha_final]&rubro=$rubroOriginal&tipo=rubro_ingreso";
+                            
+                           
                             $rubro = "$usada[cuenta]-$usada[fuente]";
                             $rubro.= $cpc != "" ? "-".$cpc : "";
-                            $usada['rubro_original'] = "$usada[cuenta]-$usada[fuente]-$usada[seccion_presupuestal]-$usada[vigencia_gasto]-$usada[medio_pago]-$usada[cpc]";
                             $usada['rubro'] = $rubro;
+                            $usada['rubro_original'] = $rubroOriginal;
                             $usada['auxiliar'] = $auxiliar;
                             $usada['codigo'] = $cuenta['codigo'];
                             $usada['tipo'] = $cuenta['tipo'];

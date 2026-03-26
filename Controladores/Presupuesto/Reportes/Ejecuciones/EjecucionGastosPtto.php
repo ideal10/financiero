@@ -606,11 +606,11 @@
                                 $rubro = "$usada[cuenta]-$usada[fuente]";
                             }
 
-                            $auxiliar =URL."/ccp-auxiliarGastosCuenta.php?vig=$usada[vigencia_gasto]&sec=$usada[seccion_presupuestal]";
-                            $auxiliar.="&cuenta=$usada[cuenta]&fuente=$usada[fuente]&medio=$usada[medio_pago]&fechaIni=$arrFiltros[fecha_inicial_formato]";
-                            $auxiliar.="&fechaFin=$arrFiltros[fecha_final_formato]";
+                            $rubroOriginal = "$usada[cuenta]-$usada[fuente]-$usada[seccion_presupuestal]-$usada[vigencia_gasto]-$usada[medio_pago]";
+                            $auxiliar =URL."/presupuesto/reportes/auxiliar/gastos";
+                            $auxiliar.="?fecha_inicial=$arrFiltros[fecha_inicial]&fecha_final=$arrFiltros[fecha_final]&rubro=$rubroOriginal&tipo=rubro_gasto";
                             $usada['rubro'] = $rubro;
-                            $usada['rubro_original'] = "$usada[cuenta]-$usada[fuente]-$usada[seccion_presupuestal]-$usada[vigencia_gasto]-$usada[medio_pago]";
+                            $usada['rubro_original'] = $rubroOriginal;
                             $usada['auxiliar'] = $auxiliar;
                             $usada['codigo'] = $cuenta['codigo'];
                             $usada['tipo'] = $cuenta['tipo'];
@@ -696,12 +696,12 @@
                                 $rubro = "$indicador-$usada[bpim]$meta-$usada[fuente]";
                             }
 
-                            $auxiliar =URL."/ccp-auxiliarGastosCuenta.php?vig=$usada[vigencia_gasto]&sec=$usada[seccion_presupuestal]";
-                            $auxiliar.="&cuenta=$usada[indicador]-$usada[bpim]-$usada[fuente]-$usada[seccion_presupuestal]-$usada[vigencia_gasto]";
-                            $auxiliar.="-$usada[medio_pago]&fuente=$usada[fuente]&medio=$usada[medio_pago]&fechaIni=$arrFiltros[fecha_inicial_formato]";
-                            $auxiliar.="&fechaFin=$arrFiltros[fecha_final_formato]";
+                            $rubroOriginal = "$usada[indicador]-$usada[bpim]-$usada[meta]-$usada[fuente]-$usada[seccion_presupuestal]-$usada[vigencia_gasto]-$usada[medio_pago]";
+                            $auxiliar =URL."/presupuesto/reportes/auxiliar/gastos";
+                            $auxiliar.="?fecha_inicial=$arrFiltros[fecha_inicial]&fecha_final=$arrFiltros[fecha_final]&rubro=$rubroOriginal&tipo=proyecto_bpin";
+                            
                             $usada['rubro'] = $rubro;
-                            $usada['rubro_original'] = "$usada[indicador]-$usada[bpim]-$usada[meta]-$usada[fuente]-$usada[seccion_presupuestal]-$usada[vigencia_gasto]-$usada[medio_pago]";
+                            $usada['rubro_original'] = $rubroOriginal;
                             $usada['auxiliar'] = $auxiliar;
                             $usada['tipo'] ="C";
                             $usada['sector'] = $cuenta['sector'];

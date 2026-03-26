@@ -36,8 +36,13 @@
             }
         } 
 
-        public function buscar(){
+        public function buscar($params){
             if(checkPermiso("r","presupuesto/procesos/modificacion-programacion-presupuestal/crear")){
+
+                $modificacion ="";
+                $acto ="";
+                if(!empty($params))list($modificacion,$acto) = explode(",",$params);
+
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/presupuesto/procesos/modificacion-programacion-presupuestal/crear"],
                     "pdf" => ["mostrar"=>true,"evento"=>"@click","funcion"=>"exportData(1)"],
@@ -46,6 +51,8 @@
                 ];
                 $data['titulo_pagina'] = "Modificación a la programación presupuestal";
                 $data['nombre_tipo_pagina'] = "Buscar";
+                $data['modificacion'] = $modificacion;
+                $data['acto'] = $acto;
                 $data['tipo_pagina'] = 3;
                 $data['vue'] =true;
                 $data['js'] = "Presupuesto/Procesos/modificaciones.js";
