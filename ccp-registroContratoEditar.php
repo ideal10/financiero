@@ -119,10 +119,9 @@ date_default_timezone_set("America/Bogota");
 								<div class="form-control w-15">
 									<label class="form-label" for="">Consecutivo:</label>
 									<div class="d-flex">
-										<button type="button" class="btn btn-primary" @click="nextItem('prev')">
-											<< /button>
-												<input type="text" style="text-align:center;" v-model="consecutivo" readonly>
-												<button type="button" class="btn btn-primary" @click="nextItem('next')">></button>
+										<button type="button" class="btn btn-primary" @click="nextItem('prev')"><</button>
+										<input type="text" style="text-align:center;" v-model="consecutivo" readonly>
+										<button type="button" class="btn btn-primary" @click="nextItem('next')">></button>
 									</div>
 								</div>
 								<div class="form-control w-15">
