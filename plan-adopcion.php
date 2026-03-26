@@ -45,7 +45,7 @@ session_start();
 			}
 		}
 	</script>
-	<script type="text/javascript" src="css/programas.js"></script>
+	<script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
 	<?php titlepag(); ?>
 </head>
 

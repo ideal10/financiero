@@ -21,7 +21,7 @@ date_default_timezone_set("America/Bogota");
 	<script src="css/calendario.js"></script>
 	<link href="css/css2.css" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css" rel="stylesheet" type="text/css" />
-	<script type="text/javascript" src="JQuery/jquery-2.1.4.min.js"></script>
+	<script type="text/javascript" src="JQuery/jquery-2.1.4.min.js?<?php echo filemtime('JQuery/jquery-2.1.4.min.js'); ?>"></script>
 	<script>
 		//************* ver reporte ************
 		//***************************************

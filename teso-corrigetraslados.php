@@ -18,8 +18,8 @@ date_default_timezone_set("America/Bogota");
   <title>:: SieS - Tesoreria</title>
   <link href="css/css2.css" rel="stylesheet" type="text/css" />
   <link href="css/css3.css" rel="stylesheet" type="text/css" />
-  <script type="text/javascript" src="css/programas.js"></script>
-  <script type="text/javascript" src="css/calendario.js"></script>
+  <script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
+  <script type="text/javascript" src="css/calendario.js?<?php echo filemtime('css/calendario.js'); ?>"></script>
   <script>
     //************* ver reporte ************
     //***************************************

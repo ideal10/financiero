@@ -15,10 +15,10 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 <head>
 	<meta http-equiv="Content-Type" content="text/html" />
 	<title>SPID-Planeaci&oacute;n Estrat&eacute;gica</title>
-	<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
-	<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
+	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
+	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
-	<script type="text/javascript" src="css/programas.js"></script>
+	<script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
 	<script src="JQuery/jquery-2.1.4.min.js"></script>
 	<script src="JQuery/autoNumeric-master/autoNumeric-min.js"></script>
 	<style>
@@ -804,8 +804,8 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 							<td>
 								<div class="onoffswitch">
 									<input type="checkbox" name="onoffswitch" class="onoffswitch-checkbox" id="myonoffswitch" value="<?php echo $_POST[onoffswitch]; ?>" <?php if ($_POST[onoffswitch] == 1) {
-																																											echo "checked";
-																																										} ?> onChange="cambiocheck();" />
+																																												echo "checked";
+																																											} ?> onChange="cambiocheck();" />
 									<label class="onoffswitch-label " for="myonoffswitch">
 										<span class="onoffswitch-inner"></span>
 										<span class="onoffswitch-switch"></span>

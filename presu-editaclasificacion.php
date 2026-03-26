@@ -21,7 +21,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 	<title>:: IDEAL 10 - Presupuesto</title>
 	<link href="css/css2.css" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css" rel="stylesheet" type="text/css" />
-	<script type="text/javascript" src="css/programas.js"></script>
+	<script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
 	<script>
 		function despliegamodalm(_valor, _tip, mensa, pregunta) {
 			document.getElementById("bgventanamodalm").style.visibility = _valor;

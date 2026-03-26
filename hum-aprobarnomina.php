@@ -22,7 +22,7 @@ date_default_timezone_set("America/Bogota");
     <link href="favicon.ico" rel="shortcut icon" />
     <link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" />
     <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" />
-    <link href="css/css4.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" />
+    <link href="css/css4.css?<?php echo filemtime('css/css4.css'); ?>" rel="stylesheet" type="text/css" />
     <link href="sweetalert2/dist/sweetalert2.min.css" rel="stylesheet">
     <script src="sweetalert2/dist/sweetalert2.min.js"></script>
     <script src="vue/vue.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
@@ -34,7 +34,9 @@ date_default_timezone_set("America/Bogota");
     <header>
         <table>
             <tr>
-                <script>barra_imagenes("hum");</script><?php cuadro_titulos(); ?>
+                <script>
+                    barra_imagenes("hum");
+                </script><?php cuadro_titulos(); ?>
             </tr>
         </table>
     </header>
@@ -104,7 +106,8 @@ date_default_timezone_set("America/Bogota");
                         <select v-model="idliq" style="width:100%;" v-on:change="cargainfo()">
                             <option disabled value="">Seleccione nómina</option>
                             <option v-for="(infonominas, index) in infonomina" :value="index">{{infonominas[0]}} -
-                                {{infonominas[3]}}</option>
+                                {{infonominas[3]}}
+                            </option>
                         </select>
                     </td>
                 </tr>
@@ -189,7 +192,8 @@ date_default_timezone_set("America/Bogota");
                                                 infotercero[4] }}</td>
                                             <td
                                                 style="font: 120% sans-serif; padding-left:10px; width:15%; text-align:right;">
-                                                {{ infotercero[5] }}</td>
+                                                {{ infotercero[5] }}
+                                            </td>
                                         </tr>
                                     </tbody>
                                 </table>

@@ -15,10 +15,10 @@ date_default_timezone_set("America/Bogota");
 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1" />
 	<meta http-equiv="X-UA-Compatible" content="IE=9" />
 	<title>:: IDEAL 10 - Contabilidad</title>
-	<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
-	<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
-	<script type="text/javascript" src="css/programas.js"></script>
-	<script type="text/javascript" src="css/calendario.js"></script>
+	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
+	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
+	<script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
+	<script type="text/javascript" src="css/calendario.js?<?php echo filemtime('css/calendario.js'); ?>"></script>
 	<script>
 		function despliegamodalm(_valor, _tip, mensa, pregunta) {
 			document.getElementById("bgventanamodalm").style.visibility = _valor;

@@ -11,12 +11,12 @@ $linkbd_v7->set_charset("utf8");
 
 session_start();
 date_default_timezone_set("America/Bogota");
-$_POST['fecha'] = isset($_POST['fecha']) && $_POST['fecha'] != "" ? $_POST['fecha'] : "01/01/".date("Y");
+$_POST['fecha'] = isset($_POST['fecha']) && $_POST['fecha'] != "" ? $_POST['fecha'] : "01/01/" . date("Y");
 $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['fecha2'] : date("d/m/Y");
-if(!checkPermisoLegacy("w","cont-balancepruebanicsp")){
-		header("location: index2");
-		die();
-	}
+if (!checkPermisoLegacy("w", "cont-balancepruebanicsp")) {
+    header("location: index2");
+    die();
+}
 ?>
 <!DOCTYPE>
 <html lang="es">
@@ -27,12 +27,12 @@ if(!checkPermisoLegacy("w","cont-balancepruebanicsp")){
     <meta name="viewport" content="user-scalable=no">
     <title>:: IDEAL 10 - Contabilidad</title>
     <link href="favicon.ico" rel="shortcut icon" />
-    <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
-    <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
+    <link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
+    <link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/css4.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
-    <link href="css/style.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
-    <script type="text/javascript" src="css/calendario.js"></script>
-    <script type="text/javascript" src="css/programas.js"></script>
+    <link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
+    <script type="text/javascript" src="css/calendario.js?<?php echo filemtime('css/calendario.js'); ?>"></script>
+    <script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
     <script type="text/javascript" src="jquery-1.11.0.min.js"></script>
 
     <style>
@@ -287,6 +287,7 @@ if(!checkPermisoLegacy("w","cont-balancepruebanicsp")){
         #t3 {
             background-color: white !important;
         }
+
         /* estilos para el checkbox sin reversion ---------------------------------------------------------- */
 
         .c4 input[type="checkbox"]:not(:checked),
@@ -367,7 +368,7 @@ if(!checkPermisoLegacy("w","cont-balancepruebanicsp")){
         .c4 #t4:hover:before {
             border: 2px solid #4778d9 !important;
         }
-        
+
 
         #t4 {
             background-color: white !important;
@@ -375,7 +376,7 @@ if(!checkPermisoLegacy("w","cont-balancepruebanicsp")){
     </style>
 
     <script>
-        $(window).load(function () {
+        $(window).load(function() {
             $('#cargando').hide();
             /*  const fechaInicial = new Date(new Date().getFullYear(),0,1).toISOString().split("T")[0];
              const fechaFinal = new Date().toISOString().split("T")[0];
@@ -384,6 +385,7 @@ if(!checkPermisoLegacy("w","cont-balancepruebanicsp")){
              document.querySelector("#fecha").value = arrFechaInicial[2]+"/"+arrFechaInicial[1]+"/"+arrFechaInicial[0];
              document.querySelector("#fecha2").value = arrFechaFinal[2]+"/"+arrFechaFinal[1]+"/"+arrFechaFinal[0]; */
         });
+
         function pdf() {
             document.form2.action = "pdfbalance.php";
             document.form2.target = "_BLANK";
@@ -391,6 +393,7 @@ if(!checkPermisoLegacy("w","cont-balancepruebanicsp")){
             document.form2.action = "";
             document.form2.target = "";
         }
+
         function excell() {
             document.form2.action = "cont-balancepruebanicspexcel.php";
             document.form2.target = "_BLANK";
@@ -398,10 +401,12 @@ if(!checkPermisoLegacy("w","cont-balancepruebanicsp")){
             document.form2.action = "";
             document.form2.target = "";
         }
+
         function despliegamodal2(_valor, _nomcu) {
             document.getElementById("bgventanamodal2").style.visibility = _valor;
-            if (_valor == "hidden") { document.getElementById('ventana2').src = ""; }
-            else {
+            if (_valor == "hidden") {
+                document.getElementById('ventana2').src = "";
+            } else {
                 document.getElementById('ventana2').src = "cuentasgral-ventana01.php?vigencia=<?php echo $_SESSION['vigencia'] ?>&objeto=" + _nomcu + "&nobjeto=000";
             }
         }
@@ -413,6 +418,7 @@ if(!checkPermisoLegacy("w","cont-balancepruebanicsp")){
             var fech1 = document.getElementById("fecha2").value;
             window.open("cont-auxiliarcuenta.php?cod=" + id + "&fec=" + fech + "&fec1=" + fech1);
         }
+
         function validar() {
             var fech = document.getElementById("fecha").value;
             var fech1 = document.getElementById("fecha2").value;
@@ -420,8 +426,7 @@ if(!checkPermisoLegacy("w","cont-balancepruebanicsp")){
             var separador2 = fech1.split("/");
             if (separador1[2] < '2018' || separador2[2] < '2018') {
                 alert('Las fechas deben ser mayores del 2017');
-            }
-            else {
+            } else {
                 document.form2.submit();
             }
         }
@@ -457,13 +462,13 @@ if(!checkPermisoLegacy("w","cont-balancepruebanicsp")){
             document.form2.submit();
         }
         var expanded = false;
+
         function showCheckboxes() {
             var checkboxes = document.getElementById("checkboxes");
             if (!expanded) {
                 checkboxes.style.display = "block";
                 expanded = true;
-            }
-            else {
+            } else {
                 checkboxes.style.display = "none";
                 expanded = false;
             }
@@ -559,20 +564,22 @@ if(!checkPermisoLegacy("w","cont-balancepruebanicsp")){
     </div>
     <table>
         <tr>
-            <script>barra_imagenes("cont");</script><?php cuadro_titulos(); ?>
+            <script>
+                barra_imagenes("cont");
+            </script><?php cuadro_titulos(); ?>
         </tr>
         <tr><?php menu_desplegable("cont"); ?></tr>
     </table>
     <div class="bg-white group-btn p-1"><button type="button"
             onclick="window.location.href='cont-balancepruebanicsp.php'"
             class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
-            <span><?=$data['botones']['nuevo']['nombre'] != "" ? $data['botones']['nuevo']['nombre'] : "Nuevo"?></span>
+            <span><?= $data['botones']['nuevo']['nombre'] != "" ? $data['botones']['nuevo']['nombre'] : "Nuevo" ?></span>
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
                 <path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"></path>
             </svg>
         </button><button type="button" onclick="document.form2.submit()"
             class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
-            <span><?=$data['botones']['buscar']['nombre'] != "" ? $data['botones']['buscar']['nombre'] : "Buscar"?></span>
+            <span><?= $data['botones']['buscar']['nombre'] != "" ? $data['botones']['buscar']['nombre'] : "Buscar" ?></span>
             <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 -960 960 960">
                 <path
@@ -590,7 +597,7 @@ if(!checkPermisoLegacy("w","cont-balancepruebanicsp")){
             </svg>
         </button><button type="button" onclick="mypop=window.open('cont-principal.php','','');mypop.focus();"
             class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
-            <span><?=$data['botones']['ventana']['nombre'] != "" ? $data['botones']['ventana']['nombre'] : "Nueva ventana"?></span>
+            <span><?= $data['botones']['ventana']['nombre'] != "" ? $data['botones']['ventana']['nombre'] : "Nueva ventana" ?></span>
             <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 -960 960 960">
                 <path
@@ -599,7 +606,7 @@ if(!checkPermisoLegacy("w","cont-balancepruebanicsp")){
             </svg>
         </button><button type="button" onclick="pdf()"
             class="btn btn-danger btn-danger-hover d-flex justify-between align-items-center">
-            <span><?=$data['botones']['pdf']['nombre'] != "" ? $data['botones']['pdf']['nombre'] : "Exportar PDF"?></span>
+            <span><?= $data['botones']['pdf']['nombre'] != "" ? $data['botones']['pdf']['nombre'] : "Exportar PDF" ?></span>
             <svg xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 0 512 512"><!-- !Font Awesome Free 6.5.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2024 Fonticons, Inc. -->
                 <path
@@ -608,7 +615,7 @@ if(!checkPermisoLegacy("w","cont-balancepruebanicsp")){
             </svg>
         </button><button type="button" onclick="excell()"
             class="btn btn-success btn-success-hover d-flex justify-between align-items-center">
-            <span><?=$data['botones']['excel']['nombre'] != "" ? $data['botones']['excel']['nombre'] : "Exportar Excel"?></span>
+            <span><?= $data['botones']['excel']['nombre'] != "" ? $data['botones']['excel']['nombre'] : "Exportar Excel" ?></span>
             <svg class="fill-black group-hover:fill-white w-4 h-4" xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 0 384 512"><!--!Font Awesome Free 6.5.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2024 Fonticons, Inc. -->
                 <path
@@ -695,8 +702,8 @@ if(!checkPermisoLegacy("w","cont-balancepruebanicsp")){
                     </div>
                     <div class="c1" style="display:inline-block; ">
                         <input type="checkbox" id="consolidado" name="consolidado" <?php if (isset($_POST['consolidado'])) {
-                            echo "checked";
-                        } ?>
+                                                                                        echo "checked";
+                                                                                    } ?>
                             value="<?php echo $_POST['consolidado'] ?>" onChange="validaConsolidado(this)" />
                         <label for="consolidado" id="t1">
                         </label>
@@ -707,8 +714,8 @@ if(!checkPermisoLegacy("w","cont-balancepruebanicsp")){
                     </div>
                     <div class="c2" style="display:inline-block; ">
                         <input type="checkbox" id="cierre" name="cierre" <?php if (isset($_POST['cierre'])) {
-                            echo "checked";
-                        } ?> value="<?php echo $_POST['cierre'] ?>" onChange="validaCierre(this)" />
+                                                                                echo "checked";
+                                                                            } ?> value="<?php echo $_POST['cierre'] ?>" onChange="validaCierre(this)" />
                         <label for="cierre" id="t2">
                         </label>
                     </div>
@@ -718,8 +725,8 @@ if(!checkPermisoLegacy("w","cont-balancepruebanicsp")){
                     </div>
                     <div class="c3" style="display:inline-block; ">
                         <input type="checkbox" id="externo" name="externo" <?php if (isset($_POST['externo'])) {
-                            echo "checked";
-                        } ?> value="<?php echo $_POST['externo'] ?>" onChange="validaExterno(this)" />
+                                                                                echo "checked";
+                                                                            } ?> value="<?php echo $_POST['externo'] ?>" onChange="validaExterno(this)" />
                         <label for="externo" id="t3">
                         </label>
                     </div>
@@ -738,15 +745,15 @@ if(!checkPermisoLegacy("w","cont-balancepruebanicsp")){
                         onKeyUp="return tabular(event,this) " tabindex="8">&nbsp;<a href="#" tabindex="9"
                         onClick="despliegamodal2('visible','cuenta2')"><img src="imagenes/find02.png"
                             style="width:20px;" align="absmiddle" border="0"></a></td>
-                
+
                 <td class="saludo1">
                     <div style="display:inline-block;">
                         <label>Sin reversion</label>
                     </div>
                     <div class="c4" style="display:inline-block; ">
                         <input type="checkbox" id="sinReversion" name="sinReversion" <?php if (isset($_POST['sinReversion'])) {
-                            echo "checked";
-                        } ?> value="<?php echo $_POST['sinReversion'] ?>" onChange="validaSinReversion(this)" />
+                                                                                            echo "checked";
+                                                                                        } ?> value="<?php echo $_POST['sinReversion'] ?>" onChange="validaSinReversion(this)" />
                         <label for="sinReversion" id="t4">
                         </label>
                     </div>
@@ -759,7 +766,7 @@ if(!checkPermisoLegacy("w","cont-balancepruebanicsp")){
                         $deabilidato = 'disabled';
                     }
                     if ($_POST['externo'] == '1') {
-                        ?>
+                    ?>
                         <select id='cc' name="cc" onKeyUp="return tabular(event,this)" style="width:70%;" tabindex="10">
                             <option value="">Seleccione...</option>
                             <?php
@@ -790,7 +797,7 @@ if(!checkPermisoLegacy("w","cont-balancepruebanicsp")){
                         <input type='hidden' name='baseext' id='baseext' value='"<?php $_POST['baseext']; ?>"'>
                         <input type='hidden' name='baseextUsuario' id='baseextUsuario'
                             value='"<?php $_POST['baseextUsuario']; ?>"'>
-                        <?php
+                    <?php
                     } else {
                         if ($_POST['consolidado'] != '1') {
                             $baseCentral = '';
@@ -801,7 +808,7 @@ if(!checkPermisoLegacy("w","cont-balancepruebanicsp")){
                             $baseCentral = $rowCentral[0];
                             $usuarioBase = $rowCentral[1];
                         }
-                        ?>
+                    ?>
                         <input type="hidden" name='cc'>
                         <div class="multiselect" id="multiselct">
                             <div class="selectBox" <?php if ($_POST['consolidado'] != '1') { ?> onclick='showCheckboxes()' ;
@@ -827,13 +834,13 @@ if(!checkPermisoLegacy("w","cont-balancepruebanicsp")){
                         </div>
                         <input type="hidden" name="filtros" id="filtros" value="<?php echo $_POST['filtros']; ?>" value="">
 
-                        <?php
+                    <?php
                     }
                     ?>
 
 
                 </td>
-                
+
             </tr>
         </table>
         <input type="hidden" name="tipocc1" value='<?php echo $_POST['tipocc1'] ?>'>
@@ -860,7 +867,6 @@ if(!checkPermisoLegacy("w","cont-balancepruebanicsp")){
                         } else {
                             $resultado .= " or $tabla.centrocosto like '$arreglo[$i]'";
                         }
-
                     }
                     $unidades = substr($unidades, 0, -1);
                     if ($tamArreglo > 0) {
@@ -944,17 +950,17 @@ if(!checkPermisoLegacy("w","cont-balancepruebanicsp")){
                 $i = 0;
 
                 $docReversados = [];
-                if($_POST['sinReversion'] == '1'){
+                if ($_POST['sinReversion'] == '1') {
                     //buscar los comprobantes revesados con sus pares
 
                     $sqrlRev = "SELECT tipo_comp, numerotipo FROM comprobante_cab WHERE tipo_comp > 2000 AND fecha between '$fechaf1' AND '$fechaf2' AND estado = '1' ORDER BY tipo_comp, numerotipo";
                     $resRev = mysqli_query($linkbd_v7, $sqrlRev);
-                    while($rowRev = mysqli_fetch_row($resRev)){
-                        array_push($docReversados,"{$rowRev[0]} {$rowRev[1]}");
-                        array_push($docReversados, ($rowRev[0]-2000)." ".$rowRev[1]);
+                    while ($rowRev = mysqli_fetch_row($resRev)) {
+                        array_push($docReversados, "{$rowRev[0]} {$rowRev[1]}");
+                        array_push($docReversados, ($rowRev[0] - 2000) . " " . $rowRev[1]);
                     }
                 }
-                $condicionRev = " AND comprobante_det.id_comp NOT IN ('".implode("','", $docReversados)."') ";
+                $condicionRev = " AND comprobante_det.id_comp NOT IN ('" . implode("','", $docReversados) . "') ";
 
                 //echo $sqlr2;
                 $pctas = array();
@@ -1504,15 +1510,18 @@ if(!checkPermisoLegacy("w","cont-balancepruebanicsp")){
     <script type="text/javascript">
         let ftr = document.getElementById('filtros').value;
 
-        jQuery(function ($) {
+        jQuery(function($) {
             if (jQuery) {
-                var countChecked = function () {
+                var countChecked = function() {
                     var texto = "";
                     $("input[name=tipocc]:checked").each(
-                        function () { texto += ($(this).attr('class')) + "-"; }
+                        function() {
+                            texto += ($(this).attr('class')) + "-";
+                        }
                     );
-                    if (texto == '') { $("#texto").text("Selecciona..."); }
-                    else {
+                    if (texto == '') {
+                        $("#texto").text("Selecciona...");
+                    } else {
                         $("#texto").text(texto.substring(0, texto.length - 1));
                         $('input[name=filtros]').val(texto.substring(0, texto.length - 1));
                     }
@@ -1529,7 +1538,7 @@ if(!checkPermisoLegacy("w","cont-balancepruebanicsp")){
             }
         });
 
-        $(document).on("click", function (e) {
+        $(document).on("click", function(e) {
 
             var container = $("#multiselct");
 

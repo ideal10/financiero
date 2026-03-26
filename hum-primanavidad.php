@@ -16,11 +16,11 @@ date_default_timezone_set("America/Bogota");
 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1" />
 	<meta http-equiv="X-UA-Compatible" content="IE=9" />
 	<title>:: Spid - Gestion Humana</title>
-	<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
-	<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
+	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
+	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
-	<script type="text/javascript" src="css/calendario.js"></script>
-	<script type="text/javascript" src="css/programas.js"></script>
+	<script type="text/javascript" src="css/calendario.js?<?php echo filemtime('css/calendario.js'); ?>"></script>
+	<script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
 	<script>
 		function guardar() {
 			if (document.form2.tperiodo.value != '-1' && document.form2.periodo.value != '-1') {
@@ -367,15 +367,15 @@ date_default_timezone_set("America/Bogota");
 					<?php
 					if ($_POST[tperiodo] == '1') {
 					?><input type="hidden" name="mesnum" value='1'> <?php
-																			}
-																			if ($_POST[tperiodo] == '2') {
-																				?>
+																}
+																if ($_POST[tperiodo] == '2') {
+																	?>
 						<select name="mesnum" id="mesnum">
 							<option value="1" <?php if ($_POST[mesnum] == '1') echo "selected" ?>>1 Quincena</option>
 							<option value="2" <?php if ($_POST[mesnum] == '2') echo "selected" ?>>2 Quincena</option>
 						</select>
 					<?php
-																			}
+																}
 					?>
 					<input type="button" value="Calcular" name="calcular" onClick="validar()">
 				</td>

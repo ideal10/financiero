@@ -20,7 +20,7 @@ date_default_timezone_set("America/Bogota");
 	<meta http-equiv="X-UA-Compatible" content="IE=9" />
 	<script src="sweetalert2/dist/sweetalert2.min.js"></script>
 	<link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
-	<script type="text/javascript" src="css/programas.js"></script>
+	<script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
 	<title>:: IDEAL 10 - Tesorer&iacute;a</title>
 	<script>
 		function buscacta(e) {

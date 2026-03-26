@@ -19,9 +19,9 @@ titlepag();
 	<title>:: IDEAL 10 - Parametrización</title>
 	<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" />
 	<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" />
-	<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" />
+	<link href="css/css4.css?<?php echo filemtime('css/css4.css'); ?>" rel="stylesheet" type="text/css" />
 	<script src="css/programas.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
-	<script type="text/javascript" src="JQuery/jquery-2.1.4.min.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
+	<script type="text/javascript" src="JQuery/jquery-2.1.4.min.js?<?php echo filemtime('JQuery/jquery-2.1.4.min.js'); ?>"></script>
 	<script>
 		function verUltimaPos(idcta, filas, filtro) {
 			var scrtop = $('#divdet').scrollTop();

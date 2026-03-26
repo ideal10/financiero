@@ -19,7 +19,7 @@ date_default_timezone_set("America/Bogota");
 	<title>:: IDEAL 10 - Tesorer&iacute;a</title>
 	<link href="favicon.ico" rel="shortcut icon" />
 	<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" />
-	<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
+	<script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
 	<script>
 		function buscacta(e) {
 			if (document.form2.cuenta.value != "") {
@@ -340,10 +340,10 @@ date_default_timezone_set("America/Bogota");
 					<div class="c1"><input type="checkbox" id="avaluoc" name="avaluoc" onChange="validafinalizar(this)" <?php if ($_POST['avaluoc'] != "") {
 																															echo "checked";
 																														} ?> /><label for="avaluoc" id="t1"></label><input type="text" name="num1" value="<?php echo $_POST['num1'] ?>" onKeyUp="return tabular(event,this)" onKeyPress="javascript:return solonumeros(event)" style="width: 18%;text-align: center;margin-left: 3%" <?php if ($_POST['avaluoc'] == "") {
-																																																																																																										echo "readonly";
-																																																																																																									} ?>> <span>- </span> <input type="text" name="num2" value="<?php echo $_POST['num2'] ?>" onKeyUp="return tabular(event,this)" onKeyPress="javascript:return solonumeros(event)" style="width: 18%;text-align: center" <?php if ($_POST['avaluoc'] == "") {
-																																																																																																																																																																												echo "readonly";
-																																																																																																																																																																											} ?>></div>
+																																																																																															echo "readonly";
+																																																																																														} ?>> <span>- </span> <input type="text" name="num2" value="<?php echo $_POST['num2'] ?>" onKeyUp="return tabular(event,this)" onKeyPress="javascript:return solonumeros(event)" style="width: 18%;text-align: center" <?php if ($_POST['avaluoc'] == "") {
+																																																																																																																																																																echo "readonly";
+																																																																																																																																																															} ?>></div>
 				</td>
 				<?php
 				if ($_POST['tipop'] == 'urbano') {

@@ -18,7 +18,7 @@ date_default_timezone_set("America/Bogota");
 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1" />
 	<meta http-equiv="X-UA-Compatible" content="IE=9" />
 	<title>:: Spid - Contratacion</title>
-	<script type="text/javascript" src="JQuery/jquery-2.1.4.min.js"></script>
+	<script type="text/javascript" src="JQuery/jquery-2.1.4.min.js?<?php echo filemtime('JQuery/jquery-2.1.4.min.js'); ?>"></script>
 	<script type="text/javascript" src="JQuery/autoNumeric-master/autoNumeric-min.js"></script>
 	<script>
 		function verpaa() {
@@ -315,10 +315,10 @@ date_default_timezone_set("America/Bogota");
 			$('#valanti').autoNumeric('init');
 		});
 	</script>
-	<script type="text/javascript" src="css/programas.js"></script>
-	<script type="text/javascript" src="css/calendario.js"></script>
-	<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
-	<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
+	<script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
+	<script type="text/javascript" src="css/calendario.js?<?php echo filemtime('css/calendario.js'); ?>"></script>
+	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
+	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
 	<style>
 		.c1 input[type="checkbox"]:not(:checked),
@@ -852,320 +852,320 @@ date_default_timezone_set("America/Bogota");
 
 			$_POST[oculto] = "0";
 		?><script> </script> <?php
-										} else {
-											if ($_POST[estsemaforo1] == "0") {
-												$_POST[estsemaforo1] = "1";
-											}
-										}
+							} else {
+								if ($_POST[estsemaforo1] == "0") {
+									$_POST[estsemaforo1] = "1";
+								}
+							}
 
-										if (($_POST[pesactiva] == "3") || ($_POST[solcompra] != "")) {
-											if ($_POST[estsemaforo3] == "0") {
-												$_POST[estsemaforo3] = "1";
-											}
-										}
-										switch ($_POST[estsemaforo1]) {
-											case "0":
-												$p1luzcem1 = $cmrojo;
-												$p1luzcem2 = $cmoff;
-												$p1luzcem3 = $cmoff;
-												break;
-											case "1":
-											case "2":
-												$p1luzcem1 = $cmoff;
-												$p1luzcem2 = $cmamarillo;
-												$p1luzcem3 = $cmoff;
-												break;
-											case "3":
-												$p1luzcem1 = $cmoff;
-												$p1luzcem2 = $cmoff;
-												$p1luzcem3 = $cmverde;
-												break;
-										}
-										switch ($_POST[estsemaforo2]) {
-											case "0":
-												$p2luzcem1 = $cmrojo;
-												$p2luzcem2 = $cmoff;
-												$p2luzcem3 = $cmoff;
-												break;
-											case "1":
-												$p2luzcem1 = $cmoff;
-												$p2luzcem2 = $cmamarillo;
-												$p2luzcem3 = $cmoff;
-												break;
-											case "2":
-												$p2luzcem1 = $cmoff;
-												$p2luzcem2 = $cmoff;
-												$p2luzcem3 = $cmverde;
-												break;
-										}
-										switch ($_POST[estsemaforo3]) {
-											case "0":
-												$p3luzcem1 = $cmrojo;
-												$p3luzcem2 = $cmoff;
-												$p3luzcem3 = $cmoff;
-												break;
-											case "1":
-											case "2":
-												$p3luzcem1 = $cmoff;
-												$p3luzcem2 = $cmamarillo;
-												$p3luzcem3 = $cmoff;
-												break;
-											case "3":
-												$p3luzcem1 = $cmoff;
-												$p3luzcem2 = $cmoff;
-												$p3luzcem3 = $cmverde;
-												break;
-										}
-										switch ($_POST[estsemaforo4]) {
-											case "0":
-												$p4luzcem1 = $cmrojo;
-												$p4luzcem2 = $cmoff;
-												$p4luzcem3 = $cmoff;
-												break;
-											case "1":
-												$p4luzcem1 = $cmoff;
-												$p4luzcem2 = $cmamarillo;
-												$p4luzcem3 = $cmoff;
-												break;
-											case "2":
-												$p4luzcem1 = $cmoff;
-												$p4luzcem2 = $cmoff;
-												$p4luzcem3 = $cmverde;
-												break;
-										}
-										//*****************************************************************
-										switch ($_POST[pesactiva]) {
-											case "1":
-												$check1 = "checked";
-												$check2 = "";
-												$check3 = "";
-												$check4 = "";
-												break;
-											case "2":
-												$check1 = "";
-												$check2 = "checked";
-												$check3 = "";
-												$check4 = "";
-												break;
-											case "3":
-												$check1 = "";
-												$check2 = "";
-												$check3 = "checked";
-												$check4 = "";
-												break;
-											case "4":
-												$check1 = "";
-												$check2 = "";
-												$check3 = "";
-												$check4 = "checked";
-												break;
-										}
-										//*****************************************************************
-										if ($_POST[solcompra] != "") {
-											$sqlr = "SELECT * FROM contrasoladquisiciones WHERE codsolicitud='" . $_POST[solcompra] . "'";
-											$row = mysql_fetch_row(mysql_query($sqlr, $linkbd));
-											$_POST[concepto] = strtoupper($row[2]);
-											$_POST[obcontra] = strtoupper($row[2]);
-											$codsolicita = explode("-", $row[3]);
-											$xx = count($_POST[sdocumento]);
-											for ($posi = 0; $posi < $xx; $posi++) {
-												unset($_POST[sdocumento][0]);
-												unset($_POST[snombre][0]);
-												unset($_POST[sidependencian][0]);
-												unset($_POST[sndependencia][0]);
-												$_POST[sdocumento] = array_values($_POST[sdocumento]);
-												$_POST[snombre] = array_values($_POST[snombre]);
-												$_POST[sidependencian] = array_values($_POST[sidependencian]);
-												$_POST[sndependencia] = array_values($_POST[sndependencia]);
-											}
-											foreach ($codsolicita as &$valor) {
-												$nresul = buscatercerod($valor);
-												$_POST[sdocumento][] = $valor;
-												$_POST[snombre][] = $nresul[0];
-												$_POST[sidependencia][] = $nresul[2];
-												$_POST[sndependencia][] = $nresul[1];
-											}
-											unset($valor);
-											$sqlrcdp = "select distinct * from pptocdp where pptocdp.vigencia='" . $row[9] . "' and pptocdp.consvigencia='" . $row[6] . "' ";
-											$cont = 0;
-											$rowcdp = mysql_fetch_row(mysql_query($sqlrcdp, $linkbd));
-											$_POST[numerocdp] = $rowcdp[2];
-											$modfecha1 = date("d-m-Y", strtotime($rowcdp[3]));
-											$_POST[fechacdp] = $modfecha1;
-											$_POST[estadocdp] = $rowcdp[5];
-											switch ($rowcdp[5]) {
-												case "S":
-													$_POST[estadoccdp] = 'DISPONIBLE';;
-													break;
-												case "C":
-													$_POST[estadoccdp] = 'CON REGISTRO';
-													break;
-												case "N":
-													$_POST[estadoccdp] = 'ANULADO';
-													break;
-											}
-											$sqlrrp = "SELECT consvigencia,valor FROM pptorp WHERE idcdp='" . $rowcdp[2] . "' AND vigencia='" . $row[9] . "'";
-											$rowrp = mysql_fetch_row(mysql_query($sqlrrp, $linkbd));
-											$_POST[nregpresu] = $rowrp[0];
-											$_POST[vregpresu] = $rowrp[1];
-											$cuentagas = 0;
-											$cuentaing = 0;
-											$diferencia = 0;
-											$t = count($_POST[dcuentas]);
-											for ($x = 0; $x < $t; $x++) {
-												unset($_POST[dcuentas][$x]);
-												unset($_POST[dtgastos][$x]);
-												unset($_POST[dtipogastos][$x]);
-												unset($_POST[dncuentas][$x]);
-												unset($_POST[dgastos][$x]);
-												unset($_POST[dcfuentes][$x]);
-												unset($_POST[dfuentes][$x]);
-												unset($_POST[dmetas][$x]);
-												unset($_POST[dnmetas][$x]);
-												unset($_POST[dconproyec][$x]);
-												unset($_POST[dcodproyec][$x]);
-												unset($_POST[dnomproyec][$x]);
-											}
-											$_POST[dtgastos] = array_values($_POST[dtgastos]);
-											$_POST[dcuentas] = array_values($_POST[dcuentas]);
-											$_POST[dtipogastos] = array_values($_POST[dtipogastos]);
-											$_POST[dncuentas] = array_values($_POST[dncuentas]);
-											$_POST[dgastos] = array_values($_POST[dgastos]);
-											$_POST[dfuentes] = array_values($_POST[dfuentes]);
-											$_POST[dcfuentes] = array_values($_POST[dcfuentes]);
-											$_POST[dmetas] = array_values($_POST[dmetas]);
-											$_POST[dnmetas] = array_values($_POST[dnmetas]);
-											$_POST[dconproyec] = array_values($_POST[dconproyec]);
-											$_POST[dcodproyec] = array_values($_POST[dcodproyec]);
-											$_POST[dnomproyec] = array_values($_POST[dnomproyec]);
-											$sqlr3 = "SELECT * FROM contrasoladquisicionesgastos WHERE codsolicitud='" . $_POST[solcompra] . "'";
-											$res3 = mysql_query($sqlr3, $linkbd);
-											$contador1 = 0;
-											while ($row3 = mysql_fetch_row($res3)) {
-												$contador1 = $contador1 + 1;
-												$_POST[dcuentas][] = $row3[3];
-												$tipo = substr($row3[3], 0, 1);
-												$nresul = buscacuentapres($row3[3], $tipo);
-												$_POST[dncuentas][] = $nresul;
-												$ind = substr($row3[3], 0, 1);
-												if ($ind == 2) {
-													$sqlr4 = "select nombre from pptofutfuentefunc where codigo='$row3[4]'";
-													$res4 = mysql_query($sqlr4, $linkbd);
-													$row4 = mysql_fetch_row($res4);
-												} else {
-													$sqlr4 = "select nombre from pptofutfuenteinv where codigo='$row3[4]'";
-													$res4 = mysql_query($sqlr4, $linkbd);
-													$row4 = mysql_fetch_row($res4);
-												}
-												$_POST[dtipogastos][] = $row3[1];
-												if ($row3[1] == "2") {
-													$_POST[dtgastos][] = "Funcionamiento";
-												} elseif ($row3[1] == "3") {
-													$_POST[dtgastos][] = "Deuda";
-												} else {
-													$_POST[dtgastos][] = "Inversion";
-												}
-												$_POST[dfuentes][] = $row4[0];
-												$_POST[dcfuentes][] = $row3[4];
-												$_POST[dgastos][] = $row3[5];
-												$sqlr5 = "select nombre from presuplandesarrollo where codigo='$row3[2]'";
-												$res5 = mysql_query($sqlr5, $linkbd);
-												$row5 = mysql_fetch_row($res5);
-												$_POST[dmetas][] = $row3[2];
-												$_POST[dnmetas][] = $row5[0];
-												$_POST[dconproyec][] = $row3[7];
-												$sqlr6 = "select codigo, nombre from planproyectos where consecutivo='$row3[7]'";
-												$res6 = mysql_query($sqlr6, $linkbd);
-												$row6 = mysql_fetch_row($res6);
-												$_POST[dcodproyec][] = $row6[0];
-												$_POST[dnomproyec][] = $row6[1];
-											}
-										}
-										//*****************************************************************
-										if ($_POST[bctercero] == '1') {
-											$nresul = buscatercerod($_POST[tercero]);
-											if ($nresul[0] != '') {
-												$_POST[ntercero] = $nresul[0];
-												$_POST[dependencia] = $nresul[1];
-												$_POST[iddependencia] = $nresul[2];
-											} else {
-												$_POST[ntercero] = "";
-											?><script>
+							if (($_POST[pesactiva] == "3") || ($_POST[solcompra] != "")) {
+								if ($_POST[estsemaforo3] == "0") {
+									$_POST[estsemaforo3] = "1";
+								}
+							}
+							switch ($_POST[estsemaforo1]) {
+								case "0":
+									$p1luzcem1 = $cmrojo;
+									$p1luzcem2 = $cmoff;
+									$p1luzcem3 = $cmoff;
+									break;
+								case "1":
+								case "2":
+									$p1luzcem1 = $cmoff;
+									$p1luzcem2 = $cmamarillo;
+									$p1luzcem3 = $cmoff;
+									break;
+								case "3":
+									$p1luzcem1 = $cmoff;
+									$p1luzcem2 = $cmoff;
+									$p1luzcem3 = $cmverde;
+									break;
+							}
+							switch ($_POST[estsemaforo2]) {
+								case "0":
+									$p2luzcem1 = $cmrojo;
+									$p2luzcem2 = $cmoff;
+									$p2luzcem3 = $cmoff;
+									break;
+								case "1":
+									$p2luzcem1 = $cmoff;
+									$p2luzcem2 = $cmamarillo;
+									$p2luzcem3 = $cmoff;
+									break;
+								case "2":
+									$p2luzcem1 = $cmoff;
+									$p2luzcem2 = $cmoff;
+									$p2luzcem3 = $cmverde;
+									break;
+							}
+							switch ($_POST[estsemaforo3]) {
+								case "0":
+									$p3luzcem1 = $cmrojo;
+									$p3luzcem2 = $cmoff;
+									$p3luzcem3 = $cmoff;
+									break;
+								case "1":
+								case "2":
+									$p3luzcem1 = $cmoff;
+									$p3luzcem2 = $cmamarillo;
+									$p3luzcem3 = $cmoff;
+									break;
+								case "3":
+									$p3luzcem1 = $cmoff;
+									$p3luzcem2 = $cmoff;
+									$p3luzcem3 = $cmverde;
+									break;
+							}
+							switch ($_POST[estsemaforo4]) {
+								case "0":
+									$p4luzcem1 = $cmrojo;
+									$p4luzcem2 = $cmoff;
+									$p4luzcem3 = $cmoff;
+									break;
+								case "1":
+									$p4luzcem1 = $cmoff;
+									$p4luzcem2 = $cmamarillo;
+									$p4luzcem3 = $cmoff;
+									break;
+								case "2":
+									$p4luzcem1 = $cmoff;
+									$p4luzcem2 = $cmoff;
+									$p4luzcem3 = $cmverde;
+									break;
+							}
+							//*****************************************************************
+							switch ($_POST[pesactiva]) {
+								case "1":
+									$check1 = "checked";
+									$check2 = "";
+									$check3 = "";
+									$check4 = "";
+									break;
+								case "2":
+									$check1 = "";
+									$check2 = "checked";
+									$check3 = "";
+									$check4 = "";
+									break;
+								case "3":
+									$check1 = "";
+									$check2 = "";
+									$check3 = "checked";
+									$check4 = "";
+									break;
+								case "4":
+									$check1 = "";
+									$check2 = "";
+									$check3 = "";
+									$check4 = "checked";
+									break;
+							}
+							//*****************************************************************
+							if ($_POST[solcompra] != "") {
+								$sqlr = "SELECT * FROM contrasoladquisiciones WHERE codsolicitud='" . $_POST[solcompra] . "'";
+								$row = mysql_fetch_row(mysql_query($sqlr, $linkbd));
+								$_POST[concepto] = strtoupper($row[2]);
+								$_POST[obcontra] = strtoupper($row[2]);
+								$codsolicita = explode("-", $row[3]);
+								$xx = count($_POST[sdocumento]);
+								for ($posi = 0; $posi < $xx; $posi++) {
+									unset($_POST[sdocumento][0]);
+									unset($_POST[snombre][0]);
+									unset($_POST[sidependencian][0]);
+									unset($_POST[sndependencia][0]);
+									$_POST[sdocumento] = array_values($_POST[sdocumento]);
+									$_POST[snombre] = array_values($_POST[snombre]);
+									$_POST[sidependencian] = array_values($_POST[sidependencian]);
+									$_POST[sndependencia] = array_values($_POST[sndependencia]);
+								}
+								foreach ($codsolicita as &$valor) {
+									$nresul = buscatercerod($valor);
+									$_POST[sdocumento][] = $valor;
+									$_POST[snombre][] = $nresul[0];
+									$_POST[sidependencia][] = $nresul[2];
+									$_POST[sndependencia][] = $nresul[1];
+								}
+								unset($valor);
+								$sqlrcdp = "select distinct * from pptocdp where pptocdp.vigencia='" . $row[9] . "' and pptocdp.consvigencia='" . $row[6] . "' ";
+								$cont = 0;
+								$rowcdp = mysql_fetch_row(mysql_query($sqlrcdp, $linkbd));
+								$_POST[numerocdp] = $rowcdp[2];
+								$modfecha1 = date("d-m-Y", strtotime($rowcdp[3]));
+								$_POST[fechacdp] = $modfecha1;
+								$_POST[estadocdp] = $rowcdp[5];
+								switch ($rowcdp[5]) {
+									case "S":
+										$_POST[estadoccdp] = 'DISPONIBLE';;
+										break;
+									case "C":
+										$_POST[estadoccdp] = 'CON REGISTRO';
+										break;
+									case "N":
+										$_POST[estadoccdp] = 'ANULADO';
+										break;
+								}
+								$sqlrrp = "SELECT consvigencia,valor FROM pptorp WHERE idcdp='" . $rowcdp[2] . "' AND vigencia='" . $row[9] . "'";
+								$rowrp = mysql_fetch_row(mysql_query($sqlrrp, $linkbd));
+								$_POST[nregpresu] = $rowrp[0];
+								$_POST[vregpresu] = $rowrp[1];
+								$cuentagas = 0;
+								$cuentaing = 0;
+								$diferencia = 0;
+								$t = count($_POST[dcuentas]);
+								for ($x = 0; $x < $t; $x++) {
+									unset($_POST[dcuentas][$x]);
+									unset($_POST[dtgastos][$x]);
+									unset($_POST[dtipogastos][$x]);
+									unset($_POST[dncuentas][$x]);
+									unset($_POST[dgastos][$x]);
+									unset($_POST[dcfuentes][$x]);
+									unset($_POST[dfuentes][$x]);
+									unset($_POST[dmetas][$x]);
+									unset($_POST[dnmetas][$x]);
+									unset($_POST[dconproyec][$x]);
+									unset($_POST[dcodproyec][$x]);
+									unset($_POST[dnomproyec][$x]);
+								}
+								$_POST[dtgastos] = array_values($_POST[dtgastos]);
+								$_POST[dcuentas] = array_values($_POST[dcuentas]);
+								$_POST[dtipogastos] = array_values($_POST[dtipogastos]);
+								$_POST[dncuentas] = array_values($_POST[dncuentas]);
+								$_POST[dgastos] = array_values($_POST[dgastos]);
+								$_POST[dfuentes] = array_values($_POST[dfuentes]);
+								$_POST[dcfuentes] = array_values($_POST[dcfuentes]);
+								$_POST[dmetas] = array_values($_POST[dmetas]);
+								$_POST[dnmetas] = array_values($_POST[dnmetas]);
+								$_POST[dconproyec] = array_values($_POST[dconproyec]);
+								$_POST[dcodproyec] = array_values($_POST[dcodproyec]);
+								$_POST[dnomproyec] = array_values($_POST[dnomproyec]);
+								$sqlr3 = "SELECT * FROM contrasoladquisicionesgastos WHERE codsolicitud='" . $_POST[solcompra] . "'";
+								$res3 = mysql_query($sqlr3, $linkbd);
+								$contador1 = 0;
+								while ($row3 = mysql_fetch_row($res3)) {
+									$contador1 = $contador1 + 1;
+									$_POST[dcuentas][] = $row3[3];
+									$tipo = substr($row3[3], 0, 1);
+									$nresul = buscacuentapres($row3[3], $tipo);
+									$_POST[dncuentas][] = $nresul;
+									$ind = substr($row3[3], 0, 1);
+									if ($ind == 2) {
+										$sqlr4 = "select nombre from pptofutfuentefunc where codigo='$row3[4]'";
+										$res4 = mysql_query($sqlr4, $linkbd);
+										$row4 = mysql_fetch_row($res4);
+									} else {
+										$sqlr4 = "select nombre from pptofutfuenteinv where codigo='$row3[4]'";
+										$res4 = mysql_query($sqlr4, $linkbd);
+										$row4 = mysql_fetch_row($res4);
+									}
+									$_POST[dtipogastos][] = $row3[1];
+									if ($row3[1] == "2") {
+										$_POST[dtgastos][] = "Funcionamiento";
+									} elseif ($row3[1] == "3") {
+										$_POST[dtgastos][] = "Deuda";
+									} else {
+										$_POST[dtgastos][] = "Inversion";
+									}
+									$_POST[dfuentes][] = $row4[0];
+									$_POST[dcfuentes][] = $row3[4];
+									$_POST[dgastos][] = $row3[5];
+									$sqlr5 = "select nombre from presuplandesarrollo where codigo='$row3[2]'";
+									$res5 = mysql_query($sqlr5, $linkbd);
+									$row5 = mysql_fetch_row($res5);
+									$_POST[dmetas][] = $row3[2];
+									$_POST[dnmetas][] = $row5[0];
+									$_POST[dconproyec][] = $row3[7];
+									$sqlr6 = "select codigo, nombre from planproyectos where consecutivo='$row3[7]'";
+									$res6 = mysql_query($sqlr6, $linkbd);
+									$row6 = mysql_fetch_row($res6);
+									$_POST[dcodproyec][] = $row6[0];
+									$_POST[dnomproyec][] = $row6[1];
+								}
+							}
+							//*****************************************************************
+							if ($_POST[bctercero] == '1') {
+								$nresul = buscatercerod($_POST[tercero]);
+								if ($nresul[0] != '') {
+									$_POST[ntercero] = $nresul[0];
+									$_POST[dependencia] = $nresul[1];
+									$_POST[iddependencia] = $nresul[2];
+								} else {
+									$_POST[ntercero] = "";
+								?><script>
 					despliegamodalm('visible', '2', 'Documento Supervisor Incorrecto o no Existe');
 					document.form2.tercero.focus();
 				</script><?php
-											}
-										}
-										//*****************************************************************
-										if ($_POST[bcrealizado] == '1') {
-											$nresul = buscatercerod($_POST[realizado]);
-											if ($nresul[0] != '') {
-												$_POST[nrealizado] = $nresul[0];
-												$_POST[drealizado] = $nresul[1];
-												$_POST[idrealizado] = $nresul[2];
-											} else {
-												$_POST[nrealizado] = "";
+								}
+							}
+							//*****************************************************************
+							if ($_POST[bcrealizado] == '1') {
+								$nresul = buscatercerod($_POST[realizado]);
+								if ($nresul[0] != '') {
+									$_POST[nrealizado] = $nresul[0];
+									$_POST[drealizado] = $nresul[1];
+									$_POST[idrealizado] = $nresul[2];
+								} else {
+									$_POST[nrealizado] = "";
 							?><script>
 					despliegamodalm('visible', '2', 'Documento Incorrecto o no Existe');
 					document.form2.realizado.focus();
 				</script><?php
-											}
-										}
-										//*****************************************************************
-										if ($_POST[bcrevisado] == '1') {
-											$nresul = buscatercerod($_POST[revisado]);
-											if ($nresul[0] != '') {
-												$_POST[nrevisado] = $nresul[0];
-												$_POST[drevisado] = $nresul[1];
-												$_POST[idrevisado] = $nresul[2];
-											} else {
-												$_POST[nrevisado] = "";
+								}
+							}
+							//*****************************************************************
+							if ($_POST[bcrevisado] == '1') {
+								$nresul = buscatercerod($_POST[revisado]);
+								if ($nresul[0] != '') {
+									$_POST[nrevisado] = $nresul[0];
+									$_POST[drevisado] = $nresul[1];
+									$_POST[idrevisado] = $nresul[2];
+								} else {
+									$_POST[nrevisado] = "";
 							?><script>
 					despliegamodalm('visible', '2', 'Documento Incorrecto o no Existe');
 					document.form2.realizado.focus();
 				</script><?php
-											}
-										}
-										//*****************************************************************
-										if ($_POST[bcfirmado] == '1') {
-											$nresul = buscatercerod($_POST[firmado]);
-											if ($nresul[0] != '') {
-												$_POST[nfirmado] = $nresul[0];
-												$_POST[dfirmado] = $nresul[1];
-												$_POST[idfirmado] = $nresul[2];
-											} else {
-												$_POST[nfirmado] = "";
+								}
+							}
+							//*****************************************************************
+							if ($_POST[bcfirmado] == '1') {
+								$nresul = buscatercerod($_POST[firmado]);
+								if ($nresul[0] != '') {
+									$_POST[nfirmado] = $nresul[0];
+									$_POST[dfirmado] = $nresul[1];
+									$_POST[idfirmado] = $nresul[2];
+								} else {
+									$_POST[nfirmado] = "";
 							?><script>
 					despliegamodalm('visible', '2', 'Documento Incorrecto o no Existe');
 					document.form2.realizado.focus();
 				</script><?php
-											}
-										}
-										//**************************************************************************************
-										if ($_POST[bcontratista] == '1') {
-											$nresul = buscatercero($_POST[idcontratista]);
-											if ($nresul != '') {
-												$_POST[ncontratista] = $nresul;
-											} else {
-												$_POST[ncontratista] = "";
+								}
+							}
+							//**************************************************************************************
+							if ($_POST[bcontratista] == '1') {
+								$nresul = buscatercero($_POST[idcontratista]);
+								if ($nresul != '') {
+									$_POST[ncontratista] = $nresul;
+								} else {
+									$_POST[ncontratista] = "";
 							?><script>
 					despliegamodalm('visible', '2', 'Documento Contratista Incorrecto o no Existe');
 					document.form2.idcontratista.focus();
 				</script><?php
-											}
-										}
-										//**************************************************************************************
-										if (($_POST[estsemaforo2] == "2") && (($_POST[estsemaforo1] == "2") || ($_POST[estsemaforo1] == "3"))) {
-											$_POST[finfasblo] = "";
-										} else {
-											$_POST[finfasblo] = "disabled";
-										}
-										//**************************************************************************************
-										if (($_POST[estsemaforo1] == "3") && ($_POST[estsemaforo2] == "2") && ($_POST[estsemaforo4] == "2") && (($_POST[estsemaforo3] == "2") || ($_POST[estsemaforo3] == "3"))) {
-											$_POST[finfasbloc] = "";
-										} else {
-											$_POST[finfasbloc] = "disabled";
-										}
+								}
+							}
+							//**************************************************************************************
+							if (($_POST[estsemaforo2] == "2") && (($_POST[estsemaforo1] == "2") || ($_POST[estsemaforo1] == "3"))) {
+								$_POST[finfasblo] = "";
+							} else {
+								$_POST[finfasblo] = "disabled";
+							}
+							//**************************************************************************************
+							if (($_POST[estsemaforo1] == "3") && ($_POST[estsemaforo2] == "2") && ($_POST[estsemaforo4] == "2") && (($_POST[estsemaforo3] == "2") || ($_POST[estsemaforo3] == "3"))) {
+								$_POST[finfasbloc] = "";
+							} else {
+								$_POST[finfasbloc] = "disabled";
+							}
 
 							?>
 		<input type="hidden" name="botguardar" id="botguardar" value="<?php echo $_POST[botguardar]; ?>">
@@ -1709,10 +1709,10 @@ date_default_timezone_set("America/Bogota");
 																							} else {
 																								echo $unidtx . " UNIDADES";
 																							} ?>" style="width:100%" onBlur="<?php if ($_POST[blgeneralc1] == "") {
-																																																												echo "validar2('vunidades');";
-																																																											} ?>" onKeyPress="javascript:return solonumeros(event)" onFocus="<?php if ($_POST[blgeneralc1] == "") {
-																																																																																												echo "document.getElementById('nunidadesv').value='';";
-																																																																																											} ?>" <?php echo $_POST[blgeneralc1]; ?>>
+																																	echo "validar2('vunidades');";
+																																} ?>" onKeyPress="javascript:return solonumeros(event)" onFocus="<?php if ($_POST[blgeneralc1] == "") {
+																																																		echo "document.getElementById('nunidadesv').value='';";
+																																																	} ?>" <?php echo $_POST[blgeneralc1]; ?>>
 								<input type="hidden" name="nunidades" id="nunidades" value="<?php echo $_POST[nunidades]; ?>" style="width:85%">
 							</td>
 						</tr>
@@ -1734,10 +1734,10 @@ date_default_timezone_set("America/Bogota");
 																						} else {
 																							echo $unidtx . " PAGOS";
 																						} ?>" style="width:100%" onBlur="<?php if ($_POST[blgeneralc1] == "") {
-																																																								echo "validar2('vpagos');";
-																																																							} ?>" onKeyPress="javascript:return solonumeros(event)" onFocus="<?php if ($_POST[blgeneralc1] == "") {
-																																																																																								echo "document.getElementById('npagosv').value='';";
-																																																																																							} ?>" <?php echo $_POST[blgeneralc1]; ?>>
+																																echo "validar2('vpagos');";
+																															} ?>" onKeyPress="javascript:return solonumeros(event)" onFocus="<?php if ($_POST[blgeneralc1] == "") {
+																																																	echo "document.getElementById('npagosv').value='';";
+																																																} ?>" <?php echo $_POST[blgeneralc1]; ?>>
 								<input type="hidden" name="npagos" id="npagos" value="<?php echo $_POST[npagos]; ?>" style="width:100%">
 							</td>
 

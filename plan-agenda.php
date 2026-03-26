@@ -22,7 +22,7 @@ date_default_timezone_set("America/Bogota");
     <link href="calendario1/css/agenda2.css" rel="stylesheet" type="text/css" />
     <link rel="shortcut icon" href="favicon.ico" />
     <script type="text/javascript" src="calendario1/agenda.js"></script>
-    <script type="text/javascript" src="css/programas.js"></script>
+    <script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
     <script type="text/javascript">
         function despliegamodal2(_valor) {
             document.getElementById("bgventanamodal2").style.visibility = _valor;

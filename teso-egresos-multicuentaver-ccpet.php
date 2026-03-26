@@ -34,8 +34,8 @@ $filtro2 = "'" . $_GET['filtro2'] . "'";
 	<link href="css/css3.css" rel="stylesheet" type="text/css" />
 	<link href="css/tabs.css" rel="stylesheet" type="text/css" />
 	<link href="css/style.css" rel="stylesheet" type="text/css" />
-	<script type="text/javascript" src="css/programas.js"></script>
-	<script type="text/javascript" src="css/calendario.js"></script>
+	<script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
+	<script type="text/javascript" src="css/calendario.js?<?php echo filemtime('css/calendario.js'); ?>"></script>
 	<script language="JavaScript1.2">
 		function validar() {
 			var x = document.getElementById("tipomov").value;

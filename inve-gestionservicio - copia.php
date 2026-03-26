@@ -18,8 +18,8 @@ date_default_timezone_set("America/Bogota");
 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1" />
 	<meta http-equiv="X-UA-Compatible" content="IE=9" />
 	<title>:: Spid - Contratacion</title>
-	<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
-	<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
+	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
+	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
 	<style>
 		.c1 input[type="checkbox"]:not(:checked),
@@ -105,9 +105,9 @@ date_default_timezone_set("America/Bogota");
 			background-color: white !important;
 		}
 	</style>
-	<script type="text/javascript" src="css/programas.js"></script>
-	<script type="text/javascript" src="css/calendario.js"></script>
-	<script type="text/javascript" src="JQuery/jquery-2.1.4.min.js"></script>
+	<script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
+	<script type="text/javascript" src="css/calendario.js?<?php echo filemtime('css/calendario.js'); ?>"></script>
+	<script type="text/javascript" src="JQuery/jquery-2.1.4.min.js?<?php echo filemtime('JQuery/jquery-2.1.4.min.js'); ?>"></script>
 	<script type="text/javascript" src="JQuery/autoNumeric-master/autoNumeric-min.js"></script>
 	<script>
 		function validafinalizar() {
@@ -963,8 +963,8 @@ date_default_timezone_set("America/Bogota");
 							<td class="saludo1">Supervisor:</td>
 							<td>
 								<input id="tercero" name="tercero" type="text" value="<?php echo $_POST[tercero] ?>" style="width:100%" onKeyUp="return tabular(event,this)" onBlur="<?php if ($_POST[blgeneralc1] == "") {
-																																														echo "buscater(event);";
-																																													} ?>" onFocus="" <?php echo $_POST[blgeneralc1]; ?>>
+																																															echo "buscater(event);";
+																																														} ?>" onFocus="" <?php echo $_POST[blgeneralc1]; ?>>
 
 							</td>
 
@@ -1016,10 +1016,10 @@ date_default_timezone_set("America/Bogota");
 																						} else {
 																							echo $unidtx . " PAGOS";
 																						} ?>" style="width:100%" onBlur="<?php if ($_POST[blgeneralc1] == "") {
-																																																								echo "validar2('vpagos');";
-																																																							} ?>" onKeyPress="javascript:return solonumeros(event)" onFocus="<?php if ($_POST[blgeneralc1] == "") {
-																																																																																								echo "document.getElementById('npagosv').value='';";
-																																																																																							} ?>" <?php echo $_POST[blgeneralc1]; ?>>
+																																echo "validar2('vpagos');";
+																															} ?>" onKeyPress="javascript:return solonumeros(event)" onFocus="<?php if ($_POST[blgeneralc1] == "") {
+																																																	echo "document.getElementById('npagosv').value='';";
+																																																} ?>" <?php echo $_POST[blgeneralc1]; ?>>
 								<input type="hidden" name="npagos" id="npagos" value="<?php echo $_POST[npagos]; ?>" style="width:100%">
 							</td>
 						</tr>
@@ -1068,7 +1068,7 @@ date_default_timezone_set("America/Bogota");
 																	}  ?>" />
 			<div class="tab">
 				<input type="radio" id="tab-4" name="tabgroup1" value="4" <?php echo $check4; ?> <?php $val01 = validacion01();
-																								echo $val01; ?>>
+																									echo $val01; ?>>
 				<label for="tab-4"><img src="<?php echo $p4luzcem1; ?>" width="16" height="16"><img src="<?php echo $p4luzcem2; ?>" width="16" height="16"><img src="<?php echo $p4luzcem3; ?>" width="16" height="16"> Anexos Postcontractuales</label>
 				<div class="content" style="overflow-x:hidden">
 					<?php

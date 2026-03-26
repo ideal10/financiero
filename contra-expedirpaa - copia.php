@@ -16,11 +16,11 @@ date_default_timezone_set("America/Bogota");
 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1" />
 	<meta http-equiv="X-UA-Compatible" content="IE=9" />
 	<title>:: Spid - Contratacion</title>
-	<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
-	<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
-	<script type="text/javascript" src="css/programas.js"></script>
-	<script type="text/javascript" src="css/calendario.js"></script>
-	<script type="text/javascript" src="JQuery/jquery-2.1.4.min.js"></script>
+	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
+	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
+	<script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
+	<script type="text/javascript" src="css/calendario.js?<?php echo filemtime('css/calendario.js'); ?>"></script>
+	<script type="text/javascript" src="JQuery/jquery-2.1.4.min.js?<?php echo filemtime('JQuery/jquery-2.1.4.min.js'); ?>"></script>
 	<script type="text/javascript" src="JQuery/autoNumeric-master/autoNumeric-min.js"></script>
 	<script>
 		jQuery(function($) {
@@ -525,10 +525,10 @@ date_default_timezone_set("America/Bogota");
 					<input type="text" id="codadquisicion" name="codadquisicion" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscadquisicion(event)" value="<?php echo $_POST[codadquisicion] ?>" onClick="document.getElementById('codadquisicion').focus();document.getElementById('codadquisicion').select();" style="width:80%" <?php if ($_POST[actiblo] == "readonly") {
 																																																																																															echo "disabled";
 																																																																																														} ?>> <?php if ($_POST[actiblo] == "readonly") {
-																																																																																																														echo "";
-																																																																																																													} else {
-																																																																																																														echo "<a href=\"#\" onClick=\"despliegamodal2('visible','1');\"><img src=\"imagenes/find02.png\" style=\"width:20px;cursor:pointer;\" border=\"0\"></a>";
-																																																																																																													} ?>
+																																																																																																	echo "";
+																																																																																																} else {
+																																																																																																	echo "<a href=\"#\" onClick=\"despliegamodal2('visible','1');\"><img src=\"imagenes/find02.png\" style=\"width:20px;cursor:pointer;\" border=\"0\"></a>";
+																																																																																																} ?>
 				</td>
 				<td class="saludo1" style="width:6%;">Objeto:</td>
 				<td colspan="5">

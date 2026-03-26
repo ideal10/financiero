@@ -70,7 +70,7 @@ date_default_timezone_set("America/Bogota");
 		}
 	</script>
 	<script type="text/javascript" src="jquery-1.11.0.min.js"></script>
-	<script type="text/javascript" src="css/programas.js"></script>
+	<script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
 	<script>
 		function verUltimaPos(idcta, filas, filtro) {
 			var scrtop = $('#divdet').scrollTop();
@@ -85,8 +85,8 @@ date_default_timezone_set("America/Bogota");
 			location.href = "hum-editafuncionamientotemporal.php?is=" + idcta + "&scrtop=" + scrtop + "&totreg=" + filas + "&altura=" + altura + "&numpag=" + numpag + "&limreg=" + limreg + "&filtro=" + filtro;
 		}
 	</script>
-	<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
-	<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
+	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
+	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
 
 	<?php
 	$scrtop = $_GET['scrtop'];

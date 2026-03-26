@@ -16,9 +16,9 @@ date_default_timezone_set("America/Bogota");
 	<meta http-equiv="X-UA-Compatible" content="IE=9" />
 	<title>:: IDEAL 10 - Almacen</title>
 	<script src="css/calendario.js"></script>
-	<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
-	<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
-	<script type="text/javascript" src="css/programas.js"></script>
+	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
+	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
+	<script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
 	<script>
 		function guardar() {
 			if (document.form2.numero.value != '' && document.form2.nombre.value != '') {

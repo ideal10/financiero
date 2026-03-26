@@ -15,7 +15,7 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 	<title>::SPID-Planeaci&oacute;n Estrat&eacute;gica</title>
 	<link href="css/css2.css" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css" rel="stylesheet" type="text/css" />
-	<script type="text/javascript" src="css/programas.js"></script>
+	<script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
 	<script>
 		function cargarinforme() {
 			var tinfo = document.form1.tinforme.value;

@@ -1,4 +1,5 @@
 <?php //IDEAL10 13/01/2020 DD
+
 /**
  * Vista Tesoreria para defición de parametros estandar
  */
@@ -19,16 +20,16 @@ date_default_timezone_set("America/Bogota");
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <title>:: IDEAL10 - Tesoreria</title>
 
-    <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
-    <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
+    <link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
+    <link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
     <link rel="stylesheet" href="bootstrap/css/bootstrap.css">
     <link rel="stylesheet" href="bootstrap/css/estilos.css">
     <link rel="stylesheet" href="bootstrap/fontawesome.5.11.2/css/all.css">
     <link rel="stylesheet" href="css/sweetalert.css">
 
-    <script type="text/javascript" src="JQuery/jquery-2.1.4.min.js"></script>
-    <script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
+    <script type="text/javascript" src="JQuery/jquery-2.1.4.min.js?<?php echo filemtime('JQuery/jquery-2.1.4.min.js'); ?>"></script>
+    <script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
     <script type="text/javascript" src="ajax/funcionesTesoreria.js"></script>
 
     <script type="text/javascript" src="bootstrap/js/bootstrap.js"></script>
@@ -44,7 +45,7 @@ date_default_timezone_set("America/Bogota");
         <table>
             <tr>
                 <script>
-                barra_imagenes("teso");
+                    barra_imagenes("teso");
                 </script><?php cuadro_titulos(); ?>
             </tr>
             <tr><?php menu_desplegable("teso"); ?></tr>
@@ -537,158 +538,158 @@ date_default_timezone_set("America/Bogota");
     </div>
 </body>
 <script type="text/javascript">
-var arrayIdTeso = [
-    'cc_terorero',
-    'age_prespred',
-    'nombreteso',
-    'cuentatraslado',
-    'tmindustria',
-    'bomberil',
-    'impbeneficiario',
-    'interespredial',
-    'cuentacaja',
-    'conta_pago',
-    'imptesorero',
-    'impalcalde',
-    'cuotas',
-    'desindustria',
-    'desavisos',
-    'desbomberil',
-    'intindustria',
-    'intavisos',
-    'intbomberil',
-    'cuentapuente',
-    'cuentacajamenor',
-    'notabancariarp'
-];
-var arrayParametrosTeso = ['TESOINGRESOS', 'BASE_PREDIAL', 'BASE_PREDIALAMB', 'NORMA_PREDIAL', 'COBRO_RECIBOS',
-    'CUENTA_MILES', 'DESC_INTERESES', 'CUENTA_TRASLADO', 'DESCUENTO_CON_DEUDA', 'COBRO_ALUMBRADO', 'TESOPARAMETROS'
-];
-var cuentas = ['cuentatraslado', 'cuentamil', 'cuentacaja', 'cuentacajamenor', 'cuentapuente'];
-/**@abstract
- * Función de carga automatica
- * Carga de parametros de tesoreria
- */
-$(document).ready(function() {
-    numeral.locale('es');
-    buscarParametrosTesoreria(arrayParametrosTeso, llenarParametros);
-    $('#tmindustria').on('keyup', function(element) {
-        this.value = numeral(this.value).format('$0,0');
+    var arrayIdTeso = [
+        'cc_terorero',
+        'age_prespred',
+        'nombreteso',
+        'cuentatraslado',
+        'tmindustria',
+        'bomberil',
+        'impbeneficiario',
+        'interespredial',
+        'cuentacaja',
+        'conta_pago',
+        'imptesorero',
+        'impalcalde',
+        'cuotas',
+        'desindustria',
+        'desavisos',
+        'desbomberil',
+        'intindustria',
+        'intavisos',
+        'intbomberil',
+        'cuentapuente',
+        'cuentacajamenor',
+        'notabancariarp'
+    ];
+    var arrayParametrosTeso = ['TESOINGRESOS', 'BASE_PREDIAL', 'BASE_PREDIALAMB', 'NORMA_PREDIAL', 'COBRO_RECIBOS',
+        'CUENTA_MILES', 'DESC_INTERESES', 'CUENTA_TRASLADO', 'DESCUENTO_CON_DEUDA', 'COBRO_ALUMBRADO', 'TESOPARAMETROS'
+    ];
+    var cuentas = ['cuentatraslado', 'cuentamil', 'cuentacaja', 'cuentacajamenor', 'cuentapuente'];
+    /**@abstract
+     * Función de carga automatica
+     * Carga de parametros de tesoreria
+     */
+    $(document).ready(function() {
+        numeral.locale('es');
+        buscarParametrosTesoreria(arrayParametrosTeso, llenarParametros);
+        $('#tmindustria').on('keyup', function(element) {
+            this.value = numeral(this.value).format('$0,0');
+        });
     });
-});
 
-/**@abstract
- * Función para llenar parametros tesoreria
- */
-var llenarParametros = function(datos) {
-    if (Object.entries(datos).length !== 0) {
-        for (const parametro in datos) {
-            if (datos[parametro])
-                switch (parametro) {
-                    case 'TESOPARAMETROS':
-                        for (let i = 0; i < arrayIdTeso.length; i++)
-                            $('#' + arrayIdTeso[i]).val(datos[parametro][arrayIdTeso[i]]);
-                        break;
-                    case 'TESOINGRESOS':
-                        var ingresos = datos[parametro];
-                        for (let i = 0; i < ingresos.length; i++) {
-                            let $option = $('<option />', {
-                                text: ingresos[i]['codigo'].zfill(2) + ' - ' + ingresos[i]['nombre'],
-                                value: ingresos[i]['codigo'].zfill(2)
-                            });
-                            $('#ingresos').append($option);
-                        }
-                        $('#ingresos').prepend($('<option />', {
-                            text: 'Seleccione',
-                            value: 0,
-                            selected: true
-                        }));
-                    case 'BASE_PREDIAL':
-                        $('#basepredial').val(datos[parametro]['valor_inicial']);
-                        break
-                    case 'BASE_PREDIALAMB':
-                        $('#basepredialamb').val(datos[parametro]['valor_inicial']);
-                        break;
-                    case 'COBRO_RECIBOS':
-                        $('#ingresos').val(datos[parametro]['valor_inicial']);
-                        $('#recibovalor').val(datos[parametro]['valor_final']);
-                        $('#cobrorecibo').val(datos[parametro]['tipo']);
-                        break;
-                    case 'CUENTA_MILES':
-                        $('#cuentamil').val(datos[parametro]['valor_inicial']);
-                        break;
-                    case 'DESC_INTERESES':
-                        $('#vigmaxdescint').val(datos[parametro]['valor_inicial']);
-                        $('#porcdescint').val(datos[parametro]['valor_final']);
-                        $('#aplicadescint').val(datos[parametro]['tipo']);
-                        break;
-                    case 'NORMA_PREDIAL':
-                        $('#aplicapredial').val(datos[parametro]['valor_inicial']);
-                        break;
-                    case 'DESCUENTO_CON_DEUDA':
-                        $('#descuento_deuda').val(datos[parametro]['valor_inicial']);
-                        break;
-                    case 'COBRO_ALUMBRADO':
-                        $('#ingresos_alumbrado').val(datos[parametro]['valor_inicial']);
-                        $('#valor_alumbrado').val(datos[parametro]['valor_final']);
-                        $('#cobro_alumbrado').val(datos[parametro]['tipo']);
-                        break;
-                }
-        }
-        var cuentas_parametros = [];
-        for (const cuenta of cuentas)
-            cuentas_parametros[cuenta] = $('#' + cuenta).val();
-        buscarCuentasTesoreria(cuentas_parametros, llenarCuentasParametros);
-    }
-}
-
-/**@abstract
- * Función para llenar cuentas parametros tesoreria
- */
-var llenarCuentasParametros = function(datos) {
-    if (Object.entries(datos).length !== 0) {
-        for (const cuenta of cuentas)
-            if (datos[cuenta])
-                $('#n' + cuenta).val(datos[cuenta]['nombre']);
-    }
-}
-
-/**@abstract
- * Despliega ventana emergente de parametros teso heredada
- */
-var despliegamodal2 = function(_valor, _num) {
-    document.getElementById("bgventanamodal2").style.visibility = _valor;
-    if (_valor == "hidden") {
-        document.getElementById('ventana2').src = "";
-    } else {
-        switch (_num) {
-            case '1':
-                document.getElementById('ventana2').src =
-                    "tercerosgral-ventana01.php?objeto=cc_terorero&nobjeto=nombreteso";
-                break;
-            case '2':
-                document.getElementById('ventana2').src =
-                    "cuentasgral-ventana02.php?objeto=cuentatraslado&nobjeto=ncuentatraslado";
-                break;
-            case '3':
-                document.getElementById('ventana2').src =
-                    "cuentasgral-ventana02.php?objeto=cuentamil&nobjeto=ncuentamil";
-                break;
-            case '4':
-                document.getElementById('ventana2').src =
-                    "cuentasgral-ventana02.php?objeto=cuentacaja&nobjeto=ncuentacaja";
-                break;
-            case '5':
-                document.getElementById('ventana2').src =
-                    "cuentasgral-ventana02.php?objeto=cuentacajamenor&nobjeto=ncuentacajamenor";
-                break;
-            case '6':
-                document.getElementById('ventana2').src =
-                    "cuentasgral-ventana02.php?objeto=cuentapuente&nobjeto=ncuentapuente";
-                break;
+    /**@abstract
+     * Función para llenar parametros tesoreria
+     */
+    var llenarParametros = function(datos) {
+        if (Object.entries(datos).length !== 0) {
+            for (const parametro in datos) {
+                if (datos[parametro])
+                    switch (parametro) {
+                        case 'TESOPARAMETROS':
+                            for (let i = 0; i < arrayIdTeso.length; i++)
+                                $('#' + arrayIdTeso[i]).val(datos[parametro][arrayIdTeso[i]]);
+                            break;
+                        case 'TESOINGRESOS':
+                            var ingresos = datos[parametro];
+                            for (let i = 0; i < ingresos.length; i++) {
+                                let $option = $('<option />', {
+                                    text: ingresos[i]['codigo'].zfill(2) + ' - ' + ingresos[i]['nombre'],
+                                    value: ingresos[i]['codigo'].zfill(2)
+                                });
+                                $('#ingresos').append($option);
+                            }
+                            $('#ingresos').prepend($('<option />', {
+                                text: 'Seleccione',
+                                value: 0,
+                                selected: true
+                            }));
+                        case 'BASE_PREDIAL':
+                            $('#basepredial').val(datos[parametro]['valor_inicial']);
+                            break
+                        case 'BASE_PREDIALAMB':
+                            $('#basepredialamb').val(datos[parametro]['valor_inicial']);
+                            break;
+                        case 'COBRO_RECIBOS':
+                            $('#ingresos').val(datos[parametro]['valor_inicial']);
+                            $('#recibovalor').val(datos[parametro]['valor_final']);
+                            $('#cobrorecibo').val(datos[parametro]['tipo']);
+                            break;
+                        case 'CUENTA_MILES':
+                            $('#cuentamil').val(datos[parametro]['valor_inicial']);
+                            break;
+                        case 'DESC_INTERESES':
+                            $('#vigmaxdescint').val(datos[parametro]['valor_inicial']);
+                            $('#porcdescint').val(datos[parametro]['valor_final']);
+                            $('#aplicadescint').val(datos[parametro]['tipo']);
+                            break;
+                        case 'NORMA_PREDIAL':
+                            $('#aplicapredial').val(datos[parametro]['valor_inicial']);
+                            break;
+                        case 'DESCUENTO_CON_DEUDA':
+                            $('#descuento_deuda').val(datos[parametro]['valor_inicial']);
+                            break;
+                        case 'COBRO_ALUMBRADO':
+                            $('#ingresos_alumbrado').val(datos[parametro]['valor_inicial']);
+                            $('#valor_alumbrado').val(datos[parametro]['valor_final']);
+                            $('#cobro_alumbrado').val(datos[parametro]['tipo']);
+                            break;
+                    }
+            }
+            var cuentas_parametros = [];
+            for (const cuenta of cuentas)
+                cuentas_parametros[cuenta] = $('#' + cuenta).val();
+            buscarCuentasTesoreria(cuentas_parametros, llenarCuentasParametros);
         }
     }
-}
+
+    /**@abstract
+     * Función para llenar cuentas parametros tesoreria
+     */
+    var llenarCuentasParametros = function(datos) {
+        if (Object.entries(datos).length !== 0) {
+            for (const cuenta of cuentas)
+                if (datos[cuenta])
+                    $('#n' + cuenta).val(datos[cuenta]['nombre']);
+        }
+    }
+
+    /**@abstract
+     * Despliega ventana emergente de parametros teso heredada
+     */
+    var despliegamodal2 = function(_valor, _num) {
+        document.getElementById("bgventanamodal2").style.visibility = _valor;
+        if (_valor == "hidden") {
+            document.getElementById('ventana2').src = "";
+        } else {
+            switch (_num) {
+                case '1':
+                    document.getElementById('ventana2').src =
+                        "tercerosgral-ventana01.php?objeto=cc_terorero&nobjeto=nombreteso";
+                    break;
+                case '2':
+                    document.getElementById('ventana2').src =
+                        "cuentasgral-ventana02.php?objeto=cuentatraslado&nobjeto=ncuentatraslado";
+                    break;
+                case '3':
+                    document.getElementById('ventana2').src =
+                        "cuentasgral-ventana02.php?objeto=cuentamil&nobjeto=ncuentamil";
+                    break;
+                case '4':
+                    document.getElementById('ventana2').src =
+                        "cuentasgral-ventana02.php?objeto=cuentacaja&nobjeto=ncuentacaja";
+                    break;
+                case '5':
+                    document.getElementById('ventana2').src =
+                        "cuentasgral-ventana02.php?objeto=cuentacajamenor&nobjeto=ncuentacajamenor";
+                    break;
+                case '6':
+                    document.getElementById('ventana2').src =
+                        "cuentasgral-ventana02.php?objeto=cuentapuente&nobjeto=ncuentapuente";
+                    break;
+            }
+        }
+    }
 </script>
 
 </html>

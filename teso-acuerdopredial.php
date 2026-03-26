@@ -26,8 +26,8 @@ date_default_timezone_set("America/Bogota");
 	<link href="css/css3.css" rel="stylesheet" type="text/css" />
 	<link href="css/tabs.css" rel="stylesheet" type="text/css" />
 	<link rel="stylesheet" href="https://fonts.googleapis.com/icon?family=Material+Icons">
-	<script type="text/javascript" src="css/programas.js"></script>
-	<script type="text/javascript" src="css/calendario.js"></script>
+	<script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
+	<script type="text/javascript" src="css/calendario.js?<?php echo filemtime('css/calendario.js'); ?>"></script>
 	<script>
 		function validar() {
 			document.form2.submit();
@@ -547,7 +547,7 @@ date_default_timezone_set("America/Bogota");
 								<!-- <span class="saludo1" style="position: absolute;width: 9.5%;margin-top: -1.6px;padding-top: 3.1px;">Cuotas Manual:</span> -->
 								<!-- <input type='range' name='manual' id="manual" value='<?php //echo $_POST['manual']
 																							?>' min ='0' max='1' step ='1' style='background: <?php //echo $coloracti; 
-																																											?>; width:20%;position: relative;float: right;' onChange='validar()'/></td> -->
+																																				?>; width:20%;position: relative;float: right;' onChange='validar()'/></td> -->
 							</td>
 							<td style="width:8%;">
 								<span class="saludo1" style="position: absolute;width: 4.2%;margin-top: -1.6px;padding-top: 3.1px;">Vigencia:</span>

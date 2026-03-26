@@ -1,171 +1,184 @@
 <?php
 
-    header("Cache-control: no-cache, no-store, must-revalidate");
-	header("Content-Type: text/html;charset=utf8");
-	require 'comun.inc';
-	require 'funciones.inc';
-	session_start();
-    if(empty($_SESSION)){
-        header("location: index.php");
-    }
-	$linkbd = conectar_v7();
-	$linkbd -> set_charset("utf8");
-	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
-	date_default_timezone_set("America/Bogota");
+header("Cache-control: no-cache, no-store, must-revalidate");
+header("Content-Type: text/html;charset=utf8");
+require 'comun.inc';
+require 'funciones.inc';
+session_start();
+if (empty($_SESSION)) {
+    header("location: index.php");
+}
+$linkbd = conectar_v7();
+$linkbd->set_charset("utf8");
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
+date_default_timezone_set("America/Bogota");
 ?>
-<!DOCTYPE >
+<!DOCTYPE>
 <html lang=es>
-	<head>
-    <meta charset="utf-8"/>
-		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
-		<meta name="viewport" content="user-scalable=no">
-		<title>:: IDEAL 10 - Presupuesto</title>
-		<link href="favicon.ico" rel="shortcut icon"/>
-		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
-		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
-		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
-        <link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
-        <link href="css/style.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
-        <link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
-        <script type="text/javascript" src="css/programas.js"></script>
-        <script src="sweetalert2/dist/sweetalert2.min.js"></script>
-		<script src="vue/vue.min.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
-	</head>
-	<body>
-		<header>
-			<table>
-				<tr><script>barra_imagenes("ccpet");</script><?php cuadro_titulos();?></tr>
-			</table>
-		</header>
 
-        <main id="myapp" v-cloak>
-            <div class="loading-container" v-show="isLoading" >
-                <p class="text-loading"data-loading="IDEAL 10">IDEAL 10</p>
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
+    <meta name="viewport" content="user-scalable=no">
+    <title>:: IDEAL 10 - Presupuesto</title>
+    <link href="favicon.ico" rel="shortcut icon" />
+    <link href="css/css2z.css?<?php echo filemtime('css/css2z.css'); ?>" rel="stylesheet" type="text/css" />
+    <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" />
+    <link href="css/css4.css?<?php echo filemtime('css/css4.css'); ?>" rel="stylesheet" type="text/css" />
+    <link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
+    <link href="css/style.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
+    <script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
+    <script src="sweetalert2/dist/sweetalert2.min.js"></script>
+    <script src="vue/vue.min.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
+</head>
+
+<body>
+    <header>
+        <table>
+            <tr>
+                <script>
+                    barra_imagenes("ccpet");
+                </script><?php cuadro_titulos(); ?>
+            </tr>
+        </table>
+    </header>
+
+    <main id="myapp" v-cloak>
+        <div class="loading-container" v-show="isLoading">
+            <p class="text-loading" data-loading="IDEAL 10">IDEAL 10</p>
+        </div>
+        <nav>
+            <table>
+                <tr><?php menu_desplegable("ccpet"); ?></tr>
+            </table>
+            <div class="bg-white group-btn p-1" id="newNavStyle">
+                <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="mypop=window.open('ccp-principal.php','',''); mypop.focus();">
+                    <span>Nueva ventana</span>
+                    <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
+                        <path d="M320-120v-80h80v-80H160q-33 0-56.5-23.5T80-360v-400q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v400q0 33-23.5 56.5T800-280H560v80h80v80H320ZM160-360h640v-400H160v400Zm0 0v-400 400Z" />
+                    </svg>
+                </button>
+                <button type="button" @click="mypop=window.open('ccpet-informe-consolidado-rp','','');mypop.focus();" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+                    <span class="group-hover:text-white">Duplicar pantalla</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
+                        <path d="M640-160v-360H160v360h480Zm80-200v-80h80v-360H320v200h-80v-200q0-33 23.5-56.5T320-880h480q33 0 56.5 23.5T880-800v360q0 33-23.5 56.5T800-360h-80ZM160-80q-33 0-56.5-23.5T80-160v-360q0-33 23.5-56.5T160-600h480q33 0 56.5 23.5T720-520v360q0 33-23.5 56.5T640-80H160Zm400-603ZM400-340Z"></path>
+                    </svg>
+                </button>
+                <button type="button" @click="exportData('inv');" class="btn btn-success btn-success-hover d-flex justify-between align-items-center">
+                    <span>Exportar Excel</span>
+                    <svg class="fill-black group-hover:fill-white w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--!Font Awesome Free 6.5.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2024 Fonticons, Inc. -->
+                        <path d="M48 448V64c0-8.8 7.2-16 16-16H224v80c0 17.7 14.3 32 32 32h80V448c0 8.8-7.2 16-16 16H64c-8.8 0-16-7.2-16-16zM64 0C28.7 0 0 28.7 0 64V448c0 35.3 28.7 64 64 64H320c35.3 0 64-28.7 64-64V154.5c0-17-6.7-33.3-18.7-45.3L274.7 18.7C262.7 6.7 246.5 0 229.5 0H64zm90.9 233.3c-8.1-10.5-23.2-12.3-33.7-4.2s-12.3 23.2-4.2 33.7L161.6 320l-44.5 57.3c-8.1 10.5-6.3 25.5 4.2 33.7s25.5 6.3 33.7-4.2L192 359.1l37.1 47.6c8.1 10.5 23.2 12.3 33.7 4.2s12.3-23.2 4.2-33.7L222.4 320l44.5-57.3c8.1-10.5 6.3-25.5-4.2-33.7s-25.5-6.3-33.7 4.2L192 280.9l-37.1-47.6z"></path>
+                    </svg>
+                </button>
             </div>
-            <nav>
-                <table>
-                    <tr><?php menu_desplegable("ccpet");?></tr>
-                </table>
-                <div class="bg-white group-btn p-1" id="newNavStyle">
-                    <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="mypop=window.open('ccp-principal.php','',''); mypop.focus();">
-                        <span>Nueva ventana</span>
-                        <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg"  viewBox="0 -960 960 960" ><path d="M320-120v-80h80v-80H160q-33 0-56.5-23.5T80-360v-400q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v400q0 33-23.5 56.5T800-280H560v80h80v80H320ZM160-360h640v-400H160v400Zm0 0v-400 400Z"/></svg>
-                    </button>
-                    <button type="button" @click="mypop=window.open('ccpet-informe-consolidado-rp','','');mypop.focus();" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
-                        <span class="group-hover:text-white">Duplicar pantalla</span>
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M640-160v-360H160v360h480Zm80-200v-80h80v-360H320v200h-80v-200q0-33 23.5-56.5T320-880h480q33 0 56.5 23.5T880-800v360q0 33-23.5 56.5T800-360h-80ZM160-80q-33 0-56.5-23.5T80-160v-360q0-33 23.5-56.5T160-600h480q33 0 56.5 23.5T720-520v360q0 33-23.5 56.5T640-80H160Zm400-603ZM400-340Z"></path></svg>
-                    </button>
-                    <button type="button" @click="exportData('inv');" class="btn btn-success btn-success-hover d-flex justify-between align-items-center">
-                        <span>Exportar Excel</span>
-                        <svg class="fill-black group-hover:fill-white w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--!Font Awesome Free 6.5.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2024 Fonticons, Inc. --><path d="M48 448V64c0-8.8 7.2-16 16-16H224v80c0 17.7 14.3 32 32 32h80V448c0 8.8-7.2 16-16 16H64c-8.8 0-16-7.2-16-16zM64 0C28.7 0 0 28.7 0 64V448c0 35.3 28.7 64 64 64H320c35.3 0 64-28.7 64-64V154.5c0-17-6.7-33.3-18.7-45.3L274.7 18.7C262.7 6.7 246.5 0 229.5 0H64zm90.9 233.3c-8.1-10.5-23.2-12.3-33.7-4.2s-12.3 23.2-4.2 33.7L161.6 320l-44.5 57.3c-8.1 10.5-6.3 25.5 4.2 33.7s25.5 6.3 33.7-4.2L192 359.1l37.1 47.6c8.1 10.5 23.2 12.3 33.7 4.2s12.3-23.2 4.2-33.7L222.4 320l44.5-57.3c8.1-10.5 6.3-25.5-4.2-33.7s-25.5-6.3-33.7 4.2L192 280.9l-37.1-47.6z"></path></svg>
-                    </button>
-                </div>
-            </nav>
-            <section class="bg-white">
-                <div>
-                    <h2 class="titulos m-0">Consolidado de registros presupuestales</h2>
-                    <div class="d-flex">
-                        <div class="form-control">
-                            <label class="form-label">Fecha inicial:</label>
-                            <input type="date" v-model="txtFechaInicial">
-                        </div>
-                        <div class="form-control">
-                            <label class="form-label">Fecha final:</label>
-                            <input type="date" v-model="txtFechaFinal">
-                        </div>
-                        <div class="form-control">
-                            <label class="form-label">Dependencias:</label>
-                            <select v-model="selectDependencia">
-                                <option value="">Todas</option>
-                                <option v-for="(data,index) in arrDependencias" :key="index" :value="data.codigo">{{data.codigo+" - "+data.nombre}}</option>
-                            </select>
-                        </div>
-                        <div class="form-control">
-                            <label class="form-label">Vigencia del gasto:</label>
-                            <select v-model="selectVigencia">
-                                <option v-for="(data,index) in arrVigencias" :key="index" :value="data.id">{{data.nombre}}</option>
-                            </select>
-                        </div>
-                        <div class="form-control">
-                            <label class="form-label">Tipo:</label>
-                            <select v-model="selectTipo = arrTipos[arrTipos.length-1].codigo">
-                                <option :value="arrTipos[arrTipos.length-1].codigo">{{arrTipos[arrTipos.length-1].codigo+" - "+arrTipos[arrTipos.length-1].nombre}}</option>
-                            </select>
-                        </div>
-                        <div class="form-control">
-                            <label class="form-label">Áreas:</label>
-                            <select v-model="selectArea">
-                                <option value="">Todas</option>
-                                <option v-for="(data,index) in arrAreas" :key="index" :value="data.codigo">{{data.codigo+" - "+data.nombre}}</option>
-                            </select>
-                        </div>
-                        <div class="form-control justify-between">
-                            <label class="form-label"></label>
-                            <button type="button" class="btn btn-primary" @click="genData()">Generar</button>
-                        </div>
+        </nav>
+        <section class="bg-white">
+            <div>
+                <h2 class="titulos m-0">Consolidado de registros presupuestales</h2>
+                <div class="d-flex">
+                    <div class="form-control">
+                        <label class="form-label">Fecha inicial:</label>
+                        <input type="date" v-model="txtFechaInicial">
+                    </div>
+                    <div class="form-control">
+                        <label class="form-label">Fecha final:</label>
+                        <input type="date" v-model="txtFechaFinal">
+                    </div>
+                    <div class="form-control">
+                        <label class="form-label">Dependencias:</label>
+                        <select v-model="selectDependencia">
+                            <option value="">Todas</option>
+                            <option v-for="(data,index) in arrDependencias" :key="index" :value="data.codigo">{{data.codigo+" - "+data.nombre}}</option>
+                        </select>
+                    </div>
+                    <div class="form-control">
+                        <label class="form-label">Vigencia del gasto:</label>
+                        <select v-model="selectVigencia">
+                            <option v-for="(data,index) in arrVigencias" :key="index" :value="data.id">{{data.nombre}}</option>
+                        </select>
+                    </div>
+                    <div class="form-control">
+                        <label class="form-label">Tipo:</label>
+                        <select v-model="selectTipo = arrTipos[arrTipos.length-1].codigo">
+                            <option :value="arrTipos[arrTipos.length-1].codigo">{{arrTipos[arrTipos.length-1].codigo+" - "+arrTipos[arrTipos.length-1].nombre}}</option>
+                        </select>
+                    </div>
+                    <div class="form-control">
+                        <label class="form-label">Áreas:</label>
+                        <select v-model="selectArea">
+                            <option value="">Todas</option>
+                            <option v-for="(data,index) in arrAreas" :key="index" :value="data.codigo">{{data.codigo+" - "+data.nombre}}</option>
+                        </select>
+                    </div>
+                    <div class="form-control justify-between">
+                        <label class="form-label"></label>
+                        <button type="button" class="btn btn-primary" @click="genData()">Generar</button>
                     </div>
                 </div>
-                <div class="table-responsive overflow-auto" style="height:60vh">
-                    <table class="table table-hover fw-normal">
-                        <thead>
-                            <tr class="text-center">
-                                <th>RP</th>
-                                <th>Rubro</th>
-                                <th>Descripción</th>
-                                <th class="text-center">Fecha compromiso</th>
-                                <th>CDP</th>
-                                <th>Documento</th>
-                                <th>Nombre</th>
-                                <th>Objeto</th>
-                                <th>Compromiso</th>
-                                <th>Obligaciones</th>
-                                <th>Saldo compromiso</th>
-                                <th>Pagos</th>
-                                <th>Por pagar</th>
-                                <th>Programa</th>
-                                <th>Producto</th>
-                                <th>Clasificador fuente</th>
-                                <th>Nombre fuente</th>
-                                <th>Detalle sectorial</th>
-                                <th>Nombre detalle sectorial</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr v-for="(data,index) in arrInfo" :key="index">
-                                <td class="text-center">{{data.rp}}</td>
-                                <td class="text-nowrap">{{data.rubro}}</td>
-                                <td>{{data.descripcion}}</td>
-                                <td class="text-center">{{data.fecha}}</td>
-                                <td class="text-center">{{data.cdp}}</td>
-                                <td>{{data.documento}}</td>
-                                <td>{{data.nombre_tercero}}</td>
-                                <td>{{data.objeto}}</td>
-                                <td class="text-right">{{data.format_rp}}</td>
-                                <td class="text-right">{{data.format_obligacion}}</td>
-                                <td class="text-right">{{data.format_saldo}}</td>
-                                <td class="text-right">{{data.format_egreso}}</td>
-                                <td class="text-right">{{data.format_pagar}}</td>
-                                <td>{{data.programa}}</td>
-                                <td>{{data.indicador_producto}}</td>
-                                <td>{{data.fuente}}</td>
-                                <td>{{data.nombre_fuente}}</td>
-                                <td>{{data.detalle_sectorial}}</td>
-                                <td>{{data.nombre_detalle_sectorial}}</td>
-                            </tr>
-                            <tr  class="bg-secondary fw-bold text-right">
-                                <td colspan="8">Total:</td>
-                                <td >{{arrTotal.format_rp}}</td>
-                                <td >{{arrTotal.format_obligacion}}</td>
-                                <td >{{arrTotal.format_saldo}}</td>
-                                <td >{{arrTotal.format_egreso}}</td>
-                                <td >{{arrTotal.format_pagar}}</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </section>
-        </main>
-        <script src="Librerias/vue/vue.min.js"></script>
-		<script type="module" src="presupuesto_ccpet/reportes/js/functions_consolidado_rp.js?<?= date('d_m_Y_h_i_s');?>"></script>
-	</body>
+            </div>
+            <div class="table-responsive overflow-auto" style="height:60vh">
+                <table class="table table-hover fw-normal">
+                    <thead>
+                        <tr class="text-center">
+                            <th>RP</th>
+                            <th>Rubro</th>
+                            <th>Descripción</th>
+                            <th class="text-center">Fecha compromiso</th>
+                            <th>CDP</th>
+                            <th>Documento</th>
+                            <th>Nombre</th>
+                            <th>Objeto</th>
+                            <th>Compromiso</th>
+                            <th>Obligaciones</th>
+                            <th>Saldo compromiso</th>
+                            <th>Pagos</th>
+                            <th>Por pagar</th>
+                            <th>Programa</th>
+                            <th>Producto</th>
+                            <th>Clasificador fuente</th>
+                            <th>Nombre fuente</th>
+                            <th>Detalle sectorial</th>
+                            <th>Nombre detalle sectorial</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr v-for="(data,index) in arrInfo" :key="index">
+                            <td class="text-center">{{data.rp}}</td>
+                            <td class="text-nowrap">{{data.rubro}}</td>
+                            <td>{{data.descripcion}}</td>
+                            <td class="text-center">{{data.fecha}}</td>
+                            <td class="text-center">{{data.cdp}}</td>
+                            <td>{{data.documento}}</td>
+                            <td>{{data.nombre_tercero}}</td>
+                            <td>{{data.objeto}}</td>
+                            <td class="text-right">{{data.format_rp}}</td>
+                            <td class="text-right">{{data.format_obligacion}}</td>
+                            <td class="text-right">{{data.format_saldo}}</td>
+                            <td class="text-right">{{data.format_egreso}}</td>
+                            <td class="text-right">{{data.format_pagar}}</td>
+                            <td>{{data.programa}}</td>
+                            <td>{{data.indicador_producto}}</td>
+                            <td>{{data.fuente}}</td>
+                            <td>{{data.nombre_fuente}}</td>
+                            <td>{{data.detalle_sectorial}}</td>
+                            <td>{{data.nombre_detalle_sectorial}}</td>
+                        </tr>
+                        <tr class="bg-secondary fw-bold text-right">
+                            <td colspan="8">Total:</td>
+                            <td>{{arrTotal.format_rp}}</td>
+                            <td>{{arrTotal.format_obligacion}}</td>
+                            <td>{{arrTotal.format_saldo}}</td>
+                            <td>{{arrTotal.format_egreso}}</td>
+                            <td>{{arrTotal.format_pagar}}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+    <script src="Librerias/vue/vue.min.js"></script>
+    <script type="module" src="presupuesto_ccpet/reportes/js/functions_consolidado_rp.js?<?= date('d_m_Y_h_i_s'); ?>"></script>
+</body>
+
 </html>

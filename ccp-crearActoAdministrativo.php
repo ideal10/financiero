@@ -20,7 +20,7 @@ titlepag();
     <title>:: IDEAL 10 - Presupuesto</title>
     <link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" />
     <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" />
-    <link href="css/css4.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" />
+    <link href="css/css4.css?<?php echo filemtime('css/css4.css'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
     <script src="vue/vue.min.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
     <script src="css/programas.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
@@ -53,7 +53,9 @@ titlepag();
     <header>
         <table>
             <tr>
-                <script>barra_imagenes("ccpet");</script><?php cuadro_titulos(); ?>
+                <script>
+                    barra_imagenes("ccpet");
+                </script><?php cuadro_titulos(); ?>
             </tr>
         </table>
     </header>
@@ -134,19 +136,19 @@ titlepag();
                     <div class="d-flex w-75 me-5 ms-5">
                         <div class="form-control">
                             <label class="form-label">Descripción <span class="text-danger fw-bolder">*</span>:</label>
-                            <textarea  class="resize-vertical" name="descripcionActo" id="descripcionActo" v-model="descripcionActo" rows="3"style="max-height:100px">
+                            <textarea class="resize-vertical" name="descripcionActo" id="descripcionActo" v-model="descripcionActo" rows="3" style="max-height:100px">
 
                             </textarea>
                             <!-- <input type="text" v-model="descripcionActo"> -->
                         </div>
-                        
+
                     </div>
                     <div class="d-flex w-15 me-5 ms-5" v-if="tipoAcuerdo == 'I'">
                         <div class="form-control">
                             <label class="form-label">Valor inicial <span class="text-danger fw-bolder">*</span>:</label>
                             <input class="text-right" type="text" v-model="valorInicialFormat" @input="formatInputNumber('valorInicialFormat', 'valorInicial')">
                         </div>
-                        
+
                     </div>
                     <div class="d-flex w-75 me-5 ms-5 mb-5" v-else-if="tipoAcuerdo == 'M'">
                         <div class="form-control">

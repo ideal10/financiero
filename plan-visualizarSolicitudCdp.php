@@ -1,229 +1,241 @@
 <?php
 
-    header("Cache-control: no-cache, no-store, must-revalidate");
-	header("Content-Type: text/html;charset=utf8");
-	require 'comun.inc';
-	require 'funciones.inc';
-	session_start();
-    if(!checkPermisoLegacy("r","plan-creaSolicitudCdp")){
-		header("location: index2");
-		die();
-	}
-	$linkbd = conectar_v7();
-	$linkbd -> set_charset("utf8");
-	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
-	date_default_timezone_set("America/Bogota");
+header("Cache-control: no-cache, no-store, must-revalidate");
+header("Content-Type: text/html;charset=utf8");
+require 'comun.inc';
+require 'funciones.inc';
+session_start();
+if (!checkPermisoLegacy("r", "plan-creaSolicitudCdp")) {
+    header("location: index2");
+    die();
+}
+$linkbd = conectar_v7();
+$linkbd->set_charset("utf8");
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
+date_default_timezone_set("America/Bogota");
 ?>
-<!DOCTYPE >
+<!DOCTYPE>
 <html lang=es>
-	<head>
-    <meta charset="utf-8"/>
-		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
-		<meta name="viewport" content="user-scalable=no">
-		<title>:: IDEAL 10 - Presupuesto</title>
-		<link href="favicon.ico" rel="shortcut icon"/>
-		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
-		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
-		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
-        <link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
-        <link href="css/style.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
-        <link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
-        <script type="text/javascript" src="css/programas.js"></script>
-        <script src="sweetalert2/dist/sweetalert2.min.js"></script>
-		<script src="vue/vue.min.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
-		<script src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
-		<script src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
-        <style>[v-cloak]{display : none;}</style>
-	</head>
-	<body>
-		<header>
-			<table>
-				<tr><script>barra_imagenes("ccpet");</script><?php cuadro_titulos();?></tr>
-			</table>
-		</header>
 
-        <section id="myapp" v-cloak>
-            <input type="hidden" value = "3" ref="pageType">
-            <div class="loading-container" v-show="isLoading" >
-                <p class="text-loading"data-loading="IDEAL 10">IDEAL 10</p>
-            </div>
-            <nav>
-                <table>
-                    <tr><?php menu_desplegable("ccpet");?></tr>
-                </table>
-                <?php
-                    $data['botones'] = [
-                        "nuevo" => ["mostrar"=>checkPermisoLegacy("w"),"url"=>URL_LEGACY."/plan-creaSolicitudCdp"],
-                        "guardar" => ["mostrar"=>checkPermisoLegacy("u","plan-creaSolicitudCdp"),"evento"=>"@click","funcion"=>"update()"],
-                        "pdf" => ["mostrar"=>checkPermisoLegacy("r","plan-creaSolicitudCdp"),"evento"=>"@click","funcion"=>"pdf()"],
-                        "buscar" => ["mostrar"=>true,"url"=>URL_LEGACY."/plan-buscaSolicitudCdp"],
-                        "duplicar_ventana" => ["mostrar"=>true,"url"=>URL_LEGACY."/plan-visualizarSolicitudCdp?id=".$_GET['id']],
-                    ];
-                    getTemplateLegacy('navButtons',$data);
-                ?>
-            </nav>
-            <article>
-                <div class="bg-white">
-                    <div>
-                        <h2 class="titulos m-0">Visualizar solicitud de CDP</h2>
-                        
-                        <div class="d-flex">
-                            <div class="w-50 d-flex">
-                                <div class="form-control">
-                                    <label class="form-label m-0" for="">Consecutivo:</label>
-                                    <div class="d-flex">
-                                        <button type="button" class="btn btn-primary" @click="nextItem('prev')"><</button>
-                                        <input type="text"  style="text-align:center;" v-model="consecutivo" readonly>
-                                        <button type="button" class="btn btn-primary" @click="nextItem('next')">></button>
-                                    </div>
-                                </div>
-                                <div class="form-control">
-                                    <label class="form-label m-0" for="">Fecha solicitud<span class="text-danger fw-bolder">*</span></label>
-                                    <input type="date" class="text-center" v-model="fechaSolicitud" @change="sumaDias()">
-                                </div>
-    
-                                <div class="form-control">
-                                    <label class="form-label m-0" for="">Fecha de vencimiento</label>
-                                    <input type="date" class="text-center" v-model="fechaVencimiento" readonly>
-                                </div>
-    
-                                <div class="form-control">
-                                    <label class="form-label m-0" for="">Código PAA<span class="text-danger fw-bolder">*</span></label>
-                                    <input type="text" class="text-center" v-model="codPaa" readonly>
-                                </div>
-                            </div>
-                            <div class="w-50 d-flex">
-                                <div class="form-control w-50">
-                                    <label class="form-label m-0" for="">Modalidad de contratación</label>
-                                    <input type="text" v-model="modalidad" readonly>
-                                </div>
-    
-                                <div class="form-control justify-between">
-                                    <label class="form-label m-0" for=""></label>
-                                    <input type="text" v-model="nomPaa" readonly>
-                                </div>
-                            </div>
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
+    <meta name="viewport" content="user-scalable=no">
+    <title>:: IDEAL 10 - Presupuesto</title>
+    <link href="favicon.ico" rel="shortcut icon" />
+    <link href="css/css2z.css?<?php echo filemtime('css/css2z.css'); ?>" rel="stylesheet" type="text/css" />
+    <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" />
+    <link href="css/css4.css?<?php echo filemtime('css/css4.css'); ?>" rel="stylesheet" type="text/css" />
+    <link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
+    <link href="css/style.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
+    <script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
+    <script src="sweetalert2/dist/sweetalert2.min.js"></script>
+    <script src="vue/vue.min.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
+    <script src="css/programas.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
+    <script src="css/calendario.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
+    <style>
+        [v-cloak] {
+            display: none;
+        }
+    </style>
+</head>
 
-                        </div>
+<body>
+    <header>
+        <table>
+            <tr>
+                <script>
+                    barra_imagenes("ccpet");
+                </script><?php cuadro_titulos(); ?>
+            </tr>
+        </table>
+    </header>
 
-                        <div class="d-flex">
-                            <div class="w-50 d-flex">
-                                <div class="form-control">
-                                    <label class="form-label m-0" for="">Area solicitante<span class="text-danger fw-bolder">*</span></label>
-                                    <input type="text" v-model="nomArea" readonly>
-                                </div>
-                                <div class="form-control">
-                                    <label class="form-label m-0" for="">Tipo de presupuesto<span class="text-danger fw-bolder">*</span></label>
-                                    <select v-model="tipoPresupuesto" disabled>
-                                        <option value="">Seleccione</option>
-                                        <option value="1">Funcionamiento</option>
-                                        <option value="2">Inversión</option>
-                                        <option value="3">Funcionamiento/Inversión</option>
-                                        <option value="4">Servicio a la deuda</option>
-                                    </select>
-                                </div>
-                                <div class="form-control" v-show="tipoPresupuesto==2">
-                                    <label class="form-label m-0" for="">Sector<span class="text-danger fw-bolder">*</span></label>
-                                    <div class="d-flex">
-                                        <input type="text" class="text-center w-25" v-model="codSector" readonly>
-                                        <input type="text" class="text-center" v-model="nomSector" readonly>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="w-50 d-flex">
-                                <div class="form-control">
-                                    <label class="form-label m-0" for="">Contrato / Act. Adm<span class="text-danger fw-bolder">*</span></label>
-                                    <select v-model="tipoDocumento" disabled>
-                                        <option value="">Seleccione</option>
-                                        <option value="1">Tipo de contrato</option>
-                                        <option value="2">Acto administrativo</option>
-                                    </select>
-                                </div>
-                                <div class="form-control" v-show="tipoDocumento==1">
-                                    <label class="form-label m-0" for="">Tipo de contrato<span class="text-danger fw-bolder">*</span></label>
-                                    <select v-model="tipoContrato" disabled>
-                                        <option value="">Seleccione</option>
-                                        <option value="1">Obra</option>
-                                        <option value="2">Consultora servicio</option>
-                                        <option value="3">Suministro y/o compraventa</option>
-                                    </select>
-                                </div>
-    
-                                <div class="form-control" v-show="tipoDocumento==2">
-                                    <label class="form-label m-0" for="">Número acto<span class="text-danger fw-bolder">*</span></label>
-                                    <input type="text" class="text-center" v-model="numeroActo" readonly>
-                                </div>
-    
-                                <div class="form-control" v-show="tipoDocumento==2">
-                                    <label class="form-label m-0" for="">Fecha acto<span class="text-danger fw-bolder">*</span></label>
-                                    <input type="date" class="text-center" v-model="fechaActo" readonly>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="d-flex">
+    <section id="myapp" v-cloak>
+        <input type="hidden" value="3" ref="pageType">
+        <div class="loading-container" v-show="isLoading">
+            <p class="text-loading" data-loading="IDEAL 10">IDEAL 10</p>
+        </div>
+        <nav>
+            <table>
+                <tr><?php menu_desplegable("ccpet"); ?></tr>
+            </table>
+            <?php
+            $data['botones'] = [
+                "nuevo" => ["mostrar" => checkPermisoLegacy("w"), "url" => URL_LEGACY . "/plan-creaSolicitudCdp"],
+                "guardar" => ["mostrar" => checkPermisoLegacy("u", "plan-creaSolicitudCdp"), "evento" => "@click", "funcion" => "update()"],
+                "pdf" => ["mostrar" => checkPermisoLegacy("r", "plan-creaSolicitudCdp"), "evento" => "@click", "funcion" => "pdf()"],
+                "buscar" => ["mostrar" => true, "url" => URL_LEGACY . "/plan-buscaSolicitudCdp"],
+                "duplicar_ventana" => ["mostrar" => true, "url" => URL_LEGACY . "/plan-visualizarSolicitudCdp?id=" . $_GET['id']],
+            ];
+            getTemplateLegacy('navButtons', $data);
+            ?>
+        </nav>
+        <article>
+            <div class="bg-white">
+                <div>
+                    <h2 class="titulos m-0">Visualizar solicitud de CDP</h2>
+
+                    <div class="d-flex">
+                        <div class="w-50 d-flex">
                             <div class="form-control">
-                                <label class="form-label m-0" for="">Objeto<span class="text-danger fw-bolder">*</span></label>
-                                <textarea class="form-control" v-model="objeto"></textarea>
+                                <label class="form-label m-0" for="">Consecutivo:</label>
+                                <div class="d-flex">
+                                    <button type="button" class="btn btn-primary" @click="nextItem('prev')">
+                                        << /button>
+                                            <input type="text" style="text-align:center;" v-model="consecutivo" readonly>
+                                            <button type="button" class="btn btn-primary" @click="nextItem('next')">></button>
+                                </div>
+                            </div>
+                            <div class="form-control">
+                                <label class="form-label m-0" for="">Fecha solicitud<span class="text-danger fw-bolder">*</span></label>
+                                <input type="date" class="text-center" v-model="fechaSolicitud" @change="sumaDias()">
+                            </div>
+
+                            <div class="form-control">
+                                <label class="form-label m-0" for="">Fecha de vencimiento</label>
+                                <input type="date" class="text-center" v-model="fechaVencimiento" readonly>
+                            </div>
+
+                            <div class="form-control">
+                                <label class="form-label m-0" for="">Código PAA<span class="text-danger fw-bolder">*</span></label>
+                                <input type="text" class="text-center" v-model="codPaa" readonly>
                             </div>
                         </div>
-                    </div>         
-                    
-                    <h5 class="titulos m-0">Cuenta CCPET y clasificadores complementarios</h5>
-                    <div class="table-responsive" style="height: 30%;">
-                        <table class="table table-hover fw-normal">
-                            <thead>
-                                <tr class="text-center">
-                                    <th>Tipo de presupuesto</th>
-                                    <th>Dependendencia</th>
-                                    <th>Medio pago</th>
-                                    <th>Vig de gasto</th>
-                                    <th>Cuenta</th>
-                                    <th>Fuente</th>
-                                    <th>CPC</th>
-                                    <th>Indicador</th>
-                                    <th>Meta</th>
-                                    <th>BPIN</th>
-                                    <th>Detalle sectorial</th>
-                                    <th>Sectorial gasto</th>
-                                    <th>Politica</th>
-                                    <th>Valor</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr tr v-for="(det,index) in arrayDetalles" :key="index" class="text-center">
-                                    <td>{{(det.tipoPresupuesto == 1) ? "Funcionamiento" : (det.tipoPresupuesto == 2) ? "Inversión" : "Fun/inv"}}</td>
-                                    <td>{{det.nameDependencia}}</td>
-                                    <td>{{det.medioPago}}</td>
-                                    <td>{{det.nameVigGasto}}</td>
-                                    <td>{{det.cuenta}}</td>
-                                    <td>{{det.codFuente}}</td>
-                                    <td>{{det.cpc}}</td>
-                                    <td>{{det.codIndicador}}</td>
-                                    <td>{{det.codMeta}}</td>
-                                    <td>{{det.bpin}}</td>
-                                    <td>{{det.codSectorial}}</td>
-                                    <td>{{det.codSectorialGasto}}</td>
-                                    <td>{{det.codPoliticaPublica}}</td>
-                                    <td class="text-right">{{viewFormatNumber(det.valor)}}</td>
-                                </tr>
-                            </tbody>
-                            <tfoot>
-                                <tr class="fw-bold">
-                                    <td class="text-right" colspan="13">Total:</td>
-                                    <td class="text-right">{{viewFormatNumber(valorTotalDet)}}</td>
-                                </tr>
-                            </tfoot>
-                        </table>
+                        <div class="w-50 d-flex">
+                            <div class="form-control w-50">
+                                <label class="form-label m-0" for="">Modalidad de contratación</label>
+                                <input type="text" v-model="modalidad" readonly>
+                            </div>
+
+                            <div class="form-control justify-between">
+                                <label class="form-label m-0" for=""></label>
+                                <input type="text" v-model="nomPaa" readonly>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="d-flex">
+                        <div class="w-50 d-flex">
+                            <div class="form-control">
+                                <label class="form-label m-0" for="">Area solicitante<span class="text-danger fw-bolder">*</span></label>
+                                <input type="text" v-model="nomArea" readonly>
+                            </div>
+                            <div class="form-control">
+                                <label class="form-label m-0" for="">Tipo de presupuesto<span class="text-danger fw-bolder">*</span></label>
+                                <select v-model="tipoPresupuesto" disabled>
+                                    <option value="">Seleccione</option>
+                                    <option value="1">Funcionamiento</option>
+                                    <option value="2">Inversión</option>
+                                    <option value="3">Funcionamiento/Inversión</option>
+                                    <option value="4">Servicio a la deuda</option>
+                                </select>
+                            </div>
+                            <div class="form-control" v-show="tipoPresupuesto==2">
+                                <label class="form-label m-0" for="">Sector<span class="text-danger fw-bolder">*</span></label>
+                                <div class="d-flex">
+                                    <input type="text" class="text-center w-25" v-model="codSector" readonly>
+                                    <input type="text" class="text-center" v-model="nomSector" readonly>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="w-50 d-flex">
+                            <div class="form-control">
+                                <label class="form-label m-0" for="">Contrato / Act. Adm<span class="text-danger fw-bolder">*</span></label>
+                                <select v-model="tipoDocumento" disabled>
+                                    <option value="">Seleccione</option>
+                                    <option value="1">Tipo de contrato</option>
+                                    <option value="2">Acto administrativo</option>
+                                </select>
+                            </div>
+                            <div class="form-control" v-show="tipoDocumento==1">
+                                <label class="form-label m-0" for="">Tipo de contrato<span class="text-danger fw-bolder">*</span></label>
+                                <select v-model="tipoContrato" disabled>
+                                    <option value="">Seleccione</option>
+                                    <option value="1">Obra</option>
+                                    <option value="2">Consultora servicio</option>
+                                    <option value="3">Suministro y/o compraventa</option>
+                                </select>
+                            </div>
+
+                            <div class="form-control" v-show="tipoDocumento==2">
+                                <label class="form-label m-0" for="">Número acto<span class="text-danger fw-bolder">*</span></label>
+                                <input type="text" class="text-center" v-model="numeroActo" readonly>
+                            </div>
+
+                            <div class="form-control" v-show="tipoDocumento==2">
+                                <label class="form-label m-0" for="">Fecha acto<span class="text-danger fw-bolder">*</span></label>
+                                <input type="date" class="text-center" v-model="fechaActo" readonly>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="d-flex">
+                        <div class="form-control">
+                            <label class="form-label m-0" for="">Objeto<span class="text-danger fw-bolder">*</span></label>
+                            <textarea class="form-control" v-model="objeto"></textarea>
+                        </div>
                     </div>
                 </div>
 
-                <!-- modales -->
-            </article>
-        </section>
+                <h5 class="titulos m-0">Cuenta CCPET y clasificadores complementarios</h5>
+                <div class="table-responsive" style="height: 30%;">
+                    <table class="table table-hover fw-normal">
+                        <thead>
+                            <tr class="text-center">
+                                <th>Tipo de presupuesto</th>
+                                <th>Dependendencia</th>
+                                <th>Medio pago</th>
+                                <th>Vig de gasto</th>
+                                <th>Cuenta</th>
+                                <th>Fuente</th>
+                                <th>CPC</th>
+                                <th>Indicador</th>
+                                <th>Meta</th>
+                                <th>BPIN</th>
+                                <th>Detalle sectorial</th>
+                                <th>Sectorial gasto</th>
+                                <th>Politica</th>
+                                <th>Valor</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr tr v-for="(det,index) in arrayDetalles" :key="index" class="text-center">
+                                <td>{{(det.tipoPresupuesto == 1) ? "Funcionamiento" : (det.tipoPresupuesto == 2) ? "Inversión" : "Fun/inv"}}</td>
+                                <td>{{det.nameDependencia}}</td>
+                                <td>{{det.medioPago}}</td>
+                                <td>{{det.nameVigGasto}}</td>
+                                <td>{{det.cuenta}}</td>
+                                <td>{{det.codFuente}}</td>
+                                <td>{{det.cpc}}</td>
+                                <td>{{det.codIndicador}}</td>
+                                <td>{{det.codMeta}}</td>
+                                <td>{{det.bpin}}</td>
+                                <td>{{det.codSectorial}}</td>
+                                <td>{{det.codSectorialGasto}}</td>
+                                <td>{{det.codPoliticaPublica}}</td>
+                                <td class="text-right">{{viewFormatNumber(det.valor)}}</td>
+                            </tr>
+                        </tbody>
+                        <tfoot>
+                            <tr class="fw-bold">
+                                <td class="text-right" colspan="13">Total:</td>
+                                <td class="text-right">{{viewFormatNumber(valorTotalDet)}}</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
 
-        <script src="Librerias/vue/vue.min.js"></script>
-		<script src="Librerias/vue/axios.min.js"></script>
-		<script type="module" src="planeacion/solicitudCdp/js/cdp_functions.js"></script>
+            <!-- modales -->
+        </article>
+    </section>
 
-	</body>
+    <script src="Librerias/vue/vue.min.js"></script>
+    <script src="Librerias/vue/axios.min.js"></script>
+    <script type="module" src="planeacion/solicitudCdp/js/cdp_functions.js"></script>
+
+</body>
+
 </html>

@@ -73,7 +73,7 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 	<script src="treeview/lib/jquery.js" type="text/javascript"></script>
 	<script src="treeview/lib/jquery.cookie.js" type="text/javascript"></script>
 	<script src="treeview/jquery.treeview.js" type="text/javascript"></script>
-	<script type="text/javascript" src="css/programas.js"></script>
+	<script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
 	<script type="text/javascript">
 		$(document).ready(function() {
 			$("#browser").treeview({

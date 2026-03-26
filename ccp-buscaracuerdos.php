@@ -1,10 +1,10 @@
 <?php //IDEAL10 13/12/19 DD
-	require 'comun.inc';
-	require 'funciones.inc';
-	session_start();
-	header("Cache-control: private");
-	header("Content-Type: text/html;charset=utf8");
-	date_default_timezone_set("America/Bogota");
+require 'comun.inc';
+require 'funciones.inc';
+session_start();
+header("Cache-control: private");
+header("Content-Type: text/html;charset=utf8");
+date_default_timezone_set("America/Bogota");
 ?>
 
 <!DOCTYPE html5>
@@ -16,18 +16,18 @@
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <title>:: Ideal - Presupuesto</title>
 
-    <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-    <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-    <link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+    <link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
+    <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
+    <link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
     <link rel="stylesheet" href="bootstrap/css/bootstrap.css">
     <link rel="stylesheet" href="bootstrap/css/estilos.css">
     <link rel="stylesheet" href="bootstrap/fontawesome.5.11.2/css/all.css">
     <link rel="stylesheet" href="css/sweetalert.css">
     <link rel="stylesheet" href="bootstrap/datatables/dataTables.min.css">
 
-    <script type="text/javascript" src="JQuery/jquery-2.1.4.min.js"></script>
-    <script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
-    <script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+    <script type="text/javascript" src="JQuery/jquery-2.1.4.min.js?<?php echo filemtime('JQuery/jquery-2.1.4.min.js'); ?>"></script>
+    <script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
+    <script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
     <script type="text/javascript" src="ajax/funcionesCcpet.js"></script>
 
     <script type="text/javascript" src="bootstrap/js/bootstrap.js"></script>
@@ -36,7 +36,7 @@
     <script type="text/javascript" src="css/sweetalert.js"></script>
     <script type="text/javascript" src="bootstrap/datatables/jquery.dataTables.min.js"></script>
     <script type="text/javascript" src="bootstrap/datatables/dataTables.bootstrap4.min.js"></script>
-    <?php titlepag();?>
+    <?php titlepag(); ?>
 </head>
 
 <body>
@@ -44,10 +44,10 @@
         <table>
             <tr>
                 <script>
-                barra_imagenes("ccpet");
-                </script><?php cuadro_titulos();?>
+                    barra_imagenes("ccpet");
+                </script><?php cuadro_titulos(); ?>
             </tr>
-            <tr><?php menu_desplegable("ccpet");?></tr>
+            <tr><?php menu_desplegable("ccpet"); ?></tr>
             <tr>
                 <td colspan="3" class="cinta">
                     <a href="ccp-acuerdos.php" class="mgbt">
@@ -90,7 +90,7 @@
                             <label class="etiqueta-gb py-1">Número:</label>
                         </div>
                         <div class="col-md-2 col-sm-2 col-2 px-0">
-                            <input class="form-control" type="text" id="numero" value="<?php echo $_POST['numero']?>">
+                            <input class="form-control" type="text" id="numero" value="<?php echo $_POST['numero'] ?>">
                         </div>
                         <div class="col-md-1 col-sm-1 col-1 px-1">
                             <label class="etiqueta-gb py-1">Fecha inicial:</label>
@@ -123,11 +123,17 @@
                         </div>
                         <div class="col-md-2 col-sm-2 col-2 px-1">
                             <select class="form-control" id="tipo_acto_adm">
-                                <option value="0" <?php if($_POST['tipo_acto_adm']=="0"){echo "selected"; }?>>
+                                <option value="0" <?php if ($_POST['tipo_acto_adm'] == "0") {
+                                                        echo "selected";
+                                                    } ?>>
                                     Seleccione...</option>
-                                <option value="1" <?php if($_POST['tipo_acto_adm']=="1"){echo "selected"; }?>>Por
+                                <option value="1" <?php if ($_POST['tipo_acto_adm'] == "1") {
+                                                        echo "selected";
+                                                    } ?>>Por
                                     acuerdo</option>
-                                <option value="2" <?php if($_POST['tipo_acto_adm']=="2"){echo "selected"; }?>>Por
+                                <option value="2" <?php if ($_POST['tipo_acto_adm'] == "2") {
+                                                        echo "selected";
+                                                    } ?>>Por
                                     resolución</option>
                             </select>
                         </div>
@@ -136,11 +142,17 @@
                         </div>
                         <div class="col-md-2 col-sm-2 col-2 px-0">
                             <select class="form-control" id="tipo_acuerdo">
-                                <option value="" <?php if($_POST['tipo_acuerdo']==""){echo "selected"; }?>>
+                                <option value="" <?php if ($_POST['tipo_acuerdo'] == "") {
+                                                        echo "selected";
+                                                    } ?>>
                                     Seleccione...</option>
-                                <option value="I" <?php if($_POST['tipo_acuerdo']=="I"){echo "selected"; }?>>
+                                <option value="I" <?php if ($_POST['tipo_acuerdo'] == "I") {
+                                                        echo "selected";
+                                                    } ?>>
                                     Inicial</option>
-                                <option value="M" <?php if($_POST['tipo_acuerdo']=="M"){echo "selected"; }?>>
+                                <option value="M" <?php if ($_POST['tipo_acuerdo'] == "M") {
+                                                        echo "selected";
+                                                    } ?>>
                                     Modificación</option>
                             </select>
                         </div>
@@ -149,7 +161,7 @@
                         </div>
                         <div class="col-md-2 col-sm-2 col-2 px-0">
                             <input class="form-control w-100" type="text" id="acuerdo"
-                                value="<?php echo $_POST['acuerdo']?>">
+                                value="<?php echo $_POST['acuerdo'] ?>">
                         </div>
                         <div class="col-md-2 col-xs-2 col-2">
                             <button class="btn btn-primary w-100" onClick="filtrarAcuerdos(cargarDatosTabla)">
@@ -201,120 +213,120 @@
 </body>
 
 <script>
-var dataTable = null;
+    var dataTable = null;
 
-$(document).ready(function() {
-    $('[data-toggle="tooltip"]').tooltip();
-    buscarAcuerdos({
-        consecutivo: -1
-    }, cargarDatosTabla);
-});
+    $(document).ready(function() {
+        $('[data-toggle="tooltip"]').tooltip();
+        buscarAcuerdos({
+            consecutivo: -1
+        }, cargarDatosTabla);
+    });
 
-var cargarDatosTabla = function(datos) {
-    if (dataTable) {
-        dataTable.destroy();
-        $('#dataTable > tbody').empty();
-    }
+    var cargarDatosTabla = function(datos) {
+        if (dataTable) {
+            dataTable.destroy();
+            $('#dataTable > tbody').empty();
+        }
 
-    $('#total_acuerdos').html(datos.length);
-    dataTable = $('#dataTable').DataTable({
-        data: datos,
-        select: true,
-        scrollY: '225px',
-        scrollCollapse: true,
-        bFilter: false,
-        lengthMenu: [
-            [10, 25, 50, -1],
-            [10, 25, 50, "Todos"]
-        ],
-        order: [
-            [0, "desc"]
-        ],
-        language: {
-            "emptyTable": "No hay datos disponibles en la tabla.",
-            "info": "Del _START_ al _END_ de _TOTAL_ ",
-            "infoEmpty": "Mostrando 0 registros de un total de 0.",
-            "infoFiltered": "(filtrados de un total de _MAX_ registros)",
-            "infoPostFix": "(actos adm)",
-            "lengthMenu": "Mostrar _MENU_ registros",
-            "loadingRecords": "Cargando...",
-            "processing": "Procesando...",
-            "search": "Buscar:",
-            "searchPlaceholder": "Dato para buscar",
-            "zeroRecords": "No se han encontrado coincidencias.",
-            "paginate": {
-                "first": "Primera",
-                "last": "Última",
-                "next": "Siguiente",
-                "previous": "Anterior"
-            },
-            "aria": {
-                "sortAscending": "Ordenación ascendente",
-                "sortDescending": "Ordenación descendente"
-            }
-        },
-        columnDefs: [{
-                "targets": 0,
-                "data": 'vigencia',
-                "render": {}
-            },
-            {
-                "targets": 1,
-                "data": 'consecutivo',
-            },
-            {
-                "targets": 2,
-                "data": 'numero_acuerdo',
-            },
-            {
-                "targets": 3,
-                "data": 'valorinicial',
-            },
-            {
-                "targets": 4,
-                "data": 'valoradicion',
-            },
-            {
-                "targets": 5,
-                "data": 'valorreduccion',
-            },
-            {
-                "targets": 6,
-                "data": 'valortraslado',
-            },
-            {
-                "targets": 7,
-                "data": 'fecha',
-            },
-            {
-                "targets": 8,
-                "data": 'tipo_acto_adm',
-                "render": function(data, type, row, meta) {
-                    switch (data) {
-                        case 1:
-                            return 'Por acuerdo';
-                            break;
-                        case 2:
-                            return 'Por resolución';
-                            break;
-                        case 3:
-                            return 'Por decreto';
-                            break;
-                        default:
-                            return "";
-                            break;
-                    }
+        $('#total_acuerdos').html(datos.length);
+        dataTable = $('#dataTable').DataTable({
+            data: datos,
+            select: true,
+            scrollY: '225px',
+            scrollCollapse: true,
+            bFilter: false,
+            lengthMenu: [
+                [10, 25, 50, -1],
+                [10, 25, 50, "Todos"]
+            ],
+            order: [
+                [0, "desc"]
+            ],
+            language: {
+                "emptyTable": "No hay datos disponibles en la tabla.",
+                "info": "Del _START_ al _END_ de _TOTAL_ ",
+                "infoEmpty": "Mostrando 0 registros de un total de 0.",
+                "infoFiltered": "(filtrados de un total de _MAX_ registros)",
+                "infoPostFix": "(actos adm)",
+                "lengthMenu": "Mostrar _MENU_ registros",
+                "loadingRecords": "Cargando...",
+                "processing": "Procesando...",
+                "search": "Buscar:",
+                "searchPlaceholder": "Dato para buscar",
+                "zeroRecords": "No se han encontrado coincidencias.",
+                "paginate": {
+                    "first": "Primera",
+                    "last": "Última",
+                    "next": "Siguiente",
+                    "previous": "Anterior"
+                },
+                "aria": {
+                    "sortAscending": "Ordenación ascendente",
+                    "sortDescending": "Ordenación descendente"
                 }
             },
-            {
-                "targets": 9,
-                "data": 'id_acuerdo',
-                'orderable': false,
-                "render": function(data, type, row, meta) {
-                    if (row['estado'] == 'S')
-                        return `<div class="btn-group" role="group">
+            columnDefs: [{
+                    "targets": 0,
+                    "data": 'vigencia',
+                    "render": {}
+                },
+                {
+                    "targets": 1,
+                    "data": 'consecutivo',
+                },
+                {
+                    "targets": 2,
+                    "data": 'numero_acuerdo',
+                },
+                {
+                    "targets": 3,
+                    "data": 'valorinicial',
+                },
+                {
+                    "targets": 4,
+                    "data": 'valoradicion',
+                },
+                {
+                    "targets": 5,
+                    "data": 'valorreduccion',
+                },
+                {
+                    "targets": 6,
+                    "data": 'valortraslado',
+                },
+                {
+                    "targets": 7,
+                    "data": 'fecha',
+                },
+                {
+                    "targets": 8,
+                    "data": 'tipo_acto_adm',
+                    "render": function(data, type, row, meta) {
+                        switch (data) {
+                            case 1:
+                                return 'Por acuerdo';
+                                break;
+                            case 2:
+                                return 'Por resolución';
+                                break;
+                            case 3:
+                                return 'Por decreto';
+                                break;
+                            default:
+                                return "";
+                                break;
+                        }
+                    }
+                },
+                {
+                    "targets": 9,
+                    "data": 'id_acuerdo',
+                    'orderable': false,
+                    "render": function(data, type, row, meta) {
+                        if (row['estado'] == 'S')
+                            return `<div class="btn-group" role="group">
 									<a href="ccp-acuerdos.php?type=edit&id=` + data + `&type_act=` + row['tipo_acto_adm'] + `&date=` + row[
-                            'vigencia'] + `" target="_self">
+                                'vigencia'] + `" target="_self">
 										<button type="button" class="btn btn-success" data-toggle="tooltip" data-placement="bottom" title="Editar">
 											<i class="fas fa-edit"></i>
 										</button>
@@ -323,10 +335,10 @@ var cargarDatosTabla = function(datos) {
 										<i class="fas fa-trash-alt"></i>
 									</button>
 								</div>`;
-                    else if (row['estado'] == 'N')
-                        return `<div class="btn-group" role="group">
+                        else if (row['estado'] == 'N')
+                            return `<div class="btn-group" role="group">
 									<a href="ccp-acuerdos.php?type=view&id=` + data + `&type_act=` + row['tipo_acto_adm'] + `&date=` + row[
-                            'vigencia'] + `" target="_self">
+                                'vigencia'] + `" target="_self">
 										<button type="button" class="btn btn-info" data-toggle="tooltip" data-placement="bottom" title="Ver">
 											<i class="fas fa-search"></i>
 										</button>
@@ -335,10 +347,10 @@ var cargarDatosTabla = function(datos) {
 										<i class="fas fa-trash-alt"></i>
 									</button>
 								</div>`
-                    else
-                        return `<div class="btn-group" role="group">
+                        else
+                            return `<div class="btn-group" role="group">
 									<a href="ccp-acuerdos.php?type=view&id=` + data + `&type_act=` + row['tipo_acto_adm'] + `&date=` + row[
-                            'vigencia'] + `" target="_self">
+                                'vigencia'] + `" target="_self">
 										<button type="button" class="btn btn-secondary" data-toggle="tooltip" data-placement="bottom" title="Ver">
 											<i class="fas fa-search"></i>
 										</button>
@@ -347,22 +359,22 @@ var cargarDatosTabla = function(datos) {
 										<i class="fas fa-lock"></i>
 									</button>
 								</div>`
+                    }
                 }
+            ]
+        });
+        $('#dataTable tbody').on('click', 'tr', function() {
+            if ($(this).hasClass('selected')) {
+                $(this).removeClass('selected');
+            } else {
+                dataTable.$('tr.selected').removeClass('selected');
+                $(this).addClass('selected');
             }
-        ]
-    });
-    $('#dataTable tbody').on('click', 'tr', function() {
-        if ($(this).hasClass('selected')) {
-            $(this).removeClass('selected');
-        } else {
-            dataTable.$('tr.selected').removeClass('selected');
-            $(this).addClass('selected');
-        }
-    });
-    $('#dataTable tbody').on('dblclick', 'tr', function() {
-        $(this.lastChild.firstChild.firstElementChild).get(0).click();
-    });
-}
+        });
+        $('#dataTable tbody').on('dblclick', 'tr', function() {
+            $(this.lastChild.firstChild.firstElementChild).get(0).click();
+        });
+    }
 </script>
 
 </html>

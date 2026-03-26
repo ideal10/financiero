@@ -26,7 +26,7 @@ function modificar_acentosjs($cadena)
 	<link rel="shortcut icon" href="favicon.ico" />
 	<link href="css/css2.css" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css" rel="stylesheet" type="text/css" />
-	<script type="text/javascript" src="css/programas.js"></script>
+	<script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
 	<script type='text/javascript' src='botones.js'></script>
 	<style>
 		.ocultanuevo {

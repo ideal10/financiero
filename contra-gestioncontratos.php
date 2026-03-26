@@ -21,12 +21,12 @@ date_default_timezone_set("America/Bogota");
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<title>:: IDEAL 10 - Contrataci&oacute;n</title>
 	<link href="favicon.ico" rel="shortcut icon" />
-	<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
-	<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
+	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
+	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
-	<script type="text/javascript" src="css/programas.js"></script>
-	<script type="text/javascript" src="css/calendario.js"></script>
-	<script type="text/javascript" src="JQuery/jquery-2.1.4.min.js"></script>
+	<script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
+	<script type="text/javascript" src="css/calendario.js?<?php echo filemtime('css/calendario.js'); ?>"></script>
+	<script type="text/javascript" src="JQuery/jquery-2.1.4.min.js?<?php echo filemtime('JQuery/jquery-2.1.4.min.js'); ?>"></script>
 	<script type="text/javascript" src="JQuery/autoNumeric-master/autoNumeric-min.js"></script>
 	<script>
 		function verpaa() {
@@ -1556,10 +1556,10 @@ date_default_timezone_set("America/Bogota");
 																							} else {
 																								echo $unidtx . " UNIDADES";
 																							} ?>" style="width:100%" onBlur="<?php if ($_POST['blgeneralc1'] == "") {
-																																																												echo "validar2('vunidades');";
-																																																											} ?>" onKeyPress="javascript:return solonumeros(event)" onFocus="<?php if ($_POST['blgeneralc1'] == "") {
-																																																																																													echo "document.getElementById('nunidadesv').value='';";
-																																																																																												} ?>" <?php echo $_POST['blgeneralc1']; ?>>
+																																	echo "validar2('vunidades');";
+																																} ?>" onKeyPress="javascript:return solonumeros(event)" onFocus="<?php if ($_POST['blgeneralc1'] == "") {
+																																																		echo "document.getElementById('nunidadesv').value='';";
+																																																	} ?>" <?php echo $_POST['blgeneralc1']; ?>>
 								<input type="hidden" name="nunidades" id="nunidades" value="<?php echo $_POST['nunidades']; ?>" style="width:85%">
 							</td>
 						</tr>
@@ -1581,10 +1581,10 @@ date_default_timezone_set("America/Bogota");
 																						} else {
 																							echo $unidtx . " PAGOS";
 																						} ?>" style="width:100%" onBlur="<?php if ($_POST['blgeneralc1'] == "") {
-																																																									echo "validar2('vpagos');";
-																																																								} ?>" onKeyPress="javascript:return solonumeros(event)" onFocus="<?php if ($_POST['blgeneralc1'] == "") {
-																																																																																									echo "document.getElementById('npagosv').value='';";
-																																																																																								} ?>" <?php echo $_POST['blgeneralc1']; ?>>
+																																echo "validar2('vpagos');";
+																															} ?>" onKeyPress="javascript:return solonumeros(event)" onFocus="<?php if ($_POST['blgeneralc1'] == "") {
+																																																	echo "document.getElementById('npagosv').value='';";
+																																																} ?>" <?php echo $_POST['blgeneralc1']; ?>>
 								<input type="hidden" name="npagos" id="npagos" value="<?php echo $_POST['npagos']; ?>" style="width:100%">
 							</td>
 
@@ -1671,8 +1671,8 @@ date_default_timezone_set("America/Bogota");
 							<td class="saludo1">Revisado Por:</td>
 							<td>
 								<input id="revisado" name="revisado" type="text" value="<?php echo $_POST['revisado'] ?>" style="width:85%" onKeyUp="return tabular(event,this)" onBlur="<?php if ($_POST['blgeneralc1'] == "") {
-																																															echo "buscarev(event);";
-																																														} ?>" onFocus="" <?php echo $_POST['blgeneralc1']; ?>>
+																																																echo "buscarev(event);";
+																																															} ?>" onFocus="" <?php echo $_POST['blgeneralc1']; ?>>
 								<a href="#" onClick="despliegamodal('visible','2','3');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a>
 							</td>
 							<td colspan="2"><input id="nrevisado" name="nrevisado" type="text" value="<?php echo $_POST['nrevisado'] ?>" onKeyUp="return tabular(event,this)" style="width:100%;" readonly></td>

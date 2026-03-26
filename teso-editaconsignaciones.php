@@ -25,7 +25,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
     <link href="css/css3.css" rel="stylesheet" type="text/css" />
     <link href="css/style.css" rel="stylesheet" type="text/css" />
     <script src="css/calendario.js"></script>
-    <script type="text/javascript" src="css/programas.js"></script>
+    <script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
     <script type='text/javascript' src='JQuery/jquery-2.1.4.min.js'></script>
     <script type="text/javascript" src="JQuery/alphanum/jquery.alphanum.js"></script>
     <script type="text/javascript" src="JQuery/autoNumeric-master/autoNumeric-min.js"></script>

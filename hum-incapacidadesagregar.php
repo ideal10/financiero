@@ -23,7 +23,7 @@ date_default_timezone_set("America/Bogota");
 	<link href="sweetalert2/dist/sweetalert2.min.css" rel="stylesheet">
 	<script src="sweetalert2/dist/sweetalert2.min.js"></script>
 	<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
-	<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
+	<script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
 	<script>
 		function guardar() {
 			if (document.form2.totalinca.value > 0) {
@@ -408,8 +408,8 @@ date_default_timezone_set("America/Bogota");
 				<td style="width:7%">
 					<div class="swsino">
 						<input type="checkbox" name="swparafiscal" class="swsino-checkbox" id="idswparafiscal" value="<?php echo $_POST['swparafiscal']; ?>" <?php if ($_POST['swparafiscal'] == 'S') {
-																																								echo "checked";
-																																							} ?> onChange="cambiocheck('3');" />
+																																									echo "checked";
+																																								} ?> onChange="cambiocheck('3');" />
 						<label class="swsino-label" for="idswparafiscal">
 							<span class="swsino-inner"></span>
 							<span class="swsino-switch"></span>

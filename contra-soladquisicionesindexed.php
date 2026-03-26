@@ -17,8 +17,8 @@ date_default_timezone_set("America/Bogota");
 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1" />
 	<meta http-equiv="X-UA-Compatible" content="IE=9" />
 	<title>:: IDEAL 10 - Almacen</title>
-	<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
-	<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
+	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
+	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
 	<link href="https://fonts.googleapis.com/css?family=Oswald" rel="stylesheet">
 	<style>
@@ -789,8 +789,8 @@ date_default_timezone_set("America/Bogota");
 	</style>
 
 	<script type="text/javascript" src="botones.js"></script>
-	<script type="text/javascript" src="css/programas.js"></script>
-	<script type="text/javascript" src="css/calendario.js"></script>
+	<script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
+	<script type="text/javascript" src="css/calendario.js?<?php echo filemtime('css/calendario.js'); ?>"></script>
 	<script src="JQuery/jquery-2.1.4.min.js"></script>
 	<script src="JQuery/autoNumeric-master/autoNumeric-min.js"></script>
 
@@ -2493,8 +2493,8 @@ date_default_timezone_set("America/Bogota");
 							<td class="saludo1">Jefe de departamento:</td>
 							<td>
 								<input id="tercero" name="tercero" type="text" value="<?php echo $_POST[tercero] ?>" style="width:85%" onKeyUp="return tabular(event,this)" onBlur="buscater(event)" <?php if ($_POST[actiblo] == "readonly") {
-																																																		echo "disabled";
-																																																	} ?>>
+																																																			echo "disabled";
+																																																		} ?>>
 								<?php if ($_POST[actiblo] == "readonly") {
 									echo "";
 								} ?>

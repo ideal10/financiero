@@ -18,7 +18,7 @@ date_default_timezone_set("America/Bogota");
 	<title>:: SPID - Tesoreria</title>
 	<link href="css/css2.css" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css" rel="stylesheet" type="text/css" />
-	<script type="text/javascript" src="css/programas.js"></script>
+	<script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
 	<script>
 		//Pop-it menu- By Dynamic Drive
 		//For full source code and more DHTML scripts, visit http://www.dynamicdrive.com

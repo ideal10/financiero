@@ -27,7 +27,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 	<link href="css/tabs2.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css">
 	<link href="sweetalert2/dist/sweetalert2.min.css" rel="stylesheet">
 	<script src="sweetalert2/dist/sweetalert2.min.js"></script>
-	<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
+	<script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
 	<script>
 		function validar() {
 			document.form2.submit();
@@ -338,8 +338,8 @@ $filtro = "'" . $_GET['filtro'] . "'";
 							<td style="width:10%;">
 								<div class="swsino">
 									<input type="checkbox" name="swparafiscal" class="swsino-checkbox" id="idswparafiscal" value="<?php echo $_POST['swparafiscal']; ?>" <?php if ($_POST['swparafiscal'] == 'S') {
-																																											echo "checked";
-																																										} ?> onChange="cambiocheck('1');" />
+																																												echo "checked";
+																																											} ?> onChange="cambiocheck('1');" />
 									<label class="swsino-label" for="idswparafiscal">
 										<span class="swsino-inner"></span>
 										<span class="swsino-switch"></span>

@@ -117,7 +117,7 @@ date_default_timezone_set("America/Bogota");
 			document.getElementById("bgventanamodal2").style.visibility = _valor;
 		}
 	</script>
-	<script type="text/javascript" src="css/programas.js"></script>
+	<script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
 	<?php
 	titlepag();
 	function eliminarDir()

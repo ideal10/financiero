@@ -16,10 +16,10 @@ date_default_timezone_set("America/Bogota");
 	<meta charset="utf-8">
 	<meta http-equiv="X-UA-Compatible" content="IE=9">
 	<title>:: IDEAL 10 - Gesti&oacute;n humana</title>
-	<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
-	<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
+	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
+	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css">
-	<script type="text/javascript" src="css/programas.js"></script>
+	<script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
 	<style>
 		input[type='text'] {
 			height: 30px;
@@ -236,8 +236,8 @@ date_default_timezone_set("America/Bogota");
 				<td style="width:10%;">
 					<div class="swsino">
 						<input type="checkbox" name="swparafiscal" class="swsino-checkbox" id="idswparafiscal" value="<?php echo $_POST['swparafiscal']; ?>" <?php if ($_POST['swparafiscal'] == 'S') {
-																																								echo "checked";
-																																							} ?> onChange="cambiocheck('1');" />
+																																									echo "checked";
+																																								} ?> onChange="cambiocheck('1');" />
 						<label class="swsino-label" for="idswparafiscal">
 							<span class="swsino-inner"></span>
 							<span class="swsino-switch"></span>

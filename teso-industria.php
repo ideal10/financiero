@@ -23,15 +23,15 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 	<meta name="viewport" content="user-scalable=no">
 	<title>:: IDEAL 10 - Tesorer&iacute;a</title>
 	<link href="favicon.ico" rel="shortcut icon" />
-	<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
-	<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
+	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
+	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
 	<link href="sweetalert2/dist/sweetalert2.min.css" rel="stylesheet">
 	<script src="sweetalert2/dist/sweetalert2.min.js"></script>
 	<script src="css/programas.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
 	<script src="css/calendario.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
-	<script type="text/javascript" src="JQuery/jquery-2.1.4.min.js"></script>
+	<script type="text/javascript" src="JQuery/jquery-2.1.4.min.js?<?php echo filemtime('JQuery/jquery-2.1.4.min.js'); ?>"></script>
 	<script type="text/javascript" src="JQuery/autoNumeric-master/autoNumeric-min.js"></script>
 	<script type="text/javascript" src="JQuery/alphanum/jquery.alphanum.js"></script>
 	<script>
@@ -499,8 +499,8 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 																																																												echo "checked";
 																																																											} ?> />&nbsp;&nbsp;
 								.: Realiza actividades a trav&eacute;s de Pat. Aut.:&nbsp;<input type="checkbox" name="actipataut" id="actipataut" class="defaultcheckbox" value="<?php echo $_POST['actipataut']; ?>" onClick="verificacheckfull(this.id);" <?php if (isset($_REQUEST['actipataut'])) {
-																																																																echo "checked";
-																																																															} ?> />
+																																																																	echo "checked";
+																																																																} ?> />
 							</td>
 						</tr>
 						<tr>

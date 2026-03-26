@@ -15,9 +15,9 @@ date_default_timezone_set("America/Bogota");
 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1" />
 	<meta http-equiv="X-UA-Compatible" content="IE=9" />
 	<title>:: SPID - Gestion Humana</title>
-	<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
-	<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
-	<script type="text/javascript" src="css/programas.js"></script>
+	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
+	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
+	<script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
 	<style>
 		/*boton1*/
 		.swparafiscal {
@@ -612,8 +612,8 @@ date_default_timezone_set("America/Bogota");
 				<td>
 					<div class="swsalud">
 						<input type="checkbox" name="swsalud" class="swsalud-checkbox" id="idswsalud" value="<?php echo $_POST[swsalud]; ?>" <?php if ($_POST[swsalud] == 'S') {
-																																				echo "checked";
-																																			} ?> onChange="cambiocheck('3');" />
+																																					echo "checked";
+																																				} ?> onChange="cambiocheck('3');" />
 						<label class="swsalud-label" for="idswsalud">
 							<span class="swsalud-inner"></span>
 							<span class="swsalud-switch"></span>
@@ -624,8 +624,8 @@ date_default_timezone_set("America/Bogota");
 				<td style="width:10%;">
 					<div class="swpension">
 						<input type="checkbox" name="swpension" class="swpension-checkbox" id="idswpension" value="<?php echo $_POST[swpension]; ?>" <?php if ($_POST[swpension] == 'S') {
-																																						echo "checked";
-																																					} ?> onChange="cambiocheck('4');" />
+																																							echo "checked";
+																																						} ?> onChange="cambiocheck('4');" />
 						<label class="swpension-label" for="idswpension">
 							<span class="swpension-inner"></span>
 							<span class="swpension-switch"></span>
@@ -636,8 +636,8 @@ date_default_timezone_set("America/Bogota");
 				<td style="width:10%;">
 					<div class="swarl">
 						<input type="checkbox" name="swarl" class="swarl-checkbox" id="idswarl" value="<?php echo $_POST[swarl]; ?>" <?php if ($_POST[swarl] == 'S') {
-																																		echo "checked";
-																																	} ?> onChange="cambiocheck('5');" />
+																																			echo "checked";
+																																		} ?> onChange="cambiocheck('5');" />
 						<label class="swarl-label" for="idswarl">
 							<span class="swarl-inner"></span>
 							<span class="swarl-switch"></span>
@@ -648,8 +648,8 @@ date_default_timezone_set("America/Bogota");
 				<td style="width:10%;">
 					<div class="swparafiscal">
 						<input type="checkbox" name="swparafiscal" class="swparafiscal-checkbox" id="idswparafiscal" value="<?php echo $_POST[swparafiscal]; ?>" <?php if ($_POST[swparafiscal] == 'S') {
-																																									echo "checked";
-																																								} ?> onChange="cambiocheck('1');" />
+																																										echo "checked";
+																																									} ?> onChange="cambiocheck('1');" />
 						<label class="swparafiscal-label" for="idswparafiscal">
 							<span class="swparafiscal-inner"></span>
 							<span class="swparafiscal-switch"></span>
@@ -660,8 +660,8 @@ date_default_timezone_set("America/Bogota");
 				<td style="width:10%;">
 					<div class="swprovision">
 						<input type="checkbox" name="swprovision" class="swprovision-checkbox" id="idswprovision" value="<?php echo $_POST[swprovision]; ?>" <?php if ($_POST[swprovision] == 'S') {
-																																								echo "checked";
-																																							} ?> onChange="cambiocheck('2');" />
+																																									echo "checked";
+																																								} ?> onChange="cambiocheck('2');" />
 						<label class="swprovision-label" for="idswprovision">
 							<span class="swprovision-inner"></span>
 							<span class="swprovision-switch"></span>

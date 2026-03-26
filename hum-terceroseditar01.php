@@ -23,9 +23,9 @@ $filtro = "'" . $_GET['filtro'] . "'";
 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1" />
 	<meta http-equiv="X-UA-Compatible" content="IE=9" />
 	<title>:: IDEAL 10 - Gesti&oacute;n humana</title>
-	<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
-	<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
-	<script type="text/javascript" src="css/programas.js"></script>
+	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
+	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
+	<script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
 	<script type='text/javascript' src='JQuery/jquery-2.1.4.min.js'></script>
 	<script type="text/javascript" src="JQuery/alphanum/jquery.alphanum.js"></script>
 	<script>
@@ -435,11 +435,11 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				<td class="saludo1">.: Tipo tercero: </td>
 				<td colspan="2">
 					:: Contribuyente:&nbsp;<input type="checkbox" name="contribuyente" id="contribuyente" class="defaultcheckbox" value="<?php echo $_POST[contribuyente]; ?>" onClick="verificacheckfull(this.id);" <?php if (isset($_REQUEST['contribuyente'])) {
-																																																						echo "checked";
-																																																					} ?> />&nbsp;&nbsp;
+																																																							echo "checked";
+																																																						} ?> />&nbsp;&nbsp;
 					:: Proveedor:&nbsp;<input type="checkbox" name="proveedor" id="proveedor" class="defaultcheckbox" value="<?php echo $_POST[proveedor]; ?>" onClick="verificacheckfull(this.id);" <?php if (isset($_REQUEST['proveedor'])) {
-																																																		echo "checked";
-																																																	} ?> />&nbsp;&nbsp;
+																																																			echo "checked";
+																																																		} ?> />&nbsp;&nbsp;
 					:: Empresa prestadora de servicios:&nbsp;<input type="checkbox" name="emprse" id="emprse" class="defaultcheckbox" value="<?php echo $_POST[emprse]; ?>" onClick="verificacheckfull(this.id);" <?php if (isset($_REQUEST['emprse'])) {
 																																																						echo "checked";
 																																																					} ?> />

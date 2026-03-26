@@ -264,7 +264,7 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 	<script type="text/javascript" src="jquery-1.11.0.min.js"></script>
 	<script src="css/programas.js"></script>
 	<script src="css/funciones.js"></script>
-	<script type="text/javascript" src="css/calendario.js"></script>
+	<script type="text/javascript" src="css/calendario.js?<?php echo filemtime('css/calendario.js'); ?>"></script>
 	<link href="css/css2.css" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css" rel="stylesheet" type="text/css" />
 	<link href="css/tabs.css" rel="stylesheet" type="text/css" />
@@ -373,8 +373,8 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 																																	} else {
 																																		echo "style='width: 70%' onBlur='buscarProceso()' ";
 																																	} ?> /> <?php if ($_POST[tipomovimiento] != "101") {
-																																																																							echo "<a href='#' onClick='' title='Buscar Proceso Prefacturacion'><img src='imagenes/find02.png' style='width:20px;'></a>";
-																																																																						} ?> </td>
+																																				echo "<a href='#' onClick='' title='Buscar Proceso Prefacturacion'><img src='imagenes/find02.png' style='width:20px;'></a>";
+																																			} ?> </td>
 						<td class="saludo3" style="width: 10%"> <?php if ($_POST[tipomovimiento] == "101") {
 																	echo "Fecha de facturacion:";
 																} else {

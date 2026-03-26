@@ -1,18 +1,18 @@
 <?php //IDEAL10 10/12/19 DD
-	header("Cache-control: private");
-	header("Content-Type: text/html;charset=utf8");
-	date_default_timezone_set("America/Bogota");
-	require 'comun.inc';
-	require 'funciones.inc';
-	sesion();
-	ini_set('display_errors', 1);
+header("Cache-control: private");
+header("Content-Type: text/html;charset=utf8");
+date_default_timezone_set("America/Bogota");
+require 'comun.inc';
+require 'funciones.inc';
+sesion();
+ini_set('display_errors', 1);
 
-	$_POST['fecha']=date("d/m/Y");
-	$_POST['vigencia']=vigencia_usuarios($_SESSION['cedulausu']);
-	$_POST['valor_adicion']=0;
-	$_POST['valor_reduccion']=0;
-	$_POST['valor_traslado']=0;
-	$_POST['valor_inicial']=0;
+$_POST['fecha'] = date("d/m/Y");
+$_POST['vigencia'] = vigencia_usuarios($_SESSION['cedulausu']);
+$_POST['valor_adicion'] = 0;
+$_POST['valor_reduccion'] = 0;
+$_POST['valor_traslado'] = 0;
+$_POST['valor_inicial'] = 0;
 ?>
 
 <!DOCTYPE html5>
@@ -24,23 +24,23 @@
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <title>:: IDEAL10 - Presupuesto</title>
 
-    <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-    <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-    <link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+    <link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
+    <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
+    <link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
     <link rel="stylesheet" href="bootstrap/css/bootstrap.css">
     <link rel="stylesheet" href="bootstrap/css/estilos.css">
     <link rel="stylesheet" href="bootstrap/fontawesome.5.11.2/css/all.css">
     <link rel="stylesheet" href="css/sweetalert.css">
 
-    <script type="text/javascript" src="JQuery/jquery-2.1.4.min.js"></script>
-    <script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
-    <script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+    <script type="text/javascript" src="JQuery/jquery-2.1.4.min.js?<?php echo filemtime('JQuery/jquery-2.1.4.min.js'); ?>"></script>
+    <script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
+    <script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
     <script type="text/javascript" src="ajax/funcionesCcpet.js"></script>
 
     <script type="text/javascript" src="bootstrap/js/bootstrap.js"></script>
     <script type="text/javascript" src="bootstrap/fontawesome.5.11.2/js/all.js"></script>
     <script type="text/javascript" src="css/sweetalert.js"></script>
-    <?php titlepag();?>
+    <?php titlepag(); ?>
 </head>
 
 <body>
@@ -48,10 +48,10 @@
         <table>
             <tr>
                 <script>
-                barra_imagenes("ccpet");
-                </script><?php cuadro_titulos();?>
+                    barra_imagenes("ccpet");
+                </script><?php cuadro_titulos(); ?>
             </tr>
-            <tr><?php menu_desplegable("ccpet");?></tr>
+            <tr><?php menu_desplegable("ccpet"); ?></tr>
             <tr>
                 <td colspan="3" class="cinta">
                     <a href="ccp-acuerdos.php" class="mgbt">
@@ -117,13 +117,21 @@
                         </div>
                         <div class="col-md-2 col-sm-2 col-2 px-1">
                             <select class="form-control w-100" id="tipo_acto_adm">
-                                <option value="0" <?php if(@$_POST['tipo_acto_adm']=="0"){echo "selected"; }?>>
+                                <option value="0" <?php if (@$_POST['tipo_acto_adm'] == "0") {
+                                                        echo "selected";
+                                                    } ?>>
                                     Seleccione</option>
-                                <option value="1" <?php if(@$_POST['tipo_acto_adm']=="1"){echo "selected"; }?>>Por
+                                <option value="1" <?php if (@$_POST['tipo_acto_adm'] == "1") {
+                                                        echo "selected";
+                                                    } ?>>Por
                                     acuerdo</option>
-                                <option value="2" <?php if(@$_POST['tipo_acto_adm']=="2"){echo "selected"; }?>>Por
+                                <option value="2" <?php if (@$_POST['tipo_acto_adm'] == "2") {
+                                                        echo "selected";
+                                                    } ?>>Por
                                     resolución</option>
-                                <option value="3" <?php if(@$_POST['tipo_acto_adm']=="3"){echo "selected"; }?>>Por
+                                <option value="3" <?php if (@$_POST['tipo_acto_adm'] == "3") {
+                                                        echo "selected";
+                                                    } ?>>Por
                                     decreto</option>
                             </select>
                         </div>
@@ -132,7 +140,7 @@
                         </div>
                         <div class="col-md-2 col-sm-2 col-2 px-0">
                             <input class="form-control w-100" type="text" id="numero"
-                                value="<?php echo @$_POST['numero']?>">
+                                value="<?php echo @$_POST['numero'] ?>">
                         </div>
                     </div>
                     <div class="form-inline mb-1">
@@ -141,16 +149,20 @@
                         </div>
                         <div class="col-md-6 col-sm-6 col-6 px-0">
                             <input class="form-control w-100" type="text" id="acuerdo"
-                                value="<?php echo @$_POST['acuerdo']?>">
+                                value="<?php echo @$_POST['acuerdo'] ?>">
                         </div>
                         <div class="col-md-1 col-sm-1 col-1 px-1">
                             <label class="etiqueta-gb py-1">Tipo acuerdo:</label>
                         </div>
                         <div class="col-md-2 col-sm-2 col-2 px-0">
                             <select class="form-control w-100" id="tipo_acuerdo">
-                                <option value="I" <?php if(@$_POST['tipo_acuerdo']=="I"){echo "selected"; }?>>Inicial
+                                <option value="I" <?php if (@$_POST['tipo_acuerdo'] == "I") {
+                                                        echo "selected";
+                                                    } ?>>Inicial
                                 </option>
-                                <option value="M" <?php if(@$_POST['tipo_acuerdo']=="M"){echo "selected"; }?>>
+                                <option value="M" <?php if (@$_POST['tipo_acuerdo'] == "M") {
+                                                        echo "selected";
+                                                    } ?>>
                                     Modificación</option>
                             </select>
                         </div>
@@ -161,7 +173,7 @@
                         </div>
                         <div class="col-md-3 col-sm-3 col-3 px-0">
                             <input class="form-control" type="text" id="valor_inicial"
-                                value="<?php echo $_POST['valor_inicial']?>"
+                                value="<?php echo $_POST['valor_inicial'] ?>"
                                 onKeyPress="javascript:return solonumeros(event)">
                         </div>
                         <div class="col-md-2 col-xs-2 col-2">
@@ -177,7 +189,7 @@
                         </div>
                         <div class="col-md-3 col-sm-3 col-3 px-0">
                             <input class="form-control" type="text" id="valor_adicion"
-                                value="<?php echo $_POST['valor_adicion']?>"
+                                value="<?php echo $_POST['valor_adicion'] ?>"
                                 onKeyPress="javascript:return solonumeros(event)">
                         </div>
                         <div class="col-md-1 col-sm-1 col-1 px-1">
@@ -185,7 +197,7 @@
                         </div>
                         <div class="col-md-2 col-sm-2 col-2 px-0">
                             <input class="form-control" type="text" id="valor_reduccion"
-                                value="<?php echo $_POST['valor_reduccion']?>"
+                                value="<?php echo $_POST['valor_reduccion'] ?>"
                                 onKeyPress="javascript:return solonumeros(event)">
                         </div>
                         <div class="col-md-1 col-sm-1 col-1 px-1">
@@ -193,7 +205,7 @@
                         </div>
                         <div class="col-md-2 col-sm-2 col-2 px-0">
                             <input class="form-control" type="text" id="valor_traslado"
-                                value="<?php echo $_POST['valor_traslado']?>"
+                                value="<?php echo $_POST['valor_traslado'] ?>"
                                 onKeyPress="javascript:return solonumeros(event)">
                         </div>
                         <div class="col-md-2 col-xs-2 col-2">
@@ -299,7 +311,8 @@ var llenarFormulario = function(datos) {
     }
     changeTipoAcuerdo($("#tipo_acuerdo"));
 }
-<?php $type = @$_GET['type']; $id = @$_GET['id'];?>
+<?php $type = @$_GET['type'];
+$id = @$_GET['id']; ?>
 var type_get = '<?php echo $type; ?>';
 var id_get = '<?php echo $id; ?>';
 </script>
