@@ -139,6 +139,7 @@
                 if($strTipo=="rubro_ingreso"){
                     if($strRubro != ""){
                         $arrRubro = explode("-",$strRubro);
+                        $arrRubro[0] = str_replace("_","-",$arrRubro[0]); 
                         $filtros['cuenta'] = $arrRubro[0];
                         $filtros['fuente'] = $arrRubro[1];
                         $filtros['dependencia'] = $arrRubro[2];
@@ -150,6 +151,7 @@
                 }else if($strTipo=="rubro_gasto"){
                     if($strRubro != ""){
                         $arrRubro = explode("-",$strRubro);
+                        $arrRubro[0] = str_replace("_","-",$arrRubro[0]); 
                         $filtros['cuenta'] = $arrRubro[0];
                         $filtros['fuente'] = $arrRubro[1];
                         $filtros['dependencia'] = $arrRubro[2];
