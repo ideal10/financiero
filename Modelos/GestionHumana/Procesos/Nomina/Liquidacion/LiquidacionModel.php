@@ -544,6 +544,7 @@
             $arrData = [];
             for ($i=0; $i < $total ; $i++) {
                 $tercero = $arrTerceros[$i];
+
                 $arrRetenciones = array_values(array_filter($requestRet,function($e)use($tercero){
                     return $tercero == $e['documento'];
                 }));
@@ -553,6 +554,7 @@
                 $contrato = array_values(array_filter($arrContratos,function($e)use($tercero){
                     return $tercero == $e['tercero'];
                 }))[0];
+
                 $seguridad = $contrato['seguridad'];
                 $presupuesto = $contrato['presupuesto'];
                 $floatPension = floatval($seguridad['pension']);
@@ -688,6 +690,7 @@
 
                 $totalNovedades = count($arrNovedades);
                 $arrOtraNovedad = array_values(array_filter($arrNovedades,function($e){return isset($e['novedad']) && $e['novedad'] == 1;}));
+                $arrNovedadSalario = array_values(array_filter($arrNovedades,function($e){return !isset($e['novedad']) && $e['tipo'] == "01";}));
                 $totalOtraNovedad = count($arrOtraNovedad);
                 for ($j=0; $j < $totalNovedades; $j++) {
                     $totalDescuentos = 0;
@@ -699,11 +702,11 @@
                     $novedad['retencion'] = 0;
 
                     $arrNovedadDescuento = [];
-                    if($totalOtraNovedad > 0 && $arrOtraNovedad[0]['novedad'] == $novedad['novedad']){
+                    if($totalOtraNovedad > 0 && $arrOtraNovedad[0]['novedad'] == $novedad['novedad'] && empty($arrNovedadSalario)){
                         $arrNovedadDescuento = array_values(array_filter($arrDescuentos,function($e) use($novedad){
                             return $novedad['tipo'] == $e['tipo'];
                         }));
-                    }else if($totalOtraNovedad == 0){
+                    }else if($totalOtraNovedad == 0 || !isset($novedad['novedad'])){
                         $arrNovedadDescuento = array_values(array_filter($arrDescuentos,function($e) use($novedad){
                             return $novedad['tipo'] == $e['tipo'];
                         }));
@@ -782,7 +785,7 @@
                 $arrNovedades = array_values(array_filter($arrNovedades,function($e){
                     return $e['total'] > 0 || isset($e['novedad']) && is_numeric($e['salario']);
                 }));
-
+                
                 sort($arrNovedades);
                 array_push($arrData,array(
                     "novedades"=>$arrNovedades,
@@ -795,6 +798,7 @@
                     "fecha_ingreso"=>$contrato['fecha_ingreso']
                 ));
             }
+
             return $arrData;
         }
 
