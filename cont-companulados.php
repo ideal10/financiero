@@ -147,7 +147,7 @@
 							WHERE (comprobante_cab.estado='0' OR comprobante_det.estado='0')
 							AND comprobante_det.numerotipo=comprobante_cab.numerotipo
 							AND comprobante_det.tipo_comp=comprobante_cab.tipo_comp
-							AND comprobante_cab.fecha BETWEEN '$fechaf1' AND '$fechaf2' $script1";
+							AND comprobante_cab.fecha BETWEEN '$fechaf1' AND '$fechaf2' $script1 group by comprobante_cab.numerotipo,comprobante_cab.tipo_comp";
 						//echo $sqlr;
 						$res=mysqli_query($linkbd, $sqlr);
 						$co="zebra1";
