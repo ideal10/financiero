@@ -985,10 +985,11 @@
             return $request;
         }
 
-        public function selectPagoEmpleado($liquidacion,$tercero,$pago){
+        public function selectPagoEmpleado($liquidacion,$tercero,$pago,$detalle){
             $sql = "SELECT valor_salud_empleado,valor_pension_empleado,valor_fondo 
             FROM humnomina_det 
-            WHERE cedulanit = '$tercero' AND id_nom = $liquidacion AND tipopago = '$pago'";
+            WHERE cedulanit = '$tercero' AND id_nom = $liquidacion AND tipopago = '$pago'
+            AND detalle = '$detalle'";
             $request = $this->select($sql);
             return $request;
         }

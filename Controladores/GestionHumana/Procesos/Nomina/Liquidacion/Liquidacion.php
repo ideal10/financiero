@@ -655,7 +655,7 @@
                             }
                             foreach ($arr as $det) {
                                 if($det['tipo_pago'] != 40){
-                                    $pagosEmpleado = $this->model->selectPagoEmpleado($det['liquidacion_id'],$tercero,$det['tipo_pago']);
+                                    $pagosEmpleado = $this->model->selectPagoEmpleado($det['liquidacion_id'],$tercero,$det['tipo_pago'],$det['nombre']);
                                     $det['valor_fondo'] = $pagosEmpleado['valor_fondo'];
                                     $det['valor_pension_empleado'] = $pagosEmpleado['valor_pension_empleado'];
                                     $det['valor_salud_empleado'] = $pagosEmpleado['valor_salud_empleado'];
