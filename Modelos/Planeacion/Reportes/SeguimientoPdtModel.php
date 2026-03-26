@@ -221,7 +221,7 @@ class SeguimientoPdtModel extends Mysql {
         FROM ccpetrp_detalle AS det, ccpetrp cab 
         WHERE cab.consvigencia = det.consvigencia AND cab.vigencia = det.vigencia 
         AND cab.vigencia = $periodo AND det.vigencia = $periodo AND cab.tipo_mov='201' AND det.tipo_mov='201'
-        AND det.bpim = '$bpin' AND det.indicador_producto='$indicador' AND det.meta = '$meta'";
+        AND det.bpim = '$bpin' AND det.indicador_producto='$indicador' AND (det.meta = '$meta' OR det.meta = '' OR det.meta = 0)";
         $request = $this->select($sql)['valor'];
         return $request;
     }
@@ -233,7 +233,7 @@ class SeguimientoPdtModel extends Mysql {
         INNER JOIN ccpetrp AS cab ON cab.consvigencia = det.consvigencia AND cab.vigencia = det.vigencia
         INNER JOIN humnomina_aprobado AS HN ON cab.vigencia = HN.vigencia AND cab.consvigencia = HN.id_rp 
         WHERE  HN.estado != 'N'  AND cab.tipo_mov='201' AND det.tipo_mov='201' AND cab.vigencia =$periodo AND  HN.vigencia = $periodo
-        AND det.bpim = '$bpin' AND det.indicador_producto = '$indicador' AND det.meta = '$meta'";
+        AND det.bpim = '$bpin' AND det.indicador_producto = '$indicador' AND (det.meta = '$meta' OR det.meta = ' OR det.meta = 0')";
         $valor = $this->select($sql)['valor'];
 
         $sql = "SELECT coalesce(sum(det.valor),0) as valor  
@@ -242,7 +242,7 @@ class SeguimientoPdtModel extends Mysql {
         INNER JOIN humnomina_aprobado AS HN ON cab.vigencia = HN.vigencia AND cab.consvigencia = HN.id_rp  
         WHERE HN.estado != 'N' AND cab.tipo_mov like '4%' AND det.tipo_mov like '4%'
         AND cab.vigencia =$periodo AND  HN.vigencia = $periodo
-        AND det.bpim = '$bpin' AND det.indicador_producto = '$indicador' AND det.meta = '$meta'";
+        AND det.bpim = '$bpin' AND det.indicador_producto = '$indicador' AND (det.meta = '$meta' OR det.meta = '' OR det.meta = 0)";
         $valorRev = $this->select($sql)['valor'];
 
         $valor = $valor-$valorRev;
@@ -254,7 +254,7 @@ class SeguimientoPdtModel extends Mysql {
         FROM tesoordenpago_det AS det
         INNER JOIN tesoordenpago AS cab ON cab.id_orden = det.id_orden 
         WHERE cab.estado != 'R' AND cab.estado != 'N' AND det.vigencia = $periodo AND cab.vigencia = $periodo
-        AND det.bpim = '$bpin' AND det.indicador_producto = '$indicador' AND det.meta = '$meta'";
+        AND det.bpim = '$bpin' AND det.indicador_producto = '$indicador' AND (det.meta = '$meta' OR det.meta = '' OR det.meta = 0)";
         $request = $this->select($sql)['valor'];
         return $request;
     }
@@ -264,7 +264,7 @@ class SeguimientoPdtModel extends Mysql {
         FROM tesoordenpago_det AS det 
         INNER JOIN tesoegresos AS cab ON det.id_orden = cab.id_orden
         WHERE cab.vigencia = '$periodo' AND det.vigencia = '$periodo' AND cab.estado != 'N' AND cab.estado != 'R' 
-        AND det.bpim = '$bpin'  det.indicador_producto = '$indicador' AND det.meta ='$meta'";
+        AND det.bpim = '$bpin'  det.indicador_producto = '$indicador' AND (det.meta = '$meta' OR det.meta = '' OR det.meta = 0)";
         
         $request = $this->select($sql)['valor'];
         return $request;
@@ -276,7 +276,7 @@ class SeguimientoPdtModel extends Mysql {
         INNER JOIN tesoegresosnomina AS cab ON det.id_egreso = cab.id_egreso
         WHERE cab.estado = 'S'  AND cab.vigencia = $periodo 
         AND NOT(det.tipo='SE' OR det.tipo='PE' OR det.tipo='DS' OR det.tipo='RE' OR det.tipo='FS') AND SUBSTRING(det.cuentap, 1, 3) = '2.3' 
-        AND det.bpin = '$bpin' AND det.indicador_producto = '$indicador' AND det.meta = '$meta'";
+        AND det.bpin = '$bpin' AND det.indicador_producto = '$indicador' AND (det.meta = '$meta' OR det.meta = '' OR det.meta = 0)";
         
         $request = $this->select($sql)['valor'];
         return $request;
