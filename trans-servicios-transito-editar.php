@@ -27,7 +27,7 @@ date_default_timezone_set("America/Bogota");
     <link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
     <link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
     <script src="sweetalert2/dist/sweetalert2.min.js"></script>
-    <script src="css/programas.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
+    <script src="css/programas.js?<?php filemtime('css/programas.js'); ?>"></script>
 
 </head>
 

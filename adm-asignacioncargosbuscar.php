@@ -17,10 +17,10 @@ titlepag();
 	<meta charset="utf-8" />
 	<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
 	<title>:: IDEAL 10 - Parametrización</title>
-	<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" />
+	<link href="css/css2z.css?<?php echo filemtime('css/css2z.css'); ?>" rel="stylesheet" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css4.css?<?php echo filemtime('css/css4.css'); ?>" rel="stylesheet" type="text/css" />
-	<script src="css/programas.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
+	<script src="css/programas.js?<?php filemtime('css/programas.js'); ?>"></script>
 	<script type="text/javascript" src="JQuery/jquery-2.1.4.min.js?<?php echo filemtime('JQuery/jquery-2.1.4.min.js'); ?>"></script>
 	<script>
 		function verUltimaPos(idcta, filas, filtro) {

@@ -23,8 +23,8 @@ titlepag();
 	<link href="css/css4.css?<?php echo filemtime('css/css4.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
 	<script src="vue/vue.min.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
-	<script src="css/programas.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
-	<script src="css/calendario.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
+	<script src="css/programas.js?<?php filemtime('css/programas.js'); ?>"></script>
+	<script src="css/calendario.js?<?php filemtime('css/calendario.js'); ?>"></script>
 	<style>
 		input[type=number]::-webkit-inner-spin-button,
 		input[type=number]::-webkit-outer-spin-button {

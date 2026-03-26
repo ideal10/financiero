@@ -29,7 +29,7 @@ date_default_timezone_set("America/Bogota");
     <link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
     <script src="sweetalert2/dist/sweetalert2.min.js"></script>
     <script src="vue/vue.min.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
-    <script src="css/programas.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
+    <script src="css/programas.js?<?php filemtime('css/programas.js'); ?>"></script>
 </head>
 
 <body>

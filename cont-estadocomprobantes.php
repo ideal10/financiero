@@ -24,10 +24,10 @@ if (!checkPermisoLegacy("r", "cont-estadocomprobantes.php")) {
 	<meta name="viewport" content="user-scalable=no">
 	<title>:: IDEAL 10 - Contabilidad</title>
 	<link href="favicon.ico" rel="shortcut icon" />
-	<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" />
+	<link href="css/css2z.css?<?php echo filemtime('css/css2z.css'); ?>" rel="stylesheet" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css4.css?<?php echo filemtime('css/css4.css'); ?>" rel="stylesheet" type="text/css" />
-	<script src="css/programas.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
+	<script src="css/programas.js?<?php filemtime('css/programas.js'); ?>"></script>
 </head>
 
 <body>

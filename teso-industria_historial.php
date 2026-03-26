@@ -29,8 +29,8 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 	<link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
 	<link href="sweetalert2/dist/sweetalert2.min.css" rel="stylesheet">
 	<script src="sweetalert2/dist/sweetalert2.min.js"></script>
-	<script src="css/programas.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
-	<script src="css/calendario.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
+	<script src="css/programas.js?<?php filemtime('css/programas.js'); ?>"></script>
+	<script src="css/calendario.js?<?php filemtime('css/calendario.js'); ?>"></script>
 	<script type="text/javascript" src="JQuery/jquery-2.1.4.min.js?<?php echo filemtime('JQuery/jquery-2.1.4.min.js'); ?>"></script>
 	<script type="text/javascript" src="JQuery/autoNumeric-master/autoNumeric-min.js"></script>
 	<script type="text/javascript" src="JQuery/alphanum/jquery.alphanum.js"></script>

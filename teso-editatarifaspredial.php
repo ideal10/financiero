@@ -18,7 +18,7 @@ date_default_timezone_set("America/Bogota");
 	<meta name="viewport" content="user-scalable=no">
 	<title>:: IDEAL 10 - Tesorer&iacute;a</title>
 	<link href="favicon.ico" rel="shortcut icon" />
-	<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" />
+	<link href="css/css2z.css?<?php echo filemtime('css/css2z.css'); ?>" rel="stylesheet" />
 	<script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
 	<script>
 		function buscacta(e) {
@@ -342,8 +342,8 @@ date_default_timezone_set("America/Bogota");
 																														} ?> /><label for="avaluoc" id="t1"></label><input type="text" name="num1" value="<?php echo $_POST['num1'] ?>" onKeyUp="return tabular(event,this)" onKeyPress="javascript:return solonumeros(event)" style="width: 18%;text-align: center;margin-left: 3%" <?php if ($_POST['avaluoc'] == "") {
 																																																																																															echo "readonly";
 																																																																																														} ?>> <span>- </span> <input type="text" name="num2" value="<?php echo $_POST['num2'] ?>" onKeyUp="return tabular(event,this)" onKeyPress="javascript:return solonumeros(event)" style="width: 18%;text-align: center" <?php if ($_POST['avaluoc'] == "") {
-																																																																																																																																																																echo "readonly";
-																																																																																																																																																															} ?>></div>
+																																																																																																																																																					echo "readonly";
+																																																																																																																																																				} ?>></div>
 				</td>
 				<?php
 				if ($_POST['tipop'] == 'urbano') {

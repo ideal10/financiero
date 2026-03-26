@@ -20,7 +20,7 @@ date_default_timezone_set("America/Bogota");
 	<link href="favicon.ico" rel="shortcut icon" />
 	<script src="css/programas.js"></script>
 	<script src="css/calendario.js"></script>
-	<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" />
+	<link href="css/css2z.css?<?php echo filemtime('css/css2z.css'); ?>" rel="stylesheet" />
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
 </head>
 
