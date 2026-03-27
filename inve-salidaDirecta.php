@@ -8,6 +8,10 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 date_default_timezone_set('America/Bogota');
 titlepag();
+if (!checkPermisoLegacy("w", "inve-menuinventario.php")) {
+	header("location: index2");
+	die();
+}
 ?>
 <!DOCTYPE>
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">

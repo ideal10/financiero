@@ -5,6 +5,10 @@ $linkbd = conectar_v7();
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
+if (!checkPermisoLegacy("u", "inve-buscabodegas.php")) {
+	header("location: index2");
+	die();
+}
 $scroll = $_GET['scrtop'];
 $totreg = $_GET['totreg'];
 $idcta = $_GET['idcta'];

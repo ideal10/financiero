@@ -12,6 +12,10 @@ $idcta = $_GET['idcta'];
 $altura = $_GET['altura'];
 $filtro = "'" . $_GET['filtro'] . "'";
 titlepag();
+if (!checkPermisoLegacy("u", "inve-buscagrupoinv.php")) {
+	header("location: index2");
+	die();
+}
 ?>
 <!DOCTYPE>
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">

@@ -864,17 +864,15 @@
                         "estado"=>0,
                         "ruta"=>"",
                     ],
-
-
-                    //activa
                     [
                         "nombre"=>"Bodegas",
                         "comando"=>"",
                         "orden"=>1,
-                        "estado"=>1,
+                        "estado"=>0,
                         "ruta"=>"inve-buscabodegas",
                     ],
 
+                    //activa
                     [
                         "nombre"=>"Articulos",
                         "comando"=>"",
@@ -2709,7 +2707,14 @@
                         "orden"=>2,
                         "estado"=>1,
                         "ruta"=>"inve-buscatipomov",
-                    ]
+                    ],
+                    [
+                        "nombre"=>"Bodegas",
+                        "comando"=>"PAC",
+                        "orden"=>3,
+                        "estado"=>1,
+                        "ruta"=>"inve-buscabodegas",
+                    ],
                 ]
             ],
             [

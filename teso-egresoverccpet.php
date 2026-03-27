@@ -13,6 +13,11 @@ $linkbd->set_charset("utf8");
 session_start();
 date_default_timezone_set("America/Bogota");
 
+if (!checkPermisoLegacy("r", "teso-egreso-ccpet.php")) {
+	header("location: index2");
+	die();
+}
+
 $scroll = $_GET['scrtop'];
 $totreg = $_GET['totreg'];
 $idcta = $_GET['idcta'];

@@ -12,9 +12,9 @@ $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 date_default_timezone_set("America/Bogota");
 
-if (!checkPermisoLegacy("u", "plan-menuPlanAnualAdquisiciones")) {
-    header("location: index2");
-    die();
+if (!checkPermisoLegacy("u", "plan-menuPlanAnualAdquisiciones.php")) {
+	header("location: index2");
+	die();
 }
 ?>
 <!DOCTYPE>

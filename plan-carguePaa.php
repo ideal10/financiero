@@ -13,8 +13,8 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 date_default_timezone_set("America/Bogota");
 
 if (!checkPermisoLegacy("w", "plan-menuPlanAnualAdquisiciones.php")) {
-    header("location: index2");
-    die();
+	header("location: index2");
+	die();
 }
 ?>
 <!DOCTYPE>

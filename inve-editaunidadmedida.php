@@ -9,6 +9,10 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 titlepag();
+if (!checkPermisoLegacy("u", "inve-buscaunidadmedida.php")) {
+	header("location: index2");
+	die();
+}
 //**niveles menu: Administracion (0) - Consultas (1) - Herramientas (2) - Reportes (3)
 $scroll = $_GET['scrtop'];
 $totreg = $_GET['totreg'];

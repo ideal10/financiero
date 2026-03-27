@@ -8,7 +8,7 @@ header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 titlepag();
 
-if (!checkPermisoLegacy("w", "inve-buscabodegas")) {
+if (!checkPermisoLegacy("w", "inve-buscabodegas.php")) {
 	header("location: index2");
 	die();
 }
