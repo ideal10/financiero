@@ -659,7 +659,7 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 										$valorvk = 0;
 										$sqlvl = "SELECT id_recibos
 											FROM tesoreciboscaja
-											WHERE id_recaudo = '$idvalida' AND tipo = '2' AND estado = 'S'";
+											WHERE id_recaudo = '$idvalida' AND tipo = '3' AND estado = 'S'";
 										$resvl = mysqli_query($linkbd, $sqlvl);
 										while ($rowvl = mysqli_fetch_row($resvl)) {
 											$sqlvk = "SELECT SUM(det.valdebito), SUM(det.valcredito), det.numerotipo
