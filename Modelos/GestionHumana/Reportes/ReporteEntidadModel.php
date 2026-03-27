@@ -126,8 +126,9 @@
             END AS nombre
             FROM humnomina_det_desc det
             INNER JOIN tesomediodepagossf re ON det.tipo_retencion = re.id
+            INNER JOIN humretenempleados hre ON hre.id = re.id_descuento
             LEFT JOIN terceros t ON det.tercero = t.cedulanit
-            WHERE det.id_nom = $this->intConsecutivo AND det.estado != 'N'";
+            WHERE det.id_nom = $this->intConsecutivo AND det.estado != 'N' AND hre.modo_pago = 'SSF'";
             $descuentosSSF = $this->select_all($sql);
 
             foreach ($descuentosCSF as $det) {
