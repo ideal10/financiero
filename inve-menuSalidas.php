@@ -9,7 +9,7 @@ $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 date_default_timezone_set("America/Bogota");
 
-if (!checkPermisoLegacy("r", "inve-menuinventario")) {
+if (!checkPermisoLegacy("r", "inve-menuinventario.php")) {
 	header("location: index2");
 	die();
 }

@@ -25,7 +25,7 @@ $maxVersion = ultimaVersionGastosCCPET();
     <script type="text/javascript" src="css/funciones.js"></script>
     <script type="text/javascript" src="jquery-1.11.0.min.js"></script>
     <script type="text/javascript" src="JQuery/jquery-1.12.0.min.js"></script>
-    <script src="css/calendario.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
+    <script src="css/calendario.js?<?php filemtime('css/calendario.js'); ?>"></script>
     <link rel="stylesheet" href="bootstrap/css/bootstrap.css">
     <link rel="stylesheet" href="bootstrap/css/estilos.css">
     <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css" integrity="sha384-9aIt2nRpC12Uk9gS9baDl411NQApFmC26EwAOH8WgZl5MYYxFfc+NcPb1dKGj7Sk" crossorigin="anonymous">

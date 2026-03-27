@@ -26,7 +26,7 @@ date_default_timezone_set("America/Bogota");
 	<link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
 	<script src="sweetalert2/dist/sweetalert2.min.js"></script>
 	<script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
-	<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
+	<script type="text/javascript" src="css/calendario.js?<?php echo filemtime('css/calendario.js'); ?>"></script>
 	<script>
 		function despliegamodalm(_valor, _tip, mensa, pregunta) {
 			document.getElementById("bgventanamodalm").style.visibility = _valor;

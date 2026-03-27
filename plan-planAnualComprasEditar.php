@@ -12,9 +12,9 @@ $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 date_default_timezone_set("America/Bogota");
 
-if (!checkPermisoLegacy("u", "plan-menuPlanAnualAdquisiciones")) {
-    header("location: index2");
-    die();
+if (!checkPermisoLegacy("u", "plan-menuPlanAnualAdquisiciones.php")) {
+	header("location: index2");
+	die();
 }
 ?>
 <!DOCTYPE>
@@ -27,16 +27,16 @@ if (!checkPermisoLegacy("u", "plan-menuPlanAnualAdquisiciones")) {
     <title>:: IDEAL 10 - Planeación estrategica</title>
     <link href="favicon.ico" rel="shortcut icon" />
     <link href="css/css2z.css?<?php echo filemtime('css/css2z.css'); ?>" rel="stylesheet" type="text/css" />
-    <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" />
+    <link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/css4.css?<?php echo filemtime('css/css4.css'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
-    <link href="css/style.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
+    <link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
     <link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
     <script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
     <script src="sweetalert2/dist/sweetalert2.min.js"></script>
     <script src="vue/vue.min.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
-    <script src="css/programas.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
-    <script src="css/calendario.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
+    <script src="css/programas.js?<?php filemtime('css/programas.js'); ?>"></script>
+    <script src="css/calendario.js?<?php filemtime('css/calendario.js'); ?>"></script>
 </head>
 
 <body>
@@ -102,10 +102,9 @@ if (!checkPermisoLegacy("u", "plan-menuPlanAnualAdquisiciones")) {
                             <div class="form-control w-50">
                                 <label class="form-label m-0" for="">Consecutivo:</label>
                                 <div class="d-flex">
-                                    <button type="button" class="btn btn-primary" @click="nextItem('prev')">
-                                        << /button>
-                                            <input type="text" style="text-align:center;" v-model="consecutivo" readonly>
-                                            <button type="button" class="btn btn-primary" @click="nextItem('next')">></button>
+                                    <button type="button" class="btn btn-primary" @click="nextItem('prev')"><</button>
+                                    <input type="text" style="text-align:center;" v-model="consecutivo" readonly>
+                                    <button type="button" class="btn btn-primary" @click="nextItem('next')">></button>
                                 </div>
                             </div>
                             <div class="form-control w-50">

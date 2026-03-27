@@ -9,6 +9,10 @@ $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 date_default_timezone_set("America/Bogota");
+if (!checkPermisoLegacy("r", "inve-menuinventario.php")) {
+	header("location: index2");
+	die();
+}
 //error_reporting(E_ALL);
 ?>
 <!DOCTYPE>
@@ -23,7 +27,7 @@ date_default_timezone_set("America/Bogota");
     <link href="css/css4.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/cssSP.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
     <script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
-    <script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
+    <script type="text/javascript" src="css/calendario.js?<?php echo filemtime('css/calendario.js'); ?>"></script>
     <script src="sweetalert2/dist/sweetalert2.min.js"></script>
     <link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
 

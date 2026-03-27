@@ -26,8 +26,8 @@ if (!checkPermisoLegacy("w", "teso-inscripcionIndustriaBuscar")) {
     <meta name="viewport" content="user-scalable=no">
     <title>:: IDEAL 10 - Tesorería</title>
     <link href="favicon.ico" rel="shortcut icon" />
-    <link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" />
-    <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" />
+    <link href="css/css2z.css?<?php echo filemtime('css/css2z.css'); ?>" rel="stylesheet" />
+    <link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/css4.css?<?php echo filemtime('css/css4.css'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
@@ -35,8 +35,8 @@ if (!checkPermisoLegacy("w", "teso-inscripcionIndustriaBuscar")) {
     <script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
     <script src="sweetalert2/dist/sweetalert2.min.js"></script>
     <script src="vue/vue.min.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
-    <script src="css/programas.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
-    <script src="css/calendario.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
+    <script src="css/programas.js?<?php filemtime('css/programas.js'); ?>"></script>
+    <script src="css/calendario.js?<?php filemtime('css/calendario.js'); ?>"></script>
 </head>
 
 <body>

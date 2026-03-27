@@ -13,7 +13,7 @@ $linkbd->set_charset("utf8");
 session_start();
 date_default_timezone_set("America/Bogota");
 
-if (!checkPermisoLegacy("r", "inve-menuinventario")) {
+if (!checkPermisoLegacy("r", "inve-menuinventario.php")) {
 	header("location: index2");
 	die();
 }

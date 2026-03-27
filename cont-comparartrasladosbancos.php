@@ -22,12 +22,12 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
 	<meta name="viewport" content="user-scalable=no">
 	<title>:: IDEAL 10 - Contabilidad</title>
 	<link href="favicon.ico" rel="shortcut icon" />
-	<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" />
-	<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" />
+	<link href="css/css2z.css?<?php echo filemtime('css/css2z.css'); ?>" rel="stylesheet" />
+	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css4.css?<?php echo filemtime('css/css4.css'); ?>" rel="stylesheet" type="text/css" />
 	<script src="vue/vue.min.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
-	<script src="css/programas.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
-	<script src="css/calendario.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
+	<script src="css/programas.js?<?php filemtime('css/programas.js'); ?>"></script>
+	<script src="css/calendario.js?<?php filemtime('css/calendario.js'); ?>"></script>
 	<style>
 		input[type=number]::-webkit-inner-spin-button,
 		input[type=number]::-webkit-outer-spin-button {
