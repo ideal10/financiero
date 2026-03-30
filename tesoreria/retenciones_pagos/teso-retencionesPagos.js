@@ -227,11 +227,19 @@ var app = new Vue({
                                 ));
                             }
                         }
+
+                        let causacion = app.arrConceptosCausa.filter(function(e){return e.codigo == f.conceptocausa});
+                        let ingreso = app.arrConceptosIngreso.filter(function(e){return e.codigo == f.conceptoingreso});
+                        let sgr = app.arrConceptosSgr.filter(function(e){return e.codigo == f.conceptosgr});
+                        causacion = causacion.length > 0 ? causacion[0] : {codigo:"",nombre:"",tipo:""};
+                        ingreso = ingreso.length > 0 ? ingreso[0] : {codigo:"",nombre:"",tipo:""};
+                        sgr = sgr.length > 0 ? sgr[0] : {codigo:"",nombre:"",tipo:""};
+                        
                         this.arrDetalles.push(
                             {
-                                causacion:f.conceptocausa != -1 ? app.arrConceptosCausa.filter(function(e){return e.codigo == f.conceptocausa})[0]:{codigo:"",nombre:"",tipo:""},
-                                ingreso:f.conceptoingreso != -1 ? app.arrConceptosIngreso.filter(function(e){return e.codigo == f.conceptoingreso})[0]:{codigo:"",nombre:"",tipo:""},
-                                sgr:f.conceptosgr != -1 ? app.arrConceptosSgr.filter(function(e){return e.codigo == f.conceptosgr})[0]:{codigo:"",nombre:"",tipo:""},
+                                causacion:causacion,
+                                ingreso:ingreso,
+                                sgr:sgr,
                                 cuenta:cuentaPres,
                                 seccion:f.seccion,
                                 fuente:f.fuente,
@@ -244,6 +252,7 @@ var app = new Vue({
                             }
                         );
                     });
+                    console.log(this.arrDetalles);
                 }
                 this.getTotalPorcentaje();
             }else{

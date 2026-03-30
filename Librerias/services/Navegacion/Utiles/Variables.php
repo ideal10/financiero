@@ -864,17 +864,15 @@
                         "estado"=>0,
                         "ruta"=>"",
                     ],
-
-
-                    //activa
                     [
                         "nombre"=>"Bodegas",
                         "comando"=>"",
                         "orden"=>1,
-                        "estado"=>1,
+                        "estado"=>0,
                         "ruta"=>"inve-buscabodegas",
                     ],
 
+                    //activa
                     [
                         "nombre"=>"Articulos",
                         "comando"=>"",
@@ -1589,6 +1587,14 @@
                         "estado"=>1,
                         "ruta"=>"planeacion/reportes/informe-sgp/buscar",
                     ],
+
+                    [
+                        "nombre"=>"Seguimiento PDT",
+                        "comando"=>"",
+                        "orden"=>3,
+                        "estado"=>1,
+                        "ruta"=>"planeacion/reportes/seguimiento-pdt/buscar",
+                    ],
                 ],
             ]
         ],
@@ -2219,14 +2225,14 @@
                                 "comando"=>"PDAA",
                                 "orden"=>1,
                                 "estado"=>1,
-                                "ruta"=>"ccp-auxiliarGastosCuenta",
+                                "ruta"=>"presupuesto/reportes/auxiliar/gastos",
                             ],
                             [
                                 "nombre"=>"Auxiliar por cuenta de ingresos",
                                 "comando"=>"PDAB",
                                 "orden"=>2,
                                 "estado"=>1,
-                                "ruta"=>"ccp-auxiliarIngresosCuenta",
+                                "ruta"=>"presupuesto/reportes/auxiliar/ingresos",
                             ],
                         ],
                     ],
@@ -2701,7 +2707,14 @@
                         "orden"=>2,
                         "estado"=>1,
                         "ruta"=>"inve-buscatipomov",
-                    ]
+                    ],
+                    [
+                        "nombre"=>"Bodegas",
+                        "comando"=>"PAC",
+                        "orden"=>3,
+                        "estado"=>1,
+                        "ruta"=>"inve-buscabodegas",
+                    ],
                 ]
             ],
             [

@@ -22,19 +22,21 @@ date_default_timezone_set("America/Bogota");
     <meta name="viewport" content="user-scalable=no">
     <title>:: IDEAL 10 - Presupuesto</title>
     <link href="favicon.ico" rel="shortcut icon" />
-    <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
-    <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
-    <link href="css/style.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
+    <link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
+    <link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
+    <link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
     <script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s'); ?>"> </script>
-    <script type="text/javascript" src="JQuery/jquery-2.1.4.min.js"></script>
+    <script type="text/javascript" src="JQuery/jquery-2.1.4.min.js?<?php echo filemtime('JQuery/jquery-2.1.4.min.js'); ?>"></script>
 </head>
 
 <body>
-    <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+
     <span id="todastablas2"></span>
     <table>
         <tr>
-            <script>barra_imagenes("ccpet");</script><?php cuadro_titulos(); ?>
+            <script>
+                barra_imagenes("ccpet");
+            </script><?php cuadro_titulos(); ?>
         </tr>
         <tr><?php menu_desplegable("ccpet"); ?></tr>
     </table>
@@ -80,11 +82,13 @@ date_default_timezone_set("America/Bogota");
     </form>
 </body>
 <script>
-    jQuery(function ($) {
+    jQuery(function($) {
         var user = "<?php echo $_SESSION['cedulausu']; ?>";
         var bloque = '';
-        $.post('peticionesjquery/seleccionavigencia.php', { usuario: user }, selectresponse);
-        $('#cambioVigencia').change(function (event) {
+        $.post('peticionesjquery/seleccionavigencia.php', {
+            usuario: user
+        }, selectresponse);
+        $('#cambioVigencia').change(function(event) {
             var valor = $('#cambioVigencia').val();
             var user = "<?php echo $_SESSION['cedulausu']; ?>";
             var confirma = confirm('¿Realmente desea cambiar la vigencia?');
@@ -93,17 +97,24 @@ date_default_timezone_set("America/Bogota");
                 var ano = anobloqueo[0];
                 if (valor < ano) {
                     if (confirm("Tenga en cuenta va a entrar a un periodo bloqueado. Desea continuar")) {
-                        $.post('peticionesjquery/cambiovigencia.php', { valor: valor, usuario: user }, updateresponse);
+                        $.post('peticionesjquery/cambiovigencia.php', {
+                            valor: valor,
+                            usuario: user
+                        }, updateresponse);
                     } else {
                         location.reload();
                     }
                 } else {
-                    $.post('peticionesjquery/cambiovigencia.php', { valor: valor, usuario: user }, updateresponse);
+                    $.post('peticionesjquery/cambiovigencia.php', {
+                        valor: valor,
+                        usuario: user
+                    }, updateresponse);
                 }
             } else {
                 location.reload();
             }
         });
+
         function updateresponse(data) {
             json = eval(data);
             if (json[0].respuesta == '2') {
@@ -113,6 +124,7 @@ date_default_timezone_set("America/Bogota");
             }
             location.reload();
         }
+
         function selectresponse(data) {
             json = eval(data);
             $('#cambioVigencia').val(json[0].vigencia);

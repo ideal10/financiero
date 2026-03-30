@@ -22,8 +22,8 @@ date_default_timezone_set("America/Bogota");
             overflow-y: auto;
         }
     </style>
-    <script type="text/javascript" src="css/programas.js"></script>
-    <script type="text/javascript" src="css/calendario.js"></script>
+    <script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
+    <script type="text/javascript" src="css/calendario.js?<?php echo filemtime('css/calendario.js'); ?>"></script>
     <script>
         //************* ver reporte ************
         //***************************************
@@ -61,7 +61,7 @@ date_default_timezone_set("America/Bogota");
 </head>
 
 <body>
-    <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+
     <span id="todastablas2"></span>
     <table>
         <tr>

@@ -1,4 +1,5 @@
 <?php //IDEAL10 04/01/20 DD
+
 /**
  * Vista Control de activos para el traslado del activo físico
  * Se define fecha actual
@@ -12,7 +13,7 @@ header("Content-Type: text/html;charset=utf8");
 date_default_timezone_set("America/Bogota");
 
 @$_POST['fecha'] = date("d/m/Y");
-@$_POST['num_comp'] = selconsecutivo('actitraslados','id');
+@$_POST['num_comp'] = selconsecutivo('actitraslados', 'id');
 ?>
 
 <!DOCTYPE html5>
@@ -24,18 +25,18 @@ date_default_timezone_set("America/Bogota");
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <title>:: IDEAL 10 - Control de activos</title>
 
-    <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-    <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-    <link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+    <link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
+    <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
+    <link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
     <link rel="stylesheet" href="bootstrap/css/bootstrap.css">
     <link rel="stylesheet" href="bootstrap/css/estilos.css">
     <link rel="stylesheet" href="bootstrap/fontawesome.5.11.2/css/all.css">
     <link rel="stylesheet" href="bootstrap/datatables/dataTables.bootstrap4.min.css">
     <link rel="stylesheet" href="css/sweetalert.css">
 
-    <script type="text/javascript" src="JQuery/jquery-2.1.4.min.js"></script>
-    <script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
-    <script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+    <script type="text/javascript" src="JQuery/jquery-2.1.4.min.js?<?php echo filemtime('JQuery/jquery-2.1.4.min.js'); ?>"></script>
+    <script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
+    <script type="text/javascript" src="css/calendario.js?<?php echo filemtime('css/calendario.js'); ?>"></script>
 
     <script type="text/javascript" src="bootstrap/js/bootstrap.js"></script>
     <script type="text/javascript" src="bootstrap/fontawesome.5.11.2/js/all.js"></script>
@@ -43,7 +44,7 @@ date_default_timezone_set("America/Bogota");
     <script type="text/javascript" src="bootstrap/datatables/dataTables.bootstrap4.min.js"></script>
     <script type="text/javascript" src="css/sweetalert.js"></script>
     <script type="text/javascript" src="ajax/funcionesControlActivos.js"></script>
-    <?php titlepag();?>
+    <?php titlepag(); ?>
 </head>
 
 <body>
@@ -51,18 +52,18 @@ date_default_timezone_set("America/Bogota");
         <table>
             <tr>
                 <script>
-                barra_imagenes("acti");
+                    barra_imagenes("acti");
                 </script>
-                <?php cuadro_titulos();?>
+                <?php cuadro_titulos(); ?>
             </tr>
-            <tr><?php menu_desplegable("acti");?></tr>
+            <tr><?php menu_desplegable("acti"); ?></tr>
             <tr>
                 <td colspan="3" class="cinta">
-                    <a href='acti-traslados10.php' class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
-                    <a onClick="guardarTrasladoDetalles()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
+                    <a href='acti-traslados10.php' class="mgbt"><img src="imagenes/add.png" title="Nuevo" /></a>
+                    <a onClick="guardarTrasladoDetalles()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar" /></a>
                     <a class="mgbt"><img src="imagenes/buscad.png"></a>
-                    <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
-                    <a onClick="mypop=window.open('acti-principal.php','','');mypop.focus();" class="mgbt" ><img src="imagenes/nv.png" title="Nueva ventana"></a>
+                    <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
+                    <a onClick="mypop=window.open('acti-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
                     <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
                     <a href="acti-gestiondelosactivos.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
                 </td>
@@ -91,7 +92,7 @@ date_default_timezone_set("America/Bogota");
                         <div class="col-md-3-col-sm-3 col-3 px-1">
                             <div class="input-group">
                                 <input class="form-control" type="text" id="num_act" name="num_act"
-                                    value="<?php echo @$_POST['num_act']?>" readonly>
+                                    value="<?php echo @$_POST['num_act'] ?>" readonly>
                                 <div class=" input-group-append">
                                     <button class="btn btn-primary" onClick="despliegamodal2('visible','1');">
                                         <i class="fas fa-search"></i>
@@ -104,14 +105,14 @@ date_default_timezone_set("America/Bogota");
                         </div>
                         <div class="col-md-3 col-sm-3 col-3 px-1">
                             <input class="form-control w-100" type="text" id="desc_act" name="desc_act"
-                                value="<?php echo @$_POST['desc_act']?>" disabled>
+                                value="<?php echo @$_POST['desc_act'] ?>" disabled>
                         </div>
                         <div class="col-md-1 col-sm-1 col-1 px-1">
                             <label class="etiqueta-gb py-1">Comprobante</label>
                         </div>
                         <div class="col-md-3 col-sm-3 col-3 px-0">
                             <input class="form-control" type="text" id="num_comp"
-                                value="<?php echo @$_POST['num_comp']?>" disabled>
+                                value="<?php echo @$_POST['num_comp'] ?>" disabled>
                         </div>
                     </div>
                     <div class="form-inline mb-2">
@@ -225,199 +226,199 @@ date_default_timezone_set("America/Bogota");
 </body>
 
 <script type="text/javascript">
-/**@abstract
- * Función de carga automatica
- * Carga de detalles de control de activos
- */
-var arrayDetails = ['dispactivos_act', 'ccosto_act', 'ubicacion_act', 'planacareas_act', 'prototipo_act'];
-var datos_activo = null;
-$(document).ready(function() {
-    buscarDetallesControlActivos(arrayDetails, llenarDetalles);
-    $('#num_act').blur(function(event) {
-        buscarDatosActivos({
-            placa: this.value
-        }, llenarDatosActivos);
-        buscarHistorialActivoDeta({
-            id: this.value
-        }, cargarDatosTabla);
+    /**@abstract
+     * Función de carga automatica
+     * Carga de detalles de control de activos
+     */
+    var arrayDetails = ['dispactivos_act', 'ccosto_act', 'ubicacion_act', 'planacareas_act', 'prototipo_act'];
+    var datos_activo = null;
+    $(document).ready(function() {
+        buscarDetallesControlActivos(arrayDetails, llenarDetalles);
+        $('#num_act').blur(function(event) {
+            buscarDatosActivos({
+                placa: this.value
+            }, llenarDatosActivos);
+            buscarHistorialActivoDeta({
+                id: this.value
+            }, cargarDatosTabla);
+        });
     });
-});
 
-/**@abstract
- * Función para obtener parametro de la URL
- */
-var getParameters = function() {
-    var $_GET = {};
-    var args = location.search.substr(1).split(/&/);
-    for (var i = 0; i < args.length; ++i) {
-        var tmp = args[i].split(/=/);
-        if (tmp[0] != "")
-            $_GET[decodeURIComponent(tmp[0])] = decodeURIComponent(tmp.slice(1).join("").replace("+", " "));
-    }
-    return $_GET;
-}
-
-/**@abstract
- * Función para llenar datos del activo
- */
-var llenarDatosActivos = function(datos) {
-    if (datos[0]['codigo']) {
-        datos_activo = datos[0];
-        $('#ccosto_act').val(datos_activo['cc'] || 0);
-        $('#dispactivos_act').val(datos_activo['dispoact'] || 0);
-        $('#ubicacion_act').val(datos_activo['ubicacion'] || 0);
-        $('#planacareas_act').val(datos_activo['area'] || 0);
-        $('#prototipo_act').val(datos_activo['prototipo'] || 0);
-    } else if (datos[0]['id']) {
-        datos_activo = datos[0];
-        $('#num_act').val(datos_activo['activo']);
-        $('#estado_act').val(datos_activo['estado'])
-        $('#motivo_act').val(datos_activo['motivo']);
-        $('#fc_1198971545').val(datos_activo['fecha']);
-        $('#ccosto_act').val(datos_activo['cc_des'] || 0);
-        $('#dispactivos_act').val(datos_activo['dispoactivo_des'] || 0);
-        $('#ubicacion_act').val(datos_activo['ubicacion_des'] || 0);
-        $('#planacareas_act').val(datos_activo['area_des'] || 0);
-        $('#prototipo_act').val(datos_activo['prototipo_des'] || 0);
-
-    }
-
-}
-
-/**@abstract
- * Función para llenar select con detalles de los activos
- */
-var llenarDetalles = function(datos) {
-    for (const details in datos) {
-        if (arrayDetails.indexOf(details) > -1) {
-            for (const detail of datos[details]) {
-                let $option = $('<option />', {
-                    text: detail['nombre'] || detail['nombrearea'],
-                    value: detail['id'] || detail['id_cc'] || detail['codarea'],
-                });
-
-                $('#' + details).append($option);
-            }
-            $('#' + details).prepend($('<option />', {
-                text: 'Seleccione',
-                value: 0,
-                selected: true
-            }));
+    /**@abstract
+     * Función para obtener parametro de la URL
+     */
+    var getParameters = function() {
+        var $_GET = {};
+        var args = location.search.substr(1).split(/&/);
+        for (var i = 0; i < args.length; ++i) {
+            var tmp = args[i].split(/=/);
+            if (tmp[0] != "")
+                $_GET[decodeURIComponent(tmp[0])] = decodeURIComponent(tmp.slice(1).join("").replace("+", " "));
         }
+        return $_GET;
     }
-    var parameters = getParameters();
-    if (parameters['type'] == 'edit' || parameters['type'] == 'view') {
-        buscarHistorialActivoDeta({
-            id: parameters['id'],
-            activo: parameters['active']
-        }, llenarDatosActivos);
-    }
-}
 
-/**@abstract
- * Despliega ventana emergente heredada
- * Se despliega ventana de activos
- */
-var despliegamodal2 = function(_valor, _num) {
-    document.getElementById("bgventanamodal2").style.visibility = _valor;
-    if (_valor == "hidden") {
-        document.getElementById('ventana2').src = "";
-    } else {
-        switch (_num) {
-            case '1':
-                document.getElementById('ventana2').src =
-                    "cargaactivos-ventana01.php?iPlaca=num_act&iNombre=desc_act&iCCosto=ccosto_act";
-                break;
+    /**@abstract
+     * Función para llenar datos del activo
+     */
+    var llenarDatosActivos = function(datos) {
+        if (datos[0]['codigo']) {
+            datos_activo = datos[0];
+            $('#ccosto_act').val(datos_activo['cc'] || 0);
+            $('#dispactivos_act').val(datos_activo['dispoact'] || 0);
+            $('#ubicacion_act').val(datos_activo['ubicacion'] || 0);
+            $('#planacareas_act').val(datos_activo['area'] || 0);
+            $('#prototipo_act').val(datos_activo['prototipo'] || 0);
+        } else if (datos[0]['id']) {
+            datos_activo = datos[0];
+            $('#num_act').val(datos_activo['activo']);
+            $('#estado_act').val(datos_activo['estado'])
+            $('#motivo_act').val(datos_activo['motivo']);
+            $('#fc_1198971545').val(datos_activo['fecha']);
+            $('#ccosto_act').val(datos_activo['cc_des'] || 0);
+            $('#dispactivos_act').val(datos_activo['dispoactivo_des'] || 0);
+            $('#ubicacion_act').val(datos_activo['ubicacion_des'] || 0);
+            $('#planacareas_act').val(datos_activo['area_des'] || 0);
+            $('#prototipo_act').val(datos_activo['prototipo_des'] || 0);
+
         }
-    }
-}
 
-/**@abstract
- * Función para cargar información el tabla de historial
- */
-var dataTable = null;
-var cargarDatosTabla = function(argument) {
-    if (argument.length == 0 && dataTable) {
-        dataTable.destroy();
-        $('#dataTable > tbody').empty();
-    } else if (argument.length) {
-        dataTable = $('#dataTable').DataTable({
-            data: argument,
-            paging: false,
-            scrollY: '155px',
-            scrollCollapse: true,
-            bFilter: false,
-            order: [
-                [1, "asc"]
-            ],
-            language: {
-                "emptyTable": "No hay datos disponibles en la tabla.",
-                "info": "Del _START_ al _END_ de _TOTAL_ ",
-                "infoEmpty": "Mostrando 0 registros de un total de 0.",
-                "infoFiltered": "(filtrados de un total de _MAX_ registros)",
-                "infoPostFix": "(traslados)",
-                "lengthMenu": "Mostrar _MENU_ registros",
-                "loadingRecords": "Cargando...",
-                "processing": "Procesando...",
-                "search": "Buscar:",
-                "searchPlaceholder": "Dato para buscar",
-                "zeroRecords": "No se han encontrado coincidencias.",
-                "paginate": {
-                    "first": "Primera",
-                    "last": "Última",
-                    "next": "Siguiente",
-                    "previous": "Anterior"
-                },
-                "aria": {
-                    "sortAscending": "Ordenación ascendente",
-                    "sortDescending": "Ordenación descendente"
+    }
+
+    /**@abstract
+     * Función para llenar select con detalles de los activos
+     */
+    var llenarDetalles = function(datos) {
+        for (const details in datos) {
+            if (arrayDetails.indexOf(details) > -1) {
+                for (const detail of datos[details]) {
+                    let $option = $('<option />', {
+                        text: detail['nombre'] || detail['nombrearea'],
+                        value: detail['id'] || detail['id_cc'] || detail['codarea'],
+                    });
+
+                    $('#' + details).append($option);
                 }
-            },
-            columnDefs: [{
-                    targets: 0,
-                    data: 'id',
-                    render: function(data, type, row, meta) {
-                        return meta.row + 1;
+                $('#' + details).prepend($('<option />', {
+                    text: 'Seleccione',
+                    value: 0,
+                    selected: true
+                }));
+            }
+        }
+        var parameters = getParameters();
+        if (parameters['type'] == 'edit' || parameters['type'] == 'view') {
+            buscarHistorialActivoDeta({
+                id: parameters['id'],
+                activo: parameters['active']
+            }, llenarDatosActivos);
+        }
+    }
+
+    /**@abstract
+     * Despliega ventana emergente heredada
+     * Se despliega ventana de activos
+     */
+    var despliegamodal2 = function(_valor, _num) {
+        document.getElementById("bgventanamodal2").style.visibility = _valor;
+        if (_valor == "hidden") {
+            document.getElementById('ventana2').src = "";
+        } else {
+            switch (_num) {
+                case '1':
+                    document.getElementById('ventana2').src =
+                        "cargaactivos-ventana01.php?iPlaca=num_act&iNombre=desc_act&iCCosto=ccosto_act";
+                    break;
+            }
+        }
+    }
+
+    /**@abstract
+     * Función para cargar información el tabla de historial
+     */
+    var dataTable = null;
+    var cargarDatosTabla = function(argument) {
+        if (argument.length == 0 && dataTable) {
+            dataTable.destroy();
+            $('#dataTable > tbody').empty();
+        } else if (argument.length) {
+            dataTable = $('#dataTable').DataTable({
+                data: argument,
+                paging: false,
+                scrollY: '155px',
+                scrollCollapse: true,
+                bFilter: false,
+                order: [
+                    [1, "asc"]
+                ],
+                language: {
+                    "emptyTable": "No hay datos disponibles en la tabla.",
+                    "info": "Del _START_ al _END_ de _TOTAL_ ",
+                    "infoEmpty": "Mostrando 0 registros de un total de 0.",
+                    "infoFiltered": "(filtrados de un total de _MAX_ registros)",
+                    "infoPostFix": "(traslados)",
+                    "lengthMenu": "Mostrar _MENU_ registros",
+                    "loadingRecords": "Cargando...",
+                    "processing": "Procesando...",
+                    "search": "Buscar:",
+                    "searchPlaceholder": "Dato para buscar",
+                    "zeroRecords": "No se han encontrado coincidencias.",
+                    "paginate": {
+                        "first": "Primera",
+                        "last": "Última",
+                        "next": "Siguiente",
+                        "previous": "Anterior"
+                    },
+                    "aria": {
+                        "sortAscending": "Ordenación ascendente",
+                        "sortDescending": "Ordenación descendente"
                     }
                 },
-                {
-                    targets: 1,
-                    data: 'activo'
-                },
-                {
-                    targets: 2,
-                    data: 'fecha'
-                },
-                {
-                    targets: 3,
-                    data: 'estado'
-                },
-                {
-                    targets: 4,
-                    data: 'motivo'
-                },
-                {
-                    targets: 5,
-                    data: 'id',
-                    orderable: false,
-                    render: function(data, type, row, meta) {
-                        return `<button type="button" class="btn btn-primary" id="print_` + data + `" onClick="generarPDF(this)">
+                columnDefs: [{
+                        targets: 0,
+                        data: 'id',
+                        render: function(data, type, row, meta) {
+                            return meta.row + 1;
+                        }
+                    },
+                    {
+                        targets: 1,
+                        data: 'activo'
+                    },
+                    {
+                        targets: 2,
+                        data: 'fecha'
+                    },
+                    {
+                        targets: 3,
+                        data: 'estado'
+                    },
+                    {
+                        targets: 4,
+                        data: 'motivo'
+                    },
+                    {
+                        targets: 5,
+                        data: 'id',
+                        orderable: false,
+                        render: function(data, type, row, meta) {
+                            return `<button type="button" class="btn btn-primary" id="print_` + data + `" onClick="generarPDF(this)">
 									<i class="fas fa-print"></i>
     							</button>`
+                        }
                     }
-                }
-            ]
-        });
-        $("#section_history").attr('hidden', false);
+                ]
+            });
+            $("#section_history").attr('hidden', false);
+        }
     }
-}
-/**@abstract
- * Función para generar soporte del traslado en formato Pdf
- */
-var generarPDF = function(element) {
-    $("#idtras").val(element.id.split('_')[1]);
-    $("#formPDF").submit();
-}
+    /**@abstract
+     * Función para generar soporte del traslado en formato Pdf
+     */
+    var generarPDF = function(element) {
+        $("#idtras").val(element.id.split('_')[1]);
+        $("#formPDF").submit();
+    }
 </script>
 
 </html>

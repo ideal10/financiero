@@ -32,32 +32,43 @@ $filtro = "'" . $_GET['filtro'] . "'";
     <link href="css/css4.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css">
 
     <link href="css/style.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css">
-    <script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
+    <script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
     <script type='text/javascript' src='JQuery/jquery-2.1.4.min.js'></script>
     <script type="text/javascript" src="JQuery/alphanum/jquery.alphanum.js"></script>
     <script>
         function guardar() {
             var validacion01 = document.getElementById('nombre').value;
-            if (validacion01.trim() != '') { despliegamodalm('visible', '4', 'Esta Seguro de Modificar', '1'); }
-            else { despliegamodalm('visible', '2', 'Falta informacion para modificar el Centro Costo'); }
+            if (validacion01.trim() != '') {
+                despliegamodalm('visible', '4', 'Esta Seguro de Modificar', '1');
+            } else {
+                despliegamodalm('visible', '2', 'Falta informacion para modificar el Centro Costo');
+            }
         }
+
         function despliegamodalm(_valor, _tip, mensa, pregunta) {
             document.getElementById("bgventanamodalm").style.visibility = _valor;
-            if (_valor == "hidden") { document.getElementById('ventanam').src = ""; }
-            else {
+            if (_valor == "hidden") {
+                document.getElementById('ventanam').src = "";
+            } else {
                 switch (_tip) {
                     case "1":
-                        document.getElementById('ventanam').src = "ventana-mensaje1.php?titulos=" + mensa; break;
+                        document.getElementById('ventanam').src = "ventana-mensaje1.php?titulos=" + mensa;
+                        break;
                     case "2":
-                        document.getElementById('ventanam').src = "ventana-mensaje3.php?titulos=" + mensa; break;
+                        document.getElementById('ventanam').src = "ventana-mensaje3.php?titulos=" + mensa;
+                        break;
                     case "3":
-                        document.getElementById('ventanam').src = "ventana-mensaje2.php?titulos=" + mensa; break;
+                        document.getElementById('ventanam').src = "ventana-mensaje2.php?titulos=" + mensa;
+                        break;
                     case "4":
-                        document.getElementById('ventanam').src = "ventana-consulta1.php?titulos=" + mensa + "&idresp=" + pregunta; break;
+                        document.getElementById('ventanam').src = "ventana-consulta1.php?titulos=" + mensa + "&idresp=" + pregunta;
+                        break;
                 }
             }
         }
-        function funcionmensaje() { }
+
+        function funcionmensaje() {}
+
         function respuestaconsulta(pregunta) {
             switch (pregunta) {
                 case "1":
@@ -66,23 +77,26 @@ $filtro = "'" . $_GET['filtro'] . "'";
                     break;
             }
         }
+
         function adelante(scrtop, numpag, limreg, filtro, next) {
             location.href = "cont-editarcentrocosto.php?idtipocom=" + next + "&scrtop=" + scrtop + "&numpag=" + numpag + "&limreg=" + limreg + "&filtro=" + filtro;
         }
+
         function atrasc(scrtop, numpag, limreg, filtro, prev) {
             location.href = "cont-editarcentrocosto.php?idtipocom=" + prev + "&scrtop=" + scrtop + "&numpag=" + numpag + "&limreg=" + limreg + "&filtro=" + filtro;
         }
+
         function iratras(scrtop, numpag, limreg, filtro) {
             var idcta = document.getElementById('codigo').value;
             location.href = "cont-buscacentrocosto.php?idcta=" + idcta + "&scrtop=" + scrtop + "&numpag=" + numpag + "&limreg=" + limreg + "&filtro=" + filtro;
         }
+
         function despliegamodal2(_valor) {
             document.getElementById("bgventanamodal2").style.visibility = _valor;
             if (_valor == "hidden") {
                 document.getElementById('ventana2').src = "";
                 document.form2.submit();
-            }
-            else {
+            } else {
                 document.getElementById('ventana2').src = "ventana-cuentaspatrimonio.php";
             }
         }
@@ -90,7 +104,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 </head>
 
 <body>
-    <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+
     <span id="todastablas2"></span>
     <?php
     $numpag = $_GET['numpag'];
@@ -99,7 +113,9 @@ $filtro = "'" . $_GET['filtro'] . "'";
     ?>
     <table>
         <tr>
-            <script>barra_imagenes("para");</script><?php cuadro_titulos(); ?>
+            <script>
+                barra_imagenes("para");
+            </script><?php cuadro_titulos(); ?>
         </tr>
         <tr><?php menu_desplegable("para"); ?></tr>
     </table>
@@ -253,14 +269,14 @@ $filtro = "'" . $_GET['filtro'] . "'";
                 <td>
                     <select name="tipo" id="tipo" style="width:98%;">
                         <option value="S" <?php if ($_POST['tipo'] == 'S')
-                            echo "selected" ?>>Entidad</option>
-                            <option value="N" <?php if ($_POST['tipo'] == 'N')
-                            echo "selected" ?>>Externo</option>
-                        </select>
-                    </td>
-                    <td class="saludo1">.: Cuenta Patrimonio:</td>
-                    <td style="width:15%"><input class="colordobleclik" name="cuenta" id="cuenta" type="text"
-                            value="<?php echo $_POST['cuenta'] ?>" onKeyUp="return tabular(event,this) " style="width:100%;"
+                                                echo "selected" ?>>Entidad</option>
+                        <option value="N" <?php if ($_POST['tipo'] == 'N')
+                                                echo "selected" ?>>Externo</option>
+                    </select>
+                </td>
+                <td class="saludo1">.: Cuenta Patrimonio:</td>
+                <td style="width:15%"><input class="colordobleclik" name="cuenta" id="cuenta" type="text"
+                        value="<?php echo $_POST['cuenta'] ?>" onKeyUp="return tabular(event,this) " style="width:100%;"
                         onChange="buscacta(event)" ondblClick="despliegamodal2('visible');" autocomplete="off"></td>
                 <td style="width:30%"><input name="ncuenta" type="text" value="<?php echo $_POST['ncuenta'] ?>"
                         style="width:100%" readonly></td>
@@ -268,15 +284,15 @@ $filtro = "'" . $_GET['filtro'] . "'";
                 <td>
                     <select name="estado" id="estado" style="width:100%;">
                         <option value="S" <?php if ($_POST['estado'] == 'S')
-                            echo "selected" ?>>SI</option>
-                            <option value="N" <?php if ($_POST['estado'] == 'N')
-                            echo "selected" ?>>NO</option>
-                        </select>
-                    </td>
-                </tr>
-            </table>
-            <input type="hidden" name="oculto" id="oculto" value="1">
-            <input type="hidden" name="idcomp" id="idcomp" value="<?php echo $_POST['idcomp'] ?>">
+                                                echo "selected" ?>>SI</option>
+                        <option value="N" <?php if ($_POST['estado'] == 'N')
+                                                echo "selected" ?>>NO</option>
+                    </select>
+                </td>
+            </tr>
+        </table>
+        <input type="hidden" name="oculto" id="oculto" value="1">
+        <input type="hidden" name="idcomp" id="idcomp" value="<?php echo $_POST['idcomp'] ?>">
         <?php
         if ($_POST['oculto'] == "2") {
             $sqlr = "UPDATE centrocosto SET nombre = '" . $_POST['nombre'] . "', estado = '" . $_POST['estado'] . "', entidad = '" . $_POST['tipo'] . "', cuenta_patrimonio = '" . $_POST['cuenta'] . "' WHERE id_cc = '" . $_POST['idcomp'] . "'";
@@ -287,9 +303,20 @@ $filtro = "'" . $_GET['filtro'] . "'";
             }
         }
         ?>
-        <script type="text/javascript">$('#nombre').alphanum({ allow: '' });</script>
+        <script type="text/javascript">
+            $('#nombre').alphanum({
+                allow: ''
+            });
+        </script>
         <script
-            type="text/javascript">$('#codigo').numeric({ allowThouSep: false, allowDecSep: false, allowMinus: false, maxDigits: 2 });</script>
+            type="text/javascript">
+            $('#codigo').numeric({
+                allowThouSep: false,
+                allowDecSep: false,
+                allowMinus: false,
+                maxDigits: 2
+            });
+        </script>
     </form>
     <div id="bgventanamodal2">
         <div id="ventanamodal2">

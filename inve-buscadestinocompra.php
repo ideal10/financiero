@@ -20,11 +20,11 @@ date_default_timezone_set("America/Bogota");
     <meta name="viewport" content="user-scalable=no">
     <title>:: IDEAL 10 - Parametrización</title>
     <link href="favicon.ico" rel="shortcut icon" />
-    <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
-    <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
-    <link href="css/style.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
+    <link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
+    <link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
+    <link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/tabs.css" rel="stylesheet" type="text/css" />
-    <script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
+    <script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
     <script type="text/javascript" src="jquery-1.11.0.min.js"></script>
     <script>
         function verUltimaPos(idcta, filas, filtro) {
@@ -32,8 +32,12 @@ date_default_timezone_set("America/Bogota");
             var altura = $('#divdet').height();
             var numpag = $('#nummul').val();
             var limreg = $('#numres').val();
-            if ((numpag <= 0) || (numpag == "")) { numpag = 0; }
-            if ((limreg == 0) || (limreg == "")) { limreg = 10; }
+            if ((numpag <= 0) || (numpag == "")) {
+                numpag = 0;
+            }
+            if ((limreg == 0) || (limreg == "")) {
+                limreg = 10;
+            }
             numpag++;
             location.href = "inve-editadestinocompra.php?is=" + idcta + "&scrtop=" + scrtop + "&totreg=" + filas + "&altura=" + altura + "&numpag=" + numpag + "&limreg=" + limreg + "&filtro=" + filtro;
         }
@@ -44,8 +48,12 @@ date_default_timezone_set("America/Bogota");
             var numpag = $('#nummul').val();
             var limreg = $('#numres').val();
             let tab = document.form2.tabgroup1.value;
-            if ((numpag <= 0) || (numpag == "")) { numpag = 0; }
-            if ((limreg == 0) || (limreg == "")) { limreg = 10; }
+            if ((numpag <= 0) || (numpag == "")) {
+                numpag = 0;
+            }
+            if ((limreg == 0) || (limreg == "")) {
+                limreg = 10;
+            }
             numpag++;
             location.href = "inve-editadestinocompraAlm.php?is=" + idcta + "&scrtop=" + scrtop + "&totreg=" + filas + "&altura=" + altura + "&numpag=" + numpag + "&limreg=" + limreg + "&filtro=" + filtro + "&tab=" + tab;
         }
@@ -62,33 +70,53 @@ date_default_timezone_set("America/Bogota");
 
         function cambioswitch(id, valor) {
             document.getElementById('idestado').value = id;
-            if (valor == 1) { despliegamodalm('visible', '4', 'Desea activar este Tipo de Movimiento', '1'); }
-            else { despliegamodalm('visible', '4', 'Desea Desactivar este Tipo de Movimiento', '2'); }
+            if (valor == 1) {
+                despliegamodalm('visible', '4', 'Desea activar este Tipo de Movimiento', '1');
+            } else {
+                despliegamodalm('visible', '4', 'Desea Desactivar este Tipo de Movimiento', '2');
+            }
         }
+
         function despliegamodalm(_valor, _tip, mensa, pregunta) {
             document.getElementById("bgventanamodalm").style.visibility = _valor;
-            if (_valor == "hidden") { document.getElementById('ventanam').src = ""; }
-            else {
+            if (_valor == "hidden") {
+                document.getElementById('ventanam').src = "";
+            } else {
                 switch (_tip) {
-                    case "1": document.getElementById('ventanam').src = "ventana-mensaje1.php?titulos=" + mensa; break;
-                    case "2": document.getElementById('ventanam').src = "ventana-mensaje3.php?titulos=" + mensa; break;
-                    case "3": document.getElementById('ventanam').src = "ventana-mensaje2.php?titulos=" + mensa; break;
-                    case "4": document.getElementById('ventanam').src = "ventana-consulta2.php?titulos=" + mensa + "&idresp=" + pregunta;
+                    case "1":
+                        document.getElementById('ventanam').src = "ventana-mensaje1.php?titulos=" + mensa;
+                        break;
+                    case "2":
+                        document.getElementById('ventanam').src = "ventana-mensaje3.php?titulos=" + mensa;
+                        break;
+                    case "3":
+                        document.getElementById('ventanam').src = "ventana-mensaje2.php?titulos=" + mensa;
+                        break;
+                    case "4":
+                        document.getElementById('ventanam').src = "ventana-consulta2.php?titulos=" + mensa + "&idresp=" + pregunta;
                         break;
                 }
             }
         }
+
         function respuestaconsulta(estado, pregunta) {
             if (estado == "S") {
                 switch (pregunta) {
-                    case "1": document.form2.cambioestado.value = "1"; break;
-                    case "2": document.form2.cambioestado.value = "0"; break;
+                    case "1":
+                        document.form2.cambioestado.value = "1";
+                        break;
+                    case "2":
+                        document.form2.cambioestado.value = "0";
+                        break;
                 }
-            }
-            else {
+            } else {
                 switch (pregunta) {
-                    case "1": document.form2.nocambioestado.value = "1"; break;
-                    case "2": document.form2.nocambioestado.value = "0"; break;
+                    case "1":
+                        document.form2.nocambioestado.value = "1";
+                        break;
+                    case "2":
+                        document.form2.nocambioestado.value = "0";
+                        break;
                 }
             }
             document.form2.submit();
@@ -111,11 +139,13 @@ date_default_timezone_set("America/Bogota");
 </head>
 
 <body>
-    <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+
     <span id="todastablas2"></span>
     <table>
         <tr>
-            <script>barra_imagenes("para");</script><?php cuadro_titulos(); ?>
+            <script>
+                barra_imagenes("para");
+            </script><?php cuadro_titulos(); ?>
         </tr>
         <tr><?php menu_desplegable("para"); ?></tr>
     </table>
@@ -185,7 +215,6 @@ date_default_timezone_set("America/Bogota");
             } else {
                 $_POST['tabgroup1'] = 1;
             }
-
         }
         if ($_POST['cambioestado'] != "") {
             if ($_POST['cambioestado'] == "1") {

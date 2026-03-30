@@ -53,7 +53,10 @@
 	function conectar_v7(){
 		$datin = datosiniciales();
 		$conexion = mysqli_connect($datin[1], $datin[2], $datin[3], $datin[0]);
-		if (!$conexion) {die("no se puede conectar: " . mysqli_connect_error());}
+		if (!$conexion) {
+			die("no se puede conectar: " . mysqli_connect_error());
+		}
+		@mysqli_set_charset($conexion, "utf8");
 		return $conexion;
 	}
 

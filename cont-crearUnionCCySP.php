@@ -26,9 +26,9 @@ date_default_timezone_set("America/Bogota");
     <link href="css/css3n.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/css4.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/cssSP.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
-    <link href="css/style.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
-    <script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
-    <script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
+    <link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
+    <script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
+    <script type="text/javascript" src="css/calendario.js?<?php echo filemtime('css/calendario.js'); ?>"></script>
     <script type="text/javascript" src="css/sweetalert.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
     <script type="text/javascript" src="css/sweetalert.min.js"></script>
     <script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
@@ -41,8 +41,7 @@ date_default_timezone_set("America/Bogota");
 
             if (_table == '') {
                 document.getElementById('ventana2').src = '';
-            }
-            else if (_table == '') {
+            } else if (_table == '') {
                 document.getElementById('ventana2').src = '';
             }
         }
@@ -52,8 +51,7 @@ date_default_timezone_set("America/Bogota");
 
             if (_valor == "hidden") {
                 document.getElementById('ventanam').src = "";
-            }
-            else {
+            } else {
                 switch (_tip) {
                     case "1":
                         document.getElementById('ventanam').src = "ventana-mensaje1.php?titulos=" + mensa;
@@ -112,12 +110,10 @@ date_default_timezone_set("America/Bogota");
                 if (codCC != '-1' && nomSP != '') {
                     document.form2.oculto.value = '4';
                     document.form2.submit();
-                }
-                else {
+                } else {
                     swal("Error", "NO HAS SELECCIONADO CENTRO DE COSTOS!", "error");
                 }
-            }
-            else {
+            } else {
                 swal("Error", "NO HAS SELECCIONADO SECCIÓN PRESUPUESTAL!", "error");
             }
         }
@@ -155,11 +151,13 @@ date_default_timezone_set("America/Bogota");
 </head>
 
 <body>
-    <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+
     <span id="todastablas2"></span>
     <table>
         <tr>
-            <script>barra_imagenes("para");</script><?php cuadro_titulos(); ?>
+            <script>
+                barra_imagenes("para");
+            </script><?php cuadro_titulos(); ?>
         </tr>
 
         <tr><?php menu_desplegable("para"); ?></tr>

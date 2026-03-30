@@ -26,18 +26,20 @@ date_default_timezone_set("America/Bogota");
     <link href="css/css2.css" rel="stylesheet" type="text/css" />
     <link href="css/css3.css" rel="stylesheet" type="text/css" />
     <link href="css/style.css" rel="stylesheet" type="text/css" />
-    <script type="text/javascript" src="css/programas.js"></script>
+    <script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
 
 </head>
 <style>
 </style>
 
 <body>
-    <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+
     <span id="todastablas2"></span>
     <table>
         <tr>
-            <script>barra_imagenes("ccpet");</script><?php cuadro_titulos(); ?>
+            <script>
+                barra_imagenes("ccpet");
+            </script><?php cuadro_titulos(); ?>
         </tr>
         <tr><?php menu_desplegable("ccpet"); ?></tr>
     </table>
@@ -73,7 +75,7 @@ date_default_timezone_set("America/Bogota");
                         <li onClick="location.href='ccp-cdpbasico.php'" style="cursor:pointer">CDP B&aacute;sico</li>
                         <li onClick="location.href='ccp-solicitudcdp.php'" style="cursor:pointer">Certificado de Disponibilidad Presupuestal</li>
                         <li onClick="location.href='ccp-cdpnomina2022.php'" style="cursor:pointer">CDP N&oacute;mina</li>
-                        <li onClick="location.href='<?=URL?>/presupuesto/procesos/cdp/nomina/crear'" style="cursor:pointer">CDP N&oacute;mina V2</li>
+                        <li onClick="location.href='<?= URL ?>/presupuesto/procesos/cdp/nomina/crear'" style="cursor:pointer">CDP N&oacute;mina V2</li>
                     </ol>
             </tr>
         </table>

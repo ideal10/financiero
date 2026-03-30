@@ -9,11 +9,11 @@ class Route
         return explode('.', $_SERVER['HTTP_HOST'])[0];
     }
 
-    private static function query_params($data) : string
+    private static function query_params($data): string
     {
         $parameters = '';
 
-        foreach($data as $key => $value) {
+        foreach ($data as $key => $value) {
             $parameters .= '&' . $key . '=' . urlencode($value);
         }
 
@@ -116,7 +116,7 @@ class Route
     </head>
     <body>
         <span class="cinta" style="display: none;"></span>
-        <iframe src="alertas.php" name="alertas" id="alertas" style="display:none"></iframe>
+        
         <table>
             <tr><script>barra_imagenes("$modulo");</script>
 EOF;

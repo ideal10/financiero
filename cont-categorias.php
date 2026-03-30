@@ -23,16 +23,20 @@ date_default_timezone_set("America/Bogota");
     <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css">
     <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css">
     <link href="css/style.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css">
-    <script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
-    <script type="text/javascript" src="JQuery/jquery-2.1.4.min.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
+    <script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
+    <script type="text/javascript" src="JQuery/jquery-2.1.4.min.js?<?php echo filemtime('JQuery/jquery-2.1.4.min.js'); ?>"></script>
     <script type="text/javascript" src="JQuery/alphanum/jquery.alphanum.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
     <script>
         function guardar() {
             var validacion01 = document.getElementById('codigo').value;
             var validacion02 = document.getElementById('nombre').value;
-            if ((validacion01.trim() != '') && (validacion02.trim() != '')) { despliegamodalm('visible', '4', 'Esta Seguro de Guardar', '1'); }
-            else { despliegamodalm('visible', '2', 'Falta informacion para Crear el Centro Costo'); }
+            if ((validacion01.trim() != '') && (validacion02.trim() != '')) {
+                despliegamodalm('visible', '4', 'Esta Seguro de Guardar', '1');
+            } else {
+                despliegamodalm('visible', '2', 'Falta informacion para Crear el Centro Costo');
+            }
         }
+
         function despliegamodalm(_valor, _tip, mensa, pregunta) {
             document.getElementById("bgventanamodalm").style.visibility = _valor;
             if (_valor == "hidden") {
@@ -42,21 +46,28 @@ date_default_timezone_set("America/Bogota");
                     document.getElementById('codigo').focus();
                     document.getElementById('codigo').select();
                 }
-            }
-            else {
+            } else {
                 switch (_tip) {
                     case "1":
-                        document.getElementById('ventanam').src = "ventana-mensaje1.php?titulos=" + mensa; break;
+                        document.getElementById('ventanam').src = "ventana-mensaje1.php?titulos=" + mensa;
+                        break;
                     case "2":
-                        document.getElementById('ventanam').src = "ventana-mensaje3.php?titulos=" + mensa; break;
+                        document.getElementById('ventanam').src = "ventana-mensaje3.php?titulos=" + mensa;
+                        break;
                     case "3":
-                        document.getElementById('ventanam').src = "ventana-mensaje2.php?titulos=" + mensa; break;
+                        document.getElementById('ventanam').src = "ventana-mensaje2.php?titulos=" + mensa;
+                        break;
                     case "4":
-                        document.getElementById('ventanam').src = "ventana-consulta1.php?titulos=" + mensa + "&idresp=" + pregunta; break;
+                        document.getElementById('ventanam').src = "ventana-consulta1.php?titulos=" + mensa + "&idresp=" + pregunta;
+                        break;
                 }
             }
         }
-        function funcionmensaje() { document.location.href = "cont-categorias.php"; }
+
+        function funcionmensaje() {
+            document.location.href = "cont-categorias.php";
+        }
+
         function respuestaconsulta(pregunta) {
             switch (pregunta) {
                 case "1":
@@ -65,16 +76,22 @@ date_default_timezone_set("America/Bogota");
                     break;
             }
         }
-        function valcodigo() { document.form2.oculto.value = "8"; document.form2.submit(); }
+
+        function valcodigo() {
+            document.form2.oculto.value = "8";
+            document.form2.submit();
+        }
     </script>
 </head>
 
 <body>
-    <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+
     <span id="todastablas2"></span>
     <table>
         <tr>
-            <script>barra_imagenes("para");</script><?php cuadro_titulos(); ?>
+            <script>
+                barra_imagenes("para");
+            </script><?php cuadro_titulos(); ?>
         </tr>
         <tr><?php menu_desplegable("para"); ?></tr>
     </table>
@@ -164,11 +181,11 @@ date_default_timezone_set("America/Bogota");
                 <td>
                     <select name="estado" id="estado" style="width:50%;">
                         <option value="S" <?php if ($_POST['estado'] == "S") {
-                            echo "selected";
-                        } ?>>SI</option>
+                                                echo "selected";
+                                            } ?>>SI</option>
                         <option value="N" <?php if ($_POST['estado'] == "N") {
-                            echo "selected";
-                        } ?>>NO</option>
+                                                echo "selected";
+                                            } ?>>NO</option>
                     </select>
                 </td>
             </tr>
@@ -187,9 +204,20 @@ date_default_timezone_set("America/Bogota");
             }
         }
         ?>
-        <script type="text/javascript">$('#nombre').alphanum({ allow: '' });</script>
+        <script type="text/javascript">
+            $('#nombre').alphanum({
+                allow: ''
+            });
+        </script>
         <script
-            type="text/javascript">$('#codigo').numeric({ allowThouSep: false, allowDecSep: false, allowMinus: false, maxDigits: 2 });</script>
+            type="text/javascript">
+            $('#codigo').numeric({
+                allowThouSep: false,
+                allowDecSep: false,
+                allowMinus: false,
+                maxDigits: 2
+            });
+        </script>
     </form>
 </body>
 

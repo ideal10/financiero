@@ -20,8 +20,8 @@ if (!checkPermisoLegacy("w", "teso-pagoterceros")) {
 	<link href="favicon.ico" rel="shortcut icon" />
 	<link href="css/css2.css" rel="stylesheet" type="text/css" />
 	<link href="css/css3.css" rel="stylesheet" type="text/css" />
-	<script type="text/javascript" src="css/programas.js"></script>
-	<script type="text/javascript" src="css/calendario.js"></script>
+	<script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
+	<script type="text/javascript" src="css/calendario.js?<?php echo filemtime('css/calendario.js'); ?>"></script>
 	<script>
 		function validar() {
 			document.form2.submit();
@@ -173,7 +173,7 @@ if (!checkPermisoLegacy("w", "teso-pagoterceros")) {
 </head>
 
 <body>
-	<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+
 	<span id="todastablas2"></span>
 	<table>
 		<tr>

@@ -121,6 +121,11 @@ const app = {
         },
 
         generar: async function(){
+            if(this.intPdt == ""){
+                Swal.fire("Atención!","debe seleccionar el plan de desarrollo territorial.","warning");
+                return false;
+            }
+
             let arrSectoresOpciones = this.selectSectores.map(function(e){return `'${e.split("-")[0]}'`})
             let arrProgramasOpciones = this.selectProgramas.map(function(e){return `'${e.split("-")[0]}'`})
             let arrProductosOpciones = this.selectProductos.map(function(e){return `'${e.split("-")[0]}'`})
@@ -139,8 +144,10 @@ const app = {
 
             const formData = new FormData();
             formData.append("data",JSON.stringify(obj));
+            this.isLoading = true;
             const response = await fetch(base_url+"/Planeacion/Reportes/SeguimientoPdt/generar",{method:"POST",body:formData});
             const objData = await response.json();
+            this.isLoading = false;
             this.arrDetalle = objData;
         },
 
@@ -171,7 +178,49 @@ const app = {
             }else if(tipo=="indicadores"){
                 this.selectMetas=[];
             }
-        }
+        },
+
+        exportData:function(){
+            if(this.intPdt == ""){
+                Swal.fire("Atención!","debe seleccionar el plan de desarrollo territorial.","warning");
+                return false;
+            }
+
+            let arrSectoresOpciones = this.selectSectores.map(function(e){return `'${e.split("-")[0]}'`})
+            let arrProgramasOpciones = this.selectProgramas.map(function(e){return `'${e.split("-")[0]}'`})
+            let arrProductosOpciones = this.selectProductos.map(function(e){return `'${e.split("-")[0]}'`})
+            let arrIndicadoresOpciones = this.selectIndicadores.map(function(e){return `'${e.split("-")[0]}'`})
+            let arrMetasOpciones = this.selectMetas.map(function(e){return `'${e.split("-")[0]}'`})
+
+            const obj = {
+                "pdt":this.intPdt,
+                "vigencia":this.intVigencia,
+                "sectores":arrSectoresOpciones,
+                "programas":arrProgramasOpciones,
+                "productos":arrProductosOpciones,
+                "indicadores":arrIndicadoresOpciones,
+                "metas":arrMetasOpciones,
+                "vigencias":this.arrVigencias,
+            }
+
+            const form = document.createElement("form");
+            form.method ="post";
+            form.target="_blank";
+            form.action = base_url+"/Planeacion/Reportes/SeguimientoPdt/excel";
+            function addField(name,value){
+                const input = document.createElement("input");
+                input.type="hidden";
+                input.name=name;
+                input.value = value;
+                form.appendChild(input);
+            }
+
+            addField("data",JSON.stringify(obj));
+
+            document.body.appendChild(form);
+            form.submit();
+            document.body.removeChild(form);
+        },
     },
     computed:{
         vigenciasSeleccionadas:function(){

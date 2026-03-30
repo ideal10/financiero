@@ -19,12 +19,12 @@ ini_set('max_execution_time', 7200);
     <meta http-equiv="Content-Type" content="text/html" charset="utf8" />
     <meta http-equiv="X-UA-Compatible" content="IE=9" />
     <title>:: IDEAL 10 - Contabilidad</title>
-    <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
-    <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
+    <link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
+    <link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/css4.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
-    <link href="css/style.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
-    <script type="text/javascript" src="css/programas.js"></script>
-    <script type="text/javascript" src="css/calendario.js"></script>
+    <link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
+    <script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
+    <script type="text/javascript" src="css/calendario.js?<?php echo filemtime('css/calendario.js'); ?>"></script>
     <script>
         function guardar() {
             if (document.form2.idliq.value != '') {
@@ -32,24 +32,29 @@ ini_set('max_execution_time', 7200);
                     document.form2.oculto.value = 2;
                     document.form2.submit();
                 }
+            } else {
+                alert('Faltan datos para completar el registro');
             }
-            else { alert('Faltan datos para completar el registro'); }
         }
+
         function validar(formulario) {
             document.form2.action = "cont-liquidarnomina-reflejarccpet.php";
             document.form2.submit();
         }
+
         function marcar(indice, posicion) {
             vvigencias = document.getElementsByName('empleados[]');
             vtabla = document.getElementById('fila' + indice);
             clase = vtabla.className;
-            if (vvigencias.item(posicion).checked) { vtabla.style.backgroundColor = '#3399bb'; }
-            else {
+            if (vvigencias.item(posicion).checked) {
+                vtabla.style.backgroundColor = '#3399bb';
+            } else {
                 e = vvigencias.item(posicion).value;
                 document.getElementById('fila' + e).style.backgroundColor = '#ffffff';
             }
             sumarconc();
         }
+
         function excell() {
             document.form2.action = "hum-liquidarnominaexcel.php";
             document.form2.target = "_BLANK";
@@ -57,6 +62,7 @@ ini_set('max_execution_time', 7200);
             document.form2.action = "";
             document.form2.target = "";
         }
+
         function pdf() {
             document.form2.action = "pdfplanillapago.php";
             document.form2.target = "_BLANK";
@@ -69,11 +75,13 @@ ini_set('max_execution_time', 7200);
 </head>
 
 <body>
-    <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+
     <span id="todastablas2"></span>
     <table>
         <tr>
-            <script>barra_imagenes("cont");</script><?php cuadro_titulos(); ?>
+            <script>
+                barra_imagenes("cont");
+            </script><?php cuadro_titulos(); ?>
         </tr>
         <tr><?php menu_desplegable("cont"); ?></tr>
     </table>
@@ -205,52 +213,52 @@ ini_set('max_execution_time', 7200);
                 <td>
                     <select name="causacion" id="causacion" onKeyUp="return tabular(event,this)" style="width: 100%;">
                         <option value="1" <?php if ($_POST['causacion'] == '1')
-                            echo "selected" ?>>Si</option>
-                            <option value="2" <?php if ($_POST['causacion'] == '2')
-                            echo "selected" ?>>No</option>
-                        </select>
-                    </td>
-                    <?php
-                        if (!$_POST['oculto']) {
-                            $_POST['diast'] = array();
-                            $_POST['devengado'] = array();
-                            $_POST['empleados'] = array();
-                        }
-                        $sqlr = "SELECT balimentacion,btransporte,bfsol,alimentacion,transporte,salario,cajas,icbf,sena,esap,iti FROM admfiscales WHERE vigencia = '" . $_POST['vigenomi'] . "'";
-                        $resp = mysqli_query($linkbd, $sqlr);
-                        while ($row = mysqli_fetch_row($resp)) {
-                            $_POST['balim'] = $row[0];
-                            $_POST['btrans'] = $row[1];
-                            $_POST['bfsol'] = $row[2];
-                            $_POST['alim'] = $row[3];
-                            $_POST['transp'] = $row[4];
-                            $_POST['salmin'] = $row[5];
-                            $_POST['cajacomp'] = $row[6];
-                            $_POST['icbf'] = $row[7];
-                            $_POST['sena'] = $row[8];
-                            $_POST['esap'] = $row[9];
-                            $_POST['iti'] = $row[10];
-                        }
-                        $sqlr = "SELECT sueldo,cajacompensacion,icbf,sena,iti,esap,arp,salud_empleador,salud_empleado,pension_empleador,pension_empleado, sub_alimentacion,aux_transporte,prima_navidad FROM humparametrosliquida";
-                        $resp = mysqli_query($linkbd, $sqlr);
-                        while ($row = mysqli_fetch_row($resp)) {
-                            $_POST['psalmin'] = $row[0];
-                            $_POST['pcajacomp'] = $row[1];
-                            $_POST['picbf'] = $row[2];
-                            $_POST['psena'] = $row[3];
-                            $_POST['piti'] = $row[4];
-                            $_POST['pesap'] = $row[5];
-                            $_POST['parp'] = $row[6];
-                            $_POST['psalud_empleador'] = $row[7];
-                            $_POST['psalud_empleado'] = $row[8];
-                            $_POST['ppension_empleador'] = $row[9];
-                            $_POST['ppension_empleado'] = $row[10];
-                            $_POST['palim'] = $row[11];
-                            $_POST['ptransp'] = $row[12];
-                            $_POST['pbfsol'] = $_POST['ppension_empleado'];
-                            $_POST['tprimanav'] = $row[13];
-                        }
-                        ?>
+                                                echo "selected" ?>>Si</option>
+                        <option value="2" <?php if ($_POST['causacion'] == '2')
+                                                echo "selected" ?>>No</option>
+                    </select>
+                </td>
+                <?php
+                if (!$_POST['oculto']) {
+                    $_POST['diast'] = array();
+                    $_POST['devengado'] = array();
+                    $_POST['empleados'] = array();
+                }
+                $sqlr = "SELECT balimentacion,btransporte,bfsol,alimentacion,transporte,salario,cajas,icbf,sena,esap,iti FROM admfiscales WHERE vigencia = '" . $_POST['vigenomi'] . "'";
+                $resp = mysqli_query($linkbd, $sqlr);
+                while ($row = mysqli_fetch_row($resp)) {
+                    $_POST['balim'] = $row[0];
+                    $_POST['btrans'] = $row[1];
+                    $_POST['bfsol'] = $row[2];
+                    $_POST['alim'] = $row[3];
+                    $_POST['transp'] = $row[4];
+                    $_POST['salmin'] = $row[5];
+                    $_POST['cajacomp'] = $row[6];
+                    $_POST['icbf'] = $row[7];
+                    $_POST['sena'] = $row[8];
+                    $_POST['esap'] = $row[9];
+                    $_POST['iti'] = $row[10];
+                }
+                $sqlr = "SELECT sueldo,cajacompensacion,icbf,sena,iti,esap,arp,salud_empleador,salud_empleado,pension_empleador,pension_empleado, sub_alimentacion,aux_transporte,prima_navidad FROM humparametrosliquida";
+                $resp = mysqli_query($linkbd, $sqlr);
+                while ($row = mysqli_fetch_row($resp)) {
+                    $_POST['psalmin'] = $row[0];
+                    $_POST['pcajacomp'] = $row[1];
+                    $_POST['picbf'] = $row[2];
+                    $_POST['psena'] = $row[3];
+                    $_POST['piti'] = $row[4];
+                    $_POST['pesap'] = $row[5];
+                    $_POST['parp'] = $row[6];
+                    $_POST['psalud_empleador'] = $row[7];
+                    $_POST['psalud_empleado'] = $row[8];
+                    $_POST['ppension_empleador'] = $row[9];
+                    $_POST['ppension_empleado'] = $row[10];
+                    $_POST['palim'] = $row[11];
+                    $_POST['ptransp'] = $row[12];
+                    $_POST['pbfsol'] = $_POST['ppension_empleado'];
+                    $_POST['tprimanav'] = $row[13];
+                }
+                ?>
                 <input type="hidden" id="cajacomp" name="cajacomp" value="<?php echo @$_POST['cajacomp'] ?>" />
                 <input type="hidden" id="icbf" name="icbf" value="<?php echo @$_POST['icbf'] ?>" />
                 <input type="hidden" id="sena" name="sena" value="<?php echo @$_POST['sena'] ?>" />
@@ -288,8 +296,8 @@ ini_set('max_execution_time', 7200);
                 <td>
                     <select name="cc" onChange="validar()" onKeyUp="return tabular(event,this)" style="width: 100%;">
                         <option value='' <?php if ($_POST['cc'] == '')
-                            echo "SELECTED" ?>>Todos</option>
-                            <?php
+                                                echo "SELECTED" ?>>Todos</option>
+                        <?php
                         $sqlr = "SELECT * FROM centrocosto WHERE estado='S'";
                         $res = mysqli_query($linkbd, $sqlr);
                         while ($row = mysqli_fetch_row($res)) {
@@ -358,7 +366,7 @@ ini_set('max_execution_time', 7200);
             while ($row = mysqli_fetch_row($resp)) {
                 $ccosto = $row[18];
                 $empleado = buscatercero($row[0]);
-                if ($row[1] != 0)//tipo de pago (Salarios, Subsidios, primas .....)
+                if ($row[1] != 0) //tipo de pago (Salarios, Subsidios, primas .....)
                 {
                     $ctaconcepto = $ctacont = '';
                     //Cuenta debito salario empleado
@@ -429,7 +437,7 @@ ini_set('max_execution_time', 7200);
                     $iter2 = $aux;
                     $con += 1;
                 }
-                if ($row[4] != 0)//Salud Empleado
+                if ($row[4] != 0) //Salud Empleado
                 {
                     $ctaconcepto = $ctacont = '';
                     //Cuenta debito salud empleado
@@ -501,7 +509,7 @@ ini_set('max_execution_time', 7200);
                     $iter2 = $aux;
                     $con += 1;
                 }
-                if ($row[6] != 0)//Pension Empleado
+                if ($row[6] != 0) //Pension Empleado
                 {
                     $ctaconcepto = $ctacont = '';
                     //Cuenta debito pension empleado
@@ -573,7 +581,7 @@ ini_set('max_execution_time', 7200);
                     $iter2 = $aux;
                     $con += 1;
                 }
-                if ($row[8] != 0)//Fondo Solidaridad
+                if ($row[8] != 0) //Fondo Solidaridad
                 {
                     $ctaconcepto = $ctacont = '';
                     //Cuenta debito fondo solidaridad
@@ -645,7 +653,7 @@ ini_set('max_execution_time', 7200);
                     $iter2 = $aux;
                     $con += 1;
                 }
-                if ($row[9] != 0)//Otras Deducciones
+                if ($row[9] != 0) //Otras Deducciones
                 {
                     $ctaconcepto = $ctacont = '';
                     //$sqlrd1="SELECT T1.valor,T2.id_retencion,T2.tipopago FROM humnominaretenemp AS T1 INNER JOIN humretenempleados AS T2 ON T1.id=T2.id WHERE T1.id_nom='".$_POST['idliq']."' AND T1.cedulanit='$row[0]' AND T1.tipo_des='DS' AND T2.tipopago='".$row[19]."' AND T2.idfuncionario='".$row[21]."'";
@@ -733,7 +741,7 @@ ini_set('max_execution_time', 7200);
                         $con += 1;
                     }
                 }
-                if ($row[5] != 0)//Salud Empleador
+                if ($row[5] != 0) //Salud Empleador
                 {
                     $ctaconcepto = $ctacont = '';
                     $epsnit = buscadatofuncionario($row[0], 'NUMEPS');
@@ -805,7 +813,7 @@ ini_set('max_execution_time', 7200);
                     $iter2 = $aux;
                     $con += 1;
                 }
-                if ($row[7] != 0)//Pension Empleador
+                if ($row[7] != 0) //Pension Empleador
                 {
                     $ctaconcepto = $ctacont = '';
                     $epsnit = buscadatofuncionario($row[0], 'NUMAFP');
@@ -877,7 +885,7 @@ ini_set('max_execution_time', 7200);
                     $iter2 = $aux;
                     $con += 1;
                 }
-                if ($row[10] != 0)//ARL
+                if ($row[10] != 0) //ARL
                 {
                     $ctaconcepto = $ctacont = '';
                     $epsnit = buscadatofuncionario($row[0], 'NUMARL');
@@ -949,7 +957,7 @@ ini_set('max_execution_time', 7200);
                     $iter2 = $aux;
                     $con += 1;
                 }
-                if ($row[11] != 0)//COFREM
+                if ($row[11] != 0) //COFREM
                 {
                     $ctaconcepto = $ctacont = '';
                     $parafiscal = $_POST['pcajacomp'];
@@ -1023,7 +1031,7 @@ ini_set('max_execution_time', 7200);
                     $iter2 = $aux;
                     $con += 1;
                 }
-                if ($row[12] != 0)//SENA
+                if ($row[12] != 0) //SENA
                 {
                     $ctaconcepto = $ctacont = '';
                     $parafiscal = $_POST['psena'];
@@ -1096,7 +1104,7 @@ ini_set('max_execution_time', 7200);
                     $iter2 = $aux;
                     $con += 1;
                 }
-                if ($row[13] != 0)//ICBF
+                if ($row[13] != 0) //ICBF
                 {
                     $ctaconcepto = $ctacont = '';
                     $parafiscal = $_POST['picbf'];
@@ -1169,7 +1177,7 @@ ini_set('max_execution_time', 7200);
                     $iter2 = $aux;
                     $con += 1;
                 }
-                if ($row[14] != 0)//INSTITUTOS TEC
+                if ($row[14] != 0) //INSTITUTOS TEC
                 {
                     $ctaconcepto = $ctacont = '';
                     $parafiscal = $_POST['piti'];
@@ -1242,7 +1250,7 @@ ini_set('max_execution_time', 7200);
                     $iter2 = $aux;
                     $con += 1;
                 }
-                if ($row[15] != 0)//ESAP
+                if ($row[15] != 0) //ESAP
                 {
                     $ctaconcepto = $ctacont = '';
                     $parafiscal = $_POST['pesap'];
@@ -1315,7 +1323,7 @@ ini_set('max_execution_time', 7200);
                     $iter2 = $aux;
                     $con += 1;
                 }
-                if ($row[20] != 0)//Retenciones
+                if ($row[20] != 0) //Retenciones
                 {
                     $ctaconcepto = $ctacont = '';
                     $sqlrd1 = "SELECT T1.valor,T2.tiporetencion FROM humnominaretenemp T1, hum_retencionesfun T2 WHERE T1.id_nom='" . $_POST['idliq'] . "' AND T1.cedulanit='$row[0]' AND T1.id=T2.id AND T1.tipo_des='RE'";

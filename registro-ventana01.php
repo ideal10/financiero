@@ -1,80 +1,84 @@
 <?php
-	header("Cache-control: no-cache, no-store, must-revalidate");
-	header("Content-Type: text/html;charset=utf8");
-	require "comun.inc";
-	require"funciones.inc";
-	require "validaciones.inc";
-	session_start();
-	$linkbd = conectar_v7();
-	$linkbd -> set_charset("utf8");
-	date_default_timezone_set("America/Bogota");
+header("Cache-control: no-cache, no-store, must-revalidate");
+header("Content-Type: text/html;charset=utf8");
+require "comun.inc";
+require "funciones.inc";
+require "validaciones.inc";
+session_start();
+$linkbd = conectar_v7();
+$linkbd->set_charset("utf8");
+date_default_timezone_set("America/Bogota");
 ?>
-<!DOCTYPE >
+<!DOCTYPE>
 <html lang="es">
-	<head>
-		<meta charset="utf-8">
-		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
-		<meta name="viewport" content="user-scalable=no">
-		<title>:: Spid</title>
-		<link href="favicon.ico" rel="shortcut icon"/>
-		<link href="css/css2.css" rel="stylesheet" type="text/css" />
-		<link href="css/css3.css" rel="stylesheet" type="text/css" />
-		<script type="text/javascript" src="css/programas.js"></script>
-		<script type="text/javascript" src="css/calendario.js"></script>
-		<script> 
-			function ponprefijo(idrp,idcdp,det,valor,saldo,tercero,vigencia)
-			{ 
-				parent.document.form2.rp.value =idrp  ;
-				parent.document.form2.cdp.value =idcdp ;
-				parent.document.form2.detallecdp.value =det ;	
-				parent.document.form2.valorrp.value =valor ;	
-				parent.document.form2.saldorp.value =saldo ;
-				parent.document.form2.valor.value =saldo ;	
-				parent.document.form2.tercero.value =tercero ;	
-				parent.document.form2.vigencia.value =vigencia ;
-				parent.document.form2.rp.focus();	
-				parent.document.form2.cc.focus();	
-				parent.despliegamodal2("hidden");
-			} 
-		</script> 
-		<?php titlepag();?>
-	</head>
-	<body >
-		<form name="form2" action="" method="post">
-			<?php 
-				if ($_POST['oculto']=='')
-				{
-					$_POST['vigencia']=$_GET['vigencia'];
-					$_POST['numpos']=0;$_POST['numres']=10;$_POST['nummul']=0;
-				}
-			?>
-			<table  class="inicio" style="width:99.4%;">
-			
-				<tr>
-					<td class="titulos" colspan="4">:: Buscar Registro</td>
-					<td class="cerrar"><a onClick="parent.despliegamodal2('hidden');">&nbsp;Cerrar</a></td>
-				</tr>
-				<tr>
-					<td class="saludo1" style="width:3.5cm;">:: Numero Registro:</td>
-					<td>
-						<input type="search" name="numero"  value="<?php echo $_POST['numero'];?>" />
-						<input type="button" name="bboton" onClick="limbusquedas();" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;"/>
-					</td>
-				</tr>
-			</table> 
-			<input type="hidden" name="vigencia" value="<?php echo $_POST['vigencia']?>"/>
-			<input type="hidden" name="oculto" id="oculto"  value="1">
-			<input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres'];?>"/>
-			<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos'];?>"/>
-			<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul'];?>"/>
-			<div class="subpantalla" style="height:84.5%; width:99%; overflow-x:hidden;">
-				<?php
-					$crit1="";
-					$crit2="";
-					if ($_POST['numero']!=""){$crit1=" and (pptorp.consvigencia like '%$_POST[numero]%') ";}
-					$crit2=" and  pptorp.vigencia=$_POST[vigencia] and  pptocdp.vigencia=$_POST[vigencia]";
-					$fecha = $_POST['vigencia'].'-12-31';
-					$sqlr = "select distinct(p1.vigencia) vigencia ,p1.consvigencia,p1.detalle ,p1.estado,cd1.consvigencia,p1.valor,p1.saldo, p1.tercero 
+
+<head>
+	<meta charset="utf-8">
+	<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
+	<meta name="viewport" content="user-scalable=no">
+	<title>:: Spid</title>
+	<link href="favicon.ico" rel="shortcut icon" />
+	<link href="css/css2.css" rel="stylesheet" type="text/css" />
+	<link href="css/css3.css" rel="stylesheet" type="text/css" />
+	<script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
+	<script type="text/javascript" src="css/calendario.js?<?php echo filemtime('css/calendario.js'); ?>"></script>
+	<script>
+		function ponprefijo(idrp, idcdp, det, valor, saldo, tercero, vigencia) {
+			parent.document.form2.rp.value = idrp;
+			parent.document.form2.cdp.value = idcdp;
+			parent.document.form2.detallecdp.value = det;
+			parent.document.form2.valorrp.value = valor;
+			parent.document.form2.saldorp.value = saldo;
+			parent.document.form2.valor.value = saldo;
+			parent.document.form2.tercero.value = tercero;
+			parent.document.form2.vigencia.value = vigencia;
+			parent.document.form2.rp.focus();
+			parent.document.form2.cc.focus();
+			parent.despliegamodal2("hidden");
+		}
+	</script>
+	<?php titlepag(); ?>
+</head>
+
+<body>
+	<form name="form2" action="" method="post">
+		<?php
+		if ($_POST['oculto'] == '') {
+			$_POST['vigencia'] = $_GET['vigencia'];
+			$_POST['numpos'] = 0;
+			$_POST['numres'] = 10;
+			$_POST['nummul'] = 0;
+		}
+		?>
+		<table class="inicio" style="width:99.4%;">
+
+			<tr>
+				<td class="titulos" colspan="4">:: Buscar Registro</td>
+				<td class="cerrar"><a onClick="parent.despliegamodal2('hidden');">&nbsp;Cerrar</a></td>
+			</tr>
+			<tr>
+				<td class="saludo1" style="width:3.5cm;">:: Numero Registro:</td>
+				<td>
+					<input type="search" name="numero" value="<?php echo $_POST['numero']; ?>" />
+					<input type="button" name="bboton" onClick="limbusquedas();" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" />
+				</td>
+			</tr>
+		</table>
+		<input type="hidden" name="vigencia" value="<?php echo $_POST['vigencia'] ?>" />
+		<input type="hidden" name="oculto" id="oculto" value="1">
+		<input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres']; ?>" />
+		<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos']; ?>" />
+		<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul']; ?>" />
+		<div class="subpantalla" style="height:84.5%; width:99%; overflow-x:hidden;">
+			<?php
+			$crit1 = "";
+			$crit2 = "";
+			if ($_POST['numero'] != "") {
+				$crit1 = " and (pptorp.consvigencia like '%$_POST[numero]%') ";
+			}
+			$crit2 = " and  pptorp.vigencia=$_POST[vigencia] and  pptocdp.vigencia=$_POST[vigencia]";
+			$fecha = $_POST['vigencia'] . '-12-31';
+			$sqlr = "select distinct(p1.vigencia) vigencia ,p1.consvigencia,p1.detalle ,p1.estado,cd1.consvigencia,p1.valor,p1.saldo, p1.tercero 
 					from pptorp p1, pptocdp cd1, pptorp_detalle pd1 
 					where p1.idcdp=cd1.consvigencia
 					and pd1.vigencia = p1.vigencia 
@@ -98,11 +102,11 @@
 					and fx_ppt_saldoregistro (p.consvigencia ,p.vigencia,pd.cuenta ,'$fecha')>0
 					and p2.vigenciarg like '%$_POST[vigencia]'";
 
-					//$sqlr="select pptorp.vigencia,pptorp.consvigencia,pptocdp.objeto,pptorp.estado,pptocdp.consvigencia,pptorp.valor,pptorp.saldo, pptorp.tercero from pptorp,pptocdp where pptorp.idcdp=pptocdp.consvigencia and pptocdp.tipo_mov='201' and pptorp.tipo_mov='201' $crit1 $crit2 order by pptorp.consvigencia asc $cond2 ";
-					//echo $sqlr;
-					$resp = mysqli_query($linkbd,$sqlr);
-					$con=1;
-					echo "
+			//$sqlr="select pptorp.vigencia,pptorp.consvigencia,pptocdp.objeto,pptorp.estado,pptocdp.consvigencia,pptorp.valor,pptorp.saldo, pptorp.tercero from pptorp,pptocdp where pptorp.idcdp=pptocdp.consvigencia and pptocdp.tipo_mov='201' and pptorp.tipo_mov='201' $crit1 $crit2 order by pptorp.consvigencia asc $cond2 ";
+			//echo $sqlr;
+			$resp = mysqli_query($linkbd, $sqlr);
+			$con = 1;
+			echo "
 					<table class='inicio' align='center' width='99%'>
 						
 						<tr>
@@ -110,32 +114,31 @@
 							<td class='titulos2' style='width:4%'>Vigencia</td>
 							<td class='titulos2' style='width:8%'>N° RP</td>
 							<td class='titulos2' colspan='2'>Detalle</td>
-						</tr>";	
-					$iter='saludo1a';
-					$iter2='saludo2'; 
-					while ($row =mysqli_fetch_row($resp)) 
-					{
-						$saldoRP=generaSaldoRP($row[1],$row[0]);
-						if($saldoRP!=0){
-								$detalle=$row[2];
-						$con2=$con+ $_POST['numpos'];
-						echo"
+						</tr>";
+			$iter = 'saludo1a';
+			$iter2 = 'saludo2';
+			while ($row = mysqli_fetch_row($resp)) {
+				$saldoRP = generaSaldoRP($row[1], $row[0]);
+				if ($saldoRP != 0) {
+					$detalle = $row[2];
+					$con2 = $con + $_POST['numpos'];
+					echo "
 						<tr class='$iter' onClick=\"javascript:ponprefijo('$row[1]','$row[4]','$detalle','$row[5]','$row[6]','$row[7]','$row[0]')\" style='text-transform:uppercase'>
 							<td>$con2</td>
 							<td>$row[0]</td>
 							<td>$row[1]</td>
 							<td colspan='2'>$row[2]</td>
 						</tr>";
-						$con+=1;
-						$aux=$iter;
-						$iter=$iter2;
-						$iter2=$aux;
-						}
-						
-					} 
-					echo"</table>";
-				?>
-			</div>
-		</form>
-	</body>
+					$con += 1;
+					$aux = $iter;
+					$iter = $iter2;
+					$iter2 = $aux;
+				}
+			}
+			echo "</table>";
+			?>
+		</div>
+	</form>
+</body>
+
 </html>
