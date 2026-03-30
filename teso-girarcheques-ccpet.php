@@ -1427,7 +1427,6 @@ if (!empty($arrNotificacion)) {
                             $resRetencion = mysqli_query($linkbd, $sqlrRetencion);
                             while ($rowRetencion = mysqli_fetch_row($resRetencion)) {
                                 $sqlr = "SELECT * FROM tesoretenciones, tesoretenciones_det,tesoretenciones_det_presu WHERE tesoretenciones.codigo=tesoretenciones_det.codigo AND tesoretenciones_det.codigo=tesoretenciones_det_presu.codigo AND tesoretenciones_det.codigo='" . $rowRetencion[8] . "'";
-                                $sqlr = "";
                                 $resdes = mysqli_query($linkbd, $sqlr);
                                 $valordescuento = 0;
                                 while ($rowdes = mysqli_fetch_assoc($resdes)) {
@@ -1519,7 +1518,7 @@ if (!empty($arrNotificacion)) {
 
                             create_auditoria("Crear", $_POST['egreso']);
 
-                            echo "<script>despliegamodalm('visible','1','Se ha almacenado el Egreso con Exito');</script>";
+                            //echo "<script>despliegamodalm('visible','1','Se ha almacenado el Egreso con Exito');</script>";
                         }
                     } else {
                         echo "<script>despliegamodalm('visible','2','No se puede almacenar, ya existe un egreso para esta orden');</script>";
