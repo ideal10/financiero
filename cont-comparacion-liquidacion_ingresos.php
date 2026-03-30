@@ -247,7 +247,7 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 							echo "SELECTED";
 							$grupoSeleccionado = 'grupo3';
 						}
-						echo ">4 - Reconocimiento ICA</option>";
+						echo ">3 - Reconocimiento ICA</option>";
 
 						echo "<option value='4'";
 						if ($_POST['tipoB'] == '4') {
@@ -511,8 +511,9 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 					for ($x = 0; $x < count($fechas); $x++) {
 
 						if (in_array($vtipocomps[$x], $configuraciones[$grupoSeleccionado]) || $grupoSeleccionado == 'grupo0') {
+							
+							if($vtipocomps[$x] == 5){}
 							$estilo_td = "class='saludo3'";
-
 							$idvalida = $ncomps[$x];
 							$idStyle = "id = '$vtipocomps[$x]_$idvalida'";
 							echo "
@@ -523,11 +524,9 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 										<td $estilo_td>" . $ccs[$x] . "</td>
 										<td $estilo_td>" . $nterceros[$x] . "</td>
 										<td $estilo_td>" . $detalles[$x] . "</td>";
-							/* <td $estilo_td>" . number_format($saldanteriores[$x], 2) . "</td> */
 							echo "
 										<td $estilo_td>" . number_format($debitos[$x], 2) . "</td>
 										<td $estilo_td>" . number_format($creditos[$x], 2) . "</td>";
-							/* <td $estilo_td>" . number_format($nuevosaldos[$x], 2) . "</td>"; */
 							switch ($vtipocomps[$x]) {
 								case 28: {
 										$vnominas = '';
