@@ -129,9 +129,12 @@
 			$arrLiquidacion = $this->arrData['liquidacion'];
 			$arrTercero = $this->arrData['tercero'];
 			$rp = $arrLiquidacion['detalle_rp'][0]['rp'];
-			$sql = "INSERT INTO humnomina_aprobado (id_nom,fecha,estado,tipo_mov,id_cdp,tercero,vigencia,id_solicitud,descripcion,id_rp)
-			VALUES (?,?,?,?,?,?,?,?,?,?)";
+			$id = $this->selectLastNomina();
+
+			$sql = "INSERT INTO humnomina_aprobado (id_aprob,id_nom,fecha,estado,tipo_mov,id_cdp,tercero,vigencia,id_solicitud,descripcion,id_rp)
+			VALUES (?,?,?,?,?,?,?,?,?,?,?)";
 			$values = [
+				$id,
 				$arrLiquidacion['nomina'],
 				$this->strFecha,
 				"S",
@@ -146,11 +149,11 @@
 			$this->update("UPDATE humnomina SET estado =? WHERE id_nom = '{$arrLiquidacion['nomina']}'",['P']);
 			$request = $this->insert($sql,$values);
 
-			$descripcion = "CAUSACION ".$arrLiquidacion['nomina']." MES $this->strMes";
-			$this->insertComprobanteCab($arrLiquidacion['nomina'],$descripcion,4);
+			$descripcion = "CAUSACION ".$request." MES $this->strMes";
+			$this->insertComprobanteCab($request,$descripcion,4);
 			$detalle = $this->selectNominaDetalle($arrLiquidacion['nomina']);
 			$detalle = $this->orderData($detalle,$this->strMes);
-			$this->insertComprobanteDet($arrLiquidacion['nomina'],$detalle);
+			$this->insertComprobanteDet($request,$detalle);
 
 			return $request;
 		}
@@ -158,7 +161,6 @@
 		private function insertEmpleados(){
 			$arrLiquidacion = $this->arrData['liquidacion'];
 			$arrRps = $arrLiquidacion['detalle_rp'];
-			$arrTercero = $this->arrData['tercero'];
 			$detalle = $this->selectNominaDetalle($arrLiquidacion['nomina']);
 			$detalle = $this->orderData($detalle,$this->strMes);
 			$terceros = array_unique(array_column($detalle,'tercero'));
@@ -196,7 +198,6 @@
 		public function insertData(array $data){
 			$this->arrData = $data;
 			$arrLiquidacion = $this->arrData['liquidacion'];
-			$arrTercero = $this->arrData['tercero'];
 			$strFecha = strClean($this->arrData['fecha']);
 			$intMes = intval($arrLiquidacion['mes']);
 			$intMes = $intMes < 10 ? "0".$intMes : $intMes;
@@ -334,6 +335,7 @@
 		private function selectLastNomina(){
 			$nomina = $this->select("SELECT id_nom as id FROM humnomina ORDER BY id_nom DESC")['id'];
 			$aprobado = $this->select("SELECT id_aprob as id FROM humnomina_aprobado ORDER BY id_aprob DESC")['id'];
+
 			$id = max($nomina,$aprobado)+1;
 			return $id;
 		}
