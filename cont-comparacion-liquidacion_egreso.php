@@ -77,6 +77,18 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 				document.getElementById('ventana2').src = "cuentasgral-ventana01.php?objeto=ncuenta&nobjeto=nomcuenta";
 			}
 		}
+
+		function resaltarFila(idFila, color) {
+			var fila = document.getElementById(idFila);
+			if (fila) {
+				fila.style.backgroundColor = color;
+				// Opcional: resaltar también todas las celdas de la fila
+				var celdas = fila.getElementsByTagName('td');
+				for (var i = 0; i < celdas.length; i++) {
+					celdas[i].style.backgroundColor = color;
+				}
+			}
+		}
 	</script>
 
 	<?php
@@ -159,10 +171,13 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 			$_POST['agrupado'] = '0';
 			$_POST['tipoB'] = '0';
 		}
+		$configuraciones = [
+			'grupo6' => [11, 6]
+		];
 		?>
 		<table class="inicio ancho">
 			<tr>
-				<td class="titulos" colspan="8">Comparación Liquidación de nomina - egresos</td>
+				<td class="titulos" colspan="8">Comparación Cuentas por pagar - Egresos</td>
 				<td class="cerrar" style="width:7%" onClick="location.href='cont-principal.php'">Cerrar</td>
 			</tr>
 			<tr>
@@ -201,47 +216,15 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 				<td>
 					<select name="tipoB" onKeyUp="return tabular(event,this)" style="width:96%;">
 						<?php
-						echo "<option value='0'";
-						if ($_POST['tipoB'] == '0') {
-							echo "SELECTED";
-							$grupoSeleccionado = 'grupo0';
-						}
-						echo ">0 - Sin Indicador</option>";
+						
+						
 
 						echo "<option value='1'";
 						if ($_POST['tipoB'] == '1') {
 							echo "SELECTED";
-							$grupoSeleccionado = 'grupo1';
+							$grupoSeleccionado = 'grupo6';
 						}
-						echo ">1 - Cuentas de Nomina</option>";
-
-						echo "<option value='2'";
-						if ($_POST['tipoB'] == '2') {
-							echo "SELECTED";
-							$grupoSeleccionado = 'grupo2';
-						}
-						echo ">2 - Recaudo Transferencia</option>";
-
-						echo "<option value='3'";
-						if ($_POST['tipoB'] == '3') {
-							echo "SELECTED";
-							$grupoSeleccionado = 'grupo3';
-						}
-						echo ">3 - Ingresos Internos</option>";
-
-						echo "<option value='4'";
-						if ($_POST['tipoB'] == '4') {
-							echo "SELECTED";
-							$grupoSeleccionado = 'grupo4';
-						}
-						echo ">4 - Reconocimiento ICA</option>";
-
-						echo "<option value='5'";
-						if ($_POST['tipoB'] == '5') {
-							echo "SELECTED";
-							$grupoSeleccionado = 'grupo5';
-						}
-						echo ">5 - Reconocimiento Predial</option>";
+						echo ">1 - Cuentas por pagar</option>";
 
 						?>
 					</select>
@@ -275,11 +258,9 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 					<td>CC</td>
 					<td>Tercero</td>
 					<td>Detalle</td>
-					<td>Saldo Ant.</td>
 					<td>Debito</td>
 					<td>Credito</td>
-					<td>Nuevo Saldo</td>
-					<td>Egreso</td>
+					<td>Recaudo</td>
 					<td>Valor</td>
 					<td>Diferencia</td>
 				</tr>
@@ -468,20 +449,6 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 						$nt = buscatercero($row[5]);
 						$ns = $saldant + $row[8] - $row[9];
 						$nc = buscacuenta($row[4]);
-						/* echo "
-									<input type='hidden' name='cuentas[]' value='$row[4]'>
-									<input type='hidden' name='ncuentas[]' value='$nc'>
-									<input type='hidden' name='fechas[]' value='$row[2]'>
-									<input type='hidden' name='tipocomps[]' value='$row2[1]'>
-									<input type='hidden' name='ncomps[]' value='$row[0]'>
-									<input type='hidden' name='ccs[]' value='$row[6]'>
-									<input type='hidden' name='terceros[]' value='$row[5]'>
-									<input type='hidden' name='nterceros[]' value='$nt'>
-									<input type='hidden' name='detalles[]' value='$row[7]'>
-									<input type='hidden' name='saldanteriores[]' value='$saldant'>
-									<input type='hidden' name='debitos[]' value='$row[8]'>
-									<input type='hidden' name='creditos[]' value='$row[9]'>
-									<input type='hidden' name='nuevosaldos[]' value='$ns'>"; */
 
 						$fechas[] = $row[2];
 						$vtipocomps[] = $row[1];
@@ -500,211 +467,66 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 						$sumac += $row[9];
 						$saldant = $ns;
 					}
-					$configuraciones = [
-						'grupo1' => [4, 17],
-						'grupo2' => [28, 14],
-						'grupo3' => [26, 25],
-						'grupo4' => [3, 5],
-						'grupo5' => [1, 5]
-					];
 
 					for ($x = 0; $x < count($fechas); $x++) {
 
-						if (in_array($vtipocomps[$x], $configuraciones[$grupoSeleccionado]) || $grupoSeleccionado == 'grupo0') {
+						if (in_array($vtipocomps[$x], $configuraciones[$grupoSeleccionado])) {
+							
 							$estilo_td = "class='saludo3'";
+							$idvalida = $ncomps[$x];
+							$idStyle = "id = '$vtipocomps[$x]_$idvalida'";
+							echo "
+									<tr $estilo $idStyle>
+										<td $estilo_td>" . $fechas[$x] . "</td>
+										<td $estilo_td>" . $tipocomps[$x] . "</td>
+										<td $estilo_td>" . $idvalida . "</td>
+										<td $estilo_td>" . $ccs[$x] . "</td>
+										<td $estilo_td>" . $nterceros[$x] . "</td>
+										<td $estilo_td>" . $detalles[$x] . "</td>";
+							echo "
+										<td $estilo_td>" . number_format($debitos[$x], 2) . "</td>
+										<td $estilo_td>" . number_format($creditos[$x], 2) . "</td>";
+							switch ($vtipocomps[$x]) {
+								case 11: {
+										$vnominas = '';
+										$valorvk = 0;
+
+										$sqlvl = "SELECT id_egreso FROM tesoegresos
+											WHERE id_orden = '$idvalida' AND estado = 'S'";
+										$resvl = mysqli_query($linkbd, $sqlvl);
+										while ($rowvl = mysqli_fetch_row($resvl)) {
+											$sqlvk = "SELECT SUM(det.valdebito), SUM(det.valcredito), det.numerotipo
+												FROM comprobante_det det
+												INNER JOIN comprobante_cab cab
+												ON det.numerotipo = cab.numerotipo AND det.tipo_comp = cab.tipo_comp
+												WHERE det.tipo_comp = '6' AND det.numerotipo = '$rowvl[0]' AND det.cuenta = '$vncuenta' AND cab.estado = '1'";
+											$resvk = mysqli_query($linkbd, $sqlvk);
+											$rowvk = mysqli_fetch_row($resvk);
+											$valorvk += $rowvk[0] - $rowvk[1];
+											if ($vnominas == '') {
+												$vnominas = $rowvk[2];
+											} else {
+												$vnominas = $vnominas . " - " . $rowvk[2];
+											}
+										}
+										$diferencia = $creditos[$x] - $debitos[$x] - $valorvk;
+										echo "
+												<td $estilo_td onmouseover=\"resaltarFila('6_$vnominas', 'yellow')\" onmouseout=\"resaltarFila('6_$vnominas', '')\">" . $vnominas . "</td>
+												<td $estilo_td>" . number_format($valorvk, 2) . "</td>
+												<td $estilo_td>" . number_format($diferencia, 2) . "</td>
+											</tr>";
+								}break;
+								
+								default: {
+										echo "
+											<td $estilo_td> - </td>
+											<td $estilo_td> - </td>
+											<td $estilo_td> - </td>
+										</tr>";
+								}
+							}
 						} else {
 							$estilo_td = "class='saludo3' style='background-color: #e6b33d;'";
-						}
-						echo "
-								<tr $estilo>
-									<td $estilo_td>" . $fechas[$x] . "</td>
-									<td $estilo_td>" . $tipocomps[$x] . "</td>
-									<td $estilo_td>" . $ncomps[$x] . "</td>
-									<td $estilo_td>" . $ccs[$x] . "</td>
-									<td $estilo_td>" . $nterceros[$x] . "</td>
-									<td $estilo_td>" . $detalles[$x] . "</td>
-									<td $estilo_td>" . number_format($saldanteriores[$x], 2) . "</td>
-									<td $estilo_td>" . number_format($debitos[$x], 2) . "</td>
-									<td $estilo_td>" . number_format($creditos[$x], 2) . "</td>
-									<td $estilo_td>" . number_format($nuevosaldos[$x], 2) . "</td>";
-						switch ($vtipocomps[$x]) {
-							case 4: {
-									$sqltn = "SELECT id_solicitud, id_aprob FROM humnomina_aprobado WHERE id_nom = $ncomps[$x] AND estado = 'S'";
-									$restn = mysqli_query($linkbd, $sqltn);
-									$rowtn = mysqli_fetch_row($restn);
-									if ($rowtn[0] == 0) {
-										$idvalida = $ncomps[$x];
-									} else {
-										$idvalida = $rowtn[1];
-									}
-
-									$vnominas = '';
-									$valorvk = 0;
-									$sqlvl = "SELECT DISTINCT det.id_egreso
-										FROM tesoegresosnomina_det det
-										INNER JOIN tesoegresosnomina cab
-										ON det.id_egreso = cab.id_egreso
-										WHERE det.id_orden = '$idvalida' AND det.tercero = '$terceros[$x]' AND cab.estado = 'S'";
-									$resvl = mysqli_query($linkbd, $sqlvl);
-									while ($rowvl = mysqli_fetch_row($resvl)) {
-										$sqlvk = "SELECT SUM(det.valdebito), SUM(det.valcredito), det.numerotipo
-											FROM comprobante_det det
-											INNER JOIN comprobante_cab cab
-											ON det.numerotipo = cab.numerotipo AND det.tipo_comp = cab.tipo_comp
-											WHERE det.tipo_comp = '17' AND det.numerotipo = '$rowvl[0]' AND det.cuenta = '$vncuenta' AND cab.estado = '1'";
-										$resvk = mysqli_query($linkbd, $sqlvk);
-										$rowvk = mysqli_fetch_row($resvk);
-										$valorvk += $rowvk[0] - $rowvk[1];
-										if ($vnominas == '') {
-											$vnominas = $rowvk[2];
-										} else {
-											$vnominas = $vnominas . " - " . $rowvk[2];
-										}
-									}
-									$diferencia = $creditos[$x] - $debitos[$x] - $valorvk;
-									echo "
-											<td $estilo_td>" . $vnominas . "</td>
-											<td $estilo_td>" . number_format($valorvk, 2) . "</td>
-											<td $estilo_td>" . number_format($diferencia, 2) . "</td>
-										</tr>";
-								}
-								break;
-
-							case 28: {
-									$vnominas = '';
-									$valorvk = 0;
-									$idvalida = $ncomps[$x];
-									$sqlvl = "SELECT id_recaudo
-										FROM tesorecaudotransferencia
-										WHERE idcomp = '$idvalida' AND estado = 'S'";
-									$resvl = mysqli_query($linkbd, $sqlvl);
-									while ($rowvl = mysqli_fetch_row($resvl)) {
-										$sqlvk = "SELECT SUM(det.valdebito), SUM(det.valcredito), det.numerotipo
-											FROM comprobante_det det
-											INNER JOIN comprobante_cab cab
-											ON det.numerotipo = cab.numerotipo AND det.tipo_comp = cab.tipo_comp
-											WHERE det.tipo_comp = '14' AND det.numerotipo = '$rowvl[0]' AND det.cuenta = '$vncuenta' AND cab.estado = '1'";
-										$resvk = mysqli_query($linkbd, $sqlvk);
-										$rowvk = mysqli_fetch_row($resvk);
-										$valorvk += $rowvk[0] - $rowvk[1];
-										if ($vnominas == '') {
-											$vnominas = $rowvk[2];
-										} else {
-											$vnominas = $vnominas . " - " . $rowvk[2];
-										}
-									}
-									$diferencia = $creditos[$x] - $debitos[$x] - $valorvk;
-									echo "
-											<td $estilo_td>" . $vnominas . "</td>
-											<td $estilo_td>" . number_format($valorvk, 2) . "</td>
-											<td $estilo_td>" . number_format($diferencia, 2) . "</td>
-										</tr>";
-								}
-								break;
-
-							case 26: {
-									$vnominas = '';
-									$valorvk = 0;
-									$idvalida = $ncomps[$x];
-									$sqlvl = "SELECT id_recibos
-										FROM tesosinreciboscaja
-										WHERE id_recaudo = '$idvalida' AND estado = 'S'";
-									$resvl = mysqli_query($linkbd, $sqlvl);
-									while ($rowvl = mysqli_fetch_row($resvl)) {
-										$sqlvk = "SELECT SUM(det.valdebito), SUM(det.valcredito), det.numerotipo
-											FROM comprobante_det det
-											INNER JOIN comprobante_cab cab
-											ON det.numerotipo = cab.numerotipo AND det.tipo_comp = cab.tipo_comp
-											WHERE det.tipo_comp = '25' AND det.numerotipo = '$rowvl[0]' AND det.cuenta = '$vncuenta' AND cab.estado = '1'";
-										$resvk = mysqli_query($linkbd, $sqlvk);
-										$rowvk = mysqli_fetch_row($resvk);
-										$valorvk += $rowvk[0] - $rowvk[1];
-										if ($vnominas == '') {
-											$vnominas = $rowvk[2];
-										} else {
-											$vnominas = $vnominas . " - " . $rowvk[2];
-										}
-									}
-									$diferencia = $creditos[$x] - $debitos[$x] - $valorvk;
-									echo "
-											<td $estilo_td>" . $vnominas . "</td>
-											<td $estilo_td>" . number_format($valorvk, 2) . "</td>
-											<td $estilo_td>" . number_format($diferencia, 2) . "</td>
-										</tr>";
-								}
-								break;
-
-							case 3: {
-									$vnominas = '';
-									$valorvk = 0;
-									$idvalida = $ncomps[$x];
-									$sqlvl = "SELECT id_recibos
-										FROM tesoreciboscaja
-										WHERE id_recaudo = '$idvalida' AND tipo = '2' AND estado = 'S'";
-									$resvl = mysqli_query($linkbd, $sqlvl);
-									while ($rowvl = mysqli_fetch_row($resvl)) {
-										$sqlvk = "SELECT SUM(det.valdebito), SUM(det.valcredito), det.numerotipo
-											FROM comprobante_det det
-											INNER JOIN comprobante_cab cab
-											ON det.numerotipo = cab.numerotipo AND det.tipo_comp = cab.tipo_comp
-											WHERE det.tipo_comp = '5' AND det.numerotipo = '$rowvl[0]' AND det.cuenta = '$vncuenta' AND cab.estado = '1'";
-										$resvk = mysqli_query($linkbd, $sqlvk);
-										$rowvk = mysqli_fetch_row($resvk);
-										$valorvk += $rowvk[0] - $rowvk[1];
-										if ($vnominas == '') {
-											$vnominas = $rowvk[2];
-										} else {
-											$vnominas = $vnominas . " - " . $rowvk[2];
-										}
-									}
-									$diferencia = $creditos[$x] - $debitos[$x] - $valorvk;
-									echo "
-											<td $estilo_td>" . $vnominas . "</td>
-											<td $estilo_td>" . number_format($valorvk, 2) . "</td>
-											<td $estilo_td>" . number_format($diferencia, 2) . "</td>
-										</tr>";
-								}
-								break;
-
-							case 1: {
-									$vnominas = '';
-									$valorvk = 0;
-									$idvalida = $ncomps[$x];
-									$sqlvl = "SELECT id_recibos
-										FROM tesoreciboscaja
-										WHERE id_recaudo = '$idvalida' AND tipo = '1' AND estado = 'S'";
-									$resvl = mysqli_query($linkbd, $sqlvl);
-									while ($rowvl = mysqli_fetch_row($resvl)) {
-										$sqlvk = "SELECT SUM(det.valdebito), SUM(det.valcredito), det.numerotipo
-											FROM comprobante_det det
-											INNER JOIN comprobante_cab cab
-											ON det.numerotipo = cab.numerotipo AND det.tipo_comp = cab.tipo_comp
-											WHERE det.tipo_comp = '5' AND det.numerotipo = '$rowvl[0]' AND det.cuenta = '$vncuenta' AND cab.estado = '1'";
-										$resvk = mysqli_query($linkbd, $sqlvk);
-										$rowvk = mysqli_fetch_row($resvk);
-										$valorvk += $rowvk[0] - $rowvk[1];
-										if ($vnominas == '') {
-											$vnominas = $rowvk[2];
-										} else {
-											$vnominas = $vnominas . " - " . $rowvk[2];
-										}
-									}
-									$diferencia = $creditos[$x] - $debitos[$x] - $valorvk;
-									echo "
-											<td $estilo_td>" . $vnominas . "</td>
-											<td $estilo_td>" . number_format($valorvk, 2) . "</td>
-											<td $estilo_td>" . number_format($diferencia, 2) . "</td>
-										</tr>";
-								}
-								break;
-
-							default: {
-									echo "
-										<td $estilo_td> - </td>
-										<td $estilo_td> - </td>
-										<td $estilo_td> - </td>
-									</tr>";
-								}
 						}
 					}
 				}
