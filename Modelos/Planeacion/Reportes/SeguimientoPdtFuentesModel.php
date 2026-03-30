@@ -77,7 +77,8 @@ class SeguimientoPdtFuentesModel extends Mysql {
         pro.nombre_subprograma,
         se.nombre as nombre_sector,
         cab.pdt_id as plan,
-        cab.solicitud_id
+        cab.solicitud_id,
+        DATE_FORMAT(cab.fecha,'%d/%m/%Y') as fecha
         FROM contrasolicitudproyecto cab
         INNER JOIN plan_solicitud_proyectos_det det ON det.solicitud_id = cab.solicitud_id
         INNER JOIN  plan_banco_proyectos bp ON bp.id = det.banco_proyecto_id
@@ -86,7 +87,7 @@ class SeguimientoPdtFuentesModel extends Mysql {
         INNER JOIN ccpetprogramas pro ON det.programa = pro.codigo
         INNER JOIN ccpetsectores se ON det.sector = se.codigo
         WHERE cab.estado = 'CE' AND cab.pdt_id = $pdt $sectores $programas $productos $indicadores $metas
-        GROUP BY det.indicador,bp.bpin,det.meta
+        GROUP BY bp.id,det.indicador,det.meta
         ORDER BY cab.codigo DESC";
 
         $sqlFuente = "SELECT det.fuente
@@ -132,7 +133,12 @@ class SeguimientoPdtFuentesModel extends Mysql {
             ]);
 
             $arrFuentes = [];
-            $totalCantidad = 0;
+            $totalCantidadCertificada = 0;
+            $totalCantidadCompromisos = 0;
+            $totalCantidadObligaciones = 0;
+            $totalValorCertificado=0;
+            $totalValorCompromisos = 0;
+            $totalValorObligaciones = 0;
            
             foreach ($fuentes as $fuente) {
                 $estadoFisico = $this->getEstadoMeta([
@@ -155,25 +161,52 @@ class SeguimientoPdtFuentesModel extends Mysql {
                     "msg"=>false,
                 ]);
 
-                $cantidad = $estadoFisico['cantidad'];
-                $valor = $estadoFisico['valor'];
+
+                $cantidadCertificada = $estadoFisico['cantidad'];
+                $valorCertificado = $estadoFisico['valor'];
+                $factor = $cantidadCertificada > 0 ? $valorCertificado/$cantidadCertificada : 0;
+
+                $valorCompromisos = $estadoFinanciero['compromisos'];
+                $cantidadCompromisos = $factor > 0 ? $valorCompromisos/$factor : 0;
+
+                $valorObligaciones = $estadoFinanciero['obligaciones'];
+                $cantidadObligaciones = $factor > 0 ? $valorObligaciones/$factor : 0;
                 
                 $arrFuentes[] = [
                     "fuente"=>$fuente,
-                    "cantidad"=>$estadoFisico['cantidad'],
-                    "valor"=>$estadoFisico['valor'],
-                    "compromisos"=>$estadoFinanciero['compromisos'],
-                    "obligaciones"=>$estadoFinanciero['obligaciones'],
-                    "pagos"=>$estadoFinanciero['pagos'],
-                    "porcentaje"=>$estadoFinanciero['porcentaje'],
+                    "cantidad_certificada"=>$cantidadCertificada,
+                    "cantidad_compromisos"=>$cantidadCompromisos,
+                    "cantidad_obligaciones"=>$cantidadObligaciones,
+                    "valor_certificado"=>$valorCertificado,
+                    "valor_compromisos"=>$valorCompromisos,
+                    "valor_obligaciones"=>$valorObligaciones,
                 ];
+
+                $totalCantidadCertificada+=$cantidadCertificada;
+                $totalCantidadCompromisos+=$cantidadCompromisos;
+                $totalCantidadObligaciones+=$cantidadObligaciones;
+
+                $totalValorCertificado+=$valorCertificado;
+                $totalValorCompromisos+=$valorCompromisos;
+                $totalValorObligaciones+=$valorObligaciones;
             }
+
+            $pro['total_cantidad_certificada'] = $totalCantidadCertificada;
+            $pro['total_cantidad_compromisos'] = $totalCantidadCompromisos;
+            $pro['total_cantidad_obligaciones'] = $totalCantidadObligaciones;
+
+            $pro['total_valor_certificado'] = $totalValorCertificado;
+            $pro['total_valor_compromisos'] = $totalValorCompromisos;
+            $pro['total_valor_obligaciones'] = $totalValorObligaciones;
+
+            $pro['total_avance_compromisos'] = $totalCantidadCertificada > 0 ? number_format(($totalCantidadCompromisos/$totalCantidadCertificada)*100,2) : 0;
+            $pro['total_avance_obligaciones'] = $totalCantidadCertificada > 0 ? number_format(($totalCantidadObligaciones/$totalCantidadCertificada)*100,2) : 0;
 
             $pro['fuentes'] = $arrFuentes;
         }
-
-        dep($request);exit;
-        return $request;
+        
+        $data = ["data"=>$request,"fuentes"=>$fuentes];
+        return $data;
     }
 
     private function getEstadoMeta($data){
@@ -192,9 +225,7 @@ class SeguimientoPdtFuentesModel extends Mysql {
         AND me.indicador = '$indicador' 
         AND me.periodo = '$vigencia'
         AND sol.fuente = '$fuente'
-        AND me.banco_proyecto_id = $bpin
-        AND sol.solicitud_id = $solicitud
-        AND me.cab_id = $certificado";
+        AND me.banco_proyecto_id = $bpin";
 
         $request = $this->select($sql);
         return $request;

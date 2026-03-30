@@ -10,8 +10,7 @@
     <div class="form-control">
         <label class="form-label m-0" for="">Vigencia <span class="text-danger fw-bolder">*</span></label>
         <select v-model="intVigencia">
-            <option value="">Todo</option>
-            <option v-for="item in arrVigencias" :value="item.periodo">{{ item.periodo }}</option>
+            <option v-for="item in arrVigencias" :value="item">{{ item }}</option>
         </select>
     </div>
     <multiselect tag="sectores"  title="Sectores"  @change="cleanFiltroInversion()" format="-" search="true" :values="['codigo']"  :showup="['codigo','nombre']" 
@@ -70,8 +69,6 @@
             <table class="table fw-normal">
                 <thead class="text-center">
                     <tr>
-                        <th rowspan="3">Fecha</th>
-                        <th rowspan="3">No. Certificado</th>
                         <th rowspan="3">Código sector</th>
                         <th rowspan="3">Sector</th>
                         <th rowspan="3">Código programa</th>
@@ -84,84 +81,22 @@
                         <th rowspan="3">Proyecto</th>
                         <th rowspan="3">Código meta</th>
                         <th rowspan="3">Meta</th>
-                        <th>Fuentes</th>
+                        <th :colspan="(arrFuentes.length*3)+5">Fuentes</th>
                     </tr>
                     <tr>
-                        <th>Apropiación</th>
-                        <th>Total</th>
-                        <th>Avance</th>
-                        <th>Compromisos</th>
-                        <th>Total</th>
-                        <th>Avance</th>
-                        <th>Obligaciones</th>
-                        <th>Total</th>
-                        <th>Avance</th>
+                        <th :colspan="arrFuentes.length">Apropiación</th>
+                        <th rowspan="2">Total</th>
+                        <th :colspan="arrFuentes.length">Compromisos</th>
+                        <th rowspan="2">Total</th>
+                        <th rowspan="2">Avance</th>
+                        <th :colspan="arrFuentes.length">Obligaciones</th>
+                        <th rowspan="2">Total</th>
+                        <th rowspan="2">Avance</th>
                     </tr>
                     <tr>
-                        <th>1111111</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <!-- <tr v-for="(data,index) in arrDetalle" :key="index">
-                        <td class="text-center">{{data.sector}}</td>
-                        <td>{{data.nombre_sector}}</td>
-                        <td class="text-center">{{data.programa_format}}</td>
-                        <td>{{data.nombre_programa}}</td>
-                        <td class="text-center">{{data.producto_format}}</td>
-                        <td>{{data.nombre_producto}}</td>
-                        <td class="text-center">{{data.indicador_format}}</td>
-                        <td>{{data.nombre_indicador}}</td>
-                        <td class="text-center">{{data.bpin}}</td>
-                        <td>{{data.objeto}}</td>
-                        <td class="text-center">{{data.meta.codigo}}</td>
-                        <td>{{data.meta.nombre}}</td>
-                        <td class="text-center">{{data.meta.tendencia}}</td>
-                        <td class="text-center">{{data.meta.unidad}}</td>
-                        <td class="text-center">{{data.meta.cantidad}}</td>
-                        <td class="text-center" v-for="(vigencia,v) in data.meta.cuatrenio" :key="'vigencia'+v">{{vigencia.cantidad}}</td>
-                        <template v-for="(vigencia,v) in data.meta.cuatrenio_ejecucion" :key="'ejecucion'+v">
-                            <td class="text-center">{{vigencia.ejecucion}}</td>
-                            <td class="text-center">
-                                <span :class="[
-                                    vigencia.porcentaje < 100 && vigencia.porcentaje > 0  ? 'badge-warning' 
-                                    : vigencia.porcentaje == 100 ? 'badge-success' 
-                                    : vigencia.porcentaje > 100 ? 'badge-primary' 
-                                    : 'badge-danger'
-                                ]" class="badge">
-                                    {{vigencia.porcentaje}}%
-                                </span>
-                            </td>
-                            <td class="text-center">{{vigencia.msg}}</td>
-                        </template>
-                    </tr> -->
-                </tbody>
-            </table>
-        </div>
-    </div>
-    <div class="nav-content">
-        <!-- <div class="table-responsive" style="height:65vh">
-            <table class="table fw-normal">
-                <thead class="text-center">
-                    <tr>
-                        <th rowspan="2">Código sector</th>
-                        <th rowspan="2">Sector</th>
-                        <th rowspan="2">Código programa</th>
-                        <th rowspan="2">Programa</th>
-                        <th rowspan="2">Código producto</th>
-                        <th rowspan="2">Producto</th>
-                        <th rowspan="2">Código indicador</th>
-                        <th rowspan="2">Indicador</th>
-                        <th rowspan="2">BPIN</th>
-                        <th rowspan="2">Proyecto</th>
-                        <th rowspan="2">Código meta</th>
-                        <th rowspan="2">Meta</th>
-                        <th colspan="5" v-for="(data,index) in vigenciasSeleccionadas" :key="index">{{"Ejecución "+data.periodo}}</th>
-                    </tr>
-                    <tr>
-                        <th v-for="(data,index) in arrVigencias" :key="index">{{data.periodo}}</th>
-                        <template v-for="(data,index) in vigenciasSeleccionadas" :key="'sub-'+index">
-                            <th v-for="(msg,j) in data.financiero" :key="j">{{ msg }}</th>
-                        </template>
+                        <th v-for = "(data,index) in arrFuentes" :key="index">{{data}}</th>
+                        <th v-for = "(data,index) in arrFuentes" :key="index">{{data}}</th>
+                        <th v-for = "(data,index) in arrFuentes" :key="index">{{data}}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -176,32 +111,82 @@
                         <td>{{data.nombre_indicador}}</td>
                         <td class="text-center">{{data.bpin}}</td>
                         <td>{{data.objeto}}</td>
-                        <td class="text-center">{{data.meta.codigo}}</td>
-                        <td>{{data.meta.nombre}}</td>
-                        <td class="text-center">{{data.meta.tendencia}}</td>
-                        <td class="text-center">{{data.meta.unidad}}</td>
-                        <td class="text-right">{{data.meta.valor}}</td>
-                        <td class="text-center" v-for="(vigencia,v) in data.meta.cuatrenio" :key="'vigencia'+v">{{vigencia.valor}}</td>
-                        <template v-for="(vigencia,v) in data.meta.cuatrenio_ejecucion" :key="'ejecucion'+v">
-                            <td class="text-right">{{$formatNumber(vigencia.estado_rubro.compromisos)}}</td>
-                            <td class="text-right">{{$formatNumber(vigencia.estado_rubro.obligaciones)}}</td>
-                            <td class="text-right">{{$formatNumber(vigencia.estado_rubro.pagos)}}</td>
-                            <td class="text-center">
-                                <span :class="[
-                                    vigencia.estado_rubro.porcentaje < 100 && vigencia.estado_rubro.porcentaje > 0  ? 'badge-warning' 
-                                    : vigencia.estado_rubro.porcentaje == 100 ? 'badge-success' 
-                                    : vigencia.estado_rubro.porcentaje > 100 ? 'badge-primary' 
-                                    : 'badge-danger'
-                                ]" class="badge">
-                                    {{vigencia.estado_rubro.porcentaje}}%
-                                </span>
-                            </td>
-                            <td class="text-center"> {{ vigencia.estado_rubro.msg }}</td>
-                        </template>
+                        <td class="text-center">{{data.meta}}</td>
+                        <td>{{data.nombre_meta}}</td>
+                        <td class="text-center" v-for = "(fuente,j) in data.fuentes" :key="j">{{fuente.cantidad_certificada}}</td>
+                        <td class="text-center">{{data.total_cantidad_certificada}}</td>
+                        <td class="text-center" v-for = "(fuente,j) in data.fuentes" :key="j">{{fuente.cantidad_compromisos}}</td>
+                        <td class="text-center">{{data.total_cantidad_compromisos}}</td>
+                        <td class="text-center">{{data.total_avance_compromisos}}%</td>
+                        <td class="text-center" v-for = "(fuente,j) in data.fuentes" :key="j">{{fuente.cantidad_obligaciones}}</td>
+                        <td class="text-center">{{data.total_cantidad_obligaciones}}</td>
+                        <td class="text-center">{{data.total_avance_obligaciones}}%</td>
                     </tr>
                 </tbody>
             </table>
-        </div> -->
+        </div>
+    </div>
+    <div class="nav-content">
+        <div class="table-responsive" style="height:65vh">
+            <table class="table fw-normal">
+                <thead class="text-center">
+                    <tr>
+                        <th rowspan="3">Código sector</th>
+                        <th rowspan="3">Sector</th>
+                        <th rowspan="3">Código programa</th>
+                        <th rowspan="3">Programa</th>
+                        <th rowspan="3">Código producto</th>
+                        <th rowspan="3">Producto</th>
+                        <th rowspan="3">Código indicador</th>
+                        <th rowspan="3">Indicador</th>
+                        <th rowspan="3">BPIN</th>
+                        <th rowspan="3">Proyecto</th>
+                        <th rowspan="3">Código meta</th>
+                        <th rowspan="3">Meta</th>
+                        <th :colspan="(arrFuentes.length*3)+5">Fuentes</th>
+                    </tr>
+                    <tr>
+                        <th :colspan="arrFuentes.length">Apropiación</th>
+                        <th rowspan="2">Total</th>
+                        <th :colspan="arrFuentes.length">Compromisos</th>
+                        <th rowspan="2">Total</th>
+                        <th rowspan="2">Avance</th>
+                        <th :colspan="arrFuentes.length">Obligaciones</th>
+                        <th rowspan="2">Total</th>
+                        <th rowspan="2">Avance</th>
+                    </tr>
+                    <tr>
+                        <th v-for = "(data,index) in arrFuentes" :key="index">{{data}}</th>
+                        <th v-for = "(data,index) in arrFuentes" :key="index">{{data}}</th>
+                        <th v-for = "(data,index) in arrFuentes" :key="index">{{data}}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr v-for="(data,index) in arrDetalle" :key="index">
+                        <td class="text-center">{{data.sector}}</td>
+                        <td>{{data.nombre_sector}}</td>
+                        <td class="text-center">{{data.programa_format}}</td>
+                        <td>{{data.nombre_programa}}</td>
+                        <td class="text-center">{{data.producto_format}}</td>
+                        <td>{{data.nombre_producto}}</td>
+                        <td class="text-center">{{data.indicador_format}}</td>
+                        <td>{{data.nombre_indicador}}</td>
+                        <td class="text-center">{{data.bpin}}</td>
+                        <td>{{data.objeto}}</td>
+                        <td class="text-center">{{data.meta}}</td>
+                        <td>{{data.nombre_meta}}</td>
+                        <td class="text-right" v-for = "(fuente,j) in data.fuentes" :key="j">{{$formatNumber(fuente.valor_certificado)}}</td>
+                        <td class="text-right">{{$formatNumber(data.total_valor_certificado)}}</td>
+                        <td class="text-right" v-for = "(fuente,j) in data.fuentes" :key="j">{{$formatNumber(fuente.valor_compromisos)}}</td>
+                        <td class="text-right">{{$formatNumber(data.total_valor_compromisos)}}</td>
+                        <td class="text-center">{{data.total_avance_compromisos}}%</td>
+                        <td class="text-right" v-for = "(fuente,j) in data.fuentes" :key="j">{{$formatNumber(fuente.valor_obligaciones)}}</td>
+                        <td class="text-right">{{$formatNumber(data.total_valor_obligaciones)}}</td>
+                        <td class="text-center">{{data.total_avance_obligaciones}}%</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
     </div>
 </div>
 <?php footerAdmin($data)?>
