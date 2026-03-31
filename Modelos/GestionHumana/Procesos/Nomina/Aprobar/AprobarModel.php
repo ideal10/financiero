@@ -268,13 +268,15 @@
 				}
 				//Descuentos
 				if(isset($det['tipo_descuento'])){
-
+					
 					if($det['tipo_descuento']=="DE"){
-						$debito = array_values(array_filter(
-							getConceptoDet($det['cod_pago'],2,$det['tipo'],$det['centro_costo'])
-						,function($e){
-							return $e['credito'] == "S";
-						}))[0];
+						$debito = HelperContabilidad::getCuentaContable([
+							"concepto"=>$det['cod_pago'],
+							"tipo"=>$det['tipo'],
+							"centro_costo"=>$det['centro_costo'],
+							"modulo"=>2
+						]);
+
 						$debito['debito'] = "S";
 						$debito['credito'] ="N";
 						$arrConcepto[0] = $debito;
