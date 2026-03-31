@@ -59,6 +59,8 @@
 
     $fila1 = 3;
     $fila2 = 4;
+    $fila3=5;
+    
     $col = 0;
 
     // Columnas fijas
@@ -69,15 +71,69 @@
     ];
 
     $fuentes = $arrData['fuentes'];
-    dep($fuentes);exit;
+    $totalFuentes = count($fuentes);
 
     //Seguimiento físico
 
     foreach ($headers as $h) {
         $sheet->setCellValueByColumnAndRow($col, $fila1, $h);
-        $sheet->mergeCellsByColumnAndRow($col, $fila1, $col, $fila2);
+        $sheet->mergeCellsByColumnAndRow($col, $fila1, $col, $fila3);
         $col++;
     }
+
+    //Apropiación
+    foreach ($fuentes as $fuente) {
+        $sheet->setCellValueByColumnAndRow($col, $fila3, $fuente);
+        $col++;
+    }
+
+    $colFuente = $col-$totalFuentes;
+    $sheet->mergeCellsByColumnAndRow($colFuente, $fila2, $col, $fila2);
+    $sheet->setCellValueByColumnAndRow($colFuente, $fila2, "Apropiación");
+    $col++;
+
+    $sheet->mergeCellsByColumnAndRow($col, $fila2, $col, $fila3);
+    $sheet->setCellValueByColumnAndRow($col, $fila2, "Total");
+    $col++;
+
+
+    //Compromisos
+    foreach ($fuentes as $fuente) {
+        $sheet->setCellValueByColumnAndRow($col, $fila3, $fuente);
+        $col++;
+    }
+
+    $colFuente = $col-$totalFuentes;
+    $sheet->mergeCellsByColumnAndRow($colFuente, $fila2, $col, $fila2);
+    $sheet->setCellValueByColumnAndRow($colFuente, $fila2, "Compromisos");
+    $col++;
+
+    $sheet->setCellValueByColumnAndRow($col, $fila2, "Total");
+    $sheet->mergeCellsByColumnAndRow($col, $fila2, $col, $fila3);
+    $col++;
+
+    $sheet->setCellValueByColumnAndRow($col, $fila2, "Avance");
+    $sheet->mergeCellsByColumnAndRow($col, $fila2, $col, $fila3);
+    $col++;
+
+    //Obligaciones
+    foreach ($fuentes as $fuente) {
+        $sheet->setCellValueByColumnAndRow($col, $fila3, $fuente);
+        $col++;
+    }
+
+    $colFuente = $col-$totalFuentes;
+    $sheet->mergeCellsByColumnAndRow($colFuente, $fila2, $col, $fila2);
+    $sheet->setCellValueByColumnAndRow($colFuente, $fila2, "Obligaciones");
+    $col++;
+
+    $sheet->setCellValueByColumnAndRow($col, $fila2, "Total");
+    $sheet->mergeCellsByColumnAndRow($col, $fila2, $col, $fila3);
+    $col++;
+
+    $sheet->setCellValueByColumnAndRow($col, $fila2, "Avance");
+    $sheet->mergeCellsByColumnAndRow($col, $fila2, $col, $fila3);
+    $col++;
 
     $ultimaColumna = $sheet->getHighestColumn();
 
@@ -106,21 +162,24 @@
     $sheet->getStyle('A1:'.$ultimaColumna.'1')->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ($colores['blue_light']['hex']);
     $sheet->getStyle('A3:'.$ultimaColumna.'3')->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ($colores['blue_light']['hex']);
     $sheet->getStyle('A4:'.$ultimaColumna.'4')->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ($colores['blue_light']['hex']);
+    $sheet->getStyle('A5:'.$ultimaColumna.'5')->getFill ()->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)->getStartColor ()->setRGB ($colores['blue_light']['hex']);
     
     $sheet->getStyle('A1:'.$ultimaColumna.'1')->getFont()->setBold(true);
     $sheet->getStyle('A3:'.$ultimaColumna.'3')->getFont()->setBold(true);
     $sheet->getStyle('A4:'.$ultimaColumna.'4')->getFont()->setBold(true);
+    $sheet->getStyle('A5:'.$ultimaColumna.'5')->getFont()->setBold(true);
 
     $sheet->getStyle('A1:'.$ultimaColumna.'1')->applyFromArray($borders);
     $sheet->getStyle('A2:'.$ultimaColumna.'2')->applyFromArray($borders);
     $sheet->getStyle('A3:'.$ultimaColumna.'3')->applyFromArray($borders);
     $sheet->getStyle('A4:'.$ultimaColumna.'4')->applyFromArray($borders);
+    $sheet->getStyle('A5:'.$ultimaColumna.'5')->applyFromArray($borders);
 
 
-    $fila = 5;
+    $fila = 6;
 
-    /* foreach ($arrData as $data) {
-        $col = 0;
+    foreach ($arrData['data'] as $data) {
+        /* $col = 0;
 
         $sheet->setCellValueByColumnAndRow($col++, $fila, $data['sector']);
         $sheet->setCellValueByColumnAndRow($col++, $fila, $data['nombre_sector']);
@@ -137,45 +196,35 @@
             PHPExcel_Cell_DataType::TYPE_STRING
         );
         $sheet->setCellValueByColumnAndRow($col++, $fila, $data['objeto']);
-        $sheet->setCellValueByColumnAndRow($col++, $fila, $data['meta']['codigo']);
-        $sheet->setCellValueByColumnAndRow($col++, $fila, $data['meta']['nombre']);
-        $sheet->setCellValueByColumnAndRow($col++, $fila, $data['meta']['tendencia']);
-        $sheet->setCellValueByColumnAndRow($col++, $fila, $data['meta']['unidad']);
-        $sheet->setCellValueByColumnAndRow($col++, $fila, $data['meta']['cantidad']);
+        $sheet->setCellValueByColumnAndRow($col++, $fila, $data['meta']);
+        $sheet->setCellValueByColumnAndRow($col++, $fila, $data['nombre_meta']);
 
-        // Programación
-        foreach ($data['meta']['cuatrenio'] as $vigencia) {
-            $sheet->setCellValueByColumnAndRow($col++, $fila, $vigencia['cantidad']);
+        foreach ($data['fuentes'] as $fuente) {
+            $sheet->setCellValueByColumnAndRow($col++, $fila, $fuente['cantidad_certificada']);
         }
+        $sheet->setCellValueByColumnAndRow($col++, $fila, $data['total_cantidad_certificada']);
 
-        // Ejecución
-        foreach ($data['meta']['cuatrenio_ejecucion'] as $vigencia) {
-            $sheet->setCellValueByColumnAndRow($col++, $fila, $vigencia['ejecucion']);
-            $sheet->setCellValueByColumnAndRow($col++, $fila, $vigencia['porcentaje'].'%');
-            $sheet->setCellValueByColumnAndRow($col++, $fila, $vigencia['msg']);
-            if ($vigencia['porcentaje'] == 100) {
-                $sheet-> getStyleByColumnAndRow ($col-2, $fila)-> getFont ()-> getColor ()-> setRGB ($colores['white']['hex']);
-                $sheet->getStyleByColumnAndRow($col-2, $fila)->applyFromArray($success);
-            }else if ($vigencia['porcentaje'] < 100 && $vigencia['porcentaje'] > 0) {
-                $sheet->getStyleByColumnAndRow($col-2, $fila)->applyFromArray($warning);
-            }else if($vigencia['porcentaje'] > 100){
-                $sheet-> getStyleByColumnAndRow ($col-2, $fila)-> getFont ()-> getColor ()-> setRGB ($colores['white']['hex']);
-                $sheet->getStyleByColumnAndRow($col-2, $fila)->applyFromArray($primary);
-            }else{
-                $sheet-> getStyleByColumnAndRow ($col-2, $fila)-> getFont ()-> getColor ()-> setRGB ($colores['white']['hex']);
-                $sheet->getStyleByColumnAndRow($col-2, $fila)->applyFromArray($danger);
-            }
+        foreach ($data['fuentes'] as $fuente) {
+            $sheet->setCellValueByColumnAndRow($col++, $fila, $fuente['cantidad_compromisos']);
         }
+        $sheet->setCellValueByColumnAndRow($col++, $fila, $data['total_cantidad_compromisos']);
+        $sheet->setCellValueByColumnAndRow($col++, $fila, $data['total_avance_compromisos'].'%');
+
+        foreach ($data['fuentes'] as $fuente) {
+            $sheet->setCellValueByColumnAndRow($col++, $fila, $fuente['cantidad_obligaciones']);
+        }
+        $sheet->setCellValueByColumnAndRow($col++, $fila, $data['total_cantidad_obligaciones']);
+        $sheet->setCellValueByColumnAndRow($col++, $fila, $data['total_avance_obligaciones'].'%');
 
         $sheet->getStyleByColumnAndRow($col-2, $fila)->getFont()->setBold(true);
         $sheet->getStyle("A$fila:".$ultimaColumna.$fila)->applyFromArray($borders);
 
-        $fila++;
+        $fila++; */
     }
 
-    foreach (range('O', $ultimaColumna) as $col) {
+    foreach (range('L', $ultimaColumna) as $col) {
         $sheet->getColumnDimension($col)->setAutoSize(true);
-    } */
+    }
 
     //----Guardar documento----
     header('Content-Type: application/vnd.ms-excel');
