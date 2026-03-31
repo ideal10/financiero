@@ -225,10 +225,8 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 					<td>CC</td>
 					<td>Tercero</td>
 					<td>Detalle</td>
-					<td>Saldo Ant.</td>
 					<td>Debito</td>
 					<td>Credito</td>
-					<td>Nuevo Saldo</td>
 					<td>Egreso</td>
 					<td>Valor</td>
 					<td>Diferencia</td>
@@ -464,10 +462,8 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 									<td $estilo_td>" . $ccs[$x] . "</td>
 									<td $estilo_td>" . $nterceros[$x] . "</td>
 									<td $estilo_td>" . $detalles[$x] . "</td>
-									<td $estilo_td>" . number_format($saldanteriores[$x], 2) . "</td>
 									<td $estilo_td>" . number_format($debitos[$x], 2) . "</td>
-									<td $estilo_td>" . number_format($creditos[$x], 2) . "</td>
-									<td $estilo_td>" . number_format($nuevosaldos[$x], 2) . "</td>";
+									<td $estilo_td>" . number_format($creditos[$x], 2) . "</td>";
 
 						if ($vtipocomps[$x] == 4) {
 
