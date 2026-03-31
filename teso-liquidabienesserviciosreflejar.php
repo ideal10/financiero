@@ -427,6 +427,7 @@ date_default_timezone_set("America/Bogota");
 							</td>
 						</tr>
 					</table>
+					<input type="hidden" name="estado_g" value="<?php echo $rowg[7] ?>">
 					<input type="hidden" value="1" name="oculto" id="oculto">
 					<?php
 					//***** busca tercero
@@ -731,8 +732,12 @@ date_default_timezone_set("America/Bogota");
 				if ($_POST['causacion'] == '2') {
 					$_POST['concepto'] = "ESTE DOCUMENTO NO REQUIERE CAUSACION CONTABLE - " . $_POST['concepto'];
 				}
-
-				$sqlr = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) VALUES ($consec, 41, '$fechaf', '" . strtoupper($_POST['concepto']) . "', 0, $_POST[totalc], $_POST[totalc], 0, '1')";
+				if($_POST['estado_g'] == 'S'){
+					$estadog = 1;
+				} else{
+					$estadog = 0;
+				}
+				$sqlr = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) VALUES ($consec, 41, '$fechaf', '" . strtoupper($_POST['concepto']) . "', 0, $_POST[totalc], $_POST[totalc], 0, '$estadog')";
 				mysqli_query($linkbd, $sqlr);
 
 				//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
