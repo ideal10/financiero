@@ -212,8 +212,9 @@
 
         public function updateLiquidacion(int $intConsecutivo,int $intModo,$intTipo){
             $this->intConsecutivo = $intConsecutivo;
+            $vigencia = getVigenciaActual();
             $this->intIdNovedad = $this->select("SELECT novedad_id FROM humnomina WHERE id_nom = $this->intConsecutivo")['novedad_id'];
-            $sql = "SELECT * FROM hum_nom_cdp_rp WHERE nomina = $this->intConsecutivo AND solicitud != 0";
+            $sql = "SELECT * FROM hum_nom_cdp_rp WHERE nomina = $this->intConsecutivo AND solicitud != 0 AND vigencia = $vigencia";
             $request = $this->select($sql);
             if(empty($request)){
                 if($intModo){
@@ -222,8 +223,6 @@
                     $this->delete("DELETE FROM hum_nom_cdp_rp WHERE nomina = $this->intConsecutivo");
                     $this->delete("DELETE FROM humnomina_planilla_det WHERE id_planilla = $this->intConsecutivo");
                     $request = $this->delete($sql);
-                    $this->delete("DELETE FROM humnomina_det WHERE id_nom = $this->intConsecutivo");
-                    $this->delete("DELETE FROM hum_nom_cdp_rp WHERE nomina = $this->intConsecutivo");
                 }else{
                     $sql = "UPDATE humnomina SET estado = ? WHERE id_nom = $this->intConsecutivo";
                     $request = $this->update($sql,['N']);
