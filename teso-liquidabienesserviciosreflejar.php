@@ -380,10 +380,9 @@ date_default_timezone_set("America/Bogota");
 									<tr>
 										<td style="width:12%;" class="saludo1">Numero Liquidación:</td>
 										<td style="width:7%;">
-											<button type="button" class="btn btn-primary" onClick="prev()">
-												<< /button>
-													<input type="text" name="idrecaudo" value="<?php echo $_POST['idrecaudo'] ?>" onKeyUp="return tabular(event,this)" style="width:35%;" onBlur="nuevoid()">
-													<button type="button" class="btn btn-primary" onClick="next()">></button>
+											<button type="button" class="btn btn-primary" onClick="prev()"><</button>
+											<input type="text" name="idrecaudo" value="<?php echo $_POST['idrecaudo'] ?>" onKeyUp="return tabular(event,this)" style="width:35%;" onBlur="nuevoid()">
+											<button type="button" class="btn btn-primary" onClick="next()">></button>
 										</td>
 										<input type="hidden" name="minimo" value="<?php echo $_POST['minimo'] ?>">
 										<input type="hidden" name="maximo" value="<?php echo $_POST['maximo'] ?>">
