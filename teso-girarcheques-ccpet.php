@@ -1518,7 +1518,7 @@ if (!empty($arrNotificacion)) {
 
                             create_auditoria("Crear", $_POST['egreso']);
 
-                            //echo "<script>despliegamodalm('visible','1','Se ha almacenado el Egreso con Exito');</script>";
+                            echo "<script>despliegamodalm('visible','1','Se ha almacenado el Egreso con Exito');</script>";
                         }
                     } else {
                         echo "<script>despliegamodalm('visible','2','No se puede almacenar, ya existe un egreso para esta orden');</script>";
