@@ -1595,6 +1595,14 @@
                         "estado"=>1,
                         "ruta"=>"planeacion/reportes/seguimiento-pdt/buscar",
                     ],
+
+                    [
+                        "nombre"=>"Seguimiento PDT por fuentes",
+                        "comando"=>"",
+                        "orden"=>4,
+                        "estado"=>1,
+                        "ruta"=>"planeacion/reportes/seguimiento-pdt-fuentes/buscar",
+                    ],
                 ],
             ]
         ],
