@@ -7,6 +7,10 @@ $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
+if (!checkPermisoLegacy("u", "contra-modalidadanexobusca.php")) {
+	header("location: index2");
+	die();
+}
 $scroll = $_GET['scrtop'];
 $totreg = $_GET['totreg'];
 $idcta = $_GET['idcta'];

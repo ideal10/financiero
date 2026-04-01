@@ -5,6 +5,10 @@ require "conversor.php";
 session_start();
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
+if (!checkPermisoLegacy("u", "contra-buscaanexos.php")) {
+	header("location: index2");
+	die();
+}
 $scroll = $_GET['scrtop'];
 $totreg = $_GET['totreg'];
 $idcta = $_GET['idcta'];

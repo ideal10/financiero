@@ -7,7 +7,10 @@ $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
-//**niveles menu: Administracion (0) - Consultas (1) - Herramientas (2) - Reportes (3)
+if (!checkPermisoLegacy("w", "contra-productosbuscar.php")) {
+	header("location: index2");
+	die();
+}
 ?>
 <!DOCTYPE>
 <html lang="es">

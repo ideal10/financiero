@@ -5,6 +5,10 @@ require "conversor.php";
 session_start();
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
+if (!checkPermisoLegacy("w", "contra-clasecontratosbusca.php")) {
+	header("location: index2");
+	die();
+}
 ?>
 <html lang="es">
 
