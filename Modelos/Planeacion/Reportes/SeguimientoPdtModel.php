@@ -155,7 +155,7 @@ class SeguimientoPdtModel extends Mysql {
                 WHERE codigo = '$meta'  AND banco_proyecto_id = $bpin 
                 AND indicador = '$indicador' AND periodo = $periodo";
 
-                $estadoRubro = $this->calcularEstadoRubro($codigoBpin,$indicador,$meta,$periodo,$valor);
+                $estadoRubro = $this->calcularEstadoRubro(["bpin"=>$codigoBpin,"indicador"=>$indicador,"meta"=>$meta,"periodo"=>$periodo,"valor"=>$valor,"msg"=>true]);
 
                 $ejecucion = $this->select($sql)['cantidad'];
                 $porcentaje = ($ejecucion > 0 ? $ejecucion/$cantidad : 0);
@@ -193,47 +193,63 @@ class SeguimientoPdtModel extends Mysql {
         return $msg;
     }
 
-    private function calcularEstadoRubro($bpin,$indicador,$meta,$periodo,$valor){
-        $compromisos = $this->selectCompromisos($bpin,$indicador,$meta,$periodo);
+    public function calcularEstadoRubro($data){
+        $valor = $data['valor'];
+
+        $compromisos = $this->selectCompromisos($data);
         
-        $nomina = $this->selectNominaNueva($bpin,$indicador,$meta,$periodo);
-        $orden = $this->selectOrdenPago($bpin,$indicador,$meta,$periodo);
+        $nomina = $this->selectNominaNueva($data);
+        $orden = $this->selectOrdenPago($data);
         
         $obligaciones = $nomina+$orden;
 
-        $egresoOrden = $this->selectNominaNueva($bpin,$indicador,$meta,$periodo);
-        $egresoNomina = $this->selectOrdenPago($bpin,$indicador,$meta,$periodo);
+        $egresoOrden = $this->selectNominaNueva($data);
+        $egresoNomina = $this->selectOrdenPago($data);
         
         $pagos = $egresoOrden+$egresoNomina;
         $porcentaje = $valor > 0 ? $obligaciones/$valor : 0;
         $porcentaje = $porcentaje*100;
+        
         return [
             "compromisos"=>$compromisos,
             "obligaciones"=>$obligaciones,
             "pagos"=>$pagos,
             "porcentaje"=>number_format($porcentaje,2),
-            "msg"=>$this->getMensaje($porcentaje)
+            "msg"=>$data['msg'] ? $this->getMensaje($porcentaje) : "",
         ];
     }
 
-    private function selectCompromisos($bpin,$indicador,$meta,$periodo){
+    public function selectCompromisos($data){
+        $bpin=$data['bpin']; 
+        $indicador=$data['indicador'];
+        $meta=$data['meta'];
+        $periodo=$data['periodo'];
+        $fuente = $data['fuente'];
+        
         $sql = "SELECT COALESCE(sum(det.valor),0) as valor 
         FROM ccpetrp_detalle AS det, ccpetrp cab 
         WHERE cab.consvigencia = det.consvigencia AND cab.vigencia = det.vigencia 
         AND cab.vigencia = $periodo AND det.vigencia = $periodo AND cab.tipo_mov='201' AND det.tipo_mov='201'
-        AND det.bpim = '$bpin' AND det.indicador_producto='$indicador' AND (det.meta = '$meta' OR det.meta = '' OR det.meta = 0)";
+        AND det.bpim = '$bpin' AND det.indicador_producto='$indicador' 
+        AND (det.meta = '$meta' OR det.meta = '' OR det.meta = 0) AND det.fuente LIKE '$fuente%'";
         $request = $this->select($sql)['valor'];
         return $request;
     }
 
-    private function selectNominaNueva($bpin,$indicador,$meta,$periodo){
+    public function selectNominaNueva($data){
+        $bpin=$data['bpin']; 
+        $indicador=$data['indicador'];
+        $meta=$data['meta'];
+        $periodo=$data['periodo'];
+        $fuente = $data['fuente'];
 
         $sql = "SELECT COALESCE(sum(det.valor),0) as valor  
         FROM ccpetrp_detalle AS det
         INNER JOIN ccpetrp AS cab ON cab.consvigencia = det.consvigencia AND cab.vigencia = det.vigencia
         INNER JOIN humnomina_aprobado AS HN ON cab.vigencia = HN.vigencia AND cab.consvigencia = HN.id_rp 
         WHERE  HN.estado != 'N'  AND cab.tipo_mov='201' AND det.tipo_mov='201' AND cab.vigencia =$periodo AND  HN.vigencia = $periodo
-        AND det.bpim = '$bpin' AND det.indicador_producto = '$indicador' AND (det.meta = '$meta' OR det.meta = ' OR det.meta = 0')";
+        AND det.bpim = '$bpin' AND det.indicador_producto = '$indicador' 
+        AND (det.meta = '$meta' OR det.meta = ' OR det.meta = 0') AND det.fuente LIKE '$fuente%'";
         $valor = $this->select($sql)['valor'];
 
         $sql = "SELECT coalesce(sum(det.valor),0) as valor  
@@ -242,41 +258,63 @@ class SeguimientoPdtModel extends Mysql {
         INNER JOIN humnomina_aprobado AS HN ON cab.vigencia = HN.vigencia AND cab.consvigencia = HN.id_rp  
         WHERE HN.estado != 'N' AND cab.tipo_mov like '4%' AND det.tipo_mov like '4%'
         AND cab.vigencia =$periodo AND  HN.vigencia = $periodo
-        AND det.bpim = '$bpin' AND det.indicador_producto = '$indicador' AND (det.meta = '$meta' OR det.meta = '' OR det.meta = 0)";
-        $valorRev = $this->select($sql)['valor'];
+        AND det.bpim = '$bpin' AND det.indicador_producto = '$indicador' 
+        AND (det.meta = '$meta' OR det.meta = '' OR det.meta = 0) AND det.fuente LIKE '$fuente%'";
 
+        $valorRev = $this->select($sql)['valor'];
         $valor = $valor-$valorRev;
         return $valor;
     }
 
-    private function selectOrdenPago($bpin,$indicador,$meta,$periodo){
+    public function selectOrdenPago($data){
+        $bpin=$data['bpin']; 
+        $indicador=$data['indicador'];
+        $meta=$data['meta'];
+        $periodo=$data['periodo'];
+        $fuente = $data['fuente'];
+
         $sql = "SELECT COALESCE(sum(det.valor),0) as valor  
         FROM tesoordenpago_det AS det
         INNER JOIN tesoordenpago AS cab ON cab.id_orden = det.id_orden 
         WHERE cab.estado != 'R' AND cab.estado != 'N' AND det.vigencia = $periodo AND cab.vigencia = $periodo
-        AND det.bpim = '$bpin' AND det.indicador_producto = '$indicador' AND (det.meta = '$meta' OR det.meta = '' OR det.meta = 0)";
+        AND det.bpim = '$bpin' AND det.indicador_producto = '$indicador' 
+        AND (det.meta = '$meta' OR det.meta = '' OR det.meta = 0) AND det.fuente LIKE '$fuente%'";
         $request = $this->select($sql)['valor'];
         return $request;
     }
 
-    private function selectEgresoOrden($bpin,$indicador,$meta,$periodo){
+    public function selectEgresoOrden($data){
+        $bpin=$data['bpin']; 
+        $indicador=$data['indicador'];
+        $meta=$data['meta'];
+        $periodo=$data['periodo'];
+        $fuente = $data['fuente'];
+
         $sql = "SELECT COALESCE(sum(det.valor),0) as valor  
         FROM tesoordenpago_det AS det 
         INNER JOIN tesoegresos AS cab ON det.id_orden = cab.id_orden
         WHERE cab.vigencia = '$periodo' AND det.vigencia = '$periodo' AND cab.estado != 'N' AND cab.estado != 'R' 
-        AND det.bpim = '$bpin'  det.indicador_producto = '$indicador' AND (det.meta = '$meta' OR det.meta = '' OR det.meta = 0)";
+        AND det.bpim = '$bpin'  det.indicador_producto = '$indicador' 
+        AND (det.meta = '$meta' OR det.meta = '' OR det.meta = 0) AND det.fuente LIKE '$fuente%'";
         
         $request = $this->select($sql)['valor'];
         return $request;
     }
 
-    private function selectEgresoNomina($bpin,$indicador,$meta,$periodo){
+    public function selectEgresoNomina($data){
+        $bpin=$data['bpin']; 
+        $indicador=$data['indicador'];
+        $meta=$data['meta'];
+        $periodo=$data['periodo'];
+        $fuente = $data['fuente'];
+
         $sql = "SELECT COALESCE(sum(det.valordevengado),0) as valor  
         FROM tesoegresosnomina_det AS det
         INNER JOIN tesoegresosnomina AS cab ON det.id_egreso = cab.id_egreso
         WHERE cab.estado = 'S'  AND cab.vigencia = $periodo 
         AND NOT(det.tipo='SE' OR det.tipo='PE' OR det.tipo='DS' OR det.tipo='RE' OR det.tipo='FS') AND SUBSTRING(det.cuentap, 1, 3) = '2.3' 
-        AND det.bpin = '$bpin' AND det.indicador_producto = '$indicador' AND (det.meta = '$meta' OR det.meta = '' OR det.meta = 0)";
+        AND det.bpin = '$bpin' AND det.indicador_producto = '$indicador' 
+        AND (det.meta = '$meta' OR det.meta = '' OR det.meta = 0) AND det.fuente LIKE '$fuente%'";
         
         $request = $this->select($sql)['valor'];
         return $request;
