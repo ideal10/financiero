@@ -170,7 +170,7 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 
 		<table class='tablamv3'>
 			<thead>
-				<tr class='titulos ' style='text-align:center;'>
+				<tr class='titulos' style='text-align:center;'>
 					<th colspan="4">Tesoreria</th>
 					<th colspan="1">Contabilidad</th>
 					<th colspan="1">Herramientas</th>
