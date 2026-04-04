@@ -722,7 +722,14 @@
                         "orden"=>14,
                         "estado"=>1,
                         "ruta"=>"teso-reconocimientoPredial",
-                    ]
+                    ],
+                    [
+                        "nombre"=>"Facturas Persuasivas",
+                        "comando"=>"TFM",
+                        "orden"=>15,
+                        "estado"=>1,
+                        "ruta"=>"teso-ams-facturaspersuasivas",
+                    ],
                 ]
             ],
             [
