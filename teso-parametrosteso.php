@@ -11,6 +11,10 @@ require 'funciones.inc';
 
 session_start();
 date_default_timezone_set("America/Bogota");
+if (!checkPermisoLegacy("w", "teso-parametrosteso.php")) {
+	header("location: index2");
+	die();
+}
 ?>
 
 <!DOCTYPE html5>
