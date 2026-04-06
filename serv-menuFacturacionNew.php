@@ -6,7 +6,11 @@ require 'funciones.inc';
 session_start();
 cargarcodigopag(@$_GET['codpag'], @$_SESSION['nivel']);
 header('Cache-control: private');
-date_default_timezone_set('America/Bogota')
+date_default_timezone_set('America/Bogota');
+if (!checkPermisoLegacy("r", "serv-menuFacturacionNew.php")) {
+    header("location: index2");
+    die();
+}
 ?>
 <!DOCTYPE>
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">

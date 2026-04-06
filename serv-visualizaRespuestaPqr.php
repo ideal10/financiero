@@ -11,6 +11,10 @@ $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 date_default_timezone_set("America/Bogota");
+if (!checkPermisoLegacy("u", "serv-menuPQR.php")) {
+    header("location: index2");
+    die();
+}
 ?>
 <!DOCTYPE>
 <html lang=es>
@@ -108,10 +112,9 @@ date_default_timezone_set("America/Bogota");
                             <div class="form-control w-15">
                                 <label class="form-label m-0" for="">Consecutivo:</label>
                                 <div class="d-flex">
-                                    <button type="button" class="btn btn-primary" @click="nextItem('prev')">
-                                        << /button>
-                                            <input type="text" style="text-align:center;" v-model="info.consecutivo" @change="nextItem()">
-                                            <button type="button" class="btn btn-primary" @click="nextItem('next')">></button>
+                                    <button type="button" class="btn btn-primary" @click="nextItem('prev')"><</button>
+                                    <input type="text" style="text-align:center;" v-model="info.consecutivo" @change="nextItem()">
+                                    <button type="button" class="btn btn-primary" @click="nextItem('next')">></button>
                                 </div>
                             </div>
 
