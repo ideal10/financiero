@@ -1182,6 +1182,11 @@
         "estado"=>1,
         "menu"=> [
             [
+                "nombre" => "Reportes",
+                "estado" => 0
+            ],
+
+            [
                 "nombre" => "Recursos",
                 "estado" => 1,
                 "orden" => 1,
