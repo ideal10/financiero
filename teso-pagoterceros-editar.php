@@ -339,9 +339,9 @@ if (!checkPermisoLegacy("w", "teso-pagoterceros-vigant")) {
 					$sqlr = "SELECT id_retencion, valor FROM tesopagotercerosvigant_retenciones WHERE id_egreso = '$id_pago'";
 					$res = mysqli_query($linkbd, $sqlr);
 					while ($r = mysqli_fetch_row($res)) {
-						$_POST['ddescuentosRet'][];
+						/* $_POST['ddescuentosRet'][];
 						$_POST['dndescuentosRet'][];
-						$_POST['dporcentajes'][];
+						$_POST['dporcentajes'][]; */
 						$_POST['ddesvaloresRet'][] = $r[2];
 										
 					}
