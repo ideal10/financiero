@@ -9,6 +9,11 @@ $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
+if (!checkPermisoLegacy("r", "acti-gestiondelosactivos.php")) {
+	header("location: index2");
+	die();
+}
+
 $scroll = $_GET['scrtop'];
 $totreg = $_GET['totreg'];
 $idcta = $_GET['clase'];

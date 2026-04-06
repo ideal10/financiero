@@ -264,7 +264,7 @@
 
             if(!empty($request)){
                 foreach ($request as $e) {
-                    $arrTercero = getTercero($e['tercero']);
+                    $arrTercero = $e['tercero'] != "" ? getTercero($e['tercero']) : "";
                     $estado = "";
                     $url = URL."/serv-visualizar-recaudo.php?codRec=".$e['codigo_recaudo'];
                     array_push($arrData,array(
@@ -314,7 +314,7 @@
             $total = 0;
             if(!empty($request)){
                 foreach ($request as $e) {
-                    $arrTercero = getTercero($e['tercero']);
+                    $arrTercero = $e['tercero'] != "" ? getTercero($e['tercero']) : "";
                     $estado = "";
                     $url = URL."/teso-egresoverccpet.php?idop=".$e['idrecibo'];
                     array_push($arrData,array(
@@ -359,7 +359,7 @@
             $total = 0;
             if(!empty($request)){
                 foreach ($request as $e) {
-                    $arrTercero = getTercero($e['tercero']);
+                    $arrTercero = $e['tercero'] != "" ? getTercero($e['tercero']) : "";
                     $estado = "";
                     $url = URL."/teso-editapagotercerosvigant.php?idpago=".$e['idrecibo'];
                     array_push($arrData,array(
@@ -407,7 +407,7 @@
             $total = 0;
             if(!empty($request)){
                 foreach ($request as $e) {
-                    $arrTercero = getTercero($e['tercero']);
+                    $arrTercero = $e['tercero'] != "" ? getTercero($e['tercero']) : "";
                     $estado = "";
                     $url = URL."/teso-girarchequesver-ccpet.php?idegre=".$e['idrecibo'];
                     array_push($arrData,array(
@@ -456,7 +456,7 @@
                 
                 if(!empty($request)){
                     foreach ($request as $e) {
-                        $arrTercero = getTercero($e['tercero']);
+                        $arrTercero = $e['tercero'] != "" ? getTercero($e['tercero']) : "";
                         $estado = "";
                         array_push($arrData,array(
                             "tipo"=>"D",
@@ -502,7 +502,7 @@
             $total = 0;
             if(!empty($request)){
                 foreach ($request as $e) {
-                    $arrTercero = getTercero($e['tercero']);
+                    $arrTercero = $e['tercero'] != "" ? getTercero($e['tercero']) : "";
                     $estado = "";
                     $url = URL."/teso-editarecaudotransferencia.php?idrecaudo=".$e['idrecibo'];
                     $reflejar = URL."/ccp-recaudotransferencia-reflejar.php?idrecaudo=".$e['idrecibo'];
@@ -593,7 +593,7 @@
                 foreach ($request as $e) {
                     $sqlObj = "SELECT concepto,tercero FROM tesosinrecaudos WHERE id_recaudo = '$e[id_recaudo]'";
                     $requestObj = $this->select($sql);
-                    $arrTercero = getTercero($e['tercero']);
+                    $arrTercero = $e['tercero'] != "" ? getTercero($e['tercero']) : "";
                     $estado = "";
                     $url = URL."/teso-ingresoInternoEditar?id=".$e['idrecibo'];
                     $reflejar = URL."/ccp-sinrecibocaja-reflejar.php?idrecibo=".$e['idrecibo'];
@@ -648,7 +648,7 @@
             $total = 0;
             if(!empty($request)){
                 foreach ($request as $e) {
-                    $arrTercero = getTercero($e['tercero']);
+                    $arrTercero = $e['tercero'] != "" ? getTercero($e['tercero']) : "";
                     $estado = "";
                     $url = URL."/teso-visualizarIngresosBienesServicios.php?pos=".$e['idrecibo'];
                     $reflejar = "#";
@@ -753,7 +753,7 @@
                         $tercero = $this->select($sqlr);
                     }
 
-                    $arrTercero = getTercero($tercero['tercero']);
+                    $arrTercero = $e['tercero'] != "" ? getTercero($e['tercero']) : "";
                     $estado = "";
                     $url = URL."/teso-recibocajaver.php?idrecibo=".$e['idrecibo'];
                     $reflejar = URL."/ccp-recibocaja-reflejarppto?idrecibo=".$e['idrecibo'];
