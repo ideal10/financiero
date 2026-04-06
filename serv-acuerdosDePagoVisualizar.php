@@ -9,6 +9,10 @@ session_start();
 $linkbd = conectar_v7();
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 date_default_timezone_set("America/Bogota");
+if (!checkPermisoLegacy("u", "serv-acuerdosDePagoBuscar.php")) {
+    header("location: index2");
+    die();
+}
 
 $scroll = $_GET['scrtop'];
 $totreg = $_GET['totreg'];

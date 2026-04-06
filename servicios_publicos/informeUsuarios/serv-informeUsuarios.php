@@ -1,4 +1,4 @@
-e<?php
+<?php
 
 use Illuminate\Support\Arr;
 

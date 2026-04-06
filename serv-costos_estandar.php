@@ -9,6 +9,10 @@ if (empty($_SESSION)) {
     header("location: index.php");
 }
 date_default_timezone_set("America/Bogota");
+if (!checkPermisoLegacy("w", "serv-costos_estandarbuscar.php")) {
+    header("location: index2");
+    die();
+}
 ?>
 <!DOCTYPE>
 <html lang=es>

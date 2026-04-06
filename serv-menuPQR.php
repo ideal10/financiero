@@ -8,6 +8,10 @@ $linkbd->set_charset("utf8");
 
 session_start();
 date_default_timezone_set("America/Bogota");
+if (!checkPermisoLegacy("r", "serv-menuPQR.php")) {
+    header("location: index2");
+    die();
+}
 ?>
 <!DOCTYPE>
 <html lang="es">
