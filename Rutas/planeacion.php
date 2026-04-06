@@ -29,6 +29,12 @@
     $router->setRoute("planeacion/procesos/certificado-proyecto/ver/", "Planeacion/Procesos/CertificadoProyecto/ver");
     $router->setRoute("planeacion/procesos/certificado-proyecto/crear/", "Planeacion/Procesos/CertificadoProyecto/crear");
     $router->setRoute("planeacion/procesos/certificado-proyecto/pdf/", "Planeacion/Procesos/CertificadoProyecto/pdf");
+
+
+    //Acto administrativo
+    $router->setRoute("planeacion/procesos/acto-administrativo/crear/","Presupuesto/Procesos/ActoAdministrativo/crearActo");
+    $router->setRoute("planeacion/procesos/acto-administrativo/ver/","Presupuesto/Procesos/ActoAdministrativo/verActo");
+    $router->setRoute("planeacion/procesos/acto-administrativo/buscar/","Presupuesto/Procesos/ActoAdministrativo/buscarActo");
     
     /* Reportes */
 

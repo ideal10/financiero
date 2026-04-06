@@ -1,4 +1,5 @@
 <?php headerAdmin($data);?>
+<input type="hidden" value = "<?=$data['tipo_acto']?>" ref="actoTipo">
 <input type="hidden" name="" ref="intVigencia" value="<?= $data['vigencia']?>">
 <p class="ms-1">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios.</p>
 <div class="d-flex">

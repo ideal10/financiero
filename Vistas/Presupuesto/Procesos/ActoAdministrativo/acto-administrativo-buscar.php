@@ -1,4 +1,5 @@
 <?php headerAdmin($data); ?>
+<input type="hidden" value = "<?=$data['tipo_acto']?>" ref="actoTipo">
 <div class="d-flex">
     <div class="form-control">
         <label class="form-label">Fecha inicial:</label>

@@ -39,6 +39,7 @@ const app = ({
                 "traslado":{"valor":0,"valor_formato":"$0"},
             },
             strArchivo:"",
+            intTipoActoAdministrativo:"",
             strLink:"",
             strFechaInicial:new Date(new Date().getFullYear(), 0, 1).toISOString().split("T")[0],
             strFechaFinal:new Date().toISOString().split("T")[0],
@@ -46,6 +47,7 @@ const app = ({
     },
     mounted() {
         const intPageVal = this.$refs.pageType.value;
+        this.intTipoActoAdministrativo = this.$refs.actoTipo.value;
         if(intPageVal == 2){
             this.getEdit();
         }else if(intPageVal == 3){
@@ -81,9 +83,12 @@ const app = ({
                         "reduccion":vue.objValores.reduccion.valor,
                         "traslado":vue.objValores.traslado.valor,
                         "vigencia":vue.intVigencia,
+                        "tipo_acto_administrativo":vue.intTipoActoAdministrativo
                     }
+
                     formData.append("data",JSON.stringify(data));
                     formData.append("archivo",vue.strArchivo);
+                    
                     vue.isLoading = true;
                     const response = await fetch(base_url+"/Presupuesto/Procesos/ActoAdministrativo/guardar",{method:"POST",body:formData});
                     const objData = await response.json();
@@ -93,7 +98,7 @@ const app = ({
                         Swal.fire("Guardado",objData.msg,"success");
                         if(vue.intConsecutivo == ""){
                             setTimeout(function(){
-                                window.location.href=base_url+'/presupuesto/procesos/acto-administrativo/ver/'+objData.id;
+                                vue.redirect(objData.id)
                             },1500);
                         }else{
                             vue.getEdit();
@@ -121,6 +126,7 @@ const app = ({
             formData.append("pagina",this.intPagina);
             formData.append("fecha_inicial",this.strFechaInicial);
             formData.append("fecha_final",this.strFechaFinal);
+            formData.append("tipo_acto_administrativo",this.intTipoActoAdministrativo);
 
             this.isLoading = true;
             const response = await fetch(base_url+"/Presupuesto/Procesos/ActoAdministrativo/getBuscar",{method:"POST",body:formData,signal});
@@ -137,6 +143,7 @@ const app = ({
             const codigo = this.$refs.intConsecutivo.value;
             let formData = new FormData();
             formData.append("codigo",codigo);
+            formData.append("tipo_acto_administrativo",this.intTipoActoAdministrativo);
             this.isLoading = true;
             const response = await fetch(base_url+"/Presupuesto/Procesos/ActoAdministrativo/getDatos",{method:"POST",body:formData});
             const objData = await response.json();
@@ -160,7 +167,7 @@ const app = ({
                 this.strLink = data.archivo != "" ? base_url+"/assets/files/"+data.archivo : "";
                 this.arrConsecutivos = objData.consecutivos;
             }else{
-                window.location.href=base_url+'/presupuesto/procesos/acto-administrativo/ver/'+objData.id;
+                this.redirect(objData.id)
             }
         },
 
@@ -179,6 +186,7 @@ const app = ({
                 if(result.isConfirmed){
                     const formData = new FormData();
                     formData.append("id",id);
+                    formData.append("tipo_acto_administrativo",vueObject.intTipoActoAdministrativo);
                     const response = await fetch(base_url+"/Presupuesto/Procesos/ActoAdministrativo/anular",{method:"POST",body:formData});
                     const objData = await response.json();
                     if(objData.status){
@@ -202,7 +210,16 @@ const app = ({
             }else if(type=="prev" && this.arrConsecutivos[--index]){
                 id = this.arrConsecutivos[index--].id;
             }
-            window.location.href=base_url+'/presupuesto/procesos/acto-administrativo/ver/'+id;
+
+            this.redirect(id)
+        },
+
+        redirect:function(id){
+            if(this.intTipoActoAdministrativo == 1){
+                window.location.href=base_url+'/presupuesto/procesos/acto-administrativo/ver/'+id;
+            }else{
+                window.location.href=base_url+'/planeacion/procesos/acto-administrativo/ver/'+id;
+            }
         },
 
         getBotones:function(){
@@ -218,7 +235,7 @@ const app = ({
             }else if(tipo=="buscar"){
                 window.open(base_url+"/assets/files/"+archivo,'','');mypop.focus();
             }else{
-                window.location.href=base_url+'/presupuesto/procesos/acto-administrativo/ver/'+id;
+                this.redirect(id)
             }
         },
 
