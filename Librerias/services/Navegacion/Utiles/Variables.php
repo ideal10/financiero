@@ -802,6 +802,10 @@
                     ]
                 ]
             ],
+            [
+                "nombre"=>"Ingresos",
+                "estado"=>0,
+            ]
         ],
     ];
 
