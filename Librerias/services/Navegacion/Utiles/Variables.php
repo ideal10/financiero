@@ -1308,7 +1308,7 @@
                         "nombre" => "Recuperacion / Donacion de Activos",
                         "comando" => "",
                         "orden" => 1,
-                        "estado" => 1,
+                        "estado" => 0,
                         "ruta" => ""
                     ],
 
@@ -1316,7 +1316,7 @@
                         "nombre" => "Programación Contable",
                         "comando" => "",
                         "orden" => 1,
-                        "estado" => 1,
+                        "estado" => 0,
                         "ruta" => ""
                     ],
 
@@ -1324,7 +1324,7 @@
                         "nombre" => "Construir Activos",
                         "comando" => "",
                         "orden" => 1,
-                        "estado" => 1,
+                        "estado" => 0,
                         "ruta" => ""
                     ],
 
@@ -1332,7 +1332,7 @@
                         "nombre" => "Menu de certificados",
                         "comando" => "",
                         "orden" => 1,
-                        "estado" => 1,
+                        "estado" => 0,
                         "ruta" => ""
                     ],
 
