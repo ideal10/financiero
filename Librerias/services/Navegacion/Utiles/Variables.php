@@ -1199,6 +1199,62 @@
                         "estado" => 0,
                         "ruta" => "acti-buscaPrototipos"
                     ],
+
+                    [
+                        "nombre" => "Parametros Control de Activos",
+                        "comando" => "",
+                        "orden" => 4,
+                        "estado" => 0,
+                        "ruta" => ""
+                    ],
+
+                    [
+                        "nombre" => "Clasificación de activos",
+                        "comando" => "",
+                        "orden" => 1,
+                        "estado" => 0,
+                        "ruta" => ""
+                    ],
+
+                    [
+                        "nombre" => "Activar Areas AF",
+                        "comando" => "",
+                        "orden" => 1,
+                        "estado" => 0,
+                        "ruta" => ""
+                    ],
+
+                    [
+                        "nombre" => "Tipo de Movimiento CA",
+                        "comando" => "",
+                        "orden" => 1,
+                        "estado" => 0,
+                        "ruta" => ""
+                    ],
+
+                    [
+                        "nombre" => "Origen activos",
+                        "comando" => "",
+                        "orden" => 1,
+                        "estado" => 0,
+                        "ruta" => ""
+                    ],
+
+                    [
+                        "nombre" => "Disposicion De Los Activos",
+                        "comando" => "",
+                        "orden" => 1,
+                        "estado" => 0,
+                        "ruta" => ""
+                    ],
+
+                    [
+                        "nombre" => "Parametros Control de Activos",
+                        "comando" => "",
+                        "orden" => 1,
+                        "estado" => 0,
+                        "ruta" => ""
+                    ],
                     
                     /* Activa */
                     [
@@ -1247,6 +1303,40 @@
                 "estado" => 1,
                 "orden" => 3,
                 "opciones" => [
+                    /* Desactiva */
+                    [
+                        "nombre" => "Recuperacion / Donacion de Activos",
+                        "comando" => "",
+                        "orden" => 1,
+                        "estado" => 1,
+                        "ruta" => ""
+                    ],
+
+                    [
+                        "nombre" => "Programación Contable",
+                        "comando" => "",
+                        "orden" => 1,
+                        "estado" => 1,
+                        "ruta" => ""
+                    ],
+
+                    [
+                        "nombre" => "Construir Activos",
+                        "comando" => "",
+                        "orden" => 1,
+                        "estado" => 1,
+                        "ruta" => ""
+                    ],
+
+                    [
+                        "nombre" => "Menu de certificados",
+                        "comando" => "",
+                        "orden" => 1,
+                        "estado" => 1,
+                        "ruta" => ""
+                    ],
+
+                    /* Activa */
                     [
                         "nombre" => "Menu certificados",
                         "comando" => "",
@@ -1269,6 +1359,14 @@
                         "orden" => 1,
                         "estado" => 0,
                         "ruta" => "acti-reporteActivosFijos"
+                    ],
+
+                    [
+                        "nombre" => "Hoja Inventario",
+                        "comando" => "",
+                        "orden" => 1,
+                        "estado" => 0,
+                        "ruta" => ""
                     ],
 
                     [
