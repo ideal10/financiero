@@ -1179,7 +1179,137 @@
         "Activos Fijos",
         "img" => "modulo_activos.png",
         "descripcion" => "Supervise y administre el ciclo de vida de los activos físicos de la entidad, asegurando su uso eficiente y prolongando su vida útil.",
-        "estado"=>1
+        "estado"=>1,
+        "menu"=> [
+            [
+                "nombre" => "Recursos",
+                "estado" => 1,
+                "orden" => 1,
+                "opciones" => [
+                    /* Desactiva */
+                    [
+                        "nombre" => "Prototipo",
+                        "comando" => "",
+                        "orden" => 2,
+                        "estado" => 0,
+                        "ruta" => "acti-buscaPrototipos"
+                    ],
+                    
+                    /* Activa */
+                    [
+                        "nombre" => "Terceros",
+                        "comando" => "",
+                        "orden" => 1,
+                        "estado" => 1,
+                        "ruta" => "acti-buscaterceros"
+                    ],
+
+                    [
+                        "nombre" => "Prototipos",
+                        "comando" => "",
+                        "orden" => 2,
+                        "estado" => 1,
+                        "ruta" => "acti-buscaPrototipos"
+                    ],
+
+                    [
+                        "nombre" => "Ubicaciones",
+                        "comando" => "",
+                        "orden" => 3,
+                        "estado" => 1,
+                        "ruta" => "acti-buscarUbicacion"
+                    ]
+                ],
+            ],
+
+            [
+                "nombre" => "Procesos",
+                "estado" => 1,
+                "orden" => 2,
+                "opciones" => [
+                    [
+                        "nombre" => "Gestion de los activos",
+                        "comando" => "",
+                        "orden" => 1,
+                        "estado" => 1,
+                        "ruta" => "acti-gestiondelosactivos"
+                    ]
+                ],
+            ],
+
+            [
+                "nombre" => "Herramientas",
+                "estado" => 1,
+                "orden" => 3,
+                "opciones" => [
+                    [
+                        "nombre" => "Menu certificados",
+                        "comando" => "",
+                        "orden" => 1,
+                        "estado" => 1,
+                        "ruta" => "acti-menuCertificados"
+                    ]
+                ],
+            ],
+
+            [
+                "nombre" => "Informes",
+                "estado" => 1,
+                "orden" => 4,
+                "opciones" => [
+                    /* Desactiva */
+                    [
+                        "nombre" => "Reporte Activos",
+                        "comando" => "",
+                        "orden" => 1,
+                        "estado" => 0,
+                        "ruta" => "acti-reporteActivosFijos"
+                    ],
+
+                    [
+                        "nombre" => "Ficha técnica activo",
+                        "comando" => "",
+                        "orden" => 2,
+                        "estado" => 0,
+                        "ruta" => "acti-fichaTecnicaActivo"
+                    ],
+
+                    [
+                        "nombre" => "Reporte contraloria",
+                        "comando" => "",
+                        "orden" => 3,
+                        "estado" => 0,
+                        "ruta" => "acti-reportecontraloria"
+                    ],
+
+                    /* Activa */
+
+                    [
+                        "nombre" => "Reporte de activos",
+                        "comando" => "",
+                        "orden" => 1,
+                        "estado" => 1,
+                        "ruta" => "acti-reporteActivosFijos"
+                    ],
+                    
+                    [
+                        "nombre" => "Ficha tecnica activo",
+                        "comando" => "",
+                        "orden" => 2,
+                        "estado" => 1,
+                        "ruta" => "acti-fichaTecnicaActivo"
+                    ],
+
+                    [
+                        "nombre" => "Reporte contraloria",
+                        "comando" => "",
+                        "orden" => 3,
+                        "estado" => 1,
+                        "ruta" => "acti-reportecontraloria"
+                    ],
+                ],
+            ],
+        ]
     ];
 
     const MODULO_MIPG = [
@@ -1633,41 +1763,7 @@
                 "orden"=>1,
                 "opciones"=>[
                     //Desactiva
-                    [
-                        "nombre"=>"Parametros SP",
-                        "comando"=>"",
-                        "orden"=>1,
-                        "estado"=>0,
-                        "ruta"=>"",
-                    ],
-                    [
-                        "nombre"=>"Suscriptores",
-                        "comando"=>"",
-                        "orden"=>1,
-                        "estado"=>0,
-                        "ruta"=>"",
-                    ],
-                    [
-                        "nombre"=>"Tarifas de Consumo",
-                        "comando"=>"",
-                        "orden"=>1,
-                        "estado"=>0,
-                        "ruta"=>"",
-                    ],
-                    [
-                        "nombre"=>"Tarifa de cargo fijo",
-                        "comando"=>"",
-                        "orden"=>1,
-                        "estado"=>0,
-                        "ruta"=>"",
-                    ],
-                    [
-                        "nombre"=>"Tarifa de consumo",
-                        "comando"=>"",
-                        "orden"=>1,
-                        "estado"=>0,
-                        "ruta"=>"",
-                    ],
+                    
                     //Activa
                     [
                         "nombre"=>"Parametros",
@@ -1764,69 +1860,7 @@
                 "orden"=>2,
                 "opciones"=>[
                     //Desactiva
-                    [
-                        "nombre"=>"Lectura acueducto y alcantarillado",
-                        "comando"=>"",
-                        "orden"=>1,
-                        "estado"=>0,
-                        "ruta"=>"",
-                    ],
-                    [
-                        "nombre"=>"Orden de rutas",
-                        "comando"=>"",
-                        "orden"=>1,
-                        "estado"=>0,
-                        "ruta"=>"",
-                    ],
-                    [
-                        "nombre"=>"Asigna novedades",
-                        "comando"=>"",
-                        "orden"=>1,
-                        "estado"=>0,
-                        "ruta"=>"",
-                    ],
-                    [
-                        "nombre"=>"Menu facturacion",
-                        "comando"=>"",
-                        "orden"=>1,
-                        "estado"=>0,
-                        "ruta"=>"",
-                    ],
-                    [
-                        "nombre"=>"Facturas",
-                        "comando"=>"",
-                        "orden"=>1,
-                        "estado"=>0,
-                        "ruta"=>"",
-                    ],
-                    [
-                        "nombre"=>"Recaudo Completo",
-                        "comando"=>"",
-                        "orden"=>1,
-                        "estado"=>0,
-                        "ruta"=>"",
-                    ],
-                    [
-                        "nombre"=>"Recaudo",
-                        "comando"=>"",
-                        "orden"=>1,
-                        "estado"=>0,
-                        "ruta"=>"",
-                    ],
-                    [
-                        "nombre"=>"Recaudo archivo plano",
-                        "comando"=>"",
-                        "orden"=>1,
-                        "estado"=>0,
-                        "ruta"=>"",
-                    ],
-                    [
-                        "nombre"=>"Asignacion novedades",
-                        "comando"=>"",
-                        "orden"=>1,
-                        "estado"=>0,
-                        "ruta"=>"",
-                    ],
+                    
 
                     //Activa
                     [
@@ -1915,34 +1949,6 @@
                 "orden"=>3,
                 "opciones"=>[
                     //Desactiva
-                    [
-                        "nombre"=>"Reversa factura",
-                        "comando"=>"",
-                        "orden"=>1,
-                        "estado"=>0,
-                        "ruta"=>"",
-                    ],
-                    [
-                        "nombre"=>"Reliquidar factura",
-                        "comando"=>"",
-                        "orden"=>1,
-                        "estado"=>0,
-                        "ruta"=>"",
-                    ],
-                    [
-                        "nombre"=>"Habilitar facturas vencidas",
-                        "comando"=>"",
-                        "orden"=>1,
-                        "estado"=>0,
-                        "ruta"=>"",
-                    ],
-                    [
-                        "nombre"=>"Gestión y corrección de cartera",
-                        "comando"=>"",
-                        "orden"=>1,
-                        "estado"=>0,
-                        "ruta"=>"",
-                    ],
 
                     //Activa
                     [
@@ -2004,13 +2010,6 @@
                 "orden"=>5,
                 "opciones" => [
                     //Desactiva
-                    [
-                        "nombre"=>"Menu de PQR",
-                        "comando"=>"",
-                        "orden"=>1,
-                        "estado"=>0,
-                        "ruta"=>"",
-                    ],
 
                     //Activa
                     [
