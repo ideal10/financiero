@@ -28,6 +28,7 @@ const app = {
             arrVigencias:[],
             arrLineas:[],
             arrDetalle:[],
+            arrFuentes:[],
             intPdt:"",
             intLinea:"",
             intVigencia:new Date().getFullYear(),
@@ -56,68 +57,7 @@ const app = {
         getVigencias: async function() {
             let indice = this.arrPdts.findIndex(item => item.id === this.intPdt);
             let vigenciaInicial = parseInt(this.arrPdts[indice].vigencia_inicial);
-            this.arrVigencias = [
-                {
-                    periodo:vigenciaInicial,
-                    fisico:[
-                        "Ejecución física",
-                        "Avance físico",
-                        "Explicación",
-                    ],
-                    financiero:[
-                        "Compromisos",
-                        "Obligaciones",
-                        "Pagos",
-                        "Avance",
-                        "Explicación",
-                    ],
-                },
-                {
-                    periodo:vigenciaInicial + 1,
-                    fisico:[
-                        "Ejecución física",
-                        "Avance físico",
-                        "Explicación",
-                    ],
-                    financiero:[
-                        "Compromisos",
-                        "Obligaciones",
-                        "Pagos",
-                        "Avance",
-                        "Explicación",
-                    ],
-                },
-                {
-                    periodo:vigenciaInicial + 2,
-                    fisico:[
-                        "Ejecución física",
-                        "Avance físico",
-                        "Explicación",
-                    ],
-                    financiero:[
-                        "Compromisos",
-                        "Obligaciones",
-                        "Pagos",
-                        "Avance",
-                        "Explicación",
-                    ],
-                },
-                {
-                    periodo:vigenciaInicial + 3,
-                    fisico:[
-                        "Ejecución física",
-                        "Avance físico",
-                        "Explicación",
-                    ],
-                    financiero:[
-                        "Compromisos",
-                        "Obligaciones",
-                        "Pagos",
-                        "Avance",
-                        "Explicación",
-                    ],
-                },
-            ];
+            this.arrVigencias = [vigenciaInicial,vigenciaInicial+1,vigenciaInicial+2,vigenciaInicial+3];
         },
 
         generar: async function(){
@@ -148,7 +88,8 @@ const app = {
             const response = await fetch(base_url+"/Planeacion/Reportes/SeguimientoPdtFuentes/generar",{method:"POST",body:formData});
             const objData = await response.json();
             this.isLoading = false;
-            this.arrDetalle = objData;
+            this.arrDetalle = objData.data;
+            this.arrFuentes = objData.fuentes;
         },
 
         showTab:function(tab){
@@ -206,7 +147,7 @@ const app = {
             const form = document.createElement("form");
             form.method ="post";
             form.target="_blank";
-            form.action = base_url+"/Planeacion/Reportes/SeguimientoPdt/excel";
+            form.action = base_url+"/Planeacion/Reportes/SeguimientoPdtFuentes/excel";
             function addField(name,value){
                 const input = document.createElement("input");
                 input.type="hidden";

@@ -126,6 +126,11 @@ var app = new Vue({
 				Swal.fire("Atención!", "debe seleccionar la cuenta a conciliar.", "warning");
 				return false;
 			}
+			let tipoDato = 0;
+			if(type == 3){
+				tipoDato = 1; 
+			}
+			
 			const payload = {
 				action: type == 1 ? "pdf" : "excel",
 				fecha_inicial: this.txtFechaInicial,
@@ -142,7 +147,8 @@ var app = new Vue({
 				credito_noconciliado: this.txtCreditoNoConciliado,
 				debito_conciliado: this.txtDebitoConciliado,
 				debito_noconciliado: this.txtDebitoNoConciliado,
-				type: app.isExport
+				type: app.isExport,
+				tipo_dato: tipoDato
 			};
 			this.isLoading = true;
 			try {

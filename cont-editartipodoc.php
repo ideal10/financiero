@@ -28,30 +28,41 @@ $altura = $_GET['altura'];
     <link href="css/css2.css" rel="stylesheet" type="text/css" />
     <link href="css/css3.css" rel="stylesheet" type="text/css" />
     <link href="css/style.css" rel="stylesheet" type="text/css" />
-    <script type="text/javascript" src="css/programas.js"></script>
+    <script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
     <script>
         function guardar() {
             var validacion01 = document.getElementById('nombre').value;
-            if (validacion01.trim() != '') { despliegamodalm('visible', '4', 'Esta Seguro de Modificar', '1'); }
-            else { despliegamodalm('visible', '2', 'Falta informacion para Crear el Comprobante'); }
+            if (validacion01.trim() != '') {
+                despliegamodalm('visible', '4', 'Esta Seguro de Modificar', '1');
+            } else {
+                despliegamodalm('visible', '2', 'Falta informacion para Crear el Comprobante');
+            }
         }
+
         function despliegamodalm(_valor, _tip, mensa, pregunta) {
             document.getElementById("bgventanamodalm").style.visibility = _valor;
-            if (_valor == "hidden") { document.getElementById('ventanam').src = ""; }
-            else {
+            if (_valor == "hidden") {
+                document.getElementById('ventanam').src = "";
+            } else {
                 switch (_tip) {
                     case "1":
-                        document.getElementById('ventanam').src = "ventana-mensaje1.php?titulos=" + mensa; break;
+                        document.getElementById('ventanam').src = "ventana-mensaje1.php?titulos=" + mensa;
+                        break;
                     case "2":
-                        document.getElementById('ventanam').src = "ventana-mensaje3.php?titulos=" + mensa; break;
+                        document.getElementById('ventanam').src = "ventana-mensaje3.php?titulos=" + mensa;
+                        break;
                     case "3":
-                        document.getElementById('ventanam').src = "ventana-mensaje2.php?titulos=" + mensa; break;
+                        document.getElementById('ventanam').src = "ventana-mensaje2.php?titulos=" + mensa;
+                        break;
                     case "4":
-                        document.getElementById('ventanam').src = "ventana-consulta1.php?titulos=" + mensa + "&idresp=" + pregunta; break;
+                        document.getElementById('ventanam').src = "ventana-consulta1.php?titulos=" + mensa + "&idresp=" + pregunta;
+                        break;
                 }
             }
         }
-        function funcionmensaje() { }
+
+        function funcionmensaje() {}
+
         function respuestaconsulta(pregunta) {
             switch (pregunta) {
                 case "1":
@@ -70,7 +81,7 @@ $altura = $_GET['altura'];
 </head>
 
 <body>
-    <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+
     <span id="todastablas2"></span>
     <?php
     $numpag = $_GET['numpag'];
@@ -79,7 +90,9 @@ $altura = $_GET['altura'];
     ?>
     <table>
         <tr>
-            <script>barra_imagenes("para");</script><?php cuadro_titulos(); ?>
+            <script>
+                barra_imagenes("para");
+            </script><?php cuadro_titulos(); ?>
         </tr>
         <tr>
             <?php menu_desplegable("para"); ?>
@@ -174,11 +187,11 @@ $altura = $_GET['altura'];
                 <td style="width:15%;">
                     <select name="estado" id="estado" style="width:100%;">
                         <option value="S" <?php if ($_POST['estado'] == 'S') {
-                            echo "SELECTED";
-                        } ?>>SI</option>
+                                                echo "SELECTED";
+                                            } ?>>SI</option>
                         <option value="N" <?php if ($_POST['estado'] == 'N') {
-                            echo "SELECTED";
-                        } ?>>NO</option>
+                                                echo "SELECTED";
+                                            } ?>>NO</option>
                     </select>
                 </td>
             </tr>
@@ -197,7 +210,6 @@ $altura = $_GET['altura'];
                             } else {
                                 echo "<option value='$row[0]'>$row[1]</option>";
                             }
-
                         }
                         ?>
 
@@ -212,12 +224,12 @@ $altura = $_GET['altura'];
                 <td style="width:15%;">
                     <select name="tipomov" id="tipomov" style="width:100%;">
                         <option value="1" <?php if ($_POST['tipomov'] == '0')
-                            echo "SELECTED"; ?>>Seleccione movimiento
+                                                echo "SELECTED"; ?>>Seleccione movimiento
                         </option>
                         <option value="1" <?php if ($_POST['tipomov'] == '1')
-                            echo "SELECTED"; ?>>1 - Entrada </option>
+                                                echo "SELECTED"; ?>>1 - Entrada </option>
                         <option value="2" <?php if ($_POST['tipomov'] == '2')
-                            echo "SELECTED"; ?>>2 - Salida </option>
+                                                echo "SELECTED"; ?>>2 - Salida </option>
                     </select>
                 </td>
             </tr>

@@ -11,10 +11,10 @@ class SeguimientoPdt extends Controllers{
 
 
     public function buscar(){
-        if(true){
+        if(checkPermiso("r","planeacion/reportes/seguimiento-pdt/buscar")){
             $data['botones'] = [
                 "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/planeacion/reportes/seguimiento-pdt/buscar"],
-                /* "excel" => ["mostrar"=>true,"funcion"=>"exportData('excel')"], */
+                "excel" => ["mostrar"=>true,"funcion"=>"exportData('excel')"],
             ];
             $data['titulo_pagina'] = "Seguimiento al PDT";
             $data['vue'] = true;
@@ -26,8 +26,29 @@ class SeguimientoPdt extends Controllers{
         }
     }
 
+    public function excel(){
+        if(checkPermiso("r","planeacion/reportes/seguimiento-pdt/buscar")){
+            $filtros = json_decode($_POST['data'],true);
+            $entidad = configBasica();
+            $request = $this->model->selectDatos($filtros);
+            
+            $data['vigencias'] = $filtros['vigencias'];
+            $data['vigencias_seleccionadas'] = $filtros['vigencias_seleccionadas'];
+            $data['vue'] = true;
+            $data['titulo_pagina'] = "SEGUIMIENTO PLAN DE DESARROLLO TERRITORIAL";
+            $data['modulo'] = "PLANEACIÓN - $entidad[razonsocial]";
+            $data['nombre_archivo'] ="seguimiento_pdt_$entidad[razonsocial]_$entidad[nit]_".rand()*1000;
+            $data['objeto'] = $this;
+            $data['data'] = $request;
+            $this->view->getView($this,"Planeacion/Reportes/SeguimientoPdt/seguimiento-pdt-excel",$data,true);
+        }else{
+            header("location: ".URL);
+            die();
+        }
+    }
+
     public function generar(){
-        if(true) {
+        if(checkPermiso("r","planeacion/reportes/seguimiento-pdt/buscar")){
             if($_POST){
                 $filtros = json_decode($_POST['data'],true);
                 $data = $this->model->selectDatos($filtros);
@@ -38,7 +59,7 @@ class SeguimientoPdt extends Controllers{
     }
 
     public function getLineas() {
-        if(true) {
+        if(checkPermiso("r","planeacion/reportes/seguimiento-pdt/buscar")){
             $id = intval($_POST['id']);
             $arrResponse = array("lineas_estrategicas" => $this->model->selectLineas($id));
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -47,7 +68,7 @@ class SeguimientoPdt extends Controllers{
     }
 
     public function getDatosIniciales(){
-        if(true){
+        if(checkPermiso("r","planeacion/reportes/seguimiento-pdt/buscar")){
             $data = [
                 "pdts"=>$this->model->selectPDTs(),
                 "sectores"=>HelperPlaneacion::getSectoresBancoProyectos(),

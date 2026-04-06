@@ -1,44 +1,45 @@
 <?php
-	header("Cache-control: no-cache, no-store, must-revalidate");
-	header("Content-Type: text/html;charset=utf8");
+header("Cache-control: no-cache, no-store, must-revalidate");
+header("Content-Type: text/html;charset=utf8");
 
-	require 'comun.inc';
-	require 'funciones.inc';
-	require "conversor.php";
-	require "validaciones.inc";
+require 'comun.inc';
+require 'funciones.inc';
+require "conversor.php";
+require "validaciones.inc";
 
-	$linkbd = conectar_v7();
-	$linkbd->set_charset("utf8");
+$linkbd = conectar_v7();
+$linkbd->set_charset("utf8");
 
-	session_start();
-	date_default_timezone_set("America/Bogota");
-	if(!checkPermisoLegacy("w","ccp-destinodecompra")){
-		header("location: index2");
-		die();  
-	}
+session_start();
+date_default_timezone_set("America/Bogota");
+if (!checkPermisoLegacy("w", "ccp-destinodecompra")) {
+	header("location: index2");
+	die();
+}
 ?>
 <!DOCTYPE>
 <html lang="es">
+
 <head>
 	<meta charset="utf-8" />
 	<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
 	<meta name="viewport" content="user-scalable=no">
 	<title>:: IDEAL 10 - Contabilidad</title>
 	<link href="favicon.ico" rel="shortcut icon" />
-	<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
-	<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
+	<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
+	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/tabs2.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
-	<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
-	<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
-	<script type="text/javascript" src="JQuery/jquery-2.1.4.min.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
+	<script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
+	<script type="text/javascript" src="css/calendario.js?<?php echo filemtime('css/calendario.js'); ?>"></script>
+	<script type="text/javascript" src="JQuery/jquery-2.1.4.min.js?<?php echo filemtime('JQuery/jquery-2.1.4.min.js'); ?>"></script>
 	<script>
 		function guardar() {
 			var rp = document.form2.rp.value;
 			var tercero = document.form2.ntercero.value;
 			var retencion = document.form2.retencion.value;
 			var cuentasCont = document.getElementsByName('cuentaDebito[]');
-            var cuentasCont2 = document.getElementsByName('cuentaCredito[]');
+			var cuentasCont2 = document.getElementsByName('cuentaCredito[]');
 			var retenciones_det = document.getElementsByName('ddescuentos[]');
 			var cuentaContable = true;
 			for (var x = 0; x < cuentasCont.length; x++) {
@@ -48,31 +49,45 @@
 			}
 			if (retencion != "" || retenciones_det.length > 0) {
 				if (rp != "" && tercero != "" && cuentaContable) {
-					despliegamodalm('visible', '4', '¿Esta seguro que desea guardar?', '1'); 
-				} else { 
-					despliegamodalm('visible', '2', 'Faltan datos por ingresar'); 
+					despliegamodalm('visible', '4', '¿Esta seguro que desea guardar?', '1');
+				} else {
+					despliegamodalm('visible', '2', 'Faltan datos por ingresar');
 				}
 			} else {
 				despliegamodalm('visible', '2', 'Si no tiene retenciones, escoger no aplica en la pestaña de retenciones.');
 			}
 		}
+
 		function despliegamodalm(_valor, _tip, msj, ask) {
 			document.getElementById("bgventanamodalm").style.visibility = _valor;
-			if (_valor == "hidden") { document.getElementById('ventanam').src = ""; }
-			else {
+			if (_valor == "hidden") {
+				document.getElementById('ventanam').src = "";
+			} else {
 				switch (_tip) {
-					case "1": document.getElementById('ventanam').src = "ventana-mensaje1.php?titulos=" + msj; break;
-					case "2": document.getElementById('ventanam').src = "ventana-mensaje3.php?titulos=" + msj; break;
-					case "3": document.getElementById('ventanam').src = "ventana-mensaje2.php?titulos=" + msj; break;
-					case "4": document.getElementById('ventanam').src = "ventana-consulta1.php?titulos=" + msj + "&idresp=" + ask; break;
-					case "5": document.getElementById('ventanam').src = "ventana-mensaje2b.php?titulos=" + msj + "&accionx=" + ask; break;
+					case "1":
+						document.getElementById('ventanam').src = "ventana-mensaje1.php?titulos=" + msj;
+						break;
+					case "2":
+						document.getElementById('ventanam').src = "ventana-mensaje3.php?titulos=" + msj;
+						break;
+					case "3":
+						document.getElementById('ventanam').src = "ventana-mensaje2.php?titulos=" + msj;
+						break;
+					case "4":
+						document.getElementById('ventanam').src = "ventana-consulta1.php?titulos=" + msj + "&idresp=" + ask;
+						break;
+					case "5":
+						document.getElementById('ventanam').src = "ventana-mensaje2b.php?titulos=" + msj + "&accionx=" + ask;
+						break;
 				}
 			}
 		}
+
 		function funcionmensaje() {
 			var idcod = document.getElementById('numero').value
 			document.location.href = "ccp-destinodecompraeditar.php?id=" + idcod;
 		}
+
 		function respuestaconsulta(ask) {
 			switch (ask) {
 				case "1":
@@ -81,10 +96,12 @@
 					break;
 			}
 		}
+
 		function despliegamodal2(_valor, v, _vaux = '', pos = '', sector = '', destino = '', seccion = '', inputIndex = '') {
 			document.getElementById("bgventanamodal2").style.visibility = _valor;
-			if (_valor == "hidden") { document.getElementById('ventana2').src = ""; }
-			else {
+			if (_valor == "hidden") {
+				document.getElementById('ventana2').src = "";
+			} else {
 				switch (v) {
 					case '1':
 						var numvigen = document.getElementById('vigencia').value;
@@ -98,27 +115,36 @@
 				}
 			}
 		}
+
 		function buscarp(e) {
 			if (document.form2.rp.value != "") {
 				document.form2.brp.value = '1';
 				document.form2.submit();
 			}
 		}
+
 		function cambiocheck(id) {
 			var nomid = 'idswsino' + id;
-			if (document.getElementById(nomid).value == 'checked') { document.getElementById(nomid).value = 'N'; }
-			else { document.getElementById(nomid).value = 'checked'; }
+			if (document.getElementById(nomid).value == 'checked') {
+				document.getElementById(nomid).value = 'N';
+			} else {
+				document.getElementById(nomid).value = 'checked';
+			}
 		}
+
 		function agregardetalled() {
 			if (document.form2.permisoac.value != '1') {
 				if (document.form2.retencion.value != "" && document.form2.vporcentaje.value != "") {
 					document.form2.agregadetdes.value = 1;
 					document.form2.submit();
+				} else {
+					despliegamodalm('visible', '2', 'Falta información para poder Agregar');
 				}
-				else { despliegamodalm('visible', '2', 'Falta información para poder Agregar'); }
+			} else {
+				despliegamodalm('visible', '2', 'No se puede agregar la retención hasta que no se corrija la parametrización');
 			}
-			else { despliegamodalm('visible', '2', 'No se puede agregar la retención hasta que no se corrija la parametrización'); }
 		}
+
 		function eliminard(variable) {
 			if (confirm("Esta Seguro de Eliminar")) {
 				document.form2.eliminad.value = variable;
@@ -127,22 +153,28 @@
 				document.form2.submit();
 			}
 		}
+
 		function editarretencion() {
 			var id = document.form2.retencion.value;
 			var win = window.open("teso-retencionesPagoEditar.php?id=" + id, '_blank');
 			win.focus();
 		}
+
 		function limpiar01(pos) {
 			document.getElementsByName('cuentaDebito[]').item(pos).value = '';
 			document.getElementsByName('cuentaCredito[]').item(pos).value = '';
 			document.form2.cuendevcre.value = pos;
 			document.form2.submit();
 		}
+
 		function accionventana(idf) {
 			switch (idf) {
-				case "1": location.href = 'ccp-destinodecompra.php'; break;
+				case "1":
+					location.href = 'ccp-destinodecompra.php';
+					break;
 			}
 		}
+
 		function agregarcampo(x) {
 			const tdDebito = document.getElementById(`td-debito-${x}`);
 			const tdCredito = document.getElementById(`td-credito-${x}`);
@@ -176,6 +208,7 @@
 
 			guardarEstadoInputs(x);
 		}
+
 		function guardarEstadoInputs(x) {
 			const tdDebito = document.getElementById(`td-debito-${x}`);
 			const tdCredito = document.getElementById(`td-credito-${x}`);
@@ -190,6 +223,7 @@
 
 			localStorage.setItem(`estadoInputs-${x}`, JSON.stringify(estado));
 		}
+
 		function quitarcampo(x) {
 			const tdDebito = document.getElementById(`td-debito-${x}`);
 			const tdCredito = document.getElementById(`td-credito-${x}`);
@@ -219,6 +253,7 @@
 				alert('No hay más campos para eliminar.');
 			}
 		}
+
 		function obtenerCodCuenta(x) {
 			const inputsCodCuenta = document.querySelectorAll("input[name='codCuenta[]']");
 			if (x >= 0 && x < inputsCodCuenta.length) {
@@ -230,6 +265,7 @@
 				return null;
 			}
 		}
+
 		function obtenerCodSector(x) {
 			const inputsCodSector = document.querySelectorAll("input[name='codsector[]']");
 			if (x >= 0 && x < inputsCodSector.length) {
@@ -241,9 +277,10 @@
 				return null;
 			}
 		}
+
 		function obtenerDestCompra(x) {
 			const selectDestCompra = document.querySelector(`select[name='destcompra${x}']`);
-			
+
 			if (selectDestCompra) {
 				const destCompra = selectDestCompra.value;
 				console.log("Valor de destcompra en la posición", x, ":", destCompra);
@@ -253,6 +290,7 @@
 				return null;
 			}
 		}
+
 		function obtenerSecPresupuestal(x) {
 			const inputsSecPresu = document.querySelectorAll("input[name='seccion_presupuestal[]']");
 			if (x >= 0 && x < inputsSecPresu.length) {
@@ -264,6 +302,7 @@
 				return null;
 			}
 		}
+
 		function cargarEstadoInputs(x) {
 			const estado = JSON.parse(localStorage.getItem(`estadoInputs-${x}`));
 
@@ -290,7 +329,7 @@
 				});
 
 				estado.debito.forEach((valor, index) => {
-					const cantidadInputsDebito = tdDebito.querySelectorAll('input[name^="cuentaDebitoM["]').length; 
+					const cantidadInputsDebito = tdDebito.querySelectorAll('input[name^="cuentaDebitoM["]').length;
 					const nuevoInputDebitoM = document.createElement('input');
 					nuevoInputDebitoM.setAttribute('class', 'colordobleclik');
 					nuevoInputDebitoM.setAttribute('name', `cuentaDebitoM[${x}][${index}]`);
@@ -299,7 +338,7 @@
 					nuevoInputDebitoM.setAttribute('value', valor);
 					nuevoInputDebitoM.addEventListener('click', () => {
 						despliegamodal2('visible', '3', obtenerCodCuenta(x), x, obtenerCodSector(x), obtenerDestCompra(x), obtenerSecPresupuestal(x), cantidadInputsDebito);
-						
+
 					});
 
 					tdDebito.appendChild(document.createElement('br'));
@@ -329,27 +368,30 @@
 		});
 	</script>
 </head>
+
 <body>
-	<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+
 	<span id="todastablas2"></span>
 	<table>
 		<tr>
-			<script>barra_imagenes("cont");</script><?php cuadro_titulos(); ?>
+			<script>
+				barra_imagenes("cont");
+			</script><?php cuadro_titulos(); ?>
 		</tr>
 		<tr><?php menu_desplegable("cont"); ?></tr>
 	</table>
 
-	
+
 	<div class="bg-white group-btn p-1">
 		<button type="button" onclick="location.href='ccp-destinodecompra.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
-        <span><?=$data['botones']['nuevo']['nombre'] != "" ? $data['botones']['nuevo']['nombre'] : "Nuevo"?></span>
+			<span><?= $data['botones']['nuevo']['nombre'] != "" ? $data['botones']['nuevo']['nombre'] : "Nuevo" ?></span>
 			<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
 				<path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"></path>
 			</svg>
 		</button>
 		<button type="button" onclick="guardar();"
 			class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
-        <span><?=$data['botones']['guardar']['nombre'] != "" ? $data['botones']['guardar']['nombre'] : "Guardar"?></span>
+			<span><?= $data['botones']['guardar']['nombre'] != "" ? $data['botones']['guardar']['nombre'] : "Guardar" ?></span>
 			<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
 				<path
 					d="M840-680v480q0 33-23.5 56.5T760-120H200q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h480l160 160Zm-80 34L646-760H200v560h560v-446ZM480-240q50 0 85-35t35-85q0-50-35-85t-85-35q-50 0-85 35t-35 85q0 50 35 85t85 35ZM240-560h360v-160H240v160Zm-40-86v446-560 114Z">
@@ -357,7 +399,7 @@
 			</svg>
 		</button>
 		<button type="button" onclick="location.href='ccp-buscardestinodecompra.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
-        <span><?=$data['botones']['buscar']['nombre'] != "" ? $data['botones']['buscar']['nombre'] : "Buscar"?></span>
+			<span><?= $data['botones']['buscar']['nombre'] != "" ? $data['botones']['buscar']['nombre'] : "Buscar" ?></span>
 			<svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg"
 				viewBox="0 -960 960 960">
 				<path
@@ -374,7 +416,7 @@
 			</svg>
 		</button>
 		<button type="button" onclick="window.open('cont-principal');" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
-        <span><?=$data['botones']['ventana']['nombre'] != "" ? $data['botones']['ventana']['nombre'] : "Nueva ventana"?></span>
+			<span><?= $data['botones']['ventana']['nombre'] != "" ? $data['botones']['ventana']['nombre'] : "Nueva ventana" ?></span>
 			<svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg"
 				viewBox="0 -960 960 960">
 				<path
@@ -383,14 +425,14 @@
 			</svg>
 		</button>
 		<button type="button" onclick="mypop=window.open('/financiero/ccp-destinodecompra.php','','');mypop.focus();" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
-        <span><?=$data['botones']['duplicar_ventana']['nombre'] != "" ? $data['botones']['duplicar_ventana']['nombre'] : "Duplicar ventana"?></span>
+			<span><?= $data['botones']['duplicar_ventana']['nombre'] != "" ? $data['botones']['duplicar_ventana']['nombre'] : "Duplicar ventana" ?></span>
 			<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
 				<path d="M640-160v-360H160v360h480Zm80-200v-80h80v-360H320v200h-80v-200q0-33 23.5-56.5T320-880h480q33 0 56.5 23.5T880-800v360q0 33-23.5 56.5T800-360h-80ZM160-80q-33 0-56.5-23.5T80-160v-360q0-33 23.5-56.5T160-600h480q33 0 56.5 23.5T720-520v360q0 33-23.5 56.5T640-80H160Zm400-603ZM400-340Z">
 				</path>
 			</svg>
 		</button>
 		<button type="button" onclick="window.location.href=''" class="btn btn-success btn-success-hover d-flex justify-between align-items-center">
-        <span><?=$data['botones']['atras']['nombre'] != "" ? $data['botones']['atras']['nombre'] : "Atrás"?></span>
+			<span><?= $data['botones']['atras']['nombre'] != "" ? $data['botones']['atras']['nombre'] : "Atrás" ?></span>
 			<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
 				<path d="M760-200v-160q0-50-35-85t-85-35H273l144 144-57 56-240-240 240-240 57 56-144 144h367q83 0 141.5 58.5T840-360v160h-80Z">
 				</path>
@@ -411,16 +453,16 @@
 			$resp = mysqli_query($linkbd, $sqlr);
 			$row = mysqli_fetch_row($resp);
 			$_POST['orden'] = substr($row[0], 0, 1);
-            if($row[1] == 'S') {
-                $_POST['redondeo_miles'] = 1;
-            } else {
-                $_POST['redondeo_miles'] = 0;
-            }
+			if ($row[1] == 'S') {
+				$_POST['redondeo_miles'] = 1;
+			} else {
+				$_POST['redondeo_miles'] = 0;
+			}
 			$sqlr = "SELECT MAX(anio) FROM admbloqueoanio WHERE bloqueado = 'N'";
 			$resp = mysqli_query($linkbd, $sqlr);
 			$row = mysqli_fetch_row($resp);
 			$_POST['vigencia'] = $row[0];
-			echo"
+			echo "
 				<script>
 					for (let i = 0; i < localStorage.length; i++) {
 						const key = localStorage.key(i);
@@ -886,8 +928,7 @@
 							$sqltem = "SELECT cuenta, debito, credito, cc FROM conceptoscontables_det WHERE codigo = '$temconcepto' AND tipo = '$temtipo' AND destino_compra = '" . $_POST["destcompra$xyz"] . "'";
 							$restem = mysqli_query($linkbd, $sqltem);
 							$cuentasDebito = array();
-							$cuentasCredito = array();
-							;
+							$cuentasCredito = array();;
 							while ($rowtem = mysqli_fetch_row($restem)) {
 								if ($rowtem[1] == 'S') {
 									$cuentasDebito[] = $rowtem[0];
@@ -902,7 +943,6 @@
 											document.getElementsByName('cuentaCredito[]').item('$xyz').value = '$cuentasCredito[0]';
 										</script>";
 							}
-
 						} else {
 							$sqltem = "SELECT cuenta, asociado_a, cc FROM conceptoscontables_det WHERE codigo = '$temconcepto' AND tipo = '$temtipo' AND debito = 'S' AND destino_compra = '" . $_POST["destcompra$xyz"] . "'";
 							$restem = mysqli_query($linkbd, $sqltem);
@@ -942,8 +982,8 @@
 									onKeyUp="return tabular(event,this)" style="width:98%;height:30px;">
 									<option value="">Seleccione ...</option>
 									<option value="00" <?php if ($_POST['retencion'] == '00') {
-										echo "SELECTED";
-									} ?>>NO APLICA
+															echo "SELECTED";
+														} ?>>NO APLICA
 									</option>
 									<?php
 									$sqlr = "SELECT * FROM tesoretenciones WHERE estado='S'";
@@ -955,11 +995,11 @@
 											$_POST['porcentajex'] = $row[5] . '%';
 											$_POST['nretencion'] = $row[1] . " - " . $row[2];
 											$_POST['permisoac'] = 0;
-											if ($row[3] == 'S')// Simple (S) o Compuesto (C)
+											if ($row[3] == 'S') // Simple (S) o Compuesto (C)
 											{
-												if ($row[6] == '1')//Tercero si (1)
+												if ($row[6] == '1') //Tercero si (1)
 												{
-													if ($row[8] == $_POST['orden'])//Municipal(M), Nacional(N) y Departamental(D)
+													if ($row[8] == $_POST['orden']) //Municipal(M), Nacional(N) y Departamental(D)
 													{
 														echo "<script>despliegamodalm('visible','2','Se debe correguir el orden en retenciones de pagos se marco como tercero y el Destino es igual a la entidad');</script>";
 														$_POST['permisoac'] = 1;
@@ -985,10 +1025,9 @@
 																												$_POST['vporcentaje'] = 0;
 																											}
 																										} */
-
 													}
 												} else {
-													if ($row[8] != $_POST['orden'])//Municipal(M), Nacional(N) y Departamental(D)
+													if ($row[8] != $_POST['orden']) //Municipal(M), Nacional(N) y Departamental(D)
 													{
 														echo "<script>despliegamodalm('visible','2','Se debe correguir el orden en retenciones de pagos no se marco como tercero y el Destino diferente a la entidad');</script>";
 														$_POST['permisoac'] = 1;
@@ -1019,20 +1058,20 @@
 											} else {
 												/* if ($row[6] == '1')//Tercero si (1)
 												{ */
-													$sipi = 0;
-													$sqlr1 = "SELECT conceptocausa, conceptoingreso, conceptosgr, id, destino FROM tesoretenciones_det WHERE codigo = '$row[0]'";
-													$res1 = mysqli_query($linkbd, $sqlr1);
-													$totalcli = mysqli_num_rows($res1);
-													/* if ($totalcli == 2) { */
-														while ($row1 = mysqli_fetch_row($res1)) {
-															if (($row1[0] == '') || ($row1[1] == '') || ($row1[2] == '')) {
-																if ($_POST['permisoac'] != 1) {
-																	echo "<script>despliegamodalm('visible','2','Se debe correguir el orden en retenciones de pagos faltan uno o mas conceptos por agregar');</script>";
-																	$_POST['permisoac'] = 1;
-																	$_POST['vporcentaje'] = 0;
-																}
-															}
-															/* else
+												$sipi = 0;
+												$sqlr1 = "SELECT conceptocausa, conceptoingreso, conceptosgr, id, destino FROM tesoretenciones_det WHERE codigo = '$row[0]'";
+												$res1 = mysqli_query($linkbd, $sqlr1);
+												$totalcli = mysqli_num_rows($res1);
+												/* if ($totalcli == 2) { */
+												while ($row1 = mysqli_fetch_row($res1)) {
+													if (($row1[0] == '') || ($row1[1] == '') || ($row1[2] == '')) {
+														if ($_POST['permisoac'] != 1) {
+															echo "<script>despliegamodalm('visible','2','Se debe correguir el orden en retenciones de pagos faltan uno o mas conceptos por agregar');</script>";
+															$_POST['permisoac'] = 1;
+															$_POST['vporcentaje'] = 0;
+														}
+													}
+													/* else
 															{
 																if($row1[4] == $_POST['orden'])
 																{
@@ -1051,13 +1090,13 @@
 																	}
 																}
 															} */
-														}
-														if ($sipi != 0 && $_POST['permisoac'] == 0) {
-															echo "<script>despliegamodalm('visible','2','Se debe correguir el orden en retenciones de pagos ya que es de tipo compuesto y no se agrego nin gun destino igual a la entidad');</script>";
-															$_POST['permisoac'] = 1;
-															$_POST['vporcentaje'] = 0;
-														}
-													/* } else {
+												}
+												if ($sipi != 0 && $_POST['permisoac'] == 0) {
+													echo "<script>despliegamodalm('visible','2','Se debe correguir el orden en retenciones de pagos ya que es de tipo compuesto y no se agrego nin gun destino igual a la entidad');</script>";
+													$_POST['permisoac'] = 1;
+													$_POST['vporcentaje'] = 0;
+												}
+												/* } else {
 														echo "<script>despliegamodalm('visible','2','Se debe correguir el orden en retenciones de pagos debe contener minimo dos opciones agregadas');</script>";
 														$_POST['permisoac'] = 1;
 														$_POST['vporcentaje'] = 0;
@@ -1070,8 +1109,8 @@
 											}
 											if ($_POST['permisoac'] != 1) {
 												$_POST['vporcentaje'] = $_POST['valorrp'] * ($_POST['porcentaje'] / 100);
-                                                
-                                                $_POST['vporcentaje'] = $_POST['redondeo_miles'] ? round($_POST['vporcentaje'], -3) : round($_POST['vporcentaje'], 0);
+
+												$_POST['vporcentaje'] = $_POST['redondeo_miles'] ? round($_POST['vporcentaje'], -3) : round($_POST['vporcentaje'], 0);
 											}
 										} else {
 											echo "<option value='$row[0]'>$row[1] - $row[2]</option>";
@@ -1098,7 +1137,7 @@
 									title="Editar Retenci&oacute;n" onClick="editarretencion();"></td>
 							<td class="tamano01" style="width:2cm;">Valor:</td>
 							<td>
-                                <input type="text" class='inputnum' id="vporcentaje" name="vporcentaje"
+								<input type="text" class='inputnum' id="vporcentaje" name="vporcentaje"
 									style="width:98%;height:30px;" value="<?php echo $_POST['vporcentaje'] ?>" readonly>
 							</td>
 							<td style="width:3cm;"><em class="botonflecha" onClick="agregardetalled();">Agregar</em>

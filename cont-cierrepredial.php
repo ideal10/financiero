@@ -10,10 +10,10 @@ $linkbd->set_charset("utf8");
 
 session_start();
 date_default_timezone_set("America/Bogota");
-if(!checkPermisoLegacy("w","cont-cierrepredial")){
-		header("location: index2");
-		die();  
-	}
+if (!checkPermisoLegacy("w", "cont-cierrepredial")) {
+    header("location: index2");
+    die();
+}
 ?>
 <!DOCTYPE>
 <html lang="es">
@@ -24,47 +24,81 @@ if(!checkPermisoLegacy("w","cont-cierrepredial")){
     <meta name="viewport" content="user-scalable=no">
     <title>:: IDEAL 10 - Contabilidad</title>
     <link href="favicon.ico" rel="shortcut icon" />
-    <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
-    <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
-    <link href="css/style.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
-    <script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
+    <link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
+    <link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
+    <link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
+    <script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
     <script>
-        function buscactac(e) { if (document.form2.cuentamiles.value != "") { document.form2.bcc.value = '1'; document.form2.submit(); } }
-        function buscactace(e) { if (document.form2.cuentac.value != "") { document.form2.bcce.value = '1'; document.form2.submit(); } }
-        function buscactacd(e) { if (document.form2.cuentac.value != "") { document.form2.bccd.value = '1'; document.form2.submit(); } }
+        function buscactac(e) {
+            if (document.form2.cuentamiles.value != "") {
+                document.form2.bcc.value = '1';
+                document.form2.submit();
+            }
+        }
+
+        function buscactace(e) {
+            if (document.form2.cuentac.value != "") {
+                document.form2.bcce.value = '1';
+                document.form2.submit();
+            }
+        }
+
+        function buscactacd(e) {
+            if (document.form2.cuentac.value != "") {
+                document.form2.bccd.value = '1';
+                document.form2.submit();
+            }
+        }
+
         function guardar() {
             if ((document.getElementById('ages').value != "") && (document.getElementById('cc').value != "")) {
-                if (document.getElementById('oculto2').value == "1") { despliegamodalm('visible', '4', 'Esta Seguro de Guardar', '1'); }
-                else { despliegamodalm('visible', '2', 'Se debe "Generar" primero'); }
+                if (document.getElementById('oculto2').value == "1") {
+                    despliegamodalm('visible', '4', 'Esta Seguro de Guardar', '1');
+                } else {
+                    despliegamodalm('visible', '2', 'Se debe "Generar" primero');
+                }
+            } else {
+                despliegamodalm('visible', '2', 'Se debe ingresar vigencia y Centro de Costos');
             }
-            else { despliegamodalm('visible', '2', 'Se debe ingresar vigencia y Centro de Costos'); }
         }
+
         function generar() {
             if ((document.getElementById('ages').value != "") && (document.getElementById('cc').value != "")) {
                 document.getElementById('oculto2').value = "1";
-                document.form2.gencom.value = 1; document.form2.oculto.value = 1; document.form2.submit();
+                document.form2.gencom.value = 1;
+                document.form2.oculto.value = 1;
+                document.form2.submit();
 
+            } else {
+                despliegamodalm('visible', '2', 'Se debe ingresar vigencia y Centro de Costos');
             }
-            else { despliegamodalm('visible', '2', 'Se debe ingresar vigencia y Centro de Costos'); }
 
         }
+
         function despliegamodalm(_valor, _tip, mensa, pregunta) {
             document.getElementById("bgventanamodalm").style.visibility = _valor;
-            if (_valor == "hidden") { document.getElementById('ventanam').src = ""; }
-            else {
+            if (_valor == "hidden") {
+                document.getElementById('ventanam').src = "";
+            } else {
                 switch (_tip) {
                     case "1":
-                        document.getElementById('ventanam').src = "ventana-mensaje1.php?titulos=" + mensa; break;
+                        document.getElementById('ventanam').src = "ventana-mensaje1.php?titulos=" + mensa;
+                        break;
                     case "2":
-                        document.getElementById('ventanam').src = "ventana-mensaje3.php?titulos=" + mensa; break;
+                        document.getElementById('ventanam').src = "ventana-mensaje3.php?titulos=" + mensa;
+                        break;
                     case "3":
-                        document.getElementById('ventanam').src = "ventana-mensaje2.php?titulos=" + mensa; break;
+                        document.getElementById('ventanam').src = "ventana-mensaje2.php?titulos=" + mensa;
+                        break;
                     case "4":
-                        document.getElementById('ventanam').src = "ventana-consulta1.php?titulos=" + mensa + "&idresp=" + pregunta; break;
+                        document.getElementById('ventanam').src = "ventana-consulta1.php?titulos=" + mensa + "&idresp=" + pregunta;
+                        break;
                 }
             }
         }
-        function funcionmensaje() { }
+
+        function funcionmensaje() {}
+
         function respuestaconsulta(pregunta) {
             switch (pregunta) {
                 case "1":
@@ -73,22 +107,28 @@ if(!checkPermisoLegacy("w","cont-cierrepredial")){
                     break;
             }
         }
-        function valcodigo() { document.form2.oculto.value = "8"; document.form2.submit(); }
+
+        function valcodigo() {
+            document.form2.oculto.value = "8";
+            document.form2.submit();
+        }
     </script>
 </head>
 
 <body>
-    <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+
     <span id="todastablas2"></span>
     <table>
         <tr>
-            <script>barra_imagenes("cont");</script><?php cuadro_titulos(); ?>
+            <script>
+                barra_imagenes("cont");
+            </script><?php cuadro_titulos(); ?>
         </tr>
         <tr><?php menu_desplegable("cont"); ?></tr>
     </table>
     <div class="bg-white group-btn p-1"><button type="button" onclick="guardar()"
             class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
-            <span><?=$data['botones']['guardar']['nombre'] != "" ? $data['botones']['guardar']['nombre'] : "Guardar"?></span>
+            <span><?= $data['botones']['guardar']['nombre'] != "" ? $data['botones']['guardar']['nombre'] : "Guardar" ?></span>
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
                 <path
                     d="M840-680v480q0 33-23.5 56.5T760-120H200q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h480l160 160Zm-80 34L646-760H200v560h560v-446ZM480-240q50 0 85-35t35-85q0-50-35-85t-85-35q-50 0-85 35t-35 85q0 50 35 85t85 35ZM240-560h360v-160H240v160Zm-40-86v446-560 114Z">
@@ -105,8 +145,8 @@ if(!checkPermisoLegacy("w","cont-cierrepredial")){
             </svg>
         </button><button type="button" onclick="window.open('cont-principal');"
             class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
-            <span><?=$data['botones']['ventana']['nombre'] != "" ? $data['botones']['ventana']['nombre'] : "Nueva ventana"?></span>
-                <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg"
+            <span><?= $data['botones']['ventana']['nombre'] != "" ? $data['botones']['ventana']['nombre'] : "Nueva ventana" ?></span>
+            <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 -960 960 960">
                 <path
                     d="M320-120v-80h80v-80H160q-33 0-56.5-23.5T80-360v-400q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v400q0 33-23.5 56.5T800-280H560v80h80v80H320ZM160-360h640v-400H160v400Zm0 0v-400 400Z">
@@ -115,7 +155,7 @@ if(!checkPermisoLegacy("w","cont-cierrepredial")){
         </button><button type="button"
             onclick="mypop=window.open('/financiero/cont-cierrepredial.php','','');mypop.focus();"
             class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
-            <span><?=$data['botones']['duplicar_ventana']['nombre'] != "" ? $data['botones']['duplicar_ventana']['nombre'] : "Duplicar ventana"?></span>
+            <span><?= $data['botones']['duplicar_ventana']['nombre'] != "" ? $data['botones']['duplicar_ventana']['nombre'] : "Duplicar ventana" ?></span>
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
                 <path
                     d="M640-160v-360H160v360h480Zm80-200v-80h80v-360H320v200h-80v-200q0-33 23.5-56.5T320-880h480q33 0 56.5 23.5T880-800v360q0 33-23.5 56.5T800-360h-80ZM160-80q-33 0-56.5-23.5T80-160v-360q0-33 23.5-56.5T160-600h480q33 0 56.5 23.5T720-520v360q0 33-23.5 56.5T640-80H160Zm400-603ZM400-340Z">
@@ -137,37 +177,37 @@ if(!checkPermisoLegacy("w","cont-cierrepredial")){
     while ($row = mysqli_fetch_row($res)) {
         $_POST['cuentaemipre'] = $row[0];
         $_POST['ncuentaemipre'] = buscacuenta($_POST['cuentaemipre']);
-    }//**** resultado
+    } //**** resultado
     $sqlr = "select valor_inicial from dominios where nombre_dominio='CUENTA_EMISORA_PREDIAL_RURAL'";
     $res = mysqli_query($linkbd, $sqlr);
     while ($row = mysqli_fetch_row($res)) {
         $_POST['cuentaemiprerural'] = $row[0];
         $_POST['ncuentaemiprerural'] = buscacuenta($_POST['cuentaemiprerural']);
-    }//**** resultado
+    } //**** resultado
     $sqlr = "select valor_inicial from dominios where nombre_dominio='CUENTA_RECEPTORA_PREDIAL'";
     $res = mysqli_query($linkbd, $sqlr);
     while ($row = mysqli_fetch_row($res)) {
         $_POST['cuentarecpre'] = $row[0];
         $_POST['ncuentarecpre'] = buscacuenta($_POST['cuentarecpre']);
-    }//**** resultado
+    } //**** resultado
     $sqlr = "select valor_inicial from dominios where nombre_dominio='CUENTA_RECEPTORA_PREDIAL_RURAL'";
     $res = mysqli_query($linkbd, $sqlr);
     while ($row = mysqli_fetch_row($res)) {
         $_POST['cuentarecprerural'] = $row[0];
         $_POST['ncuentarecprerural'] = buscacuenta($_POST['cuentarecprerural']);
-    }//**** resultado
+    } //**** resultado
     $sqlr = "select valor_inicial from dominios where nombre_dominio='CUENTA_EMISORA_BOMBERIL'";
     $res = mysqli_query($linkbd, $sqlr);
     while ($row = mysqli_fetch_row($res)) {
         $_POST['cuentaemibom'] = $row[0];
         $_POST['ncuentaemibom'] = buscacuenta($_POST['cuentaemibom']);
-    }//**** resultado
+    } //**** resultado
     $sqlr = "select valor_inicial from dominios where nombre_dominio='CUENTA_RECEPTORA_BOMBERIL'";
     $res = mysqli_query($linkbd, $sqlr);
     while ($row = mysqli_fetch_row($res)) {
         $_POST['cuentarecbom'] = $row[0];
         $_POST['ncuentarecbom'] = buscacuenta($_POST['cuentarecbom']);
-    }//**** resultado
+    } //**** resultado
     ?>
     <form name="form2" method="post" action="cont-cierrepredial.php">
         <table class="inicio">
@@ -396,7 +436,7 @@ if(!checkPermisoLegacy("w","cont-cierrepredial")){
                     $ncuenta3 = buscacuenta($cuenta3);
                     $cuenta4 = $_POST['cuentarecprerural'];
                     $ncuenta4 = buscacuenta($cuenta4);
-                    
+
                     $sqlr = "select distinct comprobante_det.cuenta, comprobante_det.tercero, sum(comprobante_det.valdebito), sum(comprobante_det.valcredito)  from comprobante_cab,comprobante_det where comprobante_det.tercero like '%$_POST[tercero]%' and comprobante_det.cuenta between '$cuenta3' and '$cuenta3' and  comprobante_cab.fecha between 	'$fechaf' and '$fechaf2' and comprobante_det.tipo_comp=comprobante_cab.tipo_comp and  comprobante_det.numerotipo=comprobante_cab.numerotipo  and comprobante_cab.estado='1' " . $critcons . " AND comprobante_det.centrocosto like '%$_POST[cc]%' group by comprobante_det.cuenta, comprobante_det.tercero order by comprobante_det.cuenta, comprobante_cab.fecha, comprobante_cab.tipo_comp, comprobante_cab.numerotipo,comprobante_det.id_det";
                     $res = mysqli_query($linkbd, $sqlr);
                     $cuentainicial = '';

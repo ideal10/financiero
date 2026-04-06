@@ -1,29 +1,29 @@
-<?php //V 1000 12/12/16 ?>
-<?php
-    require "comun.inc";
-    require "funciones.inc";
-    session_start();
-    $linkbd = conectar_bd();
-    cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
-    header("Cache-control: private"); // Arregla IE 6
-    date_default_timezone_set("America/Bogota");
-    ini_set('max_execution_time', 720);
+<?php //V 1000 12/12/16 
 ?>
-<!DOCTYPE >
+<?php
+require "comun.inc";
+require "funciones.inc";
+session_start();
+$linkbd = conectar_bd();
+cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+header("Cache-control: private"); // Arregla IE 6
+date_default_timezone_set("America/Bogota");
+ini_set('max_execution_time', 720);
+?>
+<!DOCTYPE>
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
+
 <head>
-    <meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-    <meta http-equiv="X-UA-Compatible" content="IE=9"/>
+    <meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1" />
+    <meta http-equiv="X-UA-Compatible" content="IE=9" />
     <title>:: SPID - Presupuesto</title>
-    <link href="css/css2.css" rel="stylesheet" type="text/css"/>
-    <link href="css/css3.css" rel="stylesheet" type="text/css"/>
-    <script type="text/javascript" src="css/calendario.js"></script>
-    <script type="text/javascript" src="css/programas.js"></script>
+    <link href="css/css2.css" rel="stylesheet" type="text/css" />
+    <link href="css/css3.css" rel="stylesheet" type="text/css" />
+    <script type="text/javascript" src="css/calendario.js?<?php echo filemtime('css/calendario.js'); ?>"></script>
+    <script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
     <script>
-        function buscacta(e)
-        {
-            if (document.form2.cuenta.value != "")
-            {
+        function buscacta(e) {
+            if (document.form2.cuenta.value != "") {
                 document.form2.bc.value = 2;
                 document.form2.submit();
             }
@@ -31,22 +31,19 @@
 
         //************* ver reporte ************
         //***************************************
-        function verep(idfac)
-        {
+        function verep(idfac) {
             document.form1.oculto.value = idfac;
             document.form1.submit();
         }
 
         //************* genera reporte ************
         //***************************************
-        function genrep(idfac)
-        {
+        function genrep(idfac) {
             document.form2.oculto.value = idfac;
             document.form2.submit();
         }
 
-        function pdf()
-        {
+        function pdf() {
             document.form2.action = "pdfejecuciongastos.php";
             document.form2.target = "_BLANK";
             document.form2.submit();
@@ -54,8 +51,7 @@
             document.form2.target = "";
         }
 
-        function excell()
-        {
+        function excell() {
             document.form2.action = "presu-ejecuciongastosexcel.php";
             document.form2.target = "_BLANK";
             document.form2.submit();
@@ -65,15 +61,19 @@
     </script>
     <?php titlepag(); ?>
 </head>
+
 <body>
-<IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
-<span id="todastablas2"></span>
-<table>
-    <tr>
-        <script>barra_imagenes("presu");</script><?php cuadro_titulos(); ?></tr>
-    <tr><?php menu_desplegable("presu"); ?></tr>
-    <tr>
-        <?php
+
+    <span id="todastablas2"></span>
+    <table>
+        <tr>
+            <script>
+                barra_imagenes("presu");
+            </script><?php cuadro_titulos(); ?>
+        </tr>
+        <tr><?php menu_desplegable("presu"); ?></tr>
+        <tr>
+            <?php
             $informes = [];
             $informes[1] = "538";
             $informes[2] = "539";
@@ -81,32 +81,30 @@
             $informes[4] = "541";
             $informes[5] = "543";
             $informes[6] = "544";
-        ?>
-        <td colspan="3" class="cinta"><a href="#" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a><a
+            ?>
+            <td colspan="3" class="cinta"><a href="#" class="mgbt"><img src="imagenes/add.png" title="Nuevo" /></a><a
                     href="#" class="mgbt" onClick="document.form2.submit();"><img src="imagenes/guarda.png"
-                                                                                  title="Guardar"/></a><a href="#"
-                                                                                                          onClick="document.form2.submit()"
-                                                                                                          class="mgbt"><img
-                        src="imagenes/busca.png" title="Buscar"/></a><a href="#"
-                                                                        onClick="mypop=window.open('presu-principal.php','','');mypop.focus();"
-                                                                        class="mgbt"><img src="imagenes/nv.png"
-                                                                                          title="Nueva Ventana"></a><a
+                        title="Guardar" /></a><a href="#"
+                    onClick="document.form2.submit()"
+                    class="mgbt"><img
+                        src="imagenes/busca.png" title="Buscar" /></a><a href="#"
+                    onClick="mypop=window.open('presu-principal.php','','');mypop.focus();"
+                    class="mgbt"><img src="imagenes/nv.png"
+                        title="Nueva Ventana"></a><a
                     href="#" onClick="pdf()" class="mgbt"><img src="imagenes/print.png" title="imprimir"></a><a
                     href="<?php echo "archivos/" . $_SESSION[usuario] . "informecgr" . $fec . ".csv"; ?>"
                     target="_blank" class="mgbt"><img src="imagenes/csv.png" title="cs"></a><a
                     href="descargartxt.php?id=<?php echo $informes[$_POST[reporte]] . ".txt"; ?>&dire=archivos"
                     target="_blank" class="mgbt"><img src="imagenes/contraloria.png" title="contraloria"></a></td>
-    </tr>
-</table>
-<form name="form2" method="post" action="presu-reportescgr.php">
-    <?php
+        </tr>
+    </table>
+    <form name="form2" method="post" action="presu-reportescgr.php">
+        <?php
         $vigusu = vigencia_usuarios($_SESSION[cedulausu]);
         $linkbd = conectar_bd();
-        if ($_POST[bc] != '')
-        {
+        if ($_POST[bc] != '') {
             $nresul = buscacuentapres($_POST[cuenta], 2);
-            if ($nresul != '')
-            {
+            if ($nresul != '') {
                 $_POST[ncuenta] = $nresul;
                 $linkbd = conectar_bd();
                 $sqlr = "select *from pptocuentaspptoinicial where cuenta=$_POST[cuenta] and vigencia=" . $vigusu;
@@ -114,90 +112,83 @@
                 $row = mysql_fetch_row($res);
                 $_POST[valor] = $row[5];
                 $_POST[valor2] = $row[5];
-
-            } else
-            {
+            } else {
                 $_POST[ncuenta] = "";
             }
         }
         $sqlr = "select *from configbasica where estado='S'";
         $res = mysql_query($sqlr, $linkbd);
-        while ($row = mysql_fetch_row($res))
-        {
+        while ($row = mysql_fetch_row($res)) {
             $_POST[nitentidad] = $row[0];
             $_POST[entidad] = $row[1];
             $_POST[codent] = $row[8];
         }
-    ?>
-    <table align="center" class="inicio">
-        <tr>
-            <td class="titulos" colspan="6">.: Reportes CGR</td>
-            <td width="74" class="cerrar"><a href="presu-principal.php">&nbsp;Cerrar</a></td>
-        </tr>
-        <tr>
-            <td class="saludo1">Reporte</td>
-            <td>
-                <select name="reporte" id="reporte">
-                    <option value="-1">Seleccione ....</option>
-                    <option value="1" <?php if ($_POST[reporte] == '1') echo "selected" ?>>F50.1 PROGRAMACI&Oacute;N DE
-                        INGRESOS
-                    </option>
-                    <option value="2" <?php if ($_POST[reporte] == '2') echo "selected" ?>>F50.2 EJECUCI&Oacute;N DE
-                        INGRESOS
-                    </option>
-                    <option value="3" <?php if ($_POST[reporte] == '3') echo "selected" ?>>F50.4: PROGRAMACI&Oacute;N DE
-                        GASTOS - VIGENCIA ACTUAL
-                    </option>
-                    <option value="4" <?php if ($_POST[reporte] == '4') echo "selected" ?>>F50.5: PROGRAMACI&Oacute;N DE
-                        GASTOS - RESERVAS
-                    </option>
-                    <option value="5" <?php if ($_POST[reporte] == '5') echo "selected" ?>>F50.7: EJECUCI&Oacute;N DE
-                        GASTOS - VIGENCIA ACTUAL
-                    </option>
-                    <option value="6" <?php if ($_POST[reporte] == '6') echo "selected" ?>>F50.8: EJECUCI&Oacute;N DE
-                        GASTOS - RESERVAS
-                    </option>
-                </select>
-            </td>
-            <td class='saludo1'>
-                Periodos
-            </td>
-            <td>
-                <select name="periodos" id="periodos" onChange="validar()" style="width:45%;">
-                    <option value="">Sel..</option>
-                    <?php
+        ?>
+        <table align="center" class="inicio">
+            <tr>
+                <td class="titulos" colspan="6">.: Reportes CGR</td>
+                <td width="74" class="cerrar"><a href="presu-principal.php">&nbsp;Cerrar</a></td>
+            </tr>
+            <tr>
+                <td class="saludo1">Reporte</td>
+                <td>
+                    <select name="reporte" id="reporte">
+                        <option value="-1">Seleccione ....</option>
+                        <option value="1" <?php if ($_POST[reporte] == '1') echo "selected" ?>>F50.1 PROGRAMACI&Oacute;N DE
+                            INGRESOS
+                        </option>
+                        <option value="2" <?php if ($_POST[reporte] == '2') echo "selected" ?>>F50.2 EJECUCI&Oacute;N DE
+                            INGRESOS
+                        </option>
+                        <option value="3" <?php if ($_POST[reporte] == '3') echo "selected" ?>>F50.4: PROGRAMACI&Oacute;N DE
+                            GASTOS - VIGENCIA ACTUAL
+                        </option>
+                        <option value="4" <?php if ($_POST[reporte] == '4') echo "selected" ?>>F50.5: PROGRAMACI&Oacute;N DE
+                            GASTOS - RESERVAS
+                        </option>
+                        <option value="5" <?php if ($_POST[reporte] == '5') echo "selected" ?>>F50.7: EJECUCI&Oacute;N DE
+                            GASTOS - VIGENCIA ACTUAL
+                        </option>
+                        <option value="6" <?php if ($_POST[reporte] == '6') echo "selected" ?>>F50.8: EJECUCI&Oacute;N DE
+                            GASTOS - RESERVAS
+                        </option>
+                    </select>
+                </td>
+                <td class='saludo1'>
+                    Periodos
+                </td>
+                <td>
+                    <select name="periodos" id="periodos" onChange="validar()" style="width:45%;">
+                        <option value="">Sel..</option>
+                        <?php
                         $sqlr = "Select * from chip_periodos  where estado='S' order by id";
                         $resp = mysql_query($sqlr, $linkbd);
-                        while ($row = mysql_fetch_row($resp))
-                        {
-                            if ($row[0] == $_POST[periodos])
-                            {
+                        while ($row = mysql_fetch_row($resp)) {
+                            if ($row[0] == $_POST[periodos]) {
                                 echo "<option value=$row[0] SELECTED>$row[2]</option>";
                                 $_POST[periodo] = $row[1];
                                 $_POST[cperiodo] = $row[2];
-                            } else
-                            {
+                            } else {
                                 echo "<option value=$row[0]>$row[2]</option>";
                             }
                         }
-                    ?>
-                </select><input type="hidden" name="periodo" value="<?php echo $_POST[periodo] ?>">
-                <input type="text" name="cperiodo" value="<?php echo $_POST[cperiodo] ?>" style="width:45%;" readonly>
-            </td>
-            <td class="saludo3" style="width:11%;">Codigo Entidad</td>
-            <td><input name="codent" type="text" value="<?php echo $_POST[codent] ?>">
-                <input type="button" name="generar" value="Generar" onClick="document.form2.submit()"> <input
-                        type="hidden" value="1" name="oculto"></td>
-        </tr>
-    </table>
-    <?php
+                        ?>
+                    </select><input type="hidden" name="periodo" value="<?php echo $_POST[periodo] ?>">
+                    <input type="text" name="cperiodo" value="<?php echo $_POST[cperiodo] ?>" style="width:45%;" readonly>
+                </td>
+                <td class="saludo3" style="width:11%;">Codigo Entidad</td>
+                <td><input name="codent" type="text" value="<?php echo $_POST[codent] ?>">
+                    <input type="button" name="generar" value="Generar" onClick="document.form2.submit()"> <input
+                        type="hidden" value="1" name="oculto">
+                </td>
+            </tr>
+        </table>
+        <?php
 
         //**** busca cuenta
-        if ($_POST[bc] != '')
-        {
+        if ($_POST[bc] != '') {
             $nresul = buscacuentapres($_POST[cuenta], 2);
-            if ($nresul != '')
-            {
+            if ($nresul != '') {
                 $_POST[ncuenta] = $nresul;
 
                 $sqlr = "select *from pptocuentaspptoinicial where cuenta=$_POST[cuenta] and vigencia=" . $vigusu . " and vigenciaf=$vigusu";
@@ -205,35 +196,33 @@
                 $row = mysql_fetch_row($res);
                 $_POST[valor] = $row[5];
                 $_POST[valor2] = $row[5];
-                ?>
+        ?>
                 <script>
                     document.form2.fecha.focus();
                     document.form2.fecha.select();
                 </script>
             <?php
-                }
-                else
-                {
+            } else {
                 $_POST[ncuenta] = "";
             ?>
-                <script>alert("Cuenta Incorrecta");
-                    document.form2.cuenta.focus();</script>
-                <?php
+                <script>
+                    alert("Cuenta Incorrecta");
+                    document.form2.cuenta.focus();
+                </script>
+        <?php
             }
         }
-    ?>
-    <div class="subpantallap" style="height:66.5%; width:99.6%;">
-        <?php
+        ?>
+        <div class="subpantallap" style="height:66.5%; width:99.6%;">
+            <?php
             //**** para sacar la consulta del balance se necesitan estos datos ********
             //**** nivel, mes inicial, mes final, cuenta inicial, cuenta final, cc inicial, cc final
             $oculto = $_POST['oculto'];
             $iter = "zebra1";
             $iter2 = "zebra2";
-            if ($_POST[oculto])
-            {
+            if ($_POST[oculto]) {
                 $acumulado = 0;
-                switch ($_POST[reporte])
-                {
+                switch ($_POST[reporte]) {
                     case 1:
                         $namearch = "archivos/" . $_SESSION[usuario] . "informecgr" . $fec . ".csv";
                         $Descriptor1 = fopen($namearch, "w+");
@@ -289,10 +278,8 @@
                         $cuentanp = [];
                         $i = 0;
                         $rescta = mysql_query($sqlr2, $linkbd);
-                        while ($row = mysql_fetch_row($rescta))
-                        {
-                            if ($row[0] != "")
-                            {
+                        while ($row = mysql_fetch_row($rescta)) {
+                            if ($row[0] != "") {
                                 $pctas[] = $row[0];
                                 $tpctas[$row[0]] = $row[1];
                                 $pctasvig1[$row[0]] = $row[2];
@@ -305,8 +292,7 @@
                         fputs($Descriptor1, "S;" . $_POST[codent] . ";" . $_POST[periodo] . ";" . $vigusu . ";PROGRAMACIONDEINGRESOS\r\n");
                         fputs($Descriptor1, "S;Codigo;Recurso;Origen;Destino;Situacion de fondos; Actos administrativos;Inicial;Adicion; Reduccion; Creditos;Contracreditos; Aplazamiento; Desplazamiento; Definitivo\r\n");
                         fputs($Descriptor2, "S\t" . $_POST[codent] . "\t" . $_POST[periodo] . "\t" . $vigusu . "\tPROGRAMACIONDEINGRESOS\r\n");
-                        for ($x = 0; $x < count($pctas); $x++)
-                        {
+                        for ($x = 0; $x < count($pctas); $x++) {
                             $crit1 = " ";
                             $crit2 = " ";
                             $crit3 = " ";
@@ -333,8 +319,7 @@
                             $destino = $rowi[5];
                             $situacion = $rowi[10];
                             $acto = 1;
-                            if ($codigo == '' || $codigo == '-1')
-                            {
+                            if ($codigo == '' || $codigo == '-1') {
                                 $cuentanp[] = $cuenta;
                                 //echo $sqlr;
                             }
@@ -342,8 +327,7 @@
                             //*****ppto inicial ********
                             $pi = 0;
 
-                            switch ($_POST[periodos])
-                            {
+                            switch ($_POST[periodos]) {
                                 case "1":
                                     $totaldias = cal_days_in_month(CAL_GREGORIAN, 3, date("Y"));
                                     $fechaf2 = "2019-03-$totaldias";
@@ -361,26 +345,22 @@
                                     $fechaf2 = "2019-12-$totaldias";
                                     break;
                             }
-                            $arregloFinal = generaReporteIngresos($pctas[$x], $pctasvig1[$pctas[$x]], $pctasvig1[$pctas[$x]] . "-01-01", $fechaf2,"S");
+                            $arregloFinal = generaReporteIngresos($pctas[$x], $pctasvig1[$pctas[$x]], $pctasvig1[$pctas[$x]] . "-01-01", $fechaf2, "S");
                             $pi = $arregloFinal[0];
                             $adicion = $arregloFinal[1];
                             $reduccion = $arregloFinal[2];
                             $definitivo = $pi + $adicion - $reduccion;
                             $i += 1;
-                            if (empty($adicion) || is_null($adicion))
-                            {
+                            if (empty($adicion) || is_null($adicion)) {
                                 $adicion = 0;
                             }
-                            if (empty($reduccion) || is_null($reduccion))
-                            {
+                            if (empty($reduccion) || is_null($reduccion)) {
                                 $reduccion = 0;
                             }
-                            if (empty($definitivo) || is_null($definitivo))
-                            {
+                            if (empty($definitivo) || is_null($definitivo)) {
                                 $definitivo = 0;
                             }
-                            if (empty($pi) || is_null($pi))
-                            {
+                            if (empty($pi) || is_null($pi)) {
                                 $pi = 0;
                             }
                             $sqlr = "insert into usr_session (id,codigo,recurso,origen,destino,situacion,acto,inicial,adicion,reduccion,definitivo) values($i,'" . $codigo . "','" . $recurso . "','" . $origen . "','" . $destino . "','" . $situacion . "',1," . $pi . ",'" . $adicion . "','" . $reduccion . "','" . $definitivo . "')";
@@ -391,8 +371,7 @@
                         $acumulado = 0;
                         $sqlr = "select DISTINCT codigo,recurso,origen,destino,situacion,acto,sum(inicial),sum(adicion),sum(reduccion),sum(definitivo) from usr_session group by codigo,recurso,origen,destino,situacion order by codigo ";
                         $rest = mysql_query($sqlr, $linkbd);
-                        while ($rowt = mysql_fetch_row($rest))
-                        {
+                        while ($rowt = mysql_fetch_row($rest)) {
                             $codigo = $rowt[0];
                             $recurso = $rowt[1];
                             $origen = $rowt[2];
@@ -407,8 +386,7 @@
                             $adicion = $rowt[7];
                             $reduccion = $rowt[8];
                             $definitivo = $rowt[9];
-                            if ($codigo != '' && !($definitivo == '0' && $pi == '0' && $adicion == '0') && $codigo != '-1' && $recurso != '-1')
-                            {
+                            if ($codigo != '' && !($definitivo == '0' && $pi == '0' && $adicion == '0') && $codigo != '-1' && $recurso != '-1') {
                                 //$acumulado+=$adicion;
                                 //echo $acumulado."---";
                                 echo "<tr class='$iter'>
@@ -435,8 +413,7 @@
                             }
                         }
                         echo "</table>";
-                        for ($d = 0; $d < count($cuentanp); $d++)
-                        {
+                        for ($d = 0; $d < count($cuentanp); $d++) {
                             echo "<div class='saludo1'>No Parametrizada: $cuentanp[$d]</div>";
                         }
                         fclose($Descriptor1);
@@ -499,13 +476,11 @@
                         $pctasvig2 = [];
                         $i = 0;
                         $rescta = mysql_query($sqlr2, $linkbd);
-                        while ($row = mysql_fetch_row($rescta))
-                        {
+                        while ($row = mysql_fetch_row($rescta)) {
                             $pctas[] = $row[0];
                             $tpctas[$row[0]] = $row[1];
                             $pctasvig1[$row[0]] = $row[2];
                             $pctasvig2[$row[0]] = $row[3];
-
                         }
                         mysql_free_result($rescta);
 
@@ -513,8 +488,7 @@
                         fputs($Descriptor1, "S;" . $_POST[codent] . ";" . $_POST[periodo] . ";" . $vigusu . ";EJECUCIONDEINGRESOS\r\n");
                         fputs($Descriptor1, "S;Codigo;Recurso;Origen;Destino;Situacion de fondos; No Reg Recaudos;Entidad Reciproca; Acto Admin; Recaudos;Devoluciones; Reversion Recaudos;Recaudos Vig Anteriores; REVERSION DE RECAUDOS DE VIGENCIAS ANT. (Dif de ingresos tributarios)\r\n");
                         fputs($Descriptor2, "S\t" . $_POST[codent] . "\t" . $_POST[periodo] . "\t" . $vigusu . "\tEJECUCIONDEINGRESOS\r\n");
-                        for ($x = 0; $x < count($pctas); $x++)
-                        {
+                        for ($x = 0; $x < count($pctas); $x++) {
                             $crit1 = " ";
                             $crit2 = " ";
                             $crit3 = " ";
@@ -540,8 +514,7 @@
                             $situacion = $rowi[10];
                             $acto = 1;
 
-                            if ($codigo == '' || $codigo == '-1')
-                            {
+                            if ($codigo == '' || $codigo == '-1') {
                                 $cuentanp[] = $cuenta;
                             }
                             //*****ppto inicial ********
@@ -550,8 +523,7 @@
                             //*** todos los ingresos ***
                             $recaudo = generaRecaudo($pctas[$x], $pctasvig1[$pctas[$x]], $pctasvig1[$pctas[$x]], $fechai, $fechaf);
                             $definitivo = $recaudo;
-                            if (empty($definitivo) || is_null($definitivo))
-                            {
+                            if (empty($definitivo) || is_null($definitivo)) {
                                 $definitivo = 0;
                             }
                             $i += 1;
@@ -562,8 +534,7 @@
 
                         $sqlr = "select DISTINCT codigo ,recurso ,origen ,destino ,situacion , entidad,  sum(definitivo)  from usr_session group by codigo,recurso,origen,destino,entidad order by codigo ";
                         $rest = mysql_query($sqlr, $linkbd);
-                        while ($rowt = mysql_fetch_row($rest))
-                        {
+                        while ($rowt = mysql_fetch_row($rest)) {
                             $codigo = $rowt[0];
                             $recurso = $rowt[1];
                             $origen = $rowt[2];
@@ -578,12 +549,10 @@
                             $vitot = $rowt[6];
                             $tercero = $rowt[5];
 
-                            if ($tercero == '0')
-                            {
+                            if ($tercero == '0') {
                                 $tercero = '000000000000000';
                             }
-                            if ($codigo != '' && $vitot != '0' && $codigo != '-1' && $recurso != '-1')
-                            {
+                            if ($codigo != '' && $vitot != '0' && $codigo != '-1' && $recurso != '-1') {
                                 echo "<tr class='$iter'><td >$codigo</td><td >$recurso</td><td >$origen</td><td>$destino</td><td >$situacion</td><td >1</td><td >$tercero</td><td >1</td><td >" . number_format($vitot, "2", ",", ".") . "</td><td >0</td><td >0</td><td>0</td><td >0</td></tr>";
                                 $aux = $iter;
                                 $iter = $iter2;
@@ -591,11 +560,9 @@
                                 fputs($Descriptor1, "D;" . $codigo . ";" . $recurso . ";" . $origen . ";" . $destino . ";" . $situacion . ";1;" . $tercero . ";1;" . round($vitot) . ";0;0;0;0\r\n");
                                 fputs($Descriptor2, "D\t" . $codigo . "\t" . $recurso . "\t" . $origen . "\t" . $destino . "\t" . $situacion . "\t1\t" . $tercero . "\t1\t" . round($vitot) . "\t0\t0\t0\t0\r\n");
                             }
-
                         }
                         echo "</table>";
-                        for ($d = 0; $d < count($cuentanp); $d++)
-                        {
+                        for ($d = 0; $d < count($cuentanp); $d++) {
                             echo "<div class='saludo1'>No Parametrizada: $cuentanp[$d]</div>";
                         }
                         fclose($Descriptor1);
@@ -661,10 +628,8 @@
                         $acum = 0;
                         $i = 0;
                         $rescta = mysql_query($sqlr2, $linkbd);
-                        while ($row = mysql_fetch_row($rescta))
-                        {
-                            if ($row[0] != "")
-                            {
+                        while ($row = mysql_fetch_row($rescta)) {
+                            if ($row[0] != "") {
                                 $pctas[] = $row[0];
                                 $tpctas[$row[0]] = $row[1];
                                 $pctasvig1[$row[0]] = $row[2];
@@ -681,8 +646,7 @@
                         fputs($Descriptor2, "S\t" . $_POST[codent] . "\t" . $_POST[periodo] . "\t" . $vigusu . "\tPROGRAMACIONDEGASTOS\r\n");
                         //\tfputs($Descriptor2,"S|$res1| 1$mesini$mesfinal| $vigusu| PROGRAMACION DE INGRESOS| ".date("Y-m-d")." \r\n");
                         //fputs($Descriptor2,"D| Codigo| Recurso| Origen| Destino| Situacion de Fondos| Acto Admin| Inicial| Adicion| Reduccion| Creditos| Contracredito| Aplazamientos| Desplazamientos| Definitivo\r\n");
-                        for ($x = 0; $x < count($pctas); $x++)
-                        {
+                        for ($x = 0; $x < count($pctas); $x++) {
                             $crit1 = " ";
                             $crit2 = " ";
                             $crit3 = " ";
@@ -708,8 +672,7 @@
                             $situacion = $rowi[10];
                             $finalidad = $rowi[8];
                             $acto = 1;
-                            if ($codigo == '' || $codigo == '-1')
-                            {
+                            if ($codigo == '' || $codigo == '-1') {
                                 $cuentanp[] = $cuenta;
                                 //echo $sqlr;
                             }
@@ -739,32 +702,25 @@
                             $cdps += $arregloCuenta[6];
                             //DEFINITIVOO*****************
                             $definitivo = $arregloCuenta[5];
-                            if (empty($pi) || is_null($pi))
-                            {
+                            if (empty($pi) || is_null($pi)) {
                                 $pi = 0;
                             }
-                            if (empty($adicion) || is_null($adicion))
-                            {
+                            if (empty($adicion) || is_null($adicion)) {
                                 $adicion = 0;
                             }
-                            if (empty($reduccion) || is_null($reduccion))
-                            {
+                            if (empty($reduccion) || is_null($reduccion)) {
                                 $reduccion = 0;
                             }
-                            if (empty($tipo) || is_null($tipo))
-                            {
+                            if (empty($tipo) || is_null($tipo)) {
                                 $tipo = 0;
                             }
-                            if (empty($tipo1) || is_null($tipo1))
-                            {
+                            if (empty($tipo1) || is_null($tipo1)) {
                                 $tipo1 = 0;
                             }
-                            if (empty($cdps) || is_null($cdps))
-                            {
+                            if (empty($cdps) || is_null($cdps)) {
                                 $cdps = 0;
                             }
-                            if (empty($definitivo) || is_null($definitivo))
-                            {
+                            if (empty($definitivo) || is_null($definitivo)) {
                                 $definitivo = 0;
                             }
                             $sqlr = "insert into usr_session (id,codigo,recurso,origen,destino,finalidad,acto,inicial,adicion,reduccion,creditos,contracreditos,definitivo,cdps) values($i,'" . $codigo . "','" . $recurso . "','" . $origen . "','" . $destino . "','" . $finalidad . "',''," . $pi . ",$adicion,$reduccion,$tipo,$tipo1,$definitivo,$cdps)";
@@ -773,8 +729,7 @@
                         $sqlr = "select DISTINCT codigo,recurso,origen,destino,finalidad,acto,sum(inicial),sum(adicion),sum(reduccion),sum(creditos),sum(contracreditos),sum(definitivo),sum(cdps) from usr_session group by codigo,recurso,origen,destino order by codigo ";
                         $rest = mysql_query($sqlr, $linkbd);
                         $disp = 0;
-                        while ($rowt = mysql_fetch_row($rest))
-                        {
+                        while ($rowt = mysql_fetch_row($rest)) {
                             $codigo = $rowt[0];
                             $recurso = $rowt[1];
                             $origen = $rowt[2];
@@ -789,8 +744,7 @@
                             $definitivo = $rowt[11];
                             $disp = $rowt[12];
                             //$codigo=$rowt[1];
-                            if ($codigo != '' && !($definitivo == '0' && $pi == '0' && $adicion == '0' && $reduccion == '0' && $credito == '0' && $contracredito == '0') && $codigo != '-1')
-                            {
+                            if ($codigo != '' && !($definitivo == '0' && $pi == '0' && $adicion == '0' && $reduccion == '0' && $credito == '0' && $contracredito == '0') && $codigo != '-1') {
                                 echo "<tr class='$iter'><td >$codigo</td><td >$recurso</td><td >$origen</td><td>$destino</td><td >$finalidad</td><td >" . number_format($pi, "2", ",", ".") . "</td><td >" . number_format($adicion, "2", ",", ".") . "</td><td>" . number_format($reduccion, "2", ",", ".") . "</td><td >0</td><td >" . number_format($credito, "2", ",", ".") . "</td><td>" . number_format($contracredito, "2", ",", ".") . "</td><td >0</td><td>0</td><td >" . number_format($definitivo, "2", ",", ".") . "</td><td >" . number_format($disp, "2", ",", ".") . "</td></tr>";
 
                                 $aux = $iter;
@@ -799,11 +753,10 @@
                                 fputs($Descriptor1, "D;" . $codigo . ";" . $recurso . ";" . $origen . ";" . $destino . ";" . $finalidad . ";" . round($pi) . ";" . round($adicion) . ";" . round($reduccion) . ";0;" . round($credito) . ";" . round($contracredito) . ";0;0;" . round($definitivo) . ";" . round($disp) . ";0\r\n");
                                 fputs($Descriptor2, "D\t" . $codigo . "\t1\t" . $recurso . "\t" . $origen . "\t" . $destino . "\t" . $finalidad . "\t" . round($pi) . "\t" . round($adicion) . "\t" . round($reduccion) . "\t0\t" . round($credito) . "\t" . round($contracredito) . "\t0\t0\t" . round($definitivo) . "\t" . round($disp) . "\t0\r\n");
                             }
-//echo "nr:".$nr;
+                            //echo "nr:".$nr;
                         }
                         echo "</table>";
-                        for ($d = 0; $d < count($cuentanp); $d++)
-                        {
+                        for ($d = 0; $d < count($cuentanp); $d++) {
                             echo "<div class='saludo1'>No Parametrizada: $cuentanp[$d]</div>";
                         }
                         fclose($Descriptor1);
@@ -868,10 +821,8 @@
                         $cuentanp = [];
                         $i = 0;
                         $rescta = mysql_query($sqlr2, $linkbd);
-                        while ($row = mysql_fetch_row($rescta))
-                        {
-                            if ($row[0] != "")
-                            {
+                        while ($row = mysql_fetch_row($rescta)) {
+                            if ($row[0] != "") {
                                 $pctas[] = $row[0];
                                 $tpctas[$row[0]] = $row[1];
                                 $pctasvig1[$row[0]] = $row[2];
@@ -888,8 +839,7 @@
                         fputs($Descriptor2, "S\t" . $_POST[codent] . "\t" . $_POST[periodo] . "\t" . $vigusu . "\tPROGRAMACIONDEGASTOS\r\n");
                         //\tfputs($Descriptor2,"S|$res1| 1$mesini$mesfinal| $vigusu| PROGRAMACION DE INGRESOS| ".date("Y-m-d")." \r\n");
                         //fputs($Descriptor2,"D| Codigo| Recurso| Origen| Destino| Situacion de Fondos| Acto Admin| Inicial| Adicion| Reduccion| Creditos| Contracredito| Aplazamientos| Desplazamientos| Definitivo\r\n");
-                        for ($x = 0; $x < count($pctas); $x++)
-                        {
+                        for ($x = 0; $x < count($pctas); $x++) {
                             $crit1 = " ";
                             $crit2 = " ";
                             $crit3 = " ";
@@ -915,8 +865,7 @@
                             $situacion = $rowi[10];
                             $finalidad = $rowi[8];
                             $acto = 1;
-                            if ($codigo == '' || $codigo == '-1')
-                            {
+                            if ($codigo == '' || $codigo == '-1') {
                                 $cuentanp[] = $cuenta;
                                 //echo $sqlr;
                             }
@@ -953,8 +902,7 @@
                         $sqlr = "select DISTINCT codigo,recurso,origen,destino,finalidad,acto,sum(inicial),sum(adicion),sum(reduccion),sum(creditos),sum(contracreditos),sum(definitivo),sum(cdps) from usr_session group by codigo,recurso,origen,destino order by codigo ";
                         $rest = mysql_query($sqlr, $linkbd);
                         $disp = 0;
-                        while ($rowt = mysql_fetch_row($rest))
-                        {
+                        while ($rowt = mysql_fetch_row($rest)) {
                             $codigo = $rowt[0];
                             $recurso = $rowt[1];
                             $origen = $rowt[2];
@@ -969,8 +917,7 @@
                             $definitivo = $rowt[11];
                             $disp = $rowt[12];
                             //$codigo=$rowt[1];
-                            if ($codigo != '' && !($definitivo == '0' && $pi == '0' && $adicion == '0' && $reduccion == '0' && $credito == '0' && $contracredito == '0') && $codigo != '-1')
-                            {
+                            if ($codigo != '' && !($definitivo == '0' && $pi == '0' && $adicion == '0' && $reduccion == '0' && $credito == '0' && $contracredito == '0') && $codigo != '-1') {
                                 echo "<tr class='$iter'><td >$codigo</td><td >$recurso</td><td >$origen</td><td>$destino</td><td >$finalidad</td><td >" . number_format($pi, "2", ",", ".") . "</td><td >" . number_format($adicion, "2", ",", ".") . "</td><td>" . number_format($reduccion, "2", ",", ".") . "</td><td >0</td><td >" . number_format($credito, "2", ",", ".") . "</td><td>" . number_format($contracredito, "2", ",", ".") . "</td><td >0</td><td>0</td><td >" . number_format($definitivo, "2", ",", ".") . "</td><td >" . number_format($disp, "2", ",", ".") . "</td></tr>";
 
                                 $aux = $iter;
@@ -979,11 +926,10 @@
                                 fputs($Descriptor1, "D;" . $codigo . ";" . $recurso . ";" . $origen . ";" . $destino . ";" . $finalidad . ";" . round($pi) . ";" . round($adicion) . ";" . round($reduccion) . ";0;" . round($credito) . ";" . round($contracredito) . ";0;0;" . round($definitivo) . ";" . round($disp) . ";0\r\n");
                                 fputs($Descriptor2, "D\t" . $codigo . "\t1\t" . $recurso . "\t" . $origen . "\t" . $destino . "\t" . $finalidad . "\t" . round($pi) . "\t" . round($adicion) . "\t" . round($reduccion) . "\t0\t" . round($credito) . "\t" . round($contracredito) . "\t0\t0\t" . round($definitivo) . "\t" . round($disp) . "\t0\r\n");
                             }
-//echo "nr:".$nr;
+                            //echo "nr:".$nr;
                         }
                         echo "</table>";
-                        for ($d = 0; $d < count($cuentanp); $d++)
-                        {
+                        for ($d = 0; $d < count($cuentanp); $d++) {
                             echo "<div class='saludo1'>No Parametrizada: $cuentanp[$d]</div>";
                         }
                         fclose($Descriptor1);
@@ -1019,7 +965,7 @@
 
                         $sqlr2 = "Select distinct cuenta, tipo, vigencia, vigenciaf,clasificacion from pptocuentas 
 	where clasificacion NOT LIKE '%ingresos%' AND clasificacion NOT LIKE '%reservas-gastos%' and  (vigencia='" . $vigusu . "' or vigenciaf='$vigusu') and (tipo='Auxiliar' OR tipo='auxiliar') order by cuenta";
-//echo "$sqlr2";
+                        //echo "$sqlr2";
                         $pctas = [];
                         $tpctas = [];
                         $pctasvig1 = [];
@@ -1027,10 +973,8 @@
                         $cuentanp = [];
                         $i = 0;
                         $rescta = mysql_query($sqlr2, $linkbd);
-                        while ($row = mysql_fetch_row($rescta))
-                        {
-                            if ($row[0] != "")
-                            {
+                        while ($row = mysql_fetch_row($rescta)) {
+                            if ($row[0] != "") {
                                 $pctas[] = $row[0];
                                 $tpctas[$row[0]] = $row[1];
                                 $pctasvig1[$row[0]] = $row[2];
@@ -1048,8 +992,7 @@
                         fputs($Descriptor2, "S\t" . $_POST[codent] . "\t" . $_POST[periodo] . "\t" . $vigusu . "\tEJECUCIONDEGASTOS\r\n");
                         //\tfputs($Descriptor2,"S|$res1| 1$mesini$mesfinal| $vigusu| PROGRAMACION DE INGRESOS| ".date("Y-m-d")." \r\n");
                         //fputs($Descriptor2,"D| Codigo| Recurso| Origen| Destino| Situacion de Fondos| Acto Admin| Inicial| Adicion| Reduccion| Creditos| Contracredito| Aplazamientos| Desplazamientos| Definitivo\r\n");
-                        for ($x = 0; $x < count($pctas); $x++)
-                        {
+                        for ($x = 0; $x < count($pctas); $x++) {
                             $crit1 = " ";
                             $crit2 = " ";
                             $crit3 = " ";
@@ -1078,8 +1021,7 @@
                             $situacion = $rowi[10];
                             $dependencia = $rowi[11];
                             $acto = 1;
-                            if ($codigo == '' || $codigo == '-1')
-                            {
+                            if ($codigo == '' || $codigo == '-1') {
                                 $cuentanp[] = $cuenta;
                                 //echo $sqlr;
                             }
@@ -1107,11 +1049,10 @@
                             mysql_query($sqlr, $linkbd);
                         }
                         $sqlr = "select DISTINCT codigo,dependencia,recurso,origen,destino,finalidad,situacion,entidad,sum(compconant),sum(compsinant),sum(revgascomp),sum(obligacion),sum(revobligacion),sum(pagos),sum(anulapagos),sum(reservas),sum(cxp) ,sum(obligaxeje)  from usr_session group by codigo,dependencia,recurso,origen,destino order by codigo ";
-//	$sqlr="select * from usr_session order by codigo ";
+                        //	$sqlr="select * from usr_session order by codigo ";
                         //echo "<br>".$sqlr;
                         $rest = mysql_query($sqlr, $linkbd);
-                        while ($rowt = mysql_fetch_row($rest))
-                        {
+                        while ($rowt = mysql_fetch_row($rest)) {
                             $codigo = $rowt[0];
                             $recurso = $rowt[2];
                             $origen = $rowt[3];
@@ -1134,13 +1075,11 @@
 
                             $finalidad = $rowt[5];
                             $tercero = $rowt[7];
-                            if ($tercero == '0')
-                            {
+                            if ($tercero == '0') {
                                 $tercero = '000000000000000';
                             }
                             $dependencia = $rowt[1];
-                            if ($codigo != '' && !($obliga == '0' && $revobliga == '0' && $pag == '0') && $codigo != '-1')
-                            {
+                            if ($codigo != '' && !($obliga == '0' && $revobliga == '0' && $pag == '0') && $codigo != '-1') {
                                 echo "<tr class='$iter'>
 				<td >$codigo</td>
 				<td >$dependencia</td>
@@ -1172,24 +1111,23 @@
                                 fputs($Descriptor2, "D\t" . $codigo . "\t1\t" . $dependencia . "\t" . $recurso . "\t" . $origen . "\t" . $destino . "\t" . $finalidad . "\t" . $situacion . "\t1\t1\t1\t" . $tercero . "\t" . $rpsc . "\t" . $rp . "\t" . $revrp . "\t" . $obliga . "\t" . $revobliga . "\t" . $pag . "\t" . $anpag . "\t" . $rese . "\t" . $cx . "\t" . $oxe . "\r\n");
                                 //fputs($Descriptor2,"D\t".$codigo."\t1\t".$recurso."\t".$origen."\t".$destino."\t".$situacion."\t1\t".$pi."\t".$adicion."\t".$reduccion."\t".$credito."\t".$contracredito."\t0\t0\t".$definitivo."\t".$disp."\r\n");
                             }
-//echo "nr:".$nr;
+                            //echo "nr:".$nr;
                         }
                         echo "</table>";
-                        for ($d = 0; $d < count($cuentanp); $d++)
-                        {
+                        for ($d = 0; $d < count($cuentanp); $d++) {
                             echo "<div class='saludo1'>No Parametrizada: $cuentanp[$d]</div>";
                         }
                         fclose($Descriptor1);
                         fclose($Descriptor2);
                         break;
-
-
                 }
             }
-        ?>
-    </div>
-</form>
-</td></tr>
-</table>
+            ?>
+        </div>
+    </form>
+    </td>
+    </tr>
+    </table>
 </body>
+
 </html>

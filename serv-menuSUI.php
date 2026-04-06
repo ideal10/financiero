@@ -8,7 +8,7 @@ cargarcodigopag(@$_GET['codpag'], @$_SESSION['nivel']);
 header('Cache-control: private');
 date_default_timezone_set('America/Bogota')
 ?>
-<!DOCTYPE >
+<!DOCTYPE>
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
 
 <head>
@@ -17,14 +17,14 @@ date_default_timezone_set('America/Bogota')
     <title>:: IDEAL 10 - Servicios Públicos</title>
     <link href="css/css2.css" rel="stylesheet" type="text/css" />
     <link href="css/css3.css" rel="stylesheet" type="text/css" />
-    <script type="text/javascript" src="css/programas.js"></script>
-    <script type="text/javascript" src="css/calendario.js"></script>
+    <script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
+    <script type="text/javascript" src="css/calendario.js?<?php echo filemtime('css/calendario.js'); ?>"></script>
 
     <?php titlepag(); ?>
 </head>
 
 <body>
-    <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+
     <span id="todastablas2"></span>
     <table>
         <tr>

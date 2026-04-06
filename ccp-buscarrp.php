@@ -2,7 +2,7 @@
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
-ini_set('max_execution_time',99999999);
+ini_set('max_execution_time', 99999999);
 require "funciones.inc";
 require "conversor.php";
 session_start();
@@ -21,12 +21,13 @@ date_default_timezone_set("America/Bogota");
     <link href="css/css2.css" rel="stylesheet" type="text/css" />
     <link href="css/css3.css" rel="stylesheet" type="text/css" />
     <link href="css/tabs.css" rel="stylesheet" type="text/css" />
-    <script type="text/javascript" src="css/calendario.js"></script>
-    <script type="text/javascript" src="css/programas.js"></script>
+    <script type="text/javascript" src="css/calendario.js?<?php echo filemtime('css/calendario.js'); ?>"></script>
+    <script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
     <script type='text/javascript' src='JQuery/jquery-2.1.4.min.js'></script>
     <script>
         function validar(formulario) {
-            document.form2.action = "ccp-rrp-buscar.php"; document.form2.submit();
+            document.form2.action = "ccp-rrp-buscar.php";
+            document.form2.submit();
         }
 
         function verUltimaPos(is, filas, filtro) {
@@ -51,29 +52,48 @@ date_default_timezone_set("America/Bogota");
         }
 
         var ctrlPressed = false;
-        var tecla01 = 16, tecla02 = 80, tecla03 = 81;
+        var tecla01 = 16,
+            tecla02 = 80,
+            tecla03 = 81;
         $(document).keydown(
-            function (e) {
+            function(e) {
 
-                if (e.keyCode == tecla01) { ctrlPressed = true; }
-                if (e.keyCode == tecla03) { tecla3Pressed = true; }
+                if (e.keyCode == tecla01) {
+                    ctrlPressed = true;
+                }
+                if (e.keyCode == tecla03) {
+                    tecla3Pressed = true;
+                }
                 if (ctrlPressed && (e.keyCode == tecla02) && tecla3Pressed) {
 
-                    if (document.form2.iddeshff.value == "0") { document.form2.iddeshff.value = "1"; }
-                    else { document.form2.iddeshff.value = "0"; }
+                    if (document.form2.iddeshff.value == "0") {
+                        document.form2.iddeshff.value = "1";
+                    } else {
+                        document.form2.iddeshff.value = "0";
+                    }
                     document.form2.submit();
                 }
             })
-        $(document).keyup(function (e) { if (e.keyCode == tecla01) { ctrlPressed = false; } })
-        $(document).keyup(function (e) {
-            if (e.keyCode == tecla03) { tecla3Pressed = false; }
+        $(document).keyup(function(e) {
+            if (e.keyCode == tecla01) {
+                ctrlPressed = false;
+            }
+        })
+        $(document).keyup(function(e) {
+            if (e.keyCode == tecla03) {
+                tecla3Pressed = false;
+            }
         })
 
         function selexcel() {
             tipocdp = document.form2.tabgroup1.value;
             switch (tipocdp) {
-                case "1": document.form2.action = "ccp-buscarpexcel.php"; break;
-                case "2": document.form2.action = "ccp-buscarpexcelr.php"; break;
+                case "1":
+                    document.form2.action = "ccp-buscarpexcel.php";
+                    break;
+                case "2":
+                    document.form2.action = "ccp-buscarpexcelr.php";
+                    break;
             }
             document.form2.target = "_BLANK";
             document.form2.submit();
@@ -84,8 +104,12 @@ date_default_timezone_set("America/Bogota");
         function selpdf() {
             tipocdp = document.form2.tabgroup1.value;
             switch (tipocdp) {
-                case "1": document.form2.action = "ccp-buscarppdf.php"; break;
-                case "2": document.form2.action = "ccp-buscarppdfr.php"; break;
+                case "1":
+                    document.form2.action = "ccp-buscarppdf.php";
+                    break;
+                case "2":
+                    document.form2.action = "ccp-buscarppdfr.php";
+                    break;
             }
             document.form2.target = "_BLANK";
             document.form2.submit();
@@ -112,12 +136,14 @@ date_default_timezone_set("America/Bogota");
 </head>
 
 <body>
-    <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+
     <span id="todastablas2"></span>
 
     <table>
         <tr>
-            <script>barra_imagenes("ccpet");</script>
+            <script>
+                barra_imagenes("ccpet");
+            </script>
             <?php cuadro_titulos(); ?>
         </tr>
 
@@ -389,7 +415,7 @@ date_default_timezone_set("America/Bogota");
                                 <input type='hidden' name='objeto[]' value='$row[11]' />
                                 <input type='hidden' name='tercero[]' value='$row[5] - " . buscatercero($row[5]) . "' />
                                 <input type='hidden' name='valor[]' value='$" . number_format($row[6], 2) . "' />
-                                <input type='hidden' name='fecha[]' value=' ". date('d-m-Y', strtotime($row[4])) . "' />
+                                <input type='hidden' name='fecha[]' value=' " . date('d-m-Y', strtotime($row[4])) . "' />
                                 <input type='hidden' name='estado[]' value='$estado' />
 
                                 <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
@@ -473,10 +499,10 @@ date_default_timezone_set("America/Bogota");
 
                                     <td style='text-align:center;'>" . date('d-m-Y', strtotime($row[4])) . "</td>
                                     <td style='text-align:center;'><img src='imagenes/sema_rojoON.jpg' title='Reversado' style='width:18px'/></td>";
-                                    if (strtoupper($_SESSION["perfil"]) == "SUPERMAN" && $_POST['iddeshff'] == 1) {
-                                        echo "<td style='text-align:center;'><img src='imagenes/flechades.png' title='Deshacer No: $row[2]' style='width:18px;cursor:pointer;' onClick=\"fundeshacer('$row[2]')\" /></td>";
-                                    }
-                                    echo "
+                        if (strtoupper($_SESSION["perfil"]) == "SUPERMAN" && $_POST['iddeshff'] == 1) {
+                            echo "<td style='text-align:center;'><img src='imagenes/flechades.png' title='Deshacer No: $row[2]' style='width:18px;cursor:pointer;' onClick=\"fundeshacer('$row[2]')\" /></td>";
+                        }
+                        echo "
                                         <td style='text-align:center;'><img src='imagenes/lupa02.png' style='width:20px' class='icoop' title='Ver' onClick=\"location.href='ccp-rpVisualizar.php?is=$row[1]&vig=$row[0]'\"/></td>
                                 </tr>
                                 <input type='hidden' name='vigenciaD[]' value='$row[0]' />
@@ -485,7 +511,7 @@ date_default_timezone_set("America/Bogota");
                                 <input type='hidden' name='objeto[]' value='$row[11]' />
                                 <input type='hidden' name='tercero[]' value='$row[5] - " . buscatercero($row[5]) . "' />
                                 <input type='hidden' name='valor[]' value='$" . number_format($row1[0], 2) . "' />
-                                <input type='hidden' name='fecha[]' value=' ". date('d-m-Y', strtotime($row[4])) . "' />
+                                <input type='hidden' name='fecha[]' value=' " . date('d-m-Y', strtotime($row[4])) . "' />
                                 <input type='hidden' name='estado[]' value='R' />
                                 ";
                         $con += 1;
@@ -501,7 +527,7 @@ date_default_timezone_set("America/Bogota");
     </form>
 
     <script>
-        
+
     </script>
 </body>
 

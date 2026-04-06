@@ -355,10 +355,14 @@
 
                         if($flag){
                             $cpc = isset($usada['cpc']) && $usada['cpc'] != "" ? "-".$usada['cpc'] : "";
+                            $cta = str_replace("-","_",$usada['cuenta']); 
+
+                            $rubroOriginal = "$usada[cuenta]-$usada[fuente]-$usada[seccion_presupuestal]-$usada[vigencia_gasto]-$usada[medio_pago]-$usada[cpc]";
+                            $rubroAuxiliar = "$cta-$usada[fuente]-$usada[seccion_presupuestal]-$usada[vigencia_gasto]-$usada[medio_pago]-$usada[cpc]";
 
                             $rubroOriginal = "$usada[cuenta]-$usada[fuente]-$usada[seccion_presupuestal]-$usada[vigencia_gasto]-$usada[medio_pago]-$usada[cpc]";
                             $auxiliar =URL."/presupuesto/reportes/auxiliar/ingresos";
-                            $auxiliar.="?fecha_inicial=$arrFiltros[fecha_inicial]&fecha_final=$arrFiltros[fecha_final]&rubro=$rubroOriginal&tipo=rubro_ingreso";
+                            $auxiliar.="?fecha_inicial=$arrFiltros[fecha_inicial]&fecha_final=$arrFiltros[fecha_final]&rubro=$rubroAuxiliar&tipo=rubro_ingreso";
                             
                            
                             $rubro = "$usada[cuenta]-$usada[fuente]";

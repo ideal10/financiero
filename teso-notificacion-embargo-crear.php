@@ -1,171 +1,191 @@
 <?php
 
-    header("Cache-control: no-cache, no-store, must-revalidate");
-	header("Content-Type: text/html;charset=utf8");
-	require 'comun.inc';
-	require 'funciones.inc';
-	session_start();
-    if(empty($_SESSION)){
-        header("location: index.php");
-    }
-	$linkbd = conectar_v7();
-	$linkbd -> set_charset("utf8");
-	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
-	date_default_timezone_set("America/Bogota");
-    if(!checkPermisoLegacy("w","teso-notificacion-embargo-crear")){
-		header("location: index2");
-		die();
-	}
+header("Cache-control: no-cache, no-store, must-revalidate");
+header("Content-Type: text/html;charset=utf8");
+require 'comun.inc';
+require 'funciones.inc';
+session_start();
+if (empty($_SESSION)) {
+    header("location: index.php");
+}
+$linkbd = conectar_v7();
+$linkbd->set_charset("utf8");
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
+date_default_timezone_set("America/Bogota");
+if (!checkPermisoLegacy("w", "teso-notificacion-embargo-crear")) {
+    header("location: index2");
+    die();
+}
 ?>
-<!DOCTYPE >
+<!DOCTYPE>
 <html lang=es>
-	<head>
-    <meta charset="utf-8"/>
-		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
-		<meta name="viewport" content="user-scalable=no">
-		<title>:: IDEAL 10 - Parametrización</title>
-		<link href="favicon.ico" rel="shortcut icon"/>
-		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
-		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
-		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
-        <link href="css/style.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
-        <link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
-        <script src="sweetalert2/dist/sweetalert2.min.js"></script>
-		<script src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
-	</head>
-	<body>
-		<header>
-			<table>
-				<tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>
-			</table>
-		</header>
 
-        <main id="myapp" v-cloak>
-            <input type="hidden" value = "1" ref="pageType">
-            <div class="loading-container" v-show="isLoading" >
-                <p class="text-loading"data-loading="IDEAL 10">IDEAL 10</p>
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
+    <meta name="viewport" content="user-scalable=no">
+    <title>:: IDEAL 10 - Parametrización</title>
+    <link href="favicon.ico" rel="shortcut icon" />
+    <link href="css/css2z.css?<?php echo filemtime('css/css2z.css'); ?>" rel="stylesheet" type="text/css" />
+    <link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
+    <link href="css/css4.css?<?php echo filemtime('css/css4.css'); ?>" rel="stylesheet" type="text/css" />
+    <link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
+    <script src="sweetalert2/dist/sweetalert2.min.js"></script>
+    <script src="css/programas.js?<?php filemtime('css/programas.js'); ?>"></script>
+</head>
+
+<body>
+    <header>
+        <table>
+            <tr>
+                <script>
+                    barra_imagenes("teso");
+                </script><?php cuadro_titulos(); ?>
+            </tr>
+        </table>
+    </header>
+
+    <main id="myapp" v-cloak>
+        <input type="hidden" value="1" ref="pageType">
+        <div class="loading-container" v-show="isLoading">
+            <p class="text-loading" data-loading="IDEAL 10">IDEAL 10</p>
+        </div>
+        <nav>
+            <table>
+                <tr><?php menu_desplegable("teso"); ?></tr>
+            </table>
+            <div class="bg-white group-btn p-1" id="newNavStyle">
+                <button type="button" @click="save()" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+                    <span><?= $data['botones']['guardar']['nombre'] != "" ? $data['botones']['guardar']['nombre'] : "Guardar" ?></span>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
+                        <path d="M840-680v480q0 33-23.5 56.5T760-120H200q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h480l160 160Zm-80 34L646-760H200v560h560v-446ZM480-240q50 0 85-35t35-85q0-50-35-85t-85-35q-50 0-85 35t-35 85q0 50 35 85t85 35ZM240-560h360v-160H240v160Zm-40-86v446-560 114Z">
+                        </path>
+                    </svg>
+                </button>
+                <button type="button" @click="window.location.href='teso-notificacion-embargo-buscar'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+                    <span><?= $data['botones']['buscar']['nombre'] != "" ? $data['botones']['buscar']['nombre'] : "Buscar" ?></span>
+                    <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
+                        <path d="M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z"></path>
+                    </svg>
+                </button>
+                <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="mypop=window.open('teso-principal.php','',''); mypop.focus();">
+                    <span><?= $data['botones']['ventana']['nombre'] != "" ? $data['botones']['ventana']['nombre'] : "Nueva ventana" ?></span>
+                    <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
+                        <path d="M320-120v-80h80v-80H160q-33 0-56.5-23.5T80-360v-400q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v400q0 33-23.5 56.5T800-280H560v80h80v80H320ZM160-360h640v-400H160v400Zm0 0v-400 400Z" />
+                    </svg>
+                </button>
+                <button type="button" @click="mypop=window.open('teso-notificacion-embargo-crear','','');mypop.focus();" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+                    <span><?= $data['botones']['duplicar_ventana']['nombre'] != "" ? $data['botones']['duplicar_ventana']['nombre'] : "Duplicar ventana" ?></span>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
+                        <path d="M640-160v-360H160v360h480Zm80-200v-80h80v-360H320v200h-80v-200q0-33 23.5-56.5T320-880h480q33 0 56.5 23.5T880-800v360q0 33-23.5 56.5T800-360h-80ZM160-80q-33 0-56.5-23.5T80-160v-360q0-33 23.5-56.5T160-600h480q33 0 56.5 23.5T720-520v360q0 33-23.5 56.5T640-80H160Zm400-603ZM400-340Z"></path>
+                    </svg>
+                </button>
+                <button type="button" @click="window.location.href='teso-notificacion-embargo-buscar'" class="btn btn-success btn-success-hover d-flex justify-between align-items-center">
+                    <span><?= $data['botones']['atras']['nombre'] != "" ? $data['botones']['atras']['nombre'] : "Atrás" ?></span>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
+                        <path d="M760-200v-160q0-50-35-85t-85-35H273l144 144-57 56-240-240 240-240 57 56-144 144h367q83 0 141.5 58.5T840-360v160h-80Z"></path>
+                    </svg>
+                </button>
             </div>
-            <nav>
-                <table>
-                    <tr><?php menu_desplegable("teso");?></tr>
-                </table>
-                <div class="bg-white group-btn p-1" id="newNavStyle">
-                    <button type="button" @click="save()" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
-                        <span><?=$data['botones']['guardar']['nombre'] != "" ? $data['botones']['guardar']['nombre'] : "Guardar"?></span>
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
-                            <path d="M840-680v480q0 33-23.5 56.5T760-120H200q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h480l160 160Zm-80 34L646-760H200v560h560v-446ZM480-240q50 0 85-35t35-85q0-50-35-85t-85-35q-50 0-85 35t-35 85q0 50 35 85t85 35ZM240-560h360v-160H240v160Zm-40-86v446-560 114Z">
-                            </path>
-                        </svg>
-                    </button>
-                    <button type="button" @click="window.location.href='teso-notificacion-embargo-buscar'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
-                        <span><?=$data['botones']['buscar']['nombre'] != "" ? $data['botones']['buscar']['nombre'] : "Buscar"?></span>
-                        <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z"></path></svg>
-                    </button>
-                    <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" @click="mypop=window.open('teso-principal.php','',''); mypop.focus();">
-                        <span><?=$data['botones']['ventana']['nombre'] != "" ? $data['botones']['ventana']['nombre'] : "Nueva ventana"?></span>
-                        <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg"  viewBox="0 -960 960 960" ><path d="M320-120v-80h80v-80H160q-33 0-56.5-23.5T80-360v-400q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v400q0 33-23.5 56.5T800-280H560v80h80v80H320ZM160-360h640v-400H160v400Zm0 0v-400 400Z"/></svg>
-                    </button>
-                    <button type="button" @click="mypop=window.open('teso-notificacion-embargo-crear','','');mypop.focus();" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
-                        <span><?=$data['botones']['duplicar_ventana']['nombre'] != "" ? $data['botones']['duplicar_ventana']['nombre'] : "Duplicar ventana"?></span>
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M640-160v-360H160v360h480Zm80-200v-80h80v-360H320v200h-80v-200q0-33 23.5-56.5T320-880h480q33 0 56.5 23.5T880-800v360q0 33-23.5 56.5T800-360h-80ZM160-80q-33 0-56.5-23.5T80-160v-360q0-33 23.5-56.5T160-600h480q33 0 56.5 23.5T720-520v360q0 33-23.5 56.5T640-80H160Zm400-603ZM400-340Z"></path></svg>
-                    </button>
-                    <button type="button" @click="window.location.href='teso-notificacion-embargo-buscar'" class="btn btn-success btn-success-hover d-flex justify-between align-items-center">
-                        <span><?=$data['botones']['atras']['nombre'] != "" ? $data['botones']['atras']['nombre'] : "Atrás"?></span>
-                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M760-200v-160q0-50-35-85t-85-35H273l144 144-57 56-240-240 240-240 57 56-144 144h367q83 0 141.5 58.5T840-360v160h-80Z"></path></svg>
-                    </button>
-                </div>
-            </nav>
-            <section class="bg-white">
-                <div>
-                    <h2 class="titulos m-0">Crear notificación de embargo</h2>
-                    <p class="m-0 ms-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios.</p>
-                    <div class="d-flex">
-                        <div class="form-control w-25">
-                            <label class="form-label">Fecha <span class="text-danger fw-bolder">*</span>:</label>
-                            <input type="date" v-model="strFecha">
-                        </div>
-                        <div class="form-control">
-                            <label class="form-label">Tercero <span class="text-danger fw-bolder">*</span>:</label>
-                            <div class="d-flex">
-                                <input type="text" class="w-25 bg-warning cursor-pointer" v-model="objTercero.cedulanit" @change="getSearch(1,'terceros',objTercero.cedulanit)" @dblclick="isModalTercero=true;getSearch(1,'terceros')">
-                                <input type="text" v-model="objTercero.nombre" disabled>
-                            </div>
-                        </div>
-                        <div class="form-control">
-                            <label class="form-label">Archivo <span class="text-danger fw-bolder">*</span></label>
-                            <input type="file" @change="getFile(this)" accept="application/pdf">
+        </nav>
+        <section class="bg-white">
+            <div>
+                <h2 class="titulos m-0">Crear notificación de embargo</h2>
+                <p class="m-0 ms-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios.</p>
+                <div class="d-flex">
+                    <div class="form-control w-25">
+                        <label class="form-label">Fecha <span class="text-danger fw-bolder">*</span>:</label>
+                        <input type="date" v-model="strFecha">
+                    </div>
+                    <div class="form-control">
+                        <label class="form-label">Tercero <span class="text-danger fw-bolder">*</span>:</label>
+                        <div class="d-flex">
+                            <input type="text" class="w-25 bg-warning cursor-pointer" v-model="objTercero.cedulanit" @change="getSearch(1,'terceros',objTercero.cedulanit)" @dblclick="isModalTercero=true;getSearch(1,'terceros')">
+                            <input type="text" v-model="objTercero.nombre" disabled>
                         </div>
                     </div>
-                    <div class="d-flex">
-                        <div class="form-control">
-                            <label class="form-label m-0" for="">Observación <span class="text-danger fw-bolder">*</span></label>
-                            <textarea rows="5" v-model="strConcepto" style="max-height: 100px;" class="resize-vertical"></textarea>
-                        </div>
+                    <div class="form-control">
+                        <label class="form-label">Archivo <span class="text-danger fw-bolder">*</span></label>
+                        <input type="file" @change="getFile(this)" accept="application/pdf">
                     </div>
                 </div>
-
-            </section>
-            <div v-show="isModalTercero" class="modal">
-                <div class="modal-dialog modal-lg">
-                    <div class="modal-content">
-                        <div class="modal-header">
-                            <h5 class="modal-title">Buscar terceros</h5>
-                            <button type="button" @click="isModalTercero=false;" class="btn btn-close"><div></div><div></div></button>
-                        </div>
-                        <div class="modal-body">
-                            <div class="d-flex">
-                                <div class="form-control w-25">
-                                    <label class="form-label" for="">Por página:</label>
-                                    <select v-model="selectPorPagina">
-                                        <option value="25">25</option>
-                                        <option value="50">50</option>
-                                        <option value="100">100</option>
-                                        <option value="250">250</option>
-                                        <option value="500">500</option>
-                                        <option value="1000">1000</option>
-                                        <option value="">Todo</option>
-                                    </select>
-                                </div>
-                                <div class="form-control justify-between">
-                                    <div></div>
-                                    <div class="d-flex">
-                                        <input type="search" placeholder="Buscar por nombre o documento" v-model="strBuscar">
-                                        <button type="button" @click="getSearch(1,'terceros')" class="btn btn-primary w-25">Buscar</button>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="overflow-auto max-vh-50 overflow-x-hidden " >
-                                <table class="table table-hover fw-normal">
-                                    <thead>
-                                        <tr>
-                                            <th>CC/NIT</th>
-                                            <th>Nombre</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr v-for="(data,index) in arrData" :key="index" @dblclick="selectItem(data,'tercero')">
-                                            <td>{{data.cedulanit}}</td>
-                                            <td>{{data.nombre}}</td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                            <div v-if="arrData.length > 0" class="list-pagination-container">
-                                <p>Página {{ intPagina }} de {{ intTotalPaginas }}</p>
-                                <ul class="list-pagination">
-                                    <li v-show="intPagina > 1" @click="getSearch(intPagina = 1,'terceros')"><< </li>
-                                    <li v-show="intPagina > 1" @click="getSearch(--intPagina,'terceros')"><</li>
-                                    <li v-for="(pagina,index) in arrBotones" :class="intPagina == pagina ? 'active' : ''" @click="getSearch(pagina,'terceros')" :key="index">{{pagina}}</li>
-                                    <li v-show="intPagina < intTotalPaginas" @click="getSearch(++intPagina,'terceros')">></li>
-                                    <li v-show="intPagina < intTotalPaginas" @click="getSearch(intPagina = intTotalPaginas,'terceros')" >>></li>
-                                </ul>
-                            </div>
-                        </div>
+                <div class="d-flex">
+                    <div class="form-control">
+                        <label class="form-label m-0" for="">Observación <span class="text-danger fw-bolder">*</span></label>
+                        <textarea rows="5" v-model="strConcepto" style="max-height: 100px;" class="resize-vertical"></textarea>
                     </div>
                 </div>
             </div>
-        </main>
-        <script src="Librerias/vue/vue.min.js"></script>
-		<script type="module" src="tesoreria/js/functions_notificacion_embargo.js?<?= date('d_m_Y_h_i_s');?>"></script>
-	</body>
+
+        </section>
+        <div v-show="isModalTercero" class="modal">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Buscar terceros</h5>
+                        <button type="button" @click="isModalTercero=false;" class="btn btn-close">
+                            <div></div>
+                            <div></div>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="d-flex">
+                            <div class="form-control w-25">
+                                <label class="form-label" for="">Por página:</label>
+                                <select v-model="selectPorPagina">
+                                    <option value="25">25</option>
+                                    <option value="50">50</option>
+                                    <option value="100">100</option>
+                                    <option value="250">250</option>
+                                    <option value="500">500</option>
+                                    <option value="1000">1000</option>
+                                    <option value="">Todo</option>
+                                </select>
+                            </div>
+                            <div class="form-control justify-between">
+                                <div></div>
+                                <div class="d-flex">
+                                    <input type="search" placeholder="Buscar por nombre o documento" v-model="strBuscar">
+                                    <button type="button" @click="getSearch(1,'terceros')" class="btn btn-primary w-25">Buscar</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="overflow-auto max-vh-50 overflow-x-hidden ">
+                            <table class="table table-hover fw-normal">
+                                <thead>
+                                    <tr>
+                                        <th>CC/NIT</th>
+                                        <th>Nombre</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr v-for="(data,index) in arrData" :key="index" @dblclick="selectItem(data,'tercero')">
+                                        <td>{{data.cedulanit}}</td>
+                                        <td>{{data.nombre}}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div v-if="arrData.length > 0" class="list-pagination-container">
+                            <p>Página {{ intPagina }} de {{ intTotalPaginas }}</p>
+                            <ul class="list-pagination">
+                                <li v-show="intPagina > 1" @click="getSearch(intPagina = 1,'terceros')">
+                                    << </li>
+                                <li v-show="intPagina > 1" @click="getSearch(--intPagina,'terceros')">
+                                    << /li>
+                                <li v-for="(pagina,index) in arrBotones" :class="intPagina == pagina ? 'active' : ''" @click="getSearch(pagina,'terceros')" :key="index">{{pagina}}</li>
+                                <li v-show="intPagina < intTotalPaginas" @click="getSearch(++intPagina,'terceros')">></li>
+                                <li v-show="intPagina < intTotalPaginas" @click="getSearch(intPagina = intTotalPaginas,'terceros')">>></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+    <script src="Librerias/vue/vue.min.js"></script>
+    <script type="module" src="tesoreria/js/functions_notificacion_embargo.js?<?= date('d_m_Y_h_i_s'); ?>"></script>
+</body>
+
 </html>

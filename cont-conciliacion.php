@@ -21,15 +21,18 @@ ini_set('max_execution_time', 7200);
     <meta name="viewport" content="user-scalable=no">
     <title>:: IDEAL 10 - Contabilidad</title>
     <link href="favicon.ico" rel="shortcut icon" />
-    <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
-    <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
+    <link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
+    <link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/css4.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
-    <link href="css/style.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
-    <script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
-    <script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
+    <link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
+    <script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
+    <script type="text/javascript" src="css/calendario.js?<?php echo filemtime('css/calendario.js'); ?>"></script>
     <script type="text/javascript" src="jquery-1.11.0.min.js"></script>
     <script>
-        $(window).load(function () { $('#cargando').hide(); });
+        $(window).load(function() {
+            $('#cargando').hide();
+        });
+
         function buscarconciliar() {
             if (document.getElementById('cuenta').value != "-1") {
                 var validacion01 = document.getElementById('fc_1198971545').value;
@@ -40,28 +43,32 @@ ini_set('max_execution_time', 7200);
                     if (validate_fechaMayorQue(fechaInicial, fechaFinal)) {
                         document.form2.bconc.value = 1;
                         document.form2.submit();
+                    } else {
+                        despliegamodalm('visible', '2', "La fecha final NO es superior a la fecha inicial");
                     }
-                    else { despliegamodalm('visible', '2', "La fecha final NO es superior a la fecha inicial"); }
+                } else {
+                    despliegamodalm('visible', '2', "Falta ingresar una fecha de inicio y una fecha final")
                 }
-                else { despliegamodalm('visible', '2', "Falta ingresar una fecha de inicio y una fecha final") }
+            } else {
+                despliegamodalm('visible', '2', "Falta seleccionar una cuenta")
             }
-            else { despliegamodalm('visible', '2', "Falta seleccionar una cuenta") }
 
         }
+
         function checktodos() {
             cali = document.getElementsByName('conciliados[]');
             for (var i = 0; i < cali.length; i++) {
                 if (document.getElementById("todos").checked == true) {
                     cali.item(i).checked = true;
                     document.getElementById("todos").value = 1;
-                }
-                else {
+                } else {
                     cali.item(i).checked = false;
                     document.getElementById("todos").value = 0;
                 }
             }
             sumarconc();
         }
+
         function marcar(indice, posicion) {
             vvigencias = document.getElementsByName('conciliados[]');
             anterior = document.getElementsByName('conciliadoanterior[]');
@@ -79,20 +86,19 @@ ini_set('max_execution_time', 7200);
             if (vvigencias.item(posicion).checked) {
                 if (con == 0) {
                     //vtabla.style.backgroundColor="#3399bb";
-                }
-                else {
+                } else {
                     var menalert = "Ya esta conciliado en la fecha " + fechaconv;
                     despliegamodalm('visible', '2', menalert)
                     vvigencias.item(posicion).checked = false;
                 }
-            }
-            else {
+            } else {
                 e = vvigencias.item(posicion).value;
                 //vtabla.style.backgroundColor='#ffffff';
                 //document.getElementById('fila'+e).style.backgroundColor='#ffffff';
             }
             sumarconc();
         }
+
         function sumarconc() {
             vvigencias = document.getElementsByName('conciliados[]');
             vdebitos = document.getElementsByName('debitos[]');
@@ -102,8 +108,7 @@ ini_set('max_execution_time', 7200);
                 if (vvigencias.item(x).checked) {
                     sumacd = sumacd + parseFloat(vdebitos.item(x).value);
                     sumacc = sumacc + parseFloat(vcreditos.item(x).value);
-                }
-                else {
+                } else {
                     sumancd = sumancd + parseFloat(vdebitos.item(x).value);
                     sumancc = sumancc + parseFloat(vcreditos.item(x).value);
                 }
@@ -119,6 +124,7 @@ ini_set('max_execution_time', 7200);
             document.form2.extracto.value = Math.round((saldofinal + sumancc - sumancd));
             document.form2.difextracto.value = Math.round((document.form2.extractofis.value - document.form2.extracto.value), 2);
         }
+
         function pdf() {
             document.form2.action = "conciliacionpdf";
             document.form2.target = "_BLANK";
@@ -126,11 +132,13 @@ ini_set('max_execution_time', 7200);
             document.form2.action = "";
             document.form2.target = "";
         }
+
         function validar() {
             document.form2.bconc.value = 1;
             document.form2.action = "cont-conciliacion";
             document.form2.submit();
         }
+
         function guardar() {
             if (document.getElementById('cuenta').value != "-1") {
                 if (document.getElementById('extractofis').value != "0") {
@@ -138,33 +146,42 @@ ini_set('max_execution_time', 7200);
                     var validacion02 = document.getElementById('fc_1198971546').value;
                     if ((validacion01.trim() != '') && (validacion02.trim() != '')) {
                         despliegamodalm('visible', '4', 'Esta Seguro de Guardar', '1');
+                    } else {
+                        despliegamodalm('visible', '2', "Falta ingresar una fecha de inicio y una fecha final");
                     }
-                    else { despliegamodalm('visible', '2', "Falta ingresar una fecha de inicio y una fecha final"); }
-                }
-                else {
+                } else {
                     document.getElementById('extractofis').style.backgroundColor = 'yellow'
                     despliegamodalm('visible', '2', "Falta digitar el Saldo Extracto Banco:");
                 }
+            } else {
+                despliegamodalm('visible', '2', "Falta seleccionar una cuenta");
             }
-            else { despliegamodalm('visible', '2', "Falta seleccionar una cuenta"); }
         }
+
         function despliegamodalm(_valor, _tip, mensa, pregunta) {
             document.getElementById("bgventanamodalm").style.visibility = _valor;
-            if (_valor == "hidden") { document.getElementById('ventanam').src = ""; }
-            else {
+            if (_valor == "hidden") {
+                document.getElementById('ventanam').src = "";
+            } else {
                 switch (_tip) {
                     case "1":
-                        document.getElementById('ventanam').src = "ventana-mensaje1.php?titulos=" + mensa; break;
+                        document.getElementById('ventanam').src = "ventana-mensaje1.php?titulos=" + mensa;
+                        break;
                     case "2":
-                        document.getElementById('ventanam').src = "ventana-mensaje3.php?titulos=" + mensa; break;
+                        document.getElementById('ventanam').src = "ventana-mensaje3.php?titulos=" + mensa;
+                        break;
                     case "3":
-                        document.getElementById('ventanam').src = "ventana-mensaje2.php?titulos=" + mensa; break;
+                        document.getElementById('ventanam').src = "ventana-mensaje2.php?titulos=" + mensa;
+                        break;
                     case "4":
-                        document.getElementById('ventanam').src = "ventana-consulta1.php?titulos=" + mensa + "&idresp=" + pregunta; break;
+                        document.getElementById('ventanam').src = "ventana-consulta1.php?titulos=" + mensa + "&idresp=" + pregunta;
+                        break;
                 }
             }
         }
-        function funcionmensaje() { }
+
+        function funcionmensaje() {}
+
         function respuestaconsulta(pregunta) {
             switch (pregunta) {
                 case "1":
@@ -213,7 +230,9 @@ ini_set('max_execution_time', 7200);
 <body>
     <table>
         <tr>
-            <script>barra_imagenes("cont");</script>
+            <script>
+                barra_imagenes("cont");
+            </script>
             <?php cuadro_titulos(); ?>
         </tr>
         <tr>

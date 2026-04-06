@@ -1,14 +1,15 @@
 <?php //IDEAL10 30/01/2020 DD
+
 /**
  * Vista Tesoreria para buscar notas bancarias
  */
-	require 'comun.inc';
-	require 'funciones.inc';
-	sesion();
-	header("Cache-control: private");
-	header("Content-Type: text/html;charset=utf8");
-	date_default_timezone_set("America/Bogota");
-	@$_POST['fecha'] = date("d/m/Y");
+require 'comun.inc';
+require 'funciones.inc';
+sesion();
+header("Cache-control: private");
+header("Content-Type: text/html;charset=utf8");
+date_default_timezone_set("America/Bogota");
+@$_POST['fecha'] = date("d/m/Y");
 ?>
 
 <!DOCTYPE html5>
@@ -20,18 +21,18 @@
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <title>:: IDEAL10 - Tesoreria</title>
 
-    <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-    <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-    <link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
+    <link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
+    <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
+    <link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
     <link rel="stylesheet" href="bootstrap/css/bootstrap.css">
     <link rel="stylesheet" href="bootstrap/css/estilos.css">
     <link rel="stylesheet" href="bootstrap/fontawesome.5.11.2/css/all.css">
     <link rel="stylesheet" href="bootstrap/datatables/dataTables.bootstrap4.min.css">
     <link rel="stylesheet" href="css/sweetalert.css">
 
-    <script type="text/javascript" src="JQuery/jquery-2.1.4.min.js"></script>
-    <script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
-    <script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
+    <script type="text/javascript" src="JQuery/jquery-2.1.4.min.js?<?php echo filemtime('JQuery/jquery-2.1.4.min.js'); ?>"></script>
+    <script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
+    <script type="text/javascript" src="css/calendario.js?<?php echo filemtime('css/calendario.js'); ?>"></script>
     <script type="text/javascript" src="ajax/funcionesTesoreria.js"></script>
 
     <script type="text/javascript" src="bootstrap/js/bootstrap.js"></script>
@@ -39,7 +40,7 @@
     <script type="text/javascript" src="bootstrap/datatables/jquery.dataTables.min.js"></script>
     <script type="text/javascript" src="bootstrap/datatables/dataTables.bootstrap4.min.js"></script>
     <script type="text/javascript" src="css/sweetalert.js"></script>
-    <?php titlepag();?>
+    <?php titlepag(); ?>
 </head>
 
 <body>
@@ -47,11 +48,11 @@
         <table>
             <tr>
                 <script>
-                barra_imagenes("teso");
+                    barra_imagenes("teso");
                 </script>
-                <?php cuadro_titulos();?>
+                <?php cuadro_titulos(); ?>
             </tr>
-            <tr><?php menu_desplegable("teso");?></tr>
+            <tr><?php menu_desplegable("teso"); ?></tr>
             <tr>
                 <td colspan="3" class="cinta">
                     <a href="teso-notasbancarias.php" class="mgbt">
@@ -158,123 +159,123 @@
     </div>
 </body>
 <script>
-var dataTable = null;
+    var dataTable = null;
 
-/**@abstract
- * Función de carga automatica
- * Busca el historial de los traslado de detalles
- */
-$(document).ready(function() {
-    buscarHistorialNotas({}, cargarDatosTabla);
-});
+    /**@abstract
+     * Función de carga automatica
+     * Busca el historial de los traslado de detalles
+     */
+    $(document).ready(function() {
+        buscarHistorialNotas({}, cargarDatosTabla);
+    });
 
-/**@abstract
- * Función para cargar información el tabla de historial
- */
-var cargarDatosTabla = function(datos) {
-    if (dataTable) {
-        dataTable.destroy();
-        $('#dataTable > tbody').empty();
-    }
+    /**@abstract
+     * Función para cargar información el tabla de historial
+     */
+    var cargarDatosTabla = function(datos) {
+        if (dataTable) {
+            dataTable.destroy();
+            $('#dataTable > tbody').empty();
+        }
 
-    $('#total_notas').html(datos.length);
-    dataTable = $('#dataTable').DataTable({
-        data: datos,
-        select: true,
-        scrollY: '225px',
-        scrollCollapse: true,
-        bFilter: false,
-        lengthMenu: [
-            [10, 25, 50, -1],
-            [10, 25, 50, "Todos"]
-        ],
-        order: [
-            [0, "desc"]
-        ],
-        language: {
-            "emptyTable": "No hay datos disponibles en la tabla.",
-            "info": "Del _START_ al _END_ de _TOTAL_ ",
-            "infoEmpty": "Mostrando 0 registros de un total de 0 ",
-            "infoFiltered": "(filtrados de un total de _MAX_ registros)",
-            "infoPostFix": "(Notas)",
-            "lengthMenu": "Mostrar _MENU_ registros",
-            "loadingRecords": "Cargando...",
-            "processing": "Procesando...",
-            "search": "Buscar:",
-            "searchPlaceholder": "Dato para buscar",
-            "zeroRecords": "No se han encontrado coincidencias.",
-            "paginate": {
-                "first": "Primera",
-                "last": "Última",
-                "next": "Siguiente",
-                "previous": "Anterior"
-            },
-            "aria": {
-                "sortAscending": "Ordenación ascendente",
-                "sortDescending": "Ordenación descendente"
-            }
-        },
-        columnDefs: [{
-                targets: 0,
-                data: 'id_notaban',
-            },
-            {
-                targets: 1,
-                data: 'fecha'
-            },
-            {
-                targets: 2,
-                data: 'concepto'
-            },
-            {
-                targets: 3,
-                data: 'valor',
-                render: $.fn.dataTable.render.number(',', '.', 2, '$')
-            },
-            {
-                targets: 4,
-                data: 'estado',
-                orderable: false,
-                render: function(data, type, row, meta) {
-                    if (data == 'S')
-                        return `<button type="button" class="btn btn-circle btn-success " data-toggle="tooltip" data-placement="bottom" title="Activo">
-								<i class="fas fa-circle"></i>
-							</button>`
-                    else
-                        return `<button type="button" class="btn btn-circle btn-danger " data-toggle="tooltip" data-placement="bottom" title="Inactivo">
-								<i class="fas fa-circle"></i>
-							</button>`;
+        $('#total_notas').html(datos.length);
+        dataTable = $('#dataTable').DataTable({
+            data: datos,
+            select: true,
+            scrollY: '225px',
+            scrollCollapse: true,
+            bFilter: false,
+            lengthMenu: [
+                [10, 25, 50, -1],
+                [10, 25, 50, "Todos"]
+            ],
+            order: [
+                [0, "desc"]
+            ],
+            language: {
+                "emptyTable": "No hay datos disponibles en la tabla.",
+                "info": "Del _START_ al _END_ de _TOTAL_ ",
+                "infoEmpty": "Mostrando 0 registros de un total de 0 ",
+                "infoFiltered": "(filtrados de un total de _MAX_ registros)",
+                "infoPostFix": "(Notas)",
+                "lengthMenu": "Mostrar _MENU_ registros",
+                "loadingRecords": "Cargando...",
+                "processing": "Procesando...",
+                "search": "Buscar:",
+                "searchPlaceholder": "Dato para buscar",
+                "zeroRecords": "No se han encontrado coincidencias.",
+                "paginate": {
+                    "first": "Primera",
+                    "last": "Última",
+                    "next": "Siguiente",
+                    "previous": "Anterior"
+                },
+                "aria": {
+                    "sortAscending": "Ordenación ascendente",
+                    "sortDescending": "Ordenación descendente"
                 }
             },
-            {
-                targets: 5,
-                data: 'id_notaban',
-                orderable: false,
-                render: function(data, type, row, meta) {
-                    type = (row['estado'] == 'S') ? 'btn-group' : 'd-none';
-                    return `<div class="` + type + `" role="group">
+            columnDefs: [{
+                    targets: 0,
+                    data: 'id_notaban',
+                },
+                {
+                    targets: 1,
+                    data: 'fecha'
+                },
+                {
+                    targets: 2,
+                    data: 'concepto'
+                },
+                {
+                    targets: 3,
+                    data: 'valor',
+                    render: $.fn.dataTable.render.number(',', '.', 2, '$')
+                },
+                {
+                    targets: 4,
+                    data: 'estado',
+                    orderable: false,
+                    render: function(data, type, row, meta) {
+                        if (data == 'S')
+                            return `<button type="button" class="btn btn-circle btn-success " data-toggle="tooltip" data-placement="bottom" title="Activo">
+								<i class="fas fa-circle"></i>
+							</button>`
+                        else
+                            return `<button type="button" class="btn btn-circle btn-danger " data-toggle="tooltip" data-placement="bottom" title="Inactivo">
+								<i class="fas fa-circle"></i>
+							</button>`;
+                    }
+                },
+                {
+                    targets: 5,
+                    data: 'id_notaban',
+                    orderable: false,
+                    render: function(data, type, row, meta) {
+                        type = (row['estado'] == 'S') ? 'btn-group' : 'd-none';
+                        return `<div class="` + type + `" role="group">
 									<a href="teso-notasbancarias.php?type=edit&id=` + data + `&active=` + row['estado'] + `" target="_self">
 										<button type="button" class="btn btn-success" data-toggle="tooltip" data-placement="bottom" title="Editar">
 											<i class="fas fa-edit"></i>
 										</button>
 									</a>
 								</div>`;
-                }
-            },
-        ]
-    });
-    $('#dataTable tbody').on('click', 'tr', function() {
-        if ($(this).hasClass('selected')) {
-            $(this).removeClass('selected');
-        } else {
-            dataTable.$('tr.selected').removeClass('selected');
-            $(this).addClass('selected');
-        }
-    });
-    $('#dataTable tbody').on('dblclick', 'tr', function() {
-        $(this.lastChild.firstChild.firstElementChild).get(0).click();
-    });
-}
+                    }
+                },
+            ]
+        });
+        $('#dataTable tbody').on('click', 'tr', function() {
+            if ($(this).hasClass('selected')) {
+                $(this).removeClass('selected');
+            } else {
+                dataTable.$('tr.selected').removeClass('selected');
+                $(this).addClass('selected');
+            }
+        });
+        $('#dataTable tbody').on('dblclick', 'tr', function() {
+            $(this.lastChild.firstChild.firstElementChild).get(0).click();
+        });
+    }
 </script>
 
 </html>

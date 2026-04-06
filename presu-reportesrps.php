@@ -1,13 +1,14 @@
 <?php //IDEAL10 02/01/2020
+
 /**
  * Vista Presupuesto para consultar reportes RPS con saldo
  */
-	require 'comun.inc';
-	require 'funciones.inc';
-	session_start();
-	header("Cache-control: private");
-	date_default_timezone_set("America/Bogota");
-	ini_set('memory_limit', '-1');
+require 'comun.inc';
+require 'funciones.inc';
+session_start();
+header("Cache-control: private");
+date_default_timezone_set("America/Bogota");
+ini_set('memory_limit', '-1');
 ?>
 
 <!DOCTYPE html5>
@@ -19,8 +20,8 @@
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <title>:: IDEAL10 - Presupuesto</title>
 
-    <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
-    <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
+    <link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
+    <link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
     <link rel="stylesheet" href="bootstrap/css/bootstrap.css">
     <link rel="stylesheet" href="bootstrap/css/estilos.css">
@@ -29,9 +30,9 @@
     <link rel="stylesheet" href="css/sweetalert.css">
     <link rel="stylesheet" href="https://cdn.datatables.net/buttons/1.6.1/css/buttons.bootstrap4.min.css">
 
-    <script type="text/javascript" src="JQuery/jquery-2.1.4.min.js"></script>
-    <script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
-    <script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
+    <script type="text/javascript" src="JQuery/jquery-2.1.4.min.js?<?php echo filemtime('JQuery/jquery-2.1.4.min.js'); ?>"></script>
+    <script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
+    <script type="text/javascript" src="css/calendario.js?<?php echo filemtime('css/calendario.js'); ?>"></script>
     <script type="text/javascript" src="ajax/funcionesPresupuesto.js"></script>
 
     <script type="text/javascript" src="bootstrap/js/bootstrap.js"></script>
@@ -48,7 +49,7 @@
         <table>
             <tr>
                 <script>
-                barra_imagenes("presu");
+                    barra_imagenes("presu");
                 </script><?php cuadro_titulos(); ?>
             </tr>
             <tr><?php menu_desplegable("presu"); ?></tr>
@@ -112,68 +113,68 @@
     </div>
 </body>
 <script>
-var dataTable = null;
-$(document).ready(function() {
-    buscarRPS(cargarDatosTabla);
-});
-
-var cargarDatosTabla = function(datos) {
-    if (dataTable) {
-        dataTable.destroy();
-        $('#dataTable > tbody').empty();
-    }
-
-    dataTable = $('#dataTable').DataTable({
-        data: datos,
-        select: true,
-        scrollY: '350px',
-        scrollCollapse: true,
-        bFilter: false,
-        order: [
-            [0, "asc"]
-        ],
-        dom: 'Bfrtip',
-        buttons: [
-            'copy', 'excel', 'pdf'
-        ],
-        language: {
-            "lengthMenu": "Mostrar _MENU_ datos por Pag.",
-            "zeroRecords": "No se encontro información",
-            "info": "Pagina _PAGE_ de _PAGES_",
-            "infoEmpty": "No hay registros disponibles'",
-            "infoFiltered": "(Filtrados de _MAX_ total registro)"
-        },
-        columnDefs: [{
-                targets: 0,
-                data: 'vigencia',
-            },
-            {
-                targets: 1,
-                data: 'consvigencia'
-            },
-            {
-                targets: 2,
-                data: 'objeto'
-            },
-            {
-                targets: 3,
-                data: 'valor'
-            },
-            {
-                targets: 4,
-                data: 'saldo'
-            },
-            {
-                targets: 5,
-                data: 'tercero'
-            },
-            {
-                targets: 6,
-                data: 'estado'
-            }
-        ]
+    var dataTable = null;
+    $(document).ready(function() {
+        buscarRPS(cargarDatosTabla);
     });
-}
+
+    var cargarDatosTabla = function(datos) {
+        if (dataTable) {
+            dataTable.destroy();
+            $('#dataTable > tbody').empty();
+        }
+
+        dataTable = $('#dataTable').DataTable({
+            data: datos,
+            select: true,
+            scrollY: '350px',
+            scrollCollapse: true,
+            bFilter: false,
+            order: [
+                [0, "asc"]
+            ],
+            dom: 'Bfrtip',
+            buttons: [
+                'copy', 'excel', 'pdf'
+            ],
+            language: {
+                "lengthMenu": "Mostrar _MENU_ datos por Pag.",
+                "zeroRecords": "No se encontro información",
+                "info": "Pagina _PAGE_ de _PAGES_",
+                "infoEmpty": "No hay registros disponibles'",
+                "infoFiltered": "(Filtrados de _MAX_ total registro)"
+            },
+            columnDefs: [{
+                    targets: 0,
+                    data: 'vigencia',
+                },
+                {
+                    targets: 1,
+                    data: 'consvigencia'
+                },
+                {
+                    targets: 2,
+                    data: 'objeto'
+                },
+                {
+                    targets: 3,
+                    data: 'valor'
+                },
+                {
+                    targets: 4,
+                    data: 'saldo'
+                },
+                {
+                    targets: 5,
+                    data: 'tercero'
+                },
+                {
+                    targets: 6,
+                    data: 'estado'
+                }
+            ]
+        });
+    }
 </script>
 
 

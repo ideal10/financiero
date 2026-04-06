@@ -606,9 +606,14 @@
                                 $rubro = "$usada[cuenta]-$usada[fuente]";
                             }
 
+                            
+                            $cta = str_replace("-","_",$usada['cuenta']); 
                             $rubroOriginal = "$usada[cuenta]-$usada[fuente]-$usada[seccion_presupuestal]-$usada[vigencia_gasto]-$usada[medio_pago]";
+                            $rubroAuxiliar = "$cta-$usada[fuente]-$usada[seccion_presupuestal]-$usada[vigencia_gasto]-$usada[medio_pago]";
+
                             $auxiliar =URL."/presupuesto/reportes/auxiliar/gastos";
-                            $auxiliar.="?fecha_inicial=$arrFiltros[fecha_inicial]&fecha_final=$arrFiltros[fecha_final]&rubro=$rubroOriginal&tipo=rubro_gasto";
+                            $auxiliar.="?fecha_inicial=$arrFiltros[fecha_inicial]&fecha_final=$arrFiltros[fecha_final]&rubro=$rubroAuxiliar&tipo=rubro_gasto";
+
                             $usada['rubro'] = $rubro;
                             $usada['rubro_original'] = $rubroOriginal;
                             $usada['auxiliar'] = $auxiliar;

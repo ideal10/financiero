@@ -18,11 +18,11 @@ date_default_timezone_set("America/Bogota");
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="ie=edge" />
     <title>:: IDEAL 10 - Gesti&oacute;n humana</title>
-    <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
-    <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
+    <link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
+    <link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
     <script src="css/calendario.js"></script>
-    <script type="text/javascript" src="css/programas.js"></script>
+    <script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
     <script>
         function excell() {
             document.form2.action = "hum-liquidarnominaexcel.php";
@@ -31,6 +31,7 @@ date_default_timezone_set("America/Bogota");
             document.form2.action = "";
             document.form2.target = "";
         }
+
         function pdf() {
             document.form2.action = "rppeticionpdf";
             document.form2.target = "_BLANK";
@@ -43,11 +44,13 @@ date_default_timezone_set("America/Bogota");
 </head>
 
 <body>
-    <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+
     <span id="todastablas2"></span>
     <table>
         <tr>
-            <script>barra_imagenes("hum");</script>
+            <script>
+                barra_imagenes("hum");
+            </script>
             <?php cuadro_titulos(); ?>
         </tr>
         <tr>
@@ -206,10 +209,10 @@ date_default_timezone_set("America/Bogota");
                         readonly />
                     <input type="hidden" name="periodo" id="periodo" value="<?php echo $_POST['periodo']; ?>" readonly />
                     <input <?php if ($_POST['tperiodo'] != '1') {
-                        echo "type='text'";
-                    } else {
-                        echo "type='hidden'";
-                    } ?>
+                                echo "type='text'";
+                            } else {
+                                echo "type='hidden'";
+                            } ?>
                         name="mesnumv" id="mesnumv" value="<?php echo $_POST['mesnumv']; ?>" style='width:30%' readonly>
                     <input type="hidden" name="mesnum" id="mesnum" value="<?php echo $_POST['mesnum']; ?>" />
                 </td>

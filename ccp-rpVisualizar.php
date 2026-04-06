@@ -19,14 +19,14 @@ date_default_timezone_set("America/Bogota");
     <meta name="viewport" content="user-scalable=no">
     <title>:: IDEAL 10 - Presupuesto</title>
     <link href="favicon.ico" rel="shortcut icon" />
-    <link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" />
-    <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" />
-    <link href="css/css4.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" />
+    <link href="css/css2z.css?<?php echo filemtime('css/css2z.css'); ?>" rel="stylesheet" />
+    <link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
+    <link href="css/css4.css?<?php echo filemtime('css/css4.css'); ?>" rel="stylesheet" type="text/css" />
     <link href="sweetalert2/dist/sweetalert2.min.css" rel="stylesheet">
     <script src="sweetalert2/dist/sweetalert2.min.js"></script>
     <script type="text/javascript" src="assets/plugins/jquery/jquery.min.js"></script>
-    <script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
-    <script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
+    <script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
+    <script type="text/javascript" src="css/calendario.js?<?php echo filemtime('css/calendario.js'); ?>"></script>
     <script>
         function guardar() {
             Swal.fire({
@@ -58,7 +58,7 @@ date_default_timezone_set("America/Bogota");
         function validar(formulario) {
             var x = document.getElementById("tipomov").value;
             document.form2.movimiento.value = x;
-            let  ncomp = document.form2.ncomp.value;
+            let ncomp = document.form2.ncomp.value;
             let vigencia = document.form2.vigencia.value;
             document.form2.action = "ccp-rpVisualizar.php?is=" + ncomp + "&vig=" + vigencia;
             document.form2.submit();
@@ -171,7 +171,7 @@ date_default_timezone_set("America/Bogota");
 </head>
 
 <body>
-    <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+
     <span id="todastablas2"></span>
     <table>
         <tr>
@@ -723,7 +723,7 @@ date_default_timezone_set("America/Bogota");
                 echo "<script>document.form2.fecha.focus();</script>";
             } else {
                 //echo " Fecha válida. Se puede continuar con el guardado.";
-                
+
                 $sqlr = "UPDATE ccpetrp 
                 SET 
                 contrato='$_POST[ncontrato]', 
@@ -732,7 +732,7 @@ date_default_timezone_set("America/Bogota");
                 detalle='$_POST[objeto]',
                 tercero = '$_POST[tercero]'
                 WHERE vigencia = '$_POST[vigencia]' AND consvigencia = '$_POST[idcomp]' AND tipo_mov = '$_POST[tipomov]'";
-                mysqli_query($linkbd, $sqlr);                
+                mysqli_query($linkbd, $sqlr);
 
                 $sql_banco = "
                     UPDATE
