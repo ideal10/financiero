@@ -8,9 +8,9 @@ $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 date_default_timezone_set("America/Bogota");
-if (!checkPermisoLegacy("r", "acti-gestiondelosactivos")) {
-    header("location: index2");
-    die();
+if (!checkPermisoLegacy("w", "acti-gestiondelosactivos.php")) {
+	header("location: index2");
+	die();
 }
 ?>
 <!DOCTYPE>

@@ -7,7 +7,10 @@ require 'funciones.inc';
 
 session_start();
 date_default_timezone_set("America/Bogota");
-
+if (!checkPermisoLegacy("r", "acti-gestiondelosactivos.php")) {
+	header("location: index2");
+	die();
+}
 ?>
 <!DOCTYPE>
 <html lang="es">

@@ -16,6 +16,10 @@ $totreg = $_GET['totreg'];
 $idcta = $_GET['clase'];
 $altura = $_GET['altura'];
 $filtro = "'" . $_GET['clase'] . "'";
+if (!checkPermisoLegacy("r", "acti-gestiondelosactivos.php")) {
+	header("location: index2");
+	die();
+}
 ?>
 <!DOCTYPE>
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
