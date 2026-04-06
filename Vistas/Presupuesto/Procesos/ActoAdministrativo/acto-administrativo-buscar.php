@@ -39,10 +39,10 @@
                 <th>Número</th>
                 <th>Vigencia</th>
                 <th>Fecha</th>
-                <th>Tipo de acto</th>
+                <th v-if="intTipoActoAdministrativo == 1">Tipo de acto</th>
                 <th>Tipo acuerdo</th>
                 <th>Descripción</th>
-                <th>Inicial</th>
+                <th v-if="intTipoActoAdministrativo == 1">Inicial</th>
                 <th>Adición</th>
                 <th>Reducción</th>
                 <th>Traslado</th>
@@ -56,12 +56,12 @@
                 <td class="text-center">{{data.consecutivo}}</td>
                 <td class="text-center">{{data.vigencia}}</td>
                 <td class="text-center">{{data.fecha}}</td>
-                <td class="text-center">
+                <td class="text-center" v-if="intTipoActoAdministrativo == 1">
                     {{data.tipo_acto == 1 ? "Por acuerdo" : data.tipo_acto==2 ? "Por resolucion" : "Por decreto"}}
                 </td>
                 <td class="text-center">{{data.tipo_acuerdo == "M" ? "Modificación" : "Inicial"}}</td>
                 <td>{{data.descripcion}}</td>
-                <td class="text-right">{{$formatNumber(data.inicial)}}</td>
+                <td class="text-right" v-if="intTipoActoAdministrativo == 1">{{$formatNumber(data.inicial)}}</td>
                 <td class="text-right">{{$formatNumber(data.adicion)}}</td>
                 <td class="text-right">{{$formatNumber(data.reduccion)}}</td>
                 <td class="text-right">{{$formatNumber(data.traslado)}}</td>

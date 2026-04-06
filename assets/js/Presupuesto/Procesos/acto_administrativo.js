@@ -7,8 +7,6 @@ const app = ({
     },
     data() {
         return {
-            /* Modales */
-            isModalCdpNomina: false,
 
             /* General */
             isLoading:false,
@@ -52,6 +50,11 @@ const app = ({
             this.getEdit();
         }else if(intPageVal == 3){
             this.getSearch();
+        }
+
+        if(this.intTipoActoAdministrativo == 2){
+            this.intTipoActo = 1;
+            this.intTipoAcuerdo = "M"
         }
     },
 
