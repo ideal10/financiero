@@ -215,8 +215,8 @@ const app = {
                 return  e.dependencia == obj.dependencia 
                 &&  e.vigencia == obj.vigencia 
                 && e.medio_pago == obj.medio_pago 
-                && e.cuenta == obj.cuenta 
-                && e.fuente == obj.fuente
+                && e.codigo == obj.codigo 
+                && e.codigo_fuente == obj.codigo_fuente
             }).length > 0;
 
             if(flag){
