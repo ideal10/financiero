@@ -1,0 +1,198 @@
+<?php
+    class HelperNomina{
+
+        public static function getParametrosNomina(){
+            $con = new Mysql();
+            $sql = "SELECT * FROM humparametrosliquida";
+            $request = $con->select($sql);
+            return $request;
+        }
+
+        public static function getParafiscales(){
+            $con = new Mysql();
+            $sql = "SELECT codigo,nombre,tipo,estado,porcentaje FROM humparafiscalesccpet";
+            $request = $con->select_all($sql);
+            return [
+                "salud_empresa"=>array_values(array_filter($request,function($e){return $e['codigo']==26;}))[0],
+                "pension_empresa"=>array_values(array_filter($request,function($e){return $e['codigo']==25;}))[0],
+                "aporte_ccf"=>array_values(array_filter($request,function($e){return $e['codigo']==28;}))[0],
+                "aporte_sena"=>array_values(array_filter($request,function($e){return $e['codigo']==31;}))[0],
+                "aporte_icbf"=>array_values(array_filter($request,function($e){return $e['codigo']==30;}))[0],
+                "aporte_inst"=>array_values(array_filter($request,function($e){return $e['codigo']==33;}))[0],
+                "aporte_esap"=>array_values(array_filter($request,function($e){return $e['codigo']==32;}))[0],
+            ];
+        }
+
+        public static function getVariablesPago(){
+            $con = new Mysql();
+			$sql = "SELECT * FROM ccpethumvariables WHERE estado = 'S'";
+			$request = $con->select_all($sql);
+			if(!empty($request)){
+				foreach ($request as &$det) {
+					$sql = "SELECT codigo2 as provision FROM ccpethumvariables_pro WHERE codigo1 = '$det[codigo]'";
+					$det['provisiones'] = array_values(array_column($con->select_all($sql),"provision"));
+					$det['nombre'] = ucfirst(strtolower($det['nombre']));
+                    $det['detalle'] = [];
+                    $det['is_checked_salud_empleado'] = 1;
+                    $det['is_checked_salud_empresa'] = 1;
+                    $det['is_checked_pension_empleado'] = 1;
+                    $det['is_checked_pension_empresa'] = 1;
+                    $det['is_checked_arl'] = 1;
+                    $det['is_checked_ccf'] = 1;
+                    $det['is_checked_icbf'] = 1;
+                    $det['is_checked_sena'] = 1;
+                    $det['is_checked_inst_tecnico'] = 1;
+                    $det['is_checked_esap'] = 1;
+                    $det['nombre'] = ucfirst(strtolower($det['nombre']));
+				}
+			}
+			return $request;
+		}
+
+        public static function getFondoSolidario(){
+            $con = new Mysql();
+            $salario = HelperNomina::getVariablesGenerales()['salario'];
+            $sql = "SELECT * FROM humfondosoli WHERE estado = 'S'";
+            $request = $con->select_all($sql);
+            return array_map(function($e)use($salario){
+                $e['rangoinicial'] = $e['rangoinicial']*$salario;
+                $e['rangofinal'] = $e['rangofinal']*$salario;
+                $e['porcentaje'] = $e['porcentaje']/100;
+                return $e;
+            },$request);
+        }
+
+        public static function getVariablesGenerales(){
+            $con = new Mysql();
+            $sql = "SELECT salario,transporte,alimentacion,uvt FROM admfiscales ORDER BY vigencia DESC";
+            $request = $con->select($sql);
+            return $request;
+        }
+
+        public static function getContrato($id){
+            $con = new Mysql();
+
+            $sql = "SELECT
+            cab.id as codigo,
+            cab.tercero,
+            cab.tipo,
+            cab.periodo,
+            DATE_FORMAT(cab.fecha_inicial,'%d/%m/%Y') as fecha_inicial,
+            DATE_FORMAT(cab.fecha_final,'%d/%m/%Y') as fecha_final,
+            DATE_FORMAT(cab.fecha_inicial,'%Y-%m-%d') as fecha_ingreso,
+            cab.banco,
+            cab.cuenta,
+            cab.cargo_id,
+            cab.estado,
+            cab.automatico,
+            c.nombrecargo as nombre_cargo,
+            s.valor as salario,
+            s.id_nivel as escala,
+            s.nombre as nivel_salarial,
+            CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
+            THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
+            ELSE t.razonsocial END AS nombre,
+            b.nombre as nombre_banco,
+            p.nombre as nombre_periodo,
+            t.direccion,
+            t.tipodoc,
+            p.dias
+            FROM hum_contratos cab
+            LEFT JOIN terceros t ON cab.tercero = t.cedulanit
+            LEFT JOIN planaccargos c ON cab.cargo_id = c.codcargo
+            LEFT JOIN humnivelsalarial s ON s.id_nivel=c.clasificacion
+            LEFT JOIN humperiodos p ON cab.periodo = p.id_periodo
+            LEFT JOIN hum_bancosfun b ON cab.banco = b.codigo
+            WHERE cab.id = $id
+            ORDER BY cab.id DESC";
+            $contrato = $con->select($sql);
+
+            if(!empty($contrato)){
+                if($contrato['estado'] =="RENOVADO"){
+                    $idContrato = $contrato['codigo'];
+                    $sqlRev = "SELECT
+                    cab.id,
+                    cab.tercero,
+                    cab.tipo,
+                    cab.periodo,
+                    DATE_FORMAT(cab.fecha_inicial,'%d/%m/%Y') as fecha_inicial,
+                    DATE_FORMAT(cab.fecha_final,'%d/%m/%Y') as fecha_final,
+                    DATE_FORMAT(cab.fecha_inicial,'%Y-%m-%d') as fecha_ingreso,
+                    cab.banco,
+                    cab.cuenta,
+                    cab.cargo_id,
+                    cab.novedad_id,
+                    cab.jornada,
+                    cab.contrato,
+                    c.nombrecargo as nombre_cargo,
+                    s.valor as salario,
+                    s.id_nivel as escala,
+                    s.nombre as nivel_salarial,
+                    CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
+                    THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
+                    ELSE t.razonsocial END AS nombre,
+                    b.nombre as nombre_banco,
+                    p.nombre as nombre_periodo,
+                    t.direccion,
+                    t.tipodoc,
+                    p.dias
+                    FROM hum_contratos_renovacion cab
+                    LEFT JOIN terceros t ON cab.tercero = t.cedulanit
+                    LEFT JOIN planaccargos c ON cab.cargo_id = c.codcargo
+                    LEFT JOIN humnivelsalarial s ON s.id_nivel=c.clasificacion
+                    LEFT JOIN humperiodos p ON cab.periodo = p.id_periodo
+                    LEFT JOIN hum_bancosfun b ON cab.banco = b.codigo
+                    LEFT JOIN hum_contratos_novedades nov ON nov.id = cab.novedad_id
+                    WHERE nov.contrato_id = $idContrato ORDER BY nov.id DESC LIMIT 1";
+
+                    $arrRev = $con->select($sqlRev);
+
+                    $request[$i]['fecha_inicial'] = $arrRev['fecha_inicial'];
+                    $request[$i]['fecha_final'] = $arrRev['fecha_final'];
+                    $request[$i]['salario'] = $arrRev['salario'];
+                    $request[$i]['nombre_cargo'] = $arrRev['nombre_cargo'];
+                    $request[$i]['nombre_periodo'] = $arrRev['nombre_periodo'];
+                    $request[$i]['tipo'] = $arrRev['tipo'];
+
+                }
+
+                $sqlSeg = "SELECT seg.pension,seg.salud,arl.tarifa as arl,te.tipoemprse as tipo_fondo,
+                seg.cesantias,seg.tercero_eps,seg.tercero_arl,seg.tercero_afp,seg.tercero_fondo
+                FROM hum_contratos_seguridad seg
+                LEFT JOIN hum_nivelesarl arl ON arl.id = seg.riesgo_id
+                LEFT JOIN hum_terceros_emprse te ON seg.tercero_afp = te.numdocumento
+                WHERE seg.contrato_id = {$contrato['codigo']} ORDER BY seg.id DESC LIMIT 1";
+
+                $sqlPtto = "SELECT ptto.id,
+                ptto.contrato_id,
+                ptto.vinculacion,
+                ptto.ptto_salario,
+                ptto.ptto_pago,
+                ptto.ptto_para,
+                ptto.fuente,
+                ptto.indicador,
+                bpin.codigo AS bpin,
+                ptto.cc_id as centro,
+                ptto.seccion_id as seccion
+                FROM hum_contratos_ptto ptto
+                LEFT JOIN ccpproyectospresupuesto AS bpin ON ptto.id_bpin = bpin.id
+                WHERE contrato_id = {$contrato['codigo']}
+                ORDER BY id DESC LIMIT 1";
+
+                $contrato['presupuesto'] =  $con->select($sqlPtto);
+                $contrato['seguridad'] = $con->select($sqlSeg);
+                $contrato['is_checked'] = 0;
+            }
+
+            return $contrato;
+        }
+
+        public static function getVariablesParafiscales(){
+            $con = new Mysql();
+			$sql = "SELECT codigo,funcionamiento,inversion,gastoscomerc as comercial,sector
+			FROM humparafiscalesccpet_det WHERE estado = 'S'";
+			$request = $con->select_all($sql);
+			return $request;
+		}
+    }
+?>

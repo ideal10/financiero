@@ -470,5 +470,12 @@
             $request = $con->select($sql)['nombre'];
             return $request;
         }
+
+        public static function getCuentasSectores(){
+            $con = new Mysql();
+			$sql = "SELECT * FROM ccpet_cuentasectores";
+			$request = $con->select_all($sql);
+			return $request;
+		}
     }
 ?>
