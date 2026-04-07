@@ -73,7 +73,10 @@
         }
 
         public function insert_data_det(int $numCertificado, array $data) {
-            
+            $sqlAlmacenista = "SELECT documento FROM firmaspdf_det WHERE idfirmas = 6 AND estado = 'S' ORDER BY fecha DESC";
+            $rowAlmacenista = $this->select($sqlAlmacenista);
+            $documentoAlmacenista = $rowAlmacenista != null ? $rowAlmacenista['documento'] : "";
+
             $sql = "INSERT INTO acti_certificado_devolucion_det (num_certificado, placa, estado_activo, observacion) VALUES (?, ?, ?, ?)";
 
             foreach ($data as $activo) {
@@ -87,6 +90,18 @@
                     ];
                     
                     $request = $this->insert($sql, $values);
+
+                    $sqlUpdateEstadoResponsable = "UPDATE acticrearact_det_responsable SET estado = ? WHERE placa = $activo[placa]";
+                    $this->update($sqlUpdateEstadoResponsable, ['N']);
+
+                    $sqlInsertNuevoResponsable = "INSERT INTO acticrearact_det_responsable (tercero, placa, estado, fecha_cambio, motivo) VALUES (?, ?, ?, ?, ?)";
+                    $this->insert($sqlInsertNuevoResponsable, [
+                        $documentoAlmacenista,
+                        $activo['placa'],
+                        "S",
+                        date("Y-m-d"),
+                        "Devolución de activos de anterior responsable"
+                    ]);
                     
                     if ($request == 0) {
                         $sql_delete = "DELETE FROM acti_certificado_devolucion WHERE num_certificado = $numCertificado";
