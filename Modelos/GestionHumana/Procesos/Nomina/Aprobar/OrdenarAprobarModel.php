@@ -22,10 +22,11 @@
 				$arrSueldoAprendiz = $this->getParametros($arrVariablesPago,"codigo","aprendiz_sena");
 				$arrTransporte = $this->getParametros($arrVariablesPago,"codigo","aux_transporte");
 				$arrAlimento = $this->getParametros($arrVariablesPago,"codigo","sub_alimentacion");
-				$arrPensionEmpresa = $this->getParametros($arrVariablesPago,"codigo","pension_empleador");
-				$arrPensionEmpleado = $this->getParametros($arrVariablesPago,"codigo","pension_empleado");
-				$arrSaludEmpresa = $this->getParametros($arrVariablesPago,"codigo","salud_empleador");
-				$arrSaludEmpleado = $this->getParametros($arrVariablesPago,"codigo","salud_empleado");
+				
+				$arrPensionEmpresa = $this->getParametros($arrVariablesPara,"codigo","pension_empleador");
+				$arrPensionEmpleado = $this->getParametros($arrVariablesPara,"codigo","pension_empleado");
+				$arrSaludEmpresa = $this->getParametros($arrVariablesPara,"codigo","salud_empleador");
+				$arrSaludEmpleado = $this->getParametros($arrVariablesPara,"codigo","salud_empleado");
 				$arrCcf = $this->getParametros($arrVariablesPara,"codigo","cajacompensacion");
 				$arrArl = $this->getParametros($arrVariablesPara,"codigo","arp");
 				$arrIcbf = $this->getParametros($arrVariablesPara,"codigo","icbf");
