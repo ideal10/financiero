@@ -1394,7 +1394,7 @@
         LEFT JOIN planaccargos c ON pt.codcargo = c.codcargo
         WHERE u.est_usu = 1 AND (u.nom_usu LIKE '$strBuscar%' OR r.nom_rol LIKE '$strBuscar%' 
         OR u.cc_usu LIKE '$strBuscar%' OR u.usu_usu LIKE '$strBuscar%') $condicion
-        ORDER BY u.id_usu DESC $limit";
+        GROUP BY u.id_usu ORDER BY u.id_usu DESC $limit";
 
         $sqlTotal = "SELECT count(*) as total FROM usuarios u
         INNER JOIN  roles r ON r.id_rol = u.id_rol
@@ -1402,7 +1402,7 @@
         LEFT JOIN planaccargos c ON pt.codcargo = c.codcargo
         WHERE u.est_usu = 1 AND (u.nom_usu LIKE '$strBuscar%' OR r.nom_rol LIKE '$strBuscar%' 
         OR u.cc_usu LIKE '$strBuscar%' OR u.usu_usu LIKE '$strBuscar%') $condicion
-        ORDER BY u.id_usu";
+        GROUP BY u.id_usu ORDER BY u.id_usu";
 
         $con = new Mysql();
 
