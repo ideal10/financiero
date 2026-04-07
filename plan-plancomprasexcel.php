@@ -3,10 +3,11 @@
     require_once 'PHPExcel/Classes/PHPExcel.php';
     require "comun.inc";
     require "funciones.inc";
+	require "funcionesSP.inc.php";
     session_start();
 	$linkbd = conectar_v7();
     $objPHPExcel = new PHPExcel();
-	$objPHPExcel->getActiveSheet()->getStyle('A:J')->applyFromArray(
+	$objPHPExcel->getActiveSheet()->getStyle('A:I')->applyFromArray(
 		array(
 			'alignment' => array(
 				'horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_CENTER,
@@ -25,8 +26,8 @@
 
 	//----Cuerpo de Documento----
 	$objPHPExcel->setActiveSheetIndex(0)
-	->mergeCells('A1:j1')
-	->mergeCells('A2:j2')
+	->mergeCells('A1:I1')
+	->mergeCells('A2:I2')
 	->setCellValue('A1', 'PLANEACIÓN ESTRATÉGICA')
 	->setCellValue('A2', 'REPORTE PLAN ANUAL DE ADQUISICIONES');
 	$objPHPExcel-> getActiveSheet ()
@@ -58,7 +59,7 @@
 	-> getStartColor ()
 	-> setRGB ('A6E5F3');
 	$objPHPExcel-> getActiveSheet ()
-	-> getStyle ("A3:j3")
+	-> getStyle ("A3:I3")
 	-> getFill ()
 	-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
 	-> getStartColor ()
@@ -71,46 +72,50 @@
 			)
 		),
 	);
-	$objPHPExcel->getActiveSheet()->getStyle('A1:j1')->applyFromArray($borders);
-	$objPHPExcel->getActiveSheet()->getStyle('A2:j2')->applyFromArray($borders);
-	$objPHPExcel->getActiveSheet()->getStyle('A3:j3')->applyFromArray($borders);
+	$objPHPExcel->getActiveSheet()->getStyle('A1:I1')->applyFromArray($borders);
+	$objPHPExcel->getActiveSheet()->getStyle('A2:I2')->applyFromArray($borders);
+	$objPHPExcel->getActiveSheet()->getStyle('A3:I3')->applyFromArray($borders);
 	$objWorksheet = $objPHPExcel->getActiveSheet();
 
 	$objPHPExcel->setActiveSheetIndex(0)
 	->setCellValue('A3', 'Codigo')
-	->setCellValue('B3', 'Codigos UNSPSC')
-	->setCellValue('C3', 'Clasificadores')
-	->setCellValue('D3', 'Descripción')
-	->setCellValue('E3', 'Fecha estimada')
-	->setCellValue('F3', 'Duración estimada')
-	->setCellValue('G3', 'Modalidad selección')
-    ->setCellValue('H3', 'Fuente')
-    ->setCellValue('I3', 'Valor estimado')
-    ->setCellValue('J3', 'Valor estimado vigente actual');
+	->setCellValue('B3', 'Descripción')
+	->setCellValue('C3', 'Duración estimada')
+	->setCellValue('D3', 'Modalidad selección')
+	->setCellValue('E3', 'Fuente')
+	->setCellValue('F3', 'Valor estimado')
+    ->setCellValue('G3', 'Valor estimado vigente actual')
+	->setCellValue('H3', 'Codigos UNSPSC')
+	->setCellValue('I3', 'Responsable');
 
 	$sql="SELECT * FROM contraplancompras WHERE vigencia='".vigencia_usuarios($_SESSION['cedulausu'])."' $crit1 $crit2  ORDER BY id ASC";
 	$request = mysqli_query($linkbd,$sql);
+	$row = mysqli_fetch_all(($request), MYSQLI_ASSOC);
 	$cont = 0;
 	$rowExcel = 4;
 
-	while ($row = mysqli_fetch_row(($request))) {
-
-		$modalidad = mysqli_fetch_row(mysqli_query($linkbd,"SELECT modalidad FROM contramodalidad WHERE id='$row[8]'"))[0];
-		$duracion = "$row[7] meses y $row[18] dias";
+	foreach ($row as $value) {
+		$modalidad = mysqli_fetch_row(mysqli_query($linkbd,"SELECT nombre FROM plan_modalidad_seleccion WHERE codigo='$value[modalidad]'"))[0];
+		$fuente = mysqli_fetch_row(mysqli_query($linkbd,"SELECT nombre FROM plan_fuentes_paa WHERE codigo='$value[fuente]'"))[0];
+		$duracion = "$value[duracionest] meses y $value[dias] dias";
+		// Normalizar responsable: eliminar saltos de línea y colapsar espacios múltiples
+		$responsable = $value['contacto_respon'];
+		$responsable = str_replace(array("\r", "\n"), ' ', $responsable);
+		$responsable = preg_replace('/\s+/', ' ', $responsable);
+		$responsable = trim($responsable);
 
 		$objPHPExcel->setActiveSheetIndex(0)
-		->setCellValueExplicit ("A$rowExcel", $row[0], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("B$rowExcel", str_replace('-',"\n",$row[4]), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("C$rowExcel", str_replace('-',"\n",$row[16]), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("D$rowExcel", $row[5], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("E$rowExcel", $row[6], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("F$rowExcel", $duracion, PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("G$rowExcel", $modalidad, PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("H$rowExcel", str_replace('-',"\n",$row[9]), PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("I$rowExcel", $row[10], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-		->setCellValueExplicit ("J$rowExcel", $row[11], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+		->setCellValueExplicit ("A$rowExcel", $value['codplan'], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("B$rowExcel", $value['descripcion'], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("C$rowExcel", $duracion, PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("D$rowExcel", "$value[modalidad] - $modalidad", PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("E$rowExcel", "$value[fuente] - $fuente", PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("F$rowExcel", number_format($value['valortotalest'], 2), PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("G$rowExcel", number_format($value['valorestvigactual'], 2), PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("H$rowExcel", str_replace('-',"\n",$value['codigosunspsc']), PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("I$rowExcel", $responsable, PHPExcel_Cell_DataType :: TYPE_STRING);
 
-		$objPHPExcel->getActiveSheet()->getStyle("A$rowExcel:j$rowExcel")->applyFromArray($borders);
+		$objPHPExcel->getActiveSheet()->getStyle("A$rowExcel:I$rowExcel")->applyFromArray($borders);
 		$cont++;
 		$rowExcel++;
 	}
@@ -118,18 +123,14 @@
 
     //----Propiedades de la hoja
 	$objPHPExcel->getActiveSheet()->getColumnDimension('A')->setAutoSize(true);
-	$objPHPExcel->getActiveSheet()->getColumnDimension('B')->setWidth(20);
-	$objPHPExcel->getActiveSheet()->getColumnDimension('C')->setWidth(20);
-	$objPHPExcel->getActiveSheet()->getColumnDimension('D')->setWidth(40);
-	$objPHPExcel->getActiveSheet()->getStyle('B4:B'.$objPHPExcel->getActiveSheet()->getHighestRow())->getAlignment()->setWrapText(true);
-	$objPHPExcel->getActiveSheet()->getStyle('C4:C'.$objPHPExcel->getActiveSheet()->getHighestRow())->getAlignment()->setWrapText(true);
-	$objPHPExcel->getActiveSheet()->getStyle('D4:D'.$objPHPExcel->getActiveSheet()->getHighestRow())->getAlignment()->setWrapText(true);
-	$objPHPExcel->getActiveSheet()->getColumnDimension('E')->setAutoSize(true);
-	$objPHPExcel->getActiveSheet()->getColumnDimension('F')->setAutoSize(true);
-	$objPHPExcel->getActiveSheet()->getColumnDimension('G')->setAutoSize(true);
-    $objPHPExcel->getActiveSheet()->getColumnDimension('H')->setAutoSize(true);
-    $objPHPExcel->getActiveSheet()->getColumnDimension('I')->setAutoSize(true);
-    $objPHPExcel->getActiveSheet()->getColumnDimension('J')->setAutoSize(true);
+	$objPHPExcel->getActiveSheet()->getColumnDimension('B')->setWidth(50);
+	$objPHPExcel->getActiveSheet()->getColumnDimension('C')->setAutoSize(true);
+	$objPHPExcel->getActiveSheet()->getColumnDimension('D')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('E')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('F')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('G')->setAutoSize(true);
+	$objPHPExcel->getActiveSheet()->getStyle('H4:H'.$objPHPExcel->getActiveSheet()->getHighestRow())->getAlignment()->setWrapText(true);
+	$objPHPExcel->getActiveSheet()->getColumnDimension('I')->setAutoSize(true);
 	$objPHPExcel->getActiveSheet()->setTitle('Plan anual');
 	$objPHPExcel->setActiveSheetIndex(0);
 

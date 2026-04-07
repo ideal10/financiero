@@ -44,12 +44,13 @@
         }
         public function updateStatus(int $intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;
-            $sql = "SELECT * FROM hum_nom_cdp_rp WHERE solicitud = $this->intConsecutivo AND cdp != 0 AND estado = 'S'";
+            $vigencia = getVigenciaActual();
+            $sql = "SELECT * FROM hum_nom_cdp_rp WHERE solicitud = $this->intConsecutivo AND cdp != 0 AND estado = 'S' AND vigencia = $vigencia";
             $request = $this->select($sql);
             if(empty($request)){
-                $sql = "UPDATE ccpet_solicitudnomina_cdp_cab SET estado = ? WHERE consecutivo = $this->intConsecutivo";
+                $sql = "UPDATE ccpet_solicitudnomina_cdp_cab SET estado = ? WHERE consecutivo = $this->intConsecutivo AND vigencia = $vigencia";
                 $request = $this->update($sql,['N']);
-                $this->update("UPDATE hum_nom_cdp_rp SET solicitud = ? WHERE solicitud = $this->intConsecutivo",[0]);
+                $this->update("UPDATE hum_nom_cdp_rp SET solicitud = ? WHERE solicitud = $this->intConsecutivo AND vigencia = $vigencia",[0]);
                 $return = $request;
             }else{
                 $return ="existe";
@@ -79,13 +80,14 @@
             cdp.cdp,
             DATE_FORMAT(cab.fecha,'%d/%m/%Y') as fecha
             FROM ccpet_solicitudnomina_cdp_cab cab
-            LEFT JOIN hum_nom_cdp_rp cdp ON cdp.nomina = cab.id_nom AND cdp.estado = 'S'
+            LEFT JOIN hum_nom_cdp_rp cdp ON cdp.nomina = cab.id_nom AND cdp.estado = 'S' AND cab.vigencia = cdp.vigencia
             WHERE cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' $strCodigo
-            $strLiquidacion GROUP BY cab.id ORDER BY cab.consecutivo DESC $limit";
+            $strLiquidacion
+            GROUP BY cab.id ORDER BY cab.consecutivo DESC $limit";
 
             $sqlTotal = "SELECT count(*) as total
             FROM ccpet_solicitudnomina_cdp_cab cab
-            LEFT JOIN hum_nom_cdp_rp cdp ON cdp.nomina = cab.id_nom AND cdp.estado = 'S'
+            LEFT JOIN hum_nom_cdp_rp cdp ON cdp.nomina = cab.id_nom AND cdp.estado = 'S' AND cab.vigencia = cdp.vigencia
             WHERE cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' $strCodigo
             $strLiquidacion
             ORDER BY cab.consecutivo DESC";

@@ -5,30 +5,31 @@
     getModal("Presupuesto/modalRubroGastos");
     getModal("modalProyectosBpin");
 ?>
+<input type="hidden" ref="modificacion" value = "<?= $data['modificacion'] ?>">
+<input type="hidden" ref="acto" value = "<?= $data['acto'] ?>">
 <div>
     <div class="d-flex mb-3">
         <div class="form-control">
-            <label class="form-label">Fecha <span class="text-danger fw-bolder">*</span>:</label>
-            <input type="date" v-model="strFecha">
-            <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.fecha" :key="index">{{data}}</li></ul>
-        </div>
-        <div class="form-control">
-            <label class="form-label">Acto administrativo <span class="text-danger fw-bolder">*</span>:</label>
-            <select v-model="selectActo">
-                <option value="">Seleccione</option>
-                <option v-for="(data,index) in arrActos" :value="data.id">{{data.consecutivo+"-"+data.descripcion}}</option>
-            </select>
-            <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.acto_id" :key="index">{{data}}</li></ul>
-        </div>
-        <div class="form-control">
             <label class="form-label">Tipo de modificación <span class="text-danger fw-bolder">*</span>:</label>
-            <select v-model="selectModificacion" :disabled="arrDetalle.length > 0 ? '' : false">
+            <select v-model="selectModificacion" :disabled="arrDetalle.length > 0 ? '' : false" @change="getActos()">
                 <option value="">Seleccione</option>
                 <option value="1">Adición</option>
                 <option value="2">Reducción</option>
                 <option value="3">Traslado</option>
             </select>
             <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.modificacion" :key="index">{{data}}</li></ul>
+        </div>
+        <div class="form-control">
+            <label class="form-label">Acto administrativo <span class="text-danger fw-bolder">*</span>:</label>
+            <select v-model="selectActo" @change="getDetalle()">
+                <option value="">Seleccione</option>
+                <option v-for="(data,index) in arrActos" :value="data.id">{{data.consecutivo+"-"+data.descripcion}}</option>
+            </select>
+            <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.acto_id" :key="index">{{data}}</li></ul>
+        </div>
+        <div class="form-control">
+            <label class="form-label">Fecha <span class="text-danger fw-bolder">*</span>:</label>
+            <input type="text" :value="objActo.fecha_formato" disabled>
         </div>
         <div class="form-control" v-if="objActo.tipo == 'M' && selectModificacion == 1">
             <label class="form-label" for="">Adición:</label>
@@ -46,7 +47,7 @@
             <label for="labelCheckName3" class="me-2">Finalizar: </label>
             <div class="d-flex">
                 <label for="labelCheckName3" class="form-switch">
-                    <input type="checkbox" id="labelCheckName3" disabled :checked="finalizar">
+                    <input type="checkbox" id="labelCheckName3" v-model="isFinalizar">
                     <span></span>
                 </label>
             </div>

@@ -1,341 +1,341 @@
-<?php //V 1001 17/12/2016 ?>
-<?php
-	require "comun.inc";
-	require "funciones.inc";
-	session_start();
-	$linkbd=conectar_v7();	
-	$linkbd -> set_charset("utf8"); 
-	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
-	header("Cache-control: private"); // Arregla IE 6
-	date_default_timezone_set("America/Bogota");
-	$scroll=$_GET['scrtop'];
-	$totreg=$_GET['totreg'];
-	$idcta=$_GET['clase'];
-	$altura=$_GET['altura'];
-	$filtro="'".$_GET['clase']."'";
+<?php //V 1001 17/12/2016 
 ?>
-<!DOCTYPE >
+<?php
+require "comun.inc";
+require "funciones.inc";
+session_start();
+$linkbd = conectar_v7();
+$linkbd->set_charset("utf8");
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
+header("Cache-control: private"); // Arregla IE 6
+date_default_timezone_set("America/Bogota");
+if (!checkPermisoLegacy("r", "acti-gestiondelosactivos.php")) {
+	header("location: index2");
+	die();
+}
+
+$scroll = $_GET['scrtop'];
+$totreg = $_GET['totreg'];
+$idcta = $_GET['clase'];
+$altura = $_GET['altura'];
+$filtro = "'" . $_GET['clase'] . "'";
+?>
+<!DOCTYPE>
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
-	<head>
-	 	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=9"/>
-		<title>:: IDEAL 10 - Control de activos</title>
-        <link href="css/css2.css" rel="stylesheet" type="text/css" />
-        <link href="css/css3.css" rel="stylesheet" type="text/css" />
-        <script type="text/javascript" src="css/programas.js"></script>
-        <script type='text/javascript' src='JQuery/jquery-2.1.4.min.js'></script>
-        <script type="text/javascript" src="JQuery/alphanum/jquery.alphanum.js"></script>
-        <script type="text/javascript" src="css/calendario.js"></script>
-        <?php titlepag();?>
-		<script>
-        	function guardar()
-			{
-				var validacion01=document.getElementById('codigo').value;
-				var validacion02=document.getElementById('descrip').value;
-				if((validacion01.trim()!='')&&(validacion02.trim()!='')){
-					despliegamodalm('visible','4','Esta Seguro de Guardar','1');
-				}
-				else {
-					despliegamodalm('visible','2','Falta informacion para Guardar la Orden');
-				}
-	 		}
-			
-			function despliegamodalm(_valor,_tip,mensa,pregunta,variable)
-			{
-				document.getElementById("bgventanamodalm").style.visibility=_valor;
-				if(_valor=="hidden")
-				{
-					document.getElementById('ventanam').src="";
-					if(document.getElementById('valfocus').value=="2")
-					{
-						document.getElementById('valfocus').value='1';
-						document.getElementById('codigo').focus();
-						document.getElementById('codigo').select();
-					}
-				}
-				else
-				{
-					switch(_tip)
-					{
-						case "1":
-							document.getElementById('ventanam').src="ventana-mensaje1.php?titulos="+mensa;break;
-						case "2":
-							document.getElementById('ventanam').src="ventana-mensaje3.php?titulos="+mensa;break;
-						case "3":
-							document.getElementById('ventanam').src="ventana-mensaje2.php?titulos="+mensa;break;
-						case "4":
-							document.getElementById('ventanam').src="ventana-consulta1.php?titulos="+mensa+"&idresp="+pregunta;break;	
-						case "5":
-							document.getElementById('ventanam').src="ventana-elimina1.php?titulos="+mensa+"&idresp="+pregunta+"&variable="+variable;break;	
-					}
-				}
+
+<head>
+	<meta http-equiv="Content-Type" content="text/html" charset="iso-8859-1" />
+	<meta http-equiv="X-UA-Compatible" content="IE=9" />
+	<title>:: IDEAL 10 - Control de activos</title>
+	<link href="css/css2.css" rel="stylesheet" type="text/css" />
+	<link href="css/css3.css" rel="stylesheet" type="text/css" />
+	<script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
+	<script type='text/javascript' src='JQuery/jquery-2.1.4.min.js'></script>
+	<script type="text/javascript" src="JQuery/alphanum/jquery.alphanum.js"></script>
+	<script type="text/javascript" src="css/calendario.js?<?php echo filemtime('css/calendario.js'); ?>"></script>
+	<?php titlepag(); ?>
+	<script>
+		function guardar() {
+			var validacion01 = document.getElementById('codigo').value;
+			var validacion02 = document.getElementById('descrip').value;
+			if ((validacion01.trim() != '') && (validacion02.trim() != '')) {
+				despliegamodalm('visible', '4', 'Esta Seguro de Guardar', '1');
+			} else {
+				despliegamodalm('visible', '2', 'Falta informacion para Guardar la Orden');
 			}
-			
-			function funcionmensaje(){
-				document.location.href = "acti-montajes.php";
-			}
-			
-			function respuestaconsulta(pregunta, variable)
-			{
-				switch(pregunta)
-				{
+		}
+
+		function despliegamodalm(_valor, _tip, mensa, pregunta, variable) {
+			document.getElementById("bgventanamodalm").style.visibility = _valor;
+			if (_valor == "hidden") {
+				document.getElementById('ventanam').src = "";
+				if (document.getElementById('valfocus').value == "2") {
+					document.getElementById('valfocus').value = '1';
+					document.getElementById('codigo').focus();
+					document.getElementById('codigo').select();
+				}
+			} else {
+				switch (_tip) {
 					case "1":
-						document.form2.oculto.value="2";
-						document.form2.submit();
+						document.getElementById('ventanam').src = "ventana-mensaje1.php?titulos=" + mensa;
+						break;
+					case "2":
+						document.getElementById('ventanam').src = "ventana-mensaje3.php?titulos=" + mensa;
+						break;
+					case "3":
+						document.getElementById('ventanam').src = "ventana-mensaje2.php?titulos=" + mensa;
+						break;
+					case "4":
+						document.getElementById('ventanam').src = "ventana-consulta1.php?titulos=" + mensa + "&idresp=" + pregunta;
+						break;
+					case "5":
+						document.getElementById('ventanam').src = "ventana-elimina1.php?titulos=" + mensa + "&idresp=" + pregunta + "&variable=" + variable;
 						break;
 				}
 			}
-			
-			function validar(){document.form2.submit();}
-			function validar2(formulario)
-			{
-				document.form2.action="acti-montajes.php";
-				document.form2.submit();
-			}
+		}
 
-			function despliegamodal2(_valor,v)
-		{
+		function funcionmensaje() {
+			document.location.href = "acti-montajes.php";
+		}
+
+		function respuestaconsulta(pregunta, variable) {
+			switch (pregunta) {
+				case "1":
+					document.form2.oculto.value = "2";
+					document.form2.submit();
+					break;
+			}
+		}
+
+		function validar() {
+			document.form2.submit();
+		}
+
+		function validar2(formulario) {
+			document.form2.action = "acti-montajes.php";
+			document.form2.submit();
+		}
+
+		function despliegamodal2(_valor, v) {
 			var fecha = document.getElementById('fc_1198971545').value;
 
 			if (fecha != '') {
-				if(v!='')
-				{
-					document.getElementById("bgventanamodal2").style.visibility=_valor;
-					if(_valor=="hidden"){
-						document.getElementById('ventana2').src="";
+				if (v != '') {
+					document.getElementById("bgventanamodal2").style.visibility = _valor;
+					if (_valor == "hidden") {
+						document.getElementById('ventana2').src = "";
 						document.form2.submit();
-					}
-					else {
-						if(v=='CEC') {	
-							document.getElementById('ventana2').src="acti-cuentasMontajes.php?fecha="+fecha;
+					} else {
+						if (v == 'CEC') {
+							document.getElementById('ventana2').src = "acti-cuentasMontajes.php?fecha=" + fecha;
 						}
 					}
+				} else {
+					despliegamodalm('visible', '2', 'Seleccione el Origen del Activo');
 				}
-				else{
-					despliegamodalm('visible','2','Seleccione el Origen del Activo');
-				}
-			}
-			else {
+			} else {
 				alert("Debe ingresar primero una fecha");
 			}
-			
+
 		}
-			
-        </script>
+	</script>
 
-		<script>
-			function adelante(scrtop,totreg,altura,numpag,limreg,clase, maximo){
-					document.getElementById('oculto').value='1';
-					clase=parseInt(clase)+1;
-					if (parseInt(clase)<=parseInt(maximo)) {
-						$("#tabla-activo-det tr").remove();
-						document.form2.action="acti-editarmontajes.php?scrtop="+scrtop+"&totreg="+totreg+"&altura="+altura+"&numpag="+numpag+"&limreg="+limreg+"&clase="+clase;
-						document.form2.submit();
-					}
+	<script>
+		function adelante(scrtop, totreg, altura, numpag, limreg, clase, maximo) {
+			document.getElementById('oculto').value = '1';
+			clase = parseInt(clase) + 1;
+			if (parseInt(clase) <= parseInt(maximo)) {
+				$("#tabla-activo-det tr").remove();
+				document.form2.action = "acti-editarmontajes.php?scrtop=" + scrtop + "&totreg=" + totreg + "&altura=" + altura + "&numpag=" + numpag + "&limreg=" + limreg + "&clase=" + clase;
+				document.form2.submit();
 			}
-		
-			function atrasc(scrtop,totreg,altura,numpag,limreg,clase){
-				document.getElementById('oculto').value='1';
-				clase=parseInt(clase)-1;
-				if (clase!='0') {
-					$("#tabla-activo-det tr").remove();
-					document.form2.action="acti-editarmontajes.php?scrtop="+scrtop+"&totreg="+totreg+"&altura="+altura+"&numpag="+numpag+"&limreg="+limreg+"&clase="+clase;
-					document.form2.submit();
-				}
+		}
+
+		function atrasc(scrtop, totreg, altura, numpag, limreg, clase) {
+			document.getElementById('oculto').value = '1';
+			clase = parseInt(clase) - 1;
+			if (clase != '0') {
+				$("#tabla-activo-det tr").remove();
+				document.form2.action = "acti-editarmontajes.php?scrtop=" + scrtop + "&totreg=" + totreg + "&altura=" + altura + "&numpag=" + numpag + "&limreg=" + limreg + "&clase=" + clase;
+				document.form2.submit();
 			}
+		}
 
-			function iratras(scrtop, numpag, limreg, clase){
-				var idcta=document.getElementById('codigo').value;
-				location.href="acti-buscamontajes.php?idcta="+idcta+"&scrtop="+scrtop+"&numpag="+numpag+"&limreg="+limreg+"&clase="+clase;
-			}
-    	</script>
+		function iratras(scrtop, numpag, limreg, clase) {
+			var idcta = document.getElementById('codigo').value;
+			location.href = "acti-buscamontajes.php?idcta=" + idcta + "&scrtop=" + scrtop + "&numpag=" + numpag + "&limreg=" + limreg + "&clase=" + clase;
+		}
+	</script>
 
-	</head>
-	<body>
-        <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
-        <span id="todastablas2"></span>
-        <?php
-			$numpag=$_GET['numpag'];
-			$limreg=$_GET['limreg'];
-			$scrtop=26*$totreg;
-		?>
-		<table>
-    		<tr><script>barra_imagenes("acti");</script><?php cuadro_titulos();?></tr>	 
-    		<tr><?php menu_desplegable("acti");?></tr>
-			<tr>
-  				<td colspan="3" class="cinta">
-	  				<a href='acti-montajes.php' class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
-	  				<a onClick="guardar();" class="mgbt"><img src="imagenes/guarda.png" title="Guardar" /></a>
-	  				<a href='acti-buscamontajes.php' class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a>
-					<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
-	  				<a onClick="mypop=window.open('acti-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
-                    <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
-  					<a href="acti-buscamontajes.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
-  				</td>
-           	</tr>
-		</table>
-        <div id="bgventanamodalm" class="bgventanamodalm">
-            <div id="ventanamodalm" class="ventanamodalm">
-                <IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;"> 
-                </IFRAME>
-            </div>
-        </div>
-  		<form name="form2" method="post" action="acti-editarmontajes.php">
-			<?php
-			$sqlr="SELECT * from  acti_montajes ORDER BY orden DESC";
-			$res=mysqli_query($linkbd,$sqlr);
-			$r=mysqli_fetch_row($res);
-			$_POST['maximo']=$r[0];
+</head>
 
-			$sqlr="SELECT * FROM acti_montajes WHERE orden=$_GET[clase]";
-           	$res = mysqli_query($linkbd,$sqlr);
-           	$row=mysqli_fetch_row($res);
-           	$_POST['codigo']=$row[0];
-           	$_POST['fecha']=date("d/m/Y", strtotime($row[1]));
-           	$_POST['descrip']=$row[2];
-           	$_POST['supervisor']=$row[3];
-           	$_POST['secretaria']=$row[4];
-           	$_POST['tipo']=$row[5];
-			$_POST['cuenta']=$row[10];
-			
-			$sqlCuenta = "SELECT nombre FROM cuentasnicsp WHERE cuenta = '$_POST[cuenta]'";
-			$rowCuenta = mysqli_fetch_row(mysqli_query($linkbd,$sqlCuenta));
+<body>
 
-			$_POST['nombreCuenta'] = $rowCuenta[0];
-			?>
-            <table class="inicio" align="center" style='margin-top: 5px;'>
-                <tr>
-                    <td class="titulos" colspan="6">.: Agregar Orden</td>
-                    <td class="cerrar" style="width:7%;" ><a onClick="location.href='acti-principal.php'">&nbsp;Cerrar</a></td>
-                </tr>
-                <tr>
-                    <td class="saludo1" style="width:8%;">.: Orden:</td>
-                    <td style="width:13%;">
-                  		<a onclick='atrasc("<?php echo $_GET["scrtop"] ?>", "<?php echo $_GET["totreg"] ?>", "<?php echo $_GET["altura"] ?>", "<?php echo $_GET["numpag"] ?>", "<?php echo $_GET["limreg"] ?>","<?php echo $_GET["clase"] ?>")' style="cursor:pointer;">
-                  			<img src="imagenes/back.png" alt="siguiente" align="absmiddle">
-              			</a>
-						<input type="text" name="codigo" id="codigo" value="<?php echo $_POST['codigo'] ?>" style="width:50%;" readonly />
-              			<a onclick='adelante("<?php echo $_GET["scrtop"] ?>", "<?php echo $_GET["totreg"] ?>", "<?php echo $_GET["altura"] ?>", "<?php echo $_GET["numpag"] ?>", "<?php echo $_GET["limreg"] ?>","<?php echo $_GET["clase"] ?>", "<?php echo $_POST["maximo"] ?>")' style="cursor:pointer;"><img src="imagenes/next.png" alt="siguiente" align="absmiddle"></a>
-					</td>
-					<td class="saludo1" style="width:8%;">Fecha:</td>
-					<td style="width:13%;">
-						<input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" size="10" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)"  maxlength="10">         <a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a>        
-						<input type="hidden" name="chacuerdo" value="1">
-					</td>
-
-					<td class="saludo1" style="width: 8%;">Cuenta: </td>
-					<td>
-						<input type="text" name="nombreCuenta" id="nombreCuenta" value="<?php echo $_POST['nombreCuenta'] ?>" ondblclick="despliegamodal2('visible', 'CEC')" style="width: 50%;" class="colordobleclik" readonly>
-						<input type="hidden" name="cuenta" id="cuenta" value="<?php echo $_POST['cuenta'] ?>">
-					</td>
-                </tr>  
-            </table>
-            <input type="hidden" name="oculto" id="oculto" value="1"/>
-
-	<table class="inicio" style='margin-top: 5px;'>
-		<tr><td colspan="4" class="titulos2">Crear Detalle Orden</td></tr>	
-		<tr>
-			<td class="saludo1" style="width:10%">Descripci&oacute;n:</td>
-			<td style="width:90%;" colspan="5">
-				<textarea name="descrip" id="descrip" style="width:95%;" rows="5"><?php echo $_POST['descrip']; ?></textarea>
-			</td>    
-		</tr>
-		<tr>        
-			<td class="saludo1" style="width:10%">Tipo:</td>
-			<td style="width:40%">
-				<select id="tipo" name="tipo" onChange="document.form2.submit()" style="width:90%">
-					<option value="">...</option>
-					<?php
-					$sqlr="SELECT * from acti_tipo_cab where estado='S'";
-		 			$resp = mysqli_query($linkbd,$sqlr);
-				    while ($row =mysqli_fetch_row($resp)) 
-				    {
-						echo "<option value=$row[0] ";
-						$i=$row[0];
-						if($i==$_POST['tipo'])
-			 			{
-							echo "SELECTED";
-						}
-						echo ">".$row[0].' - '.$row[1]."</option>";	  
-					}
-					?>
-				</select>
-			</td>
-			<td class="saludo1" style="width:10%">Disposici&oacute;n de los Activos:</td>
-			<td style="width:40%">
-				<select id="dispactivos" name="dispactivos" onKeyUp="return tabular(event,this)" style="width: 90%;">
-				<?php
-					$sqlr="SELECT * from acti_disposicionactivos where estado='S' AND id='4'";
-					$res=mysqli_query($linkbd,$sqlr);
-					while ($row =mysqli_fetch_row($res)){
-						echo "<option value=$row[0] ";
-						$i=$row[0];
-					 	if($i==$_POST['dispactivos']){
-							echo "SELECTED";
-						}
-						echo ">".$row[0]." - ".$row[1]."</option>";	 	 
-					}	 	
-				?>
-	   			</select>
-			</td>
-		</tr>
-		<tr>
-			<td class="saludo1" style='width:10%'>Secretar&iacute;a Responsable:</td>
-        	<td style='width:40%'>
-				<select name="ubicacion" onChange="validar()" style="width:90%">
-					<option value="">...</option>
-					<?php
-					$sqlr="Select * from actiubicacion where estado='S'";
-		 			$resp = mysqli_query($linkbd,$sqlr);
-				    while ($row =mysqli_fetch_row($resp)) 
-				    {
-						echo "<option value=$row[0] ";
-						$i=$row[0];
-						if($i==$_POST['ubicacion'])
-			 			{
-							echo "SELECTED";
-						}
-						echo ">".$row[0].' - '.$row[1]."</option>";	  
-					}
-					?>
-				</select>
-      		</td>
-        	<td class="saludo1" style='width:10%'>Supervisor:</td>
-           	<td style='width:40%'>
-				<input name="supervisor" id="supervisor" type="text"  value="<?php echo $_POST['supervisor']?>" onKeyUp="return tabular(event,this) " style="width:90%;" onBlur="validar2()">
-          	</td>
-		</tr>		
-	</table>
-
-	<div class="subpantallac" style="height:49.5%; width:99.6%;">
-		<table class="inicio" id="tabla-activo-det" name="tabla-activo-det">
-			<tr>
-				<td class="titulos" colspan="15">Detalle Costos</td>
-			</tr>
-			<tr>
-				<td class="titulos2">Documento</td>
-				<td class="titulos2">Fecha</td>
-				<td class="titulos2">Concepto</td>
-				<td class="titulos2">Valor</td>
-			</tr>
-		</table>
-	</div>
+	<span id="todastablas2"></span>
 	<?php
-	if($_POST['oculto']=="2")
-	{	
-		$fec = $_POST['fecha'];
-		preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $fec,$fech);
-		$fecha = "$fech[3]-$fech[2]-$fech[1]";
-
-		$sqlr="UPDATE acti_montajes SET fecha='$fecha', descripcion='$_POST[descrip]', supervisor='$_POST[supervisor]', secretaria='$_POST[ubicacion]', cuenta = '$_POST[cuenta]' WHERE orden='$_POST[codigo]'";
-		if (!mysqli_query($linkbd,$sqlr)){
-			echo "<script>despliegamodalm('visible','2','No se pudo ejecutar la petición');</script>";
-		}
-		else {
-			echo "<script>despliegamodalm('visible','1','Se ha almacenado con Exito');</script>";
-		}
-	}
+	$numpag = $_GET['numpag'];
+	$limreg = $_GET['limreg'];
+	$scrtop = 26 * $totreg;
 	?>
-		</form>
-	</body>
+	<table>
+		<tr>
+			<script>
+				barra_imagenes("acti");
+			</script><?php cuadro_titulos(); ?>
+		</tr>
+		<tr><?php menu_desplegable("acti"); ?></tr>
+		<tr>
+			<td colspan="3" class="cinta">
+				<a href='acti-montajes.php' class="mgbt"><img src="imagenes/add.png" title="Nuevo" /></a>
+				<a onClick="guardar();" class="mgbt"><img src="imagenes/guarda.png" title="Guardar" /></a>
+				<a href='acti-buscamontajes.php' class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a>
+				<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
+				<a onClick="mypop=window.open('acti-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+				<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
+				<a href="acti-buscamontajes.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
+			</td>
+		</tr>
+	</table>
+	<div id="bgventanamodalm" class="bgventanamodalm">
+		<div id="ventanamodalm" class="ventanamodalm">
+			<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;">
+			</IFRAME>
+		</div>
+	</div>
+	<form name="form2" method="post" action="acti-editarmontajes.php">
+		<?php
+		$sqlr = "SELECT * from  acti_montajes ORDER BY orden DESC";
+		$res = mysqli_query($linkbd, $sqlr);
+		$r = mysqli_fetch_row($res);
+		$_POST['maximo'] = $r[0];
+
+		$sqlr = "SELECT * FROM acti_montajes WHERE orden=$_GET[clase]";
+		$res = mysqli_query($linkbd, $sqlr);
+		$row = mysqli_fetch_row($res);
+		$_POST['codigo'] = $row[0];
+		$_POST['fecha'] = date("d/m/Y", strtotime($row[1]));
+		$_POST['descrip'] = $row[2];
+		$_POST['supervisor'] = $row[3];
+		$_POST['secretaria'] = $row[4];
+		$_POST['tipo'] = $row[5];
+		$_POST['cuenta'] = $row[10];
+
+		$sqlCuenta = "SELECT nombre FROM cuentasnicsp WHERE cuenta = '$_POST[cuenta]'";
+		$rowCuenta = mysqli_fetch_row(mysqli_query($linkbd, $sqlCuenta));
+
+		$_POST['nombreCuenta'] = $rowCuenta[0];
+		?>
+		<table class="inicio" align="center" style='margin-top: 5px;'>
+			<tr>
+				<td class="titulos" colspan="6">.: Agregar Orden</td>
+				<td class="cerrar" style="width:7%;"><a onClick="location.href='acti-principal.php'">&nbsp;Cerrar</a></td>
+			</tr>
+			<tr>
+				<td class="saludo1" style="width:8%;">.: Orden:</td>
+				<td style="width:13%;">
+					<a onclick='atrasc("<?php echo $_GET["scrtop"] ?>", "<?php echo $_GET["totreg"] ?>", "<?php echo $_GET["altura"] ?>", "<?php echo $_GET["numpag"] ?>", "<?php echo $_GET["limreg"] ?>","<?php echo $_GET["clase"] ?>")' style="cursor:pointer;">
+						<img src="imagenes/back.png" alt="siguiente" align="absmiddle">
+					</a>
+					<input type="text" name="codigo" id="codigo" value="<?php echo $_POST['codigo'] ?>" style="width:50%;" readonly />
+					<a onclick='adelante("<?php echo $_GET["scrtop"] ?>", "<?php echo $_GET["totreg"] ?>", "<?php echo $_GET["altura"] ?>", "<?php echo $_GET["numpag"] ?>", "<?php echo $_GET["limreg"] ?>","<?php echo $_GET["clase"] ?>", "<?php echo $_POST["maximo"] ?>")' style="cursor:pointer;"><img src="imagenes/next.png" alt="siguiente" align="absmiddle"></a>
+				</td>
+				<td class="saludo1" style="width:8%;">Fecha:</td>
+				<td style="width:13%;">
+					<input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" size="10" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10"> <a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/buscarep.png" align="absmiddle" border="0"></a>
+					<input type="hidden" name="chacuerdo" value="1">
+				</td>
+
+				<td class="saludo1" style="width: 8%;">Cuenta: </td>
+				<td>
+					<input type="text" name="nombreCuenta" id="nombreCuenta" value="<?php echo $_POST['nombreCuenta'] ?>" ondblclick="despliegamodal2('visible', 'CEC')" style="width: 50%;" class="colordobleclik" readonly>
+					<input type="hidden" name="cuenta" id="cuenta" value="<?php echo $_POST['cuenta'] ?>">
+				</td>
+			</tr>
+		</table>
+		<input type="hidden" name="oculto" id="oculto" value="1" />
+
+		<table class="inicio" style='margin-top: 5px;'>
+			<tr>
+				<td colspan="4" class="titulos2">Crear Detalle Orden</td>
+			</tr>
+			<tr>
+				<td class="saludo1" style="width:10%">Descripci&oacute;n:</td>
+				<td style="width:90%;" colspan="5">
+					<textarea name="descrip" id="descrip" style="width:95%;" rows="5"><?php echo $_POST['descrip']; ?></textarea>
+				</td>
+			</tr>
+			<tr>
+				<td class="saludo1" style="width:10%">Tipo:</td>
+				<td style="width:40%">
+					<select id="tipo" name="tipo" onChange="document.form2.submit()" style="width:90%">
+						<option value="">...</option>
+						<?php
+						$sqlr = "SELECT * from acti_tipo_cab where estado='S'";
+						$resp = mysqli_query($linkbd, $sqlr);
+						while ($row = mysqli_fetch_row($resp)) {
+							echo "<option value=$row[0] ";
+							$i = $row[0];
+							if ($i == $_POST['tipo']) {
+								echo "SELECTED";
+							}
+							echo ">" . $row[0] . ' - ' . $row[1] . "</option>";
+						}
+						?>
+					</select>
+				</td>
+				<td class="saludo1" style="width:10%">Disposici&oacute;n de los Activos:</td>
+				<td style="width:40%">
+					<select id="dispactivos" name="dispactivos" onKeyUp="return tabular(event,this)" style="width: 90%;">
+						<?php
+						$sqlr = "SELECT * from acti_disposicionactivos where estado='S' AND id='4'";
+						$res = mysqli_query($linkbd, $sqlr);
+						while ($row = mysqli_fetch_row($res)) {
+							echo "<option value=$row[0] ";
+							$i = $row[0];
+							if ($i == $_POST['dispactivos']) {
+								echo "SELECTED";
+							}
+							echo ">" . $row[0] . " - " . $row[1] . "</option>";
+						}
+						?>
+					</select>
+				</td>
+			</tr>
+			<tr>
+				<td class="saludo1" style='width:10%'>Secretar&iacute;a Responsable:</td>
+				<td style='width:40%'>
+					<select name="ubicacion" onChange="validar()" style="width:90%">
+						<option value="">...</option>
+						<?php
+						$sqlr = "Select * from actiubicacion where estado='S'";
+						$resp = mysqli_query($linkbd, $sqlr);
+						while ($row = mysqli_fetch_row($resp)) {
+							echo "<option value=$row[0] ";
+							$i = $row[0];
+							if ($i == $_POST['ubicacion']) {
+								echo "SELECTED";
+							}
+							echo ">" . $row[0] . ' - ' . $row[1] . "</option>";
+						}
+						?>
+					</select>
+				</td>
+				<td class="saludo1" style='width:10%'>Supervisor:</td>
+				<td style='width:40%'>
+					<input name="supervisor" id="supervisor" type="text" value="<?php echo $_POST['supervisor'] ?>" onKeyUp="return tabular(event,this) " style="width:90%;" onBlur="validar2()">
+				</td>
+			</tr>
+		</table>
+
+		<div class="subpantallac" style="height:49.5%; width:99.6%;">
+			<table class="inicio" id="tabla-activo-det" name="tabla-activo-det">
+				<tr>
+					<td class="titulos" colspan="15">Detalle Costos</td>
+				</tr>
+				<tr>
+					<td class="titulos2">Documento</td>
+					<td class="titulos2">Fecha</td>
+					<td class="titulos2">Concepto</td>
+					<td class="titulos2">Valor</td>
+				</tr>
+			</table>
+		</div>
+		<?php
+		if ($_POST['oculto'] == "2") {
+			$fec = $_POST['fecha'];
+			preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $fec, $fech);
+			$fecha = "$fech[3]-$fech[2]-$fech[1]";
+
+			$sqlr = "UPDATE acti_montajes SET fecha='$fecha', descripcion='$_POST[descrip]', supervisor='$_POST[supervisor]', secretaria='$_POST[ubicacion]', cuenta = '$_POST[cuenta]' WHERE orden='$_POST[codigo]'";
+			if (!mysqli_query($linkbd, $sqlr)) {
+				echo "<script>despliegamodalm('visible','2','No se pudo ejecutar la petición');</script>";
+			} else {
+				echo "<script>despliegamodalm('visible','1','Se ha almacenado con Exito');</script>";
+			}
+		}
+		?>
+	</form>
+</body>
+
 </html>

@@ -1,5 +1,5 @@
 import Button from "../../Components/button.js";
-import { formatNumber,cleanFormatNumber } from "../../utils/generales.js";
+import { formatNumber,cleanFormatNumber,openWindow } from "../../utils/generales.js";
 const app = {
     components:{
         "app-button":Button
@@ -29,6 +29,7 @@ const app = {
             //Variables
             isClasificador:false,
             isFuentes:false,
+            isFinalizar:false,
             strFecha:new Date().toISOString().split("T")[0],
             strRubro:"",
             selectSector:"",
@@ -75,22 +76,54 @@ const app = {
         }
     },
 
-    mounted() {
+    async mounted() {
         const intPageVal = this.$refs.pageType.value;
+        const modificacion = this.$refs.modificacion.value;
+        const acto = this.$refs.acto.value;
         if(intPageVal == 1){
             this.getData();
-        }else if(intPageVal == 2){
-            this.getEdit();
-        }else{
-            this.getSearch(1,"buscar");
         }
+
+        if(acto != ""){
+            this.selectModificacion = modificacion;
+            this.selectActo = acto;
+
+            await this.getActos();
+            await this.getDetalle();
+        }
+        
     },
     methods: {
+
+        getActos:async function(flag=0){
+            if(this.selectModificacion != ""){
+                const formData = new FormData();
+                formData.append("tipo",this.selectModificacion);
+                formData.append("acto",flag);
+                this.isLoading = true;
+                const response = await fetch(base_url+"/Presupuesto/Procesos/Modificaciones/getActos",{"method":"POST",body:formData});
+                const objData = await response.json();
+                this.isLoading = false;
+                this.arrActos = objData;
+            }
+        },
+
+        getDetalle:async function(){
+            if(this.selectActo != ""){
+                const formData = new FormData();
+                formData.append("acto",this.selectActo);
+                formData.append("tipo",this.selectModificacion);
+                this.isLoading = true;
+                const response = await fetch(base_url+"/Presupuesto/Procesos/Modificaciones/getActoDetalle",{"method":"POST",body:formData});
+                const objData = await response.json();
+                this.isLoading = false;
+                this.arrDetalle = objData;
+            }
+        },
 
         getData:async function(){
             const response = await fetch(base_url+"/Presupuesto/Procesos/Modificaciones/getDatosIniciales");
             const objData = await response.json();
-            this.arrActos = objData.actos;
             this.arrDependencias = objData.dependencias;
             this.arrVigencias = objData.vigencias;
             this.arrAreas = objData.areas;
@@ -166,27 +199,20 @@ const app = {
                         "id":vue.intConsecutivo,
                         "acto_id":vue.objActo.id,
                         "modificacion":vue.selectModificacion,
-                        "finalizar":vue.finalizar,
+                        "finalizar":vue.isFinalizar,
                         "fecha":vue.strFecha,
                         "detalle":vue.arrDetalle,
                         "diferencia_fuente":vue.isFuentes,
                         "diferencia_detalle":vue.totales.diferencia != 0,
                     }
 
-                    //vue.isLoading = true;
+                    vue.isLoading = true;
                     const response = await fetch(base_url+"/Presupuesto/Procesos/Modificaciones/guardar",{method:"POST",body:JSON.stringify(data)});
                     const objData = await response.json();
-                    //vue.isLoading = false;
+                    vue.isLoading = false;
 
                     if(objData.status){
                         Swal.fire("Guardado",objData.msg,"success");
-                        /* if(vue.intConsecutivo == ""){
-                            setTimeout(function(){
-                                window.location.href=base_url+'/presupuesto/procesos/acto-administrativo/ver/'+objData.id+"/"+objData.vigencia;
-                            },1500);
-                        }else{
-                            vue.getEdit();
-                        } */
                     }else{
                         Swal.fire("Error",objData.msg,"error");
                         vue.errores = objData.errores ? objData.errores : {};
@@ -344,6 +370,18 @@ const app = {
             this.arrDetalle.splice(index,1);
         },
 
+        view:function(){
+            window.location.href=`${base_url}/presupuesto/procesos/modificacion-programacion-presupuestal/crear/${this.selectModificacion}/${this.selectActo}`;
+        },
+
+        exportData:function(type){
+            if(type == 1){
+                openWindow(`${base_url}/presupuesto/procesos/modificacion-programacion-presupuestal/pdf/${this.selectModificacion}/${this.selectActo}`)
+            }else{
+                openWindow(`${base_url}/presupuesto/procesos/modificacion-programacion-presupuestal/excel/${this.selectModificacion}/${this.selectActo}`)
+            }
+        },
+
         formatInputNumber:function(data,conFormato, sinFormato) {
             data[conFormato] = formatNumber(cleanFormatNumber(data[conFormato]));
             data[sinFormato] = cleanFormatNumber(data[conFormato]);
@@ -356,7 +394,7 @@ const app = {
             if(data.length > 0){
                 data = data[0];
             }else{
-                data = {tipo:"",inicial:0,adicion:0,reduccion:0,traslado:0};
+                data = {tipo:"",inicial:0,adicion:0,reduccion:0,traslado:0,fecha:"",fecha_formato:""};
             }
             return data;
         },
@@ -432,18 +470,6 @@ const app = {
             }
             return saldo;
         },
-
-        finalizar:function(){
-            let flag = false;
-            if(this.selectModificacion == 1 && this.totales.ingresos == this.objActo.adicion && this.totales.gastos == this.objActo.adicion){
-                flag = true;
-            }else if(this.selectModificacion == 2 && this.totales.ingresos == this.objActo.reduccion && this.totales.gastos == this.objActo.reduccion){
-                flag = true;
-            }else if(this.selectModificacion == 3 && this.totales.ingresos == this.objActo.traslado && this.totales.gastos == this.objActo.traslado){
-                flag = true;
-            }
-            return flag;
-        }
 
     }
 }

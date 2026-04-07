@@ -25,7 +25,7 @@ const app = ({
             /* Variables */
 
             strFecha:new Date().toISOString().split("T")[0],
-            strNumero:"",
+            intNumero:"",
             intTipoActo:"",
             intTipoAcuerdo:"",
             strDescripcion:"",
@@ -74,7 +74,7 @@ const app = ({
                         "tipo_acto":vue.intTipoActo,
                         "tipo_acuerdo":vue.intTipoAcuerdo,
                         "fecha":vue.strFecha,
-                        "numero":vue.strNumero,
+                        "numero":vue.intNumero,
                         "descripcion":vue.strDescripcion,
                         "inicial":vue.objValores.inicial.valor,
                         "adicion":vue.objValores.adicion.valor,
@@ -93,7 +93,7 @@ const app = ({
                         Swal.fire("Guardado",objData.msg,"success");
                         if(vue.intConsecutivo == ""){
                             setTimeout(function(){
-                                window.location.href=base_url+'/presupuesto/procesos/acto-administrativo/ver/'+objData.id+"/"+objData.vigencia;
+                                window.location.href=base_url+'/presupuesto/procesos/acto-administrativo/ver/'+objData.id;
                             },1500);
                         }else{
                             vue.getEdit();
@@ -135,23 +135,22 @@ const app = ({
 
         getEdit:async function(){
             const codigo = this.$refs.intConsecutivo.value;
-            const vigencia = this.$refs.intVigencia.value;
             let formData = new FormData();
             formData.append("codigo",codigo);
-            formData.append("vigencia",vigencia);
             this.isLoading = true;
             const response = await fetch(base_url+"/Presupuesto/Procesos/ActoAdministrativo/getDatos",{method:"POST",body:formData});
             const objData = await response.json();
             this.isLoading = false;
             if(objData.status){
                 const data = objData.data;
-                this.intConsecutivo = data.consecutivo;
+                this.intConsecutivo = data.id;
+                this.intNumero = data.consecutivo;
                 this.intVigencia = data.vigencia;
                 this.intTipoActo = data.tipo_acto;
                 this.intTipoAcuerdo = data.tipo_acuerdo;
                 this.strEstado = data.estado;
                 this.strFecha = data.fecha;
-                this.strNumero = data.numero;
+                this.strDescripcion = data.descripcion;
                 this.objValores = {
                     "inicial":{"valor":data.inicial,"valor_formato":formatNumber(data.inicial)},
                     "adicion":{"valor":data.adicion,"valor_formato":formatNumber(data.adicion)},
@@ -161,11 +160,11 @@ const app = ({
                 this.strLink = data.archivo != "" ? base_url+"/assets/files/"+data.archivo : "";
                 this.arrConsecutivos = objData.consecutivos;
             }else{
-                window.location.href=base_url+'/presupuesto/procesos/acto-administrativo/ver/'+objData.consecutivo+"/"+vigencia;
+                window.location.href=base_url+'/presupuesto/procesos/acto-administrativo/ver/'+objData.id;
             }
         },
 
-        changeStatus:function(id,vigencia){
+        changeStatus:function(id){
             const vueObject = this;
             Swal.fire({
                 title:"¿Estás seguro de anular?",
@@ -180,7 +179,6 @@ const app = ({
                 if(result.isConfirmed){
                     const formData = new FormData();
                     formData.append("id",id);
-                    formData.append("vigencia",vigencia);
                     const response = await fetch(base_url+"/Presupuesto/Procesos/ActoAdministrativo/anular",{method:"POST",body:formData});
                     const objData = await response.json();
                     if(objData.status){
@@ -204,7 +202,7 @@ const app = ({
             }else if(type=="prev" && this.arrConsecutivos[--index]){
                 id = this.arrConsecutivos[index--].id;
             }
-            window.location.href=base_url+'/presupuesto/procesos/acto-administrativo/ver/'+id+"/"+this.intVigencia;
+            window.location.href=base_url+'/presupuesto/procesos/acto-administrativo/ver/'+id;
         },
 
         getBotones:function(){
@@ -214,13 +212,13 @@ const app = ({
             }
         },
 
-        view(tipo="ver",id="",vigencia="",archivo=""){
+        view(tipo="ver",id="",archivo=""){
             if(tipo == "ver"){
                 window.open(this.strLink,'','');mypop.focus();
             }else if(tipo=="buscar"){
                 window.open(base_url+"/assets/files/"+archivo,'','');mypop.focus();
             }else{
-                window.location.href=base_url+'/presupuesto/procesos/acto-administrativo/ver/'+id+"/"+vigencia;
+                window.location.href=base_url+'/presupuesto/procesos/acto-administrativo/ver/'+id;
             }
         },
 

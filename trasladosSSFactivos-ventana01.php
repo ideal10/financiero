@@ -14,8 +14,10 @@
 		<meta charset="utf-8">
 		<meta http-equiv="X-UA-Compatible" content="IE=9">
 		<title>:: Spid - Gestion Humana</title>
-		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
-		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css">
+		<link href="css/css2.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css">
+		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css">
+		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css">
+		<link href="css/style.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css">
 		<script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script>
@@ -69,16 +71,20 @@
 				$con = 1;
 				
 				echo "
-				<table class='inicio' align='center' width='99%'>
-				<tr>
-					<td colspan='3' class='titulos'>.: Resultados Busqueda: ".$_POST['numtop']."</td>
-				</tr>
-				<tr>
-					<td class='titulos2' width='10%'>No</td>
-					<td class='titulos2' width='10%'>Código</td>
-					<td class='titulos2' width='80%'>Concepto</td>
-					
-				</tr>";	
+				<table class='tablamv' >
+					<thead>
+						<tr>
+							<th colspan='3' class='titulos'>.: Resultados Busqueda:</th>
+						</tr>
+						<tr><th colspan='3'>Centro Costo Encontrados: ".$_POST['numtop']."</th></tr>
+						<tr>
+							<th class='titulos2' width='10%'>No</th>
+							<th class='titulos2' width='10%'>Código</th>
+							<th class='titulos2'>Concepto</th>
+							
+						</tr>
+					</thead>
+					<tbody style='max-height: 70vh;' id='divdet'>";	
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
 				while ($row = mysqli_fetch_assoc($resp)){
@@ -107,8 +113,8 @@
 
 					echo" 
 					<tr class='$iter' onClick=\"javascript:ponprefijo('$vid', '$numtran', '$vnconcepto', '$ccorigen', '$ccdestino','$numcuenta1', '$numcuenta2', '$vvalor')\" >
-						<td>$con</td>
-						<td>$vid</td>
+						<td width='10%'>$con</td>
+						<td width='10%'>$vid</td>
 						<td>$vnconcepto</td>
 					</tr>";
 					
@@ -117,7 +123,8 @@
 					$iter2 = $aux;
 					$con++;
 				}
-				echo"</table>";
+				echo"</tbody>
+				</table>";
 			?>
 			<input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST['numtop'];?>"/>
 		</form>

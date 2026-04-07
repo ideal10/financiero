@@ -10,10 +10,10 @@ $linkbd->set_charset("utf8");
 
 session_start();
 date_default_timezone_set("America/Bogota");
-if(!checkPermisoLegacy("r","cont-buscacentrocosto")){
-		header("location: index2");
-		die();
-	}
+if (!checkPermisoLegacy("r", "cont-buscacentrocosto")) {
+    header("location: index2");
+    die();
+}
 
 ?>
 
@@ -30,7 +30,7 @@ if(!checkPermisoLegacy("r","cont-buscacentrocosto")){
     <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css">
     <link href="css/css4.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css">
     <link href="css/style.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" />
-    <script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
+    <script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
     <script type="text/javascript" src="jquery-1.11.0.min.js"></script>
     <script>
         function verUltimaPos(idcta, filas, filtro) {
@@ -38,8 +38,12 @@ if(!checkPermisoLegacy("r","cont-buscacentrocosto")){
             var altura = $('#divdet').height();
             var numpag = $('#nummul').val();
             var limreg = $('#numres').val();
-            if ((numpag <= 0) || (numpag == "")) { numpag = 0; }
-            if ((limreg == 0) || (limreg == "")) { limreg = 10; }
+            if ((numpag <= 0) || (numpag == "")) {
+                numpag = 0;
+            }
+            if ((limreg == 0) || (limreg == "")) {
+                limreg = 10;
+            }
             numpag++;
             location.href = "cont-editarcentrocosto.php?idtipocom=" + idcta + "&scrtop=" + scrtop + "&totreg=" + filas + "&altura=" + altura + "&numpag=" + numpag + "&limreg=" + limreg + "&filtro=" + filtro;
         }
@@ -47,43 +51,65 @@ if(!checkPermisoLegacy("r","cont-buscacentrocosto")){
     <script>
         function cambioswitch(id, valor) {
             document.getElementById('idestado').value = id;
-            if (valor == 1) { despliegamodalm('visible', '4', 'Desea activar Estado', '1'); }
-            else { despliegamodalm('visible', '4', 'Desea Desactivar Estado', '2'); }
+            if (valor == 1) {
+                despliegamodalm('visible', '4', 'Desea activar Estado', '1');
+            } else {
+                despliegamodalm('visible', '4', 'Desea Desactivar Estado', '2');
+            }
         }
+
         function despliegamodalm(_valor, _tip, mensa, pregunta) {
             document.getElementById("bgventanamodalm").style.visibility = _valor;
-            if (_valor == "hidden") { document.getElementById('ventanam').src = ""; }
-            else {
+            if (_valor == "hidden") {
+                document.getElementById('ventanam').src = "";
+            } else {
                 switch (_tip) {
                     case "1":
-                        document.getElementById('ventanam').src = "ventana-mensaje1.php?titulos=" + mensa; break;
+                        document.getElementById('ventanam').src = "ventana-mensaje1.php?titulos=" + mensa;
+                        break;
                     case "2":
-                        document.getElementById('ventanam').src = "ventana-mensaje3.php?titulos=" + mensa; break;
+                        document.getElementById('ventanam').src = "ventana-mensaje3.php?titulos=" + mensa;
+                        break;
                     case "3":
-                        document.getElementById('ventanam').src = "ventana-mensaje2.php?titulos=" + mensa; break;
+                        document.getElementById('ventanam').src = "ventana-mensaje2.php?titulos=" + mensa;
+                        break;
                     case "4":
-                        document.getElementById('ventanam').src = "ventana-consulta2.php?titulos=" + mensa + "&idresp=" + pregunta; break;
+                        document.getElementById('ventanam').src = "ventana-consulta2.php?titulos=" + mensa + "&idresp=" + pregunta;
+                        break;
                 }
             }
         }
-        function funcionmensaje() { }
+
+        function funcionmensaje() {}
+
         function respuestaconsulta(estado, pregunta) {
             if (estado == "S") {
                 switch (pregunta) {
-                    case "1": document.form2.cambioestado.value = "1"; break;
-                    case "2": document.form2.cambioestado.value = "0"; break;
-                    case "3": document.form2.ac.value = 2; break;
+                    case "1":
+                        document.form2.cambioestado.value = "1";
+                        break;
+                    case "2":
+                        document.form2.cambioestado.value = "0";
+                        break;
+                    case "3":
+                        document.form2.ac.value = 2;
+                        break;
                 }
-            }
-            else {
+            } else {
                 switch (pregunta) {
-                    case "1": document.form2.nocambioestado.value = "1"; break;
-                    case "2": document.form2.nocambioestado.value = "0"; break;
-                    case "3": break;
+                    case "1":
+                        document.form2.nocambioestado.value = "1";
+                        break;
+                    case "2":
+                        document.form2.nocambioestado.value = "0";
+                        break;
+                    case "3":
+                        break;
                 }
             }
             document.form2.submit();
         }
+
         function anular(id) {
             document.form2.cod.value = id;
             despliegamodalm('visible', '4', "Esta Seguro de Eliminar la Cuenta " + id, '3');
@@ -92,18 +118,20 @@ if(!checkPermisoLegacy("r","cont-buscacentrocosto")){
 </head>
 
 <body>
-    <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+
     <span id="todastablas2"></span>
     <table>
         <tr>
-            <script>barra_imagenes("para");</script><?php cuadro_titulos(); ?>
+            <script>
+                barra_imagenes("para");
+            </script><?php cuadro_titulos(); ?>
         </tr>
         <tr><?php menu_desplegable("para"); ?></tr>
     </table>
     <div class="bg-white group-btn p-1">
         <button type="button" onclick="location.href='cont-centrocostos.php'"
             class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
-            <span><?=$data['botones']['nuevo']['nombre'] != "" ? $data['botones']['nuevo']['nombre'] : "Nuevo"?></span>
+            <span><?= $data['botones']['nuevo']['nombre'] != "" ? $data['botones']['nuevo']['nombre'] : "Nuevo" ?></span>
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
                 <path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"></path>
             </svg>
@@ -120,7 +148,7 @@ if(!checkPermisoLegacy("r","cont-buscacentrocosto")){
         </button>
         <button type="button" onclick="window.open('para-principal');"
             class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
-            <span><?=$data['botones']['ventana']['nombre'] != "" ? $data['botones']['ventana']['nombre'] : "Nueva ventana"?></span>
+            <span><?= $data['botones']['ventana']['nombre'] != "" ? $data['botones']['ventana']['nombre'] : "Nueva ventana" ?></span>
             <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 -960 960 960">
                 <path
@@ -130,7 +158,7 @@ if(!checkPermisoLegacy("r","cont-buscacentrocosto")){
         </button>
         <button type="button" onclick="mypop=window.open('/financiero/cont-buscacentrocosto.php','','');mypop.focus();"
             class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
-                    <span><?=$data['botones']['duplicar_ventana']['nombre'] != "" ? $data['botones']['duplicar_ventana']['nombre'] : "Duplicar ventana"?></span>
+            <span><?= $data['botones']['duplicar_ventana']['nombre'] != "" ? $data['botones']['duplicar_ventana']['nombre'] : "Duplicar ventana" ?></span>
 
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
                 <path

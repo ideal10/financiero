@@ -9,9 +9,14 @@
             }
         }
 
-        public function crear(){
-            if(!empty($_SESSION)){
+        public function crear($params){
+            if(checkPermiso("w","presupuesto/procesos/modificacion-programacion-presupuestal/crear")){
+                $modificacion ="";
+                $acto ="";
+                if(!empty($params))list($modificacion,$acto) = explode(",",$params);
+                
                 $data['botones'] = [
+                    "nuevo" => ["mostrar"=>checkPermiso("r"),"url"=>URL."/presupuesto/procesos/modificacion-programacion-presupuestal/crear"],
                     "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/presupuesto/procesos/modificacion-programacion-presupuestal/buscar"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/presupuesto/modificacion-programacion-presupuestal/crear"],
@@ -21,6 +26,8 @@
                 $data['nombre_tipo_pagina'] = "Crear";
                 $data['tipo_pagina'] = 1;
                 $data['vue'] =true;
+                $data['modificacion'] = $modificacion;
+                $data['acto'] = $acto;
                 $data['js'] = "Presupuesto/Procesos/modificaciones.js";
                 $this->view->getView($this,"Presupuesto/Procesos/Modificaciones/modificaciones-crear",$data,true);
             }else{
@@ -29,55 +36,94 @@
             }
         } 
 
-        public function ver($params){
-            if(!empty($_SESSION)){
-                $id = intval($params);
-                $data['botones'] = [
-                    "nuevo" => ["mostrar"=>true,"url"=>URL."/presupuesto/procesos/modificaciones/adicion/crear"],
-                    "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
-                    "buscar" => ["mostrar"=>true,"url"=>URL."/presupuesto/procesos/modificaciones/adicion/buscar"],
-                    "ventana" => ["mostrar"=>true,"url"=>URL."/ccp-principal"],
-                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/presupuesto/modificaciones/adicion/ver/$id"],
-                    "atras" => ["mostrar"=>true,"url"=>URL."/presupuesto/procesos/modificaciones/adicion/buscar"],
-                ];
-                $data['titulo_pagina'] = "Adición";
-                $data['nombre_tipo_pagina'] = "Ver";
-                $data['tipo_pagina'] = 2;
-                $data['modulo'] = "ccpet";
-                $data['vue'] =true;
-                $data['js'] = "Presupuesto/Modificaciones/adicion.js";
-                $this->view->getView($this,"Presupuesto/Modificaciones/Adicion/adicion-ver",$data,true);
-            }else{
-                header("location: ".URL);
-                die();
-            }
-        } 
+        public function buscar($params){
+            if(checkPermiso("r","presupuesto/procesos/modificacion-programacion-presupuestal/crear")){
 
-        public function buscar(){
-            if(!empty($_SESSION)){
+                $modificacion ="";
+                $acto ="";
+                if(!empty($params))list($modificacion,$acto) = explode(",",$params);
+
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=>true,"url"=>URL."/presupuesto/procesos/modificaciones/adicion/crear"],
-                    "buscar" => ["mostrar"=>true,"url"=>URL."/presupuesto/procesos/modificaciones/adicion/buscar"],
-                    "ventana" => ["mostrar"=>true,"url"=>URL."/ccp-principal"],
-                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/presupuesto/modificaciones/adicion/buscar"],
+                    "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/presupuesto/procesos/modificacion-programacion-presupuestal/crear"],
+                    "pdf" => ["mostrar"=>true,"evento"=>"@click","funcion"=>"exportData(1)"],
+                    "excel" => ["mostrar"=>true,"evento"=>"@click","funcion"=>"exportData(2)"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/presupuesto/procesos/modificacion-programacion-presupuestal/buscar"],
                 ];
-                $data['titulo_pagina'] = "Adición";
+                $data['titulo_pagina'] = "Modificación a la programación presupuestal";
                 $data['nombre_tipo_pagina'] = "Buscar";
+                $data['modificacion'] = $modificacion;
+                $data['acto'] = $acto;
                 $data['tipo_pagina'] = 3;
-                $data['modulo'] = "ccpet";
                 $data['vue'] =true;
-                $data['js'] = "Presupuesto/Modificaciones/adicion.js";
-                $this->view->getView($this,"Presupuesto/Modificaciones/Adicion/adicion-buscar",$data,true);
+                $data['js'] = "Presupuesto/Procesos/modificaciones.js";
+                $this->view->getView($this,"Presupuesto/Procesos/Modificaciones/modificaciones-buscar",$data,true);
             }else{
                 header("location: ".URL);
                 die();
             }
         }
 
+        public function pdf($params){
+           if(checkPermiso("r","presupuesto/procesos/modificacion-programacion-presupuestal/crear")){
+                list($modificacion,$acto) = explode(",",$params);
+                $request = $this->model->selectActoDetalle($modificacion,$acto);
+                if(!empty($request)){
+                    if($modificacion == 1){
+                        $data['titulo_pagina'] = "CERTIFICADO DE ADICIÓN PRESUPUESTAL";
+                        $data['nombre_archivo'] ="certificado_adicion_presupuestal_".rand()*1000;
+                    }else if($modificacion == 2){
+                        $data['titulo_pagina'] = "CERTIFICADO DE REDUCCIÓN PRESUPUESTAL";
+                        $data['nombre_archivo'] ="certificado_reducción_presupuestal_".rand()*1000;
+                    }else{
+                        $data['titulo_pagina'] = "CERTIFICADO DE TRASLADO PRESUPUESTAL";
+                        $data['nombre_archivo'] ="certificado_traslado_presupuestal_".rand()*1000;
+                    }
+
+                    $data['modulo'] = "PRESUPUESTO";
+                    $data['data'] = $request;
+                    $this->view->getView($this,"Presupuesto/Procesos/Modificaciones/modificaciones-pdf",$data,true);
+                }else{
+                    header("location: ".URL);
+                    die();
+                }
+            }else{
+                header("location: ".URL);
+                die();
+            } 
+        }
+
+        public function excel($params){
+           if(checkPermiso("r","presupuesto/procesos/modificacion-programacion-presupuestal/crear")){
+                list($modificacion,$acto) = explode(",",$params);
+                $request = $this->model->selectActoDetalle($modificacion,$acto);
+                if(!empty($request)){
+                    if($modificacion == 1){
+                        $data['titulo_pagina'] = "CERTIFICADO DE ADICIÓN PRESUPUESTAL";
+                        $data['nombre_archivo'] ="certificado_adicion_presupuestal_".rand()*1000;
+                    }else if($modificacion == 2){
+                        $data['titulo_pagina'] = "CERTIFICADO DE REDUCCIÓN PRESUPUESTAL";
+                        $data['nombre_archivo'] ="certificado_reducción_presupuestal_".rand()*1000;
+                    }else{
+                        $data['titulo_pagina'] = "CERTIFICADO DE TRASLADO PRESUPUESTAL";
+                        $data['nombre_archivo'] ="certificado_traslado_presupuestal_".rand()*1000;
+                    }
+
+                    $data['modulo'] = "PRESUPUESTO";
+                    $data['data'] = $request;
+                    $this->view->getView($this,"Presupuesto/Procesos/Modificaciones/modificaciones-excel",$data,true);
+                }else{
+                    header("location: ".URL);
+                    die();
+                }
+            }else{
+                header("location: ".URL);
+                die();
+            } 
+        }
+
         public function getDatosIniciales(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r","presupuesto/procesos/modificacion-programacion-presupuestal/crear")){
                 $arrResponse = [
-                    "actos"=>$this->model->selectActosAdministrativos(),
                     "dependencias"=>getSeccionesPresupuestales("",getVigenciaActual()),
                     "vigencias"=>getVigenciasGasto(),
                     "areas"=>getAreasPlaneacion(),
@@ -89,8 +135,32 @@
             die();
         }
 
+        public function getActos(){
+            if(checkPermiso("r","presupuesto/procesos/modificacion-programacion-presupuestal/crear")){
+                if($_POST){
+                    $intTipo = intval($_POST['tipo']);
+                    $intEstadoActo = intval($_POST['acto']);
+                    $request = $this->model->selectActosAdministrativos($intTipo,$intEstadoActo);
+                    echo json_encode($request,JSON_UNESCAPED_UNICODE);
+                }
+            }
+            die();
+        }
+
+        public function getActoDetalle(){
+            if(checkPermiso("r","presupuesto/procesos/modificacion-programacion-presupuestal/crear")){
+                if($_POST){
+                    $intTipo = intval($_POST['tipo']);
+                    $intActo = intval($_POST['acto']);
+                    $request = $this->model->selectActoDetalle($intTipo,$intActo)['detalle'];
+                    echo json_encode($request,JSON_UNESCAPED_UNICODE);
+                }
+            }
+            die();
+        }
+
         public function getBuscar(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r","presupuesto/procesos/modificacion-programacion-presupuestal/crear")){
                 $intPaginas = intval($_POST['paginas']);
                 $intPaginaNow = intval($_POST['pagina']);
                 $strBuscar = replaceChar(strClean($_POST['buscar']));
@@ -98,56 +168,40 @@
                 $strSector = strClean($_POST['buscar_sector']);
                 $strPrograma = strClean($_POST['buscar_programa']);
                 $strProducto = strClean($_POST['buscar_producto']);
-                $strBpin = strClean($_POST['buscar_bpin']);
                 $strRubro = strClean($_POST['rubro']);
                 if($strTipo=="rubro_ingreso"){
                     if($strRubro != ""){
                         $arrRubro = explode("-",$strRubro);
                         $filtros['cuenta'] = $arrRubro[0];
                         $filtros['fuente'] = $arrRubro[1];
+                        $filtros['dependencia'] = $arrRubro[2];
+                        $filtros['vigencia'] = $arrRubro[3];
+                        $filtros['medio_pago'] = $arrRubro[4];
+                        $strBuscar ="";
                     }
                     $request = HelperPaginacion::rubrosIngresos($intPaginas,$intPaginaNow,$strBuscar,$filtros);
                 }else if($strTipo=="rubro_gasto"){
                     if($strRubro != ""){
-                        $params = HelperPresupuesto::getParametroRubro('funcionamiento');
                         $arrRubro = explode("-",$strRubro);
                         $filtros['cuenta'] = $arrRubro[0];
                         $filtros['fuente'] = $arrRubro[1];
-                        if($params['dependencia'] == 1){
-                            $filtros['dependencia'] = $arrRubro[2];
-                        }
-                        if($params['vigencia'] == 1){
-                            $filtros['vigencia'] = $arrRubro[3];
-                        }
-                        if($params['medio_pago'] == 1){
-                            $filtros['medio_pago'] = $arrRubro[4];
-                        }
+                        $filtros['dependencia'] = $arrRubro[2];
+                        $filtros['vigencia'] = $arrRubro[3];
+                        $filtros['medio_pago'] = $arrRubro[4];
+                        $strBuscar ="";
                     }
                     $request = HelperPaginacion::rubrosGastos($intPaginas,$intPaginaNow,$strBuscar,$filtros);
                 }else if($strTipo=="proyecto_bpin"){
                     if($strRubro != ""){
-                        $params = HelperPresupuesto::getParametroRubro('inversion');
                         $arrRubro = explode("-",$strRubro);
-                        $arrIndicador = explode(".",$arrRubro[0]);
-                        $indicador = $arrIndicador[0].$arrIndicador[1].$arrIndicador[2].$arrIndicador[3];
-                        $filtros['indicador'] = $indicador;
+                        $filtros['indicador'] = $arrRubro[0];
                         $filtros['bpin'] = $arrRubro[1];
-                        $filtros['fuente'] = $arrRubro[2];
-                        $filtros['dependencia'] = $arrRubro[3];
-                        $filtros['vigencia'] = $arrRubro[4];
-                        $filtros['medio_pago'] = $arrRubro[5];
-                        if($params['subprograma']==1){
-                            $indicador = $arrIndicador[0].$arrIndicador[1].$arrIndicador[3].$arrIndicador[4];
-                            $filtros['indicador'] = $indicador;
-                        }
-
-                        if($params['meta'] == 1 && $filtros['meta'] != ""){
-                            $filtros['meta'] = $arrRubro[2];
-                            $filtros['fuente'] = $arrRubro[3];
-                            $filtros['dependencia'] = $arrRubro[4];
-                            $filtros['vigencia'] = $arrRubro[5];
-                            $filtros['medio_pago'] = $arrRubro[6];
-                        }
+                        $filtros['meta'] = $arrRubro[2];
+                        $filtros['fuente'] = $arrRubro[3];
+                        $filtros['dependencia'] = $arrRubro[4];
+                        $filtros['vigencia'] = $arrRubro[5];
+                        $filtros['medio_pago'] = $arrRubro[6];
+                        $strBuscar ="";
                     }
                     $request = HelperPaginacion::rubrosInversion($intPaginas,$intPaginaNow,$strSector,$strPrograma,$strProducto,$strBuscar,$filtros);
                 }
@@ -157,68 +211,71 @@
         }
 
         public function guardar(){
-            $data = json_decode(file_get_contents("php://input"),true);
-            $diferenciaFuente = intval($data['diferencia_fuente']);
-            $diferenciaDetalle = intval($data['diferencia_detalle']);
-            $modificacion = intval($data['modificacion']);
-            $arrDetalle = $data['detalle'];
-            $arrValid = [
-                "acto_id"=>$data['acto_id'],
-                "modificacion"=>$data['modificacion'],
-                "fecha"=>$data['fecha'],
-                "detalle"=>$arrDetalle
-            ];
+            if(checkPermiso("w","presupuesto/procesos/modificacion-programacion-presupuestal/crear") || 
+                checkPermiso("u","presupuesto/procesos/modificacion-programacion-presupuestal/crear")){
+                $data = json_decode(file_get_contents("php://input"),true);
+                $diferenciaFuente = intval($data['diferencia_fuente']);
+                $diferenciaDetalle = intval($data['diferencia_detalle']);
+                $modificacion = intval($data['modificacion']);
+                $arrDetalle = $data['detalle'];
+                $arrValid = [
+                    "acto_id"=>$data['acto_id'],
+                    "modificacion"=>$data['modificacion'],
+                    "fecha"=>$data['fecha'],
+                    "detalle"=>$arrDetalle
+                ];
+    
+                $arrCampos = [
+                    "acto_id"=>"required;acto administrativo",
+                    "modificacion"=>"required;tipo de modificación",
+                    "fecha"=>"required",
+                    "detalle"=>"required;detalle de modificación"
+                ];
 
-            $arrCampos = [
-                "acto_id"=>"required;acto administrativo",
-                "modificacion"=>"required;tipo de modificación",
-                "fecha"=>"required",
-                "detalle"=>"required;detalle de modificación"
-            ];
-
-            $arrErrores = [];
-            $errores = validator()->validate($arrCampos,$arrValid)->getErrors();
-
-            if($diferenciaFuente){
-                $errores['diferencia_fuente'][] = "No puede haber diferencias en las fuentes";
-            }
-
-            if($diferenciaDetalle){
-                $errores['detalle'][] = "No puede haber diferencias en los rubros";
-            }
-
-            if(!empty($errores)){
-                $arrErrores[] = $errores;
-            }
-
-            foreach ($arrDetalle as &$det) {
-                $tipoCuenta = $det['tipo_cuenta'];
-                $saldo = $det['saldo'];
-                $ingreso = $det['ingreso']['valor'];
-                $gasto = $det['gasto']['valor'];
-                if($modificacion !=  1){
-                    if($tipoCuenta == "I" && $ingreso > $saldo || ($tipoCuenta == "G" || $tipoCuenta == "R") && $gasto > $saldo){
-                        $det['errores'][] = "El valor no puede ser mayor al saldo";
-                        $arrErrores[] = "El valor no puede ser mayor al saldo";
+                $arrErrores = [];
+                $errores = validator()->validate($arrCampos,$arrValid)->getErrors();
+    
+                if($diferenciaFuente){
+                    $errores['diferencia_fuente'][] = "No puede haber diferencias en las fuentes";
+                }
+    
+                if($diferenciaDetalle){
+                    $errores['detalle'][] = "No puede haber diferencias en los rubros";
+                }
+    
+                if(!empty($errores)){
+                    $arrErrores[] = $errores;
+                }
+    
+                foreach ($arrDetalle as &$det) {
+                    $det['errores'] = [];
+                    $tipoCuenta = $det['tipo_cuenta'];
+                    $saldo = doubleval($det['saldo']);
+                    $ingreso = $det['ingreso']['valor'];
+                    $gasto = $det['gasto']['valor'];
+                    if($modificacion !=  1){
+                        if($tipoCuenta == "I" && $ingreso > $saldo || ($tipoCuenta == "G" || $tipoCuenta == "R") && $gasto > $saldo){
+                            $det['errores'][] = "El valor no puede ser mayor al saldo";
+                            $arrErrores[] = "El valor no puede ser mayor al saldo";
+                        }
+                    }
+                } 
+                
+                if(!empty($arrErrores)){
+                    $arrResponse = array("status"=>false,"msg"=>"Por favor, revise los campos.","errores"=>$errores,"detalle"=>$arrDetalle);
+                }else{
+                    try {
+                        $this->model->beginTransaction();
+                        $request = $this->model->insertDatos($data);
+                        $arrResponse = array("status"=>true,"msg"=>"Datos guardados.");
+                        $this->model->commit();
+                    } catch (Exception $e) {
+                        $this->model->rollback();
+                        $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, intente de nuevo.","error"=>$e->getMessage());
                     }
                 }
-            } 
-            
-            if(!empty($arrErrores)){
-                $arrResponse = array("status"=>false,"msg"=>"Por favor, revise los campos.","errores"=>$errores,"detalle"=>$arrDetalle);
-            }else{
-                try {
-                    $this->model->beginTransaction();
-                    $request = $this->model->insertDatos($data);
-                    $arrResponse = array("status"=>true,"msg"=>"Datos guardados.");
-                    $this->model->commit();
-                } catch (Exception $e) {
-                    $this->model->rollback();
-                    $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, intente de nuevo.","error"=>$e->getMessage());
-                }
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
-
-            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             die();
         }
     }

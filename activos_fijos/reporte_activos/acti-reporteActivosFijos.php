@@ -196,7 +196,7 @@
 
             $valorPorDepreciar = $valorActivo - $valorDepreciado + $valorCorrecion;
 
-            $sqlTercero = "SELECT tercero FROM acticrearact_det_responsable WHERE placa = '$rowActivos[0]'";
+            $sqlTercero = "SELECT tercero FROM acticrearact_det_responsable WHERE placa = '$rowActivos[0]' AND estado = 'S'";
             $rowTercero = mysqli_fetch_row(mysqli_query($linkbd, $sqlTercero));
 
             $nombre = buscatercero($rowTercero[0]);

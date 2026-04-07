@@ -1,167 +1,174 @@
 <?php
-    header("Cache-control: no-cache, no-store, must-revalidate");
-	header("Content-Type: text/html;charset=utf8");
+header("Cache-control: no-cache, no-store, must-revalidate");
+header("Content-Type: text/html;charset=utf8");
 
-	require 'comun.inc';
-	require 'funciones.inc';
+require 'comun.inc';
+require 'funciones.inc';
 
-	session_start();
-    date_default_timezone_set("America/Bogota");
+session_start();
+date_default_timezone_set("America/Bogota");
 
 ?>
 
 <html lang="en">
-    <head>
-        <meta charset="utf-8"/>
-        <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>:: IDEAL 10 - Tesorer&iacute;a</title>
-        <link href="favicon.ico" rel="shortcut icon"/>
 
-        <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-        <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css" />
-        <link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
-        <script type="text/javascript" src="css/programas.js"></script>
-        <script type="text/javascript" src="css/calendario.js"></script>
-        <script type="text/javascript" src="JQuery/jquery-2.1.4.min.js"></script>
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>:: IDEAL 10 - Tesorer&iacute;a</title>
+    <link href="favicon.ico" rel="shortcut icon" />
 
-        <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css" integrity="sha384-9aIt2nRpC12Uk9gS9baDl411NQApFmC26EwAOH8WgZl5MYYxFfc+NcPb1dKGj7Sk" crossorigin="anonymous">
+    <link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
+    <link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
+    <link href="css/css4.css?<?php echo filemtime('css/css4.css'); ?>" rel="stylesheet" type="text/css" />
+    <script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
+    <script type="text/javascript" src="css/calendario.js?<?php echo filemtime('css/calendario.js'); ?>"></script>
+    <script type="text/javascript" src="JQuery/jquery-2.1.4.min.js?<?php echo filemtime('JQuery/jquery-2.1.4.min.js'); ?>"></script>
 
-        <style>
-            [v-cloak]{
-                display : none;
-            }
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css" integrity="sha384-9aIt2nRpC12Uk9gS9baDl411NQApFmC26EwAOH8WgZl5MYYxFfc+NcPb1dKGj7Sk" crossorigin="anonymous">
 
-            label{
-                font-size:13px;
-            }
+    <style>
+        [v-cloak] {
+            display: none;
+        }
 
-            input{
-                height: calc(1em + 0.6rem + 0.5px) !important; 
-                font-size: 14px !important; 
-                /* margin-top: 4px !important; */
-            }
-        </style>
+        label {
+            font-size: 13px;
+        }
 
-    </head>
-    <body>
-        <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
-        <span id="todastablas2"></span>
+        input {
+            height: calc(1em + 0.6rem + 0.5px) !important;
+            font-size: 14px !important;
+            /* margin-top: 4px !important; */
+        }
+    </style>
 
-        <header>
+</head>
+
+<body>
+
+    <span id="todastablas2"></span>
+
+    <header>
+        <table>
+            <tr>
+                <script>
+                    barra_imagenes("teso");
+                </script><?php cuadro_titulos(); ?>
+            </tr>
+        </table>
+    </header>
+
+    <section id="myapp" v-cloak>
+        <nav>
             <table>
-                <tr><script>barra_imagenes("teso");</script><?php cuadro_titulos();?></tr>
+                <tr><?php menu_desplegable("teso"); ?></tr>
+                <tr>
+                    <td colspan="3" class="cinta">
+                        <img src="imagenes/add.png" onclick="location.href='teso-clasificacionpredial.php'" class="mgbt" title="Nuevo">
+
+                        <img src="imagenes/guarda.png" @click="guardarClasificador" title="Guardar" class="mgbt">
+
+                        <img src="imagenes/busca.png" class="mgbt" title="Buscar" onclick="location.href='teso-buscaclasificacionpredial.php'">
+
+                        <a onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
+
+                        <img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="location.href='teso-buscaclasificacionpredial.php'" class="mgbt">
+                    </td>
+                </tr>
             </table>
-        </header>
+        </nav>
+        <article>
+            <table class="inicio ancho">
+                <tr>
+                    <td class="titulos" colspan="9">Editar Clasificaci&oacute;n predial </td>
+                    <td class="cerrar" style="width:7%" onClick="location.href='teso-principal.php'">Cerrar</td>
+                </tr>
+                <tr>
+                    <td class="textoNewR" style="width: 8%;">
+                        <label class="labelR">
+                            Vigencia:
+                        </label>
+                    </td>
+                    <td style="width: 10%;">
+                        <input type="text" style="width: 90%;" v-model="vigencia" readonly>
+                    </td>
 
-        <section id="myapp" v-cloak>
-            <nav>
-                <table>
-                    <tr><?php menu_desplegable("teso");?></tr>
-                    <tr>
-                        <td colspan="3" class="cinta">
-                            <img src="imagenes/add.png" onclick="location.href='teso-clasificacionpredial.php'" class="mgbt" title="Nuevo" >
+                    <td class="textoNewR" style="width: 10%;">
+                        <label class="labelR">
+                            Tipo predio:
+                        </label>
+                    <td style="width: 10%;">
+                        <select v-model="tipoPredio" class="" style="font-size: 12px !important; margin-top:1px; height: calc(1.5em + 0.8rem + 0.5px);">
+                            <option v-for="tipoDePredio in tiposDePredios" v-bind:value="tipoDePredio[0]">
+                                {{ tipoDePredio[0] }} - {{ tipoDePredio[1] }}
+                            </option>
+                        </select>
+                    </td>
+                    </td>
 
-                            <img src="imagenes/guarda.png" @click = "guardarClasificador" title="Guardar" class="mgbt">
+                    <td class="textoNewR" style="width: 14%;">
+                        <label class="labelR">
+                            Nombre Clasificaci&oacute;n:
+                        </label>
+                    </td>
+                    <td>
+                        <select v-model="numClasificador" class="" style="font-size: 12px !important; margin-top:1px; height: calc(1.5em + 0.8rem + 0.5px);">
+                            <option value="">Seleccione...</option>
+                            <option v-for="clasificador in clasificadores" v-bind:value="clasificador[0]">
+                                {{ clasificador[0] }} - {{ clasificador[1] }}
+                            </option>
+                        </select>
+                        <!-- <input type="text" style = "width: 98%;" v-model="nomClasificacion"> -->
+                    </td>
+                    <td class="textoNewR" style="width: 8%;">
+                        <button type="button" class="btn btn-primary btn-sm" v-on:click="agregarDetalle" style="margin-bottom: 4px;">Agregar</button>
+                    </td>
+                </tr>
+            </table>
 
-                            <img src="imagenes/busca.png" class="mgbt" title="Buscar" onclick="location.href='teso-buscaclasificacionpredial.php'">
-
-                            <a onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
-
-                            <img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="location.href='teso-buscaclasificacionpredial.php'" class="mgbt">
-                        </td>
-                    </tr>
-                </table>
-            </nav>
-            <article>
-                <table class="inicio ancho">
-                    <tr>
-                        <td class="titulos" colspan="9" >Editar Clasificaci&oacute;n predial </td>
-                        <td class="cerrar" style="width:7%" onClick="location.href='teso-principal.php'">Cerrar</td>
-                    </tr>
-                    <tr>
-                        <td class = "textoNewR" style = "width: 8%;">
-                            <label class="labelR">
-                                Vigencia:
-                            </label>
-                        </td>
-                        <td style = "width: 10%;">
-                            <input type="text" style = "width: 90%;" v-model="vigencia" readonly>
-                        </td>
-
-                        <td class = "textoNewR" style = "width: 10%;">
-                            <label class="labelR">
-                                Tipo predio:
-                            </label>
-                            <td style = "width: 10%;">
-                                <select v-model="tipoPredio" class="" style = "font-size: 12px !important; margin-top:1px; height: calc(1.5em + 0.8rem + 0.5px);">
-                                    <option v-for="tipoDePredio in tiposDePredios" v-bind:value = "tipoDePredio[0]">
-                                        {{ tipoDePredio[0] }} - {{ tipoDePredio[1] }}
-                                    </option>
-                                </select>
+            <div class='subpantalla' style='height:66vh; margin-top:0px; overflow:hidden'>
+                <table class='tablamvR' id="tableId">
+                    <thead>
+                        <tr style="text-align:Center;">
+                            <th class="titulosnew00" style="width:10%;">#</th>
+                            <th class="titulosnew00" style="width:10%;">Tipo Predio</th>
+                            <th class="titulosnew00">Clasificaci&oacute;n</th>
+                            <th class="titulosnew00" style="width:10%;">vigencia</th>
+                            <th class="titulosnew00" style="width:10%;">Eliminar</th>
+                            <th class="titulosnew00" style="width:0.6%;"></th>
+                        </tr>
+                    </thead>
+                    <tbody style='height:80vh inportant!;'>
+                        <tr v-for="(row,index) in detalles" :key="index" v-bind:class="index % 2 ? 'contenidonew00' : 'contenidonew01'">
+                            <td style="width:10%; text-align:center;">{{ index+1 }}</td>
+                            <td style="width:10%;">{{ nombrePredio(row[0]) }}</td>
+                            <td>{{ nombreClasificador(row[1]) }}</td>
+                            <td style="width:10%; text-align:center;">{{ row[2] }}</td>
+                            <td style="width:10%; text-align:center;">
+                                <button type="button" class="btn btn-danger btn-sm" v-on:click="eliminarDetalle(row)">Eliminar</button>
                             </td>
-                        </td>
-
-                        <td class = "textoNewR" style = "width: 14%;">
-                            <label class="labelR">
-                                Nombre Clasificaci&oacute;n:
-                            </label>
-                        </td>
-                        <td>
-                            <select v-model="numClasificador" class="" style = "font-size: 12px !important; margin-top:1px; height: calc(1.5em + 0.8rem + 0.5px);">
-                                <option value="">Seleccione...</option>
-                                <option v-for="clasificador in clasificadores" v-bind:value = "clasificador[0]">
-                                    {{ clasificador[0] }} - {{ clasificador[1] }}
-                                </option>
-                            </select>
-                            <!-- <input type="text" style = "width: 98%;" v-model="nomClasificacion"> -->
-                        </td>
-                        <td class = "textoNewR" style = "width: 8%;">
-                            <button type="button" class="btn btn-primary btn-sm" v-on:click="agregarDetalle" style="margin-bottom: 4px;">Agregar</button>
-                        </td>
-                    </tr>
+                        </tr>
+                    </tbody>
                 </table>
+            </div>
 
-                <div class='subpantalla' style='height:66vh; margin-top:0px; overflow:hidden'>
-                    <table class='tablamvR' id="tableId">
-                        <thead>
-                            <tr style="text-align:Center;">
-                                <th class="titulosnew00" style="width:10%;">#</th>
-                                <th class="titulosnew00" style="width:10%;">Tipo Predio</th>
-                                <th class="titulosnew00" >Clasificaci&oacute;n</th>
-                                <th class="titulosnew00" style="width:10%;">vigencia</th>
-                                <th class="titulosnew00" style="width:10%;">Eliminar</th>
-                                <th class="titulosnew00" style="width:0.6%;"></th>
-                            </tr>
-                        </thead>
-                        <tbody style='height:80vh inportant!;'>
-                            <tr v-for="(row,index) in detalles" :key="index" v-bind:class="index % 2 ? 'contenidonew00' : 'contenidonew01'">
-                                <td style="width:10%; text-align:center;">{{ index+1 }}</td>
-                                <td style="width:10%;">{{ nombrePredio(row[0]) }}</td>
-                                <td >{{ nombreClasificador(row[1]) }}</td>
-                                <td style="width:10%; text-align:center;">{{ row[2] }}</td>
-                                <td style="width:10%; text-align:center;">
-                                    <button type="button" class="btn btn-danger btn-sm" v-on:click="eliminarDetalle(row)">Eliminar</button>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-                    
-                <div id="cargando" v-if="loading" class="loading">
-                    <span>Cargando...</span>
-                </div>
+            <div id="cargando" v-if="loading" class="loading">
+                <span>Cargando...</span>
+            </div>
 
-            </article>
-        </section>
+        </article>
+    </section>
 
-        <script type="module" src="./tesoreria/predial/teso-editaclasificacionpredial.js"></script>
-        <script src="Librerias/vue/axios.min.js"></script>
-        <!-- <script src="https://cdnjs.cloudflare.com/ajax/libs/vue/3.2.37/vue.global.min.js"></script> -->
-        <!-- <script src="https://unpkg.com/vue@3"></script> -->
-        <script src="sweetalert2/dist/sweetalert2.min.js"></script>
-        <link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
-        <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script type="module" src="./tesoreria/predial/teso-editaclasificacionpredial.js"></script>
+    <script src="Librerias/vue/axios.min.js"></script>
+    <!-- <script src="https://cdnjs.cloudflare.com/ajax/libs/vue/3.2.37/vue.global.min.js"></script> -->
+    <!-- <script src="https://unpkg.com/vue@3"></script> -->
+    <script src="sweetalert2/dist/sweetalert2.min.js"></script>
+    <link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
 
-    </body>
+</body>
+
 </html>

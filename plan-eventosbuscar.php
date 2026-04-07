@@ -1,4 +1,5 @@
-<?php //V 1000 10/12/16 ?>
+<?php //V 1000 10/12/16 
+?>
 <?php
 require "comun.inc";
 require "funciones.inc";
@@ -6,6 +7,10 @@ session_start();
 $linkbd = conectar_v7();
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
+if (!checkPermisoLegacy("r", "plan-eventosbuscar.php")) {
+	header("location: index2");
+	die();
+}
 ?>
 <!DOCTYPE>
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
@@ -17,7 +22,7 @@ date_default_timezone_set("America/Bogota");
     <link href="css/css2.css" rel="stylesheet" type="text/css" />
     <link href="css/css3.css" rel="stylesheet" type="text/css" />
     <script type="text/javascript" src="jquery-1.11.0.min.js"></script>
-    <script type="text/javascript" src="css/programas.js"></script>
+    <script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
     <title>:: IDEAL 10 - Parametrización</title>
     <script>
         function verUltimaPos(idcta, filas, filtro) {
@@ -37,37 +42,55 @@ date_default_timezone_set("America/Bogota");
     <script>
         function cambioswitch(id, valor) {
             document.getElementById('idestado').value = id;
-            if (valor == 1) { despliegamodalm('visible', '4', 'Desea Desactivar este Evento', '1'); }
-            else { despliegamodalm('visible', '4', 'Desea Activar este Evento', '2'); }
+            if (valor == 1) {
+                despliegamodalm('visible', '4', 'Desea Desactivar este Evento', '1');
+            } else {
+                despliegamodalm('visible', '4', 'Desea Activar este Evento', '2');
+            }
         }
+
         function despliegamodalm(_valor, _tip, mensa, pregunta) {
             document.getElementById("bgventanamodalm").style.visibility = _valor;
-            if (_valor == "hidden") { document.getElementById('ventanam').src = ""; }
-            else {
+            if (_valor == "hidden") {
+                document.getElementById('ventanam').src = "";
+            } else {
                 switch (_tip) {
                     case "1":
-                        document.getElementById('ventanam').src = "ventana-mensaje1.php?titulos=" + mensa; break;
+                        document.getElementById('ventanam').src = "ventana-mensaje1.php?titulos=" + mensa;
+                        break;
                     case "2":
-                        document.getElementById('ventanam').src = "ventana-mensaje3.php?titulos=" + mensa; break;
+                        document.getElementById('ventanam').src = "ventana-mensaje3.php?titulos=" + mensa;
+                        break;
                     case "3":
-                        document.getElementById('ventanam').src = "ventana-mensaje2.php?titulos=" + mensa; break;
+                        document.getElementById('ventanam').src = "ventana-mensaje2.php?titulos=" + mensa;
+                        break;
                     case "4":
-                        document.getElementById('ventanam').src = "ventana-consulta2.php?titulos=" + mensa + "&idresp=" + pregunta; break;
+                        document.getElementById('ventanam').src = "ventana-consulta2.php?titulos=" + mensa + "&idresp=" + pregunta;
+                        break;
                 }
             }
         }
-        function funcionmensaje() { }
+
+        function funcionmensaje() {}
+
         function respuestaconsulta(estado, pregunta) {
             if (estado == "S") {
                 switch (pregunta) {
-                    case "1": document.form2.cambioestado.value = "1"; break;
-                    case "2": document.form2.cambioestado.value = "0"; break;
+                    case "1":
+                        document.form2.cambioestado.value = "1";
+                        break;
+                    case "2":
+                        document.form2.cambioestado.value = "0";
+                        break;
                 }
-            }
-            else {
+            } else {
                 switch (pregunta) {
-                    case "1": document.form2.nocambioestado.value = "1"; break;
-                    case "2": document.form2.nocambioestado.value = "0"; break;
+                    case "1":
+                        document.form2.nocambioestado.value = "1";
+                        break;
+                    case "2":
+                        document.form2.nocambioestado.value = "0";
+                        break;
                 }
             }
             document.form2.submit();
@@ -90,17 +113,19 @@ date_default_timezone_set("America/Bogota");
 </head>
 
 <body>
-    <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+
     <span id="todastablas2"></span>
     <table>
         <tr>
-            <script>barra_imagenes("para");</script><?php cuadro_titulos(); ?>
+            <script>
+                barra_imagenes("para");
+            </script><?php cuadro_titulos(); ?>
         </tr>
         <tr><?php menu_desplegable("para"); ?></tr>
         <tr>
             <td colspan="3" class="cinta">
                 <a href="plan-eventos.php" class="mgbt">
-                    <img src="imagenes/add.png"title="Nuevo" />
+                    <img src="imagenes/add.png" title="Nuevo" />
                 </a>
                 <a class="mgbt">
                     <img src="imagenes/guardad.png" />

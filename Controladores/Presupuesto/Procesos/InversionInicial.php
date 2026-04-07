@@ -102,7 +102,7 @@ class InversionInicial extends Controllers{
             $medioPago = $_POST['medio_pago'];
             $valor = $_POST['valor'];
             $checkIndicador = $_POST['check_indicador'];
-            $checkMeta = $_POST['check_meta'];
+            $checkMeta = intval($_POST['check_meta']);
             $politicaPublica = $_POST['politica_publica'];
             $vigenciaGasto = $_POST['vigencia_gasto'];
             $detalleSectorial = $_POST['detalle_sectorial'];

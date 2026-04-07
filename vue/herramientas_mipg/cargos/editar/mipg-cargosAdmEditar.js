@@ -14,6 +14,8 @@ var app = new Vue({
 			selectNSalarial: 0,
 			arrNSalarial: [],
             arrRequisitos:[],
+			tipoCargo:0,
+			gradoCargo:0,
 		};
 	},
 	mounted(){
@@ -40,6 +42,8 @@ var app = new Vue({
 				this.selectDependencia = data.dependencia;
 				this.selectNSalarial = data.clasificacion;
 				this.arrConsecutivos = objData.data.consecutivos;
+				this.tipoCargo = data.tipo;
+				this.gradoCargo = data.grado;
 			}else{
 				codigo = objData.consecutivo;
 				window.location.href="mipg-cargosAdmEditar.php?id="+codigo
@@ -70,6 +74,8 @@ var app = new Vue({
 					formData.append("jefe",vueContext.selectJefe);
 					formData.append("dependencia",vueContext.selectDependencia);
 					formData.append("nsalarial",vueContext.selectNSalarial);
+					formData.append("tcargo",vueContext.tipoCargo);
+					formData.append("gcargo",vueContext.gradoCargo);
                     formData.append("requisitos",JSON.stringify(vueContext.arrRequisitos));
 					vueContext.isLoading = true;
 					const response = await fetch(URL,{method:"POST",body:formData});

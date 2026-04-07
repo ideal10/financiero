@@ -1,49 +1,50 @@
 <?php
-	header("Cache-control: no-cache, no-store, must-revalidate");
-	header("Content-Type: text/html;charset=utf8");
-	require 'comun.inc';
-	require 'funciones.inc';
-	session_start();
-	$linkbd = conectar_v7();
-	$linkbd -> set_charset("utf8");
-	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
-	date_default_timezone_set("America/Bogota");
+header("Cache-control: no-cache, no-store, must-revalidate");
+header("Content-Type: text/html;charset=utf8");
+require 'comun.inc';
+require 'funciones.inc';
+session_start();
+$linkbd = conectar_v7();
+$linkbd->set_charset("utf8");
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
+date_default_timezone_set("America/Bogota");
 
 ?>
 <html lang="es">
-    <head>
-        <meta charset="utf-8"/>
-		<meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1"/>
-		<meta name="viewport" content="user-scalable=no">
-        <title>:: IDEAL 10 - Presupuesto</title>
-        <link href="favicon.ico" rel="shortcut icon"/>
-        <link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
-		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
-		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
-        <link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
-        <link href="css/style.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
-        <link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
-        <script src="sweetalert2/dist/sweetalert2.min.js"></script>
-		<script src="vue/vue.min.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
-		<script src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
-		<script src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 
-        <!-- <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css" integrity="sha384-9aIt2nRpC12Uk9gS9baDl411NQApFmC26EwAOH8WgZl5MYYxFfc+NcPb1dKGj7Sk" crossorigin="anonymous">
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
+    <meta name="viewport" content="user-scalable=no">
+    <title>:: IDEAL 10 - Presupuesto</title>
+    <link href="favicon.ico" rel="shortcut icon" />
+    <link href="css/css2z.css?<?php echo filemtime('css/css2z.css'); ?>" rel="stylesheet" />
+    <link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
+    <link href="css/css4.css?<?php echo filemtime('css/css4.css'); ?>" rel="stylesheet" type="text/css" />
+    <link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
+    <link href="css/style.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" />
+    <link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
+    <script src="sweetalert2/dist/sweetalert2.min.js"></script>
+    <script src="vue/vue.min.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
+    <script src="css/programas.js?<?php filemtime('css/programas.js'); ?>"></script>
+    <script src="css/calendario.js?<?php filemtime('css/calendario.js'); ?>"></script>
+
+    <!-- <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css" integrity="sha384-9aIt2nRpC12Uk9gS9baDl411NQApFmC26EwAOH8WgZl5MYYxFfc+NcPb1dKGj7Sk" crossorigin="anonymous">
 
         <link href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
         <script type="text/javascript" src="bootstrap/fontawesome.5.11.2/js/all.js"></script> -->
 
-        <script>
-            function ocultarTabla(){
-                app.mostrarEjecucion = false;
-            }
-        </script>
-        <style>
-            [v-cloak]{
-                display : none;
-            }
+    <script>
+        function ocultarTabla() {
+            app.mostrarEjecucion = false;
+        }
+    </script>
+    <style>
+        [v-cloak] {
+            display: none;
+        }
 
-            /* label{
+        /* label{
                 font-size:13px;
             }
 
@@ -61,269 +62,269 @@
 
              */
 
-            label{
-                font-size:13px;
-            }
+        label {
+            font-size: 13px;
+        }
 
-            input{
-                height: calc(1em + 0.6rem + 0.5px) !important;
-                font-size: 14px !important;
-                margin-top: 4px !important;
-            }
+        input {
+            height: calc(1em + 0.6rem + 0.5px) !important;
+            font-size: 14px !important;
+            margin-top: 4px !important;
+        }
 
-            .captura{
-                font-weight: normal;
-                cursor: pointer !important;
-            }
+        .captura {
+            font-weight: normal;
+            cursor: pointer !important;
+        }
 
-            .captura:hover{
-                background: linear-gradient(#40f3ff , #40b3ff 70%, #40f3ff );
-            }
+        .captura:hover {
+            background: linear-gradient(#40f3ff, #40b3ff 70%, #40f3ff);
+        }
 
-            .colorFila{
-                background-color: #F0FFFD !important;
-            }
+        .colorFila {
+            background-color: #F0FFFD !important;
+        }
 
-            .colorFila1{
-                background-color: #FFF02A !important;
-                font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
-                font-size:10px;
-                font-weight:normal;
-                border:#eeeeee 1px solid;
-                padding-left:3px;
-                padding-right:3px;
-                margin-bottom:1px;
-                margin-top:1px;
-                height:23.5px;
-                border-radius: 1px;
-            }
+        .colorFila1 {
+            background-color: #FFF02A !important;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+            font-size: 10px;
+            font-weight: normal;
+            border: #eeeeee 1px solid;
+            padding-left: 3px;
+            padding-right: 3px;
+            margin-bottom: 1px;
+            margin-top: 1px;
+            height: 23.5px;
+            border-radius: 1px;
+        }
 
-            .colorFila1:hover{
-                background: linear-gradient(#40f3ff , #40b3ff 70%, #40f3ff );
-            }
+        .colorFila1:hover {
+            background: linear-gradient(#40f3ff, #40b3ff 70%, #40f3ff);
+        }
 
-            .agregado{
-                font-weight: 700;
-            }
+        .agregado {
+            font-weight: 700;
+        }
 
-            .dobleclickCelda:hover{
-                color: brown;
-            }
+        .dobleclickCelda:hover {
+            color: brown;
+        }
 
-            .sumTotal{
-                /* background-color: #8bd1a9; */
-                background-color: #31ada1;
-                font-weight: 700;
-                color: black;
-            }
-            .sumTotalFuncionamiento{
-                background-color: #8bd1a9;
-                /* background-color: #59d999; */
-                font-weight: 700;
-                color:black;
-            }
+        .sumTotal {
+            /* background-color: #8bd1a9; */
+            background-color: #31ada1;
+            font-weight: 700;
+            color: black;
+        }
 
-        </style>
-    </head>
-    <body>
-        <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
-        <span id="todastablas2"></span>
-        <header>
-			<table>
-				<tr><script>barra_imagenes("ccpet");</script><?php cuadro_titulos();?></tr>
-			</table>
-		</header>
-        <form name="form2" method="post" action="">
-            <section id="myapp" v-cloak >
-                <nav>
-                    <table>
-                        <tr><?php menu_desplegable("ccpet");?></tr>
-                        <tr>
-                            <td colspan="3" class="cinta">
-                                <img src="imagenes/add.png"  class="mgbt1" onClick="location.href='ccp-ejecucionpresupuestal-inv-graf.php'" title="Nuevo">
-                                <img src="imagenes/guardad.png" title="Guardar"  class="mgbt1">
-                                <img src="imagenes/buscad.png" class="mgbt1" title="Buscar">
-                                <img src="imagenes/nv.png" onClick="mypop=window.open('ccp-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
-                                <img src="imagenes/excel.png" title="Excel" v-on:click="downloadExl" class="mgbt">
-                                <img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="location.href='ccp-ejecucionpresupuestal.php'" class="mgbt">
-                            </td>
-                        </tr>
-                    </table>
-                </nav>
-                <article>
-                    <table class="inicio ancho">
-                        <tr>
-                            <td class="titulos" colspan="10" style="text-align:center; font-weight: 600;">.: Ejecuci&oacute;n presupuestal de inversi&oacute;n</td>
-                            <td class="cerrar" style="width:7%" onClick="location.href='ccp-principal.php'">Cerrar</td>
-                        </tr>
-                        <tr>
-                            <td style = "width: 10%;">
-                                <label class="form-label">Secci&oacute;n:</label>
-                            </td>
-                            <td style = "width: 12%;">
-                                <select style = "width: 98.5%;" v-model="selectSeccion" v-on:change="cambiaCriteriosBusqueda">
-                                    <option value="-1">Todas</option>
-                                    <option v-for="seccion in seccionesPresupuestales" v-bind:value="seccion[0]">
-                                        {{ seccion[0] }} - {{ seccion[1] }}
-                                    </option>
-                                </select>
-                            </td>
-                            <td style = "width: 10%;">
-                                <label class="form-label">CSF/SSF:</label>
-                            </td>
-                            <td style = "width: 12%;">
-                                <select style = "width: 98.5%;" v-model="selectMedioPago" v-on:change="cambiaCriteriosBusqueda">
-                                    <option v-for="option in optionsMediosPagos" v-bind:value="option.value">
-                                        {{ option.text }}
-                                    </option>
-                                </select>
-                            </td>
-                            <td style = "width: 8%;">
-                                <label class="form-label">Vig. gasto:</label>
-                            </td>
-                            <td style = "width: 12%;">
-                                <select style = "width: 98.5%;" v-model="selectVigenciaGasto" v-on:change="cambiaCriteriosBusqueda">
-                                    <option value="-1">Todas</option>
-                                    <option v-for="vigenciaDeGasto in vigenciasdelgasto" v-bind:value="vigenciaDeGasto[0]">
-                                        {{ vigenciaDeGasto[1] }} - {{ vigenciaDeGasto[2] }}
-                                    </option>
-                                </select>
-                            </td>
-                            <td style = "width: 8%;">
-                                <label class="form-label" for="">Fuente:</label>
-                            </td>
-                            <td colspan="2">
-                                <div>
-                                    <multiselect
-                                        v-model="valueFuentes"
-                                        placeholder="Seleccione una o varias fuentes"
-                                        label="fuente" track-by="fuente"
-                                        :custom-label="fuenteConNombre"
-                                        :options="optionsFuentes"
-                                        :multiple="true"
-                                        :taggable="false"
-                                        @input = "cambiaCriteriosBusqueda"
-                                    ></multiselect>
-                                </div>
-                                <!-- <select style="width:90%" v-model="vigencia" v-on:Change="cambiaCriteriosBusqueda">
+        .sumTotalFuncionamiento {
+            background-color: #8bd1a9;
+            /* background-color: #59d999; */
+            font-weight: 700;
+            color: black;
+        }
+    </style>
+</head>
+
+<body>
+
+    <span id="todastablas2"></span>
+    <header>
+        <table>
+            <tr>
+                <script>
+                    barra_imagenes("ccpet");
+                </script><?php cuadro_titulos(); ?>
+            </tr>
+        </table>
+    </header>
+    <form name="form2" method="post" action="">
+        <section id="myapp" v-cloak>
+            <nav>
+                <table>
+                    <tr><?php menu_desplegable("ccpet"); ?></tr>
+                    <tr>
+                        <td colspan="3" class="cinta">
+                            <img src="imagenes/add.png" class="mgbt1" onClick="location.href='ccp-ejecucionpresupuestal-inv-graf.php'" title="Nuevo">
+                            <img src="imagenes/guardad.png" title="Guardar" class="mgbt1">
+                            <img src="imagenes/buscad.png" class="mgbt1" title="Buscar">
+                            <img src="imagenes/nv.png" onClick="mypop=window.open('ccp-principal.php','',''); mypop.focus();" class="mgbt" title="Nueva Ventana">
+                            <img src="imagenes/excel.png" title="Excel" v-on:click="downloadExl" class="mgbt">
+                            <img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="location.href='ccp-ejecucionpresupuestal.php'" class="mgbt">
+                        </td>
+                    </tr>
+                </table>
+            </nav>
+            <article>
+                <table class="inicio ancho">
+                    <tr>
+                        <td class="titulos" colspan="10" style="text-align:center; font-weight: 600;">.: Ejecuci&oacute;n presupuestal de inversi&oacute;n</td>
+                        <td class="cerrar" style="width:7%" onClick="location.href='ccp-principal.php'">Cerrar</td>
+                    </tr>
+                    <tr>
+                        <td style="width: 10%;">
+                            <label class="form-label">Secci&oacute;n:</label>
+                        </td>
+                        <td style="width: 12%;">
+                            <select style="width: 98.5%;" v-model="selectSeccion" v-on:change="cambiaCriteriosBusqueda">
+                                <option value="-1">Todas</option>
+                                <option v-for="seccion in seccionesPresupuestales" v-bind:value="seccion[0]">
+                                    {{ seccion[0] }} - {{ seccion[1] }}
+                                </option>
+                            </select>
+                        </td>
+                        <td style="width: 10%;">
+                            <label class="form-label">CSF/SSF:</label>
+                        </td>
+                        <td style="width: 12%;">
+                            <select style="width: 98.5%;" v-model="selectMedioPago" v-on:change="cambiaCriteriosBusqueda">
+                                <option v-for="option in optionsMediosPagos" v-bind:value="option.value">
+                                    {{ option.text }}
+                                </option>
+                            </select>
+                        </td>
+                        <td style="width: 8%;">
+                            <label class="form-label">Vig. gasto:</label>
+                        </td>
+                        <td style="width: 12%;">
+                            <select style="width: 98.5%;" v-model="selectVigenciaGasto" v-on:change="cambiaCriteriosBusqueda">
+                                <option value="-1">Todas</option>
+                                <option v-for="vigenciaDeGasto in vigenciasdelgasto" v-bind:value="vigenciaDeGasto[0]">
+                                    {{ vigenciaDeGasto[1] }} - {{ vigenciaDeGasto[2] }}
+                                </option>
+                            </select>
+                        </td>
+                        <td style="width: 8%;">
+                            <label class="form-label" for="">Fuente:</label>
+                        </td>
+                        <td colspan="2">
+                            <div>
+                                <multiselect
+                                    v-model="valueFuentes"
+                                    placeholder="Seleccione una o varias fuentes"
+                                    label="fuente" track-by="fuente"
+                                    :custom-label="fuenteConNombre"
+                                    :options="optionsFuentes"
+                                    :multiple="true"
+                                    :taggable="false"
+                                    @input="cambiaCriteriosBusqueda"></multiselect>
+                            </div>
+                            <!-- <select style="width:90%" v-model="vigencia" v-on:Change="cambiaCriteriosBusqueda">
                                     <option v-for="year in years" :value="year[0]">{{ year[0] }}</option>
                                 </select> -->
-                            </td>
+                        </td>
 
-                        </tr>
-
-
-                        <tr>
-                            <td>
-                                <label class="form-label" for="">Sector:</label>
-                            </td>
-                            <td>
-                                <div>
-                                    <multiselect
-                                        v-model="valueSectores"
-                                        placeholder="Sel sector"
-                                        label="sector" track-by="sector"
-                                        :custom-label="sectorConNombre"
-                                        :options="optionsSectores"
-                                        :multiple="true"
-                                        :taggable="false"
-                                        @input = "changeSector"
-                                    ></multiselect>
-                                </div>
-                            </td>
-                            <td>
-                                <label class="form-label" for="">Programa:</label>
-                            </td>
-                            <td>
-                                <div>
-                                    <multiselect
-                                        v-model="valueProgramas"
-                                        placeholder="Sel programa"
-                                        label="programa" track-by="programa"
-                                        :custom-label="programaConNombre"
-                                        :options="optionsProgramas"
-                                        :multiple="true"
-                                        :taggable="false"
-                                        @input = "changePrograma"
-                                    ></multiselect>
-                                </div>
-                            </td>
-                            <td>
-                                <label class="form-label" for="">Subprograma:</label>
-                            </td>
-                            <td>
-                                <div>
-                                    <multiselect
-                                        v-model="valueSubProgramas"
-                                        placeholder="Sel subprogramas"
-                                        label="codigo" track-by="codigo"
-                                        :custom-label="subProgramaConNombre"
-                                        :options="optionsSubProgramas"
-                                        :multiple="true"
-                                        :taggable="false"
-                                        @input = "changeSubPrograma"
-                                    ></multiselect>
-                                </div>
-                            </td>
-                            <td>
-                                <label class="form-label" for="">Producto:</label>
-                            </td>
-                            <td>
-                                <div>
-                                    <multiselect
-                                        v-model="valueProductos"
-                                        placeholder="Sel productos"
-                                        label="producto" track-by="producto"
-                                        :custom-label="productoConNombre"
-                                        :options="optionsProductos"
-                                        :multiple="true"
-                                        :taggable="false"
-                                        @input = "changeProducto"
-                                    ></multiselect>
-                                </div>
-                            </td>
-
-                        </tr>
+                    </tr>
 
 
-                        <tr>
-                            <td>
-                                <label class="form-label">
-                                    Fecha inicial:
-                                </label>
-                            </td>
-                            <td>
-                                <input type="text" style = "width: 98.5%;" name="fechaini" value="<?php echo $_POST['fechaini']?>" onKeyUp="return tabular(event,this)" id="fc_1198971545" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fc_1198971545');" class="colordobleclik" autocomplete="off" onChange="" readonly>
-                            </td>
-                            <td>
-                                <label class="form-label">
-                                    Fecha final:
-                                </label>
-                            </td>
-                            <td>
-                                <input type="text" style = "width: 98.5%;" name="fechafin" value="<?php echo $_POST['fechafin']?>" onKeyUp="return tabular(event,this)" id="fc_1198971546" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fc_1198971546');" class="colordobleclik" autocomplete="off" onChange="" readonly>
-                            </td>
+                    <tr>
+                        <td>
+                            <label class="form-label" for="">Sector:</label>
+                        </td>
+                        <td>
+                            <div>
+                                <multiselect
+                                    v-model="valueSectores"
+                                    placeholder="Sel sector"
+                                    label="sector" track-by="sector"
+                                    :custom-label="sectorConNombre"
+                                    :options="optionsSectores"
+                                    :multiple="true"
+                                    :taggable="false"
+                                    @input="changeSector"></multiselect>
+                            </div>
+                        </td>
+                        <td>
+                            <label class="form-label" for="">Programa:</label>
+                        </td>
+                        <td>
+                            <div>
+                                <multiselect
+                                    v-model="valueProgramas"
+                                    placeholder="Sel programa"
+                                    label="programa" track-by="programa"
+                                    :custom-label="programaConNombre"
+                                    :options="optionsProgramas"
+                                    :multiple="true"
+                                    :taggable="false"
+                                    @input="changePrograma"></multiselect>
+                            </div>
+                        </td>
+                        <td>
+                            <label class="form-label" for="">Subprograma:</label>
+                        </td>
+                        <td>
+                            <div>
+                                <multiselect
+                                    v-model="valueSubProgramas"
+                                    placeholder="Sel subprogramas"
+                                    label="codigo" track-by="codigo"
+                                    :custom-label="subProgramaConNombre"
+                                    :options="optionsSubProgramas"
+                                    :multiple="true"
+                                    :taggable="false"
+                                    @input="changeSubPrograma"></multiselect>
+                            </div>
+                        </td>
+                        <td>
+                            <label class="form-label" for="">Producto:</label>
+                        </td>
+                        <td>
+                            <div>
+                                <multiselect
+                                    v-model="valueProductos"
+                                    placeholder="Sel productos"
+                                    label="producto" track-by="producto"
+                                    :custom-label="productoConNombre"
+                                    :options="optionsProductos"
+                                    :multiple="true"
+                                    :taggable="false"
+                                    @input="changeProducto"></multiselect>
+                            </div>
+                        </td>
 
-                            <td>
-                                <label class="form-label">Nivel:</label>
-                            </td>
-                            <td>
-                                <select style = "width: 98.5%;" v-model="selectNivel" v-on:change="cambiaCriteriosBusqueda">
-                                    <option v-for="nivel in niveles" v-bind:value="nivel.value">
-                                        {{ nivel.text }}
-                                    </option>
-                                </select>
-                            </td>
+                    </tr>
 
-                            <!-- <td>
+
+                    <tr>
+                        <td>
+                            <label class="form-label">
+                                Fecha inicial:
+                            </label>
+                        </td>
+                        <td>
+                            <input type="text" style="width: 98.5%;" name="fechaini" value="<?php echo $_POST['fechaini'] ?>" onKeyUp="return tabular(event,this)" id="fc_1198971545" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fc_1198971545');" class="colordobleclik" autocomplete="off" onChange="" readonly>
+                        </td>
+                        <td>
+                            <label class="form-label">
+                                Fecha final:
+                            </label>
+                        </td>
+                        <td>
+                            <input type="text" style="width: 98.5%;" name="fechafin" value="<?php echo $_POST['fechafin'] ?>" onKeyUp="return tabular(event,this)" id="fc_1198971546" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fc_1198971546');" class="colordobleclik" autocomplete="off" onChange="" readonly>
+                        </td>
+
+                        <td>
+                            <label class="form-label">Nivel:</label>
+                        </td>
+                        <td>
+                            <select style="width: 98.5%;" v-model="selectNivel" v-on:change="cambiaCriteriosBusqueda">
+                                <option v-for="nivel in niveles" v-bind:value="nivel.value">
+                                    {{ nivel.text }}
+                                </option>
+                            </select>
+                        </td>
+
+                        <!-- <td>
                                 <button type="button" class="botonflechaverde" v-on:click="generarEjecucion">Generar</button>
                             </td> -->
-                        </tr>
-                    </table>
-                    <div class='subpantalla estilos-scroll' style='height:58vh; margin-top:0px; resize: vertical;'>
+                    </tr>
+                </table>
+                <div class='subpantalla estilos-scroll' style='height:58vh; margin-top:0px; resize: vertical;'>
 
-                        <div class="d-flex w-100 justify-center">
-                            <!-- <div class="w-25 cursor-pointer card mb-3 ">
+                    <div class="d-flex w-100 justify-center">
+                        <!-- <div class="w-25 cursor-pointer card mb-3 ">
                                 <div class="d-flex align-items-center p-4">
                                     <div class="me-4 p-2">
                                         <svg xmlns="http://www.w3.org/2000/svg" height="35px" viewBox="0 0 384 512" fill="#00FF9C"><path d="M64 0C28.7 0 0 28.7 0 64L0 448c0 35.3 28.7 64 64 64l256 0c35.3 0 64-28.7 64-64l0-288-128 0c-17.7 0-32-14.3-32-32L224 0 64 0zM256 0l0 128 128 0L256 0zM80 64l64 0c8.8 0 16 7.2 16 16s-7.2 16-16 16L80 96c-8.8 0-16-7.2-16-16s7.2-16 16-16zm0 64l64 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-64 0c-8.8 0-16-7.2-16-16s7.2-16 16-16zm54.2 253.8c-6.1 20.3-24.8 34.2-46 34.2L80 416c-8.8 0-16-7.2-16-16s7.2-16 16-16l8.2 0c7.1 0 13.3-4.6 15.3-11.4l14.9-49.5c3.4-11.3 13.8-19.1 25.6-19.1s22.2 7.7 25.6 19.1l11.6 38.6c7.4-6.2 16.8-9.7 26.8-9.7c15.9 0 30.4 9 37.5 23.2l4.4 8.8 54.1 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-64 0c-6.1 0-11.6-3.4-14.3-8.8l-8.8-17.7c-1.7-3.4-5.1-5.5-8.8-5.5s-7.2 2.1-8.8 5.5l-8.8 17.7c-2.9 5.9-9.2 9.4-15.7 8.8s-12.1-5.1-13.9-11.3L144 349l-9.8 32.8z"/></svg>
@@ -361,51 +362,51 @@
                                     </div>
                                 </div>
                             </div> -->
+                    </div>
+
+                    <div class="d-flex w-100 justify-center flex-column">
+
+                        <div class="d-flex w-100 justify-center m-4">
+                            <h2>Gráfico de Barras: Comparación por serctores</h2>
+                        </div>
+                        <div class="d-flex w-100 justify-center">
+
+                            <div class="w-75">
+                                <div class="w-100">
+                                    <line-chart3></line-chart3>
+                                </div>
+                            </div>
                         </div>
 
-                        <div class="d-flex w-100 justify-center flex-column">
-
-                            <div class="d-flex w-100 justify-center m-4">
-                                <h2>Gráfico de Barras: Comparación por serctores</h2>
-                            </div>
-                            <div class="d-flex w-100 justify-center">
-
-                                <div class="w-75">
-                                    <div class="w-100">
-                                        <line-chart3></line-chart3>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="d-flex w-100 justify-center m-4">
-                                <h2>Gráfico de Pastel: Proporción de sectores</h2>
-                            </div>
-                            <div class="d-flex w-100 justify-center">
-
-                                <div class="w-75">
-                                    <div class="w-100">
-                                        <line-chart4></line-chart4>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="d-flex w-100 justify-center m-4">
-                                <h2>Gráfico de Líneas: Tendencia Mensual</h2>
-                            </div>
-                            <div class="d-flex w-100 justify-center">
-
-                                <div class="w-75">
-                                    <div class="w-100">
-                                        <line-chart2></line-chart2>
-                                    </div>
-                                </div>
-                            </div>
-
-
-
-
+                        <div class="d-flex w-100 justify-center m-4">
+                            <h2>Gráfico de Pastel: Proporción de sectores</h2>
                         </div>
-                        <!-- <table class='tabla-ejecucion' id="tableId">
+                        <div class="d-flex w-100 justify-center">
+
+                            <div class="w-75">
+                                <div class="w-100">
+                                    <line-chart4></line-chart4>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex w-100 justify-center m-4">
+                            <h2>Gráfico de Líneas: Tendencia Mensual</h2>
+                        </div>
+                        <div class="d-flex w-100 justify-center">
+
+                            <div class="w-75">
+                                <div class="w-100">
+                                    <line-chart2></line-chart2>
+                                </div>
+                            </div>
+                        </div>
+
+
+
+
+                    </div>
+                    <!-- <table class='tabla-ejecucion' id="tableId">
                             <thead>
                                 <tr style="text-align:Center;">
                                     <th class="titulosnew00" style="width:2%;">Vig. gasto</th>
@@ -516,29 +517,30 @@
                                 </tr>
                             </tbody>
                         </table> -->
-                    </div>
-                    <div id="cargando" v-if="loading" class="loading">
-                        <span>Cargando...</span>
-                    </div>
-                </article>
-                <!-- <button @click = "downloadExl"> Exportar </button> -->
-            </section>
-        </form>
+                </div>
+                <div id="cargando" v-if="loading" class="loading">
+                    <span>Cargando...</span>
+                </div>
+            </article>
+            <!-- <button @click = "downloadExl"> Exportar </button> -->
+        </section>
+    </form>
 
 
-        <script src="node_modules/read-excel-file/bundle/read-excel-file.min.js"></script>
-		<script src="node_modules/xlsx/dist/xlsx.full.min.js"></script>
-		<script src="https://cdn.jsdelivr.net/npm/vue@2.5.16/dist/vue.js"></script>
+    <script src="node_modules/read-excel-file/bundle/read-excel-file.min.js"></script>
+    <script src="node_modules/xlsx/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.5.16/dist/vue.js"></script>
 
-        <script src="https://unpkg.com/vue-multiselect@2.1.0"></script>
-        <link rel="stylesheet" href="multiselect.css">
+    <script src="https://unpkg.com/vue-multiselect@2.1.0"></script>
+    <link rel="stylesheet" href="multiselect.css">
 
-        <!-- CDN de Chart.js -->
-        <script src="https://cdn.jsdelivr.net/npm/chart.js@2.9.4/dist/Chart.min.js"></script>
+    <!-- CDN de Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@2.9.4/dist/Chart.min.js"></script>
 
-		<script src="Librerias/vue/axios.min.js"></script>
-		<script type="module" src="presupuesto_ccpet/grafIng/ccp-ejecucionpresupuestal-inv-graf.js?<?= date('d_m_Y_h_i_s');?>"></script>
-        <!-- CDN de chartjs-plugin-datalabels -->
-        <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@0.7.0"></script>
-    </body>
+    <script src="Librerias/vue/axios.min.js"></script>
+    <script type="module" src="presupuesto_ccpet/grafIng/ccp-ejecucionpresupuestal-inv-graf.js?<?= date('d_m_Y_h_i_s'); ?>"></script>
+    <!-- CDN de chartjs-plugin-datalabels -->
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@0.7.0"></script>
+</body>
+
 </html>

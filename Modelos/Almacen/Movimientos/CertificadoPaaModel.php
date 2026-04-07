@@ -1,8 +1,6 @@
 <?php
-
-use Illuminate\Support\Arr;
-
-class CertificadoPaaModel extends Mysql {
+class CertificadoPaaModel extends Mysql
+{
     private $vigenciaUsuario;
     private $fecha;
     private $codigoPaa;
@@ -10,12 +8,14 @@ class CertificadoPaaModel extends Mysql {
     private $valorSolicitado;
     private $estado;
 
-    function __construct(){
+    function __construct()
+    {
         parent::__construct();
         $this->vigenciaUsuario = getVigenciaUsuario($_SESSION['cedulausu']);
     }
 
-    public function getAllPaaPaginacion($campoBusqueda, $limitePagina, $paginaActual) {
+    public function getAllPaaPaginacion($campoBusqueda, $limitePagina, $paginaActual)
+    {
         $limit = $filtroBusqueda = "";
 
         $inicio = ($paginaActual - 1) * $limitePagina;
@@ -46,7 +46,7 @@ class CertificadoPaaModel extends Mysql {
             $limit
         ";
         $rowPaa = $this->select_all($sqlPaa);
-        
+
         $sqlTotal = "
             SELECT
                 COUNT(*) AS total
@@ -61,7 +61,7 @@ class CertificadoPaaModel extends Mysql {
         ";
         $totalRegistros = $this->select($sqlTotal)["total"];
 
-        $totalPaginas = intval($totalRegistros > 0 ? ceil($totalRegistros/$limitePagina) : 0);
+        $totalPaginas = intval($totalRegistros > 0 ? ceil($totalRegistros / $limitePagina) : 0);
         $totalPaginas = $totalPaginas == 0 ? 1 : $totalPaginas;
         $paginaInicial = max(1, $paginaActual - floor(CANT_BTNS / 2));
 
@@ -69,17 +69,18 @@ class CertificadoPaaModel extends Mysql {
             $paginaInicial = max(1, $totalPaginas - CANT_BTNS + 1);
         }
 
-        $limitePaginas = min($paginaInicial + CANT_BTNS, $totalPaginas+1);
+        $limitePaginas = min($paginaInicial + CANT_BTNS, $totalPaginas + 1);
 
         return array(
-            "data"=>$rowPaa,
-            "start_page"=>$paginaInicial,
-            "limit_page"=>$limitePaginas,
-            "total_pages"=>$totalPaginas
+            "data" => $rowPaa,
+            "start_page" => $paginaInicial,
+            "limit_page" => $limitePaginas,
+            "total_pages" => $totalPaginas
         );
     }
 
-    public function getNombresUNSPSC(array $productos) {
+    public function getNombresUNSPSC(array $productos)
+    {
         foreach ($productos as $key => $producto) {
             $sql = "
                 SELECT
@@ -98,7 +99,8 @@ class CertificadoPaaModel extends Mysql {
         return $productos;
     }
 
-    public function getValorTotalSolicitadoPaa($codigoPaa) {
+    public function getValorTotalSolicitadoPaa($codigoPaa)
+    {
         $sql = "
             SELECT
                 SUM(valor_solicitado) AS total_solicitado
@@ -113,7 +115,8 @@ class CertificadoPaaModel extends Mysql {
         return $totalSolicitado;
     }
 
-    public function insertCertificado(array $data) {
+    public function insertCertificado(array $data)
+    {
         $this->codigoPaa = $data['codigo_paa'];
         $this->fecha = $data['fecha'];
         $this->objeto = $data['objeto'];
@@ -150,7 +153,8 @@ class CertificadoPaaModel extends Mysql {
         return $requestId;
     }
 
-    public function insertProductosCertificado(int $certificadoId, array $productos) {
+    public function insertProductosCertificado(int $certificadoId, array $productos)
+    {
         try {
             $this->beginTransaction();
 
@@ -177,14 +181,14 @@ class CertificadoPaaModel extends Mysql {
 
             $this->commit();
             return array("status" => true, "msg" => "Productos guardados");
-
         } catch (Exception $e) {
             $this->rollBack();
             return array("status" => false, "msg" => $e->getMessage());
         }
     }
 
-    public function getAllCertificadosPaginacion($campoBusqueda, $limitePagina, $paginaActual) {
+    public function getAllCertificadosPaginacion($campoBusqueda, $limitePagina, $paginaActual)
+    {
         $limit = $filtroBusqueda = "";
 
         $inicio = ($paginaActual - 1) * $limitePagina;
@@ -213,10 +217,10 @@ class CertificadoPaaModel extends Mysql {
                 vigencia = $this->vigenciaUsuario
                 $filtroBusqueda
             ORDER BY
-                codigo ASC
+                codigo DESC
             $limit
         ";
-        
+
         $rowCertificado = $this->select_all($sqlCertificados);
 
         $sqlTotal = "
@@ -228,12 +232,12 @@ class CertificadoPaaModel extends Mysql {
                 vigencia = $this->vigenciaUsuario
                 $filtroBusqueda
             ORDER BY
-                codigo ASC
+                codigo DESC
         ";
 
         $totalRegistros = $this->select($sqlTotal)["total"];
 
-        $totalPaginas = intval($totalRegistros > 0 ? ceil($totalRegistros/$limitePagina) : 0);
+        $totalPaginas = intval($totalRegistros > 0 ? ceil($totalRegistros / $limitePagina) : 0);
         $totalPaginas = $totalPaginas == 0 ? 1 : $totalPaginas;
         $paginaInicial = max(1, $paginaActual - floor(CANT_BTNS / 2));
 
@@ -241,17 +245,18 @@ class CertificadoPaaModel extends Mysql {
             $paginaInicial = max(1, $totalPaginas - CANT_BTNS + 1);
         }
 
-        $limitePaginas = min($paginaInicial + CANT_BTNS, $totalPaginas+1);
+        $limitePaginas = min($paginaInicial + CANT_BTNS, $totalPaginas + 1);
 
         return array(
-            "data"=>$rowCertificado,
-            "start_page"=>$paginaInicial,
-            "limit_page"=>$limitePaginas,
-            "total_pages"=>$totalPaginas
+            "data" => $rowCertificado,
+            "start_page" => $paginaInicial,
+            "limit_page" => $limitePaginas,
+            "total_pages" => $totalPaginas
         );
     }
 
-    public function updateEstadoCertificado($id, $estado) {
+    public function updateEstadoCertificado($id, $estado)
+    {
         $sql = "
             UPDATE
                 inve_certificado_paa
@@ -265,7 +270,8 @@ class CertificadoPaaModel extends Mysql {
         return $request;
     }
 
-    public function getDataCertificadoById($id) {
+    public function getDataCertificadoById($id)
+    {
         $sql = "
             SELECT
                 certificado.vigencia,
@@ -288,7 +294,8 @@ class CertificadoPaaModel extends Mysql {
         return $row;
     }
 
-    public function getDataDetalleCertificadoById($id) {
+    public function getDataDetalleCertificadoById($id)
+    {
         $sql = "
             SELECT
                 codigo_aprobado,
@@ -303,7 +310,8 @@ class CertificadoPaaModel extends Mysql {
         return $row;
     }
 
-    public function updateDataCertificado($id, $fecha, $valorSolicitado) {
+    public function updateDataCertificado($id, $fecha, $valorSolicitado)
+    {
         $sql = "
             UPDATE
                 inve_certificado_paa
@@ -317,7 +325,8 @@ class CertificadoPaaModel extends Mysql {
         return $row;
     }
 
-    public function getTotalSolicitado($id, $codigoPaa) {
+    public function getTotalSolicitado($id, $codigoPaa)
+    {
         $sql = "
             SELECT
                 SUM(valor_solicitado) AS total_solicitado

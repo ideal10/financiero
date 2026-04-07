@@ -1,4 +1,5 @@
 <?php //IDEAL10 28/12/2019 DD
+
 /**
  * Vista Control de activos para defición de parametros estandar
  */
@@ -19,16 +20,16 @@ date_default_timezone_set("America/Bogota");
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <title>:: IDEAL 10 - Parametrización</title>
 
-    <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
-    <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
+    <link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
+    <link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
     <link rel="stylesheet" href="bootstrap/css/bootstrap.css">
     <link rel="stylesheet" href="bootstrap/css/estilos.css">
     <link rel="stylesheet" href="bootstrap/fontawesome.5.11.2/css/all.css">
     <link rel="stylesheet" href="css/sweetalert.css">
 
-    <script type="text/javascript" src="JQuery/jquery-2.1.4.min.js"></script>
-    <script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
+    <script type="text/javascript" src="JQuery/jquery-2.1.4.min.js?<?php echo filemtime('JQuery/jquery-2.1.4.min.js'); ?>"></script>
+    <script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
     <script type="text/javascript" src="ajax/funcionesControlActivos.js"></script>
 
     <script type="text/javascript" src="bootstrap/js/bootstrap.js"></script>
@@ -42,16 +43,16 @@ date_default_timezone_set("America/Bogota");
         <table>
             <tr>
                 <script>
-                barra_imagenes("para");
+                    barra_imagenes("para");
                 </script><?php cuadro_titulos(); ?>
             </tr>
             <tr><?php menu_desplegable("para"); ?></tr>
             <tr>
                 <td colspan="3" class="cinta">
-                    <a href="acti-parametrosacti.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo"/></a>
-                    <a onClick="guardarParametrosControlActivos()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar"/></a>
-                    <a class="mgbt"><img src="imagenes/buscad.png"/></a>
-                    <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda"/></a>
+                    <a href="acti-parametrosacti.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo" /></a>
+                    <a onClick="guardarParametrosControlActivos()" class="mgbt"><img src="imagenes/guarda.png" title="Guardar" /></a>
+                    <a class="mgbt"><img src="imagenes/buscad.png" /></a>
+                    <a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
                     <a class="mgbt" onClick="mypop=window.open('para-principal.php','','');mypop.focus();"><img src="imagenes/nv.png" title="Nueva ventana"></a>
                     <a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
                 </td>
@@ -114,41 +115,41 @@ date_default_timezone_set("America/Bogota");
     </div>
 </body>
 <script>
-/**@abstract
- * Función de carga automatica
- * Carga de parametros de control
- */
-$(document).ready(function() {
-    buscarParametrosControlActivos(llenarParametros);
-});
+    /**@abstract
+     * Función de carga automatica
+     * Carga de parametros de control
+     */
+    $(document).ready(function() {
+        buscarParametrosControlActivos(llenarParametros);
+    });
 
-/**@abstract
- * Función para llenar parametros del tercero
- */
-var llenarParametros = function(datos) {
-    if (Object.entries(datos).length !== 0) {
-        $("#tercero").val(datos['cc_almacenista']);
-        $("#ntercero").val(datos['nom_almacenista']);
-        $("#vlr_menor_ctia").val(datos['valor_menor_cuantia']);
-    }
-}
-
-/**@abstract
- * Despliega ventana emergente de terceros heredada
- */
-var despliegamodal2 = function(_valor, _num) {
-    document.getElementById("bgventanamodal2").style.visibility = _valor;
-    if (_valor == "hidden") {
-        document.getElementById('ventana2').src = "";
-    } else {
-        switch (_num) {
-            case '1':
-                document.getElementById('ventana2').src =
-                    "tercerosgral-ventana01.php?objeto=tercero&nobjeto=ntercero";
-                break;
+    /**@abstract
+     * Función para llenar parametros del tercero
+     */
+    var llenarParametros = function(datos) {
+        if (Object.entries(datos).length !== 0) {
+            $("#tercero").val(datos['cc_almacenista']);
+            $("#ntercero").val(datos['nom_almacenista']);
+            $("#vlr_menor_ctia").val(datos['valor_menor_cuantia']);
         }
     }
-}
+
+    /**@abstract
+     * Despliega ventana emergente de terceros heredada
+     */
+    var despliegamodal2 = function(_valor, _num) {
+        document.getElementById("bgventanamodal2").style.visibility = _valor;
+        if (_valor == "hidden") {
+            document.getElementById('ventana2').src = "";
+        } else {
+            switch (_num) {
+                case '1':
+                    document.getElementById('ventana2').src =
+                        "tercerosgral-ventana01.php?objeto=tercero&nobjeto=ntercero";
+                    break;
+            }
+        }
+    }
 </script>
 
 </html>

@@ -12,9 +12,11 @@ $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 date_default_timezone_set("America/Bogota");
 $sql = "select * from tesoordenpago where id_orden='$_POST[orden]' and estado='S' and tipo_mov='201' ";
-$request = mysqli_query($linkbd,$sql)->fetch_assoc();
+$request = mysqli_query($linkbd, $sql)->fetch_assoc();
 $arrNotificacion = getNotificacionEmbargo($request['tercero']);
-if(!empty($arrNotificacion)){ echo '<script>alert("Observaciones asociadas al tercero: '.$arrNotificacion['concepto'].'")</script>';}
+if (!empty($arrNotificacion)) {
+    echo '<script>alert("Observaciones asociadas al tercero: ' . $arrNotificacion['concepto'] . '")</script>';
+}
 // if(!checkPermisoLegacy("w","teso-girarcheques-ccpet")){
 // 		header("location: index2");
 // 		die();
@@ -29,26 +31,31 @@ if(!empty($arrNotificacion)){ echo '<script>alert("Observaciones asociadas al te
     <meta name="viewport" content="user-scalable=no">
     <title>:: IDEAL 10 - Tesorer&iacute;a</title>
     <link href="favicon.ico" rel="shortcut icon" />
-    <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" />
-    <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" />
-    <link href="css/css4.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" />
+    <link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
+    <link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
+    <link href="css/css4.css?<?php echo filemtime('css/css4.css'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/tabs2.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" />
     <link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" />
     <link href="css/style.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" />
-    <script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
-    <script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
-    <script type="text/javascript" src="JQuery/jquery-2.1.4.min.js"></script>
+    <script type="text/javascript" src="css/calendario.js?<?php echo filemtime('css/calendario.js'); ?>"></script>
+    <script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
+    <script type="text/javascript" src="JQuery/jquery-2.1.4.min.js?<?php echo filemtime('JQuery/jquery-2.1.4.min.js'); ?>"></script>
     <script>
         function despliegamodal2(_valor, _num) {
 
 
             document.getElementById("bgventanamodal2").style.visibility = _valor;
-            if (_valor == "hidden") { document.getElementById('ventana2').src = ""; }
-            else {
+            if (_valor == "hidden") {
+                document.getElementById('ventana2').src = "";
+            } else {
                 switch (_num) {
 
-                    case '1': document.getElementById('ventana2').src = "ordenpago-ventana2.php?vigencia=" + document.form2.vigencia.value; break;
-                    case '2': document.getElementById('ventana2').src = "cuentasbancarias-ventana01.php?tipoc=C"; break;
+                    case '1':
+                        document.getElementById('ventana2').src = "ordenpago-ventana2.php?vigencia=" + document.form2.vigencia.value;
+                        break;
+                    case '2':
+                        document.getElementById('ventana2').src = "cuentasbancarias-ventana01.php?tipoc=C";
+                        break;
                     case '3':
 
                         var fuentes = document.getElementsByName('drecursos[]');
@@ -64,24 +71,32 @@ if(!empty($arrNotificacion)){ echo '<script>alert("Observaciones asociadas al te
 
                         document.getElementById('ventana2').src = "cuentasbancarias-ventana01.php?tipoc=D&fuentes=" + codigoFuentes;
                         break;
-                    case '4': document.getElementById('ventana2').src = "reversar-egreso.php?vigencia=" + document.form2.vigencia.value; break;
-                    case '5': document.getElementById('ventana2').src = "mediosPago-ventana01.php?objeto=codingreso&nobjeto=ningreso&medioDePago=sgr"; break;
+                    case '4':
+                        document.getElementById('ventana2').src = "reversar-egreso.php?vigencia=" + document.form2.vigencia.value;
+                        break;
+                    case '5':
+                        document.getElementById('ventana2').src = "mediosPago-ventana01.php?objeto=codingreso&nobjeto=ningreso&medioDePago=sgr";
+                        break;
                 }
             }
         }
+
         function validar() {
             document.form2.submit();
         }
+
         function validar2() {
             document.form2.egresoo.value = 1;
             document.form2.submit();
         }
+
         function buscaop(e) {
             if (document.form2.orden.value != "") {
                 document.form2.bop.value = '1';
                 document.form2.submit();
             }
         }
+
         function guardar() {
             var fechabloqueo = document.form2.fechabloq.value;
             var fechadocumento = document.form2.fecha.value;
@@ -101,30 +116,39 @@ if(!empty($arrNotificacion)){ echo '<script>alert("Observaciones asociadas al te
                         if (medioDePago1 != '') {
                             if ((validacion01.trim() != '') && document.form2.fecha.value != '') {
                                 despliegamodalm('visible', '4', 'Esta Seguro de Guardar', '1');
+                            } else {
+                                despliegamodalm('visible', '2', 'Falta informacion para Crear la Cuenta');
                             }
-                            else { despliegamodalm('visible', '2', 'Falta informacion para Crear la Cuenta'); }
-                        }
-                        else {
+                        } else {
                             if ((validacion01.trim() != '') && (document.getElementById('tipop').value != '' || document.getElementById('tipop').value != '') && document.form2.fecha.value != '') {
                                 // alert("tipo 1.1");
                                 if (document.getElementById('tipop').value == 'cheque') {
                                     var validacion02 = document.getElementById('ncheque').value;
-                                    if ((validacion02.trim() != '') && document.getElementById('nbanco').value != '') { despliegamodalm('visible', '4', 'Esta Seguro de Guardar', '1'); }
-                                    else { despliegamodalm('visible', '2', 'Falta informacion para Crear la Cuenta'); }
-                                }
-                                else if (document.getElementById('tipop').value == 'transferencia') {
+                                    if ((validacion02.trim() != '') && document.getElementById('nbanco').value != '') {
+                                        despliegamodalm('visible', '4', 'Esta Seguro de Guardar', '1');
+                                    } else {
+                                        despliegamodalm('visible', '2', 'Falta informacion para Crear la Cuenta');
+                                    }
+                                } else if (document.getElementById('tipop').value == 'transferencia') {
                                     var validacion02 = document.getElementById('ntransfe').value;
-                                    if ((validacion02.trim() != '') && document.getElementById('nbanco').value != '') { despliegamodalm('visible', '4', 'Esta Seguro de Guardar', '1'); }
-                                    else { despliegamodalm('visible', '2', 'Falta informacion para Crear la Cuenta'); }
-                                }
-                                else if (document.getElementById('tipop').value == 'caja') {
+                                    if ((validacion02.trim() != '') && document.getElementById('nbanco').value != '') {
+                                        despliegamodalm('visible', '4', 'Esta Seguro de Guardar', '1');
+                                    } else {
+                                        despliegamodalm('visible', '2', 'Falta informacion para Crear la Cuenta');
+                                    }
+                                } else if (document.getElementById('tipop').value == 'caja') {
                                     var validacion02 = document.getElementById('banco').value;
-                                    if ((validacion02.trim() != '') && document.getElementById('nbanco').value != '') { despliegamodalm('visible', '4', 'Esta Seguro de Guardar', '1'); }
-                                    else { despliegamodalm('visible', '2', 'Falta informacion para Crear la Cuenta'); }
+                                    if ((validacion02.trim() != '') && document.getElementById('nbanco').value != '') {
+                                        despliegamodalm('visible', '4', 'Esta Seguro de Guardar', '1');
+                                    } else {
+                                        despliegamodalm('visible', '2', 'Falta informacion para Crear la Cuenta');
+                                    }
+                                } else {
+                                    despliegamodalm('visible', '2', 'Falta informacion para Crear la Cuenta');
                                 }
-                                else { despliegamodalm('visible', '2', 'Falta informacion para Crear la Cuenta'); }
+                            } else {
+                                despliegamodalm('visible', '2', 'Falta informacion para Crear la Cuenta');
                             }
-                            else { despliegamodalm('visible', '2', 'Falta informacion para Crear la Cuenta'); }
                         }
                     }
                 } else {
@@ -149,6 +173,7 @@ if(!empty($arrNotificacion)){ echo '<script>alert("Observaciones asociadas al te
             }
 
         }
+
         function calcularpago() {
             valorp = document.form2.valor.value;
             descuentos = document.form2.totaldes.value;
@@ -157,6 +182,7 @@ if(!empty($arrNotificacion)){ echo '<script>alert("Observaciones asociadas al te
             document.form2.valoregreso.value = valorp;
             document.form2.valorretencion.value = descuentos;
         }
+
         function pdf() {
             document.form2.action = "pdfegreso.php";
             document.form2.target = "_BLANK";
@@ -164,22 +190,34 @@ if(!empty($arrNotificacion)){ echo '<script>alert("Observaciones asociadas al te
             document.form2.action = "";
             document.form2.target = "";
         }
+
         function despliegamodalm(_valor, _tip, mensa, pregunta) {
             document.getElementById("bgventanamodalm").style.visibility = _valor;
-            if (_valor == "hidden") { document.getElementById('ventanam').src = ""; }
-            else {
+            if (_valor == "hidden") {
+                document.getElementById('ventanam').src = "";
+            } else {
                 switch (_tip) {
-                    case "1": document.getElementById('ventanam').src = "ventana-mensaje1.php?titulos=" + mensa; break;
-                    case "2": document.getElementById('ventanam').src = "ventana-mensaje3.php?titulos=" + mensa; break;
-                    case "3": document.getElementById('ventanam').src = "ventana-mensaje2.php?titulos=" + mensa; break;
-                    case "4": document.getElementById('ventanam').src = "ventana-consulta1.php?titulos=" + mensa + "&idresp=" + pregunta; break;
+                    case "1":
+                        document.getElementById('ventanam').src = "ventana-mensaje1.php?titulos=" + mensa;
+                        break;
+                    case "2":
+                        document.getElementById('ventanam').src = "ventana-mensaje3.php?titulos=" + mensa;
+                        break;
+                    case "3":
+                        document.getElementById('ventanam').src = "ventana-mensaje2.php?titulos=" + mensa;
+                        break;
+                    case "4":
+                        document.getElementById('ventanam').src = "ventana-consulta1.php?titulos=" + mensa + "&idresp=" + pregunta;
+                        break;
                 }
             }
         }
+
         function funcionmensaje() {
             var _cons = document.getElementById('egreso').value;
             document.location.href = "teso-girarchequesver-ccpet.php?idegre=" + _cons + "&scrtop=0&numpag=1&limreg=10&filtro1=&filtro2=";
         }
+
         function respuestaconsulta(pregunta) {
             switch (pregunta) {
                 case "1":
@@ -189,6 +227,7 @@ if(!empty($arrNotificacion)){ echo '<script>alert("Observaciones asociadas al te
                     break;
             }
         }
+
         function direccionaCuentaGastos(row) {
             //alert (row);
             window.open("presu-editarcuentaspasiva.php?idcta=" + row);
@@ -197,23 +236,25 @@ if(!empty($arrNotificacion)){ echo '<script>alert("Observaciones asociadas al te
 </head>
 
 <body>
-    <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+
     <span id="todastablas2"></span>
     <table>
         <tr>
-            <script>barra_imagenes("teso");</script><?php cuadro_titulos(); ?>
+            <script>
+                barra_imagenes("teso");
+            </script><?php cuadro_titulos(); ?>
         </tr>
         <tr><?php menu_desplegable("teso"); ?></tr>
     </table>
     <div class="bg-white group-btn p-1"><button type="button" onclick="location.href='teso-girarcheques-ccpet.php'"
             class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
-            <span><?=$data['botones']['nuevo']['nombre'] != "" ? $data['botones']['nuevo']['nombre'] : "Nuevo"?></span>
+            <span><?= $data['botones']['nuevo']['nombre'] != "" ? $data['botones']['nuevo']['nombre'] : "Nuevo" ?></span>
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
                 <path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"></path>
             </svg>
         </button><button type="button" onclick="guardar()"
             class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
-            <span><?=$data['botones']['guardar']['nombre'] != "" ? $data['botones']['guardar']['nombre'] : "Guardar"?></span>
+            <span><?= $data['botones']['guardar']['nombre'] != "" ? $data['botones']['guardar']['nombre'] : "Guardar" ?></span>
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
                 <path
                     d="M840-680v480q0 33-23.5 56.5T760-120H200q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h480l160 160Zm-80 34L646-760H200v560h560v-446ZM480-240q50 0 85-35t35-85q0-50-35-85t-85-35q-50 0-85 35t-35 85q0 50 35 85t85 35ZM240-560h360v-160H240v160Zm-40-86v446-560 114Z">
@@ -221,7 +262,7 @@ if(!empty($arrNotificacion)){ echo '<script>alert("Observaciones asociadas al te
             </svg>
         </button><button type="button" onclick="location.href='teso-girarcheques-buscar.php'"
             class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
-            <span><?=$data['botones']['buscar']['nombre'] != "" ? $data['botones']['buscar']['nombre'] : "Buscar"?></span>
+            <span><?= $data['botones']['buscar']['nombre'] != "" ? $data['botones']['buscar']['nombre'] : "Buscar" ?></span>
             <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 -960 960 960">
                 <path
@@ -239,7 +280,7 @@ if(!empty($arrNotificacion)){ echo '<script>alert("Observaciones asociadas al te
             </svg>
         </button><button type="button" onclick="window.open('teso-principal');"
             class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
-           <span><?=$data['botones']['ventana']['nombre'] != "" ? $data['botones']['ventana']['nombre'] : "Nueva ventana"?></span>
+            <span><?= $data['botones']['ventana']['nombre'] != "" ? $data['botones']['ventana']['nombre'] : "Nueva ventana" ?></span>
             <svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 -960 960 960">
                 <path
@@ -249,7 +290,7 @@ if(!empty($arrNotificacion)){ echo '<script>alert("Observaciones asociadas al te
         </button><button type="button"
             onclick="mypop=window.open('/financiero/teso-girarcheques-ccpet.php','','');mypop.focus();"
             class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
-            <span><?=$data['botones']['duplicar_ventana']['nombre'] != "" ? $data['botones']['duplicar_ventana']['nombre'] : "Duplicar ventana"?></span>
+            <span><?= $data['botones']['duplicar_ventana']['nombre'] != "" ? $data['botones']['duplicar_ventana']['nombre'] : "Duplicar ventana" ?></span>
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
                 <path
                     d="M640-160v-360H160v360h480Zm80-200v-80h80v-360H320v200h-80v-200q0-33 23.5-56.5T320-880h480q33 0 56.5 23.5T880-800v360q0 33-23.5 56.5T800-360h-80ZM160-80q-33 0-56.5-23.5T80-160v-360q0-33 23.5-56.5T160-600h480q33 0 56.5 23.5T720-520v360q0 33-23.5 56.5T640-80H160Zm400-603ZM400-340Z">
@@ -307,10 +348,10 @@ if(!empty($arrNotificacion)){ echo '<script>alert("Observaciones asociadas al te
                 break;
         }
 
-         $sqlr = "SELECT redondeo_miles FROM configbasica";
+        $sqlr = "SELECT redondeo_miles FROM configbasica";
         $resp = mysqli_query($linkbd_V7, $sqlr);
         $row = mysqli_fetch_row($resp);
-        if($row[0] == 'S') {
+        if ($row[0] == 'S') {
             $_POST['redondeo_miles'] = 1;
         } else {
             $_POST['redondeo_miles'] = 0;
@@ -371,13 +412,14 @@ if(!empty($arrNotificacion)){ echo '<script>alert("Observaciones asociadas al te
             $_POST['saldocxp'] = generaSaldoCXP($_POST['orden'], $_POST['vigenciaop']);
         }
 
-        function create_auditoria(string $accion, int $consecutivo) {
+        function create_auditoria(string $accion, int $consecutivo)
+        {
             $sql_funcion = "SELECT id FROM teso_funciones WHERE nombre = 'Egreso'";
             global $linkbd;
             $res = mysqli_query($linkbd, $sql_funcion);
             $row = mysqli_fetch_assoc($res);
 
-            insertAuditoria("teso_auditoria","teso_funciones_id",$row["id"],$accion,$consecutivo);
+            insertAuditoria("teso_auditoria", "teso_funciones_id", $row["id"], $accion, $consecutivo);
         }
 
         ?>
@@ -413,7 +455,6 @@ if(!empty($arrNotificacion)){ echo '<script>alert("Observaciones asociadas al te
                                 } else {
                                     echo "<option value='$row[0]'>$row[0] - $row[1]</option>";
                                 }
-
                             }
                         }
 
@@ -460,31 +501,31 @@ if(!empty($arrNotificacion)){ echo '<script>alert("Observaciones asociadas al te
                                 </td>
                                 <?php
                                 if ($_POST['medioDePago'] != '2') {
-                                    ?>
+                                ?>
                                     <td class="saludo1" style="width:2.8cm;">Forma de Pago:</td>
                                     <td style="width:14%">
                                         <select name="tipop" id="tipop" onChange="validar();"
                                             onKeyUp="return tabular(event,this)" style="width:100%">
                                             <option value="">Seleccione ...</option>
                                             <option value="cheque" <?php if ($_POST['tipop'] == 'cheque')
-                                                echo "SELECTED" ?>>Cheque
-                                                </option>
-                                                <option value="transferencia" <?php if ($_POST['tipop'] == 'transferencia')
-                                                echo "SELECTED" ?>>Transferencia</option>
-                                                <option value="caja" <?php if ($_POST['tipop'] == 'caja')
-                                                echo "SELECTED" ?>>Efectivo
-                                                </option>
-                                            </select>
-                                            <input type="hidden" id="codingreso" name="codingreso" value="">
-                                        </td>
-                                        <td rowspan="7" colspan="2"
-                                            style="background:url(imagenes/cheque04.png); background-repeat:no-repeat; background-position:right; background-size: 90% 90%">
-                                        </td>
-                                    <?php
+                                                                        echo "SELECTED" ?>>Cheque
+                                            </option>
+                                            <option value="transferencia" <?php if ($_POST['tipop'] == 'transferencia')
+                                                                                echo "SELECTED" ?>>Transferencia</option>
+                                            <option value="caja" <?php if ($_POST['tipop'] == 'caja')
+                                                                        echo "SELECTED" ?>>Efectivo
+                                            </option>
+                                        </select>
+                                        <input type="hidden" id="codingreso" name="codingreso" value="">
+                                    </td>
+                                    <td rowspan="7" colspan="2"
+                                        style="background:url(imagenes/cheque04.png); background-repeat:no-repeat; background-position:right; background-size: 90% 90%">
+                                    </td>
+                                <?php
                                 } else {
                                     $_POST['tipop'] = '';
                                     //echo "<td style='width:2.8cm;'></td><td style='width:14%'></td>";
-                                    ?>
+                                ?>
                                     <td class="saludo1" style="width:10%;">Medio de pago:</td>
                                     <td style="width:5%;">
                                         <input type="text" id="codingreso" name="codingreso"
@@ -496,7 +537,7 @@ if(!empty($arrNotificacion)){ echo '<script>alert("Observaciones asociadas al te
                                     </td>
                                     <td><input type="text" name="ningreso" id="ningreso" value="<?php echo $_POST['ningreso'] ?>"
                                             style="width:100%;" readonly></td>
-                                    <?php
+                                <?php
                                 }
                                 ?>
 
@@ -531,8 +572,7 @@ if(!empty($arrNotificacion)){ echo '<script>alert("Observaciones asociadas al te
                                 <td class="saludo1">Concepto:</td>
                                 <td colspan="5">
                                     <textarea id="concepto" name="concepto"
-                                        style="width:100%; height:40px;resize:none;color:#333;border-color:#ccc;"
-                                        ><?php echo $_POST['concepto']; ?>
+                                        style="width:100%; height:40px;resize:none;color:#333;border-color:#ccc;"><?php echo $_POST['concepto']; ?>
                                     </textarea>
                                 </td>
                             </tr>
@@ -573,15 +613,12 @@ if(!empty($arrNotificacion)){ echo '<script>alert("Observaciones asociadas al te
                                     $rowc = mysqli_fetch_row($resc);
                                     //echo "cheque: ".$rowc[0];
                                     if ($rowc[0] == '') {
-
                                     } else {
                                         echo "<script>document.form2.ncheque.value='" . $rowc[0] . "';</script>";
                                     }
                                 }
-
-
-                            }//cierre del if de cheques
-                            if ($_POST['tipop'] == 'transferencia')//**** if del transferencias
+                            } //cierre del if de cheques
+                            if ($_POST['tipop'] == 'transferencia') //**** if del transferencias
                             {
                                 if ($_POST['escuentas'] == '' || $_POST['escuentas'] == 'che') {
                                     $_POST['escuentas'] = 'tran';
@@ -606,7 +643,7 @@ if(!empty($arrNotificacion)){ echo '<script>alert("Observaciones asociadas al te
 									<input type='hidden' name='banco' id='banco' value='$_POST[banco]'/>
 								   	<input type='hidden' name='tcta' id='tcta' value='$_POST[tcta]'/>
 								   	<input type='hidden' name='ter' id='ter' value='$_POST[ter]'/>";
-                            }//cierre del if de cheques
+                            } //cierre del if de cheques
                             if ($_POST['tipop'] == 'caja') {
                                 if ($_POST['escuentas'] == '' || $_POST['escuentas'] == 'che') {
                                     $_POST['escuentas'] = 'tran';
@@ -660,7 +697,8 @@ if(!empty($arrNotificacion)){ echo '<script>alert("Observaciones asociadas al te
                                 <td><input type="text" id="iva" name="iva" value="<?php echo $_POST['iva'] ?>"
                                         onKeyUp="return tabular(event,this)" onChange='calcularpago()' readonly> <input
                                         type="hidden" id="regimen" name="regimen" value="<?php echo $_POST['regimen'] ?>">
-                                    <input type="hidden" id="cc" name="cc" value="<?php echo $_POST['cc'] ?>"></td>
+                                    <input type="hidden" id="cc" name="cc" value="<?php echo $_POST['cc'] ?>">
+                                </td>
                                 <td class="saludo1">Saldo Orden:</td>
                                 <td><input name="saldocxp" id="saldocxp" value="<?php echo $_POST['saldocxp'] ?>" type="text"
                                         readonly /> </td>
@@ -803,7 +841,6 @@ if(!empty($arrNotificacion)){ echo '<script>alert("Observaciones asociadas al te
                                                                   $aux=$iter;
                                                                   $iter=$iter2;
                                                                   $iter2=$aux; */
-
                                 }
 
                                 for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
@@ -995,7 +1032,7 @@ if(!empty($arrNotificacion)){ echo '<script>alert("Observaciones asociadas al te
                             $iter2 = 'saludo2';
                             for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
                                 $chk = '';
-                                $sqlrCuentaCont = "SELECT cuenta_cred FROM tesoordenpago_cuenta WHERE id_orden = '$_POST[orden]' AND rubro = '" . $_POST['dcuentas'][$x] . "' AND productoservicio = '" . $_POST['productoServicio'][$x] . "' AND fuente = '" . $_POST['drecursos'][$x] . "' AND indicador_producto = '" . $_POST['indicador_producto'][$x] . "' AND codigo_vigenciag = '" . $_POST['dvigenciaGasto'][$x] . "' AND medio_pago = '" . $_POST['medio_pago'][$x] . "' AND seccion_presupuestal = '" . $_POST['dseccion_presupuestal'][$x] . "' AND bpim = '" . $_POST['bpim'][$x] . "'";//echo $sqlrCuentaCont."<br>";
+                                $sqlrCuentaCont = "SELECT cuenta_cred FROM tesoordenpago_cuenta WHERE id_orden = '$_POST[orden]' AND rubro = '" . $_POST['dcuentas'][$x] . "' AND productoservicio = '" . $_POST['productoServicio'][$x] . "' AND fuente = '" . $_POST['drecursos'][$x] . "' AND indicador_producto = '" . $_POST['indicador_producto'][$x] . "' AND codigo_vigenciag = '" . $_POST['dvigenciaGasto'][$x] . "' AND medio_pago = '" . $_POST['medio_pago'][$x] . "' AND seccion_presupuestal = '" . $_POST['dseccion_presupuestal'][$x] . "' AND bpim = '" . $_POST['bpim'][$x] . "'"; //echo $sqlrCuentaCont."<br>";
 
                                 $resCuentaCont = mysqli_query($linkbd, $sqlrCuentaCont);
                                 $rowCuentaCont = mysqli_fetch_row($resCuentaCont);
@@ -1042,7 +1079,7 @@ if(!empty($arrNotificacion)){ echo '<script>alert("Observaciones asociadas al te
             $resEgreso = mysqli_query($linkbd, $sqlrEgreso);
             $rowEgreso = mysqli_fetch_row($resEgreso);
             $_POST['fechaComp'] = $rowEgreso[0];
-            ?>
+        ?>
             <table class="inicio">
                 <tr>
                     <td class="titulos" colspan="6">.: Documento a Reversar</td>
@@ -1163,10 +1200,10 @@ if(!empty($arrNotificacion)){ echo '<script>alert("Observaciones asociadas al te
                     $nreg = $row[0];
                     if ($nreg == 0) {
                         $sqlr6 = "select max(id_egreso) from  tesoegresos ";
-						$res1 = mysqli_query($linkbd_V7, $sqlr6);
-						while ($r = mysqli_fetch_row($res1)) {
-							$_POST['egreso'] = $r[0] + 1;
-						}
+                        $res1 = mysqli_query($linkbd_V7, $sqlr6);
+                        while ($r = mysqli_fetch_row($res1)) {
+                            $_POST['egreso'] = $r[0] + 1;
+                        }
 
                         $sqlr = "insert into tesoegresos (id_egreso,id_orden,fecha,vigencia,valortotal,retenciones,valorpago,concepto,banco,cheque, tercero, cuentabanco,estado,pago,tipo_propa,tipo_mov,user) values ('$_POST[egreso]','$_POST[orden]','$fechaf','$vigegreso','$_POST[valororden]','$_POST[retenciones]', '$_POST[valorpagar]','$_POST[concepto]','$_POST[banco]','$vartipos','$_POST[tercero]','$_POST[cb]','S','$_POST[tipop]','$_POST[codingreso]','201','" . $_SESSION['nickusu'] . "')";
 
@@ -1199,9 +1236,6 @@ if(!empty($arrNotificacion)){ echo '<script>alert("Observaciones asociadas al te
                                                                  mysqli_query($linkbd, $sqlr);
                                                                  $sqlr="UPDATE  pptocuentaspptoinicial SET cxp=cxp-$row2[4] where (vigencia='$vigegreso' or vigenciaf='$vigegreso') and cuenta='$row2[2]' and vigenciaf='$vigegreso'";
                                                                  mysqli_query($linkbd, $sqlr); */
-
-
-
                             }
 
                             //***********crear el contabilidad
@@ -1383,7 +1417,6 @@ if(!empty($arrNotificacion)){ echo '<script>alert("Observaciones asociadas al te
                                                     }
                                                 }
                                             }
-
                                         }
                                         //echo "$valopb $valordes <br>";
                                     }
@@ -1393,12 +1426,11 @@ if(!empty($arrNotificacion)){ echo '<script>alert("Observaciones asociadas al te
                             $sqlrRetencion = "SELECT TB1.*, TB2.codigo FROM tesoordenpago_retenciones AS TB1, tesoretenciones AS TB2 WHERE TB1.id_orden='" . $_POST['orden'] . "' AND TB1.id_retencion = TB2.id AND TB2.terceros != 1";
                             $resRetencion = mysqli_query($linkbd, $sqlrRetencion);
                             while ($rowRetencion = mysqli_fetch_row($resRetencion)) {
-                                $sqlr = "SELECT * FROM tesoretenciones_det,tesoretenciones_det_presu WHERE tesoretenciones_det.codigo=tesoretenciones_det_presu.codigo AND tesoretenciones_det.codigo='" . $rowRetencion[8] . "'";
-                                $sqlr = "";
+                                $sqlr = "SELECT * FROM tesoretenciones, tesoretenciones_det,tesoretenciones_det_presu WHERE tesoretenciones.codigo=tesoretenciones_det.codigo AND tesoretenciones_det.codigo=tesoretenciones_det_presu.codigo AND tesoretenciones_det.codigo='" . $rowRetencion[8] . "'";
                                 $resdes = mysqli_query($linkbd, $sqlr);
                                 $valordescuento = 0;
                                 while ($rowdes = mysqli_fetch_assoc($resdes)) {
-                                    if ($_POST['iva'] > 0 && $rowdes['tercero'] == 1) {
+                                    if ($_POST['iva'] > 0 && $rowdes['terceros'] == 1) {
                                         $valordescuento = round($rowRetencion[3] * ($rowdes['porcentaje'] / 100), 0);
                                     } else {
                                         $valordescuento = round(($rowRetencion[3]) * ($rowdes['porcentaje'] / 100), 0);
@@ -1448,7 +1480,6 @@ if(!empty($arrNotificacion)){ echo '<script>alert("Observaciones asociadas al te
                                             //echo "5 $sqlr </br>";
                                             mysqli_query($linkbd, $sqlr);
                                         }
-
                                     } else {
                                         $sqlri = "Select * from tesoingresos_det where codigo='" . $_POST['codingreso'] . "' and vigencia='$vigegreso'";
                                         $resi = mysqli_query($linkbd, $sqlri);
@@ -1476,7 +1507,6 @@ if(!empty($arrNotificacion)){ echo '<script>alert("Observaciones asociadas al te
                                             }
                                         }
                                     }
-
                                 } else {
                                     if ($totdes > 0) {
                                         $sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia) values ('6 $ideg','" . $_POST['banco'] . "','" . $_POST['tercero'] . "' ,'$cc' , 'Pago Banco " . $_POST['dncuentas'][$x] . "','$_POST[cheque]  $_POST[ntransfe]',0," . round($totdes, 2) . ",'1' ,'" . $_POST['vigenciaop'] . "')";
@@ -1493,7 +1523,6 @@ if(!empty($arrNotificacion)){ echo '<script>alert("Observaciones asociadas al te
                     } else {
                         echo "<script>despliegamodalm('visible','2','No se puede almacenar, ya existe un egreso para esta orden');</script>";
                     }
-
                 }
                 if ($_POST['tipomovimiento'] == '401') {
 
@@ -1527,7 +1556,6 @@ if(!empty($arrNotificacion)){ echo '<script>alert("Observaciones asociadas al te
                         mysqli_query($linkbd, $sqlrDet);
 
                         cargartrazas('conta', 'comprobante_det', 'insert', "$id_comp", '2006', $rowDetSel[12], '', '', $sqlrDet);
-
                     }
 
                     $sqlr = "update tesoegresos set estado='R' where id_egreso = '$_POST[egreso]' and tipo_mov='201' ";
@@ -1563,12 +1591,11 @@ if(!empty($arrNotificacion)){ echo '<script>alert("Observaciones asociadas al te
 
                     echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha reversado el Egreso con Exito <img src='imagenes\confirm.png'></center></td></tr></table><script>funcionmensaje();</script>";
                 }
-
             } else {
                 echo "<script>despliegamodalm('visible','2',' No Tiene los Permisos para Modificar este Documento');</script>";
             }
             //****fin if bloqueo
-        }//************ FIN DE IF  	************
+        } //************ FIN DE IF  	************
         //echo "<br>c: $gddesvalores[0]";
         ?>
         <div id="bgventanamodal2">

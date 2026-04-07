@@ -3,7 +3,7 @@ require_once BASE_URL.'/Librerias/core/Helpers.php';
 class Conexion{
 	private $conect;
 
-	public function __construct($base,$user){
+	public function __construct($base="",$user=""){
         $arrData = baseDatos();
         $strBase = $base=="" ? $arrData['base'] : $base;
         $strUserName = $base=="" ? $arrData['user'] : $user;

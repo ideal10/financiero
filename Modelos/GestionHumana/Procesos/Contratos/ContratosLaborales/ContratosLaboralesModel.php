@@ -326,7 +326,7 @@
             $this->strJornada = $strJornada;
             $this->strContrato = $strContrato;
             $this->intAutomatico = $intAutomatico;
-            $sql = "SELECT * FROM hum_contratos WHERE tercero = '$this->strTercero'";
+            $sql = "SELECT * FROM hum_contratos WHERE tercero = '$this->strTercero' AND cargo_id = $this->intCargoId";
             $request = $this->select($sql);
             $return ="";
             if(empty($request)){

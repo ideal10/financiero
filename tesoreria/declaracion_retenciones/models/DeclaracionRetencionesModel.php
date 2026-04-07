@@ -72,7 +72,7 @@
             tesosinrecaudos.concepto
             FROM tesosinreciboscaja_det,tesosinreciboscaja,tesosinrecaudos
             WHERE tesosinreciboscaja.estado='S'
-            AND tesosinreciboscaja.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
+            AND tesosinrecaudos.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
             AND tesosinreciboscaja_det.ingreso='$data[codigo]'
             AND tesosinreciboscaja_det.id_recibos=tesosinreciboscaja.id_recibos
             AND tesosinreciboscaja.id_recaudo=tesosinrecaudos.id_recaudo

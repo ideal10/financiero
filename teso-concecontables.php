@@ -21,11 +21,11 @@ date_default_timezone_set("America/Bogota");
     <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1" />
     <meta name="viewport" content="user-scalable=no">
     <title>:: IDEAL 10 - Parametrización</title>
-    <link href="favicon.ico" rel="shortcut icon"/>
+    <link href="favicon.ico" rel="shortcut icon" />
     <link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
-    <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
-    <script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
-    <script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
+    <link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
+    <script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
+    <script type="text/javascript" src="css/calendario.js?<?php echo filemtime('css/calendario.js'); ?>"></script>
     <script>
         //************* ver reporte ************
         //***************************************
@@ -47,13 +47,13 @@ date_default_timezone_set("America/Bogota");
                     document.form2.oculto.value = 2;
                     document.form2.submit();
                 }
-            }
-            else {
+            } else {
                 alert('Faltan datos para completar el registro');
                 document.form2.fecha.focus();
                 document.form2.fecha.select();
             }
         }
+
         function clasifica(formulario) {
             //document.form2.action="presu-recursos.php";
             document.form2.submit();
@@ -62,11 +62,13 @@ date_default_timezone_set("America/Bogota");
 </head>
 
 <body>
-    <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+
     <span id="todastablas2"></span>
     <table>
         <tr>
-            <script>barra_imagenes("para");</script><?php cuadro_titulos(); ?>
+            <script>
+                barra_imagenes("para");
+            </script><?php cuadro_titulos(); ?>
         </tr>
         <tr><?php menu_desplegable("para"); ?></tr>
     </table>

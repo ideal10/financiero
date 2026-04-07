@@ -181,33 +181,35 @@
                     //El mínimo uvt para aplicar retenciones es de 95, sin embargo se quita la condición para que digiten manualmente
         
                     $totalRetenido = round($baseGravable*$porcentajeFijo);
-                    sort($arrVariables);
-                    array_push($arrRetenciones,
-                        array(
-                            "id"=>$arrNovDet[0]['contrato_id'],
-                            "nombre"=>$arrNovDet[0]['nombre_tercero'],
-                            "documento"=>$arrNovDet[0]['documento'],
-                            "devengado"=>$constitutivos,
-                            "factor"=>$totalFactor,
-                            "salud"=>$arrTotales['total_salud_empleado'],
-                            "pension"=>$arrTotales['total_pension_empleado'],
-                            "fsp"=>$arrTotales['total_fondo'],
-                            "uvt"=>$totalUvt,
-                            "total_no_constitutivo"=>$noConstitutivos,
-                            "total_ingreso_neto"=>$subtotal,
-                            "deducciones"=>$deducciones,
-                            "total_neto"=>$total,
-                            "renta_exenta"=>round($rentaExenta),
-                            "limite"=>round($minimo),
-                            "base_retencion"=>round($baseGravable),
-                            "total_retenido"=>round($totalRetenido),
-                            "retencion"=>round($totalRetenido),
-                            "porcentaje"=>round($porcentajeFijo*100,2),
-                            "variables"=>$arrVariables,
-                            "dependiente"=>$dependiente,
-                            "mes"=>$strMes
-                        )
-                    );
+                    if($totalRetenido >= 0){
+                        sort($arrVariables);
+                        array_push($arrRetenciones,
+                            array(
+                                "id"=>$arrNovDet[0]['contrato_id'],
+                                "nombre"=>$arrNovDet[0]['nombre_tercero'],
+                                "documento"=>$arrNovDet[0]['documento'],
+                                "devengado"=>$constitutivos,
+                                "factor"=>$totalFactor,
+                                "salud"=>$arrTotales['total_salud_empleado'],
+                                "pension"=>$arrTotales['total_pension_empleado'],
+                                "fsp"=>$arrTotales['total_fondo'],
+                                "uvt"=>$totalUvt,
+                                "total_no_constitutivo"=>$noConstitutivos,
+                                "total_ingreso_neto"=>$subtotal,
+                                "deducciones"=>$deducciones,
+                                "total_neto"=>$total,
+                                "renta_exenta"=>round($rentaExenta),
+                                "limite"=>round($minimo),
+                                "base_retencion"=>round($baseGravable),
+                                "total_retenido"=>round($totalRetenido),
+                                "retencion"=>round($totalRetenido),
+                                "porcentaje"=>round($porcentajeFijo*100,2),
+                                "variables"=>$arrVariables,
+                                "dependiente"=>$dependiente,
+                                "mes"=>$strMes
+                            )
+                        );
+                    }
                 }
             }
             return $arrRetenciones;

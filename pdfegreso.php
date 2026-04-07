@@ -115,7 +115,8 @@
 			$this->Cell(25, 8, 'Hecho por: '.$useri, 0, false, 'C', 0, '', 0, false, 'T', 'M');
 			$this->Cell(100, 8, 'Impreso por: '.$user, 0, false, 'C', 0, '', 0, false, 'T', 'M');
 			$this->Cell(30, 8, 'IP: '.$ip, 0, false, 'C', 0, '', 0, false, 'T', 'M');
-			$this->Cell(102, 8, 'Fecha: '.$fecha, 0, false, 'C', 0, '', 0, false, 'T', 'M');
+			//$this->Cell(102, 8, 'Fecha: '.$fecha, 0, false, 'C', 0, '', 0, false, 'T', 'M');
+			$this->Cell(102, 8, ' ', 0, false, 'C', 0, '', 0, false, 'T', 'M');
 			$this->Cell(5, 8, 'IDEAL.10 S.A.S    Pagina '.$this->getAliasNumPage().'/'.$this->getAliasNbPages(), 0, false, 'C', 0, '', 0, false, 'T', 'M');
 		}
 	}
@@ -327,6 +328,14 @@
 				$v=$pdf->gety();
 			}
 			if(isset($_POST['ppto'][$x+1])){
+                /* if($_POST['ppto'][$x] == 'MARULANDA LOPEZ ESNEIDER FABIAN'){
+                
+                    $pdf->Image('imagenes/Firma_Fabian.png', 50, $v-10, 80, 12, 'PNG');
+                }
+                if($_POST['ppto'][$x + 1] == 'YIMY RONEY HEREDIA ACHAGUA'){
+                    $pdf->Image('imagenes/firma_yimy.png', 180, $v - 10, 60, 20, 'PNG');
+                } */
+
 				$pdf->Line(40,$v,130,$v);
 				$pdf->Line(170,$v,260,$v);
 				$v2=$pdf->gety();

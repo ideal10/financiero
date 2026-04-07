@@ -23,7 +23,8 @@
 			$this->intTipoComp = 4;
 		}
 
-		public function selectNominaDetalle(int $strLiquidacion){
+		public function selectNominaDetalle(int $strLiquidacion,$tipo="",$tercero=""){
+			$tercero = $tipo == 1 ? " AND det.cedulanit = '$tercero'" : "";
 			$this->strLiquidacion = $strLiquidacion;
 			$sql = "SELECT det.id_nom,
 					det.cedulanit as documento,
@@ -74,7 +75,7 @@
 					FROM humnomina_det det
 					LEFT JOIN ccpethumvariables vap ON det.tipopago = vap.codigo
 					LEFT JOIN terceros t ON det.cedulanit = t.cedulanit
-					WHERE det.id_nom = $this->strLiquidacion";
+					WHERE det.id_nom = $this->strLiquidacion $tercero";
 			$request = $this->select_all($sql);
 			$total = count($request);
 			if($total){
@@ -103,7 +104,10 @@
 
 		public function selectNominaDescuentos(int $strLiquidacion){
 			$this->strLiquidacion = $strLiquidacion;
-			$sql = "SELECT * FROM humnomina_det_desc WHERE id_nom = $this->strLiquidacion";
+			$sql = "SELECT cab.* ,des.modo_pago
+			FROM humnomina_det_desc cab
+			LEFT JOIN humretenempleados des ON des.id = cab.id_descuento
+			WHERE id_nom = $this->strLiquidacion";
 			$request = $this->select_all($sql);
 			return $request;
 		}
@@ -125,9 +129,12 @@
 			$arrLiquidacion = $this->arrData['liquidacion'];
 			$arrTercero = $this->arrData['tercero'];
 			$rp = $arrLiquidacion['detalle_rp'][0]['rp'];
-			$sql = "INSERT INTO humnomina_aprobado (id_nom,fecha,estado,tipo_mov,id_cdp,tercero,vigencia,id_solicitud,descripcion,id_rp)
-			VALUES (?,?,?,?,?,?,?,?,?,?)";
+			$id = $this->selectLastNomina();
+
+			$sql = "INSERT INTO humnomina_aprobado (id_aprob,id_nom,fecha,estado,tipo_mov,id_cdp,tercero,vigencia,id_solicitud,descripcion,id_rp)
+			VALUES (?,?,?,?,?,?,?,?,?,?,?)";
 			$values = [
+				$id,
 				$arrLiquidacion['nomina'],
 				$this->strFecha,
 				"S",
@@ -142,11 +149,11 @@
 			$this->update("UPDATE humnomina SET estado =? WHERE id_nom = '{$arrLiquidacion['nomina']}'",['P']);
 			$request = $this->insert($sql,$values);
 
-			$descripcion = "CAUSACION ".$arrLiquidacion['nomina']." MES $this->strMes";
-			$this->insertComprobanteCab($arrLiquidacion['nomina'],$descripcion,4);
+			$descripcion = "CAUSACION ".$request." MES $this->strMes";
+			$this->insertComprobanteCab($request,$descripcion,4);
 			$detalle = $this->selectNominaDetalle($arrLiquidacion['nomina']);
 			$detalle = $this->orderData($detalle,$this->strMes);
-			$this->insertComprobanteDet($arrLiquidacion['nomina'],$detalle);
+			$this->insertComprobanteDet($request,$detalle);
 
 			return $request;
 		}
@@ -154,7 +161,6 @@
 		private function insertEmpleados(){
 			$arrLiquidacion = $this->arrData['liquidacion'];
 			$arrRps = $arrLiquidacion['detalle_rp'];
-			$arrTercero = $this->arrData['tercero'];
 			$detalle = $this->selectNominaDetalle($arrLiquidacion['nomina']);
 			$detalle = $this->orderData($detalle,$this->strMes);
 			$terceros = array_unique(array_column($detalle,'tercero'));
@@ -192,7 +198,6 @@
 		public function insertData(array $data){
 			$this->arrData = $data;
 			$arrLiquidacion = $this->arrData['liquidacion'];
-			$arrTercero = $this->arrData['tercero'];
 			$strFecha = strClean($this->arrData['fecha']);
 			$intMes = intval($arrLiquidacion['mes']);
 			$intMes = $intMes < 10 ? "0".$intMes : $intMes;
@@ -263,13 +268,15 @@
 				}
 				//Descuentos
 				if(isset($det['tipo_descuento'])){
-
+					
 					if($det['tipo_descuento']=="DE"){
-						$debito = array_values(array_filter(
-							getConceptoDet($det['cod_pago'],2,$det['tipo'],$det['centro_costo'])
-						,function($e){
-							return $e['credito'] == "S";
-						}))[0];
+						$debito = HelperContabilidad::getCuentaContable([
+							"concepto"=>$det['cod_pago'],
+							"tipo"=>$det['tipo'],
+							"centro_costo"=>$det['centro_costo'],
+							"modulo"=>2
+						]);
+
 						$debito['debito'] = "S";
 						$debito['credito'] ="N";
 						$arrConcepto[0] = $debito;
@@ -330,6 +337,7 @@
 		private function selectLastNomina(){
 			$nomina = $this->select("SELECT id_nom as id FROM humnomina ORDER BY id_nom DESC")['id'];
 			$aprobado = $this->select("SELECT id_aprob as id FROM humnomina_aprobado ORDER BY id_aprob DESC")['id'];
+
 			$id = max($nomina,$aprobado)+1;
 			return $id;
 		}
@@ -337,7 +345,7 @@
 		public function updateStatus(int $intConsecutivo, int $strLiquidacion){
 			$this->intConsecutivo = $intConsecutivo;
 			$this->strLiquidacion = $strLiquidacion;
-			$sql = "SELECT * FROM tesoegresosnomina WHERE id_orden = $this->strLiquidacion AND estado = 'S'";
+			$sql = "SELECT * FROM tesoegresosnomina WHERE id_orden = $this->intConsecutivo AND estado = 'S'";
 			$request = $this->select($sql);
 			$return = "";
 			if(empty($request)){
@@ -377,6 +385,7 @@
 			cab.id_rp as rp,
 			cab.id_solicitud as solicitud,
 			hum.descripcion,
+			hum.mes,
 			cab.fecha,
 			DATE_FORMAT(cab.fecha,'%d/%m/%Y') as fecha_formato,
 			cab.vigencia,
@@ -392,18 +401,23 @@
 			WHERE cab.id_aprob = $this->intConsecutivo AND cab.tipo_mov = '201'";
 			$request = $this->select($sql);
 			if(!empty($request)){
-				$id = $request['tipo'] == 1 ? $request['id'] :$request['nomina'];
-				$sql = "SELECT detalle as nombre, sum(valdebito) as debito,cuenta 
-				FROM comprobante_det 
-				WHERE numerotipo = $id AND tipo_comp = $this->intTipoComp  AND valcredito = 0
-				GROUP BY cuenta";
-				$arrDebito = $this->select_all($sql);
+				$tercero = $request['tipo'] == 1 ? " AND det.cedulanit = '$request[codigo]'" : "";
+				$sql = "SELECT SUM(det.netopagar) as total
+					FROM humnomina_det det
+					WHERE det.id_nom = $request[nomina] $tercero";
+				$netoPago = $this->select($sql)['total'];
+				$request['neto_pago'] = $netoPago;
 
-				$sql = "SELECT detalle as nombre, sum(valcredito) as credito,cuenta 
-				FROM comprobante_det 
-				WHERE numerotipo = $id AND tipo_comp = $this->intTipoComp  AND valdebito = 0
-				GROUP BY cuenta";
-				$arrCredito = $this->select_all($sql);
+				$id = $request['tipo'] == 1 ? $request['id'] :$request['nomina'];
+				$sql = "SELECT cta.nombre, 
+				sum(det.valdebito) as debito,
+				sum(det.valcredito) as credito,
+				det.cuenta 
+				FROM comprobante_det det
+				INNER JOIN cuentasnicsp cta ON det.cuenta = cta.cuenta
+				WHERE det.numerotipo = $id AND det.tipo_comp = $this->intTipoComp
+				GROUP BY det.cuenta,det.detalle";
+				$contabilidad = $this->select_all($sql);
 
 				$sql = "SELECT codigo_vigenciag as vigencia_gasto,
 				cuenta,
@@ -419,8 +433,10 @@
 				$presupuesto = $this->select_all($sql);
 				$totalPresupuesto = 0;
 				foreach ($presupuesto as &$ptto) {
+					$indicador ="";
 					if($ptto['bpim'] != ""){
 						$ptto['subprograma'] = HelperPresupuesto::getSubprograma(substr($ptto['indicador'],0,4))['partes'];
+						$ptto['indicador_codigo'] = $ptto['indicador'];
 						$ptto['indicador'] = HelperPresupuesto::getIndicador($ptto['indicador'])['partes'];
 						$parametrosRubro = HelperPresupuesto::getParametroRubro('inversion');
 					}else{
@@ -428,24 +444,54 @@
 					}
 					$rubro = HelperPresupuesto::getRubro($parametrosRubro,$ptto);
 					$ptto['rubro'] = $rubro;
+					$ptto['indicador'] = $ptto['indicador_codigo'];
 					$ptto['nombre'] = HelperPresupuesto::getNombreRubro($ptto);
 					$totalPresupuesto+=$ptto['valor'];
 				}
 
 				$debito = 0;
 				$credito = 0;
-				$contabilidad = [];
-				foreach ($arrDebito as $cont) {
-					$cont['credito'] = 0;
-					$debito+=$cont['debito'];
-					$contabilidad[] = $cont;
+
+				$cuentas = [];
+				foreach ($contabilidad as $cuenta) {
+					if(!empty($cuentas)){
+						$flag = true;
+						$total = count($cuentas);
+						for ($i=0; $i < $total; $i++) { 
+							$e = $cuentas[$i];
+							if($e['cuenta'] == $cuenta['cuenta']){
+								$e['debito']+=$cuenta['debito'];
+								$e['credito']+=$cuenta['credito'];
+								$cuentas[$i] = $e;
+								$flag = false;
+								break;
+							}
+						}
+
+						if($flag){
+							array_push($cuentas,$cuenta);
+						}
+					}else{
+						array_push($cuentas,$cuenta);
+					}
 				}
-				foreach ($arrCredito as $cont) {
-					$cont['debito'] = 0;
-					$credito+=$cont['credito'];
-					$contabilidad[] = $cont;
+
+				foreach ($cuentas as &$cont) {
+					$saldoCuenta = round($cont["debito"],2) - round($cont["credito"], 2);
+					if($saldoCuenta < 0){
+						$valDebito = 0;
+						$valCredito = abs($saldoCuenta);
+					}else{
+						$valDebito = abs($saldoCuenta);
+						$valCredito = 0;
+					}
+					$cont['debito'] = $valDebito;
+					$cont['credito'] = $valCredito;
+					$debito += $valDebito;
+					$credito += $valCredito;
 				}
-				$request['contabilidad'] = $contabilidad;
+
+				$request['contabilidad'] = $cuentas;
 				$request['presupuesto'] = $presupuesto;
 				$request['total_debito'] = $debito;
 				$request['total_credito'] = $credito;
@@ -492,7 +538,7 @@
 			$total = count($request);
 			if($total > 0){
 				for ($i=0; $i < $total ; $i++) {
-					$sqlComp = "SELECT * FROM tesoegresosnomina WHERE id_orden = {$request[$i]['nomina']} AND estado = 'S'";
+					$sqlComp = "SELECT * FROM tesoegresosnomina WHERE id_orden = {$request[$i]['id']} AND estado = 'S'";
 					$comp = $this->select($sqlComp);
 					$request[$i]['comprobante'] = empty($comp) ? 0 : 1;
 				}
@@ -535,12 +581,19 @@
 			return $request;
 		}
 
-		public function selectCuentaDescuento($codigo){
-			$sql = "SELECT DISTINCT T1.nombre,T1.beneficiario,T2.cuenta
-				FROM humvariablesretenciones AS T1
-				INNER JOIN humvariablesretenciones_det AS T2 ON T1.codigo = T2.codigo
-				WHERE T1.codigo = '$codigo' AND T2.credito = 'S' ORDER BY T2.fechainicial LIMIT 1";
-			return $this->select($sql);
+		public function selectCuentaDescuento($codigo,$medio="CSF"){
+			if($medio =="CSF"){
+				$sql = "SELECT DISTINCT T1.nombre,T1.beneficiario,T2.cuenta
+					FROM humvariablesretenciones AS T1
+					INNER JOIN humvariablesretenciones_det AS T2 ON T1.codigo = T2.codigo
+					WHERE T1.codigo = '$codigo' AND T2.credito = 'S' ORDER BY T2.fechainicial LIMIT 1";
+				$request = $this->select($sql);
+			}else{
+				$sql = "SELECT nombre,cuentacontable as cuenta FROM tesomediodepagossf WHERE id = '$codigo'";
+				$request = $this->select($sql);
+				$request['beneficiario'] = configBasica()['nit'];
+			}
+			return $request;
 		}
 
 		public function selectCuentaRetencion($codigo){
@@ -627,40 +680,9 @@
 						array_push($arrCuentas,$data);
 						if(isset($det['descuentos'])){$arrCuentas = $this->setDescuentos($arrCuentas,$det['descuentos'],$data,$strMes,$arrConfigBasica);}
 					}
-					//Transporte
-					if($det['total'] > 0 && $det['tipo_pago'] == "05"){
-						$tipo = ($det['ptto_para'] =="IN" ? $arrTransporte['inversion'] : $det['ptto_para'] =="F") ? $arrTransporte['funcionamiento'] : $arrTransporte['gastoscomerc'];
-						$data = [
-							"centro_costo"=>$det['centro_costo'],
-							"documento"=>$det['documento'],
-							"total"=>$det['total'],
-							"tipo"=>$det['ptto_salario'],
-							"cod_pago"=>$tipo,
-							"detalle"=>$det['nombre_variable']." mes de ".$strMes,
-							"sector"=>$det['sector'],
-							"tercero"=>$det['documento'],
-						];
-						array_push($arrCuentas, $data);
-						if(isset($det['descuentos'])){$arrCuentas = $this->setDescuentos($arrCuentas,$det['descuentos'],$data,$strMes,$arrConfigBasica);}
-					}
-					//Alimentación
-					if($det['total'] > 0 && $det['tipo_pago'] == "04"){
-						$tipo = ($det['ptto_para'] =="IN" ? $arrAlimento['inversion'] : $det['ptto_para'] =="F") ? $arrAlimento['funcionamiento'] : $arrAlimento['gastoscomerc'];
-						$data = [
-							"centro_costo"=>$det['centro_costo'],
-							"documento"=>$det['documento'],
-							"total"=>$det['total'],
-							"tipo"=>$det['ptto_salario'],
-							"cod_pago"=>$tipo,
-							"detalle"=>$det['nombre_variable']." mes de ".$strMes,
-							"sector"=>$det['sector'],
-							"tercero"=>$det['documento'],
-						];
-						array_push($arrCuentas, $data);
-						if(isset($det['descuentos'])){$arrCuentas = $this->setDescuentos($arrCuentas,$det['descuentos'],$data,$strMes,$arrConfigBasica);}
-					}
+
 					//Otros pagos
-					if($det['total'] > 0 && $det['tipo_pago'] != "01" && $det['tipo_pago'] != "04" && $det['tipo_pago'] != "05"){
+					if($det['total'] > 0 && $det['tipo_pago'] != "01"){
 						$resultado = 0;
 						if(!empty($arrProvisiones)){
 							$arrPagos = array_filter($detalle,function($e) use($det){return $e['documento'] == $det['documento'];});
@@ -873,7 +895,7 @@
 				$cuenta="";
 				$tipoRetencion = $desc['tipo_retencion'];
 				if($desc['tipo_descuento'] =="DE"){
-					$arrCuenta = $this->selectCuentaDescuento($desc['tipo_retencion']);
+					$arrCuenta = $this->selectCuentaDescuento($desc['tipo_retencion'],$desc['modo_pago']);
 					$cuenta = $arrCuenta['cuenta'];
 					$documento = $arrCuenta['beneficiario'];
 				}else{

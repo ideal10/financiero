@@ -64,12 +64,7 @@
 			$this->SetFont('times','B',10);
 			$this->ln(12);
 			//**********************************************************
-            if($_POST["estado"]=="N"){
-                $img_file = "assets/img/reversado.png";
-                $this->SetAlpha(0.35);
-                $this->Image($img_file, 0, 20, 250, 280, '', '', '', false, 300, '', false, false, 300);
-                $this->SetAlpha(1);
-            }
+            
 		}
 		public function Footer()
 		{
@@ -211,6 +206,20 @@
             $this->Cell(30, 10, ' ', 0, false, 'C', 0, '', 0, false, 'T', 'M');
 			$this->Cell(30, 10, 'IDEAL.10 S.A.S', 0, false, 'C', 0, '', 0, false, 'T', 'M');
             $this->Cell(20, 10, 'Pagina '.$this->getAliasNumPage().'/'.$this->getAliasNbPages(), 0, false, 'C', 0, '', 0, false, 'T', 'M');
+
+            if($_POST["estado"]=="N"){
+                $img_file = "assets/img/anulado.png";
+                $this->SetAlpha(0.35);
+                $this->Image($img_file, 0, 20, 250, 280, '', '', '', false, 300, '', false, false, 300);
+                $this->SetAlpha(1);
+            }
+
+            if($_POST["estado"]=="R"){
+                $img_file = "assets/img/reversado.png";
+                $this->SetAlpha(0.35);
+                $this->Image($img_file, 0, 20, 250, 280, '', '', '', false, 300, '', false, false, 300);
+                $this->SetAlpha(1);
+            }
 		}
 	}
 
@@ -691,7 +700,9 @@
     $rowr=mysqli_fetch_assoc($resultr);
     $formato_rubro=$rowr["formato_rubro"];
 
+    $rubroAcumulado = [];
     foreach ($data as $key => $d) {
+        $rubroActual = [];
         if ($d["codIndicador"] == "") {
             $armadoNumero = "$d[cuenta]-$d[codFuente]";
             $nombreCcpet = $nombres[$d['cuenta']];
@@ -728,13 +739,51 @@
             }
         }
 
-        $pdf->MultiCell(65,12,$armadoNumero,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        array_push($rubroActual, $armadoNumero);
+        array_push($rubroActual, $nombreRubro);
+        array_push($rubroActual, $d["valor"]);
+
+        array_push($rubroAcumulado, $rubroActual);   
+
+        /* $pdf->MultiCell(65,12,$armadoNumero,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(100,12,$nombreRubro,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(25,12,"$".number_format($d["valor"], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
 
         $getY = $pdf->getY();
         if ($getY > 190) {
+            $pdf->AddPage();
+        } */
+    }
+
+    $resultado = [];
+
+    foreach ($rubroAcumulado as $item) {
+        $codigo      = $item[0];
+        $descripcion = $item[1];
+        $valor       = (double)$item[2];
+
+        if (!isset($resultado[$codigo])) {
+            $resultado[$codigo] = [
+                'descripcion' => $descripcion,
+                'total'       => 0
+            ];
+        }
+
+        $resultado[$codigo]['total'] += $valor;
+    }
+
+    foreach ($resultado as $codigo => $valor) {
+        $armadoNumero = $codigo;
+        $nombreRubro = $valor['descripcion'];
+        $valorTotalRubro = $valor['total'];
+
+        $pdf->MultiCell(65,10,$armadoNumero,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(100,10,$nombreRubro,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(25,10,"$".number_format($valorTotalRubro, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->ln();
+        $getY = $pdf->getY();
+        if ($getY > 240) {
             $pdf->AddPage();
         }
     }

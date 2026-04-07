@@ -21,15 +21,18 @@ ini_set('max_execution_time', 7200);
     <meta name="viewport" content="user-scalable=no">
     <title>:: IDEAL 10 - Contabilidad</title>
     <link href="favicon.ico" rel="shortcut icon" />
-    <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
-    <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
+    <link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
+    <link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/css4.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
-    <link href="css/style.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
-    <script type="text/javascript" src="css/calendario.js"></script>
-    <script type="text/javascript" src="css/programas.js"></script>
+    <link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
+    <script type="text/javascript" src="css/calendario.js?<?php echo filemtime('css/calendario.js'); ?>"></script>
+    <script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
     <script>
         //************* ver reporte ************
-        $(window).load(function () { $('#cargando').hide(); });
+        $(window).load(function() {
+            $('#cargando').hide();
+        });
+
         function buscarconciliar() {
             if (document.getElementById('cuenta').value != "-1") {
                 var validacion01 = document.getElementById('fc_1198971545').value;
@@ -37,19 +40,31 @@ ini_set('max_execution_time', 7200);
                 if ((validacion01.trim() != '') && (validacion02.trim() != '')) {
                     var fechaInicial = validacion01;
                     var fechaFinal = validacion02;
-                    if (validate_fechaMayorQue(fechaInicial, fechaFinal)) { document.form2.bconc.value = 1; document.form2.submit(); }
-                    else { despliegamodalm('visible', '2', "La fecha final NO es superior a la fecha inicial"); }
+                    if (validate_fechaMayorQue(fechaInicial, fechaFinal)) {
+                        document.form2.bconc.value = 1;
+                        document.form2.submit();
+                    } else {
+                        despliegamodalm('visible', '2', "La fecha final NO es superior a la fecha inicial");
+                    }
+                } else {
+                    despliegamodalm('visible', '2', "Falta ingresar una fecha de inicio y una fecha final")
                 }
-                else { despliegamodalm('visible', '2', "Falta ingresar una fecha de inicio y una fecha final") }
+            } else {
+                despliegamodalm('visible', '2', "Falta seleccionar una cuenta")
             }
-            else { despliegamodalm('visible', '2', "Falta seleccionar una cuenta") }
 
         }
+
         function checktodos() {
             cali = document.getElementsByName('conciliados[]');
             for (var i = 0; i < cali.length; i++) {
-                if (document.getElementById("todos").checked == true) { cali.item(i).checked = true; document.getElementById("todos").value = 1; }
-                else { cali.item(i).checked = false; document.getElementById("todos").value = 0; }
+                if (document.getElementById("todos").checked == true) {
+                    cali.item(i).checked = true;
+                    document.getElementById("todos").value = 1;
+                } else {
+                    cali.item(i).checked = false;
+                    document.getElementById("todos").value = 0;
+                }
             }
             sumarconc();
         }
@@ -76,14 +91,12 @@ ini_set('max_execution_time', 7200);
                 if (con == 0) {
                     //vtabla.style.backgroundColor="#3399bb";
                     //alert('MO');
-                }
-                else {
+                } else {
                     var menalert = "Ya esta conciliado en la fecha " + fechaconv;
                     despliegamodalm('visible', '2', menalert)
                     vvigencias.item(posicion).checked = false;
                 }
-            }
-            else {
+            } else {
                 //alert('MB');
                 e = vvigencias.item(posicion).value;
                 //vtabla.style.backgroundColor='#ffffff';
@@ -106,8 +119,7 @@ ini_set('max_execution_time', 7200);
                 if (vvigencias.item(x).checked) {
                     sumacd = sumacd + parseFloat(vdebitos.item(x).value);
                     sumacc = sumacc + parseFloat(vcreditos.item(x).value);
-                }
-                else {
+                } else {
                     sumancd = sumancd + parseFloat(vdebitos.item(x).value);
                     sumancc = sumancc + parseFloat(vcreditos.item(x).value);
                 }
@@ -122,6 +134,7 @@ ini_set('max_execution_time', 7200);
             document.form2.extracto.value = Math.round((saldofinal + sumancc - sumancd));
             document.form2.difextracto.value = document.form2.extractofis.value - document.form2.extracto.value;
         }
+
         function pdf() {
             document.form2.action = "pdfconciliacion.php";
             document.form2.target = "_BLANK";
@@ -129,6 +142,7 @@ ini_set('max_execution_time', 7200);
             document.form2.action = "";
             document.form2.target = "";
         }
+
         function validar() {
             document.form2.bconc.value = 1;
             document.form2.action = "cont-conciliacionant.php";
@@ -139,31 +153,46 @@ ini_set('max_execution_time', 7200);
             if (document.getElementById('cuenta').value != "-1") {
                 var validacion01 = document.getElementById('fc_1198971545').value;
                 var validacion02 = document.getElementById('fc_1198971546').value;
-                if ((validacion01.trim() != '') && (validacion02.trim() != '')) { despliegamodalm('visible', '4', 'Esta Seguro de Guardar', '1'); }
-                else { despliegamodalm('visible', '2', "Falta ingresar una fecha de inicio y una fecha final") }
+                if ((validacion01.trim() != '') && (validacion02.trim() != '')) {
+                    despliegamodalm('visible', '4', 'Esta Seguro de Guardar', '1');
+                } else {
+                    despliegamodalm('visible', '2', "Falta ingresar una fecha de inicio y una fecha final")
+                }
+            } else {
+                despliegamodalm('visible', '2', "Falta seleccionar una cuenta")
             }
-            else { despliegamodalm('visible', '2', "Falta seleccionar una cuenta") }
         }
+
         function despliegamodalm(_valor, _tip, mensa, pregunta) {
             document.getElementById("bgventanamodalm").style.visibility = _valor;
-            if (_valor == "hidden") { document.getElementById('ventanam').src = ""; }
-            else {
+            if (_valor == "hidden") {
+                document.getElementById('ventanam').src = "";
+            } else {
                 switch (_tip) {
                     case "1":
-                        document.getElementById('ventanam').src = "ventana-mensaje1.php?titulos=" + mensa; break;
+                        document.getElementById('ventanam').src = "ventana-mensaje1.php?titulos=" + mensa;
+                        break;
                     case "2":
-                        document.getElementById('ventanam').src = "ventana-mensaje3.php?titulos=" + mensa; break;
+                        document.getElementById('ventanam').src = "ventana-mensaje3.php?titulos=" + mensa;
+                        break;
                     case "3":
-                        document.getElementById('ventanam').src = "ventana-mensaje2.php?titulos=" + mensa; break;
+                        document.getElementById('ventanam').src = "ventana-mensaje2.php?titulos=" + mensa;
+                        break;
                     case "4":
-                        document.getElementById('ventanam').src = "ventana-consulta1.php?titulos=" + mensa + "&idresp=" + pregunta; break;
+                        document.getElementById('ventanam').src = "ventana-consulta1.php?titulos=" + mensa + "&idresp=" + pregunta;
+                        break;
                 }
             }
         }
-        function funcionmensaje() { }
+
+        function funcionmensaje() {}
+
         function respuestaconsulta(pregunta) {
             switch (pregunta) {
-                case "1": document.form2.oculto.value = "2"; document.form2.submit(); break;
+                case "1":
+                    document.form2.oculto.value = "2";
+                    document.form2.submit();
+                    break;
 
             }
         }
@@ -173,7 +202,9 @@ ini_set('max_execution_time', 7200);
 <body>
     <table>
         <tr>
-            <script>barra_imagenes("cont");</script>
+            <script>
+                barra_imagenes("cont");
+            </script>
             <?php cuadro_titulos(); ?>
         </tr>
         <tr>
@@ -317,7 +348,7 @@ ini_set('max_execution_time', 7200);
                 $res = mysqli_query($linkbd, $sqlr);
                 $row = mysqli_fetch_row($res);
                 //$compinicial=$row[1];
-            }  	//quitar comentario si desea saldo inicial
+            }      //quitar comentario si desea saldo inicial
             //*****buscar periodo anterior al de consulta ******
             //$sqlr="select distinct comprobante_det.cuenta,(sum(comprobante_det.valdebito)-sum(comprobante_det.valcredito)) as saldof from comprobante_cab,comprobante_det where comprobante_det.cuenta='$_POST[cuenta]' and  comprobante_cab.fecha between '$fechafa' and '$fechafa2' and comprobante_det.id_comp=CONCAT(comprobante_cab.tipo_comp,' ',comprobante_cab.numerotipo) and  comprobante_det.vigencia='".$_SESSION[vigencia]."' and comprobante_cab.estado='1' and comprobante_cab.tipo_comp<>'7' group by comprobante_det.cuenta order by comprobante_cab.tipo_comp, comprobante_cab.numerotipo,comprobante_det.id_det";
             //***** CONSULTA ANTERIOR A LA ACTUALIZACIONES SISTEMA VIGENCIA
@@ -507,7 +538,6 @@ ini_set('max_execution_time', 7200);
                     }
                 }
             }
-
         }
         ?>
         <div class="subpantallac5" style="height:55.8%; width:99.6%; overflow-x:hidden;">

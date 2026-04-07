@@ -7,73 +7,94 @@
         }
 
         public function insertDatos(array $data){
-            $consecutivo = getConsecutivoVigencia("ccpetacuerdos","consecutivo");
+            $vigencia = getVigenciaActual();
             $this->arrData = $data;
-            $sql = "INSERT INTO ccpetacuerdos (consecutivo, numero_acuerdo, fecha, vigencia, valoradicion, 
-            valorreduccion, valortraslado, valorinicial, estado, tipo, tipo_acto_adm,archivo) 
-            VALUES (?,?,?,?,?,?,?,?,?,?,?,?)";
-            $this->insert($sql,[
-                $consecutivo,
-                $this->arrData['numero'],
-                $this->arrData['fecha'],
-                getVigenciaActual(),
-                $this->arrData['tipo_acuerdo'] == "I" ? 0 : $this->arrData['adicion'],
-                $this->arrData['tipo_acuerdo'] == "I" ? 0 : $this->arrData['reduccion'],
-                $this->arrData['tipo_acuerdo'] == "I" ? 0 : $this->arrData['traslado'],
-                $this->arrData['tipo_acuerdo'] == "M" ? 0 : $this->arrData['inicial'] ,
-                "S",
-                $this->arrData['tipo_acuerdo'],
-                $this->arrData['tipo_acto'],
-                $this->arrData['archivo'],
-            ]);
+            $sql = "SELECT * FROM ccpetacuerdos 
+            WHERE consecutivo = '{$this->arrData['numero']}' AND tipo_acto_adm = '{$this->arrData['tipo_acto']}' 
+            AND vigencia = '$vigencia' AND estado != 'N'";
 
-            return $consecutivo;
+            $request = $this->select($sql);
+            $return = "";
+            if(empty($request)){
+                $sql = "INSERT INTO ccpetacuerdos (consecutivo, numero_acuerdo, fecha, vigencia, valoradicion, 
+                valorreduccion, valortraslado, valorinicial, estado, tipo, tipo_acto_adm,archivo) 
+                VALUES (?,?,?,?,?,?,?,?,?,?,?,?)";
+                $request = $this->insert($sql,[
+                    $this->arrData['numero'],
+                    $this->arrData['descripcion'],
+                    $this->arrData['fecha'],
+                    $vigencia,
+                    $this->arrData['tipo_acuerdo'] == "I" ? 0 : $this->arrData['adicion'],
+                    $this->arrData['tipo_acuerdo'] == "I" ? 0 : $this->arrData['reduccion'],
+                    $this->arrData['tipo_acuerdo'] == "I" ? 0 : $this->arrData['traslado'],
+                    $this->arrData['tipo_acuerdo'] == "M" ? 0 : $this->arrData['inicial'] ,
+                    "S",
+                    $this->arrData['tipo_acuerdo'],
+                    $this->arrData['tipo_acto'],
+                    $this->arrData['archivo'],
+                ]);
+                $return = $request;
+            }else{
+                $return = "existe";
+            }
+
+            return $return;
         }
 
         public function updateDatos(array $data){
             $this->arrData = $data;
-            $request ="";
-            if($this->arrData['archivo'] != ""){
-                $sql = "UPDATE ccpetacuerdos SET numero_acuerdo=?, fecha=?,valoradicion=?, 
-                valorreduccion=?, valortraslado=?, valorinicial=?, tipo=?, tipo_acto_adm=?,archivo=? 
-                WHERE consecutivo = ? AND vigencia = ?";
-                $request = $this->update($sql,[
-                    $this->arrData['numero'],
-                    $this->arrData['fecha'],
-                    $this->arrData['tipo_acuerdo'] == "I" ? 0 : $this->arrData['adicion'],
-                    $this->arrData['tipo_acuerdo'] == "I" ? 0 : $this->arrData['reduccion'],
-                    $this->arrData['tipo_acuerdo'] == "I" ? 0 : $this->arrData['traslado'],
-                    $this->arrData['tipo_acuerdo'] == "M" ? 0 : $this->arrData['inicial'] ,
-                    $this->arrData['tipo_acuerdo'],
-                    $this->arrData['tipo_acto'],
-                    $this->arrData['archivo'],
-                    $this->arrData['id'],
-                    $this->arrData['vigencia']
-                ]);
+            $vigencia = getVigenciaActual();
+            $sql = "SELECT * FROM ccpetacuerdos 
+            WHERE consecutivo = '{$this->arrData['numero']}' AND tipo_acto_adm = '{$this->arrData['tipo_acto']}' 
+            AND vigencia = '$vigencia' AND estado != 'N' AND id_acuerdo != '{$this->arrData['id']}'";
+
+            $request =$this->select($sql);
+            if(empty($request)){
+                if($this->arrData['archivo'] != ""){
+                    $sql = "UPDATE ccpetacuerdos SET consecutivo=?,numero_acuerdo=?, fecha=?,valoradicion=?, 
+                    valorreduccion=?, valortraslado=?, valorinicial=?, tipo=?, tipo_acto_adm=?,archivo=? 
+                    WHERE id_acuerdo = ?";
+                    $request = $this->update($sql,[
+                        $this->arrData['numero'],
+                        $this->arrData['descripcion'],
+                        $this->arrData['fecha'],
+                        $this->arrData['tipo_acuerdo'] == "I" ? 0 : $this->arrData['adicion'],
+                        $this->arrData['tipo_acuerdo'] == "I" ? 0 : $this->arrData['reduccion'],
+                        $this->arrData['tipo_acuerdo'] == "I" ? 0 : $this->arrData['traslado'],
+                        $this->arrData['tipo_acuerdo'] == "M" ? 0 : $this->arrData['inicial'] ,
+                        $this->arrData['tipo_acuerdo'],
+                        $this->arrData['tipo_acto'],
+                        $this->arrData['archivo'],
+                        $this->arrData['id'],
+                    ]);
+                }else{
+                    $sql = "UPDATE ccpetacuerdos SET consecutivo=?,numero_acuerdo=?, fecha=?,valoradicion=?, 
+                    valorreduccion=?, valortraslado=?, valorinicial=?, tipo=?, tipo_acto_adm=?
+                    WHERE id_acuerdo = ?";
+                    $request = $this->update($sql,[
+                        $this->arrData['numero'],
+                        $this->arrData['descripcion'],
+                        $this->arrData['fecha'],
+                        $this->arrData['tipo_acuerdo'] == "I" ? 0 : $this->arrData['adicion'],
+                        $this->arrData['tipo_acuerdo'] == "I" ? 0 : $this->arrData['reduccion'],
+                        $this->arrData['tipo_acuerdo'] == "I" ? 0 : $this->arrData['traslado'],
+                        $this->arrData['tipo_acuerdo'] == "M" ? 0 : $this->arrData['inicial'] ,
+                        $this->arrData['tipo_acuerdo'],
+                        $this->arrData['tipo_acto'],
+                        $this->arrData['id']
+                    ]);
+                }
             }else{
-                $sql = "UPDATE ccpetacuerdos SET numero_acuerdo=?, fecha=?,valoradicion=?, 
-                valorreduccion=?, valortraslado=?, valorinicial=?, tipo=?, tipo_acto_adm=?
-                WHERE consecutivo = ? AND vigencia = ?";
-                $request = $this->update($sql,[
-                    $this->arrData['numero'],
-                    $this->arrData['fecha'],
-                    $this->arrData['tipo_acuerdo'] == "I" ? 0 : $this->arrData['adicion'],
-                    $this->arrData['tipo_acuerdo'] == "I" ? 0 : $this->arrData['reduccion'],
-                    $this->arrData['tipo_acuerdo'] == "I" ? 0 : $this->arrData['traslado'],
-                    $this->arrData['tipo_acuerdo'] == "M" ? 0 : $this->arrData['inicial'] ,
-                    $this->arrData['tipo_acuerdo'],
-                    $this->arrData['tipo_acto'],
-                    $this->arrData['id'],
-                    $this->arrData['vigencia']
-                ]);
+                $request = "existe";
             }
 
             return $request;
         }
 
-        public function selectDato(int $id,int $vigencia){
+        public function selectDato(int $id){
             $sql = "SELECT consecutivo,
-            numero_acuerdo as numero,
+            id_acuerdo as id,
+            numero_acuerdo as descripcion,
             fecha,
             vigencia,
             valoradicion as adicion,
@@ -84,7 +105,7 @@
             tipo as tipo_acuerdo,
             archivo,
             estado
-            FROM ccpetacuerdos WHERE consecutivo = $id AND vigencia = $vigencia";
+            FROM ccpetacuerdos WHERE id_acuerdo = $id";
             $request = $this->select($sql);
             return $request;
         }
@@ -97,7 +118,7 @@
             }
 
             $sql = "SELECT id_acuerdo as id,consecutivo,
-            numero_acuerdo as numero,
+            numero_acuerdo as descripcion,
             DATE_FORMAT(fecha,'%d/%m/%Y') as fecha,
             vigencia,
             valoradicion as adicion,

@@ -295,7 +295,7 @@
                     ';
                     $detalles = $dependencia['detalle'];
                     foreach ($detalles as $detalle) {
-                        $estilosTipo = $detalle['tipo'] =="C" ? "bg-white cursor-pointer" : "bg-gray";
+                        $estilosTipo = $detalle['tipo'] =="C" ? "bg-white cursor-pointer" : "bg-gray text-black-light fw-bold";
                         $rubro = "";
                         $nombre = $detalle['nombre'];
                         $fuente ="";
@@ -329,11 +329,19 @@
                             $detalle['total_pagos'],
                             $detalle['definitivo']-$detalle['total_disponibilidad_definitivo']
                         );
-                        
+                        $copiar = $detalle['tipo']=="C" ? 
+                        '<button type="button"  onclick="navigator.clipboard.writeText('."'".$detalle['rubro_original']."'".')" class="btn btn-primary">copiar</button>' 
+                        : "";
+
                         if($resaltar){$resaltar = 'bg-warning';}
                         $htmlBody.='
-                            <tr class="'.$estilosTipo.' '.$resaltar.'" '.$auxiliar.'>
-                                <td class="text-start">'.$detalle['rubro'].'</td>
+                            <tr onclick="navigator.clipboard.writeText('."'".$detalle['rubro_original']."'".')" class="'.$estilosTipo.' '.$resaltar.'" '.$auxiliar.'>
+                                <td class="text-start">
+                                    <div class="d-flex gap-1 align-items-center">
+                                        '.$copiar.'
+                                        '.$detalle['rubro'].'
+                                    </div>
+                                </td>
                                 <td class="text-start">'.$nombre.'</td>
                                 <td class="text-right">'.formatNum($detalle['inicial'],2).'</td>
                                 <td class="text-right">'.formatNum($detalle['total_adicion'],2).'</td>
@@ -434,6 +442,7 @@
             $arrBases = getBases();
             $arrBasesTemp = [];
             $arrDependencias = $arrFiltros['dependencias'];
+            $arrSecciones = $arrFiltros['secciones'];
             if(!empty($arrSecciones)){
                 foreach ($arrSecciones as $seccion) {
                     $base = array_values(array_filter($arrBases,function($e)use($seccion){ return $seccion == "'$e[codigo]'"; }))[0];
@@ -558,7 +567,6 @@
             $arrCuentasUsadas = $this->setCuentaDatos($arrFiltros['cuenta_inicial'],$arrFiltros['cuenta_final'],$arrBloqueCuentas,$arrFiltros['clasificadores'],"funcionamiento");
             $arrTempCuentasUsadas = array_column($arrCuentasUsadas,"cuenta");
             $arrCuentasFinal = [];
-            $arrTemp = [];
             $arrCuentas = getPttoCuentasGastosCcpet();
             $total = count($arrCuentas);
             //Se crea el arbol con las cuentas usadas
@@ -598,10 +606,16 @@
                                 $rubro = "$usada[cuenta]-$usada[fuente]";
                             }
 
-                            $auxiliar =URL."/ccp-auxiliarGastosCuenta.php?vig=$usada[vigencia_gasto]&sec=$usada[seccion_presupuestal]";
-                            $auxiliar.="&cuenta=$usada[cuenta]&fuente=$usada[fuente]&medio=$usada[medio_pago]&fechaIni=$arrFiltros[fecha_inicial_formato]";
-                            $auxiliar.="&fechaFin=$arrFiltros[fecha_final_formato]";
+                            
+                            $cta = str_replace("-","_",$usada['cuenta']); 
+                            $rubroOriginal = "$usada[cuenta]-$usada[fuente]-$usada[seccion_presupuestal]-$usada[vigencia_gasto]-$usada[medio_pago]";
+                            $rubroAuxiliar = "$cta-$usada[fuente]-$usada[seccion_presupuestal]-$usada[vigencia_gasto]-$usada[medio_pago]";
+
+                            $auxiliar =URL."/presupuesto/reportes/auxiliar/gastos";
+                            $auxiliar.="?fecha_inicial=$arrFiltros[fecha_inicial]&fecha_final=$arrFiltros[fecha_final]&rubro=$rubroAuxiliar&tipo=rubro_gasto";
+
                             $usada['rubro'] = $rubro;
+                            $usada['rubro_original'] = $rubroOriginal;
                             $usada['auxiliar'] = $auxiliar;
                             $usada['codigo'] = $cuenta['codigo'];
                             $usada['tipo'] = $cuenta['tipo'];
@@ -624,7 +638,6 @@
             $arrCuentas = $arrDatos['cuentas'];
             $arrTempCuentasUsadas = array_column($arrCuentasUsadas,"indicador");
             $arrCuentasFinal = [];
-            $arrTemp = [];
             $total = count($arrCuentas);
             
             //Se crea el arbol con las cuentas usadas
@@ -688,11 +701,12 @@
                                 $rubro = "$indicador-$usada[bpim]$meta-$usada[fuente]";
                             }
 
-                            $auxiliar =URL."/ccp-auxiliarGastosCuenta.php?vig=$usada[vigencia_gasto]&sec=$usada[seccion_presupuestal]";
-                            $auxiliar.="&cuenta=$usada[indicador]-$usada[bpim]-$usada[fuente]-$usada[seccion_presupuestal]-$usada[vigencia_gasto]";
-                            $auxiliar.="-$usada[medio_pago]&fuente=$usada[fuente]&medio=$usada[medio_pago]&fechaIni=$arrFiltros[fecha_inicial_formato]";
-                            $auxiliar.="&fechaFin=$arrFiltros[fecha_final_formato]";
+                            $rubroOriginal = "$usada[indicador]-$usada[bpim]-$usada[meta]-$usada[fuente]-$usada[seccion_presupuestal]-$usada[vigencia_gasto]-$usada[medio_pago]";
+                            $auxiliar =URL."/presupuesto/reportes/auxiliar/gastos";
+                            $auxiliar.="?fecha_inicial=$arrFiltros[fecha_inicial]&fecha_final=$arrFiltros[fecha_final]&rubro=$rubroOriginal&tipo=proyecto_bpin";
+                            
                             $usada['rubro'] = $rubro;
+                            $usada['rubro_original'] = $rubroOriginal;
                             $usada['auxiliar'] = $auxiliar;
                             $usada['tipo'] ="C";
                             $usada['sector'] = $cuenta['sector'];

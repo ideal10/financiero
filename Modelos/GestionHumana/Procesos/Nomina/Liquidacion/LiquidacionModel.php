@@ -37,6 +37,7 @@
             $this->insert($sqlNom,[$request,0,0,0,$this->intVigencia,"S",0]);
             return $request;
         }
+
         public function insertLiquidacionDet(int $intConsecutivo,array $arrData,array $arrDescuentos,array $arrRetenciones,$intTipo){
             $this->intConsecutivo = $intConsecutivo;
             foreach ($arrData as $data) {
@@ -137,6 +138,7 @@
                 $this->insert($sql,$dato);
             }
         }
+
         public function updateLiquidacionDet(int $intConsecutivo,array $arrData,$intTipo){
             $this->intConsecutivo = $intConsecutivo;
             $this->delete("DELETE FROM humnomina_det WHERE id_nom = $this->intConsecutivo");
@@ -199,18 +201,20 @@
                         $data['tipo_contrato'],
                         $intTipo == 2 ? $data['valor_empleado'] : 0,
                         $intTipo == 2 ? $data['resultado'] : 0,
-                        $data['valor_salud_empleado'],
-                        $data['valor_pension_empleado'],
-                        $data['fondo_empleado'],
+                        $intTipo == 2 ? $data['salud_empleado'] : $data['valor_salud_empleado'],
+                        $intTipo == 2 ? $data['pension_empleado'] : $data['valor_pension_empleado'],
+                        $intTipo == 2 ? $data['fondo_empleado'] : $data['valor_fondo'],
                         $data['meta'],
                     ]);
                 }
             }
         }
+
         public function updateLiquidacion(int $intConsecutivo,int $intModo,$intTipo){
             $this->intConsecutivo = $intConsecutivo;
+            $vigencia = getVigenciaActual();
             $this->intIdNovedad = $this->select("SELECT novedad_id FROM humnomina WHERE id_nom = $this->intConsecutivo")['novedad_id'];
-            $sql = "SELECT * FROM hum_nom_cdp_rp WHERE nomina = $this->intConsecutivo AND solicitud != 0";
+            $sql = "SELECT * FROM hum_nom_cdp_rp WHERE nomina = $this->intConsecutivo AND solicitud != 0 AND vigencia = $vigencia";
             $request = $this->select($sql);
             if(empty($request)){
                 if($intModo){
@@ -219,8 +223,6 @@
                     $this->delete("DELETE FROM hum_nom_cdp_rp WHERE nomina = $this->intConsecutivo");
                     $this->delete("DELETE FROM humnomina_planilla_det WHERE id_planilla = $this->intConsecutivo");
                     $request = $this->delete($sql);
-                    $this->delete("DELETE FROM humnomina_det WHERE id_nom = $this->intConsecutivo");
-                    $this->delete("DELETE FROM hum_nom_cdp_rp WHERE nomina = $this->intConsecutivo");
                 }else{
                     $sql = "UPDATE humnomina SET estado = ? WHERE id_nom = $this->intConsecutivo";
                     $request = $this->update($sql,['N']);
@@ -240,6 +242,7 @@
             }
             return $return;
         }
+
         public function selectLiquidacionesSearch($intPaginas,$intPaginaNow,$strFechaInicial,$strFechaFinal,$strCodigo,$intTipo){
             $limit ="";
             $intInicio = ($intPaginaNow-1)*$intPaginas;
@@ -288,6 +291,7 @@
             $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
             return $arrResponse;
         }
+
         public function selectLiquidacion(int $intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;
             $sql="SELECT cab.id_nom,cab.fecha,m.nombre as mes,cab.tipo,
@@ -384,6 +388,7 @@
             }
             return $request;
         }
+
         public function selectLiquidaciones(){
             $sql="SELECT cab.id_nom as id,cab.fecha,m.nombre as mes,cab.novedad_id,
             cab.vigencia,cab.estado,cab.descripcion
@@ -460,6 +465,7 @@
             }
             return $arrData;
         }
+
         public function selectNominaDescuentos(int $intConsecutivo,int $intContrato,string $strTipoPago){
             $this->intConsecutivo = $intConsecutivo;
             $sql = "SELECT cab.*,det.nombre
@@ -470,6 +476,7 @@
             $request = $this->select_all($sql);
             return $request;
         }
+
         public function selectNovedades($intRetroactivo=0){
             $cond="cab.estado ='S' AND cab.prenomina =0";
             if($intRetroactivo){
@@ -487,6 +494,7 @@
             $request = $this->select_all($sql);
             return $request;
         }
+
         public function selectNovedad(int $intConsecutivo,$intRetroactivo = 0){
             $arrParafiscales = $this->selectParafiscales();
             $arrGenerales = $this->selectGenerales();
@@ -535,6 +543,7 @@
             $arrData = [];
             for ($i=0; $i < $total ; $i++) {
                 $tercero = $arrTerceros[$i];
+
                 $arrRetenciones = array_values(array_filter($requestRet,function($e)use($tercero){
                     return $tercero == $e['documento'];
                 }));
@@ -544,6 +553,7 @@
                 $contrato = array_values(array_filter($arrContratos,function($e)use($tercero){
                     return $tercero == $e['tercero'];
                 }))[0];
+
                 $seguridad = $contrato['seguridad'];
                 $presupuesto = $contrato['presupuesto'];
                 $floatPension = floatval($seguridad['pension']);
@@ -589,13 +599,11 @@
                     LEFT JOIN hum_incapacidades cab ON cab.num_inca = det.num_inca
                     WHERE det.doc_funcionario = '$tercero' AND det.mes = '$mes'
                     AND det.vigencia = '$vigencia' AND cab.estado = 'S' AND det.tipo_inca != 'LNR'";
-                    
-    
-                    
+
                     $arrVacaciones = $this->select($sqlVacaciones);
                     $arrIncapacidad = $this->select($sqlIncapacidad);
                     $totalDiasNovedad = 0;
-                    if(!empty($arrVacaciones) && $arrVacaciones['total'] > 0){
+                    if(!empty($arrVacaciones) && $arrVacaciones['dias'] > 0){
                         $totalDiasNovedad += $arrVacaciones['dias'];
                         $tipoVacaciones = array_filter($arrNovedades,function($e){return $e['tipo'] == 40;});
                         if(empty($tipoVacaciones)){
@@ -632,7 +640,7 @@
                             ]);
                         }
                     }
-                    if(!empty($arrIncapacidad)){
+                    if(!empty($arrIncapacidad) && $arrIncapacidad['dias'] > 0){
                         $totalDiasNovedad += $arrIncapacidad['dias'];
                         array_push($arrNovedades,[
                             "documento"=>$tercero,
@@ -680,6 +688,9 @@
                 }
 
                 $totalNovedades = count($arrNovedades);
+                $arrOtraNovedad = array_values(array_filter($arrNovedades,function($e){return isset($e['novedad']) && $e['novedad'] == 1;}));
+                $arrNovedadSalario = array_values(array_filter($arrNovedades,function($e){return !isset($e['novedad']) && $e['tipo'] == "01";}));
+                $totalOtraNovedad = count($arrOtraNovedad);
                 for ($j=0; $j < $totalNovedades; $j++) {
                     $totalDescuentos = 0;
                     $novedad = $arrNovedades[$j];
@@ -690,20 +701,27 @@
                     $novedad['retencion'] = 0;
 
                     $arrNovedadDescuento = [];
-                    if(strpos($novedad['nombre'],"VACACIONES - SUELDO PERSONAL DE NOMINA") === false && strpos($novedad['nombre'],"INCAPACIDADES - SUELDO PERSONAL DE NOMINA") === false){
+                    if($totalOtraNovedad > 0 && $arrOtraNovedad[0]['novedad'] == $novedad['novedad'] && empty($arrNovedadSalario)){
+                        $arrNovedadDescuento = array_values(array_filter($arrDescuentos,function($e) use($novedad){
+                            return $novedad['tipo'] == $e['tipo'];
+                        }));
+                    }else if($totalOtraNovedad == 0 || !isset($novedad['novedad'])){
                         $arrNovedadDescuento = array_values(array_filter($arrDescuentos,function($e) use($novedad){
                             return $novedad['tipo'] == $e['tipo'];
                         }));
                     }
+
                     if(!empty($arrRetenciones) && $novedad['tipo'] == $arrRetenciones[0]['tipo_pago']){
                         if(strpos($novedad['nombre'],"VACACIONES - SUELDO PERSONAL DE NOMINA") === false && strpos($novedad['nombre'],"INCAPACIDADES - SUELDO PERSONAL DE NOMINA") === false){
                             $novedad['retencion'] = $arrRetenciones[0]['retencion'];
                         }
                     }
+
                     if(!empty($arrNovedadDescuento)){
                         foreach ($arrNovedadDescuento as $desc) {$totalDescuentos += $desc['valor'];}
                         $novedad['descuento'] = $totalDescuentos;
                     }
+
                     if($novedad['tipo'] == "01" && !isset($novedad['novedad'])){
                         if($intRetroactivo){
                             $dias = $contrato['dias'];
@@ -762,9 +780,11 @@
                     $arrNovedades[$j] = $novedad;
 
                 }
+                
                 $arrNovedades = array_values(array_filter($arrNovedades,function($e){
                     return $e['total'] > 0 || isset($e['novedad']) && is_numeric($e['salario']);
                 }));
+                
                 sort($arrNovedades);
                 array_push($arrData,array(
                     "novedades"=>$arrNovedades,
@@ -777,8 +797,10 @@
                     "fecha_ingreso"=>$contrato['fecha_ingreso']
                 ));
             }
+
             return $arrData;
         }
+
         public function selectParafiscales(){
             $sql = "SELECT codigo,nombre,tipo,estado,porcentaje FROM humparafiscalesccpet";
             $request = $this->select_all($sql);
@@ -792,6 +814,7 @@
                 "aporte_esap"=>array_values(array_filter($request,function($e){return $e['codigo']==32;}))[0],
             ];
         }
+
         public function selectFondoSolidario(){
             $salario = $this->selectGenerales()['salario'];
             $sql = "SELECT * FROM humfondosoli WHERE estado = 'S'";
@@ -803,6 +826,7 @@
                 return $e;
             },$request);
         }
+
         public function selectVariablesPago(){
             $sql = "SELECT * FROM ccpethumvariables WHERE estado = 'S'";
             $request = $this->select_all($sql);
@@ -825,21 +849,25 @@
             }
             return $request;
         }
+
         public function selectParametrosNomina(){
             $sql = "SELECT * FROM humparametrosliquida";
             $request = $this->select($sql);
             return $request;
         }
+
         public function selectGenerales(){
             $sql = "SELECT salario,transporte,alimentacion,uvt FROM admfiscales ORDER BY vigencia DESC";
             $request = $this->select($sql);
             return $request;
         }
+
         public function selectMeses(){
             $sql = "SELECT * FROM meses WHERE estado = 'S'";
             $request = $this->select_all($sql);
             return $request;
         }
+
         public function selectContratos(){
             $sql = "SELECT
             cab.id as codigo,
@@ -953,9 +981,19 @@
             }
             return $request;
         }
+
         public function selectConsecutivos($intTipo){
             $sql = "SELECT id_nom as id FROM humnomina WHERE tipo = $intTipo ORDER BY id_nom";
             $request = $this->select_all($sql);
+            return $request;
+        }
+
+        public function selectPagoEmpleado($liquidacion,$tercero,$pago,$detalle){
+            $sql = "SELECT valor_salud_empleado,valor_pension_empleado,valor_fondo 
+            FROM humnomina_det 
+            WHERE cedulanit = '$tercero' AND id_nom = $liquidacion AND tipopago = '$pago'
+            AND detalle = '$detalle'";
+            $request = $this->select($sql);
             return $request;
         }
     }

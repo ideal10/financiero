@@ -22,8 +22,8 @@ date_default_timezone_set("America/Bogota");
     <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css">
     <link href="css/css4.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css">
     <link href="css/style.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css">
-    <script type="text/javascript" src="css/calendario.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
-    <script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
+    <script type="text/javascript" src="css/calendario.js?<?php echo filemtime('css/calendario.js'); ?>"></script>
+    <script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
     <script type="text/javascript" src="jquery-1.11.0.min.js"></script>
     <script src="sweetalert2/dist/sweetalert2.min.js"></script>
     <link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
@@ -35,9 +35,11 @@ date_default_timezone_set("America/Bogota");
             document.form2.action = "";
             document.form2.target = "";
         }
+
         function validar() {
             document.form2.submit();
         }
+
         function anular(idr) {
             Swal.fire({
                 icon: 'question',
@@ -53,8 +55,7 @@ date_default_timezone_set("America/Bogota");
                         document.form2.oculto.value = 2;
                         document.form2.var1.value = idr;
                         document.form2.submit();
-                    }
-                    else if (result.isDenied) {
+                    } else if (result.isDenied) {
                         Swal.fire({
                             icon: 'info',
                             title: 'No se anulo el traslado',
@@ -66,6 +67,7 @@ date_default_timezone_set("America/Bogota");
                 }
             )
         }
+
         function pdf() {
             document.form2.action = "teso-pdftraslados.php";
             document.form2.target = "_BLANK";
@@ -73,6 +75,7 @@ date_default_timezone_set("America/Bogota");
             document.form2.action = "";
             document.form2.target = "";
         }
+
         function verUltimaPos(idr, dc) {
             var scrtop = $('#divdet').scrollTop();
             document.location.href = "teso-trasladosvisualizar.php?idr=" + idr + "&dc=" + dc + "&scrtop=" + scrtop;
@@ -90,11 +93,13 @@ date_default_timezone_set("America/Bogota");
 </head>
 
 <body>
-    <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+
     <span id="todastablas2"></span>
     <table>
         <tr>
-            <script>barra_imagenes("teso");</script><?php cuadro_titulos(); ?>
+            <script>
+                barra_imagenes("teso");
+            </script><?php cuadro_titulos(); ?>
         </tr>
         <tr><?php menu_desplegable("teso"); ?></tr>
     </table>

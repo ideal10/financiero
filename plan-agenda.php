@@ -1,4 +1,5 @@
-<?php //V 1000 12/12/16 ?>
+<?php //V 1000 12/12/16 
+?>
 <?php
 require "comun.inc";
 require "funciones.inc";
@@ -21,12 +22,15 @@ date_default_timezone_set("America/Bogota");
     <link href="calendario1/css/agenda2.css" rel="stylesheet" type="text/css" />
     <link rel="shortcut icon" href="favicon.ico" />
     <script type="text/javascript" src="calendario1/agenda.js"></script>
-    <script type="text/javascript" src="css/programas.js"></script>
+    <script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
     <script type="text/javascript">
         function despliegamodal2(_valor) {
             document.getElementById("bgventanamodal2").style.visibility = _valor;
-            if (_valor == "hidden") { document.getElementById('todastablas').innerHTML = "" }
+            if (_valor == "hidden") {
+                document.getElementById('todastablas').innerHTML = ""
+            }
         }
+
         function actulizar(idfecha, idlinea) {
             despliegamodal2("hidden");
             var winat = "actualizar";
@@ -34,39 +38,44 @@ date_default_timezone_set("America/Bogota");
             document.getElementById('todastablas').innerHTML = '<div id="bgventanamodal2"><div id="ventanamodal2"><IFRAME  src="' + pagaux + '" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;"></IFRAME></div></div>';
             despliegamodal2('visible');
         }
-        function prueba() { var ca = document.getElementById('fecha'); ca.focus(); }
+
+        function prueba() {
+            var ca = document.getElementById('fecha');
+            ca.focus();
+        }
+
         function alertadiaria(afecha) {
             var winat = "alertan";
             var pagaux = 'calendario1/malertas.php?fecha=' + afecha;
             document.getElementById('todastablas').innerHTML = '<div id="bgventanamodal2"><div id="ventanamodal2"><IFRAME  src="' + pagaux + '" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;"></IFRAME></div></div>';
             despliegamodal2('visible');
         }
+
         function ventanaNueva2(idlinea) {
             var contlinea = document.getElementById(idlinea).innerHTML;
             var elemento = contlinea.split('/');
             if (contlinea == "") {
                 var winat = "nuevo";
                 var pagaux = 'calendario1/mensajes.php?fecha=' + document.form2.fecha.value + '&' + 'horaini=' + idlinea;
-            }
-            else if (elemento[0] != "--") {
+            } else if (elemento[0] != "--") {
                 var winat = "actualizar";
                 var pagaux = 'calendario1/mensajes-mirar.php?fecha=' + document.form2.fecha.value + '&' + 'horaini=' + idlinea;
-            }
-            else {
+            } else {
                 var winat = "actualizar";
                 var pagaux = 'calendario1/mensajes-mirar.php?fecha=' + document.form2.fecha.value + '&' + 'horaini=' + elemento[1];
             }
             document.getElementById('todastablas').innerHTML = '<div id="bgventanamodal2"><div id="ventanamodal2"><IFRAME  src="' + pagaux + '" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;"></IFRAME></div></div>';
             despliegamodal2('visible');
         }
-        var mensaven = 0; var mensatotal = 0; var mensapen = 0;
+        var mensaven = 0;
+        var mensatotal = 0;
+        var mensapen = 0;
         //addEventListener('unload',parent.document.revisamensajes(),false);
-
     </script>
 </head>
 
 <body>
-    <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+
     <span id="todastablas2"></span>
     <?php //Calcula el total de Mensajes
     $hoy = date('Y-m-d');
@@ -74,26 +83,36 @@ date_default_timezone_set("America/Bogota");
     $res = mysqli_query($linkbd, $sqlr);
     while ($rowEmp = mysqli_fetch_assoc($res)) {
         $dosss; ?>
-        <script>mensatotal++;</script><?php }
-    // calcu vencidos la los mensajes
-    $sqlr = "SELECT * FROM agenda WHERE fechaevento<'$hoy' AND usrecibe='$_SESSION[cedulausu]' AND estado='A' ";
-    $res = mysqli_query($linkbd, $sqlr);
-    while ($rowEmp = mysqli_fetch_assoc($res)) {
-        $dosss; ?>
-        <script>mensaven++;</script><?php }
-    // calcula los eventos pendientes
-    $sqlr = "SELECT * FROM agenda WHERE fechaevento>='$hoy' AND usrecibe='$_SESSION[cedulausu]' AND estado='A'";
-    $res = mysqli_query($linkbd, $sqlr);
-    while ($rowEmp = mysqli_fetch_assoc($res)) {
-        $dosss; ?>
-        <script>mensapen++;</script><?php } ?>
+        <script>
+            mensatotal++;
+        </script><?php }
+                // calcu vencidos la los mensajes
+                $sqlr = "SELECT * FROM agenda WHERE fechaevento<'$hoy' AND usrecibe='$_SESSION[cedulausu]' AND estado='A' ";
+                $res = mysqli_query($linkbd, $sqlr);
+                while ($rowEmp = mysqli_fetch_assoc($res)) {
+                    $dosss; ?>
+        <script>
+            mensaven++;
+        </script><?php }
+                // calcula los eventos pendientes
+                $sqlr = "SELECT * FROM agenda WHERE fechaevento>='$hoy' AND usrecibe='$_SESSION[cedulausu]' AND estado='A'";
+                $res = mysqli_query($linkbd, $sqlr);
+                while ($rowEmp = mysqli_fetch_assoc($res)) {
+                    $dosss; ?>
+        <script>
+            mensapen++;
+        </script><?php } ?>
     <table>
         <tr>
-            <script> barra_imagenes("meci");</script><?php cuadro_titulos(); ?>
+            <script>
+                barra_imagenes("meci");
+            </script><?php cuadro_titulos(); ?>
         </tr>
         <tr><?php menu_desplegable("meci"); ?></tr>
         <tr>
-            <script>var pagini = '<?php echo $_GET['pagini']; ?>';</script>
+            <script>
+                var pagini = '<?php echo $_GET['pagini']; ?>';
+            </script>
     </table>
     <div class="bg-white group-btn p-1"><button type="button" onclick="window.location.href='plan-agenda.php'"
             class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
@@ -159,7 +178,9 @@ date_default_timezone_set("America/Bogota");
             <tbody>
                 <tr>
                     <td id="nfecha" class="titulos" colspan="2"></td>
-                    <script>boton_cerrar();</script>
+                    <script>
+                        boton_cerrar();
+                    </script>
                 </tr>
                 <tr>
                     <td class="saludo1" colspan="3"> Seleccione el D&iacute;a</td>
@@ -187,11 +208,11 @@ date_default_timezone_set("America/Bogota");
                                         while ($colmensa = mysqli_fetch_assoc($res)) {
                                             $colorprioridad = $colmensa['valor_final'];
                                             $nombreprioridad = $colmensa['descripcion_valor'];
-                                            ?>
+                                        ?>
                                             <script>
                                                 document.write('<tr><td width="20px" bgcolor="<?php echo $colorprioridad; ?>"></td> <td class="saludo3"><?php echo $nombreprioridad; ?> </td></tr>');
                                             </script>
-                                            <?php
+                                        <?php
                                         }
                                         ?>
                                     </td>
@@ -203,21 +224,27 @@ date_default_timezone_set("America/Bogota");
                                 <tr>
                                     <td class="saludo3">
                                         <label>Eventos Pendientes: </label><label class="etiq2">
-                                            <script>document.write(mensapen);</script>
+                                            <script>
+                                                document.write(mensapen);
+                                            </script>
                                         </label>
                                     </td>
                                 </tr>
                                 <tr>
                                     <td class="saludo3">
                                         <label>Eventos Vencidos: </label><label class="etiq2">
-                                            <script>document.write(mensaven);</script>
+                                            <script>
+                                                document.write(mensaven);
+                                            </script>
                                         </label>
                                     </td>
                                 </tr>
                                 <tr>
                                     <td class="saludo3">
                                         <label>Total Eventos: </label><label class="etiq2">
-                                            <script>document.write(mensatotal);</script>
+                                            <script>
+                                                document.write(mensatotal);
+                                            </script>
                                         </label>
                                     </td>
                                 </tr>
@@ -249,7 +276,9 @@ date_default_timezone_set("America/Bogota");
                                     <header>
                                         <div id="calendario" style="width:auto; height:400px; overflow:scroll;">
                                             <script>
-                                                var body = document.getElementById('calendario'); var nids = 0; var nhoras = 7;
+                                                var body = document.getElementById('calendario');
+                                                var nids = 0;
+                                                var nhoras = 7;
                                                 for (var k = 0; k < 17; k++) {
                                                     var tabla = document.createElement("table");
                                                     var tblBody = document.createElement("tbody");
@@ -260,8 +289,9 @@ date_default_timezone_set("America/Bogota");
                                                         if (i == 0) {
                                                             var celda1 = document.createElement("td");
                                                             nhoras++;
-                                                            if (nhoras < 13) { var textoCelda = document.createTextNode(nhoras + "am"); }
-                                                            else {
+                                                            if (nhoras < 13) {
+                                                                var textoCelda = document.createTextNode(nhoras + "am");
+                                                            } else {
                                                                 var rhoras = nhoras - 12;
                                                                 var textoCelda = document.createTextNode(rhoras + "pm");
                                                             }
@@ -276,19 +306,23 @@ date_default_timezone_set("America/Bogota");
                                                                 nids++;
                                                                 if (cuartosH == 0) {
                                                                     var textoCelda = document.createTextNode(":00 - 15");
-                                                                    if (nhoras < 10) { atid = "0" + nhoras + ":00:00"; }
-                                                                    else { atid = nhoras + ":00:00"; }
-                                                                }
-                                                                else {
+                                                                    if (nhoras < 10) {
+                                                                        atid = "0" + nhoras + ":00:00";
+                                                                    } else {
+                                                                        atid = nhoras + ":00:00";
+                                                                    }
+                                                                } else {
                                                                     var cHh = cuartosH + 15;
                                                                     var textoCelda = document.createTextNode(":" + cuartosH + " - " + cHh);
-                                                                    if (nhoras < 10) { atid = "0" + nhoras + ":" + cuartosH + ":00"; }
-                                                                    else { atid = nhoras + ":" + cuartosH + ":00"; }
+                                                                    if (nhoras < 10) {
+                                                                        atid = "0" + nhoras + ":" + cuartosH + ":00";
+                                                                    } else {
+                                                                        atid = nhoras + ":" + cuartosH + ":00";
+                                                                    }
                                                                 }
                                                                 celda.setAttribute("class", "cminutos");
                                                                 cuartosH = cuartosH + 15;
-                                                            }
-                                                            else {
+                                                            } else {
                                                                 celda.setAttribute("id", atid);
                                                                 var textoCelda = document.createTextNode("");
                                                                 celda.setAttribute("class", "cmensaje");
@@ -343,7 +377,7 @@ date_default_timezone_set("America/Bogota");
         $texmensaje = $temensa['descripcion_valor'];
         $band1 = 0;
         while ($conini <= $confin) {
-            ?>
+    ?>
             <script>
                 var ingresat = document.getElementById('<?php echo $conini; ?>');
                 var priori = '<?php echo $prioeven; ?>'
@@ -352,18 +386,17 @@ date_default_timezone_set("America/Bogota");
                 if (bandera == '0') {
                     ingresat.style.color = "#FFFFFF";
                     ingresat.innerHTML = ('<?php echo $texmensaje; ?>' + ' - ' + '<?php echo $desevento; ?>');
-                }
-                else {
+                } else {
                     ingresat.style.color = '<?php echo $colorevento; ?>';
                     ingresat.innerHTML = '--/' + '<?php echo $fechven; ?>';
                 }
             </script><?php
-            $fechsum[1] = $fechsum[1] + 15;
-            $conini = date('H:i:s', mktime($fechsum[0], $fechsum[1], 0, 0, 0, 0));
-            $band1 = $band1 + 1;
-        }
-    }
-    ?>
+                        $fechsum[1] = $fechsum[1] + 15;
+                        $conini = date('H:i:s', mktime($fechsum[0], $fechsum[1], 0, 0, 0, 0));
+                        $band1 = $band1 + 1;
+                    }
+                }
+                        ?>
 </body>
 
 </html>

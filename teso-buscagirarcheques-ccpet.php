@@ -29,8 +29,8 @@ date_default_timezone_set("America/Bogota");
 
     <link href="css/style.css" rel="stylesheet" type="text/css" />
     <script type='text/javascript' src='JQuery/jquery-2.1.4.min.js'></script>
-    <script type="text/javascript" src="css/programas.js"></script>
-    <script type="text/javascript" src="css/calendario.js"></script>
+    <script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
+    <script type="text/javascript" src="css/calendario.js?<?php echo filemtime('css/calendario.js'); ?>"></script>
     <script>
         function eliminar(idr) {
             if (confirm("Esta Seguro de Eliminar El Egreso No " + idr)) {
@@ -39,16 +39,22 @@ date_default_timezone_set("America/Bogota");
                 document.form2.submit();
             }
         }
+
         function verUltimaPos(idcta, filas, filtro1, filtro2) {
             var scrtop = $('#divdet').scrollTop();
             var altura = $('#divdet').height();
             var numpag = $('#nummul').val();
             var limreg = $('#numres').val();
-            if ((numpag <= 0) || (numpag == "")) { numpag = 0; }
-            if ((limreg == 0) || (limreg == "")) { limreg = 10; }
+            if ((numpag <= 0) || (numpag == "")) {
+                numpag = 0;
+            }
+            if ((limreg == 0) || (limreg == "")) {
+                limreg = 10;
+            }
             numpag++;
             location.href = "teso-girarchequesver-ccpet.php?idegre=" + idcta + "&scrtop=" + scrtop + "&totreg=" + filas + "&altura=" + altura + "&numpag=" + numpag + "&limreg=" + limreg + "&filtro1=" + filtro1 + "&filtro2=" + filtro2;
         }
+
         function crearexcel() {
             document.form2.action = "teso-buscagirarchequesexcel.php";
             document.form2.target = "_BLANK";
@@ -82,11 +88,13 @@ date_default_timezone_set("America/Bogota");
 </head>
 
 <body>
-    <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+
     <span id="todastablas2"></span>
     <table>
         <tr>
-            <script>barra_imagenes("teso");</script><?php cuadro_titulos(); ?>
+            <script>
+                barra_imagenes("teso");
+            </script><?php cuadro_titulos(); ?>
         </tr>
         <tr><?php menu_desplegable("teso"); ?></tr>
     </table>

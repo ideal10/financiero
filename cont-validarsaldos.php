@@ -23,12 +23,15 @@ date_default_timezone_set("America/Bogota");
     <link href="css/css2.css" rel="stylesheet" type="text/css" />
     <link href="css/css3.css" rel="stylesheet" type="text/css" />
     <link href="css/css4.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
-    <script type="text/javascript" src="css/calendario.js"></script>
-    <script type="text/javascript" src="css/programas.js"></script>
+    <script type="text/javascript" src="css/calendario.js?<?php echo filemtime('css/calendario.js'); ?>"></script>
+    <script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
     <script type="text/javascript" src="jquery-1.11.0.min.js"></script>
     <?php titlepag(); ?>
     <script>
-        $(window).load(function () { $('#cargando').hide(); });
+        $(window).load(function() {
+            $('#cargando').hide();
+        });
+
         function pdf() {
             document.form2.action = "pdfvalidarchip.php";
             document.form2.target = "_BLANK";
@@ -36,45 +39,84 @@ date_default_timezone_set("America/Bogota");
             document.form2.action = "";
             document.form2.target = "";
         }
+
         function excel() {
             document.form2.action = "xlsvalidarchip.php";
             document.form2.target = "_BLANK";
             document.form2.submit();
         }
-        function validar() { document.form2.submit(); }
-        function validarchip() { document.form2.vchip.value = 1; document.form2.submit(); }
-        function next() { document.form2.pasos.value = parseFloat(document.form2.pasos.value) + 1; document.form2.submit(); }
+
+        function validar() {
+            document.form2.submit();
+        }
+
+        function validarchip() {
+            document.form2.vchip.value = 1;
+            document.form2.submit();
+        }
+
+        function next() {
+            document.form2.pasos.value = parseFloat(document.form2.pasos.value) + 1;
+            document.form2.submit();
+        }
+
         function generar() {
             document.form2.oculto.value = 2;
             document.form2.genbal.value = 1;
             document.form2.submit();
         }
-        function guardarbalance() { document.form2.gbalance.value = 1; document.form2.submit(); }
-        function guardarchip() { document.form2.gchip.value = 1; document.form2.submit(); }
-        function cargarotro() { document.form2.cargabal.value = 1; document.form2.submit(); }
+
+        function guardarbalance() {
+            document.form2.gbalance.value = 1;
+            document.form2.submit();
+        }
+
+        function guardarchip() {
+            document.form2.gchip.value = 1;
+            document.form2.submit();
+        }
+
+        function cargarotro() {
+            document.form2.cargabal.value = 1;
+            document.form2.submit();
+        }
+
         function checktodos() {
             cali = document.getElementsByName('ctes[]');
             for (var i = 0; i < cali.length; i++) {
-                if (document.getElementById("todoscte").checked == true) { cali.item(i).checked = true; document.getElementById("todoscte").value = 1; }
-                else { cali.item(i).checked = false; document.getElementById("todoscte").value = 0; }
+                if (document.getElementById("todoscte").checked == true) {
+                    cali.item(i).checked = true;
+                    document.getElementById("todoscte").value = 1;
+                } else {
+                    cali.item(i).checked = false;
+                    document.getElementById("todoscte").value = 0;
+                }
             }
         }
+
         function checktodosn() {
             cali = document.getElementsByName('nctes[]');
             for (var i = 0; i < cali.length; i++) {
-                if (document.getElementById("todoscten").checked == true) { cali.item(i).checked = true; document.getElementById("todoscten").value = 1; }
-                else { cali.item(i).checked = false; document.getElementById("todoscten").value = 0; }
+                if (document.getElementById("todoscten").checked == true) {
+                    cali.item(i).checked = true;
+                    document.getElementById("todoscten").value = 1;
+                } else {
+                    cali.item(i).checked = false;
+                    document.getElementById("todoscten").value = 0;
+                }
             }
         }
     </script>
 </head>
 
 <body>
-    <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+
     <span id="todastablas2"></span>
     <table>
         <tr>
-            <script>barra_imagenes("info");</script><?php cuadro_titulos(); ?>
+            <script>
+                barra_imagenes("info");
+            </script><?php cuadro_titulos(); ?>
         </tr>
         <tr><?php menu_desplegable("info"); ?></tr>
         <tr>
@@ -705,15 +747,14 @@ date_default_timezone_set("America/Bogota");
 				</tr>";
                 $horafin = date('h:i:s');
                 echo "<DIV class='ejemplo'>INICIO:$horaini FINALIZO: $horafin</DIV>";
-
-
             }
             echo "<script> sumarconc();</script> <script>document.getElementById('divcarga').style.display='none';</script>";
             ?>
         </div>
 
 
-        <!--	<div class='inicio'>Formato CHIP da Click <a href="<?php //echo "archivos/".$_SESSION[usuario]."chip-$_POST[periodo].csv"; ?>" target="_blank"><img src="imagenes/csv.png"  alt="csv"></a> </div>-->
+        <!--	<div class='inicio'>Formato CHIP da Click <a href="<?php //echo "archivos/".$_SESSION[usuario]."chip-$_POST[periodo].csv"; 
+                                                                    ?>" target="_blank"><img src="imagenes/csv.png"  alt="csv"></a> </div>-->
 
 
     </form>

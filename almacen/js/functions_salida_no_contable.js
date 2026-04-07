@@ -203,9 +203,13 @@ var app = new Vue({
                 "unidad":this.txtUnidad,
                 "codigoBodega":this.selectBodega.id,
                 "nombreBodega":this.selectBodega.nombre,
-                "cantidad":parseInt(this.intCantidadSalida),
+                "cantidad":parseInt(this.intCantidadSalida), // cantidad salida (para backend)
                 "valorUnitario":parseFloat(this.floatValorUnitario),
-                "valorSubTotal":parseFloat(this.floatValorTotal)
+                "valorSubTotal":parseFloat(this.floatValorTotal),
+                // campos de apoyo para UI
+                "cantidadSalida": parseInt(this.intCantidadSalida),
+                "cantidadDisponible": parseInt(this.intCantidadBodega),
+                "cantidadSaldo": parseInt(this.intCantidadBodega)
             });
 
             this.floatTotalItems = this.arrItems.reduce((acc, item) => acc + parseFloat(item.valorSubTotal), 0);
@@ -218,6 +222,47 @@ var app = new Vue({
         delItem(index) {
             this.arrItems.splice(index, 1);
             this.floatTotalItems = this.arrItems.reduce((acc, item) => acc + parseFloat(item.valorSubTotal), 0);
+            this.floatTotalItems = this.floatTotalItems.toFixed(2);
+        },
+
+        updateItem(index) {
+            let item = this.arrItems[index];
+
+            let cantidadSalida = parseInt(item.cantidad);
+            // usa cantidadDisponible si existe, si no, cantidadSaldo
+            let cantidadBodega = parseInt(
+                (item.cantidadDisponible != null ? item.cantidadDisponible : item.cantidadSaldo) || 0
+            );
+
+            if (isNaN(cantidadSalida) || cantidadSalida < 0) {
+                cantidadSalida = 0;
+                item.cantidad = 0;
+                item.cantidadSalida = 0;
+            }
+
+            if (cantidadBodega <= 0) {
+                Swal.fire("Atención!","La Cantidad en bodega no puede ser cero","warning");
+                item.cantidad = 0;
+                item.cantidadSalida = 0;
+                item.valorSubTotal = 0;
+            } else if (cantidadSalida > cantidadBodega) {
+                Swal.fire("Atención!","La Cantidad de salida no puede ser mayor a la cantidad en bodega","warning");
+                item.cantidad = cantidadBodega;
+                item.cantidadSalida = cantidadBodega;
+                cantidadSalida = cantidadBodega;
+            }
+
+            let valorUnitario = parseFloat(item.valorUnitario);
+            if (isNaN(valorUnitario) || valorUnitario <= 0) {
+                Swal.fire("Atención!","El valor unitario no puede ser cero o vacío","warning");
+                valorUnitario = 0;
+                item.valorUnitario = 0;
+            }
+
+            let valorTotal = parseFloat(cantidadSalida * valorUnitario) || 0;
+            item.valorSubTotal = valorTotal.toFixed(2);
+
+            this.floatTotalItems = this.arrItems.reduce((acc, it) => acc + parseFloat(it.valorSubTotal || 0), 0);
             this.floatTotalItems = this.floatTotalItems.toFixed(2);
         },
 

@@ -7,6 +7,10 @@ $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
+if (!checkPermisoLegacy("r", "contra-modalidadanexobusca.php")) {
+	header("location: index2");
+	die();
+}
 ?>
 <!DOCTYPE>
 <html lang="es">
@@ -18,7 +22,7 @@ date_default_timezone_set("America/Bogota");
     <title>:: IDEAL 10 - Parametrización</title>
 
     <script type="text/javascript" src="jquery-1.11.0.min.js"></script>
-    <script type="text/javascript" src="css/programas.js"></script>
+    <script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
     <script>
         function verUltimaPos(idcta, subm, filas) {
             var scrtop = $('#divdet').scrollTop();
@@ -33,33 +37,46 @@ date_default_timezone_set("America/Bogota");
             location.href = "contra-modalidadanexoedita.php?idproceso=" + idcta + "&idproceso2=" + subm + "&scrtop=" + scrtop + "&totreg=" + filas + "&altura=" + altura + "&numpag=" + numpag + "&limreg=" + limreg;
         }
     </script>
-    <link href="css/css2.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
-    <link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
+    <link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
+    <link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
     <script>
         function eliminar_inf(codigo) {
             document.getElementById('iddel').value = codigo;
             despliegamodalm('visible', '4', 'Esta Seguro de Eliminar los Datos Basicos de Contrato', '1');
         }
+
         function despliegamodalm(_valor, _tip, mensa, pregunta) {
             document.getElementById("bgventanamodalm").style.visibility = _valor;
-            if (_valor == "hidden") { document.getElementById('ventanam').src = ""; }
-            else {
+            if (_valor == "hidden") {
+                document.getElementById('ventanam').src = "";
+            } else {
                 switch (_tip) {
                     case "1":
-                        document.getElementById('ventanam').src = "ventana-mensaje1.php?titulos=" + mensa; break;
+                        document.getElementById('ventanam').src = "ventana-mensaje1.php?titulos=" + mensa;
+                        break;
                     case "2":
-                        document.getElementById('ventanam').src = "ventana-mensaje3.php?titulos=" + mensa; break;
+                        document.getElementById('ventanam').src = "ventana-mensaje3.php?titulos=" + mensa;
+                        break;
                     case "3":
-                        document.getElementById('ventanam').src = "ventana-mensaje2.php?titulos=" + mensa; break;
+                        document.getElementById('ventanam').src = "ventana-mensaje2.php?titulos=" + mensa;
+                        break;
                     case "4":
-                        document.getElementById('ventanam').src = "ventana-consulta1.php?titulos=" + mensa + "&idresp=" + pregunta; break;
+                        document.getElementById('ventanam').src = "ventana-consulta1.php?titulos=" + mensa + "&idresp=" + pregunta;
+                        break;
                 }
             }
         }
-        function funcionmensaje() { document.location.href = "contra-modalidadanexo.php"; }
+
+        function funcionmensaje() {
+            document.location.href = "contra-modalidadanexo.php";
+        }
+
         function respuestaconsulta(pregunta) {
             switch (pregunta) {
-                case "1": document.getElementById('ocudel').value = "1"; document.form2.submit(); break;
+                case "1":
+                    document.getElementById('ocudel').value = "1";
+                    document.form2.submit();
+                    break;
             }
         }
     </script>
@@ -78,11 +95,13 @@ date_default_timezone_set("America/Bogota");
 </head>
 
 <body>
-    <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+
     <span id="todastablas2"></span>
     <table>
         <tr>
-            <script>barra_imagenes("para");</script><?php cuadro_titulos(); ?>
+            <script>
+                barra_imagenes("para");
+            </script><?php cuadro_titulos(); ?>
         </tr>
         <tr><?php menu_desplegable("para"); ?></tr>
     </table>
@@ -115,7 +134,7 @@ date_default_timezone_set("America/Bogota");
                 </path>
             </svg>
         </button>
-        
+
     </div>
     <div id="bgventanamodalm" class="bgventanamodalm">
         <div id="ventanamodalm" class="ventanamodalm">
@@ -336,7 +355,6 @@ onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:upperca
                                                 <td>$sino1</td>
                                                 <td>$sino2</td>
                                             </tr>";
-
                         }
                     }
                     $con += 1;

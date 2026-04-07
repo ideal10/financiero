@@ -166,7 +166,6 @@
         $pdf->SetFont('Helvetica','',8);
         $pdf->MultiCell(190,$pdf->getNumlines($responsable,190)*4,$responsable,"",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
-        $pdf->ln();
 
         $pdf->SetFillColor($colores['blue_light']['rgb']['r'],$colores['blue_light']['rgb']['g'],$colores['blue_light']['rgb']['b']);
         $pdf->MultiCell(30,4,"Fecha de certificado","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);

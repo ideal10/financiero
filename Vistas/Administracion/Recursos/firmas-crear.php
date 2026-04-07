@@ -4,7 +4,7 @@
 ?>
 <div class="d-flex">
     <div class="form-control">
-        <label class="form-label mb-0" for="">Fecha <span class="text-danger fw-bolder">*</span>:</label>
+        <label class="form-label" for="">Fecha <span class="text-danger fw-bolder">*</span>:</label>
         <input  type="date" v-model="strFecha">
         <ul class="m-0 p-0 fs-22 list-style-none fw-bold" v-if="errores.fecha">
             <li class="text-danger" v-for="(data,index) in errores.fecha" :key="index">{{data}}</li>

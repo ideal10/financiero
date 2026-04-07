@@ -162,7 +162,7 @@
                     $detalles = $dependencia['detalle'];
 
                     foreach ($detalles as $detalle) {
-                        $estilosTipo = $detalle['tipo'] =="C" ? "bg-white cursor-pointer" : "bg-gray";
+                        $estilosTipo = $detalle['tipo'] =="C" ? "bg-white cursor-pointer" : "bg-gray text-black-light fw-bold";
                         $nombre = $detalle['nombre'];
                         $fuente ="";
                         $auxiliar ="";
@@ -174,10 +174,19 @@
                             $auxiliar = 'ondblclick="mypop=window.open('."'".$detalle['auxiliar']."'".','."''".','."''".');mypop.focus();"';
                         }
 
+                        $copiar = $detalle['tipo']=="C" ? 
+                        '<button type="button"  onclick="navigator.clipboard.writeText('."'".$detalle['rubro_original']."'".')" class="btn btn-primary">copiar</button>' 
+                        : "";
+
                         if($this->validarPresupuesto($detalle['definitivo'])){$resaltar = 'bg-warning';}
                         $htmlBody.='
-                            <tr class="'.$estilosTipo.' '.$resaltar.'" '.$auxiliar.'>
-                                <td class="text-start">'.$detalle['rubro'].'</td>
+                            <tr onclick="navigator.clipboard.writeText('."'".$detalle['rubro_original']."'".')" class="'.$estilosTipo.' '.$resaltar.'" '.$auxiliar.'>
+                                <td class="text-start">
+                                    <div class="d-flex gap-1 align-items-center">
+                                        '.$copiar.'
+                                        '.$detalle['rubro'].'
+                                    </div>
+                                </td>
                                 <td class="text-start">'.$nombre.'</td>
                                 <td class="text-right">'.formatNum($detalle['inicial'],2).'</td>
                                 <td class="text-right">'.formatNum($detalle['total_adicion'],2).'</td>
@@ -346,13 +355,20 @@
 
                         if($flag){
                             $cpc = isset($usada['cpc']) && $usada['cpc'] != "" ? "-".$usada['cpc'] : "";
-                            $auxiliar =URL."/ccp-auxiliarIngresosCuenta.php?vig=$usada[vigencia_gasto]&sec=$usada[seccion_presupuestal]";
-                            $auxiliar.="&cuenta=$usada[cuenta]&fuente=$usada[fuente]&medio=$usada[medio_pago]&cpc=$cpc&fechaIni=$arrFiltros[fecha_inicial_formato]";
-                            $auxiliar.="&fechaFin=$arrFiltros[fecha_final_formato]";
+                            $cta = str_replace("-","_",$usada['cuenta']); 
+
+                            $rubroOriginal = "$usada[cuenta]-$usada[fuente]-$usada[seccion_presupuestal]-$usada[vigencia_gasto]-$usada[medio_pago]-$usada[cpc]";
+                            $rubroAuxiliar = "$cta-$usada[fuente]-$usada[seccion_presupuestal]-$usada[vigencia_gasto]-$usada[medio_pago]-$usada[cpc]";
+
+                            $rubroOriginal = "$usada[cuenta]-$usada[fuente]-$usada[seccion_presupuestal]-$usada[vigencia_gasto]-$usada[medio_pago]-$usada[cpc]";
+                            $auxiliar =URL."/presupuesto/reportes/auxiliar/ingresos";
+                            $auxiliar.="?fecha_inicial=$arrFiltros[fecha_inicial]&fecha_final=$arrFiltros[fecha_final]&rubro=$rubroAuxiliar&tipo=rubro_ingreso";
+                            
+                           
                             $rubro = "$usada[cuenta]-$usada[fuente]";
                             $rubro.= $cpc != "" ? "-".$cpc : "";
-
                             $usada['rubro'] = $rubro;
+                            $usada['rubro_original'] = $rubroOriginal;
                             $usada['auxiliar'] = $auxiliar;
                             $usada['codigo'] = $cuenta['codigo'];
                             $usada['tipo'] = $cuenta['tipo'];

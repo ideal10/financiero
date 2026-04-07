@@ -10,6 +10,7 @@
 			}
         }
         public function login(){
+            runMigrations("migrate");
             $this->updateInfo();
             $configBasica = configBasica();
             $razonsocial = strtoupper(replaceChar(($configBasica['razonsocial'])));
@@ -62,7 +63,6 @@
 
         private function updateInfo(){
             require_once BASE_URL.'/Librerias/services/Navegacion/Navegacion.php';
-            updateExcel();
             insertFuncionesAuditoria("srv_funciones",["Reversion Factura"]);
             $this->model->insertFirmasCabecera([
                 [
@@ -79,6 +79,11 @@
                     "id"=>3,
                     "nombre"=>"Aprobar nomina",
                     "modulo"=>2
+                ],
+                [
+                    "id"=>4,
+                    "nombre"=>"Modificación a la programación presupuestal",
+                    "modulo"=>11
                 ],
             ]);
             $nav = new Navegacion(new Mysql());

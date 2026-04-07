@@ -640,29 +640,40 @@
             LEFT JOIN hum_contratos_ptto_pagos ptto 
             ON ptto.contrato_id = aux.codFuncionario AND estado = 'S'
             AND aux.seccionPresu = ptto.seccion AND ptto.centro = aux.centroCosto 
-            WHERE consvigencia = $this->intIdCdp AND vigencia = $this->intVigencia $strTercero";
+            WHERE consvigencia = $this->intIdCdp AND vigencia = $this->intVigencia $strTercero
+            GROUP BY aux.tipoPago,aux.documento,aux.seccionPresu,aux.centroCosto,
+            aux.cuentaPresu,aux.proyecto,aux.programatico,aux.fuente,aux.tipoGasto,aux.meta";
             $request = $this->select_all($sql);
             return $request;
         }
 
         public function selectNominaDescuentos(int $intConsecutivo,int $intContrato,string $strTipoPago){
             $this->intConsecutivo = $intConsecutivo;
-            $sql = "SELECT * FROM humnomina_det_desc
-            WHERE id_nom = $this->intConsecutivo AND tipo_pago = '$strTipoPago' AND contrato_id = $intContrato AND tipo_descuento = 'DE' AND estado = 'S'";
+            
+            $sql = "SELECT det.*,ret.modo_pago FROM humnomina_det_desc det
+            INNER JOIN humretenempleados ret ON ret.id = det.id_descuento
+            WHERE det.id_nom = $this->intConsecutivo AND det.tipo_pago = '$strTipoPago' 
+            AND det.contrato_id = $intContrato AND det.tipo_descuento = 'DE' AND det.estado = 'S'";
             $request = $this->select_all($sql);
             foreach ($request as &$data) {
-                $data['detalle'] = $this->selectCuentaDescuento($data['tipo_retencion']);
+                $data['detalle'] = $this->selectCuentaDescuento($data['tipo_retencion'],$data['modo_pago']);
             }
             return $request;
         }
 
-        public function selectCuentaDescuento($codigo){
-            $sql = "SELECT DISTINCT T1.nombre,T1.beneficiario,T2.cuenta
-                FROM humvariablesretenciones AS T1
-                INNER JOIN humvariablesretenciones_det AS T2 ON T1.codigo = T2.codigo
-                WHERE T1.codigo = '$codigo' AND T2.credito = 'S' ORDER BY T2.fechainicial LIMIT 1";
-
-            return $this->select($sql);
+        public function selectCuentaDescuento($codigo,$medio="CSF"){
+            if($medio =="CSF"){
+                $sql = "SELECT DISTINCT T1.nombre,T1.beneficiario,T2.cuenta
+                    FROM humvariablesretenciones AS T1
+                    INNER JOIN humvariablesretenciones_det AS T2 ON T1.codigo = T2.codigo
+                    WHERE T1.codigo = '$codigo' AND T2.credito = 'S' ORDER BY T2.fechainicial LIMIT 1";
+                $request = $this->select($sql);
+            }else{
+                $sql = "SELECT nombre,cuentacontable as cuenta FROM tesomediodepagossf WHERE id = '$codigo'";
+				$request = $this->select($sql);
+				$request['beneficiario'] = configBasica()['nit'];
+            }
+            return $request;
         }
 
         public function selectCuentaRetencion($codigo){

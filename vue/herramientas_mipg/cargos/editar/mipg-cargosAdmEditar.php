@@ -152,8 +152,10 @@
 				$varJefe = $_POST['jefe'];
 				$varDependencia = $_POST['dependencia'];
 				$varNivel = $_POST['nsalarial'];
+				$varTipo = $_POST['tcargo'];
+				$varGrado = $_POST['gcargo'];
                 $arrRequisitos = json_decode($_POST['requisitos'],true);
-				$request = $this->updateData(array("codigo"=>$varCodigo,"nombre"=>$varNombre, "jefe"=>$varJefe, "dependencia"=>$varDependencia, "nivel"=>$varNivel),$arrRequisitos);
+				$request = $this->updateData(array("codigo"=>$varCodigo,"nombre"=>$varNombre, "jefe"=>$varJefe, "dependencia"=>$varDependencia, "nivel"=>$varNivel, "tipo"=>$varTipo, "grado"=>$varGrado),$arrRequisitos);
 				if(is_numeric($request) && $request> 0 ){
                     insertAuditoria("mipg_auditoria","mipg_funciones_id",4,"Editar",$varCodigo);
 					$arrResponse = array("status"=>true,"msg"=>"Datos guardados.");
@@ -171,7 +173,7 @@
 			$sql = "SELECT * FROM planaccargos WHERE nombrecargo = '{$this->arrData['nombre']}' AND codcargo!={$this->arrData['codigo']}";
 			$request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
 			if(empty($request)){
-				$sql = "UPDATE planaccargos SET codpadre = '{$this->arrData['jefe']}', nombrecargo = '{$this->arrData['nombre']}', dependencia = '{$this->arrData['dependencia']}', clasificacion = '{$this->arrData['nivel']}' WHERE codcargo = '{$this->arrData['codigo']}'";
+				$sql = "UPDATE planaccargos SET codpadre = '{$this->arrData['jefe']}', nombrecargo = '{$this->arrData['nombre']}', dependencia = '{$this->arrData['dependencia']}', clasificacion = '{$this->arrData['nivel']}', tipo = '{$this->arrData['tipo']}', grado = '{$this->arrData['grado']}' WHERE codcargo = '{$this->arrData['codigo']}'";
 				$request = intval(mysqli_query($this->linkbd,$sql));
                 if(!empty($requisitos)){
                     mysqli_query($this->linkbd,"DELETE FROM planaccargos_requisitos WHERE cargo_id = {$this->arrData['codigo']}");

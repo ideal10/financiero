@@ -27,6 +27,10 @@
             <input type="text" :value="objTercero.nombre" disabled>
         </div>
     </div>
+    <div class="form-control">
+        <label class="form-label">Neto a pagar:</label>
+        <input type="text"  :value="formatMoney(objLiquidacion.neto_pago)" disabled >
+    </div>
 </div>
 <div class="form-control">
     <label class="form-label">Descripción:</label>
@@ -38,7 +42,7 @@
 </div>
 <div ref="rTabsContent" class="nav-tabs-content">
     <div class="nav-content active">
-        <table class="table table-hover fw-normal">
+        <table class="table fw-normal">
             <thead>
                 <tr class="text-center">
                     <th>Cuenta</th>
@@ -66,7 +70,7 @@
         <table class="table table-hover fw-normal">
             <thead>
                 <tr class="text-center">
-                    <th>CCPET</th>
+                    <th>Rubro Presupuestal</th>
                     <th>Descripción</th>
                     <th>CDP</th>
                     <th>RP</th>

@@ -6,6 +6,14 @@ var app = new Vue({
     el:"#myapp",
     data() {
         return {
+            /* Paginacion */
+            arrBotones:[],
+            paginaActual: 1,
+            intInicioPagina:1,
+            intTotalPaginas:1,
+            intTotalBotones:1,
+            selectPorPagina:25,
+
             isLoading: false,
             txtSearch: '',
             id: 0,
@@ -74,10 +82,6 @@ var app = new Vue({
             const objData = await response.json();
             this.modalidades = objData.modalidades;
             this.fuentes = objData.fuentes;
-            this.productosNivelUno = objData.nivel_uno;
-            this.productosNivelDos = objData.nivel_dos;
-            this.productosNivelTres = objData.nivel_tres;
-            this.productosNivelCuatro = objData.nivel_cuatro;
             this.isLoading = false;
         },
 
@@ -93,10 +97,6 @@ var app = new Vue({
             const objData = await response.json();
             this.modalidades = objData.modalidades;
             this.fuentes = objData.fuentes;
-            this.productosNivelUno = objData.nivel_uno;
-            this.productosNivelDos = objData.nivel_dos;
-            this.productosNivelTres = objData.nivel_tres;
-            this.productosNivelCuatro = objData.nivel_cuatro;
             this.fechaCreacion = objData.data.fechaCreacion;
             this.fechaInicio = objData.data.fechaInicio;
             this.duracion = objData.data.duracion;
@@ -118,18 +118,23 @@ var app = new Vue({
             this.isLoading = false;
         },
 
-        async getNivelCinco() {
-            this.productos = this.productosCopy = [];
-            if (this.nivelCuatro == "") {
-                return false;
-            }
-
-            const formData = new FormData();
-            formData.append("action","nivelCinco");
-            formData.append("padre",this.nivelCuatro);
+        async getPaginacionCodigosUnspsc(intPagina = 1) {
+            this.paginaActual = intPagina;
+            let formData = new FormData();
+            formData.append("action", "getDatosUnspsc");
+            formData.append("txt_search", this.txtSearch);
+            formData.append("limite_pagina", this.selectPorPagina);
+            formData.append("pagina_actual", this.paginaActual);
+            this.isLoading = true;
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
-            this.productos = this.productosCopy = objData.nivel_cinco;
+            this.productos = objData.data;
+            this.intInicioPagina  = objData.start_page;
+            this.intTotalBotones = objData.limit_page;
+            this.intTotalPaginas = objData.total_pages;
+            this.getBotones();
+            this.isLoading = false;
+            this.modalProductos = true;
         },
 
         async getProducto() {
@@ -147,26 +152,6 @@ var app = new Vue({
             } else {
                 Swal.fire("Atención!",objData.msg,"warning");
                 this.codProducto = this.nameProducto = "";
-            }
-        },
-
-        /* metodos para procesar información */
-        clearNiveles() {
-            this.productos = this.productosCopy = [];
-        },
-
-        async searchData(option) {
-            let search = "";
-
-            switch (option) {
-                case "modalProductos":
-                    search = this.txtSearch.toLowerCase();
-                    this.productos = [...this.productosCopy.filter(e=>e.codigo.toLowerCase().includes(search) || e.nombre.toLowerCase().includes(search))];
-                    break;
-
-                default:
-                    console.log("Error, opción no encontrada");
-                    break;
             }
         },
 
@@ -359,6 +344,14 @@ var app = new Vue({
         viewFormatNumber: function(valor){
             return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
         },
+
+        getBotones:function(){
+            this.arrBotones = [];
+            for (let i = this.intInicioPagina; i < this.intTotalBotones; i++) {
+                this.arrBotones.push(i);
+            }
+        },
+
         /* enviar informacion excel o pdf */
     },
     computed:{

@@ -35,6 +35,7 @@
         <thead>
             <tr class="text-center">
                 <th>ID</th>
+                <th>Número</th>
                 <th>Vigencia</th>
                 <th>Fecha</th>
                 <th>Tipo de acto</th>
@@ -49,7 +50,8 @@
             </tr>
         </thead>
         <tbody>
-            <tr v-for="(data,index) in arrData" :key="index" @dblclick="view('',data.consecutivo,data.vigencia)"> 
+            <tr v-for="(data,index) in arrData" :key="index" @dblclick="view('',data.id)"> 
+                <td class="text-center">{{data.id}}</td>
                 <td class="text-center">{{data.consecutivo}}</td>
                 <td class="text-center">{{data.vigencia}}</td>
                 <td class="text-center">{{data.fecha}}</td>
@@ -57,7 +59,7 @@
                     {{data.tipo_acto == 1 ? "Por acuerdo" : data.tipo_acto==2 ? "Por resolucion" : "Por decreto"}}
                 </td>
                 <td class="text-center">{{data.tipo_acuerdo == "M" ? "Modificación" : "Inicial"}}</td>
-                <td>{{data.numero}}</td>
+                <td>{{data.descripcion}}</td>
                 <td class="text-right">{{$formatNumber(data.inicial)}}</td>
                 <td class="text-right">{{$formatNumber(data.adicion)}}</td>
                 <td class="text-right">{{$formatNumber(data.reduccion)}}</td>
@@ -69,9 +71,9 @@
                 </td>
                 <td>
                    <div class="d-flex justify-center gap-2">
-                        <app-button v-if="data.archivo != ''" btn="archivo" @click="view('buscar','','',data.archivo)"></app-button>
-                        <app-button btn="editar" @click="view('',data.consecutivo,data.vigencia)"></app-button>
-                        <?php if(checkPermiso("d")){?> <app-button btn="eliminar" v-if="data.estado == 'S'" @click="changeStatus(data.consecutivo,data.vigencia)"></app-button> <?php }?>
+                        <app-button v-if="data.archivo != ''" btn="archivo" @click="view('buscar','',data.archivo)"></app-button>
+                        <app-button btn="editar" @click="view('',data.id)"></app-button>
+                        <?php if(checkPermiso("d")){?> <app-button btn="eliminar" v-if="data.estado == 'S'" @click="changeStatus(data.id)"></app-button> <?php }?>
                    </div> 
                 </td>
             </tr>

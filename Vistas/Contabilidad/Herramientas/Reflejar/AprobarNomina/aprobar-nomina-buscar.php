@@ -39,7 +39,7 @@
         <table class="table table-hover fw-normal">
             <thead>
                 <tr class="text-center">
-                    <th>Código</th>
+                    <th>Obligación</th>
                     <th>Fecha</th>
                     <th>Liquidación</th>
                     <th>Solicitud</th>

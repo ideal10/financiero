@@ -35,6 +35,10 @@
     //POAI
     $router->setRoute("planeacion/reportes/poai/buscar/", "Planeacion/Reportes/Poai/buscar");
 
+    //Seguimiento al plan de desarrollo territorial
+    $router->setRoute("planeacion/reportes/seguimiento-pdt/buscar/", "Planeacion/Reportes/SeguimientoPdt/buscar");
+    $router->setRoute("planeacion/reportes/seguimiento-pdt-fuentes/buscar/", "Planeacion/Reportes/SeguimientoPdtFuentes/buscar");
+
     //Informe SGP
     $router->setRoute("planeacion/reportes/informe-sgp/buscar/", "Planeacion/Reportes/InformeSgp/buscar");
 ?>

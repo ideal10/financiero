@@ -61,8 +61,7 @@ titlepag();
                 document.form2.agregadet.value = 1;
                 //			document.form2.chacuerdo.value=2;
                 document.form2.submit();
-            }
-            else {
+            } else {
                 alert("Falta informacion para poder Agregar");
             }
         }
@@ -89,14 +88,12 @@ titlepag();
                     document.form2.oculto.value = '2';
                     document.form2.submit();
                 }
-            }
-            else {
+            } else {
                 if (vvigencias.length > 0) {
                     alert('El Predio tiene Pagos Pendientes');
                     document.form2.recibo.focus();
                     document.form2.recibo.select();
-                }
-                else {
+                } else {
                     alert('Faltan datos para completar el registro' + document.form2.recibo.value);
                     document.form2.recibo.focus();
                     document.form2.recibo.select();
@@ -185,11 +182,13 @@ titlepag();
 </head>
 
 <body>
-    <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+
     <span id="todastablas2"></span>
     <table>
         <tr>
-            <script>barra_imagenes("teso");</script><?php cuadro_titulos(); ?>
+            <script>
+                barra_imagenes("teso");
+            </script><?php cuadro_titulos(); ?>
         </tr>
         <tr><?php menu_desplegable("teso"); ?></tr>
     </table>
@@ -266,7 +265,6 @@ titlepag();
                 } else {
                     if ($fecha[2] <= 6) {
                         $tasamoratoria[0] = $tasam[1];
-
                     } else {
                         if ($fecha[2] <= 6) {
                             $tasamoratoria[0] = $tasam[2];
@@ -386,13 +384,13 @@ titlepag();
                         $_POST['detallerc'] = $row[1];
                     }
                     if ($_POST['detallerc'] == '') {
-                        ?>
+                ?>
                         <script>
                             alert("Recibo de Caja Incorrecto");
                             document.form2.recibo.focus();
                             document.form2.recibo.select();
                         </script>
-                        <?php
+                <?php
                     }
                 }
                 ?>
@@ -518,16 +516,16 @@ titlepag();
                         <td><select name="tipop" onChange="validar();" disabled>
                                 <option value="">Seleccione ...</option>
                                 <option value="urbano" <?php if ($_POST['tipop'] == 'urbano')
-                                    echo "SELECTED" ?>>Urbano
-                                    </option>
-                                    <option value="rural" <?php if ($_POST['tipop'] == 'rural')
-                                    echo "SELECTED" ?>>Rural
-                                    </option>
-                                </select>
-                            </td>
-                            <?php
-                                if ($_POST['tipop'] == 'urbano') {
-                                    ?>
+                                                            echo "SELECTED" ?>>Urbano
+                                </option>
+                                <option value="rural" <?php if ($_POST['tipop'] == 'rural')
+                                                            echo "SELECTED" ?>>Rural
+                                </option>
+                            </select>
+                        </td>
+                        <?php
+                        if ($_POST['tipop'] == 'urbano') {
+                        ?>
                             <td class="saludo1">Estratos:</td>
                             <td><select name="estrato" disabled>
                                     <option value="">Seleccione ...</option>
@@ -548,9 +546,9 @@ titlepag();
                                     ?>
                                 </select> <input type="hidden" value="<?php echo $_POST['nestrato'] ?>" name="nestrato">
                             </td>
-                            <?php
-                                } else {
-                                    ?>
+                        <?php
+                        } else {
+                        ?>
                             <td class="saludo1">Rango Avaluo:</td>
                             <td>
                                 <select name="rangos">
@@ -574,9 +572,9 @@ titlepag();
                                 <input type="hidden" value="<?php echo $_POST['nrango'] ?>" name="nrango"> <input
                                     type="hidden" value="0" name="agregadet">
                             </td>
-                            <?php
-                                }
-                                ?>
+                        <?php
+                        }
+                        ?>
                     </tr>
                 </table>
                 <div class="subpantallac">
@@ -730,7 +728,6 @@ titlepag();
                     $sqlr = "insert into tesopazysalvo (codigocatastral,idrecibo,fecha,estado,destino) values ('$_POST[codcat]','$_POST[recibo]','$fechaf','S','$_POST[destino]')";
                     if (!mysqli_query($linkbd, $sqlr)) {
                         echo "<table class='inicio'><tr><td class='saludo1'>No Se ha podido Generar el Paz y Salvo <img src='imagenes\alert.png'>" . mysqli_error($linkbd) . "</td></tr></table>";
-
                     } else {
                         $npaz = mysqli_insert_id($linkbd);
                         echo "<table class='inicio'><tr><td class='saludo1'>Se ha  Generado el Paz y Salvo N° $npaz <img src='imagenes\confirm.png'></td></tr></table>";

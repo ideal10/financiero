@@ -9,6 +9,9 @@
 		private $strTerceroRecaudo;
 		private $strObjeto;
 		private $intConsecutivo;
+		private $strVigencia;
+		private $intSanciones;
+		private $intIntereses;
 		
 		private $strDescripcion;
 		private $intContrato;
@@ -18,6 +21,7 @@
 		private $strVariableRetencion;
 		private $strModoPago;
 		private $strTercero;
+		private $intIdEditar;
 
 
 		private $intVigencia;
@@ -43,22 +47,32 @@
 			$this->intValorTotal = $data['valorTotal'];
 			$this->strTerceroRecaudo = $data['terceroRecaudo'];
 			$this->strObjeto = $data['objeto'];
-			$sql="INSERT INTO tesoindustriaretenciones_cab(fecha, periodo, mes, valor, tercero, banco, concepto, estado) VALUES(?,?,?,?,?,?,?,?)";
+			$this->strVigencia = $data['vigenciaPeriodo'];
+			$this->intSanciones = $data['valorSanciones'];
+			$this->intIntereses = $data['valorIntereses'];
+			$sql="INSERT INTO tesoindustriaretenciones_cab(fecha, periodo, mes, valor, tercero, banco, concepto, estado, vigencia, sanciones, intereses) VALUES(?,?,?,?,?,?,?,?,?,?,?)";
 			$request = $this->insert($sql,[
 				$this->strFecha,
 				$this->strTipoPeriodo,
 				$this->strMesPeriodo,
-				$this->intValorTotal,
+				$this->intValorTotal ?? 0,
 				$this->strTerceroRecaudo,
 				$this->strCuentaBanco,
 				$this->strObjeto,
-				'S'
+				'S',
+				$this->strVigencia,
+				$this->intSanciones ?? 0,
+				$this->intIntereses ?? 0,
 			]);
+			
 			return $request;
 		}
 		public function insertDet(int $intConsecutivo,array $data){
 			$this->intConsecutivo = $intConsecutivo;
 			
+			$sql = "DELETE FROM tesoindustriaretenciones_det WHERE id_cab = ?";
+			$this->delete($sql, [$this->intConsecutivo]);
+
 			foreach ($data as $d) {
 				$sql="INSERT INTO tesoindustriaretenciones_det(id_cab, tercero, valor, estado) VALUES(?,?,?,?)";
 				$request = $this->insert($sql,[
@@ -93,8 +107,6 @@
 						return $det['sector'] == $e['id_sector'];
 					}))[0]['id_cuenta'];
 				} */
-				
-				//Pagos
 				if(!isset($det['cod_para']) && !isset($det['tipo_descuento'])){
 						if($det['tipo'] == 'F'){
 						$numero_sector = '';
@@ -135,46 +147,40 @@
 				}
 			}
 		}
-		public function updateData(int $intConsecutivo,string $strDescripcion,string $strFecha, int $intContrato, float $intValorDeuda,int $intCuotas,
-		string $strModoPago, string $strVariableRetencion,string $strTercero){
-			$this->intConsecutivo = $intConsecutivo;
-			$this->strDescripcion = $strDescripcion;
-			$this->strFecha = $strFecha;
-			$this->intContrato = $intContrato;
-			$this->intValorDeuda = $intValorDeuda;
-			$this->intCuotas = $intCuotas;
-			$this->strModoPago = $strModoPago;
-			$this->strVariableRetencion = $strVariableRetencion;
-			$this->strTercero = $strTercero;
-			$sql="UPDATE humretenempleados SET descripcion=?, id_retencion=?, fecha=?, empleado=?, deuda=?, ncuotas=?,idfuncionario=?, modo_pago=?
-			WHERE id = $this->intConsecutivo";
+
+		public function updateData(array $data){
+			$this->intIdEditar = $data['idConsecutivo'];
+			$this->strFecha = $data['fechaSolicitud'];
+			$this->strTipoPeriodo = $data['tipoPeriodo'];
+			$this->strMesPeriodo = $data['mesPeriodo'];
+			$this->strCuentaBanco = $data['cuentaBanco'];
+			$this->intValorTotal = $data['valorTotal'];
+			$this->strTerceroRecaudo = $data['terceroRecaudo'];
+			$this->strObjeto = $data['objeto'];
+			$this->strVigencia = $data['vigenciaPeriodo'];
+			$this->intSanciones = $data['valorSanciones'];
+			$this->intIntereses = $data['valorIntereses'];
+			
+			$sql="UPDATE tesoindustriaretenciones_cab SET fecha=?, periodo=?, mes=?, valor=?, tercero=?, banco=?, concepto=?, estado=?, vigencia=?, sanciones=?, intereses=? WHERE id = $this->intIdEditar";
 			$request = $this->update($sql,[
-				$this->strDescripcion,
-				$this->strVariableRetencion,
 				$this->strFecha,
-				$this->strTercero,
-				$this->intValorDeuda,
-				$this->intCuotas,
-				$this->intContrato,
-				$this->strModoPago
+				$this->strTipoPeriodo,
+				$this->strMesPeriodo,
+				$this->intValorTotal ?? 0,
+				$this->strTerceroRecaudo,
+				$this->strCuentaBanco,
+				$this->strObjeto,
+				'S',
+				$this->strVigencia,
+				$this->intSanciones ?? 0,
+				$this->intIntereses ?? 0,
 			]);
 			return $request;
 		}
-		public function updateStatus(int $intConsecutivo,int $intContrato,string $strVariableRetencion,string $estado){
-			$this->intContrato = $intContrato;
-			$this->intConsecutivo = $intConsecutivo;
-			$this->strVariableRetencion = $strVariableRetencion;
-			/*$sql = "UPDATE humretenempleados SET estado =? WHERE id_retencion = '$this->strVariableRetencion' AND idfuncionario=$this->intContrato AND estado = 'S'";
-			$request = $this->update($sql, ["N"]);*/
 
-			$sql = "UPDATE humretenempleados SET estado = ? WHERE id = $this->intConsecutivo";
-			$request = $this->update($sql,[$estado]);
-
-			return $request;
-		}
 		public function selectEdit($intConsecutivo){
 			$this->intConsecutivo = $intConsecutivo;
-			$sql = "SELECT id, fecha, periodo, mes, valor, tercero, banco, concepto
+			$sql = "SELECT id, fecha, periodo, mes, valor, tercero, banco, concepto, vigencia, sanciones, intereses
 			FROM tesoindustriaretenciones_cab WHERE id = $this->intConsecutivo";
 			$request = $this->select($sql);
 			$nombrebanco = getPaginacionCuentasBancarias(1,1,$request['banco']);
@@ -195,40 +201,7 @@
 			}
 			return $request;
 		}
-		public function selectTempCuotas(){
-			$this->delete("TRUNCATE TABLE humretenempleados_det");
-			$sql = "SELECT * FROM humretenempleados";
-			$request = $this->select_all($sql);
-			$arrContratos = $this->select_all("SELECT id,tercero FROM hum_contratos");
-			foreach ($request as $data) {
-				$idContrato = array_values(array_filter($arrContratos,function($e) use($data){return $e['tercero'] == $data['empleado'];}))[0]['id'];
-				$estadoCuota =$data['estado'];
-				$estadoDescuento =$data['estado'];
-				$totalCuotas = $data['ncuotas'];
-				$totalDeuda = $data['deuda'];
-				$valorCuota = $totalDeuda/$totalCuotas;
-				$arrCuotas = [];
-				$arrFecha = explode("-",$data['fecha']);
-				$mes = $arrFecha[0]."-".$arrFecha[1];
-				if($estadoDescuento !="P" && $data['habilitado'] == "D"){
-					$estadoDescuento = "N";
-				}else if($estadoDescuento =="P"){
-					$estadoCuota ="P";
-				}
-				for ($i=0; $i < $totalCuotas; $i++) {
-					array_push($arrCuotas,[
-						"tipo_pago"=>$data['tipopago'],
-						"cuota"=>$i+1,
-						"valor"=>$valorCuota,
-						"mes"=>$mes,
-						"estado"=>$estadoCuota,
-					]);
-				}
-				$sqlUpdate = "UPDATE humretenempleados SET estado=?,idfuncionario=? WHERE id = {$data['id']}";
-				$this->update($sqlUpdate,[$estadoDescuento,$idContrato]);
-				$this->insertDet($data['id'],$arrCuotas);
-			}
-		}
+
 		public function selectSearch($intPaginas,$intPaginaNow,$strFechaInicial,$strFechaFinal,$strDocumento,$intContrato,$strDescripcion){
 			$limit ="";
 			$intInicio = ($intPaginaNow-1)*$intPaginas;
@@ -268,21 +241,7 @@
 			$arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
 			return $arrResponse;
 		}
-		public function selectVariablesPago(){
-			$sql = "SELECT * FROM ccpethumvariables WHERE estado = 'S'";
-			$request = $this->select_all($sql);
-			return $request;
-		}
-		public function selectVariablesRetenciones(){
-			$sql = "SELECT * FROM humvariablesretenciones WHERE estado = 'S'";
-			$request = $this->select_all($sql);
-			return $request;
-		}
-		public function selectVariablesSsf(){
-			$sql = "SELECT id as codigo, nombre FROM tesomediodepagossf WHERE estado = 'S'";
-			$request = $this->select_all($sql);
-			return $request;
-		}
+	
 		public function selectTerceros(){
 			$sql = "SELECT cedulanit AS codigo,
 				CASE 

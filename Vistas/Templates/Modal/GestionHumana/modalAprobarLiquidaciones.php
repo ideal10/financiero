@@ -38,7 +38,11 @@
                             </tr>
                         </thead>
                         <tbody>
-                            <tr v-for="(data,index) in arrData" :key="index" @dblclick="selectItem(data,'aprobar_liquidaciones')">
+                            
+                            <tr v-if="arrData.length == 0">
+                                <td colspan="7" class="text-center fw-bold" >Recuerde que para aprobar una liquidación debe tener Solicitud, CDP y RP</td>
+                            </tr>
+                            <tr v-else v-for="(data,index) in arrData" :key="index" @dblclick="selectItem(data,'aprobar_liquidaciones')">
                                 <td class="text-center">{{data.nomina}}</td>
                                 <td>{{data.descripcion}}</td>
                                 <td class="text-center">{{data.vigencia}}</td>

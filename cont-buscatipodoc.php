@@ -1,15 +1,15 @@
 <?php
-    header("Cache-control: no-cache, no-store, must-revalidate");
-    header("Content-Type: text/html;charset=utf8");
+header("Cache-control: no-cache, no-store, must-revalidate");
+header("Content-Type: text/html;charset=utf8");
 
-    require 'comun.inc';
-    require 'funciones.inc';
+require 'comun.inc';
+require 'funciones.inc';
 
-    $linkbd = conectar_v7();
-    $linkbd->set_charset("utf8");
+$linkbd = conectar_v7();
+$linkbd->set_charset("utf8");
 
-    session_start();
-    date_default_timezone_set("America/Bogota");
+session_start();
+date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
 <html lang="es">
@@ -27,7 +27,7 @@
     <style>
     </style>
     <script type="text/javascript" src="jquery-1.11.0.min.js"></script>
-    <script type="text/javascript" src="css/programas.js"></script>
+    <script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
     <script>
         function verUltimaPos(idcta, filas) {
             var scrtop = $('#divdet').scrollTop();
@@ -45,37 +45,55 @@
     <script>
         function cambioswitch(id, valor) {
             document.getElementById('idestado').value = id;
-            if (valor == 1) { despliegamodalm('visible', '4', 'Desea activar Estado', '1'); }
-            else { despliegamodalm('visible', '4', 'Desea Desactivar Estado', '2'); }
+            if (valor == 1) {
+                despliegamodalm('visible', '4', 'Desea activar Estado', '1');
+            } else {
+                despliegamodalm('visible', '4', 'Desea Desactivar Estado', '2');
+            }
         }
+
         function despliegamodalm(_valor, _tip, mensa, pregunta) {
             document.getElementById("bgventanamodalm").style.visibility = _valor;
-            if (_valor == "hidden") { document.getElementById('ventanam').src = ""; }
-            else {
+            if (_valor == "hidden") {
+                document.getElementById('ventanam').src = "";
+            } else {
                 switch (_tip) {
                     case "1":
-                        document.getElementById('ventanam').src = "ventana-mensaje1.php?titulos=" + mensa; break;
+                        document.getElementById('ventanam').src = "ventana-mensaje1.php?titulos=" + mensa;
+                        break;
                     case "2":
-                        document.getElementById('ventanam').src = "ventana-mensaje3.php?titulos=" + mensa; break;
+                        document.getElementById('ventanam').src = "ventana-mensaje3.php?titulos=" + mensa;
+                        break;
                     case "3":
-                        document.getElementById('ventanam').src = "ventana-mensaje2.php?titulos=" + mensa; break;
+                        document.getElementById('ventanam').src = "ventana-mensaje2.php?titulos=" + mensa;
+                        break;
                     case "4":
-                        document.getElementById('ventanam').src = "ventana-consulta2.php?titulos=" + mensa + "&idresp=" + pregunta; break;
+                        document.getElementById('ventanam').src = "ventana-consulta2.php?titulos=" + mensa + "&idresp=" + pregunta;
+                        break;
                 }
             }
         }
-        function funcionmensaje() { }
+
+        function funcionmensaje() {}
+
         function respuestaconsulta(estado, pregunta) {
             if (estado == "S") {
                 switch (pregunta) {
-                    case "1": document.form2.cambioestado.value = "1"; break;
-                    case "2": document.form2.cambioestado.value = "0"; break;
+                    case "1":
+                        document.form2.cambioestado.value = "1";
+                        break;
+                    case "2":
+                        document.form2.cambioestado.value = "0";
+                        break;
                 }
-            }
-            else {
+            } else {
                 switch (pregunta) {
-                    case "1": document.form2.nocambioestado.value = "1"; break;
-                    case "2": document.form2.nocambioestado.value = "0"; break;
+                    case "1":
+                        document.form2.nocambioestado.value = "1";
+                        break;
+                    case "2":
+                        document.form2.nocambioestado.value = "0";
+                        break;
                 }
             }
             document.form2.submit();
@@ -124,11 +142,13 @@
 </head>
 
 <body>
-    <IFRAME src="alertas.php" name="alertas" id="alertas" style="display:none"></IFRAME>
+
     <span id="todastablas2"></span>
     <table>
         <tr>
-            <script>barra_imagenes("para");</script><?php cuadro_titulos(); ?>
+            <script>
+                barra_imagenes("para");
+            </script><?php cuadro_titulos(); ?>
         </tr>
         <tr><?php menu_desplegable("para"); ?></tr>
     </table>
@@ -425,8 +445,7 @@
                                     $_POST['lswitch1'][$row[0]] = 0;
                                 } else {
                                     $imgsem = "src='imagenes/sema_rojoON.jpg' title='Inactivo'";
-                                    $coloracti = "#C00";
-                                    ;
+                                    $coloracti = "#C00";;
                                     $_POST['lswitch1'][$row[0]] = 1;
                                 }
 
@@ -698,8 +717,7 @@
                                     $_POST['lswitch1'][$row[0]] = 0;
                                 } else {
                                     $imgsem = "src='imagenes/sema_rojoON.jpg' title='Inactivo'";
-                                    $coloracti = "#C00";
-                                    ;
+                                    $coloracti = "#C00";;
                                     $_POST['lswitch1'][$row[0]] = 1;
                                 }
 

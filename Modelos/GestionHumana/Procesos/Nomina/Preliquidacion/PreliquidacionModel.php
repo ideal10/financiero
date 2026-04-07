@@ -382,29 +382,15 @@
                     $sqlVacaciones = "SELECT COALESCE(SUM(det.dias_vaca),0) as vacaciones
                     FROM hum_vacaciones_det det
                     INNER JOIN hum_vacaciones cab ON cab.num_vaca = det.num_vaca
-                    WHERE det.doc_funcionario = '{$contrato['tercero']}' AND det.mes = '$this->intMes'
+                    WHERE cab.cod_fun = '{$contrato['codigo']}' AND det.mes = '$this->intMes'
                     AND det.vigencia = '$this->intAnio' AND cab.estado = 'S'";
 
                     $sqlIncapacidad = "SELECT COALESCE(SUM(det.dias_inca),0) as incapacidad
                     FROM hum_incapacidades_det det
                     LEFT JOIN hum_incapacidades cab ON cab.num_inca = det.num_inca
-                    WHERE det.doc_funcionario = '{$contrato['tercero']}' AND det.mes = '$this->intMes'
+                    WHERE cab.cod_fun = '{$contrato['codigo']}' AND det.mes = '$this->intMes'
                     AND det.vigencia = '$this->intAnio' AND cab.estado = 'S'";
 
-                    /*
-                    $mesTemp =$this->intMes < 10 ? "0".$this->intMes : $this->intMes;
-                    $fechaDescuento = $this->intAnio."-".$mesTemp;
-
-                    $sqlDescuentos = "SELECT
-                    cab.descripcion,
-                    det.valor,
-                    det.cuota
-                    FROM humretenempleados cab
-                    INNER JOIN humretenempleados_det det ON cab.id = det.cab_id
-                    WHERE cab.empleado = '{$contrato['tercero']}' AND SUBSTR(cab.fecha,1,7) = '$fechaDescuento'
-                    AND SUBSTR(det.mes,1,7) = '$fechaDescuento' AND cab.estado = 'S' AND det.estado='S'";
-
-                    $request[$i]['descuentos'] = $this->select_all($sqlDescuentos);*/
                     $request[$i]['dias_vacaciones'] = $this->select($sqlVacaciones)['vacaciones'];
                     $request[$i]['dias_incapacidad'] = $this->select($sqlIncapacidad)['incapacidad'];
                     $request[$i]['is_checked'] = 0;
