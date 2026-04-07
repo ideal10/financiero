@@ -1970,7 +1970,13 @@
                 "orden"=>2,
                 "opciones"=>[
                     //Desactiva
-                    
+                    [
+                        "nombre"=>"Acuerdos de Pago",
+                        "comando"=>"",
+                        "orden"=>9,
+                        "estado"=>0,
+                        "ruta"=>"serv-crearAcuerdoPago",
+                    ],
 
                     //Activa
                     [
