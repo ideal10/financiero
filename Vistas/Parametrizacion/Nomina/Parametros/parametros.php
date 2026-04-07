@@ -156,6 +156,19 @@
         </div>
     </div>
 </div>
+<div class="d-flex">
+    <div class="w-25">
+        <div class="d-flex w-50">   
+            <div class="form-control">
+                <label class="form-label" for="labelSelectName2">Retención Salarios:</label>
+                <select id="labelSelectName2" v-model="selectRetencion">
+                    <option value="0" selected>Seleccione</option>
+                    <option v-for="(data,index) in arrRetenciones" :key="index" :value="data.id">{{data.codigo}} - {{data.nombre}}</option>
+                </select>
+            </div>
+        </div>
+    </div>
+</div>
 <!-- MODALES -->
 <div v-show="isModal" class="modal">
     <div class="modal-dialog modal-lg" >

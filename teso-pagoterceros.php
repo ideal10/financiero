@@ -546,7 +546,7 @@ if (!checkPermisoLegacy("w", "teso-pagoterceros")) {
 									// }
 									//PARA LA PARTE CONTABLE SE TOMA DEL DETALLE DE LA PARAMETRIZACION LAS CUENTAS QUE INICIAN EN 2**********************
 
-									$sqlr = "select *from tesoretenciones where estado='S' order by codigo";
+									$sqlr = "SELECT * FROM tesoretenciones WHERE estado='S' ORDER BY codigo";
 									$res = mysqli_query($linkbd, $sqlr);
 									while ($row = mysqli_fetch_row($res)) {
 										echo "<option value='R-$row[0]' ";
@@ -559,7 +559,7 @@ if (!checkPermisoLegacy("w", "teso-pagoterceros")) {
 										$reten[] = 'R-' . $row[0];
 										$nreten[] = 'R - ' . $row[1] . " - " . $row[2];
 									}
-									$sqlr = "select *from tesoingresos where estado='S' AND (terceros != '' OR is_tercero = 1) order by codigo";
+									$sqlr = "SELECT * FROM tesoingresos WHERE estado='S' AND (terceros != '' OR is_tercero = 1) ORDER BY codigo";
 									$res = mysqli_query($linkbd, $sqlr);
 									while ($row = mysqli_fetch_row($res)) {
 										echo "<option value='I-$row[0]' ";
@@ -637,7 +637,7 @@ if (!checkPermisoLegacy("w", "teso-pagoterceros")) {
 						$_POST['dntipoRet'][] = $_POST['tipoRetencion'];
 						$_POST['agregadetdes'] = '0';
 					} else {
-						echo "<script>despliegamodalm('visible','2','La Retenci�n o Ingreso ya esta en la Lista');</script>";
+						echo "<script>despliegamodalm('visible','2','La Retención o Ingreso ya esta en la Lista');</script>";
 					}
 					echo "
 							<script>
@@ -734,8 +734,12 @@ if (!checkPermisoLegacy("w", "teso-pagoterceros")) {
 						$resultado = mysqli_query($linkbd, $query);
 						$arreglo = mysqli_fetch_row($resultado);
 						if (substr($_POST['ddescuentos'][$x], 2, $tm - 2) == '34') {
-							//$sqlrete="SELECT SUM(valorretencion) FROM hum_retencionesfun WHERE tiporetencion='34' AND vigencia='$_POST[vigencias]' AND mes='$_POST[mes]' AND estadopago='N'";
-							$sqlrete = "SELECT SUM(ret.valor) FROM humnomina_det_desc AS ret INNER JOIN humnomina AS nom on ret.id_nom = nom.id_nom WHERE ret.tipo_descuento = 'RE' AND ret.tipo_retencion = '34' AND nom.vigencia = '$_POST[vigencias]' AND nom.mes = '$_POST[mes]' AND ret.estado = 'S'";
+
+							$sqlrete_id = "SELECT COALESCE(retencion, 0) FROM humparametrosliquida";
+							$resrete_id = mysqli_query($linkbd, $sqlrete_id);
+							$rowrete_id = mysqli_fetch_row($resrete_id);
+							$tRetencion =  $rowrete_id[0];
+							$sqlrete = "SELECT SUM(ret.valor) FROM humnomina_det_desc AS ret INNER JOIN humnomina AS nom on ret.id_nom = nom.id_nom WHERE ret.tipo_descuento = 'RE' AND ret.tipo_retencion = '$tRetencion' AND nom.vigencia = '$_POST[vigencias]' AND nom.mes = '$_POST[mes]' AND ret.estado = 'S'";
 							$resrete = mysqli_query($linkbd, $sqlrete);
 							$rowrete = mysqli_fetch_row($resrete);
 							$vpor = 100;
