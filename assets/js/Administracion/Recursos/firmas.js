@@ -143,7 +143,7 @@ const app = {
                 this.arrModulos = objData.modulos;
                 this.arrDetalle = objData.data.detalle;
             }else{
-                //window.location.href=base_url+'/administracion/sistema/perfiles/ver/'+objData.consecutivo;
+                window.location.href=base_url+'/administracion/recursos/firmas/ver/'+objData.consecutivo;
             }
         },
 
@@ -156,15 +156,6 @@ const app = {
             const vue = this;
             if(this.objUsuario.documento == ""){
                 Swal.fire("Atención!","Debe seleccionar un firmante","warning");
-                return false;
-            }
-
-            let validarDetalle = this.arrDetalle.filter(function(e){
-                return e.documento == vue.objUsuario.documento;
-            });
-
-            if(validarDetalle.length > 0){
-                Swal.fire("Atención!","Este firmate ya fue agregado, intente con otro.","warning");
                 return false;
             }
 

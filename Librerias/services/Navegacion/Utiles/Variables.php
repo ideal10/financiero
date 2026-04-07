@@ -727,6 +727,13 @@
                         "nombre"=>"Facturas Persuasivas",
                         "comando"=>"TFM",
                         "orden"=>15,
+                        "estado"=>0,
+                        "ruta"=>"teso-ams-facturaspersuasivas",
+                    ],
+                    [
+                        "nombre"=>"Sistema de facturación",
+                        "comando"=>"TFM",
+                        "orden"=>15,
                         "estado"=>1,
                         "ruta"=>"teso-ams-facturaspersuasivas",
                     ],
