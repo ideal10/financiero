@@ -1,30 +1,35 @@
-<?php headerAdmin($data); ?>
+<?php 
+    headerAdmin($data); 
+    getModal("modalCuentasBancarias");
+?>
 <div class="w-100">
     <div class= "d-flex">
         <div class="d-flex">
             <div class="form-control">
                 <label class="form-label">Fecha <span class="text-danger fw-bolder">*</span>:</label>
                 <input type="date" v-model="strFecha">
+                <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.fecha" :key="index">{{data}}</li></ul>
             </div>
         </div> 
         <div class="d-flex w-100">    
             <div class="form-control">
                 <label class="form-label">Concepto Consignación <span class="text-danger fw-bolder">*</span>:</label>
-                <input type="text" v-model="">
+                <input type="text" v-model="txtConcepto">
+               <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.conceptoconsignacion" :key="index">{{data}}</li></ul>
                 <!--textarea class="resize-vertical max-vh-15" rows="1" ></textarea-->
             </div>
-        </div>
+        </div>*
     </div>
     <div class="d-flex">
         <div class="d-flex w-50">
             <div class="form-control">
                 <label class="form-label">No. Consignación <span class="text-danger fw-bolder">*</span>:</label>
-                <input type="text">
+                <input type="text" v-model="txtNoConsignacion">
             </div>
             <div class="form-control">
                 <label class="form-label">Cuenta Bancaria <span class="text-danger fw-bolder">*</span>:</label>
                 <div class="d-flex">
-                    <input type="text" class="w-25 bg-warning cursor-pointer" v-model="objCuentasBancarias.cuenta_banco" >
+                    <input type="text" class="w-25 bg-warning cursor-pointer" v-model="objCuentasBancarias.cuenta_banco"  @dblclick="isModalCuentasBancarias=true;getSearch(1,'bancos')" >
                     <input type="text" :value="objCuentasBancarias.nombre" disabled>
                 </div>
             </div>
@@ -33,11 +38,11 @@
             <div class="form-control">
                 <label class="form-label">Centro Costo <span class="text-danger fw-bolder">*</span>:</label>
                 <select v-show="!isSsf" v-model="selectCentroCosto">
-                    <option value="banco">ninguno</option>
+                    <option v-for="item in arrCentroCostos" :value="item.id_cc">{{item.id_cc+"-"+item.nombre}}</option>
                 </select>
-                <select v-show="isSsf" v-model="selectCentroCosto">
+                <!--<select v-show="isSsf" v-model="selectCentroCosto">
                     <option value="banco"></option>
-                </select>
+                </select> -->
             </div>
             <div class="form-control">
                 <label class="form-label">Valor:</label>
@@ -46,6 +51,7 @@
             <div class="form-control justify-between w-30">
                 <label class= "form-label"> &nbsp;</label>
                 <button type="button" class="btn btn-primary" @click="add()">Agregar</button>
+                 
             </div>
 
         </div>  
@@ -55,20 +61,8 @@
 
 
 
-
-<!-- <div class="form-control">
-    <label class="form-label">Nómina aprobada <span class="text-danger fw-bolder">*</span>:</label>
-    <input type="text" class="bg-warning cursor-pointer text-center" v-model="objNomina.id" @change="getSearch(1,'nominas',objNomina.id)" @dblclick="isModalNominasAprobadas=true;getSearch(1,'nominas')">
-</div>
-<div class="form-control">
-    <label class="form-label">Forma de pago <span class="text-danger fw-bolder">*</span>:</label>
-    <select>
-        <option value="cheque">Cheque</option>
-        <option value="transferencia">Transferencia</option>
-        <option value="caja">Caja</option>
-    </select>
-</div> -->
 <h2 class=mt-3 mb-2> Detalles Consignaciones</h2>
+<ul  class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.detalles" :key="index">{{data}}</li></ul>
 <table class="table table-hover fw-normal">
     <thead>
         <tr class="text-left">
@@ -79,27 +73,24 @@
             <th style="width: 15%;">Valor</th>
             <th style="width: 5%;">Opciones </th>
         </tr>
-        <tr class="text-center">
-            <th colspan="3"></th>
-            <th style="text-align: right;">Total:</th>
-             <th style="text-align: right;">0</th>
-        </tr>
-
-        <!--tr>
-            <th>Son:</th>
-            <th colspan="4"> <input type="text" style="width: 100%;"> </th>
-        </tr-->
-          
-    </thead>
-    <tbody class="fw-normal">
+        <tbody class="fw-normal">
         <tr v-for="(data,index) in detalles" :key="index">
-            <td>{{data.cc}}</td>
+            <td>{{data.cc}} - {{data.nombre_centro}}</td>
             <td>{{data.consignacion}}</td>
             <td>{{data.cuentabancaria}}</td>
             <td>{{data.banco}}</td>
             <td class="text-right">{{data.valor}}</td>
-            <td></td>
+            <td><app-button @click="eliminarFila(index)" btn="eliminar"></app-button></td>
         </tr>
+
+        <tr class="text-center">
+            <th colspan="3"></th>
+            <th style="text-align: right;">Total:</th>
+             <th style="text-align: right;">{{total}}</th>
+        </tr>
+
+    </thead>
+   
     </tbody>
 </table>
 
