@@ -2,6 +2,7 @@
     require_once BASE_URL."/Librerias/core/Mysql.php";
     trait LiquidacionTrait{
         private $con;
+        
         public function getDataT(array $arrNovedades){
             $arrNeto = $arrNovedades['neto'];
             $arrParafiscales = $arrNovedades['parafiscales'];
@@ -129,6 +130,7 @@
                 "neto"=>$arrNeto
             );
         }
+
         public function getCalcRetencionesT(array $arrNovedades,array $arrPorcentajes,array $arrRetencionesGen,int $uvt){
             $arrNovedades = $arrNovedades['novedades'];
             $arrRetenciones = [];
@@ -214,6 +216,7 @@
             }
             return $arrRetenciones;
         }
+
         public function calcPorcentajeRet($uvt){
             $totalUvt = 0;
             if($uvt > 95 && $uvt<=150){
@@ -231,6 +234,7 @@
             }
             return $totalUvt;
         }
+
         public function calcNovedad($det,$arrFondoSolidario,$arrVariablesGenerales,$intRetroactivo=0,$intTipo=1){
             $intDias = $det['dias'];
             $intSalario = 0;
@@ -394,11 +398,13 @@
                 "valor_aporte_esap"=>$intAporteEsap
             ];
         }
+
         public function getCalcNovedadesT(array $arrNovedades,$intRetroactivo=0,$intTipo=1){
-            $arrVariablesGenerales = $this->selectGeneralesT();
+            $arrVariablesGenerales = HelperNomina::getVariablesGenerales();
+            $arrFondoSolidario = HelperNomina::getFondoSolidario();
+
             $arrParafiscales = $arrNovedades[0]['parafiscales'];
             $arrRetenciones = $arrNovedades[0]['retenciones'];
-            $arrFondoSolidario = $this->selectFondoSolidarioT();
             $netoAporteCcf = 0;
             $netoAporteArl = 0;
             $netoAporteIcbf = 0;
@@ -615,12 +621,14 @@
             );
             return $arrData;
         }
+
         public function selectGeneralesT(){
             $this->con = new Mysql();
             $sql = "SELECT salario,transporte,alimentacion,uvt FROM admfiscales ORDER BY vigencia DESC";
             $request = $this->con->select($sql);
             return $request;
         }
+
         public function selectFondoSolidarioT(){
             $this->con = new Mysql();
             $salario = $this->selectGeneralesT()['salario'];
