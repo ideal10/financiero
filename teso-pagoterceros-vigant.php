@@ -186,7 +186,7 @@ if (!checkPermisoLegacy("w", "teso-pagoterceros-vigant")) {
 
 		function funcionmensaje() {
 			var numdocar = document.getElementById('idcomp').value;
-			document.location.href = "teso-editapagotercerosvigant.php?idpago=" + numdocar;
+			document.location.href = "teso-pagoterceros-editar.php?idpago=" + numdocar;
 		}
 
 		function respuestaconsulta(pregunta) {
