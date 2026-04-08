@@ -692,7 +692,6 @@
                     $datos[] = $det;
                 }
             }else{
-                $datos[] = $det;
                 $sql = "SELECT des.tipo_retencion,ret.modo_pago
                 FROM humnomina_aprobado cab
                 INNER JOIN humnomina_det_desc des  ON des.id_nom = cab.id_nom
