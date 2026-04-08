@@ -103,9 +103,9 @@
                 $arrLiquidacion = $this->model->selectLiquidacion($intId);
                
                 if(!empty($arrLiquidacion)){
-                    $arrVariablesPago = $this->model->selectVariablesPago();
-                    $arrVariablesPara = $this->model->selectVariablesPara();
-                    $arrParametros = $this->model->selectParametrosNomina();
+                    $arrVariablesPago = HelperNomina::getVariablesPago();
+                    $arrVariablesPara = HelperNomina::getVariablesParafiscales();
+                    $arrParametros = HelperNomina::getParametrosNomina();
                     $codViatico = 17;
 
                     $arrSueldo = array_values(array_filter($arrVariablesPago,function($e) use($arrParametros){return $e['codigo'] == $arrParametros['sueldo'];}))[0];
@@ -176,7 +176,7 @@
                             }
 
                             //Viáticos
-                            if($det['tipo_pago'] == $codViatico && $cuenta['tipo_pago'] == $arrSueldo['servicios']  && $det['ptto_pago'] == $cuenta['tipo']){
+                            if($det['tipo_pago'] == $codViatico && $cuenta['tipo_pago'] == $codViatico  && $det['ptto_pago'] == $cuenta['tipo']){
                                 $total += $det['total'];
                             }
 
