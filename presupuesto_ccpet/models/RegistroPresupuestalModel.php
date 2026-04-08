@@ -106,7 +106,7 @@ class RegistroPresupuestalModel extends Mysql{
         FROM ccpetrp cp
         INNER JOIN terceros tr ON cp.tercero = tr.cedulanit
         LEFT JOIN ccpetdc cd ON cp.vigencia = cd.vigencia AND cp.consvigencia = cd.consvigencia
-        WHERE cp.tipo_mov = '201' $txt_fecha $txt_search $txt_Id $txtestado_actual $txt_Rp
+        WHERE cp.tipo_mov = '201' AND cd.estado = 'S' $txt_fecha $txt_search $txt_Id $txtestado_actual $txt_Rp
         ORDER BY cp.consvigencia DESC $limit";
 
         //dep($sql);exit;
