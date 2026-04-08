@@ -335,7 +335,7 @@
 		private function getParametros($data,$llave,$llaveFiltro){
 			$arrParametros = HelperNomina::getParametrosNomina();
 			return array_values(
-				array_filter($data,function($e) use($arrParametros){
+				array_filter($data,function($e) use($arrParametros,$llave,$llaveFiltro){
 					return $e[$llave] == $arrParametros[$llaveFiltro];
 			}))[0];
 		}
