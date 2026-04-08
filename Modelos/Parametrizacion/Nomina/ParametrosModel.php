@@ -62,7 +62,7 @@
             return $request;
         }
         public function selectRetenciones(){
-            $sql = "SELECT id, codigo, nombre FROM tesoretenciones WHERE estado='S' ORDER BY codigo";
+            $sql = "SELECT id, codigo, nombre FROM tesoretenciones WHERE estado='S' AND nomina ='1' ORDER BY codigo";
             $request = $this->select_all($sql);
             return $request;
         }
