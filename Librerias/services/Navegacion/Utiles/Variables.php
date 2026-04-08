@@ -1887,7 +1887,14 @@
                 "orden"=>1,
                 "opciones"=>[
                     //Desactiva
-                    
+                    [
+                        "nombre"=>"Tarifas cargo fijo",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>0,
+                        "ruta"=>"",
+                    ],
+
                     //Activa
                     [
                         "nombre"=>"Parametros",
@@ -1990,6 +1997,14 @@
                         "orden"=>9,
                         "estado"=>0,
                         "ruta"=>"serv-crearAcuerdoPago",
+                    ],
+
+                    [
+                        "nombre"=>"Visualizar usuarios",
+                        "comando"=>"",
+                        "orden"=>9,
+                        "estado"=>0,
+                        "ruta"=>"",
                     ],
 
                     //Activa
