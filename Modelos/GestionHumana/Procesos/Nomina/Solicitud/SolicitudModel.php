@@ -14,7 +14,7 @@
             $this->intVigencia = date_create(date("Y-m-d"))->format('Y');
             $this->intVersion = getVersionGastosCcpet();
         }
-        
+
         public function insertData(string $strFecha,string $strDescripcion,int $intLiquidacion,int $intTotal){
             $this->strFecha = $strFecha;
             $this->intLiquidacion = $intLiquidacion;
@@ -189,6 +189,7 @@
                 det.ptto_para,
                 vap.funcionamiento,
                 vap.inversion,
+                vap.servicios,
                 vap.gastoscomerc as comercial,
                 CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
                 THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
