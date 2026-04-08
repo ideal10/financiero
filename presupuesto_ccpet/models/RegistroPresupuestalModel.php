@@ -100,7 +100,7 @@ class RegistroPresupuestalModel extends Mysql{
                 ELSE tr.razonsocial
         END AS nombre,
         CASE
-            WHEN cd.vigencia IS NOT NULL AND cd.consvigencia = cp.consvigencia and cd.estado = 'S' THEN 0
+            WHEN cd.vigencia IS NOT NULL AND cd.consvigencia = cp.consvigencia AND cd.estado = 'S' THEN 0
             ELSE 1
         END AS puede_anular
         FROM ccpetrp cp
