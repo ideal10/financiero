@@ -617,15 +617,23 @@
                     $cdpDet = array_values(array_filter($arrCdpDet,function($e) use($det){
                         return $det['id'] == $e['codFuncionario'];
                     }));
+
                     if(!empty($arrCdpDet)){
                         $det['presupuesto'] = $cdpDet;
                     }
+
                     $det['nombre'] = getNombreTercero($det['documento']);
                     $det['nombre_eps'] = getNombreTercero($det['tercero_eps']);
                     $det['nombre_arl'] = getNombreTercero($det['tercero_arl']);
                     $det['nombre_afp'] = getNombreTercero($det['tercero_afp']);
                     $det['nombre_fondo'] = getNombreTercero($det['tercero_fondo']);
-                    $det['descuentos'] = $this->selectNominaDescuentos($this->intConsecutivo,$det['id'],$det['tipo_pago']);
+                    $det['descuentos'] = [];
+                    
+                    if(strpos($det['descripcion'],"VACACIONES - SUELDO PERSONAL DE NOMINA") === false
+                    && strpos($det['descripcion'],"INCAPACIDADES - SUELDO PERSONAL DE NOMINA") === false){
+                        $det['descuentos'] = $this->selectNominaDescuentos($this->intConsecutivo,$det['id'],$det['tipo_pago']);
+                    }
+
                     $arrDetalle[$i] = $det;
                 }
                 $request['detalle'] = $arrDetalle;
