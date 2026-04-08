@@ -554,6 +554,13 @@
                         "orden"=>2,
                         "estado"=>1,
                         "ruta"=>"teso-traslados",
+                    ],
+                    [
+                        "nombre"=>"Traslado Bancos",
+                        "comando"=>"TTB",
+                        "orden"=>2,
+                        "estado"=>0,
+                        "ruta"=>"teso-traslados",
                     ]
                 ]
             ],
