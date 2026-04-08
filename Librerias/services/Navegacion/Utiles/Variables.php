@@ -355,6 +355,13 @@
                 ],
             ],
             [
+                "nombre"=>"Reportes",
+                "orden"=>2,
+                "estado"=>0,
+                "opciones"=>[
+                ],
+            ],
+            [
                 "nombre"=>"Recaudo",
                 "orden"=>3,
                 "estado"=>1,
