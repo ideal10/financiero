@@ -402,6 +402,13 @@
                         "ruta"=>"teso-ingresoInternoCrear",
                     ],
                     [
+                        "nombre"=>"Comprobante Ingresos",
+                        "comando"=>"TIG",
+                        "orden"=>5,
+                        "estado"=>0,
+                        "ruta"=>"teso-ingresoInternoCrear",
+                    ],
+                    [
                         "nombre"=>"Reconocimiento Recaudo Transferencia",
                         "comando"=>"TBF",
                         "orden"=>6,
