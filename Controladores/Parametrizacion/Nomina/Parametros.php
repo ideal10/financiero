@@ -54,7 +54,8 @@
                     "variables_parafiscales"=>$this->model->selectParafiscales(),
                     "terceros" =>$this->model->selectTerceros(),
                     "horas"=>$this->model->selectHorasMensuales(),
-                    "data"=>$this->model->selectData()
+                    "data"=>$this->model->selectData(),
+                    "variables_Retencion"=>$this->model->selectRetenciones()
                 );
                 echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
             }
