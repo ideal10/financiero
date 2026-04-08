@@ -388,6 +388,13 @@
                         "ruta"=>"teso-ingresosLiquidacionIngresosCrear",
                     ],
                     [
+                        "nombre"=>"Reconocimiento de Ingresos",
+                        "comando"=>"TIH",
+                        "orden"=>4,
+                        "estado"=>0,
+                        "ruta"=>"teso-ingresosLiquidacionIngresosCrear",
+                    ],
+                    [
                         "nombre"=>"Comprobante Ingresos Internos",
                         "comando"=>"TBE",
                         "orden"=>5,
