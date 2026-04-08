@@ -12,6 +12,7 @@
         function __construct(){
             parent::__construct();
         }
+        
         public function insertRetencion(string $strFecha,array $arrNovedad,int $intTotal){
             $this->intTotal = $intTotal;
             $this->strFecha = $strFecha;
@@ -21,6 +22,7 @@
             $request = $this->insert($sql,[$this->intIdNovedad,$this->intTotal,$this->strFecha,$this->strCodigoRetencion]);
             return $request;
         }
+
         public function updateRetencion(int $intConsecutivo,string $strFecha,int $intTotal){
             $this->intConsecutivo = $intConsecutivo;
             $this->intTotal = $intTotal;
@@ -29,6 +31,7 @@
             $request = $this->update($sql,[$this->intTotal,$this->strFecha]);
             return $request;
         }
+
         public function insertRetencionDet(int $intConsecutivo, array $arrData,string $strFecha){
             $vigencia = explode("-",$strFecha)[0];
             $this->intConsecutivo = $intConsecutivo;
@@ -52,6 +55,7 @@
                 ]);
             }
         }
+
         public function selectRetencionEdit(int $intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;
             $sql = "SELECT id,novedad_id,date_format(fecha,'%Y-%m-%d') as fecha,estado,id_nom
@@ -68,12 +72,14 @@
             }
             return $request;
         }
+
         public function updateRetencionesStatus(int $intConsecutivo,string $estado){
             $this->intConsecutivo = $intConsecutivo;
             $sql = "UPDATE hum_retencionesfun_cab SET estado = ? WHERE id = $this->intConsecutivo";
             $request = $this->update($sql,[$estado]);
             return $request;
         }
+
         public function selectRetencionesSearch($strFechaInicial,$strFechaFinal,$strCodigo){
             $sql = "SELECT id,
             novedad_id,
@@ -91,11 +97,14 @@
             }
             return $request;
         }
+
         public function selectCodigoRetencion(){
-            $sql = "SELECT COALESCE(codigo,'') as codigo FROM tesoretenciones WHERE  estado = 'S' AND nomina ='1'";
+            $id = HelperNomina::getParametrosNomina()['retencion'];
+            $sql = "SELECT COALESCE(codigo,'') as codigo FROM tesoretenciones WHERE  id = $id";
             $request = $this->select($sql)['codigo'];
             return $request;
         }
+
         public function selectLiquidaciones(){
             $sql="SELECT cab.id_nom as id,cab.fecha,m.nombre as mes,cab.novedad_id,
             cab.vigencia,cab.estado,cab.descripcion
@@ -170,6 +179,7 @@
             }
             return $arrData;
         }
+
         public function selectHistorico($strFecha,$arrTerceros){
             $arrData = [];
             foreach ($arrTerceros as $tercero) {
@@ -190,6 +200,7 @@
             }
             return $arrData;
         }
+
         private function selectLiquidacion($strFechaInicial,$strFechaFinal,$strTercero){
             $sql = "SELECT det.id_nom,
             det.cedulanit as documento,
