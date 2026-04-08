@@ -80,6 +80,7 @@ if (!checkPermisoLegacy("r", "teso-informestesoreria")) {
 									<td style="vertical-align:top">
 										<li onClick="location.href='teso-reporteEgresos'" style="cursor:pointer;">Reporte de egresos</li>
 										<li onClick="location.href='teso-reporte-comision'" style="cursor:pointer;">Reporte comisiones</li>
+										<li onClick="location.href='teso-reportecxp.php'" style="cursor:pointer;">Reporte Cuentas Por Pagar</li>
 									</td>
 								</tr>
 							</table>
