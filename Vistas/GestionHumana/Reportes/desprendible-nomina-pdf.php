@@ -106,7 +106,7 @@
         $intConsecutivo = 0;
 
         setFirmaPdf(["firma"=>13,"consecutivo"=>$intConsecutivo,"fecha"=>$strFechafirma]);
-        $firma = getFirmaPdf(["firma"=>3,"consecutivo"=>$intConsecutivo,"fecha"=>$strFechafirma]);
+        $firma = getFirmaPdf(["firma"=>13,"consecutivo"=>$intConsecutivo,"fecha"=>$strFechafirma]);
         $nombreFirma = !empty($firma) ? ucwords(strtolower($firma[0]['nombre'])) : "";
         $cargoFirma = !empty($firma) ? ucfirst(strtolower($firma[0]['cargo'])) : "";
 
