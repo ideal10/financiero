@@ -45,7 +45,7 @@ class RegistroPresupuestalModel extends Mysql{
                         ELSE 1
                     END AS puede_anular
                 FROM ccpetrp cp
-                LEFT JOIN ccpetdc cd ON cp.vigencia = cd.vigencia AND cp.consvigencia = cd.consvigencia
+                LEFT JOIN ccpetdc cd ON cp.vigencia = cd.vigencia AND cd.estado = 'S' AND cp.consvigencia = cd.consvigencia
                 WHERE cp.consvigencia = $id AND cp.vigencia = $vigencia ";
         $request = $this->select($sql);
         //$request = $this->select($sql);
