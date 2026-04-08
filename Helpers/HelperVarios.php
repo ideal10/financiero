@@ -10,5 +10,15 @@
             $request = $con->select_all($sql);
             return $request;
         }
+
+        public static function getFile($url){
+            $file = BASE_URL.$url.".php";
+            if(file_exists($file)){
+                require_once $file;
+            }else{
+                echo "Archivo no encontrado: $url <br>";
+            }
+        }
+
     }
 ?>

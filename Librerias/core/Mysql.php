@@ -206,9 +206,11 @@
 		 * @return bool  true si la transacción se inició exitosamente, 
 		 * 				 false si ya existía una transacción activa o si ocurrió un error.
 		 */
-		public function beginTransaction()
-		{
-			return $this->conexion->beginTransaction();
+		public function beginTransaction(){
+			if(!$this->conexion->inTransaction()){
+				return $this->conexion->beginTransaction();
+			}
+			return false;
 		}
 
 		/**
@@ -230,9 +232,11 @@
 		 * @return bool  true si la transacción se confirmó con éxito, 
 		 * 				 false si no existe una transacción activa o ocurrió un error.
 		 */
-		public function commit()
-		{
-			return $this->conexion->commit();
+		public function commit(){
+			if($this->conexion->inTransaction()){
+				return $this->conexion->commit();
+			}
+			return false;
 		}
 
 		/**
@@ -244,9 +248,11 @@
 		 * @return bool  true si la transacción fue revertida correctamente, 
 		 * 				 false si no existe una transacción activa o ocurrió un error.
 		 */
-		public function rollBack()
-		{
-			return $this->conexion->rollBack();
+		public function rollBack(){
+			if($this->conexion->inTransaction()){
+				return $this->conexion->rollBack();
+			}
+			return false;
 		}
 
 		/**
