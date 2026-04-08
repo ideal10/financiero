@@ -105,7 +105,7 @@ date_default_timezone_set("America/Bogota");
                             <label class="form-label" for="">Código:</label>
                             <div class="d-flex">
                                 <button type="button" class="btn btn-primary" @click="nextItem('prev')">
-                                    << /button>
+                                    <</button>
                                         <input type="text" style="text-align:center;" v-model="txtConsecutivo" @change="nextItem()">
                                         <button type="button" class="btn btn-primary" @click="nextItem('next')">></button>
                             </div>

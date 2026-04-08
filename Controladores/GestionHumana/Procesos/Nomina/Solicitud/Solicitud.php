@@ -171,13 +171,16 @@
 
                             //Otros pagos
                             if($det['tipo_pago'] != "01" && $det['tipo_pago'] != "04" && $det['tipo_pago'] != "05" && $det['cod_pago'] == $cuenta['tipo_pago']  
-                            && $det['ptto_pago'] == $cuenta['tipo'] &&  $det['tipo_pago'] != "17"){
+                            && $det['ptto_pago'] == $cuenta['tipo'] &&  $det['tipo_pago'] != $codViatico){
                                 $total += $det['total'];
                             }
 
                             //Viáticos
-                            if($det['tipo_pago'] == $codViatico && $cuenta['tipo_pago'] == $codViatico  && $det['ptto_pago'] == $cuenta['tipo']){
-                                $total += $det['total'];
+                            if($det['tipo_pago'] == $codViatico){
+                                $tipo = "F2";
+                                if($tipo == $cuenta['tipo'] && $det['servicios'] == $cuenta['tipo_pago']){
+                                    $total += $det['total'];
+                                }
                             }
 
                             //Pension
@@ -359,8 +362,6 @@
             }else if($det['ptto_pago'] == "G"){
                 $det['ptto_pago'] = "CP";
                 $det['cod_pago'] = $det['comercial'];
-            }else if($det['ptto_pago'] == "V"){
-                $det['ptto_pago'] = "FV";
             }else{
                 $det['cod_pago'] = $det['funcionamiento'];
             }
