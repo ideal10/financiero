@@ -101,10 +101,12 @@
         $strFileName = $data['nombre_archivo'];
         $strModulo = $data['modulo'];
         $strTitulo = $data['titulo_pagina'];
-        $strFecha = date_format(date_create("now"),"d/m/Y");
+        $strFechafirma = date_format(date_create("now"),"Y-m-d");
+        $colores = getColores();
+        $intConsecutivo = 0;
 
-        setFirmaPdf(["firma"=>13,"consecutivo"=>$arrData['id'],"fecha"=>$arrData['fecha']]);
-        $firma = getFirmaPdf(["firma"=>3,"consecutivo"=>$arrData['id'],"fecha"=>$arrData['fecha']]);
+        setFirmaPdf(["firma"=>13,"consecutivo"=>$intConsecutivo,"fecha"=>$strFechafirma]);
+        $firma = getFirmaPdf(["firma"=>3,"consecutivo"=>$intConsecutivo,"fecha"=>$strFechafirma]);
         $nombreFirma = !empty($firma) ? ucwords(strtolower($firma[0]['nombre'])) : "";
         $cargoFirma = !empty($firma) ? ucfirst(strtolower($firma[0]['cargo'])) : "";
 
