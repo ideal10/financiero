@@ -92,7 +92,7 @@ date_default_timezone_set("America/Bogota");
                             <label class="form-label m-0" for="">Consecutivo:</label>
                             <div class="d-flex">
                                 <button type="button" class="btn btn-primary" @click="nextItem('prev')">
-                                    << /button>
+                                    <</button>
                                         <input type="text" class="text-center" v-model="arrVisualizar.id" disabled>
                                         <button type="button" class="btn btn-primary" @click="nextItem('next')">></button>
                             </div>
