@@ -75,7 +75,7 @@ date_default_timezone_set("America/Bogota");
                                 <label class="form-label">.: Consecutivo:</label>
                                 <div class="d-flex">
                                     <button v-show="txtConsecutivo > 1" type="button" class="btn btn-primary" @click="editItem(--txtConsecutivo)">
-                                        << /button>
+                                        <</button>
                                             <input type="text" style="text-align:center;" v-model="txtConsecutivo" @change="editItem(txtConsecutivo)">
                                             <button v-show="txtConsecutivo < txtMax" type="button" class="btn btn-primary" @click="editItem(++txtConsecutivo)">></button>
                                 </div>

@@ -100,7 +100,7 @@ date_default_timezone_set("America/Bogota");
                         <tbody>
                             <tr v-for="(data,index) in arrSearchCopy"
                                 :key="index"
-                                @dblclick="window.location.href='cont-programacionTransitoEditarTi?id='+data.codigo">
+                                @dblclick="window.location.href='cont-programacionTransitoEditarTs?id='+data.codigo">
                                 <td>{{index+1}}</td>
                                 <td>{{data.codigo}}</td>
                                 <td>{{data.nombre}}</td>

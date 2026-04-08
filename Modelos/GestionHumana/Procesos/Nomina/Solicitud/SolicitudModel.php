@@ -14,6 +14,7 @@
             $this->intVigencia = date_create(date("Y-m-d"))->format('Y');
             $this->intVersion = getVersionGastosCcpet();
         }
+
         public function insertData(string $strFecha,string $strDescripcion,int $intLiquidacion,int $intTotal){
             $this->strFecha = $strFecha;
             $this->intLiquidacion = $intLiquidacion;
@@ -35,6 +36,7 @@
             }
             return $return;
         }
+
         public function insertDet(int $intConsecutivo,array $data){
             $this->intConsecutivo = $intConsecutivo;
             foreach ($data as $det) {
@@ -42,6 +44,7 @@
                 $this->insert($sql,[$this->intConsecutivo,$det['codigo'],$det['valor']]);
             }
         }
+
         public function updateStatus(int $intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;
             $vigencia = getVigenciaActual();
@@ -57,6 +60,7 @@
             }
             return $return;
         }
+
         public function selectSearch($intPaginas,$intPaginaNow,$strFechaInicial,$strFechaFinal,$strCodigo,$strLiquidacion){
             $limit ="";
             $intInicio = ($intPaginaNow-1)*$intPaginas;
@@ -106,16 +110,19 @@
             $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
             return $arrResponse;
         }
+
         public function selectConsecutivo(){
             $sql = "SELECT MAX(consecutivo) as consecutivo FROM ccpet_solicitudnomina_cdp_cab";
             $request = $this->select($sql);
             return $request['consecutivo']+1;
         }
+
         public function selectConsecutivos(){
             $sql = "SELECT consecutivo as id FROM ccpet_solicitudnomina_cdp_cab ORDER BY consecutivo";
             $request = $this->select_all($sql);
             return $request;
         }
+
         public function selectLiquidaciones(){
             $sql = "SELECT cab.id_nom as id,
             cab.vigencia,
@@ -131,6 +138,7 @@
             $request = $this->select_all($sql);
             return $request;
         }
+
         public function selectLiquidacion(int $intLiquidacion){
             $this->intLiquidacion = $intLiquidacion;
             $sql = "SELECT cab.id_nom as id,
@@ -181,6 +189,7 @@
                 det.ptto_para,
                 vap.funcionamiento,
                 vap.inversion,
+                vap.servicios,
                 vap.gastoscomerc as comercial,
                 CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
                 THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
@@ -194,12 +203,7 @@
             }
             return $request;
         }
-        public function selectVariablesPara(){
-            $sql = "SELECT codigo,funcionamiento,inversion,gastoscomerc as comercial,sector
-            FROM humparafiscalesccpet_det WHERE estado = 'S'";
-            $request = $this->select_all($sql);
-            return $request;
-        }
+
         public function selectCcpetNomina(){
             $sql = "SELECT co.cuenta_p as cuenta,co.concepto_cont as tipo_pago, co.tipo, cc.nombre
             FROM ccpetcuentas_concepto_contable co
@@ -208,6 +212,7 @@
             $request = $this->select_all($sql);
             return $request;
         }
+
         public function selectEdit(int $intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;
             $sql = "SELECT
@@ -231,16 +236,6 @@
                 WHERE det.solicitud_id = {$request['id']}";
                 $request['detalle'] = $this->select_all($sql);
             }
-            return $request;
-        }
-        public function selectParametrosNomina(){
-            $sql = "SELECT * FROM humparametrosliquida";
-            $request = $this->select($sql);
-            return $request;
-        }
-        public function selectVariablesPago(){
-            $sql = "SELECT * FROM ccpethumvariables WHERE estado = 'S'";
-            $request = $this->select_all($sql);
             return $request;
         }
     }

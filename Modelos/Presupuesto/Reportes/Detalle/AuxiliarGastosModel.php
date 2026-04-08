@@ -427,7 +427,7 @@
             AND TB1.tipo_mov LIKE '201'
             AND TB2.bpim LIKE '{$filtros['proyecto']['codigo']}%' 
             AND TB2.meta LIKE '{$filtros['proyecto']['meta']}%' 
-            AND TB2.indicador_producto LIKE '{$filtros['proyecto']['codigo']}%'
+            AND TB2.indicador_producto LIKE '{$filtros['proyecto']['indicador']}%'
             AND TB1.fecha BETWEEN '$filtros[fecha_inicial]' AND '$filtros[fecha_final]'";
 
             $request = $this->select_all($sql);
@@ -448,7 +448,7 @@
                     AND TB1.tipo_mov LIKE '4%' 
                     AND TB2.bpim LIKE '{$filtros['proyecto']['codigo']}%' 
                     AND TB2.meta LIKE '{$filtros['proyecto']['meta']}%' 
-                    AND TB2.indicador_producto LIKE '{$filtros['proyecto']['codigo']}%'
+                    AND TB2.indicador_producto LIKE '{$filtros['proyecto']['indicador']}%'
                     AND TB1.fecha BETWEEN '$filtros[fecha_inicial]' AND '$filtros[fecha_final]'";
 
                     $estado = $e['estado'] != 'N' ? 'Activo' : 'Anulado';
