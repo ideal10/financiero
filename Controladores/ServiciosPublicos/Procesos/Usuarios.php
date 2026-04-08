@@ -314,7 +314,7 @@ class Usuarios extends Controllers{
 
             /* Valida si tiene facturas generadas o si esta al día en sus pagos */
             $dataFactura = $this->model->validaEstadoFacturaUsuario($clienteId);
-            if (!$dataFactura || $dataFactura == 'P') {
+            if (!$dataFactura || $dataFactura == 'P' || $dataFactura == 'N') {
                 $request = $this->model->desactivaUsuario($clienteId);
                 if ($request > 0) {
                     $idFuncion = getIdFuncionAuditoria('srv_funciones', 'Usuarios');

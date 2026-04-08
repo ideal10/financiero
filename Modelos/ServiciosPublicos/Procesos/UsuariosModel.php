@@ -533,6 +533,7 @@ class UsuariosModel extends Mysql {
                 srvcortes_detalle
             WHERE
                 id_cliente = $clienteId
+                AND estado_pago != 'R'
             ORDER BY
                 numero_facturacion DESC
             LIMIT 1
