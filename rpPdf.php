@@ -193,7 +193,7 @@
         $nombreArea = $_POST["solicita"];
         $tipo_mov = $_POST['movimiento'];
 
-        $sql_sum_det = "SELECT SUM(valor) AS valor_total FROM ccpetrp_detalle WHERE consvigencia = $codigoRp AND vigencia = '$vigencia' AND tipo_mov = '$tipo_mov' AND valor > 0";echo $sql_sum_det;
+        $sql_sum_det = "SELECT SUM(valor) AS valor_total FROM ccpetrp_detalle WHERE consvigencia = $codigoRp AND vigencia = '$vigencia' AND tipo_mov = '$tipo_mov' AND valor > 0";
         $row_sum_det = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_sum_det));
         $valorTotal = $row_sum_det["valor_total"];
 
