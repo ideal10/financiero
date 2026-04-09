@@ -192,7 +192,7 @@
         $numeroContrato = $_POST["ncontrato"];
         $nombreArea = $_POST["solicita"];
 
-        $sql_sum_det = "SELECT SUM(valor) AS valor_total FROM ccpetrp_detalle WHERE consvigencia = $codigoRp AND vigencia = '$vigencia' AND tipo_mov = '201' AND valor > 0";
+        $sql_sum_det = "SELECT SUM(valor) AS valor_total FROM ccpetrp_detalle WHERE consvigencia = $codigoRp AND vigencia = '$vigencia' AND tipo_mov = '$_POST[movimiento]' AND valor > 0";
         $row_sum_det = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_sum_det));
         $valorTotal = $row_sum_det["valor_total"];
 
@@ -272,15 +272,15 @@
         define("NOMBRE", $nombre);
         define("CARGO", $cargo);
 
-        $sql_cuentas_fun = "SELECT cuenta, productoservicio AS cpc, fuente, valor FROM ccpetrp_detalle WHERE consvigencia = $codigoRp AND vigencia = '$vigencia' AND indicador_producto = '' AND tipo_mov = '201' AND valor > 0";
+        $sql_cuentas_fun = "SELECT cuenta, productoservicio AS cpc, fuente, valor FROM ccpetrp_detalle WHERE consvigencia = $codigoRp AND vigencia = '$vigencia' AND indicador_producto = '' AND tipo_mov = '$_POST[movimiento]' AND valor > 0";
         $row_cuentas_fun = mysqli_fetch_all(mysqli_query($linkbd, $sql_cuentas_fun), MYSQLI_ASSOC);
         $cuentasFun = $row_cuentas_fun;
 
-        $sql_cuentas_inv = "SELECT indicador_producto AS codIndicador, bpim AS bpin, fuente AS codFuente, cuenta, valor, productoservicio AS cpc, meta FROM ccpetrp_detalle WHERE consvigencia = $codigoRp AND vigencia = '$vigencia' AND indicador_producto != '' AND tipo_mov = '201' AND valor > 0";
+        $sql_cuentas_inv = "SELECT indicador_producto AS codIndicador, bpim AS bpin, fuente AS codFuente, cuenta, valor, productoservicio AS cpc, meta FROM ccpetrp_detalle WHERE consvigencia = $codigoRp AND vigencia = '$vigencia' AND indicador_producto != '' AND tipo_mov = '$_POST[movimiento]' AND valor > 0";
         $row_cuentas_inv = mysqli_fetch_all(mysqli_query($linkbd, $sql_cuentas_inv), MYSQLI_ASSOC);
         $cuentasInv = $row_cuentas_inv;
 
-        $sql_det = "SELECT cuenta, fuente AS codFuente, indicador_producto AS codIndicador, bpim AS bpin, meta, valor FROM ccpetrp_detalle WHERE consvigencia = $codigoRp AND vigencia = '$vigencia' AND tipo_mov = '201' AND valor > 0 ORDER BY cuenta ASC";
+        $sql_det = "SELECT cuenta, fuente AS codFuente, indicador_producto AS codIndicador, bpim AS bpin, meta, valor FROM ccpetrp_detalle WHERE consvigencia = $codigoRp AND vigencia = '$vigencia' AND tipo_mov = '$_POST[movimiento]' AND valor > 0 ORDER BY cuenta ASC";
         $row_det = mysqli_fetch_all(mysqli_query($linkbd, $sql_det), MYSQLI_ASSOC);
         $data = $row_det;
 
