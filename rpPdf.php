@@ -191,7 +191,7 @@
         $objeto = $_POST["objeto"];
         $numeroContrato = $_POST["ncontrato"];
         $nombreArea = $_POST["solicita"];
-        $tipo_mov = $_POST['movimiento'];
+        $tipo_mov = $_POST['tipomov'];
 
         $sql_sum_det = "SELECT SUM(valor) AS valor_total FROM ccpetrp_detalle WHERE consvigencia = $codigoRp AND vigencia = '$vigencia' AND tipo_mov = '$tipo_mov' AND valor > 0";
         $row_sum_det = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_sum_det));
