@@ -13,7 +13,7 @@
             <input type="date" v-model="strFecha">
         </div>
         <div class="form-control">
-            <label class="form-label">Nómina aprobada <span class="text-danger fw-bolder">*</span>:</label>
+            <label class="form-label">Liquidación <span class="text-danger fw-bolder">*</span>:</label>
             <input type="text" class="bg-warning cursor-pointer text-center"  v-model="objNomina.id" @change="getSearch(1,'nominas',objNomina.id)" @dblclick="isModalNominasAprobadas=true;getSearch(1,'nominas')">
         </div>
         <div class="form-control">
