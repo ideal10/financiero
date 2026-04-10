@@ -321,6 +321,7 @@ if (!checkPermisoLegacy("w", "teso-pagoterceros-vigant")) {
 							$_POST['tipop'] = "cheque";
 							$_POST['ncheque'] = $r[3];
 						}
+                        $_POST['vigencia'] = explode("-", $_POST['fecha'])[2];
 						if ($r[4] != '') {
 							$_POST['tipop'] = "transferencia";
 							$_POST['ntransfe'] = $r[4];

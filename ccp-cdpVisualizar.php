@@ -555,10 +555,10 @@ date_default_timezone_set("America/Bogota");
                                 </select>
                                 <?php
                                 echo "<input type='hidden' id='movimiento' name='movimiento' value='$_POST[movimiento]' />";
-                                if (($_POST['numrp'] == 0) && ($_POST['estadoc'] == 'ACTIVO')) {
+                                /* if (($_POST['numrp'] == 0) && ($_POST['estadoc'] == 'ACTIVO')) {
 
                                     echo "<td><em class='botonflecharoja' onClick='anular();'>Anular</em></td>";
-                                }
+                                } */
                                 ?>
                                 <input name="estado" type="hidden" id="estado" value="<?php echo $_POST['estado'] ?>">
                             </td>

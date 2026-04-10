@@ -20,7 +20,7 @@
             <input type="date" v-model="strFecha" disabled>
         </div>
         <div class="form-control">
-            <label class="form-label">Nómina aprobada:</label>
+            <label class="form-label">Liquidación:</label>
             <input type="text" v-model="objEgreso.id_orden" class="text-center" disabled>
         </div>
         <div class="form-control">

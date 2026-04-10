@@ -409,7 +409,7 @@
 				$netoPago = $this->select($sql)['total'];
 				$request['neto_pago'] = $netoPago;
 
-				$id = $request['tipo'] == 1 ? $request['id'] :$request['nomina'];
+				$id = $request['id'];
 				$sql = "SELECT cta.nombre, 
 				sum(det.valdebito) as debito,
 				sum(det.valcredito) as credito,
