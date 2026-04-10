@@ -139,6 +139,7 @@ var app = new Vue({
                 }
             });
         },
+        
         getSearch:async function (intPagina=1,tipoBusqueda="buscar",inputBusqueda = ""){
 
             let strBuscar = inputBusqueda != "" ? inputBusqueda : this.strBuscar;
@@ -180,6 +181,7 @@ var app = new Vue({
             }
             this.getBotones();
         },
+
         getDatos:async function(){
             const codigo = this.$refs.intConsecutivo.value;
             let formData = new FormData();
@@ -201,12 +203,14 @@ var app = new Vue({
                 window.location.href=this.objRutas[this.intTipoEgreso]+objData.consecutivo;
             }
         },
+
         getBotones:function(){
             this.arrBotones = [];
             for (let i = this.intInicioPagina; i < this.intTotalBotones; i++) {
                 this.arrBotones.push(i);
             }
         },
+
         selectItem: function ({...data},type=""){
             if(type=="nominas"){
                 this.isModalNominasAprobadas = false;
@@ -221,6 +225,7 @@ var app = new Vue({
                 this.isModalTercero = false;
             }
         },
+
         getNominaDetalle:async function(){
             const formData = new FormData();
             formData.append("data",JSON.stringify(this.objNomina));
@@ -241,6 +246,7 @@ var app = new Vue({
             }
             this.getTotales();
         },
+
         formatMoney:function(valor){
             valor = new String(valor);
             // Separar la parte entera y decimal
@@ -252,12 +258,14 @@ var app = new Vue({
             ? `$${formattedInteger},${decimalPart}`
             : `$${formattedInteger}`;
         },
+
         changeAll:function(){
             this.objNomina.detalle.liquidacion.forEach(e => {
                 e.selected = this.isCheckAll;
             });
             this.getTotales();
         },
+
         changeStatus:function(index){
             const data = this.objNomina.detalle.liquidacion[index];
             data.selected = !data.selected;
@@ -269,6 +277,7 @@ var app = new Vue({
             this.isCheckAll = flag;
             this.getTotales();
         },
+
         getTotales:function(){
             this.intValorTotal = 0;
             this.objNomina.detalle.liquidacion.forEach(e => {
@@ -277,6 +286,7 @@ var app = new Vue({
                 }
             });
         },
+
         anular:function(item){
             Swal.fire({
                 title:"¿Estás segur@ de anular?",
@@ -305,6 +315,7 @@ var app = new Vue({
             });
 
         },
+
         nextItem:function(type){
             let id = this.intConsecutivo;
             let index = this.arrConsecutivos.findIndex(function(e){return e.id == id});
@@ -316,6 +327,7 @@ var app = new Vue({
             }
             window.location.href=this.objRutas[this.intTipoEgreso]+id;
         },
+
         exportData:function(){
             let urlExport =base_url+"/Tesoreria/Pagos/EgresoNomina/EgresoNomina/excel/"+this.intTipoEgreso;
             const form = document.createElement("form");
