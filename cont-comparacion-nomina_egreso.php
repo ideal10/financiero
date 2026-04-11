@@ -77,8 +77,23 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 				document.getElementById('ventana2').src = "cuentasgral-ventana01.php?objeto=ncuenta&nobjeto=nomcuenta";
 			}
 		}
-	</script>
 
+		function toggleResaltarFila(idFila) {
+			var fila = document.getElementById(idFila);
+			if (fila) {
+				fila.classList.toggle('fila-resaltada');
+			}
+		}
+	</script>
+	<style>
+        .fila-resaltada {
+            background-color: yellow;
+        }
+        
+        .fila-resaltada td {
+            background-color: yellow;
+        }
+    </style>
 	<?php
 
 	$scrtop = @$_GET['scrtop'];
@@ -449,21 +464,15 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 						$saldant = $ns;
 					}
 					for ($x = 0; $x < count($fechas); $x++) {
-						if (in_array($vtipocomps[$x], [4, 17])) {
+						/* if (in_array($vtipocomps[$x], [4, 17])) {
 							$estilo_td = "class='saludo3'";
 						} else {
 							$estilo_td = "class='saludo3' style='background-color: #e6b33d;'";
-						}
-						echo "
-								<tr $estilo>
-									<td $estilo_td>" . $fechas[$x] . "</td>
-									<td $estilo_td>" . $tipocomps[$x] . "</td>
-									<td $estilo_td>" . $ncomps[$x] . "</td>
-									<td $estilo_td>" . $ccs[$x] . "</td>
-									<td $estilo_td>" . $nterceros[$x] . "</td>
-									<td $estilo_td>" . $detalles[$x] . "</td>
-									<td $estilo_td>" . number_format($debitos[$x], 2) . "</td>
-									<td $estilo_td>" . number_format($creditos[$x], 2) . "</td>";
+						} */
+						$estilo_td = "class='saludo3'";
+						$idvalida = $ncomps[$x];
+						$idStyle = "id = '$vtipocomps[$x]_$idvalida'";
+						
 
 						if ($vtipocomps[$x] == 4) {
 
@@ -502,16 +511,34 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 							}
 							$diferencia = $creditos[$x] - $debitos[$x] - $valorvk;
 							echo "
-										<td $estilo_td>" . $vnominas . "</td>
-										<td $estilo_td>" . number_format($valorvk, 2) . "</td>
-										<td $estilo_td>" . number_format($diferencia, 2) . "</td>
-									</tr>";
+								<tr $estilo $idStyle onclick=\"toggleResaltarFila('17_$vnominas')\">
+									<td $estilo_td>" . $fechas[$x] . "</td>
+									<td $estilo_td>" . $tipocomps[$x] . "</td>
+									<td $estilo_td>" . $ncomps[$x] . "</td>
+									<td $estilo_td>" . $ccs[$x] . "</td>
+									<td $estilo_td>" . $nterceros[$x] . "</td>
+									<td $estilo_td>" . $detalles[$x] . "</td>
+									<td $estilo_td>" . number_format($debitos[$x], 2) . "</td>
+									<td $estilo_td>" . number_format($creditos[$x], 2) . "</td>
+									<td $estilo_td >" . $vnominas . "</td>
+									<td $estilo_td>" . number_format($valorvk, 2) . "</td>
+									<td $estilo_td>" . number_format($diferencia, 2) . "</td>
+								</tr>";
 						} else {
 							echo "
-										<td $estilo_td> - </td>
-										<td $estilo_td> - </td>
-										<td $estilo_td> - </td>
-									</tr>";
+								<tr $estilo $idStyle>
+									<td $estilo_td>" . $fechas[$x] . "</td>
+									<td $estilo_td>" . $tipocomps[$x] . "</td>
+									<td $estilo_td>" . $ncomps[$x] . "</td>
+									<td $estilo_td>" . $ccs[$x] . "</td>
+									<td $estilo_td>" . $nterceros[$x] . "</td>
+									<td $estilo_td>" . $detalles[$x] . "</td>
+									<td $estilo_td>" . number_format($debitos[$x], 2) . "</td>
+									<td $estilo_td>" . number_format($creditos[$x], 2) . "</td>
+									<td $estilo_td> - </td>
+									<td $estilo_td> - </td>
+									<td $estilo_td> - </td>
+								</tr>";
 						}
 					}
 				}
