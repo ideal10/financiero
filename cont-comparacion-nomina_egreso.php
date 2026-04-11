@@ -467,12 +467,11 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 
 						if ($vtipocomps[$x] == 4) {
 
-
-							$sqltn = "SELECT id_solicitud, id_aprob FROM humnomina_aprobado WHERE id_nom = $ncomps[$x] AND estado = 'S'";
+							$sqltn = "SELECT id_solicitud, id_aprob, id_nom FROM humnomina_aprobado WHERE id_aprob = $ncomps[$x] AND estado = 'S'";
 							$restn = mysqli_query($linkbd, $sqltn);
 							$rowtn = mysqli_fetch_row($restn);
 							if ($rowtn[0] == 0) {
-								$idvalida = $ncomps[$x];
+								$idvalida = $rowtn[2];
 							} else {
 								$idvalida = $rowtn[1];
 							}
