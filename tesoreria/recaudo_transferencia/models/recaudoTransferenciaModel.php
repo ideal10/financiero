@@ -39,7 +39,7 @@
             $condicion = "";
             $this->intConsecutivo = $intRecaudo;
             if($this->intConsecutivo !=""){
-                $condicion =" AND idcomp = $this->intConsecutivo";
+                $condicion =" AND id_recaudo = $this->intConsecutivo";
             }
             $sql = "SELECT * FROM tesorecaudotransferencia
             WHERE tipo_mov = '$strMov' AND estado = '$strEstado' $condicion";
