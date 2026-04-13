@@ -201,7 +201,8 @@
                     $tipoEgreso = " AND hum.tipo = 2";
                 }
             }
-            
+
+            $nit = configBasica()['nit'];
             if($intTipoEgreso != 3){
                 $sql = "SELECT
                 cab.id_aprob as id,
@@ -231,7 +232,6 @@
                 $request = $this->select_all($sql);
 
                 $datos = [];
-                $nit = configBasica()['nit'];
 
                 foreach ($request as $det) {
                     if($intTipoEgreso == 1){
@@ -257,7 +257,6 @@
                         }
                     }
                 }
-
                 $request = $datos;
             }else{
                 $sql = "SELECT
@@ -279,14 +278,14 @@
                 AND cab.tipo_mov = '201' AND cab.estado ='S' 
                 GROUP BY cab.id_nom ORDER BY cab.id_nom DESC";
                 $request = $this->select_all($sql);
-                $request = $this->checkDescuentos($request);
+                $request = $this->checkDescuentos($request,$nit);
             }
 
             $arrResponse = array("data"=>$request,"start_page"=>1,"limit_page"=>1,"total_pages"=>1);
             return $arrResponse;
         }
 
-        private function checkDescuentos($request){
+        private function checkDescuentos($request,$nit){
             $datos = [];
             foreach ($request as $det) {
                 $sql = "SELECT cab.tercero as codigo
@@ -303,12 +302,13 @@
                     INNER JOIN humnomina_det_desc des  ON des.id_nom = cab.id_nom
                     INNER JOIN humretenempleados ret ON ret.id = des.id_descuento
                     WHERE cab.id_nom = $det[nomina] AND des.estado = 'S' AND des.tipo_descuento = 'DE' AND des.tercero = '$tercero' 
-                    GROUP BY des.tipo_retencion";
+                    GROUP BY des.tipo_retencion,ret.modo_pago";
                     $desc = $this->select_all($sql);
 
                     if(!empty($desc)){
                         $flag = false;
                         foreach ($desc as $d) {
+
                             if($d['modo_pago'] =="CSF"){
                                 $sql = "SELECT * FROM humvariablesretenciones cab
                                 INNER JOIN tesoegresosnomina_det det ON  cab.beneficiario = det.tercero
@@ -320,10 +320,11 @@
                                     $flag = true;
                                     break;
                                 }
-                            }else{
+                            }else if($d['modo_pago'] == "SSF"){
                                 $sql = "SELECT * FROM tesoegresosnomina eg
                                 INNER JOIN tesoegresosnomina_det det ON eg.id_egreso = det.id_egreso
-                                WHERE eg.estado = 'S' AND det.tercero = '$nit'";
+                                WHERE eg.estado = 'S' AND det.tercero = '$nit' AND eg.id_orden = '$det[id]' ";
+
                                 $resp = $this->select($sql);
                                 if(empty($resp)){
                                     $flag = true;
@@ -331,6 +332,7 @@
                                 }
                             }
                         }
+
                         if($flag){
                             $datos[] = $det;
                         }
@@ -338,6 +340,8 @@
                 }
 
             }
+
+            $datos = array_unique($datos);
             return $datos;
         }
 
