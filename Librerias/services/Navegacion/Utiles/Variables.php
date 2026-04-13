@@ -470,6 +470,20 @@
                         "orden"=>13,
                         "estado"=>1,
                         "ruta"=>"teso-cierrecaja",
+                    ],
+                    [
+                        "nombre"=>"Liquidacion de bienes y servicios",
+                        "comando"=>"TBN",
+                        "orden"=>14,
+                        "estado"=>1,
+                        "ruta"=>"teso-liquidabienesservicios",
+                    ],
+                    [
+                        "nombre"=>"Ingreso de bienes y servicios",
+                        "comando"=>"TBO",
+                        "orden"=>15,
+                        "estado"=>1,
+                        "ruta"=>"teso-ingresoBienesServicios",
                     ]
                 ]
             ],
