@@ -86,7 +86,7 @@
         }
 
         public function crearActo(){
-            if(checkPermiso("w","presupuesto/procesos/acto-administrativo/crear")){
+            if(checkPermiso("w","planeacion/procesos/acto-administrativo/crear")){
                 $data['botones'] = [
                     "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/acto-administrativo/buscar"],
@@ -107,7 +107,7 @@
         }
 
         public function verActo($params){
-            if(checkPermiso("r","presupuesto/procesos/acto-administrativo/crear")){
+            if(checkPermiso("r","planeacion/procesos/acto-administrativo/crear")){
                 $tipoActo = 2;
                 $request = $this->model->selectDato($params,$tipoActo);
                 $data['botones'] = [
@@ -132,7 +132,7 @@
         }
 
         public function buscarActo(){
-            if(checkPermiso("r","presupuesto/procesos/acto-administrativo/crear")){
+            if(checkPermiso("r","planeacion/procesos/acto-administrativo/crear")){
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/planeacion/procesos/acto-administrativo/crear"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/acto-administrativo/buscar"],
@@ -151,7 +151,8 @@
         }
 
         public function guardar(){
-            if(checkPermiso("r","presupuesto/procesos/acto-administrativo/crear")){
+            if(checkPermiso("r","presupuesto/procesos/acto-administrativo/crear") || 
+            checkPermiso("r","planeacion/procesos/acto-administrativo/crear")){
                 if(!empty($_POST)){
                     $data = json_decode($_POST['data'],true);
                     $arrValid = [
@@ -188,12 +189,14 @@
                             $data['archivo'] = $strArchivo;
                             $this->model->beginTransaction();
                             if($intId == 0){
-                                if(checkPermiso("w","presupuesto/procesos/acto-administrativo/crear")){
+                                if(checkPermiso("w","presupuesto/procesos/acto-administrativo/crear") || 
+                                checkPermiso("w","planeacion/procesos/acto-administrativo/crear")){
                                     $request = $this->model->insertDatos($data);
                                     $opcion = 1;
                                 }
                             }else{
-                                if(checkPermiso("u","presupuesto/procesos/acto-administrativo/crear")){
+                                if(checkPermiso("u","presupuesto/procesos/acto-administrativo/crear") || 
+                                checkPermiso("u","planeacion/procesos/acto-administrativo/crear")){
                                     $request = $this->model->updateDatos($data);
                                     $opcion = 2;
                                 }
@@ -226,7 +229,8 @@
         }
 
         public function getBuscar(){
-            if(checkPermiso("r","presupuesto/procesos/acto-administrativo/crear")){
+            if(checkPermiso("r","presupuesto/procesos/acto-administrativo/crear") || 
+            checkPermiso("r","planeacion/procesos/acto-administrativo/crear")){
                 if($_POST){
                     $intPaginas = intval($_POST['paginas']);
                     $intPaginaNow = intval($_POST['pagina']);
@@ -242,7 +246,8 @@
         }
 
         public function getDatos(){
-            if(checkPermiso("r","presupuesto/procesos/acto-administrativo/crear")){
+            if(checkPermiso("r","presupuesto/procesos/acto-administrativo/crear") || 
+            checkPermiso("r","planeacion/procesos/acto-administrativo/crear")){
                 if($_POST){
                     $tablas = [
                         1=>"ccpetacuerdos",
@@ -270,7 +275,8 @@
         }
 
         public function anular(){
-            if(checkPermiso("d","presupuesto/procesos/acto-administrativo/crear")){
+            if(checkPermiso("d","presupuesto/procesos/acto-administrativo/crear") || 
+            checkPermiso("d","planeacion/procesos/acto-administrativo/crear")){
                 if($_POST){
                     $id = intval($_POST['id']);
                     $intTipo = intval($_POST['tipo_acto_administrativo']);

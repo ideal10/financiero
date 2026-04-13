@@ -1765,7 +1765,22 @@
                                 "ruta"=>"planeacion/procesos/certificado-proyecto/buscar",
                             ],
                         ]
-                    ]
+                    ],
+                    [
+                        "nombre"=>"Modificaciones al proyecto",
+                        "orden"=>2,
+                        "estado"=>1,
+                        "opciones"=>[
+
+                            [
+                                "nombre"=>"Actos Administrativos",
+                                "comando"=>"PPMP",
+                                "estado"=>1,
+                                "orden"=>1,
+                                "ruta"=>"planeacion/procesos/acto-administrativo/crear",
+                            ],
+                        ],
+                    ],
                 ],
             ],
             [
