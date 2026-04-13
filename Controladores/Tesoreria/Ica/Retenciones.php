@@ -98,6 +98,9 @@
 					if($request > 0){
 						$this->model->insertDet($id,$arrData);
 						$arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
+						$this->model->insertPresupuesto($id,$dataCab['valorTotal'],$dataCab['vigenciaPeriodo']);
+						$this->model->insertComprobanteCab($id, $dataCab['objeto'], $dataCab['fechaSolicitud'], 43, $dataCab['valorTotal']);
+						$this->model->insertComprobanteDet($id, $dataCab, $dataCab['fechaSolicitud']);
 					}else{
 						$arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo.");
 					}

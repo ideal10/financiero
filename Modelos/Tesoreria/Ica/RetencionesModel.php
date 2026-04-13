@@ -9,11 +9,15 @@
 		private $strTerceroRecaudo;
 		private $strObjeto;
 		private $intConsecutivo;
+		private $intConsecutivoCombi;
 		private $strVigencia;
 		private $intSanciones;
 		private $intIntereses;
+		private $strComprobante;
 		
 		private $strDescripcion;
+		private $strCuentaPresu;
+		private $strFuentePresu;
 		private $intContrato;
 		private $intValorDeuda;
 		private $intCuotas;
@@ -50,7 +54,7 @@
 			$this->strVigencia = $data['vigenciaPeriodo'];
 			$this->intSanciones = $data['valorSanciones'];
 			$this->intIntereses = $data['valorIntereses'];
-			$sql="INSERT INTO tesoindustriaretenciones_cab(fecha, periodo, mes, valor, tercero, banco, concepto, estado, vigencia, sanciones, intereses) VALUES(?,?,?,?,?,?,?,?,?,?,?)";
+			$sql = "INSERT INTO tesoindustriaretenciones_cab(fecha, periodo, mes, valor, tercero, banco, concepto, estado, vigencia, sanciones, intereses) VALUES(?,?,?,?,?,?,?,?,?,?,?)";
 			$request = $this->insert($sql,[
 				$this->strFecha,
 				$this->strTipoPeriodo,
@@ -64,12 +68,20 @@
 				$this->intSanciones ?? 0,
 				$this->intIntereses ?? 0,
 			]);
-			
+
+			if($request > 0){
+				$this->insertComprobanteCab($request, $this->strObjeto, $this->strFecha, 43, $this->intValorTotal);
+			}
+
 			return $request;
 		}
 		public function insertDet(int $intConsecutivo,array $data){
 			$this->intConsecutivo = $intConsecutivo;
-			
+			$this->intConsecutivoCombi = '43 '.$intConsecutivo ;
+
+			$sql = "DELETE FROM comprobante_det WHERE id_comp = ? AND tipo_comp = '43'";
+			$this->delete($sql, [$this->intConsecutivoCombi]);
+
 			$sql = "DELETE FROM tesoindustriaretenciones_det WHERE id_cab = ?";
 			$this->delete($sql, [$this->intConsecutivo]);
 
@@ -84,29 +96,102 @@
 			}
 			return $request;
 		}
+
 		public function insertComprobanteCab(int $strLiquidacion,string $strDescripcion,string $strFecha,int $intTipoComp,$intValor = 0){
 			$this->strLiquidacion = $strLiquidacion;
 			$this->strDescripcion = $strDescripcion;
 			$this->strFecha = $strFecha;
 			$this->intTipoComp = $intTipoComp;
 			$this->intValor = $intValor;
+
 			$sql="INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado)
 			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
 			$data = array($this->strLiquidacion, $this->intTipoComp, $this->strFecha, $this->strDescripcion, 0, 0, 0, 0, 1);
 			$request = $this->insert($sql,$data);
 			return $request;
 		}
+
 		public function insertComprobanteDet(int $strLiquidacion,array $arrData,string $strFecha){
-			//$arrCuentasSectores =$this->selectCuentasSectores();
 			$this->strLiquidacion = $strLiquidacion;
-			$this->intVigenciaV = substr($strFecha, 0, 4);
+			$this->strComprobante = '43 '.$strLiquidacion;
+			$this->strFecha = $strFecha;
+			$this->intValor = $arrData['valorTotal'];
+			$this->strTerceroRecaudo = $arrData['terceroRecaudo'];
+			$this->strVigencia = $arrData['vigenciaPeriodo'];
+			$this->strCuentaBanco = $arrData['cuentaBanco'];
+
+			$sql = "SELECT tipocuenta, debito, cuenta FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P11' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P11' AND tipo='C' AND fechainicial <= '$this->strFecha')";
+			$requestDet = $this->select_all($sql);
+			foreach ($requestDet as $key => $d) {
+				if ($d['tipocuenta'] == 'N') {
+					if ($d['debito'] == 'S') {
+						$sql = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+						$data = array(
+							$this->strComprobante,
+							$d['cuenta'],
+							$this->strTerceroRecaudo,
+							'01',
+							'Retenciones Industria y Comercio',
+							'',
+							$this->intValor,
+							0,
+							'1',
+							$this->strVigencia
+						);
+						$this->insert($sql,$data);
+						$sqlbanco = "SELECT cuenta FROM tesobancosctas WHERE ncuentaban = '$this->strCuentaBanco'";
+						$reBanco = $this->select($sqlbanco);
+						$cuentacbr = $reBanco['cuenta'];
+
+						$sql = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+						$dataBanco = array(
+							$this->strComprobante,
+							$cuentacbr,
+							$this->strTerceroRecaudo,
+							'01',
+							'Retenciones Industria y Comercio Banco',
+							'',
+							$this->intValor,
+							0,
+							'1',
+							$this->strVigencia
+						);
+						$this->insert($sql,$dataBanco);
+
+						$sql = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+						$data = array(
+							$this->strComprobante,
+							$d['cuenta'],
+							$this->strTerceroRecaudo,
+							'01',
+							'Retenciones Industria y Comercio',
+							'',
+							0,
+							$this->intValor,
+							'1',
+							$this->strVigencia
+						);
+						$this->insert($sql,$data);
+					}else{
+						$sql = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+						$data = array(
+							$this->strComprobante,
+							$d['cuenta'],
+							$this->strTerceroRecaudo,
+							'01',
+							'Retenciones Industria y Comercio',
+							'',
+							0,
+							$this->intValor,
+							'1',
+							$this->strVigencia
+						);
+						$this->insert($sql,$data);
+					}
+				}
+			}
+
 			foreach ($arrData as $det) {
-				//Cuenta sector
-				/* if($det['sector'] !=""){
-					$det['sector'] = array_values(array_filter($arrCuentasSectores,function($e) use($det){
-						return $det['sector'] == $e['id_sector'];
-					}))[0]['id_cuenta'];
-				} */
 				if(!isset($det['cod_para']) && !isset($det['tipo_descuento'])){
 						if($det['tipo'] == 'F'){
 						$numero_sector = '';
@@ -146,6 +231,35 @@
 					}	
 				}
 			}
+		}
+
+		public function insertPresupuesto(int $intConsecutivo, string $valorTotal, string $vigencia){
+			$this->strLiquidacion = $intConsecutivo;
+			$this->intValorTotal = $valorTotal;
+			$this->strVigencia = $vigencia;
+		
+			$sqlCuenta = "SELECT cuentapres, fuente FROM tesoingresos_ica_det WHERE codigo = '04' AND concepto = 'P11' AND vigencia = (SELECT MAX(vigencia) FROM tesoingresos_ica_det WHERE codigo = '04' AND concepto = 'P11') ORDER BY concepto";
+			$request = $this->select($sqlCuenta);
+			$this->strCuentaPresu = $request['cuentapres'];
+			$this->strFuentePresu = $request['fuente'];
+			$fuente=0;
+
+			$sql = "INSERT INTO tesoindustriaretencione_ppto(cuenta, idrecibo, valor, vigencia, tipo, ingreso, fuente, productoservicio, seccion_presupuestal, medio_pago, vigencia_gasto) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+			$data = array(
+				$this->strCuentaPresu,
+				$this->strLiquidacion,
+				$this->intValorTotal,
+				$this->strVigencia,
+				'N',
+				'P11',
+				$this->strFuentePresu,
+				'',
+				'16',
+				'CSF', 
+				'1'
+			);
+			$this->insert($sql,$data);
+
 		}
 
 		public function updateData(array $data){
