@@ -278,6 +278,7 @@
 
 						$debito['debito'] = "S";
 						$debito['credito'] ="N";
+						$debito['cuenta'] = $debito['asociado_a'];
 						$arrConcepto[0] = $debito;
 						$arrConcepto[1]['credito'] = "S";
 						$arrConcepto[1]['cuenta'] = $det['cuenta'];
