@@ -161,6 +161,13 @@
                         "ruta"=>"cont-reflejardocsccpet",
                     ],
                     [
+                        "nombre"=>"Reflejar Documentos CCPT",
+                        "comando"=>"CHB",
+                        "orden"=>2,
+                        "estado"=>0,
+                        "ruta"=>"cont-reflejardocsccpet",
+                    ],
+                    [
                         "nombre"=>"Reflejar Documentos",
                         "comando"=>"CHC",
                         "orden"=>3,
