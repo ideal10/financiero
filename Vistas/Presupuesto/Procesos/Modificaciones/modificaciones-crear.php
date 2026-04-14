@@ -6,6 +6,7 @@
     getModal("modalProyectosBpin");
 ?>
 <input type="hidden" ref="modificacion" value = "<?= $data['modificacion'] ?>">
+<input type="hidden" ref="tipoModificacion" value = "<?= $data['tipo_modificacion'] ?>">
 <input type="hidden" ref="acto" value = "<?= $data['acto'] ?>">
 <div>
     <div class="d-flex mb-3">
@@ -25,6 +26,17 @@
                 <option value="">Seleccione</option>
                 <option v-for="(data,index) in arrActos" :value="data.id">{{data.consecutivo+"-"+data.descripcion}}</option>
             </select>
+            <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.acto_id" :key="index">{{data}}</li></ul>
+        </div>
+        <div class="form-control" v-if="selectActo != '' && intTipoModificacion == 1">
+            <label class="form-label">Acto administrativo de planeación:</label>
+            <div class="d-flex">
+                <select v-model="selectActoPlaneacion" @change="getDetalle()" :disabled="isActoPlaneacion"> 
+                    <option value="">Seleccione</option>
+                    <option v-for="(data,index) in arrActosPlaneacion" :value="data.id">{{data.consecutivo+"-"+data.descripcion}}</option>
+                </select>
+                <app-button v-if="isActoPlaneacion" color="primary" icon="actualizar" @click="getDetalle(1)"></app-button>
+            </div>
             <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.acto_id" :key="index">{{data}}</li></ul>
         </div>
         <div class="form-control">
@@ -73,8 +85,8 @@
             <div class="form-control" v-show="selectTipoCuenta == 'G' || selectModificacion == 3">
                 <label class="form-label">Tipo de gasto <span class="text-danger fw-bolder">*</span>:</label>
                 <select v-model="selectTipoGasto">
-                    <option value="1">Funcionamiento</option>
-                    <option value="2">Servicio a la deuda</option>
+                    <option value="1" v-if="intTipoModificacion == 1">Funcionamiento</option>
+                    <option value="2" v-if="intTipoModificacion == 1">Servicio a la deuda</option>
                     <option value="3">Inversión</option>
                 </select>
             </div>

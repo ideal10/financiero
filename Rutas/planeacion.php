@@ -35,6 +35,12 @@
     $router->setRoute("planeacion/procesos/acto-administrativo/crear/","Presupuesto/Procesos/ActoAdministrativo/crearActo");
     $router->setRoute("planeacion/procesos/acto-administrativo/ver/","Presupuesto/Procesos/ActoAdministrativo/verActo");
     $router->setRoute("planeacion/procesos/acto-administrativo/buscar/","Presupuesto/Procesos/ActoAdministrativo/buscarActo");
+
+    //Modificaciones
+    $router->setRoute("planeacion/procesos/modificacion-proyecto/crear/","Presupuesto/Procesos/Modificaciones/crearModificacion");
+    $router->setRoute("planeacion/procesos/modificacion-proyecto/buscar/","Presupuesto/Procesos/Modificaciones/buscarModificacion");
+    $router->setRoute("planeacion/procesos/modificacion-proyecto/pdf/","Presupuesto/Procesos/Modificaciones/pdf");
+    $router->setRoute("planeacion/procesos/modificacion-proyecto/excel/","Presupuesto/Procesos/Modificaciones/excel");
     
     /* Reportes */
 
