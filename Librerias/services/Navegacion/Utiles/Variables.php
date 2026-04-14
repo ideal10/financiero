@@ -1800,6 +1800,13 @@
                                 "orden"=>1,
                                 "ruta"=>"planeacion/procesos/acto-administrativo/crear",
                             ],
+                            [
+                                "nombre"=>"Modificación al proyecto",
+                                "comando"=>"PPMP",
+                                "estado"=>1,
+                                "orden"=>2,
+                                "ruta"=>"planeacion/procesos/modificacion-proyecto/crear",
+                            ],
                         ],
                     ],
                 ],

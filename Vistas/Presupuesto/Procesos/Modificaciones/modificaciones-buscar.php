@@ -1,6 +1,8 @@
 <?php headerAdmin($data); ?>
 <input type="hidden" ref="modificacion" value = "<?= $data['modificacion'] ?>">
+<input type="hidden" ref="tipoModificacion" value = "<?= $data['tipo_modificacion'] ?>">
 <input type="hidden" ref="acto" value = "<?= $data['acto'] ?>">
+
 <div class="d-flex">
     <div class="form-control">
         <label class="form-label">Tipo de modificación:</label>

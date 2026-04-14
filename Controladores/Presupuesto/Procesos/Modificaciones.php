@@ -19,12 +19,12 @@
                     "nuevo" => ["mostrar"=>checkPermiso("r"),"url"=>URL."/presupuesto/procesos/modificacion-programacion-presupuestal/crear"],
                     "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/presupuesto/procesos/modificacion-programacion-presupuestal/buscar"],
-                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/presupuesto/modificacion-programacion-presupuestal/crear"],
-                    "atras" => ["mostrar"=>true,"url"=>URL."/presupuesto/procesos/modificacion-programacion-presupuestal/buscar"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/presupuesto/procesos/modificacion-programacion-presupuestal/crear"],
                 ];
                 $data['titulo_pagina'] = "Modificación a la programación presupuestal";
                 $data['nombre_tipo_pagina'] = "Crear";
                 $data['tipo_pagina'] = 1;
+                $data['tipo_modificacion'] = 1;
                 $data['vue'] =true;
                 $data['modificacion'] = $modificacion;
                 $data['acto'] = $acto;
@@ -54,6 +54,63 @@
                 $data['modificacion'] = $modificacion;
                 $data['acto'] = $acto;
                 $data['tipo_pagina'] = 3;
+                $data['tipo_modificacion'] = 1;
+                $data['vue'] =true;
+                $data['js'] = "Presupuesto/Procesos/modificaciones.js";
+                $this->view->getView($this,"Presupuesto/Procesos/Modificaciones/modificaciones-buscar",$data,true);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
+
+        public function crearModificacion($params){
+            if(checkPermiso("w","planeacion/procesos/modificacion-proyecto/crear")){
+                $modificacion ="";
+                $acto ="";
+                if(!empty($params))list($modificacion,$acto) = explode(",",$params);
+                
+                $data['botones'] = [
+                    "nuevo" => ["mostrar"=>checkPermiso("r"),"url"=>URL."/planeacion/procesos/modificacion-proyecto/crear"],
+                    "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/modificacion-proyecto/buscar"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/modificacion-proyecto/crear"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/modificacion-proyecto/buscar"],
+                ];
+                $data['titulo_pagina'] = "Modificación al proyecto";
+                $data['nombre_tipo_pagina'] = "Crear";
+                $data['tipo_pagina'] = 1;
+                $data['vue'] =true;
+                $data['tipo_modificacion'] = 2;
+                $data['modificacion'] = $modificacion;
+                $data['acto'] = $acto;
+                $data['js'] = "Presupuesto/Procesos/modificaciones.js";
+                $this->view->getView($this,"Presupuesto/Procesos/Modificaciones/modificaciones-crear",$data,true);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
+
+        public function buscarModificacion($params){
+            if(checkPermiso("r","planeacion/procesos/modificacion-proyecto/crear")){
+
+                $modificacion ="";
+                $acto ="";
+                if(!empty($params))list($modificacion,$acto) = explode(",",$params);
+
+                $data['botones'] = [
+                    "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/planeacion/procesos/modificacion-proyecto/crear"],
+                    "pdf" => ["mostrar"=>false,"evento"=>"@click","funcion"=>"exportData(1)"],
+                    "excel" => ["mostrar"=>false,"evento"=>"@click","funcion"=>"exportData(2)"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/modificacion-proyecto/buscar"],
+                ];
+                $data['titulo_pagina'] = "Modificación al proyecto";
+                $data['nombre_tipo_pagina'] = "Buscar";
+                $data['modificacion'] = $modificacion;
+                $data['acto'] = $acto;
+                $data['tipo_pagina'] = 3;
+                $data['tipo_modificacion'] = 2;
                 $data['vue'] =true;
                 $data['js'] = "Presupuesto/Procesos/modificaciones.js";
                 $this->view->getView($this,"Presupuesto/Procesos/Modificaciones/modificaciones-buscar",$data,true);
@@ -136,23 +193,73 @@
         }
 
         public function getActos(){
-            if(checkPermiso("r","presupuesto/procesos/modificacion-programacion-presupuestal/crear")){
+            if(checkPermiso("r","presupuesto/procesos/modificacion-programacion-presupuestal/crear")||
+            checkPermiso("r","planeacion/procesos/modificacion-proyecto/crear")){
                 if($_POST){
                     $intTipo = intval($_POST['tipo']);
                     $intEstadoActo = intval($_POST['acto']);
-                    $request = $this->model->selectActosAdministrativos($intTipo,$intEstadoActo);
-                    echo json_encode($request,JSON_UNESCAPED_UNICODE);
+                    $intTipoModificacion = intval($_POST['tipo_modificacion']);
+
+                    if($intTipoModificacion == 1){
+                        $arrResponse = [
+                            "actos"=>$this->model->selectActosAdministrativos($intTipo,$intEstadoActo,$intTipoModificacion),
+                            "actos_planeacion"=>$this->model->selectActosAdministrativos($intTipo,$intEstadoActo,2),
+                        ];
+                    }else{
+                        $arrResponse = [
+                            "actos"=>$this->model->selectActosAdministrativos($intTipo,$intEstadoActo,$intTipoModificacion),
+                            "actos_planeacion"=>[],
+                        ];
+                    }
+                    echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }
             }
             die();
         }
 
         public function getActoDetalle(){
-            if(checkPermiso("r","presupuesto/procesos/modificacion-programacion-presupuestal/crear")){
+            if(checkPermiso("r","presupuesto/procesos/modificacion-programacion-presupuestal/crear") || 
+            checkPermiso("r","planeacion/procesos/modificacion-proyecto/crear")){
                 if($_POST){
                     $intTipo = intval($_POST['tipo']);
                     $intActo = intval($_POST['acto']);
-                    $request = $this->model->selectActoDetalle($intTipo,$intActo)['detalle'];
+                    $intActoPlaneacion = intval($_POST['acto_planeacion']);
+                    $intTipoModificacion = intval($_POST['tipo_modificacion']);
+                    $intActualizar = intval($_POST['actualizar']);
+
+                    if($intTipoModificacion == 1){
+                        $this->model->updateActoPlaneacion(["acto"=>$intActo,"actualizar"=>$intActualizar,"flag"=>false]);
+
+                        $request = $this->model->selectActoDetalle($intTipo,$intActo,$intTipoModificacion);
+                        $detalle = $request['detalle'];
+                        $planDetalle = $this->model->selectActoDetalle($intTipo,$intActoPlaneacion,2)['detalle'];
+
+                        foreach ($planDetalle as $plan) {
+                            $det = array_values(array_filter($detalle,function($e) use($plan){
+                                return $e['dependencia'] == $plan['dependencia'] &&
+                                $e['vigencia'] == $plan['vigencia'] && 
+                                $e['medio_pago'] == $plan['medio_pago'] &&
+                                $e['fuente']['codigo'] == $plan['fuente']['codigo'] &&
+                                $e['bpin'] == $plan['bpin'] &&
+                                $e['indicador'] == $plan['indicador'] && 
+                                $e['meta'] == $plan['meta']  &&
+                                $e['cuenta']['codigo'] == $plan['cuenta']['codigo'];
+                            }));
+
+                            if(empty($det)){
+                                $plan['tipo_gasto'] = $plan['tipo_gasto'] == 3 ? "Inversion" : $plan['tipo_gasto'];
+                                $detalle[] = $plan;
+                            }
+                        }
+
+                        $request['actos_planeacion'] = $this->model->selectActosAdministrativos($intTipo,1,2);
+                        $request['detalle'] = $detalle;
+
+                        $this->model->updateActoPlaneacion(["acto"=>$intActo,"actualizar"=>$intActualizar,"flag"=>true]);
+                    }else{
+                        $request = $this->model->selectActoDetalle($intTipo,$intActo,$intTipoModificacion);
+                    }
+
                     echo json_encode($request,JSON_UNESCAPED_UNICODE);
                 }
             }
@@ -160,7 +267,8 @@
         }
 
         public function getBuscar(){
-            if(checkPermiso("r","presupuesto/procesos/modificacion-programacion-presupuestal/crear")){
+            if(checkPermiso("r","presupuesto/procesos/modificacion-programacion-presupuestal/crear") ||
+            checkPermiso("r","planeacion/procesos/modificacion-proyecto/crear")){
                 $intPaginas = intval($_POST['paginas']);
                 $intPaginaNow = intval($_POST['pagina']);
                 $strBuscar = replaceChar(strClean($_POST['buscar']));
@@ -212,11 +320,14 @@
 
         public function guardar(){
             if(checkPermiso("w","presupuesto/procesos/modificacion-programacion-presupuestal/crear") || 
-                checkPermiso("u","presupuesto/procesos/modificacion-programacion-presupuestal/crear")){
+                checkPermiso("u","presupuesto/procesos/modificacion-programacion-presupuestal/crear") ||
+                checkPermiso("w","planeacion/procesos/modificacion-proyecto/crear") || 
+                checkPermiso("u","planeacion/procesos/modificacion-proyecto/crear")){
                 $data = json_decode(file_get_contents("php://input"),true);
                 $diferenciaFuente = intval($data['diferencia_fuente']);
                 $diferenciaDetalle = intval($data['diferencia_detalle']);
                 $modificacion = intval($data['modificacion']);
+                $tipoModificacion = intval($data['tipo_modificacion']);
                 $arrDetalle = $data['detalle'];
                 $arrValid = [
                     "acto_id"=>$data['acto_id'],
@@ -246,7 +357,7 @@
                 if(!empty($errores)){
                     $arrErrores[] = $errores;
                 }
-    
+
                 foreach ($arrDetalle as &$det) {
                     $det['errores'] = [];
                     $tipoCuenta = $det['tipo_cuenta'];
@@ -260,14 +371,16 @@
                         }
                     }
                 } 
-                
+    
                 if(!empty($arrErrores)){
                     $arrResponse = array("status"=>false,"msg"=>"Por favor, revise los campos.","errores"=>$errores,"detalle"=>$arrDetalle);
                 }else{
                     try {
                         $this->model->beginTransaction();
+
                         $request = $this->model->insertDatos($data);
                         $arrResponse = array("status"=>true,"msg"=>"Datos guardados.");
+
                         $this->model->commit();
                     } catch (Exception $e) {
                         $this->model->rollback();

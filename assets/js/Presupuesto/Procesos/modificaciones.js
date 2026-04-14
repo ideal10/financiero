@@ -36,6 +36,7 @@ const app = {
             selectPrograma:"",
             selectProducto:"",
             selectActo:"",
+            selectActoPlaneacion:"",
             selectModificacion:"",
             selectTraslado:"R",
             selectTipoCuenta:"I",
@@ -63,12 +64,15 @@ const app = {
             objClasificador:{nombre:"",codigo:""},
             objParametros:{funcionamiento:"",inversion:""},
             objValor:{valor:0,valor_formato:"$0"},
+            intTipoModificacion:"",
+            isActoPlaneacion:false,
             arrDetalle:[],
             arrVigencias:[],
             arrSecciones:[],
             arrDependencias:[],
             arrAreas:[],
             arrActos:[],
+            arrActosPlaneacion:[],
             arrSectores:[],
             arrProgramas:[],
             arrProductos:[],
@@ -80,6 +84,8 @@ const app = {
         const intPageVal = this.$refs.pageType.value;
         const modificacion = this.$refs.modificacion.value;
         const acto = this.$refs.acto.value;
+        this.intTipoModificacion = this.$refs.tipoModificacion.value;
+
         if(intPageVal == 1){
             this.getData();
         }
@@ -98,26 +104,43 @@ const app = {
         getActos:async function(flag=0){
             if(this.selectModificacion != ""){
                 const formData = new FormData();
+                formData.append("tipo_modificacion",this.intTipoModificacion);
                 formData.append("tipo",this.selectModificacion);
                 formData.append("acto",flag);
                 this.isLoading = true;
                 const response = await fetch(base_url+"/Presupuesto/Procesos/Modificaciones/getActos",{"method":"POST",body:formData});
                 const objData = await response.json();
                 this.isLoading = false;
-                this.arrActos = objData;
+                this.arrActos = objData.actos;
+                this.arrActosPlaneacion = objData.actos_planeacion
             }
         },
 
-        getDetalle:async function(){
+        getDetalle:async function(type=0){
             if(this.selectActo != ""){
                 const formData = new FormData();
                 formData.append("acto",this.selectActo);
                 formData.append("tipo",this.selectModificacion);
+                formData.append("tipo_modificacion",this.intTipoModificacion);
+                formData.append("acto_planeacion",this.selectActoPlaneacion);
+                formData.append("actualizar",type);
+                
                 this.isLoading = true;
                 const response = await fetch(base_url+"/Presupuesto/Procesos/Modificaciones/getActoDetalle",{"method":"POST",body:formData});
                 const objData = await response.json();
                 this.isLoading = false;
-                this.arrDetalle = objData;
+
+                this.arrDetalle = objData.detalle;
+
+                if(this.intTipoModificacion == 1){
+                    this.arrActosPlaneacion = objData.actos_planeacion;
+
+                    if(objData.plan_acuerdo_id != 0){
+                        this.isActoPlaneacion = true;
+                        this.selectActoPlaneacion = objData.plan_acuerdo_id;
+                    }
+                }
+                
             }
         },
 
@@ -198,12 +221,14 @@ const app = {
                     const data = {
                         "id":vue.intConsecutivo,
                         "acto_id":vue.objActo.id,
+                        "acto_plan_id":vue.selectActoPlaneacion,
                         "modificacion":vue.selectModificacion,
                         "finalizar":vue.isFinalizar,
                         "fecha":vue.strFecha,
                         "detalle":vue.arrDetalle,
                         "diferencia_fuente":vue.isFuentes,
                         "diferencia_detalle":vue.totales.diferencia != 0,
+                        "tipo_modificacion":vue.intTipoModificacion
                     }
 
                     vue.isLoading = true;
@@ -220,6 +245,10 @@ const app = {
                     }
                 }
             });
+        },
+
+        actualizar:async function(){
+
         },
 
         selectItem:function({...item},type=""){
