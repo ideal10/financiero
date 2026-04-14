@@ -817,7 +817,7 @@ table.table.table-base{
 }
 
 .form-control input, .form-control select, .form-control .select-multiple{
-    height: 1.7rem !important;
+    height: 1.8rem !important;
     font-size: 0.8rem;
     border-radius: 5px;
     padding-left: 1rem;
