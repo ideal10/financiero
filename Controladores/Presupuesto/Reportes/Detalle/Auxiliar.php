@@ -199,10 +199,11 @@
             $arrRecaudoFactura = $this->ingresos->selectRecaudoFactura($filtros);
             $arrCumariboSpAntiguo = $this->ingresos->selectCumariboSpAntiguo($filtros);
             $arrRecaudoFacturaAcuerdo = $this->ingresos->selectRecaudoFacturaAcuerdo($filtros);
+            $arrIndustria = $this->ingresos->selectRecaudoIndustria($filtros);
 
             $total = $arrReservas['total']+$arrRecibos['total']+$arrSuperavit['total']+$arrSinRecibo['total']+$arrNotasBancarias['total']+$arrTransferencias['total']+$arrBienesYServicios['total']
             +$arrCumariboSp['total']+$arrEgresos['total']+$arrOtrosEgresos['total']+$arrOrdenPago['total']+$arrRecaudoFactura['total']+$arrCumariboSpAntiguo['total']
-            +$arrRecaudoFacturaAcuerdo['total'];
+            +$arrRecaudoFacturaAcuerdo['total']+$arrIndustria['total'];
 
             $definitivo = $arrInicial['total'] + $arrAdicion['total'] - $arrReduccion['total'];
             $saldo = $definitivo-$total;
@@ -242,6 +243,8 @@
             array_push($arrData,$arrCumariboSpAntiguo['data']);
             //Facturas acuerdo de pago
             array_push($arrData,$arrRecaudoFacturaAcuerdo['data']);
+            //Retenciones industria y comercio
+            array_push($arrData,$arrIndustria['data']);
             //Total consulta
             array_push($arrData,[array("tipo"=>"T","comprobante"=>"Total consulta","valor"=>$total)]);
             //Total recaudos
