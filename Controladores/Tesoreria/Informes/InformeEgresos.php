@@ -11,7 +11,7 @@ class InformeEgresos extends Controllers{
 
 
     public function informe(){
-        if(true){
+        if(checkPermiso("r","tesoreria/informes/egresos")){
             $data['botones'] = [
                 "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/tesoreria/informes/egresos"],
                 "excel" => ["mostrar"=>true,"funcion"=>"exportData(1)"],
@@ -28,7 +28,7 @@ class InformeEgresos extends Controllers{
     }
 
     public function exportar(){
-        if(true){
+        if(checkPermiso("r","tesoreria/informes/egresos")){
             $strFechaInicial = strClean($_POST['fecha_inicial']);
             $strFechaFinal = strClean($_POST['fecha_final']);
             $strTercero = strClean($_POST['tercero']);
@@ -67,7 +67,7 @@ class InformeEgresos extends Controllers{
     }
 
     public function getBuscar(){
-        if(true){
+        if(checkPermiso("r","tesoreria/informes/egresos")){
             if($_POST){
                 $intPaginas = intval($_POST['paginas']);
                 $intPaginaNow = intval($_POST['pagina']);
@@ -78,8 +78,6 @@ class InformeEgresos extends Controllers{
 
                 if($strTipo == "terceros"){
                     $request = getPaginacionTerceros($intPaginas,$intPaginaNow, $strBuscar);
-                }else if($strTipo == "fuentes"){
-                    $request = getPaginacionFuentes($intPaginas,$intPaginaNow, $strBuscar);
                 }
 
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
@@ -89,35 +87,22 @@ class InformeEgresos extends Controllers{
     }
 
     public function generar(){
-        if($_POST){
-            $strFechaInicial = strClean($_POST['fecha_inicial']);
-            $strFechaFinal = strClean($_POST['fecha_final']);
-            $strTercero = strClean($_POST['tercero']);
-            $intEgreso = strClean($_POST['egreso']);
-
-            $request = $this->model->selectData([
-                "fecha_inicial"=>$strFechaInicial,
-                "fecha_final"=>$strFechaFinal,
-                "tercero"=>$strTercero,
-                "egreso"=>$intEgreso,
-            ]);
-
-            echo json_encode($request,JSON_UNESCAPED_UNICODE);
-        }
-        die();
-    }
-
-    public function getDatosIniciales(){
-        if(checkPermiso("r","planeacion/reportes/seguimiento-pdt/buscar")){
-            $data = [
-                "pdts"=>$this->model->selectPDTs(),
-                "sectores"=>HelperPlaneacion::getSectoresBancoProyectos(),
-                "programas"=>HelperPlaneacion::getProgramasBancoProyectos(),
-                "productos"=>HelperPlaneacion::getProductosBancoProyectos(),
-                "indicadores"=>HelperPlaneacion::getIndicadoresBancoProyectos(),
-                "metas"=>HelperPlaneacion::getMetasBancoProyectos(),
-            ];
-            echo json_encode($data,JSON_UNESCAPED_UNICODE);
+        if(checkPermiso("r","tesoreria/informes/egresos")){
+            if($_POST){
+                $strFechaInicial = strClean($_POST['fecha_inicial']);
+                $strFechaFinal = strClean($_POST['fecha_final']);
+                $strTercero = strClean($_POST['tercero']);
+                $intEgreso = strClean($_POST['egreso']);
+    
+                $request = $this->model->selectData([
+                    "fecha_inicial"=>$strFechaInicial,
+                    "fecha_final"=>$strFechaFinal,
+                    "tercero"=>$strTercero,
+                    "egreso"=>$intEgreso,
+                ]);
+    
+                echo json_encode($request,JSON_UNESCAPED_UNICODE);
+            }
         }
         die();
     }
