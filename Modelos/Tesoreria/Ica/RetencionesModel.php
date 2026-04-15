@@ -69,10 +69,6 @@
 				$this->intIntereses ?? 0,
 			]);
 
-			if($request > 0){
-				$this->insertComprobanteCab($request, $this->strObjeto, $this->strFecha, 43, $this->intValorTotal);
-			}
-
 			return $request;
 		}
 		public function insertDet(int $intConsecutivo,array $data){
@@ -373,5 +369,21 @@
 			$request = $this->select_all($sql);
 			return $request;
 		}
+
+		public function selectId(int $intConsecutivo){
+            $this->intConsecutivo = $intConsecutivo;
+            $sql = "SELECT * FROM tesoindustriaretenciones_cab WHERE id = $this->intConsecutivo";
+            $request = $this->select($sql);
+            return $request;
+        }
+
+		public function updateAnular(int $intConsecutivo){
+            $this->intConsecutivo = $intConsecutivo;
+            $request = $this->update("UPDATE tesoindustriaretenciones_cab SET estado = ? WHERE id = '{$this->intConsecutivo}'",['N']);
+            $request = $this->update("UPDATE tesoindustriaretenciones_det SET estado = ? WHERE id_cab = '{$this->intConsecutivo}'",['N']);
+            $request = $this->update("UPDATE comprobante_cab SET estado = ? WHERE tipo_comp = '43' AND numerotipo = $this->intConsecutivo",[0]);
+            $request = $this->delete("DELETE FROM comprobante_det WHERE  tipo_comp = '43' AND numerotipo = $this->intConsecutivo");
+            return $request;
+        }
 	}
 ?>
