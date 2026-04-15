@@ -1,4 +1,4 @@
-const URL = 'almacen/informeDisponibilidad/inve-informeDisponiblidad.php';
+const API_URL = 'almacen/informeDisponibilidad/inve-informeDisponiblidad.php';
 
 var app = new Vue({
     el: '#myapp',
@@ -44,7 +44,7 @@ var app = new Vue({
 
         datosIniciales: async function() {
 
-            await axios.post(URL+'?action=datosIniciales')
+            await axios.post(API_URL+'?action=datosIniciales')
             .then((response) => {
                 
                 this.centroCostos = response.data.centroCostos;
@@ -66,7 +66,7 @@ var app = new Vue({
                 formData.append("cc", this.cc);
                 formData.append("grupo", this.grupo);
 
-                await axios.post(URL+'?action=buscarInventario', formData)
+                await axios.post(API_URL+'?action=buscarInventario', formData)
                 .then((response) => {
                     
                     this.listadoArticulos = response.data.articulos;
