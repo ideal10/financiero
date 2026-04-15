@@ -2822,7 +2822,7 @@
             ],
             [
                 "nombre"=>"Contabilidad",
-                "orden"=>1,
+                "orden"=>2,
                 "estado"=>1,
                 "opciones"=>[
                     [
@@ -2852,6 +2852,20 @@
                         "orden"=>4,
                         "estado"=>1,
                         "ruta"=>"teso-gestionexogena",
+                    ],
+                ]
+            ],
+            [
+                "nombre"=>"Tesoreria",
+                "orden"=>4,
+                "estado"=>1,
+                "opciones"=>[
+                    [
+                        "nombre"=>"Reporte de Egresos",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>1,
+                        "ruta"=>"tesoreria/informes/egresos",
                     ],
                 ]
             ],
