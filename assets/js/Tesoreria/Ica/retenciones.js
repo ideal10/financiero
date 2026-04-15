@@ -478,7 +478,35 @@ var app = new Vue({
 
 		delDet(index) {
 			this.arrayDetalles.splice(index, 1);
-		}
+		},
+		
+		anular:function(item){
+            Swal.fire({
+                title:"¿Estás segur@ de anular?",
+                text:"",
+                icon: 'warning',
+                showCancelButton:true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText:"Sí",
+                cancelButtonText:"No, cancelar"
+            }).then(async function(result){
+                if(result.isConfirmed){
+                    const formData = new FormData();
+                    formData.append("id",item.id);
+                    const response = await fetch(base_url+"/Tesoreria/Ica/Retenciones/setAnular",{method:"POST",body:formData});
+                    const objData = await response.json();
+                    if(objData.status){
+                        app.getSearch(app.intPagina,"buscar");
+                        Swal.fire("",objData.msg,"success");
+                    }else{
+                        Swal.fire("Error",objData.msg,"error");
+                    }
+                }else{
+                    app.getSearch(app.intPagina,"buscar");
+                }
+            });
+        }
 	},
 	watch: {
 		periodoSeleccionado(nuevoValor) {
