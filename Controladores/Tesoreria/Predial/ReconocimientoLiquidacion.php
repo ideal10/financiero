@@ -1,0 +1,75 @@
+<?php
+class ReconocimientoLiquidacion extends Controllers{
+    public function __construct(){
+        session_start();
+        parent::__construct();
+        if(!isset($_SESSION['login'])){
+            header("location: ".URL);
+            die();
+        }
+    }
+
+
+    public function reconocimiento(){
+        if(checkPermiso("r","tesoreria/predial/reconocimiento")){
+            $data['botones'] = [
+                "guardar" => ["mostrar"=>checkPermiso("w","tesoreria/predial/reconocimiento"),"funcion"=>"save()"],
+                "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/tesoreria/predial/reconocimiento"],
+            ];
+
+            $data['titulo_pagina'] = "Reconocimiento de liquidaciones predial";
+            $data['vue'] = true;
+            $data['js'] = "/Tesoreria/Predial/reconocimiento.js";
+            $this->view->getView($this,"Tesoreria/Predial/reconocimiento-liquidacion",$data,true);
+        }else{
+            header("location: ".URL);
+            die();
+        }
+    }
+
+    public function generar(){
+        if(checkPermiso("r","tesoreria/predial/reconocimiento")){
+            if($_POST){
+                $strFechaInicial = strClean($_POST['fecha_inicial']);
+                $strFechaFinal = strClean($_POST['fecha_final']);
+                $filtros = [
+                    "fecha_inicial"=>$strFechaInicial,
+                    "fecha_final"=>$strFechaFinal,
+                ];
+
+                $request = $this->model->selectData($filtros);
+                echo json_encode($request,JSON_UNESCAPED_UNICODE);
+            }
+        }
+        die();
+    }
+
+    public function guardar(){
+        if(checkPermiso("w","tesoreria/predial/reconocimiento")){
+            if($_POST){
+                $strFechaInicial = strClean($_POST['fecha_inicial']);
+                $strFechaFinal = strClean($_POST['fecha_final']);
+
+                try {
+                    $this->model->beginTransaction();
+
+                    $this->model->insertDatos([
+                        "fecha_inicial"=>$strFechaInicial,
+                        "fecha_final"=>$strFechaFinal,
+                    ]);
+
+                    $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
+                    
+                    $this->model->commit();
+                } catch (Exception $e) {
+                    $this->model->rollback();
+                    $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, intente de nuevo.","error"=>$e->getMessage());
+                }
+
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            }
+        }
+        die();
+    }
+
+}
