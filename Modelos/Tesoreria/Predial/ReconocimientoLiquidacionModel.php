@@ -9,6 +9,7 @@ class ReconocimientoLiquidacionModel extends Mysql {
     function __construct(){
         parent::__construct();
         $this->intComp = 1;
+        $this->strTercero = configBasica()['nit'];
     }
 
     public function selectData($data){
@@ -52,7 +53,6 @@ class ReconocimientoLiquidacionModel extends Mysql {
         foreach ($request as $det) {
             $this->strVigencia = explode("-",$det['fecha'])[0];
             $this->strFecha = $det['fecha'];
-            $this->strTercero = $det['tercero'];
             $this->insertComprobante();
 
             $concepto_predio = $det['concepto_predio'];
