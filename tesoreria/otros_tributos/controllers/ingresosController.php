@@ -118,6 +118,7 @@
                         $rows = count($arrDetalles);
                         for ($i=0; $i < $rows ; $i++) {
                             $det = $arrDetalles[$i];
+                            
                             if($arrIngreso['terceros'] == ""){
                                 $cuenta = $arrDetalles[$i]['cuentapres'];
                                 $clasificador = $this->selectClasificador($cuenta,true);
@@ -130,12 +131,14 @@
                             $seccion = array_values(array_filter($arrSecciones,function($e) use($det){return $det['seccion'] ==$e['codigo'];}))[0];
                             $fuente = array_values(array_filter($fuenteData,function($e) use($det){return $det['fuente'] ==$e['codigo'];}))[0];
                             $concepto = explode("-",$arrDetalles[$i]['concepto']);
+                            
+                            $nombreCuenta = $this->selectCuentas($arrDetalles[$i]['cuentapres'])['data'][0]['nombre'];
                             $arrDetalles[$i]['seccion'] = $seccion['codigo'];
                             $arrDetalles[$i]['nombre_seccion'] = $seccion['nombre'];
                             $arrDetalles[$i]['fuente'] = $fuente['codigo'];
                             $arrDetalles[$i]['nombre_fuente'] = $fuente['nombre'];
                             $arrDetalles[$i]['cuenta'] = $arrDetalles[$i]['cuentapres'];
-                            $arrDetalles[$i]['nombre_cuenta'] = $arrDetalles[$i]['nombre'];
+                            $arrDetalles[$i]['nombre_cuenta'] = $nombreCuenta;
                             $arrDetalles[$i]['id_concepto'] = $concepto[0];
                             $arrDetalles[$i]['tipo_concepto'] = $arrDetalles[$i]['tipoconce'];
                             $arrDetalles[$i]['concepto'] = $this->selectConcepto($concepto[0]);
