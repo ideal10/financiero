@@ -155,7 +155,14 @@ class SeguimientoPdtModel extends Mysql {
                 WHERE codigo = '$meta'  AND banco_proyecto_id = $bpin 
                 AND indicador = '$indicador' AND periodo = $periodo";
 
-                $estadoRubro = $this->calcularEstadoRubro(["bpin"=>$codigoBpin,"indicador"=>$indicador,"meta"=>$meta,"periodo"=>$periodo,"valor"=>$valor,"msg"=>true]);
+                $estadoRubro = $this->calcularEstadoRubro([
+                    "bpin"=>$codigoBpin,
+                    "indicador"=>$indicador,
+                    "meta"=>$meta,
+                    "periodo"=>$periodo,
+                    "valor"=>$valor,
+                    "msg"=>true
+                ]);
 
                 $ejecucion = $this->select($sql)['cantidad'];
                 $porcentaje = ($ejecucion > 0 ? $ejecucion/$cantidad : 0);
@@ -192,9 +199,65 @@ class SeguimientoPdtModel extends Mysql {
         
         return $msg;
     }
+    
+    public function selectDefinitivo($data){
+        $inicial = $data['valor'];
+        $bpin=$data['bpin']; 
+        $indicador=$data['indicador'];
+        $meta=$data['meta'];
+        $periodo=$data['periodo'];
+        $fuente = $data['fuente'];
+
+        $sql_adicion = "SELECT SUM(valor) AS valot_total_adicion 
+        FROM plan_adiciones 
+        WHERE fuente LIKE '$fuente%' 
+        AND vigencia LIKE '$periodo%' 
+        AND programatico LIKE '$indicador%' 
+        AND bpim LIKE '$bpin%' 
+        AND meta LIKE '$meta%' ";
+
+        $data_adicion = $this->select($sql_adicion);
+        $adicion = $data_adicion["valot_total_adicion"];
+
+        $sql_reduccion = "SELECT SUM(valor) AS valor_total_reduccion 
+        FROM plan_reducciones 
+        WHERE fuente LIKE '$fuente%' 
+        AND vigencia LIKE '$periodo%' 
+        AND programatico LIKE '$indicador%' 
+        AND bpim LIKE '$bpin%' 
+        AND meta LIKE '$meta%'";
+
+        $data_reduccion = $this->select($sql_reduccion);
+        $reduccion = $data_reduccion["valor_total_reduccion"];
+
+        $sql_credito = "SELECT SUM(valor) AS valor_total_credito 
+        FROM plan_traslados 
+        WHERE fuente LIKE '$fuente%' 
+        AND vigencia LIKE '$periodo%' 
+        AND programatico LIKE '$indicador%' 
+        AND bpim LIKE '$bpin%' 
+        AND tipo = 'C' AND meta LIKE '$meta%'";
+
+        $data_credito = $this->select($sql_credito);
+        $credito = $data_credito["valor_total_credito"];
+
+        $sql_contracredito = "SELECT SUM(valor) AS valor_total_contracredito 
+        FROM plan_traslados 
+        WHERE fuente LIKE '$fuente%' 
+        AND vigencia LIKE '$periodo%' 
+        AND programatico LIKE '$indicador%' 
+        AND bpim LIKE '$bpin%' 
+        AND tipo = 'R' 
+        AND meta LIKE '$meta%' $critCpc ";
+        
+        $data_contracredito = $this->select($sql_contracredito);
+        $contracredito = $data_contracredito["valor_total_contracredito"];
+
+        $definitivo = $inicial +  ($adicion - $reduccion) + ($credito - $contracredito);
+    }
 
     public function calcularEstadoRubro($data){
-        $valor = $data['valor'];
+        $valor = $this->selectDefinitivo($data);
 
         $compromisos = $this->selectCompromisos($data);
         
