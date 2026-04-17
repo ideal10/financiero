@@ -680,7 +680,6 @@ date_default_timezone_set("America/Bogota");
 					//*********************CREACION DEL COMPROBANTE CONTABLE ***************************		  
 					//*******************DETALLE DEL COMPROBANTE CONTABLE *****************************
 					//*************BUSCAR EL CONCEPTO CONTABLE DEL INGRESO INDUSTRIA Y COMERCIO *****************
-					//$sqlr="SELECT * FROM tesoingresos_det WHERE codigo='02' AND VIGENCIA='$vigusu' order by concepto";
 					$sqlr = "SELECT * FROM tesoingresos_ica_det WHERE codigo = '" . $_POST['tipo_impuesto'] . "' OR codigo = '04' AND vigencia = (SELECT MAX(vigencia) FROM tesoingresos_ica_det WHERE codigo = '" . $_POST['tipo_impuesto'] . "' OR codigo = '04') ORDER BY concepto ASC";
 					$res = mysqli_query($linkbd, $sqlr);
 					while ($row = mysqli_fetch_row($res)) {
@@ -844,7 +843,8 @@ date_default_timezone_set("America/Bogota");
 								}
 								break;
 							case 'P11': { //RETENCIONES INDUSTRIA Y COMERCIO 
-									if ($_POST['retenciones'] > 0) {
+									//if ($_POST['retenciones'] > 0) {
+									if ($totalretencionica > 0) {
 										$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P11' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P11' AND tipo='C' AND fechainicial<='" . $_POST['fecha'] . "')";
 										$res2 = mysqli_query($linkbd, $sqlr2);
 										while ($row2 = mysqli_fetch_row($res2)) {
@@ -886,6 +886,7 @@ date_default_timezone_set("America/Bogota");
 									}
 								}
 								break;
+							
 							case 'P12': { //Anticipo vigencia Actual
 									if ($_POST['antivigact'] > 0) {
 										$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P12' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P12' AND tipo='C' AND fechainicial<='" . $_POST['fecha'] . "')";
