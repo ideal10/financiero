@@ -15,6 +15,7 @@ class ReconocimientoLiquidacionModel extends Mysql {
     public function selectData($data){
         $strFechaInicial = $data['fecha_inicial'];
         $strFechaFinal = $data['fecha_final'];
+        $vigencia = explode("-",$strFechaInicial)[0];
 
         $sql = "SELECT 
         cab.idpredial as id,
@@ -23,10 +24,12 @@ class ReconocimientoLiquidacionModel extends Mysql {
         cab.fecha,
         cab.tercero,
         cab.tasapredial as tasa,
-        cab.totalpredial as predial,
-        cab.totalmedio as ambiente
+        det.predial as predial,
+        det.descuentos as descuento,
+        det.medioambiente as ambiente
         FROM tesoliquidapredial cab
-        WHERE cab.estado = 'P'
+        INNER JOIN tesoliquidapredial_det det ON det.idpredial = cab.idpredial
+        WHERE cab.estado = 'P' AND det.vigliquidada = $vigencia
         AND cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' ORDER BY cab.idpredial DESC";
 
         $request = $this->select_all($sql);
@@ -36,6 +39,7 @@ class ReconocimientoLiquidacionModel extends Mysql {
         foreach ($request as $req) {
             if(!in_array($req['codigo'],$predios)){
                 $tipoPredio = substr($req['codigo'],0,2) == "00" ? 21 : 20;
+                $req['predial'] = $req['predial'] + $req['descuento'];
                 $req['concepto_predio'] = $tipoPredio;
                 $req['concepto_ambiental'] = 33;
                 $req['nombre'] = getNombreTercero($req['tercero']);
@@ -60,14 +64,6 @@ class ReconocimientoLiquidacionModel extends Mysql {
 
             $detalle_predio = $concepto_predio == 21 ? "URBANO" : "RURAL";
             $detalle_ambiental = "AMBIENTAL";
-
-            /* $concepto = $data['concepto'];
-            $modulo = $data['modulo'];
-            $cuentaSector = $data['cuenta_sector'] != "" ? "AND cuenta LIKE '$data[cuenta_sector]%'" : "";
-            $cuentaSector = $cuentaSector != "" ? "AND cuenta LIKE '$cuentaSector%'" : "";
-            $fecha = $data['fecha'] == "" ? date("Y-m-d") : $data['fecha'];
-            $tipo = strtoupper($data['tipo']);
-            $centroCosto = $data['centro_costo']; */
 
             $cuentasAmbiental = HelperContabilidad::getCuentaContable([
                 "tipo"=>"PR",
