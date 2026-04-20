@@ -204,9 +204,12 @@ class ReconocimientoLiquidacionModel extends Mysql {
         $strFechaFinal = $data['fecha_final'];
         $vigencia = explode("-",$strFechaInicial)[0];
 
-        $sql = "SELECT numerotipo FROM comprobante_det 
-        WHERE cedula_catastral != '' AND vigencia = $vigencia AND tipo_comp=1
-        GROUP BY numerotipo";
+        $sql = "SELECT det.numerotipo,cab.fecha 
+        FROM comprobante_det det
+        INNER JOIN comprobante_cab cab ON cab.numerotipo = det.numerotipo AND det.tipo_comp=cab.tipo_comp
+        WHERE det.cedula_catastral != '' AND det.vigencia = $vigencia AND det.tipo_comp=1
+        AND cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
+        GROUP BY det.numerotipo";
 
         $comprobantes = array_column($this->select_all($sql),'numerotipo');
         $comprobantes = implode(",",$comprobantes);
