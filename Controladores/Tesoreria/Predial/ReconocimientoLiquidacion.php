@@ -44,6 +44,38 @@ class ReconocimientoLiquidacion extends Controllers{
         die();
     }
 
+    public function restaurar(){
+        if(checkPermiso("w","tesoreria/predial/reconocimiento")){
+            if($_POST){
+                $strFechaInicial = strClean($_POST['fecha_inicial']);
+                $strFechaFinal = strClean($_POST['fecha_final']);
+                $filtros = [
+                    "fecha_inicial"=>$strFechaInicial,
+                    "fecha_final"=>$strFechaFinal,
+                ];
+
+                try {
+                    $this->model->beginTransaction();
+
+                    $this->model->deleteDatos([
+                        "fecha_inicial"=>$strFechaInicial,
+                        "fecha_final"=>$strFechaFinal,
+                    ]);
+
+                    $arrResponse = array("status"=>true,"msg"=>"Datos restaurados correctamente.");
+                    
+                    $this->model->commit();
+                } catch (Exception $e) {
+                    $this->model->rollback();
+                    $arrResponse = array("status"=>false,"msg"=>"No se ha podido restaurar, intente de nuevo.","error"=>$e->getMessage());
+                }
+
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+            }
+        }
+        die();
+    }
+
     public function guardar(){
         if(checkPermiso("w","tesoreria/predial/reconocimiento")){
             if($_POST){
@@ -58,7 +90,7 @@ class ReconocimientoLiquidacion extends Controllers{
                         "fecha_final"=>$strFechaFinal,
                     ]);
 
-                    $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
+                    $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.");
                     
                     $this->model->commit();
                 } catch (Exception $e) {

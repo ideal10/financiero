@@ -198,4 +198,20 @@ class ReconocimientoLiquidacionModel extends Mysql {
 
         return $request;
     }
+
+    public function deleteDatos($data){
+        $strFechaInicial = $data['fecha_inicial'];
+        $strFechaFinal = $data['fecha_final'];
+        $vigencia = explode("-",$strFechaInicial)[0];
+
+        $sql = "SELECT numerotipo FROM comprobante_det 
+        WHERE cedula_catastral != '' AND vigencia = $vigencia AND tipo_comp=1
+        GROUP BY numerotipo";
+
+        $comprobantes = array_column($this->select_all($sql),'numerotipo');
+        $comprobantes = implode(",",$comprobantes);
+        
+        $this->delete("DELETE FROM comprobante_det WHERE cedula_catastral != '' AND vigencia = $vigencia AND tipo_comp=1");
+        $this->delete("DELETE FROM comprobante_cab WHERE YEAR(fecha) = $vigencia AND tipo_comp=1 AND numerotipo IN ($comprobantes)");
+    }
 }

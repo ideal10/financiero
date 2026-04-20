@@ -17,7 +17,7 @@ const app = {
     },
 
     async mounted() {
-        
+        this.generar();
     },
 
     methods: {
@@ -33,6 +33,39 @@ const app = {
             this.isLoading = false;
             
             this.arrData = objData;
+        },
+
+        restaurar:async function(){
+            const vue =this;
+            Swal.fire({
+                title:"¿Estás segur@ de restaurar?",
+                text:"Esta acción eliminará los comprobantes contables generados del reconocimiento.",
+                icon: 'warning',
+                showCancelButton:true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText:"Sí, restaurar",
+                cancelButtonText:"No, cancelar"
+            }).then(async function(result){
+                if(result.isConfirmed){
+
+                    const formData = new FormData();
+                    formData.append("fecha_inicial",vue.strFechaInicial);
+                    formData.append("fecha_final",vue.strFechaFinal);
+
+                    vue.isLoading = true;
+                    const response = await fetch(base_url+"/Tesoreria/Predial/ReconocimientoLiquidacion/restaurar",{method:"POST",body:formData});
+                    const objData = await response.json();
+                    vue.isLoading = false;
+
+                    if(objData.status){
+                        vue.generar();
+                        Swal.fire("Restaurado",objData.msg,"success");
+                    }else{
+                        Swal.fire("Error",objData.msg,"error");
+                    }
+                }
+            });
         },
 
         save:async function(){

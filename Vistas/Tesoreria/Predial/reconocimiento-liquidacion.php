@@ -15,6 +15,10 @@
         <label class="form-label"></label>
         <button type="button" class="btn btn-primary" @click="generar()">Generar</button>
     </div>
+    <div class="form-control justify-between w-25" v-if="arrData.length == 0">
+        <label class="form-label"></label>
+        <button type="button" class="btn btn-primary" @click="restaurar()">Restaurar</button>
+    </div>
 </div>
 <div class="table-responsive" style="height:55vh">
     <table class="table table-hover fw-normal">
