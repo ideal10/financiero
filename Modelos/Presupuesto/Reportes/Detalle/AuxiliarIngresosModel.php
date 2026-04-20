@@ -775,6 +775,53 @@
             return array("data"=>$arrData,"total"=>$total);
         }
 
+        public function selectRecaudoIndustria($filtros){
+            $arrData = [];
+            $vigenciaIni = explode("-",$filtros['fecha_inicial'])[0];
+            $vigenciaFin = explode("-",$filtros['fecha_final'])[0];
+
+            $sql="SELECT psrc.idrecibo, 
+            tsrc.fecha, 
+            psrc.valor,
+            tsrc.tercero,
+            tsrc.concepto
+            FROM tesoindustriaretencione_ppto psrc
+            INNER JOIN tesoindustriaretenciones_cab tsrc ON tsrc.id=psrc.idrecibo
+            WHERE psrc.cuenta = '$filtros[cuenta]' AND (psrc.vigencia=$vigenciaIni OR psrc.vigencia = '$vigenciaFin')
+            AND NOT(tsrc.estado='N' OR tsrc.estado='R') 
+            AND tsrc.fecha BETWEEN '$filtros[fecha_inicial]' AND '$filtros[fecha_final]' 
+            AND psrc.vigencia_gasto = '$filtros[vigencia_gasto]'
+            AND psrc.seccion_presupuestal = '$filtros[dependencia]'
+            AND psrc.medio_pago = '$filtros[medio_pago]'
+            AND psrc.fuente = '$filtros[fuente]'";
+
+            $request = $this->select_all($sql);
+            $total = 0;
+            if(!empty($request)){
+                foreach ($request as $e) {
+                    $arrTercero = $e['tercero'] != "" ? getTercero($e['tercero']) : "";
+                    $estado = "";
+                    $url = URL."/tesoreria/ica/retenciones/ver/".$e['idrecibo'];
+
+                    array_push($arrData,array(
+                        "reflejar"=>$reflejar,
+                        "url"=>$url,
+                        "tipo"=>"D",
+                        "comprobante"=>"Retenciones industria y comercio",
+                        "consecutivo"=>$e['idrecibo'],
+                        "fecha"=>$e['fecha'],
+                        "estado"=>$estado,
+                        "valor"=>$e['valor'],
+                        "tercero"=>$arrTercero['cedulanit']."-".$arrTercero['nombre'],
+                        "objeto"=>$e['concepto']
+                    ));
+
+                    $total+=$e['valor'];
+                }
+            }
+            return array("data"=>$arrData,"total"=>$total);
+        }
+
         public function selectReservas($filtros){
             $arrData = [];
 

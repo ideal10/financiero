@@ -89,6 +89,8 @@
 					"objeto" => strClean(replaceChar($_POST["descripcion"]))
 				];
 
+				$yearRetencion = date('Y', strtotime($dataCab['fechaSolicitud']));
+
 				$arrData = json_decode($_POST['detalles'],true);
 
 				if(checkPermiso("w","tesoreria/ica/crear")){
@@ -98,7 +100,7 @@
 					if($request > 0){
 						$this->model->insertDet($id,$arrData);
 						$arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
-						$this->model->insertPresupuesto($id,$dataCab['valorTotal'],$dataCab['vigenciaPeriodo']);
+						$this->model->insertPresupuesto($id,$dataCab['valorTotal'],$yearRetencion);
 						$this->model->insertComprobanteCab($id, $dataCab['objeto'], $dataCab['fechaSolicitud'], 43, $dataCab['valorTotal']);
 						$this->model->insertComprobanteDet($id, $dataCab, $dataCab['fechaSolicitud']);
 					}else{
@@ -186,5 +188,30 @@
 			}
 			die();
 		}
+
+		public function setAnular(){
+            if(checkPermiso("r","tesoreria/ica/crear")){
+                if($_POST){
+                    $intConsecutivo = intval($_POST['id']);
+                    $request = $this->model->selectId($intConsecutivo);
+                    if(!empty($request)){
+                        if(checkBlock($_SESSION['cedulausu'],$request['fecha'] )){
+                            $request = $this->model->updateAnular($intConsecutivo);
+                            if($request>0){
+                                $arrResponse = array("status"=>true,"msg"=>"El egreso se anuló correctamente.");
+                            }else{
+                                $arrResponse = array("status"=>false,"msg"=>"El egreso no se ha podido anular, intente de nuevo.");
+                            }
+                        }else{
+                            $arrResponse = array("status"=>false,"msg"=>"No es posible anular, la fecha está bloqueada.");
+                        }
+                    }else{
+                        $arrResponse = array("status"=>false,"msg"=>"No existe el egreso.");
+                    }
+                    echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+                }
+            }
+            die();
+        }
 	}
 ?>

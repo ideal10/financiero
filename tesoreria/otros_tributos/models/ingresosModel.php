@@ -152,11 +152,8 @@
             d.cuentapres,
             d.cuenta_clasificadora,
             d.seccion,
-            c.nombre,
             d.fuente
             FROM tesoingresos_det d
-            LEFT JOIN cuentasingresosccpetseleccionadas c
-            ON d.cuentapres = c.codigo
             WHERE d.codigo = '$codigo'";
 
             if($flag){
@@ -166,6 +163,7 @@
             }
             return $request;
         }
+
         public function selectIngresoFuentes($codigo){
             $sql = "SELECT f.fuente as codigo, c.nombre
             FROM tesoingresos_fuentes f

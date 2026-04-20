@@ -278,7 +278,8 @@
                             $programa = substr($producto,0,4);
                             $sector = substr($programa,0,2);
                             $bpin = $arrPtto['codigo_bpim'];
-                            $proyecto = getPaginacionRubros(1,1,$bpin,$sector,$programa,$producto,$indicador,$fuente)['data']['proyectos'][0];
+                            $meta = $arrPtto['meta'];
+                            $proyecto = HelperPaginacion::rubros(1,1,$bpin,$sector,$programa,$producto,$indicador,$fuente,$meta)['data'][0];
                             $fuente =  getPaginacionFuentes(1,1, $fuente)['data'][0];
                             $arrPtto['fuente'] = $fuente;
                             $arrPtto['proyecto'] = $proyecto;

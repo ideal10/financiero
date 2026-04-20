@@ -112,7 +112,7 @@
                 det.productoservicio as cpc,
                 det.cuenta
                 FROM tesoindustriaretencione_ppto det
-                INNER JOIN tesoindustriaretenciones_cab trc ON trc.id_recibos=det.idrecibo
+                INNER JOIN tesoindustriaretenciones_cab trc ON trc.id=det.idrecibo
                 WHERE (det.vigencia = $intVigenciaInicial OR det.vigencia = $intVigenciaFinal) 
                 AND NOT(trc.estado='N' OR trc.estado='R') AND NOT(det.tipo='R') 
                 AND trc.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' $strDependencia $strVigencia $strSituacion $strFuente 

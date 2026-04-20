@@ -8,6 +8,7 @@
             $fecha = $data['fecha'] == "" ? date("Y-m-d") : $data['fecha'];
             $tipo = strtoupper($data['tipo']);
             $centroCosto = $data['centro_costo'];
+            $doble = isset($data['doble']) && $data['doble'] ? true : false; 
 
             $con = new Mysql();
             $sql="(SELECT * FROM conceptoscontables_det
@@ -25,7 +26,12 @@
             LIMIT 1)
             ";
 
-            $request = $con->select($sql);
+            if($doble){
+                $request = $con->select_all($sql);
+            }else{
+                $request = $con->select($sql);
+            }
+
             return $request;
         }
     }

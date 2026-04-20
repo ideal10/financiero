@@ -773,16 +773,23 @@
                         "ruta"=>"teso-reconocimientoPredial",
                     ],
                     [
+                        "nombre"=>"Reconocimiento de liquidaciones predial",
+                        "comando"=>"TFN",
+                        "orden"=>15,
+                        "estado"=>1,
+                        "ruta"=>"tesoreria/predial/reconocimiento",
+                    ],
+                    [
                         "nombre"=>"Facturas Persuasivas",
                         "comando"=>"TFM",
-                        "orden"=>15,
+                        "orden"=>16,
                         "estado"=>0,
                         "ruta"=>"teso-ams-facturaspersuasivas",
                     ],
                     [
                         "nombre"=>"Sistema de facturación",
                         "comando"=>"TFM",
-                        "orden"=>15,
+                        "orden"=>17,
                         "estado"=>1,
                         "ruta"=>"teso-ams-facturaspersuasivas",
                     ],
@@ -2822,7 +2829,7 @@
             ],
             [
                 "nombre"=>"Contabilidad",
-                "orden"=>1,
+                "orden"=>2,
                 "estado"=>1,
                 "opciones"=>[
                     [
@@ -2852,6 +2859,20 @@
                         "orden"=>4,
                         "estado"=>1,
                         "ruta"=>"teso-gestionexogena",
+                    ],
+                ]
+            ],
+            [
+                "nombre"=>"Tesoreria",
+                "orden"=>4,
+                "estado"=>1,
+                "opciones"=>[
+                    [
+                        "nombre"=>"Reporte de Egresos",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>1,
+                        "ruta"=>"tesoreria/informes/egresos",
                     ],
                 ]
             ],
