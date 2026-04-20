@@ -19,7 +19,7 @@
         <input  type="date" :value="fechaVencimiento" disabled>
     </div>
     <div class="form-control">
-        <label class="form-label">Solicitante <span class="text-danger fw-bolder">*</span>:</label>
+        <label class="form-label mb-0">Solicitante <span class="text-danger fw-bolder">*</span>:</label>
         <select v-model="intSolicita">
             <option value="" selected>Seleccione</option>
             <option v-for="(data,index) in arrAreas" :value="data.codigo">{{data.codigo+" - "+data.nombre}}</option>
@@ -200,7 +200,7 @@
                                                 <div class="form-control">
                                                     <div class="d-flex align-items-center">
                                                         <input type="text" class="text-right" v-model="actividad.descripcion">
-                                                        <app-button btn="eliminar" @click="delItem('actividades',actividad)"></app-button>
+                                                        <app-button btn="eliminar" @click="intBpin =data.id;strIndicador = indicador.codigo;delItem('actividades',actividad)"></app-button>
                                                     </div>
                                                     <ul class="m-0 p-0 fs-22 list-style-none fw-bold" v-if="actividad.errores">
                                                         <li class="text-danger text-right" v-for="(data,index) in actividad.errores.actividad" :key="index">{{data}}</li>
