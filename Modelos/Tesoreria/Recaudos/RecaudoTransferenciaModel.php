@@ -186,7 +186,7 @@ class RecaudoTransferenciaModel extends Mysql {
         DATE_FORMAT(TB1.fecha,'%d/%m/%Y') as fecha,
         TB1.id_recaudo as codigo
         FROM tesorecaudotransferencialiquidar AS TB1
-        INNER JOIN tesorecaudotransferencia AS TB2 ON TB1.id_recaudo = TB2.idcomp
+        LEFT JOIN tesorecaudotransferencia AS TB2 ON TB1.id_recaudo = TB2.idcomp
         WHERE TB1.estado = 'S' AND NOT EXISTS (
             SELECT 1 
             FROM tesorecaudotransferencia TB2
@@ -201,7 +201,7 @@ class RecaudoTransferenciaModel extends Mysql {
 
         $sqlTotal = "SELECT count(*) as total
         FROM tesorecaudotransferencialiquidar AS TB1
-        INNER JOIN tesorecaudotransferencia AS TB2 ON TB1.id_recaudo = TB2.idcomp
+        LEFT JOIN tesorecaudotransferencia AS TB2 ON TB1.id_recaudo = TB2.idcomp
         WHERE TB1.estado = 'S' 
         AND NOT EXISTS (
             SELECT 1 
