@@ -1,14 +1,175 @@
 <?php
 
 class RecaudoTransferenciaModel extends Mysql {
-    private $intComp;
-    private $strFecha;
-    private $strVigencia;
+    private $intConsecutivo;
+    private $intIdComp;
+    private $strCuentaBanco;
+    private $terceroBanco;
     private $strTercero;
+    private $strConcepto;
+    private $floatTotal;
+    private $strFecha;
+    private $strFechaFinal;
+    private $isSsf;
+    private $intComp;
 
     function __construct(){
         parent::__construct();
         $this->intComp = 14;
+    }
+
+    public function insertComprobanteCab(string $strFecha,string $strConcepto,float $floatTotal,int $intConsecutivo, $comp = 14, $estado = 1){
+        $this->strFecha = $strFecha;
+        $this->strConcepto = $strConcepto;
+        $this->floatTotal = $floatTotal;
+        $this->intConsecutivo = $intConsecutivo;
+        $sql="INSERT INTO comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado)
+        VALUES (?,?,?,?,?,?,?,?,?)";
+        $arrValues = [$this->intConsecutivo,$comp,$this->strFecha,$this->strConcepto,0,$this->floatTotal,$this->floatTotal,0,$estado];
+        $request = $this->insert($sql,$arrValues);
+        return $request;
+    }
+        
+    public function insertReciboCab(int $intIdComp,string $strFecha,float $floatTotal, string $strTipo,array $arrData,array $arrBanco, int $id, int $isSsf){
+        insertAuditoria("teso_auditoria","teso_funciones_id",9,"Crear",$id, "Recaudo Transferencia");
+        $medio_pago = 1;
+        if($isSsf == 1){
+            $this->strCuentaBanco = "";
+            $this->terceroBanco = "";
+            $medio_pago = $arrBanco['medio_pago'];
+            
+        }else{
+            $this->strCuentaBanco = $strTipo == "banco" ? $arrBanco['cuenta_banco'] : "";
+            $this->terceroBanco = $strTipo == "banco" ? $arrBanco['tercero'] : "";
+        }
+        $arrFecha = explode("-",$strFecha);
+        $this->strFecha = $strFecha;
+        $this->floatTotal = $floatTotal;
+        $this->intIdComp = $arrData['id_recaudo'];
+        $this->intConsecutivo = $id;
+        $this->strTipo = $strTipo;
+        $this->strConcepto = $arrData['concepto'];
+        $this->strTerceroContribuyente = $arrData['tercero'];
+        $sql= "INSERT INTO tesorecaudotransferencia (id_recaudo, idcomp, fecha, vigencia, banco, ncuentaban, concepto, tercero, valortotal, estado, presupuesto, mediopago) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)";
+        $arrValues = [$this->intConsecutivo, $this->intIdComp, $this->strFecha, $arrFecha[0], $this->terceroBanco, $this->strCuentaBanco, $this->strConcepto, $this->strTerceroContribuyente, $this->floatTotal, "S", 1, $medio_pago];
+
+        $request = $this->insert($sql,$arrValues);
+        return $request;
+    }
+    public function insertReciboDet(int $intConsecutivo,string $strTercero,string $strFecha, array $arrData,array $arrBanco,string $strTipo, int $isSsf){
+        
+        $arrFecha = explode("-",$strFecha);
+        $this->isSsf = $isSsf == 1 ? 'SSF' : 'CSF';
+        $this->strCuentaBanco = $arrBanco['cuenta'];
+        $this->strTercero = $strTercero;
+        $this->strFecha = $strFecha;
+        $this->intConsecutivo = $intConsecutivo;
+        $return ="";
+        foreach ($arrData as $data) {
+            
+            $flagPtto = true;
+            $flagComp = true;
+            $arrIngreso = getIngresosDet($data['codigo_ingreso']);
+            foreach ($arrIngreso as $ingreso) {
+                
+                $centroCosto = getCentroCosto($data['codigo_seccion']);
+                $arrConcepto = getConceptoDet($ingreso['concepto'],4,"C",$centroCosto['id_cc']);
+                $intPorcentaje = $ingreso['porcentaje'];
+                $valorPtto = $data['valor']*($intPorcentaje/100);
+                if($ingreso['cuentapres'] !="" && $valorPtto > 0){
+                    $sqlPtto = "INSERT INTO pptoingtranppto (cuenta, idrecibo, valor, vigencia, fuente, productoservicio, seccion_presupuestal, medio_pago, vigencia_gasto)
+                    VALUES(?,?,?,?,?,?,?,?,?)";
+                    $arrValuesPtto = [
+                        $ingreso['cuentapres'],
+                        $this->intConsecutivo,
+                        $valorPtto,
+                        $arrFecha[0],
+                        $data['codigo_fuente'],
+                        $ingreso['cuenta_clasificadora'],
+                        $data['codigo_seccion'],
+                        $this->isSsf,
+                        1
+                    ];
+                    $resp = $this->insert($sqlPtto,$arrValuesPtto);
+                    if($resp> 0){
+                        $flagPtto = true;
+                    }else{
+                        $flagPtto = false;
+                        break;
+                    }
+                }
+                foreach($arrConcepto as $concepto){
+                    if($concepto['debito'] == "S" && $concepto['tipocuenta'] == "N"){
+                        $debito = 0;
+                        $credito=$data['valor']*($intPorcentaje/100);
+                        $sql="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo)
+                        VALUES (?,?,?,?,?,?,?,?,?,?,?)";
+                        $arrValuesDet = [
+                            $this->intComp.' '.$this->intConsecutivo,
+                            $concepto['cuenta'],
+                            $this->strTercero,
+                            $centroCosto['id_cc'],
+                            'Ingreso '.strtoupper($data['nombre_ingreso']),
+                            $debito,
+                            $credito,
+                            1,
+                            $arrFecha[0],
+                            $this->intComp,
+                            $this->intConsecutivo
+                        ];
+                        $respComp = $this->insert($sql,$arrValuesDet);
+                        if($respComp > 0 ){
+                            $flagComp = true;
+                        }else{
+                            $flagComp = false;
+                            break;
+                        }
+                        $debito = $credito;
+                        $credito = 0;
+                        $sql="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo)
+                        VALUES (?,?,?,?,?,?,?,?,?,?,?)";
+                        $arrValuesDet = [
+                            $this->intComp.' '.$this->intConsecutivo,
+                            $this->strCuentaBanco,
+                            $this->strTercero,
+                            $centroCosto['id_cc'],
+                            'Ingreso '.strtoupper($data['nombre_ingreso']),
+                            $debito,
+                            $credito,
+                            1,
+                            $arrFecha[0],
+                            $this->intComp,
+                            $this->intConsecutivo
+                        ];
+                        $respComp = $this->insert($sql,$arrValuesDet);
+                        if($respComp > 0 ){
+                            $flagComp = true;
+                        }else{
+                            $flagComp = false;
+                            break;
+                        }
+                    }
+                }
+            }
+            if(!$flagComp){
+                $return = "comp";
+                break;
+            }
+            if(!$flagPtto){
+                $return = "ptto";
+                break;
+            }
+            $sql="INSERT into tesorecaudotransferencia_det (id_recaudo,ingreso,valor,estado) VALUES(?,?,?,?)";
+            $arrValues = [$this->intConsecutivo,$data['codigo_ingreso'],$data['valor'],"S"];
+            $respDet = $this->insert($sql,$arrValues);
+            if($respDet == 0){
+                $return = "det";
+                break;
+            }else{
+                $return = $respDet;
+            }
+        }
+        return $return;
     }
 
     public function selectLiquidaciones($data){
@@ -25,22 +186,33 @@ class RecaudoTransferenciaModel extends Mysql {
         DATE_FORMAT(TB1.fecha,'%d/%m/%Y') as fecha,
         TB1.id_recaudo as codigo
         FROM tesorecaudotransferencialiquidar AS TB1
-        LEFT JOIN tesorecaudotransferencia AS TB2 ON TB1.id_recaudo = TB2.idcomp AND TB2.estado = 'S'
-        WHERE TB1.estado = 'S' 
-        AND TB2.idcomp IS NULL 
+        INNER JOIN tesorecaudotransferencia AS TB2 ON TB1.id_recaudo = TB2.idcomp
+        WHERE TB1.estado = 'S' AND NOT EXISTS (
+            SELECT 1 
+            FROM tesorecaudotransferencia TB2
+            WHERE TB2.idcomp = TB1.id_recaudo
+                AND TB2.estado = 'S'
+        ) 
         AND (TB1.id_recaudo LIKE '$strBuscar%' 
         OR TB1.concepto LIKE '$strBuscar%' 
         OR TB1.tercero LIKE '$strBuscar%')
+        GROUP BY TB1.id_recaudo
         ORDER BY TB1.id_recaudo DESC $limit";
 
         $sqlTotal = "SELECT count(*) as total
         FROM tesorecaudotransferencialiquidar AS TB1
-        LEFT JOIN tesorecaudotransferencia AS TB2 ON TB1.id_recaudo = TB2.idcomp AND TB2.estado = 'S'
+        INNER JOIN tesorecaudotransferencia AS TB2 ON TB1.id_recaudo = TB2.idcomp
         WHERE TB1.estado = 'S' 
-        AND TB2.idcomp IS NULL 
+        AND NOT EXISTS (
+            SELECT 1 
+            FROM tesorecaudotransferencia TB2
+            WHERE TB2.idcomp = TB1.id_recaudo
+                AND TB2.estado = 'S'
+        )
         AND (TB1.id_recaudo LIKE '$strBuscar%' 
         OR TB1.concepto LIKE '$strBuscar%' 
-        OR TB1.tercero LIKE '$strBuscar')";
+        OR TB1.tercero LIKE '$strBuscar')
+        GROUP BY TB1.id_recaudo";
 
         $request = $this->select_all($sql);
         $totalRecords = $this->select($sqlTotal)['total'];
@@ -113,7 +285,7 @@ class RecaudoTransferenciaModel extends Mysql {
         tsr.tercero,
         tr.estado
         FROM tesorecaudotransferencia tr
-        INNER JOIN tesorecaudotransferencialiquidar tsr ON tsr.id_recaudo = tr.idcomp
+        LEFT JOIN tesorecaudotransferencialiquidar tsr ON tsr.id_recaudo = tr.idcomp
         WHERE tr.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
         AND (tsr.concepto like '$strBuscar%' OR tr.id_recaudo like '$strBuscar%') AND tr.tipo_mov='101'
         $strLiquidacion $strCodigo $strDocumento
@@ -123,7 +295,7 @@ class RecaudoTransferenciaModel extends Mysql {
 
         $sqlTotal = "SELECT count(*) as total
         FROM tesorecaudotransferencia tr
-        INNER JOIN tesorecaudotransferencialiquidar tsr ON tsr.id_recaudo = tr.idcomp
+        LEFT JOIN tesorecaudotransferencialiquidar tsr ON tsr.id_recaudo = tr.idcomp
         WHERE tr.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
         AND (tsr.concepto like '$strBuscar%' OR tr.id_recaudo like '$strBuscar%') AND tr.tipo_mov='101'
         $strLiquidacion $strCodigo $strDocumento
@@ -134,7 +306,7 @@ class RecaudoTransferenciaModel extends Mysql {
         if(!empty($request)){
             $total = count($request);
             for ($i=0; $i < $total; $i++) {
-                $request[$i]['nombre'] = getNombreTercero($request[$i]['tercero']);
+                $request[$i]['nombre'] = $request[$i]['tercero'] !="" ? getNombreTercero($request[$i]['tercero']) : "";
                 $request[$i]['total_format'] = formatNum($request[$i]['valortotal']);
             }
         }
@@ -224,5 +396,17 @@ class RecaudoTransferenciaModel extends Mysql {
         }
 
         return $return;
+    }
+
+    public function selectIngresoRecaudo(int $intRecaudo,string $strEstado, string $strMov,$intConsecutivo = ""){
+        $condicion = "";
+        $this->intConsecutivo = $intRecaudo;
+        if($this->intConsecutivo !=""){
+            $condicion =" AND idcomp = $this->intConsecutivo";
+        }
+        $sql = "SELECT * FROM tesorecaudotransferencia
+        WHERE tipo_mov = '$strMov' AND estado = '$strEstado' $condicion";
+        $request = $this->select($sql);
+        return $request;
     }
 }

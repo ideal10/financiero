@@ -102,7 +102,6 @@ class RecaudoTransferencia extends Controllers{
                 $strFecha = strClean($_POST['fecha']);
                 $arrData = json_decode($_POST['data'],true);
                 $arrBanco = json_decode($_POST['cuenta'],true);
-                $strMov = strClean($_POST['mov']);
                 
                 $isSsf = $_POST['is_ssf'] == "true" ? 1 : 2;
 
@@ -129,14 +128,9 @@ class RecaudoTransferencia extends Controllers{
 
                         if(empty($request)){
                             $request = $this->model->insertComprobanteCab($strFecha,$arrData['concepto'],$arrData['valortotal'],$intId);
-                            if($request > 0){
-                                $this->model->insertReciboCab($request,$strFecha,$arrData['valortotal'],$strTipoRecaudo,$arrData,$arrBanco,$intId, $isSsf);
-                                $this->model->insertReciboDet($requestRecibo,$arrData['tercero'],$strFecha,$arrData['det'],$arrBanco,$strTipoRecaudo, $isSsf);
-
-                                $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$intId);
-                            }else{
-                                $arrResponse = array("status"=>false,"msg"=>"Error en cabecera de comprobante, inténtelo de nuevo.");
-                            }
+                            $requestRecibo = $this->model->insertReciboCab($request,$strFecha,$arrData['valortotal'],$strTipoRecaudo,$arrData,$arrBanco,$intId, $isSsf);
+                            $this->model->insertReciboDet($requestRecibo,$arrData['tercero'],$strFecha,$arrData['det'],$arrBanco,$strTipoRecaudo, $isSsf);
+                            $arrResponse = array("status"=>true,"msg"=>"Datos guardados.","id"=>$intId);
                         }else{
                             $arrResponse = array("status"=>false,"msg"=>"Esta liquidación ya se guardó, intente con otro.");
                         }
@@ -147,51 +141,6 @@ class RecaudoTransferencia extends Controllers{
                         $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, intente de nuevo.","error"=>$e->getTraceAsString());
                     }
                 }
-                
-                /* if(checkBlock($_SESSION['cedulausu'],$strFecha)){
-                    if(!empty($arrData)){
-                        $flag = true;
-                        if($strTipoRecaudo == "banco"){
-                            if(empty($arrBanco)){
-                                $flag = false;
-                                $arrResponse = array("status"=>false,"msg"=>"Error en cuenta bancaria");
-                            }
-                        }
-                        if($flag){
-                            $intId = searchConsec("tesorecaudotransferencia","id_recaudo");
-                            $request = $this->selectIngresoRecaudo($arrData['id_recaudo'],"S","101");
-                            if(empty($request)){
-                                $request = $this->insertComprobanteCab($strFecha,$arrData['concepto'],$arrData['valortotal'],$intId);
-                                if($request > 0){
-                                    $requestRecibo = $this->insertReciboCab($request,$strFecha,$arrData['valortotal'],$strTipoRecaudo,$arrData,$arrBanco,$intId, $isSsf);
-                                    if($requestRecibo > 0){
-                                        $requestDet = $this->insertReciboDet($requestRecibo,$arrData['tercero'],$strFecha,$arrData['det'],$arrBanco,$strTipoRecaudo, $isSsf);
-                                        if($requestDet > 0){
-                                            $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$intId);
-                                        }else if($requestDet == "comp"){
-                                            $arrResponse = array("status"=>false,"msg"=>"Error en detalle de comprobante, inténtelo de nuevo.");
-                                        }else if($requestDet == "ptto"){
-                                            $arrResponse = array("status"=>false,"msg"=>"Error en presupuesto, inténtelo de nuevo.");
-                                        }else if($requestDet == "det"){
-                                            $arrResponse = array("status"=>false,"msg"=>"Error en detalle de recibo, inténtelo de nuevo.");
-                                        }
-                                    }else{
-                                        $arrResponse = array("status"=>false,"msg"=>"Error en cabecera de recibo, inténtelo de nuevo.");
-                                    }
-                                }else{
-                                    $arrResponse = array("status"=>false,"msg"=>"Error en cabecera de comprobante, inténtelo de nuevo.");
-                                }
-                            }else{
-                                $arrResponse = array("status"=>false,"msg"=>"Este ingreso ya se ha guardado, intente con otro.");
-                            }
-                        }
-                    } else{
-                        $arrResponse = array("status"=>false,"msg"=>"Error de datos");
-                    }
-                }else{
-                    $arrResponse = array("status"=>false,"msg"=>"Usuario, esta fecha se encuentra bloqueda.");
-                } */
-                
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
         }

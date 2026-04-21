@@ -433,8 +433,15 @@
                         "nombre"=>"Recaudo Transferencia",
                         "comando"=>"TBG",
                         "orden"=>7,
+                        "estado"=>0,
+                        "ruta"=>"tesoreria/recaudos/transferencia/crear",
+                    ],
+                    [
+                        "nombre"=>"Recaudo Transferencias",
+                        "comando"=>"TBG",
+                        "orden"=>7,
                         "estado"=>1,
-                        "ruta"=>"teso-recaudoTransferenciaCrear",
+                        "ruta"=>"tesoreria/recaudos/transferencia/crear",
                     ],
                     [
                         "nombre"=>"Recaudo por Clasificar",
