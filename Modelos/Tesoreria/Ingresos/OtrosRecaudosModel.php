@@ -23,7 +23,7 @@ class OtrosRecaudosModel extends Mysql
         }
 
         $sqlConceptos = "
-            SELECT
+            SELECT DISTINCT
                 cab.codigo,
                 cab.nombre,
                 precio.precio
@@ -37,10 +37,11 @@ class OtrosRecaudosModel extends Mysql
                 ON cab.codigo = precio.ingreso
             WHERE
                 cab.estado = 'S'
-                AND det.concepto <> ''  
-                AND det.seccion <> ''
-                AND det.cuentapres <> ''
-                AND det.fuente <> ''
+                AND (
+                    (cab.is_tercero = 1 AND det.concepto <> '')
+                    OR
+                    (cab.is_tercero = 2 AND det.concepto <> '' AND det.seccion <> '' AND det.cuentapres <> '' AND det.fuente <> '')
+                )
                 AND precio.estado = 'S'
                 $filtroBusqueda
             ORDER BY 
@@ -56,7 +57,7 @@ class OtrosRecaudosModel extends Mysql
 
         $sqlTotal = "
             SELECT
-                COUNT(*) AS total
+                COUNT(DISTINCT cab.codigo) AS total
             FROM
                 tesoingresos AS cab
             INNER JOIN
@@ -67,10 +68,11 @@ class OtrosRecaudosModel extends Mysql
                 ON cab.codigo = precio.ingreso
             WHERE
                 cab.estado = 'S'
-                AND det.concepto <> ''  
-                AND det.seccion <> ''
-                AND det.cuentapres <> ''
-                AND det.fuente <> ''
+                AND (
+                    (cab.is_tercero = 1 AND det.concepto <> '')
+                    OR
+                    (cab.is_tercero = 2 AND det.concepto <> '' AND det.seccion <> '' AND det.cuentapres <> '' AND det.fuente <> '')
+                )
                 AND precio.estado = 'S'
                 $filtroBusqueda
         ";
@@ -132,7 +134,12 @@ class OtrosRecaudosModel extends Mysql
                 $sqlDetalleConceptos = "SELECT concepto, modulo, tipoconce, porcentaje, seccion AS dependencia FROM tesoingresos_det WHERE codigo = $item[codigo] AND estado = 'S'";
                 $rowDetalleConceptos = $this->select_all($sqlDetalleConceptos);
                 foreach ($rowDetalleConceptos as $ingreso) {
-                    $centroCosto = $this->getCentroCostoByDependencia($ingreso['dependencia']);
+                    if ($ingreso['dependencia'] == "") {
+                        $centroCosto = "01";
+                    } else {
+                        $centroCosto = $this->getCentroCostoByDependencia($ingreso['dependencia']);
+                    }
+                    
                     $cuentasContables = getConceptoDet($ingreso['concepto'], $ingreso['modulo'], $ingreso['tipoconce'], $centroCosto, $cabecera['fecha']);
                     $cuentaDebito = current(array_filter($cuentasContables, fn($c) => $c['debito'] === 'S'))['cuenta'];
                     $cuentaCredito = current(array_filter($cuentasContables, fn($c) => $c['debito'] === 'N'))['cuenta'];
