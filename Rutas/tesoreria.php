@@ -24,6 +24,12 @@
     //Predial
     $router->setRoute("tesoreria/predial/reconocimiento/","Tesoreria/Predial/ReconocimientoLiquidacion/reconocimiento");
 
+    /* Recaudos */
+    $router->setRoute("tesoreria/recaudos/transferencia/buscar/","Tesoreria/Recaudos/RecaudoTransferencia/buscar");
+    $router->setRoute("tesoreria/recaudos/transferencia/crear/","Tesoreria/Recaudos/RecaudoTransferencia/crear");
+    $router->setRoute("tesoreria/recaudos/transferencia/ver/","Tesoreria/Recaudos/RecaudoTransferencia/ver");
+    $router->setRoute("tesoreria/recaudos/transferencia/pdf/","Tesoreria/Recaudos/RecaudoTransferencia/pdf");
+
     /* ICA */
 
      //Retenciones

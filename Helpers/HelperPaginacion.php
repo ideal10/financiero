@@ -1125,5 +1125,39 @@
             $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
             return $arrResponse;
         }
+
+        public static function cuentasBancarias($intPaginas,$intPaginaNow,$strBuscar){
+            $limit ="";
+            $intInicio = ($intPaginaNow-1)*$intPaginas;
+            if($intPaginas != 0){
+                $limit = " LIMIT $intInicio,$intPaginas";
+            }
+            $con = new Mysql();
+            $sql = "SELECT TB2.razonsocial as nombre,TB1.cuenta,TB1.ncuentaban as cuenta_banco,TB1.tipo, TB1.tercero
+            FROM tesobancosctas TB1
+            INNER JOIN terceros TB2 ON TB1.tercero = TB2.cedulanit
+            INNER JOIN cuentasnicsp TB3 ON TB1.cuenta=TB3.cuenta
+            WHERE TB1.estado='S'  AND (TB2.razonsocial like '%$strBuscar%' || TB1.cuenta like '%$strBuscar%' || TB1.ncuentaban like '%$strBuscar%' || TB1.tercero like '%$strBuscar%') $limit";
+
+            $sqlTotal = "SELECT count(*) as total
+            FROM tesobancosctas TB1
+            INNER JOIN terceros TB2 ON TB1.tercero = TB2.cedulanit
+            INNER JOIN cuentasnicsp TB3 ON TB1.cuenta=TB3.cuenta
+            WHERE TB1.estado='S' AND (TB2.razonsocial like '%$strBuscar%' || TB1.cuenta like '%$strBuscar%' || TB1.ncuentaban like '%$strBuscar%' || TB1.tercero like '%$strBuscar%') ";
+
+            $request = $con->select_all($sql);
+            $totalRecords = $con->select($sqlTotal)['total'];
+
+            $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
+            $totalPages = $totalPages == 0 ? 1 : $totalPages;
+
+            $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));
+            if ($startPage + CANT_BTNS - 1 > $totalPages) {
+                $startPage = max(1, $totalPages - CANT_BTNS + 1);
+            }
+            $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
+            $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
+            return $arrResponse;
+        }
     }
 ?>
