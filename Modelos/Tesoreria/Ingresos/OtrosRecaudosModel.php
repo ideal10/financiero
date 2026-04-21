@@ -131,7 +131,7 @@ class OtrosRecaudosModel extends Mysql
                     "S"
                 ]);
 
-                $sqlDetalleConceptos = "SELECT concepto, modulo, tipoconce, porcentaje, seccion AS dependencia FROM tesoingresos_det WHERE codigo = $item[codigo] AND estado = 'S'";
+                $sqlDetalleConceptos = "SELECT concepto, modulo, tipoconce, porcentaje, seccion AS dependencia FROM tesoingresos_det WHERE codigo = '$item[codigo]' AND estado = 'S'";
                 $rowDetalleConceptos = $this->select_all($sqlDetalleConceptos);
                 foreach ($rowDetalleConceptos as $ingreso) {
                     if ($ingreso['dependencia'] == "") {
