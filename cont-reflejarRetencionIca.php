@@ -196,8 +196,8 @@ date_default_timezone_set("America/Bogota");
 							if ($row2[6] == 'S') {
 								$valordeb = $rowdet->valor;
 								$valorcred = 0;
-								$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) VALUES ('43 $consec', '$row2[4]','$rowdet->tercero','$row2[5]','Retenciones Industria y Comercio','','$valordeb','$valorcred', '1', '$vigentem')";
-								mysqli_query($linkbd, $sqlr);
+								/* $sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) VALUES ('43 $consec', '$row2[4]','$rowdet->tercero','$row2[5]','Retenciones Industria y Comercio','','$valordeb','$valorcred', '1', '$vigentem')";
+								mysqli_query($linkbd, $sqlr); */
 
 								$sqlbanco = "SELECT cuenta FROM tesobancosctas WHERE ncuentaban = '$row->banco'";
 								$resbanco = mysqli_query($linkbd, $sqlbanco);
@@ -207,8 +207,8 @@ date_default_timezone_set("America/Bogota");
 								$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque, valdebito,valcredito,estado,vigencia) VALUES ('43 $consec','$cuentacbr','$rowdet->tercero','$row2[5]','Retenciones Industria y Comercio Banco','','$rowdet->valor','0', '1','$vigentem')";
 								mysqli_query($linkbd, $sqlr);
 
-								$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) VALUES ('43 $consec', '$row2[4]','$rowdet->tercero','$row2[5]','Retenciones Industria y Comercio','','0','$rowdet->valor', '1', '$vigentem')";
-								mysqli_query($linkbd, $sqlr);
+								/* $sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) VALUES ('43 $consec', '$row2[4]','$rowdet->tercero','$row2[5]','Retenciones Industria y Comercio','','0','$rowdet->valor', '1', '$vigentem')";
+								mysqli_query($linkbd, $sqlr); */
 							} else {
 								$valordeb = 0;
 								$valorcred = $rowdet->valor;
