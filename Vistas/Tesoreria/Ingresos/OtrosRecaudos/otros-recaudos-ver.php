@@ -51,7 +51,7 @@
         <tbody>
             <tr v-for="(item,index) in listadoConceptosAgregados" :key="index" class="text-center">
                 <td>{{ item.codigo }}</td>
-                <td>{{ item.descripcion }}</td>
+                <td class="text-left">{{ item.descripcion }}</td>
                 <td class="text-right">{{ formatNumber(item.valor) }}</td>
             </tr>
         </tbody>

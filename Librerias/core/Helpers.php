@@ -235,6 +235,24 @@
         return $idFuncion;
     }
 
+    function getCedulaAuditoria(string $tabla, string $nombreIdFuncion, int $intFuncion, string $strAccion, string $strConsecutivo) 
+    {
+        $con = new Mysql();
+        $sql = "
+            SELECT
+                cedula,
+                usuario
+            FROM
+                $tabla
+            WHERE
+                $nombreIdFuncion = $intFuncion
+                AND accion = '$strAccion'
+                AND consecutivo = '$strConsecutivo'
+        ";
+        $row = $con->select($sql);
+        return $row;
+    }
+
     function verificaNombreFuncion($nombreFuncion,$tablaFuncion){
         $con = new Mysql();
         $sql = "SELECT * FROM $tablaFuncion WHERE nombre = '$nombreFuncion'";

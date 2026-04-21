@@ -81,7 +81,7 @@
         <tbody>
             <tr v-for="(item,index) in listadoConceptosAgregados" :key="index" class="text-center">
                 <td>{{ item.codigo }}</td>
-                <td>{{ item.descripcion }}</td>
+                <td class="text-left">{{ item.descripcion }}</td>
                 <td class="text-right">${{ item.valor_formateado }}</td>
                 <td>
                     <div class="d-flex align-items-center" style="justify-content: center;">
