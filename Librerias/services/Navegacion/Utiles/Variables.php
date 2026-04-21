@@ -378,7 +378,7 @@
                         "comando"=>"TBA",
                         "orden"=>1,
                         "estado"=>1,
-                        "ruta"=>"teso-recaudos",
+                        "ruta"=>"tesoreria/ingresos/otros-recaudos/buscar",
                     ],
                     [
                         "nombre"=>"Recibo de Caja",

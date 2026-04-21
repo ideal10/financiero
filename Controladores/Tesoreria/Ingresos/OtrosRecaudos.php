@@ -1,0 +1,169 @@
+<?php
+class OtrosRecaudos extends Controllers
+{
+    protected $request; // Propiedad para guardar los datos que viene de Axios
+
+    public function __construct()
+    {
+        session_start();
+        parent::__construct();
+        if (empty($_SESSION['cedulausu'])) {
+            header("location: " . URL);
+            exit;
+        }
+        $raw = file_get_contents('php://input');
+        $this->request = json_decode($raw, true);
+    }
+
+    /* --------------------------
+                VISTAS
+    --------------------------- */
+    public function crear()
+    {
+        if (checkPermiso("w", "tesoreria/ingresos/otros-recaudos/buscar")) {
+            $data['botones'] = [
+                "guardar" => ["mostrar" => true, "funcion" => "save()"],
+                "buscar" => ["mostrar" => true, "url" => URL . "/tesoreria/ingresos/otros-recaudos/buscar"],
+                "duplicar_ventana" => ["mostrar" => true, "url" => URL . "/servicios-publicos/procesos/cargo-adicional/crear"],
+            ];
+            $data['titulo_pagina'] = "Liquidación otros recaudos";
+            $data['nombre_tipo_pagina'] = "Crear";
+            $data['tipo_pagina'] = 1;
+            $data['modulo'] = "teso";
+            $data['vue'] = true;
+            $data['js'] = "/Tesoreria/Ingresos/otros_recaudos.js";
+            $this->view->getView($this, "Tesoreria/Ingresos/OtrosRecaudos/otros-recaudos-crear", $data, true);
+        } else {
+            header("location: " . URL);
+            die();
+        }
+    }
+
+    public function buscar()
+    {
+        if (checkPermiso("r", "tesoreria/ingresos/otros-recaudos/buscar")) {
+            $data['botones'] = [
+                "nuevo" => ["mostrar" => true, "url" => URL . "/tesoreria/ingresos/otros-recaudos/crear"],
+                "duplicar_ventana" => ["mostrar" => true, "url" => URL . "/tesoreria/ingresos/otros-recaudos/buscar"],
+                "excel" => ["mostrar" => true, "funcion" => "exportData('excel')"],
+            ];
+            $data['titulo_pagina'] = "Liquidación otros recaudos";
+            $data['nombre_tipo_pagina'] = "Buscar";
+            $data['tipo_pagina'] = 3;
+            $data['modulo'] = "teso";
+            $data['vue'] = true;
+            $data['js'] = "/Tesoreria/Ingresos/otros_recaudos.js";
+            $this->view->getView($this, "Tesoreria/Ingresos/OtrosRecaudos/otros-recaudos-buscar", $data, true);
+        } else {
+            header("location: " . URL);
+            die();
+        }
+    }
+
+    public function ver($params)
+    {
+        if (checkPermiso("u", "tesoreria/ingresos/otros-recaudos/buscar")) {
+            $data['botones'] = [
+                "nuevo" => ["mostrar" => true, "url" => URL . "/tesoreria/ingresos/otros-recaudos/crear"],
+                "guardar" => ["mostrar" => true, "funcion" => "update()"],
+                "buscar" => ["mostrar" => true, "url" => URL . "/tesoreria/ingresos/otros-recaudos/buscar"],
+                "pdf" => ["mostrar"=>true,"evento"=>"onclick","funcion"=>"mypop=window.open('".URL.'/tesoreria/ingresos/otros-recaudos/pdf/'.$params."','',''); mypop.focus();"],
+            ];
+            $data['titulo_pagina'] = "Liquidación otros recaudos";
+            $data['nombre_tipo_pagina'] = "Ver";
+            $data['tipo_pagina'] = 2;
+            $data['modulo'] = "teso";
+            $data['vue'] = true;
+            $data['consecutivo'] = $params;
+            $data['js'] = "/Tesoreria/Ingresos/otros_recaudos.js";
+            $this->view->getView($this, "Tesoreria/Ingresos/OtrosRecaudos/otros-recaudos-ver", $data, true);
+        } else {
+            header("location: " . URL);
+            die();
+        }
+    }
+
+    public function excelBuscar()
+    {
+        if (checkPermiso("r", "tesoreria/ingresos/otros-recaudos/buscar")) {
+            $data['titulo_pagina'] = "Liquidacion otros recaudos";
+            $data['modulo'] = "TESORERIA";
+            $data['nombre_archivo'] = "listado_otros_cobros";
+            $data['data'] = $_POST['data'];
+
+            $this->view->getView($this, "Tesoreria/Ingresos/OtrosRecaudos/otros-recaudos-excel", $data, true);
+        } else {
+            header("location: " . URL);
+            die();
+        }
+    }
+
+    public function pdf($params)
+    {
+        if (checkPermiso("r", "tesoreria/ingresos/otros-recaudos/buscar")) {
+            
+            $id = intval($params);
+            $result = $this->model->getOtroRecaudoById($id);
+            $data['titulo_pagina'] = "LIQUIDACIÓN DE OTROS RECAUDOS";
+            $data['modulo'] = "TESORERIA";
+            $data['nombre_archivo'] ="otro_recaudo_".$id;
+            $data['data'] = $result;
+            $data['consecutivo'] = $id;
+            $this->view->getView($this,"Tesoreria/Ingresos/OtrosRecaudos/otros-recaudos-pdf",$data,true);
+        }else{
+            header("location: ".URL);
+            die();
+        } 
+    }
+
+    public function getDatosInicialesCrear() 
+    {
+        $arrResponse = array(
+            "fecha_bloqueo" => getFechaBlock($_SESSION['cedulausu'])
+        );
+
+        echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
+    }
+
+    public function getDataTercero()
+    {
+        $search = strClean($this->request['search']);
+        $limitePagina = $this->request['limite_pagina'];
+        $paginaActual = $this->request['pagina_actual'];
+
+        $result = getPaginacionTerceros($limitePagina, $paginaActual, $search);
+        echo json_encode($result, JSON_UNESCAPED_UNICODE);
+    }
+
+    public function getDataConceptosIngresos()
+    {
+        $search = strClean($this->request['search']);
+        $limitePagina = $this->request['limite_pagina'];
+        $paginaActual = $this->request['pagina_actual'];
+        $result = $this->model->getAllConceptosIngresos($paginaActual, $limitePagina, $search);
+        echo json_encode($result, JSON_UNESCAPED_UNICODE);
+    }
+    
+    public function save() {
+        $result = $this->model->insertOtrosCobros($this->request['cabecera'], $this->request['listado_conceptos_agregados'], $this->request['valor_total']);
+        echo json_encode($result, JSON_UNESCAPED_UNICODE);
+    }
+
+    public function getDatosBuscar()
+    {
+        $request = $this->model->getAllOtrosCobros($this->request['pagina_actual'], $this->request['limite_pagina'], $this->request['search']);
+        echo json_encode($request, JSON_UNESCAPED_UNICODE);
+    }
+
+    public function anular()
+    {
+        $result = $this->model->setAnulaRecaudo($this->request['id']);
+        echo json_encode($result, JSON_UNESCAPED_UNICODE);
+    }
+
+    public function getDatosVisualizar() 
+    {
+        $result = $this->model->getOtroRecaudoById($this->request['id']);
+        echo json_encode($result, JSON_UNESCAPED_UNICODE);
+    }
+}

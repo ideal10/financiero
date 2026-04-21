@@ -30,6 +30,13 @@
     $router->setRoute("tesoreria/recaudos/transferencia/ver/","Tesoreria/Recaudos/RecaudoTransferencia/ver");
     $router->setRoute("tesoreria/recaudos/transferencia/pdf/","Tesoreria/Recaudos/RecaudoTransferencia/pdf");
 
+    //Otros recaudos
+    $router->setRoute("tesoreria/ingresos/otros-recaudos/ver/","Tesoreria/Ingresos/OtrosRecaudos/ver");
+    $router->setRoute("tesoreria/ingresos/otros-recaudos/crear/","Tesoreria/Ingresos/OtrosRecaudos/crear");
+    $router->setRoute("tesoreria/ingresos/otros-recaudos/buscar/","Tesoreria/Ingresos/OtrosRecaudos/buscar");
+    $router->setRoute("tesoreria/ingresos/otros-recaudos/pdf/","Tesoreria/Ingresos/OtrosRecaudos/pdf");
+
+
     /* ICA */
 
      //Retenciones
