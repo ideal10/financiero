@@ -149,7 +149,6 @@
                         "descuentos"=>$arrDescuentos,
                         "retenciones"=>$arrRetenciones,
                         "novedad"=>$novedad,
-                        "otra_novedad"=>$arrOtraNovedad,
                     ]);
                     
 
@@ -363,7 +362,7 @@
                     array_push($arrNovedades,[
                         "documento"=>$tercero,
                         "salario"=>$arrIncapacidad['salario'],
-                        "nombre_tercero"=>$arrComun['nombre_tercero'],
+                        "nombre_tercero"=>$contrato['nombre_tercero'],
                         "nombre"=>"INCAPACIDADES - SUELDO PERSONAL DE NOMINA",
                         "dias"=>$arrIncapacidad['dias'],
                         "total"=>round($arrIncapacidad['total']),
