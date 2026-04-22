@@ -277,6 +277,7 @@
                 WHERE cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' $strLiquidacion $strCodigo $tipoEgreso
                 AND cab.tipo_mov = '201' AND cab.estado ='S' 
                 GROUP BY cab.id_nom ORDER BY cab.id_nom DESC";
+
                 $request = $this->select_all($sql);
                 $request = $this->checkDescuentos($request,$nit);
             }
@@ -315,7 +316,7 @@
                                 INNER JOIN tesoegresosnomina eg ON det.id_egreso = eg.id_egreso
                                 WHERE det.tercero = '$tercero' AND eg.id_orden = '$det[id]' AND eg.estado = 'S'";
                                 $resp = $this->select($sql);
-
+   
                                 if(empty($resp)){
                                     $flag = true;
                                     break;
@@ -323,7 +324,7 @@
                             }else if($d['modo_pago'] == "SSF"){
                                 $sql = "SELECT * FROM tesoegresosnomina eg
                                 INNER JOIN tesoegresosnomina_det det ON eg.id_egreso = det.id_egreso
-                                WHERE eg.estado = 'S' AND det.tercero = '$nit' AND eg.id_orden = '$det[id]' ";
+                                WHERE eg.estado = 'S' AND det.tercero = '$nit' AND eg.id_orden = '$det[id]' ";  
 
                                 $resp = $this->select($sql);
                                 if(empty($resp)){
@@ -341,7 +342,7 @@
 
             }
 
-            $datos = array_unique($datos);
+            $datos = array_map("unserialize",array_unique(array_map("serialize",$datos)));
             return $datos;
         }
 
