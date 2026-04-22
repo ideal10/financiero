@@ -335,7 +335,7 @@
                         array_push($arrNovedades,[
                             "documento"=>$tercero,
                             "salario"=>$arrVacaciones['salario'],
-                            "nombre_tercero"=>$arrComun['nombre_tercero'],
+                            "nombre_tercero"=>$contrato['nombre'],
                             "nombre"=>"VACACIONES - SUELDO PERSONAL DE NOMINA",
                             "dias"=>$arrVacaciones['dias'],
                             "total"=>round($arrVacaciones['total']),
