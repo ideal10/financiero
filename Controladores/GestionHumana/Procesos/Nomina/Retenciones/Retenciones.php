@@ -212,6 +212,7 @@
                 $arrPorcentajes = $this->getPorcentajesFijos($strFecha,$arrNovedades,$arrRetenciones,$intUvt);
                 $arrNovedades = $this->calculo->getNovedadesCalculadas($arrNovedades);
                 $arrData = $this->calculo->getCalcRetencionesT($arrNovedades,$arrPorcentajes,$arrRetenciones,$intUvt);
+                
                 if($intCodigo ==""){
                     echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
                 }else{

@@ -175,13 +175,18 @@ date_default_timezone_set("America/Bogota");
 				$sqlr = "DELETE FROM comprobante_det WHERE id_comp='43 $consec' ";
 				mysqli_query($linkbd, $sqlr);
 
-				$sqlr = "SELECT fecha, concepto, valor, banco, tercero FROM tesoindustriaretenciones_cab WHERE id = '$consec'";
+				$sqlr = "SELECT fecha, concepto, valor, banco, tercero, estado FROM tesoindustriaretenciones_cab WHERE id = '$consec'";
 				$resp = mysqli_query($linkbd, $sqlr);
 				$row = mysqli_fetch_object($resp);
 
+				$varEstado = 1;
+				if($row->estado != 'S'){
+					$varEstado = 0;
+				}
+
 				//********Comprobante contable cabecera
 
-				$sqlr = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) VALUES ($consec, 43, '$row->fecha', '" . strtoupper($row->concepto) . "', 0, $row->valor, $row->valor, 0, '1')";
+				$sqlr = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) VALUES ($consec, 43, '$row->fecha', '" . strtoupper($row->concepto) . "', 0, $row->valor, $row->valor, 0, '$varEstado')";
 				mysqli_query($linkbd, $sqlr);
 
 				//********Comprobante contable detalle

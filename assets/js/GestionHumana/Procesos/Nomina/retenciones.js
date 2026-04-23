@@ -38,8 +38,12 @@ var app = new Vue({
             const codigo = this.$refs.intConsecutivo.value;
             let formData = new FormData();
             formData.append("codigo",codigo);
+
+            this.isLoading = true;
             const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Retenciones/Retenciones/getEdit",{method:"POST",body:formData});
             const objData = await response.json();
+            this.isLoading = false;
+
             if(objData.status){
                 this.arrNovedades = objData.novedades;
                 this.selectNovedad = objData.data.novedad_id;
@@ -54,6 +58,7 @@ var app = new Vue({
                 window.location.href=base_url+'/gestion-humana/procesos/nomina/retenciones/ver/'+objData.consecutivo;
             }
         },
+
         getSearch:async function(){
             const formData = new FormData();
             formData.append("action","search");
@@ -66,6 +71,7 @@ var app = new Vue({
             this.arrSearchCopy = objData;
             this.txtResultados = this.arrSearchCopy.length;
         },
+
         getData:async function(){
             const formData = new FormData();
             formData.append("action","get");
@@ -73,13 +79,18 @@ var app = new Vue({
             const objData = await response.json();
             this.arrNovedades = objData;
         },
+
         getSelectedNovedad:async function(){
             if(this.selectNovedad !=""){
                 const formData = new FormData();
                 formData.append("codigo",this.selectNovedad);
                 formData.append("retenciones",JSON.stringify(this.arrData));
+
+                this.isLoading = true;
                 const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Retenciones/Retenciones/getSelectNov",{method:"POST",body:formData});
                 const objData = await response.json();
+                this.isLoading = false;
+
                 this.arrData = objData;
                 this.arrData.forEach(e => {
                     e.retencion_formato = this.formatMoney(e.retencion);
@@ -87,6 +98,7 @@ var app = new Vue({
                 });
             }
         },
+
         save:async function(){
             if(this.selectNovedad == ""){
                 Swal.fire("Atención!","Todos los campos con (*) son obligatorios","warning");
@@ -112,8 +124,12 @@ var app = new Vue({
                     formData.append("novedad",JSON.stringify(app.arrNovedades.filter(function(e){return app.selectNovedad == e.id})[0]));
                     formData.append("consecutivo",app.txtConsecutivo);
                     formData.append("total",total);
+
+                    app.isLoading = true;
                     const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Retenciones/Retenciones/save",{method:"POST",body:formData});
                     const objData = await response.json();
+                    app.isLoading = false;
+
                     if(objData.status){
                         Swal.fire("Guardado",objData.msg,"success");
                         if(objData.id && app.txtConsecutivo == 0){
@@ -129,6 +145,7 @@ var app = new Vue({
                 }
             });
         },
+
         changeStatus:function(item){
             Swal.fire({
                 title:"¿Estás segur@ de cambiar el estado?",
@@ -145,8 +162,12 @@ var app = new Vue({
                     formData.append("action","change");
                     formData.append("id",item.id);
                     formData.append("estado",item.estado =='S' ? 'N' : 'S');
+
+                    app.isLoading = true;
                     const response = await fetch(base_url+"/GestionHumana/Procesos/Nomina/Retenciones/Retenciones/changeData",{method:"POST",body:formData});
                     const objData = await response.json();
+                    app.isLoading = false;
+
                     if(objData.status){
                         app.getSearch();
                         Swal.fire("Estado actualizado","","success");
@@ -159,6 +180,7 @@ var app = new Vue({
             });
 
         },
+
         nextItem:function(type){
             let id = this.txtConsecutivo;
             let index = this.arrConsecutivos.findIndex(function(e){return e.id == id});
@@ -169,6 +191,7 @@ var app = new Vue({
             }
            window.location.href=base_url+'/gestion-humana/procesos/nomina/retenciones/ver/'+id;
         },
+
         formatMoney:function(valor){
             valor = new String(valor);
             // Separar la parte entera y decimal
@@ -180,6 +203,7 @@ var app = new Vue({
             ? `$${formattedInteger},${decimalPart}`
             : `$${formattedInteger}`;
         },
+
         updateRetencion:function(){
             const data = [...this.arrData];
             for (let i = 0; i < data.length; i++) {
@@ -191,6 +215,7 @@ var app = new Vue({
             }
             this.arrData = data;
         },
+
         setValueElement:function(valor){
             const numericValue = valor.replace(/[^0-9,]/g, "");
             const parts = numericValue.split(",");
@@ -201,6 +226,7 @@ var app = new Vue({
             }
             return valor;
         },
+        
         showTab:function(tab){
             let tabs = this.$refs.rTabs.children;
             let tabsContent = this.$refs.rTabsContent.children;
