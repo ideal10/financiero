@@ -60,9 +60,10 @@ const app = {
                     formData.append("nombre",vueObj.strNombre);
                     formData.append("codigo",vueObj.strCodigo);
                     formData.append("consecutivo",vueObj.intConsecutivo);
+                    formData.append("crud","codigos");
 
                     vueObj.isLoading = true;
-                    const response = await fetch(base_url+"/Parametrizacion/Presupuesto/FormatosFutCrud/guardarCodigo",{method:"POST",body:formData});
+                    const response = await fetch(base_url+"/Parametrizacion/Presupuesto/FormatosFutCrud/guardar",{method:"POST",body:formData});
                     const objData = await response.json();
                     vueObj.isLoading = false;
 
@@ -91,9 +92,10 @@ const app = {
             formData.append("buscar",strBuscar);
             formData.append("paginas",this.selectPorPagina);
             formData.append("pagina",this.intPagina);
+            formData.append("crud","codigos");
 
             this.isLoading = true;
-            const response = await fetch(base_url+"/Parametrizacion/Presupuesto/FormatosFutCrud/getCodigos",{method:"POST",body:formData});
+            const response = await fetch(base_url+"/Parametrizacion/Presupuesto/FormatosFutCrud/getBuscar",{method:"POST",body:formData});
             const objData = await response.json();
             this.isLoading = false;
 
@@ -115,9 +117,10 @@ const app = {
             const codigo = this.$refs.intConsecutivo.value;
             let formData = new FormData();
             formData.append("codigo",codigo);
+            formData.append("crud","codigos");
 
             this.isLoading = true;
-            const response = await fetch(base_url+"/Parametrizacion/Presupuesto/FormatosFutCrud/getCodigo",{method:"POST",body:formData});
+            const response = await fetch(base_url+"/Parametrizacion/Presupuesto/FormatosFutCrud/getDatos",{method:"POST",body:formData});
             const objData = await response.json();
             this.isLoading = false;
 
@@ -161,9 +164,10 @@ const app = {
                 if(result.isConfirmed){
                     const formData = new FormData();
                     formData.append("codigo",id);
+                    formData.append("crud","codigos");
 
                     vueObj.isLoading = true;
-                    const response = await fetch(base_url+"/Parametrizacion/Presupuesto/FormatosFut/delCodigo",{method:"POST",body:formData});
+                    const response = await fetch(base_url+"/Parametrizacion/Presupuesto/FormatosFut/delDatos",{method:"POST",body:formData});
                     const objData = await response.json();
                     vueObj.isLoading = false;
 

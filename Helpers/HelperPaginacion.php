@@ -1034,7 +1034,7 @@
                 $limit = " LIMIT $intInicio,$intPaginas";
             }
             $con = new Mysql();
-            $sql="SELECT codigo_fuente as codigo, nombre
+            $sql="SELECT id,codigo_fuente as codigo, nombre
             FROM ccpet_fuentes_cuipo
             WHERE version = '1' AND (codigo_fuente LIKE '%$strBuscar%' OR nombre LIKE '%$strBuscar%') ORDER BY codigo_fuente $limit";
 

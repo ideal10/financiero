@@ -9,28 +9,64 @@
             }
         }
 
-        public function guardarCodigo(){
+        public function guardar(){
             if($_POST){
                 $strCodigo = strtoupper(strClean($_POST['codigo']));
                 $strNombre = strtoupper(strClean($_POST['nombre']));
+                $strCrud = strClean($_POST['crud']);
+                $arrDetalle = json_decode($_POST['detalle'],true);
                 $intConsecutivo = intval($_POST['consecutivo']);
-                $errores = validator()->validate([
+
+                $arrValidar = [
                     "codigo"=>"required",
                     "nombre"=>"required",
-                ])->getErrors();
+                ];
+
+                $arrCampos = [
+                    "codigo"=>$strCodigo,
+                    "nombre"=>$strNombre,
+                ];
+
+                if($strCrud == "fuentes"){
+                    $arrValidar["detalle"]="array|min:1;fuentes relacionadas"; 
+                    $arrCampos['detalle'] = $arrDetalle;
+                }
+                
+                $errores = validator()->validate($arrValidar,$arrCampos)->getErrors();
 
                 if(!empty($errores)){
                     $arrResponse = array("status"=>false,"msg"=>"Por favor, revise los campos.","errores"=>$errores);  
                 }else{
                     try {
                         $this->model->beginTransaction();
-                        
+                        $opcion = "";
+                        $request ="";
                         if($intConsecutivo == 0){
-                            $request = $this->model->insertCodigo(["codigo"=>$strCodigo,"nombre"=>$strNombre]);
-                            $arrResponse = array("status"=>true,"msg"=>"Datos guardados.","id"=>$request);  
+                            $opcion = 1;
+                            $request = $this->model->insertDatos([
+                                "codigo"=>$strCodigo,
+                                "nombre"=>$strNombre,
+                                "detalle"=>$arrDetalle
+                            ],$strCrud);
                         }else{
-                            $this->model->updateCodigo(["codigo"=>$strCodigo,"nombre"=>$strNombre,"consecutivo"=>$intConsecutivo]);
-                            $arrResponse = array("status"=>true,"msg"=>"Datos actualizados.");  
+                            $opcion = 2;
+                            $request = $this->model->updateDatos([
+                                "codigo"=>$strCodigo,
+                                "nombre"=>$strNombre,
+                                "detalle"=>$arrDetalle,
+                                "consecutivo"=>$intConsecutivo
+                            ],$strCrud);
+                            
+                        }
+
+                        if($request > 0){
+                            if($opcion == 1){
+                                $arrResponse = array("status"=>true,"msg"=>"Datos guardados.","id"=>$request);  
+                            }else{
+                                $arrResponse = array("status"=>true,"msg"=>"Datos actualizados.");  
+                            }
+                        }else{
+                            $arrResponse = array("status"=>false,"msg"=>"El código ya existe, pruebe con otro.");  
                         }
 
                         $this->model->commit();
@@ -45,19 +81,29 @@
             die();
         }
 
-        public function getCodigo(){
+        public function getDatos(){
             if(true){
                 if($_POST){
                     $intId = intval($_POST['codigo']);
-                    $request = $this->model->selectCodigo($intId);
+                    $strCrud = strClean($_POST['crud']);
+                    $request = $this->model->selectDato($intId,$strCrud);
+                    
+                    $tabla ="";
+                    if($strCrud == "codigos"){
+                        $tabla = "ptto_codigos_fut";
+                    }else if($strCrud == "fuentes"){
+                        $tabla = "ptto_fuentes_fut";
+                    }
+
                     if(!empty($request)){
+
                         $arrResponse = array(
                             "status"=>true,
                             "data"=>$request,
-                            "consecutivos"=>getConsecutivos("ptto_codigos_fut","id"),
+                            "consecutivos"=>getConsecutivos($tabla,"id"),
                         );
                     }else{
-                        $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("ptto_codigos_fut ","id")-1);
+                        $arrResponse = array("status"=>false,"consecutivo"=>searchConsec($tabla,"id")-1);
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }
@@ -65,18 +111,28 @@
             die();
         }
 
-        public function getCodigos(){
+        public function getBuscar(){
             if(true){
+                $strCrud = strClean($_POST['crud']);
+                $intPaginas = intval($_POST['paginas']);
+                $intPaginaNow = intval($_POST['pagina']);
+                $strBuscar = replaceChar(strClean($_POST['buscar']));
+                $strTipo = strtolower(replaceChar(strClean($_POST['tipo'])));
 
-                $request = $this->model->selectCodigos([
-                    "buscar"=>strClean($_POST['buscar']),
-                    "pagina"=>intval($_POST['pagina']),
-                    "paginas"=>intval($_POST['paginas'])
-                ]);
+                if($strTipo=="fuentes"){
+                    $request = HelperPaginacion::fuentes($intPaginas,$intPaginaNow,$strBuscar);
+                }else{
+                    $request = $this->model->selectDatos([
+                        "buscar"=>strClean($_POST['buscar']),
+                        "pagina"=>intval($_POST['pagina']),
+                        "paginas"=>intval($_POST['paginas']),
+                    ],$strCrud);
+                }
 
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }
             die();
         }
+
     }
 ?>
