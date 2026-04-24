@@ -206,6 +206,22 @@ function getParametrosCuipoByTipo($tipo) {
     return $row;
 }
 
+function getSectorialGastos() {
+    $con = new Mysql();
+
+    $sql = "
+        SELECT
+            codigo,
+            concepto
+        FROM
+            cuipo_sec_prog_gastos 
+        ORDER BY
+            CAST(codigo AS UNSIGNED) ASC
+    ";
+    $row = $con->select_all($sql);
+    return $row;
+}
+
 function getAllPoliticasPublicas() {
     $con = new Mysql();
 
