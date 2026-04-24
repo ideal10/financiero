@@ -2109,6 +2109,7 @@ date_default_timezone_set("America/Bogota");
 
 										if ($ncuotas > 1) {
 											$totalica = $totalica / $ncuotas;
+											$saldoafavor = $saldoafavor / $ncuotas;
 											$totalsanciones = $totalsanciones / $ncuotas;
 											$totalbombe = $totalbombe / $ncuotas;
 											$totalavisos = $totalavisos / $ncuotas;
@@ -2153,36 +2154,35 @@ date_default_timezone_set("America/Bogota");
 													}
 													break;
 												case '04': { //*****industria
-														if (($totalica > 0) || ($_POST['valorecaudo'] == 0)) {
-															$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='04' AND tipo='C' AND tipocuenta='N' AND debito='S' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='04' AND tipo='C' AND tipocuenta='N' AND debito='S' AND fechainicial<='$fechaf')";
-															$res2 = mysqli_query($linkbd, $sqlr2);
-															while ($row2 = mysqli_fetch_row($res2)) {
-																if ($_POST['valorecaudo'] == 0) {
-																	$totalica = 0;
-																}
-																if ($numcc == '') {
-																	$numcc = $row2[5];
-																}
-																$valorcred = $totalica;
-																$cuentaica = $row2[4];
-																$cuentaindustria = $row2[4];
-																$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque, valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$row2[4]','$_POST[tercero]','$row2[5]','Industria y Comercio $_POST[ageliquida]','',0, '$valorcred','1', '$_POST[vigencia]')";
-																mysqli_query($linkbd, $sqlr);
-																if ($_POST['cuentabanco'] == $row2[4]) {
-																	$valorcuentabanco = $valorcuentabanco + (0 - $valorcred);
-																}
-																//********** CAJA O BANCO
-																$valordeb = $totalica;
-																$cuentacbr = $cuentacb;
-																$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque, valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$cuentacbr','$_POST[tercero]','$row2[5]','Industria y Comercio $_POST[modorec]','','$valordeb','0', '1','$_POST[vigencia]')";
-																mysqli_query($linkbd, $sqlr);
-																if ($_POST['cuentabanco'] == $cuentacbr) {
-																	$valorcuentabanco = $valorcuentabanco + ($valordeb - 0);
-																}
+													if (($totalica > 0) || ($_POST['valorecaudo'] == 0)) {
+														$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='04' AND tipo='C' AND tipocuenta='N' AND debito='S' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='04' AND tipo='C' AND tipocuenta='N' AND debito='S' AND fechainicial<='$fechaf')";
+														$res2 = mysqli_query($linkbd, $sqlr2);
+														while ($row2 = mysqli_fetch_row($res2)) {
+															if ($_POST['valorecaudo'] == 0) {
+																$totalica = 0;
+															}
+															if ($numcc == '') {
+																$numcc = $row2[5];
+															}
+															$valorcred = $totalica;
+															$cuentaica = $row2[4];
+															$cuentaindustria = $row2[4];
+															$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque, valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$row2[4]','$_POST[tercero]','$row2[5]','Industria y Comercio $_POST[ageliquida]','',0, '$valorcred','1', '$_POST[vigencia]')";
+															mysqli_query($linkbd, $sqlr);
+															if ($_POST['cuentabanco'] == $row2[4]) {
+																$valorcuentabanco = $valorcuentabanco + (0 - $valorcred);
+															}
+															//********** CAJA O BANCO
+															$valordeb = $totalica;
+															$cuentacbr = $cuentacb;
+															$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque, valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$cuentacbr','$_POST[tercero]','$row2[5]','Industria y Comercio $_POST[modorec]','','$valordeb','0', '1','$_POST[vigencia]')";
+															mysqli_query($linkbd, $sqlr);
+															if ($_POST['cuentabanco'] == $cuentacbr) {
+																$valorcuentabanco = $valorcuentabanco + ($valordeb - 0);
 															}
 														}
 													}
-													break;
+												}break;
 												case '05': { //************avisos
 														if (($totalavisos > 0) && ($_POST['valorecaudo'] != 0)) {
 															$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='05' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='05' AND tipo='C' AND fechainicial<='$fechaf')";
@@ -2245,13 +2245,13 @@ date_default_timezone_set("America/Bogota");
 														}
 													}
 													break;
-												case 'P12': { //Anticipo vigencia Actual
+												case 'P12': { //Anticipo vigencia Actual 
 														if (($totalantivigact > 0) && ($_POST['valorecaudo'] != 0)) {
 															$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P12' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P12' AND tipo='C' AND fechainicial<='$fechaf')";
 															$res2 = mysqli_query($linkbd, $sqlr2);
 															while ($row2 = mysqli_fetch_row($res2)) {
 																if ($row2[3] == 'N') {
-																	if ($row2[6] == 'N') {
+																	if ($row2[6] == 'S') {
 																		$valorcred = $totalantivigact;
 																		$cuentaica = $row2[4];
 																		$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$cuentaica','$_POST[tercero]','$row2[5]','Anticipo vigencia Actual $_POST[ageliquida]','',0, '$valorcred','1', '$_POST[vigencia]')";
