@@ -212,7 +212,7 @@ function getSectorialGastos() {
     $sql = "
         SELECT
             codigo,
-            concepto
+            concepto AS nombre
         FROM
             cuipo_sec_prog_gastos 
         ORDER BY
