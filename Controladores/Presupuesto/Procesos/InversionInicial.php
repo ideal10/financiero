@@ -40,7 +40,7 @@ class InversionInicial extends Controllers{
                 "secciones_presupuestales" => getAllSeccionesPresupuestales(),
                 "vigencias_gasto" => getVigenciasDeGasto(),
                 "politicas_publicas" => getAllPoliticasPublicas(),
-                "detalles_sectorial" => getParametrosCuipoByTipo(1),
+                "detalles_sectorial" => getSectorialGastos(),
             );
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
