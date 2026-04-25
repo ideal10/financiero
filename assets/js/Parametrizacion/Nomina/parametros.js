@@ -58,9 +58,9 @@ var app = new Vue({
             this.selectSueldo=objData.data.sueldo == -1 ? 0 : objData.data.sueldo;
             this.selectAlimentacion=objData.data.sub_alimentacion == -1 ? 0 : objData.data.sub_alimentacion;
             this.selectTransporte=objData.data.aux_transporte == -1 ? 0 : objData.data.aux_transporte;
-            this.selectSueldoRetro=objData.data.sueldo == -1 ? 0 : objData.data.sueldo;
-            this.selectAlimentacionRetro=objData.data.sub_alimentacion == -1 ? 0 : objData.data.sub_alimentacion;
-            this.selectTransporteRetro=objData.data.aux_transporte == -1 ? 0 : objData.data.aux_transporte;
+            this.selectSueldoRetro=objData.data.salario_retroactivo == -1 ? 0 : objData.data.salario_retroactivo;
+            this.selectAlimentacionRetro=objData.data.sub_alimentacion_retroactivo == -1 ? 0 : objData.data.sub_alimentacion_retroactivo;
+            this.selectTransporteRetro=objData.data.aux_transporte_retroactivo == -1 ? 0 : objData.data.aux_transporte_retroactivo;
             this.selectHoras=objData.data.horas_mensuales == -1 ? 0 : objData.data.horas_mensuales;
             this.selectAprendiz=objData.data.aprendiz_sena == -1 ? 0 : objData.data.aprendiz_sena;
             this.selectRetencion = objData.data.retencion == -1 ? 0 : objData.data.retencion;
