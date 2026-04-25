@@ -103,7 +103,7 @@
                 <label class="form-label" for="labelSelectName2">Intereses Cesantias:</label>
                 <select id="labelSelectName2" v-model="selectInteresesCesantias">
                     <option value="0" selected>Seleccione</option>
-                    <option v-for="(data,index) in arrParafiscales" :key="index" :value="data.codigo">{{data.codigo}}-{{data.nombre}}</option>
+                    <option v-for="(data,index) in arrPago" :key="index" :value="data.codigo">{{data.codigo}}-{{data.nombre}}</option>
                 </select>
             </div>
         </div>
