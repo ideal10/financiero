@@ -13,6 +13,9 @@ var app = new Vue({
             selectSueldo:0,
             selectAlimentacion:0,
             selectTransporte:0,
+            selectSueldoRetro:0,
+            selectAlimentacionRetro:0,
+            selectTransporteRetro:0,
             selectCaja:0,
             selectIcbf:0,
             selectSena:0,
@@ -55,6 +58,9 @@ var app = new Vue({
             this.selectSueldo=objData.data.sueldo == -1 ? 0 : objData.data.sueldo;
             this.selectAlimentacion=objData.data.sub_alimentacion == -1 ? 0 : objData.data.sub_alimentacion;
             this.selectTransporte=objData.data.aux_transporte == -1 ? 0 : objData.data.aux_transporte;
+            this.selectSueldoRetro=objData.data.sueldo == -1 ? 0 : objData.data.sueldo;
+            this.selectAlimentacionRetro=objData.data.sub_alimentacion == -1 ? 0 : objData.data.sub_alimentacion;
+            this.selectTransporteRetro=objData.data.aux_transporte == -1 ? 0 : objData.data.aux_transporte;
             this.selectHoras=objData.data.horas_mensuales == -1 ? 0 : objData.data.horas_mensuales;
             this.selectAprendiz=objData.data.aprendiz_sena == -1 ? 0 : objData.data.aprendiz_sena;
             this.selectRetencion = objData.data.retencion == -1 ? 0 : objData.data.retencion;
@@ -109,6 +115,9 @@ var app = new Vue({
                 sueldo:this.selectSueldo != undefined ? this.selectSueldo : 0,
                 alimentacion:this.selectAlimentacion != undefined ? this.selectAlimentacion : 0,
                 transporte:this.selectTransporte != undefined ? this.selectTransporte : 0,
+                sueldo_Retro:this.selectSueldoRetro != undefined ? this.selectSueldoRetro : 0,
+                alimentacion_Retro:this.selectAlimentacionRetro != undefined ? this.selectAlimentacionRetro : 0,
+                transporte_Retro:this.selectTransporteRetro != undefined ? this.selectTransporteRetro : 0,
                 aprueba:this.objTercero.documento != undefined ? this.objTercero.documento : "",
                 horas_mensuales:this.selectHoras !=undefined ? this.selectHoras :0,
                 aprendiz_sena:this.selectAprendiz !=undefined ?  this.selectAprendiz :0,

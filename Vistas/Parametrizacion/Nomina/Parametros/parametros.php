@@ -121,7 +121,7 @@
                 </select>
             </div>
             <div class="form-control">
-                <label class="form-label" for="labelSelectName2">Subsidio Alimentacion:</label>
+                <label class="form-label" for="labelSelectName2">Subsidio Alimentación:</label>
                 <select id="labelSelectName2" v-model="selectAlimentacion">
                     <option value="0" selected>Seleccione</option>
                     <option v-for="(data,index) in arrPago" :key="index" :value="data.codigo">{{data.nombre}}</option>
@@ -157,8 +157,29 @@
     </div>
 </div>
 <div class="d-flex">
-    <div class="w-25">
-        <div class="d-flex w-50">   
+    <div class="w-50">
+        <div class="d-flex">
+            <div class="form-control">
+                <label class="form-label" for="labelSelectName2">Retroactivo Salarios:</label>
+                <select id="labelSelectName2" v-model="selectSueldoRetro">
+                    <option value="0" selected>Seleccione</option>
+                    <option v-for="(data,index) in arrPago" :key="index" :value="data.codigo">{{data.nombre}}</option>
+                </select>
+            </div>
+            <div class="form-control">
+                <label class="form-label" for="labelSelectName2">Retroactivo Sub. Alimentación:</label>
+                <select id="labelSelectName2" v-model="selectAlimentacionRetro">
+                    <option value="0" selected>Seleccione</option>
+                    <option v-for="(data,index) in arrPago" :key="index" :value="data.codigo">{{data.nombre}}</option>
+                </select>
+            </div>
+            <div class="form-control">
+                <label class="form-label" for="labelSelectName2">Retroactivo Auxilio Transporte:</label>
+                <select id="labelSelectName2" v-model="selectTransporteRetro">
+                    <option value="0" selected>Seleccione</option>
+                    <option v-for="(data,index) in arrPago" :key="index" :value="data.codigo">{{data.nombre}}</option>
+                </select>
+            </div>
             <div class="form-control">
                 <label class="form-label" for="labelSelectName2">Retención Salarios:</label>
                 <select id="labelSelectName2" v-model="selectRetencion">
