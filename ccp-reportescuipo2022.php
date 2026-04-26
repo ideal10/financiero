@@ -225,95 +225,112 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 		}
 	</script>
 	<?php
-	function buscarfuentecuipo($codigo)
-	{
-		$linkbd = conectar_v7();
-		$linkbd->set_charset("utf8");
-		$sqlmax = "SELECT MAX(version) FROM ccpet_fuentes_cuipo";
-		$resmax = mysqli_query($linkbd, $sqlmax);
-		$rowmax = mysqli_fetch_row($resmax);
-		$sql = "SELECT concuipocpc FROM ccpet_fuentes_cuipo WHERE codigo_fuente = '$codigo' AND version = '$rowmax[0]'";
-		$res = mysqli_query($linkbd, $sql);
-		$totalcli = mysqli_num_rows($res);
-		$row = mysqli_fetch_row($res);
-		return ($row[0]);
-	}
-	function buscarcpccuipo($codigo)
-	{
-		$linkbd = conectar_v7();
-		$linkbd->set_charset("utf8");
-		if (substr($codigo, 0, 1) <= 4) {
-			$sqlmax = "SELECT MAX(version) FROM ccpetbienestransportables";
+		function buscarfuentecuipo($codigo){
+			$linkbd = conectar_v7();
+			$linkbd->set_charset("utf8");
+			$sqlmax = "SELECT MAX(version) FROM ccpet_fuentes_cuipo";
 			$resmax = mysqli_query($linkbd, $sqlmax);
 			$rowmax = mysqli_fetch_row($resmax);
-			$sql = "SELECT concuipocpc FROM ccpetbienestransportables WHERE cpc = '$codigo' AND version = '$rowmax[0]'";
-		} else {
-			$sqlmax = "SELECT MAX(version) FROM ccpetservicios";
-			$resmax = mysqli_query($linkbd, $sqlmax);
-			$rowmax = mysqli_fetch_row($resmax);
-			$sql = "SELECT concuipocpc FROM ccpetservicios WHERE cpc = '$codigo' AND version = '$rowmax[0]'";
+			$sql = "SELECT concuipocpc FROM ccpet_fuentes_cuipo WHERE codigo_fuente = '$codigo' AND version = '$rowmax[0]'";
+			$res = mysqli_query($linkbd, $sql);
+			$totalcli = mysqli_num_rows($res);
+			$row = mysqli_fetch_row($res);
+			return ($row[0]);
 		}
-		$res = mysqli_query($linkbd, $sql);
-		$row = mysqli_fetch_row($res);
-		return ($row[0]);
-	}
-	function buscarprogramatico($codigo, $tipo)
-	{
-		$linkbd = conectar_v7();
-		$linkbd->set_charset("utf8");
-		//$codm1=substr($codigo,0,7);
-		//if($tipo == '1'){$sqlproducto = "SELECT concuipom1 FROM ccpetproductos WHERE cod_producto LIKE '$codm1%'";}
-		//else {$sqlproducto = "SELECT concuipom2 FROM ccpetproductos WHERE cod_producto LIKE '$codm1%'";}
-		if ($tipo == '1') {
-			$sqlproducto = "SELECT concuipom1 FROM ccpetproductos WHERE codigo_indicador LIKE '$codigo'";
-		} else {
-			$sqlproducto = "SELECT concuipom2 FROM ccpetproductos WHERE codigo_indicador LIKE '$codigo'";
+		function buscarcpccuipo($codigo){
+			$linkbd = conectar_v7();
+			$linkbd->set_charset("utf8");
+			if (substr($codigo, 0, 1) <= 4) {
+				$sqlmax = "SELECT MAX(version) FROM ccpetbienestransportables";
+				$resmax = mysqli_query($linkbd, $sqlmax);
+				$rowmax = mysqli_fetch_row($resmax);
+				$sql = "SELECT concuipocpc FROM ccpetbienestransportables WHERE cpc = '$codigo' AND version = '$rowmax[0]'";
+			} else {
+				$sqlmax = "SELECT MAX(version) FROM ccpetservicios";
+				$resmax = mysqli_query($linkbd, $sqlmax);
+				$rowmax = mysqli_fetch_row($resmax);
+				$sql = "SELECT concuipocpc FROM ccpetservicios WHERE cpc = '$codigo' AND version = '$rowmax[0]'";
+			}
+			$res = mysqli_query($linkbd, $sql);
+			$row = mysqli_fetch_row($res);
+			return ($row[0]);
 		}
-		$resproducto = mysqli_query($linkbd, $sqlproducto);
-		$rowproducto = mysqli_fetch_row($resproducto);
-		return ($rowproducto[0]);
-	}
-	function fcolorlinea($valor1, $valor2, $valor3)
-	{
-		if ($valor1 == $valor2 && $valor2 == $valor3) {
-			$color = '';
-		} else if ($valor1 >= $valor2 && $valor2 >= $valor3) {
-			$color = "style='background-color:rgba(25,151,255,1.00) !important;'";
-		} else {
-			$color = "style='background-color:rgba(246,17,21,0.93) !important;'";
+		function buscarprogramatico($codigo, $tipo){
+			$linkbd = conectar_v7();
+			$linkbd->set_charset("utf8");
+			//$codm1=substr($codigo,0,7);
+			//if($tipo == '1'){$sqlproducto = "SELECT concuipom1 FROM ccpetproductos WHERE cod_producto LIKE '$codm1%'";}
+			//else {$sqlproducto = "SELECT concuipom2 FROM ccpetproductos WHERE cod_producto LIKE '$codm1%'";}
+			if ($tipo == '1') {
+				$sqlproducto = "SELECT concuipom1 FROM ccpetproductos WHERE codigo_indicador LIKE '$codigo'";
+			} else {
+				$sqlproducto = "SELECT concuipom2 FROM ccpetproductos WHERE codigo_indicador LIKE '$codigo'";
+			}
+			$resproducto = mysqli_query($linkbd, $sqlproducto);
+			$rowproducto = mysqli_fetch_row($resproducto);
+			return ($rowproducto[0]);
 		}
-		return $color;
-	}
-	function busca_tercero_chip($tercero)
-	{
-		$linkbd = conectar_v7();
-		$linkbd->set_charset("utf8");
-		$sql = "SELECT codigo FROM ccpet_chip WHERE nit LIKE '$tercero%' AND version = (SELECT MAX(version) FROM ccpet_chip )";
-		$res = mysqli_query($linkbd, $sql);
-		$row = mysqli_fetch_row($res);
-		if ($row[0] != '') {
-			$codigo = $row[0];
-		} else {
-			$codigo = 1;
+		function fcolorlinea($valor1, $valor2, $valor3){
+			if ($valor1 == $valor2 && $valor2 == $valor3) {
+				$color = '';
+			} else if ($valor1 >= $valor2 && $valor2 >= $valor3) {
+				$color = "style='background-color:rgba(25,151,255,1.00) !important;'";
+			} else {
+				$color = "style='background-color:rgba(246,17,21,0.93) !important;'";
+			}
+			return $color;
 		}
-		return $codigo;
-	}
-	function nombre_tercero_chip($tercero)
-	{
-		$linkbd = conectar_v7();
-		$linkbd->set_charset("utf8");
-		$sql = "SELECT nombre FROM ccpet_chip WHERE codigo LIKE '$tercero%' AND version = (SELECT MAX(version) FROM ccpet_chip )";
-		$res = mysqli_query($linkbd, $sql);
-		$row = mysqli_fetch_row($res);
-		$nombre = $row[0];
-		return $nombre;
-	}
-
+		function busca_tercero_chip($tercero){
+			$linkbd = conectar_v7();
+			$linkbd->set_charset("utf8");
+			$sql = "SELECT codigo FROM ccpet_chip WHERE nit LIKE '$tercero%' AND version = (SELECT MAX(version) FROM ccpet_chip )";
+			$res = mysqli_query($linkbd, $sql);
+			$row = mysqli_fetch_row($res);
+			if ($row[0] != '') {
+				$codigo = $row[0];
+			} else {
+				$codigo = 1;
+			}
+			return $codigo;
+		}
+		function nombre_tercero_chip($tercero){
+			$linkbd = conectar_v7();
+			$linkbd->set_charset("utf8");
+			$sql = "SELECT nombre FROM ccpet_chip WHERE codigo LIKE '$tercero%' AND version = (SELECT MAX(version) FROM ccpet_chip )";
+			$res = mysqli_query($linkbd, $sql);
+			$row = mysqli_fetch_row($res);
+			$nombre = $row[0];
+			return $nombre;
+		}
+		function busca_sectorial($bpin, $programatico, $vigencia){
+			$linkbd = conectar_v7();
+			$linkbd->set_charset("utf8");
+			$programatico = substr($programatico, 0, 4);
+			$sql = "SELECT p.detalle_sectorial FROM ccpproyectospresupuesto_presupuesto p INNER JOIN ccpproyectospresupuesto c ON p.codproyecto = c.id WHERE c.codigo = '$bpin' AND c.vigencia = $vigencia AND p.indicador_producto = '$programatico' LIMIT 1";
+			$res = mysqli_query($linkbd, $sql);
+			$row = mysqli_fetch_row($res);
+			if($row === null || !isset($row[0]) || $row[0] === null || trim($row[0]) === ''){
+				return '0';
+			}
+			$sectorialaux = $row[0];
+			return $sectorialaux;
+		}
+		function busca_politica_publica($bpin, $programatico, $vigencia){
+			$linkbd = conectar_v7();
+			$linkbd->set_charset("utf8");
+			$programatico = substr($programatico, 0, 4);
+			$sql = "SELECT p.politicas_publicas FROM ccpproyectospresupuesto_presupuesto p INNER JOIN ccpproyectospresupuesto c ON p.codproyecto = c.id WHERE c.codigo = '$bpin' AND c.vigencia = $vigencia AND p.indicador_producto = '$programatico' LIMIT 1";
+			$res = mysqli_query($linkbd, $sql);
+			$row = mysqli_fetch_row($res);
+			if($row === null || !isset($row[0]) || $row[0] === null || trim($row[0]) === ''){
+				return '0';
+			}
+			$politicaaux = $row[0];
+			return $politicaaux;
+		}
 	?>
 </head>
-
 <body>
-
 	<span id="todastablas2"></span>
 	<table>
 		<tr>
@@ -341,7 +358,6 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 					<img src="imagenes/iratras.png" title="Atr&aacute;s" onClick="location.href='ccp-menucuipo.php'" class="mgbt"/>
 				</td> -->
 		</tr>
-
 	</table>
 
 	<div class="bg-white group-btn p-1" id="newNavStyle">
@@ -3285,7 +3301,6 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 									WHERE P.vigencia = '$vigusu'";
 								$resProyectos = mysqli_query($linkmulti, $sqlrProyectos);
 								while ($rowProyectos = mysqli_fetch_row($resProyectos)) {
-
 									$sectorProyecto = substr($rowProyectos[2], 0, 2);
 									$programatico2 = substr($rowProyectos[2], 0, 7);
 
@@ -3326,7 +3341,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 										}
 
 
-
+                
 										/* $numerocuenta[] = '2.99'; */
 										$numerocuentaaux[] = $fuente;
 
@@ -3367,8 +3382,6 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 										$detsectorial = $rowr[0] == '' ? 0 : $rowr[0];
 									}
 
-									$sectorial[] = $detsectorial;
-
 									if ($codm1 == '') {
 										$programatico[] = 0;
 									} else {
@@ -3380,6 +3393,17 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 									} else {
 										$bpin[] = $rowProyectos[3];
 									}
+
+									if ($detsectorial == ''){
+										if ($rowProyectos[3] == '' && $codm1 == ''){
+											$sectorial[] = busca_sectorial($rowProyectos[3],$codm1,$_POST['vigeactual']);
+										} else {
+											$sectorial[] = 0;
+										}
+									}else{
+										$sectorial[] = $detsectorial;
+									}
+									
 									$apropiaini[] = round($rowProyectos[0] + $rowProyectos[1]);
 									$apropiadef[] = round($rowProyectos[0] + $rowProyectos[1]);
 									$registroinfo[] = "Proyectos No: " . $rowProyectos[3];
@@ -3475,8 +3499,6 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 										$detsectorial = $rowr[0] == '' ? 0 : $rowr[0];
 									}
 
-									$sectorial[] = $detsectorial;
-
 									if ($codm1 == '') {
 										$programatico[] = 0;
 									} else {
@@ -3486,6 +3508,15 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 										$bpin[] = 0;
 									} else {
 										$bpin[] = $rowAdicion[4];
+									}
+									if ($detsectorial == ''){
+										if ($rowAdicion[4] == '' && $codm1 == ''){
+											$sectorial[] = busca_sectorial($rowAdicion[4],$codm1,$_POST['vigeactual']);
+										} else {
+											$sectorial[] = 0;
+										}
+									}else{
+										$sectorial[] = $detsectorial;
 									}
 									$apropiaini[] = 0;
 									$apropiadef[] = round($rowAdicion[0]);
@@ -3581,8 +3612,6 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 										$detsectorial = $rowr[0] == '' ? 0 : $rowr[0];
 									}
 
-									$sectorial[] = $detsectorial;
-
 									if ($codm1 == '') {
 										$programatico[] = 0;
 									} else {
@@ -3592,6 +3621,15 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 										$bpin[] = 0;
 									} else {
 										$bpin[] = $rowAdicion[4];
+									}
+									if ($detsectorial == ''){
+										if ($rowAdicion[4] == '' && $codm1 == ''){
+											$sectorial[] = busca_sectorial($rowAdicion[4],$codm1,$_POST['vigeactual']);
+										} else {
+											$sectorial[] = 0;
+										}
+									}else{
+										$sectorial[] = $detsectorial;
 									}
 									$apropiaini[] = 0;
 									$apropiadef[] = -1 * round($rowAdicion[0]);
@@ -3691,14 +3729,24 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 										$detsectorial = $rowr[0] == '' ? 0 : $rowr[0];
 									}
 
-									$sectorial[] = $detsectorial;
-
 									if ($codm1 == '') {
 										$programatico[] = 0;
 									} else {
 										$programatico[] = $codm1;
 									}
+
 									$bpin[] = $rowCredito[4];
+
+									if ($detsectorial == ''){
+										if ($rowCredito[4] == '' && $codm1 == ''){
+											$sectorial[] = busca_sectorial($rowCredito[4],$codm1,$_POST['vigeactual']);
+										} else {
+											$sectorial[] = 0;
+										}
+									}else{
+										$sectorial[] = $detsectorial;
+									}
+
 									$apropiaini[] = 0;
 									$apropiadef[] = round($rowCredito[0]);
 									$registroinfo[] = "Traslados Proyectos No: " . $rowCredito[1];
@@ -3795,15 +3843,23 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 										$detsectorial = $rowr[0] == '' ? 0 : $rowr[0];
 									}
 
-									$sectorial[] = $detsectorial;
-
-
 									if ($codm1 == '') {
 										$programatico[] = 0;
 									} else {
 										$programatico[] = $codm1;
 									}
 									$bpin[] = $rowCredito[4];
+
+									if ($detsectorial == ''){
+										if ($rowCredito[4] == '' && $codm1 == ''){
+											$sectorial[] = busca_sectorial($rowCredito[4],$codm1,$_POST['vigeactual']);
+										} else {
+											$sectorial[] = 0;
+										}
+									}else{
+										$sectorial[] = $detsectorial;
+									}
+
 									$apropiaini[] = 0;
 									$apropiadef[] = -1 * round($rowCredito[0]);
 									$registroinfo[] = "Traslados Proyectos No: " . $rowCredito[1];
