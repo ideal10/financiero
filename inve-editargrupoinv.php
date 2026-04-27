@@ -229,7 +229,6 @@ if (!checkPermisoLegacy("u", "inve-buscagrupoinv.php")) {
 		<?php
 		if ($_POST['oculto'] == "2") {
 			$sqlr = "update almgrupoinv SET nombre='$_POST[nombre]',estado='$_POST[estado]',concepent='$_POST[concent]' WHERE codigo='$_POST[codigo]'";
-			echo $sqlr;
 			if (!mysqli_query($linkbd, $sqlr)) {
 				echo "<script>despliegamodalm('visible','2',''Error no se almaceno');</script>";
 			} else {
