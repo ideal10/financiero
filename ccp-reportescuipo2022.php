@@ -323,7 +323,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 			$res = mysqli_query($linkbd, $sql);
 			$row = mysqli_fetch_row($res);
 			if($row === null || !isset($row[0]) || $row[0] === null || trim($row[0]) === ''){
-				return '0';
+				return '1';
 			}
 			$politicaaux = $row[0];
 			return $politicaaux;
