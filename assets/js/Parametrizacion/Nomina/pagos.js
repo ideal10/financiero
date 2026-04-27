@@ -164,7 +164,8 @@ var app = new Vue({
                 cod_inversion:this.selectInversion,
                 cod_temp_inversion:this.selectTempInversion,
                 cod_comercio:this.selectComercio,
-                cod_servicios:this.selectServicios
+                cod_servicios:this.selectServicios,
+                cod_temp_comercio:this.selectTempComercio,
             }
             Swal.fire({
                 title:"¿Estás segur@ de guardar?",
