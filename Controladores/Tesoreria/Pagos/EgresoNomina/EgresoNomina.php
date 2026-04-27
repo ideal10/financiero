@@ -411,9 +411,14 @@
                 $arrDet = $request['detalle'];
                 $arrTerceros = array_values(array_unique(array_column($arrDet,"documento")));
 
+                $arrParametros = getParametrosNomina();
+                $arrCambioVariables = [
+                    "01",
+                    $arrParametros['salario_retroactivo'],
+                ];
+
                 if($intTipoEgreso == 2){
                     $arrVariablesPara = getVariablesParafiscales();
-                    $arrParametros = getParametrosNomina();
                     $arrPensionEmpresa = array_values(array_filter($arrVariablesPara,function($e) use($arrParametros){return $e['codigo'] == $arrParametros['pension_empleador'] && $e['sector']=="privado";}))[0];
                     $arrPensionEmpleado = array_values(array_filter($arrVariablesPara,function($e) use($arrParametros){return $e['codigo'] == $arrParametros['pension_empleado'];}))[0];
                     $arrSaludEmpresa = array_values(array_filter($arrVariablesPara,function($e) use($arrParametros){return $e['codigo'] == $arrParametros['salud_empleador'];}))[0];
@@ -462,7 +467,7 @@
                             if($intTipoEgreso == 1 && $det['valor_neto'] > 0){
                                 
                                 $arr = $det;
-                                $tipoPtto = $det['tipo_pago'] == "01" ? $arr['ptto_salario'] : $arr['ptto_pago'];
+                                $tipoPtto = in_array($det['tipo_pago'],$arrCambioVariables) ? $arr['ptto_salario'] : $arr['ptto_pago'];
                                 $arrPtto = $det['presupuesto'];
                                 $arrPtto = array_values(array_filter($arrPtto,function($e)use($arr,$tipoPtto){
                                     return $tipoPtto == $e['tipoGasto'] && $arr['tipo_pago'] == $e['tipoPago'];
