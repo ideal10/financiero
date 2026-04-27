@@ -714,6 +714,7 @@ date_default_timezone_set("America/Bogota");
 												//$valordeb=$totalica;
 												$valorcred = 0;
 												$cuentaindustria = $row2[4];
+												$cuenta_retencionica = $row2[4];
 											} else {
 												$valorcred = $_POST['industria'];
 												//$valorcred=$totalica;
