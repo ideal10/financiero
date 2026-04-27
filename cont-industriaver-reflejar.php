@@ -903,10 +903,12 @@ date_default_timezone_set("America/Bogota");
 														$valorcred = 0;
 														$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) VALUES ('3 " . $_POST['idcomp'] . "', '$row2[4]','" . $_POST['tercero'] . "','$row2[5]','Retenciones Industria y Comercio','','$valordeb','$valorcred', '1', '" . $_POST['vigencia'] . "')";
 														mysqli_query($linkbd, $sqlr);
-														$valordeb = 0;
-														$valorcred = $totalretencionica;
-														$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) VALUES ('3 " . $_POST['idcomp'] . "', '$cuenta_retencionica','" . $_POST['tercero'] . "','$row2[5]','Retenciones Industria y Comercio1','','$valordeb','$valorcred', '1', '" . $_POST['vigencia'] . "')";
-														mysqli_query($linkbd, $sqlr);
+														if($cuenta_retencionica != '' && $cuenta_retencionica != 0){
+															$valordeb = 0;
+															$valorcred = $totalretencionica;
+															$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) VALUES ('3 " . $_POST['idcomp'] . "', '$cuenta_retencionica','" . $_POST['tercero'] . "','$row2[5]','Retenciones Industria y Comercio1','','$valordeb','$valorcred', '1', '" . $_POST['vigencia'] . "')";
+															mysqli_query($linkbd, $sqlr);
+														}
 													}
 													if ($totalretencionavisos > 0) {
 														$valordeb = $totalretencionavisos;
@@ -926,6 +928,14 @@ date_default_timezone_set("America/Bogota");
 														$valordeb = 0;
 														$valorcred = $totalretencionbomberil;
 														$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) VALUES ('3 " . $_POST['idcomp'] . "', '$cuenta_retencionbomberil','" . $_POST['tercero'] . "','$row2[5]','Retenciones Bomberil','','$valordeb','$valorcred', '1', '" . $_POST['vigencia'] . "')";
+														mysqli_query($linkbd, $sqlr);
+													}
+												}else{
+													if($cuenta_retencionica == ''){
+														$cuenta_retencionica = $row2[4];
+														$valordeb = 0;
+														$valorcred = $totalretencionica;
+														$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) VALUES ('3 " . $_POST['idcomp'] . "', '$cuenta_retencionica','" . $_POST['tercero'] . "','$row2[5]','Retenciones Industria y Comercio1','','$valordeb','$valorcred', '1', '" . $_POST['vigencia'] . "')";
 														mysqli_query($linkbd, $sqlr);
 													}
 												}
