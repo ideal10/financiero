@@ -318,7 +318,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 		function busca_politica_publica($bpin, $programatico, $vigencia, $fuente){
 			$linkbd = conectar_v7();
 			$linkbd->set_charset("utf8");
-			$programatico = substr($programatico, 0, 4);
+			$programatico = substr($programatico, 0, 7);
 			$sql = "SELECT p.politicas_publicas FROM ccpproyectospresupuesto_presupuesto p INNER JOIN ccpproyectospresupuesto c ON p.codproyecto = c.id WHERE c.codigo = '$bpin' AND c.vigencia = $vigencia AND p.indicador_producto = '$programatico' AND id_fuente = '$fuente'  LIMIT 1";
 			$res = mysqli_query($linkbd, $sql);
 			$row = mysqli_fetch_row($res);
