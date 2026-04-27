@@ -3114,7 +3114,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 							$linkmulti = conectar_Multi($rowredglobal[1], $rowredglobal[4]);
 							$linkmulti->set_charset("utf8");
 							$maxVersion = ultimaVersionGastosCCPETmulti($rowredglobal[1], $rowredglobal[4]);
-							$sqlcta = "SELECT SUBSTRING_INDEX(codigo, '_', 1),nombre FROM cuentasccpet WHERE version = '$maxVersion' AND municipio = '1' AND tipo = 'C' GROUP BY SUBSTRING_INDEX(codigo, '_', 1) ORDER BY id ASC";
+							$sqlcta = "SELECT SUBSTRING_INDEX(codigo, '_', 1),nombre FROM cuentasccpet WHERE version = '$maxVersion' AND municipio = '1' AND tipo = 'C' GROUP BY SUBSTRING_INDEX(codigo, '_', 1) AND utilizadas !='N' ORDER BY id ASC";
 							$rescta = mysqli_query($linkmulti, $sqlcta);
 							$totalcli = mysqli_num_rows($rescta);
 							while ($rowcta = mysqli_fetch_row($rescta)) {
@@ -4226,7 +4226,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 							$linkmulti = conectar_Multi($rowredglobal[1], $rowredglobal[4]);
 							$linkmulti->set_charset("utf8");
 							$maxVersion = ultimaVersionGastosCCPETmulti($rowredglobal[1], $rowredglobal[4]);
-							$sqlcta = "SELECT SUBSTRING_INDEX(codigo, '_', 1),nombre FROM cuentasccpet WHERE version = '$maxVersion' AND municipio=1 AND tipo = 'C' GROUP BY SUBSTRING_INDEX(codigo, '_', 1) ORDER BY id ASC";
+							$sqlcta = "SELECT SUBSTRING_INDEX(codigo, '_', 1),nombre FROM cuentasccpet WHERE version = '$maxVersion' AND municipio=1 AND tipo = 'C' GROUP BY SUBSTRING_INDEX(codigo, '_', 1) AND utilizadas !='N' ORDER BY id ASC";
 							$rescta = mysqli_query($linkmulti, $sqlcta);
 							$totalcli = mysqli_num_rows($rescta);
 							while ($rowcta = mysqli_fetch_row($rescta)) {
