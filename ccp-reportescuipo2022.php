@@ -315,11 +315,11 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 			$sectorialaux = $row[0];
 			return $sectorialaux;
 		}
-		function busca_politica_publica($bpin, $programatico, $vigencia){
+		function busca_politica_publica($bpin, $programatico, $vigencia, $fuente){
 			$linkbd = conectar_v7();
 			$linkbd->set_charset("utf8");
 			$programatico = substr($programatico, 0, 4);
-			$sql = "SELECT p.politicas_publicas FROM ccpproyectospresupuesto_presupuesto p INNER JOIN ccpproyectospresupuesto c ON p.codproyecto = c.id WHERE c.codigo = '$bpin' AND c.vigencia = $vigencia AND p.indicador_producto = '$programatico' LIMIT 1";
+			$sql = "SELECT p.politicas_publicas FROM ccpproyectospresupuesto_presupuesto p INNER JOIN ccpproyectospresupuesto c ON p.codproyecto = c.id WHERE c.codigo = '$bpin' AND c.vigencia = $vigencia AND p.indicador_producto = '$programatico' AND id_fuente = '$fuente'  LIMIT 1";
 			$res = mysqli_query($linkbd, $sql);
 			$row = mysqli_fetch_row($res);
 			if($row === null || !isset($row[0]) || $row[0] === null || trim($row[0]) === ''){
@@ -4380,14 +4380,16 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 											$politicapublica = $rowrp[5];
 										} else {
 
-											$sqlrPro = "SELECT id FROM ccpproyectospresupuesto WHERE codigo = '$rowrp[6]' AND vigencia = '$vigusu'";
+											/*$sqlrPro = "SELECT id FROM ccpproyectospresupuesto WHERE codigo = '$rowrp[6]' AND vigencia = '$vigusu'";
 											$resrPro = mysqli_query($linkmulti, $sqlrPro);
 											$rowrPro = mysqli_fetch_row($resrPro);
 
 											$sqlr = "SELECT id_politica_publica, id_detalle_sectorial FROM plan_solicitud_cdp_det WHERE fuente LIKE '$rowrp[2]%' AND id_bpin = '$rowrPro[0]' AND indicador LIKE '$rowrp[7]%' AND cuenta LIKE '%$numerocuenta%' AND dependencia = '$rowrp[10]' AND dependencia != '01'";
 											$resr = mysqli_query($linkmulti, $sqlr);
 											$rowr = mysqli_fetch_row($resr);
-											$politicapublica = $rowr[0] == '' ? 1 : $rowr[0];
+											$politicapublica = $rowr[0] == '' ? 1 : $rowr[0]; */
+
+											$politicapublica = busca_politica_publica($rowrp[6], $rowrp[7], $_POST['vigeactual'], $rowrp[2]);
 
 											if ($detsectorial == 0) {
 												$detsectorial = ($rowr[1] !== '' && $rowr[1] !== null && $rowr[1] !== 0) ? $rowr[1] : $detsectorial;
@@ -4578,14 +4580,16 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 											$politicapublica = $rowcxp[6];
 										} else {
 
-											$sqlrPro = "SELECT id FROM ccpproyectospresupuesto WHERE codigo = '$rowcxp[2]' AND vigencia = '$vigusu'";
+											/* $sqlrPro = "SELECT id FROM ccpproyectospresupuesto WHERE codigo = '$rowcxp[2]' AND vigencia = '$vigusu'";
 											$resrPro = mysqli_query($linkmulti, $sqlrPro);
 											$rowrPro = mysqli_fetch_row($resrPro);
 
 											$sqlr = "SELECT id_politica_publica, id_detalle_sectorial FROM plan_solicitud_cdp_det WHERE fuente LIKE '$rowcxp[4]%' AND id_bpin = '$rowrPro[0]' AND indicador LIKE '$rowcxp[1]%' AND cuenta LIKE '%$numerocuenta%' AND dependencia = '$rowcxp[11]'";
 											$resr = mysqli_query($linkmulti, $sqlr);
 											$rowr = mysqli_fetch_row($resr);
-											$politicapublica = $rowr[0] == '' ? 1 : $rowr[0];
+											$politicapublica = $rowr[0] == '' ? 1 : $rowr[0]; */
+
+											$politicapublica = busca_politica_publica($rowcxp[2], $rowcxp[1], $_POST['vigeactual'], $rowcxp[4]);
 
 											if ($detsectorial == 0) {
 												$detsectorial = ($rowr[1] !== '' && $rowr[1] !== null && $rowr[1] !== 0) ? $rowr[1] : $detsectorial;
@@ -4927,14 +4931,16 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 										if ($rowegreso[7] != '') {
 											$politicapublica = $rowegreso[7];
 										} else {
-											$sqlrPro = "SELECT id FROM ccpproyectospresupuesto WHERE codigo = '$rowegreso[3]' AND vigencia = '$vigusu'";
+											/* $sqlrPro = "SELECT id FROM ccpproyectospresupuesto WHERE codigo = '$rowegreso[3]' AND vigencia = '$vigusu'";
 											$resrPro = mysqli_query($linkmulti, $sqlrPro);
 											$rowrPro = mysqli_fetch_row($resrPro);
 
 											$sqlr = "SELECT id_politica_publica, id_detalle_sectorial FROM plan_solicitud_cdp_det WHERE fuente LIKE '$rowegreso[5]%' AND id_bpin = '$rowrPro[0]' AND indicador LIKE '$rowegreso[2]%' AND cuenta LIKE '%$numerocuenta%' AND dependencia = '$rowegreso[12]' AND dependencia != '01'";
 											$resr = mysqli_query($linkmulti, $sqlr);
 											$rowr = mysqli_fetch_row($resr);
-											$politicapublica = $rowr[0] == '' ? 1 : $rowr[0];
+											$politicapublica = $rowr[0] == '' ? 1 : $rowr[0]; */
+
+											$politicapublica = busca_politica_publica($rowegreso[3], $rowegreso[2], $_POST['vigeactual'], $rowegreso[5]);
 
 											if ($detsectorial == 0) {
 												$detsectorial = ($rowr[1] !== '' && $rowr[1] !== null && $rowr[1] !== 0) ? $rowr[1] : $detsectorial;
