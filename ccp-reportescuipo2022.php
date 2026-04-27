@@ -305,8 +305,8 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 		function busca_sectorial($bpin, $programatico, $vigencia){
 			$linkbd = conectar_v7();
 			$linkbd->set_charset("utf8");
-			$programatico = substr($programatico, 0, 4);
-			$sql = "SELECT p.detalle_sectorial FROM ccpproyectospresupuesto_presupuesto p INNER JOIN ccpproyectospresupuesto c ON p.codproyecto = c.id WHERE c.codigo = '$bpin' AND c.vigencia = $vigencia AND p.indicador_producto = '$programatico' LIMIT 1";
+			//$programatico = substr($programatico, 0, 4);
+			$sql = "SELECT p.detalle_sectorial FROM ccpproyectospresupuesto_presupuesto p INNER JOIN ccpproyectospresupuesto c ON p.codproyecto = c.id WHERE c.codigo = '$bpin' AND c.vigencia = $vigencia AND p.indicador_producto like '$programatico%' LIMIT 1";
 			$res = mysqli_query($linkbd, $sql);
 			$row = mysqli_fetch_row($res);
 			if($row === null || !isset($row[0]) || $row[0] === null || trim($row[0]) === ''){
