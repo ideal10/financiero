@@ -4761,6 +4761,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 										$cx++;
 										$numerocuenta = $rowcta[0];
 										$nombrecuenta = $rowcta[1];
+										$politicapublica = 1;
 										if ($rowcxpnom[8] != '') {
 											$uniejecuaux = $rowcxpnom[8];
 										} else {
@@ -4799,6 +4800,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 												} else {
 													$detsectorial = $rowrDetSectorial[0];
 												}
+												$politicapublica = busca_politica_publica($rowcxpnom[2], $programatico2, $_POST['vigeactual'], $rowcxpnom[4]);
 											}
 											if ($auxprogramatico != '') {
 												$programatico = $auxprogramatico;
@@ -4848,7 +4850,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 										} else {
 											$situaciondondos = 'S';
 										}
-										$politicapublica = 'NO APLICA';
+										//$politicapublica = 'NO APLICA';
 										if ($rowcxpnom[9] != 'CSF' && $rowcxpnom[9] != 0) {
 											$terceroschip = $rowcxpnom[9];
 										} else {
