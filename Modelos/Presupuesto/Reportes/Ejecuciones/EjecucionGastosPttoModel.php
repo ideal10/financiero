@@ -1,7 +1,9 @@
 <?php
     class EjecucionGastosPttoModel extends Mysql {
+        private $vigencia; 
         function __construct(){
             parent::__construct();
+            $this->vigencia = getVigenciaActual();
         }
 
         public function selectInicial($con,$filtros,$modo){
@@ -84,7 +86,7 @@
                 CASE WHEN det.area IS NULL THEN '' END as area,
                 sum(det.valor) as valor  
                 FROM ccpet_adiciones det 
-                LEFT JOIN ccpproyectospresupuesto cp ON det.bpim = cp.codigo
+                LEFT JOIN ccpproyectospresupuesto cp ON det.bpim = cp.codigo AND cp.vigencia = $this->vigencia
                 WHERE  det.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND det.bpim != ''
                 $filtros[dependencia] $filtros[vigencias_otro] $filtros[fuentes] $filtros[medio_pago] $filtros[area]
                 $filtros[sectores] $filtros[programas] $filtros[productos] $filtros[indicadores] $filtros[metas]
@@ -123,7 +125,7 @@
                 cp.nombre,
                 sum(det.valor) as valor   
                 FROM ccpet_reducciones det
-                LEFT JOIN ccpproyectospresupuesto cp ON det.bpim = cp.codigo
+                LEFT JOIN ccpproyectospresupuesto cp ON det.bpim = cp.codigo AND cp.vigencia = $this->vigencia
                 WHERE det.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND det.bpim != ''
                 $filtros[dependencia] $filtros[vigencias_otro] $filtros[fuentes] $filtros[medio_pago] $filtros[area]
                 $filtros[sectores] $filtros[programas] $filtros[productos] $filtros[indicadores] $filtros[metas]
@@ -162,7 +164,7 @@
                 cp.nombre,
                 sum(det.valor) as valor    
                 FROM ccpet_traslados det
-                LEFT JOIN ccpproyectospresupuesto cp ON det.bpim = cp.codigo
+                LEFT JOIN ccpproyectospresupuesto cp ON det.bpim = cp.codigo AND cp.vigencia = $this->vigencia
                 WHERE det.tipo = '$tipo' AND det.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND det.bpim != ''
                 $filtros[dependencia] $filtros[vigencias_otro] $filtros[fuentes] $filtros[medio_pago] $filtros[area]
                 $filtros[sectores] $filtros[programas] $filtros[productos] $filtros[indicadores] $filtros[metas]
