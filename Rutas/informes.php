@@ -1,5 +1,5 @@
 <?php
     /* Presupuesto */
 
-    $router->setRoute("informes/presupuesto/asignacion-parametros-ingresos/", "Informes/Presupuesto/AsignacionParametrosIngreso/index");
+    $router->setRoute("informes/presupuesto/parametrizacion-de-ingresos-fondos-especiales/", "Informes/Presupuesto/AsignacionParametrosIngreso/index");
 ?>
