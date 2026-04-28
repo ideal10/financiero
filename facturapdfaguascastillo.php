@@ -629,7 +629,7 @@
 		}
 		//cuadro 1 
 		{
-			$pdf->Image('imagenes/aguascastillo.jpg',158,9,40,20);
+			$pdf->Image('imagenes/aguascastillo.png',158,9,40,20);
 			$pdf->SetY(10+$yy);
 			$pdf->SetFont('helvetica', 'B', 8);
 			$pdf->Cell(208,0,'MUNICIPIO DE EL CASTILLO',0,1,'C',false,0,0,false,'T','C');
