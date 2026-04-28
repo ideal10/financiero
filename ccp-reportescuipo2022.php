@@ -1542,7 +1542,6 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 												document.getElementById('titulosubproceso').innerHTML='';
 											</script>";
 									}
-
 									//SIN RECIBOS DE CAJA IMPUESTO VEHICULAR
 									{
 										$cx = 0;
@@ -2668,6 +2667,102 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 													progres2 = '" . round($porcentaje2) . "';
 													callprogress2(progres2);
 													document.getElementById('titulosubproceso').innerHTML = 'Acuerdos SP. N: $rowacuerdosp[2] ($rowcta[0])';
+												</script>";
+											flush();
+											ob_flush();
+											usleep(1);
+										}
+										echo "
+											<script>
+												document.getElementById('progreso2').style.display='none';
+												document.getElementById('titulosubproceso').innerHTML='';
+											</script>";
+									}
+									//RETENCIONES ICA
+									{
+										$cx = 0;
+										$sqlsinreccaja = "
+											SELECT ppto.valor, SUBSTRING_INDEX(ppto.fuente, '_', 1), ppto.productoservicio, ppto.idrecibo, ppto.medio_pago, ppto.seccion_presupuestal, cab.tercero
+											FROM tesoindustriaretencione_ppto AS ppto
+											INNER JOIN tesoindustriaretenciones_cab AS cab
+											ON cab.id = ppto.idrecibo AND ppto.cuenta LIKE '$rowcta[0]%'
+											WHERE ppto.vigencia = '$vigusu' AND NOT(cab.estado = 'N' OR cab.estado = 'R') AND cab.fecha BETWEEN '$fechai' AND '$fechaf'"; //2
+										$ressinreccaja = mysqli_query($linkmulti, $sqlsinreccaja);
+										$totalcx = mysqli_num_rows($ressinreccaja);
+										while ($rowsinreccaja = mysqli_fetch_row($ressinreccaja)) {
+											if ($rowsinreccaja[5] != '') {
+												$sec_presupuestal[] = $rowsinreccaja[5];
+											} else {
+												$sec_presupuestal[] = "-";
+											}
+											$detsectorial[] = $nomsector;
+											$numerocuenta[] = $rowcta[0];
+											$nombrecuenta[] = $rowcta[1];
+											$auxcpc = trim($rowsinreccaja[2]);
+											if ($auxcpc != '') {
+												$varcpc[] = $auxcpc;
+											} else {
+												$varcpc[] = 'NO APLICA';
+											}
+											$sqlrNormaIng = "SELECT cuenta, opcion FROM rubros_cuentasing WHERE rubro LIKE '$rowcta[0]%' AND cuenta <> '' AND fuente LIKE '$rowsinreccaja[1]%' AND seccion_presupuestal LIKE '$rowsinreccaja[5]%' AND cuenta IS NOT NULL AND opcion != 2";
+											$resrNormaIng = mysqli_query($linkmulti, $sqlrNormaIng);
+											$countNormaIng = mysqli_num_rows($resrNormaIng);
+											while ($rowrNormaIng = mysqli_fetch_row($resrNormaIng)) {
+												switch ($rowrNormaIng[1]) {
+													case 3:
+														$varnorma1[] = 'SI';
+														$varnorma2[] = $rowrNormaIng[0];
+														break;
+													case 5:
+														$varnorma3[] = $rowrNormaIng[0];
+														break;
+													case 6:
+														$varnorma4[] = $rowrNormaIng[0];
+														break;
+												}
+											}
+											if ($countNormaIng == 0) {
+												$varnorma1[] = $rownormas[0];
+												$varnorma2[] = $rownormas[1];
+												$varnorma3[] = $rownormas[2];
+												$varnorma4[] = $rownormas[3];
+											}
+											if ($rownormas[0] == 'SI') {
+												$valdestiesp[] = round($rowsinreccaja[0]);
+											} else {
+												$valdestiesp[] = 0;
+											}
+											if ($rowsinreccaja[1] != '') {
+												$varfuentes2[] = $rowsinreccaja[1];
+												$auxfuente = $rowsinreccaja[1];
+												if ($auxfuente != '') {
+													$varfuentes[] = $auxfuente;
+												} else {
+													$varfuentes[] = 'NO APLICA';
+												}
+											} else {
+												$varfuentes[] = 'NO APLICA';
+												$varfuentes2[] = 'NO APLICA';
+											}
+											$vartercerochip[] = busca_tercero_chip($rowsinreccaja[6]);
+											$varpolpublicas[] = '';
+											if ($rowsinreccaja[4] == "SSF") {
+												$valrecactualscf[] = round($rowsinreccaja[0]);
+												$valrecactualccf[] = 0;
+											} else {
+												$valrecactualscf[] = 0;
+												$valrecactualccf[] = round($rowsinreccaja[0]);
+											}
+											$valrecanteriorscf[] = 0;
+											$valrecanteriorccf[] = 0;
+											$valtotalcuenta[] = round($rowsinreccaja[0]);
+											$tablasinfo[] = "Retención ICA No: $rowsinreccaja[3]";
+											$porcentaje2 = $cx * 100 / $totalcx;
+											echo "
+												<script>
+													progres2 = '" . round($porcentaje2) . "';
+													callprogress2(progres2);
+													document.getElementById('titulosubproceso').innerHTML = 'Retención ICA No: $rowsinreccaja[3] ($rowcta[0])';
 												</script>";
 											flush();
 											ob_flush();
