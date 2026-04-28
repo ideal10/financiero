@@ -2791,6 +2791,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 						$c = 0;
 						$totalcli = count($numerocuenta);
 						for ($xx = 0; $xx < $totalcli; $xx++) {
+							
 							$c++;
 							$idtemporal++;
 							if ($varnorma4[$xx] == 0 || $varnorma4[$xx] == "0000-00-00") {
@@ -2799,11 +2800,68 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 								$fechacott = $varnorma4[$xx];
 							}
 
+							$sqlParametrosIngresos = "SELECT * FROM param_rubro_ingreso 
+							WHERE cuenta = '$numerocuenta[$xx]' AND fuente = '$varfuentes[$xx]'";
+
+							$parametrosIngresos = mysqli_query($linkmulti, $sqlParametrosIngresos)->fetch_assoc();
+							if(!empty($parametrosIngresos)){
+								$detsectorial[$xx] = $parametrosIngresos['detalle_sectorial'] != "" ? $parametrosIngresos['detalle_sectorial'] :"";
+								$varnorma1[$xx] = $parametrosIngresos['aplica_destinacion'] != "" ? $parametrosIngresos['aplica_destinacion'] :""; 
+								$varnorma2[$xx] = $parametrosIngresos['norma_tipo'] != "" ? $parametrosIngresos['norma_tipo'] :""; 
+								$varnorma3[$xx] = $parametrosIngresos['norma_numero'] != "" ? $parametrosIngresos['norma_numero'] :"";
+								$fechacott = $parametrosIngresos['norma_fecha'] != "" ? $parametrosIngresos['norma_fecha'] :"";
+							}
+
 							$sqlaesgpriet = "SELECT aesgpriet FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$sec_presupuestal[$xx]'";
 							$resaesgpriet = mysqli_query($linkmulti, $sqlaesgpriet);
 							$rowaesgpriet = mysqli_fetch_row($resaesgpriet);
 							if ($_POST['tipoentidad'] != 'RG') {
-								$sqltabla2 = "INSERT INTO " . $_SESSION['tablatemporal'] . " (id, codigocuenta, nombrecuenta, cpc, aplicadestinacion, tiponorma, numeronorma, fechanorma, valordestinacionesp, fuente, tercerochip, politicapublica, recaudoactualscf, recaudoactualccf, recaudoanteriorscf, recaudoanteriorccf, totalrecaudo, tipotabla, fuente2, codsectorial, aesgpriet) VALUES ('$idtemporal', '$numerocuenta[$xx]', '$nombrecuenta[$xx]', '$varcpc[$xx]', '$varnorma1[$xx]', '$varnorma2[$xx]', '$varnorma3[$xx]', '$fechacott', '$valdestiesp[$xx]', '$varfuentes[$xx]', '$vartercerochip[$xx]', '$varpolpublicas[$xx]', '$valrecactualscf[$xx]', '$valrecactualccf[$xx]', '$valrecanteriorscf[$xx]', '$valrecanteriorccf[$xx]', '$valtotalcuenta[$xx]', '$tablasinfo[$xx]','$varfuentes2[$xx]', '$detsectorial[$xx]', '$rowaesgpriet[0]')";
+								$sqltabla2 = "INSERT INTO " . $_SESSION['tablatemporal'] . " (
+								id, 
+								codigocuenta, 
+								nombrecuenta, 
+								cpc, 
+								aplicadestinacion, 
+								tiponorma, 
+								numeronorma, 
+								fechanorma, 
+								valordestinacionesp, 
+								fuente, 
+								tercerochip, 
+								politicapublica, 
+								recaudoactualscf, 
+								recaudoactualccf, 
+								recaudoanteriorscf, 
+								recaudoanteriorccf, 
+								totalrecaudo, 
+								tipotabla, 
+								fuente2, 
+								codsectorial, 
+								aesgpriet) 
+								VALUES (
+									'$idtemporal', 
+									'$numerocuenta[$xx]', 
+									'$nombrecuenta[$xx]', 
+									'$varcpc[$xx]', 
+									'$varnorma1[$xx]', 
+									'$varnorma2[$xx]', 
+									'$varnorma3[$xx]', 
+									'$fechacott', 
+									'$valdestiesp[$xx]', 
+									'$varfuentes[$xx]', 
+									'$vartercerochip[$xx]', 
+									'$varpolpublicas[$xx]', 
+									'$valrecactualscf[$xx]', 
+									'$valrecactualccf[$xx]', 
+									'$valrecanteriorscf[$xx]', 
+									'$valrecanteriorccf[$xx]', 
+									'$valtotalcuenta[$xx]', 
+									'$tablasinfo[$xx]',
+									'$varfuentes2[$xx]', 
+									'$detsectorial[$xx]', 
+									'$rowaesgpriet[0]'
+								)";
+								
 								mysqli_query($linkbd, $sqltabla2);
 							}
 
