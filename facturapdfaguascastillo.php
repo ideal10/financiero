@@ -598,7 +598,7 @@
 			$val_trn = 0.049476;
 			$val_tra = 0;
 			$val_tfa = 0;
-			$val_cva = 268048.55;
+			$val_cva = 254117.55;
 			$val_tfn = 0;
 		}
 		//Codigo de barras
