@@ -5151,11 +5151,24 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 								{
 									$cx = 0;
 									//if ($_POST['tipodepago'] == '2'){
-									$sqlegresonom = "SELECT T1.id_egreso, T1.id_orden, T2.indicador_producto, T2.bpin, T2.productoservicio, SUBSTRING_INDEX(T2.fuente, '_', 1), T2.medio_pago, T2.codigo_politicap, T2.tipo_mov, T2.valordevengado, T2.seccion_presupuestal, T1.version
+									/* $sqlegresonom = "SELECT T1.id_egreso, T1.id_orden, T2.indicador_producto, T2.bpin, T2.productoservicio, SUBSTRING_INDEX(T2.fuente, '_', 1), T2.medio_pago, T2.codigo_politicap, T2.tipo_mov, T2.valordevengado, T2.seccion_presupuestal, T1.version
 											FROM tesoegresosnomina AS T1
 											INNER JOIN tesoegresosnomina_det AS T2
 											ON T1.id_egreso = T2.id_egreso
-											WHERE T2.cuentap = '$rowcta[0]' AND T1.vigencia = '$vigusu' AND NOT(T1.estado='N' OR T1.estado='R') AND NOT(T2.tipo='SE' OR T2.tipo='PE' OR T2.tipo='DS' OR T2.tipo='RE' OR T2.tipo='FS') AND T1.fecha BETWEEN '$fechai' AND '$fechaf'";
+											WHERE T2.cuentap = '$rowcta[0]' AND T1.vigencia = '$vigusu' AND NOT(T1.estado='N' OR T1.estado='R') AND NOT(T2.tipo='SE' OR T2.tipo='PE' OR T2.tipo='DS' OR T2.tipo='RE' OR T2.tipo='FS') AND T1.fecha BETWEEN '$fechai' AND '$fechaf'"; */
+									$sqlegresonom = "SELECT T1.id_egreso, T1.id_orden, T2.indicador_producto, T2.bpin, T2.productoservicio, SUBSTRING_INDEX(T2.fuente, '_', 1), T2.medio_pago, T2.codigo_politicap, T2.tipo_mov, T2.valordevengado, T2.seccion_presupuestal, T1.version
+									FROM tesoegresosnomina AS T1
+									INNER JOIN tesoegresosnomina_det AS T2 ON T1.id_egreso = T2.id_egreso
+									LEFT JOIN humnomina_aprobado AS H ON 
+										(T1.version = 0 AND T1.id_orden = H.id_nom)
+										OR 
+										(T1.version != 0 AND T1.id_orden = H.id_aprob)
+									WHERE T2.cuentap = '$rowcta[0]' 
+									AND T1.vigencia = '$vigusu' 
+									AND NOT(T1.estado='N' OR T1.estado='R') 
+									AND NOT(T2.tipo='SE' OR T2.tipo='PE' OR T2.tipo='DS' OR T2.tipo='RE' OR T2.tipo='FS') 
+									AND T1.fecha BETWEEN '$fechai' AND '$fechaf'
+									AND H.fecha BETWEEN '$fechai' AND '$fechaf'";
 									/*}
 										else{
 											$sqlegresonom ="
