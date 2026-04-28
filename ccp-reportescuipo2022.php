@@ -5113,6 +5113,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 										$cx++;
 										$numerocuenta = $rowcta[0];
 										$nombrecuenta = $rowcta[1];
+										$politicapublica = 1;
 										$sectorSgr = '';
 										if ($rowegresonom[10] != '') {
 											$uniejecuaux = $rowegresonom[10];
@@ -5147,6 +5148,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 												$resrDetSectorial = mysqli_query($linkmulti, $sqlrDetSectorial);
 												$rowrDetSectorial = mysqli_fetch_row($resrDetSectorial);
 
+												$politicapublica = busca_politica_publica($rowegresonom[3], $programatico2, $_POST['vigeactual'], $rowegresonom[5]);
 												if ($rowrDetSectorial[0] == '') {
 													$detsectorial = 0;
 												} else {
