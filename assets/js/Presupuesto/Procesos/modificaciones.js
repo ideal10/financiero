@@ -224,7 +224,7 @@ const app = {
                         "acto_plan_id":vue.selectActoPlaneacion,
                         "modificacion":vue.selectModificacion,
                         "finalizar":vue.isFinalizar,
-                        "fecha":vue.strFecha,
+                        "fecha":vue.objActo.fecha,
                         "detalle":vue.arrDetalle,
                         "diferencia_fuente":vue.isFuentes,
                         "diferencia_detalle":vue.totales.diferencia != 0,
