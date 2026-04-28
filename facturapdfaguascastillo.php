@@ -4,6 +4,7 @@
 	require_once ('jpgraph-4.3.5/src/jpgraph_bar.php');//barras
 	require('comun.inc');
 	require ('funciones.inc');
+	require ('funcionesSP.inc.php');
 	ini_set('max_execution_time',99999999);
 	session_start();
 	class MYPDF extends TCPDF {
@@ -110,14 +111,10 @@
 			$idmedidor1 = $rowmedidorid1[0];
 			$idestrato = $rowmedidorid1[1];
 
-			$sqlmedidor1 = "SELECT serial, diametro, marca, fecha_activacion FROM srvmedidores WHERE id = ";
-			$resmedidor1 = mysqli_query($linkbd,$sqlmedidor1);
-			$rowmedidor1 = mysqli_fetch_row($resmedidor1);
-
-			$serialmedidor = $rowmedidor1[0];
-			$diametromedidor = $rowmedidor1[1];
-			$marcamedidor = $rowmedidor1[2];
-			$fechainsmedidor = $rowmedidor1[3];
+			$serialmedidor = "";
+			$diametromedidor = "";
+			$marcamedidor = "";
+			$fechainsmedidor = "";
 			$promedio = 0;
 			$divprom = 0;
 
