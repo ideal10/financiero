@@ -4510,7 +4510,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 										$porcentaje2 = $cx * 100 / $totalcx;
 										$idtemporal++;
 
-										$politicapublica = $politicapublica == 1 ? 'NO APLICA' : $politicapublica;
+										$politicapublica = ($politicapublica == 1 || $politicapublica == 100) ? 'NO APLICA' : $politicapublica;
 
 										if ($_POST['tipoentidad'] == 'RG') {
 
@@ -4707,7 +4707,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 										$tablasinfo = "CXP No: $rowcxp[0] (Mov: $rowcxp[7], RP: $rowcxp[9])";
 										$porcentaje2 = $cx * 100 / $totalcx;
 
-										$politicapublica = $politicapublica == 1 ? 'NO APLICA' : $politicapublica;
+										$politicapublica = ($politicapublica == 1 || $politicapublica == 100) ? 'NO APLICA' : $politicapublica;
 
 										$idtemporal++;
 										if ($_POST['tipoentidad'] == 'RG') {
@@ -4865,7 +4865,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 
 										$idtemporal++;
 
-										$politicapublica = $politicapublica == 1 ? 'NO APLICA' : $politicapublica;
+										$politicapublica = ($politicapublica == 1 || $politicapublica == 100) ? 'NO APLICA' : $politicapublica;
 
 
 										$sqltabla2 = "INSERT INTO " . $_SESSION['tablatemporal'] . " (id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, compromisos, obligaciones, pagos, tipotabla, fuente2, cpc2, programatico2, numrp, codsectorial) VALUES ('$idtemporal', '$numerocuenta', '$nombrecuenta', '$secpresupuestal', '$vigenciagasto', '$programatico', '$varbpin', '$varcpc', '$varfuentes', '$situaciondondos', '$politicapublica', '$terceroschip', '$compromisos', '$obligaciones','$pagos', '$tablasinfo', '$varfuentes2', '$varcpc2', '$programatico2', '$numero_rp', '$detsectorial')";
@@ -5060,7 +5060,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 										$tablasinfo = "Egreso No: $rowegreso[0] (Mov: $rowegreso[8], CXP: $rowegreso[1], RP: $rowegreso[10])";
 										$porcentaje2 = $cx * 100 / $totalcx;
 
-										$politicapublica = $politicapublica == 1 ? 'NO APLICA' : $politicapublica;
+										$politicapublica = ($politicapublica == 1 || $politicapublica == 100) ? 'NO APLICA' : $politicapublica;
 
 										$idtemporal++;
 										if ($_POST['tipoentidad'] == 'RG') {
@@ -5230,7 +5230,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 										$tablasinfo = "Egreso Nomina No: $rowegresonom[0] (Mov: $rowegresonom[8], CXPN: $numero_nomina, RP: $rowrpnom[0])";
 										$porcentaje2 = $cx * 100 / $totalcx;
 
-										$politicapublica = $politicapublica == 1 ? 'NO APLICA' : $politicapublica;
+										$politicapublica = ($politicapublica == 1 || $politicapublica == 100) ? 'NO APLICA' : $politicapublica;
 
 										$idtemporal++;
 										$sqltabla2 = "INSERT INTO " . $_SESSION['tablatemporal'] . " (id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, programatico, bpin, cpc, fuente, situacionfondo, politicapublica, tercerochip, compromisos, obligaciones, pagos, tipotabla, fuente2, cpc2, programatico2, numrp, codsectorial) VALUES ('$idtemporal', '$numerocuenta', '$nombrecuenta', '$secpresupuestal', '$vigenciagasto', '$programatico', '$varbpin', '$varcpc', '$varfuentes', '$situaciondondos', '$politicapublica', '$terceroschip', '$compromisos', '$obligaciones','$pagos', '$tablasinfo', '$varfuentes2', '$varcpc2', '$programatico2', '$numero_rp', '$detsectorial')";
