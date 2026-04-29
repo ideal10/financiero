@@ -3533,6 +3533,12 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 										$vigenciagasto[] = $rowProyectos[5];
 									}
 
+                                    if ($detsectorial == ''){
+										$sectorial[] = busca_sectorial_gasto($rowProyectos[3],$rowProyectos[2],$_POST['vigeactual']);
+									}else{
+										$sectorial[] = $detsectorial;
+									}
+
 									$sqlrDetSectorial = "SELECT cuentasgr FROM ccpetdetallesectorialprogastos WHERE sector = '$sectorProyecto' AND fuente = '$fuente' AND bpim = '$rowProyectos[3]' AND programatico = '$programatico2'";
 									$resrDetSectorial = mysqli_query($linkmulti, $sqlrDetSectorial);
 									$rowrDetSectorial = mysqli_fetch_row($resrDetSectorial);
@@ -3566,11 +3572,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 										$bpin[] = $rowProyectos[3];
 									}
 
-									if ($detsectorial == ''){
-										$sectorial[] = busca_sectorial_gasto($rowProyectos[3],$rowProyectos[2],$_POST['vigeactual']);
-									}else{
-										$sectorial[] = $detsectorial;
-									}
+									
 									
 									$apropiaini[] = round($rowProyectos[0] + $rowProyectos[1]);
 									$apropiadef[] = round($rowProyectos[0] + $rowProyectos[1]);
@@ -3645,6 +3647,11 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 									}
 
 									/* $sector[] = substr($rowAdicion[3],0, 2); */
+                                    if ($detsectorial == ''){
+										$sectorial[] = busca_sectorial_gasto($rowAdicion[4],$rowAdicion[3],$_POST['vigeactual']);
+									}else{
+										$sectorial[] = $detsectorial;
+									}
 
 									$sqlrDetSectorial = "SELECT cuentasgr FROM ccpetdetallesectorialprogastos WHERE sector = '$sectorProyecto' AND fuente = '$fuente' AND bpim = '$rowAdicion[4]' AND programatico = '$programatico2'";
 									$resrDetSectorial = mysqli_query($linkmulti, $sqlrDetSectorial);
@@ -3677,11 +3684,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 									} else {
 										$bpin[] = $rowAdicion[4];
 									}
-									if ($detsectorial == ''){
-										$sectorial[] = busca_sectorial_gasto($rowAdicion[4],$rowAdicion[3],$_POST['vigeactual']);
-									}else{
-										$sectorial[] = $detsectorial;
-									}
+									
 									$apropiaini[] = 0;
 									$apropiadef[] = round($rowAdicion[0]);
 									$registroinfo[] = "Adiciones por Proyecto No: " . $rowAdicion[1];
@@ -3754,6 +3757,11 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 									}
 
 									/* $sector[] = substr($rowAdicion[3],0, 2); */
+                                    if ($detsectorial == ''){
+										$sectorial[] = busca_sectorial_gasto($rowAdicion[4],$rowAdicion[3],$_POST['vigeactual']);
+									}else{
+										$sectorial[] = $detsectorial;
+									}
 
 									$sqlrDetSectorial = "SELECT cuentasgr FROM ccpetdetallesectorialprogastos WHERE sector = '$sectorProyecto' AND fuente = '$fuente' AND bpim = '$rowAdicion[4]' AND programatico = '$programatico2'";
 									$resrDetSectorial = mysqli_query($linkmulti, $sqlrDetSectorial);
@@ -3786,11 +3794,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 									} else {
 										$bpin[] = $rowAdicion[4];
 									}
-									if ($detsectorial == ''){
-										$sectorial[] = busca_sectorial_gasto($rowAdicion[4],$rowAdicion[3],$_POST['vigeactual']);
-									}else{
-										$sectorial[] = $detsectorial;
-									}
+									
 									$apropiaini[] = 0;
 									$apropiadef[] = -1 * round($rowAdicion[0]);
 									$registroinfo[] = "reducciones por Proyecto No: " . $rowAdicion[1];
@@ -3868,6 +3872,12 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 
 									/* $sector[] = 0; */
 
+                                    if ($detsectorial == ''){
+										$sectorial[] = busca_sectorial_gasto($rowCredito[4],$rowCredito[5],$_POST['vigeactual']);
+									}else{
+										$sectorial[] = $detsectorial;
+									}
+
 									$sqlrDetSectorial = "SELECT cuentasgr FROM ccpetdetallesectorialprogastos WHERE sector = '$sectorProyecto' AND fuente = '$fuente' AND bpim = '$rowCredito[4]' AND programatico = '$programatico2'";
 									$resrDetSectorial = mysqli_query($linkmulti, $sqlrDetSectorial);
 									$rowrDetSectorial = mysqli_fetch_row($resrDetSectorial);
@@ -3897,11 +3907,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 
 									$bpin[] = $rowCredito[4];
 
-									if ($detsectorial == ''){
-										$sectorial[] = busca_sectorial_gasto($rowCredito[4],$rowCredito[5],$_POST['vigeactual']);
-									}else{
-										$sectorial[] = $detsectorial;
-									}
+									
 
 									$apropiaini[] = 0;
 									$apropiadef[] = round($rowCredito[0]);
@@ -3988,6 +3994,12 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 										$detsectorial = $rowrDetSectorial[0];
 									}
 
+                                    if ($detsectorial == ''){
+										$sectorial[] = busca_sectorial_gasto($rowCredito[4],$rowCredito[5],$_POST['vigeactual']);
+									}else{
+										$sectorial[] = $detsectorial;
+									}
+
 									if ($detsectorial == '' || $detsectorial == '0') {
 										$sqlrPro = "SELECT id FROM ccpproyectospresupuesto WHERE codigo = '$rowCredito[4]' AND vigencia = '$vigusu'";
 										$resrPro = mysqli_query($linkmulti, $sqlrPro);
@@ -4006,11 +4018,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 									}
 									$bpin[] = $rowCredito[4];
 
-									if ($detsectorial == ''){
-										$sectorial[] = busca_sectorial_gasto($rowCredito[4],$rowCredito[5],$_POST['vigeactual']);
-									}else{
-										$sectorial[] = $detsectorial;
-									}
+									
 
 									$apropiaini[] = 0;
 									$apropiadef[] = -1 * round($rowCredito[0]);
