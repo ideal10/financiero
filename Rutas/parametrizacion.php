@@ -90,6 +90,10 @@
     $router->setRoute("parametrizacion/presupuesto/formatos-fut/fuentes/crear/", "Parametrizacion/Presupuesto/FormatosFut/crearFuente");
     $router->setRoute("parametrizacion/presupuesto/formatos-fut/fuentes/ver/", "Parametrizacion/Presupuesto/FormatosFut/verFuente");
     $router->setRoute("parametrizacion/presupuesto/formatos-fut/fuentes/buscar/", "Parametrizacion/Presupuesto/FormatosFut/buscarFuente");
+
+    $router->setRoute("parametrizacion/presupuesto/formatos-fut/formatos/crear/", "Parametrizacion/Presupuesto/FormatosFut/crearFormato");
+    $router->setRoute("parametrizacion/presupuesto/formatos-fut/formatos/ver/", "Parametrizacion/Presupuesto/FormatosFut/verFormato");
+    $router->setRoute("parametrizacion/presupuesto/formatos-fut/formatos/buscar/", "Parametrizacion/Presupuesto/FormatosFut/buscarFormato");
     
     $router->setRoute("parametrizacion/presupuesto/parametros/menu/", "Parametrizacion/Presupuesto/Parametros/menu");
     $router->setRoute("parametrizacion/presupuesto/parametros/rubro/", "Parametrizacion/Presupuesto/Parametros/rubro");

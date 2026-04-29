@@ -139,5 +139,10 @@
             $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
             return $arrResponse;
         }
+
+        public function selectFuentes(){
+            $sql = "SELECT * FROM ptto_fuentes_fut";
+            return $this->select_all($sql);
+        }
     }
 ?>

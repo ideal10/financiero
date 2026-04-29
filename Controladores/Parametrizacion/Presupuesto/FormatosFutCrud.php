@@ -134,5 +134,13 @@
             die();
         }
 
+        public function getDatosIniciales(){
+            if(true){
+                $request  = $this->model->selectFuentes();
+                echo json_encode($request,JSON_UNESCAPED_UNICODE);
+            }
+            die();
+        }
+
     }
 ?>
