@@ -302,11 +302,11 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 			$nombre = $row[0];
 			return $nombre;
 		}
-		function busca_sectorial($bpin, $programatico, $vigencia){
+		function busca_sectorial_gasto($bpin, $programatico, $vigencia){
 			$linkbd = conectar_v7();
 			$linkbd->set_charset("utf8");
 			//$programatico = substr($programatico, 0, 4);
-			$sql = "SELECT p.detalle_sectorial FROM ccpproyectospresupuesto_presupuesto p INNER JOIN ccpproyectospresupuesto c ON p.codproyecto = c.id WHERE c.codigo = '$bpin' AND c.vigencia = $vigencia AND p.indicador_producto like '$programatico%' LIMIT 1";
+			$sql = "SELECT p.sectorial_gasto FROM ccpproyectospresupuesto_presupuesto p INNER JOIN ccpproyectospresupuesto c ON p.codproyecto = c.id WHERE c.codigo = '$bpin' AND c.vigencia = $vigencia AND p.indicador_producto like '$programatico%' AND p.sectorial_gasto <> '0' LIMIT 1";
 			$res = mysqli_query($linkbd, $sql);
 			$row = mysqli_fetch_row($res);
 			if($row === null || !isset($row[0]) || $row[0] === null || trim($row[0]) === ''){
@@ -314,6 +314,19 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 			}
 			$sectorialaux = $row[0];
 			return $sectorialaux;
+		}
+		function busca_detalle_sectorial($bpin, $programatico, $vigencia, $fuente) {
+			$linkbd = conectar_v7();
+			$linkbd->set_charset("utf8");
+			//$programatico = substr($programatico, 0, 7);
+			$sql = "SELECT p.detalle_sectorial FROM ccpproyectospresupuesto_presupuesto p INNER JOIN ccpproyectospresupuesto c ON p.codproyecto = c.id WHERE c.codigo = '$bpin' AND c.vigencia = $vigencia AND p.indicador_producto like '$programatico%' AND id_fuente = '$fuente'  LIMIT 1";
+			$res = mysqli_query($linkbd, $sql);
+			$row = mysqli_fetch_row($res);
+			if($row === null || !isset($row[0]) || $row[0] === null || trim($row[0]) === ''){
+				return '1';
+			}
+			$detalleSectorial = $row[0];
+			return $detalleSectorial;
 		}
 		function busca_politica_publica($bpin, $programatico, $vigencia, $fuente){
 			$linkbd = conectar_v7();
@@ -3554,11 +3567,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 									}
 
 									if ($detsectorial == ''){
-										if ($rowProyectos[3] == '' && $codm1 == ''){
-											$sectorial[] = busca_sectorial($rowProyectos[3],$codm1,$_POST['vigeactual']);
-										} else {
-											$sectorial[] = 0;
-										}
+										$sectorial[] = busca_sectorial_gasto($rowProyectos[3],$rowProyectos[2],$_POST['vigeactual']);
 									}else{
 										$sectorial[] = $detsectorial;
 									}
@@ -3669,11 +3678,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 										$bpin[] = $rowAdicion[4];
 									}
 									if ($detsectorial == ''){
-										if ($rowAdicion[4] == '' && $codm1 == ''){
-											$sectorial[] = busca_sectorial($rowAdicion[4],$codm1,$_POST['vigeactual']);
-										} else {
-											$sectorial[] = 0;
-										}
+										$sectorial[] = busca_sectorial_gasto($rowAdicion[4],$rowAdicion[3],$_POST['vigeactual']);
 									}else{
 										$sectorial[] = $detsectorial;
 									}
@@ -3782,11 +3787,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 										$bpin[] = $rowAdicion[4];
 									}
 									if ($detsectorial == ''){
-										if ($rowAdicion[4] == '' && $codm1 == ''){
-											$sectorial[] = busca_sectorial($rowAdicion[4],$codm1,$_POST['vigeactual']);
-										} else {
-											$sectorial[] = 0;
-										}
+										$sectorial[] = busca_sectorial_gasto($rowAdicion[4],$rowAdicion[3],$_POST['vigeactual']);
 									}else{
 										$sectorial[] = $detsectorial;
 									}
@@ -3897,11 +3898,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 									$bpin[] = $rowCredito[4];
 
 									if ($detsectorial == ''){
-										if ($rowCredito[4] == '' && $codm1 == ''){
-											$sectorial[] = busca_sectorial($rowCredito[4],$codm1,$_POST['vigeactual']);
-										} else {
-											$sectorial[] = 0;
-										}
+										$sectorial[] = busca_sectorial_gasto($rowCredito[4],$rowCredito[5],$_POST['vigeactual']);
 									}else{
 										$sectorial[] = $detsectorial;
 									}
@@ -4010,11 +4007,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 									$bpin[] = $rowCredito[4];
 
 									if ($detsectorial == ''){
-										if ($rowCredito[4] == '' && $codm1 == ''){
-											$sectorial[] = busca_sectorial($rowCredito[4],$codm1,$_POST['vigeactual']);
-										} else {
-											$sectorial[] = 0;
-										}
+										$sectorial[] = busca_sectorial_gasto($rowCredito[4],$rowCredito[5],$_POST['vigeactual']);
 									}else{
 										$sectorial[] = $detsectorial;
 									}
@@ -4549,6 +4542,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 											$politicapublica = $rowr[0] == '' ? 1 : $rowr[0]; */
 
 											$politicapublica = busca_politica_publica($rowrp[6], $rowrp[7], $_POST['vigeactual'], $rowrp[2]);
+											$detsectorial = busca_detalle_sectorial($rowrp[6], $rowrp[7], $_POST['vigeactual'], $rowrp[2]);
 
 											if ($detsectorial == 0) {
 												$detsectorial = ($rowr[1] !== '' && $rowr[1] !== null && $rowr[1] !== 0) ? $rowr[1] : $detsectorial;
@@ -4749,6 +4743,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 											$politicapublica = $rowr[0] == '' ? 1 : $rowr[0]; */
 
 											$politicapublica = busca_politica_publica($rowcxp[2], $rowcxp[1], $_POST['vigeactual'], $rowcxp[4]);
+											$detsectorial = busca_detalle_sectorial($rowrp[6], $rowrp[7], $_POST['vigeactual'], $rowrp[2]);
 
 											if ($detsectorial == 0) {
 												$detsectorial = ($rowr[1] !== '' && $rowr[1] !== null && $rowr[1] !== 0) ? $rowr[1] : $detsectorial;
@@ -4865,6 +4860,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 													$detsectorial = $rowrDetSectorial[0];
 												}
 												$politicapublica = busca_politica_publica($rowcxpnom[2], $programatico2, $_POST['vigeactual'], $rowcxpnom[4]);
+												$detsectorial = busca_detalle_sectorial($rowrp[6], $rowrp[7], $_POST['vigeactual'], $rowrp[2]);
 											}
 											if ($auxprogramatico != '') {
 												$programatico = $auxprogramatico;
@@ -5102,6 +5098,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 											$politicapublica = $rowr[0] == '' ? 1 : $rowr[0]; */
 
 											$politicapublica = busca_politica_publica($rowegreso[3], $rowegreso[2], $_POST['vigeactual'], $rowegreso[5]);
+											$detsectorial = busca_detalle_sectorial($rowrp[6], $rowrp[7], $_POST['vigeactual'], $rowrp[2]);
 
 											if ($detsectorial == 0) {
 												$detsectorial = ($rowr[1] !== '' && $rowr[1] !== null && $rowr[1] !== 0) ? $rowr[1] : $detsectorial;
@@ -5226,6 +5223,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 												$rowrDetSectorial = mysqli_fetch_row($resrDetSectorial);
 
 												$politicapublica = busca_politica_publica($rowegresonom[3], $programatico2, $_POST['vigeactual'], $rowegresonom[5]);
+												$detsectorial = busca_detalle_sectorial($rowrp[6], $rowrp[7], $_POST['vigeactual'], $rowrp[2]);
 												if ($rowrDetSectorial[0] == '') {
 													$detsectorial = 0;
 												} else {
