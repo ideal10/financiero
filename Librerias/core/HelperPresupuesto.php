@@ -206,15 +206,26 @@ function getParametrosCuipoByTipo($tipo) {
     return $row;
 }
 
-function getSectorialGastos() {
+function getDetalleSectorial(string $sector = "") {
     $con = new Mysql();
+    $sql = "SELECT codigo, concepto as nombre FROM ppto_codigos_sectoriales WHERE sector = '$sector' || codigo = '0'";
+    $row = $con->select_all($sql);
+    return $row;
+}
 
+function getSectorialGastos(bool $salud) {
+    $con = new Mysql();
+    $filtro = "";
+    if ($salud == "0") {
+        $filtro = "WHERE codigo = '0' ";
+    }
     $sql = "
         SELECT
             codigo,
             concepto AS nombre
         FROM
             cuipo_sec_prog_gastos 
+        $filtro
         ORDER BY
             CAST(codigo AS UNSIGNED) ASC
     ";

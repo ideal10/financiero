@@ -37,7 +37,8 @@ const app = ({
             arrPoliticasPublicas: [],
             detalleSectorial: '0',
             arrDetallesSectorial: [],
-
+            sectorialGasto: '0',
+            arrGastoSectorial: [],
             arrItem: [],
         }
     },
@@ -130,8 +131,34 @@ const app = ({
         showAtributos: async function(item) {
             this.informacionRubro = item.rubro;
             this.arrItem = item;
+            const codigoSector = item.sector;
+            await this.getSectoriales(codigoSector);
             await this.getValorPresupuesto();
             this.isModalAtributos = true;
+        },
+
+        async getSectoriales(codigoSector) {
+            let filtroDetalleSectorial = "";
+            let filtroGastoSectorial = "";
+
+            if (codigoSector == 19) {
+                filtroDetalleSectorial = "SALUD";
+                filtroGastoSectorial = true;
+            } else if (codigoSector == 22) {
+                filtroDetalleSectorial = "EDUCACION";
+                filtroGastoSectorial = false;
+            } else {
+                filtroDetalleSectorial = "NO APLICA";
+                filtroGastoSectorial = false;
+            }
+
+            let formData = new FormData();
+            formData.append("filtroDetalleSectorial", filtroDetalleSectorial);
+            formData.append("filtroGastoSectorial", filtroGastoSectorial == true ? 1 : 0);
+            const response = await fetch(base_url+"/Presupuesto/Procesos/InversionInicial/getSectores",{method:"POST",body:formData});
+            const objData = await response.json();
+            this.arrDetallesSectorial = objData.detalle_sectorial;
+            this.arrGastoSectorial = objData.sectorial_gasto;
         },
 
         getValorPresupuesto: async function() {
@@ -173,6 +200,7 @@ const app = ({
             formData.append("politica_publica", this.codigoPoliticaPublica);
             formData.append("vigencia_gasto", this.codigoVigenciaGasto);
             formData.append("detalle_sectorial", this.detalleSectorial);
+            formData.append("sectorial_gasto", this.sectorialGasto);
             this.isLoading = true;
             const response = await fetch(base_url+"/Presupuesto/Procesos/InversionInicial/saveAtributos",{method:"POST",body:formData});
             const objData = await response.json();
