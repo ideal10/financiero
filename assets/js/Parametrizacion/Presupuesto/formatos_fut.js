@@ -14,7 +14,9 @@ const app = {
             isLoading:false,
 
             //Modales
-            isModalFuente:false,
+            isModalCuentasGastosCcpet:false,
+            isModalCuentasIngresosCcpet:false,
+            isModalGenerico:false,
 
             //Paginación
             intPagina:1,
@@ -30,6 +32,9 @@ const app = {
             strBuscar:"",
 
             //Variables
+            selectTipoCuenta:"",
+            objCuenta:{nombre:"",codigo:""},
+            objCodigo:{nombre:"",codigo:""},
             strCodigo:"",
             strNombre:"",
             isFuente:false,
@@ -159,22 +164,36 @@ const app = {
         },
 
         add:function(){
-            if(this.objFuente.codigo == ""){
-                Swal.fire("Atención!","Debe seleccionar la fuente","warning");
+            if(this.selectTipoCuenta == ""){
+                Swal.fire("Atención!","Debe seleccionar el tipo de cuenta","warning");
                 return false;
             }
 
-            const detalle = this.arrDetalle;
-            const codigo = this.objFuente.codigo;
-            const valid = detalle.filter(function(e){return e.codigo == codigo})
-
-            if(valid.length > 0){
-                Swal.fire("Atención!","Esta fuente ya fue agregada","warning");
+            if(this.objCuenta.codigo ==""){
+                Swal.fire("Atención!","Debe seleccionar la cuenta","warning");
                 return false;
             }
 
-            this.arrDetalle.push(JSON.parse(JSON.stringify(this.objFuente)));
-            this.objFuente={nombre:"",codigo:""}
+
+            const dependencia = this.selectDependencia;
+            const vigencia = this.selectVigenciaGasto;
+
+            const obj = {
+                "nombre":this.objCuenta.nombre,
+                "codigo":this.objCuenta.codigo,
+            }
+
+            let flag = this.arrDetalle.filter(function(e){
+                return e.codigo == obj.codigo 
+            }).length > 0;
+
+            if(flag){
+                Swal.fire("Atención!","Esta cuenta ya fue agregado, intente con otro.","warning");
+                return false;
+            }
+
+            this.arrDetalle.unshift(JSON.parse(JSON.stringify(obj)));
+            this.objCuenta={nombre:"",codigo:""};
         },
 
         del:function(index){
@@ -186,9 +205,15 @@ const app = {
         },
 
         selectItem:function(data,type=""){
-            if(type =="fuente"){
-                this.objFuente = data;
-                this.isModalFuente = false;
+            if(type =="cuentas_gastos_ccpet"){
+                this.objCuenta = data;
+                this.isModalCuentasGastosCcpet = false;
+            }else if(type =="cuentas_ingresos_ccpet"){
+                this.objCuenta = data;
+                this.isModalCuentasIngresosCcpet = false;
+            }else if(type =="generico"){
+                this.objCodigo = data;
+                this.isModalGenerico = false;
             }
         },
         

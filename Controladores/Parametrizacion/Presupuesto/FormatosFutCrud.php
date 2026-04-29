@@ -121,8 +121,16 @@
 
                 if($strTipo=="fuentes"){
                     $request = HelperPaginacion::fuentes($intPaginas,$intPaginaNow,$strBuscar);
-                }else if($strTipo=="funcionamiento"){
-                    
+                }if($strTipo=="cuentas_gastos_ccpet"){
+                    $request = HelperPaginacion::cuentasGastosCCPET($intPaginas,$intPaginaNow,$strBuscar);
+                }else if($strTipo=="cuentas_ingresos_ccpet"){
+                    $request = HelperPaginacion::cuentasIngresosCCPET($intPaginas,$intPaginaNow,$strBuscar);
+                }else if($strTipo=="generico"){
+                    $request = $this->model->selectDatos([
+                        "buscar"=>strClean($_POST['buscar']),
+                        "pagina"=>intval($_POST['pagina']),
+                        "paginas"=>intval($_POST['paginas']),
+                    ],"codigos");
                 }else{
                     $request = $this->model->selectDatos([
                         "buscar"=>strClean($_POST['buscar']),

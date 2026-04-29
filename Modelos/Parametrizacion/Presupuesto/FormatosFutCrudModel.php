@@ -109,7 +109,7 @@
             if($crud=="codigos"){
                 $sql = "SELECT * FROM ptto_codigos_fut 
                 WHERE codigo LIKE '$strBuscar%'  OR nombre LIKE '$strBuscar%' 
-                ORDER BY id DESC $limit";
+                ORDER BY codigo DESC $limit";
 
                 $sqlTotal = "SELECT count(*) as total 
                 FROM ptto_codigos_fut 

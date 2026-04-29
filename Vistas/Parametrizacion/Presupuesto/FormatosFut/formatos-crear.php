@@ -1,6 +1,8 @@
 <?php 
     headerAdmin($data); 
-    getModal("modalFuentes");
+    getModal("modalCuentasGastosCcpet");
+    getModal("modalCuentasIngresosCcpet");
+    getModal("modalGenerico");
 ?>
 <p class="mb-1 ms-1">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios.</p>
 <div class="d-flex">
@@ -16,22 +18,39 @@
     </div>
 </div>
 <div class="d-flex">
-    <div class="form-control">
-        <multiselect tag="FuentesFut"  title="Fuentes FUT"  format="-" :values="['id']"  :showup="['codigo','nombre']" 
-            :options="arrFuentes"  v-model="selectFuentes" search="true">
-            <template v-slot="{options}">
-                <multiselect-option v-for="(data,index) in options"  :key="index"  :checked="data.is_checked" :tag="'FuentesFut'+index" :data="data">
-                    {{data.codigo+'-'+data.nombre}}
-                </multiselect-option>
-            </template>
-        </multiselect>
+    <div class="w-50">
+        <div class="form-control">
+            <multiselect tag="FuentesFut"  title="Fuentes FUT"  format="-" :values="['id']"  :showup="['codigo','nombre']" 
+                :options="arrFuentes"  v-model="selectFuentes" search="true">
+                <template v-slot="{options}">
+                    <multiselect-option v-for="(data,index) in options"  :key="index"  :checked="data.is_checked" :tag="'FuentesFut'+index" :data="data">
+                        {{data.codigo+'-'+data.nombre}}
+                    </multiselect-option>
+                </template>
+            </multiselect>
+        </div>
     </div>
-    <div class="form-control">
-        <label class="form-label" for="">Rubro:</label>
-        <div class="d-flex">
-            <input type="text"  class="w-25 colordobleclik w-25 cursor-pointer" :value="objFuente.codigo" readonly @dblclick="isModalFuente = true;getSearch(1,'fuentes')">
-            <input type="text" :value="objFuente.nombre" disabled>
-            <app-button color="primary" @click="add()">Agregar</app-button>
+    <div class="d-flex w-50">
+        <div class="form-control">
+            <label class="form-label" for="">Código FUT:</label>
+            <div class="d-flex">
+                <input type="text"  class="colordobleclik cursor-pointer" :value="objCodigo.codigo" readonly @dblclick="isModalGenerico = true;getSearch(1,'generico')">
+            </div>
+        </div>
+        <div class="form-control">
+            <label class="form-label">Tipo de cuenta <span class="text-danger fw-bolder">*</span>:</label>
+            <select v-model="selectTipoCuenta">
+                <option value="I">Ingresos</option>
+                <option value="F">Funcionamiento</option>
+            </select>
+        </div>
+        <div class="form-control">
+            <label class="form-label" for="">Cuenta presupuestal:</label>
+            <div class="d-flex">
+                <input type="text"  class="colordobleclik cursor-pointer" v-if="selectTipoCuenta == 'F'" :value="objCuenta.codigo" readonly @dblclick="isModalCuentasGastosCcpet = true;;getSearch(1,'cuentas_gastos_ccpet')">
+                <input type="text"  class="colordobleclik cursor-pointer" v-if="selectTipoCuenta == 'I'" :value="objCuenta.codigo" readonly @dblclick="isModalCuentasIngresosCcpet = true;;getSearch(1,'cuentas_ingresos_ccpet')">
+                <app-button color="primary" @click="add()">Agregar</app-button>
+            </div>
         </div>
     </div>
 </div>
