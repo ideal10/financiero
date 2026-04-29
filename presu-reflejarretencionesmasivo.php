@@ -281,7 +281,15 @@ date_default_timezone_set("America/Bogota");
 				$sqlrRetencion = "SELECT TB1.*, TB2.codigo FROM tesoordenpago_retenciones AS TB1, tesoretenciones AS TB2 WHERE TB1.id_orden='" . $_POST['recaudocc1'][$n] . "' AND TB1.id_retencion = TB2.id AND (TB2.terceros = '' OR TB2.terceros = 0)";
 				$resRetencion = mysqli_query($linkbd, $sqlrRetencion);
 				while ($rowRetencion = mysqli_fetch_row($resRetencion)) {
-					$sqlr = "SELECT * FROM tesoretenciones_det,tesoretenciones_det_presu WHERE tesoretenciones_det.codigo=tesoretenciones_det_presu.codigo AND tesoretenciones_det.codigo='" . $rowRetencion[8] . "'";
+					$sqlr = "SELECT DISTINCT tr.*, 
+                tp.cod_presu,
+                tp.cuentapres,
+                tp.cuenta_clasificadora,
+                tp.fuente,
+                tp.seccion
+                FROM tesoretenciones_det  tr
+                INNER JOIN tesoretenciones_det_presu tp ON tr.codigo = tp.codigo AND tp.cod_presu = tr.cod_presu
+                WHERE tr.codigo ='" . $rowRetencion[8] . "'";
 					$resdes = mysqli_query($linkbd, $sqlr);
 					$valordes = 0;
 					while ($rowdes = mysqli_fetch_assoc($resdes)) {
