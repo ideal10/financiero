@@ -514,7 +514,7 @@ date_default_timezone_set("America/Bogota");
 
 							$sqlr = "DELETE FROM pptorecibocajappto WHERE idrecibo = '$numrecibo'";
 							mysqli_query($linkbd_v7, $sqlr);
-                            $sqlr = "SELECT * FROM tesoingresos_ica_presupuesto WHERE codigo='$tipoingreso' AND vigencia=(SELECT MAX(vigencia) FROM tesoingresos_predial_det WHERE codigo = '$tipoingreso') ORDER BY concepto ASC";
+                            $sqlr = "SELECT * FROM tesoingresos_ica_presupuesto WHERE codigo='$tipoingreso' AND vigencia=(SELECT MAX(vigencia) FROM tesoingresos_ica_presupuesto WHERE codigo = '$tipoingreso') ORDER BY concepto ASC";
                             $res2 = mysqli_query($linkbd_v7, $sqlr2);
                             $count = mysqli_num_rows($res2);
                             if($count > 0){
