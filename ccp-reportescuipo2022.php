@@ -2799,14 +2799,20 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 							} else {
 								$fechacott = $varnorma4[$xx];
 							}
-
-							$sqlParametrosIngresos = "SELECT * FROM param_rubro_ingreso 
+															
+							$sqlParametrosIngresos = "SELECT detalle_sectorial,
+							destinacion_especifica as aplica_destinacion,
+							tiponorma as norma_tipo,
+							fechanorma as norma_fecha,
+							numeronorma as norma_numero
+							FROM ccpet_destinoespecifico 
 							WHERE cuenta = '$numerocuenta[$xx]' AND fuente = '$varfuentes[$xx]'";
 
 							$parametrosIngresos = mysqli_query($linkmulti, $sqlParametrosIngresos)->fetch_assoc();
 							if(!empty($parametrosIngresos)){
 								$detsectorial[$xx] = $parametrosIngresos['detalle_sectorial'] != "" ? $parametrosIngresos['detalle_sectorial'] :"";
 								$varnorma1[$xx] = $parametrosIngresos['aplica_destinacion'] != "" ? $parametrosIngresos['aplica_destinacion'] :""; 
+								$varnorma1[$xx] = $parametrosIngresos['aplica_destinacion'] == "S" ? "SI" : "NO";
 								$varnorma2[$xx] = $parametrosIngresos['norma_tipo'] != "" ? $parametrosIngresos['norma_tipo'] :""; 
 								$varnorma3[$xx] = $parametrosIngresos['norma_numero'] != "" ? $parametrosIngresos['norma_numero'] :"";
 								$fechacott = $parametrosIngresos['norma_fecha'] != "" ? $parametrosIngresos['norma_fecha'] :"";
