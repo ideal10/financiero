@@ -15,15 +15,25 @@
         <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.nombre" :key="index">{{data}}</li></ul>
     </div>
 </div>
-<div class="form-control">
-    <multiselect tag="FuentesFut"  title="Fuentes FUT"  format="-" :values="['id']"  :showup="['codigo','nombre']" 
-        :options="arrFuentes"  v-model="selectFuentes" search="true">
-        <template v-slot="{options}">
-            <multiselect-option v-for="(data,index) in options"  :key="index"  :checked="data.is_checked" :tag="'FuentesFut'+index" :data="data">
-                {{data.codigo+'-'+data.nombre}}
-            </multiselect-option>
-        </template>
-    </multiselect>
+<div class="d-flex">
+    <div class="form-control">
+        <multiselect tag="FuentesFut"  title="Fuentes FUT"  format="-" :values="['id']"  :showup="['codigo','nombre']" 
+            :options="arrFuentes"  v-model="selectFuentes" search="true">
+            <template v-slot="{options}">
+                <multiselect-option v-for="(data,index) in options"  :key="index"  :checked="data.is_checked" :tag="'FuentesFut'+index" :data="data">
+                    {{data.codigo+'-'+data.nombre}}
+                </multiselect-option>
+            </template>
+        </multiselect>
+    </div>
+    <div class="form-control">
+        <label class="form-label" for="">Rubro:</label>
+        <div class="d-flex">
+            <input type="text"  class="w-25 colordobleclik w-25 cursor-pointer" :value="objFuente.codigo" readonly @dblclick="isModalFuente = true;getSearch(1,'fuentes')">
+            <input type="text" :value="objFuente.nombre" disabled>
+            <app-button color="primary" @click="add()">Agregar</app-button>
+        </div>
+    </div>
 </div>
 
 <h2 class="titulos mb-0">Rubros relacionados</h2>

@@ -121,6 +121,8 @@
 
                 if($strTipo=="fuentes"){
                     $request = HelperPaginacion::fuentes($intPaginas,$intPaginaNow,$strBuscar);
+                }else if($strTipo=="funcionamiento"){
+                    
                 }else{
                     $request = $this->model->selectDatos([
                         "buscar"=>strClean($_POST['buscar']),

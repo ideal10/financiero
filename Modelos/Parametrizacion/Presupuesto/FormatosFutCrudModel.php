@@ -144,5 +144,88 @@
             $sql = "SELECT * FROM ptto_fuentes_fut";
             return $this->select_all($sql);
         }
+
+        public function selectProyectos($data){
+            $strBuscar = $data['buscar'];
+            $intPagina = $data['pagina'];
+            $intPaginas = $data['paginas'];
+
+            $limit ="";
+            $intInicio = ($intPagina-1)*$intPaginas;
+            $intBpin = $intBpin != "" ? " AND cab.id = $intBpin" : "";
+
+            if($intPaginas != 0){
+                $limit = " LIMIT $intInicio,$intPaginas";
+            }
+
+            $con = new Mysql();
+            $sql = "SELECT 
+            cab.id,
+            cab.bpin,
+            cab.sector,
+            cab.objeto,
+            cab.programa,
+            cab.subprograma,  
+            sec.nombre as nombre_seccion,
+            dep.nombre as nombre_dependencia,
+            pdt.nombre_pdt as nombre_plan,
+            pro.nombre as nombre_programa,
+            pro.nombre_subprograma,
+            se.nombre as nombre_sector,
+            cab.estado,
+            cab.pdt_id as plan,
+            cab.estado_proyecto,
+            cab.dependencia,
+            cab.inscrito,
+            DATE_FORMAT(cab.fecha_registro,'%d/%m/%Y') as fecha_registro,
+            DATE_FORMAT(cab.fecha_registro,'%Y') as vigencia,
+            DATE_FORMAT(cab.fecha_actualizacion,'%d/%m/%Y') as fecha_actualizacion,
+            CONCAT(pg.vigencia_inicial, ' - ', pg.vigencia_final) AS periodo,
+            pg.vigencia_inicial,
+            ar.nombrearea as responsable
+            FROM plan_banco_proyectos cab 
+            INNER JOIN plan_pdt pdt ON cab.pdt_id = pdt.id
+            INNER JOIN para_periodos_gobierno AS pg ON pdt.periodo_gobierno_id = pg.id 
+            WHERE cab.sector LIKE '$strBuscar%' OR cab.programa LIKE '$strBuscar%' OR cab.bpin LIKE '$strBuscar%' AND cab.inscrito = 1
+            GROUP BY cab.bpin,cab.seccion,cab.dependencia,cab.sector,cab.programa
+            ORDER BY cab.id DESC $limit";
+
+            $sqlTotal = "SELECT count(*) as total
+            FROM plan_banco_proyectos cab 
+            INNER JOIN plan_pdt pdt ON cab.pdt_id = pdt.id
+            INNER JOIN para_periodos_gobierno AS pg ON pdt.periodo_gobierno_id = pg.id 
+            INNER JOIN ccpetprogramas pro ON cab.programa = pro.codigo
+            INNER JOIN ccpetsectores se ON cab.sector = se.codigo
+            LEFT JOIN pptouniejecu sec ON sec.id_cc = cab.seccion
+            LEFT JOIN pptoseccion_presupuestal dep ON dep.id_seccion_presupuestal = cab.dependencia AND YEAR(cab.fecha_registro) = dep.vigencia
+            WHERE cab.sector LIKE '$strSector%' AND cab.programa LIKE '$strPrograma%' 
+            AND cab.bpin LIKE '$strBpin%' AND cab.inscrito = 1 $intBpin
+            GROUP BY cab.bpin,cab.seccion,cab.dependencia,cab.sector,cab.programa";
+
+            $request = $con->select_all($sql);
+
+            foreach ($request as &$det) {
+                $sql="SELECT sum(valor) as valor FROM plan_banco_proyectos_det WHERE banco_proyecto_id = $det[id]";
+                $totalProgramado = $con->select($sql)['valor']; 
+                $det['total_programado'] = $totalProgramado;
+            }
+
+            $totalRecords = $con->select($sqlTotal)['total'];
+            $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
+            $totalPages = $totalPages == 0 ? 1 : $totalPages;
+            
+            $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));
+            if ($startPage + CANT_BTNS - 1 > $totalPages) {
+                $startPage = max(1, $totalPages - CANT_BTNS + 1);
+            }
+            $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
+            $arrResponse = array(
+                "data"=>$request,
+                "start_page"=>$startPage,
+                "limit_page"=>$limitPages,
+                "total_pages"=>$totalPages,
+            );
+            return $arrResponse;
+        }
     }
 ?>
