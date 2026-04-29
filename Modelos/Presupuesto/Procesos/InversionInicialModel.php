@@ -257,7 +257,9 @@ class InversionInicialModel extends Mysql {
             SELECT
                 $campoBusqueda AS valor_presupuesto,
                 det.politicas_publicas,
-                det.vigencia_gasto
+                det.vigencia_gasto,
+                det.detalle_sectorial,
+                det.sectorial_gasto
             FROM
                 ccpproyectospresupuesto AS cab
             INNER JOIN 

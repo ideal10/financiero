@@ -178,12 +178,15 @@ const app = ({
                 this.valorPresupuestoFormat = formatNumber(objData.data_presupuesto.valor_presupuesto);
                 this.codigoVigenciaGasto = objData.data_presupuesto.vigencia_gasto;
                 this.codigoPoliticaPublica = objData.data_presupuesto.politicas_publicas;
+                this.detalleSectorial = objData.data_presupuesto.detalle_sectorial;
+                this.sectorialGasto = objData.data_presupuesto.sectorial_gasto;
             } else {
                 this.valorPresupuesto = this.arrItem['valor_fuente'];
                 this.valorPresupuestoFormat = formatNumber(this.arrItem['valor_fuente']);
                 this.codigoVigenciaGasto = "1";
                 this.codigoPoliticaPublica = '1';
                 this.detalleSectorial = '0';
+                this.sectorialGasto = '0';
             }
            
             this.isLoading = false;
