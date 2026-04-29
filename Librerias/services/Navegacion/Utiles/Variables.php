@@ -498,7 +498,14 @@
                         "orden"=>15,
                         "estado"=>1,
                         "ruta"=>"teso-ingresoBienesServicios",
-                    ]
+                    ],
+                    [
+                        "nombre"=>"Recaudo transferencia SGR",
+                        "comando"=>"TBP",
+                        "orden"=>16,
+                        "estado"=>1,
+                        "ruta"=>"teso-recaudotransferenciasgr",
+                    ],
                 ]
             ],
             [
