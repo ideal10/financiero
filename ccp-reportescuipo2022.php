@@ -4756,7 +4756,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 											$politicapublica = $rowr[0] == '' ? 1 : $rowr[0]; */
 
 											$politicapublica = busca_politica_publica($rowcxp[2], $rowcxp[1], $_POST['vigeactual'], $rowcxp[4]);
-											$detsectorial = busca_detalle_sectorial($rowrp[6], $rowrp[7], $_POST['vigeactual'], $rowrp[2]);
+											$detsectorial = busca_detalle_sectorial($rowcxp[2], $rowcxp[1], $_POST['vigeactual'], $rowcxp[4]);
 
 											if ($detsectorial == 0) {
 												$detsectorial = ($rowr[1] !== '' && $rowr[1] !== null && $rowr[1] !== 0) ? $rowr[1] : $detsectorial;
@@ -4873,7 +4873,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 													$detsectorial = $rowrDetSectorial[0];
 												}
 												$politicapublica = busca_politica_publica($rowcxpnom[2], $programatico2, $_POST['vigeactual'], $rowcxpnom[4]);
-												$detsectorial = busca_detalle_sectorial($rowrp[6], $rowrp[7], $_POST['vigeactual'], $rowrp[2]);
+												$detsectorial = busca_detalle_sectorial($rowcxpnom[2], $programatico2, $_POST['vigeactual'], $rowcxpnom[4]);
 											}
 											if ($auxprogramatico != '') {
 												$programatico = $auxprogramatico;
@@ -5111,7 +5111,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 											$politicapublica = $rowr[0] == '' ? 1 : $rowr[0]; */
 
 											$politicapublica = busca_politica_publica($rowegreso[3], $rowegreso[2], $_POST['vigeactual'], $rowegreso[5]);
-											$detsectorial = busca_detalle_sectorial($rowrp[6], $rowrp[7], $_POST['vigeactual'], $rowrp[2]);
+											$detsectorial = busca_detalle_sectorial($rowegreso[3], $rowegreso[2], $_POST['vigeactual'], $rowegreso[5]);
 
 											if ($detsectorial == 0) {
 												$detsectorial = ($rowr[1] !== '' && $rowr[1] !== null && $rowr[1] !== 0) ? $rowr[1] : $detsectorial;
@@ -5236,7 +5236,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 												$rowrDetSectorial = mysqli_fetch_row($resrDetSectorial);
 
 												$politicapublica = busca_politica_publica($rowegresonom[3], $programatico2, $_POST['vigeactual'], $rowegresonom[5]);
-												$detsectorial = busca_detalle_sectorial($rowrp[6], $rowrp[7], $_POST['vigeactual'], $rowrp[2]);
+												$detsectorial = busca_detalle_sectorial($rowegresonom[3], $programatico2, $_POST['vigeactual'], $rowegresonom[5]);
 												if ($rowrDetSectorial[0] == '') {
 													$detsectorial = 0;
 												} else {
