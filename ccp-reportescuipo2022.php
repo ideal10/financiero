@@ -2827,7 +2827,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 								$varnorma1[$xx] = $parametrosIngresos['aplica_destinacion'] != "" ? $parametrosIngresos['aplica_destinacion'] :""; 
 								$varnorma1[$xx] = $parametrosIngresos['aplica_destinacion'] == "S" ? "SI" : "NO";
 								$varnorma2[$xx] = $parametrosIngresos['norma_tipo'] != "" ? $parametrosIngresos['norma_tipo'] :""; 
-								$varnorma3[$xx] = $parametrosIngresos['norma_numero'] != "" ? $parametrosIngresos['norma_numero'] :"";
+								$varnorma3[$xx] = $parametrosIngresos['norma_numero'] != "" ? $parametrosIngresos['norma_numero'].";".$parametrosIngresos['norma_fecha'] :"";
 								$fechacott = $parametrosIngresos['norma_fecha'] != "" ? $parametrosIngresos['norma_fecha'] :"";
 							}
 
