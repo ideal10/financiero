@@ -2821,7 +2821,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 							FROM ccpet_destinoespecifico 
 							WHERE cuenta = '$numerocuenta[$xx]' AND fuente = '$varfuentes[$xx]'";
 
-							$parametrosIngresos = mysqli_query($linkmulti, $sqlParametrosIngresos)->fetch_assoc();
+							$parametrosIngresos = mysqli_query($linkbd, $sqlParametrosIngresos)->fetch_assoc();
 							if(!empty($parametrosIngresos)){
 								$detsectorial[$xx] = $parametrosIngresos['detalle_sectorial'] != "" ? $parametrosIngresos['detalle_sectorial'] :"";
 								$varnorma1[$xx] = $parametrosIngresos['aplica_destinacion'] != "" ? $parametrosIngresos['aplica_destinacion'] :""; 
