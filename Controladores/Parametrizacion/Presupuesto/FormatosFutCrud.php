@@ -15,6 +15,7 @@
                 $strNombre = strtoupper(strClean($_POST['nombre']));
                 $strCrud = strClean($_POST['crud']);
                 $arrDetalle = json_decode($_POST['detalle'],true);
+                $arrFuentes = json_decode($_POST['fuentes_seleccionadas'],true);
                 $intConsecutivo = intval($_POST['consecutivo']);
 
                 $arrValidar = [
@@ -29,6 +30,13 @@
 
                 if($strCrud == "fuentes"){
                     $arrValidar["detalle"]="array|min:1;fuentes relacionadas"; 
+                    $arrCampos['detalle'] = $arrDetalle;
+                }
+
+                if($strCrud == "formatos"){
+                    $arrValidar["fuentes"]="required"; 
+                    $arrValidar["detalle"]="array|min:1;Cuentas presupuestales relacionadas"; 
+                    $arrCampos['fuentes'] = $arrFuentes;
                     $arrCampos['detalle'] = $arrDetalle;
                 }
                 
@@ -46,7 +54,8 @@
                             $request = $this->model->insertDatos([
                                 "codigo"=>$strCodigo,
                                 "nombre"=>$strNombre,
-                                "detalle"=>$arrDetalle
+                                "detalle"=>$arrDetalle,
+                                "fuentes"=>$arrFuentes,
                             ],$strCrud);
                         }else{
                             $opcion = 2;
@@ -54,6 +63,7 @@
                                 "codigo"=>$strCodigo,
                                 "nombre"=>$strNombre,
                                 "detalle"=>$arrDetalle,
+                                "fuentes"=>$arrFuentes,
                                 "consecutivo"=>$intConsecutivo
                             ],$strCrud);
                             
@@ -125,6 +135,8 @@
                     $request = HelperPaginacion::cuentasGastosCCPET($intPaginas,$intPaginaNow,$strBuscar);
                 }else if($strTipo=="cuentas_ingresos_ccpet"){
                     $request = HelperPaginacion::cuentasIngresosCCPET($intPaginas,$intPaginaNow,$strBuscar);
+                }else if($strTipo=="cuentas_inversion_ccpet"){
+                    $request = HelperPaginacion::cuentasInversionCCPET($intPaginas,$intPaginaNow,$strBuscar);
                 }else if($strTipo=="generico"){
                     $request = $this->model->selectDatos([
                         "buscar"=>strClean($_POST['buscar']),

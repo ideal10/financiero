@@ -2,6 +2,7 @@
     headerAdmin($data); 
     getModal("modalCuentasGastosCcpet");
     getModal("modalCuentasIngresosCcpet");
+    getModal("modalCuentasInversionCcpet");
     getModal("modalGenerico");
 ?>
 <p class="mb-1 ms-1">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios.</p>
@@ -32,7 +33,7 @@
     </div>
     <div class="d-flex w-50">
         <div class="form-control">
-            <label class="form-label" for="">Código FUT:</label>
+            <label class="form-label" for="">Código FUT <span class="text-danger fw-bolder">*</span>:</label>
             <div class="d-flex">
                 <input type="text"  class="colordobleclik cursor-pointer" :value="objCodigo.codigo" readonly @dblclick="isModalGenerico = true;getSearch(1,'generico')">
             </div>
@@ -42,36 +43,34 @@
             <select v-model="selectTipoCuenta">
                 <option value="I">Ingresos</option>
                 <option value="F">Funcionamiento</option>
+                <option value="IN">Inversión</option>
             </select>
         </div>
         <div class="form-control">
-            <label class="form-label" for="">Cuenta presupuestal:</label>
+            <label class="form-label" for="">Cuenta presupuestal <span class="text-danger fw-bolder">*</span>:</label>
             <div class="d-flex">
-                <input type="text"  class="colordobleclik cursor-pointer" v-if="selectTipoCuenta == 'F'" :value="objCuenta.codigo" readonly @dblclick="isModalCuentasGastosCcpet = true;;getSearch(1,'cuentas_gastos_ccpet')">
-                <input type="text"  class="colordobleclik cursor-pointer" v-if="selectTipoCuenta == 'I'" :value="objCuenta.codigo" readonly @dblclick="isModalCuentasIngresosCcpet = true;;getSearch(1,'cuentas_ingresos_ccpet')">
+                <input type="text"  class="colordobleclik cursor-pointer" :value="objCuenta.codigo" readonly @dblclick="openModal()">
                 <app-button color="primary" @click="add()">Agregar</app-button>
             </div>
         </div>
     </div>
 </div>
 
-<h2 class="titulos mb-0">Rubros relacionados</h2>
+<h2 class="titulos mb-0">Cuentas presupuestales relacionadas</h2>
 <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.detalle" :key="index">{{data}}</li></ul>
 <div class="table-responsive overflow-auto" style="height:55vh">
     <table class="table table-hover fw-normal">
         <thead>
             <tr class="text-center">
-                <th>Código</th>
-                <th>Nombre</th>
+                <th>Cuenta presupuestal</th>
                 <th>Código FUT</th>
                 <th>Opciones</th>
             </tr>
         </thead>
         <tbody>
             <tr v-for="(data,index) in arrDetalle" :key="index"> 
-                <td>{{data.codigo}}</td>
-                <td>{{data.nombre}}</td>
-                <td></td>
+                <td>{{data.codigo+" - "+data.nombre}}</td>
+                <td>{{data.codigo_fut +" - "+data.nombre_fut}}</td>
                 <td>
                    <div class="d-flex justify-center gap-2">
                         <app-button btn="eliminar" @click="del(index)"></app-button>

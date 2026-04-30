@@ -16,6 +16,7 @@ const app = {
             //Modales
             isModalCuentasGastosCcpet:false,
             isModalCuentasIngresosCcpet:false,
+            isModalCuentasInversionCcpet:false,
             isModalGenerico:false,
 
             //Paginación
@@ -67,6 +68,19 @@ const app = {
             this.isLoading = false;
         },
 
+        openModal:function(){
+            if(this.selectTipoCuenta == 'F'){
+                this.isModalCuentasGastosCcpet = true;
+                this.getSearch(1,'cuentas_gastos_ccpet');
+            }else if(this.selectTipoCuenta == 'I'){
+                this.isModalCuentasIngresosCcpet = true;
+                this.getSearch(1,'cuentas_ingresos_ccpet');
+            }else if(this.selectTipoCuenta == 'IN'){
+                this.isModalCuentasInversionCcpet = true;
+                this.getSearch(1,'cuentas_inversion_ccpet');
+            }
+        },
+
         save:async function(){
             const vueObj = this;
             Swal.fire({
@@ -84,9 +98,9 @@ const app = {
                     formData.append("nombre",vueObj.strNombre);
                     formData.append("codigo",vueObj.strCodigo);
                     formData.append("detalle",JSON.stringify(vueObj.arrDetalle));
+                    formData.append("fuentes_seleccionadas",JSON.stringify(vueObj.selectFuentes));
                     formData.append("consecutivo",vueObj.intConsecutivo);
-                    formData.append("is_fuente",vueObj.isFuente ? 1 : 0);
-                    formData.append("crud","fuentes");
+                    formData.append("crud","formatos");
 
                     vueObj.isLoading = true;
                     const response = await fetch(base_url+"/Parametrizacion/Presupuesto/FormatosFutCrud/guardar",{method:"POST",body:formData});
@@ -96,9 +110,9 @@ const app = {
                     if(objData.status){
                         Swal.fire("Guardado",objData.msg,"success");
                         if(objData.id && vueObj.intConsecutivo == 0){
-                            setTimeout(function(){
-                                window.location.href=base_url+'/parametrizacion/presupuesto/formatos-fut/fuentes/ver/'+objData.id;
-                            },1500);
+                            /* setTimeout(function(){
+                                window.location.href=base_url+'/parametrizacion/presupuesto/formatos-fut/formatos/ver/'+objData.id;
+                            },1500); */
                         }
 
                     }else{
@@ -174,6 +188,11 @@ const app = {
                 return false;
             }
 
+            if(this.objCodigo.codigo ==""){
+                Swal.fire("Atención!","Debe seleccionar el código fut","warning");
+                return false;
+            }
+
 
             const dependencia = this.selectDependencia;
             const vigencia = this.selectVigenciaGasto;
@@ -181,19 +200,22 @@ const app = {
             const obj = {
                 "nombre":this.objCuenta.nombre,
                 "codigo":this.objCuenta.codigo,
+                "codigo_fut":this.objCodigo.codigo,
+                "nombre_fut":this.objCodigo.nombre
             }
 
             let flag = this.arrDetalle.filter(function(e){
-                return e.codigo == obj.codigo 
+                return e.codigo == obj.codigo  && e.codigo_fut == obj.codigo_fut
             }).length > 0;
 
             if(flag){
-                Swal.fire("Atención!","Esta cuenta ya fue agregado, intente con otro.","warning");
+                Swal.fire("Atención!","El código FUT y la cuenta presupuestal ya fue agregada, intente con otro.","warning");
                 return false;
             }
 
             this.arrDetalle.unshift(JSON.parse(JSON.stringify(obj)));
             this.objCuenta={nombre:"",codigo:""};
+            this.objCodigo={nombre:"",codigo:""};
         },
 
         del:function(index){
@@ -211,6 +233,9 @@ const app = {
             }else if(type =="cuentas_ingresos_ccpet"){
                 this.objCuenta = data;
                 this.isModalCuentasIngresosCcpet = false;
+            }else if(type =="cuentas_inversion_ccpet"){
+                this.objCuenta = data;
+                this.isModalCuentasInversionCcpet = false;
             }else if(type =="generico"){
                 this.objCodigo = data;
                 this.isModalGenerico = false;

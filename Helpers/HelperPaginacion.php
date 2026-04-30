@@ -1159,5 +1159,62 @@
             $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
             return $arrResponse;
         }
+
+        public static function cuentasInversionCCPET($intPaginas,$intPaginaNow,$strBuscar){
+            $limit ="";
+            $intInicio = ($intPaginaNow-1)*$intPaginas;
+
+            if($intPaginas != 0){
+                $limit = " LIMIT $intInicio,$intPaginas";
+            }
+
+            $con = new Mysql();
+
+            $sql = "SELECT DISTINCT cab.bpin,
+            det.indicador,
+            det.meta,
+            cab.objeto as nombre,
+            concat(det.indicador,'-',cab.bpin,'-',det.meta)  as codigo
+            FROM plan_banco_proyectos_det det 
+            INNER JOIN plan_banco_proyectos cab ON cab.id = det.banco_proyecto_id
+            WHERE cab.inscrito = 1 AND (cab.sector LIKE '$strBuscar%' 
+            OR cab.programa LIKE '$strBuscar%'  
+            OR cab.bpin LIKE '$strBuscar%' 
+            OR det.meta LIKE '$strBuscar%' 
+            OR det.indicador LIKE '$strBuscar%')
+            ORDER BY det.indicador ASC $limit";
+
+            $sqlTotal = "SELECT DISTINCT cab.bpin,
+            det.indicador,
+            det.meta,
+            cab.objeto as nombre,
+            concat(det.indicador,'-',cab.bpin,'-',det.meta)  as codigo
+            FROM plan_banco_proyectos_det det 
+            INNER JOIN plan_banco_proyectos cab ON cab.id = det.banco_proyecto_id
+            WHERE cab.inscrito = 1 AND (cab.sector LIKE '$strBuscar%' 
+            OR cab.programa LIKE '$strBuscar%'  
+            OR cab.bpin LIKE '$strBuscar%' 
+            OR det.meta LIKE '$strBuscar%' 
+            OR det.indicador LIKE '$strBuscar%')";
+            
+            $request = $con->select_all($sql);
+            $totalRecords = count($con->select_all($sqlTotal));
+
+            $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
+            $totalPages = $totalPages == 0 ? 1 : $totalPages;
+            
+            $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));
+            if ($startPage + CANT_BTNS - 1 > $totalPages) {
+                $startPage = max(1, $totalPages - CANT_BTNS + 1);
+            }
+            $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
+            $arrResponse = array(
+                "data"=>$request,
+                "start_page"=>$startPage,
+                "limit_page"=>$limitPages,
+                "total_pages"=>$totalPages,
+            );
+            return $arrResponse;
+        }
     }
 ?>
