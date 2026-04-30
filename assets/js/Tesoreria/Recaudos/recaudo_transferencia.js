@@ -124,8 +124,9 @@ const app = {
                 this.selectRecaudo = this.isSsf ? "ssf" : "banco";
                 
                 if(this.selectRecaudo != "banco"){
-                    const arrMediosDePago = data.medios_pago;
-                    const cuenta = arrMediosDePago.filter(function(e){return e.medio_pago == this.recibo.mediopago});
+                    const reciboMedio = this.recibo.mediopago;
+                    const arrMediosDePago = objData.medios_pago;
+                    const cuenta = arrMediosDePago.filter(function(e){return e.medio_pago == reciboMedio});
                     this.recibo['cuenta'] = cuenta.length > 0 ? cuenta[0] : {cuenta_banco:"",nombre:""};
                 }
             }else{
