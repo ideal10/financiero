@@ -201,7 +201,10 @@ const app = {
                 "nombre":this.objCuenta.nombre,
                 "codigo":this.objCuenta.codigo,
                 "codigo_fut":this.objCodigo.codigo,
-                "nombre_fut":this.objCodigo.nombre
+                "nombre_fut":this.objCodigo.nombre,
+                "bpin":this.objCodigo.bpin,
+                "indicador":this.objCodigo.indicador,
+                "meta":this.objCodigo.meta,
             }
 
             let flag = this.arrDetalle.filter(function(e){

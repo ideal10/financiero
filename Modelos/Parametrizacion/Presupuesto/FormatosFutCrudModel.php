@@ -8,6 +8,7 @@
         }
 
         public function insertDatos(array $data,$crud){
+            dep($data);exit;
             $this->data = $data;
 
             if($crud == "codigos"){
@@ -30,6 +31,16 @@
                 }else{
                     $request = "existe";
                 }
+            }else if($crud=="formatos"){
+                $request = $this->select("SELECT * FROM ptto_formatos_fut WHERE codigo = '{$data['codigo']}'");
+                if(empty($request)){
+                    $sql = "INSERT INTO ptto_formatos_fut(codigo,nombre,fuentes) VALUES(?,?,?)";
+                    $this->id = $this->insert($sql,[$data['codigo'],$data['nombre'],json_encode($data['fuentes'],JSON_UNESCAPED_UNICODE)]);
+                    $request = $this->id;
+                    $this->insertDatosDetalle($crud);
+                }else{
+                    $request = "existe";
+                }
             }
 
             return $request;
@@ -43,6 +54,14 @@
                 foreach ($detalle as $det) {
                     $sql = "INSERT INTO ptto_fuentes_fut_det(cuipo,fuente_id) VALUES(?,?)";
                     $this->insert($sql,[$det['id'],$this->id]);
+                }
+            }else if($crud=="formatos"){
+                $detalle = $this->data['detalle'];
+                $this->delete("DELETE FROM ptto_formatos_fut_det WHERE formato_id = ?",[$this->id]);
+                
+                foreach ($detalle as $det) {
+                    $sql = "INSERT INTO ptto_formatos_fut_det(bpin,indicador,meta,cuenta,formato_id) VALUES(?,?,?,?,?)";
+                    $this->insert($sql,[$det['bpin'],$det['indicador'],$det['meta'],$det['cuenta'],$this->id]);
                 }
             }
         }
