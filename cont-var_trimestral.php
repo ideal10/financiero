@@ -748,6 +748,11 @@ date_default_timezone_set("America/Bogota");
                         $resc = mysqli_query($linkbd_v7, $sqlc);
                         $rowc = mysqli_fetch_assoc($resc);
 
+                        if($row["cuenta"] === '310902'){
+                            $rowc["saldofinal"] = $rowc["saldofinal"] * -1;
+                        }else if(substr($row["cuenta"],0,1) === '2' || substr($row["cuenta"],0,1) === '3' || substr($row["cuenta"],0,1) === '4'){
+                            $rowc["saldofinal"] = abs($rowc["saldofinal"]);
+                        }
 						$totalrelativo = $row["saldofinal"] - $rowc["saldofinal"];
 						if ($niveles[$_POST['nivel'] - 1] == strlen($row["cuenta"])) {
 							$notas = "<a onClick=\"despliegamodal2('visible',2,'" . $row['cuenta'] . "','" . abs($totalrelativo) . "');\" title='Notas'><img src='imagenes/notavariaciones.png' style='width:20px; cursor:pointer'></a>";
