@@ -749,9 +749,9 @@ date_default_timezone_set("America/Bogota");
                         $rowc = mysqli_fetch_assoc($resc);
 
                         if($row["cuenta"] === '310902'){
-                            $rowc["saldofinal"] = $rowc["saldofinal"] * -1;
+                            $row["saldofinal"] = $row["saldofinal"] * -1;
                         }else if(substr($row["cuenta"],0,1) === '2' || substr($row["cuenta"],0,1) === '3' || substr($row["cuenta"],0,1) === '4'){
-                            $rowc["saldofinal"] = abs($rowc["saldofinal"]);
+                            $row["saldofinal"] = abs($row["saldofinal"]);
                         }
 						$totalrelativo = $row["saldofinal"] - $rowc["saldofinal"];
 						if ($niveles[$_POST['nivel'] - 1] == strlen($row["cuenta"])) {
