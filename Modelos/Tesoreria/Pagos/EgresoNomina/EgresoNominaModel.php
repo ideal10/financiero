@@ -281,8 +281,24 @@
                 ndes, valordevengado, fuente, indicador_producto, bpin, medio_pago, codigo_politicap,
                 tipo_mov, cod_fun, seccion_presupuestal, vigencia_gasto,meta)
                 VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
-                if(isset($arrPtto['cuentaPresu'])){
+                if(isset($arrPtto['cuentaPresu'])){ 
+                    //Contabilidad Salario, otros pagos y parafiscales
+                    $strConcepto = $det['nombre_tipo'];
+                    $strTercero = $det['documento_entidad'];
                     $arrPtto['centroCosto'] = $det['centro_costo'];
+                    if($det['tipo_pago'] == "PE" || $det['tipo_pago'] == "SE" || $det['tipo_pago'] == "FS" ){
+                        $arrConceptos = getConceptoDet($det['cod_para'],2,$det['ptto_para'],$arrPtto['centroCosto'],"","",false,"credito");
+                        $arrConceptos[0]['debito'] = "S";
+                        $arrConceptos[0]['credito'] = "N";
+                        $arrConceptos[1] = ["debito"=>"N","credito"=>"S","cuenta"=>$this->strCuentaContable];
+                    }else{
+                        $arrConcepto = getConceptoDet($det['cod_para'], 2, $det['ptto_para'], $det['centro_costo'], "")[0];
+                        $arrDebito = $arrConcepto;
+                        $arrDebito['cuenta'] = $arrDebito['asociado_a'];
+                        $arrConceptos[0] = $arrDebito;
+                        $arrConceptos[1] = ["debito"=>"N","credito"=>"S","cuenta"=>$this->strCuentaContable];
+                    }
+
                     $arrData = [
                         $this->intIdEgreso,
                         $this->intIdOrden,
@@ -290,7 +306,7 @@
                         $det['documento_entidad'],
                         $det['documento'],
                         $arrPtto['cuentaPresu'],
-                        $arrPtto['centroCosto'] == "",
+                        $arrPtto['centroCosto'],
                         $det['valor_neto'],
                         "S",
                         isset($det['cod_para']) ? $det['cod_para'] : "",
@@ -306,23 +322,9 @@
                         1,
                         $arrPtto['meta'],
                     ];
+                    
                     $this->insert($sql,$arrData);
-                    //Contabilidad Salario, otros pagos y parafiscales
-                    $strConcepto = $det['nombre_tipo'];
-                    $strTercero = $det['documento_entidad'];
-                    if($det['tipo_pago'] == "PE" || $det['tipo_pago'] == "SE" || $det['tipo_pago'] == "FS" ){
-                        
-                        $arrConceptos = getConceptoDet($det['cod_para'],2,$det['ptto_para'],$arrPtto['centroCosto'],"","",false,"credito");
-                        $arrConceptos[0]['debito'] = "S";
-                        $arrConceptos[0]['credito'] = "N";
-                        $arrConceptos[1] = ["debito"=>"N","credito"=>"S","cuenta"=>$this->strCuentaContable];
-                    }else{
-                        $arrConcepto = getConceptoDet($det['cod_para'], 2, $det['ptto_para'], $det['centro_costo'], "")[0];
-                        $arrDebito = $arrConcepto;
-                        $arrDebito['cuenta'] = $arrDebito['asociado_a'];
-                        $arrConceptos[0] = $arrDebito;
-                        $arrConceptos[1] = ["debito"=>"N","credito"=>"S","cuenta"=>$this->strCuentaContable];
-                    }
+
                     setComprobanteDet($arrCont['concepto'],$arrPtto['centroCosto'],$tipoComprobante,$this->intIdEgreso,$det['valor_neto'],$strTercero,$strConcepto,$this->intVigencia,2,$arrCont['tipo'],1,$arrConceptos);
                 }else{
                     foreach ($arrPtto as $ptto) {
