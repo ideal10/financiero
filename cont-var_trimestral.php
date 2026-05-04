@@ -887,8 +887,8 @@ date_default_timezone_set("America/Bogota");
 			$res = mysqli_query($linkbd_v7, $sqlr);
 			while ($row = mysqli_fetch_row($res)) {
 				$ncuentas = substr($row[0], 0, 1) . "." . substr($row[0], 1, 1) . "." . substr($row[0], 2, 2) . "." . substr($row[0], 4, 2);
-				fputs($Descriptor1, "D;" . $ncuentas . ";" . $row[1] . ";" . round($row[2], 0) . "\r\n");
-				fputs($Descriptor2, "D\t" . $ncuentas . "\t" . $row[1] . "\t" . round($row[2], 0) . "\r\n");
+				fputs($Descriptor1, "D;" . $ncuentas . ";" . $row[1] . ";" . round($row[2], 2) . "\r\n");
+				fputs($Descriptor2, "D\t" . $ncuentas . "\t" . $row[1] . "\t" . round($row[2], 2) . "\r\n");
 			}
 		?>
 			<div class='inicio'>Formato CHIP da Click <a href="<?php echo "archivos/" . $_SESSION['usuario'] . "VARIACIONES-TRIMESTRALES-$_POST[periodo].csv"; ?>" target="_blank"><img src="imagenes/csv.png" alt="csv"></a> </div>
