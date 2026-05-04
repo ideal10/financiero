@@ -248,6 +248,7 @@ date_default_timezone_set("America/Bogota");
 							while ($row = mysqli_fetch_row($resp)) {
 								if ($row[0] == $_POST['periodos']) {
 									echo "<option value=$row[0] SELECTED>$row[2]</option>";
+                                    $_POST['nperiodo'] = $row[0];
 									$_POST['periodo'] = $row[1];
 									$_POST['cperiodo'] = $row[2];
 								} else {
@@ -260,6 +261,7 @@ date_default_timezone_set("America/Bogota");
 					}
 					?>
 					<input type="hidden" name="periodo" value="<?php echo $_POST['periodo'] ?>">
+                    <input type="hidden" name="nperiodo" value="<?php echo $_POST['nperiodo']; ?>" />
 					<input type="text" name="cperiodo" value="<?php echo $_POST['cperiodo'] ?>" style="width:45%;" readonly>
 				</td>
 
@@ -741,7 +743,12 @@ date_default_timezone_set("America/Bogota");
 							//$_POST[tdebito]+=$row[4];
 							//$_POST[tcredito]+=$row[5];
 						}
-						$totalrelativo = $row["saldofinal"] - $row["saldoinicial"];
+                        $vigChip = $_POST['vigencias'] - 1;
+                        $sqlc = "select * from cuentasaldos where cuenta='$row[cuenta]' and trimestre='$_POST[nperiodo]' and vigencia='$vigChip'";
+                        $resc = mysqli_query($linkbd_v7, $sqlc);
+                        $rowc = mysqli_fetch_assoc($resc);
+
+						$totalrelativo = $row["saldofinal"] - $rowc["saldofinal"];
 						if ($niveles[$_POST['nivel'] - 1] == strlen($row["cuenta"])) {
 							$notas = "<a onClick=\"despliegamodal2('visible',2,'" . $row['cuenta'] . "','" . abs($totalrelativo) . "');\" title='Notas'><img src='imagenes/notavariaciones.png' style='width:20px; cursor:pointer'></a>";
 							$sq = "SELECT cuenta FROM conta_notas WHERE vigencia='$_POST[vigencias]' AND cuenta='" . $row['cuenta'] . "' AND periodo='$_POST[periodo]'";
@@ -752,10 +759,10 @@ date_default_timezone_set("America/Bogota");
 							}
 
 							$negrilla = " ";
-							$_POST['tsaldoant'] += $row["saldoinicial"];
+							$_POST['tsaldoant'] += $rowc["saldofinal"];
 							$_POST['tsaldofinal'] += $row["saldofinal"];
 						}
-						$total = (($row["saldofinal"] - $row["saldoinicial"]) / $row["saldoinicial"]) * 100;
+						$total = (($row["saldofinal"] - $rowc["saldofinal"]) / $rowc["saldofinal"]) * 100;
 						$estilo = '';
 						if (abs($total) > 15) {
 							$estilo = 'background-color:yellow;';
@@ -766,20 +773,20 @@ date_default_timezone_set("America/Bogota");
 							onMouseOut=\"this.style.backgroundColor=anterior\" >
 							<td align='center' width='8%' $negrilla>" . $row['cuenta'] . "</td>
 							<td align='center'  width='25%' $negrilla>" . $row['nombrecuenta'] . "</td>
-							<td align='center'  width='12%' $negrilla align='right'>" . number_format($row["saldoinicial"], 2, ".", ",") . "</td>
+							<td align='center'  width='12%' $negrilla align='right'>" . number_format($rowc["saldofinal"], 2, ".", ",") . "</td>
 							<td align='center' width='12%' $negrilla align='right'>" . number_format($row["saldofinal"], 2, ".", ",") . "</td>
 							<td align='center' width='7%' $negrilla> " . number_format($totalrelativo, 2, ",", ".") . " </td>
 							<td align='center' width='7%' $negrilla> " . number_format($total, 2, ",", ".") . " %</td>
 							<td align='center' width='7%'>$notas</td>";
 						echo "<input type='hidden' name='dcuentas[]' value= '" . $row["cuenta"] . "'>
 									<input type='hidden' name='dncuentas[]' value= '" . $row["nombrecuenta"] . "'>
-									<input type='hidden' name='dsaldoant[]' value= '" . round($row["saldoinicial"], 2) . "'>
+									<input type='hidden' name='dsaldoant[]' value= '" . round($rowc["saldofinal"], 2) . "'>
 									<input type='hidden' name='dsaldo[]' value= '" . round($row["saldofinal"], 2) . "'>
 								</td>
 							</tr>";
-						fputs($Descriptor1, $row["cuenta"] . ";" . $row["nombrecuenta"] . ";" . number_format($row["saldoinicial"], 3, ",", "") . ";" . number_format($row["saldofinal"], 3, ",", "") . "\r\n");
+						fputs($Descriptor1, $row["cuenta"] . ";" . $row["nombrecuenta"] . ";" . number_format($rowc["saldofinal"], 3, ",", "") . ";" . number_format($row["saldofinal"], 3, ",", "") . "\r\n");
 
-						fputs($Descriptor2, "D\t" . $row["cuenta"] . "\t" . $row["nombrecuenta"] . "\t" . round($row["saldoinicial"], 2) . "\t" . round($row["saldofinal"], 2) . "\r\n");
+						fputs($Descriptor2, "D\t" . $row["cuenta"] . "\t" . $row["nombrecuenta"] . "\t" . round($rowc["saldofinal"], 2) . "\t" . round($row["saldofinal"], 2) . "\r\n");
 						$aux = $co;
 						$co = $co2;
 						$co2 = $aux;
