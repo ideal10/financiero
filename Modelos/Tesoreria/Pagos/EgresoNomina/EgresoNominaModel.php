@@ -282,6 +282,7 @@
                 tipo_mov, cod_fun, seccion_presupuestal, vigencia_gasto,meta)
                 VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
                 if(isset($arrPtto['cuentaPresu'])){
+                    $arrPtto['centroCosto'] = $det['centro_costo'];
                     $arrData = [
                         $this->intIdEgreso,
                         $this->intIdOrden,
@@ -289,7 +290,7 @@
                         $det['documento_entidad'],
                         $det['documento'],
                         $arrPtto['cuentaPresu'],
-                        $arrPtto['centroCosto'],
+                        $arrPtto['centroCosto'] == "",
                         $det['valor_neto'],
                         "S",
                         isset($det['cod_para']) ? $det['cod_para'] : "",
@@ -310,7 +311,7 @@
                     $strConcepto = $det['nombre_tipo'];
                     $strTercero = $det['documento_entidad'];
                     if($det['tipo_pago'] == "PE" || $det['tipo_pago'] == "SE" || $det['tipo_pago'] == "FS" ){
-                        $arrPtto['centroCosto'] = $det['centro_costo'];
+                        
                         $arrConceptos = getConceptoDet($det['cod_para'],2,$det['ptto_para'],$arrPtto['centroCosto'],"","",false,"credito");
                         $arrConceptos[0]['debito'] = "S";
                         $arrConceptos[0]['credito'] = "N";
