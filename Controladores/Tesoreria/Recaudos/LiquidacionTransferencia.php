@@ -215,19 +215,24 @@ class LiquidacionTransferencia extends Controllers{
         if(checkPermiso("d","tesoreria/liquidaciones/transferencia/buscar")){
             if($_POST){
                 $id = intval($_POST['id']);
-                try {
-                    $this->model->beginTransaction();
-                    $request = $this->model->deleteDatos($id);
-                    if($request == 1){
-                        $arrResponse = array("status"=>true,"msg"=>"Se ha anulado correctamente.");
-                    }else{
-                        $arrResponse = array("status"=>false,"msg"=>"El registro que intenta anular no existe.");
+                $request = $this->model->selectDato($id);
+                if(checkBlock($_SESSION['cedulausu'],$request['fecha'])){
+                    try {
+                        $this->model->beginTransaction();
+                        $request = $this->model->deleteDatos($id);
+                        if($request == 1){
+                            $arrResponse = array("status"=>true,"msg"=>"Se ha anulado correctamente.");
+                        }else{
+                            $arrResponse = array("status"=>false,"msg"=>"El registro que intenta anular no existe.");
+                        }
+    
+                        $this->model->commit();
+                    } catch (Exception $e) {
+                        $this->model->rollback();
+                        $arrResponse = array("status"=>false,"msg"=>"Ha ocurrido un error, intente de nuevo.","error"=>$e->getMessage());
                     }
-
-                    $this->model->commit();
-                } catch (Exception $e) {
-                    $this->model->rollback();
-                    $arrResponse = array("status"=>false,"msg"=>"Ha ocurrido un error, intente de nuevo.","error"=>$e->getMessage());
+                }else{
+                    $arrResponse = array("status"=>false,"msg"=>"No es posible anular, la fecha está bloqueada.");
                 }
                 
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
