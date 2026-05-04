@@ -180,7 +180,7 @@ const app = {
             if(tipo==""){
                 window.location.href=base_url+'/tesoreria/recaudos/transferencia/ver/'+id
             }else{
-                window.open(base_url+"/teso-liquidacionRecaudoTransferenciaVer?id="+id, '_blank');
+                window.open(base_url+"/tesoreria/liquidaciones/transferencia/ver/"+id, '_blank');
             }
         },
 
