@@ -748,7 +748,7 @@ date_default_timezone_set("America/Bogota");
                         $resc = mysqli_query($linkbd_v7, $sqlc);
                         $rowc = mysqli_fetch_assoc($resc);
 
-						$totalrelativo = $row["saldofinal"] - $rowc["saldofinal"];
+						$totalrelativo = abs($row["saldofinal"]) - $rowc["saldofinal"];
 						if ($niveles[$_POST['nivel'] - 1] == strlen($row["cuenta"])) {
 							$notas = "<a onClick=\"despliegamodal2('visible',2,'" . $row['cuenta'] . "','" . abs($totalrelativo) . "');\" title='Notas'><img src='imagenes/notavariaciones.png' style='width:20px; cursor:pointer'></a>";
 							$sq = "SELECT cuenta FROM conta_notas WHERE vigencia='$_POST[vigencias]' AND cuenta='" . $row['cuenta'] . "' AND periodo='$_POST[periodo]'";
@@ -762,7 +762,7 @@ date_default_timezone_set("America/Bogota");
 							$_POST['tsaldoant'] += $rowc["saldofinal"];
 							$_POST['tsaldofinal'] += $row["saldofinal"];
 						}
-						$total = (($row["saldofinal"] - $rowc["saldofinal"]) / $rowc["saldofinal"]) * 100;
+						$total = ((abs($row["saldofinal"]) - $rowc["saldofinal"]) / $rowc["saldofinal"]) * 100;
 						$estilo = '';
 						if (abs($total) > 15) {
 							$estilo = 'background-color:yellow;';
