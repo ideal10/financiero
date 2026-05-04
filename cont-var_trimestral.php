@@ -755,12 +755,12 @@ date_default_timezone_set("America/Bogota");
                         }
 						$totalrelativo = $row["saldofinal"] - $rowc["saldofinal"];
 						if ($niveles[$_POST['nivel'] - 1] == strlen($row["cuenta"])) {
-							$notas = "<a onClick=\"despliegamodal2('visible',2,'" . $row['cuenta'] . "','" . abs($totalrelativo) . "');\" title='Notas'><img src='imagenes/notavariaciones.png' style='width:20px; cursor:pointer'></a>";
+							$notas = "<a onClick=\"despliegamodal2('visible',2,'" . $row['cuenta'] . "','" . $totalrelativo . "');\" title='Notas'><img src='imagenes/notavariaciones.png' style='width:20px; cursor:pointer'></a>";
 							$sq = "SELECT cuenta FROM conta_notas WHERE vigencia='$_POST[vigencias]' AND cuenta='" . $row['cuenta'] . "' AND periodo='$_POST[periodo]'";
 							$re = mysqli_query($linkbd_v7, $sq);
 							$ro = mysqli_fetch_row($re);
 							if ($ro[0] == '') {
-								$notas = "<a onClick=\"despliegamodal2('visible',2,'" . $row['cuenta'] . "','" . abs($totalrelativo) . "');\" title='Notas'><img src='imagenes/notaf.png' style='width:20px; cursor:pointer'></a>";
+								$notas = "<a onClick=\"despliegamodal2('visible',2,'" . $row['cuenta'] . "','" . $totalrelativo . "');\" title='Notas'><img src='imagenes/notaf.png' style='width:20px; cursor:pointer'></a>";
 							}
 
 							$negrilla = " ";
