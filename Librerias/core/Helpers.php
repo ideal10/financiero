@@ -207,6 +207,8 @@
         }
     }
     function insertAuditoria(string $tabla,string $nombreIdFuncion,int $intFuncion,string $strAccion,string $strConsecutivo, string $nombreFuncion = '',string $tablaFuncion=""){
+        HelperVarios::auditoria($strConsecutivo,$strAccion,$nombreFuncion);
+
         $con = new Mysql();
         $strAccion = strClean(ucwords(strtolower($strAccion)));
         $strUsuario = $_SESSION['usuario'];
