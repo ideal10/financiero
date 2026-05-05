@@ -175,7 +175,7 @@
                                     "dias_vacaciones"=>$sueldo['dias_vacaciones'],
                                     "dias_incapacidad"=>$sueldo['dias_incapacidad'],
                                     "dias_original"=>$contrato['dias'],
-                                    "valor_dias"=>round(($sueldo['valord']/$contrato['dias'])*$sueldo['dias']),
+                                    "valor_dias"=>$sueldo['valord'],
                                     "codigo"=>$contrato['codigo'],
                                     "nombre"=>$contrato['nombre'],
                                     "documento"=>$contrato['tercero'],
