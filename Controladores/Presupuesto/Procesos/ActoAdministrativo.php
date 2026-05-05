@@ -1,5 +1,16 @@
 <?php
     class ActoAdministrativo extends Controllers{
+        private $tipoActo = [
+            1=>[
+                "permiso"=>"presupuesto/procesos/acto-administrativo/crear",
+                "auditoria"=>"ccpet_auditoria","id"=>"ccpet_funciones_id","funciones"=>"ccpet_funciones",
+            ],
+            2=>[
+                "permiso"=>"planeacion/procesos/acto-administrativo/crear",
+                "auditoria"=>"plan_auditoria","id"=>"plan_funciones_id","funciones"=>"plan_funciones",
+            ]
+        ];
+
         public function __construct(){
             session_start();
             parent::__construct();
@@ -20,6 +31,7 @@
                 $data['titulo_pagina'] = "Acto administrativo";
                 $data['nombre_tipo_pagina'] ="Crear";
                 $data['tipo_pagina'] = 1;
+                $data['tipo_acto'] = 1;
                 $data['vue'] = true;
                 $data['js'] = "/Presupuesto/Procesos/acto_administrativo.js";
                 $this->view->getView($this,"Presupuesto/Procesos/ActoAdministrativo/acto-administrativo-crear",$data,true);
@@ -31,7 +43,8 @@
 
         public function ver($params){
             if(checkPermiso("r","presupuesto/procesos/acto-administrativo/crear")){
-                $request = $this->model->selectDato($params);
+                $tipoActo = 1;
+                $request = $this->model->selectDato($params,$tipoActo);
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/presupuesto/procesos/acto-administrativo/crear"],
                     "guardar" => ["mostrar"=>$request['estado'] != "N" ? checkPermiso("u") : false,"funcion"=>"save()"],
@@ -43,6 +56,7 @@
                 $data['nombre_tipo_pagina'] = "Ver";
                 $data['tipo_pagina'] = 2;
                 $data['vue'] = 1;
+                $data['tipo_acto'] = $tipoActo;
                 $data['consecutivo'] = $params;
                 $data['js'] = "/Presupuesto/Procesos/acto_administrativo.js";
                 $this->view->getView($this,"Presupuesto/Procesos/ActoAdministrativo/acto-administrativo-ver",$data,true);
@@ -62,6 +76,72 @@
                 $data['nombre_tipo_pagina'] = "Buscar";
                 $data['tipo_pagina'] = 3;
                 $data['vue'] = 1;
+                $data['tipo_acto'] = 1;
+                $data['js'] = "/Presupuesto/Procesos/acto_administrativo.js";
+                $this->view->getView($this,"Presupuesto/Procesos/ActoAdministrativo/acto-administrativo-buscar",$data,true);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
+
+        public function crearActo(){
+            if(checkPermiso("w","planeacion/procesos/acto-administrativo/crear")){
+                $data['botones'] = [
+                    "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/acto-administrativo/buscar"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/acto-administrativo/crear"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/acto-administrativo/buscar"],
+                ];
+                $data['titulo_pagina'] = "Acto administrativo";
+                $data['nombre_tipo_pagina'] ="Crear";
+                $data['tipo_pagina'] = 1;
+                $data['tipo_acto'] = 2;
+                $data['vue'] = true;
+                $data['js'] = "/Presupuesto/Procesos/acto_administrativo.js";
+                $this->view->getView($this,"Presupuesto/Procesos/ActoAdministrativo/acto-administrativo-crear",$data,true);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
+
+        public function verActo($params){
+            if(checkPermiso("r","planeacion/procesos/acto-administrativo/crear")){
+                $tipoActo = 2;
+                $request = $this->model->selectDato($params,$tipoActo);
+                $data['botones'] = [
+                    "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/planeacion/procesos/acto-administrativo/crear"],
+                    "guardar" => ["mostrar"=>$request['estado'] != "N" ? checkPermiso("u") : false,"funcion"=>"save()"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/acto-administrativo/buscar"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/acto-administrativo/ver/$params"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/acto-administrativo/buscar"],
+                ];
+                $data['titulo_pagina'] = "Acto administrativo";
+                $data['nombre_tipo_pagina'] = "Ver";
+                $data['tipo_pagina'] = 2;
+                $data['tipo_acto'] = $tipoActo;
+                $data['vue'] = 1;
+                $data['consecutivo'] = $params;
+                $data['js'] = "/Presupuesto/Procesos/acto_administrativo.js";
+                $this->view->getView($this,"Presupuesto/Procesos/ActoAdministrativo/acto-administrativo-ver",$data,true);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
+
+        public function buscarActo(){
+            if(checkPermiso("r","planeacion/procesos/acto-administrativo/crear")){
+                $data['botones'] = [
+                    "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/planeacion/procesos/acto-administrativo/crear"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/acto-administrativo/buscar"],
+                ];
+                $data['titulo_pagina'] = "Acto administrativo";
+                $data['nombre_tipo_pagina'] = "Buscar";
+                $data['tipo_pagina'] = 3;
+                $data['tipo_acto'] = 2;
+                $data['vue'] = 1;
                 $data['js'] = "/Presupuesto/Procesos/acto_administrativo.js";
                 $this->view->getView($this,"Presupuesto/Procesos/ActoAdministrativo/acto-administrativo-buscar",$data,true);
             }else{
@@ -71,7 +151,8 @@
         }
 
         public function guardar(){
-            if(checkPermiso("r","presupuesto/procesos/acto-administrativo/crear")){
+            if(checkPermiso("r","presupuesto/procesos/acto-administrativo/crear") || 
+            checkPermiso("r","planeacion/procesos/acto-administrativo/crear")){
                 if(!empty($_POST)){
                     $data = json_decode($_POST['data'],true);
                     $arrValid = [
@@ -93,9 +174,10 @@
                     $errores = validator()->validate($arrCampos,$arrValid)->getErrors();
                     if(empty($errores)){
                         try {
+                            $tipoActo = $this->tipoActo[$data['tipo_acto_administrativo']];
                             $intId = intval($data['id']);
                             $opcion = "";
-    
+
                             $strArchivo =  "";
                             $arrArchivo = [];
                             $opcion = "";
@@ -107,12 +189,14 @@
                             $data['archivo'] = $strArchivo;
                             $this->model->beginTransaction();
                             if($intId == 0){
-                                if(checkPermiso("w","presupuesto/procesos/acto-administrativo/crear")){
+                                if(checkPermiso("w","presupuesto/procesos/acto-administrativo/crear") || 
+                                checkPermiso("w","planeacion/procesos/acto-administrativo/crear")){
                                     $request = $this->model->insertDatos($data);
                                     $opcion = 1;
                                 }
                             }else{
-                                if(checkPermiso("u","presupuesto/procesos/acto-administrativo/crear")){
+                                if(checkPermiso("u","presupuesto/procesos/acto-administrativo/crear") || 
+                                checkPermiso("u","planeacion/procesos/acto-administrativo/crear")){
                                     $request = $this->model->updateDatos($data);
                                     $opcion = 2;
                                 }
@@ -122,10 +206,10 @@
                                 if(!empty($arrArchivo)){uploadFile($arrArchivo,$strArchivo,"/assets/files/");}
                                 if($opcion == 1){
                                     $arrResponse = array( "status"=>true, "msg"=>"Datos guardados.",  "id"=>$request);
-                                    insertAuditoria("ccpet_auditoria","ccpet_funciones_id",9,"Crear",$request,"Acto administrativo","ccpet_funciones");
+                                    insertAuditoria($tipoActo['auditoria'],$tipoActo['id'],9,"Crear",$request,"Acto administrativo",$tipoActo['funciones']);
                                 }else{
                                     $arrResponse = array( "status"=>true, "msg"=>"Datos actualizados.");
-                                    insertAuditoria("ccpet_auditoria","ccpet_funciones_id",9,"Editar",$intId,"Acto administrativo","ccpet_funciones");
+                                    insertAuditoria($tipoActo['auditoria'],$tipoActo['id'],9,"Editar",$intId,"Acto administrativo",$tipoActo['funciones']);
                                 }
                             }else{
                                 $arrResponse = array( "status"=>false, "msg"=>"El número ya existe, pruebe con otro.");
@@ -145,14 +229,16 @@
         }
 
         public function getBuscar(){
-            if(checkPermiso("r","presupuesto/procesos/acto-administrativo/crear")){
+            if(checkPermiso("r","presupuesto/procesos/acto-administrativo/crear") || 
+            checkPermiso("r","planeacion/procesos/acto-administrativo/crear")){
                 if($_POST){
                     $intPaginas = intval($_POST['paginas']);
                     $intPaginaNow = intval($_POST['pagina']);
                     $strFechaInicial = strClean($_POST['fecha_inicial']);
                     $strFechaFinal = strClean($_POST['fecha_final']);
                     $strBuscar = replaceChar(strClean($_POST['buscar']));
-                    $request = $this->model->selectDatos($intPaginas,$intPaginaNow,$strFechaInicial,$strFechaFinal,$strBuscar);
+                    $intTipo = intval($_POST['tipo_acto_administrativo']);
+                    $request = $this->model->selectDatos($intPaginas,$intPaginaNow,$strFechaInicial,$strFechaFinal,$strBuscar,$intTipo);
                     echo json_encode($request,JSON_UNESCAPED_UNICODE);
                 }
             }
@@ -160,18 +246,27 @@
         }
 
         public function getDatos(){
-            if(checkPermiso("r","presupuesto/procesos/acto-administrativo/crear")){
+            if(checkPermiso("r","presupuesto/procesos/acto-administrativo/crear") || 
+            checkPermiso("r","planeacion/procesos/acto-administrativo/crear")){
                 if($_POST){
+                    $tablas = [
+                        1=>"ccpetacuerdos",
+                        2=>"plan_acuerdos",
+                    ];
+
                     $id = intval($_POST['codigo']);
-                    $request = $this->model->selectDato($id);
+                    $intTipo = intval($_POST['tipo_acto_administrativo']);
+                    $tabla = $tablas[$intTipo];
+
+                    $request = $this->model->selectDato($id,$intTipo);
                     if(!empty($request)){
                         $arrResponse = [
                             "status"=>true,
                             "data"=>$request,
-                            "consecutivos"=>getConsecutivos("ccpetacuerdos","id_acuerdo"),
+                            "consecutivos"=>getConsecutivos($tabla,"id_acuerdo"),
                         ];
                     }else{
-                        $arrResponse = array("status"=>false,"id"=>searchConsec("ccpetacuerdos","id_acuerdo")-1);
+                        $arrResponse = array("status"=>false,"id"=>searchConsec($tabla,"id_acuerdo")-1);
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }
@@ -180,16 +275,18 @@
         }
 
         public function anular(){
-            if(checkPermiso("d","presupuesto/procesos/acto-administrativo/crear")){
+            if(checkPermiso("d","presupuesto/procesos/acto-administrativo/crear") || 
+            checkPermiso("d","planeacion/procesos/acto-administrativo/crear")){
                 if($_POST){
                     $id = intval($_POST['id']);
-                    $vigencia = intval($_POST['vigencia']);
-                    $request = $this->model->selectDato($id,$vigencia);
+                    $intTipo = intval($_POST['tipo_acto_administrativo']);
+                    $tipoActo = $this->tipoActo[$intTipo];
+                    $request = $this->model->selectDato($id,$intTipo);
                     if(!empty($request)){
-                        $request = $this->model->deleteDatos($id,$vigencia);
+                        $request = $this->model->deleteDatos($id,$intTipo);
                         if($request == 1){
                             $arrResponse = array("status"=>true,"msg"=>"Se ha anulado correctamente.");
-                            insertAuditoria("ccpet_auditoria","ccpet_funciones_id",9,"Anular",$id,"Acto administrativo","ccpet_funciones");
+                            insertAuditoria($tipoActo['auditoria'],$tipoActo['id'],9,"Anular",$id,"Acto administrativo",$tipoActo['funciones']);
                         }else{
                             $arrResponse = array("status"=>false,"msg"=>"No se ha podido anular, intente de nuevo.");
                         }

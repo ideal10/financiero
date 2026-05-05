@@ -1,4 +1,4 @@
-const URL = "almacen/EntradaServicio/buscar/inve-buscarEntradaServicio.php";
+const API_URL = "almacen/EntradaServicio/buscar/inve-buscarEntradaServicio.php";
 
 var app = new Vue({
     el: '#myapp',
@@ -37,7 +37,7 @@ var app = new Vue({
                 
                 if (fechaIni <= fechaFin) {
                      
-                    await axios.post(URL+'?action=buscar&consecutivo='+this.codigoEntrada+'&fechaIni='+fechaIni+'&fechaFin='+fechaFin)
+                    await axios.post(API_URL+'?action=buscar&consecutivo='+this.codigoEntrada+'&fechaIni='+fechaIni+'&fechaFin='+fechaFin)
                     .then((response) => {
                         
                         app.datos = response.data.datos;
@@ -100,7 +100,7 @@ var app = new Vue({
                         this.datos.splice( i, 1 );
                     }   
 
-                    axios.post(URL + '?action=eliminar', formData)
+                    axios.post(API_URL + '?action=eliminar', formData)
                     .then((response) => {
                        
                         if(response.data.insertaBien){

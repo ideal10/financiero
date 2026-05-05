@@ -93,7 +93,7 @@ date_default_timezone_set("America/Bogota");
 									<label class="form-label" for="">Número Radicación<span class="text-danger fw-bolder">*</span>:</label>
 									<div class="d-flex">
 										<button type="button" class="btn btn-primary" @click="editItem('prev')">
-											<< /button>
+											<</button>
 												<input type="text" class="text-center" v-model="txtRadicado" disabled readonly>
 												<button type="button" class="btn btn-primary" @click="editItem('next')">></button>
 									</div>

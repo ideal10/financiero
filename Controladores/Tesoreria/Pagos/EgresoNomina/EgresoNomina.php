@@ -1,7 +1,13 @@
 <?php
+    HelperVarios::getFile("/Modelos/Tesoreria/Pagos/EgresoNomina/NominaModel");
+
     class EgresoNomina extends Controllers{
+        private $nomina;
+
         public function __construct(){
             session_start();
+            $this->nomina = new NominaModel();
+
             parent::__construct();
             if(!isset($_SESSION['login'])){
                 header("location: ".URL);
@@ -302,7 +308,11 @@
                             $this->model->commit();
                         } catch (Exception $e) {
                             $this->model->rollback();
-                            $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, intente de nuevo.","error"=>$e->getTrace());
+                            $arrResponse = array(
+                                "status"=>false,
+                                "msg"=>"No se ha podido guardar. Asegurese de que la programación contable CCPET esté configurada correctamente.",
+                                "error"=>$e->getTrace()
+                            );
                         }
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -325,16 +335,26 @@
                     $strBuscar = replaceChar(strClean($_POST['buscar']));
                     $strEstado = strtoupper(strClean($_POST['estado']));
                     $strLiquidacion = strtoupper(strClean($_POST['liquidacion']));
+
                     if($strTipo == "buscar"){
                         $request = $this->model->selectBuscar($intPaginas,$intPaginaNow,$strFechaInicial,$strFechaFinal,$strBuscar,$intTipoEgreso,$strTercero,$strCodigo,$strEstado);
                     }else if($strTipo == "nominas"){
                         if($strBuscar != ""){$strCodigo = $strBuscar;}
-                        $request = getPaginacionNominasAprobadas($intPaginas,$intPaginaNow, $strFechaInicial,$strFechaFinal,$strCodigo,$strLiquidacion,$intTipoEgreso);
+                        $request = $this->nomina->selectNominasAprobadas([
+                            "paginas"=>$intPaginas,
+                            "pagina"=>$intPaginaNow, 
+                            "fecha_inicial"=>$strFechaInicial,
+                            "fecha_final"=>$strFechaFinal,
+                            "codigo"=>$strCodigo,
+                            "liquidacion"=>$strLiquidacion,
+                            "tipo_egreso"=>$intTipoEgreso
+                        ]);
                     }else if($strTipo == "bancos"){
                         $request = getPaginacionCuentasBancarias($intPaginas,$intPaginaNow,$strBuscar);
                     }else if($strTipo == "terceros"){
                         $request = getPaginacionTerceros($intPaginas,$intPaginaNow, $strBuscar);
                     }
+
                     echo json_encode($request,JSON_UNESCAPED_UNICODE);
                 }
             }
@@ -374,7 +394,15 @@
                 $intVigencia = $arrNomina['vigencia'];
                 $strTercero = $arrNomina['codigo'];
     
-                $request = $this->model->selectLiquidacion($intId,$intIdCdp,$intTipo,$intVigencia,$strTercero,$intTipoEgreso);
+                $request = $this->nomina->selectNomina([
+                    "id"=>$intId,
+                    "cdp"=>$intIdCdp,
+                    "tipo"=>$intTipo,
+                    "vigencia"=>$intVigencia,
+                    "tercero"=>$strTercero,
+                    "tipo_egreso"=>$intTipoEgreso
+                ]);
+
                 $strMes = $request['id_mes'] < 10 ? "0".$request['id_mes']:$request['id_mes'];
                 $strFecha = $request['vigencia']."-".$strMes;
                 $arrLiquidacion = [];
@@ -382,9 +410,15 @@
     
                 $arrDet = $request['detalle'];
                 $arrTerceros = array_values(array_unique(array_column($arrDet,"documento")));
+
+                $arrParametros = getParametrosNomina();
+                $arrCambioVariables = [
+                    "01",
+                    $arrParametros['salario_retroactivo'],
+                ];
+
                 if($intTipoEgreso == 2){
                     $arrVariablesPara = getVariablesParafiscales();
-                    $arrParametros = getParametrosNomina();
                     $arrPensionEmpresa = array_values(array_filter($arrVariablesPara,function($e) use($arrParametros){return $e['codigo'] == $arrParametros['pension_empleador'] && $e['sector']=="privado";}))[0];
                     $arrPensionEmpleado = array_values(array_filter($arrVariablesPara,function($e) use($arrParametros){return $e['codigo'] == $arrParametros['pension_empleado'];}))[0];
                     $arrSaludEmpresa = array_values(array_filter($arrVariablesPara,function($e) use($arrParametros){return $e['codigo'] == $arrParametros['salud_empleador'];}))[0];
@@ -396,6 +430,7 @@
                     $arrEsap = array_values(array_filter($arrVariablesPara,function($e) use($arrParametros){return $e['codigo'] == $arrParametros['esap'];}))[0];
                     $arrInst = array_values(array_filter($arrVariablesPara,function($e) use($arrParametros){return $e['codigo'] == $arrParametros['iti'];}))[0];
                 }
+
                 foreach ($arrTerceros as $tercero) {
                     $detalle = array_values(array_filter($arrDet,function($e)use($tercero){return $tercero == $e['documento'];}));
                     $arrTemp = [];
@@ -425,13 +460,14 @@
                                     "id"=>$desc['contrato_id'],
                                     "mes"=>$strFecha,
                                     "centro_costo"=>$det['centro_costo'],
+                                    "nomina"=>$intId
                                 ));
                             }
                         }else{
                             if($intTipoEgreso == 1 && $det['valor_neto'] > 0){
                                 
                                 $arr = $det;
-                                $tipoPtto = $det['tipo_pago'] == "01" ? $arr['ptto_salario'] : $arr['ptto_pago'];
+                                $tipoPtto = in_array($det['tipo_pago'],$arrCambioVariables) ? $arr['ptto_salario'] : $arr['ptto_pago'];
                                 $arrPtto = $det['presupuesto'];
                                 $arrPtto = array_values(array_filter($arrPtto,function($e)use($arr,$tipoPtto){
                                     return $tipoPtto == $e['tipoGasto'] && $arr['tipo_pago'] == $e['tipoPago'];
@@ -685,6 +721,7 @@
                             }
                         }
                     }
+
                     if($intTipoEgreso == 1 && $totalNeto > 0){
                         array_push($arrLiquidacion,array("type"=>"total","tercero"=>$tercero,"selected" => 1,"total_neto"=> $totalNeto,"total_valor"=> $totalValor));
                     }else if($intTipoEgreso == 2){
@@ -721,16 +758,18 @@
                         }
                     }
                 }
+
                 if($intTipoEgreso == 3){
-                    $arrLiquidacion = $this->orderDescuentos($arrDescuentosLiquidacion,$intTipoEgreso,$intIdAprobado);
+                    $arrLiquidacion = $this->orderDescuentos($arrDescuentosLiquidacion,$intTipoEgreso);
                 }
+
                 $arrResponse = array( "liquidacion"=>$arrLiquidacion, "mes"=>$request['mes']);
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
         }
 
-        public function orderDescuentos($arrData,$intTipoEgreso,$intIdAprobado){
+        public function orderDescuentos($arrData,$intTipoEgreso){
             $arrTerceros = array_values(array_unique(array_column($arrData,"documento_entidad")));
             $arrLiquidacion = [];
             foreach ($arrTerceros as $tercero) {
@@ -738,9 +777,11 @@
                 $totalValor = 0;
                 $detalle = array_values(array_filter($arrData,function($e)use($tercero){return $tercero == $e['documento_entidad'];}));
                 foreach ($detalle as $det) {
+                    $det['obligacion'] = $this->nomina->selectAprobado($det['nomina'],$det['documento']);
                     $totalNeto += $det['valor_neto'];
                     $totalValor+=$det['valor_neto'];
                     $det['selected'] = 1;
+
                     $det['nombre_entidad'] = $det['documento_entidad'] != "" ? getNombreTercero($det['documento_entidad']) : "";
                     array_push($arrLiquidacion,$det);
                 }

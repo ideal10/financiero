@@ -161,6 +161,13 @@
                         "ruta"=>"cont-reflejardocsccpet",
                     ],
                     [
+                        "nombre"=>"Reflejar Documentos CCPT",
+                        "comando"=>"CHB",
+                        "orden"=>2,
+                        "estado"=>0,
+                        "ruta"=>"cont-reflejardocsccpet",
+                    ],
+                    [
                         "nombre"=>"Reflejar Documentos",
                         "comando"=>"CHC",
                         "orden"=>3,
@@ -355,6 +362,13 @@
                 ],
             ],
             [
+                "nombre"=>"Reportes",
+                "orden"=>2,
+                "estado"=>0,
+                "opciones"=>[
+                ],
+            ],
+            [
                 "nombre"=>"Recaudo",
                 "orden"=>3,
                 "estado"=>1,
@@ -364,7 +378,7 @@
                         "comando"=>"TBA",
                         "orden"=>1,
                         "estado"=>1,
-                        "ruta"=>"teso-recaudos",
+                        "ruta"=>"tesoreria/ingresos/otros-recaudos/buscar",
                     ],
                     [
                         "nombre"=>"Recibo de Caja",
@@ -388,6 +402,13 @@
                         "ruta"=>"teso-ingresosLiquidacionIngresosCrear",
                     ],
                     [
+                        "nombre"=>"Reconocimiento de Ingresos",
+                        "comando"=>"TIH",
+                        "orden"=>4,
+                        "estado"=>0,
+                        "ruta"=>"teso-ingresosLiquidacionIngresosCrear",
+                    ],
+                    [
                         "nombre"=>"Comprobante Ingresos Internos",
                         "comando"=>"TBE",
                         "orden"=>5,
@@ -395,18 +416,32 @@
                         "ruta"=>"teso-ingresoInternoCrear",
                     ],
                     [
+                        "nombre"=>"Comprobante Ingresos",
+                        "comando"=>"TIG",
+                        "orden"=>5,
+                        "estado"=>0,
+                        "ruta"=>"teso-ingresoInternoCrear",
+                    ],
+                    [
                         "nombre"=>"Reconocimiento Recaudo Transferencia",
                         "comando"=>"TBF",
                         "orden"=>6,
                         "estado"=>1,
-                        "ruta"=>"teso-liquidacionRecaudoTransferencia",
+                        "ruta"=>"tesoreria/liquidaciones/transferencia/buscar",
                     ],
                     [
                         "nombre"=>"Recaudo Transferencia",
                         "comando"=>"TBG",
                         "orden"=>7,
+                        "estado"=>0,
+                        "ruta"=>"tesoreria/recaudos/transferencia/buscar",
+                    ],
+                    [
+                        "nombre"=>"Recaudo Transferencias",
+                        "comando"=>"TBG",
+                        "orden"=>7,
                         "estado"=>1,
-                        "ruta"=>"teso-recaudoTransferenciaCrear",
+                        "ruta"=>"tesoreria/recaudos/transferencia/buscar",
                     ],
                     [
                         "nombre"=>"Recaudo por Clasificar",
@@ -449,7 +484,28 @@
                         "orden"=>13,
                         "estado"=>1,
                         "ruta"=>"teso-cierrecaja",
-                    ]
+                    ],
+                    [
+                        "nombre"=>"Liquidacion de bienes y servicios",
+                        "comando"=>"TBN",
+                        "orden"=>14,
+                        "estado"=>1,
+                        "ruta"=>"teso-liquidabienesservicios",
+                    ],
+                    [
+                        "nombre"=>"Ingreso de bienes y servicios",
+                        "comando"=>"TBO",
+                        "orden"=>15,
+                        "estado"=>1,
+                        "ruta"=>"teso-ingresoBienesServicios",
+                    ],
+                    [
+                        "nombre"=>"Recaudo transferencia SGR",
+                        "comando"=>"TBP",
+                        "orden"=>16,
+                        "estado"=>1,
+                        "ruta"=>"teso-recaudotransferenciasgr",
+                    ],
                 ]
             ],
             [
@@ -539,6 +595,13 @@
                         "comando"=>"TTB",
                         "orden"=>2,
                         "estado"=>1,
+                        "ruta"=>"teso-traslados",
+                    ],
+                    [
+                        "nombre"=>"Traslado Bancos",
+                        "comando"=>"TTB",
+                        "orden"=>2,
+                        "estado"=>0,
                         "ruta"=>"teso-traslados",
                     ]
                 ]
@@ -724,16 +787,23 @@
                         "ruta"=>"teso-reconocimientoPredial",
                     ],
                     [
+                        "nombre"=>"Reconocimiento de liquidaciones predial",
+                        "comando"=>"TFN",
+                        "orden"=>15,
+                        "estado"=>1,
+                        "ruta"=>"tesoreria/predial/reconocimiento",
+                    ],
+                    [
                         "nombre"=>"Facturas Persuasivas",
                         "comando"=>"TFM",
-                        "orden"=>15,
+                        "orden"=>16,
                         "estado"=>0,
                         "ruta"=>"teso-ams-facturaspersuasivas",
                     ],
                     [
                         "nombre"=>"Sistema de facturación",
                         "comando"=>"TFM",
-                        "orden"=>15,
+                        "orden"=>17,
                         "estado"=>1,
                         "ruta"=>"teso-ams-facturaspersuasivas",
                     ],
@@ -1737,7 +1807,29 @@
                                 "ruta"=>"planeacion/procesos/certificado-proyecto/buscar",
                             ],
                         ]
-                    ]
+                    ],
+                    [
+                        "nombre"=>"Modificaciones al proyecto",
+                        "orden"=>2,
+                        "estado"=>1,
+                        "opciones"=>[
+
+                            [
+                                "nombre"=>"Actos Administrativos",
+                                "comando"=>"PPMP",
+                                "estado"=>1,
+                                "orden"=>1,
+                                "ruta"=>"planeacion/procesos/acto-administrativo/crear",
+                            ],
+                            [
+                                "nombre"=>"Modificación al proyecto",
+                                "comando"=>"PPMP",
+                                "estado"=>1,
+                                "orden"=>2,
+                                "ruta"=>"planeacion/procesos/modificacion-proyecto/crear",
+                            ],
+                        ],
+                    ],
                 ],
             ],
             [
@@ -1873,7 +1965,14 @@
                 "orden"=>1,
                 "opciones"=>[
                     //Desactiva
-                    
+                    [
+                        "nombre"=>"Tarifas cargo fijo",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>0,
+                        "ruta"=>"",
+                    ],
+
                     //Activa
                     [
                         "nombre"=>"Parametros",
@@ -1970,7 +2069,21 @@
                 "orden"=>2,
                 "opciones"=>[
                     //Desactiva
-                    
+                    [
+                        "nombre"=>"Acuerdos de Pago",
+                        "comando"=>"",
+                        "orden"=>9,
+                        "estado"=>0,
+                        "ruta"=>"serv-crearAcuerdoPago",
+                    ],
+
+                    [
+                        "nombre"=>"Visualizar usuarios",
+                        "comando"=>"",
+                        "orden"=>9,
+                        "estado"=>0,
+                        "ruta"=>"",
+                    ],
 
                     //Activa
                     [
@@ -2730,7 +2843,7 @@
             ],
             [
                 "nombre"=>"Contabilidad",
-                "orden"=>1,
+                "orden"=>2,
                 "estado"=>1,
                 "opciones"=>[
                     [
@@ -2760,6 +2873,20 @@
                         "orden"=>4,
                         "estado"=>1,
                         "ruta"=>"teso-gestionexogena",
+                    ],
+                ]
+            ],
+            [
+                "nombre"=>"Tesoreria",
+                "orden"=>4,
+                "estado"=>1,
+                "opciones"=>[
+                    [
+                        "nombre"=>"Reporte de Egresos",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>1,
+                        "ruta"=>"tesoreria/informes/egresos",
                     ],
                 ]
             ],

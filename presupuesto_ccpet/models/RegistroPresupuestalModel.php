@@ -41,12 +41,12 @@ class RegistroPresupuestalModel extends Mysql{
         $sql = "SELECT 
                     cp.*, 
                     CASE
-                        WHEN cd.vigencia IS NOT NULL AND cd.consvigencia = cp.consvigencia THEN 0
+                        WHEN cd.vigencia IS NOT NULL AND cd.consvigencia = cp.consvigencia AND cd.estado = 'S' THEN 0
                         ELSE 1
                     END AS puede_anular
                 FROM ccpetrp cp
                 LEFT JOIN ccpetdc cd ON cp.vigencia = cd.vigencia AND cp.consvigencia = cd.consvigencia
-                WHERE cp.consvigencia = $id AND cp.vigencia = $vigencia ";
+                WHERE cp.consvigencia = $id AND cp.vigencia = $vigencia";
         $request = $this->select($sql);
         //$request = $this->select($sql);
         return $request;
@@ -100,7 +100,7 @@ class RegistroPresupuestalModel extends Mysql{
                 ELSE tr.razonsocial
         END AS nombre,
         CASE
-            WHEN cd.vigencia IS NOT NULL AND cd.consvigencia = cp.consvigencia THEN 0
+            WHEN cd.vigencia IS NOT NULL AND cd.consvigencia = cp.consvigencia AND cd.estado = 'S' THEN 0
             ELSE 1
         END AS puede_anular
         FROM ccpetrp cp

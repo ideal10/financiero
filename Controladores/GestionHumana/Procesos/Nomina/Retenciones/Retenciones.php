@@ -1,9 +1,9 @@
 <?php
-    require_once BASE_URL."/Modelos/GestionHumana/Procesos/Nomina/Liquidacion/LiquidacionModel.php";
-    getTraits("GestionHumana",["LiquidacionTrait"]);
+    HelperVarios::getFile("/Modelos/GestionHumana/Procesos/Nomina/Liquidacion/NovedadModel");
+    HelperVarios::getFile("/Modelos/GestionHumana/Procesos/Nomina/Liquidacion/CalculosNovedadModel");
     class Retenciones extends Controllers{
-        use LiquidacionTrait;
-        private $liquidacion;
+        private $novedad;
+        private $calculo;
         public function __construct(){
             session_start();
             parent::__construct();
@@ -11,7 +11,9 @@
                 header("location: ".URL);
                 die();
             }
-            $this->liquidacion = new LiquidacionModel();
+
+            $this->novedad = new NovedadModel();
+            $this->calculo = new CalculosNovedadModel();
         }
 
         public function buscar(){
@@ -88,7 +90,7 @@
 
         public function getData(){
             if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
-                $request = $this->liquidacion->selectNovedades();
+                $request = $this->novedad->selectNovedades();
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }
         }
@@ -162,7 +164,7 @@
                             "estado"=>$request['estado'],
                             "id_nom"=>$request['id_nom']
                         ),
-                        "novedades"=>$this->liquidacion->selectNovedades(),
+                        "novedades"=>$this->novedad->selectNovedades(),
                         "consecutivos"=>getConsecutivos("hum_retencionesfun_cab","id")
                     );
                 }else{
@@ -204,12 +206,13 @@
             if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
                 $codigo = $intCodigo != "" ? $intCodigo : intval($_POST['codigo']);
                 $arrRetenciones = isset($_POST['retenciones']) ? json_decode($_POST['retenciones'],true) : $arrRetenciones;
-                $intUvt = $this->liquidacion->selectGenerales()['uvt'];
-                $arrNovedades = $this->liquidacion->selectNovedad($codigo);
+                $intUvt = HelperNomina::getVariablesGenerales()['uvt'];
+                $arrNovedades = $this->novedad->selectNovedad($codigo);
                 $strFecha = $arrNovedades[0]['fecha'];
                 $arrPorcentajes = $this->getPorcentajesFijos($strFecha,$arrNovedades,$arrRetenciones,$intUvt);
-                $arrNovedades = $this->getCalcNovedadesT($arrNovedades);
-                $arrData = $this->getCalcRetencionesT($arrNovedades,$arrPorcentajes,$arrRetenciones,$intUvt);
+                $arrNovedades = $this->calculo->getNovedadesCalculadas($arrNovedades);
+                $arrData = $this->calculo->getCalcRetencionesT($arrNovedades,$arrPorcentajes,$arrRetenciones,$intUvt);
+                
                 if($intCodigo ==""){
                     echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
                 }else{
@@ -262,7 +265,7 @@
                 }
                 $basePromedio = $basePromedio;
                 $ingresoUvt = $basePromedio/$intUvt;
-                $retencionUvt = $this->calcPorcentajeRet($ingresoUvt);
+                $retencionUvt = $this->calculo->calcPorcentajeRet($ingresoUvt);
                 $resultado =(($retencionUvt*$intUvt)/$basePromedio);
                 $data['porcentaje_fijo'] = $resultado;
             }

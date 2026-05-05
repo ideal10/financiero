@@ -9,9 +9,13 @@ var app = new Vue({
             arrParafiscales:[],
             arrTerceros:[],
             arrTercerosCopy:[],
+            arrRetenciones :[],
             selectSueldo:0,
             selectAlimentacion:0,
             selectTransporte:0,
+            selectSueldoRetro:0,
+            selectAlimentacionRetro:0,
+            selectTransporteRetro:0,
             selectCaja:0,
             selectIcbf:0,
             selectSena:0,
@@ -26,6 +30,7 @@ var app = new Vue({
             selectInteresesCesantias:0,
             selectAprendiz:0,
             selectHoras:0,
+            selectRetencion:0,
             txtResultados:0,
             txtBuscar:"",
             objTercero:{nombre:"",documento:""},
@@ -42,7 +47,8 @@ var app = new Vue({
             this.arrPago = objData.variables_pago;
             this.arrParafiscales = objData.variables_parafiscales;
             this.arrTerceros = objData.terceros;
-            this.arrTercerosCopy = objData.terceros;
+            this.arrTercerosCopy = objData.terceros
+            this.arrRetenciones = objData.variables_Retencion;
             this.txtResultados = this.arrTerceros.length;
             this.arrHoras = objData.horas;
             if(objData.data.tercero != null){
@@ -52,8 +58,12 @@ var app = new Vue({
             this.selectSueldo=objData.data.sueldo == -1 ? 0 : objData.data.sueldo;
             this.selectAlimentacion=objData.data.sub_alimentacion == -1 ? 0 : objData.data.sub_alimentacion;
             this.selectTransporte=objData.data.aux_transporte == -1 ? 0 : objData.data.aux_transporte;
+            this.selectSueldoRetro=objData.data.salario_retroactivo == -1 ? 0 : objData.data.salario_retroactivo;
+            this.selectAlimentacionRetro=objData.data.sub_alimentacion_retroactivo == -1 ? 0 : objData.data.sub_alimentacion_retroactivo;
+            this.selectTransporteRetro=objData.data.aux_transporte_retroactivo == -1 ? 0 : objData.data.aux_transporte_retroactivo;
             this.selectHoras=objData.data.horas_mensuales == -1 ? 0 : objData.data.horas_mensuales;
             this.selectAprendiz=objData.data.aprendiz_sena == -1 ? 0 : objData.data.aprendiz_sena;
+            this.selectRetencion = objData.data.retencion == -1 ? 0 : objData.data.retencion;
             //Parámetros para fiscales
             this.selectCaja= objData.data.cajacompensacion == -1 ? 0 : objData.data.cajacompensacion;
             this.selectIcbf= objData.data.icbf == -1 ? 0 : objData.data.icbf;
@@ -105,9 +115,13 @@ var app = new Vue({
                 sueldo:this.selectSueldo != undefined ? this.selectSueldo : 0,
                 alimentacion:this.selectAlimentacion != undefined ? this.selectAlimentacion : 0,
                 transporte:this.selectTransporte != undefined ? this.selectTransporte : 0,
+                sueldo_Retro:this.selectSueldoRetro != undefined ? this.selectSueldoRetro : 0,
+                alimentacion_Retro:this.selectAlimentacionRetro != undefined ? this.selectAlimentacionRetro : 0,
+                transporte_Retro:this.selectTransporteRetro != undefined ? this.selectTransporteRetro : 0,
                 aprueba:this.objTercero.documento != undefined ? this.objTercero.documento : "",
                 horas_mensuales:this.selectHoras !=undefined ? this.selectHoras :0,
-                aprendiz_sena:this.selectAprendiz !=undefined ?  this.selectAprendiz :0 
+                aprendiz_sena:this.selectAprendiz !=undefined ?  this.selectAprendiz :0,
+                retencion: this.selectRetencion !=undefined ? this.selectRetencion :0
             }
             Swal.fire({
                 title:"¿Estás segur@ de guardar?",

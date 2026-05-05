@@ -701,7 +701,9 @@
                                 $rubro = "$indicador-$usada[bpim]$meta-$usada[fuente]";
                             }
 
-                            $rubroOriginal = "$usada[indicador]-$usada[bpim]-$usada[meta]-$usada[fuente]-$usada[seccion_presupuestal]-$usada[vigencia_gasto]-$usada[medio_pago]";
+                            $rubroOriginal = "$usada[indicador]-$usada[bpim]";
+                            $rubroOriginal.= $usada['meta'] != "" && $usada['meta'] != 0 ? "-$usada[meta]" : "";
+                            $rubroOriginal.="-$usada[fuente]-$usada[seccion_presupuestal]-$usada[vigencia_gasto]-$usada[medio_pago]";
                             $auxiliar =URL."/presupuesto/reportes/auxiliar/gastos";
                             $auxiliar.="?fecha_inicial=$arrFiltros[fecha_inicial]&fecha_final=$arrFiltros[fecha_final]&rubro=$rubroOriginal&tipo=proyecto_bpin";
                             

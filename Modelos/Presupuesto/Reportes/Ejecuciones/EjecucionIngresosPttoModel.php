@@ -101,6 +101,31 @@
             }
         }
 
+        public function selectRecaudoIndustria($con,$intVigenciaInicial,$intVigenciaFinal,$strFechaInicial,$strFechaFinal,$strDependencia,$strVigencia,$strFuente,$strSituacion){
+            try {
+                //code...
+                $sql = "SELECT det.fuente, 
+                det.seccion_presupuestal, 
+                det.medio_pago, 
+                det.vigencia_gasto, 
+                SUM(det.valor) as valor, 
+                det.productoservicio as cpc,
+                det.cuenta
+                FROM tesoindustriaretencione_ppto det
+                INNER JOIN tesoindustriaretenciones_cab trc ON trc.id=det.idrecibo
+                WHERE (det.vigencia = $intVigenciaInicial OR det.vigencia = $intVigenciaFinal) 
+                AND NOT(trc.estado='N' OR trc.estado='R') AND NOT(det.tipo='R') 
+                AND trc.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' $strDependencia $strVigencia $strSituacion $strFuente 
+                GROUP BY det.fuente, det.seccion_presupuestal, det.medio_pago, det.vigencia_gasto, det.productoservicio,det.cuenta
+                ORDER BY det.cuenta ASC";
+                
+                $request = $con->select_all($sql);
+                return $request;
+            } catch (\Throwable $th) {
+                return [];
+            }
+        }
+
         public function selectRecaudoSinRecibo($con,$intVigenciaInicial,$intVigenciaFinal,$strFechaInicial,$strFechaFinal,$strDependencia,$strVigencia,$strFuente,$strSituacion){
             $sql = "SELECT det.fuente, 
             det.seccion_presupuestal, 
@@ -590,6 +615,18 @@
                 $strSituacion
             );
 
+            $arrRecaudoIndustria = $this->selectRecaudoIndustria(
+                $con,
+                $intVigenciaInicial,
+                $intVigenciaFinal,
+                $strFechaInicial,
+                $strFechaFinal,
+                $strDependencia,
+                $strVigencia,
+                $strFuente,
+                $strSituacion
+            );
+
             $arrRecaudoSinRecibo = $this->selectRecaudoSinRecibo(
                 $con,
                 $intVigenciaInicial,
@@ -760,7 +797,7 @@
 
             $arrData = [$arrRecaudoRecibo,$arrRecaudoSinRecibo,$arrRecaudoBienes,$arrRecaudoTransporteSinRecibo,$arrRecaudoTransporteImpuesto,
             $arrRecaudoNotaBanco,$arrRecaudoTransferencia,$arrRecaudoRetencion,$arrRecaudoOtroEgreso,$arrRecaudoPago,$arrRecaudoFactura,
-            $arrRecaudoFacturaAcuerdo,$arrRecaudoFacturaAntiguo,$arrRecaudoFacturaCumaribo,$arrRecaudoSuperavit];
+            $arrRecaudoFacturaAcuerdo,$arrRecaudoFacturaAntiguo,$arrRecaudoFacturaCumaribo,$arrRecaudoSuperavit,$arrRecaudoIndustria];
 
             $arrCuentas = [];
             foreach ($arrData as $data) {

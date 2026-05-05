@@ -2599,6 +2599,11 @@ var app = new Vue({
                     return false;
                 }
 
+                if(this.fecha_cdp < this.fechaSolicitud){
+                    Swal.fire("Atención!","La fecha de CDP debe ser igual o mayor a la fecha de solicitud","warning");
+                    return false;
+                }
+
                 if(this.fecha_cdp != '' && this.objeto != '' && this.consecutivo != '' && this.detalles.length > 0){
 
                     Swal.fire({

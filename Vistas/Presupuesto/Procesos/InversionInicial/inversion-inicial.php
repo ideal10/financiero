@@ -148,6 +148,13 @@
                             <option v-for="item in arrDetallesSectorial" :value="item.codigo">{{ item.codigo }} - {{ item.nombre }}</option>
                         </select>
                     </div>
+
+                    <div class="form-control">                                        
+                        <label class="form-label m-0" for="">Sectorial gasto <span class="text-danger fw-bolder">*</span></label>
+                        <select v-model="sectorialGasto">
+                            <option v-for="item in arrGastoSectorial" :value="item.codigo">{{ item.codigo }} - {{ item.nombre }}</option>
+                        </select>
+                    </div>
                 </div>
             </div>
 

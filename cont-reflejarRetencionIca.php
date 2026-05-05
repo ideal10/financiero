@@ -175,43 +175,52 @@ date_default_timezone_set("America/Bogota");
 				$sqlr = "DELETE FROM comprobante_det WHERE id_comp='43 $consec' ";
 				mysqli_query($linkbd, $sqlr);
 
-				$sqlr = "SELECT fecha, concepto, valor, banco, tercero FROM tesoindustriaretenciones_cab WHERE id = '$consec'";
+				$sqlr = "SELECT fecha, concepto, valor, banco, tercero, estado FROM tesoindustriaretenciones_cab WHERE id = '$consec'";
 				$resp = mysqli_query($linkbd, $sqlr);
 				$row = mysqli_fetch_object($resp);
 
+				$varEstado = 1;
+				if($row->estado != 'S'){
+					$varEstado = 0;
+				}
+
 				//********Comprobante contable cabecera
 
-				$sqlr = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) VALUES ($consec, 43, '$row->fecha', '" . strtoupper($row->concepto) . "', 0, $row->valor, $row->valor, 0, '1')";
+				$sqlr = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) VALUES ($consec, 43, '$row->fecha', '" . strtoupper($row->concepto) . "', 0, $row->valor, $row->valor, 0, '$varEstado')";
 				mysqli_query($linkbd, $sqlr);
 
 				//********Comprobante contable detalle
-				$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P11' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P11' AND tipo='C' AND fechainicial<='$row->fecha')";
-				$res2 = mysqli_query($linkbd, $sqlr2);
-				while ($row2 = mysqli_fetch_row($res2)) {
-					$vigentem = '2025';
-					if ($row2[3] == 'N') {
-						if ($row2[6] == 'S') {
-							$valordeb = $row->valor;
-							$valorcred = 0;
-							$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) VALUES ('43 $consec', '$row2[4]','$row->tercero','$row2[5]','Retenciones Industria y Comercio','','$valordeb','$valorcred', '1', '$vigentem')";
-							mysqli_query($linkbd, $sqlr);
+				$sqldet = "SELECT valor, tercero FROM tesoindustriaretenciones_det WHERE id_cab = '$consec'";
+				$resdet = mysqli_query($linkbd, $sqldet);
+				while ($rowdet = mysqli_fetch_object($resdet)){
+					$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P11' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P11' AND tipo='C' AND fechainicial<='$row->fecha')";
+					$res2 = mysqli_query($linkbd, $sqlr2);
+					while ($row2 = mysqli_fetch_row($res2)) {
+						$vigentem = '2025';
+						if ($row2[3] == 'N') {
+							if ($row2[6] == 'S') {
+								$valordeb = $rowdet->valor;
+								$valorcred = 0;
+								/* $sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) VALUES ('43 $consec', '$row2[4]','$rowdet->tercero','$row2[5]','Retenciones Industria y Comercio','','$valordeb','$valorcred', '1', '$vigentem')";
+								mysqli_query($linkbd, $sqlr); */
 
-							$sqlbanco = "SELECT cuenta FROM tesobancosctas WHERE ncuentaban = '$row->banco'";
-							$resbanco = mysqli_query($linkbd, $sqlbanco);
-							$rowbanco = mysqli_fetch_row($resbanco);
-							$cuentacbr = $rowbanco[0];
+								$sqlbanco = "SELECT cuenta FROM tesobancosctas WHERE ncuentaban = '$row->banco'";
+								$resbanco = mysqli_query($linkbd, $sqlbanco);
+								$rowbanco = mysqli_fetch_row($resbanco);
+								$cuentacbr = $rowbanco[0];
 
-							$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque, valdebito,valcredito,estado,vigencia) VALUES ('43 $consec','$cuentacbr','$row->tercero','$row2[5]','Retenciones Industria y Comercio Banco','','$row->valor','0', '1','$vigentem')";
-							mysqli_query($linkbd, $sqlr);
+								$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque, valdebito,valcredito,estado,vigencia) VALUES ('43 $consec','$cuentacbr','$rowdet->tercero','$row2[5]','Retenciones Industria y Comercio Banco','','$rowdet->valor','0', '1','$vigentem')";
+								mysqli_query($linkbd, $sqlr);
 
-							$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) VALUES ('43 $consec', '$row2[4]','$row->tercero','$row2[5]','Retenciones Industria y Comercio','','0','$row->valor', '1', '$vigentem')";
-							mysqli_query($linkbd, $sqlr);
-						} else {
-							$valordeb = 0;
-							$valorcred = $row->valor;
-							$cuenta_retencionica = $row2[4];
-							$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) VALUES ('43 $consec', '$row2[4]','$row->tercero','$row2[5]','Retenciones Industria y Comercio','','$valordeb','$valorcred', '1', '$vigentem')";
-							mysqli_query($linkbd, $sqlr);
+								/* $sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) VALUES ('43 $consec', '$row2[4]','$rowdet->tercero','$row2[5]','Retenciones Industria y Comercio','','0','$rowdet->valor', '1', '$vigentem')";
+								mysqli_query($linkbd, $sqlr); */
+							} else {
+								$valordeb = 0;
+								$valorcred = $rowdet->valor;
+								$cuenta_retencionica = $row2[4];
+								$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) VALUES ('43 $consec', '$row2[4]','$rowdet->tercero','$row2[5]','Retenciones Industria y Comercio','','$valordeb','$valorcred', '1', '$vigentem')";
+								mysqli_query($linkbd, $sqlr);
+							}
 						}
 					}
 				}

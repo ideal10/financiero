@@ -82,6 +82,11 @@
     $router->setRoute("parametrizacion/presupuesto/secciones-presupuestales/crear/", "Parametrizacion/Presupuesto/SeccionesPresupuestales/crear");
 
     //Parámetros
+    $router->setRoute("parametrizacion/presupuesto/formatos-fut/menu/", "Parametrizacion/Presupuesto/FormatosFut/menu");
+    $router->setRoute("parametrizacion/presupuesto/formatos-fut/codigos/crear/", "Parametrizacion/Presupuesto/FormatosFut/crearCodigo");
+    $router->setRoute("parametrizacion/presupuesto/formatos-fut/codigos/ver/", "Parametrizacion/Presupuesto/FormatosFut/verCodigo");
+    $router->setRoute("parametrizacion/presupuesto/formatos-fut/codigos/buscar/", "Parametrizacion/Presupuesto/FormatosFut/buscarCodigo");
+    
     $router->setRoute("parametrizacion/presupuesto/parametros/menu/", "Parametrizacion/Presupuesto/Parametros/menu");
     $router->setRoute("parametrizacion/presupuesto/parametros/rubro/", "Parametrizacion/Presupuesto/Parametros/rubro");
 ?>

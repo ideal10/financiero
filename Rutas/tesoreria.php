@@ -20,20 +20,38 @@ $router->setRoute("tesoreria/pagos/nomina/empleados/buscar/", "Tesoreria/Pagos/E
 $router->setRoute("tesoreria/pagos/nomina/planilla/buscar/", "Tesoreria/Pagos/EgresoNomina/EgresoNomina/buscarPlanilla");
 $router->setRoute("tesoreria/pagos/nomina/descuentos/buscar/", "Tesoreria/Pagos/EgresoNomina/EgresoNomina/buscarDescuentos");
 
-$router->setRoute("tesoreria/pagos/nomina/empleados/pdf/", "Tesoreria/Pagos/EgresoNomina/EgresoNomina/pdf");
-$router->setRoute("tesoreria/pagos/nomina/planilla/pdf/", "Tesoreria/Pagos/EgresoNomina/EgresoNomina/pdf");
-$router->setRoute("tesoreria/pagos/nomina/descuentos/pdf/", "Tesoreria/Pagos/EgresoNomina/EgresoNomina/pdf");
+    $router->setRoute("tesoreria/pagos/nomina/empleados/pdf/","Tesoreria/Pagos/EgresoNomina/EgresoNomina/pdf");
+    $router->setRoute("tesoreria/pagos/nomina/planilla/pdf/","Tesoreria/Pagos/EgresoNomina/EgresoNomina/pdf");
+    $router->setRoute("tesoreria/pagos/nomina/descuentos/pdf/","Tesoreria/Pagos/EgresoNomina/EgresoNomina/pdf");
+
+    $router->setRoute("tesoreria/informes/egresos/","Tesoreria/Informes/InformeEgresos/informe");
+
+    //Predial
+    $router->setRoute("tesoreria/predial/reconocimiento/","Tesoreria/Predial/ReconocimientoLiquidacion/reconocimiento");
+
+    /* Recaudos */
+    $router->setRoute("tesoreria/recaudos/transferencia/buscar/","Tesoreria/Recaudos/RecaudoTransferencia/buscar");
+    $router->setRoute("tesoreria/recaudos/transferencia/crear/","Tesoreria/Recaudos/RecaudoTransferencia/crear");
+    $router->setRoute("tesoreria/recaudos/transferencia/ver/","Tesoreria/Recaudos/RecaudoTransferencia/ver");
+    $router->setRoute("tesoreria/recaudos/transferencia/pdf/","Tesoreria/Recaudos/RecaudoTransferencia/pdf");
+
+    $router->setRoute("tesoreria/liquidaciones/transferencia/buscar/","Tesoreria/Recaudos/LiquidacionTransferencia/buscar");
+    $router->setRoute("tesoreria/liquidaciones/transferencia/crear/","Tesoreria/Recaudos/LiquidacionTransferencia/crear");
+    $router->setRoute("tesoreria/liquidaciones/transferencia/ver/","Tesoreria/Recaudos/LiquidacionTransferencia/ver");
+    $router->setRoute("tesoreria/liquidaciones/transferencia/pdf/","Tesoreria/Recaudos/LiquidacionTransferencia/pdf");
+
+    //Otros recaudos
+    $router->setRoute("tesoreria/ingresos/otros-recaudos/ver/","Tesoreria/Ingresos/OtrosRecaudos/ver");
+    $router->setRoute("tesoreria/ingresos/otros-recaudos/crear/","Tesoreria/Ingresos/OtrosRecaudos/crear");
+    $router->setRoute("tesoreria/ingresos/otros-recaudos/buscar/","Tesoreria/Ingresos/OtrosRecaudos/buscar");
+    $router->setRoute("tesoreria/ingresos/otros-recaudos/pdf/","Tesoreria/Ingresos/OtrosRecaudos/pdf");
+
 
 /* ICA */
 
-//Retenciones
-$router->setRoute("tesoreria/ica/buscar/", "Tesoreria/Ica/Retenciones/buscar");
-$router->setRoute("tesoreria/ica/crear/", "Tesoreria/Ica/Retenciones/crear");
-$router->setRoute("gtesoreria/ica/ver/", "Tesoreria/Ica/Retenciones/ver");
-$router->setRoute("tesoreria/ica/retenciones/pdf/", "Tesoreria/Ica/Retenciones/Retenciones/pdf");
-
-/* Traslados */
-
-$router->setRoute("tesoreria/traslados/consignaciones/crear/", "Tesoreria/Traslados/Consignaciones/crear");
-$router->setRoute("tesoreria/traslados/consignaciones/buscar/", "Tesoreria/Traslados/Consignaciones/buscar");
-$router->setRoute("tesoreria/traslados/consignaciones/ver/", "Tesoreria/Traslados/Consignaciones/ver");
+     //Retenciones
+    $router->setRoute("tesoreria/ica/buscar/","Tesoreria/Ica/Retenciones/buscar");
+    $router->setRoute("tesoreria/ica/crear/","Tesoreria/Ica/Retenciones/crear");
+    $router->setRoute("tesoreria/ica/ver/","Tesoreria/Ica/Retenciones/ver");
+    $router->setRoute("tesoreria/ica/pdf/","Tesoreria/Ica/Retenciones/pdf");
+?>

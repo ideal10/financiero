@@ -1,5 +1,5 @@
 <?php
-    require_once BASE_URL."/Modelos/GestionHumana/Procesos/Nomina/Aprobar/AprobarModel.php";
+    HelperVarios::getFile("/Modelos/GestionHumana/Procesos/Nomina/Aprobar/AprobarModel");
     class AprobarNomina extends Controllers{
         public function __construct(){
             session_start();
@@ -10,6 +10,7 @@
             }
             $this->con = new AprobarModel();
         }
+
         public function buscar(){
             if(!empty($_SESSION)){
                 $data['botones'] = [
@@ -29,6 +30,7 @@
                 die();
             }
         }
+
         public function ver($params){
             if(!empty($_SESSION)){
                 $intId = intval($params);
@@ -51,6 +53,7 @@
                 die();
             }
         }
+        
         public function reflejar(){
             if(!empty($_SESSION)){
                 if($_POST){
@@ -62,6 +65,7 @@
             }
             die();
         }
+
         public function setReflejar($intId,$intModo){
             if(!$intModo){
                 $request = $this->con->selectEdit($intId);
@@ -74,7 +78,7 @@
                         $requestComp = setComprobanteCab($request['id'],$request['fecha'],$concepto,0,4,1,true);
                         if($requestComp > 0){
                             $detalle = $this->con->selectNominaDetalle($request['nomina'],$request['tipo'],$request['codigo']);
-                            $detalle = $this->con->orderData($detalle,$strMes);
+                            $detalle = $this->con->ordenar($detalle,$strMes);
                             $this->con->insertComprobanteDet($request['id'],$detalle,$strFecha);
                             $arrResponse = array("status"=>true,"msg"=>"Se ha reflejado correctamente.");
                         }else{
@@ -100,7 +104,7 @@
                             $requestComp = setComprobanteCab($request['id'],$cab['fecha'],$concepto,0,4,1,true);
                             if($requestComp > 0){
                                 $detalle = $this->con->selectNominaDetalle($request['nomina'],$request['tipo'],$request['codigo']);
-                                $detalle = $this->con->orderData($detalle,$strMes);
+                                $detalle = $this->con->ordenar($detalle,$strMes);
                                 $this->con->insertComprobanteDet($request['id'],$detalle);
                                 $arrResponse = array("status"=>true,"msg"=>"Se ha reflejado correctamente.");
                             }else{
@@ -118,6 +122,7 @@
             }
             return $arrResponse;
         }
+
         public function getBuscar(){ 
             if(!empty($_SESSION)){
                 if($_POST){
@@ -133,6 +138,7 @@
             }
             die();
         }
+
         public function getDatos(){
             if(!empty($_SESSION)){
                 if($_POST){

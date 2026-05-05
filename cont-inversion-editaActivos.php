@@ -97,10 +97,9 @@ date_default_timezone_set("America/Bogota");
 					<div class="form-control w-15">
 						<label class="form-label">Código<span class="text-danger fw-bolder">*</span></label>
 						<div class="d-flex">
-							<button type="button" class="btn btn-primary" @click="nextItem('prev')">
-								<< /button>
-									<input type="text" style="text-align:center;" v-model="consecutivo" @change="nextItem()" readonly>
-									<button type="button" class="btn btn-primary" @click="nextItem('next')">></button>
+							<button type="button" class="btn btn-primary" @click="nextItem('prev')"><</button>
+							<input type="text" style="text-align:center;" v-model="consecutivo" @change="nextItem()" readonly>
+							<button type="button" class="btn btn-primary" @click="nextItem('next')">></button>
 						</div>
 					</div>
 

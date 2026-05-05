@@ -470,5 +470,31 @@
             $request = $con->select($sql)['nombre'];
             return $request;
         }
+
+        public static function getCuentasSectores(){
+            $con = new Mysql();
+			$sql = "SELECT * FROM ccpet_cuentasectores";
+			$request = $con->select_all($sql);
+			return $request;
+		}
+
+        public static function orderRubro($data){
+            $rubro = $data;
+            if($data['bpim'] != ""){
+                $rubro['subprograma'] = HelperPresupuesto::getSubprograma(substr($data['indicador'],0,4))['partes'];
+                $rubro['indicador_codigo'] = $data['indicador'];
+                $rubro['indicador'] = HelperPresupuesto::getIndicador($data['indicador'])['partes'];
+                $parametrosRubro = HelperPresupuesto::getParametroRubro('inversion');
+            }else{
+                $parametrosRubro = HelperPresupuesto::getParametroRubro('funcionamiento');
+            }
+            $rubro['rubro'] = HelperPresupuesto::getRubro($parametrosRubro,$rubro);
+            $rubro['indicador'] = $rubro['indicador_codigo'];
+            $rubro['nombre_rubro'] = HelperPresupuesto::getNombreRubro($rubro);
+            $codigoRubro = $rubro['rubro'];
+            $nombreRubro = $rubro['nombre_rubro'];
+
+            return ["codigo"=>$codigoRubro,"nombre"=>$nombreRubro];
+        }
     }
 ?>

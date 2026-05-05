@@ -79,23 +79,6 @@
                 $strFecha = date("d/m/Y H:i:s");
                 $strIp = $_SERVER['REMOTE_ADDR'];
 
-                $this->setY(230);
-                $this->setX(60);
-                $this->SetFont('helvetica','B',9);
-                $this->SetFillColor(51, 153, 204);
-                $this->SetTextColor(255,255,255);
-                $this->cell(85,4,'Recibido y sello','LRTB',0,'C',1);
-                $this->ln();
-                $this->setX(60);
-                $this->SetFont('helvetica','',7);
-                $this->SetTextColor(0,0,0);
-                $this->SetFillColor(255,255,255);
-                $this->cell(85,20,'','LRTB',0,'L',1);
-
-
-                $this->ln();
-                $this->ln();
-
                 $this->SetFont('helvetica', 'I', 8);
                 $txt = <<<EOD
                 $strDireccion $strTelefono
@@ -109,7 +92,7 @@
                 $this->Cell(50, 10, 'Hecho por: '.$strUsuario, 00, false, 'C', 0, '', 0, false, 'T', 'M');
                 $this->Cell(30, 10, 'Impreso por: '.$strNick, 0, false, 'C', 0, '', 0, false, 'T', 'M');
                 $this->Cell(30, 10, 'IP: '.$strIp, 0, false, 'C',0, '', 0, false, 'T', 'M');
-                $this->Cell(30, 10, 'Fecha: '.$strFecha, 0, false, 'C', 0, '', 0, false, 'T', 'M');
+                //$this->Cell(30, 10, 'Fecha: '.$strFecha, 0, false, 'C', 0, '', 0, false, 'T', 'M');
                 $this->Cell(30, 10, 'IDEAL.10 S.A.S', 0, false, 'C', 0, '', 0, false, 'T', 'M');
                 $this->Cell(20, 10, 'Pagina '.$this->getAliasNumPage().'/'.$this->getAliasNbPages(), 0, false, 'C', 0, '', 0, false, 'T', 'M');
             }
@@ -118,7 +101,14 @@
         $strFileName = $data['nombre_archivo'];
         $strModulo = $data['modulo'];
         $strTitulo = $data['titulo_pagina'];
-        $strFecha = date_format(date_create("now"),"d/m/Y");
+        $strFechafirma = date_format(date_create("now"),"Y-m-d");
+        $colores = getColores();
+        $intConsecutivo = 0;
+
+        setFirmaPdf(["firma"=>13,"consecutivo"=>$intConsecutivo,"fecha"=>$strFechafirma]);
+        $firma = getFirmaPdf(["firma"=>13,"consecutivo"=>$intConsecutivo,"fecha"=>$strFechafirma]);
+        $nombreFirma = !empty($firma) ? ucwords(strtolower($firma[0]['nombre'])) : "";
+        $cargoFirma = !empty($firma) ? ucfirst(strtolower($firma[0]['cargo'])) : "";
 
         $pdf = new MYPDF('P','mm','Letter', true, 'iso-8859-1', false);
         $pdf->setHeaderData("",0,"","'',$strFecha,'',$strTitulo,$strModulo");
@@ -276,6 +266,23 @@
             $pdf->MultiCell(90,4,formatNum($arrTercero['neto']),"",'R',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->ln();
         }
+
+        $pdf->setX(60);
+        $pdf->SetFont('helvetica','B',9);
+        $pdf->SetFillColor($colores['blue_light']['rgb']['r'],$colores['blue_light']['rgb']['g'],$colores['blue_light']['rgb']['b']);
+        $pdf->cell(90,4,"Firma",'LRTB',0,'C',1);
+        $pdf->ln();
+        $pdf->setX(60);
+        $pdf->SetFont('helvetica','',7);
+        $pdf->SetFillColor($colores['white']['rgb']['r'],$colores['white']['rgb']['g'],$colores['white']['rgb']['b']);
+        $pdf->cell(90,20,'','LRTB',0,'L',1);
+        $pdf->ln();
+        $pdf->setX(60);
+        $pdf->cell(90,4,"Nombre: $nombreFirma",'LRTB',0,'L',1);
+        $pdf->ln();
+        $pdf->setX(60);
+        $pdf->cell(90,4,"Cargo: $cargoFirma",'LRTB',0,'L',1);
+
         $pdf->ln();
         $pdf->ln();
         $pdf->Output($strFileName.'.pdf', 'I');

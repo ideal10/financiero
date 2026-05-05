@@ -76,10 +76,12 @@ if (!checkPermisoLegacy("r", "teso-informestesoreria")) {
 										<li onClick="location.href='teso-cxpreporte.php'" style="cursor:pointer;">Saldos Cxp</li>
 										<li onClick="location.href='teso-reporteprescripcion.php'" style="cursor:pointer;">Reporte de prescripcion predial</li>
 										<li onClick="location.href='teso-cuentas_xp_nomina.php'" style="cursor:pointer;">Saldos Nomina</li>
+                                        <li onClick="location.href='teso-reportecxp.php'" style="cursor:pointer;">Reporte Cuentas Por Pagar</li>
 									</td>
 									<td style="vertical-align:top">
-										<li onClick="location.href='teso-reporteEgresos'" style="cursor:pointer;">Reporte de egresos</li>
+										<li onClick="location.href='<?=URL_LEGACY?>/tesoreria/informes/egresos'" style="cursor:pointer;">Reporte de egresos</li>
 										<li onClick="location.href='teso-reporte-comision'" style="cursor:pointer;">Reporte comisiones</li>
+										
 									</td>
 								</tr>
 							</table>

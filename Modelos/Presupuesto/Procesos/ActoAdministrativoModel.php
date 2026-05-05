@@ -1,22 +1,28 @@
 <?php 
     class ActoAdministrativoModel extends Mysql {
         private $arrData;
+        private $tablas = [
+            1=>"ccpetacuerdos",
+            2=>"plan_acuerdos",
+        ];
+        private $tabla;
 
         function __construct(){
             parent::__construct();
         }
 
         public function insertDatos(array $data){
+            $this->setTabla($data['tipo_acto_administrativo']);
             $vigencia = getVigenciaActual();
             $this->arrData = $data;
-            $sql = "SELECT * FROM ccpetacuerdos 
+            $sql = "SELECT * FROM {$this->tabla} 
             WHERE consecutivo = '{$this->arrData['numero']}' AND tipo_acto_adm = '{$this->arrData['tipo_acto']}' 
             AND vigencia = '$vigencia' AND estado != 'N'";
 
             $request = $this->select($sql);
             $return = "";
             if(empty($request)){
-                $sql = "INSERT INTO ccpetacuerdos (consecutivo, numero_acuerdo, fecha, vigencia, valoradicion, 
+                $sql = "INSERT INTO {$this->tabla} (consecutivo, numero_acuerdo, fecha, vigencia, valoradicion, 
                 valorreduccion, valortraslado, valorinicial, estado, tipo, tipo_acto_adm,archivo) 
                 VALUES (?,?,?,?,?,?,?,?,?,?,?,?)";
                 $request = $this->insert($sql,[
@@ -42,16 +48,17 @@
         }
 
         public function updateDatos(array $data){
+            $this->setTabla($data['tipo_acto_administrativo']);
             $this->arrData = $data;
             $vigencia = getVigenciaActual();
-            $sql = "SELECT * FROM ccpetacuerdos 
+            $sql = "SELECT * FROM {$this->tabla} 
             WHERE consecutivo = '{$this->arrData['numero']}' AND tipo_acto_adm = '{$this->arrData['tipo_acto']}' 
             AND vigencia = '$vigencia' AND estado != 'N' AND id_acuerdo != '{$this->arrData['id']}'";
 
             $request =$this->select($sql);
             if(empty($request)){
                 if($this->arrData['archivo'] != ""){
-                    $sql = "UPDATE ccpetacuerdos SET consecutivo=?,numero_acuerdo=?, fecha=?,valoradicion=?, 
+                    $sql = "UPDATE {$this->tabla} SET consecutivo=?,numero_acuerdo=?, fecha=?,valoradicion=?, 
                     valorreduccion=?, valortraslado=?, valorinicial=?, tipo=?, tipo_acto_adm=?,archivo=? 
                     WHERE id_acuerdo = ?";
                     $request = $this->update($sql,[
@@ -68,7 +75,7 @@
                         $this->arrData['id'],
                     ]);
                 }else{
-                    $sql = "UPDATE ccpetacuerdos SET consecutivo=?,numero_acuerdo=?, fecha=?,valoradicion=?, 
+                    $sql = "UPDATE {$this->tabla} SET consecutivo=?,numero_acuerdo=?, fecha=?,valoradicion=?, 
                     valorreduccion=?, valortraslado=?, valorinicial=?, tipo=?, tipo_acto_adm=?
                     WHERE id_acuerdo = ?";
                     $request = $this->update($sql,[
@@ -91,7 +98,8 @@
             return $request;
         }
 
-        public function selectDato(int $id){
+        public function selectDato(int $id,$intTipo){
+            $this->setTabla($intTipo);
             $sql = "SELECT consecutivo,
             id_acuerdo as id,
             numero_acuerdo as descripcion,
@@ -105,12 +113,14 @@
             tipo as tipo_acuerdo,
             archivo,
             estado
-            FROM ccpetacuerdos WHERE id_acuerdo = $id";
+            FROM {$this->tabla} WHERE id_acuerdo = $id";
             $request = $this->select($sql);
             return $request;
         }
 
-        public function selectDatos($intPaginas,$intPaginaNow,$strFechaInicial,$strFechaFinal,$strBuscar){
+        public function selectDatos($intPaginas,$intPaginaNow,$strFechaInicial,$strFechaFinal,$strBuscar,$intTipo){
+            $this->setTabla($intTipo);
+            
             $limit ="";
             $intInicio = ($intPaginaNow-1)*$intPaginas;
             if($intPaginas != 0){
@@ -129,13 +139,13 @@
             tipo as tipo_acuerdo,
             archivo,
             estado
-            FROM ccpetacuerdos 
+            FROM {$this->tabla} 
             WHERE numero_acuerdo LIKE '$strBuscar%' 
             AND fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' 
             ORDER BY id_acuerdo DESC $limit";
 
             $sqlTotal = "SELECT COUNT(*) as total
-            FROM ccpetacuerdos 
+            FROM {$this->tabla} 
             WHERE numero_acuerdo LIKE '$strBuscar%' 
             AND fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' 
             ORDER BY id_acuerdo DESC $limit";
@@ -155,10 +165,15 @@
             return $arrResponse;
         }
 
-        public function deleteDatos(int $id, int $vigencia){
-            $sql = "UPDATE ccpetacuerdos SET estado = ? WHERE consecutivo = ? AND vigencia = ?";
-            $request = $this->update($sql,["N",$id,$vigencia]);
+        public function deleteDatos(int $id, int $intTipo){
+            $this->setTabla($intTipo);
+            $sql = "UPDATE {$this->tabla} SET estado = ? WHERE id_acuerdo = ?";
+            $request = $this->update($sql,["N",$id]);
             return $request;
+        }
+
+        private function setTabla($tipo){
+            $this->tabla = $this->tablas[$tipo];
         }
 
     }

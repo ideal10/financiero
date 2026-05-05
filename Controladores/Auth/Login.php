@@ -63,7 +63,7 @@
 
         private function updateInfo(){
             require_once BASE_URL.'/Librerias/services/Navegacion/Navegacion.php';
-            insertFuncionesAuditoria("srv_funciones",["Reversion Factura"]);
+            insertFuncionesAuditoria("teso_funciones",["Otros Recaudos"]);
             $this->model->insertFirmasCabecera([
                 [
                     "id"=>1,

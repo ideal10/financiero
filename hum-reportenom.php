@@ -137,7 +137,8 @@ date_default_timezone_set("America/Bogota");
 			<?php
 
 			if ($_POST['oculto'] == '1') {
-				$sqlfc = "SELECT fecha FROM humnomina WHERE id_nom = '" . $_POST['nnomina'] . "'";
+				$idNomina = $_POST['nnomina'];
+				$sqlfc = "SELECT fecha FROM humnomina WHERE id_nom = '$idNomina'";
 				$rowfc = mysqli_fetch_row(mysqli_query($linkbd, $sqlfc));
 				$fecha = $rowfc[0];
 				echo "<input type='hidden' name='fecha' value='$rowfc[0]'/>";
@@ -147,13 +148,13 @@ date_default_timezone_set("America/Bogota");
 				$_POST['totaldevini'] = $_POST['totalauxalim'] = $_POST['totalauxtra'] = $_POST['totalhorex'] = $_POST['totaldevtot'] = 0;
 				$_POST['totalsalud'] = $_POST['totalpension'] = $_POST['totalfondosolida'] = $_POST['totalotrasreducciones'] = 0;
 				$_POST['totaldeductot'] = $_POST['totalnetopago'] = $_POST['totalretef'] = 0;
-				$sqlr = "SELECT * FROM humnomina WHERE id_nom = " . $_POST['nnomina'] . "";
+				$sqlr = "SELECT * FROM humnomina WHERE id_nom = '$idNomina'";
 				$resp = mysqli_query($linkbd, $sqlr);
 				while ($row1 = mysqli_fetch_row($resp)) {
 					echo "<script> document.form2.vigencias.value = $row1[7]; </script>";
 				}
 				//$sqlrt = "SELECT id_nom, cedulanit, salbas, diaslab, SUM(devendias), SUM(ibc), SUM(auxalim), SUM(auxtran), SUM(valhorex), SUM(totaldev), SUM(salud), SUM(saludemp), SUM(pension), SUM(pensionemp), SUM(fondosolid), SUM(retefte), SUM(otrasdeduc), SUM(totaldeduc), SUM(netopagar), idfuncionario FROM humnomina_det WHERE id_nom = '".$_POST['nnomina']."' GROUP BY idfuncionario ";
-				$sqlrt = "SELECT id_nom, cedulanit, salbas, diaslab, SUM(devendias) as devendias, SUM(CASE WHEN salud != 0 OR saludemp != 0 OR pension != 0 OR pensionemp != 0 THEN ibc ELSE 0 END) as ibc, SUM(auxalim) as auxalim, SUM(auxtran) as auxtran, SUM(valhorex) as valhorex, SUM(totaldev) as totaldev, SUM(salud) as salud, SUM(saludemp) as saludemp, SUM(pension) as pension, SUM(pensionemp) as pensionemp, SUM(fondosolid) as fondosolid, SUM(retefte) as retefte, SUM(otrasdeduc) as otrasdeduc, SUM(totaldeduc) as totaldeduc, SUM(netopagar) as netopagar, idfuncionario FROM humnomina_det WHERE id_nom = '" . $_POST['nnomina'] . "' GROUP BY idfuncionario";
+				$sqlrt = "SELECT id_nom, cedulanit, MAX(salbas) , diaslab, SUM(devendias) as devendias, SUM(CASE WHEN salud != 0 OR saludemp != 0 OR pension != 0 OR pensionemp != 0 THEN ibc ELSE 0 END) as ibc, SUM(auxalim) as auxalim, SUM(auxtran) as auxtran, SUM(valhorex) as valhorex, SUM(totaldev) as totaldev, SUM(salud) as salud, SUM(saludemp) as saludemp, SUM(pension) as pension, SUM(pensionemp) as pensionemp, SUM(fondosolid) as fondosolid, SUM(retefte) as retefte, SUM(otrasdeduc) as otrasdeduc, SUM(totaldeduc) as totaldeduc, SUM(netopagar) as netopagar, idfuncionario FROM humnomina_det WHERE id_nom = '$idNomina' GROUP BY idfuncionario";
 				$respt = mysqli_query($linkbd, $sqlrt);
 				$ntr = mysqli_num_rows($respt);
 				echo "
@@ -184,7 +185,7 @@ date_default_timezone_set("America/Bogota");
 					$empleado = buscatercero($rowt[1]);
 					$diasla = $diasnov = $pagosubali = 0;
 					$devenfun = $rowt[4];
-					$sqldl = "SELECT diaslab,detalle FROM humnomina_det WHERE id_nom = '" . $_POST['nnomina'] . "' AND idfuncionario='$rowt[19]' AND tipopago='01'";
+					$sqldl = "SELECT diaslab,detalle FROM humnomina_det WHERE id_nom = '$idNomina' AND idfuncionario='$rowt[19]' AND tipopago='01'";
 					$resdl = mysqli_query($linkbd, $sqldl);
 					while ($rowdl = mysqli_fetch_row($resdl)) {
 						if ($rowdl[1] == 'nomina') {
@@ -193,7 +194,8 @@ date_default_timezone_set("America/Bogota");
 							$diasnov = $diasnov + $rowdl[0];
 						}
 					}
-					$sqlsub = "SELECT netopagar FROM humnomina_det WHERE id_nom = '" . $_POST['nnomina'] . "' AND idfuncionario = '$rowt[19]' AND tipopago='04'";
+					
+					$sqlsub = "SELECT netopagar FROM humnomina_det WHERE id_nom = '$idNomina' AND idfuncionario = '$rowt[19]' AND (tipopago = '04' OR tipopago = '50')";
 					$ressub = mysqli_query($linkbd, $sqlsub);
 					$rowsub = mysqli_fetch_row($ressub);
 					if (@$rowsub[0] != '') {
@@ -202,7 +204,7 @@ date_default_timezone_set("America/Bogota");
 					} else {
 						$pagosubali = $rowt[6];
 					}
-					$sqlsub = "SELECT netopagar FROM humnomina_det WHERE id_nom = '" . $_POST['nnomina'] . "' AND idfuncionario = '$rowt[19]' AND tipopago = '05'";
+					$sqlsub = "SELECT netopagar FROM humnomina_det WHERE id_nom = '$idNomina' AND idfuncionario = '$rowt[19]' AND (tipopago = '05' OR tipopago = '51')";
 					/* $sqlsub="SELECT devendias FROM humnomina_det WHERE id_nom = '".$_POST['nnomina']."' AND idfuncionario = '$rowt[19]' AND tipopago='05'"; */
 					$ressub = mysqli_query($linkbd, $sqlsub);
 					$rowsub = mysqli_fetch_row($ressub);
@@ -212,10 +214,10 @@ date_default_timezone_set("America/Bogota");
 					} else {
 						$pagosubtrans = $rowt[6];
 					}
-					$sqlsub = "SELECT SUM(netopagar) FROM humnomina_det WHERE id_nom = '" . $_POST['nnomina'] . "' AND idfuncionario = '$rowt[19]' AND tipopago <> '01' AND tipopago <> '04' AND tipopago <> '05'";
+					$sqlsub = "SELECT SUM(netopagar) FROM humnomina_det WHERE id_nom = '$idNomina' AND idfuncionario = '$rowt[19]' AND tipopago <> '01' AND tipopago <> '04' AND tipopago <> '05'";
 					/* $sqlsub="SELECT SUM(devendias) FROM humnomina_det WHERE id_nom = '".$_POST['nnomina']."' AND idfuncionario = '$rowt[19]' AND tipopago <> '01' AND tipopago <> '04' AND tipopago <> '05'" ; */
 					$ressub = mysqli_query($linkbd, $sqlsub);
-					$rowsub = mysqli_fetch_row($ressub2);
+					$rowsub = mysqli_fetch_row($ressub);
 					if (@$rowsub[0] != '') {
 						$pagosotros = $rowsub[0];
 						$devenfun = $devenfun - $rowsub[0];

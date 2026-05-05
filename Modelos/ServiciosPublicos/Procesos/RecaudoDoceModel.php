@@ -192,6 +192,9 @@ class RecaudoDoceModel extends Mysql
             $sqlFactura = "UPDATE srvcortes_detalle SET estado_pago = ? WHERE numero_facturacion = $numeroFactura";
             $this->update($sqlFactura, ["S"]);
 
+            $sqlComprobante = "UPDATE comprobante_cab SET estado = ? WHERE numerotipo = $consecutivo AND tipo_comp = 30";
+            $this->update($sqlComprobante, ["0"]);
+
             $this->commit();
             return array("status" => true, "msg" => "Factura anulada con exito");
         } catch (Exception $e) {
