@@ -103,6 +103,8 @@
                         $tabla = "ptto_codigos_fut";
                     }else if($strCrud == "fuentes"){
                         $tabla = "ptto_fuentes_fut";
+                    }else if($strCrud == "formatos"){
+                        $tabla = "ptto_formatos_fut";
                     }
 
                     if(!empty($request)){
@@ -112,6 +114,10 @@
                             "data"=>$request,
                             "consecutivos"=>getConsecutivos($tabla,"id"),
                         );
+
+                        if($strCrud == "formatos"){
+                            $arrResponse['fuentes'] = $this->model->selectFuentes();
+                        }
                     }else{
                         $arrResponse = array("status"=>false,"consecutivo"=>searchConsec($tabla,"id")-1);
                     }

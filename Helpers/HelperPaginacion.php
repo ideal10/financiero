@@ -1181,7 +1181,8 @@
             OR cab.programa LIKE '$strBuscar%'  
             OR cab.bpin LIKE '$strBuscar%' 
             OR det.meta LIKE '$strBuscar%' 
-            OR det.indicador LIKE '$strBuscar%')
+            OR det.indicador LIKE '$strBuscar%' 
+            OR CONCAT(det.indicador,'-',cab.bpin,'-',det.meta) LIKE '$strBuscar%')
             ORDER BY det.indicador ASC $limit";
 
             $sqlTotal = "SELECT DISTINCT cab.bpin,

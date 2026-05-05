@@ -8,7 +8,6 @@
         }
 
         public function insertDatos(array $data,$crud){
-            dep($data);exit;
             $this->data = $data;
 
             if($crud == "codigos"){
@@ -60,8 +59,14 @@
                 $this->delete("DELETE FROM ptto_formatos_fut_det WHERE formato_id = ?",[$this->id]);
                 
                 foreach ($detalle as $det) {
-                    $sql = "INSERT INTO ptto_formatos_fut_det(bpin,indicador,meta,cuenta,formato_id) VALUES(?,?,?,?,?)";
-                    $this->insert($sql,[$det['bpin'],$det['indicador'],$det['meta'],$det['cuenta'],$this->id]);
+                    $sql = "INSERT INTO ptto_formatos_fut_det(bpin,indicador,meta,cuenta,codigo_fut,formato_id) VALUES(?,?,?,?,?,?)";
+                    $this->insert($sql,[
+                        $det['bpin'] != "" ? $det['bpin'] : "",
+                        $det['bpin'] != "" ? $det['indicador'] :"",
+                        $det['bpin'] != "" ? $det['meta'] :"",
+                        $det['bpin'] == "" ? $det['codigo'] : "",
+                        $det['codigo_fut_id'],
+                        $this->id]);
                 }
             }
         }
@@ -88,6 +93,17 @@
                 }else{
                     $request = "existe";
                 }
+            }else if ($crud == "formatos"){
+                $sql = "SELECT * FROM ptto_formatos_fut WHERE id != $this->id AND codigo = ?";
+                $request = $this->select($sql,[$data['codigo']]);
+
+                if(empty($request)){
+                    $sql = "UPDATE ptto_formatos_fut SET codigo=?,nombre=? WHERE id = ?";
+                    $request = $this->update($sql,[$data['codigo'],$data['nombre'],$this->id]);
+                    $this->insertDatosDetalle($crud);
+                }else{
+                    $request = "existe";
+                }
             }
 
             return $request;
@@ -107,6 +123,45 @@
                     INNER JOIN ccpet_fuentes_cuipo f ON f.id = det.cuipo 
                     WHERE det.fuente_id =?";
                     $request['detalle'] = $this->select_all($sql,[$id]);
+                }
+            }else if($crud=="formatos"){
+                $sql = "SELECT * FROM ptto_formatos_fut WHERE id = ?";
+                $request = $this->select($sql,[$id]);
+                if(!empty($request)){
+                    $request['fuentes'] = json_decode($request['fuentes'],true);
+                    $sql = "SELECT det.indicador,
+                    det.bpin,
+                    det.meta,
+                    det.cuenta,
+                    co.codigo as codigo_fut,
+                    co.nombre as nombre_fut,
+                    co.id as codigo_fut_id
+                    FROM ptto_formatos_fut_det det
+                    INNER JOIN ptto_codigos_fut co ON co.id = det.codigo_fut
+                    WHERE det.formato_id =?";
+                    $detalle = $this->select_all($sql,[$id]);
+
+                    foreach ($detalle as &$det) {
+                        $cuenta = "";
+                        if($det['bpin'] != ""){
+                            $cuenta = HelperPaginacion::cuentasInversionCCPET(1,1,
+                                $det['indicador']."-".$det['bpin']."-".$det['meta']
+                            )['data'];    
+                        }else{
+                            $cuenta = HelperPaginacion::cuentasGastosCCPET(1,1,$det['cuenta'])['data'];
+                            if(empty($cuenta)){
+                                $cuenta = HelperPaginacion::cuentasIngresosCCPET(1,1,$det['cuenta'])['data'];
+                            }
+                        }
+                        $cuenta = $cuenta[0];
+                        $cuenta['codigo_fut'] = $det['codigo_fut'];
+                        $cuenta['nombre_fut'] = $det['nombre_fut'];
+                        $cuenta['codigo_fut_id'] = $det['codigo_fut_id'];
+
+                        $det = $cuenta;
+                    }
+
+                    $request['detalle'] = $detalle;
                 }
             }
 

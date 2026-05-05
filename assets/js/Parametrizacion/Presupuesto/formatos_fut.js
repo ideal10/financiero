@@ -110,11 +110,10 @@ const app = {
                     if(objData.status){
                         Swal.fire("Guardado",objData.msg,"success");
                         if(objData.id && vueObj.intConsecutivo == 0){
-                            /* setTimeout(function(){
+                            setTimeout(function(){
                                 window.location.href=base_url+'/parametrizacion/presupuesto/formatos-fut/formatos/ver/'+objData.id;
-                            },1500); */
+                            },1500);
                         }
-
                     }else{
                         vueObj.errores = objData.errores ? objData.errores : [];
                         Swal.fire("Error",objData.msg,"error");
@@ -158,7 +157,7 @@ const app = {
             const codigo = this.$refs.intConsecutivo.value;
             let formData = new FormData();
             formData.append("codigo",codigo);
-            formData.append("crud","fuentes");
+            formData.append("crud","formatos");
 
             this.isLoading = true;
             const response = await fetch(base_url+"/Parametrizacion/Presupuesto/FormatosFutCrud/getDatos",{method:"POST",body:formData});
@@ -171,9 +170,10 @@ const app = {
                 this.strNombre = objData.data.nombre;
                 this.strCodigo = objData.data.codigo;
                 this.arrDetalle = objData.data.detalle;
-                this.isFuente = objData.data.aplica == 1 ? true : false;
+                this.arrFuentes = objData.fuentes;
+                this.selectFuentes = objData.data.fuentes;
             }else{
-                window.location.href=base_url+'/parametrizacion/presupuesto/formatos-fut/fuentes/ver/'+objData.consecutivo;
+                window.location.href=base_url+'/parametrizacion/presupuesto/formatos-fut/formatos/ver/'+objData.consecutivo;
             }
         },
 
@@ -201,10 +201,11 @@ const app = {
                 "nombre":this.objCuenta.nombre,
                 "codigo":this.objCuenta.codigo,
                 "codigo_fut":this.objCodigo.codigo,
+                "codigo_fut_id":this.objCodigo.id,
                 "nombre_fut":this.objCodigo.nombre,
-                "bpin":this.objCodigo.bpin,
-                "indicador":this.objCodigo.indicador,
-                "meta":this.objCodigo.meta,
+                "bpin":this.objCuenta.bpin,
+                "indicador":this.objCuenta.indicador,
+                "meta":this.objCuenta.meta,
             }
 
             let flag = this.arrDetalle.filter(function(e){
@@ -226,7 +227,7 @@ const app = {
         },
 
         view:function(id){
-            window.location.href=base_url+'/parametrizacion/presupuesto/formatos-fut/fuentes/ver/'+id
+            window.location.href=base_url+'/parametrizacion/presupuesto/formatos-fut/formatos/ver/'+id
         },
 
         selectItem:function(data,type=""){
@@ -253,7 +254,7 @@ const app = {
             }else if(type=="prev" && this.arrConsecutivos[--index]){
                 id = this.arrConsecutivos[index--].id;
             }
-            window.location.href=base_url+'/parametrizacion/presupuesto/formatos-fut/fuentes/ver/'+id;
+            window.location.href=base_url+'/parametrizacion/presupuesto/formatos-fut/formatos/ver/'+id;
         },
 
         delItem:function(id){

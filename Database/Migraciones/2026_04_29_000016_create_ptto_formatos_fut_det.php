@@ -8,6 +8,7 @@ return new class($con) extends Migration {
             indicador varchar(200) NOT NULL,
             meta varchar(200) NOT NULL,
             cuenta varchar(200) NOT NULL,
+            codigo_fut int NOT NULL,
             formato_id int NOT NULL,
             PRIMARY KEY (id),
             FOREIGN KEY (formato_id) REFERENCES ptto_formatos_fut (id) 
