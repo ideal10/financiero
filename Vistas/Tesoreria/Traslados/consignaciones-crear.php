@@ -46,7 +46,7 @@
             </div>
             <div class="form-control">
                 <label class="form-label">Valor:</label>
-                <input type="text" v-model="txtValor">
+                <input type="text" @input = "formatInputNumber(this, 'valor_formato', 'valor')" v-model="valor_formato">
             </div>
             <div class="form-control justify-between w-30">
                 <label class= "form-label"> &nbsp;</label>
@@ -79,14 +79,21 @@
             <td>{{data.consignacion}}</td>
             <td>{{data.cuentabancaria}}</td>
             <td>{{data.banco}}</td>
-            <td class="text-right">{{data.valor}}</td>
+            <td v-if="data.type!='total'" class="text-right">
+                <div class="d-flex" style="width:150px;">
+                    <div class="form-control">
+                        <input type="text" class="text-right" @input="formatInputNumber(data,'valor_formato','valor')" v-model="data.valor_formato">
+                    </div>
+                </div>
+            </td>
+            
             <td><app-button @click="eliminarFila(index)" btn="eliminar"></app-button></td>
         </tr>
 
         <tr class="text-center">
             <th colspan="3"></th>
             <th style="text-align: right;">Total:</th>
-             <th style="text-align: right;">{{total}}</th>
+             <th style="text-align: right;">{{$formatNumber(total)}}</th>
         </tr>
 
     </thead>

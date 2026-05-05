@@ -1,4 +1,5 @@
 import Button from "../../Components/button.js";
+import { formatNumber,cleanFormatNumber } from "../../utils/generales.js";
 const app = ({
     components:{
         "app-button":Button,
@@ -18,15 +19,33 @@ const app = ({
             ],
             objCuentasBancarias:{cuenta_banco:"",nombre:""},
             objConsignaciones:{nombre:"",codigo:""},
+            objConsignacion:{
+                id_consignacion:"",
+                fecha:"",
+                concepto:"",
+                detalle:[]
+            },
             selectCentroCosto:'',
             arrCentroCostos:[],
-            txtValor:'',
+            valor:'',
+            valor_formato:'',
             txtValorSinFormato:'',
             detalles:[],
             txtNoConsignacion:'',
             txtConcepto:'',
             txtTotal:0,
             errores:{},
+            arrConsecutivos:[],
+            intConsecutivo:0,
+
+
+            //Filtros
+            strFechaInicial:new Date(new Date().getFullYear(), 0, 1).toISOString().split("T")[0],
+            strFechaFinal:new Date().toISOString().split("T")[0],
+            filtroConsignacion:'',
+            filtroConcepto:'',
+            strEstado:"",
+            arrEstados:[],
 
             //Paginación
             intPagina:1,
@@ -42,14 +61,15 @@ const app = ({
     mounted() {
         const intPageVal = this.$refs.pageType.value;
         if (intPageVal == 3) {
-
+            this.getSearch();
         } else if (intPageVal == 2) {
 
         } else {
             this.iterar()
+            this.getCentroCostos();
         }
-
-        this.getCentroCostos();
+        this.getDatos();
+        
     },
     methods: {
         iterar: function () {
@@ -63,13 +83,14 @@ const app = ({
             this.arrCentroCostos=data;
 
         },
-
+        
         add:function(){
             /* if(this.txtValorSinFormato <= 0 || this.txtValorSinFormato ==""){
                 Swal.fire("Atención!","Debe agregar un valor mayor a cero.","warning");
                 return false;
             } */
-           const selectCentroCosto = this.selectCentroCosto;
+            
+            const selectCentroCosto = this.selectCentroCosto;
             this.detalles.push({
                 
                 cc:this.selectCentroCosto,
@@ -77,48 +98,68 @@ const app = ({
                 consignacion:this.txtNoConsignacion,
                 cuentabancaria:this.objCuentasBancarias.cuenta_banco,
                 banco:this.objCuentasBancarias.nombre,
-                valor:this.txtValor,
+                cuentacontable:this.objCuentasBancarias.cuenta,
+                tercero:this.objCuentasBancarias.tercero,
+                valor: Number (this.valor),
+                valor_formato: formatNumber(Number(this.valor))
             })
            
-            this.txtConcepto = ''
+            
             this.txtNoConsignacion = ''
             this.selectCentroCosto = ''
             this.objCuentasBancarias = ''
-            this.txtValor = ''
+            this.valor_formato = ''
             this.txtValorSinFormato = ''
 
         },
         eliminarFila(index){
             this.detalles.splice(index,1);
         },
+        
+        formatInputNumber(data,conFormato, sinFormato) {
+            data[conFormato] = formatNumber(cleanFormatNumber(data[conFormato]));
+            data[sinFormato] = cleanFormatNumber(data[conFormato]);
+            this.updateValores(data);
+        },
        
         async guardar(){
             const vue = this;
             const formData = new FormData();
-            /*const data = {
-                "fecha":(this.strFecha),
-                "conceptoconsignacion":(this.txtConcepto),
-                "detalles":(this.detalles),
-
-            }*/
+            
             formData.append("fecha",this.strFecha);
             formData.append("conceptoconsignacion", this.txtConcepto);
             formData.append("detalles",JSON.stringify(this.detalles));
-            
-            const response = await fetch(base_url+"/Tesoreria/Traslados/Consignaciones/guardar",{method:"POST",body:formData});
-            const objData = await response.json();
-            
 
-            if(!objData.status){
-                this.errores =objData.errores;
-                alert(objData.msg);
-                return;
-            }else{
-                this.errores = {};
-                alert(objData.msg);
-            }
+              Swal.fire({
+                title:"¿Estás segur@ de guardar?",
+                text:"",
+                icon: 'warning',
+                showCancelButton:true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText:"Sí",
+                cancelButtonText:"No, cancelar"
+            }).then(async (result)=>{
+                if(result.isConfirmed){
+                    const response = await fetch(base_url+"/tesoreria/traslados/consignaciones/guardar",{method:"POST",body:formData});
+                    const objData = await response.json();
             
-            vue.errores = objData.errores;
+                    
+                    if(objData.status){
+                        Swal.fire("Guardado",objData.msg,"success");
+                        if(objData.id){
+                            setTimeout(function(){
+                                window.location.href=base_url+'/Tesoreria/Traslados/Consignaciones/ver/'+objData.id;
+                            },1500);
+                        }
+                    }else{
+                        Swal.fire("Error",objData.msg,"error");
+                    }
+                    
+                    vue.errores = objData.errores;
+                }
+            });
+            
             
         },
 
@@ -129,16 +170,24 @@ const app = ({
             formData.append("pagina", this.intPagina);
             formData.append("buscar", this.strBuscar);
             formData.append("tipo", tipoBusqueda);
+            formData.append("fechainicial",this.strFechaInicial);
+            formData.append("fechafinal",this.strFechaFinal);
+            formData.append("No_consignacion", this.filtroConsignacion);
+            formData.append("concepto_consignacion", this.filtroConcepto);
+            formData.append("estado",this.strEstado);
+            
 
+            this.isLoading = true;
             const response = await fetch(base_url+"/Tesoreria/Traslados/Consignaciones/getBuscar",{method:"POST",body:formData});
             const objData = await response.json();
-
+            this.isLoading = false;
+            
             this.arrData=objData.data;
             this.intInicioPagina=objData.start_page;
             this.intTotalBotones=objData.limit_page;
             this.intTotalPaginas=objData.total_pages;
-    
-    
+            this.intTotalResultados = objData.total_records;
+        
             
             this.getBotones();
             //this.isLoading = false;
@@ -161,9 +210,120 @@ const app = ({
 
         },
 
+        async anular(data){ 
+            Swal.fire({
+                title:"¿Estás segur@ de anular?",
+                text:"",
+                icon: 'warning',
+                showCancelButton:true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText:"Sí",
+                cancelButtonText:"No, cancelar"
+            }).then(async (result)=>{
+                if(result.isConfirmed){
+                    const formData = new FormData();
+                    formData.append("id_consignacion", data.id_consignacion);
+
+
+                    this.isLoading = true;
+                    const response = await fetch(base_url+"/Tesoreria/Traslados/Consignaciones/anular",{method:"POST",body:formData});
+                    const objData = await response.json();
+                    this.isLoading = false;
+
+                    
+                    if(objData.status){
+                        this.getSearch();
+                        Swal.fire("Anulado", objData.msg, "success");
+                    }else{
+                        Swal.fire("Error",objData.msg,"error");
+                    }
+                }
+            });
+                        
+        },
+
+        viewEdit:function(id){
+            window.location.href=base_url+'/tesoreria/traslados/consignaciones/ver/'+id;
+            
+        },
+
+        
+        getDatos:async function(){
+            const id = this.$refs.intConsecutivo.value;
+            let formData = new FormData();
+            formData.append("id",id);
+            
+            this.isLoading = true;
+            const response = await fetch(base_url+"/Tesoreria/Traslados/Consignaciones/getDatos",{method:"POST",body:formData});
+            const objData = await response.json();
+            this.isLoading = false;
+
+            if(objData.status){
+                this.objConsignacion = objData.data; 
+                this.detalles = objData.data.detalle;
+                this.intConsecutivo=this.objConsignacion.id_consignacion;
+                this.arrConsecutivos= objData.consecutivos;
+
+            }else{
+                console.log(objData.msg);
+            }
+            
+        },
         
 
+        nextItem:function(type){
+            let id = this.intConsecutivo;
+            let index = this.arrConsecutivos.findIndex(e => e.id == id);
 
+            if(index === -1)return;
+            
+            if(type=="next" && this.arrConsecutivos[index + 1]){
+                id = this.arrConsecutivos[index + 1].id;
+            }else if(type=="prev" && this.arrConsecutivos[index - 1]){
+                id = this.arrConsecutivos[index - 1].id;
+            }
+            window.location.href=base_url+'/tesoreria/traslados/consignaciones/ver/' +id;
+            
+        },
+
+        async updateCabecera(data){
+             Swal.fire({
+                title:"¿Estás segur@ de actualizar la información?",
+                text:"",
+                icon: 'warning',
+                showCancelButton:true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText:"Sí",
+                cancelButtonText:"No, cancelar"
+            }).then(async (result)=>{
+                if(result.isConfirmed){
+                    const vue = this;
+                    const formData = new FormData();
+                    
+                    formData.append("id_consignacion", this.objConsignacion.id_consignacion);
+                    formData.append("fecha", this.objConsignacion.fecha);
+                    formData.append("concepto", this.objConsignacion.concepto);
+                    formData.append("id_comp", this.objConsignacion.id_comp);
+                    formData.append("id_consignacioncab", this.objConsignacion.detalle[0].id_consignacioncab);
+                    
+                    
+                    const response = await fetch(base_url+"/tesoreria/traslados/consignaciones/updateCabecera",{method:"POST",body:formData});
+                    const objData = await response.json();
+                                     
+                    if(objData.status){
+                        Swal.fire("Actualizado", objData.msg, "success");
+                    }else{
+                        Swal.fire("Error",objData.msg,"error");
+                    }
+                    
+                }
+            });
+        },
+          
+
+     
     },
     computed: {
         mostrarFecha: function () {
@@ -179,4 +339,5 @@ const app = ({
     }
 })
 const App = Vue.createApp(app);
+App.config.globalProperties.$formatNumber = formatNumber;
 App.mount("#myapp");

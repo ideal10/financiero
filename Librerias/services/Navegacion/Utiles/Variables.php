@@ -532,7 +532,7 @@
                         "comando"=>"TTA",
                         "orden"=>1,
                         "estado"=>1,
-                        "ruta"=>"teso-consignaciones",
+                        "ruta"=>"tesoreria/traslados/consignaciones/buscar",
                     ],
                     [
                         "nombre"=>"Traslados Bancos",
