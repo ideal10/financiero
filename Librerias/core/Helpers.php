@@ -21,6 +21,7 @@
     require_once BASE_URL."/Librerias/core/HelperServiciosPublicos.php";
     require_once BASE_URL."/Librerias/core/HelperPresupuesto.php";
     require_once BASE_URL."/Librerias/services/Validator.php";
+    require_once BASE_URL."/Helpers/HelperVarios.php";
     require_once BASE_URL."/conversor.php";
 
     function obtenerCodigoDominioAux($dominio) {
