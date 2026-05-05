@@ -4,6 +4,7 @@
 	require_once ('jpgraph-4.3.5/src/jpgraph_bar.php');//barras
 	require('comun.inc');
 	require ('funciones.inc');
+	require ('funcionesSP.inc.php');
 	ini_set('max_execution_time',99999999);
 	session_start();
 	class MYPDF extends TCPDF {
@@ -62,7 +63,6 @@
 
 	foreach($facturas as $numfac) {
 		$pdf->AddPage();
-		$c+=1;
 		//CARGAR INFORMACIÓN
 		{
 			$sqlser = "SELECT DISTINCT nombre_suscriptor, cod_usuario, id_ruta, cliente, estado FROM srvfacturas WHERE num_factura = '$numfac'";
@@ -110,14 +110,10 @@
 			$idmedidor1 = $rowmedidorid1[0];
 			$idestrato = $rowmedidorid1[1];
 
-			$sqlmedidor1 = "SELECT serial, diametro, marca, fecha_activacion FROM srvmedidores WHERE id = ";
-			$resmedidor1 = mysqli_query($linkbd,$sqlmedidor1);
-			$rowmedidor1 = mysqli_fetch_row($resmedidor1);
-
-			$serialmedidor = $rowmedidor1[0];
-			$diametromedidor = $rowmedidor1[1];
-			$marcamedidor = $rowmedidor1[2];
-			$fechainsmedidor = $rowmedidor1[3];
+			$serialmedidor = "";
+			$diametromedidor = "";
+			$marcamedidor = "";
+			$fechainsmedidor = "";
 			$promedio = 0;
 			$divprom = 0;
 
@@ -132,12 +128,20 @@
 			$sqlAcuerdoPago = "SELECT SUM(acuerdo_pago) FROM srvfacturas WHERE num_factura = '$numfac'";
 			$rowAcuerdoPago = mysqli_fetch_row(mysqli_query($linkbd, $sqlAcuerdoPago));
 			
-			$valor_ap = $rowAcuerdoPago[0];
+			if ($rowAcuerdoPago != null) {
+				$valor_ap = $rowAcuerdoPago[0];
+			} else {
+				$valor_ap = 0;
+			}
 
 			$sqlAcuerdoSaldo = "SELECT (valor_acuerdo-valor_liquidado) FROM srv_acuerdo_cab WHERE id_cliente = '$idcliente' AND estado_acuerdo = 'Activo'";
 			$rowAcuerdoSaldo = mysqli_fetch_row(mysqli_query($linkbd, $sqlAcuerdoSaldo));
 
-			$saldo_ap = $rowAcuerdoSaldo[0];
+			if ($rowAcuerdoSaldo != null) {
+				$saldo_ap = $rowAcuerdoSaldo[0];
+			} else {
+				$saldo_ap = 0;
+			}
 
 			$sqlservicio1 = "SELECT deuda_anterior, interes_mora, venta_medidor, desincentivo, SUM(acuerdo_pago), descuento FROM srvfacturas WHERE num_factura = '$numfac' AND id_servicio = '1'";
 			$resservicio1 = mysqli_query($linkbd,$sqlservicio1);
@@ -557,31 +561,35 @@
 			$resconsumo = mysqli_query($linkbd,$sqlconsumo);
 			$rowconsumo = mysqli_fetch_row($resconsumo);
 
-			$consumott = explode('<->', $rowconsumo[0]);
-			if($consumott[0] != ''){$consumo1 = $consumott[0];}
-			else {$consumo1 = 0;}
-			if($consumott[1] != ''){$consumo2 = $consumott[1];}
-			else {$consumo2 = 0;}
-			if($consumott[2] != ''){$consumo3 = $consumott[2];}
-			else {$consumo3 = 0;}
-			if($consumott[3] != ''){$consumo4 = $consumott[3];}
-			else {$consumo4 = 0;}
-			if($consumott[4] != ''){$consumo5 = $consumott[4];}
-			else {$consumo5 = 0;}
-			if($consumott[5] != ''){$consumo6 = $consumott[5];}
-			else {$consumo6 = 0;}
-			if($consumott[6] != ''){$consumo7 = $consumott[6];}
-			else {$consumo7 = 0;}
-
-			if($consumo1 != 0){$promedio+=$consumo1; $divprom++;}
-			if($consumo2!=0){$promedio+=$consumo2; $divprom++;}
-			if($consumo3!=0){$promedio+=$consumo3; $divprom++;}
-			if($consumo4!=0){$promedio+=$consumo4; $divprom++;}
-			if($consumo5!=0){$promedio+=$consumo5; $divprom++;}
-			if($consumo6!=0){$promedio+=$consumo6; $divprom++;}
-			if($consumo7!=0){$promedio+=$consumo7; $divprom++;}
-
-			$resultadoPromedio = number_format($promedio / $divprom,2,".",",");
+			if ($rowconsumo != null) {
+				$consumott = explode('<->', $rowconsumo[0]);
+				if($consumott[0] != ''){$consumo1 = $consumott[0];}
+				else {$consumo1 = 0;}
+				if($consumott[1] != ''){$consumo2 = $consumott[1];}
+				else {$consumo2 = 0;}
+				if($consumott[2] != ''){$consumo3 = $consumott[2];}
+				else {$consumo3 = 0;}
+				if($consumott[3] != ''){$consumo4 = $consumott[3];}
+				else {$consumo4 = 0;}
+				if($consumott[4] != ''){$consumo5 = $consumott[4];}
+				else {$consumo5 = 0;}
+				if($consumott[5] != ''){$consumo6 = $consumott[5];}
+				else {$consumo6 = 0;}
+				if($consumott[6] != ''){$consumo7 = $consumott[6];}
+				else {$consumo7 = 0;}
+	
+				if($consumo1 != 0){$promedio+=$consumo1; $divprom++;}
+				if($consumo2!=0){$promedio+=$consumo2; $divprom++;}
+				if($consumo3!=0){$promedio+=$consumo3; $divprom++;}
+				if($consumo4!=0){$promedio+=$consumo4; $divprom++;}
+				if($consumo5!=0){$promedio+=$consumo5; $divprom++;}
+				if($consumo6!=0){$promedio+=$consumo6; $divprom++;}
+				if($consumo7!=0){$promedio+=$consumo7; $divprom++;}
+	
+				$resultadoPromedio = number_format($promedio / $divprom,2,".",",");
+			} else {
+				$consumo1 = $consumo2 = $consumo3 = $consumo4 = $consumo5 = $consumo6 = $consumo7 = $resultadoPromedio = 0;
+			}
 
 			$observacion = '';
 			$sqlobservacion = "SELECT codigo_observacion FROM srv_asigna_novedades WHERE id_cliente = '$idcliente' AND corte = '$numcorte' AND estado = 'S' ";
@@ -593,12 +601,12 @@
 
 			$frecuencu_rec = 2;
 			$frecuencu_bar = 1;
-			$val_cft = 6206.31;
-			$val_cvna = 268976.88;
+			$val_cft = 6431.60;
+			$val_cvna = 282055.79;
 			$val_trn = 0.049476;
 			$val_tra = 0;
 			$val_tfa = 0;
-			$val_cva = 253952.88;
+			$val_cva = 254117.55;
 			$val_tfn = 0;
 		}
 		//Codigo de barras
@@ -632,7 +640,7 @@
 		}
 		//cuadro 1 
 		{
-			$pdf->Image('imagenes/aguascastillo.jpg',158,9,40,20);
+			$pdf->Image('imagenes/aguascastillo.png',158,9,40,20);
 			$pdf->SetY(10+$yy);
 			$pdf->SetFont('helvetica', 'B', 8);
 			$pdf->Cell(208,0,'MUNICIPIO DE EL CASTILLO',0,1,'C',false,0,0,false,'T','C');

@@ -10,7 +10,7 @@ class RecaudoTransferencia extends Controllers{
     }
 
     public function buscar(){
-        if(true){
+        if(checkPermiso("r","tesoreria/recaudos/transferencia/buscar")){
             $data['botones'] = [
                 "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/tesoreria/recaudos/transferencia/crear"],
                 "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/tesoreria/recaudos/transferencia/buscar"],
@@ -29,7 +29,7 @@ class RecaudoTransferencia extends Controllers{
     }
 
     public function crear(){
-        if(true){
+        if(checkPermiso("w","tesoreria/recaudos/transferencia/buscar")){
             $data['botones'] = [
                 "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
                 "buscar" => ["mostrar"=>true,"url"=>URL."/tesoreria/recaudos/transferencia/buscar"],
@@ -49,7 +49,7 @@ class RecaudoTransferencia extends Controllers{
     }
 
     public function ver($params){
-        if(true){
+        if(checkPermiso("r","tesoreria/recaudos/transferencia/buscar")){
             $intId = $params;
             $data['botones'] = [
                 "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/tesoreria/recaudos/transferencia/crear"],
@@ -73,7 +73,7 @@ class RecaudoTransferencia extends Controllers{
     }
 
     public function pdf($params){
-        if(true){
+        if(checkPermiso("r","tesoreria/recaudos/transferencia/buscar")){
             $intId = intval($params);
             $request = $this->model->selectDato($intId);
             if(!empty($request)){
@@ -96,7 +96,7 @@ class RecaudoTransferencia extends Controllers{
     }
 
     public function guardar(){
-        if(!empty($_SESSION)){
+        if(checkPermiso("w","tesoreria/recaudos/transferencia/buscar")){
             if($_POST){
                 $strTipoRecaudo = strClean($_POST['tipo']);
                 $strFecha = strClean($_POST['fecha']);
@@ -148,7 +148,7 @@ class RecaudoTransferencia extends Controllers{
     }
 
     public function getBuscar(){
-        if(true){
+        if(checkPermiso("r","tesoreria/recaudos/transferencia/buscar")){
             if($_POST){
                 $strFechaInicial = strClean($_POST['fecha_inicial']);
                 $strFechaFinal = strClean($_POST['fecha_final']);
@@ -188,7 +188,7 @@ class RecaudoTransferencia extends Controllers{
     }
 
     public function getDatosIniciales(){
-        if(true){
+        if(checkPermiso("r","tesoreria/recaudos/transferencia/buscar")){
             $request = getMediosDePago();
             echo json_encode($request,JSON_UNESCAPED_UNICODE);
         }
@@ -196,7 +196,7 @@ class RecaudoTransferencia extends Controllers{
     }
 
     public function getDatos(){
-        if(!empty($_SESSION)){
+        if(checkPermiso("r","tesoreria/recaudos/transferencia/buscar")){
             if($_POST){
                 $id = intval($_POST['codigo']);
                 $request = $this->model->selectDato($id);
@@ -219,22 +219,27 @@ class RecaudoTransferencia extends Controllers{
     }
 
     public function delDatos(){
-        if(true){
+        if(checkPermiso("d","tesoreria/recaudos/transferencia/buscar")){
             if($_POST){
                 $id = intval($_POST['id']);
-                try {
-                    $this->model->beginTransaction();
-                    $request = $this->model->deleteDatos($id);
-                    if($request == 1){
-                        $arrResponse = array("status"=>true,"msg"=>"Se ha anulado correctamente.");
-                    }else{
-                        $arrResponse = array("status"=>false,"msg"=>"El registro que intenta anular no existe.");
+                $request = $this->model->selectDato($id);
+                if(checkBlock($_SESSION['cedulausu'],$request['fecha'])){
+                    try {
+                        $this->model->beginTransaction();
+                        $request = $this->model->deleteDatos($id);
+                        if($request == 1){
+                            $arrResponse = array("status"=>true,"msg"=>"Se ha anulado correctamente.");
+                        }else{
+                            $arrResponse = array("status"=>false,"msg"=>"El registro que intenta anular no existe.");
+                        }
+    
+                        $this->model->commit();
+                    } catch (Exception $e) {
+                        $this->model->rollback();
+                        $arrResponse = array("status"=>false,"msg"=>"Ha ocurrido un error, intente de nuevo.","error"=>$e->getMessage());
                     }
-
-                    $this->model->commit();
-                } catch (Exception $e) {
-                    $this->model->rollback();
-                    $arrResponse = array("status"=>false,"msg"=>"Ha ocurrido un error, intente de nuevo.","error"=>$e->getMessage());
+                }else{
+                    $arrResponse = array("status"=>false,"msg"=>"No es posible anular, la fecha está bloqueada.");
                 }
                 
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);

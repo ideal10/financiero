@@ -11,14 +11,13 @@ class AsignacionParametrosIngreso extends Controllers{
 
 
     public function index(){
-        if(checkPermiso("r","tesoreria/informes/egresos")){
+        if(checkPermiso("r","ccp-menucuipo")){
             $data['botones'] = [
                 "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
-                "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/tesoreria/informes/egresos"],
-                "excel" => ["mostrar"=>true,"funcion"=>"exportData(1)"],
-                "pdf" => ["mostrar"=>true,"funcion"=>"exportData(2)"],
+                "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/informes/presupuesto/parametrizacion-de-ingresos-fondos-especiales"],
+                "atras" => ["mostrar"=>true,"url"=>URL."/ccp-menucuipo"],
             ];
-            $data['titulo_pagina'] = "Asignación de parámetros ingresos";
+            $data['titulo_pagina'] = "Parametrizacion ingresos (Fondos especiales)";
             $data['vue'] = true;
             $data['js'] = "/Informes/Presupuesto/asignacion_parametros_ingreso.js";
             $this->view->getView($this,"Informes/Presupuesto/asignacion-parametros-ingreso",$data,true);
@@ -29,7 +28,7 @@ class AsignacionParametrosIngreso extends Controllers{
     }
 
     public function getBuscar(){
-        if(checkPermiso("r","tesoreria/informes/egresos")){
+        if(checkPermiso("r","ccp-menucuipo")){
             $strBuscar = replaceChar(strClean($_POST['buscar']));
             $request = $this->model->selectRubrosIngresos($strBuscar);
             echo json_encode($request,JSON_UNESCAPED_UNICODE);
@@ -38,7 +37,7 @@ class AsignacionParametrosIngreso extends Controllers{
     }
 
     public function guardar(){
-        if(checkPermiso("r","tesoreria/informes/egresos")){
+        if(checkPermiso("r","ccp-menucuipo")){
             $data = json_decode(file_get_contents("php://input"),true);
             if(!empty($data)){
                 try {

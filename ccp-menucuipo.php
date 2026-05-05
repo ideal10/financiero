@@ -52,7 +52,7 @@ date_default_timezone_set("America/Bogota");
 				<td class='saludo1'>
 					<ol id="lista2">
 						<li class='mgbt3' onClick="location.href='ccp-parametrizaringresoscuipo.php'">Parametrizar Ingresos</li>
-						<li class='mgbt3' onClick="location.href='ccp-parametrizacionIngresoCuipo.php'">Parametrizar Ingresos (NUEVO)</li>
+						<li class='mgbt3' onClick="location.href='<?=URL_LEGACY."/informes/presupuesto/parametrizacion-de-ingresos-fondos-especiales"?>'">Parametrizacion ingresos (Fondos especiales)</li>
 						<li class='mgbt3' onClick="location.href='ccp-homologardetallesectorialprogastos.php'">Sectorial gastos</li>
 						<li class='mgbt3' onClick="location.href='ccp-homologardetallesectorial.php'">Detalle sectorial Ejecuci&oacute;n gastos</li>
 						<li class='mgbt3' onClick="location.href='ccp-homologarcuentasingsgr.php'">Parametrizar, Programaci&oacute;n de ingresos SGR</li>

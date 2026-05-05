@@ -1,10 +1,6 @@
 <?php 
     headerAdmin($data);
 ?>
-<div class="form-control justify-between">
-    <div></div>
-    <input type="search" placeholder="Buscar por nombre o codigo" v-model="strBuscar" @keyup="getSearch(1,'rubro_ingreso')">
-</div>
 <table class="table table-hover fw-normal">
     <thead>
         <tr class="text-center">

@@ -6,8 +6,8 @@
         public function insertData(array $data){
             $this->delete("DELETE FROM humparametrosliquida");
             $sql = "INSERT INTO humparametrosliquida(sueldo,sub_alimentacion,aux_transporte,cajacompensacion,icbf,sena,iti,esap,arp,
-            salud_empleador,salud_empleado,pension_empleado,pension_empleador,provi_cesantias,int_cesantiaspara,aprueba,horas_mensuales,aprendiz_sena,retencion)
-            VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+            salud_empleador,salud_empleado,pension_empleado,pension_empleador,provi_cesantias,int_cesantiaspara,aprueba,horas_mensuales,aprendiz_sena,retencion,salario_retroactivo,sub_alimentacion_retroactivo,aux_transporte_retroactivo)
+            VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
             $arrData = [
                 $data['sueldo'],
                 $data['alimentacion'],
@@ -27,7 +27,10 @@
                 $data['aprueba'],
                 $data['horas_mensuales'],
                 $data['aprendiz_sena'],
-                $data['retencion']
+                $data['retencion'],
+                $data['sueldo_Retro'],
+                $data['alimentacion_Retro'],
+                $data['transporte_Retro']
             ];
             $request = $this->insert($sql,$arrData);
             return $request;

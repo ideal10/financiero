@@ -17,6 +17,7 @@ class InversionInicialModel extends Mysql {
     private $politicaPublica;
     private $vigenciaGasto;
     private $detalleSectorial;
+    private $gastoSectorial;
 
     function __construct(){
         parent::__construct();
@@ -256,7 +257,9 @@ class InversionInicialModel extends Mysql {
             SELECT
                 $campoBusqueda AS valor_presupuesto,
                 det.politicas_publicas,
-                det.vigencia_gasto
+                det.vigencia_gasto,
+                det.detalle_sectorial,
+                det.sectorial_gasto
             FROM
                 ccpproyectospresupuesto AS cab
             INNER JOIN 
@@ -334,6 +337,7 @@ class InversionInicialModel extends Mysql {
         $this->politicaPublica = $arrDet['politica_publica'];
         $this->vigenciaGasto = $arrDet['vigencia_gasto'];
         $this->detalleSectorial = $arrDet['detalle_sectorial'];
+        $this->gastoSectorial = $arrDet['gasto_sectorial'];
 
         $filtroMedioPago = $this->medioPago == 'CSF' ? "valorcsf" : "valorssf";
 
@@ -362,9 +366,10 @@ class InversionInicialModel extends Mysql {
                 metas,
                 politicas_publicas,
                 vigencia_gasto,
-                detalle_sectorial
+                detalle_sectorial,
+                sectorial_gasto
             ) VALUES (
-                ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+                ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
             )
         ";
 
@@ -378,7 +383,8 @@ class InversionInicialModel extends Mysql {
             $arrDet['check_meta'] ? $this->meta : "",
             $this->politicaPublica,
             $this->vigenciaGasto,
-            $this->detalleSectorial
+            $this->detalleSectorial,
+            $this->gastoSectorial
         ]);
 
         return $requestInsert;

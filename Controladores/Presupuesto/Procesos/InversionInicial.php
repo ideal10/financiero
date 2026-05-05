@@ -40,7 +40,6 @@ class InversionInicial extends Controllers{
                 "secciones_presupuestales" => getAllSeccionesPresupuestales(),
                 "vigencias_gasto" => getVigenciasDeGasto(),
                 "politicas_publicas" => getAllPoliticasPublicas(),
-                "detalles_sectorial" => getParametrosCuipoByTipo(1),
             );
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
@@ -78,6 +77,21 @@ class InversionInicial extends Controllers{
         }
     }
 
+    public function getSectores() 
+    {
+        if(checkPermiso("r", "ccp-capturapresupuestoinicial")) {
+            $filtroDetalleSectorial = $_POST['filtroDetalleSectorial'];
+            $filtroGastoSectorial = $_POST['filtroGastoSectorial'];
+
+            $arrResponse = array(
+                "detalle_sectorial" => getDetalleSectorial($filtroDetalleSectorial),
+                "sectorial_gasto" => getSectorialGastos($filtroGastoSectorial) 
+            );
+
+            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+        }
+    }
+
     public function getValorPresupuesto() {
         if(checkPermiso("r", "ccp-capturapresupuestoinicial")) {
             $bpin = $_POST['bpin'];
@@ -106,6 +120,7 @@ class InversionInicial extends Controllers{
             $politicaPublica = $_POST['politica_publica'];
             $vigenciaGasto = $_POST['vigencia_gasto'];
             $detalleSectorial = $_POST['detalle_sectorial'];
+            $gastoSectorial = $_POST['sectorial_gasto'];
             $arrItem = json_decode($_POST['arr_item'], true);
 
             $requestIdProyecto = $this->model->getCodProyecto($arrItem['dependencia'], $arrItem['bpin_proyecto'], $vigencia);
@@ -125,7 +140,8 @@ class InversionInicial extends Controllers{
                 "meta" => $arrItem['codigo_meta'],
                 "politica_publica" => $politicaPublica,
                 "vigencia_gasto" => $vigenciaGasto,
-                "detalle_sectorial" => $detalleSectorial
+                "detalle_sectorial" => $detalleSectorial,
+                "gasto_sectorial" => $gastoSectorial
             ];
 
             $requestDetalle = $this->model->insertPresupuestoProyecto($arrDet);

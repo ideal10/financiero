@@ -163,13 +163,22 @@
                 }else if($strTipo=="proyecto_bpin"){
                     if($strRubro != ""){
                         $arrRubro = explode("-",$strRubro);
-                        $filtros['indicador'] = $arrRubro[0];
-                        $filtros['bpin'] = $arrRubro[1];
-                        $filtros['meta'] = $arrRubro[2];
-                        $filtros['fuente'] = $arrRubro[3];
-                        $filtros['dependencia'] = $arrRubro[4];
-                        $filtros['vigencia'] = $arrRubro[5];
-                        $filtros['medio_pago'] = $arrRubro[6];
+                        if(count($arrRubro) == 7){
+                            $filtros['indicador'] = $arrRubro[0];
+                            $filtros['bpin'] = $arrRubro[1];
+                            $filtros['meta'] = $arrRubro[2];
+                            $filtros['fuente'] = $arrRubro[3];
+                            $filtros['dependencia'] = $arrRubro[4];
+                            $filtros['vigencia'] = $arrRubro[5];
+                            $filtros['medio_pago'] = $arrRubro[6];
+                        }else{
+                            $filtros['indicador'] = $arrRubro[0];
+                            $filtros['bpin'] = $arrRubro[1];
+                            $filtros['fuente'] = $arrRubro[2];
+                            $filtros['dependencia'] = $arrRubro[3];
+                            $filtros['vigencia'] = $arrRubro[4];
+                            $filtros['medio_pago'] = $arrRubro[5];
+                        }
                         $strBuscar ="";
                     }
                     $request = HelperPaginacion::rubrosInversion($intPaginas,$intPaginaNow,$strSector,$strPrograma,$strProducto,$strBuscar,$filtros);

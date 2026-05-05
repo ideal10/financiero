@@ -20,5 +20,60 @@
             }
         }
 
+        public static function auditoria($consecutivo,$accion,$nombre=""){
+            $con = new Mysql();
+            $usuario = $_SESSION['info']['id'];
+            $modulo = $_SESSION['permisos']['modulo'];
+            $opcion = $_SESSION['permisos']['id_opcion'];
+            $accion = strtolower($accion);
+            $nombre = $nombre != "" ? $nombre : $_SESSION['permisos']['nombre'];
+            $nombre = ucfirst(strtolower($nombre));
+            $ip = getRealIP();
+            $fecha = self::setFecha(["formato"=>"Y-m-d H:i:s"]);
+
+            $sql = "INSERT INTO auditoria ( 
+                modulo_id, 
+                opcion_id, 
+                usuario_id, 
+                accion, 
+                ip, 
+                nombre_funcion, 
+                fecha, 
+                consecutivo
+            ) 
+            VALUES(?,?,?,?,?,?,?,?)";
+
+            $data = [
+                $modulo,
+                $opcion,
+                $usuario,
+                $accion,
+                $ip,
+                $nombre,
+                $fecha,
+                $consecutivo
+            ];
+
+            $con->insert($sql,$data);
+        }
+
+        public static function setFecha($data){
+            $formato = $data['formato'];
+            $fecha   = $data['fecha'] != "" ? $data['fecha'] : "now";
+            $zona    = new DateTimeZone("America/Bogota");
+
+            // Creamos el objeto con la fecha recibida
+            $nuevaFecha = date_create($fecha, $zona);
+
+            // Si la cadena venía solo con Y-m-d, agregamos la hora actual
+            if ($fecha !== "now" && preg_match('/^\d{4}-\d{2}-\d{2}$/', $fecha)) {
+                $horaActual = date("H:i:s");
+                $nuevaFecha = date_create($fecha . " " . $horaActual, $zona);
+            }
+
+            $formatoFecha = date_format($nuevaFecha, $formato);
+            return $formatoFecha;
+        }
+
     }
 ?>
