@@ -109,7 +109,7 @@
                     ];
                     
                     $idconsignacion =$this->model->insertDatos($datos);
-                   
+                    HelperVarios::auditoria($idconsignacion, 'crear');
 
                     $arrResponse = [
                         "status" => true,
@@ -162,6 +162,7 @@
             
         }
 
+        
         public function anular(){
             if(checkPermiso("d","tesoreria/traslados/consignaciones/buscar")){
                 $id=$_POST['id_consignacion'];
@@ -177,8 +178,10 @@
                         die();    
                     } 
                     $response = $this->model->deleteDatos($id);
+                        
 
                     if($response){
+                        HelperVarios::auditoria($id, 'anular');
                         $arrResponse = array (
                             "status" => true,
                             "msg" =>"La consignacion se anuló correctamente."
@@ -249,6 +252,7 @@
                 
 
                 if($request){
+                    HelperVarios::auditoria($id, 'editar');
                     $arrResponse = array (
                         "status" => true,
                         "msg" =>"La información se actualizo correctamente."
