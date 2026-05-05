@@ -694,13 +694,14 @@
 							}
 							if (substr($_POST['dndescuentos'][$x], 0, 1) == 'I') {
 								$v_descuento = substr($_POST['ddescuentos'][$x], 2, $tm - 2);
-								$sqlr = "SELECT * FROM  tesoingresos_det WHERE codigo='$v_descuento'";
+								$sqlr = "SELECT * FROM  tesoingresos_det WHERE codigo = '$v_descuento'";
 								$res2 = mysqli_query($linkbd, $sqlr);
 								while ($row2 = mysqli_fetch_row($res2)) {
 									$sqlr = "SELECT * FROM  conceptoscontables_det WHERE codigo='$row2[2]' AND modulo='4' AND tipo='C' ";
 									$res3 = mysqli_query($linkbd, $sqlr);
 									while ($row3 = mysqli_fetch_row($res3)) {
-										if (substr($row3[4], 0, 1) == '2' || substr($row3[4], 0, 1) == '1') {
+										//if (substr($row3[4], 0, 1) == '2' || substr($row3[4], 0, 1) == '1') {
+										if (substr($row3[4], 0, 1) == '2') {
 											$vpor = $row2[5];
 											$vcont = $row3[4];
 										}
@@ -772,31 +773,31 @@
 						if ($bloq >= 1) {
 							preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fecha);
 							$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-							$sqlr = "delete from comprobante_cab where numerotipo=$_POST[idcomp] and tipo_comp=15";
+							$n_comprovante = $_POST['idcomp'];
+							$v_concepto = $_POST['concepto'];
+							$sqlr = "DELETE FROM comprobante_cab WHERE numerotipo=$n_comprovante AND tipo_comp=15";
 							mysqli_query($linkbd, $sqlr);
-							$sqlr = "delete from comprobante_det where numerotipo=$_POST[idcomp] and tipo_comp=15";
+							$sqlr = "DELETE FROM comprobante_det WHERE numerotipo=$n_comprovante AND tipo_comp=15";
 							mysqli_query($linkbd, $sqlr);
 							if ($_POST['estado'] == 'S' || $_POST['estado'] == 'P')
 								$estado = 1;
 							else
 								$estado = 0;
 
-							$sqlr = "INSERT INTO comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) VALUES ($_POST[idcomp] ,15,'$fechaf','$_POST[concepto]',0,$totalpagar,$totalpagar,0,'$estado')";
+							$sqlr = "INSERT INTO comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) VALUES ($n_comprovante ,15,'$fechaf','$v_concepto',0,$totalpagar,$totalpagar,0,'$estado')";
 							mysqli_query($linkbd, $sqlr);
 
-
-							//echo "<br>C:".count($_POST[mddescuentos]);
 							$cuentaDebRete = '';
 							for ($x = 0; $x < count($_POST['ddescuentos']); $x++) {
 
 								$valorEgreso = ($_POST['totalDescuentos'] > 0) ? round($_POST['dvalores'][$x] - (($_POST['dvalores'][$x] / $_POST['totalpago2']) * $_POST['totalDescuentos']), 2) : round($_POST['dvalores'][$x], 2);
 
-								$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('15 $_POST[idcomp]','" . $_POST['dcon'][$x] . "','" . $_POST['tercero'] . "','" . $_POST['cc'] . "','" . $_POST['concepto'] . " - " . $_POST['dndescuentos'][$x] . "','$_POST[ncheque]$_POST[ntransfe]'," . $valorEgreso . ",0,'1','" . $vigusu . "')";
+								$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('15 $n_comprovante','" . $_POST['dcon'][$x] . "','" . $_POST['tercero'] . "','" . $_POST['cc'] . "','" . $_POST['concepto'] . " - " . $_POST['dndescuentos'][$x] . "','$_POST[ncheque]$_POST[ntransfe]',$valorEgreso,0,'1','$vigusu')";
 								//echo "$sqlr <br>";
 								mysqli_query($linkbd, $sqlr);
 
 								//*** Cuenta BANCO **
-								$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('15 $_POST[idcomp]','" . $_POST['banco'] . "','" . $_POST['tercero'] . "','" . $_POST['cc'] . "','" . $_POST['concepto'] . " - " . $_POST['dndescuentos'][$x] . "','$_POST[ncheque]$_POST[ntransfe]',0," . $valorEgreso . ",'1','" . $vigusu . "')";
+								$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('15 $n_comprovante','" . $_POST['banco'] . "','" . $_POST['tercero'] . "','" . $_POST['cc'] . "','" . $_POST['concepto'] . " - " . $_POST['dndescuentos'][$x] . "','$_POST[ncheque]$_POST[ntransfe]',0," . $valorEgreso . ",'1','" . $vigusu . "')";
 								mysqli_query($linkbd, $sqlr);
 								$cuentaDebRete = $_POST['dcon'][$x];
 								//echo "$sqlr <br>";	
@@ -852,11 +853,11 @@
 
 									if ($row1['cuenta'] != '' && doubleVal($valordes) > 0) {
 										if ($valorProcentaje <= 100) {
-											$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('15 $_POST[idcomp]','" . $row1['cuenta'] . "','" . $_POST['tercero'] . "' ,'" . $cc . "' , 'Descuento " . $nomDescuento . "','',0," . $valordes . ",'1' ,'" . $_POST['vigencia'] . "')";
+											$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('15 $n_comprovante','" . $row1['cuenta'] . "','" . $_POST['tercero'] . "' ,'" . $cc . "' , 'Descuento " . $nomDescuento . "','',0," . $valordes . ",'1' ,'" . $_POST['vigencia'] . "')";
 											//echo $sqlr."<br>";
 											mysqli_query($linkbd, $sqlr);
 
-											$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) values ('15 $_POST[idcomp]','" . $cuentaDebRete . "','$_POST[tercero]','" . $cc . "','Descuento " . $nomDescuento . "','','" . $valordes . "','0','1', '$_POST[vigencia]')";
+											$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) values ('15 $n_comprovante','" . $cuentaDebRete . "','$_POST[tercero]','" . $cc . "','Descuento " . $nomDescuento . "','','" . $valordes . "','0','1', '$_POST[vigencia]')";
 											mysqli_query($linkbd, $sqlr);
 										}
 									}
