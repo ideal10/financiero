@@ -83,13 +83,33 @@
 			$this->Cell(190,7,'','T',0,'T');
 			$this->ln(1);
 			$this->Write(0, $txt , '', 0, 'C', true, 0, false, false, 0);
-			//$this->Cell(12, 7, 'Hecho por: '.$useri, 0, false, 'C', 0, '', 0, false, 'T', 'M');
-			$this->Cell(15, 7, 'Impreso por: '.$user, 0, false, 'C', 0, '', 0, false, 'T', 'M');
-			$this->Cell(57, 7, 'IP: '.$ip, 0, false, 'C', 0, '', 0, false, 'T', 'M');
-			$this->Cell(50, 7, 'Fecha: '.$fecha, 0, false, 'C', 0, '', 0, false, 'T', 'M');
-			$this->Cell(54, 7, 'IDEAL.10 S.A.S', 0, false, 'C', 0, '', 0, false, 'T', 'M');
-			$this->Cell(25, 7, 'Pagina '.$this->getAliasNumPage().'/'.$this->getAliasNbPages(), 0, false, 'C', 0, '', 0, false, 'T', 'M');
 
+			$usuario = $_POST["user"];
+            $sql_usuario = "SELECT nom_usu FROM usuarios WHERE usu_usu = '$usuario'";
+            $row_usuario = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_usuario));
+
+			$this->Cell(50, 10, 'Hecho por: '.$row_usuario["nom_usu"], 00, false, 'C', 0, '', 0, false, 'T', 'M');
+			$this->Cell(30, 10, 'Impreso por: '.$user, 0, false, 'C', 0, '', 0, false, 'T', 'M');
+			$this->Cell(30, 10, 'IP: '.$ip, 0, false, 'C',0, '', 0, false, 'T', 'M');
+			//$this->Cell(30, 10, 'Fecha: '.$fecha, 0, false, 'C', 0, '', 0, false, 'T', 'M');
+			$this->Cell(30, 10, '', 0, false, 'C', 0, '', 0, false, 'T', 'M');
+			$this->Cell(30, 10, 'IDEAL.10 S.A.S', 0, false, 'C', 0, '', 0, false, 'T', 'M');
+            $this->Cell(20, 10, 'Pagina '.$this->getAliasNumPage().'/'.$this->getAliasNbPages(), 0, false, 'C', 0, '', 0, false, 'T', 'M');
+
+			switch ($_POST['estadoc']) {
+				case 'ANULADO':
+					$img_file = "assets/img/anulado.png";
+					$this->SetAlpha(0.35);
+					$this->Image($img_file, 0, 20, 230, 250, '', '', '', false, 300, '', false, false, 300);
+					$this->SetAlpha(1);
+					break;
+				case 'REVERSADO':
+					$img_file = "assets/img/reversado.png";
+					$this->SetAlpha(0.35);
+					$this->Image($img_file, 0, 20, 230, 280, '', '', '', false, 300, '', false, false, 300);
+					$this->SetAlpha(1);
+					break;
+			}
 		}
 	}
 	$pdf = new MYPDF('P','mm','Letter', true, 'utf8', false);
@@ -100,13 +120,12 @@
 	$pdf->SetTitle('Comprobante');
 	$pdf->SetSubject('Comprobante');
 	$pdf->SetKeywords('Comprobante');
-	$pdf->SetMargins(10, 45, 10);// set margins
-	$pdf->SetHeaderMargin(45);// set margins
-	$pdf->SetFooterMargin(17);// set margins
+	$pdf->SetMargins(10, 38, 10);// set margins
+    $pdf->SetHeaderMargin(38);// set margins
+    $pdf->SetFooterMargin(17);// set margins
 	$pdf->SetAutoPageBreak(TRUE, 20);// set auto page breaks
 	// set some language-dependent strings (optional)
-	if (@file_exists(dirname(__FILE__).'/lang/spa.php')) 
-	{
+	if (@file_exists(dirname(__FILE__).'/lang/spa.php')){
 		require_once(dirname(__FILE__).'/lang/spa.php');
 		$pdf->setLanguageArray($l);
 	}
@@ -138,19 +157,14 @@
 	$pdf->SetFont('helvetica','',6);
 	$pdf->ln(5);
 	$con=0;
-	while ($con<count($_POST['dnbancos']))
-	{	
-		if($vv>=170)
-		{ 
+	while ($con<count($_POST['dnbancos'])){	
+		if($vv>=170){ 
 			$pdf->AddPage();
 			$vv=$pdf->gety();
 		}
-		if ($con%2==0)
-		{
+		if ($con%2==0){
 			$pdf->SetFillColor(245,245,245);
-		}
-		else
-		{
+		}else{
 			$pdf->SetFillColor(255,255,255);
 		}	
 		$pdf->MultiCell(36,4,''.$_POST['dnbancos'][$con],0,'L',true,0,'','',true,0,false,true,0,'M',true);
