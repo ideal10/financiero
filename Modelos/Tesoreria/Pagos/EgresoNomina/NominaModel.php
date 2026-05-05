@@ -30,10 +30,9 @@
             $request = $this->select($sql);
 
             if(!empty($request)){
-                $flag = $intTipo == 2 ? true : false;
                 $arrDetalle = $this->selectLiquidacion();
                 $total = count($arrDetalle);
-                $arrCdpDet = $this->selectNominaCdpDet($flag);
+                $arrCdpDet = $this->selectNominaCdpDet();
                 for ($i=0; $i < $total ; $i++) {
                     $det = $arrDetalle[$i];
                     $cdpDet = array_values(array_filter($arrCdpDet,function($e) use($det){
@@ -116,8 +115,8 @@
             return $this->select_all($sql);
         }
 
-        private function selectNominaCdpDet($flag){
-            $strTercero = !$flag ? "AND aux.documento = '$this->strTercero'" : ""; 
+        private function selectNominaCdpDet(){
+            $strTercero = $this->intTipoEgreso != 2 ? "AND aux.documento = '$this->strTercero'" : ""; 
             $sql = "SELECT aux.*, ptto.porcentaje 
             FROM ccpetcdp_proyecto_aux aux
             LEFT JOIN hum_contratos_ptto_pagos ptto 
