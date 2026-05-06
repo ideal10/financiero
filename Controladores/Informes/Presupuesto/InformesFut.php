@@ -19,12 +19,21 @@
                 $data['titulo_pagina'] = "FUT - Registro presupuestal";
                 $data['tipo_pagina'] = 1;
                 $data['vue'] = 1;
-                $data['js'] = "/Informes/Presupuesto/registro_presupuestal.js";
+                $data['js'] = "/Informes/Presupuesto/fut_registro_presupuestal.js";
                 $this->view->getView($this,"Informes/Presupuesto/fut-registro-presupuestal",$data,true);
             }else{
                 header("location: ".URL);
                 die();
             }
+        }
+
+        public function getRegistroPresupuestal(){
+            if($_POST){
+                $vigencia = intval($_POST['vigencia']);
+                $periodo = intval($_POST['periodo']);
+                $request = $this->model->selectRegistroPresupuestal($vigencia,$periodo);
+            }
+            die();
         }
     }
 ?>

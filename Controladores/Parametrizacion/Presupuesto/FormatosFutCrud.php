@@ -13,6 +13,7 @@
             if($_POST){
                 $strCodigo = strtoupper(strClean($_POST['codigo']));
                 $strNombre = strtoupper(strClean($_POST['nombre']));
+                $isFuente = intval($_POST['is_fuente']);
                 $strCrud = strClean($_POST['crud']);
                 $arrDetalle = json_decode($_POST['detalle'],true);
                 $arrFuentes = json_decode($_POST['fuentes_seleccionadas'],true);
@@ -56,6 +57,7 @@
                                 "nombre"=>$strNombre,
                                 "detalle"=>$arrDetalle,
                                 "fuentes"=>$arrFuentes,
+                                "is_fuente"=>$isFuente
                             ],$strCrud);
                         }else{
                             $opcion = 2;
@@ -64,9 +66,9 @@
                                 "nombre"=>$strNombre,
                                 "detalle"=>$arrDetalle,
                                 "fuentes"=>$arrFuentes,
-                                "consecutivo"=>$intConsecutivo
+                                "consecutivo"=>$intConsecutivo,
+                                "is_fuente"=>$isFuente,
                             ],$strCrud);
-                            
                         }
 
                         if($request > 0){
@@ -137,7 +139,7 @@
 
                 if($strTipo=="fuentes"){
                     $request = HelperPaginacion::fuentes($intPaginas,$intPaginaNow,$strBuscar);
-                }if($strTipo=="cuentas_gastos_ccpet"){
+                }else if($strTipo=="cuentas_gastos_ccpet"){
                     $request = HelperPaginacion::cuentasGastosCCPET($intPaginas,$intPaginaNow,$strBuscar);
                 }else if($strTipo=="cuentas_ingresos_ccpet"){
                     $request = HelperPaginacion::cuentasIngresosCCPET($intPaginas,$intPaginaNow,$strBuscar);
@@ -149,6 +151,7 @@
                         "pagina"=>intval($_POST['pagina']),
                         "paginas"=>intval($_POST['paginas']),
                     ],"codigos");
+                    
                 }else{
                     $request = $this->model->selectDatos([
                         "buscar"=>strClean($_POST['buscar']),

@@ -132,7 +132,7 @@ const app = {
             formData.append("paginas",this.selectPorPagina);
             formData.append("pagina",this.intPagina);
             formData.append("tipo",tipoBusqueda);
-            formData.append("crud","fuentes");
+            formData.append("crud","formatos");
 
             this.isLoading = true;
             const response = await fetch(base_url+"/Parametrizacion/Presupuesto/FormatosFutCrud/getBuscar",{method:"POST",body:formData});

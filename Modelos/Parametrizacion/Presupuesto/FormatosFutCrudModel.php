@@ -23,8 +23,8 @@
                 
                 $request = $this->select("SELECT * FROM ptto_fuentes_fut WHERE codigo = '{$data['codigo']}'");
                 if(empty($request)){
-                     $sql = "INSERT INTO ptto_fuentes_fut(codigo,nombre) VALUES(?,?)";
-                    $this->id = $this->insert($sql,[$data['codigo'],$data['nombre']]);
+                     $sql = "INSERT INTO ptto_fuentes_fut(codigo,nombre,aplica) VALUES(?,?,?)";
+                    $this->id = $this->insert($sql,[$data['codigo'],$data['nombre'],$data['is_fuente']]);
                     $request = $this->id;
                     $this->insertDatosDetalle($crud);
                 }else{
@@ -87,8 +87,8 @@
                 $request = $this->select($sql,[$data['codigo']]);
 
                 if(empty($request)){
-                    $sql = "UPDATE ptto_fuentes_fut SET codigo=?,nombre=? WHERE id = ?";
-                    $request = $this->update($sql,[$data['codigo'],$data['nombre'],$this->id]);
+                    $sql = "UPDATE ptto_fuentes_fut SET codigo=?,nombre=?, aplica=? WHERE id = ?";
+                    $request = $this->update($sql,[$data['codigo'],$data['nombre'],$data['is_fuente'],$this->id]);
                     $this->insertDatosDetalle($crud);
                 }else{
                     $request = "existe";
@@ -98,8 +98,8 @@
                 $request = $this->select($sql,[$data['codigo']]);
 
                 if(empty($request)){
-                    $sql = "UPDATE ptto_formatos_fut SET codigo=?,nombre=? WHERE id = ?";
-                    $request = $this->update($sql,[$data['codigo'],$data['nombre'],$this->id]);
+                    $sql = "UPDATE ptto_formatos_fut SET codigo=?,nombre=?,fuentes=? WHERE id = ?";
+                    $request = $this->update($sql,[$data['codigo'],$data['nombre'],json_encode($data['fuentes'],JSON_UNESCAPED_UNICODE),$this->id]);
                     $this->insertDatosDetalle($crud);
                 }else{
                     $request = "existe";
@@ -195,6 +195,14 @@
 
                 $sqlTotal = "SELECT count(*) as total 
                 FROM ptto_fuentes_fut 
+                WHERE codigo LIKE '$strBuscar%'  OR nombre LIKE '$strBuscar%' ";
+            }else if($crud=="formatos"){
+                $sql = "SELECT * FROM ptto_formatos_fut 
+                WHERE codigo LIKE '$strBuscar%'  OR nombre LIKE '$strBuscar%' 
+                ORDER BY id DESC $limit";
+
+                $sqlTotal = "SELECT count(*) as total 
+                FROM ptto_formatos_fut 
                 WHERE codigo LIKE '$strBuscar%'  OR nombre LIKE '$strBuscar%' ";
             }
 
