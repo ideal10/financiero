@@ -377,8 +377,8 @@ const app = {
                     return false;
                 }
     
-                if(fuente.valor <= 0 ){
-                    Swal.fire("Atención!","La cantidad no puede ser menor o igual a 0","warning");
+                if(fuente.valor < 0 ){
+                    Swal.fire("Atención!","La cantidad no puede ser menor a 0","warning");
                     return false;
                 }
     
