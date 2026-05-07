@@ -132,7 +132,7 @@
             WHERE id = '$idSolicitud'";
             $data = $this->select($sql);
             if ($data["id_paa"] != 0) {
-                $paa = $this->get_paa($data["id_paa"]);
+                $paa = $this->selectPaa($data["id_paa"]);
                 $data["codigo_paa"] = $paa["codigo"];
                 $data["nombre_modalidad"] = $paa["nombre_modalidad"];
                 $data["duracion"] = $paa["duracionest"];
@@ -152,7 +152,7 @@
             return $data["id_solicitud_cdp"];
         }
 
-        private function get_paa($idPaa) {
+        private function selectPaa($idPaa) {
             $sql = "SELECT paa.codplan AS codigo, modalidad.nombre AS nombre_modalidad, paa.duracionest 
             FROM contraplancompras AS paa 
             INNER JOIN plan_modalidad_seleccion AS modalidad ON paa.modalidad = modalidad.codigo 
