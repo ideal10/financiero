@@ -79,7 +79,7 @@
 					</tr>
 					<tr>
 						<td class="tamano01" style="width:3cm">:&middot; N° Comprobante:</td>
-						<td><img src="imagenes/back.png" v-on:Click="atrasc()" class="icobut" title="Anterior"/>&nbsp;<input type="text" v-model="numeroNota" :value="numeroNota=<?php echo $_GET['id']; ?>" id="idnota" style="width:75%" readonly/>&nbsp;<img src="imagenes/next.png" v-on:Click="adelante()" class="icobut" title="Sigiente"/></td>
+						<td><img src="imagenes/back.png" @Click="atrasc" class="icobut" title="Anterior"/>&nbsp;<input type="number" v-model="numeroNota" id="idnota"  @change="nuevaNota" style="width:75%" />&nbsp;<img src="imagenes/next.png" @Click="adelante" class="icobut" title="Sigiente"/></td>
 						<td class="tamano01" style="width:3cm;">:&middot; Fecha:</td>
 						<td style="width:10%;"><input type="text" name="fecha"  value="<?php echo $_POST['fecha']?>" onKeyUp="return tabular(event,this)" id="fc_1198971545" title="DD/MM/YYYY" onDblClick="displayCalendarFor('fc_1198971545');" class="colordobleclik" autocomplete="off" onChange="" readonly></td>
 						<td class="tamano01" style="width:3cm">:&middot; Centro de Costo:</td>

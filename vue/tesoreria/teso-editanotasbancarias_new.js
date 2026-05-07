@@ -40,8 +40,10 @@ var app = new Vue({
 		}
 	},
 	mounted: 
-	function()
-	{
+	function(){
+		const urlParams = new URLSearchParams(window.location.search);
+		this.numeroNota = urlParams.get('id') || '';
+
 		this.loading = false;
         this.buscarTipoMovimiento().then(() => {
             this.cargaInicial().then(() => {
@@ -303,6 +305,14 @@ var app = new Vue({
 			).catch((error) => {
 				this.error = true
 			});
+		},
+		nuevaNota: function(){alert();
+			let id = this.numeroNota;	
+			let url = window.location.href;
+			let params = url.split("?")[1].split("&");
+			let fecha1 = params[1].split("=")[1];
+			let fecha2 = params[2].split("=")[1];
+			location.href = "teso-editanotasbancarias_new.php?id=" + id + "&fechab1=" + fecha1 + "&fechab2=" + fecha2;
 		},
 		atrasc: function(){
 			let id = this.numeroNota;
