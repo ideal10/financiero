@@ -1,0 +1,214 @@
+<?php
+
+class AcuerdoDoceModel extends Mysql
+{
+    private string $fechaAcuerdo;
+    private int $numeroFactura;
+    private int $documento;
+    private int $clienteId;
+    private float $valorFactura;
+    private float $valorAbono;
+    private float $valorAcuerdo;
+    private int $numeroCuotas;
+    private float $valorCuota;
+    private string $medioPago;
+    private int $cuentaIngreso;
+    private int $tipoComprobante = 39;
+
+    function __construct()
+    {
+        parent::__construct();
+    }
+
+    public function getMesFactura(int $factura) 
+    {
+        $sqlCorte = "SELECT UPPER(MONTHNAME(fecha_final)) AS mes FROM srvcortes_detalle AS cd INNER JOIN srvcortes AS c ON cd.id_corte = c.numero_corte WHERE cd.numero_facturacion = $factura";
+        $mes = $this->select($sqlCorte);
+        return $mes;
+    }
+
+    public function getCuentaCaja()
+    {
+        $sql = "SELECT cuentacaja FROM tesoparametros";
+        $result = $this->select($sql);
+        return $result['cuentacaja'] != null ? $result['cuentacaja'] : "";
+    }
+
+    public function saveAcuerdo(array $formAcuerdo) 
+    {
+        try {
+            $this->fechaAcuerdo = (string) $formAcuerdo['busqueda']['fechaAcuerdo'];
+            $this->numeroFactura = (int) $formAcuerdo['busqueda']['numeroFactura'];
+            $this->documento = (int) $formAcuerdo['suscriptor']['documento'];
+            $this->clienteId = (int) $formAcuerdo['suscriptor']['cliente_id'];
+            $this->valorFactura = (float) $formAcuerdo['liquidacion']['valorFactura'];
+            $this->valorAbono = (float) $formAcuerdo['liquidacion']['valorAbono'];
+            $this->valorAcuerdo = (float) ($this->valorFactura - $this->valorAbono);
+            $this->numeroCuotas = (int) $formAcuerdo['liquidacion']['numeroCuotas'];
+            $this->valorCuota = (float) $formAcuerdo['liquidacion']['valorCuota'];
+            $this->medioPago = (string) $formAcuerdo['liquidacion']['medioPago'];
+            $this->cuentaIngreso = $this->medioPago == 'banco' ? (int) $formAcuerdo['liquidacion']['banco'] : (int) $this->getCuentaCaja();
+
+            $this->beginTransaction();
+            
+            $sqlAcuerdo = "INSERT INTO srvacuerdos_pago (id_cliente, numero_factura, tipo_movimiento, fecha, cuotas_inicial, valor_inicial, valor_abono, valor_acuerdo, estado, medio_pago, cuenta) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+
+            $requestId = $this->insert($sqlAcuerdo, [
+                $this->clienteId,
+                $this->numeroFactura,
+                202,
+                $this->fechaAcuerdo,
+                $this->numeroCuotas,
+                $this->valorFactura,
+                $this->valorAbono,
+                $this->valorAcuerdo,
+                'S',
+                $this->medioPago,
+                $this->cuentaIngreso
+            ]);
+
+            $sqlComprobanteCab = "INSERT INTO comprobante_cab (numerotipo,tipo_comp,fecha,concepto,estado) Values (?, ?, ?, ?, ?)";
+            $sqlComprobanteDet = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia) VALUES (?,?,?,?,?,?,?,?,?)";
+
+            $this->insert($sqlComprobanteCab, [
+                $requestId,
+                $this->tipoComprobante,
+                $this->fechaAcuerdo,
+                "Acuerdo de pago de la factura $this->numeroFactura",
+                "1"
+            ]);
+
+            $listadoCuentasAcuerdo = getConceptoDet('01', 10, 'AP', '02');
+            $cuentaAcuerdo = $listadoCuentasAcuerdo[0]['cuenta'];
+            $listadoCuentasServicio = getConceptoDet('01', 10, 'SS', '02', "", "", false, "debito");
+            $cuentaServicio = $listadoCuentasServicio[0]['cuenta'];
+            $vigencia = date('Y', strtotime($this->fechaAcuerdo));
+
+            /* Reclasificar cuenta 13 de facturacion a cuenta 13 de acuerdo de pago */
+            $this->insert($sqlComprobanteDet, [
+                "$this->tipoComprobante $requestId",
+                $cuentaServicio,
+                $this->documento,
+                '02',
+                "Reclasificacion a cuenta de acuerdo",
+                0,
+                $this->valorFactura,
+                '1',
+                $vigencia
+            ]);
+
+            $this->insert($sqlComprobanteDet, [
+                "$this->tipoComprobante $requestId",
+                $cuentaAcuerdo,
+                $this->documento,
+                '02',
+                "Reclasificacion a cuenta de acuerdo",
+                $this->valorFactura,
+                0,
+                '1',
+                $vigencia
+            ]);
+
+            /* Ingreso de abono a la cuenta de banco o caja */
+
+            $this->insert($sqlComprobanteDet, [
+                "$this->tipoComprobante $requestId",
+                $cuentaAcuerdo,
+                $this->documento,
+                '02',
+                "Abono de acuerdo de pago",
+                0,
+                $this->valorAbono,
+                '1',
+                $vigencia
+            ]);
+
+            $this->insert($sqlComprobanteDet, [
+                "$this->tipoComprobante $requestId",
+                $this->cuentaIngreso,
+                $this->documento,
+                '02',
+                "Abono de acuerdo de pago",
+                $this->valorAbono,
+                0,
+                '1',
+                $vigencia
+            ]);
+
+            $this->commit();
+            return array("status" => true, "msg" => "Acuerdo de pago realizado con exito", "id" => $requestId);
+
+        } catch (Exception $e) {
+            $this->rollBack();
+            return array("status" => false, "msg" => $e->getMessage());
+        }
+    }
+
+    public function getAllAcuerdosPago(array $filtrosBusqueda, int $limitePagina, int $paginaActual)
+    {
+        $limit = "";
+        $inicio = ($paginaActual - 1) * $limitePagina;
+
+        if (!empty($limitePagina)) {
+            $limit = "LIMIT $inicio, $limitePagina";
+        }
+
+        $filtroCodigoUsuario = $filtrosBusqueda['codigoUsuario'] != "" ? " AND cliente.cod_usuario LIKE '$filtrosBusqueda[codigoUsuario]%' " : "";
+        $filtroTercero = $filtrosBusqueda['tercero'] != "" ? " AND tercero.cedulanit LIKE '%$filtrosBusqueda[tercero]%' OR CONCAT_WS(' ', tercero.nombre1, tercero.nombre2, tercero.apellido1, tercero.apellido2, tercero.razonsocial) LIKE '%$filtrosBusqueda[tercero]%' " : "";
+        $filtroNumeroFactura = $filtrosBusqueda['numeroFactura'] != "" ? " AND acuerdo.numero_factura = $filtrosBusqueda[numeroFactura] " : "";
+        $filtroConsecutivo = $filtrosBusqueda['consecutivo'] != "" ? " AND acuerdo.id = $filtrosBusqueda[consecutivo] " : "";
+        $filtroEstado = $filtrosBusqueda['estado'] != "" ? " AND acuerdo.estado = '$filtrosBusqueda[estado]'" : "";
+
+        $sqlAcuerdo = "
+            SELECT
+                acuerdo.id,
+                acuerdo.fecha,
+                acuerdo.numero_factura,
+                cliente.cod_usuario,
+                tercero.cedulanit,
+                CASE WHEN tercero.razonsocial IS NULL OR tercero.razonsocial = '' THEN CONCAT(tercero.nombre1,' ',tercero.nombre2,' ',tercero.apellido1,' ',tercero.apellido2) ELSE tercero.razonsocial END AS nombre,
+                acuerdo.valor_abono,
+                acuerdo.estado
+            FROM
+                srvacuerdos_pago AS acuerdo
+            INNER JOIN 
+                srvclientes cliente ON cliente.id = acuerdo.id_cliente
+            INNER JOIN 
+                terceros tercero ON tercero.id_tercero = cliente.id_tercero
+            WHERE
+                acuerdo.id > 0
+                $filtroCodigoUsuario $filtroTercero $filtroNumeroFactura $filtroConsecutivo $filtroEstado
+            ORDER BY 
+                acuerdo.id DESC
+            $limit
+        ";
+        $row = $this->select_all($sqlAcuerdo);
+
+        $sqlTotal = "
+            SELECT
+                COUNT(*) AS total
+            FROM
+                srvacuerdos_pago AS acuerdo
+            INNER JOIN 
+                srvclientes cliente ON cliente.id = acuerdo.id_cliente
+            INNER JOIN 
+                terceros tercero ON tercero.id_tercero = cliente.id_tercero
+            WHERE
+                acuerdo.id > 0
+                $filtroCodigoUsuario $filtroTercero $filtroNumeroFactura $filtroConsecutivo $filtroEstado
+            ORDER BY 
+                acuerdo.id DESC
+        ";
+        $totalRegistros = $this->select($sqlTotal)["total"];
+        $totalPaginas = intval($totalRegistros > 0 ? ceil($totalRegistros / $limitePagina) : 0);
+        $totalPaginas = $totalPaginas == 0 ? 1 : $totalPaginas;
+
+        $paginaInicial = max(1, $paginaActual - floor(CANT_BTNS / 2));
+        if ($paginaInicial + CANT_BTNS - 1 > $totalPaginas) {
+            $paginaInicial = max(1, $totalPaginas - CANT_BTNS + 1);
+        }
+        $limitePaginas = min($paginaInicial + CANT_BTNS, $totalPaginas + 1);
+
+        return array("data" => $row, "start_page" => $paginaActual, "limit_page" => $limitePaginas, "total_pages" => $totalPaginas);
+    }
+}
