@@ -44,7 +44,7 @@ var app = new Vue({
 					mes = "0" + mes;
 				}
 				let anio = fecha.getFullYear();
-				let fechaInicial = "01/" + mes + "/" + anio;
+				let fechaInicial = "01/01/" + anio;
 				let fechaActual = dia + "/" + mes + "/" + anio;
 				document.getElementById('fc_1198971545').value = fechaInicial;
 				document.getElementById('fc_1198971546').value = fechaActual;
@@ -72,7 +72,8 @@ var app = new Vue({
 		validarBusqueda: function(){
 			let fecha1 = document.getElementById('fc_1198971545').value;
 			let fecha2 = document.getElementById('fc_1198971546').value;
-			if(fecha1 != '' && fecha2 != ''){
+			//if(fecha1 != '' && fecha2 != ''){
+			if(this.numnota == ''){
 				let divfecha1 = fecha1.split('/');
 				let divfecha2 = fecha2.split('/');
 				let f1 = new Date(divfecha1[2], divfecha1[1], divfecha1[0]);
