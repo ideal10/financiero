@@ -306,7 +306,7 @@ var app = new Vue({
 				this.error = true
 			});
 		},
-		nuevaNota: function(){alert();
+		nuevaNota: function(){
 			let id = this.numeroNota;	
 			let url = window.location.href;
 			let params = url.split("?")[1].split("&");
