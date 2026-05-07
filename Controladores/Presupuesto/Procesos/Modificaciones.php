@@ -277,6 +277,8 @@
                 $strPrograma = strClean($_POST['buscar_programa']);
                 $strProducto = strClean($_POST['buscar_producto']);
                 $strRubro = strClean($_POST['rubro']);
+                $tipoModificacion = intval($_POST['tipo_modificacion']);
+
                 if($strTipo=="rubro_ingreso"){
                     if($strRubro != ""){
                         $arrRubro = explode("-",$strRubro);
@@ -311,7 +313,11 @@
                         $filtros['medio_pago'] = $arrRubro[6];
                         $strBuscar ="";
                     }
-                    $request = HelperPaginacion::rubrosInversion($intPaginas,$intPaginaNow,$strSector,$strPrograma,$strProducto,$strBuscar,$filtros);
+                    if($tipoModificacion == 1){
+                        $request = HelperPaginacion::rubrosInversion($intPaginas,$intPaginaNow,$strSector,$strPrograma,$strProducto,$strBuscar,$filtros);
+                    }else{
+                        $request = HelperPaginacion::rubrosPlaneacion($intPaginas,$intPaginaNow,$strSector,$strPrograma,$strProducto,$strBuscar,$filtros);
+                    }
                 }
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }
@@ -345,32 +351,34 @@
 
                 $arrErrores = [];
                 $errores = validator()->validate($arrCampos,$arrValid)->getErrors();
-    
-                if($diferenciaFuente){
-                    $errores['diferencia_fuente'][] = "No puede haber diferencias en las fuentes";
-                }
-    
-                if($diferenciaDetalle){
-                    $errores['detalle'][] = "No puede haber diferencias en los rubros";
-                }
-    
-                if(!empty($errores)){
-                    $arrErrores[] = $errores;
-                }
 
-                foreach ($arrDetalle as &$det) {
-                    $det['errores'] = [];
-                    $tipoCuenta = $det['tipo_cuenta'];
-                    $saldo = doubleval($det['saldo']);
-                    $ingreso = $det['ingreso']['valor'];
-                    $gasto = $det['gasto']['valor'];
-                    if($modificacion !=  1){
-                        if($tipoCuenta == "I" && $ingreso > $saldo || ($tipoCuenta == "G" || $tipoCuenta == "R") && $gasto > $saldo){
-                            $det['errores'][] = "El valor no puede ser mayor al saldo";
-                            $arrErrores[] = "El valor no puede ser mayor al saldo";
-                        }
+                if($tipoModificacion == 1){
+                    if($diferenciaFuente){
+                        $errores['diferencia_fuente'][] = "No puede haber diferencias en las fuentes";
                     }
-                } 
+        
+                    if($diferenciaDetalle){
+                        $errores['detalle'][] = "No puede haber diferencias en los rubros";
+                    }
+        
+                    if(!empty($errores)){
+                        $arrErrores[] = $errores;
+                    }
+    
+                    foreach ($arrDetalle as &$det) {
+                        $det['errores'] = [];
+                        $tipoCuenta = $det['tipo_cuenta'];
+                        $saldo = doubleval($det['saldo']);
+                        $ingreso = $det['ingreso']['valor'];
+                        $gasto = $det['gasto']['valor'];
+                        if($modificacion !=  1){
+                            if($tipoCuenta == "I" && $ingreso > $saldo || ($tipoCuenta == "G" || $tipoCuenta == "R") && $gasto > $saldo){
+                                $det['errores'][] = "El valor no puede ser mayor al saldo";
+                                $arrErrores[] = "El valor no puede ser mayor al saldo";
+                            }
+                        }
+                    } 
+                }
     
                 if(!empty($arrErrores)){
                     $arrResponse = array("status"=>false,"msg"=>"Por favor, revise los campos.","errores"=>$errores,"detalle"=>$arrDetalle);

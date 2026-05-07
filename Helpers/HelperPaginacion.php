@@ -1159,5 +1159,124 @@
             $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
             return $arrResponse;
         }
+
+        public static function rubrosPlaneacion($intPaginas,$intPaginaNow,$strSector,$strPrograma,$strProducto,$strBuscar,$filtros=[]){
+            $con = new Mysql();
+            $vigencia = getVigenciaActual();
+            $limit ="";
+            $intInicio = ($intPaginaNow-1)*$intPaginas;
+            $filtros['fuente'] = isset($filtros['fuente']) ? " AND det.fuente = '$filtros[fuente]'" : ""; 
+            $filtros['dependencia'] = isset($filtros['dependencia']) ? " AND cpp.seccion = '$filtros[dependencia]'" : ""; 
+            $filtros['medio_pago'] = isset($filtros['medio_pago']) ? " AND cpp.pago = '$filtros[medio_pago]'" : ""; 
+            $filtros['indicador'] = isset($filtros['indicador']) ? " AND cpp.indicador = '$filtros[indicador]'" : ""; 
+            $filtros['bpin'] = isset($filtros['bpin']) ? " AND cpp.codigo = '$filtros[bpin]'" : ""; 
+            $filtros['meta'] = isset($filtros['meta']) && $filtros['meta'] !="" ? " AND cpp.meta = '$filtros[meta]'" : ""; 
+            $filtros['vigencia_gasto'] = isset($filtros['vigencia_gasto']) ? " AND cpp.vigencia = '$filtros[vigencia_gasto]'" : ""; 
+
+            if($intPaginas != 0){
+                $limit = " LIMIT $intInicio,$intPaginas";
+            }
+
+            if($strSector!=""){
+                $strSector = " AND SUBSTR(det.indicador,1,2) = '$strSector'";
+            }
+
+            if($strPrograma!=""){
+                $strPrograma = " AND SUBSTR(det.indicador,1,4) = '$strPrograma'";
+            }
+
+            if($strProducto!=""){
+                $strProducto = " AND SUBSTR(det.indicador,1,7) = '$strProducto'";
+            }
+
+            $sql = "SELECT 
+            cab.sector,
+            cab.programa,
+            cab.bpin as codigo,
+            cab.dependencia as seccion,
+            sec.nombre as nombre_seccion,
+            cab.objeto as nombre,
+            det.indicador,
+            det.fuente,
+            det.valor,
+            det.meta,
+            det.medio_pago as pago
+            FROM plan_banco_proyectos_det det
+            INNER JOIN plan_banco_proyectos cab ON cab.id = det.banco_proyecto_id
+            INNER JOIN plan_inscripcion_proyectos ins ON ins.banco_proyecto_id = cab.id
+            INNER JOIN pptoseccion_presupuestal sec ON sec.id_seccion_presupuestal = cab.dependencia
+            WHERE ins.vigencia = $vigencia $strSector $strPrograma $strProducto
+            $filtros[bpin] $filtros[fuente] $filtros[dependencia] $filtros[medio_pago] $filtros[indicador] $filtros[meta] $filtros[vigencia_gasto]
+            ORDER BY cab.sector $limit";
+
+            $sqlTotal = "SELECT count(*) as total
+            FROM plan_banco_proyectos_det det
+            INNER JOIN plan_banco_proyectos cab ON cab.id = det.banco_proyecto_id
+            INNER JOIN plan_inscripcion_proyectos ins ON ins.banco_proyecto_id = cab.id
+            WHERE ins.vigencia = $vigencia $strSector $strPrograma $strProducto
+            $filtros[bpin] $filtros[fuente] $filtros[dependencia] $filtros[medio_pago] $filtros[indicador] $filtros[meta] $filtros[vigencia_gasto]";
+
+
+            $request = $con->select_all($sql);
+            $totalRecords = $con->select($sqlTotal)['total'];
+
+            foreach ($request as &$pro) {
+                $strBpin = $pro['codigo'];
+                $strDependencia = $pro['dependencia'];
+                $strMedioPago = $pro['pago'];
+                $strFuente = $pro['fuente'];
+                $strMeta = $pro['meta'];
+                $strIndicador = $pro['indicador'];
+                $arrIndicador = explode(".",formatCodigo($strIndicador,[2,2,3,2]));
+                $strSector = $arrIndicador[0];
+                $strPrograma = $arrIndicador[0].$arrIndicador[1];
+                $strProducto = $arrIndicador[0].$arrIndicador[1].$arrIndicador[2];
+                $saldo = $pro['valor'];
+
+                $pro['vigencia_proyecto'] = $vigencia;
+                $pro['nombre_vigencia'] = "Vigencia Actual";
+                $pro['vigencia'] = 1;
+                $pro['sector'] = $strSector;
+                $pro['programa'] = $strPrograma;
+                $pro['producto'] = $strProducto;
+                $pro['nombre_sector'] = getPaginacionSectores(1,1,$strSector)['data'][0]['nombre'];
+                $pro['nombre_programa'] = getPaginacionProgramas(1,1,$strSector,$strPrograma)['data'][0]['nombre'];
+                $pro['nombre_producto'] = getPaginacionProductos(1,1,$strPrograma,$strProducto)['data'][0]['nombre'];
+                $pro['nombre_indicador'] = getPaginacionIndicadores(1,1,$strProducto,$strIndicador)['data'][0]['nombre'];
+                $pro['nombre_fuente'] = getPaginacionFuentes(1,1,$strFuente)['data'][0]['nombre'];
+                $pro['programa_format'] = formatCodigo($strPrograma,[2,2]);
+                $pro['producto_format'] = formatCodigo($strProducto,[2,2,3]);
+                $pro['indicador_format'] = formatCodigo($strIndicador,[2,2,3,2]);
+                $pro['saldo'] = $saldo;
+                $pro['saldo_format'] = formatNum($saldo);
+                $pro['meta'] = $strMeta;
+                $pro['nombre_meta'] = getPlanNombreMeta([
+                    "bpin"=>$strBpin,
+                    "meta"=>$strMeta,
+                    "indicador"=>$strIndicador,
+                    "vigencia"=>$vigencia
+                ]);
+            }
+            unset($pro);
+
+            $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
+            $totalPages = $totalPages == 0 ? 1 : $totalPages;
+            
+            $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));
+            if ($startPage + CANT_BTNS - 1 > $totalPages) {
+                $startPage = max(1, $totalPages - CANT_BTNS + 1);
+            }
+            $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
+            $arrResponse = array(
+                "data"=>$request,
+                "start_page"=>$startPage,
+                "limit_page"=>$limitPages,
+                "total_pages"=>$totalPages,
+                "sectores"=>getSectoresBancoProyectos(),
+                "programas"=>getProgramasBancoProyectos(),
+                "productos"=>getProductosBancoProyectos(),
+            );
+            return $arrResponse;
+        }
     }
 ?>

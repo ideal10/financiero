@@ -93,9 +93,13 @@ const app = {
         if(acto != ""){
             this.selectModificacion = modificacion;
             this.selectActo = acto;
-
             await this.getActos();
             await this.getDetalle();
+        }
+
+        if(this.intTipoModificacion != 1){
+            this.selectTipoCuenta = "G";
+            this.selectTipoGasto = 3;
         }
         
     },
@@ -156,6 +160,7 @@ const app = {
         getSearch:async function (intPagina=1,tipoBusqueda="buscar",inputBusqueda = ""){
             this.intPagina = intPagina;
             this.arrData = [];
+
             const formData = new FormData();
             formData.append("paginas",this.selectPorPagina);
             formData.append("pagina",this.intPagina);
@@ -166,6 +171,8 @@ const app = {
             formData.append("rubro",this.strRubro);
             formData.append("tipo",tipoBusqueda);
             formData.append("buscar",this.strBuscar);
+            formData.append("tipo_modificacion",this.intTipoModificacion);
+
             this.isLoading = true;
             const response = await fetch(base_url+"/Presupuesto/Procesos/Modificaciones/getBuscar",{method:"POST",body:formData});
             const objData = await response.json();
@@ -400,7 +407,11 @@ const app = {
         },
 
         view:function(){
-            window.location.href=`${base_url}/presupuesto/procesos/modificacion-programacion-presupuestal/crear/${this.selectModificacion}/${this.selectActo}`;
+            if(this.intTipoModificacion == 1){
+                window.location.href=`${base_url}/presupuesto/procesos/modificacion-programacion-presupuestal/crear/${this.selectModificacion}/${this.selectActo}`;
+            }else{
+                window.location.href=`${base_url}/planeacion/procesos/modificacion-proyecto/crear/${this.selectModificacion}/${this.selectActo}`;
+            }
         },
 
         exportData:function(type){
