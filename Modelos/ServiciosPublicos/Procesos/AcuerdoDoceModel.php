@@ -135,6 +135,9 @@ class AcuerdoDoceModel extends Mysql
                 $vigencia
             ]);
 
+            $sqlFactura = "UPDATE srvcortes_detalle SET estado_pago = ? WHERE numero_facturacion = $this->numeroFactura";
+            $this->update($sqlFactura, ["A"]);
+
             $this->commit();
             return array("status" => true, "msg" => "Acuerdo de pago realizado con exito", "id" => $requestId);
 
