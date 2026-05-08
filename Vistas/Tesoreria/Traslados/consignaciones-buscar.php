@@ -59,7 +59,7 @@
             <tbody>
                 <tr v-for="(data,index) in arrData" :key="index" @dblclick="viewEdit(data.id_consignacion)">
                     <td class="text-center">{{data.id_consignacion}}</td>
-                    <td class="text-center">{{data.concepto}}</td>
+                    <td class="text-left">{{data.concepto}}</td>
                     <td class="text-center">{{data.fecha}}</td>
                     <td class="text-center">
                         <span class="badge" :class="data.estado == 'S' ? 'badge-success' : 'badge-danger'">

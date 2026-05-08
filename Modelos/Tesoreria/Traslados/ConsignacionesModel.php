@@ -178,7 +178,17 @@
             WHERE id_consignacion = $id";
             $cabecera = $this -> select($sql);
             
-            $sqlDetalle = "SELECT * FROM tesoconsignaciones
+            $sqlDetalle = "SELECT tesoconsignaciones.*, centrocosto.nombre, terceros.razonsocial
+            FROM tesoconsignaciones
+            INNER JOIN centrocosto
+            ON tesoconsignaciones.cc=centrocosto.id_cc
+
+            INNER JOIN tesobancosctas
+            ON tesoconsignaciones.ncuentaban=tesobancosctas.ncuentaban
+
+            INNER JOIN terceros
+            ON tesobancosctas.tercero=terceros.cedulanit
+
             WHERE id_consignacioncab = $id";
 
             $cabecera['detalle'] = $this -> select_all($sqlDetalle);
@@ -220,6 +230,36 @@
             WHERE id_comp =?";
             return $this->update($sqldet,[$concepto,$id_comp]);
 
+
+        }
+
+        public function reporteauditoria(){
+            $sql= " SELECT auditoria.id,
+            modulos.nombre,
+            opciones.nom_opcion,
+            auditoria.accion,
+            auditoria.nombre_funcion,
+            usuarios.nom_usu,
+            roles.nom_rol,
+            auditoria.consecutivo,
+            auditoria.fecha,
+            auditoria.ip
+
+            FROM auditoria
+
+            INNER JOIN modulos
+            ON auditoria.modulo_id = modulos.id_modulo
+
+            INNER JOIN opciones
+            ON auditoria.opcion_id = opciones.id_opcion
+
+            INNER JOIN usuarios
+            ON auditoria.usuario_id = usuarios.id_usu
+
+            INNER JOIN roles
+            ON usuarios.id_rol = roles.id_rol";
+
+            return $this->select_all($sql);
 
         }
 

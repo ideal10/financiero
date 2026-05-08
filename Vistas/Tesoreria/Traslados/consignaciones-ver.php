@@ -24,13 +24,19 @@
             </div>
         </div> 
         <div class="d-flex w-100">    
-            <div class="form-control">
+            <div class="form-control ">
                 <label class="form-label">Concepto Consignación <span class="text-danger fw-bolder">*</span>:</label>
                 <input type="text" v-model="objConsignacion.concepto">
                <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.conceptoconsignacion" :key="index">{{data}}</li></ul>
                 <!--textarea class="resize-vertical max-vh-15" rows="1" ></textarea-->
             </div>
-        </div>*
+            <div class="form-control w-15">
+                <label class="form-label">Estado:</label>
+                    <span class="badge" :class="objConsignacion.estado == 'S' ? 'badge-success' : 'badge-danger'" style= "height: 28px;">
+                    {{objConsignacion.estado == "S" ? "Activo" : "Anulado"}}</span>
+            </div>
+        </div>
+        
     </div>
 
 </div>
@@ -42,23 +48,23 @@
 <table class="table table-hover fw-normal">
     <thead>
         <tr class="text-left">
-            <th style="width: 15%;">CC</th>
-            <th style="width: 20%;">Consignación</th>
-            <th style="width: 20%;">Cuenta Bancaria</th>
-            <th style="width: 25%;">Banco</th>
+            <th style="width: 20%;">CC</th>
+            <th style="width: 15%;">Consignación</th>
+            <th style="width: 15%;">Cuenta Bancaria</th>
+            <th style="width: 20%;">Banco</th>
             <th style="width: 15%;">Valor</th>
         </tr>
         <tbody class="fw-normal">
         <tr v-for="(data,index) in objConsignacion.detalle" :key="index">
-            <td>{{data.cc}} - {{data.nombre_centro}}</td>
+            <td>{{data.cc}} - {{data.nombre}}</td>
             <td>{{data.ntransaccion}}</td>
             <td>{{data.ncuentaban}}</td>
-            <td>{{data.nombre_banco}}</td>
-            <td>{{data.valor}}</td>
+            <td>{{data.razonsocial}}</td>
+            <td class="text-right" >{{$formatNumber(data.valor)}}</td>
                        
         </tr>
 
-        <tr class="bg-secondary text-right fw-bold">
+        <tr class="text-right fw-bold">
             <td colspan="4">Total:</td>
             <td>{{$formatNumber(total)}}</td>
         </tr>

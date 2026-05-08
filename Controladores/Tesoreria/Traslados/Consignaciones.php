@@ -55,8 +55,8 @@
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=> checkPermiso("w","tesoreria/traslados/consignaciones/buscar"),"url"=>URL."/Tesoreria/Traslados/consignaciones/crear"],
                     "guardar" => ["mostrar" => checkPermiso("u","tesoreria/traslados/consignaciones/buscar"), "funcion" => "updateCabecera()"],
-                    "buscar" => ["mostrar" => true, "url" => URL . "/Tesoreria/Traslados/consignaciones/buscar"],
-                    "duplicar_ventana" => ["mostrar" => true, "url" => URL . "/Tesoreria/Traslados/consignaciones/ver"],
+                    "buscar" => ["mostrar" => true, "url" => URL . "/tesoreria/traslados/consignaciones/buscar"],
+                    "duplicar_ventana" => ["mostrar" => true, "url" => URL . "/tesoreria/traslados/consignaciones/ver/$id/"],
                 ];
                 $data['titulo_pagina'] = "Consignaciones";
                 $data['nombre_tipo_pagina'] = "Ver";
@@ -116,13 +116,9 @@
                         "msg" => "Datos guardados correctamente",
                         "id" =>$idconsignacion
                     ];
-
-                    
-                    
+  
                 }
 
-                
-                
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 die();
             }
@@ -269,6 +265,7 @@
             }
             die();
         }
+
     }
 ?>
 

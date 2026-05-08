@@ -69,7 +69,6 @@ const app = ({
             this.getCentroCostos();
         }
         this.getDatos();
-        
     },
     methods: {
         iterar: function () {
@@ -321,8 +320,6 @@ const app = ({
                 }
             });
         },
-          
-
      
     },
     computed: {

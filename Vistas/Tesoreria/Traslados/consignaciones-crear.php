@@ -46,7 +46,7 @@
             </div>
             <div class="form-control">
                 <label class="form-label">Valor:</label>
-                <input type="text" @input = "formatInputNumber(this, 'valor_formato', 'valor')" v-model="valor_formato">
+                <input type="text" @input = "formatInputNumber(this, 'valor_formato', 'valor')" v-model="valor_formato" class="text-right">
             </div>
             <div class="form-control justify-between w-30">
                 <label class= "form-label"> &nbsp;</label>
