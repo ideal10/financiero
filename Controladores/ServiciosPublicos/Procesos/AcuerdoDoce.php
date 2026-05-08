@@ -59,7 +59,7 @@ class AcuerdoDoce extends Controllers
         }
     }
 
-    public function ver(array $params)
+    public function ver(string $params)
     {
         if (checkPermiso("r")) {
             $data['botones'] = [
@@ -87,11 +87,11 @@ class AcuerdoDoce extends Controllers
     {
         if (checkPermiso("r")) {
             $dataRecaudo = json_decode($_POST['data'], true);
-            $data['titulo_pagina'] = "RECAUDO DE FACTURA";
+            $data['titulo_pagina'] = "ACUERDO DE PAGO";
             $data['modulo'] = "SERVICIOS PÚBLICOS";
-            $data['nombre_archivo'] = "recaudo_factura_" . $dataRecaudo['consecutivo'];
+            $data['nombre_archivo'] = "acuerdo_pago_" . $dataRecaudo['consecutivo'];
             $data['data'] = $dataRecaudo;
-            $this->view->getView($this, "ServiciosPublicos/Procesos/RecaudoDoce/recaudo-doce-pdf", $data, true);
+            $this->view->getView($this, "ServiciosPublicos/Procesos/AcuerdoDoce/acuerdo-doce-pdf", $data, true);
         } else {
             header("location: " . URL);
             die();
@@ -161,5 +161,32 @@ class AcuerdoDoce extends Controllers
     {
         $dataAcuerdos = $this->model->getAllAcuerdosPago($this->request['filtro_busqueda'], $this->request['limite_pagina'], $this->request['pagina_actual']);
         echo json_encode($dataAcuerdos, JSON_UNESCAPED_UNICODE);
+    }
+
+    public function anular()
+    {
+        $consecutivo = (int) $this->request['consecutivo'];
+        $numeroFactura = (int) $this->request['numero_factura'];
+
+        $result = $this->model->anulaAcuerdo($consecutivo, $numeroFactura);
+        $arrResponse = array(
+            "status" => $result['status'],
+            "msg" => $result['msg']
+        );
+        echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
+    }
+
+    public function getVerAcuerdo()
+    {
+        $consecutivo = (int) $this->request['consecutivo'];
+        $datosAcuerdos = $this->model->getAcuerdoById($consecutivo);
+        $mes = $this->model->getMesFactura($datosAcuerdos['numero_factura']);
+        $arrResponse = array(
+            "status" => true,
+            "data" => $datosAcuerdos,
+            "mes" => $mes['mes'],
+            "consecutivos" => getConsecutivos('srvacuerdos_pago', 'id')
+        );
+        echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
     }
 }

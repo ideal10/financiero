@@ -59,6 +59,8 @@
                 <th>Codigo de usuario</th>
                 <th>Tercero</th>
                 <th>Valor abono</th>
+                <th>Número de cuotas</th>
+                <th>Cuotas liquidadas</th>
                 <th>Estado</th>
                 <th>Opciones</th>
             </tr>
@@ -71,14 +73,16 @@
                 <td>{{ item.cod_usuario }}</td>
                 <td class="text-left">{{ item.cedulanit }} - {{ item.nombre }}</td>
                 <td>{{ formatNumber(item.valor_abono) }}</td>
+                <td>{{ item.cuotas_inicial }}</td>
+                <td>{{ item.cuotas_pagadas }}</td>
                 <td>
                     <span :class="(item.estado == 'S' ? 'badge-success' : (item.estado == 'F' ? 'badge-primary' : 'badge-danger'))" class="badge">
                         {{ (item.estado == 'S' ? 'Activo' : (item.estado == 'F' ? 'Finalizado' : 'Anulado')) }}
                     </span>
                 </td>
                 <td>
-                    <div v-if="item.estado == 'S'" class="d-flex justify-center">
-                        <boton btn="anular" @click="anularRecaudo(item.id, item.numero_factura, index)"></boton>
+                    <div v-if="item.estado == 'S' && item.cuotas_pagadas == 0" class="d-flex justify-center">
+                        <boton btn="anular" @click="anularAcuerdo(item.id, item.numero_factura, index)"></boton>
                     </div>
                 </td>
             </tr>

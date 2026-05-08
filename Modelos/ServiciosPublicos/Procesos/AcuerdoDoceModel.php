@@ -168,6 +168,8 @@ class AcuerdoDoceModel extends Mysql
                 tercero.cedulanit,
                 CASE WHEN tercero.razonsocial IS NULL OR tercero.razonsocial = '' THEN CONCAT(tercero.nombre1,' ',tercero.nombre2,' ',tercero.apellido1,' ',tercero.apellido2) ELSE tercero.razonsocial END AS nombre,
                 acuerdo.valor_abono,
+                acuerdo.cuotas_inicial,
+                acuerdo.cuotas_pagadas,
                 acuerdo.estado
             FROM
                 srvacuerdos_pago AS acuerdo
@@ -210,5 +212,62 @@ class AcuerdoDoceModel extends Mysql
         $limitePaginas = min($paginaInicial + CANT_BTNS, $totalPaginas + 1);
 
         return array("data" => $row, "start_page" => $paginaActual, "limit_page" => $limitePaginas, "total_pages" => $totalPaginas);
+    }
+
+    public function anulaAcuerdo(int $consecutivo, int $numeroFactura)
+    {
+        try {
+            $this->beginTransaction();
+            
+            $sqlAcuerdo = "UPDATE srvacuerdos_pago SET estado = ? WHERE id = $consecutivo";
+            $this->update($sqlAcuerdo, ["N"]);
+            
+            $sqlFactura = "UPDATE srvcortes_detalle SET estado_pago = ? WHERE numero_facturacion = $numeroFactura";
+            $this->update($sqlFactura, ["S"]);
+
+            $sqlComprobanteCab = "UPDATE comprobante_cab SET estado = ? WHERE tipo_comp = '$this->tipoComprobante'AND numerotipo = '$consecutivo'";
+            $this->update($sqlComprobanteCab, ['0']);
+
+            $this->commit();
+            return array("status" => true, "msg" => "Factura anulada con exito");
+        } catch (Exception $e) {
+            $this->rollBack();
+            return array("status" => false, "msg" => $e->getMessage());
+        }
+    }
+
+    public function getAcuerdoById(int $consecutivo)
+    {
+        $sqlAcuerdo = "
+            SELECT
+                acuerdo.id,
+                acuerdo.fecha,
+                acuerdo.numero_factura,
+                cliente.cod_usuario,
+                tercero.cedulanit,
+                CASE WHEN tercero.razonsocial IS NULL OR tercero.razonsocial = '' THEN CONCAT(tercero.nombre1,' ',tercero.nombre2,' ',tercero.apellido1,' ',tercero.apellido2) ELSE tercero.razonsocial END AS nombre,
+                direccion.direccion,
+                acuerdo.valor_inicial,
+                acuerdo.valor_abono,
+                acuerdo.valor_acuerdo,
+                acuerdo.cuotas_inicial,
+                acuerdo.cuotas_pagadas,
+                acuerdo.medio_pago,
+                acuerdo.cuenta,
+                acuerdo.estado
+            FROM
+                srvacuerdos_pago AS acuerdo
+            INNER JOIN 
+                srvclientes cliente ON cliente.id = acuerdo.id_cliente
+            INNER JOIN 
+                terceros tercero ON tercero.id_tercero = cliente.id_tercero
+            INNER JOIN
+                srvdireccion_cliente direccion ON cliente.id = direccion.id_cliente
+            WHERE
+                acuerdo.id = $consecutivo
+        ";
+        $rowAcuerdo = $this->select($sqlAcuerdo);
+
+        return $rowAcuerdo;
     }
 }

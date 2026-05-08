@@ -58,12 +58,13 @@ const app = ({
             intTotalBotones: 1,
             selectPorPagina: 25,
             errores: [],
-            /* Crear */
+            
             formAcuerdo: JSON.parse(JSON.stringify(formAcuerdo)),
             bancos: [],
             cuotas: [],
             formBuscar: JSON.parse(JSON.stringify(formBuscar)),
             listadoAcuerdos: [],
+            arrConsecutivos: [],
         }
     },
     mounted() {
@@ -71,7 +72,7 @@ const app = ({
         if (intPageVal == 3) {
             this.getDataAcuerdos();
         } else if (intPageVal == 2) {
-            // this.getDatosInicialesVer();
+            this.getDatosInicialesVer();
         } else {
             this.getDatosInicialesCrear();
         }
@@ -231,7 +232,7 @@ const app = ({
 
             if (result.isConfirmed) {
                 try {
-                    // this.isLoading = true;
+                        this.isLoading = true;
                     const response = await axios.post(base_url + "/ServiciosPublicos/Procesos/AcuerdoDoce/save", {
                         form_acuerdo: this.formAcuerdo
                     });
@@ -278,6 +279,66 @@ const app = ({
             }
         },
 
+        async anularAcuerdo(consecutivo, numeroFactura, index) {
+            const result = await mostrarConfirmacion("anular", "anular");
+
+            if (result.isConfirmed) {
+                const response = await axios.post(base_url + "/ServiciosPublicos/Procesos/AcuerdoDoce/anular", {
+                    consecutivo: consecutivo,
+                    numero_factura: numeroFactura
+                });
+                const objData = await response.data;
+
+                if(objData.status) {
+                    Swal.fire("Actualizado",objData.msg,"success");
+                    this.listadoAcuerdos[index].estado = 'N';
+                } else {
+                    Swal.fire("Error",objData.msg,"error");
+                }
+            }
+        },
+
+        async getDatosInicialesVer() {
+            if (this.$refs.intConsecutivo.value <= 0) {
+                return false;
+            }
+
+            this.consecutivo = this.$refs.intConsecutivo.value;
+            this.isLoading = true;
+
+            try {
+                const response = await axios.post(base_url + "/ServiciosPublicos/Procesos/AcuerdoDoce/getVerAcuerdo", {
+                    consecutivo: this.consecutivo
+                });
+                const objData = await response.data;
+
+                if (objData.status) {
+                    await this.getDatosInicialesCrear();
+                    this.formAcuerdo.busqueda.fechaAcuerdo = objData.data.fecha;
+                    this.formAcuerdo.busqueda.numeroFactura = objData.data.numero_factura;
+                    this.formAcuerdo.busqueda.mesFactura = objData.mes;
+                    this.formAcuerdo.suscriptor.codigo = objData.data.cod_usuario;
+                    this.formAcuerdo.suscriptor.documento = objData.data.cedulanit;
+                    this.formAcuerdo.suscriptor.nombre = objData.data.nombre;
+                    this.formAcuerdo.suscriptor.direccion = objData.data.direccion;
+                    this.formAcuerdo.liquidacion.valorFactura = objData.data.valor_inicial;
+                    this.formAcuerdo.liquidacion.valorAbono = objData.data.valor_abono;
+                    this.formAcuerdo.liquidacion.numeroCuotas = objData.data.cuotas_inicial;
+                    this.formAcuerdo.liquidacion.medioPago = objData.data.medio_pago;
+                    this.formAcuerdo.liquidacion.banco = objData.data.cuenta;
+                    this.arrConsecutivos = objData.consecutivos;
+                    this.calcularValorCuota();
+                } else {
+                    Swal.fire("Error", objData.msg, "error");
+                }
+            } catch (error) {
+                Swal.fire("Error", "Error al cargar datos de visualizar", "error");
+                console.error(error);
+            } finally {
+                this.isLoading = false;
+            }
+        },
+
         /* --------------------------
             MÉTODOS GENERALES
         --------------------------- */
@@ -318,7 +379,7 @@ const app = ({
         },
 
         nextItem: function (type) {
-            let id = this.intCodigo;
+            let id = this.consecutivo;
             let index = this.arrConsecutivos.findIndex(function (e) { return e.id == id });
             if (type == "next" && this.arrConsecutivos[++index]) {
                 id = this.arrConsecutivos[index++].id;
@@ -334,9 +395,9 @@ const app = ({
             form.method = "post";
             form.target = "_blank";
             if (type == "excel") {
-                urlExport = base_url + "/ServiciosPublicos/Procesos/RecaudoDoce/excelBuscar"
+                urlExport = base_url + "/ServiciosPublicos/Procesos/AcuerdoDoce/excelBuscar"
             } else if (type == "pdf") {
-                urlExport = base_url + "/ServiciosPublicos/Procesos/RecaudoDoce/pdfVer"
+                urlExport = base_url + "/ServiciosPublicos/Procesos/AcuerdoDoce/pdfVer"
             }
 
             form.action = urlExport;
@@ -355,17 +416,20 @@ const app = ({
 
             } else if (type == "pdf") {
                 const data = {
-                    consecutivo: this.intCodigo,
-                    fecha_recaudo: this.fechaRecaudo,
-                    numero_factura: this.numeroFactura,
-                    codigo_usuario: this.codigoUsuario,
-                    valor_pago: parseFloat(this.valorPago),
-                    documento_tercero: this.documentoTercero,
-                    nombre_tercero: this.nombreTercero,
-                    direccion: this.direccionUsuario,
-                    medio_pago: this.medioPago,
-                    banco: this.banco,
-                    concepto: this.conceptoPago
+                    consecutivo: this.consecutivo,
+                    fecha_acuerdo: this.formAcuerdo.busqueda.fechaAcuerdo,
+                    numero_factura: this.formAcuerdo.busqueda.numeroFactura,
+                    codigo_usuario: this.formAcuerdo.suscriptor.codigo,
+                    documento_tercero: this.formAcuerdo.suscriptor.documento,
+                    nombre_tercero: this.formAcuerdo.suscriptor.nombre,
+                    direccion: this.formAcuerdo.suscriptor.direccion,
+                    valor_factura: parseFloat(this.formAcuerdo.liquidacion.valorFactura),
+                    valor_abono: parseFloat(this.formAcuerdo.liquidacion.valorAbono),
+                    numero_cuotas: parseFloat(this.formAcuerdo.liquidacion.numeroCuotas),
+                    valor_cuota: parseFloat(this.formAcuerdo.liquidacion.valorCuota),
+                    medio_pago: this.formAcuerdo.liquidacion.medioPago,
+                    banco: this.formAcuerdo.liquidacion.banco,
+                    concepto: this.formAcuerdo.soporte.motivo
                 };
 
                 addField("data", JSON.stringify(data));

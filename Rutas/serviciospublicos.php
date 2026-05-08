@@ -52,10 +52,15 @@
     $router->setRoute("servicios-publicos/procesos/recaudo-anticipo/ver/", "ServiciosPublicos/Procesos/RecaudoAnticipo/ver");
     $router->setRoute("servicios-publicos/procesos/recaudo-anticipo/buscar/", "ServiciosPublicos/Procesos/RecaudoAnticipo/buscar");
 
-    /* Recaudo anticipo doce */
+    /* Recaudo doce */
     $router->setRoute("servicios-publicos/procesos/recaudo-doce/crear/", "ServiciosPublicos/Procesos/RecaudoDoce/crear");
     $router->setRoute("servicios-publicos/procesos/recaudo-doce/ver/", "ServiciosPublicos/Procesos/RecaudoDoce/ver");
     $router->setRoute("servicios-publicos/procesos/recaudo-doce/buscar/", "ServiciosPublicos/Procesos/RecaudoDoce/buscar");
+
+    /* Acuerdo doce */
+    $router->setRoute("servicios-publicos/procesos/acuerdo-doce/crear/", "ServiciosPublicos/Procesos/AcuerdoDoce/crear");
+    $router->setRoute("servicios-publicos/procesos/acuerdo-doce/ver/", "ServiciosPublicos/Procesos/AcuerdoDoce/ver");
+    $router->setRoute("servicios-publicos/procesos/acuerdo-doce/buscar/", "ServiciosPublicos/Procesos/AcuerdoDoce/buscar");
 
     /* Cargos adicionales */
     $router->setRoute("servicios-publicos/procesos/cargo-adicional/crear/", "ServiciosPublicos/Procesos/CargosAdicionales/crear");
