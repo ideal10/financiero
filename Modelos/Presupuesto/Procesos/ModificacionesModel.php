@@ -232,7 +232,7 @@
             foreach ($detalle as &$cta) {
                 if($cta['tipo'] == "R" || $cta['tipo']=="C" || $cta['tipo']=="G"){
                     if($cta['bpim'] != ""){
-                        $rubro = HelperPaginacion::rubrosInversion(1,1,"","","","",[
+                        $rubro = HelperPaginacion::rubrosPlaneacion(1,1,"","","","",[
                             "cuenta"=>$cta['cuenta'],
                             "fuente"=>$cta['fuente'],
                             "dependencia"=>$cta['dependencia'],
@@ -242,6 +242,7 @@
                             "meta"=>$cta['meta'],
                             "vigencia_gasto"=>$cta['codigo_vigencia'],
                         ])['data'][0];
+
                         $rubro['subprograma'] = HelperPresupuesto::getSubprograma(substr($cta['indicador'],0,4))['partes'];
                         $rubro['indicador_codigo'] = $cta['indicador'];
 						$rubro['indicador'] = HelperPresupuesto::getIndicador($cta['indicador'])['partes'];

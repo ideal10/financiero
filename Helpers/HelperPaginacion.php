@@ -1166,12 +1166,11 @@
             $limit ="";
             $intInicio = ($intPaginaNow-1)*$intPaginas;
             $filtros['fuente'] = isset($filtros['fuente']) ? " AND det.fuente = '$filtros[fuente]'" : ""; 
-            $filtros['dependencia'] = isset($filtros['dependencia']) ? " AND cpp.seccion = '$filtros[dependencia]'" : ""; 
-            $filtros['medio_pago'] = isset($filtros['medio_pago']) ? " AND cpp.pago = '$filtros[medio_pago]'" : ""; 
-            $filtros['indicador'] = isset($filtros['indicador']) ? " AND cpp.indicador = '$filtros[indicador]'" : ""; 
-            $filtros['bpin'] = isset($filtros['bpin']) ? " AND cpp.codigo = '$filtros[bpin]'" : ""; 
-            $filtros['meta'] = isset($filtros['meta']) && $filtros['meta'] !="" ? " AND cpp.meta = '$filtros[meta]'" : ""; 
-            $filtros['vigencia_gasto'] = isset($filtros['vigencia_gasto']) ? " AND cpp.vigencia = '$filtros[vigencia_gasto]'" : ""; 
+            $filtros['dependencia'] = isset($filtros['dependencia']) ? " AND cab.dependencia = '$filtros[dependencia]'" : ""; 
+            $filtros['medio_pago'] = isset($filtros['medio_pago']) ? " AND det.medio_pago = '$filtros[medio_pago]'" : ""; 
+            $filtros['indicador'] = isset($filtros['indicador']) ? " AND det.indicador = '$filtros[indicador]'" : ""; 
+            $filtros['bpin'] = isset($filtros['bpin']) ? " AND cab.bpin = '$filtros[bpin]'" : ""; 
+            $filtros['meta'] = isset($filtros['meta']) && $filtros['meta'] !="" ? " AND det.meta = '$filtros[meta]'" : ""; 
 
             if($intPaginas != 0){
                 $limit = " LIMIT $intInicio,$intPaginas";
@@ -1206,7 +1205,7 @@
             INNER JOIN plan_inscripcion_proyectos ins ON ins.banco_proyecto_id = cab.id
             INNER JOIN pptoseccion_presupuestal sec ON sec.id_seccion_presupuestal = cab.dependencia
             WHERE ins.vigencia = $vigencia $strSector $strPrograma $strProducto
-            $filtros[bpin] $filtros[fuente] $filtros[dependencia] $filtros[medio_pago] $filtros[indicador] $filtros[meta] $filtros[vigencia_gasto]
+            $filtros[bpin] $filtros[fuente] $filtros[dependencia] $filtros[medio_pago] $filtros[indicador] $filtros[meta]
             ORDER BY cab.sector $limit";
 
             $sqlTotal = "SELECT count(*) as total
@@ -1214,7 +1213,7 @@
             INNER JOIN plan_banco_proyectos cab ON cab.id = det.banco_proyecto_id
             INNER JOIN plan_inscripcion_proyectos ins ON ins.banco_proyecto_id = cab.id
             WHERE ins.vigencia = $vigencia $strSector $strPrograma $strProducto
-            $filtros[bpin] $filtros[fuente] $filtros[dependencia] $filtros[medio_pago] $filtros[indicador] $filtros[meta] $filtros[vigencia_gasto]";
+            $filtros[bpin] $filtros[fuente] $filtros[dependencia] $filtros[medio_pago] $filtros[indicador] $filtros[meta]";
 
 
             $request = $con->select_all($sql);

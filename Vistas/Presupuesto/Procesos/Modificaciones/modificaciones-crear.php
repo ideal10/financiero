@@ -201,8 +201,8 @@
                     <th>Dependencia</th>
                     <th>Vigencia del gasto</th>
                     <th>Medio de pago</th>
-                    <th>{{selectModificacion==3 ? 'Crédito' : 'Ingreso'}}</th>
-                    <th>{{selectModificacion==3 ? 'Contracrédito' : 'Gasto'}}</th>
+                    <th class="w-25">{{selectModificacion==3 ? 'Crédito' : 'Ingreso'}}</th>
+                    <th class="w-25">{{selectModificacion==3 ? 'Contracrédito' : 'Gasto'}}</th>
                     <th>Opciones</th>
                 </tr>
             </thead>
