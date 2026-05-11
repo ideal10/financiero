@@ -302,8 +302,8 @@
                     "nombre_vigencia"=>$rubro['nombre_vigencia'],
                     "nombre_dependencia"=>isset($rubro['nombre_dependencia']) ? $rubro['nombre_dependencia'] : $rubro['nombre_seccion'],
                     "saldo"=>$saldo, 
-                    "ingreso"=>["valor"=>$ingreso,"valor_formato"=>formatNum($ingreso)],
-                    "gasto"=>["valor"=>$gasto,"valor_formato"=>formatNum($gasto)],
+                    "ingreso"=>["valor"=>$ingreso,"valor_formato"=>formatNum($ingreso,2)],
+                    "gasto"=>["valor"=>$gasto,"valor_formato"=>formatNum($gasto,2)],
                     "rubro"=>$codigoRubro,
                     "nombre_rubro"=>$nombreRubro
                 ];
