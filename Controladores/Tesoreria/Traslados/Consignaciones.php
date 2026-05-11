@@ -14,8 +14,8 @@
             if(checkPermiso("w","tesoreria/traslados/consignaciones/buscar")){
                 $data['botones'] = [
                     "guardar" => ["mostrar" => checkPermiso("w","tesoreria/traslados/consignaciones/buscar"), "funcion" => "guardar()"],
-                    "buscar" => ["mostrar" => true, "url" => URL . "/Tesoreria/Traslados/consignaciones/buscar"],
-                    "duplicar_ventana" => ["mostrar" => true, "url" => URL . "/Tesoreria/Traslados/consignaciones/crear"],
+                    "buscar" => ["mostrar" => true, "url" => URL . "/tesoreria/traslados/consignaciones/buscar"],
+                    "duplicar_ventana" => ["mostrar" => true, "url" => URL . "/tesoreria/traslados/consignaciones/crear"],
                 ];
                 $data['titulo_pagina'] = "Consignaciones";
                 $data['nombre_tipo_pagina'] = "Crear";
@@ -32,8 +32,8 @@
         public function buscar(){
             if(checkPermiso("r","tesoreria/traslados/consignaciones/buscar")){
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=>checkPermiso("w","tesoreria/traslados/consignaciones/buscar"),"url"=>URL."/Tesoreria/Traslados/consignaciones/crear"],
-                    "duplicar_ventana" => ["mostrar" => true, "url" => URL . "/Tesoreria/Traslados/consignaciones/buscar"],
+                    "nuevo" => ["mostrar"=>checkPermiso("w","tesoreria/traslados/consignaciones/buscar"),"url"=>URL."/tesoreria/traslados/consignaciones/crear"],
+                    "duplicar_ventana" => ["mostrar" => true, "url" => URL . "/tesoreria/traslados/consignaciones/buscar"],
                 ];
                 $data['titulo_pagina'] = "Consignaciones";
                 $data['nombre_tipo_pagina'] = "Buscar";
@@ -53,7 +53,7 @@
                 $id = intval ($arrParams[0]);
                 $data['consignacion'] = $this->model->selectDato($id);
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=> checkPermiso("w","tesoreria/traslados/consignaciones/buscar"),"url"=>URL."/Tesoreria/Traslados/consignaciones/crear"],
+                    "nuevo" => ["mostrar"=> checkPermiso("w","tesoreria/traslados/consignaciones/buscar"),"url"=>URL."/tesoreria/traslados/consignaciones/crear"],
                     "guardar" => ["mostrar" => checkPermiso("u","tesoreria/traslados/consignaciones/buscar"), "funcion" => "updateCabecera()"],
                     "buscar" => ["mostrar" => true, "url" => URL . "/tesoreria/traslados/consignaciones/buscar"],
                     "duplicar_ventana" => ["mostrar" => true, "url" => URL . "/tesoreria/traslados/consignaciones/ver/$id/"],

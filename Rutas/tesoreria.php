@@ -49,5 +49,5 @@
     $router->setRoute("tesoreria/ica/crear/","Tesoreria/Ica/Retenciones/crear");
     $router->setRoute("tesoreria/ica/ver/","Tesoreria/Ica/Retenciones/ver");
     $router->setRoute("tesoreria/ica/pdf/","Tesoreria/Ica/Retenciones/pdf");
-
+    
 ?>

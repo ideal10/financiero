@@ -140,8 +140,10 @@ const app = ({
                 cancelButtonText:"No, cancelar"
             }).then(async (result)=>{
                 if(result.isConfirmed){
+                    this.isLoading = true;
                     const response = await fetch(base_url+"/tesoreria/traslados/consignaciones/guardar",{method:"POST",body:formData});
                     const objData = await response.json();
+                    this.isLoading = false;
             
                     
                     if(objData.status){
@@ -307,9 +309,10 @@ const app = ({
                     formData.append("id_comp", this.objConsignacion.id_comp);
                     formData.append("id_consignacioncab", this.objConsignacion.detalle[0].id_consignacioncab);
                     
-                    
+                    this.isLoading = true;
                     const response = await fetch(base_url+"/tesoreria/traslados/consignaciones/updateCabecera",{method:"POST",body:formData});
                     const objData = await response.json();
+                    this.isLoading = false;
                                      
                     if(objData.status){
                         Swal.fire("Actualizado", objData.msg, "success");

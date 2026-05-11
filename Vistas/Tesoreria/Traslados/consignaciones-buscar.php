@@ -24,7 +24,8 @@
                 <label class="form-label">Estados:</label>
                 <select v-model="strEstado">
                     <option value="">Todo</option>
-                    <option v-for="(data,index) in arrEstados" :value="data.estado.caracter" :class="data.estado.texto_color">{{data.estado.nombre}}</option>
+                    <option value="S" class="text-success fw-bold">Activo</option>
+                    <option value="N" class="text-danger fw-bold">Anulado</option>
                 </select>
             </div>
             <div class="form-control">
