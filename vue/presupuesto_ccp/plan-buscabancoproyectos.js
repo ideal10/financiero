@@ -1,4 +1,4 @@
-const URL = 'vue/presupuesto_ccp/plan-buscabancoproyectos.php';
+const URLAPI = 'vue/presupuesto_ccp/plan-buscabancoproyectos.php';
 const URL2 = 'vue/presupuesto_ccp/plan-bancoproyectos.php';
 
 var app = new Vue({ 
@@ -46,7 +46,7 @@ var app = new Vue({
 		},
 		cargabase: async function()
 		{
-			await axios.post('vue/presupuesto_ccp/plan-buscabancoproyectos.php?visualizar=cabecera&vigencia='+this.vigencia)
+			await axios.post(URLAPI+'?visualizar=cabecera&vigencia='+this.vigencia)
 			.then(
 				(response)=>
 				{
@@ -105,7 +105,7 @@ var app = new Vue({
 			formData.append("bpim", coddel);
 			formData.append("vigencia", this.vigencia);
 		
-			await axios.post(URL + '?action=existePresupuestoProyecto', formData)
+			await axios.post(URLAPI + '?action=existePresupuestoProyecto', formData)
 			.then((response) => {
 				if(response.data.existe){
 					this.toggleMensaje();
