@@ -19,21 +19,8 @@
                     <option v-for="item in arrModulos" :value="item.id_modulo" >{{item.nombre}}</option>
                 </select>
             </div>
-            <div class="form-control">
-                <label class="form-label">Usuario:</label>
-                <select v-model="usuario">
-                    <option value="">Todo</option>
-                    <option v-for="item in arrUsuarios" :value="item.id_usu" >{{item.nom_usu}}</option>
-                </select>
-            </div>
+          
             
-            <div class="form-control">
-                <label class="form-label">Rol:</label>
-                <select v-model="rol">
-                    <option value="">Todo</option>
-                    <option v-for="item in arrRoles" :value="item.id_rol" >{{item.nom_rol}}</option>
-                </select>
-            </div>
             <div class="form-control">
                 <label class="form-label">Accion:</label>
                 <select v-model="accion">
@@ -57,6 +44,10 @@
             <div class="form-control justify-between">
                 <div></div>
                 <button type="button" @click="getSearch(1)" class="btn btn-primary">Buscar</button>
+            </div>
+              <div class="form-control">
+                <label class="form-label">Buscar:</label>
+                 <input v-model="usuario">
             </div>
     </div>
 </div>

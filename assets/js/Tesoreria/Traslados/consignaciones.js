@@ -150,7 +150,7 @@ const app = ({
                         Swal.fire("Guardado",objData.msg,"success");
                         if(objData.id){
                             setTimeout(function(){
-                                window.location.href=base_url+'/Tesoreria/Traslados/Consignaciones/ver/'+objData.id;
+                                window.location.href=base_url+'/tesoreria/traslados/consignaciones/ver/'+objData.id;
                             },1500);
                         }
                     }else{

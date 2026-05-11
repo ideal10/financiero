@@ -40,14 +40,12 @@
                 $strFechaFinal=$_POST['fechafinal'];
                 $accion=$_POST['accion'];
                 $usuario=$_POST['usuario'];
-                $rol=$_POST['rol'];
                 $Filtros= [
                     "fechainicial" => $strFechaInicial,
                     "fechafinal" => $strFechaFinal,
                     "modulo" => $modulo,
                     "accion" => $accion,
-                    "usuario" => $usuario,
-                    "rol" => $rol
+                    "usuario" => $usuario
                 ];
 
                 $request = $this->model->reporteauditoria($intPaginas,$intPaginaNow,$strBuscar, $Filtros); 
@@ -83,33 +81,6 @@
                 );
                 
                 
-                echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
-            }
-            die();
-        }
-
-        public function getUsuarios(){
-            if(checkPermiso("r","tesoreria/traslados/consignaciones/buscar")){
-               
-                $request = $this->model->getUsuarios(); 
-                $arrResponse = array (
-                    "status" => true,
-                    "data" =>$request
-                );
-                echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
-            }
-            die();
-
-        }
-
-        public function getRoles(){
-            if(checkPermiso("r","tesoreria/traslados/consignaciones/buscar")){
-               
-                $request = $this->model->getRoles(); 
-                $arrResponse = array (
-                    "status" => true,
-                    "data" =>$request
-                );
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
             }
             die();

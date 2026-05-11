@@ -13,10 +13,8 @@ const app = ({
             modulo:'',
             accion:'',
             usuario:'',
-            rol:'',
             arrModulos:[],
             arrUsuarios:[],
-            arrRoles:[],
             arrAcciones:[],
            
 
@@ -39,8 +37,6 @@ const app = ({
             this.getSearch();
         }
         this.getModulos();
-        this.getUsuarios();
-        this.getRoles();
         this.getAcciones();
         
     },
@@ -61,7 +57,6 @@ const app = ({
             formData.append("modulo", this.modulo);
             formData.append("accion", this.accion);
             formData.append("usuario",this.usuario);
-            formData.append("rol",this.rol);
             
 
             this.isLoading = true;
@@ -102,34 +97,6 @@ const app = ({
 
         },
 
-        async getUsuarios(){
-            
-            const response = await fetch(base_url+"/Tesoreria/Traslados/auditoria/getUsuarios");
-            const objData = await response.json();
-            
-
-            if(objData.status){
-                this.arrUsuarios = objData.data; 
-            }else{
-                console.log(objData.msg);
-            }
-
-        },
-
-         async getRoles(){
-            
-            const response = await fetch(base_url+"/Tesoreria/Traslados/auditoria/getRoles");
-            const objData = await response.json();
-            
-
-            if(objData.status){
-                this.arrRoles = objData.data; 
-            }else{
-                console.log(objData.msg);
-            }
-
-
-        },
 
         
          async getAcciones(){

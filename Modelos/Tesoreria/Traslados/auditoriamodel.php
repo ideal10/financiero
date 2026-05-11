@@ -8,7 +8,6 @@
             $strFechaInicial = $Filtros['fechainicial'];
             $strFechaFinal = $Filtros['fechafinal'];
             $modulo = $Filtros['modulo'];
-            $rol = $Filtros['rol'];
             $usuario = $Filtros['usuario'];
             $accion = $Filtros['accion'];
           
@@ -27,12 +26,13 @@
                 $where .= " AND auditoria.modulo_id='$modulo'";
             }
 
-            if($rol !=""){
-                $where .= " AND usuarios.id_rol='$rol'";
-            }
 
             if($usuario !=""){
-                $where .= " AND auditoria.usuario_id='$usuario'";
+                $where .= " AND(
+                 usuarios.nom_usu LIKE '%$usuario%'
+                 OR usuarios.cc_usu LIKE '%$usuario%'
+                 OR roles.nom_rol LIKE '%$usuario%'
+                )";
             }
 
             if($accion !=""){
@@ -115,21 +115,6 @@
             $sql= " SELECT id_modulo, nombre
             FROM modulos
             ORDER BY nombre ASC ";
-
-            return $this->select_all($sql);
-        }
-
-        public function getUsuarios(){
-            $sql= " SELECT id_usu, nom_usu
-            FROM usuarios
-            ORDER BY nom_usu ASC ";
-
-            return $this->select_all($sql);
-        }
-        public function getRoles(){
-            $sql= " SELECT id_rol,nom_rol
-            FROM roles
-            ORDER BY nom_rol ASC ";
 
             return $this->select_all($sql);
         }
