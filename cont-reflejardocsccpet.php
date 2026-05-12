@@ -74,25 +74,10 @@ if (!checkPermisoLegacy("r", "cont-reflejardocsccpet")) {
 								<tr>
 									<td>
 										<?php
-										/* $sqlr = "SELECT version FROM hum_parametros_nom";
-												$resp = mysqli_query($linkbd, $sqlr);
-												$row = mysqli_fetch_row($resp);
-												if ($row[0] == 2){
-													echo "
-													<li onClick=\"location.href='contabilidad/herramientas/reflejar/aprobar-nomina/buscar'\" class='mgbt3'>Liquidaci&oacute;n de N&oacute;mina </li>
-													<li onClick=\"location.href='contabilidad/herramientas/reflejar/egreso-nomina/buscar'\" class='mgbt3'>Egresos de N&oacute;mina</li>";
-												}else{
-													echo "
-													<li onClick=\"location.href='cont-liquidarnomina-reflejarccpet2022.php'\" class='mgbt3'>Liquidaci&oacute;n de N&oacute;mina</li>
-													<li onClick=\"location.href='cont-egresosnomina-reflejarccpet.php'\" class='mgbt3'>Egresos de N&oacute;mina</li>";
-												} */
-										echo "
-													<li onClick=\"location.href='cont-liquidarnomina-reflejarccpet2022.php'\" class='mgbt3'>Liquidaci&oacute;n de N&oacute;mina v1</li>
-													<li onClick=\"location.href='contabilidad/herramientas/reflejar/aprobar-nomina/buscar'\" class='mgbt3'>Liquidaci&oacute;n de N&oacute;mina v2</li>
-													<li onClick=\"location.href='cont-egresosnomina-reflejarccpet.php'\" class='mgbt3'>Egresos de N&oacute;mina v1</li>
-													<li onClick=\"location.href='contabilidad/herramientas/reflejar/egreso-nomina/buscar'\" class='mgbt3'>Egresos de N&oacute;mina v2</li>
-												";
-										echo "
+										
+											echo "
+													<li onClick=\"location.href='contabilidad/herramientas/reflejar/aprobar-nomina/buscar'\" class='mgbt3'>Liquidaci&oacute;n de N&oacute;mina</li>
+													<li onClick=\"location.href='contabilidad/herramientas/reflejar/egreso-nomina/buscar'\" class='mgbt3'>Egresos de N&oacute;mina</li>
 													<li onClick=\"location.href='cont-egreso-reflejarccpet.php'\" class='mgbt3'>Liquidaci&oacute;n de cuentas por pagar</li>
 													<li onClick=\"location.href='cont-egresos-multicuenta-reflejarccpet.php'\" class='mgbt3'>Egresos</li>
 													<li onClick=\"location.href='cont-trasladosreflejar.php'\" class='mgbt3'>Traslados Bancarios</li>
