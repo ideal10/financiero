@@ -1,6 +1,19 @@
 const URL = 'servicios_publicos/recaudoArchivoPlano/serv-pagoArchivoPlano.php';
 import { filtroEnArrayDeObjetos } from './../../funciones.js';
 
+function mostrarConfirmacion(titulo, accion) {
+    return Swal.fire({
+        title: `¿Estás segur@ de ${titulo}?`,
+        text: "",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonColor: "#3085d6",
+        cancelButtonColor: "#d33",
+        confirmButtonText: `Sí, ${accion}`,
+        cancelButtonText: "No, cancelar"
+    });
+}
+
 var app = new Vue({
     el: '#myapp',
 	data:{
@@ -45,8 +58,8 @@ var app = new Vue({
             
             await axios.post(URL+'?action=datosIniciales')
             .then((response) => {
-              
-                this.codBarrasBase = response.data.codBarras;
+                this.numeroBanco = response.data.data_banco.cuenta;
+                this.codBarrasBase = response.data.data_banco.codigo;
             });
         },
 
@@ -55,7 +68,7 @@ var app = new Vue({
 
             const reader = new FileReader();
 
-            if (this.file.name.includes(".txt")) {
+            if (this.file.name.includes(".rec")) {
                 reader.onload = (res) => {
                     this.content = res.target.result;
                 };
@@ -73,165 +86,81 @@ var app = new Vue({
             }
         },
 
-        mostrar() {
+        async mostrar() {
+            this.loading = true;
             this.datos = [];
             this.pagos = [];
             
             const archivo = this.content.split(/\r\n|\r|\n/);
             
             for (let i = 0; i < archivo.length; i++) {
-                
-                var tipo = archivo[i].substring(0, 2);
+                let arrayRecaudo = archivo[i].split(",");
+                let fechaRecaudo = arrayRecaudo[0]?.trim();
 
-                switch (tipo) {
-                    case "01":
-                        var vig, mes, dia = "";
-                        vig = archivo[i].substring(12, 16);
-                        mes = archivo[i].substring(16, 18);
-                        dia = archivo[i].substring(18, 20);
-                        this.fechaRecaudo = vig+"-"+mes+"-"+dia;
-                        this.vigencia = vig;
-                        vig = archivo[i].substring(40, 44);
-                        mes = archivo[i].substring(44, 46);
-                        dia = archivo[i].substring(46, 48);
-                        this.fechaArchivo = vig+"-"+mes+"-"+dia;
-                        this.numeroBanco = archivo[i].substring(29, 40);
-                    break;
-                
-                    case "05":
-                        this.codigoBarras = archivo[i].substring(2, 15);
-                    break;
+                if (fechaRecaudo) {
+                    // Validar que tengamos suficientes campos
+                    if (arrayRecaudo.length < 7) {
+                        console.warn(`Fila ${i}: faltan campos requeridos`);
+                        continue;
+                    }
 
-                    case "06":
-                        var detalles = [];
-                        var consecutivo = archivo[i].substring(87, 94);
-                        var numfactura = archivo[i].substring(34, 50);
-                        var valorpago = archivo[i].substring(50, 62);
-
-                        detalles.push(consecutivo);
-                        detalles.push(numfactura);
-                        detalles.push(valorpago);
-
-                        this.pagos.push(detalles);
-                    break;
-
-                    case "08":
+                    try {
+                        let dia = fechaRecaudo.substring(0, 2);
+                        let mes = fechaRecaudo.substring(2, 4);
+                        let anio = fechaRecaudo.substring(4, 8);
+                        let fechaFormateada = `${anio}-${mes}-${dia}`;
                         
-                    break;
+                        let numeroFactura = String(Number(arrayRecaudo[4]));
+                        let valorFactura = arrayRecaudo[6];
 
-                    case "09":
-                        this.cantPagos = archivo[i].substring(2, 11);
-                        this.valorTotalPagos = archivo[i].substring(11, 29);
-                    break;
-                }
-            }
-
-            if (this.codBarrasBase == this.codigoBarras) {
-
-                var formData = new FormData();
-
-                for(let i=0; i <= this.pagos.length-1; i++) {
-                
-                    const val = Object.values(this.pagos[i]).length-1;
-
-                    for(let x = 0; x <= val; x++) {
-                        formData.append("pagos["+i+"][]", Object.values(this.pagos[i])[x]);
+                        this.datos.push({
+                            fecha_recaudo: fechaFormateada,
+                            numero_factura: numeroFactura,
+                            valor_factura: valorFactura,
+                            codigo_usuario: '',
+                            cliente_id: '',
+                            documento: '',
+                            nombre: '',
+                            estado_pago: '',
+                        });
+                    } catch (error) {
+                        console.error(`Error procesando fila ${i}:`, error);
                     }
                 }
-
-                axios.post(URL+'?action=buscaDatos', formData)
-                .then((response) => {
-                    this.datos = response.data.datos;
-                });            
             }
-            else {
-                Swal.fire({
-                    icon: 'warning',
-                    title: 'Problema en codigo de barras',
-                    text: 'El codigo de barras no es el correcto, revisar el archivo!'
-                })
 
-                this.fechaRecaudo = "";
-                this.fechaArchivo = "";
-                this.numeroBanco = "";
-                this.codigoBarras = "";
-                this.pagos = [];
-                this.cantPagos = 0;
-                this.valorTotalPagos = 0;
-            }
+            const response = await axios.post(URL + '?action=buscaDatos', {
+                listado_recaudos: this.datos
+            });
+            const objData = await response.data;
+            this.datos = objData.datos;
+            this.loading = false;
         },
 
-        guardar() {
+        async guardar() {
 
             if (this.datos.length > 0) {
-                Swal.fire({
-                    icon: 'question',
-                    title: 'Esta seguro que quiere guardar?',
-                    showDenyButton: true,
-                    confirmButtonText: 'Guardar!',
-                    denyButtonText: 'Cancelar',
-                }).then((result) => {
-    
-                    if (result.isConfirmed) {
-    
-                        var formData = new FormData();
-    
-                        formData.append("fechaPago", this.fechaRecaudo);
-                        formData.append("fechaArchivo", this.fechaArchivo);
-                        formData.append("vigencia", this.vigencia);
-                        formData.append("numeroBanco", this.numeroBanco);
-                        formData.append("codigoBarras", this.codigoBarras);
-                        formData.append("cantPagos", this.cantPagos);
-                        formData.append("valorTotalPagos", this.valorTotalPagos);
-    
-                        for(let i=0; i <= this.datos.length-1; i++) {
-    
-                            const val = Object.values(this.datos[i]).length-1;
-    
-                            for(let x = 0; x <= val; x++) {
-                                formData.append("datos["+i+"][]", Object.values(this.datos[i])[x]);
-                            }
-                        }
-    
-                        axios.post(URL + '?action=guardar', formData)
-                        .then((response) => {
-                            console.log(response.data); 
-                            if (response.data.fecha == true) {
-                                Swal.fire(
-                                    'Error!',
-                                    'Fecha de recaudo bloqueado',
-                                    'error'
-                                );
-                            }
-                            else {
-                                if (response.data.insertaBien == true) {
-                                    Swal.fire({
-                                        icon: 'success',
-                                        title: 'Recaudo de factura guardado con exito ',
-                                        showConfirmButton: false,
-                                        timer: 3500
-                                    }).finally(() => {
-                                        location.reload();
-                                    });
-                                }
-                                else {
-                                    Swal.fire(
-                                        'Error!',
-                                        'No se pudo guardar3.',
-                                        'error'
-                                    );
-                                }
-                            }
-                        });
-                    } 
-                })
+                const result = await mostrarConfirmacion("guardar", "guardar");
+
+                if (result) {
+                    this.loading = true;
+                    const response = await axios.post(URL + '?action=guardar', {
+                        listado_recaudos: this.datos,
+                        cuenta_bancaria: this.numeroBanco.replace(/-/g, "")
+                    });
+                    const objData = await response.data;
+
+                    if (objData.data.status) {
+                        Swal.fire("Guardado", objData.data.msg, "success");
+                    } else {
+                        Swal.fire("Error", "Error al guardar archivo plano", "error");
+                    }
+
+                    this.loading = false;
+                }
             }
             else {
-                Swal.fire(
-                    'Error!',
-                    'Ingrese un archivo plano',
-                    'error'
-                );
+               Swal.fire("Error", "Ingrese un archivo plano", "error");
             }
         }
     }

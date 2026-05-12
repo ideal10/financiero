@@ -77,19 +77,18 @@ if (!checkPermisoLegacy("w", "serv-pagoArchivoPlano.php")) {
 
 						<tr>
 							<td class="textonew01" style="width:3.5cm;">.: Archivo plano:</td>
-							<td><input type="file" ref="doc" accept=".txt" @change="readFile()" /></td>
-							<td><input type="button" @click="mostrar" value="Cargar informacion"></td>
-						</tr>
+							<td>
+								<input type="file" ref="doc" accept=".rec" @change="readFile()"/>
+							</td>
 
-						<tr>
-							<td class="textonew01" style="width:3.5cm;">.: Fecha de pago:</td>
-							<td><input type="text" v-model="fechaRecaudo" style="text-align: center;" readonly></td>
-
-							<td class="textonew01" style="width:3.5cm;">.: Fecha de archivo:</td>
-							<td><input type="text" v-model="fechaArchivo" style="text-align: center;" readonly></td>
+							<td>
+								<input type="button" @click="mostrar" value="Cargar informacion">
+							</td>
 
 							<td class="textonew01" style="width:3.5cm;">.: Cuenta de banco:</td>
-							<td><input type="text" v-model="numeroBanco" readonly></td>
+							<td>
+								<input type="text" v-model="numeroBanco" readonly>
+							</td>
 						</tr>
 					</table>
 
@@ -97,25 +96,25 @@ if (!checkPermisoLegacy("w", "serv-pagoArchivoPlano.php")) {
 						<table class='inicio'>
 							<tbody>
 								<tr>
-									<th class="titulosnew00" style="width: 10%;">consecutivo</th>
-									<th class="titulosnew00" style="width: 10%;">numero factura</th>
-									<th class="titulosnew00" style="width: 10%;">codigo de usuario</th>
-									<th class="titulosnew00">nombre</th>
-									<th class="titulosnew00" style="width: 10%;">valor de pago</th>
-									<th class="titulosnew00" style="width: 10%;">estado de pago</th>
+									<th class="titulosnew00">Item</th>
+									<th class="titulosnew00">Fecha recaudo</th>
+									<th class="titulosnew00">numero factura</th>
+									<th class="titulosnew00">codigo de usuario</th>
+									<th class="titulosnew00">valor de pago</th>
+									<th class="titulosnew00">estado de pago</th>
 								</tr>
 
-								<tr v-for="(dato,index) in datos" v-bind:class="(index % 2 ? 'saludo1a' : 'saludo2')">
-									<td style="text-align: center;">{{ dato[0] }}</td>
-									<td style="text-align: center;">{{ dato[1] }}</td>
-									<td style="text-align: center;">{{ dato[4] }}</td>
-									<td>{{ dato[5] }}</td>
-									<td style="text-align: center;">{{ formatonumero(dato[6]) }}</td>
+								<tr v-for="(item, index) in datos" v-bind:class="(index % 2 ? 'saludo1a' : 'saludo2')">
+									<td style="text-align: center;">{{ index+1 }}</td>
+									<td style="text-align: center;">{{ item['fecha_recaudo'] }}</td>
+									<td style="text-align: center;">{{ item['numero_factura'] }}</td>
+									<td style="text-align: center;">{{ item['codigo_usuario'] }}</td>
+									<td style="text-align: center;">{{ formatonumero(item['valor_factura']) }}</td>
 									<td style="text-align: center;">
-										<span v-if="dato[7] == 'S'" style="padding:4px; border-radius:5px; background:#FFFF00;color:#000;font-weight:bold">Pendiente de pago</span>
-										<span v-if="dato[7] == 'A'" style="padding:4px; border-radius:5px; background:#0000ff;color:#fff;font-weight:bold">Acuerdo de pago</span>
-										<span v-if="dato[7] == 'P'" style="padding:4px; border-radius:5px; background:#008000;color:#fff;font-weight:bold">Pago realizado</span>
-										<span v-if="dato[7] == 'V'" style="padding:4px; border-radius:5px; background:#FF0000;color:#fff;font-weight:bold">Vencida</span>
+										<span v-if="item['estado_pago'] == 'S'" style="padding:1px; border-radius:1px; background:#FFFF00;color:#000;font-weight:bold">Pendiente de pago</span>
+										<span v-if="item['estado_pago'] == 'A'" style="padding:1px; border-radius:1px; background:#0000ff;color:#fff;font-weight:bold">Acuerdo de pago</span>
+										<span v-if="item['estado_pago'] == 'P'" style="padding:1px; border-radius:1px; background:#008000;color:#fff;font-weight:bold">Pago realizado</span>
+										<span v-if="item['estado_pago'] == 'V'" style="padding:1px; border-radius:1px; background:#FF0000;color:#fff;font-weight:bold">Vencida</span>
 									</td>
 								</tr>
 							</tbody>

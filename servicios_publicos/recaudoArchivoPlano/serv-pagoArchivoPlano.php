@@ -18,25 +18,6 @@
         $action = $_GET['action'];
     }
 
-    function insertServ($consecutivo, $clienteId, $codUsuario, $nombre, $documento, $numFactura, $fecha, $cuentaDebito, $valorPago, $usuario) {
-        $linkbd = conectar_v7();
-        $linkbd -> set_charset("utf8");
-
-        $sqlRecaudoFactura = "INSERT INTO srv_recaudo_factura (codigo_recaudo, id_cliente, cod_usuario, suscriptor, documento, numero_factura, fecha_recaudo, medio_pago, numero_cuenta, concepto, valor_pago, usuario, estado, descuento_intereses) VALUES ($consecutivo, $clienteId, '$codUsuario', '$nombre', '$documento', $numFactura, '$fecha', 'banco', '$cuentaDebito', 'Pago completo de la factura $numFactura', $valorPago, '$usuario', 'ACTIVO', '0')";
-        mysqli_query($linkbd, $sqlRecaudoFactura);
-
-        $sqlUpdate = "UPDATE srvcortes_detalle SET estado_pago = 'P' WHERE numero_facturacion = $numFactura";
-        mysqli_query($linkbd, $sqlUpdate);
-
-        $usuario = $_SESSION["usuario"];
-        $cedula = $_SESSION["cedulausu"];
-        $ip = getRealIP();
-        $hoy = date("Y-m-d H:i:s");
-
-        $sqlAuditoria = "INSERT INTO srv_auditoria (id_srv_funciones, accion, cedula, usuario, ip, fecha_hora, consecutivo) VALUES (4, 'Crear', '$cedula', '$usuario', '$ip', '$hoy', $consecutivo)";
-        mysqli_query($linkbd, $sqlAuditoria);
-    }
-
     function insertCont($numFactura, $clienteId, $cuentaDebito, $fecha, $documento, $vigencia, $valorPago, $consecutivo) {
         $linkbd = conectar_v7();
         $linkbd -> set_charset("utf8");
@@ -346,83 +327,94 @@
 
     if ($action == "datosIniciales") {
 
-        $sqlCodBarras = "SELECT codigo FROM codigosbarras WHERE tipo = '03' AND estado = 'S'";
+        $sqlCodBarras = "SELECT codigo, cuenta FROM codigosbarras WHERE tipo = '03' AND estado = 'S'";
         $rowCodBarras = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlCodBarras));
 
-        $out['codBarras'] = $rowCodBarras['codigo'];
+        $out['data_banco'] = $rowCodBarras;
     }
 
     if ($action == "buscaDatos") {
-        $datos = [];
-        $pagos = $_POST["pagos"];
+        $raw = file_get_contents('php://input');
+		$json = json_decode($raw, true);
+        $datos = $json['listado_recaudos'];
 
-        foreach ($pagos as $i => $pago) {
-            $temp = [];
-            
-            $consecutivo = $pago[0];
-            $numFactura = (int) $pago[1];
-            $valorPago = (double) $pago[2];
+        foreach ($datos as $key => $item) {
+            $sqlUsuario = "
+                SELECT
+                    CD.estado_pago,
+                    C.id,
+                    C.cod_usuario,
+                    tercero.cedulanit AS documento_tercero,
+                    CASE WHEN tercero.razonsocial IS NULL OR tercero.razonsocial = '' THEN CONCAT(tercero.nombre1,' ',tercero.nombre2,' ',tercero.apellido1,' ',tercero.apellido2) ELSE tercero.razonsocial END AS nombre_tercero
+                FROM
+                    srvcortes_detalle AS CD
+                INNER JOIN
+                    srvclientes AS C ON CD.id_cliente = C.id
+                INNER JOIN 
+                    terceros tercero ON C.id_tercero = tercero.id_tercero
+                WHERE
+                    CD.numero_facturacion = $item[numero_factura]
+            ";
+            $rowUsuario = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlUsuario));
 
-            $sqlCortesDet = "SELECT id_cliente AS clienteId, estado_pago FROM srvcortes_detalle WHERE numero_facturacion = $numFactura";
-            $rowCortesDet = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlCortesDet));
-
-            $sqlCliente = "SELECT cod_usuario AS codUsuario, id_tercero AS terceroId FROM srvclientes WHERE id = $rowCortesDet[clienteId]";
-            $rowCliente = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlCliente));
-
-            $name = buscaNombreTerceroConId($rowCliente['terceroId']);
-            $document = buscaDocumentoTerceroConId($rowCliente['terceroId']);
-
-            $temp[] = $consecutivo;
-            $temp[] = $numFactura;
-            $temp[] = $rowCortesDet['clienteId'];
-            $temp[] = $document;
-            $temp[] = $rowCliente['codUsuario'];
-            $temp[] = $name;
-            $temp[] = $valorPago;
-            $temp[] = $rowCortesDet['estado_pago'];
-            array_push($datos, $temp);
+            $datos[$key]['codigo_usuario'] = $rowUsuario['cod_usuario'];
+            $datos[$key]['cliente_id'] = $rowUsuario['id'];
+            $datos[$key]['documento'] = $rowUsuario['documento_tercero'];
+            $datos[$key]['nombre'] = $rowUsuario['nombre_tercero'];
+            $datos[$key]['estado_pago'] = $rowUsuario['estado_pago'];
         }
 
         $out['datos'] = $datos;
     }
 
     if ($action == "guardar") {
-     
-        $fechaPago = $fechaArchivo = $vigencia = $numeroBanco = $codigoBarras = $cuentaDebito = "";
-        $cantPagos = $valorTotalPagos = 0;
-        $datosPagos = [];
+        $raw = file_get_contents('php://input');
+        $json = json_decode($raw, true);
+        $cuentaBancaria = $json['cuenta_bancaria'];
+        $datos = $json['listado_recaudos'];
 
-        $fechaPago = $_POST['fechaPago'];
-        $fechaArchivo = $_POST['fechaArchivo'];
-        $vigencia = $_POST['vigencia'];
-        $numeroBanco = $_POST['numeroBanco'];
-        $codigoBarras = $_POST['codigoBarras'];
-        $cantPagos = $_POST['cantPagos'];
-        $valorTotalPagos = $_POST['valorTotalPagos'];
-        $datosPagos = $_POST['datos'];
-        $sqlBanco = "SELECT cuenta FROM tesobancosctas WHERE ncuentaban = '$numeroBanco'";
-        $rowBanco = mysqli_fetch_row(mysqli_query($linkbd, $sqlBanco));
-        $cuentaDebito = $rowBanco[0];
+        $sqlBanco = "SELECT cuenta FROM tesobancosctas WHERE ncuentaban = '$cuentaBancaria'";
+        $rowBanco = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlBanco));
+        $cuentaContable = $rowBanco['cuenta'];
+
         $usuario = $_SESSION['usuario'];
+        $cedula = $_SESSION['cedulausu'];
+        $ip = getRealIP();
+        $hoy = date("Y-m-d H:i:s");
 
-        $sqlr = "SELECT count(*) From dominios dom  where dom.nombre_dominio = 'PERMISO_MODIFICA_DOC'  and dom.valor_final <= '$fechaPago'  AND dom.valor_inicial =  '$_SESSION[cedulausu]' ";
-        $res = mysqli_query($linkbd,$sqlr);
-        $row = mysqli_fetch_row($res);
+        foreach ($datos as $key => $item) {
 
-        if ($row[0] > 0) {
-            foreach ($datosPagos as $i => $pago) {
-                if ($pago[7] == "S") {
-                    $consecutivo = selconsecutivo('srv_recaudo_factura', 'codigo_recaudo');
-                    insertServ($consecutivo, $pago[2], $pago[4], $pago[5], $pago[3], $pago[1], $fechaPago, $cuentaDebito, $pago[6], $usuario);
-                    // insertCont($pago[1], $pago[2], $cuentaDebito, $fechaPago, $pago[3], $vigencia, $pago[6], $consecutivo);
-                }
+            if ($item['estado_pago'] == 'S') {
+                $consecutivo = selconsecutivo('srv_recaudo_factura', 'codigo_recaudo');
+                $concepto = "Pago de la factura $item[numero_factura] del codigo de usuario $item[codigo_usuario]";
+
+                $sqlRecaudo = "INSERT INTO srv_recaudo_factura (codigo_recaudo, id_cliente, cod_usuario, suscriptor, documento, numero_factura, fecha_recaudo, medio_pago, numero_cuenta, concepto, valor_pago, usuario, estado, descuento_intereses) VALUES (
+                    $consecutivo,
+                    $item[cliente_id],
+                    '$item[codigo_usuario]',
+                    '$item[nombre]',
+                    '$item[documento]',
+                    $item[numero_factura],
+                    '$item[fecha_recaudo]',
+                    'banco',
+                    $cuentaContable,
+                    '$concepto',
+                    $item[valor_factura],
+                    '$usuario',
+                    'ACTIVO',
+                    0
+                )";
+                mysqli_query($linkbd, $sqlRecaudo);
+
+                $sqlCorteDet = "UPDATE srvcortes_detalle SET estado_pago = 'P' WHERE numero_facturacion = $item[numero_factura]";
+                mysqli_query($linkbd, $sqlCorteDet);
+
+                $sqlAuditoria = "INSERT INTO srv_auditoria (id_srv_funciones, accion, cedula, usuario, ip, fecha_hora, consecutivo) VALUES (4, 'Crear', '$cedula', '$usuario', '$ip', '$hoy', $consecutivo)";
+                mysqli_query($linkbd, $sqlAuditoria);
             }
-
-            $out['insertaBien'] = true;
         }
-        else {
-            $out["fecha"] = true;
-        }
+        
+        $out['data'] = array("status" => true, "msg" => "Archivo plano guardado con exito");
     }
 
     header("Content-type: application/json");
