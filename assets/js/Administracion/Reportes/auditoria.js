@@ -52,15 +52,15 @@ const app = ({
             formData.append("pagina", this.intPagina);
             formData.append("buscar", this.strBuscar);
             formData.append("tipo", tipoBusqueda);
-            formData.append("fechainicial",this.strFechaInicial);
-            formData.append("fechafinal",this.strFechaFinal);
+            formData.append("fecha_inicial",this.strFechaInicial);
+            formData.append("fecha_final",this.strFechaFinal);
             formData.append("modulo", this.modulo);
             formData.append("accion", this.accion);
             formData.append("usuario",this.usuario);
             
 
             this.isLoading = true;
-            const response = await fetch(base_url+"/Tesoreria/Traslados/auditoria/getreporteauditoria",{method:"POST",body:formData});
+            const response = await fetch(base_url+"/Administracion/Reportes/Auditoria/getReporteAuditoria",{method:"POST",body:formData});
             const objData = await response.json();
             this.isLoading = false;
             
@@ -70,6 +70,7 @@ const app = ({
             this.intTotalPaginas=objData.data.total_pages;
             this.intTotalResultados = objData.data.total_records;
 
+        
             if(objData.status){
                 this.arrData = objData.data.data; 
             }else{
@@ -83,7 +84,7 @@ const app = ({
         async getModulos(){
             
 
-            const response = await fetch(base_url+"/Tesoreria/Traslados/auditoria/getModulos");
+            const response = await fetch(base_url+"/Administracion/Reportes/Auditoria/getModulos");
             const objData = await response.json();
 
             
@@ -101,7 +102,7 @@ const app = ({
         
          async getAcciones(){
             
-            const response = await fetch(base_url+"/Tesoreria/Traslados/auditoria/getAcciones");
+            const response = await fetch(base_url+"/Administracion/Reportes/Auditoria/getAcciones");
             const objData = await response.json();
             
 

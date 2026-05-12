@@ -113,8 +113,8 @@
 
         
         public function selectDatos($intPaginas,$intPaginaNow,$strBuscar, array $Filtros){
-            $strFechaInicial = $Filtros['fechainicial'];
-            $strFechaFinal = $Filtros['fechafinal'];
+            $strFechaInicial = $Filtros['fecha_inicial'];
+            $strFechaFinal = $Filtros['fecha_final'];
             $filtroConsignacion = $Filtros['No_consignacion'];
             $filtroConcepto = $Filtros['concepto_consignacion'];
             $strEstado =$Filtros['estado'];

@@ -86,7 +86,7 @@
                 $detalles=json_decode($_POST['detalles'], true);
                 $errores= validator()->validate([
                     "fecha"=>"required;Fecha",
-                    "conceptoconsignacion"=>"required;Concepto Consignación",
+                    "concepto_consignacion"=>"required;Concepto Consignación",
                     "detalles"=>"required;Tabla Detalles",
                 ],$data)->getErrors();
 
@@ -132,14 +132,14 @@
                 $intPaginaNow=$_POST['pagina'];
                 $strBuscar=$_POST['buscar'];
                 $strTipo=$_POST['tipo'];
-                $strFechaInicial =$_POST['fechainicial'];
-                $strFechaFinal=$_POST['fechafinal'];
+                $strFechaInicial =$_POST['fecha_inicial'];
+                $strFechaFinal=$_POST['fecha_final'];
                 $filtroConsignacion=$_POST['No_consignacion'];
                 $filtroConcepto=$_POST['concepto_consignacion'];
                 $strEstado=$_POST['estado'];
                 $Filtros= [
-                    "fechainicial" => $strFechaInicial,
-                    "fechafinal" => $strFechaFinal,
+                    "fecha_inicial" => $strFechaInicial,
+                    "fecha_final" => $strFechaFinal,
                     "No_consignacion" => $filtroConsignacion,
                     "concepto_consignacion" => $filtroConcepto,
                     "estado" => $strEstado

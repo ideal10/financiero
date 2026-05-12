@@ -171,8 +171,8 @@ const app = ({
             formData.append("pagina", this.intPagina);
             formData.append("buscar", this.strBuscar);
             formData.append("tipo", tipoBusqueda);
-            formData.append("fechainicial",this.strFechaInicial);
-            formData.append("fechafinal",this.strFechaFinal);
+            formData.append("fecha_inicial",this.strFechaInicial);
+            formData.append("fecha_final",this.strFechaFinal);
             formData.append("No_consignacion", this.filtroConsignacion);
             formData.append("concepto_consignacion", this.filtroConcepto);
             formData.append("estado",this.strEstado);

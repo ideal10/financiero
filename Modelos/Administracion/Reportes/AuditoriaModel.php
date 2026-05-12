@@ -1,12 +1,12 @@
 <?php
-    class auditoriamodel extends Mysql{
+    class AuditoriaModel extends Mysql{
         function __construct(){
             parent::__construct();
         }
 
-        public function reporteauditoria($intPaginas,$intPaginaNow,$strBuscar, array $Filtros){
-            $strFechaInicial = $Filtros['fechainicial'];
-            $strFechaFinal = $Filtros['fechafinal'];
+        public function reporteAuditoria($intPaginas,$intPaginaNow,$strBuscar, array $Filtros){
+            $strFechaInicial = $Filtros['fecha_inicial'];
+            $strFechaFinal = $Filtros['fecha_final'];
             $modulo = $Filtros['modulo'];
             $usuario = $Filtros['usuario'];
             $accion = $Filtros['accion'];
@@ -19,7 +19,7 @@
                 $limit = " LIMIT $intInicio,$intPaginas";
             } 
             
-            $where = "WHERE auditoria.fecha 
+            $where = "WHERE DATE (auditoria.fecha)
             BETWEEN '$strFechaInicial' AND '$strFechaFinal'";
 
             if($modulo !=""){
@@ -48,7 +48,7 @@
             usuarios.nom_usu,
             roles.nom_rol,
             auditoria.consecutivo,
-            auditoria.fecha,
+            DATE_FORMAT(auditoria.fecha,'%d/%m/%Y %h:%i%p') as fecha,
             auditoria.ip
 
             FROM auditoria

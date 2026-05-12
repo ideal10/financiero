@@ -1,5 +1,5 @@
 <?php
-    class auditoria extends Controllers{
+    class Auditoria extends Controllers{
         public function __construct()
         {
             session_start();
@@ -11,16 +11,15 @@
         }
 
         public function auditoria(){
-            if(checkPermiso("r","tesoreria/traslados/consignaciones/buscar")){
+            if(true){
                 $data['botones'] = [
-                    "duplicar_ventana" => ["mostrar" => true, "url" => URL . "/tesoreria/traslados/auditoria"],
+                    "duplicar_ventana" => ["mostrar" => true, "url" => URL . "/administracion/reportes/auditoria"],
                 ];
                 $data['titulo_pagina'] = "Reporte Auditoria";
-                $data['nombre_tipo_pagina'] = "auditoria";
                 $data['tipo_pagina'] = 3;
                 $data['vue'] = true;
-                $data['js'] = "Tesoreria/Traslados/auditoria.js";
-                $this->view->getView($this, "Tesoreria/Traslados/auditoria", $data, true);
+                $data['js'] = "Administracion/Reportes/auditoria.js";
+                $this->view->getView($this, "Administracion/Reportes/Auditoria", $data, true);
             } else {
                 header("location: " . URL);
                 die();
@@ -29,26 +28,26 @@
         
 
 
-        public function getreporteauditoria(){
-            if(checkPermiso("r","tesoreria/traslados/consignaciones/buscar")){
+        public function getReporteAuditoria(){
+            if(true){
                 $intPaginas=$_POST['paginas'];
                 $intPaginaNow=$_POST['pagina'];
                 $strBuscar=$_POST['buscar'];
                 $strTipo=$_POST['tipo'];
                 $modulo=$_POST['modulo'];
-                $strFechaInicial =$_POST['fechainicial'];
-                $strFechaFinal=$_POST['fechafinal'];
+                $strFechaInicial =$_POST['fecha_inicial'];
+                $strFechaFinal=$_POST['fecha_final'];
                 $accion=$_POST['accion'];
                 $usuario=$_POST['usuario'];
                 $Filtros= [
-                    "fechainicial" => $strFechaInicial,
-                    "fechafinal" => $strFechaFinal,
+                    "fecha_inicial" => $strFechaInicial,
+                    "fecha_final" => $strFechaFinal,
                     "modulo" => $modulo,
                     "accion" => $accion,
                     "usuario" => $usuario
                 ];
 
-                $request = $this->model->reporteauditoria($intPaginas,$intPaginaNow,$strBuscar, $Filtros); 
+                $request = $this->model->reporteAuditoria($intPaginas,$intPaginaNow,$strBuscar, $Filtros); 
                 
                 if(!empty($request)){
                     $arrResponse = array (
@@ -71,7 +70,7 @@
         }
 
         public function getModulos(){
-            if(checkPermiso("r","tesoreria/traslados/consignaciones/buscar")){
+            if(true){
                
                 $request = $this->model->getModulos(); 
                 
@@ -87,12 +86,12 @@
         }
 
         public function getAcciones(){
-            if(checkPermiso("r","tesoreria/traslados/consignaciones/buscar")){
+            if(true){
                
                 $request = $this->model->getAcciones(); 
                 
                 echo json_encode([
-                    'status'=>true,
+                    'status'=>true, 
                     'data'=>$request
                 ]);
             }

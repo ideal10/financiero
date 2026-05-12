@@ -28,7 +28,10 @@
                      <option v-for="item in arrAcciones" :value="item" >{{item}}</option>
                 </select>
             </div>
-
+            <div class="form-control">
+                <label class="form-label">Buscar:</label>
+                <input v-model="usuario">
+            </div>
             <div class="form-control">
                 <label class="form-label" for="">Por página:</label>
                 <select v-model="selectPorPagina">
@@ -45,10 +48,7 @@
                 <div></div>
                 <button type="button" @click="getSearch(1)" class="btn btn-primary">Buscar</button>
             </div>
-              <div class="form-control">
-                <label class="form-label">Buscar:</label>
-                 <input v-model="usuario">
-            </div>
+           
     </div>
 </div>
     <div class="table-responsive" style="height:55vh">
@@ -71,14 +71,14 @@
                 <tr v-for="(data,index) in arrData" :key="index">
                     <td class="text-center">{{data.id}}</td>
                     <td class="text-left">{{data.nombre}}</td>
-                    <td class="text-center">{{data.nom_opcion}}</td>
-                    <td class="text-center">{{data.nombre_funcion}}</td>
-                    <td class="text-center">{{data.nom_usu}}</td>
-                    <td class="text-center">{{data.nom_rol}}</td>
+                    <td class="text-left">{{data.nom_opcion}}</td>
+                    <td class="text-left">{{data.nombre_funcion}}</td>
+                    <td class="text-left">{{data.nom_usu}}</td>
+                    <td class="text-left">{{data.nom_rol}}</td>
                     <td class="text-center">{{data.accion}}</td>
                     <td class="text-center">{{data.consecutivo}}</td>
                     <td class="text-center">{{data.fecha}}</td>
-                    <td class="text-center">{{data.ip}}</td>
+                    <td class="text-left">{{data.ip}}</td>
                 </tr>
             </tbody>
         </table>

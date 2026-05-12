@@ -80,7 +80,7 @@
             <td>{{data.cuentabancaria}}</td>
             <td>{{data.banco}}</td>
             <td v-if="data.type!='total'" class="text-right">
-                <div class="d-flex" style="width:150px;">
+                <div class="d-flex">
                     <div class="form-control">
                         <input type="text" class="text-right" @input="formatInputNumber(data,'valor_formato','valor')" v-model="data.valor_formato">
                     </div>
