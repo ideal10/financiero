@@ -31,7 +31,7 @@
             if($_POST){
                 $vigencia = intval($_POST['vigencia']);
                 $periodo = intval($_POST['periodo']);
-                $request = $this->model->selectRegistroPresupuestal($vigencia,$periodo);
+                $request = $this->model->selectRegistroPresupuestal($vigencia,$periodo); 
             }
             die();
         }

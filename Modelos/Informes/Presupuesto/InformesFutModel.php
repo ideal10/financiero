@@ -115,6 +115,7 @@
             INNER JOIN ptto_fuentes_fut cab ON cab.id = det.fuente_id
             INNER JOIN ccpet_fuentes_cuipo cuipo ON det.cuipo = cuipo.id
             WHERE det.fuente_id IN ($fuentes)";
+            dep($sql);exit;
             $request = $this->select_all($sql);
 
             $datos = [];
