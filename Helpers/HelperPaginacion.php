@@ -563,7 +563,8 @@
         public static function rubrosIngresos(string $intPaginas,string $intPaginaNow,string $strBuscar,$filtros=[]){
             $vigencia = getVigenciaActual();
             $limit ="";
-            $filtros['cuenta'] = isset($filtros['cuenta']) ? " AND t1.codigo = '$filtros[cuenta]'" : "";
+            $cuenta = $filtros['cuenta'];
+            $filtros['cuenta'] = isset($filtros['cuenta']) ? " AND (t1.codigo = '$filtros[cuenta]' OR t2.cuenta = '$filtros[cuenta]' )" : "";
             $filtros['dependencia'] = isset($filtros['seccion_presupuestal']) ? " AND t2.seccion_presupuestal = '$filtros[dependencia]'" : ""; 
             $filtros['fuente'] = isset($filtros['fuente']) ? " AND t2.fuente = '$filtros[fuente]'" : ""; 
             $filtros['medio_pago'] = isset($filtros['medio_pago']) ? " AND t2.medio_pago = '$filtros[medio_pago]'" : ""; 
@@ -584,17 +585,17 @@
                     t2.vigencia as vigencia_cuenta,
                     vig.nombre as nombre_vigencia,
                     t2.medio_pago
-                FROM ccpetinicialing t2
-                INNER JOIN cuentasingresosccpet t1 ON t1.codigo = t2.cuenta OR CONCAT(t1.codigo, '-', t1.codigo_auxiliar) = t2.cuenta
+                FROM cuentasingresosccpet t1
+                INNER JOIN ccpetinicialing t2 ON t1.codigo = t2.cuenta OR CONCAT(t1.codigo, '-', t1.codigo_auxiliar) = t2.cuenta
                 INNER JOIN pptoseccion_presupuestal secp ON secp.id_seccion_presupuestal = t2.seccion_presupuestal
                 INNER JOIN ccpet_vigenciadelgasto vig ON vig.codigo = t2.vigencia_gasto
                 WHERE t2.vigencia = $vigencia AND (t1.nombre LIKE '$strBuscar%' OR t1.codigo LIKE '$strBuscar%' 
                 OR t2.fuente LIKE '$strBuscar%') $filtros[cuenta] $filtros[fuente] $filtros[dependencia] $filtros[medio_pago] $filtros[vigencia] 
                 GROUP BY t2.cuenta,t2.fuente,t2.seccion_presupuestal,t2.vigencia_gasto,t2.medio_pago $limit";
-
+               
             $sqlTotal = "SELECT count(*) as total
-                FROM ccpetinicialing t2
-                INNER JOIN cuentasingresosccpet t1 ON t1.codigo = t2.cuenta OR CONCAT(t1.codigo, '-', t1.codigo_auxiliar) = t2.cuenta
+                FROM cuentasingresosccpet t1
+                INNER JOIN ccpetinicialing t2 ON t1.codigo = t2.cuenta OR CONCAT(t1.codigo, '-', t1.codigo_auxiliar) = t2.cuenta
                 WHERE t2.vigencia = $vigencia AND (t1.nombre LIKE '$strBuscar%' OR t1.codigo LIKE '$strBuscar%'
                 OR t2.fuente LIKE '$strBuscar%') $filtros[cuenta] $filtros[fuente] $filtros[dependencia] $filtros[medio_pago] $filtros[vigencia] 
                 GROUP BY t2.cuenta,t2.fuente,t2.seccion_presupuestal,t2.vigencia_gasto,t2.medio_pago";
