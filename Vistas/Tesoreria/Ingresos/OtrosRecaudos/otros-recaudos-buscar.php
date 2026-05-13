@@ -11,6 +11,16 @@
     </div>
 
     <div class="form-control w-50">
+        <label class="form-label m-0" for="">Fecha inicial</label>
+        <input type="date" class="text-center" v-model="searchFechaIni">
+    </div>
+
+    <div class="form-control w-50">
+        <label class="form-label m-0" for="">Fecha final</label>
+        <input type="date" class="text-center" v-model="searchFechaFin">
+    </div>
+
+    <div class="form-control w-50">
         <label class="form-label m-0" for="">Estado de documento</label>
         <select v-model="searchEstado">
             <option value="">Seleccione</option>

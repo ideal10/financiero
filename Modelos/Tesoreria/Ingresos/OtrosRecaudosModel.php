@@ -207,6 +207,8 @@ class OtrosRecaudosModel extends Mysql
 
         if (!empty($campoBusqueda["search_estado"])) $searchEstado = " AND recaudo.estado = '$campoBusqueda[search_estado]'";
 
+        if ((!empty($campoBusqueda["search_fecha_ini"])) && !empty($campoBusqueda["search_fecha_fin"])) $searchFecha = "AND recaudo.fecha BETWEEN '$campoBusqueda[search_fecha_ini]' AND '$campoBusqueda[search_fecha_fin]'";
+
         $sql = "
             SELECT
                 recaudo.id_recaudo,
@@ -225,6 +227,7 @@ class OtrosRecaudosModel extends Mysql
                 $searchConsecutivo
                 $searchTercero
                 $searchEstado
+                $searchFecha
             ORDER BY
                 recaudo.id_recaudo DESC
             $limit
