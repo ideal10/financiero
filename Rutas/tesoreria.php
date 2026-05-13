@@ -41,12 +41,13 @@
     $router->setRoute("tesoreria/ingresos/otros-recaudos/buscar/","Tesoreria/Ingresos/OtrosRecaudos/buscar");
     $router->setRoute("tesoreria/ingresos/otros-recaudos/pdf/","Tesoreria/Ingresos/OtrosRecaudos/pdf");
 
-
+    
     /* ICA */
 
-     //Retenciones
+    //Retenciones
     $router->setRoute("tesoreria/ica/buscar/","Tesoreria/Ica/Retenciones/buscar");
     $router->setRoute("tesoreria/ica/crear/","Tesoreria/Ica/Retenciones/crear");
     $router->setRoute("tesoreria/ica/ver/","Tesoreria/Ica/Retenciones/ver");
     $router->setRoute("tesoreria/ica/pdf/","Tesoreria/Ica/Retenciones/pdf");
+    
 ?>
