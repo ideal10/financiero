@@ -11,7 +11,7 @@
         }
 
         public function auditoria(){
-            if(true){
+            if(checkPermiso("r","administracion/reportes/auditoria")){
                 $data['botones'] = [
                     "duplicar_ventana" => ["mostrar" => true, "url" => URL . "/administracion/reportes/auditoria"],
                 ];
@@ -29,7 +29,7 @@
 
 
         public function getReporteAuditoria(){
-            if(true){
+            if(checkPermiso("r","administracion/reportes/auditoria")){
                 $intPaginas=$_POST['paginas'];
                 $intPaginaNow=$_POST['pagina'];
                 $strBuscar=$_POST['buscar'];
@@ -70,7 +70,7 @@
         }
 
         public function getModulos(){
-            if(true){
+            if(checkPermiso("r","tesoreria/traslados/consignaciones/buscar")){
                
                 $request = $this->model->getModulos(); 
                 
@@ -86,7 +86,7 @@
         }
 
         public function getAcciones(){
-            if(true){
+            if(checkPermiso("r","administracion/reportes/auditoria")){
                
                 $request = $this->model->getAcciones(); 
                 
