@@ -62,6 +62,20 @@
                         "ruta"=>"administracion/recursos/firmas/buscar",
                     ],
                 ]
+            ],
+            [
+                "nombre"=>"Reportes",
+                "orden"=>3,
+                "estado"=>1,
+                "opciones"=>[
+                    [
+                        "nombre"=>"Auditoria",
+                        "comando"=>"",
+                        "orden"=>1,
+                        "estado"=>1,
+                        "ruta"=>"administracion/reportes/auditoria",
+                    ],
+                ]
             ]
         ]
     ];
