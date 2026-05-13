@@ -13,15 +13,17 @@ class DB
             return [
                 'hostname' => 'localhost',
                 'username' => 'ams',
-                'password' => 'localamssecret',
-                'database' => 'ams'
+                'password' => base64_encode('ams'),
+                'database' => 'ams',
+                'port' => 3306
             ];
         } else {
             return [
                 'hostname' => '147.93.44.25',
                 'username' => 'financiero',
-                'password' => base64_decode('U29wb3J0ZUlkZWFsMTAq'),
-                'database' => 'ams'
+                'password' => 'U29wb3J0ZUlkZWFsMTAq',
+                'database' => 'ams',
+                'port' => 5432
             ];
         }
     }
@@ -33,7 +35,9 @@ class DB
         $central = new mysqli(
             $credentials['hostname'],
             $credentials['username'],
-            $credentials['password']
+            base64_decode($credentials['password']),
+            null,
+            $credentials['port']
         );
 
         if ($central->connect_errno) {
