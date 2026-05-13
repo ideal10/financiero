@@ -210,9 +210,10 @@
                     $arrNovedades[$j] = $novedad;
 
                 }
-                
+
                 $arrNovedades = array_values(array_filter($arrNovedades,function($e){
-                    return $e['total'] > 0 || isset($e['novedad']) && is_numeric($e['salario']);
+                    return $e['total'] > 0 || (isset($e['novedad']) && is_numeric($e['salario']))
+                    || $this->validarPagosActivados($e);
                 }));
                 
                 sort($arrNovedades);
@@ -227,7 +228,6 @@
                     "fecha_ingreso"=>$contrato['fecha_ingreso']
                 ));
             }
-
             return $arrData;
         }
 
@@ -413,6 +413,26 @@
             }
 
             return $arrDescuentos;
+        }
+
+        private function validarPagosActivados($det){
+            $flag = false;
+
+            if($det["pse"] == "S" 
+            || $det["psr"] == "S" 
+            || $det["ppe"] == "S" 
+            || $det["ppr"] == "S" 
+            || $det["parl"] == "S"
+            || $det["pccf"] == "S" 
+            || $det["picbf"] == "S" 
+            || $det["psena"] == "S" 
+            || $det["pitec"] == "S" 
+            || $det["pesap"] == "S"
+            ){
+                $flag = true;
+            }
+
+            return $flag;
         }
     }
 ?>
