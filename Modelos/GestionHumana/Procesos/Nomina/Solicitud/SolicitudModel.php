@@ -8,6 +8,7 @@
         private $intTotal;
         private $strDescripcion;
         private $intVersion;
+        private $strFechaBusqueda;
 
         function __construct(){
             parent::__construct();
@@ -64,14 +65,20 @@
         public function selectSearch($intPaginas,$intPaginaNow,$strFechaInicial,$strFechaFinal,$strCodigo,$strLiquidacion){
             $limit ="";
             $intInicio = ($intPaginaNow-1)*$intPaginas;
+            $this->strFechaBusqueda = "cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'";
             if($intPaginas != 0){
                 $limit = " LIMIT $intInicio,$intPaginas";
             }
             if($strCodigo != ""){
-                $strCodigo ="AND cab.consecutivo = '$strCodigo'";
+                $strCodigo ="cab.consecutivo = '$strCodigo'";
+                $this->strFechaBusqueda = "";
             }
-            if($strLiquidacion !=""){
+            if($strLiquidacion !="" && $strCodigo == ""){
+                $strLiquidacion = "cab.id_nom = $strLiquidacion";
+                $this->strFechaBusqueda = "";
+            }elseif($strLiquidacion !=""){
                 $strLiquidacion = "AND cab.id_nom = $strLiquidacion";
+                $this->strFechaBusqueda = "";
             }
             $sql = "SELECT
             cab.id,
@@ -85,16 +92,14 @@
             DATE_FORMAT(cab.fecha,'%d/%m/%Y') as fecha
             FROM ccpet_solicitudnomina_cdp_cab cab
             LEFT JOIN hum_nom_cdp_rp cdp ON cdp.nomina = cab.id_nom AND cdp.estado = 'S' AND cab.vigencia = cdp.vigencia
-            WHERE cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' $strCodigo
-            $strLiquidacion
+            WHERE $this->strFechaBusqueda $strCodigo $strLiquidacion
             GROUP BY cab.id ORDER BY cab.consecutivo DESC $limit";
 
             $sqlTotal = "SELECT count(*) as total
             FROM ccpet_solicitudnomina_cdp_cab cab
             LEFT JOIN hum_nom_cdp_rp cdp ON cdp.nomina = cab.id_nom AND cdp.estado = 'S' AND cab.vigencia = cdp.vigencia
-            WHERE cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' $strCodigo
-            $strLiquidacion
-            ORDER BY cab.consecutivo DESC";
+            WHERE $this->strFechaBusqueda $strCodigo $strLiquidacion
+            GROUP BY cab.id ORDER BY cab.consecutivo DESC";
 
             $request = $this->select_all($sql);
             $totalRecords = $this->select($sqlTotal)['total'];
