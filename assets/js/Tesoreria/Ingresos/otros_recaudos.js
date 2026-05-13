@@ -458,7 +458,9 @@ const app = ({
             const data = {
                 search_consecutivo: this.searchConsecutivo,
                 search_tercero: this.searchTercero,
-                search_estado: this.searchEstado
+                search_estado: this.searchEstado,
+                search_fecha_ini: this.searchFechaIni,
+                search_fecha_fin: this.searchFechaFin
             };
             
             addField("data", JSON.stringify(data));
