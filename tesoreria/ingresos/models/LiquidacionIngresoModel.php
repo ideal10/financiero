@@ -14,6 +14,7 @@
         private $strConcepto;
         private $floatTotal;
         private $intCausacion;
+        private $strFechaBusqueda;
         function __construct(){
             parent::__construct();
         }
@@ -319,9 +320,9 @@
         }
 
         public function selectEditBuscar(int $intConsecutivo){
-             $this -> intConsecutivo = $intConsecutivo;
-             $sql = "SELECT * FROM tesosinrecaudos WHERE id_recaudo = $this->intConsecutivo";
-             $request = $this->select($sql);
+            $this -> intConsecutivo = $intConsecutivo;
+            $sql = "SELECT * FROM tesosinrecaudos WHERE id_recaudo = $this->intConsecutivo";
+            $request = $this->select($sql);
             return $request;
         }
         public function selectSearch($limite_pagina, $pagina_actual,string $strFecha, string $strFechaFinal,string $search, $strSearchIngresos, $estado_actual){
@@ -329,27 +330,27 @@
 
             $inicio = ($pagina_actual - 1) * $limite_pagina;
 
-
             if ($limite_pagina != "") {
                 $limit = "LIMIT $inicio, $limite_pagina";
             }
 
             if ($strFecha != "" && $strFechaFinal != "") {
-                $txt_fecha = "AND ts.fecha BETWEEN '$strFecha' AND '$strFechaFinal' ";
+                $this->strFechaBusqueda = "AND ts.fecha BETWEEN '$strFecha' AND '$strFechaFinal'";
             }
 
             if ($search != "") {
-                $txt_search = "AND ts.id_recaudo like '%$search%' OR ts.concepto LIKE '%$search%' OR ts.tercero LIKE '%$search%' ";
+                $txt_search = "AND ts.valortotal like '%$search%' OR ts.concepto LIKE '%$search%' OR ts.tercero LIKE '%$search%' ";
+                $this->strFechaBusqueda = "";
             }
 
             if ($strSearchIngresos != ""){
-                $txt_valorIngreso = "AND ts.valortotal LIKE '%$strSearchIngresos%' ";
+                $txt_valorIngreso = "AND ts.id_recaudo LIKE '%$strSearchIngresos%' ";
+                $this->strFechaBusqueda = "";
             }
             if ($estado_actual != ""){
                 $txtestado_actual = "AND ts.estado = '$estado_actual'";
+                $this->strFechaBusqueda = "";
             }
-
-
 
             $sql = "SELECT *,DATE_FORMAT(ts.fecha,'%d/%m/%Y') as fecha,
             ts.concepto,
@@ -357,7 +358,7 @@
             ts.tercero,
             ts.estado
             FROM tesosinrecaudos ts
-            WHERE ts.tipo_mov = '101' $txt_fecha $txt_search $txt_valorIngreso $txtestado_actual
+            WHERE ts.tipo_mov = '101' $this->strFechaBusqueda $txt_search $txt_valorIngreso $txtestado_actual
             ORDER BY ts.id_recaudo DESC $limit";
             $request = $this->select_all($sql);
 
@@ -367,7 +368,7 @@
             ts.tercero,
             ts.estado
             FROM tesosinrecaudos ts
-            WHERE tipo_mov = '101' $txt_fecha $txt_search $txt_valorIngreso $txtestado_actual
+            WHERE tipo_mov = '101' $this->strFechaBusqueda $txt_search $txt_valorIngreso $txtestado_actual
             ORDER BY ts.id_recaudo";
             $requestFullData = $this->select_all($sqlFullData);
 
