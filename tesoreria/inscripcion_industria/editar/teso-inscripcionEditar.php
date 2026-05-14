@@ -79,7 +79,12 @@
                     $arrData['rutas'] = $rutas;
                     $flag = true;
                     if($arrData['cabecera']['estado'] == 'N'){
-                        $flag = $this->validarPazYSalvo($arrData['cabecera']['fecha_registro'],$arrData['cabecera']['representante']);
+                        $flagMunicipio = $this->validarMunicipio($arrData['cabecera']['fecha_novedad']);
+                        if($flagMunicipio){
+                            $flag = true;
+                        }else{
+                            $flag = $this->validarPazYSalvo($arrData['cabecera']['fecha_novedad'],$arrData['cabecera']['representante']);
+                        }
                     }
                     if($flag){
                         $request = $this->updateData($arrData);
@@ -165,6 +170,23 @@
 
             return $request;
         }
+        public function validarMunicipio($fecha){
+            $flagMunicipio = false;
+            $baseConsulta = [800098205, 2026];
+            
+            $anioFecha = date('Y', strtotime($fecha));
+            
+            $sql = "SELECT nit FROM configbasica";
+            $request = mysqli_query($this->linkbd, $sql)->fetch_assoc();
+            
+            if ($request['nit'] == $baseConsulta[0]) {
+                if ($anioFecha < $baseConsulta[1]) {
+                    $flagMunicipio = true;
+                }
+        }
+    
+    return $flagMunicipio;
+}
         public function validarPazYSalvo($fecha,$cedula){
             $flag = false;
             $año = explode("/",$fecha)[2];
