@@ -11,17 +11,6 @@
             $detalles = $data['detalles'];
             $total_debito = 0;
             $total_credito = 0;
-            
-            //consecutivo del comprobante com}ntable
-            $sqlcon= "SELECT MAX(numerotipo) as consecutivo FROM 
-            comprobante_cab ";
-            $request = $this->select($sqlcon);
-
-            $consecutivo=1;
-            
-            if(!empty($request)&& !empty($request['consecutivo'])){
-                $consecutivo=$request['consecutivo'] +1;
-            };
 
             foreach ($detalles as $item){
                 $valor = $item['valor'];
@@ -29,11 +18,12 @@
                 $total_credito = $valor;
             }
             
+            
+            $sql = "INSERT INTO tesoconsignaciones_cab(fecha,vigencia,estado,concepto) VALUES(?,?,?,?)";
+            $idconsignacion = $this->insert($sql,[$fecha,$vigencia,"S",$concepto]);
+
             $sqlcab =  "INSERT INTO comprobante_cab(numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito, diferencia,estado) VALUES(?,?,?,?,?,?,?,?,?)";
-            $id_comp= $this->insert($sqlcab,[$consecutivo, 8,$fecha,$concepto,0,$total_debito,$total_credito,0,1]);
-        
-            $sql = "INSERT INTO tesoconsignaciones_cab(id_comp, fecha,vigencia,estado,concepto) VALUES(?,?,?,?,?)";
-            $idconsignacion = $this->insert($sql,[$id_comp,$fecha,$vigencia,"S",$concepto]);
+            $id_comp= $this->insert($sqlcab,[$idconsignacion, 8,$fecha,$concepto,0,$total_debito,$total_credito,0,1]);
             
             //agregar detalle en la tabla: tesoconsignaciones
             foreach ($detalles as $item){
@@ -69,9 +59,9 @@
                 
                 $sqldet =  "INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo,numacti,cantarticulo,bodega_ubicacion,cedula_catastral) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
                 //Cuenta banco(debito)
-                $this->insert($sqldet,[$id_comp, $cuentabanco, $tercero, $cc,$detalle,'',$valor,0,1,$vigencia,8,$consecutivo,0,0,'','']); 
+                $this->insert($sqldet,[$idconsignacion."  8", $cuentabanco, $tercero, $cc,$detalle,'',$valor,0,1,$vigencia,8,$idconsignacion,0,0,'','']); 
                 //Cuenta caja(credito)
-                $this->insert($sqldet,[$id_comp, $cuentacaja, $tercerocaja, $cc,$detalle,'',0,$valor,1,$vigencia,8,$consecutivo,0,0,'','']); 
+                $this->insert($sqldet,[$idconsignacion."  8", $cuentacaja, $tercerocaja, $cc,$detalle,'',0,$valor,1,$vigencia,8,$idconsignacion,0,0,'','']); 
             }
             return $idconsignacion;
             
@@ -100,15 +90,14 @@
 
             $sqlcomp = "UPDATE comprobante_cab
             SET estado = '0'
-            WHERE id_comp = $id_comp";
-            $this->update($sqlcomp,[]);
+            WHERE numerotipo = ? AND tipo_comp =?";
+            $this->update($sqlcomp,[$id_consignacioncab,8]);
 
             $sqldet = "UPDATE comprobante_det
             SET estado = '0'
-            WHERE id_comp = $id_comp";
-            $this->update($sqldet,[]);
-            
-            return true;
+            WHERE numerotipo = ? AND tipo_comp =?";
+            $this->update($sqldet,[$id_consignacioncab,8]);
+        
         }
 
         
@@ -222,19 +211,13 @@
 
             $sqlcab = "UPDATE comprobante_cab
             SET fecha = ?, concepto = ? 
-            WHERE id_comp =?";
-            $this->update($sqlcab,[$fecha, $concepto, $id_comp]);
+            WHERE numerotipo =? AND tipo_comp=?";
+            $this->update($sqlcab,[$fecha, $concepto,$id_consignacioncab, 8]);
 
             $sqldet = "UPDATE comprobante_det
             SET detalle = ?
-            WHERE id_comp =?";
-            return $this->update($sqldet,[$concepto,$id_comp]);
-
-
+            WHERE numerotipo =? AND tipo_comp=?";
+            return $this->update($sqldet,[$concepto,$id_consignacioncab, 8]);
         }
-
-        
-
-        
     }
 ?>
