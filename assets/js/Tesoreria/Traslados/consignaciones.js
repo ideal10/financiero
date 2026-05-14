@@ -272,7 +272,6 @@ const app = ({
             
         },
         
-
         nextItem:function(type){
             let id = this.intConsecutivo;
             let index = this.arrConsecutivos.findIndex(e => e.id == id);
@@ -323,7 +322,10 @@ const app = ({
                 }
             });
         },
-     
+
+        pdf:function(){
+            window.open(base_url+"/tesoreria/traslados/consignaciones/pdf/"+this.objConsignacion.id_consignacion, '_blank');
+        }
     },
     computed: {
         mostrarFecha: function () {

@@ -57,6 +57,7 @@
                     "guardar" => ["mostrar" => checkPermiso("u","tesoreria/traslados/consignaciones/buscar"), "funcion" => "updateCabecera()"],
                     "buscar" => ["mostrar" => true, "url" => URL . "/tesoreria/traslados/consignaciones/buscar"],
                     "duplicar_ventana" => ["mostrar" => true, "url" => URL . "/tesoreria/traslados/consignaciones/ver/$id/"],
+                    "pdf" => ["mostrar"=>true,"funcion"=>"pdf()"],
                 ];
                 $data['titulo_pagina'] = "Consignaciones";
                 $data['nombre_tipo_pagina'] = "Ver";
@@ -71,6 +72,25 @@
             }
         }
         
+        public function pdf($params){
+            if(checkPermiso("r","tesoreria/traslados/consignaciones/buscar")){
+                $intId = intval($params);
+                $request = $this->model->selectDato($intId);
+                if(!empty($request)){
+                    $data['titulo_pagina'] = "Comprobante de consignación No.$intId";
+                    $data['modulo'] = "TESORERÍA";
+                    $data['nombre_archivo'] ="comprobante_consignacion_$intId";
+                    $data['data'] = $request;
+                    $this->view->getView($this,"consignaciones-pdf",$data);
+                }else{
+                    echo "Error de datos";
+                }
+
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
 
         public function getDatosIniciales(){
             if(checkPermiso("r","tesoreria/traslados/consignaciones/buscar")){
