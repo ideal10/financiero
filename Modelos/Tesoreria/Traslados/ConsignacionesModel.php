@@ -59,9 +59,9 @@
                 
                 $sqldet =  "INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo,numacti,cantarticulo,bodega_ubicacion,cedula_catastral) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
                 //Cuenta banco(debito)
-                $this->insert($sqldet,[$idconsignacion."  8", $cuentabanco, $tercero, $cc,$detalle,'',$valor,0,1,$vigencia,8,$idconsignacion,0,0,'','']); 
+                $this->insert($sqldet,["8 ".$idconsignacion, $cuentabanco, $tercero, $cc,$detalle,'',$valor,0,1,$vigencia,8,$idconsignacion,0,0,'','']); 
                 //Cuenta caja(credito)
-                $this->insert($sqldet,[$idconsignacion."  8", $cuentacaja, $tercerocaja, $cc,$detalle,'',0,$valor,1,$vigencia,8,$idconsignacion,0,0,'','']); 
+                $this->insert($sqldet,["8 ".$idconsignacion, $cuentacaja, $tercero, $cc,$detalle,'',0,$valor,1,$vigencia,8,$idconsignacion,0,0,'','']); 
             }
             return $idconsignacion;
             

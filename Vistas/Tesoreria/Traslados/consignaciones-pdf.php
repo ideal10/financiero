@@ -193,11 +193,7 @@
         $pdf->cell(90,20,'','LRTB',0,'L',1);
         $pdf->ln();
         $pdf->setX(60);
-        $pdf->cell(90,4,"Nombre: ",'LRTB',0,'L',1);
-        $pdf->ln();
-        $pdf->setX(60);
-        $pdf->cell(90,4,"Cargo: ",'LRTB',0,'L',1);
-
+        $pdf->cell(90,4,"Nombre: {$_SESSION['info']['nombre']}",'LRTB',0,'L',1);
         $pdf->Output($strFileName.'.pdf', 'I');
     }
 
