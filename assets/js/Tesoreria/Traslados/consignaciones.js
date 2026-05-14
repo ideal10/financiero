@@ -126,7 +126,7 @@ const app = ({
             const formData = new FormData();
             
             formData.append("fecha",this.strFecha);
-            formData.append("conceptoconsignacion", this.txtConcepto);
+            formData.append("concepto_consignacion", this.txtConcepto);
             formData.append("detalles",JSON.stringify(this.detalles));
 
               Swal.fire({

@@ -111,6 +111,15 @@
             return $arrResponse;
         }
 
+        public function reporteAuditoriaExcel($Filtros){
+           return $this->reporteAuditoria(10000,1,"",$Filtros);
+        }
+
+        public function reporteAuditoriaPDF($Filtros){
+            return $this->reporteAuditoria(10000,1,"",$Filtros);
+        }
+
+
         public function getModulos(){
             $sql= " SELECT id_modulo, nombre
             FROM modulos

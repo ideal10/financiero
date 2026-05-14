@@ -16,6 +16,8 @@ const app = ({
             arrModulos:[],
             arrUsuarios:[],
             arrAcciones:[],
+            arrExportData:[],
+
            
 
             //Paginación
@@ -100,7 +102,7 @@ const app = ({
 
 
         
-         async getAcciones(){
+        async getAcciones(){
             
             const response = await fetch(base_url+"/Administracion/Reportes/Auditoria/getAcciones");
             const objData = await response.json();
@@ -120,6 +122,25 @@ const app = ({
             for (let i = this.intInicioPagina; i < this.intTotalBotones; i++) {
                 this.arrBotones.push(i);
             }
+        },
+
+        exportData:function(){
+            let urlExport =base_url+"/Administracion/Reportes/Auditoria/excel";
+            const form = document.createElement("form");
+            form.method ="post";
+            form.target="_blank";
+            form.action=urlExport;
+            function addField(name,value){
+                const input = document.createElement("input");
+                input.type="hidden";
+                input.name=name;
+                input.value = value;
+                form.appendChild(input);
+            }
+            addField("data",JSON.stringify(this.arrData));
+            document.body.appendChild(form);
+            form.submit();
+            document.body.removeChild(form);
         },
      
     },

@@ -82,7 +82,7 @@
         public function  guardar(){
             if(checkPermiso("w","tesoreria/traslados/consignaciones/buscar")){
                 $fecha=$_POST['fecha'];
-                $conceptoconsignacion=$_POST['conceptoconsignacion'];
+                $conceptoconsignacion=$_POST['concepto_consignacion'];
                 $detalles=json_decode($_POST['detalles'], true);
                 $errores= validator()->validate([
                     "fecha"=>"required;Fecha",

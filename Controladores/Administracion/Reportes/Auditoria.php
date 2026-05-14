@@ -14,6 +14,7 @@
             if(true){
                 $data['botones'] = [
                     "duplicar_ventana" => ["mostrar" => true, "url" => URL . "/administracion/reportes/auditoria"],
+                    "excel" => ["mostrar"=>true,"funcion"=>"exportData('excel')"],
                 ];
                 $data['titulo_pagina'] = "Reporte Auditoria";
                 $data['tipo_pagina'] = 3;
@@ -25,6 +26,32 @@
                 die();
             }
         }
+
+        public function pdf(){
+            if($_POST){
+                
+                $data['titulo_pagina'] = "REPORTE AUDITORIA";
+                $data['modulo'] = "ADMINISTRACION";
+                $data['nombre_archivo'] ="reporte_auditoria_".rand()*1000;
+                $data['data'] = $this->model->reporteAuditoriaPDF($_POST);
+                $this->view->getView($this,"AuditoriaPdf",$data);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
+
+        public function excel(){
+            if($_POST){
+                $data['titulo_pagina'] = "REPORTE AUDITORIA";
+                $data['modulo'] = "ADMINISTRACION";
+                $data['nombre_archivo'] ="reporte_auditoria_".rand()*1000;
+                $this->view->getView($this,"AuditoriaExcel",$data);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }                              
         
 
 
