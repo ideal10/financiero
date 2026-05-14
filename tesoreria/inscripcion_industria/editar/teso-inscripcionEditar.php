@@ -183,10 +183,10 @@
                 if ($anioFecha < $baseConsulta[1]) {
                     $flagMunicipio = true;
                 }
-        }
+            }
     
-    return $flagMunicipio;
-}
+            return $flagMunicipio;
+        }
         public function validarPazYSalvo($fecha,$cedula){
             $flag = false;
             $año = explode("/",$fecha)[2];
