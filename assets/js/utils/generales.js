@@ -7,6 +7,10 @@ export function viewFormatNumber(valor) {
     return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);  
 }
 
+export function parseDecimal(valor,decimales = 2){
+    return valor.toFixed(decimales)
+}
+
 export function formatNumber(valor){
     valor = new String(valor);
     const [integerPart, decimalPart] = valor.split(".");

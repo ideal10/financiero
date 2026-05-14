@@ -69,7 +69,7 @@ class RecaudoDoce extends Controllers
                 "ventana" => ["mostrar" => true],
                 "pdf" => ["mostrar" => true, "funcion" => "exportData('pdf')"],
             ];
-            $data['titulo_pagina'] = "Recaudo de anticipo";
+            $data['titulo_pagina'] = "Recaudo de factura";
             $data['nombre_tipo_pagina'] = "Ver";
             $data['tipo_pagina'] = 2;
             $data['modulo'] = "serv";

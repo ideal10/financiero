@@ -100,6 +100,7 @@ var app = new Vue({
                 
                     case "05":
                         this.codigoBarras = archivo[i].substring(2, 15);
+                        console.log(this.codigoBarras);
                     break;
 
                     case "06":
@@ -126,7 +127,7 @@ var app = new Vue({
                 }
             }
 
-            if (this.codBarrasBase == this.codigoBarras) {
+            // if (this.codBarrasBase == this.codigoBarras) {
 
                 var formData = new FormData();
 
@@ -143,22 +144,22 @@ var app = new Vue({
                 .then((response) => {
                     this.datos = response.data.datos;
                 });            
-            }
-            else {
-                Swal.fire({
-                    icon: 'warning',
-                    title: 'Problema en codigo de barras',
-                    text: 'El codigo de barras no es el correcto, revisar el archivo!'
-                })
+            // }
+            // else {
+            //     Swal.fire({
+            //         icon: 'warning',
+            //         title: 'Problema en codigo de barras',
+            //         text: 'El codigo de barras no es el correcto, revisar el archivo!'
+            //     })
 
-                this.fechaRecaudo = "";
-                this.fechaArchivo = "";
-                this.numeroBanco = "";
-                this.codigoBarras = "";
-                this.pagos = [];
-                this.cantPagos = 0;
-                this.valorTotalPagos = 0;
-            }
+            //     this.fechaRecaudo = "";
+            //     this.fechaArchivo = "";
+            //     this.numeroBanco = "";
+            //     this.codigoBarras = "";
+            //     this.pagos = [];
+            //     this.cantPagos = 0;
+            //     this.valorTotalPagos = 0;
+            // }
         },
 
         guardar() {

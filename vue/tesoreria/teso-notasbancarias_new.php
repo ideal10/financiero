@@ -203,13 +203,15 @@
 				if($_POST['vnnotas'] != ''){
 					$condi = "id_comp = '".$_POST['vnnotas']."'";
 				}else{
-					$condi = "fecha BETWEEN '".$_POST['fecha1']."' AND '".$_POST['fecha2']."'";
+					$fecha_i = $_POST['fecha1'];
+					$fecha_f = $_POST['fecha2'];
+					$condi = "fecha BETWEEN '$fecha_i' AND '$fecha_f'";
 				}
 				$sql = "SELECT id_comp, fecha, concepto, estado FROM tesonotasbancarias_cab WHERE $condi ORDER BY id_comp DESC";
 				$res = mysqli_query($linkbd, $sql);
 				while($row = mysqli_fetch_row($res)){
 					$datos = array();
-					$sqldet = "SELECT SUM(valor) FROM tesonotasbancarias_det WHERE 	id_notabancab = ' $row[0]'";
+					$sqldet = "SELECT SUM(valor) FROM tesonotasbancarias_det WHERE 	id_notabancab = '$row[0]'";
 					$resdet = mysqli_query($linkbd, $sqldet);
 					$rowdet = mysqli_fetch_row($resdet);
 					$sutotal = $rowdet[0];

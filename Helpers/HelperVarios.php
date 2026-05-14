@@ -30,31 +30,33 @@
             $nombre = ucfirst(strtolower($nombre));
             $ip = getRealIP();
             $fecha = self::setFecha(["formato"=>"Y-m-d H:i:s"]);
-
-            $sql = "INSERT INTO auditoria ( 
-                modulo_id, 
-                opcion_id, 
-                usuario_id, 
-                accion, 
-                ip, 
-                nombre_funcion, 
-                fecha, 
-                consecutivo
-            ) 
-            VALUES(?,?,?,?,?,?,?,?)";
-
-            $data = [
-                $modulo,
-                $opcion,
-                $usuario,
-                $accion,
-                $ip,
-                $nombre,
-                $fecha,
-                $consecutivo
-            ];
-
-            $con->insert($sql,$data);
+            
+            if($modulo != ""){
+                $sql = "INSERT INTO auditoria ( 
+                    modulo_id, 
+                    opcion_id, 
+                    usuario_id, 
+                    accion, 
+                    ip, 
+                    nombre_funcion, 
+                    fecha, 
+                    consecutivo
+                ) 
+                VALUES(?,?,?,?,?,?,?,?)";
+    
+                $data = [
+                    $modulo,
+                    $opcion,
+                    $usuario,
+                    $accion,
+                    $ip,
+                    $nombre,
+                    $fecha,
+                    $consecutivo
+                ];
+    
+                $con->insert($sql,$data);
+            }
         }
 
         public static function setFecha($data){

@@ -215,12 +215,18 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 						while ($rowReciboCaja = mysqli_fetch_assoc($resReciboCaja)) {
 
 							$valorTotalRecibo = 0;
+							if($rowReciboCaja['cc'] == "-2"){
+								$v_id = $rowReciboCaja['id_nom'];
+							}else{
+								$v_id = $rowReciboCaja['id_aprob'];
+							}
+								
 
-							$sqlComprobanteCab = "SELECT concepto FROM comprobante_cab WHERE tipo_comp = $codigoComprobante AND numerotipo = $rowReciboCaja[id_aprob]";
+							$sqlComprobanteCab = "SELECT concepto FROM comprobante_cab WHERE tipo_comp = $codigoComprobante AND numerotipo = $v_id";
 							$rowComprobanteCab = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlComprobanteCab));
 
 							if ($rowReciboCaja['tipo'] == 1) {
-								if ($rowReciboCaja['cc'] == "-1") {
+								if ($rowReciboCaja['cc'] == "-1" || $rowReciboCaja['cc'] == "-2") {
 									$sqlReciboCajaDetalles = "SELECT SUM(
 												CASE WHEN netopagar != 0 THEN totaldev ELSE 0 END + salud + pension + fondosolid + retefte + otrasdeduc 
 											) AS total_general 
@@ -245,7 +251,7 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 
 							$valorTotalRecibo = $rowReciboCajaDetalles[0];
 
-							$sqlComprobanteDet = "SELECT SUM(valdebito), SUM(valcredito) FROM comprobante_det WHERE tipo_comp = $codigoComprobante AND numerotipo = $rowReciboCaja[id_aprob] AND valdebito > 0";
+							$sqlComprobanteDet = "SELECT SUM(valdebito), SUM(valcredito) FROM comprobante_det WHERE tipo_comp = $codigoComprobante AND numerotipo = $v_id AND valdebito > 0";
 							$rowComprobanteDet = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlComprobanteDet));
 
 							$valorBanco = $rowComprobanteDet['SUM(valdebito)'] - $rowComprobanteDet['SUM(valcredito)'];

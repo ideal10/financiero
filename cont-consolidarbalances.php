@@ -645,10 +645,10 @@ date_default_timezone_set("America/Bogota");
 					$i = 1;
 					foreach ($pctasb as $k => $valores) {
 						if ((round($pctasb[$k][1], 2) < 0 || round($pctasb[$k][1], 2) > 0) || (round($pctasb[$k][2], 2) < 0 || round($pctasb[$k][2], 2) > 0) || (round($pctasb[$k][3], 2) < 0 || round($pctasb[$k][3], 2) > 0)) {
-							$saldofinal = $pctasb[$k][1] + $pctasb[$k][2] - $pctasb[$k][3];
+							$saldofinal = round($pctasb[$k][1], 2) + round($pctasb[$k][2], 2) - round($pctasb[$k][3], 2);
 							$nomc = existecuentanicsp($pctasb[$k][0]);
 
-							$sqlr = "insert into usr_session (id,cuenta,nombrecuenta,saldoinicial,debito,credito,saldofinal) values($i,'" . $pctasb[$k][0] . "','" . $nomc . "','" . $pctasb[$k][1] . "','" . $pctasb[$k][2] . "','" . $pctasb[$k][3] . "','" . $saldofinal . "')";
+							$sqlr = "insert into usr_session (id,cuenta,nombrecuenta,saldoinicial,debito,credito,saldofinal) values($i,'" . $pctasb[$k][0] . "','" . $nomc . "','" . round($pctasb[$k][1], 2) . "','" . round($pctasb[$k][2], 2) . "','" . round($pctasb[$k][3], 2) . "','" . round($saldofinal, 2) . "')";
 							mysqli_query($linkbd_v7, $sqlr);
 							//echo "<br>".$sqlr;
 							$i += 1;

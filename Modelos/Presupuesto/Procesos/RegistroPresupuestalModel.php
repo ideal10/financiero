@@ -108,7 +108,7 @@
                 
                 $sql = "INSERT INTO hum_nom_cdp_rp(nomina,rp,cdp,solicitud,vigencia,estado) VALUES(?,?,?,?,?,?)";
                 $this->insert($sql,[$nomina,$id,$cdp,$solicitud,$this->intVigencia,"S"]);
-                insertAuditoria("ccpet_auditoria","ccpet_funciones_id",8,"Crear",$sql,"Cdp","ccpet_funciones");
+                HelperVarios::auditoria($id, 'crear',"Nómina empleados");
                 $id++;
             }
         }

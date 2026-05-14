@@ -6,6 +6,7 @@
         private $intMes;
         private $intVigencia;
         private $strDescripcion;
+        private $strFechaBusqueda;
 
         function __construct(){
             parent::__construct();
@@ -245,11 +246,13 @@
         public function selectLiquidacionesSearch($intPaginas,$intPaginaNow,$strFechaInicial,$strFechaFinal,$strCodigo,$intTipo){
             $limit ="";
             $intInicio = ($intPaginaNow-1)*$intPaginas;
+            $this->strFechaBusqueda = "cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'";
             if($intPaginas != 0){
                 $limit = " LIMIT $intInicio,$intPaginas";
             }
             if($strCodigo != ""){
-                $strCodigo = "AND cab.id_nom = '$strCodigo'";
+                $strCodigo = "cab.id_nom = '$strCodigo'";
+                $this->strFechaBusqueda = "";
             }
             $sql = "SELECT cab.id_nom as id,
             cab.vigencia,
@@ -261,14 +264,14 @@
             FROM humnomina cab
             LEFT JOIN ccpet_solicitudnomina_cdp_cab sol ON sol.id_nom = cab.id_nom AND sol.estado != 'N'
             LEFT JOIN meses me ON me.id = cab.mes
-            WHERE cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' $strCodigo 
+            WHERE $this->strFechaBusqueda $strCodigo 
             AND ((cab.cc = '-1') OR (cab.cc = '01' AND cab.tipo = $intTipo))
             ORDER BY cab.id_nom DESC $limit";
 
             $sqlTotal = "SELECT count(*) as total
             FROM humnomina cab
             LEFT JOIN meses me ON me.id = cab.mes
-            WHERE cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' $strCodigo AND cab.tipo = $intTipo AND (cab.cc = '01' OR cab.cc = '-1')
+            WHERE $this->strFechaBusqueda $strCodigo AND cab.tipo = $intTipo AND (cab.cc = '01' OR cab.cc = '-1')
             ORDER BY cab.id_nom DESC $limit";
 
             $request = $this->select_all($sql);

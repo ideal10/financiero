@@ -105,7 +105,7 @@ date_default_timezone_set("America/Bogota");
                                 <label class="form-label">Buscar:</label>
                                 <input
                                     type="search"
-                                    placeholder="Buscar por codigo, concepto o cedula"
+                                    placeholder="Buscar por valor, concepto o cedula"
                                     v-model="txtSearch">
                             </div>
 

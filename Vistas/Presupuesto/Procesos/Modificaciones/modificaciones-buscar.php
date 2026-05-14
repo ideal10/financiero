@@ -42,7 +42,7 @@
             <td class="text-right">{{data.ingreso.valor_formato}}</td>
             <td class="text-right">{{data.gasto.valor_formato}}</td>
         </tr>
-        <tr class="text-right fw-bold">
+        <tr v-if="intTipoModificacion == 1" class="text-right fw-bold">
             <td class="text-nowrap" colspan="2">Totales</td>
             <td class="text-nowrap">{{$formatNumber(totales.ingresos)}}</td>
             <td class="text-nowrap">{{$formatNumber(totales.gastos)}}</td>
@@ -54,7 +54,7 @@
         </tr>
     </tbody>
 </table>
-<table class="table fw-normal" v-if="fuentes.length > 0">
+<table v-if="intTipoModificacion == 1" class="table fw-normal" v-if="fuentes.length > 0">
     <thead>
         <tr><th colspan="4" class="text-center">Control de fuentes</th></tr>
         <tr>

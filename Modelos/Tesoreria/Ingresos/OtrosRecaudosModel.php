@@ -1,15 +1,19 @@
 <?php
 
-class OtrosRecaudosModel extends Mysql
-{
+class OtrosRecaudosModel extends Mysql{
     private $tipoComprobante = 2;
-    function __construct()
-    {
+    private $strFechaInicial;
+    private $strFechaFinal;
+    private $strFechaBusqueda;
+    private $strConsecutivo;
+    private $strTercero;
+    private $strEstado;
+
+    function __construct(){
         parent::__construct();
     }
 
-    public function getAllConceptosIngresos(string $paginaActual, string $limitePagina, string $campoBusqueda)
-    {
+    public function getAllConceptosIngresos(string $paginaActual, string $limitePagina, string $campoBusqueda){
         $limit = $filtroBusqueda = "";
 
         $inicio = ($paginaActual - 1) * $limitePagina;
@@ -93,8 +97,7 @@ class OtrosRecaudosModel extends Mysql
         );
     }
 
-    public function insertOtrosCobros($cabecera, $detalle, $valorTotal) 
-    {
+    public function insertOtrosCobros($cabecera, $detalle, $valorTotal){
         $vigencia = date('Y', strtotime($cabecera['fecha']));
 
         try {
@@ -184,28 +187,45 @@ class OtrosRecaudosModel extends Mysql
         }
     }
 
-    public function getCentroCostoByDependencia($codigoDependencia) 
-    {
+    public function getCentroCostoByDependencia($codigoDependencia){
         $sql = "SELECT id_cc FROM centrocostos_seccionpresupuestal WHERE id_sp = $codigoDependencia";
         $row = $this->select($sql);
         return $row['id_cc'];
     }
 
-    public function getAllOtrosCobros(string $paginaActual, string $limitePagina, array $campoBusqueda)
-    {
+    public function getAllOtrosCobros(string $paginaActual, string $limitePagina, array $campoBusqueda){
         $limit = "";
+        $this->strFechaInicial = $campoBusqueda['search_fecha_ini'];
+        $this->strFechaFinal = $campoBusqueda['search_fecha_fin'];
+        $this->strFechaBusqueda = "";
+        $this->strConsecutivo = $campoBusqueda['search_consecutivo'];
+        $this->strTercero = $campoBusqueda['search_tercero'];
+        $this->strEstado = $campoBusqueda['search_estado'];
 
         $inicio = ($paginaActual - 1) * $limitePagina;
 
         if (!empty($limitePagina)) {
             $limit = "LIMIT $inicio, $limitePagina";
         }
+        if ((!empty($this->strFechaInicial)) && !empty($this->strFechaFinal)) {
+            $this->strFechaBusqueda = "AND recaudo.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'";
+        }
 
-        if (!empty($campoBusqueda["search_consecutivo"])) $searchConsecutivo = " AND recaudo.id_recaudo LIKE '$campoBusqueda[search_consecutivo]'";
+        if (!empty($this->strConsecutivo)){
+            $searchConsecutivo = " AND recaudo.id_recaudo LIKE '$this->strConsecutivo'";
+            $this->strFechaBusqueda = '';
+        } 
 
-        if (!empty($campoBusqueda["search_tercero"])) $searchTercero = " AND tercero.cedulanit LIKE '$campoBusqueda[search_tercero]%' OR CONCAT_WS(' ', tercero.nombre1, tercero.nombre2, tercero.apellido1, tercero.apellido2, tercero.razonsocial) LIKE '%$campoBusqueda[search_tercero]%'";
+        if (!empty($this->strTercero)){
+            $searchTercero = " AND tercero.cedulanit LIKE '$this->strTercero%' OR CONCAT_WS(' ', tercero.nombre1, tercero.nombre2, tercero.apellido1, tercero.apellido2, tercero.razonsocial) LIKE '%$this->strTercero%'";
+            $this->strFechaBusqueda = '';
+        }
 
-        if (!empty($campoBusqueda["search_estado"])) $searchEstado = " AND recaudo.estado = '$campoBusqueda[search_estado]'";
+        if (!empty($this->strEstado)){
+            $searchEstado = " AND recaudo.estado = '$this->strEstado'";
+        }
+
+        
 
         $sql = "
             SELECT
@@ -225,6 +245,7 @@ class OtrosRecaudosModel extends Mysql
                 $searchConsecutivo
                 $searchTercero
                 $searchEstado
+                $this->strFechaBusqueda
             ORDER BY
                 recaudo.id_recaudo DESC
             $limit
@@ -286,8 +307,8 @@ class OtrosRecaudosModel extends Mysql
     }
 
     public function getOtroRecaudoById($id) {
-        $sqlCab = "
-            SELECT
+        $sqlCab = 
+            "SELECT
                 recaudo.fecha,
                 recaudo.tercero AS documento_tercero,
                 CASE WHEN tercero.razonsocial IS NULL OR tercero.razonsocial = '' THEN CONCAT(tercero.nombre1,' ',tercero.nombre2,' ',tercero.apellido1,' ',tercero.apellido2) ELSE tercero.razonsocial END AS nombre_tercero,
@@ -303,8 +324,8 @@ class OtrosRecaudosModel extends Mysql
         ";
         $rowCab = $this->select($sqlCab);
 
-        $sqlDet = "
-            SELECT
+        $sqlDet = 
+            "SELECT
                 det.ingreso AS codigo,
                 teso.nombre AS descripcion,
                 det.valor

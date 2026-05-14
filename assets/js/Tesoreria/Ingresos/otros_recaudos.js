@@ -56,6 +56,8 @@ const app = ({
             searchConsecutivo: '',
             searchTercero: '',
             searchEstado: '',
+            searchFechaIni: '',
+            searchFechaFin: '',
             listadoRecaudos: [],
 
             consecutivo: '',
@@ -301,6 +303,11 @@ const app = ({
             MÉTODOS PARA BUSCAR
         --------------------------- */
         async getDatosBuscar(intPagina=1) {
+            if ((this.searchFechaIni != '' && this.searchFechaFin == '') || (this.searchFechaIni != '' && this.searchFechaFin == '')) {
+                Swal.fire("info", "Seleccione tanto la fecha inicial como la final para continuar", "info");
+                return false;
+            }
+
             try {
                 this.paginaActual = intPagina;
                 this.isLoading = true;
@@ -308,7 +315,9 @@ const app = ({
                     search: {
                         search_consecutivo: this.searchConsecutivo,
                         search_tercero: this.searchTercero,
-                        search_estado: this.searchEstado
+                        search_estado: this.searchEstado,
+                        search_fecha_ini: this.searchFechaIni,
+                        search_fecha_fin: this.searchFechaFin
                     },
                     limite_pagina: this.selectPorPagina,
                     pagina_actual: this.paginaActual
@@ -449,7 +458,9 @@ const app = ({
             const data = {
                 search_consecutivo: this.searchConsecutivo,
                 search_tercero: this.searchTercero,
-                search_estado: this.searchEstado
+                search_estado: this.searchEstado,
+                search_fecha_ini: this.searchFechaIni,
+                search_fecha_fin: this.searchFechaFin
             };
             
             addField("data", JSON.stringify(data));

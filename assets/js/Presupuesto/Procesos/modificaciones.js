@@ -1,5 +1,5 @@
 import Button from "../../Components/button.js";
-import { formatNumber,cleanFormatNumber,openWindow } from "../../utils/generales.js";
+import { formatNumber,cleanFormatNumber,openWindow,parseDecimal } from "../../utils/generales.js";
 const app = {
     components:{
         "app-button":Button
@@ -93,9 +93,13 @@ const app = {
         if(acto != ""){
             this.selectModificacion = modificacion;
             this.selectActo = acto;
-
             await this.getActos();
             await this.getDetalle();
+        }
+
+        if(this.intTipoModificacion != 1){
+            this.selectTipoCuenta = "G";
+            this.selectTipoGasto = 3;
         }
         
     },
@@ -156,6 +160,7 @@ const app = {
         getSearch:async function (intPagina=1,tipoBusqueda="buscar",inputBusqueda = ""){
             this.intPagina = intPagina;
             this.arrData = [];
+
             const formData = new FormData();
             formData.append("paginas",this.selectPorPagina);
             formData.append("pagina",this.intPagina);
@@ -166,6 +171,8 @@ const app = {
             formData.append("rubro",this.strRubro);
             formData.append("tipo",tipoBusqueda);
             formData.append("buscar",this.strBuscar);
+            formData.append("tipo_modificacion",this.intTipoModificacion);
+
             this.isLoading = true;
             const response = await fetch(base_url+"/Presupuesto/Procesos/Modificaciones/getBuscar",{method:"POST",body:formData});
             const objData = await response.json();
@@ -400,7 +407,11 @@ const app = {
         },
 
         view:function(){
-            window.location.href=`${base_url}/presupuesto/procesos/modificacion-programacion-presupuestal/crear/${this.selectModificacion}/${this.selectActo}`;
+            if(this.intTipoModificacion == 1){
+                window.location.href=`${base_url}/presupuesto/procesos/modificacion-programacion-presupuestal/crear/${this.selectModificacion}/${this.selectActo}`;
+            }else{
+                window.location.href=`${base_url}/planeacion/procesos/modificacion-proyecto/crear/${this.selectModificacion}/${this.selectActo}`;
+            }
         },
 
         exportData:function(type){
@@ -412,7 +423,7 @@ const app = {
         },
 
         formatInputNumber:function(data,conFormato, sinFormato) {
-            data[conFormato] = formatNumber(cleanFormatNumber(data[conFormato]));
+            data[conFormato] = viewFormatNumber(cleanFormatNumber(data[conFormato]));
             data[sinFormato] = cleanFormatNumber(data[conFormato]);
         },
     },
@@ -436,7 +447,7 @@ const app = {
                 ingresos+=parseFloat(e.ingreso.valor);
             });
             let diferencia = ingresos-gastos;
-            return {"gastos":gastos,"ingresos":ingresos,"diferencia":diferencia};
+            return {"gastos":parseDecimal(gastos),"ingresos":parseDecimal(ingresos),"diferencia":parseDecimal(diferencia)};
         },
 
         fuentes:function(){
@@ -451,6 +462,10 @@ const app = {
                     let index = fuentes.findIndex(function(f){return f.codigo == e.fuente.codigo;});
                     let ingreso = parseFloat(e.ingreso.valor)+parseFloat(fuente.ingreso);
                     let gasto = parseFloat(e.gasto.valor)+parseFloat(fuente.gasto);
+
+                    ingreso = parseDecimal(ingreso);
+                    gasto = parseDecimal(gasto);
+
                     let diferencia = ingreso-gasto;
                     fuente["ingreso"] = ingreso;
                     fuente["gasto"] = gasto;
@@ -506,4 +521,5 @@ const app = {
 const App = Vue.createApp(app);
 App.config.globalProperties.$formatNumber = formatNumber;
 App.config.globalProperties.$cleanFormatNumber = cleanFormatNumber;
+App.config.globalProperties.$parseDecimal = parseDecimal;
 App.mount("#myapp");

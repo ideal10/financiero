@@ -538,7 +538,7 @@
             
             //ARL
             if($det['parl'] =="S"){
-                $intBaseArl = $baseIBCDias;
+                $intBaseArl = $intBaseIBC;
                 $intArl = $intBaseArl*$det['arl'];
             }
             

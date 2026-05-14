@@ -1,4 +1,4 @@
-const URL = 'vue/presupuesto_ccp/plan-bancoproyectos.php';
+const URLAPI = 'vue/presupuesto_ccp/plan-bancoproyectos.php';
 const URL2 = 'vue/presupuesto_ccp/plan-bancoproyectos.php';
 
 var app = new Vue({ 
@@ -1613,7 +1613,7 @@ var app = new Vue({
 			formData.append("vigencia", this.vigencia);
 			formData.append("programatico", this.selecproductosa[index][2]);
 		
-			await axios.post(URL + '?action=consultarProgramatico', formData)
+			await axios.post(URLAPI + '?action=consultarProgramatico', formData)
 			.then((response) => {
 				if(response.data.existe){
 					this.toggleMensaje();

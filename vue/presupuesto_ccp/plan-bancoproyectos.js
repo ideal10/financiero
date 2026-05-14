@@ -1,4 +1,4 @@
-const URL = 'vue/presupuesto_ccp/plan-bancoproyectos.php';
+const URLAPI = 'vue/presupuesto_ccp/plan-bancoproyectos.php';
 var app = new Vue({
 	el: '#myapp',
 	data:{
@@ -203,7 +203,7 @@ var app = new Vue({
 				formData.append("codi",this.codigo);
 				formData.append("vigen",this.vigencia);
 				formData.append("seccionPresu",this.cunidadejecutora);
-				const response = await fetch(URL,{method:"POST",body:formData});
+				const response = await fetch(URLAPI,{method:"POST",body:formData});
 				const idProyecto = await response.json();
 				if (idProyecto != null && idProyecto != ""){
 					this.seleccionarProgramaticoProyecto(idProyecto);
@@ -217,7 +217,7 @@ var app = new Vue({
 			const formData = new FormData();
 			formData.append("buscar", "years");
 			try {
-				const response = await fetch(URL,{method:"POST",body:formData});
+				const response = await fetch(URLAPI,{method:"POST",body:formData});
 				const data = await response.json();
 				if (Array.isArray(data)) {
 					this.years = data.map(year => [year]);
@@ -313,7 +313,7 @@ var app = new Vue({
 			const formData = new FormData();
 			formData.append("buscar", "sectores");
 			try {
-				const response = await fetch(URL,{method:"POST",body:formData});
+				const response = await fetch(URLAPI,{method:"POST",body:formData});
 				const data = await response.json();
 
 				if (Array.isArray(data)) {
@@ -329,7 +329,7 @@ var app = new Vue({
 			const formData = new FormData();
 			formData.append("buscar", "seccionpresupuestal");
 			try {
-				const response = await fetch(URL,{method:"POST",body:formData});
+				const response = await fetch(URLAPI,{method:"POST",body:formData});
 				const data = await response.json();
 				if (Array.isArray(data)) {
 					this.unidadesejecutoras = data;
@@ -355,7 +355,7 @@ var app = new Vue({
 			formData.append("buscar", "subprogramas");
 			formData.append("sector", this.sector_p);
 			try {
-				const response = await fetch(URL,{method:"POST",body: formData});
+				const response = await fetch(URLAPI,{method:"POST",body: formData});
 				const data = await response.json();
 				if (Array.isArray(data)) {
 					this.programas_subprogramas = data;
@@ -375,7 +375,7 @@ var app = new Vue({
 			formData.append("buscar", "subprogramas2");
 			formData.append("programa", this.programa_p);
 			try {
-				const response = await fetch(URL,{method:"POST",body:formData});
+				const response = await fetch(URLAPI,{method:"POST",body:formData});
 				const data = await response.json();
 				if (Array.isArray(data)) {
 					this.productos = data;
@@ -392,7 +392,7 @@ var app = new Vue({
 			formData.append("keywordProgram", this.searchProgram.keywordProgram);
 			formData.append("sectorSearch", this.sector_p);
 			try {
-				const response = await fetch(URL,{method:"POST",body:formData});
+				const response = await fetch(URLAPI,{method:"POST",body:formData});
 				const data = await response.json();
 				if (Array.isArray(data)) {
 					this.programas_subprogramas = data;
@@ -411,7 +411,7 @@ var app = new Vue({
 			formData.append("buscar", "searchSector");
 			formData.append("keyword", this.search.keyword);
 			try {
-				const response = await fetch(URL, {method: "POST",body: formData});
+				const response = await fetch(URLAPI, {method: "POST",body: formData});
 				const data = await response.json();
 				if (Array.isArray(data)) {
 					this.sectores = data;
@@ -431,7 +431,7 @@ var app = new Vue({
 			formData.append("keywordProduct", this.searchProduct.keywordProduct);
 			formData.append("programSearch", this.programa_p);
 			try {
-				const response = await fetch(URL,{method:"POST",body:formData});
+				const response = await fetch(URLAPI,{method:"POST",body:formData});
 				const data = await response.json();
 				if (Array.isArray(data)) {
 					this.productos = data;
@@ -613,7 +613,7 @@ var app = new Vue({
 			formData.append("programatico", this.selecproductosa[index][2]);
             formData.append("seccionPresu", this.cunidadejecutora);
 
-			await axios.post(URL + '?action=consultarProgramatico', formData)
+			await axios.post(URLAPI + '?action=consultarProgramatico', formData)
 			.then((response) => {
 				if(response.data.existe){
 					this.toggleMensaje();

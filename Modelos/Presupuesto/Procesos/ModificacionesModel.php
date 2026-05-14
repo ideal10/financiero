@@ -232,7 +232,7 @@
             foreach ($detalle as &$cta) {
                 if($cta['tipo'] == "R" || $cta['tipo']=="C" || $cta['tipo']=="G"){
                     if($cta['bpim'] != ""){
-                        $rubro = HelperPaginacion::rubrosInversion(1,1,"","","","",[
+                        $rubro = HelperPaginacion::rubrosPlaneacion(1,1,"","","","",[
                             "cuenta"=>$cta['cuenta'],
                             "fuente"=>$cta['fuente'],
                             "dependencia"=>$cta['dependencia'],
@@ -242,6 +242,7 @@
                             "meta"=>$cta['meta'],
                             "vigencia_gasto"=>$cta['codigo_vigencia'],
                         ])['data'][0];
+
                         $rubro['subprograma'] = HelperPresupuesto::getSubprograma(substr($cta['indicador'],0,4))['partes'];
                         $rubro['indicador_codigo'] = $cta['indicador'];
 						$rubro['indicador'] = HelperPresupuesto::getIndicador($cta['indicador'])['partes'];
@@ -301,8 +302,8 @@
                     "nombre_vigencia"=>$rubro['nombre_vigencia'],
                     "nombre_dependencia"=>isset($rubro['nombre_dependencia']) ? $rubro['nombre_dependencia'] : $rubro['nombre_seccion'],
                     "saldo"=>$saldo, 
-                    "ingreso"=>["valor"=>$ingreso,"valor_formato"=>formatNum($ingreso)],
-                    "gasto"=>["valor"=>$gasto,"valor_formato"=>formatNum($gasto)],
+                    "ingreso"=>["valor"=>$ingreso,"valor_formato"=>formatNum($ingreso,2)],
+                    "gasto"=>["valor"=>$gasto,"valor_formato"=>formatNum($gasto,2)],
                     "rubro"=>$codigoRubro,
                     "nombre_rubro"=>$nombreRubro
                 ];

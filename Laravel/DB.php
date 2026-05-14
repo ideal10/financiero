@@ -13,15 +13,17 @@ class DB
             return [
                 'hostname' => 'localhost',
                 'username' => 'ams',
-                'password' => 'localamssecret',
-                'database' => 'ams'
+                'password' => base64_encode('ams'),
+                'database' => 'ams',
+                'port' => 3306
             ];
         } else {
             return [
                 'hostname' => '147.93.44.25',
                 'username' => 'financiero',
-                'password' => base64_decode('U29wb3J0ZUlkZWFsMTAq'),
-                'database' => 'ams'
+                'password' => 'U29wb3J0ZUlkZWFsMTAq',
+                'database' => 'ams',
+                'port' => 5432
             ];
         }
     }
@@ -33,14 +35,14 @@ class DB
         $central = new mysqli(
             $credentials['hostname'],
             $credentials['username'],
-            $credentials['password']
+            base64_decode($credentials['password']),
+            $credentials['database'],
+            $credentials['port']
         );
 
         if ($central->connect_errno) {
             throw new \Exception('No se pudo conectar a la base de datos central, error: ' . $central->connect_error .'. usando credenciales: ' . print_r($credentials, true));
         }
-
-        $central->select_db($credentials['database']);
 
         return $central;
     }
@@ -69,14 +71,14 @@ class DB
         $tenant = new mysqli(
             $credentials['hostname'],
             $tenancy_db_username ?? $credentials['username'],
-            $tenancy_db_password ?? $credentials['password']
+            $tenancy_db_password ?? base64_decode($credentials['password']),
+            $tenancy_db_name,
+            $credentials['port']
         );
 
         if ($tenant->connect_errno) {
             throw new \Exception('No se pudo conectar a la base de datos del tenant, error: ' . $tenant->connect_error . '. usando credenciales: ' . print_r($credentials, true));
         }
-
-        $tenant->select_db($tenancy_db_name);
 
         return $tenant;
     }

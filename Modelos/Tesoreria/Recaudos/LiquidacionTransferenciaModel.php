@@ -12,6 +12,7 @@ class LiquidacionTransferenciaModel extends Mysql {
     private $strFechaFinal;
     private $isSsf;
     private $intComp;
+    private $strFechaBusqueda;
 
     function __construct(){
         parent::__construct();
@@ -120,11 +121,26 @@ class LiquidacionTransferenciaModel extends Mysql {
 
         $strFechaInicial = $data['fecha_inicial'];
         $strFechaFinal = $data['fecha_final'];
-        $strBuscar = $data['buscar'];
-        $strCodigo = $data['codigo'] != "" ? " AND tr.id_recaudo = $data[codigo]" : "";
-        $strLiquidacion = $data['liquidacion'] != "" ? " AND tr.idcomp = $data[liquidacion]" : "";
-        $strDocumento = $data['documento'] != "" ? " AND tr.tercero = $data[documento]" : "";
+        $this->strFechaBusqueda = "AND tr.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'";
+        if($data['buscar'] != ''){
+            $strBuscar = $data['buscar'];
+            $this->strFechaBusqueda = '';
+        }
 
+        if($data['codigo'] != ''){
+            $strCodigo = "AND tr.id_recaudo = $data[codigo]";
+            $this->strFechaBusqueda = '';
+        }
+        
+        if($data['liquidacion'] != ''){
+            $strLiquidacion = "AND tr.idcomp = $data[liquidacion]";
+            $this->strFechaBusqueda = '';
+        }
+        if($data['documento'] != ''){
+            $strDocumento = "AND tr.tercero = $data[documento]";
+            $this->strFechaBusqueda = '';
+        }
+        
         $sql = "SELECT tr.id_recaudo,
         tr.idcomp,
         DATE_FORMAT(tr.fecha,'%d/%m/%Y') as fecha,
@@ -134,18 +150,16 @@ class LiquidacionTransferenciaModel extends Mysql {
         tr.estado,
         tr.medio_pago
         FROM tesorecaudotransferencialiquidar tr
-        WHERE tr.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
-        AND (tr.concepto like '$strBuscar%' OR tr.id_recaudo like '$strBuscar%') AND tr.tipo_mov='101'
-        $strLiquidacion $strCodigo $strDocumento
+        WHERE (tr.concepto like '$strBuscar%' OR tr.id_recaudo like '$strBuscar%') AND tr.tipo_mov='101'
+        $this->strFechaBusqueda $strLiquidacion $strCodigo $strDocumento
         ORDER BY tr.id_recaudo DESC $limit";
 
         $request = $this->select_all($sql);
 
         $sqlTotal = "SELECT count(*) as total
         FROM tesorecaudotransferencialiquidar tr
-        WHERE tr.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
-        AND (tr.concepto like '$strBuscar%' OR tr.id_recaudo like '$strBuscar%') AND tr.tipo_mov='101'
-        $strLiquidacion $strCodigo $strDocumento
+        WHERE (tr.concepto like '$strBuscar%' OR tr.id_recaudo like '$strBuscar%') AND tr.tipo_mov='101'
+        $this->strFechaBusqueda $strLiquidacion $strCodigo $strDocumento
         ORDER BY tr.id_recaudo DESC";
 
         $totalRecords = $this->select($sqlTotal)['total'];

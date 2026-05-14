@@ -78,7 +78,7 @@
             <div class="form-control" v-if="selectModificacion!=3">
                 <label class="form-label">Tipo de cuenta <span class="text-danger fw-bolder">*</span>:</label>
                 <select v-model="selectTipoCuenta" @change="objCuenta = {nombre:'',codigo:''}">
-                    <option value="I">Ingresos</option>
+                    <option value="I" v-if="intTipoModificacion == 1">Ingresos</option>
                     <option value="G">Gastos</option>
                 </select>
             </div>
@@ -201,8 +201,8 @@
                     <th>Dependencia</th>
                     <th>Vigencia del gasto</th>
                     <th>Medio de pago</th>
-                    <th>{{selectModificacion==3 ? 'Crédito' : 'Ingreso'}}</th>
-                    <th>{{selectModificacion==3 ? 'Contracrédito' : 'Gasto'}}</th>
+                    <th class="w-25">{{selectModificacion==3 ? 'Crédito' : 'Ingreso'}}</th>
+                    <th class="w-25">{{selectModificacion==3 ? 'Contracrédito' : 'Gasto'}}</th>
                     <th>Opciones</th>
                 </tr>
             </thead>
@@ -236,7 +236,7 @@
                         </div> 
                     </td>
                 </tr>
-                <tr class="text-right fw-bold">
+                <tr class="text-right fw-bold" v-if="intTipoModificacion == 1">
                     <td class="text-nowrap" colspan="8" :class="totales.diferencia != 0 ? 'text-danger' : ''">Diferencia: {{$formatNumber(totales.diferencia)}}</td>
                     <td class="text-nowrap">{{selectModificacion==3 ? 'Total crédito' : 'Total ingreso'}}: {{$formatNumber(totales.ingresos)}}</td>
                     <td class="text-nowrap">{{selectModificacion==3 ? 'Total contracrédito' : 'Total gastos'}}: {{$formatNumber(totales.gastos)}}</td>
@@ -246,7 +246,7 @@
     </div>
 </div>
 <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.diferencia_fuente" :key="index">{{data}}</li></ul>
-<div class="overflow-auto max-vh-50 overflow-x-hidden mt-2">
+<div class="overflow-auto max-vh-50 overflow-x-hidden mt-2" v-if="intTipoModificacion == 1"> 
     <table class="table fw-normal">
         <thead>
             <tr><th colspan="4" class="text-center">Control de fuentes</th></tr>

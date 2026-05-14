@@ -243,7 +243,7 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 		<tr><?php menu_desplegable("teso"); ?></tr>
 		<tr>
 			<td colspan="3" class="cinta">
-				<img src="imagenes/add.png" title="Nuevo" onClick="location.href='teso-industria.php'" class="mgbt" />
+				<img src="imagenes/add.png" title="Nuevo" onClick="location.href='teso-industria_historial.php'" class="mgbt" />
 				<img src="imagenes/guarda.png" title="Guardar" onClick="guardar()" class="mgbt" />
 				<img src="imagenes/busca.png" title="Buscar" onClick="location.href='teso-buscaindustria.php'" class="mgbt" />
 				<img src="imagenes/agenda1.png" title="Agenda" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt" />
@@ -386,7 +386,7 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 						<tr>
 							<td class="tamano01" style="width:3cm;">.: Calculos:</td>
 							<td>
-								<select name="tpcalculo" id="tpcalculo" style="width: 100%;">
+								<select name="tpcalculo" id="tpcalculo" style="width: 100%;" onchange="validar();">
 									<option value='1' <?php if ($_POST['tpcalculo'] == '1') {
 															echo 'SELECTED';
 														} ?>>Autom&aacute;ticos</option>
@@ -773,6 +773,7 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 					<?php
 					if ($_POST['tpcalculo'] == '1') {
 						$codimpuesto = $_POST['tipo_impuesto'];
+						$val_cambio = "onChange=\"validar();\"";
 						$sqlr = "SELECT * FROM tesoingresos_ica_det WHERE codigo = '$codimpuesto' OR codigo = '04' AND vigencia = (SELECT MAX(vigencia) FROM tesoingresos_ica_det WHERE codigo = '$codimpuesto' OR codigo = '04')";
 						$res = mysqli_query($linkbd, $sqlr);
 						while ($row = mysqli_fetch_row($res)) {
@@ -796,8 +797,10 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 							}
 						}
 					} else {
-						$_POST['id21'] = $valavisos = $_POST['avisos'] = $_POST['id21'];
-						$_POST['id23'] = $_POST['bomberil'] = $_POST['id23'];
+						$val_cambio = '';
+					/* 	$_POST['id21'] = $valavisos = $_POST['avisos'] = $_POST['id21'];
+						$_POST['id23'] = $_POST['bomberil'] = $_POST['id23']; */
+
 					}
 					?>
 					<table class="inicio ancho">
@@ -808,21 +811,21 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 						<tr>
 							<td class="tamano01" style="width:50%;">.: TOTAL IMPUESTO DE INDUSTRIA Y COMERCIO:</td>
 							<td style="width:12%;"><input type="text" name="id20" id="id20" style="width:100%;" value="<?php if ($_POST['tpcalculo'] == '1') {
-																															echo $_POST['industria'];
-																														} else {
-																															echo $_POST['id20'];
-																															$_POST['industria'] = $_POST['id20'];
-																														} ?>" onKeyUp="return tabular(event,this)" onChange="validar();" <?php echo $vareditar; ?> /></td>
+								echo $_POST['industria'];
+							} else {
+								echo $_POST['id20'];
+								$_POST['industria'] = $_POST['id20'];
+							} ?>" onKeyUp="return tabular(event,this)" <?php echo "$vareditar $val_cambio "; ?> /></td>
 							<td></td>
 						</tr>
 						<tr>
 							<td class="tamano01" style="width:50%;">.: IMPUESTO DE AVISOS Y TABLEROS:</td>
-							<td style="width:12%;"><input type="text" name="id21" id="id21" style="width:100%;" value="<?php echo $_POST['id21'] ?>" onKeyUp="return tabular(event,this)" onChange="validar();" <?php echo $vareditar; ?> /></td>
-							<td><span class="saludo3"><input class="defaultcheckbox" type="checkbox" name="sinavisos" value="1" <?php echo $chkav; ?> onClick="validar()">Sin Avisos</span></td>
+							<td style="width:12%;"><input type="text" name="id21" id="id21" style="width:100%;" value="<?php echo $_POST['id21'] ?>" onKeyUp="return tabular(event,this)" <?php echo "$vareditar $val_cambio"; ?> /></td>
+							<td><span class="saludo3"><input class="defaultcheckbox" type="checkbox" name="sinavisos" value="1" <?php echo $chkav; ?> $val_cambio>Sin Avisos</span></td>
 						</tr>
 						<tr>
 							<td class="tamano01" style="width:50%;">.: PAGO POR UNIDADES COMERCIALES ADICIONALES DEL SECTOR FINANCIERO:</td>
-							<td style="width:12%;"><input type="text" name="id22" id="id22" style="width:100%;" value="<?php echo $_POST['id22'] ?>" onKeyUp="return tabular(event,this)" onChange="validar();" /></td>
+							<td style="width:12%;"><input type="text" name="id22" id="id22" style="width:100%;" value="<?php echo $_POST['id22'] ?>" onKeyUp="return tabular(event,this)" <?php echo $val_cambio; ?> /></td>
 							<td></td>
 						</tr>
 						<?php
@@ -834,9 +837,9 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 						?>
 						<tr>
 							<td class="tamano01" style="width:50%;">.: SOBRETASA BOMBERIL Ac 018 de Dic/2016, articulo No. 75:</td>
-							<td style="width:12%;"><input type="text" name="id23" id="id23" style="width:100%;" value="<?php echo $_POST['id23'] ?>" onKeyUp="return tabular(event,this)" onChange="validar();" <?php echo $actibombe; ?> /></td>
+							<td style="width:12%;"><input type="text" name="id23" id="id23" style="width:100%;" value="<?php echo $_POST['id23'] ?>" onKeyUp="return tabular(event,this)" <?php echo "$actibombe $val_cambio"; ?> /></td>
 							<td>
-								<select name="acbom" id="acbom" onKeyUp="return tabular(event,this)" onChange="validar();">
+								<select name="acbom" id="acbom" onKeyUp="return tabular(event,this)" <?php echo $val_cambio; ?>>
 									<option value="S" <?php if ($_POST['acbom'] == 'S') echo "SELECTED"; ?>>Automatica</option>
 									<option value="N" <?php if ($_POST['acbom'] == 'N') echo "SELECTED"; ?>>Manual</option>
 								</select>
@@ -844,20 +847,22 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 						</tr>
 						<tr>
 							<td class="tamano01" style="width:50%;">.: SOBRETASA DE SEGURIDAD (Ley 1421 de 2011):</td>
-							<td style="width:12%;"><input type="text" name="id24" id="id24" style="width:100%;" value="<?php echo $_POST['id24'] ?>" onKeyUp="return tabular(event,this)" onChange="validar();" /></td>
+							<td style="width:12%;"><input type="text" name="id24" id="id24" style="width:100%;" value="<?php echo $_POST['id24'] ?>" onKeyUp="return tabular(event,this)" <?php echo $val_cambio; ?> /></td>
 							<td></td>
 						</tr>
 						<?php
-						$_POST['id25'] = $_POST['industria'] + $valavisos + $_POST['id23'] + $_POST['id22'] + $_POST['id24'];
+							if ($_POST['tpcalculo'] == '1') {
+								$_POST['id25'] = $_POST['industria'] + $valavisos + $_POST['id23'] + $_POST['id22'] + $_POST['id24'];
+							}
 						?>
 						<tr>
 							<td class="tamano01" style="width:50%;">.: TOTAL IMPUESTO A CARGO:</td>
-							<td style="width:12%;"><input type="text" name="id25" id="id25" style="width:100%;" value="<?php echo $_POST['id25'] ?>" onKeyUp="return tabular(event,this)" onChange="validar();" /></td>
+							<td style="width:12%;"><input type="text" name="id25" id="id25" style="width:100%;" value="<?php echo $_POST['id25'] ?>" onKeyUp="return tabular(event,this)" <?php echo $val_cambio; ?> /></td>
 							<td></td>
 						</tr>
 						<tr>
 							<td class="tamano01" style="width:50%;">.: MENOS VALOR DE EXENCI&Oacute;N O EXONERACI&Oacute;N SOBRE EL IMPUESTO Y NO SOBRE LOS INGRESOS:</td>
-							<td style="width:12%;"><input type="text" name="id26" id="id26" style="width:100%;" value="<?php echo $_POST['id26'] ?>" onKeyUp="return tabular(event,this)" onChange="validar();" /></td>
+							<td style="width:12%;"><input type="text" name="id26" id="id26" style="width:100%;" value="<?php echo $_POST['id26'] ?>" onKeyUp="return tabular(event,this)" <?php echo $val_cambio; ?> /></td>
 							<td></td>
 						</tr>
 						<?php
@@ -869,12 +874,12 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 						?>
 						<tr>
 							<td class="tamano01" style="width:50%;">.: MENOS RETENCIONES que le practicaron a favor de este municipio o distrito en este periodo:</td>
-							<td style="width:12%;"><input type="text" name="id27" id="id27" style="width:100%;" value="<?php echo $_POST['id27'] ?>" onKeyUp="return tabular(event,this)" onChange="validar();" /></td>
+							<td style="width:12%;"><input type="text" name="id27" id="id27" style="width:100%;" value="<?php echo $_POST['id27'] ?>" onKeyUp="return tabular(event,this)" <?php echo $val_cambio; ?> /></td>
 							<td></td>
 						</tr>
 						<tr>
 							<td class="tamano01" style="width:50%;">.: MENOS AUTORRETENCIONES practicadas a favor de este municipio o distrito en este periodo:</td>
-							<td style="width:12%;"><input type="text" name="id28" id="id28" style="width:100%;" value="<?php echo $_POST['id28'] ?>" onKeyUp="return tabular(event,this)" onBlur="validar()" /></td>
+							<td style="width:12%;"><input type="text" name="id28" id="id28" style="width:100%;" value="<?php echo $_POST['id28'] ?>" onKeyUp="return tabular(event,this)" <?php echo $val_cambio; ?> /></td>
 							<td></td>
 						</tr>
 						<?php
@@ -886,7 +891,7 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 						?>
 						<tr>
 							<td class="tamano01" style="width:50%;">.: MENOS ANTICIPO LIQUIDADO EN EL A&Ntilde;O ANTERIOR:</td>
-							<td style="width:12%;"><input type="text" name="id29" id="id29" style="width:100%;" value="<?php echo $_POST['id29'] ?>" onKeyUp="return tabular(event,this)" onChange="validar();" /></td>
+							<td style="width:12%;"><input type="text" name="id29" id="id29" style="width:100%;" value="<?php echo $_POST['id29'] ?>" onKeyUp="return tabular(event,this)" <?php echo $val_cambio; ?> /></td>
 							<td></td>
 						</tr>
 						<?php
@@ -898,14 +903,14 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 						?>
 						<tr>
 							<td class="tamano01" style="width:50%;">.: ANTICIPO DEL AÑO SIGUIENTE (Si existe, liquide porcentaje según Acuerdo Municipal o distrital):</td>
-							<td style="width:12%;"><input type="text" name="id30" id="id30" style="width:100%;" value="<?php echo $_POST['id30'] ?>" onKeyUp="return tabular(event,this)" onChange="validar();" /></td>
+							<td style="width:12%;"><input type="text" name="id30" id="id30" style="width:100%;" value="<?php echo $_POST['id30'] ?>" onKeyUp="return tabular(event,this)" <?php echo $val_cambio; ?> /></td>
 						</tr>
 						<?php
 						if ($_POST['tpcalculo'] == '2') {
 							$_POST['id31'] = $_POST['sanciones'] = $_POST['id31'];
 						}
 
-						if ($_POST['sambom'] == 'S') {
+						if ($_POST['sambom'] == 'S' && $_POST['tpcalculo'] == '1') {
 							$actisam = "readonly";
 						} else {
 							$actisam = "";
@@ -913,9 +918,9 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 						?>
 						<tr>
 							<td class="tamano01" style="width:50%;">.: SANCIONES:</td>
-							<td style="width:12%;"><input type="text" name="id31" id="id31" style="width:100%;" value="<?php echo $_POST['id31'] ?>" onKeyUp="return tabular(event,this)" onBlur="validar();" <?php echo $actisam; ?> /></td>
+							<td style="width:12%;"><input type="text" name="id31" id="id31" style="width:100%;" value="<?php echo $_POST['id31'] ?>" onKeyUp="return tabular(event,this)" <?php echo "$actisam $val_cambio";?> /></td>
 							<td>
-								<select name="sambom" id="sambom" onKeyUp="return tabular(event,this)" onChange="validar();">
+								<select name="sambom" id="sambom" onKeyUp="return tabular(event,this)" <?php echo $val_cambio; ?>>
 									<option value="S" <?php if ($_POST['sambom'] == 'S') echo "SELECTED"; ?>>Automatica</option>
 									<option value="N" <?php if ($_POST['sambom'] == 'N') echo "SELECTED"; ?>>Manual</option>
 								</select>
@@ -923,17 +928,19 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 						</tr>
 						<tr>
 							<td class="tamano01" style="width:50%;">.: MENOS SALDO A FAVOR DEL PERIODO ANTERIOR SIN SOLICITUD DE DEVOLUCI&Oacute;N O COMPENSACI&Oacute;N:</td>
-							<td style="width:12%;"><input type="text" name="id32" id="id32" style="width:100%;" value="<?php echo $_POST['id32'] ?>" onKeyUp="return tabular(event,this)" onChange="validar();" /></td>
+							<td style="width:12%;"><input type="text" name="id32" id="id32" style="width:100%;" value="<?php echo $_POST['id32'] ?>" onKeyUp="return tabular(event,this)" <?php echo $val_cambio; ?> /></td>
 							<td></td>
 						</tr>
 						<?php
-						$sumtotal = $_POST['id25'] - $_POST['id26'] - $_POST['id27'] - $_POST['id28'] - $_POST['id29'] + $_POST['id30'] + $_POST['id31'] - $_POST['id32'];
-						if ($sumtotal >= 0) {
-							$_POST['id33'] = $_POST['id35'] = $_POST['valortotal'] = $sumtotal;
-							$_POST['id34'] = $_POST['saldofavor'] = 0;
-						} else {
-							$_POST['id34'] = $_POST['saldofavor'] = $sumtotal;
-							$_POST['id33'] = $_POST['id35'] = $_POST['valortotal'] = 0;
+						if ($_POST['tpcalculo'] == '1') {
+							$sumtotal = $_POST['id25'] - $_POST['id26'] - $_POST['id27'] - $_POST['id28'] - $_POST['id29'] + $_POST['id30'] + $_POST['id31'] - $_POST['id32'];
+							if ($sumtotal >= 0) {
+								$_POST['id33'] = $_POST['id35'] = $_POST['valortotal'] = $sumtotal;
+								$_POST['id34'] = $_POST['saldofavor'] = 0;
+							} else {
+								$_POST['id34'] = $_POST['saldofavor'] = $sumtotal;
+								$_POST['id33'] = $_POST['id35'] = $_POST['valortotal'] = 0;
+							}
 						}
 						?>
 						<tr>
@@ -999,17 +1006,17 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 						?>
 						<tr>
 							<td class="tamano01" style="width:50%;">.: DESCUENTO INDUSTRIA Y COMERCIO:</td>
-							<td style="width:12%;"><input type="text" name="id36a" id="id36a" style="width:100%;" value="<?php echo $_POST['id36a'] ?>" <?php echo "$vareditar  onChange='validar();'"; ?> /></td>
+							<td style="width:12%;"><input type="text" name="id36a" id="id36a" style="width:100%;" value="<?php echo $_POST['id36a'] ?>" <?php echo "$vareditar $val_cambio"; ?> /></td>
 							<td></td>
 						</tr>
 						<tr>
 							<td class="tamano01" style="width:50%;">.: DESCUENTO AVISOS Y TABLEROS:</td>
-							<td style="width:12%;"><input type="text" name="id36b" id="id36b" style="width:100%;" value="<?php echo $_POST['id36b'] ?>" <?php echo "$vareditar  onChange='validar();'"; ?> /></td>
+							<td style="width:12%;"><input type="text" name="id36b" id="id36b" style="width:100%;" value="<?php echo $_POST['id36b'] ?>" <?php echo "$vareditar $val_cambio"; ?> /></td>
 							<td></td>
 						</tr>
 						<tr>
 							<td class="tamano01" style="width:50%;">.: DESCUENTO BOMBERIL:</td>
-							<td style="width:12%;"><input type="text" name="id36c" id="id36c" style="width:100%;" value="<?php echo $_POST['id36c'] ?>" <?php echo "$vareditar  onChange='validar();'"; ?> /></td>
+							<td style="width:12%;"><input type="text" name="id36c" id="id36c" style="width:100%;" value="<?php echo $_POST['id36c'] ?>" <?php echo "$vareditar  $val_cambio"; ?> /></td>
 							<td></td>
 						</tr>
 						<?php
@@ -1017,8 +1024,8 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 						?>
 						<tr>
 							<td class="tamano01" style="width:50%;">.: DESCUENTO POR PRONTO PAGO (Si existe, liquídelo según el Acuerdo Municipal o distrital):</td>
-							<td style="width:12%;"><input type="text" name="id36" id="id36" style="width:100%;" value="<?php echo $_POST['id36'] ?>" onKeyUp="return tabular(event,this)" readonly /></td>
-							<td><input type="number" name="id36p" id="id36p" min="0" max="100" step="any" value="<?php echo $_POST['id36p'] ?>" onChange="validar();" style="width:1.5cm;" <?php echo $vareditar2; ?> />%</td>
+							<td style="width:12%;"><input type="text" name="id36" id="id36" style="width:100%;" value="<?php echo $_POST['id36'] ?>" onKeyUp="return tabular(event,this)" <?php $actibombe; ?> /></td>
+							<td><input type="number" name="id36p" id="id36p" min="0" max="100" step="any" value="<?php echo $_POST['id36p'] ?>" style="width:1.5cm;" <?php echo $vareditar2; $val_cambio?> />%</td>
 						</tr>
 						<?php
 						if ($_POST['tpcalculo'] == '1') {
@@ -1069,17 +1076,17 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 						?>
 						<tr>
 							<td class="tamano01" style="width:50%;">.: INTERESES INDUSTRIA Y COMERCIO:</td>
-							<td style="width:12%;"><input type="text" name="id37a" id="id37a" style="width:100%;" value="<?php echo $_POST['id37a'] ?>" <?php echo "$vareditar  onChange='validar();'"; ?> /></td>
+							<td style="width:12%;"><input type="text" name="id37a" id="id37a" style="width:100%;" value="<?php echo $_POST['id37a'] ?>" <?php echo "$vareditar $val_cambio"; ?> /></td>
 							<td></td>
 						</tr>
 						<tr>
 							<td class="tamano01" style="width:50%;">.: INTERESES AVISOS Y TABLEROS:</td>
-							<td style="width:12%;"><input type="text" name="id37b" id="id37b" style="width:100%;" value="<?php echo $_POST['id37b'] ?>" <?php echo "$vareditar  onChange='validar();'"; ?> /></td>
+							<td style="width:12%;"><input type="text" name="id37b" id="id37b" style="width:100%;" value="<?php echo $_POST['id37b'] ?>" <?php echo "$vareditar $val_cambio"; ?> /></td>
 							<td></td>
 						</tr>
 						<tr>
 							<td class="tamano01" style="width:50%;">.: INTERESES BOMBERIL:</td>
-							<td style="width:12%;"><input type="text" name="id37c" id="id37c" style="width:100%;" value="<?php echo $_POST['id37c'] ?>" <?php echo "$vareditar  onChange='validar();'"; ?> /></td>
+							<td style="width:12%;"><input type="text" name="id37c" id="id37c" style="width:100%;" value="<?php echo $_POST['id37c'] ?>" <?php echo "$vareditar $val_cambio"; ?> /></td>
 							<td></td>
 						</tr>
 						<?php
@@ -1095,28 +1102,34 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 						?>
 						<tr>
 							<td class="tamano01" style="width:50%;">.: INTERESES DE MORA:</td>
-							<td style="width:12%;"><input type="text" name="id37" id="id37" style="width:100%;" value="<?php echo $_POST['id37'] ?>" onKeyUp="return tabular(event,this)" onChange="validar();" <?php echo $modinter; ?> /></td>
-							<td><input type="number" name="id37p" id="id37p" min="0" max="100" step="any" value="<?php echo $_POST['id37p'] ?>" onChange="validar();" style="width:1.5cm;" <?php echo $vareditar2; ?> />%</td>
+							<td style="width:12%;"><input type="text" name="id37" id="id37" style="width:100%;" value="<?php echo $_POST['id37'] ?>" onKeyUp="return tabular(event,this)" <?php echo "$modinter $val_cambio"; ?> /></td>
+							<td><input type="number" name="id37p" id="id37p" min="0" max="100" step="any" value="<?php echo $_POST['id37p'] ?>" style="width:1.5cm;" <?php echo "$vareditar2 $val_cambio"; ?> />%</td>
 						</tr>
-						<?php
-						$_POST['id38'] = round($_POST['id35'] - $_POST['id36'] + $_POST['id37'], -3, PHP_ROUND_HALF_UP);
+							<?php
+							if ($_POST['tpcalculo'] == '1') {
+								$_POST['id38'] = round($_POST['id35'] - $_POST['id36'] + $_POST['id37'], -3, PHP_ROUND_HALF_UP);
+							}
 						?>
 						<tr>
 							<td class="tamano01" style="width:50%;">.: TOTAL A PAGAR:</td>
-							<td style="width:12%;"><input type="text" name="id38" id="id38" style="width:100%;" value="<?php echo $_POST['id38'] ?>" onKeyUp="return tabular(event,this)" readonly /></td>
+							<td style="width:12%;"><input type="text" name="id38" id="id38" style="width:100%;" value="<?php echo $_POST['id38'] ?>" onKeyUp="return tabular(event,this)" <?php echo $modinter; ?> /></td>
 							<td></td>
 						</tr>
 						<tr>
 							<td class="tamano01" style="width:50%;">.: LIQUIDE EL VALOR DEL PAGO VOLUNTARIO:</td>
-							<td style="width:12%;"><input type="text" name="id39" id="id39" style="width:100%;" value="<?php echo $_POST['id39'] ?>" onKeyUp="return tabular(event,this)" onChange="validar();" /></td>
+							<td style="width:12%;"><input type="text" name="id39" id="id39" style="width:100%;" value="<?php echo $_POST['id39'] ?>" onKeyUp="return tabular(event,this)" <?php echo $val_cambio; ?> /></td>
 							<td></td>
 						</tr>
 						<?php
-						$_POST['id40'] = $_POST['saldopagar'] = $_POST['id38'] + $_POST['id39'];
+							if ($_POST['tpcalculo'] == '1') {
+								$_POST['id40'] = $_POST['saldopagar'] = $_POST['id38'] + $_POST['id39'];
+							}else{
+								$_POST['saldopagar'] =$_POST['id40'];
+							}
 						?>
 						<tr>
 							<td class="tamano01" style="width:50%;">.: TOTAL A PAGAR CON PAGO VOLUNTARIO :</td>
-							<td style="width:12%;"><input type="text" name="id40" id="id40" style="width:100%;" value="<?php echo $_POST['id40'] ?>" onKeyUp="return tabular(event,this)" readonly /></td>
+							<td style="width:12%;"><input type="text" name="id40" id="id40" style="width:100%;" value="<?php echo $_POST['id40'] ?>" onKeyUp="return tabular(event,this)" <?php echo $modinter; ?> /></td>
 							<td></td>
 						</tr>
 					</table>
@@ -1139,6 +1152,7 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 						$_POST['avisos'] = 0;
 					}
 				}
+
 			}
 			?>
 			<input type="hidden" name="industria" id="industria" value="<?php echo $_POST['industria']; ?>" />
