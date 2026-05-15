@@ -133,12 +133,12 @@ date_default_timezone_set("America/Bogota");
                             a.tasa_por_mil,
                             p.total,
                             i.matricula_inmobiliaria,
-                            cde.codigo AS destino_economico,
+                            cde.codigo AS destino_economico
                         FROM predios AS p
                         INNER JOIN predio_avaluos a ON a.predio_id = p.id
                         INNER JOIN predio_informacions i ON i.predio_id = p.id
                         INNER JOIN predio_propietarios pro ON p.id = pro.predio_id
-                        INNER JOIN codigo_destino_economico cde ON cde.id = i.destino_economico_id
+                        INNER JOIN codigo_destino_economicos cde ON cde.id = i.codigo_destino_economico_id
                         WHERE YEAR(a.vigencia) = ?
                         AND pro.created_at LIKE '%?%'
                         AND i.direccion != ''
