@@ -338,7 +338,7 @@ ini_set('max_execution_time', 3600);
 				$arreglo = mysqli_fetch_row($resultado);
 				$opcion = $arreglo[0];
 				if ($opcion == '1') {
-					$sqlr = "SELECT * FROM tesoordenpago WHERE tesoordenpago.id_orden>-1 $crit1 $crit2 $crit3 AND YEAR(tesoordenpago.fecha) = '$_POST[vigencias]' AND tesoordenpago.estado!='R' ORDER BY tesoordenpago.id_orden DESC";
+					$sqlr = "SELECT * FROM tesoordenpago WHERE tesoordenpago.id_orden>-1 $crit1 $crit2 $crit3 AND YEAR(tesoordenpago.fecha) = '$_POST[vigencias]' AND tesoordenpago.estado!='R' AND tesoordenpago.estado!='N' ORDER BY tesoordenpago.id_orden DESC";
 				} else {
 					$sqlr = "SELECT * FROM tesoegresos WHERE tesoegresos.id_egreso>-1 $crit1 $crit2 $crit3 AND YEAR(tesoegresos.fecha) = '$_POST[vigencias]' AND estado='S' ORDER BY tesoegresos.id_egreso DESC";
 				}
