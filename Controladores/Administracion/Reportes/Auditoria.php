@@ -21,7 +21,7 @@
                 $data['tipo_pagina'] = 3;
                 $data['vue'] = true;
                 $data['js'] = "Administracion/Reportes/auditoria.js";
-                $this->view->getView($this, "Administracion/Reportes/Auditoria", $data, true);
+                $this->view->getView($this, "Administracion/Reportes/auditoria", $data, true);
             } else {
                 header("location: " . URL);
                 die();
@@ -29,12 +29,12 @@
         }
 
         public function pdf(){
-            if($_POST){
+            if(checkPermiso("r","administracion/reportes/auditoria")){
                 $data['titulo_pagina'] = "REPORTE AUDITORIA";
                 $data['modulo'] = "ADMINISTRACION";
                 $data['nombre_archivo'] ="reporte_auditoria_".rand()*1000;
 
-                $this->view->getView($this,"AuditoriaPdf",$data);
+                $this->view->getView($this,"auditoria-pdf",$data);
             }else{
                 header("location: ".URL);
                 die();
@@ -42,11 +42,11 @@
         }
 
         public function excel(){
-            if($_POST){
+            if(checkPermiso("r","administracion/reportes/auditoria")){
                 $data['titulo_pagina'] = "REPORTE AUDITORIA";
                 $data['modulo'] = "ADMINISTRACION";
                 $data['nombre_archivo'] ="reporte_auditoria_".rand()*1000;
-                $this->view->getView($this,"AuditoriaExcel",$data);
+                $this->view->getView($this,"auditoria-excel",$data);
             }else{
                 header("location: ".URL);
                 die();
