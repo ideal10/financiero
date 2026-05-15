@@ -140,7 +140,7 @@ date_default_timezone_set("America/Bogota");
                         INNER JOIN predio_propietarios pro ON p.id = pro.predio_id
                         INNER JOIN codigo_destino_economicos cde ON cde.id = i.codigo_destino_economico_id
                         WHERE YEAR(a.vigencia) = ?
-                        AND pro.created_at LIKE '%?%'
+                        AND pro.created_at LIKE ?
                         AND i.direccion != ''
                         GROUP BY p.codigo_catastro,pro.documento
                         ORDER BY p.id
@@ -152,7 +152,10 @@ date_default_timezone_set("America/Bogota");
 
 						// Crear los rangos de fecha para la vigencia
 
-						$stmt->bind_param('s', $_POST['vigencias'], $_POST['vigencias']);
+						$vigencia = $_POST['vigencias'];
+                        $likeDate = '%' . $_POST['vigencias'] . '%';
+
+                        $stmt->bind_param('ss', $vigencia, $likeDate);
 						$stmt->execute();
 						$result = $stmt->get_result();
 						$request = $result->fetch_all(MYSQLI_ASSOC);
