@@ -142,6 +142,25 @@ const app = ({
             form.submit();
             document.body.removeChild(form);
         },
+        
+        exportPdf:function(){
+            let urlExport =base_url+"/Administracion/Reportes/Auditoria/pdf";
+            const form = document.createElement("form");
+            form.method ="post";
+            form.target="_blank";
+            form.action=urlExport;
+            function addField(name,value){
+                const input = document.createElement("input");
+                input.type="hidden";
+                input.name=name;
+                input.value = value;
+                form.appendChild(input);
+            }
+            addField("data",JSON.stringify(this.arrData));
+            document.body.appendChild(form);
+            form.submit();
+            document.body.removeChild(form);
+        },
      
     },
     computed: {

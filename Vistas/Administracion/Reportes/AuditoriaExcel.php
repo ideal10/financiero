@@ -75,17 +75,17 @@
 
     $objPHPExcel->getActiveSheet()->getStyle("A3:I3")->getFont()->setBold(true);
     $row = 4;
-    foreach ($arrData as $rowdata) {
+    foreach ($arrData as $data) {
         $objPHPExcel->setActiveSheetIndex(0)
-        ->setCellValue ("A$row", $rowdata['nombre'])
-        ->setCellValue ("B$row", $rowdata['nom_opcion'])
-        ->setCellValue ("C$row", $rowdata['nombre_funcion'])
-        ->setCellValue ("D$row", $rowdata['nom_usu'])
-        ->setCellValue ("E$row", $rowdata['nom_rol'])
-        ->setCellValue ("F$row", $rowdata['accion'])
-        ->setCellValue ("G$row", $rowdata['consecutivo'])
-        ->setCellValue ("H$row", $rowdata['fecha'])
-        ->setCellValue ("I$row", $rowdata['ip']);
+        ->setCellValue ("A$row", $data['nombre'])
+        ->setCellValue ("B$row", $data['nom_opcion'])
+        ->setCellValue ("C$row", $data['nombre_funcion'])
+        ->setCellValue ("D$row", $data['nom_usu'])
+        ->setCellValue ("E$row", $data['nom_rol'])
+        ->setCellValue ("F$row", $data['accion'])
+        ->setCellValue ("G$row", $data['consecutivo'])
+        ->setCellValue ("H$row", $data['fecha'])
+        ->setCellValue ("I$row", $data['ip']);
         $objPHPExcel->getActiveSheet()->getStyle("A$row:I$row")->applyFromArray($borders);
         $row++;
     }

@@ -66,7 +66,7 @@
             ON usuarios.id_rol = roles.id_rol
 
             $where
-            ORDER BY auditoria.id DESC
+            ORDER BY auditoria.fecha DESC
             $limit";
 
             $sqlTotal = " SELECT count(*) as total
@@ -111,14 +111,7 @@
             return $arrResponse;
         }
 
-        public function reporteAuditoriaExcel($Filtros){
-           return $this->reporteAuditoria(10000,1,"",$Filtros);
-        }
-
-        public function reporteAuditoriaPDF($Filtros){
-            return $this->reporteAuditoria(10000,1,"",$Filtros);
-        }
-
+    
 
         public function getModulos(){
             $sql= " SELECT id_modulo, nombre

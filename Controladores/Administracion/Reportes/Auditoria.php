@@ -14,7 +14,8 @@
             if(checkPermiso("r","administracion/reportes/auditoria")){
                 $data['botones'] = [
                     "duplicar_ventana" => ["mostrar" => true, "url" => URL . "/administracion/reportes/auditoria"],
-                    "excel" => ["mostrar"=>true,"funcion"=>"exportData('excel')"],
+                    "excel" => ["mostrar"=>true,"funcion"=>"exportData()"],
+                    "pdf" => ["mostrar"=>true,"funcion"=>"exportPdf()"],
                 ];
                 $data['titulo_pagina'] = "Reporte Auditoria";
                 $data['tipo_pagina'] = 3;
@@ -29,11 +30,10 @@
 
         public function pdf(){
             if($_POST){
-                
                 $data['titulo_pagina'] = "REPORTE AUDITORIA";
                 $data['modulo'] = "ADMINISTRACION";
                 $data['nombre_archivo'] ="reporte_auditoria_".rand()*1000;
-                $data['data'] = $this->model->reporteAuditoriaPDF($_POST);
+
                 $this->view->getView($this,"AuditoriaPdf",$data);
             }else{
                 header("location: ".URL);
@@ -97,7 +97,7 @@
         }
 
         public function getModulos(){
-            if(checkPermiso("r","tesoreria/traslados/consignaciones/buscar")){
+            if(checkPermiso("r","administracion/reportes/auditoria")){
                
                 $request = $this->model->getModulos(); 
                 
