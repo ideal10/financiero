@@ -227,6 +227,11 @@ date_default_timezone_set("America/Bogota");
 							$npm = $rowf[0] . "" . $rowf[1] . "" . $request[$i]['codigo_catastro'];
 							//$matriculoInmo = $rowf[0] . "" . $rowf[1] . "" . $rowPredialAnt[0];
 
+                            $destinos_admitidos = ['A','B','C','D','E','F','G','H','I','J','K'];
+
+                            //buscar destino dentro de los admitidos, si no se encuentra asignar el valor 'K'
+                            $destino = in_array($request[$i]['destino_economico'], $destinos_admitidos) ? $request[$i]['destino_economico'] : 'K';
+
                             $porcentaje_participacion = round(100 / $request[$i]['total'], 2);
 
 							echo "
@@ -254,7 +259,7 @@ date_default_timezone_set("America/Bogota");
 								<td>" . $request[$i]['matriculo_inmobiliaria'] . "</td>
 								<td>0</td>
 								<td>$tipre</td>
-								<td>" . $request[$i]['destino_economico'] . "</td>
+								<td>" . $destino . "</td>
 								<td>" . $request[$i]['total'] . "</td>
                                 <td>" . $porcentaje_participacion . "</td>
 							</tr>

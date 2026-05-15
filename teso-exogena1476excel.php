@@ -101,6 +101,11 @@
 
         $porcentaje_participacion = round(100/$request[$i]['total'],2);
 
+        $destinos_admitidos = ['A','B','C','D','E','F','G','H','I','J','K'];
+
+        //buscar destino dentro de los admitidos, si no se encuentra asignar el valor 'K'
+        $destino = in_array($request[$i]['destino_economico'], $destinos_admitidos) ? $request[$i]['destino_economico'] : 'K';
+
 		$filbor="A".$xy.":V".$xy;
 		$objPHPExcel-> getActiveSheet ()
         -> getStyle ($filbor)
@@ -131,7 +136,7 @@
 		->setCellValueExplicit ("Q".$xy, $request[$i]['matricula_inmobiliaria'], PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("R".$xy, "0", PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("S".$xy, $tipre, PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("T".$xy, $request[$i]['destino_economico'], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("T".$xy, $destino, PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("U".$xy, $request[$i]['total'], PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("V".$xy, $porcentaje_participacion, PHPExcel_Cell_DataType :: TYPE_STRING);
 		$xy++;
