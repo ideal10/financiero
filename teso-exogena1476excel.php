@@ -99,7 +99,7 @@
 		$npm = $rowf[0]."".$rowf[1]."".$request[$i]['codigo_catastro'];
 		//$matriculoInmo = $rowf[0]."".$rowf[1]."".$rowPredialAnt[0];
 
-        $porcentaje_participacion = round(1/$request[$i]['total'],0);
+        $porcentaje_participacion = round(100/$request[$i]['total'],2);
 
 		$filbor="A".$xy.":V".$xy;
 		$objPHPExcel-> getActiveSheet ()
