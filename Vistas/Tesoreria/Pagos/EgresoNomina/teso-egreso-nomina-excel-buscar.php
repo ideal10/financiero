@@ -1,9 +1,11 @@
 <?php
+
     $strFileName = $data['nombre_archivo'];
     $strModulo = $data['modulo'];
     $strTitulo = $data['titulo_pagina'];
     $arrData = json_decode($_POST['data'],true);
     $objPHPExcel = new PHPExcel();
+ 
     $objPHPExcel->getActiveSheet()->getStyle('A:H')->applyFromArray(
         array(
             'alignment' => array(
@@ -11,6 +13,7 @@
                 'vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER
             )
         )
+      
     );
     $objPHPExcel->getProperties()
         ->setCreator("IDEAL 10")
