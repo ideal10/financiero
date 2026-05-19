@@ -480,7 +480,7 @@
 
         public static function orderRubro($data){
             $rubro = $data;
-            if($data['bpim'] != ""){
+            if($data['bpim'] != "" && $data['indicador'] != ""){
                 $rubro['subprograma'] = HelperPresupuesto::getSubprograma(substr($data['indicador'],0,4))['partes'];
                 $rubro['indicador_codigo'] = $data['indicador'];
                 $rubro['indicador'] = HelperPresupuesto::getIndicador($data['indicador'])['partes'];
