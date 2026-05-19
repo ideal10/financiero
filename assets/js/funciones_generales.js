@@ -52,8 +52,9 @@ function formatFecha(fecha) {
     * @returns {string} Número formateado o cadena vacía si no hay entrada.
 */
 function formatNumber(number) {
-    if (!number) return "";
+    if (number === null || number === undefined || number === "") return "";
     number = number.toString().replace(/[^0-9.]/g, "");
+    if (number === "") return "";
     const [integerPart, decimalPart] = number.split(".");
     const formattedInteger = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
     return decimalPart !== undefined
