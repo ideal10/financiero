@@ -44,7 +44,7 @@
 			$_POST['cesantiasFondoCesantias'][]=0;
 			$_POST['auxilioCesantias'][]=0;
 			$_POST['pensionesJubilacion'][]=0;
-			$_POST['rentasTrabajoPrension'][]=0;
+			$_POST['rentasTrabajoPrension'][]=$row[2];
 			$_POST['aportesSalud'][]=0;
 			$_POST['aportesPensiones'][]=0;
 			$_POST['aporteVoluntarioRegimenIndividual'][]=0;
@@ -77,7 +77,7 @@
 			$_POST['cesantiasFondoCesantias'][]=0;
 			$_POST['auxilioCesantias'][]=0;
 			$_POST['pensionesJubilacion'][]=0;
-			$_POST['rentasTrabajoPrension'][]=0;
+			$_POST['rentasTrabajoPrension'][]=$row[2];
 			$_POST['aportesSalud'][]=0;
 			$_POST['aportesPensiones'][]=0;
 			$_POST['aporteVoluntarioRegimenIndividual'][]=0;
@@ -110,7 +110,7 @@
 			$_POST['cesantiasFondoCesantias'][]=0;
 			$_POST['auxilioCesantias'][]=0;
 			$_POST['pensionesJubilacion'][]=0;
-			$_POST['rentasTrabajoPrension'][]=0;
+			$_POST['rentasTrabajoPrension'][]=$row[2];
 			$_POST['aportesSalud'][]=0;
 			$_POST['aportesPensiones'][]=0;
 			$_POST['aporteVoluntarioRegimenIndividual'][]=0;
@@ -145,7 +145,7 @@
 			$_POST['cesantiasFondoCesantias'][]=0;
 			$_POST['auxilioCesantias'][]=0;
 			$_POST['pensionesJubilacion'][]=0;
-			$_POST['rentasTrabajoPrension'][]=0;
+			$_POST['rentasTrabajoPrension'][]=$row[2];
 			$_POST['aportesSalud'][]=0;
 			$_POST['aportesPensiones'][]=0;
 			$_POST['aporteVoluntarioRegimenIndividual'][]=0;
@@ -180,7 +180,7 @@
 			$_POST['cesantiasFondoCesantias'][]=0;
 			$_POST['auxilioCesantias'][]=0;
 			$_POST['pensionesJubilacion'][]=0;
-			$_POST['rentasTrabajoPrension'][]=0;
+			$_POST['rentasTrabajoPrension'][]=$row[2];
 			$_POST['aportesSalud'][]=0;
 			$_POST['aportesPensiones'][]=0;
 			$_POST['aporteVoluntarioRegimenIndividual'][]=0;
@@ -213,7 +213,7 @@
 			$_POST['cesantiasFondoCesantias'][]=0;
 			$_POST['auxilioCesantias'][]=0;
 			$_POST['pensionesJubilacion'][]=0;
-			$_POST['rentasTrabajoPrension'][]=0;
+			$_POST['rentasTrabajoPrension'][]=$row[2];
 			$_POST['aportesSalud'][]=0;
 			$_POST['aportesPensiones'][]=0;
 			$_POST['aporteVoluntarioRegimenIndividual'][]=0;
@@ -246,7 +246,7 @@
 			$_POST['cesantiasFondoCesantias'][]=0;
 			$_POST['auxilioCesantias'][]=0;
 			$_POST['pensionesJubilacion'][]=0;
-			$_POST['rentasTrabajoPrension'][]=0;
+			$_POST['rentasTrabajoPrension'][]=$row[2];
 			$_POST['aportesSalud'][]=0;
 			$_POST['aportesPensiones'][]=0;
 			$_POST['aporteVoluntarioRegimenIndividual'][]=0;
@@ -279,7 +279,7 @@
 			$_POST['cesantiasFondoCesantias'][]=0;
 			$_POST['auxilioCesantias'][]=0;
 			$_POST['pensionesJubilacion'][]=0;
-			$_POST['rentasTrabajoPrension'][]=0;
+			$_POST['rentasTrabajoPrension'][]=$row[2];
 			$_POST['aportesSalud'][]=0;
 			$_POST['aportesPensiones'][]=0;
 			$_POST['aporteVoluntarioRegimenIndividual'][]=0;
@@ -312,7 +312,7 @@
 			$_POST['cesantiasFondoCesantias'][]=0;
 			$_POST['auxilioCesantias'][]=0;
 			$_POST['pensionesJubilacion'][]=0;
-			$_POST['rentasTrabajoPrension'][]=0;
+			$_POST['rentasTrabajoPrension'][]=$row[2];
 			$_POST['aportesSalud'][]=0;
 			$_POST['aportesPensiones'][]=0;
 			$_POST['aporteVoluntarioRegimenIndividual'][]=0;
@@ -345,7 +345,7 @@
 			$_POST['cesantiasFondoCesantias'][]=0;
 			$_POST['auxilioCesantias'][]=0;
 			$_POST['pensionesJubilacion'][]=0;
-			$_POST['rentasTrabajoPrension'][]=0;
+			$_POST['rentasTrabajoPrension'][]=$row[2];
 			$_POST['aportesSalud'][]=0;
 			$_POST['aportesPensiones'][]=0;
 			$_POST['aporteVoluntarioRegimenIndividual'][]=0;
@@ -378,7 +378,7 @@
 			$_POST['cesantiasFondoCesantias'][]=0;
 			$_POST['auxilioCesantias'][]=0;
 			$_POST['pensionesJubilacion'][]=0;
-			$_POST['rentasTrabajoPrension'][]=0;
+			$_POST['rentasTrabajoPrension'][]=$row[2];
 			$_POST['aportesSalud'][]=0;
 			$_POST['aportesPensiones'][]=0;
 			$_POST['aporteVoluntarioRegimenIndividual'][]=0;
@@ -411,7 +411,7 @@
 			$_POST['cesantiasFondoCesantias'][]=0;
 			$_POST['auxilioCesantias'][]=0;
 			$_POST['pensionesJubilacion'][]=0;
-			$_POST['rentasTrabajoPrension'][]=0;
+			$_POST['rentasTrabajoPrension'][]=$row[2];
 			$_POST['aportesSalud'][]=0;
 			$_POST['aportesPensiones'][]=0;
 			$_POST['aporteVoluntarioRegimenIndividual'][]=0;
@@ -444,7 +444,7 @@
 			$_POST['cesantiasFondoCesantias'][]=0;
 			$_POST['auxilioCesantias'][]=0;
 			$_POST['pensionesJubilacion'][]=0;
-			$_POST['rentasTrabajoPrension'][]=0;
+			$_POST['rentasTrabajoPrension'][]=$row[2];
 			$_POST['aportesSalud'][]=0;
 			$_POST['aportesPensiones'][]=0;
 			$_POST['aporteVoluntarioRegimenIndividual'][]=0;
@@ -477,7 +477,7 @@
 			$_POST['cesantiasFondoCesantias'][]=0;
 			$_POST['auxilioCesantias'][]=0;
 			$_POST['pensionesJubilacion'][]=0;
-			$_POST['rentasTrabajoPrension'][]=0;
+			$_POST['rentasTrabajoPrension'][]=$row[2];
 			$_POST['aportesSalud'][]=0;
 			$_POST['aportesPensiones'][]=0;
 			$_POST['aporteVoluntarioRegimenIndividual'][]=0;
@@ -510,7 +510,7 @@
 			$_POST['cesantiasFondoCesantias'][]=$row[2];
 			$_POST['auxilioCesantias'][]=0;
 			$_POST['pensionesJubilacion'][]=0;
-			$_POST['rentasTrabajoPrension'][]=0;
+			$_POST['rentasTrabajoPrension'][]=$row[2];
 			$_POST['aportesSalud'][]=0;
 			$_POST['aportesPensiones'][]=0;
 			$_POST['aporteVoluntarioRegimenIndividual'][]=0;
@@ -543,7 +543,7 @@
 			$_POST['cesantiasFondoCesantias'][]=0;
 			$_POST['auxilioCesantias'][]=$row[2];
 			$_POST['pensionesJubilacion'][]=0;
-			$_POST['rentasTrabajoPrension'][]=0;
+			$_POST['rentasTrabajoPrension'][]=$row[2];
 			$_POST['aportesSalud'][]=0;
 			$_POST['aportesPensiones'][]=0;
 			$_POST['aporteVoluntarioRegimenIndividual'][]=0;
@@ -576,7 +576,7 @@
 			$_POST['cesantiasFondoCesantias'][]=0;
 			$_POST['auxilioCesantias'][]=0;
 			$_POST['pensionesJubilacion'][]=$row[2];
-			$_POST['rentasTrabajoPrension'][]=0;
+			$_POST['rentasTrabajoPrension'][]=$row[2];
 			$_POST['aportesSalud'][]=0;
 			$_POST['aportesPensiones'][]=0;
 			$_POST['aporteVoluntarioRegimenIndividual'][]=0;
