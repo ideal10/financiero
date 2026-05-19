@@ -10,21 +10,48 @@
             }
         }
 
-        public function auditoria(){
+        public function index(){
             if(checkPermiso("r","administracion/reportes/auditoria")){
                 $data['botones'] = [
                     "duplicar_ventana" => ["mostrar" => true, "url" => URL . "/administracion/reportes/auditoria"],
+                    "excel" => ["mostrar"=>true,"funcion"=>"exportData()"],
+                    "pdf" => ["mostrar"=>true,"funcion"=>"exportPdf()"],
                 ];
                 $data['titulo_pagina'] = "Reporte Auditoria";
                 $data['tipo_pagina'] = 3;
                 $data['vue'] = true;
                 $data['js'] = "Administracion/Reportes/auditoria.js";
-                $this->view->getView($this, "Administracion/Reportes/Auditoria", $data, true);
+                $this->view->getView($this, "Administracion/Reportes/auditoria-reporte", $data, true);
             } else {
                 header("location: " . URL);
                 die();
             }
         }
+
+        public function pdf(){
+            if(checkPermiso("r","administracion/reportes/auditoria")){
+                $data['titulo_pagina'] = "REPORTE AUDITORIA";
+                $data['modulo'] = "ADMINISTRACION";
+                $data['nombre_archivo'] ="reporte_auditoria_".rand()*1000;
+
+                $this->view->getView($this,"auditoria-pdf",$data);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
+
+        public function excel(){
+            if(checkPermiso("r","administracion/reportes/auditoria")){
+                $data['titulo_pagina'] = "REPORTE AUDITORIA";
+                $data['modulo'] = "ADMINISTRACION";
+                $data['nombre_archivo'] ="reporte_auditoria_".rand()*1000;
+                $this->view->getView($this,"auditoria-excel",$data);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }                              
         
 
 
@@ -70,7 +97,7 @@
         }
 
         public function getModulos(){
-            if(checkPermiso("r","tesoreria/traslados/consignaciones/buscar")){
+            if(checkPermiso("r","administracion/reportes/auditoria")){
                
                 $request = $this->model->getModulos(); 
                 
