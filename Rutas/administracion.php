@@ -39,5 +39,8 @@
     $router->setRoute("administracion/recursos/firmas/buscar/","Administracion/Recursos/Firmas/buscar");
     $router->setRoute("administracion/recursos/firmas/crear/","Administracion/Recursos/Firmas/crear");
     $router->setRoute("administracion/recursos/firmas/ver/","Administracion/Recursos/Firmas/ver");
+
+    //Reportes
+    $router->setRoute("administracion/reportes/auditoria/","Administracion/Reportes/Auditoria/index");
 ?>
 
