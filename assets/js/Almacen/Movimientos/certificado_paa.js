@@ -1,4 +1,4 @@
-import { viewFormatNumber } from "../../utils/generales.js";
+import { viewFormatNumber, formatNumber } from "../../utils/generales.js";
 import Button from "../../Components/button.js";
 import MultiselectOption from "../../../Components/multiselect/multiselect_option.js";
 import Multiselect from "../../../Components/multiselect/multiselect.js";
