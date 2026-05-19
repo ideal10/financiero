@@ -1319,6 +1319,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 									<td class='titulos2' style='text-align:center;'>Producto/Servicio</td>
 									<td class='titulos2' style='width:10%;text-align:center;'>Programatico MGA</td>
 									<td class='titulos2' style='text-align:center;'>BPIM</td>
+									<td class='titulos2' style='text-align:center;'>Meta</td>
 									<td class="titulos2" style='text-align:center;'>Valor</td>
 									<td class="titulos2">
 
@@ -1398,6 +1399,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 											<td style='width:15%;'>" . $_POST['productoServicio'][$x] . " - " . $_POST['nombreProductoServicio'][$x] . "</td>
 											<td style='width:6%;'>" . $_POST['indicador_producto'][$x] . "</td>
 											<td style='width:8%;'>" . $_POST['bpim'][$x] . "</td>
+											<td style='width:8%;'>" . $_POST['dmeta'][$x] . "</td>
 											<td style='text-align:right;width:15%; background-color:#80C4E9; cursor:pointer' ";
 										if ($ch == '1') {
 											echo "onDblClick='llamarventanaegre(this,$x);'";
