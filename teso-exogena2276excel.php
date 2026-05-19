@@ -993,7 +993,7 @@
 	$xy=4;
 	while ($row = mysqli_fetch_row($res))
 	{
-		$_POST['nomina'][]=$row[3];
+		//$_POST['nomina'][]=$row[3];
 		if($row[0] == '101')
 		{
 			$_POST['pagoSalarios'][]=$row[2];
@@ -1975,7 +1975,7 @@
 	while($row=mysqli_fetch_row($resExogena))
   	{
 		$sqlrNomina = "select salud, pension, fondosolid from humnomina_det where id_nom>='$min' and id_nom<=$max and cedulanit='$row[0]'";
-		echo $sqlrNomina."<br>";
+		//echo $sqlrNomina."<br>";
 		$restNomina = mysqli_query($linkbd, $sqlrNomina);
 		$salud = 0;
 		$pension = 0;
