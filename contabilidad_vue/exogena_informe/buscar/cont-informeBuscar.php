@@ -19,10 +19,12 @@
     class Plantilla{
         private $linkbd;
         private $arrData;
+        
         public function __construct() {
             $this->linkbd = conectar_v7();
             $this->linkbd->set_charset("utf8");
         }
+
         public function getData(){
             if(!empty($_SESSION)){
                 $request = $this->selectData();
@@ -30,6 +32,7 @@
             }
             die();
         }
+
         public function getExogena(){
             if(!empty($_SESSION)){
                 if($_POST){
@@ -47,6 +50,7 @@
             }
             die();
         }
+
         public function selectFilas($formato,$fecha,$columnas){
             $arrColumnas = array_values(array_filter($columnas,function($e){return $e['tipo'] == 2;}));
             $arrMovimientosCuenta = $this->selectMovimientosCuenta($fecha,$formato);
@@ -103,6 +107,7 @@
             });
             return $arrFilas;
         }
+
         public function filtrarMovimientosTercero($arrMovimientosCuenta){
             $arrFilas = [];
             //Filtro los movimientos por tercero y los agrego a un nuevo array
@@ -191,6 +196,7 @@
             }
             return $arrFilas;
         }
+
         public function selectMovimientosCuenta($fecha,$formato){
             $sqlConceptos = "SELECT  det.concepto,det.formato,
             det.columna_id,det.cuenta,det.tipo, cab.valor
@@ -292,6 +298,7 @@
 
             return $arrMovimientosCuenta;
         }
+
         public function selectMovimientos($cuenta,$fecha,$valor){
             $sql = "SELECT distinct
             comprobante_det.cuenta,
@@ -323,6 +330,7 @@
             }
             return $movimientos;
         }
+
         public function selectSaldoAnterior($fecha,$cuenta,$cedula){
             //Saldo anterior
             $sqlPeriodoAnterior = "SELECT
@@ -362,12 +370,6 @@
             }
 
             return $arrTerceros;
-        }
-
-        public function selectTercero($tercero){
-            $sql="SELECT * FROM terceros WHERE cedulanit = '$tercero'";
-            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc();
-            return $request;
         }
 
         public function selectColumnas($formato){
