@@ -69,6 +69,11 @@
 
     /* ACTIVOS FIJOS */
 
+    /* CONTABILIDAD */
+
+    //Parametrización de estado de situación finanicera
+    $router->setRoute("parametrizacion/contabilidad/situacion-financiera/", "Parametrizacion/Contabilidad/situacionFinanciera");
+
     /* PRESUPUESTO */
 
     //Dependencias
