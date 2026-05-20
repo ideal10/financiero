@@ -1988,7 +1988,7 @@
 		}
 		$row[19] = $row[19] + $salud;
 		$row[20] = $row[20] + $pension;
-        $sqlrRetDian = "select valorretencion from  hum_retencionesfun where cedulanit='$row[0]' AND vigencia = '$_POST[vigencias]' AND estado != 'N'";
+        $sqlrRetDian = "select valorretencion from  hum_retencionesfun where docfuncionario='$row[0]' AND vigencia = '$_POST[vigencias]' AND estado != 'N'";
 		//echo $sqlrNomina."<br>";
 		$restRetDian = mysqli_query($linkbd, $sqlrRetDian);
 		$retencionDian = 0;
