@@ -18,7 +18,6 @@ const app = {
             this.isLoading = false;
 
             this.arrData = objData;
-            this.resetCheck();
         },
 
         guardar:async function(){
