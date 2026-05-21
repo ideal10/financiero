@@ -384,9 +384,9 @@ ini_set('max_execution_time', 3600);
 								<td ><input type='hidden' name='terceros[]' value='$row2[11]'>$row2[11]</td>
 								<td ><input type='hidden' name='nterceros[]' value='$ntr'>$ntr</td>
 								<td ><input type='hidden' name='fechas[]' value='$row2[3]'>$row2[3]</td>
-								<td ><input type='hidden' name='valoresb[]' value='" . calculavalordevengado123($row2[0], $row2[21]) . "'>" . number_format(calculavalordevengado123($row2[0], $row2[21]), 2) . "</td>
-								<td ><input type='hidden' name='valores[]' value='$row2[6]'>" . number_format($row2[6], 2) . "</td>
-								<td ><input type='hidden' name='valoresiv[]' value='$valretiva'>" . number_format($valretiva, 2) . "</td>
+								<td style='text-align:right'><input type='hidden' name='valoresb[]' value='" . calculavalordevengado123($row2[0], $row2[21]) . "'>" . number_format(calculavalordevengado123($row2[0], $row2[21]), 2) . "</td>
+								<td style='text-align:right'><input type='hidden' name='valores[]' value='$row2[6]'>" . number_format($row2[6], 2) . "</td>
+								<td style='text-align:right'><input type='hidden' name='valoresiv[]' value='$valretiva'>" . number_format($valretiva, 2) . "</td>
 								<td ><input type='hidden' name='conceptos[]' value='EGRESO NOMINA $row2[8]'>" . strtoupper("EGRESO NOMINA " . $row2[8]) . "</td>
 								<td ><input type='hidden' name='estados[]' value='EN'>" . strtoupper($row2[13]) . "</td>
 								</tr>";
