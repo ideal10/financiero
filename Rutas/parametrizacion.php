@@ -71,8 +71,10 @@
 
     /* CONTABILIDAD */
 
-    //Parametrización de estado de situación finanicera
-    $router->setRoute("parametrizacion/contabilidad/situacion-financiera/", "Parametrizacion/Contabilidad/situacionFinanciera");
+    //Parametrización de estados financieros
+    $router->setRoute("parametrizacion/contabilidad/estados-financieros/menu/", "Parametrizacion/Contabilidad/EstadosFinancieros/menu");
+    $router->setRoute("parametrizacion/contabilidad/estados-financieros/situacion-financiera/", "Parametrizacion/Contabilidad/EstadosFinancieros/situacionFinanciera");
+    $router->setRoute("parametrizacion/contabilidad/estados-financieros/resultados/", "Parametrizacion/Contabilidad/EstadosFinancieros/resultados");
 
     /* PRESUPUESTO */
 
