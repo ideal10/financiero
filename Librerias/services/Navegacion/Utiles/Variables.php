@@ -3054,6 +3054,13 @@
                         "estado"=>1,
                         "ruta"=>"cont-parametroscierrecostos",
                     ],
+                    [
+                        "nombre"=>"Parametros estados financieros",
+                        "comando"=>"PCJ",
+                        "orden"=>10,
+                        "estado"=>1,
+                        "ruta"=>"parametrizacion/contabilidad/estados-financieros/menu",
+                    ],
                 ]
             ],
             [
