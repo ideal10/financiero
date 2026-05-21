@@ -106,7 +106,7 @@
                 $detalles=json_decode($_POST['detalles'], true);
                 $errores= validator()->validate([
                     "fecha"=>"required;Fecha",
-                    "conceptoconsignacion"=>"required;Concepto Consignación",
+                    "concepto_consignacion"=>"required;Concepto Consignación",
                     "detalles"=>"required;Tabla Detalles",
                 ],$data)->getErrors();
 
