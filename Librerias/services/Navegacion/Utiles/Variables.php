@@ -228,7 +228,8 @@
                         "comando"=>"CRD",
                         "orden"=>4,
                         "estado"=>1,
-                        "ruta"=>"cont-estadosfinancieros",
+                        //"ruta"=>"cont-estadosfinancieros",
+                        "ruta"=>"contabilidad/reportes/estados-financieros/menu"
                     ],
                     [
                         "nombre"=>"Libros Oficiales",
