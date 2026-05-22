@@ -88,6 +88,12 @@
 
                 $utilidad = $resultados['totales']['deficit_ejercicio_actual'];
 
+                $reporte['totales']['ingresos_operacionales_actual'] = $totalIngresosOperacionalesActual; 
+                $reporte['totales']['costos_venta_actual'] = $totalCostosVentaActual; 
+                $reporte['totales']['gastos_operacionales_actual'] = $totalGastosOperacionalesActual; 
+                $reporte['totales']['ingresos_no_operacionales_actual'] = $totalIngresosNoOperacionalesActual; 
+                $reporte['totales']['gastos_no_operacionales_actual'] = $totalGastosOperacionalesActual; 
+
                 $reporte['patrimonio'][] = ["cuenta"=>32,"nombre"=>"Utilidad del ejercicio","saldo_final"=>$utilidad];
                 $reporte['totales']['patrimonio']+=$utilidad;
                 $reporte['totales']['pasivo_patrimonio'] = $reporte['totales']['patrimonio']+$reporte['totales']['total_pasivo'];
@@ -255,9 +261,9 @@
             $reporte['totales']['ingresos_no_operacionales_actual'] = $totalIngresosNoOperacionalesActual; 
             $reporte['totales']['gastos_no_operacionales_actual'] = $totalGastosOperacionalesActual; 
 
-            $deficitOperacionalActual = $totalIngresosOperacionalesActual-$totalCostosVentaActual-$totalGastosOperacionalesActual;
+            $deficitOperacionalActual = $totalIngresosOperacionalesActual+$totalCostosVentaActual+$totalGastosOperacionalesActual;
 
-            $deficitEjercicioActual = $deficitOperacionalActual+$totalIngresosNoOperacionalesActual-$totalGastosNoOperacionalesActual;
+            $deficitEjercicioActual = $deficitOperacionalActual+$totalIngresosNoOperacionalesActual+$totalGastosNoOperacionalesActual;
 
             $reporte['totales']['deficit_operacional_actual'] = $deficitOperacionalActual;
             $reporte['totales']['deficit_ejercicio_actual'] = $deficitEjercicioActual;
