@@ -39,7 +39,7 @@
                 $data['tipo_pagina'] = "situacion_financiera";
                 $data['vue'] = 1;
                 $data['js'] = "/Contabilidad/Reportes/situacion_financiera.js";
-                $this->view->getView($this,"Contabilidad/reportes/estados-situacion-financiera",$data,true);
+                $this->view->getView($this,"Contabilidad/Reportes/estados-situacion-financiera",$data,true);
             }else{
                 header("location: ".URL);
                 die();
@@ -58,7 +58,7 @@
                 $data['tipo_pagina'] = "resultados";
                 $data['vue'] = 1;
                 $data['js'] = "/Contabilidad/Reportes/situacion_financiera.js";
-                $this->view->getView($this,"Contabilidad/reportes/estados-resultados",$data,true);
+                $this->view->getView($this,"Contabilidad/Reportes/estados-resultados",$data,true);
             }else{
                 header("location: ".URL);
                 die();
