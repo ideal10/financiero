@@ -40,7 +40,7 @@
                 <td>{{data.cuenta}}</td>
                 <td>{{data.nombre}}</td>
                 <td class="text-right">{{$formatNumber($parseDecimal(data.saldo_final))}}</td>
-                <td class="text-right">{{$formatNumber($parseDecimal(arrAnterior.data.ingresos_operacionales[index].saldo_final))}}</td>
+                <td class="text-right">{{$formatNumber($parseDecimal(arrAnterior.data.ingresos_operacionales ? arrAnterior.data.ingresos_operacionales[index].saldo_final : 0))}}</td>
             </tr>
             <tr class="bg-gray">
                 <td></td>
@@ -52,7 +52,7 @@
                 <td>{{data.cuenta}}</td>
                 <td>{{data.nombre}}</td>
                 <td class="text-right">{{$formatNumber($parseDecimal(data.saldo_final))}}</td>
-                <td class="text-right">{{$formatNumber($parseDecimal(arrAnterior.data.costos_venta[index].saldo_final))}}</td>
+                <td class="text-right">{{$formatNumber($parseDecimal(arrAnterior.data.costos_venta ? arrAnterior.data.costos_venta[index].saldo_final : 0))}}</td>
             </tr>
             <tr class="bg-gray">
                 <td></td>
@@ -64,7 +64,7 @@
                 <td>{{data.cuenta}}</td>
                 <td>{{data.nombre}}</td>
                 <td class="text-right">{{$formatNumber($parseDecimal(data.saldo_final))}}</td>
-                <td class="text-right">{{$formatNumber($parseDecimal(arrAnterior.data.gastos_operacionales[index].saldo_final))}}</td>
+                <td class="text-right">{{$formatNumber($parseDecimal(arrAnterior.data.gastos_operacionales ? arrAnterior.data.gastos_operacionales[index].saldo_final : 0))}}</td>
             </tr>
             <tr class="bg-gray">
                 <td></td>
@@ -83,7 +83,7 @@
                 <td>{{data.cuenta}}</td>
                 <td>{{data.nombre}}</td>
                 <td class="text-right">{{$formatNumber($parseDecimal(data.saldo_final))}}</td>
-                <td class="text-right">{{$formatNumber($parseDecimal(arrAnterior.data.gastos_operacionales[index].saldo_final))}}</td>
+                <td class="text-right">{{$formatNumber($parseDecimal(arrAnterior.data.gastos_operacionales ? arrAnterior.data.gastos_operacionales[index].saldo_final : 0))}}</td>
             </tr>
 
             <tr class="bg-gray">
@@ -96,7 +96,7 @@
                 <td>{{data.cuenta}}</td>
                 <td>{{data.nombre}}</td>
                 <td class="text-right">{{$formatNumber($parseDecimal(data.saldo_final))}}</td>
-                <td class="text-right">{{$formatNumber($parseDecimal(arrAnterior.data.gastos_no_operacionales[index].saldo_final))}}</td>
+                <td class="text-right">{{$formatNumber($parseDecimal(arrAnterior.data.gastos_no_operacionales ? arrAnterior.data.gastos_no_operacionales[index].saldo_final : 0))}}</td>
             </tr>
 
             <tr class="bg-gray">

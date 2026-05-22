@@ -8,7 +8,6 @@ export function viewFormatNumber(valor) {
 }
 
 export function parseDecimal(valor,decimales = 2){
-    console.log(valor);
     if(valor != 0 && !isNaN(valor)){
         return valor.toFixed(decimales)
     }else{
