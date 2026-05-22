@@ -78,9 +78,22 @@
         
                 if(!empty($data)){
                     try {
+                        $strFechaInicialActual = strClean($data['fecha_inicial']);
+                        $strFechaFinalActual = strClean($data['fecha_final']);
+                        $arrFechaInicial = explode("-",$strFechaInicialActual);
+                        $arrFechaFinal = explode("-",$strFechaFinalActual);
+
+                        $strFechaInicialAnterior = ($arrFechaInicial[0]-1)."-".$arrFechaInicial[1]."-".$arrFechaInicial[2];
+                        $strFechaFinalAnterior = ($arrFechaFinal[0]-1)."-".$arrFechaFinal[1]."-".$arrFechaFinal[2];
     
-                        $request = $this->model->selectDatos($data);
-                        $arrResponse = ["status"=>true,"data"=>$request];
+                        $actual = $this->model->selectDatos($data);
+
+                        $data['fecha_inicial'] = $strFechaInicialAnterior;
+                        $data['fecha_final'] = $strFechaFinalAnterior;
+
+                        $anterior = $this->model->selectDatos($data);
+
+                        $arrResponse = ["status"=>true,"actual"=>$actual,"anterior"=>$anterior];
     
                     } catch (Exception $e) {
                         $arrResponse = ["status"=>false,"msg"=>"Ha ocurrido un error, intente de nuevo.","error"=>$e->getMessage()];

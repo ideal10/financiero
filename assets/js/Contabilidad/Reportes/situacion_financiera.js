@@ -1,4 +1,4 @@
-import { formatNumber,cleanFormatNumber,openWindow } from "../../utils/generales.js";
+import { formatNumber,cleanFormatNumber,parseDecimal } from "../../utils/generales.js";
 
 const app = {
     data() {
@@ -7,7 +7,8 @@ const app = {
             tipoReporte:"",
             intCentroCosto:"",
             arrCentros:[],
-            arrData:[],
+            arrActual:[],
+            arrAnterior:[],
             strFechaInicial:new Date(new Date().getFullYear(), 0, 1).toISOString().split("T")[0],
             strFechaFinal:new Date().toISOString().split("T")[0],
         }
@@ -39,8 +40,8 @@ const app = {
             const objData = await response.json();  
             this.isLoading = false;    
             
-            this.arrData = objData.data;
-            
+            this.arrActual = objData.actual;
+            this.arrAnterior = objData.anterior;
         },
     },
 }
@@ -48,4 +49,5 @@ const app = {
 const App = Vue.createApp(app);
 App.config.globalProperties.$formatNumber = formatNumber;
 App.config.globalProperties.$cleanFormatNumber = cleanFormatNumber;
+App.config.globalProperties.$parseDecimal = parseDecimal;
 App.mount("#myapp");

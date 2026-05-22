@@ -9,6 +9,9 @@
             $vigencia = explode("-",$data['fecha_final'])[0];
             $fechaInicial  = "$vigencia-01-01";
             $fechaFinal    = strClean($data['fecha_final']);
+            $strFechaFinalAnterior = date("Y-m-d",strtotime($fechaInicial)-(24 * 60 * 60));
+            $strCriterio = $this->selectCriterios();
+
             $centroCosto = $data['centro'] != "" ? "AND det.centrocosto ='".strClean($data['centro'])."'" : "";
             $tipoReporte = strClean($data['tipo_reporte']);
             $nivel = "";
@@ -16,9 +19,7 @@
             $filtroReporte="";
             if($tipoReporte=="situacion_financiera"){
                 $nivel = 6;
-                $filtroReporte = "(det.cuenta LIKE '1%' 
-                OR det.cuenta LIKE '2%' 
-                OR det.cuenta LIKE '3%')";
+                $filtroReporte = "(det.cuenta LIKE '1%' OR det.cuenta LIKE '2%' OR det.cuenta LIKE '31%')";
             }else if($tipoReporte =="resultados"){
                 $nivel = 4;
                 $filtroReporte = "(det.cuenta LIKE '4%' 
@@ -27,219 +28,239 @@
             }
             
 
-            $sql = "SELECT det.cuenta,
-            SUM(CASE WHEN cab.fecha < '$fechaInicial' THEN det.valdebito - det.valcredito ELSE 0 END) AS saldo_anterior,
-            SUM(CASE WHEN cab.fecha BETWEEN '$fechaInicial' AND '$fechaFinal' THEN det.valdebito ELSE 0 END) AS debitos,
-            SUM(CASE WHEN cab.fecha BETWEEN '$fechaInicial' AND '$fechaFinal' THEN det.valcredito ELSE 0 END) AS creditos
+            $sqlMovimientos ="SELECT
+            det.cuenta,
+            sum(det.valdebito) as debitos,
+            sum(det.valcredito) as creditos
             FROM comprobante_det det
-            INNER JOIN comprobante_cab cab ON cab.numerotipo = det.numerotipo AND cab.tipo_comp = det.tipo_comp
-            WHERE cab.estado = 1 AND det.tipo_comp NOT IN(7,100,102,101,103,19,104)
-            AND $filtroReporte
-            $centroCosto
+            RIGHT JOIN comprobante_cab cab ON cab.tipo_comp = det.tipo_comp
+            AND det.numerotipo = cab.numerotipo
+            WHERE cab.estado = 1
+            AND (det.valdebito > 0 OR det.valcredito > 0)
+            AND cab.fecha BETWEEN '$fechaInicial' AND '$fechaFinal'
+            AND det.tipo_comp NOT IN(7,100,102,101,103,19,104)
+            AND $filtroReporte $centroCosto
             GROUP BY det.cuenta";
 
-            $request = $this->select_all($sql);
-            $request = $this->setReporte($request,$tipoReporte,$nivel);
-            return ["data"=>$request,"vigencia_actual"=>$vigencia,"vigencia_anterior"=>$vigencia-1];
+
+            $sqlSaldoInicial="SELECT
+            det.cuenta,
+            COALESCE((sum(det.valdebito)- sum(det.valcredito)),0) as saldo
+            FROM comprobante_det det
+            RIGHT JOIN comprobante_cab cab ON cab.tipo_comp = det.tipo_comp
+            AND det.numerotipo = cab.numerotipo
+            WHERE cab.estado = 1
+            AND (det.valdebito > 0 OR det.valcredito > 0) AND det.tipo_comp = 102
+            AND det.tipo_comp <> 19
+            AND $filtroReporte $centroCosto $strCriterio 
+            GROUP BY det.cuenta";
+
+
+            $sqlAnterior="SELECT 
+            det.cuenta,
+            COALESCE((sum(det.valdebito)- sum(det.valcredito)),0) as saldo
+            FROM comprobante_det det
+            RIGHT JOIN comprobante_cab cab ON cab.tipo_comp = det.tipo_comp
+            AND det.numerotipo = cab.numerotipo
+            WHERE cab.estado = 1
+            AND (det.valdebito > 0 OR det.valcredito > 0)
+            AND det.tipo_comp NOT IN(100,101,103,104,102,7,19)
+            AND cab.fecha BETWEEN '2018-01-01' AND '$strFechaFinalAnterior'
+            AND $filtroReporte $centroCosto $strCriterio
+            GROUP BY det.cuenta";
+
+            $movimientos = $this->select_all($sqlMovimientos);
+            $movimientosInicial = $this->select_all($sqlSaldoInicial);
+            $movimientosAnterior = $this->select_all($sqlAnterior);
+            
+            
+            $cuentasInicial = [];
+            $cuentasAnterior = [];
+
+            foreach ($movimientosInicial as $mov) { $cuentasInicial[$mov['cuenta']] = $mov['saldo']; }
+            foreach ($movimientosAnterior as $mov) { $cuentasAnterior[$mov['cuenta']] = $mov['saldo']; }
+
+            $reporte = $this->setReporte($movimientos,$tipoReporte,$nivel,$cuentasInicial,$cuentasAnterior);
+
+            if($tipoReporte =="situacion_financiera"){
+                $data['tipo_reporte'] = "resultados";
+                $resultados = $this->selectDatos($data)['data'];
+
+                $utilidad = $resultados['totales']['deficit_ejercicio_actual'];
+
+                $reporte['patrimonio'][] = ["cuenta"=>32,"nombre"=>"Utilidad del ejercicio","saldo_final"=>$utilidad];
+                $reporte['totales']['patrimonio']+=$utilidad;
+                $reporte['totales']['pasivo_patrimonio'] = $reporte['totales']['patrimonio']+$reporte['totales']['total_pasivo'];
+            }
+
+            return ["data"=>$reporte,"vigencia_actual"=>$vigencia,"vigencia_anterior"=>$vigencia-1];
         }
 
-        private function setReporte($data,$tipoReporte,$nivel){
+        private function buildCuentasMovimiento($data,$cuentasInicial,$cuentasAnterior){
+            $rows = [];
+            foreach ($data as $d) {
+                $rows[$d['cuenta']] = [
+                    'cuenta' => $d['cuenta'],
+                    'debitos' => (float)$d['debitos'],
+                    'creditos' => (float)$d['creditos'],
+                ];
+            }
+            foreach ($cuentasInicial as $cuenta => $saldo) {
+                if (!isset($rows[$cuenta])) {
+                    $rows[$cuenta] = ['cuenta' => $cuenta, 'debitos' => 0, 'creditos' => 0];
+                }
+            }
+            foreach ($cuentasAnterior as $cuenta => $saldo) {
+                if (!isset($rows[$cuenta])) {
+                    $rows[$cuenta] = ['cuenta' => $cuenta, 'debitos' => 0, 'creditos' => 0];
+                }
+            }
+            return array_values($rows);
+        }
+
+        private function resolveParametroCuenta($cuenta,$cuentas,$nivel){
+            $longitudes = array_unique([$nivel, 4, 2]);
+            rsort($longitudes);
+            foreach ($longitudes as $len) {
+                if ($len > strlen($cuenta)) {
+                    continue;
+                }
+                $codigo = substr($cuenta, 0, $len);
+                if (isset($cuentas[$codigo])) {
+                    return $cuentas[$codigo];
+                }
+            }
+            return null;
+        }
+
+        private function sumarSaldoEnGrupo(&$reporte,$seccion,$grupo,$d){
+            if (!isset($reporte[$seccion])) {
+                $reporte[$seccion] = [];
+            }
+            if (isset($reporte[$seccion][$grupo])) {
+                $reporte[$seccion][$grupo]['saldo_anterior'] += $d['saldo_anterior'];
+                $reporte[$seccion][$grupo]['saldo_inicial'] += $d['saldo_inicial'];
+                $reporte[$seccion][$grupo]['debitos'] += $d['debitos'];
+                $reporte[$seccion][$grupo]['creditos'] += $d['creditos'];
+                $reporte[$seccion][$grupo]['saldo_final'] += $d['saldo_final'];
+            } else {
+                $reporte[$seccion][$grupo] = $d;
+            }
+        }
+
+        private function setReporte($data,$tipoReporte,$nivel,$cuentasInicial,$cuentasAnterior){
+
             $cuentas = $this->selectCuentas($tipoReporte);
             $nombresGrupo = $this->selectNombreCuentasGrupo();
-            
+            $data = $this->buildCuentasMovimiento($data,$cuentasInicial,$cuentasAnterior);
+
             $reporte = [];
-            $totalCorrienteAnterior = 0;
             $totalCorrienteActual = 0;
-
-            $totalNoCorrienteAnterior = 0;
             $totalNoCorrienteActual = 0;
-
             $totalPasivoCorrienteAnterior = 0;
-            $totalPasivoCorrienteActual = 0;
-
             $totalPasivoNoCorrienteAnterior = 0;
-            $totalPasivoNoCorrienteActual = 0;
-
             $totalIngresosOperacionalesActual = 0;
-            $totalIngresosOperacionalesAnterior = 0;
-
             $totalCostosVentaActual = 0;
-            $totalCostosVentaAnterior = 0;
-
             $totalGastosOperacionalesActual = 0;
-            $totalGastosOperacionalesAnterior = 0;
-
             $totalIngresosNoOperacionalesActual = 0;
-            $totalIngresosNoOperacionalesAnterior = 0;
-
             $totalGastosNoOperacionalesActual = 0;
-            $totalGastosNoOperacionalesAnterior = 0;
+            $totalPatrimonio = 0;
 
-            foreach ($data as &$d) {
-
-                $codigo = substr($d['cuenta'],0,$nivel);
+            foreach ($data as $d) {
                 $clase = substr($d['cuenta'],0,1);
                 $grupo = substr($d['cuenta'],0,2);
 
-                $d['saldo_anterior'] = round($d['saldo_anterior']);
-                $d['saldo_final'] = round($d['saldo_anterior']+$d['debitos']-$d['creditos']);
+                $saldoInicial = $cuentasInicial[$d['cuenta']] ?? 0;
+                $saldoAnterior = $cuentasAnterior[$d['cuenta']] ?? 0;
+                $debitos = $d['debitos'];
+                $creditos = $d['creditos'];
+                $saldoFinal = ($saldoInicial + $saldoAnterior + $debitos) - $creditos;
 
-                if($cuentas[$codigo]){
-                    $parametro = $cuentas[$codigo];
+                $d['saldo_anterior'] = $saldoAnterior;
+                $d['saldo_inicial'] = $saldoInicial;
+                $d['debitos'] = $debitos;
+                $d['creditos'] = $creditos;
+                $d['saldo_final'] = $saldoFinal;
+
+                $parametro = $this->resolveParametroCuenta($d['cuenta'],$cuentas,$nivel);
+                
+                if($grupo == 31){
+                    
                     $d['cuenta'] = $grupo;
-                    $d['nombre'] = $nombresGrupo[$grupo];
+                    $d['nombre'] = $nombresGrupo[$grupo] ?? '';
 
-                    if($parametro['corriente'] && $clase == 1){
-                        $totalCorrienteAnterior += $d['saldo_anterior'];
-                        $totalCorrienteActual += $d['saldo_final'];
+                    $totalPatrimonio += $d['saldo_final'];
+                    $this->sumarSaldoEnGrupo($reporte,'patrimonio',$grupo,$d);
 
-                        if(isset($reporte['activo_corriente'][$grupo])){
-                            $reporte['activo_corriente'][$grupo]['saldo_anterior']+=$d['saldo_anterior'];
-                            $reporte['activo_corriente'][$grupo]['saldo_final']+=$d['saldo_final'];
-                        }else{
-                            $reporte['activo_corriente'][$grupo] = $d;
-                        }
-
-                    }else if($parametro['no_corriente'] && $clase == 1){
-                        $totalNoCorrienteAnterior += $d['saldo_anterior'];
-                        $totalNoCorrienteActual += $d['saldo_final'];
-
-                        if(isset($reporte['activo_no_corriente'][$grupo])){
-                            $reporte['activo_no_corriente'][$grupo]['saldo_anterior']+=$d['saldo_anterior'];
-                            $reporte['activo_no_corriente'][$grupo]['saldo_final']+=$d['saldo_final'];
-                        }else{
-                            $reporte['activo_no_corriente'][$grupo] = $d;
-                        }
-
-                    }else if($parametro['corriente'] && $clase == 2){
-                        $totalPasivoCorrienteAnterior += $d['saldo_anterior'];
-                        $totalPasivoCorrienteActual += $d['saldo_final'];
-
-
-                        if(isset($reporte['pasivo_corriente'][$grupo])){
-                            $reporte['pasivo_corriente'][$grupo]['saldo_anterior']+=$d['saldo_anterior'];
-                            $reporte['pasivo_corriente'][$grupo]['saldo_final']+=$d['saldo_final'];
-                        }else{
-                            $reporte['pasivo_corriente'][$grupo] = $d;
-                        }
-
-                    }else if($parametro['no_corriente'] && $clase == 2){
-                        $totalPasivoNoCorrienteAnterior += $d['saldo_anterior'];
-                        $totalPasivoNoCorrienteActual += $d['saldo_final'];
-
-                        if(isset($reporte['pasivo_no_corriente'][$grupo])){
-                            $reporte['pasivo_no_corriente'][$grupo]['saldo_anterior']+=$d['saldo_anterior'];
-                            $reporte['pasivo_no_corriente'][$grupo]['saldo_final']+=$d['saldo_final'];
-                        }else{
-                            $reporte['pasivo_no_corriente'][$grupo] = $d;
-                        }
-
-                    }else if($parametro['ingresos_operacionales']){
-                        $totalIngresosOperacionalesAnterior += $d['saldo_anterior'];
-                        $totalIngresosOperacionalesActual += $d['saldo_final'];
-
-                        if(isset($reporte['ingresos_operacionales'][$grupo])){
-                            $reporte['ingresos_operacionales'][$grupo]['saldo_anterior']+=$d['saldo_anterior'];
-                            $reporte['ingresos_operacionales'][$grupo]['saldo_final']+=$d['saldo_final'];
-                        }else{
-                            $reporte['ingresos_operacionales'][$grupo] = $d;
-                        }
-
-                    }else if($parametro['ingresos_no_operacionales']){
-
-                        $totalIngresosNoOperacionalesAnterior += $d['saldo_anterior'];
-                        $totalIngresosNoOperacionalesActual += $d['saldo_final'];
-
-                        if(isset($reporte['ingresos_no_operacionales'][$grupo])){
-                            $reporte['ingresos_no_operacionales'][$grupo]['saldo_anterior']+=$d['saldo_anterior'];
-                            $reporte['ingresos_no_operacionales'][$grupo]['saldo_final']+=$d['saldo_final'];
-                        }else{
-                            $reporte['ingresos_no_operacionales'][$grupo] = $d;
-                        }
-
-                    }else if($parametro['gastos_operacionales']){
-                        $totalGastosOperacionalesAnterior += $d['saldo_anterior'];
-                        $totalGastosOperacionalesActual += $d['saldo_final'];
-
-                        if(isset($reporte['gastos_operacionales'][$grupo])){
-                            $reporte['gastos_operacionales'][$grupo]['saldo_anterior']+=$d['saldo_anterior'];
-                            $reporte['gastos_operacionales'][$grupo]['saldo_final']+=$d['saldo_final'];
-                        }else{
-                            $reporte['gastos_operacionales'][$grupo] = $d;
-                        }
-
-                    }else if($parametro['gastos_no_operacionales']){
-                        $totalGastosNoOperacionalesAnterior += $d['saldo_anterior'];
-                        $totalGastosNoOperacionalesActual += $d['saldo_final'];
-
-                        if(isset($reporte['gastos_no_operacionales'][$grupo])){
-                            $reporte['gastos_no_operacionales'][$grupo]['saldo_anterior']+=$d['saldo_anterior'];
-                            $reporte['gastos_no_operacionales'][$grupo]['saldo_final']+=$d['saldo_final'];
-                        }else{
-                            $reporte['gastos_no_operacionales'][$grupo] = $d;
-                        }
-
-                    }else if($parametro['costos_venta']){
-
-                        $totalCostosVentaAnterior += $d['saldo_anterior'];
-                        $totalCostosVentaActual += $d['saldo_final'];
-
-                        if(isset($reporte['costos_venta'][$grupo])){
-                            $reporte['costos_venta'][$grupo]['saldo_anterior']+=$d['saldo_anterior'];
-                            $reporte['costos_venta'][$grupo]['saldo_final']+=$d['saldo_final'];
-                        }else{
-                            $reporte['costos_venta'][$grupo] = $d;
-                        }
-
-                    }
+                }else if ($parametro === null) {
+                    continue;
                 }
 
-                if($clase == 3){
-                    if(isset($reporte['patrimonio'][$grupo])){
-                        $reporte['patrimonio'][$grupo]['saldo_anterior']+=$d['saldo_anterior'];
-                        $reporte['patrimonio'][$grupo]['saldo_final']+=$d['saldo_final'];
-                    }else{
-                        $reporte['patrimonio'][$grupo] = $d;
-                    }
+                $d['cuenta'] = $grupo;
+                $d['nombre'] = $nombresGrupo[$grupo] ?? '';
+
+                if($parametro['corriente'] && $clase == 1){
+                    $totalCorrienteActual += $d['saldo_final'];
+                    $this->sumarSaldoEnGrupo($reporte,'activo_corriente',$grupo,$d);
+
+                }else if($parametro['no_corriente'] && $clase == 1){
+                    $totalNoCorrienteActual += $d['saldo_final'];
+                    $this->sumarSaldoEnGrupo($reporte,'activo_no_corriente',$grupo,$d);
+
+                }else if($parametro['corriente'] && $clase == 2){
+
+                    $totalPasivoCorrienteActual += $d['saldo_final'];
+                    $this->sumarSaldoEnGrupo($reporte,'pasivo_corriente',$grupo,$d);
+
+                }else if($parametro['no_corriente'] && $clase == 2){
+                    $totalPasivoNoCorrienteActual += $d['saldo_final'];
+                    $this->sumarSaldoEnGrupo($reporte,'pasivo_no_corriente',$grupo,$d);
+
+                }else if($parametro['ingresos_operacionales']){
+                    $totalIngresosOperacionalesActual += $d['saldo_final'];
+                    $this->sumarSaldoEnGrupo($reporte,'ingresos_operacionales',$grupo,$d);
+
+                }else if($parametro['ingresos_no_operacionales']){
+                    $totalIngresosNoOperacionalesActual += $d['saldo_final'];
+                    $this->sumarSaldoEnGrupo($reporte,'ingresos_no_operacionales',$grupo,$d);
+
+                }else if($parametro['gastos_operacionales']){
+                    $totalGastosOperacionalesActual += $d['saldo_final'];
+                    $this->sumarSaldoEnGrupo($reporte,'gastos_operacionales',$grupo,$d);
+
+                }else if($parametro['gastos_no_operacionales']){
+                    $totalGastosNoOperacionalesActual += $d['saldo_final'];
+                    $this->sumarSaldoEnGrupo($reporte,'gastos_no_operacionales',$grupo,$d);
+
+                }else if($parametro['costos_venta']){
+                    $totalCostosVentaActual += $d['saldo_final'];
+                    $this->sumarSaldoEnGrupo($reporte,'costos_venta',$grupo,$d);
                 }
             }
 
-            $reporte['totales']['activo_corriente_actual'] = round($totalCorrienteActual); 
-            $reporte['totales']['activo_corriente_anterior'] = round($totalCorrienteAnterior); 
-            $reporte['totales']['activo_no_corriente_actual'] = round($totalNoCorrienteActual); 
-            $reporte['totales']['activo_no_corriente_anterior'] = round($totalNoCorrienteAnterior); 
 
-            $reporte['totales']['pasivo_corriente_actual'] = round($totalPasivoCorrienteActual); 
-            $reporte['totales']['pasivo_corriente_anterior'] = round($totalPasivoCorrienteAnterior); 
-            $reporte['totales']['pasivo_no_corriente_actual'] = round($totalPasivoNoCorrienteActual); 
-            $reporte['totales']['pasivo_no_corriente_anterior'] = round($totalPasivoNoCorrienteAnterior); 
+            $reporte['totales']['activo_corriente_actual'] = $totalCorrienteActual; 
+            $reporte['totales']['activo_no_corriente_actual'] = $totalNoCorrienteActual; 
+            $reporte['totales']['pasivo_corriente_actual'] = $totalPasivoCorrienteActual; 
+            $reporte['totales']['pasivo_no_corriente_actual'] = $totalPasivoNoCorrienteActual; 
 
-            $reporte['totales']['ingresos_operacionales_actual'] = round($totalIngresosOperacionalesActual); 
-            $reporte['totales']['ingresos_operacionales_anterior'] = round($totalIngresosOperacionalesAnterior); 
+            $reporte['totales']['total_activo'] = $totalCorrienteActual+$totalNoCorrienteActual;
+            $reporte['totales']['total_pasivo'] = $totalPasivoCorrienteActual+$totalPasivoNoCorrienteActual;
+            $reporte['totales']['patrimonio'] = $totalPatrimonio;
+            $reporte['totales']['pasivo_patrimonio'] = $totalPatrimonio+$reporte['totales']['total_pasivo'];
 
-            $reporte['totales']['costos_venta_actual'] = round($totalCostosVentaActual); 
-            $reporte['totales']['costos_venta_anterior'] = round($totalCostosVentaAnterior); 
-
-            $reporte['totales']['gastos_operacionales_actual'] = round($totalGastosOperacionalesActual); 
-            $reporte['totales']['gastos_operacionales_anterior'] = round($totalGastosOperacionalesAnterior); 
-
-            $reporte['totales']['ingresos_no_operacionales_actual'] = round($totalIngresosNoOperacionalesActual); 
-            $reporte['totales']['ingresos_no_operacionales_anterior'] = round($totalIngresosNoOperacionalesAnterior); 
-
-            $reporte['totales']['gastos_no_operacionales_actual'] = round($totalGastosOperacionalesActual); 
-            $reporte['totales']['gastos_no_operacionales_anterior'] = round($totalGastosOperacionalesAnterior); 
+            $reporte['totales']['ingresos_operacionales_actual'] = $totalIngresosOperacionalesActual; 
+            $reporte['totales']['costos_venta_actual'] = $totalCostosVentaActual; 
+            $reporte['totales']['gastos_operacionales_actual'] = $totalGastosOperacionalesActual; 
+            $reporte['totales']['ingresos_no_operacionales_actual'] = $totalIngresosNoOperacionalesActual; 
+            $reporte['totales']['gastos_no_operacionales_actual'] = $totalGastosOperacionalesActual; 
 
             $deficitOperacionalActual = $totalIngresosOperacionalesActual-$totalCostosVentaActual-$totalGastosOperacionalesActual;
-            $deficitOperacionalAnterior = $totalIngresosOperacionalesAnterior-$totalCostosVentaAnterior-$totalGastosOperacionalesAnterior;
 
             $deficitEjercicioActual = $deficitOperacionalActual+$totalIngresosNoOperacionalesActual-$totalGastosNoOperacionalesActual;
-            $deficitEjercicioAnterior = $deficitOperacionalAnterior+$totalIngresosNoOperacionalesAnterior-$totalGastosNoOperacionalesAnterior;
 
-            $reporte['totales']['deficit_operacional_actual'] = round($deficitOperacionalActual);
-            $reporte['totales']['deficit_operacional_anterior'] = round($deficitOperacionalAnterior);
-
-            $reporte['totales']['deficit_ejercicio_actual'] = round($deficitEjercicioActual);
-            $reporte['totales']['deficit_ejercicio_anterior'] = round($deficitEjercicioAnterior);
+            $reporte['totales']['deficit_operacional_actual'] = $deficitOperacionalActual;
+            $reporte['totales']['deficit_ejercicio_actual'] = $deficitEjercicioActual;
 
             return $reporte;
         }
@@ -271,6 +292,22 @@
             foreach ($request as $req) { $cuentas[$req['cuenta']] = $req;}
 
             return $cuentas;
+        }
+
+        private function selectCriterios(){
+            $arrCriterio = [];
+            $sql = "SELECT id_cc FROM centrocosto WHERE entidad='N'";
+            $request = $this->select_all($sql);
+
+            foreach ($request as $r) {
+                array_push($arrCriterio,$r['id_cc']);
+            }
+
+            $strCriterio = implode(",",$arrCriterio);
+
+            $strCriterio = $strCriterio != "" ? "AND det.centrocosto NOT IN ($strCriterio)" : "";
+
+            return $strCriterio;
         }
 
     }

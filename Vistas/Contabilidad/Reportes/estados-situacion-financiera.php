@@ -21,39 +21,45 @@
     </div>
 </div>
 
-<div class="table-responsive overflow-auto" style="height:70vh" v-if="arrData.data">
+<div class="table-responsive overflow-auto" style="height:70vh" v-if="arrActual.data">
     <div class="d-flex">
         <table class="table fw-normal">
             <tbody>
                 <tr class="text-center bg-blue-light fw-bold">
                     <td class="text-left">Código</td>
                     <td class="text-left">Activos</td>
-                    <td class="text-center">{{arrData.vigencia_actual}}</td>
-                    <td class="text-center">{{arrData.vigencia_anterior}}</td>
+                    <td class="text-center">{{arrActual.vigencia_actual}}</td>
+                    <td class="text-center">{{arrActual.vigencia_anterior}}</td>
                 </tr>
                 <tr class="bg-gray">
                     <td></td>
                     <td class="fw-bold">Corriente</td>
-                    <td class="text-right fw-bold">{{$formatNumber(arrData.data.totales.activo_corriente_actual)}}</td>
-                    <td class="text-right fw-bold">{{$formatNumber(arrData.data.totales.activo_corriente_anterior)}}</td>
+                    <td class="text-right fw-bold">{{$formatNumber($parseDecimal(arrActual.data.totales.activo_corriente_actual))}}</td>
+                    <td class="text-right fw-bold">{{$formatNumber($parseDecimal(arrAnterior.data.totales.activo_corriente_actual))}}</td>
                 </tr>
-                <tr v-for="(data,index) in arrData.data.activo_corriente" :key="index" class="bg-white">
+                <tr v-for="(data,index) in arrActual.data.activo_corriente" :key="index" class="bg-white">
                     <td>{{data.cuenta}}</td>
                     <td>{{data.nombre}}</td>
-                    <td class="text-right">{{$formatNumber(data.saldo_anterior)}}</td>
-                    <td class="text-right">{{$formatNumber(data.saldo_final)}}</td>
+                    <td class="text-right">{{$formatNumber($parseDecimal(data.saldo_final))}}</td>
+                    <td class="text-right">{{$formatNumber($parseDecimal(arrAnterior.data.activo_corriente[index].saldo_final))}}</td>
                 </tr>
                 <tr class="bg-gray">
                     <td></td>
                     <td class="fw-bold">No Corriente</td>
-                    <td class="text-right fw-bold">{{$formatNumber(arrData.data.totales.activo_no_corriente_actual)}}</td>
-                    <td class="text-right fw-bold">{{$formatNumber(arrData.data.totales.activo_no_corriente_anterior)}}</td>
+                    <td class="text-right fw-bold">{{$formatNumber($parseDecimal(arrActual.data.totales.activo_no_corriente_actual))}}</td>
+                    <td class="text-right fw-bold">{{$formatNumber($parseDecimal(arrAnterior.data.totales.activo_no_corriente_actual))}}</td>
                 </tr>
-                <tr v-for="(data,index) in arrData.data.activo_no_corriente" :key="index" class="bg-white">
+                <tr v-for="(data,index) in arrActual.data.activo_no_corriente" :key="index" class="bg-white">
                     <td>{{data.cuenta}}</td>
                     <td>{{data.nombre}}</td>
-                    <td class="text-right">{{$formatNumber(data.saldo_anterior)}}</td>
-                    <td class="text-right">{{$formatNumber(data.saldo_final)}}</td>
+                    <td class="text-right">{{$formatNumber($parseDecimal(data.saldo_final))}}</td>
+                    <td class="text-right">{{$formatNumber($parseDecimal(arrAnterior.data.activo_no_corriente[index].saldo_final))}}</td>
+                </tr>
+                <tr class="bg-gray">
+                    <td></td>
+                    <td class="fw-bold">Total activo</td>
+                    <td class="text-right fw-bold">{{$formatNumber($parseDecimal(arrActual.data.totales.total_activo))}}</td>
+                    <td class="text-right fw-bold">{{$formatNumber($parseDecimal(arrAnterior.data.totales.total_activo))}}</td>
                 </tr>
             </tbody>
         </table>
@@ -62,32 +68,56 @@
                 <tr class="text-center bg-blue-light fw-bold">
                     <td class="text-left">Código</td>
                     <td class="text-left">Pasivos</td>
-                    <td class="text-center">{{arrData.vigencia_actual}}</td>
-                    <td class="text-center">{{arrData.vigencia_anterior}}</td>
+                    <td class="text-center">{{arrActual.vigencia_actual}}</td>
+                    <td class="text-center">{{arrActual.vigencia_anterior}}</td>
                 </tr>
                 <tr class="bg-gray">
                     <td></td>
                     <td class="fw-bold">Corriente</td>
-                    <td class="text-right fw-bold">{{$formatNumber(arrData.data.totales.pasivo_corriente_actual)}}</td>
-                    <td class="text-right fw-bold">{{$formatNumber(arrData.data.totales.pasivo_corriente_anterior)}}</td>
+                    <td class="text-right fw-bold">{{$formatNumber($parseDecimal(arrActual.data.totales.pasivo_corriente_actual))}}</td>
+                    <td class="text-right fw-bold">{{$formatNumber($parseDecimal(arrAnterior.data.totales.pasivo_corriente_actual))}}</td>
                 </tr>
-                <tr v-for="(data,index) in arrData.data.pasivo_corriente" :key="index" class="bg-white">
+                <tr v-for="(data,index) in arrActual.data.pasivo_corriente" :key="index" class="bg-white">
                     <td>{{data.cuenta}}</td>
                     <td>{{data.nombre}}</td>
-                    <td class="text-right">{{$formatNumber(data.saldo_anterior)}}</td>
-                    <td class="text-right">{{$formatNumber(data.saldo_final)}}</td>
+                    <td class="text-right">{{$formatNumber($parseDecimal(data.saldo_final))}}</td>
+                    <td class="text-right">{{$formatNumber($parseDecimal(arrAnterior.data.pasivo_corriente[index].saldo_final))}}</td>
+                </tr>
+                <tr class="bg-gray" v-if="arrActual.data.pasivo_no_corriente">
+                    <td ></td>
+                    <td class="fw-bold">No Corriente</td>
+                    <td class="text-right fw-bold">{{$formatNumber($parseDecimal(arrActual.data.totales.pasivo_no_corriente_actual))}}</td>
+                    <td class="text-right fw-bold">{{$formatNumber($parseDecimal(arrAnterior.data.totales.pasivo_no_corriente_actual))}}</td>
+                </tr>
+                <tr  v-if="arrActual.data.pasivo_no_corriente" v-for="(data,index) in arrActual.data.pasivo_no_corriente" :key="index" class="bg-white">
+                    <td>{{data.cuenta}}</td>
+                    <td>{{data.nombre}}</td>
+                    <td class="text-right">{{$formatNumber($parseDecimal(data.saldo_final))}}</td>
+                    <td class="text-right">{{$formatNumber($parseDecimal(arrAnterior.data.pasivo_no_corriente[index].saldo_final))}}</td>
                 </tr>
                 <tr class="bg-gray">
                     <td></td>
-                    <td class="fw-bold">No Corriente</td>
-                    <td class="text-right fw-bold">{{$formatNumber(arrData.data.totales.pasivo_no_corriente_actual)}}</td>
-                    <td class="text-right fw-bold">{{$formatNumber(arrData.data.totales.pasivo_no_corriente_anterior)}}</td>
+                    <td class="fw-bold">Total pasivo</td>
+                    <td class="text-right fw-bold">{{$formatNumber($parseDecimal(arrActual.data.totales.total_pasivo))}}</td>
+                    <td class="text-right fw-bold">{{$formatNumber($parseDecimal(arrAnterior.data.totales.total_pasivo))}}</td>
                 </tr>
-                <tr v-for="(data,index) in arrData.data.pasivo_no_corriente" :key="index" class="bg-white">
+                <tr class="bg-gray">
+                    <td></td>
+                    <td class="fw-bold">Patrimonio</td>
+                    <td class="text-right fw-bold">{{$formatNumber($parseDecimal(arrActual.data.totales.patrimonio))}}</td>
+                    <td class="text-right fw-bold">{{$formatNumber($parseDecimal(arrAnterior.data.totales.patrimonio))}}</td>
+                </tr>
+                <tr v-for="(data,index) in arrActual.data.patrimonio" :key="index" class="bg-white">
                     <td>{{data.cuenta}}</td>
                     <td>{{data.nombre}}</td>
-                    <td class="text-right">{{$formatNumber(data.saldo_anterior)}}</td>
-                    <td class="text-right">{{$formatNumber(data.saldo_final)}}</td>
+                    <td class="text-right">{{$formatNumber($parseDecimal(data.saldo_final))}}</td>
+                    <td class="text-right">{{$formatNumber($parseDecimal(arrAnterior.data.patrimonio[index].saldo_final))}}</td>
+                </tr>
+                <tr class="bg-gray">
+                    <td></td>
+                    <td class="fw-bold">Total pasivo y patrimonio</td>
+                    <td class="text-right fw-bold">{{$formatNumber($parseDecimal(arrActual.data.totales.pasivo_patrimonio))}}</td>
+                    <td class="text-right fw-bold">{{$formatNumber($parseDecimal(arrAnterior.data.totales.pasivo_patrimonio))}}</td>
                 </tr>
             </tbody>
         </table>
