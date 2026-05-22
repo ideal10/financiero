@@ -1975,7 +1975,7 @@
 	while($row=mysqli_fetch_row($resExogena))
   	{
 		$sqlrNomina = "select salud, pension, fondosolid from humnomina_det where id_nom>='$min' and id_nom<=$max and cedulanit='$row[0]' AND estado = 'P'";
-		echo $sqlrNomina."<br>";
+		//echo $sqlrNomina."<br>";
 		$restNomina = mysqli_query($linkbd, $sqlrNomina);
 		$salud = 0;
 		$pension = 0;
