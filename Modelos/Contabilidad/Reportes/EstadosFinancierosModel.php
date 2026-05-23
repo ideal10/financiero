@@ -38,10 +38,9 @@
             WHERE cab.estado = 1
             AND (det.valdebito > 0 OR det.valcredito > 0)
             AND cab.fecha BETWEEN '$fechaInicial' AND '$fechaFinal'
-            AND det.tipo_comp NOT IN(7,100,102,101,103,19,104)
+            AND det.tipo_comp NOT IN(7,100,102,101,103,19,104,13)
             AND $filtroReporte $centroCosto
             GROUP BY det.cuenta";
-
 
             $sqlSaldoInicial="SELECT
             det.cuenta,
@@ -69,6 +68,7 @@
             AND $filtroReporte $centroCosto $strCriterio
             GROUP BY det.cuenta";
 
+
             $movimientos = $this->select_all($sqlMovimientos);
             $movimientosInicial = $this->select_all($sqlSaldoInicial);
             $movimientosAnterior = $this->select_all($sqlAnterior);
@@ -84,22 +84,26 @@
 
             if($tipoReporte =="situacion_financiera"){
                 $data['tipo_reporte'] = "resultados";
-                $resultados = $this->selectDatos($data)['data'];
+                $resultados = $this->selectDatos($data);
 
                 $utilidad = $resultados['totales']['deficit_ejercicio_actual'];
 
-                $reporte['totales']['ingresos_operacionales_actual'] = $totalIngresosOperacionalesActual; 
+                /* $reporte['totales']['ingresos_operacionales_actual'] = $totalIngresosOperacionalesActual; 
                 $reporte['totales']['costos_venta_actual'] = $totalCostosVentaActual; 
                 $reporte['totales']['gastos_operacionales_actual'] = $totalGastosOperacionalesActual; 
                 $reporte['totales']['ingresos_no_operacionales_actual'] = $totalIngresosNoOperacionalesActual; 
-                $reporte['totales']['gastos_no_operacionales_actual'] = $totalGastosOperacionalesActual; 
+                $reporte['totales']['gastos_no_operacionales_actual'] = $totalGastosOperacionalesActual;  */
 
                 $reporte['patrimonio'][] = ["cuenta"=>32,"nombre"=>"Utilidad del ejercicio","saldo_final"=>$utilidad];
                 $reporte['totales']['patrimonio']+=$utilidad;
-                $reporte['totales']['pasivo_patrimonio'] = $reporte['totales']['patrimonio']+$reporte['totales']['total_pasivo'];
+                $reporte['totales']['patrimonio_formato']=formatNum($reporte['totales']['patrimonio']);
+
+                $totalPasivoPatrimonio = $reporte['totales']['patrimonio']+$reporte['totales']['total_pasivo'];
+                $reporte['totales']['pasivo_patrimonio'] = $totalPasivoPatrimonio;
+                $reporte['totales']['pasivo_patrimonio_formato'] = formatNum($totalPasivoPatrimonio);
             }
 
-            return ["data"=>$reporte,"vigencia_actual"=>$vigencia,"vigencia_anterior"=>$vigencia-1];
+            return $reporte;
         }
 
         private function buildCuentasMovimiento($data,$cuentasInicial,$cuentasAnterior){
@@ -250,8 +254,16 @@
             $reporte['totales']['pasivo_corriente_actual'] = $totalPasivoCorrienteActual; 
             $reporte['totales']['pasivo_no_corriente_actual'] = $totalPasivoNoCorrienteActual; 
 
+            $reporte['totales']['activo_corriente_actual_formato'] = formatNum($totalCorrienteActual); 
+            $reporte['totales']['activo_no_corriente_actual_formato'] = formatNum($totalNoCorrienteActual); 
+            $reporte['totales']['pasivo_corriente_actual_formato'] = formatNum($totalPasivoCorrienteActual); 
+            $reporte['totales']['pasivo_no_corriente_actual_formato'] = formatNum($totalPasivoNoCorrienteActual); 
+
             $reporte['totales']['total_activo'] = $totalCorrienteActual+$totalNoCorrienteActual;
             $reporte['totales']['total_pasivo'] = $totalPasivoCorrienteActual+$totalPasivoNoCorrienteActual;
+            $reporte['totales']['total_activo_formato'] = formatNum($totalCorrienteActual+$totalNoCorrienteActual);
+            $reporte['totales']['total_pasivo_formato'] = formatNum($totalPasivoCorrienteActual+$totalPasivoNoCorrienteActual);
+
             $reporte['totales']['patrimonio'] = $totalPatrimonio;
             $reporte['totales']['pasivo_patrimonio'] = $totalPatrimonio+$reporte['totales']['total_pasivo'];
 
@@ -261,12 +273,20 @@
             $reporte['totales']['ingresos_no_operacionales_actual'] = $totalIngresosNoOperacionalesActual; 
             $reporte['totales']['gastos_no_operacionales_actual'] = $totalGastosOperacionalesActual; 
 
+            $reporte['totales']['ingresos_operacionales_actual_formato'] = formatNum($totalIngresosOperacionalesActual); 
+            $reporte['totales']['costos_venta_actual_formato'] = formatNum($totalCostosVentaActual); 
+            $reporte['totales']['gastos_operacionales_actual_formato'] = formatNum($totalGastosOperacionalesActual); 
+            $reporte['totales']['ingresos_no_operacionales_actual_formato'] = formatNum($totalIngresosNoOperacionalesActual); 
+            $reporte['totales']['gastos_no_operacionales_actual_formato'] = formatNum($totalGastosOperacionalesActual); 
+            
             $deficitOperacionalActual = $totalIngresosOperacionalesActual+$totalCostosVentaActual+$totalGastosOperacionalesActual;
-
             $deficitEjercicioActual = $deficitOperacionalActual+$totalIngresosNoOperacionalesActual+$totalGastosNoOperacionalesActual;
 
             $reporte['totales']['deficit_operacional_actual'] = $deficitOperacionalActual;
             $reporte['totales']['deficit_ejercicio_actual'] = $deficitEjercicioActual;
+
+            $reporte['totales']['deficit_operacional_actual_formato'] = formatNum($deficitOperacionalActual);
+            $reporte['totales']['deficit_ejercicio_actual_formato'] = formatNum($deficitEjercicioActual);
 
             return $reporte;
         }

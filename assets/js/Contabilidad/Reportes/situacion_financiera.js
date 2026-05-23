@@ -7,8 +7,10 @@ const app = {
             tipoReporte:"",
             intCentroCosto:"",
             arrCentros:[],
-            arrActual:[],
-            arrAnterior:[],
+            totales:[],
+            vigenciaActual:"",
+            vigenciaAnterior:"",
+            combinado:[],
             strFechaInicial:new Date(new Date().getFullYear(), 0, 1).toISOString().split("T")[0],
             strFechaFinal:new Date().toISOString().split("T")[0],
         }
@@ -40,8 +42,10 @@ const app = {
             const objData = await response.json();  
             this.isLoading = false;    
             
-            this.arrActual = objData.actual;
-            this.arrAnterior = objData.anterior;
+            this.combinado = objData.combinado;
+            this.totales = objData.totales;
+            this.vigenciaActual = objData.vigencia_actual;
+            this.vigenciaAnterior = objData.vigencia_anterior;
         },
     },
 }

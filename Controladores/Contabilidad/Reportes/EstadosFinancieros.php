@@ -92,8 +92,18 @@
                         $data['fecha_final'] = $strFechaFinalAnterior;
 
                         $anterior = $this->model->selectDatos($data);
+                        $combinado = $this->combinarDatos($actual,$anterior);
 
-                        $arrResponse = ["status"=>true,"actual"=>$actual,"anterior"=>$anterior];
+                        $arrResponse = [
+                            "status"=>true,
+                            "combinado"=>$combinado,
+                            "totales"=>[
+                                "actual"=>$actual['totales'],
+                                "anterior"=>$anterior['totales']
+                            ],
+                            "vigencia_actual"=>$arrFechaInicial[0],
+                            "vigencia_anterior"=>$arrFechaInicial[0]-1
+                        ];
     
                     } catch (Exception $e) {
                         $arrResponse = ["status"=>false,"msg"=>"Ha ocurrido un error, intente de nuevo.","error"=>$e->getMessage()];
@@ -105,6 +115,66 @@
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
         }
-        
+
+        private function combinarDatos($actual,$anterior){
+            $datos = [];
+            $secciones = [
+                "activo_corriente",
+                "activo_no_corriente",
+                "pasivo_corriente",
+                "pasivo_no_corriente",
+                "ingresos_operacionales",
+                "ingresos_no_operacionales",
+                "gastos_operacionales",
+                "gastos_no_operacionales",
+                "costos_venta",
+                "patrimonio"
+            ];
+
+            foreach ($secciones as $seccion) {
+                $arrActual = $this->asignarIndices($actual[$seccion],$seccion);
+                $arrAnterior = $this->asignarIndices($anterior[$seccion],$seccion);
+
+                foreach ($arrActual as $d) { $datos[$d['cuenta']] = $d;}
+
+                foreach ($arrAnterior as $d) {
+                    if(!isset($datos[$d['cuenta']])){
+                        $d['saldo_anterior'] = $d['saldo_final'];
+                        $datos[$d['cuenta']] = $d;
+                    }else{
+                        $datos[$d['cuenta']]['saldo_anterior'] = $d['saldo_final'];
+                    }
+                }
+            }
+
+            $datos = $this->normalizarDatos($datos,$secciones);
+            
+            return $datos;
+        }
+
+        private function asignarIndices($data,$seccion){
+            $datos = [];
+            foreach ($data as $d) { 
+
+                $d['seccion'] = $seccion;
+                $datos[$d['cuenta']] = $d; 
+            }
+            return $datos;
+        }
+
+        private function normalizarDatos($data,$secciones){
+            $datos = [];
+            foreach ($secciones as $seccion) {
+                foreach ($data as $d) {
+                    if($seccion == $d['seccion']){
+                        $d['saldo_anterior_formato'] = formatNum($d['saldo_anterior']);
+                        $d['saldo_final_formato'] = formatNum($d['saldo_final']);
+                        $datos[$seccion][] = $d;
+                    }
+                }
+            }
+
+            return $datos;
+        }
     }
 ?>

@@ -1286,6 +1286,7 @@ if (!checkPermisoLegacy("w", "cont-balancepruebanicsp")) {
 					$busqueda
 					GROUP BY SUBSTR(comprobante_det.cuenta,1,$tam)
 					ORDER BY comprobante_det.cuenta";
+                    echo $sqlr3;exit;
 
                     if ($_POST['consolidado'] != '1' && $_POST['externo'] != '1') {
                         $linkmulti = conectar_Multi($baseCentral, $usuarioBase);
