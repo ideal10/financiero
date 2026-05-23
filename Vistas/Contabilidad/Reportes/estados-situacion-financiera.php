@@ -61,6 +61,18 @@
                     <td class="text-right fw-bold">{{totales.actual.total_activo_formato}}</td>
                     <td class="text-right fw-bold">{{totales.anterior.total_activo_formato}}</td>
                 </tr>
+                <tr class="bg-gray">
+                    <td></td>
+                    <td class="fw-bold">Cuentas de orden deudoras</td>
+                    <td class="text-right fw-bold">{{totales.actual.total_deudoras_formato}}</td>
+                    <td class="text-right fw-bold">{{totales.anterior.total_deudoras_formato}}</td>
+                </tr>
+                <tr v-for="(data,index) in combinado.deudoras" :key="index" class="bg-white">
+                    <td>{{data.cuenta}}</td>
+                    <td>{{data.nombre}}</td>
+                    <td class="text-right">{{data.saldo_final_formato}}</td>
+                    <td class="text-right">{{data.saldo_anterior_formato}}</td>
+                </tr>
             </tbody>
         </table>
         <table class="table fw-normal">
@@ -83,13 +95,13 @@
                     <td class="text-right">{{data.saldo_final_formato}}</td>
                     <td class="text-right">{{data.saldo_anterior_formato}}</td>
                 </tr>
-                <tr class="bg-gray" v-if="combinado.pasivo_no_corriente">
+                <tr class="bg-gray">
                     <td ></td>
                     <td class="fw-bold">No Corriente</td>
-                    <td class="text-right">{{data.saldo_final_formato}}</td>
-                    <td class="text-right">{{data.saldo_anterior_formato}}</td>
+                    <td class="text-right">{{totales.actual.pasivo_no_corriente_actual_formato}}</td>
+                    <td class="text-right">{{totales.anterior.pasivo_no_corriente_actual_formato}}</td>
                 </tr>
-                <tr  v-if="combinado.pasivo_no_corriente" v-for="(data,index) in combinado.pasivo_no_corriente" :key="index" class="bg-white">
+                <tr  v-for="(data,index) in combinado.pasivo_no_corriente" :key="index" class="bg-white">
                     <td>{{data.cuenta}}</td>
                     <td>{{data.nombre}}</td>
                     <td class="text-right">{{data.saldo_final_formato}}</td>
@@ -118,6 +130,18 @@
                     <td class="fw-bold">Total pasivo y patrimonio</td>
                     <td class="text-right fw-bold">{{totales.actual.pasivo_patrimonio_formato}}</td>
                     <td class="text-right fw-bold">{{totales.anterior.pasivo_patrimonio_formato}}</td>
+                </tr>
+                <tr class="bg-gray">
+                    <td></td>
+                    <td class="fw-bold">Cuentas de orden acreedoras</td>
+                    <td class="text-right fw-bold">{{totales.actual.total_acreedoras_formato}}</td>
+                    <td class="text-right fw-bold">{{totales.anterior.total_acreedoras_formato}}</td>
+                </tr>
+                <tr v-for="(data,index) in combinado.acreedoras" :key="index" class="bg-white">
+                    <td>{{data.cuenta}}</td>
+                    <td>{{data.nombre}}</td>
+                    <td class="text-right">{{data.saldo_final_formato}}</td>
+                    <td class="text-right">{{data.saldo_anterior_formato}}</td>
                 </tr>
             </tbody>
         </table>

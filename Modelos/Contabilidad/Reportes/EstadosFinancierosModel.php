@@ -19,7 +19,8 @@
             $filtroReporte="";
             if($tipoReporte=="situacion_financiera"){
                 $nivel = 6;
-                $filtroReporte = "(det.cuenta LIKE '1%' OR det.cuenta LIKE '2%' OR det.cuenta LIKE '31%')";
+                $filtroReporte = "(det.cuenta LIKE '1%' OR det.cuenta LIKE '2%' OR det.cuenta LIKE '31%'
+                OR det.cuenta LIKE '8%' OR det.cuenta LIKE '9%')";
             }else if($tipoReporte =="resultados"){
                 $nivel = 4;
                 $filtroReporte = "(det.cuenta LIKE '4%' 
@@ -87,12 +88,6 @@
                 $resultados = $this->selectDatos($data);
 
                 $utilidad = $resultados['totales']['deficit_ejercicio_actual'];
-
-                /* $reporte['totales']['ingresos_operacionales_actual'] = $totalIngresosOperacionalesActual; 
-                $reporte['totales']['costos_venta_actual'] = $totalCostosVentaActual; 
-                $reporte['totales']['gastos_operacionales_actual'] = $totalGastosOperacionalesActual; 
-                $reporte['totales']['ingresos_no_operacionales_actual'] = $totalIngresosNoOperacionalesActual; 
-                $reporte['totales']['gastos_no_operacionales_actual'] = $totalGastosOperacionalesActual;  */
 
                 $reporte['patrimonio'][] = ["cuenta"=>32,"nombre"=>"Utilidad del ejercicio","saldo_final"=>$utilidad];
                 $reporte['totales']['patrimonio']+=$utilidad;
@@ -167,14 +162,14 @@
             $reporte = [];
             $totalCorrienteActual = 0;
             $totalNoCorrienteActual = 0;
-            $totalPasivoCorrienteAnterior = 0;
-            $totalPasivoNoCorrienteAnterior = 0;
             $totalIngresosOperacionalesActual = 0;
             $totalCostosVentaActual = 0;
             $totalGastosOperacionalesActual = 0;
             $totalIngresosNoOperacionalesActual = 0;
             $totalGastosNoOperacionalesActual = 0;
             $totalPatrimonio = 0;
+            $totalDeudoras = 0;
+            $totalAcreedoras = 0;
 
             foreach ($data as $d) {
                 $clase = substr($d['cuenta'],0,1);
@@ -193,21 +188,26 @@
                 $d['saldo_final'] = $saldoFinal;
 
                 $parametro = $this->resolveParametroCuenta($d['cuenta'],$cuentas,$nivel);
+
+                $d['cuenta'] = $grupo;
+                $d['nombre'] = $nombresGrupo[$grupo] ?? '';
                 
                 if($grupo == 31){
                     
-                    $d['cuenta'] = $grupo;
-                    $d['nombre'] = $nombresGrupo[$grupo] ?? '';
-
                     $totalPatrimonio += $d['saldo_final'];
                     $this->sumarSaldoEnGrupo($reporte,'patrimonio',$grupo,$d);
 
+                }else if($clase == 8){
+                    $totalDeudoras += $d['saldo_final'];
+                    $this->sumarSaldoEnGrupo($reporte,'deudoras',$grupo,$d);
+
+                }else if($clase == 9){
+                    $totalAcreedoras += $d['saldo_final'];
+                    $this->sumarSaldoEnGrupo($reporte,'acreedoras',$grupo,$d);
                 }else if ($parametro === null) {
                     continue;
                 }
 
-                $d['cuenta'] = $grupo;
-                $d['nombre'] = $nombresGrupo[$grupo] ?? '';
 
                 if($parametro['corriente'] && $clase == 1){
                     $totalCorrienteActual += $d['saldo_final'];
@@ -263,6 +263,11 @@
             $reporte['totales']['total_pasivo'] = $totalPasivoCorrienteActual+$totalPasivoNoCorrienteActual;
             $reporte['totales']['total_activo_formato'] = formatNum($totalCorrienteActual+$totalNoCorrienteActual);
             $reporte['totales']['total_pasivo_formato'] = formatNum($totalPasivoCorrienteActual+$totalPasivoNoCorrienteActual);
+
+            $reporte['totales']['total_acreedoras'] = $totalAcreedoras;
+            $reporte['totales']['total_deudoras'] = $totalDeudoras;
+            $reporte['totales']['total_acreedoras_formato'] = formatNum($totalAcreedoras);
+            $reporte['totales']['total_deudoras_formato'] = formatNum($totalDeudoras);
 
             $reporte['totales']['patrimonio'] = $totalPatrimonio;
             $reporte['totales']['pasivo_patrimonio'] = $totalPatrimonio+$reporte['totales']['total_pasivo'];

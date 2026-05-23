@@ -47,6 +47,31 @@ const app = {
             this.vigenciaActual = objData.vigencia_actual;
             this.vigenciaAnterior = objData.vigencia_anterior;
         },
+
+        pdf:function(){
+            const form = document.createElement("form");
+            form.method ="post";
+            form.target="_blank";
+            form.action=base_url+"/Contabilidad/Reportes/EstadosFinancieros/pdf";
+
+            function addField(name,value){
+                const input = document.createElement("input");
+                input.type="hidden";
+                input.name=name;
+                input.value = value;
+                form.appendChild(input);
+            }
+
+            addField("totales",JSON.stringify(this.totales));
+            addField("combinado",JSON.stringify(this.combinado));
+            addField("vigencia_actual",this.vigenciaActual);
+            addField("vigencia_anterior",this.vigenciaAnterior);
+            addField("tipo_reporte",this.tipoReporte);
+
+            document.body.appendChild(form);
+            form.submit();
+            document.body.removeChild(form);
+        },
     },
 }
 

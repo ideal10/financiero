@@ -32,6 +32,7 @@
 
                 $data['botones'] = [
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/contabilidad/reportes/estados-financieros/situacion-financiera"],
+                    "pdf" => ["mostrar"=>true,"funcion"=>"pdf()"],
                     "atras" => ["mostrar"=>true,"url"=>URL."/contabilidad/reportes/estados-financieros/menu"],
                 ];
 
@@ -51,6 +52,7 @@
 
                 $data['botones'] = [
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/contabilidad/reportes/estados-financieros/resultados"],
+                    "pdf" => ["mostrar"=>true,"funcion"=>"pdf()"],
                     "atras" => ["mostrar"=>true,"url"=>URL."/contabilidad/reportes/estados-financieros/menu"],
                 ];
 
@@ -59,6 +61,27 @@
                 $data['vue'] = 1;
                 $data['js'] = "/Contabilidad/Reportes/situacion_financiera.js";
                 $this->view->getView($this,"Contabilidad/Reportes/estados-resultados",$data,true);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
+
+        public function pdf(){
+            if(checkPermiso("r","contabilidad/reportes/estados-financieros/menu")){
+                $tipoReporte = $_POST['tipo_reporte'];
+                $tituloReporte = strtoupper(implode(" ",explode("_",$tipoReporte)));
+                
+                $data['titulo_pagina'] = $tituloReporte;
+                $data['nombre_archivo'] ="estados_financieros_".$tipoReporte;
+                $data['modulo'] = "CONTABILIDAD";
+
+                if($tipoReporte == "situacion_financiera"){
+                    $this->view->getView($this,"estados-situacion-financiera-pdf",$data);
+                }else if($tipoReporte =="resultados") {
+                    $this->view->getView($this,"estados-resultados-pdf",$data);
+                }
+                
             }else{
                 header("location: ".URL);
                 die();
@@ -117,6 +140,7 @@
         }
 
         private function combinarDatos($actual,$anterior){
+            $defecto = $this->cuentasDefecto();
             $datos = [];
             $secciones = [
                 "activo_corriente",
@@ -128,21 +152,34 @@
                 "gastos_operacionales",
                 "gastos_no_operacionales",
                 "costos_venta",
-                "patrimonio"
+                "patrimonio",
+                "deudoras",
+                "acreedoras"
             ];
 
             foreach ($secciones as $seccion) {
+                $arrDefecto = $this->asignarIndices($defecto[$seccion],$seccion);
                 $arrActual = $this->asignarIndices($actual[$seccion],$seccion);
                 $arrAnterior = $this->asignarIndices($anterior[$seccion],$seccion);
 
-                foreach ($arrActual as $d) { $datos[$d['cuenta']] = $d;}
+                foreach ($arrDefecto as $d) { $datos[$d['llave']] = $d;}
+
+                foreach ($arrActual as $d) {
+
+                    if(!isset($datos[$d['llave']])){
+                        $d['saldo_final'] = $d['saldo_final'];
+                        $datos[$d['llave']] = $d;
+                    }else{
+                        $datos[$d['llave']]['saldo_final'] = $d['saldo_final'];
+                    }
+                }
 
                 foreach ($arrAnterior as $d) {
-                    if(!isset($datos[$d['cuenta']])){
+                    if(!isset($datos[$d['llave']])){
                         $d['saldo_anterior'] = $d['saldo_final'];
-                        $datos[$d['cuenta']] = $d;
+                        $datos[$d['llave']] = $d;
                     }else{
-                        $datos[$d['cuenta']]['saldo_anterior'] = $d['saldo_final'];
+                        $datos[$d['llave']]['saldo_anterior'] = $d['saldo_final'];
                     }
                 }
             }
@@ -152,12 +189,352 @@
             return $datos;
         }
 
+        private function cuentasDefecto(){
+            $cuentas = [
+                "activo_corriente"=>[
+                    [
+                        "cuenta"=>11,
+                        "nombre"=>"Efectivo",
+                        "saldo_anterior"=>0,
+                        "saldo_final"=>0,
+                    ],
+                    [
+                        "cuenta"=>12,
+                        "nombre"=>"Inversiones",
+                        "saldo_anterior"=>0,
+                        "saldo_final"=>0,
+                    ],
+                    [
+                        "cuenta"=>13,
+                        "nombre"=>"Rentas por cobrar",
+                        "saldo_anterior"=>0,
+                        "saldo_final"=>0,
+                    ],
+                    [
+                        "cuenta"=>14,
+                        "nombre"=>"Deudores",
+                        "saldo_anterior"=>0,
+                        "saldo_final"=>0,
+                    ],
+                    [
+                        "cuenta"=>15,
+                        "nombre"=>"Inventario",
+                        "saldo_anterior"=>0,
+                        "saldo_final"=>0,
+                    ],
+                    [
+                        "cuenta"=>19,
+                        "nombre"=>"Otros activos",
+                        "saldo_anterior"=>0,
+                        "saldo_final"=>0,
+                    ]
+                ],
+                "activo_no_corriente"=>[
+                    [
+                        "cuenta"=>12,
+                        "nombre"=>"Inversiones",
+                        "saldo_anterior"=>0,
+                        "saldo_final"=>0,
+                    ],
+                    [
+                        "cuenta"=>13,
+                        "nombre"=>"Rentas por cobrar",
+                        "saldo_anterior"=>0,
+                        "saldo_final"=>0,
+                    ],
+                    [
+                        "cuenta"=>14,
+                        "nombre"=>"Deudores",
+                        "saldo_anterior"=>0,
+                        "saldo_final"=>0,
+                    ],
+                    [
+                        "cuenta"=>16,
+                        "nombre"=>"Propiedades, planta y equipo",
+                        "saldo_anterior"=>0,
+                        "saldo_final"=>0,
+                    ],
+                    [
+                        "cuenta"=>17,
+                        "nombre"=>"Bienes de beneficio y uso público",
+                        "saldo_anterior"=>0,
+                        "saldo_final"=>0,
+                    ],
+                    [
+                        "cuenta"=>18,
+                        "nombre"=>"Recursos naturales y del ambiente",
+                        "saldo_anterior"=>0,
+                        "saldo_final"=>0,
+                    ],
+                    [
+                        "cuenta"=>19,
+                        "nombre"=>"Otros activos",
+                        "saldo_anterior"=>0,
+                        "saldo_final"=>0,
+                    ],
+                ],
+                "pasivo_corriente"=>[
+                    [
+                        "cuenta"=>21,
+                        "nombre"=>"Operaciones de banca central e instituciones financieras",
+                        "saldo_anterior"=>0,
+                        "saldo_final"=>0,
+                    ],
+                    [
+                        "cuenta"=>22,
+                        "nombre"=>"Operaciones de crédito público",
+                        "saldo_anterior"=>0,
+                        "saldo_final"=>0,
+                    ],
+                    [
+                        "cuenta"=>23,
+                        "nombre"=>"Obligaciones financieras",
+                        "saldo_anterior"=>0,
+                        "saldo_final"=>0,
+                    ],
+                    [
+                        "cuenta"=>24,
+                        "nombre"=>"Obligaciones laborales y de seguridad",
+                        "saldo_anterior"=>0,
+                        "saldo_final"=>0,
+                    ],
+                    [
+                        "cuenta"=>25,
+                        "nombre"=>"Otros bonos y títulos emitidos",
+                        "saldo_anterior"=>0,
+                        "saldo_final"=>0,
+                    ],
+                    [
+                        "cuenta"=>26,
+                        "nombre"=>"Operaciones de banca central e instituciones financieras",
+                        "saldo_anterior"=>0,
+                        "saldo_final"=>0,
+                    ],
+                    [
+                        "cuenta"=>27,
+                        "nombre"=>"Pasivos estimados",
+                        "saldo_anterior"=>0,
+                        "saldo_final"=>0,
+                    ],
+                    [
+                        "cuenta"=>29,
+                        "nombre"=>"Otros pasivos",
+                        "saldo_anterior"=>0,
+                        "saldo_final"=>0,
+                    ],
+                ],
+                "pasivo_no_corriente"=>[
+                    [
+                        "cuenta"=>22,
+                        "nombre"=>"Operaciones de crédito público",
+                        "saldo_anterior"=>0,
+                        "saldo_final"=>0,
+                    ],
+                    [
+                        "cuenta"=>23,
+                        "nombre"=>"Obligaciones financieras",
+                        "saldo_anterior"=>0,
+                        "saldo_final"=>0,
+                    ],
+                    [
+                        "cuenta"=>24,
+                        "nombre"=>"Cuentas por pagar",
+                        "saldo_anterior"=>0,
+                        "saldo_final"=>0,
+                    ],
+                    [
+                        "cuenta"=>25,
+                        "nombre"=>"Obligaciones laborales y de seguridad social",
+                        "saldo_anterior"=>0,
+                        "saldo_final"=>0,
+                    ],
+                    [
+                        "cuenta"=>26,
+                        "nombre"=>"Otros bonos y títulos emitidos",
+                        "saldo_anterior"=>0,
+                        "saldo_final"=>0,
+                    ],
+                    [
+                        "cuenta"=>27,
+                        "nombre"=>"Pasivos estimados",
+                        "saldo_anterior"=>0,
+                        "saldo_final"=>0,
+                    ],
+                    [
+                        "cuenta"=>29,
+                        "nombre"=>"Otros pasivos",
+                        "saldo_anterior"=>0,
+                        "saldo_final"=>0,
+                    ],
+                ],
+                "patrimonio"=>[
+                    [
+                        "cuenta"=>31,
+                        "nombre"=>"Hacienda pública",
+                        "saldo_anterior"=>0,
+                        "saldo_final"=>0,
+                    ],
+                    [
+                        "cuenta"=>32,
+                        "nombre"=>"Utilidad del ejercicio",
+                        "saldo_anterior"=>0,
+                        "saldo_final"=>0,
+                    ],
+                ],
+                "deudoras"=>[
+                    [
+                        "cuenta"=>81,
+                        "nombre"=>"Derechos contingentes",
+                        "saldo_anterior"=>0,
+                        "saldo_final"=>0,
+                    ],
+                    [
+                        "cuenta"=>82,
+                        "nombre"=>"Deudoras fiscales",
+                        "saldo_anterior"=>0,
+                        "saldo_final"=>0,
+                    ],
+                    [
+                        "cuenta"=>83,
+                        "nombre"=>"Deudoras de control",
+                        "saldo_anterior"=>0,
+                        "saldo_final"=>0,
+                    ],
+                    [
+                        "cuenta"=>89,
+                        "nombre"=>"Deudoras por contra",
+                        "saldo_anterior"=>0,
+                        "saldo_final"=>0,
+                    ],
+                ],
+                "acreedoras"=>[
+                    [
+                        "cuenta"=>91,
+                        "nombre"=>"Repsonsabilidades contingentes",
+                        "saldo_anterior"=>0,
+                        "saldo_final"=>0,
+                    ],
+                    [
+                        "cuenta"=>92,
+                        "nombre"=>"Acreedoras fiscales",
+                        "saldo_anterior"=>0,
+                        "saldo_final"=>0,
+                    ],
+                    [
+                        "cuenta"=>93,
+                        "nombre"=>"Acreedoras de control",
+                        "saldo_anterior"=>0,
+                        "saldo_final"=>0,
+                    ],
+                    [
+                        "cuenta"=>99,
+                        "nombre"=>"Acreedoras por contra",
+                        "saldo_anterior"=>0,
+                        "saldo_final"=>0,
+                    ],
+                ],
+                "ingresos_operacionales"=>[
+                    [
+                        "cuenta"=>41,
+                        "nombre"=>"Ingresos fiscales",
+                        "saldo_anterior"=>0,
+                        "saldo_final"=>0,
+                    ],
+                    [
+                        "cuenta"=>43,
+                        "nombre"=>"Venta de servicios",
+                        "saldo_anterior"=>0,
+                        "saldo_final"=>0,
+                    ],
+                    [
+                        "cuenta"=>44,
+                        "nombre"=>"Transferencias",
+                        "saldo_anterior"=>0,
+                        "saldo_final"=>0,
+                    ],
+                    [
+                        "cuenta"=>47,
+                        "nombre"=>"Operaciones interistitucionales",
+                        "saldo_anterior"=>0,
+                        "saldo_final"=>0,
+                    ],
+                    [
+                        "cuenta"=>48,
+                        "nombre"=>"Otros ingresos",
+                        "saldo_anterior"=>0,
+                        "saldo_final"=>0,
+                    ],
+                ],
+                "costos_venta"=>[
+                    [
+                        "cuenta"=>63,
+                        "nombre"=>"Costos de venta de los servicios públicos",
+                        "saldo_anterior"=>0,
+                        "saldo_final"=>0,
+                    ],
+                ],
+                "gastos_operacionales"=>[
+                    [
+                        "cuenta"=>51,
+                        "nombre"=>"De administracion",
+                        "saldo_anterior"=>0,
+                        "saldo_final"=>0,
+                    ],
+                    [
+                        "cuenta"=>53,
+                        "nombre"=>"Provisiones, agotamiento, amortizacion",
+                        "saldo_anterior"=>0,
+                        "saldo_final"=>0,
+                    ],
+                    [
+                        "cuenta"=>52,
+                        "nombre"=>"De operación",
+                        "saldo_anterior"=>0,
+                        "saldo_final"=>0,
+                    ],
+                    [
+                        "cuenta"=>54,
+                        "nombre"=>"Transferencias",
+                        "saldo_anterior"=>0,
+                        "saldo_final"=>0,
+                    ],
+                    [
+                        "cuenta"=>55,
+                        "nombre"=>"Gasto social",
+                        "saldo_anterior"=>0,
+                        "saldo_final"=>0,
+                    ],
+                ],
+                "ingresos_no_operacionales"=>[
+                    [
+                        "cuenta"=>48,
+                        "nombre"=>"Otros ingresos",
+                        "saldo_anterior"=>0,
+                        "saldo_final"=>0,
+                    ],
+                ],
+                "gastos_no_operacionales"=>[
+                    [
+                        "cuenta"=>58,
+                        "nombre"=>"Otros gastos",
+                        "saldo_anterior"=>0,
+                        "saldo_final"=>0,
+                    ],
+                ],
+            ];
+
+            return $cuentas;
+        }
+
         private function asignarIndices($data,$seccion){
             $datos = [];
             foreach ($data as $d) { 
-
+                $llave = $seccion.$d['cuenta'];
+                $d['nombre'] = ucfirst(strtolower($d['nombre']));
+                $d['llave'] = $llave;
                 $d['seccion'] = $seccion;
-                $datos[$d['cuenta']] = $d; 
+
+                $datos[$llave] = $d; 
             }
             return $datos;
         }
@@ -167,6 +544,7 @@
             foreach ($secciones as $seccion) {
                 foreach ($data as $d) {
                     if($seccion == $d['seccion']){
+                        
                         $d['saldo_anterior_formato'] = formatNum($d['saldo_anterior']);
                         $d['saldo_final_formato'] = formatNum($d['saldo_final']);
                         $datos[$seccion][] = $d;
