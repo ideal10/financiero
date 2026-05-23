@@ -110,8 +110,8 @@
                 <tr class="bg-gray">
                     <td></td>
                     <td class="fw-bold">Total pasivo</td>
-                    <td class="text-right fw-bold">{{totales.actual.pasivo_no_corriente_actual_formato}}</td>
-                    <td class="text-right fw-bold">{{totales.anterior.pasivo_no_corriente_actual_formato}}</td>
+                    <td class="text-right fw-bold">{{totales.actual.total_pasivo_formato}}</td>
+                    <td class="text-right fw-bold">{{totales.anterior.total_pasivo_formato}}</td>
                 </tr>
                 <tr class="bg-gray">
                     <td></td>
