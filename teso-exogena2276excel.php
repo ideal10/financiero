@@ -1974,7 +1974,7 @@
 	//echo "hola".$sqlrExogena;
 	while($row=mysqli_fetch_row($resExogena))
   	{
-		$sqlrNomina = "select det.salud, det.pension, det.fondosolid from humnomina as nom, humnomina_det as det where nom.id_nom = det.id_nom and det.id_nom>='$min' and det.id_nom<=$max and det.cedulanit='$row[0]' AND nom.estado = 'P'";
+		$sqlrNomina = "select det.salud, det.pension, det.fondosolid from humnomina as nom, humnomina_det as det where nom.id_nom = det.id_nom and nom.vigencia = '$_POST[vigencias]' and det.cedulanit='$row[0]' AND nom.estado = 'P'";
 		//echo $sqlrNomina."<br>";
 		$restNomina = mysqli_query($linkbd, $sqlrNomina);
 		$salud = 0;
