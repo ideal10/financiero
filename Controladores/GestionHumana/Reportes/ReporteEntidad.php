@@ -28,6 +28,7 @@
                 $data['titulo_pagina'] = "REPORTE NÓMINA POR ENTIDAD";
                 $data['modulo'] = "GESTIÓN HUMANA";
                 $data['nombre_archivo'] ="reporte_nomina_entidad_".rand()*1000;
+                $data['consecutivo'] = $params; 
                 $data['data'] = $request;
                 $this->view->getView($this,"reporte-nomina-entidad-pdf",$data);
             }else{
