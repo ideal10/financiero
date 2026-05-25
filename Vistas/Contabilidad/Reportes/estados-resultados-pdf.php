@@ -4,6 +4,7 @@
     $tipoReporte = $_POST['tipo_reporte'];
     $vigenciaActual = $_POST['vigencia_actual'];
     $vigenciaAnterior = $_POST['vigencia_anterior'];
+    $centroCosto = isset($_POST['centro_costo']) ? $_POST['centro_costo'] : "";
 
     class MYPDF extends TCPDF {
         public $intConsecutivo;
@@ -18,7 +19,15 @@
             $strRazon = $request['razonsocial'];
 
             //Parte Izquierda
-            $this->Image(URL.'/imagenes/escudo.jpg',  13, 13, 20, 20, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
+            $codigo_dominio = $_SESSION['codigo_dominio'];
+	
+            if ($codigo_dominio) {
+                $logo1 = "assets/img/logos/escudo".$codigo_dominio.".jpg";
+                
+            } else {
+                $logo1 = 'imagenes/escudo.jpg';
+            }
+            $this->Image($logo1,  13, 13, 20, 20, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
             $this->SetFont('helvetica','B',8);
             $this->SetY(10);
             $this->RoundedRect(10, 10, 190, 25, 1,'');
@@ -107,7 +116,7 @@
     }
     
     //$strTitulo = $data['titulo_pagina'];
-    $strTitulo = "ESTADO DE RESULTADOS";
+    $strTitulo = $centroCosto == "" ? "ESTADO DE RESULTADOS" : "ESTADO DE RESULTADOS - $centroCosto";
     $strFileName = $data['nombre_archivo'];
     $colores = getColores();
     
@@ -267,6 +276,8 @@
     $pdf->MultiCell($anchoAnterior,4,$totales['anterior']['deficit_ejercicio_actual_formato'],"BT",'R',false,0,'','',true,0,false,true,0,'M',true);
 
 
+    $pdf->ln();
+    $pdf->ln();
     $pdf->ln();
     $pdf->ln();
     $pdf->ln();

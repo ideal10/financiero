@@ -62,6 +62,12 @@ const app = {
                 form.appendChild(input);
             }
 
+            this.arrCentros.forEach(centro => {
+                if(centro.codigo_centro_costo == this.intCentroCosto){
+                    addField("nombre_centro",centro.nombre);
+                }
+            });
+            //addField("centroCosto",JSON.stringify(this.totales));
             addField("totales",JSON.stringify(this.totales));
             addField("combinado",JSON.stringify(this.combinado));
             addField("vigencia_actual",this.vigenciaActual);
