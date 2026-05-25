@@ -4,7 +4,7 @@
     $tipoReporte = $_POST['tipo_reporte'];
     $vigenciaActual = $_POST['vigencia_actual'];
     $vigenciaAnterior = $_POST['vigencia_anterior'];
-    $centroCosto = isset($_POST['centro_costo']) ? $_POST['centro_costo'] : "";
+    $centroCosto = isset($_POST['nombre_centro']) ? $_POST['nombre_centro'] : "";
 
     class MYPDF extends TCPDF {
         public $intConsecutivo;
