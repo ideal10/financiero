@@ -272,21 +272,17 @@
 
     $totalFirmas = count($nombreFirma);
 
-    // Ancho y separación de cada bloque de firma
     $anchoFirma = 80;
     $altoFirma  = 20;
     $separacion = 10;
 
-    // Posición inicial
     $xInicial = 25;
     $yInicial = $pdf->GetY();
 
     foreach ($nombreFirma as $key => $value) {
 
-        // Posición horizontal dinámica
         $x = $xInicial + (($anchoFirma + $separacion) * $key);
 
-        // Encabezado
         $pdf->SetXY($x, $yInicial);
         $pdf->SetFont('helvetica', 'B', 9);
         $pdf->SetFillColor(
@@ -297,7 +293,6 @@
 
         $pdf->Cell($anchoFirma, 4, 'Firma', 1, 0, 'C', 1);
 
-        // Espacio para firma
         $pdf->SetXY($x, $yInicial + 4);
         $pdf->SetFont('helvetica', '', 7);
 
@@ -309,16 +304,13 @@
 
         $pdf->Cell($anchoFirma, $altoFirma, '', 1, 0, 'L', 1);
 
-        // Nombre
         $pdf->SetXY($x, $yInicial + 24);
         $pdf->Cell($anchoFirma, 4, "Nombre: $value", 1, 0, 'L', 1);
 
-        // Cargo
         $pdf->SetXY($x, $yInicial + 28);
         $pdf->Cell($anchoFirma, 4, "Cargo: " . $cargoFirma[$key], 1, 0, 'L', 1);
     }
 
-    // Mover cursor debajo de todas las firmas
     $pdf->SetY($yInicial + 40);
 
 
