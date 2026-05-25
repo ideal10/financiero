@@ -201,6 +201,7 @@
                                 $strConcepto = $det['nombre_variable'];
                                 $strTercero = $det['documento'];
                                 $arrConceptos = getConceptoDet($arrCont['concepto'],2,$arrCont['tipo'],$ptto['centroCosto'],"","",false,"debito");
+                                
 
                                 $arrConceptos[0]['debito'] = "S";
                                 $arrConceptos[0]['cuenta'] = $arrConceptos[0]['asociado_a'];
@@ -212,7 +213,7 @@
                                 $arrConceptos[0] = array("debito"=>"S","credito"=>"N","cuenta"=>$det['cuenta']);
                                 $arrConceptos[1] = array("debito"=>"N","credito"=>"S","cuenta"=>$this->strCuentaContable);
                                 $sqlUpdateDesc = "UPDATE humretenempleados_det SET estado =? WHERE cab_id = $det[id_descuento] AND mes='$det[mes]'";
-                                $sqlUpdateDescNom = "UPDATE humnomina_det_desc SET estado =? WHERE id_descuento = $det[id_descuento]";
+                                $sqlUpdateDescNom = "UPDATE humnomina_det_desc SET estado =? WHERE id_descuento = $det[id_descuento] AND id_nom='$det[nomina]'";
                                 $this->update($sqlUpdateDesc,['P']);
                                 $this->update($sqlUpdateDescNom,['P']);
                                 $requestDesc = $this->select_all("SELECT * FROM humretenempleados_det WHERE cab_id = $det[id_descuento] AND estado = 'S'");
