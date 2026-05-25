@@ -20,7 +20,9 @@ return new class($con) extends Migration {
             [15, "Recibo de caja", "4", "1", "2026-01-10"],
             [16, "Reporte por Entidades", "2", "1", "2026-01-10"],
             [17, "Reporte nomina general", "2", "1", "2026-01-10"],
-            [18, "Certificación ICA", "4", "1", "2026-01-10"]
+            [18, "Certificación ICA", "4", "1", "2026-01-10"],
+            [19, "Estado de situacion financiera", "1", "1", "2026-01-10"],
+            [20, "Estado de resultados", "1", "1", "2026-01-10"]
         ];
 
         $values = [];
