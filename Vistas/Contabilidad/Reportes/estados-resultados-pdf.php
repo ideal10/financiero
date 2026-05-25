@@ -36,7 +36,7 @@
             $this->SetFont('helvetica','B',9);
             $this->SetY(23);
             $this->SetX(36);
-            $this->Cell(164,12,$this->strModulo." - " .$this->strTitulo,'T',0,'C');
+            $this->Cell(164,12,$this->strTitulo,'T',0,'C');
 
 
             $this->SetFont('helvetica','B',7);
@@ -95,8 +95,19 @@
     }
 
     //dep($combinado);exit;
+
+    $strFechafirma = date_format(date_create("now"),"Y-m-d");
+    $intConsecutivo = 0;
+
+    setFirmaPdf(["firma"=>20,"consecutivo"=>$intConsecutivo,"fecha"=>$strFechafirma]);
+    $firma = getFirmaPdf(["firma"=>20,"consecutivo"=>$intConsecutivo,"fecha"=>$strFechafirma]);
+    foreach($firma as $key => $value){
+        $nombreFirma[$key] =  $value['nombre'];
+        $cargoFirma[$key] =  $value['cargo'];
+    }
     
-    $strTitulo = $data['titulo_pagina'];
+    //$strTitulo = $data['titulo_pagina'];
+    $strTitulo = "ESTADO DE RESULTADOS";
     $strFileName = $data['nombre_archivo'];
     $colores = getColores();
     
@@ -254,6 +265,62 @@
     $pdf->MultiCell($anchoNombre,4,"Excedentes (Deficit) del ejercicio","",'L',false,0,'','',true,0,false,true,0,'M',true);
     $pdf->MultiCell($anchoActual,4,$totales['actual']['deficit_ejercicio_actual_formato'],"BT",'R',false,0,'','',true,0,false,true,0,'M',true);
     $pdf->MultiCell($anchoAnterior,4,$totales['anterior']['deficit_ejercicio_actual_formato'],"BT",'R',false,0,'','',true,0,false,true,0,'M',true);
+
+
+    $pdf->ln();
+    $pdf->ln();
+
+    $totalFirmas = count($nombreFirma);
+
+    // Ancho y separación de cada bloque de firma
+    $anchoFirma = 80;
+    $altoFirma  = 20;
+    $separacion = 10;
+
+    // Posición inicial
+    $xInicial = 25;
+    $yInicial = $pdf->GetY();
+
+    foreach ($nombreFirma as $key => $value) {
+
+        // Posición horizontal dinámica
+        $x = $xInicial + (($anchoFirma + $separacion) * $key);
+
+        // Encabezado
+        $pdf->SetXY($x, $yInicial);
+        $pdf->SetFont('helvetica', 'B', 9);
+        $pdf->SetFillColor(
+            $colores['blue_light']['rgb']['r'],
+            $colores['blue_light']['rgb']['g'],
+            $colores['blue_light']['rgb']['b']
+        );
+
+        $pdf->Cell($anchoFirma, 4, 'Firma', 1, 0, 'C', 1);
+
+        // Espacio para firma
+        $pdf->SetXY($x, $yInicial + 4);
+        $pdf->SetFont('helvetica', '', 7);
+
+        $pdf->SetFillColor(
+            $colores['white']['rgb']['r'],
+            $colores['white']['rgb']['g'],
+            $colores['white']['rgb']['b']
+        );
+
+        $pdf->Cell($anchoFirma, $altoFirma, '', 1, 0, 'L', 1);
+
+        // Nombre
+        $pdf->SetXY($x, $yInicial + 24);
+        $pdf->Cell($anchoFirma, 4, "Nombre: $value", 1, 0, 'L', 1);
+
+        // Cargo
+        $pdf->SetXY($x, $yInicial + 28);
+        $pdf->Cell($anchoFirma, 4, "Cargo: " . $cargoFirma[$key], 1, 0, 'L', 1);
+    }
+
+    // Mover cursor debajo de todas las firmas
+    $pdf->SetY($yInicial + 40);
+
 
     $pdf->Output($strFileName.'.pdf', 'I');
 ?>
