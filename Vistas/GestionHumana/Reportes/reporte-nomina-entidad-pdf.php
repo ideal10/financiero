@@ -8,10 +8,11 @@
             private $strTitulo;
             private $strModulo;
             private $strEstado;
+
             public function Header()
             {
                 $arrData = explode(",",$this->getHeaderData()['string']);
-                $this->intConsecutivo = "";
+                $this->intConsecutivo = $arrData[0];
                 $this->strFecha = $arrData[1];
                 $this->strEstado = $arrData[2];
                 $this->strTitulo = $arrData[3];
@@ -48,7 +49,7 @@
                 $this->Cell(30,7," FECHA: ".$this->strFecha,"L",0,'L');
                 $this->SetY(17);
                 $this->SetX(167);
-                $this->Cell(35,6,"","L",0,'L');
+                $this->Cell(35,6," LIQUIDACIÓN: ".$this->intConsecutivo,"L",0,'L');
 
                 //**********************************************************
                 $this->SetFont('times','B',10);
@@ -113,10 +114,11 @@
         $strFileName = $data['nombre_archivo'];
         $strModulo = $data['modulo'];
         $strTitulo = $data['titulo_pagina'];
+        $consecutivo = $data['consecutivo'];
         $strFecha = date_format(date_create("now"),"d/m/Y");
 
         $pdf = new MYPDF('P','mm','Letter', true, 'iso-8859-1', false);
-        $pdf->setHeaderData("",0,"","'',$strFecha,'',$strTitulo,$strModulo");
+        $pdf->setHeaderData("",0,"","$consecutivo,$strFecha,'',$strTitulo,$strModulo");
         $pdf->SetDocInfoUnicode (true);
         // set document information
         $pdf->SetCreator(PDF_CREATOR);
