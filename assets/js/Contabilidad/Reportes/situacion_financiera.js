@@ -63,7 +63,7 @@ const app = {
             }
 
             this.arrCentros.forEach(centro => {
-                if(centro.codigo_centro_costo == this.intCentroCosto){
+                if(centro.id_cc == this.intCentroCosto){
                     addField("nombre_centro",centro.nombre);
                 }
             });
