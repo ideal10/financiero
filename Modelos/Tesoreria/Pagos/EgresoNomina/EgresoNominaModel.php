@@ -155,9 +155,11 @@
                             $arrConceptos[0] = array("debito"=>"S","credito"=>"N","cuenta"=>$det['cuenta']);
                             $arrConceptos[1] = array("debito"=>"N","credito"=>"S","cuenta"=>$this->strCuentaContable);
                             $sqlUpdateDesc = "UPDATE humretenempleados_det SET estado =? WHERE cab_id = $det[id_descuento] AND mes='$det[mes]'";
-                            $sqlUpdateDescNom = "UPDATE humnomina_det_desc SET estado =? WHERE id_descuento = $det[id_descuento]";
+                            $sqlUpdateDescNom = "UPDATE humnomina_det_desc SET estado =? WHERE id_descuento = $det[id_descuento] AND id_nom='$det[nomina]'";
+
                             $this->update($sqlUpdateDesc,['P']);
                             $this->update($sqlUpdateDescNom,['P']);
+
                             $requestDesc = $this->select_all("SELECT * FROM humretenempleados_det WHERE cab_id = $det[id_descuento] AND estado = 'S'");
                             if(empty($requestDesc)){ $this->update("UPDATE humretenempleados SET estado =? WHERE id = $det[id_descuento]",['P']); }
                         }
