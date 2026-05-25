@@ -241,7 +241,7 @@ date_default_timezone_set("America/Bogota");
 								<td style='text-align:right;font-size:10px;'>$" . number_format($rowt[2], 0) . " </td>
 								<td style='font-size:10px;'>$diasla</td>
 								<td style='font-size:10px;'>$diasnov</td>
-								<td style='text-align:right;font-size:10px;'>$" . number_format($devenfun, 0) . "</td>
+								<td style='text-align:right;font-size:10px;'>$" . number_format($rowt[4], 0) . "</td>
 								<td style='text-align:right;font-size:10px;'>$" . number_format($pagosubali, 0) . "</td>
 								<td style='text-align:right;font-size:10px;'>$" . number_format($pagosubtrans, 0) . "</td>
 								<td style='text-align:right;font-size:10px;'>$" . number_format($pagosotros, 0) . "</td>
@@ -278,7 +278,7 @@ date_default_timezone_set("America/Bogota");
 					$aux = $iter;
 					$iter = $iter2;
 					$iter2 = $aux;
-					$_POST['totaldevini'] += $devenfun;
+					$_POST['totaldevini'] += $rowt[4];
 					$_POST['totalauxalim'] += $pagosubali;
 					$_POST['totalauxtra'] += $pagosubtrans;
 					$_POST['totalhorex'] += $rowt[8];
