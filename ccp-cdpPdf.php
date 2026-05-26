@@ -38,7 +38,10 @@ class MYPDF extends TCPDF{
 		if ($_POST['tipomov'] == '401' || $_POST['tipomov'] == '402') {
 			$this->Image('imagenes/reversado02.png', 220, 25, 40, 10);
 		}else if($_POST['estadoc'] == 'ANULADO'){
-            $this->Image('imagenes/anulado.png', 220, 25, 40, 10);
+            $img_file = "assets/img/anulado.png";
+            $this->SetAlpha(0.35);
+            $this->Image($img_file, 0, 20, 250, 280, '', '', '', false, 300, '', false, false, 300);
+            //$this->Image('imagenes/anulado.png', 220, 25, 40, 10);
         }
 		$linkbd = conectar_v7();
 		$linkbd->set_charset("utf8");
