@@ -312,7 +312,8 @@
                         "comando"=>"",
                         "orden"=>2,
                         "estado"=>1,
-                        "ruta"=>"hum-reportenom",
+                        //"ruta"=>"hum-reportenom",
+                        "ruta"=>"gestion-humana/reportes/reportes-nomina",
                     ],
                     [
                         "nombre"=>"Reporte Personal y Costos Nomina",
