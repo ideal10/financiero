@@ -2,7 +2,7 @@
 require_once 'PHPExcel/Classes/PHPExcel.php';
 require "comun.inc";
 require "funciones.inc";
-ini_set('max_execution_time',99999999);
+ini_set('max_execution_time', 3600);
 session_start();
 $objPHPExcel = new PHPExcel();
 $linkbd=conectar_v7();
