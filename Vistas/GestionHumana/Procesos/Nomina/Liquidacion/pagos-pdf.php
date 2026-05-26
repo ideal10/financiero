@@ -308,31 +308,7 @@
         $pdf->ln();
         $pdf->setX(100);
         $pdf->cell(90,4,"Cargo: $cargoFirma",'LRTB',0,'L',1);
-
-        /* $objPHPExcel->getSheet(1)->setCellValue($col."7", "Total devengado");
-        $objPHPExcel->getSheet(1)->getColumnDimension($col)->setAutoSize(true);
-        $col++;
-        $objPHPExcel->getSheet(1)->setCellValue($col."7", "Salud");
-        $col++;
-        $objPHPExcel->getSheet(1)->setCellValue($col."7", "Pensión");
-        $col++;
-        $objPHPExcel->getSheet(1)->setCellValue($col."7", "FSP");
-        $col++;
-        $objPHPExcel->getSheet(1)->setCellValue($col."7", "Retención en la fuente");
-        $objPHPExcel->getSheet(1)->getColumnDimension($col)->setAutoSize(true);
-        $col++;
-        foreach ($arrDescuentos as $det) {
-            $objPHPExcel->getSheet(1)->setCellValue($col."7", "$det[nombre]");
-            $objPHPExcel->getSheet(1)->getColumnDimension($col)->setAutoSize(true);
-            $col++;
-        }
-        $objPHPExcel->getSheet(1)->setCellValue($col."7", "Total deducidos");
-        $objPHPExcel->getSheet(1)->getColumnDimension($col)->setAutoSize(true);
-        $col++;
-        $objPHPExcel->getSheet(1)->setCellValue($col."7", "Neto a pagar");
-        $objPHPExcel->getSheet(1)->getColumnDimension($col)->setAutoSize(true); */
-        
-        //Nómina
+    
 
         $pdf->Output($strNombreArchivo.'.pdf', 'I');
 
