@@ -65,9 +65,9 @@ var app = new Vue({
             form.target="_blank";
 
             if(tipo == "excel"){
-                form.action=base_url+"/gestion-humana/reportes/reportes-nomina-exportar/"+id;
+                form.action=base_url+"/gestion-humana/reportes/reportes-nomina-excel/"+id;
             }else{
-                form.action=base_url+"/gestion-humana/reportes/reportes-nomina-exportar/"+id;
+                form.action=base_url+"/gestion-humana/reportes/reportes-nomina-pdf/"+id;
             }
 
             function addField(name,value){

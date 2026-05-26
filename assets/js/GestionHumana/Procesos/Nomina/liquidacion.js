@@ -156,9 +156,9 @@ var app = {
             form.target="_blank";
 
             if(tipo == "excel"){
-                form.action=base_url+"/gestion-humana/procesos/nomina/liquidacion/excel/"+id;
+                form.action=base_url+"/gestion-humana/procesos/nomina/liquidacion-excel/"+id;
             }else{
-                form.action=base_url+"/gestion-humana/procesos/nomina/liquidacion/pdf/"+id;
+                form.action=base_url+"/gestion-humana/procesos/nomina/liquidacion-pdf/"+id;
             }
 
             function addField(name,value){

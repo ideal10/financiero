@@ -34,8 +34,8 @@
                 $intTipo = intval($_POST['tipo']);
                 $intId = intval($params);
 
-                $request = $this->model->selectLiquidacion($intId);
-                $liquidacion = $this->model->ordenarLiquidacion($request);
+                $request = $this->liquidacion->selectLiquidacion($intId);
+                $liquidacion = $this->liquidacion->ordenarLiquidacion($request);
                 
                 $data['liquidacion'] = $liquidacion;
                 $data['modulo'] = "GESTIÓN HUMANA";

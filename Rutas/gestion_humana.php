@@ -46,7 +46,8 @@
     $router->setRoute("gestion-humana/procesos/nomina/pagos/crear/","GestionHumana/Procesos/Nomina/Liquidacion/Liquidacion/crear");
     $router->setRoute("gestion-humana/procesos/nomina/pagos/ver/","GestionHumana/Procesos/Nomina/Liquidacion/Liquidacion/ver");
     $router->setRoute("gestion-humana/procesos/nomina/pagos/excel/","GestionHumana/Procesos/Nomina/Liquidacion/Liquidacion/excel");
-    $router->setRoute("gestion-humana/procesos/nomina/liquidacion/pdf/","GestionHumana/Procesos/Nomina/Liquidacion/Liquidacion/pdf");
+    $router->setRoute("gestion-humana/procesos/nomina/liquidacion-pdf/","GestionHumana/Procesos/Nomina/Liquidacion/Liquidacion/pdf");
+    $router->setRoute("gestion-humana/procesos/nomina/liquidacion-excel/","GestionHumana/Procesos/Nomina/Liquidacion/Liquidacion/excel");
     //Planilla
     $router->setRoute("gestion-humana/procesos/nomina/planilla/buscar/","GestionHumana/Procesos/Nomina/Liquidacion/Liquidacion/buscarPlanilla");
     $router->setRoute("gestion-humana/procesos/nomina/planilla/crear/","GestionHumana/Procesos/Nomina/Liquidacion/Liquidacion/crearPlanilla");
@@ -74,5 +75,6 @@
     $router->setRoute("gestion-humana/reportes/desprendible/","GestionHumana/Reportes/DesprendibleNomina/reporte");
 
     $router->setRoute("gestion-humana/reportes/reportes-nomina/","GestionHumana/Reportes/ReportesNomina/index");
-    $router->setRoute("gestion-humana/reportes/reportes-nomina-exportar/","GestionHumana/Reportes/ReportesNomina/pdf");
+    $router->setRoute("gestion-humana/reportes/reportes-nomina-pdf/","GestionHumana/Reportes/ReportesNomina/pdf");
+    $router->setRoute("gestion-humana/reportes/reportes-nomina-excel/","GestionHumana/Reportes/ReportesNomina/excel");
 ?>
