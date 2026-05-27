@@ -91,7 +91,7 @@
             $anchoHoja = $data['ancho_hoja'] ? $data['ancho_hoja'] : 0;
 
             $xInicial = $data['x'] ? $data['x'] : 25;
-            $yInicial = $data['y'] ? $data['y'] : $pdf->GetY();
+            $yInicial = $data['y'] ? $data['y']+$pdf->GetY() : $pdf->GetY()+10;
             
 
             foreach($firmas as $key => $value){
