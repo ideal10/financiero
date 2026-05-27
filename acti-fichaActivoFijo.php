@@ -222,7 +222,7 @@ if (!checkPermisoLegacy("r", "acti-reporteActivosFijos.php")) {
 						<tr>
 							<td class="textonew01" style="width:3.5cm;">.: Prototipo:</td>
 							<td>
-								<select v-model="prototipo" style="width: 90%; font-size: 10px; margin-top:4px">
+								<select v-model="prototipo" name="prototipo" id="prototipo" style="width: 90%; font-size: 10px; margin-top:4px">
 									<option value="">Seleccionar prototipo</option>
 									<option v-for="proto in prototipos" v-bind:value="proto[0]">
 										{{ proto[0] }} - {{ proto[1] }}
@@ -232,7 +232,7 @@ if (!checkPermisoLegacy("r", "acti-reporteActivosFijos.php")) {
 
 							<td class="textonew01" style="width:3.5cm;">.: Dependencia:</td>
 							<td>
-								<select v-model="area" style="width: 90%; font-size: 10px; margin-top:4px">
+								<select v-model="area" name="area" id="area" style="width: 90%; font-size: 10px; margin-top:4px">
 									<option value="">Seleccionar dependencia</option>
 									<option v-for="depen in dependencias" v-bind:value="depen[0]">
 										{{ depen[0] }} - {{ depen[1] }}
@@ -244,7 +244,7 @@ if (!checkPermisoLegacy("r", "acti-reporteActivosFijos.php")) {
 						<tr>
 							<td class="textonew01" style="width:3.5cm;">.: Ubicación:</td>
 							<td style="width: 11%;">
-								<select v-model="ubicacion" style="width: 99%; font-size: 10px; margin-top:4px">
+								<select v-model="ubicacion" name="ubicacion" id="ubicacion" style="width: 99%; font-size: 10px; margin-top:4px">
 									<option value="">Seleccionar ubicación</option>
 									<option v-for="ubi in ubicaciones" v-bind:value="ubi[0]">
 										{{ ubi[0] }} - {{ ubi[1] }}

@@ -83,6 +83,9 @@ EOD;
 		$pdf->setLanguageArray($l);
 	}
 	// ---------------------------------------------------------
+	$linkbd = conectar_v7();
+	$linkbd -> set_charset("utf8");
+
 	$pdf->AddPage();
 	$pdf->SetFont('helvetica','B',9);
 	$pdf->Cell(15,7,'Placa:','LT',0,'L');
@@ -154,20 +157,29 @@ EOD;
 	$pdf->SetFont('helvetica','I',9);
 	$pdf->Cell(104,7,$_POST['tipo'],0,1,'L');
 
+	$sqlPrototipo = "SELECT nombre FROM acti_prototipo WHERE id = $_POST[prototipo] AND estado = 'S'";
+	$rowPrototipo = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlPrototipo));
+
 	$pdf->SetFont('helvetica','B',9);
 	$pdf->Cell(16,7,'Prototipo:','L',0,'L');
 	$pdf->SetFont('helvetica','I',9);
-	$pdf->Cell(104,7,$_POST['prototipo'],0,1,'L');
+	$pdf->Cell(104,7,$rowPrototipo['nombre'],0,1,'L');
+
+	$sqlDependencia = "SELECT nombrearea FROM planacareas WHERE codarea = $_POST[area] AND estado = 'S'";
+	$rowDependencia = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlDependencia));
 
 	$pdf->SetFont('helvetica','B',9);
-	$pdf->Cell(16,7,'Area:','L',0,'L');
+	$pdf->Cell(21,7,'Dependencia:','L',0,'L');
 	$pdf->SetFont('helvetica','I',9);
-	$pdf->Cell(104,7,$_POST['area'],0,1,'L');
+	$pdf->Cell(104,7,$rowDependencia['nombrearea'],0,1,'L');
+
+	$sqlUbicacion = "SELECT nombre FROM actiubicacion WHERE id_cc = $_POST[ubicacion] AND estado = 'S'";
+	$rowUbicacion = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlUbicacion));
 
 	$pdf->SetFont('helvetica','B',9);
-	$pdf->Cell(20,7,'Ubicación:','L',0,'L');
+	$pdf->Cell(22,7,'Ubicación:','L',0,'L');
 	$pdf->SetFont('helvetica','I',9);
-	$pdf->Cell(179,7,$_POST['ubicacion'],'R',1,'L');
+	$pdf->Cell(170,7,$rowUbicacion['nombre'],'R',1,'L');
 
 	$pdf->SetFont('helvetica','B',9);
 	$pdf->Cell(30,7,'Centro de Costos:','L',0,'L');
