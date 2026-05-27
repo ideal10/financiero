@@ -3,7 +3,8 @@
     $strNombreArchivo = $data['nombre_archivo'];
     $strModulo = $data['modulo'];
     $strTitulo = $data['titulo_pagina'];
-    $arrData = json_decode($_POST['data'],true);
+    $arrData = $data['liquidacion']['data'];
+
     if(!empty($arrData)){
         $request = configBasica();
         $strNit = $request['nit'];
@@ -538,6 +539,7 @@
         $objWriter=PHPExcel_IOFactory::createWriter($objPHPExcel,'Excel2007');
         $objWriter->save('php://output');
     }
+    
     function validarColumna($col,$det,$arrColumnas,$valor=0){
         if(!empty($arrColumnas)){
             $flag = false;
@@ -560,6 +562,7 @@
         }
         return $arrColumnas;
     }
+
     function orderNomina($data){
         $arrDescuentos = [];
 
