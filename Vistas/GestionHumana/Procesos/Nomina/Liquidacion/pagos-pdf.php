@@ -140,9 +140,6 @@
 
         $arrDataNomina = orderNomina($arrData['detalle']['liquidacion']);
 
-        /* $arrCabecera = $arrDataNomina[0];
-        $arrPagos = $arrCabecera['columnas'];
-        $arrDescuentos = $arrCabecera['columnas_descuentos']; */
 
         $alturaEncabezado = 6;
         $anchoDocumento = 14;
@@ -187,6 +184,7 @@
         $pdf->SetFont('Helvetica','',$alturaLetra);
         $pdf->SetFillColor($colores['white']['rgb']['r'],$colores['white']['rgb']['g'],$colores['white']['rgb']['b']);
 
+        $arrColumnas = [];
         foreach ($arrDataNomina as $det) {
             
             $det['nombre'] = ucfirst(strtolower($det['nombre']));
@@ -213,9 +211,7 @@
             $alimentacion = 0;
             $transporte = 0;
             $devengado = 0;
-
-            $excluirPagos = ["01","04","05"];
-            $arrColumnas = [];
+            
             foreach ($det['columnas'] as $col) {
                 $tipo = $col['tipo'];
                 if($tipo != "01" && $tipo != "04" && $tipo != "05"){
@@ -254,18 +250,18 @@
             $pdf->MultiCell($anchoNeto,$h,formatNum($det['neto']),"LRTB",'R',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->ln();
 
-            $arrColumnas = validarColumna($anchoDevengado."-devengado",$det,$arrColumnas,$devengado);
-            $arrColumnas = validarColumna($anchoAlimentacion."-alimentacion",$det,$arrColumnas,$alimentacion);
-            $arrColumnas = validarColumna($anchoTransporte."-transporte",$det,$arrColumnas,$transporte);
-            $arrColumnas = validarColumna($anchoOtrosPagos."-otros_pagos",$det,$arrColumnas,$otrosPagos);
-            $arrColumnas = validarColumna($anchoTotalDevengado."-total_devengado",$det,$arrColumnas,$det['devengado']);
-            $arrColumnas = validarColumna($anchoSalud."-salud",$det,$arrColumnas,$det['salud']);
-            $arrColumnas = validarColumna($anchoPension."-pension",$det,$arrColumnas,$det['pension']);
-            $arrColumnas = validarColumna($anchoFsp."-fsp",$det,$arrColumnas,$det['fsp']);
-            $arrColumnas = validarColumna($anchoRteFuente."-retencion",$det,$arrColumnas,$det['retencion']);
-            $arrColumnas = validarColumna($anchoOtrosDescuentos."-otros_descuentos",$det,$arrColumnas,$descuentos);
-            $arrColumnas = validarColumna($anchoTotalDeducidos."-descuentos",$det,$arrColumnas,$det['descuentos']);
-            $arrColumnas = validarColumna($anchoNeto."-neto",$det,$arrColumnas,$det['neto']);
+            $arrColumnas = validarColumna($anchoDevengado."-devengado",$devengado,$arrColumnas,$devengado);
+            $arrColumnas = validarColumna($anchoAlimentacion."-alimentacion",$alimentacion,$arrColumnas,$alimentacion);
+            $arrColumnas = validarColumna($anchoTransporte."-transporte",$transporte,$arrColumnas,$transporte);
+            $arrColumnas = validarColumna($anchoOtrosPagos."-otros_pagos",$otrosPagos,$arrColumnas,$otrosPagos);
+            $arrColumnas = validarColumna($anchoTotalDevengado."-total_devengado",$det['devengado'],$arrColumnas,$det['devengado']);
+            $arrColumnas = validarColumna($anchoSalud."-salud",$det['salud'],$arrColumnas,$det['salud']);
+            $arrColumnas = validarColumna($anchoPension."-pension",$det['pension'],$arrColumnas,$det['pension']);
+            $arrColumnas = validarColumna($anchoFsp."-fsp",$det['fsp'],$arrColumnas,$det['fsp']);
+            $arrColumnas = validarColumna($anchoRteFuente."-retencion",$det['retencion'],$arrColumnas,$det['retencion']);
+            $arrColumnas = validarColumna($anchoOtrosDescuentos."-otros_descuentos",$descuentos,$arrColumnas,$descuentos);
+            $arrColumnas = validarColumna($anchoTotalDeducidos."-descuentos",$det['descuentos'],$arrColumnas,$det['descuentos']);
+            $arrColumnas = validarColumna($anchoNeto."-neto",$det['neto'],$arrColumnas,$det['neto']);
 
             if($pdf->GetY() > 150){
                 $pdf->addPage();
@@ -320,20 +316,18 @@
             foreach ($arrColumnas as &$data) {
                 if($col == $data['columna']){
                     $flag = true;
-                    if($valor > 0){
-                        $data['total']+=$valor;
-                    }else{
-                        $data['total']+=$det['valor'];
-                    }
+                    $data['total']+=$valor;
                     break;
                 }
             }
+
             if(!$flag){
-                array_push($arrColumnas,["columna"=>$col,"total"=>$valor > 0 ? $valor : $det['valor']]);
+                array_push($arrColumnas,["columna"=>$col,"total"=>$valor]);
             }
         }else{
-            array_push($arrColumnas,["columna"=>$col,"total"=>$valor > 0 ? $valor : $det['valor']]);
+            array_push($arrColumnas,["columna"=>$col,"total"=>$valor]);
         }
+        
         return $arrColumnas;
     }
 
