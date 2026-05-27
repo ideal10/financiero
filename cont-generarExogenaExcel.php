@@ -489,7 +489,10 @@
 
                 $colChar++;
             }
-            $colChar = chr(ord($colChar) - 1);
+
+            $indice = (PHPExcel_Cell::columnIndexFromString($colChar) - 1)-1;
+            $colChar = PHPExcel_Cell::stringFromColumnIndex($indice);
+
             $objPHPExcel->getSheet(0)
                 -> getStyle ("A3:".$colChar."3")
                 -> getFill ()
