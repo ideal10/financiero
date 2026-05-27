@@ -310,11 +310,12 @@
                 cab.paga_ibc,
                 cab.paga_arl,
                 cab.paga_para,
-                cab.salario
+                cab.salario,
+                cab.tipo_inca
                 FROM hum_incapacidades_det det
                 LEFT JOIN hum_incapacidades cab ON cab.num_inca = det.num_inca
                 WHERE det.doc_funcionario = '$tercero' AND det.mes = '$mes'
-                AND det.vigencia = '$vigencia' AND cab.estado = 'S' AND det.tipo_inca != 'LNR'";
+                AND det.vigencia = '$vigencia' AND cab.estado = 'S'";
 
                 $arrVacaciones = $this->select($sqlVacaciones);
                 $arrIncapacidad = $this->select($sqlIncapacidad);
@@ -362,7 +363,7 @@
                     array_push($arrNovedades,[
                         "documento"=>$tercero,
                         "salario"=>$arrIncapacidad['salario'],
-                        "nombre_tercero"=>$contrato['nombre_tercero'],
+                        "nombre_tercero"=>$contrato['nombre'],
                         "nombre"=>"INCAPACIDADES - SUELDO PERSONAL DE NOMINA",
                         "dias"=>$arrIncapacidad['dias'],
                         "total"=>round($arrIncapacidad['total']),
