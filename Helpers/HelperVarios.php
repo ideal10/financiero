@@ -77,5 +77,65 @@
             return $formatoFecha;
         }
 
+        public static function setFirmasPdf($data){
+            $colores = getColores();
+
+            $pdf = $data['pdf'];
+            $firmas = $data['firmas'];
+
+
+            $anchoFirma = $data['ancho'];
+            $altoFirma  = $data['alto'];
+            $separacion = $data['separacion'];
+
+            $anchoHoja = $data['ancho_hoja'] ? $data['ancho_hoja'] : 0;
+
+            $xInicial = $data['x'] ? $data['x'] : 25;
+            $yInicial = $data['y'] ? $data['y'] : $pdf->GetY();
+            
+
+            foreach($firmas as $key => $value){
+                $nombreFirma[$key] =  $value['nombre'];
+                $cargoFirma[$key] =  $value['cargo'];
+            }
+
+            foreach ($nombreFirma as $key => $value) {
+
+                $x = $xInicial + (($anchoFirma + $separacion) * $key);
+
+                if($x > $anchoHoja){
+                    $x = $xInicial;
+                    $yInicial = $yInicial+$yCargo+$separacion+$altoFirma+20;
+                }
+
+                $pdf->SetXY($x, $yInicial);
+                $pdf->SetFont('helvetica', 'B', 9);
+                $pdf->SetFillColor(
+                    $colores['blue_light']['rgb']['r'],
+                    $colores['blue_light']['rgb']['g'],
+                    $colores['blue_light']['rgb']['b']
+                );
+
+                $pdf->Cell($anchoFirma, 4, 'Firma', 1, 0, 'C', 1);
+
+                $pdf->SetXY($x, $yInicial+4);
+                $pdf->SetFont('helvetica', '', 7);
+
+                $pdf->SetFillColor(
+                    $colores['white']['rgb']['r'],
+                    $colores['white']['rgb']['g'],
+                    $colores['white']['rgb']['b']
+                );
+
+                $pdf->Cell($anchoFirma, $altoFirma, '', 1, 0, 'L', 1);
+
+                $pdf->SetXY($x, $yInicial + 24);
+                $pdf->Cell($anchoFirma, 4, "Nombre: $value", 1, 0, 'L', 1);
+
+                $pdf->SetXY($x, $yInicial + 28);
+                $pdf->Cell($anchoFirma, 4, "Cargo: " . $cargoFirma[$key], 1, 0, 'L', 1);
+            }
+        }
+
     }
 ?>
