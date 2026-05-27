@@ -359,6 +359,8 @@
                 return $e['documento'] == $fila && $e['valor_neto'] > 0 && strpos($e['nombre'],"VACACIONES - SUELDO PERSONAL DE NOMINA") === false;
             }))[0];
 
+            
+
             $arrFilaEmpleado = [
                 "id"=>$arrFilaEmpleado['id'],
                 "documento"=>$arrFilaEmpleado['documento'],
@@ -382,34 +384,35 @@
             for ($j=0; $j < $totalColumnas; $j++) {
 
                 $columna = $arrColumnasNomina[$j];
-                $arrColumnaEmpleado = array_values(array_filter($data,function($e)use($columna){return $e['tipo_pago'] == $columna && $e['valor_neto'] != 0;}))[0];
-                $arrColumnaValor = array_values(array_filter($data,function($e)use($columna,$fila){return $e['tipo_pago'] == $columna && $fila == $e['documento'] && $e['valor_neto'] != 0;}));
-                
-                array_push($arrFilaEmpleado['columnas'],array(
-                    "nombre"=>ucfirst(strtolower($arrColumnaEmpleado['nombre'])),
-                    "valor"=>!empty($arrColumnaValor) ? $arrColumnaValor[0]['total'] : 0,
-                    "tipo"=>$arrColumnaValor[0]['tipo_pago']
-                ));
+                $arrColumnaEmpleado = array_values(array_filter($data,function($e)use($columna){return $e['tipo_pago'] === $columna && $e['valor_neto'] != 0;}))[0];
+                $arrColumnaValor = array_values(array_filter($data,function($e)use($columna,$fila){return $e['tipo_pago'] === $columna && $fila === $e['documento'] && $e['valor_neto'] != 0;}));
 
-                if(!empty($arrColumnaValor)){
-                    $intTotalSalud +=$arrColumnaValor[0]['valor_salud_empleado'];
-                    $intTotalPension +=$arrColumnaValor[0]['valor_pension_empleado'];
-                    $intTotalFsp +=$arrColumnaValor[0]['valor_fondo'];
-                    $intTotalRetencion +=$arrColumnaValor[0]['valor_retencion'];
-                    $intTotalDevengado +=$arrColumnaValor[0]['total'];
+                foreach ($arrColumnaValor as $columnaValor) {
+
+                    array_push($arrFilaEmpleado['columnas'],array(
+                        "nombre"=>ucfirst(strtolower($arrColumnaEmpleado['nombre'])),
+                        "valor"=>!empty($arrColumnaValor) ? $columnaValor['total'] : 0,
+                        "tipo"=>$columnaValor['tipo_pago']
+                    ));
+
+                    $intTotalSalud +=$columnaValor['valor_salud_empleado'];
+                    $intTotalPension +=$columnaValor['valor_pension_empleado'];
+                    $intTotalFsp +=$columnaValor['valor_fondo'];
+                    $intTotalRetencion +=$columnaValor['valor_retencion'];
+                    $intTotalDevengado +=$columnaValor['total'];
                 }
             }
             //Descuentos
             for ($j=0; $j < $totalColumnasDescuentos; $j++) {
 
                 $columna = $arrColumnasNominaDesc[$j];
-                $arrColumnaEmpleado = array_values(array_filter($arrDescuentos,function($e)use($columna){return $e['tipo_retencion'] == $columna;}))[0];
-                $arrColumnaValor = array_values(array_filter($arrDescuentos,function($e)use($columna,$fila){return $e['tipo_retencion'] == $columna && $fila == $e['tercero'];}));
+                $arrColumnaEmpleado = array_values(array_filter($arrDescuentos,function($e)use($columna){return $e['tipo_retencion'] === $columna;}))[0];
+                $arrColumnaValor = array_values(array_filter($arrDescuentos,function($e)use($columna,$fila){return $e['tipo_retencion'] === $columna && $fila == $e['tercero'];}));
                 
                 //Se valida cuando hay varios valores del mismo descuento
                 if(count($arrColumnaValor) > 0){
                     $valorDescuento = 0;
-
+                    
                     foreach($arrColumnaValor as $descuento){ $valorDescuento+=$descuento['valor']; }
 
                     array_push($arrFilaEmpleado['columnas_descuentos'],array(
