@@ -307,7 +307,7 @@
 			}
 
 			foreach ($arrFirmas as $index => $firma) {
-				if($firma['documento']!="BEN"){
+				if($firma['nombre']!="BENEFICIARIO"){
 					$bloque = $bloques[$index]; 
 					$arrFinal[] = [ 
 						"nombre" => $firma['nombre'],
