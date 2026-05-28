@@ -136,7 +136,6 @@ if(!empty($arrData)){
     }
 
     
-    
     $pdf->Output($strFileName.'.pdf', 'I');
 }    
 
