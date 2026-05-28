@@ -203,7 +203,7 @@
             FROM contexogenaparametros_det det
             INNER JOIN contexogenaparametros_cab cab
             ON cab.columna = det.columna_id
-            WHERE det.formato = '$formato'";
+            WHERE cab.formato = '$formato'";
             $arrConceptos = mysqli_fetch_all(mysqli_query($this->linkbd,$sqlConceptos),MYSQLI_ASSOC);
             $arrMovimientosCuenta = [];
             $arrMovPrincipal = [];
