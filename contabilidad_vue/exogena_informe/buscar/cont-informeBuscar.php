@@ -377,7 +377,7 @@
             FROM contexogenaparametros_cab cab
             INNER JOIN contexogenacolumnas col
             ON cab.columna = col.id
-            WHERE formato = '$formato'";
+            WHERE cab.formato = '$formato'";
             $columnas = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             $totalCol = count($columnas);
             for ($i=0; $i < $totalCol ; $i++) {
