@@ -4,6 +4,7 @@
         function __construct(){
             parent::__construct();
         }
+
         public function selectLiquidaciones($intPaginas,$intPaginaNow,$strFechaInicial,$strFechaFinal,$strCodigo){
             $limit ="";
             $intInicio = ($intPaginaNow-1)*$intPaginas;
@@ -46,6 +47,7 @@
             $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
             return $arrResponse;
         }
+
         public function selectLiquidacion(int $intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;
             $sql="SELECT cab.id_nom,cab.fecha,m.nombre as mes,
@@ -156,7 +158,7 @@
             }
 
             foreach ($retenciones as $det) {
-                $det['tipo']="descuento";
+                $det['tipo']="retenciones";
                 $det['documento_entidad'] = $entidad['nit'];
                 $det['nombre_entidad'] = $entidad['razonsocial'];
                 $arrDescuentos[] = $det;
