@@ -42,5 +42,7 @@
 
     //Reportes
     $router->setRoute("administracion/reportes/auditoria/","Administracion/Reportes/Auditoria/index");
+    $router->setRoute("administracion/reportes/auditoria-pdf/","Administracion/Reportes/Auditoria/pdf");
+    $router->setRoute("administracion/reportes/auditoria-excel/","Administracion/Reportes/Auditoria/excel");
 ?>
 

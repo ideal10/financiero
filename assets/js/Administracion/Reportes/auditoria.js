@@ -125,7 +125,7 @@ const app = ({
         },
 
         exportData:function(){
-            let urlExport =base_url+"/administracion/reportes/auditoria/excel";
+            let urlExport =base_url+"/administracion/reportes/auditoria-excel";
             const form = document.createElement("form");
             form.method ="post";
             form.target="_blank";
@@ -144,7 +144,7 @@ const app = ({
         },
         
         exportPdf:function(){
-            let urlExport =base_url+"/administracion/reportes/auditoria/pdf";
+            let urlExport =base_url+"/administracion/reportes/auditoria-pdf";
             const form = document.createElement("form");
             form.method ="post";
             form.target="_blank";
