@@ -307,18 +307,19 @@
 			}
 
 			foreach ($arrFirmas as $index => $firma) {
-				$bloque = $bloques[$index]; 
-				$arrFinal[] = [ 
-					"nombre" => $firma['nombre'],
-					"documento"=> '',
-					"cargo" => $firma['cargo'],
-					'x' => $bloque["x"], 
-					'y' => $bloque["y"], 
-					'titulo' =>$bloque['titulo'], 
-					'cc' => $bloque['cc']
-				];
+				if($firma['documento']!="BEN"){
+					$bloque = $bloques[$index]; 
+					$arrFinal[] = [ 
+						"nombre" => $firma['nombre'],
+						"documento"=> '',
+						"cargo" => $firma['cargo'],
+						'x' => $bloque["x"], 
+						'y' => $bloque["y"], 
+						'titulo' =>$bloque['titulo'], 
+						'cc' => $bloque['cc']
+					];
+				}
 			}
-
 			
 
 			// Configuración de bloques
