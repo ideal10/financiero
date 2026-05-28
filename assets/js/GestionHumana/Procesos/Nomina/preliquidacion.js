@@ -408,11 +408,11 @@ var app = new Vue({
                 let transporte = 0;
                 let alimentacion = 0;
 
-                if(salario <= app.base_alimentacion){
+                if(e.salario <= app.txtBaseAlimentacion){
                     alimentacion = Math.round((app.txtAuxAlimentacion/e.dias_original)*diasLaborados);
                 }
 
-                if(salario <= app.base_transporte){
+                if(e.salario <= app.txtBaseTransporte){
                     transporte = Math.round((app.txtAuxTransporte/e.dias_original)*diasLaborados);
                 }
 
