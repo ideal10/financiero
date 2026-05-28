@@ -90,10 +90,7 @@
         $colores = getColores();
 
         setFirmaPdf(["firma"=>21,"consecutivo"=>0,"fecha"=>$arrData['fecha']]);
-        $firma = getFirmaPdf(["firma"=>21,"consecutivo"=>0,"fecha"=>$arrData['fecha']]);
-
-        $nombreFirma = !empty($firma) ? ucwords(strtolower($firma[0]['nombre'])) : "";
-        $cargoFirma = !empty($firma) ? ucfirst(strtolower($firma[0]['cargo'])) : "";
+        $firmas = getFirmaPdf(["firma"=>21,"consecutivo"=>0,"fecha"=>$arrData['fecha']]);
 
         $pdf->SetCreator(PDF_CREATOR);
         $pdf->SetAuthor('IDEALSAS');
@@ -284,28 +281,17 @@
             $pdf->MultiCell($ancho,$alturaEncabezado,formatNum($det['total']),"LRTB",'R',true,0,'','',true,0,false,true,0,'M',true);
         }
 
-        $pdf->setY(140);
-        $pdf->MultiCell(190,4,$strFirma,"",'L',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->ln(); 
-        $pdf->ln();
-        
-        $pdf->setX(100);
-        $pdf->SetFont('helvetica','B',9);
-        $pdf->SetFillColor($colores['blue_light']['rgb']['r'],$colores['blue_light']['rgb']['g'],$colores['blue_light']['rgb']['b']);
-        $pdf->cell(90,4,"Firma",'LRTB',0,'C',1);
-        $pdf->ln();
-        $pdf->setX(100);
-        $pdf->SetFont('helvetica','',7);
-        $pdf->SetFillColor($colores['white']['rgb']['r'],$colores['white']['rgb']['g'],$colores['white']['rgb']['b']);
-        $pdf->cell(90,20,'','LRTB',0,'L',1);
-        $pdf->ln();
-        $pdf->setX(100);
-        $pdf->cell(90,4,"Nombre: $nombreFirma",'LRTB',0,'L',1);
-        $pdf->ln();
-        $pdf->setX(100);
-        $pdf->cell(90,4,"Cargo: $cargoFirma",'LRTB',0,'L',1);
+        HelperVarios::setFirmasPdf([
+            "pdf"=>$pdf,
+            "firmas"=>$firmas,
+            "ancho"=>80,
+            "alto"=>20,
+            "separacion"=>10,
+            "x"=>18,
+            "y"=>20,
+            "ancho_hoja"=>277,
+        ]);
     
-
         $pdf->Output($strNombreArchivo.'.pdf', 'I');
 
     }
@@ -359,6 +345,8 @@
                 return $e['documento'] == $fila && $e['valor_neto'] > 0 && strpos($e['nombre'],"VACACIONES - SUELDO PERSONAL DE NOMINA") === false;
             }))[0];
 
+            
+
             $arrFilaEmpleado = [
                 "id"=>$arrFilaEmpleado['id'],
                 "documento"=>$arrFilaEmpleado['documento'],
@@ -382,34 +370,35 @@
             for ($j=0; $j < $totalColumnas; $j++) {
 
                 $columna = $arrColumnasNomina[$j];
-                $arrColumnaEmpleado = array_values(array_filter($data,function($e)use($columna){return $e['tipo_pago'] == $columna && $e['valor_neto'] != 0;}))[0];
-                $arrColumnaValor = array_values(array_filter($data,function($e)use($columna,$fila){return $e['tipo_pago'] == $columna && $fila == $e['documento'] && $e['valor_neto'] != 0;}));
-                
-                array_push($arrFilaEmpleado['columnas'],array(
-                    "nombre"=>ucfirst(strtolower($arrColumnaEmpleado['nombre'])),
-                    "valor"=>!empty($arrColumnaValor) ? $arrColumnaValor[0]['total'] : 0,
-                    "tipo"=>$arrColumnaValor[0]['tipo_pago']
-                ));
+                $arrColumnaEmpleado = array_values(array_filter($data,function($e)use($columna){return $e['tipo_pago'] === $columna && $e['valor_neto'] != 0;}))[0];
+                $arrColumnaValor = array_values(array_filter($data,function($e)use($columna,$fila){return $e['tipo_pago'] === $columna && $fila === $e['documento'] && $e['valor_neto'] != 0;}));
 
-                if(!empty($arrColumnaValor)){
-                    $intTotalSalud +=$arrColumnaValor[0]['valor_salud_empleado'];
-                    $intTotalPension +=$arrColumnaValor[0]['valor_pension_empleado'];
-                    $intTotalFsp +=$arrColumnaValor[0]['valor_fondo'];
-                    $intTotalRetencion +=$arrColumnaValor[0]['valor_retencion'];
-                    $intTotalDevengado +=$arrColumnaValor[0]['total'];
+                foreach ($arrColumnaValor as $columnaValor) {
+
+                    array_push($arrFilaEmpleado['columnas'],array(
+                        "nombre"=>ucfirst(strtolower($arrColumnaEmpleado['nombre'])),
+                        "valor"=>!empty($arrColumnaValor) ? $columnaValor['total'] : 0,
+                        "tipo"=>$columnaValor['tipo_pago']
+                    ));
+
+                    $intTotalSalud +=$columnaValor['valor_salud_empleado'];
+                    $intTotalPension +=$columnaValor['valor_pension_empleado'];
+                    $intTotalFsp +=$columnaValor['valor_fondo'];
+                    $intTotalRetencion +=$columnaValor['valor_retencion'];
+                    $intTotalDevengado +=$columnaValor['total'];
                 }
             }
             //Descuentos
             for ($j=0; $j < $totalColumnasDescuentos; $j++) {
 
                 $columna = $arrColumnasNominaDesc[$j];
-                $arrColumnaEmpleado = array_values(array_filter($arrDescuentos,function($e)use($columna){return $e['tipo_retencion'] == $columna;}))[0];
-                $arrColumnaValor = array_values(array_filter($arrDescuentos,function($e)use($columna,$fila){return $e['tipo_retencion'] == $columna && $fila == $e['tercero'];}));
+                $arrColumnaEmpleado = array_values(array_filter($arrDescuentos,function($e)use($columna){return $e['tipo_retencion'] === $columna;}))[0];
+                $arrColumnaValor = array_values(array_filter($arrDescuentos,function($e)use($columna,$fila){return $e['tipo_retencion'] === $columna && $fila == $e['tercero'];}));
                 
                 //Se valida cuando hay varios valores del mismo descuento
                 if(count($arrColumnaValor) > 0){
                     $valorDescuento = 0;
-
+                    
                     foreach($arrColumnaValor as $descuento){ $valorDescuento+=$descuento['valor']; }
 
                     array_push($arrFilaEmpleado['columnas_descuentos'],array(

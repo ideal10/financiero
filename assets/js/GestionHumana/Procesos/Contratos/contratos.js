@@ -208,7 +208,13 @@ var app = new Vue({
                 this.terceroType=1;
 
                 this.objTercero = data.tercero;
-                this.objCargo = data.cargo;
+
+                if(data.cargo != null){
+                    this.objCargo = data.cargo;
+                }else{
+                    this.objCargo = {codigo:"",nombre:"",valor:0,requisitos:[]}
+                }
+
                 this.objEps = data.seguridad.tercero_eps;
                 this.objArl = data.seguridad.tercero_arl;
                 this.objAfp = data.seguridad.tercero_afp;

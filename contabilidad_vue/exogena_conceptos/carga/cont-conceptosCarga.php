@@ -78,7 +78,7 @@
         }
         public function insertColumnaExogena($nombre,$tipo){
             $sql = "INSERT INTO contexogenacolumnas(nombre,tipo,estado)
-            VALUES('$nombre',$tipo,'S')";
+            VALUES('$nombre','$tipo','S')";
             $request = mysqli_query($this->linkbd,$sql);
             return $request;
         }

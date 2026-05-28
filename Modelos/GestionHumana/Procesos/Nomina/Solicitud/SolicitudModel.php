@@ -38,6 +38,12 @@
             return $return;
         }
 
+        public function updateData($intConsecutivo,$strFecha){
+            $sql = "UPDATE ccpet_solicitudnomina_cdp_cab SET fecha =? WHERE id = ?";
+            $request = $this->update($sql,[$strFecha,$intConsecutivo]);
+            return $request;exit;
+        }
+
         public function insertDet(int $intConsecutivo,array $data){
             $this->intConsecutivo = $intConsecutivo;
             foreach ($data as $det) {
