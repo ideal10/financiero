@@ -610,6 +610,7 @@
             $intTotalRetencion = 0;
             $intTotalDescuentos = 0;
             $intTotalDevengado = 0;
+
             //Pagos
             for ($j=0; $j < $totalColumnas; $j++) {
 
@@ -617,19 +618,23 @@
                 $arrColumnaEmpleado = array_values(array_filter($data,function($e)use($columna){return $e['tipo_pago'] === $columna && $e['valor_neto'] != 0;}))[0];
                 $arrColumnaValor = array_values(array_filter($data,function($e)use($columna,$fila){return $e['tipo_pago'] === $columna && $fila === $e['documento'] && $e['valor_neto'] != 0;}));
                 
+                $valorTotal = 0;
+                foreach($arrColumnaValor as $val){
+                    $intTotalSalud +=$val['valor_salud_empleado'];
+                    $intTotalPension +=$val['valor_pension_empleado'];
+                    $intTotalFsp +=$val['valor_fondo'];
+                    $intTotalRetencion +=$val['valor_retencion'];
+                    $valorTotal+=$val['total'];
+                }
+
                 array_push($arrFilaEmpleado['columnas'],array(
                     "nombre"=>ucfirst(strtolower($arrColumnaEmpleado['nombre'])),
-                    "valor"=>!empty($arrColumnaValor) ? $arrColumnaValor[0]['total'] : 0,
+                    "valor"=>$valorTotal,
                 ));
 
-                if(!empty($arrColumnaValor)){
-                    $intTotalSalud +=$arrColumnaValor[0]['valor_salud_empleado'];
-                    $intTotalPension +=$arrColumnaValor[0]['valor_pension_empleado'];
-                    $intTotalFsp +=$arrColumnaValor[0]['valor_fondo'];
-                    $intTotalRetencion +=$arrColumnaValor[0]['valor_retencion'];
-                    $intTotalDevengado +=$arrColumnaValor[0]['total'];
-                }
+                $intTotalDevengado +=$valorTotal;
             }
+
             //Descuentos
             for ($j=0; $j < $totalColumnasDescuentos; $j++) {
 
@@ -657,6 +662,7 @@
                 }
 
             }
+
             $intTotalDescuentos = $intTotalSalud+$intTotalPension+$intTotalDescuentos+$intTotalFsp+$intTotalRetencion;
             $arrFilaEmpleado['salud'] = $intTotalSalud;
             $arrFilaEmpleado['pension'] = $intTotalPension;
