@@ -41,7 +41,7 @@
         public function updateData($intConsecutivo,$strFecha){
             $sql = "UPDATE ccpet_solicitudnomina_cdp_cab SET fecha =? WHERE id = ?";
             $request = $this->update($sql,[$strFecha,$intConsecutivo]);
-            return $request;exit;
+            return $request;
         }
 
         public function insertDet(int $intConsecutivo,array $data){
@@ -209,6 +209,7 @@
                 LEFT JOIN ccpethumvariables vap ON det.tipopago = vap.codigo
                 LEFT JOIN terceros t ON det.cedulanit = t.cedulanit
                 WHERE det.id_nom = {$request['id']}";
+
                 $request['detalle'] = $this->select_all($sql);
 
             }
