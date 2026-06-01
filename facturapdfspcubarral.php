@@ -1142,5 +1142,31 @@
 			$saldosOtrosPagos = 0;
 		}
 	}
-	$pdf->Output('Listadofacturas.pdf', 'I');
+	
+	if ($_POST['grupo'] == 1) {
+		// Definimos un nombre único para el lote de facturas
+		$nombreArchivo = "Lote_Facturas_Corte_" . $_POST['idCorte'] . "_" . time() . ".pdf";
+		$rutaCarpeta = __DIR__ . "/informacion/";
+		$rutaDestino = $rutaCarpeta . $nombreArchivo;
+		$rutaEnvio = "informacion/" . $nombreArchivo;
+
+		// Aseguramos que la carpeta destino exista
+		if (!is_dir($rutaCarpeta)) {
+			mkdir($rutaCarpeta, 0777, true);
+		}
+
+		// Guardamos el PDF físicamente en el servidor ('F' de File)
+		// Nota: la firma de TCPDF es Output($filename, $dest)
+		$pdf->Output($rutaDestino, 'F');
+
+		// Enviamos la respuesta JSON que el JavaScript está esperando recibir
+		header('Content-Type: application/json');
+		echo json_encode([
+			"success" => true,
+			"url" => $rutaEnvio
+		]);
+		exit;
+	} else {
+		$pdf->Output('Listadofacturas.pdf', 'I');
+	}
 ?>
