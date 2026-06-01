@@ -388,12 +388,12 @@ ini_set('max_execution_time', 3600);
 					if ($opcion == 1) {
 						$ntr = buscatercero($row[6]);
 						//**busca retenciones en la fuente ***
-						$sqlr = "select sum(valor) from tesoordenpago_retenciones,tesoretenciones where tesoretenciones.destino='N' and iva<>1 and tesoordenpago_retenciones.id_orden=$row[0] and tesoordenpago_retenciones.id_retencion=tesoretenciones.id";
+						$sqlr = "select sum(valor) from tesoordenpago_retenciones,tesoretenciones, tesoretenciones_det where tesoretenciones_det.destino='N' and iva<>1 and tesoordenpago_retenciones.id_orden=$row[0] and tesoordenpago_retenciones.id_retencion=tesoretenciones.id and tesoretenciones.codigo=tesoretenciones_det.codigo";
 						$respret = mysqli_query($linkbd, $sqlr);
 						$rowret = mysqli_fetch_row($respret);
 						$valret = 0;
 						$valret += $rowret[0];
-						$sqlr = "select sum(valor) from tesoordenpago_retenciones,tesoretenciones where tesoretenciones.destino='N' and iva=1 and tesoordenpago_retenciones.id_orden=$row[0] and tesoordenpago_retenciones.id_retencion=tesoretenciones.id";
+						$sqlr = "select sum(valor) from tesoordenpago_retenciones,tesoretenciones, tesoretenciones_det where tesoretenciones_det.destino='N' and iva=1 and tesoordenpago_retenciones.id_orden=$row[0] and tesoordenpago_retenciones.id_retencion=tesoretenciones.id and tesoretenciones.codigo=tesoretenciones_det.codigo";
 						$respret = mysqli_query($linkbd, $sqlr);
 						$rowret = mysqli_fetch_row($respret);
 						$valretiva = 0;
@@ -422,12 +422,12 @@ ini_set('max_execution_time', 3600);
 
 						$ntr = buscatercero($row[11]);
 						//**busca retenciones en la fuente ***
-						$sqlr = "select sum(valor) from tesoordenpago_retenciones,tesoretenciones where tesoretenciones.destino='N' and iva<>1 and tesoordenpago_retenciones.id_orden=$row[2] and tesoordenpago_retenciones.id_retencion=tesoretenciones.id";
+						$sqlr = "select sum(valor) from tesoordenpago_retenciones,tesoretenciones, tesoretenciones_det where tesoretenciones_det.destino='N' and iva<>1 and tesoordenpago_retenciones.id_orden=$row[2] and tesoordenpago_retenciones.id_retencion=tesoretenciones.id and tesoretenciones.codigo=tesoretenciones_det.codigo";
 						$respret = mysqli_query($linkbd, $sqlr);
 						$rowret = mysqli_fetch_row($respret);
 						$valret = 0;
 						$valret += $rowret[0];
-						$sqlr = "select sum(valor) from tesoordenpago_retenciones,tesoretenciones where tesoretenciones.destino='N' and iva=1 and tesoordenpago_retenciones.id_orden=$row[2] and tesoordenpago_retenciones.id_retencion=tesoretenciones.id";
+						$sqlr = "select sum(valor) from tesoordenpago_retenciones,tesoretenciones, tesoretenciones_det where tesoretenciones_det.destino='N' and iva=1 and tesoordenpago_retenciones.id_orden=$row[2] and tesoordenpago_retenciones.id_retencion=tesoretenciones.id and tesoretenciones.codigo=tesoretenciones_det.codigo";
 						$respret = mysqli_query($linkbd, $sqlr);
 						$rowret = mysqli_fetch_row($respret);
 						$valretiva = 0;
