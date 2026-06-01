@@ -38,7 +38,8 @@
 		require_once(dirname(__FILE__).'/lang/spa.php');
 		$pdf->setLanguageArray($l);
 	}
-	ini_set('max_execution_time', 7200);
+	ini_set('max_execution_time', 0);
+	set_time_limit(0);
 	$yy=0;
 	$xx=0;
 	$linkbd = conectar_v7();
@@ -239,7 +240,7 @@
 				$valor_ap = 0;
 			}
 
-			if($datosOtrosCobrosAc[$numfac]['deuda_anterior'] > 0){
+			if($datosOtrosCobrosAc[$numfac]['deuda_anterior'] != 0){
 				$concepto_otros[$zyx] = "SALDO ACUEDUCTO: ";
 				$valor_otros[$zyx] = $datosOtrosCobrosAc[$numfac]['deuda_anterior'];
 				$saldosOtrosPagos += $datosOtrosCobrosAc[$numfac]['deuda_anterior'];
@@ -1249,7 +1250,6 @@
 		$nombreArchivo = "Lote_Facturas_Corte_" . $_POST['idCorte'] . "_" . time() . ".pdf";
 		$rutaCarpeta = __DIR__ . "/informacion/";
 		$rutaDestino = $rutaCarpeta . $nombreArchivo;
-		$rutaEnvio = "informacion/" . $nombreArchivo;
 
 		// Aseguramos que la carpeta destino exista
 		if (!is_dir($rutaCarpeta)) {
@@ -1257,14 +1257,18 @@
 		}
 
 		// Guardamos el PDF físicamente en el servidor ('F' de File)
-		// Nota: la firma de TCPDF es Output($filename, $dest)
 		$pdf->Output($rutaDestino, 'F');
+
+		// URL pública desde la raíz de la aplicación
+		$baseUrl = rtrim(dirname($_SERVER['SCRIPT_NAME']), '/\\');
+		$urlPublica = $baseUrl . "/informacion/" . $nombreArchivo;
 
 		// Enviamos la respuesta JSON que el JavaScript está esperando recibir
 		header('Content-Type: application/json');
 		echo json_encode([
 			"success" => true,
-			"url" => $rutaEnvio
+			"url" => $urlPublica,
+			"nombreArchivo" => $nombreArchivo
 		]);
 		exit;
 	} else {

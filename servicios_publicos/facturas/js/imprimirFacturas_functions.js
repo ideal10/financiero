@@ -142,9 +142,14 @@ var app = new Vue({
             .then(res => {
                 Swal.close(); // Cerramos el loader
 
-                if (res.success) {
-                    // Abrimos el PDF generado en una nueva pestaña listo para impresión/guardado
-                    window.open(res.url, '_blank');
+                if (res.success && res.url) {
+                    const downloadLink = document.createElement('a');
+                    downloadLink.href = res.url;
+                    downloadLink.target = '_blank';
+                    downloadLink.download = res.nombreArchivo || 'Lote_Facturas.pdf';
+                    document.body.appendChild(downloadLink);
+                    downloadLink.click();
+                    document.body.removeChild(downloadLink);
                 } else {
                     Swal.fire("Error", res.message || "No se pudo generar el archivo.", "error");
                 }
