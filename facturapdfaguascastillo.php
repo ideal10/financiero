@@ -147,7 +147,7 @@
 			$resservicio1 = mysqli_query($linkbd,$sqlservicio1);
 			$rowservicio1 = mysqli_fetch_assoc($resservicio1);
 
-			if($rowservicio1["deuda_anterior"] > 0){
+			if($rowservicio1["deuda_anterior"] != 0){
 				$concepto_otros[$zyx] = "SALDO ACUEDUCTO: ";
 				$valor_otros[$zyx] = $rowservicio1["deuda_anterior"];
 				$saldosOtrosPagos += $rowservicio1["deuda_anterior"];
