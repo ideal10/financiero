@@ -59,7 +59,7 @@
                     if($i==9)$columnas[$i]['celdas'][$j] = $tercero != ""? $tercero['direccion']:"";
                     if($i==10)$columnas[$i]['celdas'][$j] = $tercero != ""? $tercero['depto']:"";
                     if($i==11)$columnas[$i]['celdas'][$j] = $tercero != ""? $tercero['mnpio']:"";
-                    if($i==12)$columnas[$i]['celdas'][$j] = 167;
+                    if($i==12)$columnas[$i]['celdas'][$j] = 169;
                     //Celdas de columnas calculadas
                     if($i>12){
                         $columnas[$i]['celdas'][$j] = 0;
