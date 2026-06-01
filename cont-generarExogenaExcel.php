@@ -227,7 +227,7 @@
             FROM contexogenaparametros_det det
             INNER JOIN contexogenaparametros_cab cab
             ON cab.columna = det.columna_id
-            WHERE det.formato = '$formato'";
+            WHERE cab.formato = '$formato'";
             $arrConceptos = mysqli_fetch_all(mysqli_query($this->linkbd,$sqlConceptos),MYSQLI_ASSOC);
             $arrMovimientosCuenta = [];
             $arrMovPrincipal = [];
@@ -401,7 +401,7 @@
             FROM contexogenaparametros_cab cab
             INNER JOIN contexogenacolumnas col
             ON cab.columna = col.id
-            WHERE formato = '$formato'";
+            WHERE cab.formato = '$formato'";
             $columnas = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             $totalCol = count($columnas);
             for ($i=0; $i < $totalCol ; $i++) {
