@@ -128,41 +128,30 @@ var app = new Vue({
             formData.append("idCorte", this.periodoId);
             formData.append("grupo", 1);
 
-            // 3. Enviar la petición de forma asíncrona mediante Fetch
-            fetch(this.namePdf, {
-                method: 'POST',
-                body: formData
-            })
-            .then(response => {
-                if (!response.ok) {
-                    throw new Error('Error en el servidor al procesar el PDF');
-                }
-                return response.json(); // Esperamos una respuesta JSON desde PHP
-            })
-            .then(res => {
-                Swal.close(); // Cerramos el loader
+            // 3. Enviar los datos mediante un formulario POST directo
+            const actionUrl = this.namePdf;
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = actionUrl;
+            form.target = '_blank';
+            form.style.display = 'none';
 
-                if (res.success && res.url) {
-                    const downloadLink = document.createElement('a');
-                    downloadLink.href = res.url;
-                    downloadLink.target = '_blank';
-                    downloadLink.download = res.nombreArchivo || 'Lote_Facturas.pdf';
-                    document.body.appendChild(downloadLink);
-                    downloadLink.click();
-                    document.body.removeChild(downloadLink);
-                } else {
-                    Swal.fire("Error", res.message || "No se pudo generar el archivo.", "error");
-                }
-            })
-            .catch(error => {
-                Swal.close();
-                Swal.fire(
-                    "Tiempo de espera agotado", 
-                    "El proceso es muy pesado y el navegador perdió la conexión directa, pero es probable que se siga generando en el servidor. Intenta descargarlo de nuevo en unos instantes.", 
-                    "error"
-                );
-                console.error(error);
-            });
+            const appendField = (name, value) => {
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = name;
+                input.value = value;
+                form.appendChild(input);
+            };
+
+            appendField('facturas', JSON.stringify(facturas));
+            appendField('idCorte', this.periodoId);
+            appendField('grupo', 1);
+
+            document.body.appendChild(form);
+            form.submit();
+            document.body.removeChild(form);
+            Swal.close();
         },
     },
     computed:{

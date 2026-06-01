@@ -1248,28 +1248,9 @@
 	if ($_POST['grupo'] == 1) {
 		// Definimos un nombre único para el lote de facturas
 		$nombreArchivo = "Lote_Facturas_Corte_" . $_POST['idCorte'] . "_" . time() . ".pdf";
-		$rutaCarpeta = __DIR__ . "/informacion/";
-		$rutaDestino = $rutaCarpeta . $nombreArchivo;
-
-		// Aseguramos que la carpeta destino exista
-		if (!is_dir($rutaCarpeta)) {
-			mkdir($rutaCarpeta, 0777, true);
-		}
-
-		// Guardamos el PDF físicamente en el servidor ('F' de File)
-		$pdf->Output($rutaDestino, 'F');
-
-		// URL pública desde la raíz de la aplicación
-		$baseUrl = rtrim(dirname($_SERVER['SCRIPT_NAME']), '/\\');
-		$urlPublica = $baseUrl . "/informacion/" . $nombreArchivo;
-
-		// Enviamos la respuesta JSON que el JavaScript está esperando recibir
-		header('Content-Type: application/json');
-		echo json_encode([
-			"success" => true,
-			"url" => $urlPublica,
-			"nombreArchivo" => $nombreArchivo
-		]);
+		
+		// Enviamos el PDF directamente al navegador para descarga
+		$pdf->Output($nombreArchivo, 'D');
 		exit;
 	} else {
 		$pdf->Output('Listadofacturas.pdf', 'I');
