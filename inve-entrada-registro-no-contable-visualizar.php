@@ -167,7 +167,7 @@ if (!checkPermisoLegacy("r", "inve-menu-registro-no-contable.php")) {
                             <th>Nombre</th>
                             <th>Unidad</th>
                             <th>Marca</th>
-                            <th>Modelo</th>
+                            <th>Referencia</th>
                             <th>Serie</th>
                             <th>Bodega</th>
                             <th>Valor unitario</th>
