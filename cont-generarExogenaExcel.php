@@ -135,8 +135,10 @@
         public function filtrarMovimientosTercero($arrMovimientosCuenta){
             $arrFilas = [];
             //Filtro los movimientos por tercero y los agrego a un nuevo array
+            $comprobantesProcesados = [];
             for ($i=0; $i < count($arrMovimientosCuenta); $i++) {
                 $totalFilas = count($arrFilas);
+
                 if($totalFilas>0){
                     $flag = true;
                     for ($j=0; $j < count($arrFilas); $j++) {
@@ -168,6 +170,8 @@
                     array_push($arrFilas,$arrMovimientosCuenta[$i]);
                 }
             }
+            //dep($arrFilas);exit;
+
             //Iteración para reasignar columnas a la fila correspondiente
             for ($i=0; $i < count($arrFilas); $i++) {
                 //ordeno las columnas por id de columna que va en cada fila o movimiento
@@ -225,6 +229,8 @@
                 }
                 $arrFilas[$i]['columnas_info'] = $newColumnas;
             }
+            
+            
             return $arrFilas;
         }
 
@@ -346,7 +352,7 @@
             and comprobante_det.tipo_comp <> 13
             group by comprobante_det.cuenta, comprobante_det.tercero,comprobante_det.numerotipo
             order by comprobante_det.cuenta, comprobante_cab.fecha,
-            comprobante_cab.tipo_comp, comprobante_cab.numerotipo,comprobante_det.id_det;";
+            comprobante_cab.tipo_comp, comprobante_cab.numerotipo";
             $movimientos = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             $total = count($movimientos);
             for ($i=0; $i < $total ; $i++) {

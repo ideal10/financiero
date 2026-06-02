@@ -335,7 +335,7 @@
             and comprobante_det.tipo_comp <> 13
             group by comprobante_det.cuenta, comprobante_det.tercero,comprobante_det.numerotipo
             order by comprobante_det.cuenta, comprobante_cab.fecha,
-            comprobante_cab.tipo_comp, comprobante_cab.numerotipo,comprobante_det.id_det;";
+            comprobante_cab.tipo_comp, comprobante_cab.numerotipo";
             $movimientos = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             $total = count($movimientos);
             for ($i=0; $i < $total ; $i++) {
