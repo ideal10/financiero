@@ -151,11 +151,12 @@
 
                             $arrColumnas = $arrFilas[$j]['columnas_info'];
                             $nuevaCol = $arrMovimientosCuenta[$i]['columnas_info'][0];
-                            
-                            if(!in_array($nuevaCol['comprobante'],$comprobantesProcesados[$tercero][$nuevaCol['columna']])){
+
+                            $llave = $tercero.$nuevaCol['columna'].$nuevaCol['columna'].$nuevaCol['is_main'];
+                            if(!in_array($nuevaCol['comprobante'],$comprobantesProcesados[$llave])){
                                 array_push($arrColumnas,$nuevaCol);
                                 $arrFilas[$j]['columnas_info'] = $arrColumnas;
-                                $comprobantesProcesados[$tercero][$nuevaCol['columna']][] = $nuevaCol['comprobante'];
+                                $comprobantesProcesados[$llave][] = $nuevaCol['comprobante'];
                             }
 
                             $flag = false;
@@ -170,7 +171,6 @@
                     array_push($arrFilas,$arrMovimientosCuenta[$i]);
                 }
             }
-            //dep($arrFilas);exit;
 
             //Iteración para reasignar columnas a la fila correspondiente
             for ($i=0; $i < count($arrFilas); $i++) {

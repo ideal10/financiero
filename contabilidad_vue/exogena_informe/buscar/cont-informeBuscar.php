@@ -135,11 +135,12 @@
 
                             $arrColumnas = $arrFilas[$j]['columnas_info'];
                             $nuevaCol = $arrMovimientosCuenta[$i]['columnas_info'][0];
-                            
-                            if(!in_array($nuevaCol['comprobante'],$comprobantesProcesados[$tercero][$nuevaCol['columna']])){
+
+                            $llave = $tercero.$nuevaCol['columna'].$nuevaCol['columna'].$nuevaCol['is_main'];
+                            if(!in_array($nuevaCol['comprobante'],$comprobantesProcesados[$llave])){
                                 array_push($arrColumnas,$nuevaCol);
                                 $arrFilas[$j]['columnas_info'] = $arrColumnas;
-                                $comprobantesProcesados[$tercero][$nuevaCol['columna']][] = $nuevaCol['comprobante'];
+                                $comprobantesProcesados[$llave][] = $nuevaCol['comprobante'];
                             }
 
                             $flag = false;
@@ -361,7 +362,7 @@
             and comprobante_det.tipo_comp=comprobante_cab.tipo_comp
             and comprobante_det.numerotipo=comprobante_cab.numerotipo
             and comprobante_cab.estado='1' and comprobante_cab.tipo_comp<>'7'
-            group by comprobante_det.cuenta order by comprobante_cab.tipo_comp, comprobante_cab.numerotipo,comprobante_det.id_det";
+            group by comprobante_det.cuenta order by comprobante_cab.tipo_comp, comprobante_cab.numerotipo";
             $periodoAnterior = mysqli_query($this->linkbd,$sqlPeriodoAnterior)->fetch_assoc();
             $saldoAnterior = !empty($periodoAnterior) ? $periodoAnterior['saldof'] : 0;
 
@@ -372,7 +373,7 @@
             and comprobante_det.tipo_comp=comprobante_cab.tipo_comp and  comprobante_det.numerotipo=comprobante_cab.numerotipo
             and comprobante_cab.estado='1' and comprobante_cab.tipo_comp='7'
             AND YEAR(comprobante_cab.fecha) = '$fecha' AND comprobante_cab.tipo_comp <> '7'
-            group by comprobante_det.cuenta order by comprobante_cab.tipo_comp, comprobante_cab.numerotipo,comprobante_det.id_det";
+            group by comprobante_det.cuenta order by comprobante_cab.tipo_comp, comprobante_cab.numerotipo";
 
             $saldoComprobanteInicial = mysqli_query($this->linkbd,$sqlComprobanteInicial)->fetch_assoc();
             $saldoComprobanteInicial = !empty($saldoComprobanteInicial) ? $saldoComprobanteInicial['saldof'] : 0;
