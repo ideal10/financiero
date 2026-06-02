@@ -360,7 +360,7 @@ ini_set('max_execution_time', 3600);
 					//global $linkbd;
 					$linkbd = conectar_v7();
 					$linkbd->set_charset("utf8");
-					$sql = "SELECT SUM(valor) FROM tesoegresosnomina_det WHERE id_egreso='$codigo' AND tipo='$tipo'";
+					$sql = "SELECT SUM(valordevengado) FROM tesoegresosnomina_det WHERE id_egreso='$codigo' AND tipo='$tipo'";
 					$res = mysqli_query($linkbd, $sql);
 					$row = mysqli_fetch_row($res);
 					return $row[0];
