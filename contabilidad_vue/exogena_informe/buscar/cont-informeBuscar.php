@@ -19,6 +19,7 @@
     class Plantilla{
         private $linkbd;
         private $arrData;
+        private $conceptos;
         
         public function __construct() {
             $this->linkbd = conectar_v7();
@@ -56,21 +57,27 @@
             $arrMovimientosCuenta = $this->selectMovimientosCuenta($fecha,$formato);
             $totalColumnas = count($arrColumnas);
             $arrFilas = $this->filtrarMovimientosTercero($arrMovimientosCuenta);
-            //dep($arrFilas);exit;
             $totalFilas = count($arrFilas);
             //Itero filas a mostrar
             for ($i=0; $i < $totalFilas; $i++) {
                 $arrNewColumnas = $arrColumnas;
                 $columnasInfo = $arrFilas[$i]['columnas_info'];
                 $totalColumnasInfo = count($columnasInfo);
+                $comprobantesUsados = [];
+                
                 //Ahora, itero las columnas que tiene cada fila.
                 for ($k=0; $k < $totalColumnasInfo; $k++) {
+
                     for ($j=0; $j< $totalColumnas; $j++) {
                         /*
                         Aquí, asigno el valor de columnas info en las columnas originales para posteriormente guardarlas en las filas
                         Ya que las columnas originales son las que se muestran en la vista.
                         */
-                        if($columnasInfo[$k]['columna'] == $arrNewColumnas[$j]['columna'] && $columnasInfo[$k]['valor'] >= $arrNewColumnas[$j]['valor']){
+
+                        $comprobantesUsados = [];
+                        if($columnasInfo[$k]['columna'] == $arrNewColumnas[$j]['columna'] 
+                        && $columnasInfo[$k]['valor'] >= $arrNewColumnas[$j]['valor']){
+                            /* $this->conceptos[$arrFilas[$i]['concepto']][$columnasInfo[$k]['columna']][] = $columnasInfo[$k]['comprobante']; */
                             $arrNewColumnas[$j]['valor_cuenta'] += $columnasInfo[$k]['valor'];
                             break;
                         }
@@ -105,31 +112,41 @@
             usort($arrFilas,function($a,$b){
                 return strcmp($a['cedulanit'],$b['cedulanit']);
             });
+
             return $arrFilas;
         }
 
         public function filtrarMovimientosTercero($arrMovimientosCuenta){
             $arrFilas = [];
             //Filtro los movimientos por tercero y los agrego a un nuevo array
+            $comprobantesProcesados = [];
             for ($i=0; $i < count($arrMovimientosCuenta); $i++) {
                 $totalFilas = count($arrFilas);
+
                 if($totalFilas>0){
                     $flag = true;
                     for ($j=0; $j < count($arrFilas); $j++) {
+                        $tercero = $arrFilas[$j]['cedulanit'];
+                        $concepto = $arrFilas[$j]['concepto'];
+                        $terceroMovimiento = $arrMovimientosCuenta[$i]['cedulanit'];
+                        $conceptoMovimiento = $arrMovimientosCuenta[$i]['concepto'];
                         //Si el tercero ya existe, agrego nuevas columnas
-                            if(
-                                $arrFilas[$j]['cedulanit'] == $arrMovimientosCuenta[$i]['cedulanit'] &&
-                                $arrFilas[$j]['concepto'] == $arrMovimientosCuenta[$i]['concepto']
-                            ){
+                        if( $tercero == $terceroMovimiento && $concepto == $conceptoMovimiento ){
 
-                                $arrColumnas = $arrFilas[$j]['columnas_info'];
-                                $nuevaCol = $arrMovimientosCuenta[$i]['columnas_info'][0];
+                            $arrColumnas = $arrFilas[$j]['columnas_info'];
+                            $nuevaCol = $arrMovimientosCuenta[$i]['columnas_info'][0];
+                            
+                            if(!in_array($nuevaCol['comprobante'],$comprobantesProcesados[$tercero][$nuevaCol['columna']])){
                                 array_push($arrColumnas,$nuevaCol);
                                 $arrFilas[$j]['columnas_info'] = $arrColumnas;
-                                $flag = false;
-                                break;
+                                $comprobantesProcesados[$tercero][$nuevaCol['columna']][] = $nuevaCol['comprobante'];
                             }
+
+                            $flag = false;
+                            break;
+                        }
                     }
+                    
                     if($flag){
                         array_push($arrFilas,$arrMovimientosCuenta[$i]);
                     }
@@ -137,6 +154,7 @@
                     array_push($arrFilas,$arrMovimientosCuenta[$i]);
                 }
             }
+
             //Iteración para reasignar columnas a la fila correspondiente
             for ($i=0; $i < count($arrFilas); $i++) {
                 //ordeno las columnas por id de columna que va en cada fila o movimiento
@@ -194,6 +212,8 @@
                 }
                 $arrFilas[$i]['columnas_info'] = $newColumnas;
             }
+            
+            
             return $arrFilas;
         }
 
@@ -386,6 +406,7 @@
             }
             return $columnas;
         }
+
         public function selectData(){
             $sql = "SELECT f.formato,f.nombre
             FROM contexogenaparametros_cab cab
@@ -395,5 +416,6 @@
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             return $request;
         }
+
     }
 ?>

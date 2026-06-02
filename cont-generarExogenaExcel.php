@@ -140,20 +140,27 @@
                 if($totalFilas>0){
                     $flag = true;
                     for ($j=0; $j < count($arrFilas); $j++) {
+                        $tercero = $arrFilas[$j]['cedulanit'];
+                        $concepto = $arrFilas[$j]['concepto'];
+                        $terceroMovimiento = $arrMovimientosCuenta[$i]['cedulanit'];
+                        $conceptoMovimiento = $arrMovimientosCuenta[$i]['concepto'];
                         //Si el tercero ya existe, agrego nuevas columnas
-                            if(
-                                $arrFilas[$j]['cedulanit'] == $arrMovimientosCuenta[$i]['cedulanit'] &&
-                                $arrFilas[$j]['concepto'] == $arrMovimientosCuenta[$i]['concepto']
-                            ){
+                        if( $tercero == $terceroMovimiento && $concepto == $conceptoMovimiento ){
 
-                                $arrColumnas = $arrFilas[$j]['columnas_info'];
-                                $nuevaCol = $arrMovimientosCuenta[$i]['columnas_info'][0];
+                            $arrColumnas = $arrFilas[$j]['columnas_info'];
+                            $nuevaCol = $arrMovimientosCuenta[$i]['columnas_info'][0];
+                            
+                            if(!in_array($nuevaCol['comprobante'],$comprobantesProcesados[$tercero][$nuevaCol['columna']])){
                                 array_push($arrColumnas,$nuevaCol);
                                 $arrFilas[$j]['columnas_info'] = $arrColumnas;
-                                $flag = false;
-                                break;
+                                $comprobantesProcesados[$tercero][$nuevaCol['columna']][] = $nuevaCol['comprobante'];
                             }
+
+                            $flag = false;
+                            break;
+                        }
                     }
+                    
                     if($flag){
                         array_push($arrFilas,$arrMovimientosCuenta[$i]);
                     }
