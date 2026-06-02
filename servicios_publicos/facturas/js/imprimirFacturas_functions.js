@@ -39,7 +39,7 @@ var app = new Vue({
 
         async searchInfo() {
             if (this.periodoId == 0) {
-                Swal.fire("Atención!","Debe seleccionar un periodo facturado","warning");
+                Swal.fire("Atención!","Debe selecc1ionar un periodo facturado","warning");
                 return 
             }
 
@@ -102,29 +102,56 @@ var app = new Vue({
         },
 
         pdf: function () {    
-            const form = document.createElement("form");
-            form.method = "post";
-            form.target = "_blank";
-            form.action = this.namePdf;       
-            
-            function addField(name,value){
-                const input = document.createElement("input");
-                input.type="hidden";
-                input.name=name;
-                input.value = value;
-                form.appendChild(input);
-            }
-            const facturas = [];
-            for (let index = 0; index < this.data.length; index++) {
-                facturas.push(this.data[index].numeroFactura)
+            if (this.data.length == 0) {
+                Swal.fire("Atención!", "Debe seleccionar un periodo facturado y generar la información", "warning");
+                return false;
             }
 
-            addField("facturas", JSON.stringify(facturas));
-            addField("idCorte", this.periodoId);
-            
+            // 1. Bloquear la pantalla con un loader profesional para que el usuario sepa qué pasa
+            Swal.fire({
+                title: 'Generando PDF consolidado...',
+                text: 'Estamos procesando el lote de facturas. Esto puede tardar un momento, por favor no cierre la página.',
+                allowOutsideClick: false,
+                didOpen: () => {
+                    Swal.showLoading(); // Muestra el spinner de carga
+                }
+            });
+
+            // 2. Preparar los datos tal como lo hacías
+            const facturas = [];
+            for (let index = 0; index < this.data.length; index++) {
+                facturas.push(this.data[index].numeroFactura);
+            }
+
+            const formData = new FormData();
+            formData.append("facturas", JSON.stringify(facturas));
+            formData.append("idCorte", this.periodoId);
+            formData.append("grupo", 1);
+
+            // 3. Enviar los datos mediante un formulario POST directo
+            const actionUrl = this.namePdf;
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = actionUrl;
+            form.target = '_blank';
+            form.style.display = 'none';
+
+            const appendField = (name, value) => {
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = name;
+                input.value = value;
+                form.appendChild(input);
+            };
+
+            appendField('facturas', JSON.stringify(facturas));
+            appendField('idCorte', this.periodoId);
+            appendField('grupo', 1);
+
             document.body.appendChild(form);
             form.submit();
             document.body.removeChild(form);
+            Swal.close();
         },
     },
     computed:{
