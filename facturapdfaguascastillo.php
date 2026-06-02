@@ -112,8 +112,8 @@
 
 	$sqlOtrosCobrosAseo = "SELECT num_factura, deuda_anterior, interes_mora, venta_medidor, desincentivo, descuento FROM srvfacturas WHERE num_factura IN ($lista_facturas) AND id_servicio = 3";
 	$rowOtrosCobrosAseo = mysqli_fetch_all(mysqli_query($linkbd, $sqlOtrosCobrosAseo), MYSQLI_ASSOC);
-	$datosOtrosCobrosAseo = array_column($rowOtrosCobrosAlc, null, 'num_factura');
-
+	$datosOtrosCobrosAseo = array_column($rowOtrosCobrosAseo, null, 'num_factura');
+	
 	$sqlLecturasAntAcu = "SELECT id_cliente, lectura_medidor, consumo FROM srvlectura WHERE corte = $corteAnterior AND id_cliente IN ($lista_clientes) AND id_servicio = 1";
 	$rowLecturasAntAcu = mysqli_fetch_all(mysqli_query($linkbd, $sqlLecturasAntAcu), MYSQLI_ASSOC);
 	$datosLecturasAntAcu = array_column($rowLecturasAntAcu, null, 'id_cliente');
