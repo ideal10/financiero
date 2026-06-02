@@ -37,7 +37,16 @@
 					$cuotas="Cuota No. ".$fila[1].' de '.$fila[0];
 				}
 			}
-			if($_POST['estado']!='ACTIVO')
+            if($_POST['estado']=='REVERSADO'){
+                $this->StartTransform();
+                $this->SetY(18);
+                $this->Setx(64);
+                $this->SetFont('helvetica','B',66);
+                $this->SetTextColor(255,192,203);
+                $this->Rotate(7);
+                $this->Cell(10,0,'REVERSADO',0,0,'L',false,0,0,false,'T','C');
+                $this->StopTransform();
+            }else if($_POST['estado']!='ACTIVO')
 			{
 				$this->StartTransform();
 				$this->SetY(18);

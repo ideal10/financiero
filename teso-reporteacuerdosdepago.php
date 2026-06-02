@@ -177,7 +177,7 @@ date_default_timezone_set("America/Bogota");
 
                     while ($con < $tama) {
 
-                        $sqlrAbonos = "SELECT COUNT(id_abono), SUM(valortotal) FROM tesoabono WHERE idacuerdo = '" . $row[$con]['idacuerdo'] . "' ";
+                        $sqlrAbonos = "SELECT COUNT(id_abono), SUM(valortotal) FROM tesoabono WHERE idacuerdo = '" . $row[$con]['idacuerdo'] . "' AND estado != 'N' and tipomovimiento = '201'";
                         $respAbonos = mysqli_query($linkbd, $sqlrAbonos);
                         $rowAbono = mysqli_fetch_row($respAbonos);
 

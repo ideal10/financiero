@@ -102,11 +102,11 @@
         public function  guardar(){
             if(checkPermiso("w","tesoreria/traslados/consignaciones/buscar")){
                 $fecha=$_POST['fecha'];
-                $conceptoconsignacion=$_POST['conceptoconsignacion'];
+                $conceptoconsignacion=$_POST['concepto_consignacion'];
                 $detalles=json_decode($_POST['detalles'], true);
                 $errores= validator()->validate([
                     "fecha"=>"required;Fecha",
-                    "conceptoconsignacion"=>"required;Concepto Consignación",
+                    "concepto_consignacion"=>"required;Concepto Consignación",
                     "detalles"=>"required;Tabla Detalles",
                 ],$data)->getErrors();
 
@@ -122,20 +122,31 @@
                     ];
                     
                 }else{
-                    $datos = [
-                        "fecha"=>$fecha,
-                        "concepto"=>$conceptoconsignacion,
-                        "detalles"=>$detalles
-                    ];
-                    
-                    $idconsignacion =$this->model->insertDatos($datos);
-                    HelperVarios::auditoria($idconsignacion, 'crear');
-
-                    $arrResponse = [
-                        "status" => true,
-                        "msg" => "Datos guardados correctamente",
-                        "id" =>$idconsignacion
-                    ];
+                    try {
+                        $this->model->beginTransaction();
+                        $datos = [
+                            "fecha"=>$fecha,
+                            "concepto"=>$conceptoconsignacion,
+                            "detalles"=>$detalles
+                        ];
+                        
+                        $idconsignacion =$this->model->insertDatos($datos);
+                        HelperVarios::auditoria($idconsignacion, 'crear');
+    
+                        $arrResponse = [
+                            "status" => true,
+                            "msg" => "Datos guardados correctamente",
+                            "id" =>$idconsignacion
+                        ];
+                        $this->model->commit();
+                    } catch (Exception $e) {
+                        $this->model->rollback();
+                        $arrResponse = [
+                            "status" => false,
+                            "msg" => "Ha ocurrido un error, intente de nuevo.",
+                            "error" =>$e->getMessage()
+                        ];
+                    }
   
                 }
 
@@ -189,25 +200,32 @@
                     if(!checkBlock($_SESSION['cedulausu'], $request['fecha'] )){
                         $arrResponse = array(
                             "status"=>false,
-                            "msg"=>"No es posible anular, la fecha está bloqueada.");
-                        echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
-                        die();    
-                    } 
-                    $response = $this->model->deleteDatos($id);
-                        
+                            "msg"=>"No es posible anular, la fecha está bloqueada."); 
+                    } else{
+                        try {
 
-                    if($response){
-                        HelperVarios::auditoria($id, 'anular');
-                        $arrResponse = array (
-                            "status" => true,
-                            "msg" =>"La consignacion se anuló correctamente."
-                        );
-                    }else{
-                        $arrResponse = array (
-                            "status" => false,
-                            "msg"=> "Error al anular",
-                        );
-                    }   
+                            $this->model->beginTransaction();
+
+                            $response = $this->model->deleteDatos($id);
+                            HelperVarios::auditoria($id, 'anular');
+
+                            $arrResponse = array (
+                                "status" => true,
+                                "msg" =>"La consignacion se anuló correctamente."
+                            );
+
+                            $this->model->commit();
+
+                        } catch (Exception $e) {
+                            $this->model->rollback();
+                            $arrResponse = array (
+                                "status" => false,
+                                "msg"=> "Ha ocurrido un error, intente de nuevo.",
+                                "error"=>$e->getMessage()
+                            );
+                        }
+                    }
+
                 }
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
             }
@@ -252,36 +270,39 @@
                     $arrResponse = array(
                         "status"=>false,
                         "msg"=>"No es posible actualizar, la fecha está bloqueada.");
-                    echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
-                    die();    
-                }         
-
-                $arrData=[
-                    "id" =>$id,
-                    "fecha"=>$fecha,
-                    "concepto"=>$concepto,
-                    "id_comp"=>$id_comp,
-                    "id_consignacioncab"=>$id_consignacioncab
-                ];
-                
-                $request = $this->model->updateCabecera($arrData); 
-                
-
-                if($request){
-                    HelperVarios::auditoria($id, 'editar');
-                    $arrResponse = array (
-                        "status" => true,
-                        "msg" =>"La información se actualizo correctamente."
-                        
-                    );
+   
                 }else{
-                    $arrResponse = array (
-                        "status" => false,
-                        "msg"=> "Error al actualiazar",
-                    );
-                }   
+
+                    try {
+                        $this->model->beginTransaction();
+    
+                        $arrData=[
+                            "id" =>$id,
+                            "fecha"=>$fecha,
+                            "concepto"=>$concepto,
+                            "id_comp"=>$id_comp,
+                            "id_consignacioncab"=>$id_consignacioncab
+                        ];
+                        
+                        $request = $this->model->updateCabecera($arrData); 
+                        HelperVarios::auditoria($id, 'editar');
+                        $arrResponse = array (
+                            "status" => true,
+                            "msg" =>"Datos actualizados."
+                        );
+    
+                        $this->model->commit();
+    
+                    } catch (Exception $e) {
+                        $this->model->rollback();
+                        $arrResponse = array (
+                            "status" => false,
+                            "msg"=> "Ha ocurrido un error, intente de nuevo.",
+                            "error"=>$e->getMessage()
+                        );
+                    }      
+                }
                 echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
-                
             }
             die();
         }

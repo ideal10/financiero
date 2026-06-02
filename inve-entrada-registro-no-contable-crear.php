@@ -165,7 +165,7 @@ if (!checkPermisoLegacy("w", "inve-menu-registro-no-contable.php")) {
                         </div>
 
                         <div class="form-control">
-                            <label class="form-label m-0" for="">Modelo</label>
+                            <label class="form-label m-0" for="">Referencia</label>
                             <input type="text" v-model="txtModelo" maxlength="200">
                         </div>
 
@@ -218,7 +218,7 @@ if (!checkPermisoLegacy("w", "inve-menu-registro-no-contable.php")) {
                             <th>Nombre</th>
                             <th>Unidad</th>
                             <th>Marca</th>
-                            <th>Modelo</th>
+                            <th>Referencia</th>
                             <th>Serie</th>
                             <th>Bodega</th>
                             <th>Valor unitario</th>
@@ -232,9 +232,21 @@ if (!checkPermisoLegacy("w", "inve-menu-registro-no-contable.php")) {
                             <td class="text-center">{{ item.codigo }}</td>
                             <td>{{ item.nombre }}</td>
                             <td class="text-center">{{ item.unidad }}</td>
-                            <td>{{ item.marca }}</td>
-                            <td>{{ item.modelo }}</td>
-                            <td>{{ item.serie }}</td>
+                            <td>
+                                <div class="form-control">
+                                    <input type="text" v-model="item.marca">
+                                </div>
+                            </td>
+                            <td>
+                                <div class="form-control">
+                                    <input type="text" v-model="item.modelo">
+                                </div>
+                            </td>
+                            <td>
+                                <div class="form-control">
+                                    <input type="text" v-model="item.serie">
+                                </div>
+                            </td>
                             <td class="text-center">{{ item.nombreBodega }}</td>
                             <td class="text-right">
                                 <div class="form-control">

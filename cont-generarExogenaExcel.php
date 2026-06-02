@@ -18,6 +18,7 @@
             $this->linkbd = conectar_v7();
             $this->linkbd->set_charset("utf8");
         }
+        
         public function getExogena(){
             if(!empty($_SESSION)){
                 if($_GET){
@@ -36,6 +37,7 @@
             }
             die();
         }
+
         public function fillCeldas($columnas,$filas){
             $totalColumnas = count($columnas);
             $totalFilas = count($filas);
@@ -57,7 +59,7 @@
                     if($i==9)$columnas[$i]['celdas'][$j] = $tercero != ""? $tercero['direccion']:"";
                     if($i==10)$columnas[$i]['celdas'][$j] = $tercero != ""? $tercero['depto']:"";
                     if($i==11)$columnas[$i]['celdas'][$j] = $tercero != ""? $tercero['mnpio']:"";
-                    if($i==12)$columnas[$i]['celdas'][$j] = 167;
+                    if($i==12)$columnas[$i]['celdas'][$j] = 169;
                     //Celdas de columnas calculadas
                     if($i>12){
                         $columnas[$i]['celdas'][$j] = 0;
@@ -72,6 +74,7 @@
             }
             return $columnas;
         }
+
         public function selectFilas($formato,$fecha,$columnas){
             $arrColumnas = array_values(array_filter($columnas,function($e){return $e['tipo'] == 2;}));
             $arrMovimientosCuenta = $this->selectMovimientosCuenta($fecha,$formato);
@@ -128,6 +131,7 @@
             });
             return $arrFilas;
         }
+
         public function filtrarMovimientosTercero($arrMovimientosCuenta){
             $arrFilas = [];
             //Filtro los movimientos por tercero y los agrego a un nuevo array
@@ -136,20 +140,27 @@
                 if($totalFilas>0){
                     $flag = true;
                     for ($j=0; $j < count($arrFilas); $j++) {
+                        $tercero = $arrFilas[$j]['cedulanit'];
+                        $concepto = $arrFilas[$j]['concepto'];
+                        $terceroMovimiento = $arrMovimientosCuenta[$i]['cedulanit'];
+                        $conceptoMovimiento = $arrMovimientosCuenta[$i]['concepto'];
                         //Si el tercero ya existe, agrego nuevas columnas
-                            if(
-                                $arrFilas[$j]['cedulanit'] == $arrMovimientosCuenta[$i]['cedulanit'] &&
-                                $arrFilas[$j]['concepto'] == $arrMovimientosCuenta[$i]['concepto']
-                            ){
+                        if( $tercero == $terceroMovimiento && $concepto == $conceptoMovimiento ){
 
-                                $arrColumnas = $arrFilas[$j]['columnas_info'];
-                                $nuevaCol = $arrMovimientosCuenta[$i]['columnas_info'][0];
+                            $arrColumnas = $arrFilas[$j]['columnas_info'];
+                            $nuevaCol = $arrMovimientosCuenta[$i]['columnas_info'][0];
+                            
+                            if(!in_array($nuevaCol['comprobante'],$comprobantesProcesados[$tercero][$nuevaCol['columna']])){
                                 array_push($arrColumnas,$nuevaCol);
                                 $arrFilas[$j]['columnas_info'] = $arrColumnas;
-                                $flag = false;
-                                break;
+                                $comprobantesProcesados[$tercero][$nuevaCol['columna']][] = $nuevaCol['comprobante'];
                             }
+
+                            $flag = false;
+                            break;
+                        }
                     }
+                    
                     if($flag){
                         array_push($arrFilas,$arrMovimientosCuenta[$i]);
                     }
@@ -216,36 +227,38 @@
             }
             return $arrFilas;
         }
+
         public function selectMovimientosCuenta($fecha,$formato){
             $sqlConceptos = "SELECT  det.concepto,det.formato,
             det.columna_id,det.cuenta,det.tipo, cab.valor
             FROM contexogenaparametros_det det
             INNER JOIN contexogenaparametros_cab cab
             ON cab.columna = det.columna_id
-            WHERE det.formato = '$formato'";
+            WHERE cab.formato = '$formato'";
             $arrConceptos = mysqli_fetch_all(mysqli_query($this->linkbd,$sqlConceptos),MYSQLI_ASSOC);
             $arrMovimientosCuenta = [];
+            $arrMovPrincipal = [];
+            $arrMovSecundarios = [];
             $totalConceptos = count($arrConceptos);
             //Itero conceptos configurados
-            for ($i=0; $i < $totalConceptos ; $i++) {
+            foreach ($arrConceptos as $concepto) {
+
                 /*
                 Obtengo los movimientos por cada cuenta asignada en cada concepto teniendo en cuenta los valores configurados en cada
                 columna para identificar a qué columnas principales están configuradas las cuentas.
                 */
-                $movimientos= $this->selectMovimientos($arrConceptos[$i]['cuenta'],$fecha,$arrConceptos[$i]['valor']);
-                $totalMov = count($movimientos);
+                $movimientos= $this->selectMovimientos($concepto['cuenta'],$fecha,$concepto['valor']);
                 /*
                 Itero todos los movimientos de cada cuenta configurada en su respectivo concepto para almacenarlos todos juntos
                 en un solo arreglo
                 */
-                for ($j=0; $j < $totalMov ; $j++) {
-                    array_push($arrMovimientosCuenta,$movimientos[$j]);
+                foreach ($movimientos as $mov) {
+                    //En esta parte, discrimino los movimientos principales y secundarios con el estado "is_main"
+                    if($mov['is_main']){$arrMovPrincipal[] = $mov;}
+                    if(!$mov['is_main']){$arrMovSecundarios[] = $mov;}
                 }
             }
-            //En esta parte, discrimino los movimientos principales y secundarios con el estado "is_main"
-            $arrMovPrincipal = array_values(array_filter($arrMovimientosCuenta,function($e){return $e['is_main'];}));
-            $arrMovSecundarios = array_values(array_filter($arrMovimientosCuenta,function($e){return !$e['is_main'];}));
-            $arrMovimientosCuenta = [];
+
             /*
                 En esta iteración anidada comparo los comprobantes principales y secundarios con el propósito
                 de decirle a cada movimiento que si el principal y secundario coincide con el mismo comprobante,
@@ -267,51 +280,56 @@
 
             $movimientos = $arrMovimientosCuenta;
             $arrMovimientosCuenta = [];
+            $arrTerceros = $this->selectTerceros();
             /*
                 En esta iteración anidada, lo que hace es iterar nuevamente los conceptos y movimientos para asignar
                 los terceros de cada movimiento, el valor según el tipo de cuenta, y las columnas que maneja cada movimiento
             */
-            for ($i=0; $i < count($arrConceptos); $i++) {
-                $lengthConceptoCuenta = strlen($arrConceptos[$i]['cuenta']);
+            foreach ($arrConceptos as $concepto) {
+                $lengthConceptoCuenta = strlen($concepto['cuenta']);
                 //Itero movimientos de las cuentas configuradas
-                for ($j=0; $j < count($movimientos); $j++) {
-                    $cuentaMov = substr($movimientos[$j]['cuenta'],0,$lengthConceptoCuenta);
-                    if($cuentaMov == $arrConceptos[$i]['cuenta']){
-                        $tercero = $this->selectTercero($movimientos[$j]['tercero']);
+                foreach ($movimientos as $movimiento) {
+                    $cuentaMov = substr($movimiento['cuenta'],0,$lengthConceptoCuenta);
+                    if($cuentaMov == $concepto['cuenta']){
+                        $tercero = $arrTerceros[$movimiento['tercero']];
                         if(!empty($tercero)){
-                            $movimientos[$j]['cedulanit'] = $movimientos[$j]['tercero'];
-                            $movimientos[$j]['tercero'] = $tercero;
-                            $movimientos[$j]['concepto'] = $arrConceptos[$i]['concepto'];
-                            $movimientos[$j]['saldo_anterior'] = $this->selectSaldoAnterior($fecha,$movimientos[$j]['cuenta'],$tercero['cedulanit']);
+                            $movimiento['cedulanit'] = $movimiento['tercero'];
+                            $movimiento['tercero'] = $tercero;
+                            $movimiento['concepto'] = $concepto['concepto'];
+                            $movimiento['saldo_anterior'] = 0;
 
                             $valor = 0;
                             //Filtro el valor según el tipo de la cuenta, si es debito,creidto, saldo o debito-credito
-                            if($arrConceptos[$i]['tipo'] == 1){
-                                $valor = $movimientos[$j]['debito'];
-                            }else if($arrConceptos[$i]['tipo'] == 2 ){
-                                $valor = $movimientos[$j]['credito'];
-                            }else if($arrConceptos[$i]['tipo'] == 3){
-                                $valor = $movimientos[$j]['saldo_anterior']+abs($movimientos[$j]['debito']-$movimientos[$j]['credito']);
-                            }else if($arrConceptos[$i]['tipo'] == 4){
-                                $valor = abs($movimientos[$j]['debito']-$movimientos[$j]['credito']);
+                            if($concepto['tipo'] == 1){
+                                $valor = $movimiento['debito'];
+                            }else if($concepto['tipo'] == 2 ){
+                                $valor = $movimiento['credito'];
+                            }else if($concepto['tipo'] == 3){
+                                $movimiento['saldo_anterior'] = $this->selectSaldoAnterior($fecha,$movimiento['cuenta'],$tercero['cedulanit']);
+                                $valor = $movimiento['saldo_anterior']+abs($movimiento['debito']-$movimiento['credito']);
+                            }else if($concepto['tipo'] == 4){
+                                $valor = abs($movimiento['debito']-$movimiento['credito']);
                             }
                             //Asigno el valor, tipo y la columna correspondiente
-                            $movimientos[$j]['columnas_info'] = [array(
-                                "columna"=>$arrConceptos[$i]['columna_id'],
-                                "tipo"=>$arrConceptos[$i]['tipo'],
+                            $movimiento['columnas_info'] = [array(
+                                "columna"=>$concepto['columna_id'],
+                                "tipo"=>$concepto['tipo'],
                                 "valor"=>$valor,
-                                "comprobante"=>$movimientos[$j]['numerotipo'],
-                                "cuenta"=>$movimientos[$j]['cuenta'],
-                                "cuenta_padre"=>$movimientos[$j]['cuenta_padre'],
-                                "is_main"=>$movimientos[$j]['is_main']
+                                "comprobante"=>$movimiento['numerotipo'],
+                                "cuenta"=>$movimiento['cuenta'],
+                                "cuenta_padre"=>$movimiento['cuenta_padre'],
+                                "is_main"=>$movimiento['is_main']
                             )];
-                            array_push($arrMovimientosCuenta,$movimientos[$j]);
+
+                            $arrMovimientosCuenta[] = $movimiento;
                         }
                     }
                 }
             }
+
             return $arrMovimientosCuenta;
         }
+
         public function selectMovimientos($cuenta,$fecha,$valor){
             $sql = "SELECT distinct
             comprobante_det.cuenta,
@@ -343,6 +361,7 @@
             }
             return $movimientos;
         }
+
         public function selectSaldoAnterior($fecha,$cuenta,$cedula){
             //Saldo anterior
             $sqlPeriodoAnterior = "SELECT
@@ -371,17 +390,25 @@
             $saldoAnterior = round($saldoAnterior+$saldoComprobanteInicial,2);
             return $saldoAnterior;
         }
-        public function selectTercero($tercero){
-            $sql="SELECT * FROM terceros WHERE cedulanit = '$tercero'";
-            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc();
-            return $request;
+
+        public function selectTerceros(){
+            $sql="SELECT * FROM terceros";
+            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $arrTerceros = [];
+
+            foreach ($request as $req) {
+                $arrTerceros[$req['cedulanit']] = $req;
+            }
+
+            return $arrTerceros;
         }
+
         public function selectColumnas($formato){
             $sql ="SELECT cab.valor,cab.columna,cab.visible,cab.tipo,col.nombre
             FROM contexogenaparametros_cab cab
             INNER JOIN contexogenacolumnas col
             ON cab.columna = col.id
-            WHERE formato = '$formato'";
+            WHERE cab.formato = '$formato'";
             $columnas = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             $totalCol = count($columnas);
             for ($i=0; $i < $totalCol ; $i++) {
@@ -390,6 +417,7 @@
             return $columnas;
         }
     }
+
     if($_GET){
 
         $obj = new Plantilla();
@@ -468,7 +496,10 @@
 
                 $colChar++;
             }
-            $colChar = chr(ord($colChar) - 1);
+
+            $indice = (PHPExcel_Cell::columnIndexFromString($colChar) - 1)-1;
+            $colChar = PHPExcel_Cell::stringFromColumnIndex($indice);
+
             $objPHPExcel->getSheet(0)
                 -> getStyle ("A3:".$colChar."3")
                 -> getFill ()

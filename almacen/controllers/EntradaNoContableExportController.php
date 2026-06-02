@@ -84,11 +84,12 @@
                     $pdf->MultiCell(190,6,"DISCRIMINACIÓN DE ARTICULOS","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
                     $pdf->MultiCell(20,10,"Cod articulo","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->MultiCell(70,10,"Nombre articulo","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->MultiCell(25,10,"Bodega","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->MultiCell(25,10,"Valor unitario","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->MultiCell(20,10,"Cantidad","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->MultiCell(30,10,"Valor total","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(60,10,"Nombre articulo","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(30,10,"Referencia","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(19,10,"Bodega","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(20,10,"Valor unitario","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(16,10,"Cantidad","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(25,10,"Valor total","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
 
                     $pdf->ln();
                     $pdf->SetFillColor(255,255,255);
@@ -106,19 +107,20 @@
                         
                         $height = $pdf->getNumLines($det["nombre_articulo"]) * 6;
                         $pdf->MultiCell(20,$height,"$det[cod_articulo]","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-                        $pdf->MultiCell(70,$height,"$det[nombre_articulo]","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-                        $pdf->MultiCell(25,$height,"$det[nombre_bodega]","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
-                        $pdf->MultiCell(25,$height,"$".number_format($det["valor_unitario"], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
-                        $pdf->MultiCell(20,$height,"$det[cantidad_entrada]","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-                        $pdf->MultiCell(30,$height,"$".number_format($det["valor_total"], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(60,$height,"$det[nombre_articulo]","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(30,$height,"$det[modelo]","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(19,$height,"$det[nombre_bodega]","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(20,$height,"$".number_format($det["valor_unitario"], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(16,$height,"$det[cantidad_entrada]","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(25,$height,"$".number_format($det["valor_total"], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
                         $pdf->ln();
 
                         $suma_articulos += $det["valor_total"];
                     }
 
                     $pdf->SetFont('helvetica','B',8);
-                    $pdf->MultiCell(160,5,"TOTAL ENTRADA:","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->MultiCell(30,5,"$".number_format($suma_articulos, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(165,5,"TOTAL ENTRADA:","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(25,5,"$".number_format($suma_articulos, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
                 }
 
                 $pdf->Output("entrada_no_contable_$consecutivo.pdf", 'I');

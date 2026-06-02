@@ -26,6 +26,7 @@ var app = new Vue({
             selectBodega: '',
             intCodArticulo: '',
             txtNameArticulo: '',
+            txtReferencia: '',
             txtUnidad: '',
             intCantidadBodega: 0,
             intCantidadSalida: 0,
@@ -124,6 +125,7 @@ var app = new Vue({
             if (option == "Articulo") {
                 this.intCodArticulo = items.cod_articulo;
                 this.txtNameArticulo = items.nombre_articulo;
+                this.txtReferencia = items.modelo;
                 this.txtUnidad = items.unidad;
                 this.intCantidadBodega = parseInt(items.cantidad_saldo);
                 this.floatValorUnitario = parseFloat(items.valor_unitario_saldo);
@@ -200,6 +202,7 @@ var app = new Vue({
             this.arrItems.push({
                 "codigo":parseInt(this.intCodArticulo),
                 "nombre":this.txtNameArticulo,
+                "modelo": this.txtReferencia,
                 "unidad":this.txtUnidad,
                 "codigoBodega":this.selectBodega.id,
                 "nombreBodega":this.selectBodega.nombre,

@@ -62,6 +62,7 @@
                 
                 foreach ($data as $key => $d) {
                     $items[$key]["cod_articulo"] = (string) $d["codigo"];
+                    $items[$key]["modelo"] = (string) $d["modelo"];
                     $items[$key]["bodega"] = (string) $d["codigoBodega"];
                     $items[$key]["cantidad_salida"] = (int) $d["cantidad"];
                     $items[$key]["valor_unitario"] = (float) round($d["valorUnitario"], 2);

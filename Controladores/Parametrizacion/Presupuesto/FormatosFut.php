@@ -31,6 +31,7 @@
                     "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/parametrizacion/presupuesto/formatos-fut/codigos/buscar"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/parametrizacion/presupuesto/formatos-fut/codigos/crear"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/parametrizacion/presupuesto/formatos-fut/menu"],
                 ];
 
                 $data['titulo_pagina'] = "Código FUT";
@@ -53,6 +54,7 @@
                     "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/parametrizacion/presupuesto/formatos-fut/codigos/buscar"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/parametrizacion/presupuesto/formatos-fut/codigos/ver/$params"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/parametrizacion/presupuesto/formatos-fut/menu"],
                 ];
 
                 $data['titulo_pagina'] = "Código FUT";
@@ -74,6 +76,7 @@
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=>true,"url"=>URL."/parametrizacion/presupuesto/formatos-fut/codigos/crear"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/parametrizacion/presupuesto/formatos-fut/codigos/buscar"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/parametrizacion/presupuesto/formatos-fut/menu"],
                 ];
 
                 $data['titulo_pagina'] = "Código FUT";
@@ -83,6 +86,140 @@
                 $data['js'] = "/Parametrizacion/Presupuesto/codigos_fut.js";
 
                 $this->view->getView($this,"Parametrizacion/Presupuesto/FormatosFut/codigos-buscar",$data,true);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
+
+        public function crearFuente(){
+            if(!empty($_SESSION)){
+                $data['botones'] = [
+                    "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/parametrizacion/presupuesto/formatos-fut/fuentes/buscar"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/parametrizacion/presupuesto/formatos-fut/fuentes/crear"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/parametrizacion/presupuesto/formatos-fut/menu"],
+                ];
+
+                $data['titulo_pagina'] = "Fuente FUT";
+                $data['nombre_tipo_pagina'] = "Crear";
+                $data['tipo_pagina'] = 1;
+                $data['vue'] = 1;
+                $data['js'] = "/Parametrizacion/Presupuesto/fuentes_fut.js";
+
+                $this->view->getView($this,"Parametrizacion/Presupuesto/FormatosFut/fuentes-crear",$data,true);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
+
+        public function verFuente($params){
+            if(!empty($_SESSION)){
+                $data['botones'] = [
+                    "nuevo" => ["mostrar"=>true,"url"=>URL."/parametrizacion/presupuesto/formatos-fut/fuentes/crear"],
+                    "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/parametrizacion/presupuesto/formatos-fut/fuentes/buscar"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/parametrizacion/presupuesto/formatos-fut/fuentes/ver/$params"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/parametrizacion/presupuesto/formatos-fut/menu"],
+                ];
+
+                $data['titulo_pagina'] = "Fuente FUT";
+                $data['nombre_tipo_pagina'] = "Ver";
+                $data['tipo_pagina'] = 2;
+                $data['vue'] = 1;
+                $data['consecutivo'] = $params;
+                $data['js'] = "/Parametrizacion/Presupuesto/fuentes_fut.js";
+
+                $this->view->getView($this,"Parametrizacion/Presupuesto/FormatosFut/fuentes-ver",$data,true);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
+
+        public function buscarFuente(){
+            if(!empty($_SESSION)){
+                $data['botones'] = [
+                    "nuevo" => ["mostrar"=>true,"url"=>URL."/parametrizacion/presupuesto/formatos-fut/fuentes/crear"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/parametrizacion/presupuesto/formatos-fut/fuentes/buscar"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/parametrizacion/presupuesto/formatos-fut/menu"],
+                ];
+
+                $data['titulo_pagina'] = "Fuente FUT";
+                $data['nombre_tipo_pagina'] = "Buscar";
+                $data['tipo_pagina'] = 3;
+                $data['vue'] = 1;
+                $data['js'] = "/Parametrizacion/Presupuesto/fuentes_fut.js";
+
+                $this->view->getView($this,"Parametrizacion/Presupuesto/FormatosFut/fuentes-buscar",$data,true);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
+
+        public function crearFormato(){
+            if(!empty($_SESSION)){
+                $data['botones'] = [
+                    "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/parametrizacion/presupuesto/formatos-fut/formatos/buscar"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/parametrizacion/presupuesto/formatos-fut/formatos/crear"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/parametrizacion/presupuesto/formatos-fut/menu"],
+                ];
+
+                $data['titulo_pagina'] = "Formatos FUT";
+                $data['nombre_tipo_pagina'] = "Crear";
+                $data['tipo_pagina'] = 1;
+                $data['vue'] = 1;
+                $data['js'] = "/Parametrizacion/Presupuesto/formatos_fut.js";
+
+                $this->view->getView($this,"Parametrizacion/Presupuesto/FormatosFut/formatos-crear",$data,true);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
+
+        public function verFormato($params){
+            if(!empty($_SESSION)){
+                $data['botones'] = [
+                    "nuevo" => ["mostrar"=>true,"url"=>URL."/parametrizacion/presupuesto/formatos-fut/formatos/crear"],
+                    "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
+                    "buscar" => ["mostrar"=>true,"url"=>URL."/parametrizacion/presupuesto/formatos-fut/formatos/buscar"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/parametrizacion/presupuesto/formatos-fut/formatos/ver/$params"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/parametrizacion/presupuesto/formatos-fut/menu"],
+                ];
+
+                $data['titulo_pagina'] = "Formatos FUT";
+                $data['nombre_tipo_pagina'] = "Ver";
+                $data['tipo_pagina'] = 2;
+                $data['vue'] = 1;
+                $data['consecutivo'] = $params;
+                $data['js'] = "/Parametrizacion/Presupuesto/formatos_fut.js";
+
+                $this->view->getView($this,"Parametrizacion/Presupuesto/FormatosFut/formatos-ver",$data,true);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
+
+        public function buscarFormato(){
+            if(!empty($_SESSION)){
+                $data['botones'] = [
+                    "nuevo" => ["mostrar"=>true,"url"=>URL."/parametrizacion/presupuesto/formatos-fut/formatos/crear"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/parametrizacion/presupuesto/formatos-fut/formatos/buscar"],
+                    "atras" => ["mostrar"=>true,"url"=>URL."/parametrizacion/presupuesto/formatos-fut/menu"],
+                ];
+
+                $data['titulo_pagina'] = "Formatos FUT";
+                $data['nombre_tipo_pagina'] = "Buscar";
+                $data['tipo_pagina'] = 3;
+                $data['vue'] = 1;
+                $data['js'] = "/Parametrizacion/Presupuesto/formatos_fut.js";
+
+                $this->view->getView($this,"Parametrizacion/Presupuesto/FormatosFut/formatos-buscar",$data,true);
             }else{
                 header("location: ".URL);
                 die();

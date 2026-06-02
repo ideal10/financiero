@@ -735,13 +735,21 @@ if (!checkPermisoLegacy("w", "teso-pagoterceros")) {
 						$resultado = mysqli_query($linkbd, $query);
 						$arreglo = mysqli_fetch_row($resultado);
 
-						$sqlrete_id = "SELECT COALESCE(retencion, 0) FROM humparametrosliquida";
+						$sqlrete_id = "SELECT COALESCE(ret.codigo, 0),ret.id 
+						FROM humparametrosliquida pa
+						INNER JOIN tesoretenciones ret ON ret.id = pa.retencion";
 						$resrete_id = mysqli_query($linkbd, $sqlrete_id);
 						$rowrete_id = mysqli_fetch_row($resrete_id);
 						$tRetencion =  $rowrete_id[0];
 
-						if (substr($_POST['ddescuentos'][$x], 2, $tm - 2) == $tRetencion) {
-							$sqlrete = "SELECT SUM(ret.valor) FROM humnomina_det_desc AS ret INNER JOIN humnomina AS nom on ret.id_nom = nom.id_nom WHERE ret.tipo_descuento = 'RE' AND ret.tipo_retencion = '$tRetencion' AND nom.vigencia = '$_POST[vigencias]' AND nom.mes = '$_POST[mes]' AND ret.estado = 'S'";
+						if (substr($_POST['ddescuentos'][$x], 2, $tm - 2) == $rowrete_id[1]) {
+							$sqlrete = "SELECT SUM(ret.valor) 
+							FROM humnomina_det_desc AS ret 
+							INNER JOIN humnomina AS nom on ret.id_nom = nom.id_nom 
+							WHERE ret.tipo_descuento = 'RE' 
+							AND ret.tipo_retencion = '$tRetencion' 
+							AND nom.vigencia = '$_POST[vigencias]' AND nom.mes = '$_POST[mes]' AND ret.estado = 'S'";
+
 							$resrete = mysqli_query($linkbd, $sqlrete);
 							$rowrete = mysqli_fetch_row($resrete);
 							$vpor = 100;
@@ -753,7 +761,7 @@ if (!checkPermisoLegacy("w", "teso-pagoterceros")) {
 							$_POST['mdctas'][] = 243615001;
 							$_POST['consecutivo'][] = 0;
 							$_POST['centroCosto'][] = '01';
-							$_POST['mdndescuentos'][] = buscaretencion(34);
+							$_POST['mdndescuentos'][] = buscaretencion($rowrete_id[1]);
 							$totalpagar += $newval;
 						}
 						$query = "SELECT conta_pago FROM tesoparametros";

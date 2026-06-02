@@ -36,13 +36,16 @@
         i.predio_estrato_id,
         p.codigo_catastro,
         a.tasa_por_mil,
-        p.total
+        p.total,
+        i.matricula_inmobiliaria,
+        cde.codigo AS destino_economico
     FROM predios AS p
     INNER JOIN predio_avaluos a ON a.predio_id = p.id
     INNER JOIN predio_informacions i ON i.predio_id = p.id
     INNER JOIN predio_propietarios pro ON p.id = pro.predio_id
+    INNER JOIN codigo_destino_economicos cde ON cde.id = i.codigo_destino_economico_id
     WHERE YEAR(a.vigencia) = ?
-    AND p.main_propietario = pro.orden
+    AND pro.created_at LIKE ?
     AND i.direccion != ''
     GROUP BY p.codigo_catastro,pro.documento
     ORDER BY p.id
@@ -54,7 +57,10 @@
 
     // Crear los rangos de fecha para la vigencia
 
-    $stmt->bind_param('s', $_POST['vigencias']);
+    $vigencia = $_POST['vigencias'];
+    $likeDate = '%' . $_POST['vigencias'] . '%';
+
+    $stmt->bind_param('ss', $vigencia, $likeDate);
     $stmt->execute();
     $result = $stmt->get_result();
     $request = $result->fetch_all(MYSQLI_ASSOC);
@@ -86,14 +92,21 @@
 		/* if ("$row[3]"=="urbano"){$tipre=2;}
 		if ("$row[3]"=="rural"){$tipre=1;} */
 
-		$sqlrPredialAnt = "SELECT cod_viejo FROM tesopredioscodcatastralnuevo WHERE cod_nuevo = '".$request[$i]['codigo_catastro']."'";
+		/* $sqlrPredialAnt = "SELECT cod_viejo FROM tesopredioscodcatastralnuevo WHERE cod_nuevo = '".$request[$i]['codigo_catastro']."'";
 		$resPredialAnt=mysqli_query($linkbd, $sqlrPredialAnt);
-		$rowPredialAnt = mysqli_fetch_row($resPredialAnt);
+		$rowPredialAnt = mysqli_fetch_row($resPredialAnt); */
 
 		$npm = $rowf[0]."".$rowf[1]."".$request[$i]['codigo_catastro'];
-		$matriculoInmo = $rowf[0]."".$rowf[1]."".$rowPredialAnt[0];
+		//$matriculoInmo = $rowf[0]."".$rowf[1]."".$rowPredialAnt[0];
 
-		$filbor="A".$xy.":U".$xy;
+        $porcentaje_participacion = round(100/$request[$i]['total'],2);
+
+        $destinos_admitidos = ['A','B','C','D','E','F','G','H','I','J','K'];
+
+        //buscar destino dentro de los admitidos, si no se encuentra asignar el valor 'K'
+        $destino = in_array($request[$i]['destino_economico'], $destinos_admitidos) ? $request[$i]['destino_economico'] : 'K';
+
+		$filbor="A".$xy.":V".$xy;
 		$objPHPExcel-> getActiveSheet ()
         -> getStyle ($filbor)
 		-> getFont ()
@@ -119,12 +132,13 @@
 		->setCellValueExplicit ("M".$xy, "0", PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("N".$xy, round($valimp,0), PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("O".$xy, $npm, PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("P".$xy, $rowPredialAnt[0], PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("Q".$xy, $matriculoInmo, PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("P".$xy, $request[$i]['codigo_catastro'], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("Q".$xy, $request[$i]['matricula_inmobiliaria'], PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("R".$xy, "0", PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("S".$xy, $tipre, PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("T".$xy, "0", PHPExcel_Cell_DataType :: TYPE_STRING)
-		->setCellValueExplicit ("U".$xy, $request[$i]['total'], PHPExcel_Cell_DataType :: TYPE_STRING);
+		->setCellValueExplicit ("T".$xy, $destino, PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("U".$xy, $request[$i]['total'], PHPExcel_Cell_DataType :: TYPE_STRING)
+		->setCellValueExplicit ("V".$xy, $porcentaje_participacion, PHPExcel_Cell_DataType :: TYPE_STRING);
 		$xy++;
 	}
 	// Renombrar Hoja

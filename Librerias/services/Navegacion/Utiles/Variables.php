@@ -228,7 +228,8 @@
                         "comando"=>"CRD",
                         "orden"=>4,
                         "estado"=>1,
-                        "ruta"=>"cont-estadosfinancieros",
+                        //"ruta"=>"cont-estadosfinancieros",
+                        "ruta"=>"contabilidad/reportes/estados-financieros/menu"
                     ],
                     [
                         "nombre"=>"Libros Oficiales",
@@ -311,7 +312,8 @@
                         "comando"=>"",
                         "orden"=>2,
                         "estado"=>1,
-                        "ruta"=>"hum-reportenom",
+                        //"ruta"=>"hum-reportenom",
+                        "ruta"=>"gestion-humana/reportes/reportes-nomina",
                     ],
                     [
                         "nombre"=>"Reporte Personal y Costos Nomina",
@@ -3053,6 +3055,13 @@
                         "orden"=>9,
                         "estado"=>1,
                         "ruta"=>"cont-parametroscierrecostos",
+                    ],
+                    [
+                        "nombre"=>"Parametros estados financieros",
+                        "comando"=>"PCJ",
+                        "orden"=>10,
+                        "estado"=>1,
+                        "ruta"=>"parametrizacion/contabilidad/estados-financieros/menu",
                     ],
                 ]
             ],

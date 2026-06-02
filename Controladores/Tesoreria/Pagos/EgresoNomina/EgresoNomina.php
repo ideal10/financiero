@@ -464,7 +464,7 @@
                                 ));
                             }
                         }else{
-                            if($intTipoEgreso == 1 && $det['valor_neto'] > 0){
+                            if($intTipoEgreso == 1 && $det['valor_neto'] != 0){
                                 
                                 $arr = $det;
                                 $tipoPtto = in_array($det['tipo_pago'],$arrCambioVariables) ? $arr['ptto_salario'] : $arr['ptto_pago'];
@@ -722,7 +722,7 @@
                         }
                     }
 
-                    if($intTipoEgreso == 1 && $totalNeto > 0){
+                    if($intTipoEgreso == 1 && $totalNeto != 0){
                         array_push($arrLiquidacion,array("type"=>"total","tercero"=>$tercero,"selected" => 1,"total_neto"=> $totalNeto,"total_valor"=> $totalValor));
                     }else if($intTipoEgreso == 2){
                         $arrEntidadesTemp = [];

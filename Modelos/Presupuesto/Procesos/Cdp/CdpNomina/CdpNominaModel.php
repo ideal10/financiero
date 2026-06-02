@@ -60,7 +60,7 @@ class CdpNominaModel extends Mysql
 		$data = [];
 		$maxVersion = $this->versionGastos;
 		$id = 0;
-		$sql = "UPDATE humnomina_det SET totaldev = devendias WHERE netopagar > 0 AND id_nom = ? AND detalle <> 'VACACIONES - SUELDO PERSONAL DE NOMINA'";
+		$sql = "UPDATE humnomina_det SET totaldev = devendias WHERE id_nom = ? AND detalle <> 'VACACIONES - SUELDO PERSONAL DE NOMINA'";
 		$arrData = array($nomina);
 		$this->update($sql, $arrData);
 		$sql = "SELECT cedulanit, 

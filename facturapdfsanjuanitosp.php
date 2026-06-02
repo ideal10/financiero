@@ -1103,5 +1103,15 @@
 			$saldosOtrosPagos = 0;
 		}
 	}
-	$pdf->Output('Listadofacturas.pdf', 'I');
+	
+	if ($_POST['grupo'] == 1) {
+		// Definimos un nombre único para el lote de facturas
+		$nombreArchivo = "Lote_Facturas_Corte_" . $_POST['idCorte'] . "_" . time() . ".pdf";
+		
+		// Enviamos el PDF directamente al navegador para descarga
+		$pdf->Output($nombreArchivo, 'D');
+		exit;
+	} else {
+		$pdf->Output('Listadofacturas.pdf', 'I');
+	}
 ?>

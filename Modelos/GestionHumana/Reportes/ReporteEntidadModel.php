@@ -4,6 +4,7 @@
         function __construct(){
             parent::__construct();
         }
+
         public function selectLiquidaciones($intPaginas,$intPaginaNow,$strFechaInicial,$strFechaFinal,$strCodigo){
             $limit ="";
             $intInicio = ($intPaginaNow-1)*$intPaginas;
@@ -46,6 +47,7 @@
             $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
             return $arrResponse;
         }
+
         public function selectLiquidacion(int $intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;
             $sql="SELECT cab.id_nom,cab.fecha,m.nombre as mes,
@@ -101,10 +103,22 @@
             }
             return $request;
         }
+        
         public function selectDescuentos($intConsecutivo){
             $entidad = configBasica();
             $this->intConsecutivo = $intConsecutivo;
             $arrDescuentos = [];
+
+            $sql = "SELECT det.valor as valor_neto, det.tercero as documento,
+            CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
+                THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
+                ELSE t.razonsocial
+            END AS nombre
+            FROM humnomina_det_desc det
+            LEFT JOIN terceros t ON det.tercero = t.cedulanit
+            WHERE det.id_nom = $this->intConsecutivo AND det.estado != 'N'";
+            $retenciones = $this->select_all($sql);
+
             $sql = "SELECT det.valor as valor_neto, det.tercero as documento,
             CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
                 THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
@@ -138,6 +152,13 @@
 
             foreach ($descuentosSSF as $det) {
                 $det['tipo']="descuento";
+                $det['documento_entidad'] = $entidad['nit'];
+                $det['nombre_entidad'] = $entidad['razonsocial'];
+                $arrDescuentos[] = $det;
+            }
+
+            foreach ($retenciones as $det) {
+                $det['tipo']="retenciones";
                 $det['documento_entidad'] = $entidad['nit'];
                 $det['nombre_entidad'] = $entidad['razonsocial'];
                 $arrDescuentos[] = $det;

@@ -977,13 +977,31 @@
     }
     function insertAuditoria(string $tabla,string $nombreIdFuncion,int $intFuncion,string $strAccion,string $strConsecutivo){
         $linkbd = conectar_v7();
-        $strAccion = strClean(ucwords(strtolower($strAccion)));
-        $strUsuario = $_SESSION['usuario'];
-        $strCedula = $_SESSION['cedulausu'];
+
+        $strAccion = strtolower($strAccion);
         $strIp = getRealIP();
-        $sql = "INSERT INTO $tabla($nombreIdFuncion,accion,cedula,usuario,ip,fecha_hora,consecutivo)
-        VALUES('$intFuncion','$strAccion','$strCedula','$strUsuario','$strIp',NOW(),'$strConsecutivo')";
-        mysqli_query($linkbd,$sql);
+        $usuario = $_SESSION['info']['id'];
+        $modulo = $_SESSION['permisos']['modulo'];
+        $opcion = $_SESSION['permisos']['id_opcion'];
+        $nombre = $nombre != "" ? $nombre : $_SESSION['permisos']['nombre'];
+        $nombre = ucfirst(strtolower($nombre));
+        
+
+        if($modulo != ""){
+            $sql = "INSERT INTO auditoria ( 
+                modulo_id, 
+                opcion_id, 
+                usuario_id, 
+                accion, 
+                ip, 
+                nombre_funcion, 
+                fecha, 
+                consecutivo
+            ) 
+            VALUES('$modulo','$opcion','$usuario','$strAccion','$strIp','$nombre',NOW(),'$strConsecutivo')";
+            mysqli_query($linkbd,$sql);
+        }
+
     }
     function searchValueFacturaTotal($numFactura) {
         $linkbd = conectar_v7();
