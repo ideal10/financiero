@@ -244,8 +244,16 @@
                         ])['data'][0];
 
                         if(empty($rubro)){
-                            $rubro['fuente'] = "El rubro configurado en el banco de proyectos no coincide con presupuesto, por favor revisar.";
-                            $rubro['nombre_fuente'] = "";
+                            $rubro = HelperPaginacion::rubrosInversion(1,1,"","","","",[
+                                "cuenta"=>$cta['cuenta'],
+                                "fuente"=>$cta['fuente'],
+                                "dependencia"=>$cta['dependencia'],
+                                "medio_pago"=>$cta['medio_pago'],
+                                "indicador"=>$cta['indicador'],
+                                "bpin"=>$cta['bpim'],
+                                "meta"=>$cta['meta'],
+                                "vigencia_gasto"=>$cta['codigo_vigencia'],
+                            ])['data'][0];
                         }
 
                         $rubro['subprograma'] = HelperPresupuesto::getSubprograma(substr($cta['indicador'],0,4))['partes'];
