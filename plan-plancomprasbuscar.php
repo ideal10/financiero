@@ -146,7 +146,7 @@ if (!checkPermisoLegacy("r", "plan-menuPlanAnualAdquisiciones.php")) {
                                 <td>{{formatoNumero(data.valor_vigencia)}}</td>
                                 <td>{{data.contacto_respon}}</td>
                                 <td>
-                                    <button type="button" class="btn btn-danger btn-sm m-1" @click="elimina(data.id, index)">
+                                    <button type="button" class="btn btn-danger btn-sm m-1" @click="elimina(data.id, data.codigo, index)">
                                         Eliminar
                                     </button>
                                 </td>

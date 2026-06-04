@@ -20,7 +20,7 @@
         <?php } else{?>
         <script type="module" src="<?=media()."/js/".$data['js']."?v=".date('d_m_Y_h_i_s')?>"></script>
         <?php }?>
-
+        <script src="<?=media()."/plugins/multiselect-vue/vue-multiselect.umd.min.js"?>"></script>
     </footer>
 	</body>
 </html>

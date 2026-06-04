@@ -40,6 +40,7 @@ if(isset($data['header']) && !$data['header']){ $isHeader = false; }
         <script> const base_url = "<?=URL?>"; </script>
 		<script src="<?=URL?>/css/programas.js?v=<?php filemtime('css/programas.js');?>"></script>
         <style> [v-cloak]{display : none;} </style>
+        <link rel="stylesheet" href="<?=media()?>/plugins/multiselect-vue/vue-multiselect.min.css">
 	</head>
     <body>
         <?php if($isHeader){?>

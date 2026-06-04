@@ -243,6 +243,19 @@
                             "vigencia_gasto"=>$cta['codigo_vigencia'],
                         ])['data'][0];
 
+                        if(empty($rubro)){
+                            $rubro = HelperPaginacion::rubrosInversion(1,1,"","","","",[
+                                "cuenta"=>$cta['cuenta'],
+                                "fuente"=>$cta['fuente'],
+                                "dependencia"=>$cta['dependencia'],
+                                "medio_pago"=>$cta['medio_pago'],
+                                "indicador"=>$cta['indicador'],
+                                "bpin"=>$cta['bpim'],
+                                "meta"=>$cta['meta'],
+                                "vigencia_gasto"=>$cta['codigo_vigencia'],
+                            ])['data'][0];
+                        }
+
                         $rubro['subprograma'] = HelperPresupuesto::getSubprograma(substr($cta['indicador'],0,4))['partes'];
                         $rubro['indicador_codigo'] = $cta['indicador'];
 						$rubro['indicador'] = HelperPresupuesto::getIndicador($cta['indicador'])['partes'];
@@ -257,6 +270,7 @@
                         ])['data'][0];
                         $parametrosRubro = HelperPresupuesto::getParametroRubro('funcionamiento');
                     }
+                    
                     $rubro['cuenta'] = $rubro['codigo'];
                     $rubro['bpim'] = $cta['bpim'];
                     $rubro['rubro'] = HelperPresupuesto::getRubro($parametrosRubro,$rubro);

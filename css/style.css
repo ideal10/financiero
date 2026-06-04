@@ -816,7 +816,7 @@ table.table.table-base{
     gap: 20px;
 }
 
-.form-control input, .form-control select, .form-control .select-multiple{
+.form-control input, .form-control select, .form-control .select-multiple, .form-control .multiselect{
     height: 1.8rem !important;
     font-size: 0.8rem;
     border-radius: 5px;
@@ -826,6 +826,19 @@ table.table.table-base{
     box-shadow: none;
     border: 1px solid var(--color-gray);
     background-color: var(--color-white);
+}
+.multiselect{
+    height: 1.8rem !important;
+    padding: 0 !important;
+    /* display: flex !important; */
+    align-items: center !important;
+    min-height: unset !important;
+}
+.multiselect__tags{
+    height: 1.8rem !important;
+    padding: 0 1rem !important;
+    margin: 1 !important;
+    min-height: unset !important;
 }
 .form-control textarea{
     font-size: 0.8rem;

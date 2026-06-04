@@ -1,289 +1,333 @@
-var app = new Vue({
-    el:"#myapp",
+import { viewFormatNumber } from "../../utils/generales.js";
+import Button from "../../Components/button.js";
+import MultiselectOption from "../../../Components/multiselect/multiselect_option.js";
+import Multiselect from "../../../Components/multiselect/multiselect.js";
+
+const articuloOriginal = {
+    unspsc: '',
+    descripcion: '',
+    atributo: '',
+    unidad_medida: '',
+    grupo_inventario: '',
+    consecutivo: '',
+};
+
+const formBuscar = {
+    searchArticulo: '',
+    searchUnspsc: '',
+    grupoInventario: ''
+};
+
+const GRUPOS_INVENTARIO = [
+    { min: 10, max: 10, codigo: 1001 },
+    { min: 11, max: 15, codigo: 1002 },
+    { min: 20, max: 27, codigo: 1003 },
+    { min: 30, max: 41, codigo: 1004 },
+    { min: 42, max: 60, codigo: 1005 },
+    { min: 70, max: 94, codigo: 1006 },
+    { min: 95, max: 95, codigo: 1007 }
+];
+
+const app = ({
+    components: {
+        "app-button": Button,
+        "multiselect": Multiselect,
+        "multiselect-option": MultiselectOption,
+    },
     data() {
         return {
             /* General */
-            isLoading:false,
+            isLoading: false,
             paginaActual: 1,
-            intInicioPagina:1,
-            intTotalPaginas:1,
-            intTotalBotones:1,
-            selectPorPagina:25,
-            /* Crear */
-            selectGrupo: '',
-            intCodArticulo: '',
-            txtNombre: '',
-            selectUnidad: '',
-            intCpc: '',
-            txtNombreCpc: '',
-            arrGrupo: [],
-            arrUnidad: [],
-            arrCpc: [],
-            txtSearchCpc: '',
-            modalCpc: false,
-            /* Vista */
-            intConsecutivo: 0,
-            arrConsecutivos: [],
-            /* Buscar */
-            arrData: [], arrDataCopy: [],
-            intSearchCodigo: '',
-            txtSearchNombre: '',
-            selectSearchGrupo: '',
+            intInicioPagina: 1,
+            intTotalPaginas: 1,
+            intTotalBotones: 1,
+            selectPorPagina: 25,
+            errores: [],
+
+            articulo: JSON.parse(JSON.stringify(articuloOriginal)),
+            listUnidadesMedida: [],
+            listGruposInventario: [],
+            isModalUnspsc: false,
+            searchUnspsc: '',
+            listUnspsc: [],
+            formBuscar: JSON.parse(JSON.stringify(formBuscar)),
+            listadoArticulos: [],
         }
     },
     mounted() {
         const intPageVal = this.$refs.pageType.value;
-        if(intPageVal == 2){
-            this.getView();
-        }else if(intPageVal == 3){
-            this.getSearch();
-        }else{
-            this.getInitialData();
+        if (intPageVal == 3) {
+            this.datosInicialesBuscar();
+        } else if (intPageVal == 2) {
+            this.datosInicialesVer();
+        } else {
+            this.datosInicialesCrear();
         }
     },
+    watch: {
+        
+    },
     methods: {
-        /* Crear */
-        async getInitialData() {  
-            this.isLoading = true;
-            const response = await fetch(base_url+"/Almacen/Recursos/Articulo/getInitialData",{method:"POST"});
-            const objData = await response.json();
-            this.arrGrupo = objData.arr_grupo;
-            this.arrUnidad = objData.arr_unidad;
-            await this.getCpc();
-            this.isLoading = false;
-        },  
-
-        async getCpc(intPagina=1) {
-            this.paginaActual = intPagina;
-            let formData = new FormData();
-            formData.append("txt_search", this.txtSearchCpc);
-            formData.append("limite_pagina", this.selectPorPagina);
-            formData.append("pagina_actual", this.paginaActual);
-            this.isLoading = true;
-            const response = await fetch(base_url+"/Almacen/Recursos/Articulo/getCpc",{method:"POST",body:formData});
-            const objData = await response.json();
-            this.arrCpc = objData.data;
-            this.intInicioPagina  = objData.start_page;
-            this.intTotalBotones = objData.limit_page;
-            this.intTotalPaginas = objData.total_pages;
-            this.getBotones();
-            this.isLoading = false;
-        },
-
-        fillDataFromModal(option, items) {
-            if (option == "Articulo") {
-                this.intCpc = items.grupo;
-                this.txtNombreCpc = items.titulo;
-                this.txtSearchCpc = "";
-                this.modalCpc = false;
+        /* --------------------------
+            MÉTODOS PARA CREAR
+        --------------------------- */
+        async datosInicialesCrear() {
+            try {
+                this.isLoading = true;
+                const response = await axios.post(base_url + "/Almacen/Recursos/Articulo/getDatosInicialesCrear");
+                const objData = await response.data;
+                this.listUnidadesMedida = objData.unidades_medida;
+                this.listGruposInventario = objData.grupos_inventario;
+            } catch (error) {
+                this.isLoading = false;
+                console.error("Error cargando datos iniciales del crear:", error);
+                Swal.fire("info", "Error al cargar datos iniciales", "info");
+            } finally {
+                this.isLoading = false;
             }
         },
 
-        async getCodigo() {
-            if(this.selectGrupo == "") {
-                this.intCodArticulo = "";
-                return false;
+        async getCatalogoUnspsc(intPagina=1) {
+            try {
+                this.paginaActual = intPagina;
+                this.isLoading = true;
+                const response = await axios.post(base_url + "/Almacen/Recursos/Articulo/getCatalogoUnspsc", {
+                    search: this.searchUnspsc,
+                    limite_pagina: this.selectPorPagina,
+                    pagina_actual: this.paginaActual
+                });
+                const objData = await response.data;
+                this.listUnspsc = objData.data;
+                this.intInicioPagina = objData.start_page;
+                this.intTotalBotones = objData.limit_page;
+                this.intTotalPaginas = objData.total_pages;
+                this.getBotones();
+                this.isModalUnspsc = true;
+            } catch (error) {
+                this.isLoading = false;
+                console.error("Error cargando catalogo unspsc:", error);
+                Swal.fire("info", "Error al cargar catalogo unspsc", "info");
+            } finally {
+                this.isLoading = false;
+            }
+            this.isLoading = false;
+        },
+
+        async buscarDescripcionUnspsc() {
+            try {
+                this.isLoading = true;
+                const response = await axios.post(base_url + "/Almacen/Recursos/Articulo/getDescripcionUnspsc", {
+                    codigo: this.articulo.unspsc
+                });
+                const objData = await response.data;
+                if (objData.status) {
+                    this.articulo.descripcion = objData.descripcion;
+                    this.getGrupoYConsecutivo(this.articulo.unspsc);
+                } else {
+                    this.articulo.descripcion = "";
+                    this.articulo.unspsc = "";
+                    Swal.fire("info", "Código UNPSCS no ha sido encontrado", "info");
+                }
+            } catch (error) {
+                this.isLoading = false;
+                console.error("Error buscando descripción UNSPSC:", error);
+            } finally {
+                this.isLoading = false;
+            }
+        },
+
+        async selectItem(type, data) {
+            if (type == 'unspsc') {
+                this.articulo.unspsc = data.codigo;
+                this.articulo.descripcion = data.nombre;
+                this.getGrupoYConsecutivo(data.codigo);
+                this.isModalUnspsc = false;
+                this.searchUnspsc = "";
+            }
+        },
+
+        async getGrupoYConsecutivo(codigo) {
+            // Extraer los primeros dos dígitos del código UNSPSC
+            const primerosDosDigitos = parseInt(codigo.substring(0, 2));
+            // Buscar en GRUPOS_INVENTARIO el grupo que contenga estos dígitos
+            const grupoEncontrado = GRUPOS_INVENTARIO.find(grupo => 
+                primerosDosDigitos >= grupo.min && primerosDosDigitos <= grupo.max
+            );
+            // Asignar el código del grupo encontrado
+            if (grupoEncontrado) {
+                this.articulo.grupo_inventario = grupoEncontrado.codigo;
             }
 
-            let formData = new FormData();
-            formData.append("grupo", this.selectGrupo);
-            const response = await fetch(base_url+"/Almacen/Recursos/Articulo/getCodigo",{method:"POST",body:formData});
-            const objData = await response.json();
-            this.intCodArticulo = objData.codigo_articulo;
+            const response = await axios.post(base_url + "/Almacen/Recursos/Articulo/getConsecutivo", {
+                grupo_inventario: this.articulo.grupo_inventario
+            });
+            const objData = await response.data;
+            this.articulo.consecutivo = objData;
         },
 
         async save() {
-            if (this.selectGrupo == "") {
-                Swal.fire("Atención!","Debe seleccionar el grupo","warning");
-                return false;
-            }
-
-            if (this.txtNombre == "" || this.intCodArticulo == "") {
-                Swal.fire("Atención!","El código de articulo y nombre no pueden estar vacios","warning");
-                return false;
-            }
-
-            if (this.selectUnidad == "") {
-                Swal.fire("Atención!","Debe seleccionar la unidad de medida","warning");
-                return false;
-            }
-
-            if (this.txtNombreCpc == "" || this.intCpc == "") {
-                Swal.fire("Atención!","El codigo cpc y el nombre de cpc no pueden estar vacios","warning");
-                return false;
-            }
-
-            Swal.fire({
-                title:"¿Estás segur@ de guardar?",
-                text:"",
-                icon: 'warning',
-                showCancelButton:true,
-                confirmButtonColor: '#3085d6',
-                cancelButtonColor: '#d33',
-                confirmButtonText:"Sí, guardar",
-                cancelButtonText:"No, cancelar"
-            }).then(async function(result) {
-                if(result.isConfirmed) {
-                    const formData = new FormData();
-                    formData.append("grupo", app.selectGrupo);
-                    formData.append("nombre", app.txtNombre);
-                    formData.append("cod_articulo", app.intCodArticulo);
-                    formData.append("unidad", app.selectUnidad);
-                    formData.append("cpc", app.intCpc);
-
-                    app.isLoading = true;
-                    const response = await fetch(base_url+"/Almacen/Recursos/Articulo/saveArticulo",{method:"POST",body:formData});
-                    const objData = await response.json();
-                    app.isLoading = false;
-
-                    if (objData.status) {
-                        Swal.fire(objData.msg,"","success");
-                        if(objData.id){
-                            setTimeout(function(){
-                                window.location.href=base_url+'/Almacen/Recursos/Articulo/ver/'+objData.id;
-                            },1500);
-                        }
-                    }
-                    else {
-                        Swal.fire(objData.msg,"","warning");
-                    }
+            try {
+                this.isLoading = true;
+                const response = await axios.post(base_url + "/Almacen/Recursos/Articulo/save", {
+                    articulo: this.articulo
+                });
+                const objData = await response.data;
+                if (objData.status) {
+                    Swal.fire("éxito", "Artículo guardado correctamente", "success");
+                    setTimeout(() => {
+                        this.redireccionVer(objData.cod);
+                    }, 1500)
+                } else {
+                    this.errores = objData.errores;
+                    Swal.fire("error", objData.mensaje || "Error al guardar el artículo", "error");
                 }
-            });
+            } catch (error) {
+                console.error("Error guardando artículo:", error);
+                Swal.fire("error", "Error al guardar el artículo", "error");
+            } finally {
+                this.isLoading = false;
+            }
+        },  
+        /* --------------------------
+            MÉTODOS PARA BUSCAR
+        --------------------------- */
+        async datosInicialesBuscar(intPagina=1)
+        {
+            try {
+                this.paginaActual = intPagina;
+                this.isLoading = true;
+
+                const response = await axios.post(base_url + "/Almacen/Recursos/Articulo/getAllArticulos", {
+                    filtro_busqueda: this.formBuscar,
+                    limite_pagina: this.selectPorPagina,
+                    pagina_actual: this.paginaActual
+                });
+                const objData = await response.data;
+
+                this.datosInicialesCrear();
+                this.listadoArticulos = objData.data;
+                this.intInicioPagina = objData.start_page;
+                this.intTotalBotones = objData.limit_page;
+                this.intTotalPaginas = objData.total_pages;
+                this.getBotones();
+            } catch (error) {
+                Swal.fire("Error", "Error al cargar datos de visualizar", "error");
+                console.error(error);
+            } finally {
+                this.isLoading = false;
+            }
         },
 
-        /* Vista */
-        async getView() {
-            const id = this.$refs.intConsecutivo.value;
-            let formData = new FormData();
-            formData.append("id",id);
-            // this.isLoading = true;
-            const response = await fetch(base_url+"/Almacen/Recursos/Articulo/getView",{method:"POST",body:formData});
-            const objData = await response.json();
-            this.isLoading = false;
-            if (objData.status) {
-                await this.getInitialData();
-                this.intConsecutivo = objData.arr_data.id;
-                this.selectGrupo = objData.arr_data.grupo;
-                this.intCodArticulo = objData.arr_data.cod_art;
-                this.txtNombre = objData.arr_data.nombre;
-                this.selectUnidad = objData.arr_data.unidad_id;
-                this.intCpc = objData.arr_data.cpc;
-                this.txtNombreCpc = objData.arr_data.cpc_nombre;
-                this.arrConsecutivos = objData.consecutivos;
-            } else {
-                Swal.fire(objData.msg,"","warning");
-            }  
-        },
-
-        async update () {
-            if (this.selectGrupo == "") {
-                Swal.fire("Atención!","Debe seleccionar el grupo","warning");
+        /* --------------------------
+            MÉTODOS PARA VISUALIZAR
+        --------------------------- */
+        async datosInicialesVer() 
+        {
+            if (this.$refs.intConsecutivo.value <= 0) {
                 return false;
             }
 
-            if (this.txtNombre == "" || this.intCodArticulo == "") {
-                Swal.fire("Atención!","El código de articulo y nombre no pueden estar vacios","warning");
-                return false;
-            }
+            const codigoArticulo = this.$refs.intConsecutivo.value;
+            this.isLoading = true;
 
-            if (this.selectUnidad == "") {
-                Swal.fire("Atención!","Debe seleccionar la unidad de medida","warning");
-                return false;
-            }
+            try {
+                const response = await axios.post(base_url + "/Almacen/Recursos/Articulo/getDataArticulo", {
+                    codigo_articulo: codigoArticulo,
+                });
+                const objData = await response.data;
 
-            if (this.txtNombreCpc == "" || this.intCpc == "") {
-                Swal.fire("Atención!","El codigo cpc y el nombre de cpc no pueden estar vacios","warning");
-                return false;
-            }
-
-            Swal.fire({
-                title:"¿Estás segur@ de editar?",
-                text:"",
-                icon: 'warning',
-                showCancelButton:true,
-                confirmButtonColor: '#3085d6',
-                cancelButtonColor: '#d33',
-                confirmButtonText:"Sí, editar",
-                cancelButtonText:"No, cancelar"
-            }).then(async function(result) {
-                if(result.isConfirmed) {
-                    const formData = new FormData();
-                    formData.append("id", app.intConsecutivo);
-                    formData.append("nombre", app.txtNombre);
-                    formData.append("unidad", app.selectUnidad);
-                    formData.append("cpc", app.intCpc);
-                    
-                    app.isLoading = true;
-                    const response = await fetch(base_url+"/Almacen/Recursos/Articulo/updateArticulo",{method:"POST",body:formData});
-                    const objData = await response.json();
-                    app.isLoading = false;
-
-                    if (objData.status) {
-                        Swal.fire(objData.msg,"","success");
-                    }
-                    else {
-                        Swal.fire(objData.msg,"","warning");
-                    }
+                if (objData.status) {
+                    this.datosInicialesCrear();
+                    this.articulo.unspsc = objData.data_articulo.codunspsc;
+                    this.articulo.descripcion = objData.data_articulo.descripcion;
+                    this.articulo.atributo = objData.data_articulo.nombre;
+                    this.articulo.unidad_medida = objData.data_articulo.unidad;
+                    this.articulo.grupo_inventario = codigoArticulo.substring(0, 4);
+                    this.articulo.consecutivo = codigoArticulo.substring(4, 9);
+                } else {
+                    Swal.fire("Error", objData.msg, "error");
                 }
-            });
-        },
-
-        /* Buscar */
-        async getSearch() {
-            let formData = new FormData();
-            this.isLoading = true;
-            const response = await fetch(base_url+"/Almacen/Recursos/Articulo/getSearch",{method:"POST",body:formData});
-            const objData = await response.json();
-            this.arrGrupo = objData.arr_grupos;
-            await this.getArticulos();
-            this.isLoading = false;
-        },
-
-        async getArticulos(intPagina=1) {
-            this.paginaActual = intPagina;
-            let formData = new FormData();
-            formData.append("search_codigo", this.intSearchCodigo);
-            formData.append("search_nombre", this.txtSearchNombre);
-            formData.append("search_grupo", this.selectSearchGrupo);
-            formData.append("limite_pagina", this.selectPorPagina);
-            formData.append("pagina_actual", this.paginaActual);
-            this.isLoading = true;
-            const response = await fetch(base_url+"/Almacen/Recursos/Articulo/getArticulos",{method:"POST",body:formData});
-            const objData = await response.json();
-            this.arrData = objData.data;
-            this.intInicioPagina  = objData.start_page;
-            this.intTotalBotones = objData.limit_page;
-            this.intTotalPaginas = objData.total_pages;
-            this.getBotones();
-            this.isLoading = false;
-        },
-
-        async delate(data) {
-            Swal.fire("Se hara hasta que esten listos los articulos","","info");
-        },
-
-        //formatos
-        nextItem:function(type){
-            let id = this.intConsecutivo;
-            let index = this.arrConsecutivos.findIndex(function(e){return e.id == id});
-            if(type=="next" && app.arrConsecutivos[++index]){
-                id = this.arrConsecutivos[index++].id;
-            }else if(type=="prev" && app.arrConsecutivos[--index]){
-                id = this.arrConsecutivos[index--].id;
+            } catch (error) {
+                Swal.fire("Error", "Error al cargar datos de visualizar", "error");
+                console.error(error);
+            } finally {
+                this.isLoading = false;
             }
-            window.location.href=base_url+"/Almacen/Recursos/Articulo/ver/"+id;
         },
 
-        getBotones:function(){
+        /* --------------------------
+            MÉTODOS GENERALES
+        --------------------------- */
+        redireccionVer(id) {
+            window.location.href=base_url+'/almacen/recursos/articulo/ver/'+id;
+        },
+        
+        getBotones() {
             this.arrBotones = [];
             for (let i = this.intInicioPagina; i < this.intTotalBotones; i++) {
                 this.arrBotones.push(i);
             }
         },
 
-        async arrayFilter() {
-            search = this.txtSearch.toLowerCase();
-            this.arrData = [...this.arrDataCopy.filter(e=>e.nombre.toLowerCase().includes(search) || e.id.toLowerCase().includes(search))];
+        formatInputNumber(conFormatoPath, sinFormatoPath) {
+            // Soporta rutas con punto, p.ej. "formOtroCobro.otroCobroValorFormat"
+            const getNested = (obj, path) => {
+                return path.split('.').reduce((acc, key) => (acc && acc[key] !== undefined) ? acc[key] : undefined, obj);
+            };
+            const setNested = (obj, path, value) => {
+                const keys = path.split('.');
+                const last = keys.pop();
+                const parent = keys.reduce((acc, key) => {
+                    if (!acc[key]) acc[key] = {};
+                    return acc[key];
+                }, obj);
+                parent[last] = value;
+            };
+
+            const currentValue = getNested(this, conFormatoPath) || '';
+            const formatted = formatNumber(currentValue);
+            setNested(this, conFormatoPath, formatted);
+
+            const raw = (formatted && typeof formatted === 'string') ? formatted.replace(/[^0-9.]/g, "") : "";
+            setNested(this, sinFormatoPath, raw);
+        },
+
+        async exportData(type) {
+            let urlExport ="";
+            const form = document.createElement("form");
+            form.method ="post";
+            form.target="_blank";
+            if(type=="excel"){
+                urlExport = base_url+"/Tesoreria/Ingresos/OtrosRecaudos/excelBuscar"
+            }else if(type=="pdf"){
+                // urlExport = base_url+"/ServiciosPublicos/Procesos/Usuarios/pdfBuscar"
+            }
+
+            form.action=urlExport;
+            function addField(name,value){
+                const input = document.createElement("input");
+                input.type="hidden";
+                input.name=name;
+                input.value = value;
+                form.appendChild(input);
+            }
+
+            const data = {
+                search_consecutivo: this.searchConsecutivo,
+                search_tercero: this.searchTercero,
+                search_estado: this.searchEstado
+            };
+            
+            addField("data", JSON.stringify(data));
+
+            document.body.appendChild(form);
+            form.submit();
+            document.body.removeChild(form);
         },
     },
 })
+const App = Vue.createApp(app);
+App.config.globalProperties.formatNumber = viewFormatNumber;
+App.config.globalProperties.formatFecha = formatFecha;
+App.mount("#myapp");
