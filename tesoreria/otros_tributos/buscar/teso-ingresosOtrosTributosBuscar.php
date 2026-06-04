@@ -27,10 +27,14 @@
             $startRows = ($currentPage-1) * $perPage;
             $totalRows = 0;
             $sql="SELECT i.codigo, i.tipo,i.nombre,d.concepto,UPPER(i.tipoIngreso) as tipoingreso,i.terceros,d.cuentapres,i.is_tercero,is_cuenta FROM tesoingresos i
-            INNER JOIN tesoingresos_det d
+            LEFT JOIN tesoingresos_det d
             ON i.codigo = d.codigo
+             AND d.vigencia = (
+                SELECT MAX(vigencia)
+                FROM tesoingresos_det
+                WHERE codigo = i.codigo
+            )
             WHERE i.estado<> '' AND d.modulo = '4'
-            AND d.vigencia = (SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = i.codigo)
             AND (i.nombre LIKE '$search%' OR i.codigo LIKE '$search%')
             GROUP BY i.codigo ORDER BY CAST(i.codigo AS INT) ASC LIMIT $startRows, $perPage";
 
