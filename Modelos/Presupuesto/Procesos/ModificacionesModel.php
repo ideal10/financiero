@@ -243,6 +243,11 @@
                             "vigencia_gasto"=>$cta['codigo_vigencia'],
                         ])['data'][0];
 
+                        if(empty($rubro)){
+                            $rubro['fuente'] = "El rubro configurado en el banco de proyectos no coincide con presupuesto, por favor revisar.";
+                            $rubro['nombre_fuente'] = "";
+                        }
+
                         $rubro['subprograma'] = HelperPresupuesto::getSubprograma(substr($cta['indicador'],0,4))['partes'];
                         $rubro['indicador_codigo'] = $cta['indicador'];
 						$rubro['indicador'] = HelperPresupuesto::getIndicador($cta['indicador'])['partes'];
@@ -257,6 +262,7 @@
                         ])['data'][0];
                         $parametrosRubro = HelperPresupuesto::getParametroRubro('funcionamiento');
                     }
+                    
                     $rubro['cuenta'] = $rubro['codigo'];
                     $rubro['bpim'] = $cta['bpim'];
                     $rubro['rubro'] = HelperPresupuesto::getRubro($parametrosRubro,$rubro);
