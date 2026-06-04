@@ -80,28 +80,31 @@
             $arrMovimientosCuenta = $this->selectMovimientosCuenta($fecha,$formato);
             $totalColumnas = count($arrColumnas);
             $arrFilas = $this->filtrarMovimientosTercero($arrMovimientosCuenta);
-            //dep($arrFilas);exit;
             $totalFilas = count($arrFilas);
             //Itero filas a mostrar
             for ($i=0; $i < $totalFilas; $i++) {
                 $arrNewColumnas = $arrColumnas;
                 $columnasInfo = $arrFilas[$i]['columnas_info'];
                 $totalColumnasInfo = count($columnasInfo);
+                
                 //Ahora, itero las columnas que tiene cada fila.
                 for ($k=0; $k < $totalColumnasInfo; $k++) {
+
                     for ($j=0; $j< $totalColumnas; $j++) {
                         /*
                         Aquí, asigno el valor de columnas info en las columnas originales para posteriormente guardarlas en las filas
                         Ya que las columnas originales son las que se muestran en la vista.
                         */
-                        if($columnasInfo[$k]['columna'] == $arrNewColumnas[$j]['columna'] && $columnasInfo[$k]['valor'] >= $arrNewColumnas[$j]['valor']){
+
+                        if($columnasInfo[$k]['columna'] == $arrNewColumnas[$j]['columna']){
+                            $arrNewColumnas[$j]['saldo_anterior'] = $columnasInfo[$k]['saldo_anterior'];
                             $arrNewColumnas[$j]['valor_cuenta'] += $columnasInfo[$k]['valor'];
                             break;
                         }
                     }
                 }
                 //filtro las columnas que tiene valor mínimo que actuarán como principales
-                $arrMainColumnas = array_values(array_filter($arrNewColumnas,function($e){return $e['valor']>0;}));
+                $arrMainColumnas = array_values(array_filter($arrNewColumnas,function($e){return $e['valor']!=0;}));
                 $totalValorColumna = 0;
                 foreach ($arrMainColumnas as $col) {
                     $totalValorColumna+=$col['valor_cuenta'];
@@ -116,19 +119,24 @@
             }
             //Filtro las columnas que no están en ceros
             $arrNewFilas=[];
-            foreach ($arrFilas as $fila) {
+            foreach ($arrFilas as &$fila) {
                 $totalValores = 0;
-                foreach ($fila['columnas'] as $columna) {
+
+                foreach ($fila['columnas'] as &$columna) {
+                    $columna['valor_cuenta'] = $columna['saldo_anterior']+$columna['valor_cuenta'];
                     $totalValores+=$columna['valor_cuenta'];
                 }
-                if($totalValores > 0){
+
+                if($totalValores != 0){
                     array_push($arrNewFilas,$fila);
                 }
             }
+
             $arrFilas = $arrNewFilas;
             usort($arrFilas,function($a,$b){
                 return strcmp($a['cedulanit'],$b['cedulanit']);
             });
+
             return $arrFilas;
         }
 
@@ -305,22 +313,25 @@
                             $movimiento['saldo_anterior'] = 0;
 
                             $valor = 0;
-                            //Filtro el valor según el tipo de la cuenta, si es debito,creidto, saldo o debito-credito
+                            //Filtro el valor según el tipo de la cuenta, si es debito,creidto, saldo, debito-credito, credito-debito
                             if($concepto['tipo'] == 1){
                                 $valor = $movimiento['debito'];
                             }else if($concepto['tipo'] == 2 ){
                                 $valor = $movimiento['credito'];
                             }else if($concepto['tipo'] == 3){
                                 $movimiento['saldo_anterior'] = $this->selectSaldoAnterior($fecha,$movimiento['cuenta'],$tercero['cedulanit']);
-                                $valor = $movimiento['saldo_anterior']+abs($movimiento['debito']-$movimiento['credito']);
+                                $valor = $movimiento['debito']-$movimiento['credito'];
                             }else if($concepto['tipo'] == 4){
                                 $valor = abs($movimiento['debito']-$movimiento['credito']);
+                            }else if($concepto['tipo'] == 5){
+                                $valor = abs($movimiento['credito']-$movimiento['debito']);
                             }
                             //Asigno el valor, tipo y la columna correspondiente
                             $movimiento['columnas_info'] = [array(
                                 "columna"=>$concepto['columna_id'],
                                 "tipo"=>$concepto['tipo'],
                                 "valor"=>$valor,
+                                "saldo_anterior"=>$movimiento['saldo_anterior'],
                                 "comprobante"=>$movimiento['numerotipo'],
                                 "cuenta"=>$movimiento['cuenta'],
                                 "cuenta_padre"=>$movimiento['cuenta_padre'],
@@ -343,16 +354,18 @@
             sum(comprobante_det.valdebito) as debito,
             sum(comprobante_det.valcredito) as credito,
             comprobante_det.numerotipo
-            from comprobante_cab,comprobante_det
-            where comprobante_det.cuenta LIKE '$cuenta%'
-            and comprobante_cab.fecha between '{$fecha}-01-01' and '{$fecha}-12-31' and comprobante_det.tipo_comp=comprobante_cab.tipo_comp
-            and comprobante_det.numerotipo=comprobante_cab.numerotipo and comprobante_cab.estado='1' and comprobante_cab.tipo_comp<>'7'
-            and comprobante_cab.tipo_comp <> '102' and comprobante_cab.tipo_comp <> '100' and comprobante_cab.tipo_comp <> '101'
-            and comprobante_cab.tipo_comp <> '103' and comprobante_cab.tipo_comp <> '104' and comprobante_det.tipo_comp <> 19
-            and comprobante_det.tipo_comp <> 13
-            group by comprobante_det.cuenta, comprobante_det.tercero,comprobante_det.numerotipo
-            order by comprobante_det.cuenta, comprobante_cab.fecha,
+            FROM comprobante_det
+            RIGHT JOIN comprobante_cab ON comprobante_cab.tipo_comp = comprobante_det.tipo_comp
+            AND comprobante_det.numerotipo = comprobante_cab.numerotipo
+            WHERE comprobante_det.cuenta LIKE '$cuenta%'
+            AND comprobante_cab.estado = 1
+            AND (comprobante_det.valdebito > 0 OR comprobante_det.valcredito > 0)
+            AND comprobante_cab.fecha BETWEEN '{$fecha}-01-01' AND '{$fecha}-12-31'
+            AND comprobante_det.tipo_comp NOT IN(7,100,102,101,103,19,104)
+            GROUP BY comprobante_det.cuenta, comprobante_det.tercero,comprobante_det.numerotipo
+            ORDER BY comprobante_det.cuenta, comprobante_cab.fecha,
             comprobante_cab.tipo_comp, comprobante_cab.numerotipo";
+
             $movimientos = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             $total = count($movimientos);
             for ($i=0; $i < $total ; $i++) {
@@ -365,34 +378,50 @@
                     $movimientos[$i]['is_main'] = 1;
                 }
             }
+
             return $movimientos;
         }
 
         public function selectSaldoAnterior($fecha,$cuenta,$cedula){
+            $fecha = $fecha-1;
+            $arrCriterios = $this->selectCriterios();
+            $strCriterioCostos ="";
+
+            if(!empty($arrCriterios['data'])){
+                $strCriterioCostos = "AND comprobante_det.centrocosto NOT IN (".implode(",",$arrCriterios['data']).")";
+            }
+
             //Saldo anterior
-            $sqlPeriodoAnterior = "SELECT
-            comprobante_det.cuenta,(sum(comprobante_det.valdebito)-sum(comprobante_det.valcredito)) as saldof
-            from comprobante_cab,comprobante_det
-            where comprobante_det.cuenta = '$cuenta' and  comprobante_cab.fecha
-            between '{$fecha}-01-01' and '{$fecha}-12-31'
-            and comprobante_det.tipo_comp=comprobante_cab.tipo_comp
-            and comprobante_det.numerotipo=comprobante_cab.numerotipo
-            and comprobante_cab.estado='1' and comprobante_cab.tipo_comp<>'7'
-            group by comprobante_det.cuenta order by comprobante_cab.tipo_comp, comprobante_cab.numerotipo,comprobante_det.id_det";
+
+            $sqlPeriodoAnterior="SELECT DISTINCT
+            COALESCE((sum(comprobante_det.valdebito)- sum(comprobante_det.valcredito)),0) as saldo
+            FROM comprobante_det
+            RIGHT JOIN comprobante_cab ON comprobante_cab.tipo_comp = comprobante_det.tipo_comp
+            AND comprobante_det.numerotipo = comprobante_cab.numerotipo
+            WHERE comprobante_cab.estado = 1
+            AND comprobante_det.tercero='$cedula'
+            AND (comprobante_det.valdebito > 0 OR comprobante_det.valcredito > 0)
+            AND comprobante_det.tipo_comp NOT IN(100,101,103,104,102,7,19) $strCriterioCostos
+            AND comprobante_cab.fecha BETWEEN '2018-01-01' AND '{$fecha}-12-31' AND comprobante_det.cuenta LIKE '$cuenta%'
+            ORDER BY comprobante_cab.tipo_comp, comprobante_cab.numerotipo";
+
             $periodoAnterior = mysqli_query($this->linkbd,$sqlPeriodoAnterior)->fetch_assoc();
-            $saldoAnterior = !empty($periodoAnterior) ? $periodoAnterior['saldof'] : 0;
+            $saldoAnterior = $periodoAnterior['saldo'];
 
-            //Busco saldo comprobante inicial
-            $sqlComprobanteInicial = "SELECT distinct comprobante_det.cuenta,(sum(comprobante_det.valdebito)-sum(comprobante_det.valcredito)) as saldof
-            from comprobante_cab,comprobante_det
-            where comprobante_det.tercero='$cedula' and comprobante_det.cuenta = '{$saldoAnterior['cuenta']}'
-            and comprobante_det.tipo_comp=comprobante_cab.tipo_comp and  comprobante_det.numerotipo=comprobante_cab.numerotipo
-            and comprobante_cab.estado='1' and comprobante_cab.tipo_comp='7'
-            AND YEAR(comprobante_cab.fecha) = '$fecha' AND comprobante_cab.tipo_comp <> '7'
-            group by comprobante_det.cuenta order by comprobante_cab.tipo_comp, comprobante_cab.numerotipo,comprobante_det.id_det";
+            $sqlSaldoInicial="SELECT DISTINCT 
+            COALESCE((sum(comprobante_det.valdebito)- sum(comprobante_det.valcredito)),0) as saldo
+            FROM comprobante_det
+            RIGHT JOIN comprobante_cab ON comprobante_cab.tipo_comp = comprobante_det.tipo_comp
+            AND comprobante_det.numerotipo = comprobante_cab.numerotipo
+            WHERE comprobante_cab.estado = 1
+            AND comprobante_det.tercero='$cedula'
+            AND (comprobante_det.valdebito > 0 OR comprobante_det.valcredito > 0) AND comprobante_det.tipo_comp = 102
+            AND comprobante_det.tipo_comp <> 19
+            AND comprobante_det.cuenta LIKE '$cuenta%'  $strCriterioCostos
+            ORDER BY comprobante_cab.tipo_comp, comprobante_cab.numerotipo";
 
-            $saldoComprobanteInicial = mysqli_query($this->linkbd,$sqlComprobanteInicial)->fetch_assoc();
-            $saldoComprobanteInicial = !empty($saldoComprobanteInicial) ? $saldoComprobanteInicial['saldof'] : 0;
+            $saldoComprobanteInicial = mysqli_query($this->linkbd,$sqlSaldoInicial)->fetch_assoc();
+            $saldoComprobanteInicial = $saldoComprobanteInicial['saldo'];
             $saldoAnterior = round($saldoAnterior+$saldoComprobanteInicial,2);
             return $saldoAnterior;
         }
@@ -421,6 +450,18 @@
                 $columnas[$i]['check'] = boolval($columnas[$i]['visible']);
             }
             return $columnas;
+        }
+
+        public function selectCriterios(){
+            $arrCriterio = [];
+            $strCriterio ="";
+            $sql = "SELECT id_cc FROM centrocosto WHERE entidad='N'";
+            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            foreach ($request as $r) {
+                $strCriterio.="AND comprobante_det.centrocosto <> ".$r['id_cc'];
+                array_push($arrCriterio,$r['id_cc']);
+            }
+            return array("data"=>$arrCriterio,"str_data"=>$strCriterio);
         }
     }
 
