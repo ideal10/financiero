@@ -47,7 +47,8 @@
             GROUP BY cab.bpin,cab.seccion,cab.dependencia,cab.sector,cab.programa
             ORDER BY cab.id DESC $limit";
 
-            $sqlTotal = "SELECT count(*) as total
+            $sqlTotal = "SELECT 
+            cab.id
             FROM plan_banco_proyectos cab 
             INNER JOIN plan_pdt pdt ON cab.pdt_id = pdt.id
             INNER JOIN para_periodos_gobierno AS pg ON pdt.periodo_gobierno_id = pg.id 
@@ -55,9 +56,10 @@
             INNER JOIN ccpetsectores se ON cab.sector = se.codigo
             LEFT JOIN pptouniejecu sec ON sec.id_cc = cab.seccion
             LEFT JOIN pptoseccion_presupuestal dep ON dep.id_seccion_presupuestal = cab.dependencia AND YEAR(cab.fecha_registro) = dep.vigencia
-            WHERE cab.sector LIKE '$strSector%' AND cab.programa LIKE '$strPrograma%' 
-            AND cab.bpin LIKE '$strBpin%' AND cab.inscrito = 1 $intBpin
-            GROUP BY cab.bpin,cab.seccion,cab.dependencia,cab.sector,cab.programa";
+            LEFT JOIN planacareas ar ON ar.codarea = cab.responsable
+            WHERE cab.sector LIKE '$strSector%' AND cab.programa LIKE '$strPrograma%'  AND cab.bpin LIKE '$strBpin%' AND cab.inscrito = 1 $intBpin
+            GROUP BY cab.bpin,cab.seccion,cab.dependencia,cab.sector,cab.programa
+            ORDER BY cab.id DESC";
 
             $request = $con->select_all($sql);
 
@@ -67,7 +69,8 @@
                 $det['total_programado'] = $totalProgramado;
             }
 
-            $totalRecords = $con->select($sqlTotal)['total'];
+            $totalRecords = count($con->select_all($sqlTotal));
+
             $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
             $totalPages = $totalPages == 0 ? 1 : $totalPages;
             
