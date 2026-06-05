@@ -745,20 +745,27 @@ if (!checkPermisoLegacy("w", "teso-pagoterceros")) {
 						if (substr($_POST['ddescuentos'][$x], 2, $tm - 2) == $rowrete_id[1]) {
 							$sqlrete = "SELECT SUM(ret.valor) 
 							FROM humnomina_det_desc AS ret 
-							INNER JOIN humnomina AS nom on ret.id_nom = nom.id_nom 
+							INNER JOIN humnomina AS nom ON ret.id_nom = nom.id_nom 
 							WHERE ret.tipo_descuento = 'RE' 
 							AND ret.tipo_retencion = '$tRetencion' 
 							AND nom.vigencia = '$_POST[vigencias]' AND nom.mes = '$_POST[mes]' AND ret.estado = 'S'";
-
 							$resrete = mysqli_query($linkbd, $sqlrete);
 							$rowrete = mysqli_fetch_row($resrete);
 							$vpor = 100;
 							$newval = $rowrete[0] * ($vpor / 100);
+
+							$sqlcuenta ="SELECT con.cuenta 
+							FROM conceptoscontables_det AS con 
+							INNER JOIN tesoretenciones_det AS tes ON con.codigo = tes.conceptoingreso
+							WHERE con.tipo = 'RI' AND con.modulo = '4' AND con.tipocuenta = 'N' AND con.estado = 'S' AND con.cc = '01' AND tes.codigo = '$tRetencion' AND tes.modulo = '4' AND tes.tipoconce = 'RE-RI' AND tes.estado = 'S' AND tes.destino = 'N'";
+							$rescuenta = mysqli_query($linkbd, $sqlcuenta);
+							$rowcuenta = mysqli_fetch_row($rescuenta);
+
 							$_POST['mtdescuentos'][] = 'R';
 							$_POST['mddesvalores'][] = $newval;
 							$_POST['mddesvalores2'][] = $newval;
 							$_POST['mddescuentos'][] = 35;
-							$_POST['mdctas'][] = 243615001;
+							$_POST['mdctas'][] = $rowcuenta[0];
 							$_POST['consecutivo'][] = 0;
 							$_POST['centroCosto'][] = '01';
 							$_POST['mdndescuentos'][] = buscaretencion($rowrete_id[1]);

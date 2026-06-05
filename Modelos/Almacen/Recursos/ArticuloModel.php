@@ -46,7 +46,7 @@ class ArticuloModel extends Mysql
                 codigo,
                 nombre
             FROM
-                3
+                productospaa
             WHERE
                 tipo = 5
                 AND estado = 'S'
