@@ -33,10 +33,22 @@
                 $intPaginaNow = intval($_POST['pagina']);
                 $strBuscar = replaceChar(strClean($_POST['buscar']));
                 $strTipo = strtolower(replaceChar(strClean($_POST['tipo'])));
+                $intBpin = strClean($_POST['bpin']);
+                $strIndicador = strClean($_POST['indicador']);
+                $strMeta = strClean($_POST['meta']);
+
                 if($strTipo=="cuentas_gastos_ccpet"){
                     $request = HelperPaginacion::cuentasGastosCCPET($intPaginas,$intPaginaNow,$strBuscar);
                 }else if($strTipo=="cuentas_ingresos_ccpet"){
                     $request = HelperPaginacion::cuentasIngresosCCPET($intPaginas,$intPaginaNow,$strBuscar);
+                }else if($strTipo == "banco_proyectos"){
+                    $strSector = strClean($_POST['sector']);
+                    $strPrograma = strClean($_POST['programa']);
+                    $request = HelperPaginacion::bancoProyectos($intPaginas,$intPaginaNow,$strSector,$strPrograma,$strBuscar);
+                }else if($strTipo == "indicadores"){
+                    $request = HelperPaginacion::bancoProyectoIndicadores($intBpin,$intPaginas,$intPaginaNow,$strBuscar);
+                }else if($strTipo == "metas"){
+                    $request = HelperPaginacion::bancoProyectoMetas($intBpin,$strIndicador,$intPaginas,$intPaginaNow,$strBuscar);
                 }else if($strTipo=="fuentes"){
                     $request = HelperPaginacion::fuentes($intPaginas,$intPaginaNow,$strBuscar);
                 }
@@ -66,7 +78,8 @@
                     $arrResponse = array("status"=>true,"msg"=>"Datos guardados.");
                     $this->model->commit();
                 } catch (Exception $e) {
-                    $arrResponse = array("status"=>false,"msg"=>"Ha ocurrido un error, inténtelo de nuevo.","error"=>$e);
+                    $this->model->rollback();
+                    $arrResponse = array("status"=>false,"msg"=>"Ha ocurrido un error, inténtelo de nuevo.","error"=>$e->getTrace());
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -80,8 +93,10 @@
     
                     if($tipo == "I"){
                         $request = $this->model->selectIngresos();
-                    }else{
+                    }else if($tipo =="G"){
                         $request = $this->model->selectGastos();
+                    }else if($tipo == "IN"){
+                        $request = $this->model->selectInversion();
                     }
     
                     echo json_encode($request,JSON_UNESCAPED_UNICODE);

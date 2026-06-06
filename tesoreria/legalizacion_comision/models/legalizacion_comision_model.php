@@ -34,6 +34,7 @@
             INNER JOIN terceros AS t
             ON orden.tercero = t.cedulanit
             LEFT JOIN teso_legalizacion AS l ON orden.id_orden = l.cod_obligacion AND l.estado != 'N'
+            INNER JOIN tesoordenpago_comision AS tc ON tc.orden_id = orden.id_orden AND tc.comision = 'S'
             WHERE orden.tipo_mov = '201'
             AND orden.estado != 'R'
             AND l.cod_obligacion IS NULL";   
