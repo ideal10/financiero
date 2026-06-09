@@ -74,6 +74,7 @@ date_default_timezone_set("America/Bogota");
 								<li onClick="location.href='cont-comparartrasladosbancos.php'" class='mgbt3'>Comparar traslados bancarios - Contabilidad</li>
 								<li onClick="location.href='cont-compararrecaudoterceros.php'" class='mgbt3'>Comparar pagos recaudos terceros - Contabilidad</li>
 								<li onClick="location.href='cont-compararotrosegresos.php'" class='mgbt3'>Comparar pagos otros egresos - Contabilidad</li>
+								<li onClick="location.href='cont-comparacion-retencionica-contabilidad.php'" class='mgbt3'>Comparar Retenciones ICA - Contabilidad</li>
 							</ol>
 						</td>
 					</tr>
