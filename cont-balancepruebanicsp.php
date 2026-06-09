@@ -402,7 +402,7 @@ if (!checkPermisoLegacy("w", "cont-balancepruebanicsp")) {
             document.form2.target = "";
         } */
        function excell() {
-            window.open('./cont-balancepruebanicspexcel.php', '_blank');
+            window.open('cont-balancepruebanicspexcel.php', '_blank');
         }
 
         function despliegamodal2(_valor, _nomcu) {
