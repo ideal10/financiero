@@ -242,6 +242,7 @@
             $this->strConcepto = $arrNomina['descripcion'];
             $this->intValorTotal = $intValorTotal;
             $arrLiquidacion = $arrNomina['detalle']['liquidacion'];
+
             $arrDet = array_filter($arrLiquidacion,function($e){return $e['type'] == "det";});
             //Guardo egreso
             $sql="INSERT INTO tesoegresosnomina (id_orden, fecha, vigencia, valortotal, valorpago, concepto, banco, cheque, tercero, cuentabanco, pago, medio_pago, estado, version)
@@ -329,7 +330,22 @@
                     
                     $this->insert($sql,$arrData);
 
-                    setComprobanteDet($arrCont['concepto'],$arrPtto['centroCosto'],$tipoComprobante,$this->intIdEgreso,$det['valor_neto'],$strTercero,$strConcepto,$this->intVigencia,2,$arrCont['tipo'],1,$arrConceptos);
+                    HelperContabilidad::setComprobanteDet([
+                        "concepto"=>$arrCont['concepto'],
+                        "centro"=>$arrPtto['centroCosto'],
+                        "comprobante"=>$tipoComprobante,
+                        "consecutivo"=>$this->intIdEgreso,
+                        "valor"=>$det['valor_neto'],
+                        "tercero"=>$strTercero,
+                        "descripcion"=>$strConcepto,
+                        "vigencia"=>$this->intVigencia,
+                        "modulo"=>2,
+                        "tipo"=>$arrCont['tipo'],
+                        "conceptos"=>$arrConceptos,
+                        "orden"=>$det['id_aprobado'],
+                        "empleado"=>$det['documento'],
+                    ]);
+
                 }else{
                     foreach ($arrPtto as $ptto) {
                         $valor = $det['valor_neto']*($ptto['porcentaje']/100);
@@ -376,7 +392,22 @@
                             $arrConceptos[0] = $arrDebito;
                             $arrConceptos[1] = ["debito"=>"N","credito"=>"S","cuenta"=>$this->strCuentaContable];
                         }
-                        setComprobanteDet($arrCont['concepto'],$ptto['centroCosto'],$tipoComprobante,$this->intIdEgreso,$valor,$strTercero,$strConcepto,$this->intVigencia,2,$arrCont['tipo'],1,$arrConceptos);
+
+                        HelperContabilidad::setComprobanteDet([
+                            "concepto"=>$arrCont['concepto'],
+                            "centro"=>$ptto['centroCosto'],
+                            "comprobante"=>$tipoComprobante,
+                            "consecutivo"=>$this->intIdEgreso,
+                            "valor"=>$valor,
+                            "tercero"=>$strTercero,
+                            "descripcion"=>$strConcepto,
+                            "vigencia"=>$this->intVigencia,
+                            "modulo"=>2,
+                            "tipo"=>$arrCont['tipo'],
+                            "conceptos"=>$arrConceptos,
+                            "orden"=>$det['id_aprobado'],
+                            "empleado"=>$det['documento'],
+                        ]);
                     }
                 }
 
