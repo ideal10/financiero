@@ -394,12 +394,15 @@ if (!checkPermisoLegacy("w", "cont-balancepruebanicsp")) {
             document.form2.target = "";
         }
 
-        function excell() {
+        /* function excell() {
             document.form2.action = "./cont-balancepruebanicspexcel.php";
             document.form2.target = "_BLANK";
             document.form2.submit();
             document.form2.action = "";
             document.form2.target = "";
+        } */
+       function excell() {
+            window.open('./cont-balancepruebanicspexcel.php', '_blank');
         }
 
         function despliegamodal2(_valor, _nomcu) {
