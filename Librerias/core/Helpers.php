@@ -1109,9 +1109,10 @@
     function infoPerfil(){
 		$hora=time();
 		$con = new Mysql();
-		$sql="SELECT razonsocial FROM configbasica";
+		$sql="SELECT razonsocial,nit FROM configbasica";
 		$row = $con->select($sql);
 		$ttentidad=$row['razonsocial'];
+        $nit = $row['nit'];
         $infoUser = '
         <p class="text-white fw-normal m-0">
             '.ucwords((strtolower($_SESSION['usuario']))).' |
@@ -1178,6 +1179,7 @@
                     <div class="d-flex align-items-center justify-end pt-2 pb-2 w-100">
                         <div class="d-flex flex-column justify-between text-right me-3">
                             <h3 class="fs-3 fw-bold text-white m-0 ">'.strtoupper($ttentidad).'</h3>
+                            <p class="text-white m-0 ">NIT '.$nit.'</p>
                             '.$infoUser.'
                         </div>
                         <div class="dropdown-container">'.$htmlBtn.'</div>
