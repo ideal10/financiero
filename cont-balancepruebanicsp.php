@@ -395,7 +395,7 @@ if (!checkPermisoLegacy("w", "cont-balancepruebanicsp")) {
         }
 
         function excell() {
-            document.form2.action = "cont-balancepruebanicspexcel.php";
+            document.form2.action = "./cont-balancepruebanicspexcel.php";
             document.form2.target = "_BLANK";
             document.form2.submit();
             document.form2.action = "";
