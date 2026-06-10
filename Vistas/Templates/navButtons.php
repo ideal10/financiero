@@ -15,6 +15,12 @@
     $excelEvento = isset($data['botones']['excel']['evento']) ?  $data['botones']['excel']['evento'] : "@click";
     $excelFuncion = isset($data['botones']['excel']['funcion']) ?  $data['botones']['excel']['funcion'] : "window.location.href='".$data['botones']['excel']['url']."'";
 
+    $anularEvento = isset($data['botones']['anular']['evento']) ?  $data['botones']['anular']['evento'] : "@click";
+    $anularFuncion = isset($data['botones']['anular']['funcion']) ?  $data['botones']['anular']['funcion'] : "window.location.href='".$data['botones']['anular']['url']."'";
+
+    $estadoEvento = isset($data['botones']['estado']['evento']) ?  $data['botones']['estado']['evento'] : "@click";
+    $estadoFuncion = isset($data['botones']['estado']['funcion']) ?  $data['botones']['estado']['funcion'] : "window.location.href='".$data['botones']['estado']['url']."'";
+
     
     $reflejarEvento = isset($data['botones']['reflejar']['evento']) ?  $data['botones']['reflejar']['evento'] : "@click";
     $reflejarFuncion = isset($data['botones']['reflejar']['funcion']) ?  $data['botones']['reflejar']['funcion'] : "window.location.href='".$data['botones']['reflejar']['url']."'";
@@ -30,6 +36,8 @@
     $excel = $excelEvento."=".'"'.$excelFuncion.'"';
     $pdf = $pdfEvento."=".'"'.$pdfFuncion.'"';
     $reflejar = $reflejarEvento."=".'"'.$reflejarFuncion.'"';
+    $anular = $anularEvento."=".'"'.$anularFuncion.'"';
+    $estado = $estadoEvento."=".'"'.$estadoFuncion.'"';
 ?>
 <div class="bg-white group-btn p-1 gap-1 border-bottom " id="newNavStyle">
     <!-- NUEVO -->
@@ -56,6 +64,23 @@
         </svg>
     </button>
     <?php } ?>
+
+    <!-- Anular -->
+    <?php if($data['botones']['anular']['mostrar']) { ?>
+    <button type="button" <?=$anular?> class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+        <span><?=$data['botones']['anular']['nombre'] != "" ? $data['botones']['anular']['nombre'] : "Anular"?></span>
+        <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px"><path d="M480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q54 0 104-17.5t92-50.5L228-676q-33 42-50.5 92T160-480q0 134 93 227t227 93Zm252-124q33-42 50.5-92T800-480q0-134-93-227t-227-93q-54 0-104 17.5T284-732l448 448Z"/></svg>
+    </button>
+    <?php } ?>
+
+    <!-- Activar/Desactivar -->
+    <?php if($data['botones']['estado']['mostrar']) { ?>
+    <button type="button" <?=$estado?> class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+        <span><?=$data['botones']['estado']['nombre'] != "" ? $data['botones']['estado']['nombre'] : "Activar/Desactivar"?></span>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640"><!--!Font Awesome Free v7.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M512 320C512 214 426 128 320 128L320 512C426 512 512 426 512 320zM64 320C64 178.6 178.6 64 320 64C461.4 64 576 178.6 576 320C576 461.4 461.4 576 320 576C178.6 576 64 461.4 64 320z"/></svg>
+    </button>
+    <?php } ?>
+
     <!-- REFLEJAR -->
     <?php if($data['botones']['reflejar']['mostrar']) { ?>
     <button type="button" <?=$reflejar?> class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
@@ -66,6 +91,7 @@
         </svg>
     </button>
     <?php } ?>
+
     <!-- BUSCAR -->
     <?php if($data['botones']['buscar']['mostrar']) { ?>
     <button type="button" <?=$buscar?> class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
