@@ -17,6 +17,17 @@ function mostrarConfirmacion(titulo, accion) {
     });
 }
 
+function modalLoading(title) {
+    Swal.fire({
+        title: title,
+        allowOutsideClick: false,
+        allowEscapeKey: false,
+        didOpen: (modal) => {
+            Swal.showLoading();
+        }
+    });
+}
+
 /**
     * Formatea un valor numérico a formato de moneda (USD).
     * @param {string|number} valor - Valor a formatear.

@@ -757,7 +757,9 @@ if (!checkPermisoLegacy("w", "teso-pagoterceros")) {
 							$sqlcuenta ="SELECT con.cuenta 
 							FROM conceptoscontables_det AS con 
 							INNER JOIN tesoretenciones_det AS tes ON con.codigo = tes.conceptoingreso
-							WHERE con.tipo = 'RI' AND con.modulo = '4' AND con.tipocuenta = 'N' AND con.estado = 'S' AND con.cc = '01' AND tes.codigo = '$tRetencion' AND tes.modulo = '4' AND tes.tipoconce = 'RE-RI' AND tes.estado = 'S' AND tes.destino = 'N'";
+							WHERE con.tipo = 'RI' AND con.modulo = '4' AND con.tipocuenta = 'N' AND con.estado = 'S' AND con.cc = '01' 
+							AND tes.codigo = '$tRetencion' AND tes.modulo = '4' AND tes.tipoconce = 'RE-RI' 
+							AND tes.estado = 'S' AND tes.destino = 'N'";echo $sqlcuenta;
 							$rescuenta = mysqli_query($linkbd, $sqlcuenta);
 							$rowcuenta = mysqli_fetch_row($rescuenta);
 
