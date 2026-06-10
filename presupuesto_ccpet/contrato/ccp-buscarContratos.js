@@ -95,7 +95,7 @@ const app = Vue.createApp({
           try {
 
             const response = await axios.post(URL, formData, {
-                timeout: 60000
+                timeout: 600000
             });
 
             console.log(response.data);
