@@ -269,8 +269,8 @@
         return $request;
     }
 
-    function error($msg, $errores = []) {
-        echo json_encode(["status" => false, "msg" => $msg, "errores" => $errores], JSON_UNESCAPED_UNICODE);
+    function error(string $msg, $errores = [], $status = false) {
+        echo json_encode(["status" => false, "msg" => $msg, "errores" => $errores, "status" => $status], JSON_UNESCAPED_UNICODE);
         die();
     }
 

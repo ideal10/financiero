@@ -61,7 +61,7 @@ fieldset[disabled] .multiselect {
 .multiselect__input,
 .multiselect__single {
 	font-family: inherit;
-	font-size: 16px;
+	font-size: 10px;
 	touch-action: manipulation
 }
 
@@ -165,7 +165,7 @@ fieldset[disabled] .multiselect {
 	display: block;
 	padding: 8px 40px 0 8px;
 	border-radius: 5px;
-	border: 1px solid #e8e8e8;
+	border: 1px solid var(--color-gray);
 	background: #fff;
 	font-size: 14px
 }
