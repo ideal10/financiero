@@ -67,7 +67,7 @@ const app = {
 		openModal:function(){
 			this.modalTitulo = "Crear artículo";
 			this.isModalAyudaNuevo = true;
-			setTinymce("#strDescripcion",600);
+			setTinymce("#strDescripcion",500);
 		},
 
 		getSearch:async function(intPagina=1,tipoBusqueda="buscar"){
@@ -117,7 +117,7 @@ const app = {
 				this.modalTitulo = "Editar artículo";
 				this.intId = data.id;
 				
-				setTinymce("#strDescripcion",600);
+				setTinymce("#strDescripcion",500);
 				document.querySelector("#strDescripcion").value = data.descripcion;
 
 				this.isModalAyudaNuevo = true;

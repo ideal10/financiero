@@ -86,7 +86,10 @@
                     <textarea id="strDescripcion" name="strDescripcion" rows="5"></textarea>
                     <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.descripcion" :key="index">{{data}}</li></ul>
                 </div>
-                <div class="d-flex justify-end mt-2">
+                <div class="d-flex justify-end mt-2 gap-2">
+                    <button type="button" @click="isModalAyudaNuevo = false" class="btn btn-secondary d-flex justify-between align-items-center">
+                        Cerrar
+                    </button>
                     <button type="button" @click="save()" class="btn btn-primary d-flex justify-between align-items-center">
                         Guardar
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M840-680v480q0 33-23.5 56.5T760-120H200q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h480l160 160Zm-80 34L646-760H200v560h560v-446ZM480-240q50 0 85-35t35-85q0-50-35-85t-85-35q-50 0-85 35t-35 85q0 50 35 85t85 35ZM240-560h360v-160H240v160Zm-40-86v446-560 114Z"></path></svg>
