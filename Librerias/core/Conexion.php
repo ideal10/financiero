@@ -3,12 +3,12 @@ require_once BASE_URL.'/Librerias/core/Helpers.php';
 class Conexion{
 	private $conect;
 
-	public function __construct($base="",$user=""){
+	public function __construct($base="",$user="",$password=""){
         $arrData = baseDatos();
         $strBase = $base=="" ? $arrData['base'] : $base;
         $strUserName = $base=="" ? $arrData['user'] : $user;
         $strHostName = $arrData['host'];
-        $strPassword = $arrData['password'];
+        $strPassword = $password=="" ? $arrData['password'] : $password;
 		$connectionString = "mysql:host=". $strHostName.";port=3306;dbname=". $strBase.";charset=utf8";
 		$options = array(PDO::MYSQL_ATTR_INIT_COMMAND => "SET lc_time_names='es_CO'");
 		try{
