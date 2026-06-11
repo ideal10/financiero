@@ -1,17 +1,17 @@
 <?php  headerAdmin($data); ?>
-
+<input type="hidden" value = "<?=$data['id']?>" ref="ruta">
 <div v-show="isModalAyudaBuscar" class="modal">
     <div class="modal-dialog modal-xl">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title"></h5>
+                <h5 class="modal-title">Buscar artículos</h5>
                 <button type="button" @click="isModalAyudaBuscar=false;" class="btn btn-close"><div></div><div></div></button>
             </div>
             <div class="modal-body">
                 <div class="d-flex">
                     <div class="form-control justify-between">
                         <div></div>
-                        <input type="search" placeholder="Buscar por nombre" v-model="strBuscar" @keyup="getSearch(1,'ayuda')">
+                        <input type="search" placeholder="Buscar por titulo o módulo" v-model="strBuscar" @keyup="getSearch(1,'ayuda')">
                     </div>
                     <div class="form-control w-25">
                         <label class="form-label" for="">Por página:</label>
@@ -32,10 +32,23 @@
                             <tr>
                                 <th>Módulo</th>
                                 <th>Título</th>
+                                <th>Opciones</th>
                             </tr>
                         </thead>
                         <tbody>
-                            
+                            <tr v-for="(data,index) in arrData" :key="index">
+                                <td>{{data.modulo}}</td>
+                                <td>{{data.titulo}}</td>
+                                <td>
+                                    <div class="d-flex gap-2 justify-center">
+                                        <app-button color="primary" btn="ver" @click="ver(data)"></app-button>
+                                        <?php if($_SESSION['id'] == 1){?>
+                                        <app-button btn="editar" @click="edit(data.id)"></app-button>
+                                        <app-button btn="eliminar" @click="del(data.id)"></app-button>
+                                        <?php }?>
+                                    </div>
+                                </td>
+                            </tr>
                         </tbody>
                     </table>
                 </div>
@@ -49,7 +62,7 @@
     <div class="modal-dialog modal-xl">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">Crear artículo</h5>
+                <h5 class="modal-title">{{modalTitulo}}</h5>
                 <button type="button" @click="isModalAyudaNuevo=false;" class="btn btn-close"><div></div><div></div></button>
             </div>
             <div class="modal-body">
@@ -96,7 +109,15 @@
                 </button>
                 <div class="dropdown-content-submenu d-none w-100 ">
                     <ul class="border-none p-0">
-                        <li class="dropdown-item" v-for="(det,index) in modulo.detalle">{{det.titulo}}</li>
+                        <li class="dropdown-item d-flex align-items-center justify-between" v-for="(det,index) in modulo.detalle">
+                            <a class="w-100" :href="det.enlace" target="__blank">{{det.titulo}}</a>
+                            <?php if($_SESSION['id'] == 1){?>
+                            <div class="d-flex gap-2">
+                                <app-button btn="editar" @click="edit(det.id)"></app-button>
+                                <app-button btn="eliminar" @click="del(det.id)"></app-button>
+                            </div>
+                            <?php }?>
+                        </li>
                     </ul>
                 </div>
             </div>
@@ -104,18 +125,24 @@
     </div>
     <app-button btn="filtro" class="d-flex justify-center" onclick="toggleWorkstation(this)"></app-button>
     <div class="workstation-display ms-5 me-5">
-        <h1 class="fs-4 mb-3">¿Lorem ipsum dolor, recusandae vel, velit voluptatem odio?</h1>
-        <div>
-            Lorem ipsum dolor sit amet consectetur adipisicing elit. Beatae adipisci nam totam veniam fugit iure nostrum repudiandae labore, culpa rem repellat unde quisquam deserunt praesentium doloremque provident? Magni, laborum possimus.
-            Lorem ipsum dolor sit amet consectetur adipisicing elit. Beatae adipisci nam totam veniam fugit iure nostrum repudiandae labore, culpa rem repellat unde quisquam deserunt praesentium doloremque provident? Magni, laborum possimus.
-            Lorem ipsum dolor sit amet consectetur adipisicing elit. Beatae adipisci nam totam veniam fugit iure nostrum repudiandae labore, culpa rem repellat unde quisquam deserunt praesentium doloremque provident? Magni, laborum possimus.
-            Lorem ipsum dolor sit amet consectetur adipisicing elit. Beatae adipisci nam totam veniam fugit iure nostrum repudiandae labore, culpa rem repellat unde quisquam deserunt praesentium doloremque provident? Magni, laborum possimus.
-            Lorem ipsum dolor sit amet consectetur adipisicing elit. Beatae adipisci nam totam veniam fugit iure nostrum repudiandae labore, culpa rem repellat unde quisquam deserunt praesentium doloremque provident? Magni, laborum possimus.
-            Lorem ipsum dolor sit amet consectetur adipisicing elit. Beatae adipisci nam totam veniam fugit iure nostrum repudiandae labore, culpa rem repellat unde quisquam deserunt praesentium doloremque provident? Magni, laborum possimus.
-            Lorem ipsum dolor sit amet consectetur adipisicing elit. Beatae adipisci nam totam veniam fugit iure nostrum repudiandae labore, culpa rem repellat unde quisquam deserunt praesentium doloremque provident? Magni, laborum possimus.
-            Lorem ipsum dolor sit amet consectetur adipisicing elit. Beatae adipisci nam totam veniam fugit iure nostrum repudiandae labore, culpa rem repellat unde quisquam deserunt praesentium doloremque provident? Magni, laborum possimus.
-            Lorem ipsum dolor sit amet consectetur adipisicing elit. Beatae adipisci nam totam veniam fugit iure nostrum repudiandae labore, culpa rem repellat unde quisquam deserunt praesentium doloremque provident? Magni, laborum possimus.
-            Lorem ipsum dolor sit amet consectetur adipisicing elit. Beatae adipisci nam totam veniam fugit iure nostrum repudiandae labore, culpa rem repellat unde quisquam deserunt praesentium doloremque provident? Magni, laborum possimus.
+        <div v-if="objAyuda.id != ''">
+            <div class="d-flex align-items-center justify-between">
+                <h1 class="fs-4 mb-3">{{objAyuda.titulo}}</h1>
+                <?php if($_SESSION['id'] == 1){?>
+                <div class="d-flex gap-2">
+                    <app-button btn="editar" @click="edit(objAyuda.id)"></app-button>
+                    <app-button btn="eliminar" @click="del(objAyuda.id)"></app-button>
+                </div>
+                <?php }?>
+            </div>
+            <div ref="descripcion"></div>
+        </div>
+        <div v-else>
+            <h1>Ayuda</h1>
+            <p>Aquí podra encontrar los artículos explicando como usar las funcionalidades paso a paso y entre otras utilidades,
+                para su correcta operación en nuestro sistema.<br>
+                En la barra lateral podrá encontrar los artículos por módulo. Si es necesario, podrá buscar los articulos que requiera en el botón de buscar.
+            </p>
         </div>
     </div>  
 </div>
