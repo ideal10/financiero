@@ -982,7 +982,7 @@
                         "comando"=>"",
                         "orden"=>2,
                         "estado"=>1,
-                        "ruta"=>"inve-buscarArticulos",
+                        "ruta"=>"almacen/recursos/articulo/buscar",
                     ],
 
                     [
@@ -2970,7 +2970,7 @@
                         "comando"=>"PAA",
                         "orden"=>1,
                         "estado"=>1,
-                        "ruta"=>"inve-buscagrupoinv",
+                        "ruta"=>"parametrizacion/almacen/grupo-inventario/buscar",
                     ],
                     [
                         "nombre"=>"Tipo de Movimiento",
