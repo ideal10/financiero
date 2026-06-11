@@ -1090,7 +1090,7 @@
             
         }
 
-        $htmlNav.='<button type="button" onClick="location.href='.URL."/ayuda.php".'" class="btn btn-dropdown">Ayuda</button>
+        $htmlNav.='<button type="button" onClick="window.open(\''.URL.'/principal/ayuda\', \'_blank\')" class="btn btn-dropdown">Ayuda</button>
         </div>
         <div class="d-flex">
             <div class="form-control m-0 p-0">
