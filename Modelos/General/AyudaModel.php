@@ -2,7 +2,7 @@
     class AyudaModel extends Mysql{
 
         function __construct(){
-            parent::__construct("u657666394_privado","u657666394_ideal10pr");
+            parent::__construct("u657666394_privado","u657666394_ideal10pr","U29wb3J0ZWkxMHdlYio=");
         }
 
         public function insertDatos($data){

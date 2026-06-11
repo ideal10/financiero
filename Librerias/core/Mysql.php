@@ -6,9 +6,9 @@
 		private $strquery;
 		private $arrValues;
 
-		function __construct($base="",$user="")
+		function __construct($base="",$user="",$password="")
 		{
-			$this->conexion = new Conexion($base,$user);
+			$this->conexion = new Conexion($base,$user,$password);
 			$this->conexion = $this->conexion->conect();
 		}
 
