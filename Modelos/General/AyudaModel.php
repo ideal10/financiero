@@ -3,6 +3,7 @@
 
         function __construct(){
             parent::__construct("u657666394_privado","u657666394_ideal10pr",base64_decode("U29wb3J0ZWkxMHdlYio="));
+            /* parent::__construct("privado","root"); */
         }
 
         public function insertDatos($data){

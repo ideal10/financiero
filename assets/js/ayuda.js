@@ -1,5 +1,5 @@
 import Button from "../js/Components/button.js";
-import { openWindow } from "./utils/generales.js";
+import { openWindow,setTinymce } from "./utils/generales.js";
 const app = {
 	components:{
 		"app-button":Button,
