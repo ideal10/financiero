@@ -39,10 +39,32 @@ const app = {
 		if (id !== "") {
 			const objData = await this.getInfo(id);
 			if (objData.status) {
-			this.objAyuda = objData.data;
-			this.$nextTick(() => {
-				this.$refs.descripcion.innerHTML = this.objAyuda.descripcion;
-			});
+				this.objAyuda = objData.data;
+				this.$nextTick(() => {
+					this.$refs.descripcion.innerHTML = this.objAyuda.descripcion;
+					const links = this.$refs.descripcion.querySelectorAll("a");
+					
+					const urlObj = new URL(base_url);
+					const currentDomain = urlObj.hostname; 
+
+					links.forEach(link => {
+						try {
+							const linkUrl = new URL(link.href);
+
+							// Solo procesamos enlaces que tengan dominio ideal-10.com
+							if (linkUrl.hostname.endsWith("ideal-10.com")) {
+
+								// Reemplazar el subdominio
+								linkUrl.hostname = currentDomain;
+
+								// Actualizar el enlace
+								link.href = linkUrl.toString();
+							}
+						} catch (e) {
+							// Ignorar enlaces inválidos
+						}
+					});
+				});
 			}
 		}
 	},
