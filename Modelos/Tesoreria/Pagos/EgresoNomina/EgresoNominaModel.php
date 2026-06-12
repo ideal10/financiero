@@ -453,14 +453,16 @@
             }
 
 
-            $sql = "SELECT cab.*,DATE_FORMAT(cab.fecha,'%d/%m/%Y') as fecha FROM tesoegresosnomina cab
+            $sql = "SELECT cab.*,sum(det.valor) as valor, DATE_FORMAT(cab.fecha,'%d/%m/%Y') as fecha 
+            FROM tesoegresosnomina cab
             INNER JOIN tesoegresosnomina_det det ON cab.id_egreso = det.id_egreso
             LEFT JOIN terceros t ON t.cedulanit = cab.tercero
             WHERE cab.version = 1 AND cab.estado LIKE '$this->strEstado%' $this->strFechaBusqueda
             $this->strTercero $this->intConsecutivo $this->strBuscar $strTipoEgreso
             GROUP BY cab.id_egreso ORDER BY cab.id_egreso DESC $limit";
 
-            $sqlTotal = "SELECT cab.*,DATE_FORMAT(cab.fecha,'%d/%m/%Y') as fecha FROM tesoegresosnomina cab
+            $sqlTotal = "SELECT cab.*,DATE_FORMAT(cab.fecha,'%d/%m/%Y') as fecha 
+            FROM tesoegresosnomina cab
             INNER JOIN tesoegresosnomina_det det ON cab.id_egreso = det.id_egreso
             WHERE cab.version = 1 AND cab.estado LIKE '$this->strEstado%' $this->strFechaBusqueda
             $this->strTercero $this->intConsecutivo $this->strBuscar $strTipoEgreso
@@ -484,15 +486,15 @@
                 for ($i=0; $i < $total; $i++) {
                     $request[$i]['nombre'] = getNombreTercero($request[$i]['tercero']);
                     $request[$i]['banco'] = getNombreBanco($request[$i]['cuentabanco']);
-                    $request[$i]['total_format'] = formatNum($request[$i]['valortotal']);
-                    $request[$i]['pago_format'] = formatNum($request[$i]['valorpago']);
+                    $request[$i]['total_format'] = formatNum($request[$i]['valor']);
+                    $request[$i]['pago_format'] = formatNum($request[$i]['valor']);
                     $request[$i]['estado'] = getEstado($request[$i]['estado']);
                 }
                 for ($i=0; $i < $totalRecords; $i++) {
                     $requestFull[$i]['banco'] = getNombreBanco($requestFull[$i]['cuentabanco']);
                     $requestFull[$i]['nombre'] = getNombreTercero($requestFull[$i]['tercero']);
-                    $requestFull[$i]['total_format'] = formatNum($requestFull[$i]['valortotal']);
-                    $requestFull[$i]['pago_format'] = formatNum($requestFull[$i]['valorpago']);
+                    $requestFull[$i]['total_format'] = formatNum($requestFull[$i]['valor']);
+                    $requestFull[$i]['pago_format'] = formatNum($requestFull[$i]['valor']);
                     $requestFull[$i]['estado'] = getEstado($requestFull[$i]['estado']);
                 }
             }
@@ -534,11 +536,13 @@
             $sql = "SELECT * FROM tesoegresosnomina WHERE id_egreso = $this->intConsecutivo";
             $request = $this->select($sql);
             if(!empty($request)){
+                $total = 0;
                 $sqlDet="SELECT * FROM tesoegresosnomina_det WHERE id_egreso = $this->intConsecutivo";
                 $arrDetalle = $this->select_all($sqlDet);
                 $request['nombre_banco'] = getNombreBanco($request['cuentabanco']);
                 $request['nombre_tercero'] = getNombreTercero($request['tercero']);
                 foreach ($arrDetalle as &$data) {
+                    $total+=$data['valor'];
                     $data['nombre_tercero'] = getNombreTercero($data['tercero']);
                     $data['nombre_tercero_det'] = getNombreTercero($data['ntercero_det']);
                     if($intTipoEgreso == 1){
@@ -554,6 +558,8 @@
                         $data['nombre_tipo'] = "DESCUENTOS";
                     }
                 }
+                $request['valortotal'] = $total;
+                $request['valorpago'] = $total;
                 $request['detalle'] = $arrDetalle;
             }
             return $request;
