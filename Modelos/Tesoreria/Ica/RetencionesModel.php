@@ -44,29 +44,31 @@
 		}
 
 		public function insertCab(array $data){
+
 			$this->strFecha = $data['fechaSolicitud'];
 			$this->strTipoPeriodo = $data['tipoPeriodo'];
 			$this->strMesPeriodo = $data['mesPeriodo'];
 			$this->strCuentaBanco = $data['cuentaBanco'];
-			$this->intValorTotal = $data['valorTotal'];
+			$this->intValorTotal = (float)($data['valorTotal'] ?? 0);
 			$this->strTerceroRecaudo = $data['terceroRecaudo'];
 			$this->strObjeto = $data['objeto'];
 			$this->strVigencia = $data['vigenciaPeriodo'];
-			$this->intSanciones = $data['valorSanciones'];
-			$this->intIntereses = $data['valorIntereses'];
+			$this->intSanciones = (float)($data['valorSanciones'] ?? 0);
+			$this->intIntereses = (float)($data['valorIntereses'] ?? 0);
+
 			$sql = "INSERT INTO tesoindustriaretenciones_cab(fecha, periodo, mes, valor, tercero, banco, concepto, estado, vigencia, sanciones, intereses) VALUES(?,?,?,?,?,?,?,?,?,?,?)";
 			$request = $this->insert($sql,[
 				$this->strFecha,
 				$this->strTipoPeriodo,
 				$this->strMesPeriodo,
-				$this->intValorTotal ?? 0,
+				$this->intValorTotal,
 				$this->strTerceroRecaudo,
 				$this->strCuentaBanco,
 				$this->strObjeto,
 				'S',
 				$this->strVigencia,
-				$this->intSanciones ?? 0,
-				$this->intIntereses ?? 0,
+				$this->intSanciones,
+				$this->intIntereses
 			]);
 
 			return $request;
@@ -75,18 +77,17 @@
 			$this->intConsecutivo = $intConsecutivo;
 			$this->intConsecutivoCombi = '43 '.$intConsecutivo ;
 
-			$sql = "DELETE FROM comprobante_det WHERE id_comp = ? AND tipo_comp = '43'";
-			$this->delete($sql, [$this->intConsecutivoCombi]);
-
 			$sql = "DELETE FROM tesoindustriaretenciones_det WHERE id_cab = ?";
 			$this->delete($sql, [$this->intConsecutivo]);
 
 			foreach ($data as $d) {
+				$strDocumentoDet = $d['documento'];
+				$intValorDet = (float)($d['valor'] ?? 0);
 				$sql="INSERT INTO tesoindustriaretenciones_det(id_cab, tercero, valor, estado) VALUES(?,?,?,?)";
 				$request = $this->insert($sql,[
 					$this->intConsecutivo,
-					$d['documento'],
-					$d['valor'],
+					$strDocumentoDet,
+					$intValorDet,
 					'S'
 				]);
 			}
@@ -94,11 +95,12 @@
 		}
 
 		public function insertComprobanteCab(int $strLiquidacion,string $strDescripcion,string $strFecha,int $intTipoComp,$intValor = 0){
+
 			$this->strLiquidacion = $strLiquidacion;
 			$this->strDescripcion = $strDescripcion;
 			$this->strFecha = $strFecha;
 			$this->intTipoComp = $intTipoComp;
-			$this->intValor = $intValor;
+			$this->intValor = (float)($intValor ?? 0);
 
 			$sql="INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado)
 			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
@@ -111,10 +113,13 @@
 			$this->strLiquidacion = $strLiquidacion;
 			$this->strComprobante = '43 '.$strLiquidacion;
 			$this->strFecha = $strFecha;
-			$this->intValor = $arrData['valorTotal'];
+			$this->intValor = (float)($arrData['valorTotal'] ?? 0);
 			$this->strTerceroRecaudo = $arrData['terceroRecaudo'];
 			$this->strVigencia = $arrData['vigenciaPeriodo'];
 			$this->strCuentaBanco = $arrData['cuentaBanco'];
+
+			$sql = "DELETE FROM comprobante_det WHERE id_comp = ? AND tipo_comp = '43'";
+			$this->delete($sql, [$this->strComprobante]);
 
 			$sql = "SELECT tipocuenta, debito, cuenta FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P11' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P11' AND tipo='C' AND fechainicial <= '$this->strFecha')";
 			$requestDet = $this->select_all($sql);
@@ -230,10 +235,14 @@
 		}
 
 		public function insertPresupuesto(int $intConsecutivo, string $valorTotal, string $vigencia){
+
 			$this->strLiquidacion = $intConsecutivo;
 			$this->intValorTotal = $valorTotal;
 			$this->strVigencia = $vigencia;
-		
+
+			$sql = "DELETE FROM tesoindustriaretencione_ppto WHERE idrecibo = ?";
+			$this->delete($sql, [$this->strLiquidacion]);
+
 			$sqlCuenta = "SELECT cuentapres, fuente FROM tesoingresos_ica_det WHERE codigo = '04' AND concepto = 'P11' AND vigencia = (SELECT MAX(vigencia) FROM tesoingresos_ica_det WHERE codigo = '04' AND concepto = 'P11') ORDER BY concepto";
 			$request = $this->select($sqlCuenta);
 			$this->strCuentaPresu = $request['cuentapres'];
@@ -264,26 +273,44 @@
 			$this->strTipoPeriodo = $data['tipoPeriodo'];
 			$this->strMesPeriodo = $data['mesPeriodo'];
 			$this->strCuentaBanco = $data['cuentaBanco'];
-			$this->intValorTotal = $data['valorTotal'];
+			$this->intValorTotal = (float)($data['valorTotal'] ?? 0);
 			$this->strTerceroRecaudo = $data['terceroRecaudo'];
 			$this->strObjeto = $data['objeto'];
 			$this->strVigencia = $data['vigenciaPeriodo'];
-			$this->intSanciones = $data['valorSanciones'];
-			$this->intIntereses = $data['valorIntereses'];
+			$this->intSanciones = (float)($data['valorSanciones'] ?? 0);
+			$this->intIntereses = (float)($data['valorIntereses'] ?? 0);
 			
 			$sql="UPDATE tesoindustriaretenciones_cab SET fecha=?, periodo=?, mes=?, valor=?, tercero=?, banco=?, concepto=?, estado=?, vigencia=?, sanciones=?, intereses=? WHERE id = $this->intIdEditar";
 			$request = $this->update($sql,[
 				$this->strFecha,
 				$this->strTipoPeriodo,
 				$this->strMesPeriodo,
-				$this->intValorTotal ?? 0,
+				$this->intValorTotal,
 				$this->strTerceroRecaudo,
 				$this->strCuentaBanco,
 				$this->strObjeto,
 				'S',
 				$this->strVigencia,
-				$this->intSanciones ?? 0,
-				$this->intIntereses ?? 0,
+				$this->intSanciones,
+				$this->intIntereses
+			]);
+			return $request;
+		}
+
+		public function updateComprobanteCab(array $data){
+			$this->intIdEditar = $data['idConsecutivo'];
+			$this->strFecha = $data['fechaSolicitud'];
+			$this->intValorTotal = (float)($data['valorTotal'] ?? 0);
+			$this->strObjeto = $data['objeto'];
+			
+
+			$sql="UPDATE comprobante_cab SET fecha=?, concepto=?, total_debito=?, total_credito=? WHERE numerotipo = ? AND tipo_comp = '43'";
+			$request = $this->update($sql,[
+				$this->strFecha,
+				$this->strObjeto,
+				$this->intValorTotal,
+				$this->intValorTotal,
+				$this->intIdEditar
 			]);
 			return $request;
 		}
@@ -378,12 +405,13 @@
         }
 
 		public function updateAnular(int $intConsecutivo){
-            $this->intConsecutivo = $intConsecutivo;
-            $request = $this->update("UPDATE tesoindustriaretenciones_cab SET estado = ? WHERE id = '{$this->intConsecutivo}'",['N']);
-            $request = $this->update("UPDATE tesoindustriaretenciones_det SET estado = ? WHERE id_cab = '{$this->intConsecutivo}'",['N']);
-            $request = $this->update("UPDATE comprobante_cab SET estado = ? WHERE tipo_comp = '43' AND numerotipo = $this->intConsecutivo",[0]);
-            $request = $this->delete("DELETE FROM comprobante_det WHERE  tipo_comp = '43' AND numerotipo = $this->intConsecutivo");
-            return $request;
-        }
+			$this->intConsecutivo = $intConsecutivo;
+			$request = $this->update("UPDATE tesoindustriaretenciones_cab SET estado = ? WHERE id = ?", ['N', $this->intConsecutivo]);
+			$request = $this->update("UPDATE tesoindustriaretenciones_det SET estado = ? WHERE id_cab = ?", ['N', $this->intConsecutivo]);
+			$request = $this->update("UPDATE comprobante_cab SET estado = ? WHERE tipo_comp = '43' AND numerotipo = ?", [0, $this->intConsecutivo]);
+			$request = $this->delete("DELETE FROM comprobante_det WHERE tipo_comp = '43' AND numerotipo = ?", [$this->intConsecutivo]);
+			$request = $this->delete("DELETE FROM tesoindustriaretencione_ppto WHERE idrecibo = ?", [$this->intConsecutivo]);
+			return $request;
+		}
 	}
 ?>

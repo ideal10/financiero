@@ -89,25 +89,35 @@
 					"objeto" => strClean(replaceChar($_POST["descripcion"]))
 				];
 
-				$yearRetencion = date('Y', strtotime($dataCab['fechaSolicitud']));
+				$usuariosHistorial = [
+					'user1' => '1006904554',
+					'user2' => '1124242324'
+				];
+				$usuarioActual = $_SESSION['cedulausu'];
+					
+				if(checkBlock($usuarioActual,$dataCab['fechaSolicitud']) || in_array($usuarioActual, $usuariosHistorial)){
+					
+					$yearRetencion = date('Y', strtotime($dataCab['fechaSolicitud']));
+					$arrData = json_decode($_POST['detalles'],true);
 
-				$arrData = json_decode($_POST['detalles'],true);
-
-				if(checkPermiso("w","tesoreria/ica/crear")){
 					$request = $this->model->insertCab($dataCab);
 					$id = $request;
 				
 					if($request > 0){
 						$this->model->insertDet($id,$arrData);
 						$arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
-						$this->model->insertPresupuesto($id,$dataCab['valorTotal'],$yearRetencion);
-						$this->model->insertComprobanteCab($id, $dataCab['objeto'], $dataCab['fechaSolicitud'], 43, $dataCab['valorTotal']);
-						$this->model->insertComprobanteDet($id, $dataCab, $dataCab['fechaSolicitud']);
+						if(!in_array($usuarioActual, $usuariosHistorial)){
+							$this->model->insertPresupuesto($id,$dataCab['valorTotal'],$yearRetencion);
+							$this->model->insertComprobanteCab($id, $dataCab['objeto'], $dataCab['fechaSolicitud'], 43, $dataCab['valorTotal']);
+							$this->model->insertComprobanteDet($id, $dataCab, $dataCab['fechaSolicitud']);
+						}	
 					}else{
 						$arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo.");
 					}
-				}
-				
+					
+				}else{
+                    $arrResponse = array("status"=>false,"msg"=>"No es posible anular, la fecha está bloqueada.");
+                }
 				echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
 			}
 			die();
@@ -128,21 +138,35 @@
 					"terceroRecaudo" => strClean($_POST['codigo']),
 					"objeto" => strClean(replaceChar($_POST["descripcion"]))
 				];
-
-				$arrData = json_decode($_POST['detalles'],true);
-
-				if(checkPermiso("w","tesoreria/ica/crear")){
-					$request = $this->model->updateData($dataCab);
-					$id = strClean($_POST["consecutivo"]);
+				$usuariosHistorial = [
+					'user1' => '1006904554',
+					'user2' => '1124242324'
+				];
+				$usuarioActual = $_SESSION['cedulausu'];
 				
-					if($request > 0){
-						$this->model->insertDet($id,$arrData);
-						$arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
-					}else{
-						$arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo.");
+				if(checkBlock($_SESSION['cedulausu'],$dataCab['fechaSolicitud']) || in_array($usuarioActual, $usuariosHistorial)){
+					$yearRetencion = date('Y', strtotime($dataCab['fechaSolicitud']));
+					$arrData = json_decode($_POST['detalles'],true);
+
+					if(checkPermiso("w","tesoreria/ica/crear")){
+						$request = $this->model->updateData($dataCab);
+						$id = strClean($_POST["consecutivo"]);
+					
+						if($request > 0){
+							$this->model->insertDet($id,$arrData);
+							if(!in_array($usuarioActual, $usuariosHistorial)){
+								$this->model->insertPresupuesto($id,$dataCab['valorTotal'],$yearRetencion);
+								$this->model->updateComprobanteCab($dataCab);
+								$this->model->insertComprobanteDet($id, $dataCab, $dataCab['fechaSolicitud']);
+							}
+							$arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
+						}else{
+							$arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo.");
+						}
 					}
-				}
-				
+				}else{
+                    $arrResponse = array("status"=>false,"msg"=>"No es posible anular, la fecha está bloqueada.");
+                }
 				echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
 			}
 			die();
