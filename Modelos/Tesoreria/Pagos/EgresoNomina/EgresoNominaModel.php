@@ -280,6 +280,7 @@
                         "meta"=>"",
                     );
                 }
+
                 $arrCont = $det['contabilidad'];
                 
                 $sql = "INSERT INTO tesoegresosnomina_det (id_egreso, id_orden, tipo, tercero, ntercero_det, cuentap, cc, valor, estado,
@@ -347,8 +348,9 @@
                     ]);
 
                 }else{
+
                     foreach ($arrPtto as $ptto) {
-                        $valor = $det['valor_neto']*($ptto['porcentaje']/100);
+                        $valor = $ptto['porcentaje'] != "" ? $det['valor_neto']*($ptto['porcentaje']/100) : $ptto['valor'];
                         $arrData = [
                             $this->intIdEgreso,
                             $this->intIdOrden,
