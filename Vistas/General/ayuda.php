@@ -41,7 +41,7 @@
                                 <td>{{data.titulo}}</td>
                                 <td>
                                     <div class="d-flex gap-2 justify-center">
-                                        <app-button color="primary" btn="ver" @click="ver(data)"></app-button>
+                                        <app-button color="primary" btn="buscar" @click="ver(data)"></app-button>
                                         <?php if($_SESSION['id'] == 1){?>
                                         <app-button btn="editar" @click="edit(data.id)"></app-button>
                                         <app-button btn="eliminar" @click="del(data.id)"></app-button>
