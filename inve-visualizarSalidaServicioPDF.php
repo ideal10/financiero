@@ -38,7 +38,7 @@
 			$this->SetFont('helvetica','B',14);
 			$this->SetY(27);
 			$this->SetX(90);
-			$descrip="ACTA DE SALIDA N° $consecutivo";
+			$descrip="SALIDA DE ALMACEN N° $consecutivo";
 			$numerapagina = $this->getAliasNumPage().'/'.$this->getAliasNbPages();
 			$this->Cell(141,9,"$descrip",'',1,'C');
 			$this->SetFont('helvetica', 'B', 9);
