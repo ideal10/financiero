@@ -1140,7 +1140,8 @@ if (!checkPermisoLegacy("w", "teso-pagoterceros")) {
 							}
 						}
 						//*****INGRESOS PROPIOS
-						$sqlr = "select tesosinreciboscaja_det.ingreso, sum(tesosinreciboscaja_det.valor),tesosinreciboscaja.cuentabanco, tesosinreciboscaja.cuentacaja, tesosinreciboscaja.id_recibos from  tesosinreciboscaja_det,tesosinreciboscaja, tesosinrecaudos where tesosinreciboscaja.estado='S' AND tesosinrecaudos.id_recaudo = tesosinreciboscaja.id_recaudo and MONTH(tesosinrecaudos.fecha)='$_POST[mes]' and YEAR(tesosinrecaudos.fecha)='" . $_POST['vigencias'] . "' and tesosinreciboscaja_det.ingreso='" . substr($_POST['ddescuentos'][$x], 2, $tm - 2) . "' and tesosinreciboscaja_det.id_recibos=tesosinreciboscaja.id_recibos group by  tesosinreciboscaja_det.ingreso ";
+						//$sqlr = "select tesosinreciboscaja_det.ingreso, sum(tesosinreciboscaja_det.valor),tesosinreciboscaja.cuentabanco, tesosinreciboscaja.cuentacaja, tesosinreciboscaja.id_recibos from  tesosinreciboscaja_det,tesosinreciboscaja, tesosinrecaudos where tesosinreciboscaja.estado='S' AND tesosinrecaudos.id_recaudo = tesosinreciboscaja.id_recaudo and MONTH(tesosinrecaudos.fecha)='$_POST[mes]' and YEAR(tesosinrecaudos.fecha)='" . $_POST['vigencias'] . "' and tesosinreciboscaja_det.ingreso='" . substr($_POST['ddescuentos'][$x], 2, $tm - 2) . "' and tesosinreciboscaja_det.id_recibos=tesosinreciboscaja.id_recibos group by  tesosinreciboscaja_det.ingreso ";
+                        $sqlr = "select tesosinrecaudos_det.ingreso, sum(tesosinrecaudos_det.valor), tesosinrecaudos.id_recaudo from tesosinrecaudos_det, tesosinrecaudos where tesosinrecaudos.estado!='N' and tesosinrecaudos.estado!='R' AND tesosinrecaudos.id_recaudo = tesosinrecaudos_det.id_recaudo and MONTH(tesosinrecaudos.fecha)='$_POST[mes]' and YEAR(tesosinrecaudos.fecha)='" . $_POST['vigencias'] . "' and tesosinrecaudos_det.ingreso='" . substr($_POST['ddescuentos'][$x], 2, $tm - 2) . "' group by  tesosinrecaudos_det.ingreso ";
 						$res = mysqli_query($linkbd, $sqlr);
 						while ($row = mysqli_fetch_row($res)) {
 
@@ -1166,7 +1167,7 @@ if (!checkPermisoLegacy("w", "teso-pagoterceros")) {
 										$_POST['mtdescuentos'][] = 'I';
 										$_POST['mddescuentos'][] = $row[0];
 										$_POST['mdctas'][] = $row3[4];
-										$_POST['consecutivo'][] = $row[4];
+										$_POST['consecutivo'][] = $row[2];
 										$_POST['centroCosto'][] = $row3[5];
 										$_POST['mdndescuentos'][] = buscaingreso($row[0]);
 										$_POST['mddesvalores'][] = $newval;
