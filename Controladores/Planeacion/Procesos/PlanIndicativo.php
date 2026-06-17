@@ -106,10 +106,10 @@
                         }
                         if($request > 0){
                             if($opcion == 1){
-                                //insertAuditoria("ccpet_auditoria","ccpet_funciones_id",8,"Crear",$request,"Dependencias","ccpet_funciones");
+                                HelperVarios::auditoria($request, 'crear');
                                 $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
                             }else{
-                                //insertAuditoria("ccpet_auditoria","ccpet_funciones_id",8,"Editar",$intConsecutivo,"Dependencias","ccpet_funciones");
+                                HelperVarios::auditoria($intConsecutivo, 'editar');
                                 $arrResponse = array("status"=>true,"msg"=>"Datos actualizados correctamente.");
                             }
                         }else if($request =="existe"){

@@ -158,8 +158,10 @@
 
                         if($request > 0){
                             if($opcion == 1){
+                                HelperVarios::auditoria($request, 'crear');
                                 $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>getConsecutivoVigencia("contrasolicitudproyecto ","consecutivo")-1);
                             }else{
+                                HelperVarios::auditoria($intConsecutivo, 'editar');
                                 $arrResponse = array("status"=>true,"msg"=>"Datos actualizados correctamente.");
                             }
                         }else if($request =="existe"){
@@ -264,6 +266,7 @@
                 if(!empty($request)){
                     $request = $this->model->deleteDatos($intId,$request);
                     if($request == 1){
+                        HelperVarios::auditoria($intId, 'anular');
                         $arrResponse = array("status"=>true,"msg"=>"Se ha anulado correctamente.");
                     }else if($request =="existe"){
                         $arrResponse = array(
