@@ -29,7 +29,7 @@ date_default_timezone_set("America/Bogota");
 		function ponprefijo(var01, var02, var03, var04, var0, var05) {
             let valorEgreso = document.getElementById('valorEgreso').value;
             if(valorEgreso > 0){
-                if(var05 < valorEgreso){
+                if(int(var05) < int(valorEgreso)){
                     alert("El saldo de la cuenta bancaria es menor al valor del egreso, por favor revisar saldo cuenta.");
                     return;
                 }
