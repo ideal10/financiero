@@ -44,7 +44,7 @@
 			$this->SetFont('helvetica','B',9);
 			$this->SetY(23);
 			$this->SetX(36);
-            $this->Cell(164,12,"ACTA DE RECIBO",'T',0,'C');
+            $this->Cell(164,12,"INGRESO DE ALMACEN",'T',0,'C');
 
             $this->SetFont('helvetica','B',9);
 			$this->SetY(10);
@@ -290,7 +290,7 @@
 	
     $pdf->SetFont('helvetica','B',9);
     $pdf->SetFillColor(255,255,255);
-    $pdf->MultiCell(190,10,"CERTIFICADO DE ENTRADA POR SERVICIO","",'C',true,0,'','',true,0,false,true,0,'M',true);
+    $pdf->MultiCell(190,10,"ENTRADA POR SERVICIO","",'C',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->ln();
 	$pdf->ln(5);
     
