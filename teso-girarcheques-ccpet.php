@@ -54,7 +54,8 @@ if (!empty($arrNotificacion)) {
                         document.getElementById('ventana2').src = "ordenpago-ventana2.php?vigencia=" + document.form2.vigencia.value;
                         break;
                     case '2':
-                        document.getElementById('ventana2').src = "cuentasbancarias-ventana01.php?tipoc=C";
+                        let valorE = document.form2.valorpagar.value;
+                        document.getElementById('ventana2').src = "cuentasbancarias-ventana01.php?tipoc=C&valor=" + valorE;
                         break;
                     case '3':
 
@@ -67,9 +68,11 @@ if (!empty($arrNotificacion)) {
                             codigoFuentes[i] = document.getElementsByName('drecursos[]').item(i).value;
                         }
 
+                        let valor = document.form2.valorpagar.value;
+
                         console.log(codigoFuentes);
 
-                        document.getElementById('ventana2').src = "cuentasbancarias-ventana01.php?tipoc=D&fuentes=" + codigoFuentes;
+                        document.getElementById('ventana2').src = "cuentasbancarias-ventana01.php?tipoc=D&fuentes=" + codigoFuentes + "&valor=" + valor;
                         break;
                     case '4':
                         document.getElementById('ventana2').src = "reversar-egreso.php?vigencia=" + document.form2.vigencia.value;
