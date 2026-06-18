@@ -87,25 +87,25 @@
 
         public function selectBpim(){
             $sql = "SELECT DISTINCT
-                    cp.id,
-                    cp.codigo,
-                    cp.vigencia AS vigencia_proyecto,
-                    cp.nombre,
-                    cpp.indicador_producto AS indicador,
-                    cpp.id_fuente AS fuente,
-                    secp.id_seccion_presupuestal AS seccion,
-                    secp.nombre AS nombre_seccion,
-                    cpp.vigencia_gasto AS vigencia,
-                    cpp.medio_pago AS pago,
-                    cpp.metas AS meta
-                FROM ccpproyectospresupuesto cp
-                LEFT JOIN ccpproyectospresupuesto_presupuesto cpp
-                    ON cpp.codproyecto = cp.id
-                INNER JOIN pptoseccion_presupuestal secp
-                    ON secp.id_seccion_presupuestal = cp.idunidadej
-                WHERE cp.estado = 'S'
-                AND cp.vigencia = $this->intVigencia
-                ORDER BY cp.id DESC";
+                        cp.id,
+                        cp.codigo,
+                        cp.vigencia AS vigencia_proyecto,
+                        cp.nombre,
+                        COALESCE(cpp.indicador_producto, 0) AS indicador,
+                        COALESCE(cpp.id_fuente, 0) AS fuente,
+                        secp.id_seccion_presupuestal AS seccion,
+                        secp.nombre AS nombre_seccion,
+                        COALESCE(cpp.vigencia_gasto, '01') AS vigencia,
+                        COALESCE(cpp.medio_pago, '') AS pago,
+                        COALESCE(cpp.metas, 0) AS meta
+                    FROM ccpproyectospresupuesto cp
+                    LEFT JOIN ccpproyectospresupuesto_presupuesto cpp
+                        ON cpp.codproyecto = cp.id
+                    INNER JOIN pptoseccion_presupuestal secp
+                        ON secp.id_seccion_presupuestal = cp.idunidadej
+                    WHERE cp.estado = 'S'
+                    AND cp.vigencia = $this->intVigencia
+                    ORDER BY cp.id DESC";
 
             $request = $this->select_all($sql);
             foreach ($request as &$pro) {
