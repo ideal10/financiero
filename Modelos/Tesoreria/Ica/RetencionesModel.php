@@ -126,7 +126,7 @@
 			foreach ($requestDet as $key => $d) {
 				if ($d['tipocuenta'] == 'N') {
 					if ($d['debito'] == 'S') {
-						$sql = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+						/* $sql = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 						$data = array(
 							$this->strComprobante,
 							$d['cuenta'],
@@ -139,7 +139,7 @@
 							'1',
 							$this->strVigencia
 						);
-						$this->insert($sql,$data);
+						$this->insert($sql,$data); */
 						$sqlbanco = "SELECT cuenta FROM tesobancosctas WHERE ncuentaban = '$this->strCuentaBanco'";
 						$reBanco = $this->select($sqlbanco);
 						$cuentacbr = $reBanco['cuenta'];
@@ -159,7 +159,7 @@
 						);
 						$this->insert($sql,$dataBanco);
 
-						$sql = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+						/* $sql = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 						$data = array(
 							$this->strComprobante,
 							$d['cuenta'],
@@ -172,7 +172,7 @@
 							'1',
 							$this->strVigencia
 						);
-						$this->insert($sql,$data);
+						$this->insert($sql,$data); */
 					}else{
 						$sql = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 						$data = array(
