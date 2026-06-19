@@ -109,7 +109,7 @@
 						if(!in_array($usuarioActual, $usuariosHistorial)){
 							$this->model->insertPresupuesto($id,$dataCab['valorTotal'],$yearRetencion);
 							$this->model->insertComprobanteCab($id, $dataCab['objeto'], $dataCab['fechaSolicitud'], 43, $dataCab['valorTotal']);
-							$this->model->insertComprobanteDet($id, $dataCab, $dataCab['fechaSolicitud']);
+							$this->model->insertComprobanteDet($id, $dataCab, $arrData);
 						}	
 					}else{
 						$arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo.");
@@ -157,7 +157,7 @@
 							if(!in_array($usuarioActual, $usuariosHistorial)){
 								$this->model->insertPresupuesto($id,$dataCab['valorTotal'],$yearRetencion);
 								$this->model->updateComprobanteCab($dataCab);
-								$this->model->insertComprobanteDet($id, $dataCab, $dataCab['fechaSolicitud']);
+								$this->model->insertComprobanteDet($id, $dataCab, $arrData);
 							}
 							$arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
 						}else{

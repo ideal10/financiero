@@ -60,6 +60,7 @@ date_default_timezone_set("America/Bogota");
 								<li onClick="location.href='presu-reflejarrecaudotransferenciamasivo.php'" style="cursor:pointer;">Reflejar Recaudos transferencia masivos a presupuesto</li>
 								<li onClick="location.href='presu-reflejarretencionesmasivo.php'" style="cursor:pointer;">Reflejar retenciones</li>
 								<li onClick="location.href='ccp-reflejaringresosinternosmasivo.php'" style="cursor:pointer;">Reflejar Ingesos Internos</li>
+								<li onClick="location.href='adm-comparacion-retencionica-presupuesto.php'" style="cursor:pointer;">Reflejar Retenciones ICA</li>
 							</td>
 						</tr>
 					</table>
