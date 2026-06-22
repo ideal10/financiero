@@ -74,10 +74,10 @@
 				(result) => {
 					if (result.isConfirmed) {
 						document.getElementById('oculto').value = 2;
-						document.form2.var1.value = id;
-						document.form2.fechaReflejar = fecha;
-						document.form2.vigenciaaReflejar = vigencia;
-						document.form2.valorReflejar = valor;
+						document.form2.var1.value = id; 
+						document.form2.fechaReflejar.value = fecha;
+						document.form2.vigenciaReflejar.value = vigencia;
+						document.form2.valorReflejar.value = valor;
 						document.form2.submit();
 					} else if (result.isDenied) {
 						Swal.fire('No se reflejo', '', 'info');
@@ -201,7 +201,7 @@
 			<thead>
 				<tr class='titulos ' style='text-align:center;'>
 					<th colspan="5">Tesoreria</th>
-					<th colspan="1">Contabilidad</th>
+					<th colspan="1">Presupuesto</th>
 					<th colspan="1">Herramientas</th>
 				</tr>
 				<tr class="titulos2" style='text-align:center;'>
@@ -210,7 +210,7 @@
 					<th>Concepto</th>
 					<th style="width: 10%;">Valor Retenedor</th>
 					<th style="width: 10%;">Valor Contribuyente</th>
-					<th style="width: 10%;">Valor contabilidad</th>
+					<th style="width: 10%;">Valor Presupuesto</th>
 					<th style="width: 10%;">Diferencia</th>
 					<th style='width:5%'>Reflejar</th>
 				</tr>
@@ -219,10 +219,13 @@
 			<?php
 				if ($_POST['oculto'] == 2) {
 					$fechaf = $_POST['fechaReflejar'];
+					$idRefleja = $_POST['var1'];
+					$intValorTotal = $_POST['valorReflejar'];
+					$strVigencia = $_POST['vigenciaReflejar'];
 					$bloq = bloqueos($_SESSION['cedulausu'], $fechaf);
 					if ($bloq >= 1) {
 
-						$sqldel = "DELETE FROM tesoindustriaretencione_ppto WHERE idrecibo = '{$_POST['fechaReflejar']}'";
+						$sqldel = "DELETE FROM tesoindustriaretencione_ppto WHERE idrecibo = '$idRefleja'";
 						mysqli_query($linkbd, $sqldel);
 
 						$sqlCuenta = "SELECT cuentapres, fuente FROM tesoingresos_ica_det WHERE codigo = '04' AND concepto = 'P11' AND vigencia = (SELECT MAX(vigencia) FROM tesoingresos_ica_det WHERE codigo = '04' AND concepto = 'P11') ORDER BY concepto";
@@ -233,9 +236,9 @@
 
 						$sqlreflejar = "INSERT INTO tesoindustriaretencione_ppto(cuenta, idrecibo, valor, vigencia, tipo, ingreso, fuente, productoservicio, seccion_presupuestal, medio_pago, vigencia_gasto) VALUES(
 							'$strCuentaPresu',
-							'{$_POST['var1']}',
-							'" . mysqli_real_escape_string($linkbd, $this->intValorTotal) . "',
-							'" . mysqli_real_escape_string($linkbd, $this->strVigencia) . "',
+							'$idRefleja',
+							'$intValorTotal',
+							'$strVigencia',
 							'N',
 							'P11',
 							'$strFuentePresu',
