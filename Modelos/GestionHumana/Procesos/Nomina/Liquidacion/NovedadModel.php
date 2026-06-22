@@ -42,7 +42,7 @@
                 concat('RETENCIÓN POR ',re.nombre) as descripcion
                 FROM hum_retencionesfun det
                 INNER JOIN hum_retencionesfun_cab cab ON cab.id = det.cc
-                LEFT JOIN tesoretenciones re ON re.id = cab.tipo_retencion
+                LEFT JOIN tesoretenciones re ON re.codigo = cab.tipo_retencion
                 WHERE cab.estado = 'S' AND cab.novedad_id = $this->intConsecutivo";
                 $requestRet = $this->select_all($sqlRetencion);
             }else{
