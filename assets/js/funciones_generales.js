@@ -17,6 +17,56 @@ function mostrarConfirmacion(titulo, accion) {
     });
 }
 
+function mostrarConfirmacionGuardado(titulo, texto, esEdicion = false) {
+    const accion = esEdicion ? 'actualizar' : 'guardar';
+    const detalle = esEdicion ? 'Se modificarán los datos de' : 'Se creará un nuevo registro para';
+
+    return Swal.fire({
+        title: `¿Desea ${accion} este ${titulo}?`,
+        text: `${detalle} ${texto}`,
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonColor: "#3085d6", // Puedes cambiarlo por el azul de tu barra de navegación si deseas
+        cancelButtonColor: "#d33",
+        confirmButtonText: "Sí, guardar",
+        cancelButtonText: "No, cancelar"
+    });
+}
+
+/**
+ * Muestra una alerta de éxito estilizada.
+ * @param {string} titulo - El nombre del módulo o elemento (ej: 'Artículo')
+ * @param {string} accion - La acción realizada (ej: 'guardado' o 'actualizado')
+ */
+function mostrarExitoGuardado(titulo, accion = 'guardado') {
+    return Swal.fire({
+        title: `¡${titulo} ${accion}!`,
+        text: `El ${titulo} se ha ${accion} correctamente en el sistema.`,
+        icon: "success",
+        confirmButtonColor: "#3085d6", // Mantén el color azul corporativo
+        confirmButtonText: "Aceptar"
+    });
+}
+
+/**
+ * Muestra una alerta de error genérica o detallada.
+ * @param {string} mensaje personalizado o el objeto de error capturado
+ */
+function mostrarErrorGuardado(errorCustom = null) {
+    // Si pasas un texto lo usa, si no, pone un mensaje genérico por defecto
+    const mensaje = typeof errorCustom === 'string' 
+        ? errorCustom 
+        : "No se pudo procesar la solicitud. Por favor, verifique los datos o intente más tarde.";
+
+    return Swal.fire({
+        title: "Hubo un error",
+        text: mensaje,
+        icon: "error",
+        confirmButtonColor: "#d33",
+        confirmButtonText: "Cerrar"
+    });
+}
+
 function modalLoading(title) {
     Swal.fire({
         title: title,
