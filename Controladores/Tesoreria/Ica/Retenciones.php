@@ -90,8 +90,8 @@
 				];
 
 				$usuariosHistorial = [
-					'user1' => '1006904554',
-					'user2' => '1124242324'
+					'user1' => '1006904554'
+					
 				];
 				$usuarioActual = $_SESSION['cedulausu'];
 					
@@ -139,8 +139,7 @@
 					"objeto" => strClean(replaceChar($_POST["descripcion"]))
 				];
 				$usuariosHistorial = [
-					'user1' => '1006904554',
-					'user2' => '1124242324'
+					'user1' => '1006904554'
 				];
 				$usuarioActual = $_SESSION['cedulausu'];
 				
