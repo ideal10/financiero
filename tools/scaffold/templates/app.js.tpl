@@ -1,13 +1,13 @@
 import { formatNumber, viewFormatNumber } from "../../utils/generales.js";
 import Button from "../../Components/button.js";
-import MultiselectOption from "../../../Components/multiselect/multiselect_option.js";
-import Multiselect from "../../../Components/multiselect/multiselect.js";
 
+const Multiselect = window["vue-multiselect"]?.default ?? window["vue-multiselect"]?.Multiselect;
 const { reactive } = window.Vue;
 
 const app = ({
     components: {
         "boton": Button,
+        "multiselect": Multiselect,
     },
     data() {
         return {
