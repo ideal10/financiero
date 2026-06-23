@@ -576,7 +576,7 @@
             if($intPaginas != 0){
                 $limit = " LIMIT $intInicio,$intPaginas";
             }
-            $con = new Mysql();
+            $con = isset($filtro['con']) ? $filtro['con'] : new Mysql();
             $sql = "SELECT
                     IF(cab.codigo_auxiliar IS NULL OR cab.codigo_auxiliar = '', cab.codigo, CONCAT(cab.codigo, '-', cab.codigo_auxiliar)) AS codigo,
                     IF(cab.codigo_auxiliar IS NULL OR cab.codigo_auxiliar = '', cab.nombre, CONCAT(cab.nombre, '-', cab.nombre_auxiliar)) AS nombre,
@@ -676,7 +676,7 @@
                 $limit = " LIMIT $intInicio,$intPaginas";
             }
 
-            $con = new Mysql();
+            $con = isset($filtros['con']) ? $filtros['con'] : new Mysql();
             $sql = "SELECT 
             IF(cab.codigo_auxiliar IS NULL OR cab.codigo_auxiliar = '', cab.codigo, CONCAT(cab.codigo, '-', cab.codigo_auxiliar)) AS codigo,
             IF(cab.codigo_auxiliar IS NULL OR cab.codigo_auxiliar = '', cab.nombre, CONCAT(cab.nombre, '-', cab.nombre_auxiliar)) AS nombre,
@@ -747,6 +747,7 @@
                     "medio_pago"=>$pro['medio_pago'],
                     "fuente"=>$pro['fuente'],
                     "vig_gasto"=>$pro['vigencia'],
+                    "con"=>$con,
                 ]);
 
                 $saldo = 0;
@@ -797,7 +798,7 @@
                 $strProducto = " AND SUBSTR(cpp.indicador,1,7) = '$strProducto'";
             }
 
-            $con = new Mysql();
+            $con = isset($filtros['con']) ? $filtros['con'] : new Mysql();$con = new Mysql();
             $sql = "SELECT DISTINCT
             cpp.id,
             cpp.codigo,
@@ -1192,7 +1193,7 @@
         }
 
         public static function rubrosPlaneacion($intPaginas,$intPaginaNow,$strSector,$strPrograma,$strProducto,$strBuscar,$filtros=[]){
-            $con = new Mysql();
+            $con = isset($filtros['con']) ? $filtros['con'] : new Mysql();
             $vigencia = getVigenciaActual();
             $limit ="";
             $intInicio = ($intPaginaNow-1)*$intPaginas;

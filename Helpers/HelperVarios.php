@@ -137,5 +137,32 @@
             }
         }
 
+        public static function getSeccionesPresupuestales(){
+            $vigencia = getVigenciaActual();
+            $vigencia = " AND vigencia = $vigencia";
+
+            $arrBases = getBases();
+            foreach ($arrBases as &$base) {
+                $arrDependencias = [];
+                $con = connectBase($base['base'], $base['usuario']);
+                $sql = "SELECT 
+                id_seccion_presupuestal as codigo, 
+                nombre,
+                id_unidad_ejecutora as seccion 
+                FROM pptoseccion_presupuestal 
+                WHERE estado='S' $vigencia";
+
+                $dependencias = $con->select_all($sql);
+                foreach ($dependencias as $dependencia) {
+                    $dependencia['unidad'] = $base['codigo']; 
+                    array_push($arrDependencias,$dependencia);
+                }
+
+                $base['dependencias'] = $arrDependencias;
+            }
+
+            return $arrBases;
+        }
+
     }
 ?>

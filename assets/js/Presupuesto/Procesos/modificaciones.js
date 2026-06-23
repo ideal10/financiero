@@ -43,6 +43,7 @@ const app = {
             selectTipoGasto:"1",
             selectSeccion:"",
             selectDependencia:"",
+            selectSeccion:"",
             selectMedioPago:"",
             selectVigenciaGasto:"",
             selectArea:"",
@@ -70,6 +71,7 @@ const app = {
             arrVigencias:[],
             arrSecciones:[],
             arrDependencias:[],
+            arrSecciones:[],
             arrAreas:[],
             arrActos:[],
             arrActosPlaneacion:[],
@@ -154,6 +156,8 @@ const app = {
             this.arrDependencias = objData.dependencias;
             this.arrVigencias = objData.vigencias;
             this.arrAreas = objData.areas;
+            this.arrSecciones = objData.bases;
+            this.selectSeccion = this.arrSecciones[0].codigo;
             this.objParametros = {funcionamiento:objData.funcionamiento,inversion:objData.inversion};
         },
 
@@ -340,15 +344,34 @@ const app = {
                 return false;
             }
 
+            
+
+            if(this.selectModificacion == 3 && this.selectSeccion == ""){
+                Swal.fire("Atención!","Debe seleccionar la sección","warning");
+                return false;
+            }
+
+            if(this.selectDependencia == ""){
+                Swal.fire("Atención!","Debe seleccionar la dependencia","warning");
+                return false;
+            }
+
             if(this.selectModificacion == 2 && this.saldo < parseFloat(this.objValor.valor) || 
             this.selectModificacion == 3 && this.saldo < parseFloat(this.objValor.valor) && this.selectTraslado == "R" ){
                 Swal.fire("Atención!","El valor no puede ser mayor al saldo","warning");
                 return false;
             }
 
+            let seccion = this.selectSeccion;
+            let objSeccion = this.arrSecciones.filter(function(e){return seccion == e.codigo;})[0];
+
+            let dependencia = this.selectDependencia;
+            let objDependencia = this.filterDependencias.filter(function(e){return dependencia == e.codigo;})[0];
+
             const obj = {
                 "tipo_cuenta":this.selectModificacion != 3 ? this.selectTipoCuenta : this.selectTraslado,
                 "tipo_gasto":this.selectTipoGasto,
+                "seccion":objSeccion.codigo,
                 "dependencia":this.selectDependencia,
                 "vigencia":this.selectVigenciaGasto,
                 "medio_pago":this.selectMedioPago,
@@ -357,11 +380,12 @@ const app = {
                 "bpin":this.objProyecto.codigo,
                 "nombre_bpin":this.objProyecto.nombre,
                 "indicador":this.objProyecto.indicador,
-                "nombre_indicador":this.objProyecto.nombre_indicador ? this.objProyecto.nombre_indicador : "",
                 "meta":this.objProyecto.meta,
+                "nombre_indicador":this.objProyecto.nombre_indicador ? this.objProyecto.nombre_indicador : "",
                 "nombre_meta":this.objProyecto.nombre_meta ? this.objProyecto.nombre_meta : "",
                 "nombre_vigencia":this.objCuenta.nombre_vigencia ? this.objCuenta.nombre_vigencia : this.objProyecto.nombre_vigencia,
-                "nombre_dependencia":this.objCuenta.nombre_dependencia ? this.objCuenta.nombre_dependencia : this.objProyecto.nombre_seccion,
+                "nombre_seccion":objSeccion.nombre,
+                "nombre_dependencia":objDependencia.nombre,
                 "saldo":this.saldo, 
             }
 
@@ -377,7 +401,7 @@ const app = {
                 return  e.dependencia == obj.dependencia &&  e.vigencia == obj.vigencia &&
                 e.medio_pago == obj.medio_pago && e.cuenta == obj.cuenta &&
                 e.fuente == obj.fuente && e.bpin == obj.bpin &&
-                e.indicador == obj.indicador && e.meta == obj.meta
+                e.indicador == obj.indicador && e.meta == obj.meta && e.seccion == obj.seccion
             }).length > 0;
 
             if(flag){
@@ -397,6 +421,9 @@ const app = {
                 meta:"",
                 rubro:"",
             }
+
+            this.selectDependencia="";
+            this.selectSeccion="";
             this.objCuenta={nombre:"",codigo:""};
             this.objFuente={nombre:"",codigo:""};
             this.strRubro ="";
@@ -423,11 +450,18 @@ const app = {
         },
 
         formatInputNumber:function(data,conFormato, sinFormato) {
-            data[conFormato] = viewFormatNumber(cleanFormatNumber(data[conFormato]));
+            data[conFormato] = formatNumber(cleanFormatNumber(data[conFormato]));
             data[sinFormato] = cleanFormatNumber(data[conFormato]);
         },
     },
     computed:{
+        filterDependencias:function(){
+            let codigo = this.selectSeccion;
+            let seccion = this.arrSecciones.filter(function(e){return e.codigo == codigo});
+
+            return seccion.length > 0 ? seccion[0].dependencias : [];
+        },
+
         objActo:function(){
             const id = this.selectActo;
             let data = this.arrActos.filter(function(e){return e.id == id;});
