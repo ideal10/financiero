@@ -285,34 +285,38 @@
                     }else if($data['tipo_egreso'] == 2 && empty($data['tercero'])){
                         $arrResponse = array("status"=>false,"msg"=>"Debe seleccionar el tercero");
                     }else{
-                        $arrNomina['tercero'] = strClean($data['tercero']);
-                        $strFecha = strClean($data['fecha']);
-                        $strFormaPago = strtolower(strClean($data['forma_pago']));
-                        $strMedioPago = strtolower(strClean($data['medio_pago']));
-                        $strTransferencia = strtoupper(strClean($data['numero_transferencia']));
-                        $intVigencia = $arrNomina['vigencia'];
-                        $intTipoEgreso = intval($data['tipo_egreso']);
-                        $intValorTotal = intval($data['total']);
-                        try {
-                            $this->model->beginTransaction();
-                            if($intTipoEgreso != 2 ){
-                                $request = $this->model->insertEgreso($arrNomina,$arrBanco,$strFecha,$strFormaPago,$strMedioPago,$strTransferencia,$intVigencia,$intTipoEgreso);
-                            }else{
-                                $request = $this->model->insertEgresoPlanilla($arrNomina,$arrBanco,$strFecha,$strFormaPago,$strMedioPago,$strTransferencia,$intVigencia,$intValorTotal);
+                        if(checkBlock($_SESSION['cedulausu'],$data['fecha'])){
+                            $arrNomina['tercero'] = strClean($data['tercero']);
+                            $strFecha = strClean($data['fecha']);
+                            $strFormaPago = strtolower(strClean($data['forma_pago']));
+                            $strMedioPago = strtolower(strClean($data['medio_pago']));
+                            $strTransferencia = strtoupper(strClean($data['numero_transferencia']));
+                            $intVigencia = $arrNomina['vigencia'];
+                            $intTipoEgreso = intval($data['tipo_egreso']);
+                            $intValorTotal = intval($data['total']);
+                            try {
+                                $this->model->beginTransaction();
+                                if($intTipoEgreso != 2 ){
+                                    $request = $this->model->insertEgreso($arrNomina,$arrBanco,$strFecha,$strFormaPago,$strMedioPago,$strTransferencia,$intVigencia,$intTipoEgreso);
+                                }else{
+                                    $request = $this->model->insertEgresoPlanilla($arrNomina,$arrBanco,$strFecha,$strFormaPago,$strMedioPago,$strTransferencia,$intVigencia,$intValorTotal);
+                                }
+                                if($request > 0){
+                                    $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
+                                }else{
+                                    $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, intente de nuevo.");
+                                }
+                                $this->model->commit();
+                            } catch (Exception $e) {
+                                $this->model->rollback();
+                                $arrResponse = array(
+                                    "status"=>false,
+                                    "msg"=>"No se ha podido guardar. Asegurese de que la programación contable CCPET esté configurada correctamente.",
+                                    "error"=>$e->getTrace()
+                                );
                             }
-                            if($request > 0){
-                                $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
-                            }else{
-                                $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, intente de nuevo.");
-                            }
-                            $this->model->commit();
-                        } catch (Exception $e) {
-                            $this->model->rollback();
-                            $arrResponse = array(
-                                "status"=>false,
-                                "msg"=>"No se ha podido guardar. Asegurese de que la programación contable CCPET esté configurada correctamente.",
-                                "error"=>$e->getTrace()
-                            );
+                        }else{
+                            $arrResponse = array("status"=>false,"msg"=>"No es posible guardar, la fecha está bloqueada.");
                         }
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
