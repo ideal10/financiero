@@ -2,15 +2,15 @@
 <div class="d-flex w-75">
     <div class="form-control w-25">
         <label class="form-label m-0" for="">UNSPSC<span class="text-danger fw-bolder">*</span></label>
-        <input type="text" class="text-center" placeholder="Código UNSPSC" v-model="articulo.unspsc" readonly>
+        <input type="text" class="text-center colordobleclik" placeholder="Código UNSPSC" v-model="articulo.unspsc" @dblclick="getCatalogoUnspsc()" @change="buscarDescripcionUnspsc">
         <ul class="m-0 p-0 fs-22 list-style-none fw-bold">
             <li class="text-danger" v-for="(data,index) in errores.unspsc" :key="index">{{data}}</li>
         </ul>
     </div>
 
     <div class="form-control w-75">
-        <label class="form-label m-0" for="">Descripción<span class="text-danger fw-bolder">*</span></label>
-        <input type="text" v-model="articulo.descripcion" disabled>
+        <label class="form-label m-0" for="">Descripción articulo<span class="text-danger fw-bolder">*</span></label>
+        <input type="text" v-model="articulo.descripcion">
         <ul class="m-0 p-0 fs-22 list-style-none fw-bold">
             <li class="text-danger" v-for="(data,index) in errores.descripcion" :key="index">{{data}}</li>
         </ul>
@@ -18,33 +18,35 @@
 </div>
 
 <div class="d-flex w-75">
-    <div class="form-control">
-        <label class="form-label m-0" for="">Atributo<span class="text-danger fw-bolder">*</span></label>
-        <input type="text" placeholder="i5-13420H (8C) 16GB DDR5 512GB SSD FreeDOS" v-model="articulo.atributo">
-        <ul class="m-0 p-0 fs-22 list-style-none fw-bold">
-            <li class="text-danger" v-for="(data,index) in errores.atributo" :key="index">{{data}}</li>
-        </ul>
-    </div>
-</div>
-
-<div class="d-flex w-75">
-    <div class="form-control">
+    <div class="w-100 me-1">
         <label class="form-label m-0" for="">Unidad de medida<span class="text-danger fw-bolder">*</span></label>
-        <select v-model="articulo.unidad_medida">
-            <option value="">Seleccione</option>
-            <option v-for="item in listUnidadesMedida" :value="item.unidad_medida">{{ item.unidad_medida }}</option>
-        </select>
+        <multiselect
+            v-model="unidadMedidaSeleccionado" 
+            track-by="unidad_medida" 
+            label="unidad_medida" 
+            placeholder="Seleccion unidad de medida" 
+            :options="listUnidadesMedida" 
+            :searchable="true">
+        </multiselect>
+
         <ul class="m-0 p-0 fs-22 list-style-none fw-bold">
             <li class="text-danger" v-for="(data,index) in errores.unidad_medida" :key="index">{{data}}</li>
         </ul>
     </div>
 
-    <div class="form-control">
+    <div class="w-100 me-1">
         <label class="form-label m-0" for="">Grupo inventario<span class="text-danger fw-bolder">*</span></label>
-        <select v-model="articulo.grupo_inventario" :disabled="articulo.descripcion != ''">
-            <option value="">Seleccione</option>
-            <option v-for="item in listGruposInventario" :value="item.codigo">{{ item.nombre }}</option>
-        </select>
+        <multiselect
+            v-model="grupoInventarioSeleccionado" 
+            @update:model-value="getConsecutivo()"
+            track-by="codigo" 
+            label="nombre" 
+            placeholder="Seleccion grupo inventario" 
+            :options="listGruposInventario" 
+            :searchable="true"
+            :disabled="true">
+        </multiselect>
+
         <ul class="m-0 p-0 fs-22 list-style-none fw-bold">
             <li class="text-danger" v-for="(data,index) in errores.grupo_inventario" :key="index">{{data}}</li>
         </ul>

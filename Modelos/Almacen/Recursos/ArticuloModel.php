@@ -117,7 +117,7 @@ class ArticuloModel extends Mysql
         $this->unspsc = (int) $formArticulo['unspsc'];
         $this->grupoInventario = (int) $formArticulo['grupo_inventario'];
         $this->consecutivo = (string) $formArticulo['consecutivo'];
-        $this->nombreArticulo = (string) replaceChar(strClean("$formArticulo[descripcion] - $formArticulo[atributo]"));
+        $this->nombreArticulo = (string) replaceChar(strClean("$formArticulo[descripcion]"));
         $this->unidadMedida = (string) $formArticulo['unidad_medida'];
         $this->codigoArticulo = (int) $this->grupoInventario.$this->consecutivo;
 
@@ -140,7 +140,7 @@ class ArticuloModel extends Mysql
             ]);
 
             $this->commit();
-            return array("status" => true, "msg" => "Articulo creado con exito", "cod" => $this->codigoArticulo);
+            return array("status" => true, "msg" => "", "cod" => $this->codigoArticulo);
         } catch (Exception $e) {
             $this->rollBack();
             return array("status" => false, "msg" => $e->getMessage());
@@ -157,7 +157,7 @@ class ArticuloModel extends Mysql
             SELECT
                 cab.nombre,
                 cab.codunspsc,
-                det.unidad
+                UPPER(det.unidad) AS unidad_medida
             FROM
                 almarticulos cab
             INNER JOIN
@@ -167,7 +167,6 @@ class ArticuloModel extends Mysql
                 AND cab.grupoinven = $this->grupoInventario
         ";
         $rowArticulo = $this->select($sqlArticulo);
-        $rowArticulo['descripcion'] = $this->getDescripcionUnspsc($rowArticulo['codunspsc'])['descripcion'];    
 
         return array("status" => true, "data_articulo" => $rowArticulo);
     }
@@ -197,10 +196,10 @@ class ArticuloModel extends Mysql
                 almarticulos cab
             INNER JOIN
                 almarticulos_det det ON det.articulo = CONCAT(cab.grupoinven, cab.codigo) 
-            INNER JOIN
+            LEFT JOIN
                 productospaa unspsc ON cab.codunspsc = unspsc.codigo
             WHERE
-                cab.codunspsc != ''
+                cab.codigo != ''
                 $filtroArticulo
                 $filtroUnspsc
                 $filtroGrupo
@@ -217,10 +216,10 @@ class ArticuloModel extends Mysql
                 almarticulos cab
             INNER JOIN
                 almarticulos_det det ON det.articulo = CONCAT(cab.grupoinven, cab.codigo) 
-            INNER JOIN
+            LEFT JOIN
                 productospaa unspsc ON cab.codunspsc = unspsc.codigo
             WHERE
-                cab.codunspsc != ''
+                cab.codigo != ''
                 $filtroArticulo
                 $filtroUnspsc
                 $filtroGrupo
@@ -236,6 +235,37 @@ class ArticuloModel extends Mysql
         $limitePaginas = min($paginaInicial + CANT_BTNS, $totalPaginas + 1);
 
         return array("data" => $row, "start_page" => $paginaActual, "limit_page" => $limitePaginas, "total_pages" => $totalPaginas);
+    }
+
+    public function updateArticulo(array $formArticulo)
+    {
+        $this->unspsc = (int) $formArticulo['unspsc'];
+        $this->grupoInventario = (int) $formArticulo['grupo_inventario'];
+        $this->consecutivo = (string) $formArticulo['consecutivo'];
+        $this->nombreArticulo = (string) replaceChar(strClean("$formArticulo[descripcion]"));
+        $this->unidadMedida = (string) $formArticulo['unidad_medida'];
+        $this->codigoArticulo = (int) $this->grupoInventario.$this->consecutivo;
+
+        try {
+            $this->beginTransaction();
+
+            $sqlArticulo = "UPDATE almarticulos SET nombre = ?, codunspsc = ? WHERE codigo = $this->consecutivo AND grupoinven = $this->grupoInventario";
+            $requestId = $this->insert($sqlArticulo, [
+                $this->nombreArticulo,
+                $this->unspsc
+            ]);
+
+            $sqlArticuloDet = "UPDATE almarticulos_det SET unidad = ? WHERE articulo = $this->codigoArticulo";
+            $this->insert($sqlArticuloDet, [
+                $this->unidadMedida
+            ]);
+
+            $this->commit();
+            return array("status" => true, "msg" => "", "cod" => $this->codigoArticulo);
+        } catch (Exception $e) {
+            $this->rollBack();
+            return array("status" => false, "msg" => $e->getMessage());
+        }
     }
 }
 ?>

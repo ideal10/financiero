@@ -65,7 +65,7 @@ class Articulo extends Controllers
         if (checkPermiso("u", "almacen/recursos/articulo/buscar")) {
             $data['botones'] = [
                 "nuevo" => ["mostrar" => true, "url" => URL . "/almacen/recursos/articulo/crear"],
-                "guardar" => ["mostrar" => false, "funcion" => "update()"],
+                "guardar" => ["mostrar" => true, "funcion" => "update()"],
                 "buscar" => ["mostrar" => true, "url" => URL . "/almacen/recursos/articulo/buscar"],
             ];
             $data['titulo_pagina'] = "Articulos";
@@ -121,7 +121,6 @@ class Articulo extends Controllers
         $errores = validator()->validate([
             "unspsc"=>"required|numeric; codigo UNSPSC",
             "descripcion"=>"required|string; descripcion de UNSPSC",
-            "atributo"=>"required|string; atributo de articulo",
             "unidad_medida"=>"required|string; unidad de medida",
             "grupo_inventario"=>"required|numeric; grupo de inventario",
             "consecutivo"=>"required|numeric; consecutivo"
@@ -146,5 +145,25 @@ class Articulo extends Controllers
     {
         $dataArticulos = $this->model->getAllArticulos($this->request['filtro_busqueda'], (int) $this->request['limite_pagina'], (int) $this->request['pagina_actual']);
         echo json_encode($dataArticulos, JSON_UNESCAPED_UNICODE);
+    }
+
+    public function update()
+    {
+        $dataArticulo = $this->request['articulo'];
+        $errores = validator()->validate([
+            "unspsc"=>"required|numeric; codigo UNSPSC",
+            "descripcion"=>"required|string; descripcion de UNSPSC",
+            "unidad_medida"=>"required|string; unidad de medida",
+            "grupo_inventario"=>"required|numeric; grupo de inventario",
+            "consecutivo"=>"required|numeric; consecutivo"
+        ],$dataArticulo)->getErrors();
+
+        if (!empty($errores)) {
+            error("Por favor, revise los campos", $errores);
+        }
+
+        $request = $this->model->updateArticulo($dataArticulo);
+
+        echo json_encode($request, JSON_UNESCAPED_UNICODE);
     }
 }

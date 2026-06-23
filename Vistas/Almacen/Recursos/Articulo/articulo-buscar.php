@@ -2,12 +2,12 @@
 <div class="d-flex">
     <div class="form-control w-50">
         <label class="form-label m-0" for="">Código o nombre de articulo</label>
-        <input type="search" v-model="formBuscar.searchArticulo" placeholder="Buscar por código de usuario" @keyup.enter="datosInicialesBuscar()">
+        <input type="search" v-model="formBuscar.searchArticulo" placeholder="Buscar por código o nombre de articulo" @keyup.enter="datosInicialesBuscar()">
     </div>
 
     <div class="form-control w-50">
         <label class="form-label m-0" for="">UNSPSC</label>
-        <input type="search" v-model="formBuscar.searchUnspsc" placeholder="Buscar por código de usuario" @keyup.enter="datosInicialesBuscar()">
+        <input type="search" v-model="formBuscar.searchUnspsc" placeholder="Buscar por código UNSPSC" @keyup.enter="datosInicialesBuscar()">
     </div>
 
     <div class="form-control w-25">
