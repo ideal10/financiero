@@ -153,10 +153,10 @@
                     if($request > 0){
                         $this->model->insertDet($id,$arrData);
                         if($opcion == 1){
-                            insertAuditoria("hum_auditoria","hum_funciones_id",5,"Crear",$request,"Descuentos de nomina","hum_funciones");
+                            insertAuditoria("hum_auditoria","hum_funciones_id",5,"crear",$request,"Descuentos de nomina","hum_funciones");
                             $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
                         }else{
-                            insertAuditoria("hum_auditoria","hum_funciones_id",5,"Editar",$intConsecutivo,"Descuentos de nomina","hum_funciones");
+                            insertAuditoria("hum_auditoria","hum_funciones_id",5,"editar",$intConsecutivo,"Descuentos de nomina","hum_funciones");
                             $arrResponse = array("status"=>true,"msg"=>"Datos actualizados correctamente.");
                         }
                     }else if($request =="existe"){
@@ -214,7 +214,7 @@
                 $estado = $_POST['estado'];
                 $request = $this->model->updateStatus($id,$idContrato,$idRetencion,$estado);
                 if($request == 1){
-                    insertAuditoria("hum_auditoria","hum_funciones_id",5,"Editar estado",$id,"Descuentos de nomina","hum_funciones");
+                    insertAuditoria("hum_auditoria","hum_funciones_id",5,"editar",$id,"Descuentos de nomina","hum_funciones");
                     $arrResponse = array("status"=>true);
                 }else{
                     $arrResponse = array("status"=>false,"msg"=>"Error");
