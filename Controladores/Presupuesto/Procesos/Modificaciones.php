@@ -179,7 +179,8 @@
         }
 
         public function getDatosIniciales(){
-            if(checkPermiso("r","presupuesto/procesos/modificacion-programacion-presupuestal/crear")){
+            if(checkPermiso("r","presupuesto/procesos/modificacion-programacion-presupuestal/crear")
+                || checkPermiso("r","planeacion/procesos/modificacion-proyecto/crear")){
                 $arrResponse = [
                     "bases"=>HelperVarios::getSeccionesPresupuestales(),
                     "dependencias"=>getSeccionesPresupuestales("",getVigenciaActual()),
