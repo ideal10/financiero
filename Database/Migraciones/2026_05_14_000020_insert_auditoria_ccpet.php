@@ -2,7 +2,7 @@
 /** @var Mysql $con */
 return new class($con) extends Migration {
     public function up(){
-        $sql = "SELECT a.*,
+        /* $sql = "SELECT a.*,
         fu.nombre,
         u.id_usu
         FROM ccpet_auditoria a
@@ -122,7 +122,7 @@ return new class($con) extends Migration {
                     $det['consecutivo']
                 ]);
             }
-        }
+        } */
     }
 
     public function down(){}

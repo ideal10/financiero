@@ -2,7 +2,7 @@
 /** @var Mysql $con */
 return new class($con) extends Migration {
     public function up(){
-        $sql = "SELECT a.*,
+        /* $sql = "SELECT a.*,
         fu.nombre,
         u.id_usu
         FROM hum_auditoria a
@@ -20,7 +20,7 @@ return new class($con) extends Migration {
 
         $nominaFunciones = [15,5,13,9,6,10,12];
         $contratosFunciones = [4,7,8,5];
-
+        
         foreach ($auditoria as $det) {
             $det['accion'] = strtolower($det['accion']);
 
@@ -112,7 +112,7 @@ return new class($con) extends Migration {
                     $det['consecutivo']
                 ]);
             }
-        }
+        } */
     }
 
     public function down(){}
