@@ -76,9 +76,9 @@
                     1,
                 ];
 
-                $this->intIdEgreso = $this->insert($sql,$arrData);
+                $this->intIdEgreso = $this->insert($sql,$arrData);              
                 insertAuditoria("teso_auditoria","teso_funciones_id",16,"Crear",$this->intIdEgreso,"Egreso nomina","teso_funciones");
-                setComprobanteCab($this->intIdEgreso,$strFecha,$arrNomina['descripcion'],$this->intValorTotal,$tipoComprobante);
+                setComprobanteCab($this->intIdEgreso,$strFecha,$arrNomina['descripcion'],$this->intValorTotal,$tipoComprobante,1,false,$this);
                 //Guardo detalle del egreso
 
                 foreach ($arrDet as $det) {
@@ -163,7 +163,8 @@
                             $requestDesc = $this->select_all("SELECT * FROM humretenempleados_det WHERE cab_id = $det[id_descuento] AND estado = 'S'");
                             if(empty($requestDesc)){ $this->update("UPDATE humretenempleados SET estado =? WHERE id = $det[id_descuento]",['P']); }
                         }
-                        setComprobanteDet($arrCont['concepto'],$arrPtto['centroCosto'],$tipoComprobante,$this->intIdEgreso,$det['valor_neto'],$strTercero,$strConcepto,$this->intVigencia,2,$arrCont['tipo'],1,$arrConceptos);
+
+                        setComprobanteDet($arrCont['concepto'],$arrPtto['centroCosto'],$tipoComprobante,$this->intIdEgreso,$det['valor_neto'],$strTercero,$strConcepto,$this->intVigencia,2,$arrCont['tipo'],1,$arrConceptos,$this);
                     }else{
                         foreach ($arrPtto as $ptto) {
 
@@ -219,7 +220,8 @@
                                 $requestDesc = $this->select_all("SELECT * FROM humretenempleados_det WHERE cab_id = $det[id_descuento] AND estado = 'S'");
                                 if(empty($requestDesc)){ $this->update("UPDATE humretenempleados SET estado =? WHERE id = $det[id_descuento]",['P']); }
                             }
-                            setComprobanteDet($arrCont['concepto'],$ptto['centroCosto'],$tipoComprobante,$this->intIdEgreso,$valor,$strTercero,$strConcepto,$this->intVigencia,2,$arrCont['tipo'],1,$arrConceptos);
+
+                            setComprobanteDet($arrCont['concepto'],$ptto['centroCosto'],$tipoComprobante,$this->intIdEgreso,$valor,$strTercero,$strConcepto,$this->intVigencia,2,$arrCont['tipo'],1,$arrConceptos,$this);
                         }
                     }
                     
