@@ -14,6 +14,7 @@
 		private $intSanciones;
 		private $intIntereses;
 		private $strComprobante;
+		private $strSeccion;
 		
 		private $strDescripcion;
 		private $strCuentaPresu;
@@ -180,6 +181,7 @@
 			$this->strLiquidacion = $intConsecutivo;
 			$this->intValorTotal = $valorTotal;
 			$this->strVigencia = $vigencia;
+			$this->strSeccion = getBasesActiva();
 
 			$sql = "DELETE FROM tesoindustriaretencione_ppto WHERE idrecibo = ?";
 			$this->delete($sql, [$this->strLiquidacion]);
@@ -200,7 +202,7 @@
 				'P11',
 				$this->strFuentePresu,
 				'',
-				'16',
+				$this->strSeccion['codigo'],
 				'CSF', 
 				'1'
 			);
