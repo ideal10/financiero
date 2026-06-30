@@ -712,11 +712,11 @@
         }
         return $request;
     }
-    function getSeccionesPresupuestales($intUnidad="",$intVigencia=""){
+    function getSeccionesPresupuestales($intUnidad="",$intVigencia="",$con=""){
         $vigencia = $intVigencia !="" ?  " AND vigencia = $intVigencia" : "";
         $unidad = $intUnidad !="" ?  " AND id_unidad_ejecutora = '$intUnidad'" : "";
 
-        $con = new Mysql();
+        $con = $con != "" ? $con : new Mysql();
         $sql = "SELECT id_seccion_presupuestal as codigo, nombre,id_unidad_ejecutora as unidad,vigencia 
         FROM pptoseccion_presupuestal WHERE estado='S' $vigencia $unidad";
         $request = $con->select_all($sql);
@@ -1189,8 +1189,8 @@
         ';
 		echo $html;
 	}
-    function setComprobanteCab($intConsecutivo,$strFecha,$strConcepto,$intTotal,$intIdComp,$estado = 1,$reflejar=false){
-        $con = new Mysql();
+    function setComprobanteCab($intConsecutivo,$strFecha,$strConcepto,$intTotal,$intIdComp,$estado = 1,$reflejar=false,$con=""){
+        $con = $con != "" ? $con : new Mysql();
         if($reflejar){
             $con->delete("DELETE FROM comprobante_cab WHERE numerotipo = $intConsecutivo AND tipo_comp = $intIdComp");
             $con->delete("DELETE FROM comprobante_det WHERE numerotipo = $intConsecutivo AND tipo_comp = $intIdComp");
@@ -1201,8 +1201,8 @@
         $request = $con->insert($sql,$arrData);
         return $request;
     }
-    function setComprobanteDet($intIdConcepto,$strCentroCosto,$intIdComp,$intConsecutivo,$intValor,$strTercero,$strConcepto,$strVigencia,$intModulo,$strTipo,$intEstado = 1,$arrConcepto=[]){
-        $con = new Mysql();
+    function setComprobanteDet($intIdConcepto,$strCentroCosto,$intIdComp,$intConsecutivo,$intValor,$strTercero,$strConcepto,$strVigencia,$intModulo,$strTipo,$intEstado = 1,$arrConcepto=[],$con=""){
+        $con = $con != "" ? $con : new Mysql();
         $arrConcepto = empty($arrConcepto) ? getConceptoDet($intIdConcepto,$intModulo,$strTipo,$strCentroCosto) : $arrConcepto;
         $request = 0;
         foreach($arrConcepto as $concepto){

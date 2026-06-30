@@ -100,6 +100,13 @@
     </div>
     <div class="d-flex">
         <div class="w-50 d-flex">
+            <div class="form-control" v-if="selectModificacion==3">
+                <label class="form-label">Sección:</label>
+                <select v-model="selectSeccion" @change="getDependencias()">
+                    <option value="">Seleccione</option>
+                    <option v-for="(data,index) in arrSecciones" :key="index" :value="data.codigo">{{data.codigo+" - "+data.nombre}}</option>
+                </select>
+            </div>
             <div class="form-control" v-show="selectTipoCuenta == 'I' && selectModificacion != 3">
                 <label class="form-label" for="">Rubro de ingresos <span class="text-danger fw-bolder">*</span>:</label>
                 <div class="d-flex">
@@ -158,18 +165,11 @@
                     <option v-for="(data,index) in arrVigencias" :key="index" :value="data.codigo">{{data.codigo+" - "+data.nombre}}</option>
                 </select>
             </div>
-            <div class="form-control" v-if="selectModificacion==3">
-                <label class="form-label">Sección:</label>
-                <select v-model="selectSeccion" @change="selectDependencia==''">
-                    <option value="">Seleccione</option>
-                    <option v-for="(data,index) in arrSecciones" :key="index" :value="data.codigo">{{data.codigo+" - "+data.nombre}}</option>
-                </select>
-            </div>
             <div class="form-control">
                 <label class="form-label">Dependencia:</label>
-                <select v-model="selectDependencia" :disabled = "selectModificacion == 3 ? false : true">
+                <select v-model="selectDependencia" disabled>
                     <option value="">Seleccione</option>
-                    <option v-for="(data,index) in filterDependencias" :key="index" :value="data.codigo">{{data.codigo+" - "+data.nombre}}</option>
+                    <option v-for="(data,index) in arrDependencias" :key="index" :value="data.codigo">{{data.codigo+" - "+data.nombre}}</option>
                 </select>
             </div>
         </div>

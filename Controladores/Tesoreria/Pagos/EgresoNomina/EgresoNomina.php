@@ -311,7 +311,7 @@
                                 $this->model->rollback();
                                 $arrResponse = array(
                                     "status"=>false,
-                                    "msg"=>"No se ha podido guardar. Asegurese de que la programación contable CCPET esté configurada correctamente.",
+                                    "msg"=>"No se ha podido guardar. Asegurese de que los conceptos contables y la programación contable CCPET esté configurada correctamente.",
                                     "error"=>$e->getTrace()
                                 );
                             }

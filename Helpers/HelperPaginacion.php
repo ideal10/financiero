@@ -676,6 +676,7 @@
                 $limit = " LIMIT $intInicio,$intPaginas";
             }
 
+
             $con = isset($filtros['con']) ? $filtros['con'] : new Mysql();
             $sql = "SELECT 
             IF(cab.codigo_auxiliar IS NULL OR cab.codigo_auxiliar = '', cab.codigo, CONCAT(cab.codigo, '-', cab.codigo_auxiliar)) AS codigo,

@@ -366,6 +366,8 @@
             $intTotalRetencion = 0;
             $intTotalDescuentos = 0;
             $intTotalDevengado = 0;
+            $diasSalario = 0;
+            $tipoPagoSalario = "";
             //Pagos
             for ($j=0; $j < $totalColumnas; $j++) {
 
@@ -386,6 +388,10 @@
                     $intTotalFsp +=$columnaValor['valor_fondo'];
                     $intTotalRetencion +=$columnaValor['valor_retencion'];
                     $intTotalDevengado +=$columnaValor['total'];
+                    if($columnaValor['tipo_pago'] == "01"){
+                        $diasSalario +=$columnaValor['dias'];
+                        $tipoPagoSalario = $columnaValor['tipo_pago'];
+                    }
                 }
             }
             //Descuentos
@@ -422,6 +428,11 @@
             $arrFilaEmpleado['retencion'] = $intTotalRetencion;
             $arrFilaEmpleado['descuentos'] =$intTotalDescuentos;
             $arrFilaEmpleado['devengado'] = $intTotalDevengado;
+
+            if($tipoPagoSalario == "01"){
+                $arrFilaEmpleado['dias'] = $diasSalario;
+            }
+            
             $arrFilaEmpleado['neto'] = $intTotalDevengado-$intTotalDescuentos;
             array_push($arrData,$arrFilaEmpleado);
         }

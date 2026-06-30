@@ -179,10 +179,11 @@
         }
 
         public function getDatosIniciales(){
-            if(checkPermiso("r","presupuesto/procesos/modificacion-programacion-presupuestal/crear")){
+            if(checkPermiso("r","presupuesto/procesos/modificacion-programacion-presupuestal/crear")
+                || checkPermiso("r","planeacion/procesos/modificacion-proyecto/crear")){
                 $arrResponse = [
-                    "bases"=>HelperVarios::getSeccionesPresupuestales(),
-                    "dependencias"=>getSeccionesPresupuestales("",getVigenciaActual()),
+                    "bases"=>getBases(),
+                    "dependencias"=>getSeccionesPresupuestales("",""),
                     "vigencias"=>getVigenciasGasto(),
                     "areas"=>getAreasPlaneacion(),
                     "funcionamiento"=>HelperPresupuesto::getParametroRubro('funcionamiento'),
@@ -279,6 +280,12 @@
                 $strProducto = strClean($_POST['buscar_producto']);
                 $strRubro = strClean($_POST['rubro']);
                 $tipoModificacion = intval($_POST['tipo_modificacion']);
+                $strSeccion = strClean($_POST['seccion']);
+                $arrBases = getBases();
+                $base = array_values(array_filter($arrBases,function($e) use($strSeccion){return $e['codigo'] == $strSeccion;}))[0];
+
+                $con = connectBase($base['base'],$base['usuario']);
+                $filtros['con'] = $con;
 
                 if($strTipo=="rubro_ingreso"){
                     if($strRubro != ""){
@@ -321,6 +328,19 @@
                     }
                 }
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
+            }
+            die();
+        }
+
+        public function getDependencias(){
+            if(checkPermiso("r","presupuesto/procesos/modificacion-programacion-presupuestal/crear") ||
+            checkPermiso("r","planeacion/procesos/modificacion-proyecto/crear")){
+                $strSeccion = strClean($_POST['seccion']);
+                $arrBases = getBases();
+                $base = array_values(array_filter($arrBases,function($e) use($strSeccion){return $e['codigo'] == $strSeccion;}))[0];
+                $con = connectBase($base['base'],$base['usuario']);
+                $dependencias = getSeccionesPresupuestales("","",$con);
+                echo json_encode($dependencias,JSON_UNESCAPED_UNICODE);
             }
             die();
         }

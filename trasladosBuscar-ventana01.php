@@ -63,7 +63,8 @@
 				if ($_POST['documento'] != ""){$crit1 = "AND codcargo LIKE '%".$_POST['numero']."%'";}
 				if ($_POST['nombre'] != ""){$crit2 = "AND nombrecargo LIKE '%".$_POST['nombre']."%'";}
 				
-				$sqlr = "SELECT id_trasladocab, valor, fecha FROM tesotraslados WHERE tipo_traslado = 'INT' AND estado = 'S' ORDER BY id_trasladocab DESC;";
+				/* $sqlr = "SELECT id_trasladocab, valor, fecha FROM tesotraslados WHERE tipo_traslado = 'INT' AND estado = 'S' ORDER BY id_trasladocab DESC;"; */
+				$sqlr = "SELECT id_trasladocab, valor, fecha FROM tesotraslados WHERE estado = 'S' ORDER BY id_trasladocab DESC;";
 				$resp = mysqli_query($linkbd,$sqlr);
 				$_POST['numtop'] = mysqli_num_rows($resp);
 				$con = 1;
