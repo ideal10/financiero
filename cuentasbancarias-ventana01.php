@@ -31,7 +31,7 @@ date_default_timezone_set("America/Bogota");
             if(valorEgreso > 0){
                 if(parseInt(var05) < parseInt(valorEgreso)){
                     alert("El saldo de la cuenta bancaria es menor al valor del egreso, por favor revisar saldo cuenta.");
-                    return;
+                    //return;
                 }
             }
 			/* parent.document.form2.banco.value =var01;
