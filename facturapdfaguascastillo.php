@@ -312,7 +312,7 @@
 
 			/* Aseo otros cobros */
 
-			if($datosOtrosCobrosAseo[$numfac]["deuda_anterior"] > 0){
+			if($datosOtrosCobrosAseo[$numfac]["deuda_anterior"] != 0){
 				$concepto_otros[$zyx] = "SALDO ASEO: ";
 				$valor_otros[$zyx] = $datosOtrosCobrosAseo[$numfac]["deuda_anterior"];
 				$saldosOtrosPagos += $datosOtrosCobrosAseo[$numfac]["deuda_anterior"];
