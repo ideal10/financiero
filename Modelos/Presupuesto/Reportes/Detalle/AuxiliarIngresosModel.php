@@ -592,8 +592,8 @@
             if(!empty($request)){
                 foreach ($request as $e) {
                     $sqlObj = "SELECT concepto,tercero FROM tesosinrecaudos WHERE id_recaudo = '$e[id_recaudo]'";
-                    $requestObj = $this->select($sql);
-                    $arrTercero = $e['tercero'] != "" ? getTercero($e['tercero']) : "";
+                    $requestObj = $this->select($sqlObj);
+                    $arrTercero = $requestObj['tercero'] != "" ? getTercero($requestObj['tercero']) : "";
                     $estado = "";
                     $url = URL."/teso-ingresoInternoEditar?id=".$e['idrecibo'];
                     $reflejar = URL."/ccp-sinrecibocaja-reflejar.php?idrecibo=".$e['idrecibo'];
