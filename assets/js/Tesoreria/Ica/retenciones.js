@@ -506,7 +506,41 @@ var app = new Vue({
                     app.getSearch(app.intPagina,"buscar");
                 }
             });
-        }
+        },
+
+		async exportData(type) {
+            let urlExport ="";
+            const form = document.createElement("form");
+            form.method ="post";
+            form.target="_blank";
+            if(type=="excel"){
+                urlExport = base_url+"/Tesoreria/Ica/Retenciones/excelBuscar";
+            }else if(type=="pdf"){
+                // urlExport = base_url+"/Tesoreria/Ica/Retenciones/excelBuscar"
+            }
+
+            form.action=urlExport;
+            function addField(name,value){
+                const input = document.createElement("input");
+                input.type="hidden";
+                input.name=name;
+                input.value = value;
+                form.appendChild(input);
+            }
+
+			let filtros = {
+				"fecha_inicial": this.searchFechaInicial,
+				"fecha_final": this.searchFechaFinal,
+				"documento": this.searchDocumento,
+				"contrato": this.searchContrato,
+				"descripcion": this.searchDescripcion
+			};
+
+            addField("filtros",JSON.stringify(filtros));
+            document.body.appendChild(form);
+            form.submit();
+            document.body.removeChild(form);
+        },
 	},
 	watch: {
 		periodoSeleccionado(nuevoValor) {
