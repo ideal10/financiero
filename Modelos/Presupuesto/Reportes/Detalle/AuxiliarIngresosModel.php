@@ -753,7 +753,7 @@
                         $tercero = $this->select($sqlr);
                     }
 
-                    $arrTercero = $e['tercero'] != "" ? getTercero($e['tercero']) : "";
+                    $arrTercero = $tercero != "" ? getTercero($tercero['tercero']) : "";
                     $estado = "";
                     $url = URL."/teso-recibocajaver.php?idrecibo=".$e['idrecibo'];
                     $reflejar = URL."/ccp-recibocaja-reflejarppto?idrecibo=".$e['idrecibo'];
