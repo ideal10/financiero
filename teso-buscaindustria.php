@@ -190,7 +190,10 @@ date_default_timezone_set("America/Bogota");
 			$crit2 = "AND id_industria LIKE '$_POST[nombre]'";
 		}
 
-		$sqlr = "SELECT * FROM tesoindustria WHERE tesoindustria.id_industria>-1 " . $crit2 . " ORDER BY tesoindustria.id_industria DESC $cond2";
+		$fechaInicio = date('Y-01-01');
+		$fechaActual = date('Y-m-d');
+
+		$sqlr = "SELECT * FROM tesoindustria WHERE tesoindustria.id_industria>-1 " . $crit2 . " AND fecha BETWEEN '$fechaInicio' AND '$fechaActual' ORDER BY tesoindustria.id_industria DESC $cond2";
 		if (isset($_POST['fecha']) && isset($_POST['fecha2'])) {
 			if (!empty($_POST['fecha']) && !empty($_POST['fecha2'])) {
 				$sqlr = "SELECT * FROM tesoindustria WHERE tesoindustria.id_industria>-1 " . $crit2 . " AND fecha BETWEEN '$f1' AND '$f2' ORDER BY tesoindustria.id_industria DESC $cond2";
