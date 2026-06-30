@@ -121,7 +121,7 @@
 					if($request > 0){
 						$this->model->insertDet($id,$arrData);
 						$arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
-						if(!in_array($usuarioActual, $usuariosHistorial)){
+						if(!in_array($usuarioActual, $usuariosHistorial) && $yearRetencion > 2025){
 							$this->model->insertPresupuesto($id,$dataCab['valorTotal'],$yearRetencion);
 							$this->model->insertComprobanteCab($id, $dataCab['objeto'], $dataCab['fechaSolicitud'], 43, $dataCab['valorTotal']);
 							$this->model->insertComprobanteDet($id, $dataCab, $arrData);
@@ -168,7 +168,7 @@
 					
 						if($request > 0){
 							$this->model->insertDet($id,$arrData);
-							if(!in_array($usuarioActual, $usuariosHistorial)){
+							if(!in_array($usuarioActual, $usuariosHistorial) && $yearRetencion > 2025){
 								$this->model->insertPresupuesto($id,$dataCab['valorTotal'],$yearRetencion);
 								$this->model->updateComprobanteCab($dataCab);
 								$this->model->insertComprobanteDet($id, $dataCab, $arrData);

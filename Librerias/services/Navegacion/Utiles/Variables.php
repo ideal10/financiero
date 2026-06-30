@@ -47,6 +47,13 @@
 						"estado"=>0,
 						"ruta"=>"adm-organizarMenus",
 					],
+					[
+						"nombre"=>"nom_opcion",
+						"comando"=>"",
+						"orden"=>1,
+						"estado"=>0,
+						"ruta"=>"",
+					],
 				]
 			],
 			[
