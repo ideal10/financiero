@@ -2268,5 +2268,17 @@
                 return ['error' => 'Acción no válida. Use: up, rollback, refresh, status.'];
         }
     }
+    
+    /* trae la seccion que esta activa 
+    ejemplo:
+    $this->strSeccion = getBasesActiva();
+    $codigo = $this->strSeccion['codigo']; 
+    $nombre = $this->strSeccion['nombre']; */
+    function getBasesActiva(){ 
+        $con = new Mysql();
+        $sql = "SELECT codigo, base, usuario,nombre FROM redglobal WHERE tipo = 'IN'";
+        $request = $con->select($sql);
+        return $request;
+    }
 
 ?>
