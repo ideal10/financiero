@@ -16,6 +16,7 @@
 					"nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/tesoreria/ica/crear"],
 					"ventana" => ["mostrar"=>true,"url"=>URL."/teso-principal"],
 					"duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/tesoreria/ica/buscar"],
+					"excel" => ["mostrar"=>true, "funcion" => "exportData('excel')"]
 				];
 				$data['titulo_pagina'] = "Retenciones Ica";
 				$data['nombre_tipo_pagina'] = "Buscar";
@@ -68,6 +69,20 @@
 				$data['modulo'] = "teso";
 				$data['js'] = "/Tesoreria/Ica/retenciones.js";
 				$this->view->getView($this,"retenciones-ver",$data);
+			}else{
+				header("location: ".URL);
+				die();
+			}
+		}
+
+		public function excelBuscar() {
+			if(checkPermiso("r","tesoreria/ica/crear")){
+				$data['titulo_pagina'] = "RETENCIONES ICA";
+				$data['modulo'] = "TESORERIA";
+				$data['nombre_archivo'] ="retenciones_ica";
+				$data['filtros'] = $_POST['filtros'];
+
+				$this->view->getView($this,"Tesoreria/Ica/retenciones-buscar-excel",$data,true);
 			}else{
 				header("location: ".URL);
 				die();
