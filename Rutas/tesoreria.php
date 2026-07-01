@@ -50,4 +50,10 @@
     $router->setRoute("tesoreria/ica/ver/","Tesoreria/Ica/Retenciones/ver");
     $router->setRoute("tesoreria/ica/pdf/","Tesoreria/Ica/Retenciones/pdf");
     
+
+    /* SCAFFOLD:InformeRetenciones — Informe de retenciones */
+    $router->setRoute("tesoreria/informes/retenciones/menu/", "Tesoreria/Informes/InformeRetenciones/menu");
+    $router->setRoute("tesoreria/informes/retenciones/general/", "Tesoreria/Informes/InformeRetenciones/general");
+    $router->setRoute("tesoreria/informes/retenciones/detallado/", "Tesoreria/Informes/InformeRetenciones/detallado");
+    /* /SCAFFOLD:InformeRetenciones */
 ?>

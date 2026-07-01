@@ -1132,6 +1132,13 @@
 						"orden"=>3,
 						"estado"=>1,
 						"ruta"=>"teso-reportespersonalizados",
+					],
+					[
+						"nombre"=>"Informes retenciones",
+						"comando"=>"TGD",
+						"orden"=>4,
+						"estado"=>1,
+						"ruta"=>"tesoreria/informes/retenciones/menu",
 					]
 				]
 			],
