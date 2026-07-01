@@ -317,7 +317,7 @@
 			$pdf->Cell(30,0,$periodofac,'R',1,'L',false,0,0,false,'T','C');
 			$pdf->Cell(25,0,'Fecha Impresión:','L',0,'L',false,0,0,false,'T','C');
 			$pdf->Cell(30,0,$fechaimpresion,'R',1,'L',false,0,0,false,'T','C');
-			if ($FacturasVencidas > 1) {
+			if ($FacturasVencidas > 0) {
 				$pdf->Cell(25,0,'Suspensión desde:','L',0,'L',false,0,0,false,'T','C');
 				$pdf->Cell(30,0,"INMEDIATA",'R',1,'L',false,0,0,false,'T','C');
 			} else {
