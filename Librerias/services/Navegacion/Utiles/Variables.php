@@ -727,7 +727,7 @@
 						"ruta"=>"tesoreria/pagos/nomina/menu",
 					],
 					[
-						"nombre"=>"Nota DB y CR Bancos",
+						"nombre"=>"Notas DB y CR Bancos",
 						"comando"=>"TPE",
 						"orden"=>5,
 						"estado"=>1,
@@ -810,6 +810,20 @@
 						"orden"=>2,
 						"estado"=>0,
 						"ruta"=>"teso-girarcheques-ccpet",
+					],
+					[
+						"nombre"=>"Otros Egreso",
+						"comando"=>"TPB",
+						"orden"=>2,
+						"estado"=>0,
+						"ruta"=>"",
+					],
+					[
+						"nombre"=>"Nota DB y CR Bancos",
+						"comando"=>"TPE",
+						"orden"=>5,
+						"estado"=>0,
+						"ruta"=>"teso-notasbancarias_new",
 					],
 				]
 			],
