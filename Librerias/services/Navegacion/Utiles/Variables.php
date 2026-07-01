@@ -523,7 +523,7 @@
 				"estado"=>1,
 				"opciones"=>[
 					[
-						"nombre"=>"Otros recaudos",
+						"nombre"=>"Liquidación Otros Tributos",
 						"comando"=>"TBA",
 						"orden"=>1,
 						"estado"=>1,
@@ -677,7 +677,6 @@
 						"estado"=>0,
 						"ruta"=>"teso-liquidabienesservicios",
 					],
-					
 					[
 						"nombre"=>"Ingreso de bienes y servicios",
 						"comando"=>"TBO",
@@ -685,7 +684,13 @@
 						"estado"=>0,
 						"ruta"=>"teso-ingresoBienesServicios",
 					],
-					
+					[
+						"nombre"=>"Otros recaudos",
+						"comando"=>"TBA",
+						"orden"=>1,
+						"estado"=>0,
+						"ruta"=>"tesoreria/ingresos/otros-recaudos/buscar",
+					],
 				]
 			],
 			[
@@ -694,14 +699,14 @@
 				"estado"=>1,
 				"opciones"=>[
 					[
-						"nombre"=>"Obligaciones",
+						"nombre"=>"Obligaciones CCPET",
 						"comando"=>"TPA",
 						"orden"=>1,
 						"estado"=>1,
 						"ruta"=>"teso-egreso-ccpet",
 					],
 					[
-						"nombre"=>"Egreso",
+						"nombre"=>"Egreso CCPET",
 						"comando"=>"TPB",
 						"orden"=>2,
 						"estado"=>1,
@@ -743,7 +748,7 @@
 						"ruta"=>"teso-creaLegalizacionComision",
 					],
 					[
-						"nombre"=>"Devolución decomision",
+						"nombre"=>"Devolución de comisión",
 						"comando"=>"TPH",
 						"orden"=>8,
 						"estado"=>1,
@@ -770,6 +775,41 @@
 						"orden"=>8,
 						"estado"=>0,
 						"ruta"=>"teso-devolucion-comision-crear",
+					],
+					[
+						"nombre"=>"Devolución decomision",
+						"comando"=>"TPH",
+						"orden"=>8,
+						"estado"=>0,
+						"ruta"=>"teso-devolucion-comision-crear",
+					],
+					[
+						"nombre"=>"Obligaciones",
+						"comando"=>"TPA",
+						"orden"=>1,
+						"estado"=>0,
+						"ruta"=>"teso-egreso-ccpet",
+					],
+					[
+						"nombre"=>"Cuenta por pagar CCPET",
+						"comando"=>"TPA",
+						"orden"=>1,
+						"estado"=>0,
+						"ruta"=>"teso-egreso-ccpet",
+					],
+					[
+						"nombre"=>"Egreso",
+						"comando"=>"TPB",
+						"orden"=>2,
+						"estado"=>0,
+						"ruta"=>"teso-girarcheques-ccpet",
+					],
+					[
+						"nombre"=>"Egreso",
+						"comando"=>"TPB",
+						"orden"=>2,
+						"estado"=>0,
+						"ruta"=>"teso-girarcheques-ccpet",
 					],
 				]
 			],
