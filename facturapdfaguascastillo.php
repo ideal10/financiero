@@ -275,7 +275,7 @@
 				$zyx++;
 			}
 
-			if($datosOtrosCobrosAlc[$numfac]["deuda_anterior"] > 0){
+			if($datosOtrosCobrosAlc[$numfac]["deuda_anterior"] != 0){
 				$concepto_otros[$zyx] = "SALDO ALCANTARILLADO: ";
 				$valor_otros[$zyx] = $datosOtrosCobrosAlc[$numfac]["deuda_anterior"];
 				$saldosOtrosPagos += $datosOtrosCobrosAlc[$numfac]["deuda_anterior"];
