@@ -91,8 +91,54 @@
             die();
         }
 
-        public function setDatos(){
-            
+        public function calcular(){
+            if(checkPermiso("r","tesoreria/pagos/nomina/menu")){
+                $data = json_decode(file_get_contents("php://input"),true);
+                if(!empty($data)){
+                    $retenciones = $data['retenciones'];
+                    $vigencia = $data['vigencia'];
+                    $mes = $data['mes'];
+
+                    $parametros = $this->model->selectParametros();
+                    $retencionNomina = HelperNomina::getParametrosNomina()['retencion'];
+                    $arrInfo = [];
+
+                    foreach ($retenciones as $d) {
+                        $filtros = [
+                            "mes"=>$mes,
+                            "vigencia"=>$vigencia,
+                            "data"=>$d,
+                            "parametros"=>$parametros
+                        ];
+
+                        if($d['sigla']=="R"){
+                            if($d['id']== $retencionNomina){
+                                $filtros['retencion'] = $retencionNomina;
+                                $d['detalle'][] = $this->model->selectRetencion($filtros);
+                            }
+
+                            
+                            $arrPagoTerceros = $this->model->selectPagoTerceros($filtros);
+                            foreach ($arrPagoTerceros as $k) {
+                                $d['detalle'][] = $k;
+                            }
+
+                            
+
+                            $arrOrden = $this->model->selectOrdenPago($filtros);
+                            foreach ($arrOrden as $k) {
+                                $d['detalle'][] = $k;
+                            }
+                        }
+
+                        if(!empty($d['detalle'])){
+                            $arrInfo[] = $d;
+                        }
+                    }
+
+                    dep($arrInfo);exit;
+                }
+            }
             die();
         }
 

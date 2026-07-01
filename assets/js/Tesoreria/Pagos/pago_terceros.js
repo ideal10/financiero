@@ -143,11 +143,47 @@ const app = {
                     );
                 }
             }
+
+            this.calcular();
         },
 
         delItem:function(codigo){
             let index = this.objForm.retenciones.findIndex(e=>e.codigo == codigo);
             this.objForm.retenciones.splice(index,1);
+            this.calcular();
+        },
+
+        calcular: async function(){
+            //this.isLoading = true;
+            const response = await fetch(base_url+"/Tesoreria/Pagos/PagoTerceros/PagoTerceros/calcular",{method:"POST",body:JSON.stringify(this.objForm)});
+            const objData = await response.json();
+            //this.isLoading = false;
+
+            /* const vueContext = this;
+            if(vueContext.arrRetenciones.length > 0){
+                const formData = new FormData();
+                formData.append("action","calcular");
+                formData.append("fecha_inicial",this.txtFechaInicial);
+                formData.append("fecha_final",this.txtFechaFinal);
+                formData.append("destino",this.selectDestino);
+                formData.append("data",JSON.stringify(this.arrRetenciones));
+                this.isLoading = true;
+                const response = await fetch(URL,{method:"POST",body:formData});
+                const objData = await response.json();
+                this.isLoading = false;
+                this.arrInfo = objData.data;
+                this.$refs.tableData.innerHTML = objData.html;
+                this.$refs.tableDataBanco.innerHTML = objData.html_bancos;
+                this.txtTotal = this.arrInfo.total_valor;
+                this.txtTotalLetras = this.arrInfo.total_valor_letras;
+                this.txtCuentas = this.arrInfo.total_cuentas;
+            }else{
+                this.$refs.tableData.innerHTML = "";
+                this.$refs.tableDataBanco.innerHTML = "";
+                this.txtTotal = 0;
+                this.txtTotalLetras = "";
+                this.txtCuentas = 0;
+            } */
         },
     },
     computed:{
