@@ -116,17 +116,31 @@
                                 $filtros['retencion'] = $retencionNomina;
                                 $d['detalle'][] = $this->model->selectRetencion($filtros);
                             }
-
                             
                             $arrPagoTerceros = $this->model->selectPagoTerceros($filtros);
+                            $arrOrden = $this->model->selectOrdenPago($filtros);
+
                             foreach ($arrPagoTerceros as $k) {
                                 $d['detalle'][] = $k;
                             }
 
-                            
-
-                            $arrOrden = $this->model->selectOrdenPago($filtros);
                             foreach ($arrOrden as $k) {
+                                $d['detalle'][] = $k;
+                            }
+                        }else if($data['sigla']=="I"){
+                            $arrRecaudo = $this->model->selectRecaudos($filtros);
+                            $arrRecaudoPropio = $this->model->selectRecaudosPropios($filtros);
+                            $arrRecaudoTransferencia = $this->model->selectRecaudosTransferencias($filtros);
+
+                            foreach ($arrRecaudo as $k) {
+                                $d['detalle'][] = $k;
+                            }
+
+                            foreach ($arrRecaudoPropio as $k) {
+                                $d['detalle'][] = $k;
+                            }
+
+                            foreach ($arrRecaudoTransferencia as $k) {
                                 $d['detalle'][] = $k;
                             }
                         }

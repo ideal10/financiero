@@ -180,6 +180,171 @@
             return $arrData;
         }
 
+        public function selectRecaudosTransferencias($data){
+            $d = $data['data'];
+            $mes = $data['mes'];
+            $vigencia = $data['vigencia'];
+            $arrData = [];
+
+            $sql="SELECT DISTINCT td.ingreso,
+            sum(td.valor) as valor,
+            tr.banco as tercero_banco,
+            tr.ncuentaban as cuenta_banco,
+            tr.valortotal,
+            tr.id_recaudo,
+            tr.tercero
+            FROM tesorecaudotransferencia_det td
+            INNER JOIN tesorecaudotransferencia tr ON td.id_recaudo=tr.id_recaudo
+            WHERE tr.estado='S' 
+            AND MONTH(tr.fecha) = '$mes' AND YEAR(tr.fecha) = '$vigencia'
+            AND td.ingreso='$d[id]' GROUP BY td.ingreso";
+
+            $request = $this->select_all($sql);
+            
+            
+            foreach ($request as $req) {
+                $element = [];
+                $arrRecaudo = $request[$i];
+                $sql_ingreso="SELECT * FROM  tesoingresos_det WHERE codigo='$req[ingreso]'
+                AND vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '$req[ingreso]')";
+
+                $ingresos = $this->select_all($sql);
+
+                foreach ($ingresos as $ingr) {
+                    $sql = "SELECT * FROM conceptoscontables_det WHERE codigo='$ingr[concepto]'
+                    AND modulo='4' AND tipo='C' AND cuenta LIKE '2%' 
+                    ORDER BY fechainicial DESC";
+
+                    $arrConcepto = $this->select($sql);
+
+                    if(!empty($arrConcepto['cuenta'])){
+                        $porcentaje = $ingr['porcentaje'];
+                        $d['valor'] = $req['valor']*($porcentaje/100);
+                        $d['cuenta'] = $arrConcepto['cuenta'];
+                        $d['cc'] = $arrConcepto['cc'];
+                        array_push($arrData,$d);
+                    }
+                }
+            }
+
+            return $arrData;
+        }
+
+        public function selectRecaudosPropios($data){
+            $d = $data['data'];
+            $mes = $data['mes'];
+            $vigencia = $data['vigencia'];
+            $arrData = [];
+
+            $sql="SELECT DISTINCT td.ingreso,
+            sum(td.valor) as valor,
+            trc.cuentabanco,
+            trc.cuentacaja,
+            trc.id_recibos,
+            tr.tercero,
+            tc.ncuentaban as cuenta_banco,
+            tc.tercero as tercero_banco
+            FROM tesosinreciboscaja_det td
+            INNER JOIN tesosinreciboscaja trc ON td.id_recibos=trc.id_recibos
+            LEFT JOIN tesosinrecaudos tr ON trc.id_recaudo=tr.id_recaudo
+            LEFT JOIN tesobancosctas as tc ON tc.cuenta = trc.cuentabanco
+            WHERE trc.estado='S' AND 
+            AND MONTH(trc.fecha) = '$mes' AND YEAR(trc.fecha) = '$vigencia'
+            AND td.ingreso='$d[codigo]' 
+            GROUP BY trc.id_recibos";
+
+            $request = $this->select_all($sql);
+            
+            foreach ($request as $req) {
+                $sql="SELECT * FROM  tesoingresos_det 
+                WHERE codigo='$req[ingreso]'
+                AND vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '$req[ingreso]')";
+
+                $ingresos = $this->select_all($sql);
+                foreach ($ingresos as $ingr) {
+                    $sql = "SELECT * FROM conceptoscontables_det 
+                    WHERE codigo='$ingr[concepto]'
+                    AND modulo='4' 
+                    AND tipo='C' 
+                    AND (cuenta LIKE '4%' OR cuenta LIKE '2%'
+                    OR cuenta LIKE '4%' OR cuenta LIKE '3%' OR cuenta LIKE '1%')
+                    ORDER BY fechainicial DESC";
+
+                    $arrConcepto = $this->select($sql);
+                    if(!empty($arrConcepto)){
+                        $porcentaje = $ingr['porcentaje'];
+                        $d['valor'] = $req['valor']*($porcentaje/100);
+                        $d['cuenta'] = $arrConcepto['cuenta'];
+                        $d['cc'] = $arrConcepto['cc'];
+
+                        array_push($arrData,$d);
+                        break;
+                    }
+                }
+            }
+
+            return $arrData;
+        }
+
+        public function selectRecaudos($data){
+            $d = $data['data'];
+            $mes = $data['mes'];
+            $vigencia = $data['vigencia'];
+            $arrData = [];
+
+            $sql="SELECT trd.ingreso,
+            trd.valor,
+            trc.cuentabanco,
+            trc.cuentacaja,
+            trc.id_recibos,
+            tr.id_recaudo,
+            tr.tercero,
+            tc.ncuentaban as cuenta_banco,
+            tc.tercero as tercero_banco
+            FROM tesorecaudos tr
+            INNER JOIN tesorecaudos_det trd ON tr.id_recaudo=trd.id_recaudo
+            LEFT JOIN tesoreciboscaja trc ON tr.id_recaudo=trc.id_recaudo
+            LEFT JOIN tesobancosctas as tc ON tc.cuenta = trc.cuentabanco
+            WHERE tr.estado='P' AND MONTH(tr.fecha) = '$mes' AND YEAR(tr.fecha) = '$vigencia'
+            AND trd.ingreso='$d[codigo]' AND trc.tipo=3";
+
+            $request = $this->select_all($sql);
+            foreach ($request as $req) {
+                $element = [];
+                $arrRecaudo = $request[$i];
+                $sql="SELECT * FROM  tesoingresos_det 
+                WHERE codigo='$req[ingreso]'
+                AND vigencia =
+                (
+                    SELECT MAX(vigencia) 
+                    FROM tesoingresos_det
+                    WHERE codigo = '$req[ingreso]'
+                )";
+
+                $ingresos = $this->select_all($sql);
+                foreach ($ingresos as $ingr) {
+                    $sql = "SELECT * FROM conceptoscontables_det 
+                    WHERE codigo='$ingr[concepto]'
+                    AND modulo='4' 
+                    AND tipo='C' 
+                    AND cuenta LIKE '2%' 
+                    ORDER BY fechainicial DESC";
+                    
+                    $arrConcepto = $this->select($sql);
+                    if(!empty($arrConcepto['cuenta'])){
+                        $porcentaje = $ingr['porcentaje'];
+                        $d['valor'] = $req['valor']*($porcentaje/100);
+                        $d['cuenta'] = $arrConcepto['cuenta'];
+                        $d['cc'] = $arrConcepto['cc'];
+                        
+                        array_push($arrData,$d);
+                    }
+                }
+            }
+
+            return $arrData;
+        }
+
         public function selectParametros(){
             $sql="SELECT conta_pago FROM tesoparametros";
             $request = $this->select($sql)['conta_pago'];

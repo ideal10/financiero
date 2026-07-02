@@ -11,6 +11,8 @@ const app = {
 
     data() {
         return {
+            currentController: null,
+
             isLoading:false,
             isModalTercero:false,
             isModalCuentasBancarias:false,
@@ -154,10 +156,17 @@ const app = {
         },
 
         calcular: async function(){
-            //this.isLoading = true;
-            const response = await fetch(base_url+"/Tesoreria/Pagos/PagoTerceros/PagoTerceros/calcular",{method:"POST",body:JSON.stringify(this.objForm)});
+            if (this.currentController) {
+                this.currentController.abort();
+            }
+
+            this.currentController = new AbortController();
+            const { signal } = this.currentController;
+            
+            this.isLoading = true;
+            const response = await fetch(base_url+"/Tesoreria/Pagos/PagoTerceros/PagoTerceros/calcular",{method:"POST",body:JSON.stringify(this.objForm),signal});
             const objData = await response.json();
-            //this.isLoading = false;
+            this.isLoading = false;
 
             /* const vueContext = this;
             if(vueContext.arrRetenciones.length > 0){
