@@ -141,10 +141,10 @@
         ->setCellValue("B$row", 'Total ingresos')
         ->setCellValue("C$row", '')
         ->setCellValue("D$row", $arrData['resumen']['inicial'])
-        ->setCellValue("E$row", $arrData['resumen']['total_adicion'])
-        ->setCellValue("F$row", $arrData['resumen']['total_reduccion'])
+        ->setCellValue("E$row", $arrData['resumen']['adicion'])
+        ->setCellValue("F$row", $arrData['resumen']['reduccion'])
         ->setCellValue("G$row", $arrData['resumen']['definitivo'])
-        ->setCellValue("H$row", $arrData['resumen']['total_recaudo'])
+        ->setCellValue("H$row", $arrData['resumen']['recaudo'])
         ->setCellValue("I$row", $arrData['resumen']['saldo'])
         ->setCellValue("J$row", $arrData['resumen']['porcentaje_ejecucion']);
         $objPHPExcel->getActiveSheet()->getStyle("A$row:J$row")->applyFromArray($borders);
@@ -168,10 +168,10 @@
             ->setCellValue("B$row", 'Total ingresos')
             ->setCellValue("C$row", '')
             ->setCellValue("D$row", $seccion['resumen']['inicial'])
-            ->setCellValue("E$row", $seccion['resumen']['total_adicion'])
-            ->setCellValue("F$row", $seccion['resumen']['total_reduccion'])
+            ->setCellValue("E$row", $seccion['resumen']['adicion'])
+            ->setCellValue("F$row", $seccion['resumen']['reduccion'])
             ->setCellValue("G$row", $seccion['resumen']['definitivo'])
-            ->setCellValue("H$row", $seccion['resumen']['total_recaudo'])
+            ->setCellValue("H$row", $seccion['resumen']['recaudo'])
             ->setCellValue("I$row", $seccion['resumen']['saldo'])
             ->setCellValue("J$row", $seccion['resumen']['porcentaje_ejecucion']);
             $objPHPExcel->getActiveSheet()->getStyle("A$row:J$row")->applyFromArray($borders);
@@ -194,10 +194,10 @@
                 ->setCellValue("B$row", 'Total ingresos')
                 ->setCellValue("C$row", '')
                 ->setCellValue("D$row", $dependencia['resumen']['inicial'])
-                ->setCellValue("E$row", $dependencia['resumen']['total_adicion'])
-                ->setCellValue("F$row", $dependencia['resumen']['total_reduccion'])
+                ->setCellValue("E$row", $dependencia['resumen']['adicion'])
+                ->setCellValue("F$row", $dependencia['resumen']['reduccion'])
                 ->setCellValue("G$row", $dependencia['resumen']['definitivo'])
-                ->setCellValue("H$row", $dependencia['resumen']['total_recaudo'])
+                ->setCellValue("H$row", $dependencia['resumen']['recaudo'])
                 ->setCellValue("I$row", $dependencia['resumen']['saldo'])
                 ->setCellValue("J$row", $dependencia['resumen']['porcentaje_ejecucion']);
 
@@ -224,10 +224,10 @@
                     ->setCellValue("B$row", $nombre)
                     ->setCellValue("C$row", $fuente)
                     ->setCellValue("D$row", $det['inicial'])
-                    ->setCellValue("E$row", $det['total_adicion'])
-                    ->setCellValue("F$row", $det['total_reduccion'])
+                    ->setCellValue("E$row", $det['adicion'])
+                    ->setCellValue("F$row", $det['reduccion'])
                     ->setCellValue("G$row", $det['definitivo'])
-                    ->setCellValue("H$row", $det['total_recaudo'])
+                    ->setCellValue("H$row", $det['recaudo'])
                     ->setCellValue("I$row", $det['saldo'])
                     ->setCellValue("J$row", $det['porcentaje_ejecucion']);
 
