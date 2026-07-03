@@ -173,7 +173,8 @@
                 ptto.indicador,
                 bpin.codigo AS bpin,
                 ptto.cc_id as centro,
-                ptto.seccion_id as seccion
+                ptto.seccion_id as seccion,
+                ptto.meta
                 FROM hum_contratos_ptto ptto
                 LEFT JOIN ccpproyectospresupuesto AS bpin ON ptto.id_bpin = bpin.id
                 WHERE contrato_id = {$contrato['codigo']}
