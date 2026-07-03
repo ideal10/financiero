@@ -27,7 +27,7 @@
             </tr>
         </thead>
         <tbody>
-            <tr class="text-center" v-for="(item,index) in listadoGeneral" :key="index">
+            <tr class="text-center" v-for="(item,index) in listadoGeneral" :key="index" @dblclick="redireccionVer(item.id)">
                 <td>{{ item.codigo }}</td>
                 <td class="text-left">{{ item.nombre }}</td>
                 <td class="text-right">{{formatNumber(item.valor_total)}}</td>    

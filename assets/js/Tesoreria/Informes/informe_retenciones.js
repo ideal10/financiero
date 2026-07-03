@@ -48,8 +48,13 @@ const app = ({
         this.fechaFinal = `${anio}-${mes}-${dia}`;
         this.fechaInicial = `${anio}-01-01`;
 
-        if (intPageVal == 5) {
+        if (intPageVal == 2) {
             this.getRetenciones();
+            
+            const retencionId = this.$refs.intConsecutivo.value;
+            if (retencionId != "") {
+                this.getRetencionById(retencionId);
+            }
         } 
     },
     methods: {
@@ -117,6 +122,23 @@ const app = ({
                 this.isLoading = false;
                 console.error("Error cargando informe detallada:", error);
                 Swal.fire("info", "Error al cargar informe detallada", "info");
+            } finally {
+                this.isLoading = false;
+            }
+        },
+
+        async getRetencionById(retencionId) {
+            try {
+                this.isLoading = true;
+                const response = await axios.post(base_url + "/Tesoreria/Informes/InformeRetenciones/getRetencionById", {
+                    retencion_id: retencionId
+                });
+                const objData = await response.data;
+                this.retencion = objData;
+                this.getDataDetallada();
+            } catch (error) {
+                this.isLoading = false;
+                console.error("Error cargando retencion:", error);
             } finally {
                 this.isLoading = false;
             }
@@ -194,7 +216,7 @@ const app = ({
         },
 
         redireccionVer(id) {
-            window.location.href = base_url + '' + id;
+            window.open(base_url + '/tesoreria/informes/retenciones/detallado/' + id);
         },
 
         getBotones: function () {

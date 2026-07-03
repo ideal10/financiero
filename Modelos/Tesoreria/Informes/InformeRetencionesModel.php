@@ -47,6 +47,7 @@ class InformeRetencionesModel extends Mysql
             $valorTotal = $rowRetencionesTotal['valor_total'] ?? 0;
 
             $arrData[] = [
+                "id" => $item['id'],
                 "codigo" => $item['codigo'],
                 "nombre" => $item['nombre'],
                 "valor_total" => $valorTotal
@@ -78,5 +79,23 @@ class InformeRetencionesModel extends Mysql
         $rowRetenciones = $this->select_all($sqlRetenciones);
 
         return $rowRetenciones;
+    }
+
+    public function getRetencionById(int $retencionId)
+    {
+        $sqlRetencion = "
+            SELECT
+                id,
+                codigo,
+                nombre
+            FROM
+                tesoretenciones
+            WHERE
+                id = $retencionId
+                AND estado = 'S'
+        ";
+        $rowRetencion = $this->select($sqlRetencion);
+
+        return $rowRetencion;
     }
 }

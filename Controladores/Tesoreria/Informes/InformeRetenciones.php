@@ -78,7 +78,7 @@ class InformeRetenciones extends Controllers
         }
     }
 
-    public function detallado()
+    public function detallado(string $params)
     {
         if (checkPermiso("r", "tesoreria/informes/retenciones/menu")) {
             $data['botones'] = [
@@ -89,9 +89,10 @@ class InformeRetenciones extends Controllers
             ];
             $data['titulo_pagina'] = 'Detallado';
             $data['nombre_tipo_pagina'] = 'Informe';
-            $data['tipo_pagina'] = 5;
+            $data['tipo_pagina'] = 2;
             $data['modulo'] = 'teso';
             $data['vue'] = true;
+            $data['consecutivo'] = $params;
             $data['js'] = '/Tesoreria/Informes/informe_retenciones.js';
             $this->view->getView($this, "Tesoreria/Informes/InformeRetenciones/detallado", $data, true);
         } else {
@@ -142,6 +143,13 @@ class InformeRetenciones extends Controllers
         $retencionId = (int) $this->request['retencion']['id'];
 
         $request = $this->model->getRetencionesDetallado($fechaInicial, $fechaFinal, $retencionId);
+        echo json_encode($request, JSON_UNESCAPED_UNICODE);
+    }
+
+    public function getRetencionById()
+    {
+        $retencionId = $this->request['retencion_id'];
+        $request = $this->model->getRetencionById($retencionId);
         echo json_encode($request, JSON_UNESCAPED_UNICODE);
     }
 }
