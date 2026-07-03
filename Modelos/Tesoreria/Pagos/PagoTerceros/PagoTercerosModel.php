@@ -66,7 +66,8 @@
             tr.valor,
             tp.tercero,
             tc.ncuentaban as cuenta_banco,
-            tc.tercero as tercero_banco
+            tc.tercero as tercero_banco,
+            tp.cc
             FROM tesopagotercerosvigant_retenciones AS tr
             LEFT JOIN tesopagotercerosvigant AS tp ON tp.id_pago=tr.id_egreso
             LEFT JOIN tesobancosctas as tc ON tc.cuenta = tp.banco
@@ -87,17 +88,27 @@
                         continue;
                     }
 
-                    $porcentaje = $ret['porcentaje'];
-                    $valor = $ret['valor'];
+                    $sql = "SELECT * FROM conceptoscontables_det 
+                    WHERE codigo='$ret[codigo]'
+                    AND modulo='$ret[modulo]' 
+                    AND tipo='$d[tipo]' 
+                    AND cc LIKE '$d[cc]' 
+                    ORDER BY fechainicial DESC";
 
-                    if($d['tipo'] == "C"){
-                        if($porcentaje <= 100){
-                            $valor = $req['valor']*($porcentaje/100);
+                    $arrConcepto = $this->select($sql);
+                    if(!empty($arrConcepto['cuenta'])){
+                        $porcentaje = $ret['porcentaje'];
+                        $valor = $ret['valor'];
+
+                        if($d['tipo'] == "C"){
+                            if($porcentaje <= 100){
+                                $valor = $req['valor']*($porcentaje/100);
+                            }
                         }
-                    }
 
-                    $d['valor'] = $valor;
-                    array_push($arrData,$d);
+                        $d['valor'] = $valor;
+                        array_push($arrData,$d);
+                    }
                 }
             }
 
@@ -137,17 +148,19 @@
                 tp.base,
                 tp.iva,
                 te.tercero,
-                tc.tercero as tercero_banco
+                tp.id_orden
                 FROM tesoordenpago AS tp
                 INNER JOIN tesoordenpago_retenciones as tr ON tp.id_orden=tr.id_orden
                 LEFT JOIN tesoegresos as te ON tp.id_orden = te.id_orden
-                LEFT JOIN tesobancosctas as tc ON tc.ncuentaban = te.cuentabanco
                 WHERE tp.estado!='N' AND MONTH(te.fecha) =  '$mes' AND YEAR(te.fecha) = '$vigencia'
                 AND tr.id_retencion='$d[id]' AND te.estado='S' AND te.tipo_mov='201' AND tp.tipo_mov='201' ORDER BY te.id_egreso";
             }
 
             $request = $this->select_all($sql);
             foreach ($request as $req) {
+                $sql = "SELECT valor, cc FROM tesoordenpago_det WHERE id_orden='$req[id_orden]'";
+                $orden = $this->select($sql);
+                
                 if($parametros == 1){
                     $condicion = $d['tipo'] == "C" ? "AND destino='$d[destino]' AND conceptoingreso!= '-1'" : "";
                     $sql="SELECT * FROM tesoretenciones_det WHERE codigo='$req[id_retencion]' $condicion ORDER BY porcentaje DESC";
@@ -161,6 +174,28 @@
                 foreach ($retenciones as $ret) {
                     if($parametros !=1 && $ret['tipo'] == 'C' && $ret['destino'] != $d['destino']){
                         continue;
+                    }
+
+                    $sql = "SELECT * FROM conceptoscontables_det 
+                    WHERE codigo='$ret[codigo]'
+                    AND modulo='$ret[modulo]' 
+                    AND tipo='$d[tipo]' 
+                    AND cc LIKE '$d[cc]' 
+                    ORDER BY fechainicial DESC";
+
+                    $arrConcepto = $this->select($sql);
+                    if(!empty($arrConcepto['cuenta'])){
+                        $porcentaje = $ret['porcentaje'];
+                        $valor = $ret['valor'];
+
+                        if($d['tipo'] == "C"){
+                            if($porcentaje <= 100){
+                                $valor = $req['valor']*($porcentaje/100);
+                            }
+                        }
+
+                        $d['valor'] = $valor;
+                        array_push($arrData,$d);
                     }
 
                     $porcentaje = $ret['porcentaje'];
