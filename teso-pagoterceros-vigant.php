@@ -1,214 +1,238 @@
 <?php
-require "comun.inc";
-require "funciones.inc";
-require "conversor.php";
-require "funcionesSP.inc.php";
-session_start();
-$linkbd = conectar_v7();
-$linkbd->set_charset("utf8");
-titlepag();
-cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
-if (!checkPermisoLegacy("w", "teso-pagoterceros-vigant")) {
-	header("location: index2");
-	die();
-}
+	require "comun.inc";
+	require "funciones.inc";
+	require "conversor.php";
+	require "funcionesSP.inc.php";
+	session_start();
+	$linkbd = conectar_v7();
+	$linkbd->set_charset("utf8");
+	titlepag();
+	cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
+	if (!checkPermisoLegacy("w", "teso-pagoterceros-vigant")) {
+		header("location: index2");
+		die();
+	}
 ?>
 <html lang="es">
 
-<head>
-	<meta charset="UTF-8">
-	<meta http-equiv="X-UA-Compatible" content="IE=edge">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>:: IDEAL 10 - Tesorer&iacute;a</title>
+	<head>
+		<meta charset="UTF-8">
+		<meta http-equiv="X-UA-Compatible" content="IE=edge">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<title>:: IDEAL 10 - Tesorer&iacute;a</title>
 
-	<script>
-		function generar() {
-			document.form2.oculto.value = '1';
-			document.form2.submit();
-		}
-
-		function validar() {
-			document.form2.submit();
-		}
-
-		function buscarp(e) {
-			if (document.form2.rp.value != "") {
-				document.form2.brp.value = '1';
+		<script>
+			function generar() {
+				document.form2.oculto.value = '1';
 				document.form2.submit();
 			}
-		}
 
-		function agregardetalle() {
-			if (document.form2.numero.value != "" && document.form2.valor.value > 0 && document.form2.banco.value != "") {
-				document.form2.agregadet.value = 1;
+			function validar() {
 				document.form2.submit();
-			} else {
-				alert("Falta informacion para poder Agregar");
 			}
-		}
 
-		function agregardetalled() {
-			if (document.form2.retencion.value != "" && document.form2.valor.value != "" && document.form2.cc.value != "") {
-				document.form2.agregadetdes.value = 1;
-				document.form2.submit();
-			} else {
-				despliegamodalm('visible', '2', 'Falta informacion para poder Agregar');
-				//alert("Falta informacion para poder Agregar");
-			}
-		}
-
-		function agregardetalleRetencion() {
-			if (document.form2.retencionDesc.value != "" && document.form2.vporcentaje.value != "") {
-				document.form2.agregadetdesRet.value = 1;
-				document.form2.calculaRetencion.value = 1;
-				document.form2.submit();
-			} else {
-				alert("Falta informacion para poder Agregar");
-			}
-		}
-
-		function eliminar(variable) {
-			document.form2.elimina.value = variable;
-			//eli=document.getElementById(elimina);
-			vvend = document.getElementById('elimina');
-			//eli.value=elimina;
-			vvend.value = variable;
-			document.form2.submit();
-		}
-
-		function eliminarRetencion(variable) {
-			document.form2.eliminaRetencion.value = variable;
-			//eli=document.getElementById(elimina);
-			vvend = document.getElementById('eliminaRetencion');
-			//eli.value=elimina;
-			vvend.value = variable;
-			document.form2.submit();
-		}
-
-		function guardar() {
-			var tipo_pago = document.form2.tipop.value;
-			if (tipo_pago == 'transferencia') {
-				if (document.form2.fecha.value != '' && document.form2.cc.value != '' && document.form2.tipop.value != '' && document.form2.tercero.value != '' && document.form2.nbanco.value != '' && document.form2.ntransfe.value != '') {
-
-					despliegamodalm('visible', '4', 'Esta Seguro de Guardar', '2');
-				} else {
-
-					despliegamodalm('visible', '2', 'Faltan datos para completar el registro');
-				}
-			} else {
-				if (document.form2.fecha.value != '' && document.form2.cc.value != '' && document.form2.tipop.value != '' && document.form2.tercero.value != '' && document.form2.nbanco.value != '') {
-
-					despliegamodalm('visible', '4', 'Esta Seguro de Guardar', '2');
-				} else {
-
-					despliegamodalm('visible', '2', 'Faltan datos para completar el registro');
+			function buscarp(e) {
+				if (document.form2.rp.value != "") {
+					document.form2.brp.value = '1';
+					document.form2.submit();
 				}
 			}
-		}
 
-		function calcularpago() {
-			valorp = document.form2.valor.value;
-			descuentos = document.form2.totaldes.value;
-			valorc = valorp - descuentos;
-			document.form2.valorcheque.value = valorc;
-			document.form2.valoregreso.value = valorp;
-			document.form2.valorretencion.value = descuentos;
-		}
+			function agregardetalle() {
+				if (document.form2.numero.value != "" && document.form2.valor.value > 0 && document.form2.banco.value != "") {
+					document.form2.agregadet.value = 1;
+					document.form2.submit();
+				} else {
+					alert("Falta informacion para poder Agregar");
+				}
+			}
 
-		function eliminard(variable) {
-			if (confirm("Esta Seguro de Eliminar")) {
-				document.form2.eliminad.value = variable;
-				vvend = document.getElementById('eliminad');
+			function agregardetalled() {
+				if (document.form2.retencion.value != "" && document.form2.valor.value != "" && document.form2.cc.value != "") {
+					document.form2.agregadetdes.value = 1;
+					document.form2.submit();
+				} else {
+					despliegamodalm('visible', '2', 'Falta informacion para poder Agregar');
+					//alert("Falta informacion para poder Agregar");
+				}
+			}
+
+			function agregardetalleRetencion() {
+				if (document.form2.retencionDesc.value != "" && document.form2.vporcentaje.value != "") {
+					document.form2.agregadetdesRet.value = 1;
+					document.form2.calculaRetencion.value = 1;
+					document.form2.submit();
+				} else {
+					alert("Falta informacion para poder Agregar");
+				}
+			}
+
+			function eliminar(variable) {
+				document.form2.elimina.value = variable;
+				//eli=document.getElementById(elimina);
+				vvend = document.getElementById('elimina');
+				//eli.value=elimina;
 				vvend.value = variable;
 				document.form2.submit();
 			}
-		}
 
-		function pdf() {
-			document.form2.action = "pdfpagotercerosvigant.php";
-			document.form2.target = "_BLANK";
-			document.form2.submit();
-			document.form2.action = "";
-			document.form2.target = "";
-		}
+			function eliminarRetencion(variable) {
+				document.form2.eliminaRetencion.value = variable;
+				//eli=document.getElementById(elimina);
+				vvend = document.getElementById('eliminaRetencion');
+				//eli.value=elimina;
+				vvend.value = variable;
+				document.form2.submit();
+			}
 
-		function despliegamodal2(_valor, scr) {
-			if (scr == "1") {
-				var url = "cuentasbancarias-ventana02.php?tipoc=D&obj01=banco&obj02=nbanco&obj03=&obj04=cb&obj05=ter";
+			function getValorSeguro(nombreCampo) {
+				var campo = document.form2[nombreCampo];
+				return (campo && campo.value !== undefined) ? campo.value : '';
 			}
-			if (scr == "2") {
-				var url = "cuentasbancarias-ventana02.php?tipoc=C&obj01=banco&obj02=nbanco&obj03=&obj04=cb&obj05=ter";
-			}
-			if (scr == "3") {
-				var url = "tercerosgral-ventana01.php?objeto=tercero&nobjeto=ntercero&nfoco=cc";
-			}
-			document.getElementById("bgventanamodal2").style.visibility = _valor;
-			if (_valor == "hidden") {
-				document.getElementById('ventana2').src = "";
-			} else {
-				document.getElementById('ventana2').src = url;
-			}
-		}
 
-		function despliegamodalm(_valor, _tip, mensa, pregunta) {
-			document.getElementById("bgventanamodalm").style.visibility = _valor;
-			if (_valor == "hidden") {
-				document.getElementById('ventanam').src = "";
-				switch (document.getElementById('valfocus').value) {
-					case "1":
-						document.getElementById('valfocus').value = '';
-						document.getElementById('tercero').focus();
-						document.getElementById('tercero').select();
-						break;
-					case "2":
-						document.getElementById('valfocus').value = '';
-						document.getElementById('banco').value = '';
-						document.getElementById('banco').focus();
-						document.getElementById('banco').select();
-				}
-			} else {
-				switch (_tip) {
-					case "1":
-						document.getElementById('ventanam').src = "ventana-mensaje1.php?titulos=" + mensa;
-						break;
-					case "2":
-						document.getElementById('ventanam').src = "ventana-mensaje3.php?titulos=" + mensa;
-						break;
-					case "3":
-						document.getElementById('ventanam').src = "ventana-mensaje2.php?titulos=" + mensa;
-						break;
-					case "4":
-						document.getElementById('ventanam').src = "ventana-consulta1.php?titulos=" + mensa + "&idresp=" + pregunta;
-						break;
+			function guardar() {
+				var tipo_pago = document.form2.tipop.value;
+
+				var fecha = getValorSeguro('fecha');
+				var cc = getValorSeguro('cc');
+				var tipop = getValorSeguro('tipop');
+				var tercero = getValorSeguro('tercero');
+				var nbanco = getValorSeguro('nbanco');
+				var ntransfe = getValorSeguro('ntransfe');
+				var modoPago = getValorSeguro('modoPago');
+
+				var tipopValido = (modoPago === 'SSF') ? true : (tipop != '');
+				var nbancoValido = (modoPago === 'SSF') ? true : (nbanco != '');
+				var ntransfeValido = (modoPago === 'SSF') ? true : (ntransfe != '');
+				if (tipo_pago == 'transferencia') {
+					if (fecha != '' && cc != '' && tipopValido && tercero != '' && nbancoValido && ntransfeValido){
+
+						despliegamodalm('visible', '4', 'Esta Seguro de Guardar', '2');
+					} else {
+
+						despliegamodalm('visible', '2', 'Faltan datos para completar el registro');
+					}
+				} else {
+					if (fecha != '' && cc != '' && tipopValido && tercero != '' && nbancoValido){
+
+						despliegamodalm('visible', '4', 'Esta Seguro de Guardar', '2');
+					} else {
+
+						despliegamodalm('visible', '2', 'Faltan datos para completar el registro');
+					}
 				}
 			}
-		}
 
-		function funcionmensaje() {
-			var numdocar = document.getElementById('idcomp').value;
-			document.location.href = "teso-pagoterceros-editar.php?idpago=" + numdocar;
-		}
-
-		function respuestaconsulta(pregunta) {
-			switch (pregunta) {
-				case "1":
-					document.form2.oculto.value = '3';
-					document.form2.submit();
-					break;
-				case "2":
-					document.form2.oculto.value = '2';
-					document.form2.submit();
-					break;
+			function calcularpago() {
+				valorp = document.form2.valor.value;
+				descuentos = document.form2.totaldes.value;
+				valorc = valorp - descuentos;
+				document.form2.valorcheque.value = valorc;
+				document.form2.valoregreso.value = valorp;
+				document.form2.valorretencion.value = descuentos;
 			}
-		}
-	</script>
-	<script src="css/calendario.js"></script>
-	<script src="css/programas.js"></script>
-	<link href="css/css2.css" rel="stylesheet" type="text/css" />
-	<link href="css/css3.css" rel="stylesheet" type="text/css" />
-	<link href="css/tabs.css" rel="stylesheet" type="text/css" />
-	<link rel="stylesheet" href="bootstrap/fontawesome.5.11.2/css/all.css">
-</head>
+
+			function eliminard(variable) {
+				if (confirm("Esta Seguro de Eliminar")) {
+					document.form2.eliminad.value = variable;
+					vvend = document.getElementById('eliminad');
+					vvend.value = variable;
+					document.form2.submit();
+				}
+			}
+
+			function pdf() {
+				document.form2.action = "pdfpagotercerosvigant.php";
+				document.form2.target = "_BLANK";
+				document.form2.submit();
+				document.form2.action = "";
+				document.form2.target = "";
+			}
+
+			function despliegamodal2(_valor, scr) {
+				switch (scr) {
+
+					case '1':{
+						var url = "cuentasbancarias-ventana02.php?tipoc=D&obj01=banco&obj02=nbanco&obj03=&obj04=cb&obj05=ter";
+					}break;
+					case '2':{
+						var url = "cuentasbancarias-ventana02.php?tipoc=C&obj01=banco&obj02=nbanco&obj03=&obj04=cb&obj05=ter";
+					}break;
+					case '3':{
+						var url = "tercerosgral-ventana01.php?objeto=tercero&nobjeto=ntercero&nfoco=cc";
+					}break;
+					case '4':{
+						var url = "mediosPago-ventana01.php?objeto=codingreso&nobjeto=ningreso&medioDePago=sgr";
+					}break;
+				}
+				document.getElementById("bgventanamodal2").style.visibility = _valor;
+				if (_valor == "hidden") {
+					document.getElementById('ventana2').src = "";
+				} else {
+					document.getElementById('ventana2').src = url;
+				}
+				
+			}
+
+			function despliegamodalm(_valor, _tip, mensa, pregunta) {
+				document.getElementById("bgventanamodalm").style.visibility = _valor;
+				if (_valor == "hidden") {
+					document.getElementById('ventanam').src = "";
+					switch (document.getElementById('valfocus').value) {
+						case "1":
+							document.getElementById('valfocus').value = '';
+							document.getElementById('tercero').focus();
+							document.getElementById('tercero').select();
+							break;
+						case "2":
+							document.getElementById('valfocus').value = '';
+							document.getElementById('banco').value = '';
+							document.getElementById('banco').focus();
+							document.getElementById('banco').select();
+					}
+				} else {
+					switch (_tip) {
+						case "1":
+							document.getElementById('ventanam').src = "ventana-mensaje1.php?titulos=" + mensa;
+							break;
+						case "2":
+							document.getElementById('ventanam').src = "ventana-mensaje3.php?titulos=" + mensa;
+							break;
+						case "3":
+							document.getElementById('ventanam').src = "ventana-mensaje2.php?titulos=" + mensa;
+							break;
+						case "4":
+							document.getElementById('ventanam').src = "ventana-consulta1.php?titulos=" + mensa + "&idresp=" + pregunta;
+							break;
+					}
+				}
+			}
+
+			function funcionmensaje() {
+				var numdocar = document.getElementById('idcomp').value;
+				document.location.href = "teso-pagoterceros-editar.php?idpago=" + numdocar;
+			}
+
+			function respuestaconsulta(pregunta) {
+				switch (pregunta) {
+					case "1":
+						document.form2.oculto.value = '3';
+						document.form2.submit();
+						break;
+					case "2":
+						document.form2.oculto.value = '2';
+						document.form2.submit();
+						break;
+				}
+			}
+		</script>
+		<script src="css/calendario.js"></script>
+		<script src="css/programas.js"></script>
+		<link href="css/css2.css" rel="stylesheet" type="text/css" />
+		<link href="css/css3.css" rel="stylesheet" type="text/css" />
+		<link href="css/tabs.css" rel="stylesheet" type="text/css" />
+		<link rel="stylesheet" href="bootstrap/fontawesome.5.11.2/css/all.css">
+	</head>
 
 <body>
 
@@ -247,6 +271,33 @@ if (!checkPermisoLegacy("w", "teso-pagoterceros-vigant")) {
 				$fec = date("d/m/Y");
 				$_POST['fecha'] = $fec;
 				$_POST['vigencia'] = date("Y");
+				$_POST['modoPago'] = 'CSF';
+
+				$codigo_dominio = $_SESSION['codigo_dominio'];
+				$ruta_base = "informacion/resolucion_no_presupuestal/temp";
+				$ruta_save = "informacion/resolucion_no_presupuestal";
+
+				// Crear directorio base
+				if (!file_exists($ruta_base)) {
+					mkdir($ruta_base, 0777, true);
+				}
+
+				// Definir ruta completa
+				$ruta = $codigo_dominio ? $ruta_base . "/" . $codigo_dominio : $ruta_base; 
+				$_POST['rutaad'] = $codigo_dominio ? $ruta. "/" : $ruta_base . "/";
+
+				$rutaSave = $codigo_dominio ? $ruta_save . "/" . $codigo_dominio : $ruta_save; 
+				$_POST['rutaSave'] = $codigo_dominio ? $rutaSave. "/" : $ruta_save . "/";
+
+				// Manejar el directorio
+				if (!file_exists($ruta)) {
+					mkdir($ruta, 0777, true);
+				} else {
+					// Limpiar solo archivos, no subdirectorios
+					foreach (glob($ruta . "/*") as $archivo) {
+						if (is_file($archivo)) unlink($archivo);
+					}
+				}
 			}
 			switch ($_POST['tabgroup1']) {
 				case 1:
@@ -265,9 +316,9 @@ if (!checkPermisoLegacy("w", "teso-pagoterceros-vigant")) {
 					</IFRAME>
 				</div>
 			</div>
-			<form name="form2" method="post" action="">
+			<form name="form2" method="post" action="" enctype="multipart/form-data">
 				<?php
-				$meses = array('', 'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre');
+					$meses = array('', 'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre');
 				?>
 
 				<div class="container">
@@ -278,122 +329,135 @@ if (!checkPermisoLegacy("w", "teso-pagoterceros-vigant")) {
 							<div class="content" style="overflow-x:hidden;">
 								<table class="inicio" align="center">
 									<tr>
-										<td style="width:95%;" colspan="2" class="titulos">Otros Egresos</td>
-										<td style="width:5%;" class="cerrar"><a href="teso-principal.php">Cerrar</a></td>
+										<td colspan="3" class="titulos">Otros Egresos</td>
+										<td style="width:7%;" class="cerrar"><a href="teso-principal.php">Cerrar</a></td>
 									</tr>
 									<tr>
-										<td style="width:80%;">
+										<td >
 											<table>
 												<tr>
-													<td class="saludo1" style="width:15%;">Numero Pago:</td>
-													<td style="width:12%;">
+													<td class="saludo1" style="width:12%;">Numero Pago:</td>
+													<td style="width	:12%;">
 														<input name="idcomp" id="idcomp" type="text" style="width:96%; text-align:center;" value="<?php echo $_POST['idcomp'] ?>" readonly>
 													</td>
 													<td class="saludo1" style="width:6%;">Fecha:</td>
 													<td style="width:10%;">
-														<input name="fecha" type="text" style="width:70%;" onchange="" value="<?php echo $_POST['fecha'] ?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" title="DD/MM/YYYY">
-														<a onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/calendario04.png" style="width:20px; cursor:pointer" /></a>
+														<input type="text" name="fecha" id="fc_1198971545" title="DD/MM/YYYY" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)" maxlength="10" style="width:100%;" class="colordobleclik" onDblClick="displayCalendarFor('fc_1198971545');" autocomplete="off" onChange="">
 													</td>
-													<td style="width:12%;" class="saludo1">Vigencia: </td>
-													<td style="width:10%;">
+													<td style="width:6%;" class="saludo1">Vigencia: </td>
+													<td style="width:8%;">
 														<input name="vigencia" type="text" value="<?php echo $_POST['vigencia'] ?>" maxlength="2" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" readonly>
 													</td>
-													<td class="saludo1" style="width:15%;">Forma de Pago:</td>
-													<td style="width:15%;">
-														<select name="tipop" onChange="validar();" style="width:100%;">
-															<option value="">Seleccione ...</option>
-															<option value="cheque" <?php if ($_POST['tipop'] == 'cheque') echo "SELECTED" ?>>Cheque</option>
-															<option value="transferencia" <?php if ($_POST['tipop'] == 'transferencia') echo "SELECTED" ?>>Transferencia</option>
-															<option value="caja" <?php if ($_POST['tipop'] == 'caja') echo "SELECTED" ?>>Efectivo</option>
+													<td style="width:12%;" class="saludo1">Modo de pago: </td>
+													<td style="width:10%;">
+														<select name="modoPago" onChange="validar();" style="width:100%;">
+															<option value="CSF" <?php if ($_POST['modoPago'] == 'CSF') echo "SELECTED" ?>>CSF</option>
+															<option value="SSF" <?php if ($_POST['modoPago'] == 'SSF') echo "SELECTED" ?>>SSF</option>
 														</select>
 													</td>
+													<td class="saludo1" style="width:15%;">Forma de Pago:</td>
+													<td >
+														<select name="tipop" onChange="validar();" style="width:100%;">
+															<option value="">Seleccione ...</option>
+															<?php if($_POST['modoPago'] == 'CSF'){?>
+		
+																<option value="cheque" <?php if ($_POST['tipop'] == 'cheque') echo "SELECTED" ?>>Cheque</option>
+																<option value="transferencia" <?php if ($_POST['tipop'] == 'transferencia') echo "SELECTED" ?>>Transferencia</option>
+																<option value="caja" <?php if ($_POST['tipop'] == 'caja') echo "SELECTED" ?>>Efectivo</option>
+															<?php }?>
+														</select>
+													</td>
+													
 												</tr>
 												<?php
-												//**** if del cheques
-												if ($_POST['tipop'] == 'cheque') {
-													echo "<tr>
-															<td class='saludo1'>Cuenta :</td>
-															<td style='width:20%;'>
-																<input type='text' name='cb' id='cb' value='$_POST[cb]' style='width:80%;'/>&nbsp;
-																<a onClick=\"despliegamodal2('visible','2');\"  style='cursor:pointer;' title='Listado Cuentas Bancarias'>
-																	<img src='imagenes/find02.png' style='width:20px;'/>
-																</a>
-															</td>
-															<td colspan='4'>
-																	<input type='text' id='nbanco' name='nbanco' style='width:100%;' value='$_POST[nbanco]'  readonly>
-															</td>
-															<td class='saludo1'>Cheque:</td>
-															<td>
-																<input type='text' id='ncheque' name='ncheque' value='$_POST[ncheque]' style='width:100%;'>
-															</td>
-																<input type='hidden' name='banco' id='banco' value='$_POST[banco]'/>
-																<input type='hidden' id='ter' name='ter' value='$_POST[ter]'/>
-															</tr>";
-
-
-													if ($_POST['cb'] != '') {
-													}
-												} //cierre del if de cheques
-
-												//**** if del transferencias
-												if ($_POST['tipop'] == 'transferencia') {
-													echo "<tr>
-																<td class='saludo1'>Cuenta :</td>
-																<td style='width:20%;'>
-																	<input type='text' name='cb' id='cb' value='$_POST[cb]' style='width:80%;'/>&nbsp;
-																	<a onClick=\"despliegamodal2('visible','1');\"  style='cursor:pointer;' title='Listado Cuentas Bancarias'>
-																		<img src='imagenes/find02.png' style='width:20px;'/>
-																	</a>
+													if ($_POST['modoPago'] == 'SSF') {
+														echo"<tr>
+																<td class='saludo1'>Medio de pago:</td>
+																<td>
+																	<input type='text' id='codingreso' name='codingreso' value='{$_POST['codingreso']}' onKeyUp=\"return tabular(event,this)\" onBlur=\"buscaing(event)\" style='width:96%;' class='colordobleclik' autocomplete='off' onDblClick=\"despliegamodal2('visible','4');\" readonly>
+																	<input type='hidden' value='0' name='bin'>
+																	<input type='hidden' name='entidadAdministradora' id='entidadAdministradora' value='{$_POST['entidadAdministradora']}'>
 																</td>
-																<td colspan='4'>
-																		<input type='text' id='nbanco' name='nbanco' style='width:100%;' value='$_POST[nbanco]'  readonly>
-																<td class='saludo1'>No Transferencia:</td>
+																<td colspan='6'>
+																	<input type='text' name='ningreso' id='ningreso' value='{$_POST['ningreso']}'style='width:100%;' readonly></td>
+															</tr>";
+													}
+												//**** if del cheques
+													if ($_POST['tipop'] == 'cheque') {
+														echo "<tr>
+																<td class='saludo1'>Cuenta :</td>
 																<td >
-																	<input type='text' id='ntransfe' name='ntransfe' value='$_POST[ntransfe]' style='width:100%;'>
+																	<input type='text' name='cb' id='cb' value='$_POST[cb]' style='width:96%;' class='colordobleclik' autocomplete='off' onDblClick=\"despliegamodal2('visible','2');\"/>
+																</td>
+																<td colspan='6'>
+																		<input type='text' id='nbanco' name='nbanco' style='width:100%;' value='{$_POST['nbanco']}'  readonly>
+																</td>
+																<td class='saludo1'>Cheque:</td>
+																<td>
+																	<input type='text' id='ncheque' name='ncheque' value='$_POST[ncheque]' style='width:100%;'>
 																</td>
 																	<input type='hidden' name='banco' id='banco' value='$_POST[banco]'/>
 																	<input type='hidden' id='ter' name='ter' value='$_POST[ter]'/>
 																</tr>";
-												} //cierre del if de cheques
-												if ($_POST['tipop'] == 'caja') {
-													if ($_POST['escuentas'] == '' || $_POST['escuentas'] == 'che') {
-														$_POST['escuentas'] = 'tran';
-														$_POST['cb'] = '';
-														$_POST['nbanco'] = '';
-														$_POST['banco'] = '';
-														$_POST['tcta'] = '';
-														$_POST['ter'] = '';
-														$_POST['ntransfe'] = '';
-													}
 
-													$sqlr = "SELECT cuentacaja FROM tesoparametros";
-													$res = mysqli_query($linkbd, $sqlr);
-													while ($row = mysqli_fetch_row($res)) {
-														$_POST['banco'] = $row[0];
-														$_POST['nbanco'] = buscacuenta($row[0]);
-													}
-													echo "
-															<tr>
-																<td class='saludo1'>Cuenta Caja:</td>
-																<td>
-																	<input type='text' name='banco' id='banco' value='$_POST[banco]' style='width:80%' readonly/>
-																&nbsp;
-																</td>
-																<td colspan='6'><input type='text' id='nbanco' name='nbanco' value='$_POST[nbanco]' style='width:100%' readonly></td>
 
-															</tr>
-															<input type='hidden' name='banco' id='banco' value='$_POST[banco]'/>";
-												}
+														if ($_POST['cb'] != '') {
+														}
+													} //cierre del if de cheques
+
+													//**** if del transferencias
+													if ($_POST['tipop'] == 'transferencia') {
+														echo "<tr>
+																	<td class='saludo1'>Cuenta :</td>
+																	<td >
+																		<input type='text' name='cb' id='cb' value='$_POST[cb]' style='width:96%;' class='colordobleclik' autocomplete='off'  onDblClick=\"despliegamodal2('visible','1');\" />
+																	</td>
+																	<td colspan='6'>
+																			<input type='text' id='nbanco' name='nbanco' style='width:100%;' value='$_POST[nbanco]'  readonly>
+																	<td class='saludo1'>No Transferencia:</td>
+																	<td >
+																		<input type='text' id='ntransfe' name='ntransfe' value='$_POST[ntransfe]' style='width:100%;'>
+																	</td>
+																		<input type='hidden' name='banco' id='banco' value='$_POST[banco]'/>
+																		<input type='hidden' id='ter' name='ter' value='$_POST[ter]'/>
+																	</tr>";
+													} //cierre del if de cheques
+													if ($_POST['tipop'] == 'caja') {
+														if ($_POST['escuentas'] == '' || $_POST['escuentas'] == 'che') {
+															$_POST['escuentas'] = 'tran';
+															$_POST['cb'] = '';
+															$_POST['nbanco'] = '';
+															$_POST['banco'] = '';
+															$_POST['tcta'] = '';
+															$_POST['ter'] = '';
+															$_POST['ntransfe'] = '';
+														}
+
+														$sqlr = "SELECT cuentacaja FROM tesoparametros";
+														$res = mysqli_query($linkbd, $sqlr);
+														while ($row = mysqli_fetch_row($res)) {
+															$_POST['banco'] = $row[0];
+															$_POST['nbanco'] = buscacuenta($row[0]);
+														}
+														echo "
+																<tr>
+																	<td class='saludo1'>Cuenta Caja:</td>
+																	<td>
+																		<input type='text' name='banco' id='banco' value='$_POST[banco]' style='width:96%' readonly/>
+																	</td>
+																	<td colspan='6'><input type='text' id='nbanco' name='nbanco' value='$_POST[nbanco]' style='width:100%' readonly></td>
+
+																</tr>
+																<input type='hidden' name='banco' id='banco' value='$_POST[banco]'/>";
+													}
 												?>
 												<tr>
 													<td class="saludo1">Tercero:</td>
 													<td>
-														<input id="tercero" type="text" name="tercero" style="width:80%;" onKeyUp="return tabular(event,this)" onBlur="buscater(event)" value="<?php echo $_POST['tercero'] ?>">
-														<a onClick="despliegamodal2('visible','3');"><img src="imagenes/find02.png" style="width:20px;cursor:pointer;"></a>
-
-														</a>
+														<input id="tercero" type="text" name="tercero" style="width:96%;" class="colordobleclik" autocomplete="off" onKeyUp="return tabular(event,this)" onBlur="buscater(event)" value="<?php echo $_POST['tercero'] ?>" onDblClick="despliegamodal2('visible','3');" >
+														
 													</td>
-													<td colspan="4">
+													<td colspan="6">
 														<input name="ntercero" type="text" id="ntercero" style="width:100%;" value="<?php echo $_POST['ntercero'] ?>" readonly>
 														<input type="hidden" value="0" name="bt">
 													</td>
@@ -419,7 +483,9 @@ if (!checkPermisoLegacy("w", "teso-pagoterceros-vigant")) {
 												</tr>
 												<tr>
 													<td class="saludo1">Concepto:</td>
-													<td colspan="5">
+													<td colspan="7">
+														<input type="hidden" name="rutaad" id="rutaad" value="<?php echo $_POST['rutaad'] ?>">
+														<input type="hidden" name="rutaSave" id="rutaSave" value="<?php echo $_POST['rutaSave'] ?>">
 														<input type="hidden" value="<?php echo "1" ?>" name="oculto">
 														<input type="text" name="concepto" value="<?php echo $_POST['concepto'] ?>" style="width:100%;">
 													</td>
@@ -430,7 +496,7 @@ if (!checkPermisoLegacy("w", "teso-pagoterceros-vigant")) {
 												</tr>
 												<tr>
 													<td class="saludo1">Retenciones e Ingresos:</td>
-													<td colspan="4">
+													<td colspan="6">
 														<select name="retencion" style="width:100%;" onChange="validar()" onKeyUp="return tabular(event,this)">
 															<option value="">Seleccione ...</option>
 															<?php
@@ -476,7 +542,7 @@ if (!checkPermisoLegacy("w", "teso-pagoterceros-vigant")) {
 												</tr>
 											</table>
 										</td>
-										<td colspan="3" style="width:20%; background:url(imagenes/siglasideal.png); background-repeat:no-repeat; background-position:center; background-size: 50% 100%;"></td>
+										
 									</tr>
 								</table>
 							</div>
@@ -599,6 +665,37 @@ if (!checkPermisoLegacy("w", "teso-pagoterceros-vigant")) {
 								</table>
 							</div>
 						</div>
+						<div class="tab">
+							<input type="radio" id="tab-3" name="tabgroup1" value="3" <?php echo $check3; ?>>
+							<label for="tab-3">Anexos</label>
+							<div class="content" style="overflow-x:hidden;">
+								<table class="inicio" align="center">
+									<tr>
+										<td class="titulos" colspan="10">Resolución</td>
+										<td class="cerrar" style="width:7%;"><a href="teso-principal.php">&nbsp;Cerrar</a></td>
+									</tr>
+									<tr>
+										<td class="saludo1" style="width:10%;">Número Resolución:</td>
+										<td style="width:10%;"><input name="numeroResolucion" id="numeroResolucion" type="text" style="width:96%; text-align:center;" value="<?php echo $_POST['numeroResolucion'] ?>">
+										<td class="saludo1" style="width:10%;">Fecha Resolución:</td>
+										<td style="width:10%;">
+											<input type="text" name="fechaR" id="fc_1198971546" title="DD/MM/YYYY" value="<?php echo $_POST['fechaR']; ?>" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)" maxlength="10" style="width:100%;" class="colordobleclik" onDblClick="displayCalendarFor('fc_1198971546');" autocomplete="off" onChange="">
+										</td>
+										<td></td>
+									</tr>
+									<tr>
+										<td class="saludo1">Archivos Adjuntos:</td>
+										<td colspan="3"><input type="text" name="nomarch" id="nomarch" style="width:100%" value="<?php echo $_POST['nomarch']; ?>" readonly class="tamano02" /></td>
+										<td>
+											<div class='upload' style="height: 23px">
+												<input type="file" name="plantillaad" onChange="document.form2.submit();" style='cursor:pointer;' title='Cargar Documento' />
+												<img src='imagenes/upload01.png' style="width:22px" />
+											</div>
+										</td>
+									</tr>
+								</table>
+							</div>
+						</div>
 					</div>
 					<div class="subpantallac6" style="width:99.6%; height:40%; overflow-x:hidden;">
 						<table class="inicio" style="overflow:scroll">
@@ -708,19 +805,19 @@ if (!checkPermisoLegacy("w", "teso-pagoterceros-vigant")) {
 								//**********
 								echo "<tr>
 												<td class='saludo2'>
-													<input name='dtdescuentos[]' value='" . $_POST['dtdescuentos'][$x] . "' type='hidden'>
-													<input name='dndescuentos[]' value='" . $_POST['dndescuentos'][$x] . "' class='inpnovisibles' type='text' size='100' readonly>
-													<input name='ddescuentos[]' value='" . $_POST['ddescuentos'][$x] . "' type='hidden'>
+													<input name='dtdescuentos[]' value='{$_POST['dtdescuentos'][$x]}' type='hidden'>
+													<input name='dndescuentos[]' value='{$_POST['dndescuentos'][$x]}' class='inpnovisibles' type='text' size='100' readonly>
+													<input name='ddescuentos[]' value='{$_POST['ddescuentos'][$x]}' type='hidden'>
 												</td>
 												<td class='saludo2'>
-													<input name='dcontable[]' value='" . $_POST['dcontable'][$x] . "' class='inpnovisibles' type='text' size='20' readonly>
+													<input name='dcontable[]' value='{$_POST['dcontable'][$x]}' class='inpnovisibles' type='text' size='20' readonly>
 												</td>
 												<td class='saludo2'>
-													<input name='dcc[]' value='" . $_POST['dcc'][$x] . "' class='inpnovisibles' type='text' size='20' readonly>
+													<input name='dcc[]' value='{$_POST['dcc'][$x]}' class='inpnovisibles' type='text' size='20' readonly>
 												</td>
 												<td class='saludo2'>
-													<input name='dfvalores[]' value='" . $_POST['dfvalores'][$x] . "' class='inpnovisibles' type='text' size='20' readonly>
-													<input name='dvalores[]' value='" . $_POST['dvalores'][$x] . "' type='hidden'>
+													<input name='dfvalores[]' value='{$_POST['dfvalores'][$x]}' class='inpnovisibles' type='text' size='20' readonly>
+													<input name='dvalores[]' value='{$_POST['dvalores'][$x]}' type='hidden'>
 												</td>";
 								echo "<td class='saludo2'><a href='#' onclick='eliminard($x)'><img src='imagenes/del.png'></a></td></tr>";
 								$totalpagar += $_POST['dvalores'][$x];
@@ -750,125 +847,174 @@ if (!checkPermisoLegacy("w", "teso-pagoterceros-vigant")) {
 					</div>
 
 					<?php
-					//  echo "oculto".$_POST[oculto];
-					if ($_POST['oculto'] == '2') {
-						preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fecha);
-						$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
+						// echo "oculto".$_POST[oculto];
+						if ($_POST['oculto'] == '2') {
+							preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fecha);
+							$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 
-						$bloq = bloqueos($_SESSION['cedulausu'], $fechaf);
+							preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechaR'], $fecha);
+							$fechaR = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 
-						if ($bloq >= 1) {
-							//**verificacion de guardado anteriormente *****
-							$sqlr = "SELECT COUNT(*) FROM tesopagotercerosvigant  WHERE id_pago = $_POST[idcomp]";
-							$res = mysqli_query($linkbd, $sqlr);
-							$r = mysqli_fetch_row($res);
-							$numerorecaudos = $r[0];
+							$bloq = bloqueos($_SESSION['cedulausu'], $fechaf);
+
+							if ($bloq >= 1) {
+								//**verificacion de guardado anteriormente *****
+								$sqlr = "SELECT COUNT(*) FROM tesopagotercerosvigant  WHERE id_pago = $_POST[idcomp]";
+								$res = mysqli_query($linkbd, $sqlr);
+								$r = mysqli_fetch_row($res);
+								$numerorecaudos = $r[0];
 
 
-							if ($numerorecaudos == 0) {
+								if ($numerorecaudos == 0) {
 
+									//************CREACION DEL COMPROBANTE CONTABLE ************************
+									if($_POST['modoPago'] == 'CSF'){
+										$cuentaBanco = $_POST['banco'];
+										$sqlr = "INSERT INTO tesopagotercerosvigant (id_pago, tercero, banco, cheque, transferencia, valor, mes, concepto, cc, estado, fecha, modopago, mediopago, numero_resolucion, fecha_resolucion, archivo) VALUES ({$_POST['idcomp']}, '{$_POST['tercero']}', '$cuentaBanco', '{$_POST['ncheque']}', '{$_POST['ntransfe']}', $totalpagar, '{$_POST['mes']}', '{$_POST['concepto']}', '{$_POST['cc']}', 'S', '$fechaf', 'CSF','','','0000-00-00','')";
+									} else {
+										$sqlcuenta = "SELECT cuentacontable FROM tesomediodepago WHERE id ='{$_POST['codingreso']}'";
+										$rescuenta = mysqli_query($linkbd, $sqlcuenta);
+										$rowcuenta = mysqli_fetch_row($rescuenta);
+										$cuentaBanco = $rowcuenta[0];
+										if($_POST['fechaR'] == ''){
+											$fechaR = '0000-00-00';
+										}
 
-								//************CREACION DEL COMPROBANTE CONTABLE ************************
-								$sqlr = "INSERT INTO tesopagotercerosvigant (`id_pago`, `tercero`, `banco`, `cheque`, `transferencia`, `valor`, `mes`, `concepto`, `cc`, `estado`, `fecha`) VALUES ($_POST[idcomp], '$_POST[tercero]', '$_POST[banco]', '$_POST[ncheque]', '$_POST[ntransfe]', $totalpagar, '$_POST[mes]', '" . $_POST['concepto'] . "', '$_POST[cc]', 'S', '$fechaf')";
-								mysqli_query($linkbd, $sqlr);
-
-								//***busca el consecutivo del comprobante contable
-								$sqlr = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia,  estado) VALUES ($_POST[idcomp], 15, '$fechaf', '$_POST[concepto]', 0, $totalpagar, $totalpagar, 0, 1)";
-								mysqli_query($linkbd, $sqlr);
-								$cuentaDebRete = '';
-								for ($x = 0; $x < count($_POST['ddescuentos']); $x++) {
-
-									$valorEgreso = ($_POST['totalDescuentos'] > 0) ? round($_POST['dvalores'][$x] - (($_POST['dvalores'][$x] / $_POST['totalpago2']) * $_POST['totalDescuentos']), 2) : round($_POST['dvalores'][$x], 2);
-
-									$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('15 $_POST[idcomp]', '" . $_POST['dcontable'][$x] . "', '" . $_POST['tercero'] . "', '" . $_POST['dcc'][$x] . "', '" . $_POST['concepto'] . " - " . $_POST['dndescuentos'][$x] . "', '$_POST[ncheque]$_POST[ntransfe]', " . $valorEgreso . ", 0, '1', '" . $_POST['vigencia'] . "')";
+										$sqlr = "INSERT INTO tesopagotercerosvigant (id_pago, tercero, banco, cheque, transferencia, valor, mes, concepto, cc, estado, fecha, modopago, mediopago, numero_resolucion, fecha_resolucion, archivo) VALUES ({$_POST['idcomp']}, '{$_POST['tercero']}', '$cuentaBanco', '', '', $totalpagar, '{$_POST['mes']}', '{$_POST['concepto']}', '{$_POST['cc']}', 'S', '$fechaf', 'SSF','{$_POST['codingreso']}','{$_POST['numeroResolucion']}','$fechaR','{$_POST['nomarch']}')"; echo $sqlr;
+									}
 									mysqli_query($linkbd, $sqlr);
 
-									//*** Cuenta BANCO **
-									$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('15 $_POST[idcomp]', '" . $_POST['banco'] . "', '" . $_POST['tercero'] . "', '" . $_POST['dcc'][$x] . "', '" . $_POST['concepto'] . " - " . $_POST['dndescuentos'][$x] . "', '$_POST[ncheque]$_POST[ntransfe]', 0, " . $valorEgreso . ", '1', '" . $_POST['vigencia'] . "')";
+									//guardar archivo
+									$dirorigen = $_POST['rutaad'] . $_POST['nomarch'];
+									// Construir destino
+									$destino_base = $_POST['rutaSave'] ;
+									/* if ($codigo_dominio) {
+										$destino_base .= $codigo_dominio . "/";
+										if (!file_exists($destino_base)) mkdir($destino_base, 0777, true);
+									} */
+
+									$dirdestino = $destino_base . $_POST['nomarch'];
+
+									copy($dirorigen, $dirdestino);
+
+									//***busca el consecutivo del comprobante contable
+									$sqlr = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia,  estado) VALUES ({$_POST['idcomp']}, 15, '$fechaf', '{$_POST['concepto']}', 0, $totalpagar, $totalpagar, 0, 1)";
 									mysqli_query($linkbd, $sqlr);
+									$cuentaDebRete = '';
+									for ($x = 0; $x < count($_POST['ddescuentos']); $x++) {
 
-									$tm = strlen($_POST['ddescuentos'][$x]);
-									$sqlr = "INSERT INTO tesopagotercerosvigant_det (`id_pago`, `movimiento`, `tipo`, `valor`, `cuenta`, `estado`) VALUES ($_POST[idcomp], '" . substr($_POST['ddescuentos'][$x], 2, $tm - 2) . "', '" . $_POST['dtdescuentos'][$x] . "', " . $_POST['dvalores'][$x] . ", '" . $_POST['dcontable'][$x] . "','S')";
-									mysqli_query($linkbd, $sqlr);
+										$valorEgreso = ($_POST['totalDescuentos'] > 0) ? round($_POST['dvalores'][$x] - (($_POST['dvalores'][$x] / $_POST['totalpago2']) * $_POST['totalDescuentos']), 2) : round($_POST['dvalores'][$x], 2);
 
-									$cuentaDebRete = $_POST['dcontable'][$x];
-								}
-								// Retenciones
-								$cc = $_POST['cc'];
-								$cantDescuentos = count($_POST['ddescuentosRet']);
-								for ($x = 0; $x < $cantDescuentos; $x++) {
-									$dd = $_POST['ddescuentosRet'][$x];
-									$sqlr = "select * from tesoretenciones, tesoretenciones_det where tesoretenciones_det.codigo=tesoretenciones.codigo and tesoretenciones.id='" . $dd . "' ORDER BY porcentaje DESC";
+										$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('15 {$_POST['idcomp']}', '{$_POST['dcontable'][$x]}', '{$_POST['tercero']}', '{$_POST['dcc'][$x]}', '{$_POST['concepto']} - {$_POST['dndescuentos'][$x]}', '{$_POST['ncheque']}{$_POST['ntransfe']}', " . $valorEgreso . ", 0, '1', '{$_POST['vigencia']}')";
+										mysqli_query($linkbd, $sqlr);
 
-									$resdes = mysqli_query($linkbd, $sqlr);
-									$valordes = 0;
-									$valorProcentaje = 0;
-									$idRetencion = '';
+										//*** Cuenta BANCO **
 
-									while ($rowdes = mysqli_fetch_assoc($resdes)) {
+										$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('15 {$_POST['idcomp']}', '$cuentaBanco', '{$_POST['tercero']}', '{$_POST['dcc'][$x]}', '{$_POST['concepto']} - {$_POST['dndescuentos'][$x]}', '{$_POST['ncheque']}{$_POST['ntransfe']}', 0, " . $valorEgreso . ", '1', '{$_POST['vigencia']}')";
+										mysqli_query($linkbd, $sqlr);
+
+										$tm = strlen($_POST['ddescuentos'][$x]);
+										$sqlr = "INSERT INTO tesopagotercerosvigant_det (`id_pago`, `movimiento`, `tipo`, `valor`, `cuenta`, `estado`) VALUES ({$_POST['idcomp']}, '" . substr($_POST['ddescuentos'][$x], 2, $tm - 2) . "', '{$_POST['dtdescuentos'][$x]}', {$_POST['dvalores'][$x]}, '{$_POST['dcontable'][$x]}','S')";
+										mysqli_query($linkbd, $sqlr);
+
+										$cuentaDebRete = $_POST['dcontable'][$x];
+									}
+									// Retenciones
+									$cc = $_POST['cc'];
+									$cantDescuentos = count($_POST['ddescuentosRet']);
+									for ($x = 0; $x < $cantDescuentos; $x++) {
+										$dd = $_POST['ddescuentosRet'][$x];
+										$sqlr = "select * from tesoretenciones, tesoretenciones_det where tesoretenciones_det.codigo=tesoretenciones.codigo and tesoretenciones.id='" . $dd . "' ORDER BY porcentaje DESC";
+
+										$resdes = mysqli_query($linkbd, $sqlr);
 										$valordes = 0;
-										if ($idRetencion == $rowdes['codigo']) {
-											$valorProcentaje = $val2 + $rowdes['porcentaje'];
-										} else {
-											$valorProcentaje = $rowdes['porcentaje'];
-											$idRetencion = $rowdes['codigo'];
-										}
-										$nomDescuento = $_POST['dndescuentosRet'][$x];
+										$valorProcentaje = 0;
+										$idRetencion = '';
 
-										$codigoIngreso = $rowdes['conceptoingreso'];
-										if ($codigoIngreso != "-1") {
-											$codigoRetencion = $rowdes['conceptoingreso'];
-											$rest = substr($rowdes['tipoconce'], -2);
+										while ($rowdes = mysqli_fetch_assoc($resdes)) {
+											$valordes = 0;
+											if ($idRetencion == $rowdes['codigo']) {
+												$valorProcentaje = $val2 + $rowdes['porcentaje'];
+											} else {
+												$valorProcentaje = $rowdes['porcentaje'];
+												$idRetencion = $rowdes['codigo'];
+											}
+											$nomDescuento = $_POST['dndescuentosRet'][$x];
+
+											$codigoIngreso = $rowdes['conceptoingreso'];
+											if ($codigoIngreso != "-1") {
+												$codigoRetencion = $rowdes['conceptoingreso'];
+												$rest = substr($rowdes['tipoconce'], -2);
+												$val2 = $rowdes['porcentaje'];
+											}
+
+											$val2 = 0;
 											$val2 = $rowdes['porcentaje'];
-										}
 
-										$val2 = 0;
-										$val2 = $rowdes['porcentaje'];
-
-										$val3 = $_POST['ddesvaloresRet'][$x];
-										$valordes = round((doubleVal($val2) / 100) * doubleVal($val3), 0);
+											$val3 = $_POST['ddesvaloresRet'][$x];
+											$valordes = round((doubleVal($val2) / 100) * doubleVal($val3), 0);
 
 
-										$sq = "select fechainicial from conceptoscontables_det where codigo='$codigoRetencion' and modulo='" . $rowdes['modulo'] . "' and tipo='$rest' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
-										$re = mysqli_query($linkbd, $sq);
-										while ($ro = mysqli_fetch_assoc($re)) {
-											$_POST['fechacausa'] = $ro["fechainicial"];
-										}
+											$sq = "select fechainicial from conceptoscontables_det where codigo='$codigoRetencion' and modulo='" . $rowdes['modulo'] . "' and tipo='$rest' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
+											$re = mysqli_query($linkbd, $sq);
+											while ($ro = mysqli_fetch_assoc($re)) {
+												$_POST['fechacausa'] = $ro["fechainicial"];
+											}
 
-										$sqlr = "select * from conceptoscontables_det where codigo='$codigoRetencion' and modulo='" . $rowdes['modulo'] . "' and cc='" . $cc . "' and tipo='$rest' and fechainicial='" . $_POST['fechacausa'] . "'";
-										//echo $sqlr."<br>";
-										$rst = mysqli_query($linkbd, $sqlr);
-										$row1 = mysqli_fetch_assoc($rst);
+											$sqlr = "select * from conceptoscontables_det where codigo='$codigoRetencion' and modulo='" . $rowdes['modulo'] . "' and cc='" . $cc . "' and tipo='$rest' and fechainicial='" . $_POST['fechacausa'] . "'";
+											//echo $sqlr."<br>";
+											$rst = mysqli_query($linkbd, $sqlr);
+											$row1 = mysqli_fetch_assoc($rst);
 
-										if ($row1['cuenta'] != '' && doubleVal($valordes) > 0) {
-											if ($valorProcentaje <= 100) {
-												$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('15 $_POST[idcomp]','" . $row1['cuenta'] . "','" . $_POST['tercero'] . "' ,'" . $cc . "' , 'Descuento " . $nomDescuento . "','',0," . $valordes . ",'1' ,'" . $_POST['vigencia'] . "')";
-												//echo $sqlr."<br>";
-												mysqli_query($linkbd, $sqlr);
+											if ($row1['cuenta'] != '' && doubleVal($valordes) > 0) {
+												if ($valorProcentaje <= 100) {
+													$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito, valcredito, estado, vigencia) values ('15 $_POST[idcomp]','" . $row1['cuenta'] . "','" . $_POST['tercero'] . "' ,'" . $cc . "' , 'Descuento " . $nomDescuento . "','',0," . $valordes . ",'1' ,'" . $_POST['vigencia'] . "')";
+													//echo $sqlr."<br>";
+													mysqli_query($linkbd, $sqlr);
 
-												$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) values ('15 $_POST[idcomp]','" . $cuentaDebRete . "','$_POST[tercero]','" . $cc . "','Descuento " . $nomDescuento . "','','" . $valordes . "','0','1', '$_POST[vigencia]')";
-												mysqli_query($linkbd, $sqlr);
+													$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) values ('15 $_POST[idcomp]','" . $cuentaDebRete . "','$_POST[tercero]','" . $cc . "','Descuento " . $nomDescuento . "','','" . $valordes . "','0','1', '$_POST[vigencia]')";
+													mysqli_query($linkbd, $sqlr);
+												}
 											}
 										}
+										$sqlrRet = "INSERT INTO tesopagotercerosvigant_retenciones(id_retencion, id_egreso, valor, estado) VALUES($dd, " . $_POST['idcomp'] . ", '" . $_POST['ddesvaloresRet'][$x] . "', 'S')";
+										mysqli_query($linkbd, $sqlrRet);
 									}
-									$sqlrRet = "INSERT INTO tesopagotercerosvigant_retenciones(id_retencion, id_egreso, valor, estado) VALUES($dd, " . $_POST['idcomp'] . ", '" . $_POST['ddesvaloresRet'][$x] . "', 'S')";
-									mysqli_query($linkbd, $sqlrRet);
+									$sql_funcion_auditoria = "SELECT id FROM teso_funciones WHERE nombre = 'Otros Egresos'";
+									$row_funcion_auditoria = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_funcion_auditoria));
+									$conse = $_POST["idcomp"];
+									$intFuncion = $row_funcion_auditoria["id"];
+									insertAuditoria('teso_auditoria', "teso_funciones_id", $intFuncion, "Crear", $conse);
+									echo "<script>despliegamodalm('visible','1','Se ha almacenado el Egreso con Exito');</script>";
+									//echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha almacenado el Recaudo a Terceros con Exito <img src='imagenes/confirm.png'><script>pdf()</script></center></td></tr></table>";
+								} //*** if de guardado
+								else {
+									echo "<table class='inicio'><tr><td class='saludo1'><center><img src='imagenes/alert.png'>Ya Se ha almacenado un documento con ese consecutivo</center></td></tr></table>";
 								}
-								$sql_funcion_auditoria = "SELECT id FROM teso_funciones WHERE nombre = 'Otros Egresos'";
-								$row_funcion_auditoria = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_funcion_auditoria));
-								$conse = $_POST["idcomp"];
-								$intFuncion = $row_funcion_auditoria["id"];
-								insertAuditoria('teso_auditoria', "teso_funciones_id", $intFuncion, "Crear", $conse);
-								echo "<script>despliegamodalm('visible','1','Se ha almacenado el Egreso con Exito');</script>";
-								//echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha almacenado el Recaudo a Terceros con Exito <img src='imagenes/confirm.png'><script>pdf()</script></center></td></tr></table>";
-							} //*** if de guardado
-							else {
-								echo "<table class='inicio'><tr><td class='saludo1'><center><img src='imagenes/alert.png'>Ya Se ha almacenado un documento con ese consecutivo</center></td></tr></table>";
+							} else {
+								echo "<table class='inicio'><tr><td class='saludo1'><center><img src='imagenes/alert.png'>El mes se encuentra bloqueado</center></td></tr></table>";
 							}
-						} else {
-							echo "<table class='inicio'><tr><td class='saludo1'><center><img src='imagenes/alert.png'>El mes se encuentra bloqueado</center></td></tr></table>";
 						}
-					}
+							//archivos
+						if (is_uploaded_file($_FILES['plantillaad']['tmp_name'])) {
+							copy($_FILES['plantillaad']['tmp_name'], $_POST['rutaad'] . $_FILES['plantillaad']['name']);
+							if (file_exists($_POST['rutaad'] . $_FILES['plantillaad']['name'])) {
+								echo "<script>document.getElementById('nomarch').value='" . $_FILES['plantillaad']['name'] . "';</script>";
+
+							} else {
+								echo "
+										<script>
+											Swal.fire({
+												icon: 'error',
+												title: 'Error!',
+												text: 'No Se pudo cargar el archivo, favor intentar de nuevo',
+												confirmButtonText: 'Continuar',
+												confirmButtonColor: '#FF121A',
+												timer: 2500
+											});
+										</script>";
+							}
+						}
 					?>
 				</div>
 				<div id="bgventanamodal2">
