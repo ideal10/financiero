@@ -49,7 +49,21 @@
             AND nom.vigencia = '$vigencia' 
             AND nom.mes = '$mes' AND ret.estado = 'S'";
 
+            $sqlConceptoCodigo = "SELECT T2.conceptoingreso as codigo 
+            FROM tesoretenciones T1, tesoretenciones_det T2 
+            WHERE T1.codigo = T2.codigo AND T1.id = '$retencion'";
+			$codigo = $this->select($sqlConceptoCodigo)['codigo'];
+
+            $sqlConcepto = "SELECT * FROM conceptoscontables_det 
+            WHERE codigo='$codigo'
+            AND modulo=2 
+            AND cc = '01' 
+            ORDER BY fechainicial DESC";
+
+            $arrConcepto = $this->select($sqlConcepto);
+
             $d['valor'] = $this->select($sql)['valor'];
+            $d['cuenta'] = $arrConcepto['cuenta'];
             return $d;
         }
 
@@ -106,6 +120,7 @@
                             }
                         }
 
+                        $d['cuenta'] = $arrConcepto['cuenta'];
                         $d['valor'] = $valor;
                         array_push($arrData,$d);
                     }
@@ -180,35 +195,24 @@
                     WHERE codigo='$ret[codigo]'
                     AND modulo='$ret[modulo]' 
                     AND tipo='$d[tipo]' 
-                    AND cc LIKE '$d[cc]' 
+                    AND cc LIKE '$orden[cc]' 
                     ORDER BY fechainicial DESC";
 
                     $arrConcepto = $this->select($sql);
                     if(!empty($arrConcepto['cuenta'])){
                         $porcentaje = $ret['porcentaje'];
-                        $valor = $ret['valor'];
+                        $valor = $orden['valor'];
 
                         if($d['tipo'] == "C"){
                             if($porcentaje <= 100){
-                                $valor = $req['valor']*($porcentaje/100);
+                                $valor = $valor*($porcentaje/100);
                             }
                         }
 
+                        $d['cuenta'] = $arrConcepto['cuenta'];
                         $d['valor'] = $valor;
                         array_push($arrData,$d);
                     }
-
-                    $porcentaje = $ret['porcentaje'];
-                    $valor = $ret['valor'];
-
-                    if($d['tipo'] == "C"){
-                        if($porcentaje <= 100){
-                            $valor = $req['valor']*($porcentaje/100);
-                        }
-                    }
-
-                    $d['valor'] = $valor;
-                    array_push($arrData,$d);
                 }
             }
 

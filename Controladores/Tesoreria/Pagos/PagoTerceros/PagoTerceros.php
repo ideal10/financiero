@@ -150,7 +150,7 @@
                         }
                     }
 
-                    dep($arrInfo);exit;
+                    echo json_encode($arrInfo,JSON_UNESCAPED_UNICODE);
                 }
             }
             die();

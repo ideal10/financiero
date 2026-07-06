@@ -80,30 +80,65 @@
         </div>
     </div>
 </div>
-<div class="table-responsive" style="height:55vh">
-    <table class="table table-hover fw-normal">
-        <thead>
-            <tr class="text-center">
-                <th>Tipo</th>
-                <th>Retención/Ingreso</th>
-                <th>Cuenta contable</th>
-                <th>Valor</th>
-                <th>Opciones</th>
-            </tr>
-        </thead>
-        <tbody>
-            <tr v-for="(data,index) in objForm.retenciones" :key="index">
-                <td>{{data.sigla+"-"+data.codigo}}</td>
-                <td>{{data.nombre}}</td>
-                <td></td>
-                <td></td>
-                <td>
-                    <div class="d-flex justify-center">
-                        <app-button btn="eliminar" @click="delItem(data.codigo)"></app-button>
-                    </div>
-                </td>
-            </tr>
-        </tbody>
-    </table>
+
+<div ref="rTabs" class="nav-tabs p-1">
+    <div class="nav-item active" @click="showTab(1)">Retenciones/Ingresos</div>
+    <div class="nav-item" @click="showTab(2)">Valores y cuentas contables</div>
 </div>
+
+<div ref="rTabsContent" class="nav-tabs-content">
+    <div class="nav-content active">
+        <div class="table-responsive" style="height:55vh">
+            <table class="table table-hover fw-normal">
+                <thead>
+                    <tr class="text-center">
+                        <th>Tipo</th>
+                        <th>Destino</th>
+                        <th>Retención/Ingreso</th>
+                        <th>Opciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr v-for="(data,index) in objForm.retenciones" :key="index">
+                        <td>{{data.sigla+"-"+data.codigo}}</td>
+                        <td>{{data.destino == "" ? "Otros" : data.destino == "N" ? "Nacional" : data.destino == "D" ? "Departamental" : "Municipal"}}</td>
+                        <td>{{data.nombre}}</td>
+                        <td>
+                            <div class="d-flex justify-center">
+                                <app-button btn="eliminar" @click="delItem(data.codigo)"></app-button>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="nav-content">
+        <div class="table-responsive" style="height:55vh">
+            <table class="table table-hover fw-normal">
+                <thead>
+                    <tr class="text-center">
+                        <th>Tipo</th>
+                        <th>Destino</th>
+                        <th>Retención/Ingreso</th>
+                        <th>Cuenta contable</th>
+                        <th>Valor</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <template v-for="(data,i) in objForm.retenciones" :key="i">
+                        <tr v-for="(det,j) in data.detalle" :key="j">
+                            <td>{{det.sigla+"-"+data.codigo}}</td>
+                            <td>{{data.destino == "" ? "Otros" : data.destino == "N" ? "Nacional" : data.destino == "D" ? "Departamental" : "Municipal"}}</td>
+                            <td>{{det.nombre}}</td>
+                            <td>{{det.cuenta}}</td>
+                            <td class="text-right">{{$formatNumber(det.valor)}}</td>
+                        </tr>
+                    </template>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
 <?php footerAdmin($data); ?>

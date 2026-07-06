@@ -45,7 +45,7 @@ const app = {
                 concepto:"",
                 retenciones:[],
                 mes:new Date().getMonth() + 1,
-                vigencia:new Date().getFullYear()-1,
+                vigencia:new Date().getFullYear(),
             },
         }
     },
@@ -168,31 +168,18 @@ const app = {
             const objData = await response.json();
             this.isLoading = false;
 
-            /* const vueContext = this;
-            if(vueContext.arrRetenciones.length > 0){
-                const formData = new FormData();
-                formData.append("action","calcular");
-                formData.append("fecha_inicial",this.txtFechaInicial);
-                formData.append("fecha_final",this.txtFechaFinal);
-                formData.append("destino",this.selectDestino);
-                formData.append("data",JSON.stringify(this.arrRetenciones));
-                this.isLoading = true;
-                const response = await fetch(URL,{method:"POST",body:formData});
-                const objData = await response.json();
-                this.isLoading = false;
-                this.arrInfo = objData.data;
-                this.$refs.tableData.innerHTML = objData.html;
-                this.$refs.tableDataBanco.innerHTML = objData.html_bancos;
-                this.txtTotal = this.arrInfo.total_valor;
-                this.txtTotalLetras = this.arrInfo.total_valor_letras;
-                this.txtCuentas = this.arrInfo.total_cuentas;
-            }else{
-                this.$refs.tableData.innerHTML = "";
-                this.$refs.tableDataBanco.innerHTML = "";
-                this.txtTotal = 0;
-                this.txtTotalLetras = "";
-                this.txtCuentas = 0;
-            } */
+            this.objForm.retenciones = objData;
+        },
+
+        showTab:function(tab){
+            let tabs = this.$refs.rTabs.children;
+            let tabsContent = this.$refs.rTabsContent.children;
+            for (let i = 0; i < tabs.length; i++) {
+                tabs[i].classList.remove("active");
+                tabsContent[i].classList.remove("active")
+            }
+            tabs[tab-1].classList.add("active");
+            tabsContent[tab-1].classList.add("active")
         },
     },
     computed:{
