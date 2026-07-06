@@ -1,17 +1,17 @@
 <?php
-require "comun.inc";
-require "funciones.inc";
-require "conversor.php";
-require "funcionesSP.inc.php";
-session_start();
-$linkbd = conectar_v7();
-$linkbd->set_charset("utf8");
-titlepag();
-cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
-if (!checkPermisoLegacy("w", "teso-pagoterceros-vigant")) {
-	header("location: index2");
-	die();
-}
+	require "comun.inc";
+	require "funciones.inc";
+	require "conversor.php";
+	require "funcionesSP.inc.php";
+	session_start();
+	$linkbd = conectar_v7();
+	$linkbd->set_charset("utf8");
+	titlepag();
+	cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
+	if (!checkPermisoLegacy("w", "teso-pagoterceros-vigant")) {
+		header("location: index2");
+		die();
+	}
 ?>
 <html lang="es">
 
@@ -340,6 +340,17 @@ if (!checkPermisoLegacy("w", "teso-pagoterceros-vigant")) {
 						$_POST['concepto'] = $r[7];
 						$_POST['valorpagar'] = $r[5];
 						$_POST['estado'] = $r[9];
+						$_POST['modoPago'] = $r[11];
+						$_POST['codingreso'] = $r[12];
+						$_POST['numeroResolucion'] = $r[13];
+						$_POST['fechaR'] = $r[14];
+						$_POST['nomarch'] = $r[15];
+						if($_POST['modoPago'] == "SSF"){
+							$sqlcuenta = "SELECT nombre FROM tesomediodepago WHERE id ='{$_POST['codingreso']}'";
+							$rescuenta = mysqli_query($linkbd, $sqlcuenta);
+							$rowcuenta = mysqli_fetch_row($rescuenta);
+							$_POST['ningreso'] = $rowcuenta[0];
+						}
 					}
 
 					$sqlr = "SELECT * FROM tesopagotercerosvigant_det WHERE id_pago = '$id_pago'";
@@ -384,6 +395,13 @@ if (!checkPermisoLegacy("w", "teso-pagoterceros-vigant")) {
 						$_POST['dporcentajes'][] = $r_tt[1];
 						$_POST['ddesvaloresRet'][] = $r[1];
 					}
+
+					$codigo_dominio = $_SESSION['codigo_dominio'];
+					$ruta_save = "informacion/resolucion_no_presupuestal";
+
+					$rutaSave = $codigo_dominio ? $ruta_save . "/" . $codigo_dominio : $ruta_save; 
+					$_POST['rutaSave'] = $codigo_dominio ? $rutaSave. "/" : $ruta_save . "/";
+
 				}
 
 			//*********** cuenta origen va al credito y la destino al debito
@@ -404,7 +422,7 @@ if (!checkPermisoLegacy("w", "teso-pagoterceros-vigant")) {
 					</IFRAME>
 				</div>
 			</div>
-			<form name="form2" method="post" action="">
+			<form name="form2" method="post" action="" enctype="multipart/form-data">
 				<?php
 				$meses = array('', 'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre');
 				?>
@@ -421,7 +439,7 @@ if (!checkPermisoLegacy("w", "teso-pagoterceros-vigant")) {
 										<td style="width:5%;" class="cerrar"><a href="teso-principal.php">Cerrar</a></td>
 									</tr>
 									<tr>
-										<td style="width:80%;">
+										<td>
 											<table>
 												<tr>
 													<td class="saludo1" style="width:15%;">Numero Pago:</td>
@@ -454,6 +472,13 @@ if (!checkPermisoLegacy("w", "teso-pagoterceros-vigant")) {
 															echo "<input type='text' name='estadoC' id='estadoC' value='$valuees' style='$stylest' readonly />";
 														?>
 													</td>
+													<td style="width:12%;" class="saludo1">Modo de pago: </td>
+													<td style="width:10%;">
+														<select name="modoPago" onChange="validar();" style="width:100%;" disabled>
+															<option value="CSF" <?php if ($_POST['modoPago'] == 'CSF') echo "SELECTED" ?>>CSF</option>
+															<option value="SSF" <?php if ($_POST['modoPago'] == 'SSF') echo "SELECTED" ?>>SSF</option>
+														</select>
+													</td>
 													<td class="saludo1" style="width:15%;">Forma de Pago:</td>
 													<td style="width:15%;">
 														<select name="tipop" onChange="validar();" style="width:100%;">
@@ -465,81 +490,93 @@ if (!checkPermisoLegacy("w", "teso-pagoterceros-vigant")) {
 													</td>
 												</tr>
 												<?php
-												//**** if del cheques
-												if ($_POST['tipop'] == 'cheque') {
-													echo "<tr>
-															<td class='saludo1'>Cuenta :</td>
-															<td style='width:20%;'>
-																<input type='text' name='cb' id='cb' value='$_POST[cb]' style='width:80%;'/>&nbsp;
-																<a onClick=\"despliegamodal2('visible','2');\"  style='cursor:pointer;' title='Listado Cuentas Bancarias'>
-																	<img src='imagenes/find02.png' style='width:20px;'/>
-																</a>
-															</td>
-															<td colspan='4'>
-																	<input type='text' id='nbanco' name='nbanco' style='width:100%;' value='$_POST[nbanco]'  readonly>
-															</td>
-															<td class='saludo1'>Cheque:</td>
-															<td>
-																<input type='text' id='ncheque' name='ncheque' value='$_POST[ncheque]' style='width:100%;'>
-															</td>
-																<input type='hidden' name='banco' id='banco' value='$_POST[banco]'/>
-																<input type='hidden' id='ter' name='ter' value='$_POST[ter]'/>
+													if ($_POST['modoPago'] == 'SSF') {
+														echo"<tr>
+																<td class='saludo1'>Medio de pago:</td>
+																<td>
+																	<input type='text' id='codingreso' name='codingreso' value='{$_POST['codingreso']}' style='width:96%;' readonly>
+																	<input type='hidden' value='0' name='bin'>
+																	<input type='hidden' name='entidadAdministradora' id='entidadAdministradora' value='{$_POST['entidadAdministradora']}'>
+																</td>
+																<td colspan='6'>
+																	<input type='text' name='ningreso' id='ningreso' value='{$_POST['ningreso']}'style='width:100%;' readonly></td>
 															</tr>";
-
-
-													if ($_POST['cb'] != '') {
 													}
-												} //cierre del if de cheques
-
-												//**** if del transferencias
-												if ($_POST['tipop'] == 'transferencia') {
-													echo "<tr>
+													//**** if del cheques
+													if ($_POST['tipop'] == 'cheque') {
+														echo "<tr>
 																<td class='saludo1'>Cuenta :</td>
 																<td style='width:20%;'>
 																	<input type='text' name='cb' id='cb' value='$_POST[cb]' style='width:80%;'/>&nbsp;
-																	<a onClick=\"despliegamodal2('visible','1');\"  style='cursor:pointer;' title='Listado Cuentas Bancarias'>
+																	<a onClick=\"despliegamodal2('visible','2');\"  style='cursor:pointer;' title='Listado Cuentas Bancarias'>
 																		<img src='imagenes/find02.png' style='width:20px;'/>
 																	</a>
 																</td>
 																<td colspan='4'>
 																		<input type='text' id='nbanco' name='nbanco' style='width:100%;' value='$_POST[nbanco]'  readonly>
-																<td class='saludo1'>No Transferencia:</td>
-																<td >
-																	<input type='text' id='ntransfe' name='ntransfe' value='$_POST[ntransfe]' style='width:100%;'>
+																</td>
+																<td class='saludo1'>Cheque:</td>
+																<td>
+																	<input type='text' id='ncheque' name='ncheque' value='$_POST[ncheque]' style='width:100%;'>
 																</td>
 																	<input type='hidden' name='banco' id='banco' value='$_POST[banco]'/>
 																	<input type='hidden' id='ter' name='ter' value='$_POST[ter]'/>
 																</tr>";
-												} //cierre del if de cheques
-												if ($_POST['tipop'] == 'caja') {
-													if ($_POST['escuentas'] == '' || $_POST['escuentas'] == 'che') {
-														$_POST['escuentas'] = 'tran';
-														$_POST['cb'] = '';
-														$_POST['nbanco'] = '';
-														$_POST['banco'] = '';
-														$_POST['tcta'] = '';
-														$_POST['ter'] = '';
-														$_POST['ntransfe'] = '';
-													}
 
-													$sqlr = "SELECT cuentacaja FROM tesoparametros";
-													$res = mysqli_query($linkbd, $sqlr);
-													while ($row = mysqli_fetch_row($res)) {
-														$_POST['banco'] = $row[0];
-														$_POST['nbanco'] = buscacuenta($row[0]);
-													}
-													echo "
-															<tr>
-																<td class='saludo1'>Cuenta Caja:</td>
-																<td>
-																	<input type='text' name='banco' id='banco' value='$_POST[banco]' style='width:80%' readonly/>
-																&nbsp;
-																</td>
-																<td colspan='6'><input type='text' id='nbanco' name='nbanco' value='$_POST[nbanco]' style='width:100%' readonly></td>
 
-															</tr>
-															<input type='hidden' name='banco' id='banco' value='$_POST[banco]'/>";
-												}
+														if ($_POST['cb'] != '') {
+														}
+													} //cierre del if de cheques
+
+													//**** if del transferencias
+													if ($_POST['tipop'] == 'transferencia') {
+														echo "<tr>
+																	<td class='saludo1'>Cuenta :</td>
+																	<td style='width:20%;'>
+																		<input type='text' name='cb' id='cb' value='$_POST[cb]' style='width:80%;'/>&nbsp;
+																		<a onClick=\"despliegamodal2('visible','1');\"  style='cursor:pointer;' title='Listado Cuentas Bancarias'>
+																			<img src='imagenes/find02.png' style='width:20px;'/>
+																		</a>
+																	</td>
+																	<td colspan='4'>
+																			<input type='text' id='nbanco' name='nbanco' style='width:100%;' value='$_POST[nbanco]'  readonly>
+																	<td class='saludo1'>No Transferencia:</td>
+																	<td >
+																		<input type='text' id='ntransfe' name='ntransfe' value='$_POST[ntransfe]' style='width:100%;'>
+																	</td>
+																		<input type='hidden' name='banco' id='banco' value='$_POST[banco]'/>
+																		<input type='hidden' id='ter' name='ter' value='$_POST[ter]'/>
+																	</tr>";
+													} //cierre del if de cheques
+													if ($_POST['tipop'] == 'caja') {
+														if ($_POST['escuentas'] == '' || $_POST['escuentas'] == 'che') {
+															$_POST['escuentas'] = 'tran';
+															$_POST['cb'] = '';
+															$_POST['nbanco'] = '';
+															$_POST['banco'] = '';
+															$_POST['tcta'] = '';
+															$_POST['ter'] = '';
+															$_POST['ntransfe'] = '';
+														}
+
+														$sqlr = "SELECT cuentacaja FROM tesoparametros";
+														$res = mysqli_query($linkbd, $sqlr);
+														while ($row = mysqli_fetch_row($res)) {
+															$_POST['banco'] = $row[0];
+															$_POST['nbanco'] = buscacuenta($row[0]);
+														}
+														echo "
+																<tr>
+																	<td class='saludo1'>Cuenta Caja:</td>
+																	<td>
+																		<input type='text' name='banco' id='banco' value='$_POST[banco]' style='width:80%' readonly/>
+																	&nbsp;
+																	</td>
+																	<td colspan='6'><input type='text' id='nbanco' name='nbanco' value='$_POST[nbanco]' style='width:100%' readonly></td>
+
+																</tr>
+																<input type='hidden' name='banco' id='banco' value='$_POST[banco]'/>";
+													}
 												?>
 												<tr>
 													<td class="saludo1">Tercero:</td>
@@ -577,6 +614,7 @@ if (!checkPermisoLegacy("w", "teso-pagoterceros-vigant")) {
 													<td class="saludo1">Concepto:</td>
 													<td colspan="5">
 														<input type="hidden" value="<?php echo "1" ?>" name="oculto">
+														<input type="hidden" name="rutaSave" id="rutaSave" value="<?php echo $_POST['rutaSave'] ?>">
 														<input type="text" name="concepto" value="<?php echo $_POST['concepto'] ?>" style="width:100%;">
 													</td>
 													<td class="saludo1" style="width:8%;">Valor a Pagar:</td>
@@ -632,7 +670,7 @@ if (!checkPermisoLegacy("w", "teso-pagoterceros-vigant")) {
 												</tr>
 											</table>
 										</td>
-										<td colspan="3" style="width:20%; background:url(imagenes/siglasideal.png); background-repeat:no-repeat; background-position:center; background-size: 50% 100%;"></td>
+										
 									</tr>
 								</table>
 							</div>
@@ -753,6 +791,39 @@ if (!checkPermisoLegacy("w", "teso-pagoterceros-vigant")) {
 									}
 									?>
 									<input type='hidden' name='totalDescuentos' value="<?php echo $totaldes; ?>">
+								</table>
+							</div>
+						</div>
+						<div class="tab">
+							<input type="radio" id="tab-3" name="tabgroup1" value="3" <?php echo $check3; ?>>
+							<label for="tab-3">Anexos</label>
+							<div class="content" style="overflow-x:hidden;">
+								<table class="inicio" align="center">
+									<tr>
+										<td class="titulos" colspan="10">Resolución</td>
+										<td class="cerrar" style="width:7%;"><a href="teso-principal.php">&nbsp;Cerrar</a></td>
+									</tr>
+									<tr>
+										<td class="saludo1" style="width:10%;">Número Resolución:</td>
+										<td style="width:10%;"><input name="numeroResolucion" id="numeroResolucion" type="text" style="width:96%; text-align:center;" value="<?php echo $_POST['numeroResolucion'] ?>" readonly>
+										<td class="saludo1" style="width:10%;">Fecha Resolución:</td>
+										<td style="width:10%;">
+											<input type="text" name="fechaR"  value="<?php echo $_POST['fechaR']; ?>" style="width:100%;" readonly>
+										</td>
+										<td></td>
+									</tr>
+									<tr>
+										<td class="saludo1">Archivos Adjuntos:</td>
+										<td colspan="3"><input type="text" name="nomarch" id="nomarch" style="width:100%" value="<?php echo $_POST['nomarch']; ?>" readonly class="tamano02" /></td>
+										<td>
+											<div class='upload' style="height: 23px">
+												<?php 
+													$direcachivo = $_POST['rutaSave'].$_POST['nomarch'];
+													echo "<a href='$direcachivo' download><img src='imagenes/descargar.png' title='Descargar Archivo' ></a>";
+												?>
+											</div>
+										</td>
+									</tr>
 								</table>
 							</div>
 						</div>
