@@ -220,7 +220,7 @@ var app = new Vue({
 					(result) => {
 						if (result.isConfirmed){
 							this.activaGuardar();
-							this.dirigirNuevaVentana();
+							
 						}
 						else if (result.isDenied){
 							Swal.fire({
@@ -256,7 +256,9 @@ var app = new Vue({
 			formData.append("tipomov",tipomov);
 			Object.keys(this.selectListaNotas).forEach(e => {formData.append(`inflistanotas[${e}]`, this.selectListaNotas[e])});
 			axios.post('vue/tesoreria/teso-notasbancarias_new.php?accion=guardar', formData)
-			.then();
+			.then(
+                () => this.dirigirNuevaVentana()
+            );
 		},
 		dirigirNuevaVentana: function(){
 			Swal.fire({
