@@ -62,6 +62,7 @@
 
             $arrConcepto = $this->select($sqlConcepto);
 
+            $d['consecutivo'] = 0;
             $d['valor'] = $this->select($sql)['valor'];
             $d['cuenta'] = $arrConcepto['cuenta'];
             return $d;
@@ -79,12 +80,9 @@
             tp.id_pago,
             tr.valor,
             tp.tercero,
-            tc.ncuentaban as cuenta_banco,
-            tc.tercero as tercero_banco,
             tp.cc
             FROM tesopagotercerosvigant_retenciones AS tr
             LEFT JOIN tesopagotercerosvigant AS tp ON tp.id_pago=tr.id_egreso
-            LEFT JOIN tesobancosctas as tc ON tc.cuenta = tp.banco
             WHERE  tp.estado='S' AND MONTH(tp.fecha) = '$mes' AND YEAR(tp.fecha) = '$vigencia'
             AND tr.id_retencion='$d[id]' ORDER BY tp.id_pago";
 
@@ -105,7 +103,7 @@
                     $sql = "SELECT * FROM conceptoscontables_det 
                     WHERE codigo='$ret[codigo]'
                     AND modulo='$ret[modulo]' 
-                    AND tipo='$d[tipo]' 
+                    AND tipo='RI' 
                     AND cc LIKE '$d[cc]' 
                     ORDER BY fechainicial DESC";
 
@@ -120,9 +118,13 @@
                             }
                         }
 
+                        $d['consecutivo'] = $req['id_retencion'];
                         $d['cuenta'] = $arrConcepto['cuenta'];
                         $d['valor'] = $valor;
-                        array_push($arrData,$d);
+
+                        if($valor > 0){
+                            array_push($arrData,$d);
+                        }
                     }
                 }
             }
@@ -132,7 +134,7 @@
 
         public function selectOrdenPago($data){
             $d = $data['data'];
-            $mes = $data['mes'];
+            $mes = $data['mes'] >= 10 ? $data['mes'] : "0".$data['mes'];
             $vigencia = $data['vigencia'];
             $parametros = $data['parametros'];
             $arrData = [];
@@ -142,78 +144,77 @@
                 tr.valor,
                 tp.base,
                 tp.iva,
-                tp.id_orden,
-                tp.tercero,
-                tc.tercero as tercero_banco,
-                te.cuentabanco as cuenta_banco,
-                te.banco
+                tp.id_orden
                 FROM tesoordenpago as tp
                 INNER JOIN tesoordenpago_retenciones as tr ON tp.id_orden=tr.id_orden
-                LEFT JOIN tesoegresos as te ON tr.id_orden = te.id_orden
-                LEFT JOIN tesobancosctas as tc ON tc.ncuentaban = te.cuentabanco
                 WHERE MONTH(tp.fecha) =  '$mes' AND YEAR(tp.fecha) = '$vigencia' AND tr.id_retencion='$d[id]'
                 AND tp.estado!='R' AND tp.estado!='N' AND tp.tipo_mov='201'  ORDER BY tp.id_orden";
 
             }else{
                 $sql="SELECT tr.id_retencion,
                 tr.valor,
-                te.banco,
-                te.cuentabanco as cuenta_banco,
-                te.id_egreso,
                 tp.base,
                 tp.iva,
-                te.tercero,
                 tp.id_orden
                 FROM tesoordenpago AS tp
                 INNER JOIN tesoordenpago_retenciones as tr ON tp.id_orden=tr.id_orden
-                LEFT JOIN tesoegresos as te ON tp.id_orden = te.id_orden
                 WHERE tp.estado!='N' AND MONTH(te.fecha) =  '$mes' AND YEAR(te.fecha) = '$vigencia'
-                AND tr.id_retencion='$d[id]' AND te.estado='S' AND te.tipo_mov='201' AND tp.tipo_mov='201' ORDER BY te.id_egreso";
-            }
+                AND tr.id_retencion='$d[id]' AND tp.tipo_mov='201'";
+            }   
 
             $request = $this->select_all($sql);
             foreach ($request as $req) {
                 $sql = "SELECT valor, cc FROM tesoordenpago_det WHERE id_orden='$req[id_orden]'";
-                $orden = $this->select($sql);
-                
-                if($parametros == 1){
-                    $condicion = $d['tipo'] == "C" ? "AND destino='$d[destino]' AND conceptoingreso!= '-1'" : "";
-                    $sql="SELECT * FROM tesoretenciones_det WHERE codigo='$req[id_retencion]' $condicion ORDER BY porcentaje DESC";
-                }else{
-                    $condicion = $d['tipo'] == "C" ? "AND tesoretenciones_det.destino='$d[destino]'" : "";
-                    $sql="SELECT * FROM tesoretenciones, tesoretenciones_det  WHERE tesoretenciones_det.codigo='$req[id_retencion]'
-                    AND tesoretenciones.id=tesoretenciones_det.codigo $condicion ORDER BY porcentaje DESC";
+                $orden = $this->select_all($sql);
+                $total = 0;
+
+                foreach ($orden as $ord) {
+                    $total +=$ord['valor'];
                 }
 
-                $retenciones = $this->select_all($sql);
-                foreach ($retenciones as $ret) {
-                    if($parametros !=1 && $ret['tipo'] == 'C' && $ret['destino'] != $d['destino']){
-                        continue;
+                foreach ($orden as $ord) {
+                    if($parametros == 1){
+                        $condicion = $d['tipo'] == "C" ? "AND destino='$d[destino]' AND conceptoingreso!= '-1'" : "";
+                        $sql="SELECT * FROM tesoretenciones_det WHERE codigo='$req[id_retencion]' $condicion ORDER BY porcentaje DESC";
+                    }else{
+                        $condicion = $d['tipo'] == "C" ? "AND tesoretenciones_det.destino='$d[destino]'" : "";
+                        $sql="SELECT * FROM tesoretenciones, tesoretenciones_det  WHERE tesoretenciones_det.codigo='$req[id_retencion]'
+                        AND tesoretenciones.id=tesoretenciones_det.codigo $condicion ORDER BY porcentaje DESC";
                     }
 
-                    $sql = "SELECT * FROM conceptoscontables_det 
-                    WHERE codigo='$ret[codigo]'
-                    AND modulo='$ret[modulo]' 
-                    AND tipo='$d[tipo]' 
-                    AND cc LIKE '$orden[cc]' 
-                    ORDER BY fechainicial DESC";
+                    $retPorcentaje = $ord['valor']/$total;
+                    $retenciones = $this->select_all($sql);
 
-                    $arrConcepto = $this->select($sql);
-                    if(!empty($arrConcepto['cuenta'])){
-                        $porcentaje = $ret['porcentaje'];
-                        $valor = $orden['valor'];
+                    foreach ($retenciones as $ret) {
+                        if($parametros !=1 && $ret['tipo'] == 'C' && $ret['destino'] != $d['destino']){
+                            continue;
+                        }
+    
+                        $sql = "SELECT * FROM conceptoscontables_det 
+                        WHERE codigo='$ret[codigo]'
+                        AND modulo='$ret[modulo]' 
+                        AND tipo='RI' 
+                        AND cc LIKE '$ord[cc]' 
+                        ORDER BY fechainicial DESC";
 
-                        if($d['tipo'] == "C"){
-                            if($porcentaje <= 100){
-                                $valor = $valor*($porcentaje/100);
+    
+                        $arrConcepto = $this->select($sql);
+                        if(!empty($arrConcepto['cuenta'])){
+                            $porcentaje = $ret['porcentaje'];
+                            $valor = $req['valor'];
+                            $valor = ($valor*($porcentaje/100))*$retPorcentaje;
+
+                            $d['consecutivo'] = $req['id_orden'];
+                            $d['cuenta'] = $arrConcepto['cuenta'];
+                            $d['valor'] = round($valor);
+    
+                            if($valor > 0){
+                                array_push($arrData,$d);
                             }
                         }
-
-                        $d['cuenta'] = $arrConcepto['cuenta'];
-                        $d['valor'] = $valor;
-                        array_push($arrData,$d);
                     }
                 }
+                
             }
 
             return $arrData;
@@ -261,7 +262,10 @@
                         $d['valor'] = $req['valor']*($porcentaje/100);
                         $d['cuenta'] = $arrConcepto['cuenta'];
                         $d['cc'] = $arrConcepto['cc'];
-                        array_push($arrData,$d);
+
+                        if($d['valor'] > 0){
+                            array_push($arrData,$d);
+                        }
                     }
                 }
             }
@@ -316,8 +320,10 @@
                         $d['cuenta'] = $arrConcepto['cuenta'];
                         $d['cc'] = $arrConcepto['cc'];
 
-                        array_push($arrData,$d);
-                        break;
+                        if($d['valor'] > 0){
+                            array_push($arrData,$d);
+                            break;
+                        }
                     }
                 }
             }
@@ -376,7 +382,9 @@
                         $d['cuenta'] = $arrConcepto['cuenta'];
                         $d['cc'] = $arrConcepto['cc'];
                         
-                        array_push($arrData,$d);
+                        if($d['valor'] > 0){
+                            array_push($arrData,$d);
+                        }
                     }
                 }
             }

@@ -62,6 +62,16 @@ const app = {
     },
 
     methods: {
+        save:async function(){
+            //this.isLoading = true;
+            const response = await fetch(base_url+"/Tesoreria/Pagos/PagoTerceros/PagoTerceros/guardar",{method:"POST",body:JSON.stringify(this.objForm)});
+            const objData = await response.json();
+            //this.isLoading = false;
+
+            if(objData.status){
+                
+            }
+        },
 
         getDatosIniciales:async function(){
             this.isLoading = true;
@@ -192,6 +202,21 @@ const app = {
 
             return retenciones;
         },
+
+        totalPago:function(){
+            let total = 0;
+            const retenciones = this.objForm.retenciones.length > 0 ? this.objForm.retenciones : [];
+            
+            for (let i = 0; i < retenciones.length; i++) {
+                const ret = retenciones[i];
+                
+                for (let j = 0; j < ret.detalle.length; j++) {
+                    total += parseFloat(ret.detalle[j].valor);
+                }
+            }
+
+            return total;
+        }
     }
 }
 

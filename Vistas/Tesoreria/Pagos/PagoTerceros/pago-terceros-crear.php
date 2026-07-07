@@ -99,7 +99,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="(data,index) in objForm.retenciones" :key="index">
+                    <tr v-for="(data,index) in objForm.retenciones" :key="index" v-if="objForm.retenciones.length > 0">
                         <td>{{data.sigla+"-"+data.codigo}}</td>
                         <td>{{data.destino == "" ? "Otros" : data.destino == "N" ? "Nacional" : data.destino == "D" ? "Departamental" : "Municipal"}}</td>
                         <td>{{data.nombre}}</td>
@@ -109,6 +109,7 @@
                             </div>
                         </td>
                     </tr>
+                    <tr v-else><td colspan="10" class="text-center fw-bold">No hay datos</td></tr>
                 </tbody>
             </table>
         </div>
@@ -118,6 +119,7 @@
             <table class="table table-hover fw-normal">
                 <thead>
                     <tr class="text-center">
+                        <th>Consecutivo</th>
                         <th>Tipo</th>
                         <th>Destino</th>
                         <th>Retención/Ingreso</th>
@@ -126,8 +128,9 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <template v-for="(data,i) in objForm.retenciones" :key="i">
+                    <template v-for="(data,i) in objForm.retenciones" :key="i" v-if="objForm.retenciones.length > 0">
                         <tr v-for="(det,j) in data.detalle" :key="j">
+                            <td>{{det.consecutivo}}</td>
                             <td>{{det.sigla+"-"+data.codigo}}</td>
                             <td>{{data.destino == "" ? "Otros" : data.destino == "N" ? "Nacional" : data.destino == "D" ? "Departamental" : "Municipal"}}</td>
                             <td>{{det.nombre}}</td>
@@ -135,6 +138,10 @@
                             <td class="text-right">{{$formatNumber(det.valor)}}</td>
                         </tr>
                     </template>
+                    <tr class="text-right fw-bold">
+                        <td colspan="5">Total</td>
+                        <td>{{$formatNumber(totalPago)}}</td>
+                    </tr>
                 </tbody>
             </table>
         </div>

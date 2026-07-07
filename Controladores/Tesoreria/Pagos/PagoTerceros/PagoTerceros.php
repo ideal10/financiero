@@ -77,6 +77,25 @@
             }
         }
 
+        public function guardar(){
+            $data = json_decode(file_get_contents("php://input"),true);
+            dep($data);exit;
+            $arrValidaciones = [
+                "concepto"=>"required",
+                "mes"=>"required",
+                "tercero"=>"required",
+                "fecha"=>"required",
+                "retenciones"=>"required"
+            ];
+            
+            $arrCampos = [];
+
+            if($data['forma'] == "transferencia"){
+
+            }
+            $errores = validator()->validate([$arrValidaciones],$data)->getErrors();
+        }
+
         public function getDatosIniciales(){
             if(checkPermiso("r","tesoreria/pagos/nomina/menu")){
                 $arrRetenciones = $this->model->selectRetenciones();
@@ -104,6 +123,7 @@
                     $arrInfo = [];
 
                     foreach ($retenciones as $d) {
+                        $detalle = [];
                         $filtros = [
                             "mes"=>$mes,
                             "vigencia"=>$vigencia,
@@ -114,18 +134,22 @@
                         if($d['sigla']=="R"){
                             if($d['id']== $retencionNomina){
                                 $filtros['retencion'] = $retencionNomina;
-                                $d['detalle'][] = $this->model->selectRetencion($filtros);
+                                $rete = $this->model->selectRetencion($filtros);
+                                if(!empty($rete) && $rete['valor'] > 0){
+                                    $detalle[] = $rete;
+                                }
+                                
                             }
                             
                             $arrPagoTerceros = $this->model->selectPagoTerceros($filtros);
                             $arrOrden = $this->model->selectOrdenPago($filtros);
 
                             foreach ($arrPagoTerceros as $k) {
-                                $d['detalle'][] = $k;
+                                $detalle[] = $k;
                             }
 
                             foreach ($arrOrden as $k) {
-                                $d['detalle'][] = $k;
+                                $detalle[] = $k;
                             }
                         }else if($data['sigla']=="I"){
                             $arrRecaudo = $this->model->selectRecaudos($filtros);
@@ -133,18 +157,19 @@
                             $arrRecaudoTransferencia = $this->model->selectRecaudosTransferencias($filtros);
 
                             foreach ($arrRecaudo as $k) {
-                                $d['detalle'][] = $k;
+                                $detalle[] = $k;
                             }
 
                             foreach ($arrRecaudoPropio as $k) {
-                                $d['detalle'][] = $k;
+                                $detalle[] = $k;
                             }
 
                             foreach ($arrRecaudoTransferencia as $k) {
-                                $d['detalle'][] = $k;
+                                $detalle[] = $k;
                             }
                         }
 
+                        $d['detalle'] = $detalle;
                         if(!empty($d['detalle'])){
                             $arrInfo[] = $d;
                         }
