@@ -7,7 +7,7 @@
     ]);
     define("BASE_URL",dirname(__DIR__,2));
     define("CANT_BTNS",8);
-    define('URL', (isset($_SERVER['HTTPS']) ? "https" : "http") . "://" . $_SERVER['HTTP_HOST'] . dirname($_SERVER['SCRIPT_NAME']));
+    define('URL', rtrim( (isset($_SERVER['HTTPS']) ? "https" : "http") . "://" . $_SERVER['HTTP_HOST']  . str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'])), '/' ));
 
     require_once BASE_URL."/vendor/autoload.php";
 
