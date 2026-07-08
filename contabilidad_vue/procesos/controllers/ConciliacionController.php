@@ -189,6 +189,7 @@
 			echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
 			die();
 		}
+
 		public function guardarNota(){
 			if(!empty($_SESSION)){
 				$cuenta = $_POST["numCuenta"];
@@ -235,6 +236,37 @@
 			echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
 			die();
 		}
+		public function cargaExtracto(){
+			$strFechaInicial = strClean($_POST['fecha_inicial']);
+			$strFechaFinal = strClean($_POST['fecha_final']);
+			$strCuenta = strClean($_POST['cuenta']);
+			$arrData = array(
+				"status"=>true,
+				"extractos"=>$this->selectExtracto($strFechaInicial, $strFechaFinal, $strCuenta)
+			);
+			if (!empty($arrData['extractos']['archivo']) ) {
+
+				$extracto = $arrData['extractos']['archivo'];
+
+				$codigo_dominio = $_SESSION['codigo_dominio'] ?? null;
+
+				if ($codigo_dominio) {
+					$ruta_descarga = "informacion/extractos/$codigo_dominio/$extracto";
+				} else {
+					$ruta_descarga = "informacion/extractos/$extracto";
+				}
+
+				if (!empty($arrData['extractos']['archivo'])) {
+					$arrData['ruta'] = $ruta_descarga;
+				} else {
+					$arrData['ruta'] = '';
+				}
+			} else {
+				$arrData['ruta'] = '';
+			}
+
+			echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
+		}
 	}
 	// Validar si viene por POST o por Axios (JSON)
 	$raw = file_get_contents('php://input');
@@ -261,6 +293,9 @@
 				break;
 			case 'save':
 				$obj->save();
+				break;
+			case 'getExtracto':
+				$obj->cargaExtracto();
 				break;
 			
 		}
