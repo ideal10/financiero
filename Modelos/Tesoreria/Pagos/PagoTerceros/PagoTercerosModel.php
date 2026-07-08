@@ -1,7 +1,111 @@
 <?php
     class PagoTercerosModel extends Mysql {
+        private $data;
+        private $id;
+        private $comprobante;
+        private $cuenta;
+
         function __construct(){
             parent::__construct();
+
+            $this->comprobante = 12;
+        }
+
+        public function insertDatos($data){
+            $this->data = $data;
+            $this->cuenta = $this->data["forma"] != "caja" ? $this->data["banco"]["cuenta"] : HelperContabilidad::getCuentaCaja();
+
+            $sql ="INSERT INTO tesopagoterceros(
+                tercero,
+                banco,
+                valor,
+                mes,
+                concepto,
+                cc,
+                estado,
+                fecha,
+                anos
+            ) VALUES(?,?,?,?,?,?,?,?,?)";
+
+            $this->id = $this->insert($sql,[
+                $this->data["tercero"]["cedulanit"],
+                $this->cuenta,
+                $this->data["total_pago"],
+                $this->data["mes"],
+                $this->data["concepto"],
+                "01",
+                "S",
+                $this->data["fecha"],
+                $this->data["vigencia"]
+            ]);
+
+            HelperContabilidad::setComprobanteCab(
+                [
+                    "consecutivo"=>$this->id,
+                    "fecha"=>$this->data["fecha"],
+                    "concepto"=>$this->data["concepto"],
+                    "total"=> $this->data["total_pago"],
+                    "comprobante"=>$this->comprobante,
+                    "con"=>$this
+                ]
+            );
+
+            $this->insertDatosDet();
+
+            return $this->id;
+        }
+
+        public function insertDatosDet(){
+            $detalle = $this->data["retenciones"];
+
+            foreach($detalle as $det){
+                $retenciones = $det["detalle"];
+                foreach($retenciones as $ret){
+                    $sql = "INSERT INTO tesopagoterceros_det(
+                        id_pago,
+                        movimiento,
+                        tipo,
+                        valor,
+                        cuenta,
+                        estado,
+                        anio,
+                        cc
+                    ) VALUES(?,?,?,?,?,?,?,?)";
+
+                    $this->insert($sql,[
+                        $this->id,
+                        $ret["codigo"],
+                        $ret["sigla"],
+                        $ret["valor"],
+                        $ret["cuenta"],
+                        "S",
+                        $this->data["vigencia"],
+                        $ret["cc"],
+                    ]);
+
+                    HelperContabilidad::setComprobanteDet([
+                        "conceptos"=>[
+                            [
+                                "debito"=>"S",
+                                "credito"=>"N",
+                                "cuenta"=>$ret["cuenta"],
+                            ],
+                            [
+                                "debito"=>"N",
+                                "credito"=>"S",
+                                "cuenta"=>$this->cuenta,
+                            ]
+                        ],
+                        "consecutivo"=>$this->id,
+                        "comprobante"=>$this->comprobante,
+                        "centro"=>$ret["cc"],
+                        "valor"=>$ret["valor"],
+                        "tercero"=>$this->data["tercero"]["cedulanit"],
+                        "descripcion"=>"PAGO RECAUDO A TERCERO MES {$this->data["mes"]} DEL {$this->data["vigencia"]}",
+                        "vigencia"=>$this->data["vigencia"],
+                    ]);
+                }
+            }
         }
 
         public function selectRetenciones(){
@@ -104,7 +208,7 @@
                     WHERE codigo='$ret[codigo]'
                     AND modulo='$ret[modulo]' 
                     AND tipo='RI' 
-                    AND cc LIKE '$d[cc]' 
+                    AND cc LIKE '$req[cc]' 
                     ORDER BY fechainicial DESC";
 
                     $arrConcepto = $this->select($sql);
@@ -118,6 +222,7 @@
                             }
                         }
 
+                        $d["cc"] = $req["cc"];
                         $d['consecutivo'] = $req['id_retencion'];
                         $d['cuenta'] = $arrConcepto['cuenta'];
                         $d['valor'] = $valor;
@@ -204,6 +309,7 @@
                             $valor = $req['valor'];
                             $valor = ($valor*($porcentaje/100))*$retPorcentaje;
 
+                            $d["cc"] = $ord["cc"];
                             $d['consecutivo'] = $req['id_orden'];
                             $d['cuenta'] = $arrConcepto['cuenta'];
                             $d['valor'] = round($valor);

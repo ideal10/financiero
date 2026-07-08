@@ -37,6 +37,7 @@ const app = {
             selectRetenciones:"",
             arrMeses:[],
             arrRetenciones:[],
+            errores:{},
             objForm:{
                 fecha:new Date().toISOString().split("T")[0],
                 forma:"transferencia",
@@ -63,6 +64,7 @@ const app = {
 
     methods: {
         save:async function(){
+            this.objForm["total_pago"] = this.totalPago;
             //this.isLoading = true;
             const response = await fetch(base_url+"/Tesoreria/Pagos/PagoTerceros/PagoTerceros/guardar",{method:"POST",body:JSON.stringify(this.objForm)});
             const objData = await response.json();
@@ -70,6 +72,8 @@ const app = {
 
             if(objData.status){
                 
+            }else{
+                this.errores = objData.errores;
             }
         },
 

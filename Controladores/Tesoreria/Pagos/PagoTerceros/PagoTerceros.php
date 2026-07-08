@@ -79,21 +79,47 @@
 
         public function guardar(){
             $data = json_decode(file_get_contents("php://input"),true);
-            dep($data);exit;
+            //dep($data);exit;
             $arrValidaciones = [
                 "concepto"=>"required",
                 "mes"=>"required",
                 "tercero"=>"required",
                 "fecha"=>"required",
-                "retenciones"=>"required"
+                "retenciones"=>"required;retenciones/ingresos"
             ];
             
-            $arrCampos = [];
+            $arrCampos = [
+                "concepto"=>$data['concepto'],
+                "mes"=>$data['mes'],
+                "tercero"=>$data['tercero']["cedulanit"],
+                "fecha"=>$data['fecha'],
+                "retenciones"=>$data['retenciones']
+            ];
 
-            if($data['forma'] == "transferencia"){
-
+            if($data['forma'] != "caja"){
+                $arrValidaciones['cuenta_banco'] = "required;cuenta bancaria";
+                $arrCampos["cuenta_banco"] = $data['banco']["cuenta_banco"];
             }
-            $errores = validator()->validate([$arrValidaciones],$data)->getErrors();
+
+            $errores = validator()->validate($arrValidaciones,$arrCampos)->getErrors();
+            if(empty($errores)){
+                try{
+                    $this->model->beginTransaction();
+
+                    $request = $this->model->insertDatos($data);
+                    $arrResponse  = array("status"=>true,"msg"=>"Datos guardados.","consecutivo"=>$request);
+
+                    $this->model->commit();
+
+                }catch(Exception $e){
+                    $this->model->rollback();
+                    $arrResponse = array("status"=>false,"msg"=>"Ha ocurrido un error, intente de nuevo.","error"=>$e->getMessage());
+                }
+            }else{
+                $arrResponse = array("status"=>false,"errores"=>$errores);
+            }
+
+            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
 
         public function getDatosIniciales(){

@@ -9,12 +9,14 @@
             <div class="form-control">
                 <label class="form-label " for="">Fecha:</label>
                 <input type="date" v-model="objForm.fecha" >
+                <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.fecha" :key="index">{{data}}</li></ul>
             </div>
             <div class="form-control">
                 <label class="form-label" for="">Mes:</label>
                 <select v-model="objForm.mes">
                     <option :value="data.id" v-for="(data,index) in arrMeses" :key="index">{{data.nombre}}</option>
                 </select>
+                <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.mes" :key="index">{{data}}</li></ul>
             </div>
             <div class="form-control">
                 <label class="form-label" for="">Forma de pago:</label>
@@ -23,6 +25,7 @@
                     <option value="transferencia">Transferencia</option>
                     <option value="cheque">Cheque</option>
                 </select>
+                <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.forma" :key="index">{{data}}</li></ul>
             </div>
         </div>
         <div class="d-flex w-50">
@@ -32,6 +35,7 @@
                     <input type="text" class="bg-warning cursor-pointer w-25" v-model="objForm.banco.cuenta_banco"  @dblclick="isModalCuentasBancarias=true;getSearch(1,'bancos')">
                     <input type="text" :value="objForm.banco.nombre" disabled>
                 </div>
+                <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.cuenta_banco" :key="index">{{data}}</li></ul>
             </div>
             <div class="form-control">
                 <label class="form-label">Tercero <span class="text-danger fw-bolder">*</span>:</label>
@@ -39,12 +43,14 @@
                     <input type="text" class="bg-warning cursor-pointer w-25" v-model="objForm.tercero.cedulanit" @dblclick="isModalTercero=true;getSearch(1,'terceros')">
                     <input type="text" :value="objForm.tercero.nombre" disabled>
                 </div>
+                <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.tercero" :key="index">{{data}}</li></ul>
             </div>
         </div>
     </div>
     <div class="form-control">
         <label class="form-label " for="">Concepto:</label>
         <input type="text" v-model="objForm.concepto" >
+        <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.concepto" :key="index">{{data}}</li></ul>
     </div>
     <div class="d-flex">
         <div class="d-flex w-50">
@@ -80,7 +86,7 @@
         </div>
     </div>
 </div>
-
+<ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.retenciones" :key="index">{{data}}</li></ul>
 <div ref="rTabs" class="nav-tabs p-1">
     <div class="nav-item active" @click="showTab(1)">Retenciones/Ingresos</div>
     <div class="nav-item" @click="showTab(2)">Valores y cuentas contables</div>
