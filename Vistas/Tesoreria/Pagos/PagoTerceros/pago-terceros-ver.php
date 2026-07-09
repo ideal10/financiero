@@ -68,7 +68,9 @@
     <table class="table table-hover fw-normal">
         <thead>
             <tr class="text-center">
+                <th>Consecutivo</th>
                 <th>Tipo</th>
+                <th>Destino</th>
                 <th>Retención/Ingreso</th>
                 <th>Cuenta contable</th>
                 <th>Valor</th>
@@ -77,14 +79,16 @@
         <tbody>
             <template v-for="(data,i) in objForm.retenciones" :key="i" v-if="objForm.retenciones.length > 0">
                 <tr v-for="(det,j) in data.detalle" :key="j">
+                    <td>{{det.consecutivo}}</td>
                     <td>{{det.tipo+"-"+det.movimiento}}</td>
+                    <td>{{det.destino == "" ? "Otros" : det.destino == "N" ? "Nacional" : det.destino == "D" ? "Departamental" : "Municipal"}}</td>
                     <td>{{det.nombre}}</td>
                     <td>{{det.cuenta}}</td>
                     <td class="text-right">{{$formatNumber(det.valor)}}</td>
                 </tr>
             </template>
             <tr class="text-right fw-bold">
-                <td colspan="3">Total</td>
+                <td colspan="5">Total</td>
                 <td>{{$formatNumber(totalPago)}}</td>
             </tr>
         </tbody>

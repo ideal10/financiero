@@ -69,8 +69,10 @@
                         cuenta,
                         estado,
                         anio,
-                        cc
-                    ) VALUES(?,?,?,?,?,?,?,?)";
+                        cc,
+                        destino,
+                        consecutivo
+                    ) VALUES(?,?,?,?,?,?,?,?,?,?)";
 
                     $this->insert($sql,[
                         $this->id,
@@ -81,6 +83,8 @@
                         "S",
                         $this->data["vigencia"],
                         $ret["cc"],
+                        $det["destino"],
+                        $ret["consecutivo"],
                     ]);
 
                     HelperContabilidad::setComprobanteDet([

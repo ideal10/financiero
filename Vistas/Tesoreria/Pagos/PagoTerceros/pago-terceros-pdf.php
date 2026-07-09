@@ -107,6 +107,8 @@
         $pdf->strFecha = $strFecha;
         $pdf->strTitulo = $strTitulo;
         $pdf->strModulo = $data['modulo'];
+        $pdf->strEstado = $arrData["estado"];
+
 
         // set document information
         $pdf->SetCreator(PDF_CREATOR);
@@ -160,17 +162,23 @@
         $pdf->ln();
         $pdf->ln();
         $pdf->SetFillColor($colores['blue_light']['rgb']['r'],$colores['blue_light']['rgb']['g'],$colores['blue_light']['rgb']['b']);
+        $pdf->MultiCell(20,4,"Consecutivo","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(20,4,"Tipo","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(115,4,"Retencion/Ingreso","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(55,4,"Valor","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(20,4,"Destino","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(80,4,"Retencion/Ingreso","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(50,4,"Valor","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
         $pdf->SetFillColor($colores['white']['rgb']['r'],$colores['white']['rgb']['g'],$colores['white']['rgb']['b']);
 
         $detalle = $arrData['retenciones'][0]["detalle"];
+        $destinos = [""=>"Otros","D"=>"Departamental","N"=>"Nacional","M"=>"Municipal"];
         foreach ($detalle as $det) {
+            $destino = $destinos[$det["destino"]];
+            $pdf->MultiCell(20,4,$det['consecutivo'],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(20,4,$det['tipo']."-".$det["movimiento"],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(115,4,$det['nombre'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(55,4,formatNum($det['valor']),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(20,4,$destino,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(80,4,$det['nombre'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(50,4,formatNum($det['valor']),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->ln();
 
             if($pdf->GetY() > 230){
@@ -179,9 +187,9 @@
         }
 
         $pdf->SetFillColor($colores['blue_light']['rgb']['r'],$colores['blue_light']['rgb']['g'],$colores['blue_light']['rgb']['b']);
-        $pdf->MultiCell(135,4,"Totales","LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(140,4,"Totales","LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->SetFillColor($colores['white']['rgb']['r'],$colores['white']['rgb']['g'],$colores['white']['rgb']['b']);
-        $pdf->MultiCell(55,4,formatNum($arrData['valor']),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(50,4,formatNum($arrData['valor']),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
         $pdf->ln();
 

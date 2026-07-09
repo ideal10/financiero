@@ -140,7 +140,7 @@
                         $arrResponse = array("status"=>false,"msg"=>"No es posible guardar, la fecha está bloqueada.");
                     }
                 }else{
-                    $arrResponse = array("status"=>false,"errores"=>$errores);
+                    $arrResponse = array("status"=>false,"msg"=>"Por favor, revise los campos obligatorios","errores"=>$errores);
                 }
     
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
