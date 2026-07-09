@@ -125,11 +125,11 @@ if(!empty($arrCab)){
     if ($rowBarras != null) {
         $codini = $rowBarras['codini'];
         $cod01 = $rowBarras['codigo'];//codigo GS1 Asignado
-        $codtotn = "($codini)$cod01(8020)$cod02$cod03$cod04$cod05(8024)03(3900)$cod06(96)$cod07";
-        $codtot = chr(241) . $codini . $cod01 . "8020" . "$cod02$cod03$cod04$cod05" . chr(241) . "8024" . "03" . chr(241) . "3900" . $cod06 . chr(241) . "96" . $cod07;
+        $codtotn = "($codini)$cod01(8020)1$cod02$cod03$cod04$cod05(8024)03(3900)$cod06(96)$cod07";
+        $codtot = chr(241) . $codini . $cod01 . "8020" . "1$cod02$cod03$cod04$cod05" . chr(241) . "8024" . "03" . chr(241) . "3900" . $cod06 . chr(241) . "96" . $cod07;
     } else {
-        $codtotn = "(8020)$cod02$cod03$cod04$cod05(8024)03(3900)$cod06(96)$cod07";
-        $codtot = chr(241) . "8020" . "$cod02$cod03$cod04$cod05" . chr(241) . "8024" . "03" . chr(241) . "3900" . $cod06 . chr(241) . "96" . $cod07;
+        $codtotn = "(8020)1$cod02$cod03$cod04$cod05(8024)03(3900)$cod06(96)$cod07";
+        $codtot = chr(241) . "8020" . "1$cod02$cod03$cod04$cod05" . chr(241) . "8024" . "03" . chr(241) . "3900" . $cod06 . chr(241) . "96" . $cod07;
     }
     
     
