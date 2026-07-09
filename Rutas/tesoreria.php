@@ -23,6 +23,7 @@
     $router->setRoute("tesoreria/pagos/terceros/crear/","Tesoreria/Pagos/PagoTerceros/PagoTerceros/crear");
     $router->setRoute("tesoreria/pagos/terceros/buscar/","Tesoreria/Pagos/PagoTerceros/PagoTerceros/buscar");
     $router->setRoute("tesoreria/pagos/terceros/ver/","Tesoreria/Pagos/PagoTerceros/PagoTerceros/ver");
+    $router->setRoute("tesoreria/pagos/terceros/pdf/","Tesoreria/Pagos/PagoTerceros/PagoTerceros/pdf");
 
     $router->setRoute("tesoreria/informes/egresos/","Tesoreria/Informes/InformeEgresos/informe");
 

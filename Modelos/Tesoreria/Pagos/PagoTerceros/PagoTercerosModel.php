@@ -108,6 +108,112 @@
             }
         }
 
+        public function selectDatos(array $filtros){
+            $intPaginaNow = $filtros['pagina'];
+            $intPaginas = $filtros['paginas'];
+            $strFechaInicial = $filtros['fecha_inicial'];
+            $strFechaFinal = $filtros['fecha_final'];
+            $strCodigo = $filtros['codigo'];
+            $strTercero = $filtros['tercero'];
+            $strBuscar =$filtros['buscar'];
+
+            $limit ="";
+            $intInicio = ($intPaginaNow-1)*$intPaginas;
+           
+
+            if($intPaginas != 0){
+                $limit = " LIMIT $intInicio,$intPaginas";
+            }            
+
+            $sql = "SELECT 
+            id_pago as id,
+            DATE_FORMAT(fecha,'%d/%m/%Y') as fecha,
+            concepto,
+            estado,
+            tercero,
+            banco,
+            valor 
+            FROM tesopagoterceros
+            WHERE id_pago LIKE '$strCodigo%'
+            AND concepto LIKE '$strBuscar%'
+            AND tercero LIKE '$strTercero%'
+            AND fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' 
+            ORDER BY id_pago DESC $limit";
+            
+            $sqlTotal = "SELECT  count(*) as total
+            FROM tesopagoterceros
+            WHERE id_pago LIKE '$strCodigo%'
+            AND concepto LIKE '$strBuscar%'
+            AND tercero LIKE '$strTercero%'
+            AND fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' ";
+
+            $request = $this->select_all($sql);
+
+            foreach($request as &$req){
+                $req["tercero"] = getTercero($req["tercero"]);
+                $req["banco"] = HelperVarios::getCuentaBanco($request["banco"]);
+            }
+
+            $totalRecords = $this->select($sqlTotal)['total'];
+            $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
+
+            //calcular las paginas
+            $totalPages = $totalPages == 0 ? 1 : $totalPages;
+            
+            
+            $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));
+            if ($startPage + CANT_BTNS - 1 > $totalPages) {
+                $startPage = max(1, $totalPages - CANT_BTNS + 1);
+            }
+            $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
+            $arrResponse = array(
+                "data"=>$request,
+                "start_page"=>$startPage,
+                "limit_page"=>$limitPages,
+                "total_pages"=>$totalPages
+            );
+
+            return $arrResponse;
+            
+        }
+
+        public function selectDato($id){
+            $sql = "SELECT *,
+            id_pago as consecutivo,
+            DATE_FORMAT(fecha,'%d/%m/%Y') as fecha_formato 
+            FROM tesopagoterceros WHERE id_pago =?";
+
+            $request = $this->select($sql,[$id]);
+
+            if(!empty($request)){
+                $sqlRet = "SELECT * FROM tesoretenciones WHERE estado = 'S'";
+                $retenciones = $this->select_all($sqlRet);
+                $arrRetenciones = [];
+                
+                foreach($retenciones as $ret){
+                    $arrRetenciones[$ret["codigo"]] = $ret["nombre"];
+                }
+            
+                $sql = "SELECT * FROM tesopagoterceros_det WHERE id_pago =?";
+                $detalle = $this->select_all($sql,[$id]);
+
+                foreach($detalle as &$det){
+                    $det["nombre"] = $arrRetenciones[$det["movimiento"]];
+                }
+
+                $request["tercero"] = getTercero($request["tercero"]);
+                $request["banco"] = HelperVarios::getCuentaBanco($request["banco"]);
+                $request["retenciones"][0]["detalle"] = $detalle;
+            }
+
+            return $request;
+        }
+
+        public function delDatos($id){
+            $this->update("UPDATE tesopagoterceros SET estado =? WHERE id_pago = ? ",["N",$id]);
+            $this->update("UPDATE comprobante_cab SET estado =? WHERE numerotipo = ? AND tipo_comp = ?",[0,$id,$this->comprobante]);
+        }
+
         public function selectRetenciones(){
             $sql = "SELECT cab.id,det.codigo,cab.nombre,cab.tipo,det.destino 
             FROM tesoretenciones cab

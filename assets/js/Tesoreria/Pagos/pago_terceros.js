@@ -30,6 +30,8 @@ const app = {
             strBuscar:"",
             strFechaFinal:new Date().toISOString().split("T")[0],
             strFechaInicial:new Date(new Date().getFullYear(), 0, 1).toISOString().split("T")[0],
+            strCodigo:"",
+            strTercero:"",
 
             //Variables
             selectDestino:"",
@@ -37,8 +39,10 @@ const app = {
             selectRetenciones:"",
             arrMeses:[],
             arrRetenciones:[],
+            arrConsecutivos:[],
             errores:{},
             objForm:{
+                consecutivo:"",
                 fecha:new Date().toISOString().split("T")[0],
                 forma:"transferencia",
                 banco:{cuenta_banco:"",nombre:""},
@@ -64,16 +68,54 @@ const app = {
 
     methods: {
         save:async function(){
+            const vue = this;
             this.objForm["total_pago"] = this.totalPago;
-            //this.isLoading = true;
-            const response = await fetch(base_url+"/Tesoreria/Pagos/PagoTerceros/PagoTerceros/guardar",{method:"POST",body:JSON.stringify(this.objForm)});
-            const objData = await response.json();
-            //this.isLoading = false;
 
+            Swal.fire({
+                title:"¿Estás segur@ de guardar?",
+                text:"",
+                icon: 'warning',
+                showCancelButton:true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText:"Sí, guardar",
+                cancelButtonText:"No, cancelar"
+            }).then(async function(result){
+                if(result.isConfirmed){
+
+                    vue.isLoading = true;
+                    const response = await fetch(base_url+"/Tesoreria/Pagos/PagoTerceros/PagoTerceros/guardar",{method:"POST",body:JSON.stringify(vue.objForm)});
+                    const objData = await response.json();
+                    vue.isLoading = false;
+
+                    if(objData.status){
+                        Swal.fire("Guardado",objData.msg,"success");
+                        setTimeout(function(){
+                            window.location.href=base_url+"/tesoreria/pagos/terceros/ver/"+objData.id;
+                        },1500);
+                    }else{
+                        vue.errores = objData.errores;
+                        Swal.fire("Error",objData.msg,"error");
+                    }
+                }
+            });
+        },
+
+        getDatos:async function(){
+            const codigo = this.$refs.intConsecutivo.value;
+            let formData = new FormData();
+            formData.append("codigo",codigo);
+            formData.append("tipo_egreso",this.intTipoEgreso);
+            this.isLoading = true;
+            const response = await fetch(base_url+"/Tesoreria/Pagos/PagoTerceros/PagoTerceros/getDatos",{method:"POST",body:formData});
+            const objData = await response.json();
+            this.isLoading = false;
             if(objData.status){
-                
+                this.objForm = objData.data;
+                this.arrMeses = objData.meses;
+                this.arrConsecutivos = objData.consecutivos;
             }else{
-                this.errores = objData.errores;
+                window.location.href=base_url+"/tesoreria/pagos/terceros/ver/"+objData.consecutivo;
             }
         },
 
@@ -195,7 +237,54 @@ const app = {
             tabs[tab-1].classList.add("active");
             tabsContent[tab-1].classList.add("active")
         },
+
+        nextItem:function(type){
+            let id = this.objForm.consecutivo;
+            let index = this.arrConsecutivos.findIndex(function(e){return e.id == id});
+            if(type=="next" && this.arrConsecutivos[++index]){
+                id = this.arrConsecutivos[index++].id;
+            }else if(type=="prev" && this.arrConsecutivos[--index]){
+                id = this.arrConsecutivos[index--].id;
+            }
+            window.location.href=base_url+'/tesoreria/pagos/terceros/ver/'+id;
+        },
+
+        pdf:function(id){
+            window.open(base_url+"/tesoreria/pagos/terceros/pdf/"+id, '_blank');
+        },
+
+        view:function(id){
+            window.location.href=base_url+'/tesoreria/pagos/terceros/ver/'+id;
+        },
+
+        del:function(id){
+            const vueObj = this;
+            Swal.fire({
+                title:"¿Esta seguro de anular?",
+                text:"",
+                icon: 'warning',
+                showCancelButton:true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText:"Sí, anular",
+                cancelButtonText:"No, cancelar"
+            }).then(async function(result){
+                if(result.isConfirmed){
+                    const formData = new FormData();
+                    formData.append("id",id);
+                    vueObj.isLoading = true;
+                    const response = await fetch(base_url+"/Tesoreria/Pagos/PagoTerceros/PagoTerceros/delDatos",{method:"POST",body:formData});
+                    const objData = await response.json();
+                    vueObj.isLoading = false;
+                    if(objData.status){
+                        Swal.fire("Guardado",objData.msg,"success");
+                        vueObj.getSearch(vueObj.intPagina,"buscar");
+                    }
+                }
+            });
+        },
     },
+
     computed:{
         filterRetenciones:function(){
             const vueContext = this;
