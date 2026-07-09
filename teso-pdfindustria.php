@@ -235,8 +235,8 @@ $cod06 = str_pad(($_POST['saldopagar'] + $vcobrorecibo), 10, "0", STR_PAD_LEFT);
 $cod07 = "$fecdi[0]$fecdi[1]$fecdi[2]";//fecha limite
 $cod04 = $fecdi[0];
 //$codtotn = "($codini)$cod01(8020)$cod02$cod03$cod04$cod05(3900)$cod06(96)$cod07";
-$codtotn = "($codini)$cod01(8020)$cod04$cod03(8024)03(3900)$cod06(96)$cod07";
-$codtot = chr(241) . $codini . $cod01 . "8020" . "$cod04$cod03" . chr(241) . "8024" . "03" . chr(241) . "3900" . $cod06 . chr(241) . "96" . $cod07;
+$codtotn = "($codini)$cod01(8020)$cod04$cod03(8024)02(3900)$cod06(96)$cod07";
+$codtot = chr(241) . $codini . $cod01 . "8020" . "$cod04$cod03" . chr(241) . "8024" . "02" . chr(241) . "3900" . $cod06 . chr(241) . "96" . $cod07;
 
 $pdf->SetY(132);
 $pdf->SetX(135);
