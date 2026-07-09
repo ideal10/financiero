@@ -1251,7 +1251,7 @@
 						"comando"=>"",
 						"orden"=>2,
 						"estado"=>1,
-						"ruta"=>"inve-buscarArticulos",
+						"ruta"=>"almacen/recursos/articulo/buscar",
 					],
 
 					[

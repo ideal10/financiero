@@ -347,7 +347,7 @@ if (!checkPermisoLegacy("w", "inve-menu-registro-no-contable.php")) {
                         <div class="d-flex">
                             <div class="form-control justify-between">
                                 <label class="form-label m-0" for=""></label>
-                                <input type="search" v-model="txtSearchArticulo" placeholder="Busca por código o nombre">
+                                <input type="search" v-model="txtSearchArticulo" placeholder="Busca por código o nombre" @keyup.enter="getDataArticulos()">
                             </div>
 
                             <div class="form-control w-25">

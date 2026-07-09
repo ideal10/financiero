@@ -180,6 +180,14 @@ if (!checkPermisoLegacy("u", "cont-buscaconciliacion")) {
 									<td class="text-center"><span class="badge" :class="txtDiferencia >= 0 && txtDiferencia <= 1 ? 'badge-success' : 'badge-danger'">{{txtDiferencia >= 0 && txtDiferencia <= 1 ? 'Conciliado' : 'No conciliado'}}</span></td>
 									<td class="fw-bold">Observaciónes Generales:</td>
 									<td><img src="imagenes/notaf.png" class="icobut" @click="abrirRegistro('G','',txtFechaInicial,)" title="Notas" /></td>
+									<td class="fw-bold">Extracto</td>
+									<td class="text-right">{{ formatNum(txtSaldoExtractoSave)}}</td>
+									<td style='width:5.5%;text-align:center;'>
+										<img v-if="txtSaldoExtractoArchivo && txtSaldoExtractoArchivo !== ''" src='imagenes/descargar_pdf.png' style='height:25px; width:25px; cursor:pointer;' title='Descargar Extracto' @click="descargarExtracto()" />
+										<img v-else src='imagenes/descargar_pdf2.png' style='height:25px; width:25px;' title='Sin Extracto'/>
+									</td>
+									<td style='width:5.5%;text-align:center;'><img src='imagenes/subir_archivo.png' class='icoop' title='Subir Extracto Bancario' onClick="" style='height:25px; width:25px;'/></td>
+									
 								</tr>
 							</tbody>
 						</table>
