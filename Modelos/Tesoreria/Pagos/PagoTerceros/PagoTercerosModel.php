@@ -234,6 +234,7 @@ class PagoTercerosModel extends Mysql
             FROM tesoretenciones cab
             INNER JOIN tesoretenciones_det det ON cab.codigo = det.codigo
             WHERE cab.estado = 'S' GROUP BY cab.codigo ORDER BY cab.codigo";
+
         $request = $this->select_all($sql);
         $total = count($request);
         if ($total > 0) {
@@ -319,7 +320,7 @@ class PagoTercerosModel extends Mysql
 
         foreach ($request as $req) {
             $sql = "SELECT * FROM tesoretenciones_det 
-                WHERE codigo='$req[id_retencion]' $condicion 
+                WHERE codigo='$d[codigo]' $condicion 
                 ORDER BY porcentaje DESC";
 
             $retenciones = $this->select_all($sql);
@@ -329,7 +330,7 @@ class PagoTercerosModel extends Mysql
                 }
 
                 $sql = "SELECT * FROM conceptoscontables_det 
-                    WHERE codigo='$d[codigo]'
+                    WHERE codigo='$ret[conceptoingreso]'
                     AND modulo='$ret[modulo]' 
                     AND tipo='RI' 
                     AND cc LIKE '$req[cc]' 
@@ -404,12 +405,14 @@ class PagoTercerosModel extends Mysql
             foreach ($orden as $ord) {
                 if ($parametros == 1) {
                     $condicion = $d['tipo'] == "C" ? "AND destino='$d[destino]' AND conceptoingreso!= '-1'" : "";
-                    $sql = "SELECT * FROM tesoretenciones_det WHERE codigo='$req[id_retencion]' $condicion ORDER BY porcentaje DESC";
+                    $sql = "SELECT * FROM tesoretenciones_det WHERE codigo='$d[codigo]' $condicion ORDER BY porcentaje DESC";
                 } else {
-                    $condicion = $d['tipo'] == "C" ? "AND tesoretenciones_det.destino='$d[destino]'" : "";
-                    $sql = "SELECT * FROM tesoretenciones, tesoretenciones_det  WHERE tesoretenciones_det.codigo='$req[id_retencion]'
-                        AND tesoretenciones.id=tesoretenciones_det.codigo $condicion ORDER BY porcentaje DESC";
+                    $condicion = $d['tipo'] == "C" ? "AND det.destino='$d[destino]'" : "";
+                    $sql = "SELECT * FROM tesoretenciones cab 
+                    INNER JOIN tesoretenciones_det det ON det.codigo = cab.codigo  
+                    WHERE det.codigo='$d[codigo]' $condicion ORDER BY det.porcentaje DESC";
                 }
+
 
                 $retPorcentaje = $ord['valor'] / $total;
                 $retenciones = $this->select_all($sql);
@@ -420,7 +423,7 @@ class PagoTercerosModel extends Mysql
                     }
 
                     $sql = "SELECT * FROM conceptoscontables_det 
-                        WHERE codigo='$d[codigo]'
+                        WHERE codigo='$ret[conceptoingreso]'
                         AND modulo='$ret[modulo]' 
                         AND tipo='RI' 
                         AND cc LIKE '$ord[cc]' 
@@ -466,16 +469,19 @@ class PagoTercerosModel extends Mysql
             INNER JOIN tesorecaudotransferencia tr ON td.id_recaudo=tr.id_recaudo
             WHERE tr.estado='S' 
             AND MONTH(tr.fecha) = '$mes' AND YEAR(tr.fecha) = '$vigencia'
-            AND td.ingreso='$d[id]' GROUP BY td.ingreso";
+            AND td.ingreso='$d[codigo]' GROUP BY td.ingreso";
 
         $request = $this->select_all($sql);
 
 
         foreach ($request as $req) {
+            $sql = "SELECT * FROM  tesoingresos_det 
+                WHERE codigo='$d[codigo]'
+                AND vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '$d[codigo]')";
             $ingresos = $this->select_all($sql);
 
             foreach ($ingresos as $ingr) {
-                $sql = "SELECT * FROM conceptoscontables_det WHERE codigo='$d[codigo]'
+                $sql = "SELECT * FROM conceptoscontables_det WHERE codigo='$ingr[concepto]'
                     AND modulo='4' AND tipo='C' AND cuenta LIKE '2%' 
                     ORDER BY fechainicial DESC";
 
@@ -525,13 +531,13 @@ class PagoTercerosModel extends Mysql
 
         foreach ($request as $req) {
             $sql = "SELECT * FROM  tesoingresos_det 
-                WHERE codigo='$req[ingreso]'
-                AND vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '$req[ingreso]')";
+                WHERE codigo='$d[codigo]'
+                AND vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '$d[codigo]')";
 
             $ingresos = $this->select_all($sql);
             foreach ($ingresos as $ingr) {
                 $sql = "SELECT * FROM conceptoscontables_det 
-                    WHERE codigo='$d[codigo]'
+                    WHERE codigo='$ingr[concepto]'
                     AND modulo='4' 
                     AND tipo='C' 
                     AND (cuenta LIKE '4%' OR cuenta LIKE '2%'
@@ -593,7 +599,7 @@ class PagoTercerosModel extends Mysql
             $ingresos = $this->select_all($sql);
             foreach ($ingresos as $ingr) {
                 $sql = "SELECT * FROM conceptoscontables_det 
-                    WHERE codigo='$d[codigo]'
+                    WHERE codigo='$ingr[concepto]'
                     AND modulo='4' 
                     AND tipo='C' 
                     AND cuenta LIKE '2%' 
