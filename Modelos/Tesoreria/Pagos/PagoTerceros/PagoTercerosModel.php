@@ -187,10 +187,14 @@ class PagoTercerosModel extends Mysql
 
     public function selectDato($id)
     {
-        $sql = "SELECT *,anos as vigencia,
-            id_pago as consecutivo,
-            DATE_FORMAT(fecha,'%d/%m/%Y') as fecha_formato 
-            FROM tesopagoterceros WHERE id_pago =?";
+        $sql = "SELECT te.*,
+            te.anos as vigencia,
+            te.id_pago as consecutivo,
+            me.nombre as nombre_mes,
+            DATE_FORMAT(te.fecha,'%d/%m/%Y') as fecha_formato 
+            FROM tesopagoterceros te
+            INNER JOIN meses me ON me.id = te.mes
+            WHERE id_pago =?";
 
         $request = $this->select($sql, [$id]);
 
@@ -325,7 +329,7 @@ class PagoTercerosModel extends Mysql
                 }
 
                 $sql = "SELECT * FROM conceptoscontables_det 
-                    WHERE codigo='$ret[codigo]'
+                    WHERE codigo='$d[codigo]'
                     AND modulo='$ret[modulo]' 
                     AND tipo='RI' 
                     AND cc LIKE '$req[cc]' 
@@ -416,12 +420,11 @@ class PagoTercerosModel extends Mysql
                     }
 
                     $sql = "SELECT * FROM conceptoscontables_det 
-                        WHERE codigo='$ret[codigo]'
+                        WHERE codigo='$d[codigo]'
                         AND modulo='$ret[modulo]' 
                         AND tipo='RI' 
                         AND cc LIKE '$ord[cc]' 
                         ORDER BY fechainicial DESC";
-
 
                     $arrConcepto = $this->select($sql);
                     if (!empty($arrConcepto['cuenta'])) {
@@ -469,15 +472,10 @@ class PagoTercerosModel extends Mysql
 
 
         foreach ($request as $req) {
-            $element = [];
-            $arrRecaudo = $request[$i];
-            $sql_ingreso = "SELECT * FROM  tesoingresos_det WHERE codigo='$req[ingreso]'
-                AND vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '$req[ingreso]')";
-
             $ingresos = $this->select_all($sql);
 
             foreach ($ingresos as $ingr) {
-                $sql = "SELECT * FROM conceptoscontables_det WHERE codigo='$ingr[concepto]'
+                $sql = "SELECT * FROM conceptoscontables_det WHERE codigo='$d[codigo]'
                     AND modulo='4' AND tipo='C' AND cuenta LIKE '2%' 
                     ORDER BY fechainicial DESC";
 
@@ -533,7 +531,7 @@ class PagoTercerosModel extends Mysql
             $ingresos = $this->select_all($sql);
             foreach ($ingresos as $ingr) {
                 $sql = "SELECT * FROM conceptoscontables_det 
-                    WHERE codigo='$ingr[concepto]'
+                    WHERE codigo='$d[codigo]'
                     AND modulo='4' 
                     AND tipo='C' 
                     AND (cuenta LIKE '4%' OR cuenta LIKE '2%'
@@ -583,8 +581,6 @@ class PagoTercerosModel extends Mysql
 
         $request = $this->select_all($sql);
         foreach ($request as $req) {
-            $element = [];
-            $arrRecaudo = $request[$i];
             $sql = "SELECT * FROM  tesoingresos_det 
                 WHERE codigo='$req[ingreso]'
                 AND vigencia =
@@ -597,7 +593,7 @@ class PagoTercerosModel extends Mysql
             $ingresos = $this->select_all($sql);
             foreach ($ingresos as $ingr) {
                 $sql = "SELECT * FROM conceptoscontables_det 
-                    WHERE codigo='$ingr[concepto]'
+                    WHERE codigo='$d[codigo]'
                     AND modulo='4' 
                     AND tipo='C' 
                     AND cuenta LIKE '2%' 
