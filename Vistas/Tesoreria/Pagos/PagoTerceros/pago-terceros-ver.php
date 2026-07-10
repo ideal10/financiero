@@ -26,6 +26,13 @@
                 </select>
                 <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.mes" :key="index">{{data}}</li></ul>
             </div>
+            <div class="form-control">
+                <label class="form-label" for="">Vigencia:</label>
+                <select :value="objForm.vigencia" disabled>
+                    <option :value="data" v-for="(data,index) in arrVigencias" :key="index">{{data}}</option>
+                </select>
+                <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.vigencia" :key="index">{{data}}</li></ul>
+            </div>
             <div class="form-control w-25">
                 <label class="form-label">Estado:</label>
                 <span :class="[objForm.estado == 'S' ? 'badge-success' : 'badge-danger']"class="badge">{{ objForm.estado == 'S' ? 'Activo' : 'Anulado'}}</span>

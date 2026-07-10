@@ -182,7 +182,7 @@
         }
 
         public function selectDato($id){
-            $sql = "SELECT *,
+            $sql = "SELECT *,anos as vigencia,
             id_pago as consecutivo,
             DATE_FORMAT(fecha,'%d/%m/%Y') as fecha_formato 
             FROM tesopagoterceros WHERE id_pago =?";

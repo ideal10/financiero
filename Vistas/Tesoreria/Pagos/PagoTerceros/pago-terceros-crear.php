@@ -7,19 +7,26 @@
     <div class="d-flex">
         <div class="d-flex w-50">
             <div class="form-control">
-                <label class="form-label " for="">Fecha:</label>
+                <label class="form-label " for="">Fecha <span class="text-danger fw-bolder">*</span>:</label>
                 <input type="date" v-model="objForm.fecha" >
                 <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.fecha" :key="index">{{data}}</li></ul>
             </div>
             <div class="form-control">
-                <label class="form-label" for="">Mes:</label>
+                <label class="form-label" for="">Mes <span class="text-danger fw-bolder">*</span>:</label>
                 <select v-model="objForm.mes">
                     <option :value="data.id" v-for="(data,index) in arrMeses" :key="index">{{data.nombre}}</option>
                 </select>
                 <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.mes" :key="index">{{data}}</li></ul>
             </div>
             <div class="form-control">
-                <label class="form-label" for="">Forma de pago:</label>
+                <label class="form-label" for="">Vigencia <span class="text-danger fw-bolder">*</span>:</label>
+                <select v-model="objForm.vigencia">
+                    <option :value="data" v-for="(data,index) in arrVigencias" :key="index">{{data}}</option>
+                </select>
+                <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.vigencia" :key="index">{{data}}</li></ul>
+            </div>
+            <div class="form-control">
+                <label class="form-label" for="">Forma de pago <span class="text-danger fw-bolder">*</span>:</label>
                 <select v-model="objForm.forma">
                     <option value="caja">Caja</option>
                     <option value="transferencia">Transferencia</option>
@@ -48,7 +55,7 @@
         </div>
     </div>
     <div class="form-control">
-        <label class="form-label " for="">Concepto:</label>
+        <label class="form-label " for="">Concepto <span class="text-danger fw-bolder">*</span>:</label>
         <input type="text" v-model="objForm.concepto" >
         <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.concepto" :key="index">{{data}}</li></ul>
     </div>

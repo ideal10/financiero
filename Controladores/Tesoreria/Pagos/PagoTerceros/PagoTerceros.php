@@ -102,6 +102,7 @@
                 $arrValidaciones = [
                     "concepto"=>"required",
                     "mes"=>"required",
+                    "vigencia"=>"required",
                     "tercero"=>"required",
                     "fecha"=>"required",
                     "retenciones"=>"required;retenciones/ingresos"
@@ -109,6 +110,7 @@
                 
                 $arrCampos = [
                     "concepto"=>$data['concepto'],
+                    "vigencia"=>$data['vigencia'],
                     "mes"=>$data['mes'],
                     "tercero"=>$data['tercero']["cedulanit"],
                     "fecha"=>$data['fecha'],

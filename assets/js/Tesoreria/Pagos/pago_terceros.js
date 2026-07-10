@@ -10,6 +10,10 @@ const app = {
     },
 
     data() {
+
+        let vigenciaActual = new Date().getFullYear();
+        let vigencias = [vigenciaActual,vigenciaActual-1];
+
         return {
             currentController: null,
 
@@ -25,7 +29,8 @@ const app = {
             intTotalResultados:0,
             selectPorPagina:25,
             arrData:[],
-
+            arrVigencias:vigencias,
+            
             //Filtros
             strBuscar:"",
             strFechaFinal:new Date().toISOString().split("T")[0],
@@ -299,7 +304,6 @@ const app = {
         totalPago:function(){
             let total = 0;
             const retenciones = this.objForm.retenciones.length > 0 ? this.objForm.retenciones : [];
-            
             for (let i = 0; i < retenciones.length; i++) {
                 const ret = retenciones[i];
                 
