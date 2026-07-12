@@ -214,8 +214,8 @@
         $cod05 = "";//codigo cuenta bancaria
         $cod06 = str_pad($valorCuota, 10, "0", STR_PAD_LEFT);//total a pagar
         $cod07 = "$fecdi[2]$fecdi[1]$fecdi[0]";//fecha limite
-        $codtotn = "($codini)$cod01(8020)$cod02$cod03$cod04$cod05(3900)$cod06(96)$cod07";
-        $codtot = chr(241) . $codini . $cod01 . "8020" . "$cod02$cod03$cod04$cod05" . chr(241) . "3900" . $cod06 . chr(241) . "96" . $cod07;
+        $codtotn = "($codini)$cod01(8020)4$cod02$cod03$cod04$cod05(3900)$cod06(96)$cod07";
+        $codtot = chr(241) . $codini . $cod01 . "8020" . "4$cod02$cod03$cod04$cod05" . chr(241) . "3900" . $cod06 . chr(241) . "96" . $cod07;
         
         
         $pdf->ln();

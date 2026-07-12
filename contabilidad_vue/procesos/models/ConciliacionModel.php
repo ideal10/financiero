@@ -241,5 +241,18 @@
 			$request = $this->delete_conParametros($sql, $params);
 			return $request;
 		}
+		public function selectExtracto($strFechaInicial, $strFechaFinal, $strCuenta){
+			$this->strFechaInicial = $strFechaInicial;
+			$this->strFechaFinal = $strFechaFinal;
+			$this->strCuenta = $strCuenta;
+			$sql = "SELECT archivo, saldo FROM cont_extractos_conciliacion WHERE cuenta = ? AND fechaini = ? AND fechafin = ? AND estado = 'S'";
+			$arrValues = array(
+				$this->strCuenta,
+				$this->strFechaInicial,
+				$this->strFechaFinal
+			);
+			$request = $this->select($sql,$arrValues);
+			return $request;
+		}
 	}
 ?>

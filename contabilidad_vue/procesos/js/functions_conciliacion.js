@@ -28,6 +28,9 @@ var app = new Vue({
 			txtTotalDebito: 0,
 			txtTotalCredito: 0,
 			txtSaldoExtractoCalculo: 0,
+			txtSaldoExtractoSave: 0,
+			txtSaldoExtractoArchivo: '',
+			txtSaldoExtractoRuta: '',
 			objNota: { numCuenta: "", tipoComprobante: "", numComprobante: "", fecha: "", nomComprobante: "", tipoNota: "" },
 			notaNueva: { registro: '', valor: 0, fecha: '', tipoMovimiento: '' },
 			arrNotas: [],
@@ -36,6 +39,7 @@ var app = new Vue({
 	mounted() {
 		const codigo = new URLSearchParams(window.location.search).get('id');
 		this.getData();
+		
 	},
 	methods: {
 		getData: async function () {
@@ -54,6 +58,7 @@ var app = new Vue({
 				this.objCuenta = JSON.parse(JSON.stringify(data[0]));
 				this.generate();
 			}
+			this.getExtracto();
 		},
 		search: function (type = "") {
 			let search = "";
@@ -423,6 +428,30 @@ var app = new Vue({
 				const [dia, mes, anio] = app.objNota.fecha.split('/');
 				this.notaNueva.fecha = `${anio}-${mes}-${dia}`;
 			}
+		},
+		getExtracto: async function (){
+			const formData = new FormData();
+			formData.append("action", "getExtracto");
+			formData.append("fecha_inicial", this.txtFechaInicial);
+			formData.append("fecha_final", this.txtFechaFinal);
+			formData.append("cuenta", this.objCuenta.codigo);
+			this.isLoading = true;
+			const response = await fetch(URL, { method: "POST", body: formData });
+			const objData = await response.json();
+			this.isLoading = false;
+			this.txtSaldoExtractoSave = objData.extractos.saldo || 0;
+			this.txtSaldoExtractoArchivo = objData.extractos.archivo || '';
+			this.txtSaldoExtractoRuta = objData.ruta || ''; 
+		},
+		descargarExtracto() {
+			if (this.txtSaldoExtractoRuta) {
+				window.open(this.txtSaldoExtractoRuta, '_blank');
+			} else {
+				Swal.fire("Error", "No hay archivo para descargar", "error");
+			}
+		},
+		guardarExtracto: function (){
+
 		},
 	},
 	computed: {

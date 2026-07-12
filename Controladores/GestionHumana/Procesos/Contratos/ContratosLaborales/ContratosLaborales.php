@@ -269,8 +269,10 @@
                             $arrSeguridad['tercero_afp'] =  ["codigo"=>"","nombre"=>"","cedulanit"=>""];
                             $arrSeguridad['tercero_fondo'] =  ["codigo"=>"","nombre"=>"","cedulanit"=>""];
                         }
+
+                        
                         $request['seguridad'] = $arrSeguridad;
-                        $request['cargo'] = getPaginacionCargos(1,1, $request['cargo_id'])['data'][0];
+                        $request['cargo'] = HelperNomina::getCargo($request['cargo_id'],$request['tercero']);
                         $request['tercero'] = getPaginacionTerceros(1,1, $request['tercero'])['data'][0];
 
                         if($request['ptto']['indicador'] != ""){
