@@ -2123,7 +2123,7 @@ date_default_timezone_set("America/Bogota");
 										while ($row = mysqli_fetch_row($res)) {
 											switch ($row[2]) {
 												case '00': { //*****Sanciones
-														if (($totalsanciones > 0) && ($_POST['valorecaudo'] != 0)) {
+														if (($totalsanciones > 0) && ($_POST['valorecaudo'] > 0)) {
 															$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='00' AND tipo='C' AND tipocuenta='N' AND debito='S' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='00' AND tipo='C' AND tipocuenta='N' AND debito='S' AND fechainicial<='$fechaf')";
 															$res2 = mysqli_query($linkbd, $sqlr2);
 															while ($row2 = mysqli_fetch_row($res2)) {
@@ -2154,7 +2154,7 @@ date_default_timezone_set("America/Bogota");
 													}
 													break;
 												case '04': { //*****industria
-													if (($totalica > 0) || ($_POST['valorecaudo'] == 0)) {
+													if (($totalica > 0) || ($_POST['valorecaudo'] >= 0)) {
 														$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='04' AND tipo='C' AND tipocuenta='N' AND debito='S' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='04' AND tipo='C' AND tipocuenta='N' AND debito='S' AND fechainicial<='$fechaf')";
 														$res2 = mysqli_query($linkbd, $sqlr2);
 														while ($row2 = mysqli_fetch_row($res2)) {
@@ -2184,7 +2184,7 @@ date_default_timezone_set("America/Bogota");
 													}
 												}break;
 												case '05': { //************avisos
-														if (($totalavisos > 0) && ($_POST['valorecaudo'] != 0)) {
+														if (($totalavisos > 0) && ($_POST['valorecaudo'] > 0)) {
 															$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='05' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='05' AND tipo='C' AND fechainicial<='$fechaf')";
 															$res2 = mysqli_query($linkbd, $sqlr2);
 															while ($row2 = mysqli_fetch_row($res2)) {
@@ -2215,7 +2215,7 @@ date_default_timezone_set("America/Bogota");
 													}
 													break;
 												case '06': { //*********bomberil ********
-														if (($totalbombe > 0) && ($_POST['valorecaudo'] != 0)) {
+														if (($totalbombe > 0) && ($_POST['valorecaudo'] > 0)) {
 															$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='06' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='06' AND tipo='C' AND fechainicial<='$fechaf')";
 															$res2 = mysqli_query($linkbd, $sqlr2);
 															while ($row2 = mysqli_fetch_row($res2)) {
@@ -2246,7 +2246,7 @@ date_default_timezone_set("America/Bogota");
 													}
 													break;
 												case 'P12': { //Anticipo vigencia Actual 
-														if (($totalantivigact > 0) && ($_POST['valorecaudo'] != 0)) {
+														if (($totalantivigact > 0) && ($_POST['valorecaudo'] > 0)) {
 															$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P12' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P12' AND tipo='C' AND fechainicial<='$fechaf')";
 															$res2 = mysqli_query($linkbd, $sqlr2);
 															while ($row2 = mysqli_fetch_row($res2)) {
@@ -2276,7 +2276,7 @@ date_default_timezone_set("America/Bogota");
 													}
 													break;
 												case 'P16': { //*****INTERESES INDUSTRIA
-														if (($indinteres > 0) && ($_POST['valorecaudo'] != 0)) {
+														if (($indinteres > 0) && ($_POST['valorecaudo'] > 0)) {
 															$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P16' AND tipo='C' AND debito='S' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P16' AND tipo='C' AND debito='S' AND fechainicial<='$fechaf')";
 															$res2 = mysqli_query($linkbd, $sqlr2);
 															while ($row2 = mysqli_fetch_row($res2)) {
