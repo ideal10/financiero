@@ -388,8 +388,12 @@ class PagoTercerosModel extends Mysql
                 tp.id_orden
                 FROM tesoordenpago AS tp
                 INNER JOIN tesoordenpago_retenciones as tr ON tp.id_orden=tr.id_orden
+                INNER JOIN tesoegresos te ON tp.id_orden = te.id_orden
                 WHERE tp.estado!='N' AND MONTH(tp.fecha) =  '$mes' AND YEAR(tp.fecha) = '$vigencia'
-                AND tr.id_retencion='$d[id]' AND tp.tipo_mov='201'";
+                AND tr.id_retencion='$d[id]' 
+                AND tp.tipo_mov='201'
+                AND te.estado='S'
+                AND te.tipo_mov='201'";
         }
 
         $request = $this->select_all($sql);
