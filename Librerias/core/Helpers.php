@@ -11,9 +11,6 @@
 
     require_once BASE_URL."/vendor/autoload.php";
 
-    use Laravel\Route;
-    use Laravel\DB;
-
     session_start();
     require_once BASE_URL."/Librerias/core/Errores.php";
     require_once BASE_URL."/Librerias/core/Mysql.php";
@@ -387,114 +384,6 @@
         $request = $con->select($sql_consecutivo);
         $consecutivo = $request["consecutivo"] + 1;
         return $consecutivo;
-    }
-    /* function searchConsecVps(string $tabla, string $campo) {
-        $intIdUser = $_SESSION['idusuario'] ?? null; // Verificamos que la sesión esté definida
-
-        if (!$intIdUser) {
-            throw new \Exception("Usuario no autenticado.");
-        }
-
-        $tenant_db = DB::connectWithDomain(Route::currentDomain());
-
-        if (!$tenant_db) {
-            throw new \Exception("Error de conexión con la base de datos.");
-        }
-
-        $sql_consecutivo = $tenant_db->prepare('SELECT MAX(CONVERT(?, INT)) AS consecutivo FROM ?');
-
-        if (!$sql_consecutivo) {
-            throw new \Exception("Error en la preparación de la consulta SELECT.");
-        }
-
-        $sql_consecutivo->bind_param('ss', $campo, $tabla);
-
-        if (!$sql_consecutivo->execute()) {
-            $sql_consecutivo->close();
-            $tenant_db->close();
-            return false;
-        }
-
-        $request = $sql_consecutivo->get_result();
-        $consecutivo = $request["consecutivo"] + 1;
-        $sql_consecutivo->close();
-        $tenant_db->close();
-        return $consecutivo;
-    } */
-    /**
-     * Busca el siguiente número consecutivo para un campo específico en una tabla
-     *
-     * @param string $tabla Nombre de la tabla
-     * @param string $campo Nombre del campo
-     * @return int Siguiente número consecutivo
-     * @throws \Exception Si hay errores de autenticación o base de datos
-     */
-    function searchConsecVps(string $tabla, string $campo): int
-    {
-        // Validar nombres de tabla y campo permitidos
-        //$tablasPermitidas = ['tabla1', 'tabla2']; // Definir tablas permitidas
-        //$camposPermitidos = ['campo1', 'campo2']; // Definir campos permitidos
-
-        /* if (!in_array($tabla, $tablasPermitidas) || !in_array($campo, $camposPermitidos)) {
-            throw new \Exception("Tabla o campo no válidos");
-        } */
-
-        $intIdUser = $_SESSION['idusuario'] ?? null;
-
-        if (!$intIdUser) {
-            throw new \Exception("Usuario no autenticado.");
-        }
-
-        $tenant_db = null;
-        $sql_consecutivo = null;
-
-        try {
-            $tenant_db = DB::connectWithDomain(Route::currentDomain());
-
-            if (!$tenant_db) {
-                throw new \Exception("Error de conexión con la base de datos.");
-            }
-
-            // Usar consulta más segura con nombre de tabla y campo como identificadores
-            $query = sprintf(
-                'SELECT MAX(CONVERT(%s, INT)) AS consecutivo FROM %s',
-                $tenant_db->real_escape_string($campo),
-                $tenant_db->real_escape_string($tabla)
-            );
-
-            $sql_consecutivo = $tenant_db->prepare($query);
-
-            if (!$sql_consecutivo) {
-                throw new \Exception("Error en la preparación de la consulta SELECT.");
-            }
-
-            if (!$sql_consecutivo->execute()) {
-                throw new \Exception("Error al ejecutar la consulta.");
-            }
-
-            $result = $sql_consecutivo->get_result();
-
-            if (!$result) {
-                throw new \Exception("Error al obtener el resultado.");
-            }
-
-            $row = $result->fetch_assoc();
-
-            if (!$row) {
-                return 1; // Si no hay registros, comenzar en 1
-            }
-
-            return (int)$row['consecutivo'] + 1;
-
-        } finally {
-            // Cerrar recursos
-            if ($sql_consecutivo) {
-                $sql_consecutivo->close();
-            }
-            if ($tenant_db) {
-                $tenant_db->close();
-            }
-        }
     }
     function searchConsecVigencia(string $tabla, string $campo,string $campoVigencia) {
         $con = new Mysql();

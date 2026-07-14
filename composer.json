@@ -4,11 +4,13 @@
         "cossou/jasperphp": "^2.8",
         "vlucas/phpdotenv": "^3.6",
         "phpoffice/phpspreadsheet": "~1.29.0",
-        "nesbot/carbon": "^2.72"
+        "nesbot/carbon": "^2.72",
+        "guzzlehttp/guzzle": "^7.9"
     },
     "autoload": {
         "psr-4": {
-            "Laravel\\": "Laravel/"
+            "Laravel\\": "Laravel/",
+            "AMS\\": "ams/"
         }
     }
 }
