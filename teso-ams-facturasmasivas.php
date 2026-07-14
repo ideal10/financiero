@@ -2,6 +2,6 @@
 
 require __DIR__ . '/vendor/autoload.php';
 
-use Laravel\Route;
+use AMS\Embed;
 
-Route::create('financiero/tesoreria/factura_masivas', 'teso', ':: IDEAL 10 - Tesorería');
+Embed::create('private/treasury/persuasive_invoice_generations', 'teso', ':: IDEAL 10 - Tesorería');

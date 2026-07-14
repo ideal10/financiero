@@ -2,6 +2,6 @@
 
 require __DIR__ . '/vendor/autoload.php';
 
-use Laravel\Route;
+use AMS\Embed;
 
-Route::create('financiero/tesoreria/predial_igac_updates', 'teso', ':: IDEAL 10 - Tesorería');
+Embed::create('private/treasury/predial_igac_updates', 'teso', ':: IDEAL 10 - Tesorería');

@@ -2,6 +2,6 @@
 
 require __DIR__ . '/vendor/autoload.php';
 
-use Laravel\Route;
+use AMS\Embed;
 
-Route::create('financiero/estado_cuentas', 'teso', ':: IDEAL 10 - Tesorería');
+Embed::create('private/treasury/account_statements', 'teso', ':: IDEAL 10 - Tesorería');
