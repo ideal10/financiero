@@ -1,5 +1,6 @@
 #Php files
 comun.inc
+.env.ams
 *.txt
 *.csv
 .*xls
@@ -16,7 +17,7 @@ imagenes/
 informacion/
 jpgraph/
 makefont/
-PHPExcel/
+PHPExcel
 PHPMailer-master/
 FORMATOS PRESUPUESTO/
 tcpdf/

@@ -65,11 +65,8 @@
                 'met2' => $record['square_meters'] ?? null,
                 'areacon' => $record['built_area'] ?? null,
                 'created_at' => $record['created_at'] ?? null,
-                // NOTE: destino/tipopredio descriptions aren't returned by the current
-                // searchProperties() facade (economic_destination/property_type relations
-                // aren't eager-loaded) — left null pending a facade extension.
-                'destino' => null,
-                'tipopredio' => null,
+                'destino' => $record['economic_destination']['name'] ?? null,
+                'tipopredio' => $record['property_type']['name'] ?? null,
             ];
         }
         public function selectPropietarios($id, $year) {
