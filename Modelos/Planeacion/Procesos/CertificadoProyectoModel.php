@@ -268,7 +268,16 @@
             return $porcentaje;
         }
         
-        public function selectBuscar($intPaginas,$intPaginaNow,$intCodigo){
+        public function selectBuscar($filtros){
+            $intPaginas = $filtros["paginas"];
+            $intPaginaNow = $filtros["pagina"];
+            $intCodigo = $filtros["codigo"];
+            $strBuscar = $filtros["buscar"];
+            $strSector = $filtros["sector"];
+            $strPrograma = $filtros["programa"];
+            $strFechaInicial = $filtros["fecha_inicial"];
+            $strFechaFinal = $filtros["fecha_final"];
+
             $vigencia = getVigenciaActual();
             $limit ="";
             $intInicio = ($intPaginaNow-1)*$intPaginas;
@@ -279,6 +288,14 @@
 
             if($intCodigo !=""){
                 $intCodigo = " AND cab.codigo = $intCodigo";
+            }
+
+            if($strSector!= ""){
+                $strSector = " AND det.sector = '$strSector'";
+            }
+
+            if($strPrograma != ""){
+                $strPrograma = " AND det.programa = '$strPrograma'";
             }
 
             $sql = "SELECT 
@@ -297,15 +314,22 @@
             sol.id as solicitud
             FROM contrasolicitudproyecto cab
             INNER JOIN  plan_solicitud_proyectos_cab sol ON sol.id = cab.solicitud_id
+            INNER JOIN plan_solicitud_proyectos_det det ON sol.id = det.solicitud_id
             LEFT JOIN planacareas ar ON ar.codarea = sol.solicita
-            WHERE cab.vigencia = '$vigencia'
-            ORDER BY cab.consecutivo DESC $limit";
+            WHERE cab.vigencia = '$vigencia' $intCodigo $strSector $strPrograma 
+            AND (cab.observaciones LIKE '$strBuscar%' OR cab.descripcion LIKE '$strBuscar%')
+            AND cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
+            GROUP BY cab.codigo ORDER BY cab.consecutivo DESC $limit";
 
             $sqlTotal = "SELECT count(*) as total
             FROM contrasolicitudproyecto cab
             INNER JOIN  plan_solicitud_proyectos_cab sol ON sol.id = cab.solicitud_id
+            INNER JOIN plan_solicitud_proyectos_det det ON sol.id = det.solicitud_id
             LEFT JOIN planacareas ar ON ar.codarea = sol.solicita
-            WHERE cab.vigencia = '$vigencia'";
+            WHERE cab.vigencia = '$vigencia' $intCodigo $strSector $strPrograma
+            AND (cab.observaciones LIKE '$strBuscar%' OR cab.descripcion LIKE '$strBuscar%')
+            AND cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
+            GROUP BY cab.codigo";
 
             $request = $this->select_all($sql);
             $totalRecords = $this->select($sqlTotal)['total'];

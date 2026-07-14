@@ -85,12 +85,33 @@
             return $request;
         }
         
-        public function selectBuscar($intPaginas,$intPaginaNow,$intCodigo,$strSearch){
+        public function selectBuscar($filtros){
+            $intPaginas = $filtros["paginas"];
+            $intPaginaNow = $filtros["pagina"];
+            $intCodigo = $filtros["codigo"];
+            $strBuscar = $filtros["buscar"];
+            $strSector = $filtros["sector"];
+            $strPrograma = $filtros["programa"];
+            $strFechaInicial = $filtros["fecha_inicial"];
+            $strFechaFinal = $filtros["fecha_final"];
+
             $limit ="";
             $intInicio = ($intPaginaNow-1)*$intPaginas;
 
             if($intPaginas != 0){
                 $limit = " LIMIT $intInicio,$intPaginas";
+            }
+
+            if($intCodigo !=""){
+                $intCodigo = " AND cab.id = $intCodigo";
+            }
+
+            if($strSector!= ""){
+                $strSector = " AND det.sector = '$strSector'";
+            }
+
+            if($strPrograma != ""){
+                $strPrograma = " AND det.programa = '$strPrograma'";
             }
 
             $sql = "SELECT 
@@ -102,15 +123,22 @@
             ar.nombrearea as solicita,
             cab.total
             FROM plan_solicitud_proyectos_cab cab
+            INNER JOIN plan_solicitud_proyectos_det det ON cab.id = det.solicitud_id
             LEFT JOIN planacareas ar ON ar.codarea = cab.solicita
-            WHERE cab.id LIKE '$intCodigo%' AND (ar.nombrearea LIKE '$strSearch%' OR cab.objeto LIKE '$strSearch%')
+            WHERE cab.objeto LIKE '$strBuscar%'
+            AND cab.fecha_solicitud BETWEEN '$strFechaInicial' AND '$strFechaFinal'
+            $intCodigo $strSector $strPrograma
+            GROUP BY cab.id
             ORDER BY cab.id DESC $limit";
 
             $sqlTotal = "SELECT count(*) as total
             FROM plan_solicitud_proyectos_cab cab
+            INNER JOIN plan_solicitud_proyectos_det det ON cab.id = det.solicitud_id
             LEFT JOIN planacareas ar ON ar.codarea = cab.solicita
-            WHERE cab.id LIKE '$intCodigo%' AND (ar.nombrearea LIKE '$strSearch%' OR cab.objeto LIKE '$strSearch%')
-            ORDER BY cab.id DESC";
+            WHERE cab.objeto LIKE '$strBuscar%'
+            AND cab.fecha_solicitud BETWEEN '$strFechaInicial' AND '$strFechaFinal'
+            $intCodigo $strSector $strPrograma
+            GROUP BY cab.id";
 
             $request = $this->select_all($sql);
             $totalRecords = $this->select($sqlTotal)['total'];

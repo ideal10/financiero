@@ -1,14 +1,36 @@
 <?php headerAdmin($data); ?>
 <div class="d-flex">
     <div class="form-control">
+        <label class="form-label " for="">Fecha inicial:</label>
+        <input type="date" v-model="strFechaInicial" >
+    </div>
+    <div class="form-control">
+        <label class="form-label" for="">Fecha final:</label>
+        <input type="date" v-model="strFechaFinal">
+    </div>
+    <div class="form-control">
         <label class="form-label">Código:</label>
         <input type="text" v-model="strCodigo">
     </div>
     <div class="form-control">
-        <label class="form-label">Buscar:</label>
+        <label class="form-label">Sectores:</label>
+        <select v-model="strSector" @change ="strPrograma = ''">
+            <option value="">Seleccione</option>
+            <option v-for="(data,index) in arrSectoresFiltro" :key="index" :value="data.codigo">{{data.codigo+"-"+data.nombre}}</option>
+        </select>
+    </div>
+    <div class="form-control">
+        <label class="form-label">Programas:</label>
+        <select v-model="strPrograma">
+            <option value="">Seleccione</option>
+            <option v-for="(data,index) in filterProgramas" :key="index" :value="data.codigo">{{data.codigo+"-"+data.nombre}}</option>
+        </select>
+    </div>
+    <div class="form-control">
+        <label class="form-label">Descripcion:</label>
         <input type="text" v-model="strBuscar">
     </div>
-    <div class="form-control w-25">
+    <div class="form-control">
         <label class="form-label" for="">Por página:</label>
         <select v-model="selectPorPagina">
             <option value="25">25</option>

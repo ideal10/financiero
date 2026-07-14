@@ -178,6 +178,17 @@
             die();
         }
 
+        public function getDatosIniciales(){
+            if(checkPermiso("r","planeacion/procesos/certificado-proyecto/buscar")){
+                echo json_encode([
+                    "sectores"=>getSectoresBancoProyectos(),
+                    "programas"=>getProgramasBancoProyectos(),
+                ],JSON_UNESCAPED_UNICODE);
+            }
+
+            die();
+        }
+
         public function getDatos(){
             if(checkPermiso("r","planeacion/procesos/certificado-proyecto/buscar")){
                 if($_POST){
@@ -204,11 +215,25 @@
                 $intPaginaNow = intval($_POST['pagina']);
                 $intCodigo = strClean($_POST['codigo']);
                 $strBuscar = strClean($_POST['buscar']);
+                $strSector = strClean($_POST['buscar_sector']);
+                $strPrograma = strClean($_POST['buscar_programa']);
+
                 $strTipoBusqueda = strClean($_POST['tipo_busqueda']);
                 if($strTipoBusqueda == "solicitudes_proyecto"){ 
                     $request = $this->model->selectSolicitudes($intPaginas,$intPaginaNow,$intCodigo,$strBuscar);
                 }else{
-                    $request = $this->model->selectBuscar($intPaginas,$intPaginaNow,$intCodigo);
+                    $request = $this->model->selectBuscar(
+                        [
+                            "fecha_inicial"=>strClean($_POST["fecha_inicial"]),
+                            "fecha_final"=>strClean($_POST["fecha_final"]),
+                            "paginas"=>$intPaginas,
+                            "pagina"=>$intPaginaNow,
+                            "codigo"=>$intCodigo,
+                            "buscar"=>$strBuscar,
+                            "sector"=>$strSector,
+                            "programa"=>$strPrograma
+                        ]
+                    );
                 }
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }
