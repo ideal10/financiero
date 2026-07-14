@@ -1,9 +1,8 @@
 <?php
 
-// AMS bridge settings (scheme/host/tenant overrides, service token) live in
-// their own `.env` file — loaded here rather than folded into the legacy
-// `zxy.inc.php`/`funcion_empalme()` DB-credentials mechanism, which is a
-// separate, unrelated config path.
+// AMS bridge settings live in their own `.env` file — loaded here rather than
+// folded into the legacy `zxy.inc.php`/`funcion_empalme()` DB-credentials
+// mechanism, which is a separate, unrelated config path.
 if (! function_exists('ams_load_env')) {
     function ams_load_env(): void
     {
@@ -21,72 +20,59 @@ if (! function_exists('ams_load_env')) {
 
 ams_load_env();
 
-const AMS_API_SCHEME_DEFAULT = 'https';
-const AMS_API_HOST_DEFAULT = 'ams.ideal-10.com';
-const AMS_API_URL = '/private/api/financiero';
+const AMS_API_PATH = '/private/api/financiero';
 
-if (! function_exists('ams_current_subdomain')) {
+if (! function_exists('ams_env')) {
     /**
-     * Identifies which AMS tenant to call. Normally derived from financiero's
-     * own incoming Host header (financiero is itself served per-tenant on a
-     * subdomain matching AMS's); `AMS_API_TENANT` overrides this for local
-     * dev, where financiero is reached directly (e.g. `localhost:8000`, no
-     * tenant subdomain in the Host header at all).
+     * Reads a required AMS bridge config value. No defaults/fallbacks: every
+     * one of these must be set explicitly in `.env` (see `.env.example`).
      */
-    function ams_current_subdomain(): string
+    function ams_env(string $key): string
     {
-        return getenv('AMS_API_TENANT') ?: explode('.', $_SERVER['HTTP_HOST'])[0];
+        $value = getenv($key);
+
+        if ($value === false || $value === '') {
+            throw new \RuntimeException("Missing required AMS bridge config: {$key}. Set it in .env (see .env.example).");
+        }
+
+        return $value;
     }
 }
 
 if (! function_exists('ams_api')) {
     /**
-     * Builds the AMS API URL to connect to. `AMS_API_SCHEME`/`AMS_API_HOST`
-     * override production defaults for local dev, where the connection target
-     * (e.g. the `laravel.test` sail service) can't be reached via a per-tenant
-     * subdomain the way production's `{tenant}.ams.ideal-10.com` can — see
-     * `ams_tenancy_host()` for how the tenant is still identified in that case.
+     * Builds the AMS API URL to connect to from AMS_SCHEME/AMS_HOST/AMS_PORT.
      */
     function ams_api(string $path): string
     {
-        $scheme = getenv('AMS_API_SCHEME') ?: AMS_API_SCHEME_DEFAULT;
-        $host = getenv('AMS_API_HOST') ?: (ams_current_subdomain() . '.' . AMS_API_HOST_DEFAULT);
+        $scheme = ams_env('AMS_SCHEME');
+        $host = ams_env('AMS_HOST');
+        $port = ams_env('AMS_PORT');
 
-        return $scheme . '://' . $host . AMS_API_URL . $path;
+        return "{$scheme}://{$host}:{$port}" . AMS_API_PATH . $path;
     }
 }
 
-if (! function_exists('ams_tenancy_host')) {
+if (! function_exists('ams_tenant_domain')) {
     /**
-     * In production the connection host (`ams_api()`) already carries the
-     * tenant subdomain, so AMS's domain-based tenancy middleware resolves the
-     * right tenant from the Host header automatically. In dev, `AMS_API_HOST`
-     * points straight at the `laravel.test` container (no subdomain DNS
-     * inside the docker network), so the tenant-identifying Host AMS needs to
-     * see must be sent explicitly instead — `AMS_TENANCY_HOST` (e.g.
-     * `dorado.localhost`) carries that. Returns null in production (no
-     * override needed).
+     * The domain AMS's tenancy middleware uses to resolve the tenant, sent
+     * explicitly as the `Host` header — required because AMS_HOST is the
+     * connection target (e.g. the `laravel.test` container), not necessarily
+     * the tenant's own domain.
      */
-    function ams_tenancy_host(): ?string
+    function ams_tenant_domain(): string
     {
-        return getenv('AMS_TENANCY_HOST') ?: null;
+        return ams_env('AMS_TENANT_DOMAIN');
     }
 }
 
 if (! function_exists('ams_service_token')) {
     /**
      * The per-tenant bearer token financiero uses to authenticate against
-     * AMS's `/private/api/financiero/*` surface, configured via `AMS_SERVICE_TOKEN`
-     * in `.env`.
+     * AMS's `/private/api/financiero/*` surface, configured via AMS_TOKEN.
      */
     function ams_service_token(): string
     {
-        $token = getenv('AMS_SERVICE_TOKEN');
-
-        if (! $token) {
-            throw new \RuntimeException('No AMS service token configured. Set AMS_SERVICE_TOKEN in .env.');
-        }
-
-        return $token;
+        return ams_env('AMS_TOKEN');
     }
 }

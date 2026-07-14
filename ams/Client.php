@@ -19,7 +19,7 @@ class Client
         $options['headers'] = array_merge($options['headers'] ?? [], array_filter([
             'Authorization' => 'Bearer ' . ams_service_token(),
             'Accept' => 'application/json',
-            'Host' => ams_tenancy_host(),
+            'Host' => ams_tenant_domain(),
         ]));
 
         try {

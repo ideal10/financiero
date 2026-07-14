@@ -2,43 +2,35 @@
 <?php
 
 /**
- * Writes .env (the AMS bridge config ams/Helpers.php loads via
- * phpdotenv) from the values printed by AMS's companion command:
+ * Writes .env (the AMS bridge config ams/Helpers.php loads via phpdotenv)
+ * from the values printed by AMS's companion command:
  *
  *   php artisan financiero:ensure-service-token {tenant}
  *
  * Usage:
- *   php ams-configure --tenant=dorado --token=1|abc... \
- *       [--scheme=http] [--host=laravel.test] [--tenancy-host=dorado.localhost]
+ *   php ams-configure --scheme=http --host=laravel.test --port=80 \
+ *       --tenant-domain=demo.localhost --token=1|abc...
  */
 
-$options = getopt('', ['tenant:', 'token:', 'scheme::', 'host::', 'tenancy-host::']);
+$options = getopt('', ['scheme:', 'host:', 'port:', 'tenant-domain:', 'token:']);
 
-if (empty($options['tenant']) || empty($options['token'])) {
-    fwrite(STDERR, "Usage: php ams-configure --tenant=<tenant> --token=<token> [--scheme=http] [--host=laravel.test] [--tenancy-host=<tenant>.localhost]\n");
+$required = ['scheme', 'host', 'port', 'tenant-domain', 'token'];
+$missing = array_filter($required, fn ($key) => empty($options[$key]));
+
+if ($missing) {
+    fwrite(STDERR, "Usage: php ams-configure --scheme=<scheme> --host=<host> --port=<port> --tenant-domain=<domain> --token=<token>\n");
+    fwrite(STDERR, "Missing: --" . implode(', --', $missing) . "\n");
     fwrite(STDERR, "Get these values by running `php artisan financiero:ensure-service-token <tenant>` in AMS.\n");
     exit(1);
 }
 
-$tenant = $options['tenant'];
-$scheme = $options['scheme'] ?? 'https';
-$host = $options['host'] ?? null;
-$tenancyHost = $options['tenancy-host'] ?? null;
-$token = $options['token'];
-
-$lines = ["AMS_API_SCHEME={$scheme}"];
-
-if ($host) {
-    $lines[] = "AMS_API_HOST={$host}";
-}
-
-$lines[] = "AMS_API_TENANT={$tenant}";
-
-if ($tenancyHost) {
-    $lines[] = "AMS_TENANCY_HOST={$tenancyHost}";
-}
-
-$lines[] = "AMS_SERVICE_TOKEN={$token}";
+$lines = [
+    "AMS_SCHEME={$options['scheme']}",
+    "AMS_HOST={$options['host']}",
+    "AMS_PORT={$options['port']}",
+    "AMS_TENANT_DOMAIN={$options['tenant-domain']}",
+    "AMS_TOKEN={$options['token']}",
+];
 
 $path = __DIR__ . '/.env';
 file_put_contents($path, implode("\n", $lines) . "\n");

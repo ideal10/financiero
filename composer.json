@@ -9,8 +9,10 @@
     },
     "autoload": {
         "psr-4": {
-            "Laravel\\": "Laravel/",
             "AMS\\": "ams/"
-        }
+        },
+        "files": [
+            "ams/Helpers.php"
+        ]
     }
 }
