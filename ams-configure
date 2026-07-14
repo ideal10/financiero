@@ -1,0 +1,50 @@
+#!/usr/bin/env php
+<?php
+
+/**
+ * Writes .env.ams (the AMS bridge config ams/Helpers.php loads via
+ * phpdotenv) from the values printed by AMS's companion command:
+ *
+ *   php artisan financiero:ensure-service-token {tenant}
+ *
+ * Usage:
+ *   php ams-configure --tenant=dorado --token=1|abc... \
+ *       [--scheme=http] [--host=laravel.test] [--tenancy-host=dorado.localhost]
+ */
+
+$options = getopt('', ['tenant:', 'token:', 'scheme::', 'host::', 'tenancy-host::']);
+
+if (empty($options['tenant']) || empty($options['token'])) {
+    fwrite(STDERR, "Usage: php ams-configure --tenant=<tenant> --token=<token> [--scheme=http] [--host=laravel.test] [--tenancy-host=<tenant>.localhost]\n");
+    fwrite(STDERR, "Get these values by running `php artisan financiero:ensure-service-token <tenant>` in AMS.\n");
+    exit(1);
+}
+
+$tenant = $options['tenant'];
+$scheme = $options['scheme'] ?? 'https';
+$host = $options['host'] ?? null;
+$tenancyHost = $options['tenancy-host'] ?? null;
+$token = $options['token'];
+
+$lines = ["AMS_API_SCHEME={$scheme}"];
+
+if ($host) {
+    $lines[] = "AMS_API_HOST={$host}";
+}
+
+$lines[] = "AMS_API_TENANT={$tenant}";
+
+if ($tenancyHost) {
+    $lines[] = "AMS_TENANCY_HOST={$tenancyHost}";
+}
+
+$lines[] = "AMS_SERVICE_TOKEN={$token}";
+
+$path = __DIR__ . '/.env.ams';
+file_put_contents($path, implode("\n", $lines) . "\n");
+// Keeps the file host-editable when this runs as root (e.g. `docker exec`
+// against a `php:apache` container, which defaults to root) writing onto a
+// bind-mounted checkout owned by the host user.
+chmod($path, 0666);
+
+echo "Wrote {$path}\n";
