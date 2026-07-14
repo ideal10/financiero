@@ -16,10 +16,11 @@ class Client
 
     private function request(string $method, string $path, array $options = []): array
     {
-        $options['headers'] = array_merge($options['headers'] ?? [], [
+        $options['headers'] = array_merge($options['headers'] ?? [], array_filter([
             'Authorization' => 'Bearer ' . ams_service_token(),
             'Accept' => 'application/json',
-        ]);
+            'Host' => ams_tenancy_host(),
+        ]));
 
         try {
             $response = $this->http->request($method, ams_api($path), $options);

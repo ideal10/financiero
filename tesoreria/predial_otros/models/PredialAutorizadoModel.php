@@ -144,13 +144,28 @@ use AMS\PropertyTax;
             }
         }
 
-        /**
-         * @throws \Exception AMS does not yet expose an endpoint for this specific
-         *         property+owner+assessment+type+destination join — needs its own
-         *         facade method.
-         */
         public function selectInfoPredio($codcatastral, $tercero) {
-            throw new \Exception("selectInfoPredio: no AMS API endpoint exists yet for this lookup.");
+            $response = (new PropertyTax())->searchProperties($codcatastral);
+            $property = $response['data'][0] ?? null;
+
+            if (!$property) {
+                return null;
+            }
+
+            $record = $property['latest_record'] ?? [];
+            $owner = $property['latest_main_owner'] ?? [];
+            $assessment = $property['assessments'][0] ?? [];
+
+            return [
+                'id' => $property['id'],
+                'codigo_catastro' => $property['cadastral_code'],
+                'documento' => $owner['identification_number'] ?? null,
+                'nombrepropietario' => $owner['name'] ?? null,
+                'tasa' => $record['rate_per_mille'] ?? null,
+                'vigencia' => $assessment['fiscal_year'] ?? null,
+                'destino' => $record['economic_destination']['name'] ?? null,
+                'tipopredio' => $record['property_type']['name'] ?? null,
+            ];
         }
     }
 ?>
