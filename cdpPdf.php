@@ -538,7 +538,7 @@
             
         }
 
-        foreach ($cuentasFun as $fun) {
+        foreach ($cuentasFun as $key => $fun) {
             $codTipoPresu = substr($fun["cuenta"], 0, 3);
             $nomTipoPresu = search_name_cuenta($versionCuentas, $codTipoPresu);
             $codTipoGasto = substr($fun["cuenta"], 0, 5);
@@ -577,7 +577,11 @@
             $pdf->MultiCell(25,18,"$fun[cuenta] - $nameCuenta","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(15,18,"$fun[cpc] - $nameCuentaCpc","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(25,18,"$fun[fuente] - $nomFuente","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(25,18,"$".number_format($fun["valor"], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+            if($_POST["tipomov"]=="401" || $_POST["tipomov"] == "402") {
+                $pdf->MultiCell(25,18,"$".number_format($_POST["dvalor"][$key], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+            } else {
+                $pdf->MultiCell(25,18,"$".number_format($fun["valor"], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+            }
             $pdf->ln();
             $fill = !$fill;
 
@@ -609,7 +613,7 @@
         $pdf->SetFont('helvetica','',7);
         $fill = true;
         
-        foreach ($cuentasInv as $inv) {
+        foreach ($cuentasInv as $key => $inv) {
             $codSector = $nombreSector = "";
             $codIndicador = $inv["codIndicador"];
             $bpin = $inv["bpin"];
@@ -687,7 +691,11 @@
             $pdf->MultiCell(19,20,"$inv[codFuente] - $nomFuente","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->SetFont('helvetica','',6);
             $pdf->MultiCell(15,20,$inv["cuenta"],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(20,20,"$".number_format($inv["valor"], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+            if($_POST["tipomov"]=="401" || $_POST["tipomov"] == "402") {
+                $pdf->MultiCell(20,20,"$".number_format($_POST["dvalor"][$key], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+            } else {
+                $pdf->MultiCell(20,20,"$".number_format($inv["valor"], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+            }
 
             $pdf->ln();
             $fill = !$fill;
@@ -818,6 +826,7 @@
         $resultado[$codigo]['total'] += $valor;
     }
 
+    $i = $valorTotal = 0;
     foreach ($resultado as $codigo => $valor) {
         $armadoNumero = $codigo;
         $nombreRubro = $valor['descripcion'];
@@ -825,13 +834,20 @@
 
         $pdf->MultiCell(65,10,$armadoNumero,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(100,10,$nombreRubro,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(25,10,"$".number_format($valorTotalRubro, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+        if($_POST["tipomov"]=="401" || $_POST["tipomov"] == "402") {
+            $pdf->MultiCell(25,10,"$".number_format($_POST["dvalor"][$i], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+            $valorTotal += $_POST['dvalor'][$i];
+        } else {
+            $pdf->MultiCell(25,10,"$".number_format($valorTotalRubro, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+            $valorTotal += $valorTotalRubro;
+        }
         $pdf->ln();
 
         $getY = $pdf->getY();
         if ($getY > 240) {
             $pdf->AddPage();
         }
+        $i++;
     }
 
     $pdf->MultiCell(165,5,"VALOR TOTAL:","LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
