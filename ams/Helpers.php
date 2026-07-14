@@ -1,7 +1,7 @@
 <?php
 
 // AMS bridge settings (scheme/host/tenant overrides, service token) live in
-// their own `.env.ams` file — loaded here rather than folded into the legacy
+// their own `.env` file — loaded here rather than folded into the legacy
 // `zxy.inc.php`/`funcion_empalme()` DB-credentials mechanism, which is a
 // separate, unrelated config path.
 if (! function_exists('ams_load_env')) {
@@ -15,7 +15,7 @@ if (! function_exists('ams_load_env')) {
 
         $loaded = true;
 
-        \Dotenv\Dotenv::create(__DIR__ . '/..', '.env.ams')->safeLoad();
+        \Dotenv\Dotenv::create(__DIR__ . '/..', '.env')->safeLoad();
     }
 }
 
@@ -77,14 +77,14 @@ if (! function_exists('ams_service_token')) {
     /**
      * The per-tenant bearer token financiero uses to authenticate against
      * AMS's `/private/api/financiero/*` surface, configured via `AMS_SERVICE_TOKEN`
-     * in `.env.ams`.
+     * in `.env`.
      */
     function ams_service_token(): string
     {
         $token = getenv('AMS_SERVICE_TOKEN');
 
         if (! $token) {
-            throw new \RuntimeException('No AMS service token configured. Set AMS_SERVICE_TOKEN in .env.ams.');
+            throw new \RuntimeException('No AMS service token configured. Set AMS_SERVICE_TOKEN in .env.');
         }
 
         return $token;

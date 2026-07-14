@@ -1,6 +1,6 @@
 #Php files
 comun.inc
-.env.ams
+.env
 *.txt
 *.csv
 .*xls

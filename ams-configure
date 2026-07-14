@@ -2,7 +2,7 @@
 <?php
 
 /**
- * Writes .env.ams (the AMS bridge config ams/Helpers.php loads via
+ * Writes .env (the AMS bridge config ams/Helpers.php loads via
  * phpdotenv) from the values printed by AMS's companion command:
  *
  *   php artisan financiero:ensure-service-token {tenant}
@@ -40,7 +40,7 @@ if ($tenancyHost) {
 
 $lines[] = "AMS_SERVICE_TOKEN={$token}";
 
-$path = __DIR__ . '/.env.ams';
+$path = __DIR__ . '/.env';
 file_put_contents($path, implode("\n", $lines) . "\n");
 // Keeps the file host-editable when this runs as root (e.g. `docker exec`
 // against a `php:apache` container, which defaults to root) writing onto a
