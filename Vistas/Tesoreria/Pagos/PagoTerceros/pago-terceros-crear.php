@@ -7,23 +7,19 @@
     <div class="d-flex">
         <div class="d-flex w-50">
             <div class="form-control">
-                <label class="form-label " for="">Fecha <span class="text-danger fw-bolder">*</span>:</label>
+                <label class="form-label " for="">Fecha de documento <span class="text-danger fw-bolder">*</span>:</label>
                 <input type="date" v-model="objForm.fecha" >
                 <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.fecha" :key="index">{{data}}</li></ul>
             </div>
             <div class="form-control">
-                <label class="form-label" for="">Mes <span class="text-danger fw-bolder">*</span>:</label>
-                <select v-model="objForm.mes">
-                    <option :value="data.id" v-for="(data,index) in arrMeses" :key="index">{{data.nombre}}</option>
-                </select>
-                <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.mes" :key="index">{{data}}</li></ul>
+                <label class="form-label " for="">Desde <span class="text-danger fw-bolder">*</span>:</label>
+                <input type="date" v-model="objForm.fecha_inicial" >
+                <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.fecha_inicial" :key="index">{{data}}</li></ul>
             </div>
             <div class="form-control">
-                <label class="form-label" for="">Vigencia <span class="text-danger fw-bolder">*</span>:</label>
-                <select v-model="objForm.vigencia">
-                    <option :value="data" v-for="(data,index) in arrVigencias" :key="index">{{data}}</option>
-                </select>
-                <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.vigencia" :key="index">{{data}}</li></ul>
+                <label class="form-label " for="">Hasta <span class="text-danger fw-bolder">*</span>:</label>
+                <input type="date" v-model="objForm.fecha_final" >
+                <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.fecha_final" :key="index">{{data}}</li></ul>
             </div>
             <div class="form-control">
                 <label class="form-label" for="">Forma de pago <span class="text-danger fw-bolder">*</span>:</label>

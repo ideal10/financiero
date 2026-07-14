@@ -27,8 +27,10 @@ class PagoTercerosModel extends Mysql
                 cc,
                 estado,
                 fecha,
-                anos
-            ) VALUES(?,?,?,?,?,?,?,?,?)";
+                anos,
+                desde,
+                hasta
+            ) VALUES(?,?,?,?,?,?,?,?,?,?,?)";
 
         $this->id = $this->insert($sql, [
             $this->data["tercero"]["cedulanit"],
@@ -39,7 +41,9 @@ class PagoTercerosModel extends Mysql
             "01",
             "S",
             $this->data["fecha"],
-            $this->data["vigencia"]
+            $this->data["vigencia"],
+            $this->data["fecha_inicial"],
+            $this->data["fecha_final"]
         ]);
 
         HelperContabilidad::setComprobanteCab(
@@ -109,7 +113,7 @@ class PagoTercerosModel extends Mysql
                     "centro" => $ret["cc"],
                     "valor" => $ret["valor"],
                     "tercero" => $this->data["tercero"]["cedulanit"],
-                    "descripcion" => "PAGO RECAUDO A TERCERO MES {$this->data["mes"]} DEL {$this->data["vigencia"]}",
+                    "descripcion" => "PAGO RECAUDO A TERCERO DESDE {$this->data["fecha_inicial"]} HASTA {$this->data["fecha_final"]}",
                     "vigencia" => $this->data["vigencia"],
                 ]);
             }
@@ -185,13 +189,16 @@ class PagoTercerosModel extends Mysql
         return $arrResponse;
     }
 
-    public function selectDato($id)
-    {
+    public function selectDato($id){
         $sql = "SELECT te.*,
+            te.desde as fecha_inicial,
+            te.hasta as fecha_final,
             te.anos as vigencia,
             te.id_pago as consecutivo,
             me.nombre as nombre_mes,
-            DATE_FORMAT(te.fecha,'%d/%m/%Y') as fecha_formato 
+            DATE_FORMAT(te.fecha,'%d/%m/%Y') as fecha_formato,
+            DATE_FORMAT(te.desde,'%d/%m/%Y') as fecha_inicial_formato,
+            DATE_FORMAT(te.hasta,'%d/%m/%Y') as fecha_final_formato  
             FROM tesopagoterceros te
             INNER JOIN meses me ON me.id = te.mes
             WHERE id_pago =?";
@@ -265,17 +272,15 @@ class PagoTercerosModel extends Mysql
     public function selectRetencion($data)
     {
         $d = $data['data'];
-        $mes = $data['mes'];
-        $vigencia = $data['vigencia'];
+        $fechaInicial = $data["fecha_inicial"];
+        $fechaFinal = $data["fecha_final"];
         $retencion = $data['retencion'];
-        $arrData = [];
 
         $sql = "SELECT coalesce(SUM(ret.valor),0) as valor 
             FROM humnomina_det_desc AS ret 
             INNER JOIN humnomina AS nom on ret.id_nom = nom.id_nom 
             WHERE ret.tipo_descuento = 'RE' AND ret.tipo_retencion = '$retencion' 
-            AND nom.vigencia = '$vigencia' 
-            AND nom.mes = '$mes' AND ret.estado = 'S'";
+            AND nom.fecha BETWEEN '$fechaInicial' AND '$fechaFinal' AND ret.estado = 'S'";
 
         $sqlConceptoCodigo = "SELECT T2.conceptoingreso as codigo 
             FROM tesoretenciones T1, tesoretenciones_det T2 
@@ -296,11 +301,10 @@ class PagoTercerosModel extends Mysql
         return $d;
     }
 
-    public function selectPagoTerceros($data)
-    {
+    public function selectPagoTerceros($data){
         $d = $data['data'];
-        $mes = $data['mes'];
-        $vigencia = $data['vigencia'];
+        $fechaInicial = $data["fecha_inicial"];
+        $fechaFinal = $data["fecha_final"];
         $arrData = [];
 
         $sql = "SELECT tr.id_retencion,
@@ -312,7 +316,7 @@ class PagoTercerosModel extends Mysql
             tp.cc
             FROM tesopagotercerosvigant_retenciones AS tr
             LEFT JOIN tesopagotercerosvigant AS tp ON tp.id_pago=tr.id_egreso
-            WHERE  tp.estado='S' AND MONTH(tp.fecha) = '$mes' AND YEAR(tp.fecha) = '$vigencia'
+            WHERE  tp.estado='S' AND tp.fecha BETWEEN '$fechaInicial' AND '$fechaFinal'
             AND tr.id_retencion='$d[id]' ORDER BY tp.id_pago";
 
         $request = $this->select_all($sql);
@@ -362,11 +366,10 @@ class PagoTercerosModel extends Mysql
         return $arrData;
     }
 
-    public function selectOrdenPago($data)
-    {
+    public function selectOrdenPago($data){
         $d = $data['data'];
-        $mes = $data['mes'] >= 10 ? $data['mes'] : "0" . $data['mes'];
-        $vigencia = $data['vigencia'];
+        $fechaInicial = $data["fecha_inicial"];
+        $fechaFinal = $data["fecha_final"];
         $parametros = $data['parametros'];
         $arrData = [];
 
@@ -378,7 +381,7 @@ class PagoTercerosModel extends Mysql
                 tp.id_orden
                 FROM tesoordenpago as tp
                 INNER JOIN tesoordenpago_retenciones as tr ON tp.id_orden=tr.id_orden
-                WHERE MONTH(tp.fecha) =  '$mes' AND YEAR(tp.fecha) = '$vigencia' AND tr.id_retencion='$d[id]'
+                WHERE tp.fecha BETWEEN '$fechaInicial' AND '$fechaFinal' AND tr.id_retencion='$d[id]'
                 AND tp.estado!='R' AND tp.estado!='N' AND tp.tipo_mov='201'  ORDER BY tp.id_orden";
         } else {
             $sql = "SELECT tr.id_retencion,
@@ -389,7 +392,7 @@ class PagoTercerosModel extends Mysql
                 FROM tesoordenpago AS tp
                 INNER JOIN tesoordenpago_retenciones as tr ON tp.id_orden=tr.id_orden
                 INNER JOIN tesoegresos te ON tp.id_orden = te.id_orden
-                WHERE tp.estado!='N' AND MONTH(tp.fecha) =  '$mes' AND YEAR(tp.fecha) = '$vigencia'
+                WHERE tp.estado!='N' AND tp.fecha BETWEEN '$fechaInicial' AND '$fechaFinal'
                 AND tr.id_retencion='$d[id]' 
                 AND tp.tipo_mov='201'
                 AND te.estado='S'
@@ -455,11 +458,10 @@ class PagoTercerosModel extends Mysql
         return $arrData;
     }
 
-    public function selectRecaudosTransferencias($data)
-    {
+    public function selectRecaudosTransferencias($data){
         $d = $data['data'];
-        $mes = $data['mes'];
-        $vigencia = $data['vigencia'];
+        $fechaInicial = $data["fecha_inicial"];
+        $fechaFinal = $data["fecha_final"];
         $arrData = [];
 
         $sql = "SELECT DISTINCT td.ingreso,
@@ -472,7 +474,7 @@ class PagoTercerosModel extends Mysql
             FROM tesorecaudotransferencia_det td
             INNER JOIN tesorecaudotransferencia tr ON td.id_recaudo=tr.id_recaudo
             WHERE tr.estado='S' 
-            AND MONTH(tr.fecha) = '$mes' AND YEAR(tr.fecha) = '$vigencia'
+            AND tr.fecha BETWEEN '$fechaInicial' AND '$fechaFinal'
             AND td.ingreso='$d[codigo]' GROUP BY td.ingreso";
 
         $request = $this->select_all($sql);
@@ -507,11 +509,10 @@ class PagoTercerosModel extends Mysql
         return $arrData;
     }
 
-    public function selectRecaudosPropios($data)
-    {
+    public function selectRecaudosPropios($data){
         $d = $data['data'];
-        $mes = $data['mes'];
-        $vigencia = $data['vigencia'];
+        $fechaInicial = $data["fecha_inicial"];
+        $fechaFinal = $data["fecha_final"];
         $arrData = [];
 
         $sql = "SELECT DISTINCT td.ingreso,
@@ -527,7 +528,7 @@ class PagoTercerosModel extends Mysql
             LEFT JOIN tesosinrecaudos tr ON trc.id_recaudo=tr.id_recaudo
             LEFT JOIN tesobancosctas as tc ON tc.cuenta = trc.cuentabanco
             WHERE trc.estado='S' AND 
-            AND MONTH(trc.fecha) = '$mes' AND YEAR(trc.fecha) = '$vigencia'
+            AND tcr.fecha BETWEEN '$fechaInicial' AND '$fechaFinal'
             AND td.ingreso='$d[codigo]' 
             GROUP BY trc.id_recibos";
 
@@ -566,11 +567,10 @@ class PagoTercerosModel extends Mysql
         return $arrData;
     }
 
-    public function selectRecaudos($data)
-    {
+    public function selectRecaudos($data){
         $d = $data['data'];
-        $mes = $data['mes'];
-        $vigencia = $data['vigencia'];
+        $fechaInicial = $data["fecha_inicial"];
+        $fechaFinal = $data["fecha_final"];
         $arrData = [];
 
         $sql = "SELECT trd.ingreso,
@@ -586,7 +586,7 @@ class PagoTercerosModel extends Mysql
             INNER JOIN tesorecaudos_det trd ON tr.id_recaudo=trd.id_recaudo
             LEFT JOIN tesoreciboscaja trc ON tr.id_recaudo=trc.id_recaudo
             LEFT JOIN tesobancosctas as tc ON tc.cuenta = trc.cuentabanco
-            WHERE tr.estado='P' AND MONTH(tr.fecha) = '$mes' AND YEAR(tr.fecha) = '$vigencia'
+            WHERE tr.estado='P' AND tr.fecha BETWEEN '$fechaInicial' AND '$fechaFinal'
             AND trd.ingreso='$d[codigo]' AND trc.tipo=3";
 
         $request = $this->select_all($sql);

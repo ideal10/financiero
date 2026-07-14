@@ -20,18 +20,14 @@
         </div>
         <div class="d-flex w-50">
             <div class="form-control">
-                <label class="form-label" for="">Mes:</label>
-                <select :value="objForm.mes" disabled>
-                    <option :value="data.id" v-for="(data,index) in arrMeses" :key="index">{{data.nombre}}</option>
-                </select>
-                <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.mes" :key="index">{{data}}</li></ul>
+                <label class="form-label " for="">Desde <span class="text-danger fw-bolder">*</span>:</label>
+                <input type="date" :value="objForm.fecha_inicial" disabled >
+                <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.fecha_inicial" :key="index">{{data}}</li></ul>
             </div>
             <div class="form-control">
-                <label class="form-label" for="">Vigencia:</label>
-                <select :value="objForm.vigencia" disabled>
-                    <option :value="data" v-for="(data,index) in arrVigencias" :key="index">{{data}}</option>
-                </select>
-                <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.vigencia" :key="index">{{data}}</li></ul>
+                <label class="form-label " for="">Hasta <span class="text-danger fw-bolder">*</span>:</label>
+                <input type="date" :value="objForm.fecha_final" disabled >
+                <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.fecha_final" :key="index">{{data}}</li></ul>
             </div>
             <div class="form-control w-25">
                 <label class="form-label">Estado:</label>

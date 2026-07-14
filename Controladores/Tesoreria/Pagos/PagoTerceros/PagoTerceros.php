@@ -101,8 +101,8 @@
                 $data = json_decode(file_get_contents("php://input"),true);
                 $arrValidaciones = [
                     "concepto"=>"required",
-                    "mes"=>"required",
-                    "vigencia"=>"required",
+                    "fecha_inicial"=>"required;fecha inicial",
+                    "fecha_final"=>"required;fecha final",
                     "tercero"=>"required",
                     "fecha"=>"required",
                     "retenciones"=>"required;retenciones/ingresos"
@@ -110,8 +110,8 @@
                 
                 $arrCampos = [
                     "concepto"=>$data['concepto'],
-                    "vigencia"=>$data['vigencia'],
-                    "mes"=>$data['mes'],
+                    "fecha_inicial"=>$data['fecha_inicial'],
+                    "fecha_final"=>$data['fecha_final'],
                     "tercero"=>$data['tercero']["cedulanit"],
                     "fecha"=>$data['fecha'],
                     "retenciones"=>$data['retenciones']
@@ -179,6 +179,8 @@
                     foreach ($retenciones as $d) {
                         $detalle = [];
                         $filtros = [
+                            "fecha_inicial"=>$data["fecha_inicial"],
+                            "fecha_final"=>$data["fecha_final"],
                             "mes"=>$mes,
                             "vigencia"=>$vigencia,
                             "data"=>$d,
