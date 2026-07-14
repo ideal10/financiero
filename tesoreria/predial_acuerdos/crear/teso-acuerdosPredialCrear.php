@@ -5,9 +5,6 @@
 
     require '../../../vendor/autoload.php';
 
-    use Laravel\Route;
-    use Laravel\DB;
-
     date_default_timezone_set("America/Bogota");
     /*ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
@@ -174,93 +171,14 @@
          * @return array Array con los estados de cuenta procesados
          * @throws \Exception Si hay errores en la base de datos o procesamiento
          */
+        /**
+         * @throws \Exception AMS does not yet expose an endpoint for "account
+         *         statements created today" — needs its own facade method
+         *         before this can be bridged.
+         */
         public function selectEstadosCuentas(): array
         {
-            $tenant_db = null;
-            $stmt = null;
-
-            try {
-                // Obtener conexión del tenant
-                $tenant_db = DB::connectWithDomain(Route::currentDomain());
-                
-                if (!$tenant_db) {
-                    throw new \Exception("Error de conexión con la base de datos.");
-                }
-
-                $fecha_actual = date('Y-m-d');
-                
-                // Usar prepared statement para prevenir SQL injection
-                $sql = "SELECT id, data, created_at 
-                        FROM estado_cuentas 
-                        WHERE DATE(created_at) = ?
-                        ORDER BY created_at DESC";
-                        
-                $stmt = $tenant_db->prepare($sql);
-                
-                if (!$stmt) {
-                    throw new \Exception("Error preparando la consulta: " . $tenant_db->error);
-                }
-                
-                $stmt->bind_param('s', $fecha_actual);
-                
-                if (!$stmt->execute()) {
-                    throw new \Exception("Error ejecutando la consulta: " . $stmt->error);
-                }
-                
-                $result = $stmt->get_result();
-                
-                if (!$result) {
-                    throw new \Exception("Error obteniendo resultados: " . $tenant_db->error);
-                }
-
-                $arrCuentas = [];
-                $arrIdCuentas = [];
-
-                // Procesar resultados
-                while ($row = $result->fetch_assoc()) {
-                    $data = json_decode($row['data'], true);
-                    
-                    if (json_last_error() !== JSON_ERROR_NONE) {
-                        error_log("Error decodificando JSON para ID {$row['id']}: " . json_last_error_msg());
-                        continue;
-                    }
-
-                    // Agregar campos adicionales
-                    $data['id_estado_cuenta'] = $row['id'];
-                    $data['fecha'] = $row['created_at'];
-                    
-                    if (!isset($data['id'])) {
-                        error_log("ID no encontrado en los datos para estado_cuenta ID {$row['id']}");
-                        continue;
-                    }
-
-                    $id = $data['id'];
-                    $arrCuentas[] = $data;
-                    $arrIdCuentas[] = $id;
-                }
-
-                // Eliminar IDs duplicados
-                $arrIdCuentas = array_values(array_unique($arrIdCuentas));
-
-                // Procesar los datos
-                $arrGrupoCuentas = $this->groupCuentas($arrIdCuentas, $arrCuentas);
-                $arrData = $this->filterCuentasRecientes($arrGrupoCuentas);
-
-                return $arrData;
-
-            } catch (\Exception $e) {
-                error_log("Error en selectEstadosCuentas: " . $e->getMessage());
-                throw $e;
-
-            } finally {
-                // Liberar recursos
-                if ($stmt) {
-                    $stmt->close();
-                }
-                if ($tenant_db) {
-                    $tenant_db->close();
-                }
-            }
+            throw new \Exception("selectEstadosCuentas: no AMS API endpoint exists yet for today's account statements.");
         }
 
         /**
@@ -305,88 +223,13 @@
          * @return array Array de cuentas procesadas
          * @throws \Exception Si hay errores en la base de datos
          */
+        /**
+         * @throws \Exception AMS does not yet expose a property-lookup-by-cadastral-code
+         *         endpoint suitable for this batch use — needs its own facade method.
+         */
         public function filterCuentasRecientes(array $data): array
         {
-            $tenant_db = null;
-            $stmt = null;
-
-            try {
-                $tenant_db = DB::connectWithDomain(Route::currentDomain());
-                
-                if (!$tenant_db) {
-                    throw new \Exception("Error de conexión con la base de datos.");
-                }
-
-                $arrData = [];
-
-                // Preparar la consulta una sola vez
-                $stmt = $tenant_db->prepare("
-                    SELECT id 
-                    FROM predios 
-                    WHERE codigo_catastro = ?
-                ");
-
-                if (!$stmt) {
-                    throw new \Exception("Error preparando la consulta: " . $tenant_db->error);
-                }
-
-                foreach ($data as $cuentaGroup) {
-                    if (empty($cuentaGroup)) {
-                        continue;
-                    }
-
-                    $cuenta = $cuentaGroup[0];
-
-                    // Validar que existe código catastral
-                    if (!isset($cuenta['codigo_catastro'])) {
-                        error_log("Código catastral no encontrado para la cuenta");
-                        continue;
-                    }
-
-                    // Obtener ID del predio
-                    $stmt->bind_param('s', $cuenta['codigo_catastro']);
-                    
-                    if (!$stmt->execute()) {
-                        throw new \Exception("Error ejecutando la consulta: " . $stmt->error);
-                    }
-
-                    $result = $stmt->get_result();
-                    $predio = $result->fetch_assoc();
-
-                    if (!$predio) {
-                        error_log("Predio no encontrado para código catastral: " . $cuenta['codigo_catastro']);
-                        continue;
-                    }
-
-                    $cuenta['id_predio'] = $predio['id'];
-
-                    // Procesar vigencias
-                    if (isset($cuenta['liquidacion']['vigencias'])) {
-                        $cuenta['liquidacion']['vigencias'] = array_map(
-                            fn($vigencia) => array_merge($vigencia, ['is_checked' => true]),
-                            $cuenta['liquidacion']['vigencias']
-                        );
-                    } else {
-                        $cuenta['liquidacion']['vigencias'] = [];
-                    }
-
-                    $arrData[] = $cuenta;
-                }
-
-                return $arrData;
-
-            } catch (\Exception $e) {
-                error_log("Error en filterCuentasRecientes: " . $e->getMessage());
-                throw $e;
-
-            } finally {
-                if ($stmt) {
-                    $stmt->close();
-                }
-                if ($tenant_db) {
-                    $tenant_db->close();
-                }
-            }
+            throw new \Exception("filterCuentasRecientes: no AMS API endpoint exists yet for this lookup.");
         }
 
 

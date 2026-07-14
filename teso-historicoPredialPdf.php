@@ -2,6 +2,8 @@
 
     require __DIR__ . '/vendor/autoload.php';
 
+    use AMS\PropertyTax;
+
     require_once("tcpdf/tcpdf_include.php");
 	require('comun.inc');
 	require "funciones.inc";
@@ -29,91 +31,36 @@
             }
         }
         public function selectData($search) {
-            $search = "%$search%";
-            $tenant_db = \Laravel\DB::connectWithDomain(\Laravel\Route::currentDomain());
-        
-            // Main query
-            $sql = "SELECT
-                    p.id, p.codigo_catastro,
-                    p.main_propietario as ord, p.total as tot,
-                    pp.documento,
-                    pp.nombre_propietario as nombrepropietario,
-                    pa.valor_avaluo as avaluo, pa.tasa_por_mil as tasa,
-                    pa.vigencia
-                    FROM predios p
-                    LEFT JOIN predio_propietarios pp ON p.id = pp.predio_id AND p.main_propietario = pp.orden
-                    LEFT JOIN (
-                        SELECT * FROM predio_avaluos
-                        WHERE (vigencia) IN (
-                            SELECT MAX(vigencia) FROM predio_avaluos
-                        )
-                    ) pa ON p.id = pa.predio_id
-                    WHERE (p.codigo_catastro LIKE ? OR pp.documento LIKE ?
-                    OR pp.nombre_propietario LIKE ?) 
-                    GROUP BY p.id";
-        
-            $stmt = $tenant_db->prepare($sql);
-            if (!$stmt) {
-                throw new Exception("Database error: " . $tenant_db->error);
+            $response = (new PropertyTax())->searchProperties($search);
+            $property = $response['data'][0] ?? null;
+
+            if (!$property) {
+                return null;
             }
-            
-            $stmt->bind_param('sss', $search, $search, $search); 
-            if (!$stmt->execute()) {
-                throw new Exception("Execution failed: " . $stmt->error);
-            }
-            
-            $result = $stmt->get_result();
-            $properties = [];
-            
-            while ($row = $result->fetch_assoc()) {
-                // Additional info query for each property
-                $sql_info = "SELECT
-                        tp.direccion, tp.hectareas as ha,
-                        tp.metros_cuadrados as met2,
-                        tp.area_construida as areacon,
-                        tp.created_at,
-                        CONCAT(de.nombre,' ( Código: ',cd.codigo,')') as destino,
-                        CONCAT(pt.nombre,' (Código: ',pt.codigo,')') as tipopredio
-                        FROM predio_informacions tp
-                        LEFT JOIN predio_tipos pt ON tp.predio_tipo_id = pt.id
-                        LEFT JOIN codigo_destino_economicos cd ON cd.id = tp.codigo_destino_economico_id
-                        LEFT JOIN destino_economicos de ON de.id = cd.destino_economico_id
-                        WHERE tp.predio_id = ? AND tp.created_at = (
-                            SELECT MAX(created_at) FROM predio_informacions WHERE predio_id = ?
-                        )
-                        GROUP BY tp.predio_id";
-        
-                $stmt_info = $tenant_db->prepare($sql_info);
-                if (!$stmt_info) {
-                    throw new Exception("Database error: " . $tenant_db->error);
-                }
-                
-                $stmt_info->bind_param('ii', $row['id'], $row['id']);
-                if (!$stmt_info->execute()) {
-                    throw new Exception("Execution failed: " . $stmt_info->error);
-                }
-                
-                $result_info = $stmt_info->get_result();
-                $info = $result_info->fetch_assoc();
-                
-                // Merge the data
-                $properties[] = array_merge($row, $info ?: [
-                    'direccion' => null,
-                    'ha' => null,
-                    'met2' => null,
-                    'areacon' => null,
-                    'created_at' => null,
-                    'destino' => null,
-                    'tipopredio' => null
-                ]);
-                
-                $stmt_info->close();
-            }
-            
-            $stmt->close();
-            
-            // Return all properties or just the first one if that's what you need
-            return $properties[0] ?? null;
+
+            $record = $property['latest_record'] ?? [];
+            $owner = $property['latest_main_owner'] ?? [];
+            $assessment = $property['assessments'][0] ?? [];
+
+            return [
+                'id' => $property['id'],
+                'codigo_catastro' => $property['cadastral_code'],
+                'documento' => $owner['identification_number'] ?? null,
+                'nombrepropietario' => $owner['name'] ?? null,
+                'avaluo' => $assessment['total_value'] ?? null,
+                'tasa' => $record['rate_per_mille'] ?? null,
+                'vigencia' => $assessment['fiscal_year'] ?? null,
+                'direccion' => $record['address'] ?? null,
+                'ha' => $record['hectares'] ?? null,
+                'met2' => $record['square_meters'] ?? null,
+                'areacon' => $record['built_area'] ?? null,
+                'created_at' => $record['created_at'] ?? null,
+                // NOTE: destino/tipopredio descriptions aren't returned by the current
+                // searchProperties() facade (economic_destination/property_type relations
+                // aren't eager-loaded) — left null pending a facade extension.
+                'destino' => null,
+                'tipopredio' => null,
+            ];
         }
 
         public function selectDetalle($cedula){
@@ -148,37 +95,13 @@
             return $request;
         }
         public function selectPropietarios($id, $year) {
-            $tenant_db = \Laravel\DB::connectWithDomain(\Laravel\Route::currentDomain());
-            
-            // Remove quotes around the parameter placeholder
-            $sql = "SELECT nombre_propietario as nombre, documento, orden
-                    FROM predio_propietarios 
-                    WHERE predio_id = ? AND YEAR(updated_at) = ? 
-                    ORDER BY orden ASC";
-            
-            $stmt = $tenant_db->prepare($sql);
-            if (!$stmt) {
-                throw new Exception("Database preparation failed: " . $tenant_db->error);
-            }
-            
-            // Bind parameters - note the date parameter doesn't need quotes
-            $stmt->bind_param('is', $id, $year);
-            
-            if (!$stmt->execute()) {
-                throw new Exception("Query execution failed: " . $stmt->error);
-            }
-            
-            $result = $stmt->get_result();
-            $propietarios = [];
-            
-            // Fetch all rows instead of just one
-            while ($row = $result->fetch_assoc()) {
-                $propietarios[] = $row;
-            }
-            
-            $stmt->close();
-            
-            return $propietarios;
+            $owners = (new PropertyTax())->getPropertyOwners($id, (int) $year);
+
+            return array_map(fn($o) => [
+                'nombre' => $o['name'],
+                'documento' => $o['identification_number'],
+                'orden' => $o['order'],
+            ], $owners);
         }
 
     }

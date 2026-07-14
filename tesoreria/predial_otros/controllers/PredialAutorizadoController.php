@@ -25,7 +25,6 @@
                         $arrDet = json_decode($_POST['data'],true);
                         $arrVigencias = $arrDet['liquidacion']['vigencias'];
                         if(!empty($arrVigencias)){
-                            $id = searchConsecVps("factura_predials","id");
                             $totalBomberil = 0;
                             $totalBomberilIntereses = 0;
                             $totalBomberilDescuentoIntereses = 0;
@@ -97,18 +96,16 @@
                             $isoDate = $dateTime->format('Y-m-d\TH:i:s.u\Z');
                             $arrDet['pague_hasta']  = $isoDate;
                             $arrDet['private'] = true;
-                            $arrDet['barcode'] = $this->genBarcodePredial($arrDet['totales']['liquidacion'],$id);
-                            $request = $this->insertFacturaPredial($id,$arrDet);
-                            if($request > 0){
-                                insertAuditoria("teso_auditoria","teso_funciones_id",7,"Crear",$request);
-                                $request = $this->insertLiquidaPredial($arrDet,$request);
-                                if($request > 0){
-                                    $this->insertLiquidaPredialDet($request,$arrDet['liquidacion']['vigencias'],$arrDet['codigo_catastro']);
-                                    $arrResponse = array("status"=>true,"msg"=>"La factura se ha generado correctamente","id"=>$request);
+
+                            try {
+                                $authorizedInvoiceId = $this->insertFacturaPredial($intId,$arrDet);
+                                insertAuditoria("teso_auditoria","teso_funciones_id",7,"Crear",$authorizedInvoiceId);
+                                $liquidacionId = $this->insertLiquidaPredial($arrDet,$authorizedInvoiceId);
+                                if($liquidacionId > 0){
+                                    $this->insertLiquidaPredialDet($liquidacionId,$arrDet['liquidacion']['vigencias'],$arrDet['codigo_catastro']);
                                 }
-                            }else if($request =="existe"){
-                                $arrResponse = array("status"=>false,"msg"=>"El consecutivo generado para facturar el estado de cuenta ya existe, intente de nuevo");
-                            }else{
+                                $arrResponse = array("status"=>true,"msg"=>"La factura se ha generado correctamente","id"=>$authorizedInvoiceId);
+                            } catch (\Exception $e) {
                                 $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar la factura, intente de nuevo.");
                             }
                         }else{
@@ -121,19 +118,6 @@
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
-        }
-        public function genBarcodePredial($total,$id){
-            $con = new Mysql();
-            $generator = new Picqer\Barcode\BarcodeGeneratorPNG();
-            $sql = "SELECT * FROM codigosbarras WHERE tipo = '01' AND estado = 'S'";
-            $request = $con->select($sql);
-
-            $codeImg = chr(241).$request['codini'].$request['codigo']."802001".
-            sprintf('%07d', $id)."111005001".chr(241) . '3900' . sprintf('%010d', $total).chr(241) . '96' .date("Ymd");
-
-            $codeHuman = "(".$request['codini'].")".$request['codigo']."(8020)01".
-            sprintf('%07d', $id)."111005001".'(3900)' . sprintf('%010d', $total).'(96)'.date("Ymd");
-            return array("img"=>base64_encode($generator->getBarcode($codeImg, $generator::TYPE_CODE_128)),"human"=>$codeHuman);
         }
     }
     if($_POST){

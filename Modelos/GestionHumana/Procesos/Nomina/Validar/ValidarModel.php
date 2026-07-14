@@ -2,8 +2,7 @@
 
 require BASE_URL.'/vendor/autoload.php';
 
-use Laravel\Route;
-use Laravel\DB;
+use AMS\Payroll;
 
 class ValidarModel extends Mysql{
     private $intConsecutivo;
@@ -37,40 +36,7 @@ class ValidarModel extends Mysql{
         $this->intVigencia = $intVigencia;
         $this->intMes = $intMes;
 
-        $tenant_db = DB::connectWithDomain(Route::currentDomain());
-
-        $stmt = $tenant_db->prepare('SELECT `id` FROM `raw_planillas` WHERE `vigencia` = ? AND `mes` = ? LIMIT 1');
-        $stmt->bind_param('ii', $intVigencia, $intMes);
-        if (! $stmt->execute()) {
-            $tenant_db->close();
-            return [];
-        }
-
-        $result = $stmt->get_result();
-
-        if ($result->num_rows == 0) {
-            $tenant_db->close();
-            return [];
-        }
-
-        $request = $result->fetch_assoc();
-
-        $stmt = $tenant_db->prepare('SELECT * FROM `hum_operadores_planillas_det` WHERE `raw_planilla_id` = ?');
-        $stmt->bind_param('i', $request['id']);
-        if (! $stmt->execute()) {
-            $tenant_db->close();
-            return [];
-        }
-
-        $result = $stmt->get_result();
-
-        if ($result->num_rows == 0) {
-            $tenant_db->close();
-            return [];
-        }
-
-        $tenant_db->close();
-        return $result->fetch_all(MYSQLI_ASSOC);
+        return (new Payroll())->getRawPayrollSheet($intVigencia, $intMes);
     }
 
     public function selectLiquidacion(int $intConsecutivo){

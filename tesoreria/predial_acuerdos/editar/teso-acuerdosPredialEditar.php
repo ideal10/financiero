@@ -4,8 +4,7 @@
 
     require '../../../vendor/autoload.php';
 
-    use Laravel\Route;
-    use Laravel\DB;
+    use AMS\PropertyTax;
 
     require_once '../../../comun.inc';
     require '../../../funciones.inc';
@@ -88,31 +87,10 @@
 
             $total = count($request);
             for ($i=0; $i < $total ; $i++) {
+                $assessments = (new PropertyTax())->getAssessment($idPredio, (int) $request[$i]['vigencia']);
+                $request_avaluo = $assessments[0] ?? null;
 
-                //$tenant_db = DB::connectWithDomain(Route::currentDomain());
-                $tenant_db = DB::connectWithDomain(Route::currentDomain());
-                $sql = "
-                    SELECT id, valor_avaluo
-                    FROM predio_avaluos
-                    WHERE predio_id = ? AND vigencia = ?
-                ";
-
-                $stmt = $tenant_db->prepare($sql);
-                // Vincular parámetros
-                $stmt->bind_param('is', $idPredio, $request[$i]['vigencia']);
-                $result = $stmt->get_result();
-
-                if (! $stmt->execute()) {
-                    $tenant_db->close();
-                    return [];
-                }
-
-                $result = $stmt->get_result();
-
-                // Obtener resultado
-                $request_avaluo = $result->fetch_assoc();
-
-                $request[$i]['valor_avaluo'] = intval($request_avaluo['valor_avaluo']);
+                $request[$i]['valor_avaluo'] = intval($request_avaluo['total_value'] ?? 0);
                 $request[$i]['predial'] = intval($request[$i]['predial']);
                 $request[$i]['predial_descuento'] = intval($request[$i]['predial_descuento']);
                 $request[$i]['predial_intereses'] = intval($request[$i]['predial_intereses']);
@@ -130,54 +108,13 @@
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             return $request;
         }
+        /**
+         * @throws \Exception AMS does not yet expose an endpoint for this specific
+         *         property+owner+assessment+type+destination join — needs its own
+         *         facade method.
+         */
         public function selectInfoPredio($codcatastral,$tercero){
-
-            //$tenant_db = DB::connectWithDomain(Route::currentDomain());
-            $tenant_db = DB::connectWithDomain(Route::currentDomain());
-
-            $stmt = $tenant_db->prepare(
-            "SELECT
-            p.id,
-            p.codigo_catastro,
-            p.total,
-            pp.documento,
-            pp.nombre_propietario as nombre_propietario,
-            pp.orden,
-            pa.valor_avaluo as avaluo,pa.tasa_por_mil as tasa,
-            pa.vigencia,
-            tp.direccion,tp.hectareas,
-            tp.metros_cuadrados,
-            tp.area_construida,
-            tp.created_at,
-            de.nombre as destino_economico,
-            cd.codigo as codigo_destino_economico,
-            pt.nombre as predio_tipo,
-            pt.codigo as predio_tipo_codigo
-            FROM predios p
-            LEFT JOIN predio_propietarios pp ON p.id = pp.predio_id AND (pp.documento = ? OR pp.predio_id = p.id)
-            INNER JOIN predio_avaluos pa ON p.id = pa.predio_id
-            INNER JOIN predio_informacions tp ON p.id = tp.predio_id
-            INNER JOIN predio_tipos pt ON tp.predio_tipo_id = pt.id
-            INNER JOIN codigo_destino_economicos cd ON cd.id = tp.codigo_destino_economico_id
-            INNER JOIN destino_economicos de ON de.id = cd.destino_economico_id
-            WHERE p.codigo_catastro = ?
-            AND tp.created_at = (SELECT MAX(created_at) FROM predio_informacions WHERE predio_id = p.id)
-            AND pa.vigencia = (SELECT MAX(vigencia) FROM predio_avaluos WHERE predio_id = p.id)
-            GROUP BY p.id"
-            );
-
-            $stmt->bind_param('ss', $tercero, $codcatastral);
-
-            if (! $stmt->execute()) {
-                $tenant_db->close();
-                return [];
-            }
-
-            $result = $stmt->get_result();
-            $data = $result->fetch_assoc();
-
-            //$request = mysqli_query($this->linkbd,$sql)->fetch_assoc();
-            return $data;
+            throw new \Exception("selectInfoPredio: no AMS API endpoint exists yet for this lookup.");
         }
         public function selectConsecutivo(){
             $sql = "SELECT MAX(idacuerdo) as id FROM tesoacuerdopredial";
