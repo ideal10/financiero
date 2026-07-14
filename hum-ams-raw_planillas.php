@@ -2,6 +2,6 @@
 
 require __DIR__ . '/vendor/autoload.php';
 
-use Laravel\Route;
+use AMS\Embed;
 
-Route::create('financiero/gestion_humana/raw_planillas', 'hum', ':: IDEAL 10 - Gestión humana');
+Embed::create('private/human_resources/payroll_sheets', 'hum', ':: IDEAL 10 - Gestión humana');

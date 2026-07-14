@@ -1,7 +1,7 @@
 <?php
 require __DIR__ . '/vendor/autoload.php';
 
-use Laravel\Route;
+use AMS\Embed;
 
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
@@ -9,15 +9,8 @@ header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
 
-$linkbd = conectar_v7();
-$linkbd->set_charset("utf8");
-
 session_start();
 date_default_timezone_set("America/Bogota");
-
-$username = $_SESSION['nickusu'];
-$result = mysqli_query($linkbd, 'SELECT pass_usu FROM usuarios WHERE usu_usu = \'' . $username . '\';');
-$password = mysqli_fetch_object($result)->pass_usu;
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -65,7 +58,7 @@ $password = mysqli_fetch_object($result)->pass_usu;
     </table>
 
     <?php
-    Route::iframe('financiero', ['username' => $username, 'password' => $password]);
+    Embed::iframe('financiero');
     ?>
 
     <script>

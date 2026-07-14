@@ -2,6 +2,6 @@
 
 require __DIR__ . '/vendor/autoload.php';
 
-use Laravel\Route;
+use AMS\Embed;
 
-Route::create('financiero/estatutos', 'para', ':: IDEAL 10 - Parametrización');
+Embed::create('private/treasury/property_tax/settings/statutes', 'para', ':: IDEAL 10 - Parametrización');
