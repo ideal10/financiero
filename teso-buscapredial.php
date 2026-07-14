@@ -2,6 +2,8 @@
 
 require __DIR__ . '/vendor/autoload.php';
 
+use AMS\PropertyTax;
+
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
@@ -184,11 +186,7 @@ date_default_timezone_set("America/Bogota");
 				$sqlr = "UPDATE tesoliquidapredial_det SET estado='N' WHERE idpredial=$_POST[var1]";
 				mysqli_query($linkbd, $sqlr);
 
-				$tenant_db = \Laravel\DB::connectWithDomain(\Laravel\Route::currentDomain());
-
-				$stmt = $tenant_db->prepare("UPDATE factura_predials SET deleted_at = NOW() WHERE id = ?");
-				$stmt->bind_param("i", $_POST['var1']);
-				$stmt->execute();
+				(new PropertyTax())->softDeleteInvoice((int) $_POST['var1']);
 			}
 			$crit1 = "";
 			$crit2 = "";

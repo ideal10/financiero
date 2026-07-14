@@ -2,6 +2,8 @@
 
 require __DIR__ . '/vendor/autoload.php';
 
+use AMS\PropertyTax;
+
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 
@@ -280,34 +282,19 @@ date_default_timezone_set("America/Bogota");
 				$fec = "";
 
 				if ($_POST['oculto'] == 1) {
-					$tenant_db = \Laravel\DB::connectWithDomain(\Laravel\Route::currentDomain());
+					$data = (new PropertyTax())->bulkAssessments((int) $_POST['vigencias']);
 
-					$sqlInfo  = $tenant_db->prepare("SELECT id, codigo_catastro FROM predios WHERE deleted_at IS NULL");
+					foreach ($data as $value) {
+						$assessment = $value['assessments'][0] ?? null;
 
-					$sqlInfo->execute();
-					$result = $sqlInfo->get_result();
-
-					$data = $result->fetch_all(MYSQLI_ASSOC);
-
-					foreach ($data as $key => $value) {
-
-						$sql = $tenant_db->prepare("
-                                        SELECT 
-                                            pi.direccion, 
-                                            pp.documento, 
-                                            pp.nombre_propietario, 
-                                            pa.tasa_por_mil, 
-                                            pa.valor_avaluo
-                                        FROM predio_informacions pi
-                                        LEFT JOIN predio_propietarios pp ON pi.predio_id = pp.predio_id
-                                        LEFT JOIN predio_avaluos pa ON pi.predio_id = pa.predio_id AND pa.vigencia = ?
-                                        WHERE pi.predio_id = ? AND pi.created_at = (SELECT MAX(created_at) FROM predio_informacions WHERE predio_id = pi.predio_id) LIMIT 1
-                                    ");
-
-						$sql->bind_param('ss', $_POST['vigencias'], $value['id']);
-						$sql->execute();
-						$result = $sql->get_result();
-						$row = $result->fetch_assoc();
+						$row = [
+							'direccion' => $value['latest_record']['address'] ?? null,
+							'documento' => $value['latest_main_owner']['identification_number'] ?? null,
+							'nombre_propietario' => $value['latest_main_owner']['name'] ?? null,
+							'tasa_por_mil' => $value['latest_record']['rate_per_mille'] ?? null,
+							'valor_avaluo' => $assessment['total_value'] ?? null,
+							'codigo_catastro' => $value['cadastral_code'],
+						];
 
 						$base = $row['valor_avaluo'];
 						$predial = $base * ($row['tasa_por_mil'] / 1000);
