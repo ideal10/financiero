@@ -67,7 +67,6 @@ if(isset($data['header']) && !$data['header']){ $isHeader = false; }
         <script>
             function toggleMenu(){
                 document.querySelector(".menu-sidebar").classList.toggle("toggle");
-                console.log("hola");
             }
         </script>
 

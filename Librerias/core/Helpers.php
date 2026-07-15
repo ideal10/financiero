@@ -949,7 +949,7 @@
                     if($opcion['r']){
                         $ruta = $opcion['ruta'] !="" ? $opcion['ruta'] : "inicio";
                         $htmlOpciones.='
-                            <li class="dropdown-item d-flex justify-between gap-2" onclick="location.href='."'".URL."/".$ruta."'".'"><span>'.$opcion['nombre'].'</span><span>'.$opcion['comando'].'</span></li>
+                            <li class="dropdown-item exclude hover-primary d-flex justify-between gap-2" onclick="location.href='."'".URL."/".$ruta."'".'"><span>'.$opcion['nombre'].'</span><span>'.$opcion['comando'].'</span></li>
                         ';
                     }
                 }
@@ -961,20 +961,20 @@
                             if($opcion['r']){
                                 $ruta = $opcion['ruta'] !="" ? $opcion['ruta'] : "inicio";
                                 $htmlSeccionOpciones.='
-                                    <li class="dropdown-item d-flex justify-between gap-2" onclick="location.href='."'".URL."/".$ruta."'".'"><span>'.$opcion['nombre'].'</span><span>'.$opcion['comando'].'</span></li>
+                                    <li class="dropdown-item d-flex justify-between gap-2 hover-primary" onclick="location.href='."'".URL."/".$ruta."'".'"><span>'.$opcion['nombre'].'</span><span>'.$opcion['comando'].'</span></li>
                                 ';
                             }
                         }
                         $htmlOpciones .= '
                             <div class="dropdown-container">
-                                <button type="button" onclick="showDropdown(this)" class="dropdown-item hover-primary d-flex align-items-center justify-between w-100">
+                                <button type="button" onclick="showDropdown(this)" class="btn btn-dropdown hover-primary d-flex align-items-center justify-between w-100">
                                     <span>' . htmlspecialchars($seccion['nombre']) . '</span>
                                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368">
                                         <path d="M480-360 280-560h400L480-360Z"/>
                                     </svg>
                                 </button>
                                 <div class="dropdown-content-submenu d-none w-100">
-                                    <ul class="border-none">'.$htmlSeccionOpciones.'</ul>
+                                    <ul class="border-none p-0 ps-2 text-black-light">'.$htmlSeccionOpciones.'</ul>
                                 </div>
                             </div>
                         ';
@@ -983,15 +983,15 @@
                 }
 
                 $htmlNav .= '
-                    <div class="dropdown-container d-flex">
+                    <div class="dropdown-container">
                         <button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
                             <span class="text-nowrap">' . htmlspecialchars($nivel['nombre']) . '</span>
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20px" fill="#5f6368">
                                 <path d="M480-360 280-560h400L480-360Z"/>
                             </svg>
                         </button>
-                        <div class="dropdown-content d-none">
-                            <ul>'.$htmlOpciones.'</ul>
+                        <div class="dropdown-content-submenu d-none top-0">
+                            <ul class="p-0 ps-1 text-black-light">'.$htmlOpciones.'</ul>
                         </div>
                     </div>
                 ';

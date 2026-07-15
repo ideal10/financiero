@@ -2,8 +2,8 @@
     --spacer: 1rem;
     --color-primary:#00bc7d;
     --color-blue:#004aad;
-    --color-blue-light: #dbeafe;
-    --color-blue-water:#d1f0ff;
+    --color-blue-light: #dbfbe4;
+    --color-blue-water:#d1f9e0;
     --color-blue-cyan:#7ff0ff;
     --color-body:#ebebf5;
     --color-secondary:#d0fae5;
@@ -31,8 +31,9 @@
 }
 /***********************RESET**********************/
 input.bg-warning,input.colordobleclik{
-    background-color:  var(--color-blue-light) !important;
-    border: 1px solid #39c !important;
+    background-color:  var(--color-secondary) !important;
+    border: 1px solid var(--color-primary) !important;
+    color: var(--color-black-light);
    /*  border:none !important; */
 }
 body {
@@ -409,9 +410,9 @@ table.table.table-base{
     display: flex;
     flex-direction: column;
     transition: all ease 0.5s;
-    max-width:200px;
+    width:350px;
     max-height: 100%;
-    
+    overflow:auto;
 }
 
 .menu-sidebar button{
@@ -453,7 +454,7 @@ table.table.table-base{
 .workstation-display{
     width: 100%;
     transition: all 0.5s;
-    overflow: auto;
+    overflow-x: auto;
 }
 .workstation-sidebar.toggle{
     max-height: 0;
@@ -489,6 +490,9 @@ table.table.table-base{
     position: relative;
     top:100% ;
 }
+.dropdown-content-submenu ul{
+    list-style: none;
+}
 .dropdown-content ul{
     margin: 0;
     padding: 10px;
@@ -511,7 +515,6 @@ table.table.table-base{
     font-weight: normal;
     cursor: pointer;
     break-inside: avoid;
-    border-bottom: 1px solid var(--color-blue-light);
     background-color: var(--color-white);
 }
 .dropdown-content ul li:hover,
