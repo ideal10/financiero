@@ -26,32 +26,58 @@
         } */
 
         /**
-         * Revierte una liquidación y sus registros relacionados
-         *
-         * @param mixed $con Conexión a la base de datos (deprecated)
-         * @param int $id ID de la factura a revertir
-         * @return array Array de vigencias de la factura
-         * @throws \Exception Si hay errores en el proceso
-         */
-        /**
-         * @throws \Exception This backs payment agreements/installments
-         *         (predial_acuerdos/predial_abonos), a domain with no AMS 0.2
-         *         model yet (no Agreement/PaymentPlan concept exists) —
-         *         needs its own domain design before it can be bridged.
+         * Annuls the AMS Agreement backing this local acuerdo ($id is the
+         * financiero idacuerdo, defined to match the Agreement's
+         * `consecutive` like every other financiero-facing bridge). Reverses
+         * any recorded AgreementPayments AMS-side and returns the agreement's
+         * fiscal years, same shape the caller previously read out of the
+         * legacy `factura_predials` JSON blob.
          */
         public function revertLiquidacion($con, int $id): array
         {
-            throw new \Exception("revertLiquidacion: no AMS API endpoint exists yet for payment agreements/installments.");
+            $agreement = (new PropertyTax())->annulAgreement($id);
+
+            return $agreement['years'] ?? [];
         }
-        
+
         /**
-         * @throws \Exception This backs payment agreements/installments
-         *         (predial_acuerdos/predial_abonos), a domain with no AMS 0.2
-         *         model yet (no Agreement/PaymentPlan concept exists) —
-         *         needs its own domain design before it can be bridged.
+         * Records an abono (installment payment) against the AMS Agreement
+         * backing this acuerdo. $arrAcuerdo['id'] is the financiero idacuerdo
+         * (= Agreement consecutive); $arrAcuerdo['cuotas'] is the payment
+         * schedule already loaded by the caller (selectAcuerdos()). Applies
+         * the abono total to unpaid cuotas in order, the same threshold
+         * logic the legacy selectcuotas() used to mark cuotas paid.
+         *
+         * Unlike the pre-AMS-0.2 version, this does not recompute
+         * predial/bomberil/ambiental/interest totals itself — those are
+         * already computed by AMS's Assessment model; AMS's Agreement model
+         * is the single place that now owns this liquidación.
          */
         public function insertLiquidacion($con,array $arrData,string $strFecha){
-            throw new \Exception("insertLiquidacion: no AMS API endpoint exists yet for payment agreements/installments.");
+            $abonoTotal = array_reduce(
+                $arrData['detalle'] ?? [],
+                fn ($carry, $det) => $carry + $det['total_liquidacion'],
+                0,
+            );
+
+            $installments = [];
+            $running = 0;
+            foreach ($arrData['cuotas'] ?? [] as $cuota) {
+                if ($cuota['estado'] !== 'S' || $running >= $abonoTotal) {
+                    continue;
+                }
+
+                $amount = min((float) $cuota['valor'], $abonoTotal - $running);
+                $installments[] = ['number' => (int) $cuota['cuota'], 'amount' => $amount];
+                $running += $amount;
+            }
+
+            $payment = (new PropertyTax())->recordAgreementPayment((int) $arrData['id'], $installments);
+
+            return [
+                'liquidacion' => $payment['consecutive'] ?? null,
+                'concepto' => $arrData['concepto'],
+            ];
         }
         public function insertLiquidaPredial($con,array $data,int $idLiquidacion){
             $arrLiquidacion = $data['liquidacion'];
@@ -106,16 +132,6 @@
             return $strConcepto;
         }
 
-        /**
-         * @throws \Exception This backs payment agreements/installments
-         *         (predial_acuerdos/predial_abonos), a domain with no AMS 0.2
-         *         model yet (no Agreement/PaymentPlan concept exists) —
-         *         needs its own domain design before it can be bridged.
-         */
-        public function insertFactura($con, string $data, int $idAbono) {
-            throw new \Exception("insertFactura: no AMS API endpoint exists yet for payment agreements/installments.");
-        }
-
         public function selectInfoPredio($con,$codcatastral,$tercero){
             $property = (new PropertyTax())->lookupProperty($codcatastral, $tercero);
 
@@ -135,24 +151,5 @@
             ];
         }
 
-        /**
-         * @throws \Exception This backs payment agreements/installments
-         *         (predial_acuerdos/predial_abonos), a domain with no AMS 0.2
-         *         model yet (no Agreement/PaymentPlan concept exists) —
-         *         needs its own domain design before it can be bridged.
-         */
-        public function selectEstadoCuenta($con, $id) {
-            throw new \Exception("selectEstadoCuenta: no AMS API endpoint exists yet for payment agreements/installments.");
-        }
-
-        /**
-         * @throws \Exception This backs payment agreements/installments
-         *         (predial_acuerdos/predial_abonos), a domain with no AMS 0.2
-         *         model yet (no Agreement/PaymentPlan concept exists) —
-         *         needs its own domain design before it can be bridged.
-         */
-        public function selectCodigoBarras($con,$total,$fecha){
-            throw new \Exception("selectCodigoBarras: no AMS API endpoint exists yet for payment agreements/installments.");
-        }
     }
 ?>

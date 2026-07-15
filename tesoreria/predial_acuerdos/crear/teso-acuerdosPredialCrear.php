@@ -5,6 +5,8 @@
 
     require '../../../vendor/autoload.php';
 
+    use AMS\PropertyTax;
+
     date_default_timezone_set("America/Bogota");
     /*ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
@@ -166,70 +168,31 @@
         } */
 
         /**
-         * Selecciona y procesa los estados de cuenta del día actual
-         *
-         * @return array Array con los estados de cuenta procesados
-         * @throws \Exception Si hay errores en la base de datos o procesamiento
-         */
-        /**
-         * @throws \Exception AMS does not yet expose an endpoint for "account
-         *         statements created today" — needs its own facade method
-         *         before this can be bridged.
+         * Account statements created today and not yet turned into an
+         * authorized invoice or agreement — the pool staff pick from to
+         * start a new payment agreement. AMS already returns one row per
+         * statement (with `property` and `assessments` eager-loaded), so the
+         * old grouping/lookup steps (`groupCuentas()`/`filterCuentasRecientes()`)
+         * are no longer needed — folded in here.
          */
         public function selectEstadosCuentas(): array
         {
-            throw new \Exception("selectEstadosCuentas: no AMS API endpoint exists yet for today's account statements.");
-        }
+            $accountStatements = (new PropertyTax())->getUnconvertedAccountStatements(true);
 
-        /**
-         * Agrupa las cuentas por ID y las ordena por fecha
-         *
-         * @param array $arrIdCuentas Array de IDs únicos
-         * @param array $arrCuentas Array de cuentas
-         * @return array Array de cuentas agrupadas y ordenadas
-         */
-        public function groupCuentas(array $arrIdCuentas, array $arrCuentas): array
-        {
-            try {
-                $arrData = [];
+            return array_map(function ($statement) {
+                $vigencias = array_map(
+                    fn ($assessment) => array_merge($assessment, ['is_checked' => true]),
+                    $statement['assessments'] ?? [],
+                );
 
-                foreach ($arrIdCuentas as $id) {
-                    // Filtrar cuentas por ID
-                    $arrTemp = array_values(array_filter(
-                        $arrCuentas,
-                        fn($e) => $e['id'] == $id
-                    ));
-
-                    // Ordenar por fecha descendente
-                    usort($arrTemp, fn($a, $b) => 
-                        strtotime($b['fecha']) - strtotime($a['fecha'])
-                    );
-
-                    $arrData[] = $arrTemp;
-                }
-
-                return $arrData;
-
-            } catch (\Exception $e) {
-                error_log("Error en groupCuentas: " . $e->getMessage());
-                throw $e;
-            }
-        }
-
-        /**
-         * Filtra las cuentas más recientes y añade información adicional
-         *
-         * @param array $data Array de cuentas agrupadas
-         * @return array Array de cuentas procesadas
-         * @throws \Exception Si hay errores en la base de datos
-         */
-        /**
-         * @throws \Exception AMS does not yet expose a property-lookup-by-cadastral-code
-         *         endpoint suitable for this batch use — needs its own facade method.
-         */
-        public function filterCuentasRecientes(array $data): array
-        {
-            throw new \Exception("filterCuentasRecientes: no AMS API endpoint exists yet for this lookup.");
+                return [
+                    'id' => $statement['consecutive'],
+                    'codigo_catastro' => $statement['property']['cadastral_code'] ?? null,
+                    'id_predio' => $statement['property']['id'] ?? null,
+                    'fecha' => $statement['created_at'] ?? null,
+                    'liquidacion' => ['vigencias' => $vigencias],
+                ];
+            }, $accountStatements);
         }
 
 
