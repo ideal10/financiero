@@ -109,26 +109,21 @@
             return $request;
         }
         public function selectInfoPredio($codcatastral,$tercero){
-            $response = (new PropertyTax())->searchProperties($codcatastral);
-            $property = $response['data'][0] ?? null;
+            $property = (new PropertyTax())->lookupProperty($codcatastral, $tercero);
 
             if (!$property) {
                 return null;
             }
 
-            $record = $property['latest_record'] ?? [];
-            $owner = $property['latest_main_owner'] ?? [];
-            $assessment = $property['assessments'][0] ?? [];
-
             return [
                 'id' => $property['id'],
                 'codigo_catastro' => $property['cadastral_code'],
-                'documento' => $owner['identification_number'] ?? null,
-                'nombrepropietario' => $owner['name'] ?? null,
-                'tasa' => $record['rate_per_mille'] ?? null,
-                'vigencia' => $assessment['fiscal_year'] ?? null,
-                'destino' => $record['economic_destination']['name'] ?? null,
-                'tipopredio' => $record['property_type']['name'] ?? null,
+                'documento' => $property['identification_number'] ?? null,
+                'nombrepropietario' => $property['owner_name'] ?? null,
+                'tasa' => $property['rate_per_mille'] ?? null,
+                'vigencia' => $property['fiscal_year'] ?? null,
+                'destino' => $property['economic_destination'] ?? null,
+                'tipopredio' => $property['property_type'] ?? null,
             ];
         }
         public function selectConsecutivo(){

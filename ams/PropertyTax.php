@@ -31,6 +31,27 @@ class PropertyTax
     }
 
     /**
+     * Deterministic property+owner+assessment+type+destination lookup by
+     * cadastral code and owner identification number, used where a fuzzy
+     * `searchProperties()` match isn't precise enough.
+     */
+    public function lookupProperty(string $cadastralCode, string $identificationNumber): ?array
+    {
+        try {
+            return $this->client->get('/property-tax/properties/lookup', [
+                'cadastral_code' => $cadastralCode,
+                'identification_number' => $identificationNumber,
+            ]);
+        } catch (ApiException $e) {
+            if ($e->statusCode === 404) {
+                return null;
+            }
+
+            throw $e;
+        }
+    }
+
+    /**
      * Unpaginated property+assessment listing for batch processes (e.g.
      * yearly income accrual).
      */
