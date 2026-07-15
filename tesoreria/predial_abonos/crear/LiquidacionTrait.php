@@ -2,6 +2,8 @@
     require_once '../../../Librerias/vendor/autoload.php';
     require '../../../vendor/autoload.php';
 
+    use AMS\PropertyTax;
+
     trait LiquidacionTrait{
         /* public function revertLiquidacion($con,$id){
             //ANULO FACTURA
@@ -114,13 +116,23 @@
             throw new \Exception("insertFactura: no AMS API endpoint exists yet for payment agreements/installments.");
         }
 
-        /**
-         * @throws \Exception AMS does not yet expose an endpoint for this specific
-         *         property+owner+assessment+type+destination join — needs its own
-         *         facade method.
-         */
         public function selectInfoPredio($con,$codcatastral,$tercero){
-            throw new \Exception("selectInfoPredio: no AMS API endpoint exists yet for this lookup.");
+            $property = (new PropertyTax())->lookupProperty($codcatastral, $tercero);
+
+            if (!$property) {
+                return null;
+            }
+
+            return [
+                'id' => $property['id'],
+                'codigo_catastro' => $property['cadastral_code'],
+                'documento' => $property['identification_number'] ?? null,
+                'nombrepropietario' => $property['owner_name'] ?? null,
+                'tasa' => $property['rate_per_mille'] ?? null,
+                'vigencia' => $property['fiscal_year'] ?? null,
+                'destino' => $property['economic_destination'] ?? null,
+                'tipopredio' => $property['property_type'] ?? null,
+            ];
         }
 
         /**
