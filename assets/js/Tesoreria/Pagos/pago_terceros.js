@@ -14,6 +14,15 @@ const app = {
         let vigenciaActual = new Date().getFullYear();
         let vigencias = [vigenciaActual, vigenciaActual - 1];
 
+        // Primer día del mes actual
+        const fechaInicial = new Date();
+        fechaInicial.setDate(1);
+        const strFechaInicial = fechaInicial.toISOString().split("T")[0];
+
+        // Último día del mes actual
+        const fechaFinal = new Date(fechaInicial.getFullYear(), fechaInicial.getMonth() + 1, 0);
+        const strFechaFinal = fechaFinal.toISOString().split("T")[0];
+
         return {
             currentController: null,
 
@@ -48,6 +57,8 @@ const app = {
             errores: {},
             objForm: {
                 consecutivo: "",
+                fecha_inicial:strFechaInicial,
+                fecha_final:strFechaFinal,
                 fecha: new Date().toISOString().split("T")[0],
                 forma: "transferencia",
                 banco: { cuenta_banco: "", nombre: "" },
@@ -99,7 +110,7 @@ const app = {
                             window.location.href = base_url + "/tesoreria/pagos/terceros/ver/" + objData.id;
                         }, 1500);
                     } else {
-                        vue.errores = objData.errores;
+                        vue.errores = objData.errores ? objData.errores : [];
                         Swal.fire("Error", objData.msg, "error");
                     }
                 }
