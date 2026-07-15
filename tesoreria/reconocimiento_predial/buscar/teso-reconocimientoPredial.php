@@ -6,6 +6,8 @@
     require_once '../../../Librerias/vendor/autoload.php';
     require '../../../vendor/autoload.php';
 
+    use AMS\PropertyTax;
+
     /*ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ALL);*/
@@ -116,14 +118,69 @@
             }
             die();
         }
-        /**
-         * @throws \Exception AMS 0.2's Statute model does not track the
-         *         legacy `ambiental_predial`/`ambiental_tarifa`/`ambiental_tasa`/
-         *         `vigencia_hasta` fields this report depends on — this is a
-         *         real schema gap, not a quick facade addition.
-         */
         public function selectData(){
-            throw new \Exception("selectData: AMS 0.2's Statute model has no equivalent for ambiental_predial/ambiental_tarifa/ambiental_tasa/vigencia_hasta.");
+            $arrPredios = array();
+
+            $envRate = (new PropertyTax())->getEnvironmentalRateSetting((int) $this->strVigencia);
+
+            if ($envRate === null) {
+                return array("predios"=>$arrPredios,"resultados"=>0);
+            }
+
+            $data = (new PropertyTax())->bulkAssessments((int) $this->strVigencia);
+
+            //Traigo predios registrados en detalle
+            $sqlCompDet = "SELECT cedula_catastral FROM comprobante_det
+            WHERE vigencia = '$this->strVigencia' AND cedula_catastral != ''";
+            $request_comp_det = mysqli_fetch_all(mysqli_query($this->linkbd,$sqlCompDet),MYSQLI_ASSOC);
+            $arrPrediosCompDet = array_values(array_unique(array_column($request_comp_det,'cedula_catastral')));
+
+            foreach ($data as $value) {
+                $record = $value['latest_record'] ?? [];
+                $owner = $value['latest_main_owner'] ?? [];
+                $assessment = $value['assessments'][0] ?? [];
+
+                $codigoCatastro = $value['cadastral_code'];
+                $direccion = $record['address'] ?? '';
+
+                if ($direccion === '' || in_array($codigoCatastro, $arrPrediosCompDet)) {
+                    continue;
+                }
+
+                $avaluo = $assessment['total_value'] ?? 0;
+                $tasa = abs($record['rate_per_mille'] ?? 0);
+                $predial = ($avaluo * $tasa) / 1000;
+
+                $tasaAmbiental = $envRate['rate'];
+                if ($envRate['basis'] === 'property_charge') {
+                    $ambiental = ceil($predial * ($tasaAmbiental / $envRate['divisor']));
+                } else {
+                    $ambiental = ceil(($avaluo * $tasaAmbiental) / $envRate['divisor']);
+                }
+
+                $tipoPredio = substr($codigoCatastro,0,2) == "00" ? 21 : 20;
+
+                $fila = [
+                    'codigo_catastro' => $codigoCatastro,
+                    'direccion' => $direccion,
+                    'documento' => $owner['identification_number'] ?? null,
+                    'nombre_propietario' => $owner['name'] ?? null,
+                    'valor_avaluo' => $avaluo,
+                    'tasa_por_mil' => $tasa,
+                    'formato_avaluo' => number_format($avaluo,0,",","."),
+                    'formato_predial' => number_format($predial,0,",","."),
+                    'formato_ambiental' => number_format($ambiental,0,",","."),
+                    'predial' => $predial,
+                    'ambiental' => $ambiental,
+                    'concepto_predio' => $tipoPredio,
+                    'concepto_ambiental' => 33,
+                    'tasa' => $tasa,
+                ];
+
+                array_push($arrPredios,$fila);
+            }
+
+            return array("predios"=>$arrPredios,"resultados"=>count($arrPredios));
         }
         public function selectConsecutivoComp(){
             $sql = "SELECT MAX(numerotipo) as consecutivo FROM comprobante_cab WHERE tipo_comp = 1";

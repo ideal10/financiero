@@ -116,4 +116,24 @@ class PropertyTax
     {
         return $this->client->get('/property-tax/exogena-1476', ['fiscal_year' => $fiscalYear]);
     }
+
+    /**
+     * Effective environmental ("ambiental") rate for a fiscal year: `rate`/
+     * `divisor` and a `basis` of `property_charge` (percentage of the
+     * already-computed predial charge) or `appraisal_value` (per-mille of
+     * the property's appraisal value) — replaces the legacy `estatutos`
+     * lookup by `vigencia_hasta`.
+     */
+    public function getEnvironmentalRateSetting(int $fiscalYear): ?array
+    {
+        try {
+            return $this->client->get('/property-tax/rate-settings/environmental', ['fiscal_year' => $fiscalYear]);
+        } catch (ApiException $e) {
+            if ($e->statusCode === 404) {
+                return null;
+            }
+
+            throw $e;
+        }
+    }
 }
