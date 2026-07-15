@@ -39,11 +39,6 @@
                             if($request['estado']){
                                 $_SESSION['id'] = $request['id'];
                                 $_SESSION['login'] = true;
-                                // Stashed transiently so AMS\Auth::issueEmbedToken() can
-                                // challenge financiero's /verify-credentials to sync a
-                                // not-yet-mirrored PrivateUser on first embed; consumed
-                                // and unset there.
-                                $_SESSION['ams_pw'] = $strContrasena;
                                 $this->model->sessionLogin($request['id']);
                                 $arrResponse = array("status" => true, "msg" => 'Sesión iniciada.');
                             }else{
