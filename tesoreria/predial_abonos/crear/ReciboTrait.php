@@ -25,13 +25,14 @@
             return $idRecibo;
         }
         /**
-         * @throws \Exception This backs payment agreements/installments
-         *         (predial_acuerdos/predial_abonos), a domain with no AMS 0.2
-         *         model yet (no Agreement/PaymentPlan concept exists) —
-         *         needs its own domain design before it can be bridged.
+         * No-op: AMS's Agreement/AgreementPayment already own this paid
+         * state. `LiquidacionTrait::insertLiquidacion()`/`revertLiquidacion()`
+         * (called before this, by both insertReciboCaja()/revertReciboCaja())
+         * already flip it AMS-side via `recordAgreementPayment()`/
+         * `annulAgreement()` — there is no separate `predio_avaluos.pagado`
+         * flag left to update locally.
          */
         public function updatePrediosAvaluos($con,$arrAcuerdo,$flag = true){
-            throw new \Exception("updatePrediosAvaluos: no AMS API endpoint exists yet for payment agreements/installments.");
         }
     }
 ?>

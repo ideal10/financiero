@@ -112,6 +112,60 @@ class PropertyTax
         ]));
     }
 
+    /**
+     * Account statements not yet turned into an authorized invoice or
+     * agreement — used to pick one for the payment-agreement flow.
+     */
+    public function getUnconvertedAccountStatements(bool $createdToday = false): array
+    {
+        return $this->client->get('/property-tax/account-statements', array_filter([
+            'unconverted' => true,
+            'created_today' => $createdToday ?: null,
+        ]));
+    }
+
+    /**
+     * Creates a payment agreement ("acuerdo de pago") from an account
+     * statement's assessments, spread across the given installment schedule
+     * (`[['due_date' => ..., 'amount' => ...], ...]`, must sum to the
+     * statement's total).
+     */
+    public function createAgreement(int $accountStatementConsecutive, array $installments, ?array $assessmentIds = null): array
+    {
+        return $this->client->post('/property-tax/agreements', array_filter([
+            'account_statement_consecutive' => $accountStatementConsecutive,
+            'installments' => $installments,
+            'assessment_ids' => $assessmentIds,
+        ]));
+    }
+
+    public function getAgreement(int $consecutive): array
+    {
+        return $this->client->get("/property-tax/agreements/{$consecutive}");
+    }
+
+    public function annulAgreement(int $consecutive): array
+    {
+        return $this->client->post("/property-tax/agreements/{$consecutive}/annul");
+    }
+
+    /**
+     * Records an installment payment ("abono") against a payment agreement.
+     * `$installments` is `[['number' => cuota number, 'amount' => amount], ...]`.
+     */
+    public function recordAgreementPayment(int $agreementConsecutive, array $installments): array
+    {
+        return $this->client->post('/property-tax/agreement-payments', [
+            'agreement_consecutive' => $agreementConsecutive,
+            'installments' => $installments,
+        ]);
+    }
+
+    public function reverseAgreementPayment(int $consecutive): array
+    {
+        return $this->client->delete("/property-tax/agreement-payments/{$consecutive}");
+    }
+
     public function generateExogenaReport(int $fiscalYear): array
     {
         return $this->client->get('/property-tax/exogena-1476', ['fiscal_year' => $fiscalYear]);
