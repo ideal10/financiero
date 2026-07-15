@@ -815,7 +815,7 @@ table.table.table-base{
 .form-control{
     display: flex;
     flex-direction: column;
-    padding: 0.2rem 0.2rem 0 0.2rem;
+    padding: 0 0.2rem 0 0.2rem;
     width: 100%;
     position: relative;
     margin: 0;

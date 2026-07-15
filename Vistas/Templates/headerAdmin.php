@@ -86,7 +86,7 @@ if(isset($data['header']) && !$data['header']){ $isHeader = false; }
                 
                 <?php 
                     if($isNav){
-                        if($isMenu){ menuOpciones($arrModulo); getTemplate('navButtons',$data);}
+                        if($isMenu){ /* menuOpciones($arrModulo); */ getTemplate('navButtons',$data);}
                     }
                 ?>
             </header>
