@@ -50,6 +50,7 @@
             us.cc_usu as documento,
             us.usu_usu as usuario,
             us.foto_usu as foto,
+            us.correo as correo,
             ro.nom_rol as rol
             FROM usuarios us
             INNER JOIN roles ro ON us.id_rol = ro.id_rol
@@ -64,6 +65,7 @@
 			$_SESSION['idusuario'] = $this->intId;
 			$_SESSION['nickusu'] = $arrUsuario['usuario'];
 			$_SESSION['cedulausu'] = $arrUsuario['documento'];
+			$_SESSION['correousu'] = $arrUsuario['correo'];
 			$_SESSION['nivel'] = $arrUsuario['id_rol'];
 
 			if($arrUsuario['foto'] == ""){
