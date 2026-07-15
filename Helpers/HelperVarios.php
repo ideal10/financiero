@@ -11,6 +11,18 @@
             return $request;
         }
 
+        public static function getCuentaBanco($cuenta){
+            $con = new Mysql();
+            $sql = "SELECT TB2.razonsocial as nombre,TB1.cuenta,TB1.ncuentaban as cuenta_banco,TB1.tipo, TB1.tercero
+            FROM tesobancosctas TB1
+            INNER JOIN terceros TB2 ON TB1.tercero = TB2.cedulanit
+            INNER JOIN cuentasnicsp TB3 ON TB1.cuenta=TB3.cuenta
+            WHERE TB1.estado='S'  AND (TB1.cuenta like '$cuenta%' OR TB1.ncuentaban like '$cuenta%')";
+            
+            $request = $con->select($sql);
+            return $request;
+        }
+
         public static function getFile($url){
             $file = BASE_URL.$url.".php";
             if(file_exists($file)){

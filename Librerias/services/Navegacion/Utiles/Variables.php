@@ -717,7 +717,8 @@
 						"comando"=>"TPC",
 						"orden"=>3,
 						"estado"=>1,
-						"ruta"=>"teso-pagoterceros",
+						//"ruta"=>"teso-pagoterceros",
+						"ruta"=>"tesoreria/pagos/terceros/buscar",
 					],
 					[
 						"nombre"=>"Pago Nomina",
