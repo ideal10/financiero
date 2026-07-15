@@ -1,6 +1,11 @@
 <?php
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
+
+$entidad = configBasica();
+$ttentidad = $entidad['razonsocial'] ?? '';
+$nit = $entidad['nit'] ?? '';
+
 $strNombrePagina = $data['nombre_tipo_pagina'] ?? '';
 $strTituloPagina = !empty($strNombrePagina) ? " - " . ($data['titulo_pagina'] ?? '') : ($data['titulo_pagina'] ?? '');
 $strTitulo = ucfirst($strNombrePagina . $strTituloPagina);
@@ -58,39 +63,39 @@ if(isset($data['header']) && !$data['header']){ $isHeader = false; }
         <link rel="stylesheet" href="<?=media()?>/plugins/multiselect-vue/vue-multiselect.min.css">
 	</head>
     <body>
-        <?php if($isHeader){?>
-		<header>
-			<table class="w-100">
-				<tr>
-                    <td class="header-content">
-                        <div class="d-flex align-items-center me-3 ms-3 pt-1 pb-1">
-                            <img  class="border-rounded p-2 me-3 header-logo" src="<?= media()?>/img/logo_ideal.jpeg" alt="" height="50">
-                            <div>
-                                <h2 class="text-white fw-bold m-0"><?= $titulo ?></h2>
-                                <p class="text-white m-0 fw-normal">Informacion Digital Estrategica Administrativa en Linea</p>
-                            </div>
-                        </div>
-                    </td>
-                    <?php infoPerfil()?>
-                </tr>
-			</table>
-		</header>
-        <?php }?>
         <div id="myapp" v-cloak>
+            <?php if($isHeader){?>
+            <header class="header-content">
+                <div class = "d-flex justify-between shadow bg-white">
+                    <div class="d-flex align-items-center me-3 ms-3 pt-1 pb-1">
+                        <img  class="border-rounded p-2 me-3 header-logo" src="<?= media()?>/img/logo_ideal.jpeg" alt="" height="50">
+                        <div>
+                            <h2 class="fw-bold m-0 text-black-light"><?= $titulo ?></h2>
+                            <p class="m-0 fw-normal text-black-light">Informacion Digital Estrategica Administrativa en Linea</p>
+                        </div>
+                    </div>
+                    <div class="d-flex justify-center align-items-center bg-white" >
+                        <img class="header-log" src="<?=getRutaLogo()?>" height="50">
+                        <div class="d-flex flex-column ms-3 gap-2">
+                            <h3 class="fs-3 fw-bold text-black-light m-0 "><?= strtoupper($ttentidad) ?></h3>
+                            <p class="text-black-light m-0 ">NIT <?= $nit ?></p>
+                        </div>
+                    </div>
+                    <?php infoPerfil()?>
+                </div>
+                
+                <?php 
+                    if($isNav){
+                        if($isMenu){ menuOpciones($arrModulo); getTemplate('navButtons',$data);}
+                    }
+                ?>
+            </header>
+            <?php }?>
             <div class="loading-container" v-show="isLoading" >
                 <p class="text-loading"data-loading="IDEAL 10">IDEAL 10</p>
             </div>
-            <?php if($isNav){?>
-            <nav>
-                 <?php if($isMenu){?>
-                <table class="w-100">
-                    <tr><?php menuOpciones($arrModulo);?></tr>
-                </table>
-                <?php }?>
-                <?php getTemplate('navButtons',$data);?>
-            </nav>
-            <?php }?>
-            <div>
+            
+            <div class="m-2 p-2 shadow border-radius bg-white">
                 <input type="hidden" value = "<?=$data['tipo_pagina']?>" ref="pageType">
                 <?php if($data['tipo_pagina'] == 2){ ?> <input type="hidden" value = "<?=$data['consecutivo']?>" ref="intConsecutivo"> <?php } ?>
                 <?php if($strNombrePagina != "" || $strTitulo != ""){?>

@@ -938,7 +938,7 @@
         return $request;
     }
     function menuOpciones($arrModulo=""){
-        $htmlNav =  '<td colspan="3"> <nav class="d-flex p-1 justify-between bg-blue-light">
+        $htmlNav =  '<nav class="d-flex me-2 ms-2 mt-2 mb-0 p-2 border-radius-top justify-between bg-white">
         <div class="d-flex gap-3 h-100"><button type="button" onClick="location.href=\''.URL.'/principal/inicio\'" class="btn btn-dropdown">Inicio</button>';
 
         foreach ($arrModulo['niveles']['data'] as $nivel) {
@@ -1010,22 +1010,12 @@
                 </div>
             </div>
         </div>
-        </nav></td>
+        </nav>
         ';
         echo $htmlNav;
 	}
     function infoPerfil(){
 		$hora=time();
-		$con = getConexion();
-		$sql="SELECT razonsocial,nit FROM configbasica";
-		$row = $con->select($sql);
-		$ttentidad=$row['razonsocial'];
-        $nit = $row['nit'];
-        $infoUser = '
-        <p class="text-white fw-normal m-0">
-            '.ucwords((strtolower($_SESSION['usuario']))).' |
-            '.ucwords((strtolower($_SESSION["perfil"]))).'
-        </p>';
 
         if($_SESSION["id"]==1){
             $htmlSuperAdmin.='
@@ -1082,18 +1072,16 @@
         }
 
         $html = '
-            <td class="header-content">
-                <div class="me-3 ms-3">
-                    <div class="d-flex align-items-center justify-end pt-2 pb-2 w-100">
-                        <div class="d-flex flex-column justify-between text-right me-3">
-                            <h3 class="fs-3 fw-bold text-white m-0 ">'.strtoupper($ttentidad).'</h3>
-                            <p class="text-white m-0 ">NIT '.$nit.'</p>
-                            '.$infoUser.'
-                        </div>
-                        <div class="dropdown-container">'.$htmlBtn.'</div>
+            <div class="me-3 ms-3">
+                <div class="d-flex align-items-center justify-end pt-2 pb-2 w-100">
+                    <div class="d-flex flex-column justify-between text-right me-3">
+                        <h3 class="fs-3 fw-bold text-black-light m-0 ">'.ucwords((strtolower($_SESSION['usuario']))).'</h3>
+                        <p class="text-black-light m-0 ">Perfil '.ucwords((strtolower($_SESSION["perfil"]))).'</p>
+                        '.$infoUser.'
                     </div>
+                    <div class="dropdown-container">'.$htmlBtn.'</div>
                 </div>
-            </td>
+            </div>
         ';
 		echo $html;
 	}

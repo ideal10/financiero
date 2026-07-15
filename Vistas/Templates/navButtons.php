@@ -44,7 +44,8 @@
     $anular = $anularEvento."=".'"'.$anularFuncion.'"';
     $estado = $estadoEvento."=".'"'.$estadoFuncion.'"';
 ?>
-<div class="bg-white group-btn p-1 gap-1 border-bottom " id="newNavStyle">
+<div style="height:1px;width:100%;" class="bg-white"></div>
+<div class="bg-white group-btn border-top gap-1 me-2 ms-2 mt-0 p-2 border-radius-bottom shadow " id="newNavStyle">
     <!-- NUEVO -->
     <?php if($data['botones']['nuevo']['mostrar']) { ?>
     <button type="button" <?=$nuevo?> class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
