@@ -938,9 +938,10 @@
         return $request;
     }
     function menuOpciones($arrModulo=""){
-        $htmlNav =  '<nav class="d-flex me-2 ms-2 mt-2 mb-0 p-2 border-radius-top justify-between bg-white">
-        <div class="d-flex gap-3 h-100"><button type="button" onClick="location.href=\''.URL.'/principal/inicio\'" class="btn btn-dropdown">Inicio</button>';
-
+        $htmlNav =  '
+        <div class="d-flex flex-column gap-3 h-100">
+            <button type="button" onClick="location.href=\''.URL.'/principal/inicio\'" class="btn btn-dropdown">Inicio</button>';
+        
         foreach ($arrModulo['niveles']['data'] as $nivel) {
             $htmlOpciones ="";
             if($nivel['r']){
@@ -1001,7 +1002,6 @@
         $htmlNav.='
             <button type="button" onClick="window.open(\''.URL.'/principal/ayuda\', \'_blank\')" class="btn btn-dropdown">Ayuda</button>
         </div>
-        </nav>
         ';
         echo $htmlNav;
 	}

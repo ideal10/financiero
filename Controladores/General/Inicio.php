@@ -30,6 +30,7 @@
                 $data['prioridadesEvento'] = $agendaCatalog->priorities();
                 $data['js'] = "inicio.js";
                 $data['menu']= false;
+                $data['nav'] = false;
                 $this->view->getView($this,"inicio",$data);
             }else{
                 header("location: ".URL."/principal/inicio");

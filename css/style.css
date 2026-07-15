@@ -403,6 +403,36 @@ table.table.table-base{
 .modal-xl{
     width: 1140px;
 }
+
+/***********************MENU DE TRABAJO**********************/
+.menu-sidebar{
+    display: flex;
+    flex-direction: column;
+    transition: all ease 0.5s;
+    max-width:200px;
+    max-height: 100%;
+    
+}
+
+.menu-sidebar button{
+    text-align:left !important;
+    width:100%;
+    display:flex;
+    justify-content:space-between
+}
+
+.content-display{
+    width: 100%;
+    transition: all ease 0.5s;
+    overflow: auto;
+}
+
+.menu-sidebar.toggle{
+    max-width: 0;
+    overflow: hidden;
+    padding:0 !important;
+}
+
 /***********************WORKSTATION**********************/
 .workstation{
     display: flex;
@@ -1162,10 +1192,10 @@ table.table.table-base{
     --bs-btn-bg: var(--color-secondary);
     fill:var(--color-success);
 }
-.btn-primary:hover,.btn-primary-hover:hover{
+.btn-primary:hover,.btn-primary-hover:hover, .btn-primary:hover svg{
     --bs-btn-bg: var(--color-secondary);
-    --bs-btn-color: var(--color-primary);
-    fill:var(--color-white);
+    --bs-btn-color: var(--color-black-light);
+    fill:var(--color-black-light) !important;
 }
 .btn-blue:hover,.btn-blue-hover:hover{
     --bs-btn-bg: var(--btn-hover-color-blue);
