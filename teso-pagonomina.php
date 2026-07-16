@@ -317,8 +317,6 @@ date_default_timezone_set("America/Bogota");
 		<tr><?php menu_desplegable("teso"); ?></tr>
 		<tr>
 			<td colspan="3" class="cinta">
-				<img src="imagenes/add.png" title="Nuevo" onClick="location.href='teso-pagonomina.php'" class="mgbt">
-				<img src="imagenes/guarda.png" title="Guardar" onClick="guardar()" class="mgbt">
 				<img src="imagenes/busca.png" title="Buscar" onClick="location.href='teso-buscapagonomina.php'" class="mgbt">
 				<img src="imagenes/agenda1.png" title="Agenda" onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt">
 				<img src="imagenes/nv.png" title="Nueva ventana" onClick="mypop=window.open('teso-principal.php','','');mypop.focus();" class="mgbt">

@@ -126,7 +126,6 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		<tr><?php menu_desplegable("teso"); ?></tr>
 		<tr>
 			<td colspan="3" class="cinta">
-				<img src="imagenes/add.png" title="Nuevo" onClick="location.href='teso-pagonomina'" class="mgbt">
 				<a class="mgbt"><img src="imagenes/guardad.png" /></a>
 				<a onClick="location.href='teso-buscapagonomina'" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a>
 				<a onClick="mypop=window.open('plan-agenda','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
