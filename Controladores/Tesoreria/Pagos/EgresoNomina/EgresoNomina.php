@@ -464,7 +464,7 @@
                                 ));
                             }
                         }else{
-                            if($intTipoEgreso == 1 && $det['valor_neto'] != 0){
+                            if($intTipoEgreso == 1 && $det['valor_neto'] > 0){
                                 
                                 $arr = $det;
                                 $tipoPtto = in_array($det['tipo_pago'],$arrCambioVariables) ? $arr['ptto_salario'] : $arr['ptto_pago'];
