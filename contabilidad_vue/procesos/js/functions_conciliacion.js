@@ -463,14 +463,11 @@ var app = new Vue({
 			
 		},
 		cerrarExtracto: function () {
-			/* app.objNota.numCuenta = '';
-			app.objNota.tipoComprobante = '';
-			app.objNota.numComprobante = '';
-			app.objNota.fecha = '';
-			app.objNota.nomComprobante = '';
-			app.objNota.tipoNota = '';
-			app.limpiarNotas(); */
+			this.pdfExtracto = '';
 			this.isModal3 = false;
+			if(this.$refs.fileInput) {
+				this.$refs.fileInput.value = '';
+			}
 		},
 		uploadFile:function(element,type){
             if(type=="pdfExtracto"){

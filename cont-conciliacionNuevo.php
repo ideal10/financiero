@@ -410,7 +410,7 @@ if (!checkPermisoLegacy("u", "cont-buscaconciliacion")) {
 									<div class="d-flex w-100">
 										<div class="form-control number-primary w-50">
 											<label class="form-label" for="">Extracto:</label>
-											<input type="file" accept="application/pdf" @change="uploadFile(this,'pdfExtracto')">
+											<input type="file" accept="application/pdf" ref="fileInput" @change="uploadFile(this,'pdfExtracto')">
 										</div>
 										<div class="form-control w-25">
 											<label class="form-label m-0" for="">&nbsp;&nbsp;</label>
