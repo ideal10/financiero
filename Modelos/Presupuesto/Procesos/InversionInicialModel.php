@@ -223,7 +223,7 @@ class InversionInicialModel extends Mysql {
         foreach ($arrEstructuraPresupuestal as $key => $item) {
             $filtroBusquedaIndicador = $checkIndicadorProducto == "true" ? " AND det.indicador_producto = '$item[indicador_producto]'" : " AND det.indicador_producto = '$item[producto]'";
 
-            $filtroBusquedaMeta = $checkMeta == "true" ? " AND det.metas = '$item[codigo_meta]'" : " AND det.metas = '0'";
+            $filtroBusquedaMeta = $checkMeta == "true" ? " AND det.metas = '$item[codigo_meta]'" : " AND (det.metas = '0' OR det.metas = '')";
 
             $sqlPresupuesto = "
                 SELECT
@@ -251,7 +251,7 @@ class InversionInicialModel extends Mysql {
     public function getValorPresupuestoInversion($bpin, $vigencia, $fuente, $indicadorProducto, $medioPago, $checkMeta, $meta) {
         $campoBusqueda = $medioPago == 'CSF' ? 'det.valorcsf' : 'det.valorssf';
 
-        $filtroMeta = $checkMeta == "true" ? " AND det.metas = '$meta'" : " AND det.metas = '0'";
+        $filtroMeta = $checkMeta == "true" ? " AND det.metas = '$meta'" : " AND (det.metas = '0' OR det.metas = '')";
 
         $sql = "
             SELECT
@@ -380,7 +380,7 @@ class InversionInicialModel extends Mysql {
             $this->valor,
             "S",
             $arrDet['check_indicador']  ? $this->indicadorProducto : $this->producto,
-            $arrDet['check_meta'] ? $this->meta : "",
+            $arrDet['check_meta'] ? $this->meta : "0",
             $this->politicaPublica,
             $this->vigenciaGasto,
             $this->detalleSectorial,
