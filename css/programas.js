@@ -1093,6 +1093,25 @@ async function shortcut(event){
         }
     }
 }
+function searchUserOption(){
+	let input = document.querySelector("#searchInputOption").value;
+	const container = document.querySelector(".menu-search-container");
+	container.classList.add("d-none");
+
+	if(input != ""){
+		input = input.toLowerCase();
+		container.classList.remove("d-none");
+		const options = document.querySelectorAll(".menu-search-container li");
+		for(let i = 0; i < options.length;i++){
+			options[i].classList.add("d-none");
+			const option = options[i].children[0];
+			if(option.innerHTML.toLowerCase().includes(input)){
+				options[i].classList.remove("d-none");
+			}
+		}
+	}
+	
+}
 
 async function validRutaPermiso(){
 	const response = await fetch(getUrl()+"/General/Inicio/validarPermisos");
@@ -1107,6 +1126,9 @@ function getUrl(){
 	const host = window.location.host;         // e.g., "example.com:8080"
 	const path = window.location.pathname;     // e.g., "/folder/script.js"
 	const dir = path.substring(0, path.lastIndexOf('/'));
+	console.log(protocol);
+	console.log(host);
+	console.log()
 	let url = `${protocol}//${host}${dir}`;
 	//if(typeof base_url !== "undefined"){ url = base_url; }
 	return url;
@@ -1127,7 +1149,13 @@ document.addEventListener("click",function(event){
 	}});
     multiSelects.forEach(e => {if(!e.contains(event.target)){e.children[1].classList.add("d-none")}});
 })
+
 window.addEventListener("load", function(){
     getNavInfo();
+
+	document.querySelector(".menu-search-container").addEventListener("mouseleave", function() {
+		const container = document.querySelector(".menu-search-container");
+		container.classList.add("d-none");
+	});
 });
 

@@ -974,7 +974,7 @@
                                     </svg>
                                 </button>
                                 <div class="dropdown-content-submenu d-none w-100">
-                                    <ul class="border-none p-0 ps-2 text-black-light">'.$htmlSeccionOpciones.'</ul>
+                                    <ul class="border-none p-0 ps-2 text-black-light no-column">'.$htmlSeccionOpciones.'</ul>
                                 </div>
                             </div>
                         ';
@@ -991,7 +991,7 @@
                             </svg>
                         </button>
                         <div class="dropdown-content-submenu d-none top-0">
-                            <ul class="p-0 ps-1 text-black-light">'.$htmlOpciones.'</ul>
+                            <ul class="p-0 ps-1 text-black-light no-column">'.$htmlOpciones.'</ul>
                         </div>
                     </div>
                 ';

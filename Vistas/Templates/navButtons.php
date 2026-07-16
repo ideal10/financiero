@@ -43,6 +43,8 @@
     $reflejar = $reflejarEvento."=".'"'.$reflejarFuncion.'"';
     $anular = $anularEvento."=".'"'.$anularFuncion.'"';
     $estado = $estadoEvento."=".'"'.$estadoFuncion.'"';
+
+    $opciones = $_SESSION["opciones"];
 ?>
 <div style="height:1px;width:100%;" class="bg-white"></div>
 <div class="justify-between bg-white group-btn border-top gap-1 me-2 ms-2 mt-2 p-2 border-radius shadow " id="newNavStyle">
@@ -157,12 +159,12 @@
         <?php } ?>
     </div>
 
-    <div class="form-control w-25 d-flex flex-row">
-        <input type="search" placeholder="Digite atajo" onkeypress="shortcut(event)" id="strShortcut" class="h-100">
-        <button type="button" class="btn btn-dropdown" onclick="shortcut(event)">
-            <svg class="m-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="15px"><path d="M784-120 532-372q-30 24-69 38t-83 14q-109 0-184.5-75.5T120-580q0-109 75.5-184.5T380-840q109 0 184.5 75.5T640-580q0 44-14 83t-38 69l252 252-56 56ZM380-400q75 0 127.5-52.5T560-580q0-75-52.5-127.5T380-760q-75 0-127.5 52.5T200-580q0 75 52.5 127.5T380-400Z"/></svg>
-        </button>
-        <div class="d-flex">
-        </div>
+    <div class="form-control w-25 d-flex flex-column menu-search">
+        <input type="search" placeholder="Buscar" oninput="searchUserOption()" id="searchInputOption" class="h-100">
+        <ul class="menu-search-container w-100 p-1 mt-0 border border-radius d-none">
+            <?php foreach($opciones as $opcion){ if($opcion["r"]){?>
+            <li class="p-1 border-radius"><a  class="d-block" href="<?= $opcion["url"] ?>"><?= $opcion["nom_opcion"] ?></a></li>
+            <?php } }?>
+        </ul>
     </div>
 </div>

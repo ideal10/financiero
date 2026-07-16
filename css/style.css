@@ -406,6 +406,30 @@ table.table.table-base{
 }
 
 /***********************MENU DE TRABAJO**********************/
+.menu-search{
+    position:relative;
+}
+
+.menu-search-container{
+    background-color:var(--color-white);
+    list-style:none;
+    max-height:300px;
+    overflow:auto;
+    position:absolute;
+    left:0;
+    top:30px;
+    z-index:1001;
+}
+
+.menu-search-container li{
+    margin-bottom:10px;
+}
+
+.menu-search-container li:hover{
+    background-color:var(--color-secondary);
+    color:var(--color-primary);
+}
+
 .menu-sidebar{
     display: flex;
     flex-direction: column;
@@ -1430,6 +1454,12 @@ table.table.table-base{
 }
 .d-flex{
     display: flex !important;
+}
+.d-block{
+    display: block !important;
+}
+.d-inline{
+    display: inline !important;
 }
 .align-items-center{
     align-items: center !important;

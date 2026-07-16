@@ -30,7 +30,7 @@
                 $data['prioridadesEvento'] = $agendaCatalog->priorities();
                 $data['js'] = "inicio.js";
                 $data['menu']= false;
-                $data['nav'] = false;
+                $data['nav'] = true;
                 $this->view->getView($this,"inicio",$data);
             }else{
                 header("location: ".URL."/principal/inicio");
@@ -83,6 +83,21 @@
                         echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                     }
                 }
+            }
+            die();
+        }
+
+        public function opciones(){
+            if(isset($_SESSION['login'])){
+                $opciones = [];
+                foreach($_SESSION["opciones"] as $opcion){
+                    $opciones[] = [
+                        "nombre"=>$opcion["nom_opcion"],
+                        "ruta"=>$opcion["url"]
+                    ];
+                }
+                $arrResponse = array("status"=>true,"opciones"=>$opciones);
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
         }

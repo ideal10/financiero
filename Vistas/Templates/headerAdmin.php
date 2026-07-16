@@ -34,7 +34,6 @@ if (!isset($data['titulo'])) {
     $titulo .= " - " . $data['titulo'];
 }
 
-
 if(isset($data['menu']) && !$data['menu']){ $isMenu = false; }
 if(isset($data['nav']) && !$data['nav']){ $isNav = false; }
 if(isset($data['header']) && !$data['header']){ $isHeader = false; }
@@ -108,7 +107,7 @@ if(isset($data['header']) && !$data['header']){ $isHeader = false; }
                 <?php }?>
                 <?php 
                         if($isNav){
-                            if($isMenu){  getTemplate('navButtons',$data);}
+                            getTemplate('navButtons',$data);
                         }
                     ?>
                 <div class="loading-container" v-show="isLoading" >
