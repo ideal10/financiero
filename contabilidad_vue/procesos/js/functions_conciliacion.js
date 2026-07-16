@@ -7,6 +7,7 @@ var app = new Vue({
 			isLoading: false,
 			isModal: false,
 			isModal2: false,
+			isModal3: false,
 			isCheckAll: false,
 			isExport: 0,
 			txtSearch: "",
@@ -28,12 +29,14 @@ var app = new Vue({
 			txtTotalDebito: 0,
 			txtTotalCredito: 0,
 			txtSaldoExtractoCalculo: 0,
-			txtSaldoExtractoSave: 0,
 			txtSaldoExtractoArchivo: '',
 			txtSaldoExtractoRuta: '',
 			objNota: { numCuenta: "", tipoComprobante: "", numComprobante: "", fecha: "", nomComprobante: "", tipoNota: "" },
 			notaNueva: { registro: '', valor: 0, fecha: '', tipoMovimiento: '' },
 			arrNotas: [],
+			pdfExtracto: '',
+			arrExtractos: [],
+			rutaExtracto:"",
 		}
 	},
 	mounted() {
@@ -439,22 +442,132 @@ var app = new Vue({
 			const response = await fetch(URL, { method: "POST", body: formData });
 			const objData = await response.json();
 			this.isLoading = false;
-			this.txtSaldoExtractoSave = objData.extractos.saldo || 0;
 			this.txtSaldoExtractoArchivo = objData.extractos.archivo || '';
 			this.txtSaldoExtractoRuta = objData.ruta || ''; 
+			this.arrExtractos = objData.arrExtractos;
 		},
-		descargarExtracto() {
-			if (this.txtSaldoExtractoRuta) {
-				window.open(this.txtSaldoExtractoRuta, '_blank');
+		descargarExtracto(ruta='') {
+			if(ruta == ''){
+				if (this.txtSaldoExtractoRuta) {
+					window.open(this.txtSaldoExtractoRuta, '_blank');
+				} else {
+					Swal.fire("Error", "No hay archivo para descargar", "error");
+				}
 			} else {
-				Swal.fire("Error", "No hay archivo para descargar", "error");
+				window.open(ruta, '_blank');
 			}
 		},
-		guardarExtracto: function (){
+		abrirExtracto: async function () {
+			this.isModal3 = true;
 
+			
 		},
+		cerrarExtracto: function () {
+			/* app.objNota.numCuenta = '';
+			app.objNota.tipoComprobante = '';
+			app.objNota.numComprobante = '';
+			app.objNota.fecha = '';
+			app.objNota.nomComprobante = '';
+			app.objNota.tipoNota = '';
+			app.limpiarNotas(); */
+			this.isModal3 = false;
+		},
+		uploadFile:function(element,type){
+            if(type=="pdfExtracto"){
+				this.pdfExtracto = element.event.target.files[0];
+			}
+        },
+		eliminarExtracto: async function (numID) {
+			Swal.fire({
+				title: "¿Estás segur@ de eliminar el extracto?",
+				text: "",
+				icon: 'warning',
+				showCancelButton: true,
+				confirmButtonColor: '#3085d6',
+				cancelButtonColor: '#d33',
+				confirmButtonText: "Sí, Eliminar",
+				cancelButtonText: "No, cancelar"
+			}).then(async function (result) {
+				if (result.isConfirmed) {
+					const formData = new FormData();
+					formData.append("action", "eliminarEstracto");
+					formData.append("numID", numID);
+					app.isLoading = true;
+					const response = await fetch(URL, { method: "POST", body: formData });
+					const objData = await response.json();
+					app.isLoading = false;
+					if (objData.status) {
+						Swal.fire("Eliminado", objData.msg, "success");
+						await app.getExtracto(); 
+						
+					} else {
+						Swal.fire("Error", objData.msg, "error");
+					}
+				}
+			});
+		},
+		guardarExtracto: function (){
+			if(this.pdfExtracto != ''){
+				if(this.pdfExtracto != '0'){
+					app.saveExtracto();
+				}else{
+					Swal.fire({
+						title: "¿Estás segur@ de guardar con saldo 0?",
+						text: "",
+						icon: 'warning',
+						showCancelButton: true,
+						confirmButtonColor: '#3085d6',
+						cancelButtonColor: '#d33',
+						confirmButtonText: "Sí, guardar",
+						cancelButtonText: "No, cancelar"
+					}).then(async function (result) {
+						if (result.isConfirmed) {
+							app.isLoading = true;
+							try {
+								app.saveExtracto();
+								
+							} catch (error) {
+								app.isLoading = false;
+								Swal.fire("Error", "No se guardo el Extracto", "error");
+								console.error(error);
+							}
+						}
+					});
+				}
+			} else {
+				Swal.fire("Error", "Error seleccionar un archivo primero", "error");
+			}
+		},
+		saveExtracto: async function (){
+			let formData = new FormData();
+			formData.append("action","saveExtracto");
+			formData.append("fecha_inicial", this.txtFechaInicial);
+			formData.append("fecha_final", this.txtFechaFinal);
+			formData.append("cuenta", this.objCuenta.codigo);
+			formData.append("valorSaldo",this.txtSaldoExtracto);
+			formData.append("pdf_extracto",this.pdfExtracto);
+			formData.append("SaldoCalculado",this.txtSaldoExtractoCalculo);
+			formData.append("SaldoDiferencia",this.txtDiferencia);
+			const response = await fetch(URL,{method:"POST",body:formData});
+			const objData = await response.json();
+			if(objData.status){
+				Swal.fire("Guardado",objData.msg,"success");
+				await this.getExtracto(); 
+			}else{
+				Swal.fire("Error",objData.msg,"error");
+			}
+		}
 	},
 	computed: {
-
+		fechaInicialFormateada() {
+			if (!this.txtFechaInicial) return '';
+			const partes = this.txtFechaInicial.split('-');
+			return `${partes[2]}/${partes[1]}/${partes[0]}`;
+		},
+		fechaFinalFormateada() {
+			if (!this.txtFechaFinal) return '';
+			const partes = this.txtFechaFinal.split('-');
+			return `${partes[2]}/${partes[1]}/${partes[0]}`;
+		}
 	}
 })

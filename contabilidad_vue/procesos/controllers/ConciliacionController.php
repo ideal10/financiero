@@ -136,7 +136,7 @@
 		public function save(){
 			if(!empty($_SESSION)){
 				$raw = file_get_contents('php://input');
-            	$json = json_decode($raw, true);
+				$json = json_decode($raw, true);
 
 				if(empty($json['fecha_inicial']) || empty($json['fecha_final']) || empty($json['cuenta']) ){
 					$arrResponse = array("status"=>false,"msg"=>"Error de datos");
@@ -189,7 +189,6 @@
 			echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
 			die();
 		}
-
 		public function guardarNota(){
 			if(!empty($_SESSION)){
 				$cuenta = $_POST["numCuenta"];
@@ -242,7 +241,8 @@
 			$strCuenta = strClean($_POST['cuenta']);
 			$arrData = array(
 				"status"=>true,
-				"extractos"=>$this->selectExtracto($strFechaInicial, $strFechaFinal, $strCuenta)
+				"extractos"=>$this->selectExtracto($strFechaInicial, $strFechaFinal, $strCuenta),
+				"arrExtractos"=>$this->dataExtractos($strFechaInicial, $strFechaFinal, $strCuenta)
 			);
 			if (!empty($arrData['extractos']['archivo']) ) {
 
@@ -266,6 +266,59 @@
 			}
 
 			echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
+		}
+		public function eliminarExtracto(){
+			if(!empty($_SESSION)){
+				$numID = $_POST["numID"];
+				$request = $this->delExtracto($numID);
+				if($request > 0){
+					$arrData = array("status"=>true,"msg"=>"Extracto Eliminado");
+				}else{
+					$arrData = array("status"=>false,"msg"=>"Error al intentar eliminar extracto");
+				}
+			} else {
+				$arrData = array("status"=>false,"msg"=>"Error con la Sesión");
+			}
+			echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
+			die();
+		}
+		public function saveExtracto(){
+			if($_FILES){
+				if(isset($_FILES['pdf_extracto'])){
+
+					$strFechaInicial = strClean($_POST['fecha_inicial']);
+					$strFechaFinal = strClean($_POST['fecha_final']);
+					$strCuenta = strClean($_POST['cuenta']);
+					$intValorSaldo = strClean($_POST['valorSaldo']);
+					$intValorSaldoCalculado = strClean($_POST['SaldoCalculado']);
+					$intValorSaldoDiferencia = strClean($_POST['SaldoDiferencia']);
+					$strUsuario =  $_SESSION['cedulausu'];
+					
+					$strFechahoy = date("Y-m-d");
+					$consec = searchConsec("cont_extractos_conciliacion", "id");
+
+					$extracto = $_FILES['pdf_extracto']['name'];
+					
+					$codigo_dominio = $_SESSION['codigo_dominio'] ?? null;
+
+					if ($codigo_dominio) {
+						$ruta_descarga = "/informacion/extractos/$codigo_dominio/";
+					} else {
+						$ruta_descarga = "/informacion/extractos/";
+					}
+					
+					$this->montarArchivo($_FILES['pdf_extracto'], $ruta_descarga, $extracto);
+
+					$this->infoArchivo($consec, $strCuenta, $extracto, $intValorSaldo, $strFechaInicial, $strFechaFinal, $strUsuario, $strFechahoy, $intValorSaldoCalculado, $intValorSaldoDiferencia);
+					$arrData = array("status"=>true,"msg"=>"Extracto guardado");
+				} else {
+					$arrData = array("status"=>false,"msg"=>"No se guardo el extracto");
+				}
+			} else {
+				$arrData = array("status"=>false,"msg"=>"No se guardo el extracto");
+			}
+			echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
+			die();
 		}
 	}
 	// Validar si viene por POST o por Axios (JSON)
@@ -296,6 +349,12 @@
 				break;
 			case 'getExtracto':
 				$obj->cargaExtracto();
+				break;
+			case 'eliminarEstracto':
+				$obj->eliminarExtracto();
+				break;
+			case 'saveExtracto':
+				$obj->saveExtracto();
 				break;
 			
 		}

@@ -299,7 +299,6 @@ date_default_timezone_set("America/Bogota");
 										<td style='width:14.2%;text-align:right;'>$" . number_format($row1[2], 2, ',', '.') . "</td>
 										<td style='width:14.2%;text-align:right;'>$" . number_format($dif, 2, ',', '.') . "</td>
 										<td style='width:14.1%;text-align:right;'>$" . number_format($saldoperant, 2, ',', '.') . "</td>
-										<td style='width:5.5%;text-align:center;'><img src='imagenes/subir_archivo.png' class='icoop' title='Subir Extracto Bancario' onClick=\"despliegamodal2('visible','$row[1]','$val','$row1[2]','$dif')\" style='height:25px; width:25px;'/></td>
 										<td style='width:5.5%;text-align:center;'>$imgdescarga</td>
 									</tr>
 									<input type='hidden' name='concepto1[]' value='" . $row[1] . "'/>
