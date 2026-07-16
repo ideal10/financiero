@@ -180,13 +180,12 @@ if (!checkPermisoLegacy("u", "cont-buscaconciliacion")) {
 									<td class="text-center"><span class="badge" :class="txtDiferencia >= 0 && txtDiferencia <= 1 ? 'badge-success' : 'badge-danger'">{{txtDiferencia >= 0 && txtDiferencia <= 1 ? 'Conciliado' : 'No conciliado'}}</span></td>
 									<td class="fw-bold">Observaciónes Generales:</td>
 									<td><img src="imagenes/notaf.png" class="icobut" @click="abrirRegistro('G','',txtFechaInicial,)" title="Notas" /></td>
-									<td class="fw-bold">Extracto</td>
-									<td class="text-right">{{ formatNum(txtSaldoExtractoSave)}}</td>
+									<td class="fw-bold">Extracto:</td>
 									<td style='width:5.5%;text-align:center;'>
 										<img v-if="txtSaldoExtractoArchivo && txtSaldoExtractoArchivo !== ''" src='imagenes/descargar_pdf.png' style='height:25px; width:25px; cursor:pointer;' title='Descargar Extracto' @click="descargarExtracto()" />
 										<img v-else src='imagenes/descargar_pdf2.png' style='height:25px; width:25px;' title='Sin Extracto'/>
 									</td>
-									<td style='width:5.5%;text-align:center;'><img src='imagenes/subir_archivo.png' class='icoop' title='Subir Extracto Bancario' onClick="" style='height:25px; width:25px;'/></td>
+									<td style='width:5.5%;text-align:center;'><img src='imagenes/subir_archivo.png' class='icoop' title='Subir Extracto Bancario' @click="abrirExtracto()" style='height:25px; width:25px;'/></td>
 									
 								</tr>
 							</tbody>
@@ -380,7 +379,7 @@ if (!checkPermisoLegacy("u", "cont-buscaconciliacion")) {
 												<td>{{data.debito}}</td>
 												<td>{{data.credito}}</td>
 												<td>
-													<div class='garbageX' title='Eliminar' @click="eliminarNotas(data.id)">
+													<div class='garbageX' title='Eliminar' @click="eliminarNotas(data.id)"></div>
 												</td>
 											</tr>
 										</tbody>
@@ -388,6 +387,69 @@ if (!checkPermisoLegacy("u", "cont-buscaconciliacion")) {
 								</div>
 							</div>
 						</div>
+					</div>
+				</div>
+				<div v-show="isModal3" class="modal"><!-- Modal subir Extractos -->
+					<div class="modal-dialog modal-lg">
+						<div class="modal-content">
+							<div class="modal-header">
+								<h5 class="modal-title">Ingreso de Extractos Bancarios</h5>
+								<button type="button" @click="cerrarExtracto()" class="btn btn-close">
+									<div></div>
+									<div></div>
+								</button>
+							</div>
+							<div class="modal-body">
+								<div class="d-flex flex-column">
+									<div class="form-control w-100">
+										<label class="form-label text-center">
+											<strong>Cuenta:</strong> {{ objCuenta.codigo }}&nbsp;&nbsp;
+											<strong>Periodo:</strong> {{ fechaInicialFormateada }} - {{ fechaFinalFormateada }}
+										</label>
+									</div>
+									<div class="d-flex w-100">
+										<div class="form-control number-primary w-50">
+											<label class="form-label" for="">Extracto:</label>
+											<input type="file" accept="application/pdf" ref="fileInput" @change="uploadFile(this,'pdfExtracto')">
+										</div>
+										<div class="form-control w-25">
+											<label class="form-label m-0" for="">&nbsp;&nbsp;</label>
+											<button type="button" class="btn btn-primary me-2" @click="guardarExtracto()">Guardar Extracto</button>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					<div class="overflow-auto max-vh-50 overflow-x-hidden ">
+						<table class="table table-hover fw-normal p-2">
+							<thead>
+								<tr>
+									<th class="text-center">Id</th>
+									<th class="text-center">Archivo</th>
+									<th class="text-center">Descarga</th>
+									<th class="text-center">Saldo</th>
+									<th class="text-center">Usuario</th>
+									<th class="text-center">Creado</th>
+									<th class="text-center">Eliminar</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr v-for="(data,index) in arrExtractos" :key="index">
+									<td>{{index}}</td>
+									<td>{{data.archivo}}</td>
+									<td>
+										<img v-if="data.ruta" src='imagenes/descargar_pdf.png' style='height:25px; width:25px; cursor:pointer;' title='Descargar Extracto' @click="descargarExtracto(data.ruta)" />
+										<img v-else src='imagenes/descargar_pdf2.png' style='height:25px; width:25px;' title='Sin Extracto'/>
+									</td>
+									<td>{{data.saldo}}</td>
+									<td>{{data.nombre}}</td>
+									<td>{{data.creado}}</td>
+									<td>
+										<div class='garbageX' title='Eliminar' @click="eliminarExtracto(data.id)"></div>
+									</td>
+								</tr>
+							</tbody>
+						</table>
 					</div>
 				</div>
 			</article>
