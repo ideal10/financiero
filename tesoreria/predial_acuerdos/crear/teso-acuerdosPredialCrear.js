@@ -1,5 +1,20 @@
 const URL ='tesoreria/predial_acuerdos/crear/teso-acuerdosPredialCrear.php';
 
+const DETAIL_TYPE = {
+    PROPERTY: 'property',
+    FIRE_DEPARTMENT: 'fire_department',
+    ENVIRONMENTAL: 'environmental',
+    STREET_LIGHTING: 'street_lighting',
+};
+
+function detailByType(assessment, type){
+    return (assessment.details || []).find(d => d.type === type) || null;
+}
+
+function numberOr(value, fallback = 0){
+    return value === null || value === undefined ? fallback : Number(value);
+}
+
 var app = new Vue({
     el:"#myapp",
     data() {
@@ -38,6 +53,9 @@ var app = new Vue({
         this.getData();
     },
     methods: {
+        detail:function(assessment, type){
+            return detailByType(assessment, type) || {};
+        },
         getData :async function(){
             const formData = new FormData();
             formData.append("action","get");
@@ -63,18 +81,19 @@ var app = new Vue({
                 Swal.fire("Error","Las cuotas no pueden ser menores o iguales a cero","error");
                 return false;
             }
-            const periodos = this.arrVigencias.filter(e=>e.is_checked);
+            const periodos = this.arrVigencias.filter(e=>e.is_checked).map(this.periodoParaGuardar);
+            const owner = this.objData.property?.latest_main_owner;
             const obj = {
-                codigo:this.objData.codigo_catastro,
+                codigo:this.objData.property?.cadastral_code,
                 vigencia:periodos[0].vigencia,
                 total_cuotas:this.txtCuotas,
                 fecha: new Date().toISOString().split("T")[0],
                 total:this.objTotales.total_liquidacion,
-                documento:this.objData.documento,
+                documento:owner?.identification_number,
                 periodos:periodos,
-                estado_cuenta:this.objData.id_estado_cuenta,
+                estado_cuenta:this.objData.id,
                 cuotas:this.arrCuotas,
-                id_predio:this.objData.id
+                id_predio:this.objData.property?.id
             }
             const formData = new FormData();
             formData.append("data",JSON.stringify(obj));
@@ -107,15 +126,48 @@ var app = new Vue({
                 }
             });
         },
+        /**
+         * `tesoacuerdopredial_det`/`insertVigencias()` are still legacy
+         * tables/columns (not yet migrated to AMS), so the save payload has
+         * to be shaped to what that insert expects — this is a write-side
+         * requirement of the destination table, not a read-side translation.
+         */
+        periodoParaGuardar:function(assessment){
+            const predial = detailByType(assessment, DETAIL_TYPE.PROPERTY);
+            const bomberil = detailByType(assessment, DETAIL_TYPE.FIRE_DEPARTMENT);
+            const ambiental = detailByType(assessment, DETAIL_TYPE.ENVIRONMENTAL);
+            const alumbrado = detailByType(assessment, DETAIL_TYPE.STREET_LIGHTING);
+
+            return {
+                predial: numberOr(predial?.net_value ?? predial?.value),
+                predial_descuento: numberOr(predial?.incentive_discount),
+                predial_intereses: numberOr(predial?.interest),
+                predial_descuento_intereses: numberOr(predial?.interest_discount),
+                bomberil: numberOr(bomberil?.net_value ?? bomberil?.value),
+                bomberil_intereses: numberOr(bomberil?.interest),
+                ambiental: numberOr(ambiental?.net_value ?? ambiental?.value),
+                ambiental_intereses: numberOr(ambiental?.interest),
+                total_liquidacion: numberOr(assessment.total),
+                tasa_por_mil: numberOr(assessment.record?.rate_per_mille),
+                vigencia: assessment.fiscal_year,
+                dias_mora: numberOr(assessment.days_of_delay),
+                alumbrado: numberOr(alumbrado?.total ?? alumbrado?.value)
+            };
+        },
         search:function(type=""){
             this.arrCuotas = [];
             let search = this.txtSearch.toLowerCase();
             if(type == ""){
-                this.objData = this.arrData.filter(e=>e.nombre_propietario.toLowerCase().includes(search)
-                || e.codigo_catastro.toLowerCase().includes(search) || e.direccion.toLowerCase().includes(search)
-                || e.documento.toLowerCase().includes(search))[0];
+                this.objData = this.arrData.filter(e=>{
+                    const owner = e.property?.latest_main_owner;
+                    const address = e.property?.latest_record?.address ?? "";
+                    return (owner?.name ?? "").toLowerCase().includes(search)
+                        || (e.property?.cadastral_code ?? "").toLowerCase().includes(search)
+                        || address.toLowerCase().includes(search)
+                        || (owner?.identification_number ?? "").toLowerCase().includes(search);
+                })[0];
                 if(typeof this.objData !="undefined"){
-                    this.arrVigencias = this.objData.liquidacion.vigencias;
+                    this.arrVigencias = this.objData.assessments;
                     this.getTotales();
                     this.getCuotas();
                 }else{
@@ -123,16 +175,21 @@ var app = new Vue({
                     Swal.fire("","El predio que busca no existe o no se ha generado un estado de cuenta al dia","warning");
                 }
             }else{
-                this.arrDataCopy = [...this.arrData.filter(e=>e.nombre_propietario.toLowerCase().includes(search)
-                    || e.codigo_catastro.toLowerCase().includes(search) || e.direccion.toLowerCase().includes(search)
-                    || e.documento.toLowerCase().includes(search))];
+                this.arrDataCopy = [...this.arrData.filter(e=>{
+                    const owner = e.property?.latest_main_owner;
+                    const address = e.property?.latest_record?.address ?? "";
+                    return (owner?.name ?? "").toLowerCase().includes(search)
+                        || (e.property?.cadastral_code ?? "").toLowerCase().includes(search)
+                        || address.toLowerCase().includes(search)
+                        || (owner?.identification_number ?? "").toLowerCase().includes(search);
+                })];
                 this.txtResultados = this.arrDataCopy.length;
             }
 
         },
         selectItem:function({...item}){
             this.objData = item;
-            this.arrVigencias = this.objData.liquidacion.vigencias;
+            this.arrVigencias = this.objData.assessments;
             this.getTotales();
             this.getCuotas();
             this.isModalCuenta = false;
@@ -195,20 +252,30 @@ var app = new Vue({
             }
             this.arrVigencias.forEach(e => {
                 if(e.is_checked){
-                    this.objTotales.total_avaluo += e.valor_avaluo;
-                    this.objTotales.total_predial += e.predial_descuento+e.predial;
-                    this.objTotales.total_incentivo += e.predial_descuento;
-                    this.objTotales.total_recaudo += e.predial;
-                    this.objTotales.total_predial_intereses += e.predial_intereses;
-                    this.objTotales.total_predial_descuento_intereses += e.predial_descuento_intereses;
-                    this.objTotales.total_bomberil += e.bomberil;
-                    this.objTotales.total_intereses_bomberil += e.bomberil_intereses;
-                    this.objTotales.total_descuento_intereses_bomberil += e.bomberil_descuento_intereses;
-                    this.objTotales.total_ambiental += e.ambiental;
-                    this.objTotales.total_intereses_ambiental += e.ambiental_intereses;
-                    this.objTotales.total_descuento_intereses_ambiental += e.ambiental_descuento_intereses;
-                    this.objTotales.total_alumbrado += e.alumbrado;
-                    this.objTotales.total_liquidacion += e.total_liquidacion;
+                    const predial = detailByType(e, DETAIL_TYPE.PROPERTY);
+                    const bomberil = detailByType(e, DETAIL_TYPE.FIRE_DEPARTMENT);
+                    const ambiental = detailByType(e, DETAIL_TYPE.ENVIRONMENTAL);
+                    const alumbrado = detailByType(e, DETAIL_TYPE.STREET_LIGHTING);
+
+                    const predialNeto = numberOr(predial?.net_value ?? predial?.value);
+                    const predialDescuento = numberOr(predial?.incentive_discount);
+                    const bomberilNeto = numberOr(bomberil?.net_value ?? bomberil?.value);
+                    const ambientalNeto = numberOr(ambiental?.net_value ?? ambiental?.value);
+
+                    this.objTotales.total_avaluo += numberOr(e.record?.appraisal_value);
+                    this.objTotales.total_predial += predialDescuento+predialNeto;
+                    this.objTotales.total_incentivo += predialDescuento;
+                    this.objTotales.total_recaudo += predialNeto;
+                    this.objTotales.total_predial_intereses += numberOr(predial?.interest);
+                    this.objTotales.total_predial_descuento_intereses += numberOr(predial?.interest_discount);
+                    this.objTotales.total_bomberil += bomberilNeto;
+                    this.objTotales.total_intereses_bomberil += numberOr(bomberil?.interest);
+                    this.objTotales.total_descuento_intereses_bomberil += numberOr(bomberil?.interest_discount);
+                    this.objTotales.total_ambiental += ambientalNeto;
+                    this.objTotales.total_intereses_ambiental += numberOr(ambiental?.interest);
+                    this.objTotales.total_descuento_intereses_ambiental += numberOr(ambiental?.interest_discount);
+                    this.objTotales.total_alumbrado += numberOr(alumbrado?.total ?? alumbrado?.value);
+                    this.objTotales.total_liquidacion += numberOr(e.total);
                 }
             });
         },

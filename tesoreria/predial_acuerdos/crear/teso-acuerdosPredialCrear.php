@@ -171,27 +171,23 @@
          * Account statements created today and not yet turned into an
          * authorized invoice or agreement — the pool staff pick from to
          * start a new payment agreement. AMS already returns one row per
-         * statement (with `property` and `assessments` eager-loaded), so the
-         * old grouping/lookup steps (`groupCuentas()`/`filterCuentasRecientes()`)
-         * are no longer needed — folded in here.
+         * statement (with `property` and `assessments.details` eager-loaded)
+         * in its own v0.2 shape, so the old grouping/lookup steps
+         * (`groupCuentas()`/`filterCuentasRecientes()`) are no longer needed
+         * and nothing here renames fields back to the legacy v0.1 shape —
+         * the frontend consumes AMS's field names directly.
          */
         public function selectEstadosCuentas(): array
         {
             $accountStatements = (new PropertyTax())->getUnconvertedAccountStatements(true);
 
             return array_map(function ($statement) {
-                $vigencias = array_map(
+                $statement['assessments'] = array_map(
                     fn ($assessment) => array_merge($assessment, ['is_checked' => true]),
                     $statement['assessments'] ?? [],
                 );
 
-                return [
-                    'id' => $statement['consecutive'],
-                    'codigo_catastro' => $statement['property']['cadastral_code'] ?? null,
-                    'id_predio' => $statement['property']['id'] ?? null,
-                    'fecha' => $statement['created_at'] ?? null,
-                    'liquidacion' => ['vigencias' => $vigencias],
-                ];
+                return $statement;
             }, $accountStatements);
         }
 

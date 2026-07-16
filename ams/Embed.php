@@ -9,7 +9,7 @@ class Embed
         return explode('.', $_SERVER['HTTP_HOST'])[0];
     }
 
-    private static function query_params(array $data): string
+    private static function queryParams(array $data): string
     {
         $parameters = '';
 
@@ -37,9 +37,9 @@ class Embed
     public static function get(string $path, array $data = []): string
     {
         $token = Auth::issueEmbedToken($_SESSION['nickusu'], $_SESSION['usuario'], $_SESSION['cedulausu'], $_SESSION['correousu']);
-        $redirect = '/' . ltrim($path, '/') . static::query_params(array_merge($data, ['embedded' => 1]));
+        $redirect = '/' . ltrim($path, '/') . static::queryParams(array_merge($data, ['embedded' => 1]));
 
-        return static::baseUrl() . '/private/embed/login' . static::query_params([
+        return static::baseUrl() . '/private/embed/login' . static::queryParams([
             'token' => $token,
             'redirect' => $redirect,
         ]);
