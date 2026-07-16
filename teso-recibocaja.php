@@ -2420,15 +2420,17 @@ date_default_timezone_set("America/Bogota");
 																	if ($row2[6] == 'S') {
 																		$valordeb = 0;
 																		$valorcred = $totalavisos;
-																		$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero,centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('5 $concecc','$row2[4]','$codtercero','$numcc','Avisos y Tableros $codanoliqu','','0', '$valorcred','1', '$codvigenci')";
+																		$valorcred_abs = abs($valorcred);
+																		$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero,centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('5 $concecc','$row2[4]','$codtercero','$numcc','Avisos y Tableros $codanoliqu','','0', '$valorcred_abs','1', '$codvigenci')";
 																		mysqli_query($linkbd, $sqlr);
 																		/*  if($_POST['cuentabanco']==$row2[4]){
 																			$valorcuentabanco = $valorcuentabanco + (0-$valorcred);
 																		} */
 																		//********** CAJA O BANCO
 																		$valordeb = $totalavisos;
+																		$valordeb_abs = abs($valordeb);
 																		$cuentacbr = $cuentacb;
-																		$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto, detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$cuentacb','$codtercero','$numcc','Avisos y Tableros $_POST[modorec]','', '$valordeb','0','1','$codvigenci')";
+																		$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto, detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$cuentacb','$codtercero','$numcc','Avisos y Tableros {$_POST['modorec']}','', '$valordeb_abs','0','1','$codvigenci')";
 																		mysqli_query($linkbd, $sqlr);
 																		//if($_POST['cuentabanco']==$cuentacbr){
 																		$valorcuentabanco = $valorcuentabanco + ($valordeb - 0);
@@ -2452,17 +2454,18 @@ date_default_timezone_set("America/Bogota");
 																}
 																if ($row2[3] == 'N') {
 																	if ($row2[6] == 'S') {
-																		$valordeb = 0;
 																		$valorcred = $totalbombe;
-																		$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto, detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$row2[4]','$codtercero','$numcc','Bomberil $codanoliqu', '','$valordeb', '$valorcred','1', '$codvigenci')";
+																		$valorcred_abs = abs($valorcred);
+																		$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto, detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$row2[4]','$codtercero','$numcc','Bomberil $codanoliqu', '','0', '$valorcred_abs','1', '$codvigenci')";
 																		mysqli_query($linkbd, $sqlr);
 																		/* if($_POST['cuentabanco']==$row2[4]){
 																			$valorcuentabanco = $valorcuentabanco + (0-$valorcred);
 																		} */
 																		//********** CAJA O BANCO
 																		$valordeb = $totalbombe;
+																		$valordeb_abs = abs($valordeb);
 																		$cuentacbr = $cuentacb;
-																		$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto, detalle,cheque,valdebito,valcredito, estado,vigencia) VALUES ('5 $concecc','$cuentacb','$codtercero','$numcc','Bomberil $_POST[modorec]', '','$valordeb','0', '1','$codvigenci' )";
+																		$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto, detalle,cheque,valdebito,valcredito, estado,vigencia) VALUES ('5 $concecc','$cuentacb','$codtercero','$numcc','Bomberil {$_POST['modorec']}', '','$valordeb_abs','0', '1','$codvigenci' )";
 																		mysqli_query($linkbd, $sqlr);
 																		//if($_POST['cuentabanco']==$cuentacbr){
 																		$valorcuentabanco = $valorcuentabanco + ($valordeb - 0);
@@ -2487,16 +2490,18 @@ date_default_timezone_set("America/Bogota");
 																if ($row2[3] == 'N') {
 																	if ($row2[6] == 'N') {
 																		$valorcred = $totalantivigact;
+																		$valorcred_abs = abs($valorcred);
 																		$cuentaica = $row2[4];
-																		$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$cuentaica','$codtercero','$numcc','Anticipo vigencia Actual $codanoliqu','',0, '$valorcred','1', '$codvigenci')";
+																		$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$cuentaica','$codtercero','$numcc','Anticipo vigencia Actual $codanoliqu','',0, '$valorcred_abs','1', '$codvigenci')";
 																		mysqli_query($linkbd, $sqlr);
 																		/* if($_POST['cuentabanco']==$cuentaica){
 																			$valorcuentabanco = $valorcuentabanco + (0-$valorcred);
 																		} */
 																		//********** CAJA O BANCO
 																		$valordeb = $totalantivigact;
+																		$valordeb_abs = abs($valordeb);
 																		$cuentacbr = $cuentacb;
-																		$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto, detalle,cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$cuentacb','$codtercero','$numcc','Anticipo vigencia Actual $_POST[modorec]','', '$valordeb','0','1','$codvigenci')";
+																		$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto, detalle,cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$cuentacb','$codtercero','$numcc','Anticipo vigencia Actual {$_POST['modorec']}','', '$valordeb_abs','0','1','$codvigenci')";
 																		mysqli_query($linkbd, $sqlr);
 																		//if($_POST['cuentabanco']==$cuentacbr){
 																		$valorcuentabanco = $valorcuentabanco + ($valordeb - 0);
@@ -2516,14 +2521,15 @@ date_default_timezone_set("America/Bogota");
 																	$numcc = $row2[5];
 																}
 																if ($row2[3] == 'N') {
-																	$valordeb = 0;
 																	$valorcred = $indinteres;
+																	$valorcred_abs = abs($valorcred);
 																	$cuentacbr = $cuentacb;
-																	$sqlr = "insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '$row2[4]','$codtercero', '$numcc','Intereses Industria y Comercio $codanoliqu','','$valordeb','$valorcred','1', '" . $_POST['vigencia'] . "')";
+																	$sqlr = "insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '$row2[4]','$codtercero', '$numcc','Intereses Industria y Comercio $codanoliqu','','0','$valorcred_abs','1', '{$_POST['vigencia']}')";
 																	mysqli_query($linkbd, $sqlr);
 																	$valorcred = 0;
 																	$valordeb = $indinteres;
-																	$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('5 $concecc','$cuentacbr','$codtercero', '$numcc','Intereses Industria y Comercio $codanoliqu','','$valordeb','$valorcred','1', '" . $_POST['vigencia'] . "')";
+																	$valordeb_abs = abs($valordeb);
+																	$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('5 $concecc','$cuentacbr','$codtercero', '$numcc','Intereses Industria y Comercio $codanoliqu','','$valordeb_abs','0','1', '{$_POST['vigencia']}')";
 																	mysqli_query($linkbd, $sqlr);
 																	//if($_POST['cuentabanco']==$cuentacbr){
 																	$valorcuentabanco = $valorcuentabanco + ($valordeb - 0);
@@ -2679,6 +2685,7 @@ date_default_timezone_set("America/Bogota");
                                         }
 										//**************Ajuste de redondeo******************
 										$diferenciatotal = ($_POST['valorecaudo'] / $ncuotas) - $valorcuentabanco;
+										$diferencia_abs = abs($diferenciatotal);
 										if ($diferenciatotal != 0) {
 											$sqlr = "SELECT valor_inicial from dominios where nombre_dominio='CUENTA_MILES'";
 											$res = mysqli_query($linkbd, $sqlr);
@@ -2686,14 +2693,14 @@ date_default_timezone_set("America/Bogota");
 												$cuentaredondeos = $row[0];
 											}
 											if ($diferenciatotal > 0) {
-												$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque, valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','" . $_POST['cuentabanco'] . "','" . $_POST['tercero'] . "','$numcc','AJUSTE DE REDONDEO','0',$diferenciatotal,'0','1', '" . $_POST['vigencia'] . "')";
+												$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque, valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','" . $_POST['cuentabanco'] . "','" . $_POST['tercero'] . "','$numcc','AJUSTE DE REDONDEO','0',$diferencia_abs,'0','1', '" . $_POST['vigencia'] . "')";
 												mysqli_query($linkbd, $sqlr);
-												$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque, valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$cuentaredondeos','" . $_POST['tercero'] . "','$numcc','AJUSTE DE REDONDEO','0','0',$diferenciatotal,'1', '" . $_POST['vigencia'] . "')";
+												$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque, valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$cuentaredondeos','" . $_POST['tercero'] . "','$numcc','AJUSTE DE REDONDEO','0','0',$diferencia_abs,'1', '" . $_POST['vigencia'] . "')";
 												mysqli_query($linkbd, $sqlr);
 											} else {
-												$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque, valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','" . $_POST['cuentabanco'] . "','" . $_POST['tercero'] . "','$numcc','AJUSTE DE REDONDEO','0','0'," . abs($diferenciatotal) . ",'1', '" . $_POST['vigencia'] . "')";
+												$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque, valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','" . $_POST['cuentabanco'] . "','" . $_POST['tercero'] . "','$numcc','AJUSTE DE REDONDEO','0','0',$diferencia_abs,'1', '" . $_POST['vigencia'] . "')";
 												mysqli_query($linkbd, $sqlr);
-												$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque, valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$cuentaredondeos','" . $_POST['tercero'] . "','$numcc','AJUSTE DE REDONDEO','0'," . abs($diferenciatotal) . ",'0','1', '" . $_POST['vigencia'] . "')";
+												$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque, valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$cuentaredondeos','" . $_POST['tercero'] . "','$numcc','AJUSTE DE REDONDEO','0',$diferencia_abs,'0','1', '" . $_POST['vigencia'] . "')";
 												mysqli_query($linkbd, $sqlr);
 											}
 										}
