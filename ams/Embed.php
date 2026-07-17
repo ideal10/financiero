@@ -4,11 +4,6 @@ namespace AMS;
 
 class Embed
 {
-    public static function currentDomain(): string
-    {
-        return explode('.', $_SERVER['HTTP_HOST'])[0];
-    }
-
     private static function queryParams(array $data): string
     {
         $parameters = '';
@@ -18,15 +13,6 @@ class Embed
         }
 
         return substr_replace($parameters, '?', 0, 1);
-    }
-
-    private static function baseUrl(): string
-    {
-        if (strstr($_SERVER['HTTP_HOST'], 'localhost') !== false) {
-            return 'http://' . static::currentDomain() . '.localhost';
-        }
-
-        return 'https://' . static::currentDomain() . '.ams.ideal-10.com';
     }
 
     /**
@@ -39,7 +25,7 @@ class Embed
         $token = Auth::issueEmbedToken($_SESSION['nickusu'], $_SESSION['usuario'], $_SESSION['cedulausu'], $_SESSION['correousu']);
         $redirect = '/' . ltrim($path, '/') . static::queryParams(array_merge($data, ['embedded' => 1]));
 
-        return static::baseUrl() . '/private/embed/login' . static::queryParams([
+        return ams_embed_base_url() . '/private/embed/login' . static::queryParams([
             'token' => $token,
             'redirect' => $redirect,
         ]);
@@ -60,14 +46,14 @@ class Embed
 
     public static function header(): void
     {
-        $domain = static::currentDomain();
+        header('Access-Control-Allow-Origin: ' . ams_embed_base_url());
 
-        if (strstr($_SERVER['HTTP_HOST'], 'localhost') !== false) {
-            header('Access-Control-Allow-Origin: http://' . $domain . '.localhost');
+        $host = ams_env('AMS_HOST');
+
+        if (strstr($host, 'localhost') !== false) {
             header('Content-Security-Policy: default-src \'self\' \'unsafe-inline\' \'unsafe-eval\' http://*.localhost https://code.jquery.com');
         } else {
-            header('Access-Control-Allow-Origin: https://' . $domain . '.ams.ideal-10.com');
-            header('Content-Security-Policy: default-src \'self\' \'unsafe-inline\' \'unsafe-eval\' https://*.ideal-10.com https://*.ams.ideal-10.com https://code.jquery.com');
+            header('Content-Security-Policy: default-src \'self\' \'unsafe-inline\' \'unsafe-eval\' https://*.ideal-10.com https://*.' . $host . ' https://code.jquery.com');
         }
 
         header('Vary: Origin');
