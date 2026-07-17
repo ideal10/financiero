@@ -848,36 +848,36 @@ if (!checkPermisoLegacy("w", "teso-traslados")) {
 							$nomdestino = $_POST['ddestino'][$x] . " - " . $_POST['dndestino'][$x];
 						}
 						echo "
-											<input type='hidden' name='dnbancos[]' value='" . $_POST['dnbancos'][$x] . "'>
-											<input type='hidden' name='dconsig[]' value='" . $_POST['dconsig'][$x] . "'>
-											<input type='hidden' name='dccs[]' value='" . $_POST['dccs'][$x] . "'>
-											<input type='hidden' name='dccnombre[]' value='" . $_POST['dccnombre'][$x] . "'>
-											<input type='hidden' name='dcbs[]' value='" . $_POST['dcbs'][$x] . "'>
-											<input type='hidden' name='dbancos[]' value='" . $_POST['dbancos'][$x] . "'>
-											<input type='hidden' name='dcts[]' value='" . $_POST['dcts'][$x] . "'>
-											<input type='hidden' name='dccs2[]' value='" . $_POST['dccs2'][$x] . "'>
-											<input type='hidden' name='dccnombre2[]' value='" . $_POST['dccnombre2'][$x] . "'>
-											<input type='hidden' name='dcts2[]' value='" . $_POST['dcts2'][$x] . "'>
-											<input type='hidden' name='dnbancos2[]' value='" . $_POST['dnbancos2'][$x] . "'>
-											<input type='hidden' name='dbancos2[]' value='" . $_POST['dbancos2'][$x] . "'>
-											<input type='hidden' name='dcbs2[]' value='" . $_POST['dcbs2'][$x] . "'>
-											<input type='hidden' name='dvalores[]' value='" . $_POST['dvalores'][$x] . "'>
-											<input type='hidden' name='dtipotraslado[]' value='" . $_POST['dtipotraslado'][$x] . "'>
-											<input type='hidden' name='ddestino[]' value='" . $_POST['ddestino'][$x] . "'>
-											<input type='hidden' name='dndestino[]' value='" . $_POST['dndestino'][$x] . "'>
-											<input type='hidden' name='dbase[]' value='" . $_POST['dbase'][$x] . "'>
-											<input type='hidden' name='duserbase[]' value='" . $_POST['duserbase'][$x] . "'>
-											<input type='hidden' name='dtipopago[]' value='" . $_POST['dtipopago'][$x] . "'>
-											<input type='hidden' name='dtrasSSF[]' value='" . $_POST['dtrasSSF'][$x] . "'>
-											<input type='hidden' name='didSSF[]' value='" . $_POST['didSSF'][$x] . "'>
+											<input type='hidden' name='dnbancos[]' value='{$_POST['dnbancos'][$x]}'>
+											<input type='hidden' name='dconsig[]' value='{$_POST['dconsig'][$x]}'>
+											<input type='hidden' name='dccs[]' value='{$_POST['dccs'][$x]}'>
+											<input type='hidden' name='dccnombre[]' value='{$_POST['dccnombre'][$x]}'>
+											<input type='hidden' name='dcbs[]' value='{$_POST['dcbs'][$x]}'>
+											<input type='hidden' name='dbancos[]' value='{$_POST['dbancos'][$x]}'>
+											<input type='hidden' name='dcts[]' value='{$_POST['dcts'][$x]}'>
+											<input type='hidden' name='dccs2[]' value='{$_POST['dccs2'][$x]}'>
+											<input type='hidden' name='dccnombre2[]' value='{$_POST['dccnombre2'][$x]}'>
+											<input type='hidden' name='dcts2[]' value='{$_POST['dcts2'][$x]}'>
+											<input type='hidden' name='dnbancos2[]' value='{$_POST['dnbancos2'][$x]}'>
+											<input type='hidden' name='dbancos2[]' value='{$_POST['dbancos2'][$x]}'>
+											<input type='hidden' name='dcbs2[]' value='{$_POST['dcbs2'][$x]}'>
+											<input type='hidden' name='dvalores[]' value='{$_POST['dvalores'][$x]}'>
+											<input type='hidden' name='dtipotraslado[]' value='{$_POST['dtipotraslado'][$x]}'>
+											<input type='hidden' name='ddestino[]' value='{$_POST['ddestino'][$x]}'>
+											<input type='hidden' name='dndestino[]' value='{$_POST['dndestino'][$x]}'>
+											<input type='hidden' name='dbase[]' value='{$_POST['dbase'][$x]}'>
+											<input type='hidden' name='duserbase[]' value='{$_POST['duserbase'][$x]}'>
+											<input type='hidden' name='dtipopago[]' value='{$_POST['dtipopago'][$x]}'>
+											<input type='hidden' name='dtrasSSF[]' value='{$_POST['dtrasSSF'][$x]}'>
+											<input type='hidden' name='didSSF[]' value='{$_POST['didSSF'][$x]}'>
 										<tr class='$iter'>
 											<td style='width:5%;'>$tipotraslado</td>
 											<td style='width:5%;'>$nomdestino</td>
-											<td style='width:10%;'>" . $_POST['dconsig'][$x] . "</td>
-											<td style='width:16%;'>" . $_POST['dccs'][$x] . " - " . $_POST['dccnombre'][$x] . "</td>
-											<td style='width:16%;'>" . $_POST['dcbs'][$x] . " - " . $_POST['dnbancos'][$x] . "</td>
-											<td style='width:16%;'>" . $_POST['dccs2'][$x] . " - " . $_POST['dccnombre2'][$x] . "</td>
-											<td style='width:16%;'>" . $_POST['dcbs2'][$x] . " - " . $_POST['dnbancos2'][$x] . "</td>
+											<td style='width:10%;'>{$_POST['dconsig'][$x]}</td>
+											<td style='width:16%;'>{$_POST['dccs'][$x]} - {$_POST['dccnombre'][$x]}</td>
+											<td style='width:16%;'>{$_POST['dcbs'][$x]} - {$_POST['dnbancos'][$x]}</td>
+											<td style='width:16%;'>{$_POST['dccs2'][$x]} - {$_POST['dccnombre2'][$x]}</td>
+											<td style='width:16%;'>{$_POST['dcbs2'][$x]} - {$_POST['dnbancos2'][$x]}</td>
 											<td style='width:11%;text-align:right;'>$ " . number_format($_POST['dvalores'][$x], 0) . "&nbsp;</td>
 											<td style='width:4%;text-align:center;'><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td>
 										</tr>";
@@ -891,14 +891,14 @@ if (!checkPermisoLegacy("w", "teso-traslados")) {
 					$_POST['letras'] = $resultado . " Pesos";
 					echo "
 									<input type='hidden' name='totalcf' type='text' value='" . $_POST['totalcf'] . "'>
-									<input type='hidden' name='totalc' value='" . $_POST['totalc'] . "'>
-									<input type='hidden' name='letras' value='" . $_POST['letras'] . "'>
+									<input type='hidden' name='totalc' value='{$_POST['totalc']}'>
+									<input type='hidden' name='letras' value='{$_POST['letras']}'>
 									<tr>
 										<td class='saludo2' style='width:84%;text-align:right;'>Total</td>
-										<td class='saludo2' style='width:12%;text-align:right;'>" . $_POST['totalcf'] . "</td>
+										<td class='saludo2' style='width:12%;text-align:right;'>{$_POST['totalcf']}</td>
 										<td></td>
 									</tr>
-									<tr><td colspan='5'>Son: " . $_POST['letras'] . "</td></tr>";
+									<tr><td colspan='5'>Son: {$_POST['letras']}</td></tr>";
 					?>
 				<tbody>
 			</table>
@@ -911,7 +911,7 @@ if (!checkPermisoLegacy("w", "teso-traslados")) {
 			$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 			$vusurio = $_SESSION['nickusu'];
 
-			$sqlr = "SELECT count(*) FROM tesotraslados_cab WHERE id_consignacion = '" . $_POST['idcomp'] . "'";
+			$sqlr = "SELECT count(*) FROM tesotraslados_cab WHERE id_consignacion = '{$_POST['idcomp']}'";
 			$res = mysqli_query($linkbd, $sqlr);
 			while ($r = mysqli_fetch_row($res)) {
 				$numerorecaudos = $r[0];
@@ -919,38 +919,43 @@ if (!checkPermisoLegacy("w", "teso-traslados")) {
 			if ($numerorecaudos == 0) {
 				$consec = 0;
 				$consec = $_POST['idcomp'];
-				$sqlr = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) VALUES ('$consec','10', '$fechaf', '" . $_POST['concepto'] . "', '0', '" . $_POST['totalc'] . "', '" . $_POST['totalc'] . "', '0', '1')";
+				$sqlr = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) VALUES ('$consec','10', '$fechaf', '{$_POST['concepto']}', '0', '{$_POST['totalc']}', '{$_POST['totalc']}', '0', '1')";
 				mysqli_query($linkbd, $sqlr);
 
 				$idcomp = selconsecutivo('tesotraslados_cab', 'id_comp');
 				$idtraslados = selconsecutivo('tesotraslados_cab', 'id_consignacion');
-				$sqlr = "INSERT INTO tesotraslados_cab (id_consignacion, id_comp, fecha, vigencia, estado, concepto, origen, medio_pago, id_destino, descripcion_rev, user) VALUES ('$idtraslados', '$idcomp', '$fechaf', '" . $_POST['vigencia'] . "', 'S', '" . $_POST['concepto'] . "','" . $_POST['dorigen'] . "', '201', '', '', '$vusurio')";
+				$sqlr = "INSERT INTO tesotraslados_cab (id_consignacion, id_comp, fecha, vigencia, estado, concepto, origen, medio_pago, id_destino, descripcion_rev, user) VALUES ('$idtraslados', '$idcomp', '$fechaf', '{$_POST['vigencia']}', 'S', '{$_POST['concepto']}','{$_POST['dorigen']}', '201', '', '', '$vusurio')";
 				mysqli_query($linkbd, $sqlr);
 
 				echo "<input type='hidden' name='ncomp' value='$idcomp'>";
 				if ($_POST['tipotras'] == '1') {
-					$sqlr = "INSERT INTO tesotraslados_cab (id_consignacion, id_comp, fecha, vigencia, estado, concepto, origen, medio_pago, id_destino, descripcion_rev, user) VALUES ('$idtraslados', '$idcomp', '$fechaf', '" . $_POST['vigencia'] . "', 'S', '" . $_POST['concepto'] . "','" . $_POST['dorigen'] . "', '201', '0', '', '$vusurio')";
+					$sqlr = "INSERT INTO tesotraslados_cab (id_consignacion, id_comp, fecha, vigencia, estado, concepto, origen, medio_pago, id_destino, descripcion_rev, user) VALUES ('$idtraslados', '$idcomp', '$fechaf', '{$_POST['vigencia']}', 'S', '{$_POST['concepto']}','{$_POST['dorigen']}', '201', '0', '', '$vusurio')";
 					mysqli_query($linkbd, $sqlr);
 					for ($x = 0; $x < count($_POST['dbancos']); $x++) {
 						//**** consignacion  BANCARIA*****
-						$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consec', '" . $_POST['dbancos'][$x] . "', '" . $_POST['dcts'][$x] . "', '" . $_POST['dccs'][$x] . "', 'Traslado " . $_POST['dconsig'][$x] . " " . $_POST['dnbancos'][$x] . "', '', 0, " . round($_POST['dvalores'][$x], 2) . ", '1', '" . $_POST['vigencia'] . "')";
+						$cuentaAux = '';
+						$cuentaAux = trim($_POST['dbancos'][$x]);
+						$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 {$consec}', '$cuentaAux', '{$_POST['dcts'][$x]}', '{$_POST['dccs'][$x]}', 'Traslado {$_POST['dconsig'][$x]} {$_POST['dnbancos'][$x]}', '', 0, " . round($_POST['dvalores'][$x], 2) . ", '1', '{$_POST['vigencia']}')";
 						mysqli_query($linkbd, $sqlr);
 						//*** Cuenta CAJA **
-						$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consec', '" . $_POST['dbancos2'][$x] . "', '" . $_POST['dcts2'][$x] . "', '" . $_POST['dccs2'][$x] . "', 'Traslado " . $_POST['dconsig'][$x] . " " . $_POST['dnbancos2'][$x] . "', '', " . round($_POST['dvalores'][$x], 2) . ", 0, '1', '" . $_POST['vigencia'] . "')";
+						$cuentaAux = '';
+						$cuentaAux = trim($_POST['dbancos2'][$x]);
+						$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consec', '$cuentaAux', '{$_POST['dcts2'][$x]}', '{$_POST['dccs2'][$x]}', 'Traslado {$_POST['dconsig'][$x]} {$_POST['dnbancos2'][$x]}', '', " . round($_POST['dvalores'][$x], 2) . ", 0, '1', '{$_POST['vigencia']}')";
 						mysqli_query($linkbd, $sqlr);
 						if ($_POST['dccs'][$x] != $_POST['dccs2'][$x]) {
 							//**** consignacion  BANCARIA*****
-							$cuentapatrimonio1 = buscarcuentapatrimonio($_POST['dccs'][$x]);
-							$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consec', '$cuentapatrimonio1', '" . $_POST['dcts'][$x] . "', '" . $_POST['dccs'][$x] . "', 'Traslado " . $_POST['dconsig'][$x] . " " . $_POST['dnbancos'][$x] . "', '', " . round($_POST['dvalores'][$x], 2) . ", 0, '1', '" . $_POST['vigencia'] . "')";
+							
+							$cuentapatrimonio1 = trim(buscarcuentapatrimonio($_POST['dccs'][$x]));
+							$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consec', '$cuentapatrimonio1', '{$_POST['dcts'][$x]}', '{$_POST['dccs'][$x]}', 'Traslado {$_POST['dconsig'][$x]} {$_POST['dnbancos'][$x]}', '', " . round($_POST['dvalores'][$x], 2) . ", 0, '1', '{$_POST['vigencia']}')";
 							mysqli_query($linkbd, $sqlr);
 							//*** Cuenta CAJA **
-							$cuentapatrimonio2 = buscarcuentapatrimonio($_POST['dccs2'][$x]);
-							$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consec', '$cuentapatrimonio2', '" . $_POST['dcts2'][$x] . "', '" . $_POST['dccs2'][$x] . "', 'Traslado " . $_POST['dconsig'][$x] . " " . $_POST['dnbancos2'][$x] . "', '', 0, " . round($_POST['dvalores'][$x], 2) . ", '1', '" . $_POST['vigencia'] . "')";
+							$cuentapatrimonio2 = trim(buscarcuentapatrimonio($_POST['dccs2'][$x]));
+							$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consec', '$cuentapatrimonio2', '{$_POST['dcts2'][$x]}', '{$_POST['dccs2'][$x]}', 'Traslado {$_POST['dconsig'][$x]} {$_POST['dnbancos2'][$x]}', '', 0, " . round($_POST['dvalores'][$x], 2) . ", '1', '{$_POST['vigencia']}')";
 							mysqli_query($linkbd, $sqlr);
 						}
 					}
 					for ($x = 0; $x < count($_POST['dbancos']); $x++) {
-						$sqlr = "INSERT INTO tesotraslados (id_trasladocab, fecha, ntransaccion, cco, ncuentaban1, tercero1, ccd, ncuentaban2, tercero2, valor, estado, tipo_traslado, destino_ext, tipo_mov, tipo_pago, trasladoSSF, idSSF) VALUES ('$idtraslados', '$fechaf','" . $_POST['dconsig'][$x] . "', '" . $_POST['dccs'][$x] . "', '" . $_POST['dcbs'][$x] . "', '" . $_POST['dcts'][$x] . "', '" . $_POST['dccs2'][$x] . "', '" . $_POST['dcbs2'][$x] . "', '" . $_POST['dcts2'][$x] . "', " . $_POST['dvalores'][$x] . ", 'S','INT','','201', '" . $_POST['dtipopago'][$x] . "', '" . $_POST['dtrasSSF'][$x] . "', '" . $_POST['didSSF'][$x] . "')";
+						$sqlr = "INSERT INTO tesotraslados (id_trasladocab, fecha, ntransaccion, cco, ncuentaban1, tercero1, ccd, ncuentaban2, tercero2, valor, estado, tipo_traslado, destino_ext, tipo_mov, tipo_pago, trasladoSSF, idSSF) VALUES ('$idtraslados', '$fechaf','{$_POST['dconsig'][$x]}', '{$_POST['dccs'][$x]}', '{$_POST['dcbs'][$x]}', '{$_POST['dcts'][$x]}', '{$_POST['dccs2'][$x]}', '{$_POST['dcbs2'][$x]}', '{$_POST['dcts2'][$x]}', {$_POST['dvalores'][$x]}, 'S','INT','','201', '{$_POST['dtipopago'][$x]}', '{$_POST['dtrasSSF'][$x]}', '{$_POST['didSSF'][$x]}')";
 						if (!mysqli_query($linkbd, $sqlr)) {
 							echo "
 											<script>
@@ -989,37 +994,45 @@ if (!checkPermisoLegacy("w", "teso-traslados")) {
 					$idcompsal = selconsecutivomulti('tesotraslados_cab', 'id_comp', $_POST['baseext'], $_POST['usuariobase']);
 					$idtrasladossal = $consecsal;
 
-					$sqlr = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) VALUES ('$consecsal','10', '$fechaf', '" . $_POST['concepto'] . "', '0', '" . $_POST['totalc'] . "', '" . $_POST['totalc'] . "', '0', '1')";
+					$sqlr = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) VALUES ('$consecsal','10', '$fechaf', '{$_POST['concepto']}', '0', '{$_POST['totalc']}', '{$_POST['totalc']}', '0', '1')";
 					mysqli_query($linkmulti, $sqlr);
 
-					$sqlr = "INSERT INTO tesotraslados_cab (id_consignacion, id_comp, fecha, vigencia, estado, concepto, origen, medio_pago, id_destino, descripcion_rev, user) VALUES ('$consecsal', '$idcompsal', '$fechaf', '" . $_POST['vigencia'] . "', 'S', '" . $_POST['concepto'] . "','" . $_POST['dorigen'] . "', '201', '" . $_POST['tipotrasext'] . "', '$idtraslados', '$vusurio')";
+					$sqlr = "INSERT INTO tesotraslados_cab (id_consignacion, id_comp, fecha, vigencia, estado, concepto, origen, medio_pago, id_destino, descripcion_rev, user) VALUES ('$consecsal', '$idcompsal', '$fechaf', '{$_POST['vigencia']}', 'S', '{$_POST['concepto']}','{$_POST['dorigen']}', '201', '{$_POST['tipotrasext']}', '$idtraslados', '$vusurio')";
 					mysqli_query($linkmulti, $sqlr);
 
-					$sqlr = "UPDATE tesotraslados_cab SET id_destino = '" . $_POST['tipotrasext'] . "', descripcion_rev = '$consecsal' WHERE id_consignacion = '$idtraslados'";
+					$sqlr = "UPDATE tesotraslados_cab SET id_destino = '{$_POST['tipotrasext']}', descripcion_rev = '$consecsal' WHERE id_consignacion = '$idtraslados'";
 					mysqli_query($linkbd, $sqlr);
 
 					for ($x = 0; $x < count($_POST['dbancos']); $x++) {
 						$debito = 0;
 						$credito = $_POST['dvalores'][$x];
-						$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consec', '" . $_POST['dbancos'][$x] . "', '" . $_POST['dcts'][$x] . "', '" . $_POST['dccs'][$x] . "', 'Traslado " . $_POST['dconsig'][$x] . " " . $_POST['dnbancos'][$x] . "', ''," . round($debito, 2) . ", " . round($credito, 2) . ", '1', '" . $_POST['vigencia'] . "')";
+						$cuentaAux = '';
+						$cuentaAux = trim($_POST['dbancos'][$x]);
+						$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consec', '$cuentaAux ', '{$_POST['dcts'][$x]}', '{$_POST['dccs'][$x]}', 'Traslado {$_POST['dconsig'][$x]} {$_POST['dnbancos'][$x]}', ''," . round($debito, 2) . ", " . round($credito, 2) . ", '1', '{$_POST['vigencia']}')";
 						mysqli_query($linkbd, $sqlr);
-						$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consec', '" . $_POST['cuentatraslado'] . "', '" . $_POST['dcts'][$x] . "', '" . $_POST['dccs'][$x] . "', 'Traslado " . $_POST['dconsig'][$x] . " " . $_POST['dnbancos'][$x] . "', ''," . round($credito, 2) . ", " . round($debito, 2) . ", '1', '" . $_POST['vigencia'] . "')";
+						$cuentaAux = '';
+						$cuentaAux = trim($_POST['cuentatraslado']);
+						$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consec', '$cuentaAux', '{$_POST['dcts'][$x]}', '{$_POST['dccs'][$x]}', 'Traslado {$_POST['dconsig'][$x]} {$_POST['dnbancos'][$x]}', ''," . round($credito, 2) . ", " . round($debito, 2) . ", '1', '{$_POST['vigencia']}')";
 						mysqli_query($linkbd, $sqlr);
 						$debito = $_POST['dvalores'][$x];
 						$credito = 0;
-						$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consecsal', '" . $_POST['dbancos2'][$x] . "', '" . $_POST['dcts'][$x] . "', '" . $_POST['dccs'][$x] . "', 'Traslado " . $_POST['dconsig'][$x] . " " . $_POST['dnbancos'][$x] . "', ''," . round($debito, 2) . ", " . round($credito, 2) . ", '1', '" . $_POST['vigencia'] . "')";
+						$cuentaAux = '';
+						$cuentaAux = trim($_POST['dbancos2'][$x]);
+						$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consecsal', '$cuentaAux', '{$_POST['dcts'][$x]}', '{$_POST['dccs'][$x]}', 'Traslado {$_POST['dconsig'][$x]} {$_POST['dnbancos'][$x]}', ''," . round($debito, 2) . ", " . round($credito, 2) . ", '1', '{$_POST['vigencia']}')";
 						mysqli_query($linkmulti, $sqlr);
 						$sqlct = "SELECT cuentatraslado FROM tesoparametros WHERE estado = 'S'";
 						$resct = mysqli_query($linkmulti, $sqlct);
 						$rowct = mysqli_fetch_row($resct);
-						$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consecsal', '$rowct[0]', '" . $_POST['dcts'][$x] . "', '" . $_POST['dccs'][$x] . "', 'Traslado " . $_POST['dconsig'][$x] . " " . $_POST['dnbancos'][$x] . "', '', " . round($credito, 2) . ", " . round($debito, 2) . ", '1', '" . $_POST['vigencia'] . "')";
+						$cuentaAux = '';
+						$cuentaAux = trim($rowct[0]);
+						$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('10 $consecsal', '$cuentaAux', '{$_POST['dcts'][$x]}', '{$_POST['dccs'][$x]}', 'Traslado {$_POST['dconsig'][$x]} {$_POST['dnbancos'][$x]}', '', " . round($credito, 2) . ", " . round($debito, 2) . ", '1', '" . $_POST['vigencia'] . "')";
 						mysqli_query($linkmulti, $sqlr);
 					}
 					//***************CREACION DE LA TABLA EN CTRASLADOS *********************
 					for ($x = 0; $x < count($_POST['dbancos']); $x++) {
-						$sqlr = "INSERT INTO tesotraslados (id_trasladocab, fecha, ntransaccion, cco, ncuentaban1, tercero1, ccd, ncuentaban2, tercero2, valor, estado, tipo_traslado, destino_ext, tipo_mov, tipo_pago, trasladoSSF, idSSF) VALUES ('$idtraslados', '$fechaf', '" . $_POST['dconsig'][$x] . "', '" . $_POST['dccs'][$x] . "', '" . $_POST['dcbs'][$x] . "', '" . $_POST['dcts'][$x] . "', '" . $_POST['dccs2'][$x] . "', '" . $_POST['dcbs2'][$x] . "', '" . $_POST['dcts2'][$x] . "', " . round($_POST['dvalores'][$x], 2) . ", 'S', 'EXT','" . $_POST['ddestino'][$x] . "','201', '" . $_POST['dtipopago'][$x] . "', '" . $_POST['dtrasSSF'][$x] . "', '" . $_POST['didSSF'][$x] . "')";
+						$sqlr = "INSERT INTO tesotraslados (id_trasladocab, fecha, ntransaccion, cco, ncuentaban1, tercero1, ccd, ncuentaban2, tercero2, valor, estado, tipo_traslado, destino_ext, tipo_mov, tipo_pago, trasladoSSF, idSSF) VALUES ('$idtraslados', '$fechaf', '{$_POST['dconsig'][$x]}', '{$_POST['dccs'][$x]}', '{$_POST['dcbs'][$x]}', '{$_POST['dcts'][$x]}', '{$_POST['dccs2'][$x]}', '{$_POST['dcbs2'][$x]}', '{$_POST['dcts2'][$x]}', " . round($_POST['dvalores'][$x], 2) . ", 'S', 'EXT','{$_POST['ddestino'][$x]}','201', '{$_POST['dtipopago'][$x]}', '{$_POST['dtrasSSF'][$x]}', '{$_POST['didSSF'][$x]}')";
 						mysqli_query($linkbd, $sqlr);
-						$sqlr = "INSERT INTO tesotraslados (id_trasladocab, fecha, ntransaccion, cco, ncuentaban1, tercero1, ccd, ncuentaban2, tercero2, valor, estado, tipo_traslado, destino_ext, tipo_mov, tipo_pago, trasladoSSF, idSSF) VALUES ('$idtrasladossal', '$fechaf', '" . $_POST['dconsig'][$x] . "', '" . $_POST['dccs'][$x] . "', '" . $_POST['dcbs'][$x] . "', '" . $_POST['dcts'][$x] . "', '" . $_POST['dccs2'][$x] . "', '" . $_POST['dcbs2'][$x] . "', '" . $_POST['dcts2'][$x] . "', " . round($_POST['dvalores'][$x], 2) . ", 'S', 'EXT','" . $_POST['ddestino'][$x] . "','201', '" . $_POST['dtipopago'][$x] . "', '" . $_POST['dtrasSSF'][$x] . "', '" . $_POST['didSSF'][$x] . "')";
+						$sqlr = "INSERT INTO tesotraslados (id_trasladocab, fecha, ntransaccion, cco, ncuentaban1, tercero1, ccd, ncuentaban2, tercero2, valor, estado, tipo_traslado, destino_ext, tipo_mov, tipo_pago, trasladoSSF, idSSF) VALUES ('$idtrasladossal', '$fechaf', '{$_POST['dconsig'][$x]}', '{$_POST['dccs'][$x]}', '{$_POST['dcbs'][$x]}', '{$_POST['dcts'][$x]}', '{$_POST['dccs2'][$x]}', '{$_POST['dcbs2'][$x]}', '{$_POST['dcts2'][$x]}', " . round($_POST['dvalores'][$x], 2) . ", 'S', 'EXT','{$_POST['ddestino'][$x]}','201', '{$_POST['dtipopago'][$x]}', '{$_POST['dtrasSSF'][$x]}', '{$_POST['didSSF'][$x]}')";
 						mysqli_query($linkmulti, $sqlr);
 					}
 					echo "
@@ -1084,8 +1097,10 @@ if (!checkPermisoLegacy("w", "teso-traslados")) {
 				}
 
 				$id_comp = "2010 " . $rowDetSel[12];
-
-				$sqlrDet = "INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo) VALUES('$id_comp', '$rowDetSel[2]', '$rowDetSel[3]', '$rowDetSel[4]', '$rowDetSel[5]', '$rowDetSel[6]', $debito, $credito, '$rowDetSel[9]', '$rowDetSel[10]', '2010', '$rowDetSel[12]')";
+				
+				$cuentaAux = '';
+				$cuentaAux = trim($rowDetSel[2]);
+				$sqlrDet = "INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle,cheque, valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo) VALUES('$id_comp', '$cuentaAux', '$rowDetSel[3]', '$rowDetSel[4]', '$rowDetSel[5]', '$rowDetSel[6]', $debito, $credito, '$rowDetSel[9]', '$rowDetSel[10]', '2010', '$rowDetSel[12]')";
 
 				mysqli_query($linkbd, $sqlrDet);
 
