@@ -315,6 +315,8 @@
         }
 
         private function filtrarCuentas($con,$arrFiltros){
+            $parametrosRubro = getPttoParametroRubro('ingreso');
+
             //Se agrupan todas las cuentas usadas para luego agregarlas en un solo arreglo
             $arrBloqueCuentas = $this->model->selectCuentas($con,$arrFiltros,"funcionamiento");
             $arrCuentasUsadas = $this->setCuentaDatos($arrFiltros['cuenta_inicial'],$arrFiltros['cuenta_final'],$arrBloqueCuentas,$arrFiltros['clasificadores'],"funcionamiento");
@@ -354,6 +356,14 @@
                         }));
 
                         if($flag){
+                            if(!empty($parametrosRubro)){
+                                $arrRubro = $usada;
+                                $arrRubro['dependencia'] = $usada['seccion_presupuestal'];
+                                $rubro = getPttoRubroFormato($parametrosRubro,$arrRubro);
+                            }else{
+                                $rubro = "$usada[cuenta]-$usada[fuente]";
+                            }   
+
                             $cpc = isset($usada['cpc']) && $usada['cpc'] != "" ? "-".$usada['cpc'] : "";
                             $cta = str_replace("-","_",$usada['cuenta']); 
 
@@ -364,8 +374,6 @@
                             $auxiliar =URL."/presupuesto/reportes/auxiliar/ingresos";
                             $auxiliar.="?fecha_inicial=$arrFiltros[fecha_inicial]&fecha_final=$arrFiltros[fecha_final]&rubro=$rubroAuxiliar&tipo=rubro_ingreso";
                             
-                           
-                            $rubro = "$usada[cuenta]-$usada[fuente]";
                             $rubro.= $cpc != "" ? "-".$cpc : "";
                             $usada['rubro'] = $rubro;
                             $usada['rubro_original'] = $rubroOriginal;

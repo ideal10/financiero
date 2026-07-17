@@ -122,4 +122,52 @@
         </div>
     </div>
 </div>
+<h2 class="titulos m-0 mt-3">Ingresos</h2>
+<div class="d-flex justify-between">
+    <div class="form-control">
+        <div class="d-flex align-items-center ">
+            <label for="labelCheckCuentaIngreso" class="me-2">Cuenta presupuestal: </label>
+            <label for="labelCheckCuentaIngreso" class="form-switch">
+                <input type="checkbox" id="labelCheckCuentaIngreso" v-model="objIngreso.cuenta">
+                <span></span>
+            </label>
+        </div>
+    </div>
+    <div class="form-control">
+        <div class="d-flex align-items-center ">
+            <label for="labelCheckFuenteIngreso" class="me-2">Fuente: </label>
+            <label for="labelCheckFuenteIngreso" class="form-switch">
+                <input type="checkbox" id="labelCheckFuenteIngreso" v-model="objIngreso.fuente">
+                <span></span>
+            </label>
+        </div>
+    </div>
+    <div class="form-control">
+        <div class="d-flex align-items-center ">
+            <label for="labelCheckDependenciaIngreso" class="me-2">Dependencia: </label>
+            <label for="labelCheckDependenciaIngreso" class="form-switch">
+                <input type="checkbox" id="labelCheckDependenciaIngreso" v-model="objIngreso.dependencia">
+                <span></span>
+            </label>
+        </div>
+    </div>
+    <div class="form-control">
+        <div class="d-flex align-items-center ">
+            <label for="labelCheckVigenciaIngreso" class="me-2">Vigencia del gasto: </label>
+            <label for="labelCheckVigenciaIngreso" class="form-switch">
+                <input type="checkbox" id="labelCheckVigenciaIngreso" v-model="objIngreso.vigencia">
+                <span></span>
+            </label>
+        </div>
+    </div>
+    <div class="form-control">
+        <div class="d-flex align-items-center ">
+            <label for="labelCheckMedioPagoIngreso" class="me-2">Medio de pago: </label>
+            <label for="labelCheckMedioPagoIngreso" class="form-switch">
+                <input type="checkbox" id="labelCheckMedioPagoIngreso" v-model="objIngreso.medio_pago">
+                <span></span>
+            </label>
+        </div>
+    </div>
+</div>
 <?php footerAdmin($data); ?>
