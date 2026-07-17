@@ -535,7 +535,7 @@
                         $pdf->ln();
 
                         $getY = $pdf->getY();
-                        if ($getY > 190) {
+                        if ($getY > 240) {
                             $pdf->AddPage();
                         }
                     }
