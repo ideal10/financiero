@@ -278,7 +278,6 @@ if (!checkPermisoLegacy("r", "contra-expedirpaa.php")) {
 			}
 			//sacar el consecutivo 
 			$sqlr = "SELECT * FROM contrasolicitudpaa WHERE codigo>0  " . $crit1 . $crit2 . $crit3 . " ORDER BY CAST(codigo AS UNSIGNED) DESC";
-			echo $sqlr;
 			$resp = mysqli_query($linkbd, $sqlr);
 			$ntr = mysqli_num_rows($resp);
 			$_POST['numtop'] = $ntr;
