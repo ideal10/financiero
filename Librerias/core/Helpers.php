@@ -7,7 +7,8 @@
     ]);
     define("BASE_URL",dirname(__DIR__,2));
     define("CANT_BTNS",8);
-    define('URL', rtrim( (isset($_SERVER['HTTPS']) ? "https" : "http") . "://" . $_SERVER['HTTP_HOST']  . str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'])), '/' ));
+    $protocol = (isset($_SERVER['HTTPS']) || (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https')) ? 'https' : 'http';
+    define('URL', rtrim($protocol . '://' . $_SERVER['HTTP_HOST'] . str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'])), '/'));
 
     require_once BASE_URL."/vendor/autoload.php";
 
@@ -24,10 +25,10 @@
     function obtenerCodigoDominioAux($dominio) {
 		$archivo = 'inizxy.txt';
 		$codigo = null;
-		
+
 		if (file_exists($archivo)) {
 			$lineas = file($archivo, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
-			
+
 			foreach ($lineas as $linea) {
 				$partes = explode('<->', $linea);
 				if (count($partes) === 2 && trim($partes[0]) === $dominio) {
@@ -45,11 +46,11 @@
 	} else {
 		$dominio_actual = $_SERVER['HTTP_HOST'];
 		$codigo_dominio = obtenerCodigoDominioAux($dominio_actual);
-	} 
+	}
 
 	if ($codigo_dominio) {
         $rutaZxy = __DIR__ . "/bases/zxy" . $codigo_dominio . ".inc.php";
-        
+
         if (file_exists($rutaZxy)) {
             require_once $rutaZxy;
         } else {
@@ -58,11 +59,11 @@
     } else {
         require_once BASE_URL."/zxy.inc.php";
     }
-    
+
     /*ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ALL);*/
-    
+
     function baseDatos(){
         $zxy = funcion_empalme();
         $arrData['base'] = base64_decode($zxy[0]);
@@ -235,7 +236,7 @@
         return $idFuncion;
     }
 
-    function getCedulaAuditoria(string $tabla, string $nombreIdFuncion, int $intFuncion, string $strAccion, string $strConsecutivo) 
+    function getCedulaAuditoria(string $tabla, string $nombreIdFuncion, int $intFuncion, string $strAccion, string $strConsecutivo)
     {
         $con = new Mysql();
         $sql = "
@@ -547,7 +548,7 @@
         $sql = "SELECT TB2.razonsocial as nombre,
         TB1.cuenta,
         TB1.ncuentaban as cuenta_banco,
-        TB1.tipo, 
+        TB1.tipo,
         TB1.tercero,
         TB3.nombre as nombre_cuenta
         FROM tesobancosctas TB1
@@ -606,7 +607,7 @@
         $unidad = $intUnidad !="" ?  " AND id_unidad_ejecutora = '$intUnidad'" : "";
 
         $con = $con != "" ? $con : new Mysql();
-        $sql = "SELECT id_seccion_presupuestal as codigo, nombre,id_unidad_ejecutora as unidad,vigencia 
+        $sql = "SELECT id_seccion_presupuestal as codigo, nombre,id_unidad_ejecutora as unidad,vigencia
         FROM pptoseccion_presupuestal WHERE estado='S' $vigencia $unidad";
         $request = $con->select_all($sql);
         return $request;
@@ -843,7 +844,7 @@
 
             $cuentaValida = $parametros['cuenta'];
         }
-        
+
         /* adición a presupuesto */
         $sql_adicion = "SELECT SUM(valor) AS valot_total_adicion FROM ccpet_adiciones WHERE cuenta = '$cuentaValida' AND fuente = '$parametros[fuente]' AND vigencia = '$parametros[vigencia]' AND seccion_presupuestal = '$parametros[dependencia]' AND codigo_vigenciag = '$parametros[vig_gasto]' AND medio_pago = '$parametros[medio_pago]' AND programatico = '$parametros[indicador]' AND bpim = '$parametros[bpin]' AND meta = '$parametros[meta]' $critCpc_ad";
         $data_adicion = $con->select($sql_adicion);
@@ -921,7 +922,7 @@
     function menuOpciones($arrModulo=""){
         $htmlNav =  '<td colspan="3"> <nav class="d-flex p-1 justify-between bg-blue-light">
         <div class="d-flex gap-3 h-100"><button type="button" onClick="location.href=\''.URL.'/principal/inicio\'" class="btn btn-dropdown">Inicio</button>';
-        
+
         foreach ($arrModulo['niveles']['data'] as $nivel) {
             $htmlOpciones ="";
             if($nivel['r']){
@@ -933,7 +934,7 @@
                         ';
                     }
                 }
-    
+
                 foreach ($nivel['secciones']['data'] as $seccion) {
                     if($seccion['r']){
                         $htmlSeccionOpciones ="";
@@ -959,9 +960,9 @@
                             </div>
                         ';
                     }
-    
+
                 }
-    
+
                 $htmlNav .= '
                     <div class="dropdown-container d-flex">
                         <button type="button" onclick="showDropdown(this)" class="btn btn-dropdown d-flex align-items-center">
@@ -976,7 +977,7 @@
                     </div>
                 ';
             }
-            
+
         }
 
         $htmlNav.='<button type="button" onClick="window.open(\''.URL.'/principal/ayuda\', \'_blank\')" class="btn btn-dropdown">Ayuda</button>
@@ -1047,11 +1048,11 @@
                         <a href="'.URL.'/auth/logout"> Cerrar sesion</a>
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960"><path d="M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h280v80H200v560h280v80H200Zm440-160-55-58 102-102H360v-80h327L585-622l55-58 200 200-200 200Z"/></svg>
                     </li>
-                    
+
                 </ul>
             </div>
         ';
-        
+
         if(empty($_SESSION)){
 
             $infoUser ='<p class="text-danger m-0 fw-normal">Se ha cerrado la sesion</p>';
@@ -1139,8 +1140,8 @@
     }
     function firmasPdf($intTipo,$strFecha){
 		$con = new Mysql();
-		$sql="SELECT funcionario as nombre, nomcargo as cargo, documento 
-        FROM firmaspdf_det 
+		$sql="SELECT funcionario as nombre, nomcargo as cargo, documento
+        FROM firmaspdf_det
         WHERE idfirmas = '$intTipo' AND estado = 'S' ORDER BY orden";
 		$request = $con->select_all($sql);
 		return $request;
@@ -1368,7 +1369,7 @@
         $arrDoceava = ["06","07","15","16","02"];
         $transporte = $generales['transporte'];
         $alimentacion = $generales['alimentacion'];
-        $data = []; 
+        $data = [];
         $base = 0;
         $resultado = 0;
         foreach ($provisiones as $pro) {
@@ -1427,7 +1428,7 @@
         return $resultado;
     }
 
-    /*  Crea un archivo .log para revisar 
+    /*  Crea un archivo .log para revisar
     los parametros son la descripción, luego el conjunto de variables a revisar(las variables pueden ser un array igual se muestra el contenido del array), mas un nombre de archivo.
     logContabilidad("Parámetros de facturación", [
         'ptto_para' => $det['ptto_para'],
@@ -1438,14 +1439,14 @@
     function logContabilidad($mensaje, $data = null, $nombreArchivo = 'contabilidad') {
 		//$logFile = 'C:/xampp/htdocs/logs/' . $nombreArchivo . '_' . date('Y-m-d_H-i') . '.log';
         $logFile = 'logs/error/' . $nombreArchivo . '_' . date('Y-m-d_H-i') . '.log';
-		
+
 		if (!is_dir(dirname($logFile))) {
 			mkdir(dirname($logFile), 0777, true);
 		}
-		
+
 		$timestamp = date('Y-m-d H:i:s');
 		$linea = "[$timestamp] $mensaje";
-		
+
 		if ($data !== null) {
 			if (is_array($data)) {
 				$linea .= " - " . json_encode($data, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
@@ -1453,9 +1454,9 @@
 				$linea .= " - " . $data;
 			}
 		}
-		
+
 		file_put_contents($logFile, $linea . PHP_EOL, FILE_APPEND | LOCK_EX);
-		
+
 		return $logFile;
 	}
     function getUnidadesPresupuestales(){
@@ -1514,8 +1515,8 @@
                     //******Crear campos en la tabla si no existen
                     case "1":{
                         if($nomtabla != '' && $nomcampo != ''){
-                            $sql = "SELECT COUNT(*) as total FROM information_schema.tables 
-                            WHERE table_schema = '$base' 
+                            $sql = "SELECT COUNT(*) as total FROM information_schema.tables
+                            WHERE table_schema = '$base'
                             AND table_name = '$nomtabla'";
                             $request = $con->select($sql)['total'];
                             if($request > 0){
@@ -1546,8 +1547,8 @@
                     //******modificar nombre campo o Crear campo en la tabla si no existen
                     case "3":{
                         if($nomtabla != '' && $nomcampo != ''){
-                            $sql = "SELECT COUNT(*) as total FROM information_schema.tables 
-                            WHERE table_schema = '$base' 
+                            $sql = "SELECT COUNT(*) as total FROM information_schema.tables
+                            WHERE table_schema = '$base'
                             AND table_name = '$nomtabla'";
                             $request = $con->select($sql)['total'];
                             if($request > 0){
@@ -1654,7 +1655,7 @@
         }catch(Exception $e){
             echo $e->getMessage();
         }
-        
+
     }
     function getPermisos(){
         if(isset($_SESSION['info'])){
@@ -1673,7 +1674,7 @@
                 $modulo['full_ruta'] = URL."/principal/modulo/".$modulo['ruta'];
                 $sql = "SELECT r,w,u,d FROM modulo_rol WHERE id_modulo = $modulo[id] AND id_rol = $intConsecutivo AND usuario_id = $idUsuario";
                 $request = $con->select($sql);
-                
+
                 if(empty($request)){
                     $sql = "SELECT r,w,u,d FROM modulo_rol WHERE id_modulo = $modulo[id] AND id_rol = $intConsecutivo";
                     $request = $con->select($sql);
@@ -1685,7 +1686,7 @@
                     $modulo["u"] = boolval($request["u"]);
                     $modulo["d"] = boolval($request["d"]);
                 }
-                
+
                 $sql = "SELECT id_nivel as id,id_modulo,nombre,orden FROM niveles WHERE id_modulo = $modulo[id] AND (estado = 1 OR estado = 'S') ORDER BY orden";
                 $arrNiveles = $con->select_all($sql);
 
@@ -1711,10 +1712,10 @@
                         $nivel["d"] = $_SESSION["id"]==1 ? true : false;
                     }
 
-                    $sql = "SELECT id_opcion as id, nom_opcion as nombre 
-                    FROM opciones 
+                    $sql = "SELECT id_opcion as id, nom_opcion as nombre
+                    FROM opciones
                     WHERE menu_principal = $nivel[id] AND modulo = $modulo[id]  AND estado = 1 AND tipo = 2 ORDER BY orden";
-                    
+
                     $arrSecciones = $con->select_all($sql);
 
                     foreach ($arrSecciones as &$seccion) {
@@ -1739,8 +1740,8 @@
                             $seccion["d"] = $_SESSION["id"]==1 ? true : false;
                         }
 
-                        $sql = "SELECT *,nom_opcion as nombre,ruta_opcion as ruta, id_opcion as id 
-                        FROM opciones 
+                        $sql = "SELECT *,nom_opcion as nombre,ruta_opcion as ruta, id_opcion as id
+                        FROM opciones
                         WHERE orden_sub_menu = $seccion[id] AND estado = 1 AND tipo = 1 AND modulo = $modulo[id] ORDER BY orden";
                         $arrOpciones = $con->select_all($sql);
 
@@ -1766,7 +1767,7 @@
                                 $opcion["u"] = $_SESSION["id"]==1 ? true : false;
                                 $opcion["d"] = $_SESSION["id"]==1 ? true : false;
                             }
-                            
+
                             $opcion['url'] = URL."/".$opcion['ruta'];
                             $opcion['ruta_modulo'] = $modulo['full_ruta'];
                             $opcion['ruta'] = str_replace(".php","",$opcion['ruta']);
@@ -1782,11 +1783,11 @@
                         $seccion["u"]=array_any($arrOpciones,function($e){return $e['u'];});
                         $seccion["d"]=array_any($arrOpciones,function($e){return $e['d'];});
                     }
-                    
-                    $sql = "SELECT *,nom_opcion as nombre,ruta_opcion as ruta, id_opcion as id 
-                    FROM opciones 
-                    WHERE niv_opcion = $nivel[id] AND modulo = $modulo[id] AND estado = 1 
-                    AND orden_sub_menu = 0 AND tipo = 1 
+
+                    $sql = "SELECT *,nom_opcion as nombre,ruta_opcion as ruta, id_opcion as id
+                    FROM opciones
+                    WHERE niv_opcion = $nivel[id] AND modulo = $modulo[id] AND estado = 1
+                    AND orden_sub_menu = 0 AND tipo = 1
                     ORDER BY orden";
                     $arrOpciones = $con->select_all($sql);
                     foreach ($arrOpciones as &$opcion) {
@@ -1799,7 +1800,7 @@
                             $sql = "SELECT r,w,u,d FROM rol_priv WHERE id_opcion = $opcion[id] AND id_rol = $intConsecutivo";
                             $request = $con->select($sql);
                         }
-                        
+
                         if(!empty($request)){
                             $opcion["r"] = $_SESSION["id"]==1 ? true : boolval($request["r"]);
                             $opcion["w"] = $_SESSION["id"]==1 ? true : boolval($request["w"]);
@@ -1818,7 +1819,7 @@
                         $arrUrlPermisos[$opcion['url']] = $opcion;
                         array_push($arrSesionOpciones,$opcion);
                     }
-                    
+
                     unset($opcion);
 
                     $nivel['secciones']['data'] = $arrSecciones;
@@ -1826,13 +1827,13 @@
                     $nivel['secciones']["w"]=array_any($arrSecciones,function($e){return $e['w'];});
                     $nivel['secciones']["u"]=array_any($arrSecciones,function($e){return $e['u'];});
                     $nivel['secciones']["d"]=array_any($arrSecciones,function($e){return $e['d'];});
-    
+
                     $nivel['opciones']['data'] = $arrOpciones;
                     $nivel['opciones']["r"]=array_any($arrOpciones,function($e){return $e['r'];});
                     $nivel['opciones']["w"]=array_any($arrOpciones,function($e){return $e['w'];});
                     $nivel['opciones']["u"]=array_any($arrOpciones,function($e){return $e['u'];});
                     $nivel['opciones']["d"]=array_any($arrOpciones,function($e){return $e['d'];});
-                    
+
                     if(!empty($arrSecciones)){
                         $nivel["r"]=array_any($arrSecciones,function($e){return $e['r'];});
                         $nivel["w"]=array_any($arrSecciones,function($e){return $e['w'];});
@@ -1855,14 +1856,14 @@
                 $modulo["w"] = $modulo['niveles']["w"];
                 $modulo["u"] = $modulo['niveles']["u"];
                 $modulo["d"] = $modulo['niveles']["d"];
-                
+
                 $modulo['ruta_temp'] = str_replace(".php","",$modulo['ruta_temp']);
                 $modulo['url'] = URL."/modulo/".$modulo['ruta'];
                 $modulo['url_temp'] = URL."/".$modulo['ruta_temp'];
                 $arrUrlPermisos[$modulo['url']] = $modulo;
                 $arrUrlPermisos[$modulo['url_temp']] = $modulo;
                 $arrUrlPermisos[$modulo['full_ruta']] = $modulo;
-                
+
             }
 
             $_SESSION['navegacion'] = $arrModulos;
@@ -1889,7 +1890,7 @@
         }
         return false;
     }
-    
+
     function checkPermiso($permiso,$ruta=""){
         getPermisos();
         $ruta = str_replace(".php","",$ruta);
@@ -1901,10 +1902,10 @@
 
     function getSectoresBancoProyectos(){
         $con = new Mysql();
-        $sql = "SELECT 
+        $sql = "SELECT
         cab.sector as codigo,
         se.nombre
-        FROM plan_banco_proyectos cab 
+        FROM plan_banco_proyectos cab
         INNER JOIN plan_pdt pdt ON cab.pdt_id = pdt.id
         INNER JOIN ccpetprogramas pro ON cab.programa = pro.codigo
         INNER JOIN ccpetsectores se ON cab.sector = se.codigo
@@ -1918,11 +1919,11 @@
             $sector = "WHERE cab.sector = '$sector'";
         }
         $con = new Mysql();
-        $sql = "SELECT 
+        $sql = "SELECT
         cab.sector,
         cab.programa as codigo,
         pro.nombre
-        FROM plan_banco_proyectos cab 
+        FROM plan_banco_proyectos cab
         INNER JOIN plan_pdt pdt ON cab.pdt_id = pdt.id
         INNER JOIN ccpetprogramas pro ON cab.programa = pro.codigo
         $sector GROUP BY cab.programa ORDER BY cab.sector";
@@ -1935,11 +1936,11 @@
             $programa = "WHERE cab.programa = '$programa'";
         }
         $con = new Mysql();
-        $sql = "SELECT 
+        $sql = "SELECT
         cab.programa,
         SUBSTR(det.indicador,1,7) as codigo,
         cpro.producto as nombre
-        FROM plan_banco_proyectos cab 
+        FROM plan_banco_proyectos cab
         INNER JOIN plan_banco_proyectos_det det ON det.banco_proyecto_id = cab.id
         INNER JOIN plan_pdt pdt ON cab.pdt_id = pdt.id
         INNER JOIN ccpetprogramas pro ON cab.programa = pro.codigo
@@ -1949,7 +1950,7 @@
         $request = $con->select_all($sql);
         return $request;
     }
-    
+
     function getIndicadores(string $programa){
         $con = new Mysql();
         $sql = "SELECT * FROM plan_indicativo_det_indicadores WHERE SUBSTRING(codigo,1,4) = '$programa'";
@@ -1960,7 +1961,7 @@
             $sql = "SELECT * FROM plan_indicativo_det_metas WHERE indicador = '{$indicador['codigo']}' AND plan_id = $intIdPlan";
             $metas = $con->select_all($sql);
 
-            foreach ($metas as &$meta) { 
+            foreach ($metas as &$meta) {
                 $meta['cuatrenio'] = json_decode($meta['cuatrenio'],true);
                 $meta['fuentes'] = [];
                 $meta['fuente'] = ["codigo"=>"","nombre"=>"","valor"=>0,"valor_formato"=>formatNum(0)];
@@ -2000,7 +2001,7 @@
             "gray"=>["hex"=>"cccccc","rgb"=>["r"=>204, "g"=>204, "b"=>204]],
         ];
     }
-    
+
     function getRutaLogo(){
         $codigoDominio = $_SESSION['codigo_dominio'];
         $ruta = URL."/imagenes/escudo.jpg";
@@ -2073,14 +2074,14 @@
         $modulo = $_SESSION['permisos']['modulo'];
 
         $con = new Mysql();
-        $sql = "SELECT det.usuario as id, 
+        $sql = "SELECT det.usuario as id,
         det.cargo,
         u.nom_usu as nombre_usuario,
         u.cc_usu as cedula,
         cab.nombre as documento,
         det.fecha_inicial,
         det.fecha_final
-        FROM adm_firma_det det 
+        FROM adm_firma_det det
         INNER JOIN adm_firma cab ON cab.id = det.firma_id
         INNER JOIN usuarios u ON det.usuario = u.id_usu
         WHERE det.firma_id = $firma AND ('$fecha' BETWEEN det.fecha_inicial  AND det.fecha_final) AND estado = 1";
@@ -2095,12 +2096,12 @@
             }else{
                 $idFirmado = $request['id'];
             }
-    
+
             $con->delete("DELETE FROM adm_documentos_firmados_det WHERE firmados_id = $idFirmado");
             foreach($arrFirmas as $det){
                 $sql = "INSERT INTO adm_documentos_firmados_det(firmados_id,usuario_id,cedula,nombre,cargo,fecha_inicial,fecha_final)
                 VALUES(?,?,?,?,?,?,?)";
-    
+
                 $con->insert($sql,[
                     $idFirmado,
                     $det['id'],
@@ -2125,8 +2126,8 @@
         $sql = "SELECT id FROM adm_documentos_firmados WHERE token = '$token'";
         $request = $con->select($sql);
         if(!empty($request)){
-            $sql = "SELECT nombre,cargo 
-            FROM adm_documentos_firmados_det 
+            $sql = "SELECT nombre,cargo
+            FROM adm_documentos_firmados_det
             WHERE firmados_id = $request[id] AND ('$fecha' BETWEEN fecha_inicial AND fecha_final)";
             $request = $con->select_all($sql);
         }
@@ -2157,13 +2158,13 @@
                 return ['error' => 'Acción no válida. Use: up, rollback, refresh, status.'];
         }
     }
-    
-    /* trae la seccion que esta activa 
+
+    /* trae la seccion que esta activa
     ejemplo:
     $this->strSeccion = getBasesActiva();
-    $codigo = $this->strSeccion['codigo']; 
+    $codigo = $this->strSeccion['codigo'];
     $nombre = $this->strSeccion['nombre']; */
-    function getBasesActiva(){ 
+    function getBasesActiva(){
         $con = new Mysql();
         $sql = "SELECT codigo, base, usuario,nombre FROM redglobal WHERE tipo = 'IN'";
         $request = $con->select($sql);
