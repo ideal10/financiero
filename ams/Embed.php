@@ -44,29 +44,16 @@ class Embed
         return null;
     }
 
-    public static function header(): void
-    {
-        header('Access-Control-Allow-Origin: ' . ams_embed_base_url());
-
-        $host = ams_env('AMS_HOST');
-
-        if (strstr($host, 'localhost') !== false) {
-            header('Content-Security-Policy: default-src \'self\' \'unsafe-inline\' \'unsafe-eval\' http://*.localhost https://code.jquery.com');
-        } else {
-            header('Content-Security-Policy: default-src \'self\' \'unsafe-inline\' \'unsafe-eval\' https://*.ideal-10.com https://*.' . $host . ' https://code.jquery.com');
-        }
-
-        header('Vary: Origin');
-    }
-
     public static function create(string $path, string $modulo, string $titulo): void
     {
         header('Cache-control: no-cache, no-store, must-revalidate');
         header('Content-Type: text/html;charset=utf8');
-        static::header();
+        header('Access-Control-Allow-Origin: ' . ams_embed_base_url());
+        header('Content-Security-Policy: default-src \'self\' \'unsafe-inline\' \'unsafe-eval\' ' . ams_embed_base_url() . ' https://code.jquery.com');
+        header('Vary: Origin');
 
-        require 'comun.inc';
-        require 'funciones.inc';
+        require __DIR__.'/../comun.inc';
+        require __DIR__.'/../funciones.inc';
 
         session_start();
         date_default_timezone_set('America/Bogota');
