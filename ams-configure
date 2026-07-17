@@ -8,17 +8,17 @@
  *   php artisan financiero:ensure-service-token {tenant}
  *
  * Usage:
- *   php ams-configure --scheme=http --host=laravel.test --port=80 \
- *       --tenant-domain=demo.localhost --token=1|abc...
+ *   php ams-configure --scheme=http --host=localhost --port=80 \
+ *       --token=1|abc...
  */
 
-$options = getopt('', ['scheme:', 'host:', 'port:', 'tenant-domain:', 'token:']);
+$options = getopt('', ['scheme:', 'host:', 'port:', 'token:']);
 
-$required = ['scheme', 'host', 'port', 'tenant-domain', 'token'];
+$required = ['scheme', 'host', 'port', 'token'];
 $missing = array_filter($required, fn ($key) => empty($options[$key]));
 
 if ($missing) {
-    fwrite(STDERR, "Usage: php ams-configure --scheme=<scheme> --host=<host> --port=<port> --tenant-domain=<domain> --token=<token>\n");
+    fwrite(STDERR, "Usage: php ams-configure --scheme=<scheme> --host=<host> --port=<port> --token=<token>\n");
     fwrite(STDERR, "Missing: --" . implode(', --', $missing) . "\n");
     fwrite(STDERR, "Get these values by running `php artisan financiero:ensure-service-token <tenant>` in AMS.\n");
     exit(1);
@@ -28,7 +28,6 @@ $lines = [
     "AMS_SCHEME={$options['scheme']}",
     "AMS_HOST={$options['host']}",
     "AMS_PORT={$options['port']}",
-    "AMS_TENANT_DOMAIN={$options['tenant-domain']}",
     "AMS_TOKEN={$options['token']}",
 ];
 

@@ -39,30 +39,52 @@ if (! function_exists('ams_env')) {
     }
 }
 
+if (! function_exists('ams_current_tenant_subdomain')) {
+    /**
+     * The current tenant's subdomain label (e.g. "demo"). Derived from the
+     * incoming request's Host header — a provisional resolution mechanism
+     * until AMS/financiero have a real tenant-identification scheme.
+     */
+    function ams_current_tenant_subdomain(): string
+    {
+        return explode('.', $_SERVER['HTTP_HOST'])[0];
+    }
+}
+
+if (! function_exists('ams_tenant_host')) {
+    /**
+     * The tenant-qualified AMS host (e.g. "demo.localhost"), built by
+     * prefixing AMS_HOST with the current tenant's subdomain. AMS_HOST must
+     * resolve to the AMS app under that subdomain from wherever this code
+     * runs — in dev, the `laravel.test` sail service is reachable as
+     * `{tenant}.localhost` via a docker-compose network alias.
+     */
+    function ams_tenant_host(): string
+    {
+        return ams_current_tenant_subdomain() . '.' . ams_env('AMS_HOST');
+    }
+}
+
 if (! function_exists('ams_api')) {
     /**
-     * Builds the AMS API URL to connect to from AMS_SCHEME/AMS_HOST/AMS_PORT.
+     * Builds the AMS API URL to connect to from AMS_SCHEME/ams_tenant_host()/AMS_PORT.
      */
     function ams_api(string $path): string
     {
         $scheme = ams_env('AMS_SCHEME');
-        $host = ams_env('AMS_HOST');
         $port = ams_env('AMS_PORT');
 
-        return "{$scheme}://{$host}:{$port}" . AMS_API_PATH . $path;
+        return "{$scheme}://" . ams_tenant_host() . ":{$port}" . AMS_API_PATH . $path;
     }
 }
 
-if (! function_exists('ams_tenant_domain')) {
+if (! function_exists('ams_embed_base_url')) {
     /**
-     * The domain AMS's tenancy middleware uses to resolve the tenant, sent
-     * explicitly as the `Host` header — required because AMS_HOST is the
-     * connection target (e.g. the `laravel.test` container), not necessarily
-     * the tenant's own domain.
+     * Builds the browser-facing base URL for an embedded AMS page.
      */
-    function ams_tenant_domain(): string
+    function ams_embed_base_url(): string
     {
-        return ams_env('AMS_TENANT_DOMAIN');
+        return ams_env('AMS_SCHEME') . '://' . ams_tenant_host();
     }
 }
 
