@@ -1,6 +1,6 @@
 <?php
 	session_start();
-	define('URL_LEGACY', (isset($_SERVER['HTTPS']) ? "https" : "http") . "://" . $_SERVER['HTTP_HOST'] . dirname($_SERVER['SCRIPT_NAME']));
+	define('URL_LEGACY', ((isset($_SERVER['HTTPS']) || (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https')) ? "https" : "http") . "://" . $_SERVER['HTTP_HOST'] . dirname($_SERVER['SCRIPT_NAME']));
 	define("BASE_URL_LEGACY",__DIR__);
 
 	$host= $_SERVER["HTTP_HOST"];
@@ -2890,8 +2890,8 @@
 	// INICIO CARGA MENU DESPLEGABLE
 	function menu_desplegable($modulo){
 
-		$url = (isset($_SERVER['HTTPS']) ? "https" : "http") . "://" . $_SERVER['HTTP_HOST'] . dirname($_SERVER['SCRIPT_NAME']);
-		$urlPermisos =  (isset($_SERVER['HTTPS']) ? "https" : "http") . "://" . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'];
+		$url = ((isset($_SERVER['HTTPS']) || (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https')) ? "https" : "http") . "://" . $_SERVER['HTTP_HOST'] . dirname($_SERVER['SCRIPT_NAME']);
+		$urlPermisos =  ((isset($_SERVER['HTTPS']) || (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https')) ? "https" : "http") . "://" . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI'];
 		$htmlNav =  '<td colspan="3"> <nav class="d-flex p-1 justify-between bg-blue-light">
         <div class="d-flex h-100 gap-3"><button type="button" onClick="location.href=\''.$url.'/principal/inicio\'" class="btn btn-dropdown">Inicio</button>';
 		
@@ -3000,7 +3000,7 @@
 	//FIN CARGA MENU DESPLEGABLE
 	//INICIO CARGA CUADRO DE TITULOS
 	function cuadro_titulos(){
-		$url = (isset($_SERVER['HTTPS']) ? "https" : "http") . "://" . $_SERVER['HTTP_HOST'] . dirname($_SERVER['SCRIPT_NAME']);
+		$url = ((isset($_SERVER['HTTPS']) || (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https')) ? "https" : "http") . "://" . $_SERVER['HTTP_HOST'] . dirname($_SERVER['SCRIPT_NAME']);
 		$hora=time();
 		$linkbd = conectar_v7();
 		$linkbd -> set_charset("utf8");
@@ -6208,7 +6208,7 @@
 	}
 
 	function getPermisosLegacy(){
-		$url = (isset($_SERVER['HTTPS']) ? "https" : "http") . "://" . $_SERVER['HTTP_HOST'] . dirname($_SERVER['SCRIPT_NAME']);
+		$url = ((isset($_SERVER['HTTPS']) || (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https')) ? "https" : "http") . "://" . $_SERVER['HTTP_HOST'] . dirname($_SERVER['SCRIPT_NAME']);
         if(isset($_SESSION['info'])){
             $intConsecutivo = $_SESSION['info']['id_rol'];
             $idUsuario = $_SESSION['id'];
