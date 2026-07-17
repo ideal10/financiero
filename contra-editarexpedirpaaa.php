@@ -562,6 +562,7 @@ if (!checkPermisoLegacy("u", "contra-expedirpaa.php")) {
 			$_POST['codadquisicion'] = $registro[0];
 			$_POST['solproyec'] = $registro[0];
 			$_POST['tipo'] = 1;
+			$_POST['estado'] = $registro[2];
 			if ($_POST['solproyec'] == 0) {
 				$_POST['tipo'] = 2;
 				$div = explode("-", $registro[7]);
@@ -679,6 +680,7 @@ if (!checkPermisoLegacy("u", "contra-expedirpaa.php")) {
 				<td class="saludo1" style="width:6%;">Objeto:</td>
 				<td colspan="1">
 					<input name="nadquisicion" type="text" value="<?php echo $_POST['nadquisicion'] ?>" style="width:100%" <?php echo $_POST['actiblo']; ?> readonly>
+					<input type="hidden" name="estado" value="<?php echo $_POST['estado'] ?>" <?php echo $_POST['estado']; ?>>
 				</td>
 			</tr>
 			<tr>

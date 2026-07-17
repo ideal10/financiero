@@ -279,7 +279,8 @@ class PagoTercerosModel extends Mysql
         $sql = "SELECT coalesce(SUM(ret.valor),0) as valor 
             FROM humnomina_det_desc AS ret 
             INNER JOIN humnomina AS nom on ret.id_nom = nom.id_nom 
-            WHERE ret.tipo_descuento = 'RE' AND ret.tipo_retencion = '$retencion' 
+            INNER JOIN tesoretenciones te ON te.codigo = ret.tipo_retencion
+            WHERE ret.tipo_descuento = 'RE' AND te.id = '$retencion' 
             AND nom.fecha BETWEEN '$fechaInicial' AND '$fechaFinal' AND ret.estado = 'S'";
 
         $sqlConceptoCodigo = "SELECT T2.conceptoingreso as codigo 

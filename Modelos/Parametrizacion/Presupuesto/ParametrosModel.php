@@ -5,41 +5,22 @@
         }
 
         public function updateDatos(array $data){
-            $sql = "SELECT * FROM ccpet_parametros_rubro";
-            $request = $this->select($sql);
-            if(empty($request)){
-                foreach ($data as $det) {
-                    $sql = "INSERT INTO ccpet_parametros_rubro(tipo,cuenta,fuente,dependencia,vigencia,medio_pago,indicador,bpin,meta,subprograma)
-                    VALUES(?,?,?,?,?,?,?,?,?,?)";
-                    $request = $this->insert($sql,[
-                        $det['tipo'],
-                        intval($det['cuenta']),
-                        intval($det['fuente']),
-                        intval($det['dependencia']),
-                        intval($det['vigencia']),
-                        intval($det['medio_pago']),
-                        intval($det['indicador']),
-                        intval($det['bpin']),
-                        intval($det['meta']),
-                        intval($det['subprograma'])
-                    ]);
-                }
-            }else{
-                foreach ($data as $det) {
-                    $sql = "UPDATE ccpet_parametros_rubro SET cuenta=?,fuente=?,dependencia=?,vigencia=?,medio_pago=?,indicador=?,bpin=?,meta=?,subprograma=?
-                    WHERE tipo = '$det[tipo]'";
-                    $request = $this->update($sql,[
-                        intval($det['cuenta']),
-                        intval($det['fuente']),
-                        intval($det['dependencia']),
-                        intval($det['vigencia']),
-                        intval($det['medio_pago']),
-                        intval($det['indicador']),
-                        intval($det['bpin']),
-                        intval($det['meta']),
-                        intval($det['subprograma'])
-                    ]);
-                }
+            $request = $this->delete("TRUNCATE TABLE ccpet_parametros_rubro");
+            foreach ($data as $det) {
+                $sql = "INSERT INTO ccpet_parametros_rubro(tipo,cuenta,fuente,dependencia,vigencia,medio_pago,indicador,bpin,meta,subprograma)
+                VALUES(?,?,?,?,?,?,?,?,?,?)";
+                $request = $this->insert($sql,[
+                    $det['tipo'],
+                    intval($det['cuenta']),
+                    intval($det['fuente']),
+                    intval($det['dependencia']),
+                    intval($det['vigencia']),
+                    intval($det['medio_pago']),
+                    intval($det['indicador']),
+                    intval($det['bpin']),
+                    intval($det['meta']),
+                    intval($det['subprograma'])
+                ]);
             }
             return $request;
         }

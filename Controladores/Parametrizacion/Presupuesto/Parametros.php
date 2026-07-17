@@ -51,11 +51,7 @@
                     $arrData = json_decode($_POST['data'],true);
                     $request = $this->model->updateDatos($arrData);
                     if($request > 0){
-                        if($opcion == 1){
-                            $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.");
-                        }else{
-                            $arrResponse = array("status"=>true,"msg"=>"Datos actualizados correctamente.");
-                        }
+                        $arrResponse = array("status"=>true,"msg"=>"Datos actualizados correctamente.");
                     }else{
                         $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, intente de nuevo.");
                     }

@@ -651,7 +651,7 @@ function getPttoRubroFormato($parametros,$data){
         if($parametros['dependencia']){$rubro[] = $data['dependencia'];}
         if($parametros['vigencia']){$rubro[] = $data['vigencia_gasto'];}
         if($parametros['medio_pago']){$rubro[] = $data['medio_pago'];}
-    }else if($parametros['tipo']=="funcionamiento"){
+    }else if($parametros['tipo']=="funcionamiento" || $parametros['tipo']=="ingreso"){
         if($parametros['cuenta']){$rubro[] = $data['cuenta'];}
         if($parametros['fuente']){$rubro[] = $data['fuente'];}
         if($parametros['dependencia']){$rubro[] = $data['dependencia'];}
