@@ -512,7 +512,7 @@
 						"nombre"=>"Medios de Pago",
 						"comando"=>"TAQ",
 						"orden"=>2,
-						"estado"=>1,
+						"estado"=>0,
 						"ruta"=>"teso-mediosdepagonew",
 					],
 					
@@ -3587,7 +3587,7 @@
 					],
 				]
 			],
-			/* [
+			[
 				"nombre"=>"Tesoreria",
 				"orden"=>9,
 				"estado"=>1,
@@ -3628,7 +3628,7 @@
 						"ruta"=>"teso-buscaterceros",
 					],
 				]
-			], */
+			],
 		]
 	];
 
