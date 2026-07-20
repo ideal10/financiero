@@ -507,7 +507,16 @@
 						"orden"=>2,
 						"estado"=>1,
 						"ruta"=>"teso-retencionesPagoBuscar",
-					]
+					],
+					[
+						"nombre"=>"Medios de Pago",
+						"comando"=>"TAQ",
+						"orden"=>2,
+						"estado"=>1,
+						"ruta"=>"teso-mediosdepagonew",
+					],
+					
+					
 				],
 			],
 			[
@@ -3578,6 +3587,48 @@
 					],
 				]
 			],
+			/* [
+				"nombre"=>"Tesoreria",
+				"orden"=>9,
+				"estado"=>1,
+				"opciones"=>[
+					[
+						"nombre"=>"Sanciones",
+						"comando"=>"TAI",
+						"orden"=>1,
+						"estado"=>1,
+						"ruta"=>"teso-buscasanciones",
+					],
+					[
+						"nombre"=>"Parametros Tesoreria",
+						"comando"=>"TAO",
+						"orden"=>2,
+						"estado"=>1,
+						"ruta"=>"teso-parametrosteso",
+					],
+					[
+						"nombre"=>"Medios de Pago",
+						"comando"=>"TAQ",
+						"orden"=>3,
+						"estado"=>1,
+						"ruta"=>"teso-mediosdepagonew",
+					],
+					[
+						"nombre"=>"Cuentas Bancarias",
+						"comando"=>"TAF",
+						"orden"=>4,
+						"estado"=>1,
+						"ruta"=>"teso-cuentas-bancarias-buscar",
+					],
+					[
+						"nombre"=>"Tercero Contribuyente",
+						"comando"=>"TAE",
+						"orden"=>3,
+						"estado"=>1,
+						"ruta"=>"teso-buscaterceros",
+					],
+				]
+			], */
 		]
 	];
 
