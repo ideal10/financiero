@@ -112,7 +112,7 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
 				$sumac = 0;
 				/* $sqlr="SELECT DISTINCT comprobante_det.id_comp, comprobante_cab.tipo_comp, comprobante_cab.numerotipo, comprobante_cab.fecha, comprobante_det.cuenta, sum(comprobante_det.valdebito), sum(comprobante_det.valcredito) FROM comprobante_cab, comprobante_det WHERE comprobante_cab.fecha BETWEEN '$fechaf1' AND '$fechaf2' AND comprobante_det.tipo_comp=comprobante_cab.tipo_comp AND comprobante_det.numerotipo=comprobante_cab.numerotipo AND length(comprobante_det.cuenta) != 9 AND comprobante_cab.estado='1' and comprobante_det.tipo_comp!='101' GROUP BY comprobante_det.id_comp,comprobante_cab.tipo_comp, comprobante_cab.numerotipo ORDER BY comprobante_cab.tipo_comp, comprobante_cab.numerotipo"; */
 
-				$sqlr = "SELECT DISTINCT TB1.id_comp, TB3.tipo_comp, TB3.numerotipo, TB3.fecha, TB1.cuenta FROM comprobante_cab AS TB3, comprobante_det AS TB1 WHERE TB3.tipo_comp = TB1.tipo_comp AND TB3.numerotipo = TB1.numerotipo AND (TB1.debito<0 OR TB1.credito<0) AND TB3.fecha BETWEEN '$fechaf1' AND '$fechaf2' AND TB3.estado='1' GROUP BY TB1.cuenta, TB3.tipo_comp, TB3.numerotipo, TB3.fecha";
+				$sqlr = "SELECT DISTINCT TB1.id_comp, TB3.tipo_comp, TB3.numerotipo, TB3.fecha, TB1.cuenta FROM comprobante_cab AS TB3, comprobante_det AS TB1 WHERE TB3.tipo_comp = TB1.tipo_comp AND TB3.numerotipo = TB1.numerotipo AND (TB1.valdebito<0 OR TB1.valcredito<0) AND TB3.fecha BETWEEN '$fechaf1' AND '$fechaf2' AND TB3.estado='1' GROUP BY TB1.cuenta, TB3.tipo_comp, TB3.numerotipo, TB3.fecha";
 				$fechaf = $_POST['fecha'];
 				$fechaf2 = $_POST['fecha2'];
 				echo "<table class='inicio' >
