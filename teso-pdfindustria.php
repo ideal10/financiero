@@ -227,16 +227,17 @@ $fecdi = explode('-', $_POST['fecha']);
 $codini = $row[1];
 $cod01 = $row[0];//codigo GS1 Asignado
 $cod02 = "02"; //codigo tipo recaudo
-$cod03 = str_pad($_POST['idcomp'], 4, "0", STR_PAD_LEFT);//Numero Liquidacion
+$cod03 = str_pad($_POST['idcomp'], 7, "0", STR_PAD_LEFT);//Numero Liquidacion
 //$cod04="$fecdi[0]$fecdi[1]".substr($fecdi[2],-2);//fecha de Liquidacion
 $cod04 = "";
 $cod05 = str_pad("11100501", 9, "0", STR_PAD_LEFT);//codigo cuenta bancaria
 $cod06 = str_pad(($_POST['saldopagar'] + $vcobrorecibo), 10, "0", STR_PAD_LEFT);//total a pagar
 $cod07 = "$fecdi[0]$fecdi[1]$fecdi[2]";//fecha limite
-$cod04 = $fecdi[0];
+//$cod04 = $fecdi[0];
+$cod04 = '2';
 //$codtotn = "($codini)$cod01(8020)$cod02$cod03$cod04$cod05(3900)$cod06(96)$cod07";
-$codtotn = "($codini)$cod01(8020)2$cod04$cod03(3900)$cod06(96)$cod07";
-$codtot = chr(241) . $codini . $cod01 . "8020" . "2$cod04$cod03" . chr(241) . "3900" . $cod06 . chr(241) . "96" . $cod07;
+$codtotn = "($codini)$cod01(8020)$cod04$cod03(3900)$cod06(96)$cod07";
+$codtot = chr(241) . $codini . $cod01 . "8020" . "$cod04$cod03" . chr(241) . "3900" . $cod06 . chr(241) . "96" . $cod07;
 
 $pdf->SetY(132);
 $pdf->SetX(135);

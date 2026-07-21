@@ -65,7 +65,7 @@
 			$this->ln(12);
 			//**********************************************************
             if($_POST["estado"]=="N"){
-                $img_file = "assets/img/reversado.png";
+                $img_file = "assets/img/anulado.png";
                 $this->SetAlpha(0.35);
                 $this->Image($img_file, 0, 20, 250, 280, '', '', '', false, 300, '', false, false, 300);
                 $this->SetAlpha(1);

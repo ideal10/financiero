@@ -535,15 +535,13 @@
                         $pdf->ln();
 
                         $getY = $pdf->getY();
-                        if ($getY > 190) {
+                        if ($getY > 240) {
                             $pdf->AddPage();
                         }
                     }
 
                     $pdf->MultiCell(165,5,"VALOR TOTAL:","LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->MultiCell(25,5,"$".number_format($valorTotal, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
-
-                    $pdf->ln();
 
                     $pdf->ln();
                     $pdf->SetFont('helvetica','B',8);
@@ -666,7 +664,7 @@
             $nombreFirma = strtoupper($strUsuario);
 
             if ($this->last_page_flag) {
-                $this->setY(240);
+                $this->setY(246);
                 $this->setX(30);
                 $this->SetFont('helvetica','B',6);
                 $this->SetFillColor(153,221,255);

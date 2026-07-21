@@ -77,7 +77,7 @@
                 "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/administracion/sistema/usuarios/perfil"],
                 "atras" => ["mostrar"=>true,"url"=>URL."/principal/inicio"],
             ];
-            $data['menu'] = false;
+            $data['menu'] = true;
             $data['titulo_pagina'] = "Mi perfil";
             $data['tipo_pagina'] = 2;
             $data['vue'] = 1;

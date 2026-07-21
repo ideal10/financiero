@@ -35,6 +35,30 @@
             return $request;
         }
 
+        public static function setComprobanteCab($data){
+            $intConsecutivo = $data["consecutivo"];
+            $strFecha = $data["fecha"];
+            $strConcepto = $data["concepto"];
+            $intTotal = $data["total"];
+            $intIdComp = $data["comprobante"];
+            $estado = 1;
+            $reflejar=isset($data["reflejar"]) ? $data["reflejar"] : false;
+            $con = isset($data["con"]) ? $data["con"] : new Mysql();
+
+            if($reflejar){
+                $con->delete("DELETE FROM comprobante_cab WHERE numerotipo = $intConsecutivo AND tipo_comp = $intIdComp");
+                $con->delete("DELETE FROM comprobante_det WHERE numerotipo = $intConsecutivo AND tipo_comp = $intIdComp");
+            }
+
+            $sql = "INSERT INTO comprobante_cab(numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado)
+            VALUES(?,?,?,?,?,?,?,?,?)";
+
+            $arrData = [$intConsecutivo,$intIdComp,$strFecha,$strConcepto,0,$intTotal,$intTotal,0,$estado];
+            $request = $con->insert($sql,$arrData);
+
+            return $request;
+        }
+
         public static function setComprobanteDet($data){
             $con = new Mysql();
             $arrConcepto = $data['conceptos'];
@@ -50,7 +74,7 @@
             $strTipo = $data['tipo'];
             $intEstado = 1;
             $orden = $data['orden'] != "" ? $data['orden'] : "";
-            $empleado = $data['empleado'];
+            $empleado = $data['empleado'] !="" ? $data["empleado"] : "";
 
             $arrConcepto = empty($arrConcepto) ? getConceptoDet($intIdConcepto,$intModulo,$strTipo,$strCentroCosto) : $arrConcepto;
             $request = 0;
@@ -95,6 +119,13 @@
                 $request = $con->insert($sql,$arrValuesDet);
             }
             return $request;
+        }
+
+        public static function getCuentaCaja(){
+            $sql="SELECT cuentacaja FROM tesoparametros";
+            $request=$this->select($sql);
+            $cuenta=$request['cuentacaja'];
+            return $cuenta;
         }
     }
 ?>

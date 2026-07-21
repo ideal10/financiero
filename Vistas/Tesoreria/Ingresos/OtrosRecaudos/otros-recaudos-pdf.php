@@ -115,8 +115,9 @@ if(!empty($arrCab)){
     $sqlBarras = "SELECT codigo, codini FROM codigosbarras WHERE estado='S' AND tipo='04'";
     $rowBarras = $con->select($sqlBarras);
     $fecdi = explode('-', $arrCab['fecha']);
-    $cod02 = date("Y"); //codigo tipo recaudo
-    $cod03 = str_pad($consecutivo, 4, "0", STR_PAD_LEFT);//Numero Liquidacion
+    //$cod02 = date("Y"); //codigo tipo recaudo
+    $cod02 = "3";//codigo tipo recaudo
+    $cod03 = str_pad($consecutivo, 7, "0", STR_PAD_LEFT);//Numero Liquidacion
     $cod04 = "";
     $cod05 = "";//codigo cuenta bancaria
     $cod06 = str_pad($arrCab['valortotal'], 10, "0", STR_PAD_LEFT);//total a pagar
@@ -128,8 +129,8 @@ if(!empty($arrCab)){
         $codtotn = "($codini)$cod01(8020)3$cod02$cod03$cod04$cod05(3900)$cod06(96)$cod07";
         $codtot = chr(241) . $codini . $cod01 . "8020" . "3$cod02$cod03$cod04$cod05" . chr(241) . "3900" . $cod06 . chr(241) . "96" . $cod07;
     } else {
-        $codtotn = "(8020)3$cod02$cod03$cod04$cod05(3900)$cod06(96)$cod07";
-        $codtot = chr(241) . "8020" . "3$cod02$cod03$cod04$cod05" . chr(241) . "3900" . $cod06 . chr(241) . "96" . $cod07;
+        $codtotn = "(8020)$cod02$cod03$cod04$cod05(3900)$cod06(96)$cod07";
+        $codtot = chr(241) . "8020" . "$cod02$cod03$cod04$cod05" . chr(241) . "3900" . $cod06 . chr(241) . "96" . $cod07;
     }
     
     

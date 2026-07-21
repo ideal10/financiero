@@ -212,8 +212,8 @@
                 }
 
                 $arrNovedades = array_values(array_filter($arrNovedades,function($e){
-                    return $e['total'] > 0 || (isset($e['novedad']) && is_numeric($e['salario']))
-                    || $this->validarPagosActivados($e);
+                    return $e['total'] > 0 || ((isset($e['novedad']) && is_numeric($e['salario']))
+                    || $this->validarPagosActivados($e));
                 }));
                 
                 sort($arrNovedades);

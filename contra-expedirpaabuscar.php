@@ -116,7 +116,7 @@ if (!checkPermisoLegacy("r", "contra-expedirpaa.php")) {
 
 		function eliminar(consec) {
 			Swal.fire({
-				title: "¿Estás segur@ de eliminar?",
+				title: "¿Estás segur@ de anular?",
 				text: "",
 				icon: 'warning',
 				showCancelButton: true,
@@ -231,18 +231,12 @@ if (!checkPermisoLegacy("r", "contra-expedirpaa.php")) {
 						<option value="" <?php if ($_POST['estado'] == '') {
 												echo "SELECTED";
 											}; ?>>Seleccione</option>
-						<option value="A" <?php if ($_POST['estado'] == 'A') {
-												echo "SELECTED";
-											}; ?>>Pendientes</option>
 						<option value="CE" <?php if ($_POST['estado'] == 'CE') {
 												echo "SELECTED";
 											}; ?>>Certificados</option>
-						<option value="CO" <?php if ($_POST['estado'] == 'CO') {
+						<option value="N" <?php if ($_POST['estado'] == 'N') {
 												echo "SELECTED";
-											}; ?>>Por Corregir</option>
-						<option value="CC" <?php if ($_POST['estado'] == 'CC') {
-												echo "SELECTED";
-											}; ?>>Corregidos</option>
+											}; ?>>Anulado</option>
 					</select></td>
 				<td style="width:7%" class="saludo1">Descripcion:</td>
 				<td><input type="text" name="descripcion" id="descripcion" value="<?php echo $_POST['descripcion']; ?>" style="width:87%"><input type="button" name="busca" value="  Buscar " onclick="buscar()" style="float: right;"></td>
@@ -283,7 +277,7 @@ if (!checkPermisoLegacy("r", "contra-expedirpaa.php")) {
 				$crit3 = " AND estado LIKE '%$_POST[estado]%' ";
 			}
 			//sacar el consecutivo 
-			$sqlr = "SELECT * FROM contrasolicitudpaa WHERE codigo>0 AND estado<>'S' " . $crit1 . $crit2 . $crit3 . " ORDER BY CAST(codigo AS UNSIGNED) DESC";
+			$sqlr = "SELECT * FROM contrasolicitudpaa WHERE codigo>0  " . $crit1 . $crit2 . $crit3 . " ORDER BY CAST(codigo AS UNSIGNED) DESC";
 			$resp = mysqli_query($linkbd, $sqlr);
 			$ntr = mysqli_num_rows($resp);
 			$_POST['numtop'] = $ntr;
@@ -302,21 +296,11 @@ if (!checkPermisoLegacy("r", "contra-expedirpaa.php")) {
 						<td class='titulos2' style=\"width:28%\" rowspan='2'>Descripcion Solicitud</td>
 						<td class='titulos2' style=\"width:12%\" rowspan='2'>Codigos Aprobados</td>
 						<td class='titulos2' style=\"width:8%\" rowspan='2'>Vigencia</td>
-						<td class='titulos2' style=\"width:10%\" align=\"middle\" colspan='5' >Estado</td>
+						<td class='titulos2' style=\"width:8%\" rowspan='2'>Estado</td>
 						<td class='titulos2' width='3%' align=\"middle\"  rowspan='2'>Editar</td>
-						<td class='titulos2' width='3%' align=\"middle\"  rowspan='2'>Eliminar</td>
+						<td class='titulos2' width='3%' align=\"middle\"  rowspan='2'>Anular</td>
 					</tr>
 					<tr>
-						
-
-						
-						<td class='titulos2' align='middle' style=\"width:2%\">ACTIVO</td>
-						<td class='titulos2' align='middle' style=\"width:2%\">PENDIENTE</td>
-						<td class='titulos2' align='middle' style=\"width:2%\">POR CORREGIR</td>
-						<td class='titulos2' align='middle' style=\"width:2%\">CORREGIDO</td>
-						<td class='titulos2' align='middle' style=\"width:2%\">CERTIFICADO</td>
-						
-					
 					</tr>";
 			$iter = 'saludo1a';
 			$iter2 = 'saludo2';
@@ -324,56 +308,14 @@ if (!checkPermisoLegacy("r", "contra-expedirpaa.php")) {
 			while ($row = mysqli_fetch_row($resp)) {
 				$imagen = "b_edit.png";
 				$estilo = "";
-				$url = "";
-				$click = "";
+				$url = "href='contra-editarexpedirpaaa.php?id=" . $row[0] . "'";
+				$click = "onDblClick='entra($row[0])' ";
 				$sql = "SELECT activo FROM contrasoladquisiciones WHERE codsolicitud='$row[1]'  ";
 				$res = mysqli_query($linkbd, $sql);
 				$fila = mysqli_fetch_row($res);
-				if ($fila[0] == '1') {
-					$imagen = "candado.png";
-					$estilo = "style='width: 20px;height: 20px'";
-					$url = "";
-					$click = "onDblClick='entra($row[0])'";
-				} else {
-					$imagen = "b_edit.png";
-					$estilo = "";
-					$url = "href='contra-editarexpedirpaaa.php?id=" . $row[0] . "'";
-					$click = "onDblClick='entra($row[0])' ";
-				}
-				if ($row[3] == 'S') {
-					$ruta1 = $cmverde;
-					$ruta2 = $cmrojo;
-					$ruta3 = $cmrojo;
-					$ruta4 = $cmrojo;
-					$ruta5 = $cmrojo;
-				} else if ($row[3] == 'CE') {
-					$ruta1 = $cmrojo;
-					$ruta2 = $cmrojo;
-					$ruta3 = $cmrojo;
-					$ruta4 = $cmrojo;
-					$ruta5 = $cmverde;
-				} else if ($row[3] == 'CO') {
-					$ruta1 = $cmrojo;
-					$ruta2 = $cmrojo;
-					$ruta3 = $cmverde;
-					$ruta4 = $cmrojo;
-					$ruta5 = $cmrojo;
-				} else if ($row[3] == 'CC') {
-					$ruta1 = $cmrojo;
-					$ruta2 = $cmrojo;
-					$ruta3 = $cmrojo;
-					$ruta4 = $cmverde;
-					$ruta5 = $cmrojo;
-				} else if ($row[3] == 'A') {
-					$ruta1 = $cmrojo;
-					$ruta2 = $cmverde;
-					$ruta3 = $cmrojo;
-					$ruta4 = $cmrojo;
-					$ruta5 = $cmrojo;
-				}
-				if ($row[1] == 0) {
-					$row[1] = "N/A";
-				}
+				
+				$estado = $row[3] == 'CE' ? "Activo" : "Anulado";
+
 				echo "
 					<tr class='$iter' $click >
 						
@@ -382,11 +324,7 @@ if (!checkPermisoLegacy("r", "contra-expedirpaa.php")) {
 						<td>" . strtoupper($row[6]) . "</td>
 						<td>" . $row[7] . "</td>
 						<td>" . $row[5] . "</td>
-						<td align=\"middle\" style='font-weight: bold;text-align:center;text-rendering: optimizeLegibility;' ><img src='$ruta1' width='16' height='16'></td>
-						<td align=\"middle\" style='font-weight: bold;text-align:center;text-rendering: optimizeLegibility;' ><img src='$ruta2' width='16' height='16'></td>
-						<td align=\"middle\" style='font-weight: bold;text-align:center;text-rendering: optimizeLegibility;' ><img src='$ruta3' width='16' height='16'></td>
-						<td align=\"middle\" style='font-weight: bold;text-align:center;text-rendering: optimizeLegibility;' ><img src='$ruta4' width='16' height='16'></td>
-						<td align=\"middle\" style='font-weight: bold;text-align:center;text-rendering: optimizeLegibility;' ><img src='$ruta5' width='16' height='16'></td>
+						<td>" . $estado . "</td>
 						<td align=\"middle\"><a $url><img src='imagenes/$imagen' $estilo></a></td>
 						<td align=\"middle\"><a onclick='eliminar($row[0])'><img src='imagenes/eliminar.png' style='width: 20px;height: 20px'></a></td>
 					</tr>";
@@ -413,11 +351,11 @@ if (!checkPermisoLegacy("r", "contra-expedirpaa.php")) {
 
 		<?php
 		if ($_POST['deleted'] == "2") {
-			$sql_delete = "DELETE FROM contrasolicitudpaa WHERE codigo = '$_POST[consec]'";
+			$sql_delete = "UPDATE contrasolicitudpaa SET estado = 'N' WHERE codigo = '$_POST[consec]'";
 			mysqli_query($linkbd, $sql_delete);
 			echo "
 			<script>
-				despliegamodalm('visible','1','Solicitud eliminada');
+				despliegamodalm('visible','1','Solicitud anulada');
 			</script>";
 		}
 		?>

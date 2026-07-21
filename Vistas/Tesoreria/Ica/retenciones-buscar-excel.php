@@ -120,7 +120,20 @@
         $objPHPExcel->getActiveSheet()->getStyle("A$row:G$row")->applyFromArray($borders);
         $row++;
     }
-
+    $lastRow = $row - 1;
+    if ($lastRow >= 4) {
+        $objPHPExcel->getActiveSheet()
+            ->getStyle("F4:F$lastRow")
+            ->applyFromArray([
+                'numberformat' => [
+                    'code' => '$#,##0.00'
+                ],
+                'alignment' => [
+                    'horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_RIGHT,
+                    'indent' => 1 // Agrega un pequeño margen a la derecha
+                ]
+            ]);
+    }
     $objPHPExcel->getActiveSheet()->getColumnDimension('A')->setAutoSize(true);
     $objPHPExcel->getActiveSheet()->getColumnDimension('B')->setAutoSize(true);
     $objPHPExcel->getActiveSheet()->getColumnDimension('C')->setAutoSize(true);
