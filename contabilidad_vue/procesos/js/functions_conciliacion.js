@@ -570,6 +570,7 @@ var app = new Vue({
 			}
 		},
 		saveExtracto: async function (){
+			this.isLoading = true;
 			let formData = new FormData();
 			formData.append("action","saveExtracto");
 			formData.append("fecha_inicial", this.txtFechaInicial);
@@ -583,6 +584,7 @@ var app = new Vue({
 			const objData = await response.json();
 			if(objData.status){
 				Swal.fire("Guardado",objData.msg,"success");
+				app.isLoading = false;
 				await this.getExtracto(); 
 			}else{
 				Swal.fire("Error",objData.msg,"error");
