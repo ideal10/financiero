@@ -10,7 +10,7 @@ require_ams_service_token();
 
 $input = json_decode(file_get_contents('php://input'), true) ?? [];
 
-foreach (['table', 'function_table', 'function_id_column', 'accion', 'consecutivo', 'nombre_funcion', 'username', 'ip'] as $field) {
+foreach (['accion', 'payroll_sheet_id', 'username', 'ip'] as $field) {
     if (! array_key_exists($field, $input)) {
         http_response_code(422);
         echo json_encode(['error' => "Missing field: {$field}"]);
@@ -18,16 +18,15 @@ foreach (['table', 'function_table', 'function_id_column', 'accion', 'consecutiv
     }
 }
 
+const NOMBRE_FUNCION = 'Payroll sheet upload';
+
 $linkbd = conectar_v7();
 $linkbd->set_charset('utf8');
 
-$table = $input['table'];
-$functionTable = $input['function_table'];
-$functionIdColumn = $input['function_id_column'];
 $accion = ucwords(strtolower($input['accion']));
-$nombreFuncion = ucwords(strtolower($input['nombre_funcion']));
+$nombreFuncion = NOMBRE_FUNCION;
 
-$stmt = $linkbd->prepare("SELECT id FROM `{$functionTable}` WHERE nombre = ? LIMIT 1");
+$stmt = $linkbd->prepare('SELECT id FROM hum_funciones WHERE nombre = ? LIMIT 1');
 $stmt->bind_param('s', $nombreFuncion);
 $stmt->execute();
 $row = $stmt->get_result()->fetch_assoc();
@@ -35,10 +34,10 @@ $row = $stmt->get_result()->fetch_assoc();
 if ($row) {
     $intFuncion = (int) $row['id'];
 } else {
-    $result = $linkbd->query("SELECT MAX(id) AS max_id FROM `{$functionTable}`");
+    $result = $linkbd->query('SELECT MAX(id) AS max_id FROM hum_funciones');
     $intFuncion = ((int) ($result->fetch_assoc()['max_id'] ?? 0)) + 1;
 
-    $stmt = $linkbd->prepare("INSERT INTO `{$functionTable}` (id, nombre) VALUES (?, ?)");
+    $stmt = $linkbd->prepare('INSERT INTO hum_funciones (id, nombre) VALUES (?, ?)');
     $stmt->bind_param('is', $intFuncion, $nombreFuncion);
     $stmt->execute();
 }
@@ -48,22 +47,27 @@ $stmt->bind_param('s', $input['username']);
 $stmt->execute();
 $usuario = $stmt->get_result()->fetch_assoc();
 
-$result = $linkbd->query("SELECT MAX(id) AS max_id FROM `{$table}`");
+$result = $linkbd->query('SELECT MAX(id) AS max_id FROM hum_auditoria');
 $maxId = ((int) ($result->fetch_assoc()['max_id'] ?? 0)) + 1;
 
 $fechaHora = (new DateTime('now'))->format('Y-m-d H:i:s.v');
+$cedula = $usuario['cc_usu'] ?? null;
+$usuarioNombre = $usuario['usu_usu'] ?? null;
 
-$stmt = $linkbd->prepare("INSERT INTO `{$table}` (id, `{$functionIdColumn}`, accion, cedula, usuario, ip, fecha_hora, consecutivo) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
+$stmt = $linkbd->prepare(
+    'INSERT INTO hum_auditoria (id, hum_funciones_id, accion, cedula, usuario, ip, fecha_hora, consecutivo)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+);
 $stmt->bind_param(
     'iissssss',
     $maxId,
     $intFuncion,
     $accion,
-    $usuario['cc_usu'] ?? null,
-    $usuario['usu_usu'] ?? null,
+    $cedula,
+    $usuarioNombre,
     $input['ip'],
     $fechaHora,
-    $input['consecutivo'],
+    $input['payroll_sheet_id'],
 );
 $stmt->execute();
 
