@@ -49,6 +49,7 @@
 					foreach ($arrComprobantes as &$e) {
 						$e['is_status'] = 0;
 						$e['is_checked'] = 0;
+						$e['is_checkedAux'] = 0;
 						$e['is_show'] = 0;
 						$e['periodo_final']="";
 						$e['periodo_inicial']="";
@@ -60,6 +61,7 @@
 						if($flagActual){
 							$e['is_status'] = 1;
 							$e['is_checked'] = 1;
+							$e['is_checkedAux'] = 1;
 							$data = [];
 							foreach ($arrConciliado['periodo_actual'] as &$d) {
 								if($d['id_comp'] == $e['id_comp_det']){$data=$d;break;}

@@ -37,6 +37,8 @@ var app = new Vue({
 			pdfExtracto: '',
 			arrExtractos: [],
 			rutaExtracto:"",
+			isCheckAll1: false,
+			isCheckAll2: true,
 		}
 	},
 	mounted() {
@@ -118,6 +120,7 @@ var app = new Vue({
 							});
 							app.arrData = arrData;
 							Swal.fire("Guardado", objData.msg, "success");
+							await app.getData();
 						} else {
 							Swal.fire("Error", objData.msg, "error");
 						}
@@ -279,14 +282,45 @@ var app = new Vue({
 			this.isCheckAll = flag;
 			this.changeDiferencia();
 		},
-		changeAll: function () {
+		changeAll: function (tab) {
+			
 			this.txtCreditoNoConciliado = 0;
 			this.txtCreditoConciliado = 0;
 			this.txtDebitoNoConciliado = 0;
 			this.txtDebitoConciliado = 0;
 			this.txtDiferencia = 0;
+
+			let checkAllValue = false;
+			if (tab === 1) {
+				checkAllValue = this.isCheckAll1;
+			} else if (tab === 2) {
+				checkAllValue = this.isCheckAll2;
+			}
+
 			this.arrData.forEach(e => {
-				e.is_checked = this.isCheckAll;
+				if ((tab === 1 && e.is_checkedAux === 0) || (tab === 2 && e.is_checkedAux === 1)) {
+					e.is_checked = checkAllValue;
+					e.debito = parseFloat(e.debito);
+					e.credito = parseFloat(e.credito);
+					
+					if (e.is_checked) {
+						this.txtCreditoConciliado += e.credito;
+						this.txtDebitoConciliado += e.debito;
+					} else {
+						this.txtCreditoNoConciliado += e.credito;
+						this.txtDebitoNoConciliado += e.debito;
+					}
+				} else {
+
+					if (e.is_checked) {
+						this.txtCreditoConciliado += e.credito;
+						this.txtDebitoConciliado += e.debito;
+					} else {
+						this.txtCreditoNoConciliado += e.credito;
+						this.txtDebitoNoConciliado += e.debito;
+					}
+				}
+				/* e.is_checked = this.isCheckAll;
 				e.debito = parseFloat(e.debito);
 				e.credito = parseFloat(e.credito);
 				if (e.is_checked) {
@@ -295,7 +329,7 @@ var app = new Vue({
 				} else {
 					this.txtCreditoNoConciliado += e.credito;
 					this.txtDebitoNoConciliado += e.debito;
-				}
+				} */
 			});
 			this.txtSaldoExtractoCalculo = this.txtSaldoFinal + this.txtCreditoNoConciliado - this.txtDebitoNoConciliado;
 			this.changeDiferencia();
@@ -553,7 +587,17 @@ var app = new Vue({
 			}else{
 				Swal.fire("Error",objData.msg,"error");
 			}
-		}
+		},
+		showTab:function(tab){
+            let tabs = this.$refs.rTabs.children;
+            let tabsContent = this.$refs.rTabsContent.children;
+            for (let i = 0; i < tabs.length; i++) {
+                tabs[i].classList.remove("active");
+                tabsContent[i].classList.remove("active")
+            }
+            tabs[tab-1].classList.add("active");
+            tabsContent[tab-1].classList.add("active")
+        },
 	},
 	computed: {
 		fechaInicialFormateada() {
