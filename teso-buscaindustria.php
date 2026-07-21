@@ -173,30 +173,59 @@ date_default_timezone_set("America/Bogota");
 		<?php
 		$oculto = $_POST['oculto'];
 		if ($_POST['oculto'] == 2) {
-			$sqlr = "select * from tesoindustria where id_industria=$_POST[var1]";
+			$sqlr = "SELECT * FROM tesoindustria WHERE id_industria = {$_POST['var1']}";
 			$resp = mysqli_query($linkbd, $sqlr);
 			$row = mysqli_fetch_row($resp);
 			//********Comprobante contable en 000000000000
-			$sqlr = "update comprobante_cab set total_debito=0,total_credito=0,estado='0' where tipo_comp='3' and numerotipo=$_POST[var1]";
+			$sqlr = "UPDATE comprobante_cab SET total_debito = 0, total_credito = 0, estado = '0' WHERE tipo_comp = '3' AND numerotipo = {$_POST['var1']}";
 			mysqli_query($linkbd, $sqlr);
-			$sqlr = "update comprobante_det set valdebito=0,valcredito=0 where id_comp='3 $row[0]'";
+			$sqlr = "UPDATE comprobante_det SET valdebito = 0, valcredito = 0 WHERE id_comp='3 {$row[0]}'";
 			mysqli_query($linkbd, $sqlr);
 			//********PREDIAL O RECAUDO SE ACTIVA COLOCAR 'S'	
-			$sqlr = "update tesoindustria set estado='N' where id_industria=$row[0]";
+			$sqlr = "UPDATE tesoindustria SET estado = 'N' WHERE id_industria = {$row[0]}";
 			mysqli_query($linkbd, $sqlr);
 		}
 		$crit2 = "";
 		if ($_POST['nombre'] != "") {
-			$crit2 = "AND id_industria LIKE '$_POST[nombre]'";
+			$crit2 = "AND cab.id_industria LIKE '{$_POST['nombre']}'";
 		}
 
 		$fechaInicio = date('Y-01-01');
 		$fechaActual = date('Y-m-d');
 
-		$sqlr = "SELECT * FROM tesoindustria WHERE tesoindustria.id_industria>-1 " . $crit2 . " AND fecha BETWEEN '$fechaInicio' AND '$fechaActual' ORDER BY tesoindustria.id_industria DESC $cond2";
+		$sqlr = "SELECT 
+		cab.id_industria AS id_cab, 
+		cab.fecha, 
+		cab.vigencia, 
+		cab.ageliquidado, 
+		cab.tercero, 
+		cab.valortotal, 
+		cab.estado, 
+		det.industria, 
+		det.avisos, 
+		det.bomberil, 
+		det.retenciones, 
+		det.sanciones, 
+		det.formulario_id37 AS intereses,
+		det.formulario_id37a AS interes_ica, 
+		det.formulario_id37b AS interes_avisos, 
+		det.formulario_id37c AS interes_bomberil, 
+		det.antivigant AS anticipo_vigencia_anterior, 
+		det.antivigact AS anticipo_vigencia_actual, 
+		det.formulario_id32 AS saldo_afavor_periodo_anterior,
+		det.formulario_id36a AS descuento_ica,
+		det.formulario_id36b AS descuento_avisos,
+		det.formulario_id36c AS descuento_bomberil,
+		det.formulario_id39 AS pago_voluntario,
+		det.formulario_id32 As autoretencion
+		FROM tesoindustria cab 
+		INNER JOIN tesoindustria_det det 
+		ON cab.id_industria = det.id_industria 
+		WHERE cab.id_industria >-1 {$crit2} AND cab.fecha BETWEEN '{$fechaInicio}' AND '{$fechaActual}' 
+		ORDER BY cab.id_industria DESC {$cond2}";
 		if (isset($_POST['fecha']) && isset($_POST['fecha2'])) {
 			if (!empty($_POST['fecha']) && !empty($_POST['fecha2'])) {
-				$sqlr = "SELECT * FROM tesoindustria WHERE tesoindustria.id_industria>-1 " . $crit2 . " AND fecha BETWEEN '$f1' AND '$f2' ORDER BY tesoindustria.id_industria DESC $cond2";
+				$sqlr = "SELECT cab.id_industria AS id_cab, cab.fecha, cab.vigencia, cab.ageliquidado, cab.tercero, cab.valortotal, cab.estado, det.industria, det.avisos, det.bomberil, det.retenciones, det.sanciones, det.formulario_id37 AS intereses, det.formulario_id37a AS interes_ica, det.formulario_id37b AS interes_avisos, det.formulario_id37c AS interes_bomberil, det.antivigant AS anticipo_vigencia_anterior, det.antivigact AS anticipo_vigencia_actual, det.formulario_id32 AS saldo_afavor_periodo_anterior, det.formulario_id36a AS descuento_ica, det.formulario_id36b AS descuento_avisos, det.formulario_id36c AS descuento_bomberil, det.formulario_id39 AS pago_voluntario, det.formulario_id32 As autoretencion FROM tesoindustria cab INNER JOIN tesoindustria_det det ON cab.id_industria = det.id_industria WHERE cab.id_industria>-1 {$crit2} AND fecha BETWEEN '{$f1}' AND '{$f2}' ORDER BY cab.id_industria DESC {$cond2}";
 			}
 		}
 		$resp = mysqli_query($linkbd, $sqlr);
@@ -204,37 +233,37 @@ date_default_timezone_set("America/Bogota");
 
 		$con = 1;
 		echo "
-					<table class='tablamv3'  id='divdet'>
-						<thead>
-							<tr>
-								<th colspan='8' id='RecEnc'>Recaudos Encontrados: $ntr</th>
-							</tr>
-							<tr class='titulos2'>
-								<th style='width:5%' class='titulos2'>Codigo</th>
-								<th style='width:5%'>Periodo</th>
-								<th style='width:8%'>Fecha</th>
-								<th style='width:10%'>Valor </th>
-								<th >Contribuyente</th>
-								<th style='width:5%'><center>Estado</th>
-								<th style='width:5%'><center>Recibo</th>
-								<th style='width:5%'><center>Anular</th>
-								<th style='width:5%'><center>Ver</th>
-							</tr>
-						</thead>
-						<tbody style='height:56vh;'>";
+		<table class='tablamv3'  id='divdet'>
+			<thead>
+				<tr>
+					<th colspan='8' id='RecEnc'>Recaudos Encontrados: $ntr</th>
+				</tr>
+				<tr class='titulos2'>
+					<th style='width:5%' class='titulos2'>Codigo</th>
+					<th style='width:5%'>Periodo</th>
+					<th style='width:8%'>Fecha</th>
+					<th style='width:10%'>Valor </th>
+					<th >Contribuyente</th>
+					<th style='width:5%'><center>Estado</th>
+					<th style='width:5%'><center>Recibo</th>
+					<th style='width:5%'><center>Anular</th>
+					<th style='width:5%'><center>Ver</th>
+				</tr>
+			</thead>
+			<tbody style='height:56vh;'>";
 		$iter = 'saludo1a';
 		$iter2 = 'saludo2';
 		$filas = 1;
 
-		while ($row = mysqli_fetch_row($resp)) {
+		while ($row = mysqli_fetch_array($resp)) {
 
 			$ntr2 = $ntr;
 
 			echo "<script>document.getElementById('RecEnc').innerHTML = 'Recaudos Encontrados: $ntr2'</script>";
-			$tr = buscatercero($row[5]);
+			$tr = buscatercero($row['tercero']);
 
 			if ($gidcta != "") {
-				if ($gidcta == $row[0]) {
+				if ($gidcta == $row['id_cab']) {
 					$estilo = 'background-color:yellow';
 				} else {
 					$estilo = "";
@@ -243,80 +272,102 @@ date_default_timezone_set("America/Bogota");
 				$estilo = "";
 			}
 
-			$idcta = "'" . $row[0] . "'";
-			$numfil = "'" . $filas . "'";
-			$filtro1 = "'" . $_POST['nombre'] . "'";
-			$filtro2 = "'" . $_POST['fecha'] . "'";
-			$filtro3 = "'" . $_POST['fecha2'] . "'";
+			$idcta = "'{$row['id_cab']}'";
+			$numfil = "'{$filas}'";
+			$filtro1 = "'{$_POST['nombre']}'";
+			$filtro2 = "'{$_POST['fecha']}'";
+			$filtro3 = "'{$_POST['fecha2']}'";
+			$varestado = '';
 
 			echo "
-
-							<input type='hidden' name='CodigoE[]' value='" . $row[0] . "'/>
-							<input type='hidden' name='periodoLiquidE[]' value='" . $row[3] . "' />
-							<input type='hidden' name='fechaE[]' value='" . $row[1] . "' />
-							<input type='hidden' name='valorE[]' value='" . $row[6] . "' />
-							<input type='hidden' name='nomContribuyenteE[]' value='$tr' />							
-							<input type='hidden' name='contribuyenteE[]' value='" . $row[5] . "' />							
-							";
-
-			if ($row[7] == 'S') {
-				echo "
-								<input type='hidden' name='estadoE[]' value='ACTIVO'>";
-			}
-			if ($row[7] == 'N') {
-				echo "
-								<input type='hidden' name='estadoE[]' value='ANULADO'>";
-			}
-			if ($row[7] == 'P') {
-				echo "
-								<input type='hidden' name='estadoE[]' value='PAGO'>";
-			}
+				<input type='hidden' name='CodigoE[]' value='{$row['id_cab']}'/>
+				<input type='hidden' name='periodoLiquidE[]' value='{$row['ageliquidado']}' />
+				<input type='hidden' name='fechaE[]' value='{$row['fecha']}' />
+				<input type='hidden' name='valorE[]' value='{$row['valortotal']}' />
+				<input type='hidden' name='nomContribuyenteE[]' value='{$tr}'/>
+				<input type='hidden' name='contribuyenteE[]' value='{$row['tercero']}' />";
 
 			echo
 			"<tr class='$iter' onDblClick=\"verUltimaPos($idcta, $numfil, $filtro1, $filtro2, $filtro3)\" style='text-transform:uppercase; $estilo' >
-								<td style='width:5%'>$row[0]</td>
-								<td style='width:5%'>$row[3]</td>
-								<td style='width:8%'>$row[1]</td>
-								<td style='width:10%;text-align:right;'>$" . number_format($row[6], 2, ',', '.') . "</td>
-								<td>$row[5] - $tr</td>";
-			switch ($row[7]) {
+				<td style='width:5%'>{$row['id_cab']}</td>
+				<td style='width:5%'>{$row['ageliquidado']}</td>
+				<td style='width:8%'>{$row['fecha']}</td>
+				<td style='width:10%;text-align:right;'>$" . number_format($row['valortotal'], 2, ',', '.') . "</td>
+				<td>{$row['tercero']} - $tr</td>";
+
+			switch ($row['estado']) {
 				case 'S': {
+						$varestado ='ACTIVO';
 						echo "
-										<td style='width:5%'><center><img src='imagenes/confirm.png'></center></td>
-										<td style='width:5%'></td>
-										<td style='text-align:center;width:5%'><a href='#' onClick=eliminar($row[0])><img src='imagenes/anular.png'></a></td>";
+							<input type='hidden' name='estadoE[]' value='ACTIVO'>
+							<td style='width:5%'><center><img src='imagenes/confirm.png'></center></td>
+							<td style='width:5%'></td>
+							<td style='text-align:center;width:5%'><a href='#' onClick=eliminar({$row['id_cab']})><img src='imagenes/anular.png'></a></td>";
 					}
 					break;
 				case 'N': {
+						$varestado ='ANULADO';
 						echo "
-										<td style='width:5%'><center><img src='imagenes/cross.png'></center></td>
-										<td style='width:5%'></td>
-										<td style='width:5%'></td>";
+							<input type='hidden' name='estadoE[]' value='ANULADO'>
+							<td style='width:5%'><center><img src='imagenes/cross.png'></center></td>
+							<td style='width:5%'></td>
+							<td style='width:5%'></td>";
 					}
 					break;
 				case 'P': {
-						$sqlvl = "SELECT GROUP_CONCAT(id_recibos SEPARATOR ' - ') as ids_recibos FROM tesoreciboscaja WHERE id_recaudo = '$row[0]' AND tipo = '2' AND estado = 'S'";
+						$varestado ='PAGO';
+						$sqlvl = "SELECT GROUP_CONCAT(id_recibos SEPARATOR ' - ') as ids_recibos FROM tesoreciboscaja WHERE id_recaudo = '{$row['id_cab']}' AND tipo = '2' AND estado = 'S'";
 						$resvl = mysqli_query($linkbd, $sqlvl);
 						$rowvl = mysqli_fetch_row($resvl);
 						$ids_concatenados = $rowvl[0];
 						echo "
-										<td style='width:5%'><center><img src='imagenes/dinero3.png'></center></td>
-										<td style='width:5%'><center>$ids_concatenados</center></td>
-										<td style='width:5%'></td>";
+							<input type='hidden' name='estadoE[]' value='PAGO'>
+							<td style='width:5%'><center><img src='imagenes/dinero3.png'></center></td>
+							<td style='width:5%'><center>$ids_concatenados</center></td>
+							<td style='width:5%'></td>";
 					}
 			}
 			echo "
-								<td style='text-align:center;width:5%'>
-									<a onClick=\"verUltimaPos($idcta, $numfil, $filtro1, $filtro2, $filtro3)\" style='cursor:pointer;'>
-										<img src='imagenes/lupa02.png' style='width:18px' title='Ver'>
-									</a>
-								</td>
-							</tr>";
+				<td style='text-align:center;width:5%'>
+					<a onClick=\"verUltimaPos($idcta, $numfil, $filtro1, $filtro2, $filtro3)\" style='cursor:pointer;'>
+						<img src='imagenes/lupa02.png' style='width:18px' title='Ver'>
+					</a>
+				</td>
+			</tr>";
 			$con += 1;
 			$aux = $iter;
 			$iter = $iter2;
 			$iter2 = $aux;
 			$filas++;
+
+			$datos_liquidacion[] = [
+					'codigo' => $row['id_cab'],
+					'periodo' => $row['ageliquidado'],
+					'fecha' => $row['fecha'],
+					'valor' => $row['valortotal'],
+					'nombre' => $tr,
+					'contribuyente' => $row['tercero'],
+					'estado' => $varestado,
+					'industria' => $row['industria'],
+					'avisos' => $row['avisos'],
+					'bomberil' => $row['bomberil'],
+					'retenciones' => $row['retenciones'],
+					'sanciones' => $row['sanciones'],
+					'intereses' => $row['intereses'],
+					'interes_ica' => $row['interes_ica'],
+					'interes_avisos' => $row['interes_avisos'],
+					'interes_bomberil' => $row['interes_bomberil'],
+					'anticipo_vigencia_anterior' => $row['anticipo_vigencia_anterior'],
+					'anticipo_vigencia_actual' => $row['anticipo_vigencia_actual'],
+					'saldo_afavor_periodo_anterior' => $row['saldo_afavor_periodo_anterior'],
+					'descuento_ica' => $row['descuento_ica'],
+					'descuento_avisos' => $row['descuento_avisos'],
+					'descuento_bomberil' => $row['descuento_bomberil'],
+					'pago_voluntario' => $row['pago_voluntario'],
+					'autoretencion' => $row['autoretencion'],
+				];
+
+				$_SESSION['infoIndustria'] = $datos_liquidacion;
 		}
 
 		echo "</tbody>
