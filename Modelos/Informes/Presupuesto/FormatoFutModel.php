@@ -23,6 +23,9 @@
                 cab.idcdp as cdp,
                 cab.detalle as objeto,
                 cab.tercero,
+                cab.vigencia,
+                DATE_FORMAT(cab.fecha,'%d/%m/%Y') as fecha_formato,
+                cab.fecha,
                 CASE 
                     WHEN t.razonsocial IS NULL OR t.razonsocial = ''
                         THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
@@ -62,17 +65,11 @@
 
                 $request = $con->select_all($sql);
                 foreach($request as $req){
-                    $nombreRubro = "";
-                    $rubro = "";
-                    if($req["bpim"] !=""){
-
-                    }else{
-                        $rubro = "$req[cuenta]-$req[fuente]-$req[seccion_presupuestal]-$req[vigencia_gasto]-$req[medio_pago]";
-                        $nombreRubro = $this->selectNombreCuenta($req["cuenta"]);
-                    }
-
-                    $req["nombre_rubro"] = $nombreRubro;
-                    $req["rubro"] = $rubro;
+                    $arrRubro = HelperPresupuesto::orderRubro($req);
+                    $req["nombre_fuente"] = $this->selectFuenteF05($req["fuente"]);
+                    $req["valor"] = $this->selectRpSaldo($req,$con);
+                    $req["nombre_rubro"] = $arrRubro["nombre"];
+                    $req["rubro"] = $arrRubro["codigo"];
                     $info[] = $req;
                 }
             }
@@ -80,16 +77,27 @@
             return $info;
         }
 
-        private function selectRpReversado(){
-            $sqlrRev = "SELECT SUM(valor) 
+        private function selectRpSaldo($req,$con){
+            $sql = "SELECT SUM(valor) as valor
             FROM ccpetrp_detalle 
-            WHERE cuenta = '$row[cuenta]' 
-            AND indicador_producto = '$row[indicador_producto]' 
-            AND bpim = '$row[bpim]' AND fuente = '$row[fuente]' 
-            AND consvigencia = '$row[consvigencia]' 
-            AND vigencia = '$row[vigencia]' AND SUBSTRING(tipo_mov, 1, 1) LIKE '4%'";
-            $resRev = mysqli_query($linkmulti, $sqlrRev);
-            $rowRev = mysqli_fetch_assoc($resRev);
+            WHERE cuenta = '$req[cuenta]' 
+            AND indicador_producto = '$req[indicador_producto]' 
+            AND bpim = '$req[bpim]' 
+            AND fuente = '$req[fuente]' 
+            AND consvigencia = '$req[consvigencia]' 
+            AND vigencia = '$req[vigencia]' 
+            AND seccion_presupuestal = '$req[seccion_presupuestal]' 
+            AND meta = '$req[meta]'
+            AND tipo_mov LIKE '4%'";
+
+            $valor =$req["valor"] - $con->select($sql)["valor"];
+            return $valor;
+        }
+
+        private function selectFuenteF05($fuente){
+            $sql = "SELECT fuentef05 as fuente FROM ccpet_homologarfuentesf05 WHERE fuenteCuipo = '$fuente'";
+            $request = $this->select($sql);
+            return !empty($request) ? $request["fuente"] : HelperPresupuesto::getNombreFuente($fuente);
         }
 
         private function selectNombreCuenta($codigo){

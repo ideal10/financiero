@@ -176,5 +176,39 @@
             return $arrBases;
         }
 
+        public static function exportarCsv($columnas,$datos,$nombre,$encabezado = []){
+            if (empty($datos)) {
+                return;
+            }
+
+            $nombre = preg_replace('/[^A-Za-z0-9_\-]/', '_', $nombre);
+
+            header("Content-Type: text/csv; charset=utf-8");
+            header("Content-Disposition: attachment; filename=\"{$nombre}.csv\"");
+            header("Pragma: no-cache");
+            header("Expires: 0");
+
+            $output = fopen("php://output", "w");
+
+            if(!empty($encabezado)){
+                array_unshift($datos,$encabezado);
+            }
+            
+            foreach ($datos as $row) {
+                if (!empty($columnas)) {
+                    $fila = [];
+                    foreach ($columnas as $col) {
+                        $fila[] = isset($row[$col]) ? $row[$col] : "";
+                    }
+                    fputcsv($output, $fila);
+                } else {
+                    fputcsv($output, $row);
+                }
+            }
+
+            fclose($output);
+            exit;
+        }
+
     }
 ?>

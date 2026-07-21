@@ -1,6 +1,7 @@
 import Button from "../../Components/button.js";
 import MultiselectOption from "../../Components/multiselect/multiselect_option.js";
 import Multiselect from "../../Components/multiselect/multiselect.js";
+import { formatNumber, cleanFormatNumber, openWindow } from "../../utils/generales.js";
 const app = {
     components:{
         "app-button":Button,
@@ -48,8 +49,41 @@ const app = {
             const objData = await response.json();
             //this.isLoading = false;
             
-            this.arrData = objData.data;
+            this.arrData = objData;
         },
+
+        exportar:async function(tipo){
+            let obj = {
+                "vigencias":this.selectVigencias.map(function(e){return `'${e.split("-")[0]}'`}),
+                "fecha_inicial":this.strFechaInicial,
+                "fecha_final":this.strFechaFinal,
+                "pago":this.selectPago
+            }
+
+            const form = document.createElement("form");
+            form.method ="post";
+            form.target="_blank";
+            form.action = base_url+"/informes/presupuesto/fut/exportar-formato-05";
+
+            function addField(name,value){
+                const input = document.createElement("input");
+                input.type="hidden";
+                input.name=name;
+                input.value = value;
+                form.appendChild(input);
+            }
+
+            addField("tipo",tipo);
+            addField("data",JSON.stringify(obj));
+
+            document.body.appendChild(form);
+            form.submit();
+            document.body.removeChild(form);
+        }
     }
 };
-Vue.createApp(app).mount("#myapp");
+
+const App = Vue.createApp(app);
+App.config.globalProperties.$formatNumber = formatNumber;
+App.config.globalProperties.$cleanFormatNumber = cleanFormatNumber;
+App.mount("#myapp");

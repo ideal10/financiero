@@ -4,7 +4,7 @@
 
         public function __construct(){
             $this->data = json_decode(file_get_contents("php://input"),true);
-
+            
             session_start();
             parent::__construct();
             if(!isset($_SESSION['login'])){
@@ -17,12 +17,43 @@
             if(true){
                 $data['botones'] = [
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/informes/presupuesto/fut/formato-05"],
+                    "csv" => ["mostrar"=>true,"funcion"=>"exportar('csv')"],
                 ];
                 $data['titulo_pagina'] = "Formato FUT 05";
                 $data['tipo_pagina'] = 1;
                 $data['vue'] = 1;
                 $data['js'] = "/Informes/Presupuesto/formato_fut_05.js";
                 $this->view->getView($this,"Informes/Presupuesto/formato-fut-05",$data,true);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
+
+        public function exportarFormato5(){
+            if(true){
+                $tipo = $_POST["tipo"];
+                $this->data = json_decode($_POST["data"],true);
+                $request = $this->model->selectRp($this->data);
+                $entidad = configBasica();
+
+                HelperVarios::exportarCsv(
+                    [
+                        "rubro",
+                        "nombre_rubro",
+                        "nombre_fuente",
+                        "fecha",
+                        "valor",
+                        "cdp",
+                        "contrato",
+                        "objeto",
+                        "nombre_tercero",
+                        "tercero"
+                    ],
+                    $request,
+                    "fut_formato05_$entidad[razonsocial]_$entidad[nit]_".rand()*1000
+                );
+
             }else{
                 header("location: ".URL);
                 die();

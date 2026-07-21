@@ -1,35 +1,35 @@
 <?php headerAdmin($data); ?>
 <div class="d-flex">
-            <div class="form-control">
-                <label class="form-label mb-0" for="">Fecha inicial:</label>
-                <input type="date" v-model="strFechaInicial" >
-            </div>
-            <div class="form-control">
-                <label class="form-label mb-0" for="">Fecha final:</label>
-                <input type="date" v-model="strFechaFinal">
-            </div>
-            <div class="form-control">
-                <label class="form-label mb-0" for="">Medio de pago:</label>
-                <select v-model="selectPago">
-                    <option value="">Todo</option>
-                    <option value="CSF">CSF</option>
-                    <option value="SSF">SSF</option>
-                </select>
-            </div>
-            <multiselect tag="vigencia"  title="Vigencia del gasto"  format="-"  :values="['id']"  :showup="['id','nombre']" 
-                :options="arrVigencias"  v-model="selectVigencias">
-                <template v-slot="{options}">
-                    <multiselect-option v-for="(data,index) in options"  :key="index"  :checked="data.is_checked" :tag="'vigencia'+index" :data="data">
-                        {{data.id+'-'+data.nombre}}
-                    </multiselect-option>
-                </template>
-            </multiselect>
-            <div class="form-control justify-between">
-                <div></div>
-                <button type="button" @click="generar()" class="btn btn-primary">Generar</button>
-            </div>
-        </div>
-<div class="table-responsive overflow-auto" style="height:55vh">
+    <div class="form-control">
+        <label class="form-label mb-0" for="">Fecha inicial:</label>
+        <input type="date" v-model="strFechaInicial" >
+    </div>
+    <div class="form-control">
+        <label class="form-label mb-0" for="">Fecha final:</label>
+        <input type="date" v-model="strFechaFinal">
+    </div>
+    <div class="form-control">
+        <label class="form-label mb-0" for="">Medio de pago:</label>
+        <select v-model="selectPago">
+            <option value="">Todo</option>
+            <option value="CSF">CSF</option>
+            <option value="SSF">SSF</option>
+        </select>
+    </div>
+    <multiselect tag="vigencia"  title="Vigencia del gasto"  format="-"  :values="['id']"  :showup="['id','nombre']" 
+        :options="arrVigencias"  v-model="selectVigencias">
+        <template v-slot="{options}">
+            <multiselect-option v-for="(data,index) in options"  :key="index"  :checked="data.is_checked" :tag="'vigencia'+index" :data="data">
+                {{data.id+'-'+data.nombre}}
+            </multiselect-option>
+        </template>
+    </multiselect>
+    <div class="form-control justify-between">
+        <div></div>
+        <button type="button" @click="generar()" class="btn btn-primary">Generar</button>
+    </div>
+</div>
+<div class="overflow-auto">
     <table class="table table-hover fw-normal">
         <thead>
             <tr class="text-center">
@@ -48,9 +48,17 @@
         </thead>
         <tbody>
             <tr v-for="(data,index) in arrData" :key="index">
-                <td>{{data.rp}}</td>
+                <td class="text-center">{{data.rp}}</td>
                 <td>{{data.rubro}}</td>
                 <td>{{data.nombre_rubro}}</td>
+                <td>{{data.nombre_fuente}}</td>
+                <td class="text-center">{{data.fecha_formato}}</td>
+                <td class="text-right">{{$formatNumber(data.valor)}}</td>
+                <td class="text-center">{{data.cdp}}</td>
+                <td>{{data.contrato}}</td>
+                <td>{{data.objeto}}</td>
+                <td>{{data.nombre_tercero}}</td>
+                <td>{{data.tercero}}</td>
             </tr>
         </tbody>
     </table>
