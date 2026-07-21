@@ -11,9 +11,9 @@ class Payroll
         $this->client = $client ?? new Client;
     }
 
-    public function getRawPayrollSheet(int $vigencia, int $mes): array
+    public function getRawPayrollSheet(int $fiscalYear, int $month): array
     {
-        return $this->client->get('/payroll/raw-sheets', ['vigencia' => $vigencia, 'mes' => $mes]);
+        return $this->client->get('/payroll/raw-sheets', ['fiscal_year' => $fiscalYear, 'month' => $month]);
     }
 
     public function getPayrollOperatorSetting(): array
