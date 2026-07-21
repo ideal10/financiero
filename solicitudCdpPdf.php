@@ -279,7 +279,9 @@
         $row_nombre = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_nombre));
         $nombre = preg_replace("/\s+/", " ", trim($row_nombre["nombre"]));
         $nombre = strtoupper($nombre);
-        $cargo = 'ALCALDE';
+        $cargo = $rowr['nombrecargo'] != "" ? $rowr['nombrecargo'] : "ALCALDE";
+        $cargo = strtoupper($cargo);
+        //$cargo = 'ALCALDE';
     }
 
     if($_POST["tipoPresupuesto"] == 1 && $tipoEntidad !=  'Mnpal'){
