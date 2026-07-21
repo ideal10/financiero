@@ -296,6 +296,7 @@ class PagoTercerosModel extends Mysql
 
         $arrConcepto = $this->select($sqlConcepto);
 
+        $d["cc"] = $arrConcepto["cc"];
         $d['consecutivo'] = 0;
         $d['valor'] = $this->select($sql)['valor'];
         $d['cuenta'] = $arrConcepto['cuenta'];
