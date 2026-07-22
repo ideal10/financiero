@@ -6,6 +6,9 @@
     $vigenciaAnterior = $_POST['vigencia_anterior'];
     $centroCosto = isset($_POST['nombre_centro']) ? $_POST['nombre_centro'] : "";
 
+    $strFechaInicial = HelperVarios::setFecha(["formato"=>"d/m/Y","fecha"=>$_POST["fecha_inicial"]]);
+    $strFechaFinal = HelperVarios::setFecha(["formato"=>"d/m/Y","fecha"=>$_POST["fecha_final"]]);
+
     class MYPDF extends TCPDF {
         public $intConsecutivo;
         public $strFecha;
@@ -103,8 +106,6 @@
         }
     }
 
-    //dep($combinado);exit;
-
     $strFechafirma = date_format(date_create("now"),"Y-m-d");
     $intConsecutivo = 0;
 
@@ -155,6 +156,11 @@
     $anchoNombre = 100;
     $anchoActual = 40;
     $anchoAnterior = 40;
+
+    $pdf->ln();
+    $pdf->MultiCell(190,4,"Desde $strFechaInicial Hasta $strFechaFinal","",'C',false,0,'','',true,0,false,true,0,'M',true);
+    $pdf->ln();
+    $pdf->ln();
 
     $pdf->MultiCell($anchoCodigo,4,"Código","",'L',false,0,'','',true,0,false,true,0,'M',true);
     $pdf->MultiCell($anchoNombre,4,"Denominación","",'L',false,0,'','',true,0,false,true,0,'M',true);

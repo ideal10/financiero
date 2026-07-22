@@ -67,12 +67,14 @@ const app = {
                     addField("nombre_centro",centro.nombre);
                 }
             });
-            //addField("centroCosto",JSON.stringify(this.totales));
+
             addField("totales",JSON.stringify(this.totales));
             addField("combinado",JSON.stringify(this.combinado));
             addField("vigencia_actual",this.vigenciaActual);
             addField("vigencia_anterior",this.vigenciaAnterior);
             addField("tipo_reporte",this.tipoReporte);
+            addField("fecha_inicial",this.strFechaInicial);
+            addField("fecha_final",this.strFechaFinal);
 
             document.body.appendChild(form);
             form.submit();
