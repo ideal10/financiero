@@ -1113,10 +1113,10 @@
 			}
 			$pdf->Image($rutaFirma,157,180,50,28);
 			
-			$pdf->SetY(194 +$yy);
+			$pdf->SetY(210 +$yy);
 			$pdf->SetX(152+$xx);
 			$pdf->SetFont('helvetica', 'B', 8);
-			// $pdf->MultiCell(55,0,'Brayhann Camilo Velasquez Suarez Alcalde',0,'C',false,0,'','',true,0,false,true,19,'T',false);
+			$pdf->MultiCell(55,0,'¡Pago PSE NO HABILITADO!',0,'C',false,0,'','',true,0,false,true,19,'T',false);
 
 
 			$concepto_otros[0] = '';
