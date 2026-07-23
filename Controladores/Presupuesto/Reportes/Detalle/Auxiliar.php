@@ -94,7 +94,7 @@
         public function getDatosIniciales(){
             if(checkPermiso("r","presupuesto/reportes/auxiliar/ingresos") || checkPermiso("r","presupuesto/reportes/auxiliar/gastos")){
                 $arrResponse = [
-                    "dependencias"=>getSeccionesPresupuestales("",getVigenciaActual()),
+                    "dependencias"=>getSeccionesPresupuestales(),
                     "vigencias"=>getVigenciasGasto(),
                     "areas"=>getAreasPlaneacion(),
                 ];
