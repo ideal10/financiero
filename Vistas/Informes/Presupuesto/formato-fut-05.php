@@ -8,6 +8,14 @@
         <label class="form-label mb-0" for="">Fecha final:</label>
         <input type="date" v-model="strFechaFinal">
     </div>
+    <multiselect tag="secciones"  title="Secciones"  format="-"  :values="['codigo']"  :showup="['codigo','nombre']" 
+        :options="arrSecciones"  v-model="selectSecciones">
+        <template v-slot="{options}">
+            <multiselect-option v-for="(data,index) in options"  :key="index"  :checked="data.is_checked" :tag="'secciones'+index" :data="data">
+                {{data.codigo+'-'+data.nombre}}
+            </multiselect-option>
+        </template>
+    </multiselect>
     <div class="form-control">
         <label class="form-label mb-0" for="">Medio de pago:</label>
         <select v-model="selectPago">

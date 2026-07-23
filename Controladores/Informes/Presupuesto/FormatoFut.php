@@ -30,6 +30,12 @@
             }
         }
 
+        public function getDatosIniciales(){
+            echo json_encode([
+                "secciones"=>getBases(),
+            ],JSON_UNESCAPED_UNICODE);
+        }
+
         public function exportarFormato5(){
             if(true){
                 $tipo = $_POST["tipo"];

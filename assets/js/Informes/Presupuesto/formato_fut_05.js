@@ -18,7 +18,9 @@ const app = {
             strFechaFinal:new Date().toISOString().split("T")[0],
             selectPago:"",
             selectVigencias:[],
+            selectSecciones: [],
             arrData:[],
+            arrSecciones:[],
             arrVigencias:[
                 {id:1,nombre:"Vigencia actual"},
                 {id:2,nombre:"Reservas"},
@@ -32,22 +34,30 @@ const app = {
     },
 
     mounted(){
-
+        this.getDatosIniciales();
     },
 
     methods: {
+        getDatosIniciales(){
+            const response = await fetch(base_url+"/Informes/Presupuesto/FormatoFut/getDatosIniciales");
+            const objData = await response.json();
+
+            this.arrSecciones = objData.secciones;
+        },
+
         generar:async function(){
             let obj = {
                 "vigencias":this.selectVigencias.map(function(e){return `'${e.split("-")[0]}'`}),
+                "secciones":this.selectSecciones.map(function(e){return `'${e.split("-")[0]}'`}),
                 "fecha_inicial":this.strFechaInicial,
                 "fecha_final":this.strFechaFinal,
                 "pago":this.selectPago
             }
 
-            //this.isLoading = true;
+            this.isLoading = true;
             const response = await fetch(base_url+"/Informes/Presupuesto/FormatoFut/getFormato05",{method:"POST",body:JSON.stringify(obj)});
             const objData = await response.json();
-            //this.isLoading = false;
+            this.isLoading = false;
             
             this.arrData = objData;
         },

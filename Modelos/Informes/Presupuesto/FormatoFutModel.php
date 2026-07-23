@@ -12,6 +12,26 @@
                 $vigencias = " AND det.codigo_vigenciag IN ($datos)";
             }
 
+            $arrBases = getBases();
+            $arrBasesTemp = [];
+            $arrSecciones = $data['secciones'];
+            if(!empty($arrSecciones)){
+                foreach ($arrSecciones as $seccion) {
+                    $base = array_values(array_filter($arrBases,function($e)use($seccion){ return $seccion == "'$e[codigo]'"; }))[0];
+                    $con = connectBase($base['base'], $base['usuario']);
+                    $base['conexion'] = $con;
+                    array_push($arrBasesTemp,$base);
+                }
+                $arrBases = $arrBasesTemp;
+            }else{
+                foreach($arrBases as $base){
+                    $con = connectBase($base['base'], $base['usuario']);
+                    $base['conexion'] = $con;
+                    array_push($arrBasesTemp,$base);
+                }
+                $arrBases = $arrBasesTemp;
+            }
+
             $bases = getBases();
             $info = [];
 
@@ -25,6 +45,7 @@
                 cab.tercero,
                 cab.vigencia,
                 DATE_FORMAT(cab.fecha,'%d/%m/%Y') as fecha_formato,
+                DATE_FORMAT(cab.fecha,'%Y-%m-%d') as fecha,
                 cab.fecha,
                 CASE 
                     WHEN t.razonsocial IS NULL OR t.razonsocial = ''
