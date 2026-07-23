@@ -38,10 +38,17 @@
 
         public function exportarFormato5(){
             if(true){
-                $tipo = $_POST["tipo"];
                 $this->data = json_decode($_POST["data"],true);
                 $request = $this->model->selectRp($this->data);
                 $entidad = configBasica();
+
+                foreach($request as &$req){
+                    $req["nombre_rubro"] = str_replace(","," ",$req["nombre_rubro"]);
+                    $req["nombre_fuente"] = str_replace(","," ",$req["nombre_fuente"]);
+                    $req["nombre_tercero"] = str_replace(","," ",$req["nombre_tercero"]);
+                    $req["objeto"] = str_replace(","," ",$req["objeto"]);
+                    $req["contrato"] = str_replace(","," ",$req["contrato"]);
+                }
 
                 HelperVarios::exportarCsv(
                     [

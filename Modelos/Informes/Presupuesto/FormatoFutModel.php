@@ -32,11 +32,10 @@
                 $arrBases = $arrBasesTemp;
             }
 
-            $bases = getBases();
             $info = [];
 
-            foreach($bases as &$base){
-                $con = connectBase($base['base'], $base['usuario']);
+            foreach($arrBases as &$base){
+                $con = $base['conexion'];
 
                 $sql = "SELECT DISTINCT 
                 cab.consvigencia as rp,

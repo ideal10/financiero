@@ -177,6 +177,10 @@
         }
 
         public static function exportarCsv($columnas,$datos,$nombre,$encabezado = []){
+            if (ob_get_length()) {
+                ob_end_clean();
+            }
+
             if (empty($datos)) {
                 return;
             }

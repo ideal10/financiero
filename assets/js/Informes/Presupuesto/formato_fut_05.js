@@ -38,11 +38,13 @@ const app = {
     },
 
     methods: {
-        getDatosIniciales(){
+        async getDatosIniciales(){
             const response = await fetch(base_url+"/Informes/Presupuesto/FormatoFut/getDatosIniciales");
             const objData = await response.json();
 
             this.arrSecciones = objData.secciones;
+            this.selectSecciones = [this.arrSecciones[0].codigo];
+            this.selectVigencias = [this.arrVigencias[0].id];
         },
 
         generar:async function(){
@@ -65,6 +67,7 @@ const app = {
         exportar:async function(tipo){
             let obj = {
                 "vigencias":this.selectVigencias.map(function(e){return `'${e.split("-")[0]}'`}),
+                "secciones":this.selectSecciones.map(function(e){return `'${e.split("-")[0]}'`}),
                 "fecha_inicial":this.strFechaInicial,
                 "fecha_final":this.strFechaFinal,
                 "pago":this.selectPago
@@ -83,7 +86,6 @@ const app = {
                 form.appendChild(input);
             }
 
-            addField("tipo",tipo);
             addField("data",JSON.stringify(obj));
 
             document.body.appendChild(form);
