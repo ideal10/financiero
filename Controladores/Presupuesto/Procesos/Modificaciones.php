@@ -122,8 +122,8 @@
 
         public function pdf($params){
            if(checkPermiso("r","presupuesto/procesos/modificacion-programacion-presupuestal/crear")){
-                list($modificacion,$acto) = explode(",",$params);
-                $request = $this->model->selectActoDetalle($modificacion,$acto);
+                list($modificacion,$acto,$tipoModificacion) = explode(",",$params);
+                $request = $this->model->selectActoDetalle($modificacion,$acto,$tipoModificacion);
                 if(!empty($request)){
                     if($modificacion == 1){
                         $data['titulo_pagina'] = "CERTIFICADO DE ADICIÓN PRESUPUESTAL";
@@ -151,8 +151,8 @@
 
         public function excel($params){
            if(checkPermiso("r","presupuesto/procesos/modificacion-programacion-presupuestal/crear")){
-                list($modificacion,$acto) = explode(",",$params);
-                $request = $this->model->selectActoDetalle($modificacion,$acto);
+                list($modificacion,$acto,$tipoModificacion) = explode(",",$params);
+                $request = $this->model->selectActoDetalle($modificacion,$acto,$tipoModificacion);
                 if(!empty($request)){
                     if($modificacion == 1){
                         $data['titulo_pagina'] = "CERTIFICADO DE ADICIÓN PRESUPUESTAL";

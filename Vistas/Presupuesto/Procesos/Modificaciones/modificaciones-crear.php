@@ -100,7 +100,7 @@
     </div>
     <div class="d-flex">
         <div class="w-50 d-flex">
-            <div class="form-control" v-if="selectModificacion==3">
+            <div class="form-control" v-if="selectModificacion!=2">
                 <label class="form-label">Sección:</label>
                 <select v-model="selectSeccion" @change="getDependencias()">
                     <option value="">Seleccione</option>

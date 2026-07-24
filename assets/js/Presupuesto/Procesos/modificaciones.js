@@ -437,17 +437,17 @@ const app = {
 
         view:function(){
             if(this.intTipoModificacion == 1){
-                window.location.href=`${base_url}/presupuesto/procesos/modificacion-programacion-presupuestal/crear/${this.selectModificacion}/${this.selectActo}`;
+                window.location.href=`${base_url}/presupuesto/procesos/modificacion-programacion-presupuestal/crear/${this.selectModificacion}/${this.selectActo}/${this.intTipoModificacion}`;
             }else{
-                window.location.href=`${base_url}/planeacion/procesos/modificacion-proyecto/crear/${this.selectModificacion}/${this.selectActo}`;
+                window.location.href=`${base_url}/planeacion/procesos/modificacion-proyecto/crear/${this.selectModificacion}/${this.selectActo}/${this.intTipoModificacion}`;
             }
         },
 
         exportData:function(type){
             if(type == 1){
-                openWindow(`${base_url}/presupuesto/procesos/modificacion-programacion-presupuestal/pdf/${this.selectModificacion}/${this.selectActo}`)
+                openWindow(`${base_url}/presupuesto/procesos/modificacion-programacion-presupuestal/pdf/${this.selectModificacion}/${this.selectActo}/${this.intTipoModificacion}`)
             }else{
-                openWindow(`${base_url}/presupuesto/procesos/modificacion-programacion-presupuestal/excel/${this.selectModificacion}/${this.selectActo}`)
+                openWindow(`${base_url}/presupuesto/procesos/modificacion-programacion-presupuestal/excel/${this.selectModificacion}/${this.selectActo}/${this.intTipoModificacion}`)
             }
         },
 

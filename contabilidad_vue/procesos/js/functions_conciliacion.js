@@ -311,7 +311,8 @@ var app = new Vue({
 						this.txtDebitoNoConciliado += e.debito;
 					}
 				} else {
-
+					e.debito = parseFloat(e.debito);
+					e.credito = parseFloat(e.credito);
 					if (e.is_checked) {
 						this.txtCreditoConciliado += e.credito;
 						this.txtDebitoConciliado += e.debito;

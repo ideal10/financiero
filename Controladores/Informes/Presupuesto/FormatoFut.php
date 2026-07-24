@@ -44,7 +44,6 @@
                 $arrFecha = explode("-",$this->data["fecha_final"]);
                 $strFecha = $arrFecha[0].$arrFecha[1];
                 $request = $this->model->selectRp($this->data);
-                $entidad = configBasica();
 
                 foreach($request as &$req){
                     $req["nombre_rubro"] = str_replace([",",";"]," ",$req["nombre_rubro"]);
@@ -56,6 +55,7 @@
 
                 HelperVarios::exportarCsv(
                     [
+                        "rp",
                         "rubro",
                         "nombre_rubro",
                         "nombre_fuente",
