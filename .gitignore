@@ -1,13 +1,20 @@
-#Php files
-comun.inc
+/node_modules
+/vendor
 .env
+.env.*
+!.env.example
+npm-debug.log
+/.fleet
+/.idea
+/.vscode
+
+comun.inc
 *.txt
 *.csv
 .*xls
 archivos/
 barras/
 balances/
-bootstrap/
 calendario1/
 chat/
 Excel/
@@ -15,24 +22,12 @@ files/
 font/
 imagenes/
 informacion/
-jpgraph/
-makefont/
-PHPMailer-master/
-FORMATOS PRESUPUESTO/
 tcpdf/
-swiftmailer-5.x/
-tcpdf - copia/
 php-excel-reader/
-workspace.code-workspace
 fonts/
 jpgraph-4.3.5/
 funcionesmysql/
 tcpdf2/
-vendor/
 zxy.inc.php
 zzz.php
-.vscode/settings.json
-plantillas/
-assets/img/tinymce
 logs/
-node_modules/
