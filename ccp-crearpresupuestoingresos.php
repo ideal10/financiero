@@ -944,9 +944,9 @@ date_default_timezone_set("America/Bogota");
         <span id="end_page"> </span>
     </div>
 
-    <!-- <script src="Librerias/vue/vue.min.js"></script> -->
+    <!-- <script src="node_modules/vue/dist/vue.min.js"></script> -->
     <script src="https://cdn.jsdelivr.net/npm/vue@2.5.16/dist/vue.js"></script>
-    <script src="Librerias/vue/axios.min.js"></script>
+    <script src="node_modules/axios/dist/axios.min.js"></script>
     <script type="module" src="vue/ccp-crearpresupuestoingresos.js"></script>
     <script src="https://unpkg.com/vue-multiselect@2.1.0"></script>
     <link rel="stylesheet" href="multiselect.css">

@@ -27,9 +27,9 @@ date_default_timezone_set("America/Bogota");
     <link href="css/css4.css?<?php echo filemtime('css/css4.css'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
-    <link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
+    <link rel="stylesheet" href="node_modules/sweetalert2/dist/sweetalert2.min.css">
     <script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
-    <script src="sweetalert2/dist/sweetalert2.min.js"></script>
+    <script src="node_modules/sweetalert2/dist/sweetalert2.min.js"></script>
     <script src="css/programas.js?<?php filemtime('css/programas.js'); ?>"></script>
     <script src="css/calendario.js?<?php filemtime('css/calendario.js'); ?>"></script>
 </head>
@@ -403,11 +403,11 @@ date_default_timezone_set("America/Bogota");
     </main>
     <script src="node_modules/read-excel-file/bundle/read-excel-file.min.js"></script>
     <script src="node_modules/xlsx/dist/xlsx.full.min.js"></script>
-    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
-    <script src="Librerias/vue/axios.min.js"></script>
+    <script src="node_modules/vue3/dist/vue.global.js"></script>
+    <script src="node_modules/axios/dist/axios.min.js"></script>
     <script src="presupuesto_ccpet/reporte_pac/ccp-reportepac.js?<?= date('d_m_Y_h_i_s'); ?>" type="module"></script>
 </body>
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js@2.9.4/dist/Chart.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@0.7.0"></script>
+<script src="node_modules/chart.js/dist/Chart.min.js"></script>
+<script src="node_modules/chartjs-plugin-datalabels/dist/chartjs-plugin-datalabels.min.js"></script>
 </html>

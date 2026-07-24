@@ -19,7 +19,7 @@ date_default_timezone_set("America/Bogota");
 	<meta http-equiv="X-UA-Compatible" content="IE=9" />
 	<title>:: Spid - Contratacion</title>
 	<script type="text/javascript" src="JQuery/jquery-2.1.4.min.js?<?php echo filemtime('JQuery/jquery-2.1.4.min.js'); ?>"></script>
-	<script type="text/javascript" src="JQuery/autoNumeric-master/autoNumeric-min.js"></script>
+	<script type="text/javascript" src="node_modules/autonumeric/autonumeric.js"></script>
 	<script>
 		function verpaa() {
 			despliegamodalm2('visible', '1');

@@ -1,6 +1,5 @@
 <?php
     require_once '../../Librerias/core/Helpers.php';
-    require_once '../../PHPExcel/Classes/PHPExcel.php';
     require_once '../../tcpdf/tcpdf.php';
     session_start();
     /*ini_set('display_errors', '1');

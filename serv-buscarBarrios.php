@@ -48,8 +48,8 @@ if (!checkPermisoLegacy("r", "serv-buscarBarrios.php")) {
 			display: none;
 		}
 	</style>
-	<script src="sweetalert2/dist/sweetalert2.min.js"></script>
-	<link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
+	<script src="node_modules/sweetalert2/dist/sweetalert2.min.js"></script>
+	<link rel="stylesheet" href="node_modules/sweetalert2/dist/sweetalert2.min.css">
 </head>
 
 <body>
@@ -149,8 +149,8 @@ if (!checkPermisoLegacy("r", "serv-buscarBarrios.php")) {
 		</section>
 	</form>
 
-	<script src="Librerias/vue/vue.min.js"></script>
-	<script src="Librerias/vue/axios.min.js"></script>
+	<script src="node_modules/vue/dist/vue.min.js"></script>
+	<script src="node_modules/axios/dist/axios.min.js"></script>
 	<script src="servicios_publicos/barrios/crear_buscar/serv-barrios.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
 
 </body>
