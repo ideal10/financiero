@@ -1,6 +1,5 @@
 <?php
     require_once '../../../Librerias/core/Helpers.php';
-    require_once '../../../PHPExcel/Classes/PHPExcel.php';
     require_once '../models/BalanceModel.php';
     session_start();
 

@@ -2,7 +2,6 @@
     require_once '../../Librerias/core/Helpers.php';
     require_once '../models/ReporteComisionModel.php';
 
-    require_once '../../PHPExcel/Classes/PHPExcel.php';
     require_once '../../tcpdf/tcpdf_include.php';
     require_once '../../tcpdf/tcpdf.php';
     session_start();
