@@ -1,5 +1,13 @@
 {
   "dependencies": {
-    "read-excel-file": "^5.5.3"
+    "autonumeric": "1.9.42",
+    "axios": "1.15.0",
+    "file-saver": "2.0.5",
+    "jquery-ui-dist": "1.12.1",
+    "jquery.alphanum": "1.0.26",
+    "read-excel-file": "^5.5.3",
+    "sweetalert2": "11.1.10",
+    "vue": "2.5.16",
+    "xlsx": "0.18.0"
   }
 }
