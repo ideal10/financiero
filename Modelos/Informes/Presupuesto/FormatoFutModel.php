@@ -44,8 +44,7 @@
                 cab.tercero,
                 cab.vigencia,
                 DATE_FORMAT(cab.fecha,'%d/%m/%Y') as fecha_formato,
-                DATE_FORMAT(cab.fecha,'%Y-%m-%d') as fecha,
-                cab.fecha,
+                DATE_FORMAT(cab.fecha,'%Y/%m/%d') as fecha,
                 CASE 
                     WHEN t.razonsocial IS NULL OR t.razonsocial = ''
                         THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)

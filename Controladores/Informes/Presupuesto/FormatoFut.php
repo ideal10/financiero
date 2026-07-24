@@ -39,15 +39,17 @@
         public function exportarFormato5(){
             if(true){
                 $this->data = json_decode($_POST["data"],true);
+                $arrFecha = explode("-",$this->data["fecha_final"]);
+                $strFecha = $arrFecha[0].$arrFecha[1];
                 $request = $this->model->selectRp($this->data);
                 $entidad = configBasica();
 
                 foreach($request as &$req){
-                    $req["nombre_rubro"] = str_replace(","," ",$req["nombre_rubro"]);
-                    $req["nombre_fuente"] = str_replace(","," ",$req["nombre_fuente"]);
-                    $req["nombre_tercero"] = str_replace(","," ",$req["nombre_tercero"]);
-                    $req["objeto"] = str_replace(","," ",$req["objeto"]);
-                    $req["contrato"] = str_replace(","," ",$req["contrato"]);
+                    $req["nombre_rubro"] = str_replace([",",";"]," ",$req["nombre_rubro"]);
+                    $req["nombre_fuente"] = str_replace([",",";"]," ",$req["nombre_fuente"]);
+                    $req["nombre_tercero"] = str_replace([",",";"]," ",$req["nombre_tercero"]);
+                    $req["objeto"] = str_replace([",",";"]," ",$req["objeto"]);
+                    $req["contrato"] = str_replace([",",";"]," ",$req["contrato"]);
                 }
 
                 HelperVarios::exportarCsv(
@@ -64,7 +66,7 @@
                         "tercero"
                     ],
                     $request,
-                    "fut_formato05_$entidad[razonsocial]_$entidad[nit]_".rand()*1000
+                    "FORMATO_{$strFecha}_F05A_CDM"
                 );
 
             }else{
