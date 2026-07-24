@@ -869,8 +869,8 @@ date_default_timezone_set("America/Bogota");
 		<input type="hidden" v-model="idproyecto" :value="idproyecto=<?php echo $_GET['idr']; ?>" />
 		<input type="hidden" name="oculto" value="1">
 	</div>
-	<script src="Librerias/vue/vue.min.js"></script>
-	<script src="Librerias/vue/axios.min.js"></script>
+	<script src="node_modules/vue/dist/vue.min.js"></script>
+	<script src="node_modules/axios/dist/axios.min.js"></script>
 	<script src="vue/presupuesto_ccp/plan-bancoproyectoseditar.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
 </body>
 
