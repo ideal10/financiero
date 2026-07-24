@@ -41,8 +41,8 @@ titlepag();
 			display: none;
 		}
 	</style>
-	<script src="sweetalert2/dist/sweetalert2.min.js"></script>
-	<link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
+	<script src="node_modules/sweetalert2/dist/sweetalert2.min.js"></script>
+	<link rel="stylesheet" href="node_modules/sweetalert2/dist/sweetalert2.min.css">
 </head>
 
 <body>
@@ -122,7 +122,7 @@ titlepag();
 	</section>
 
 	<script type="module" src="./contabilidad_vue/cierreResultado/buscar/cont-buscaCierreResultados.js"></script>
-	<script src="Librerias/vue/axios.min.js"></script>
+	<script src="node_modules/axios/dist/axios.min.js"></script>
 	<script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
 </body>
 

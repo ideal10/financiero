@@ -24,8 +24,8 @@
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
 		<link href="css/style.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
-		<link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
-		<script src="sweetalert2/dist/sweetalert2.min.js"></script>
+		<link rel="stylesheet" href="node_modules/sweetalert2/dist/sweetalert2.min.css">
+		<script src="node_modules/sweetalert2/dist/sweetalert2.min.js"></script>
 		<script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.14.0/Sortable.min.js"></script>
 		<style>
@@ -264,8 +264,8 @@
 				</transition>
 			</div>
 		</section>
-		<script src="Librerias/vue/vue.min.js"></script>
-		<script src="Librerias/vue/axios.min.js"></script>
+		<script src="node_modules/vue/dist/vue.min.js"></script>
+		<script src="node_modules/axios/dist/axios.min.js"></script>
 		<script src="vue/administracion/menus/adm-organizarMenus.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 	</body>
 </html>

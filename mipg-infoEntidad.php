@@ -30,8 +30,8 @@
         <link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" />
         <link href="css/style.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
         <link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet" type="text/css"/>
-        <link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
-        <script src="sweetalert2/dist/sweetalert2.min.js"></script>
+        <link rel="stylesheet" href="node_modules/sweetalert2/dist/sweetalert2.min.css">
+        <script src="node_modules/sweetalert2/dist/sweetalert2.min.js"></script>
         <script type="text/javascript" src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
     </head>
     <body>
@@ -335,8 +335,8 @@
                 </div>
             </div>
         </section>
-        <script src="Librerias/vue/vue.min.js"></script>
-        <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+        <script src="node_modules/vue/dist/vue.min.js"></script>
+        <script src="node_modules/axios/dist/axios.min.js"></script>
         <script src="vue/herramientas_mipg/entidad/mipg-infoEntidad.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
     </body>
 </html>

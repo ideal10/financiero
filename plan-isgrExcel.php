@@ -1,7 +1,6 @@
 <?php
 
 	header("Content-Type: text/html;charset=utf-8");
-    require_once 'PHPExcel/Classes/PHPExcel.php';
     require "comun.inc";
     require "funciones.inc";
     require 'funcionesSP.inc.php';

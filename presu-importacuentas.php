@@ -30,7 +30,6 @@ if (@$_POST['import'] == 1) {
             $subio = 1;
     }
 
-    require_once 'PHPExcel/Classes/PHPExcel.php';
     $inputFileType = PHPExcel_IOFactory::identify(@$archivo);
     $objReader = PHPExcel_IOFactory::createReader($inputFileType);
     $objPHPExcel = $objReader->load($archivo);

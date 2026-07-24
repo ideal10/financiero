@@ -22,8 +22,8 @@
 		<link href="css/css2z.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet"/>
 		<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet"/>
 		<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s');?>" rel="stylesheet"/>
-		<link href="sweetalert2/dist/sweetalert2.min.css" rel="stylesheet">
-		<script src="sweetalert2/dist/sweetalert2.min.js"></script>
+		<link href="node_modules/sweetalert2/dist/sweetalert2.min.css" rel="stylesheet">
+		<script src="node_modules/sweetalert2/dist/sweetalert2.min.js"></script>
 		<script src="vue/vue.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script src="css/programas.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 		<script src="css/calendario.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
@@ -145,8 +145,8 @@
 			<input type="hidden" v-model="fechagt2" :value="fechagt2='<?php echo $_GET['fechafin']?>'"/>
 			<input type="hidden" v-model="scrtop" :value="scrtop='<?php echo $_GET['scrtop']?>'"/>
 		</section>
-		<script src="Librerias/vue/vue.min.js"></script>
-		<script src="Librerias/vue/axios.min.js"></script>
+		<script src="node_modules/vue/dist/vue.min.js"></script>
+		<script src="node_modules/axios/dist/axios.min.js"></script>
 		<script src="vue/gestion_humana/hum-aprobarnomina.js?<?php echo date('d_m_Y_h_i_s');?>"></script>
 	</body>
 </html>

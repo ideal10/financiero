@@ -161,8 +161,8 @@ if (!checkPermisoLegacy("r", "acti-gestiondelosactivos.php")) {
 
     <script src="node_modules/read-excel-file/bundle/read-excel-file.min.js"></script>
     <script src="node_modules/xlsx/dist/xlsx.full.min.js"></script>
-    <script src="Librerias/vue/vue.min.js"></script>
-    <script src="Librerias/vue/axios.min.js"></script>
+    <script src="node_modules/vue/dist/vue.min.js"></script>
+    <script src="node_modules/axios/dist/axios.min.js"></script>
     <script type="module" src="activos_fijos/ordenActivacion/buscar/acti-buscarOrdenesActivacion.js"></script>
 </body>
 

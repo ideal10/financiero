@@ -8,7 +8,6 @@
     require '../../funciones.inc';
     require '../../funcionesSP.inc.php';
     require '../../conversor.php';
-    require_once '../../PHPExcel/Classes/PHPExcel.php';
     session_start();
 
 

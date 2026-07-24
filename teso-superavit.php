@@ -350,7 +350,6 @@ date_default_timezone_set("America/Bogota");
 						echo "El archivo NO se subio correctamente ";
 					}
 				}
-				require_once 'PHPExcel/Classes/PHPExcel/IOFactory.php';
 				$objPHPExcel = PHPExcel_IOFactory::load("$archivo");
 				foreach ($objPHPExcel->getWorksheetIterator() as $worksheet) {
 					$worksheetTitle     = $worksheet->getTitle();

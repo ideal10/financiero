@@ -1,7 +1,6 @@
 <?php
     ini_set('max_execution_time', 3600);
     header("Content-Type: text/html;charset=utf-8");
-    require_once 'PHPExcel/Classes/PHPExcel.php';
 	require_once 'comun.inc';
     require_once 'funciones.inc';
     require_once 'funcionesSP.inc.php';

@@ -1,6 +1,5 @@
 <?php
     require_once '../../../Librerias/core/Helpers.php';
-    require_once '../../../PHPExcel/Classes/PHPExcel.php';
     require_once '../models/EstadoResultadosModel.php';
     session_start();
     class EstadoResultadosController extends EstadoResultadosModel{

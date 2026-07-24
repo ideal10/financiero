@@ -1,7 +1,6 @@
 <?php 
     
 	ini_set('max_execution_time',3600);echo "hola";
-	require_once 'PHPExcel/Classes/PHPExcel.php';
 	require"comun.inc";
 	require"validaciones.inc";
 	require"funciones.inc"; //guardar

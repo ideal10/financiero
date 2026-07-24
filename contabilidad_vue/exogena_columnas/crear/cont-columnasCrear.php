@@ -1,5 +1,4 @@
 <?php
-    require_once '../../../PHPExcel/Classes/PHPExcel.php';
     require_once '../../../comun.inc';
     require '../../../funciones.inc';
     require '../../../funcionesSP.inc.php';

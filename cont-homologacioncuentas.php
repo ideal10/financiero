@@ -23,7 +23,7 @@ date_default_timezone_set("America/Bogota");
 	<script type="text/javascript" src="css/calendario.js?<?php echo filemtime('css/calendario.js'); ?>"></script>
 	<script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
 	<script type="text/javascript" src="jquery-1.11.0.min.js"></script>
-	<script type="text/javascript" src="JQuery/autoNumeric-master/autoNumeric-min.js"></script>
+	<script type="text/javascript" src="node_modules/autonumeric/autonumeric.js"></script>
 	<script>
 		$(window).load(function() {
 			$('#cargando').hide();

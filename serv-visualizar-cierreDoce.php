@@ -30,8 +30,8 @@ if (!checkPermisoLegacy("u", "serv-cierreDiarioDOCE.php")) {
 	<script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
 
 	<!-- sweetalert2 -->
-	<script src="sweetalert2/dist/sweetalert2.min.js"></script>
-	<link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
+	<script src="node_modules/sweetalert2/dist/sweetalert2.min.js"></script>
+	<link rel="stylesheet" href="node_modules/sweetalert2/dist/sweetalert2.min.css">
 
 	<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.0/css/bootstrap.min.css" integrity="sha384-9aIt2nRpC12Uk9gS9baDl411NQApFmC26EwAOH8WgZl5MYYxFfc+NcPb1dKGj7Sk" crossorigin="anonymous">
 
@@ -280,8 +280,8 @@ if (!checkPermisoLegacy("u", "serv-cierreDiarioDOCE.php")) {
 		</div>
 	</div>
 
-	<script src="Librerias/vue/vue.min.js"></script>
-	<script src="Librerias/vue/axios.min.js"></script>
+	<script src="node_modules/vue/dist/vue.min.js"></script>
+	<script src="node_modules/axios/dist/axios.min.js"></script>
 	<script src="vue/servicios_publicos/serv-visualizar-cierreDoce.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
 </body>
 

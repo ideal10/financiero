@@ -1,6 +1,5 @@
 <?php
 	header("Cache-control: no-cache, no-store, must-revalidate");
-    require_once 'PHPExcel/Classes/PHPExcel.php';
     require "comun.inc";
 	require "funciones.inc";
     ini_set('max_execution_time',36000);

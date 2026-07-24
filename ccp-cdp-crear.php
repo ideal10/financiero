@@ -26,7 +26,7 @@ date_default_timezone_set("America/Bogota");
 	<script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
 	<script type="text/javascript" src="css/calendario.js?<?php echo filemtime('css/calendario.js'); ?>"></script>
 	<script type="text/javascript" src="JQuery/jquery-2.1.4.min.js?<?php echo filemtime('JQuery/jquery-2.1.4.min.js'); ?>"></script>
-	<script type="text/javascript" src="JQuery/autoNumeric-master/autoNumeric-min.js"></script>
+	<script type="text/javascript" src="node_modules/autonumeric/autonumeric.js"></script>
 	<script>
 		function adelante() {
 			if (parseFloat(document.form2.ncomp.value) < parseFloat(document.form2.maximo.value)) {

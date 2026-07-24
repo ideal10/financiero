@@ -40,7 +40,7 @@ date_default_timezone_set("America/Bogota");
 			width: 100% !important;
 		}
 	</style>
-	<script src="sweetalert2/dist/sweetalert2.min.js"></script>
+	<script src="node_modules/sweetalert2/dist/sweetalert2.min.js"></script>
 	<script>
 		window.addEventListener("load", function() {
 			const fechaInicial = new Date(new Date().getFullYear(), 0, 1).toISOString().split("T")[0];
@@ -51,7 +51,7 @@ date_default_timezone_set("America/Bogota");
 			document.querySelector("#fc_1198971546").value = arrFechaFinal[2] + "/" + arrFechaFinal[1] + "/" + arrFechaFinal[0];
 		});
 	</script>
-	<link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
+	<link rel="stylesheet" href="node_modules/sweetalert2/dist/sweetalert2.min.css">
 </head>
 
 <body>
@@ -181,8 +181,8 @@ date_default_timezone_set("America/Bogota");
 			</div>
 		</article>
 	</section>
-	<script src="Librerias/vue/vue.min.js"></script>
-	<script src="Librerias/vue/axios.min.js"></script>
+	<script src="node_modules/vue/dist/vue.min.js"></script>
+	<script src="node_modules/axios/dist/axios.min.js"></script>
 	<script src="vue/contabilidad/cont-compararotrosegresos.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
 </body>
 

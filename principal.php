@@ -519,8 +519,8 @@
 			</div>
 
 		</section>
-		<script src="Librerias/vue/vue.min.js"></script>
-		<script src="Librerias/vue/axios.min.js"></script>
+		<script src="node_modules/vue/dist/vue.min.js"></script>
+		<script src="node_modules/axios/dist/axios.min.js"></script>
 		<script src='./assets/plugins/jquery/jquery.min.js'></script>
 		<script src="./assets/plugins/owlcarousel/owl.carousel.min.js"></script>
 		<script src="./assets/js/inicio.js"></script>

@@ -41,7 +41,6 @@ require"comun.inc";
 
 	header("Location: ".$namearch);
 	/*require_once '/PHPExcel/Classes/PHPExcel.php';// Incluir la libreria PHPExcel
-	include '/PHPExcel/Classes/PHPExcel/IOFactory.php';// PHPExcel_IOFactory
 	require"comun.inc";
 	require"funciones.inc";
 	session_start();

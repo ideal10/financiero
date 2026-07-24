@@ -26,8 +26,8 @@ date_default_timezone_set("America/Bogota");
     <link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/css4.css?<?php echo filemtime('css/css4.css'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
-    <link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
-    <script src="sweetalert2/dist/sweetalert2.min.js"></script>
+    <link rel="stylesheet" href="node_modules/sweetalert2/dist/sweetalert2.min.css">
+    <script src="node_modules/sweetalert2/dist/sweetalert2.min.js"></script>
     <script src="css/programas.js?<?php filemtime('css/programas.js'); ?>"></script>
 </head>
 
@@ -99,7 +99,7 @@ date_default_timezone_set("America/Bogota");
             </div>
         </section>
     </main>
-    <script src="Librerias/vue/vue.min.js"></script>
+    <script src="node_modules/vue/dist/vue.min.js"></script>
     <script type="module" src="transporte/js/functions_caracterizacion_vehicular.js?<?= date('d_m_Y_h_i_s'); ?>"></script>
 </body>
 

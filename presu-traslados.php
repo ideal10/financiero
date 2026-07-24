@@ -626,7 +626,6 @@ date_default_timezone_set("America/Bogota");
 					$_POST[dncuentas] = array_values($_POST[dncuentas]);
 					$_POST[dcontras] = array_values($_POST[dcontras]);
 					$_POST[dcreditos] = array_values($_POST[dcreditos]);
-					require_once 'PHPExcel/Classes/PHPExcel/IOFactory.php';
 					$objPHPExcel = PHPExcel_IOFactory::load("$archivo");
 					foreach ($objPHPExcel->getWorksheetIterator() as $worksheet) {
 						$worksheetTitle     = $worksheet->getTitle();

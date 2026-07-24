@@ -10,13 +10,6 @@ ini_set('display_errors', 1);
 ini_set('display_startup_errors', 1);
 error_reporting(1);
 
-/* require_once '../../../PhpWord/Autoloader.php';
-\PhpOffice\PhpWord\Autoloader::register(); */
-
-// PHPWord SIN Composer
-require_once '../../../PHPWord/src/PhpWord/Autoloader.php';
-\PhpOffice\PhpWord\Autoloader::register();
-
 use PhpOffice\PhpWord\TemplateProcessor;
 
 // Validar método

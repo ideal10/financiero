@@ -28,7 +28,7 @@ date_default_timezone_set("America/Bogota");
 		src = "botones.js" >
 	</script>
 	<script src="JQuery/jquery-2.1.4.min.js"></script>
-	<script src="JQuery/autoNumeric-master/autoNumeric-min.js"></script>
+	<script src="node_modules/autonumeric/autonumeric.js"></script>
 	<script>
 		function guardar() {
 			var concepto = document.form2.concepto.value;

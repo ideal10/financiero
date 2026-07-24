@@ -1,7 +1,7 @@
 <?php
+	require_once __DIR__.'/vendor/autoload.php';
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
-	require_once 'PHPExcel/Classes/PHPExcel.php';
 	ini_set('max_execution_time',36000);
 	$objPHPExcel = new PHPExcel();
 	//----Propiedades----

@@ -6,7 +6,6 @@ require 'comun.inc';
 require 'funciones.inc';
 require "conversor.php";
 require "funcionesSP.inc.php";
-require_once "PHPExcel/Classes/PHPExcel.php";
 
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
