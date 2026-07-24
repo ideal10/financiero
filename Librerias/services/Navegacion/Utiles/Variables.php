@@ -3049,7 +3049,8 @@
 								"comando"=>"",
 								"orden"=>2,
 								"estado"=>1,
-								"ruta"=>"ccp-formatof05",
+								/* "ruta"=>"ccp-formatof05", */
+								"ruta"=>"informes/presupuesto/fut/formato-05",
 							],
 							[
 								"nombre"=>"Formato F06C - modificaciones al presupuesto de ingresos",
