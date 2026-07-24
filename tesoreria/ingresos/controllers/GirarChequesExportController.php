@@ -1,7 +1,6 @@
 <?php
   require_once '../../../Librerias/core/Helpers.php';
 require_once '../../../Librerias/core/Mysql.php';
-  require_once '../../../PHPExcel/Classes/PHPExcel.php';
   require_once '../../../tcpdf/tcpdf_include.php';
   require_once '../../../tcpdf/tcpdf.php';
   session_start();
