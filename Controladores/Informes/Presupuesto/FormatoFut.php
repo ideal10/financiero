@@ -14,7 +14,7 @@
         }
         
         public function formato5(){
-            if(true){
+            if(checkPermiso("r","informes/presupuesto/fut/exportar-formato-05")){
                 $data['botones'] = [
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/informes/presupuesto/fut/formato-05"],
                     "csv" => ["mostrar"=>true,"funcion"=>"exportar('csv')"],
@@ -31,13 +31,15 @@
         }
 
         public function getDatosIniciales(){
-            echo json_encode([
-                "secciones"=>getBases(),
-            ],JSON_UNESCAPED_UNICODE);
+            if(checkPermiso("r","informes/presupuesto/fut/exportar-formato-05")){
+                echo json_encode([
+                    "secciones"=>getBases(),
+                ],JSON_UNESCAPED_UNICODE);
+            }
         }
 
         public function exportarFormato5(){
-            if(true){
+            if(checkPermiso("r","informes/presupuesto/fut/exportar-formato-05")){
                 $this->data = json_decode($_POST["data"],true);
                 $arrFecha = explode("-",$this->data["fecha_final"]);
                 $strFecha = $arrFecha[0].$arrFecha[1];
@@ -76,8 +78,10 @@
         }
 
         public function getFormato05(){
-            $request = $this->model->selectRp($this->data);
-            echo json_encode($request,JSON_UNESCAPED_UNICODE);
+            if(checkPermiso("r","informes/presupuesto/fut/exportar-formato-05")){
+                $request = $this->model->selectRp($this->data);
+                echo json_encode($request,JSON_UNESCAPED_UNICODE);
+            }
             die();
         }
     }
