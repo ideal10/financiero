@@ -26,7 +26,7 @@ date_default_timezone_set("America/Bogota");
 	<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
 	<script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
 	<script type="text/javascript" src="JQuery/jquery-2.1.4.min.js?<?php echo filemtime('JQuery/jquery-2.1.4.min.js'); ?>"></script>
-	<script type="text/javascript" src="JQuery/autoNumeric-master/autoNumeric-min.js"></script>
+	<script type="text/javascript" src="node_modules/autonumeric/autonumeric.js"></script>
 	<script>
 		function ponprefijo(pref, opc, valor, valor2, cargo) {
 			parent.despliegamodalm2('hidden');

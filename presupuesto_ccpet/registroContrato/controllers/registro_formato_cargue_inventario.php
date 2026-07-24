@@ -1,8 +1,6 @@
 <?php
     require_once '../../../Librerias/core/Helpers.php';
     require_once '../../../Librerias/core/Mysql.php';
-    require_once '../../../PHPExcel/Classes/PHPExcel.php';
-    require_once '../../../PHPExcel/Classes/PHPExcel/IOFactory.php';
     session_start();
 
     if (!empty($_SESSION)) {
