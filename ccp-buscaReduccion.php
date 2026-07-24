@@ -315,8 +315,8 @@ date_default_timezone_set("America/Bogota");
         <div>
             <script src="https://unpkg.com/vue"></script>
             <script src="https://unpkg.com/vue-resource"></script>
-            <script src="Librerias/vue/vue.min.js"></script>
-            <script src="Librerias/vue/axios.min.js"></script>
+            <script src="node_modules/vue/dist/vue.min.js"></script>
+            <script src="node_modules/axios/dist/axios.min.js"></script>
 
 </body>
 

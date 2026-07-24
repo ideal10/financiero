@@ -31,8 +31,8 @@ if (!checkPermisoLegacy("r", "inve-informeDisponibilidadInventario.php")) {
 	<script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
 
 	<!-- sweetalert2 -->
-	<script src="sweetalert2/dist/sweetalert2.min.js"></script>
-	<link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
+	<script src="node_modules/sweetalert2/dist/sweetalert2.min.js"></script>
+	<link rel="stylesheet" href="node_modules/sweetalert2/dist/sweetalert2.min.css">
 </head>
 
 <body>
@@ -161,8 +161,8 @@ if (!checkPermisoLegacy("r", "inve-informeDisponibilidadInventario.php")) {
 		</section>
 	</form>
 
-	<script src="Librerias/vue/vue.min.js"></script>
-	<script src="Librerias/vue/axios.min.js"></script>
+	<script src="node_modules/vue/dist/vue.min.js"></script>
+	<script src="node_modules/axios/dist/axios.min.js"></script>
 	<script src="almacen/informeDisponibilidad/inve-informeDisponibilidad.js"></script>
 </body>
 
