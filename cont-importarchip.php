@@ -140,7 +140,6 @@ date_default_timezone_set("America/Bogota");
 						}
 					}
 					//echo $archivo;
-					require_once 'PHPExcel/Classes/PHPExcel.php';
 					$inputFileType = PHPExcel_IOFactory::identify($archivo);
 					$objReader = PHPExcel_IOFactory::createReader($inputFileType);
 					$objPHPExcel = $objReader->load($archivo);

@@ -1,7 +1,5 @@
 <?php
     require_once '../../../Librerias/core/Helpers.php';
-    require_once '../../../PHPExcel/Classes/PHPExcel.php';
-    require_once '../../../PHPExcel/Classes/PHPExcel/IOFactory.php';
     require_once '../models/registro_models.php';
     session_start();
     header('Content-Type: application/json');
