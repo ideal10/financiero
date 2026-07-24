@@ -20,7 +20,7 @@ date_default_timezone_set("America/Bogota");
 	<script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
 	<script src="JQuery/jquery-2.1.4.min.js"></script>
 	<script type="text/javascript" src="css/calendario.js?<?php echo filemtime('css/calendario.js'); ?>"></script>
-	<script src="JQuery/autoNumeric-master/autoNumeric-min.js"></script>
+	<script src="node_modules/autonumeric/autonumeric.js"></script>
 	<script>
 		function despliegamodal2(_valor, _pag, cod01, cod02) {
 			document.getElementById("bgventanamodal2").style.visibility = _valor;
