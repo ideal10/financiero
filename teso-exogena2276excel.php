@@ -1,7 +1,5 @@
 <?php
 	ini_set('max_execution_time', 3600);
-	require_once 'PHPExcel/Classes/PHPExcel.php';//Incluir la libreria PHPExcel
-	include 'PHPExcel/Classes/PHPExcel/IOFactory.php';// PHPExcel_IOFactory
 	require "comun.inc";
 	require "funciones.inc";
 	session_start();

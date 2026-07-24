@@ -20,7 +20,7 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 	<script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
 	<script src="JQuery/jquery-2.1.4.min.js"></script>
 	<script type="text/javascript" src="css/calendario.js?<?php echo filemtime('css/calendario.js'); ?>"></script>
-	<script src="JQuery/autoNumeric-master/autoNumeric-min.js"></script>
+	<script src="node_modules/autonumeric/autonumeric.js"></script>
 	<style>
 		.onoffswitch {
 			position: relative !important;
