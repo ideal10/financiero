@@ -25,9 +25,9 @@ date_default_timezone_set("America/Bogota");
     <script type="text/javascript" src="css/calendario.js?<?php echo filemtime('css/calendario.js'); ?>"></script>
     <script type="text/javascript" src="JQuery/jquery-2.1.4.min.js?<?php echo filemtime('JQuery/jquery-2.1.4.min.js'); ?>"></script>
     <link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
-    <link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
+    <link rel="stylesheet" href="node_modules/sweetalert2/dist/sweetalert2.min.css">
     <script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
-    <script src="sweetalert2/dist/sweetalert2.min.js"></script>
+    <script src="node_modules/sweetalert2/dist/sweetalert2.min.js"></script>
 
     <script>
         function ocultarTabla() {
@@ -483,13 +483,13 @@ date_default_timezone_set("America/Bogota");
     <!-- <link rel="stylesheet" href="https://unpkg.com/vue-multiselect@2.1.0/dist/vue-multiselect.min.css"> -->
     <link rel="stylesheet" href="multiselect.css">
 
-    <!-- <script src="Librerias/vue/vue.min.js"></script> -->
-    <script src="Librerias/vue/axios.min.js"></script>
-    <script src="xlsx/dist/xlsx.min.js"></script>
-    <script src="file-saver/dist/FileSaver.min.js"></script>
+    <!-- <script src="node_modules/vue/dist/vue.min.js"></script> -->
+    <script src="node_modules/axios/dist/axios.min.js"></script>
+    <script src="node_modules/xlsx/dist/xlsx.full.min.js"></script>
+    <script src="node_modules/file-saver/dist/FileSaver.min.js"></script>
     <script src="vue/presupuesto_ccp/ccp-ejecucionpresupuestal-vue-copy.js"></script>
-    <script src="sweetalert2/dist/sweetalert2.min.js"></script>
-    <link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
+    <script src="node_modules/sweetalert2/dist/sweetalert2.min.js"></script>
+    <link rel="stylesheet" href="node_modules/sweetalert2/dist/sweetalert2.min.css">
 
 
 
