@@ -31,9 +31,9 @@ if (!checkPermisoLegacy("r", "serv-costos_estandarbuscar.php")) {
     <link href="css/css4.css?<?php echo filemtime('css/css4.css'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
-    <link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
+    <link rel="stylesheet" href="node_modules/sweetalert2/dist/sweetalert2.min.css">
     <script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
-    <script src="sweetalert2/dist/sweetalert2.min.js"></script>
+    <script src="node_modules/sweetalert2/dist/sweetalert2.min.js"></script>
     <script src="vue/vue.min.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
     <script src="css/programas.js?<?php filemtime('css/programas.js'); ?>"></script>
     <script src="css/calendario.js?<?php filemtime('css/calendario.js'); ?>"></script>
@@ -157,8 +157,8 @@ if (!checkPermisoLegacy("r", "serv-costos_estandarbuscar.php")) {
 
     <script src="node_modules/read-excel-file/bundle/read-excel-file.min.js"></script>
     <script src="node_modules/xlsx/dist/xlsx.full.min.js"></script>
-    <script src="Librerias/vue/vue.min.js"></script>
-    <script src="Librerias/vue/axios.min.js"></script>
+    <script src="node_modules/vue/dist/vue.min.js"></script>
+    <script src="node_modules/axios/dist/axios.min.js"></script>
     <script type="module" src="servicios_publicos/servicios/js/costoEstandar_functions.js"></script>
 
 </body>

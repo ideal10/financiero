@@ -25,8 +25,8 @@ if (!checkPermisoLegacy("r", "adm-bloqueos.php")) {
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css4.css?<?php echo filemtime('css/css4.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="favicon.ico" rel="shortcut icon" />
-	<link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
-	<script src="sweetalert2/dist/sweetalert2.min.js"></script>
+	<link rel="stylesheet" href="node_modules/sweetalert2/dist/sweetalert2.min.css">
+	<script src="node_modules/sweetalert2/dist/sweetalert2.min.js"></script>
 	<script type="text/javascript" src="css/calendario03.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
 	<script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
 	<script>

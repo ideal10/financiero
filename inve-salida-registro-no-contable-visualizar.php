@@ -29,8 +29,8 @@ if (!checkPermisoLegacy("r", "inve-menu-registro-no-contable.php")) {
     <link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/css4.css?<?php echo filemtime('css/css4.css'); ?>" rel="stylesheet" type="text/css" />
     <link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
-    <link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
-    <script src="sweetalert2/dist/sweetalert2.min.js"></script>
+    <link rel="stylesheet" href="node_modules/sweetalert2/dist/sweetalert2.min.css">
+    <script src="node_modules/sweetalert2/dist/sweetalert2.min.js"></script>
     <script src="css/programas.js?<?php filemtime('css/programas.js'); ?>"></script>
     <style>
         [v-cloak] {
@@ -172,8 +172,8 @@ if (!checkPermisoLegacy("r", "inve-menu-registro-no-contable.php")) {
         <!-- Modales -->
     </section>
 
-    <script src="Librerias/vue/vue.min.js"></script>
-    <script src="Librerias/vue/axios.min.js"></script>
+    <script src="node_modules/vue/dist/vue.min.js"></script>
+    <script src="node_modules/axios/dist/axios.min.js"></script>
     <script type="module" src="almacen/js/functions_salida_no_contable.js?<?= date('d_m_Y_h_i_s'); ?>"></script>
 
 </body>
