@@ -98,7 +98,7 @@ date_default_timezone_set("America/Bogota");
 		while ($r = mysqli_fetch_row($resp)) {
 			$con2 = $i + $_POST['numpos'];
 			echo "<tr class='$co' style='text-transform:uppercase'";
-			if ($r[5] == 'Auxiliar') {
+			if ($r[5] == 'Auxiliar' || $r[5] == 'AUXILIAR') {
 				echo "onClick=\"javascript:ponprefijo('$r[0]','$r[1]','$_POST[tobjeto]','$_POST[tnobjeto]')\"";
 			}
 			echo ">
