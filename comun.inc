@@ -1,4 +1,5 @@
 <?php
+	require_once __DIR__.'/vendor/autoload.php';
 	session_start();
 	function obtenerCodigoDominio($dominio) {
 		$archivo = 'inizxy.txt';

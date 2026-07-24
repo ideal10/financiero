@@ -1,5 +1,5 @@
-<?php  
-	require_once 'PHPExcel/Classes/PHPExcel.php';
+<?php
+	require_once __DIR__.'/vendor/autoload.php';
 	$objPHPExcel = new PHPExcel();
 
 	//----Propiedades----

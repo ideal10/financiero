@@ -1,6 +1,5 @@
 <?php  
 //V 1000 12/12/2016
-	require_once 'PHPExcel/Classes/PHPExcel.php';
 	require"comun.inc";
 	require"funciones.inc";
 	session_start();

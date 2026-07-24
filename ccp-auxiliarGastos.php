@@ -100,8 +100,8 @@ titlepag();
             display: none;
         }
     </style>
-    <script src="sweetalert2/dist/sweetalert2.min.js"></script>
-    <link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
+    <script src="node_modules/sweetalert2/dist/sweetalert2.min.js"></script>
+    <link rel="stylesheet" href="node_modules/sweetalert2/dist/sweetalert2.min.css">
 
 </head>
 
@@ -1355,7 +1355,7 @@ titlepag();
     <!-- <script type="module" src="./ejemplo.js"></script> -->
     <!-- <script src="Librerias/vue3/dist/vue.global.js"></script> -->
     <script type="module" src="./presupuesto_ccpet/AuxiliarGastos/ccp-auxiliarGastos.js"></script>
-    <script src="Librerias/vue/axios.min.js"></script>
+    <script src="node_modules/axios/dist/axios.min.js"></script>
 
 </body>
 

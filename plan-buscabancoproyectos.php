@@ -220,8 +220,8 @@ date_default_timezone_set("America/Bogota");
 			</transition>
 		</div>
 	</div>
-	<script src="Librerias/vue/vue.min.js"></script>
-	<script src="Librerias/vue/axios.min.js"></script>
+	<script src="node_modules/vue/dist/vue.min.js"></script>
+	<script src="node_modules/axios/dist/axios.min.js"></script>
 	<script src="vue/presupuesto_ccp/plan-buscabancoproyectos.js?<?php echo date('d_m_Y_h_i_s'); ?>"></script>
 </body>
 

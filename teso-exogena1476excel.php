@@ -1,7 +1,5 @@
 <?php
 
-	require_once 'PHPExcel/Classes/PHPExcel.php';//Incluir la libreria PHPExcel
-	include 'PHPExcel/Classes/PHPExcel/IOFactory.php';// PHPExcel_IOFactory
 
     require_once './Librerias/vendor/autoload.php';
     require './vendor/autoload.php';
