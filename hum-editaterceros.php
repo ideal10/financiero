@@ -26,7 +26,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 	<script type="text/javascript" src="css/calendario.js?<?php echo filemtime('css/calendario.js'); ?>"></script>
 	<script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
 	<script type='text/javascript' src='JQuery/jquery-2.1.4.min.js'></script>
-	<script type="text/javascript" src="JQuery/alphanum/jquery.alphanum.js"></script>
+	<script type="text/javascript" src="node_modules/jquery.alphanum/jquery.alphanum.js"></script>
 	<script>
 		function guardar() {
 			var validacion01 = document.getElementById('apellido1').value;

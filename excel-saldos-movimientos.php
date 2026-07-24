@@ -2,7 +2,6 @@
     require "comun.inc";
 	require "funciones.inc";
 	require "validaciones.inc";
-    require_once 'PHPExcel/Classes/PHPExcel.php';
 
     $objPHPExcel = new PHPExcel();
     $objPHPExcel->setActiveSheetIndex(0)

@@ -1,7 +1,5 @@
 <?php //V 1000 12/12/16 ?> 
 <?php 
-	require_once '/PHPExcel/Classes/PHPExcel.php';// Incluir la libreria PHPExcel
-	include '/PHPExcel/Classes/PHPExcel/IOFactory.php';// PHPExcel_IOFactory
 	require"comun.inc";
 	require"funciones.inc";
 	session_start();

@@ -48,8 +48,8 @@ if (!checkPermisoLegacy("r", "serv-menuCertificados.php")) {
 			display: none;
 		}
 	</style>
-	<script src="sweetalert2/dist/sweetalert2.min.js"></script>
-	<link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
+	<script src="node_modules/sweetalert2/dist/sweetalert2.min.js"></script>
+	<link rel="stylesheet" href="node_modules/sweetalert2/dist/sweetalert2.min.css">
 </head>
 
 <body>
@@ -140,8 +140,8 @@ if (!checkPermisoLegacy("r", "serv-menuCertificados.php")) {
 		</section>
 	</form>
 
-	<script src="Librerias/vue/vue.min.js"></script>
-	<script src="Librerias/vue/axios.min.js"></script>
+	<script src="node_modules/vue/dist/vue.min.js"></script>
+	<script src="node_modules/axios/dist/axios.min.js"></script>
 	<script type="module" src="servicios_publicos/certificados/serv-certificadoPazySalvo.js"></script>
 
 </body>

@@ -31,8 +31,8 @@ $filtro2 = "'" . $_GET['filtro2'] . "'";
 	<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/css4.css?<?php echo filemtime('css/css4.css'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/tabs.css" rel="stylesheet" type="text/css" />
-	<link href="sweetalert2/dist/sweetalert2.min.css" rel="stylesheet">
-	<script src="sweetalert2/dist/sweetalert2.min.js"></script>
+	<link href="node_modules/sweetalert2/dist/sweetalert2.min.css" rel="stylesheet">
+	<script src="node_modules/sweetalert2/dist/sweetalert2.min.js"></script>
 	<script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
 	<script type="text/javascript" src="css/calendario.js?<?php echo filemtime('css/calendario.js'); ?>"></script>
 	<script type="text/javascript" src="JQuery/jquery-2.1.4.min.js?<?php echo filemtime('JQuery/jquery-2.1.4.min.js'); ?>"></script>

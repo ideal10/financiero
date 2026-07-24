@@ -1,6 +1,4 @@
 <?php
-	require_once 'PHPExcel/Classes/PHPExcel.php';
-    include '/PHPExcel/Classes/PHPExcel/IOFactory.php';
 	require "comun.inc";
 	require "funciones.inc";
     ini_set('max_execution_time',99999999);

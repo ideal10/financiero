@@ -25,8 +25,8 @@ if (!checkPermisoLegacy("w", "teso-consignaciones")) {
     <link href="css/style.css" rel="stylesheet" type="text/css" />
     <script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
     <script type='text/javascript' src='JQuery/jquery-2.1.4.min.js'></script>
-    <script type="text/javascript" src="JQuery/alphanum/jquery.alphanum.js"></script>
-    <script type="text/javascript" src="JQuery/autoNumeric-master/autoNumeric-min.js"></script>
+    <script type="text/javascript" src="node_modules/jquery.alphanum/jquery.alphanum.js"></script>
+    <script type="text/javascript" src="node_modules/autonumeric/autonumeric.js"></script>
     <script>
         function validar() {
             document.form2.submit();
