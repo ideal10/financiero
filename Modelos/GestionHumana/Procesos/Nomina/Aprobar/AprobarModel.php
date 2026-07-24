@@ -352,8 +352,8 @@
 			$return = "";
 			if(empty($request)){
 				$sql = "UPDATE humnomina_aprobado SET estado = ? WHERE id_aprob = $this->intConsecutivo";
-				$this->update("UPDATE comprobante_cab SET estado = ? WHERE tipo_comp = '4' AND numerotipo = $this->strLiquidacion",[0]);
-				$this->delete("DELETE FROM comprobante_det  WHERE tipo_comp = '4' AND numerotipo = $this->strLiquidacion");
+				$this->update("UPDATE comprobante_cab SET estado = ? WHERE tipo_comp = '4' AND numerotipo = $this->intConsecutivo",[0]);
+				$this->delete("DELETE FROM comprobante_det  WHERE tipo_comp = '4' AND numerotipo = $this->intConsecutivo");
 				$this->update("UPDATE humnomina SET estado =? WHERE id_nom = $this->strLiquidacion",['S']);
 				//$this->update("UPDATE hum_nom_cdp_rp SET estado=? WHERE nomina = $this->strLiquidacion",["S"]);
 				$request = $this->update($sql,['N']);
