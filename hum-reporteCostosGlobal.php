@@ -23,8 +23,8 @@ date_default_timezone_set("America/Bogota");
 	<link href="css/css4.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
 	<link href="css/style.css?<?php echo filemtime('css/style.css'); ?>" rel="stylesheet" type="text/css" />
-	<link href="sweetalert2/dist/sweetalert2.min.css" rel="stylesheet" />
-	<script src="sweetalert2/dist/sweetalert2.min.js"></script>
+	<link href="node_modules/sweetalert2/dist/sweetalert2.min.css" rel="stylesheet" />
+	<script src="node_modules/sweetalert2/dist/sweetalert2.min.js"></script>
 	<script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
 	<script type="text/javascript" src="css/calendario.js?<?php echo filemtime('css/calendario.js'); ?>"></script>
 	<script type="text/javascript" src="jquery-1.11.0.min.js"></script>

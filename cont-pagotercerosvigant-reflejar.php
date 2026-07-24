@@ -164,8 +164,8 @@
 		<script src="css/programas.js"></script>
 		<script src="css/calendario.js"></script>
 		<script type="text/javascript" src="jquery-1.11.0.min.js"></script>
-		<link href="sweetalert2/dist/sweetalert2.min.css" rel="stylesheet">
-		<script src="sweetalert2/dist/sweetalert2.min.js"></script>
+		<link href="node_modules/sweetalert2/dist/sweetalert2.min.css" rel="stylesheet">
+		<script src="node_modules/sweetalert2/dist/sweetalert2.min.js"></script>
 		<link href="css/css2.css?<?php echo filemtime('css/css2.css'); ?>" rel="stylesheet" type="text/css" />
 		<link href="css/css3.css?<?php echo filemtime('css/css3.css'); ?>" rel="stylesheet" type="text/css" />
 		<link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
