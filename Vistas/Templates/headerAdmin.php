@@ -37,7 +37,7 @@ if(isset($data['header']) && !$data['header']){ $isHeader = false; }
         <meta name="author" content="">
         <meta http-equiv="content-type" content="text/plain; charset=UTF-8"/>
 		<title><?= $titulo ?></title>
-        <link rel="stylesheet" href="<?=URL?>/sweetalert2/dist/sweetalert2.min.css">
+        <link rel="stylesheet" href="<?=URL?>/node_modules/sweetalert2/dist/sweetalert2.min.css">
         <link rel="stylesheet" href="<?=media()?>/plugins/owlcarousel/owl.carousel.min.css">
 		<link rel="stylesheet" href="<?=media()?>/plugins/owlcarousel/owl.theme.default.min.css">
         <script src="<?= media();?>/plugins/tinymce/tinymce.min.js"></script>
