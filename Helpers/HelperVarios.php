@@ -176,7 +176,7 @@
             return $arrBases;
         }
 
-        public static function exportarCsv($columnas,$datos,$nombre,$encabezado = []){
+        public static function exportarCsv($columnas,$datos,$nombre,$delimitador=",",$encabezado = []){
             if (ob_get_length()) {
                 ob_end_clean();
             }
@@ -204,9 +204,9 @@
                     foreach ($columnas as $col) {
                         $fila[] = isset($row[$col]) ? $row[$col] : "";
                     }
-                    fputcsv($output, $fila);
+                    fputcsv($output, $fila,$delimitador);
                 } else {
-                    fputcsv($output, $row);
+                    fputcsv($output, $row,$delimitador);
                 }
             }
 
