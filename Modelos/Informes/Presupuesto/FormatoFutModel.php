@@ -74,6 +74,9 @@
                 AND det.tipo_mov='201'
                 $vigencias $pago
                 GROUP BY det.bpim,
+                det.consvigencia,
+                det.vigencia,
+                cab.idcdp,
                 det.indicador_producto, 
                 det.fuente, 
                 det.seccion_presupuestal, 
@@ -87,9 +90,9 @@
                 foreach($request as $req){
                     $arrRubro = HelperPresupuesto::orderRubro($req);
                     $req["nombre_fuente"] = $this->selectFuenteF05($req["fuente"]);
-                    $req["valor"] = $this->selectRpSaldo($req,$con);
                     $req["nombre_rubro"] = $arrRubro["nombre"];
                     $req["rubro"] = $arrRubro["codigo"];
+                    $req["valor"] = $this->selectRpSaldo($req,$con);
                     $req["nombre"] = $base["nombre"];
                     $base["detalle"][] = $req;
                     $info[] = $req;
@@ -103,7 +106,9 @@
             $sql = "SELECT SUM(valor) as valor
             FROM ccpetrp_detalle 
             WHERE cuenta = '$req[cuenta]' 
-            AND indicador_producto = '$req[indicador_producto]' 
+            AND indicador_producto = '$req[indicador]' 
+            AND medio_pago = '$req[medio_pago]' 
+            AND codigo_vigenciag = '$req[vigencia_gasto]' 
             AND bpim = '$req[bpim]' 
             AND fuente = '$req[fuente]' 
             AND consvigencia = '$req[rp]' 
@@ -111,6 +116,7 @@
             AND seccion_presupuestal = '$req[seccion_presupuestal]' 
             AND meta = '$req[meta]'
             AND tipo_mov LIKE '4%'";
+
             $valor =$req["valor"] - $con->select($sql)["valor"];
             return $valor;
         }
