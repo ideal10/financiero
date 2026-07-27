@@ -23,30 +23,28 @@ use AMS\PropertyTax;
             try {
                 return (new PropertyTax())->getAccountStatement($intId);
             } catch (\AMS\ApiException $e) {
-                return [];
+                if ($e->statusCode === 404) {
+                    return [];
+                }
+
+                throw $e;
             }
         }
 
         /**
          * Crea un AuthorizedInvoice en AMS a partir de las vigencias seleccionadas
-         * de un estado de cuenta existente.
+         * de un estado de cuenta ya cargado por el llamador (selectEstado()).
          *
-         * @param int $intId ID del estado de cuenta (estado_cuentas)
+         * @param array $arrEstado Estado de cuenta ya cargado (selectEstado())
          * @param array $data Datos de la liquidación, incluyendo las vigencias seleccionadas
          * @return int Consecutivo de la factura autorizada creada en AMS. financiero usa este
          *             mismo número como su propio `idpredial` (tesoliquidapredial), no el ULID.
-         * @throws \Exception Si el estado de cuenta no existe o no hay vigencias seleccionadas
+         * @throws \Exception Si el estado de cuenta no tiene consecutivo válido o no hay vigencias seleccionadas
          */
-        public function insertFacturaPredial(int $intId, array $data): int
+        public function insertFacturaPredial(array $arrEstado, array $data): int
         {
-            if ($intId <= 0) {
-                throw new \InvalidArgumentException("ID de estado de cuenta no válido");
-            }
-
-            $arrEstado = $this->selectEstado($intId);
-
-            if (empty($arrEstado)) {
-                throw new \Exception("El estado de cuenta no existe.");
+            if (empty($arrEstado['consecutive'])) {
+                throw new \Exception("El estado de cuenta no tiene un consecutivo válido.");
             }
 
             $selectedYears = array_map(fn($v) => (int) $v['vigencia'], $data['liquidacion']['vigencias'] ?? []);
@@ -67,6 +65,11 @@ use AMS\PropertyTax;
 
         public function insertLiquidaPredial(array $data,int $idLiquidacion){
             $arrInfoAvaluo = $this->selectInfoPredio($data['codigo_catastro'],$data['documento']);
+
+            if ($arrInfoAvaluo === null) {
+                throw new \Exception("No se encontró información del predio.");
+            }
+
             $this->intId = $idLiquidacion;
             $arrLiquidacion = $data['liquidacion'];
             $arrVigencias = $arrLiquidacion['vigencias'];
