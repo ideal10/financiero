@@ -753,6 +753,13 @@ date_default_timezone_set("America/Bogota");
 								$numerorecaudos = $r[0];
 							}
 							if ($numerorecaudos == 0) {
+								try {
+									(new PropertyTax())->recordPaymentReceipt($_POST['totalc'], (int) $_POST['idrecaudo']);
+								} catch (\AMS\ApiException $e) {
+									echo "<script>despliegamodalm('visible','2','No se pudo registrar el recibo de pago en AMS, intente de nuevo.');</script>";
+									die();
+								}
+
 								if (@$_POST['modorec'] == 'caja') {
 									$cuentacb = $_POST['cuentacaja'];
 									$cajas = $_POST['cuentacaja'];
@@ -790,8 +797,6 @@ date_default_timezone_set("America/Bogota");
 
 								$sqlr = "Select * from tesoliquidapredial_det where idpredial=" . $_POST['idrecaudo'];
 								$resq = mysqli_query($linkbd, $sqlr);
-
-								(new PropertyTax())->recordPaymentReceipt($_POST['totalc'], (int) $_POST['idrecaudo']);
 
 								while ($rq = mysqli_fetch_row($resq)) {
 									$sqlr2 = "update tesoprediosavaluos set pago='S' where codigocatastral=(select codigocatastral from tesoliquidapredial WHERE idpredial=" . $_POST['idrecaudo'] . ") AND vigencia=$rq[1]";
