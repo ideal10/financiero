@@ -39,6 +39,10 @@
                 if(!empty($request)){
                     $cabecera = $request;
                     $predio = $this->selectInfoPredio($cabecera['codcatastral'],$cabecera['tercero']);
+                    if($predio === null){
+                        echo json_encode(array("status"=>false,"consecutivo"=>$this->selectConsecutivo()),JSON_UNESCAPED_UNICODE);
+                        die();
+                    }
                     $detalle = $this->selectDetalle($cabecera['idacuerdo'],$predio['id']);
                     $cuotas = $this->selectCuotas($cabecera['idacuerdo']);
                     $arrData = array(
@@ -85,10 +89,14 @@
             WHERE idacuerdo = $id ORDER BY vigencia DESC";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
 
+            $assessmentsByYear = [];
+            foreach ((new PropertyTax())->getAssessments($idPredio) as $assessment) {
+                $assessmentsByYear[$assessment['fiscal_year']] = $assessment;
+            }
+
             $total = count($request);
             for ($i=0; $i < $total ; $i++) {
-                $assessments = (new PropertyTax())->getAssessment($idPredio, (int) $request[$i]['vigencia']);
-                $request_avaluo = $assessments[0] ?? null;
+                $request_avaluo = $assessmentsByYear[(int) $request[$i]['vigencia']] ?? null;
 
                 $request[$i]['valor_avaluo'] = intval($request_avaluo['total_value'] ?? 0);
                 $request[$i]['predial'] = intval($request[$i]['predial']);
