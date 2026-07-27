@@ -179,7 +179,11 @@
          */
         public function selectEstadosCuentas(): array
         {
-            $accountStatements = (new PropertyTax())->getUnconvertedAccountStatements(true);
+            try {
+                $accountStatements = (new PropertyTax())->getUnconvertedAccountStatements(true);
+            } catch (\AMS\ApiException $e) {
+                return [];
+            }
 
             return array_map(function ($statement) {
                 $statement['assessments'] = array_map(
