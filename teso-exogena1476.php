@@ -119,8 +119,6 @@ date_default_timezone_set("America/Bogota");
 				<div class="subpantallap" style="height:65%; width:99.7%;">
 					<?php
 					if ($_POST['oculto']) {
-						// NOTE: AMS 0.2's `properties` table has no equivalent of legacy `p.total`
-						// (co-owner count used below for porcentaje_participacion) — defaults to 1.
 						$report = (new PropertyTax())->generateExogenaReport((int) $_POST['vigencias']);
 						$request = array_map(fn($r) => [
 							'documento' => $r['owner_identification_number'],
@@ -130,8 +128,8 @@ date_default_timezone_set("America/Bogota");
 							'predio_estrato_id' => $r['stratum'],
 							'codigo_catastro' => $r['cadastral_code'],
 							'tasa_por_mil' => $r['rate_per_mille'],
-							'total' => 1,
-							'matriculo_inmobiliaria' => $r['registration_number'],
+							'total' => $r['owner_count'],
+							'matricula_inmobiliaria' => $r['registration_number'],
 							'destino_economico' => $r['economic_destination_code'],
 						], $report);
 
@@ -231,7 +229,7 @@ date_default_timezone_set("America/Bogota");
 								<td>$valimp</td>
 								<td>$npm</td>
 								<td>" . $request[$i]['codigo_catastro'] . "</td>
-								<td>" . $request[$i]['matriculo_inmobiliaria'] . "</td>
+								<td>" . $request[$i]['matricula_inmobiliaria'] . "</td>
 								<td>0</td>
 								<td>$tipre</td>
 								<td>" . $destino . "</td>
