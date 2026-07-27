@@ -68,7 +68,7 @@
                 INNER JOIN ccpetrp cab 
                     ON cab.consvigencia = det.consvigencia 
                     AND cab.vigencia = det.vigencia 
-                INNER JOIN terceros t ON t.cedulanit = cab.tercero
+                LEFT JOIN terceros t ON t.cedulanit = cab.tercero
                 WHERE cab.fecha  BETWEEN '$data[fecha_inicial]' AND '$data[fecha_final]'
                 AND cab.tipo_mov='201' 
                 AND det.tipo_mov='201'
@@ -80,7 +80,8 @@
                 det.codigo_vigenciag, 
                 det.medio_pago,
                 det.meta,
-                det.cuenta";
+                det.cuenta
+                ORDER BY det.consvigencia";
 
                 $request = $con->select_all($sql);
                 foreach($request as $req){
@@ -89,11 +90,13 @@
                     $req["valor"] = $this->selectRpSaldo($req,$con);
                     $req["nombre_rubro"] = $arrRubro["nombre"];
                     $req["rubro"] = $arrRubro["codigo"];
+                    $req["nombre"] = $base["nombre"];
+                    $base["detalle"][] = $req;
                     $info[] = $req;
                 }
             }
 
-            return $info;
+            return ["secciones" => $arrBases, "detalle"=>$info];
         }
 
         private function selectRpSaldo($req,$con){
@@ -103,12 +106,11 @@
             AND indicador_producto = '$req[indicador_producto]' 
             AND bpim = '$req[bpim]' 
             AND fuente = '$req[fuente]' 
-            AND consvigencia = '$req[consvigencia]' 
+            AND consvigencia = '$req[rp]' 
             AND vigencia = '$req[vigencia]' 
             AND seccion_presupuestal = '$req[seccion_presupuestal]' 
             AND meta = '$req[meta]'
             AND tipo_mov LIKE '4%'";
-
             $valor =$req["valor"] - $con->select($sql)["valor"];
             return $valor;
         }
@@ -117,12 +119,6 @@
             $sql = "SELECT fuentef05 as fuente FROM ccpet_homologarfuentesf05 WHERE fuenteCuipo = '$fuente'";
             $request = $this->select($sql);
             return !empty($request) ? $request["fuente"] : HelperPresupuesto::getNombreFuente($fuente);
-        }
-
-        private function selectNombreCuenta($codigo){
-            $sql = "SELECT nombre FROM cuentasccpet WHERE codigo = '$codigo'";
-            $request = $this->select($sql);
-            return $request["nombre"];
         }
     }
 ?>

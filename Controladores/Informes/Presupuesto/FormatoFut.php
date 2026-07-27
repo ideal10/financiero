@@ -43,7 +43,7 @@
                 $this->data = json_decode($_POST["data"],true);
                 $arrFecha = explode("-",$this->data["fecha_final"]);
                 $strFecha = $arrFecha[0].$arrFecha[1];
-                $request = $this->model->selectRp($this->data);
+                $request = $this->model->selectRp($this->data)["detalle"];
 
                 foreach($request as &$req){
                     $req["nombre_rubro"] = str_replace([",",";"]," ",$req["nombre_rubro"]);

@@ -61,7 +61,7 @@ const app = {
             const objData = await response.json();
             this.isLoading = false;
             
-            this.arrData = objData;
+            this.arrData = objData.secciones;
         },
 
         exportar:async function(tipo){

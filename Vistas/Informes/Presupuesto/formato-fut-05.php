@@ -55,19 +55,24 @@
             </tr>
         </thead>
         <tbody>
-            <tr v-for="(data,index) in arrData" :key="index">
-                <td class="text-center">{{data.rp}}</td>
-                <td>{{data.rubro}}</td>
-                <td>{{data.nombre_rubro}}</td>
-                <td>{{data.nombre_fuente}}</td>
-                <td class="text-center">{{data.fecha_formato}}</td>
-                <td class="text-right">{{$formatNumber(data.valor)}}</td>
-                <td class="text-center">{{data.cdp}}</td>
-                <td>{{data.contrato}}</td>
-                <td>{{data.objeto}}</td>
-                <td>{{data.nombre_tercero}}</td>
-                <td>{{data.tercero}}</td>
-            </tr>
+            <template v-for="(cab,i) in arrData" :key="i">
+                <tr class="bg-blue-light">
+                    <td class="text-center fw-bold" colspan="11">{{cab.codigo+"-"+cab.nombre}}</td>
+                </tr>
+                <tr v-for="(data,j) in cab.detalle" :key="j">
+                    <td class="text-center">{{data.rp}}</td>
+                    <td>{{data.rubro}}</td>
+                    <td>{{data.nombre_rubro}}</td>
+                    <td>{{data.nombre_fuente}}</td>
+                    <td class="text-center">{{data.fecha_formato}}</td>
+                    <td class="text-right">{{$formatNumber(data.valor)}}</td>
+                    <td class="text-center">{{data.cdp}}</td>
+                    <td>{{data.contrato}}</td>
+                    <td>{{data.objeto}}</td>
+                    <td>{{data.nombre_tercero}}</td>
+                    <td>{{data.tercero}}</td>
+                </tr>
+            </template>    
         </tbody>
     </table>
 </div>
