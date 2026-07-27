@@ -122,7 +122,7 @@ if (!checkPermisoLegacy("r", "contra-expedirpaa.php")) {
 				showCancelButton: true,
 				confirmButtonColor: '#3085d6',
 				cancelButtonColor: '#d33',
-				confirmButtonText: "Sí, eliminar",
+				confirmButtonText: "Sí, anular",
 				cancelButtonText: "No, cancelar"
 			}).then(async function(result) {
 				if (result.isConfirmed) {
