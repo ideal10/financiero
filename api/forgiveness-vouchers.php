@@ -2,11 +2,10 @@
 
 require __DIR__ . '/../vendor/autoload.php';
 require __DIR__ . '/../comun.inc';
-require __DIR__ . '/_auth.php';
 
 header('Content-Type: application/json;charset=utf8');
 
-require_ams_service_token();
+ams_require_inbound_token();
 
 const TIPO_COMP_PRESCRIPCION = 18;
 const CONCEPTO_PREDIAL = '01';
