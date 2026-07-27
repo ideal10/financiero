@@ -328,7 +328,7 @@ date_default_timezone_set("America/Bogota");
 
 						if ($predial > 0 && $bomberil > 0) {
 							echo "<tr class='saludo3'>
-												<td>$value[codigo_catastro]</td>
+												<td>$row[codigo_catastro]</td>
 												<td>$row[direccion]</td>
 												<td>$row[documento]</td>
 												<td>$row[nombre_propietario]</td>
