@@ -83,19 +83,24 @@ $objPHPExcel->setActiveSheetIndex(0)
 
     for($x = 0; $x < count($_POST['nreciboE']); $x++ )
     {
+        $valorEditado = trim($_POST['valorE'][$x]);
+        $valorEditado = str_replace(',', '', $valorEditado);
+        $valorEditado = str_replace('.', ',', $valorEditado);
         $objPHPExcel->setActiveSheetIndex(0)
         ->setCellValueExplicit ("A$i", $_POST['nreciboE'][$x], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
         ->setCellValueExplicit ("B$i", $_POST['conceptoE'][$x], PHPExcel_Cell_DataType :: TYPE_STRING)
         ->setCellValueExplicit ("C$i", $_POST['fechaE'][$x], PHPExcel_Cell_DataType :: TYPE_STRING)
         ->setCellValueExplicit ("D$i", $_POST['numContribuyenteE'][$x], PHPExcel_Cell_DataType :: TYPE_STRING)
         ->setCellValueExplicit ("E$i", $_POST['nomContribuyenteE'][$x], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("F$i", $_POST['valorE'][$x], PHPExcel_Cell_DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("F$i", $valorEditado,  PHPExcel_Cell_DataType :: TYPE_NUMERIC)
         ->setCellValueExplicit ("G$i", $_POST['nliquiE'][$x], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
         ->setCellValueExplicit ("H$i", $_POST['tipoE'][$x], PHPExcel_Cell_DataType :: TYPE_STRING)
         ->setCellValueExplicit ("I$i", $_POST['estadoE'][$x], PHPExcel_Cell_DataType :: TYPE_STRING)
         ;
+        $objPHPExcel->getActiveSheet()->getStyle("F$i")->getNumberFormat()->setFormatCode('#,##0.00');
         $objPHPExcel->getActiveSheet()->getStyle("A$i:I$i")->applyFromArray($borders);
         $i++;
+        
     }
 
     //----Propiedades de la hoja
