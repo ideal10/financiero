@@ -15,6 +15,15 @@ function numberOr(value, fallback = 0){
     return value === null || value === undefined ? fallback : Number(value);
 }
 
+function matches(e, search){
+    const owner = e.property?.latest_main_owner;
+    const address = e.property?.latest_record?.address ?? "";
+    return (owner?.name ?? "").toLowerCase().includes(search)
+        || (e.property?.cadastral_code ?? "").toLowerCase().includes(search)
+        || address.toLowerCase().includes(search)
+        || (owner?.identification_number ?? "").toLowerCase().includes(search);
+}
+
 var app = new Vue({
     el:"#myapp",
     data() {
@@ -82,6 +91,10 @@ var app = new Vue({
                 return false;
             }
             const periodos = this.arrVigencias.filter(e=>e.is_checked).map(this.periodoParaGuardar);
+            if(periodos.length === 0){
+                Swal.fire("Error","Debe seleccionar al menos una vigencia","error");
+                return false;
+            }
             const owner = this.objData.property?.latest_main_owner;
             const obj = {
                 codigo:this.objData.property?.cadastral_code,
@@ -158,16 +171,9 @@ var app = new Vue({
             this.arrCuotas = [];
             let search = this.txtSearch.toLowerCase();
             if(type == ""){
-                this.objData = this.arrData.filter(e=>{
-                    const owner = e.property?.latest_main_owner;
-                    const address = e.property?.latest_record?.address ?? "";
-                    return (owner?.name ?? "").toLowerCase().includes(search)
-                        || (e.property?.cadastral_code ?? "").toLowerCase().includes(search)
-                        || address.toLowerCase().includes(search)
-                        || (owner?.identification_number ?? "").toLowerCase().includes(search);
-                })[0];
+                this.objData = this.arrData.filter(e=>matches(e, search))[0];
                 if(typeof this.objData !="undefined"){
-                    this.arrVigencias = this.objData.assessments;
+                    this.arrVigencias = this.objData.assessments ?? [];
                     this.getTotales();
                     this.getCuotas();
                 }else{
@@ -175,21 +181,14 @@ var app = new Vue({
                     Swal.fire("","El predio que busca no existe o no se ha generado un estado de cuenta al dia","warning");
                 }
             }else{
-                this.arrDataCopy = [...this.arrData.filter(e=>{
-                    const owner = e.property?.latest_main_owner;
-                    const address = e.property?.latest_record?.address ?? "";
-                    return (owner?.name ?? "").toLowerCase().includes(search)
-                        || (e.property?.cadastral_code ?? "").toLowerCase().includes(search)
-                        || address.toLowerCase().includes(search)
-                        || (owner?.identification_number ?? "").toLowerCase().includes(search);
-                })];
+                this.arrDataCopy = [...this.arrData.filter(e=>matches(e, search))];
                 this.txtResultados = this.arrDataCopy.length;
             }
 
         },
         selectItem:function({...item}){
             this.objData = item;
-            this.arrVigencias = this.objData.assessments;
+            this.arrVigencias = this.objData.assessments ?? [];
             this.getTotales();
             this.getCuotas();
             this.isModalCuenta = false;
