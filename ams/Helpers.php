@@ -29,7 +29,7 @@ if (! function_exists('ams_env')) {
      */
     function ams_env(string $key): string
     {
-        $value = getenv($key);
+        $value = $_ENV[$key] ?? $_SERVER[$key] ?? getenv($key);
 
         if ($value === false || $value === '') {
             throw new \RuntimeException("Missing required AMS bridge config: {$key}. Set it in .env (see .env.example).");
