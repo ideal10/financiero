@@ -75,6 +75,16 @@ class PropertyTax
         return $this->client->get("/property-tax/properties/{$propertyId}/assessments", ['fiscal_year' => $fiscalYear]);
     }
 
+    /**
+     * All of a property's assessments across every fiscal year, in one
+     * request — avoids one getAssessment() call per fiscal_year when the
+     * caller needs several years for the same property.
+     */
+    public function getAssessments(string $propertyId): array
+    {
+        return $this->client->get("/property-tax/properties/{$propertyId}/assessments");
+    }
+
     public function softDeleteInvoice(int $consecutive): array
     {
         return $this->client->delete("/property-tax/invoices/{$consecutive}");
@@ -86,7 +96,7 @@ class PropertyTax
             'invoice_consecutive' => $invoiceConsecutive,
             'authorized_invoice_consecutive' => $authorizedInvoiceConsecutive,
             'amount' => $amount,
-        ]));
+        ], fn ($v) => $v !== null));
     }
 
     public function reversePaymentReceipt(int $consecutive): array
@@ -136,7 +146,7 @@ class PropertyTax
             'account_statement_consecutive' => $accountStatementConsecutive,
             'installments' => $installments,
             'assessment_ids' => $assessmentIds,
-        ]));
+        ], fn ($v) => $v !== null));
     }
 
     public function getAgreement(int $consecutive): array
