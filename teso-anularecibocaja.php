@@ -316,6 +316,7 @@ date_default_timezone_set("America/Bogota");
 					mysqli_query($linkbd, $sqlr);
 
 					//********PREDIAL O RECAUDO SE ACTIVA COLOCAR 'S'
+					$reversalFailed = false;
 					if ($row[10] == '1') {
 						$sql = "SELECT FIND_IN_SET($_POST[var1],recibo),idacuerdo FROM tesoacuerdopredial ";
 						$result = mysqli_query($linkbd, $sql);
@@ -345,28 +346,37 @@ date_default_timezone_set("America/Bogota");
 							$sqlr = "select * from tesoliquidapredial_det  where idpredial=$row[4]";
 							$res = mysqli_query($linkbd, $sqlr);
 
-							(new PropertyTax())->reverseInvoicePayment((int) $row[4]);
+							try {
+								(new PropertyTax())->reverseInvoicePayment((int) $row[4]);
+							} catch (\AMS\ApiException $e) {
+								$reversalFailed = true;
+								echo "<script>despliegamodalm('visible','2','No se pudo reversar el pago en AMS, intente de nuevo.');</script>";
+							}
 
-							while ($rf = mysqli_fetch_row($res)) {
-								$sqlr = "update tesoprediosavaluos set pago='S' where codigocatastral='$codcat' and vigencia='$rf[1]'";
-								mysqli_query($linkbd, $sqlr);
+							if (!$reversalFailed) {
+								while ($rf = mysqli_fetch_row($res)) {
+									$sqlr = "update tesoprediosavaluos set pago='S' where codigocatastral='$codcat' and vigencia='$rf[1]'";
+									mysqli_query($linkbd, $sqlr);
+								}
 							}
 						}
 					}
 
-					if ($row[10] == '2') {
-						$sqlr = "update tesoindustria set estado='S' where id_industria=$row[4]";
+					if (!$reversalFailed) {
+						if ($row[10] == '2') {
+							$sqlr = "update tesoindustria set estado='S' where id_industria=$row[4]";
+							mysqli_query($linkbd, $sqlr);
+						}
+
+						if ($row[10] == '3') {
+							$sqlr = "update tesorecaudos set estado='S' where id_recaudo=$row[4]";
+							mysqli_query($linkbd, $sqlr);
+						}
+
+						//******** RECIBO DE CAJA ANULAR 'N'
+						$sqlr = "update tesoreciboscaja set estado='N' where id_recibos=$row[0]";
 						mysqli_query($linkbd, $sqlr);
 					}
-
-					if ($row[10] == '3') {
-						$sqlr = "update tesorecaudos set estado='S' where id_recaudo=$row[4]";
-						mysqli_query($linkbd, $sqlr);
-					}
-
-					//******** RECIBO DE CAJA ANULAR 'N'	 
-					$sqlr = "update tesoreciboscaja set estado='N' where id_recibos=$row[0]";
-					mysqli_query($linkbd, $sqlr);
 					//******** Disminuir En 1 cuota predial
 				} else {
 					echo "<script>despliegamodalm('visible','2','No Tiene los Permisos para Modificar este Documento');</script>";
