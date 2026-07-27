@@ -25,8 +25,6 @@
       ),
     );
 	// Agregar Informacion
-	// NOTE: AMS 0.2's `properties` table has no equivalent of legacy `p.total`
-	// (co-owner count used below for porcentaje_participacion) — defaults to 1.
     $report = (new PropertyTax())->generateExogenaReport((int) $_POST['vigencias']);
     $request = array_map(fn($r) => [
         'documento' => $r['owner_identification_number'],
@@ -36,7 +34,7 @@
         'predio_estrato_id' => $r['stratum'],
         'codigo_catastro' => $r['cadastral_code'],
         'tasa_por_mil' => $r['rate_per_mille'],
-        'total' => 1,
+        'total' => $r['owner_count'],
         'matricula_inmobiliaria' => $r['registration_number'],
         'destino_economico' => $r['economic_destination_code'],
     ], $report);
