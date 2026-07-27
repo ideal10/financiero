@@ -1,0 +1,26 @@
+#!/bin/sh
+set -e
+
+# Sail-style UID matching: remap www-data to the host user's UID (passed via
+# WWWUSER) so files composer/npm/php create in the bind-mounted repo aren't
+# left root-owned on the host. WWWGROUP is baked in at build time (Dockerfile
+# ARG), since usermod/groupmod for the primary group needs to happen before
+# the image layer is finalized to avoid churn on every container start.
+if [ -n "$WWWUSER" ]; then
+    usermod -u "$WWWUSER" www-data
+fi
+
+mkdir -p archivos barras balances files informacion logs
+chown -R www-data:www-data archivos barras balances files informacion logs 2>/dev/null || true
+
+if [ ! -d vendor ]; then
+    echo "start-container: vendor/ not found — run './sail composer install' once the container is up" >&2
+fi
+if [ ! -d node_modules ]; then
+    echo "start-container: node_modules/ not found — run './sail npm install' once the container is up" >&2
+fi
+
+# Reuse the deploy image's zxy.inc.php generator (same DB_* env var
+# contract) so dev boots the exact same way production does, instead of a
+# second copy of this logic drifting out of sync.
+exec sh /var/www/html/docker/deploy/entrypoints/app.sh
