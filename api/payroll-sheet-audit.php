@@ -2,11 +2,10 @@
 
 require __DIR__ . '/../vendor/autoload.php';
 require __DIR__ . '/../comun.inc';
-require __DIR__ . '/_auth.php';
 
 header('Content-Type: application/json;charset=utf8');
 
-require_ams_service_token();
+ams_require_inbound_token();
 
 $input = json_decode(file_get_contents('php://input'), true) ?? [];
 
