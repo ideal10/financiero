@@ -3,6 +3,7 @@
 namespace AMS;
 
 use GuzzleHttp\Client as GuzzleClient;
+use GuzzleHttp\Exception\GuzzleException;
 use GuzzleHttp\Exception\RequestException;
 
 class Client
@@ -11,7 +12,7 @@ class Client
 
     public function __construct(?GuzzleClient $http = null)
     {
-        $this->http = $http ?? new GuzzleClient;
+        $this->http = $http ?? new GuzzleClient(['connect_timeout' => 5, 'timeout' => 30]);
     }
 
     private function request(string $method, string $path, array $options = []): array
@@ -23,8 +24,8 @@ class Client
 
         try {
             $response = $this->http->request($method, ams_api($path), $options);
-        } catch (RequestException $e) {
-            $response = $e->getResponse();
+        } catch (GuzzleException $e) {
+            $response = $e instanceof RequestException ? $e->getResponse() : null;
 
             if ($response === null) {
                 throw new ApiException($e->getMessage(), 0);
