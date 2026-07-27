@@ -32,6 +32,11 @@
          * any recorded AgreementPayments AMS-side and returns the agreement's
          * fiscal years, same shape the caller previously read out of the
          * legacy `factura_predials` JSON blob.
+         *
+         * This (and insertLiquidacion() below, via recordAgreementPayment())
+         * is also what owns flipping the predio's "paid" state AMS-side —
+         * there is no separate local `predio_avaluos.pagado` flag left to
+         * update once this has run.
          */
         public function revertLiquidacion($con, int $id): array
         {
@@ -60,6 +65,10 @@
                 0,
             );
 
+            if ($abonoTotal <= 0) {
+                throw new \Exception('El valor del abono debe ser mayor a cero.');
+            }
+
             $installments = [];
             $running = 0;
             foreach ($arrData['cuotas'] ?? [] as $cuota) {
@@ -72,10 +81,18 @@
                 $running += $amount;
             }
 
+            if (empty($installments)) {
+                throw new \Exception('No hay cuotas pendientes para aplicar el abono.');
+            }
+
             $payment = (new PropertyTax())->recordAgreementPayment((int) $arrData['id'], $installments);
 
+            if (! isset($payment['consecutive'])) {
+                throw new \Exception('AMS no devolvió un consecutivo válido para el pago del acuerdo.');
+            }
+
             return [
-                'liquidacion' => $payment['consecutive'] ?? null,
+                'liquidacion' => $payment['consecutive'],
                 'concepto' => $arrData['concepto'],
             ];
         }
