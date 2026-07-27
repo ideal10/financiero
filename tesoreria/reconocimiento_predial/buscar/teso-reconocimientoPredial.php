@@ -151,11 +151,15 @@
                 $tasa = abs($record['rate_per_mille'] ?? 0);
                 $predial = ($avaluo * $tasa) / 1000;
 
-                $tasaAmbiental = $envRate['rate'];
-                if ($envRate['basis'] === 'property_charge') {
-                    $ambiental = ceil($predial * ($tasaAmbiental / $envRate['divisor']));
+                if (isset($envRate['rate'], $envRate['basis'], $envRate['divisor']) && $envRate['divisor'] != 0) {
+                    $tasaAmbiental = $envRate['rate'];
+                    if ($envRate['basis'] === 'property_charge') {
+                        $ambiental = ceil($predial * ($tasaAmbiental / $envRate['divisor']));
+                    } else {
+                        $ambiental = ceil(($avaluo * $tasaAmbiental) / $envRate['divisor']);
+                    }
                 } else {
-                    $ambiental = ceil(($avaluo * $tasaAmbiental) / $envRate['divisor']);
+                    $ambiental = 0;
                 }
 
                 $tipoPredio = substr($codigoCatastro,0,2) == "00" ? 21 : 20;
