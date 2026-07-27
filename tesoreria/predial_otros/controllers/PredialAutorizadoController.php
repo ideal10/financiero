@@ -9,7 +9,12 @@
         public function getData(){
             if(!empty($_SESSION)){
                 $intId = intval($_POST['codigo']);
-                $arrEstado = $this->selectEstado($intId);
+                try {
+                    $arrEstado = $this->selectEstado($intId);
+                } catch (\AMS\ApiException $e) {
+                    echo json_encode(array("status"=>false,"msg"=>"No se pudo consultar el estado de cuenta, intente de nuevo."),JSON_UNESCAPED_UNICODE);
+                    return;
+                }
                 $arrEstado['data']=json_decode($arrEstado['data']);
                 echo json_encode($arrEstado,JSON_UNESCAPED_UNICODE);
             }
@@ -20,7 +25,11 @@
                     $arrResponse = array("status"=>false,"msg"=>"Error de datos");
                 }else{
                     $intId = intval($_POST['codigo']);
-                    $arrEstado = $this->selectEstado($intId);
+                    try {
+                        $arrEstado = $this->selectEstado($intId);
+                    } catch (\AMS\ApiException $e) {
+                        $arrEstado = null;
+                    }
                     if(!empty($arrEstado)){
                         $arrDet = json_decode($_POST['data'],true);
                         $arrVigencias = $arrDet['liquidacion']['vigencias'];
@@ -97,15 +106,30 @@
                             $arrDet['pague_hasta']  = $isoDate;
                             $arrDet['private'] = true;
 
+                            $authorizedInvoiceId = null;
                             try {
-                                $authorizedInvoiceId = $this->insertFacturaPredial($intId,$arrDet);
+                                $authorizedInvoiceId = $this->insertFacturaPredial($arrEstado,$arrDet);
                                 insertAuditoria("teso_auditoria","teso_funciones_id",7,"Crear",$authorizedInvoiceId);
-                                $liquidacionId = $this->insertLiquidaPredial($arrDet,$authorizedInvoiceId);
-                                if($liquidacionId > 0){
-                                    $this->insertLiquidaPredialDet($liquidacionId,$arrDet['liquidacion']['vigencias'],$arrDet['codigo_catastro']);
+
+                                $this->beginTransaction();
+                                try {
+                                    $liquidacionId = $this->insertLiquidaPredial($arrDet,$authorizedInvoiceId);
+                                    if($liquidacionId > 0){
+                                        $this->insertLiquidaPredialDet($liquidacionId,$arrDet['liquidacion']['vigencias'],$arrDet['codigo_catastro']);
+                                    }
+                                    $this->commit();
+                                } catch (\Exception $e) {
+                                    $this->rollBack();
+                                    throw $e;
                                 }
+
                                 $arrResponse = array("status"=>true,"msg"=>"La factura se ha generado correctamente","id"=>$authorizedInvoiceId);
                             } catch (\Exception $e) {
+                                error_log(sprintf(
+                                    'PredialAutorizadoController::save failed (authorized_invoice_id=%s): %s',
+                                    $authorizedInvoiceId ?? 'n/a',
+                                    $e->getMessage()
+                                ));
                                 $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar la factura, intente de nuevo.");
                             }
                         }else{
