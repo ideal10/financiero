@@ -6,8 +6,6 @@ use AMS\Payroll;
 
 class ValidarModel extends Mysql{
     private $intConsecutivo;
-    private $intVigencia;
-    private $intMes;
 
     function __construct(){
         parent::__construct();
@@ -33,9 +31,6 @@ class ValidarModel extends Mysql{
     }
 
     public function selectFormato(int $intVigencia, int $intMes) {
-        $this->intVigencia = $intVigencia;
-        $this->intMes = $intMes;
-
         return (new Payroll())->getRawPayrollSheet($intVigencia, $intMes);
     }
 
