@@ -36,6 +36,12 @@ foreach (['codigo_catastro', 'resolution_number', 'amount'] as $field) {
     }
 }
 
+if (! is_numeric($input['amount']) || (float) $input['amount'] <= 0) {
+    http_response_code(422);
+    echo json_encode(['error' => 'amount must be a positive number']);
+    exit;
+}
+
 $linkbd = conectar_v7();
 $linkbd->set_charset('utf8');
 
@@ -48,39 +54,70 @@ $tipoComp = TIPO_COMP_PRESCRIPCION;
 
 $tercero = $linkbd->query("SELECT nit FROM configbasica WHERE estado = 'S' LIMIT 1")->fetch_assoc()['nit'] ?? null;
 
-$result = $linkbd->query('SELECT MAX(numerotipo) AS max_numerotipo FROM comprobante_cab WHERE tipo_comp = ' . TIPO_COMP_PRESCRIPCION);
-$numerotipo = ((int) ($result->fetch_assoc()['max_numerotipo'] ?? 0)) + 1;
+$linkbd->begin_transaction();
 
-$concepto = "Condonacion predial {$codigoCatastro} resolucion {$resolutionNumber}";
-$stmt = $linkbd->prepare(
-    'INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, estado)
-     VALUES (?, ?, CURDATE(), ?, ?, ?, ?, 1)'
-);
-$stmt->bind_param('iisddd', $numerotipo, $tipoComp, $concepto, $amount, $amount, $amount);
-$stmt->execute();
+try {
+    $result = $linkbd->query('SELECT MAX(numerotipo) AS max_numerotipo FROM comprobante_cab WHERE tipo_comp = ' . TIPO_COMP_PRESCRIPCION . ' FOR UPDATE');
+    $numerotipo = ((int) ($result->fetch_assoc()['max_numerotipo'] ?? 0)) + 1;
 
-$cuentaDebito = getCuentaConceptoForgiveness($linkbd, 'debito');
-$cuentaCredito = getCuentaConceptoForgiveness($linkbd, 'credito');
+    $concepto = "Condonacion predial {$codigoCatastro} resolucion {$resolutionNumber}";
+    $stmt = $linkbd->prepare(
+        'INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, estado)
+         VALUES (?, ?, CURDATE(), ?, ?, ?, ?, 1)'
+    );
+    if (! $stmt) {
+        throw new \RuntimeException('Failed to prepare comprobante_cab insert: ' . $linkbd->error);
+    }
+    $stmt->bind_param('iisddd', $numerotipo, $tipoComp, $concepto, $amount, $amount, $amount);
+    if (! $stmt->execute()) {
+        throw new \RuntimeException('Failed to insert comprobante_cab: ' . $stmt->error);
+    }
 
-$idComp = TIPO_COMP_PRESCRIPCION . ' ' . $numerotipo;
-$detalle = "Condonacion predial vigencia {$vigencia}";
-$zero = 0;
+    $cuentaDebito = getCuentaConceptoForgiveness($linkbd, 'debito');
+    $cuentaCredito = getCuentaConceptoForgiveness($linkbd, 'credito');
 
-$stmt = $linkbd->prepare(
-    'INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado,
-        vigencia, tipo_comp, numerotipo, cedula_catastral)
-     VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?)'
-);
-$stmt->bind_param('sssssddsiis', $idComp, $cuentaDebito, $tercero, $centroCosto, $detalle, $amount, $zero, $vigencia, $tipoComp, $numerotipo, $codigoCatastro);
-$stmt->execute();
+    if ($cuentaDebito === null || $cuentaCredito === null) {
+        throw new \RuntimeException('No se encontraron cuentas contables configuradas para la condonación predial.');
+    }
 
-$stmt = $linkbd->prepare(
-    'INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado,
-        vigencia, tipo_comp, numerotipo, cedula_catastral)
-     VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?)'
-);
-$stmt->bind_param('sssssddsiis', $idComp, $cuentaCredito, $tercero, $centroCosto, $detalle, $zero, $amount, $vigencia, $tipoComp, $numerotipo, $codigoCatastro);
-$stmt->execute();
+    $idComp = TIPO_COMP_PRESCRIPCION . ' ' . $numerotipo;
+    $detalle = "Condonacion predial vigencia {$vigencia}";
+    $zero = 0;
+
+    $stmt = $linkbd->prepare(
+        'INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado,
+            vigencia, tipo_comp, numerotipo, cedula_catastral)
+         VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?)'
+    );
+    if (! $stmt) {
+        throw new \RuntimeException('Failed to prepare comprobante_det (debito) insert: ' . $linkbd->error);
+    }
+    $stmt->bind_param('sssssddsiis', $idComp, $cuentaDebito, $tercero, $centroCosto, $detalle, $amount, $zero, $vigencia, $tipoComp, $numerotipo, $codigoCatastro);
+    if (! $stmt->execute()) {
+        throw new \RuntimeException('Failed to insert comprobante_det (debito): ' . $stmt->error);
+    }
+
+    $stmt = $linkbd->prepare(
+        'INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado,
+            vigencia, tipo_comp, numerotipo, cedula_catastral)
+         VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?)'
+    );
+    if (! $stmt) {
+        throw new \RuntimeException('Failed to prepare comprobante_det (credito) insert: ' . $linkbd->error);
+    }
+    $stmt->bind_param('sssssddsiis', $idComp, $cuentaCredito, $tercero, $centroCosto, $detalle, $zero, $amount, $vigencia, $tipoComp, $numerotipo, $codigoCatastro);
+    if (! $stmt->execute()) {
+        throw new \RuntimeException('Failed to insert comprobante_det (credito): ' . $stmt->error);
+    }
+
+    $linkbd->commit();
+} catch (\RuntimeException $e) {
+    $linkbd->rollback();
+    $linkbd->close();
+    http_response_code(500);
+    echo json_encode(['error' => $e->getMessage()]);
+    exit;
+}
 
 $linkbd->close();
 
