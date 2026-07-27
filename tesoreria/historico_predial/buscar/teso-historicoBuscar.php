@@ -31,7 +31,9 @@
                 $request = $this->selectData($search);
                 if(!empty($request)){
                     $detalle = $this->selectDetalle($request['codigo_catastro']);
-                    $propietarios = $this->selectPropietarios($request['id'],$request['vigencia']);
+                    $propietarios = $request['vigencia'] !== null
+                        ? $this->selectPropietarios($request['id'],$request['vigencia'])
+                        : [];
                     $arrResponse = array("status"=>true,"data"=>$request,"detalle"=>$detalle,"propietarios"=>$propietarios);
                 }else{
                     $arrResponse = array("status"=>false);
