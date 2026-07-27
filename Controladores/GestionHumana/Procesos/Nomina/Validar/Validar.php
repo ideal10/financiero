@@ -233,7 +233,11 @@
 
         private function validData($intVigencia,$intMes, $arrLiquidacion){
             $totalLiquidacion = count($arrLiquidacion);
-            $arrFormato = $this->model->selectFormato($intVigencia,$intMes);
+            try {
+                $arrFormato = $this->model->selectFormato($intVigencia,$intMes);
+            } catch (\AMS\ApiException $e) {
+                $arrFormato = [];
+            }
             $arrTerceros = array_values(array_unique(array_column($arrFormato,"identification_number")));
             foreach ($arrTerceros as $tercero) {
                 $detLiquidacion = array_filter($arrLiquidacion,function($e) use($tercero){return $tercero == $e['documento'];});
