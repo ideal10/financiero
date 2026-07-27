@@ -638,8 +638,16 @@ date_default_timezone_set("America/Bogota");
 									}
 								}
 							}
+						} else if ($totalbombe > 0){
+							$restem3 = $totalbombe + $restem1;
+							if ($restem3 > 0) {
+								$totalbombe = $restem3;
+								$totalretencionbomberil = $_POST['retenciones'] + $_POST['autoretenciones'] - $totalica - $totalavisos;
+							} else {
+								$totalbombe = 0;
+							}
 						}
-					}
+					}echo "$totalretencionica - $totalretencionavisos - $totalretencionbomberil";
 					$desindustriant = $desavisosant = $desbomberilant = 0;
 					if (($_POST['antivigant'] > 0 || $_POST['saldopanterior'] > 0) && $sumtop >= 0) {
 						$desindustriant = $_POST['industria'] - $_POST['antivigant'] - $_POST['saldopanterior'];
