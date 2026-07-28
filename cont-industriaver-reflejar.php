@@ -903,8 +903,8 @@ date_default_timezone_set("America/Bogota");
 										$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P11' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P11' AND tipo='C' AND fechainicial<='{$_POST['fecha']}')";
 										$res2 = mysqli_query($linkbd, $sqlr2);
 										while ($row2 = mysqli_fetch_row($res2)) {
-											if ($row2[3] == 'S') {
-												if ($row2[6] == 'S') {
+											if ($row2[3] == 'N') {
+												if ($row2[6] == 'N') {
 													if ($totalretencionica > 0) {
 														$valordeb = $totalretencionica;
 														$valorcred = 0;
