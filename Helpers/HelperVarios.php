@@ -176,7 +176,15 @@
             return $arrBases;
         }
 
-        public static function exportarCsv($columnas,$datos,$nombre,$delimitador=",",$encabezado = []){
+        public static function exportarCsv($arr){
+            $columnas = $arr["columnas"];
+            $datos = $arr["datos"];
+            $nombre = $arr["nombre"];
+            $delimitador = isset($arr["delimitador"]) ? $arr["delimitador"] : ",";
+            $encabezado = $arr["encabezado"];
+            $codificarA = isset($arr["codificar_a"]) ? $arr["codificar_a"] : "UTF-8";
+            $codificarDesde = isset($arr["codificar_desde"]) ? $arr["codificar_desde"] : "UTF-8";
+
             if (ob_get_length()) {
                 ob_end_clean();
             }
@@ -186,8 +194,7 @@
             }
 
             $nombre = preg_replace('/[^A-Za-z0-9_\-]/', '_', $nombre);
-
-            header("Content-Type: text/csv; charset=utf-8");
+            header("Content-Type: text/csv; charset=$codificarA");
             header("Content-Disposition: attachment; filename=\"{$nombre}.csv\"");
             header("Pragma: no-cache");
             header("Expires: 0");
@@ -198,15 +205,16 @@
                 array_unshift($datos,$encabezado);
             }
             
+            
             foreach ($datos as $row) {
                 if (!empty($columnas)) {
                     $fila = [];
                     foreach ($columnas as $col) {
-                        $fila[] = isset($row[$col]) ? $row[$col] : "";
+                        $fila[] = mb_convert_encoding(isset($row[$col]) ? $row[$col] : "",$codificarA,$codificarDesde);
                     }
-                    fputcsv($output, $fila,$delimitador);
+                    fputcsv($output, $fila,$delimitador,' ');
                 } else {
-                    fputcsv($output, $row,$delimitador);
+                    fputcsv($output, $row,$delimitador,' ');
                 }
             }
 

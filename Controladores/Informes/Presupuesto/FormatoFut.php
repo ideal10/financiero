@@ -49,12 +49,12 @@
                     $req["nombre_rubro"] = str_replace([",",";"]," ",$req["nombre_rubro"]);
                     $req["nombre_fuente"] = str_replace([",",";"]," ",$req["nombre_fuente"]);
                     $req["nombre_tercero"] = str_replace([",",";"]," ",$req["nombre_tercero"]);
-                    $req["objeto"] = str_replace([",",";"]," ",$req["objeto"]);
+                    $req["objeto"] = str_replace([",",";",'"']," ",$req["objeto"]);
                     $req["contrato"] = str_replace([",",";"]," ",$req["contrato"]);
                 }
 
-                HelperVarios::exportarCsv(
-                    [
+                HelperVarios::exportarCsv([
+                    "columnas"=>[
                         "rp",
                         "rubro",
                         "nombre_rubro",
@@ -67,9 +67,10 @@
                         "nombre_tercero",
                         "tercero"
                     ],
-                    $request,
-                    "FORMATO_{$strFecha}_F05A_CDM"
-                );
+                    "datos"=>$request,
+                    "nombre"=>"FORMATO_{$strFecha}_F05A_CDM",
+                    "codificar_a"=>"ISO-8859-1"
+                ]);
 
             }else{
                 header("location: ".URL);
