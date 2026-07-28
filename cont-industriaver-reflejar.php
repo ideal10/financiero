@@ -647,7 +647,7 @@ date_default_timezone_set("America/Bogota");
 								$totalbombe = 0;
 							}
 						}
-					}echo "$totalretencionica - $totalretencionavisos - $totalretencionbomberil";
+					}
 					$desindustriant = $desavisosant = $desbomberilant = 0;
 					if (($_POST['antivigant'] > 0 || $_POST['saldopanterior'] > 0) && $sumtop >= 0) {
 						$desindustriant = $_POST['industria'] - $_POST['antivigant'] - $_POST['saldopanterior'];
@@ -903,7 +903,7 @@ date_default_timezone_set("America/Bogota");
 										$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P11' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P11' AND tipo='C' AND fechainicial<='{$_POST['fecha']}')";
 										$res2 = mysqli_query($linkbd, $sqlr2);
 										while ($row2 = mysqli_fetch_row($res2)) {
-											if ($row2[3] == 'N') {
+											if ($row2[3] == 'S') {
 												if ($row2[6] == 'S') {
 													if ($totalretencionica > 0) {
 														$valordeb = $totalretencionica;
