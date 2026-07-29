@@ -169,6 +169,8 @@
                         foreach ($arrPtto as $ptto) {
 
                             $valor = $det['valor_neto']*($ptto['porcentaje']/100);
+                            $total = $det['total']*($ptto['porcentaje']/100);
+
                             $sqlCont = "SELECT concepto_cont as concepto, tipo FROM ccpetcuentas_concepto_contable WHERE cuenta_p = '{$ptto['cuentaPresu']}' AND estado = 'S'";
                             $arrCont = $this->select($sqlCont);
                             $arrData = [
@@ -182,7 +184,7 @@
                                 $valor,
                                 "S",
                                 isset($det['id_descuento']) ? $det['id_descuento'] : 0,
-                                isset($det['id_descuento']) ? $valor : $det['total'],
+                                isset($det['id_descuento']) ? $valor : $total,
                                 $ptto['fuente'],
                                 $ptto['programatico'],
                                 $ptto['proyecto'],
