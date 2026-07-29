@@ -222,5 +222,34 @@
             exit;
         }
 
+        public static function getFechaMaxima($tabla,$columna,$condicion){
+            $con = new Mysql();
+            $sql = "SELECT max($columna) as fecha FROM $tabla $condicion";
+            return $con->select($sql)["fecha"];
+        }
+
+        public static function compararFechas($fecha1,$fecha2,$tipo=">"){
+            
+            $fecha1 = strtotime(HelperVarios::setFecha(["formato"=>"Y-m-d","fecha"=>$fecha1]));
+            $fecha2 = strtotime(HelperVarios::setFecha(["formato"=>"Y-m-d","fecha"=>$fecha2]));
+            
+            switch ($tipo) {
+                case ">":
+                    return $fecha1 > $fecha2;
+                case "<":
+                    return $fecha1 < $fecha2;
+                case ">=":
+                    return $fecha1 >= $fecha2;
+                case "<=":
+                    return $fecha1 <= $fecha2;
+                case "==":
+                    return $fecha1 == $fecha2;
+                case "!=":
+                    return $fecha1 != $fecha2;
+                default:
+                    throw new InvalidArgumentException("Operador no válido: $tipo");
+            }
+        }
+
     }
 ?>

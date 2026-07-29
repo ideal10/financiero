@@ -66,23 +66,48 @@
                     ],$arrValid)->getErrors();
 
                     if(empty($errores)){
-                        if(!$this->model->selectBloqueoFecha($data['fecha'])){
-                            $request = $this->model->insertDatos($data);
-                            if($request > 0){
-                                $arrResponse = array(
-                                    "status"=>true,
-                                    "msg"=>"Datos guardados correctamente.",
-                                    "id"=>getConsecutivoVigencia("ccpetrp","consvigencia")-1,
-                                    "vigencia"=>getVigenciaActual(),
-                                );
-                            }else if($request=="existe"){
-                                $arrResponse = array("status"=>false,"msg"=>"El CDP pertenece a una planilla, por favor use el rp básico.");
+                        $vigencia = getVigenciaActual();
+                        $fechaCdp = HelperVarios::getFechaMaxima(
+                            "ccpetcdp",
+                            "fecha",
+                            "WHERE estado NOT IN ('R','N') 
+                            AND tipo_mov = 201 
+                            AND vigencia=$vigencia 
+                            AND consvigencia = $data[cdp]"
+                        );
+
+                        if(HelperVarios::compararFechas($data["fecha"],$fechaCdp,">=")){
+                            $fechaMaximaRp = HelperVarios::getFechaMaxima(
+                                "ccpetrp",
+                                "fecha",
+                                "WHERE estado NOT IN ('R','N') 
+                                AND tipo_mov = 201 
+                                AND vigencia=$vigencia 
+                                AND consvigencia = $data[cdp]"
+                            );
+
+                            if(HelperVarios::compararFechas($data["fecha"],$fechaMaximaRp,">=")){
+                                $request = $this->model->insertDatos($data);
+                                if($request > 0){
+                                    $arrResponse = array(
+                                        "status"=>true,
+                                        "msg"=>"Datos guardados correctamente.",
+                                        "id"=>getConsecutivoVigencia("ccpetrp","consvigencia")-1,
+                                        "vigencia"=>getVigenciaActual(),
+                                    );
+                                }else if($request=="existe"){
+                                    $arrResponse = array("status"=>false,"msg"=>"El CDP pertenece a una planilla, por favor use el rp básico.");
+                                }else{
+                                    $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, intente de nuevo.","error"=>$request);
+                                }
                             }else{
-                                $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, intente de nuevo.","error"=>$request);
+                                $arrResponse = array("status"=>false,"msg"=>"La fecha no puede ser menor a la fecha del rp anterior.");    
                             }
+
                         }else{
-                            $arrResponse = array("status"=>false,"msg"=>"La fecha no puede ser menor a la fecha del registro presupuestal anterior.");
+                            $arrResponse = array("status"=>false,"msg"=>"La fecha no puede ser menor a la fecha del CDP.");
                         }
+
                     }else{
                         $arrResponse = array("status"=>false,"msg"=>"Por favor, revise los campos.","errores"=>$errores);
                     }
