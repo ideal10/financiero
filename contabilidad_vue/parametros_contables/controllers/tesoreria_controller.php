@@ -27,7 +27,7 @@
                         $strTipo = strtoupper(strClean(replaceChar($_POST['tipo'])));
                         $strPorcentaje = $_POST['porcentaje'] ?? 0;
                         $arrData = json_decode($_POST['data'],true);
-                        if(count($arrData) > 0){
+                        // if(count($arrData) > 0){
                             if($intId == ""){
                                 $option = 1;
                                 $request = $this->insertData($strNombre,$strTipo,$intModulo,$strPorcentaje);
@@ -40,23 +40,24 @@
                             }
                             if($request > 0 || $request != ""){
                                 $request_det = $this->insertDataDetalle($request,$strTipo,$arrData,$intModulo);
-                                if($request_det > 0){
+                                // if($request_det > 0){
                                     if($option == 1){
                                         $arrResponse = array("status"=>true,"msg"=>"Los datos se han guardado correctamente.","id"=>$request);
                                     }else{
                                         $arrResponse = array("status"=>true,"msg"=>"Los datos se han actualizado correctamente.");
                                     }
-                                }else{
-                                    $arrResponse = array("status"=>false,"msg"=>"Ha ocurrido un error en el detalle.");
-                                }
+                                // }
+                                // else{
+                                //     $arrResponse = array("status"=>false,"msg"=>"Ha ocurrido un error en el detalle.");
+                                // }
                             }else if($request=="existe"){
                                 $arrResponse = array("status"=>false,"msg"=>"El nombre ya existe, pruebe con otro.");
                             }else{
                                 $arrResponse = array("status"=>false,"msg"=>"Ha ocurrido un error en la cabecera, intente de nuevo.");
                             }
-                        }else{
-                            $arrResponse = array("status"=>false,"msg"=>"El concepto no puede guardarse sin cuentas contables.");
-                        }
+                        // }else{
+                        //     $arrResponse = array("status"=>false,"msg"=>"El concepto no puede guardarse sin cuentas contables.");
+                        // }
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }

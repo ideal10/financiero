@@ -114,9 +114,10 @@
                 THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
                 ELSE t.razonsocial
             END AS nombre
-            FROM humnomina_det_desc det
+            FROM humnomina_det hum
+            INNER JOIN humnomina_det_desc det ON det.tipo_pago = hum.tipopago AND hum.id_nom = det.id_nom
             LEFT JOIN terceros t ON det.tercero = t.cedulanit
-            WHERE det.id_nom = $this->intConsecutivo AND det.estado != 'N'";
+            WHERE det.id_nom = $this->intConsecutivo AND det.estado != 'N' AND det.tipo_descuento = 'RE'";
             $retenciones = $this->select_all($sql);
 
             $sql = "SELECT det.valor as valor_neto, det.tercero as documento,
@@ -126,7 +127,8 @@
             END AS nombre,
             re.beneficiario as documento_entidad,
             ter.razonsocial as nombre_entidad
-            FROM humnomina_det_desc det
+            FROM humnomina_det hum
+            INNER JOIN humnomina_det_desc det ON det.tipo_pago = hum.tipopago AND hum.id_nom = det.id_nom
             INNER JOIN humvariablesretenciones re ON det.tipo_retencion = re.codigo
             INNER JOIN terceros ter ON re.beneficiario = ter.cedulanit
             LEFT JOIN terceros t ON det.tercero = t.cedulanit
@@ -138,7 +140,8 @@
                 THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
                 ELSE t.razonsocial
             END AS nombre
-            FROM humnomina_det_desc det
+            FROM humnomina_det hum
+            INNER JOIN humnomina_det_desc det ON det.tipo_pago = hum.tipopago AND hum.id_nom = det.id_nom
             INNER JOIN tesomediodepagossf re ON det.tipo_retencion = re.id
             INNER JOIN humretenempleados hre ON hre.id = det.id_descuento
             LEFT JOIN terceros t ON det.tercero = t.cedulanit

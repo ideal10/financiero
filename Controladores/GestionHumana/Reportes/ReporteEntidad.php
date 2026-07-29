@@ -180,14 +180,15 @@
             $arrSalarios = $this->orderData($arrSalarios,'documento',"salario");
             $arrParafiscales = $this->orderData($arrParafiscales,'documento_entidad',"parafiscal");
             $arrSeguridadSocial = $this->orderData($arrSeguridadSocial,'documento_entidad',"seguridad");
-            $arrDescuentos = $this->orderData($arrDescuentos,'documento_entidad',"descuento");
-            $arrRetenciones = $this->orderData($arrDescuentos,'documento_entidad',"retenciones");
+
+            $descuentos = $this->orderData($arrDescuentos,'documento_entidad',"descuento");
+            $retenciones = $this->orderData($arrDescuentos,'documento_entidad',"retenciones");
             return [
                 "salarios"=>$arrSalarios,
                 "seguridad"=>$arrSeguridadSocial,
                 "parafiscales"=>$arrParafiscales,
-                "descuentos"=>$arrDescuentos,
-                "retenciones"=>$arrRetenciones
+                "descuentos"=>$descuentos,
+                "retenciones"=>$retenciones
             ];
         }
 

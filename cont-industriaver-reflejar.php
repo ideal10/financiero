@@ -638,6 +638,14 @@ date_default_timezone_set("America/Bogota");
 									}
 								}
 							}
+						} else if ($totalbombe > 0){
+							$restem3 = $totalbombe + $restem1;
+							if ($restem3 > 0) {
+								$totalbombe = $restem3;
+								$totalretencionbomberil = $_POST['retenciones'] + $_POST['autoretenciones'] - $totalica - $totalavisos;
+							} else {
+								$totalbombe = 0;
+							}
 						}
 					}
 					$desindustriant = $desavisosant = $desbomberilant = 0;
@@ -896,7 +904,7 @@ date_default_timezone_set("America/Bogota");
 										$res2 = mysqli_query($linkbd, $sqlr2);
 										while ($row2 = mysqli_fetch_row($res2)) {
 											if ($row2[3] == 'N') {
-												if ($row2[6] == 'S') {
+												if ($row2[6] == 'N') {
 													if ($totalretencionica > 0) {
 														$valordeb = $totalretencionica;
 														$valorcred = 0;
