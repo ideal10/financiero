@@ -108,7 +108,14 @@ if (! function_exists('ams_require_inbound_token')) {
      */
     function ams_require_inbound_token(): void
     {
-        $header = $_SERVER['HTTP_AUTHORIZATION'] ?? '';
+        // financiero runs on Apache+mod_php, which does not populate
+        // $_SERVER['HTTP_AUTHORIZATION'] unless CGIPassAuth is on (see
+        // .htaccess) — fall back to the header sources Apache/PHP expose
+        // instead in case that's ever missing or overridden.
+        $header = $_SERVER['HTTP_AUTHORIZATION']
+            ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION']
+            ?? (function_exists('getallheaders') ? (getallheaders()['Authorization'] ?? '') : '')
+            ?? '';
 
         if (strncmp($header, 'Bearer ', 7) !== 0) {
             http_response_code(401);

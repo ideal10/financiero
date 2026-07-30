@@ -119,7 +119,13 @@ date_default_timezone_set("America/Bogota");
 				<div class="subpantallap" style="height:65%; width:99.7%;">
 					<?php
 					if ($_POST['oculto']) {
-						$report = (new PropertyTax())->generateExogenaReport((int) $_POST['vigencias']);
+						try {
+							$report = (new PropertyTax())->generateExogenaReport((int) $_POST['vigencias']);
+						} catch (\AMS\ApiException $e) {
+							error_log('AMS generateExogenaReport failed in teso-exogena1476.php: ' . $e->getMessage() . ' (status ' . $e->statusCode . ')');
+							echo '<div class="ams-embed-error">No se pudo generar el reporte. Por favor intenta nuevamente en unos minutos.</div>';
+							$report = [];
+						}
 						$request = array_map(fn($r) => [
 							'documento' => $r['owner_identification_number'],
 							'direccion' => $r['address'],
