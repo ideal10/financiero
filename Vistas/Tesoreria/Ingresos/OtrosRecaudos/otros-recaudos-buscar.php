@@ -72,7 +72,7 @@
                 <td class="text-right">{{ formatNumber(item.valortotal) }}</td>
                 <td>
                     <span :class="item.estado == 'P' ? 'badge-success' : (item.estado == 'S' ? 'badge-warning' : 'badge-danger')" class="badge">
-                        {{ item.estado == 'S' ? 'Pendiente de pago' : (item.estado == 'P' ? 'Pago realizado' : 'Pago anulado') }}
+                        {{ item.estado == 'S' ? 'Pendiente de pago' : (item.estado == 'P') ? 'Pago realizado' : (item.estado == 'R' ? 'Reversado' : 'Anulado') }}
                     </span>
                 </td>
                 <td>
