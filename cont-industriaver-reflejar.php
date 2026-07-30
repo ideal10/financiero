@@ -209,6 +209,7 @@ date_default_timezone_set("America/Bogota");
 			$_POST['descuenbombe'] = $r2[24];
 			$_POST['pagoVoluntario'] = $r2[31];
 			$_POST['autoretenciones'] = $r2[19];
+			$_POST['seguridad'] = $r2[18];
 			if (($r2[22] + $r2[23] + $r2[24]) > 0) {
 				$_POST['descuenindus'] = $r2[22]; //descuento industria
 				$_POST['descuenaviso'] = $r2[23]; //descuento avisos
@@ -610,7 +611,7 @@ date_default_timezone_set("America/Bogota");
 					mysqli_query($linkbd, $sqlr);
 				} else {
 					$sumtop = $_POST['industria'] + $_POST['avisos'] + $_POST['bomberil'] - $_POST['descuenindus'] - $_POST['descuenaviso'] - $_POST['descuenbombe'] - $_POST['antivigant'] - $_POST['saldopanterior'] - $_POST['retenciones'] - $_POST['autoretenciones'] + $_POST['sanciones'] + $_POST['pagoVoluntario'];
-					$totalica = $_POST['industria'] + $_POST['antivigact'] - $_POST['descuenindus'] + $_POST['pagoVoluntario'];
+					$totalica = $_POST['industria'] + $_POST['antivigact'] - $_POST['descuenindus'] + $_POST['pagoVoluntario'] + $_POST['seguridad'];
 					$totalbombe = $_POST['bomberil'] - $_POST['descuenbombe'];
 					$totalavisos = $_POST['avisos'] - $_POST['descuenaviso'];
 					$totalRetenciones = $_POST['retenciones'] + $_POST['autoretenciones'] + $_POST['antivigant'] + $_POST['saldopanterior'];
