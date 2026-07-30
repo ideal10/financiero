@@ -171,9 +171,8 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 							});
 						}
 					}
-				}
+				
 			}
-
 		}
 
 		function pdf() {
