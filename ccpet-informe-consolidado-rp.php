@@ -139,6 +139,7 @@ date_default_timezone_set("America/Bogota");
                             <th>Documento</th>
                             <th>Nombre</th>
                             <th>Objeto</th>
+                            <th>Contrato</th>
                             <th>Compromiso</th>
                             <th>Obligaciones</th>
                             <th>Saldo compromiso</th>
@@ -156,6 +157,7 @@ date_default_timezone_set("America/Bogota");
                             <td>{{data.documento}}</td>
                             <td>{{data.nombre_tercero}}</td>
                             <td>{{data.objeto}}</td>
+                            <td>{{data.contrato}}</td>
                             <td class="text-right">{{data.format_rp}}</td>
                             <td class="text-right">{{data.format_obligacion}}</td>
                             <td class="text-right">{{data.format_saldo}}</td>
@@ -163,7 +165,7 @@ date_default_timezone_set("America/Bogota");
                             <td class="text-right">{{data.format_pagar}}</td>
                         </tr>
                         <tr class="bg-secondary fw-bold text-right">
-                            <td colspan="8">Total:</td>
+                            <td colspan="9">Total:</td>
                             <td>{{arrTotal.format_rp}}</td>
                             <td>{{arrTotal.format_obligacion}}</td>
                             <td>{{arrTotal.format_saldo}}</td>

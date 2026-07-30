@@ -69,7 +69,8 @@
             CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
             THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
             ELSE t.razonsocial END AS nombre_tercero,
-            cab.tercero as documento
+            cab.tercero as documento,
+            cab.contrato
             FROM ccpetrp cab
             INNER JOIN ccpetrp_detalle det ON cab.consvigencia = det.consvigencia AND cab.vigencia = det.vigencia
             LEFT JOIN cuentasccpet cta ON det.cuenta = cta.codigo AND cta.version = $this->intVersion
