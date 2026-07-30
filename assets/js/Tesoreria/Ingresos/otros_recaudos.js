@@ -62,6 +62,8 @@ const app = ({
 
             consecutivo: '',
             arrConsecutivos: [],
+            fechaReversion: '',
+            conceptoReversion: '',
         }
     },
     mounted() {
@@ -373,6 +375,8 @@ const app = ({
                     this.listadoConceptosAgregados = objData.detalle;
                     this.consecutivo = codigo;
                     this.arrConsecutivos = objData.consecutivos;
+                    this.fechaReversion = objData.cabecera.fecha_reversion;
+                    this.conceptoReversion = objData.cabecera.concepto_reversion;
                 }
             } catch (error) {
                 this.isLoading = false;

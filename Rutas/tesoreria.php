@@ -25,7 +25,8 @@
     $router->setRoute("tesoreria/pagos/terceros/ver/","Tesoreria/Pagos/PagoTerceros/PagoTerceros/ver");
     $router->setRoute("tesoreria/pagos/terceros/pdf/","Tesoreria/Pagos/PagoTerceros/PagoTerceros/pdf");
 
-    $router->setRoute("tesoreria/informes/egresos/","Tesoreria/Informes/InformeEgresos/informe");
+    $router->setRoute("tesoreria/inf
+    ormes/egresos/","Tesoreria/Informes/InformeEgresos/informe");
 
     //Predial
     $router->setRoute("tesoreria/predial/reconocimiento/","Tesoreria/Predial/ReconocimientoLiquidacion/reconocimiento");
@@ -47,7 +48,7 @@
     $router->setRoute("tesoreria/ingresos/otros-recaudos/buscar/","Tesoreria/Ingresos/OtrosRecaudos/buscar");
     $router->setRoute("tesoreria/ingresos/otros-recaudos/pdf/","Tesoreria/Ingresos/OtrosRecaudos/pdf");
 
-    
+    $router->setRoute("tesoreria/recaudo/recaudo-archivo-plano/crear/", "Tesoreria/Recaudo/RecaudoArchivoPlano/crear");
     /* ICA */
 
     //Retenciones
@@ -62,4 +63,9 @@
     $router->setRoute("tesoreria/informes/retenciones/general/", "Tesoreria/Informes/InformeRetenciones/general");
     $router->setRoute("tesoreria/informes/retenciones/detallado/", "Tesoreria/Informes/InformeRetenciones/detallado");
     /* /SCAFFOLD:InformeRetenciones */
+
+    
+    /* SCAFFOLD:ReversionOtrosTributos â€” Reversion liquidación otros tributos */
+    $router->setRoute("tesoreria/recaudos/reversion-otros-tributos/crear/", "Tesoreria/Recaudos/ReversionOtrosTributos/crear");
+    /* /SCAFFOLD:ReversionOtrosTributos */
 ?>
