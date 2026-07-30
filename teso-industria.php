@@ -1508,7 +1508,7 @@ if (!checkPermisoLegacy("w", "teso-industria")) {
 						$n2check = 'N';
 					}
 					//*********************CREACION DE LA LIQUIDACION ***************************
-					$sqlr = "INSERT INTO tesoindustria (id_industria, fecha, vigencia, ageliquidado, tipo, tercero, valortotal, estado, ncuotas,pagos, numcorreccion, consorciounion, actividadespat, nestablecimientos, tipo_mov, tipcalculo, tipoingreso) VALUES ('" . $_POST['idcomp'] . "', '$fechaf', '$vigusu', '" . $_POST['ageliquida'] . "', '" . $_POST['tipomov'] . "', '" . $_POST['tercero'] . "', '" . $_POST['id40'] . "', 'S', '" . $_POST['ncuotas'] . "', '0', '" . $_POST['ncorreccion'] . "', '$n1check', '$n2check', '" . $_POST['nestable'] . "', '101', '" . $_POST['tpcalculo'] . "', '" . $_POST['tipo_impuesto'] . "')";
+					$sqlr = "INSERT INTO tesoindustria (id_industria, fecha, vigencia, ageliquidado, tipo, tercero, valortotal, estado, ncuotas,pagos, numcorreccion, consorciounion, actividadespat, nestablecimientos, tipo_mov, tipcalculo, tipoingreso) VALUES ('" . $_POST['idcomp'] . "', '$fechaf', '$vigusu', '" . $_POST['ageliquida'] . "', '" . $_POST['tipomov'] . "', '" . $_POST['tercero'] . "', '" . $_POST['id40'] . "', 'S', '" . $_POST['ncuotas'] . "', '0', '" . $_POST['ncorreccion'] . "', '$n1check', '$n2check', '" . $_POST['nestable'] . "', '201', '" . $_POST['tpcalculo'] . "', '" . $_POST['tipo_impuesto'] . "')";
 					if (!mysqli_query($linkbd, $sqlr)) {
 						echo "
 								<script>
