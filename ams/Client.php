@@ -40,7 +40,17 @@ class Client
 
         $body = (string) $response->getBody();
 
-        return $body === '' ? [] : json_decode($body, true);
+        if ($body === '') {
+            return [];
+        }
+
+        $decoded = json_decode($body, true);
+
+        if (json_last_error() !== JSON_ERROR_NONE) {
+            throw new ApiException('AMS API returned invalid JSON: ' . $method . ' ' . $path, $response->getStatusCode());
+        }
+
+        return $decoded;
     }
 
     public function get(string $path, array $query = []): array

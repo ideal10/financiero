@@ -23,8 +23,13 @@
         }
         public function search(string $search){
             if(!empty($_SESSION)){
-                $request = $this->selectData($search);
-                $propietarios = $this->selectPropietarios($request['id'],$request['vigencia']);
+                try {
+                    $request = $this->selectData($search);
+                    $propietarios = $this->selectPropietarios($request['id'],$request['vigencia']);
+                } catch (\AMS\ApiException $e) {
+                    error_log('AMS request failed in teso-historicoPredialPdf.php: ' . $e->getMessage() . ' (status ' . $e->statusCode . ')');
+                    return null;
+                }
                 $detalle = $this->selectDetalle($request['codigo_catastro']);
                 $arrResponse = array("data"=>$request,"detalle"=>$detalle,"propietarios"=>$propietarios);
                 return $arrResponse;

@@ -38,24 +38,28 @@
                 $request = $this->selectCabecera($id);
                 if(!empty($request)){
                     $cabecera = $request;
-                    $predio = $this->selectInfoPredio($cabecera['codcatastral'],$cabecera['tercero']);
-                    if($predio === null){
-                        echo json_encode(array("status"=>false,"consecutivo"=>$this->selectConsecutivo()),JSON_UNESCAPED_UNICODE);
-                        die();
+                    try {
+                        $predio = $this->selectInfoPredio($cabecera['codcatastral'],$cabecera['tercero']);
+                        if($predio === null){
+                            echo json_encode(array("status"=>false,"consecutivo"=>$this->selectConsecutivo()),JSON_UNESCAPED_UNICODE);
+                            die();
+                        }
+                        $detalle = $this->selectDetalle($cabecera['idacuerdo'],$predio['id']);
+                        $cuotas = $this->selectCuotas($cabecera['idacuerdo']);
+                        $arrData = array(
+                            "consecutivo"=>$cabecera['idacuerdo'],
+                            "consecutivos"=>$this->selectConsecutivos(),
+                            "status"=>true,
+                            "data"=>array(
+                                "cabecera"=>$cabecera,
+                                "predio"=>$predio,
+                                "detalle"=>$detalle,
+                                "cuotas"=>$cuotas
+                            )
+                        );
+                    } catch (\AMS\ApiException $e) {
+                        $arrData = array("status"=>false,"consecutivo"=>$this->selectConsecutivo());
                     }
-                    $detalle = $this->selectDetalle($cabecera['idacuerdo'],$predio['id']);
-                    $cuotas = $this->selectCuotas($cabecera['idacuerdo']);
-                    $arrData = array(
-                        "consecutivo"=>$cabecera['idacuerdo'],
-                        "consecutivos"=>$this->selectConsecutivos(),
-                        "status"=>true,
-                        "data"=>array(
-                            "cabecera"=>$cabecera,
-                            "predio"=>$predio,
-                            "detalle"=>$detalle,
-                            "cuotas"=>$cuotas
-                        )
-                    );
                 }else{
                     $arrData = array("status"=>false,"consecutivo"=>$this->selectConsecutivo());
                 }

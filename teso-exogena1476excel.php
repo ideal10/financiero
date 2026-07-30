@@ -25,7 +25,14 @@
       ),
     );
 	// Agregar Informacion
-    $report = (new PropertyTax())->generateExogenaReport((int) $_POST['vigencias']);
+    try {
+        $report = (new PropertyTax())->generateExogenaReport((int) $_POST['vigencias']);
+    } catch (\AMS\ApiException $e) {
+        error_log('AMS generateExogenaReport failed in teso-exogena1476excel.php: ' . $e->getMessage() . ' (status ' . $e->statusCode . ')');
+        header('Content-Type: text/plain;charset=utf8');
+        echo 'No se pudo generar el reporte exogena: el servicio no esta disponible en este momento. Intente nuevamente en unos minutos.';
+        exit;
+    }
     $request = array_map(fn($r) => [
         'documento' => $r['owner_identification_number'],
         'direccion' => $r['address'],

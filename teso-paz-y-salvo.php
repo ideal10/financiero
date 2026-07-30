@@ -58,7 +58,12 @@ date_default_timezone_set("America/Bogota");
     </table>
 
     <?php
-    Embed::iframe('private/treasury/paz_y_salvos');
+    try {
+        Embed::iframe('private/treasury/paz_y_salvos');
+    } catch (\AMS\ApiException $e) {
+        error_log('AMS embed failed for path "private/treasury/paz_y_salvos": ' . $e->getMessage() . ' (status ' . $e->statusCode . ')');
+        echo '<div class="ams-embed-error">No se pudo cargar este módulo. Por favor intenta nuevamente en unos minutos.</div>';
+    }
     ?>
 
     <script>

@@ -121,13 +121,18 @@
         public function selectData(){
             $arrPredios = array();
 
-            $envRate = (new PropertyTax())->getEnvironmentalRateSetting((int) $this->strVigencia);
+            try {
+                $envRate = (new PropertyTax())->getEnvironmentalRateSetting((int) $this->strVigencia);
 
-            if ($envRate === null) {
+                if ($envRate === null) {
+                    return array("predios"=>$arrPredios,"resultados"=>0);
+                }
+
+                $data = (new PropertyTax())->bulkAssessments((int) $this->strVigencia);
+            } catch (\AMS\ApiException $e) {
+                error_log('AMS request failed in teso-reconocimientoPredial.php::selectData(): ' . $e->getMessage() . ' (status ' . $e->statusCode . ')');
                 return array("predios"=>$arrPredios,"resultados"=>0);
             }
-
-            $data = (new PropertyTax())->bulkAssessments((int) $this->strVigencia);
 
             //Traigo predios registrados en detalle
             $sqlCompDet = "SELECT cedula_catastral FROM comprobante_det
