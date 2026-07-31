@@ -108,7 +108,7 @@ if(!empty($arrCab)){
     $strTitulo = $data['titulo_pagina'];
     $strRazon = configBasica()['razonsocial'];
     $strFecha = $arrCab['fecha'];
-    $estado = $arrCab['estado'] == 'S' ? 'Pendiente de pago' : ($arrCab['estado'] == 'P') ? 'Pago realizado' : ($arrCab['estado'] == 'R') ? 'Reversado' : 'Pago anulado';
+    $estado = $arrCab['estado'] == 'S' ? 'Pendiente de pago' : ($arrCab['estado'] == 'P' ? 'Pago realizado' : ($arrCab['estado'] == 'R' ? 'Reversado' : 'Pago anulado'));
     $idFuncion = getIdFuncionAuditoria('teso_funciones', 'Otros Recaudos');
     $hechoPor = getCedulaAuditoria("teso_auditoria", "teso_funciones_id", $idFuncion, "Crear", $consecutivo);
 
