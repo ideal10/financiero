@@ -3,6 +3,9 @@
 		if(file_exists("./Librerias/".'core/'.$class.".php")){
 			require_once "./Librerias/".'core/'.$class.".php";
 		}
+		if(file_exists("./Librerias/".'services/'.$class.".php")){
+			require_once "./Librerias/".'services/'.$class.".php";
+		}
 		if(file_exists("./Helpers/".$class.".php")){
 			require_once "./Helpers/".$class.".php";
 		}
