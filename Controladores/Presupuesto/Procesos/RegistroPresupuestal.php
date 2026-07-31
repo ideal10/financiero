@@ -82,8 +82,7 @@
                                 "fecha",
                                 "WHERE estado NOT IN ('R','N') 
                                 AND tipo_mov = 201 
-                                AND vigencia=$vigencia 
-                                AND consvigencia = $data[cdp]"
+                                AND vigencia=$vigencia"
                             );
 
                             if(HelperVarios::compararFechas($data["fecha"],$fechaMaximaRp,">=")){
