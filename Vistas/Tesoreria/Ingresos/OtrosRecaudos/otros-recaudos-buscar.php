@@ -27,6 +27,7 @@
             <option value="S">Pendiente de pago</option>
             <option value="P">Pago</option>
             <option value="N">Anulado</option>
+            <option value="R">Reversado</option>
         </select>
     </div>
 
