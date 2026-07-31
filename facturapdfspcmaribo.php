@@ -53,6 +53,26 @@
 	$fechafinal = date('d/m/Y',strtotime($rowcorte[2]));
 	$fechasuspension = date('d/m/Y',strtotime($rowcorte[3]));
 	$periodofac = $fechainicial.' al '.$fechafinal;
+
+	$sql = "SET lc_time_names = 'es_ES'";
+	mysqli_query($linkbd,$sql);
+
+	$sqlFecha = "
+		SELECT 
+			DAY(fecha_inicial) AS dia_inicial,
+			DAY(fecha_final) AS dia_final,
+			UPPER(MONTHNAME(fecha_inicial)) AS mes_inicial, 
+			UPPER(MONTHNAME(fecha_final)) AS mes_final, 
+			YEAR(fecha_inicial) AS vigencia_inicial, 
+			YEAR(fecha_final) AS vigencia_final 
+		FROM 
+			srvcortes 
+		WHERE 
+			numero_corte = $numcorte
+	";
+	$rowFecha = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlFecha));
+	$fechaCompleta = "$rowFecha[dia_inicial] de $rowFecha[mes_inicial] del $rowFecha[vigencia_inicial] al $rowFecha[dia_final] de $rowFecha[mes_final] del $rowFecha[vigencia_final]";
+
 	$fecha_limite = date('d/m/Y',strtotime($rowcorte[5]));
 	$corteAnterior = $numcorte - 1;
 
@@ -884,7 +904,7 @@
 			$pdf->SetFont('helvetica', '', 10);
 			$pdf->Cell(25,0,'Periodo:','L',0,'L',false,0,0,false,'T','C');
 			$pdf->SetFont('helvetica', 'B', 10);
-			$pdf->Cell(181,0,$periodofac,'R',1,'L',false,0,0,false,'T','C');
+			$pdf->Cell(181,0,$fechaCompleta,'R',1,'L',false,0,0,false,'T','C');
 			$pdf->Cell(206,0,'','RL',1,'L',false,0,0,false,'T','C');
 			$pdf->Cell(206,0,'','RL',1,'L',false,0,0,false,'T','C');
 			$pdf->Cell(206,0,'','RL',1,'L',false,0,0,false,'T','C');
