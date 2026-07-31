@@ -83,12 +83,13 @@
 
             $arrResultados = [];
             foreach($request as $req){
+                $key = $this->getKey($req);
                 $arrRubro = $rubro->getRubro($req);
                 $req["nombre_rubro"] = $arrRubro["nombre"];
                 $req["rubro"] = $arrRubro["codigo"];
-                $req["valor_rp"] = $req["valor"]-$arrSaldosRp[$this->getKey($req)];
-                $req['valor_obligacion'] = $arrSaldosOrden[$this->getKey($req)]+$arrSaldosNomina[$this->getKey($req)];
-                $req['valor_egreso'] = $arrSaldosPago[$this->getKey($req)]+$arrSaldosPagoNomina[$this->getKey($req)];
+                $req["valor_rp"] = round($req["valor"]-$arrSaldosRp[$key],2);
+                $req['valor_obligacion'] = round($arrSaldosOrden[$key]+$arrSaldosNomina[$key],2);
+                $req['valor_egreso'] = round($arrSaldosPago[$key]+$arrSaldosPagoNomina[$key],2);
 
                 $arrResultados[] = $req;
             }
@@ -296,7 +297,19 @@
             AND det.cuentap LIKE '$this->strTipo%'
             AND nom.estado = 'S' 
             AND cab.estado = 'S' 
-            AND det.estado = 'S'";
+            AND det.estado = 'S'
+            GROUP BY 
+            det.meta,
+            det.cuentap,
+            det.fuente,
+            det.indicador_producto,
+            det.bpin,
+            det.seccion_presupuestal,
+            det.vigencia_gasto,
+            det.medio_pago,
+            det.productoservicio,
+            nom.id_rp
+            ORDER BY nom.id_rp";
 
             $request = $this->select_all($sql);
             $arrSaldos = [];
@@ -309,14 +322,15 @@
         }
 
         private function getKey($req){
-            $key = $req["rp"].
-            $req["bpim"].
-            $req["indicador"].
-            $req["fuente"].
-            $req["dependencia"].
-            $req["vigencia_gasto"].
-            $req["medio_pago"].
-            $req["productoservicio"].
+            $key = $req["rp"]."-".
+            $req["cuenta"]."-".
+            $req["bpim"]."-".
+            $req["indicador"]."-".
+            $req["fuente"]."-".
+            $req["dependencia"]."-".
+            $req["vigencia_gasto"]."-".
+            $req["medio_pago"]."-".
+            $req["productoservicio"]."-".
             $req["meta"];
             return $key;
         }

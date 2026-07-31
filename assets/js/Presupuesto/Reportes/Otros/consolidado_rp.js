@@ -68,6 +68,7 @@ const app = {
         },
 
         exportData:function(type=""){
+            const vue = this;
             const form = document.createElement("form");
             form.method ="post";
             form.target="_blank";
@@ -91,15 +92,15 @@ const app = {
                 "filtro_saldo":this.selectFiltroSaldo,
                 "filtro_pagar":this.selectFiltroPagar,
                 "nombres":{
-                    "area":JSON.stringify(app.arrAreas.filter(function(e){return e.codigo == app.selectArea})[0]),
-                    "dependencia":JSON.stringify(app.arrDependencias.filter(function(e){return e.codigo == app.selectDependencia})[0]),
+                    "area":JSON.stringify(vue.arrAreas.filter(function(e){return e.codigo == vue.selectArea})[0]),
+                    "dependencia":JSON.stringify(vue.arrDependencias.filter(function(e){return e.codigo == vue.selectDependencia})[0]),
                     "vigencia":this.selectVigencia == "" ? "" : this.arrVigencias[this.selectVigencia].nombre,
-                    "tipo":JSON.stringify(app.arrTipos.filter(function(e){return e.codigo == app.selectTipo})[0])
+                    "tipo":JSON.stringify(vue.arrTipos.filter(function(e){return e.codigo == vue.selectTipo})[0])
                 }
             }
 
             addField("filtros",JSON.stringify(filtros));
-            
+
             document.body.appendChild(form);
             form.submit();
             document.body.removeChild(form);

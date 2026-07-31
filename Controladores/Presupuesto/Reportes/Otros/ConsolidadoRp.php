@@ -94,8 +94,8 @@
                     $det['valor_saldo']= $det['valor_rp']-$det['valor_obligacion'];
                     $det['descripcion'] = $det['nombre_cuenta'];
 
-                    $det['format_saldo'] = formatNum($det['valor_rp']-$det['valor_obligacion']);
-                    $det['format_pagar'] = formatNum($det['valor_obligacion']-$det['valor_egreso']);
+                    $det['format_saldo'] = formatNum($det['valor_saldo']);
+                    $det['format_pagar'] = formatNum($det['valor_pagar']);
                     $det['format_rp'] = formatNum($det['valor_rp']);
                     $det['format_obligacion'] = formatNum($det['valor_obligacion']);
                     $det['format_egreso'] = formatNum($det['valor_egreso']);

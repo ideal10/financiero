@@ -1,19 +1,22 @@
 <?php
-$arrData = json_decode($_POST['data'],true);
+$filtros = $data["filtros"];
+$filtrosNombres = $filtros["nombres"];
+$fileName = $data["nombre_archivo"];
+$arrData = $data["data"];
 if(!empty($arrData)){
     $arrTotal = json_decode($_POST['total'],true);
     $request = configBasica();
     $strNit = $request['nit'];
     $strRazon = $request['razonsocial'];
-    $arrArea = $_POST['area'] != "undefined" ? json_decode($_POST['area'],true) : [];
-    $arrDependencia = $_POST['dependencia'] != "undefined" ? json_decode($_POST['dependencia'],true) : [];
-    $arrTipo = $_POST['tipo'] != "undefined" ? json_decode($_POST['tipo'],true) : [];
-    $strVigencia = $_POST['vigencia'] != "" ? strClean($_POST['vigencia']) : "Todas";
-    $arrFechaInicial = explode("-",$_POST['fecha_inicial']);
-    $arrFechaFinal = explode("-",$_POST['fecha_final']);
+    $arrArea = $filtrosNombres['area'] != "undefined" ? json_decode($_POST['area'],true) : [];
+    $arrDependencia = $filtrosNombres['dependencia'] != "undefined" ? json_decode($filtrosNombres['dependencia'],true) : [];
+    $arrTipo = $filtrosNombres['tipo'] != "undefined" ? json_decode($filtrosNombres['tipo'],true) : [];
+    $strVigencia = $filtrosNombres['vigencia'] != "" ? strClean($filtrosNombres['vigencia']) : "Todas";
+    $arrFechaInicial = explode("-",$filtros['fecha_inicial']);
+    $arrFechaFinal = explode("-",$filtros['fecha_final']);
     $strFechaInicial = $arrFechaInicial[2]."/".$arrFechaInicial[1]."/".$arrFechaInicial[0];
     $strFechaFinal = $arrFechaFinal[2]."/".$arrFechaFinal[1]."/".$arrFechaFinal[0];
-    $fileName = "reporte_consolidado_rp_".$arrFechaInicial[2].$arrFechaInicial[1].$arrFechaInicial[0].$arrFechaFinal[2].$arrFechaFinal[1].$arrFechaFinal[0].".xlsx";
+    
     $objPHPExcel = new PHPExcel();
     $objPHPExcel->getActiveSheet()->getStyle('A:M')->applyFromArray(
         array(
@@ -163,7 +166,22 @@ if(!empty($arrData)){
     $objPHPExcel->getActiveSheet()->getStyle("A7")->getFont()->setBold(true);
 
     $row = 9;
+    $totalRp = 0;
+    $totalObligacion = 0;
+    $totalSaldo = 0;
+    $totalEgreso = 0;
+    $totalPagar = 0;
+
     foreach ($arrData as $data) {
+        $saldo = $data['valor_rp']-$data['valor_obligacion'];
+        $deuda = $data['valor_obligacion']-$data['valor_egreso']<
+
+        $totalRp += $data['valor_rp'];
+        $totalObligacion += $data['valor_obligacion'];
+        $totalSaldo +=  $data['valor_saldo'];
+        $totalEgreso += $data['valor_egreso'];
+        $totalPagar += $data['valor_pagar'];
+
         $objPHPExcel->setActiveSheetIndex(0)
         ->setCellValueExplicit ("A$row", $data['rp'], PHPExcel_Cell_DataType :: TYPE_STRING)
         ->setCellValueExplicit ("B$row", $data['rubro'], PHPExcel_Cell_DataType :: TYPE_STRING)
@@ -176,9 +194,9 @@ if(!empty($arrData)){
         ->setCellValueExplicit ("I$row", $data['contrato'], PHPExcel_Cell_DataType :: TYPE_STRING)
         ->setCellValueExplicit ("J$row", $data['valor_rp'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
         ->setCellValueExplicit ("K$row", $data['valor_obligacion'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("L$row", $data['valor_rp']-$data['valor_obligacion'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("L$row", $data["valor_saldo"], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
         ->setCellValueExplicit ("M$row", $data['valor_egreso'], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("N$row", $data['valor_obligacion']-$data['valor_egreso'], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
+        ->setCellValueExplicit ("N$row", $data["valor_pagar"], PHPExcel_Cell_DataType :: TYPE_NUMERIC);
         $objPHPExcel->getActiveSheet()->getStyle("A$row:N$row")->applyFromArray($borders);
         $row++;
     }
@@ -186,11 +204,11 @@ if(!empty($arrData)){
     $objPHPExcel->setActiveSheetIndex(0)
     ->mergeCells("A$row:I$row")
     ->setCellValue("A$row","Total:")
-    ->setCellValue("J$row",$arrTotal['total_rp'])
-    ->setCellValue("K$row",$arrTotal['total_obligacion'])
-    ->setCellValue("L$row",$arrTotal['total_saldo'])
-    ->setCellValue("M$row",$arrTotal['total_egreso'])
-    ->setCellValue("N$row",$arrTotal['total_pagar']);
+    ->setCellValue("J$row",$totalRp)
+    ->setCellValue("K$row",$totalObligacion)
+    ->setCellValue("L$row",$totalSaldo)
+    ->setCellValue("M$row",$totalEgreso)
+    ->setCellValue("N$row",$totalPagar);
 
     $objPHPExcel-> getActiveSheet ()
         -> getStyle ("A$row:N$row")
@@ -218,7 +236,7 @@ if(!empty($arrData)){
 
     //----Guardar documento----
     header('Content-Type: application/vnd.ms-excel');
-    header('Content-Disposition: attachment;filename="'.$fileName.'"');
+    header('Content-Disposition: attachment;filename="'.$fileName.'.xlsx"');
     header('Cache-Control: max-age=0');
     $objWriter=PHPExcel_IOFactory::createWriter($objPHPExcel,'Excel2007');
     $objWriter->save('php://output');
