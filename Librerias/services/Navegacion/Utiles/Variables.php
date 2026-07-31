@@ -3191,7 +3191,7 @@
 						"comando"=>"",
 						"orden"=>1,
 						"estado"=>1,
-						"ruta"=>"tesoreria/informes/egresos",
+						"ruta"=>"informes/tesoreria/egresos",
 					],
 				]
 			],
