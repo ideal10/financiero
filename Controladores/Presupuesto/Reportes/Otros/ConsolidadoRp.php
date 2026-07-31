@@ -10,7 +10,7 @@
         }
 
         public function reporte(){
-            if(true){
+            if(checkPermiso("r","presupuesto/reportes/otros/consolidado-rp")){
                 $data['botones'] = [
                     "excel" => ["mostrar"=>true,"evento"=>"@click","funcion"=>"exportData()"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/banco-proyectos/crear"],
@@ -27,27 +27,29 @@
         }
 
         public function excel(){
-            $filtros = json_decode($_POST['filtros'],JSON_UNESCAPED_UNICODE);
-            $request = $this->model->selectDatos([
-                "fecha_inicial"=>$filtros["fecha_inicial"],
-                "fecha_final"=>$filtros["fecha_final"],
-                "area"=>$filtros["area"],
-                "dependencia"=>$filtros["dependencia"],
-                "tipo"=>$filtros["tipo"],
-                "vigencia"=>$filtros["vigencia"]
-            ]);
-
-            $data['titulo_pagina'] = "REPORTE DE COMPROMISOS";
-            $data['nombre_archivo'] ="reporte_compromisos_".rand()*1000;
-
-            $data['modulo'] = "PRESUPUESTO";
-            $data['filtros'] = $filtros;
-            $data['data'] = $request;
-            $this->view->getView($this,"Presupuesto/Reportes/Otros/consolidado-rp-excel",$data,true);
+            if(checkPermiso("r","presupuesto/reportes/otros/consolidado-rp")){
+                $filtros = json_decode($_POST['filtros'],JSON_UNESCAPED_UNICODE);
+                $request = $this->model->selectDatos([
+                    "fecha_inicial"=>$filtros["fecha_inicial"],
+                    "fecha_final"=>$filtros["fecha_final"],
+                    "area"=>$filtros["area"],
+                    "dependencia"=>$filtros["dependencia"],
+                    "tipo"=>$filtros["tipo"],
+                    "vigencia"=>$filtros["vigencia"]
+                ]);
+    
+                $data['titulo_pagina'] = "REPORTE DE COMPROMISOS";
+                $data['nombre_archivo'] ="reporte_compromisos_".rand()*1000;
+    
+                $data['modulo'] = "PRESUPUESTO";
+                $data['filtros'] = $filtros;
+                $data['data'] = $request;
+                $this->view->getView($this,"Presupuesto/Reportes/Otros/consolidado-rp-excel",$data,true);
+            }
         }
 
         public function getDatosIniciales(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r","presupuesto/reportes/otros/consolidado-rp")){
                 $arrData = [
                     "dependencias"=>getSeccionesPresupuestales(),
                     "tipos"=>getTiposGastosCcpet(),
@@ -59,7 +61,7 @@
         }
 
         public function generar(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r","presupuesto/reportes/otros/consolidado-rp")){
                 $strFechaInicial = strClean($_POST['fecha_inicial']);
                 $strFechaFinal = strClean($_POST['fecha_final']);
                 $strArea = strClean($_POST['area']);

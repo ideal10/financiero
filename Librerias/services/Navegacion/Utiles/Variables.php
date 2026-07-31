@@ -2898,7 +2898,8 @@
 								"comando"=>"PROB",
 								"orden"=>2,
 								"estado"=>1,
-								"ruta"=>"ccpet-informe-consolidado-rp",
+								"ruta"=>"presupuesto/reportes/otros/consolidado-rp",
+								//"ruta"=>"ccpet-informe-consolidado-rp",
 							],
 							[
 								"nombre"=>"Reporte por fuente de recursos",
