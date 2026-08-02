@@ -27,7 +27,7 @@ for cmd in "${COMPOSE_SUBCOMMANDS[@]}"; do
 done
 
 if [ -z "$(docker compose ps -q app 2>/dev/null)" ]; then
-    docker compose run --rm -u www-data app "$@"
+    docker compose run --rm --entrypoint /usr/bin/env -u www-data app "$@"
 else
     docker compose exec -u www-data app "$@"
 fi
