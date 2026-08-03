@@ -208,7 +208,7 @@
         $codini = $res['codini'];
         $cod01 = $res['codigo'];//codigo GS1 Asignado
         //$cod02 = date("Y"); //codigo tipo recaudo
-        $cod02 = "1";
+        $cod02 = "4";
         $cod03 = str_pad($arrCabecera['idacuerdo'], 7, "0", STR_PAD_LEFT);//Numero Liquidacion
         //$cod04="$fecdi[0]$fecdi[1]".substr($fecdi[2],-2);//fecha de Liquidacion
         $cod04 = "";
