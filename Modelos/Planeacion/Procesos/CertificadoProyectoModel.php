@@ -279,7 +279,7 @@
             $strFechaInicial = $filtros["fecha_inicial"];
             $strFechaFinal = $filtros["fecha_final"];
 
-            $vigencia = getVigenciaActual();
+            $vigencia = date("Y");
             $limit ="";
             $intInicio = ($intPaginaNow-1)*$intPaginas;
 
