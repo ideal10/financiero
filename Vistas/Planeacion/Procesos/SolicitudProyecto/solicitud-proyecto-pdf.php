@@ -288,7 +288,7 @@
         $vigencia = $arrFecha[2];
         $strFirma = "Se firma a los $dia días del mes de $mes del $vigencia,";
 
-        if($nombreFirma == ''){
+        if($arrData["solicita"] != ''){
             $con = new Mysql();
 
             $codArea = $arrData["solicita"];
