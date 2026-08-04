@@ -348,7 +348,7 @@
         }
 
         public function selectDatos(int $intConsecutivo){
-            $vigencia = getVigenciaActual();
+            $vigencia = date("Y");
             $this->intConsecutivo = $intConsecutivo;
 
             $sql = "SELECT fecha,
