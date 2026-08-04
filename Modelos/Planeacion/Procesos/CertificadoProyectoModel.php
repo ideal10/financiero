@@ -454,9 +454,7 @@
             if(!$flag){
                 $sql = "UPDATE contrasolicitudproyecto SET estado=? WHERE consecutivo = $this->intConsecutivo AND vigencia = '$vigencia'";
                 $return = $this->update($sql,["N"]);
-                if($return > 0){
-                    $this->update("UPDATE plan_solicitud_proyectos_cab SET estado = ? WHERE id = $intIdSolicitud",['S']);
-                }
+                $this->update("UPDATE plan_solicitud_proyectos_cab SET estado = ? WHERE id = $intIdSolicitud",['S']);
             }
             return $return;
         }
