@@ -138,6 +138,7 @@
             $sql = "SELECT cab.*,
             DATE_FORMAT(cab.fecha_solicitud,'%d/%m/%Y') as fecha_solicitud_formato,
             DATE_FORMAT(cab.fecha_vencimiento,'%d/%m/%Y') as fecha_vencimiento_formato,
+            DATE_FORMAT(cab.fecha_solicitud,'%Y') as vigencia,
             ar.nombrearea as nombre_solicita
             FROM plan_solicitud_proyectos_cab cab
             INNER JOIN planacareas ar ON cab.solicita = ar.codarea
@@ -221,7 +222,7 @@
                                     "bpin" => $arrProyecto['bpin'],
                                     "dependencia" => $arrProyecto['dependencia']['codigo'],
                                     "indicador"=>$indicador['indicador'],
-                                    "vigencia" => getVigenciaActual(),
+                                    "vigencia" => $request["vigencia"],
                                     "medio_pago"=>$fuente['medio_pago'],
                                     "vig_gasto"=>1,
                                     "fuente"=>$fuente['fuente'],
