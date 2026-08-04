@@ -134,6 +134,8 @@
         }
 
         public function selectSolicitud(int $intConsecutivo){
+            $vigencia = getVigenciaActual();
+
             $this->intConsecutivo = $intConsecutivo;
             $sql = "SELECT cab.*,
             DATE_FORMAT(cab.fecha_solicitud,'%d/%m/%Y') as fecha_solicitud_formato,
@@ -222,7 +224,7 @@
                                     "bpin" => $arrProyecto['bpin'],
                                     "dependencia" => $arrProyecto['dependencia']['codigo'],
                                     "indicador"=>$indicador['indicador'],
-                                    "vigencia" => $request["vigencia"],
+                                    "vigencia" => $vigencia,
                                     "medio_pago"=>$fuente['medio_pago'],
                                     "vig_gasto"=>1,
                                     "fuente"=>$fuente['fuente'],
@@ -279,7 +281,7 @@
             $strFechaInicial = $filtros["fecha_inicial"];
             $strFechaFinal = $filtros["fecha_final"];
 
-            $vigencia = date("Y");
+            $vigencia = getVigenciaActual();
             $limit ="";
             $intInicio = ($intPaginaNow-1)*$intPaginas;
 
@@ -348,7 +350,7 @@
         }
 
         public function selectDatos(int $intConsecutivo){
-            $vigencia = date("Y");
+            $vigencia = getVigenciaActual();
             $this->intConsecutivo = $intConsecutivo;
 
             $sql = "SELECT fecha,
