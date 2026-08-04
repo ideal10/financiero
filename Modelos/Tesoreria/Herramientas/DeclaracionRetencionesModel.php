@@ -318,7 +318,7 @@
             $datos = [];
             foreach($request as $req){
                 $datos[] = [
-                    'nombre' => $req['nombre_retencion'],
+                    'nombre' => $data["sigla"]."-".$data["codigo"]."-".$req['nombre_retencion'],
                     'valor' => $req['valor_neto'],
                     'cuentas' => $req['valor_neto'],
                     'bancos' => $req['id_orden'],
@@ -326,7 +326,7 @@
                     'tercero' => $req['tercero'],
                     'nombre_tercero' => $req['nombre'],
                     'descuentos' => $req['codigo'],
-                    'nombre_descuentos' => $req['nombre_retencion'],
+                    'nombre_descuentos' => $data["sigla"]."-".$data["codigo"]."-".$req['nombre_retencion'],
                     'concepto' => $req['descripcion'],
                 ];
             }
@@ -358,7 +358,7 @@
             $datos = [];
             foreach($request as $req){
                 $datos[] = [
-                    'nombre' => $req['nombre_retencion'],
+                    'nombre' =>$data["sigla"]."-".$data["codigo"]."-".$req['nombre_retencion'],
                     'valor' => $req['valor_neto'],
                     'cuentas' => $req['valor_neto'],
                     'bancos' => $req['id_orden'],
@@ -366,7 +366,7 @@
                     'tercero' => $req['tercero'],
                     'nombre_tercero' => $req['nombre'],
                     'descuentos' => $req['codigo'],
-                    'nombre_descuentos' => $req['nombre_retencion'],
+                    'nombre_descuentos' => $data["sigla"]."-".$data["codigo"]."-".$req['nombre_retencion'],
                     'concepto' => $req['descripcion'],
                 ];
             }

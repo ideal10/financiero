@@ -34,8 +34,8 @@
                 $data['botones'] = [
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/tesoreria/herramientas/declaracion-retenciones/por-documento"],
                     "atras" => ["mostrar"=>true,"url"=>URL."/tesoreria/herramientas/declaracion-retenciones/menu"],
-                    "excel" => ["mostrar"=>true,"funcion"=>"exportar(1)"],
-                    "pdf" => ["mostrar"=>true,"funcion"=>"exportar(2)"],
+                    "excel" => ["mostrar"=>true,"funcion"=>"exportar('excel','documento')"],
+                    "pdf" => ["mostrar"=>true,"funcion"=>"exportar('pdf','documento')"],
                 ];
 
                 $data['titulo_pagina'] = "Declaracion de retenciones";
@@ -43,6 +43,34 @@
                 $data['vue'] = true;
                 $data['js'] = "/Tesoreria/Herramientas/declaracion_retencion_documento.js";
                 $this->view->getView($this,"declaracion-retenciones-documento",$data);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
+
+        public function exportar(){
+            if(true){
+                $tipo = $_POST["tipo"];
+                $documento = $_POST["documento"];
+
+                $data['titulo_pagina'] = $documento == "documento" 
+                ? "DECLARACIÓN DE RETENCIONES POR DOCUMENTO" : "DECLARACIÓN DE RETENCIONES POR BANCO";
+                $data['nombre_archivo'] ="declaracion_retenciones_{$data['titulo_pagina']}"."_".rand()*1000;
+                $data['modulo'] = "TESORERIA";
+                $data['data'] = json_decode($_POST["data"],true);
+
+                if(!empty($data['data'])){
+                    if($tipo == "excel"){
+                        $this->view->getView($this,"declaracion-retenciones-$documento-excel",$data);
+                    }else{
+                        $this->view->getView($this,"declaracion-retenciones-$documento-pdf",$data);
+                    }
+
+                }else{
+                    echo "Error de datos";
+                }
+
             }else{
                 header("location: ".URL);
                 die();
@@ -64,68 +92,72 @@
 
         public function calcular(){
             if(!empty($_SESSION)){
-                $arrInfo = [];
-                $arrData = json_decode($_POST['data'],true);
-                $strFechaInicial = $_POST['fecha_inicial'];
-                $strFechaFinal = $_POST['fecha_final'];
-                $strDestino = $_POST['destino'];
-                
-                $parametros = getTesoParametros()["conta_pago"];
-                $retencionNomina = HelperNomina::getParametrosNomina()['retencion'];
-
-                $totalData= count($arrData);
-                for ($i=0; $i < $totalData ; $i++) {
-                    $data = $arrData[$i];
-                    if($data['sigla']=="R"){
-                        if($data['id']== $retencionNomina){
-                            $arrRete34 = $this->model->selectRete34($strFechaInicial,$strFechaFinal,$data);
-                            array_push($arrInfo,$arrRete34);
-                        }
-
-                        $arrOrden = $this->model->selectOrdenPago($strFechaInicial,$strFechaFinal,$data,$strDestino,$parametros);
-                        $arrPagoTerceros = $this->model->selectPagoTerceros($strFechaInicial,$strFechaFinal,$data,$strDestino);
-                        if(!empty($arrOrden)){
-                            array_push($arrInfo,$arrOrden);
-                        }
-                        if(!empty($arrPagoTerceros)){
-                            array_push($arrInfo,$arrPagoTerceros);
-                        }
-
-                    }else if($data['sigla']=="I"){
-                        $arrRecaudo = $this->model->selectRecaudos($strFechaInicial,$strFechaFinal,$data);
-                        $arrRecaudoPropio = $this->model->selectRecaudosPropios($strFechaInicial,$strFechaFinal,$data);
-                        $arrRecaudoTransferencia = $this->model->selectRecaudosTransferencias($strFechaInicial,$strFechaFinal,$data);
-                        if(!empty($arrRecaudo)){
-                            array_push($arrInfo,$arrRecaudo);
-                        }
-                        if(!empty($arrRecaudoPropio)){
-                            array_push($arrInfo,$arrRecaudoPropio);
-                        }
-                        if(!empty($arrRecaudoTransferencia)){
-                            array_push($arrInfo,$arrRecaudoTransferencia);
-                        }
-                    }else if($data['sigla']=="D"){
-                        $arrNomina = $this->model->selectDescuentosNomina($strFechaInicial,$strFechaFinal,$data,$strDestino,$parametros);
-                        $arrNominaSsf = $this->model->selectDescuentosNominaSsf($strFechaInicial,$strFechaFinal,$data,$strDestino);
-                        
-                        if(!empty($arrNomina)){
-                            array_push($arrInfo,$arrNomina);
-                        }
-
-                        if(!empty($arrNominaSsf)){
-                            array_push($arrInfo,$arrNominaSsf);
-                        }
-                    }
-                }
-
-                $arrInfo = $this->fixArrayInfo($arrInfo);
+                $arrInfo = $this->getInfo();
                 $arrResponse = array("data"=>$arrInfo,"html"=>$this->getHtml($arrInfo['data']));
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
         }
 
-        public function fixArrayInfo(array $arrInfo){
+        private function getInfo(){
+            $arrInfo = [];
+            $arrData = json_decode($_POST['data'],true);
+            $strFechaInicial = $_POST['fecha_inicial'];
+            $strFechaFinal = $_POST['fecha_final'];
+            $strDestino = $_POST['destino'];
+
+            $parametros = getTesoParametros()["conta_pago"];
+            $retencionNomina = HelperNomina::getParametrosNomina()['retencion'];
+
+            $totalData= count($arrData);
+            for ($i=0; $i < $totalData ; $i++) {
+                $data = $arrData[$i];
+                if($data['sigla']=="R"){
+                    if($data['id']== $retencionNomina){
+                        $arrRete34 = $this->model->selectRete34($strFechaInicial,$strFechaFinal,$data);
+                        array_push($arrInfo,$arrRete34);
+                    }
+
+                    $arrOrden = $this->model->selectOrdenPago($strFechaInicial,$strFechaFinal,$data,$strDestino,$parametros);
+                    $arrPagoTerceros = $this->model->selectPagoTerceros($strFechaInicial,$strFechaFinal,$data,$strDestino);
+                    if(!empty($arrOrden)){
+                        array_push($arrInfo,$arrOrden);
+                    }
+                    if(!empty($arrPagoTerceros)){
+                        array_push($arrInfo,$arrPagoTerceros);
+                    }
+
+                }else if($data['sigla']=="I"){
+                    $arrRecaudo = $this->model->selectRecaudos($strFechaInicial,$strFechaFinal,$data);
+                    $arrRecaudoPropio = $this->model->selectRecaudosPropios($strFechaInicial,$strFechaFinal,$data);
+                    $arrRecaudoTransferencia = $this->model->selectRecaudosTransferencias($strFechaInicial,$strFechaFinal,$data);
+                    if(!empty($arrRecaudo)){
+                        array_push($arrInfo,$arrRecaudo);
+                    }
+                    if(!empty($arrRecaudoPropio)){
+                        array_push($arrInfo,$arrRecaudoPropio);
+                    }
+                    if(!empty($arrRecaudoTransferencia)){
+                        array_push($arrInfo,$arrRecaudoTransferencia);
+                    }
+                }else if($data['sigla']=="D"){
+                    $arrNomina = $this->model->selectDescuentosNomina($strFechaInicial,$strFechaFinal,$data,$strDestino,$parametros);
+                    $arrNominaSsf = $this->model->selectDescuentosNominaSsf($strFechaInicial,$strFechaFinal,$data,$strDestino);
+                    
+                    if(!empty($arrNomina)){
+                        array_push($arrInfo,$arrNomina);
+                    }
+
+                    if(!empty($arrNominaSsf)){
+                        array_push($arrInfo,$arrNominaSsf);
+                    }
+                }
+            }
+
+            return $this->fixArrayInfo($arrInfo);
+        }
+
+        private function fixArrayInfo(array $arrInfo){
             $arrData = [];
             $total = 0;
             $cuentas = 0;
@@ -146,7 +178,7 @@
             );
         }
 
-        public function getHtml($data){
+        private function getHtml($data){
             $total = count($data);
             $retencion = !empty($data) ? $data[0]['nombre_descuentos'] : "";
             $acumulador = 0;

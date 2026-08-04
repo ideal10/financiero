@@ -12,11 +12,12 @@
 	<div class="form-control">
 		<label class="form-label m-0" for="">Destino económico:</label>
 		<select v-model="selectDestino" @change="filter">
+			<option value="T">Todo</option>
 			<option value="">Otros</option>
 			<option value="N">Nacional</option>
 			<option value="D">Departamental</option>
 			<option value="M">Municipal</option>
-			<option value="NO">Nòmina</option>
+			<option value="NO">Nomina</option>
 		</select>
 	</div>
 	<div class="form-control">
@@ -66,7 +67,7 @@
 		</div>
 	</div>
 	<div class="nav-content">
-		<div class="table-responsive">
+		<div class="overflow-y" style="height:50vh">
 			<table class="table fw-normal">
 				<thead>
 					<tr>

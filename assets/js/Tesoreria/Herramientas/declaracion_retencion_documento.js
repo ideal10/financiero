@@ -53,7 +53,7 @@ const app = {
 
         filter:function(){
             const vueContext = this;
-            this.arrDataCopy = this.arrData.filter(function(e){
+            this.arrDataCopy = this.selectDestino == "T" ? this.arrData: this.arrData.filter(function(e){
                 return e.destino == vueContext.selectDestino &&
                 vueContext.selectTipo == (vueContext.selectTipo == "T" ? e.todo : e.sigla);
             });
@@ -127,11 +127,11 @@ const app = {
             }
         },
 
-        exportar:function(tipo){
+        exportar:function(tipo,documento){
             const form = document.createElement("form");
             form.method ="post";
             form.target="_blank";
-            form.action=URLEXPORT;
+            form.action=base_url+"/tesoreria/herramientas/declaracion-retenciones/exportar";
 
             function addField(name,value){
                 const input = document.createElement("input");
@@ -140,10 +140,13 @@ const app = {
                 input.value = value;
                 form.appendChild(input);
             }
-            addField("action",this.selectMode == 1 ? "pdf" : "excel");
+
+            addField("tipo",tipo);
+            addField("documento",documento);
             addField("fecha_inicial",this.txtFechaInicial);
             addField("fecha_final",this.txtFechaFinal);
             addField("data",JSON.stringify(this.arrInfo));
+            
             document.body.appendChild(form);
             form.submit();
             document.body.removeChild(form);
