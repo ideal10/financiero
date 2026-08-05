@@ -4,8 +4,9 @@
             parent::__construct();
         }
 
-        public function selectRecaudosTransferencias($strFechaInicial,$strFechaFinal,$data){
+        public function selectRecaudosTransferencias($strFechaInicial,$strFechaFinal,$data,$tipo){
             $arrData = [];
+
             $sql="SELECT DISTINCT tesorecaudotransferencia_det.ingreso,
             sum(tesorecaudotransferencia_det.valor) as valor,
             tesorecaudotransferencia.banco,
@@ -20,6 +21,8 @@
             AND tesorecaudotransferencia_det.ingreso='$data[codigo]'
             AND tesorecaudotransferencia_det.id_recaudo=tesorecaudotransferencia.id_recaudo
             GROUP BY tesorecaudotransferencia_det.ingreso";
+
+
             $request = $this->select_all($sql);
             $total = count($request);
             for ($i=0; $i < $total; $i++) {
@@ -35,9 +38,9 @@
                     AND modulo='4' AND tipo='C' AND fechainicial < '$strFechaFinal' AND (cuenta LIKE '4%' OR cuenta LIKE '2%'
                     OR cuenta LIKE '4%' OR cuenta LIKE '3%' OR cuenta LIKE '1%') ORDER BY fechainicial DESC";
                     $arrConcepto =$this->select($sql_concepto);
-                    if(!empty($arrConcepto['cuenta'])){
+                    if(!empty($arrConcepto['cuenta'])){ 
                         $porcentaje = $arrIngreso['porcentaje'];
-                        $element['nombre'] = $data['nombre'];
+                        $element['nombre'] = $data["sigla"]."-".$data["codigo"]."-".$data['nombre'];
                         $element['valor'] = $arrRecaudo['valor']*($porcentaje/100);
                         $element['cuentas'] = $arrRecaudo['valor'];
                         $element['bancos'] = $arrRecaudo['id_recibos'];
@@ -54,7 +57,7 @@
             return $arrData;
         }
 
-        public function selectRecaudosPropios($strFechaInicial,$strFechaFinal,$data){
+        public function selectRecaudosPropios($strFechaInicial,$strFechaFinal,$data,$tipo){
             $arrData = [];
             $sql="SELECT DISTINCT tesosinrecaudos_det.ingreso,
             sum(tesosinrecaudos_det.valor) as valor,
@@ -85,7 +88,7 @@
                     $arrConcepto = $this->select($sql_concepto);
                     if(!empty($arrConcepto)){
                         $porcentaje = $arrIngreso['porcentaje'];
-                        $element['nombre'] = $data['nombre'];
+                        $element['nombre'] = $data["sigla"]."-".$data["codigo"]."-".$data['nombre'];
                         $element['valor'] = $arrRecaudo['valor']*($porcentaje/100);
                         $element['cuentas'] = $arrRecaudo['valor'];
                         $element['bancos'] = $arrRecaudo['id_recaudo'];
@@ -103,7 +106,7 @@
             return $arrData;
         }
 
-        public function selectRecaudos($strFechaInicial,$strFechaFinal,$data){
+        public function selectRecaudos($strFechaInicial,$strFechaFinal,$data,$tipo){
             $arrData = [];
             $sql="SELECT tesorecaudos_det.ingreso,
             tesorecaudos_det.valor,
@@ -136,7 +139,7 @@
                     $arrConcepto = $this->select($sql_concepto);
                     if(!empty($arrConcepto['cuenta'])){
                         $porcentaje = $arrIngreso['porcentaje'];
-                        $element['nombre'] = $data['nombre'];
+                        $element['nombre'] = $data["sigla"]."-".$data["codigo"]."-".$data['nombre'];
                         $element['valor'] = $arrRecaudo['valor']*($porcentaje/100);
                         $element['cuentas'] = $arrRecaudo['valor'];
                         $element['bancos'] = $arrRecaudo['id_recibos'];
@@ -153,7 +156,7 @@
             return $arrData;
         }
 
-        public function selectPagoTerceros($strFechaInicial,$strFechaFinal,$data,$strDestino){
+        public function selectPagoTerceros($strFechaInicial,$strFechaFinal,$data,$strDestino,$tipo){
             $arrData = [];
             $sql="SELECT tesopagotercerosvigant_retenciones.id_retencion,
             tesopagotercerosvigant_retenciones.valor,
@@ -184,7 +187,7 @@
                         continue;
                     }
                     $porcentaje = $arrRet['porcentaje'];
-                    $element['nombre'] = $data['nombre'];
+                    $element['nombre'] = $data["sigla"]."-".$data["codigo"]."-".$data['nombre'];
                     $element['valor'] = $arrOrden['valor'];
                     $element['cuentas'] = $arrOrden['base'];
                     $element['bancos'] = $arrOrden['id_orden'];
@@ -205,7 +208,7 @@
             return $arrData;
         }
 
-        public function selectOrdenPago($strFechaInicial,$strFechaFinal,$data,$strDestino,$parametros){
+        public function selectOrdenPago($strFechaInicial,$strFechaFinal,$data,$strDestino,$parametros,$tipo){
             $arrData = [];
             if($parametros == 1){
                 $sql="SELECT tesoordenpago_retenciones.id_retencion,
@@ -271,7 +274,7 @@
                         continue;
                     }
                     $porcentaje = $arrRet['porcentaje'];
-                    $element['nombre'] = $data['nombre'];
+                    $element['nombre'] = $data["sigla"]."-".$data["codigo"]."-".$data['nombre'];
                     $element['valor'] = $arrOrden['valor'];
                     $element['cuentas'] = $arrOrden['base'];
                     $element['bancos'] = $arrOrden['id_orden'];
@@ -292,7 +295,7 @@
             return $arrData;
         }
 
-        public function selectDescuentosNomina($strFechaInicial,$strFechaFinal,$data){
+        public function selectDescuentosNomina($strFechaInicial,$strFechaFinal,$data,$tipo){
             $sql = "SELECT SUM(det.valor) as valor_neto, 
             det.tercero,
             CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
@@ -334,7 +337,7 @@
             return $datos;
         }
 
-        public function selectDescuentosNominaSsf($strFechaInicial,$strFechaFinal,$data){
+        public function selectDescuentosNominaSsf($strFechaInicial,$strFechaFinal,$data,$tipo){
             $sql = "SELECT SUM(det.valor) as valor_neto, 
             det.tercero,
             CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
@@ -374,7 +377,7 @@
             return $datos;
         }
 
-        public function selectRete34($strFechaInicial,$strFechaFinal,$data){
+        public function selectRete34($strFechaInicial,$strFechaFinal,$data,$tipo){
             $arrData = [];
             $arrFechaInicial = explode("-",$strFechaInicial);
             $arrFechaFinal = explode("-",$strFechaFinal);

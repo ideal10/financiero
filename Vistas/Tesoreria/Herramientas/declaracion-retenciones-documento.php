@@ -60,7 +60,9 @@
 					<tr v-for="(data,index) in arrRetenciones" :key="index">
 						<td>{{data.sigla+"-"+data.codigo}}</td>
 						<td>{{data.nombre}}</td>
-						<td><button type="button" class="btn btn-sm btn-danger" @click="del(data.codigo)">Eliminar</button></td>
+						<td class="d-flex justify-center">
+							<app-button btn="eliminar" @click="del(data.codigo)"></app-button>
+						</td>
 					</tr>
 				</tbody>
 			</table>

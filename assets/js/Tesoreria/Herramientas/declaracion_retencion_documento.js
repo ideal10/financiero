@@ -22,6 +22,14 @@ const app = {
             arrData:[],
             arrDataCopy:[],
             arrRetenciones:[],
+            arrDestinos:{
+                "T":"Todo",
+                "":"Otros",
+                "N":"Nacional",
+                "D":"Departamental",
+                "M":"Municipal",
+                "NO":"Nomina"
+            },
             arrInfo:[],
             txtTotal:0,
             txtCuentas:0,
@@ -104,7 +112,7 @@ const app = {
             const vueContext = this;
             if(vueContext.arrRetenciones.length > 0){
                 const formData = new FormData();
-                formData.append("action","calcular");
+                formData.append("tipo","documento");
                 formData.append("fecha_inicial",this.txtFechaInicial);
                 formData.append("fecha_final",this.txtFechaFinal);
                 formData.append("destino",this.selectDestino);
@@ -145,6 +153,7 @@ const app = {
             addField("documento",documento);
             addField("fecha_inicial",this.txtFechaInicial);
             addField("fecha_final",this.txtFechaFinal);
+            addField("destino",this.arrDestinos[this.selectDestino]);
             addField("data",JSON.stringify(this.arrInfo));
             
             document.body.appendChild(form);
