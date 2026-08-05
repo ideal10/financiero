@@ -241,7 +241,7 @@ const app = ({
             this.selectMedioPago = objData.data.medio_pago;
             this.selectBanco = this.selectMedioPago == 'caja' ? '' : objData.data.cuenta_pago;
             this.floatAnticipoFacturado = objData.data.anticipo_facturado;
-            this.motivo = objData.data.motivo;
+            this.txtDescripcion = objData.data.motivo;
             this.isLoading = false;
         },
 
