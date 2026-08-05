@@ -74,8 +74,10 @@
     </div>
 
     <div class="d-flex w-50">
-        <label class="form-label m-0" for="">Motivo <span class="text-danger fw-bolder">*</span></label>
-        <input type="text" v-model="motivo">
+        <div class="form-control">
+            <label class="form-label m-0" for="">Motivo <span class="text-danger fw-bolder">*</span></label>
+            <input type="text" v-model="motivo">
+        </div>
     </div>
 </div>
 
