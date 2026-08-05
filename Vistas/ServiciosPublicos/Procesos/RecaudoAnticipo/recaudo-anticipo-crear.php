@@ -72,6 +72,11 @@
             <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.banco" :key="index">{{data}}</li></ul>
         </div>
     </div>
+
+    <div class="d-flex w-50">
+        <label class="form-label m-0" for="">Motivo <span class="text-danger fw-bolder">*</span></label>
+        <input type="text" v-model="motivo">
+    </div>
 </div>
 
 <div v-show="isModalUsuario" class="modal">

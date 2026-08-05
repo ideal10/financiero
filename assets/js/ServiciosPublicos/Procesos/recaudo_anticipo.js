@@ -36,6 +36,7 @@ const app = ({
             selectMedioPago: '',
             selectBanco: '',
             arrBancos: [],
+            motivo: '',
             /* Vista */
             intCodigo: 0,
             txtDescripcion: '',
@@ -141,7 +142,8 @@ const app = ({
                     meses_abonar: parseInt(this.intMesesAbonar),
                     total_abono: parseFloat(this.floatTotalAbonar),
                     medio_pago: this.selectMedioPago,
-                    banco: this.selectBanco
+                    banco: this.selectBanco,
+                    motivo: this.motivo
                 };
 
                 vue.errores = [];
@@ -239,6 +241,7 @@ const app = ({
             this.selectMedioPago = objData.data.medio_pago;
             this.selectBanco = this.selectMedioPago == 'caja' ? '' : objData.data.cuenta_pago;
             this.floatAnticipoFacturado = objData.data.anticipo_facturado;
+            this.motivo = objData.data.motivo;
             this.isLoading = false;
         },
 
