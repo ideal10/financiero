@@ -387,7 +387,7 @@ const app = {
                 "nombre_meta":this.objProyecto.nombre_meta ? this.objProyecto.nombre_meta : "",
                 "nombre_vigencia":this.objCuenta.nombre_vigencia ? this.objCuenta.nombre_vigencia : this.objProyecto.nombre_vigencia,
                 "nombre_seccion":objSeccion.nombre,
-                "nombre_dependencia":this.objCuenta.nombre_dependencia,
+                "nombre_dependencia":this.objCuenta.nombre_dependencia ? this.objCuenta.nombre_dependencia :this.objProyecto.nombre_seccion  ,
                 "saldo":this.saldo, 
             }
 
@@ -425,7 +425,7 @@ const app = {
             }
 
             this.selectDependencia="";
-            this.selectSeccion="";
+            this.selectSeccion=this.arrSecciones[0].codigo;
             this.objCuenta={nombre:"",codigo:""};
             this.objFuente={nombre:"",codigo:""};
             this.strRubro ="";
