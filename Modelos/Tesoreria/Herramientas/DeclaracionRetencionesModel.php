@@ -5,23 +5,22 @@
         }
 
         public function selectRecaudosTransferencias($strFechaInicial,$strFechaFinal,$data,$tipo){
+            
             $arrData = [];
-
-            $sql="SELECT DISTINCT tesorecaudotransferencia_det.ingreso,
-            sum(tesorecaudotransferencia_det.valor) as valor,
-            tesorecaudotransferencia.banco,
-            tesorecaudotransferencia.ncuentaban,
-            tesorecaudotransferencia.valortotal,
-            tesorecaudotransferencia.id_recaudo,
-            tesorecaudotransferencia.tercero,
-            tesorecaudotransferencia.concepto
-            FROM tesorecaudotransferencia_det,tesorecaudotransferencia
-            WHERE tesorecaudotransferencia.estado='S'
-            AND tesorecaudotransferencia.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
-            AND tesorecaudotransferencia_det.ingreso='$data[codigo]'
-            AND tesorecaudotransferencia_det.id_recaudo=tesorecaudotransferencia.id_recaudo
-            GROUP BY tesorecaudotransferencia_det.ingreso";
-
+            $sql="SELECT DISTINCT td.ingreso,
+            sum(td.valor) as valor,
+            tr.banco as tercero_banco,
+            tr.ncuentaban as cuenta_banco,
+            tr.valortotal,
+            tr.id_recaudo,
+            tr.tercero,
+            tr.concepto
+            FROM tesorecaudotransferencia_det td
+            INNER JOIN tesorecaudotransferencia tr ON td.id_recaudo=tr.id_recaudo
+            WHERE tr.estado='S' 
+            AND tr.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
+            AND td.ingreso='$data[codigo]' 
+            GROUP BY td.ingreso";
 
             $request = $this->select_all($sql);
             $total = count($request);
@@ -46,10 +45,12 @@
                         $element['bancos'] = $arrRecaudo['id_recibos'];
                         $element['cuenta_bancos'] = $arrRecaudo['id_recaudo'];
                         $element['tercero'] = $arrRecaudo['tercero'];
-                        $element['nombre_tercero'] = getNombreTercero($arrRecaudo['tercero']);
                         $element['descuentos'] = $arrRecaudo['ingreso'];
-                        $element['nombre_descuentos'] = getNombreIngreso($arrRecaudo['ingreso']);
                         $element['concepto'] = $arrRecaudo['concepto'];
+                        $element['nombre_descuentos'] = getNombreIngreso($arrRecaudo['ingreso']);
+                        $element['nombre_tercero'] = getNombreTercero($arrRecaudo['tercero']);
+                        $element['cuenta_banco'] = $arrRecaudo['cuenta_banco'];
+                        $element['tercero_banco'] = $arrRecaudo['tercero_banco'] !="" ? getNombreTercero($arrRecaudo['tercero_banco']) : $arrRecaudo['tercero_banco'];
                         array_push($arrData,$element);
                     }
                 }
@@ -70,6 +71,25 @@
             AND tesosinrecaudos_det.ingreso='$data[codigo]'
             AND tesosinrecaudos_det.id_recaudo=tesosinrecaudos.id_recaudo
             GROUP BY tesosinrecaudos.id_recaudo";
+
+            if($tipo != "documento"){
+                $sql="SELECT DISTINCT td.ingreso,
+                sum(td.valor) as valor,
+                trc.cuentabanco,
+                trc.cuentacaja,
+                trc.id_recibos,
+                tr.tercero,
+                tc.ncuentaban as cuenta_banco,
+                tc.tercero as tercero_banco,
+                trc.id_recibos
+                FROM tesosinreciboscaja_det td
+                INNER JOIN tesosinreciboscaja trc ON td.id_recibos=trc.id_recibos
+                LEFT JOIN tesosinrecaudos tr ON trc.id_recaudo=tr.id_recaudo
+                LEFT JOIN tesobancosctas as tc ON tc.cuenta = trc.cuentabanco
+                WHERE trc.estado='S' AND trc.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
+                AND td.ingreso='$data[codigo]' GROUP BY trc.id_recibos";
+            }
+
             $request = $this->select_all($sql);
             $total = count($request);
             for ($i=0; $i < $total; $i++) {
@@ -91,13 +111,15 @@
                         $element['nombre'] = $data["sigla"]."-".$data["codigo"]."-".$data['nombre'];
                         $element['valor'] = $arrRecaudo['valor']*($porcentaje/100);
                         $element['cuentas'] = $arrRecaudo['valor'];
-                        $element['bancos'] = $arrRecaudo['id_recaudo'];
+                        $element['bancos'] = $arrRecaudo['id_recibos'];
                         $element['cuenta_bancos'] = $arrRecaudo['id_recaudo'];
                         $element['tercero'] = $arrRecaudo['tercero'];
-                        $element['nombre_tercero'] = getNombreTercero($arrRecaudo['tercero']);
                         $element['descuentos'] = $arrRecaudo['ingreso'];
-                        $element['nombre_descuentos'] = getNombreIngreso($arrRecaudo['ingreso']);
                         $element['concepto'] = $arrRecaudo['concepto'];
+                        $element['cuenta_banco'] = $arrRecaudo['cuenta_banco'];
+                        $element['nombre_descuentos'] = getNombreIngreso($arrRecaudo['ingreso']);
+                        $element['nombre_tercero'] = getNombreTercero($arrRecaudo['tercero']);
+                        $element['tercero_banco'] = $arrRecaudo['tercero_banco'] !="" ? getNombreTercero($arrRecaudo['tercero_banco']) : $arrRecaudo['tercero_banco'];
                         array_push($arrData,$element);
                         break;
                     }
@@ -122,6 +144,25 @@
             AND tesorecaudos.id_recaudo=tesorecaudos_det.id_recaudo
             AND tesorecaudos.id_recaudo=tesoreciboscaja.id_recaudo
             AND tesoreciboscaja.tipo=3";
+
+            if($tipo != "documento"){
+                $sql="SELECT trd.ingreso,
+                trd.valor,
+                trc.cuentabanco,
+                trc.cuentacaja,
+                trc.id_recibos,
+                tr.id_recaudo,
+                tr.tercero,
+                tc.ncuentaban as cuenta_banco,
+                tc.tercero as tercero_banco
+                FROM tesorecaudos tr
+                INNER JOIN tesorecaudos_det trd ON tr.id_recaudo=trd.id_recaudo
+                LEFT JOIN tesoreciboscaja trc ON tr.id_recaudo=trc.id_recaudo
+                LEFT JOIN tesobancosctas as tc ON tc.cuenta = trc.cuentabanco
+                WHERE tr.estado='P' AND trc.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
+                AND trd.ingreso='$data[codigo]' AND trc.tipo=3";
+            }
+
             $request = $this->select_all($sql);
             $total = count($request);
             for ($i=0; $i < $total; $i++) {
@@ -145,10 +186,12 @@
                         $element['bancos'] = $arrRecaudo['id_recibos'];
                         $element['cuenta_bancos'] = $arrRecaudo['id_recaudo'];
                         $element['tercero'] = $arrRecaudo['tercero'];
-                        $element['nombre_tercero'] = getNombreTercero($arrRecaudo['tercero']);
                         $element['descuentos'] = $arrRecaudo['ingreso'];
-                        $element['nombre_descuentos'] = getNombreIngreso($arrRecaudo['ingreso']);
                         $element['concepto'] = $arrRecaudo['concepto'];
+                        $element['nombre_descuentos'] = getNombreIngreso($arrRecaudo['ingreso']);
+                        $element['nombre_tercero'] = getNombreTercero($arrRecaudo['tercero']);
+                        $element['tercero_banco'] = $arrRecaudo['tercero_banco'] !="" ? getNombreTercero($arrRecaudo['tercero_banco']) : $arrRecaudo['tercero_banco'];
+                        $element['cuenta_banco'] = $arrRecaudo['cuenta_banco'];
                         array_push($arrData,$element);
                     }
                 }
@@ -172,6 +215,23 @@
             AND tesopagotercerosvigant.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
             AND tesopagotercerosvigant_retenciones.id_retencion='$data[id]'
             ORDER BY tesopagotercerosvigant.id_pago";
+
+            if($tipo != "documento"){
+                $sql="SELECT tr.id_retencion,
+                tr.valor,
+                tp.banco,
+                tp.id_pago,
+                tr.valor,
+                tp.tercero,
+                tc.ncuentaban as cuenta_banco,
+                tc.tercero as tercero_banco
+                FROM tesopagotercerosvigant_retenciones AS tr
+                INNER JOIN tesopagotercerosvigant AS tp ON tp.id_pago=tr.id_egreso
+                LEFT JOIN tesobancosctas as tc ON tc.cuenta = tp.banco
+                WHERE  tp.estado='S' AND tp.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
+                AND tr.id_retencion='$data[id]' ORDER BY tp.id_pago";
+            }
+
             $request = $this->select_all($sql);
             $condicion = $data['tipo'] == "C" ? "AND destino='$strDestino' AND conceptoingreso!= '-1'" : "";
             $total = count($request);
@@ -186,6 +246,7 @@
                     if($arrRet['tipo'] == 'C' && $arrRet['destino'] != $strDestino){
                         continue;
                     }
+                    
                     $porcentaje = $arrRet['porcentaje'];
                     $element['nombre'] = $data["sigla"]."-".$data["codigo"]."-".$data['nombre'];
                     $element['valor'] = $arrOrden['valor'];
@@ -197,11 +258,15 @@
                     $element['descuentos'] = $arrOrden['id_retencion'];
                     $element['nombre_descuentos'] = getNombreRetencion($arrOrden['id_retencion']);
                     $element['concepto'] = $arrOrden['concepto'];
+                    $element['tercero_banco'] = $arrOrden['tercero_banco'] !="" ? getNombreTercero($arrOrden['tercero_banco']) : $arrOrden['tercero_banco'];
+                    $element['cuenta_banco'] = $arrOrden['cuenta_banco'];
+
                     if($data['tipo'] == "C"){
                         if($porcentaje <= 100){
                             $element['valor'] = $arrOrden['valor']*($porcentaje/100);
                         }
                     }
+
                     array_push($arrData,$element);
                 }
             }
@@ -210,6 +275,8 @@
 
         public function selectOrdenPago($strFechaInicial,$strFechaFinal,$data,$strDestino,$parametros,$tipo){
             $arrData = [];
+
+
             if($parametros == 1){
                 $sql="SELECT tesoordenpago_retenciones.id_retencion,
                 tesoordenpago_retenciones.valor,
@@ -250,12 +317,51 @@
                 AND tesoordenpago_retenciones.valor > 0
                 AND tesoordenpago.tipo_mov='201' ORDER BY tesoegresos.id_egreso";
             }
+
+            if($tipo != "documento"){
+                if($parametros == 1){
+                    $sql="SELECT DISTINCT tr.id_retencion,
+                    tr.valor,
+                    tr.base,
+                    tp.iva,
+                    tp.id_orden,
+                    tp.tercero,
+                    tc.tercero as tercero_banco,
+                    te.cuentabanco as cuenta_banco,
+                    te.banco
+                    FROM tesoordenpago as tp
+                    INNER JOIN tesoordenpago_retenciones as tr ON tp.id_orden=tr.id_orden
+                    LEFT JOIN tesoegresos as te ON tr.id_orden = te.id_orden AND te.estado = 'S'
+                    LEFT JOIN tesobancosctas as tc ON tc.ncuentaban = te.cuentabanco
+                    WHERE tp.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND tr.id_retencion='$data[id]'
+                    AND tp.estado!='R' AND tp.estado!='N' AND tp.tipo_mov='201'  ORDER BY tp.id_orden";
+
+                }else{
+                    $sql="SELECT tr.id_retencion,
+                    tr.valor,
+                    te.banco,
+                    te.cuentabanco as cuenta_banco,
+                    te.id_egreso,
+                    tr.base,
+                    tp.iva,
+                    tp.id_orden,
+                    te.tercero,
+                    tc.tercero as tercero_banco
+                    FROM tesoordenpago AS tp
+                    INNER JOIN tesoordenpago_retenciones as tr ON tp.id_orden=tr.id_orden
+                    LEFT JOIN tesoegresos as te ON tp.id_orden = te.id_orden AND te.estado = 'S'
+                    LEFT JOIN tesobancosctas as tc ON tc.ncuentaban = te.cuentabanco
+                    WHERE tp.estado!='N' AND te.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
+                    AND tr.id_retencion='$data[id]' AND te.estado='S' AND te.tipo_mov='201' AND tp.tipo_mov='201' ORDER BY te.id_egreso";
+                }
+            }
+
             $request = $this->select_all($sql);
             $total = count($request);
             for ($i=0; $i < $total ; $i++) {
                 $element = [];
                 $arrOrden = $request[$i];
-                $sql = "SELECT codigo FROM tesoretenciones WHERE id = '{$arrOrden[id_retencion]}'";
+                $sql = "SELECT codigo FROM tesoretenciones WHERE id = '{$arrOrden['id_retencion']}'";
                 $codigoRetencion = $this->select($sql)['codigo'];
                 if($parametros == 1){
                     $condicion = $data['tipo'] == "C" ? "AND destino='$strDestino' AND conceptoingreso!= '-1'" : "";
@@ -284,6 +390,8 @@
                     $element['descuentos'] = $arrOrden['id_retencion'];
                     $element['nombre_descuentos'] = getNombreRetencion($arrOrden['id_retencion']);
                     $element['concepto'] = $arrOrden['conceptorden'];
+                    $element['tercero_banco'] = $arrOrden['tercero_banco'] !="" ? getNombreTercero($arrOrden['tercero_banco']) : $arrOrden['tercero_banco'];
+                    $element['cuenta_banco'] = $arrOrden['cuenta_banco'];
                     if($data['tipo'] == "C"){
                         if($porcentaje <= 100){
                             $element['valor'] = $arrOrden['valor']*($porcentaje/100);
@@ -316,6 +424,33 @@
             AND det.tipo_descuento = 'DE'
             AND cab.tipo = 1
             GROUP BY ap.id_aprob,det.tercero";
+
+            if($tipo != "documento"){
+                $sql = "SELECT SUM(det.valor) as valor_neto, 
+                det.tercero,
+                CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
+                    THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
+                    ELSE t.razonsocial
+                END AS nombre,
+                ap.id_aprob as id_orden,
+                re.nombre as nombre_retencion,
+                re.codigo,
+                cab.descripcion,
+                tc.tercero as tercero_banco,
+                te.cuentabanco as cuenta_banco
+                FROM humnomina_det_desc det
+                INNER JOIN humnomina cab ON det.id_nom = cab.id_nom
+                INNER JOIN humnomina_aprobado ap ON cab.id_nom = ap.id_nom AND ap.tercero = det.tercero
+                INNER JOIN humvariablesretenciones re ON det.tipo_retencion = re.codigo
+                INNER JOIN tesoegresosnomina te ON ap.id_nom = te.id_orden
+                LEFT JOIN tesobancosctas as tc ON tc.ncuentaban = te.cuentabanco
+                LEFT JOIN terceros t ON tc.tercero = t.cedulanit
+                WHERE ap.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'  
+                AND ap.estado != 'N' AND det.tipo_retencion = '{$data["codigo"]}' 
+                AND det.tipo_descuento = 'DE'
+                AND cab.tipo = 1 AND te.estado != 'N'
+                GROUP BY te.cuentabanco,det.tipo_retencion";
+            }
             
             $request = $this->select_all($sql);
             $datos = [];
@@ -331,6 +466,8 @@
                     'descuentos' => $req['codigo'],
                     'nombre_descuentos' => $data["sigla"]."-".$data["codigo"]."-".$req['nombre_retencion'],
                     'concepto' => $req['descripcion'],
+                    'tercero_banco' => $req['nombre'],
+                    'cuenta_banco' => $req['cuenta_banco'],
                 ];
             }
 
@@ -356,6 +493,32 @@
             WHERE ap.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'  
             AND ap.estado != 'N' AND det.tipo_retencion = '{$data["codigo"]}'
             GROUP BY ap.id_aprob,det.tercero";
+
+            if($tipo != "documento"){
+                $sql = "SELECT SUM(det.valor) as valor_neto, 
+                det.tercero,
+                CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
+                    THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
+                    ELSE t.razonsocial
+                END AS nombre,
+                ap.id_aprob as id_orden,
+                re.nombre as nombre_retencion,
+                re.id as codigo,
+                cab.descripcion,
+                tc.tercero as tercero_banco,
+                te.cuentabanco as cuenta_banco
+                FROM humnomina_det_desc det
+                INNER JOIN humnomina cab ON det.id_nom = cab.id_nom
+                INNER JOIN humnomina_aprobado ap ON cab.id_nom = ap.id_nom AND ap.tercero = det.tercero
+                INNER JOIN tesomediodepagossf re ON det.tipo_retencion = re.id
+                INNER JOIN tesoegresosnomina te ON ap.id_nom = te.id_orden
+                LEFT JOIN tesobancosctas as tc ON tc.ncuentaban = te.cuentabanco
+                LEFT JOIN terceros t ON tc.tercero = t.cedulanit
+                WHERE ap.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'  
+                AND ap.estado != 'N' AND det.tipo_retencion = '{$data["codigo"]}' 
+                AND cab.tipo = 1 AND te.estado != 'N'
+                GROUP BY te.cuentabanco,det.tipo_retencion";
+            }
             
             $request = $this->select_all($sql);
             $datos = [];
@@ -371,6 +534,8 @@
                     'descuentos' => $req['codigo'],
                     'nombre_descuentos' => $data["sigla"]."-".$data["codigo"]."-".$req['nombre_retencion'],
                     'concepto' => $req['descripcion'],
+                    'tercero_banco' => $req['nombre'],
+                    'cuenta_banco' => $req['cuenta_banco'],
                 ];
             }
 
