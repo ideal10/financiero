@@ -39,6 +39,7 @@ var app = new Vue({
 			rutaExtracto:"",
 			isCheckAll1: false,
 			isCheckAll2: true,
+			urlBase: window.location.origin,
 		}
 	},
 	mounted() {
@@ -76,6 +77,9 @@ var app = new Vue({
 			} else if (type == "cod_cuenta") {
 				const data = [...this.arrCuentas.filter(e => e.codigo == search)];
 				this.objCuenta = data.length > 0 ? JSON.parse(JSON.stringify(data[0])) : { codigo: "", nombre: "" };
+				if(this.objCuenta.nombre != ''){
+					this.cargarPagina();
+				}
 			}
 		},
 		save: async function () {
@@ -342,6 +346,7 @@ var app = new Vue({
 		selectItem: function ({ ...item }) {
 			this.objCuenta = item;
 			this.isModal = false;
+			this.cargarPagina();
 		},
 		formatNum: function (valor) {
 			return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(valor);
@@ -601,6 +606,13 @@ var app = new Vue({
             tabs[tab-1].classList.add("active");
             tabsContent[tab-1].classList.add("active")
         },
+		cargarPagina:function(){
+			if(this.urlBase == "http://localhost"){
+				this.urlBase = this.urlBase + "/financiero";
+			}
+			const strDireccion = this.urlBase + '/cont-conciliacionNuevo.php?cod=' + this.objCuenta.codigo + '&fec=' + this.txtFechaInicial + '&fec1=' + this.txtFechaFinal;
+			window.location.href=strDireccion;
+		},
 	},
 	computed: {
 		fechaInicialFormateada() {
