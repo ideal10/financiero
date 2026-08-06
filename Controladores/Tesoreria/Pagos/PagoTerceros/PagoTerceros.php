@@ -207,7 +207,7 @@
                             foreach ($arrOrden as $k) {
                                 $detalle[] = $k;
                             }
-                        }else if($data['sigla']=="I"){
+                        }else if($d['sigla']=="I"){
                             $arrRecaudo = $this->model->selectRecaudos($filtros);
                             $arrRecaudoPropio = $this->model->selectRecaudosPropios($filtros);
                             $arrRecaudoTransferencia = $this->model->selectRecaudosTransferencias($filtros);

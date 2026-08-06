@@ -500,6 +500,7 @@ class PagoTercerosModel extends Mysql
                     $d['valor'] = $req['valor'] * ($porcentaje / 100);
                     $d['cuenta'] = $arrConcepto['cuenta'];
                     $d['cc'] = $arrConcepto['cc'];
+                    $d['consecutivo'] = $req['id_recaudo'];
 
                     if ($d['valor'] > 0) {
                         array_push($arrData, $d);
@@ -524,13 +525,14 @@ class PagoTercerosModel extends Mysql
             trc.id_recibos,
             tr.tercero,
             tc.ncuentaban as cuenta_banco,
-            tc.tercero as tercero_banco
+            tc.tercero as tercero_banco,
+            trc.id_recaudo
             FROM tesosinreciboscaja_det td
             INNER JOIN tesosinreciboscaja trc ON td.id_recibos=trc.id_recibos
             LEFT JOIN tesosinrecaudos tr ON trc.id_recaudo=tr.id_recaudo
             LEFT JOIN tesobancosctas as tc ON tc.cuenta = trc.cuentabanco
-            WHERE trc.estado='S' AND 
-            AND tcr.fecha BETWEEN '$fechaInicial' AND '$fechaFinal'
+            WHERE trc.estado='S' 
+            AND trc.fecha BETWEEN '$fechaInicial' AND '$fechaFinal'
             AND td.ingreso='$d[codigo]' 
             GROUP BY trc.id_recibos";
 
@@ -557,6 +559,7 @@ class PagoTercerosModel extends Mysql
                     $d['valor'] = $req['valor'] * ($porcentaje / 100);
                     $d['cuenta'] = $arrConcepto['cuenta'];
                     $d['cc'] = $arrConcepto['cc'];
+                    $d['consecutivo'] = $req['id_recaudo'];
 
                     if ($d['valor'] > 0) {
                         array_push($arrData, $d);
@@ -617,6 +620,7 @@ class PagoTercerosModel extends Mysql
                     $d['valor'] = $req['valor'] * ($porcentaje / 100);
                     $d['cuenta'] = $arrConcepto['cuenta'];
                     $d['cc'] = $arrConcepto['cc'];
+                    $d['consecutivo'] = $req['id_recaudo'];
 
                     if ($d['valor'] > 0) {
                         array_push($arrData, $d);
