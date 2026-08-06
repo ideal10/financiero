@@ -159,7 +159,7 @@ class RecaudoAnticipoModel extends Mysql {
                 user,
                 motivo
             ) VALUES (
-                ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+                ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
             )
         ";
 
