@@ -4,6 +4,7 @@ header("Content-Type: text/html;charset=utf8");
 
 require "comun.inc";
 require "funciones.inc";
+require "Librerias/core/Helpers.php";
 
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
@@ -92,7 +93,9 @@ date_default_timezone_set("America/Bogota");
 						<td width='45%'>
 							<ol>
 								<!-- <li onClick="location.href='cont-comparaegresocxp.php'" class='mgbt3'>Comparar cuentas de egreso y cxp en contabilidad </li> -->
-								<li onClick="location.href='cont-comparacion-liquidacionNomina.php'" class='mgbt3'>Comparar Liquidación de nomina - contabilidad</li>
+								
+								<!-- <li onClick="location.href='cont-comparacion-liquidacionNomina.php'" class='mgbt3'>Comparar Liquidación de nomina - contabilidad</li> -->
+								<li onClick="location.href='<?= URL ?>/contabilidad/herramientas/estado-comprobantes/liquidaciones-sin-recaudo/reporte'" style="cursor:pointer">Liquidaciones sin Recaudo</li>
 								<li onClick="location.href='cont-comparacion-liquidacionNomina2026.php'" class='mgbt3'>Comparar Liquidación de nomina - contabilidad 2026</li>
 								<li onClick="location.href='cont-comparacion-egresoNomina2026.php'" class='mgbt3'>Comparar Egreso de nomina - contabilidad 2026</li>
 								<li onClick="location.href='cont-comparacion-nomina_egreso.php'" class='mgbt3'>Comparar Nomina - Egresos </li>
