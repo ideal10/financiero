@@ -71,6 +71,7 @@ const app = {
                 return e.destino == vueContext.selectDestino &&
                 vueContext.selectTipo == (vueContext.selectTipo == "T" ? e.todo : e.sigla);
             });
+
             this.$refs.tableData.innerHTML = "";
             this.txtTotal = 0;
             this.txtTotalLetras = "";
@@ -150,7 +151,7 @@ const app = {
             }
         },
 
-        exportar:function(tipo,documento){
+        exportData:function(){
             const form = document.createElement("form");
             form.method ="post";
             form.target="_blank";
@@ -163,14 +164,14 @@ const app = {
                 input.value = value;
                 form.appendChild(input);
             }
-
-            addField("tipo",tipo);
-            addField("documento",documento);
+            addField("tipo",this.selectMode == 1 ? "pdf" : "excel");
             addField("fecha_inicial",this.txtFechaInicial);
             addField("fecha_final",this.txtFechaFinal);
+            addField("type",this.selectMode == 1 ? this.selectPrint : this.selectExcel);
+            addField("documento","banco");
             addField("destino",this.arrDestinos[this.selectDestino]);
-            addField("data",JSON.stringify(this.arrInfo));
-            
+            addField("data",JSON.stringify(this.arrExportData));
+
             document.body.appendChild(form);
             form.submit();
             document.body.removeChild(form);

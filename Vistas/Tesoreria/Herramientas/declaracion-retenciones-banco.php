@@ -1,5 +1,39 @@
 <?php headerAdmin($data); ?>
-
+<div v-show="isModal" class="modal">
+	<div class="modal-dialog modal-md">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h5 class="modal-title">{{selectMode == 1 ? "Exportar a PDF" : "Exportar a Excel"}}</h5>
+				<button type="button" @click="isModal=false;" class="btn btn-close">
+					<div></div>
+					<div></div>
+				</button>
+			</div>
+			<div class="modal-body">
+				<div class="d-flex">
+					<div class="form-control" v-show="selectMode == 1">
+						<div class="d-flex">
+							<select v-model="selectPrint">
+								<option value="1">Detalle retenciones por bancos</option>
+								<option value="2">Detalle por bancos</option>
+							</select>
+							<button type="button" class="btn btn-primary" @click="exportData()">{{txtBtn}}</button>
+						</div>
+					</div>
+					<div class="form-control" v-show="selectMode == 2">
+						<div class="d-flex">
+							<select v-model="selectExcel">
+								<option value="1">Detalle retenciones por bancos</option>
+								<option value="2">Detalle por bancos</option>
+							</select>
+							<button type="button" class="btn btn-primary" @click="exportData()">{{txtBtn}}</button>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
 <div class="d-flex">
 	<div class="form-control">
 		<label class="form-label m-0" for="">Fecha inicial:</label>
@@ -29,7 +63,7 @@
 				<option value="R">Retenciones</option>
 				<option value="I">Ingresos</option>
 			</select>
-			<select v-model="selectRetenciones">
+			<select v-model="selectRetenciones" @change="filter">
 				<option value="">Todos</option>
 				<option v-for="(data,index) in arrDataCopy" :key="index" :value="data.sigla+'-'+data.codigo">{{data.sigla+"-"+data.codigo+"-"+data.nombre}}</option>
 			</select>
@@ -99,23 +133,20 @@
 			<table class="table fw-normal">
 				<thead>
 					<tr>
-						<th>Cuenta bancaria</th>
-						<th>Banco</th>
-						<th>Base</th>
+						<th>Còdigo</th>
+						<th>Nombre</th>
 						<th>Valor</th>
 					</tr>
 				</thead>
 				<tbody ref="tableDataBanco"></tbody>
 				<tfoot>
 					<tr class="bg-blue-light fw-bold">
-	
 						<td colspan="2" class="text-right fw-bold">Total</td>
-						<td class="text-right">{{formatNumero(txtCuentas)}}</td>
 						<td class="text-right">{{formatNumero(txtTotal)}}</td>
 					</tr>
 					<tr class="bg-blue-light fw-bold">
-						<td class="fw-bold">Valor en letras:</td>
-						<td colspan="3">{{txtTotalLetras}}</span></td>
+						<td  class="fw-bold">Valor en letras:</td>
+						<td colspan="2" >{{txtTotalLetras}}</span></td>
 					</tr>
 				</tfoot>
 			</table>

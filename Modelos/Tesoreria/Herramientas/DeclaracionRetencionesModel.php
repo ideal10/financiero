@@ -40,6 +40,9 @@
                     if(!empty($arrConcepto['cuenta'])){ 
                         $porcentaje = $arrIngreso['porcentaje'];
                         $element['nombre'] = $data["sigla"]."-".$data["codigo"]."-".$data['nombre'];
+                        $element['nombre_retencion'] = $data['nombre'];
+                        $element['codigo'] = $data['codigo'];
+                        $element['sigla'] = $data['sigla'];
                         $element['valor'] = $arrRecaudo['valor']*($porcentaje/100);
                         $element['cuentas'] = $arrRecaudo['valor'];
                         $element['bancos'] = $arrRecaudo['id_recibos'];
@@ -47,7 +50,7 @@
                         $element['tercero'] = $arrRecaudo['tercero'];
                         $element['descuentos'] = $arrRecaudo['ingreso'];
                         $element['concepto'] = $arrRecaudo['concepto'];
-                        $element['nombre_descuentos'] = getNombreIngreso($arrRecaudo['ingreso']);
+                        $element['nombre_descuentos'] = $data['nombre'];
                         $element['nombre_tercero'] = getNombreTercero($arrRecaudo['tercero']);
                         $element['cuenta_banco'] = $arrRecaudo['cuenta_banco'];
                         $element['tercero_banco'] = $arrRecaudo['tercero_banco'] !="" ? getNombreTercero($arrRecaudo['tercero_banco']) : $arrRecaudo['tercero_banco'];
@@ -108,6 +111,9 @@
                     $arrConcepto = $this->select($sql_concepto);
                     if(!empty($arrConcepto)){
                         $porcentaje = $arrIngreso['porcentaje'];
+                        $element['nombre_retencion'] = $data['nombre'];
+                        $element['codigo'] = $data['codigo'];
+                        $element['sigla'] = $data['sigla'];
                         $element['nombre'] = $data["sigla"]."-".$data["codigo"]."-".$data['nombre'];
                         $element['valor'] = $arrRecaudo['valor']*($porcentaje/100);
                         $element['cuentas'] = $arrRecaudo['valor'];
@@ -117,7 +123,7 @@
                         $element['descuentos'] = $arrRecaudo['ingreso'];
                         $element['concepto'] = $arrRecaudo['concepto'];
                         $element['cuenta_banco'] = $arrRecaudo['cuenta_banco'];
-                        $element['nombre_descuentos'] = getNombreIngreso($arrRecaudo['ingreso']);
+                        $element['nombre_descuentos'] = $data['nombre'];
                         $element['nombre_tercero'] = getNombreTercero($arrRecaudo['tercero']);
                         $element['tercero_banco'] = $arrRecaudo['tercero_banco'] !="" ? getNombreTercero($arrRecaudo['tercero_banco']) : $arrRecaudo['tercero_banco'];
                         array_push($arrData,$element);
@@ -181,6 +187,9 @@
                     if(!empty($arrConcepto['cuenta'])){
                         $porcentaje = $arrIngreso['porcentaje'];
                         $element['nombre'] = $data["sigla"]."-".$data["codigo"]."-".$data['nombre'];
+                        $element['nombre_retencion'] = $data['nombre'];
+                        $element['codigo'] = $data['codigo'];
+                        $element['sigla'] = $data['sigla'];
                         $element['valor'] = $arrRecaudo['valor']*($porcentaje/100);
                         $element['cuentas'] = $arrRecaudo['valor'];
                         $element['bancos'] = $arrRecaudo['id_recibos'];
@@ -188,7 +197,7 @@
                         $element['tercero'] = $arrRecaudo['tercero'];
                         $element['descuentos'] = $arrRecaudo['ingreso'];
                         $element['concepto'] = $arrRecaudo['concepto'];
-                        $element['nombre_descuentos'] = getNombreIngreso($arrRecaudo['ingreso']);
+                        $element['nombre_descuentos'] = $data['nombre'];
                         $element['nombre_tercero'] = getNombreTercero($arrRecaudo['tercero']);
                         $element['tercero_banco'] = $arrRecaudo['tercero_banco'] !="" ? getNombreTercero($arrRecaudo['tercero_banco']) : $arrRecaudo['tercero_banco'];
                         $element['cuenta_banco'] = $arrRecaudo['cuenta_banco'];
@@ -233,7 +242,8 @@
             }
 
             $request = $this->select_all($sql);
-            $condicion = $data['tipo'] == "C" ? "AND destino='$strDestino' AND conceptoingreso!= '-1'" : "";
+            $destino = $strDestino != "T" ? "AND destino='$strDestino'" : "";
+            $condicion = $data['tipo'] == "C" ? " $destino AND conceptoingreso!= '-1'" : "";
             $total = count($request);
             for ($i=0; $i < $total ; $i++) {
                 $element = [];
@@ -249,6 +259,9 @@
                     
                     $porcentaje = $arrRet['porcentaje'];
                     $element['nombre'] = $data["sigla"]."-".$data["codigo"]."-".$data['nombre'];
+                    $element['nombre_retencion'] = $data['nombre'];
+                    $element['codigo'] = $data['codigo'];
+                    $element['sigla'] = $data['sigla'];
                     $element['valor'] = $arrOrden['valor'];
                     $element['cuentas'] = $arrOrden['base'];
                     $element['bancos'] = $arrOrden['id_orden'];
@@ -256,7 +269,7 @@
                     $element['tercero'] = $arrOrden['tercero'];
                     $element['nombre_tercero'] = getNombreTercero($arrOrden['tercero']);
                     $element['descuentos'] = $arrOrden['id_retencion'];
-                    $element['nombre_descuentos'] = getNombreRetencion($arrOrden['id_retencion']);
+                    $element['nombre_descuentos'] = $data['nombre'];
                     $element['concepto'] = $arrOrden['concepto'];
                     $element['tercero_banco'] = $arrOrden['tercero_banco'] !="" ? getNombreTercero($arrOrden['tercero_banco']) : $arrOrden['tercero_banco'];
                     $element['cuenta_banco'] = $arrOrden['cuenta_banco'];
@@ -275,7 +288,6 @@
 
         public function selectOrdenPago($strFechaInicial,$strFechaFinal,$data,$strDestino,$parametros,$tipo){
             $arrData = [];
-
 
             if($parametros == 1){
                 $sql="SELECT tesoordenpago_retenciones.id_retencion,
@@ -356,6 +368,7 @@
                 }
             }
 
+
             $request = $this->select_all($sql);
             $total = count($request);
             for ($i=0; $i < $total ; $i++) {
@@ -364,9 +377,11 @@
                 $sql = "SELECT codigo FROM tesoretenciones WHERE id = '{$arrOrden['id_retencion']}'";
                 $codigoRetencion = $this->select($sql)['codigo'];
                 if($parametros == 1){
-                    $condicion = $data['tipo'] == "C" ? "AND destino='$strDestino' AND conceptoingreso!= '-1'" : "";
+                    $destino = $strDestino != "T" ? "AND destino='$strDestino'" : "";
+                    $condicion = $data['tipo'] == "C" ? " $destino AND conceptoingreso!= '-1'" : "";
                     $sql_ret="SELECT * FROM tesoretenciones_det WHERE codigo='$codigoRetencion' $condicion ORDER BY porcentaje DESC";
                 }else{
+                    $destino = $strDestino != "T" ? "AND tesoretenciones_det.destino='$strDestino'" : "";
                     $condicion = $data['tipo'] == "C" ? "AND tesoretenciones_det.destino='$strDestino'" : "";
                     $sql_ret="SELECT * FROM tesoretenciones, tesoretenciones_det  WHERE tesoretenciones_det.codigo='$codigoRetencion'
                     AND tesoretenciones.codigo=tesoretenciones_det.codigo $condicion ORDER BY porcentaje DESC";
@@ -381,6 +396,9 @@
                     }
                     $porcentaje = $arrRet['porcentaje'];
                     $element['nombre'] = $data["sigla"]."-".$data["codigo"]."-".$data['nombre'];
+                    $element['nombre_retencion'] = $data['nombre'];
+                    $element['codigo'] = $data['codigo'];
+                    $element['sigla'] = $data['sigla'];
                     $element['valor'] = $arrOrden['valor'];
                     $element['cuentas'] = $arrOrden['base'];
                     $element['bancos'] = $arrOrden['id_orden'];
@@ -388,7 +406,7 @@
                     $element['tercero'] = $arrOrden['tercero'];
                     $element['nombre_tercero'] = getNombreTercero($arrOrden['tercero']);
                     $element['descuentos'] = $arrOrden['id_retencion'];
-                    $element['nombre_descuentos'] = getNombreRetencion($arrOrden['id_retencion']);
+                    $element['nombre_descuentos'] = $data['nombre'];
                     $element['concepto'] = $arrOrden['conceptorden'];
                     $element['tercero_banco'] = $arrOrden['tercero_banco'] !="" ? getNombreTercero($arrOrden['tercero_banco']) : $arrOrden['tercero_banco'];
                     $element['cuenta_banco'] = $arrOrden['cuenta_banco'];
@@ -400,6 +418,7 @@
                     array_push($arrData,$element);
                 }
             }
+
             return $arrData;
         }
 
@@ -456,7 +475,10 @@
             $datos = [];
             foreach($request as $req){
                 $datos[] = [
-                    'nombre' => $data["sigla"]."-".$data["codigo"]."-".$req['nombre_retencion'],
+                    'nombre' =>$data["sigla"]."-".$data["codigo"]."-".$req['nombre_retencion'],
+                    'nombre_retencion' =>$req['nombre_retencion'],
+                    'codigo' =>$data['codigo'],
+                    'sigla' =>$data['sigla'],
                     'valor' => $req['valor_neto'],
                     'cuentas' => $req['valor_neto'],
                     'bancos' => $req['id_orden'],
@@ -525,6 +547,9 @@
             foreach($request as $req){
                 $datos[] = [
                     'nombre' =>$data["sigla"]."-".$data["codigo"]."-".$req['nombre_retencion'],
+                    'nombre_retencion' =>$req['nombre_retencion'],
+                    'codigo' =>$data['codigo'],
+                    'sigla' =>$data['sigla'],
                     'valor' => $req['valor_neto'],
                     'cuentas' => $req['valor_neto'],
                     'bancos' => $req['id_orden'],
@@ -558,6 +583,10 @@
             $sql = "SELECT SUM(ret.valor) as total, ret.tercero as docfuncionario, ret.descripcion as descripcion FROM humnomina_det_desc AS ret INNER JOIN humnomina AS nom on ret.id_nom = nom.id_nom WHERE ret.tipo_descuento = 'RE' AND ret.tipo_retencion = '$intRetencion' AND nom.vigencia = '$arrFechaFinal[0]' AND nom.mes BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND ret.estado = 'S'";
             $request = $this->select($sql);
             if(!empty($request['total'])){
+                $element['nombre'] = $data["sigla"]."-".$data["codigo"]."-".$data['nombre'];
+                $element['nombre_retencion'] = $data['nombre'];
+                $element['codigo'] = $data['codigo'];
+                $element['sigla'] = $data['sigla'];
                 $arrData['nombre'] = $data['nombre'];
                 $arrData['valor'] = $request['total'];
                 $arrData['cuentas'] = 0;
@@ -566,7 +595,7 @@
                 $arrData['tercero'] = $request['docfuncionario'];
                 $arrData['nombre_tercero'] = getNombreTercero($request['docfuncionario']);
                 $arrData['descuentos'] = 35;
-                $arrData['nombre_descuentos'] = getNombreRetencion(34);
+                $arrData['nombre_descuentos'] = $data['nombre'];
             }
             return [$arrData];
         }

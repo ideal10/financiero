@@ -34,8 +34,8 @@
                 $data['botones'] = [
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/tesoreria/herramientas/declaracion-retenciones/por-documento"],
                     "atras" => ["mostrar"=>true,"url"=>URL."/tesoreria/herramientas/declaracion-retenciones/menu"],
-                    "excel" => ["mostrar"=>true,"funcion"=>"exportar('excel','documento')"],
-                    "pdf" => ["mostrar"=>true,"funcion"=>"exportar('pdf','documento')"],
+                    "excel" => ["mostrar"=>true,"funcion"=>"isModal = true;selectMode=2"],
+                    "pdf" => ["mostrar"=>true,"funcion"=>"isModal = true;selectMode=1"],
                 ];
 
                 $data['titulo_pagina'] = "Declaracion de retenciones";
@@ -135,11 +135,11 @@
 
             $parametros = getTesoParametros()["conta_pago"];
             $retencionNomina = HelperNomina::getParametrosNomina()['retencion'];
-
             $totalData= count($arrData);
             for ($i=0; $i < $totalData ; $i++) {
                 $data = $arrData[$i];
                 if($data['sigla']=="R"){
+
                     if($data['id']== $retencionNomina){
                         $arrRete34 = $this->model->selectRete34($strFechaInicial,$strFechaFinal,$data,$tipo);
                         array_push($arrInfo,$arrRete34);
@@ -148,6 +148,7 @@
                     $arrOrden = $this->model->selectOrdenPago($strFechaInicial,$strFechaFinal,$data,$strDestino,$parametros,$tipo);
                     $arrPagoTerceros = $this->model->selectPagoTerceros($strFechaInicial,$strFechaFinal,$data,$strDestino,$tipo);
                     if(!empty($arrOrden)){
+                        
                         array_push($arrInfo,$arrOrden);
                     }
                     if(!empty($arrPagoTerceros)){
@@ -246,27 +247,41 @@
 
         private function filterByBanksDet($data){
             $arrData = [];
-            $total = count($data);
-            for ($i=0; $i < $total ; $i++) {
-                $totalData = count($arrData);
-                if($totalData > 0){
-                    $flag = false;
-                    for ($j=0; $j < $totalData ; $j++) {
-                        if($data[$i]['cuenta_banco'] == $arrData[$j]['cuenta_banco']){
-                            $arrData[$j]['cuentas']+=$data[$i]['cuentas'];
-                            $arrData[$j]['valor']+=$data[$i]['valor'];
-                            $flag = true;
-                            break;
-                        }
+            $bancos = array_unique(array_column($data,"cuenta_banco"));
+            $retenciones = array_unique(array_column($data,"nombre"));
+
+            foreach($bancos as $b){
+                $arrDetalle = [];
+                $detalle = array_values(array_filter($data,function($e) use($b){return $e["cuenta_banco"] == $b;}));
+                $total = 0;
+
+                foreach($retenciones as $ret){
+                    $totalRet = 0;
+                    $retDetalle = array_values(array_filter($detalle,function($e) use($ret){return $e["nombre"] == $ret;}));
+                    foreach($retDetalle as $det){ 
+                        $totalRet += $det["valor"];
                     }
-                    if(!$flag){
-                        array_push($arrData,$data[$i]);
+
+                    $total+=$totalRet;
+                    if($totalRet > 0){
+                        $arrDetalle[] = [
+                            "nombre"=>$retDetalle[0]["nombre_retencion"],
+                            "codigo"=>$retDetalle[0]["codigo"],
+                            "sigla"=>$retDetalle[0]["sigla"],
+                            "valor"=>$totalRet
+                        ];
                     }
-                }else{
-                    array_push($arrData,$data[$i]);
                 }
+                
+
+                $arrData[] = [
+                    "nombre"=>$detalle[0]["tercero_banco"],
+                    "cuenta"=>$detalle[0]["cuenta_banco"],
+                    "total"=>$total,
+                    "detalle"=>$arrDetalle,
+                ];
             }
-            usort($arrData,function($a,$b){return $a['tercero_banco'] > $b['tercero_banco'];});
+            
             return $arrData;
         }
 
@@ -318,42 +333,23 @@
         }
 
         private function getHtmlBancos($data){
-            $total = count($data);
-            $retencion = !empty($data) ? $data[0]['tercero_banco'] : "";
-            $acumulador = 0;
-            $baseTotalRete = 0;
             $html ="";
-            for ($i=0; $i < $total ; $i++) {
-                $row = $data[$i];
-                if($retencion != $row['tercero_banco']){
+
+            foreach($data as $d){
+                $html.= '
+                <tr class = "bg-blue-light fw-bold">
+                    <td>'.$d["cuenta"].'</td>
+                    <td>'.$d["nombre"].'</td>
+                    <td class="text-right">'.formatNum($d["total"]).'</td>
+                </tr>';
+
+                foreach($d["detalle"] as $det){
                     $html.= '
-                    <tr class = "bg-blue-light fw-bold">
-                        <td colspan = "2" > Total de '.$retencion.'</td>
-                        <td class="text-right">'.formatNum(round($baseTotalRete,0),0).'</td>
-                        <td class="text-right">'.formatNum(round($acumulador,0),0).'</td>
-                    </tr>';
-                    $acumulador = 0;
-                    $baseTotalRete = 0;
-                }
-                $html.='
                     <tr>
-                        <td>'.$row['cuenta_banco'].'</td>
-                        <td>'.$row['tercero_banco'].'</td>
-                        <td class="text-right">'.formatNum($row['cuentas']).'</td>
-                        <td class="text-right">'.formatNum($row['valor']).'</td>
+                        <td>'.$det["sigla"]."-".$det["codigo"].'</td>
+                        <td>'.$det["nombre"].'</td>
+                        <td class="text-right">'.formatNum($det["valor"],0).'</td>
                     </tr>';
-                $retencion = $row['tercero_banco'];
-                $acumulador += round($row['valor'],0);
-                $baseTotalRete += round($row['cuentas'],0);
-                if($i == $total - 1){
-                    $html.= '
-                    <tr class = "bg-blue-light fw-bold" >
-                        <td colspan = "2" >Total de '.$retencion.'</td>
-                        <td class="text-right">'.formatNum(round($baseTotalRete,0),0).'</td>
-                        <td class="text-right">'.formatNum(round($acumulador,0),0).'</td>
-                    </tr>';
-                    $acumulador = 0;
-                    $baseTotalRete = 0;
                 }
             }
             return $html;
