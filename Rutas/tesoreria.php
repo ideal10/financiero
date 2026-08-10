@@ -67,4 +67,11 @@
     /* SCAFFOLD:ReversionOtrosTributos — Reversion liquidaci�n otros tributos */
     $router->setRoute("tesoreria/recaudos/reversion-otros-tributos/crear/", "Tesoreria/Recaudos/ReversionOtrosTributos/crear");
     /* /SCAFFOLD:ReversionOtrosTributos */
+
+    //Retenciones
+    $router->setRoute("tesoreria/herramientas/declaracion-retenciones/menu/","Tesoreria/Herramientas/DeclaracionRetenciones/menu");
+    $router->setRoute("tesoreria/herramientas/declaracion-retenciones/por-documento/","Tesoreria/Herramientas/DeclaracionRetenciones/documento");
+    $router->setRoute("tesoreria/herramientas/declaracion-retenciones/por-banco/","Tesoreria/Herramientas/DeclaracionRetenciones/banco");
+
+    $router->setRoute("tesoreria/herramientas/declaracion-retenciones/exportar/","Tesoreria/Herramientas/DeclaracionRetenciones/exportar");
 ?>
