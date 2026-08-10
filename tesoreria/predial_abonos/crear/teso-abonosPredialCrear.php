@@ -65,6 +65,7 @@
                                 $request = $this->insertAbono($strUsuario,$arrData,$strMovimiento,$strEstado,$strFecha);
                             } catch (\AMS\ApiException $e) {
                                 $request = false;
+                                $strMensajeError = "Error de AMS: " . $e->getMessage();
                             } catch (\Exception $e) {
                                 $request = false;
                                 $strMensajeError = $e->getMessage();
@@ -87,6 +88,7 @@
                                 $request = $this->revertAbono($intIdAbono,$strUsuario,$strMovimiento,$strEstado,$strDescripcion,$strFechaRev);
                             } catch (\AMS\ApiException $e) {
                                 $request = false;
+                                $strMensajeError = "Error de AMS: " . $e->getMessage();
                             } catch (\Exception $e) {
                                 $request = false;
                                 $strMensajeError = $e->getMessage();

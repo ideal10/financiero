@@ -15,8 +15,29 @@
                     echo json_encode(array("status"=>false,"msg"=>"No se pudo consultar el estado de cuenta, intente de nuevo."),JSON_UNESCAPED_UNICODE);
                     return;
                 }
-                $arrEstado['data']=json_decode($arrEstado['data']);
-                echo json_encode($arrEstado,JSON_UNESCAPED_UNICODE);
+
+                if (empty($arrEstado)) {
+                    echo json_encode(array("status"=>false,"msg"=>"El estado de cuenta no existe."),JSON_UNESCAPED_UNICODE);
+                    return;
+                }
+
+                // FIXME: AMS's AccountStatementController@show only eager-loads
+                // `assessments`, not `assessments.details` (its index() action
+                // does). AssessmentDetail is what actually splits an assessment
+                // into predial/bomberil/ambiental/alumbrado (with rate caps and
+                // per-type interest/discount already applied), which is exactly
+                // what this screen's `liquidacion.vigencias` used to come from
+                // via the old `estado_cuentas.data` JSON blob (removed by the
+                // AMS migration, see commit ab6fee3ad). Recomputing that split
+                // in financiero isn't safe — it would need to reimplement rate
+                // caps it has no visibility into. Once show() loads
+                // `assessments.details` too, replace this with a real mapping
+                // from $arrEstado['assessments'][]['details'] into the vigencias
+                // shape functions_predial_autorizado.js expects.
+                echo json_encode(array(
+                    "status"=>false,
+                    "msg"=>"AMS aún no expone el detalle de vigencias (predial/bomberil/ambiental) necesario para facturar este estado de cuenta.",
+                ),JSON_UNESCAPED_UNICODE);
             }
         }
         public function save(){

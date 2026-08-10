@@ -40,7 +40,7 @@
                         $arrResponse = array("status"=>false);
                     }
                 } catch (\AMS\ApiException $e) {
-                    $arrResponse = array("status"=>false);
+                    $arrResponse = array("status"=>false,"error"=>true,"msg"=>"No se pudo consultar el predio en AMS, intente de nuevo.");
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }

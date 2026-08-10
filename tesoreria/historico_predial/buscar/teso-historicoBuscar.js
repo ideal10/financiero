@@ -54,6 +54,9 @@ var app = new Vue({
                 this.arrData = objData.detalle;
                 this.arrPropietarios = objData.propietarios;
             }else{
+                if(objData.error){
+                    Swal.fire("Error", objData.msg, "error");
+                }
                 this.txtCodigo = "";
                 this.txtDocumento = "";
                 this.txtNombre = "";
