@@ -61,10 +61,17 @@ const app = {
 
         filter:function(){
             const vueContext = this;
-            this.arrDataCopy = this.selectDestino == "T" ? this.arrData: this.arrData.filter(function(e){
-                return e.destino == vueContext.selectDestino &&
-                vueContext.selectTipo == (vueContext.selectTipo == "T" ? e.todo : e.sigla);
+            this.arrDataCopy = this.arrData.filter(function(e){
+                if(vueContext.selectDestino == "T" && vueContext.selectTipo == "T"){
+                    return e;
+                }else if(vueContext.selectDestino == "T" && vueContext.selectTipo != "T"){
+                    return vueContext.selectTipo == e.sigla;
+                }else{
+                    return e.destino == vueContext.selectDestino &&
+                    vueContext.selectTipo == e.sigla;
+                }
             });
+
             this.$refs.tableData.innerHTML = "";
             this.txtTotal = 0;
             this.txtTotalLetras = "";

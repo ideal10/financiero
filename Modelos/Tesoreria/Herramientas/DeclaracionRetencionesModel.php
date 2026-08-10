@@ -253,7 +253,7 @@
                 $totalRet = count($request_ret);
                 for ($j=0; $j < $totalRet ; $j++) {
                     $arrRet = $request_ret[$j];
-                    if($arrRet['tipo'] == 'C' && $arrRet['destino'] != $strDestino){
+                    if($arrRet['tipo'] == 'C' && $arrRet['destino'] != $strDestino && $strDestino != "T"){
                         continue;
                     }
                     
@@ -368,7 +368,6 @@
                 }
             }
 
-
             $request = $this->select_all($sql);
             $total = count($request);
             for ($i=0; $i < $total ; $i++) {
@@ -382,18 +381,21 @@
                     $sql_ret="SELECT * FROM tesoretenciones_det WHERE codigo='$codigoRetencion' $condicion ORDER BY porcentaje DESC";
                 }else{
                     $destino = $strDestino != "T" ? "AND tesoretenciones_det.destino='$strDestino'" : "";
-                    $condicion = $data['tipo'] == "C" ? "AND tesoretenciones_det.destino='$strDestino'" : "";
+                    $condicion = $data['tipo'] == "C" ? $destino : "";
                     $sql_ret="SELECT * FROM tesoretenciones, tesoretenciones_det  WHERE tesoretenciones_det.codigo='$codigoRetencion'
                     AND tesoretenciones.codigo=tesoretenciones_det.codigo $condicion ORDER BY porcentaje DESC";
                 }
 
+                
                 $request_ret = $this->select_all($sql_ret);
                 $totalRet = count($request_ret);
                 for ($j=0; $j < $totalRet ; $j++) {
                     $arrRet = $request_ret[$j];
-                    if($parametros !=1 && $arrRet['tipo'] == 'C' && $arrRet['destino'] != $strDestino){
+                    
+                    if($parametros !=1 && $arrRet['tipo'] == 'C' && $arrRet['destino'] != $strDestino && $strDestino != "T"){
                         continue;
                     }
+
                     $porcentaje = $arrRet['porcentaje'];
                     $element['nombre'] = $data["sigla"]."-".$data["codigo"]."-".$data['nombre'];
                     $element['nombre_retencion'] = $data['nombre'];
