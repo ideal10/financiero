@@ -15,16 +15,28 @@
             
             $data['botones'] = [
                 "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/contabilidad/Herramientas/EstadoComprobantes/estados-financieros/situacion-financiera"],
-                "pdf" => ["mostrar"=>true,"funcion"=>"pdf()"],
+                "excel" => ["mostrar" => true, "funcion" => "exportData('excel')"],
                 "atras" => ["mostrar"=>true,"url"=>URL."/contabilidad/Herramientas/EstadoComprobantes/estados-financieros/menu"],
             ];
 
             $data['titulo_pagina'] = "Reporte liquidaciones sin recaudo";
             $data['tipo_pagina'] = "liquidaciones_sin_recaudo";
+            $data['modulo'] = "CONTABILIDAD";
             $data['vue'] = 1;
             $data['js'] = "/Contabilidad/Herramientas/EstadoComprobantes/liquidaciones_sin_recaudo.js";
             $this->view->getView($this,"Contabilidad/Herramientas/EstadoComprobantes/liquidaciones-sin-recaudo",$data,true);
             
+        }
+
+        public function excelExportar(){
+
+            $data['titulo_pagina'] = "Reporte liquidaciones sin recaudo";
+            $data['modulo'] = "CONTABILIDAD";
+            $data['nombre_archivo'] = "reporte_liquidaciones_sin_recaudo";
+            $data['data'] = $_POST['data'];
+
+            $this->view->getView($this, "Contabilidad/Herramientas/EstadoComprobantes/liquidaciones-sin-recaudo-excel", $data, true);
+
         }
 
         public function getReporte(){
