@@ -56,6 +56,11 @@ var app = new Vue({
             /* Visualizar */
             arrVisualizar: [],
             arrConsecutivos: [],
+
+            /* Anexos */
+            descripcionDocumento: '',
+            docPdf: "",
+            listadoAnexos: [],
         }
     },
     mounted() {
@@ -112,8 +117,17 @@ var app = new Vue({
             const objData = await response.json();
             this.arrVisualizar = objData.data;
             this.arrDesagregacion = objData.items;
+            this.listadoAnexos = objData.anexos;
             this.arrConsecutivos = objData.consecutivos;
             this.isLoading = false;
+        },
+
+        async descargarAnexo(url) {
+            if (!url) {
+                Swal.fire("Error","No se encontró la ruta del anexo","error");
+                return;
+            }
+            window.open(url, '_blank');
         },
 
         /* metodos para procesar información */
@@ -287,6 +301,10 @@ var app = new Vue({
             formData.append("codRp", this.codRp);
             formData.append("vigencia", this.vigencia);
             formData.append("items", JSON.stringify(this.arrDesagregacion));
+            this.listadoAnexos.forEach((anexo, index) => {
+                formData.append(`nombres[]`, anexo.nombre_documento);
+                formData.append(`pdf_files[]`, anexo.pdf);
+            });
 
             Swal.fire({
                 title:"¿Estás segur@ de guardar?",
@@ -347,6 +365,45 @@ var app = new Vue({
                     }
                 }
             });
+        },
+
+        uploadFile:function(event) {
+            if (event && event.target && event.target.files) {
+                this.docPdf = event.target.files[0];
+            } else {
+                this.docPdf = null;
+            }
+        },
+
+        addAnexo: function() {
+            if (this.descripcionDocumento == "") {
+                Swal.fire("Error","El campo nombre de documento es obligatorio","error");
+                return false;
+            }
+
+            if (!this.docPdf || !(this.docPdf instanceof File)) {
+                Swal.fire("Error","Selecciona un archivo PDF","error");
+                return false;
+            }
+
+            this.listadoAnexos.push({
+                nombre_documento: this.descripcionDocumento,
+                pdf: this.docPdf,
+                nombre_archivo: this.docPdf.name,
+                tipo_archivo: this.docPdf.type,
+                tamano_archivo: this.docPdf.size
+            });
+
+            this.descripcionDocumento = "";
+            this.docPdf = null;
+            if (this.$refs.pdfInput) {
+                this.$refs.pdfInput.value = "";
+            }
+        },
+
+        delAnexo: function(index)
+        {
+            this.listadoAnexos.splice(index, 1);
         },
 
         /* Formatos para mostrar información */

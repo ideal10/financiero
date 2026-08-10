@@ -94,6 +94,12 @@
             return $data;
         }
 
+        public function get_data_anexos(int $consecutivo) {
+            $sql = "SELECT descripcion AS nombre_documento, anexo FROM teso_legalizacion_anexos WHERE consec_legalizacion = $consecutivo";
+            $data = $this->select_all($sql);
+            return $data;
+        }
+
         private function get_name_concepto_contable($codigo) {
             $sql = "SELECT nombre FROM conceptoscontables WHERE modulo = $this->modulo AND tipo = '$this->tipo' AND codigo = '$codigo'";
             $data = $this->select($sql);
@@ -124,6 +130,16 @@
                     $this->insert_cont_det($item["documento"], $item["cuenta"], $item["concepto"], $item["valor"], $consecutivo, $codRp, $vigencia, $beneficiario, $obligacion);
                 }
             }
+        }
+
+        public function insertAnexos(int $consecutivo, string $nombreDocumento, string $ruta)
+        {   
+            $sqlLegalizacionAnexos = "INSERT INTO teso_legalizacion_anexos (consec_legalizacion, descripcion, anexo) VALUES (?,?,?)";
+            $this->insert($sqlLegalizacionAnexos, [
+                $consecutivo,
+                "$nombreDocumento",
+                "$ruta"
+            ]);
         }
 
         private function insert_cont_cab($consecutivo, $fecha, $detalle) {

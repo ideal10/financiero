@@ -151,31 +151,59 @@ date_default_timezone_set("America/Bogota");
 
                     <h2 class="titulos m-0">Desagregación</h2>
 
-                    <div class="table-responsive" style="height: 30%;">
-                        <table class="table table-hover fw-normal">
-                            <thead>
-                                <tr class="text-center">
-                                    <th>Tercero</th>
-                                    <th>Concepto</th>
-                                    <th>Cuenta contable</th>
-                                    <th>Valor</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr tr v-for="(det,index) in arrDesagregacion" :key="index">
-                                    <td>{{ det.documento }} - {{ det.nombre }}</td>
-                                    <td>{{ det.codigo }} - {{ det.concepto }}</td>
-                                    <td class="text-center">{{ det.cuenta }}</td>
-                                    <td class="text-right">{{ viewFormatNumber(det.valor) }}</td>
-                                </tr>
-                            </tbody>
-                            <tfoot>
-                                <tr class="fw-bold">
-                                    <td class="text-right" colspan="3">Total:</td>
-                                    <td class="text-right">{{ viewFormatNumber(arrVisualizar.valor_legalizacion) }}</td>
-                                </tr>
-                            </tfoot>
-                        </table>
+                    <div ref="rTabs" class="nav-tabs bg-white p-1">
+                        <div class="nav-item" :class="tabs == '1' ? 'active' : ''" @click="tabs='1';">Conceptos comisión</div>
+                        <div class="nav-item" :class="tabs == '2' ? 'active' : ''" @click="tabs='2';">Anexos</div>
+                    </div>
+
+                    <div class="bg-white" v-show="tabs == 1">
+                        <div class="table-responsive" style="height: 30%;">
+                            <table class="table table-hover fw-normal">
+                                <thead>
+                                    <tr class="text-center">
+                                        <th>Tercero</th>
+                                        <th>Concepto</th>
+                                        <th>Cuenta contable</th>
+                                        <th>Valor</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr tr v-for="(det,index) in arrDesagregacion" :key="index">
+                                        <td>{{ det.documento }} - {{ det.nombre }}</td>
+                                        <td>{{ det.codigo }} - {{ det.concepto }}</td>
+                                        <td class="text-center">{{ det.cuenta }}</td>
+                                        <td class="text-right">{{ viewFormatNumber(det.valor) }}</td>
+                                    </tr>
+                                </tbody>
+                                <tfoot>
+                                    <tr class="fw-bold">
+                                        <td class="text-right" colspan="3">Total:</td>
+                                        <td class="text-right">{{ viewFormatNumber(arrVisualizar.valor_legalizacion) }}</td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="bg-white" v-show="tabs == 2">
+                        <div class="table-responsive" style="height: 30%;">
+                            <table class="table table-hover fw-normal">
+                                <thead>
+                                    <tr class="text-center">
+                                        <th>Descripción</th>
+                                        <th>Opciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr tr v-for="(item,index) in listadoAnexos" :key="index">
+                                        <td class="text-center">{{item.nombre_documento}}</td>
+                                        <td class="text-center">
+                                            <button type="button" class="btn btn-primary btn-sm m-0" @click="descargarAnexo(item.anexo)">Descargar</button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
 
