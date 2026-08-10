@@ -14,7 +14,7 @@
         }
 
         public function menu(){
-            if(true){
+            if(checkPermiso("r","tesoreria/herramientas/declaracion-retenciones/menu")){
                 $data['botones'] = [
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/tesoreria/herramientas/declaracion-retenciones/menu"],
                 ];
@@ -30,7 +30,7 @@
         }
 
         public function banco(){
-            if(true){
+            if(checkPermiso("r","tesoreria/herramientas/declaracion-retenciones/menu")){
                 $data['botones'] = [
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/tesoreria/herramientas/declaracion-retenciones/por-documento"],
                     "atras" => ["mostrar"=>true,"url"=>URL."/tesoreria/herramientas/declaracion-retenciones/menu"],
@@ -50,7 +50,7 @@
         }
 
         public function documento(){
-            if(true){
+            if(checkPermiso("r","tesoreria/herramientas/declaracion-retenciones/menu")){
                 $data['botones'] = [
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/tesoreria/herramientas/declaracion-retenciones/por-documento"],
                     "atras" => ["mostrar"=>true,"url"=>URL."/tesoreria/herramientas/declaracion-retenciones/menu"],
@@ -70,7 +70,7 @@
         }
 
         public function exportar(){
-            if(true){
+            if(checkPermiso("r","tesoreria/herramientas/declaracion-retenciones/menu")){
                 $tipo = $_POST["tipo"];
                 $documento = $_POST["documento"];
 
@@ -98,7 +98,7 @@
         }
 
         public function getDatosIniciales(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r","tesoreria/herramientas/declaracion-retenciones/menu")){
                 $arrData = array_merge(
                     $this->model->selectRetenciones(),
                     $this->model->selectIngresos(),
@@ -111,7 +111,7 @@
         }
 
         public function calcular(){
-            if(!empty($_SESSION)){
+            if(checkPermiso("r","tesoreria/herramientas/declaracion-retenciones/menu")){
                 $tipo = $_POST["tipo"];
                 $arrInfo = $this->getInfo($tipo);
 

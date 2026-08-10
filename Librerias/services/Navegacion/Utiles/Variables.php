@@ -904,7 +904,7 @@
 						"comando"=>"THB",
 						"orden"=>2,
 						"estado"=>1,
-						"ruta"=>"teso-declaracionretenciones",
+						"ruta"=>"tesoreria/herramientas/declaracion-retenciones/menu",
 					],
 					[
 						"nombre"=>"Relacion Fuente - Banco",
