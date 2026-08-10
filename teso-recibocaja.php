@@ -779,10 +779,10 @@ date_default_timezone_set("America/Bogota");
 								$sqlr = "insert into tesoreciboscaja (id_comp,fecha,vigencia,id_recaudo,recaudado,cuentacaja,cuentabanco, valor,estado,tipo,descripcion,usuario) values('0','$fechaf','$vigusu', '" . $_POST['idrecaudo'] . "','" . $_POST['modorec'] . "','$cajas','$cbancos', '" . $_POST['totalc'] . "','S','" . $_POST['tiporec'] . "','" . $_POST['concepto'] . "','$user')";
 								if (!mysqli_query($linkbd, $sqlr)) {
 									$e = mysqli_error($linkbd);
-									echo "<script>despliegamodalm('visible','2','No se pudo ejecutar la peticion: $e');</script>";
-								} else {
-									$concecc = mysqli_insert_id($linkbd);
+									echo "<script>despliegamodalm('visible','2','El pago SI quedó registrado en AMS, pero no se pudo guardar el recibo de caja local: $e. Reporte este error para reconciliar manualmente.');</script>";
+									die();
 								}
+								$concecc = mysqli_insert_id($linkbd);
 								//************ insercion de cabecera recaudos ************
 								echo "<input type='hidden' name='concec' value='$concecc'>";
 								//marca;

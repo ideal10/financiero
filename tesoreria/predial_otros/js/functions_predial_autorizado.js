@@ -40,6 +40,10 @@ var app = new Vue({
             formData.append("codigo",this.txtCodigo);
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
+            if(!objData.status){
+                Swal.fire("Error", objData.msg, "error");
+                return;
+            }
             this.objEstado = objData.data;
             this.arrVigencias = this.objEstado.liquidacion.vigencias;
             this.getTotales();

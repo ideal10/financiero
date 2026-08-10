@@ -25,6 +25,9 @@
             if(!empty($_SESSION)){
                 try {
                     $request = $this->selectData($search);
+                    if (empty($request)) {
+                        return null;
+                    }
                     $propietarios = $this->selectPropietarios($request['id'],$request['vigencia']);
                 } catch (\AMS\ApiException $e) {
                     error_log('AMS request failed in teso-historicoPredialPdf.php: ' . $e->getMessage() . ' (status ' . $e->statusCode . ')');
