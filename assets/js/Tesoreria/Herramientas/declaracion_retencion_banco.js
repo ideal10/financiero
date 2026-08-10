@@ -72,9 +72,12 @@ const app = {
                     return e;
                 }else if(vueContext.selectDestino == "T" && vueContext.selectTipo != "T"){
                     return vueContext.selectTipo == e.sigla;
-                }else{
+                }else if(vueContext.selectDestino != "T" && vueContext.selectTipo != "T"){
                     return e.destino == vueContext.selectDestino &&
                     vueContext.selectTipo == e.sigla;
+                }else if(vueContext.selectDestino != "T" && vueContext.selectTipo == "T"){
+                    return e.destino == vueContext.selectDestino &&
+                    vueContext.selectTipo == e.todo;
                 }
             });
 
