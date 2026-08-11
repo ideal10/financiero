@@ -125,7 +125,8 @@
                     "tipoContrato" => $_POST["tipoContrato"],
                     "numeroActo" => $_POST["numeroActo"],
                     "fechaActo" => $_POST["fechaActo"],
-                    "objeto" => strClean(replaceChar($_POST["objeto"]))
+                    "objeto" => strClean(replaceChar($_POST["objeto"])),
+                    "vigencias_futuras"=>json_decode($_POST["vigencias_futuras"],true)
                 ];
                 $resp = $this->create_cab($dataCab);
                 if ($resp > 0) {
