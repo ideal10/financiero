@@ -800,9 +800,9 @@
             $pdf->MultiCell(38,$h,$det["fuente"],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(38,$h,$det["proyecto"],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(38,$h,"$".number_format($det["valor"],2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
-
+            $pdf->ln();
             $getY = $pdf->getY();
-            if ($getY > 220) {
+            if ($getY > 190) {
                 $pdf->AddPage();
             }
         }
