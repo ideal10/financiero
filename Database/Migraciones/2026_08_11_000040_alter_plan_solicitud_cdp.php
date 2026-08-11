@@ -6,7 +6,7 @@ return new class($con) extends Migration {
             ALTER TABLE plan_solicitud_cdp 
             ADD COLUMN IF NOT EXISTS numero_vigencia_futura TEXT NOT NULL, 
             ADD COLUMN IF NOT EXISTS objeto_vigencia_futura TEXT NOT NULL,
-            ADD COLUMN IF NOT EXISTS total_vigencias_futuras double NOT NULL
+            ADD COLUMN IF NOT EXISTS total_vigencia_futura double NOT NULL
         ",[]);
     }
 
