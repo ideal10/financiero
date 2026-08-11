@@ -271,7 +271,7 @@ date_default_timezone_set("America/Bogota");
 
     <script src="Librerias/vue/vue.min.js"></script>
     <script src="Librerias/vue/axios.min.js"></script>
-    <script type="module" src="planeacion/solicitudCdp/js/cdp_functions.js"></script>
+    <script type="module" src="planeacion/solicitudCdp/js/cdp_functions.js?<?= date('d_m_Y_h_i_s'); ?>"></script>
 
 </body>
 
