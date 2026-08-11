@@ -102,7 +102,8 @@ date_default_timezone_set("America/Bogota");
 
 								<li onClick="location.href='cont-comparacion-liquidacion_ingresos.php'" class='mgbt3'>Comparar Ingresos Liquidacion - Recaudo Transferencia o Ingresos Internos </li>
 								<li onClick="location.href='cont-comparacion-liquidacion_ingresosb.php'" class='mgbt3'>Comparar Liquidacion Ingresos- Recibos de caja</li>
-								<li onClick="location.href='cont-comparacion-liquidacion_egreso.php'" class='mgbt3'>Comparar Obligacion - Egresos </li>
+								<li onClick="location.href='cont-comparacion-liquidacion_egreso.php'" class='mgbt3'>Comparar Obligación - Egresos </li>
+								<li onClick="location.href='cont-comparacion-egreso_liquidacion.php'" class='mgbt3'>Comparar Egresos - Obligación </li>
 								<li onClick="location.href='cont-comparasalidasalmacencontabilidad.php'" class='mgbt3'>Comparar salida por reservas de almacen - contabilidad </li>
 								<?php
 								$query = "SELECT conta_pago FROM tesoparametros";
