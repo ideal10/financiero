@@ -41,7 +41,7 @@ date_default_timezone_set("America/Bogota");
     </style>
 </head>
 
-<body>
+<body class="overflow-auto" style="max-height:100vh">
     <header>
         <table>
             <tr>
@@ -179,51 +179,89 @@ date_default_timezone_set("America/Bogota");
                 </div>
 
                 <h5 class="titulos m-0">Cuenta CCPET y clasificadores complementarios</h5>
-                <div class="table-responsive" style="height: 30%;">
-                    <table class="table table-hover fw-normal">
-                        <thead>
-                            <tr class="text-center">
-                                <th>Tipo de presupuesto</th>
-                                <th>Dependendencia</th>
-                                <th>Medio pago</th>
-                                <th>Vig de gasto</th>
-                                <th>Cuenta</th>
-                                <th>Fuente</th>
-                                <th>CPC</th>
-                                <th>Indicador</th>
-                                <th>Meta</th>
-                                <th>BPIN</th>
-                                <th>Detalle sectorial</th>
-                                <th>Sectorial gasto</th>
-                                <th>Politica</th>
-                                <th>Valor</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr tr v-for="(det,index) in arrayDetalles" :key="index" class="text-center">
-                                <td>{{(det.tipoPresupuesto == 1) ? "Funcionamiento" : (det.tipoPresupuesto == 2) ? "Inversión" : "Fun/inv"}}</td>
-                                <td>{{det.nameDependencia}}</td>
-                                <td>{{det.medioPago}}</td>
-                                <td>{{det.nameVigGasto}}</td>
-                                <td>{{det.cuenta}}</td>
-                                <td>{{det.codFuente}}</td>
-                                <td>{{det.cpc}}</td>
-                                <td>{{det.codIndicador}}</td>
-                                <td>{{det.codMeta}}</td>
-                                <td>{{det.bpin}}</td>
-                                <td>{{det.codSectorial}}</td>
-                                <td>{{det.codSectorialGasto}}</td>
-                                <td>{{det.codPoliticaPublica}}</td>
-                                <td class="text-right">{{viewFormatNumber(det.valor)}}</td>
-                            </tr>
-                        </tbody>
-                        <tfoot>
-                            <tr class="fw-bold">
-                                <td class="text-right" colspan="13">Total:</td>
-                                <td class="text-right">{{viewFormatNumber(valorTotalDet)}}</td>
-                            </tr>
-                        </tfoot>
-                    </table>
+                <div ref="rTabs" class="nav-tabs p-1">
+                    <div class="nav-item active" @click="showTab(1)">Vigencia actual</div>
+                    <div class="nav-item" @click="showTab(2)">Vigencias futuras</div>
+                </div>
+                <div ref="rTabsContent" class="nav-tabs-content">
+                    <div class="nav-content active">
+                        <table class="table table-hover fw-normal">
+                            <thead>
+                                <tr class="text-center">
+                                    <th>Tipo de presupuesto</th>
+                                    <th>Dependendencia</th>
+                                    <th>Medio pago</th>
+                                    <th>Vig de gasto</th>
+                                    <th>Cuenta</th>
+                                    <th>Fuente</th>
+                                    <th>CPC</th>
+                                    <th>Indicador</th>
+                                    <th>Meta</th>
+                                    <th>BPIN</th>
+                                    <th>Detalle sectorial</th>
+                                    <th>Sectorial gasto</th>
+                                    <th>Politica</th>
+                                    <th>Valor</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr tr v-for="(det,index) in arrayDetalles" :key="index" class="text-center">
+                                    <td>{{(det.tipoPresupuesto == 1) ? "Funcionamiento" : (det.tipoPresupuesto == 2) ? "Inversión" : "Fun/inv"}}</td>
+                                    <td>{{det.nameDependencia}}</td>
+                                    <td>{{det.medioPago}}</td>
+                                    <td>{{det.nameVigGasto}}</td>
+                                    <td>{{det.cuenta}}</td>
+                                    <td>{{det.codFuente}}</td>
+                                    <td>{{det.cpc}}</td>
+                                    <td>{{det.codIndicador}}</td>
+                                    <td>{{det.codMeta}}</td>
+                                    <td>{{det.bpin}}</td>
+                                    <td>{{det.codSectorial}}</td>
+                                    <td>{{det.codSectorialGasto}}</td>
+                                    <td>{{det.codPoliticaPublica}}</td>
+                                    <td class="text-right">{{viewFormatNumber(det.valor)}}</td>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr class="fw-bold">
+                                    <td class="text-right" colspan="13">Total:</td>
+                                    <td class="text-right">{{viewFormatNumber(valorTotalDet)}}</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                    <div class="nav-content">
+                        <div class="d-flex">
+                            <div class="form-control">
+                                <label class="form-label m-0" for="">Nùmero del acuerdo</label>
+                                <input type="text" :value="objVigenciaFutura.numero" disabled>
+                            </div>
+                            <div class="form-control">
+                                <label class="form-label m-0" for="">Objeto</label>
+                                <input type="text" :value="objVigenciaFutura.objeto" disabled>
+                            </div>
+                        </div>
+                        <table class="table table-hover fw-normal">
+                            <thead>
+                                <tr class="text-center">
+                                    <th>Vigencia</th>
+                                    <th>Sector</th>
+                                    <th>Fuente</th>
+                                    <th>Proyecto</th>
+                                    <th>Valor</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr tr v-for="(det,index) in objVigenciaFutura.detalle" :key="index" class="text-center">
+                                    <td>{{det.vigencia}}</td>
+                                    <td>{{det.sector}}</td>
+                                    <td>{{det.fuente}}</td>
+                                    <td>{{det.proyecto}}</td>
+                                    <td class="text-right">{{viewFormatNumber(det.valor)}}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
 

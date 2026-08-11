@@ -204,6 +204,10 @@
 
 
     $data = json_decode($_POST['data'],true);
+    $vigenciasFuturas = json_decode($_POST['vigencias_futuras'],true);
+
+
+
     define("CONSECUTIVO", $_POST["consecutivo"]);
     define("FECHA", $_POST["fechaSolicitud"]);
     define("VENCIMIENTO", $_POST["fechaVencimiento"]);
@@ -362,7 +366,7 @@
     $pdf->MultiCell(25,5,"FECHA VENCIMIENTO:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->MultiCell(25,5,$fechaVencimiento,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->MultiCell(20,5,"VALOR:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-    $pdf->MultiCell(35,5,"$".number_format($_POST["valorTotal"], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+    $pdf->MultiCell(35,5,"$".number_format($_POST["valorTotal"]+$vigenciasFuturas["total"], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->ln();
     $pdf->SetFont('helvetica','B',9);
     $pdf->SetFillColor(153,221,255);
@@ -739,6 +743,68 @@
         $getY = $pdf->getY();
         if ($getY > 190) {
             $pdf->AddPage();
+        }
+    }
+
+    if($vigenciasFuturas["total"] > 0){
+        $pdf->SetFont('helvetica','B',9);
+        $pdf->SetFillColor(153,221,255);
+        $pdf->MultiCell(190,5,"Vigencias futuras","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->ln();
+
+        $pdf->MultiCell(30,5,"Numero de acuerdo","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->SetFont('helvetica','',9);
+        $pdf->SetFillColor(255,255,255);
+        $pdf->MultiCell(160,5,$vigenciasFuturas["numero"],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->ln();
+
+        $pdf->SetFont('helvetica','B',9);
+        $pdf->SetFillColor(153,221,255);
+        $pdf->MultiCell(30,5,"Objeto","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->SetFont('helvetica','',9);
+        $pdf->SetFillColor(255,255,255);
+        $pdf->MultiCell(160,5,$vigenciasFuturas["objeto"],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+
+        $pdf->ln();
+
+        $pdf->SetFont('helvetica','B',9);
+        $pdf->SetFillColor(153,221,255);
+        $pdf->MultiCell(30,5,"Total","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->SetFont('helvetica','',9);
+        $pdf->SetFillColor(255,255,255);
+        $pdf->MultiCell(160,5,"$".number_format($vigenciasFuturas["total"],2),"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+
+        $pdf->ln();
+
+        $pdf->SetFont('helvetica','B',9);
+        $pdf->SetFillColor(153,221,255);
+        $pdf->MultiCell(38,5,"Vigencia","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(38,5,"Sector","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(38,5,"Fuente","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(38,5,"Proyecto","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(38,5,"Valor","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->ln();
+
+        $pdf->SetFont('helvetica','',9);
+        $pdf->SetFillColor(255,255,255);
+
+        foreach($vigenciasFuturas["detalle"] as $det){
+            $sectorLines = $pdf->getNumLines($det["sector"],38);
+            $fuenteLines = $pdf->getNumLines($det["fuente"],38);
+            $proyectoLines = $pdf->getNumLines($det["proyecto"],38);
+
+            $h = max($sectorLines,$fuenteLines,$proyectoLines) * 4;
+
+            $pdf->MultiCell(38,$h,$det["vigencia"],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(38,$h,$det["sector"],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(38,$h,$det["fuente"],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(38,$h,$det["proyecto"],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(38,$h,"$".number_format($det["valor"],2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+
+            $getY = $pdf->getY();
+            if ($getY > 220) {
+                $pdf->AddPage();
+            }
         }
     }
 

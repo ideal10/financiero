@@ -300,7 +300,11 @@
             psc.tipo_gasto,
             psc.id_area_solicitante,
             psc.tipo_cdp,
-            psc.estado
+            psc.estado,
+            psc.numero_vigencia_futura,
+            psc.objeto_vigencia_futura,
+            psc.total_vigencia_futura,
+            psc.id
             FROM plan_solicitud_cdp AS psc
             INNER JOIN planacareas AS pa
             ON psc.id_area_solicitante = pa.codarea
@@ -320,7 +324,15 @@
                 $data["descripcion_plan_compras"] = "NO APLICA";
             }
 
+            $data["vigencias_futuras"] = $this->selectVigenciasFuturas($data["id"]);
+
             return $data;
+        }
+
+        private function selectVigenciasFuturas($id){
+            $sql = "SELECT * FROM plan_solicitud_cdp_vigencias_futuras WHERE solicitud_id = ?";
+            $request = $this->select_all($sql,[$id]);
+            return $request;
         }
         
         public function get_data_det($id) {
@@ -389,8 +401,42 @@
 
             $resp = $this->insert($sql, $values);
 
+            $this->insertVigenciasFuturas($resp,$data["vigencias_futuras"]);
+
             $this->create_auditoria("Crear", $consecutivo);
             return $resp;
+        }
+
+        private function insertVigenciasFuturas($id,$data){
+            $total = 0;
+            foreach($data["detalle"] as $d){
+                $sql = "INSERT INTO plan_solicitud_cdp_vigencias_futuras(
+                    solicitud_id,
+                    vigencia,
+                    sector,
+                    proyecto,
+                    fuente,
+                    valor
+                ) VALUES(?,?,?,?,?,?)";
+
+                $this->insert($sql,[
+                    $id,
+                    $d["vigencia"],
+                    $d["sector"],
+                    $d["proyecto"],
+                    $d["fuente"],
+                    $d["valor"]
+                ]);
+
+                $total+=$d["valor"];
+            }
+
+            $sql = "UPDATE plan_solicitud_cdp SET 
+                numero_vigencia_futura =?,
+                objeto_vigencia_futura = ?,
+                total_vigencia_futura=? 
+            WHERE id = ?";
+            $this->update($sql,[$data["numero"],$data["objeto"],$total,$id]);
         }
 
         /* Update data */
