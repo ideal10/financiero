@@ -439,9 +439,9 @@
 				$v = $v + 5;
 				$pdf->ln(5);
 
-                /* if($_POST['ppto'][$x] == 'YIMY RONEY HEREDIA ACHAGUA'){
+                if($_POST['ppto'][$x] == 'YIMY RONEY HEREDIA ACHAGUA'){
                     $pdf->Image('imagenes/firma_yimy.png', 120, $v-10, 60, 20, 'PNG');
-                } */
+                }
 
 				$pdf->Line(105,$v,195,$v);
 				$pdf->Cell(280,4,''.$_POST['ppto'][$x],0,1,'C',false,0,0,false,'T','C');
