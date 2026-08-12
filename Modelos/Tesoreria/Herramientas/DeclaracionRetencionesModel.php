@@ -312,7 +312,7 @@
                 tesoordenpago_retenciones.valor,
                 tesoegresos.banco,
                 tesoegresos.cuentabanco,
-                tesoegresos.id_egreso,
+                tesoegresos.id_egreso as id_orden,
                 tesoordenpago_retenciones.base,
                 tesoordenpago.iva,
                 tesoegresos.tercero,
