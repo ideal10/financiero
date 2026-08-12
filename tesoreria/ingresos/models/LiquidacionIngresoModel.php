@@ -110,7 +110,7 @@
             return $request;
         }
         public function insertLiquidacionCab(int $intConsecutivo,string $strFecha,float $floatTotal,string $strConcepto,string $strTercero, string $strMedioPago){
-            insertAuditoria("teso_auditoria","teso_funciones_id",5,"Crear",$intConsecutivo);
+            
             $this->intConsecutivo = $intConsecutivo;
             $this->strFecha = $strFecha;
             $this->strConcepto = $strConcepto;
@@ -121,6 +121,7 @@
             VALUES(?,?,?,?,?,?,?,?)";
             $arrData = [$this->intConsecutivo,$this->strFecha,$strYear,$this->strTercero,$this->floatTotal,$this->strConcepto,"S",$strMedioPago];
             $request = $this->insert($sql,$arrData);
+            insertAuditoria("teso_auditoria","teso_funciones_id",5,"Crear",$request);
             return $request;
         }
         public function insertLiquidacionDet(int $intConsecutivo,array $arrData,int $intCausacion,int $intConsecLiquid,string $strTercero){
@@ -263,8 +264,6 @@
             $this->intConsecutivo = $intConsecutivo;
             $sql = "UPDATE tesosinrecaudos  SET estado = ? WHERE id_recaudo = $this->intConsecutivo";
             $request = $this->update($sql,["N"]);
-            insertAuditoria("teso_auditoria","teso_funciones_id",5,"Anular",$this->intConsecutivo,"Liquidacion Ingreso","teso_funciones");
-
             return $request;
         }
 

@@ -12,6 +12,10 @@ $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 date_default_timezone_set("America/Bogota");
+if (!checkPermisoLegacy("r", "teso-ingresoInternoCrear")) {
+    header("location: index2");
+    die();
+}
 ?>
 <!DOCTYPE>
 <html lang=es>
