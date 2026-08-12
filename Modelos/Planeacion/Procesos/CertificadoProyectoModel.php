@@ -335,7 +335,7 @@
             GROUP BY cab.codigo";
 
             $request = $this->select_all($sql);
-            $totalRecords = $this->select($sqlTotal)['total'];
+            $totalRecords = count($this->select_all($sqlTotal));
 
             $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
             $totalPages = $totalPages == 0 ? 1 : $totalPages;
@@ -395,8 +395,15 @@
                 
                 $arrSolicitud['detalle'] = $arrDetalle;
                 $arrSolicitud['objeto'] = $request['objeto'];
+                $arrSolicitud["vigencias_futuras"] = $this->selectVigenciasFuturas($request['solicitud_id']);
                 $request['solicitud'] = $arrSolicitud;
             }
+            return $request;
+        }
+
+        private function selectVigenciasFuturas($id){
+            $sql = "SELECT * FROM plan_solicitud_proyectos_cab_vigencias_futuras WHERE solicitud_id = ?";
+            $request = $this->select_all($sql,[$id]);
             return $request;
         }
 
