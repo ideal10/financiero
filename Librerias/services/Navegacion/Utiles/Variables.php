@@ -227,7 +227,7 @@
 			],
 			[
 				"nombre"=>"Recursos",
-				"orden"=>2,
+				"orden"=>1,
 				"estado"=>1,
 				"opciones"=>[
 					[
@@ -236,12 +236,61 @@
 						"orden"=>1,
 						"estado"=>1,
 						"ruta"=>"cont-cuentasnicsp",
+					],
+					[
+						"nombre"=>"Terceros",
+						"comando"=>"CAA",
+						"orden"=>1,
+						"estado"=>0,
+						"ruta"=>"cont-buscaterceros",
+					],
+					[
+						"nombre"=>"Centro Costos",
+						"comando"=>"CAB",
+						"orden"=>1,
+						"estado"=>0,
+						"ruta"=>"cont-buscacentrocosto",
+					],
+					[
+						"nombre"=>"Tipo Comprobantes",
+						"comando"=>"CAC",
+						"orden"=>1,
+						"estado"=>0,
+						"ruta"=>"cont-buscatipodoc",
+					],
+					[
+						"nombre"=>"Categorias Comprobantes",
+						"comando"=>"CAD",
+						"orden"=>1,
+						"estado"=>0,
+						"ruta"=>"cont-categorias",
+					],
+					[
+						"nombre"=>"Catalogo de cuentas 2007",
+						"comando"=>"CAE",
+						"orden"=>1,
+						"estado"=>0,
+						"ruta"=>"cont-cuentas",
+					],
+					[
+						"nombre"=>"Destino de Compra",
+						"comando"=>"AAF",
+						"orden"=>1,
+						"estado"=>0,
+						"ruta"=>"inve-buscadestinocompra",
+					],
+					[
+						"nombre"=>"Unión Centro Costos y Presupuesto",
+						"comando"=>"",
+						"orden"=>1,
+						"estado"=>0,
+						"ruta"=>"cont-crearUnionCCySP",
 					]
 				],
 			],
 			[
 				"nombre"=>"Procesos",
-				"orden"=>3,
+				"orden"=>2,
 				"estado"=>1,
 				"opciones"=>[
 					[
@@ -285,6 +334,13 @@
 						"orden"=>6,
 						"estado"=>1,
 						"ruta"=>"cont-cierrepredial",
+					],
+					[
+						"nombre"=>"Conciliacion Bancaria",
+						"comando"=>"CPB",
+						"orden"=>6,
+						"estado"=>0,
+						"ruta"=>"cont-conciliacion",
 					]
 				]
 			],
@@ -308,13 +364,6 @@
 						"ruta"=>"cont-reflejardocsccpet",
 					],
 					[
-						"nombre"=>"Reflejar Documentos CCPT",
-						"comando"=>"CHB",
-						"orden"=>2,
-						"estado"=>0,
-						"ruta"=>"cont-reflejardocsccpet",
-					],
-					[
 						"nombre"=>"Reflejar Documentos",
 						"comando"=>"CHC",
 						"orden"=>3,
@@ -327,6 +376,76 @@
 						"orden"=>4,
 						"estado"=>1,
 						"ruta"=>"cont-nivelcuentas",
+					],
+					[
+						"nombre"=>"Reflejar Documentos CCPT",
+						"comando"=>"CHB",
+						"orden"=>2,
+						"estado"=>0,
+						"ruta"=>"cont-reflejardocsccpet",
+					],
+					[
+						"nombre"=>"Parametros Cierre",
+						"comando"=>"CHB",
+						"orden"=>2,
+						"estado"=>0,
+						"ruta"=>"cont-parametroscierre",
+					],
+					[
+						"nombre"=>"Parametros Cierre Costos",
+						"comando"=>"CHC",
+						"orden"=>2,
+						"estado"=>0,
+						"ruta"=>"cont-parametroscierrecostos",
+					],
+					[
+						"nombre"=>"Informacion Exogena",
+						"comando"=>"CHD",
+						"orden"=>2,
+						"estado"=>0,
+						"ruta"=>"cont-parametroscierrecostos",
+					],
+					[
+						"nombre"=>"Cuentas Agregacion",
+						"comando"=>"CHE",
+						"orden"=>2,
+						"estado"=>0,
+						"ruta"=>"",
+					],
+					[
+						"nombre"=>"Agregacion Entidades",
+						"comando"=>"CHF",
+						"orden"=>2,
+						"estado"=>0,
+						"ruta"=>"cont-cargaentidades",
+					],
+					[
+						"nombre"=>"Importar Plan de Cuentas",
+						"comando"=>"CHG",
+						"orden"=>2,
+						"estado"=>0,
+						"ruta"=>"cont-importacuentas",
+					],
+					[
+						"nombre"=>"Reflejar DocumentosCCPET",
+						"comando"=>"",
+						"orden"=>2,
+						"estado"=>0,
+						"ruta"=>"cont-reflejardocsccpet",
+					],
+					[
+						"nombre"=>"Homologacion de Cuentas",
+						"comando"=>"CHJ",
+						"orden"=>2,
+						"estado"=>0,
+						"ruta"=>"cont-homologacioncuentas",
+					],
+					[
+						"nombre"=>"Programación contable",
+						"comando"=>"CHK",
+						"orden"=>2,
+						"estado"=>0,
+						"ruta"=>"cont-programacioncontable",
 					],
 				]
 			],
@@ -370,7 +489,42 @@
 						"orden"=>5,
 						"estado"=>1,
 						"ruta"=>"cont-librosoficiales",
-					]
+					],
+					[
+						"nombre"=>"Balance de Prueba 2007",
+						"comando"=>"CIA",
+						"orden"=>5,
+						"estado"=>0,
+						"ruta"=>"cont-balanceprueba",
+					],
+					[
+						"nombre"=>"Balance para Agregacion",
+						"comando"=>"CIB",
+						"orden"=>5,
+						"estado"=>0,
+						"ruta"=>"cont-balancepruebaconsolidara",
+					],
+					[
+						"nombre"=>"Consolidar CHIP",
+						"comando"=>"CIF",
+						"orden"=>5,
+						"estado"=>0,
+						"ruta"=>"cont-gestioninformecgr",
+					],
+					[
+						"nombre"=>"Informes Contraloria",
+						"comando"=>"GIH",
+						"orden"=>5,
+						"estado"=>0,
+						"ruta"=>"cont-contraloriadpto",
+					],
+					[
+						"nombre"=>"Formatos Exogena Tesoreria",
+						"comando"=>"TIC",
+						"orden"=>5,
+						"estado"=>0,
+						"ruta"=>"teso-formatoexogena",
+					],
 				]
 			],
 		],
@@ -3209,7 +3363,7 @@
 		"menu"=>[
 			[
 				"nombre"=>"Activos",
-				"orden"=>2,
+				"orden"=>1,
 				"estado"=>1,
 				"opciones"=>[
 					[
@@ -3251,7 +3405,7 @@
 			],
 			[
 				"nombre"=>"Almacén",
-				"orden"=>3,
+				"orden"=>2,
 				"estado"=>1,
 				"opciones"=>[
 					[
@@ -3275,6 +3429,14 @@
 						"estado"=>1,
 						"ruta"=>"inve-buscabodegas",
 					],
+				]
+			],
+			[
+				"nombre"=>"Movilidad",
+				"orden"=>3,
+				"estado"=>1,
+				"opciones"=>[
+					
 				]
 			],
 			[
@@ -3355,181 +3517,50 @@
 				]
 			],
 			[
-				"nombre"=>"Presupuesto",
-				"orden"=>10,
+				"nombre"=>"Contratación",
+				"orden"=>5,
 				"estado"=>1,
 				"opciones"=>[
 					[
-						"nombre"=>"Sección Presupuestal",
-						"comando"=>"PAC",
+						"nombre"=>"Anexos Contratos",
+						"comando"=>"NAD",
 						"orden"=>1,
 						"estado"=>1,
-						"ruta"=>"parametrizacion/presupuesto/secciones-presupuestales/buscar",
+						"ruta"=>"contra-modalidadanexobusca",
 					],
 					[
-						"nombre"=>"Dependencia",
-						"comando"=>"PAD",
+						"nombre"=>"Codigo UNSPSC",
+						"comando"=>"NAF",
 						"orden"=>2,
 						"estado"=>1,
-						"ruta"=>"parametrizacion/presupuesto/dependencias/buscar",
+						"ruta"=>"contra-productosbuscar",
 					],
 					[
-						"nombre"=>"Orden presupuestal",
-						"comando"=>"PAG",
+						"nombre"=>"Modalidad Procedimiento",
+						"comando"=>"NAA",
 						"orden"=>3,
 						"estado"=>1,
-						"ruta"=>"ccp-ordenpresupuestal",
+						"ruta"=>"contra-modalidadbusca",
 					],
 					[
-						"nombre"=>"Parametros",
-						"comando"=>"PAH",
+						"nombre"=>"Clase Contrato",
+						"comando"=>"NAB",
 						"orden"=>4,
 						"estado"=>1,
-						"ruta"=>"parametrizacion/presupuesto/parametros/menu",
-					],
-				]
-			],
-			[
-				"nombre"=>"Planeación",
-				"orden"=>8,
-				"estado"=>1,
-				"opciones"=>[
-					//Desactivar
-					[
-						"nombre"=>"Plan plurianual de inversiones",
-						"comando"=>"PPCI",
-						"orden"=>6,
-						"estado"=>0,
-						"ruta"=>"",
-					],
-
-					//Activar
-					[
-						"nombre"=>"Periodos de gobierno",
-						"comando"=>"",
-						"orden"=>1,
-						"estado"=>1,
-						"ruta"=>"para-buscaPeriodoGobiernos",
+						"ruta"=>"contra-clasecontratosbusca",
 					],
 					[
-						"nombre"=>"Actualizar Indicadores de resultado",
-						"comando"=>"",
-						"orden"=>2,
-						"estado"=>1,
-						"ruta"=>"plan-cargueCatalogoIndicadores",
-					],
-					[
-						"nombre"=>"Fuentes DANE",
-						"comando"=>"",
-						"orden"=>3,
-						"estado"=>1,
-						"ruta"=>"plan-buscaFuentesPpi",
-					],
-					[
-						"nombre"=>"Plan de desarrollo",
-						"comando"=>"PPAD",
+						"nombre"=>"Tipo anexos",
+						"comando"=>"NAC",
 						"orden"=>4,
 						"estado"=>1,
-						"ruta"=>"plan-buscaPdt",
+						"ruta"=>"contra-modalidadbusca",
 					],
-					[
-						"nombre"=>"Lineas estratégicas",
-						"comando"=>"PPBE",
-						"orden"=>5,
-						"estado"=>1,
-						"ruta"=>"plan-buscaEjeEstrategico",
-					],
-					[
-						"nombre"=>"Plan indicativo",
-						"comando"=>"PPDI",
-						"orden"=>7,
-						"estado"=>1,
-						"ruta"=>"planeacion/procesos/plan-indicativo/buscar",
-					],
-					[
-						"nombre"=>"Banco de proyectos",
-						"comando"=>"PPEP",
-						"orden"=>8,
-						"estado"=>1,
-						"ruta"=>"planeacion/procesos/banco-proyectos/buscar",
-					],
-					[
-						"nombre"=>"Inscripcion de proyectos",
-						"comando"=>"PPFP",
-						"orden"=>9,
-						"estado"=>1,
-						"ruta"=>"planeacion/procesos/inscripcion-proyecto/buscar",
-					],
-					/* 
-					[
-						"nombre"=>"Eventos Agenda",
-						"comando"=>"EAA",
-						"orden"=>10,
-						"estado"=>1,
-						"ruta"=>"plan-eventosbuscar",
-					],
-					[
-						"nombre"=>"Tipos de Radicación",
-						"comando"=>"EAC",
-						"orden"=>12,
-						"estado"=>1,
-						"ruta"=>"para-tiposRadicacionBuscar",
-					],
-					[
-						"nombre"=>"Tipos de Tareas",
-						"comando"=>"EAH",
-						"orden"=>16,
-						"estado"=>1,
-						"ruta"=>"plan-tipotareabuscar",
-					],
-					[
-						"nombre"=>"Adopcion Spid a Meci",
-						"comando"=>"EAH",
-						"orden"=>17,
-						"estado"=>1,
-						"ruta"=>"plan-tipotareabuscar",
-					],
-					[
-						"nombre"=>"Tipos de Tareas",
-						"comando"=>"EAH",
-						"orden"=>18,
-						"estado"=>1,
-						"ruta"=>"plan-tipotareabuscar",
-					], 
-					[
-						"nombre"=>"Prioridades Agenda",
-						"comando"=>"EAB",
-						"orden"=>11,
-						"estado"=>0,
-						"ruta"=>"plan-prioridadesbuscar",
-					],
-					[
-						"nombre"=>"Niveles PD",
-						"comando"=>"EAD",
-						"orden"=>13,
-						"estado"=>0,
-						"ruta"=>"plan-buscanivelespd",
-					],
-					[
-						"nombre"=>"Vigencia PD",
-						"comando"=>"EAF",
-						"orden"=>14,
-						"estado"=>0,
-						"ruta"=>"plan-buscavigencia",
-					],
-					[
-						"nombre"=>"Ingresar Terceros",
-						"comando"=>"EAG",
-						"orden"=>15,
-						"estado"=>0,
-						"ruta"=>"plan-actercerosbuscar",
-					],
-					*/
 				]
 			],
 			[
 				"nombre"=>"Nomina",
-				"orden"=>5,
+				"orden"=>6,
 				"estado"=>1,
 				"opciones"=>[
 					[
@@ -3598,47 +3629,482 @@
 				]
 			],
 			[
-				"nombre"=>"Tesoreria",
+				"nombre"=>"MIPG",
+				"orden"=>7,
+				"estado"=>1,
+				"opciones"=>[
+					[
+						"nombre"=>"Archivo Anexo",
+						"comando"=>"MAD",
+						"orden"=>1,
+						"estado"=>1,
+						"ruta"=>"meci-buscaanexos",
+					],
+					[
+						"nombre"=>"Cargos Administrativos",
+						"comando"=>"MAG",
+						"orden"=>2,
+						"estado"=>1,
+						"ruta"=>"mipg-cargosAdmBuscar",
+					],
+					[
+						"nombre"=>"Variables MIPG",
+						"comando"=>"MAE",
+						"orden"=>3,
+						"estado"=>1,
+						"ruta"=>"meci-variables",
+					],
+					[
+						"nombre"=>"Tipo de Documento",
+						"comando"=>"MAJ",
+						"orden"=>4,
+						"estado"=>1,
+						"ruta"=>"meci-documentosbusca",
+					],
+					[
+						"nombre"=>"Eventos Agenda",
+						"comando"=>"EAA",
+						"orden"=>5,
+						"estado"=>1,
+						"ruta"=>"plan-eventosbuscar",
+					],
+					[
+						"nombre"=>"Referencia de Archivo (TRD)",
+						"comando"=>"MAL",
+						"orden"=>6,
+						"estado"=>1,
+						"ruta"=>"",
+					],
+					[
+						"nombre"=>"Variables Plan de Accion",
+						"comando"=>"MAK",
+						"orden"=>7,
+						"estado"=>1,
+						"ruta"=>"meci-buscavaraccion",
+					],
+					[
+						"nombre"=>"Tipo de Políticas",
+						"comando"=>"MAI",
+						"orden"=>8,
+						"estado"=>1,
+						"ruta"=>"meci-tipoliticasbusca",
+					],
+					[
+						"nombre"=>"Caracterizacion de cargos",
+						"comando"=>"MCC",
+						"orden"=>9,
+						"estado"=>1,
+						"ruta"=>"parametrizacion/mipg/caracterizacion/menu",
+					],
+					[
+						"nombre"=>"Asignación de Cargos",
+						"comando"=>"MAH",
+						"orden"=>10,
+						"estado"=>1,
+						"ruta"=>"mipg-asignarCargosBuscar",
+					],
+					[
+						"nombre"=>"Dependencias Entidad",
+						"comando"=>"MAF",
+						"orden"=>11,
+						"estado"=>1,
+						"ruta"=>"mipg-dependencias_buscar",
+					],
+					[
+						"nombre"=>"Prioridades Agenda",
+						"comando"=>"EAB",
+						"orden"=>12,
+						"estado"=>1,
+						"ruta"=>"plan-prioridadesbuscar",
+					],
+					[
+						"nombre"=>"Entidad",
+						"comando"=>"MAB",
+						"orden"=>13,
+						"estado"=>1,
+						"ruta"=>"mipg-infoEntidad",
+					],
+					[
+						"nombre"=>"Areas",
+						"comando"=>"MAA",
+						"orden"=>14,
+						"estado"=>1,
+						"ruta"=>"mipg-areas_buscar",
+					],
+					[
+						"nombre"=>"Procesos",
+						"comando"=>"MAC",
+						"orden"=>15,
+						"estado"=>1,
+						"ruta"=>"meci-buscaprocesos",
+					],
+					[
+						"nombre"=>"Tipos de Radicación",
+						"comando"=>"EAC",
+						"orden"=>16,
+						"estado"=>1,
+						"ruta"=>"para-tiposRadicacionBuscar",
+					],
+					[
+						"nombre"=>"Tipos de Tareas",
+						"comando"=>"EAC",
+						"orden"=>16,
+						"estado"=>1,
+						"ruta"=>"plan-tipotareabuscar",
+					],
+				]
+			],
+			[
+				"nombre"=>"Informes",
+				"orden"=>8,
+				"estado"=>1,
+				"opciones"=>[
+					
+				]
+			],
+			[
+				"nombre"=>"Planeación",
+				"orden"=>8,
+				"estado"=>1,
+				"opciones"=>[
+					//Activar
+					[
+						"nombre"=>"Periodos de gobierno",
+						"comando"=>"",
+						"orden"=>1,
+						"estado"=>1,
+						"ruta"=>"para-buscaPeriodoGobiernos",
+					],
+					[
+						"nombre"=>"Actualizar Indicadores de resultado",
+						"comando"=>"",
+						"orden"=>2,
+						"estado"=>1,
+						"ruta"=>"plan-cargueCatalogoIndicadores",
+					],
+					[
+						"nombre"=>"Fuentes DANE",
+						"comando"=>"",
+						"orden"=>3,
+						"estado"=>1,
+						"ruta"=>"plan-buscaFuentesPpi",
+					],
+					[
+						"nombre"=>"Plan de desarrollo",
+						"comando"=>"PPAD",
+						"orden"=>4,
+						"estado"=>1,
+						"ruta"=>"plan-buscaPdt",
+					],
+					[
+						"nombre"=>"Lineas estratégicas",
+						"comando"=>"PPBE",
+						"orden"=>5,
+						"estado"=>1,
+						"ruta"=>"plan-buscaEjeEstrategico",
+					],
+					[
+						"nombre"=>"Plan indicativo",
+						"comando"=>"PPDI",
+						"orden"=>6,
+						"estado"=>1,
+						"ruta"=>"planeacion/procesos/plan-indicativo/buscar",
+					],
+					[
+						"nombre"=>"Banco de proyectos",
+						"comando"=>"PPEP",
+						"orden"=>7,
+						"estado"=>1,
+						"ruta"=>"planeacion/procesos/banco-proyectos/buscar",
+					],
+					[
+						"nombre"=>"Inscripcion de proyectos",
+						"comando"=>"PPFP",
+						"orden"=>8,
+						"estado"=>1,
+						"ruta"=>"planeacion/procesos/inscripcion-proyecto/buscar",
+					],
+						//Desactivar
+					[
+						"nombre"=>"Plan plurianual de inversiones",
+						"comando"=>"PPCI",
+						"orden"=>6,
+						"estado"=>0,
+						"ruta"=>"",
+					],
+					[
+						"nombre"=>"Eventos Agenda",
+						"comando"=>"EAA",
+						"orden"=>10,
+						"estado"=>0,
+						"ruta"=>"plan-eventosbuscar",
+					],
+					[
+						"nombre"=>"Tipos de Radicación",
+						"comando"=>"EAC",
+						"orden"=>12,
+						"estado"=>0,
+						"ruta"=>"para-tiposRadicacionBuscar",
+					],
+					[
+						"nombre"=>"Tipos de Tareas",
+						"comando"=>"EAH",
+						"orden"=>16,
+						"estado"=>0,
+						"ruta"=>"plan-tipotareabuscar",
+					],
+					[
+						"nombre"=>"Prioridades Agenda",
+						"comando"=>"EAB",
+						"orden"=>11,
+						"estado"=>0,
+						"ruta"=>"plan-prioridadesbuscar",
+					],
+					[
+						"nombre"=>"Niveles PD",
+						"comando"=>"EAD",
+						"orden"=>13,
+						"estado"=>0,
+						"ruta"=>"plan-buscanivelespd",
+					],
+					[
+						"nombre"=>"Vigencia PD",
+						"comando"=>"EAF",
+						"orden"=>14,
+						"estado"=>0,
+						"ruta"=>"plan-buscavigencia",
+					],
+					[
+						"nombre"=>"Ingresar Terceros",
+						"comando"=>"EAG",
+						"orden"=>15,
+						"estado"=>0,
+						"ruta"=>"plan-actercerosbuscar",
+					],
+					[
+						"nombre"=>"Adopcion Spid a Meci",
+						"comando"=>"EAH",
+						"orden"=>17,
+						"estado"=>0,
+						"ruta"=>"plan-tipotareabuscar",
+					],
+
+				]
+			],
+			[
+				"nombre"=>"Presupuesto",
 				"orden"=>9,
 				"estado"=>1,
 				"opciones"=>[
 					[
+						"nombre"=>"Sección Presupuestal",
+						"comando"=>"PAC",
+						"orden"=>1,
+						"estado"=>1,
+						"ruta"=>"parametrizacion/presupuesto/secciones-presupuestales/buscar",
+					],
+					[
+						"nombre"=>"Dependencia",
+						"comando"=>"PAD",
+						"orden"=>2,
+						"estado"=>1,
+						"ruta"=>"parametrizacion/presupuesto/dependencias/buscar",
+					],
+					[
+						"nombre"=>"Orden presupuestal",
+						"comando"=>"PAG",
+						"orden"=>3,
+						"estado"=>1,
+						"ruta"=>"ccp-ordenpresupuestal",
+					],
+					[
+						"nombre"=>"Parametros",
+						"comando"=>"PAH",
+						"orden"=>4,
+						"estado"=>1,
+						"ruta"=>"parametrizacion/presupuesto/parametros/menu",
+					],
+					[
+						"nombre"=>"Datos Básicos",
+						"comando"=>"PAA",
+						"orden"=>5,
+						"estado"=>1,
+						"ruta"=>"presu-datosbasicos",
+					],
+					[
+						"nombre"=>"Vigencia Regalias",
+						"comando"=>"PAE",
+						"orden"=>6,
+						"estado"=>1,
+						"ruta"=>"ccp-vigencia",
+					],
+					[
+						"nombre"=>"Unidad Ejecutora",
+						"comando"=>"PAC",
+						"orden"=>7,
+						"estado"=>1,
+						"ruta"=>"ccp-buscauniejecutora",
+					],
+					[
+						"nombre"=>"Tipo Movimiento",
+						"comando"=>"PAB",
+						"orden"=>8,
+						"estado"=>1,
+						"ruta"=>"ccp-tipomovdocumentosbuscar",
+					],
+					[
+						"nombre"=>"Codigos CGR",
+						"comando"=>"PAL",
+						"orden"=>9,
+						"estado"=>1,
+						"ruta"=>"presu-codigoscgr",
+					],
+					[
+						"nombre"=>"Codigos FUT",
+						"comando"=>"PAK",
+						"orden"=>10,
+						"estado"=>1,
+						"ruta"=>"presu-codigosfut",
+					],
+					[
+						"nombre"=>"Unidad ejecutora",
+						"comando"=>"PAH",
+						"orden"=>11,
+						"estado"=>0,
+						"ruta"=>"presu-buscauniejecutora",
+					],
+					[
+						"nombre"=>"Parametros Presupuesto",
+						"comando"=>"PAF",
+						"orden"=>12,
+						"estado"=>0,
+						"ruta"=>"presu-parametros",
+					],
+				]
+			],
+			[
+				"nombre"=>"Tesoreria",
+				"orden"=>10,
+				"estado"=>1,
+				"opciones"=>[
+					[
+						"nombre"=>"Tercero Contribuyente",
+						"comando"=>"TAE",
+						"orden"=>1,
+						"estado"=>1,
+						"ruta"=>"teso-buscaterceros",
+					],
+					[
 						"nombre"=>"Sanciones",
 						"comando"=>"TAI",
-						"orden"=>1,
+						"orden"=>2,
 						"estado"=>1,
 						"ruta"=>"teso-buscasanciones",
 					],
 					[
 						"nombre"=>"Parametros Tesoreria",
 						"comando"=>"TAO",
-						"orden"=>2,
+						"orden"=>3,
 						"estado"=>1,
 						"ruta"=>"teso-parametrosteso",
 					],
 					[
 						"nombre"=>"Medios de Pago",
 						"comando"=>"TAQ",
-						"orden"=>3,
+						"orden"=>4,
 						"estado"=>1,
 						"ruta"=>"teso-mediosdepagonew",
 					],
 					[
 						"nombre"=>"Cuentas Bancarias",
 						"comando"=>"TAF",
-						"orden"=>4,
+						"orden"=>5,
 						"estado"=>1,
 						"ruta"=>"teso-cuentas-bancarias-buscar",
 					],
 					[
-						"nombre"=>"Tercero Contribuyente",
-						"comando"=>"TAE",
+						"nombre"=>"Notas Bancarias",
+						"comando"=>"",
+						"orden"=>6,
+						"estado"=>1,
+						"ruta"=>"teso-notasBancariasBuscar",
+					],
+					
+				]/* ,
+				"secciones"=>[
+					[
+						"nombre"=> "Predial",
+						"orden"=>11,
+						"estado"=>1,
+						"opciones"=>[
+							[
+								"nombre"=>"Parametros predial",
+								"comando"=>"TPA",
+								"orden"=>1,
+								"estado"=>1,
+								"ruta"=>"teso-ams-parametros",
+							],
+							[
+								"nombre"=>"Importar Informacion IGAC",
+								"comando"=>"TPD",
+								"orden"=>2,
+								"estado"=>1,
+								"ruta"=>"teso-ams-uploadigac",
+							],
+							[
+								"nombre"=>"Tasificar predial",
+								"comando"=>"TPC",
+								"orden"=>3,
+								"estado"=>1,
+								"ruta"=>"teso-ams-tasificar",
+							],
+							[
+								"nombre"=>"Estatutos prediales",
+								"comando"=>"TPD",
+								"orden"=>4,
+								"estado"=>1,
+								"ruta"=>"teso-ams-estatutos",
+							],
+						],
+					]
+				], */
+			],
+			[
+				"nombre"=> "Predial",
+				"orden"=>11,
+				"estado"=>1,
+				"opciones"=>[
+					[
+						"nombre"=>"Parametros predial",
+						"comando"=>"TPA",
+						"orden"=>1,
+						"estado"=>1,
+						"ruta"=>"teso-ams-parametros",
+					],
+					[
+						"nombre"=>"Importar Informacion IGAC",
+						"comando"=>"TPD",
+						"orden"=>2,
+						"estado"=>1,
+						"ruta"=>"teso-ams-uploadigac",
+					],
+					[
+						"nombre"=>"Tasificar predial",
+						"comando"=>"TPC",
 						"orden"=>3,
 						"estado"=>1,
-						"ruta"=>"teso-buscaterceros",
+						"ruta"=>"teso-ams-tasificar",
 					],
-				]
+					[
+						"nombre"=>"Estatutos prediales",
+						"comando"=>"TPD",
+						"orden"=>4,
+						"estado"=>1,
+						"ruta"=>"teso-ams-estatutos",
+					],
+				],
 			],
+			
 		]
 	];
 
