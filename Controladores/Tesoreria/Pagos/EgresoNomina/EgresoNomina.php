@@ -469,6 +469,7 @@
                                     "id"=>$desc['contrato_id'],
                                     "mes"=>$strFecha,
                                     "centro_costo"=>$det['centro_costo'],
+                                    "modo_pago"=>$desc["modo_pago"],
                                     "nomina"=>$intId
                                 ));
                             }
@@ -790,7 +791,6 @@
                     $totalNeto += $det['valor_neto'];
                     $totalValor+=$det['valor_neto'];
                     $det['selected'] = 1;
-
                     $det['nombre_entidad'] = $det['documento_entidad'] != "" ? getNombreTercero($det['documento_entidad']) : "";
                     array_push($arrLiquidacion,$det);
                 }
