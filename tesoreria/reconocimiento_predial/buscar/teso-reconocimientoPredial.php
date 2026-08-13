@@ -122,7 +122,7 @@
             $arrPredios = array();
 
             try {
-                $envRate = (new PropertyTax())->getEnvironmentalRateSetting((int) $this->strVigencia);
+                $envRate = (new PropertyTax())->getEnvironmentalRate((int) $this->strVigencia);
 
                 if ($envRate === null) {
                     return array("predios"=>$arrPredios,"resultados"=>0);

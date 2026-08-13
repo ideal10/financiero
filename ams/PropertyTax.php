@@ -188,10 +188,10 @@ class PropertyTax
      * the property's appraisal value) — replaces the legacy `estatutos`
      * lookup by `vigencia_hasta`.
      */
-    public function getEnvironmentalRateSetting(int $fiscalYear): ?array
+    public function getEnvironmentalRate(int $fiscalYear): ?array
     {
         try {
-            return $this->client->get('/property-tax/rate-settings/environmental', ['fiscal_year' => $fiscalYear]);
+            return $this->client->get('/property-tax/concepts/environmental', ['fiscal_year' => $fiscalYear]);
         } catch (ApiException $e) {
             if ($e->statusCode === 404) {
                 return null;
