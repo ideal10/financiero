@@ -14,9 +14,19 @@ function terceroToSearchResult(array $row): array
 {
     return [
         'identification_number' => $row['cedulanit'],
+        'document_type' => $row['tipodoc'],
         'name' => $row['tipodoc'] === NIT_DOCUMENT_TYPE
             ? trim($row['razonsocial'])
             : trim("{$row['nombre1']} {$row['nombre2']} {$row['apellido1']} {$row['apellido2']}"),
+        'address' => $row['direccion'] ?: null,
+        'phone' => $row['telefono'] ?: null,
+        'mobile_phone' => $row['celular'] ?: null,
+        'email' => $row['email'] ?: null,
+        'department_code' => $row['depto'] ?: null,
+        'municipality_code' => $row['mnpio'] ?: null,
+        'tax_regime' => $row['regimen'] ?: null,
+        'is_taxpayer' => $row['contribuyente'] === 'S',
+        'is_active' => $row['estado'] === 'S',
     ];
 }
 
@@ -29,7 +39,8 @@ try {
     $query = '%' . ($_GET['q'] ?? '') . '%';
 
     $stmt = $linkbd->prepare(
-        "SELECT cedulanit, tipodoc, nombre1, nombre2, apellido1, apellido2, razonsocial
+        "SELECT cedulanit, tipodoc, nombre1, nombre2, apellido1, apellido2, razonsocial,
+                direccion, telefono, celular, email, depto, mnpio, regimen, contribuyente, estado
          FROM terceros
          WHERE estado = 'S'
            AND CONCAT_WS(' ', nombre1, nombre2, apellido1, apellido2, razonsocial, cedulanit) LIKE ?
