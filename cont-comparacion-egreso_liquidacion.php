@@ -122,7 +122,7 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 		</tr>
 	</table>
 	<div class="bg-white group-btn p-1">
-		<button type="button" onclick="location.href='cont-comparacion-nomina_egreso.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+		<button type="button" onclick="location.href='cont-comparacion-egreso_liquidacion.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
 			<span>Nuevo</span>
 			<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
 				<path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"></path>
@@ -177,7 +177,7 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 		?>
 		<table class="inicio ancho">
 			<tr>
-				<td class="titulos" colspan="8">Comparación Cuentas por pagar - Egresos</td>
+				<td class="titulos" colspan="8">Comparación Egresos - Cuentas por pagar </td>
 				<td class="cerrar" style="width:7%" onClick="location.href='cont-principal.php'">Cerrar</td>
 			</tr>
 			<tr>
@@ -224,7 +224,7 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 							echo "SELECTED";
 							$grupoSeleccionado = 'grupo6';
 						}
-						echo ">1 - Cuentas por pagar</option>";
+						echo ">1 - Egresos</option>";
 
 						?>
 					</select>
@@ -526,14 +526,14 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 												AND det.cuenta = '$vncuenta' AND cab.estado = '1'";
 											$resvk = mysqli_query($linkbd, $sqlvk);
 											$rowvk = mysqli_fetch_row($resvk);
-											$valorvk += $rowvk[0] - $rowvk[1];
+											$valorvk += $rowvk[1] - $rowvk[0] ;
 											if ($vnominas == '') {
 												$vnominas = $rowvk[2];
 											} else {
 												$vnominas = $vnominas . " - " . $rowvk[2];
 											}
 										}
-										$diferencia = $creditos[$x] - $debitos[$x] - $valorvk;
+										$diferencia = $debitos[$x] - $creditos[$x] - $valorvk;
 										echo "
 											<tr $estilo $idStyle>
 												<td $estilo_td>" . $fechas[$x] . "</td>
