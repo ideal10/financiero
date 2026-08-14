@@ -3455,7 +3455,7 @@
 						"nombre"=>"Terceros",
 						"comando"=>"PCB",
 						"orden"=>2,
-						"estado"=>1,
+						"estado"=>0,
 						"ruta"=>"cont-buscaterceros",
 					],
 					[
@@ -3513,6 +3513,13 @@
 						"orden"=>10,
 						"estado"=>1,
 						"ruta"=>"parametrizacion/contabilidad/estados-financieros/menu",
+					],
+					[
+						"nombre"=>"Categorias Comprobantes",
+						"comando"=>"CAD",
+						"orden"=>11,
+						"estado"=>0,
+						"ruta"=>"cont-categorias",
 					],
 				]
 			],
@@ -3748,9 +3755,16 @@
 					[
 						"nombre"=>"Tipos de Tareas",
 						"comando"=>"EAC",
-						"orden"=>16,
+						"orden"=>17,
 						"estado"=>1,
 						"ruta"=>"plan-tipotareabuscar",
+					],	
+					[
+						"nombre"=>"Variables MECI",
+						"comando"=>"MAE",
+						"orden"=>18,
+						"estado"=>0,
+						"ruta"=>"meci-variables",
 					],
 				]
 			],
@@ -3845,13 +3859,6 @@
 						"orden"=>12,
 						"estado"=>0,
 						"ruta"=>"para-tiposRadicacionBuscar",
-					],
-					[
-						"nombre"=>"Tipos de Tareas",
-						"comando"=>"EAH",
-						"orden"=>16,
-						"estado"=>0,
-						"ruta"=>"plan-tipotareabuscar",
 					],
 					[
 						"nombre"=>"Prioridades Agenda",
@@ -3980,6 +3987,42 @@
 						"estado"=>0,
 						"ruta"=>"presu-parametros",
 					],
+					[
+						"nombre"=>"Parametrizacion Contable",
+						"comando"=>"PAM",
+						"orden"=>13,
+						"estado"=>0,
+						"ruta"=>"presu-importar-conceptos",
+					],
+					[
+						"nombre"=>"Tipo comprobante",
+						"comando"=>"PAI",
+						"orden"=>14,
+						"estado"=>0,
+						"ruta"=>"presu-buscatipodoc",
+					],
+					[
+						"nombre"=>"Codigos Conpes",
+						"comando"=>"PAE",
+						"orden"=>15,
+						"estado"=>0,
+						"ruta"=>"presu-buscacodigosconpes",
+					],
+					[
+						"nombre"=>"Plan de Cuentas Entidad Interna",
+						"comando"=>"PAC",
+						"orden"=>16,
+						"estado"=>0,
+						"ruta"=>"presu-menucuentas",
+					],
+					[
+						"nombre"=>"Plan de Cuentas Entidad Externa",
+						"comando"=>"PAD",
+						"orden"=>17,
+						"estado"=>0,
+						"ruta"=>"presu-menucuentasexterno",
+					],
+				
 				]
 			],
 			[
