@@ -106,7 +106,7 @@ $objPHPExcel->setActiveSheetIndex(0)
         ->setCellValueExplicit ("J$i", $_POST['estadoE'][$x], PHPExcel_Cell_DataType :: TYPE_STRING)
         ;
         $objPHPExcel->getActiveSheet()->getStyle("F$i")->getNumberFormat()->setFormatCode('#,##0.00');
-        $objPHPExcel->getActiveSheet()->getStyle("A$i:I$i")->applyFromArray($borders);
+        $objPHPExcel->getActiveSheet()->getStyle("A$i:J$i")->applyFromArray($borders);
         $i++;
         
     }
