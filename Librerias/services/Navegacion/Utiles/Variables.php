@@ -395,6 +395,13 @@
 						"ruta"=>"cont-parametroscierrecostos",
 					],
 					[
+						"nombre"=>"Parametros Cierre de Costos",
+						"comando"=>"CHC",
+						"orden"=>2,
+						"estado"=>0,
+						"ruta"=>"cont-parametroscierrecostos.php",
+					],
+					[
 						"nombre"=>"Informacion Exogena",
 						"comando"=>"CHD",
 						"orden"=>2,
@@ -520,6 +527,27 @@
 						"orden"=>5,
 						"estado"=>0,
 						"ruta"=>"teso-formatoexogena",
+					],
+					[
+						"nombre"=>"Balance de Prueba",
+						"comando"=>"CIA",
+						"orden"=>5,
+						"estado"=>0,
+						"ruta"=>"cont-balanceprueba.php",
+					],
+					[
+						"nombre"=>"Informes contables CGR",
+						"comando"=>"CIF",
+						"orden"=>5,
+						"estado"=>0,
+						"ruta"=>"cont-gestioninformecgr.php",
+					],
+					[
+						"nombre"=>"Informe conciliacion Bancaria",
+						"comando"=>"CIG",
+						"orden"=>5,
+						"estado"=>0,
+						"ruta"=>"cont-buscaconciliacion.php",
 					],
 				]
 			],
