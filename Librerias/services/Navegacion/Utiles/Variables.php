@@ -222,10 +222,6 @@
 		"estado"=>1,
 		"menu"=>[
 			[
-				"nombre"=>"Informes",
-				"estado"=>0,
-			],
-			[
 				"nombre"=>"Recursos",
 				"orden"=>1,
 				"estado"=>1,
@@ -346,7 +342,7 @@
 			],
 			[
 				"nombre"=>"Herramientas",
-				"orden"=>4,
+				"orden"=>3,
 				"estado"=>1,
 				"opciones"=>[
 					[
@@ -451,7 +447,7 @@
 			],
 			[
 				"nombre"=>"Reportes",
-				"orden"=>5,
+				"orden"=>4,
 				"estado"=>1,
 				"opciones"=>[
 					[
@@ -526,6 +522,11 @@
 						"ruta"=>"teso-formatoexogena",
 					],
 				]
+			],
+			[
+				"nombre"=>"Informes",
+				"orden"=>5,
+				"estado"=>0,
 			],
 		],
 	];
