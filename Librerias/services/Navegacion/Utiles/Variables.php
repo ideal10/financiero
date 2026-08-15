@@ -307,7 +307,7 @@
 						"nombre"=>"Conciliacion Bancaria NICSP",
 						"comando"=>"CPC",
 						"orden"=>3,
-						"estado"=>1,
+						"estado"=>0,
 						"ruta"=>"cont-conciliacionNuevo",
 					],
 					[
