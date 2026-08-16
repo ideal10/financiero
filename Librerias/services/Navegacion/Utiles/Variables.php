@@ -250,7 +250,7 @@
 				"orden"=>5,
 				"estado"=>0,
 				"opciones"=>[
-					[
+					/* [
 						"nombre"=>"Registros Repetidos",
 						"comando"=>"AD31",
 						"orden"=>1,
@@ -270,7 +270,7 @@
 						"orden"=>1,
 						"estado"=>0,
 						"ruta"=>"ayuda.html",
-					],
+					], */
 				]
 			]
 		]
