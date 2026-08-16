@@ -83,6 +83,13 @@
 						"ruta"=>"adm-bloqueoanio",
 					],
 					[
+						"nombre"=>"Vigencias Usuarios",
+						"comando"=>"AD14",
+						"orden"=>4,
+						"estado"=>1,
+						"ruta"=>"adm-bloqueos",
+					],
+					[
 						"nombre"=>"Alertas Copia Seguridad",
 						"comando"=>"",
 						"orden"=>1,
@@ -221,6 +228,20 @@
 						"orden"=>1,
 						"estado"=>1,
 						"ruta"=>"administracion/reportes/auditoria",
+					],
+					[
+						"nombre"=>"Registros Repetidos",
+						"comando"=>"SIA",
+						"orden"=>1,
+						"estado"=>0,
+						"ruta"=>"ayuda.html",
+					],
+					[
+						"nombre"=>"Consecutivo no Utilizado",
+						"comando"=>"SIB",
+						"orden"=>1,
+						"estado"=>0,
+						"ruta"=>"ayuda.html",
 					],
 				]
 			],
