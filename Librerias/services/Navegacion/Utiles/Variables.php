@@ -132,6 +132,20 @@
 				"estado"=>1,
 				"opciones"=>[
 					[
+						"nombre"=>"Comparar Comprobantes Teso-Presu",
+						"comando"=>"",
+						"orden"=>1,
+						"estado"=>1,
+						"ruta"=>"adm-comparacomprobantes-presu",
+					],
+					[
+						"nombre"=>"Compara comp teso-presu",
+						"comando"=>"",
+						"orden"=>1,
+						"estado"=>0,
+						"ruta"=>"adm-comparacomprobantes-presu",
+					],
+					[
 						"nombre"=>"Restaurar Copia Seguridad",
 						"comando"=>"",
 						"orden"=>1,
@@ -174,6 +188,13 @@
 						"ruta"=>"adm-combases",
 					],
 					[
+						"nombre"=>"Comparar Comprobantes Teso-Cont",
+						"comando"=>"",
+						"orden"=>1,
+						"estado"=>0,
+						"ruta"=>"adm-comparacomprobantes-cont",
+					],
+					[
 						"nombre"=>"Compara comp teso-Cont",
 						"comando"=>"",
 						"orden"=>1,
@@ -186,13 +207,6 @@
 						"orden"=>1,
 						"estado"=>0,
 						"ruta"=>"adm-comparavalorcomprobantes",
-					],
-					[
-						"nombre"=>"Compara comp teso-presu",
-						"comando"=>"",
-						"orden"=>1,
-						"estado"=>1,
-						"ruta"=>"adm-comparacomprobantes-presu",
 					],
 				]
 			],
@@ -207,6 +221,34 @@
 						"orden"=>1,
 						"estado"=>1,
 						"ruta"=>"administracion/reportes/auditoria",
+					],
+				]
+			],
+			[
+				"nombre"=>"Informes",
+				"orden"=>5,
+				"estado"=>0,
+				"opciones"=>[
+					[
+						"nombre"=>"Registros Repetidos",
+						"comando"=>"AD31",
+						"orden"=>1,
+						"estado"=>0,
+						"ruta"=>"ayuda.html",
+					],
+					[
+						"nombre"=>"Auditoria",
+						"comando"=>"",
+						"orden"=>1,
+						"estado"=>0,
+						"ruta"=>"administracion/reportes/auditoria",
+					],
+					[
+						"nombre"=>"Consecutivo no Utilizado",
+						"comando"=>"AD32",
+						"orden"=>1,
+						"estado"=>0,
+						"ruta"=>"ayuda.html",
 					],
 				]
 			]
