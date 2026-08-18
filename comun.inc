@@ -52,7 +52,7 @@
 	}
 	function conectar_v7(){
 		$datin = datosiniciales();
-		$conexion = mysqli_connect($datin[1], $datin[2], $datin[3], $datin[0]);
+		$conexion = mysqli_connect("p:localhost", $datin[2], $datin[3], $datin[0]);
 		if (!$conexion) {
 			die("no se puede conectar: " . mysqli_connect_error());
 		}

@@ -11,6 +11,7 @@
             if(!empty($_SESSION)){
                 $con = new Mysql();
                 $arr_cab = json_decode($_POST["data_cab"], true);
+                define("ESTADO", $arr_cab['estado']);
                 $arr_det = json_decode($_POST["data_det"], true);
 
                 $sql_rp = "SELECT detalle, tercero FROM ccpetrp WHERE vigencia = '$arr_cab[vig_rp]' AND consvigencia = $arr_cab[rp]";
