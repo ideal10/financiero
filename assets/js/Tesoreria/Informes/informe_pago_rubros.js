@@ -50,30 +50,6 @@ const app = {
             }
         },
 
-        getSearch:async function (intPagina=1,tipoBusqueda="buscar",inputBusqueda = ""){
-
-            let strBuscar = inputBusqueda != "" ? inputBusqueda : this.strBuscar;
-            this.intPagina = intPagina;
-            const formData = new FormData();
-            formData.append("paginas",this.selectPorPagina);
-            formData.append("pagina",this.intPagina);
-            formData.append("fecha_inicial",this.strFechaInicial);
-            formData.append("fecha_final",this.strFechaFinal);
-            formData.append("tipo",tipoBusqueda);
-            formData.append("buscar",strBuscar);
-
-            this.isLoading = true;
-            const response = await fetch(base_url+"/Tesoreria/Informes/InformePagoRubros/getBuscar",{method:"POST",body:formData});
-            const objData = await response.json();
-            this.isLoading = false;
-            this.arrData = objData.data;
-            this.intInicioPagina  = objData.start_page;
-            this.intTotalBotones = objData.limit_page;
-            this.intTotalPaginas = objData.total_pages;
-
-            this.getBotones();
-        },
-
         getBotones:function(){
             this.arrBotones = [];
             for (let i = this.intInicioPagina; i < this.intTotalBotones; i++) {
@@ -85,9 +61,7 @@ const app = {
             const formData = new FormData();
             formData.append("fecha_inicial",this.strFechaInicial);
             formData.append("fecha_final",this.strFechaFinal);
-            formData.append("egreso",this.strEgreso);
-            formData.append("tercero",this.objTercero.cedulanit);
-            formData.append("fuente",this.objFuente.codigo);
+            formData.append("buscar",this.strBuscar);
 
             this.isLoading = true;
             const response = await fetch(base_url+"/Tesoreria/Informes/InformePagoRubros/generar",{method:"POST",body:formData});
@@ -97,12 +71,6 @@ const app = {
         },
 
         exportData:function(tipo){
-            if(this.arrDetalle.length == ""){
-                Swal.fire("Atención!","Debe generar el informe antes de exportar.","warning");
-                return false;
-            }
-
-
             const form = document.createElement("form");
             form.method ="post";
             form.target="_blank";
