@@ -9,4 +9,5 @@
     /* Tesoreria */
     
     $router->setRoute("informes/tesoreria/egresos/","Tesoreria/Informes/InformeEgresos/informe");
+    $router->setRoute("informes/tesoreria/pagos-por-rubro/","Tesoreria/Informes/InformePagoRubros/informe");
 ?>
