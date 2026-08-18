@@ -605,7 +605,7 @@ date_default_timezone_set("America/Bogota");
                     </table>
                     <?php
                     if (!$_POST['oculto']) {
-                        echo "<script>document.form2.fecha.focus();</script>";
+                        //echo "<script>document.form2.fecha.focus();</script>";
                     }
                     //**** busca cuenta
                     if ($_POST['bc'] != '') {
