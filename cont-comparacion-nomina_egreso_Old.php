@@ -456,16 +456,8 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 						$idStyle = "id = '$vtipocomps[$x]_$idvalida'";
 						
 
-						if ($vtipocomps[$x] == 4) {
+						if ($vtipocomps[$x] == 4) { 
 
-							$sqltn = "SELECT id_solicitud, id_aprob, id_nom FROM humnomina_aprobado WHERE id_aprob = {$ncomps[$x]} AND estado = 'S'";
-							$restn = mysqli_query($linkbd, $sqltn);
-							$rowtn = mysqli_fetch_row($restn);
-							if ($rowtn[0] == 0) {
-								$idvalida = $rowtn[2];
-							} else {
-								$idvalida = $rowtn[1];
-							}
 							$idvalida = $ncomps[$x];
 							$vnominas = '';
 							$valorvk = 0;
@@ -507,6 +499,10 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 									<td $estilo_td>" . number_format($diferencia, 2) . "</td>
 								</tr>";
 						} else {
+							if($vtipocomps[$x] != 17){
+								$estilo_td = "class='saludo3' style='background-color: #e9a0ef;'";
+							}
+							
 							echo "
 								<tr $estilo $idStyle>
 									<td $estilo_td>{$fechas[$x]}</td>
