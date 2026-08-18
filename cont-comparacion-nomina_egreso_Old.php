@@ -176,7 +176,7 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 		?>
 		<table class="inicio ancho">
 			<tr>
-				<td class="titulos" colspan="8">Comparación Liquidación de nomina - egresos</td>
+				<td class="titulos" colspan="8">Comparación Liquidación de nomina - egresos hasta 2025</td>
 				<td class="cerrar" style="width:7%" onClick="location.href='cont-principal.php'">Cerrar</td>
 			</tr>
 			<tr>
