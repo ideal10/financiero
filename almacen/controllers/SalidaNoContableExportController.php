@@ -11,6 +11,7 @@
             if(!empty($_SESSION)){
                 $con = new Mysql();
                 $arr_cab = json_decode($_POST["data_cab"], true);
+                define("ESTADO", $arr_cab['estado']);
                 $arr_det = json_decode($_POST["data_det"], true);
 
                 $pdf = new MYPDF('P','mm','Letter', true, 'iso-8859-1', false);
