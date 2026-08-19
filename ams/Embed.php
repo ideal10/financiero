@@ -144,6 +144,9 @@ EOF;
                         case 'open':
                             window.open(e.data.url, e.data.target ?? '_blank').focus();
                             break;
+                        case 'goToModuleIndex':
+                            window.location.href = '{$modulo}-principal';
+                            break;
                         default:
                             break;
                     }
