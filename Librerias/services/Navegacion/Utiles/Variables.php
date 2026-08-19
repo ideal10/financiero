@@ -1642,6 +1642,13 @@
 						"orden"=>4,
 						"estado"=>1,
 						"ruta"=>"tesoreria/informes/retenciones/menu",
+					],
+					[
+						"nombre"=>"Reporte de legalizaciones",
+						"comando"=>"TGE",
+						"orden"=>4,
+						"estado"=>1,
+						"ruta"=>"tesoreria/informes/reporte-legalizaciones/reporte",
 					]
 				]
 			],
