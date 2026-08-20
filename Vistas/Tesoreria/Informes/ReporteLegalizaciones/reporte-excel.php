@@ -9,7 +9,7 @@
     $listadoGeneral = json_decode($data['listado_general'], true);
 
     $objPHPExcel = new PHPExcel();
-    $objPHPExcel->getActiveSheet()->getStyle('A:G')->applyFromArray(
+    $objPHPExcel->getActiveSheet()->getStyle('A:H')->applyFromArray(
         array(
             'alignment' => array(
                 'horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_LEFT,
@@ -26,18 +26,19 @@
         ->setKeywords("usuarios phpexcel")
         ->setCategory("reportes");
     $objPHPExcel->setActiveSheetIndex(0)
-        ->mergeCells('A1:G1')
-        ->mergeCells('A2:G2')
+        ->mergeCells('A1:H1')
+        ->mergeCells('A2:H2')
         ->setCellValue('A1', $strModulo)
         ->setCellValue('A2', $strTitulo);
     $objPHPExcel->setActiveSheetIndex(0)
         ->setCellValue('A3', 'Obligación')
         ->setCellValue('B3', 'Fecha obligación')
-        ->setCellValue('C3', 'Concepto obligación')
-        ->setCellValue('D3', 'Valor obligación')
-        ->setCellValue('E3', 'Legalizacion')
-        ->setCellValue('F3', 'Fecha legalizacion')
-        ->setCellValue('G3', 'Valor legalizacion');
+        ->setCellValue('C3', 'Tercero')
+        ->setCellValue('D3', 'Concepto obligación')
+        ->setCellValue('E3', 'Valor obligación')
+        ->setCellValue('F3', 'Legalizacion')
+        ->setCellValue('G3', 'Fecha legalizacion')
+        ->setCellValue('H3', 'Valor legalizacion');
     $objPHPExcel-> getActiveSheet ()
         -> getStyle ("A1")
         -> getFill ()
@@ -57,7 +58,7 @@
         -> getAlignment ()
         -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) );
     $objPHPExcel-> getActiveSheet ()
-        -> getStyle ("A3:G3")
+        -> getStyle ("A3:H3")
         -> getFill ()
         -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
         -> getStartColor ()
@@ -71,34 +72,36 @@
         ),
     );
 
-    $objPHPExcel->getActiveSheet()->getStyle('A1:G1')->applyFromArray($borders);
-    $objPHPExcel->getActiveSheet()->getStyle('A2:G2')->applyFromArray($borders);
-    $objPHPExcel->getActiveSheet()->getStyle('A3:G3')->applyFromArray($borders);
+    $objPHPExcel->getActiveSheet()->getStyle('A1:H1')->applyFromArray($borders);
+    $objPHPExcel->getActiveSheet()->getStyle('A2:H2')->applyFromArray($borders);
+    $objPHPExcel->getActiveSheet()->getStyle('A3:H3')->applyFromArray($borders);
 
-    $objPHPExcel->getActiveSheet()->getStyle("A3:G3")->getFont()->setBold(true);
+    $objPHPExcel->getActiveSheet()->getStyle("A3:H3")->getFont()->setBold(true);
 
     $row = 4;
     foreach ($listadoGeneral as $item) {
         $objPHPExcel->setActiveSheetIndex(0)
         ->setCellValue ("A$row", $item['obligacion_id'])
         ->setCellValue ("B$row", $item['fecha_obligacion'])
-        ->setCellValue ("C$row", $item['concepto'])
-        ->setCellValue ("D$row", $item['valor_obligacion'])
-        ->setCellValue ("E$row", $item['legalizacion_id'])
-        ->setCellValue ("F$row", $item['fecha_legalizacion'])
-        ->setCellValue ("G$row", $item['valor_legalizacion'])
+        ->setCellValue ("C$row", "$item[documento_tercero] - $item[nombre_tercero]")
+        ->setCellValue ("D$row", $item['concepto'])
+        ->setCellValue ("E$row", $item['valor_obligacion'])
+        ->setCellValue ("F$row", $item['legalizacion_id'])
+        ->setCellValue ("G$row", $item['fecha_legalizacion'])
+        ->setCellValue ("H$row", $item['valor_legalizacion'])
         ;
-        $objPHPExcel->getActiveSheet()->getStyle("A$row:G$row")->applyFromArray($borders);
+        $objPHPExcel->getActiveSheet()->getStyle("A$row:H$row")->applyFromArray($borders);
         $row++;
     }
 
     $objPHPExcel->getActiveSheet()->getColumnDimension('A')->setAutoSize(true);
     $objPHPExcel->getActiveSheet()->getColumnDimension('B')->setAutoSize(true);
-    $objPHPExcel->getActiveSheet()->getColumnDimension('C')->setWidth(50);
-    $objPHPExcel->getActiveSheet()->getColumnDimension('D')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('C')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('D')->setWidth(50);
     $objPHPExcel->getActiveSheet()->getColumnDimension('E')->setAutoSize(true);
     $objPHPExcel->getActiveSheet()->getColumnDimension('F')->setAutoSize(true);
     $objPHPExcel->getActiveSheet()->getColumnDimension('G')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('H')->setAutoSize(true);
 
     //----Guardar documento----
     header('Content-Type: application/vnd.ms-excel');

@@ -61,8 +61,10 @@ class ReporteLegalizaciones extends Controllers
         if (checkPermiso("r", "tesoreria/informes/reporte-legalizaciones/reporte")) {
             $fechaIni = $this->request['fecha_inicial'];
             $fechaFin = $this->request['fecha_final'];
+            $searchTercero = $this->request['search_tercero'];
+            $estadoLegalizacion = $this->request['estado_legalizacion'];
 
-            $requestData = $this->model->getDataLegalizaciones($fechaIni, $fechaFin);
+            $requestData = $this->model->getDataLegalizaciones($fechaIni, $fechaFin, $searchTercero, $estadoLegalizacion);
             echo json_encode($requestData, JSON_UNESCAPED_UNICODE);
         }
         die();

@@ -23,6 +23,8 @@ const app = ({
             dataReporte: [],
             fechaInicial: '',
             fechaFinal: '',
+            searchTercero: '',
+            estadoLegalizacion: ''
         };
     },
     mounted() {
@@ -55,7 +57,9 @@ const app = ({
                 this.isLoading = true;
                 const response = await axios.post(base_url + "/Tesoreria/Informes/ReporteLegalizaciones/generaReporte", {
                     fecha_inicial: this.fechaInicial,
-                    fecha_final: this.fechaFinal
+                    fecha_final: this.fechaFinal,
+                    search_tercero: this.searchTercero,
+                    estado_legalizacion: this.estadoLegalizacion
                 });
                 const objData = await response.data;
                 this.dataReporte = objData;
