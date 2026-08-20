@@ -28,26 +28,39 @@
                         "N"
                     ]);
                 }else{
-                    $sql = "INSERT INTO ccpproyectospresupuesto (
-                        idunidadej,
-                        codigo,
-                        vigencia,
-                        nombre,
-                        descripcion,
-                        aprobado,
-                        estado
-                    ) VALUES ( ?, ?, ?, ?, ?, ?, ? )
-                    ";
-
-                    $id = $this->insert($sql,[
+                    $sql = "SELECT id FROM ccpproyectospresupuesto 
+                    WHERE idunidadej = ? AND codigo =? AND vigencia =? AND estado =?";
+                    $request = $this->select($sql,[
                         $rubro['dependencia'],
                         $rubro['codigo'],
                         $vigencia,
-                        $rubro['nombre'],
-                        $rubro['nombre'],
-                        "N",
                         "S"
                     ]);
+
+                    if(empty($request)){
+                        $sql = "INSERT INTO ccpproyectospresupuesto (
+                            idunidadej,
+                            codigo,
+                            vigencia,
+                            nombre,
+                            descripcion,
+                            aprobado,
+                            estado
+                        ) VALUES ( ?, ?, ?, ?, ?, ?, ? )
+                        ";
+    
+                        $id = $this->insert($sql,[
+                            $rubro['dependencia'],
+                            $rubro['codigo'],
+                            $vigencia,
+                            $rubro['nombre'],
+                            $rubro['nombre'],
+                            "N",
+                            "S"
+                        ]);
+                    }else{
+                        $id = $request["id"];
+                    }
 
                     $sql = "INSERT INTO ccpproyectospresupuesto_presupuesto (
                         codproyecto,
