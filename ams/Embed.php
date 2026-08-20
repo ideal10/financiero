@@ -39,7 +39,7 @@ class Embed
             return $iframe;
         }
 
-        print($iframe);
+        echo $iframe;
 
         return null;
     }
