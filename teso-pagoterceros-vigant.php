@@ -754,7 +754,7 @@
 										$cuentasContables = concepto_cuentasn2($row2[0], 'C', 4, $_POST['cc'], "$fechaf");
 
 										foreach ($cuentasContables as $cuentaCont) {
-											if (substr($cuentaCont[0], 0, 1) == 2 || substr($cuentaCont[0], 0, 1) == 4 || substr($cuentaCont[0], 0, 1) == 3 || substr($cuentaCont[0], 0, 1) == 1) {
+											if (substr($cuentaCont[0], 0, 1) == 2 || substr($cuentaCont[0], 0, 1) == 4 || substr($cuentaCont[0], 0, 1) == 3 || substr($cuentaCont[0], 0, 1) == 1 || substr($cuentaCont[0], 0, 1) == 5) {
 												$vpor = $row2[1];
 												$vcont = $cuentaCont[0];
 											}

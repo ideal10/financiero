@@ -7,7 +7,7 @@
 	$strDestino = $_POST["destino"];
 	$strModulo = $data['modulo'];
 	$strTitulo = $data['titulo_pagina'];
-	$strDestino = $_POST["destino"];
+	$strDestino = $_POST["nombre_destino"];
 	$arrDet = $arrData['data'];
 	$strFileName = $data['nombre_archivo'];
 	$colores = getColores();
