@@ -163,8 +163,9 @@ const app = {
             addField("documento",documento);
             addField("fecha_inicial",this.txtFechaInicial);
             addField("fecha_final",this.txtFechaFinal);
-            addField("destino",this.arrDestinos[this.selectDestino]);
-            addField("data",JSON.stringify(this.arrInfo));
+            addField("nombre_destino",this.arrDestinos[this.selectDestino]);
+            addField("destino",this.selectDestino);
+            addField("data",JSON.stringify(this.arrRetenciones));
             
             document.body.appendChild(form);
             form.submit();

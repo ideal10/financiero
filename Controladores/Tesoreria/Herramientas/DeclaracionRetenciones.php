@@ -74,11 +74,15 @@
                 $tipo = $_POST["tipo"];
                 $documento = $_POST["documento"];
 
+                $arrInfo = $this->getInfo($tipo);
+
                 $data['titulo_pagina'] = $documento == "documento" 
                 ? "DECLARACIÓN DE RETENCIONES POR DOCUMENTO" : "DECLARACIÓN DE RETENCIONES POR BANCO";
                 $data['nombre_archivo'] ="{$data['titulo_pagina']}"."_".rand()*1000;
                 $data['modulo'] = "TESORERIA";
-                $data['data'] = json_decode($_POST["data"],true);
+                $data['data'] = $arrInfo["data"];
+                $data["banco"] = $arrInfo["banco"];
+                $data["banco_det"] = $arrInfo["banco_det"];
 
                 if(!empty($data['data'])){
                     if($tipo == "excel"){
