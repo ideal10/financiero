@@ -56,6 +56,12 @@ class Embed
         require __DIR__.'/../funciones.inc';
 
         session_start();
+
+        if (empty($_SESSION)) {
+            header('Location: /index.php');
+            exit;
+        }
+
         date_default_timezone_set('America/Bogota');
 
         $date = date('d_m_Y_h_i_s');
