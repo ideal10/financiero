@@ -1662,7 +1662,12 @@
 			[
 				"nombre"=>"Ingresos",
 				"estado"=>0,
+			],
+			[
+				"nombre"=>"Idustria y comercio",
+				"estado"=>0,
 			]
+			
 		],
 	];
 
