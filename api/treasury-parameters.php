@@ -13,6 +13,7 @@ $parameters = [
     'treasurer_name' => null,
     'clearance_certificate_signer_name' => null,
     'clearance_certificate_signer_title' => null,
+    'ica_minimum_wage_floor' => null,
 ];
 
 try {
@@ -20,7 +21,7 @@ try {
     $linkbd->set_charset('utf8');
 
     $configBasica = $linkbd->query("SELECT art_predial, art_notificacion FROM configbasica WHERE estado = 'S' LIMIT 1")->fetch_assoc();
-    $tesoParametros = $linkbd->query("SELECT nombreteso FROM tesoparametros WHERE estado = 'S' LIMIT 1")->fetch_assoc();
+    $tesoParametros = $linkbd->query("SELECT nombreteso, tmindustria FROM tesoparametros WHERE estado = 'S' LIMIT 1")->fetch_assoc();
     $firmaPazYSalvo = $linkbd->query("SELECT funcionario, titulo FROM firmaspdf_det WHERE idfirmas = 8 AND estado = 'S' ORDER BY orden LIMIT 1")->fetch_assoc();
 
     $linkbd->close();
@@ -30,6 +31,7 @@ try {
     $parameters['treasurer_name'] = $tesoParametros['nombreteso'] ?? null;
     $parameters['clearance_certificate_signer_name'] = $firmaPazYSalvo['funcionario'] ?? null;
     $parameters['clearance_certificate_signer_title'] = $firmaPazYSalvo['titulo'] ?? null;
+    $parameters['ica_minimum_wage_floor'] = isset($tesoParametros['tmindustria']) ? (float) $tesoParametros['tmindustria'] : null;
 } catch (\Throwable $e) {
     // financiero database unavailable: report nulls, matching AMS's own graceful-degradation contract.
 }
