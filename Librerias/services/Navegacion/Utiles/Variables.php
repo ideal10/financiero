@@ -1646,9 +1646,16 @@
 					[
 						"nombre"=>"Reporte de legalizaciones",
 						"comando"=>"TGE",
-						"orden"=>4,
+						"orden"=>5,
 						"estado"=>1,
 						"ruta"=>"tesoreria/informes/reporte-legalizaciones/reporte",
+					],
+					[
+						"nombre"=>"Reporte Actividad ICA",
+						"comando"=>"",
+						"orden"=>6,
+						"estado"=>1,
+						"ruta"=>"tesoreria/informes/informe-ica-actividad/reporte",
 					]
 				]
 			],
