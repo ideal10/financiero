@@ -11,6 +11,7 @@ services:
         environment:
             WWWUSER: '${WWWUSER:-1000}'
             XDEBUG_MODE: '${XDEBUG_MODE:-off}'
+            XDEBUG_CLIENT_PORT: '${XDEBUG_CLIENT_PORT:9003}'
             # DB/credentials for the legacy per-tenant connection: zxy.inc.php
             # is generated at boot from these vars by
             # docker/deploy/entrypoints/app.sh.
