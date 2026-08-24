@@ -107,11 +107,11 @@
 
     $pdf->SetFillColor($colores['blue_light']['rgb']['r'],$colores['blue_light']['rgb']['g'],$colores['blue_light']['rgb']['b']);
     $pdf->SetFont('Helvetica','b',$fontSize);
-    $pdf->MultiCell(53,4,"Fecha","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+    $pdf->MultiCell(30,4,"Fecha","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->SetFillColor($colores['white']['rgb']['r'],$colores['white']['rgb']['g'],$colores['white']['rgb']['b']);
     $pdf->SetTextColor($colores['black']['rgb']['r'],$colores['black']['rgb']['g'],$colores['black']['rgb']['b']);
     $pdf->SetFont('Helvetica','',$fontSize);
-    $pdf->MultiCell(224,4,"Desde ".$strFechaInicial." Hasta ".$strFechaFinal,"RBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+    $pdf->MultiCell(247,4,"Desde ".$strFechaInicial." Hasta ".$strFechaFinal,"RBT",'L',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->ln();
 
     $pdf->ln();
@@ -125,7 +125,27 @@
         $pdf->SetFont('helvetica','B',$fontSize);
         $pdf->SetTextColor($colores['black']['rgb']['r'],$colores['black']['rgb']['g'],$colores['black']['rgb']['b']);
 
-        $pdf->MultiCell(277,$intAltoHead,$cab["cuenta"]."-".$cab["nombre"],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(30,$intAltoHead,"Rubro","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(247,$intAltoHead,$cab["codigo"],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->ln();
+
+        $pdf->SetFillColor($colores['blue_light']['rgb']['r'],$colores['blue_light']['rgb']['g'],$colores['blue_light']['rgb']['b']);
+        $pdf->SetFont('helvetica','B',$fontSize);
+        $pdf->SetTextColor($colores['black']['rgb']['r'],$colores['black']['rgb']['g'],$colores['black']['rgb']['b']);
+
+        $altoCabecera = $pdf->getNumLines($cab["nombre"],247)*$intAltoHead;
+        $pdf->MultiCell(30,$altoCabecera,"Descripcion","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(247,$altoCabecera,$cab["nombre"],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->ln();
+
+        $pdf->MultiCell(30,$intAltoHead,"Tipo","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(55,$intAltoHead,"Banco","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(52,$intAltoHead,"Cuenta contable","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(50,$intAltoHead,"Tercero","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(20,$intAltoHead,"Orden","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(20,$intAltoHead,"Egreso","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(20,$intAltoHead,"Fecha","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(30,$intAltoHead,"Valor","LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
 
         $pdf->SetFillColor($colores['white']['rgb']['r'],$colores['white']['rgb']['g'],$colores['white']['rgb']['b']);
@@ -138,17 +158,26 @@
                 $pdf->AddPage();
             }
 
-            $heightDet = $pdf->getNumLines($det['nombre_rubro'],145)*$intAltoHead;
+            $banco = $pdf->getNumLines($det['banco_cuenta']."-".$det['banco_nombre'],55);
+            $cuenta = $pdf->getNumLines($det['cuenta_contable']."-".$det['cuenta_contable_nombre'],52);
+            $tercero = $pdf->getNumLines($det['tercero_documento']."-".$det['tercero_nombre'],50);
 
-            $pdf->MultiCell(70,$heightDet,$det['rubro'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(165,$heightDet,$det['nombre_rubro'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(42,$heightDet,formatNum($det['valor']),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+            $heightDet = max($banco,$cuenta,$tercero)*$intAltoHead;
+
+            $pdf->MultiCell(30,$heightDet,$det['tipo'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(55,$heightDet,$det['banco_cuenta']."-".$det['banco_nombre'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(52,$heightDet,$det['cuenta_contable']."-".$det['cuenta_contable_nombre'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(50,$heightDet,$det['tercero_documento']."-".$det['tercero_nombre'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(20,$heightDet,$det['id_orden'],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(20,$heightDet,$det['id_egreso'],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(20,$heightDet,$det['fecha'],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(30,$heightDet,formatNum($det['valor']),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->ln();
         }
 
         $pdf->SetFont('helvetica','B',$fontSize);
-        $pdf->MultiCell(235,$intAltoHead,"Total","LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(42,$intAltoHead,formatNum($cab['total']),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(247,$intAltoHead,"Total","LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(30,$intAltoHead,formatNum($cab['total']),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
 
     }
