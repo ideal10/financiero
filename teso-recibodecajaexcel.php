@@ -2,7 +2,9 @@
 require_once 'PHPExcel/Classes/PHPExcel.php';
 require "comun.inc";
 require "funciones.inc";
-session_start(); 
+session_start();
+$linkbd = conectar_v7();
+$linkbd->set_charset("utf8");
 $objPHPExcel = new PHPExcel();
 
 //----Propiedades----
@@ -17,8 +19,8 @@ $objPHPExcel->getProperties()
 
 //----Cuerpo de Documento----
 $objPHPExcel->setActiveSheetIndex(0)
-	->mergeCells('A1:I1')
-	->mergeCells('A2:I2')
+	->mergeCells('A1:J1')
+	->mergeCells('A2:J2')
 	->setCellValue('A1', 'TESORERÍA - RECAUDO')
 	->setCellValue('A2', 'RECIBO DE CAJA');
 	$objPHPExcel-> getActiveSheet ()
@@ -40,7 +42,7 @@ $objPHPExcel->setActiveSheetIndex(0)
 	-> getAlignment ()
 	-> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) );
 	$objPHPExcel-> getActiveSheet ()
-	-> getStyle ('A3:I3')
+	-> getStyle ('A3:J3')
 	-> getAlignment ()
 	-> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,) ); 
 	$objPHPExcel-> getActiveSheet ()
@@ -50,7 +52,7 @@ $objPHPExcel->setActiveSheetIndex(0)
 	-> getStartColor ()
 	-> setRGB ('A6E5F3');
 	$objPHPExcel-> getActiveSheet ()
-	-> getStyle ("A3:I3")
+	-> getStyle ("A3:J3")
 	-> getFill ()
 	-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
 	-> getStartColor ()
@@ -63,9 +65,9 @@ $objPHPExcel->setActiveSheetIndex(0)
 			)
 		),
 	);
-	$objPHPExcel->getActiveSheet()->getStyle('A1:I1')->applyFromArray($borders);
-	$objPHPExcel->getActiveSheet()->getStyle('A2:I2')->applyFromArray($borders);
-	$objPHPExcel->getActiveSheet()->getStyle('A3:I3')->applyFromArray($borders);
+	$objPHPExcel->getActiveSheet()->getStyle('A1:J1')->applyFromArray($borders);
+	$objPHPExcel->getActiveSheet()->getStyle('A2:J2')->applyFromArray($borders);
+	$objPHPExcel->getActiveSheet()->getStyle('A3:J3')->applyFromArray($borders);
 	$objWorksheet = $objPHPExcel->getActiveSheet();
 
     $objPHPExcel->setActiveSheetIndex(0)
@@ -74,15 +76,20 @@ $objPHPExcel->setActiveSheetIndex(0)
     ->setCellValue('C3', 'Fecha')
     ->setCellValue('D3', 'Doc Contribuyente')
     ->setCellValue('E3', 'Contribuyente')
-    ->setCellValue('F3', 'Valor')
-    ->setCellValue('G3', 'No Liquid')
-    ->setCellValue('H3', 'Tipo')
-    ->setCellValue('I3', 'Estado');
+    ->setCellValue('F3', 'Dirección')
+    ->setCellValue('G3', 'Valor')
+    ->setCellValue('H3', 'No Liquid')
+    ->setCellValue('I3', 'Tipo')
+    ->setCellValue('J3', 'Estado');
 
     $i=4;
 
     for($x = 0; $x < count($_POST['nreciboE']); $x++ )
     {
+        $sqlr = "SELECT direccion FROM terceros WHERE cedulanit = '{$_POST['numContribuyenteE'][$x]}'";
+		$resp = mysqli_query($linkbd, $sqlr);
+		$row = mysqli_fetch_row($resp);
+        $varDireccion = $row[0];
         $valorEditado = trim($_POST['valorE'][$x]);
         $valorEditado = str_replace(',', '', $valorEditado);
         $valorEditado = str_replace('.', ',', $valorEditado);
@@ -92,13 +99,14 @@ $objPHPExcel->setActiveSheetIndex(0)
         ->setCellValueExplicit ("C$i", $_POST['fechaE'][$x], PHPExcel_Cell_DataType :: TYPE_STRING)
         ->setCellValueExplicit ("D$i", $_POST['numContribuyenteE'][$x], PHPExcel_Cell_DataType :: TYPE_STRING)
         ->setCellValueExplicit ("E$i", $_POST['nomContribuyenteE'][$x], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("F$i", $valorEditado,  PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("G$i", $_POST['nliquiE'][$x], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
-        ->setCellValueExplicit ("H$i", $_POST['tipoE'][$x], PHPExcel_Cell_DataType :: TYPE_STRING)
-        ->setCellValueExplicit ("I$i", $_POST['estadoE'][$x], PHPExcel_Cell_DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("F$i", $varDireccion, PHPExcel_Cell_DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("G$i", $valorEditado,  PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("H$i", $_POST['nliquiE'][$x], PHPExcel_Cell_DataType :: TYPE_NUMERIC)
+        ->setCellValueExplicit ("I$i", $_POST['tipoE'][$x], PHPExcel_Cell_DataType :: TYPE_STRING)
+        ->setCellValueExplicit ("J$i", $_POST['estadoE'][$x], PHPExcel_Cell_DataType :: TYPE_STRING)
         ;
         $objPHPExcel->getActiveSheet()->getStyle("F$i")->getNumberFormat()->setFormatCode('#,##0.00');
-        $objPHPExcel->getActiveSheet()->getStyle("A$i:I$i")->applyFromArray($borders);
+        $objPHPExcel->getActiveSheet()->getStyle("A$i:J$i")->applyFromArray($borders);
         $i++;
         
     }
@@ -112,7 +120,8 @@ $objPHPExcel->setActiveSheetIndex(0)
     $objPHPExcel->getActiveSheet()->getColumnDimension('F')->setAutoSize(true);
     $objPHPExcel->getActiveSheet()->getColumnDimension('G')->setAutoSize(true);  
     $objPHPExcel->getActiveSheet()->getColumnDimension('H')->setAutoSize(true);  
-    $objPHPExcel->getActiveSheet()->getColumnDimension('I')->setAutoSize(true);   
+    $objPHPExcel->getActiveSheet()->getColumnDimension('I')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('J')->setAutoSize(true);
     $objPHPExcel->getActiveSheet()->setTitle('Recibo de caja');
     $objPHPExcel->setActiveSheetIndex(0);
 

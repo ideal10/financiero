@@ -70,13 +70,59 @@ date_default_timezone_set("America/Bogota");
         <article>
             <div class="bg-white">
                 <h2 class="titulos m-0">Buscar solicitudes de CDP</h2>
+                
+                <div class="d-flex">
+                    <div class="form-control W-25">
+                        <label class="form-label">Fecha inicial:</label>
+                        <input type="date" class="text-center" v-model="searchFechaIni">
+                    </div>
 
-                <div class="form-control">
-                    <label class="form-label">Buscar:</label>
-                    <input type="search" v-model="txtSearch" @keyup="searchData('inputSearch')" placeholder="buscar por código de solicitud, nombre de area o objeto">
+                    <div class="form-control W-25">
+                        <label class="form-label">Fecha final:</label>
+                        <input type="date" class="text-center" v-model="searchFechaFin">
+                    </div>
+
+                    <div class="form-control">
+                        <label class="form-label">Objeto:</label>
+                        <input type="search" v-model="searchObjeto" @keyup.enter="getSearch()" placeholder="buscar por objeto">
+                    </div>
+
+                    <div class="form-control W-35">
+                        <label class="form-label">Consecutivo:</label>
+                        <input type="search" class="text-center" v-model="searchConsecutivo" @keyup.enter="getSearch()">
+                    </div>
+
+                    <div class="form-control W-25">
+                        <label class="form-label">Estado:</label>
+                        <select v-model="searchEstado">
+                            <option value="">Seleccione</option>
+                            <option value="S">Pendiente</option>
+                            <option value="A">Aprobado</option>
+                            <option value="N">Anulado</option>
+                        </select>
+                    </div>
+    
+                    <div class="form-control w-25">
+                        <label class="form-label" for="">Por página:</label>
+                        <select class="text-center" v-model="selectPorPagina">
+                            <option value="25">25</option>
+                            <option value="50">50</option>
+                            <option value="100">100</option>
+                            <option value="250">250</option>
+                            <option value="500">500</option>
+                            <option value="1000">1000</option>
+                            <option value="">Todo</option>
+                        </select>
+                    </div>
+    
+                    <div class="form-control text-center w-15">
+                        <label class="form-label" for=""><span class="text-danger fw-bolder">*</span></label>
+                        <button type="button" class="btn btn-primary" @click="getSearch()">Buscar</button>
+                    </div>  
                 </div>
 
-                <div class="table-responsive">
+
+                <div class="table-responsive" style="height:55vh">
                     <table class="table table-hover fw-normal">
                         <thead>
                             <tr class="text-center">
@@ -87,7 +133,8 @@ date_default_timezone_set("America/Bogota");
                                 <th>Area solicitante</th>
                                 <th>Objeto</th>
                                 <th>Estado</th>
-                                <th>Opciones</th>
+                                <th>Anular</th>
+                                <th>CDP</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -100,17 +147,34 @@ date_default_timezone_set("America/Bogota");
                                 <td class=text-left>{{data.objeto}}</td>
                                 <td class="text-center">
                                     <span :class="[data.estado == 'S' ? 'badge-warning' : ((data.estado == 'N') ? 'badge-danger' : 'badge-success')]" class="badge">
-                                        {{ (data.estado == 'S') ? "Activo" : ((data.estado == 'N') ? "Anulado" : "Aprobado") }}
+                                        {{ (data.estado == 'S') ? "Pendiente" : ((data.estado == 'N') ? "Anulado" : "Aprobado") }}
                                     </span>
                                 </td>
-                                <td v-show="data.estado == 'S'">
-                                    <button type="button" class="btn btn-danger btn-sm m-0" @click="anulaSolicitud(data.id, index)">Anular</button>
+                                <td>
+                                    <div class="d-flex justify-center gap-2" v-if="data.estado == 'S'">
+                                        <button type="button" class="btn btn-danger btn-sm m-0" @click="anulaSolicitud(data.id, index)">Anular</button>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="d-flex justify-center gap-2" v-if="data.estado == 'A'">
+                                        <button type="button" class="btn btn-primary btn-sm m-0" @click="verCdp(data.consecutivo)">Ver CDP</button>
+                                    </div>
                                 </td>
                             </tr>
                         </tbody>
                     </table>
                 </div>
 
+                <div v-if="dataSearch.length > 0" class="list-pagination-container">
+                    <p>Página {{ intPagina }} de {{ intTotalPaginas }}</p>
+                    <ul class="list-pagination">
+                        <li v-show="intPagina > 1" @click="getSearch(intPagina = 1)"><< </li>
+                        <li v-show="intPagina > 1" @click="getSearch(--intPagina)"><</li>
+                        <li v-for="(pagina,index) in arrBotones" :class="intPagina == pagina ? 'active' : ''" @click="getSearch(intPagina)" :key="index">{{pagina}}</li>
+                        <li v-show="intPagina < intTotalPaginas" @click="getSearch(++intPagina)">></li>
+                        <li v-show="intPagina < intTotalPaginas" @click="getSearch(intPagina = intTotalPaginas)" >>></li>
+                    </ul>
+                </div>
             </div>
         </article>
     </section>

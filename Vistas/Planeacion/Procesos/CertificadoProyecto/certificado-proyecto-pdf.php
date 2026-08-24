@@ -302,6 +302,65 @@
         $pdf->MultiCell(80,4,$strValorCertificado,"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
 
+        if($arrSolicitud["total_vigencia_futura"] > 0){
+            $vigenciasFuturas = $arrSolicitud["vigencias_futuras"];
+            $pdf->ln();
+            $pdf->SetFillColor($colores['blue_light']['rgb']['r'],$colores['blue_light']['rgb']['g'],$colores['blue_light']['rgb']['b']);
+            $pdf->MultiCell(190,5,"Vigencias futuras","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->ln();
+
+            $pdf->MultiCell(30,5,"Numero de acuerdo","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->SetFont('helvetica','',9);
+            $pdf->SetFillColor($colores['white']['rgb']['r'],$colores['white']['rgb']['g'],$colores['white']['rgb']['b']);
+            $pdf->MultiCell(160,5,$arrSolicitud["numero_vigencia_futura"],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->ln();
+
+            $pdf->SetFillColor($colores['blue_light']['rgb']['r'],$colores['blue_light']['rgb']['g'],$colores['blue_light']['rgb']['b']);
+            $pdf->MultiCell(30,5,"Objeto","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->SetFont('helvetica','',9);
+            $pdf->SetFillColor($colores['white']['rgb']['r'],$colores['white']['rgb']['g'],$colores['white']['rgb']['b']);
+            $pdf->MultiCell(160,5,$arrSolicitud["objeto_vigencia_futura"],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+
+            $pdf->ln();
+
+            $pdf->SetFillColor($colores['blue_light']['rgb']['r'],$colores['blue_light']['rgb']['g'],$colores['blue_light']['rgb']['b']);
+            $pdf->MultiCell(30,5,"Total","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->SetFont('helvetica','',9);
+            $pdf->SetFillColor($colores['white']['rgb']['r'],$colores['white']['rgb']['g'],$colores['white']['rgb']['b']);
+            $pdf->MultiCell(160,5,"$".number_format($arrSolicitud["total_vigencia_futura"],2),"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+
+            $pdf->ln();
+
+            $pdf->SetFillColor($colores['blue_light']['rgb']['r'],$colores['blue_light']['rgb']['g'],$colores['blue_light']['rgb']['b']);
+            $pdf->MultiCell(38,5,"Vigencia","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(38,5,"Sector","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(38,5,"Fuente","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(38,5,"Proyecto","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(38,5,"Valor","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->ln();
+
+            $pdf->SetFillColor(255,255,255);
+
+            foreach($vigenciasFuturas as $det){
+                $sectorLines = $pdf->getNumLines($det["sector"],38);
+                $fuenteLines = $pdf->getNumLines($det["fuente"],38);
+                $proyectoLines = $pdf->getNumLines($det["proyecto"],38);
+
+                $h = max($sectorLines,$fuenteLines,$proyectoLines) * 4;
+
+                $pdf->MultiCell(38,$h,$det["vigencia"],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(38,$h,$det["sector"],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(38,$h,$det["fuente"],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(38,$h,$det["proyecto"],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->MultiCell(38,$h,"$".number_format($det["valor"],2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+                $pdf->ln();
+                $getY = $pdf->getY();
+                if ($getY > 230) {
+                    $pdf->AddPage();
+                }
+            }
+        }
+
         $arrMeses = getMeses();
         $arrFecha = explode("/", $strFecha);
         $dia = $arrFecha[0];

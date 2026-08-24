@@ -205,6 +205,9 @@
     $sql_relacion = "SELECT id_solicitud_cdp FROM ccpet_solicitud_cdp WHERE consecutivo = $codigoCdp AND vigencia = '$vigencia'";
     $row_relacion = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_relacion));
     $solicitudCdpId = $row_relacion["id_solicitud_cdp"];
+
+    $sql_det_vig = "SELECT id_vig_gasto FROM plan_solicitud_cdp WHERE id_solicitud_cdp = $solicitudCdpId";
+
     $sql_det_vig = "SELECT id_vig_gasto FROM plan_solicitud_cdp_det WHERE id_solicitud_cdp = $solicitudCdpId LIMIT 1";
     $row_det_vig = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_det_vig));
     if (!$row_det_vig) {
@@ -242,7 +245,10 @@
         }
     }
 
-    $valorTotal = $row_sum_det["valor_total"] + $valorVigenciasFuturas;
+    $vigenciasFuturas = mysqli_fetch_assoc(mysqli_query($linkbd, "SELECT * FROM plan_solicitud_cdp WHERE id = $solicitudCdpId"));
+    $vigenciasFuturas["detalle"] = mysqli_fetch_all(mysqli_query($linkbd, "SELECT * FROM plan_solicitud_cdp_vigencias_futuras WHERE solicitud_id = $solicitudCdpId"), MYSQLI_ASSOC);
+    
+    $valorTotal = $row_sum_det["valor_total"] + $vigenciasFuturas["total_vigencia_futura"];
     $fun = $inv = $fun_inv = $nombreGasto = $contrato = $acta = "";
     if ($tipoPresupuesto == 1) {
         $fun = "X";
@@ -707,40 +713,64 @@
         }
     }
 
-    if(!empty($row_vigencias_futuras)){
-        $pdf->SetFont('helvetica','B',7);
+
+    if($vigenciasFuturas["total_vigencia_futura"] > 0){
+        $pdf->SetFont('helvetica','B',9);
         $pdf->SetFillColor(153,221,255);
-        $pdf->MultiCell(190,5,"VIGENCIAS FUTURAS","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->ln();
-        $altura_minima = 10;
-        $altura = max($altura_texto, $altura_minima);
-
-        $pdf->MultiCell(30, $altura, "ACUERDO:", "LRBT", 'LRBT', true, 0, '', '', true, 0, false, true, 0, 'M', true);
-        $pdf->MultiCell($ancho_celda, $altura, $row_vigencias_futuras[0]["num_acuerdo"] . " - " . $row_vigencias_futuras[0]["objeto"], "LRBT", 'L', true, 0, '', '', true, 0, false, true, 0, 'M', true);
+        $pdf->MultiCell(190,5,"Vigencias futuras","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
 
-        $pdf->MultiCell(20,10,"Vigencia","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(21,10,"Sector","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(30,10,"Fuente","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(30,10,"Proyecto","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(30,10,"Valor","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->ln();
+        $pdf->MultiCell(30,5,"Numero de acuerdo","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->SetFont('helvetica','',9);
         $pdf->SetFillColor(255,255,255);
-        $pdf->SetFont('helvetica','',7);
-        $fill = true;
+        $pdf->MultiCell(160,5,$vigenciasFuturas["numero_vigencia_futura"],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->ln();
 
-        foreach ($vigenciasFuturasDet as $vigFut) {
-            $pdf->SetFont('helvetica','',7);
-            $pdf->MultiCell(20,10,$vigFut["vigencia"],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(21,10,$vigFut["sector"],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(30,10,$vigFut["fuente"],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(30,10,$vigFut["proyecto"],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(30,10,"$".number_format($vigFut["valor"], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->SetFont('helvetica','B',9);
+        $pdf->SetFillColor(153,221,255);
+        $pdf->MultiCell(30,5,"Objeto","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->SetFont('helvetica','',9);
+        $pdf->SetFillColor(255,255,255);
+        $pdf->MultiCell(160,5,$vigenciasFuturas["objeto_vigencia_futura"],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+
+        $pdf->ln();
+
+        $pdf->SetFont('helvetica','B',9);
+        $pdf->SetFillColor(153,221,255);
+        $pdf->MultiCell(30,5,"Total","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->SetFont('helvetica','',9);
+        $pdf->SetFillColor(255,255,255);
+        $pdf->MultiCell(160,5,"$".number_format($vigenciasFuturas["total"],2),"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+
+        $pdf->ln();
+
+        $pdf->SetFont('helvetica','B',9);
+        $pdf->SetFillColor(153,221,255);
+        $pdf->MultiCell(38,5,"Vigencia","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(38,5,"Sector","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(38,5,"Fuente","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(38,5,"Proyecto","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(38,5,"Valor","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->ln();
+
+        $pdf->SetFont('helvetica','',9);
+        $pdf->SetFillColor(255,255,255);
+
+        foreach($vigenciasFuturas["detalle"] as $det){
+            $sectorLines = $pdf->getNumLines($det["sector"],38);
+            $fuenteLines = $pdf->getNumLines($det["fuente"],38);
+            $proyectoLines = $pdf->getNumLines($det["proyecto"],38);
+
+            $h = max($sectorLines,$fuenteLines,$proyectoLines) * 4;
+
+            $pdf->MultiCell(38,$h,$det["vigencia"],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(38,$h,$det["sector"],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(38,$h,$det["fuente"],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(38,$h,$det["proyecto"],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(38,$h,"$".number_format($det["valor"],2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->ln();
-            $fill = !$fill;
-
             $getY = $pdf->getY();
-            if ($getY > 240) {
+            if ($getY > 190) {
                 $pdf->AddPage();
             }
         }

@@ -25,7 +25,6 @@
         public function anularComprobanteCab($id, $tipo_comp = 25){
             $sql = "UPDATE comprobante_cab SET estado = 0 WHERE numerotipo = ? AND tipo_comp = ?";
             $arrData = array($id, $tipo_comp);
-            insertAuditoria("teso_auditoria","teso_funciones_id",6,"Anular",$id);
             return $this->update($sql, $arrData);
         }
 
@@ -117,7 +116,6 @@
             return $request;
         }
         public function insertReciboCab(int $intIdComp,string $strFecha,float $floatTotal, string $strTipo,int $intConsecutivo,array $arrBanco, int $id, int $isSsf){
-            insertAuditoria("teso_auditoria","teso_funciones_id",6,"Crear",$id);
             $medio_pago = 1;
             if($isSsf == 1){
                 $this->strCuentaBanco = "";
@@ -139,6 +137,7 @@
             VALUES(?,?,?,?,?,?,?,?,?,?,?)";
             $arrValues = [$this->intIdComp,$this->strFecha,$arrFecha[0],$this->intConsecutivo,$this->strTipo,$this->strCuentaCaja,$this->strCuentaBanco,$this->floatTotal,"S","3", $medio_pago];
             $request = $this->insert($sql,$arrValues);
+            insertAuditoria("teso_auditoria","teso_funciones_id",6,"Crear",$request);
             return $request;
         }
         public function insertReciboDet(int $intConsecutivo,string $strTercero,string $strFecha, array $arrData,array $arrBanco,string $strTipo, int $isSsf){
@@ -503,10 +502,12 @@
                         LEFT JOIN ccpet_fuentes_cuipo f ON f.codigo_fuente = det.fuente
                         INNER JOIN tesoingresos i ON det.ingreso = i.codigo
                         WHERE id_recaudo = $id";
+
                     $sqlPres = "SELECT ptto.cuenta,ccpet.nombre,ptto.valor
                     FROM pptosinrecibocajappto ptto
                     INNER JOIN cuentasingresosccpetseleccionadas ccpet ON ccpet.codigo = ptto.cuenta
-                    WHERE ptto.idrecibo = $idRecibo";
+                    WHERE ptto.idrecibo = $idRecibo GROUP BY ptto.id";
+
                     $request[$i]['det'] = $this->select_all($sqlDet);
                     $request[$i]['pres'] = $this->select_all($sqlPres);
                 }
@@ -517,9 +518,6 @@
             $this->intConsecutivo = $intConsecutivo;
             $sql = "UPDATE tesosinreciboscaja SET estado = ? WHERE id_recibos = $this->intConsecutivo";
             $request = $this->update($sql,["N"]);
-            if($request == 1){
-                insertAuditoria("teso_auditoria","teso_funciones_id",6,"Anular",$this->intConsecutivo);
-            }
             return $request;
         }
 
@@ -527,9 +525,6 @@
             $this->intConsecutivo = $intConsecutivo;
             $sql = "UPDATE tesosinrecaudos SET estado = ? WHERE id_recaudo = $this->intConsecutivo";
             $request = $this->update($sql,["S"]);
-            if($request == 1){
-                insertAuditoria("teso_auditoria","teso_funciones_id",6,"Cambiar estado",$this->intConsecutivo);
-            }
             return $request;
         }
 

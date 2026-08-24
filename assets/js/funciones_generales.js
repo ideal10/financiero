@@ -84,6 +84,7 @@ function modalLoading(title) {
     * @returns {string} Valor formateado con símbolo $ y separadores de miles.
 */
 function viewFormatNumber(valor) {
+    if (valor == "") return "";
     return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);  
 }
 
@@ -94,6 +95,7 @@ function viewFormatNumber(valor) {
     * @throws {Error} Si el formato de entrada es inválido.
 */
 function formatFecha(fecha) {
+    if (fecha == "") return "";
     // Separar la fecha en componentes
     const parts = fecha.split('-');
     if (parts.length !== 3) {

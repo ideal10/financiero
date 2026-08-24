@@ -92,7 +92,7 @@
 
     <div class="d-flex w-50">
         <div class="form-control">
-            <label class="form-label m-0" for="">Descripción </label>
+            <label class="form-label m-0" for="">Motivo </label>
             <input type="text" v-model="txtDescripcion">
         </div>
     </div>

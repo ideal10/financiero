@@ -134,10 +134,13 @@
         }
 
         public function selectSolicitud(int $intConsecutivo){
+            $vigencia = getVigenciaActual();
+
             $this->intConsecutivo = $intConsecutivo;
             $sql = "SELECT cab.*,
             DATE_FORMAT(cab.fecha_solicitud,'%d/%m/%Y') as fecha_solicitud_formato,
             DATE_FORMAT(cab.fecha_vencimiento,'%d/%m/%Y') as fecha_vencimiento_formato,
+            DATE_FORMAT(cab.fecha_solicitud,'%Y') as vigencia,
             ar.nombrearea as nombre_solicita
             FROM plan_solicitud_proyectos_cab cab
             INNER JOIN planacareas ar ON cab.solicita = ar.codarea
@@ -221,7 +224,7 @@
                                     "bpin" => $arrProyecto['bpin'],
                                     "dependencia" => $arrProyecto['dependencia']['codigo'],
                                     "indicador"=>$indicador['indicador'],
-                                    "vigencia" => getVigenciaActual(),
+                                    "vigencia" => $vigencia,
                                     "medio_pago"=>$fuente['medio_pago'],
                                     "vig_gasto"=>1,
                                     "fuente"=>$fuente['fuente'],
@@ -332,7 +335,7 @@
             GROUP BY cab.codigo";
 
             $request = $this->select_all($sql);
-            $totalRecords = $this->select($sqlTotal)['total'];
+            $totalRecords = count($this->select_all($sqlTotal));
 
             $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
             $totalPages = $totalPages == 0 ? 1 : $totalPages;
@@ -392,8 +395,15 @@
                 
                 $arrSolicitud['detalle'] = $arrDetalle;
                 $arrSolicitud['objeto'] = $request['objeto'];
+                $arrSolicitud["vigencias_futuras"] = $this->selectVigenciasFuturas($request['solicitud_id']);
                 $request['solicitud'] = $arrSolicitud;
             }
+            return $request;
+        }
+
+        private function selectVigenciasFuturas($id){
+            $sql = "SELECT * FROM plan_solicitud_proyectos_cab_vigencias_futuras WHERE solicitud_id = ?";
+            $request = $this->select_all($sql,[$id]);
             return $request;
         }
 
@@ -451,9 +461,7 @@
             if(!$flag){
                 $sql = "UPDATE contrasolicitudproyecto SET estado=? WHERE consecutivo = $this->intConsecutivo AND vigencia = '$vigencia'";
                 $return = $this->update($sql,["N"]);
-                if($return > 0){
-                    $this->update("UPDATE plan_solicitud_proyectos_cab SET estado = ? WHERE id = $intIdSolicitud",['S']);
-                }
+                $this->update("UPDATE plan_solicitud_proyectos_cab SET estado = ? WHERE id = $intIdSolicitud",['S']);
             }
             return $return;
         }

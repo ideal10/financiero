@@ -326,6 +326,7 @@ const app = ({
                     this.formAcuerdo.liquidacion.numeroCuotas = objData.data.cuotas_inicial;
                     this.formAcuerdo.liquidacion.medioPago = objData.data.medio_pago;
                     this.formAcuerdo.liquidacion.banco = objData.data.cuenta;
+                    this.formAcuerdo.soporte.motivo = objData.data.motivo;
                     this.arrConsecutivos = objData.consecutivos;
                     this.calcularValorCuota();
                 } else {

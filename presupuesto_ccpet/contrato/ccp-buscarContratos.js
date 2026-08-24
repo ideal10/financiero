@@ -95,22 +95,22 @@ const app = Vue.createApp({
           try {
 
             const response = await axios.post(URL, formData, {
-                timeout: 600000
+                timeout: 1200000
             });
 
             console.log(response.data);
 
             this.detalles = response.data.contratos;
 
-        } catch (error) {
+            } catch (error) {
 
-            console.error(error);
+                console.error(error);
 
-        } finally {
+            } finally {
 
-            this.loading = false;
+                this.loading = false;
 
-        }
+            }
 
         }else{
 

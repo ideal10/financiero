@@ -265,10 +265,77 @@
             return $consecutivo;
         }
 
-        public function search_data() {
-            $sql = "SELECT ps.id, ps.vigencia, ps.consecutivo, ps.fecha_solicitud, ps.fecha_vencimiento, a.nombrearea AS nombre_area, ps.objeto, ps.estado FROM plan_solicitud_cdp AS ps INNER JOIN planacareas AS a ON ps.id_area_solicitante = a.codarea WHERE ps.vigencia = '$this->vigencia' ORDER BY consecutivo DESC";
+        public function search_data(string $searchObjeto, string $searchConsecutivo, string $searchEstado, int $limitePagina, int $paginaActual) {
+            $limit = $inicio = $filtroObjeto = $filtroConsecutivo = $filtroEstado = "";
+
+            $inicio = ($paginaActual - 1) * $limitePagina;
+
+            if (!empty($limitePagina)) {
+                $limit = "LIMIT $inicio, $limitePagina";
+            }
+            
+            if (!empty($searchObjeto)) $filtroObjeto = " AND ps.objeto LIKE '%$searchObjeto%'";
+
+            if (!empty($searchConsecutivo)) $filtroConsecutivo = " AND ps.consecutivo = $searchConsecutivo";
+
+            if (!empty($searchEstado)) $filtroEstado = " AND ps.estado = '$searchEstado'";
+
+            $sql = "
+                SELECT 
+                    ps.id, 
+                    ps.vigencia, 
+                    ps.consecutivo, 
+                    ps.fecha_solicitud, 
+                    ps.fecha_vencimiento, 
+                    a.nombrearea AS nombre_area, 
+                    ps.objeto, 
+                    ps.estado 
+                FROM 
+                    plan_solicitud_cdp AS ps 
+                INNER JOIN 
+                    planacareas AS a ON ps.id_area_solicitante = a.codarea 
+                WHERE 
+                    ps.vigencia = '$this->vigencia' 
+                    $filtroObjeto
+                    $filtroConsecutivo
+                    $filtroEstado
+                ORDER BY 
+                    consecutivo DESC
+                $limit
+            ";
             $data = $this->select_all($sql);
-            return $data;
+
+            $sqlTotal = "
+                SELECT 
+                    COUNT(*) AS total
+                FROM 
+                    plan_solicitud_cdp AS ps 
+                INNER JOIN 
+                    planacareas AS a ON ps.id_area_solicitante = a.codarea 
+                WHERE 
+                    ps.vigencia = '$this->vigencia' 
+                    $filtroObjeto
+                    $filtroConsecutivo
+                    $filtroEstado
+            ";
+
+            $totalRegistros = $this->select($sqlTotal)["total"];
+            $totalPaginas = intval($totalRegistros > 0 ? ceil($totalRegistros / $limitePagina) : 0);
+            $totalPaginas = $totalPaginas == 0 ? 1 : $totalPaginas;
+
+            $paginaInicial = max(1, $paginaActual - floor(CANT_BTNS / 2));
+            if ($paginaInicial + CANT_BTNS - 1 > $totalPaginas) {
+                $paginaInicial = max(1, $totalPaginas - CANT_BTNS + 1);
+            }
+            $limitePaginas = min($paginaInicial + CANT_BTNS, $totalPaginas + 1);
+
+            return array("data" => $data, "start_page" => $paginaInicial, "limit_page" => $limitePaginas, "total_pages" => $totalPaginas);
+        }
+
+        public function getDataCdp($consecutivoSolicitudCdp) {
+            $sql = "SELECT vigencia, consecutivo FROM ccpet_solicitud_cdp WHERE id_solicitud_cdp = $consecutivoSolicitudCdp";
+            $row = $this->select($sql);
+            return $row;
         }
 
         public function get_data_plan_compras($idPaa) {

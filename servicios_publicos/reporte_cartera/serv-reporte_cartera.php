@@ -21,7 +21,7 @@
         $sql = "SET lc_time_names = 'es_ES'";
         mysqli_query($linkbd,$sql);
 
-        $sqlCortes = "SELECT numero_corte, UPPER(MONTHNAME(fecha_inicial)), UPPER(MONTHNAME(fecha_final)), YEAR(fecha_inicial), YEAR(fecha_final), fecha_inicial, fecha_final FROM srvcortes WHERE numero_corte > 0 ORDER BY numero_corte DESC";
+        $sqlCortes = "SELECT numero_corte, UPPER(MONTHNAME(fecha_inicial)), UPPER(MONTHNAME(fecha_final)), YEAR(fecha_inicial), YEAR(fecha_final), fecha_inicial, fecha_final, fecha_impresion, fecha_limite_pago FROM srvcortes WHERE numero_corte > 0 ORDER BY numero_corte DESC";
         $resCortes = mysqli_query($linkbd, $sqlCortes);
         while ($rowCortes = mysqli_fetch_row($resCortes)) {
 
@@ -33,6 +33,8 @@
             array_push($datos, $descripcion);
             array_push($datos, $rowCortes[5]);
             array_push($datos, $rowCortes[6]);
+            array_push($datos, $rowCortes[7]);
+            array_push($datos, $rowCortes[8]);
             array_push($peridosLiquidados, $datos);
         }
 

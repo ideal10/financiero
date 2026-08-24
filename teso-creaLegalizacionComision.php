@@ -129,76 +129,123 @@ if (!checkPermisoLegacy("w", "teso-creaLegalizacionComision")) {
 
                     <h2 class="titulos m-0">Desagregación</h2>
 
-                    <div class="d-flex">
-                        <div class="form-control w-50">
-                            <label class="form-label m-0" for="">Tercero<span class="text-danger fw-bolder">*</span></label>
-                            <input type="text" class="text-center colordobleclik" v-model="txtDocTercero" @dblclick="modalTercero=true;" @change="inputFilter('tercero')">
-                        </div>
+                    <div ref="rTabs" class="nav-tabs bg-white p-1">
+                        <div class="nav-item" :class="tabs == '1' ? 'active' : ''" @click="tabs='1';">Conceptos comisión</div>
+                        <div class="nav-item" :class="tabs == '2' ? 'active' : ''" @click="tabs='2';">Anexos</div>
+                    </div>
 
-                        <div class="form-control justify-between">
-                            <label class="form-label m-0" for=""></label>
-                            <input type="text" v-model="txtNameTercero" readonly>
-                        </div>
+                    <div class="bg-white" v-show="tabs == 1">
+                        <div class="d-flex">
+                            <div class="form-control w-50">
+                                <label class="form-label m-0" for="">Tercero<span class="text-danger fw-bolder">*</span></label>
+                                <input type="text" class="text-center colordobleclik" v-model="txtDocTercero" @dblclick="modalTercero=true;" @change="inputFilter('tercero')">
+                            </div>
 
-                        <div class="form-control w-25">
-                            <label class="form-label m-0" for="">Concepto<span class="text-danger fw-bolder">*</span></label>
-                            <input type="text" v-model="txtCodConcepto" class="text-center colordobleclik" @dblclick="modalConcepto=true;" @change="inputFilter('concepto')">
-                        </div>
+                            <div class="form-control justify-between">
+                                <label class="form-label m-0" for=""></label>
+                                <input type="text" v-model="txtNameTercero" readonly>
+                            </div>
 
-                        <div class="form-control justify-between">
-                            <label class="form-label m-0" for=""></label>
-                            <input type="text" v-model="txtNameConcepto" readonly>
-                        </div>
+                            <div class="form-control w-25">
+                                <label class="form-label m-0" for="">Concepto<span class="text-danger fw-bolder">*</span></label>
+                                <input type="text" v-model="txtCodConcepto" class="text-center colordobleclik" @dblclick="modalConcepto=true;" @change="inputFilter('concepto')">
+                            </div>
 
-                        <div class="form-control w-50">
-                            <label class="form-label m-0" for="">Cuenta contable<span class="text-danger fw-bolder">*</span></label>
-                            <input type="text" v-model="txtCuentaContable" readonly>
-                        </div>
+                            <div class="form-control justify-between">
+                                <label class="form-label m-0" for=""></label>
+                                <input type="text" v-model="txtNameConcepto" readonly>
+                            </div>
 
-                        <div class="form-control w-50">
-                            <label class="form-label m-0" for="">Valor<span class="text-danger fw-bolder">*</span></label>
-                            <div class="form-number number-primary">
-                                <span></span>
-                                <input type="text" class="text-right" v-model="txtValorFormat" @input="formatInputNumber('txtValorFormat', 'txtValor')">
+                            <div class="form-control w-50">
+                                <label class="form-label m-0" for="">Cuenta contable<span class="text-danger fw-bolder">*</span></label>
+                                <input type="text" v-model="txtCuentaContable" readonly>
+                            </div>
+
+                            <div class="form-control w-50">
+                                <label class="form-label m-0" for="">Valor<span class="text-danger fw-bolder">*</span></label>
+                                <div class="form-number number-primary">
+                                    <span></span>
+                                    <input type="text" class="text-right" v-model="txtValorFormat" @input="formatInputNumber('txtValorFormat', 'txtValor')">
+                                </div>
+                            </div>
+
+                            <div class="form-control justify-between w-15">
+                                <label class="form-label m-0" for=""></label>
+                                <button type="button" class="btn btn-primary" @click="add()">Agregar</button>
                             </div>
                         </div>
 
-                        <div class="form-control justify-between w-15">
-                            <label class="form-label m-0" for=""></label>
-                            <button type="button" class="btn btn-primary" @click="add()">Agregar</button>
+                        <div class="table-responsive" style="height: 30%;">
+                            <table class="table table-hover fw-normal">
+                                <thead>
+                                    <tr class="text-center">
+                                        <th>Tercero</th>
+                                        <th>Concepto</th>
+                                        <th>Cuenta contable</th>
+                                        <th>Valor</th>
+                                        <th>Eliminar</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr tr v-for="(det,index) in arrDesagregacion" :key="index">
+                                        <td>{{ det.documento }} - {{ det.nombre }}</td>
+                                        <td>{{ det.codigo }} - {{ det.concepto }}</td>
+                                        <td class="text-center">{{ det.cuenta }}</td>
+                                        <td class="text-right">{{ viewFormatNumber(det.valor) }}</td>
+                                        <td class="text-center">
+                                            <button type="button" class="btn btn-danger btn-sm m-0" @click="delItem(index)">Eliminar</button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                                <tfoot>
+                                    <tr class="fw-bold">
+                                        <td class="text-right" colspan="3">Total:</td>
+                                        <td class="text-right">{{ viewFormatNumber(totalDesagrergacion) }}</td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white" v-show="tabs == 2">
+                        <div class="d-flex">
+                            <div class="form-control w-75">
+                                <label class="form-label m-0" for="">Nombre documento<span class="text-danger fw-bolder">*</span></label>
+                                <input type="text" v-model="descripcionDocumento">
+                            </div>
+
+                            <div class="form-control">
+                                <label class="form-label m-0" for="">PDF</label>
+                                <input type="file" @change="uploadFile($event)" ref="pdfInput" accept="application/pdf">
+                            </div>
+
+                            <div class="form-control justify-between w-15">
+                                <label class="form-label m-0" for=""></label>
+                                <button type="button" class="btn btn-primary" @click="addAnexo()">Agregar anexo</button>
+                            </div>
+                        </div>
+                        <div class="table-responsive" style="height: 30%;">
+                            <table class="table table-hover fw-normal">
+                                <thead>
+                                    <tr class="text-center">
+                                        <th>Descripción</th>
+                                        <th>Archivo</th>
+                                        <th>Eliminar</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr tr v-for="(item,index) in listadoAnexos" :key="index">
+                                        <td>{{item.nombre_documento}}</td>
+                                        <td>{{item.nombre_archivo}}</td>
+                                        <td class="text-center">
+                                            <button type="button" class="btn btn-danger btn-sm m-0" @click="delAnexo(index)">Eliminar</button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
                         </div>
                     </div>
 
-                    <div class="table-responsive" style="height: 30%;">
-                        <table class="table table-hover fw-normal">
-                            <thead>
-                                <tr class="text-center">
-                                    <th>Tercero</th>
-                                    <th>Concepto</th>
-                                    <th>Cuenta contable</th>
-                                    <th>Valor</th>
-                                    <th>Eliminar</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr tr v-for="(det,index) in arrDesagregacion" :key="index">
-                                    <td>{{ det.documento }} - {{ det.nombre }}</td>
-                                    <td>{{ det.codigo }} - {{ det.concepto }}</td>
-                                    <td class="text-center">{{ det.cuenta }}</td>
-                                    <td class="text-right">{{ viewFormatNumber(det.valor) }}</td>
-                                    <td class="text-center">
-                                        <button type="button" class="btn btn-danger btn-sm m-0" @click="delItem(index)">Eliminar</button>
-                                    </td>
-                                </tr>
-                            </tbody>
-                            <tfoot>
-                                <tr class="fw-bold">
-                                    <td class="text-right" colspan="3">Total:</td>
-                                    <td class="text-right">{{ viewFormatNumber(totalDesagrergacion) }}</td>
-                                </tr>
-                            </tfoot>
-                        </table>
-                    </div>
                 </div>
 
                 <!-- modales -->
