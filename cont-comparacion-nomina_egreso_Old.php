@@ -79,9 +79,15 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 		}
 
 		function toggleResaltarFila(idFila) {
-			var fila = document.getElementById(idFila);
-			if (fila) {
-				fila.classList.toggle('fila-resaltada');
+			// Si contiene " - ", separar; si no, crear un array con un solo elemento
+			var ids = idFila.includes(' - ') ? idFila.split(' - ') : [idFila];
+			
+			// Recorrer todos los IDs
+			for (var i = 0; i < ids.length; i++) {
+				var fila = document.getElementById(ids[i].trim());
+				if (fila) {
+					fila.classList.toggle('fila-resaltada');
+				}
 			}
 		}
 		function excell() {
@@ -479,6 +485,7 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 
 								$valorvk[$x] = 0;
 								$vnominas[$x] = '';
+								$vnominasFile = '';
 
 								while ($rowvl = mysqli_fetch_row($resvl)) {
 									$sqlvk = "SELECT SUM(det.valdebito), SUM(det.valcredito), det.numerotipo 
@@ -491,17 +498,19 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 									$rowvk = mysqli_fetch_row($resvk);
 									
 									$valorvk[$x] += $rowvk[0] - $rowvk[1];
-									
-									if ($vnominas[$x] == '') {
-										$vnominas[$x] = $rowvk[2];
-									} else {
-										$vnominas[$x] = $vnominas[$x] . " - " . $rowvk[2];
+									if (!empty($rowvk[2])) {
+										if ($vnominas[$x] == '') {
+											$vnominas[$x] = $vnominasFile = $rowvk[2];
+										} else {
+											$vnominas[$x] = $vnominas[$x] . " - " . $rowvk[2];
+											$vnominasFile = $vnominasFile . " - 17_" . $rowvk[2];
+										}
 									}
 								}
 								$diferencia[$x] = $creditos[$x] - $debitos[$x] - $valorvk[$x];
 
 								echo "
-									<tr $estilo $idStyle onclick=\"toggleResaltarFila('17_{$vnominas[$x]}')\">
+									<tr $estilo $idStyle onclick=\"toggleResaltarFila('17_{$vnominasFile}')\">
 										<td $estilo_td>{$fechas[$x]}</td>
 										<td $estilo_td>{$tipocomps[$x]}</td>
 										<td $estilo_td>{$ncomps[$x]}</td>
