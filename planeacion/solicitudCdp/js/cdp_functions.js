@@ -102,7 +102,11 @@ var app = new Vue({
 
             //buscar
             dataSearch: [], dataSearchCopy: [],
-
+            searchFechaIni: '',
+            searchFechaFin: '',
+            searchObjeto: '',
+            searchConsecutivo: '',
+            searchEstado: '',
             //visualizar
             arrConsecutivos: [],
             consecutivo: '',
@@ -345,12 +349,22 @@ var app = new Vue({
                 this.intTotalPaginas = objData.total_pages;
                 this.getBotones();
             }else{
+                this.intPagina = intPagina;
                 const formData = new FormData();
                 formData.append("action","getSearch");
+                formData.append("search_objeto", this.searchObjeto);
+                formData.append("search_consecutivo", this.searchConsecutivo);
+                formData.append("search_estado", this.searchEstado);
+                formData.append("limite_pagina", this.selectPorPagina);
+                formData.append("pagina_actual", this.intPagina);
                 this.isLoading = true;
                 const response = await fetch(URL,{method:"POST",body:formData});
                 const objData = await response.json();
-                this.dataSearch = this.dataSearchCopy = objData.data;
+                this.dataSearch = objData.arr_data.data;
+                this.intInicioPagina  = objData.arr_data.start_page;
+                this.intTotalBotones = objData.arr_data.limit_page;
+                this.intTotalPaginas = objData.arr_data.total_pages;
+                this.getBotones();
                 this.isLoading = false;
             }
         },
@@ -389,6 +403,21 @@ var app = new Vue({
                 "numero":objData.cabecera.numero_vigencia_futura,
                 "objeto":objData.cabecera.objeto_vigencia_futura,
                 "detalle":objData.cabecera.vigencias_futuras
+            }
+        },
+
+        async verCdp(consecutivoSolicitudCdp) {
+            const formData = new FormData();
+            formData.append("action","getCdp");
+            formData.append("consecutivo_solicitud_cdp", consecutivoSolicitudCdp);
+            const response = await fetch(URL,{method:"POST",body:formData});
+            const objData = await response.json();
+
+            if (objData.consecutivo) {
+                let url = "ccp-cdpVisualizar.php?is="+objData.consecutivo+"&vig="+objData.vigencia;
+                window.open(url, '_blank').focus();
+            } else {
+                Swal.fire("Atención!","CDP no ha sido encontrado","warning");
             }
         },
 
