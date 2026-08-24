@@ -84,6 +84,13 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 				fila.classList.toggle('fila-resaltada');
 			}
 		}
+		function excell() {
+			document.form2.action = "cont-comparacion-nomina_egreso_excel.php";
+			document.form2.target = "_BLANK";
+			document.form2.submit();
+			document.form2.action = "";
+			document.form2.target = "";
+		}
 	</script>
 	<style>
         .fila-resaltada {
@@ -141,12 +148,6 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 			<span>Nueva ventana</span>
 			<svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
 				<path d="M320-120v-80h80v-80H160q-33 0-56.5-23.5T80-360v-400q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v400q0 33-23.5 56.5T800-280H560v80h80v80H320ZM160-360h640v-400H160v400Zm0 0v-400 400Z"></path>
-			</svg>
-		</button>
-		<button type="button" onclick="pdf()" class="btn btn-danger btn-danger-hover d-flex justify-between align-items-center">
-			<span>Exportar PDF</span>
-			<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!-- !Font Awesome Free 6.5.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2024 Fonticons, Inc. -->
-				<path d="M64 464l48 0 0 48-48 0c-35.3 0-64-28.7-64-64L0 64C0 28.7 28.7 0 64 0L229.5 0c17 0 33.3 6.7 45.3 18.7l90.5 90.5c12 12 18.7 28.3 18.7 45.3L384 304l-48 0 0-144-80 0c-17.7 0-32-14.3-32-32l0-80L64 48c-8.8 0-16 7.2-16 16l0 384c0 8.8 7.2 16 16 16zM176 352l32 0c30.9 0 56 25.1 56 56s-25.1 56-56 56l-16 0 0 32c0 8.8-7.2 16-16 16s-16-7.2-16-16l0-48 0-80c0-8.8 7.2-16 16-16zm32 80c13.3 0 24-10.7 24-24s-10.7-24-24-24l-16 0 0 48 16 0zm96-80l32 0c26.5 0 48 21.5 48 48l0 64c0 26.5-21.5 48-48 48l-32 0c-8.8 0-16-7.2-16-16l0-128c0-8.8 7.2-16 16-16zm32 128c8.8 0 16-7.2 16-16l0-64c0-8.8-7.2-16-16-16l-16 0 0 96 16 0zm80-112c0-8.8 7.2-16 16-16l48 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-32 0 0 32 32 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-32 0 0 48c0 8.8-7.2 16-16 16s-16-7.2-16-16l0-64 0-64z"></path>
 			</svg>
 		</button>
 		<button type="button" onclick="excell()" class="btn btn-success btn-success-hover d-flex justify-between align-items-center">
@@ -248,278 +249,306 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 				</tr>
 
 				<?php
-				if (isset($_POST['oculto']) && $_POST['oculto'] == '3') {
-					$nc = buscacuenta($_POST['ncuenta']);
-					if ($nc != '') {
-						echo "<script>document.form2.nomcuenta.value = '$nc';</script>";
-					} else {
-						echo "<script>document.form2.nomcuenta.value = 'cuenta no disponible';</script>";
-					}
-				}
-
-				$co = "zebra1";
-				$co2 = "zebra2";
-				if (isset($_POST['oculto']) && $_POST['oculto'] == '2') {
-					$codigoComprobante = 4; // tipo de comprobante - liquidacion Noomina en contabilidad
-					$sqlIdCat = "SELECT id_cat FROM tipo_comprobante WHERE codigo = '$codigoComprobante'";
-					$rowIdCat = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlIdCat));
-
-					$fec = explode("/", $_POST['fechaini']);
-					$fechaInicial = $fec[2] . '-' . $fec[1] . '-' . $fec[0];
-					$fechaf = $fechaInicial;
-					$agetra = $fec[2];
-
-					$fechafa = $agetra . "-01-01";
-					$fechafa2 = mktime(0, 0, 0, $fec[1], $fec[0], $fec[2]);
-					$fechafa2 = date('Y-m-d', $fechafa2 - ((24 * 60 * 60)));
-
-					$fec = explode("/", $_POST['fechafin']);
-					$fechaFinal = $fec[2] . '-' . $fec[1] . '-' . $fec[0];
-					$fechaf2 = $fechaFinal;
-					$f2 = mktime(0, 0, 0, $fec[1], $fec[0], $fec[2]);
-
-					$cuentav = array();
-					$vncuenta = $_POST['ncuenta'];
-					$nconsolidado = '1';
-					$ntipocc = 'N';
-					$ncierre = '1';
-					$ncc = '';
-					$nresumido = $_POST['agrupado'];
-
-					$sqlr1 = "SELECT cuentacentral FROM contcuentashomologacion WHERE cuentaexterna = '$vncuenta'";
-					$rs = mysqli_query($linkbd, $sqlr1);
-					while ($row = mysqli_fetch_row($rs)) {
-						$cuentav[] = $row[0];
-					}
-
-					if ($nconsolidado  == '1') {
-						$critcons = "";
-					} else {
-						$critcons = "AND det.tipo_comp <> 19 ";
-					}
-					if ($nconsolidado  != '1') {
-						$critcons2 = "";
-						if ($ntipocc  == 'N') {
-							$critcons2 = "";
+					if (isset($_POST['oculto']) && $_POST['oculto'] == '3') {
+						$nc = buscacuenta($_POST['ncuenta']);
+						if ($nc != '') {
+							echo "<script>document.form2.nomcuenta.value = '$nc';</script>";
 						} else {
-							$sqlrcc = "SELECT id_cc FROM centrocosto WHERE entidad = 'N'";
-							$rescc = mysqli_query($linkbd, $sqlrcc);
-							while ($rowcc = mysqli_fetch_row($rescc)) {
-								$critcons2 .= "AND det.centrocosto <> '$rowcc[0]'";
-							}
+							echo "<script>document.form2.nomcuenta.value = 'cuenta no disponible';</script>";
 						}
 					}
 
-					$sumad = 0;
-					$sumac = 0;
-					$inicial = 0;
-					$saldant = 0;
-					$compinicial = 0;
-					$compini = 0;
+					$co = "zebra1";
+					$co2 = "zebra2";
+					if (isset($_POST['oculto']) && $_POST['oculto'] == '2') {
+						$codigoComprobante = 4; // tipo de comprobante - liquidacion Noomina en contabilidad
+						$sqlIdCat = "SELECT id_cat FROM tipo_comprobante WHERE codigo = '$codigoComprobante'";
+						$rowIdCat = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlIdCat));
 
-					if ($ncierre == '1') {
-						$critconscierre = "";
-					} else {
-						$critconscierre = "AND det.tipo_comp <> 13 ";
-					}
+						$fec = explode("/", $_POST['fechaini']);
+						$fechaInicial = $fec[2] . '-' . $fec[1] . '-' . $fec[0];
+						$fechaf = $fechaInicial;
+						$agetra = $fec[2];
 
-					$condicioninic = "";
-					$condicioninic2 = "";
-					if ((substr($fechaf, 0, 4) == $agetra)) {
-						$condicioninic2 = "AND cab.tipo_comp <> '7'";
-					}
-					$cuentanterior = '';
-					for ($j = 0; $j < count($cuentav); $j++) {
-						$cuentanterior = $cuentanterior . "OR det.cuenta='$cuentav[$j]'";
-					}
+						$fechafa = $agetra . "-01-01";
+						$fechafa2 = mktime(0, 0, 0, $fec[1], $fec[0], $fec[2]);
+						$fechafa2 = date('Y-m-d', $fechafa2 - ((24 * 60 * 60)));
 
-					if (strlen($vncuenta) > 8) {
-						$sqlr = "SELECT det.cuenta,(SUM(det.valdebito)-SUM(det.valcredito)) AS saldof FROM comprobante_cab cab,comprobante_det det WHERE det.cuenta='$vncuenta' AND det.tipo_comp = cab.tipo_comp AND det.numerotipo = cab.numerotipo  AND cab.estado = '1' AND cab.tipo_comp = '102' $condicioninic $critcons $critcons2 AND det.centrocosto LIKE '%$ncc%' AND det.cuenta != '' GROUP BY det.cuenta ORDER BY cab.tipo_comp, cab.numerotipo,det.id_det ";
-						$res = mysqli_query($linkbd, $sqlr);
-						$row = mysqli_fetch_row($res);
-						$compini = $row[1];
-					}
+						$fec = explode("/", $_POST['fechafin']);
+						$fechaFinal = $fec[2] . '-' . $fec[1] . '-' . $fec[0];
+						$fechaf2 = $fechaFinal;
+						$f2 = mktime(0, 0, 0, $fec[1], $fec[0], $fec[2]);
 
-					$sqlr = "SELECT det.cuenta,(sum(det.valdebito)-sum(det.valcredito)) AS saldof FROM comprobante_cab cab,comprobante_det det WHERE det.cuenta = '$vncuenta' AND cab.fecha BETWEEN '' AND '$fechafa2' AND det.tipo_comp = cab.tipo_comp AND (det.valdebito > 0 OR det.valcredito > 0) AND det.numerotipo = cab.numerotipo AND cab.tipo_comp <> '102' AND cab.tipo_comp <> '100' AND cab.tipo_comp <> '101' AND cab.tipo_comp <> '103' and cab.tipo_comp <> '104' AMD cab.estado = '1'  $critcons $critcons2 AND det.centrocosto LIKE '%$ncc%' AND det.cuenta!='' ORDER BY cab.tipo_comp, cab.numerotipo, det.id_det";
-					$res = mysqli_query($linkbd, $sqlr);
-					$saldoperant = 0;
-					while ($row = mysqli_fetch_row($res)) {
-						$saldoperant = $row[1];
-					}
+						$cuentav = array();
+						$vncuenta = $_POST['ncuenta'];
+						$nconsolidado = '1';
+						$ntipocc = 'N';
+						$ncierre = '1';
+						$ncc = '';
+						$nresumido = $_POST['agrupado'];
 
-					$saldant = round($compini + $saldoperant, 2);
-					$compinicial = $saldant;
-
-					$vigFec = explode('-', $fechaf);
-
-					$docReversados = [];
-					//Validar comprobantes de reversion
-					if ($_POST['sinReversion'] == 1) {
-						//buscar los comprobantes revesados con sus pares
-
-						$sqrlRev = "SELECT tipo_comp, numerotipo FROM comprobante_cab WHERE tipo_comp > 2000 AND fecha between '$fechaf' AND '$fechaf2' AND estado = '1' ORDER BY tipo_comp, numerotipo";
-						$resRev = mysqli_query($linkbd, $sqrlRev);
-						while ($rowRev = mysqli_fetch_row($resRev)) {
-							array_push($docReversados, "{$rowRev[0]} {$rowRev[1]}");
-							array_push($docReversados, ($rowRev[0] - 2000) . " " . $rowRev[1]);
+						$sqlr1 = "SELECT cuentacentral FROM contcuentashomologacion WHERE cuentaexterna = '$vncuenta'";
+						$rs = mysqli_query($linkbd, $sqlr1);
+						while ($row = mysqli_fetch_row($rs)) {
+							$cuentav[] = $row[0];
 						}
-					}
 
-					$condicionRev = " AND det.id_comp NOT IN ('" . implode("','", $docReversados) . "') ";
-					$condicionIni = "";
-					if ($vigFec[0] > 2017) {
-						$condicionIni = "AND cab.tipo_comp <> '7'";
-					}
-
-					$fechas = array();
-					$vtipocomps = array();
-					$tipocomps = array();
-					$ncomps = array();
-					$ccs = array();
-					$terceros = array();
-					$nterceros = array();
-					$detalles = array();
-					$saldanteriores = array();
-					$debitos = array();
-					$creditos = array();
-					$nuevosaldos = array();
-
-					if ($nresumido == 1) {
-						$sqlr = "SELECT cab.numerotipo, cab.tipo_comp, cab.fecha, cab.concepto, det.cuenta, det.tercero, det.centrocosto, det.detalle, sum(det.valdebito), sum(det.valcredito) 
-								FROM comprobante_cab cab,comprobante_det det
-								WHERE det.cuenta='$vncuenta' 
-								AND  cab.fecha BETWEEN '$fechaf' 
-								AND '$fechaf2' 
-								AND det.tipo_comp=cab.tipo_comp 
-								AND det.numerotipo=cab.numerotipo  
-								AND cab.estado='1' $condicionRev $condicionIni 
-								AND cab.tipo_comp<>'102' 
-								AND cab.tipo_comp<>'103' 
-								AND cab.tipo_comp<>'101' 
-								$critcons $critcons2 $critconscierre 
-								AND det.centrocosto LIKE '%$ncc%' 
-								AND det.cuenta!='' 
-								GROUP BY cab.numerotipo, cab.tipo_comp 
-								ORDER BY cab.fecha ASC ";
-					} else {
-						$sqlr = "SELECT cab.numerotipo, cab.tipo_comp, cab.fecha, cab.concepto, 
-									det.cuenta, det.tercero, det.centrocosto, det.detalle, 
-									SUM(det.valdebito) as valdebito, 
-									SUM(det.valcredito) as valcredito
-								FROM comprobante_cab cab, comprobante_det det 
-								WHERE det.cuenta='$vncuenta' 
-								AND cab.fecha BETWEEN '$fechaf' AND '$fechaf2' 
-								AND det.tipo_comp=cab.tipo_comp 
-								AND det.numerotipo=cab.numerotipo  
-								AND cab.estado='1' 
-								$condicionRev $condicionIni 
-								AND cab.tipo_comp<>'102' 
-								AND cab.tipo_comp<>'103' 
-								AND cab.tipo_comp<>'101' 
-								$critcons $critcons2 $critconscierre 
-								AND det.centrocosto LIKE '%$ncc%' 
-								AND det.cuenta!='' 
-								GROUP BY det.tercero, det.id_comp
-								HAVING COUNT(DISTINCT det.id_comp) = 1
-								ORDER BY cab.fecha ASC , cab.tipo_comp ASC ";
-					}
-					$res = mysqli_query($linkbd, $sqlr);
-					while ($row = mysqli_fetch_row($res)) {
-						$sqlr = "SELECT * FROM tipo_comprobante WHERE codigo = $row[1]";
-						$res2 = mysqli_query($linkbd, $sqlr);
-						$row2 = mysqli_fetch_row($res2);
-						$nt = buscatercero($row[5]);
-						$ns = $saldant + $row[8] - $row[9];
-						$nc = buscacuenta($row[4]);
-
-						$fechas[] = $row[2];
-						$vtipocomps[] = $row[1];
-						$tipocomps[] = $row2[1];
-						$ncomps[] = $row[0];
-						$ccs[] = $row[6];
-						$terceros[] = $row[5];
-						$nterceros[] = $nt;
-						$detalles[] = $row[7];
-						$saldanteriores[] = $saldant;
-						$debitos[] = $row[8];
-						$creditos[] = $row[9];
-						$nuevosaldos[] = $ns;
-
-						$sumad += $row[8];
-						$sumac += $row[9];
-						$saldant = $ns;
-					}
-					for ($x = 0; $x < count($fechas); $x++) {
-
-						$estilo_td = "class='saludo3'";
-						$idvalida = $ncomps[$x];
-						$idStyle = "id = '$vtipocomps[$x]_$idvalida'";
-						
-
-						if ($vtipocomps[$x] == 4) { 
-
-							$idvalida = $ncomps[$x];
-							$vnominas = '';
-							$valorvk = 0;
-
-							$sqlvl = "SELECT DISTINCT det.id_egreso
-									FROM tesoegresosnomina_det det
-									INNER JOIN tesoegresosnomina cab
-									ON det.id_egreso = cab.id_egreso
-									WHERE det.id_orden = '$idvalida' AND det.tercero = '$terceros[$x]' AND cab.estado = 'S'";
-							$resvl = mysqli_query($linkbd, $sqlvl);
-							while ($rowvl = mysqli_fetch_row($resvl)) {
-								$sqlvk = "SELECT SUM(det.valdebito), SUM(det.valcredito), det.numerotipo
-										FROM comprobante_det det
-										INNER JOIN comprobante_cab cab
-										ON det.numerotipo = cab.numerotipo AND det.tipo_comp = cab.tipo_comp
-										WHERE det.tipo_comp = '17' AND det.numerotipo = '$rowvl[0]' AND det.cuenta = '$vncuenta' AND cab.estado = '1'";
-								$resvk = mysqli_query($linkbd, $sqlvk);
-								$rowvk = mysqli_fetch_row($resvk);
-								$valorvk += $rowvk[0] - $rowvk[1];
-								if ($vnominas == '') {
-									$vnominas = $rowvk[2];
-								} else {
-									$vnominas = $vnominas . " - " . $rowvk[2];
+						if ($nconsolidado  == '1') {
+							$critcons = "";
+						} else {
+							$critcons = "AND det.tipo_comp <> 19 ";
+						}
+						if ($nconsolidado  != '1') {
+							$critcons2 = "";
+							if ($ntipocc  == 'N') {
+								$critcons2 = "";
+							} else {
+								$sqlrcc = "SELECT id_cc FROM centrocosto WHERE entidad = 'N'";
+								$rescc = mysqli_query($linkbd, $sqlrcc);
+								while ($rowcc = mysqli_fetch_row($rescc)) {
+									$critcons2 .= "AND det.centrocosto <> '$rowcc[0]'";
 								}
 							}
-							$diferencia = $creditos[$x] - $debitos[$x] - $valorvk;
-							echo "
-								<tr $estilo $idStyle onclick=\"toggleResaltarFila('17_$vnominas')\">
-									<td $estilo_td>{$fechas[$x]}</td>
-									<td $estilo_td>{$tipocomps[$x]}</td>
-									<td $estilo_td>{$ncomps[$x]}</td>
-									<td $estilo_td>{$ccs[$x]}</td>
-									<td $estilo_td>{$nterceros[$x]}</td>
-									<td $estilo_td>{$detalles[$x]}</td>
-									<td $estilo_td>" . number_format($debitos[$x], 2) . "</td>
-									<td $estilo_td>" . number_format($creditos[$x], 2) . "</td>
-									<td $estilo_td >{$vnominas}</td>
-									<td $estilo_td>" . number_format($valorvk, 2) . "</td>
-									<td $estilo_td>" . number_format($diferencia, 2) . "</td>
-								</tr>";
-						} else {
-							if($vtipocomps[$x] != 17){
-								$estilo_td = "class='saludo3' style='background-color: #e9a0ef;'";
-							}
-							
-							echo "
-								<tr $estilo $idStyle>
-									<td $estilo_td>{$fechas[$x]}</td>
-									<td $estilo_td>{$tipocomps[$x]}</td>
-									<td $estilo_td>{$ncomps[$x]}</td>
-									<td $estilo_td>{$ccs[$x]}</td>
-									<td $estilo_td>{$nterceros[$x]}</td>
-									<td $estilo_td>{$detalles[$x]}</td>
-									<td $estilo_td>" . number_format($debitos[$x], 2) . "</td>
-									<td $estilo_td>" . number_format($creditos[$x], 2) . "</td>
-									<td $estilo_td> - </td>
-									<td $estilo_td> - </td>
-									<td $estilo_td> - </td>
-								</tr>";
 						}
+
+						$sumad = 0;
+						$sumac = 0;
+						$inicial = 0;
+						$saldant = 0;
+						$compinicial = 0;
+						$compini = 0;
+
+						if ($ncierre == '1') {
+							$critconscierre = "";
+						} else {
+							$critconscierre = "AND det.tipo_comp <> 13 ";
+						}
+
+						$condicioninic = "";
+						$condicioninic2 = "";
+						if ((substr($fechaf, 0, 4) == $agetra)) {
+							$condicioninic2 = "AND cab.tipo_comp <> '7'";
+						}
+						$cuentanterior = '';
+						for ($j = 0; $j < count($cuentav); $j++) {
+							$cuentanterior = $cuentanterior . "OR det.cuenta='$cuentav[$j]'";
+						}
+
+						if (strlen($vncuenta) > 8) {
+							$sqlr = "SELECT det.cuenta,(SUM(det.valdebito)-SUM(det.valcredito)) AS saldof FROM comprobante_cab cab,comprobante_det det WHERE det.cuenta='$vncuenta' AND det.tipo_comp = cab.tipo_comp AND det.numerotipo = cab.numerotipo  AND cab.estado = '1' AND cab.tipo_comp = '102' $condicioninic $critcons $critcons2 AND det.centrocosto LIKE '%$ncc%' AND det.cuenta != '' GROUP BY det.cuenta ORDER BY cab.tipo_comp, cab.numerotipo,det.id_det ";
+							$res = mysqli_query($linkbd, $sqlr);
+							$row = mysqli_fetch_row($res);
+							$compini = $row[1];
+						}
+
+						$sqlr = "SELECT det.cuenta,(sum(det.valdebito)-sum(det.valcredito)) AS saldof FROM comprobante_cab cab,comprobante_det det WHERE det.cuenta = '$vncuenta' AND cab.fecha BETWEEN '' AND '$fechafa2' AND det.tipo_comp = cab.tipo_comp AND (det.valdebito > 0 OR det.valcredito > 0) AND det.numerotipo = cab.numerotipo AND cab.tipo_comp <> '102' AND cab.tipo_comp <> '100' AND cab.tipo_comp <> '101' AND cab.tipo_comp <> '103' and cab.tipo_comp <> '104' AMD cab.estado = '1'  $critcons $critcons2 AND det.centrocosto LIKE '%$ncc%' AND det.cuenta!='' ORDER BY cab.tipo_comp, cab.numerotipo, det.id_det";
+						$res = mysqli_query($linkbd, $sqlr);
+						$saldoperant = 0;
+						while ($row = mysqli_fetch_row($res)) {
+							$saldoperant = $row[1];
+						}
+
+						$saldant = round($compini + $saldoperant, 2);
+						$compinicial = $saldant;
+
+						$vigFec = explode('-', $fechaf);
+
+						$docReversados = [];
+						//Validar comprobantes de reversion
+						if ($_POST['sinReversion'] == 1) {
+							//buscar los comprobantes revesados con sus pares
+
+							$sqrlRev = "SELECT tipo_comp, numerotipo FROM comprobante_cab WHERE tipo_comp > 2000 AND fecha between '$fechaf' AND '$fechaf2' AND estado = '1' ORDER BY tipo_comp, numerotipo";
+							$resRev = mysqli_query($linkbd, $sqrlRev);
+							while ($rowRev = mysqli_fetch_row($resRev)) {
+								array_push($docReversados, "{$rowRev[0]} {$rowRev[1]}");
+								array_push($docReversados, ($rowRev[0] - 2000) . " " . $rowRev[1]);
+							}
+						}
+
+						$condicionRev = " AND det.id_comp NOT IN ('" . implode("','", $docReversados) . "') ";
+						$condicionIni = "";
+						if ($vigFec[0] > 2017) {
+							$condicionIni = "AND cab.tipo_comp <> '7'";
+						}
+
+						$fechas = array();
+						$vtipocomps = array();
+						$tipocomps = array();
+						$ncomps = array();
+						$ccs = array();
+						$terceros = array();
+						$nterceros = array();
+						$detalles = array();
+						$saldanteriores = array();
+						$debitos = array();
+						$creditos = array();
+						$nuevosaldos = array();
+						$diferencia = array();
+						$vnominas = array();
+						$valorvk = array();
+
+						if ($nresumido == 1) {
+							$sqlr = "SELECT cab.numerotipo, cab.tipo_comp, cab.fecha, cab.concepto, det.cuenta, det.tercero, det.centrocosto, det.detalle, sum(det.valdebito), sum(det.valcredito) 
+									FROM comprobante_cab cab, comprobante_det det
+									WHERE det.cuenta='$vncuenta' 
+									AND cab.fecha BETWEEN '$fechaf' AND '$fechaf2' 
+									AND det.tipo_comp=cab.tipo_comp 
+									AND det.numerotipo=cab.numerotipo  
+									AND cab.estado='1' 
+									$condicionRev $condicionIni 
+									AND cab.tipo_comp<>'102' 
+									AND cab.tipo_comp<>'103' 
+									AND cab.tipo_comp<>'101' 
+									$critcons $critcons2 $critconscierre 
+									AND det.centrocosto LIKE '%$ncc%' 
+									AND det.cuenta!='' 
+									GROUP BY cab.numerotipo, cab.tipo_comp 
+									ORDER BY cab.fecha ASC ";
+						} else {
+							$sqlr = "SELECT cab.numerotipo, cab.tipo_comp, cab.fecha, cab.concepto, det.cuenta, det.tercero, det.centrocosto, det.detalle, SUM(det.valdebito) as valdebito, SUM(det.valcredito) as valcredito
+									FROM comprobante_cab cab, comprobante_det det 
+									WHERE det.cuenta='$vncuenta' 
+									AND cab.fecha BETWEEN '$fechaf' AND '$fechaf2' 
+									AND det.tipo_comp=cab.tipo_comp 
+									AND det.numerotipo=cab.numerotipo  
+									AND cab.estado='1' 
+									$condicionRev $condicionIni 
+									AND cab.tipo_comp<>'102' 
+									AND cab.tipo_comp<>'103' 
+									AND cab.tipo_comp<>'101' 
+									$critcons $critcons2 $critconscierre 
+									AND det.centrocosto LIKE '%$ncc%' 
+									AND det.cuenta!='' 
+									GROUP BY det.tercero, det.id_comp
+									HAVING COUNT(DISTINCT det.id_comp) = 1
+									ORDER BY cab.fecha ASC , cab.tipo_comp ASC ";
+						}
+						$res = mysqli_query($linkbd, $sqlr);
+						while ($row = mysqli_fetch_row($res)) {
+							$sqlr = "SELECT * FROM tipo_comprobante WHERE codigo = $row[1]";
+							$res2 = mysqli_query($linkbd, $sqlr);
+							$row2 = mysqli_fetch_row($res2);
+							$nt = buscatercero($row[5]);
+							$ns = $saldant + $row[8] - $row[9];
+							$nc = buscacuenta($row[4]);
+
+							$fechas[] = $row[2];
+							$vtipocomps[] = $row[1];
+							$tipocomps[] = $row2[1];
+							$ncomps[] = $row[0];
+							$ccs[] = $row[6];
+							$terceros[] = $row[5];
+							$nterceros[] = $nt;
+							$detalles[] = $row[7];
+							$saldanteriores[] = $saldant;
+							$debitos[] = $row[8];
+							$creditos[] = $row[9];
+							$nuevosaldos[] = $ns;
+
+							$sumad += $row[8];
+							$sumac += $row[9];
+							$saldant = $ns;
+						}
+						for ($x = 0; $x < count($fechas); $x++) {
+
+							$estilo_td = "class='saludo3'";
+							$idvalida = $ncomps[$x];
+							$idStyle = "id = '$vtipocomps[$x]_$idvalida'";
+							
+
+							if ($vtipocomps[$x] == 4) { 
+
+								$idvalida = $ncomps[$x];
+
+								if ($nresumido == 1) {
+									$sqlvl = "SELECT DISTINCT det.id_egreso
+									FROM tesoegresosnomina_det det 
+									INNER JOIN tesoegresosnomina cab 
+									ON det.id_egreso = cab.id_egreso 
+									WHERE det.id_orden = '$idvalida' AND cab.estado = 'S'";
+								} else {
+									$sqlvl = "SELECT DISTINCT det.id_egreso 
+									FROM tesoegresosnomina_det det 
+									INNER JOIN tesoegresosnomina cab 
+									ON det.id_egreso = cab.id_egreso 
+									WHERE det.id_orden = '$idvalida' AND det.tercero = '$terceros[$x]' AND cab.estado = 'S'";
+								}
+
+								$resvl = mysqli_query($linkbd, $sqlvl);
+
+								$valorvk[$x] = 0;
+								$vnominas[$x] = '';
+
+								while ($rowvl = mysqli_fetch_row($resvl)) {
+									$sqlvk = "SELECT SUM(det.valdebito), SUM(det.valcredito), det.numerotipo 
+									FROM comprobante_det det 
+									INNER JOIN comprobante_cab cab 
+									ON det.numerotipo = cab.numerotipo AND det.tipo_comp = cab.tipo_comp 
+									WHERE det.tipo_comp = '17' AND det.numerotipo = '$rowvl[0]' AND det.cuenta = '$vncuenta' AND cab.estado = '1'";
+									
+									$resvk = mysqli_query($linkbd, $sqlvk);
+									$rowvk = mysqli_fetch_row($resvk);
+									
+									$valorvk[$x] += $rowvk[0] - $rowvk[1];
+									
+									if ($vnominas[$x] == '') {
+										$vnominas[$x] = $rowvk[2];
+									} else {
+										$vnominas[$x] = $vnominas[$x] . " - " . $rowvk[2];
+									}
+								}
+								$diferencia[$x] = $creditos[$x] - $debitos[$x] - $valorvk[$x];
+
+								echo "
+									<tr $estilo $idStyle onclick=\"toggleResaltarFila('17_{$vnominas[$x]}')\">
+										<td $estilo_td>{$fechas[$x]}</td>
+										<td $estilo_td>{$tipocomps[$x]}</td>
+										<td $estilo_td>{$ncomps[$x]}</td>
+										<td $estilo_td>{$ccs[$x]}</td>
+										<td $estilo_td>{$nterceros[$x]}</td>
+										<td $estilo_td>{$detalles[$x]}</td>
+										<td $estilo_td>" . number_format($debitos[$x], 2) . "</td>
+										<td $estilo_td>" . number_format($creditos[$x], 2) . "</td>
+										<td $estilo_td >{$vnominas[$x]}</td>
+										<td $estilo_td>" . number_format($valorvk[$x], 2) . "</td>
+										<td $estilo_td>" . number_format($diferencia[$x], 2) . "</td>
+									</tr>";
+							} else {
+								$diferencia[$x] = "-";
+								if($vtipocomps[$x] != 17){
+									$estilo_td = "class='saludo3' style='background-color: #e9a0ef;'";
+								}
+								
+								echo "
+									<tr $estilo $idStyle>
+										<td $estilo_td>{$fechas[$x]}</td>
+										<td $estilo_td>{$tipocomps[$x]}</td>
+										<td $estilo_td>{$ncomps[$x]}</td>
+										<td $estilo_td>{$ccs[$x]}</td>
+										<td $estilo_td>{$nterceros[$x]}</td>
+										<td $estilo_td>{$detalles[$x]}</td>
+										<td $estilo_td>" . number_format($debitos[$x], 2) . "</td>
+										<td $estilo_td>" . number_format($creditos[$x], 2) . "</td>
+										<td $estilo_td> - </td>
+										<td $estilo_td> - </td>
+										<td $estilo_td> - </td>
+									</tr>";
+							}
+						}
+						$_SESSION['datos_nomia_egreso_excel'] = array(
+							'fechas' => $fechas,
+							'vtipocomps' => $vtipocomps,
+							'tipocomps' => $tipocomps,
+							'ncomps' => $ncomps,
+							'ccs' => $ccs,
+							'terceros' => $terceros,
+							'nterceros' => $nterceros,
+							'detalles' => $detalles,
+							'debitos' => $debitos,
+							'creditos' => $creditos,
+						);
 					}
-				}
 				?>
 
 			</table>
