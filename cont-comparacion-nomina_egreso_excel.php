@@ -76,8 +76,8 @@
 		->setCellValue ("H$i", $datos['creditos'][$ii])
 		->setCellValue ("I$i", $datos['vnominas'][$ii])
 		->setCellValue ("J$i", $datos['valorvk'][$ii])
-		->setCellValue ("K$i", '');
-		$objPHPExcel->getActiveSheet()->getStyle("A$i:I$i")->applyFromArray($borders);
+		->setCellValue ("K$i", $datos['diferencia'][$ii]);
+		$objPHPExcel->getActiveSheet()->getStyle("A$i:K$i")->applyFromArray($borders);
 		$i++;
 	}
 	//----Propiedades de la hoja 1
@@ -88,7 +88,10 @@
 	$objPHPExcel->getActiveSheet()->getColumnDimension('E')->setAutoSize(true); 
 	$objPHPExcel->getActiveSheet()->getColumnDimension('F')->setAutoSize(true); 
 	$objPHPExcel->getActiveSheet()->getColumnDimension('G')->setAutoSize(true); 
-	$objPHPExcel->getActiveSheet()->getColumnDimension('H')->setAutoSize(true); 
+	$objPHPExcel->getActiveSheet()->getColumnDimension('H')->setAutoSize(true);
+	$objPHPExcel->getActiveSheet()->getColumnDimension('I')->setAutoSize(true); 
+	$objPHPExcel->getActiveSheet()->getColumnDimension('J')->setAutoSize(true); 
+	$objPHPExcel->getActiveSheet()->getColumnDimension('K')->setAutoSize(true); 
 
 	$objPHPExcel->getActiveSheet()->getStyle('A4:A' . ($i - 1))->getNumberFormat()->setFormatCode('dd/mm/yyyy');
     $objPHPExcel->getActiveSheet()->getStyle('A4:A' . ($i - 1))->getAlignment()->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
@@ -98,7 +101,7 @@
 
 //----Guardar documento----
 header('Content-Type: application/vnd.ms-excel');
-header('Content-Disposition: attachment;filename="compaacion momina - egreso.xlsx"');
+header('Content-Disposition: attachment;filename="comparacion momina - egreso.xlsx"');
 header('Cache-Control: max-age=0');
  
 $objWriter=PHPExcel_IOFactory::createWriter($objPHPExcel,'Excel2007');
