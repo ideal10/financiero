@@ -566,6 +566,8 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 							'vnominas' => $vnominas,
 							'valorvk' => $valorvk,
 							'diferencia' => $diferencia,
+							'saldanteriores' => $saldanteriores,
+							'nuevosaldos' => $nuevosaldos,
 						);
 					}
 				?>
