@@ -15,7 +15,7 @@
             meta => codigo de meta
             */
 
-            $con = isset($parametros['con']) ? $parametros['con'] : getConexion();
+            $con = isset($parametros['con']) ? $parametros['con'] : new Mysql();
             $inicial = 0;
             $adicion = 0;
             $reduccion = 0;
@@ -271,7 +271,7 @@
             vig_gasto => vigencia del gasto
             vigencia => año de consulta
             */
-            $con = getConexion();
+            $con = new Mysql();
             
             $sql_inicial = "SELECT SUM(valor) AS valor_total_inicial 
             FROM ccpetinicialing 
@@ -331,7 +331,7 @@
             $vigenciaGasto = isset($data['vigencia_gasto']) ? $data['vigencia_gasto'] : "%";
             $detalleSectorial = isset($data['detalle_sectorial']) ? $data['detalle_sectorial'] : "%";
             
-            $con = getConexion();
+            $con = new Mysql();
             $sql = "SELECT fx_ccpet_saldodisponibilidad(
                 '$id',
                 '$vigencia',
@@ -353,7 +353,7 @@
 
         public static function getParametroRubro($tipo){
             try {
-                $con = getConexion();
+                $con = new Mysql();
                 $sql = "SELECT * FROM ccpet_parametros_rubro WHERE tipo = '$tipo'";
                 $request = $con->select($sql);
                 if(empty($request)){ 
@@ -450,7 +450,7 @@
         }
 
         public static function getSubprograma($codigo){
-            $con = getConexion();
+            $con = new Mysql();
             $sql = "SELECT concat(codigo,codigo_subprograma) as codigo FROM ccpetprogramas WHERE codigo = '$codigo'";
             $codigo = $con->select($sql)['codigo'];
             $codigoFormato = formatCodigo($codigo,[2,2,4]);
@@ -466,14 +466,14 @@
 
         public static function getNombreFuente($codigo){
             $version = getVersionGastosCcpet();
-            $con = getConexion();
+            $con = new Mysql();
             $sql = "SELECT nombre FROM ccpet_fuentes_cuipo WHERE  codigo_fuente = '$codigo'";
             $request = $con->select($sql)['nombre'];
             return $request;
         }
 
         public static function getCuentasSectores(){
-            $con = getConexion();
+            $con = new Mysql();
 			$sql = "SELECT * FROM ccpet_cuentasectores";
 			$request = $con->select_all($sql);
 			return $request;

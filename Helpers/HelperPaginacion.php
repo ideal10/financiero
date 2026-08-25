@@ -9,7 +9,7 @@
                 $limit = " LIMIT $intInicio,$intPaginas";
             }
 
-            $con = getConexion();
+            $con = new Mysql();
             $sql = "SELECT 
             cab.id,
             cab.bpin,
@@ -97,7 +97,7 @@
                 $limit = " LIMIT $intInicio,$intPaginas";
             }
 
-            $con = getConexion();
+            $con = new Mysql();
             $sql = "SELECT det.indicador as codigo, ind.indicador_producto as nombre,ind.unidad_medida 
             FROM plan_banco_proyectos_det det
             INNER JOIN ccpetproductos ind ON ind.codigo_indicador = det.indicador AND det.banco_proyecto_id = $intBpin
@@ -139,7 +139,7 @@
                 $limit = " LIMIT $intInicio,$intPaginas";
             }
 
-            $con = getConexion();
+            $con = new Mysql();
             $sql = "SELECT det.meta as codigo,ins.vigencia 
             FROM plan_banco_proyectos_det det
             INNER JOIN plan_inscripcion_proyectos ins ON det.banco_proyecto_id = ins.banco_proyecto_id
@@ -182,7 +182,7 @@
                 $limit = " LIMIT $intInicio,$intPaginas";
             }
 
-            $con = getConexion();
+            $con = new Mysql();
             $sql = "SELECT det.fuente as codigo,f.nombre,det.valor,det.medio_pago 
             FROM plan_banco_proyectos_det det
             INNER JOIN ccpet_fuentes_cuipo f ON f.codigo_fuente = det.fuente
@@ -217,7 +217,7 @@
             if($intPaginas != 0){
                 $limit = " LIMIT $intInicio,$intPaginas";
             }
-            $con = getConexion();
+            $con = new Mysql();
             $sql = "SELECT grupo as codigo, titulo as nombre
             FROM ccpetservicios
             WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables) AND LENGTH(grupo) = 5 AND (grupo LIKE '$strBuscar%' OR titulo LIKE '%$strBuscar%')
@@ -251,7 +251,7 @@
             if($intPaginas != 0){
                 $limit = " LIMIT $intInicio,$intPaginas";
             }
-            $con = getConexion();
+            $con = new Mysql();
             $sql = "SELECT cdp.consvigencia as codigo, cdp.vigencia, cdp.objeto as nombre,cdp.solicita,cdp.fecha 
             FROM ccpetcdp cdp
             INNER JOIN hum_nom_cdp_rp nom ON nom.vigencia = cdp.vigencia AND cdp.consvigencia = nom.cdp
@@ -339,7 +339,7 @@
             if($intPaginas != 0){
                 $limit = " LIMIT $intInicio,$intPaginas";
             }
-            $con = getConexion();
+            $con = new Mysql();
             $sql = "SELECT *, CASE WHEN razonsocial IS NULL OR razonsocial = ''
             THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)
             ELSE razonsocial END AS nombre,
@@ -369,7 +369,7 @@
             if($intPaginas != 0){
                 $limit = " LIMIT $intInicio,$intPaginas";
             }
-            $con = getConexion();
+            $con = new Mysql();
 
             $sql = "SELECT
             cdprp.id,
@@ -454,7 +454,7 @@
             }
 
             $vigencia = getVigenciaActual();
-            $con = getConexion();
+            $con = new Mysql();
             $sql = "SELECT
             cp.id,
             cp.codigo,
@@ -799,7 +799,7 @@
                 $strProducto = " AND SUBSTR(cpp.indicador,1,7) = '$strProducto'";
             }
 
-            $con = isset($filtros['con']) ? $filtros['con'] : new Mysql();$con = getConexion();
+            $con = isset($filtros['con']) ? $filtros['con'] : new Mysql();$con = new Mysql();
             $sql = "SELECT DISTINCT
             cpp.id,
             cpp.codigo,
@@ -1066,7 +1066,7 @@
             if($intPaginas != 0){
                 $limit = " LIMIT $intInicio,$intPaginas";
             }
-            $con = getConexion();
+            $con = new Mysql();
             $sql="SELECT id,codigo_fuente as codigo, nombre
             FROM ccpet_fuentes_cuipo
             WHERE version = '1' AND (codigo_fuente LIKE '%$strBuscar%' OR nombre LIKE '%$strBuscar%') ORDER BY codigo_fuente $limit";
@@ -1096,7 +1096,7 @@
             if($intPaginas != 0){
                 $limit = " LIMIT $intInicio,$intPaginas";
             }
-            $con = getConexion();
+            $con = new Mysql();
             $sql = "SELECT
                     IF(t1.codigo_auxiliar IS NULL OR t1.codigo_auxiliar = '', t1.codigo, CONCAT(t1.codigo, '-', t1.codigo_auxiliar)) AS codigo,
                     IF(t1.codigo_auxiliar IS NULL OR t1.codigo_auxiliar = '', t1.nombre, CONCAT(t1.nombre, '-', t1.nombre_auxiliar)) AS nombre,
@@ -1131,7 +1131,7 @@
             if($intPaginas != 0){
                 $limit = " LIMIT $intInicio,$intPaginas";
             }
-            $con = getConexion();
+            $con = new Mysql();
             $sql = "SELECT 
             IF(codigo_auxiliar IS NULL OR codigo_auxiliar = '', codigo, CONCAT(codigo, '-', codigo_auxiliar)) AS codigo,
             IF(codigo_auxiliar IS NULL OR codigo_auxiliar = '', nombre, CONCAT(nombre, '-', nombre_auxiliar)) AS nombre
@@ -1165,7 +1165,7 @@
             if($intPaginas != 0){
                 $limit = " LIMIT $intInicio,$intPaginas";
             }
-            $con = getConexion();
+            $con = new Mysql();
             $sql = "SELECT TB2.razonsocial as nombre,TB1.cuenta,TB1.ncuentaban as cuenta_banco,TB1.tipo, TB1.tercero
             FROM tesobancosctas TB1
             INNER JOIN terceros TB2 ON TB1.tercero = TB2.cedulanit

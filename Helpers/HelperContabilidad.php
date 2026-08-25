@@ -10,7 +10,7 @@
             $centroCosto = $data['centro_costo'];
             $doble = isset($data['doble']) && $data['doble'] ? true : false; 
 
-            $con = getConexion();
+            $con = new Mysql();
             $sql="(SELECT * FROM conceptoscontables_det
             WHERE estado='S' AND modulo='$modulo' AND codigo='$concepto' AND tipo='$tipo' AND cc='$centroCosto'
             AND fechainicial = fechainicial <= '$fecha'
@@ -60,7 +60,7 @@
         }
 
         public static function setComprobanteDet($data){
-            $con = getConexion();
+            $con = new Mysql();
             $arrConcepto = $data['conceptos'];
             $intIdConcepto = $data['concepto'];
             $strCentroCosto = $data['centro'];

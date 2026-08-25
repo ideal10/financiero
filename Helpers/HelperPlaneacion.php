@@ -2,7 +2,7 @@
     class HelperPlaneacion{
 
         public static function getIndicadores(string $programa){
-            $con = getConexion();
+            $con = new Mysql();
             $sql = "SELECT * FROM plan_indicativo_det_indicadores WHERE SUBSTRING(codigo,1,4) = '$programa'";
             $request = $con->select_all($sql);
 
@@ -39,7 +39,7 @@
         }
 
         public static function getNombreMeta($data){
-            $con = getConexion();
+            $con = new Mysql();
             $indicador = $data['indicador'];
             $meta = $data['meta'];
             $bpin = $data['bpin'];
@@ -62,7 +62,7 @@
         }
 
         public static function getMeta($data){
-            $con = getConexion();
+            $con = new Mysql();
             $indicador = $data['indicador'];
             $meta = $data['meta'];
             $bpin = $data['bpin'];
@@ -88,7 +88,7 @@
         }
 
         public static function getSectoresBancoProyectos(){
-            $con = getConexion();
+            $con = new Mysql();
             $sql = "SELECT 
             cab.sector as codigo,
             se.nombre
@@ -102,7 +102,7 @@
         }
 
         public static function getProgramasBancoProyectos(){
-            $con = getConexion();
+            $con = new Mysql();
             $sql = "SELECT 
             cab.sector,
             cab.programa as codigo,
@@ -116,7 +116,7 @@
         }
 
         public static function getProductosBancoProyectos($programa=""){
-            $con = getConexion();
+            $con = new Mysql();
             $sql = "SELECT 
             cab.programa,
             SUBSTR(det.indicador,1,7) as codigo,
@@ -132,7 +132,7 @@
         }
 
         public static function getIndicadoresBancoProyectos($producto=""){
-            $con = getConexion();
+            $con = new Mysql();
             $sql = "SELECT 
             cpro.cod_producto as producto,
             det.indicador as codigo,
@@ -148,7 +148,7 @@
         }
 
         public static function getMetasBancoProyectos($indicador=""){
-            $con = getConexion();
+            $con = new Mysql();
             $sql = "SELECT 
             det.indicador,
             cab.bpin,

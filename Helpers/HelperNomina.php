@@ -2,14 +2,14 @@
     class HelperNomina{
 
         public static function getParametrosNomina(){
-            $con = getConexion();
+            $con = new Mysql();
             $sql = "SELECT * FROM humparametrosliquida";
             $request = $con->select($sql);
             return $request;
         }
 
         public static function getParafiscales(){
-            $con = getConexion();
+            $con = new Mysql();
             $sql = "SELECT codigo,nombre,tipo,estado,porcentaje FROM humparafiscalesccpet";
             $request = $con->select_all($sql);
             return [
@@ -24,7 +24,7 @@
         }
 
         public static function getVariablesPago(){
-            $con = getConexion();
+            $con = new Mysql();
 			$sql = "SELECT * FROM ccpethumvariables WHERE estado = 'S'";
 			$request = $con->select_all($sql);
 			if(!empty($request)){
@@ -50,7 +50,7 @@
 		}
 
         public static function getFondoSolidario(){
-            $con = getConexion();
+            $con = new Mysql();
             $salario = HelperNomina::getVariablesGenerales()['salario'];
             $sql = "SELECT * FROM humfondosoli WHERE estado = 'S'";
             $request = $con->select_all($sql);
@@ -63,14 +63,14 @@
         }
 
         public static function getVariablesGenerales(){
-            $con = getConexion();
+            $con = new Mysql();
             $sql = "SELECT salario,transporte,alimentacion,uvt FROM admfiscales ORDER BY vigencia DESC";
             $request = $con->select($sql);
             return $request;
         }
 
         public static function getContrato($id){
-            $con = getConexion();
+            $con = new Mysql();
 
             $sql = "SELECT
             cab.id as codigo,
@@ -189,7 +189,7 @@
         }
 
         public static function getVariablesParafiscales(){
-            $con = getConexion();
+            $con = new Mysql();
 			$sql = "SELECT codigo,funcionamiento,inversion,gastoscomerc as comercial,sector
 			FROM humparafiscalesccpet_det WHERE estado = 'S'";
 			$request = $con->select_all($sql);
@@ -197,7 +197,7 @@
 		}
 
         public static function getCargo($cargo,$tercero){
-            $con = getConexion();
+            $con = new Mysql();
 
             $sql = "SELECT
             c.codcargo as codigo,
