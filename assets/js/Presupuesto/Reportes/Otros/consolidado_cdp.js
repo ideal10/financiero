@@ -72,7 +72,7 @@ const app = {
             const form = document.createElement("form");
             form.method ="post";
             form.target="_blank";
-            form.action=base_url+"/presupuesto/reportes/otros/consolidado-rp-excel";
+            form.action=base_url+"/presupuesto/reportes/otros/consolidado-cdp-excel";
 
             function addField(name,value){
                 const input = document.createElement("input");

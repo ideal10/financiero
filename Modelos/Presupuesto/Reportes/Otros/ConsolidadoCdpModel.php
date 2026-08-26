@@ -50,6 +50,7 @@
                 WHERE cab.fecha  BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
                 AND cab.tipo_mov='201' 
                 AND det.tipo_mov='201'
+                AND cab.estado != 'N'
                 AND det.seccion_presupuestal LIKE '$this->strDependencia%'
                 AND det.cuenta LIKE '$this->strTipo%'
                 AND det.codigo_vigenciag LIKE '$this->strVigencia%'
@@ -71,7 +72,6 @@
             $arrSaldosRp = $this->getSaldosRp();
             $arrSaldosOrden = $this->getSaldosOrdenPago();
             $arrSaldosNomina = $this->getSaldosNomina();
-            dep($arrSaldosNomina);exit;
             $arrSaldosPago = $this->getSaldoPago();
             $arrSaldosPagoNomina = $this->getSaldosPagoNomina();
 
@@ -81,7 +81,9 @@
                 $arrRubro = $rubro->getRubro($req);
                 $req["nombre_rubro"] = $arrRubro["nombre"];
                 $req["rubro"] = $arrRubro["codigo"];
-                $req["valor_rp"] = round($req["valor"]-$arrSaldosRp[$key],2);
+                $req["valor_cdp"] = round($req["valor"]-$arrSaldosCdp[$key],2);
+                $req["valor_rp"] = round($arrSaldosRp[$key]);
+                $req["valor_saldo"] = $req["valor_cdp"] - $req["valor_rp"];
                 $req['valor_obligacion'] = round($arrSaldosOrden[$key]+$arrSaldosNomina[$key],2);
                 $req['valor_egreso'] = round($arrSaldosPago[$key]+$arrSaldosPagoNomina[$key],2);
 
@@ -142,6 +144,7 @@
                 cab.consvigencia as rp,
                 cab.idcdp as cdp,
                 det.bpim,
+                det.cuenta,
                 det.indicador_producto as indicador, 
                 det.fuente, 
                 det.seccion_presupuestal as dependencia,
@@ -175,7 +178,7 @@
                 det.productoservicio,
                 cab.consvigencia,
                 cab.idcdp
-                ORDER BY cab.consvigencia";
+                ORDER BY cab.idcdp";
             $request = $this->select_all($sql);
 
             $arrRp = [];
@@ -187,6 +190,7 @@
                 cab.consvigencia as rp,
                 cab.idcdp as cdp,
                 det.bpim,
+                det.cuenta,
                 det.indicador_producto as indicador, 
                 det.fuente, 
                 det.seccion_presupuestal as dependencia,
@@ -234,7 +238,6 @@
                     $arrRp[$key]["valor"] = $arrRp[$key]["valor"] - $arrRpReversado[$key]["valor"];
                 }
             }
-
             return $arrRp;
         }
 
@@ -268,8 +271,8 @@
             det.codigo_vigenciag,
             det.medio_pago,
             det.productoservicio,
-            cab.id_rp
-            ORDER BY cab.id_rp";
+            rp.idcdp
+            ORDER BY rp.idcdp";
 
             $request = $this->select_all($sql);
             $arrSaldos = [];
@@ -311,8 +314,8 @@
             det.codigo_vigenciag,
             det.medio_pago,
             det.productoservicio,
-            cab.consvigencia
-            ORDER BY cab.consvigencia";
+            cab.idcdp
+            ORDER BY cab.idcdp";
 
             $request = $this->select_all($sql);
             $arrSaldos = [];
@@ -325,8 +328,8 @@
         }
 
         private function getSaldoPago(){
-            $sql = "SELECT sum(det.valor),
-            ope.id_rp as rp,
+            $sql = "SELECT sum(det.valor) as valor,
+            rp.idcdp as cdp,
             det.cuentap as cuenta,
             det.fuente,
             det.bpim,
@@ -338,6 +341,7 @@
             FROM tesoegresos cab
             INNER JOIN tesoordenpago_det det ON det.id_orden = cab.id_orden AND det.vigencia = cab.vigencia
             INNER JOIN tesoordenpago ope ON ope.id_orden = cab.id_orden
+            INNER JOIN ccpetrp as rp ON rp.consvigencia = ope.id_rp AND rp.vigencia = ope.vigencia
             WHERE cab.fecha BETWEEN '$this->strFechaInicial' AND '$this->strFechaFinal'
             AND det.seccion_presupuestal LIKE '$this->strDependencia%'
             AND det.codigo_vigenciag LIKE '$this->strVigencia%'
@@ -353,8 +357,8 @@
             det.codigo_vigenciag,
             det.medio_pago,
             det.productoservicio,
-            ope.id_rp
-            ORDER BY ope.id_rp";
+            rp.idcdp
+            ORDER BY rp.idcdp";
 
             $request = $this->select_all($sql);
             $arrSaldos = [];
@@ -368,7 +372,7 @@
 
         private function getSaldosPagoNomina(){
             $sql = "SELECT SUM(det.valordevengado) as valor,
-            nom.id_rp as rp,
+            nom.id_cdp as cdp,
             det.cuentap as cuenta,
             det.fuente,
             det.bpin as bpim,
@@ -403,8 +407,8 @@
             det.vigencia_gasto,
             det.medio_pago,
             det.productoservicio,
-            nom.id_rp
-            ORDER BY nom.id_rp";
+            nom.id_cdp
+            ORDER BY nom.id_cdp";
 
             $request = $this->select_all($sql);
             $arrSaldos = [];

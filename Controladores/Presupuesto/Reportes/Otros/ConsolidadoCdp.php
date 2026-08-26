@@ -38,13 +38,13 @@
                     "vigencia"=>$filtros["vigencia"]
                 ]);
     
-                $data['titulo_pagina'] = "REPORTE DE COMPROMISOS";
-                $data['nombre_archivo'] ="reporte_compromisos_".rand()*1000;
+                $data['titulo_pagina'] = "REPORTE DE DISPONIBILIDADES";
+                $data['nombre_archivo'] ="reporte_disponibilidades_".rand()*1000;
     
                 $data['modulo'] = "PRESUPUESTO";
                 $data['filtros'] = $filtros;
                 $data['data'] = $request;
-                $this->view->getView($this,"Presupuesto/Reportes/Otros/consolidado-rp-excel",$data,true);
+                $this->view->getView($this,"Presupuesto/Reportes/Otros/consolidado-cdp-excel",$data,true);
             }
         }
 
@@ -68,8 +68,6 @@
                 $strDependencia = strClean($_POST['dependencia']);
                 $strTipo = strClean($_POST['tipo']);
                 $strVigencia = strClean($_POST['vigencia']);
-                $strFiltroSaldo = strClean($_POST['filtro_saldo']);
-                $strFiltroPagar = strClean($_POST['filtro_pagar']);
 
                 $request = $this->model->selectDatos([
                     "fecha_inicial"=>$strFechaInicial,
@@ -84,85 +82,49 @@
                 $total = count($arrDatos);
                 $totalSaldo = 0;
                 $totalRp = 0;
+                $totalCdp = 0;
                 $totalObligacion = 0;
                 $totalPago = 0;
-                $totalPagar = 0;
 
                 $arrReporte = [];
                 for ($i=0; $i < $total ; $i++) {
                     $det = $arrDatos[$i];
 
-                    $det['valor_pagar']= $det['valor_obligacion']-$det['valor_egreso'];
-                    $det['valor_saldo']= $det['valor_rp']-$det['valor_obligacion'];
                     $det['descripcion'] = $det['nombre_cuenta'];
-
                     $det['format_saldo'] = formatNum($det['valor_saldo']);
-                    $det['format_pagar'] = formatNum($det['valor_pagar']);
+                    $det['format_cdp'] = formatNum($det['valor_cdp']);
                     $det['format_rp'] = formatNum($det['valor_rp']);
                     $det['format_obligacion'] = formatNum($det['valor_obligacion']);
                     $det['format_egreso'] = formatNum($det['valor_egreso']);
 
-                    if($this->filtroDatos($strFiltroSaldo,$strFiltroPagar,$det)){
-                        array_push($arrReporte,$det);
-                        $totalSaldo += $det['valor_saldo'];
-                        $totalRp += $det['valor_rp'];
-                        $totalObligacion += $det['valor_obligacion'];
-                        $totalPago += $det['valor_egreso'];
-                        $totalPagar += $det['valor_pagar'];
-                    }
+                    
+                    array_push($arrReporte,$det);
+                    $totalSaldo += $det['valor_saldo'];
+                    $totalRp += $det['valor_rp'];
+                    $totalCdp += $det['valor_cdp'];
+                    $totalObligacion += $det['valor_obligacion'];
+                    $totalPago += $det['valor_egreso'];
+                    
 
                 }
                 $arrData = [
                     "datos"=>$arrReporte,
                     "totales"=>[
-                        "total_saldo"=>$totalSaldo,
+                        "total_cdp"=>$totalCdp,
                         "total_rp"=>$totalRp,
+                        "total_saldo"=>$totalSaldo,
                         "total_obligacion"=>$totalObligacion,
                         "total_egreso"=>$totalPago,
-                        "total_pagar"=>$totalPagar,
                         "format_saldo"=>formatNum($totalSaldo),
+                        "format_cdp"=>formatNum($totalCdp),
                         "format_rp"=>formatNum($totalRp),
                         "format_obligacion"=>formatNum($totalObligacion),
                         "format_egreso"=>formatNum($totalPago),
-                        "format_pagar"=>formatNum($totalPagar)
                     ]
                 ];
                 echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
             }
             die();
-        }
-
-        private function filtroDatos($strFiltroSaldo,$strFiltroPagar,$det){
-            $flag = false;
-            if($strFiltroSaldo == 1 && $strFiltroPagar == "" && $det['valor_saldo'] > 0){
-                $flag = true;
-            }
-            if($strFiltroPagar == 1 && $strFiltroSaldo == "" && $det['valor_pagar'] > 0){
-                $flag = true;
-            }
-            if($strFiltroSaldo == 2 && $strFiltroPagar == "" && $det['valor_saldo'] == 0){
-                $flag = true;
-            }
-            if($strFiltroPagar == 2 && $strFiltroSaldo == "" && $det['valor_pagar'] == 0){
-                $flag = true;
-            }
-            if($strFiltroSaldo == 1 && $strFiltroPagar == 1 && $det['valor_saldo'] > 0 && $det['valor_pagar'] > 0){
-                $flag = true;
-            }
-            if($strFiltroSaldo == 1 && $strFiltroPagar == 2 && $det['valor_saldo'] > 0 && $det['valor_pagar'] == 0){
-                $flag = true;
-            }
-            if($strFiltroSaldo == 2 && $strFiltroPagar == 2 && $det['valor_saldo'] == 0 && $det['valor_pagar'] == 0){
-                $flag = true;
-            }
-            if($strFiltroSaldo == 2 && $strFiltroPagar == 1 && $det['valor_saldo'] == 0 && $det['valor_pagar'] > 0){
-                $flag = true;
-            }
-            if($strFiltroSaldo == "" && $strFiltroPagar == ""){
-                $flag = true;
-            }
-
-            return $flag;
         }
     }
 ?>

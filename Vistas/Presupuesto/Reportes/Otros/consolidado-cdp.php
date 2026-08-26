@@ -51,7 +51,27 @@
             </tr>
         </thead>
         <tbody>
-            
+            <tr v-for="(data,index) in arrInfo" :key="index">
+                <td class="text-center">{{data.cdp}}</td>
+                <td class="text-nowrap">{{data.rubro}}</td>
+                <td>{{data.nombre_rubro}}</td>
+                <td class="text-center">{{data.fecha}}</td>
+                <td class="text-center">{{data.solicita}}</td>
+                <td>{{data.objeto}}</td>
+                <td class="text-right">{{data.format_cdp}}</td>
+                <td class="text-right">{{data.format_rp}}</td>
+                <td class="text-right">{{data.format_saldo}}</td>
+                <td class="text-right">{{data.format_obligacion}}</td>
+                <td class="text-right">{{data.format_egreso}}</td>
+            </tr>
+            <tr class="fw-bold text-right">
+                <td colspan="6">Total:</td>
+                <td>{{arrTotal.format_cdp}}</td>
+                <td>{{arrTotal.format_rp}}</td>
+                <td>{{arrTotal.format_saldo}}</td>
+                <td>{{arrTotal.format_egreso}}</td>
+                <td>{{arrTotal.format_obligacion}}</td>
+            </tr>
         </tbody>
     </table>
 </div>
