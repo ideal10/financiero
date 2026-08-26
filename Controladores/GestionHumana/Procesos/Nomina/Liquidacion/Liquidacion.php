@@ -248,7 +248,7 @@
                 }else{
                     try {
                         $this->model->beginTransaction();
-                        $this->model->commit();
+                        
                         $intConsecutivo = intval($_POST['consecutivo']);
                         $strFecha = strClean($_POST['fecha']);
                         $intMes = intval($arrNovedad['mes']);
@@ -286,10 +286,7 @@
                             $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.");
                         } 
 
-                        if($request > 0 || $intConsecutivo > 0){
-                        }else{
-                            $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo.");
-                        }
+                        $this->model->commit();
                     } catch (Exception $e) {
                         $this->model->rollback();
                         $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo.","error"=>$e->getMessage());
