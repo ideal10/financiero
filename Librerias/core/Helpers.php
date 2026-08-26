@@ -883,7 +883,7 @@
         area => area, nuevo parametro.
         */
 
-        $con = new Mysql();
+        $con = isset($parametros["con"]) ? $parametros["con"] : new Mysql();
         $inicial = 0;
         $adicion = 0;
         $reduccion = 0;
