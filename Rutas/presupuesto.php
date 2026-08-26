@@ -54,6 +54,7 @@
 
     //Otros reportes
     $router->setRoute("presupuesto/reportes/otros/consolidado-rp/","Presupuesto/Reportes/Otros/ConsolidadoRp/reporte");
+    $router->setRoute("presupuesto/reportes/otros/consolidado-cdp/","Presupuesto/Reportes/Otros/ConsolidadoCdp/reporte");
     $router->setRoute("presupuesto/reportes/otros/consolidado-rp-excel/","Presupuesto/Reportes/Otros/ConsolidadoRp/excel");
 
     //comparar Nomina - CDP - RP - Egresos
