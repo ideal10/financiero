@@ -228,7 +228,7 @@
 	$fechaRp = $_POST["fechaRP"];
 	$vigenciaRp = date("Y", strtotime($fechaRp));
 	$valor = $_POST["valor"];
-	$titulo01 = "Los abajos firmantes, actuando en calidad de funcionarios de la entidad $rs, mediante el presente documento, certificamos lo siguiente:";
+	$titulo01 = "Los abajo firmantes, mediante el presente documento, certificamos lo siguiente:";
 	$titulo01 = strtoupper($titulo01);
 	
 	$sql_entrada_cab = "SELECT certifica_alm FROM alm_entrada_servicio_cab WHERE consecutivo = $consecutivo";
