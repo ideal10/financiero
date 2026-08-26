@@ -4,6 +4,7 @@ header("Content-Type: text/html;charset=utf8");
 
 require "comun.inc";
 require "funciones.inc";
+require "Librerias/core/Helpers.php";
 
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
@@ -92,14 +93,18 @@ date_default_timezone_set("America/Bogota");
 						<td width='45%'>
 							<ol>
 								<!-- <li onClick="location.href='cont-comparaegresocxp.php'" class='mgbt3'>Comparar cuentas de egreso y cxp en contabilidad </li> -->
-								<li onClick="location.href='cont-comparacion-liquidacionNomina.php'" class='mgbt3'>Comparar Liquidación de nomina - contabilidad</li>
+								<li onClick="location.href='<?= URL ?>/contabilidad/herramientas/estado-comprobantes/liquidaciones-sin-recaudo/reporte'" style="cursor:pointer">Liquidaciones sin Recaudo</li>
+								<li onClick="location.href='cont-comparacion-liquidacionNomina.php'" class='mgbt3'>Comparar Liquidación de nomina - contabilidad hasta 2025</li>
 								<li onClick="location.href='cont-comparacion-liquidacionNomina2026.php'" class='mgbt3'>Comparar Liquidación de nomina - contabilidad 2026</li>
 								<li onClick="location.href='cont-comparacion-egresoNomina2026.php'" class='mgbt3'>Comparar Egreso de nomina - contabilidad 2026</li>
-								<li onClick="location.href='cont-comparacion-nomina_egreso.php'" class='mgbt3'>Comparar Nomina - Egresos </li>
+
+								<li onClick="location.href='cont-comparacion-nomina_egreso_Old.php'" class='mgbt3'>Comparar Nomina - Egresos Hasta 2025</li>
+								<li onClick="location.href='cont-comparacion-nomina_egreso.php'" class='mgbt3'>Comparar Nomina - Egresos 2026</li>
 
 								<li onClick="location.href='cont-comparacion-liquidacion_ingresos.php'" class='mgbt3'>Comparar Ingresos Liquidacion - Recaudo Transferencia o Ingresos Internos </li>
 								<li onClick="location.href='cont-comparacion-liquidacion_ingresosb.php'" class='mgbt3'>Comparar Liquidacion Ingresos- Recibos de caja</li>
-								<li onClick="location.href='cont-comparacion-liquidacion_egreso.php'" class='mgbt3'>Comparar Obligacion - Egresos </li>
+								<li onClick="location.href='cont-comparacion-liquidacion_egreso.php'" class='mgbt3'>Comparar Obligación - Egresos </li>
+								<li onClick="location.href='cont-comparacion-egreso_liquidacion.php'" class='mgbt3'>Comparar Egresos - Obligación </li>
 								<li onClick="location.href='cont-comparasalidasalmacencontabilidad.php'" class='mgbt3'>Comparar salida por reservas de almacen - contabilidad </li>
 								<?php
 								$query = "SELECT conta_pago FROM tesoparametros";

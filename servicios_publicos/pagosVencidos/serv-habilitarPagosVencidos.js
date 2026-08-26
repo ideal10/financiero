@@ -10,6 +10,7 @@ var app = new Vue({
         facturaVencida: '',
         facturaDeuda: '',
         facturaRecalcular: '',
+        facturaPendiente: '',
     },
 
     mounted: function(){
@@ -126,6 +127,29 @@ var app = new Vue({
                         break;
                 }
             });
-        }
+        },
+
+        vencerFactura() {
+            if (this.facturaPendiente == "") {
+                return false;
+            }
+
+            axios.post(URL+'?action=vencer_factura&id='+this.facturaPendiente).then((response) => {
+                switch (response.data.status) {
+                    case "100":
+                        Swal.fire("Proceso exitoso", "La factura numero " + this.facturaPendiente + " se ha cambiado su estado a vencida", "success");    
+                        this.facturaVencida = "";
+                    break;
+                
+                    case "101":
+                        Swal.fire("Error", "La factura numero " + this.facturaPendiente + " no se encuentra pendiente de pago", "warning");    
+                    break;
+
+                    default:
+                        Swal.fire("Error", "La factura numero" + this.facturaPendiente + " no se pudo habilitar", "warning");    
+                    break;
+                }
+            });
+        },
     },
 });

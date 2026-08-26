@@ -48,6 +48,7 @@
                 $this->intValorTotal = $cab['total_neto'];
                 $this->intValorDevengado = $cab['total_valor'];
                 $this->strTercero = $intTipoEgreso == 2 ? $arrNomina['tercero'] : $cab['tercero'];
+
                 $arrDet = array_filter($arrLiquidacion,function($e)use($cab,$intTipoEgreso){
                     if($intTipoEgreso == 1){
                         return $cab['tercero'] == $e['documento']  && $e['type'] != "total";
@@ -80,9 +81,11 @@
                 insertAuditoria("teso_auditoria","teso_funciones_id",16,"Crear",$this->intIdEgreso,"Egreso nomina","teso_funciones");
                 setComprobanteCab($this->intIdEgreso,$strFecha,$arrNomina['descripcion'],$this->intValorTotal,$tipoComprobante,1,false,$this);
                 //Guardo detalle del egreso
-
+                $medioPago = $this->strMedioPago;
                 foreach ($arrDet as $det) {
                     $idOrden = $intTipoEgreso == 3 ? $det['obligacion'] : $this->intIdOrden;
+                    $medioPago = $intTipoEgreso != 3 ? $medioPago : $det["modo_pago"];
+
                     $arrPtto = $det['presupuesto'];
 
                     if(empty($arrPtto)){
@@ -120,7 +123,7 @@
                             $arrPtto['fuente'],
                             $arrPtto['programatico'],
                             $arrPtto['proyecto'],
-                            $this->strMedioPago,
+                            $medioPago,
                             1,
                             "201",
                             $det['id'],
@@ -188,7 +191,7 @@
                                 $ptto['fuente'],
                                 $ptto['programatico'],
                                 $ptto['proyecto'],
-                                $this->strMedioPago,
+                                $medioPago,
                                 1,
                                 "201",
                                 $det['id'],
@@ -227,6 +230,10 @@
                         }
                     }
                     
+                }
+
+                if($intTipoEgreso == 3){
+                    $this->update("UPDATE tesoegresosnomina SET medio_pago = ? WHERE id_egreso =?",[$medioPago,$this->intIdEgreso]);
                 }
             }
             

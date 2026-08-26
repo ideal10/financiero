@@ -4,11 +4,11 @@
 	$arrFechaFinal = explode("-",$_POST['fecha_final']);
 	$strFechaInicial = $arrFechaInicial[2]."/".$arrFechaInicial[1]."/".$arrFechaInicial[0];
 	$strFechaFinal = $arrFechaFinal[2]."/".$arrFechaFinal[1]."/".$arrFechaFinal[0];
-	$strDestino = $_POST["destino"];
+	$strDestino = $_POST["nombre_destino"];
 	$strModulo = $data['modulo'];
 	$strTitulo = $data['titulo_pagina'];
-	$strDestino = $_POST["destino"];
-	$arrDet = $arrData['banco'];
+	$arrDet = $data["banco"];
+
 	$strFileName = $data['nombre_archivo'];
 	$type = $_POST["type"];
 	$colores = getColores();
@@ -229,7 +229,7 @@
 		$objPHPExcel->getActiveSheet()->getColumnDimension('D')->setAutoSize(true);
 		$objPHPExcel->getActiveSheet()->getColumnDimension('E')->setAutoSize(true);
 	}else{
-		$arrDet = $arrData['banco_det'];
+		$arrDet = $data['banco_det'];
 
 		$objPHPExcel->setActiveSheetIndex(0)
 		->mergeCells('A1:C1')

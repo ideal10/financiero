@@ -14,11 +14,59 @@
             $strObjeto = strclean($this->arrData['objeto']);
             $strFecha = strClean($this->arrData['fecha_solicitud']);
             $strFechaVencimiento = strClean($this->arrData['fecha_vencimiento']);
-            $sql = "INSERT INTO plan_solicitud_proyectos_cab(objeto,total,fecha_solicitud,fecha_vencimiento,solicita) VALUES(?,?,?,?,?)";
-            $data = [ $strObjeto, $intValor, $strFecha, $strFechaVencimiento,$intSolicita];
+            $sql = "INSERT INTO plan_solicitud_proyectos_cab(
+                objeto,
+                total,
+                fecha_solicitud,
+                fecha_vencimiento,
+                solicita
+            ) VALUES(?,?,?,?,?)";
+
+            $data = [ 
+                $strObjeto, 
+                $intValor, 
+                $strFecha, 
+                $strFechaVencimiento,
+                $intSolicita
+            ];
+            
             $this->intConsecutivo = $this->insert($sql,$data);
             $this->insertDatosDet();
+            $this->insertVigenciasFuturas($arrData["vigencias_futuras"]);
+            
             return $this->intConsecutivo;
+        }
+
+        private function insertVigenciasFuturas($data){
+            $total = 0;
+            foreach($data["detalle"] as $d){
+                $sql = "INSERT INTO plan_solicitud_proyectos_cab_vigencias_futuras(
+                    solicitud_id,
+                    vigencia,
+                    sector,
+                    proyecto,
+                    fuente,
+                    valor
+                ) VALUES(?,?,?,?,?,?)";
+
+                $this->insert($sql,[
+                    $this->intConsecutivo,
+                    $d["vigencia"],
+                    $d["sector"],
+                    $d["proyecto"],
+                    $d["fuente"],
+                    $d["valor"]
+                ]);
+
+                $total+=$d["valor"];
+            }
+
+            $sql = "UPDATE plan_solicitud_proyectos_cab SET 
+                numero_vigencia_futura =?,
+                objeto_vigencia_futura = ?,
+                total_vigencia_futura=? 
+            WHERE id = ?";
+            $this->update($sql,[$data["numero"],$data["objeto"],$total,$this->intConsecutivo]);
         }
 
         private function insertDatosDet(){
@@ -141,7 +189,7 @@
             GROUP BY cab.id";
 
             $request = $this->select_all($sql);
-            $totalRecords = $this->select($sqlTotal)['total'];
+            $totalRecords = count($this->select_all($sqlTotal));
 
             $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
             $totalPages = $totalPages == 0 ? 1 : $totalPages;
@@ -160,6 +208,9 @@
             $sql = "SELECT cab.*,
             DATE_FORMAT(cab.fecha_solicitud,'%d/%m/%Y') as fecha_solicitud_formato,
             DATE_FORMAT(cab.fecha_vencimiento,'%d/%m/%Y') as fecha_vencimiento_formato,
+            cab.numero_vigencia_futura,
+            cab.objeto_vigencia_futura,
+            cab.total_vigencia_futura,
             ar.nombrearea as nombre_solicita
             FROM plan_solicitud_proyectos_cab cab
             INNER JOIN planacareas ar ON cab.solicita = ar.codarea
@@ -167,6 +218,8 @@
             $request = $this->select($sql);
             $arrDetalle = [];
             if(!empty($request)){
+                $request["vigencias_futuras"] = $this->selectVigenciasFuturas();
+
                 $sql = "SELECT * FROM plan_solicitud_proyectos_det 
                 WHERE solicitud_id = $this->intConsecutivo GROUP BY banco_proyecto_id ORDER BY id";
 
@@ -258,7 +311,17 @@
                     $arrProyecto['total_proyecto'] = $totalProyecto;
                     $arrDetalle[] = $arrProyecto;
                 }
+
                 $request['detalle'] = $arrDetalle;
+            }
+            return $request;
+        }
+
+        private function selectVigenciasFuturas(){
+            $sql = "SELECT * FROM plan_solicitud_proyectos_cab_vigencias_futuras WHERE solicitud_id = ?";
+            $request = $this->select_all($sql,[$this->intConsecutivo]);
+            foreach($request as &$req){
+                $req["valor_formato"] = formatNum($req["valor"]);
             }
             return $request;
         }

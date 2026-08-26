@@ -14,6 +14,7 @@ class AcuerdoDoceModel extends Mysql
     private string $medioPago;
     private int $cuentaIngreso;
     private int $tipoComprobante = 39;
+    private string $motivoAcuerdo;
 
     function __construct()
     {
@@ -48,10 +49,11 @@ class AcuerdoDoceModel extends Mysql
             $this->valorCuota = (float) $formAcuerdo['liquidacion']['valorCuota'];
             $this->medioPago = (string) $formAcuerdo['liquidacion']['medioPago'];
             $this->cuentaIngreso = $this->medioPago == 'banco' ? (int) $formAcuerdo['liquidacion']['banco'] : (int) $this->getCuentaCaja();
+            $this->motivoAcuerdo = (string) $formAcuerdo['soporte']['motivo'];
 
             $this->beginTransaction();
             
-            $sqlAcuerdo = "INSERT INTO srvacuerdos_pago (id_cliente, numero_factura, tipo_movimiento, fecha, cuotas_inicial, valor_inicial, valor_abono, valor_acuerdo, estado, medio_pago, cuenta) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+            $sqlAcuerdo = "INSERT INTO srvacuerdos_pago (id_cliente, numero_factura, tipo_movimiento, fecha, cuotas_inicial, valor_inicial, valor_abono, valor_acuerdo, estado, medio_pago, cuenta, motivo) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
             $requestId = $this->insert($sqlAcuerdo, [
                 $this->clienteId,
@@ -64,7 +66,8 @@ class AcuerdoDoceModel extends Mysql
                 $this->valorAcuerdo,
                 'S',
                 $this->medioPago,
-                $this->cuentaIngreso
+                $this->cuentaIngreso,
+                $this->motivoAcuerdo
             ]);
 
             $sqlComprobanteCab = "INSERT INTO comprobante_cab (numerotipo,tipo_comp,fecha,concepto,estado) Values (?, ?, ?, ?, ?)";
@@ -257,7 +260,8 @@ class AcuerdoDoceModel extends Mysql
                 acuerdo.cuotas_pagadas,
                 acuerdo.medio_pago,
                 acuerdo.cuenta,
-                acuerdo.estado
+                acuerdo.estado,
+                acuerdo.motivo
             FROM
                 srvacuerdos_pago AS acuerdo
             INNER JOIN 

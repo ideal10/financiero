@@ -19,7 +19,7 @@ class RecaudoDoce extends Controllers
     --------------------------- */
     public function crear()
     {
-        if (checkPermiso("w")) {
+        if (checkPermiso("w", "servicios-publicos/procesos/recaudo-doce/buscar")) {
             $data['botones'] = [
                 "guardar" => ["mostrar" => true, "funcion" => "save()"],
                 "buscar" => ["mostrar" => true, "url" => URL . "/servicios-publicos/procesos/recaudo-doce/buscar"],
@@ -40,7 +40,7 @@ class RecaudoDoce extends Controllers
 
     public function buscar()
     {
-        if (checkPermiso("r")) {
+        if (checkPermiso("r", "servicios-publicos/procesos/recaudo-doce/buscar")) {
             $data['botones'] = [
                 "nuevo" => ["mostrar" => true, "url" => URL . "/servicios-publicos/procesos/recaudo-doce/crear"],
                 "duplicar_ventana" => ["mostrar" => true, "url" => URL . "/servicios-publicos/procesos/recaudo-doce/buscar"],
@@ -61,7 +61,7 @@ class RecaudoDoce extends Controllers
 
     public function ver($params)
     {
-        if (checkPermiso("r")) {
+        if (checkPermiso("r", "servicios-publicos/procesos/recaudo-doce/buscar")) {
             $data['botones'] = [
                 "nuevo" => ["mostrar" => true, "url" => URL . "/servicios-publicos/procesos/recaudo-doce/crear"],
                 "guardar" => ["mostrar" => false, "funcion" => "update()"],

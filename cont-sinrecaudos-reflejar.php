@@ -594,13 +594,22 @@ date_default_timezone_set("America/Bogota");
 						<?php
 							}
 						}
+                        else
+                        {
+                            ?>
+                            <script>
+                                //alert("¡No se puede reflejar por Bloqueo de Fecha!");
+                                despliegamodalm('visible', '2', "No se puede reflejar por bloqueo de fechas");
+                            </script>
+                            <?php
+                        }
 					} else {
 						?>
 						<script>
 							//alert("¡No se puede reflejar por Bloqueo de Fecha!");
 							despliegamodalm('visible', '2', "No se puede reflejar por Cierre de Año");
 						</script>
-				<?php
+				        <?php
 					}
 				}
 				?>

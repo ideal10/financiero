@@ -38,6 +38,7 @@
                 $codRP = $_POST["codRp"] != "" ? $_POST["codRp"] : "";
                 $vigencia = $_POST["vigencia"] != "" ? $_POST["vigencia"] : date("Y");
                 $items = json_decode($_POST["items"], true);
+                $nombres = $_POST['nombres'] ?? [];
 
                 $form = array(
                     "fecha" => $fecha,
@@ -47,9 +48,42 @@
                     "valorLegalizacion" => $valorLegalizacion
                 );
 
+
                 $result = $this->insert_cab($form);
                 if ($result["id"] > 0) {
                     $this->insert_det($items, $result["consecutivo"], $codRP, $vigencia, $docBeneficiario, $form["codObligacion"]);
+                    //Realizar guardado de anexos
+                    // Guardar archivos en carpeta /anexos/legalizaciones
+                    $baseAnexos = __DIR__ . '/../../../anexos';
+                    $destDir = $baseAnexos . '/legalizaciones';
+                    if (!is_dir($baseAnexos)) {
+                        mkdir($baseAnexos, 0755, true);
+                    }
+                    if (!is_dir($destDir)) {
+                        mkdir($destDir, 0755, true);
+                    }
+
+                    if (!empty($_FILES['pdf_files']) && isset($_FILES['pdf_files']['name']) && is_array($_FILES['pdf_files']['name'])) {
+                        $files = $_FILES['pdf_files'];
+                        $nombresArr = $_POST['nombres'] ?? [];
+                        foreach ($files['name'] as $i => $origName) {
+                            if ($files['error'][$i] === UPLOAD_ERR_OK) {
+                                $tmpName = $files['tmp_name'][$i];
+                                if (is_uploaded_file($tmpName)) {
+                                    $safeName = preg_replace('/[^A-Za-z0-9._-]/', '_', basename($origName));
+                                    $newName = $result["consecutivo"] . '_' . time() . '_' . $i . '_' . $safeName;
+                                    $targetPath = $destDir . '/' . $newName;
+                                    if (move_uploaded_file($tmpName, $targetPath)) {
+                                        // Guardar registro en la BD con la ruta relativa
+                                        $relativePath = 'anexos/legalizaciones/' . $newName;
+                                        $docNombre = $nombresArr[$i] ?? $safeName;
+                                        $this->insertAnexos($result["consecutivo"], $docNombre, $relativePath);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    
                     $arrResponse = array(
                         "id" => $result["consecutivo"],
                         "status" => true,
@@ -118,6 +152,7 @@
                 $arrResponse = array(
                     "data" => $this->get_data_visualizar($consectivo),
                     "items" => $this->get_data_visualizar_items($consectivo),
+                    "anexos" => $this->get_data_anexos($consectivo),
                     "consecutivos" => getConsecutivos('teso_legalizacion', 'consecutivo')
                 );
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);    

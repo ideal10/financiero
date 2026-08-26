@@ -165,10 +165,24 @@
         /* buscar */
         public function getSearch() {
             if (!empty($_SESSION)) {
+                $searchObjeto = strClean($_POST['search_objeto']);
+                $searchConsecutivo = strClean($_POST['search_consecutivo']);
+                $searchEstado = $_POST['search_estado'];
+                $limitePagina = (int) $_POST['limite_pagina'];
+                $paginaActual = (int) $_POST['pagina_actual'];
                 $arrResponse = array(
-                    "data" => $this->search_data()
+                    "arr_data" => $this->search_data($searchObjeto, $searchConsecutivo, $searchEstado, $limitePagina, $paginaActual)
                 );
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);    
+            }
+            die();
+        }
+
+        public function getCdp() {
+            if (!empty($_SESSION)) {
+                $consecutivoSolicitudCdp = $_POST['consecutivo_solicitud_cdp'];
+                $data = $this->getDataCdp($consecutivoSolicitudCdp);
+                echo json_encode($data,JSON_UNESCAPED_UNICODE);
             }
             die();
         }
@@ -228,6 +242,8 @@
             $obj->visualizar();
         } else if ($accion == "getTipoGastos") {
             $obj->getTipoGastos();
+        } else if ($accion == "getCdp") {
+            $obj->getCdp();
         }
     }
 ?>

@@ -95,7 +95,7 @@
 	$arrFechaFinal = explode("-",$_POST['fecha_final']);
 	$strFechaInicial = $arrFechaInicial[2]."/".$arrFechaInicial[1]."/".$arrFechaInicial[0];
 	$strFechaFinal = $arrFechaFinal[2]."/".$arrFechaFinal[1]."/".$arrFechaFinal[0];
-	$strDestino = $_POST["destino"];
+	$strDestino = $_POST["nombre_destino"];
 	$strModulo = $data['modulo'];
 	$strTitulo = $data['titulo_pagina'];
 	$arrDet = $arrData['data'];

@@ -109,7 +109,7 @@
             $this->intConsecutivo = $intConsecutivo;
             $arrDescuentos = [];
 
-            $sql = "SELECT det.valor as valor_neto, det.tercero as documento,
+            $sql = "SELECT DISTINCT det.valor as valor_neto, det.tercero as documento,
             CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
                 THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
                 ELSE t.razonsocial
@@ -120,7 +120,7 @@
             WHERE det.id_nom = $this->intConsecutivo AND det.estado != 'N' AND det.tipo_descuento = 'RE'";
             $retenciones = $this->select_all($sql);
 
-            $sql = "SELECT det.valor as valor_neto, det.tercero as documento,
+            $sql = "SELECT DISTINCT det.valor as valor_neto, det.tercero as documento,
             CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
                 THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
                 ELSE t.razonsocial
@@ -135,7 +135,7 @@
             WHERE det.id_nom = $this->intConsecutivo AND det.estado != 'N'";
             $descuentosCSF = $this->select_all($sql);
 
-            $sql = "SELECT det.valor as valor_neto, det.tercero as documento,
+            $sql = "SELECT DISTINCT det.valor as valor_neto, det.tercero as documento,
             CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
                 THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
                 ELSE t.razonsocial

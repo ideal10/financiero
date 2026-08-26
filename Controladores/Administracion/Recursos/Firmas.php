@@ -78,7 +78,6 @@
                         "nombre"=>$_POST['nombre'],
                         "estado"=>$_POST['estado'],
                         "fecha"=>$_POST['fecha'],
-                        "detalle"=>$arrDetalle,
                         "modulo"=>$_POST['modulo'],
                     ];
 
@@ -87,7 +86,6 @@
                         "estado"=>"required",
                         "fecha"=>"required",
                         "modulo"=>"required",
-                        "detalle"=>"required|min:1;firmantes"
                     ],$arrValid)->getErrors();
 
                     if(empty($errores)){

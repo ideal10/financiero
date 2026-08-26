@@ -234,7 +234,7 @@ class ArticuloModel extends Mysql
         }
         $limitePaginas = min($paginaInicial + CANT_BTNS, $totalPaginas + 1);
 
-        return array("data" => $row, "start_page" => $paginaActual, "limit_page" => $limitePaginas, "total_pages" => $totalPaginas);
+        return array("data" => $row, "start_page" => $paginaInicial, "limit_page" => $limitePaginas, "total_pages" => $totalPaginas);
     }
 
     public function updateArticulo(array $formArticulo)

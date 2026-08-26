@@ -178,8 +178,9 @@ const app = {
             addField("fecha_final",this.txtFechaFinal);
             addField("type",this.selectMode == 1 ? this.selectPrint : this.selectExcel);
             addField("documento","banco");
-            addField("destino",this.arrDestinos[this.selectDestino]);
-            addField("data",JSON.stringify(this.arrExportData));
+            addField("nombre_destino",this.arrDestinos[this.selectDestino]);
+            addField("destino",this.selectDestino);
+            addField("data",JSON.stringify(this.arrRetenciones));
 
             document.body.appendChild(form);
             form.submit();
