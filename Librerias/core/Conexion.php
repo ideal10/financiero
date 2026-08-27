@@ -11,7 +11,11 @@ class Conexion{
         $strPassword = $password=="" ? $arrData['password'] : $password;
 		$connectionString = "mysql:host=". $strHostName.";port=3306;dbname=". $strBase.";charset=utf8";
 		$options = array(
+<<<<<<< HEAD
 			PDO::ATTR_PERSISTENT => true,
+=======
+			PDO::MYSQL_ATTR_INIT_COMMAND => "SET lc_time_names='es_CO'",
+>>>>>>> sebastian
 		);
 		try{
 			$this->conect = new PDO($connectionString,  $strUserName,  $strPassword,$options);
