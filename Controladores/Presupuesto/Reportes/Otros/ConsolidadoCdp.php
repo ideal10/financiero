@@ -10,10 +10,10 @@
         }
 
         public function reporte(){
-            if(checkPermiso("r","presupuesto/reportes/otros/consolidado-rp")){
+            if(checkPermiso("r","presupuesto/reportes/otros/consolidado-cdp")){
                 $data['botones'] = [
                     "excel" => ["mostrar"=>true,"evento"=>"@click","funcion"=>"exportData()"],
-                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/banco-proyectos/crear"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/presupuesto/reportes/otros/consolidado-cdp"],
                 ];
                 $data['titulo_pagina'] = "Reporte de disponibilidades";
                 $data['tipo_pagina'] = 1;
@@ -27,7 +27,7 @@
         }
 
         public function excel(){
-            if(checkPermiso("r","presupuesto/reportes/otros/consolidado-rp")){
+            if(checkPermiso("r","presupuesto/reportes/otros/consolidado-cdp")){
                 $filtros = json_decode($_POST['filtros'],JSON_UNESCAPED_UNICODE);
                 $request = $this->model->selectDatos([
                     "fecha_inicial"=>$filtros["fecha_inicial"],
@@ -49,7 +49,7 @@
         }
 
         public function getDatosIniciales(){
-            if(checkPermiso("r","presupuesto/reportes/otros/consolidado-rp")){
+            if(checkPermiso("r","presupuesto/reportes/otros/consolidado-cdp")){
                 $arrData = [
                     "dependencias"=>getSeccionesPresupuestales(),
                     "tipos"=>getTiposGastosCcpet(),
@@ -61,7 +61,7 @@
         }
 
         public function generar(){
-            if(checkPermiso("r","presupuesto/reportes/otros/consolidado-rp")){
+            if(checkPermiso("r","presupuesto/reportes/otros/consolidado-cdp")){
                 $strFechaInicial = strClean($_POST['fecha_inicial']);
                 $strFechaFinal = strClean($_POST['fecha_final']);
                 $strArea = strClean($_POST['area']);

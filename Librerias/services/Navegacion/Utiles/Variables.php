@@ -3373,7 +3373,8 @@
 								"comando"=>"PROA",
 								"orden"=>1,
 								"estado"=>1,
-								"ruta"=>"ccpet-informe-consolidado-cdp",
+								"ruta"=>"presupuesto/reportes/otros/consolidado-cdp/",
+								/* "ruta"=>"ccpet-informe-consolidado-cdp", */
 							],
 							[
 								"nombre"=>"Reporte compromisos",
@@ -3674,6 +3675,13 @@
 						"orden"=>1,
 						"estado"=>1,
 						"ruta"=>"informes/tesoreria/egresos",
+					],
+					[
+						"nombre"=>"Reporte pagos por rubro",
+						"comando"=>"",
+						"orden"=>2,
+						"estado"=>1,
+						"ruta"=>"informes/tesoreria/pagos-por-rubro",
 					],
 				]
 			],

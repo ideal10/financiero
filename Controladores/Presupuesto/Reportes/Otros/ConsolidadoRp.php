@@ -13,7 +13,7 @@
             if(checkPermiso("r","presupuesto/reportes/otros/consolidado-rp")){
                 $data['botones'] = [
                     "excel" => ["mostrar"=>true,"evento"=>"@click","funcion"=>"exportData()"],
-                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/planeacion/procesos/banco-proyectos/crear"],
+                    "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/presupuesto/reportes/otros/consolidado-rp"],
                 ];
                 $data['titulo_pagina'] = "Reporte de compromisos";
                 $data['tipo_pagina'] = 1;
