@@ -25,7 +25,8 @@ const app = {
             arrData:[],
 
             //Filtros
-            strBuscar:"",
+            strRubro:"",
+            strFuente:"",
             strFechaFinal:new Date().toISOString().split("T")[0],
             strFechaInicial:new Date(new Date().getFullYear(), 0, 1).toISOString().split("T")[0],
 
@@ -61,7 +62,8 @@ const app = {
             const formData = new FormData();
             formData.append("fecha_inicial",this.strFechaInicial);
             formData.append("fecha_final",this.strFechaFinal);
-            formData.append("buscar",this.strBuscar);
+            formData.append("rubro",this.strRubro);
+            formData.append("fuente",this.strFuente);
 
             this.isLoading = true;
             const response = await fetch(base_url+"/Tesoreria/Informes/InformePagoRubros/generar",{method:"POST",body:formData});
@@ -86,8 +88,8 @@ const app = {
 
             addField("fecha_inicial",this.strFechaInicial);
             addField("fecha_final",this.strFechaFinal);
-            addField("egreso",this.strEgreso);
-            addField("tercero",this.objTercero.cedulanit);
+            addField("rubro",this.strRubro);
+            addField("fuente",this.strFuente);
             addField("tipo",tipo);
 
             document.body.appendChild(form);

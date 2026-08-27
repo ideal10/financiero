@@ -31,14 +31,16 @@ class InformePagoRubros extends Controllers{
         if(checkPermiso("r","informes/tesoreria/egresos")){
             $strFechaInicial = strClean($_POST['fecha_inicial']);
             $strFechaFinal = strClean($_POST['fecha_final']);
-            $strBuscar = strClean($_POST['buscar']);
+            $strFuente = strClean($_POST['fuente']);
+            $strRubro = strClean($_POST['rubro']);
             $intTipo = intval($_POST['tipo']);
             $entidad = configBasica();
 
             $request = $this->model->selectDatos([
                 "fecha_inicial"=>$strFechaInicial,
                 "fecha_final"=>$strFechaFinal,
-                "buscar"=>$strBuscar,
+                "fuente"=>$strFuente,
+                "rubro"=>$strRubro
             ]);
 
             $strTitulo = "INFORME DE PAGOS - RUBROS POR BANCO";
@@ -67,12 +69,14 @@ class InformePagoRubros extends Controllers{
             if($_POST){
                 $strFechaInicial = strClean($_POST['fecha_inicial']);
                 $strFechaFinal = strClean($_POST['fecha_final']);
-                $strBuscar = strClean($_POST['buscar']);
+                $strFuente = strClean($_POST['fuente']);
+                $strRubro = strClean($_POST['rubro']);
     
                 $request = $this->model->selectDatos([
                     "fecha_inicial"=>$strFechaInicial,
                     "fecha_final"=>$strFechaFinal,
-                    "buscar"=>$strBuscar,
+                    "fuente"=>$strFuente,
+                    "rubro"=>$strRubro
                 ]);
     
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
