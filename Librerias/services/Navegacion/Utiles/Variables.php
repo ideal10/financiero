@@ -294,7 +294,7 @@
 						"comando"=>"CAA",
 						"orden"=>1,
 						"estado"=>1,
-						"ruta"=>"cont-cuentasnicsp",
+						"ruta"=>"contabilidad/recursos/catalogo-cuentas/buscar",
 					],
 					[
 						"nombre"=>"Terceros",

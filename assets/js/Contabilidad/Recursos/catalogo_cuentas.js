@@ -1,6 +1,12 @@
-var app = new Vue({
-    el:"#myapp",
+import Button from "../../Components/button.js";
+
+const app = {
+    components: {
+        "app-button": Button
+    },
+
     data() {
+        
         return {
             /* General */
             isLoading:false,
@@ -29,6 +35,7 @@ var app = new Vue({
             arrData: [], arrDataCopy: [],
         }
     },
+
     mounted() {
         const intPageVal = this.$refs.pageType.value;
         if(intPageVal == 2){
@@ -63,6 +70,10 @@ var app = new Vue({
             }
         },
 
+        view: function (id) {
+            window.location.href = base_url + '/contabilidad/recursos/catalogo-cuentas/ver/' + id;
+        },
+
         async save() {
             if(this.txtCuenta == "" || this.txtDescripcion == "" || this.selectNaturaleza == "" || this.selectTipo == "") {
                 Swal.fire("Todos los campos con (*) son obligatorios", "", "warning");
@@ -82,8 +93,8 @@ var app = new Vue({
                 Swal.fire(objData.msg, "", objData.status ? "success" : "warning");
 
                 if (objData.status) {
-                    setTimeout(function(){
-                        window.location.href=base_url+'/contabilidad/recursos/catalogo-cuentas/ver/'+app.txtCuenta;
+                    setTimeout(() => {
+                        this.view(this.txtCuenta);
                     },1500);
                 }
             }
@@ -142,6 +153,7 @@ var app = new Vue({
                 const objData = await response.json();
 
                 if (objData.status) {
+                    await Swal.fire("Acción realizada con exito", msg, "success");
                     tipo == 0 ? this.arrData[index].estado = 'N' : this.getSearch(this.paginaActual);
                 } else {
                     Swal.fire(objData.msg, "", "warning");
@@ -214,4 +226,7 @@ var app = new Vue({
             this.arrItems[index][sinFormato] = this.arrItems[index][conFormato].replace(/[^0-9.]/g, "");
         },
     },
-})
+}
+
+const App = Vue.createApp(app);
+App.mount("#myapp");
