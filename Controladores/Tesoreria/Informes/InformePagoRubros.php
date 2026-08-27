@@ -11,9 +11,9 @@ class InformePagoRubros extends Controllers{
 
 
     public function informe(){
-        if(checkPermiso("r","informes/tesoreria/egresos")){
+        if(checkPermiso("r","informes/tesoreria/pagos-por-rubro")){
             $data['botones'] = [
-                "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/informes/tesoreria/egresos"],
+                "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/informes/tesoreria/pagos-por-rubro"],
                 "excel" => ["mostrar"=>true,"funcion"=>"exportData(1)"],
                 "pdf" => ["mostrar"=>true,"funcion"=>"exportData(2)"],
             ];
@@ -28,7 +28,7 @@ class InformePagoRubros extends Controllers{
     }
 
     public function exportar(){
-        if(checkPermiso("r","informes/tesoreria/egresos")){
+        if(checkPermiso("r","informes/tesoreria/pagos-por-rubro")){
             $strFechaInicial = strClean($_POST['fecha_inicial']);
             $strFechaFinal = strClean($_POST['fecha_final']);
             $strFuente = strClean($_POST['fuente']);
@@ -65,7 +65,7 @@ class InformePagoRubros extends Controllers{
     }
 
     public function generar(){
-        if(checkPermiso("r","informes/tesoreria/egresos")){
+        if(checkPermiso("r","informes/tesoreria/pagos-por-rubro")){
             if($_POST){
                 $strFechaInicial = strClean($_POST['fecha_inicial']);
                 $strFechaFinal = strClean($_POST['fecha_final']);
