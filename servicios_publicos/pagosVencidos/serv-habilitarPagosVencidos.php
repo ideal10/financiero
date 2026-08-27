@@ -187,6 +187,25 @@
         }
     }
 
+    if ($action == "vencer_factura") 
+    {
+        $factura = $_GET['id'];
+
+        $sqlCorteDet = "SELECT estado_pago FROM srvcortes_detalle WHERE numero_facturacion = $factura";
+        $rowCorteDet = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlCorteDet));
+        $estadoFactura = $rowCorteDet['estado_pago'];
+
+        if ($estadoFactura == "S") {
+            $sqlUpdate = "UPDATE srvcortes_detalle SET estado_pago = 'V' WHERE numero_facturacion = $factura";
+            mysqli_query($linkbd, $sqlUpdate);
+
+            $out["status"] = "100";
+        } else {
+            /* Estado de factura distinta a pendiente de pago */
+            $out["status"] = "101";
+        }
+    }
+
     header("Content-type: application/json");
     echo json_encode($out);
     die();

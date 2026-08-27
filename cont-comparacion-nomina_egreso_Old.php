@@ -247,8 +247,10 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 					<td>CC</td>
 					<td>Tercero</td>
 					<td>Detalle</td>
+					<td>Saldo Anterior</td>
 					<td>Debito</td>
 					<td>Credito</td>
+					<td>Saldo Final</td>
 					<td>Egreso</td>
 					<td>Valor</td>
 					<td>Diferencia</td>
@@ -354,7 +356,8 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 							$saldoperant = $row[1];
 						}
 
-						$saldant = round($compini + $saldoperant, 2);
+						//$saldant = round($compini + $saldoperant, 2);
+						$saldant = 0;
 						$compinicial = $saldant;
 
 						$vigFec = explode('-', $fechaf);
@@ -517,8 +520,10 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 										<td $estilo_td>{$ccs[$x]}</td>
 										<td $estilo_td>{$nterceros[$x]}</td>
 										<td $estilo_td>{$detalles[$x]}</td>
+										<td $estilo_td>" . number_format($saldanteriores[$x], 2) . "</td>
 										<td $estilo_td>" . number_format($debitos[$x], 2) . "</td>
 										<td $estilo_td>" . number_format($creditos[$x], 2) . "</td>
+										<td $estilo_td>" . number_format($nuevosaldos[$x], 2) . "</td>
 										<td $estilo_td >{$vnominas[$x]}</td>
 										<td $estilo_td>" . number_format($valorvk[$x], 2) . "</td>
 										<td $estilo_td>" . number_format($diferencia[$x], 2) . "</td>
@@ -537,8 +542,10 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 										<td $estilo_td>{$ccs[$x]}</td>
 										<td $estilo_td>{$nterceros[$x]}</td>
 										<td $estilo_td>{$detalles[$x]}</td>
+										<td $estilo_td>" . number_format($saldanteriores[$x], 2) . "</td>
 										<td $estilo_td>" . number_format($debitos[$x], 2) . "</td>
 										<td $estilo_td>" . number_format($creditos[$x], 2) . "</td>
+										<td $estilo_td>" . number_format($nuevosaldos[$x], 2) . "</td>
 										<td $estilo_td> - </td>
 										<td $estilo_td> - </td>
 										<td $estilo_td> - </td>
@@ -556,6 +563,11 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 							'detalles' => $detalles,
 							'debitos' => $debitos,
 							'creditos' => $creditos,
+							'vnominas' => $vnominas,
+							'valorvk' => $valorvk,
+							'diferencia' => $diferencia,
+							'saldanteriores' => $saldanteriores,
+							'nuevosaldos' => $nuevosaldos,
 						);
 					}
 				?>

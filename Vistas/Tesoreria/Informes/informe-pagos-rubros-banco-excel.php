@@ -31,8 +31,8 @@
 
     //----Cuerpo de Documento----
     $objPHPExcel->setActiveSheetIndex(0)
-    ->mergeCells('A1:C1')
-    ->mergeCells('A2:C2')
+    ->mergeCells('A1:H1')
+    ->mergeCells('A2:H2')
     ->setCellValue('A1', $strModulo)
     ->setCellValue('A2', $strTitulo);
 
@@ -57,7 +57,7 @@
     -> getAlignment ()
     -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) );
     $objPHPExcel-> getActiveSheet ()
-    -> getStyle ('A3:C3')
+    -> getStyle ('A3:H3')
     -> getAlignment ()
     -> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,) );
     $objPHPExcel-> getActiveSheet ()
@@ -75,11 +75,12 @@
     );
     $objPHPExcel->setActiveSheetIndex(0)
     ->setCellValue('A3', "Fecha")
-    ->mergeCells('B3:C3')
+    ->mergeCells('A4:H4')
+    ->mergeCells('B3:H3')
     ->setCellValue('B3', "Desde ".$strFechaInicial." hasta ".$strFechaFinal);
 
-    $objPHPExcel->getActiveSheet()->getStyle('A1:C1')->applyFromArray($borders);
-    $objPHPExcel->getActiveSheet()->getStyle('A2:C2')->applyFromArray($borders);
+    $objPHPExcel->getActiveSheet()->getStyle('A1:H1')->applyFromArray($borders);
+    $objPHPExcel->getActiveSheet()->getStyle('A2:H2')->applyFromArray($borders);
 
     $objPHPExcel->getActiveSheet()
         ->getStyle("A3")
@@ -89,7 +90,7 @@
         ->setRGB($colores['blue_light']['hex']);
     
     $objPHPExcel->getActiveSheet()
-    ->getStyle("A4:C4")
+    ->getStyle("A4:H4")
     ->getFill()
     ->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)
     ->getStartColor()
@@ -98,54 +99,102 @@
     $objPHPExcel->getActiveSheet()->getStyle("A3")->getFont()->setBold(true);
     $objPHPExcel->getActiveSheet()->getStyle("A4")->getFont()->setBold(true);
 
-    $objPHPExcel->getActiveSheet()->getStyle("A3:C3")->applyFromArray($borders);
-    $objPHPExcel->getActiveSheet()->getStyle("A4:C4")->applyFromArray($borders);
+    $objPHPExcel->getActiveSheet()->getStyle("A3:H3")->applyFromArray($borders);
+    $objPHPExcel->getActiveSheet()->getStyle("A4:H4")->applyFromArray($borders);
 
     $formato = "#,##0.00";
     $row = 5;
     foreach ($arrData as $cab) {
         $objPHPExcel->setActiveSheetIndex(0)
-        ->mergeCells("A$row:C$row")
-        ->setCellValue("A$row", $cab["cuenta"]."-".$cab["nombre"]);
-
-        $objPHPExcel->getActiveSheet()->getStyle("A$row:C$row")->applyFromArray($borders);
-        $objPHPExcel->getActiveSheet()->getStyle("A$row:C$row")->getFont()->setBold(true);
+        ->mergeCells("B$row:H$row")
+        ->setCellValue("A$row", "Rubro")
+        ->setCellValue("B$row", $cab["codigo"]);
 
         $objPHPExcel->getActiveSheet()
-        ->getStyle("A$row:C$row")
+        ->getStyle("A$row:H$row")
         ->getFill()
         ->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)
         ->getStartColor()
         ->setRGB($colores['blue_light']['hex']);
+
+        $objPHPExcel->getActiveSheet()->getStyle("A$row:H$row")->applyFromArray($borders);
+        $objPHPExcel->getActiveSheet()->getStyle("A$row:H$row")->getFont()->setBold(true);
+        $row++;
+
+        $objPHPExcel->setActiveSheetIndex(0)
+        ->mergeCells("B$row:H$row")
+        ->setCellValue("A$row", "Descripcion")
+        ->setCellValue("B$row", $cab["nombre"]);
+
+        $objPHPExcel->getActiveSheet()
+        ->getStyle("A$row:H$row")
+        ->getFill()
+        ->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)
+        ->getStartColor()
+        ->setRGB($colores['blue_light']['hex']);
+
+        $objPHPExcel->getActiveSheet()->getStyle("A$row:H$row")->applyFromArray($borders);
+        $objPHPExcel->getActiveSheet()->getStyle("A$row:H$row")->getFont()->setBold(true);
+        $row++;
+
+        $objPHPExcel->setActiveSheetIndex(0)
+        ->setCellValue("A$row", "Tipo")
+        ->setCellValue("B$row", "Banco")
+        ->setCellValue("C$row", "Cuenta contable")
+        ->setCellValue("D$row", "Tercero")
+        ->setCellValue("E$row", "Orden")
+        ->setCellValue("F$row", "Egreso")
+        ->setCellValue("G$row", "Fecha")
+        ->setCellValue("H$row", "Valor");
+
+        $objPHPExcel->getActiveSheet()
+        ->getStyle("A$row:H$row")
+        ->getFill()
+        ->setFillType(PHPExcel_Style_Fill :: FILL_SOLID)
+        ->getStartColor()
+        ->setRGB($colores['blue_light']['hex']);
+
+        $objPHPExcel->getActiveSheet()->getStyle("A$row:H$row")->applyFromArray($borders);
+        $objPHPExcel->getActiveSheet()->getStyle("A$row:H$row")->getFont()->setBold(true);
         $row++;
 
         $detalle = $cab['detalle'];
         foreach ($detalle as $det) {
             $objPHPExcel->setActiveSheetIndex(0)
-            ->setCellValue("A$row", $det['rubro'])
-            ->setCellValue("B$row", $det['nombre_rubro'])
-            ->setCellValue("C$row", $det['valor']);
+            ->setCellValue("A$row", $det['tipo'])
+            ->setCellValue("B$row", $det['banco_cuenta']."-".$det['banco_nombre'])
+            ->setCellValue("C$row", $det['cuenta_contable']."-".$det['cuenta_contable_nombre'])
+            ->setCellValue("D$row", $det['tercero_documento']."-".$det['tercero_nombre'])
+            ->setCellValue("E$row", $det['id_orden'])
+            ->setCellValue("F$row", $det['id_egreso'])
+            ->setCellValue("G$row", $det['fecha'])
+            ->setCellValue("H$row", $det['valor']);
 
-            $objPHPExcel->setActiveSheetIndex(0)->getStyle("C$row")->getNumberFormat()->setFormatCode($formato);
-            $objPHPExcel->getActiveSheet()->getStyle("A$row:C$row")->applyFromArray($borders);
+            $objPHPExcel->setActiveSheetIndex(0)->getStyle("H$row")->getNumberFormat()->setFormatCode($formato);
+            $objPHPExcel->getActiveSheet()->getStyle("A$row:H$row")->applyFromArray($borders);
             $row++;
         }
 
         //Total bruto
         $objPHPExcel->setActiveSheetIndex(0)
-            ->mergeCells("A$row:B$row")
+            ->mergeCells("A$row:G$row")
             ->setCellValue("A$row", "Total")
-            ->setCellValue("C$row", $cab['total']);
+            ->setCellValue("H$row", $cab['total']);
 
-        $objPHPExcel->setActiveSheetIndex(0)->getStyle("C$row")->getNumberFormat()->setFormatCode($formato);
-        $objPHPExcel->getActiveSheet()->getStyle("A$row:C$row")->applyFromArray($borders);
-        $objPHPExcel->getActiveSheet()->getStyle("A$row:C$row")->getFont()->setBold(true);
+        $objPHPExcel->setActiveSheetIndex(0)->getStyle("H$row")->getNumberFormat()->setFormatCode($formato);
+        $objPHPExcel->getActiveSheet()->getStyle("A$row:H$row")->applyFromArray($borders);
+        $objPHPExcel->getActiveSheet()->getStyle("A$row:H$row")->getFont()->setBold(true);
         $row++;
     }
 
-    $objPHPExcel->getActiveSheet()->getColumnDimension('A')->setAutoSize(true);
     $objPHPExcel->getActiveSheet()->getColumnDimension('B')->setWidth(30);
-    $objPHPExcel->getActiveSheet()->getColumnDimension('C')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('B')->setWidth(30);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('C')->setWidth(30);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('D')->setWidth(30);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('E')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('F')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('G')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('H')->setAutoSize(true);
 
     header('Content-Type: application/vnd.ms-excel');
     header('Content-Disposition: attachment;filename="'.$strNombreArchivo.'.xlsx"');

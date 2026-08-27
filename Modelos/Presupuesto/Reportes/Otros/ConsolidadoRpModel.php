@@ -230,7 +230,7 @@
         }
 
         private function getSaldoPago(){
-            $sql = "SELECT sum(det.valor),
+            $sql = "SELECT sum(det.valor) as valor,
             ope.id_rp as rp,
             det.cuentap as cuenta,
             det.fuente,

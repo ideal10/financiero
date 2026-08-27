@@ -13,8 +13,11 @@ class InformePagoRubrosModel extends Mysql {
         $strFechaFinal = $data['fecha_final'];
         $strBuscar = $data["buscar"];
 
-        $sql = "SELECT DISTINCT 
+        $sql = "SELECT DISTINCT
+        cab.id_orden,
+        cab.id_egreso,
         det.cuentap as cuenta,
+        DATE_FORMAT(cab.fecha,'%d/%m/%Y') as fecha,
         det.bpim,
         det.indicador_producto as indicador, 
         det.fuente, 
@@ -23,33 +26,36 @@ class InformePagoRubrosModel extends Mysql {
         det.medio_pago, 
         det.meta,
         det.productoservicio,
-        sum(det.valor) as valor,
-        cta.tercero,
-        t.razonsocial as tercero_nombre,
-        cta.ncuentaban as cuenta_banco
+        det.valor as valor,
+        cta.tercero as banco_tercero,
+        t.razonsocial as banco_nombre,
+        cta.ncuentaban as banco_cuenta,
+        cta.cuenta as cuenta_contable,
+        con.nombre as cuenta_contable_nombre,
+        CASE WHEN te.razonsocial IS NULL OR te.razonsocial = ''
+        THEN CONCAT(te.nombre1,' ',te.nombre2,' ',te.apellido1,' ',te.apellido2)
+        ELSE te.razonsocial END AS tercero_nombre,
+        cab.tercero as tercero_documento
         FROM tesoordenpago_det AS det 
         INNER JOIN tesoegresos AS cab ON det.id_orden = cab.id_orden
         INNER JOIN tesobancosctas cta ON cta.ncuentaban = cab.cuentabanco
+        INNER JOIN cuentasnicsp con ON cta.cuenta = con.cuenta
         LEFT JOIN terceros t ON t.cedulanit = cta.tercero
+        LEFT JOIN terceros te ON te.cedulanit = cab.tercero
         WHERE cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' 
         AND cab.estado != 'N' 
         AND cab.estado != 'R'
-        AND (cta.ncuentaban LIKE '$strBuscar%' OR cta.tercero LIKE '$strBuscar%' OR t.razonsocial LIKE '$strBuscar%')
-        GROUP BY det.bpim, 
-        det.indicador_producto,
-        det.fuente, 
-        det.seccion_presupuestal,
-        det.codigo_vigenciag, 
-        det.medio_pago,
-        det.meta,
-        det.cuentap,
-        cab.cuentabanco";
+        AND (
+            cta.ncuentaban LIKE '$strBuscar%' 
+            OR cta.tercero LIKE '$strBuscar%' 
+            OR t.razonsocial LIKE '$strBuscar%'
+        )";
 
         $request = $this->select_all($sql);
 
         foreach($request as $req){
-            $key = $this->getKey($req);
-            $req["key"] = $key;
+            $req["key"] = $this->getKey($req);
+            $req["tipo"] = "Egreso";
             if($req["valor"] > 0){
                 $this->datos[] = $req;
             }
@@ -62,6 +68,9 @@ class InformePagoRubrosModel extends Mysql {
         $strBuscar = $data["buscar"];
 
         $sql = "SELECT DISTINCT
+        cab.id_orden,
+        cab.id_egreso,
+        DATE_FORMAT(cab.fecha,'%d/%m/%Y') as fecha,
         det.cuentap as cuenta,
         det.bpin as bpim,
         det.indicador_producto as indicador, 
@@ -71,34 +80,42 @@ class InformePagoRubrosModel extends Mysql {
         det.medio_pago,
         det.meta,
         det.productoservicio,
-        sum(det.valordevengado) as valor,
-        cta.tercero,
-        cta.ncuentaban as cuenta_banco,
-        t.razonsocial as tercero_nombre  
+        det.valordevengado as valor,
+        cta.tercero as banco_tercero,
+        t.razonsocial as banco_nombre,
+        cta.ncuentaban as banco_cuenta,
+        cta.cuenta as cuenta_contable,
+        con.nombre as cuenta_contable_nombre,
+        CASE WHEN te.razonsocial IS NULL OR te.razonsocial = ''
+        THEN CONCAT(te.nombre1,' ',te.nombre2,' ',te.apellido1,' ',te.apellido2)
+        ELSE te.razonsocial END AS tercero_nombre,
+        cab.tercero as tercero_documento
         FROM tesoegresosnomina_det AS det
         INNER JOIN tesoegresosnomina AS cab ON det.id_egreso = cab.id_egreso
         INNER JOIN tesobancosctas cta ON cta.ncuentaban = cab.cuentabanco
+        INNER JOIN cuentasnicsp con ON cta.cuenta = con.cuenta
         LEFT JOIN terceros t ON t.cedulanit = cta.tercero
+        LEFT JOIN terceros te ON te.cedulanit = cab.tercero
         WHERE cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' 
         AND cab.estado = 'S'  
-        AND NOT(det.tipo='SE' OR det.tipo='PE' OR det.tipo='DS' OR det.tipo='RE' OR det.tipo='FS')
-        AND (cta.ncuentaban LIKE '$strBuscar%' OR cta.tercero LIKE '$strBuscar%' OR t.razonsocial LIKE '$strBuscar%')
-        GROUP BY 
-        det.bpin,
-        det.indicador_producto, 
-        det.fuente, 
-        det.seccion_presupuestal, 
-        det.vigencia_gasto, 
-        det.medio_pago,
-        det.meta,
-        det.cuentap,
-        cab.cuentabanco";
+        AND NOT(
+            det.tipo='SE' OR 
+            det.tipo='PE' OR 
+            det.tipo='DS' OR 
+            det.tipo='RE' OR 
+            det.tipo='FS'
+        )
+        AND (
+            cta.ncuentaban LIKE '$strBuscar%' OR 
+            cta.tercero LIKE '$strBuscar%' OR 
+            t.razonsocial LIKE '$strBuscar%'
+        )";
 
         $request = $this->select_all($sql);
 
         foreach($request as $req){
-            $key = $this->getKey($req);
-            $req["key"] = $key;
+            $req["key"] = $this->getKey($req);
+            $req["tipo"] = "Egreso de nomina";
             if($req["valor"] > 0){
                 $this->datos[] = $req;
             }
@@ -115,34 +132,23 @@ class InformePagoRubrosModel extends Mysql {
         
         $llaves = array_unique(array_column($this->datos,"key"));
         $cuentas = [];
-        $datos = [];
         $resultado = [];
         
         foreach($llaves as $val){
             foreach($this->datos as $d){
-                $llaveBanco = $d["cuenta_banco"].$d["tercero"];
+                $llaveBanco = $d["key"];
+                $arrRubro = $rubro->getRubro($d);
                 if(!isset($cuentas[$llaveBanco])){
                     $cuentas[$llaveBanco] = [
-                        "nombre" =>$d["tercero_nombre"],
-                        "cuenta"=>$d["cuenta_banco"],
-                        "documento" => $d["tercero"]
+                        "nombre" =>$arrRubro["nombre"],
+                        "codigo"=>$arrRubro["codigo"],
                     ];
-                }
-
-                if($val == $d["key"] && !isset($datos[$val])){
-                    $arrRubro = $rubro->getRubro($d);
-                    
-                    $d["nombre_rubro"] = $arrRubro["nombre"];
-                    $d["rubro"] = $arrRubro["codigo"];
-                    $datos[] = $d;
-                }else if($val == $d["key"] && isset($datos[$val])){
-                    $datos[$val]["valor"] += $d["valor"];
                 }
             }
         }
 
         foreach($cuentas as $key => $val){
-            $detalle = array_filter($datos,function($d) use($key){return $key == $d["cuenta_banco"].$d["tercero"]; });
+            $detalle = array_filter($this->datos,function($d) use($key){return $key == $d["key"]; });
             $total = 0;
             foreach($detalle as $det){
                 $total += $det["valor"];
@@ -157,7 +163,7 @@ class InformePagoRubrosModel extends Mysql {
     }
 
     private function getKey($req){
-        $key = $req["tercero"].$req["cuenta_banco"]."-".
+        $key =
         $req["cuenta"]."-".
         $req["bpim"]."-".
         $req["indicador"]."-".
