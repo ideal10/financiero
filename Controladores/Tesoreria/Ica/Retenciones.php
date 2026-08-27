@@ -60,6 +60,7 @@
 					"buscar" => ["mostrar"=>true,"url"=>URL."/tesoreria/ica/buscar"],
 					"ventana" => ["mostrar"=>true,"url"=>URL."/teso-principal"],
 					"duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/tesoreria/ica/ver/$intId"],
+					"pdf" => ["mostrar"=>true,"funcion"=>"mypop=window.open('".URL."/tesoreria/ica/pdf/$intId"."','','');mypop.focus();"],
 					"atras" => ["mostrar"=>true,"url"=>URL."/tesoreria/ica/buscar"],
 				];
 				$data['consecutivo'] = $intId;
@@ -74,6 +75,20 @@
 				die();
 			}
 		}
+
+		public function pdf(int $intId){
+            if(checkPermiso("r","tesoreria/ica/crear")){ 
+                $strNombreArchivo = "retenciones_pdf_";
+                $data['titulo_pagina'] = "Retenciones Industria y Comercio";
+                $data['modulo'] = "TESORERÍA";
+                $data['nombre_archivo'] = $strNombreArchivo.rand()*1000;
+                $data['data'] = $this->model->selectEdit($intId);
+                $this->view->getView($this,"retenciones-pdf-ver",$data);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
 
 		public function excelBuscar() {
 			if(checkPermiso("r","tesoreria/ica/crear")){

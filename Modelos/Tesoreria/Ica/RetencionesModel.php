@@ -41,6 +41,8 @@
 		private $intVigenciaV;
 		Private $strCuentaContable;
 		Private $strCuentaContableBanco;
+		private $intValorSanciones;
+		private $intValorIntereses;
 
 		function __construct(){
 			parent::__construct();
@@ -117,23 +119,117 @@
 			$this->strComprobante = '43 '.$strLiquidacion;
 			$this->strFecha = $arrData['fechaSolicitud'];
 			$this->strVigencia = $arrData['vigenciaPeriodo'];
+			$this->strTerceroRecaudo = $arrData['terceroRecaudo'] ?? '';
 			$this->strCuentaBanco = $arrData['cuentaBanco'];
+			$this->intValorSanciones = $arrData['valorSanciones'] ?? 0;
+			$this->intValorIntereses = $arrData['valorIntereses'] ?? 0;
 			$this->strCuentaContable = '';
-			$this->strCuentaContableBanco = '';
+
+
+			$sqlbanco = "SELECT cuenta FROM tesobancosctas WHERE ncuentaban = '$this->strCuentaBanco'";
+			$reBanco = $this->select($sqlbanco);
+			$this->strCuentaContableBanco = $reBanco['cuenta'] ?? '';
 			
 
 			$sql = "DELETE FROM comprobante_det WHERE id_comp = ? AND tipo_comp = '43'";
 			$this->delete($sql, [$this->strComprobante]);
+
+			//********Comprobante contable sanciones
+			if($this->intValorSanciones > 0){
+
+				$sql = "SELECT tipocuenta, debito, cuenta FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='00' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='00' AND tipo='C' AND fechainicial <= '$this->strFecha')";
+				$requestDet = $this->select_all($sql);
+				foreach ($requestDet as $key => $d) {
+					if ($d['tipocuenta'] == 'N') {
+						if ($d['debito'] == 'N') {
+							$this->strCuentaContable = $d['cuenta'];
+						}
+					}
+				}
+				
+				$sql = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+				$dataBanco = array(
+					$this->strComprobante,
+					$this->strCuentaContableBanco,
+					$this->strTerceroRecaudo,
+					'01',
+					'Sanciones Industria y Comercio Banco',
+					'',
+					$this->intValorSanciones,
+					0,
+					'1',
+					$this->strVigencia
+				);
+				$this->insert($sql,$dataBanco);
+
+				$sql = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+				$data = array(
+					$this->strComprobante,
+					$this->strCuentaContable,
+					$this->strTerceroRecaudo,
+					'01',
+					'Sanciones Industria y Comercio',
+					'',
+					0,
+					$this->intValorSanciones,
+					'1',
+					$this->strVigencia
+				);
+				$this->insert($sql,$data);
+
+			}
+			//********Comprobante contable intereses
+			if($this->intValorIntereses > 0){
+
+				$sql = "SELECT tipocuenta, debito, cuenta FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P16' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P16' AND tipo='C' AND fechainicial <= '$this->strFecha')";
+				$requestDet = $this->select_all($sql);
+				foreach ($requestDet as $key => $d) {
+					if ($d['tipocuenta'] == 'N') {
+						if ($d['debito'] == 'N') {
+							$this->strCuentaContable = $d['cuenta'];
+						}
+					}
+				}
+
+				$sql = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+				$dataBanco = array(
+					$this->strComprobante,
+					$this->strCuentaContableBanco,
+					$this->strTerceroRecaudo,
+					'01',
+					'Intereses Industria y Comercio Banco',
+					'',
+					$this->intValorIntereses,
+					0,
+					'1',
+					$this->strVigencia
+				);
+				$this->insert($sql,$dataBanco);
+
+				$sql = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+				$data = array(
+					$this->strComprobante,
+					$this->strCuentaContable,
+					$this->strTerceroRecaudo,
+					'01',
+					'Intereses Industria y Comercio',
+					'',
+					0,
+					$this->intValorIntereses,
+					'1',
+					$this->strVigencia
+				);
+				$this->insert($sql,$data);
+
+			}
+
+			//********Comprobante contable detalle retenciones
 				
 			$sql = "SELECT tipocuenta, debito, cuenta FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P11' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P11' AND tipo='C' AND fechainicial <= '$this->strFecha')";
 			$requestDet = $this->select_all($sql);
 			foreach ($requestDet as $key => $d) {
 				if ($d['tipocuenta'] == 'N') {
-					if ($d['debito'] == 'S') {
-						$sqlbanco = "SELECT cuenta FROM tesobancosctas WHERE ncuentaban = '$this->strCuentaBanco'";
-						$reBanco = $this->select($sqlbanco);
-						$this->strCuentaContableBanco = $reBanco['cuenta'];
-					}else{
+					if ($d['debito'] == 'N') {
 						$this->strCuentaContable = $d['cuenta'];
 					}
 				}
@@ -258,7 +354,7 @@
 			return $request;
 		}
 
-		public function selectEdit($intConsecutivo){
+		public function selectEdit(int $intConsecutivo){
 			$this->intConsecutivo = $intConsecutivo;
 			$sql = "SELECT id, fecha, periodo, mes, valor, tercero, banco, concepto, vigencia, sanciones, intereses
 			FROM tesoindustriaretenciones_cab WHERE id = $this->intConsecutivo";
@@ -282,7 +378,7 @@
 			return $request;
 		}
 
-		public function selectSearch($intPaginas,$intPaginaNow,$strFechaInicial,$strFechaFinal,$strDocumento,$intContrato,$strDescripcion){
+		public function selectSearch(int $intPaginas, int $intPaginaNow, string $strFechaInicial, string $strFechaFinal, string $strDocumento, int $intContrato, string $strDescripcion){dep('gol');exit;
 			$limit ="";
 			$intInicio = ($intPaginaNow-1)*$intPaginas;
 			if($intPaginas != 0){
