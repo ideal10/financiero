@@ -140,11 +140,12 @@
 
         $pdf->MultiCell(30,$intAltoHead,"Tipo","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(55,$intAltoHead,"Banco","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(52,$intAltoHead,"Cuenta contable","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(50,$intAltoHead,"Tercero","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(42,$intAltoHead,"Cuenta contable","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(40,$intAltoHead,"Tercero","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(20,$intAltoHead,"Orden","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(20,$intAltoHead,"Fecha orden","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(20,$intAltoHead,"Egreso","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(20,$intAltoHead,"Fecha","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(20,$intAltoHead,"Fecha egreso","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(30,$intAltoHead,"Valor","LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
 
@@ -166,9 +167,10 @@
 
             $pdf->MultiCell(30,$heightDet,$det['tipo'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(55,$heightDet,$det['banco_cuenta']."-".$det['banco_nombre'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(52,$heightDet,$det['cuenta_contable']."-".$det['cuenta_contable_nombre'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(50,$heightDet,$det['tercero_documento']."-".$det['tercero_nombre'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(42,$heightDet,$det['cuenta_contable']."-".$det['cuenta_contable_nombre'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(40,$heightDet,$det['tercero_documento']."-".$det['tercero_nombre'],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(20,$heightDet,$det['id_orden'],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(20,$heightDet,$det['fecha_orden'],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(20,$heightDet,$det['id_egreso'],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(20,$heightDet,$det['fecha'],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(30,$heightDet,formatNum($det['valor']),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);

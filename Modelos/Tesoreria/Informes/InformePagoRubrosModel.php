@@ -2,22 +2,19 @@
 
 class InformePagoRubrosModel extends Mysql {
     private $datos = [];
+    private $filtros = [];
+
     function __construct(){
         parent::__construct();
-
-        
     }
 
-    private function selectEgresoOrden($data){
-        $strFechaInicial = $data['fecha_inicial'];
-        $strFechaFinal = $data['fecha_final'];
-        $strBuscar = $data["buscar"];
-
+    private function selectEgresoOrden(){
         $sql = "SELECT DISTINCT
         cab.id_orden,
         cab.id_egreso,
         det.cuentap as cuenta,
         DATE_FORMAT(cab.fecha,'%d/%m/%Y') as fecha,
+        DATE_FORMAT(todet.fecha,'%d/%m/%Y') as fecha_orden,
         det.bpim,
         det.indicador_producto as indicador, 
         det.fuente, 
@@ -38,18 +35,15 @@ class InformePagoRubrosModel extends Mysql {
         cab.tercero as tercero_documento
         FROM tesoordenpago_det AS det 
         INNER JOIN tesoegresos AS cab ON det.id_orden = cab.id_orden
+        INNER JOIN tesoordenpago todet ON cab.id_orden = todet.id_orden
         INNER JOIN tesobancosctas cta ON cta.ncuentaban = cab.cuentabanco
         INNER JOIN cuentasnicsp con ON cta.cuenta = con.cuenta
         LEFT JOIN terceros t ON t.cedulanit = cta.tercero
         LEFT JOIN terceros te ON te.cedulanit = cab.tercero
-        WHERE cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' 
+        WHERE cab.fecha BETWEEN '{$this->filtros['fecha_inicial']}' AND '{$this->filtros['fecha_final']}' 
         AND cab.estado != 'N' 
         AND cab.estado != 'R'
-        AND (
-            cta.ncuentaban LIKE '$strBuscar%' 
-            OR cta.tercero LIKE '$strBuscar%' 
-            OR t.razonsocial LIKE '$strBuscar%'
-        )";
+        {$this->filtros['fuente']}";
 
         $request = $this->select_all($sql);
 
@@ -62,15 +56,12 @@ class InformePagoRubrosModel extends Mysql {
         }
     }
 
-    private function selectEgresoNomina($data){
-        $strFechaInicial = $data['fecha_inicial'];
-        $strFechaFinal = $data['fecha_final'];
-        $strBuscar = $data["buscar"];
-
+    private function selectEgresoNomina(){
         $sql = "SELECT DISTINCT
         cab.id_orden,
         cab.id_egreso,
         DATE_FORMAT(cab.fecha,'%d/%m/%Y') as fecha,
+        DATE_FORMAT(todet.fecha,'%d/%m/%Y') as fecha_orden,
         det.cuentap as cuenta,
         det.bpin as bpim,
         det.indicador_producto as indicador, 
@@ -92,11 +83,12 @@ class InformePagoRubrosModel extends Mysql {
         cab.tercero as tercero_documento
         FROM tesoegresosnomina_det AS det
         INNER JOIN tesoegresosnomina AS cab ON det.id_egreso = cab.id_egreso
+        INNER JOIN humnomina_aprobado AS todet ON cab.id_orden = todet.id_aprob
         INNER JOIN tesobancosctas cta ON cta.ncuentaban = cab.cuentabanco
         INNER JOIN cuentasnicsp con ON cta.cuenta = con.cuenta
         LEFT JOIN terceros t ON t.cedulanit = cta.tercero
         LEFT JOIN terceros te ON te.cedulanit = cab.tercero
-        WHERE cab.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' 
+        WHERE cab.fecha BETWEEN '{$this->filtros['fecha_inicial']}' AND '{$this->filtros['fecha_final']}' 
         AND cab.estado = 'S'  
         AND NOT(
             det.tipo='SE' OR 
@@ -105,11 +97,7 @@ class InformePagoRubrosModel extends Mysql {
             det.tipo='RE' OR 
             det.tipo='FS'
         )
-        AND (
-            cta.ncuentaban LIKE '$strBuscar%' OR 
-            cta.tercero LIKE '$strBuscar%' OR 
-            t.razonsocial LIKE '$strBuscar%'
-        )";
+        {$this->filtros['fuente']}";
 
         $request = $this->select_all($sql);
 
@@ -125,26 +113,39 @@ class InformePagoRubrosModel extends Mysql {
 
     public function selectDatos($data){
         $rubro = new Rubros();
-        
+        $this->filtros = $data;
+        $this->filtros["fuente"] = $this->filtros["fuente"] != "" ? " AND det.fuente = '{$this->filtros["fuente"]}'": "";
+        $filtroRubro = $this->filtros['rubro'] != "" ? $this->filtros['rubro'] : "";
 
-        $this->selectEgresoOrden($data);
-        $this->selectEgresoNomina($data);
+        $this->selectEgresoOrden();
+        $this->selectEgresoNomina();
         
         $llaves = array_unique(array_column($this->datos,"key"));
         $cuentas = [];
         $resultado = [];
         
-        foreach($llaves as $val){
-            foreach($this->datos as $d){
-                $llaveBanco = $d["key"];
-                $arrRubro = $rubro->getRubro($d);
-                if(!isset($cuentas[$llaveBanco])){
-                    $cuentas[$llaveBanco] = [
-                        "nombre" =>$arrRubro["nombre"],
-                        "codigo"=>$arrRubro["codigo"],
-                    ];
+        foreach($this->datos as $d){
+            $llaveBanco = $d["key"];
+            $arrRubro = $rubro->getRubro($d);
+            $codigoRubro = $arrRubro["codigo"];
+
+            if($filtroRubro != ""){
+                $coincideCodigo = (strpos($codigoRubro, $filtroRubro) === 0);
+                $coincideLlave  = (strpos($llaveBanco, $filtroRubro) === 0);
+
+                if (!$coincideCodigo && !$coincideLlave) {
+                    continue;
                 }
             }
+
+            if(!isset($cuentas[$llaveBanco])){
+                $cuentas[$llaveBanco] = [
+                    "nombre" =>$arrRubro["nombre"],
+                    "codigo"=>$arrRubro["codigo"],
+                ];
+            }
+        }
+        foreach($llaves as $val){
         }
 
         foreach($cuentas as $key => $val){
@@ -163,16 +164,24 @@ class InformePagoRubrosModel extends Mysql {
     }
 
     private function getKey($req){
-        $key =
-        $req["cuenta"]."-".
-        $req["bpim"]."-".
-        $req["indicador"]."-".
-        $req["fuente"]."-".
-        $req["dependencia"]."-".
-        $req["vigencia_gasto"]."-".
-        $req["medio_pago"]."-".
-        $req["productoservicio"]."-".
-        $req["meta"];
+        if($req["indicador"] != ""){
+           $key =
+            $req["indicador"]."-".
+            $req["bpim"]."-".
+            $req["meta"]."-".
+            $req["fuente"]."-".
+            $req["dependencia"]."-".
+            $req["vigencia_gasto"]."-".
+            $req["medio_pago"];
+        }else{
+            $key =
+            $req["cuenta"]."-".
+            $req["fuente"]."-".
+            $req["dependencia"]."-".
+            $req["vigencia_gasto"]."-".
+            $req["medio_pago"];
+        }
+        
         return $key;
     }
 }
