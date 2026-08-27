@@ -17,21 +17,12 @@
     session_start();
     require_once BASE_URL."/Librerias/core/Errores.php";
     require_once BASE_URL."/Librerias/core/Mysql.php";
-    require_once BASE_URL."/zxy.inc.php";
-    $conexion = new Mysql();
-
-    function getConexion() {
-        global $conexion;
-        return $conexion;
-    }
-
     require_once BASE_URL."/Librerias/core/Paginacion.php";
     require_once BASE_URL."/Librerias/core/HelperServiciosPublicos.php";
     require_once BASE_URL."/Librerias/core/HelperPresupuesto.php";
     require_once BASE_URL."/Librerias/services/Validator.php";
     require_once BASE_URL."/Helpers/HelperVarios.php";
     require_once BASE_URL."/conversor.php";
-
 
     function obtenerCodigoDominioAux($dominio) {
 		$archivo = 'inizxy.txt';
@@ -194,7 +185,7 @@
         return $cadena;
     }
     function insertFuncionesAuditoria($tabla,$funciones){
-        $con = getConexion();
+        $con = new Mysql();
         $sql = "SELECT nombre FROM $tabla";
         $arrFunciones = $con->select_all($sql);
         $total = count($arrFunciones);
@@ -219,7 +210,7 @@
     function insertAuditoria(string $tabla,string $nombreIdFuncion,int $intFuncion,string $strAccion,string $strConsecutivo, string $nombreFuncion = '',string $tablaFuncion=""){
         HelperVarios::auditoria($strConsecutivo,$strAccion,$nombreFuncion);
 
-        $con = getConexion();
+        $con = new Mysql();
         $strAccion = strClean(ucwords(strtolower($strAccion)));
         $strUsuario = $_SESSION['usuario'];
         $strCedula = $_SESSION['cedulausu'];
@@ -234,7 +225,7 @@
     }
 
     function getIdFuncionAuditoria(string $tabla, string $nombreFuncion) {
-        $con = getConexion();
+        $con = new Mysql();
         $sqlFuncion = "
             SELECT
                 id
@@ -249,7 +240,7 @@
 
     function getCedulaAuditoria(string $tabla, string $nombreIdFuncion, int $intFuncion, string $strAccion, string $strConsecutivo) 
     {
-        $con = getConexion();
+        $con = new Mysql();
         $sql = "
             SELECT
                 cedula,
@@ -266,7 +257,7 @@
     }
 
     function verificaNombreFuncion($nombreFuncion,$tablaFuncion){
-        $con = getConexion();
+        $con = new Mysql();
         $sql = "SELECT * FROM $tablaFuncion WHERE nombre = '$nombreFuncion'";
         $request = $con->select($sql);
         if(empty($request)){
@@ -288,32 +279,32 @@
         return $num;
     }
     function configBasica(){
-        $con = getConexion();
+        $con = new Mysql();
         $sql = "SELECT * FROM configbasica";
         $request = $con->select($sql);
-        $request['sena_nombre'] = $request['sena_doc'] != "" ? getNombreTercero($request['sena_doc'], $con): "";
-        $request['cajac_nombre'] = $request['cajac_doc'] != "" ? getNombreTercero($request['cajac_doc'], $con) : "";
-        $request['icbf_nombre'] = $request['icbf_doc'] != "" ? getNombreTercero($request['icbf_doc'], $con) : "";
-        $request['istec_nombre'] = $request['istec_doc'] != "" ? getNombreTercero($request['istec_doc'], $con) : "";
-        $request['esap_nombre'] = $request['esap_cod'] != "" ? getNombreTercero($request['esap_cod'], $con) : "";
-        $request['arl_nombre'] = $request['arl_doc'] != "" ? getNombreTercero($request['arl_doc'], $con) : "";
+        $request['sena_nombre'] = $request['sena_doc'] != "" ? getNombreTercero($request['sena_doc']): "";
+        $request['cajac_nombre'] = $request['cajac_doc'] != "" ? getNombreTercero($request['cajac_doc']) : "";
+        $request['icbf_nombre'] = $request['icbf_doc'] != "" ? getNombreTercero($request['icbf_doc']) : "";
+        $request['istec_nombre'] = $request['istec_doc'] != "" ? getNombreTercero($request['istec_doc']) : "";
+        $request['esap_nombre'] = $request['esap_cod'] != "" ? getNombreTercero($request['esap_cod']) : "";
+        $request['arl_nombre'] = $request['arl_doc'] != "" ? getNombreTercero($request['arl_doc']) : "";
         $sql = "SELECT nom_mnpio as nombre FROM danemnpio WHERE danemnpio = '{$request['mnpio']}' AND danedpto = '{$request['depto']}'";
         $request['nombre_municipio'] = $con->select($sql)['nombre'];
         return $request;
     }
     function searchUser(string $cedula){
-        $con = getConexion();
+        $con = new Mysql();
         $sql = "SELECT * FROM usuarios WHERE cc_usu = '$cedula'";
         $request = $con->select($sql);
         return $request;
     }
-    function getNombreTercero(string $data, $con = null){
-        $con = $con ?? getConexion();
+    function getNombreTercero(string $data){
+        $con = new Mysql();
         $sql = "SELECT *,CASE WHEN razonsocial IS NULL OR razonsocial = ''
         THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)
         ELSE razonsocial END AS nombre
-        FROM terceros WHERE cedulanit LIKE CONCAT(?, '%')";
-        $request = $con->select($sql, [$data]);
+        FROM terceros WHERE cedulanit LIKE '$data%'";
+        $request = $con->select($sql);
         $strNombre ="";
         if(!empty($request)){
             $strNombre = preg_replace("/\s+/", " ", trim($request['nombre']));
@@ -321,7 +312,7 @@
         return $strNombre;
     }
     function getTercero(string $cedula){
-        $con = getConexion();
+        $con = new Mysql();
         $sql = "SELECT *,CASE WHEN razonsocial IS NULL OR razonsocial = ''
         THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)
         ELSE razonsocial END AS nombre
@@ -333,7 +324,7 @@
         return $request;
     }
     function getTerceros(){
-        $con = getConexion();
+        $con = new Mysql();
         $sql = "SELECT *,cedulanit as codigo,CASE WHEN razonsocial IS NULL OR razonsocial = ''
         THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)
         ELSE razonsocial END AS nombre
@@ -354,7 +345,7 @@
     }
     // La funcion getAllTerceros
     function getAllTerceros(string $txt_search) {
-        $con = getConexion();
+        $con = new Mysql();
         $sql_terceros = "SELECT *,CASE WHEN razonsocial IS NULL OR razonsocial = ''
         THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)
         ELSE razonsocial END AS nombre
@@ -364,7 +355,7 @@
         return $row_terceros;
     }
     function getNombreIngreso(string $id){
-        $con = getConexion();
+        $con = new Mysql();
         $sql = "SELECT * FROM tesoingresos WHERE codigo='$id' AND estado = 'S'";
         $request = $con->select($sql);
         $strNombre ="";
@@ -374,7 +365,7 @@
         return $strNombre;
     }
     function getNombreRetencion(string $id){
-        $con = getConexion();
+        $con = new Mysql();
         $sql = "SELECT * FROM tesoretenciones WHERE id='$id' AND estado = 'S'";
         $request = $con->select($sql);
         $strNombre ="";
@@ -384,14 +375,14 @@
         return $strNombre;
     }
     function checkBlock (string $cedula, string $fecha) {
-        $con = getConexion();
+        $con = new Mysql();
         $sql_bloqueo = "SELECT COUNT(*) AS valor FROM dominios dom WHERE dom.nombre_dominio = 'PERMISO_MODIFICA_DOC' AND dom.valor_final <= '$fecha' AND dom.valor_inicial = '$cedula'";
         $request = $con->select($sql_bloqueo);
         if ($request["valor"] >= 1) {$resp = true;} else {$resp = false;}
         return $resp;
     }
     function searchConsec(string $tabla, string $campo) {
-        $con = getConexion();
+        $con = new Mysql();
         $sql_consecutivo = "SELECT MAX(CONVERT($campo, INT)) AS consecutivo FROM $tabla";
         $request = $con->select($sql_consecutivo);
         $consecutivo = $request["consecutivo"] + 1;
@@ -506,7 +497,7 @@
         }
     }
     function searchConsecVigencia(string $tabla, string $campo,string $campoVigencia) {
-        $con = getConexion();
+        $con = new Mysql();
         $vigencia = date_format(date_create("now"),"Y");
         $sql_consecutivo = "SELECT MAX(CONVERT($campo, INT)) AS consecutivo FROM $tabla WHERE $campoVigencia = $vigencia";
         $request = $con->select($sql_consecutivo);
@@ -515,7 +506,7 @@
     }
     function getConsecutivos(string $tabla, string $campo,string $campoMov="",string $mov = ""){
         $mov= $campoMov !="" && $mov !="" ? " WHERE $campoMov = '$mov'" : "";
-        $con = getConexion();
+        $con = new Mysql();
         $sql = "SELECT $campo AS id FROM $tabla $mov";
         $request = $con->select_all($sql);
         sort($request);
@@ -524,7 +515,7 @@
     function validRoutePermits(string $shortcut,int $idUser,bool $flag = false){
         $strShortcut = !$flag ? strtoupper(strClean(replaceChar($shortcut))) : strClean($shortcut);
         $condition = !$flag ? "comando = '$strShortcut'" : "ruta_opcion = '$strShortcut'";
-        $con = getConexion();
+        $con = new Mysql();
         $sql = "SELECT ruta_opcion, modulo FROM opciones WHERE $condition";
         $request = $con->select($sql);
         $route = $request['ruta_opcion'];
@@ -591,7 +582,7 @@
         return $route;
     }
     function getRouteModules(){
-        $con = getConexion();
+        $con = new Mysql();
         $sql = "SELECT libre FROM modulos";
         $request = $con->select_all($sql);
         $request = array_column($request,"libre");
@@ -599,21 +590,21 @@
         return $request;
     }
     function getRouteOptions(){
-        $con = getConexion();
+        $con = new Mysql();
         $sql = "SELECT ruta_opcion FROM opciones";
         $request = $con->select_all($sql);
         $request = array_column($request,"ruta_opcion");
         return $request;
     }
     function getIngresosDet($code,$tabla="tesoingresos_det"){
-        $con = getConexion();
+        $con = new Mysql();
         $sql="SELECT * FROM $tabla where codigo='$code'AND estado='S'";
         $request = $con->select_all($sql);
         return $request;
     }
 
     function getCentroCosto($code){
-        $con = getConexion();
+        $con = new Mysql();
         $sql= "SELECT id_cc FROM centrocostos_seccionpresupuestal WHERE id_sp = '$code'";
         $request = $con->select($sql);
         if(empty($request)){
@@ -625,7 +616,7 @@
         $cuentaSector = $cuentaSector != "" ? "AND cuenta LIKE '$cuentaSector%'" : "";
         $fecha = $fecha == "" ? date("Y-m-d") : $fecha;
         $tipo = strtoupper($tipo);
-        $con = getConexion();
+        $con = new Mysql();
         $sql="(SELECT * FROM conceptoscontables_det
         WHERE estado='S' AND modulo='$modulo' AND codigo='$concepto' AND tipo='$tipo' AND cc='$centroCosto'
         AND fechainicial = fechainicial <= '$fecha'
@@ -663,7 +654,7 @@
         return $request;
     }
     function getCuentasBancos(){
-        $con = getConexion();
+        $con = new Mysql();
         $sql = "SELECT TB2.razonsocial as nombre,
         TB1.cuenta,
         TB1.ncuentaban as cuenta_banco,
@@ -679,7 +670,7 @@
     }
 
     function getCuentasCaja(){
-        $con = getConexion();
+        $con = new Mysql();
         $sql = "SELECT TB2.nombre as nombre,TB1.cuentacaja as cuenta_caja
         FROM tesoparametros TB1
         INNER JOIN cuentasnicsp TB2
@@ -689,7 +680,7 @@
         return $request;
     }
     function getNombreBanco($busqueda=""){
-        $con = getConexion();
+        $con = new Mysql();
         $sql = "SELECT TB2.razonsocial as nombre,TB1.cuenta,TB1.ncuentaban as cuenta_banco,TB1.tipo, TB1.tercero
         FROM tesobancosctas TB1
         INNER JOIN terceros TB2
@@ -701,19 +692,19 @@
         return $request;
     }
     function getMediosDePago(){
-        $con = getConexion();
+        $con = new Mysql();
         $sql = "SELECT nombre, cuentacontable as cuenta, tercero as cuenta_banco, id as medio_pago FROM tesomediodepago WHERE estado='S'";
         $request = $con->select_all($sql);
         return $request;
     }
     function getTesoParametros(){
-        $con = getConexion();
+        $con = new Mysql();
         $sql = "SELECT * FROM tesoparametros";
         $request = $con->select($sql);
         return $request;
     }
     function getSeccionPresupuestoCentro($id){
-        $con = getConexion();
+        $con = new Mysql();
         $sql = "SELECT id_sp FROM centrocostos_seccionpresupuestal WHERE id_cc = $id";
         $request = $con->select($sql);
         if(empty($request)){
@@ -732,13 +723,13 @@
         return $request;
     }
     function getTiposGastosCcpet(){
-        $con = getConexion();
+        $con = new Mysql();
         $sql = "SELECT nombre,inicio_cuenta as codigo FROM ccpettipo_gasto WHERE estado = 'S'";
         $request = $con->select_all($sql);
         return $request;
     }
     function getAreasPlaneacion(){
-        $con = getConexion();
+        $con = new Mysql();
         $sql = "SELECT nombrearea as nombre,codarea as codigo FROM planacareas WHERE estado = 'S'";
         $request = $con->select_all($sql);
         return $request;
@@ -760,7 +751,7 @@
                 "12"=>"Diciembre"
             );
         }else{
-            $con = getConexion();
+            $con = new Mysql();
             $sql = "SELECT * FROM meses";
             $request = $con->select_all($sql);
             return $request;
@@ -798,82 +789,82 @@
         return $connect;
     }
     function getBases(){
-        $con = getConexion();
+        $con = new Mysql();
         $sql = "SELECT codigo,base, usuario,nombre FROM redglobal WHERE cuipo = 'S'";
         $request = $con->select_all($sql);
         return $request;
     }
     function getNombreCuentaNicsp($cuenta){
-        $con = getConexion();
+        $con = new Mysql();
         $sql = "SELECT nombre FROM cuentasnicsp WHERE cuenta='$cuenta'";
         $request = $con->select($sql);
         return $request;
     }
     function getNombresCuentaNicsp(){
-        $con = getConexion();
+        $con = new Mysql();
         $sql = "SELECT nombre,cuenta FROM cuentasnicsp";
         $request = $con->select_all($sql);
         return $request;
     }
     function getVigenciaUsuario($cedula) {
-        $con = getConexion();
+        $con = new Mysql();
         $sql = "SELECT dom.tipo AS vigencia FROM dominios dom WHERE dom.nombre_dominio = 'PERMISO_MODIFICA_DOC' AND dom.valor_inicial = '$cedula' ORDER BY dom.valor_final DESC";
         $request = $con->select($sql);
         return $request["vigencia"];
     }
     function getVersionGastosCcpet() {
-        $con = getConexion();
+        $con = new Mysql();
         $sql = "SELECT MAX(version) AS version FROM cuentasccpet";
         $request = $con->select($sql);
         return $request["version"];
     }
     function getNombreCuentaGastosCcpet($cuenta,$version="") {
-        $con = getConexion();
+        $con = new Mysql();
         $sql = "SELECT nombre  FROM cuentasccpet WHERE codigo = '$cuenta' AND version = $version";
         $request = $con->select($sql);
         return $request["nombre"];
     }
     function getCuentasGastosCcpet(){
         $version = getVersionGastosCcpet();
-        $con = getConexion();
+        $con = new Mysql();
         $sql = "SELECT codigo,nombre,nivel,tipo FROM cuentasccpet WHERE version = $version";
         $request = $con->select_all($sql);
         return $request;
     }
     function getVersionIngresosCcpet(){
-        $con = getConexion();
+        $con = new Mysql();
         $sql = "SELECT MAX(version) AS version FROM cuentasingresosccpet";
         $request = $con->select($sql);
         return $request["version"];
     }
     function getVersionFuentesCcpet() {
-        $con = getConexion();
+        $con = new Mysql();
         $sql = "SELECT MAX(version) AS version FROM ccpet_fuentes_cuipo";
         $request = $con->select($sql);
         return $request["version"];
     }
     function getFuentesCcpet(){
         $version = getVersionFuentesCcpet();
-        $con = getConexion();
+        $con = new Mysql();
         $sql = "SELECT codigo_fuente as codigo, nombre FROM ccpet_fuentes_cuipo WHERE version = $version";
         $request = $con->select_all($sql);
         return $request;
     }
     function search_id_bpin($bpin, $vigencia) {
-        $con = getConexion();
+        $con = new Mysql();
         $sql = "SELECT id FROM ccpproyectospresupuesto WHERE codigo = '$bpin' AND vigencia = '$vigencia'";
         $request = $con->select($sql);
         return $request["id"];
     }
 
     function toogleArea(){
-        $con = getConexion();
+        $con = new Mysql();
         $sqlr = "SELECT area FROM configbasica WHERE estado = 'S'";
         $request = $con->select($sqlr);
         return $request["area"];
     }
     function getConceptoContable($modulo, $tipo) {
-        $con = getConexion();
+        $con = new Mysql();
         $sql = "SELECT codigo, nombre FROM conceptoscontables WHERE modulo = $modulo AND tipo = '$tipo' ORDER BY codigo ASC";
         $row = $con->select_all($sql);
         return $row;
@@ -990,14 +981,14 @@
     }
 
     function getFechaBlock (string $cedula) {
-        $con = getConexion();
+        $con = new Mysql();
         $sql_bloqueo = "SELECT valor_final AS fecha_bloqueo FROM dominios WHERE nombre_dominio = 'PERMISO_MODIFICA_DOC' AND valor_inicial = '$cedula'";
         $request = $con->select($sql_bloqueo);
         return $request["fecha_bloqueo"];
     }
 
     function selectNotas_all($cuenta, $fechai = '', $fechaf = ''){
-        $con = getConexion();
+        $con = new Mysql();
         //$sql = "SELECT fecha, num_comprobante, nom_comprobante, nota, tiponota, debito, credito, fechaaux FROM conciliacion_registros WHERE cuenta = '$cuenta' AND fecha BETWEEN '$fechai' AND '$fechaf' ORDER BY tiponota DESC";
         $sql = "SELECT fecha, num_comprobante, nom_comprobante, nota, tiponota, debito, credito, fechaaux FROM conciliacion_registros WHERE cuenta = '$cuenta' ORDER BY tiponota DESC";
         $request = $con->select_all($sql);
@@ -1027,7 +1018,7 @@
         return ESTADOS[$strEstado];
     }
     function getFiltroEstados($tabla,$columnaEstado="estado"){
-        $con = getConexion();
+        $con = new Mysql();
         $sql = "SELECT $columnaEstado as estado FROM $tabla GROUP BY $columnaEstado";
         $request = $con->select_all($sql);
         $total = count($request);
@@ -1117,7 +1108,7 @@
 	}
     function infoPerfil(){
 		$hora=time();
-		$con = getConexion();
+		$con = new Mysql();
 		$sql="SELECT razonsocial,nit FROM configbasica";
 		$row = $con->select($sql);
 		$ttentidad=$row['razonsocial'];
@@ -1240,7 +1231,7 @@
         return $request;
     }
     function setPtto($tabla,$cuenta,$consecutivo,$valor,$vigencia,$fuente,$producto,$seccion,$medioPago,$vigenciaGasto){
-        $con = getConexion();
+        $con = new Mysql();
         $sqlPtto = "INSERT INTO $tabla (cuenta, idrecibo, valor, vigencia, fuente, productoservicio, seccion_presupuestal, medio_pago, vigencia_gasto)
         VALUES(?,?,?,?,?,?,?,?,?)";
         $arrValuesPtto = [
@@ -1258,7 +1249,7 @@
         return $request;
     }
     function firmasPdf($intTipo,$strFecha){
-		$con = getConexion();
+		$con = new Mysql();
 		$sql="SELECT funcionario as nombre, nomcargo as cargo, documento 
         FROM firmaspdf_det 
         WHERE idfirmas = '$intTipo' AND estado = 'S' ORDER BY orden";
@@ -1266,25 +1257,25 @@
 		return $request;
 	}
     function firmaCargo($cargo){
-        $con = getConexion();
+        $con = new Mysql();
         $sql="SELECT cedulanit as documento,(SELECT nombrecargo FROM planaccargos WHERE codcargo='$cargo') as cargo
         FROM planestructura_terceros WHERE codcargo='$cargo' AND estado='S'";
         $request = $con->select($sql);
-        $request['nombre'] = $request['documento'] != "" ? getNombreTercero($request['documento'], $con) : "";
+        $request['nombre'] = $request['documento'] != "" ? getNombreTercero($request['documento']) : "";
         return $request;
     }
     function getError($codigo){
         throw new Exception(ERRORES[$codigo]);
     }
     function getVariablesParafiscales(){
-        $con = getConexion();
+        $con = new Mysql();
         $sql = "SELECT codigo,funcionamiento,inversion,gastoscomerc as comercial,sector
         FROM humparafiscalesccpet_det WHERE estado = 'S'";
         $request = $con->select_all($sql);
         return $request;
     }
     function getParametrosNomina(){
-        $con = getConexion();
+        $con = new Mysql();
         $sql = "SELECT * FROM humparametrosliquida";
         $request = $con->select($sql);
         return $request;
@@ -1323,7 +1314,7 @@
         return $arrCuentas;
     }
     function getCuentasGastosInversion(){
-        $con = getConexion();
+        $con = new Mysql();
         $sql = "SELECT codigo, nombre FROM ccpetsectores WHERE version = (SELECT MAX(version) FROM ccpetsectores)";
         $arrSectores = $con->select_all($sql);
 
@@ -1381,7 +1372,7 @@
     }
 
     function getAllTipoComprobantes($modulo = '', $fijo = '') {
-        $con = getConexion();
+        $con = new Mysql();
         $searchModulo = $searchFijo = "";
 
         if ($modulo != '') {
@@ -1399,7 +1390,7 @@
     }
 
     function getAllCentroCostos() {
-        $con = getConexion();
+        $con = new Mysql();
         $sql = "SELECT id_cc, nombre FROM centrocosto WHERE estado = 'S'";
         $row = $con->select_all($sql);
         return $row;
@@ -1408,7 +1399,7 @@
         /* if($documento !=""){
             $documento =" t.cedulanit = '$documento'";
         } */
-        $con = getConexion();
+        $con = new Mysql();
         $sql = "SELECT
         cab.id,
         cab.tercero,
@@ -1579,13 +1570,13 @@
 		return $logFile;
 	}
     function getUnidadesPresupuestales(){
-        $con = getConexion();
+        $con = new Mysql();
         $sql = "SELECT id_cc as codigo, nombre FROM pptouniejecu WHERE estado = 'S' ORDER BY id_cc ASC";
         $request = $con->select_all($sql);
         return $request;
     }
     function getVigenciasGasto(){
-        $con = getConexion();
+        $con = new Mysql();
         $sql = "SELECT codigo,nombre FROM ccpet_vigenciadelgasto WHERE version = (SELECT MAX(version) FROM ccpet_vigenciadelgasto)";
         $request = $con->select_all($sql);
         return $request;
@@ -1780,7 +1771,7 @@
         if(isset($_SESSION['info'])){
             $intConsecutivo = $_SESSION['info']['id_rol'];
             $idUsuario = $_SESSION['id'];
-            $con = getConexion();
+            $con = new Mysql();
             $sql = "SELECT id_modulo as id,nombre,img,descripcion, libre as ruta_temp FROM modulos WHERE estado = 1 ORDER BY nombre";
             $arrModulos = $con->select_all($sql);
             $arrSesionOpciones = [];
@@ -2020,7 +2011,7 @@
     }
 
     function getSectoresBancoProyectos(){
-        $con = getConexion();
+        $con = new Mysql();
         $sql = "SELECT 
         cab.sector as codigo,
         se.nombre
@@ -2037,7 +2028,7 @@
         if($sector != ""){
             $sector = "WHERE cab.sector = '$sector'";
         }
-        $con = getConexion();
+        $con = new Mysql();
         $sql = "SELECT 
         cab.sector,
         cab.programa as codigo,
@@ -2054,7 +2045,7 @@
         if($programa != ""){
             $programa = "WHERE cab.programa = '$programa'";
         }
-        $con = getConexion();
+        $con = new Mysql();
         $sql = "SELECT 
         cab.programa,
         SUBSTR(det.indicador,1,7) as codigo,
@@ -2071,7 +2062,7 @@
     }
     
     function getIndicadores(string $programa){
-        $con = getConexion();
+        $con = new Mysql();
         $sql = "SELECT * FROM plan_indicativo_det_indicadores WHERE SUBSTRING(codigo,1,4) = '$programa'";
         $request = $con->select_all($sql);
 
@@ -2131,13 +2122,13 @@
     }
 
     function getVigenciaActual(){
-        $con = getConexion();
+        $con = new Mysql();
         $sql="SELECT anio FROM admbloqueoanio WHERE bloqueado='N' ORDER BY anio DESC";
         return $con->select($sql)['anio'];
     }
 
     function getPlanNombreMeta($data){
-        $con = getConexion();
+        $con = new Mysql();
         $indicador = $data['indicador'];
         $meta = $data['meta'];
         $bpin = $data['bpin'];
@@ -2161,7 +2152,7 @@
 
     function getConsecutivoVigencia(string $tabla, string $campo,$campoVigencia="vigencia"){
         $vigencia = getVigenciaActual();
-        $con = getConexion();
+        $con = new Mysql();
         $sql = "SELECT $campo AS id FROM $tabla WHERE $campoVigencia = $vigencia ORDER BY $campo DESC";
         $request = $con->select($sql);
         $consecutivo = 1;
@@ -2173,14 +2164,14 @@
 
     function getConsecutivosVigencia(string $tabla, string $campo,$campoVigencia="vigencia",$vigencia=""){
         $vigencia = $vigencia == "" ? getVigenciaActual() :$vigencia;
-        $con = getConexion();
+        $con = new Mysql();
         $sql = "SELECT $campo AS id FROM $tabla WHERE $campoVigencia = $vigencia";
         $request = $con->select_all($sql);
         return $request;
     }
 
     function getEntidadModulo($id){
-        $con = getConexion();
+        $con = new Mysql();
         $sql = "SELECT correo FROM configbasica_modulos WHERE modulo_id = $id";
         $request = $con->select($sql);
         return $request;
@@ -2192,7 +2183,7 @@
         $fecha = $data['fecha'];
         $modulo = $_SESSION['permisos']['modulo'];
 
-        $con = getConexion();
+        $con = new Mysql();
         $sql = "SELECT det.usuario as id, 
         det.cargo,
         u.nom_usu as nombre_usuario,
@@ -2241,7 +2232,7 @@
         $fecha = $data['fecha'];
         $modulo = $_SESSION['permisos']['modulo'];
         $token = hash("SHA256",$firma.$consecutivo.$fecha.$modulo);
-        $con = getConexion();
+        $con = new Mysql();
         $sql = "SELECT id FROM adm_documentos_firmados WHERE token = '$token'";
         $request = $con->select($sql);
         if(!empty($request)){
@@ -2284,7 +2275,7 @@
     $codigo = $this->strSeccion['codigo']; 
     $nombre = $this->strSeccion['nombre']; */
     function getBasesActiva(){ 
-        $con = getConexion();
+        $con = new Mysql();
         $sql = "SELECT codigo, base, usuario,nombre FROM redglobal WHERE tipo = 'IN'";
         $request = $con->select($sql);
         return $request;

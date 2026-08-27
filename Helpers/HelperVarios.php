@@ -1,7 +1,7 @@
 <?php
     class HelperVarios{
         public static function getCuentasBancoTercero($documento){
-            $con = getConexion();
+            $con = new Mysql();
             $sql = "SELECT ban.codigo, ban.nombre,cue.numero_cuenta as cuenta
             FROM teso_cuentas_terceros cue
             INNER JOIN terceros te ON te.id_tercero = cue.id_tercero
@@ -12,7 +12,7 @@
         }
 
         public static function getCuentaBanco($cuenta){
-            $con = getConexion();
+            $con = new Mysql();
             $sql = "SELECT TB2.razonsocial as nombre,TB1.cuenta,TB1.ncuentaban as cuenta_banco,TB1.tipo, TB1.tercero
             FROM tesobancosctas TB1
             INNER JOIN terceros TB2 ON TB1.tercero = TB2.cedulanit
@@ -33,7 +33,7 @@
         }
 
         public static function auditoria($consecutivo,$accion,$nombre=""){
-            $con = getConexion();
+            $con = new Mysql();
             $usuario = $_SESSION['info']['id'];
             $modulo = $_SESSION['permisos']['modulo'];
             $opcion = $_SESSION['permisos']['id_opcion'];
@@ -223,7 +223,7 @@
         }
 
         public static function getFechaMaxima($tabla,$columna,$condicion){
-            $con = getConexion();
+            $con = new Mysql();
             $sql = "SELECT max($columna) as fecha FROM $tabla $condicion";
             return $con->select($sql)["fecha"];
         }
