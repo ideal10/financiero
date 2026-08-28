@@ -451,6 +451,7 @@
 
     if($action == 'guardarAd'){
 
+        $bases = [];
 
         for($x = 0; $x < count($_POST["basesApp"]); $x++){
 
@@ -460,6 +461,8 @@
 
             $linkmulti = conectar_Multi($base, $usuarioBase);
 	        $linkmulti -> set_charset("utf8");
+
+            $bases[$base] = $linkmulti;
 
             $sqlr = "DELETE FROM ccpet_adiciones WHERE id_acuerdo = '".$_POST['acto_administrativo']."'";
             mysqli_query($linkmulti, $sqlr);
@@ -505,7 +508,7 @@
                 $valor = $_POST["detallesAd"][$x][16];
             }
 
-            $base = $_POST["detallesAd"][$x][20];
+            $base = $bases[$_POST["detallesAd"][$x][20]];
             $usuario = $_POST["detallesAd"][$x][22];
 
             $origen = $_POST["detallesAd"][$x][21];
@@ -520,9 +523,7 @@
             VALUES ('".$vigencia."', '".$id_acuerdo."', '".$fechaf."', '".$tipo_cuenta."', '".$tipo_gasto."', '".$seccion_presupuestal."',
             '".$medio_pago."', '$codigo_vigenciag', '".trim($bpim)."', '".trim($programatico)."', '".trim($cuenta)."', '".trim($fuente)."', '
             ".$valor."', '".$estado."', '".$origen."','".$clasificador."', '".$area."')";
-            $linkmulti = conectar_Multi($base, $usuario);
-	        $linkmulti -> set_charset("utf8");
-            mysqli_query($linkmulti, $sqlrD);
+            mysqli_query($base, $sqlrD);
 
         }
         //echo $_POST["finalizar"]."hola";
