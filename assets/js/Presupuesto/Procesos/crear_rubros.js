@@ -56,7 +56,7 @@ const app = {
             objParametros:{funcionamiento:"",inversion:""},
             objProyecto:{},
             objIndicador:{},
-            objMeta:{},
+            objMeta:{nombre:"",codigo:""},
             objValor:{valor:0,valor_formato:"$0"},
             
             arrDetalle:[],
