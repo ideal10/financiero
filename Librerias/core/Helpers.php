@@ -883,7 +883,7 @@
         area => area, nuevo parametro.
         */
 
-        $con = getConexion();
+        $con = new Mysql();
         $inicial = 0;
         $adicion = 0;
         $reduccion = 0;
