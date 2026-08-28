@@ -3373,7 +3373,7 @@
 								"comando"=>"PROA",
 								"orden"=>1,
 								"estado"=>1,
-								"ruta"=>"presupuesto/reportes/otros/consolidado-cdp/",
+								"ruta"=>"presupuesto/reportes/otros/consolidado-cdp",
 								/* "ruta"=>"ccpet-informe-consolidado-cdp", */
 							],
 							[
