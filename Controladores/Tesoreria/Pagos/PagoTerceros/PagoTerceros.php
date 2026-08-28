@@ -130,7 +130,40 @@
     
                             $request = $this->model->insertDatos($data);
                             $arrResponse  = array("status"=>true,"msg"=>"Datos guardados.","id"=>$request);
-                            HelperVarios::auditoria($request, 'crear');
+                            
+                            $infoDetalle = [];
+                            foreach($data["retenciones"] as $ret){
+                                $detalle = $ret["detalle"];
+                                $destino = ( ($ret["destino"] == "" ? "Otros" : $ret["destino"] == "N") ? "Nacional" : $ret["destino"] == "D" ) ? "Departamental" : "Municipal";
+
+                                foreach($detalle as $det){
+                                    $infoDetalle[] = $det["consecutivo"].
+                                    "|".$det["sigla"]."-".$det["codigo"].
+                                    "|".$destino.
+                                    "|".$det["nombre"].
+                                    "|".$det["cuenta"].
+                                    "|".formatNum($det["valor"],2);
+                                }
+                            }
+
+                            $banco = $data['forma'] != "caja" ? $data["banco"]["cuenta_banco"].'-'.$data["banco"]["nombre"] : "Caja";
+                            $info = [
+                                "cabecera"=>[
+                                    "Consecutivo|".$request,
+                                    "Fecha de documento|".HelperVarios::setFecha(["formato"=>"d/m/Y","fecha"=>$data["fecha"]]),
+                                    "Rango de fechas|".HelperVarios::setFecha(["formato"=>"d/m/Y","fecha"=>$data["fecha_inicial"]])."-".HelperVarios::setFecha(["formato"=>"d/m/Y","fecha"=>$data["fecha_final"]]),
+                                    "Forma de pago|".$data["forma"],
+                                    "Banco|".$banco,
+                                    "Tercero|".$data["tercero"]["codigo"]."-".$data["tercero"]["nombre"],
+                                    "Concepto|".$data["concepto"]
+                                ],
+                                "detalle"=>[
+                                    "columnas"=>["Consecutivo","Tipo","Destino","Retencion/Ingreso","Cuenta contable","Valor"],
+                                    "contenido"=>$infoDetalle,
+                                ]
+                            ];
+                            
+                            HelperVarios::auditoria($request, 'crear',"",$info);
     
                             $this->model->commit();
                             

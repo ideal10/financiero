@@ -32,8 +32,9 @@
             }
         }
 
-        public static function auditoria($consecutivo,$accion,$nombre=""){
+        public static function auditoria($consecutivo,$accion,$nombre="",$info=[]){
             $con = new Mysql();
+            $info = $info != "" ? json_encode($info,JSON_UNESCAPED_UNICODE) : "";
             $usuario = $_SESSION['info']['id'];
             $modulo = $_SESSION['permisos']['modulo'];
             $opcion = $_SESSION['permisos']['id_opcion'];
@@ -52,9 +53,10 @@
                     ip, 
                     nombre_funcion, 
                     fecha, 
-                    consecutivo
+                    consecutivo,
+                    detalle
                 ) 
-                VALUES(?,?,?,?,?,?,?,?)";
+                VALUES(?,?,?,?,?,?,?,?,?)";
     
                 $data = [
                     $modulo,
@@ -64,7 +66,8 @@
                     $ip,
                     $nombre,
                     $fecha,
-                    $consecutivo
+                    $consecutivo,
+                    $info
                 ];
     
                 $con->insert($sql,$data);
