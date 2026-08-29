@@ -2281,4 +2281,169 @@
         return $request;
     }
 
+    // Grupo de funciones para convertir numeros en texto
+    function valorEnLetrasDecimal(float $numero, string $div){
+		$numeros = explode($div, $numero);
+		$pesos= valorEnLetras((int)$numeros[0]);
+		$centa= valorEnLetras((int)$numeros[1]);
+		if($numeros[1]!=0 && $numeros[1]!="00"){$total="$pesos PESOS CON $centa CENTAVOS M/CTE";}
+		else{$total="$pesos PESOS M/CTE";}
+		return $total;
+	}
+
+    function valorEnLetras(int $numero) {
+		if (!is_numeric($numero)) {
+			return "No es un número válido";
+		}
+		
+		$partes = explode('.', (string)$numero);
+		$entero = $partes[0];
+		$decimal = isset($partes[1]) ? $partes[1] : '00';
+		
+		if ($entero == '0') {
+			return 'cero';
+		}
+		
+		$texto = valorEnLetrasEntero($entero);
+		
+		if ($decimal != '00' && $decimal != '0') {
+			$decimal = substr($decimal, 0, 2);
+			$texto .= ' con ' . valorEnLetrasEntero($decimal) . ' centavos';
+		}
+		
+		return trim($texto);
+	}
+
+    function valorEnLetrasEntero(int $numero) {
+		$numero = ltrim($numero, '0');
+		
+		if ($numero == '') return 'cero';
+		
+		$texto = '';
+		$tieneMillones = false;
+		
+		// Verificar si el número tiene millones o más
+		if (strlen($numero) > 6) {
+			$tieneMillones = true;
+		}
+		
+		// Miles de millones (billones cortos)
+		if (strlen($numero) > 9) {
+			$parteMilesMillones = substr($numero, 0, -9);
+			$resto = substr($numero, -9);
+			
+			if ($parteMilesMillones != '0') {
+				$texto .= valorEnLetrasGrupo($parteMilesMillones) . ' mil';
+			}
+			
+			$numero = $resto;
+		}
+		
+		// Millones
+		if (strlen($numero) > 6) {
+			$parteMillones = substr($numero, 0, -6);
+			$resto = substr($numero, -6);
+			
+			if ($parteMillones != '0') {
+				if ($texto != '') $texto .= ' ';
+				$texto .= valorEnLetrasGrupo($parteMillones);
+				if ($parteMillones == '1') {
+					$texto .= ' millón';
+				} else {
+					$texto .= ' millones';
+				}
+			} else if ($tieneMillones && $texto != '') {
+				// Si ya tenemos "dos mil" y el grupo de millones es cero, agregamos "millones"
+				$texto .= ' millones';
+			}
+			
+			$numero = $resto;
+		}
+		
+		// Miles
+		if (strlen($numero) > 3) {
+			$parteMiles = substr($numero, 0, -3);
+			$resto = substr($numero, -3);
+			
+			if ($parteMiles != '0') {
+				if ($texto != '') $texto .= ' ';
+				if ($parteMiles == '1') {
+					$texto .= 'mil';
+				} else {
+					$texto .= valorEnLetrasGrupo($parteMiles) . ' mil';
+				}
+			}
+			
+			$numero = $resto;
+		}
+		
+		// Unidades
+		if ($numero != '0') {
+			if ($texto != '') $texto .= ' ';
+			$texto .= valorEnLetrasGrupo($numero);
+		}
+		
+		return $texto;
+	}
+
+    function valorEnLetrasGrupo(int $numero){
+		$unidades = array('', 'uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve');
+		$decenas = array('', 'diez', 'veinte', 'treinta', 'cuarenta', 'cincuenta', 'sesenta', 'setenta', 'ochenta', 'noventa');
+		$especiales = array(10 => 'diez', 11 => 'once', 12 => 'doce', 13 => 'trece', 14 => 'catorce', 15 => 'quince', 16 => 'dieciséis', 17 => 'diecisiete', 18 => 'dieciocho', 19 => 'diecinueve');
+		$veintes = array(20 => 'veinte', 21 => 'veintiuno', 22 => 'veintidós', 23 => 'veintitrés', 24 => 'veinticuatro', 25 => 'veinticinco', 26 => 'veintiséis', 27 => 'veintisiete', 28 => 'veintiocho', 29 => 'veintinueve');
+		
+		$numero = (int)$numero;
+		if ($numero == 0) return '';
+		
+		$texto = '';
+		$centenas = floor($numero / 100);
+		$residuo = $numero % 100;
+		
+		// Centenas
+		if ($centenas > 0) {
+			switch ($centenas) {
+				case 1:
+					$texto .= ($residuo == 0) ? 'cien' : 'ciento';
+					break;
+				case 5:
+					$texto .= 'quinientos';
+					break;
+				case 7:
+					$texto .= 'setecientos';
+					break;
+				case 9:
+					$texto .= 'novecientos';
+					break;
+				default:
+					$texto .= $unidades[$centenas] . 'cientos';
+					break;
+			}
+			
+			if ($residuo > 0) {
+				$texto .= ' ';
+			}
+		}
+		
+		// Decenas y unidades
+		if ($residuo > 0) {
+			if ($residuo < 10) {
+				$texto .= $unidades[$residuo];
+			} elseif ($residuo < 20) {
+				$texto .= $especiales[$residuo];
+			} elseif ($residuo < 30) {
+				$texto .= $veintes[$residuo];
+			} else {
+				$decena = floor($residuo / 10);
+				$unidad = $residuo % 10;
+				
+				$texto .= $decenas[$decena];
+				if ($unidad > 0) {
+					$texto .= ' y ' . $unidades[$unidad];
+				}
+			}
+		}
+		
+		return $texto;
+	}
+
 ?>
