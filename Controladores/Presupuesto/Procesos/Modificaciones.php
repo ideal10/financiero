@@ -1,5 +1,11 @@
 <?php
     class Modificaciones extends Controllers{
+        private $tipoModificacion = [
+            1=>"Adicion",
+            2=>"Reduccion",
+            3=>"Traslados"
+        ];
+
         public function __construct(){
             session_start();
             parent::__construct();
@@ -372,7 +378,7 @@
 
                 $arrErrores = [];
                 $errores = validator()->validate($arrCampos,$arrValid)->getErrors();
-
+                $infoDetalle = [];
                 if($tipoModificacion == 1){
                     if($diferenciaFuente){
                         $errores['diferencia_fuente'][] = "No puede haber diferencias en las fuentes";
@@ -398,6 +404,18 @@
                                 $arrErrores[] = "El valor no puede ser mayor al saldo";
                             }
                         }
+
+                        $infoDetalle[] = $det["indicador"]."-".$det["nombre_indicador"].
+                        "|".$det["meta"]."-".$det["nombre_meta"].
+                        "|".$det["bpin"]."-".$det["nombre_bpin"].
+                        "|".$det["cuenta"]["codigo"]."-".$det["cuenta"]["nombre"].
+                        "|".$det["fuente"]["codigo"]."-".$det["fuente"]["nombre"].
+                        "|".$det["seccion"]."-".$det["nombre_seccion"].
+                        "|".$det["dependencia"]."-".$det["nombre_dependencia"].
+                        "|".$det["vigencia"]."-".$det["nombre_vigencia"].
+                        "|".$det["medio_pago"].
+                        "|".formatNum($det["ingreso"]["valor"],2).
+                        "|".formatNum($det["gasto"]["valor"],2);
                     } 
                 }
     
@@ -407,8 +425,36 @@
                     try {
                         $this->model->beginTransaction();
 
-                        $request = $this->model->insertDatos($data);
+                        $this->model->insertDatos($data);
                         $arrResponse = array("status"=>true,"msg"=>"Datos guardados.");
+
+                        if($tipoModificacion == 1){
+                            $info = [
+                                "cabecera"=>[
+                                    "Tipo de modificacion|".$this->tipoModificacion[$data["modificacion"]],
+                                    "Acto administrativo|".$data['nombre_acto']["consecutivo"]."-".$data['nombre_acto']["descripcion"],
+                                    "Fecha|".HelperVarios::setFecha(["formato"=>"d/m/Y","fecha"=>$data["fecha"]]),
+                                ],
+                                "detalle"=>[
+                                    "columnas"=>[
+                                        "Indicador",
+                                        "Meta",
+                                        "Bpin",
+                                        "CCPET",
+                                        "Fuente",
+                                        "Seccion",
+                                        "Dependencia",
+                                        "Vig. Gasto",
+                                        "Medio pago",
+                                        "Ingreso/Credito",
+                                        "Gasto/Contracredito"
+                                    ],
+                                    "contenido"=>$infoDetalle,
+                                ]
+                            ];
+                            
+                            HelperVarios::auditoria($data['nombre_acto']["consecutivo"], 'crear',"",$info);
+                        }
 
                         $this->model->commit();
                     } catch (Exception $e) {

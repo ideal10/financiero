@@ -9,18 +9,51 @@
                 <h5 class="modal-title">Detalle de auditoria</h5>
                 <button type="button" @click="isModalAuditoria=false;" class="btn btn-close"><div></div><div></div></button>
             </div>
-            <div class="modal-body">
+            <div class="modal-body overflow-auto max-vh-50 overflow-x-hidden">
                 <div class="d-flex">
-                    <table class="table table-hover fw-normal">
+                    <table class="table fw-normal">
                         <tbody>
+                            <tr>
+                                <td>Modulo</td>
+                                <td>{{arrDetalle.nombre}}</td>
+                            </tr>
+                            <tr>
+                                <td>Opcion</td>
+                                <td>{{arrDetalle.nom_opcion}}</td>
+                            </tr>
+                            <tr>
+                                <td>Funcion</td>
+                                <td>{{arrDetalle.nombre_funcion}}</td>
+                            </tr>
+                            <tr>
+                                <td>Usuario</td>
+                                <td>{{arrDetalle.nom_usu}}</td>
+                            </tr>
+                            <tr>
+                                <td>Rol</td>
+                                <td>{{arrDetalle.nom_rol}}</td>
+                            </tr>
+                            <tr>
+                                <td>Accion</td>
+                                <td>{{arrDetalle.accion}}</td>
+                            </tr>
+                            <tr>
+                                <td>Fecha</td>
+                                <td>{{arrDetalle.fecha}}</td>
+                            </tr>
+                            <tr>
+                                <td>IP</td>
+                                <td>{{arrDetalle.ip}}</td>
+                            </tr>
+                            <tr><td :colspan="2" class="bg-blue-light fw-bold">Detalles</td></tr>
                             <tr v-for="(data,index) in arrDetalle.auditoria.cabecera">
                                 <td v-for="(det,j) in data">{{det}}</td>
                             </tr>
                         </tbody>
                     </table>
                 </div>
-                <div class="overflow-auto max-vh-50 overflow-x-hidden " >
-                    <table class="table table-hover fw-normal">
+                <div >
+                    <table class="table fw-normal">
                         <thead>
                             <tr class="text-center">
                                 <th v-for="(data,index) in arrDetalle.auditoria.detalle.columnas">{{data}}</th>
@@ -117,7 +150,7 @@
                     <td class="text-center">{{data.fecha}}</td>
                     <td class="text-left">{{data.ip}}</td>
                     <td>
-                        <div class="d-flex justify-center">
+                        <div class="d-flex justify-center" v-if="data.detalle != ''">
                             <app-button btn="ver" @click="view(data.id)"></app-button>
                         </div>
                     </td>

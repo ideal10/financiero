@@ -244,6 +244,7 @@ const app = {
                         "acto_id":vue.objActo.id,
                         "acto_plan_id":vue.selectActoPlaneacion,
                         "modificacion":vue.selectModificacion,
+                        "nombre_acto":vue.selectActo != "" ? vue.arrActos.filter(function(e){return e.id == vue.selectActo})[0] : "",
                         "finalizar":vue.isFinalizar,
                         "fecha":vue.objActo.fecha,
                         "detalle":vue.arrDetalle,

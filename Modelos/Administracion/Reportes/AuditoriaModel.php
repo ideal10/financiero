@@ -47,6 +47,7 @@
             auditoria.nombre_funcion,
             usuarios.nom_usu,
             roles.nom_rol,
+            auditoria.detalle,
             auditoria.consecutivo,
             DATE_FORMAT(auditoria.fecha,'%d/%m/%Y %h:%i%p') as fecha,
             auditoria.ip
@@ -142,7 +143,7 @@
 
             $request = $this->select($sql,[$id]);
             if(!empty($request)){
-                $detalle = json_decode($request["detalle"],true);
+                $detalle = $request["detalle"] != "" ? json_decode($request["detalle"],true) : [];
 
                 if(!empty($detalle) ){
                     if(!empty($detalle["detalle"]["contenido"])){
