@@ -378,22 +378,27 @@
 			return $request;
 		}
 
-		public function selectSearch(int $intPaginas, int $intPaginaNow, string $strFechaInicial, string $strFechaFinal, string $strDocumento, int $intContrato, string $strDescripcion){dep('gol');exit;
+		public function selectSearch(int $intPaginas, int $intPaginaNow, string $strFechaInicial, string $strFechaFinal, string $strDocumento, string $intContrato, string $strDescripcion){
 			$limit ="";
 			$intInicio = ($intPaginaNow-1)*$intPaginas;
 			if($intPaginas != 0){
 				$limit = " LIMIT $intInicio,$intPaginas";
 			}
+			if($strDocumento != '' || $intContrato != '' || $strDescripcion != ''){
+				$validaFechas = "";
+			}else{
+				$validaFechas = "AND fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'";
+			}
 			$sql = "SELECT *,DATE_FORMAT(fecha,'%d/%m/%Y') as fecha
 			FROM tesoindustriaretenciones_cab
-			WHERE estado != '' AND fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
+			WHERE estado != '' $validaFechas
 			AND tercero LIKE '$strDocumento%' AND id LIKE '$intContrato%'
 			AND concepto LIKE '$strDescripcion%'
 			ORDER BY id DESC $limit";
 
 			$sqlTotal = "SELECT count(*) as total
 			FROM tesoindustriaretenciones_cab
-			WHERE estado != '' AND fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
+			WHERE estado != '' $validaFechas
 			AND tercero LIKE '$strDocumento%' AND id LIKE '$intContrato%'
 			AND concepto LIKE '$strDescripcion%'
 			ORDER BY id DESC $limit";
