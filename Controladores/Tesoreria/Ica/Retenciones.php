@@ -221,15 +221,15 @@
 
 		public function getSearch(){
 			if(checkPermiso("r","tesoreria/ica/crear")){
-				$strFechaInicial = strClean($_POST['fecha_inicial']);
-				$strFechaFinal = strClean($_POST['fecha_final']);
-				$strDocumento = strClean($_POST['documento']);
-				$intPaginas = intval($_POST['paginas']);
-				$intPaginaNow = intval($_POST['pagina']);
-				$intContrato = strClean($_POST['contrato']);
-				$strDescripcion = strClean($_POST['descripcion']);
-				$strBuscar = replaceChar(strClean($_POST['buscar']));
-				$strTipo = strtolower(replaceChar(strClean($_POST['tipo'])));
+				$strFechaInicial = strClean($_POST['fecha_inicial'] ?? '');
+				$strFechaFinal = strClean($_POST['fecha_final'] ?? '');
+				$strDocumento = strClean($_POST['documento'] ?? '');
+				$intPaginas = intval($_POST['paginas'] ?? '');
+				$intPaginaNow = intval($_POST['pagina'] ?? '');
+				$intContrato = strClean($_POST['contrato'] ?? '');
+				$strDescripcion = strClean($_POST['descripcion'] ?? '');
+				$strBuscar = replaceChar(strClean($_POST['buscar'] ?? ''));
+				$strTipo = strtolower(replaceChar(strClean($_POST['tipo'] ?? '')));
 				if($strTipo == "buscar"){
 					$request = $this->model->selectSearch($intPaginas,$intPaginaNow,$strFechaInicial,$strFechaFinal,$strDocumento,$intContrato,$strDescripcion);
 				}else if($strTipo == "bancos"){
