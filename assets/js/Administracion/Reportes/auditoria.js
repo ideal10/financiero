@@ -6,7 +6,7 @@ const app = ({
     data() {
         return {
             isLoading:false,
-
+            isModalAuditoria:false,
             //Filtros
             strFechaInicial:new Date(new Date().getFullYear(), 0, 1).toISOString().split("T")[0],
             strFechaFinal:new Date().toISOString().split("T")[0],
@@ -17,6 +17,15 @@ const app = ({
             arrUsuarios:[],
             arrAcciones:[],
             arrExportData:[],
+            arrDetalle:{
+                "auditoria":{
+                    "cabecera":[],
+                    "detalle":{
+                        "columnas":[],
+                        "contenido":[]
+                    }
+                }
+            },
 
            
 
@@ -115,6 +124,13 @@ const app = ({
             }
 
 
+        },
+
+        async view(id){
+            const response = await fetch(base_url+"/Administracion/Reportes/Auditoria/getDetalle/"+id);
+            const objData = await response.json();
+            this.arrDetalle = objData;
+            this.isModalAuditoria = true;
         },
 
         getBotones:function(){

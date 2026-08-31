@@ -96,6 +96,16 @@
 
         }
 
+        public function getDetalle($id){
+            if(checkPermiso("r","administracion/reportes/auditoria")){
+                $id = intval($id);
+                $request = $this->model->selectDetalle($id);
+                echo json_encode($request, JSON_UNESCAPED_UNICODE);
+            }
+
+            die();
+        }
+
         public function getModulos(){
             if(checkPermiso("r","administracion/reportes/auditoria")){
                
