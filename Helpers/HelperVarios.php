@@ -32,7 +32,7 @@
             }
         }
 
-        public static function auditoria($consecutivo,$accion,$nombre="",$info=[]){
+        public static function auditoria($consecutivo,$accion,$nombre="",$info=""){
             $con = new Mysql();
             $info = $info != "" ? json_encode($info,JSON_UNESCAPED_UNICODE) : "";
             $usuario = $_SESSION['info']['id'];
