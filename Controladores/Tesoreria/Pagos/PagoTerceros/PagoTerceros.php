@@ -341,6 +341,40 @@
                             $this->model->delDatos($intConsecutivo);
                             $arrResponse  = array("status"=>true,"msg"=>"Se ha anulado correctamente.");
 
+                            $infoDetalle = [];
+                            foreach($request["retenciones"] as $ret){
+                                $detalle = $ret["detalle"];
+                                
+                                foreach($detalle as $det){
+                                    $destino = ( ($det["destino"] == "" ? "Otros" : $det["destino"] == "N") ? "Nacional" : $det["destino"] == "D" ) ? "Departamental" : "Municipal";
+                                    $infoDetalle[] = $det["consecutivo"].
+                                    "|".$det["tipo"]."-".$det["movimiento"].
+                                    "|".$destino.
+                                    "|".$det["nombre"].
+                                    "|".$det["cuenta"].
+                                    "|".formatNum($det["valor"],2);
+                                }
+                            }
+
+                            $banco = $request['forma'] != "caja" ? $request["banco"]["cuenta_banco"].'-'.$request["banco"]["nombre"] : "Caja";
+                            $info = [
+                                "cabecera"=>[
+                                    "Consecutivo|".$request["consecutivo"],
+                                    "Fecha de documento|".HelperVarios::setFecha(["formato"=>"d/m/Y","fecha"=>$request["fecha"]]),
+                                    "Rango de fechas|".HelperVarios::setFecha(["formato"=>"d/m/Y","fecha"=>$request["desde"]])."-".HelperVarios::setFecha(["formato"=>"d/m/Y","fecha"=>$request["hasta"]]),
+                                    "Forma de pago|".$request["forma"],
+                                    "Banco|".$banco,
+                                    "Tercero|".$request["tercero"]["cedulanit"]."-".$request["tercero"]["nombre"],
+                                    "Concepto|".$request["concepto"]
+                                ],
+                                "detalle"=>[
+                                    "columnas"=>["Consecutivo","Tipo","Destino","Retencion/Ingreso","Cuenta contable","Valor"],
+                                    "contenido"=>$infoDetalle,
+                                ]
+                            ];
+                            
+                            HelperVarios::auditoria($request["consecutivo"], 'anular',"",$info);
+
                             $this->model->commit();
                         }catch(Exception $e){
                             $this->model->rollback();
