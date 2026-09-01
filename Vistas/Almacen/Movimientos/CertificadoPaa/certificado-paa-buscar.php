@@ -2,8 +2,22 @@
 <div>
     <div class="d-flex">
         <div class="form-control">
-            <label class="form-label m-0" for="">Buscar certificado</label>
-            <input type="search" v-model="searchCertificado" placeholder="Buscar por código, código paa o objeto">
+            <label class="form-label m-0" for="">Buscar por consecutivo</label>
+            <input type="search" v-model="searchCertificado">
+        </div>
+
+        <div class="form-control">
+            <label class="form-label m-0" for="">Buscar por código PAA</label>
+            <input type="search" v-model="searchPaa">
+        </div>
+
+        <div class="form-control">
+            <label class="form-label m-0" for="">Buscar por estado</label>
+            <select v-model="searchEstado">
+                <option value="">Seleccione</option>
+                <option value="S">Activo</option>
+                <option value="N">Anulado</option>
+            </select>
         </div>
 
         <div class="form-control w-25">
@@ -56,8 +70,9 @@
                         </span>
                     </td>
                     <td>
-                        <div v-if="item.estado == 'S'" class="d-flex justify-center">
-                            <app-button btn="anular" @click="anularCertificado(item.id, index)"></app-button>
+                        <div class="d-flex justify-center gap-2">
+                            <app-button btn="editar" @click="redireccionVer(item.id)"></app-button>
+                            <app-button v-if="item.estado == 'S'" btn="anular" @click="anularCertificado(item.id, index)"></app-button>
                         </div>
                     </td>
                 </tr>

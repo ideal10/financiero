@@ -154,7 +154,11 @@ class CertificadoPaa extends Controllers{
 
     public function getCertificados() {
         if(checkPermiso("r", "almacen/movimientos/certificado-paa/buscar")) {
-            $campoBusqueda = $_POST['search'];
+            $campoBusqueda = [
+                "search_certificado" => $_POST['search_certificado'],
+                "search_paa" => $_POST['search_paa'],
+                "search_estado" => $_POST['search_estado']
+            ];
             $limitePagina = $_POST['limite_pagina'];
             $paginaActual = $_POST['pagina_actual'];
 

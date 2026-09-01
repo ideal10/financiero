@@ -39,6 +39,8 @@ const app = ({
             /* Buscar */
             certificadosList: [],
             searchCertificado: '',
+            searchPaa: '',
+            searchEstado: '',
 
             /* Visualizar */
             id: '',
@@ -182,7 +184,9 @@ const app = ({
                 this.isLoading = true;
                 this.paginaActual = intPagina;
                 const formData = new FormData();
-                formData.append("search", this.searchCertificado);
+                formData.append("search_certificado", this.searchCertificado);
+                formData.append("search_paa", this.searchPaa);
+                formData.append("search_estado", this.searchEstado);
                 formData.append("limite_pagina", this.selectPorPagina);
                 formData.append("pagina_actual", this.paginaActual);
                 const response = await fetch(base_url+"/Almacen/Movimientos/CertificadoPaa/getCertificados",{method:"POST", body:formData});
