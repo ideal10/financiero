@@ -137,6 +137,11 @@ if (!checkPermisoLegacy("w", "inve-menu-registro-no-contable.php")) {
                             <label class="form-label m-0" for="">Saldo</label>
                             <input type="text" class="text-right" v-model="viewFormatNumber(floatSaldoRp)" disabled>
                         </div>
+
+                        <div class="form-control justify-between text-center w-15">
+                            <label class="form-label m-0" for=""></label>
+                            <button type="button" @click="viewContrato()" class="btn btn-primary">Ver contrato</button>
+                        </div>
                     </div>
 
                     <h2 class="titulos m-0">Detalle articulos</h2>

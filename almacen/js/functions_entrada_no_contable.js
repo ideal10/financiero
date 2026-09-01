@@ -27,6 +27,7 @@ var app = new Vue({
             textObjetoRp: '',
             floatValorRp: '',
             floatSaldoRp: '',
+            urlSecop: '',
             //Articulo
             intCodArticulo: '',
             txtNombreArticulo: '',
@@ -141,6 +142,7 @@ var app = new Vue({
                 this.textObjetoRp = items.objeto;
                 this.floatValorRp = items.valor;
                 this.floatSaldoRp = items.saldo;
+                this.urlSecop = items.url_secop;
                 let formData = new FormData();
                 formData.append("action", "getArticulosContrato");
                 formData.append("codigo_cdp", items.codigo_cdp);
@@ -234,6 +236,20 @@ var app = new Vue({
             this.arrDetalle.splice(index, 1);
             this.floatTotalDet = this.arrDetalle.reduce((acc, item) => acc + parseFloat(item.valorSubTotal), 0);
             this.floatTotalDet = this.floatTotalDet.toFixed(2);
+        },
+
+        viewContrato() {
+            if (this.intRp == "") {
+                Swal.fire("Atención!","Debes seleccionar un Registro Presupuestal primero","warning");
+                return false;
+            }
+
+            if (this.urlSecop == "") {
+                Swal.fire("Atención!","La URL del contrato no se encuentra cargado, preguntar a la persona de registro de contratos","warning");
+                return false;
+            }
+
+            window.open(this.urlSecop, '_blank').focus();
         },
 
         async save() {
@@ -356,6 +372,8 @@ var app = new Vue({
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
             this.arrViewCab = objData.data_cab;
+            this.intRp = objData.data_cab.rp;
+            this.urlSecop = objData.data_cab.url_secop;
             this.arrViewDet = objData.data_det;
             this.arrConsecutivos = objData.consecutivos;
             this.isLoading = false;
