@@ -208,22 +208,66 @@ class PagoTercerosModel extends Mysql
         if (!empty($request)) {
             $sqlRet = "SELECT * FROM tesoretenciones WHERE estado = 'S'";
             $retenciones = $this->select_all($sqlRet);
+
+            $sqlIngresos = "SELECT * FROM tesoingresos WHERE estado = 'S'";
+            $ingresos = $this->select_all($sqlIngresos);
+
             $arrRetenciones = [];
+            $arrIngresos = [];
 
             foreach ($retenciones as $ret) {
-                $arrRetenciones[$ret["codigo"]] = $ret["nombre"];
+                $arrRetenciones["R-".$ret["codigo"]] = $ret["nombre"];
+            }
+
+            foreach ($ingresos as $ret) {
+                $arrIngresos["I-".$ret["codigo"]] = $ret["nombre"];
             }
 
             $sql = "SELECT * FROM tesopagoterceros_det WHERE id_pago =?";
             $detalle = $this->select_all($sql, [$id]);
+            
 
-            foreach ($detalle as &$det) {
-                $det["nombre"] = $arrRetenciones[$det["movimiento"]];
+            $arrDetalle = [];
+            $visited = [];
+            foreach ($detalle as $det) {
+                $key = $det["tipo"]."-".$det["movimiento"];
+                $nombre = $det["tipo"] == "R" ? $arrRetenciones[$key] : $arrIngresos[$key];
+                $destino = $det["destino"];
+                
+                if($det["destino"] == "N"){
+                    $destino = "Nacional";
+                }else if($det["destino"] == "D"){
+                    $destino = "Departamental";
+                }else{
+                    $destino = "Otros";
+                }
+                
+                $det["nombre"] = $nombre;
+                $detRetenciones = array_filter($detalle,function($e) use($key) {
+                    return $e["tipo"]."-".$e["movimiento"] == $key;
+                });
+
+                $total = 0;
+                foreach($detRetenciones as $ret){
+                    $total+= $ret["valor"];
+                }
+                
+                if(!isset($visited[$key])){
+                    $visited[$key] = $key;
+                    $arrDetalle[] = [
+                        "sigla"=>$det["tipo"],
+                        "codigo"=>$det["movimiento"],
+                        "nombre"=>$nombre,
+                        "destino"=>$destino,
+                        "total"=>$total,
+                        "detalle"=>$detRetenciones
+                    ];
+                }
             }
 
             $request["tercero"] = getTercero($request["tercero"]);
             $request["banco"] = HelperVarios::getCuentaBanco($request["banco"]);
-            $request["retenciones"][0]["detalle"] = $detalle;
+            $request["retenciones"] = $arrDetalle;
         }
 
         return $request;
@@ -519,22 +563,22 @@ class PagoTercerosModel extends Mysql
         $arrData = [];
 
         $sql = "SELECT DISTINCT td.ingreso,
-            sum(td.valor) as valor,
-            trc.cuentabanco,
-            trc.cuentacaja,
-            trc.id_recibos,
-            tr.tercero,
-            tc.ncuentaban as cuenta_banco,
-            tc.tercero as tercero_banco,
-            trc.id_recaudo
-            FROM tesosinreciboscaja_det td
-            INNER JOIN tesosinreciboscaja trc ON td.id_recibos=trc.id_recibos
-            LEFT JOIN tesosinrecaudos tr ON trc.id_recaudo=tr.id_recaudo
-            LEFT JOIN tesobancosctas as tc ON tc.cuenta = trc.cuentabanco
-            WHERE trc.estado='S' 
-            AND trc.fecha BETWEEN '$fechaInicial' AND '$fechaFinal'
-            AND td.ingreso='$d[codigo]' 
-            GROUP BY trc.id_recibos";
+        sum(td.valor) as valor,
+        trc.cuentabanco,
+        trc.cuentacaja,
+        trc.id_recibos,
+        tr.tercero,
+        tc.ncuentaban as cuenta_banco,
+        tc.tercero as tercero_banco,
+        trc.id_recaudo
+        FROM tesosinreciboscaja_det td
+        INNER JOIN tesosinreciboscaja trc ON td.id_recibos=trc.id_recibos
+        LEFT JOIN tesosinrecaudos tr ON trc.id_recaudo=tr.id_recaudo
+        LEFT JOIN tesobancosctas as tc ON tc.cuenta = trc.cuentabanco
+        WHERE tr.estado='S' 
+        AND trc.fecha BETWEEN '$fechaInicial' AND '$fechaFinal'
+        AND td.ingreso='$d[codigo]' 
+        GROUP BY trc.id_recibos";
 
         $request = $this->select_all($sql);
 

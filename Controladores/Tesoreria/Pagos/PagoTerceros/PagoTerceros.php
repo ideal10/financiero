@@ -211,6 +211,7 @@
 
                     foreach ($retenciones as $d) {
                         $detalle = [];
+                        $total = 0;
                         $filtros = [
                             "fecha_inicial"=>$data["fecha_inicial"],
                             "fecha_final"=>$data["fecha_final"],
@@ -225,6 +226,7 @@
                                 $filtros['retencion'] = $retencionNomina;
                                 $rete = $this->model->selectRetencion($filtros);
                                 if(!empty($rete) && $rete['valor'] > 0){
+                                    $total+=$rete["valor"];
                                     $detalle[] = $rete;
                                 }
                                 
@@ -234,10 +236,12 @@
                             $arrOrden = $this->model->selectOrdenPago($filtros);
 
                             foreach ($arrPagoTerceros as $k) {
+                                $total+=$k["valor"];
                                 $detalle[] = $k;
                             }
 
                             foreach ($arrOrden as $k) {
+                                $total+=$k["valor"];
                                 $detalle[] = $k;
                             }
                         }else if($d['sigla']=="I"){
@@ -246,19 +250,23 @@
                             $arrRecaudoTransferencia = $this->model->selectRecaudosTransferencias($filtros);
 
                             foreach ($arrRecaudo as $k) {
+                                $total+=$k["valor"];
                                 $detalle[] = $k;
                             }
 
                             foreach ($arrRecaudoPropio as $k) {
+                                $total+=$k["valor"];
                                 $detalle[] = $k;
                             }
 
                             foreach ($arrRecaudoTransferencia as $k) {
+                                $total+=$k["valor"];
                                 $detalle[] = $k;
                             }
                         }
 
                         $d['detalle'] = $detalle;
+                        $d["total"] = $total;
                         if(!empty($d['detalle'])){
                             $arrInfo[] = $d;
                         }

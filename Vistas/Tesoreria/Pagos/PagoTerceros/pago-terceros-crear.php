@@ -146,6 +146,10 @@
                             <td>{{det.cuenta}}</td>
                             <td class="text-right">{{$formatNumber(det.valor)}}</td>
                         </tr>
+                        <tr class="fw-bold bg-blue-light">
+                            <td colspan="5">Total {{data.nombre}}:</td>
+                            <td class="text-right">{{$formatNumber(data.total)}}</td>
+                        </tr>
                     </template>
                     <tr class="text-right fw-bold">
                         <td colspan="5">Total</td>

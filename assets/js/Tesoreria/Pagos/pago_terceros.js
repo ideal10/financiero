@@ -325,9 +325,7 @@ const app = {
                 for (let i = 0; i < retenciones.length; i++) {
                     const ret = retenciones[i];
 
-                    for (let j = 0; j < ret.detalle.length; j++) {
-                        total += parseFloat(ret.detalle[j].valor);
-                    }
+                    total += parseFloat(ret.total);
                 }
 
                 return total;

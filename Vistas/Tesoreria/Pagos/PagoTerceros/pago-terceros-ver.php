@@ -83,11 +83,15 @@
             <template v-for="(data,i) in objForm.retenciones" :key="i" v-if="objForm.retenciones.length > 0">
                 <tr v-for="(det,j) in data.detalle" :key="j">
                     <td>{{det.consecutivo}}</td>
-                    <td>{{det.tipo+"-"+det.movimiento}}</td>
-                    <td>{{det.destino == "" ? "Otros" : det.destino == "N" ? "Nacional" : det.destino == "D" ? "Departamental" : "Municipal"}}</td>
-                    <td>{{det.nombre}}</td>
+                    <td>{{data.sigla+"-"+data.codigo}}</td>
+                    <td>{{data.destino}}</td>
+                    <td>{{data.nombre}}</td>
                     <td>{{det.cuenta}}</td>
                     <td class="text-right">{{$formatNumber(det.valor)}}</td>
+                </tr>
+                <tr class="fw-bold bg-blue-light">
+                    <td colspan="5">Total {{data.nombre}}:</td>
+                    <td class="text-right">{{$formatNumber(data.total)}}</td>
                 </tr>
             </template>
             <tr class="text-right fw-bold">
