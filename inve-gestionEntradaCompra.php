@@ -241,14 +241,14 @@ if (!checkPermisoLegacy("w", "inve-menuinventario.php")) {
                                     <td style="width:10%;">.: Centro de costos:</td>
                                     <td>
                                         <select style="width:60%" id="selectCosto" v-model="selectCostos">
-                                            <option disabled selected>Seleccione</option>
+                                            <option selected>Seleccione</option>
                                             <option v-for="centro in arrCentros" :key="centro.id_cc" :value="{id:centro.id_cc, text:centro.nombre}">{{ centro.id_cc }} - {{centro.nombre}}</option>
                                         </select>
                                     </td>
                                     <td style="width:10%;">.: Bodega:</td>
                                     <td>
                                         <select style="width:60%" id="selectBodega" v-model="selectBodegas">
-                                            <option disabled selected>Seleccione</option>
+                                            <option selected>Seleccione</option>
                                             <option v-for="bodega in arrBodegas" :key="bodega.id_cc" :value="{id:bodega.id_cc, text:bodega.nombre}">{{ bodega.id_cc }} - {{bodega.nombre}}</option>
                                         </select>
                                     </td>
