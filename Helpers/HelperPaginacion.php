@@ -1310,5 +1310,44 @@
             );
             return $arrResponse;
         }
+
+        public static function getMediosDePago($intPaginas,$intPaginaNow,$strBuscar){
+            $limit ="";
+            $intInicio = ($intPaginaNow-1)*$intPaginas;
+            if($intPaginas != 0){
+                $limit = " LIMIT $intInicio,$intPaginas";
+            }
+
+            $con = new Mysql();
+            $sql = "SELECT nombre, cuentacontable as cuenta, tercero as cuenta_banco, id as medio_pago 
+            FROM tesomediodepago 
+            WHERE estado='S' AND (
+                nombre LIKE '$strBuscar%' OR 
+                cuentacontable LIKE '$strBuscar%' OR
+                tercero LIKE '$strBuscar%'
+            )";
+
+            $sqlTotal = "SELECT count(*) as total
+            FROM tesomediodepago 
+            WHERE estado='S' AND (
+                nombre LIKE '$strBuscar%' OR 
+                cuentacontable LIKE '$strBuscar%' OR
+                tercero LIKE '$strBuscar%'
+            )";
+
+            $request = $con->select_all($sql);
+            $totalRecords = $con->select($sqlTotal)['total'];
+
+            $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
+            $totalPages = $totalPages == 0 ? 1 : $totalPages;
+
+            $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));
+            if ($startPage + CANT_BTNS - 1 > $totalPages) {
+                $startPage = max(1, $totalPages - CANT_BTNS + 1);
+            }
+            $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
+            $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
+            return $arrResponse;
+        }
     }
 ?>
