@@ -74,13 +74,13 @@
                 $tipo = $_POST["tipo"];
                 $documento = $_POST["documento"];
 
-                $arrInfo = $this->getInfo($tipo);
+                $arrInfo = $this->getInfo($documento);
 
                 $data['titulo_pagina'] = $documento == "documento" 
                 ? "DECLARACIÓN DE RETENCIONES POR DOCUMENTO" : "DECLARACIÓN DE RETENCIONES POR BANCO";
                 $data['nombre_archivo'] ="{$data['titulo_pagina']}"."_".rand()*1000;
                 $data['modulo'] = "TESORERIA";
-                $data['data'] = $arrInfo["data"];
+                $data['data'] = $arrInfo;
                 $data["banco"] = $arrInfo["banco"];
                 $data["banco_det"] = $arrInfo["banco_det"];
 
@@ -309,9 +309,9 @@
                 }
                 $html.='
                     <tr>
-                        <td class="text-nowrap">'.$row['nombre'].'</td>
+                        <td>'.$row['nombre'].'</td>
                         <td class="w-15">'.$row['tercero'].'</td>
-                        <td class="text-nowrap">'.$row['nombre_tercero'].'</td>
+                        <td>'.$row['nombre_tercero'].'</td>
                         <td>'.$row['bancos'].'</td>
                         <td>'.$row['cuenta_bancos'].'</td>
                         <td>'.$row['concepto'].'</td>
