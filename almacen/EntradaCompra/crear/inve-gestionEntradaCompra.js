@@ -34,7 +34,7 @@ var app = new Vue({
             arrRevProductos: [],
             objArticulo: { "codigo": "", "nombre": "", "unidad": "", "codunspsc": "" },
             objRegistro: { "consvigencia": "", "detalle": "", "valor": "", "saldo": 0, "credito": "", "debito": "" },
-            objDocumento: { "consec": "", "nombre": "", "valortotal": 0 },
+            objDocumento: { "consec": "", "nombre": "", "valortotal": 0,  "centro": '', "bodega": ''},
             selectMovimiento: 1,
             selectEntrada: "01",
             selectCostos: "",
@@ -339,16 +339,16 @@ var app = new Vue({
                 this.getData();
                 Swal.fire("Guardado", objData.msg, "success");
             } else if (!objData.status_comp) {
-                this.arrProductos = [];
-                this.strMedida = "";
-                this.strArticuloNombre = "";
-                this.strDescripcion = "";
-                this.selectCostos = "";
-                this.selectBodegas = "";
-                this.intTotalValor = "";
-                this.objArticulo = { "codigo": "", "nombre": "", "unidad": "", "codunspsc": "" },
-                    this.objRegistro = { "consvigencia": "", "detalle": "", "valor": "", "saldo": 0, "credito": "", "debito": "" }
-                this.getData();
+                // this.arrProductos = [];
+                // this.strMedida = "";
+                // this.strArticuloNombre = "";
+                // this.strDescripcion = "";
+                // this.selectCostos = "";
+                // this.selectBodegas = "";
+                // this.intTotalValor = "";
+                // this.objArticulo = { "codigo": "", "nombre": "", "unidad": "", "codunspsc": "" },
+                //     this.objRegistro = { "consvigencia": "", "detalle": "", "valor": "", "saldo": 0, "credito": "", "debito": "" }
+                // this.getData();
                 Swal.fire("Error", objData.msg, "error");
             } else if (!objData.status) {
                 Swal.fire("Error", objData.msg, "error");
