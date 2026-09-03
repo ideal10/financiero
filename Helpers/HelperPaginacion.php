@@ -1311,7 +1311,7 @@
             return $arrResponse;
         }
 
-        public static function getMediosDePago($intPaginas,$intPaginaNow,$strBuscar){
+        public static function mediosDePago($intPaginas,$intPaginaNow,$strBuscar){
             $limit ="";
             $intInicio = ($intPaginaNow-1)*$intPaginas;
             if($intPaginas != 0){
@@ -1325,7 +1325,7 @@
                 nombre LIKE '$strBuscar%' OR 
                 cuentacontable LIKE '$strBuscar%' OR
                 tercero LIKE '$strBuscar%'
-            )";
+            ) $limit";
 
             $sqlTotal = "SELECT count(*) as total
             FROM tesomediodepago 

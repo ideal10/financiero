@@ -14,6 +14,7 @@
         <div class="form-control w-50">
             <label class="form-label">No. Liquidacion <span class="text-danger fw-bolder">*</span>:</label>
             <input type="text" class="bg-warning cursor-pointer" v-model="objForm.liquidacion.codigo" @dblclick="isModalLiquidaciones=true;getSearch(1,'liquidaciones')">
+            <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.liquidacion" :key="index">{{data}}</li></ul>
         </div>
         <div class="form-control">
             <label class="form-label">Recaudado en <span class="text-danger fw-bolder">*</span>:</label>
@@ -30,10 +31,11 @@
         <div class="form-control">
             <label class="form-label">Cuenta <span class="text-danger fw-bolder">*</span>:</label>
             <div class="d-flex">
-                <input type="text" class="bg-warning cursor-pointer w-25" v-model="objForm.banco.cuenta_banco" readonly  @dblclick="isModalCuentasBancarias=true;getSearch(1,'bancos')">
+                <input type="text" class="bg-warning cursor-pointer w-25" v-if="objForm.liquidacion.medio_pago == 1" v-model="objForm.banco.cuenta_banco" readonly  @dblclick="isModalCuentasBancarias=true;getSearch(1,'bancos')">
+                <input type="text" class="bg-warning cursor-pointer w-25" v-else v-model="objForm.banco.cuenta_banco" readonly  @dblclick="isModalCuentasBancarias=true;getSearch(1,'medios_pago')">
                 <input type="text" :value="objForm.banco.nombre" disabled>
             </div>
-            <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.cuenta_banco" :key="index">{{data}}</li></ul>
+            <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.cuenta" :key="index">{{data}}</li></ul>
         </div>
     </div>
     <div class="d-flex w-50" v-if="objForm.forma=='caja'">
@@ -44,6 +46,7 @@
                 <input type="text" :value="objForm.caja.nombre" disabled>
             </div>
         </div>
+        <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.caja" :key="index">{{data}}</li></ul>
     </div>
 </div>
 

@@ -11,7 +11,7 @@ const app = {
             isLoading:false,
             isModalCuentasBancarias:false,
             isModalLiquidaciones:false,
-            isModalMedioPago:false,
+            isModalMediosPago:false,
 
             //Paginación
             intPagina:1,
@@ -31,20 +31,7 @@ const app = {
             strDocumento:"",
 
             //Variables
-            isSsf:false,
-            strFecha:new Date().toISOString().split("T")[0],
-            intConsecutivo:"",
-            txtTotal:0,
-            strConcepto:"",
-            selectRecaudo:"banco",
-            arrMediosDePago:[],
-            arrPres:[],
             errores:{},
-            objTercero:{nombre:"",codigo:""},
-            objLiquidacion:{nombre:"",codigo:""},
-            objCuenta:{cuenta_banco:"",codigo:""},
-            recibo:{id_recaudo:"",valortotal:0,estado:"",id_recaudo:"",pres:[],det:[], banco:{nombre:"",cuenta_banco:""}},
-
             objForm: {
                 consecutivo: "",
                 fecha: new Date().toISOString().split("T")[0],
@@ -130,7 +117,7 @@ const app = {
             if (type == "liquidaciones") {
                 this.objForm.liquidacion = data;
                 this.isModalLiquidaciones = false;
-            } else if (type == "bancos") {
+            } else if (type == "bancos"  || type == "medios_pago") {
                 this.objForm.banco = data;
                 this.isModalCuentasBancarias = false;
             }
@@ -178,17 +165,8 @@ const app = {
                 cancelButtonText:"No, cancelar"
             }).then(async function(result){
                 if(result.isConfirmed){
-                    const formData = new FormData();
-
-                    formData.append("data",JSON.stringify(vue.objLiquidacion));
-                    formData.append("mov",vue.selectMovimiento);
-                    formData.append("tipo",vue.selectRecaudo);
-                    formData.append("cuenta",JSON.stringify(vue.objCuenta));
-                    formData.append("fecha",vue.strFecha);
-                    formData.append("is_ssf",vue.isSsf);
-                    
                     vue.isLoading = true;
-                    const response = await fetch(base_url+"/Tesoreria/Recaudos/RecaudoIngresosInternos/guardar",{method:"POST",body:formData});
+                    const response = await fetch(base_url+"/Tesoreria/Recaudos/RecaudoIngresosInternos/guardar",{method:"POST",body:JSON.stringify(vue.objForm)});
                     const objData = await response.json();
                     vue.isLoading = false;
 

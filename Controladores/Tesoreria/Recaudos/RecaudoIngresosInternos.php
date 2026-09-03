@@ -97,50 +97,86 @@ class RecaudoIngresosInternos extends Controllers{
 
     public function guardar(){
         if(checkPermiso("w","tesoreria/recaudos/transferencia/buscar")){
-            if($_POST){
-                $strTipoRecaudo = strClean($_POST['tipo']);
-                $strFecha = strClean($_POST['fecha']);
-                $arrData = json_decode($_POST['data'],true);
-                $arrBanco = json_decode($_POST['cuenta'],true);
-                
-                $isSsf = $_POST['is_ssf'] == "true" ? 1 : 2;
+            $data = json_decode(file_get_contents("php://input"),true);
+            if(!empty($data)){
+                if(checkBlock($_SESSION['cedulausu'],$_POST['fecha'])){
 
-                $arrValid = [
-                    "liquidacion"=>$arrData['id_recaudo'],
-                    "fecha"=>$strFecha,
-                    "cuenta"=>$arrBanco['cuenta_banco'],
-                ];
-
-                $errores = validator()->validate([ 
-                    "liquidacion"=>"required",
-                    "fecha"=>"required",
-                    "cuenta"=>"required",
-                ], $arrValid)->getErrors();
-
-                if(!empty($errores)){
-                    $arrResponse = array("status"=>false,"msg"=>"Por favor, revise los campos.","errores"=>$errores);
-                }else{
-                    try {
-                        $this->model->beginTransaction();
-
-                        $intId = searchConsec("tesorecaudotransferencia","id_recaudo");
-                        $request = $this->model->selectIngresoRecaudo($arrData['id_recaudo'],"S","101");
-
-                        if(empty($request)){
-                            $request = $this->model->insertComprobanteCab($strFecha,$arrData['concepto'],$arrData['valortotal'],$intId);
-                            $requestRecibo = $this->model->insertReciboCab($request,$strFecha,$arrData['valortotal'],$strTipoRecaudo,$arrData,$arrBanco,$intId, $isSsf);
-                            $this->model->insertReciboDet($requestRecibo,$arrData['tercero'],$strFecha,$arrData['det'],$arrBanco,$strTipoRecaudo, $isSsf);
-                            $arrResponse = array("status"=>true,"msg"=>"Datos guardados.","id"=>$intId);
-                        }else{
-                            $arrResponse = array("status"=>false,"msg"=>"Esta liquidación ya se guardó, intente con otro.");
-                        }
-
-                        $this->model->commit();
-                    } catch (Exception $e) {
-                        $this->model->rollback();
-                        $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, intente de nuevo.","error"=>$e->getTraceAsString());
+                    $arrValid = [
+                        "liquidacion"=>$data["liquidacion"]['id_recaudo'],
+                        "fecha"=>$data["fecha"],
+                    ];
+    
+                    $arrFields = [
+                        "liquidacion"=>"required",
+                        "fecha"=>"required",
+                    ];
+    
+                    if($data["forma"] == "banco"){
+                        $arrValid["cuenta"] = $data["banco"]["cuenta"];
+                        $arrFields["cuenta"] = "required";
+                    }else{
+                        $arrValid["caja"] = $data["caja"]["cuenta"];
+                        $arrFields["caja"] = "required";
                     }
+    
+                    $errores = validator()->validate($arrFields, $arrValid)->getErrors();
+                    if(!empty($errores)){
+                        $arrResponse = array("status"=>false,"msg"=>"Por favor, revise los campos.","errores"=>$errores);
+                    }else{
+                        try {
+                            $this->model->beginTransaction();
+    
+                            if(empty($request)){
+                                $intId = searchConsec("tesosinreciboscaja","id_recibos");
+                                $request = $this->model->selectIngresoRecaudo($data["liquidacion"]['id_recaudo'],"S","101");
+
+                                $request = $this->model->insertComprobanteCab(
+                                    $data["fecha"],
+                                    $data['liquidacion']["concepto"],
+                                    $data["liquidacion"]['valortotal'],
+                                    $intId
+                                );
+
+                                $isSSF = $data["liquidacion"]['medio_pago'] == 1 ? true : false;
+                                $banco = $data["forma"] == "banco" ? $data["banco"] : $data["caja"];
+
+                                $requestRecibo = $this->model->insertReciboCab(
+                                    $request,
+                                    $data["fecha"],
+                                    $data["liquidacion"]['valortotal'],
+                                    $data["forma"],
+                                    $data["liquidacion"]['id_recaudo'],
+                                    $banco,
+                                    $intId, 
+                                    $isSSF
+                                );
+
+                                $this->model->insertReciboDet(
+                                    $requestRecibo,
+                                    $data['tercero'],
+                                    $data["fecha"],
+                                    $data['liquidacion']["detalle"],
+                                    $banco,
+                                    $data["forma"], 
+                                    $isSSF
+                                );
+                                $this->model->updateRecaudo($data["liquidacion"]['id_recaudo']);
+
+                                $arrResponse = array("status"=>true,"msg"=>"Datos guardados.","id"=>$intId);
+                            }else{
+                                $arrResponse = array("status"=>false,"msg"=>"Esta liquidación ya se guardó, intente con otro.");
+                            }
+    
+                            $this->model->commit();
+                        } catch (Exception $e) {
+                            $this->model->rollback();
+                            $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, intente de nuevo.","error"=>$e->getTraceAsString());
+                        }
+                    }
+                }else{
+                    $arrResponse = array("status"=>false,"msg"=>"No es posible guardar, la fecha está bloqueada.");
                 }
+
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
         }
@@ -162,6 +198,8 @@ class RecaudoIngresosInternos extends Controllers{
 
                 if($strTipo == "bancos"){
                     $request = HelperPaginacion::cuentasBancarias($intPaginas,$intPaginaActual,$strBuscar);
+                }else if($strTipo == "medios_pago"){
+                    $request = HelperPaginacion::mediosDePago($intPaginas,$intPaginaActual,$strBuscar);
                 }else if($strTipo == "liquidaciones"){
                     $request = $this->model->selectLiquidaciones([
                         "paginas"=>$intPaginas,
