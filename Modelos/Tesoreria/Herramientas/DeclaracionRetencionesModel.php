@@ -89,7 +89,7 @@
                 INNER JOIN tesosinreciboscaja trc ON td.id_recibos=trc.id_recibos
                 LEFT JOIN tesosinrecaudos tr ON trc.id_recaudo=tr.id_recaudo
                 LEFT JOIN tesobancosctas as tc ON tc.cuenta = trc.cuentabanco
-                WHERE trc.estado='S' AND trc.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
+                WHERE tr.estado='S' AND trc.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
                 AND td.ingreso='$data[codigo]' GROUP BY trc.id_recibos";
             }
 

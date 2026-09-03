@@ -76,9 +76,9 @@
 						<th>Retenciones/ingresos</th>
 						<th>Tercero</th>
 						<th>Nombre</th>
-						<th class="text-nowrap">No. documento</th>
-						<th class="text-nowrap">Tipo documento</th>
-						<th>Concepto</th>
+						<th>No. documento</th>
+						<th>Tipo documento</th>
+						<th >Concepto</th>
 						<th>Base</th>
 						<th>Valor</th>
 					</tr>
