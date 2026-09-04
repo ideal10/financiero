@@ -99,7 +99,7 @@ class RecaudoIngresosInternos extends Controllers{
         if(checkPermiso("w","tesoreria/recaudos/transferencia/buscar")){
             $data = json_decode(file_get_contents("php://input"),true);
             if(!empty($data)){
-                if(checkBlock($_SESSION['cedulausu'],$_POST['fecha'])){
+                if(checkBlock($_SESSION['cedulausu'],$data["fecha"])){
 
                     $arrValid = [
                         "liquidacion"=>$data["liquidacion"]['id_recaudo'],
@@ -126,9 +126,9 @@ class RecaudoIngresosInternos extends Controllers{
                         try {
                             $this->model->beginTransaction();
     
+                            $request = $this->model->selectIngresoRecaudo($data["liquidacion"]['id_recaudo'],"S","101");
                             if(empty($request)){
                                 $intId = searchConsec("tesosinreciboscaja","id_recibos");
-                                $request = $this->model->selectIngresoRecaudo($data["liquidacion"]['id_recaudo'],"S","101");
 
                                 $request = $this->model->insertComprobanteCab(
                                     $data["fecha"],
@@ -147,19 +147,20 @@ class RecaudoIngresosInternos extends Controllers{
                                     $data["forma"],
                                     $data["liquidacion"]['id_recaudo'],
                                     $banco,
-                                    $intId, 
+                                    $data["liquidacion"]['medio_pago'], 
                                     $isSSF
                                 );
 
                                 $this->model->insertReciboDet(
                                     $requestRecibo,
-                                    $data['tercero'],
+                                    $data['tercero']["cedulanit"],
                                     $data["fecha"],
                                     $data['liquidacion']["detalle"],
                                     $banco,
                                     $data["forma"], 
                                     $isSSF
                                 );
+
                                 $this->model->updateRecaudo($data["liquidacion"]['id_recaudo']);
 
                                 $arrResponse = array("status"=>true,"msg"=>"Datos guardados.","id"=>$intId);

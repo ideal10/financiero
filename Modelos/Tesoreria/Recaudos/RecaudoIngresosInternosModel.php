@@ -31,27 +31,40 @@ class RecaudoIngresosInternosModel extends Mysql {
         return $request;
     }
 
-    public function insertReciboCab(int $intIdComp,string $strFecha,float $floatTotal, string $strTipo,int $intConsecutivo,array $arrBanco, int $id, int $isSsf){
-        $medio_pago = 1;
-        if($isSsf == 1){
-            $this->strCuentaBanco = "";
-            $this->strCuentaCaja = "";
-            $medio_pago = $arrBanco['medio_pago'];
-
-        }else{
-            $this->strCuentaBanco = $strTipo == "banco" ? $arrBanco['cuenta'] : "";
-            $this->strCuentaCaja = $strTipo == "caja" ? getTesoParametros()['cuentacaja'] : "";
-        }
+    public function insertReciboCab(int $intIdComp,string $strFecha,float $floatTotal, string $strTipo,int $intConsecutivo,array $arrBanco, int $strMedioPago, int $isSsf){
+        $strCuentaBanco = $strTipo == "banco" ? $arrBanco['cuenta'] : "";
+        $strCuentaCaja = $strTipo == "caja" ? HelperTesoreria::getCuentaCaja()["cuenta"] : "";
 
         $arrFecha = explode("-",$strFecha);
-        $this->strFecha = $strFecha;
-        $this->floatTotal = $floatTotal;
-        $this->intIdComp = $intIdComp;
-        $this->intConsecutivo = $intConsecutivo;
-        $this->strTipo = $strTipo;
-        $sql="INSERT INTO tesosinreciboscaja (id_comp,fecha,vigencia,id_recaudo,recaudado,cuentacaja,cuentabanco,valor,estado,tipo,mediopago)
+        $sql="INSERT INTO tesosinreciboscaja (
+            id_comp,
+            fecha,
+            vigencia,
+            id_recaudo,
+            recaudado,
+            cuentacaja,
+            cuentabanco,
+            valor,
+            estado,
+            tipo,
+            mediopago
+        )
         VALUES(?,?,?,?,?,?,?,?,?,?,?)";
-        $arrValues = [$this->intIdComp,$this->strFecha,$arrFecha[0],$this->intConsecutivo,$this->strTipo,$this->strCuentaCaja,$this->strCuentaBanco,$this->floatTotal,"S","3", $medio_pago];
+
+        $arrValues = [
+            $intIdComp,
+            $strFecha,
+            $arrFecha[0],
+            $intConsecutivo,
+            $strTipo,
+            $strCuentaCaja,
+            $strCuentaBanco,
+            $floatTotal,
+            "S",
+            "3",
+            $strMedioPago
+        ];
+
         $request = $this->insert($sql,$arrValues);
         insertAuditoria("teso_auditoria","teso_funciones_id",6,"Crear",$request);
         return $request;
@@ -59,12 +72,8 @@ class RecaudoIngresosInternosModel extends Mysql {
 
     public function insertReciboDet(int $intConsecutivo,string $strTercero,string $strFecha, array $arrData,array $arrBanco,string $strTipo, int $isSsf){
         $arrFecha = explode("-",$strFecha);
-        $this->isSsf = $isSsf == 1 ? 'SSF' : 'CSF';
-        $this->strCuentaBanco = $strTipo == "banco" ? $arrBanco['cuenta'] : "";
-        $this->strCuentaCaja = $strTipo == "caja" ? getTesoParametros()['cuentacaja'] : "";
-        $this->strTercero = $strTercero;
-        $this->strFecha = $strFecha;
-        $this->intConsecutivo = $intConsecutivo;
+        $isSsf = $isSsf == 1 ? 'SSF' : 'CSF';
+        $cuenta = $strTipo == "banco" ? $arrBanco['cuenta'] : HelperTesoreria::getCuentaCaja()["cuenta"];
         $return ="";
 
         foreach ($arrData as $data) {
@@ -76,18 +85,17 @@ class RecaudoIngresosInternosModel extends Mysql {
             $valorPtto = $data['valor'];
 
             if($data['cuentapres'] !="" && $valorPtto > 0){
-                //$intIdSeccion = getSeccionPresupuestoCentro($data['codigo_cc'])['id_sp'];
                 $sqlPtto = "INSERT INTO pptosinrecibocajappto (cuenta, idrecibo, valor, vigencia, fuente, productoservicio, seccion_presupuestal, medio_pago, vigencia_gasto)
                 VALUES(?,?,?,?,?,?,?,?,?)";
                 $arrValuesPtto = [
                     $data['cuentapres'],
-                    $this->intConsecutivo,
+                    $intConsecutivo,
                     $valorPtto,
                     $arrFecha[0],
                     $data['codigo_fuente'],
                     $data['cuenta_clasificadora'],
                     $data['codigo_cc'],
-                    $this->isSsf,
+                    $isSsf,
                     1
                 ];
                 $resp = $this->insert($sqlPtto,$arrValuesPtto);
@@ -118,17 +126,17 @@ class RecaudoIngresosInternosModel extends Mysql {
                     )
                     VALUES (?,?,?,?,?,?,?,?,?,?,?)";
                     $arrValuesDet = [
-                        '25 '.$this->intConsecutivo,
+                        $this->intComp.' '.$intConsecutivo,
                         $concepto['cuenta'],
-                        $this->strTercero,
+                        $strTercero,
                         $centroCosto,
                         'Ingreso '.strtoupper($data['nombre_ingreso']),
                         $debito,
                         $credito,
                         1,
                         $arrFecha[0],
-                        25,
-                        $this->intConsecutivo
+                        $this->intComp,
+                        $intConsecutivo
                     ];
                     $respComp = $this->insert($sql,$arrValuesDet);
                     if($respComp > 0 ){
@@ -154,9 +162,9 @@ class RecaudoIngresosInternosModel extends Mysql {
                     )
                     VALUES (?,?,?,?,?,?,?,?,?,?,?)";
                     $arrValuesDet = [
-                        '25 '.$this->intConsecutivo,
-                        $strTipo == "banco" ? $this->strCuentaBanco : $this->strCuentaCaja,
-                        $this->strTercero,
+                        '25 '.$intConsecutivo,
+                        $cuenta,
+                        $strTercero,
                         $centroCosto,
                         'Ingreso '.strtoupper($data['nombre_ingreso']),
                         $debito,
@@ -164,7 +172,7 @@ class RecaudoIngresosInternosModel extends Mysql {
                         1,
                         $arrFecha[0],
                         25,
-                        $this->intConsecutivo
+                        $intConsecutivo
                     ];
                     $respComp = $this->insert($sql,$arrValuesDet);
                     if($respComp > 0 ){
@@ -195,6 +203,12 @@ class RecaudoIngresosInternosModel extends Mysql {
             }
         }
         return $return;
+    }
+
+    public function updateRecaudo(int $intConsecutivo){
+        $sql="UPDATE tesosinrecaudos SET estado=? WHERE id_recaudo=?";
+        $request = $this->update($sql,["P",$intConsecutivo]);
+        return $request;
     }
 
     public function selectLiquidaciones($data){
