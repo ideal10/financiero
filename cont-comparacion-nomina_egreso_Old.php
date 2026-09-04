@@ -513,7 +513,7 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 								$diferencia[$x] = $creditos[$x] - $debitos[$x] - $valorvk[$x];
 
 								echo "
-									<tr $estilo $idStyle onclick=\"toggleResaltarFila('17_{$vnominasFile}')\">
+									<tr $idStyle onclick=\"toggleResaltarFila('17_{$vnominasFile}')\">
 										<td $estilo_td>{$fechas[$x]}</td>
 										<td $estilo_td>{$tipocomps[$x]}</td>
 										<td $estilo_td>{$ncomps[$x]}</td>
@@ -535,7 +535,7 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 								}
 								
 								echo "
-									<tr $estilo $idStyle>
+									<tr $idStyle>
 										<td $estilo_td>{$fechas[$x]}</td>
 										<td $estilo_td>{$tipocomps[$x]}</td>
 										<td $estilo_td>{$ncomps[$x]}</td>
