@@ -396,9 +396,12 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 						$diferencia = array();
 						$vnominas = array();
 						$valorvk = array();
+						$nomina_aprobada = array();
+						$tercero_nomina = array();
+						$tercero_nombre = array();
 
 						if ($nresumido == 1) {
-							$sqlr = "SELECT cab.numerotipo, cab.tipo_comp, cab.fecha, cab.concepto, det.cuenta, det.tercero, det.centrocosto, det.detalle, sum(det.valdebito), sum(det.valcredito) 
+							$sqlr = "SELECT cab.numerotipo, cab.tipo_comp, cab.fecha, cab.concepto, det.cuenta, det.tercero, det.centrocosto, det.detalle, sum(det.valdebito), sum(det.valcredito), det.bodega_ubicacion, det.cedula_catastral
 									FROM comprobante_cab cab, comprobante_det det
 									WHERE det.cuenta='$vncuenta' 
 									AND cab.fecha BETWEEN '$fechaf' AND '$fechaf2' 
@@ -415,7 +418,7 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 									GROUP BY cab.numerotipo, cab.tipo_comp 
 									ORDER BY cab.fecha ASC ";
 						} else {
-							$sqlr = "SELECT cab.numerotipo, cab.tipo_comp, cab.fecha, cab.concepto, det.cuenta, det.tercero, det.centrocosto, det.detalle, SUM(det.valdebito) as valdebito, SUM(det.valcredito) as valcredito
+							$sqlr = "SELECT cab.numerotipo, cab.tipo_comp, cab.fecha, cab.concepto, det.cuenta, det.tercero, det.centrocosto, det.detalle, SUM(det.valdebito) as valdebito, SUM(det.valcredito) as valcredito, det.bodega_ubicacion, det.cedula_catastral
 									FROM comprobante_cab cab, comprobante_det det 
 									WHERE det.cuenta='$vncuenta' 
 									AND cab.fecha BETWEEN '$fechaf' AND '$fechaf2' 
@@ -429,7 +432,12 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 									$critcons $critcons2 $critconscierre 
 									AND det.centrocosto LIKE '%$ncc%' 
 									AND det.cuenta!='' 
-									GROUP BY det.tercero, det.id_comp
+									GROUP BY 
+										CASE 
+											WHEN det.cedula_catastral IS NOT NULL AND det.cedula_catastral != '' 
+											THEN det.cedula_catastral 
+											ELSE det.tercero 
+										END,  det.id_comp
 									HAVING COUNT(DISTINCT det.id_comp) = 1
 									ORDER BY cab.fecha ASC , cab.tipo_comp ASC ";
 						}
@@ -454,6 +462,9 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 							$debitos[] = $row[8];
 							$creditos[] = $row[9];
 							$nuevosaldos[] = $ns;
+							$nomina_aprobada[] = $row[10];
+							$tercero_nomina[] = $row[11];
+							$tercero_nombre[] = !empty($row[11]) ? " - ".buscatercero($row[11]) : '';
 
 							$sumad += $row[8];
 							$sumac += $row[9];
@@ -468,7 +479,7 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 
 							if ($vtipocomps[$x] == 4) {
 
-								$sqltn = "SELECT id_solicitud, id_aprob, id_nom FROM humnomina_aprobado WHERE id_aprob = $ncomps[$x] AND estado = 'S'";
+								$sqltn = "SELECT id_solicitud, id_aprob, id_nom, tercero FROM humnomina_aprobado WHERE id_aprob = $ncomps[$x] AND estado = 'S'";
 								$restn = mysqli_query($linkbd, $sqltn);
 								$rowtn = mysqli_fetch_row($restn);
 								if ($rowtn[0] == 0) {
@@ -485,11 +496,16 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 									ON det.id_egreso = cab.id_egreso 
 									WHERE det.id_orden = '$idvalida' AND cab.estado = 'S'";
 								} else {
+									if ($tercero_nomina[$x] !== null && $tercero_nomina[$x] !== ''){
+										$tercero_sql = "det.ntercero_det = '$tercero_nomina[$x]'";
+									}else{
+										$tercero_sql = "det.tercero = '$terceros[$x]'";
+									}
 									$sqlvl = "SELECT DISTINCT det.id_egreso 
 									FROM tesoegresosnomina_det det 
 									INNER JOIN tesoegresosnomina cab 
 									ON det.id_egreso = cab.id_egreso 
-									WHERE det.id_orden = '$idvalida' AND det.tercero = '$terceros[$x]' AND cab.estado = 'S'";
+									WHERE det.id_orden = '$idvalida' AND $tercero_sql AND cab.estado = 'S'";
 								}
 
 								$resvl = mysqli_query($linkbd, $sqlvl);
@@ -531,7 +547,7 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 										<td $estilo_td>{$ncomps[$x]}</td>
 										<td $estilo_td>{$ccs[$x]}</td>
 										<td $estilo_td>{$nterceros[$x]}</td>
-										<td $estilo_td>{$detalles[$x]}</td>
+										<td $estilo_td>{$detalles[$x]}{$tercero_nombre[$x]}</td>
 										<td $estilo_td>" . number_format($saldanteriores[$x], 2) . "</td>
 										<td $estilo_td>" . number_format($debitos[$x], 2) . "</td>
 										<td $estilo_td>" . number_format($creditos[$x], 2) . "</td>
@@ -553,7 +569,7 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 										<td $estilo_td>{$ncomps[$x]}</td>
 										<td $estilo_td>{$ccs[$x]}</td>
 										<td $estilo_td>{$nterceros[$x]}</td>
-										<td $estilo_td>{$detalles[$x]}</td>
+										<td $estilo_td>{$detalles[$x]}{$tercero_nombre[$x]}</td>
 										<td $estilo_td>" . number_format($saldanteriores[$x], 2) . "</td>
 										<td $estilo_td>" . number_format($debitos[$x], 2) . "</td>
 										<td $estilo_td>" . number_format($creditos[$x], 2) . "</td>
