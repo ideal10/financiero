@@ -145,7 +145,7 @@
 	$pdf->MultiCell(40,4,"Neto a pagar","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
 	$pdf->SetFillColor($colores['white']['rgb']['r'],$colores['white']['rgb']['g'],$colores['white']['rgb']['b']);
 	$pdf->SetFont('Helvetica','',9);
-	$pdf->MultiCell(150,4,"$".number_format($arrData['total_valor'],0),"RBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+	$pdf->MultiCell(150,4,"$".number_format($arrData["data"]['total_valor'],0),"RBT",'L',true,0,'','',true,0,false,true,0,'M',true);
 	$pdf->ln();
 
 	$pdf->SetFillColor($colores['blue_light']['rgb']['r'],$colores['blue_light']['rgb']['g'],$colores['blue_light']['rgb']['b']);
@@ -153,7 +153,7 @@
 	$pdf->MultiCell(40,4,"Valor en letras","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
 	$pdf->SetFillColor($colores['white']['rgb']['r'],$colores['white']['rgb']['g'],$colores['white']['rgb']['b']);
 	$pdf->SetFont('Helvetica','',9);
-	$pdf->MultiCell(150,4,$arrData['total_valor_letras'],"RBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+	$pdf->MultiCell(150,4,$arrData["data"]['total_valor_letras'],"RBT",'L',true,0,'','',true,0,false,true,0,'M',true);
 	$pdf->ln();
 
 	$pdf->ln();
@@ -230,8 +230,8 @@
 			$pdf->SetFillColor($colores['blue_light']['rgb']['r'],$colores['blue_light']['rgb']['g'],$colores['blue_light']['rgb']['b']);
 			$pdf->SetFont('helvetica','B',7);
 			$pdf->MultiCell(114,4,"Total","",'R',true,0,'','',true,0,false,true,0,'M',true);
-			$pdf->MultiCell(38,4,"$".number_format($arrData['total_cuentas']),"",'R',true,0,'','',true,0,false,true,0,'M',true);
-			$pdf->MultiCell(38,4,"$".number_format($arrData['total_valor']),"",'R',true,0,'','',true,0,false,true,0,'M',true);
+			$pdf->MultiCell(38,4,"$".number_format($arrData["data"]['total_cuentas']),"",'R',true,0,'','',true,0,false,true,0,'M',true);
+			$pdf->MultiCell(38,4,"$".number_format($arrData["data"]['total_valor']),"",'R',true,0,'','',true,0,false,true,0,'M',true);
 		}else{
 			$arrDet = $data["banco_det"];
 

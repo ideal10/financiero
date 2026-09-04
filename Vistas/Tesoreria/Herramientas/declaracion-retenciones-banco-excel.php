@@ -51,8 +51,8 @@
 		->setCellValue('A6', 'Valor en letras')
 		->setCellValue('B3', "Desde ".$strFechaInicial." Hasta ".$strFechaFinal)
 		->setCellValue('B4', $strDestino)
-		->setCellValue('B5', "$".number_format($arrData['total_valor'],0))
-		->setCellValue('B6', $arrData['total_valor_letras']);
+		->setCellValue('B5', "$".number_format($arrData["data"]['total_valor'],0))
+		->setCellValue('B6', $arrData["data"]['total_valor_letras']);
 	
 		$objPHPExcel-> getActiveSheet ()
 		-> getStyle ("A3")
@@ -209,8 +209,8 @@
 		$objPHPExcel->setActiveSheetIndex(0)
 		->mergeCells("A$row:C$row")
 		->setCellValue("A$row", "Total")
-		->setCellValue("D$row", $arrData['total_cuentas'])
-		->setCellValue("E$row", $arrData['total_valor']);
+		->setCellValue("D$row", $arrData["data"]['total_cuentas'])
+		->setCellValue("E$row", $arrData["data"]['total_valor']);
 
 		$objPHPExcel->getActiveSheet()->getStyle("A$row:E$row")->getFont()->setBold(true);
 		$objPHPExcel->setActiveSheetIndex(0)->getStyle("D$row:E$row")->getNumberFormat()->setFormatCode($formato);

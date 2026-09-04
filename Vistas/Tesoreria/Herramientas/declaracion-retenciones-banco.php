@@ -121,8 +121,8 @@
 						<td class="fw-bold">Valor en letras</td>
 						<td>{{txtTotalLetras}}</td>
 						<td class="text-right fw-bold">Total</td>
-						<td>{{formatNumero(txtCuentas)}}</td>
-						<td>{{formatNumero(txtTotal)}}</td>
+						<td class="text-right">{{formatNumero(txtCuentas)}}</td>
+						<td class="text-right">{{formatNumero(txtTotal)}}</td>
 					</tr>
 				</tfoot>
 			</table>
