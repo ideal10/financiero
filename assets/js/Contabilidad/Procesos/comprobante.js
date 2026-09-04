@@ -1,7 +1,7 @@
 import { viewFormatNumber } from "../../utils/generales.js";
 import Button from "../../Components/button.js";
 const app = ({
-    components: {"boton": Button},
+    components: {"app-button": Button},
     data() {
         return {
             /* General */
@@ -25,11 +25,13 @@ const app = ({
             txtSearchCuenta: '',
             arrCuentas: [],
             isModalCuentas: false,
+            posicionCuenta: null,
             txtDocumentoTercero: '',
             txtNombreTercero: '',
             arrTerceros: [],
             isModalTercero: false,
             txtSearchTercero: '',
+            posicionTercero: null,
             selectCentroCosto: '',
             arrCentroCostos: [],
             txtDetalle: '',
@@ -83,12 +85,14 @@ const app = ({
             this.intConsecutivo = objData.consecutivo;
         },
 
-        async despliegaModal(type) {
+        async despliegaModal(type, posicion = null) {
             if (type == "Cuentas") {
                 await this.getCuentasContables();
+                if (posicion != null) this.posicionCuenta = posicion;
                 this.isModalCuentas = true;
             } else if (type == "Terceros") {
                 await this.getTerceros();
+                if (posicion != null) this.posicionTercero = posicion;
                 this.isModalTercero = true;
             }
         },
@@ -162,12 +166,27 @@ const app = ({
 
         async selectItem(type, data) {
             if (type == 'Cuenta') {
-                this.txtNumeroCuenta = data.cuenta;
-                this.txtNombreCuenta = data.nombre;
+                let index = null;
+                if (this.posicionCuenta == null) {
+                    this.txtNumeroCuenta = data.cuenta;
+                    this.txtNombreCuenta = data.nombre;
+                } else {
+                    index = this.posicionCuenta;
+                    this.arrItems[index].numero_cuenta = data.cuenta;
+                    this.arrItems[index].cuenta = data.cuenta + ' - ' + data.nombre;
+                }
                 this.isModalCuentas = false;
             } else if (type == 'Tercero') {
-                this.txtNombreTercero = data.nombre;
-                this.txtDocumentoTercero = data.cedulanit;
+                let index = null;
+                if (this.posicionTercero == null) {
+                    this.txtNombreTercero = data.nombre;
+                    this.txtDocumentoTercero = data.cedulanit;
+                } else {
+                    index = this.posicionTercero;
+                    this.arrItems[index].documento = data.cedulanit;
+                    this.arrItems[index].tercero = data.cedulanit + ' - ' + data.nombre;
+                }
+                this.posicionCuenta = this.posicionTercero = null;
                 this.isModalTercero = false;
             }
         },
@@ -183,8 +202,8 @@ const app = ({
                 "cuenta": this.txtNumeroCuenta + ' - ' + this.txtNombreCuenta,
                 "documento": this.txtDocumentoTercero,
                 "tercero": this.txtDocumentoTercero + ' - ' + this.txtNombreTercero,
-                "nombre_centro_costo": this.selectCentroCosto.nombre,
-                "centro_costo": this.selectCentroCosto.id_cc,
+                // "nombre_centro_costo": this.selectCentroCosto.nombre,
+                "centro_costo": this.selectCentroCosto,
                 "detalle": this.txtDetalle,
                 "valor_debito": this.floatValorDebito,
                 "valor_debito_format": formatNumber(this.floatValorDebito),
@@ -385,6 +404,11 @@ const app = ({
         },
 
         async update() {
+            if (this.bloqueoEditar == 'S') {
+                Swal.fire("Atención!","Este comprobante no es editable!","warning");
+                return false;
+            }
+
             if (this.arrItems.length == 0) {
                 Swal.fire("Atención!","No puedes guardar un comprobante contable sin haber agregado ningún detalle","warning");
                 return false;

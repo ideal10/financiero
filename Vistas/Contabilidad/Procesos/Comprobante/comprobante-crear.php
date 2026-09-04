@@ -33,6 +33,8 @@
         </div>
     </div>
 
+    <h2 class="titulos m-0">Cargue con plantilla</h2>
+
     <div class="d-flex w-50">
         <div class="form-control justify-between w-50">
             <label class="form-label" for=""></label>
@@ -77,7 +79,7 @@
             <label class="form-label m-0" for="">Centro costo <span class="text-danger fw-bolder">*</span></label>
             <select v-model="selectCentroCosto">
                 <option value="">Seleccione</option>
-                <option v-for="item in arrCentroCostos" :value="item">{{ item.nombre }}</option>
+                <option v-for="item in arrCentroCostos" :value="item.id_cc">{{ item.nombre }}</option>
             </select>
         </div>
     </div>
@@ -104,9 +106,6 @@
             </div>
         </div>        
 
-       
-        <!-- <boton btn="nuevo"></boton> -->
-
         <div class="form-control justify-between w-15">
             <label class="form-label" for=""></label>
             <button type="button" class="btn btn-primary btn-sm m-0" @click="addItem()">Agregar</button>
@@ -128,10 +127,37 @@
             </thead>
             <tbody>
                 <tr v-for="(item,index) in arrItems" :key="index">
-                    <td>{{ item.cuenta }}</td>
-                    <td>{{ item.tercero }}</td>
-                    <td class="text-center">{{ item.nombre_centro_costo }}</td>
-                    <td>{{ item.detalle }}</td>
+                    <td>
+                        <div class="d-flex">
+                            <div class="form-control">
+                                <input type="text" class="colordobleclik" :value="item.cuenta" @dblclick="despliegaModal('Cuentas', index)" readonly>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="d-flex">
+                            <div class="form-control">
+                                <input type="text" class="colordobleclik" :value="item.tercero" @dblclick="despliegaModal('Terceros', index)" readonly>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="text-center">
+                        <div class="d-flex">
+                            <div class="form-control">
+                                <select v-model="item.centro_costo">
+                                    <option value="">Seleccione</option>
+                                    <option v-for="item in arrCentroCostos" :value="item.id_cc">{{ item.nombre }}</option>
+                                </select>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="d-flex">
+                            <div class="form-control">
+                                <input type="text" v-model="item.detalle">
+                            </div>
+                        </div>
+                    </td>
                     <td style="width: 130px;">
                         <div class="d-flex">
                             <div class="form-control">

@@ -1,7 +1,7 @@
 <?php headerAdmin($data);?>
 <div>
-    <div class="d-flex">
-        <div class="form-control">
+    <div class="d-flex w-75">
+        <div class="form-control w-50">
             <label class="form-label m-0" for="">Categoría comprobante</label>
             <select v-model="selectCategoria" @change="getTipoComprobantes()">
                 <option value="">Seleccione</option>
@@ -32,8 +32,8 @@
         </div>
     </div>
 
-    <div class="d-flex">
-        <div class="form-control">
+    <div class="d-flex w-75">
+        <div class="form-control w-50">
             <label class="form-label m-0" for="">Tipo comprobante</label>
             <select v-model="selectTipoComprobante" @change="getDataComprobante()">
                 <option value="">Seleccione</option>
@@ -58,7 +58,7 @@
         </div>
     </div>
 
-    <div class="d-flex">
+    <div class="d-flex w-75">
         <div class="form-control">
             <label class="form-label m-0" for="">Concepto</label>
             <textarea v-model="txtConcepto" style="resize: none;" placeholder="Descripción del comprobante contable" :disabled="bloqueoEditar != 'N'"></textarea>
@@ -144,15 +144,51 @@
                 </tr>
             </thead>
             <tbody>
-                <tr v-for="(item,index) in arrItems" :key="index">
+                <tr v-if="bloqueoEditar == 'S'" v-for="(item,index) in arrItems" :key="index">
                     <td>{{ item.cuenta }}</td>
                     <td>{{ item.tercero }}</td>
                     <td class="text-center">{{ item.nombre_centro_costo }}</td>
                     <td>{{ item.detalle }}</td>
+                    <td>{{ $formatNumber(item.valor_credito) }}</td>
+                    <td>{{ $formatNumber(item.valor_debito )}}</td>
+                </tr>
+
+                <tr v-if="bloqueoEditar == 'N'" v-for="(item,index) in arrItems" :key="index">
+                    <td>
+                        <div class="d-flex">
+                            <div class="form-control">
+                                <input type="text" class="colordobleclik" :value="item.cuenta" @dblclick="despliegaModal('Cuentas', index)" readonly>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="d-flex">
+                            <div class="form-control">
+                                <input type="text" class="colordobleclik" :value="item.tercero" @dblclick="despliegaModal('Terceros', index)" readonly>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="text-center">
+                        <div class="d-flex">
+                            <div class="form-control">
+                                <select v-model="item.centro_costo">
+                                    <option value="">Seleccione</option>
+                                    <option v-for="item in arrCentroCostos" :value="item.id_cc">{{ item.nombre }}</option>
+                                </select>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="d-flex">
+                            <div class="form-control">
+                                <input type="text" v-model="item.detalle">
+                            </div>
+                        </div>
+                    </td>
                     <td style="width: 130px;">
                         <div class="d-flex">
                             <div class="form-control">
-                                <input type="text" class="text-right" v-model="item.valor_debito_format" @input="formatInputNumberArray(index, 'valor_debito_format', 'valor_debito')" @change="cambioValores(index)" :readonly="item.valor_credito != 0 || bloqueoEditar == 'S'">
+                                <input type="text" class="text-right" v-model="item.valor_debito_format" @input="formatInputNumberArray(index, 'valor_debito_format', 'valor_debito')" @change="cambioValores(index)" :readonly="item.valor_credito != 0">
                             </div>
                         </div>
                     </td>
@@ -160,10 +196,10 @@
                     <td style="width: 130px;">
                         <div class="d-flex">
                             <div class="form-control">
-                                <input type="text" class="text-right" v-model="item.valor_credito_format" @input="formatInputNumberArray(index, 'valor_credito_format', 'valor_credito')" @change="cambioValores(index)" :readonly="item.valor_debito != 0 || bloqueoEditar == 'S'">
+                                <input type="text" class="text-right" v-model="item.valor_credito_format" @input="formatInputNumberArray(index, 'valor_credito_format', 'valor_credito')" @change="cambioValores(index)" :readonly="item.valor_debito != 0">
                             </div>
                         </div>
-                    </td>   
+                    </td>
 
                     <td class="text-center" style="width: 80px;" v-if="bloqueoEditar == 'N'">
                         <div>
