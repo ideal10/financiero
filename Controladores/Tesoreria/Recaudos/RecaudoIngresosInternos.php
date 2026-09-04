@@ -245,11 +245,10 @@ class RecaudoIngresosInternos extends Controllers{
                     $arrResponse = array(
                         "status"=>true,
                         "data"=>$request,
-                        "consecutivos"=>getConsecutivos("tesorecaudotransferencia","id_recaudo"),
-                        "medios_pago" => getMediosDePago()
+                        "consecutivos"=>getConsecutivos("tesosinreciboscaja","id_recibos"),
                     );
                 }else{
-                    $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("tesorecaudotransferencia ","id_recaudo")-1);
+                    $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("tesosinreciboscaja ","id_recibos")-1);
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }

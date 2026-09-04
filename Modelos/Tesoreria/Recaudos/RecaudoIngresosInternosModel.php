@@ -315,44 +315,45 @@ class RecaudoIngresosInternosModel extends Mysql {
 
         $strFechaInicial = $data['fecha_inicial'];
         $strFechaFinal = $data['fecha_final'];
-        $this->strFechaBusqueda = " AND tr.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'";
+        $strCodigo = "";
+        $strLiquidacion = "";
+        $strDocumento = "";
+
         if($data['buscar'] != ''){
             $strBuscar = $data['buscar'];
-            $this->strFechaBusqueda = "";
         }
         if($data['codigo'] != ''){
-            $strCodigo = "AND tr.id_recaudo = $data[codigo]";
-            $this->strFechaBusqueda = "";
+            $strCodigo = "AND tr.id_recibos = $data[codigo]";
         }
         if($data['liquidacion'] != ''){
-            $strLiquidacion = "AND tr.idcomp = $data[liquidacion]";
-            $this->strFechaBusqueda = "";
+            $strLiquidacion = "AND tr.id_recaudo = $data[liquidacion]";
         }
         if($data['documento'] != ''){
             $strDocumento = "AND tsr.tercero = $data[documento]";
-            $this->strFechaBusqueda = "";
         }
 
-        $sql = "SELECT tr.id_recaudo,
-        tr.idcomp,
+        $sql = "SELECT tr.id_recibos,
+        tr.id_recaudo,
         DATE_FORMAT(tr.fecha,'%d/%m/%Y') as fecha,
         tsr.concepto,
-        tr.valortotal,
+        tr.valor,
         tsr.tercero,
         tr.estado
-        FROM tesorecaudotransferencia tr
-        LEFT JOIN tesorecaudotransferencialiquidar tsr ON tsr.id_recaudo = tr.idcomp
+        FROM tesosinreciboscaja tr
+        INNER JOIN tesosinrecaudos tsr ON tsr.id_recaudo = tr.id_recaudo
         WHERE (tsr.concepto like '$strBuscar%' OR tr.id_recaudo like '$strBuscar%') AND tr.tipo_mov='101'
-        $this->strFechaBusqueda $strLiquidacion $strCodigo $strDocumento
+        AND tr.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
+        $strLiquidacion $strCodigo $strDocumento
         ORDER BY tr.id_recaudo DESC $limit";
 
         $request = $this->select_all($sql);
 
         $sqlTotal = "SELECT count(*) as total
-        FROM tesorecaudotransferencia tr
-        LEFT JOIN tesorecaudotransferencialiquidar tsr ON tsr.id_recaudo = tr.idcomp
+        FROM tesosinreciboscaja tr
+        INNER JOIN tesosinrecaudos tsr ON tsr.id_recaudo = tr.id_recaudo
         WHERE (tsr.concepto like '$strBuscar%' OR tr.id_recaudo like '$strBuscar%') AND tr.tipo_mov='101'
-        $this->strFechaBusqueda $strLiquidacion $strCodigo $strDocumento
+        AND tr.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
+        $strLiquidacion $strCodigo $strDocumento
         ORDER BY tr.id_recaudo DESC";
 
         $totalRecords = $this->select($sqlTotal)['total'];
@@ -361,7 +362,7 @@ class RecaudoIngresosInternosModel extends Mysql {
             $total = count($request);
             for ($i=0; $i < $total; $i++) {
                 $request[$i]['nombre'] = $request[$i]['tercero'] !="" ? getNombreTercero($request[$i]['tercero']) : "";
-                $request[$i]['total_format'] = formatNum($request[$i]['valortotal']);
+                $request[$i]['total_format'] = formatNum($request[$i]['valor']);
             }
         }
 
@@ -386,69 +387,61 @@ class RecaudoIngresosInternosModel extends Mysql {
     }
 
     public function selectDato(int $id){
-        $sql = "SELECT tr.id_recaudo,
-        tr.idcomp,
+        $sql = "SELECT tr.id_recibos,
+        tr.id_recaudo,
         tr.fecha,
-        tr.concepto,
-        tr.valortotal,
+        tsr.concepto,
+        tr.valor,
         tsr.tercero,
         tr.estado,
         tr.tipo_mov,
-        tr.banco,
-        tr.ncuentaban,
+        tr.recaudado,
+        tr.cuentabanco,
+        tsr.medio_pago,
         tr.mediopago
-        FROM tesorecaudotransferencia tr
-        INNER JOIN tesorecaudotransferencialiquidar tsr ON tsr.id_recaudo = tr.idcomp
-        WHERE tr.id_recaudo = ?";
+        FROM tesosinreciboscaja tr
+        INNER JOIN tesosinrecaudos tsr ON tsr.id_recaudo = tr.id_recaudo
+        WHERE tr.id_recibos = ?";
         $request = $this->select($sql,[$id]);
-
         if(!empty($request)){
-
-            $id = $request['idcomp'];
-            $idRecibo = $request['id_recaudo'];
+            $id = $request['id_recaudo'];
+            $idRecibo = $request['id_recibos'];
             $request['nombre'] = getNombreTercero($request['tercero']);
             $request['total_format'] = formatNum($request['valor']);
-            
-            $sqlDet = "SELECT
-            det.ingreso as codigo_ingreso,
-            det.valor,
-            det.estado,
-            det.cc as codigo_seccion,
-            COALESCE(seccion.nombre,'') as nombre_seccion,
-            det.fuente as codigo_fuente,
-            COALESCE(f.nombre,'') as nombre_fuente,
-            COALESCE(i.nombre,'') as nombre_ingreso
-            FROM tesorecaudotransferencialiquidar_det det
-            LEFT JOIN pptoseccion_presupuestal seccion ON det.cc = seccion.id_seccion_presupuestal
-            LEFT JOIN ccpet_fuentes_cuipo f ON f.codigo_fuente = det.fuente
-            INNER JOIN tesoingresos i ON det.ingreso = i.codigo
-            WHERE id_recaudo = $id";
+           
+           $sqlDet = "SELECT
+                det.ingreso as codigo_ingreso,
+                det.valor,
+                det.estado,
+                det.seccion as codigo_cc,
+                COALESCE(cc.nombre,'') as nombre_centro,
+                det.fuente as codigo_fuente,
+                COALESCE(f.nombre,'') as nombre_fuente,
+                COALESCE(i.nombre,'') as nombre_ingreso
+                FROM tesosinrecaudos_det det
+                LEFT JOIN pptoseccion_presupuestal cc ON det.seccion = cc.id_seccion_presupuestal
+                LEFT JOIN ccpet_fuentes_cuipo f ON f.codigo_fuente = det.fuente
+                INNER JOIN tesoingresos i ON det.ingreso = i.codigo
+                WHERE id_recaudo = ?";
 
-            $sqlPres = "SELECT ptto.cuenta,ccpet.nombre,ptto.valor, ptto.fuente
-            FROM pptoingtranppto ptto
-            INNER JOIN cuentasingresosccpet ccpet ON ccpet.codigo = ptto.cuenta
-            WHERE ptto.idrecibo = $idRecibo";
+            $sqlPres = "SELECT ptto.cuenta,ccpet.nombre,ptto.valor
+            FROM pptosinrecibocajappto ptto
+            INNER JOIN cuentasingresosccpetseleccionadas ccpet ON ccpet.codigo = ptto.cuenta
+            WHERE ptto.idrecibo = ? GROUP BY ptto.id";
 
-            $request['det'] = $this->select_all($sqlDet);
-            $request['pres'] = $this->select_all($sqlPres);
-            
+            $request['det'] = $this->select_all($sqlDet,[$id]);
+            $request['pres'] = $this->select_all($sqlPres,[$idRecibo]);
         }
         return $request;
     }
 
     public function deleteDatos(int $id){
-        $sql = "SELECT * FROM tesorecaudotransferencia WHERE id_recaudo = ?";
-        $request = $this->select($sql,[$id]);
+        $sql = "UPDATE tesosinreciboscaja SET estado = ? WHERE id_recibos = ?";
+        $return = $this->update($sql,["N",$id]);
 
-        $return ="";
-        if(!empty($request)){
-            $sql = "UPDATE tesorecaudotransferencia SET estado = ? WHERE id_recaudo = ?";
-            $return = $this->update($sql,["N",$id]);
-
-            $sql = "UPDATE comprobante_cab SET estado = ? WHERE numerotipo = ? AND tipo_comp =?";
-            $return = $this->update($sql,[0,$id,$this->intComp]);
-        }
-
+        $sql = "UPDATE comprobante_cab SET estado = ? WHERE numerotipo = ? AND tipo_comp =?";
+        $return = $this->update($sql,[0,$id,$this->intComp]);
+        
         return $return;
     }
 
