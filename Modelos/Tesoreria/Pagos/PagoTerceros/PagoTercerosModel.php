@@ -84,7 +84,7 @@ class PagoTercerosModel extends Mysql
 
                 $this->insert($sql, [
                     $this->id,
-                    $ret["codigo"],
+                    $ret["id"],
                     $ret["sigla"],
                     $ret["valor"],
                     $ret["cuenta"],
@@ -217,10 +217,12 @@ class PagoTercerosModel extends Mysql
 
             foreach ($retenciones as $ret) {
                 $arrRetenciones["R-".$ret["codigo"]] = $ret["nombre"];
+                $arrRetenciones["R-".$ret["id"]] = $ret["nombre"];
             }
 
             foreach ($ingresos as $ret) {
                 $arrIngresos["I-".$ret["codigo"]] = $ret["nombre"];
+                $arrIngresos["I-".$ret["id"]] = $ret["nombre"];
             }
 
             $sql = "SELECT * FROM tesopagoterceros_det WHERE id_pago =?";
