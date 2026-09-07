@@ -2,13 +2,22 @@
 	require_once "tcpdf/tcpdf_include.php";
 	require 'comun.inc';
     session_start();
-	class MYPDF extends TCPDF
-	{
-        public function Header()
-		{
+
+	$codigo_dominio = $_SESSION['codigo_dominio'];
+	
+	if ($codigo_dominio) {
+		$logo1 = "assets/img/logos/escudo".$codigo_dominio.".jpg";
+		
+	} else {
+		$logo1 = 'imagenes/escudo.jpg';
+	}
+
+	class MYPDF extends TCPDF{
+        public function Header(){
+			global $logo1;
             $linkbd=conectar_v7();
 			$linkbd -> set_charset("utf8");
-			$sqlr="select *from configbasica where estado='S'";
+			$sqlr="select * from configbasica where estado='S'";
 			$res=mysqli_query($linkbd,$sqlr);
 			while($row=mysqli_fetch_row($res))
 			{
@@ -16,7 +25,7 @@
 				$rs=$row[1];
 				$nalca=$row[6];
 			}
-			$this->Image('imagenes/escudo.jpg', 12, 12, 25, 25, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);
+			$this->Image($logo1, 12, 12, 25, 25, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);
 			$this->SetFont('helvetica','B',7);
 			$this->SetY(10);
             $this->RoundedRect(10, 10, 190, 29, 1,'1111' );
