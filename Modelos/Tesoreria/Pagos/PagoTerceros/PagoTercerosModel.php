@@ -84,7 +84,7 @@ class PagoTercerosModel extends Mysql
 
                 $this->insert($sql, [
                     $this->id,
-                    $ret["id"],
+                    $det["id"],
                     $ret["sigla"],
                     $ret["valor"],
                     $ret["cuenta"],
@@ -310,6 +310,7 @@ class PagoTercerosModel extends Mysql
                 $request[$i]['opcion_nombre'] = "Ingreso";
                 $request[$i]['sigla'] = "I";
                 $request[$i]['todo'] = "T";
+                $request[$i]['id'] = $request[$i]['codigo'];
             }
         }
         return $request;

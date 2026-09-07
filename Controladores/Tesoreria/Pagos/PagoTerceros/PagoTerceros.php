@@ -246,6 +246,7 @@
                                 $detalle[] = $k;
                             }
                         }else if($d['sigla']=="I"){
+                            $d["id"] = $d["codigo"];
                             $arrRecaudo = $this->model->selectRecaudos($filtros);
                             $arrRecaudoPropio = $this->model->selectRecaudosPropios($filtros);
                             $arrRecaudoTransferencia = $this->model->selectRecaudosTransferencias($filtros);
@@ -265,7 +266,7 @@
                                 $detalle[] = $k;
                             }
                         }
-
+                        
                         $d['detalle'] = $detalle;
                         $d["total"] = $total;
                         if(!empty($d['detalle'])){
