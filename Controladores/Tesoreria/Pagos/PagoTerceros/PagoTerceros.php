@@ -167,9 +167,10 @@
     
                             $this->model->commit();
                             
-                        }catch(Exception $e){
+                        }catch(\Throwable $th){
                             $this->model->rollback();
-                            $arrResponse = array("status"=>false,"msg"=>"Ha ocurrido un error, intente de nuevo.","error"=>$e->getMessage());
+                            $arrResponse = array("status"=>false,"msg"=>"Ha ocurrido un error, intente de nuevo.");
+                            throw $th;
                         }
                     }else{
                         $arrResponse = array("status"=>false,"msg"=>"No es posible guardar, la fecha está bloqueada.");
