@@ -578,7 +578,7 @@ class PagoTercerosModel extends Mysql
         INNER JOIN tesosinreciboscaja trc ON td.id_recibos=trc.id_recibos
         LEFT JOIN tesosinrecaudos tr ON trc.id_recaudo=tr.id_recaudo
         LEFT JOIN tesobancosctas as tc ON tc.cuenta = trc.cuentabanco
-        WHERE tr.estado='S' 
+        WHERE trc.estado='S' 
         AND trc.fecha BETWEEN '$fechaInicial' AND '$fechaFinal'
         AND td.ingreso='$d[codigo]' 
         GROUP BY trc.id_recibos";
