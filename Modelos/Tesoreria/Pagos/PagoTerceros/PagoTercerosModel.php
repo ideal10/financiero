@@ -84,7 +84,7 @@ class PagoTercerosModel extends Mysql
 
                 $this->insert($sql, [
                     $this->id,
-                    $ret["codigo"],
+                    $det["id"],
                     $ret["sigla"],
                     $ret["valor"],
                     $ret["cuenta"],
@@ -216,11 +216,11 @@ class PagoTercerosModel extends Mysql
             $arrIngresos = [];
 
             foreach ($retenciones as $ret) {
-                $arrRetenciones["R-".$ret["codigo"]] = $ret["nombre"];
+                $arrRetenciones["R-".$ret["id"]] = ["nombre"=>$ret["nombre"],"codigo"=>$ret["codigo"]];
             }
 
             foreach ($ingresos as $ret) {
-                $arrIngresos["I-".$ret["codigo"]] = $ret["nombre"];
+                $arrIngresos["I-".$ret["codigo"]] = ["nombre"=>$ret["nombre"],"codigo"=>$ret["codigo"]];
             }
 
             $sql = "SELECT * FROM tesopagoterceros_det WHERE id_pago =?";
@@ -231,7 +231,7 @@ class PagoTercerosModel extends Mysql
             $visited = [];
             foreach ($detalle as $det) {
                 $key = $det["tipo"]."-".$det["movimiento"];
-                $nombre = $det["tipo"] == "R" ? $arrRetenciones[$key] : $arrIngresos[$key];
+                $arrNombre = $det["tipo"] == "R" ? $arrRetenciones[$key] : $arrIngresos[$key];
                 $destino = $det["destino"];
                 
                 if($det["destino"] == "N"){
@@ -242,7 +242,6 @@ class PagoTercerosModel extends Mysql
                     $destino = "Otros";
                 }
                 
-                $det["nombre"] = $nombre;
                 $detRetenciones = array_filter($detalle,function($e) use($key) {
                     return $e["tipo"]."-".$e["movimiento"] == $key;
                 });
@@ -256,8 +255,8 @@ class PagoTercerosModel extends Mysql
                     $visited[$key] = $key;
                     $arrDetalle[] = [
                         "sigla"=>$det["tipo"],
-                        "codigo"=>$det["movimiento"],
-                        "nombre"=>$nombre,
+                        "codigo"=>$arrNombre["codigo"],
+                        "nombre"=>$arrNombre["nombre"],
                         "destino"=>$destino,
                         "total"=>$total,
                         "detalle"=>$detRetenciones
@@ -308,6 +307,7 @@ class PagoTercerosModel extends Mysql
                 $request[$i]['opcion_nombre'] = "Ingreso";
                 $request[$i]['sigla'] = "I";
                 $request[$i]['todo'] = "T";
+                $request[$i]['id'] = $request[$i]['codigo'];
             }
         }
         return $request;
@@ -575,8 +575,8 @@ class PagoTercerosModel extends Mysql
         INNER JOIN tesosinreciboscaja trc ON td.id_recibos=trc.id_recibos
         LEFT JOIN tesosinrecaudos tr ON trc.id_recaudo=tr.id_recaudo
         LEFT JOIN tesobancosctas as tc ON tc.cuenta = trc.cuentabanco
-        WHERE tr.estado='S' 
-        AND trc.fecha BETWEEN '$fechaInicial' AND '$fechaFinal'
+        WHERE trc.estado='S' 
+        AND tr.fecha BETWEEN '$fechaInicial' AND '$fechaFinal'
         AND td.ingreso='$d[codigo]' 
         GROUP BY trc.id_recibos";
 
