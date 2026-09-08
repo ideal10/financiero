@@ -115,7 +115,7 @@
         </div>
     </div>
 
-    <div class="table-responsive" style="height:35vh">
+    <div class="overflow-y">
         <table class="table table-hover fw-normal">
             <thead>
                 <tr class="text-center">
