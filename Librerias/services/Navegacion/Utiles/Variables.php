@@ -715,6 +715,20 @@
 						"estado"=>1,
 						"ruta"=>"hum-reporteCostosGlobal.php",
 					],
+					[
+						"nombre"=>"Reporte Descuentos de Nomina Globalizado",
+						"comando"=>"",
+						"orden"=>6,
+						"estado"=>1,
+						"ruta"=>"gestion-humana/reportes/reporte-descuentos-globalizado/report",
+					],
+					[
+						"nombre"=>"Reporte Descuentos de Nomina Glovalizado",
+						"comando"=>"",
+						"orden"=>6,
+						"estado"=>0,
+						"ruta"=>"gestion-humana/reportes/reporte-descuentos-globalizado/report",
+					],
 				]
 			],
 		]

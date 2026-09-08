@@ -77,4 +77,6 @@
     $router->setRoute("gestion-humana/reportes/reportes-nomina/","GestionHumana/Reportes/ReportesNomina/index");
     $router->setRoute("gestion-humana/reportes/reportes-nomina-pdf/","GestionHumana/Reportes/ReportesNomina/pdf");
     $router->setRoute("gestion-humana/reportes/reportes-nomina-excel/","GestionHumana/Reportes/ReportesNomina/excel");
+
+    $router->setRoute("gestion-humana/reportes/reporte-descuentos-globalizado/reporte/","GestionHumana/Reportes/ReporteDescuentosGlobalizado/ReporteDescuentosGlobalizado");
 ?>
