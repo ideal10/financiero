@@ -31,6 +31,7 @@ const app = {
             strDocumento:"",
 
             //Variables
+            intConsecutivo:"",
             errores:{},
             objForm: {
                 consecutivo: "",
@@ -117,6 +118,7 @@ const app = {
 
         selectItem: function (data, type = "") {
             if (type == "liquidaciones") {
+                data["presupuesto"] = [];
                 this.objForm.liquidacion = data;
                 this.isModalLiquidaciones = false;
             } else if (type == "bancos"  || type == "medios_pago") {

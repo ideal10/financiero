@@ -7,7 +7,7 @@
 <p class="m-0 ms-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios.</p>
 <div class="d-flex">
     <div class="d-flex w-50">
-        <div class="form-control w-50">
+        <div class="form-control">
             <label class="form-label" for="">Código:</label>
             <div class="d-flex">
                 <button type="button" class="btn btn-primary" @click="nextItem('prev')"><</button>
@@ -19,7 +19,7 @@
             <label class="form-label">Fecha <span class="text-danger fw-bolder">*</span>:</label>
             <input type="date" v-model="objForm.fecha">
         </div>
-        <div class="form-control w-50">
+        <div class="form-control">
             <label class="form-label">No. Liquidacion <span class="text-danger fw-bolder">*</span>:</label>
             <input type="text" class="bg-warning cursor-pointer" v-model="objForm.liquidacion.codigo" @dblclick="isModalLiquidaciones=true;getSearch(1,'liquidaciones')">
             <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.liquidacion" :key="index">{{data}}</li></ul>
@@ -34,15 +34,10 @@
                 <option value="banco">Medio de pago</option>
             </select>
         </div>
-        <div class="form-control">
-            <label class="form-label">Estado:</label>
-            <div>
-                <span class="badge" :class="objForm.estado == 'S' ? 'badge-success' : 'badge-danger'">{{objForm.estado == 'S' ? 'Activo' : 'Anulado'}}</span>
-            </div>
-        </div>
+        
     </div>
-    <div class="d-flex w-50" v-if="objForm.forma=='banco'">
-        <div class="form-control">
+    <div class="d-flex w-50" >
+        <div class="form-control" v-if="objForm.forma=='banco'">
             <label class="form-label">Cuenta <span class="text-danger fw-bolder">*</span>:</label>
             <div class="d-flex">
                 <input type="text" class="bg-warning cursor-pointer w-25" v-if="objForm.liquidacion.medio_pago == 1" v-model="objForm.banco.cuenta_banco" readonly  @dblclick="isModalCuentasBancarias=true;getSearch(1,'bancos')">
@@ -51,9 +46,7 @@
             </div>
             <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.cuenta" :key="index">{{data}}</li></ul>
         </div>
-    </div>
-    <div class="d-flex w-50" v-if="objForm.forma=='caja'">
-        <div class="form-control">
+        <div class="form-control" v-if="objForm.forma=='caja'">
             <label class="form-label">Caja <span class="text-danger fw-bolder">*</span>:</label>
             <div class="d-flex">
                 <input type="text" class="w-25" :value="objForm.caja.cuenta" disabled>
@@ -61,6 +54,12 @@
             </div>
         </div>
         <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.caja" :key="index">{{data}}</li></ul>
+        <div class="form-control w-25">
+            <label class="form-label">Estado:</label>
+            <div>
+                <span class="badge" :class="objForm.estado == 'S' ? 'badge-success' : 'badge-danger'">{{objForm.estado == 'S' ? 'Activo' : 'Anulado'}}</span>
+            </div>
+        </div>
     </div>
 </div>
 
