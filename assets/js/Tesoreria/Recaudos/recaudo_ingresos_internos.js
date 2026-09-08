@@ -39,6 +39,7 @@ const app = {
                 banco: { cuenta_banco: "", nombre: "" },
                 tercero: { cedulanit: "", nombre: "" },
                 concepto: "",
+                estado:"",
                 caja:{
                     nombre:"",
                     cuenta:"",
@@ -50,6 +51,7 @@ const app = {
                     concepto:"",
                     medio_pago:1,
                     detalle:[],
+                    presupuesto:[]
                 }
             },
         }
@@ -135,20 +137,11 @@ const app = {
 
             if(objData.status){
                 const data = objData.data;
-                this.recibo = data;
-                this.intConsecutivo = this.recibo.id_recaudo;
+                this.objForm = data;
+                this.intConsecutivo = data.consecutivo;
                 this.arrConsecutivos =  objData.consecutivos;
-                this.isSsf = this.recibo.mediopago != 1 ? true : false;
-                this.selectRecaudo = this.isSsf ? "ssf" : "banco";
-                
-                if(this.selectRecaudo != "banco"){
-                    const reciboMedio = this.recibo.mediopago;
-                    const arrMediosDePago = objData.medios_pago;
-                    const cuenta = arrMediosDePago.filter(function(e){return e.medio_pago == reciboMedio});
-                    this.recibo['cuenta'] = cuenta.length > 0 ? cuenta[0] : {cuenta_banco:"",nombre:""};
-                }
             }else{
-                window.location.href=base_url+'/tesoreria/recaudos/transferencia/ver/'+objData.consecutivo;
+                window.location.href=base_url+'/tesoreria/recaudos/ingresos-internos/ver/'+objData.consecutivo;
             }
         },
 
@@ -235,6 +228,17 @@ const app = {
                 id = this.arrConsecutivos[index--].id;
             }
            window.location.href=base_url+'/tesoreria/recaudos/ingresos-internos/ver/'+id;
+        },
+
+        showTab:function(tab){
+            let tabs = this.$refs.rTabs.children;
+            let tabsContent = this.$refs.rTabsContent.children;
+            for (let i = 0; i < tabs.length; i++) {
+                tabs[i].classList.remove("active");
+                tabsContent[i].classList.remove("active")
+            }
+            tabs[tab-1].classList.add("active");
+            tabsContent[tab-1].classList.add("active")
         },
 
         pdf:function(){

@@ -11,35 +11,42 @@
             <label class="form-label" for="">Código:</label>
             <div class="d-flex">
                 <button type="button" class="btn btn-primary" @click="nextItem('prev')"><</button>
-                <input type="text" style="text-align:center;" v-model="txtConsecutivo" @change="nextItem()">
+                <input type="text" style="text-align:center;" v-model="intConsecutivo" @change="nextItem()">
                 <button type="button" class="btn btn-primary" @click="nextItem('next')">></button>
             </div>
         </div>
         <div class="form-control w-25">
             <label class="form-label">Fecha <span class="text-danger fw-bolder">*</span>:</label>
-            <input type="date" :value="objForm.fecha" disabled>
+            <input type="date" v-model="objForm.fecha">
         </div>
         <div class="form-control w-50">
             <label class="form-label">No. Liquidacion <span class="text-danger fw-bolder">*</span>:</label>
-            <input type="text" class="bg-warning cursor-pointer" :value="objForm.liquidacion.codigo" disabled>
+            <input type="text" class="bg-warning cursor-pointer" v-model="objForm.liquidacion.codigo" @dblclick="isModalLiquidaciones=true;getSearch(1,'liquidaciones')">
+            <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.liquidacion" :key="index">{{data}}</li></ul>
         </div>
         <div class="form-control">
             <label class="form-label">Recaudado en <span class="text-danger fw-bolder">*</span>:</label>
-            <select v-if="objForm.liquidacion.medio_pago == 1" :value="objForm.forma" disabled>
+            <select v-if="objForm.liquidacion.medio_pago == 1" v-model="objForm.forma">
                 <option value="banco">Banco</option>
                 <option value="caja">Caja</option>
             </select>
-            <select v-else :value="objForm.forma" disabled>
+            <select v-else v-model="objForm.forma">
                 <option value="banco">Medio de pago</option>
             </select>
+        </div>
+        <div class="form-control">
+            <label class="form-label">Estado:</label>
+            <div>
+                <span class="badge" :class="objForm.estado == 'S' ? 'badge-success' : 'badge-danger'">{{objForm.estado == 'S' ? 'Activo' : 'Anulado'}}</span>
+            </div>
         </div>
     </div>
     <div class="d-flex w-50" v-if="objForm.forma=='banco'">
         <div class="form-control">
             <label class="form-label">Cuenta <span class="text-danger fw-bolder">*</span>:</label>
             <div class="d-flex">
-                <input type="text" class="bg-warning cursor-pointer w-25" disabled v-if="objForm.liquidacion.medio_pago == 1" :value="objForm.banco.cuenta_banco" readonly  @dblclick="isModalCuentasBancarias=true;getSearch(1,'bancos')">
-                <input type="text" class="bg-warning cursor-pointer w-25" disabled v-else :value="objForm.banco.cuenta_banco" readonly  @dblclick="isModalCuentasBancarias=true;getSearch(1,'medios_pago')">
+                <input type="text" class="bg-warning cursor-pointer w-25" v-if="objForm.liquidacion.medio_pago == 1" v-model="objForm.banco.cuenta_banco" readonly  @dblclick="isModalCuentasBancarias=true;getSearch(1,'bancos')">
+                <input type="text" class="bg-warning cursor-pointer w-25" v-else v-model="objForm.banco.cuenta_banco" readonly  @dblclick="isModalCuentasBancarias=true;getSearch(1,'medios_pago')">
                 <input type="text" :value="objForm.banco.nombre" disabled>
             </div>
             <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.cuenta" :key="index">{{data}}</li></ul>
@@ -80,31 +87,63 @@
     <textarea rows="3" :value="objForm.liquidacion.concepto" disabled></textarea>
 </div>
 
-<h2 class="titulos m-0">Detalle</h2>
-<div class="table-responsive" style="height:30vh">
-    <table class="table">
-        <thead class="text-center">
-            <tr>
-                <th>Ingreso</th>
-                <th>Sección presupuestal</th>
-                <th>Fuente</th>
-                <th>Valor</th>
-            </tr>
-        </thead>
-        <tbody class="fw-normal ">
-            <tr v-for="(data,index) in objForm.liquidacion.detalle" :key="index">
-                <td>{{data.codigo_ingreso+"-"+data.nombre_ingreso}}</td>
-                <td>{{data.codigo_cc+"-"+data.nombre_centro}}</td>
-                <td>{{data.codigo_fuente+"-"+data.nombre_fuente}}</td>
-                <td class="text-right">{{$formatNumber(data.valor)}}</td>
-            </tr>
-        </tbody>
-        <tfoot>
-            <tr>
-                <td colspan="3" class="fw-bold text-right">Total</td>
-                <td class="text-right">{{objForm.liquidacion.valortotal ? $formatNumber(objForm.liquidacion.valortotal) : ''}}</td>
-            </tr>
-        </tfoot>
-    </table>
+ <!--TABS-->
+<div ref="rTabs" class="nav-tabs p-1">
+    <div class="nav-item active" @click="showTab(1)">Detalle</div>
+    <div class="nav-item" v-if="objForm.liquidacion.presupuesto.length > 0" @click="showTab(2)">Afectación presupuestal</div>
+</div>
+<div ref="rTabsContent" class="nav-tabs-content">
+    <div class="nav-content active">
+        <div class="overflow-auto">
+            <table class="table">
+                <thead class="text-center">
+                    <tr>
+                        <th>Ingreso</th>
+                        <th>Sección presupuestal</th>
+                        <th>Fuente</th>
+                        <th>Valor</th>
+                    </tr>
+                </thead>
+                <tbody class="fw-normal ">
+                    <tr v-for="(data,index) in objForm.liquidacion.detalle" :key="index">
+                        <td>{{data.codigo_ingreso+"-"+data.nombre_ingreso}}</td>
+                        <td>{{data.codigo_cc+"-"+data.nombre_centro}}</td>
+                        <td>{{data.codigo_fuente+"-"+data.nombre_fuente}}</td>
+                        <td class="text-right">{{$formatNumber(data.valor)}}</td>
+                    </tr>
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="3" class="fw-bold text-right">Total</td>
+                        <td class="text-right">{{objForm.liquidacion.valortotal ? $formatNumber(objForm.liquidacion.valortotal) : ''}}</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+    <div class="nav-content">
+        <div class="overflow-auto">
+            <table class="table">
+                <thead class="text-center">
+                    <tr>
+                        <th>Cuenta</th>
+                        <th>Valor</th>
+                    </tr>
+                </thead>
+                <tbody class="fw-normal ">
+                    <tr v-for="(data,index) in objForm.liquidacion.presupuesto" :key="index">
+                        <td>{{data.cuenta+"-"+data.nombre}}</td>
+                        <td class="text-right">{{$formatNumber(data.valor)}}</td>
+                    </tr>
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td class="fw-bold text-right">Total</td>
+                        <td class="text-right">{{objForm.liquidacion.valortotal ? $formatNumber(objForm.liquidacion.valortotal) : ''}}</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
 </div>
 <?php footerAdmin($data)?>

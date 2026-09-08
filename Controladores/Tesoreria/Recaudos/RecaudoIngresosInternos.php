@@ -52,11 +52,13 @@ class RecaudoIngresosInternos extends Controllers{
         if(checkPermiso("r","tesoreria/recaudos/transferencia/buscar")){
             $intId = $params;
             $data['botones'] = [
+                "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
                 "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/tesoreria/recaudos/ingresos-internos/crear"],
                 "buscar" => ["mostrar"=>true,"url"=>URL."/tesoreria/recaudos/ingresos-internos/buscar"],
                 "ventana" => ["mostrar"=>true,"url"=>URL."/hum-principal"],
                 "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/tesoreria/recaudos/ingresos-internos/ver/$intId"],
                 "pdf" => ["mostrar"=>true,"funcion"=>"pdf()"],
+                "anular" => ["mostrar"=>true,"funcion"=>"del($intId)"],
             ];
 
             $data['consecutivo'] = $intId;
@@ -242,9 +244,30 @@ class RecaudoIngresosInternos extends Controllers{
                 if(!empty($request)){
                     $cuenta = HelperPaginacion::cuentasBancarias(1,1,$request['ncuentaban'])['data'][0];
                     $request['banco'] = $cuenta;
+
+                    $obj = [
+                        "consecutivo"=>$request["id_recibos"],
+                        "fecha"=>$request["fecha"],
+                        "forma"=>$request["recaudado"],
+                        "banco"=>$cuenta,
+                        "tercero"=>[ "cedulanit"=> $request["tercero"], "nombre"=> $request["nombre"]],
+                        "caja"=>HelperTesoreria::getCuentaCaja(),
+                        "estado"=>$request["estado"],
+                        "liquidacion"=>[
+                            "medio_pago"=>$request["medio_pago"],
+                            "codigo"=>$request["id_recaudo"],
+                            "valortotal"=>$request["valor"],
+                            "nombre"=>$request["nombre"],
+                            "tercero"=>$request["tercero"],
+                            "concepto"=>$request["concepto"],
+                            "detalle"=>$request["detalle"],
+                            "presupuesto"=>$request["presupuesto"],
+                        ]
+                    ];
+                    
                     $arrResponse = array(
                         "status"=>true,
-                        "data"=>$request,
+                        "data"=>$obj,
                         "consecutivos"=>getConsecutivos("tesosinreciboscaja","id_recibos"),
                     );
                 }else{

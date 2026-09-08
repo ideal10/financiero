@@ -429,8 +429,8 @@ class RecaudoIngresosInternosModel extends Mysql {
             INNER JOIN cuentasingresosccpetseleccionadas ccpet ON ccpet.codigo = ptto.cuenta
             WHERE ptto.idrecibo = ? GROUP BY ptto.id";
 
-            $request['det'] = $this->select_all($sqlDet,[$id]);
-            $request['pres'] = $this->select_all($sqlPres,[$idRecibo]);
+            $request['detalle'] = $this->select_all($sqlDet,[$id]);
+            $request['presupuesto'] = $this->select_all($sqlPres,[$idRecibo]);
         }
         return $request;
     }
