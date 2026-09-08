@@ -216,11 +216,11 @@ class PagoTercerosModel extends Mysql
             $arrIngresos = [];
 
             foreach ($retenciones as $ret) {
-                $arrRetenciones["R-".$ret["id"]] = $ret["nombre"];
+                $arrRetenciones["R-".$ret["id"]] = ["nombre"=>$ret["nombre"],"codigo"=>$ret["codigo"]];
             }
 
             foreach ($ingresos as $ret) {
-                $arrIngresos["I-".$ret["id"]] = $ret["nombre"];
+                $arrIngresos["I-".$ret["codigo"]] = ["nombre"=>$ret["nombre"],"codigo"=>$ret["codigo"]];
             }
 
             $sql = "SELECT * FROM tesopagoterceros_det WHERE id_pago =?";
@@ -231,7 +231,7 @@ class PagoTercerosModel extends Mysql
             $visited = [];
             foreach ($detalle as $det) {
                 $key = $det["tipo"]."-".$det["movimiento"];
-                $nombre = $det["tipo"] == "R" ? $arrRetenciones[$key] : $arrIngresos[$key];
+                $arrNombre = $det["tipo"] == "R" ? $arrRetenciones[$key] : $arrIngresos[$key];
                 $destino = $det["destino"];
                 
                 if($det["destino"] == "N"){
@@ -242,7 +242,6 @@ class PagoTercerosModel extends Mysql
                     $destino = "Otros";
                 }
                 
-                $det["nombre"] = $nombre;
                 $detRetenciones = array_filter($detalle,function($e) use($key) {
                     return $e["tipo"]."-".$e["movimiento"] == $key;
                 });
@@ -256,8 +255,8 @@ class PagoTercerosModel extends Mysql
                     $visited[$key] = $key;
                     $arrDetalle[] = [
                         "sigla"=>$det["tipo"],
-                        "codigo"=>$det["movimiento"],
-                        "nombre"=>$nombre,
+                        "codigo"=>$arrNombre["codigo"],
+                        "nombre"=>$arrNombre["nombre"],
                         "destino"=>$destino,
                         "total"=>$total,
                         "detalle"=>$detRetenciones
