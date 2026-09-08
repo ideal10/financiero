@@ -1208,7 +1208,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 								$_POST['dchip'] = array();
 								$_POST['darea'] = array();
 								$_POST['ddetallesectorial'] = array();
-								$_POST['meta'] = array();
+								$_POST['dmeta'] = array();
 								$_POST['dseccion_presupuestal'] = array();
 								$_POST['dnombreseccion_presupuestal'] = array();
 								$_POST['dvalores'] = array();
