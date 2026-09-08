@@ -2,11 +2,14 @@
 <div>
     <div class="d-flex">
         <div class="form-control">
-            <label class="form-label m-0" for="">Tipo comprobante <span class="text-danger fw-bolder">*</span></label>
-            <select v-model="selectTipoComprobante" @change="getConsecutivo()">
-                <option value="">Seleccione</option>
-                <option v-for="item in arrTipoComprobantes" :value="item.codigo">{{ item.nombre }}</option>
-            </select>
+            <multiselect tag="tipo"  title="Tipo comprobante" all="false" search="true" format="-" :values="['codigo']"  :showup="['nombre']" @change="getConsecutivo()" 
+                :options="arrTipoComprobantes"  v-model="selectTipoComprobante">
+                <template v-slot="{options}">
+                    <multiselect-option v-for="(data,index) in options"  :key="index"  :checked="data.is_checked" :tag="'tipo'+index" :data="data">
+                        {{data.nombre}}
+                    </multiselect-option>
+                </template>
+            </multiselect>
         </div>
 
         <div class="form-control w-25">

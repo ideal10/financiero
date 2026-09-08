@@ -10,7 +10,7 @@ export default{
                 </div>
                 <ul class="select-multiple-content" v-show="isShow">
                     <input v-show="search=='true'" type="search" style="position:sticky;top:0" placeholder="buscar" v-model="strSearch">
-                    <li>
+                    <li v-show="all=='true'">
                         <label :for="'selectMultiple'+tag+'All'" >
                             <input type="checkbox"  v-model="intCheckAll"  :id="'selectMultiple'+tag+'All'" @click="checkAll">
                             Todos
@@ -62,6 +62,10 @@ export default{
         modelValue:{ //Propiedad que se enlaza con la directiva v-model
             type:Array,
             default:[],
+        },
+        all:{ //Mostrar o no opción de elegir todos
+            type:String,
+            default:"true",
         },
         errors:[]
     },
@@ -135,9 +139,17 @@ export default{
         },
         //Selecciona una opción
         checkOption:function(index){
-            this.filteredOptions[index].is_checked = !this.filteredOptions[index].is_checked
-            this.getChecked();
-            this.intCheckAll = this.filteredOptions.every(function(e){return e.is_checked});
+            if (this.all == "true") {
+                this.filteredOptions[index].is_checked = !this.filteredOptions[index].is_checked
+                this.getChecked();
+                this.intCheckAll = this.filteredOptions.every(function(e){return e.is_checked});
+            } else {
+                this.filteredOptions.forEach(element => {
+                    element.is_checked = false;
+                });
+                this.filteredOptions[index].is_checked = !this.filteredOptions[index].is_checked
+                this.getChecked();
+            }
         },
         //Muestra o no las opciones
         show:function(){

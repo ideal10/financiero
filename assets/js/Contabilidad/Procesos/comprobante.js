@@ -1,7 +1,14 @@
 import { viewFormatNumber } from "../../utils/generales.js";
 import Button from "../../Components/button.js";
+import MultiselectOption from "../../../Components/multiselect/multiselect_option.js";
+import Multiselect from "../../../Components/multiselect/multiselect.js";
+
 const app = ({
-    components: {"app-button": Button},
+    components: {
+        "app-button": Button,
+        "multiselect":Multiselect,
+        "multiselect-option":MultiselectOption,
+    },
     data() {
         return {
             /* General */
@@ -344,6 +351,7 @@ const app = ({
         },
 
         async getTipoComprobantes() {
+            // console.log(this.selectCategoria);
             if (this.selectCategoria == "") {
                 return false;
             }

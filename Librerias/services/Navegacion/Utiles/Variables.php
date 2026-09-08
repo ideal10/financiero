@@ -357,7 +357,7 @@
 						"comando"=>"CPA",
 						"orden"=>1,
 						"estado"=>1,
-						"ruta"=>"cont-buscacomprobantes",
+						"ruta"=>"contabilidad/procesos/comprobantes/buscar",
 					],
 					[
 						"nombre"=>"Radicar destino de compra",
