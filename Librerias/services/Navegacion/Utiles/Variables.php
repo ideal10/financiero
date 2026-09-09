@@ -914,7 +914,7 @@
 						"comando"=>"TBE",
 						"orden"=>6,
 						"estado"=>1,
-						"ruta"=>"teso-ingresoInternoCrear",
+						"ruta"=>"tesoreria/recaudos/ingresos-internos/buscar",
 					],
 					[
 						"nombre"=>"Liquidación Recaudo Transferencia",

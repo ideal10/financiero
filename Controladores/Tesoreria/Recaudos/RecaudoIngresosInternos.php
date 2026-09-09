@@ -10,7 +10,7 @@ class RecaudoIngresosInternos extends Controllers{
     }
 
     public function buscar(){
-        if(checkPermiso("r","tesoreria/recaudos/transferencia/buscar")){
+        if(checkPermiso("r","tesoreria/recaudos/ingresos-internos/buscar")){
             $data['botones'] = [
                 "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/tesoreria/recaudos/ingresos-internos/crear"],
                 "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/tesoreria/recaudos/ingresos-internos/buscar"],
@@ -29,7 +29,7 @@ class RecaudoIngresosInternos extends Controllers{
     }
 
     public function crear(){
-        if(checkPermiso("w","tesoreria/recaudos/transferencia/buscar")){
+        if(checkPermiso("w","tesoreria/recaudos/ingresos-internos/buscar")){
             $data['botones'] = [
                 "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
                 "buscar" => ["mostrar"=>true,"url"=>URL."/tesoreria/recaudos/ingresos-internos/buscar"],
@@ -49,7 +49,7 @@ class RecaudoIngresosInternos extends Controllers{
     }
 
     public function ver($params){
-        if(checkPermiso("r","tesoreria/recaudos/transferencia/buscar")){
+        if(checkPermiso("r","tesoreria/recaudos/ingresos-internos/buscar")){
             $intId = $params;
             $request = $this->model->selectDato($intId);
 
@@ -78,7 +78,7 @@ class RecaudoIngresosInternos extends Controllers{
     }
 
     public function pdf($params){
-        if(checkPermiso("r","tesoreria/recaudos/transferencia/buscar")){
+        if(checkPermiso("r","tesoreria/recaudos/ingresos-internos/buscar")){
             $intId = intval($params);
             $request = $this->model->selectDato($intId);
             if(!empty($request)){
@@ -101,7 +101,7 @@ class RecaudoIngresosInternos extends Controllers{
     }
 
     public function guardar(){
-        if(checkPermiso("w","tesoreria/recaudos/transferencia/buscar")){
+        if(checkPermiso("w","tesoreria/recaudos/ingresos-internos/buscar")){
             $data = json_decode(file_get_contents("php://input"),true);
             if(!empty($data)){
                 if(checkBlock($_SESSION['cedulausu'],$data["fecha"])){
@@ -233,7 +233,7 @@ class RecaudoIngresosInternos extends Controllers{
     }
 
     public function getBuscar(){
-        if(checkPermiso("r","tesoreria/recaudos/transferencia/buscar")){
+        if(checkPermiso("r","tesoreria/recaudos/ingresos-internos/buscar")){
             if($_POST){
                 $strFechaInicial = strClean($_POST['fecha_inicial']);
                 $strFechaFinal = strClean($_POST['fecha_final']);
@@ -275,7 +275,7 @@ class RecaudoIngresosInternos extends Controllers{
     }
 
     public function getDatosIniciales(){
-        if(checkPermiso("r","tesoreria/recaudos/transferencia/buscar")){
+        if(checkPermiso("r","tesoreria/recaudos/ingresos-internos/buscar")){
             $request = HelperTesoreria::getCuentaCaja();
             echo json_encode($request,JSON_UNESCAPED_UNICODE);
         }
@@ -283,7 +283,7 @@ class RecaudoIngresosInternos extends Controllers{
     }
 
     public function getDatos(){
-        if(checkPermiso("r","tesoreria/recaudos/transferencia/buscar")){
+        if(checkPermiso("r","tesoreria/recaudos/ingresos-internos/buscar")){
             if($_POST){
                 $id = intval($_POST['codigo']);
                 $request = $this->model->selectDato($id);
@@ -327,7 +327,7 @@ class RecaudoIngresosInternos extends Controllers{
     }
 
     public function delDatos(){
-        if(checkPermiso("d","tesoreria/recaudos/transferencia/buscar")){
+        if(checkPermiso("d","tesoreria/recaudos/ingresos-internos/buscar")){
             if($_POST){
                 $id = intval($_POST['id']);
                 $data = $this->model->selectDato($id);
