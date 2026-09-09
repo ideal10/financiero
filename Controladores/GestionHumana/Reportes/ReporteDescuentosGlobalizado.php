@@ -29,11 +29,11 @@
 
         public function excelExportar(){
 
-            $data['titulo_pagina'] = "Reporte liquidaciones sin recaudo";
-            $data['nombre_archivo'] = "reporte_liquidaciones_sin_recaudo";
+            $data['titulo_pagina'] = "Reporte descuentos globalizados";
+            $data['nombre_archivo'] = "reporte_descuentos_globalizado";
             $data['data'] = $_POST['data'];
 
-            $this->view->getView($this, "GestionHumana/Reportes/estado-acuerdo-predial-excel", $data, true);
+            $this->view->getView($this, "GestionHumana/Reportes/reporte-descuentos-globalizado-excel", $data, true);
 
         }
 
