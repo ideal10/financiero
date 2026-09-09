@@ -36,6 +36,11 @@
     $router->setRoute("tesoreria/recaudos/transferencia/ver/","Tesoreria/Recaudos/RecaudoTransferencia/ver");
     $router->setRoute("tesoreria/recaudos/transferencia/pdf/","Tesoreria/Recaudos/RecaudoTransferencia/pdf");
 
+    $router->setRoute("tesoreria/recaudos/ingresos-internos/buscar/","Tesoreria/Recaudos/RecaudoIngresosInternos/buscar");
+    $router->setRoute("tesoreria/recaudos/ingresos-internos/crear/","Tesoreria/Recaudos/RecaudoIngresosInternos/crear");
+    $router->setRoute("tesoreria/recaudos/ingresos-internos/ver/","Tesoreria/Recaudos/RecaudoIngresosInternos/ver");
+    $router->setRoute("tesoreria/recaudos/ingresos-internos/pdf/","Tesoreria/Recaudos/RecaudoIngresosInternos/pdf");
+
     $router->setRoute("tesoreria/liquidaciones/transferencia/buscar/","Tesoreria/Recaudos/LiquidacionTransferencia/buscar");
     $router->setRoute("tesoreria/liquidaciones/transferencia/crear/","Tesoreria/Recaudos/LiquidacionTransferencia/crear");
     $router->setRoute("tesoreria/liquidaciones/transferencia/ver/","Tesoreria/Recaudos/LiquidacionTransferencia/ver");
