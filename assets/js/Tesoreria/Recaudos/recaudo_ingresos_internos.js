@@ -210,7 +210,12 @@ const app = {
                     vue.isLoading = false;
 
                     if(objData.status){
-                        vue.getSearch(app.intPagina,"buscar");
+                        if(vue.$refs.pageType.value == 2){
+                            vue.getDatos();
+                        }else{
+                            vue.getSearch(app.intPagina,"buscar");
+                        }
+
                         Swal.fire("Anulado!",objData.msg,"success");
                     }else{
                         Swal.fire("Error",objData.msg,"error");

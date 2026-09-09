@@ -127,47 +127,52 @@ class RecaudoIngresosInternos extends Controllers{
                     }else{
                         try {
                             $this->model->beginTransaction();
+                            $consecutivo = $data["consecutivo"];
+                            if($consecutivo == ""){
+                                $request = $this->model->selectIngresoRecaudo($data["liquidacion"]['id_recaudo'],"S","101");
+                                if(empty($request)){
+                                    $intId = searchConsec("tesosinreciboscaja","id_recibos");
     
-                            $request = $this->model->selectIngresoRecaudo($data["liquidacion"]['id_recaudo'],"S","101");
-                            if(empty($request)){
-                                $intId = searchConsec("tesosinreciboscaja","id_recibos");
-
-                                $request = $this->model->insertComprobanteCab(
-                                    $data["fecha"],
-                                    $data['liquidacion']["concepto"],
-                                    $data["liquidacion"]['valortotal'],
-                                    $intId
-                                );
-
-                                $isSSF = $data["liquidacion"]['medio_pago'] == 1 ? true : false;
-                                $banco = $data["forma"] == "banco" ? $data["banco"] : $data["caja"];
-
-                                $requestRecibo = $this->model->insertReciboCab(
-                                    $request,
-                                    $data["fecha"],
-                                    $data["liquidacion"]['valortotal'],
-                                    $data["forma"],
-                                    $data["liquidacion"]['id_recaudo'],
-                                    $banco,
-                                    $data["liquidacion"]['medio_pago'], 
-                                    $isSSF
-                                );
-
-                                $this->model->insertReciboDet(
-                                    $requestRecibo,
-                                    $data['tercero']["cedulanit"],
-                                    $data["fecha"],
-                                    $data['liquidacion']["detalle"],
-                                    $banco,
-                                    $data["forma"], 
-                                    $isSSF
-                                );
-
-                                $this->model->updateRecaudo($data["liquidacion"]['id_recaudo']);
-
-                                $arrResponse = array("status"=>true,"msg"=>"Datos guardados.","id"=>$intId);
+                                    $request = $this->model->insertComprobanteCab(
+                                        $data["fecha"],
+                                        $data['liquidacion']["concepto"],
+                                        $data["liquidacion"]['valortotal'],
+                                        $intId
+                                    );
+    
+                                    $isSSF = $data["liquidacion"]['medio_pago'] == 1 ? true : false;
+                                    $banco = $data["forma"] == "banco" ? $data["banco"] : $data["caja"];
+    
+                                    $requestRecibo = $this->model->insertReciboCab(
+                                        $request,
+                                        $data["fecha"],
+                                        $data["liquidacion"]['valortotal'],
+                                        $data["forma"],
+                                        $data["liquidacion"]['id_recaudo'],
+                                        $banco,
+                                        $data["liquidacion"]['medio_pago'], 
+                                        $isSSF
+                                    );
+    
+                                    $this->model->insertReciboDet(
+                                        $requestRecibo,
+                                        $data['tercero']["cedulanit"],
+                                        $data["fecha"],
+                                        $data['liquidacion']["detalle"],
+                                        $banco,
+                                        $data["forma"], 
+                                        $isSSF
+                                    );
+    
+                                    $this->model->updateRecaudo($data["liquidacion"]['id_recaudo']);
+    
+                                    $arrResponse = array("status"=>true,"msg"=>"Datos guardados.","id"=>$intId);
+                                }else{
+                                    $arrResponse = array("status"=>false,"msg"=>"Esta liquidación ya se guardó, intente con otro.");
+                                }
                             }else{
-                                $arrResponse = array("status"=>false,"msg"=>"Esta liquidación ya se guardó, intente con otro.");
+                                $this->model->updateDatos($data);
+                                $arrResponse = array("status"=>true,"msg"=>"Datos actualizados.");
                             }
     
                             $this->model->commit();
@@ -256,6 +261,7 @@ class RecaudoIngresosInternos extends Controllers{
                         "liquidacion"=>[
                             "medio_pago"=>$request["medio_pago"],
                             "codigo"=>$request["id_recaudo"],
+                            "id_recaudo"=>$request["id_recaudo"],
                             "valortotal"=>$request["valor"],
                             "nombre"=>$request["nombre"],
                             "tercero"=>$request["tercero"],
@@ -308,5 +314,4 @@ class RecaudoIngresosInternos extends Controllers{
         }
         die();
     }
-
 }

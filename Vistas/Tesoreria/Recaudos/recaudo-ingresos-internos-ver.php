@@ -1,7 +1,6 @@
 <?php 
     headerAdmin($data);
     getModal("modalCuentasBancarias",$data);
-    getModal("Tesoreria/modalLiquidaciones",$data);
 ?>
 
 <p class="m-0 ms-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios.</p>
@@ -21,8 +20,7 @@
         </div>
         <div class="form-control">
             <label class="form-label">No. Liquidacion <span class="text-danger fw-bolder">*</span>:</label>
-            <input type="text" class="bg-warning cursor-pointer" v-model="objForm.liquidacion.codigo" @dblclick="isModalLiquidaciones=true;getSearch(1,'liquidaciones')">
-            <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.liquidacion" :key="index">{{data}}</li></ul>
+            <input type="text" :value="objForm.liquidacion.codigo" disabled>
         </div>
         <div class="form-control">
             <label class="form-label">Recaudado en <span class="text-danger fw-bolder">*</span>:</label>

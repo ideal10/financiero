@@ -1,18 +1,10 @@
 <?php
-
 class RecaudoIngresosInternosModel extends Mysql {
     private $intConsecutivo;
-    private $intIdComp;
-    private $strCuentaBanco;
-    private $terceroBanco;
-    private $strTercero;
     private $strConcepto;
     private $floatTotal;
     private $strFecha;
-    private $strFechaFinal;
-    private $isSsf;
     private $intComp;
-    private $strFechaBusqueda;
 
     function __construct(){
         parent::__construct();
@@ -76,11 +68,23 @@ class RecaudoIngresosInternosModel extends Mysql {
         $cuenta = $strTipo == "banco" ? $arrBanco['cuenta'] : HelperTesoreria::getCuentaCaja()["cuenta"];
         $return ="";
 
+        $this->delete("DELETE FROM comprobante_det WHERE numerotipo = ? AND tipo_comp =?",[
+            $intConsecutivo,
+            $this->intComp
+        ]);
+
+        $this->delete("DELETE FROM pptosinrecibocajappto WHERE idrecibo = ?",[$intConsecutivo]);
+        $this->delete("DELETE FROM tesosinreciboscaja_det WHERE id_recibos = ?",[$intConsecutivo]);
+
         foreach ($arrData as $data) {
             $flagPtto = true;
             $flagComp = true;
             $centroCosto = $data['cc'];
             $idConcepto = explode("-",$data['concepto'])[0];
+            if($idConcepto == ""){
+                $idConcepto = $data["concepto"];
+            }
+
             $arrConcepto = getConceptoDet($idConcepto,4,"C",$centroCosto);
             $valorPtto = $data['valor'];
 
@@ -162,7 +166,7 @@ class RecaudoIngresosInternosModel extends Mysql {
                     )
                     VALUES (?,?,?,?,?,?,?,?,?,?,?)";
                     $arrValuesDet = [
-                        '25 '.$intConsecutivo,
+                        $this->intComp.' '.$intConsecutivo,
                         $cuenta,
                         $strTercero,
                         $centroCosto,
@@ -192,8 +196,10 @@ class RecaudoIngresosInternosModel extends Mysql {
                 $return = "ptto";
                 break;
             }
+
             $sql="INSERT into tesosinreciboscaja_det (id_recibos,ingreso,valor,estado) VALUES(?,?,?,?)";
-            $arrValues = [$this->intConsecutivo,$data['codigo_ingreso'],$data['valor'],"S"];
+            $arrValues = [$intConsecutivo,$data['codigo_ingreso'],$data['valor'],"S"];
+
             $respDet = $this->insert($sql,$arrValues);
             if($respDet == 0){
                 $return = "det";
@@ -202,6 +208,7 @@ class RecaudoIngresosInternosModel extends Mysql {
                 $return = $respDet;
             }
         }
+
         return $return;
     }
 
@@ -209,6 +216,42 @@ class RecaudoIngresosInternosModel extends Mysql {
         $sql="UPDATE tesosinrecaudos SET estado=? WHERE id_recaudo=?";
         $request = $this->update($sql,["P",$intConsecutivo]);
         return $request;
+    }
+
+    public function updateDatos($data){
+        $arrFecha = explode("-",$data["fecha"]);
+        $strCuentaBanco = $data["forma"] == "banco" ? $data["banco"]['cuenta'] : "";
+        $strCuentaCaja = $data["forma"] == "caja" ? HelperTesoreria::getCuentaCaja()["cuenta"] : "";
+
+        $sql = "UPDATE tesosinreciboscaja SET 
+        fecha=?,
+        vigencia=?,
+        recaudado=?,
+        cuentacaja=?,
+        cuentabanco=?,
+        valor=?,
+        mediopago =? WHERE id_recibos = ?";
+
+        $this->update($sql,[
+            $data["fecha"],
+            $arrFecha[0],
+            $data["forma"],
+            $strCuentaCaja,
+            $strCuentaBanco,
+            $data["liquidacion"]["valortotal"],
+            $data["liquidacion"]["medio_pago"],
+            $data["consecutivo"]
+        ]);
+
+        $this->insertReciboDet(
+            $data["consecutivo"],
+            $data["liquidacion"]["tercero"],
+            $data["fecha"],
+            $data["liquidacion"]["detalle"],
+            $data["banco"],
+            $data["forma"],
+            $data["liquidacion"]['medio_pago'] == 1 ? true : false
+        );
     }
 
     public function selectLiquidaciones($data){
@@ -410,37 +453,61 @@ class RecaudoIngresosInternosModel extends Mysql {
             $request['total_format'] = formatNum($request['valor']);
            
            $sqlDet = "SELECT
-                det.ingreso as codigo_ingreso,
-                det.valor,
-                det.estado,
-                det.seccion as codigo_cc,
-                COALESCE(cc.nombre,'') as nombre_centro,
-                det.fuente as codigo_fuente,
-                COALESCE(f.nombre,'') as nombre_fuente,
-                COALESCE(i.nombre,'') as nombre_ingreso
-                FROM tesosinrecaudos_det det
-                LEFT JOIN pptoseccion_presupuestal cc ON det.seccion = cc.id_seccion_presupuestal
-                LEFT JOIN ccpet_fuentes_cuipo f ON f.codigo_fuente = det.fuente
-                INNER JOIN tesoingresos i ON det.ingreso = i.codigo
-                WHERE id_recaudo = ?";
+            det.ingreso as codigo_ingreso,
+            det.valor,
+            det.estado,
+            det.seccion as codigo_cc,
+            det.cc,
+            COALESCE(cc.nombre,'') as nombre_centro,
+            det.fuente as codigo_fuente,
+            COALESCE(f.nombre,'') as nombre_fuente,
+            COALESCE(i.nombre,'') as nombre_ingreso,
+            det.cuentapres,
+            det.cuenta_clasificadora
+            FROM tesosinrecaudos_det det
+            LEFT JOIN pptoseccion_presupuestal cc ON det.seccion = cc.id_seccion_presupuestal
+            LEFT JOIN ccpet_fuentes_cuipo f ON f.codigo_fuente = det.fuente
+            INNER JOIN tesoingresos i ON det.ingreso = i.codigo
+            WHERE id_recaudo = ?";
 
             $sqlPres = "SELECT ptto.cuenta,ccpet.nombre,ptto.valor
             FROM pptosinrecibocajappto ptto
             INNER JOIN cuentasingresosccpetseleccionadas ccpet ON ccpet.codigo = ptto.cuenta
             WHERE ptto.idrecibo = ? GROUP BY ptto.id";
 
-            $request['detalle'] = $this->select_all($sqlDet,[$id]);
+            $detalle = $this->select_all($sqlDet,[$id]);
+
+            foreach($detalle as &$det){
+                $sql = "SELECT concepto 
+                    FROM tesoingresos_det 
+                    WHERE codigo = '$det[codigo_ingreso]'
+                    AND cuenta_clasificadora = '$det[cuenta_clasificadora]'
+                    AND cuentapres = '$det[cuentapres]'
+                    AND fuente = '$det[codigo_fuente]'
+                    AND seccion = '$det[codigo_cc]'
+                ";
+                $concepto = $this->select($sql)["concepto"];
+                $det["concepto"] = $concepto;
+            }
+
+            $request['detalle'] = $detalle;
             $request['presupuesto'] = $this->select_all($sqlPres,[$idRecibo]);
         }
         return $request;
     }
 
     public function deleteDatos(int $id){
+        $sql = "SELECT id_recaudo FROM tesosinreciboscaja WHERE id_recibos = ?";
+        $request = $this->select($sql,[$id]);
+
         $sql = "UPDATE tesosinreciboscaja SET estado = ? WHERE id_recibos = ?";
         $return = $this->update($sql,["N",$id]);
 
         $sql = "UPDATE comprobante_cab SET estado = ? WHERE numerotipo = ? AND tipo_comp =?";
         $return = $this->update($sql,[0,$id,$this->intComp]);
+
+        $sql="UPDATE tesosinrecaudos SET estado=? WHERE id_recaudo=?";
+        $request = $this->update($sql,["S",$request["id_recaudo"]]);
         
         return $return;
     }
