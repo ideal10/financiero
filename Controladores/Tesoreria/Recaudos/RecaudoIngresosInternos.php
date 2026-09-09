@@ -51,14 +51,17 @@ class RecaudoIngresosInternos extends Controllers{
     public function ver($params){
         if(checkPermiso("r","tesoreria/recaudos/transferencia/buscar")){
             $intId = $params;
+            $request = $this->model->selectDato($intId);
+
+            $estado = $request["estado"] == "S" ? true: false;
             $data['botones'] = [
-                "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
+                "guardar" => ["mostrar"=>$estado,"funcion"=>"save()"],
                 "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/tesoreria/recaudos/ingresos-internos/crear"],
                 "buscar" => ["mostrar"=>true,"url"=>URL."/tesoreria/recaudos/ingresos-internos/buscar"],
                 "ventana" => ["mostrar"=>true,"url"=>URL."/hum-principal"],
                 "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/tesoreria/recaudos/ingresos-internos/ver/$intId"],
-                "pdf" => ["mostrar"=>true,"funcion"=>"pdf()"],
-                "anular" => ["mostrar"=>true,"funcion"=>"del($intId)"],
+                "pdf" => ["mostrar"=>true,"funcion"=>"pdf($intId)"],
+                "anular" => ["mostrar"=>$estado,"funcion"=>"del($intId)"],
             ];
 
             $data['consecutivo'] = $intId;
@@ -82,11 +85,11 @@ class RecaudoIngresosInternos extends Controllers{
                 $cuenta = HelperPaginacion::cuentasBancarias(1,1,$request['ncuentaban'])['data'][0];
                 $request['banco'] = $cuenta;
 
-                $data['titulo_pagina'] = "RECAUDO TRANSFERENCIA";
+                $data['titulo_pagina'] = "Recaudo de ingresos internos";
                 $data['modulo'] = "TESORERÍA";
-                $data['nombre_archivo'] ="recaudo_transferencia_$intId";
+                $data['nombre_archivo'] ="recaudo_ingresos_internos_$intId";
                 $data['data'] = $request;
-                $this->view->getView($this,"recaudo-transferencia-pdf",$data);
+                $this->view->getView($this,"recaudo-ingresos-internos-pdf",$data);
             }else{
                 echo "Error de datos";
             }
@@ -125,6 +128,31 @@ class RecaudoIngresosInternos extends Controllers{
                     if(!empty($errores)){
                         $arrResponse = array("status"=>false,"msg"=>"Por favor, revise los campos.","errores"=>$errores);
                     }else{
+                        $banco = $data['forma'] != "caja" ? $data["banco"]["cuenta_banco"].'-'.$data["banco"]["nombre"] : $data["caja"]["cuenta"].'-'.$data["caja"]["nombre"];
+                        $infoDetalle = [];
+                        foreach($data["liquidacion"]["detalle"] as $det){
+                            $infoDetalle[] = $det["codigo_ingreso"]."-".$det["nombre_ingreso"].
+                            "|".$det["cc"]."-".$det["nombre_centro"].
+                            "|".$det["codigo_fuente"]."-".$det["nombre_fuente"].
+                            "|".formatNum($det["valor"],2);
+                        }
+
+                        $info = [
+                            "cabecera"=>[
+                                "Consecutivo|",
+                                "Fecha de documento|".HelperVarios::setFecha(["formato"=>"d/m/Y","fecha"=>$data["fecha"]]),
+                                "Liquidacion|".$data["liquidacion"]["codigo"],
+                                "Forma de pago|".$data["forma"],
+                                "Banco|".$banco,
+                                "Tercero|".$data["liquidacion"]["tercero"]."-".$data["liquidacion"]["nombre"],
+                                "Concepto|".$data["liquidacion"]["concepto"]
+                            ],
+                            "detalle"=>[
+                                "columnas"=>["Ingreso","Seccion presupuestal","Fuente","Valor"],
+                                "contenido"=>$infoDetalle,
+                            ]
+                        ];
+                        
                         try {
                             $this->model->beginTransaction();
                             $consecutivo = $data["consecutivo"];
@@ -132,7 +160,7 @@ class RecaudoIngresosInternos extends Controllers{
                                 $request = $this->model->selectIngresoRecaudo($data["liquidacion"]['id_recaudo'],"S","101");
                                 if(empty($request)){
                                     $intId = searchConsec("tesosinreciboscaja","id_recibos");
-    
+
                                     $request = $this->model->insertComprobanteCab(
                                         $data["fecha"],
                                         $data['liquidacion']["concepto"],
@@ -165,14 +193,27 @@ class RecaudoIngresosInternos extends Controllers{
                                     );
     
                                     $this->model->updateRecaudo($data["liquidacion"]['id_recaudo']);
-    
+
+                                    $info["cabecera"][0] = "Consecutivo|".$intId;
+                                    HelperVarios::auditoria($intId, 'crear',"",$info);
+
                                     $arrResponse = array("status"=>true,"msg"=>"Datos guardados.","id"=>$intId);
                                 }else{
                                     $arrResponse = array("status"=>false,"msg"=>"Esta liquidación ya se guardó, intente con otro.");
                                 }
                             }else{
-                                $this->model->updateDatos($data);
-                                $arrResponse = array("status"=>true,"msg"=>"Datos actualizados.");
+                                $request = $this->model->selectDato($data["consecutivo"]);
+                                if($request["estado"] == "S"){
+                                    
+                                    $this->model->updateDatos($data);
+
+                                    $info["cabecera"][0] = "Consecutivo|".$data["consecutivo"];
+                                    HelperVarios::auditoria($data["consecutivo"], 'editar',"",$info);
+
+                                    $arrResponse = array("status"=>true,"msg"=>"Datos actualizados.");
+                                }else{
+                                    $arrResponse = array("status"=>false,"msg"=>"Este documento fue anulado, no se puede actualizar.","errores"=>[]);
+                                }
                             }
     
                             $this->model->commit();
@@ -289,12 +330,42 @@ class RecaudoIngresosInternos extends Controllers{
         if(checkPermiso("d","tesoreria/recaudos/transferencia/buscar")){
             if($_POST){
                 $id = intval($_POST['id']);
-                $request = $this->model->selectDato($id);
-                if(checkBlock($_SESSION['cedulausu'],$request['fecha'])){
+                $data = $this->model->selectDato($id);
+                if(checkBlock($_SESSION['cedulausu'],$data['fecha'])){
                     try {
                         $this->model->beginTransaction();
                         $request = $this->model->deleteDatos($id);
                         if($request == 1){
+                            $cuenta = HelperPaginacion::cuentasBancarias(1,1,$data['ncuentaban'])['data'][0];
+                            $data['banco'] = $cuenta;
+                            $data["caja"] = HelperTesoreria::getCuentaCaja();
+
+                            $banco = $data['recaudado'] != "caja" ? $data["banco"]["cuenta_banco"].'-'.$data["banco"]["nombre"] : $data["caja"]["cuenta"].'-'.$data["caja"]["nombre"];
+                            $infoDetalle = [];
+                            foreach($data["detalle"] as $det){
+                                $infoDetalle[] = $det["codigo_ingreso"]."-".$det["nombre_ingreso"].
+                                "|".$det["cc"]."-".$det["nombre_centro"].
+                                "|".$det["codigo_fuente"]."-".$det["nombre_fuente"].
+                                "|".formatNum($det["valor"],2);
+                            }
+
+                            $info = [
+                                "cabecera"=>[
+                                    "Consecutivo|".$data["id_recibos"],
+                                    "Fecha de documento|".HelperVarios::setFecha(["formato"=>"d/m/Y","fecha"=>$data["fecha"]]),
+                                    "Liquidacion|".$data["id_recaudo"],
+                                    "Forma de pago|".$data["recaudado"],
+                                    "Banco|".$banco,
+                                    "Tercero|".$data["tercero"]."-".$data["nombre"],
+                                    "Concepto|".$data["concepto"]
+                                ],
+                                "detalle"=>[
+                                    "columnas"=>["Ingreso","Seccion presupuestal","Fuente","Valor"],
+                                    "contenido"=>$infoDetalle,
+                                ]
+                            ];
+
+                            HelperVarios::auditoria($id, 'anular',"",$info);
                             $arrResponse = array("status"=>true,"msg"=>"Se ha anulado correctamente.");
                         }else{
                             $arrResponse = array("status"=>false,"msg"=>"El registro que intenta anular no existe.");

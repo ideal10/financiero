@@ -58,7 +58,6 @@ class RecaudoIngresosInternosModel extends Mysql {
         ];
 
         $request = $this->insert($sql,$arrValues);
-        insertAuditoria("teso_auditoria","teso_funciones_id",6,"Crear",$request);
         return $request;
     }
 
@@ -490,8 +489,22 @@ class RecaudoIngresosInternosModel extends Mysql {
                 $det["concepto"] = $concepto;
             }
 
+            $sqlContabilidad = "SELECT 
+            det.cuenta, 
+            det.detalle, 
+            cab.nombre,
+            SUM(det.valdebito) AS valdebito, 
+            SUM(det.valcredito) AS valcredito 
+            FROM comprobante_det det
+            INNER JOIN cuentasnicsp cab ON cab.cuenta = det.cuenta 
+            WHERE det.tipo_comp = ? 
+            AND det.numerotipo = ? 
+            GROUP BY det.cuenta 
+            ORDER BY det.cuenta ASC";
+
             $request['detalle'] = $detalle;
             $request['presupuesto'] = $this->select_all($sqlPres,[$idRecibo]);
+            $request['contabilidad'] = $this->select_all($sqlContabilidad,[$this->intComp,$idRecibo]);
         }
         return $request;
     }

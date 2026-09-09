@@ -20,7 +20,10 @@
         </div>
         <div class="form-control">
             <label class="form-label">No. Liquidacion <span class="text-danger fw-bolder">*</span>:</label>
-            <input type="text" :value="objForm.liquidacion.codigo" disabled>
+            <div class="d-flex">
+                <input type="text" :value="objForm.liquidacion.codigo" disabled>
+                <app-button class="btn btn-primary" @click="ver(objForm.liquidacion.codigo)">Ver</app-button>
+            </div>
         </div>
         <div class="form-control">
             <label class="form-label">Recaudado en <span class="text-danger fw-bolder">*</span>:</label>

@@ -248,8 +248,12 @@ const app = {
             tabsContent[tab-1].classList.add("active")
         },
 
-        pdf:function(){
-            window.open(base_url+"/tesoreria/recaudos/ingresos-internos/pdf/"+this.intConsecutivo, '_blank');
+        pdf:function(id){
+            window.open(base_url+"/tesoreria/recaudos/ingresos-internos/pdf/"+id, '_blank');
+        },
+
+        ver:function(id){
+            window.open(base_url+"/teso-ingresosLiquidacionIngresosEditar.php?id="+id, '_blank');
         }
     },
 }
