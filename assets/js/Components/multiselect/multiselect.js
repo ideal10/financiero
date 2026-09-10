@@ -93,7 +93,10 @@ export default{
         //Asigna valores por defecto
         setDefault:function(){
             if(this.options.length > 0){
-                const defaultKey= [Object.keys(this.options[0])[0]];
+                const defaultKey = this.values.length > 0 ? this.values[0] : Object.keys(this.options[0])[0];
+                this.options.forEach(e => {
+                    e.is_checked = false;
+                });
                 this.filteredOptions.forEach(e => {
                     if(this.modelValue.filter(function(n){return e[defaultKey] == n;}).length){
                         e.is_checked = true;
@@ -144,11 +147,12 @@ export default{
                 this.getChecked();
                 this.intCheckAll = this.filteredOptions.every(function(e){return e.is_checked});
             } else {
-                this.filteredOptions.forEach(element => {
+                this.options.forEach(element => {
                     element.is_checked = false;
                 });
                 this.filteredOptions[index].is_checked = !this.filteredOptions[index].is_checked
                 this.getChecked();
+                this.isShow = false;
             }
         },
         //Muestra o no las opciones
@@ -167,14 +171,11 @@ export default{
         //Se observa una vez la propiedad para monitorear cualquier cambio en la misma 
         //con el propósito de asignar los valores por defecto
         modelValue:{
-            once:true,
             handler(){ this.setDefault();}
         },
-        filteredOptions:{
-            handler(){
-                this.getChecked();
-            }
-        }
+        options:{
+            handler(){ this.setDefault();}
+        },
     },
     directives:{
         // Se crea la directiva para cerrar el contenedor de las opciones al momento de hacer

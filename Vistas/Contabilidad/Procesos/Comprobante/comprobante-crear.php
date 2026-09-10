@@ -202,14 +202,14 @@
     <div class="modal-dialog modal-xl">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">Cuentas contables auxiliares</h5>
+                <h5 class="modal-title">Catalogo de cuentas contables</h5>
                 <button type="button" @click="isModalCuentas=false;" class="btn btn-close"><div></div><div></div></button>
             </div>
             <div class="modal-body">
                 <div class="d-flex">
                     <div class="form-control justify-between">
                         <div></div>
-                        <input type="search" placeholder="Buscar número o nombre de cuenta" v-model="txtSearchCuenta" @keyup.enter="getCuentasContables()">
+                        <input type="search" placeholder="Buscar número o nombre de cuenta" v-model="txtSearchCuenta" @input="onSearchCuenta">
                     </div>
                     <div class="form-control w-15">
                         <label class="form-label" for="">Por página:</label>
@@ -236,13 +236,15 @@
                                 <th>Número de cuenta</th>
                                 <th>Nombre de cuenta</th>
                                 <th>Naturaleza</th>
+                                <th>Tipo</th>
                             </tr>
                         </thead>
                         <tbody>
                             <tr v-for="(item,index) in arrCuentas" :key="index" @dblclick="selectItem('Cuenta', item)">
-                                <td class="text-center">{{ item.cuenta }}</td>
-                                <td class="w-75">{{ item.nombre }}</td>
+                                <td>{{ item.cuenta }}</td>
+                                <td>{{ item.nombre }}</td>
                                 <td class="text-center">{{ item.naturaleza }}</td>
+                                <td class="text-center">{{ item.tipo }}</td>
                             </tr>
                         </tbody>
                     </table>
@@ -274,7 +276,7 @@
                 <div class="d-flex">
                     <div class="form-control justify-between">
                         <div></div>
-                        <input type="search" placeholder="Buscar por documento o nombre" v-model="txtSearchTercero" @keyup.enter="getTerceros()">
+                        <input type="search" placeholder="Buscar por documento o nombre" v-model="txtSearchTercero" @input="onSearchTercero">
                     </div>
                     <div class="form-control w-15">
                         <label class="form-label" for="">Por página:</label>

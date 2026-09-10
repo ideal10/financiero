@@ -1,8 +1,9 @@
 <?php headerAdmin($data);?>
+<input type="hidden" ref="">
 <div>
     <div class="d-flex">
         <div class="form-control w-50">
-            <multiselect tag="categoria"  title="Categoría comprobante" all="false" search="true" format="-" :values="['id']"  :showup="['nombre']" @change="getTipoComprobantes()" 
+            <multiselect tag="categoria"  title="Categoría comprobante" all="false" search="true" format="-" :values="['id']"  :showup="['nombre']" @update:modelValue="getTipoComprobantes()" 
                 :options="arrCategorias"  v-model="selectCategoria">
                 <template v-slot="{options}">
                     <multiselect-option v-for="(data,index) in options"  :key="index"  :checked="data.is_checked" :tag="'categoria'+index" :data="data">
@@ -13,10 +14,10 @@
         </div>
 
         <div class="form-control w-50">
-            <multiselect tag="tipo"  title="Tipo comprobante" all="false" search="true" format="-" :values="['codigo']"  :showup="['nombre']" @change="getDataComprobante()" 
+            <multiselect tag="tipos"  title="Tipo comprobante" all="false" search="true" format="-" :values="['codigo']"  :showup="['nombre']" @update:modelValue="getDataComprobante()" 
                 :options="arrTipoComprobantes"  v-model="selectTipoComprobante">
                 <template v-slot="{options}">
-                    <multiselect-option v-for="(data,index) in options"  :key="index"  :checked="data.is_checked" :tag="'tipo'+index" :data="data">
+                    <multiselect-option v-for="(data,index) in options"  :key="index"  :checked="data.is_checked" :tag="'tipos'+index" :data="data">
                         {{data.nombre}}
                     </multiselect-option>
                 </template>
@@ -149,8 +150,8 @@
                     <td>{{ item.tercero }}</td>
                     <td class="text-center">{{ item.nombre_centro_costo }}</td>
                     <td>{{ item.detalle }}</td>
-                    <td>{{ $formatNumber(item.valor_credito) }}</td>
                     <td>{{ $formatNumber(item.valor_debito )}}</td>
+                    <td>{{ $formatNumber(item.valor_credito) }}</td>
                 </tr>
 
                 <tr v-if="bloqueoEditar == 'N'" v-for="(item,index) in arrItems" :key="index">
