@@ -105,7 +105,6 @@ date_default_timezone_set("America/Bogota");
 								<li onClick="location.href='cont-comparacion-liquidacion_ingresosb.php'" class='mgbt3'>Comparar Liquidacion Ingresos- Recibos de caja</li>
 								<li onClick="location.href='cont-comparacion-liquidacion_egreso.php'" class='mgbt3'>Comparar Obligación - Egresos </li>
 								<li onClick="location.href='cont-comparacion-egreso_liquidacion.php'" class='mgbt3'>Comparar Egresos - Obligación </li>
-								<li onClick="location.href='cont-comparasalidasalmacencontabilidad.php'" class='mgbt3'>Comparar salida por reservas de almacen - contabilidad </li>
 								<?php
 								$query = "SELECT conta_pago FROM tesoparametros";
 								$resultado = mysqli_query($linkbd, $query);
@@ -119,9 +118,9 @@ date_default_timezone_set("America/Bogota");
 								}
 								?>
 								<!-- <li onClick="location.href='cont-comparacxp.php'" class='mgbt3'>Comparar Valor CXP contabilidad - CXP Tesoreria - (RETENCIONES)</li> -->
-								<li onClick="location.href='cont-comparasalidasdirectacontabilidad.php'" class='mgbt3'>Comparar salida directa de almacen - contabilidad </li>
-								<li onClick="location.href='cont-comparaentradacontabilidad.php'" class='mgbt3'>Comparar entrada de almacen - contabilidad </li>
-								<li onClick="location.href='cont-comparaordenentrada.php'" class='mgbt3'>Comparar Orden de activaci&oacute;n - contabilidad </li>
+								<!-- <li onClick="location.href='cont-comparasalidasdirectacontabilidad.php'" class='mgbt3'>Comparar salida directa de almacen - contabilidad </li> -->
+								<!-- <li onClick="location.href='cont-comparaentradacontabilidad.php'" class='mgbt3'>Comparar entrada de almacen - contabilidad </li> -->
+								<!-- <li onClick="location.href='cont-comparaordenentrada.php'" class='mgbt3'>Comparar Orden de activaci&oacute;n - contabilidad </li> -->
 								<li onClick="location.href='cont-comparacion-otrosRecaudos-contabilidad.php'" class='mgbt3'>Comparar Otros recaudos - contabilidad </li>
 								<li onClick="location.href='cont-comparacion-liquidacionIngresosInternos.php'" class='mgbt3'>Comparar Liquidaci&oacute;n Ingresos internos - contabilidad </li>
 								<li onClick="location.href='cont-comparacion-liquidacionRecaudoTransferencia.php'" class='mgbt3'>Comparar Liquidaci&oacute;n Recaudo transferencia - contabilidad </li>
