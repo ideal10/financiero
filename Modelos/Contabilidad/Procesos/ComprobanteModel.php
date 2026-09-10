@@ -29,13 +29,13 @@ class ComprobanteModel extends Mysql {
         }
 
         if (!empty($campoBusqueda)) {
-            $search = " AND (CONCAT(cuenta, ' ', nombre) LIKE '%$campoBusqueda%')";
+            $search = " AND (cuenta LIKE '%" . $campoBusqueda . "%' OR nombre LIKE '%" . strtoupper($campoBusqueda) . "%')";
         }
 
-        $sql = "SELECT cuenta, nombre, naturaleza FROM cuentasnicsp WHERE LENGTH(cuenta) = $this->nivelCuenta AND estado = 'S' $search ORDER BY cuenta ASC $limit";
+        $sql = "SELECT cuenta, nombre, naturaleza, tipo FROM cuentasnicsp WHERE estado = 'S' $search ORDER BY cuenta $limit";
         $row = $this->select_all($sql);
 
-        $sqlTotal = "SELECT COUNT(*) AS total FROM cuentasnicsp WHERE LENGTH(cuenta) = $this->nivelCuenta AND estado = 'S' $search";
+        $sqlTotal = "SELECT COUNT(*) AS total FROM cuentasnicsp WHERE estado = 'S' $search";
         $totalRegistros = $this->select($sqlTotal)["total"];
         $totalPages = intval($totalRegistros > 0 ? ceil($totalRegistros/$limitePagina) : 0);
         $totalPages = $totalPages == 0 ? 1 : $totalPages;

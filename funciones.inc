@@ -2981,7 +2981,7 @@
             }
             
         }
-        $htmlNav.='<button type="button" onClick="location.href='.$url."/ayuda.php".'" class="btn btn-dropdown">Ayuda</button>
+        $htmlNav.='<button type="button" onClick="window.open(\''.$url.'/principal/ayuda\', \'_blank\')" class="btn btn-dropdown">Ayuda</button>
         </div>
         <div class="d-flex">
             <div class="form-control m-0 p-0">
@@ -3004,9 +3004,10 @@
 		$hora=time();
 		$linkbd = conectar_v7();
 		$linkbd -> set_charset("utf8");
-		$sqlr="SELECT razonsocial FROM configbasica";
+		$sqlr="SELECT razonsocial,nit FROM configbasica";
 		$row =mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
 		$ttentidad=$row[0];
+		$nit=$row[1];
 		$sqlr="SELECT * FROM interfaz01 ";
 		$resp = mysqli_query($linkbd,$sqlr);
 		$ntr = mysqli_num_rows($resp);
@@ -3112,6 +3113,7 @@
                     <div class="d-flex align-items-center justify-end pt-2 pb-2 w-100">
                         <div class="d-flex flex-column justify-between text-right me-3">
                             <h3 class="fs-3 fw-bold text-white m-0 ">'.strtoupper($ttentidad).'</h3>
+							<p class="text-white m-0">NIT '.$nit.'</p>
                             '.$infoUser.'
                         </div>
                         <div class="dropdown-container">'.$htmlBtn.'</div>

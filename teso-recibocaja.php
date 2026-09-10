@@ -2338,7 +2338,7 @@ date_default_timezone_set("America/Bogota");
 										while ($row = mysqli_fetch_row($res)) {
 											switch ($row[0]) {
 												case '00': { //*****Sanciones
-														if (($totalsanciones > 0) || ($_POST['valorecaudo'] == 0)) {
+														if (($totalsanciones > 0) || ($_POST['valorecaudo'] > 0)) {
 															$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='00' AND tipo='C' AND tipocuenta='N' AND debito='S' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='00' AND tipo='C' AND tipocuenta='N' AND debito='S' AND fechainicial<='$fechaf')";
 															$res2 = mysqli_query($linkbd, $sqlr2);
 															while ($row2 = mysqli_fetch_row($res2)) {
@@ -2365,13 +2365,13 @@ date_default_timezone_set("America/Bogota");
 																	}
 																}
 															}
-															$sqlt = "INSERT INTO pptorecibocajappto (cuenta, idrecibo, valor, vigencia, tipo,ingreso, fuente, seccion_presupuestal, medio_pago, vigencia_gasto) VALUES ('$row[1]', '$concecc','$sanciones','$vigusu', 'N', '00', '$row[2]', '$seccion_presupuestal', 'CSF', '1')";
-															mysqli_query($linkbd, $sqlt);
+															/* $sqlt = "INSERT INTO pptorecibocajappto (cuenta, idrecibo, valor, vigencia, tipo,ingreso, fuente, seccion_presupuestal, medio_pago, vigencia_gasto) VALUES ('$row[1]', '$concecc','$sanciones','$vigusu', 'N', '00', '$row[2]', '$seccion_presupuestal', 'CSF', '1')";
+															mysqli_query($linkbd, $sqlt); */
 														}
 													}
 													break;
 												case '04': { //*****industria
-														if (($totalica > 0) || ($_POST['valorecaudo'] == 0)) {
+														if (($totalica > 0) || ($_POST['valorecaudo'] >= 0)) {
 															if ($_POST['valorecaudo'] == 0) {
 																$totalica = 0;
 															}
@@ -2400,8 +2400,8 @@ date_default_timezone_set("America/Bogota");
 																		$valorcuentabanco = $valorcuentabanco + ($valordeb - 0);
 																		//}
 
-																		$sqlr = "INSERT INTO pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo, ingreso,fuente, seccion_presupuestal, medio_pago, vigencia_gasto) VALUES ('$row[1]','$concecc','$industria','$vigusu','N','04', '$row[2]', '$seccion_presupuestal', 'CSF', '1')";
-																		mysqli_query($linkbd, $sqlr);
+																		/* $sqlr = "INSERT INTO pptorecibocajappto (cuenta,idrecibo,valor,vigencia,tipo, ingreso,fuente, seccion_presupuestal, medio_pago, vigencia_gasto) VALUES ('$row[1]','$concecc','$industria','$vigusu','N','04', '$row[2]', '$seccion_presupuestal', 'CSF', '1')";
+																		mysqli_query($linkbd, $sqlr); */
 																	}
 																}
 															}
@@ -2409,7 +2409,7 @@ date_default_timezone_set("America/Bogota");
 													}
 													break;
 												case '05': { //************avisos
-														if (($totalavisos > 0) && ($_POST['valorecaudo'] != 0)) {
+														if (($totalavisos > 0) && ($_POST['valorecaudo'] > 0)) {
 															$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='05' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='05' AND tipo='C' AND fechainicial<='$fechaf')";
 															$res2 = mysqli_query($linkbd, $sqlr2);
 															while ($row2 = mysqli_fetch_row($res2)) {
@@ -2420,22 +2420,24 @@ date_default_timezone_set("America/Bogota");
 																	if ($row2[6] == 'S') {
 																		$valordeb = 0;
 																		$valorcred = $totalavisos;
-																		$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero,centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('5 $concecc','$row2[4]','$codtercero','$numcc','Avisos y Tableros $codanoliqu','','0', '$valorcred','1', '$codvigenci')";
+																		$valorcred_abs = abs($valorcred);
+																		$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero,centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('5 $concecc','$row2[4]','$codtercero','$numcc','Avisos y Tableros $codanoliqu','','0', '$valorcred_abs','1', '$codvigenci')";
 																		mysqli_query($linkbd, $sqlr);
 																		/*  if($_POST['cuentabanco']==$row2[4]){
 																			$valorcuentabanco = $valorcuentabanco + (0-$valorcred);
 																		} */
 																		//********** CAJA O BANCO
 																		$valordeb = $totalavisos;
+																		$valordeb_abs = abs($valordeb);
 																		$cuentacbr = $cuentacb;
-																		$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto, detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$cuentacb','$codtercero','$numcc','Avisos y Tableros $_POST[modorec]','', '$valordeb','0','1','$codvigenci')";
+																		$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto, detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$cuentacb','$codtercero','$numcc','Avisos y Tableros {$_POST['modorec']}','', '$valordeb_abs','0','1','$codvigenci')";
 																		mysqli_query($linkbd, $sqlr);
 																		//if($_POST['cuentabanco']==$cuentacbr){
 																		$valorcuentabanco = $valorcuentabanco + ($valordeb - 0);
 																		//}
 
-																		$sqlr = "INSERT INTO pptorecibocajappto (cuenta,idrecibo,valor,vigencia, tipo,ingreso,fuente, seccion_presupuestal, medio_pago, vigencia_gasto) VALUES ('$row[1]',$concecc,$avisos, '$vigusu','N','05', '$row[2]', '$seccion_presupuestal', 'CSF', '1')";
-																		mysqli_query($linkbd, $sqlr);
+																		/* $sqlr = "INSERT INTO pptorecibocajappto (cuenta,idrecibo,valor,vigencia, tipo,ingreso,fuente, seccion_presupuestal, medio_pago, vigencia_gasto) VALUES ('$row[1]',$concecc,$avisos, '$vigusu','N','05', '$row[2]', '$seccion_presupuestal', 'CSF', '1')";
+																		mysqli_query($linkbd, $sqlr); */
 																	}
 																}
 															}
@@ -2443,7 +2445,7 @@ date_default_timezone_set("America/Bogota");
 													}
 													break;
 												case '06': { //*********bomberil ********
-														if (($totalbombe > 0) && ($_POST['valorecaudo'] != 0)) {
+														if (($totalbombe > 0) && ($_POST['valorecaudo'] > 0)) {
 															$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='06' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='06' AND tipo='C' AND fechainicial<='$fechaf')";
 															$res2 = mysqli_query($linkbd, $sqlr2);
 															while ($row2 = mysqli_fetch_row($res2)) {
@@ -2452,24 +2454,25 @@ date_default_timezone_set("America/Bogota");
 																}
 																if ($row2[3] == 'N') {
 																	if ($row2[6] == 'S') {
-																		$valordeb = 0;
 																		$valorcred = $totalbombe;
-																		$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto, detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$row2[4]','$codtercero','$numcc','Bomberil $codanoliqu', '','$valordeb', '$valorcred','1', '$codvigenci')";
+																		$valorcred_abs = abs($valorcred);
+																		$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto, detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$row2[4]','$codtercero','$numcc','Bomberil $codanoliqu', '','0', '$valorcred_abs','1', '$codvigenci')";
 																		mysqli_query($linkbd, $sqlr);
 																		/* if($_POST['cuentabanco']==$row2[4]){
 																			$valorcuentabanco = $valorcuentabanco + (0-$valorcred);
 																		} */
 																		//********** CAJA O BANCO
 																		$valordeb = $totalbombe;
+																		$valordeb_abs = abs($valordeb);
 																		$cuentacbr = $cuentacb;
-																		$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto, detalle,cheque,valdebito,valcredito, estado,vigencia) VALUES ('5 $concecc','$cuentacb','$codtercero','$numcc','Bomberil $_POST[modorec]', '','$valordeb','0', '1','$codvigenci' )";
+																		$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto, detalle,cheque,valdebito,valcredito, estado,vigencia) VALUES ('5 $concecc','$cuentacb','$codtercero','$numcc','Bomberil {$_POST['modorec']}', '','$valordeb_abs','0', '1','$codvigenci' )";
 																		mysqli_query($linkbd, $sqlr);
 																		//if($_POST['cuentabanco']==$cuentacbr){
 																		$valorcuentabanco = $valorcuentabanco + ($valordeb - 0);
 																		//}
 
-																		$sqlr = "INSERT INTO pptorecibocajappto (cuenta,idrecibo,valor,vigencia, tipo,ingreso,fuente, seccion_presupuestal, medio_pago, vigencia_gasto) values('$row[1]','$concecc','$bomberil','$vigusu','N','06', '$row[2]', '$seccion_presupuestal', 'CSF', '1')";
-																		mysqli_query($linkbd, $sqlr);
+																		/* $sqlr = "INSERT INTO pptorecibocajappto (cuenta,idrecibo,valor,vigencia, tipo,ingreso,fuente, seccion_presupuestal, medio_pago, vigencia_gasto) values('$row[1]','$concecc','$bomberil','$vigusu','N','06', '$row[2]', '$seccion_presupuestal', 'CSF', '1')";
+																		mysqli_query($linkbd, $sqlr); */
 																	}
 																}
 															}
@@ -2477,7 +2480,7 @@ date_default_timezone_set("America/Bogota");
 													}
 													break;
 												case 'P12': { //Anticipo vigencia Actual
-														if (($totalantivigact > 0) && ($_POST['valorecaudo'] != 0)) {
+														if (($totalantivigact > 0) && ($_POST['valorecaudo'] > 0)) {
 															$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P12' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P12' AND tipo='C' AND fechainicial<='$fechaf')";
 															$res2 = mysqli_query($linkbd, $sqlr2);
 															while ($row2 = mysqli_fetch_row($res2)) {
@@ -2487,16 +2490,18 @@ date_default_timezone_set("America/Bogota");
 																if ($row2[3] == 'N') {
 																	if ($row2[6] == 'N') {
 																		$valorcred = $totalantivigact;
+																		$valorcred_abs = abs($valorcred);
 																		$cuentaica = $row2[4];
-																		$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$cuentaica','$codtercero','$numcc','Anticipo vigencia Actual $codanoliqu','',0, '$valorcred','1', '$codvigenci')";
+																		$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$cuentaica','$codtercero','$numcc','Anticipo vigencia Actual $codanoliqu','',0, '$valorcred_abs','1', '$codvigenci')";
 																		mysqli_query($linkbd, $sqlr);
 																		/* if($_POST['cuentabanco']==$cuentaica){
 																			$valorcuentabanco = $valorcuentabanco + (0-$valorcred);
 																		} */
 																		//********** CAJA O BANCO
 																		$valordeb = $totalantivigact;
+																		$valordeb_abs = abs($valordeb);
 																		$cuentacbr = $cuentacb;
-																		$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto, detalle,cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$cuentacb','$codtercero','$numcc','Anticipo vigencia Actual $_POST[modorec]','', '$valordeb','0','1','$codvigenci')";
+																		$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto, detalle,cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$cuentacb','$codtercero','$numcc','Anticipo vigencia Actual {$_POST['modorec']}','', '$valordeb_abs','0','1','$codvigenci')";
 																		mysqli_query($linkbd, $sqlr);
 																		//if($_POST['cuentabanco']==$cuentacbr){
 																		$valorcuentabanco = $valorcuentabanco + ($valordeb - 0);
@@ -2508,7 +2513,7 @@ date_default_timezone_set("America/Bogota");
 													}
 													break;
 												case 'P16': { //*****INTERESES INDUSTRIA
-														if (($indinteres > 0) && ($_POST['valorecaudo'] != 0)) {
+														if (($indinteres > 0) && ($_POST['valorecaudo'] > 0)) {
 															$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P16' AND tipo='C' AND debito='S' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P16' AND tipo='C' AND debito='S' AND fechainicial<='$fechaf')";
 															$res2 = mysqli_query($linkbd, $sqlr2);
 															while ($row2 = mysqli_fetch_row($res2)) {
@@ -2516,14 +2521,15 @@ date_default_timezone_set("America/Bogota");
 																	$numcc = $row2[5];
 																}
 																if ($row2[3] == 'N') {
-																	$valordeb = 0;
 																	$valorcred = $indinteres;
+																	$valorcred_abs = abs($valorcred);
 																	$cuentacbr = $cuentacb;
-																	$sqlr = "insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '$row2[4]','$codtercero', '$numcc','Intereses Industria y Comercio $codanoliqu','','$valordeb','$valorcred','1', '" . $_POST['vigencia'] . "')";
+																	$sqlr = "insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('5 $concecc', '$row2[4]','$codtercero', '$numcc','Intereses Industria y Comercio $codanoliqu','','0','$valorcred_abs','1', '{$_POST['vigencia']}')";
 																	mysqli_query($linkbd, $sqlr);
 																	$valorcred = 0;
 																	$valordeb = $indinteres;
-																	$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('5 $concecc','$cuentacbr','$codtercero', '$numcc','Intereses Industria y Comercio $codanoliqu','','$valordeb','$valorcred','1', '" . $_POST['vigencia'] . "')";
+																	$valordeb_abs = abs($valordeb);
+																	$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('5 $concecc','$cuentacbr','$codtercero', '$numcc','Intereses Industria y Comercio $codanoliqu','','$valordeb_abs','0','1', '{$_POST['vigencia']}')";
 																	mysqli_query($linkbd, $sqlr);
 																	//if($_POST['cuentabanco']==$cuentacbr){
 																	$valorcuentabanco = $valorcuentabanco + ($valordeb - 0);
@@ -2535,8 +2541,151 @@ date_default_timezone_set("America/Bogota");
 													break;
 											}
 										}
+
+                                        $sqlr = "SELECT * FROM tesoingresos_ica_presupuesto WHERE codigo='$codingreso' AND vigencia=(SELECT MAX(vigencia) FROM tesoingresos_ica_presupuesto WHERE codigo = '$codingreso') ORDER BY concepto ASC";
+                                        $res = mysqli_query($linkbd, $sqlr);
+                                        $count = mysqli_num_rows($res);
+                                        if($count > 0){
+                                            while ($row = mysqli_fetch_row($res)) {
+                                                //echo $row[0]." - ".$row[1]." - ".$row[5]."<br>";
+                                                switch ($row[2]) {
+                                                    case '00': {
+                                                            $saldo_san = round($sanciones * $row[5] / 100 , 0);
+                                                            if ($saldo_san > 0) {
+                                                                //$fuenteIngreso = consularFuenteIngresos($row[1], $vigencia);
+                                                                $sqlt = "INSERT INTO pptorecibocajappto (cuenta, idrecibo, valor, vigencia, ingreso, fuente, seccion_presupuestal, medio_pago, vigencia_gasto) VALUES ('$row[6]', '$concecc','$saldo_san','" . $_POST['vigencia'] . "', '00', '$row[10]', '$row[11]', 'CSF', '1')";
+                                                                mysqli_query($linkbd, $sqlt);
+                                                            }
+                                                        }
+                                                        break;
+                                                    case '04': {
+                                                        //echo $saldo_industria."<br>";
+                                                            $saldo_ind = round($totalica * $row[5] / 100 , 0);
+                                                            //echo $saldo_industria."<br>";
+                                                            if ($saldo_ind > 0) {
+                                                                //$fuenteIngreso = consularFuenteIngresos($row[1], $vigencia);
+                                                                $sqlt = "INSERT INTO pptorecibocajappto (cuenta, idrecibo, valor, vigencia, ingreso, fuente, seccion_presupuestal, medio_pago, vigencia_gasto) VALUES ('$row[6]', '$concecc','$saldo_ind','" . $_POST['vigencia'] . "', '04', '$row[10]', '$row[11]', 'CSF', '1')";
+                                                                mysqli_query($linkbd, $sqlt);
+                                                            }
+                                                        }
+                                                        break;
+                                                    case '05': {
+                                                            $saldo_avi = round($totalavisos * $row[5] / 100 , 0);
+                                                            if ($saldo_avi > 0) {
+                                                                //$fuenteIngreso = consularFuenteIngresos($row[1], $vigencia);
+                                                                $sqlt = "INSERT INTO pptorecibocajappto (cuenta, idrecibo, valor, vigencia, ingreso, fuente, seccion_presupuestal, medio_pago, vigencia_gasto) VALUES ('$row[6]', '$concecc','$saldo_avi','" . $_POST['vigencia'] . "', '05', '$row[10]', '$row[11]', 'CSF', '1')";
+                                                                mysqli_query($linkbd, $sqlt);
+                                                            }
+                                                        }
+                                                        break;
+                                                    case '06': {
+                                                            $saldo_bomb = round($bomberil * $row[5] / 100 , 0);
+                                                            if ($saldo_bomb > 0) {
+                                                                //$fuenteIngreso = consularFuenteIngresos($row[1], $vigencia);
+                                                                $sqlt = "INSERT INTO pptorecibocajappto (cuenta, idrecibo, valor, vigencia, ingreso, fuente, seccion_presupuestal, medio_pago, vigencia_gasto) VALUES ('$row[6]', '$concecc','$saldo_bomb','" . $_POST['vigencia'] . "', '06', '$row[10]', '$row[11]', 'CSF', '1')";
+                                                                mysqli_query($linkbd, $sqlt);
+                                                            }
+                                                        }
+                                                        break;
+                                                    case 'P04': {
+                                                            $saldo_interesesb = round($interesesbom * $row[5] / 100 , 0);
+                                                            if ($saldo_interesesb > 0) {
+                                                                //$fuenteIngreso = consularFuenteIngresos($row[1], $vigencia);
+                                                                $sqlt = "INSERT INTO pptorecibocajappto (cuenta, idrecibo, valor, vigencia, ingreso, fuente, seccion_presupuestal, medio_pago, vigencia_gasto) VALUES ('$row[6]', '$concecc','$saldo_interesesb','" . $_POST['vigencia'] . "', 'P04', '$row[10]', '$row[11]', 'CSF', '1')";
+                                                                mysqli_query($linkbd, $sqlt);
+                                                            }
+                                                        }
+                                                        break;
+                                                    case 'P16': {
+                                                            $saldo_interesesin = round($indinteres * $row[5] / 100 , 0);
+                                                            if ($saldo_interesesin > 0) {
+                                                                //$fuenteIngreso = consularFuenteIngresos($row[1], $vigencia);
+                                                                $sqlt = "INSERT INTO pptorecibocajappto (cuenta, idrecibo, valor, vigencia, ingreso, fuente, seccion_presupuestal, medio_pago, vigencia_gasto) VALUES ('$row[6]', '$concecc','$saldo_interesesin','" . $_POST['vigencia'] . "', 'P16', '$row[10]', '$row[11]', 'CSF', '1')";
+                                                                mysqli_query($linkbd, $sqlt);
+                                                            }
+                                                        }
+                                                        break;
+                                                    case 'P17': {
+                                                            $saldo_interesesav = round($interesesavi * $row[5] / 100 , 0);
+                                                            if ($saldo_interesesav > 0) {
+                                                                //$fuenteIngreso = consularFuenteIngresos($row[1], $vigencia);
+                                                                $sqlt = "INSERT INTO pptorecibocajappto (cuenta, idrecibo, valor, vigencia, ingreso, fuente, seccion_presupuestal, medio_pago, vigencia_gasto) VALUES ('$row[6]', '$concecc','$saldo_interesesav','" . $_POST['vigencia'] . "', 'P17', '$row[10]', '$row[11]', 'CSF', '1')";
+                                                                mysqli_query($linkbd, $sqlt);
+                                                            }
+                                                        }
+                                                        break;
+                                                }
+                                            }
+                                        }
+
+                                        if ($count == 0) {
+                                            $sqlr = "SELECT concepto, cuentapres FROM tesoingresos_ica_det WHERE codigo = '$codingreso' AND vigencia = (SELECT MAX(vigencia) FROM tesoingresos_ica_det WHERE codigo = '$codingreso') ORDER BY concepto";
+                                            $res = mysqli_query($linkbd, $sqlr);
+                                        
+                                            while ($row = mysqli_fetch_row($res)) {
+                                                switch ($row[0]) {
+                                                    case '00': {
+                                                            if ($sanciones > 0) {
+                                                                $fuenteIngreso = consularFuenteIngresos($row[1], $_POST['vigencia']);
+                                                                $sqlt = "INSERT INTO pptorecibocajappto (cuenta, idrecibo, valor, vigencia, ingreso, fuente, seccion_presupuestal, medio_pago, vigencia_gasto) VALUES ('$row[1]', '$concecc','$sanciones','" . $_POST['vigencia'] . "', '00', '$fuenteIngreso', '16', 'CSF', '1')";
+                                                                mysqli_query($linkbd, $sqlt);
+                                                            }
+                                                        }
+                                                        break;
+                                                    case '04': {
+                                                            if ($totalica > 0) {
+                                                                $fuenteIngreso = consularFuenteIngresos($row[1], $_POST['vigencia']);
+                                                                $sqlt = "INSERT INTO pptorecibocajappto (cuenta, idrecibo, valor, vigencia, ingreso, fuente, seccion_presupuestal, medio_pago, vigencia_gasto) VALUES ('$row[1]', '$concecc','$totalica','" . $_POST['vigencia'] . "', '04', '$fuenteIngreso', '16', 'CSF', '1')";
+                                                                mysqli_query($linkbd, $sqlt);
+                                                            }
+                                                        }
+                                                        break;
+                                                    case '05': {
+                                                            if ($totalavisos > 0) {
+                                                                $fuenteIngreso = consularFuenteIngresos($row[1], $_POST['vigencia']);
+                                                                $sqlt = "INSERT INTO pptorecibocajappto (cuenta, idrecibo, valor, vigencia, ingreso, fuente, seccion_presupuestal, medio_pago, vigencia_gasto) VALUES ('$row[1]', '$concecc','$totalavisos','" . $_POST['vigencia'] . "', '05', '$fuenteIngreso', '16', 'CSF', '1')";
+                                                                mysqli_query($linkbd, $sqlt);
+                                                            }
+                                                        }
+                                                        break;
+                                                    case '06': {
+                                                            if ($bomberil > 0) {
+                                                                $fuenteIngreso = consularFuenteIngresos($row[1], $_POST['vigencia']);
+                                                                $sqlt = "INSERT INTO pptorecibocajappto (cuenta, idrecibo, valor, vigencia, ingreso, fuente, seccion_presupuestal, medio_pago, vigencia_gasto) VALUES ('$row[1]', '$concecc','$bomberil','" . $_POST['vigencia'] . "', '06', '$fuenteIngreso', '16', 'CSF', '1')";
+                                                                mysqli_query($linkbd, $sqlt);
+                                                            }
+                                                        }
+                                                        break;
+                                                    case 'P04': {
+                                                            if ($interesesbom > 0) {
+                                                                $fuenteIngreso = consularFuenteIngresos($row[1], $_POST['vigencia']);
+                                                                $sqlt = "INSERT INTO pptorecibocajappto (cuenta, idrecibo, valor, vigencia, ingreso, fuente, seccion_presupuestal, medio_pago, vigencia_gasto) VALUES ('$row[1]', '$concecc','$interesesbom','" . $_POST['vigencia'] . "', 'P04', '$fuenteIngreso', '16', 'CSF', '1')";
+                                                                mysqli_query($linkbd, $sqlt);
+                                                            }
+                                                        }
+                                                        break;
+                                                    case 'P16': {
+                                                            if ($indinteres > 0) {
+                                                                $fuenteIngreso = consularFuenteIngresos($row[1], $_POST['vigencia']);
+                                                                $sqlt = "INSERT INTO pptorecibocajappto (cuenta, idrecibo, valor, vigencia, ingreso, fuente, seccion_presupuestal, medio_pago, vigencia_gasto) VALUES ('$row[1]', '$concecc','$indinteres','" . $_POST['vigencia'] . "', 'P16', '$fuenteIngreso', '16', 'CSF', '1')";
+                                                                mysqli_query($linkbd, $sqlt);
+                                                            }
+                                                        }
+                                                        break;
+                                                    case 'P17': {
+                                                            if ($interesesavi > 0) {
+                                                                $fuenteIngreso = consularFuenteIngresos($row[1], $_POST['vigencia']);
+                                                                $sqlt = "INSERT INTO pptorecibocajappto (cuenta, idrecibo, valor, vigencia, ingreso, fuente, seccion_presupuestal, medio_pago, vigencia_gasto) VALUES ('$row[1]', '$concecc','$interesesavi','" . $_POST['vigencia'] . "', 'P17', '$fuenteIngreso', '16', 'CSF', '1')";
+                                                                mysqli_query($linkbd, $sqlt);
+                                                            }
+                                                        }
+                                                        break;
+                                                }
+                                            }
+                                        }
 										//**************Ajuste de redondeo******************
 										$diferenciatotal = ($_POST['valorecaudo'] / $ncuotas) - $valorcuentabanco;
+										$diferencia_abs = abs($diferenciatotal);
 										if ($diferenciatotal != 0) {
 											$sqlr = "SELECT valor_inicial from dominios where nombre_dominio='CUENTA_MILES'";
 											$res = mysqli_query($linkbd, $sqlr);
@@ -2544,14 +2693,14 @@ date_default_timezone_set("America/Bogota");
 												$cuentaredondeos = $row[0];
 											}
 											if ($diferenciatotal > 0) {
-												$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque, valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','" . $_POST['cuentabanco'] . "','" . $_POST['tercero'] . "','$numcc','AJUSTE DE REDONDEO','0',$diferenciatotal,'0','1', '" . $_POST['vigencia'] . "')";
+												$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque, valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','" . $_POST['cuentabanco'] . "','" . $_POST['tercero'] . "','$numcc','AJUSTE DE REDONDEO','0',$diferencia_abs,'0','1', '" . $_POST['vigencia'] . "')";
 												mysqli_query($linkbd, $sqlr);
-												$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque, valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$cuentaredondeos','" . $_POST['tercero'] . "','$numcc','AJUSTE DE REDONDEO','0','0',$diferenciatotal,'1', '" . $_POST['vigencia'] . "')";
+												$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque, valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$cuentaredondeos','" . $_POST['tercero'] . "','$numcc','AJUSTE DE REDONDEO','0','0',$diferencia_abs,'1', '" . $_POST['vigencia'] . "')";
 												mysqli_query($linkbd, $sqlr);
 											} else {
-												$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque, valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','" . $_POST['cuentabanco'] . "','" . $_POST['tercero'] . "','$numcc','AJUSTE DE REDONDEO','0','0'," . abs($diferenciatotal) . ",'1', '" . $_POST['vigencia'] . "')";
+												$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque, valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','" . $_POST['cuentabanco'] . "','" . $_POST['tercero'] . "','$numcc','AJUSTE DE REDONDEO','0','0',$diferencia_abs,'1', '" . $_POST['vigencia'] . "')";
 												mysqli_query($linkbd, $sqlr);
-												$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque, valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$cuentaredondeos','" . $_POST['tercero'] . "','$numcc','AJUSTE DE REDONDEO','0'," . abs($diferenciatotal) . ",'0','1', '" . $_POST['vigencia'] . "')";
+												$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque, valdebito,valcredito,estado,vigencia) VALUES ('5 $concecc','$cuentaredondeos','" . $_POST['tercero'] . "','$numcc','AJUSTE DE REDONDEO','0',$diferencia_abs,'0','1', '" . $_POST['vigencia'] . "')";
 												mysqli_query($linkbd, $sqlr);
 											}
 										}

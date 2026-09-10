@@ -1208,7 +1208,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 								$_POST['dchip'] = array();
 								$_POST['darea'] = array();
 								$_POST['ddetallesectorial'] = array();
-								$_POST['meta'] = array();
+								$_POST['dmeta'] = array();
 								$_POST['dseccion_presupuestal'] = array();
 								$_POST['dnombreseccion_presupuestal'] = array();
 								$_POST['dvalores'] = array();
@@ -1319,6 +1319,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 									<td class='titulos2' style='text-align:center;'>Producto/Servicio</td>
 									<td class='titulos2' style='width:10%;text-align:center;'>Programatico MGA</td>
 									<td class='titulos2' style='text-align:center;'>BPIM</td>
+									<td class='titulos2' style='text-align:center;'>Meta</td>
 									<td class="titulos2" style='text-align:center;'>Valor</td>
 									<td class="titulos2">
 
@@ -1393,11 +1394,12 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 											<td>" . $_POST['dseccion_presupuestal'][$x] . " - " . $_POST['dnombreseccion_presupuestal'][$x] . "</td>
 											<td>" . $_POST['medio_pago'][$x] . "</td>
 											<td style='width:10%;'>" . $_POST['dcuentas'][$x] . "</td>
-											<td style='width:30%;'>" . $_POST['dncuentas'][$x] . "</td>
+											<td style='width:20%;'>" . $_POST['dncuentas'][$x] . "</td>
 											<td style='width:15%;'>" . $_POST['drecursos'][$x] . " - " . $_POST['dnrecursos'][$x] . "</td>
 											<td style='width:15%;'>" . $_POST['productoServicio'][$x] . " - " . $_POST['nombreProductoServicio'][$x] . "</td>
 											<td style='width:6%;'>" . $_POST['indicador_producto'][$x] . "</td>
 											<td style='width:8%;'>" . $_POST['bpim'][$x] . "</td>
+											<td style='width:8%; text-align:center;'>" . $_POST['dmeta'][$x] . "</td>
 											<td style='text-align:right;width:15%; background-color:#80C4E9; cursor:pointer' ";
 										if ($ch == '1') {
 											echo "onDblClick='llamarventanaegre(this,$x);'";

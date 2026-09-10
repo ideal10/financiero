@@ -21,10 +21,10 @@
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/contabilidad/recursos/catalogo-cuentas/crear"],
                     "atras" => ["mostrar"=>false,"url"=>URL."/contabilidad/recursos/catalogo-cuentas/buscar"],
                 ];
-                $data['titulo_pagina'] = "Catalogo De Cuentas";
+                $data['titulo_pagina'] = "Catalogo de cuentas NICSP";
                 $data['nombre_tipo_pagina'] = "Crear";
                 $data['tipo_pagina'] = 1;
-                $data['modulo'] = "cont";
+                $data['vue'] = true;
                 $data['js'] = "/Contabilidad/Recursos/catalogo_cuentas.js";
                 $this->view->getView($this,"Contabilidad/Recursos/CatalogoCuentas/catalogo-cuentas-crear",$data,true);
             }else{
@@ -43,10 +43,10 @@
                     "pdf" => ["mostrar"=>false,"funcion"=>"exportData('pdf')"],
                     "atras" => ["mostrar"=>true,"url"=>URL."/contabilidad/recursos/catalogo-cuentas/buscar"],
                 ];
-                $data['titulo_pagina'] = "Catalogo De Cuentas";
+                $data['titulo_pagina'] = "Catalogo de cuentas NICSP";
                 $data['nombre_tipo_pagina'] = "Ver";
                 $data['tipo_pagina'] = 2;
-                $data['modulo'] = "cont";
+                $data['vue'] = true;
                 $data['consecutivo'] = $params;
                 $data['js'] = "/Contabilidad/Recursos/catalogo_cuentas.js";
                 $this->view->getView($this,"Contabilidad/Recursos/CatalogoCuentas/catalogo-cuentas-ver",$data,true);
@@ -64,10 +64,10 @@
                     "excel" => ["mostrar"=>true,"funcion"=>"exportExcel()"],
                     "pdf" => ["mostrar"=>false,"funcion"=>"exportData('buscar')"],
                 ];
-                $data['titulo_pagina'] = "Catalogo De Cuentas";
+                $data['titulo_pagina'] = "Catalogo de cuentas NICSP";
                 $data['nombre_tipo_pagina'] = "Buscar";
                 $data['tipo_pagina'] = 3;
-                $data['modulo'] = "cont";
+                $data['vue'] = true;
                 $data['js'] = "/Contabilidad/Recursos/catalogo_cuentas.js";
                 $this->view->getView($this,"Contabilidad/Recursos/CatalogoCuentas/catalogo-cuentas-buscar",$data,true);
             }else{

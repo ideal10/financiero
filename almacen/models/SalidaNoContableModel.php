@@ -60,6 +60,7 @@
                 $row_inventario[$key]["valor_unitario_saldo"] = $valor_unitario;
                 $row_inventario[$key]["nombre_articulo"] = $this->getNombreArticulo($inventario["cod_articulo"]);
                 $row_inventario[$key]["unidad"] = $this->getUnidadArticulo($inventario["cod_articulo"]);
+                $row_inventario[$key]["modelo"] = $this->getModelo($inventario["cod_articulo"]);
             }
 
             $row_inventario = array_filter($row_inventario, function($inv) {
@@ -83,6 +84,12 @@
             return $unidad;
         }
 
+        public function getModelo($cod_articulo) {
+            $sql_modelo = "SELECT modelo FROM alm_registro_no_contable_det WHERE cod_articulo = $cod_articulo AND cantidad_entrada > 0 ORDER BY id DESC";
+            $modelo = $this->select($sql_modelo)["modelo"];
+            return $modelo;
+        }
+
         public function getConsecKardex($tipo_mov) {
             $sql = "SELECT IFNULL(MAX(consecutivo), 0) + 1 AS consecutivo FROM alm_registro_no_contable WHERE tipo_mov = $tipo_mov";
             return $this->select($sql)["consecutivo"];
@@ -101,13 +108,14 @@
         }
 
         public function insertSalidaNoContableDet($id, $items) {
-            $sql = "INSERT INTO alm_registro_no_contable_det (registro_id, cod_articulo, bodega, cantidad_salida, valor_unitario, valor_total) VALUES (?, ?, ?, ?, ?, ?)";
+            $sql = "INSERT INTO alm_registro_no_contable_det (registro_id, cod_articulo, modelo, bodega, cantidad_salida, valor_unitario, valor_total) VALUES (?, ?, ?, ?, ?, ?, ?)";
             $inserciones_exitosas = 0;
 
             foreach ($items as $key => $item) {
                 $data = [
                     $id,
                     $item["cod_articulo"],
+                    $item["modelo"],
                     $item["bodega"],
                     $item["cantidad_salida"],
                     $item["valor_unitario"],
@@ -180,7 +188,7 @@
             $row_cab = $this->select($sql_cab);
 
             $sql_det = "SELECT det.cod_articulo, det.cantidad_salida, det.valor_unitario, det.valor_total,
-            art.nombre AS nombre_articulo, art_det.unidad, bod.nombre AS nombre_bodega
+            art.nombre AS nombre_articulo, art_det.unidad, bod.nombre AS nombre_bodega, det.modelo
             FROM alm_registro_no_contable_det AS det
             INNER JOIN almarticulos AS art ON CONCAT(grupoinven, codigo) = det.cod_articulo
             INNER JOIN almarticulos_det AS art_det ON art_det.articulo = det.cod_articulo

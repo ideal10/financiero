@@ -74,7 +74,5 @@
     $router->setRoute("servicios-publicos/herramientas/reversa-factura/crear/", "ServiciosPublicos/Herramientas/ReversaFactura/crear");
     $router->setRoute("servicios-publicos/herramientas/reversa-factura/ver/", "ServiciosPublicos/Herramientas/ReversaFactura/ver");
 
-    /* REPORTES */
-
-    /* PQRS */
+    
 ?>

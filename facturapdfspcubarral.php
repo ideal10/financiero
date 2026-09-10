@@ -618,7 +618,7 @@
 		}
 		//cuadro 1
 		{
-			$pdf->Image('imagenes/eng.jpg',158,9,40,20);
+			$pdf->Image('imagenes/aa.jpg',158,9,40,20);
 			$pdf->SetY(10+$yy);
 			$pdf->SetFont('helvetica', 'B', 8);
 			$pdf->Cell(208,0,'MUNICIPIO DE CUBARRAL',0,1,'C',false,0,0,false,'T','C');
@@ -645,7 +645,12 @@
 			$pdf->Cell(25,0,'Fecha Impresión:','L',0,'L',false,0,0,false,'T','C');
 			$pdf->Cell(30,0,$fechaimpresion,'R',1,'L',false,0,0,false,'T','C');
 			$pdf->Cell(25,0,'Suspensión desde:','L',0,'L',false,0,0,false,'T','C');
-			$pdf->Cell(30,0,$fechasuspension,'R',1,'L',false,0,0,false,'T','C');
+			if ($FacturasVencidas == 0) {
+				$pdf->Cell(30,0,$fechasuspension,'R',1,'L',false,0,0,false,'T','C');
+			} else {
+				$pdf->Cell(30,0,"INMEDIATA",'R',1,'L',false,0,0,false,'T','C');
+			}
+			
 			$pdf->Cell(55,0,'','RBL',1,'C',false,0,0,false,'T','C');
 		}
 		//cuadro 3
@@ -1085,7 +1090,11 @@
 			$pdf->SetFont('helvetica', 'B', 12);
 			$pdf->Cell(66,0,'PAGUE HASTA','RL',1,'C',false,0,0,false,'T','C');
 			$pdf->SetX(140+$xx);
-			$pdf->Cell(66,0,$fecha_limite,'RBL',1,'C',false,0,0,false,'T','R');
+			if ($FacturasVencidas == 0) {
+				$pdf->Cell(66,0,$fecha_limite,'RBL',1,'C',false,0,0,false,'T','R');
+			} else {
+				$pdf->Cell(66,0,"INMEDIATO",'RBL',1,'C',false,0,0,false,'T','R');
+			}
 			$pdf->SetX(140+$xx);
 			$pdf->SetFont('helvetica', 'B', 12);
 			$pdf->Cell(66,0,'TOTAL A PAGAR','RL',1,'C',false,0,0,false,'T','C');
@@ -1104,10 +1113,10 @@
 			}
 			$pdf->Image($rutaFirma,157,180,50,28);
 			
-			$pdf->SetY(194 +$yy);
+			$pdf->SetY(210 +$yy);
 			$pdf->SetX(152+$xx);
 			$pdf->SetFont('helvetica', 'B', 8);
-			// $pdf->MultiCell(55,0,'Brayhann Camilo Velasquez Suarez Alcalde',0,'C',false,0,'','',true,0,false,true,19,'T',false);
+			$pdf->MultiCell(55,0,'¡Pago PSE NO HABILITADO!',0,'C',false,0,'','',true,0,false,true,19,'T',false);
 
 
 			$concepto_otros[0] = '';
@@ -1133,5 +1142,15 @@
 			$saldosOtrosPagos = 0;
 		}
 	}
-	$pdf->Output('Listadofacturas.pdf', 'I');
+	
+	if ($_POST['grupo'] == 1) {
+		// Definimos un nombre único para el lote de facturas
+		$nombreArchivo = "Lote_Facturas_Corte_" . $_POST['idCorte'] . "_" . time() . ".pdf";
+		
+		// Enviamos el PDF directamente al navegador para descarga
+		$pdf->Output($nombreArchivo, 'D');
+		exit;
+	} else {
+		$pdf->Output('Listadofacturas.pdf', 'I');
+	}
 ?>

@@ -276,45 +276,54 @@
             if(checkPermiso("w","tesoreria/pagos/nomina/menu")){
                 $data = json_decode(file_get_contents("php://input"),true);
                 if(!empty($data)){
+
                     $arrBanco = $data['banco'];
                     $arrNomina = $data['nomina'];
-                    if(empty($data['forma_pago']) || empty($data['medio_pago']) || $arrBanco['cuenta_banco'] == "" || $arrNomina['id'] == "" ||  $arrNomina['descripcion'] == ""){
-                        $arrResponse = array("status"=>false,"msg"=>"Todos los campos con (*) son obligatorios");
-                    }else if(empty($arrNomina['detalle']['liquidacion'])){
-                        $arrResponse = array("status"=>false,"msg"=>"Debe pagar al menos un tercero");
-                    }else if($data['tipo_egreso'] == 2 && empty($data['tercero'])){
-                        $arrResponse = array("status"=>false,"msg"=>"Debe seleccionar el tercero");
-                    }else{
-                        $arrNomina['tercero'] = strClean($data['tercero']);
-                        $strFecha = strClean($data['fecha']);
-                        $strFormaPago = strtolower(strClean($data['forma_pago']));
-                        $strMedioPago = strtolower(strClean($data['medio_pago']));
-                        $strTransferencia = strtoupper(strClean($data['numero_transferencia']));
-                        $intVigencia = $arrNomina['vigencia'];
-                        $intTipoEgreso = intval($data['tipo_egreso']);
-                        $intValorTotal = intval($data['total']);
-                        try {
-                            $this->model->beginTransaction();
-                            if($intTipoEgreso != 2 ){
-                                $request = $this->model->insertEgreso($arrNomina,$arrBanco,$strFecha,$strFormaPago,$strMedioPago,$strTransferencia,$intVigencia,$intTipoEgreso);
-                            }else{
-                                $request = $this->model->insertEgresoPlanilla($arrNomina,$arrBanco,$strFecha,$strFormaPago,$strMedioPago,$strTransferencia,$intVigencia,$intValorTotal);
+                    $fechaAprobar = $arrNomina["fecha_n"];
+                    $fecha = $data["fecha"];
+
+                    if(HelperVarios::compararFechas($fecha,$fechaAprobar,">=")){
+                        if(empty($data['forma_pago']) || empty($data['medio_pago']) || $arrBanco['cuenta_banco'] == "" || $arrNomina['id'] == "" ||  $arrNomina['descripcion'] == ""){
+                            $arrResponse = array("status"=>false,"msg"=>"Todos los campos con (*) son obligatorios");
+                        }else if(empty($arrNomina['detalle']['liquidacion'])){
+                            $arrResponse = array("status"=>false,"msg"=>"Debe pagar al menos un tercero");
+                        }else if($data['tipo_egreso'] == 2 && empty($data['tercero'])){
+                            $arrResponse = array("status"=>false,"msg"=>"Debe seleccionar el tercero");
+                        }else{
+                            $arrNomina['tercero'] = strClean($data['tercero']);
+                            $strFecha = strClean($data['fecha']);
+                            $strFormaPago = strtolower(strClean($data['forma_pago']));
+                            $strMedioPago = strtolower(strClean($data['medio_pago']));
+                            $strTransferencia = strtoupper(strClean($data['numero_transferencia']));
+                            $intVigencia = $arrNomina['vigencia'];
+                            $intTipoEgreso = intval($data['tipo_egreso']);
+                            $intValorTotal = intval($data['total']);
+                            try {
+                                $this->model->beginTransaction();
+                                if($intTipoEgreso != 2 ){
+                                    $request = $this->model->insertEgreso($arrNomina,$arrBanco,$strFecha,$strFormaPago,$strMedioPago,$strTransferencia,$intVigencia,$intTipoEgreso);
+                                }else{
+                                    $request = $this->model->insertEgresoPlanilla($arrNomina,$arrBanco,$strFecha,$strFormaPago,$strMedioPago,$strTransferencia,$intVigencia,$intValorTotal);
+                                }
+                                if($request > 0){
+                                    $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
+                                }else{
+                                    $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, intente de nuevo.");
+                                }
+                                $this->model->commit();
+                            } catch (Exception $e) {
+                                $this->model->rollback();
+                                $arrResponse = array(
+                                    "status"=>false,
+                                    "msg"=>"No se ha podido guardar. Asegurese de que la programación contable CCPET esté configurada correctamente.",
+                                    "error"=>$e->getTrace()
+                                );
                             }
-                            if($request > 0){
-                                $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
-                            }else{
-                                $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, intente de nuevo.");
-                            }
-                            $this->model->commit();
-                        } catch (Exception $e) {
-                            $this->model->rollback();
-                            $arrResponse = array(
-                                "status"=>false,
-                                "msg"=>"No se ha podido guardar. Asegurese de que la programación contable CCPET esté configurada correctamente.",
-                                "error"=>$e->getTrace()
-                            );
                         }
+                    }else{
+                        $arrResponse = array("status"=>false,"msg"=>"La fecha no puede ser menor a la fecha de la nòmina aprobada.");
                     }
+                    
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }
             }
@@ -460,6 +469,7 @@
                                     "id"=>$desc['contrato_id'],
                                     "mes"=>$strFecha,
                                     "centro_costo"=>$det['centro_costo'],
+                                    "modo_pago"=>$desc["modo_pago"],
                                     "nomina"=>$intId
                                 ));
                             }
@@ -781,7 +791,6 @@
                     $totalNeto += $det['valor_neto'];
                     $totalValor+=$det['valor_neto'];
                     $det['selected'] = 1;
-
                     $det['nombre_entidad'] = $det['documento_entidad'] != "" ? getNombreTercero($det['documento_entidad']) : "";
                     array_push($arrLiquidacion,$det);
                 }

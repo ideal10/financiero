@@ -44,7 +44,7 @@
 			$this->SetFont('helvetica','B',9);
 			$this->SetY(23);
 			$this->SetX(36);
-            $this->Cell(164,12,"ACTA DE RECIBO",'T',0,'C');
+            $this->Cell(164,12,"INGRESO DE ALMACEN",'T',0,'C');
 
             $this->SetFont('helvetica','B',9);
 			$this->SetY(10);
@@ -228,7 +228,7 @@
 	$fechaRp = $_POST["fechaRP"];
 	$vigenciaRp = date("Y", strtotime($fechaRp));
 	$valor = $_POST["valor"];
-	$titulo01 = "Los abajos firmantes, actuando en calidad de funcionarios de la entidad $rs, mediante el presente documento, certificamos lo siguiente:";
+	$titulo01 = "Los abajo firmantes, mediante el presente documento, certificamos lo siguiente:";
 	$titulo01 = strtoupper($titulo01);
 	
 	$sql_entrada_cab = "SELECT certifica_alm FROM alm_entrada_servicio_cab WHERE consecutivo = $consecutivo";
@@ -236,7 +236,7 @@
 
 	$certifica = $row_entrada_cab["certifica_alm"];
 
-	$sql_rp = "SELECT supervisor, tercero FROM ccpetrp WHERE vigencia = '$vigenciaRp' AND consvigencia = $rp";
+	$sql_rp = "SELECT supervisor, tercero, detalle FROM ccpetrp WHERE vigencia = '$vigenciaRp' AND consvigencia = $rp";
 	$row_rp = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_rp));
 	
 	$documentoSupervisor = $row_rp["supervisor"];
@@ -247,8 +247,12 @@
 	$arrContratista = buscaNombreTercero($row_rp["tercero"]);
 	$nombreContratista = $arrContratista[0] != "" ? $arrContratista[0] : "NOMBRE CONTRATISTA";
 
-	$titulo02 = "$nombreSupervisor, actuando en calidad de supervisor, certifica; que en ejecucion del contrato $descripcion, el contratista $nombreContratista identificado con Nit $documentoContratista cumplio a cabalidad con la entrega de los elementos que se relacionan.";
+	$detalle = strClean(replaceChar($row_rp["detalle"]));
+	
+	$titulo02 = "El suscrito supervisor del contrato con numero de RP $rp del $vigenciaRp y el tecnico operativo de almacen, proceden a realizar la presente acta de entrada por servicio de almacen, correspondiente a los elementos entregados por el contratista <b>$nombreContratista</b> identificado con el NIT <b>$row_rp[tercero]</b>, en cumplimiento del objeto contractual:  <b>$detalle</b>, de conformidad con las obligaciones contractuales establecidas.";
+
 	$titulo02 = strtoupper($titulo02);
+	
 
 	$sql_almacenista = "SELECT documento, funcionario, nomcargo FROM firmaspdf_det WHERE idfirmas = 6 AND estado = 'S'";
 	$row_almacenista = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_almacenista));
@@ -290,7 +294,7 @@
 	
     $pdf->SetFont('helvetica','B',9);
     $pdf->SetFillColor(255,255,255);
-    $pdf->MultiCell(190,10,"CERTIFICADO DE ENTRADA POR SERVICIO","",'C',true,0,'','',true,0,false,true,0,'M',true);
+    $pdf->MultiCell(190,10,"ENTRADA POR SERVICIO","",'C',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->ln();
 	$pdf->ln(5);
     
@@ -302,17 +306,10 @@
 
 	$pdf->SetFont('helvetica','',9);
     $pdf->SetFillColor(255,255,255);
-    $pdf->MultiCell(190,30,$titulo02,"",'L',true,0,'','',true,0,false,true,0,'M',true);
+    $pdf->writeHTMLCell(190,30,'','',$titulo02,'',0,true,true,'L',true);
 
 	$pdf->ln();
 
-	if ($certifica == 1) {
-		$pdf->SetFont('helvetica','',9);
-		$pdf->SetFillColor(255,255,255);
-		$pdf->MultiCell(190,20,$titulo03,"",'L',true,0,'','',true,0,false,true,0,'M',true);
-
-		$pdf->ln();
-	}
 	
 	$pdf->SetFillColor(153,221,255);
 	$pdf->SetFont('helvetica','B',9);

@@ -11,6 +11,7 @@
             if(!empty($_SESSION)){
                 $con = new Mysql();
                 $arr_cab = json_decode($_POST["data_cab"], true);
+                define("ESTADO", $arr_cab['estado']);
                 $arr_det = json_decode($_POST["data_det"], true);
 
                 $pdf = new MYPDF('P','mm','Letter', true, 'iso-8859-1', false);
@@ -60,11 +61,12 @@
                     $pdf->MultiCell(190,6,"DISCRIMINACIÓN DE ARTICULOS","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
                     $pdf->ln();
                     $pdf->MultiCell(20,10,"Cod articulo","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->MultiCell(70,10,"Nombre articulo","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->MultiCell(25,10,"Bodega","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->MultiCell(25,10,"Valor unitario","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->MultiCell(20,10,"Cantidad","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->MultiCell(30,10,"Valor total","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(60,10,"Nombre articulo","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(30,10,"Referencia","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(19,10,"Bodega","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(20,10,"Valor unitario","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(16,10,"Cantidad","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(25,10,"Valor total","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
 
                     $pdf->ln();
                     $pdf->SetFillColor(255,255,255);
@@ -82,19 +84,20 @@
                         
                         $height = $pdf->getNumLines($det["nombre_articulo"]) * 6;
                         $pdf->MultiCell(20,$height,"$det[cod_articulo]","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-                        $pdf->MultiCell(70,$height,"$det[nombre_articulo]","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-                        $pdf->MultiCell(25,$height,"$det[nombre_bodega]","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
-                        $pdf->MultiCell(25,$height,"$".number_format($det["valor_unitario"], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
-                        $pdf->MultiCell(20,$height,"$det[cantidad_salida]","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-                        $pdf->MultiCell(30,$height,"$".number_format($det["valor_total"], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(60,$height,"$det[nombre_articulo]","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(30,$height,"$det[modelo]","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(19,$height,"$det[nombre_bodega]","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(20,$height,"$".number_format($det["valor_unitario"], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(16,$height,"$det[cantidad_salida]","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                        $pdf->MultiCell(25,$height,"$".number_format($det["valor_total"], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
                         $pdf->ln();
 
                         $suma_articulos += $det["valor_total"];
                     }
 
                     $pdf->SetFont('helvetica','B',8);
-                    $pdf->MultiCell(160,5,"TOTAL ENTRADA:","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-                    $pdf->MultiCell(30,5,"$".number_format($suma_articulos, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(165,5,"TOTAL ENTRADA:","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+                    $pdf->MultiCell(25,5,"$".number_format($suma_articulos, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
                 }
 
                 $pdf->Output("salida_no_contable_$consecutivo.pdf", 'I');
@@ -198,16 +201,16 @@
                 $this->setX(30);
                 $this->SetFont('helvetica','B',6);
                 $this->SetFillColor(255,255,255);
-                $this->MultiCell(70,4," NOMBRE: $nombre_almacenista","LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
+                $this->MultiCell(70,6," NOMBRE: $nombre_almacenista","LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
                 $this->setX(110);
-                $this->cell(70,4," NOMBRE: $nombreTercero",'LRTB',0,'L',1);
+                $this->MultiCell(70,6," NOMBRE: $nombreTercero","LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
                 $this->ln();
                 $this->setX(30);
                 $this->SetFont('helvetica','B',6);
                 $this->SetFillColor(255,255,255);
-                $this->MultiCell(70,4," DOCUMENTO: $documento_almacenista","LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
+                $this->MultiCell(70,6," DOCUMENTO: $documento_almacenista","LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
                 $this->setX(110);
-                $this->MultiCell(70,4," DOCUMENTO: $documentoTercero","LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
+                $this->MultiCell(70,6," DOCUMENTO: $documentoTercero","LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
                 $this->ln();
                 $this->setX(30);
                 $this->SetFont('helvetica','',6);

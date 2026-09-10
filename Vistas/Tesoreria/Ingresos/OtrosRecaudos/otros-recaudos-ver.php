@@ -27,7 +27,7 @@
     <div class="form-control w-15"> 
         <label class="form-label m-0" for="">Estado</label>
         <span :class="cabecera.estado == 'P' ? 'badge-success' : (cabecera.estado == 'S' ? 'badge-warning' : 'badge-danger')" class="badge">
-            {{ cabecera.estado == 'S' ? 'Pendiente de pago' : (cabecera.estado == 'P' ? 'Pago realizado' : 'Pago anulado') }}
+            {{ cabecera.estado == 'S' ? 'Pendiente de pago' : (cabecera.estado == 'P') ? 'Pago realizado' : (cabecera.estado = 'R') ? 'Reversado' : 'Pago anulado' }}
         </span>
     </div>
 </div>
@@ -36,6 +36,18 @@
     <div class="form-control">
         <label class="form-label m-0" for="">Concepto</label>
         <input type="text" v-model="cabecera.concepto" readonly>
+    </div>
+</div>
+
+<div class="d-flex" v-if="cabecera.estado == 'R'">
+    <div class="form-control w-25">
+        <label class="form-label m-0" for="">Fecha reversado</label>
+        <input type="date" class="text-center" v-model="fechaReversion" readonly>
+    </div>
+
+    <div class="form-control">
+        <label class="form-label m-0" for="">Concepto reversion</label>
+        <input type="text" v-model="conceptoReversion" readonly>
     </div>
 </div>
 

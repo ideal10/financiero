@@ -2,11 +2,14 @@
 <div>
     <div class="d-flex">
         <div class="form-control">
-            <label class="form-label m-0" for="">Tipo comprobante <span class="text-danger fw-bolder">*</span></label>
-            <select v-model="selectTipoComprobante" @change="getConsecutivo()">
-                <option value="">Seleccione</option>
-                <option v-for="item in arrTipoComprobantes" :value="item.codigo">{{ item.nombre }}</option>
-            </select>
+            <multiselect tag="tipo"  title="Tipo comprobante" all="false" search="true" format="-" :values="['codigo']"  :showup="['nombre']" @change="getConsecutivo()" 
+                :options="arrTipoComprobantes"  v-model="selectTipoComprobante">
+                <template v-slot="{options}">
+                    <multiselect-option v-for="(data,index) in options"  :key="index"  :checked="data.is_checked" :tag="'tipo'+index" :data="data">
+                        {{data.nombre}}
+                    </multiselect-option>
+                </template>
+            </multiselect>
         </div>
 
         <div class="form-control w-25">
@@ -32,6 +35,8 @@
             <textarea v-model="txtConcepto" style="resize: none;" placeholder="Descripción del comprobante contable"></textarea>
         </div>
     </div>
+
+    <h2 class="titulos m-0">Cargue con plantilla</h2>
 
     <div class="d-flex w-50">
         <div class="form-control justify-between w-50">
@@ -77,7 +82,7 @@
             <label class="form-label m-0" for="">Centro costo <span class="text-danger fw-bolder">*</span></label>
             <select v-model="selectCentroCosto">
                 <option value="">Seleccione</option>
-                <option v-for="item in arrCentroCostos" :value="item">{{ item.nombre }}</option>
+                <option v-for="item in arrCentroCostos" :value="item.id_cc">{{ item.nombre }}</option>
             </select>
         </div>
     </div>
@@ -104,16 +109,13 @@
             </div>
         </div>        
 
-       
-        <!-- <boton btn="nuevo"></boton> -->
-
         <div class="form-control justify-between w-15">
             <label class="form-label" for=""></label>
             <button type="button" class="btn btn-primary btn-sm m-0" @click="addItem()">Agregar</button>
         </div>
     </div>
 
-    <div class="table-responsive" style="height:35vh">
+    <div class="overflow-y">
         <table class="table table-hover fw-normal">
             <thead>
                 <tr class="text-center">
@@ -128,10 +130,37 @@
             </thead>
             <tbody>
                 <tr v-for="(item,index) in arrItems" :key="index">
-                    <td>{{ item.cuenta }}</td>
-                    <td>{{ item.tercero }}</td>
-                    <td class="text-center">{{ item.nombre_centro_costo }}</td>
-                    <td>{{ item.detalle }}</td>
+                    <td>
+                        <div class="d-flex">
+                            <div class="form-control">
+                                <input type="text" class="colordobleclik" :value="item.cuenta" @dblclick="despliegaModal('Cuentas', index)" readonly>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="d-flex">
+                            <div class="form-control">
+                                <input type="text" class="colordobleclik" :value="item.tercero" @dblclick="despliegaModal('Terceros', index)" readonly>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="text-center">
+                        <div class="d-flex">
+                            <div class="form-control">
+                                <select v-model="item.centro_costo">
+                                    <option value="">Seleccione</option>
+                                    <option v-for="item in arrCentroCostos" :value="item.id_cc">{{ item.nombre }}</option>
+                                </select>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="d-flex">
+                            <div class="form-control">
+                                <input type="text" v-model="item.detalle">
+                            </div>
+                        </div>
+                    </td>
                     <td style="width: 130px;">
                         <div class="d-flex">
                             <div class="form-control">
@@ -173,14 +202,14 @@
     <div class="modal-dialog modal-xl">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">Cuentas contables auxiliares</h5>
+                <h5 class="modal-title">Catalogo de cuentas contables</h5>
                 <button type="button" @click="isModalCuentas=false;" class="btn btn-close"><div></div><div></div></button>
             </div>
             <div class="modal-body">
                 <div class="d-flex">
                     <div class="form-control justify-between">
                         <div></div>
-                        <input type="search" placeholder="Buscar número o nombre de cuenta" v-model="txtSearchCuenta" @keyup.enter="getCuentasContables()">
+                        <input type="search" placeholder="Buscar número o nombre de cuenta" v-model="txtSearchCuenta" @input="onSearchCuenta">
                     </div>
                     <div class="form-control w-15">
                         <label class="form-label" for="">Por página:</label>
@@ -207,13 +236,15 @@
                                 <th>Número de cuenta</th>
                                 <th>Nombre de cuenta</th>
                                 <th>Naturaleza</th>
+                                <th>Tipo</th>
                             </tr>
                         </thead>
                         <tbody>
                             <tr v-for="(item,index) in arrCuentas" :key="index" @dblclick="selectItem('Cuenta', item)">
-                                <td class="text-center">{{ item.cuenta }}</td>
-                                <td class="w-75">{{ item.nombre }}</td>
+                                <td>{{ item.cuenta }}</td>
+                                <td>{{ item.nombre }}</td>
                                 <td class="text-center">{{ item.naturaleza }}</td>
+                                <td class="text-center">{{ item.tipo }}</td>
                             </tr>
                         </tbody>
                     </table>
@@ -245,7 +276,7 @@
                 <div class="d-flex">
                     <div class="form-control justify-between">
                         <div></div>
-                        <input type="search" placeholder="Buscar por documento o nombre" v-model="txtSearchTercero" @keyup.enter="getTerceros()">
+                        <input type="search" placeholder="Buscar por documento o nombre" v-model="txtSearchTercero" @input="onSearchTercero">
                     </div>
                     <div class="form-control w-15">
                         <label class="form-label" for="">Por página:</label>

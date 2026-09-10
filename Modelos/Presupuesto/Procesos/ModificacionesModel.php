@@ -44,88 +44,98 @@
                 $this->update($sql,["F",$acto]);
             }
 
-            if($modificacion == 1){
-                $this->delete("DELETE FROM $tablaAdicion WHERE id_acuerdo = $acto");
-                foreach ($detalle as $det) {
-                    $tipoGasto = $det['tipo_cuenta'] == "G" ? $arrCuentas[$det['tipo_cuenta']][$det['tipo_gasto']] : $arrCuentas[$det['tipo_cuenta']]; 
-                    $tipoGasto = $tipoGasto != "" ? $tipoGasto : $det['tipo_gasto'];
-                    $valor = $det['tipo_cuenta'] == "G" ? $det['gasto']['valor'] : $det['ingreso']['valor'];
-                    $sql = "INSERT INTO $tablaAdicion(id_acuerdo,fecha,vigencia,tipo_cuenta,tipo_gasto,seccion_presupuestal,medio_pago,codigo_vigenciag,
-                    bpim,programatico,cuenta,fuente,valor,estado,origen,clasificador,area,meta) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
-                    $this->insert($sql,[
-                        $acto,
-                        $fecha,
-                        $vigencia,
-                        $det['tipo_cuenta'],
-                        $tipoGasto,
-                        $det['dependencia'],
-                        $det['medio_pago'],
-                        $det['vigencia'],
-                        $det['bpin'],
-                        $det['indicador'],
-                        $det['cuenta']['codigo'],
-                        $det['fuente']['codigo'],
-                        $valor,
-                        "S",
-                        "IN",
-                        "",
-                        "",
-                        $det['meta']
-                    ]);
-                }
-            }else if($modificacion == 2){
-                $this->delete("DELETE FROM $tablaReduccion WHERE id_acuerdo = $acto");
-                foreach ($detalle as $det) {
-                    $tipoGasto = $det['tipo_cuenta'] == "G" ? $arrCuentas[$det['tipo_cuenta']][$det['tipo_gasto']] : $arrCuentas[$det['tipo_cuenta']]; 
-                    $tipoGasto = $tipoGasto != "" ? $tipoGasto : $det['tipo_gasto'];
-                    $valor = $det['tipo_cuenta'] == "G" ? $det['gasto']['valor'] : $det['ingreso']['valor'];
-                    $sql = "INSERT INTO $tablaReduccion(id_acuerdo,fecha,vigencia,tipo_cuenta,tipo_gasto,seccion_presupuestal,medio_pago,codigo_vigenciag,
-                    bpim,programatico,cuenta,fuente,valor,estado,area,producto_servicio,meta) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
-                    $this->insert($sql,[
-                        $acto,
-                        $fecha,
-                        $vigencia,
-                        $det['tipo_cuenta'],
-                        $tipoGasto,
-                        $det['dependencia'],
-                        $det['medio_pago'],
-                        $det['vigencia'],
-                        $det['bpin'],
-                        $det['indicador'],
-                        $det['cuenta']['codigo'],
-                        $det['fuente']['codigo'],
-                        $valor,
-                        "S",
-                        "",
-                        "",
-                        $det['meta']
-                    ]);
-                }
-            }else if($modificacion == 3){
-                $this->delete("DELETE FROM $tablaTraslado WHERE id_acuerdo = $acto");
-                foreach ($detalle as $det) {
-                    $valor = $det['tipo_cuenta'] == "R" ? $det['gasto']['valor'] : $det['ingreso']['valor'];
-                    $sql = "INSERT INTO $tablaTraslado(id_acuerdo,fecha,vigencia,tipo,tipo_gasto,seccion_presupuestal,medio_pago,codigo_vigenciag,
-                    bpim,programatico,cuenta,fuente,valor,estado,area,producto_servicio,meta) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
-                    $this->insert($sql,[
-                        $acto,
-                        $fecha,
-                        $vigencia,
-                        $det['tipo_cuenta'],
-                        $det['tipo_gasto'],
-                        $det['dependencia'],
-                        $det['medio_pago'],
-                        $det['vigencia'],
-                        $det['bpin'],
-                        $det['indicador'],
-                        $det['cuenta']['codigo'],
-                        $det['fuente']['codigo'],
-                        $valor,
-                        "S",
-                        "",
-                        "",
-                        $det['meta']
-                    ]);
+            $bases = getBases();
+            foreach ($bases as $base) {
+                $con = connectBase($base['base'], $base['usuario']);
+                if($modificacion == 1){
+                    $con->delete("DELETE FROM $tablaAdicion WHERE id_acuerdo = $acto");
+                    foreach ($detalle as $det) {
+                        if($det['seccion'] == $base['codigo']){
+                            $tipoGasto = $det['tipo_cuenta'] == "G" ? $arrCuentas[$det['tipo_cuenta']][$det['tipo_gasto']] : $arrCuentas[$det['tipo_cuenta']]; 
+                            $tipoGasto = $tipoGasto != "" ? $tipoGasto : $det['tipo_gasto'];
+                            $valor = $det['tipo_cuenta'] == "G" ? $det['gasto']['valor'] : $det['ingreso']['valor'];
+                            $sql = "INSERT INTO $tablaAdicion(id_acuerdo,fecha,vigencia,tipo_cuenta,tipo_gasto,seccion_presupuestal,medio_pago,codigo_vigenciag,
+                            bpim,programatico,cuenta,fuente,valor,estado,origen,clasificador,area,meta) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+                            $con->insert($sql,[
+                                $acto,
+                                $fecha,
+                                $vigencia,
+                                $det['tipo_cuenta'],
+                                $tipoGasto,
+                                $det['dependencia'],
+                                $det['medio_pago'],
+                                $det['vigencia'],
+                                $det['bpin'],
+                                $det['indicador'],
+                                $det['cuenta']['codigo'],
+                                $det['fuente']['codigo'],
+                                $valor,
+                                "S",
+                                "IN",
+                                "",
+                                "",
+                                $det['meta']
+                            ]);
+                        }
+                    }
+                }else if($modificacion == 2){
+                    $con->delete("DELETE FROM $tablaReduccion WHERE id_acuerdo = $acto");
+                    foreach ($detalle as $det) {
+                        if($det['seccion'] == $base['codigo']){
+                            $tipoGasto = $det['tipo_cuenta'] == "G" ? $arrCuentas[$det['tipo_cuenta']][$det['tipo_gasto']] : $arrCuentas[$det['tipo_cuenta']]; 
+                            $tipoGasto = $tipoGasto != "" ? $tipoGasto : $det['tipo_gasto'];
+                            $valor = $det['tipo_cuenta'] == "G" ? $det['gasto']['valor'] : $det['ingreso']['valor'];
+                            $sql = "INSERT INTO $tablaReduccion(id_acuerdo,fecha,vigencia,tipo_cuenta,tipo_gasto,seccion_presupuestal,medio_pago,codigo_vigenciag,
+                            bpim,programatico,cuenta,fuente,valor,estado,area,producto_servicio,meta) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+                            $con->insert($sql,[
+                                $acto,
+                                $fecha,
+                                $vigencia,
+                                $det['tipo_cuenta'],
+                                $tipoGasto,
+                                $det['dependencia'],
+                                $det['medio_pago'],
+                                $det['vigencia'],
+                                $det['bpin'],
+                                $det['indicador'],
+                                $det['cuenta']['codigo'],
+                                $det['fuente']['codigo'],
+                                $valor,
+                                "S",
+                                "",
+                                "",
+                                $det['meta']
+                            ]);
+                        }
+                    }
+                }else if($modificacion == 3){
+                    $con->delete("DELETE FROM $tablaTraslado WHERE id_acuerdo = $acto");
+                    foreach ($detalle as $det) {
+                        if($det['seccion'] == $base['codigo']){
+                            $valor = $det['tipo_cuenta'] == "R" ? $det['gasto']['valor'] : $det['ingreso']['valor'];
+                            $sql = "INSERT INTO $tablaTraslado(id_acuerdo,fecha,vigencia,tipo,tipo_gasto,seccion_presupuestal,medio_pago,codigo_vigenciag,
+                            bpim,programatico,cuenta,fuente,valor,estado,area,producto_servicio,meta) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+                            $con->insert($sql,[
+                                $acto,
+                                $fecha,
+                                $vigencia,
+                                $det['tipo_cuenta'],
+                                $det['tipo_gasto'],
+                                $det['dependencia'],
+                                $det['medio_pago'],
+                                $det['vigencia'],
+                                $det['bpin'],
+                                $det['indicador'],
+                                $det['cuenta']['codigo'],
+                                $det['fuente']['codigo'],
+                                $valor,
+                                "S",
+                                "",
+                                "",
+                                $det['meta']
+                            ]);
+                        }
+                    }
                 }
             }
         }
@@ -160,6 +170,7 @@
         }
 
         public function selectActoDetalle($tipo,$acto,$tipoModificacion){
+
             $plan = $tipoModificacion == 1 ? "plan_acuerdo_id," : "";
             $tabla = $this->tablas[$tipoModificacion];
             $tablaAdicion = $this->tablasDetalle[$tipoModificacion]['adicion'];
@@ -228,89 +239,118 @@
                 GROUP BY cuenta,fuente,seccion_presupuestal,codigo_vigenciag,medio_pago,bpim,programatico,meta,tipo,tipo_gasto";
             }
 
-            $detalle = $this->select_all($sql);
-            foreach ($detalle as &$cta) {
-                if($cta['tipo'] == "R" || $cta['tipo']=="C" || $cta['tipo']=="G"){
-                    if($cta['bpim'] != ""){
-                        $rubro = HelperPaginacion::rubrosPlaneacion(1,1,"","","","",[
-                            "cuenta"=>$cta['cuenta'],
-                            "fuente"=>$cta['fuente'],
-                            "dependencia"=>$cta['dependencia'],
-                            "medio_pago"=>$cta['medio_pago'],
-                            "indicador"=>$cta['indicador'],
-                            "bpin"=>$cta['bpim'],
-                            "meta"=>$cta['meta'],
-                            "vigencia_gasto"=>$cta['codigo_vigencia'],
-                        ])['data'][0];
+            $bases = HelperVarios::getSeccionesPresupuestales();
+            $arrDetalle = [];
+            foreach ($bases as $base) {
+                $con = connectBase($base['base'], $base['usuario']);
+                $dependencias = $base['dependencias'];
+                $detalle = $con->select_all($sql);
 
-                        $rubro['subprograma'] = HelperPresupuesto::getSubprograma(substr($cta['indicador'],0,4))['partes'];
-                        $rubro['indicador_codigo'] = $cta['indicador'];
-						$rubro['indicador'] = HelperPresupuesto::getIndicador($cta['indicador'])['partes'];
-						$parametrosRubro = HelperPresupuesto::getParametroRubro('inversion');
+                foreach ($detalle as $cta) {
+                    if($cta['tipo'] == "R" || $cta['tipo']=="C" || $cta['tipo']=="G"){
+                        if($cta['bpim'] != ""){
+                            $rubro = HelperPaginacion::rubrosPlaneacion(1,1,"","","","",[
+                                "cuenta"=>$cta['cuenta'],
+                                "fuente"=>$cta['fuente'],
+                                "dependencia"=>$cta['dependencia'],
+                                "medio_pago"=>$cta['medio_pago'],
+                                "indicador"=>$cta['indicador'],
+                                "bpin"=>$cta['bpim'],
+                                "meta"=>$cta['meta'],
+                                "vigencia_gasto"=>$cta['codigo_vigencia'],
+                                "con"=>$con
+                            ])['data'][0];
+    
+                            if(empty($rubro)){
+                                $rubro = HelperPaginacion::rubrosInversion(1,1,"","","","",[
+                                    "cuenta"=>$cta['cuenta'],
+                                    "fuente"=>$cta['fuente'],
+                                    "dependencia"=>$cta['dependencia'],
+                                    "medio_pago"=>$cta['medio_pago'],
+                                    "indicador"=>$cta['indicador'],
+                                    "bpin"=>$cta['bpim'],
+                                    "meta"=>$cta['meta'],
+                                    "vigencia_gasto"=>$cta['codigo_vigencia'],
+                                    "con"=>$con
+                                ])['data'][0];
+                            }
+    
+                            $rubro['subprograma'] = HelperPresupuesto::getSubprograma(substr($cta['indicador'],0,4))['partes'];
+                            $rubro['indicador_codigo'] = $cta['indicador'];
+                            $rubro['indicador'] = HelperPresupuesto::getIndicador($cta['indicador'])['partes'];
+                            $parametrosRubro = HelperPresupuesto::getParametroRubro('inversion');
+                        }else{
+                            $rubro = HelperPaginacion::rubrosGastos(1,1,"",[
+                                "cuenta"=>$cta['cuenta'],
+                                "fuente"=>$cta['fuente'],
+                                "dependencia"=>$cta['dependencia'],
+                                "medio_pago"=>$cta['medio_pago'],
+                                "vigencia_gasto"=>$cta['codigo_vigencia'],
+                                "con"=>$con
+                            ])['data'][0];
+
+                            $parametrosRubro = HelperPresupuesto::getParametroRubro('funcionamiento');
+                        }
+
+                        
+                        $rubro['cuenta'] = $rubro['codigo'];
+                        $rubro['bpim'] = $cta['bpim'];
+                        $rubro['rubro'] = HelperPresupuesto::getRubro($parametrosRubro,$rubro);
+                        $rubro['indicador'] = $rubro['indicador_codigo'];
+                        $rubro['nombre_rubro'] = HelperPresupuesto::getNombreRubro($rubro,$con);
+                        $codigoRubro = $rubro['rubro'];
+                        $nombreRubro = $rubro['nombre_rubro'];
                     }else{
-                        $rubro = HelperPaginacion::rubrosGastos(1,1,"",[
+                        $rubro = HelperPaginacion::rubrosIngresos(1,1,"",[
                             "cuenta"=>$cta['cuenta'],
                             "fuente"=>$cta['fuente'],
-                            "dependencia"=>$cta['dependencia'],
-                            "medio_pago"=>$cta['medio_pago'],
                             "vigencia_gasto"=>$cta['codigo_vigencia'],
+                            "con"=>$con
                         ])['data'][0];
-                        $parametrosRubro = HelperPresupuesto::getParametroRubro('funcionamiento');
+                        
+                        $codigoRubro = $rubro['codigo']."-".$rubro['fuente'];
+                        $nombreRubro = $rubro['nombre']."-".$rubro['nombre_fuente'];
                     }
-                    $rubro['cuenta'] = $rubro['codigo'];
-                    $rubro['bpim'] = $cta['bpim'];
-                    $rubro['rubro'] = HelperPresupuesto::getRubro($parametrosRubro,$rubro);
-                    $rubro['indicador'] = $rubro['indicador_codigo'];
-                    $rubro['nombre_rubro'] = HelperPresupuesto::getNombreRubro($rubro);
-                    $codigoRubro = $rubro['rubro'];
-                    $nombreRubro = $rubro['nombre_rubro'];
-                }else{
-                    $rubro = HelperPaginacion::rubrosIngresos(1,1,"",[
-                        "cuenta"=>$cta['cuenta'],
-                        "fuente"=>$cta['fuente'],
-                        "vigencia_gasto"=>$cta['codigo_vigencia'],
-                    ])['data'][0];
-                    
-                    $codigoRubro = $rubro['codigo']."-".$rubro['fuente'];
-                    $nombreRubro = $rubro['nombre']."-".$rubro['nombre_fuente'];
+    
+                    $ingreso = $cta['tipo'] == "C" || $cta['tipo'] == "I" ? $cta['valor'] : 0;
+                    $gasto = $cta['tipo'] == "R" || $cta['tipo'] == "G" ? $cta['valor'] : 0;
+                    $saldo = $rubro['saldo'];
+                    $valor = $ingreso > 0 ? $ingreso : $gasto;
+    
+                    if($valor >= $rubro['saldo']){
+                        $saldo = $valor; 
+                    }
+    
+                    $rubro = [
+                        "seccion"=>$base['codigo'],
+                        "nombre_seccion"=>$base['nombre'],
+                        "tipo_gasto"=>$cta['tipo_gasto'],
+                        "tipo_cuenta"=>$cta['tipo'],
+                        "dependencia"=>$cta['dependencia'],
+                        "vigencia"=>$cta['codigo_vigencia'],
+                        "medio_pago"=>$cta['medio_pago'],
+                        "cuenta"=>["codigo"=>$cta['cuenta'],"nombre"=>$cta['cuenta'] != "" ? $rubro['nombre'] : ""],
+                        "fuente"=>["codigo"=>$rubro['fuente'],"nombre"=>$rubro['nombre_fuente']],
+                        "bpin"=>$cta['bpim'],
+                        "nombre_bpin"=>$cta['bpim'] != "" ? $rubro['nombre'] : "",
+                        "indicador"=>isset($rubro['indicador']) ? $rubro['indicador'] : "",
+                        "nombre_indicador"=>isset($rubro['indicador']) ? $rubro['nombre_indicador'] : "",
+                        "meta"=>isset($rubro['meta']) ? $rubro['meta'] : "",
+                        "nombre_meta"=>isset($rubro['nombre_meta']) ? $rubro['nombre_meta'] : "",
+                        "nombre_vigencia"=>$rubro['nombre_vigencia'],
+                        "nombre_dependencia"=>isset($rubro['nombre_dependencia']) ? $rubro['nombre_dependencia'] : $rubro['nombre_seccion'],
+                        "saldo"=>$saldo, 
+                        "ingreso"=>["valor"=>$ingreso,"valor_formato"=>formatNum($ingreso,2)],
+                        "gasto"=>["valor"=>$gasto,"valor_formato"=>formatNum($gasto,2)],
+                        "rubro"=>$codigoRubro,
+                        "nombre_rubro"=>$nombreRubro
+                    ];
+
+                    $arrDetalle[] = $rubro;
                 }
-                
-
-                $ingreso = $cta['tipo'] == "C" || $cta['tipo'] == "I" ? $cta['valor'] : 0;
-                $gasto = $cta['tipo'] == "R" || $cta['tipo'] == "G" ? $cta['valor'] : 0;
-                $saldo = $rubro['saldo'];
-                $valor = $ingreso > 0 ? $ingreso : $gasto;
-
-                if($valor >= $rubro['saldo']){
-                    $saldo = $valor; 
-                }
-
-                $rubro = [
-                    "tipo_gasto"=>$cta['tipo_gasto'],
-                    "tipo_cuenta"=>$cta['tipo'],
-                    "dependencia"=>$cta['dependencia'],
-                    "vigencia"=>$cta['codigo_vigencia'],
-                    "medio_pago"=>$cta['medio_pago'],
-                    "cuenta"=>["codigo"=>$cta['cuenta'],"nombre"=>$cta['cuenta'] != "" ? $rubro['nombre'] : ""],
-                    "fuente"=>["codigo"=>$rubro['fuente'],"nombre"=>$rubro['nombre_fuente']],
-                    "bpin"=>$cta['bpim'],
-                    "nombre_bpin"=>$cta['bpim'] != "" ? $rubro['nombre'] : "",
-                    "indicador"=>isset($rubro['indicador']) ? $rubro['indicador'] : "",
-                    "nombre_indicador"=>isset($rubro['indicador']) ? $rubro['nombre_indicador'] : "",
-                    "meta"=>isset($rubro['meta']) ? $rubro['meta'] : "",
-                    "nombre_meta"=>isset($rubro['nombre_meta']) ? $rubro['nombre_meta'] : "",
-                    "nombre_vigencia"=>$rubro['nombre_vigencia'],
-                    "nombre_dependencia"=>isset($rubro['nombre_dependencia']) ? $rubro['nombre_dependencia'] : $rubro['nombre_seccion'],
-                    "saldo"=>$saldo, 
-                    "ingreso"=>["valor"=>$ingreso,"valor_formato"=>formatNum($ingreso,2)],
-                    "gasto"=>["valor"=>$gasto,"valor_formato"=>formatNum($gasto,2)],
-                    "rubro"=>$codigoRubro,
-                    "nombre_rubro"=>$nombreRubro
-                ];
-                $cta = $rubro;
             }
 
-            $request['detalle'] = $detalle;
+            $request['detalle'] = $arrDetalle;
             return $request;
         }
 

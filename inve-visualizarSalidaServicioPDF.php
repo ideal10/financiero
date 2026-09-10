@@ -2,6 +2,7 @@
 	require_once("tcpdf/tcpdf_include.php");
 	require('comun.inc');
 	require "funciones.inc";
+	require "funcionesSP.inc.php";
 	require 'funcionesnomima.inc';
 	session_start();
 	class MYPDF extends TCPDF 
@@ -38,7 +39,7 @@
 			$this->SetFont('helvetica','B',14);
 			$this->SetY(27);
 			$this->SetX(90);
-			$descrip="ACTA DE SALIDA N° $consecutivo";
+			$descrip="SALIDA DE ALMACEN N° $consecutivo";
 			$numerapagina = $this->getAliasNumPage().'/'.$this->getAliasNbPages();
 			$this->Cell(141,9,"$descrip",'',1,'C');
 			$this->SetFont('helvetica', 'B', 9);
@@ -128,7 +129,7 @@ EOD;
 	$documento1 = $row1[2];
 	$fulanito2 = buscatercero($row1[0]);
 	$documento2 = number_format($row1[0],2,',','.');
-	$descripcion2 = $row1[1];
+	$detalle = strClean(replaceChar($row1[1]));
 
 	$sqlAlmacen="SELECT funcionario, nomcargo FROM firmaspdf_det WHERE idfirmas='6' AND estado ='S'";
 	$resAlmacen=mysqli_query($linkbd,$sqlAlmacen);
@@ -151,21 +152,17 @@ EOD;
 		$infoadicional = '';
 	}
 	$pdf->ln(6);
-	$html = '
-		<table style="padding:0 0.5cm">
-			<tr>
-				<td style="font-size:12px;font-weight:normal;text-align:justify;">
-					<p style="margin:0">
-						La entidad de '.$pdf->rs.' se permite realizar el acta de salida con la descripción
-						'.$descripcion1.', con entrega a la dirección o ubicación
-						<span>________________________________________________, con el contrato denominado: </span>
-						<b>'.$descripcion2.'</b>, de la siguiente manera:
-					</p>
-				</td>
-			</tr>
-		</table>
-	';
-	$pdf->writeHTML($html, true, false, true, false,'');
+	$sqlr = "SELECT * FROM configbasica WHERE estado='S'";
+	$res = mysqli_query($linkbd,$sqlr);
+	$row = mysqli_fetch_row($res);
+	$nit = $row[0];
+	$entidad = $row[1];
+
+	$titulo1 = "El $entidad, a traves del tecnico operativo de almacen, procede a realizar la presente acta de salida por servicios de almacen correspondiente al contrato con numero de RP $idrp del $vigenciarp, cuyo objeto es: <b>$detalle</b>, de conformidad con la relacion de los elementos que se describen a continuacion:";
+	$titulo1 = strtoupper($titulo1);
+	
+	$pdf->writeHTML($titulo1, true, false, true, false,'');
+	$pdf->ln();
     $contador=0;
 	if($totalarticulos > 0){
 		$pdf->ln(4);

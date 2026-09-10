@@ -241,5 +241,101 @@
 			$request = $this->delete_conParametros($sql, $params);
 			return $request;
 		}
+		public function selectExtracto(string $strFechaInicial, string $strFechaFinal, string $strCuenta){
+			$this->strFechaInicial = $strFechaInicial;
+			$this->strFechaFinal = $strFechaFinal;
+			$this->strCuenta = $strCuenta;
+			$sql = "SELECT archivo, saldo FROM cont_extractos_conciliacion WHERE cuenta = ? AND fechaini = ? AND fechafin = ? AND estado = 'S' ORDER BY id DESC";
+			$arrValues = array(
+				$this->strCuenta,
+				$this->strFechaInicial,
+				$this->strFechaFinal
+			);
+			$request = $this->select($sql,$arrValues);
+			return $request;
+		}
+		public function dataExtractos(string $strFechaInicial, string $strFechaFinal, string $strCuenta){
+			$this->strFechaInicial = $strFechaInicial;
+			$this->strFechaFinal = $strFechaFinal;
+			$this->strCuenta = $strCuenta;
+			$sql = "SELECT id, archivo, saldo, usuario, creado FROM cont_extractos_conciliacion WHERE cuenta = ? AND fechaini = ? AND fechafin = ? AND estado = 'S' ORDER BY id DESC";
+			$arrValues = array(
+				$this->strCuenta,
+				$this->strFechaInicial,
+				$this->strFechaFinal
+			);
+			$request = $this->select_all($sql,$arrValues);
+
+			if(!empty($request) && is_array($request)){
+				foreach($request as $key => $row){
+
+					$nombre = getNombreTercero($row['usuario']);
+					$request[$key]['nombre'] = $nombre;
+
+					if (!empty($row['archivo']) ) {
+
+						$extracto = $row['archivo'];
+						$codigo_dominio = $_SESSION['codigo_dominio'] ?? null;
+
+						if ($codigo_dominio) {
+							$ruta_descarga = "informacion/extractos/$codigo_dominio/$extracto";
+						} else {
+							$ruta_descarga = "informacion/extractos/$extracto";
+						}
+
+						if (!empty($row['archivo'])) {
+							$request[$key]['ruta'] = $ruta_descarga;
+						} else {
+							$request[$key]['ruta'] = '';
+						}
+
+					}else {
+						$request[$key]['ruta'] = '';
+					}
+
+				}
+			}
+
+			return $request;
+		}
+		public function delExtracto($numID){
+			$sql = "DELETE FROM cont_extractos_conciliacion WHERE id = :numid";
+			$params = [
+				':numid' => $numID,
+			];
+			$request = $this->delete_conParametros($sql, $params);
+			return $request;
+		}
+		public function montarArchivo(array $archivo, string $ruta, string $nombre){
+			$url_temp = $archivo['tmp_name'];
+			$directorio = BASE_URL.$ruta;
+			$ruta = $directorio.$nombre;
+			if(!file_exists($directorio)){
+				mkdir($directorio);
+			}
+			move_uploaded_file($url_temp, $ruta);
+		}
+		public function infoArchivo( float $consec, string $cuenta, string $archivo_nom, float $saldo, string $strFechaInicial, string $strFechaFinal, string $usuario, string $fechaHoy, float $saldoCalculado, float $SaldoDiferencia){
+
+			$vigencia = date("Y");
+		
+			$sql = "UPDATE cont_extractos_conciliacion SET estado = ? WHERE cuenta = ? AND fechaini >= ? AND fechafin <= ?";
+			$arrData = array('N', $cuenta, $strFechaInicial,$strFechaFinal);
+			$this->update ($sql,$arrData);
+
+			$sql = "INSERT INTO cont_extractos_conciliacion (id, cuenta, archivo, saldo, fechaini, fechafin, usuario, creado, estado) VALUES(?,?,?,?,?,?,?,?,?)";
+			$arrData = array($consec, $cuenta, $archivo_nom, $saldo, $strFechaInicial, $strFechaFinal, $usuario, $fechaHoy, 'S');
+			$this->insert($sql,$arrData);
+			
+			$sql = "DELETE FROM conciliacion_cab WHERE cuenta = ? AND periodo1 = ? AND periodo2 = ?";
+			$arrData = array($cuenta, $strFechaInicial, $strFechaFinal);
+			$this->delete($sql,$arrData);
+
+			$sql = "INSERT INTO conciliacion_cab (cuenta, extractobanc, extractocalc, diferencia, fecha, vigencia, periodo1, periodo2) values (?,?,?,?,?,?,?,?)";
+			$arrData = array($cuenta, $saldo, $saldoCalculado, $SaldoDiferencia, $fechaHoy, $vigencia, $strFechaInicial, $strFechaFinal);
+			$request = $this->insert($sql,$arrData);
+
+			return $request;
+		}
 	}
 ?>

@@ -153,6 +153,11 @@ if (!checkPermisoLegacy("r", "inve-menu-registro-no-contable.php")) {
                             <label class="form-label m-0" for="">Valor RP</label>
                             <input type="text" class="text-right" :value="viewFormatNumber(arrViewCab.valor_total)" disabled>
                         </div>
+
+                        <div class="form-control justify-between text-center w-15">
+                            <label class="form-label m-0" for=""></label>
+                            <button type="button" @click="viewContrato()" class="btn btn-primary">Ver contrato</button>
+                        </div>
                     </div>
 
                     <h2 class="titulos m-0">Detalle articulos</h2>
@@ -167,7 +172,7 @@ if (!checkPermisoLegacy("r", "inve-menu-registro-no-contable.php")) {
                             <th>Nombre</th>
                             <th>Unidad</th>
                             <th>Marca</th>
-                            <th>Modelo</th>
+                            <th>Referencia</th>
                             <th>Serie</th>
                             <th>Bodega</th>
                             <th>Valor unitario</th>

@@ -46,12 +46,6 @@ if (!checkPermisoLegacy("r", "serv-menuInformes.php")) {
 		[v-cloak] {
 			display: none;
 		}
-
-		.tablamv tbody {
-			display: block;
-			max-height: 56vh;
-			overflow-y: hidden !important;
-		}
 	</style>
 	<script src="sweetalert2/dist/sweetalert2.min.js"></script>
 	<link rel="stylesheet" href="sweetalert2/dist/sweetalert2.min.css">
@@ -176,14 +170,18 @@ if (!checkPermisoLegacy("r", "serv-menuInformes.php")) {
 											</td>
 										</tr>
 									</table>
-									<table class="subpantalla" style="overflow:scroll;">
+									<table class='tablamv'>
 										<thead>
+											<tr style="text-align:center;">
+												<th class="titulosnew02">Resultados Busqueda</th>
+											</tr>
 											<tr style="text-align:center;">
 												<th class="titulosnew00" style="width:8.5%;">Número de corte liquidado</th>
 												<th class="titulosnew00">Descripcion</th>
 												<th class="titulosnew00" style="width:15%;">Fecha inicial</th>
 												<th class="titulosnew00" style="width:15%;">Fecha final</th>
-												<th class="titulosnew00" style="width: 1%;"></th>
+												<th class="titulosnew00" style="width:15%;">Fecha impresión</th>
+												<th class="titulosnew00" style="width:15%;">Fecha limite pago</th>
 											</tr>
 										</thead>
 										<tbody>
@@ -192,6 +190,8 @@ if (!checkPermisoLegacy("r", "serv-menuInformes.php")) {
 												<td style="font: 120% sans-serif; padding-left:10px; text-align:center;">{{ periodo[1] }}</td>
 												<td style="font: 120% sans-serif; padding-left:10px; width:15%; text-align:center;">{{ periodo[2] }}</td>
 												<td style="font: 120% sans-serif; padding-left:10px; width:15%; text-align:center;">{{ periodo[3] }}</td>
+												<td style="font: 120% sans-serif; padding-left:10px; width:15%; text-align:center;">{{ periodo[4] }}</td>
+												<td style="font: 120% sans-serif; padding-left:10px; width:15%; text-align:center;">{{ periodo[5] }}</td>
 											</tr>
 										</tbody>
 									</table>

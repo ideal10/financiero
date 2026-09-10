@@ -6,7 +6,7 @@ const app = ({
     data() {
         return {
             isLoading:false,
-
+            isModalAuditoria:false,
             //Filtros
             strFechaInicial:new Date(new Date().getFullYear(), 0, 1).toISOString().split("T")[0],
             strFechaFinal:new Date().toISOString().split("T")[0],
@@ -17,6 +17,15 @@ const app = ({
             arrUsuarios:[],
             arrAcciones:[],
             arrExportData:[],
+            arrDetalle:{
+                "auditoria":{
+                    "cabecera":[],
+                    "detalle":{
+                        "columnas":[],
+                        "contenido":[]
+                    }
+                }
+            },
 
            
 
@@ -117,6 +126,13 @@ const app = ({
 
         },
 
+        async view(id){
+            const response = await fetch(base_url+"/Administracion/Reportes/Auditoria/getDetalle/"+id);
+            const objData = await response.json();
+            this.arrDetalle = objData;
+            this.isModalAuditoria = true;
+        },
+
         getBotones:function(){
             this.arrBotones = [];
             for (let i = this.intInicioPagina; i < this.intTotalBotones; i++) {
@@ -125,7 +141,7 @@ const app = ({
         },
 
         exportData:function(){
-            let urlExport =base_url+"/administracion/reportes/auditoria/excel";
+            let urlExport =base_url+"/administracion/reportes/auditoria-excel";
             const form = document.createElement("form");
             form.method ="post";
             form.target="_blank";
@@ -144,7 +160,7 @@ const app = ({
         },
         
         exportPdf:function(){
-            let urlExport =base_url+"/administracion/reportes/auditoria/pdf";
+            let urlExport =base_url+"/administracion/reportes/auditoria-pdf";
             const form = document.createElement("form");
             form.method ="post";
             form.target="_blank";

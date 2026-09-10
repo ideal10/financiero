@@ -44,7 +44,7 @@ date_default_timezone_set("America/Bogota");
     </style>
 </head>
 
-<body>
+<body class="overflow-auto" style="max-height:100vh">
     <header>
         <table>
             <tr>
@@ -196,190 +196,265 @@ date_default_timezone_set("America/Bogota");
 
                 <div>
                     <h5 class="titulos m-0">Cuenta CCPET y clasificadores complementarios</h5>
-                    <div class="d-flex">
-                        <div class="w-50 d-flex">
-                            <div class="form-control" v-show="tipoPresupuesto==3">
-                                <label class="form-label m-0" for="">Tipo de presupuesto<span class="text-danger fw-bolder">*</span></label>
-                                <select v-model="tipoPresuDet" @change="clearCuentas">
-                                    <option value="">Seleccione</option>
-                                    <option value="1">Funcionamiento</option>
-                                    <option value="2">Inversión</option>
-                                </select>
-                            </div>
-                            <div class="form-control" v-show="tipoPresuDet==2">
-                                <label class="form-label m-0" for="">Sector:</label>
-                                <input type="text" class="text-center colordobleclik" v-model="codSector" @dblclick="isModalRubro=true;getSearch(1,'proyecto_bpin');" readonly>
-                            </div>
-                            <div class="form-control">
-                                <label class="form-label m-0" for="">Area solicitante<span class="text-danger fw-bolder">*</span></label>
-                                <select v-model="codArea">
-                                    <option value="">Seleccione</option>
-                                    <option v-for="area in areas" :value="area.codigo">{{area.nombre}}</option>
-                                </select>
-                            </div>
-
-                            <div class="form-control">
-                                <label class="form-label m-0" for="">Medio de pago<span class="text-danger fw-bolder">*</span></label>
-                                <select v-model="medioPago" @change="calcularSaldo()">
-                                    <option value="CSF">CSF</option>
-                                    <option value="SSF">SSF</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="w-50 d-flex">
-                            <div class="form-control">
-                                <label class="form-label m-0" for="">Vigencia gasto<span class="text-danger fw-bolder">*</span></label>
-                                <select v-model="vigGasto" @change="calcularSaldo()">
-                                    <option value="">Seleccione</option>
-                                    <option v-for="vig in vigenciasGastos" :value="vig">{{vig.nombre}}</option>
-                                </select>
-                            </div>
-
-                            <!-- <div class="form-control" v-show="tipoPresupuesto==1 || tipoPresuDet==1">
-                                    <label class="form-label m-0" for="">Rubro presupuestal<span class="text-danger fw-bolder">*</span></label>
-                                    <input type="text" class="text-center colordobleclik" v-model="rubroPresupuestal" @dblclick="deployModal('rubroPresupuestal');" readonly>
-                                </div> -->
-                        </div>
+                    <div ref="rTabs" class="nav-tabs p-1">
+                        <div class="nav-item active" @click="showTab(1)">Vigencia actual</div>
+                        <div class="nav-item" @click="showTab(2)">Vigencias futuras</div>
                     </div>
-
-                    <div class="d-flex">
-                        <div class="w-50 d-flex">
-                            <div class="form-control" v-show="tipoPresupuesto==2 || tipoPresuDet==2">
-                                <label class="form-label m-0" for="">Sector<span class="text-danger fw-bolder">*</span></label>
-                                <input type="text" class="text-center" v-model="codSector" readonly>
-                            </div>
-
-                            <div class="form-control" v-show="tipoPresupuesto==2 || tipoPresuDet==2">
-                                <label class="form-label m-0" for="">Programa<span class="text-danger fw-bolder">*</span></label>
-                                <input type="text" class="text-center" v-model="codPrograma" readonly>
-                            </div>
-
-                            <div class="form-control" v-show="tipoPresupuesto==2 || tipoPresuDet==2">
-                                <label class="form-label m-0" for="">Producto<span class="text-danger fw-bolder">*</span></label>
-                                <input type="text" class="text-center" v-model="codProducto" readonly>
-                            </div>
-                        </div>
-                        <div class="w-50 d-flex">
-                            <div class="form-control" v-show="tipoPresupuesto==2 || tipoPresuDet==2">
-                                <label class="form-label m-0" for="">Indicador<span class="text-danger fw-bolder">*</span></label>
-                                <input type="text" class="text-center" v-model="codIndicador" readonly>
-                            </div>
-                            <div class="form-control" v-show="tipoPresupuesto==2 || tipoPresuDet==2">
-                                <label class="form-label m-0" for="">Meta<span class="text-danger fw-bolder">*</span></label>
-                                <input type="text" class="text-center" v-model="codMeta" readonly>
-                            </div>
-                            <div class="form-control w-50" v-show="tipoPresupuesto==2 || tipoPresuDet==2">
-                                <label class="form-label m-0" for="">BPIN<span class="text-danger fw-bolder">*</span></label>
-                                <input type="text" class="text-center" v-model="codBpin" readonly>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="d-flex">
-                        <div class="w-50 d-flex">
-                            <div class="form-control">
-                                <label class="form-label m-0" for="">Fuente:<span class="text-danger fw-bolder"> * </span></label>
-                                <input type="text" class="text-center colordobleclik" v-model="codFuente" @dblclick="modalFuentes=true;" readonly>
-                            </div>
-
-                            <div class="form-control">
-                                <label class="form-label m-0" for="">Cuenta CCPET<span class="text-danger fw-bolder">*</span></label>
-                                <input type="text" class="text-center colordobleclik" v-model="cuenta" @dblclick="deployModal('cuentaccpet')" readonly>
-                            </div>
-
-                            <div class="form-control">
-                                <label class="form-label m-0" for="">CPC</label>
-                                <input type="text" class="text-center colordobleclik" v-model="cpc" @dblclick="deployModal('cpc')" readonly>
-                            </div>
-
-                            <div class="form-control">
-                                <label class="form-label m-0" for="">Detalle sectorial<span class="text-danger fw-bolder">*</span></label>
-                                <input type="text" class="text-center colordobleclik" v-model="codigoSectorial" @dblclick="modalDetalleSectorial=true;" readonly>
-                            </div>
-                        </div>
-                        <div class="w-50 d-flex">
-                            <div class="form-control">
-                                <label class="form-label m-0" for="">Sectorial gasto<span class="text-danger fw-bolder">*</span></label>
-                                <input type="text" class="text-center colordobleclik" v-model="codGastoSectorial" @dblclick="modalDetalleSectorialGasto=true;" readonly>
-                            </div>
-                            <div class="form-control" v-show="tipoPresupuesto==2 || tipoPresuDet==2">
-                                <label class="form-label m-0" for="">Politica pública<span class="text-danger fw-bolder">*</span></label>
-                                <input type="text" class="text-center colordobleclik" v-model="codPoliticaPublica" @dblclick="modalPoliticaPublica=true;" readonly>
-                            </div>
-
-                            <div class="form-control">
-                                <label class="form-label m-0" for="">Saldo</label>
-                                <div class="form-number number-primary">
-                                    <span></span>
-                                    <input type="text" class="text-right" v-model="viewFormatNumber(saldo)" readonly>
+                    <div ref="rTabsContent" class="nav-tabs-content">
+                        <div class="nav-content active">
+                            <div class="d-flex">
+                                <div class="w-50 d-flex">
+                                    <div class="form-control" v-show="tipoPresupuesto==3">
+                                        <label class="form-label m-0" for="">Tipo de presupuesto<span class="text-danger fw-bolder">*</span></label>
+                                        <select v-model="tipoPresuDet" @change="clearCuentas">
+                                            <option value="">Seleccione</option>
+                                            <option value="1">Funcionamiento</option>
+                                            <option value="2">Inversión</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-control" v-show="tipoPresuDet==2">
+                                        <label class="form-label m-0" for="">Sector:</label>
+                                        <input type="text" class="text-center colordobleclik" v-model="codSector" @dblclick="isModalRubro=true;getSearch(1,'proyecto_bpin');" readonly>
+                                    </div>
+                                    <div class="form-control">
+                                        <label class="form-label m-0" for="">Area solicitante<span class="text-danger fw-bolder">*</span></label>
+                                        <select v-model="codArea">
+                                            <option value="">Seleccione</option>
+                                            <option v-for="area in areas" :value="area.codigo">{{area.nombre}}</option>
+                                        </select>
+                                    </div>
+        
+                                    <div class="form-control">
+                                        <label class="form-label m-0" for="">Medio de pago<span class="text-danger fw-bolder">*</span></label>
+                                        <select v-model="medioPago" @change="calcularSaldo()">
+                                            <option value="CSF">CSF</option>
+                                            <option value="SSF">SSF</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="w-50 d-flex">
+                                    <div class="form-control">
+                                        <label class="form-label m-0" for="">Vigencia gasto<span class="text-danger fw-bolder">*</span></label>
+                                        <select v-model="vigGasto" @change="calcularSaldo()">
+                                            <option value="">Seleccione</option>
+                                            <option v-for="vig in vigenciasGastos" :value="vig">{{vig.nombre}}</option>
+                                        </select>
+                                    </div>
+        
+                                    <!-- <div class="form-control" v-show="tipoPresupuesto==1 || tipoPresuDet==1">
+                                            <label class="form-label m-0" for="">Rubro presupuestal<span class="text-danger fw-bolder">*</span></label>
+                                            <input type="text" class="text-center colordobleclik" v-model="rubroPresupuestal" @dblclick="deployModal('rubroPresupuestal');" readonly>
+                                        </div> -->
                                 </div>
                             </div>
-
-                            <div class="form-control">
-                                <label class="form-label m-0" for="">Valor<span class="text-danger fw-bolder">*</span></label>
-                                <div class="form-number number-primary">
-                                    <span></span>
-                                    <input type="text" class="text-right" v-model="valorFormat" @input="formatInputNumber('valorFormat', 'valor')">
+        
+                            <div class="d-flex">
+                                <div class="w-50 d-flex">
+                                    <div class="form-control" v-show="tipoPresupuesto==2 || tipoPresuDet==2">
+                                        <label class="form-label m-0" for="">Sector<span class="text-danger fw-bolder">*</span></label>
+                                        <input type="text" class="text-center" v-model="codSector" readonly>
+                                    </div>
+        
+                                    <div class="form-control" v-show="tipoPresupuesto==2 || tipoPresuDet==2">
+                                        <label class="form-label m-0" for="">Programa<span class="text-danger fw-bolder">*</span></label>
+                                        <input type="text" class="text-center" v-model="codPrograma" readonly>
+                                    </div>
+        
+                                    <div class="form-control" v-show="tipoPresupuesto==2 || tipoPresuDet==2">
+                                        <label class="form-label m-0" for="">Producto<span class="text-danger fw-bolder">*</span></label>
+                                        <input type="text" class="text-center" v-model="codProducto" readonly>
+                                    </div>
+                                </div>
+                                <div class="w-50 d-flex">
+                                    <div class="form-control" v-show="tipoPresupuesto==2 || tipoPresuDet==2">
+                                        <label class="form-label m-0" for="">Indicador<span class="text-danger fw-bolder">*</span></label>
+                                        <input type="text" class="text-center" v-model="codIndicador" readonly>
+                                    </div>
+                                    <div class="form-control" v-show="tipoPresupuesto==2 || tipoPresuDet==2">
+                                        <label class="form-label m-0" for="">Meta<span class="text-danger fw-bolder">*</span></label>
+                                        <input type="text" class="text-center" v-model="codMeta" readonly>
+                                    </div>
+                                    <div class="form-control w-50" v-show="tipoPresupuesto==2 || tipoPresuDet==2">
+                                        <label class="form-label m-0" for="">BPIN<span class="text-danger fw-bolder">*</span></label>
+                                        <input type="text" class="text-center" v-model="codBpin" readonly>
+                                    </div>
                                 </div>
                             </div>
-
-                            <div class="form-control justify-between">
-                                <label class="form-label m-0" for=""></label>
-                                <button type="button" @click="addDet()" class="btn btn-primary">Agregar</button>
+        
+                            <div class="d-flex">
+                                <div class="w-50 d-flex">
+                                    <div class="form-control">
+                                        <label class="form-label m-0" for="">Fuente:<span class="text-danger fw-bolder"> * </span></label>
+                                        <input type="text" class="text-center colordobleclik" v-model="codFuente" @dblclick="modalFuentes=true;" readonly>
+                                    </div>
+        
+                                    <div class="form-control">
+                                        <label class="form-label m-0" for="">Cuenta CCPET<span class="text-danger fw-bolder">*</span></label>
+                                        <input type="text" class="text-center colordobleclik" v-model="cuenta" @dblclick="deployModal('cuentaccpet')" readonly>
+                                    </div>
+        
+                                    <div class="form-control">
+                                        <label class="form-label m-0" for="">CPC</label>
+                                        <input type="text" class="text-center colordobleclik" v-model="cpc" @dblclick="deployModal('cpc')" readonly>
+                                    </div>
+        
+                                    <div class="form-control">
+                                        <label class="form-label m-0" for="">Detalle sectorial<span class="text-danger fw-bolder">*</span></label>
+                                        <input type="text" class="text-center colordobleclik" v-model="codigoSectorial" @dblclick="modalDetalleSectorial=true;" readonly>
+                                    </div>
+                                </div>
+                                <div class="w-50 d-flex">
+                                    <div class="form-control">
+                                        <label class="form-label m-0" for="">Sectorial gasto<span class="text-danger fw-bolder">*</span></label>
+                                        <input type="text" class="text-center colordobleclik" v-model="codGastoSectorial" @dblclick="modalDetalleSectorialGasto=true;" readonly>
+                                    </div>
+                                    <div class="form-control" v-show="tipoPresupuesto==2 || tipoPresuDet==2">
+                                        <label class="form-label m-0" for="">Politica pública<span class="text-danger fw-bolder">*</span></label>
+                                        <input type="text" class="text-center colordobleclik" v-model="codPoliticaPublica" @dblclick="modalPoliticaPublica=true;" readonly>
+                                    </div>
+        
+                                    <div class="form-control">
+                                        <label class="form-label m-0" for="">Saldo</label>
+                                        <div class="form-number number-primary">
+                                            <span></span>
+                                            <input type="text" class="text-right" v-model="viewFormatNumber(saldo)" readonly>
+                                        </div>
+                                    </div>
+        
+                                    <div class="form-control">
+                                        <label class="form-label m-0" for="">Valor<span class="text-danger fw-bolder">*</span></label>
+                                        <div class="form-number number-primary">
+                                            <span></span>
+                                            <input type="text" class="text-right" v-model="valorFormat" @input="formatInputNumber('valorFormat', 'valor')">
+                                        </div>
+                                    </div>
+        
+                                    <div class="form-control justify-between">
+                                        <label class="form-label m-0" for=""></label>
+                                        <button type="button" @click="addDet()" class="btn btn-primary">Agregar</button>
+                                    </div>
+                                </div>
                             </div>
+                            <table class="table table-hover fw-normal">
+                                <thead>
+                                    <tr class="text-center">
+                                        <th>Tipo de presupuesto</th>
+                                        <th>Dependendencia</th>
+                                        <th>Medio pago</th>
+                                        <th>Vig de gasto</th>
+                                        <th>Cuenta</th>
+                                        <th>Fuente</th>
+                                        <th>CPC</th>
+                                        <th>Indicador</th>
+                                        <th>Meta</th>
+                                        <th>BPIN</th>
+                                        <th>Detalle sectorial</th>
+                                        <th>Sectorial Gasto</th>
+                                        <th>Politica</th>
+                                        <th>Valor</th>
+                                        <th>Opciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr tr v-for="(det,index) in arrayDetalles" :key="index" class="text-center">
+                                        <td>{{(det.tipoPresupuesto == 1) ? "Funcionamiento" : (det.tipoPresupuesto == 2) ? "Inversión" : (det.tipoPresupuesto == 3) ? "Inv/Fun" : "Servicio a la deuda"}}</td>
+                                        <td>{{det.nameDependencia}}</td>
+                                        <td>{{det.medioPago}}</td>
+                                        <td>{{det.nameVigGasto}}</td>
+                                        <td>{{det.cuenta}}</td>
+                                        <td>{{det.codFuente}}</td>
+                                        <td>{{det.cpc}}</td>
+                                        <td>{{det.codIndicador}}</td>
+                                        <td>{{det.codMeta}}</td>
+                                        <td>{{det.bpin}}</td>
+                                        <td>{{det.codSectorial}}</td>
+                                        <td>{{det.codGastoSectorial}}</td>
+                                        <td>{{det.codPoliticaPublica}}</td>
+                                        <td>{{viewFormatNumber(det.valor)}}</td>
+                                        <td>
+                                            <button type="button" class="btn btn-danger btn-sm m-0" @click="delDet(index)">Eliminar</button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                                <tfoot>
+                                    <tr class="fw-bold">
+                                        <td class="text-right" colspan="13">Total:</td>
+                                        <td class="text-right">{{viewFormatNumber(valorTotalDet)}}</td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                        <div class="nav-content">
+                            <div class="d-flex">
+                                <div class="form-control">
+                                    <label class="form-label m-0" for="">Nùmero del acuerdo</label>
+                                    <input type="text" v-model="objVigenciaFutura.numero">
+                                </div>
+                                <div class="form-control">
+                                    <label class="form-label m-0" for="">Objeto</label>
+                                    <input type="text" v-model="objVigenciaFutura.objeto">
+                                </div>
+                            </div>
+                            <h5 class="titulos m-0">Detalle</h5>
+                            <div class="d-flex">
+                                <div class="form-control">
+                                    <label class="form-label m-0" for="">Vigencia</label>
+                                    <input type="number" v-model="objVigenciaFutura.vigencia">
+                                </div>
+                                <div class="form-control">
+                                    <label class="form-label m-0" for="">Sector</label>
+                                    <input type="text" v-model="objVigenciaFutura.sector">
+                                </div>
+                                <div class="form-control">
+                                    <label class="form-label m-0" for="">Fuente</label>
+                                    <input type="text" v-model="objVigenciaFutura.fuente">
+                                </div>
+                            </div>
+                            <div class="d-flex">
+                                <div class="form-control">
+                                    <label class="form-label m-0" for="">Proyecto</label>
+                                    <input type="text" v-model="objVigenciaFutura.proyecto">
+                                </div>
+                                <div class="form-control">
+                                    <label class="form-label m-0" for="">Valor</label>
+                                    <div class="d-flex">
+                                        <input type="number" v-model="objVigenciaFutura.valor">
+                                        <button type="button" class="btn btn-primary" @click="addVigencia()">Agregar</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <table class="table table-hover fw-normal">
+                                <thead>
+                                    <tr class="text-center">
+                                        <th>Vigencia</th>
+                                        <th>Sector</th>
+                                        <th>Fuente</th>
+                                        <th>Proyecto</th>
+                                        <th>Valor</th>
+                                        <th>Opciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr tr v-for="(det,index) in objVigenciaFutura.detalle" :key="index" class="text-center">
+                                        <td>{{det.vigencia}}</td>
+                                        <td>{{det.sector}}</td>
+                                        <td>{{det.fuente}}</td>
+                                        <td>{{det.proyecto}}</td>
+                                        <td class="text-right">{{viewFormatNumber(det.valor)}}</td>
+                                        <td>
+                                            <button type="button" class="btn btn-danger btn-sm m-0" @click="delVigencia(index)">Eliminar</button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                                <!-- <tfoot>
+                                    <tr class="fw-bold">
+                                        <td class="text-right" colspan="13">Total:</td>
+                                        <td class="text-right">{{viewFormatNumber(valorTotalDet)}}</td>
+                                    </tr>
+                                </tfoot> -->
+                            </table>
                         </div>
                     </div>
-                </div>
-
-                <div class="overflow-auto" style="height:35vh">
-                    <table class="table table-hover fw-normal">
-                        <thead>
-                            <tr class="text-center">
-                                <th>Tipo de presupuesto</th>
-                                <th>Dependendencia</th>
-                                <th>Medio pago</th>
-                                <th>Vig de gasto</th>
-                                <th>Cuenta</th>
-                                <th>Fuente</th>
-                                <th>CPC</th>
-                                <th>Indicador</th>
-                                <th>Meta</th>
-                                <th>BPIN</th>
-                                <th>Detalle sectorial</th>
-                                <th>Sectorial Gasto</th>
-                                <th>Politica</th>
-                                <th>Valor</th>
-                                <th>Opciones</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr tr v-for="(det,index) in arrayDetalles" :key="index" class="text-center">
-                                <td>{{(det.tipoPresupuesto == 1) ? "Funcionamiento" : (det.tipoPresupuesto == 2) ? "Inversión" : (det.tipoPresupuesto == 3) ? "Inv/Fun" : "Servicio a la deuda"}}</td>
-                                <td>{{det.nameDependencia}}</td>
-                                <td>{{det.medioPago}}</td>
-                                <td>{{det.nameVigGasto}}</td>
-                                <td>{{det.cuenta}}</td>
-                                <td>{{det.codFuente}}</td>
-                                <td>{{det.cpc}}</td>
-                                <td>{{det.codIndicador}}</td>
-                                <td>{{det.codMeta}}</td>
-                                <td>{{det.bpin}}</td>
-                                <td>{{det.codSectorial}}</td>
-                                <td>{{det.codGastoSectorial}}</td>
-                                <td>{{det.codPoliticaPublica}}</td>
-                                <td>{{viewFormatNumber(det.valor)}}</td>
-                                <td>
-                                    <button type="button" class="btn btn-danger btn-sm m-0" @click="delDet(index)">Eliminar</button>
-                                </td>
-                            </tr>
-                        </tbody>
-                        <tfoot>
-                            <tr class="fw-bold">
-                                <td class="text-right" colspan="13">Total:</td>
-                                <td class="text-right">{{viewFormatNumber(valorTotalDet)}}</td>
-                            </tr>
-                        </tfoot>
-                    </table>
                 </div>
             </div>
 

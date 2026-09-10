@@ -545,27 +545,33 @@
             AND pnb.seccion_presupuestal = '$filtros[dependencia]' 
             AND pnb.medio_pago = '$filtros[medio_pago]' 
             AND pnb.fuente = '$filtros[fuente]'";
-            $request = $this->select_all($sql);
-            $total = 0;
-            if(!empty($request)){
-                foreach ($request as $e) {
-                    $estado = "";
-                    $url = URL."/teso-editanotasbancarias_new.php?id=".$e['idrecibo'];
-                    array_push($arrData,array(
-                        "url"=>$url,
-                        "tipo"=>"D",
-                        "comprobante"=>"Notas bancarias",
-                        "consecutivo"=>$e['idrecibo'],
-                        "fecha"=>$e['fecha'],
-                        "estado"=>$estado,
-                        "valor"=>$e['valor'],
-                        "tercero"=>"",
-                        "objeto"=>$e['concepto']
-                    ));
-                    $total+=$e['valor'];
+
+            try{
+                $request = $this->select_all($sql);
+                $total = 0;
+                if(!empty($request)){
+                    foreach ($request as $e) {
+                        $estado = "";
+                        $url = URL."/teso-editanotasbancarias_new.php?id=".$e['idrecibo'];
+                        array_push($arrData,array(
+                            "url"=>$url,
+                            "tipo"=>"D",
+                            "comprobante"=>"Notas bancarias",
+                            "consecutivo"=>$e['idrecibo'],
+                            "fecha"=>$e['fecha'],
+                            "estado"=>$estado,
+                            "valor"=>$e['valor'],
+                            "tercero"=>"",
+                            "objeto"=>$e['concepto']
+                        ));
+                        $total+=$e['valor'];
+                    }
                 }
+                return array("data"=>$arrData,"total"=>$total);
+            } catch (\Throwable $th) {
+                return array("data"=>[],"total"=>0);
             }
-            return array("data"=>$arrData,"total"=>$total);
+            
         }
 
         public function selectSinRecibo($filtros){
@@ -592,8 +598,8 @@
             if(!empty($request)){
                 foreach ($request as $e) {
                     $sqlObj = "SELECT concepto,tercero FROM tesosinrecaudos WHERE id_recaudo = '$e[id_recaudo]'";
-                    $requestObj = $this->select($sql);
-                    $arrTercero = $e['tercero'] != "" ? getTercero($e['tercero']) : "";
+                    $requestObj = $this->select($sqlObj);
+                    $arrTercero = $requestObj['tercero'] != "" ? getTercero($requestObj['tercero']) : "";
                     $estado = "";
                     $url = URL."/teso-ingresoInternoEditar?id=".$e['idrecibo'];
                     $reflejar = URL."/ccp-sinrecibocaja-reflejar.php?idrecibo=".$e['idrecibo'];
@@ -738,41 +744,46 @@
             AND prc.medio_pago = '$filtros[medio_pago]'
             AND prc.fuente = '$filtros[fuente]'";
 
-            $request = $this->select_all($sql);
-            $total = 0;
-            if(!empty($request)){
-                foreach ($request as $e) {
-                    if($e['tipo'] == 1){
-                        $sqlr = "SELECT tercero FROM tesoliquidapredial WHERE idpredial = '$e[id_recaudo]'";
-                        $tercero = $this->select($sqlr);
-                    }else if($e['tipo'] == 2){
-                        $sqlr = "SELECT tercero FROM  tesoindustria WHERE id_industria = '$e[id_recaudo]'";
-                        $tercero = $this->select($sqlr);
-                    }else{
-                        $sqlr = "SELECT tercero FROM tesorecaudos WHERE id_recaudo = '$e[id_recaudo]'";
-                        $tercero = $this->select($sqlr);
+            try{
+                $request = $this->select_all($sql);
+                $total = 0;
+                if(!empty($request)){
+                    foreach ($request as $e) {
+                        if($e['tipo'] == 1){
+                            $sqlr = "SELECT tercero FROM tesoliquidapredial WHERE idpredial = '$e[id_recaudo]'";
+                            $tercero = $this->select($sqlr);
+                        }else if($e['tipo'] == 2){
+                            $sqlr = "SELECT tercero FROM  tesoindustria WHERE id_industria = '$e[id_recaudo]'";
+                            $tercero = $this->select($sqlr);
+                        }else{
+                            $sqlr = "SELECT tercero FROM tesorecaudos WHERE id_recaudo = '$e[id_recaudo]'";
+                            $tercero = $this->select($sqlr);
+                        }
+    
+                        $arrTercero = $tercero != "" ? getTercero($tercero['tercero']) : "";
+                        $estado = "";
+                        $url = URL."/teso-recibocajaver.php?idrecibo=".$e['idrecibo'];
+                        $reflejar = URL."/ccp-recibocaja-reflejarppto?idrecibo=".$e['idrecibo'];
+                        array_push($arrData,array(
+                            "reflejar"=>$reflejar,
+                            "url"=>$url,
+                            "tipo"=>"D",
+                            "comprobante"=>"Recibo de caja",
+                            "consecutivo"=>$e['idrecibo'],
+                            "fecha"=>$e['fecha'],
+                            "estado"=>$estado,
+                            "valor"=>$e['valor'],
+                            "tercero"=>$arrTercero['cedulanit']."-".$arrTercero['nombre'],
+                            "objeto"=>$e['descripcion']
+                        ));
+                        $total+=$e['valor'];
                     }
-
-                    $arrTercero = $e['tercero'] != "" ? getTercero($e['tercero']) : "";
-                    $estado = "";
-                    $url = URL."/teso-recibocajaver.php?idrecibo=".$e['idrecibo'];
-                    $reflejar = URL."/ccp-recibocaja-reflejarppto?idrecibo=".$e['idrecibo'];
-                    array_push($arrData,array(
-                        "reflejar"=>$reflejar,
-                        "url"=>$url,
-                        "tipo"=>"D",
-                        "comprobante"=>"Recibo de caja",
-                        "consecutivo"=>$e['idrecibo'],
-                        "fecha"=>$e['fecha'],
-                        "estado"=>$estado,
-                        "valor"=>$e['valor'],
-                        "tercero"=>$arrTercero['cedulanit']."-".$arrTercero['nombre'],
-                        "objeto"=>$e['descripcion']
-                    ));
-                    $total+=$e['valor'];
                 }
+                return array("data"=>$arrData,"total"=>$total);
+            }catch (\Throwable $th) {
+                return array("data"=>[],"total"=>0);
             }
-            return array("data"=>$arrData,"total"=>$total);
+
         }
 
         public function selectRecaudoIndustria($filtros){

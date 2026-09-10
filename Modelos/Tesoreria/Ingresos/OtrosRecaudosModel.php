@@ -306,7 +306,7 @@ class OtrosRecaudosModel extends Mysql{
         }
     }
 
-    public function getOtroRecaudoById($id) {
+    public function getOtroRecaudoById(int $id) {
         $sqlCab = 
             "SELECT
                 recaudo.fecha,
@@ -314,7 +314,9 @@ class OtrosRecaudosModel extends Mysql{
                 CASE WHEN tercero.razonsocial IS NULL OR tercero.razonsocial = '' THEN CONCAT(tercero.nombre1,' ',tercero.nombre2,' ',tercero.apellido1,' ',tercero.apellido2) ELSE tercero.razonsocial END AS nombre_tercero,
                 recaudo.concepto,
                 recaudo.estado,
-                recaudo.valortotal
+                recaudo.valortotal,
+                recaudo.fecha_reversion,
+                recaudo.concepto_reversion
             FROM
                 tesorecaudos AS recaudo
             INNER JOIN 

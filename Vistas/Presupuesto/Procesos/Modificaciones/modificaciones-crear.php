@@ -100,6 +100,13 @@
     </div>
     <div class="d-flex">
         <div class="w-50 d-flex">
+            <div class="form-control" v-if="selectModificacion!=2">
+                <label class="form-label">Sección:</label>
+                <select v-model="selectSeccion" @change="getDependencias()">
+                    <option value="">Seleccione</option>
+                    <option v-for="(data,index) in arrSecciones" :key="index" :value="data.codigo">{{data.codigo+" - "+data.nombre}}</option>
+                </select>
+            </div>
             <div class="form-control" v-show="selectTipoCuenta == 'I' && selectModificacion != 3">
                 <label class="form-label" for="">Rubro de ingresos <span class="text-danger fw-bolder">*</span>:</label>
                 <div class="d-flex">
@@ -160,7 +167,7 @@
             </div>
             <div class="form-control">
                 <label class="form-label">Dependencia:</label>
-                <select :value="selectDependencia" disabled>
+                <select v-model="selectDependencia" disabled>
                     <option value="">Seleccione</option>
                     <option v-for="(data,index) in arrDependencias" :key="index" :value="data.codigo">{{data.codigo+" - "+data.nombre}}</option>
                 </select>
@@ -198,6 +205,7 @@
                     <th>BPIN</th>
                     <th>CCPET</th>
                     <th>Fuente</th>
+                    <th v-if="selectModificacion == 3">Sección</th>
                     <th>Dependencia</th>
                     <th>Vigencia del gasto</th>
                     <th>Medio de pago</th>
@@ -213,6 +221,7 @@
                     <td>{{data.bpin+"-"+data.nombre_bpin}}</td>
                     <td>{{data.cuenta.codigo+"-"+data.cuenta.nombre}}</td>
                     <td>{{data.fuente.codigo+"-"+data.fuente.nombre}}</td>
+                    <td v-if="selectModificacion == 3">{{data.seccion+"-"+data.nombre_seccion}}</td>
                     <td>{{data.dependencia+"-"+data.nombre_dependencia}}</td>
                     <td>{{data.vigencia+"-"+data.nombre_vigencia}}</td>
                     <td class="text-center">{{data.medio_pago}}</td>
@@ -237,7 +246,7 @@
                     </td>
                 </tr>
                 <tr class="text-right fw-bold" v-if="intTipoModificacion == 1">
-                    <td class="text-nowrap" colspan="8" :class="totales.diferencia != 0 ? 'text-danger' : ''">Diferencia: {{$formatNumber(totales.diferencia)}}</td>
+                    <td class="text-nowrap" :colspan="selectModificacion==3 ? 9 : 8" :class="totales.diferencia != 0 ? 'text-danger' : ''">Diferencia: {{$formatNumber(totales.diferencia)}}</td>
                     <td class="text-nowrap">{{selectModificacion==3 ? 'Total crédito' : 'Total ingreso'}}: {{$formatNumber(totales.ingresos)}}</td>
                     <td class="text-nowrap">{{selectModificacion==3 ? 'Total contracrédito' : 'Total gastos'}}: {{$formatNumber(totales.gastos)}}</td>
                 </tr>

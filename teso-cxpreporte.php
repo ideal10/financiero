@@ -100,7 +100,7 @@ $linkbd->set_charset("utf8");
 
 
 
-            $sqlr = "SELECT * FROM tesoordenpago WHERE (estado!='R' OR estado != 'N') AND NOT EXISTS (SELECT 1 FROM tesoegresos WHERE tesoegresos.id_orden = tesoordenpago.id_orden and tesoegresos.estado='S' AND tesoegresos.fecha BETWEEN '$fechaf' AND '$fechaf2') AND tipo_mov='201' AND tesoordenpago.fecha BETWEEN '$fechaf' AND '$fechaf2'  ";
+            $sqlr = "SELECT * FROM tesoordenpago WHERE estado!='R' AND estado != 'N' AND NOT EXISTS (SELECT 1 FROM tesoegresos WHERE tesoegresos.id_orden = tesoordenpago.id_orden and tesoegresos.estado='S' AND tesoegresos.fecha BETWEEN '$fechaf' AND '$fechaf2') AND tipo_mov='201' AND tesoordenpago.fecha BETWEEN '$fechaf' AND '$fechaf2'  ";
 
             $resp = mysqli_query($linkbd, $sqlr);
             $ntr = mysqli_num_rows($resp);

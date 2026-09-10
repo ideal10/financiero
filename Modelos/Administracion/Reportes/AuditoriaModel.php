@@ -47,6 +47,7 @@
             auditoria.nombre_funcion,
             usuarios.nom_usu,
             roles.nom_rol,
+            auditoria.detalle,
             auditoria.consecutivo,
             DATE_FORMAT(auditoria.fecha,'%d/%m/%Y %h:%i%p') as fecha,
             auditoria.ip
@@ -111,7 +112,58 @@
             return $arrResponse;
         }
 
-    
+        public function selectDetalle($id){
+            $sql= " SELECT auditoria.id,
+            modulos.nombre,
+            opciones.nom_opcion,
+            auditoria.accion,
+            auditoria.nombre_funcion,
+            usuarios.nom_usu,
+            roles.nom_rol,
+            auditoria.detalle,
+            auditoria.consecutivo,
+            DATE_FORMAT(auditoria.fecha,'%d/%m/%Y %h:%i%p') as fecha,
+            auditoria.ip
+
+            FROM auditoria
+
+            INNER JOIN modulos
+            ON auditoria.modulo_id = modulos.id_modulo
+
+            INNER JOIN opciones
+            ON auditoria.opcion_id = opciones.id_opcion
+
+            INNER JOIN usuarios
+            ON auditoria.usuario_id = usuarios.id_usu
+
+            INNER JOIN roles
+            ON usuarios.id_rol = roles.id_rol
+
+            WHERE auditoria.id = ?";
+
+            $request = $this->select($sql,[$id]);
+            if(!empty($request)){
+                $detalle = $request["detalle"] != "" ? json_decode($request["detalle"],true) : [];
+
+                if(!empty($detalle) ){
+                    if(!empty($detalle["detalle"]["contenido"])){
+                        foreach($detalle["detalle"]["contenido"] as &$con){
+                            $con = explode("|",$con);
+                        }
+                    }
+
+                    if(!empty($detalle["cabecera"])){
+                        foreach($detalle["cabecera"] as &$con){
+                            $con = explode("|",$con);
+                        }
+                    }
+                }
+
+                $request["auditoria"] = $detalle;
+            }
+
+            return $request;
+        }
 
         public function getModulos(){
             $sql= " SELECT id_modulo, nombre

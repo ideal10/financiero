@@ -21,6 +21,18 @@ const app = {
                 "meta":false,
                 "tipo":"funcionamiento",
             },
+            objIngreso:{
+                "cuenta":true,
+                "fuente":true,
+                "dependencia":false,
+                "vigencia":false,
+                "medio_pago":false,
+                "indicador":false,
+                "subprograma":false,
+                "bpin":false,
+                "meta":false,
+                "tipo":"ingreso",
+            },
             objInversion:{
                 "cuenta":false,
                 "indicador":true,
@@ -52,7 +64,7 @@ const app = {
                 cancelButtonText:"No, cancelar"
             }).then(async function(result){
                 if(result.isConfirmed){
-                    const obj = [vueObj.objFuncionamiento,vueObj.objInversion];
+                    const obj = [vueObj.objFuncionamiento,vueObj.objInversion,vueObj.objIngreso];
                     const formData = new FormData();
                     formData.append("data",JSON.stringify(obj));
                     vueObj.isLoading = true;

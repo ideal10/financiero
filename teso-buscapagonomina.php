@@ -110,7 +110,6 @@ date_default_timezone_set("America/Bogota");
 		<tr><?php menu_desplegable("teso"); ?></tr>
 		<tr>
 			<td colspan="3" class="cinta">
-				<a onClick="location.href='teso-pagonomina.php'" class="mgbt"><img src="imagenes/add.png" title="Nuevo" /></a>
 				<a class="mgbt"><img src="imagenes/guardad.png" /></a>
 				<a class="mgbt"><img src="imagenes/buscad.png" /></a>
 				<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>

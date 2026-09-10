@@ -12,20 +12,76 @@
             $rubros = $data['rubros'];
             
             foreach ($rubros as $rubro) {
-                $tabla = $tipo == "I" ? "ccpetinicialing" : "ccpetinicialgastosfun";
-                $sql = "INSERT INTO $tabla(cuenta,fuente,seccion_presupuestal,vigencia_gasto,medio_pago,vigencia,valor,finalizar)
-                VALUES (?,?,?,?,?,?,?,?)";
-                
-                $this->insert($sql,[
-                    $rubro['codigo'],
-                    $rubro['codigo_fuente'],
-                    $rubro['dependencia'],
-                    $rubro['vigencia'],
-                    $rubro['medio_pago'],
-                    $vigencia,
-                    0,
-                    "N"
-                ]);
+                if($tipo != "IN"){
+                    $tabla = $tipo == "I" ? "ccpetinicialing" : "ccpetinicialgastosfun";
+                    $sql = "INSERT INTO $tabla(cuenta,fuente,seccion_presupuestal,vigencia_gasto,medio_pago,vigencia,valor,finalizar)
+                    VALUES (?,?,?,?,?,?,?,?)";
+                    
+                    $this->insert($sql,[
+                        $rubro['codigo'],
+                        $rubro['codigo_fuente'],
+                        $rubro['dependencia'],
+                        $rubro['vigencia'],
+                        $rubro['medio_pago'],
+                        $vigencia,
+                        0,
+                        "N"
+                    ]);
+                }else{
+                    $sql = "SELECT id FROM ccpproyectospresupuesto 
+                    WHERE idunidadej = ? AND codigo =? AND vigencia =? AND estado =?";
+                    $request = $this->select($sql,[
+                        $rubro['dependencia'],
+                        $rubro['codigo'],
+                        $vigencia,
+                        "S"
+                    ]);
+
+                    if(empty($request)){
+                        $sql = "INSERT INTO ccpproyectospresupuesto (
+                            idunidadej,
+                            codigo,
+                            vigencia,
+                            nombre,
+                            descripcion,
+                            aprobado,
+                            estado
+                        ) VALUES ( ?, ?, ?, ?, ?, ?, ? )
+                        ";
+    
+                        $id = $this->insert($sql,[
+                            $rubro['dependencia'],
+                            $rubro['codigo'],
+                            $vigencia,
+                            $rubro['nombre'],
+                            $rubro['nombre'],
+                            "N",
+                            "S"
+                        ]);
+                    }else{
+                        $id = $request["id"];
+                    }
+
+                    $sql = "INSERT INTO ccpproyectospresupuesto_presupuesto (
+                        codproyecto,
+                        id_fuente,
+                        medio_pago,
+                        estado,
+                        indicador_producto,
+                        metas,
+                        vigencia_gasto
+                    ) VALUES ( ?, ?, ?, ?, ?, ?, ?)";
+
+                    $this->insert($sql,[
+                        $id,
+                        $rubro['codigo_fuente'],
+                        $rubro['medio_pago'],
+                        "S",
+                        $rubro['indicador'],
+                        $rubro['meta'],
+                        $rubro['vigencia'],
+                    ]);
+                }
             }
         }
 
@@ -94,6 +150,124 @@
             ORDER BY t1.id DESC";
             $request = $this->select_all($sql);
             foreach ($request as &$req) { $req['tipo_cuenta'] = "I"; $req['existe'] = 1; }
+            return $request;
+        }
+
+        public function selectInversion(){
+            $vigencia = getVigenciaActual();
+            $sql = "SELECT DISTINCT
+            cpp.id,
+            cpp.codigo,
+            cpp.vigencia_proyecto as vigencia_cuenta,
+            cpp.nombre,
+            cpp.indicador,
+            cpp.fuente as codigo_fuente,
+            f.nombre as nombre_fuente,
+            cpp.seccion AS dependencia,
+            secp.nombre as nombre_dependencia,
+            cpp.vigencia,
+            cpp.pago as medio_pago,
+            cpp.meta,
+            cpp.origen,
+            vig.nombre as nombre_vigencia
+            FROM (
+                SELECT 
+                    cap.id,
+                    cap.codigo,
+                    cap.nombre,
+                    pp.codproyecto AS proyecto_id,
+                    cap.vigencia AS vigencia_proyecto,
+                    pp.id_fuente AS fuente,
+                    cap.idunidadej AS seccion,
+                    pp.vigencia_gasto AS vigencia,
+                    pp.medio_pago AS pago,
+                    pp.indicador_producto AS indicador,
+                    pp.metas AS meta,
+                    'inicial' AS origen
+                FROM ccpproyectospresupuesto_presupuesto pp
+                JOIN ccpproyectospresupuesto cap 
+                    ON cap.id = pp.codproyecto
+
+                UNION ALL
+
+                SELECT 
+                    cap.id,
+                    cap.codigo,
+                    cap.nombre,
+                    cap.id AS proyecto_id,
+                    pp.vigencia,
+                    pp.fuente,
+                    pp.seccion_presupuestal,
+                    pp.codigo_vigenciag,
+                    pp.medio_pago,
+                    pp.programatico,
+                    pp.meta,
+                    'traslado'
+                FROM ccpet_traslados pp
+                JOIN ccpproyectospresupuesto cap 
+                    ON cap.codigo = pp.bpim
+
+                UNION ALL
+
+                SELECT 
+                    cap.id,
+                    cap.codigo,
+                    cap.nombre,
+                    cap.id AS proyecto_id,
+                    pp.vigencia,
+                    pp.fuente,
+                    pp.seccion_presupuestal,
+                    pp.codigo_vigenciag,
+                    pp.medio_pago,
+                    pp.programatico,
+                    pp.meta,
+                    'adicion'
+                FROM ccpet_adiciones pp
+                JOIN ccpproyectospresupuesto cap 
+                    ON cap.codigo = pp.bpim
+
+                UNION ALL
+
+                SELECT 
+                    cap.id,
+                    cap.codigo,
+                    cap.nombre,
+                    cap.id AS proyecto_id,
+                    pp.vigencia,
+                    pp.fuente,
+                    pp.seccion_presupuestal,
+                    pp.codigo_vigenciag,
+                    pp.medio_pago,
+                    pp.programatico,
+                    pp.meta,
+                    'reduccion'
+                FROM ccpet_reducciones pp
+                JOIN ccpproyectospresupuesto cap 
+                    ON cap.codigo = pp.bpim
+
+            ) cpp
+			LEFT JOIN ccpproyectospresupuesto cp ON cp.id = cpp.proyecto_id
+            INNER JOIN pptoseccion_presupuestal secp ON secp.id_seccion_presupuestal = cpp.seccion
+            INNER JOIN ccpet_vigenciadelgasto vig ON vig.codigo = cpp.vigencia
+            LEFT JOIN ccpet_fuentes_cuipo f ON f.codigo_fuente = cpp.fuente
+            WHERE cp.estado = 'S' AND cp.vigencia = $vigencia AND cpp.vigencia_proyecto = $vigencia 
+            GROUP BY cpp.codigo, cpp.fuente, cpp.seccion, cpp.vigencia, cpp.pago,cpp.indicador,cpp.meta
+            ORDER BY cpp.id DESC";
+
+            $request = $this->select_all($sql);
+            
+            foreach ($request as &$req) { 
+                $req['nombre_indicador'] = getPaginacionIndicadores(1,1,"",$req['indicador'])['data'][0]['nombre'];
+                $req['nombre_meta'] = getPlanNombreMeta([
+                    "bpin"=>$req['codigo'],
+                    "meta"=>$req['meta'],
+                    "indicador"=>$req['indicador'],
+                    "vigencia"=>$req['vigencia_cuenta']
+                ]);
+                $req['tipo_cuenta'] = "IN"; 
+                $req['existe'] = 1; 
+            }
+
             return $request;
         }
     }

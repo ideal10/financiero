@@ -50,9 +50,9 @@
             if (!empty($request)) {
                 if ($request['puede_anular'] != 1) {
                     $arrResponse = array("status" => false, "msg" => "No se puede anular,   ya existe un detalle relacionado");
-                } elseif (!checkBlock($_SESSION['cedulausu'], $request['fecha'])) {
+                } /* elseif (!checkBlock($_SESSION['cedulausu'], $request['fecha'])) {
                     $arrResponse = array("status" => false, "msg" => "No es posible anular, la fecha está bloqueada");
-                } else {
+                }  */else {
                     $result = $this->updateStatus($id, $vigencia);
                     if ($result == 1) {
                         insertAuditoria("ccpet_auditoria", "ccpet_funciones_id", 41, "Anular", $id, "Registro Presupuestal", "ccpet_funciones");

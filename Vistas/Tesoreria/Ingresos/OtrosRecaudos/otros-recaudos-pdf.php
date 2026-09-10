@@ -108,15 +108,16 @@ if(!empty($arrCab)){
     $strTitulo = $data['titulo_pagina'];
     $strRazon = configBasica()['razonsocial'];
     $strFecha = $arrCab['fecha'];
-    $estado = $arrCab['estado'] == 'S' ? 'Pendiente de pago' : ($arrCab['estado'] == 'P' ? 'Pago realizado' : 'Pago anulado');
+    $estado = $arrCab['estado'] == 'S' ? 'Pendiente de pago' : ($arrCab['estado'] == 'P' ? 'Pago realizado' : ($arrCab['estado'] == 'R' ? 'Reversado' : 'Pago anulado'));
     $idFuncion = getIdFuncionAuditoria('teso_funciones', 'Otros Recaudos');
     $hechoPor = getCedulaAuditoria("teso_auditoria", "teso_funciones_id", $idFuncion, "Crear", $consecutivo);
 
     $sqlBarras = "SELECT codigo, codini FROM codigosbarras WHERE estado='S' AND tipo='04'";
     $rowBarras = $con->select($sqlBarras);
     $fecdi = explode('-', $arrCab['fecha']);
-    $cod02 = date("Y"); //codigo tipo recaudo
-    $cod03 = str_pad($consecutivo, 4, "0", STR_PAD_LEFT);//Numero Liquidacion
+    //$cod02 = date("Y"); //codigo tipo recaudo
+    $cod02 = "3";//codigo tipo recaudo
+    $cod03 = str_pad($consecutivo, 7, "0", STR_PAD_LEFT);//Numero Liquidacion
     $cod04 = "";
     $cod05 = "";//codigo cuenta bancaria
     $cod06 = str_pad($arrCab['valortotal'], 10, "0", STR_PAD_LEFT);//total a pagar
@@ -142,6 +143,7 @@ if(!empty($arrCab)){
     $pdf->strModulo = $strModulo;
     $pdf->strTitulo = $strTitulo;
     $pdf->intConsecutivo = $consecutivo;
+    $pdf->strEstado = $arrCab['estado'];
     $pdf->SetDocInfoUnicode (true);
     // set document information
     $pdf->SetCreator(PDF_CREATOR);

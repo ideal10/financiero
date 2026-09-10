@@ -77,7 +77,8 @@
 						"bpin"=>strClean($_POST['bpin']),
 						"indicador"=>strClean($_POST['indicador']),
 						"vigencia"=>strClean($_POST['vigenCDP']),
-						"meta"=>''
+						"meta"=>'',
+						"con"=>$this->model
 					];
 					$saldo = saldoRubroGastoCcpet($saldoParametros);
 					echo json_encode(["saldo"=>$saldo],JSON_UNESCAPED_UNICODE);

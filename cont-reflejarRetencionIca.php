@@ -106,20 +106,21 @@ date_default_timezone_set("America/Bogota");
 		</button>
 	</div>
 	<?php
-	if ($_GET['numpag'] != "") {
-		$oculto = $_POST['oculto'];
-		if ($oculto != 2) {
-			$_POST['numres'] = $_GET['limreg'];
-			$_POST['numpos'] = $_GET['limreg'] * ($_GET['numpag'] - 1);
-			$_POST['nummul'] = $_GET['numpag'] - 1;
+		if ($_GET['numpag'] != "") {
+			$oculto = $_POST['oculto'];
+			if ($oculto != 2) {
+				$_POST['numres'] = $_GET['limreg'];
+				$_POST['numpos'] = $_GET['limreg'] * ($_GET['numpag'] - 1);
+				$_POST['nummul'] = $_GET['numpag'] - 1;
+			}
+		} else {
+			if ($_POST['nummul'] == "") {
+				$_POST['numres'] = 10;
+				$_POST['numpos'] = 0;
+				$_POST['nummul'] = 0;
+			}
+			isset($_POST['fecha']) ? $_POST['fecha'] : date('d/m/Y', strtotime('first day of this month')); 
 		}
-	} else {
-		if ($_POST['nummul'] == "") {
-			$_POST['numres'] = 10;
-			$_POST['numpos'] = 0;
-			$_POST['nummul'] = 0;
-		}
-	}
 	?>
 	<form name="form2" method="post" action="cont-reflejarRetencionIca.php">
 		<?php
@@ -151,7 +152,7 @@ date_default_timezone_set("America/Bogota");
 				<td style="width:30%"><input type="serch" name="nombre" id="nombre" style="width:95%" value="<?php echo $_POST['nombre'] ?>" /></td>
 				<td class="saludo1" style="width:2cm;">Fecha inicial:</td>
 				<td style="width:10%;">
-					<input name="fecha" type="text" value="<?php echo $_POST['fecha'] ?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;height:30px;" title="DD/MM/YYYY" placeholder="DD/MM/YYYY" onchange="" />&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971545');" title="Calendario" class="icobut" />
+					<input name="fecha" type="text" value="<?php echo isset($_POST['fecha']) ? $_POST['fecha'] : date('d/m/Y', strtotime('first day of this month')); ?>" maxlength="10" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" id="fc_1198971545" onKeyDown="mascara(this,'/',patron,true)" style="width:75%;height:30px;" title="DD/MM/YYYY" placeholder="DD/MM/YYYY" onchange="" />&nbsp;<img src="imagenes/calendario04.png" onClick="displayCalendarFor('fc_1198971545');" title="Calendario" class="icobut" />
 				</td>
 				<td class="saludo1" style="width:2cm;">Fecha final:</td>
 				<td style="width:10%;">
@@ -160,69 +161,135 @@ date_default_timezone_set("America/Bogota");
 				<td style="padding-bottom:0px"><em class="botonflecha" onClick="buscarbotonfiltro();">Buscar</em></td>
 			</tr>
 		</table>
+		
 		<input name="var1" id="var1" type="hidden" value=<?php echo $_POST['var1']; ?>>
 		<input name="oculto" id="oculto" type="hidden" value="1">
 		<div class="subpantalla" style="height:68.5%; width:99.6%; overflow-x:hidden;" id="divdet">
 			<?php
 			$oculto = $_POST['oculto'];
 			if ($_POST['oculto'] == 2) {
+				$fechaf = $_POST['fecha'];
+				$bloq = bloqueos($_SESSION['cedulausu'], $fechaf);
+				//if ($bloq >= 1) {
+				if(1==1){
+					$consec = $_POST['var1'];
 
-				$consec = $_POST['var1'];
+					$sqlr = "DELETE FROM comprobante_cab WHERE numerotipo = '$consec' AND tipo_comp = '43'";
+					mysqli_query($linkbd, $sqlr);
 
-				$sqlr = "DELETE FROM comprobante_cab WHERE numerotipo = '$consec' AND tipo_comp = '43'";
-				mysqli_query($linkbd, $sqlr);
+					$sqlr = "DELETE FROM comprobante_det WHERE id_comp='43 $consec' ";
+					mysqli_query($linkbd, $sqlr);
 
-				$sqlr = "DELETE FROM comprobante_det WHERE id_comp='43 $consec' ";
-				mysqli_query($linkbd, $sqlr);
+					$sqlr = "SELECT fecha, concepto, valor, banco, tercero, estado, vigencia, sanciones, intereses FROM tesoindustriaretenciones_cab WHERE id = '$consec'";
+					$resp = mysqli_query($linkbd, $sqlr);
+					$row = mysqli_fetch_object($resp);
 
-				$sqlr = "SELECT fecha, concepto, valor, banco, tercero, estado FROM tesoindustriaretenciones_cab WHERE id = '$consec'";
-				$resp = mysqli_query($linkbd, $sqlr);
-				$row = mysqli_fetch_object($resp);
+					$varEstado = 1;
+					if($row->estado != 'S'){
+						$varEstado = 0;
+					}
 
-				$varEstado = 1;
-				if($row->estado != 'S'){
-					$varEstado = 0;
-				}
+					//********Comprobante contable cabecera
 
-				//********Comprobante contable cabecera
+					$sqlr = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) VALUES ($consec, 43, '$row->fecha', '" . strtoupper($row->concepto) . "', 0, $row->valor, $row->valor, 0, '$varEstado')";
+					mysqli_query($linkbd, $sqlr);
 
-				$sqlr = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) VALUES ($consec, 43, '$row->fecha', '" . strtoupper($row->concepto) . "', 0, $row->valor, $row->valor, 0, '$varEstado')";
-				mysqli_query($linkbd, $sqlr);
+					$sqlbanco = "SELECT cuenta FROM tesobancosctas WHERE ncuentaban = '$row->banco'";
+					$resbanco = mysqli_query($linkbd, $sqlbanco);
+					$rowbanco = mysqli_fetch_row($resbanco);
+					$cuentacbr = $rowbanco[0];
 
-				//********Comprobante contable detalle
-				$sqldet = "SELECT valor, tercero FROM tesoindustriaretenciones_det WHERE id_cab = '$consec'";
-				$resdet = mysqli_query($linkbd, $sqldet);
-				while ($rowdet = mysqli_fetch_object($resdet)){
-					$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P11' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P11' AND tipo='C' AND fechainicial<='$row->fecha')";
-					$res2 = mysqli_query($linkbd, $sqlr2);
-					while ($row2 = mysqli_fetch_row($res2)) {
-						$vigentem = '2025';
-						if ($row2[3] == 'N') {
-							if ($row2[6] == 'S') {
-								$valordeb = $rowdet->valor;
-								$valorcred = 0;
-								/* $sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) VALUES ('43 $consec', '$row2[4]','$rowdet->tercero','$row2[5]','Retenciones Industria y Comercio','','$valordeb','$valorcred', '1', '$vigentem')";
-								mysqli_query($linkbd, $sqlr); */
+					//********Comprobante contable sanciones
+					if($row->sanciones){
+						$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='00' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='00' AND tipo='C' AND fechainicial<='$row->fecha')";
+						$res2 = mysqli_query($linkbd, $sqlr2);
+						while ($row2 = mysqli_fetch_row($res2)) {
+							$vigentem = $row->vigencia;
+							if ($row2[3] == 'N') {
+								if ($row2[6] == 'S') {
+									$valordeb = $row->sanciones;
+									$valorcred = 0;
 
-								$sqlbanco = "SELECT cuenta FROM tesobancosctas WHERE ncuentaban = '$row->banco'";
-								$resbanco = mysqli_query($linkbd, $sqlbanco);
-								$rowbanco = mysqli_fetch_row($resbanco);
-								$cuentacbr = $rowbanco[0];
+									$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque, valdebito,valcredito,estado,vigencia) VALUES ('43 $consec','$cuentacbr','$row->tercero','$row2[5]','Sancion Industria y Comercio Banco','','$valordeb','$valorcred', '1','$vigentem')";
+									mysqli_query($linkbd, $sqlr);
 
-								$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque, valdebito,valcredito,estado,vigencia) VALUES ('43 $consec','$cuentacbr','$rowdet->tercero','$row2[5]','Retenciones Industria y Comercio Banco','','$rowdet->valor','0', '1','$vigentem')";
-								mysqli_query($linkbd, $sqlr);
-
-								/* $sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) VALUES ('43 $consec', '$row2[4]','$rowdet->tercero','$row2[5]','Retenciones Industria y Comercio','','0','$rowdet->valor', '1', '$vigentem')";
-								mysqli_query($linkbd, $sqlr); */
-							} else {
-								$valordeb = 0;
-								$valorcred = $rowdet->valor;
-								$cuenta_retencionica = $row2[4];
-								$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) VALUES ('43 $consec', '$row2[4]','$rowdet->tercero','$row2[5]','Retenciones Industria y Comercio','','$valordeb','$valorcred', '1', '$vigentem')";
-								mysqli_query($linkbd, $sqlr);
+								} else {
+									$valordeb = 0;
+									$valorcred = $row->sanciones;
+									$cuenta_retencionica = $row2[4];
+									$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) VALUES ('43 $consec', '$row2[4]','$row->tercero','$row2[5]','Sancion Industria y Comercio','','$valordeb','$valorcred', '1', '$vigentem')";
+									mysqli_query($linkbd, $sqlr);
+								}
 							}
 						}
 					}
+
+					//********Comprobante contable intereses
+					if($row->intereses){
+						$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P16' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P16' AND tipo='C' AND fechainicial<='$row->fecha')";
+						$res2 = mysqli_query($linkbd, $sqlr2);
+						while ($row2 = mysqli_fetch_row($res2)) {
+							$vigentem = $row->vigencia;
+							if ($row2[3] == 'N') {
+								if ($row2[6] == 'S') {
+									$valordeb = $row->intereses;
+									$valorcred = 0;
+
+									$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque, valdebito,valcredito,estado,vigencia) VALUES ('43 $consec','$cuentacbr','$row->tercero','$row2[5]','Intereses Industria y Comercio Banco','','$valordeb','$valorcred', '1','$vigentem')";
+									mysqli_query($linkbd, $sqlr);
+
+								} else {
+									$valordeb = 0;
+									$valorcred = $row->intereses;
+									$cuenta_retencionica = $row2[4];
+									$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) VALUES ('43 $consec', '$row2[4]','$row->tercero','$row2[5]','intereses Industria y Comercio','','$valordeb','$valorcred', '1', '$vigentem')";
+									mysqli_query($linkbd, $sqlr);
+								}
+							}
+						}
+					}
+
+					//********Comprobante contable detalle
+					$sqldet = "SELECT valor, tercero FROM tesoindustriaretenciones_det WHERE id_cab = '$consec'";
+					$resdet = mysqli_query($linkbd, $sqldet);
+					while ($rowdet = mysqli_fetch_object($resdet)){
+						if($row->valor > 0){
+							$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P11' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P11' AND tipo='C' AND fechainicial<='$row->fecha')";
+							$res2 = mysqli_query($linkbd, $sqlr2);
+							while ($row2 = mysqli_fetch_row($res2)) {
+								$vigentem = '2025';
+								if ($row2[3] == 'N') {
+									if ($row2[6] == 'S') {
+										$valordeb = $rowdet->valor;
+										$valorcred = 0;
+
+										$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque, valdebito,valcredito,estado,vigencia) VALUES ('43 $consec','$cuentacbr','$rowdet->tercero','$row2[5]','Retenciones Industria y Comercio Banco','','$rowdet->valor','0', '1','$vigentem')";
+										mysqli_query($linkbd, $sqlr);
+
+
+									} else {
+										$valordeb = 0;
+										$valorcred = $rowdet->valor;
+										$cuenta_retencionica = $row2[4];
+										$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle, cheque,valdebito,valcredito,estado,vigencia) VALUES ('43 $consec', '$row2[4]','$rowdet->tercero','$row2[5]','Retenciones Industria y Comercio','','$valordeb','$valorcred', '1', '$vigentem')";
+										mysqli_query($linkbd, $sqlr);
+									}
+								}
+							}
+						}
+					}
+				} else {
+					echo "
+					<script>
+						Swal.fire({
+							icon: 'error',
+							title: 'Error!',
+							text: 'No Tiene los Permisos para Modificar este Documento',
+							confirmButtonText: 'Continuar',
+							confirmButtonColor: '#FF121A',
+							timer: 2500
+						});
+					</script>";
 				}
 			}
 
@@ -322,7 +389,7 @@ date_default_timezone_set("America/Bogota");
 							<td colspan='6' id='RecEnc'>Recaudos Encontrados: $ntr2</td>
 						</tr>
 						<tr class='titulos2'>
-							<td style='width:5%'>Codigo</td>
+							<td style='width:5%'>Código</td>
 							<td style='width:15%'>Periodo</td>
 							<td style='width:8%'>Fecha</td>
 							<td >Contribuyente</td>
@@ -369,16 +436,15 @@ date_default_timezone_set("America/Bogota");
 					$meses = explode("-", $row[3]);
 					$meses_letras = array_map('mesletras', $meses);
 					$infomeses = implode(" - ", $meses_letras);
-					echo $infomese;
 					echo
 					"<tr class='$iter' $estilo' >
-									<td>$row[0]</td>
-									<td>$infomeses</td>
-									<td>$row[1]</td>
-									<td>  $row[5] - $tr</td>
-									<td style='text-align:right;'>$" . number_format($row[4], 2, ',', '.') . "  </td>
-									<td style='text-align:center;' onClick=\"reflejar('$row[0]')\" ><img src='imagenes/reflejar1.png' style='width:18px' title='Ver'></td>
-								</tr>";
+							<td>$row[0]</td>
+							<td>$infomeses</td>
+							<td>$row[1]</td>
+							<td>  $row[5] - $tr</td>
+							<td style='text-align:right;'>$" . number_format($row[4], 2, ',', '.') . "  </td>
+							<td style='text-align:center;' onClick=\"reflejar('$row[0]')\" ><img src='imagenes/reflejar1.png' style='width:18px' title='Ver'></td>
+						</tr>";
 					$con += 1;
 					$aux = $iter;
 					$iter = $iter2;

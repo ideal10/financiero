@@ -61,7 +61,7 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 
 		function direccionaComprobante(idCat, tipo_compro, num_compro) {
 
-			window.open("cont-buscacomprobantes.php?idCat=" + idCat + "&tipo_compro=" + tipo_compro + "&num_compro=" + num_compro);
+			window.open("contabilidad/procesos/comprobantes/buscar/" + idCat + "/" + tipo_compro + "/" + num_compro);
 		}
 
 		$(window).load(function() {
@@ -71,14 +71,18 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 
 	<?php
 
-	$scrtop = @$_GET['scrtop'];
-	if ($scrtop == "") $scrtop = 0;
-	echo "<script>
-					window.onload=function()
-					{
-						$('#divdet').scrollTop(" . $scrtop . ")
-					}
-				</script>";
+		$scrtop = @$_GET['scrtop'];
+		if ($scrtop == "") $scrtop = 0;
+		echo "
+		<script>
+			window.onload=function()
+			{
+				$('#divdet').scrollTop(" . $scrtop . ")
+			}
+		</script>";
+		if (!($_POST['oculto'])) {	
+			$_POST['estadot'] = '1';
+		}
 	?>
 </head>
 
@@ -144,6 +148,27 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 					<input type="search" name="fechafin" id="fechafin" title="DD/MM/YYYY" value="<?php echo $_POST['fechafin']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" class="colordobleclik" placeholder="DD/MM/YYYY" onDblClick="displayCalendarFor('fechafin');" autocomplete="off" onChange="" style="text-align: center;" />
 				</td>
 
+				<td class="tamano01">Estado: </td>
+				<td>
+					<select name="estadot" onKeyUp="return tabular(event,this)" style="width:90%;">
+						<?php
+							echo "<option value='1'";
+							if ($_POST['estadot'] == '1') {
+								echo "SELECTED";
+								$grupoSeleccionado = 'grupo4';
+							}
+							echo ">1 - Todos</option>";
+
+							echo "<option value='2'";
+							if ($_POST['estadot'] == '2') {
+								echo "SELECTED";
+								$grupoSeleccionado = 'grupo3';
+							}
+							echo ">2 - Con diferencias</option>";
+						?>
+					</select>	
+				</td>	
+
 				<td style="padding-bottom:0px">
 					<em class="botonflechaverde" id="filtro" onclick="generarInforme();">Generar Informe</em>
 				</td>
@@ -203,7 +228,7 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 						$sqlReciboCaja = "SELECT fecha, id_egreso, tercero, id_orden
 								FROM tesoegresosnomina
 								WHERE estado = 'S' AND fecha BETWEEN '$fechaInicial' AND '$fechaFinal' 
-								ORDER BY id_egreso ASC";
+								ORDER BY id_egreso DESC";
 						$resReciboCaja = mysqli_query($linkbd, $sqlReciboCaja);
 						while ($rowReciboCaja = mysqli_fetch_assoc($resReciboCaja)) {
 
@@ -235,15 +260,27 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 								}
 							}
 							$nombreTercero = buscatercero($rowReciboCaja['tercero']);
-							echo "
-									<tr class='$co' style='text-transform:uppercase; text-align:center; $estilo;' ondblclick=\"direccionaComprobante(" . $rowIdCat['id_cat'] . ", $codigoComprobante, " . $rowReciboCaja['id_egreso'] . ");\">
-										<td style='width: 10%;'> " . $rowReciboCaja['id_egreso'] . " (" . $rowReciboCaja['id_orden'] . ") </td>
-										<td style='width: 10%;'> " . date('d-m-Y', strtotime($rowReciboCaja['fecha'])) . " </td>
-										<td style='text-align: left;'> " . $rowComprobanteCab['concepto'] . " - $nombreTercero</td>
-										<td style='width: 10%;'> $ " . number_format(round($valorTotalRecibo, 2), 2, ',', '.') . " </td>
-										<td style='width: 10%;'> $ " . number_format($valorBanco, 2, ',', '.') . " </td>
-										<td style='width: 10%;'> $ " . number_format(round($diferencia, 2), 2, ',', '.') . " </td>
-									</tr>";
+							$mostrarFila = ($_POST['estadot'] == '1') || ($diferencia != 0);
+
+							if ($mostrarFila):
+								$idEgreso = "{$rowReciboCaja['id_egreso']} ({$rowReciboCaja['id_orden']})";
+								$fecha = date('d-m-Y', strtotime($rowReciboCaja['fecha']));
+								$concepto = "{$rowComprobanteCab['concepto']} - $nombreTercero";
+								$totalRecibo = "$ " . number_format(round($valorTotalRecibo, 2), 2, ',', '.');
+								$banco = "$ " . number_format($valorBanco, 2, ',', '.');
+								$diferenciaFormateada = "$ " . number_format(round($diferencia, 2), 2, ',', '.');
+								
+								echo <<<HTML
+								<tr class='$co' style='text-transform:uppercase; text-align:center; $estilo;' ondblclick="direccionaComprobante({$rowIdCat['id_cat']}, $codigoComprobante, {$rowReciboCaja['id_egreso']});">
+									<td style='width: 10%;'>$idEgreso </td>
+									<td style='width: 10%;'>$fecha </td>
+									<td style='text-align: left;'>$concepto </td>
+									<td style='width: 10%;'>$totalRecibo </td>
+									<td style='width: 10%;'>$banco </td>
+									<td style='width: 10%;'>$diferenciaFormateada </td>
+								</tr>
+							HTML;
+							endif;
 							$aux = $co;
 							$co = $co2;
 							$co2 = $aux;

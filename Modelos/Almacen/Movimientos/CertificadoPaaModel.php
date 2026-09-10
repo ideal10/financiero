@@ -189,7 +189,7 @@ class CertificadoPaaModel extends Mysql
 
     public function getAllCertificadosPaginacion($campoBusqueda, $limitePagina, $paginaActual)
     {
-        $limit = $filtroBusqueda = "";
+        $limit = $filtroCertificado = $filtroPaa = $filtroEstado = "";
 
         $inicio = ($paginaActual - 1) * $limitePagina;
 
@@ -197,8 +197,16 @@ class CertificadoPaaModel extends Mysql
             $limit = "LIMIT $inicio, $limitePagina";
         }
 
-        if (!empty($campoBusqueda)) {
-            $filtroBusqueda = "AND codigo LIKE '$campoBusqueda%' OR codigo_paa LIKE '$campoBusqueda%' OR descripcion LIKE '%$campoBusqueda%'";
+        if (!empty($campoBusqueda['search_certificado'])) {
+            $filtroCertificado = "AND codigo = '$campoBusqueda[search_certificado]'";
+        }
+
+        if (!empty($campoBusqueda['search_paa'])) {
+            $filtroPaa = "AND codigo_paa = '$campoBusqueda[search_paa]'";
+        }
+
+        if (!empty($campoBusqueda['search_estado'])) {
+            $filtroEstado = "AND estado = '$campoBusqueda[search_estado]'";
         }
 
         $sqlCertificados = "
@@ -215,7 +223,9 @@ class CertificadoPaaModel extends Mysql
                 inve_certificado_paa
             WHERE
                 vigencia = $this->vigenciaUsuario
-                $filtroBusqueda
+                $filtroCertificado
+                $filtroPaa
+                $filtroEstado
             ORDER BY
                 codigo DESC
             $limit
@@ -230,7 +240,8 @@ class CertificadoPaaModel extends Mysql
                 inve_certificado_paa
             WHERE
                 vigencia = $this->vigenciaUsuario
-                $filtroBusqueda
+                $filtroCertificado
+                $filtroPaa
             ORDER BY
                 codigo DESC
         ";

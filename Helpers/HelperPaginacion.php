@@ -47,7 +47,8 @@
             GROUP BY cab.bpin,cab.seccion,cab.dependencia,cab.sector,cab.programa
             ORDER BY cab.id DESC $limit";
 
-            $sqlTotal = "SELECT count(*) as total
+            $sqlTotal = "SELECT 
+            cab.id
             FROM plan_banco_proyectos cab 
             INNER JOIN plan_pdt pdt ON cab.pdt_id = pdt.id
             INNER JOIN para_periodos_gobierno AS pg ON pdt.periodo_gobierno_id = pg.id 
@@ -55,9 +56,10 @@
             INNER JOIN ccpetsectores se ON cab.sector = se.codigo
             LEFT JOIN pptouniejecu sec ON sec.id_cc = cab.seccion
             LEFT JOIN pptoseccion_presupuestal dep ON dep.id_seccion_presupuestal = cab.dependencia AND YEAR(cab.fecha_registro) = dep.vigencia
-            WHERE cab.sector LIKE '$strSector%' AND cab.programa LIKE '$strPrograma%' 
-            AND cab.bpin LIKE '$strBpin%' AND cab.inscrito = 1 $intBpin
-            GROUP BY cab.bpin,cab.seccion,cab.dependencia,cab.sector,cab.programa";
+            LEFT JOIN planacareas ar ON ar.codarea = cab.responsable
+            WHERE cab.sector LIKE '$strSector%' AND cab.programa LIKE '$strPrograma%'  AND cab.bpin LIKE '$strBpin%' AND cab.inscrito = 1 $intBpin
+            GROUP BY cab.bpin,cab.seccion,cab.dependencia,cab.sector,cab.programa
+            ORDER BY cab.id DESC";
 
             $request = $con->select_all($sql);
 
@@ -67,7 +69,8 @@
                 $det['total_programado'] = $totalProgramado;
             }
 
-            $totalRecords = $con->select($sqlTotal)['total'];
+            $totalRecords = count($con->select_all($sqlTotal));
+
             $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
             $totalPages = $totalPages == 0 ? 1 : $totalPages;
             
@@ -573,7 +576,7 @@
             if($intPaginas != 0){
                 $limit = " LIMIT $intInicio,$intPaginas";
             }
-            $con = new Mysql();
+            $con = isset($filtro['con']) ? $filtro['con'] : new Mysql();
             $sql = "SELECT
                     IF(cab.codigo_auxiliar IS NULL OR cab.codigo_auxiliar = '', cab.codigo, CONCAT(cab.codigo, '-', cab.codigo_auxiliar)) AS codigo,
                     IF(cab.codigo_auxiliar IS NULL OR cab.codigo_auxiliar = '', cab.nombre, CONCAT(cab.nombre, '-', cab.nombre_auxiliar)) AS nombre,
@@ -673,7 +676,8 @@
                 $limit = " LIMIT $intInicio,$intPaginas";
             }
 
-            $con = new Mysql();
+
+            $con = isset($filtros['con']) ? $filtros['con'] : new Mysql();
             $sql = "SELECT 
             IF(cab.codigo_auxiliar IS NULL OR cab.codigo_auxiliar = '', cab.codigo, CONCAT(cab.codigo, '-', cab.codigo_auxiliar)) AS codigo,
             IF(cab.codigo_auxiliar IS NULL OR cab.codigo_auxiliar = '', cab.nombre, CONCAT(cab.nombre, '-', cab.nombre_auxiliar)) AS nombre,
@@ -744,6 +748,7 @@
                     "medio_pago"=>$pro['medio_pago'],
                     "fuente"=>$pro['fuente'],
                     "vig_gasto"=>$pro['vigencia'],
+                    "con"=>$con,
                 ]);
 
                 $saldo = 0;
@@ -794,7 +799,7 @@
                 $strProducto = " AND SUBSTR(cpp.indicador,1,7) = '$strProducto'";
             }
 
-            $con = new Mysql();
+            $con = isset($filtros['con']) ? $filtros['con'] : new Mysql();$con = new Mysql();
             $sql = "SELECT DISTINCT
             cpp.id,
             cpp.codigo,
@@ -1062,7 +1067,7 @@
                 $limit = " LIMIT $intInicio,$intPaginas";
             }
             $con = new Mysql();
-            $sql="SELECT codigo_fuente as codigo, nombre
+            $sql="SELECT id,codigo_fuente as codigo, nombre
             FROM ccpet_fuentes_cuipo
             WHERE version = '1' AND (codigo_fuente LIKE '%$strBuscar%' OR nombre LIKE '%$strBuscar%') ORDER BY codigo_fuente $limit";
 
@@ -1189,7 +1194,7 @@
         }
 
         public static function rubrosPlaneacion($intPaginas,$intPaginaNow,$strSector,$strPrograma,$strProducto,$strBuscar,$filtros=[]){
-            $con = new Mysql();
+            $con = isset($filtros['con']) ? $filtros['con'] : new Mysql();
             $vigencia = getVigenciaActual();
             $limit ="";
             $intInicio = ($intPaginaNow-1)*$intPaginas;
@@ -1303,6 +1308,45 @@
                 "programas"=>getProgramasBancoProyectos(),
                 "productos"=>getProductosBancoProyectos(),
             );
+            return $arrResponse;
+        }
+
+        public static function mediosDePago($intPaginas,$intPaginaNow,$strBuscar){
+            $limit ="";
+            $intInicio = ($intPaginaNow-1)*$intPaginas;
+            if($intPaginas != 0){
+                $limit = " LIMIT $intInicio,$intPaginas";
+            }
+
+            $con = new Mysql();
+            $sql = "SELECT nombre, cuentacontable as cuenta, tercero as cuenta_banco, id as medio_pago 
+            FROM tesomediodepago 
+            WHERE estado='S' AND (
+                nombre LIKE '$strBuscar%' OR 
+                cuentacontable LIKE '$strBuscar%' OR
+                tercero LIKE '$strBuscar%'
+            ) $limit";
+
+            $sqlTotal = "SELECT count(*) as total
+            FROM tesomediodepago 
+            WHERE estado='S' AND (
+                nombre LIKE '$strBuscar%' OR 
+                cuentacontable LIKE '$strBuscar%' OR
+                tercero LIKE '$strBuscar%'
+            )";
+
+            $request = $con->select_all($sql);
+            $totalRecords = $con->select($sqlTotal)['total'];
+
+            $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
+            $totalPages = $totalPages == 0 ? 1 : $totalPages;
+
+            $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));
+            if ($startPage + CANT_BTNS - 1 > $totalPages) {
+                $startPage = max(1, $totalPages - CANT_BTNS + 1);
+            }
+            $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
+            $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
             return $arrResponse;
         }
     }

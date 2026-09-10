@@ -1,5 +1,7 @@
 <?php
 
+use PhpOffice\PhpSpreadsheet\Calculation\MathTrig\Round;
+
 	require_once '../../comun.inc';
     require '../../funciones.inc';
     require '../../funcionesSP.inc.php';
@@ -93,16 +95,16 @@
                 $consumo += $rowConsumo[0];
                 $subsidio += $rowSubsidiado[0];
                 $contribucion += $rowContribucion[0];
-                $subtotal += $rowSubsidiado[0] - $rowContribucion[0];
+                $subtotal += round(($rowSubsidiado[0] - $rowContribucion[0]), 2);
         
                 $datosTemp[0] = "$rowEstratos[0] - $rowEstratos[1]";
-                $datosTemp[1] = $rowCargoFijo[0];
-                $datosTemp[2] = $rowLectura[0];
-                $datosTemp[3] = $rowCargoFijo[1];
-                $datosTemp[4] = $rowConsumo[0];
-                $datosTemp[5] = $rowSubsidiado[0];
-                $datosTemp[6] = $rowContribucion[0];
-                $datosTemp[7] = $rowSubsidiado[0] - $rowContribucion[0];
+                $datosTemp[1] = round($rowCargoFijo[0], 2);
+                $datosTemp[2] = round($rowLectura[0], 2);
+                $datosTemp[3] = round($rowCargoFijo[1], 2);
+                $datosTemp[4] = round($rowConsumo[0], 2);
+                $datosTemp[5] = round($rowSubsidiado[0], 2);
+                $datosTemp[6] = round($rowContribucion[0], 2);
+                $datosTemp[7] = round(($rowSubsidiado[0] - $rowContribucion[0]), 2);
                 array_push($datos, $datosTemp);
             }   
 

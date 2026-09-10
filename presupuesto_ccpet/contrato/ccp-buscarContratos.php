@@ -5,6 +5,8 @@
     require '../../funcionesSP.inc.php';
     session_start();
 
+    set_time_limit(1200);
+
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 
@@ -33,16 +35,20 @@
             $critNumContrato = " AND contrato LIKE '%".$_POST['numContrato']."%' ";
         }
 
-        $sqlr = "SELECT vigencia, consvigencia, fecha, detalle, tercero, contrato, idcdp FROM ccpetrp WHERE estado!='N' AND estado!='R' $critFecha $critNumContrato ORDER BY consvigencia DESC";
+        $sqlr = "SELECT vigencia, consvigencia, fecha, detalle, tercero, contrato, idcdp FROM ccpetrp WHERE estado!='N' AND tipo_mov='201' $critFecha $critNumContrato ORDER BY consvigencia DESC";
         $res = mysqli_query($linkbd, $sqlr);
         while($row = mysqli_fetch_assoc($res)){
             $valorRp = 0;
             $valorCxp = 0;
             $saldoPorEjecu = 0;
 
-            $sqlr_det = "SELECT cuenta, productoservicio, fuente, valor, tipo_mov, medio_pago, codigo_vigenciag, bpim, indicador_producto, seccion_presupuestal FROM ccpetrp_detalle WHERE vigencia = '".$row['vigencia']."' AND consvigencia= '".$row['consvigencia']."'";
+            $sqlr_det = "SELECT cuenta, productoservicio, fuente, valor, tipo_mov, medio_pago, codigo_vigenciag, bpim, indicador_producto, seccion_presupuestal FROM ccpetrp_detalle WHERE vigencia = '".$row['vigencia']."' AND consvigencia= '".$row['consvigencia']."' AND tipo_mov = '201'";
             $res_det = mysqli_query($linkbd, $sqlr_det);
             while($row_det = mysqli_fetch_assoc($res_det)){
+
+                $sqlRev = "SELECT valor FROM ccpetrp_detalle WHERE vigencia = '".$row['vigencia']."' AND consvigencia= '".$row['consvigencia']."' AND tipo_mov like '4%' AND cuenta = '".$row_det['cuenta']."' AND fuente = '".$row_det['fuente']."' AND productoservicio = '".$row_det['productoservicio']."' AND medio_pago = '".$row_det['medio_pago']."' AND codigo_vigenciag = '".$row_det['codigo_vigenciag']."' AND bpim = '".$row_det['bpim']."' AND indicador_producto = '".$row_det['indicador_producto']."' AND seccion_presupuestal = '".$row_det['seccion_presupuestal']."'";
+                $resRev = mysqli_query($linkbd, $sqlRev);
+                $rowRev = mysqli_fetch_row($resRev);
 
                 if($_POST['check'] == ''){
                     $saldoPorEjecu = 0;
@@ -66,10 +72,10 @@
                     array_push($det, $row_det['bpim']);
                     array_push($det, $row_det['indicador_producto']);
                     array_push($det, $row_det['seccion_presupuestal']);
-                    array_push($det, $row_det['valor']);
+                    array_push($det, round($row_det['valor'] - $rowRev[0] , 2));
 
                 }else{
-                    $valorRp += $row_det['valor'];
+                    $valorRp += round($row_det['valor'] - $rowRev[0] , 2);
 
                 }
 

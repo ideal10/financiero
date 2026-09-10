@@ -23,6 +23,10 @@ const app = {
             isModalFuente:false,
             isModalCuentasGastosCcpet:false,
             isModalCuentasIngresosCcpet:false,
+            isModalBancoProyectos:false,
+            isModalIndicadores:false,
+            isModalMetas:false,
+            isModalFuentes:false,
 
             //Variables
             isClasificador:false,
@@ -42,12 +46,19 @@ const app = {
             selectVigenciaGasto:"",
             selectArea:"",
             intValorActo:0,
+            strSector:"",
+            strPrograma:"",
+
             objCuenta:{nombre:"",codigo:""},
             objFuente:{nombre:"",codigo:""},
             objProgramatico:{nombre:"",codigo:""},
             objClasificador:{nombre:"",codigo:""},
             objParametros:{funcionamiento:"",inversion:""},
+            objProyecto:{},
+            objIndicador:{},
+            objMeta:{nombre:"",codigo:""},
             objValor:{valor:0,valor_formato:"$0"},
+            
             arrDetalle:[],
             arrVigencias:[],
             arrSecciones:[],
@@ -70,8 +81,12 @@ const app = {
         getRubros:async function(){
             const formData = new FormData();
             formData.append("tipo",this.selectTipoCuenta);
+
+            this.isLoading = true;
             const response = await fetch(base_url+"/Presupuesto/Procesos/CrearRubros/getRubros",{method:"POST",body:formData});
             const objData = await response.json();
+            this.isLoading = false;
+
             this.arrDetalle = objData;
         },
 
@@ -98,15 +113,22 @@ const app = {
             formData.append("paginas",this.selectPorPagina);
             formData.append("pagina",this.intPagina);
             formData.append("tipo",tipoBusqueda);
+            formData.append("sector",this.strSector);
+            formData.append("programa",this.strPrograma);
+            formData.append("bpin",this.objProyecto.id);
+            formData.append("indicador",this.objIndicador.codigo);
 
             this.isLoading = true;
             const response = await fetch(base_url+"/Presupuesto/Procesos/CrearRubros/getBuscar",{method:"POST",body:formData,signal});
             const objData = await response.json();
             this.isLoading = false;
+
             this.arrData = objData.data;
             this.intInicioPagina  = objData.start_page;
             this.intTotalBotones = objData.limit_page;
             this.intTotalPaginas = objData.total_pages;
+            this.arrProgramas = objData.programas;
+            this.arrSectores = objData.sectores;
             this.getBotones();
         },
 
@@ -160,6 +182,16 @@ const app = {
             }else if(type =="cuentas_ingresos_ccpet"){
                 this.objCuenta = data;
                 this.isModalCuentasIngresosCcpet = false;
+            }else if(type=="banco_proyectos"){
+                this.objProyecto = data;
+                console.log(data);
+                this.isModalBancoProyectos = false;
+            }else if(type=="indicadores"){
+                this.objIndicador = data;
+                this.isModalIndicadores = false;
+            }else if(type=="metas"){
+                this.objMeta = data;
+                this.isModalMetas = false;
             }
         },
 
@@ -169,15 +201,31 @@ const app = {
                 return false;
             }
 
+            if(this.selectTipoCuenta == "IN"){
+                if(this.objProyecto.id ==""){
+                    Swal.fire("Atención!","Debe seleccionar el bpin","warning");
+                    return false;
+                }
+
+                if(this.objIndicador.codigo ==""){
+                    Swal.fire("Atención!","Debe seleccionar el indicador","warning");
+                    return false;
+                }
+
+            }else{
+                if(this.objCuenta.codigo ==""){
+                    Swal.fire("Atención!","Debe seleccionar la cuenta","warning");
+                    return false;
+                }
+            }
+
+
             if(this.objFuente.codigo ==""){
                 Swal.fire("Atención!","Debe seleccionar la fuente","warning");
                 return false;
             }
 
-            if(this.objCuenta.codigo ==""){
-                Swal.fire("Atención!","Debe seleccionar la cuenta","warning");
-                return false;
-            }
+            
 
             if(this.selectDependencia ==""){
                 Swal.fire("Atención!","Debe seleccionar la dependencia","warning");
@@ -203,20 +251,36 @@ const app = {
                 "dependencia":this.selectDependencia,
                 "vigencia":this.selectVigenciaGasto,
                 "medio_pago":this.selectMedioPago,
-                "nombre":this.objCuenta.nombre,
-                "codigo":this.objCuenta.codigo,
+                "nombre":this.selectTipoCuenta == "IN" ? this.objProyecto.objeto : this.objCuenta.nombre,
+                "codigo":this.selectTipoCuenta == "IN" ? this.objProyecto.bpin : this.objCuenta.codigo,
+                "indicador":this.objIndicador.codigo,
+                "meta":this.objMeta.codigo,
                 "codigo_fuente":this.objFuente.codigo,
                 "nombre_fuente":this.objFuente.nombre,
                 "nombre_vigencia":this.arrVigencias.filter(function(e){return e.codigo == vigencia})[0]['nombre'],
                 "nombre_dependencia":this.arrDependencias.filter(function(e){return e.codigo == dependencia})[0]['nombre'],
+                "nombre_indicador":this.objIndicador.nombre,
+                "nombre_meta":this.objMeta.nombre,
             }
 
+            const tipoCuenta = this.selectTipoCuenta;
+
             let flag = this.arrDetalle.filter(function(e){
-                return  e.dependencia == obj.dependencia 
-                &&  e.vigencia == obj.vigencia 
-                && e.medio_pago == obj.medio_pago 
-                && e.codigo == obj.codigo 
-                && e.codigo_fuente == obj.codigo_fuente
+                if(tipoCuenta == "IN"){
+                    return  e.dependencia == obj.dependencia 
+                    &&  e.vigencia == obj.vigencia 
+                    && e.medio_pago == obj.medio_pago 
+                    && e.codigo == obj.codigo 
+                    && e.codigo_fuente == obj.codigo_fuente
+                    && e.meta == obj.meta
+                    && e.indicador == obj.indicador
+                }else{
+                    return  e.dependencia == obj.dependencia 
+                    &&  e.vigencia == obj.vigencia 
+                    && e.medio_pago == obj.medio_pago 
+                    && e.codigo == obj.codigo 
+                    && e.codigo_fuente == obj.codigo_fuente
+                }
             }).length > 0;
 
             if(flag){
@@ -225,8 +289,11 @@ const app = {
             }
 
             this.arrDetalle.unshift(JSON.parse(JSON.stringify(obj)));
-            this.objCuenta={nombre:"",codigo:""};
-            this.objFuente={nombre:"",codigo:""};
+            this.objCuenta={};
+            this.objFuente={};
+            this.objProyecto={};
+            this.objIndicador={};
+            this.objMeta={};
             this.selectVigenciaGasto ="";
             this.selectMedioPago ="";
             this.selectDependencia ="";

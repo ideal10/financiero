@@ -29,9 +29,14 @@ const app = {
             //Filtros
             strBuscar:"",
             strCodigo:"",
+            strDescripcion:"",
             strSector:"",
             strPrograma:"",
             strTipoBusqueda:"",
+            strFechaInicial:new Date(new Date().getFullYear(), 0, 1).toISOString().split("T")[0],
+            strFechaFinal:new Date().toISOString().split("T")[0],
+            arrSectores:[],
+            arrProgramas:[],
 
             //Variables
             intConsecutivo:"",
@@ -52,15 +57,23 @@ const app = {
             
         };
     },
-    mounted(){
+    async mounted(){
         const intPageVal = this.$refs.pageType.value;
         if(intPageVal == 2){
             this.getEdit();
         }else if(intPageVal == 3){
-            this.getSearch();
+            await this.getDatosIniciales();
+            await this.getSearch();
         }
     },
     methods: {
+        getDatosIniciales:async function(){
+            const response = await fetch(base_url+"/Planeacion/Procesos/CertificadoProyecto/getDatosIniciales");
+            const objData = await response.json();
+
+            this.arrSectores = objData.sectores;
+            this.arrProgramas = objData.programas;
+        },
 
         save:async function(){
             const vueObj = this;
@@ -112,7 +125,10 @@ const app = {
 
             let strBuscar = inputBusqueda != "" ? inputBusqueda : this.strBuscar;
             this.intPagina = intPagina;
+
             const formData = new FormData();
+            formData.append("fecha_inicial",this.strFechaInicial);
+            formData.append("fecha_final",this.strFechaFinal);
             formData.append("codigo",this.strCodigo);
             formData.append("buscar",strBuscar);
             formData.append("paginas",this.selectPorPagina);
@@ -254,6 +270,21 @@ const app = {
             window.location.href=base_url+'/planeacion/procesos/certificado-proyecto/ver/'+id;
         },
     },
+    computed:{
+        filterProgramas: function(){
+            const sector = this.strSector;
+            if(this.arrProgramas.length > 0){
+                
+                const arrProgramas = this.arrProgramas.filter(function(e){
+                    return e.sector == sector;
+                });
+
+                return arrProgramas;
+            }else{
+                return [];
+            }
+        }
+    }
 };
 
 const App = Vue.createApp(app);

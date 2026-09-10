@@ -49,10 +49,11 @@ var app = new Vue({
             this.isLoading = false;
         },
 
-        async elimina(id, index) {
+        async elimina(id, codigo, index) {
             const formData = new FormData();
             formData.append("action","elimina");
             formData.append("id", parseInt(id));
+            formData.append("codigo", parseInt(codigo));
 
             Swal.fire({
                 title:"¿Estás segur@ de eliminar?",

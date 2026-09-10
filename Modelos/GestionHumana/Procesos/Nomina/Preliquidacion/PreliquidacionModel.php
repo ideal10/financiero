@@ -250,7 +250,12 @@
         }
         public function selectGenerales(){
             $vigencia = getVigenciaActual();
-            $sql = "SELECT salario,transporte,alimentacion FROM admfiscales WHERE vigencia = $vigencia";
+            $sql = "SELECT salario,
+            transporte,
+            alimentacion,
+            balimentacion as base_alimentacion,
+            btransporte as base_transporte 
+            FROM admfiscales WHERE vigencia = $vigencia";
             $request = $this->select($sql);
             return $request;
         }

@@ -3,7 +3,8 @@
     $strNombreArchivo = $data['nombre_archivo'];
     $strModulo = $data['modulo'];
     $strTitulo = $data['titulo_pagina'];
-    $arrData = json_decode($_POST['data'],true);
+    $arrData = $data['liquidacion']['data'];
+
     if(!empty($arrData)){
         $request = configBasica();
         $strNit = $request['nit'];

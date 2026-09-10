@@ -57,7 +57,7 @@
             </thead>
             <tbody>
                 <tr v-for="(data, index) in arrDataCopy" :key="index" :style="parseFloat(data.valor) > parseFloat(data.saldo) ? 'background-color: #e6b33d; border-left: 4px solid #ffc107;' : ''" @dblclick="desplegarFuncionarios(data.proyecto, data.programatico, data.cuentaPresu, data.fuente, data.seccionPresu, data.centroCosto, data.nombreSeccionP, data.nombreProyecto)">
-                    <td class="text-center">{{data.cuentaPresu.substring(0, 3)}} - {{data.tipoPago}}</td>
+                    <td class="text-center">{{data.cuentaPresu ? data.cuentaPresu.substring(0, 3) : ""}} - {{data.tipoPago}}</td>
                     <td class="text-center">{{data.seccionPresu}} - {{data.nombreSeccionP}}</td>
                     <td class="text-left">
                         <span v-if="data.proyecto">{{ data.proyecto }} - {{ data.nombreProyecto }}</span>

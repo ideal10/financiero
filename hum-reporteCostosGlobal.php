@@ -119,296 +119,425 @@ date_default_timezone_set("America/Bogota");
 		</table>
 		<input name="var1" id="var1" type="hidden" value=<?php echo $_POST['var1']; ?>>
 		<input name="oculto" id="oculto" type="hidden" value="1">
-		<div class="subpantalla" style="height:60.5%; width:99.5%; resize: both; overflow: auto;" id="divdet">
-			<table class='inicio' align='center'>
-				<tr class='titulos2'>
-					<td>CODIGO</td>
-					<td>NOMBRE</td>
-					<td>CONSECUTIVO</td>
-					<td>UNIDAD EJECUTORA Ó DEPENDENCIA</td>
-					<td>DENOMINACIÓN DEL CARGO</td>
-					<td>GRADO</td>
-					<td>CARGOS APROBADOS</td>
-					<td>CARGOS PROVISTO</td>
-					<td>TIPO DE VINCULACIÓN</td>
-					<td>ASIGNACIÓN BÁSICA ANUAL</td>
-					<td>GASTOS DE REPRESENTACIÓN ANUAL</td>
-					<td>PRIMA TÉCNICA ANUAL</td>
-					<td>PRIMA DE GESTIÓN ANUAL</td>
-					<td>PRIMA DE LOCALIZACIÓN ANUAL</td>
-					<td>PRIMA DE COORDINACIÓN ANUAL</td>
-					<td>PRIMA DE RIESGO ANUAL</td>
-					<td>PRIMA EXTRAORDINARIA ANUAL</td>
-					<td>PRIMA O SUBSID ALIMENTAC ANUAL</td>
-					<td>AUXILIO DE TRANSPORTE ANUAL</td>
-					<td>PRIMA DE ANTIGÜEDAD ANUAL</td>
-					<td>BONIFICACIÓN DIRECCIÓN ANUAL</td>
-					<td>PRIMA DE SERVICIOS ANUAL</td>
-					<td>PRIMA DE NAVIDAD ANUAL</td>
-					<td>BONIFIC POR SERVICIOS ANUAL</td>
-					<td>BONIFIC DE RECREACIÓN ANUAL</td>
-					<td>BONIFIC GESTIÓN TERRITORIA ANUAL</td>
-					<td>PRIMA DE VACACIONES ANUAL</td>
-					<td>OTRAS PRIMAS ANUAL</td>
-					<td>CESANTÍAS ANUAL</td>
-					<td>INTERESES SOBRE CESANTÍAS ANUAL</td>
+		<div class="tablamv5-wrapper" style='height:60vh; resize: vertical; overflow: auto; min-height: 150px; border: 2px solid #aaa; padding: 5px;'>
+		<table class='tablamv5'>
+			<thead>
+				<tr class="titulos2" style='text-align:center;'>
+					<th style='width: 2cm;'>CODIGO</th>
+					<th style='width: 4cm;'>NOMBRE</th>
+					<th style='width: 3cm;'>CONSECUTIVO</th>
+					<th style='width: 5cm;'>UNIDAD EJECUTORA Ó DEPENDENCIA</th>
+					<th style='width: 3cm;'>DENOMINACIÓN DEL CARGO</th>
+					<th style='width: 3cm;'>GRADO</th>
+					<th style='width: 2cm;'>CARGOS APROBADOS</th>
+					<th style='width: 2cm;'>CARGOS PROVISTO</th>
+					<th style='width: 3cm;'>TIPO DE VINCULACIÓN</th>
+					<th style='width: 3cm;'>ASIGNACIÓN BÁSICA ANUAL</th>
+					<th>GASTOS DE REPRESENTACIÓN ANUAL</th>
+					<th>PRIMA TÉCNICA ANUAL</th>
+					<th>PRIMA DE GESTIÓN ANUAL</th>
+					<th>PRIMA DE LOCALIZACIÓN ANUAL</th>
+					<th>PRIMA DE COORDINACIÓN ANUAL</th>
+					<th>PRIMA DE RIESGO ANUAL</th>
+					<th>PRIMA EXTRAORDINARIA ANUAL</th>
+					<th>PRIMA O SUBSID ALIMENTAC ANUAL</th>
+					<th>AUXILIO DE TRANSPORTE ANUAL</th>
+					<th>PRIMA DE ANTIGÜEDAD ANUAL</th>
+					<th>BONIFICACIÓN DIRECCIÓN ANUAL</th>
+					<th>PRIMA DE SERVICIOS ANUAL</th>
+					<th>PRIMA DE NAVIDAD ANUAL</th>
+					<th>BONIFIC POR SERVICIOS ANUAL</th>
+					<th>BONIFIC DE RECREACIÓN ANUAL</th>
+					<th>BONIFIC GESTIÓN TERRITORIA ANUAL</th>
+					<th>PRIMA DE VACACIONES ANUAL</th>
+					<th>OTRAS PRIMAS ANUAL</th>
+					<th>CESANTÍAS ANUAL</th>
+					<th>INTERESES SOBRE CESANTÍAS ANUAL</th>
 				</tr>
+			</thead>
+			<tbody style='height:55vh;'>
 				<?php
-				if (isset($_POST['fecha']) && isset($_POST['fecha2'])) {
-					if (!empty($_POST['fecha']) && !empty($_POST['fecha2'])) {
+					if (isset($_POST['fecha']) && isset($_POST['fecha2'])) {
+						if (!empty($_POST['fecha']) && !empty($_POST['fecha2'])) {
 
-						preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fecha);
-						$f1 = "$fecha[3]-$fecha[2]-$fecha[1]";
-						preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha2'], $fecha);
-						$f2 = "$fecha[3]-$fecha[2]-$fecha[1]";
+							preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fecha);
+							$f1 = "$fecha[3]-$fecha[2]-$fecha[1]";
+							preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha2'], $fecha);
+							$f2 = "$fecha[3]-$fecha[2]-$fecha[1]";
 
-						$datos = [];
+							$datos = [];
 
-						$iter = 'saludo1a';
-						$iter2 = 'saludo2';
+							$iter = 'saludo1a';
+							$iter2 = 'saludo2';
 
-						//$sql = "SELECT tercero, cargo_id FROM hum_contratos";
-						$sql = "SELECT 
-									MAX(CASE WHEN valor = '6' THEN descripcion END) AS tercero,
-									MAX(CASE WHEN valor = '1' THEN descripcion END) AS cargo_id
-								FROM hum_funcionarios
-								WHERE estado = 'S' AND valor IN ('6', '1')
-								GROUP BY codfun
-								UNION
-								SELECT tercero, cargo_id
-								FROM hum_contratos
-								ORDER BY tercero";
-						$res = mysqli_query($linkbd, $sql);
-						while ($row = mysqli_fetch_assoc($res)) {
+							//$sql = "SELECT tercero, cargo_id FROM hum_contratos";
+							$sql = "SELECT 
+										MAX(CASE WHEN valor = '6' THEN descripcion END) AS tercero,
+										MAX(CASE WHEN valor = '1' THEN descripcion END) AS cargo_id
+									FROM hum_funcionarios
+									WHERE estado = 'S' AND valor IN ('6', '1')
+									GROUP BY codfun
+									UNION
+									SELECT tercero, cargo_id
+									FROM hum_contratos
+									ORDER BY tercero";
+							$res = mysqli_query($linkbd, $sql);
+							while ($row = mysqli_fetch_assoc($res)) {
 
-							$sql1 = "SELECT nombrecargo, tipo, grado FROM planaccargos WHERE codcargo = {$row['cargo_id']}";
-							$res1 = mysqli_query($linkbd, $sql1);
-							$row1 = mysqli_fetch_assoc($res1);
-							$cargoId = $row['cargo_id'];
-							$datos[$cargoId]['nomCargo'] = $row1['nombrecargo'];
-							$datos[$cargoId]['tipoCargo'] = $row1['tipo'];
-							$datos[$cargoId]['gradoCargo'] = $row1['grado'];
-							if (!isset($datos[$cargoId]['total'])) {
-								$datos[$cargoId]['total'] = 0;
-							}
-							$bandera = 0;
-							$sql2 = "SELECT det.tipo, det.tercero, det.valordevengado, det.cc FROM tesoegresosnomina_det AS det 
-									INNER JOIN tesoegresosnomina AS cab ON det.id_egreso = cab.id_egreso
-									WHERE cab.tercero = '{$row['tercero']}' 
-									AND cab.fecha BETWEEN '$f1' AND '$f2'
-									AND det.tipo NOT IN ('DS', 'F', 'SR', 'SE', 'PR', 'PE', 'FS')";
-							$res2 = mysqli_query($linkbd, $sql2);
-							while ($row2 = mysqli_fetch_assoc($res2)) {
-								$datos[$cargoId]['cc'] = $row2['cc'];
-								switch ($row2['tipo']) {
-									case '01':
-									case '02':
-									case '45':
-										if (!isset($datos[$cargoId]['salario'])) {
-											$datos[$cargoId]['salario'] = 0;
-										}
-										$datos[$cargoId]['salario'] += $row2['valordevengado'];
-										$bandera = 1;
-										break;
-									case '03':
-										if (!isset($datos[$cargoId]['gastosR'])) {
-											$datos[$cargoId]['gastosR'] = 0;
-										}
-										$datos[$cargoId]['gastosR'] += $row2['valordevengado'];
-										$bandera = 1;
-										break;
-									case '04':
-										if (!isset($datos[$cargoId]['auxAlimentacion'])) {
-											$datos[$cargoId]['auxAlimentacion'] = 0;
-										}
-										$datos[$cargoId]['auxAlimentacion'] += $row2['valordevengado'];
-										$bandera = 1;
-										break;
-									case '05':
-										if (!isset($datos[$cargoId]['auxTransporte'])) {
-											$datos[$cargoId]['auxTransporte'] = 0;
-										}
-										$datos[$cargoId]['auxTransporte'] += $row2['valordevengado'];
-										$bandera = 1;
-										break;
-									case '06':
-										if (!isset($datos[$cargoId]['primaServicios'])) {
-											$datos[$cargoId]['primaServicios'] = 0;
-										}
-										$datos[$cargoId]['primaServicios'] += $row2['valordevengado'];
-										$bandera = 1;
-										break;
-									case '07':
-										if (!isset($datos[$cargoId]['boniServicios'])) {
-											$datos[$cargoId]['boniServicios'] = 0;
-										}
-										$datos[$cargoId]['boniServicios'] += $row2['valordevengado'];
-										$bandera = 1;
-										break;
-									case '15':
-										if (!isset($datos[$cargoId]['primaNavidad'])) {
-											$datos[$cargoId]['primaNavidad'] = 0;
-										}
-										$datos[$cargoId]['primaNavidad'] += $row2['valordevengado'];
-										$bandera = 1;
-										break;
-									case '16':
-										if (!isset($datos[$cargoId]['primaVacaciones'])) {
-											$datos[$cargoId]['primaVacaciones'] = 0;
-										}
-										$datos[$cargoId]['primaVacaciones'] += $row2['valordevengado'];
-										$bandera = 1;
-										break;
-									case '17':
-										if (!isset($datos[$cargoId]['viaticos'])) {
-											$datos[$cargoId]['viaticos'] = 0;
-										}
-										$datos[$cargoId]['viaticos'] += $row2['valordevengado'];
-										$bandera = 1;
-										break;
-									case '27':
-										if (!isset($datos[$cargoId]['cesantias'])) {
-											$datos[$cargoId]['cesantias'] = 0;
-										}
-										$datos[$cargoId]['cesantias'] += $row2['valordevengado'];
-										$bandera = 1;
-										break;
-									case '40':
-									case '41':
-										if (!isset($datos[$cargoId]['vacaciones'])) {
-											$datos[$cargoId]['vacaciones'] = 0;
-										}
-										$datos[$cargoId]['vacaciones'] += $row2['valordevengado'];
-										$bandera = 1;
-										break;
-									/* case '41':
-												if (!isset($datos[$cargoId]['indemVacaciones'])) {
-													$datos[$cargoId]['indemVacaciones'] = 0;
-												}
-												$datos[$cargoId]['indemVacaciones'] += $row2['valordevengado'];
-												$bandera = 1;break; */
-									case '42':
-										if (!isset($datos[$cargoId]['boniEspecialRecre'])) {
-											$datos[$cargoId]['boniEspecialRecre'] = 0;
-										}
-										$datos[$cargoId]['boniEspecialRecre'] += $row2['valordevengado'];
-										$bandera = 1;
-										break;
-									case '43':
-										if (!isset($datos[$cargoId]['boniGestionTerri'])) {
-											$datos[$cargoId]['boniGestionTerri'] = 0;
-										}
-										$datos[$cargoId]['boniGestionTerri'] += $row2['valordevengado'];
-										$bandera = 1;
-										break;
-									case '47':
-										if (!isset($datos[$cargoId]['boniDireccion'])) {
-											$datos[$cargoId]['boniDireccion'] = 0;
-										}
-										$datos[$cargoId]['boniDireccion'] += $row2['valordevengado'];
-										$bandera = 1;
-										break;
+								$sql1 = "SELECT nombrecargo, tipo, grado FROM planaccargos WHERE codcargo = {$row['cargo_id']}";
+								$res1 = mysqli_query($linkbd, $sql1);
+								$row1 = mysqli_fetch_assoc($res1);
+								$cargoId = $row['cargo_id'];
+								$datos[$cargoId]['nomCargo'] = $row1['nombrecargo'];
+								$datos[$cargoId]['tipoCargo'] = $row1['tipo'];
+								$datos[$cargoId]['gradoCargo'] = $row1['grado'];
+								if (!isset($datos[$cargoId]['total'])) {
+									$datos[$cargoId]['total'] = 0;
 								}
-							}
-							if ($bandera == 1) {
-								$datos[$cargoId]['total']++;
-							}
-						}
-						foreach ($datos as $cargo) {
-							$cantidad += $cargo['total'];
-						}
-						echo
-						"<tr class='$iter'><td>90</td><td>TOTAL CARGOS</td><td></td><td></td><td></td><td></td><td>$cantidad</td><td>$cantidad</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
-									<tr class='$iter'><td>90</td><td>TOTAL CARGOS</td><td>000</td><td>NA</td><td>NA</td><td>NA</td><td>$cantidad</td><td>$cantidad</td><td>NA</td><td style='text-align:right;'>0</td><td style='text-align:right;'>0</td><td style='text-align:right;'>0</td><td style='text-align:right;'>0</td><td style='text-align:right;'>0</td><td style='text-align:right;'>0</td><td style='text-align:right;'>0</td><td style='text-align:right;'>0</td><td style='text-align:right;'>0</td><td style='text-align:right;'>0</td><td style='text-align:right;'>0</td><td style='text-align:right;'>0</td><td style='text-align:right;'>0</td><td style='text-align:right;'>0</td><td style='text-align:right;'>0</td><td style='text-align:right;'>0</td><td style='text-align:right;'>0</td><td style='text-align:right;'>0</td><td style='text-align:right;'>0</td><td style='text-align:right;'>0</td><td style='text-align:right;'>0</td></tr>
-									<tr class='$iter'><td>1</td><td>SUMATORIA PLANTA</td><td></td><td></td><td>N/A</td><td>N/A</td><td>$cantidad</td><td>$cantidad</td><td ></td><td style='text-align:right;'>0</td><td style='text-align:right;'>0</td><td style='text-align:right;'>0</td><td style='text-align:right;'>0</td><td style='text-align:right;'>0</td><td style='text-align:right;'>0</td><td style='text-align:right;'>0</td><td style='text-align:right;'>0</td><td style='text-align:right;'>0</td><td style='text-align:right;'>0</td><td style='text-align:right;'>0</td><td style='text-align:right;'>0</td><td style='text-align:right;'>0</td><td style='text-align:right;'>0</td><td style='text-align:right;'>0</td><td style='text-align:right;'>0</td><td style='text-align:right;'>0</td><td style='text-align:right;'>0</td><td style='text-align:right;'>0</td><td style='text-align:right;'>0</td><td style='text-align:right;'>0</td></tr>";
-						uasort($datos, function ($a, $b) {
-							return strcmp($a['tipoCargo'], $b['tipoCargo']);
-						});
-						$cargoIni = '';
-						foreach ($datos as $cargoId => $info) {
-							$tipoCargo = ($info['tipoCargo'] ?? 'N/A');
-							switch ($tipoCargo) {
-								case '1.02':
-									$tipoCargoN = 'DIRECTIVO';
-									break;
-								case '1.08':
-									$tipoCargoN = 'PROFESIONAL';
-									break;
-								case '1.10':
-									$tipoCargoN = 'TÉCNICO';
-									break;
-								case '1.12':
-									$tipoCargoN = 'ASISTENCIAL';
-									break;
-							}
-							if ($cargoIni != $tipoCargo) {
-								$i = 0;
-								$cantIndi = 0;
-								foreach ($datos as $cargoId => $cargo) {
-									if (isset($cargo['tipoCargo']) && $cargo['tipoCargo'] == $tipoCargo) {
-										$cantIndi += $cargo['total'];
+								$bandera = 0;
+								$sql2 = "SELECT det.tipo, det.tercero, det.valordevengado, det.cc FROM tesoegresosnomina_det AS det 
+										INNER JOIN tesoegresosnomina AS cab ON det.id_egreso = cab.id_egreso
+										WHERE cab.tercero = '{$row['tercero']}' 
+										AND cab.fecha BETWEEN '$f1' AND '$f2'
+										AND det.tipo NOT IN ('DS', 'F', 'SR', 'SE', 'PR', 'PE', 'FS')";
+								$res2 = mysqli_query($linkbd, $sql2);
+								while ($row2 = mysqli_fetch_assoc($res2)) {
+									$datos[$cargoId]['cc'] = $row2['cc'];
+									switch ($row2['tipo']) {
+										case '01':
+										case '02':
+										case '45':
+											if (!isset($datos[$cargoId]['salario'])) {
+												$datos[$cargoId]['salario'] = 0;
+											}
+											$datos[$cargoId]['salario'] += $row2['valordevengado'];
+											$bandera = 1;
+											break;
+										case '03':
+											if (!isset($datos[$cargoId]['gastosR'])) {
+												$datos[$cargoId]['gastosR'] = 0;
+											}
+											$datos[$cargoId]['gastosR'] += $row2['valordevengado'];
+											$bandera = 1;
+											break;
+										case '04':
+											if (!isset($datos[$cargoId]['auxAlimentacion'])) {
+												$datos[$cargoId]['auxAlimentacion'] = 0;
+											}
+											$datos[$cargoId]['auxAlimentacion'] += $row2['valordevengado'];
+											$bandera = 1;
+											break;
+										case '05':
+											if (!isset($datos[$cargoId]['auxTransporte'])) {
+												$datos[$cargoId]['auxTransporte'] = 0;
+											}
+											$datos[$cargoId]['auxTransporte'] += $row2['valordevengado'];
+											$bandera = 1;
+											break;
+										case '06':
+											if (!isset($datos[$cargoId]['primaServicios'])) {
+												$datos[$cargoId]['primaServicios'] = 0;
+											}
+											$datos[$cargoId]['primaServicios'] += $row2['valordevengado'];
+											$bandera = 1;
+											break;
+										case '07':
+											if (!isset($datos[$cargoId]['boniServicios'])) {
+												$datos[$cargoId]['boniServicios'] = 0;
+											}
+											$datos[$cargoId]['boniServicios'] += $row2['valordevengado'];
+											$bandera = 1;
+											break;
+										case '15':
+											if (!isset($datos[$cargoId]['primaNavidad'])) {
+												$datos[$cargoId]['primaNavidad'] = 0;
+											}
+											$datos[$cargoId]['primaNavidad'] += $row2['valordevengado'];
+											$bandera = 1;
+											break;
+										case '16':
+											if (!isset($datos[$cargoId]['primaVacaciones'])) {
+												$datos[$cargoId]['primaVacaciones'] = 0;
+											}
+											$datos[$cargoId]['primaVacaciones'] += $row2['valordevengado'];
+											$bandera = 1;
+											break;
+										case '17':
+											if (!isset($datos[$cargoId]['viaticos'])) {
+												$datos[$cargoId]['viaticos'] = 0;
+											}
+											$datos[$cargoId]['viaticos'] += $row2['valordevengado'];
+											$bandera = 1;
+											break;
+										case '27':
+											if (!isset($datos[$cargoId]['cesantias'])) {
+												$datos[$cargoId]['cesantias'] = 0;
+											}
+											$datos[$cargoId]['cesantias'] += $row2['valordevengado'];
+											$bandera = 1;
+											break;
+										case '40':
+										case '41':
+											if (!isset($datos[$cargoId]['vacaciones'])) {
+												$datos[$cargoId]['vacaciones'] = 0;
+											}
+											$datos[$cargoId]['vacaciones'] += $row2['valordevengado'];
+											$bandera = 1;
+											break;
+										/* case '41':
+													if (!isset($datos[$cargoId]['indemVacaciones'])) {
+														$datos[$cargoId]['indemVacaciones'] = 0;
+													}
+													$datos[$cargoId]['indemVacaciones'] += $row2['valordevengado'];
+													$bandera = 1;break; */
+										case '42':
+											if (!isset($datos[$cargoId]['boniEspecialRecre'])) {
+												$datos[$cargoId]['boniEspecialRecre'] = 0;
+											}
+											$datos[$cargoId]['boniEspecialRecre'] += $row2['valordevengado'];
+											$bandera = 1;
+											break;
+										case '43':
+											if (!isset($datos[$cargoId]['boniGestionTerri'])) {
+												$datos[$cargoId]['boniGestionTerri'] = 0;
+											}
+											$datos[$cargoId]['boniGestionTerri'] += $row2['valordevengado'];
+											$bandera = 1;
+											break;
+										case '47':
+											if (!isset($datos[$cargoId]['boniDireccion'])) {
+												$datos[$cargoId]['boniDireccion'] = 0;
+											}
+											$datos[$cargoId]['boniDireccion'] += $row2['valordevengado'];
+											$bandera = 1;
+											break;
 									}
 								}
-
-								echo "<tr class='$iter'><td>$tipoCargo</td><td>$tipoCargoN</td><td></td><td></td><td></td><td></td><td>$cantIndi</td><td>$cantIndi</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>";
-								$cargoIni = $tipoCargo;
+								if ($bandera == 1) {
+									$datos[$cargoId]['total']++;
+								}
 							}
-							$i++;
-							$contador = str_pad($i, 3, '0', STR_PAD_LEFT);
-							$nombrecc = nombrecentrocosto($info['cc']);
-							$nomCargo = $info['nomCargo'];
-							$grado = $info['gradoCargo'];
-							$totalCargo = $info['total'];
-							$salario = $info['salario'];
-							$subAlimentacion = $info['auxAlimentacion'] ?? 0;
-							$subTransporte = $info['auxTransporte'] ?? 0;
-							$primaServicios = $info['primaServicios'] ?? 0;
-							$primaNavidad = $info['primaNavidad'] ?? 0;
-							$boniServicios = $info['boniServicios'] ?? 0;
-							$boniDireccion = $info['boniDireccion'] ?? 0;
-							$boniEspecialRecre = $info['boniEspecialRecre'] ?? 0;
-							$boniGestionTerri = $info['boniGestionTerri'] ?? 0;
-							$vacaciones = $info['vacaciones'] ?? 0;
-							echo "<tr class='$iter'>
-										<td>$tipoCargo</td>
-										<td>$tipoCargoN</td>
-										<td>$contador</td>
-										<td>$nombrecc</td>
-										<td>$nomCargo</td>
-										<td>$grado</td>
-										<td>$totalCargo</td>
-										<td>$totalCargo</td>
+							foreach ($datos as $cargo) {
+								$cantidad += $cargo['total'];
+							}
+							echo
+							"<tr class='$iter'>
+								<td style='width: 2cm;'>90</td>
+								<td style='width: 4cm;'>TOTAL CARGOS</td>
+								<td style='width: 3cm;'></td>
+								<td style='width: 5cm;'></td>
+								<td style='width: 3cm;'></td>
+								<td style='width: 3cm;'></td>
+								<td style='width: 2cm;'>$cantidad</td>
+								<td style='width: 2cm;'>$cantidad</td>
+								<td style='width: 3cm;'></td>
+								<td style='width: 3cm;'></td>
+								<td></td>
+								<td></td>
+								<td></td>
+								<td></td>
+								<td></td>
+								<td></td>
+								<td></td>
+								<td></td>
+								<td></td>
+								<td></td>
+								<td></td>
+								<td></td>
+								<td></td>
+								<td></td>
+								<td></td>
+								<td></td>
+								<td></td>
+								<td></td>
+								<td></td>
+								<td></td>
+							</tr>
+							<tr class='$iter'>
+								<td style='width: 2cm;'>90</td>
+								<td style='width: 4cm;'>TOTAL CARGOS</td>
+								<td style='width: 3cm;'>000</td>
+								<td style='width: 5cm;'>NA</td>
+								<td style='width: 3cm;'>NA</td>
+								<td style='width: 3cm;'>NA</td>
+								<td style='width: 2cm;'>$cantidad</td>
+								<td style='width: 2cm;'>$cantidad</td>
+								<td style='width: 3cm;'>NA</td>
+								<td style='text-align:right; width: 3cm;'>0</td>
+								<td style='text-align:right;'>0</td>
+								<td style='text-align:right;'>0</td>
+								<td style='text-align:right;'>0</td>
+								<td style='text-align:right;'>0</td>
+								<td style='text-align:right;'>0</td>
+								<td style='text-align:right;'>0</td>
+								<td style='text-align:right;'>0</td>
+								<td style='text-align:right;'>0</td>
+								<td style='text-align:right;'>0</td>
+								<td style='text-align:right;'>0</td>
+								<td style='text-align:right;'>0</td>
+								<td style='text-align:right;'>0</td>
+								<td style='text-align:right;'>0</td>
+								<td style='text-align:right;'>0</td>
+								<td style='text-align:right;'>0</td>
+								<td style='text-align:right;'>0</td>
+								<td style='text-align:right;'>0</td>
+								<td style='text-align:right;'>0</td>
+								<td style='text-align:right;'>0</td>
+								<td style='text-align:right;'>0</td>
+							</tr>
+							<tr class='$iter'>
+								<td style='width: 2cm;'>1</td>
+								<td style='width: 4cm;'>SUMATORIA PLANTA</td>
+								<td style='width: 3cm;'></td>
+								<td style='width: 5cm;'></td>
+								<td style='width: 3cm;'>N/A</td>
+								<td style='width: 3cm;'>N/A</td>
+								<td style='width: 2cm;'>$cantidad</td>
+								<td style='width: 2cm;'>$cantidad</td>
+								<td style='width: 3cm;'></td>
+								<td style='text-align:right;width: 3cm;'>0</td>
+								<td style='text-align:right;'>0</td>
+								<td style='text-align:right;'>0</td>
+								<td style='text-align:right;'>0</td>
+								<td style='text-align:right;'>0</td>
+								<td style='text-align:right;'>0</td>
+								<td style='text-align:right;'>0</td>
+								<td style='text-align:right;'>0</td>
+								<td style='text-align:right;'>0</td>
+								<td style='text-align:right;'>0</td>
+								<td style='text-align:right;'>0</td>
+								<td style='text-align:right;'>0</td>
+								<td style='text-align:right;'>0</td>
+								<td style='text-align:right;'>0</td>
+								<td style='text-align:right;'>0</td>
+								<td style='text-align:right;'>0</td>
+								<td style='text-align:right;'>0</td>
+								<td style='text-align:right;'>0</td>
+								<td style='text-align:right;'>0</td>
+								<td style='text-align:right;'>0</td>
+								<td style='text-align:right;'>0</td>
+							</tr>";
+							uasort($datos, function ($a, $b) {
+								return strcmp($a['tipoCargo'], $b['tipoCargo']);
+							});
+							$cargoIni = '';
+							foreach ($datos as $cargoId => $info) {
+								$tipoCargo = ($info['tipoCargo'] ?? 'N/A');
+								switch ($tipoCargo) {
+									case '1.02':
+										$tipoCargoN = 'DIRECTIVO';
+										break;
+									case '1.08':
+										$tipoCargoN = 'PROFESIONAL';
+										break;
+									case '1.10':
+										$tipoCargoN = 'TÉCNICO';
+										break;
+									case '1.12':
+										$tipoCargoN = 'ASISTENCIAL';
+										break;
+								}
+								if ($cargoIni != $tipoCargo) {
+									$i = 0;
+									$cantIndi = 0;
+									foreach ($datos as $cargoId => $cargo) {
+										if (isset($cargo['tipoCargo']) && $cargo['tipoCargo'] == $tipoCargo) {
+											$cantIndi += $cargo['total'];
+										}
+									}
+
+									echo "
+									<tr class='$iter'>
+										<td style='width: 2cm;'>$tipoCargo</td>
+										<td style='width: 4cm;'>$tipoCargoN</td>
+										<td style='width: 3cm;'></td>
+										<td style='width: 5cm;'></td>
+										<td style='width: 3cm;'></td>
+										<td style='width: 3cm;'></td>
+										<td style='width: 2cm;'>$cantIndi</td>
+										<td style='width: 2cm;'>$cantIndi</td>
+										<td style='width: 3cm;'></td>
+										<td style='width: 3cm;'></td>
 										<td></td>
-										<td style='text-align:right;'>$" . number_format($salario, 0, ',', '.') . "</td>
-										<td style='text-align:right;'>0</td>
-										<td style='text-align:right;'>0</td>
-										<td style='text-align:right;'>0</td>
-										<td style='text-align:right;'>0</td>
-										<td style='text-align:right;'>0</td>
-										<td style='text-align:right;'>0</td>
-										<td style='text-align:right;'>0</td>
-										<td style='text-align:right;'>$" . number_format($subAlimentacion, 0, ',', '.') . "</td>
-										<td style='text-align:right;'>$" . number_format($subTransporte, 0, ',', '.') . "</td>
-										<td style='text-align:right;'>0</td>
-										<td style='text-align:right;'>$" . number_format($boniDireccion, 0, ',', '.') . "</td>
-										<td style='text-align:right;'>$" . number_format($primaServicios, 0, ',', '.') . "</td>
-										<td style='text-align:right;'>$" . number_format($primaNavidad, 0, ',', '.') . "</td>
-										<td style='text-align:right;'>$" . number_format($boniServicios, 0, ',', '.') . "</td>
-										<td style='text-align:right;'>$" . number_format($boniEspecialRecre, 0, ',', '.') . "</td>
-										<td style='text-align:right;'>$" . number_format($boniGestionTerri, 0, ',', '.') . "</td>
-										<td style='text-align:right;'>$" . number_format($vacaciones, 0, ',', '.') . "</td>
-										<td style='text-align:right;'>0</td>
-										<td style='text-align:right;'>0</td>
-										<td style='text-align:right;'>0</td>
+										<td></td>
+										<td></td>
+										<td></td>
+										<td></td>
+										<td></td>
+										<td></td>
+										<td></td>
+										<td></td>
+										<td></td>
+										<td></td>
+										<td></td>
+										<td></td>
+										<td></td>
+										<td></td>
+										<td></td>
+										<td></td>
+										<td></td>
+										<td></td>
+										<td></td>
 									</tr>";
+									$cargoIni = $tipoCargo;
+								}
+								$i++;
+								$contador = str_pad($i, 3, '0', STR_PAD_LEFT);
+								$nombrecc = nombrecentrocosto($info['cc']);
+								$nomCargo = $info['nomCargo'];
+								$grado = $info['gradoCargo'];
+								$totalCargo = $info['total'];
+								$salario = $info['salario'];
+								$subAlimentacion = $info['auxAlimentacion'] ?? 0;
+								$subTransporte = $info['auxTransporte'] ?? 0;
+								$primaServicios = $info['primaServicios'] ?? 0;
+								$primaNavidad = $info['primaNavidad'] ?? 0;
+								$boniServicios = $info['boniServicios'] ?? 0;
+								$boniDireccion = $info['boniDireccion'] ?? 0;
+								$boniEspecialRecre = $info['boniEspecialRecre'] ?? 0;
+								$boniGestionTerri = $info['boniGestionTerri'] ?? 0;
+								$vacaciones = $info['vacaciones'] ?? 0;
+								echo "<tr class='$iter'>
+											<td style='width: 2cm;'>$tipoCargo</td>
+											<td style='width: 4cm;'>$tipoCargoN</td>
+											<td style='width: 3cm;'>$contador</td>
+											<td style='width: 5cm;'>$nombrecc</td>
+											<td style='width: 3cm;'>$nomCargo</td>
+											<td style='width: 3cm;'>$grado</td>
+											<td style='width: 2cm;'>$totalCargo</td>
+											<td style='width: 2cm;'>$totalCargo</td>
+											<td style='width: 3cm;'></td>
+											<td style='text-align:right;width: 3cm;'>$" . number_format($salario, 0, ',', '.') . "</td>
+											<td style='text-align:right;'>0</td>
+											<td style='text-align:right;'>0</td>
+											<td style='text-align:right;'>0</td>
+											<td style='text-align:right;'>0</td>
+											<td style='text-align:right;'>0</td>
+											<td style='text-align:right;'>0</td>
+											<td style='text-align:right;'>0</td>
+											<td style='text-align:right;'>$" . number_format($subAlimentacion, 0, ',', '.') . "</td>
+											<td style='text-align:right;'>$" . number_format($subTransporte, 0, ',', '.') . "</td>
+											<td style='text-align:right;'>0</td>
+											<td style='text-align:right;'>$" . number_format($boniDireccion, 0, ',', '.') . "</td>
+											<td style='text-align:right;'>$" . number_format($primaServicios, 0, ',', '.') . "</td>
+											<td style='text-align:right;'>$" . number_format($primaNavidad, 0, ',', '.') . "</td>
+											<td style='text-align:right;'>$" . number_format($boniServicios, 0, ',', '.') . "</td>
+											<td style='text-align:right;'>$" . number_format($boniEspecialRecre, 0, ',', '.') . "</td>
+											<td style='text-align:right;'>$" . number_format($boniGestionTerri, 0, ',', '.') . "</td>
+											<td style='text-align:right;'>$" . number_format($vacaciones, 0, ',', '.') . "</td>
+											<td style='text-align:right;'>0</td>
+											<td style='text-align:right;'>0</td>
+											<td style='text-align:right;'>0</td>
+										</tr>";
+							}
 						}
 					}
-				}
-				echo "</table>";
-
-
 				?>
-		</div>
+			</tbody>	
+		</table>
+		</div>								
+
+				
 	</form>
 </body>
 

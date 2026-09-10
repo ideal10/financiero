@@ -11,9 +11,9 @@ class InformeEgresos extends Controllers{
 
 
     public function informe(){
-        if(checkPermiso("r","tesoreria/informes/egresos")){
+        if(checkPermiso("r","informes/tesoreria/egresos")){
             $data['botones'] = [
-                "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/tesoreria/informes/egresos"],
+                "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/informes/tesoreria/egresos"],
                 "excel" => ["mostrar"=>true,"funcion"=>"exportData(1)"],
                 "pdf" => ["mostrar"=>true,"funcion"=>"exportData(2)"],
             ];
@@ -28,7 +28,7 @@ class InformeEgresos extends Controllers{
     }
 
     public function exportar(){
-        if(checkPermiso("r","tesoreria/informes/egresos")){
+        if(checkPermiso("r","informes/tesoreria/egresos")){
             $strFechaInicial = strClean($_POST['fecha_inicial']);
             $strFechaFinal = strClean($_POST['fecha_final']);
             $strTercero = strClean($_POST['tercero']);
@@ -67,7 +67,7 @@ class InformeEgresos extends Controllers{
     }
 
     public function getBuscar(){
-        if(checkPermiso("r","tesoreria/informes/egresos")){
+        if(checkPermiso("r","informes/tesoreria/egresos")){
             if($_POST){
                 $intPaginas = intval($_POST['paginas']);
                 $intPaginaNow = intval($_POST['pagina']);
@@ -87,7 +87,7 @@ class InformeEgresos extends Controllers{
     }
 
     public function generar(){
-        if(checkPermiso("r","tesoreria/informes/egresos")){
+        if(checkPermiso("r","informes/tesoreria/egresos")){
             if($_POST){
                 $strFechaInicial = strClean($_POST['fecha_inicial']);
                 $strFechaFinal = strClean($_POST['fecha_final']);

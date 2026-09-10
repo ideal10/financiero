@@ -16,6 +16,7 @@
 					"nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/tesoreria/ica/crear"],
 					"ventana" => ["mostrar"=>true,"url"=>URL."/teso-principal"],
 					"duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/tesoreria/ica/buscar"],
+					"excel" => ["mostrar"=>true, "funcion" => "exportData('excel')"]
 				];
 				$data['titulo_pagina'] = "Retenciones Ica";
 				$data['nombre_tipo_pagina'] = "Buscar";
@@ -59,6 +60,7 @@
 					"buscar" => ["mostrar"=>true,"url"=>URL."/tesoreria/ica/buscar"],
 					"ventana" => ["mostrar"=>true,"url"=>URL."/teso-principal"],
 					"duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/tesoreria/ica/ver/$intId"],
+					"pdf" => ["mostrar"=>true,"funcion"=>"mypop=window.open('".URL."/tesoreria/ica/pdf/$intId"."','','');mypop.focus();"],
 					"atras" => ["mostrar"=>true,"url"=>URL."/tesoreria/ica/buscar"],
 				];
 				$data['consecutivo'] = $intId;
@@ -68,6 +70,34 @@
 				$data['modulo'] = "teso";
 				$data['js'] = "/Tesoreria/Ica/retenciones.js";
 				$this->view->getView($this,"retenciones-ver",$data);
+			}else{
+				header("location: ".URL);
+				die();
+			}
+		}
+
+		public function pdf(int $intId){
+            if(checkPermiso("r","tesoreria/ica/crear")){ 
+                $strNombreArchivo = "retenciones_pdf_";
+                $data['titulo_pagina'] = "Retenciones Industria y Comercio";
+                $data['modulo'] = "TESORERÍA";
+                $data['nombre_archivo'] = $strNombreArchivo.rand()*1000;
+                $data['data'] = $this->model->selectEdit($intId);
+                $this->view->getView($this,"retenciones-pdf-ver",$data);
+            }else{
+                header("location: ".URL);
+                die();
+            }
+        }
+
+		public function excelBuscar() {
+			if(checkPermiso("r","tesoreria/ica/crear")){
+				$data['titulo_pagina'] = "RETENCIONES ICA";
+				$data['modulo'] = "TESORERIA";
+				$data['nombre_archivo'] ="retenciones_ica";
+				$data['filtros'] = $_POST['filtros'];
+
+				$this->view->getView($this,"Tesoreria/Ica/retenciones-buscar-excel",$data,true);
 			}else{
 				header("location: ".URL);
 				die();
@@ -89,25 +119,35 @@
 					"objeto" => strClean(replaceChar($_POST["descripcion"]))
 				];
 
-				$yearRetencion = date('Y', strtotime($dataCab['fechaSolicitud']));
+				$usuariosHistorial = [
+					'user1' => '1006904554'
+					
+				];
+				$usuarioActual = $_SESSION['cedulausu'];
+					
+				if(checkBlock($usuarioActual,$dataCab['fechaSolicitud']) || in_array($usuarioActual, $usuariosHistorial)){
+					
+					$yearRetencion = date('Y', strtotime($dataCab['fechaSolicitud']));
+					$arrData = json_decode($_POST['detalles'],true);
 
-				$arrData = json_decode($_POST['detalles'],true);
-
-				if(checkPermiso("w","tesoreria/ica/crear")){
 					$request = $this->model->insertCab($dataCab);
 					$id = $request;
 				
 					if($request > 0){
 						$this->model->insertDet($id,$arrData);
 						$arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
-						$this->model->insertPresupuesto($id,$dataCab['valorTotal'],$yearRetencion);
-						$this->model->insertComprobanteCab($id, $dataCab['objeto'], $dataCab['fechaSolicitud'], 43, $dataCab['valorTotal']);
-						$this->model->insertComprobanteDet($id, $dataCab, $dataCab['fechaSolicitud']);
+						if(!in_array($usuarioActual, $usuariosHistorial) && $yearRetencion > 2025){
+							$this->model->insertPresupuesto($id,$dataCab['valorTotal'],$yearRetencion);
+							$this->model->insertComprobanteCab($id, $dataCab['objeto'], $dataCab['fechaSolicitud'], 43, $dataCab['valorTotal']);
+							$this->model->insertComprobanteDet($id, $dataCab, $arrData);
+						}	
 					}else{
 						$arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo.");
 					}
-				}
-				
+					
+				}else{
+                    $arrResponse = array("status"=>false,"msg"=>"No es posible anular, la fecha está bloqueada.");
+                }
 				echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
 			}
 			die();
@@ -128,21 +168,34 @@
 					"terceroRecaudo" => strClean($_POST['codigo']),
 					"objeto" => strClean(replaceChar($_POST["descripcion"]))
 				];
-
-				$arrData = json_decode($_POST['detalles'],true);
-
-				if(checkPermiso("w","tesoreria/ica/crear")){
-					$request = $this->model->updateData($dataCab);
-					$id = strClean($_POST["consecutivo"]);
+				$usuariosHistorial = [
+					'user1' => '1006904554'
+				];
+				$usuarioActual = $_SESSION['cedulausu'];
 				
-					if($request > 0){
-						$this->model->insertDet($id,$arrData);
-						$arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
-					}else{
-						$arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo.");
+				if(checkBlock($_SESSION['cedulausu'],$dataCab['fechaSolicitud']) || in_array($usuarioActual, $usuariosHistorial)){
+					$yearRetencion = date('Y', strtotime($dataCab['fechaSolicitud']));
+					$arrData = json_decode($_POST['detalles'],true);
+
+					if(checkPermiso("w","tesoreria/ica/crear")){
+						$request = $this->model->updateData($dataCab);
+						$id = strClean($_POST["consecutivo"]);
+					
+						if($request > 0){
+							$this->model->insertDet($id,$arrData);
+							if(!in_array($usuarioActual, $usuariosHistorial) && $yearRetencion > 2025){
+								$this->model->insertPresupuesto($id,$dataCab['valorTotal'],$yearRetencion);
+								$this->model->updateComprobanteCab($dataCab);
+								$this->model->insertComprobanteDet($id, $dataCab, $arrData);
+							}
+							$arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
+						}else{
+							$arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo.");
+						}
 					}
-				}
-				
+				}else{
+                    $arrResponse = array("status"=>false,"msg"=>"No es posible anular, la fecha está bloqueada.");
+                }
 				echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
 			}
 			die();
@@ -168,15 +221,15 @@
 
 		public function getSearch(){
 			if(checkPermiso("r","tesoreria/ica/crear")){
-				$strFechaInicial = strClean($_POST['fecha_inicial']);
-				$strFechaFinal = strClean($_POST['fecha_final']);
-				$strDocumento = strClean($_POST['documento']);
-				$intPaginas = intval($_POST['paginas']);
-				$intPaginaNow = intval($_POST['pagina']);
-				$intContrato = strClean($_POST['contrato']);
-				$strDescripcion = strClean($_POST['descripcion']);
-				$strBuscar = replaceChar(strClean($_POST['buscar']));
-				$strTipo = strtolower(replaceChar(strClean($_POST['tipo'])));
+				$strFechaInicial = strClean($_POST['fecha_inicial'] ?? '');
+				$strFechaFinal = strClean($_POST['fecha_final'] ?? '');
+				$strDocumento = strClean($_POST['documento'] ?? '');
+				$intPaginas = intval($_POST['paginas'] ?? '');
+				$intPaginaNow = intval($_POST['pagina'] ?? '');
+				$intContrato = strClean($_POST['contrato'] ?? '');
+				$strDescripcion = strClean($_POST['descripcion'] ?? '');
+				$strBuscar = replaceChar(strClean($_POST['buscar'] ?? ''));
+				$strTipo = strtolower(replaceChar(strClean($_POST['tipo'] ?? '')));
 				if($strTipo == "buscar"){
 					$request = $this->model->selectSearch($intPaginas,$intPaginaNow,$strFechaInicial,$strFechaFinal,$strDocumento,$intContrato,$strDescripcion);
 				}else if($strTipo == "bancos"){

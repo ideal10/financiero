@@ -49,6 +49,7 @@
                 <th>CC/NIT</th>
                 <th>Fecha</th>
                 <th>Valor</th>
+                <th>Estado</th>
                 <th>Anular</th>
             </tr>
         </thead>
@@ -60,6 +61,11 @@
                 <td class="text-center">{{data.tercero}}</td>
                 <td class="text-center">{{data.fecha}}</td>
                 <td class="text-right">{{viewFormatNumber(data.valor)}}</td>
+                <td>
+                    <span :class="data.estado == 'S' ? 'badge-success' : 'badge-danger'" class="badge">
+                        {{ data.estado == 'S' ? 'Activo' : 'Anulado' }}
+                    </span>
+                </td>
                 <td>
                     <div class="d-flex justify-center" v-if="data.estado == 'S'">
                         <button type="button" @click="anular(data)" class="btn btn-sm btn-danger btn-danger-hover d-flex justify-between align-items-center">

@@ -8,6 +8,7 @@
                 die();
             }
         }
+
         public function nominas(){
             if(checkPermiso("r","gestion-humana/reportes/nomina-entidad")){
                 $data['botones'] = [
@@ -21,6 +22,7 @@
                 die();
             }
         }
+
         public function pdf($params){
             if(checkPermiso("r","gestion-humana/reportes/nomina-entidad")){
                 $intId = strClean($params);
@@ -28,6 +30,7 @@
                 $data['titulo_pagina'] = "REPORTE NÓMINA POR ENTIDAD";
                 $data['modulo'] = "GESTIÓN HUMANA";
                 $data['nombre_archivo'] ="reporte_nomina_entidad_".rand()*1000;
+                $data['consecutivo'] = $params; 
                 $data['data'] = $request;
                 $this->view->getView($this,"reporte-nomina-entidad-pdf",$data);
             }else{
@@ -35,6 +38,7 @@
                 die();
             }
         }
+
         public function getLiquidacion($intId){
             $arrConfig = configBasica();
             $arrCab = $this->model->selectLiquidacion($intId);
@@ -45,6 +49,7 @@
             $arrParafiscales = [];
             $arrSeguridadSocial = [];
             $arrSalarios = [];
+
             foreach ($arrDet as $det) {
                 $total = count($arrTempDet);
                 if($total > 0){
@@ -75,6 +80,7 @@
                     array_push($arrTempDet,$det);
                 }
             }
+
             $arrDet = $arrTempDet;
             foreach ($arrDet as $det) {
                 //Salario neto
@@ -174,9 +180,18 @@
             $arrSalarios = $this->orderData($arrSalarios,'documento',"salario");
             $arrParafiscales = $this->orderData($arrParafiscales,'documento_entidad',"parafiscal");
             $arrSeguridadSocial = $this->orderData($arrSeguridadSocial,'documento_entidad',"seguridad");
-            $arrDescuentos = $this->orderData($arrDescuentos,'documento_entidad',"descuento");
-            return ["salarios"=>$arrSalarios,"seguridad"=>$arrSeguridadSocial,"parafiscales"=>$arrParafiscales,"descuentos"=>$arrDescuentos];
+
+            $descuentos = $this->orderData($arrDescuentos,'documento_entidad',"descuento");
+            $retenciones = $this->orderData($arrDescuentos,'documento_entidad',"retenciones");
+            return [
+                "salarios"=>$arrSalarios,
+                "seguridad"=>$arrSeguridadSocial,
+                "parafiscales"=>$arrParafiscales,
+                "descuentos"=>$descuentos,
+                "retenciones"=>$retenciones
+            ];
         }
+
         private function orderData($arrData,$columna,$tipo){
             $arrNewData = [];
             $arrTercero = array_unique(array_column($arrData,$columna));
@@ -233,6 +248,7 @@
             if($totalNeto > 0){array_push($arrNewData,array("tipo"=>"neto","total_neto"=>$totalNeto,"tipo_dato"=>$tipo));}
             return $arrNewData;
         }
+
         public function getBuscar(){
             if(checkPermiso("r","gestion-humana/reportes/nomina-entidad")){
                 if($_POST){

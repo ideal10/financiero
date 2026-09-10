@@ -156,9 +156,10 @@ class RecaudoAnticipoModel extends Mysql {
                 valor_mensual,
                 valor_total,
                 estado,
-                user
+                user,
+                motivo
             ) VALUES (
-                ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+                ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
             )
         ";
 
@@ -174,7 +175,8 @@ class RecaudoAnticipoModel extends Mysql {
             $params['tarifa_mensual'],
             $params['total_abono'],
             "S",
-            "$_SESSION[usuario]"
+            "$_SESSION[usuario]",
+            "$params[motivo]"
         ];
 
         $requestId = $this->insert($insertRecaudo, $values);
@@ -286,7 +288,8 @@ class RecaudoAnticipoModel extends Mysql {
                 anticipo.valor_total AS total_abono,
                 anticipo.recaudo_en AS medio_pago,
                 anticipo.cuenta_banco AS cuenta_pago,
-                anticipo.anticipo_facturado
+                anticipo.anticipo_facturado,
+                anticipo.motivo
             FROM
                 srvrecaudo_anticipo anticipo
             INNER JOIN

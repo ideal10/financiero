@@ -131,13 +131,16 @@ date_default_timezone_set("America/Bogota");
                             i.predio_estrato_id,
                             p.codigo_catastro,
                             a.tasa_por_mil,
-                            p.total
+                            p.total,
+                            i.matricula_inmobiliaria,
+                            cde.codigo AS destino_economico
                         FROM predios AS p
                         INNER JOIN predio_avaluos a ON a.predio_id = p.id
                         INNER JOIN predio_informacions i ON i.predio_id = p.id
                         INNER JOIN predio_propietarios pro ON p.id = pro.predio_id
+                        INNER JOIN codigo_destino_economicos cde ON cde.id = i.codigo_destino_economico_id
                         WHERE YEAR(a.vigencia) = ?
-                        AND p.main_propietario = pro.orden
+                        AND pro.created_at LIKE ?
                         AND i.direccion != ''
                         GROUP BY p.codigo_catastro,pro.documento
                         ORDER BY p.id
@@ -149,7 +152,10 @@ date_default_timezone_set("America/Bogota");
 
 						// Crear los rangos de fecha para la vigencia
 
-						$stmt->bind_param('s', $_POST['vigencias']);
+						$vigencia = $_POST['vigencias'];
+                        $likeDate = '%' . $_POST['vigencias'] . '%';
+
+                        $stmt->bind_param('ss', $vigencia, $likeDate);
 						$stmt->execute();
 						$result = $stmt->get_result();
 						$request = $result->fetch_all(MYSQLI_ASSOC);
@@ -162,7 +168,7 @@ date_default_timezone_set("America/Bogota");
 						echo "
 						<table class='inicio'>
             				<tr><td class='titulos' colspan='23'>:: Lista de Tareas Asignadas</td></tr>
-							<tr><td colspan='23'>Tareas Encontrados: $_POST[numtop]</td></tr>
+							<tr><td colspan='25'>Tareas Encontrados: $_POST[numtop]</td></tr>
 							<tr>
 								<td class='titulos2'>Tipo de Responsable</td>
 								<td class='titulos2'>Tipo de Documento</td>
@@ -186,7 +192,9 @@ date_default_timezone_set("America/Bogota");
 								<td class='titulos2'>N&uacute;mero de Matr&iacute;cula Inmobiliaria</td>
 								<td class='titulos2'>N&uacute;mero del Chip</td>
 								<td class='titulos2'>Ubicaci&oacute;n del Predio</td>
+								<td class='titulos2'>Destino economico</td>
 								<td class='titulos2'>N&uacute;mero de Propietarios</td>
+                                <td class='titulos2'>Participaci&oacute;n</td>
 							</tr>";
 						$iter = 'saludo1a';
 						$iter2 = 'saludo2';
@@ -212,12 +220,19 @@ date_default_timezone_set("America/Bogota");
 							/* if ("$row[3]"=="urbano"){$tipre=2;}
 							if ("$row[3]"=="rural"){$tipre=1;} */
 
-							$sqlrPredialAnt = "SELECT cod_viejo FROM tesopredioscodcatastralnuevo WHERE cod_nuevo = '" . $request[$i]['codigo_catastro'] . "'";
+							/* $sqlrPredialAnt = "SELECT cod_viejo FROM tesopredioscodcatastralnuevo WHERE cod_nuevo = '" . $request[$i]['codigo_catastro'] . "'";
 							$resPredialAnt = mysqli_query($linkbd, $sqlrPredialAnt);
-							$rowPredialAnt = mysqli_fetch_row($resPredialAnt);
+							$rowPredialAnt = mysqli_fetch_row($resPredialAnt); */
 
 							$npm = $rowf[0] . "" . $rowf[1] . "" . $request[$i]['codigo_catastro'];
-							$matriculoInmo = $rowf[0] . "" . $rowf[1] . "" . $rowPredialAnt[0];
+							//$matriculoInmo = $rowf[0] . "" . $rowf[1] . "" . $rowPredialAnt[0];
+
+                            $destinos_admitidos = ['A','B','C','D','E','F','G','H','I','J','K'];
+
+                            //buscar destino dentro de los admitidos, si no se encuentra asignar el valor 'K'
+                            $destino = in_array($request[$i]['destino_economico'], $destinos_admitidos) ? $request[$i]['destino_economico'] : 'K';
+
+                            $porcentaje_participacion = round(100 / $request[$i]['total'], 2);
 
 							echo "
 							<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
@@ -240,11 +255,13 @@ date_default_timezone_set("America/Bogota");
 								<td>0</td>
 								<td>$valimp</td>
 								<td>$npm</td>
-								<td>$rowPredialAnt[0]</td>
-								<td>$matriculoInmo</td>
+								<td>" . $request[$i]['codigo_catastro'] . "</td>
+								<td>" . $request[$i]['matriculo_inmobiliaria'] . "</td>
 								<td>0</td>
 								<td>$tipre</td>
+								<td>" . $destino . "</td>
 								<td>" . $request[$i]['total'] . "</td>
+                                <td>" . $porcentaje_participacion . "</td>
 							</tr>
 							";
 							$aux = $iter;

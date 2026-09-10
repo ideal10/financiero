@@ -96,7 +96,7 @@
             if(empty($request)){
                 $sql = "INSERT INTO tesorepresentantelegal(cedulanit,fecha,estado,estado_temporal,matricula,
                 fecha_matricula,fecha_inicio,fiscal_tipo_documento,fiscal_documento,fiscal_nombre,
-                estado_retenedor,estado_autoretenedor,estado_gran,estado_alumbrado,fecha_novedad,tipo_matricula) VALUES(
+                estado_retenedor,estado_autoretenedor,estado_gran,estado_alumbrado,fecha_novedad,tipo_matricula,nom_comercial) VALUES(
                     $cabecera[representante],
                     '$cabecera[fecha_registro]',
                     'S',
@@ -112,13 +112,25 @@
                     $cabecera[gran],
                     $cabecera[alumbrado],
                     '$cabecera[fecha_registro]',
-                    $cabecera[tipo_matricula]
+                    $cabecera[tipo_matricula],
+                    ''
                 )";
-                $request = intval(mysqli_query($this->linkbd,$sql));
+                /* $request = intval(mysqli_query($this->linkbd,$sql));
                 $this->insertActividad($cabecera['consecutivo'],$actividades);
                 $this->insertRuta($cabecera['consecutivo'],$rutas);
                 if(!empty($representantes))$this->insertRepresentante($cabecera['consecutivo'],$representantes);
-                if(!empty($establecimientos))$this->insertEstablecimiento($cabecera['consecutivo'],$establecimientos);
+                if(!empty($establecimientos))$this->insertEstablecimiento($cabecera['consecutivo'],$establecimientos); */
+                $resultado = mysqli_query($this->linkbd, $sql);
+                if($resultado){
+                    $nuevoId = mysqli_insert_id($this->linkbd);
+                    $this->insertActividad($nuevoId, $actividades);
+                    $this->insertRuta($nuevoId, $rutas);
+                    if(!empty($representantes)) $this->insertRepresentante($nuevoId, $representantes);
+                    if(!empty($establecimientos)) $this->insertEstablecimiento($nuevoId, $establecimientos);
+                    $request = intval($nuevoId);
+                } else {
+                    $request = false;
+                }    
             }else{
                 $request = "existe";
             }
@@ -142,8 +154,8 @@
             foreach ($data as $d) {
                 $arrDate = explode("/",$d['fecha']);
                 $fecha = date_format(date_create($arrDate[2]."-".$arrDate[1]."-".$arrDate[0]),"Y-m-d");
-                $sql = "INSERT INTO tesoestablecimientociiu(idrepresentantelegal,ciiu,tipo,fecha,estado)
-                VALUES($id,'$d[codigo]','$d[tipo]','$fecha','S')";
+                $sql = "INSERT INTO tesoestablecimientociiu(idrepresentantelegal,ciiu,tipo,fecha,estado,matricula)
+                VALUES($id,'$d[codigo]','$d[tipo]','$fecha','S',0)";
                 mysqli_query($this->linkbd,$sql);
             }
         }

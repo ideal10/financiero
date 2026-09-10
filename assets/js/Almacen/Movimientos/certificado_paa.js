@@ -1,4 +1,4 @@
-import { viewFormatNumber } from "../../utils/generales.js";
+import { viewFormatNumber, formatNumber } from "../../utils/generales.js";
 import Button from "../../Components/button.js";
 import MultiselectOption from "../../../Components/multiselect/multiselect_option.js";
 import Multiselect from "../../../Components/multiselect/multiselect.js";
@@ -39,6 +39,8 @@ const app = ({
             /* Buscar */
             certificadosList: [],
             searchCertificado: '',
+            searchPaa: '',
+            searchEstado: '',
 
             /* Visualizar */
             id: '',
@@ -182,7 +184,9 @@ const app = ({
                 this.isLoading = true;
                 this.paginaActual = intPagina;
                 const formData = new FormData();
-                formData.append("search", this.searchCertificado);
+                formData.append("search_certificado", this.searchCertificado);
+                formData.append("search_paa", this.searchPaa);
+                formData.append("search_estado", this.searchEstado);
                 formData.append("limite_pagina", this.selectPorPagina);
                 formData.append("pagina_actual", this.paginaActual);
                 const response = await fetch(base_url+"/Almacen/Movimientos/CertificadoPaa/getCertificados",{method:"POST", body:formData});
@@ -321,8 +325,28 @@ const app = ({
         },
 
         formatInputNumber(conFormato, sinFormato) {
-            this[conFormato] = formatNumber(this[conFormato]);
-            this[sinFormato] = this[conFormato].replace(/[^0-9.]/g, "");
+            // Obtener valor usando ruta de propiedad
+            const getValue = (obj, path) => {
+                return path.split('.').reduce((current, prop) => current[prop], obj);
+            };
+            
+            // Establecer valor usando ruta de propiedad
+            const setValue = (obj, path, value) => {
+                const parts = path.split('.');
+                let current = obj;
+                for (let i = 0; i < parts.length - 1; i++) {
+                    current = current[parts[i]];
+                }
+                current[parts[parts.length - 1]] = value;
+            };
+
+            // Partir del valor sin formato para evitar acumular símbolos
+            let valor = getValue(this, conFormato);
+            valor = valor.replace(/[^0-9.]/g, "");
+            
+            const formateado = formatNumber(valor);
+            setValue(this, conFormato, formateado);
+            setValue(this, sinFormato, valor);
         },
 
         nextItem:function(type){

@@ -317,8 +317,13 @@
 			$pdf->Cell(30,0,$periodofac,'R',1,'L',false,0,0,false,'T','C');
 			$pdf->Cell(25,0,'Fecha Impresión:','L',0,'L',false,0,0,false,'T','C');
 			$pdf->Cell(30,0,$fechaimpresion,'R',1,'L',false,0,0,false,'T','C');
-			$pdf->Cell(25,0,'Suspensión desde:','L',0,'L',false,0,0,false,'T','C');
-			$pdf->Cell(30,0,$fechasuspension,'R',1,'L',false,0,0,false,'T','C');
+			if ($FacturasVencidas > 0) {
+				$pdf->Cell(25,0,'Suspensión desde:','L',0,'L',false,0,0,false,'T','C');
+				$pdf->Cell(30,0,"INMEDIATA",'R',1,'L',false,0,0,false,'T','C');
+			} else {
+				$pdf->Cell(25,0,'Suspensión desde:','L',0,'L',false,0,0,false,'T','C');
+				$pdf->Cell(30,0,$fechasuspension,'R',1,'L',false,0,0,false,'T','C');
+			}
 			$pdf->Cell(55,0,'','RBL',1,'C',false,0,0,false,'T','C');
 		}
 		//cuadro 3 
@@ -709,7 +714,11 @@
 			$pdf->SetFont('helvetica', 'B', 12);
 			$pdf->Cell(66,0,'PAGUE HASTA','RL',1,'C',false,0,0,false,'T','C');
 			$pdf->SetX(140+$xx);
-			$pdf->Cell(66,0,$fecha_limite,'RBL',1,'C',false,0,0,false,'T','R');
+			if ($FacturasVencidas > 0) {
+				$pdf->Cell(66,0,"INMEDIATO",'RBL',1,'C',false,0,0,false,'T','R');
+			} else {
+				$pdf->Cell(66,0,$fecha_limite,'RBL',1,'C',false,0,0,false,'T','R');
+			}
 			$pdf->SetX(140+$xx);
 			$pdf->SetFont('helvetica', 'B', 12);
 			$pdf->Cell(66,0,'TOTAL A PAGAR','RL',1,'C',false,0,0,false,'T','C');
@@ -749,5 +758,15 @@
 			$saldosOtrosPagos = 0;
 		}
 	}
-	$pdf->Output('Listadofacturas.pdf', 'I');
+	
+	if ($_POST['grupo'] == 1) {
+		// Definimos un nombre único para el lote de facturas
+		$nombreArchivo = "Lote_Facturas_Corte_" . $_POST['idCorte'] . "_" . time() . ".pdf";
+		
+		// Enviamos el PDF directamente al navegador para descarga
+		$pdf->Output($nombreArchivo, 'D');
+		exit;
+	} else {
+		$pdf->Output('Listadofacturas.pdf', 'I');
+	}
 ?>

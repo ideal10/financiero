@@ -158,8 +158,10 @@
 
                         if($request > 0){
                             if($opcion == 1){
+                                HelperVarios::auditoria($request, 'crear');
                                 $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>getConsecutivoVigencia("contrasolicitudproyecto ","consecutivo")-1);
                             }else{
+                                HelperVarios::auditoria($intConsecutivo, 'editar');
                                 $arrResponse = array("status"=>true,"msg"=>"Datos actualizados correctamente.");
                             }
                         }else if($request =="existe"){
@@ -173,6 +175,17 @@
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }
             }
+            die();
+        }
+
+        public function getDatosIniciales(){
+            if(checkPermiso("r","planeacion/procesos/certificado-proyecto/buscar")){
+                echo json_encode([
+                    "sectores"=>getSectoresBancoProyectos(),
+                    "programas"=>getProgramasBancoProyectos(),
+                ],JSON_UNESCAPED_UNICODE);
+            }
+
             die();
         }
 
@@ -202,11 +215,25 @@
                 $intPaginaNow = intval($_POST['pagina']);
                 $intCodigo = strClean($_POST['codigo']);
                 $strBuscar = strClean($_POST['buscar']);
+                $strSector = strClean($_POST['buscar_sector']);
+                $strPrograma = strClean($_POST['buscar_programa']);
+
                 $strTipoBusqueda = strClean($_POST['tipo_busqueda']);
                 if($strTipoBusqueda == "solicitudes_proyecto"){ 
                     $request = $this->model->selectSolicitudes($intPaginas,$intPaginaNow,$intCodigo,$strBuscar);
                 }else{
-                    $request = $this->model->selectBuscar($intPaginas,$intPaginaNow,$intCodigo);
+                    $request = $this->model->selectBuscar(
+                        [
+                            "fecha_inicial"=>strClean($_POST["fecha_inicial"]),
+                            "fecha_final"=>strClean($_POST["fecha_final"]),
+                            "paginas"=>$intPaginas,
+                            "pagina"=>$intPaginaNow,
+                            "codigo"=>$intCodigo,
+                            "buscar"=>$strBuscar,
+                            "sector"=>$strSector,
+                            "programa"=>$strPrograma
+                        ]
+                    );
                 }
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }
@@ -264,6 +291,7 @@
                 if(!empty($request)){
                     $request = $this->model->deleteDatos($intId,$request);
                     if($request == 1){
+                        HelperVarios::auditoria($intId, 'anular');
                         $arrResponse = array("status"=>true,"msg"=>"Se ha anulado correctamente.");
                     }else if($request =="existe"){
                         $arrResponse = array(

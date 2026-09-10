@@ -62,7 +62,7 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 		}
 
 		function direccionaComprobante(idCat, tipo_compro, num_compro) {
-			window.open("cont-buscacomprobantes.php?idCat=" + idCat + "&tipo_compro=" + tipo_compro + "&num_compro=" + num_compro);
+			window.open("contabilidad/procesos/comprobantes/buscar/" + idCat + "/" + tipo_compro + "/" + num_compro);
 		}
 
 		$(window).load(function() {
@@ -122,7 +122,7 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 		</tr>
 	</table>
 	<div class="bg-white group-btn p-1">
-		<button type="button" onclick="location.href='cont-comparacion-nomina_egreso.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
+		<button type="button" onclick="location.href='cont-comparacion-liquidacion_egreso.php'" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center">
 			<span>Nuevo</span>
 			<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
 				<path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z"></path>

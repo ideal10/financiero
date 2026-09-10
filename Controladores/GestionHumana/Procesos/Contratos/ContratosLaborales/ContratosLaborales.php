@@ -111,10 +111,13 @@
                         if($intConsecutivo == 0 && ($arrTercero['codigo'] == "" || $arrCuenta['numero'] == "" || empty($_POST['vinculacion'])
                         || empty($_POST['ptto_salario']) || empty($_POST['ptto_para']) || empty($_POST['ptto_pagos']) || empty($_POST['unidad']) || empty($_POST['seccion'])
                         || empty($_POST['centro']))){
-                            $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+                            $arrResponse = array("status"=>false,"msg"=>"Error de datos, revise los campos");
                         }else if($intConsecutivo != 0 && (empty($_POST['vinculacion']) || empty($_POST['unidad']) || empty($_POST['seccion'])
                         || empty($_POST['centro']) || empty($_POST['cesantias']) || empty($_POST['ptto_para']))){
-                            $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+                            $arrResponse = array("status"=>false,"msg"=>"Error de datos, revise los campos");
+    
+                        }else if($intConsecutivo != 0 && (empty($arrCargo['codigo']))){
+                            $arrResponse = array("status"=>false,"msg"=>"Error de datos, revise los campos");
     
                         }else{
                             $strTercero = strClean($arrTercero['codigo']);
@@ -266,9 +269,10 @@
                             $arrSeguridad['tercero_afp'] =  ["codigo"=>"","nombre"=>"","cedulanit"=>""];
                             $arrSeguridad['tercero_fondo'] =  ["codigo"=>"","nombre"=>"","cedulanit"=>""];
                         }
+
                         
                         $request['seguridad'] = $arrSeguridad;
-                        $request['cargo'] = getPaginacionCargos(1,1, $request['tercero'])['data'][0];
+                        $request['cargo'] = HelperNomina::getCargo($request['cargo_id'],$request['tercero']);
                         $request['tercero'] = getPaginacionTerceros(1,1, $request['tercero'])['data'][0];
 
                         if($request['ptto']['indicador'] != ""){

@@ -132,6 +132,11 @@ if (!checkPermisoLegacy("w", "inve-menu-registro-no-contable.php")) {
                         <input type="text" v-model="txtNameArticulo" disabled>
                     </div>
 
+                    <div class="form-control w-50">
+                        <label class="form-label m-0" for="">Referencia</label>
+                        <input type="text" v-model="txtReferencia">
+                    </div>
+
                     <div class="form-control w-25">
                         <label class="form-label m-0" for="">Unidad</label>
                         <input type="text" class="text-center" v-model="txtUnidad" disabled>
@@ -172,6 +177,7 @@ if (!checkPermisoLegacy("w", "inve-menu-registro-no-contable.php")) {
                         <tr class="text-center">
                             <th>Código</th>
                             <th>Nombre</th>
+                            <th>Referencia</th>
                             <th>Unidad</th>
                             <th>Bodega</th>
                             <th>Valor unitario</th>
@@ -185,6 +191,7 @@ if (!checkPermisoLegacy("w", "inve-menu-registro-no-contable.php")) {
                         <tr v-for="(item, index) in arrItems" class="text-center">
                             <td>{{ item.codigo }}</td>
                             <td class="text-left">{{ item.nombre }}</td>
+                            <td class="text-left">{{ item.modelo }}</td>
                             <td>{{ item.unidad }}</td>
                             <td>{{ item.nombreBodega }}</td>
                             <td>{{ viewFormatNumber(item.valorUnitario) }}</td>
@@ -209,7 +216,7 @@ if (!checkPermisoLegacy("w", "inve-menu-registro-no-contable.php")) {
                     </tbody>
                     <tfoot>
                         <tr class="bg-secondary fw-bold text-right">
-                            <td colspan="7">Total</td>
+                            <td colspan="8">Total</td>
                             <td>{{ viewFormatNumber(floatTotalItems) }}</td>
                         </tr>
                     </tfoot>

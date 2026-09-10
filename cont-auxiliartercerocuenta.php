@@ -13,6 +13,7 @@ $linkbd_v7 = conectar_v7();
 $linkbd_v7->set_charset("utf8");
 
 session_start();
+$rutaCSV = "";
 date_default_timezone_set("America/Bogota");
 if (!checkPermisoLegacy("w", "cont-auxiliarescontabilidad")) {
 	header("location: index2");
@@ -154,6 +155,16 @@ if (!checkPermisoLegacy("w", "cont-auxiliarescontabilidad")) {
 				document.form2.submit()
 			}
 		}
+
+        function cargarcsv(ruta) {
+			const link = document.createElement('a');
+			link.href = ruta;
+			link.download = ruta.split('/').pop();
+			document.body.appendChild(link);
+			link.click();
+			document.body.removeChild(link);
+		}
+        
 	</script>
 </head>
 
@@ -172,6 +183,9 @@ if (!checkPermisoLegacy("w", "cont-auxiliarescontabilidad")) {
 			$_POST['oculto'] = '3';
 		}
 	}
+    $nombreCSV = $_SESSION['usuario'] . "_tercerocuenta_" . time() . ".csv";
+    $namearch = "archivos/" . $nombreCSV;
+    $rutaCSV = $namearch;
 	?>
 
 	<span id="todastablas2"></span>
@@ -182,8 +196,8 @@ if (!checkPermisoLegacy("w", "cont-auxiliarescontabilidad")) {
 			</script><?php cuadro_titulos(); ?>
 		</tr>
 		<tr><?php menu_desplegable("cont"); ?></tr>
-		<tr class="cinta">
-			<td colspan="3" class="cinta">
+		<tr>
+			<!-- <td colspan="3" class="cinta">
 				<a href="cont-auxiliartercerocuenta.php" class="mgbt"><img src="imagenes/add.png" title="Nuevo" /></a>
 				<a class="mgbt"><img src="imagenes/guardad.png" /></a>
 				<a onClick="generarbal();" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a>
@@ -191,11 +205,46 @@ if (!checkPermisoLegacy("w", "cont-auxiliarescontabilidad")) {
 				<a onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
 				<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a"></a>
 				<a onClick="excell()" class="mgbt"><img src="imagenes/excel.png" title="Excel" /></a>
-				<a href="<?php echo "archivos/" . $_SESSION['usuario'] . "tercerocuenta$_POST[nivel].csv"; ?>" target="_blank" class="mgbt"><img src="imagenes/csv.png" title="Csv"></a>
+				<a href="<?php echo "archivos/" . $_SESSION['usuario'] . "tercerocuenta$_POST[nivel].csv"; ?>" download = "<?php echo "archivos/" . $_SESSION['usuario'] . "tercerocuenta$_POST[nivel].csv"; ?>" target="_blank" class="mgbt"><img src="imagenes/csv.png" title="Csv"></a>
 				<a href="cont-auxiliarescontabilidad.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
-			</td>
+			</td> -->
 		</tr>
 	</table>
+
+    <div class="bg-white group-btn p-1" id="newNavStyle">
+		<button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" onClick="window.location.href='cont-auxiliartercerocuenta.php'">
+			<span>Nuevo</span>
+			<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
+				<path d="M440-440H200v-80h240v-240h80v240h240v80H520v240h-80v-240Z" />
+			</svg>
+		</button>
+		<button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" onClick="mypop=window.open('info-principal.php','',''); mypop.focus();">
+			<span>Nueva ventana</span>
+			<svg class="fill-black group-hover:fill-white w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
+				<path d="M320-120v-80h80v-80H160q-33 0-56.5-23.5T80-360v-400q0-33 23.5-56.5T160-840h640q33 0 56.5 23.5T880-760v400q0 33-23.5 56.5T800-280H560v80h80v80H320ZM160-360h640v-400H160v400Zm0 0v-400 400Z" />
+			</svg>
+		</button>
+        <button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" onClick="excell()">
+			<span>Exportar Excel</span>
+            <svg class="fill-black group-hover:fill-white w-4 h-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--!Font Awesome Free 6.5.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2024 Fonticons, Inc. -->
+                <path d="M48 448V64c0-8.8 7.2-16 16-16H224v80c0 17.7 14.3 32 32 32h80V448c0 8.8-7.2 16-16 16H64c-8.8 0-16-7.2-16-16zM64 0C28.7 0 0 28.7 0 64V448c0 35.3 28.7 64 64 64H320c35.3 0 64-28.7 64-64V154.5c0-17-6.7-33.3-18.7-45.3L274.7 18.7C262.7 6.7 246.5 0 229.5 0H64zm90.9 233.3c-8.1-10.5-23.2-12.3-33.7-4.2s-12.3 23.2-4.2 33.7L161.6 320l-44.5 57.3c-8.1 10.5-6.3 25.5 4.2 33.7s25.5 6.3 33.7-4.2L192 359.1l37.1 47.6c8.1 10.5 23.2 12.3 33.7 4.2s12.3-23.2 4.2-33.7L222.4 320l44.5-57.3c8.1-10.5 6.3-25.5-4.2-33.7s-25.5-6.3-33.7 4.2L192 280.9l-37.1-47.6z" />
+            </svg>
+		</button>
+		<button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" onClick="cargarcsv('<?php echo $rutaCSV; ?>')">
+			<span>Exportar csv</span>
+			<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
+				<path d="M230-360h120v-60H250v-120h100v-60H230q-17 0-28.5 11.5T190-560v160q0 17 11.5 28.5T230-360Zm156 0h120q17 0 28.5-11.5T546-400v-60q0-17-11.5-31.5T506-506h-60v-34h100v-60H426q-17 0-28.5 11.5T386-560v60q0 17 11.5 30.5T426-456h60v36H386v60Zm264 0h60l70-240h-60l-40 138-40-138h-60l70 240ZM160-160q-33 0-56.5-23.5T80-240v-480q0-33 23.5-56.5T160-800h640q33 0 56.5 23.5T880-720v480q0 33-23.5 56.5T800-160H160Zm0-80h640v-480H160v480Zm0 0v-480 480Z" />
+			</svg>
+		</button>
+		
+		<button type="button" class="btn btn-white btn-primary-hover d-flex justify-between align-items-center" onClick="location.href='cont-auxiliarescontabilidad.php'">
+			<span>Atras</span>
+			<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960">
+				<path d="M760-200v-160q0-50-35-85t-85-35H273l144 144-57 56-240-240 240-240 57 56-144 144h367q83 0 141.5 58.5T840-360v160h-80Z" />
+			</svg>
+		</button>
+	</div>
+
 	<div id="bgventanamodalm" class="bgventanamodalm">
 		<div id="ventanamodalm" class="ventanamodalm">
 			<IFRAME src="" name="ventanam" marginWidth=0 marginHeight=0 frameBorder=0 id="ventanam" frameSpacing=0 style=" width:700px; height:130px; top:200; overflow:hidden;">
@@ -364,7 +413,9 @@ if (!checkPermisoLegacy("w", "cont-auxiliarescontabilidad")) {
 							<td class='titulos2'>Credito</td>
 							<td class='titulos2'>Nuevo Saldo</td>
 						</tr>";
-				$namearch = "archivos/" . $_SESSION['usuario'] . "tercerocuenta$_POST[nivel].csv";
+				//$namearch = "archivos/" . $_SESSION['usuario'] . "tercerocuenta$_POST[nivel].csv";
+                
+                //$_SESSION['csv_actual'] = $nombreCSV;
 				$Descriptor1 = fopen($namearch, "w+");
 				$lista = array('FECHA', 'TIPO COMP', 'No COMP', 'CC', 'CUENTA', 'NOM CUENTA', 'TERCERO', 'DETALLE', 'SALDO ANT', 'DEBITO', 'CREDITO', 'SALDO');
 				fputcsv($Descriptor1, $lista, ";");

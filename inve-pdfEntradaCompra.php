@@ -111,23 +111,23 @@
                 $this->setX(30);
                 $this->SetFont('helvetica','B',6);
                 $this->SetFillColor(153,221,255);
-                $this->cell(70,4,'DATOS DE PROVEEDOR','LRTB',0,'C',1);
-                $this->setX(110);
                 $this->cell(70,4,'DATOS DE JEFE DE ALMACEN','LRTB',0,'C',1);
+                $this->setX(110);
+                $this->cell(70,4,'DATOS DE PROVEEDOR','LRTB',0,'C',1);
                 $this->ln();
                 $this->setX(30);
                 $this->SetFont('helvetica','B',6);
                 $this->SetFillColor(255,255,255);
-                $this->MultiCell(70,4," NOMBRE: $nombre_tercero","LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
+                $this->MultiCell(70,4," NOMBRE: $nombre","LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
                 $this->setX(110);
-                $this->cell(70,4,' NOMBRE: ' . $nombre,'LRTB',0,'L',1);
+                $this->cell(70,4,' NOMBRE: ' . $nombre_tercero,'LRTB',0,'L',1);
                 $this->ln();
                 $this->setX(30);
                 $this->SetFont('helvetica','B',6);
                 $this->SetFillColor(255,255,255);
-                $this->MultiCell(70,4," DOCUMENTO: $doc_tercero","LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
+                $this->MultiCell(70,4," DOCUMENTO: $documento","LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
                 $this->setX(110);
-                $this->MultiCell(70,4," DOCUMENTO: " . $documento,"LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
+                $this->MultiCell(70,4," DOCUMENTO: " . $doc_tercero,"LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
                 $this->ln();
                 $this->setX(30);
                 $this->SetFont('helvetica','',6);
@@ -301,7 +301,7 @@
         
         foreach ($arr_det as $key => $det) {
             $getY = $pdf->getY();
-            $threshold = ($key === $lastIndex) ? 220 : 260;
+            $threshold = ($key === $lastIndex) ? 220 : 230;
             if ($getY > $threshold) {
                 $pdf->AddPage();
             }
@@ -341,7 +341,7 @@
         $lastIndex = count($row_comprobantes) - 1;
         foreach ($row_comprobantes as $comprobante) {
             $getY = $pdf->getY();
-            $threshold = ($key === $lastIndex) ? 220 : 260;
+            $threshold = ($key === $lastIndex) ? 220 : 230;
             if ($getY > $threshold) {
                 $pdf->AddPage();
             }

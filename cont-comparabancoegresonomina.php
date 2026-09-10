@@ -38,7 +38,7 @@ $_POST['oculto2'] = $_GET['oculto2'];
 		}
 
 		function direccionaComprobante(idCat, tipo_compro, num_compro) {
-			window.open("cont-buscacomprobantes.php?idCat=" + idCat + "&tipo_compro=" + tipo_compro + "&num_compro=" + num_compro);
+			window.open("contabilidad/procesos/comprobantes/buscar/" + idCat + "/" + tipo_compro + "/" + num_compro);
 		}
 	</script>
 </head>

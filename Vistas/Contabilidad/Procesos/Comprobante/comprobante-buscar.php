@@ -1,16 +1,31 @@
 <?php headerAdmin($data);?>
+<input type="hidden" ref="">
 <div>
     <div class="d-flex">
-        <div class="form-control">
-            <label class="form-label m-0" for="">Categoría comprobante</label>
-            <select v-model="selectCategoria" @change="getTipoComprobantes()">
-                <option value="">Seleccione</option>
-                <option v-for="item in arrCategorias" :value="item.id">{{ item.nombre }}</option>
-            </select>
+        <div class="form-control w-50">
+            <multiselect tag="categoria"  title="Categoría comprobante" all="false" search="true" format="-" :values="['id']"  :showup="['nombre']" @update:modelValue="getTipoComprobantes()" 
+                :options="arrCategorias"  v-model="selectCategoria">
+                <template v-slot="{options}">
+                    <multiselect-option v-for="(data,index) in options"  :key="index"  :checked="data.is_checked" :tag="'categoria'+index" :data="data">
+                        {{data.nombre}}
+                    </multiselect-option>
+                </template>
+            </multiselect>
+        </div>
+
+        <div class="form-control w-50">
+            <multiselect tag="tipos"  title="Tipo comprobante" all="false" search="true" format="-" :values="['codigo']"  :showup="['nombre']" @update:modelValue="getDataComprobante()" 
+                :options="arrTipoComprobantes"  v-model="selectTipoComprobante">
+                <template v-slot="{options}">
+                    <multiselect-option v-for="(data,index) in options"  :key="index"  :checked="data.is_checked" :tag="'tipos'+index" :data="data">
+                        {{data.nombre}}
+                    </multiselect-option>
+                </template>
+            </multiselect>
         </div>
 
         <div class="form-control w-25">
-            <label class="form-label m-0" for="">Consecutivo</label>
+            <label class="form-label mb-0" for="">Consecutivo</label>
             <div class="d-flex">
                 <button type="button" class="btn btn-primary" @click="nextItem('prev')"><</button>
                 <input type="text" class="text-center" v-model="intConsecutivo" @change="nextItem()">
@@ -19,7 +34,7 @@
         </div>
 
 
-        <div class="form-control w-50">
+        <div class="form-control w-25">
             <label class="form-label m-0" for="">Fecha</label>
             <input type="date" v-model="txtFecha" class="text-center" :disabled="bloqueoEditar != 'N'">
         </div>
@@ -29,25 +44,6 @@
             <span :class="txtEstado == '1' ? 'badge-success' : 'badge-danger'" class="badge">
                 {{ (txtEstado == '1') ? "Activo" : "Anulado" }}
             </span>
-        </div>
-    </div>
-
-    <div class="d-flex">
-        <div class="form-control">
-            <label class="form-label m-0" for="">Tipo comprobante</label>
-            <select v-model="selectTipoComprobante" @change="getDataComprobante()">
-                <option value="">Seleccione</option>
-                <option v-for="item in arrTipoComprobantes" :value="item.codigo">{{ item.nombre }}</option>
-            </select>
-        </div>
-
-        <div class="form-control w-25">
-            <label class="form-label m-0" for=""></label>
-        </div>
-
-        <div class="form-control w-50">
-            <label class="form-label m-0" for="">Diferencia</label>
-            <h4 class="text-center mb-0 mt-0">{{ $formatNumber(floatDiferencia) }}</h4>
         </div>
 
         <div class="form-control w-15">
@@ -62,6 +58,11 @@
         <div class="form-control">
             <label class="form-label m-0" for="">Concepto</label>
             <textarea v-model="txtConcepto" style="resize: none;" placeholder="Descripción del comprobante contable" :disabled="bloqueoEditar != 'N'"></textarea>
+        </div>
+
+        <div class="form-control w-15">
+            <label class="form-label m-0" for="">Diferencia</label>
+            <h4 class="text-center mb-0 mt-0">{{ $formatNumber(floatDiferencia) }}</h4>
         </div>
 
         <div class="form-control justify-between w-15" v-if="bloqueoEditar == 'N'">
@@ -130,7 +131,7 @@
         </div>
     </div>
 
-    <div class="table-responsive" style="height:35vh">
+    <div class="overflow-y">
         <table class="table table-hover fw-normal">
             <thead>
                 <tr class="text-center">
@@ -144,15 +145,51 @@
                 </tr>
             </thead>
             <tbody>
-                <tr v-for="(item,index) in arrItems" :key="index">
+                <tr v-if="bloqueoEditar == 'S'" v-for="(item,index) in arrItems" :key="index">
                     <td>{{ item.cuenta }}</td>
                     <td>{{ item.tercero }}</td>
                     <td class="text-center">{{ item.nombre_centro_costo }}</td>
                     <td>{{ item.detalle }}</td>
+                    <td>{{ $formatNumber(item.valor_debito )}}</td>
+                    <td>{{ $formatNumber(item.valor_credito) }}</td>
+                </tr>
+
+                <tr v-if="bloqueoEditar == 'N'" v-for="(item,index) in arrItems" :key="index">
+                    <td>
+                        <div class="d-flex">
+                            <div class="form-control">
+                                <input type="text" class="colordobleclik" :value="item.cuenta" @dblclick="despliegaModal('Cuentas', index)" readonly>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="d-flex">
+                            <div class="form-control">
+                                <input type="text" class="colordobleclik" :value="item.tercero" @dblclick="despliegaModal('Terceros', index)" readonly>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="text-center">
+                        <div class="d-flex">
+                            <div class="form-control">
+                                <select v-model="item.centro_costo">
+                                    <option value="">Seleccione</option>
+                                    <option v-for="item in arrCentroCostos" :value="item.id_cc">{{ item.nombre }}</option>
+                                </select>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="d-flex">
+                            <div class="form-control">
+                                <input type="text" v-model="item.detalle">
+                            </div>
+                        </div>
+                    </td>
                     <td style="width: 130px;">
                         <div class="d-flex">
                             <div class="form-control">
-                                <input type="text" class="text-right" v-model="item.valor_debito_format" @input="formatInputNumberArray(index, 'valor_debito_format', 'valor_debito')" @change="cambioValores(index)" :readonly="item.valor_credito != 0 || bloqueoEditar == 'S'">
+                                <input type="text" class="text-right" v-model="item.valor_debito_format" @input="formatInputNumberArray(index, 'valor_debito_format', 'valor_debito')" @change="cambioValores(index)" :readonly="item.valor_credito != 0">
                             </div>
                         </div>
                     </td>
@@ -160,10 +197,10 @@
                     <td style="width: 130px;">
                         <div class="d-flex">
                             <div class="form-control">
-                                <input type="text" class="text-right" v-model="item.valor_credito_format" @input="formatInputNumberArray(index, 'valor_credito_format', 'valor_credito')" @change="cambioValores(index)" :readonly="item.valor_debito != 0 || bloqueoEditar == 'S'">
+                                <input type="text" class="text-right" v-model="item.valor_credito_format" @input="formatInputNumberArray(index, 'valor_credito_format', 'valor_credito')" @change="cambioValores(index)" :readonly="item.valor_debito != 0">
                             </div>
                         </div>
-                    </td>   
+                    </td>
 
                     <td class="text-center" style="width: 80px;" v-if="bloqueoEditar == 'N'">
                         <div>

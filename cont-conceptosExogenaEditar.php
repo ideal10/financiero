@@ -122,6 +122,7 @@ date_default_timezone_set("America/Bogota");
                                         <option value="2">Credito</option>
                                         <option value="3">Saldo</option>
                                         <option value="4">Debito/Credito</option>
+                                        <option value="5">Credito/Debito</option>
                                     </select>
                                     <button type="button" class="btn btn-primary" @click="addItem">Agregar</button>
                                 </div>

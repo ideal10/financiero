@@ -192,7 +192,7 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
 								$linkreflejar = "cont-pagonominaver-reflejar.php";
 								break;
 							case '6':
-								$linkreflejar = "cont-girarcheques-reflejar.php";
+								$linkreflejar = "cont-egresos-multicuenta-reflejarccpet.php";
 								break;
 							case '2':
 								$linkreflejar = "cont-recaudos-reflejar.php";

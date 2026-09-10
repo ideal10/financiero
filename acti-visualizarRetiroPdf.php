@@ -9,6 +9,13 @@ use PhpOffice\PhpSpreadsheet\Writer\Pdf;
 	date_default_timezone_set("America/Bogota");
 	session_start();
 	class MYPDF extends TCPDF {
+        protected $last_page_flag = false;
+
+        public function Close() {
+            $this->last_page_flag = true;
+            parent::Close();
+        }
+        
 		public function Header() {
 			$linkbd = conectar_v7();
 			$linkbd -> set_charset("utf8");
@@ -78,6 +85,42 @@ use PhpOffice\PhpSpreadsheet\Writer\Pdf;
 			else {$varemail="";}
 			if($coemail!=''){$varpagiw="Pagina Web: $coemail";}
 			else{$varpagiw="";}
+			$this->SetFont('helvetica', 'I', 8);
+
+
+            if ($this->last_page_flag) {
+                $sql_firma = "SELECT funcionario, nomcargo FROM firmaspdf_det WHERE idfirmas = 6 AND estado = 'S' ORDER BY fecha DESC";
+                $row_firma = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_firma));
+
+                $nombre = strtoupper($row_firma["funcionario"]);
+                $cargo = strtoupper($row_firma["nomcargo"]);
+
+                $this->setY(240);
+                $this->setX(70);
+                $this->SetFont('helvetica','B',6);
+                $this->SetFillColor(153,221,255);
+                $this->cell(70,4,'DATOS DE AUTORIZANTE','LRTB',0,'C',1);
+                $this->ln();
+                $this->setX(70);
+                $this->SetFont('helvetica','B',6);
+                $this->SetFillColor(255,255,255);
+                $this->MultiCell(70,4,"NOMBRE: $nombre","LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
+                $this->ln();
+                $this->setX(70);
+                $this->SetFont('helvetica','B',6);
+                $this->SetFillColor(255,255,255);
+                $this->MultiCell(70,5,"CARGO: $cargo","LRTB",'L',true,0,'','',true,0,false,true,0,'M',true);
+                $this->ln();
+                $this->setX(70);
+                $this->SetFont('helvetica','',6);
+                $this->SetFillColor(255,255,255);
+                $this->cell(70,20,'','LRTB',0,'C',1);
+            } else {
+                
+            }
+
+
+			$this->setY(280);
 			$this->SetFont('helvetica', 'I', 8);
 			$txt = <<<EOD
 			$vardirec $vartelef
@@ -154,9 +197,8 @@ use PhpOffice\PhpSpreadsheet\Writer\Pdf;
         $pdf->SetFillColor(153,221,255);
         $pdf->SetFont('helvetica','B',6);
         $pdf->MultiCell(20,10,"Placa","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(35,10,"Nombre","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(50,10,"Nombre","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(15,10,"Fecha compra","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(15,10,"Fecha ingreso","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(35,10,"Responsable","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(15,10,"Estado","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(15,10,"Motivo","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
@@ -168,47 +210,27 @@ use PhpOffice\PhpSpreadsheet\Writer\Pdf;
         $fill = true;
 
         foreach ($dataDet as $activo) {
-            $str_nombre = $pdf->getNumLines($activo["nombre"], 35);
-            $str_responsable = $pdf->getNumLines($activo["name"], 35);
-            $max = max($str_nombre, $str_responsable);
-            $value = $max * 5;
+            $height = $pdf->getNumLines($activo['nombre'])*8;
 
             $fecha_compra = date("d-m-Y", strtotime($activo["fecha_compra"]));
             $fecha_ingreso = date("d-m-Y", strtotime($activo["fecha_ingreso"]));
 
-            $pdf->MultiCell(20,$value,$activo["placa"],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(35,$value,$activo["nombre"],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(15,$value,$fecha_compra,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(15,$value,$fecha_ingreso,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(35,$value,$activo["name"],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(15,$value,$activo["estado_activo"],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(15,$value,$activo["motivo"],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(15,$value,$activo["destino"],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(25,$value,"$".number_format($activo["valor_activo"], 2),"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-            
+            $getY = $pdf->getY();
+            if ($getY > 240) {
+                $pdf->AddPage();
+            }
+
+            $pdf->MultiCell(20,$height,$activo["placa"],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(50,$height,$activo["nombre"],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(15,$height,$fecha_compra,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(35,$height,$activo["name"],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(15,$height,$activo["estado_activo"],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(15,$height,$activo["motivo"],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(15,$height,$activo["destino"],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(25,$height,"$".number_format($activo["valor_activo"], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->ln();
             $fill = !$fill;
         }
-
-        $pdf->ln();
-        $pdf->ln();
-
-        $getY = $pdf->getY();
-        $pdf->setX(60);
-        $pdf->SetFont('helvetica','B',9);
-        $pdf->SetFillColor(153,221,255);
-        $pdf->cell(95,4,'Firma de Auxiliar de Almacén','LRTB',0,'L',1);
-        $pdf->ln();
-        $pdf->setX(60);
-        $pdf->SetFont('helvetica','',7);
-        $pdf->SetFillColor(255,255,255);
-        $pdf->cell(95,20,'','LRTB',0,'L',1);
-        $pdf->ln();
-        $pdf->setX(60);
-        $pdf->cell(95,4,'Nombre: '  ,'LRT',0,'L',1);
-        $pdf->ln();
-        $pdf->setX(60);
-        $pdf->cell(95,4,'C.C.','LRB',0,'L',1);
 
         $pdf->Output('acta_de_retiro_activos_'.CONSECUTIVO.'.pdf', 'I');
     }

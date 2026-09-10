@@ -15,7 +15,7 @@
             meta => codigo de meta
             */
 
-            $con = new Mysql();
+            $con = isset($parametros['con']) ? $parametros['con'] : new Mysql();
             $inicial = 0;
             $adicion = 0;
             $reduccion = 0;
@@ -421,9 +421,10 @@
             return $rubro;
         }
 
-        public static function getNombreRubro($data){
+        public static function getNombreRubro($data,$con=""){
             $version = getVersionGastosCcpet();
-            $con = new Mysql();
+            
+            $con = $con != "" ? $con : new Mysql();
             $nombre ="";
             $meta="";
             if($data['bpim'] != ""){
@@ -480,7 +481,7 @@
 
         public static function orderRubro($data){
             $rubro = $data;
-            if($data['bpim'] != ""){
+            if($data['bpim'] != "" && $data['indicador'] != ""){
                 $rubro['subprograma'] = HelperPresupuesto::getSubprograma(substr($data['indicador'],0,4))['partes'];
                 $rubro['indicador_codigo'] = $data['indicador'];
                 $rubro['indicador'] = HelperPresupuesto::getIndicador($data['indicador'])['partes'];

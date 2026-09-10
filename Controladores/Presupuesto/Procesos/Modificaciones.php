@@ -1,5 +1,11 @@
 <?php
     class Modificaciones extends Controllers{
+        private $tipoModificacion = [
+            1=>"Adicion",
+            2=>"Reduccion",
+            3=>"Traslados"
+        ];
+
         public function __construct(){
             session_start();
             parent::__construct();
@@ -122,8 +128,8 @@
 
         public function pdf($params){
            if(checkPermiso("r","presupuesto/procesos/modificacion-programacion-presupuestal/crear")){
-                list($modificacion,$acto) = explode(",",$params);
-                $request = $this->model->selectActoDetalle($modificacion,$acto);
+                list($modificacion,$acto,$tipoModificacion) = explode(",",$params);
+                $request = $this->model->selectActoDetalle($modificacion,$acto,$tipoModificacion);
                 if(!empty($request)){
                     if($modificacion == 1){
                         $data['titulo_pagina'] = "CERTIFICADO DE ADICIÓN PRESUPUESTAL";
@@ -151,8 +157,8 @@
 
         public function excel($params){
            if(checkPermiso("r","presupuesto/procesos/modificacion-programacion-presupuestal/crear")){
-                list($modificacion,$acto) = explode(",",$params);
-                $request = $this->model->selectActoDetalle($modificacion,$acto);
+                list($modificacion,$acto,$tipoModificacion) = explode(",",$params);
+                $request = $this->model->selectActoDetalle($modificacion,$acto,$tipoModificacion);
                 if(!empty($request)){
                     if($modificacion == 1){
                         $data['titulo_pagina'] = "CERTIFICADO DE ADICIÓN PRESUPUESTAL";
@@ -179,9 +185,11 @@
         }
 
         public function getDatosIniciales(){
-            if(checkPermiso("r","presupuesto/procesos/modificacion-programacion-presupuestal/crear")){
+            if(checkPermiso("r","presupuesto/procesos/modificacion-programacion-presupuestal/crear")
+                || checkPermiso("r","planeacion/procesos/modificacion-proyecto/crear")){
                 $arrResponse = [
-                    "dependencias"=>getSeccionesPresupuestales("",getVigenciaActual()),
+                    "bases"=>getBases(),
+                    "dependencias"=>getSeccionesPresupuestales("",""),
                     "vigencias"=>getVigenciasGasto(),
                     "areas"=>getAreasPlaneacion(),
                     "funcionamiento"=>HelperPresupuesto::getParametroRubro('funcionamiento'),
@@ -278,6 +286,12 @@
                 $strProducto = strClean($_POST['buscar_producto']);
                 $strRubro = strClean($_POST['rubro']);
                 $tipoModificacion = intval($_POST['tipo_modificacion']);
+                $strSeccion = strClean($_POST['seccion']);
+                $arrBases = getBases();
+                $base = array_values(array_filter($arrBases,function($e) use($strSeccion){return $e['codigo'] == $strSeccion;}))[0];
+
+                $con = connectBase($base['base'],$base['usuario']);
+                $filtros['con'] = $con;
 
                 if($strTipo=="rubro_ingreso"){
                     if($strRubro != ""){
@@ -324,6 +338,19 @@
             die();
         }
 
+        public function getDependencias(){
+            if(checkPermiso("r","presupuesto/procesos/modificacion-programacion-presupuestal/crear") ||
+            checkPermiso("r","planeacion/procesos/modificacion-proyecto/crear")){
+                $strSeccion = strClean($_POST['seccion']);
+                $arrBases = getBases();
+                $base = array_values(array_filter($arrBases,function($e) use($strSeccion){return $e['codigo'] == $strSeccion;}))[0];
+                $con = connectBase($base['base'],$base['usuario']);
+                $dependencias = getSeccionesPresupuestales("","",$con);
+                echo json_encode($dependencias,JSON_UNESCAPED_UNICODE);
+            }
+            die();
+        }
+
         public function guardar(){
             if(checkPermiso("w","presupuesto/procesos/modificacion-programacion-presupuestal/crear") || 
                 checkPermiso("u","presupuesto/procesos/modificacion-programacion-presupuestal/crear") ||
@@ -351,7 +378,7 @@
 
                 $arrErrores = [];
                 $errores = validator()->validate($arrCampos,$arrValid)->getErrors();
-
+                $infoDetalle = [];
                 if($tipoModificacion == 1){
                     if($diferenciaFuente){
                         $errores['diferencia_fuente'][] = "No puede haber diferencias en las fuentes";
@@ -377,6 +404,18 @@
                                 $arrErrores[] = "El valor no puede ser mayor al saldo";
                             }
                         }
+
+                        $infoDetalle[] = $det["indicador"]."-".$det["nombre_indicador"].
+                        "|".$det["meta"]."-".$det["nombre_meta"].
+                        "|".$det["bpin"]."-".$det["nombre_bpin"].
+                        "|".$det["cuenta"]["codigo"]."-".$det["cuenta"]["nombre"].
+                        "|".$det["fuente"]["codigo"]."-".$det["fuente"]["nombre"].
+                        "|".$det["seccion"]."-".$det["nombre_seccion"].
+                        "|".$det["dependencia"]."-".$det["nombre_dependencia"].
+                        "|".$det["vigencia"]."-".$det["nombre_vigencia"].
+                        "|".$det["medio_pago"].
+                        "|".formatNum($det["ingreso"]["valor"],2).
+                        "|".formatNum($det["gasto"]["valor"],2);
                     } 
                 }
     
@@ -386,8 +425,36 @@
                     try {
                         $this->model->beginTransaction();
 
-                        $request = $this->model->insertDatos($data);
+                        $this->model->insertDatos($data);
                         $arrResponse = array("status"=>true,"msg"=>"Datos guardados.");
+
+                        if($tipoModificacion == 1){
+                            $info = [
+                                "cabecera"=>[
+                                    "Tipo de modificacion|".$this->tipoModificacion[$data["modificacion"]],
+                                    "Acto administrativo|".$data['nombre_acto']["consecutivo"]."-".$data['nombre_acto']["descripcion"],
+                                    "Fecha|".HelperVarios::setFecha(["formato"=>"d/m/Y","fecha"=>$data["fecha"]]),
+                                ],
+                                "detalle"=>[
+                                    "columnas"=>[
+                                        "Indicador",
+                                        "Meta",
+                                        "Bpin",
+                                        "CCPET",
+                                        "Fuente",
+                                        "Seccion",
+                                        "Dependencia",
+                                        "Vig. Gasto",
+                                        "Medio pago",
+                                        "Ingreso/Credito",
+                                        "Gasto/Contracredito"
+                                    ],
+                                    "contenido"=>$infoDetalle,
+                                ]
+                            ];
+                            
+                            HelperVarios::auditoria($data['nombre_acto']["consecutivo"], 'crear',"",$info);
+                        }
 
                         $this->model->commit();
                     } catch (Exception $e) {

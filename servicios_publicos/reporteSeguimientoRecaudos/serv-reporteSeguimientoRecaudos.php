@@ -365,7 +365,7 @@
                 $documento = $recaudo["documento"];
                 $fechaComoEntero = strtotime($fecha);
                 $vigencia = date("Y", $fechaComoEntero);
-                $porcentajeDesc = $recaudo["descuento_interses"];
+                $porcentajeDesc = $recaudo["descuento_intereses"];
                 $numeroFactura = $recaudo['numero_factura'];
 
                 $sql_bloqueo = "SELECT count(*) as valor FROM dominios dom WHERE dom.nombre_dominio = 'PERMISO_MODIFICA_DOC'  AND dom.valor_final <= '$recaudo[fecha_recuado]'  AND dom.valor_inicial =  '$_SESSION[cedulausu]'";
@@ -395,10 +395,10 @@
                     $numFacturas = $this->select_all($sql_facturas);
 
                     foreach ($numFacturas as $key => $factura) {
-                        if ($factura["estado_pago"] == "S" OR $factura["estado_pago"] == "V") {
+                        if ($factura["estado_pago"] == "S" || $factura["estado_pago"] == "V") {
                             $facturas[] = $factura["numero_facturacion"];
                         }
-                        else if ($factura["estado_pago"] == "P" OR $factura["estado_pago"] == "A" OR $factura["estado_pago"] == "A") {
+                        else if ($factura["estado_pago"] == "P" || $factura["estado_pago"] == "A" || $factura["estado_pago"] == "R") {
                             if ($factura["numero_facturacion"] == $recaudo["numero_factura"]) {
                                 $facturas[] = $factura["numero_facturacion"];
                             }
@@ -446,7 +446,7 @@
                                     }
                                 break;
                     
-                                case 10;
+                                case 10:
                                     if ($factura == $recaudo["numero_factura"]) {
                                         $interesMoratorio[$det["servicioId"]] = (float) $det["valueCredito"];
                                     }    

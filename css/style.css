@@ -402,7 +402,7 @@ table.table.table-base{
     width: 100%;
     height: 80vh;
 }
-.workstation-sidebar{
+.workstation-sidebar,.workstation-sidebar-horizontal{
     display: flex;
     flex-direction: column;
     transition: all 0.5s;
@@ -420,6 +420,12 @@ table.table.table-base{
     max-height: 0%;
     overflow: hidden;
 }
+
+.workstation-sidebar-horizontal.toggle{
+    max-width: 0%;
+    overflow: hidden;
+}
+
 .workstation-toggle{
     display: flex;
     width: 100%;
@@ -802,7 +808,7 @@ table.table.table-base{
     border: 1px solid var(--color-gray);
     background-color: var(--color-white);
     z-index: 10;
-    max-height: 20vh;
+    max-height: 35vh;
     overflow-y: scroll;
 }
 .select-multiple-content li{
@@ -816,7 +822,7 @@ table.table.table-base{
     gap: 20px;
 }
 
-.form-control input, .form-control select, .form-control .select-multiple{
+.form-control input, .form-control select, .form-control .select-multiple, .form-control .multiselect{
     height: 1.8rem !important;
     font-size: 0.8rem;
     border-radius: 5px;
@@ -826,6 +832,19 @@ table.table.table-base{
     box-shadow: none;
     border: 1px solid var(--color-gray);
     background-color: var(--color-white);
+}
+.multiselect{
+    height: 1.8rem !important;
+    padding: 0 !important;
+    /* display: flex !important; */
+    align-items: center !important;
+    min-height: unset !important;
+}
+.multiselect__tags{
+    height: 1.8rem !important;
+    padding: 0 1rem !important;
+    margin: 1 !important;
+    min-height: unset !important;
 }
 .form-control textarea{
     font-size: 0.8rem;
@@ -1679,6 +1698,9 @@ table.table.table-base{
 }
 .w-75{
     width: 75%!important;
+}
+.w-85{
+    width: 85%!important;
 }
 .w-100{
     width: 100%!important;

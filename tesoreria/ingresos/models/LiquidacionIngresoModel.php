@@ -110,7 +110,7 @@
             return $request;
         }
         public function insertLiquidacionCab(int $intConsecutivo,string $strFecha,float $floatTotal,string $strConcepto,string $strTercero, string $strMedioPago){
-            insertAuditoria("teso_auditoria","teso_funciones_id",5,"Crear",$intConsecutivo);
+            
             $this->intConsecutivo = $intConsecutivo;
             $this->strFecha = $strFecha;
             $this->strConcepto = $strConcepto;
@@ -121,6 +121,7 @@
             VALUES(?,?,?,?,?,?,?,?)";
             $arrData = [$this->intConsecutivo,$this->strFecha,$strYear,$this->strTercero,$this->floatTotal,$this->strConcepto,"S",$strMedioPago];
             $request = $this->insert($sql,$arrData);
+            insertAuditoria("teso_auditoria","teso_funciones_id",5,"Crear",$request);
             return $request;
         }
         public function insertLiquidacionDet(int $intConsecutivo,array $arrData,int $intCausacion,int $intConsecLiquid,string $strTercero){
@@ -134,86 +135,42 @@
                 $ingreso = $data['ingreso'];
                 $fuente = $data['fuente'];
                 $fuentes = $ingreso['fuentes'];
-                if(empty($fuentes)){
-                    if($intCausacion == 1){
-                        $indexConcepto = explode("-",$fuente['concepto'])[0];
-                        $idConcepto = $indexConcepto!="" ? $indexConcepto : $ingreso['concepto'];
-                        $arrConcepto = getConceptoDet($idConcepto,4,"C",$centroCosto);
-                        foreach($arrConcepto as $concepto){
-                            $debito = $concepto['debito'] == "S" ?$data['valor'] : 0 ;
-                            $credito = $concepto['debito'] != "S" ?$data['valor'] : 0 ;
-                            $sql="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia)
-                            VALUES (?,?,?,?,?,?,?,?,?)";
-                            $arrValuesDet = [
-                                '26 '.$intConsecLiquid,
-                                $concepto['cuenta'],
-                                $this->strTercero,
-                                $centroCosto,
-                                'Causacion '.strtoupper($ingreso['codigo'])." ".$ingreso['nombre'],
-                                $debito,
-                                $credito,
-                                1,
-                                $vigencia
-                            ];
-                            $this->insert($sql,$arrValuesDet);
-                        }
-                    }
-                    $sql="INSERT INTO tesosinrecaudos_det (id_recaudo,ingreso,valor,estado,cc,fuente,seccion,cuentapres,cuenta_clasificadora)
-                    VALUES(?,?,?,?,?,?,?,?,?)";
-                    $arrValues = [
-                        $this->intConsecutivo,
-                        $data['ingreso']['codigo'],
-                        $data['valor'],'S',
-                        $centroCosto,
-                        $data['fuente']['codigo'] != "" ? $$data['fuente']['codigo'] : "",
-                        $data['centro']['codigo'],
-                        $data['fuente']['codigo'] != "" ? $data['fuente']['cuentapres'] : "",
-                        $data['fuente']['codigo'] != "" ? $data['fuente']['cuenta_clasificadora'] : ""
-                    ];
-                    $request = $this->insert($sql,$arrValues);
-                }else{
-                    foreach ($fuentes as $fuente) {
-                        $porcentaje = $fuente['porcentaje']/100;
-                        $valor = round($porcentaje*$data['valor'],2);
-                        $centroCosto = getCentroCosto($fuente['seccion'])['id_cc'];
-                        if($intCausacion == 1){
-                            $idConcepto = $fuente['concepto'];
-                            $arrConcepto = getConceptoDet($idConcepto,4,"C",$centroCosto);
-                            foreach($arrConcepto as $concepto){
-                                $debito = $concepto['debito'] == "S" ? $valor : 0 ;
-                                $credito = $concepto['debito'] != "S" ?$valor : 0 ;
-                                $sql="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia)
-                                VALUES (?,?,?,?,?,?,?,?,?)";
-                                $arrValuesDet = [
-                                    '26 '.$intConsecLiquid,
-                                    $concepto['cuenta'],
-                                    $this->strTercero,
-                                    $centroCosto,
-                                    'Causacion '.strtoupper($ingreso['codigo'])." ".$ingreso['nombre'],
-                                    $debito,
-                                    $credito,
-                                    1,
-                                    $vigencia
-                                ];
-                                $this->insert($sql,$arrValuesDet);
-                            }
-                        }
-                        $sql="INSERT INTO tesosinrecaudos_det (id_recaudo,ingreso,valor,estado,cc,fuente,seccion,cuentapres,cuenta_clasificadora)
-                        VALUES(?,?,?,?,?,?,?,?,?)";
-                        $arrValues = [
-                            $this->intConsecutivo,
-                            $ingreso['codigo'],
-                            $valor,
-                            'S',
+                if($intCausacion == 1){
+                    $indexConcepto = explode("-",$fuente['concepto'])[0];
+                    $idConcepto = $indexConcepto!="" ? $indexConcepto : $ingreso['concepto'];
+                    $arrConcepto = getConceptoDet($idConcepto,4,"C",$centroCosto);
+                    foreach($arrConcepto as $concepto){
+                        $debito = $concepto['debito'] == "S" ?$data['valor'] : 0 ;
+                        $credito = $concepto['debito'] != "S" ?$data['valor'] : 0 ;
+                        $sql="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia)
+                        VALUES (?,?,?,?,?,?,?,?,?)";
+                        $arrValuesDet = [
+                            '26 '.$intConsecLiquid,
+                            $concepto['cuenta'],
+                            $this->strTercero,
                             $centroCosto,
-                            $data['fuente']['codigo'] != "" ? $data['fuente']['codigo'] : "",
-                            $fuente['seccion'],
-                            $fuente['codigo'] != "" ? $fuente['cuentapres'] : "",
-                            $fuente['codigo'] != "" ? $fuente['cuenta_clasificadora'] : ""
+                            'Causacion '.strtoupper($ingreso['codigo'])." ".$ingreso['nombre'],
+                            $debito,
+                            $credito,
+                            1,
+                            $vigencia
                         ];
-                        $request = $this->insert($sql,$arrValues);
+                        $this->insert($sql,$arrValuesDet);
                     }
                 }
+                $sql="INSERT INTO tesosinrecaudos_det (id_recaudo,ingreso,valor,estado,cc,fuente,seccion,cuentapres,cuenta_clasificadora)
+                VALUES(?,?,?,?,?,?,?,?,?)";
+                $arrValues = [
+                    $this->intConsecutivo,
+                    $data['ingreso']['codigo'],
+                    $data['valor'],'S',
+                    $centroCosto,
+                    $fuente['codigo'] != "" ? $fuente['codigo'] : "",
+                    $data['centro']['codigo'],
+                    $fuente['codigo'] != "" ? $fuente['cuentapres'] : "",
+                    $fuente['codigo'] != "" ? $fuente['cuenta_clasificadora'] : ""
+                ];
+                $request = $this->insert($sql,$arrValues);
                 
             }
             return $request;
@@ -307,8 +264,6 @@
             $this->intConsecutivo = $intConsecutivo;
             $sql = "UPDATE tesosinrecaudos  SET estado = ? WHERE id_recaudo = $this->intConsecutivo";
             $request = $this->update($sql,["N"]);
-            insertAuditoria("teso_auditoria","teso_funciones_id",5,"Anular",$this->intConsecutivo,"Liquidacion Ingreso","teso_funciones");
-
             return $request;
         }
 

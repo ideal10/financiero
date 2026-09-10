@@ -14,10 +14,15 @@
                 $sql_objeto = "SELECT detalle, idcdp FROM ccpetrp WHERE vigencia = $vigencia AND consvigencia = $rp[idrp]";
                 $row_objeto = $this->select($sql_objeto);
 
+                $sql_contrato = "SELECT secop_url FROM ccp_registro_contrato WHERE vigencia = $vigencia AND cdp = $row_objeto[idcdp] AND estado != 'N'";
+                $row_contrato = $this->select($sql_contrato);
+
                 $row_rps[$key]["objeto"] = $row_objeto["detalle"];
                 $row_rps[$key]["codigo_cdp"] = $row_objeto["idcdp"];
                 $row_rps[$key]["valor"] = round($rp["valor"], 2); 
                 $row_rps[$key]["saldo"] = $rp["valor"] - $this->calculaSaldoRp($vigencia, $rp["idrp"]);
+                $row_rps[$key]["url_secop"] = $row_contrato["secop_url"];
+
             }
 
             $row_rps = array_filter($row_rps, function($rp) {
@@ -140,7 +145,17 @@
             LEFT JOIN ccpetrp AS rp ON rp.vigencia = alm.vig_rp AND rp.consvigencia = alm.rp
             WHERE alm.id = $id";
             $row_cab = $this->select($sql_cab);
+
+            $vigencia = date('Y', strtotime($row_cab["fecha"])); 
+
+            $sql_objeto = "SELECT idcdp FROM ccpetrp WHERE vigencia = $vigencia AND consvigencia = $row_cab[rp]";
+            $row_objeto = $this->select($sql_objeto);
+
+            $sql_contrato = "SELECT secop_url FROM ccp_registro_contrato WHERE vigencia = $vigencia AND cdp = $row_objeto[idcdp] AND estado != 'N'";
+            $row_contrato = $this->select($sql_contrato);
+
             $row_cab["objeto"] = ucfirst(mb_strtolower($row_cab["objeto"], 'UTF-8'));
+            $row_cab["url_secop"] = $row_contrato["secop_url"];
 
             $sql_det = "SELECT det.cod_articulo, det.marca, det.modelo, det.serie, det.cantidad_entrada, det.valor_unitario, det.valor_total,
             art.nombre AS nombre_articulo, art_det.unidad, bod.nombre AS nombre_bodega

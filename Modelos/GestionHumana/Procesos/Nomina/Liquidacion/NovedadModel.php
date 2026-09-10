@@ -42,7 +42,7 @@
                 concat('RETENCIÓN POR ',re.nombre) as descripcion
                 FROM hum_retencionesfun det
                 INNER JOIN hum_retencionesfun_cab cab ON cab.id = det.cc
-                LEFT JOIN tesoretenciones re ON re.id = cab.tipo_retencion
+                LEFT JOIN tesoretenciones re ON re.codigo = cab.tipo_retencion
                 WHERE cab.estado = 'S' AND cab.novedad_id = $this->intConsecutivo";
                 $requestRet = $this->select_all($sqlRetencion);
             }else{
@@ -212,8 +212,8 @@
                 }
 
                 $arrNovedades = array_values(array_filter($arrNovedades,function($e){
-                    return $e['total'] > 0 || (isset($e['novedad']) && is_numeric($e['salario']))
-                    || $this->validarPagosActivados($e);
+                    return $e['total'] > 0 || ((isset($e['novedad']) && is_numeric($e['salario']))
+                    || $this->validarPagosActivados($e));
                 }));
                 
                 sort($arrNovedades);
@@ -310,11 +310,12 @@
                 cab.paga_ibc,
                 cab.paga_arl,
                 cab.paga_para,
-                cab.salario
+                cab.salario,
+                cab.tipo_inca
                 FROM hum_incapacidades_det det
                 LEFT JOIN hum_incapacidades cab ON cab.num_inca = det.num_inca
                 WHERE det.doc_funcionario = '$tercero' AND det.mes = '$mes'
-                AND det.vigencia = '$vigencia' AND cab.estado = 'S' AND det.tipo_inca != 'LNR'";
+                AND det.vigencia = '$vigencia' AND cab.estado = 'S'";
 
                 $arrVacaciones = $this->select($sqlVacaciones);
                 $arrIncapacidad = $this->select($sqlIncapacidad);
@@ -362,7 +363,7 @@
                     array_push($arrNovedades,[
                         "documento"=>$tercero,
                         "salario"=>$arrIncapacidad['salario'],
-                        "nombre_tercero"=>$contrato['nombre_tercero'],
+                        "nombre_tercero"=>$contrato['nombre'],
                         "nombre"=>"INCAPACIDADES - SUELDO PERSONAL DE NOMINA",
                         "dias"=>$arrIncapacidad['dias'],
                         "total"=>round($arrIncapacidad['total']),

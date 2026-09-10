@@ -43,6 +43,7 @@ const app = {
             selectTipoGasto:"1",
             selectSeccion:"",
             selectDependencia:"",
+            selectSeccion:"",
             selectMedioPago:"",
             selectVigenciaGasto:"",
             selectArea:"",
@@ -70,6 +71,7 @@ const app = {
             arrVigencias:[],
             arrSecciones:[],
             arrDependencias:[],
+            arrSecciones:[],
             arrAreas:[],
             arrActos:[],
             arrActosPlaneacion:[],
@@ -154,7 +156,18 @@ const app = {
             this.arrDependencias = objData.dependencias;
             this.arrVigencias = objData.vigencias;
             this.arrAreas = objData.areas;
+            this.arrSecciones = objData.bases;
+            this.selectSeccion = this.arrSecciones[0].codigo;
             this.objParametros = {funcionamiento:objData.funcionamiento,inversion:objData.inversion};
+        },
+
+        getDependencias: async function(){
+            const formData = new FormData();
+            formData.append("seccion",this.selectSeccion);
+
+            const response = await fetch(base_url+"/Presupuesto/Procesos/Modificaciones/getDependencias",{method:"POST",body:formData});
+            const objData = await response.json();
+            this.arrDependencias = objData;
         },
 
         getSearch:async function (intPagina=1,tipoBusqueda="buscar",inputBusqueda = ""){
@@ -172,6 +185,7 @@ const app = {
             formData.append("tipo",tipoBusqueda);
             formData.append("buscar",this.strBuscar);
             formData.append("tipo_modificacion",this.intTipoModificacion);
+            formData.append("seccion",this.selectSeccion);
 
             this.isLoading = true;
             const response = await fetch(base_url+"/Presupuesto/Procesos/Modificaciones/getBuscar",{method:"POST",body:formData});
@@ -230,12 +244,13 @@ const app = {
                         "acto_id":vue.objActo.id,
                         "acto_plan_id":vue.selectActoPlaneacion,
                         "modificacion":vue.selectModificacion,
+                        "nombre_acto":vue.selectActo != "" ? vue.arrActos.filter(function(e){return e.id == vue.selectActo})[0] : "",
                         "finalizar":vue.isFinalizar,
                         "fecha":vue.objActo.fecha,
                         "detalle":vue.arrDetalle,
                         "diferencia_fuente":vue.isFuentes,
                         "diferencia_detalle":vue.totales.diferencia != 0,
-                        "tipo_modificacion":vue.intTipoModificacion
+                        "tipo_modificacion":vue.intTipoModificacion,
                     }
 
                     vue.isLoading = true;
@@ -340,15 +355,26 @@ const app = {
                 return false;
             }
 
+            
+
+            if(this.selectModificacion == 3 && this.selectSeccion == ""){
+                Swal.fire("Atención!","Debe seleccionar la sección","warning");
+                return false;
+            }
+
             if(this.selectModificacion == 2 && this.saldo < parseFloat(this.objValor.valor) || 
             this.selectModificacion == 3 && this.saldo < parseFloat(this.objValor.valor) && this.selectTraslado == "R" ){
                 Swal.fire("Atención!","El valor no puede ser mayor al saldo","warning");
                 return false;
             }
 
+            let seccion = this.selectSeccion;
+            let objSeccion = this.arrSecciones.filter(function(e){return seccion == e.codigo;})[0];
+
             const obj = {
                 "tipo_cuenta":this.selectModificacion != 3 ? this.selectTipoCuenta : this.selectTraslado,
                 "tipo_gasto":this.selectTipoGasto,
+                "seccion":objSeccion.codigo,
                 "dependencia":this.selectDependencia,
                 "vigencia":this.selectVigenciaGasto,
                 "medio_pago":this.selectMedioPago,
@@ -357,11 +383,12 @@ const app = {
                 "bpin":this.objProyecto.codigo,
                 "nombre_bpin":this.objProyecto.nombre,
                 "indicador":this.objProyecto.indicador,
-                "nombre_indicador":this.objProyecto.nombre_indicador ? this.objProyecto.nombre_indicador : "",
                 "meta":this.objProyecto.meta,
+                "nombre_indicador":this.objProyecto.nombre_indicador ? this.objProyecto.nombre_indicador : "",
                 "nombre_meta":this.objProyecto.nombre_meta ? this.objProyecto.nombre_meta : "",
                 "nombre_vigencia":this.objCuenta.nombre_vigencia ? this.objCuenta.nombre_vigencia : this.objProyecto.nombre_vigencia,
-                "nombre_dependencia":this.objCuenta.nombre_dependencia ? this.objCuenta.nombre_dependencia : this.objProyecto.nombre_seccion,
+                "nombre_seccion":objSeccion.nombre,
+                "nombre_dependencia":this.objCuenta.nombre_dependencia ? this.objCuenta.nombre_dependencia :this.objProyecto.nombre_seccion  ,
                 "saldo":this.saldo, 
             }
 
@@ -377,7 +404,7 @@ const app = {
                 return  e.dependencia == obj.dependencia &&  e.vigencia == obj.vigencia &&
                 e.medio_pago == obj.medio_pago && e.cuenta == obj.cuenta &&
                 e.fuente == obj.fuente && e.bpin == obj.bpin &&
-                e.indicador == obj.indicador && e.meta == obj.meta
+                e.indicador == obj.indicador && e.meta == obj.meta && e.seccion == obj.seccion
             }).length > 0;
 
             if(flag){
@@ -397,6 +424,9 @@ const app = {
                 meta:"",
                 rubro:"",
             }
+
+            this.selectDependencia="";
+            this.selectSeccion=this.arrSecciones[0].codigo;
             this.objCuenta={nombre:"",codigo:""};
             this.objFuente={nombre:"",codigo:""};
             this.strRubro ="";
@@ -408,26 +438,33 @@ const app = {
 
         view:function(){
             if(this.intTipoModificacion == 1){
-                window.location.href=`${base_url}/presupuesto/procesos/modificacion-programacion-presupuestal/crear/${this.selectModificacion}/${this.selectActo}`;
+                window.location.href=`${base_url}/presupuesto/procesos/modificacion-programacion-presupuestal/crear/${this.selectModificacion}/${this.selectActo}/${this.intTipoModificacion}`;
             }else{
-                window.location.href=`${base_url}/planeacion/procesos/modificacion-proyecto/crear/${this.selectModificacion}/${this.selectActo}`;
+                window.location.href=`${base_url}/planeacion/procesos/modificacion-proyecto/crear/${this.selectModificacion}/${this.selectActo}/${this.intTipoModificacion}`;
             }
         },
 
         exportData:function(type){
             if(type == 1){
-                openWindow(`${base_url}/presupuesto/procesos/modificacion-programacion-presupuestal/pdf/${this.selectModificacion}/${this.selectActo}`)
+                openWindow(`${base_url}/presupuesto/procesos/modificacion-programacion-presupuestal/pdf/${this.selectModificacion}/${this.selectActo}/${this.intTipoModificacion}`)
             }else{
-                openWindow(`${base_url}/presupuesto/procesos/modificacion-programacion-presupuestal/excel/${this.selectModificacion}/${this.selectActo}`)
+                openWindow(`${base_url}/presupuesto/procesos/modificacion-programacion-presupuestal/excel/${this.selectModificacion}/${this.selectActo}/${this.intTipoModificacion}`)
             }
         },
 
         formatInputNumber:function(data,conFormato, sinFormato) {
-            data[conFormato] = viewFormatNumber(cleanFormatNumber(data[conFormato]));
+            data[conFormato] = formatNumber(cleanFormatNumber(data[conFormato]));
             data[sinFormato] = cleanFormatNumber(data[conFormato]);
         },
     },
     computed:{
+        filterDependencias:function(){
+            let codigo = this.selectSeccion;
+            let seccion = this.arrSecciones.filter(function(e){return e.codigo == codigo});
+
+            return seccion.length > 0 ? seccion[0].dependencias : [];
+        },
+
         objActo:function(){
             const id = this.selectActo;
             let data = this.arrActos.filter(function(e){return e.id == id;});

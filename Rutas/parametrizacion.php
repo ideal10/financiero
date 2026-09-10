@@ -62,12 +62,19 @@
     $router->setRoute("parametrizacion/almacen/bodega/crear/", "Parametrizacion/Almacen/Bodega/crear");
     $router->setRoute("parametrizacion/almacen/bodega/ver/", "Parametrizacion/Almacen/Bodega/ver");
 
-    /* Grupo Inventario */
-    $router->setRoute("parametrizacion/almacen/grupo-inventario/buscar/", "Parametrizacion/Almacen/Grupo/buscar");
-    $router->setRoute("parametrizacion/almacen/grupo-inventario/crear/", "Parametrizacion/Almacen/Grupo/crear");
-    $router->setRoute("parametrizacion/almacen/grupo-inventario/ver/", "Parametrizacion/Almacen/Grupo/ver");
+    /* Grupo de inventario */
+    $router->setRoute("parametrizacion/almacen/grupo-inventario/crear/", "Parametrizacion/Almacen/GrupoInventario/crear");
+    $router->setRoute("parametrizacion/almacen/grupo-inventario/buscar/", "Parametrizacion/Almacen/GrupoInventario/buscar");
+    $router->setRoute("parametrizacion/almacen/grupo-inventario/ver/", "Parametrizacion/Almacen/GrupoInventario/ver");
 
     /* ACTIVOS FIJOS */
+
+    /* CONTABILIDAD */
+
+    //Parametrización de estados financieros
+    $router->setRoute("parametrizacion/contabilidad/estados-financieros/menu/", "Parametrizacion/Contabilidad/EstadosFinancieros/menu");
+    $router->setRoute("parametrizacion/contabilidad/estados-financieros/situacion-financiera/", "Parametrizacion/Contabilidad/EstadosFinancieros/situacionFinanciera");
+    $router->setRoute("parametrizacion/contabilidad/estados-financieros/resultados/", "Parametrizacion/Contabilidad/EstadosFinancieros/resultados");
 
     /* PRESUPUESTO */
 
@@ -86,6 +93,14 @@
     $router->setRoute("parametrizacion/presupuesto/formatos-fut/codigos/crear/", "Parametrizacion/Presupuesto/FormatosFut/crearCodigo");
     $router->setRoute("parametrizacion/presupuesto/formatos-fut/codigos/ver/", "Parametrizacion/Presupuesto/FormatosFut/verCodigo");
     $router->setRoute("parametrizacion/presupuesto/formatos-fut/codigos/buscar/", "Parametrizacion/Presupuesto/FormatosFut/buscarCodigo");
+
+    $router->setRoute("parametrizacion/presupuesto/formatos-fut/fuentes/crear/", "Parametrizacion/Presupuesto/FormatosFut/crearFuente");
+    $router->setRoute("parametrizacion/presupuesto/formatos-fut/fuentes/ver/", "Parametrizacion/Presupuesto/FormatosFut/verFuente");
+    $router->setRoute("parametrizacion/presupuesto/formatos-fut/fuentes/buscar/", "Parametrizacion/Presupuesto/FormatosFut/buscarFuente");
+
+    $router->setRoute("parametrizacion/presupuesto/formatos-fut/formatos/crear/", "Parametrizacion/Presupuesto/FormatosFut/crearFormato");
+    $router->setRoute("parametrizacion/presupuesto/formatos-fut/formatos/ver/", "Parametrizacion/Presupuesto/FormatosFut/verFormato");
+    $router->setRoute("parametrizacion/presupuesto/formatos-fut/formatos/buscar/", "Parametrizacion/Presupuesto/FormatosFut/buscarFormato");
     
     $router->setRoute("parametrizacion/presupuesto/parametros/menu/", "Parametrizacion/Presupuesto/Parametros/menu");
     $router->setRoute("parametrizacion/presupuesto/parametros/rubro/", "Parametrizacion/Presupuesto/Parametros/rubro");

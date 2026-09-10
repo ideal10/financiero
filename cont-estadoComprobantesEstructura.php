@@ -72,6 +72,7 @@ date_default_timezone_set("America/Bogota");
                             <li onClick="location.href='cont-cuentasdiferentesvig.php'" style="cursor:pointer;">Cuentas no auxiliares</li>
                             <li onClick="location.href='cont-cuentasnoexistentes.php'" style="cursor:pointer;">Cuentas no existentes en el catalogo.</li>
                             <li onClick="location.href='cont-cabecerarepetida.php'" style="cursor:pointer;">Cabeceras repetidas.</li>
+                            <li onClick="location.href='cont-comprobantesnegativos.php'" style="cursor:pointer;">Comprobantes negativos.</li>
                         </ol>
                     </td>
                 </tr>

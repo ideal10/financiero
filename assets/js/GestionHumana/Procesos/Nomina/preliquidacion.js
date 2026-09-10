@@ -58,6 +58,8 @@ var app = new Vue({
             txtAuxTransporte:0,
             txtAuxAlimentacion:0,
             txtSalarioMinimo:0,
+            txtBaseTransporte:0,
+            txtBaseAlimentacion:0,
             txtPrenomina:0,
             indexOtros:0,
             arrVigencias:[],
@@ -111,6 +113,8 @@ var app = new Vue({
             this.txtAuxAlimentacion = objData.generales.alimentacion;
             this.txtAuxTransporte = objData.generales.transporte;
             this.txtSalarioMinimo = objData.generales.salario;
+            this.txtBaseAlimentacion = objData.generales.base_alimentacion;
+            this.txtBaseTransporte = objData.generales.base_transporte;
 
         },
         search:function(type=""){
@@ -139,9 +143,13 @@ var app = new Vue({
                 this.txtResultadosContrato = objData.contratos.length;
                 this.arrMeses = objData.meses;
                 this.txtHoraMensual = objData.hora;
+
                 this.txtAuxAlimentacion = objData.generales.alimentacion;
                 this.txtAuxTransporte = objData.generales.transporte;
                 this.txtSalarioMinimo = objData.generales.salario;
+                this.txtBaseAlimentacion = objData.generales.base_alimentacion;
+                this.txtBaseTransporte = objData.generales.base_transporte;
+
                 this.txtHoraMensual = objData.hora;
                 this.txtDescripcion = data.descripcion;
                 this.txtFecha = data.fecha;
@@ -399,9 +407,13 @@ var app = new Vue({
                 let total = totalExtra+totalRecargo;
                 let transporte = 0;
                 let alimentacion = 0;
-                if(salario <= app.txtSalarioMinimo*2){
-                    transporte = Math.round((app.txtAuxTransporte/e.dias_original)*diasLaborados);
+
+                if(e.salario <= app.txtBaseAlimentacion){
                     alimentacion = Math.round((app.txtAuxAlimentacion/e.dias_original)*diasLaborados);
+                }
+
+                if(e.salario <= app.txtBaseTransporte){
+                    transporte = Math.round((app.txtAuxTransporte/e.dias_original)*diasLaborados);
                 }
 
                 e.transporte = transporte;
@@ -455,13 +467,22 @@ var app = new Vue({
                             let vacaciones = parseInt(e.dias_vacaciones);
                             let incapacidad = parseInt(e.dias_incapacidad);
                             let diasLaborados = parseInt(e.dias)-(vacaciones+incapacidad);
+                            
+
                             if(e.salario <= app.txtSalarioMinimo*2){
                                 if(vacaciones > 0 && intDiasMes > 30){
                                     diasLaborados = diasLaborados-1;
                                 }
-                                transporte = Math.round((app.txtAuxTransporte/e.dias)*diasLaborados);
+                            }
+
+                            if(e.salario <= app.txtBaseAlimentacion){
                                 alimentacion = Math.round((app.txtAuxAlimentacion/e.dias)*diasLaborados);
                             }
+
+                            if(e.salario <= app.txtBaseTransporte){
+                                transporte = Math.round((app.txtAuxTransporte/e.dias)*diasLaborados);
+                            }
+
                             arrDetPago.push({
                                 transporte:transporte,
                                 alimentacion:alimentacion,
@@ -529,13 +550,21 @@ var app = new Vue({
                             let vacaciones = parseInt(e.dias_vacaciones);
                             let incapacidad = parseInt(e.dias_incapacidad);
                             let diasLaborados = parseInt(e.dias)-(vacaciones+incapacidad);
+
                             if(e.salario <= app.txtSalarioMinimo*2){
                                 if(vacaciones > 0 && intDiasMes > 30){
                                     diasLaborados = diasLaborados-1;
                                 }
-                                transporte = Math.round((app.txtAuxTransporte/e.dias)*diasLaborados);
+                            }
+
+                            if(e.salario <= app.txtBaseAlimentacion){
                                 alimentacion = Math.round((app.txtAuxAlimentacion/e.dias)*diasLaborados);
                             }
+
+                            if(e.salario <= app.txtBaseTransporte){
+                                transporte = Math.round((app.txtAuxTransporte/e.dias)*diasLaborados);
+                            }
+
                             arrDetPago.push({
                                 transporte:transporte,
                                 alimentacion:alimentacion,

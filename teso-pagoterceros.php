@@ -735,25 +735,42 @@ if (!checkPermisoLegacy("w", "teso-pagoterceros")) {
 						$resultado = mysqli_query($linkbd, $query);
 						$arreglo = mysqli_fetch_row($resultado);
 
-						$sqlrete_id = "SELECT COALESCE(retencion, 0) FROM humparametrosliquida";
+						$sqlrete_id = "SELECT COALESCE(ret.codigo, 0),ret.id 
+						FROM humparametrosliquida pa
+						INNER JOIN tesoretenciones ret ON ret.id = pa.retencion";
 						$resrete_id = mysqli_query($linkbd, $sqlrete_id);
 						$rowrete_id = mysqli_fetch_row($resrete_id);
 						$tRetencion =  $rowrete_id[0];
 
-						if (substr($_POST['ddescuentos'][$x], 2, $tm - 2) == $tRetencion) {
-							$sqlrete = "SELECT SUM(ret.valor) FROM humnomina_det_desc AS ret INNER JOIN humnomina AS nom on ret.id_nom = nom.id_nom WHERE ret.tipo_descuento = 'RE' AND ret.tipo_retencion = '$tRetencion' AND nom.vigencia = '$_POST[vigencias]' AND nom.mes = '$_POST[mes]' AND ret.estado = 'S'";
+						if (substr($_POST['ddescuentos'][$x], 2, $tm - 2) == $rowrete_id[1]) {
+							$sqlrete = "SELECT SUM(ret.valor) 
+							FROM humnomina_det_desc AS ret 
+							INNER JOIN humnomina AS nom ON ret.id_nom = nom.id_nom 
+							WHERE ret.tipo_descuento = 'RE' 
+							AND ret.tipo_retencion = '$tRetencion' 
+							AND nom.vigencia = '$_POST[vigencias]' AND nom.mes = '$_POST[mes]' AND ret.estado = 'S'";
 							$resrete = mysqli_query($linkbd, $sqlrete);
 							$rowrete = mysqli_fetch_row($resrete);
 							$vpor = 100;
 							$newval = $rowrete[0] * ($vpor / 100);
+
+							$sqlcuenta ="SELECT con.cuenta 
+							FROM conceptoscontables_det AS con 
+							INNER JOIN tesoretenciones_det AS tes ON con.codigo = tes.conceptoingreso
+							WHERE con.tipo = 'RI' AND con.modulo = '4' AND con.tipocuenta = 'N' AND con.estado = 'S' AND con.cc = '01' 
+							AND tes.codigo = '$tRetencion' AND tes.modulo = '4' AND tes.tipoconce = 'RE-RI' 
+							AND tes.estado = 'S' AND tes.destino = 'N'";
+							$rescuenta = mysqli_query($linkbd, $sqlcuenta);
+							$rowcuenta = mysqli_fetch_row($rescuenta);
+
 							$_POST['mtdescuentos'][] = 'R';
 							$_POST['mddesvalores'][] = $newval;
 							$_POST['mddesvalores2'][] = $newval;
 							$_POST['mddescuentos'][] = 35;
-							$_POST['mdctas'][] = 243615001;
+							$_POST['mdctas'][] = $rowcuenta[0];
 							$_POST['consecutivo'][] = 0;
 							$_POST['centroCosto'][] = '01';
-							$_POST['mdndescuentos'][] = buscaretencion(34);
+							$_POST['mdndescuentos'][] = buscaretencion($rowrete_id[1]);
 							$totalpagar += $newval;
 						}
 						$query = "SELECT conta_pago FROM tesoparametros";
@@ -1123,7 +1140,8 @@ if (!checkPermisoLegacy("w", "teso-pagoterceros")) {
 							}
 						}
 						//*****INGRESOS PROPIOS
-						$sqlr = "select tesosinreciboscaja_det.ingreso, sum(tesosinreciboscaja_det.valor),tesosinreciboscaja.cuentabanco, tesosinreciboscaja.cuentacaja, tesosinreciboscaja.id_recibos from  tesosinreciboscaja_det,tesosinreciboscaja, tesosinrecaudos where tesosinreciboscaja.estado='S' AND tesosinrecaudos.id_recaudo = tesosinreciboscaja.id_recaudo and MONTH(tesosinrecaudos.fecha)='$_POST[mes]' and YEAR(tesosinrecaudos.fecha)='" . $_POST['vigencias'] . "' and tesosinreciboscaja_det.ingreso='" . substr($_POST['ddescuentos'][$x], 2, $tm - 2) . "' and tesosinreciboscaja_det.id_recibos=tesosinreciboscaja.id_recibos group by  tesosinreciboscaja_det.ingreso ";
+						//$sqlr = "select tesosinreciboscaja_det.ingreso, sum(tesosinreciboscaja_det.valor),tesosinreciboscaja.cuentabanco, tesosinreciboscaja.cuentacaja, tesosinreciboscaja.id_recibos from  tesosinreciboscaja_det,tesosinreciboscaja, tesosinrecaudos where tesosinreciboscaja.estado='S' AND tesosinrecaudos.id_recaudo = tesosinreciboscaja.id_recaudo and MONTH(tesosinrecaudos.fecha)='$_POST[mes]' and YEAR(tesosinrecaudos.fecha)='" . $_POST['vigencias'] . "' and tesosinreciboscaja_det.ingreso='" . substr($_POST['ddescuentos'][$x], 2, $tm - 2) . "' and tesosinreciboscaja_det.id_recibos=tesosinreciboscaja.id_recibos group by  tesosinreciboscaja_det.ingreso ";
+                        $sqlr = "select tesosinrecaudos_det.ingreso, sum(tesosinrecaudos_det.valor), tesosinrecaudos.id_recaudo from tesosinrecaudos_det, tesosinrecaudos where tesosinrecaudos.estado!='N' and tesosinrecaudos.estado!='R' AND tesosinrecaudos.id_recaudo = tesosinrecaudos_det.id_recaudo and MONTH(tesosinrecaudos.fecha)='$_POST[mes]' and YEAR(tesosinrecaudos.fecha)='" . $_POST['vigencias'] . "' and tesosinrecaudos_det.ingreso='" . substr($_POST['ddescuentos'][$x], 2, $tm - 2) . "' group by  tesosinrecaudos_det.ingreso ";
 						$res = mysqli_query($linkbd, $sqlr);
 						while ($row = mysqli_fetch_row($res)) {
 
@@ -1149,7 +1167,7 @@ if (!checkPermisoLegacy("w", "teso-pagoterceros")) {
 										$_POST['mtdescuentos'][] = 'I';
 										$_POST['mddescuentos'][] = $row[0];
 										$_POST['mdctas'][] = $row3[4];
-										$_POST['consecutivo'][] = $row[4];
+										$_POST['consecutivo'][] = $row[2];
 										$_POST['centroCosto'][] = $row3[5];
 										$_POST['mdndescuentos'][] = buscaingreso($row[0]);
 										$_POST['mddesvalores'][] = $newval;

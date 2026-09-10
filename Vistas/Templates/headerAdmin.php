@@ -15,7 +15,12 @@ $arrModulo = array_values(array_filter($_SESSION['navegacion'],function($e) use(
     return $e['id'] == $idModulo;
 }))[0];
 
-$titulo.=" - ".$arrModulo['nombre'];
+if(!isset($data['titulo'])){
+    $titulo.=" - ".$arrModulo['nombre'];
+}else{
+    $titulo.=" - ".$data['titulo'];
+}
+
 
 if(isset($data['menu']) && !$data['menu']){ $isMenu = false; }
 if(isset($data['nav']) && !$data['nav']){ $isNav = false; }
@@ -34,12 +39,14 @@ if(isset($data['header']) && !$data['header']){ $isHeader = false; }
         <link rel="stylesheet" href="<?=URL?>/sweetalert2/dist/sweetalert2.min.css">
         <link rel="stylesheet" href="<?=media()?>/plugins/owlcarousel/owl.carousel.min.css">
 		<link rel="stylesheet" href="<?=media()?>/plugins/owlcarousel/owl.theme.default.min.css">
+        <script src="<?= media();?>/plugins/tinymce/tinymce.min.js"></script>
 		<link href="<?=URL?>/favicon.ico" rel="shortcut icon"/>
         <link href="<?=URL?>/css/normalize.css?v=<?php echo filemtime('css/normalize.css');?>" rel="stylesheet" />
         <link href="<?=URL?>/css/style.css?v=<?php echo filemtime('css/style.css');?>" rel="stylesheet" type="text/css"/>
-        <script> const base_url = "<?=URL?>"; </script>
+        <script> const base_url = '<?=URL?>'; </script>
 		<script src="<?=URL?>/css/programas.js?v=<?php filemtime('css/programas.js');?>"></script>
         <style> [v-cloak]{display : none;} </style>
+        <link rel="stylesheet" href="<?=media()?>/plugins/multiselect-vue/vue-multiselect.min.css">
 	</head>
     <body>
         <?php if($isHeader){?>

@@ -1,0 +1,101 @@
+<?php headerAdmin($data); ?>
+
+<div class="d-flex">
+	<div class="form-control">
+		<label class="form-label m-0" for="">Fecha inicial:</label>
+		<input type="date" v-model="txtFechaInicial" @change="filter()">
+	</div>
+	<div class="form-control">
+		<label class="form-label m-0" for="">Fecha final:</label>
+		<input type="date" v-model="txtFechaFinal" @change="filter()">
+	</div>
+	<div class="form-control">
+		<label class="form-label m-0" for="">Destino económico:</label>
+		<select v-model="selectDestino" @change="filter">
+			<option value="T">Todo</option>
+			<option value="">Otros</option>
+			<option value="N">Nacional</option>
+			<option value="D">Departamental</option>
+			<option value="M">Municipal</option>
+			<option value="NO">Nomina</option>
+		</select>
+	</div>
+	<div class="form-control">
+		<label class="form-label m-0" for="">Tipo:</label>
+		<div class="d-flex">
+			<select class="w-50" v-model="selectTipo" @change="filter">
+				<option value="T">Todos</option>
+				<option value="D">Descuentos</option>
+				<option value="R">Retenciones</option>
+				<option value="I">Ingresos</option>
+			</select>
+			<select v-model="selectRetenciones">
+				<option value="">Todos</option>
+				<option v-for="(data,index) in arrDataCopy" :key="index" :value="data.sigla+'-'+data.codigo">{{data.sigla+"-"+data.codigo+"-"+data.nombre}}</option>
+			</select>
+			<button type="button" @click="add" class="btn btn-primary">Actualizar</button>
+		</div>
+	</div>
+</div>
+
+<!--TABS-->
+<div ref="rTabs" class="nav-tabs p-1">
+	<div class="nav-item active" @click="showTab(1)">Retenciones e ingresos</div>
+	<div class="nav-item" @click="showTab(2)">Detalle</div>
+</div>
+
+<!--CONTENIDO TABS-->
+<div ref="rTabsContent" class="nav-tabs-content">
+	<div class="nav-content active">
+		<div class="table-responsive">
+			<table class="table fw-normal">
+				<thead>
+					<tr>
+						<th>Tipo</th>
+						<th>Nombre</th>
+						<th>Opciones</th>
+					</tr>
+				</thead>
+				<tbody>
+					<tr v-for="(data,index) in arrRetenciones" :key="index">
+						<td>{{data.sigla+"-"+data.codigo}}</td>
+						<td>{{data.nombre}}</td>
+						<td class="d-flex justify-center">
+							<app-button btn="eliminar" @click="del(data.codigo)"></app-button>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+	</div>
+	<div class="nav-content">
+		<div class="overflow-y" style="height:50vh">
+			<table class="table fw-normal">
+				<thead>
+					<tr>
+						<th>Retenciones/ingresos</th>
+						<th>Tercero</th>
+						<th>Nombre</th>
+						<th>No. documento</th>
+						<th>Tipo documento</th>
+						<th >Concepto</th>
+						<th>Base</th>
+						<th>Valor</th>
+					</tr>
+				</thead>
+				<tbody ref="tableData"></tbody>
+				<tfoot>
+					<tr class="fw-bold bg-blue-light">
+						<td>Valor en letras</td>
+						<td colspan="4">{{txtTotalLetras}}</td>
+						<td class="text-right">Total</td>
+						<td class="text-right">{{formatNumero(txtCuentas)}}</td>
+						<td class="text-right">{{formatNumero(txtTotal)}}</td>
+					</tr>
+				</tfoot>
+			</table>
+		</div>
+	</div>
+</div>
+
+<?php footerAdmin($data); ?>

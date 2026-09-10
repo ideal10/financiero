@@ -139,7 +139,7 @@
                         <td class="text-right">'.formatNum($seccion['resumen']['total_adicion'],2).'</td>
                         <td class="text-right">'.formatNum($seccion['resumen']['total_reduccion'],2).'</td>
                         <td class="text-right">'.formatNum($seccion['resumen']['definitivo'],2).'</td>
-                        <td class="text-right">'.formatNum($seccion['resumen']['total_recaudo'],2).'</td>
+                        <td class="text-right">'.formatNum($seccion['resumen']['recaudo'],2).'</td>
                         <td class="text-right">'.formatNum($seccion['resumen']['saldo'],2).'</td>
                         <td class="text-center">'.$seccion['resumen']['porcentaje_ejecucion'].'</td>
                     </tr>
@@ -154,7 +154,7 @@
                             <td class="text-right">'.formatNum($dependencia['resumen']['total_adicion'],2).'</td>
                             <td class="text-right">'.formatNum($dependencia['resumen']['total_reduccion'],2).'</td>
                             <td class="text-right">'.formatNum($dependencia['resumen']['definitivo'],2).'</td>
-                            <td class="text-right">'.formatNum($dependencia['resumen']['total_recaudo'],2).'</td>
+                            <td class="text-right">'.formatNum($dependencia['resumen']['recaudo'],2).'</td>
                             <td class="text-right">'.formatNum($dependencia['resumen']['saldo'],2).'</td>
                             <td class="text-center">'.$dependencia['resumen']['porcentaje_ejecucion'].'</td>
                         </tr>
@@ -192,7 +192,7 @@
                                 <td class="text-right">'.formatNum($detalle['total_adicion'],2).'</td>
                                 <td class="text-right">'.formatNum($detalle['total_reduccion'],2).'</td>
                                 <td class="text-right">'.formatNum($detalle['definitivo'],2).'</td>
-                                <td class="text-right">'.formatNum($detalle['total_recaudo'],2).'</td>
+                                <td class="text-right">'.formatNum($detalle['recaudo'],2).'</td>
                                 <td class="text-right">'.formatNum($detalle['saldo'],2).'</td>
                                 <td class="text-center">'.$detalle['porcentaje_ejecucion'].'</td>
                             </tr>
@@ -208,10 +208,10 @@
                         <td class="text-start"></td>
                         <td class="text-start">Total ingresos</td>
                         <td class="text-right">'.formatNum($arrDatos['resumen']['inicial'],2).'</td>
-                        <td class="text-right">'.formatNum($arrDatos['resumen']['total_adicion'],2).'</td>
-                        <td class="text-right">'.formatNum($arrDatos['resumen']['total_reduccion'],2).'</td>
+                        <td class="text-right">'.formatNum($arrDatos['resumen']['adicion'],2).'</td>
+                        <td class="text-right">'.formatNum($arrDatos['resumen']['reduccion'],2).'</td>
                         <td class="text-right">'.formatNum($arrDatos['resumen']['definitivo'],2).'</td>
-                        <td class="text-right">'.formatNum($arrDatos['resumen']['total_recaudo'],2).'</td>
+                        <td class="text-right">'.formatNum($arrDatos['resumen']['recaudo'],2).'</td>
                         <td class="text-right">'.formatNum($arrDatos['resumen']['saldo'],2).'</td>
                         <td class="text-center">'.$arrDatos['resumen']['porcentaje_ejecucion'].'</td>
                     </tr>
@@ -315,6 +315,8 @@
         }
 
         private function filtrarCuentas($con,$arrFiltros){
+            $parametrosRubro = getPttoParametroRubro('ingreso');
+
             //Se agrupan todas las cuentas usadas para luego agregarlas en un solo arreglo
             $arrBloqueCuentas = $this->model->selectCuentas($con,$arrFiltros,"funcionamiento");
             $arrCuentasUsadas = $this->setCuentaDatos($arrFiltros['cuenta_inicial'],$arrFiltros['cuenta_final'],$arrBloqueCuentas,$arrFiltros['clasificadores'],"funcionamiento");
@@ -354,6 +356,14 @@
                         }));
 
                         if($flag){
+                            if(!empty($parametrosRubro)){
+                                $arrRubro = $usada;
+                                $arrRubro['dependencia'] = $usada['seccion_presupuestal'];
+                                $rubro = getPttoRubroFormato($parametrosRubro,$arrRubro);
+                            }else{
+                                $rubro = "$usada[cuenta]-$usada[fuente]";
+                            }   
+
                             $cpc = isset($usada['cpc']) && $usada['cpc'] != "" ? "-".$usada['cpc'] : "";
                             $cta = str_replace("-","_",$usada['cuenta']); 
 
@@ -364,8 +374,6 @@
                             $auxiliar =URL."/presupuesto/reportes/auxiliar/ingresos";
                             $auxiliar.="?fecha_inicial=$arrFiltros[fecha_inicial]&fecha_final=$arrFiltros[fecha_final]&rubro=$rubroAuxiliar&tipo=rubro_ingreso";
                             
-                           
-                            $rubro = "$usada[cuenta]-$usada[fuente]";
                             $rubro.= $cpc != "" ? "-".$cpc : "";
                             $usada['rubro'] = $rubro;
                             $usada['rubro_original'] = $rubroOriginal;
@@ -488,7 +496,7 @@
 
                     foreach ($arrAdicionAnterior as $dato) {$adicionAnterior += round($dato['valor'],2);}
                     foreach ($arrReduccionAnterior as $dato) {$reduccionAnterior += round($dato['valor'],2);}
-                    foreach ($arrRecaudoAnterior as $dato) {$recaudo += round($dato['valor'],2);}
+                    foreach ($arrRecaudoAnterior as $dato) {$recaudoAnterior += round($dato['valor'],2);}
                     
                     $cuenta['inicial'] = $inicial;
                     $cuenta['adicion'] = $adicion;

@@ -137,6 +137,11 @@ if (!checkPermisoLegacy("w", "inve-menu-registro-no-contable.php")) {
                             <label class="form-label m-0" for="">Saldo</label>
                             <input type="text" class="text-right" v-model="viewFormatNumber(floatSaldoRp)" disabled>
                         </div>
+
+                        <div class="form-control justify-between text-center w-15">
+                            <label class="form-label m-0" for=""></label>
+                            <button type="button" @click="viewContrato()" class="btn btn-primary">Ver contrato</button>
+                        </div>
                     </div>
 
                     <h2 class="titulos m-0">Detalle articulos</h2>
@@ -165,7 +170,7 @@ if (!checkPermisoLegacy("w", "inve-menu-registro-no-contable.php")) {
                         </div>
 
                         <div class="form-control">
-                            <label class="form-label m-0" for="">Modelo</label>
+                            <label class="form-label m-0" for="">Referencia</label>
                             <input type="text" v-model="txtModelo" maxlength="200">
                         </div>
 
@@ -218,7 +223,7 @@ if (!checkPermisoLegacy("w", "inve-menu-registro-no-contable.php")) {
                             <th>Nombre</th>
                             <th>Unidad</th>
                             <th>Marca</th>
-                            <th>Modelo</th>
+                            <th>Referencia</th>
                             <th>Serie</th>
                             <th>Bodega</th>
                             <th>Valor unitario</th>
@@ -232,9 +237,21 @@ if (!checkPermisoLegacy("w", "inve-menu-registro-no-contable.php")) {
                             <td class="text-center">{{ item.codigo }}</td>
                             <td>{{ item.nombre }}</td>
                             <td class="text-center">{{ item.unidad }}</td>
-                            <td>{{ item.marca }}</td>
-                            <td>{{ item.modelo }}</td>
-                            <td>{{ item.serie }}</td>
+                            <td>
+                                <div class="form-control">
+                                    <input type="text" v-model="item.marca">
+                                </div>
+                            </td>
+                            <td>
+                                <div class="form-control">
+                                    <input type="text" v-model="item.modelo">
+                                </div>
+                            </td>
+                            <td>
+                                <div class="form-control">
+                                    <input type="text" v-model="item.serie">
+                                </div>
+                            </td>
                             <td class="text-center">{{ item.nombreBodega }}</td>
                             <td class="text-right">
                                 <div class="form-control">
@@ -335,7 +352,7 @@ if (!checkPermisoLegacy("w", "inve-menu-registro-no-contable.php")) {
                         <div class="d-flex">
                             <div class="form-control justify-between">
                                 <label class="form-label m-0" for=""></label>
-                                <input type="search" v-model="txtSearchArticulo" placeholder="Busca por código o nombre">
+                                <input type="search" v-model="txtSearchArticulo" placeholder="Busca por código o nombre" @keyup.enter="getDataArticulos()">
                             </div>
 
                             <div class="form-control w-25">

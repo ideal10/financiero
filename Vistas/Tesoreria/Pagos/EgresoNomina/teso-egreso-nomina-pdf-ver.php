@@ -283,41 +283,50 @@
 			}
 
 			$arrFirmas = firmasPdf('2', '');
-			
-			foreach ($arrFirmas as $index => $firma) {
-				if($firma['documento'] == 'BEN'){
-					$arrFinal[] = [ 
-						"nombre" => NOMBRE_TERCERO,
-						"documento"=> TERCERO,
-						"cargo" => $firma['cargo']
-					];
-				} else{
-					$arrFinal[] = [ 
-						"nombre" => $firma['nombre'],
-						"documento"=> '',
-						"cargo" => $firma['cargo']
-					];
-				}
-			}
+			$arrFinal = [];
 
-			// Asegurar los 3 índices
-			for ($i = 0; $i < 3; $i++) {
-				$arrFinal[$i] = $arrFinal[$i] ?? [
-					'nombre' => '',
-					'documento' => '',
-					'cargo' => ''
-				];
-			}
-			ksort($arrFinal);
-
-			// Configuración de bloques
 			$bloques = [
-				['x' => 60, 'y' => 200, 'titulo' => 'Firma', 'cc' => true],  // Bloque 0 con CC/NIT
 				['x' => 10, 'y' => 240, 'titulo' => 'Firma', 'cc' => false], // Bloque 1 sin CC/NIT
 				['x' => 115, 'y' => 240, 'titulo' => 'Firma', 'cc' => false] // Bloque 2 sin CC/NIT
 			];
 
-			foreach ($bloques as $i => $bloque) {
+			if($intTipoEgreso == 1){
+				$arrFinal[] = [ 
+					"nombre" => $arrData['nombre_tercero'],
+					"documento"=> $arrData['tercero'],
+					'x' => 115, 
+					'y' => 240, 
+					'titulo' =>'Firma', 
+					'cc' => true
+				];
+
+				$bloques = [
+					['x' => 60, 'y' => 200, 'titulo' => 'Firma', 'cc' => false], // Bloque 1 sin CC/NIT
+					['x' => 10, 'y' => 240, 'titulo' => 'Firma', 'cc' => false] // Bloque 2 sin CC/NIT
+				];
+			}
+
+			foreach ($arrFirmas as $index => $firma) {
+				if($firma['nombre']!="BENEFICIARIO"){
+					$bloque = $bloques[$index]; 
+					if(!isset($arrFinal[$firma['cargo']])){
+						$arrFinal[$firma['cargo']] = [ 
+							"nombre" => $firma['nombre'],
+							"documento"=> '',
+							"cargo" => $firma['cargo'],
+							'x' => $bloque["x"], 
+							'y' => $bloque["y"], 
+							'titulo' =>$bloque['titulo'], 
+							'cc' => $bloque['cc']
+						];
+					}
+				}
+			}
+			
+			// Configuración de bloques
+
+			foreach ($arrFinal as $bloque) {
+				//dep($bloque);
 				$pdf->setY($bloque['y']);
 				$pdf->setX($bloque['x']);
 				
@@ -338,19 +347,21 @@
 				
 				// Nombre
 				$pdf->setX($bloque['x']);
-				$pdf->cell(85,4," Nombre: " . strtoupper($arrFinal[$i]['nombre']), 'LRTB', 0, 'L', 1);
+				$pdf->cell(85,4," Nombre: " . strtoupper($bloque['nombre']), 'LRTB', 0, 'L', 1);
 				$pdf->ln();
-				
+
 				// CC/NIT (solo para el primer bloque)
-				if ($bloque['cc'] && $arrFinal[$i]['documento'] != '') {
+				if ($bloque['cc'] && $intTipoEgreso == 1) {
 					$pdf->setX($bloque['x']);
-					$pdf->cell(85,4," CC/NIT: " . $arrFinal[$i]['documento'], 'LRTB', 0, 'L', 1);
+					$pdf->cell(85,4," CC/NIT: " . $bloque['documento'], 'LRTB', 0, 'L', 1);
 					$pdf->ln();
+				}else{
+
+					// Cargo
+					$pdf->setX($bloque['x']);
+					$pdf->cell(85,4," Cargo: " . strtoupper($bloque['cargo']), 'LRTB', 0, 'L', 1);
 				}
 				
-				// Cargo
-				$pdf->setX($bloque['x']);
-				$pdf->cell(85,4," Cargo: " . strtoupper($arrFinal[$i]['cargo']), 'LRTB', 0, 'L', 1);
 			}
 		}
 		$pdf->ln();

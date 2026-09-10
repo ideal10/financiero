@@ -46,11 +46,12 @@
     $router->setRoute("gestion-humana/procesos/nomina/pagos/crear/","GestionHumana/Procesos/Nomina/Liquidacion/Liquidacion/crear");
     $router->setRoute("gestion-humana/procesos/nomina/pagos/ver/","GestionHumana/Procesos/Nomina/Liquidacion/Liquidacion/ver");
     $router->setRoute("gestion-humana/procesos/nomina/pagos/excel/","GestionHumana/Procesos/Nomina/Liquidacion/Liquidacion/excel");
+    $router->setRoute("gestion-humana/procesos/nomina/liquidacion-pdf/","GestionHumana/Procesos/Nomina/Liquidacion/Liquidacion/pdf");
+    $router->setRoute("gestion-humana/procesos/nomina/liquidacion-excel/","GestionHumana/Procesos/Nomina/Liquidacion/Liquidacion/excel");
     //Planilla
     $router->setRoute("gestion-humana/procesos/nomina/planilla/buscar/","GestionHumana/Procesos/Nomina/Liquidacion/Liquidacion/buscarPlanilla");
     $router->setRoute("gestion-humana/procesos/nomina/planilla/crear/","GestionHumana/Procesos/Nomina/Liquidacion/Liquidacion/crearPlanilla");
     $router->setRoute("gestion-humana/procesos/nomina/planilla/ver/","GestionHumana/Procesos/Nomina/Liquidacion/Liquidacion/verPlanilla");
-    $router->setRoute("gestion-humana/procesos/nomina/planilla/excel/","GestionHumana/Procesos/Nomina/Liquidacion/Liquidacion/excelPlanilla");
     //Solicitud cdp
     $router->setRoute("gestion-humana/procesos/nomina/solicitud/buscar/","GestionHumana/Procesos/Nomina/Solicitud/Solicitud/buscar");
     $router->setRoute("gestion-humana/procesos/nomina/solicitud/crear/","GestionHumana/Procesos/Nomina/Solicitud/Solicitud/crear");
@@ -70,5 +71,12 @@
     //Reporte de nómina por entidad
     $router->setRoute("gestion-humana/reportes/nomina-entidad/","GestionHumana/Reportes/ReporteEntidad/nominas");
     $router->setRoute("gestion-humana/reportes/nomina-entidad-pdf/","GestionHumana/Reportes/ReporteEntidad/pdf");
+
     $router->setRoute("gestion-humana/reportes/desprendible/","GestionHumana/Reportes/DesprendibleNomina/reporte");
+
+    $router->setRoute("gestion-humana/reportes/reportes-nomina/","GestionHumana/Reportes/ReportesNomina/index");
+    $router->setRoute("gestion-humana/reportes/reportes-nomina-pdf/","GestionHumana/Reportes/ReportesNomina/pdf");
+    $router->setRoute("gestion-humana/reportes/reportes-nomina-excel/","GestionHumana/Reportes/ReportesNomina/excel");
+
+    $router->setRoute("gestion-humana/reportes/reporte-descuentos-globalizado/reporte/","GestionHumana/Reportes/ReporteDescuentosGlobalizado/ReporteDescuentosGlobalizado");
 ?>

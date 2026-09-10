@@ -62,7 +62,7 @@
         }
         public function selectRecaudosPropios($strFechaInicial,$strFechaFinal,$data){
             $arrData = [];
-            $sql="SELECT DISTINCT tesosinreciboscaja_det.ingreso,
+            /* $sql="SELECT DISTINCT tesosinreciboscaja_det.ingreso,
             sum(tesosinreciboscaja_det.valor) as valor,
             tesosinreciboscaja.cuentabanco,
             tesosinreciboscaja.cuentacaja,
@@ -76,7 +76,18 @@
             AND tesosinreciboscaja_det.ingreso='$data[codigo]'
             AND tesosinreciboscaja_det.id_recibos=tesosinreciboscaja.id_recibos
             AND tesosinreciboscaja.id_recaudo=tesosinrecaudos.id_recaudo
-            GROUP BY tesosinreciboscaja.id_recibos";
+            GROUP BY tesosinreciboscaja.id_recibos"; */
+            $sql="SELECT DISTINCT tesosinrecaudos_det.ingreso,
+            sum(tesosinrecaudos_det.valor) as valor,
+            tesosinrecaudos.id_recaudo,
+            tesosinrecaudos.tercero,
+            tesosinrecaudos.concepto
+            FROM tesosinrecaudos_det,tesosinrecaudos
+            WHERE tesosinrecaudos.estado!='N' AND tesosinrecaudos.estado!='R'
+            AND tesosinrecaudos.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
+            AND tesosinrecaudos_det.ingreso='$data[codigo]'
+            AND tesosinrecaudos_det.id_recaudo=tesosinrecaudos.id_recaudo
+            GROUP BY tesosinrecaudos.id_recaudo";
             $request = $this->select_all($sql);
             $total = count($request);
             for ($i=0; $i < $total; $i++) {
@@ -98,7 +109,7 @@
                         $element['nombre'] = $data['nombre'];
                         $element['valor'] = $arrRecaudo['valor']*($porcentaje/100);
                         $element['cuentas'] = $arrRecaudo['valor'];
-                        $element['bancos'] = $arrRecaudo['id_recibos'];
+                        $element['bancos'] = $arrRecaudo['id_recaudo'];
                         $element['cuenta_bancos'] = $arrRecaudo['id_recaudo'];
                         $element['tercero'] = $arrRecaudo['tercero'];
                         $element['nombre_tercero'] = getNombreTercero($arrRecaudo['tercero']);
@@ -304,11 +315,14 @@
             $arrFechaFinal = explode("-",$strFechaFinal);
             $strFechaInicial = intval($arrFechaInicial[1]);
             $strFechaFinal = intval($arrFechaFinal[1]);
-            /* $sql="SELECT COALESCE(SUM(valorretencion),0) as total,docfuncionario,nomfuncionario
-            FROM hum_retencionesfun
-            WHERE tiporetencion='34' AND mes BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND estadopago='N' AND vigencia = $arrFechaFinal[0]"; */
 
-            $sql = "SELECT SUM(ret.valor) as total, ret.tercero as docfuncionario, ret.descripcion as descripcion FROM humnomina_det_desc AS ret INNER JOIN humnomina AS nom on ret.id_nom = nom.id_nom WHERE ret.tipo_descuento = 'RE' AND ret.tipo_retencion = '34' AND nom.vigencia = '$arrFechaFinal[0]' AND nom.mes BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND ret.estado = 'S'";
+            $sqlrete_id = "SELECT COALESCE(ret.codigo, 0) AS codigo,ret.id 
+            FROM humparametrosliquida pa
+            INNER JOIN tesoretenciones ret ON ret.id = pa.retencion";
+            $rowrete_id = $this->select($sqlrete_id);
+            $intRetencion =  $rowrete_id['codigo'];
+
+            $sql = "SELECT SUM(ret.valor) as total, ret.tercero as docfuncionario, ret.descripcion as descripcion FROM humnomina_det_desc AS ret INNER JOIN humnomina AS nom on ret.id_nom = nom.id_nom WHERE ret.tipo_descuento = 'RE' AND ret.tipo_retencion = '$intRetencion' AND nom.vigencia = '$arrFechaFinal[0]' AND nom.mes BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND ret.estado = 'S'";
             $request = $this->select($sql);
             if(!empty($request['total'])){
                 $arrData['nombre'] = $data['nombre'];

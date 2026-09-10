@@ -26,13 +26,28 @@
             $perPage = 200;
             $startRows = ($currentPage-1) * $perPage;
             $totalRows = 0;
-            $sql="SELECT i.codigo, i.tipo,i.nombre,d.concepto,UPPER(i.tipoIngreso) as tipoingreso,i.terceros,d.cuentapres,i.is_tercero,is_cuenta FROM tesoingresos i
-            INNER JOIN tesoingresos_det d
-            ON i.codigo = d.codigo
-            WHERE i.estado<> '' AND d.modulo = '4'
-            AND d.vigencia = (SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = i.codigo)
-            AND (i.nombre LIKE '$search%' OR i.codigo LIKE '$search%')
-            GROUP BY i.codigo ORDER BY CAST(i.codigo AS INT) ASC LIMIT $startRows, $perPage";
+            $sql="SELECT
+                    i.codigo,
+                    i.tipo,
+                    i.nombre,
+                    d.concepto,
+                    UPPER(i.tipoIngreso) AS tipoingreso,
+                    i.terceros,
+                    d.cuentapres,
+                    i.is_tercero,
+                    i.is_cuenta
+                FROM tesoingresos i
+                LEFT JOIN tesoingresos_det d
+                    ON i.codigo = d.codigo
+                    AND d.modulo = '4'
+                    AND d.vigencia = (
+                        SELECT MAX(vigencia)
+                        FROM tesoingresos_det
+                        WHERE codigo = i.codigo
+                    )
+                WHERE i.estado <> ''
+                    AND (i.nombre LIKE '$search%' OR i.codigo LIKE '$search%')
+                ORDER BY CAST(i.codigo AS INT) ASC LIMIT $startRows, $perPage";
 
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
             $totalCount = count($request);

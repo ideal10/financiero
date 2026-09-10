@@ -17,12 +17,74 @@ function mostrarConfirmacion(titulo, accion) {
     });
 }
 
+function mostrarConfirmacionGuardado(titulo, texto, esEdicion = false) {
+    const accion = esEdicion ? 'actualizar' : 'guardar';
+    const detalle = esEdicion ? 'Se modificarán los datos de' : 'Se creará un nuevo registro para';
+
+    return Swal.fire({
+        title: `¿Desea ${accion} este ${titulo}?`,
+        text: `${detalle} ${texto}`,
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonColor: "#3085d6", // Puedes cambiarlo por el azul de tu barra de navegación si deseas
+        cancelButtonColor: "#d33",
+        confirmButtonText: "Sí, guardar",
+        cancelButtonText: "No, cancelar"
+    });
+}
+
+/**
+ * Muestra una alerta de éxito estilizada.
+ * @param {string} titulo - El nombre del módulo o elemento (ej: 'Artículo')
+ * @param {string} accion - La acción realizada (ej: 'guardado' o 'actualizado')
+ */
+function mostrarExitoGuardado(titulo, accion = 'guardado') {
+    return Swal.fire({
+        title: `¡${titulo} ${accion}!`,
+        text: `El ${titulo} se ha ${accion} correctamente en el sistema.`,
+        icon: "success",
+        confirmButtonColor: "#3085d6", // Mantén el color azul corporativo
+        confirmButtonText: "Aceptar"
+    });
+}
+
+/**
+ * Muestra una alerta de error genérica o detallada.
+ * @param {string} mensaje personalizado o el objeto de error capturado
+ */
+function mostrarErrorGuardado(errorCustom = null) {
+    // Si pasas un texto lo usa, si no, pone un mensaje genérico por defecto
+    const mensaje = typeof errorCustom === 'string' 
+        ? errorCustom 
+        : "No se pudo procesar la solicitud. Por favor, verifique los datos o intente más tarde.";
+
+    return Swal.fire({
+        title: "Hubo un error",
+        text: mensaje,
+        icon: "error",
+        confirmButtonColor: "#d33",
+        confirmButtonText: "Cerrar"
+    });
+}
+
+function modalLoading(title) {
+    Swal.fire({
+        title: title,
+        allowOutsideClick: false,
+        allowEscapeKey: false,
+        didOpen: (modal) => {
+            Swal.showLoading();
+        }
+    });
+}
+
 /**
     * Formatea un valor numérico a formato de moneda (USD).
     * @param {string|number} valor - Valor a formatear.
     * @returns {string} Valor formateado con símbolo $ y separadores de miles.
 */
 function viewFormatNumber(valor) {
+    if (valor == "") return "";
     return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);  
 }
 
@@ -33,6 +95,7 @@ function viewFormatNumber(valor) {
     * @throws {Error} Si el formato de entrada es inválido.
 */
 function formatFecha(fecha) {
+    if (fecha == "") return "";
     // Separar la fecha en componentes
     const parts = fecha.split('-');
     if (parts.length !== 3) {
@@ -52,8 +115,9 @@ function formatFecha(fecha) {
     * @returns {string} Número formateado o cadena vacía si no hay entrada.
 */
 function formatNumber(number) {
-    if (!number) return "";
+    if (number === null || number === undefined || number === "") return "";
     number = number.toString().replace(/[^0-9.]/g, "");
+    if (number === "") return "";
     const [integerPart, decimalPart] = number.split(".");
     const formattedInteger = integerPart.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
     return decimalPart !== undefined

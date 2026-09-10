@@ -11,6 +11,18 @@
             return $request;
         }
 
+        public static function getCuentaBanco($cuenta){
+            $con = new Mysql();
+            $sql = "SELECT TB2.razonsocial as nombre,TB1.cuenta,TB1.ncuentaban as cuenta_banco,TB1.tipo, TB1.tercero
+            FROM tesobancosctas TB1
+            INNER JOIN terceros TB2 ON TB1.tercero = TB2.cedulanit
+            INNER JOIN cuentasnicsp TB3 ON TB1.cuenta=TB3.cuenta
+            WHERE TB1.estado='S'  AND (TB1.cuenta like '$cuenta%' OR TB1.ncuentaban like '$cuenta%')";
+            
+            $request = $con->select($sql);
+            return $request;
+        }
+
         public static function getFile($url){
             $file = BASE_URL.$url.".php";
             if(file_exists($file)){
@@ -20,8 +32,9 @@
             }
         }
 
-        public static function auditoria($consecutivo,$accion,$nombre=""){
+        public static function auditoria($consecutivo,$accion,$nombre="",$info=""){
             $con = new Mysql();
+            $info = $info != "" ? json_encode($info,JSON_UNESCAPED_UNICODE) : "";
             $usuario = $_SESSION['info']['id'];
             $modulo = $_SESSION['permisos']['modulo'];
             $opcion = $_SESSION['permisos']['id_opcion'];
@@ -40,9 +53,10 @@
                     ip, 
                     nombre_funcion, 
                     fecha, 
-                    consecutivo
+                    consecutivo,
+                    detalle
                 ) 
-                VALUES(?,?,?,?,?,?,?,?)";
+                VALUES(?,?,?,?,?,?,?,?,?)";
     
                 $data = [
                     $modulo,
@@ -52,7 +66,8 @@
                     $ip,
                     $nombre,
                     $fecha,
-                    $consecutivo
+                    $consecutivo,
+                    $info
                 ];
     
                 $con->insert($sql,$data);
@@ -75,6 +90,168 @@
 
             $formatoFecha = date_format($nuevaFecha, $formato);
             return $formatoFecha;
+        }
+
+        public static function setFirmasPdf($data){
+            $colores = getColores();
+
+            $pdf = $data['pdf'];
+            $firmas = $data['firmas'];
+
+
+            $anchoFirma = $data['ancho'];
+            $altoFirma  = $data['alto'];
+            $separacion = $data['separacion'];
+
+            $anchoHoja = $data['ancho_hoja'] ? $data['ancho_hoja'] : 0;
+
+            $xInicial = $data['x'] ? $data['x'] : 25;
+            $yInicial = $data['y'] ? $data['y']+$pdf->GetY() : $pdf->GetY()+10;
+            
+
+            foreach($firmas as $key => $value){
+                $nombreFirma[$key] =  $value['nombre'];
+                $cargoFirma[$key] =  $value['cargo'];
+            }
+
+            foreach ($nombreFirma as $key => $value) {
+
+                $x = $xInicial + (($anchoFirma + $separacion) * $key);
+
+                if($x > $anchoHoja){
+                    $x = $xInicial;
+                    $yInicial = $yInicial+$yCargo+$separacion+$altoFirma+20;
+                }
+
+                $pdf->SetXY($x, $yInicial);
+                $pdf->SetFont('helvetica', 'B', 9);
+                $pdf->SetFillColor(
+                    $colores['blue_light']['rgb']['r'],
+                    $colores['blue_light']['rgb']['g'],
+                    $colores['blue_light']['rgb']['b']
+                );
+
+                $pdf->Cell($anchoFirma, 4, 'Firma', 1, 0, 'C', 1);
+
+                $pdf->SetXY($x, $yInicial+4);
+                $pdf->SetFont('helvetica', '', 7);
+
+                $pdf->SetFillColor(
+                    $colores['white']['rgb']['r'],
+                    $colores['white']['rgb']['g'],
+                    $colores['white']['rgb']['b']
+                );
+
+                $pdf->Cell($anchoFirma, $altoFirma, '', 1, 0, 'L', 1);
+
+                $pdf->SetXY($x, $yInicial + 24);
+                $pdf->Cell($anchoFirma, 4, "Nombre: $value", 1, 0, 'L', 1);
+
+                $pdf->SetXY($x, $yInicial + 28);
+                $pdf->Cell($anchoFirma, 4, "Cargo: " . $cargoFirma[$key], 1, 0, 'L', 1);
+            }
+        }
+
+        public static function getSeccionesPresupuestales(){
+            $vigencia = getVigenciaActual();
+            $vigencia = " AND vigencia = $vigencia";
+
+            $arrBases = getBases();
+            foreach ($arrBases as &$base) {
+                $arrDependencias = [];
+                $con = connectBase($base['base'], $base['usuario']);
+                $sql = "SELECT 
+                id_seccion_presupuestal as codigo, 
+                nombre,
+                id_unidad_ejecutora as seccion 
+                FROM pptoseccion_presupuestal 
+                WHERE estado='S' $vigencia";
+
+                $dependencias = $con->select_all($sql);
+                foreach ($dependencias as $dependencia) {
+                    $dependencia['unidad'] = $base['codigo']; 
+                    array_push($arrDependencias,$dependencia);
+                }
+
+                $base['dependencias'] = $arrDependencias;
+            }
+
+            return $arrBases;
+        }
+
+        public static function exportarCsv($arr){
+            $columnas = $arr["columnas"];
+            $datos = $arr["datos"];
+            $nombre = $arr["nombre"];
+            $delimitador = isset($arr["delimitador"]) ? $arr["delimitador"] : ",";
+            $encabezado = $arr["encabezado"];
+            $codificarA = isset($arr["codificar_a"]) ? $arr["codificar_a"] : "UTF-8";
+            $codificarDesde = isset($arr["codificar_desde"]) ? $arr["codificar_desde"] : "UTF-8";
+
+            if (ob_get_length()) {
+                ob_end_clean();
+            }
+
+            if (empty($datos)) {
+                return;
+            }
+
+            $nombre = preg_replace('/[^A-Za-z0-9_\-]/', '_', $nombre);
+            header("Content-Type: text/csv; charset=$codificarA");
+            header("Content-Disposition: attachment; filename=\"{$nombre}.csv\"");
+            header("Pragma: no-cache");
+            header("Expires: 0");
+
+            $output = fopen("php://output", "w");
+
+            if(!empty($encabezado)){
+                array_unshift($datos,$encabezado);
+            }
+            
+            
+            foreach ($datos as $row) {
+                if (!empty($columnas)) {
+                    $fila = [];
+                    foreach ($columnas as $col) {
+                        $fila[] = mb_convert_encoding(isset($row[$col]) ? $row[$col] : "",$codificarA,$codificarDesde);
+                    }
+                    fputcsv($output, $fila,$delimitador,' ');
+                } else {
+                    fputcsv($output, $row,$delimitador,' ');
+                }
+            }
+
+            fclose($output);
+            exit;
+        }
+
+        public static function getFechaMaxima($tabla,$columna,$condicion){
+            $con = new Mysql();
+            $sql = "SELECT max($columna) as fecha FROM $tabla $condicion";
+            return $con->select($sql)["fecha"];
+        }
+
+        public static function compararFechas($fecha1,$fecha2,$tipo=">"){
+            
+            $fecha1 = strtotime(HelperVarios::setFecha(["formato"=>"Y-m-d","fecha"=>$fecha1]));
+            $fecha2 = strtotime(HelperVarios::setFecha(["formato"=>"Y-m-d","fecha"=>$fecha2]));
+            
+            switch ($tipo) {
+                case ">":
+                    return $fecha1 > $fecha2;
+                case "<":
+                    return $fecha1 < $fecha2;
+                case ">=":
+                    return $fecha1 >= $fecha2;
+                case "<=":
+                    return $fecha1 <= $fecha2;
+                case "==":
+                    return $fecha1 == $fecha2;
+                case "!=":
+                    return $fecha1 != $fecha2;
+                default:
+                    throw new InvalidArgumentException("Operador no válido: $tipo");
+            }
         }
 
     }

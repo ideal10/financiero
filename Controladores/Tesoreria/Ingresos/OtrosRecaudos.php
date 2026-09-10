@@ -26,7 +26,7 @@ class OtrosRecaudos extends Controllers
                 "buscar" => ["mostrar" => true, "url" => URL . "/tesoreria/ingresos/otros-recaudos/buscar"],
                 "duplicar_ventana" => ["mostrar" => true, "url" => URL . "/servicios-publicos/procesos/cargo-adicional/crear"],
             ];
-            $data['titulo_pagina'] = "Liquidación otros recaudos";
+            $data['titulo_pagina'] = "Liquidación otros tributos";
             $data['nombre_tipo_pagina'] = "Crear";
             $data['tipo_pagina'] = 1;
             $data['modulo'] = "teso";
@@ -47,7 +47,7 @@ class OtrosRecaudos extends Controllers
                 "duplicar_ventana" => ["mostrar" => true, "url" => URL . "/tesoreria/ingresos/otros-recaudos/buscar"],
                 "excel" => ["mostrar" => true, "funcion" => "exportData('excel')"],
             ];
-            $data['titulo_pagina'] = "Liquidación otros recaudos";
+            $data['titulo_pagina'] = "Liquidación otros tributos";
             $data['nombre_tipo_pagina'] = "Buscar";
             $data['tipo_pagina'] = 3;
             $data['modulo'] = "teso";
@@ -69,7 +69,7 @@ class OtrosRecaudos extends Controllers
                 "buscar" => ["mostrar" => true, "url" => URL . "/tesoreria/ingresos/otros-recaudos/buscar"],
                 "pdf" => ["mostrar"=>true,"evento"=>"onclick","funcion"=>"mypop=window.open('".URL.'/tesoreria/ingresos/otros-recaudos/pdf/'.$params."','',''); mypop.focus();"],
             ];
-            $data['titulo_pagina'] = "Liquidación otros recaudos";
+            $data['titulo_pagina'] = "Liquidación otros tributos";
             $data['nombre_tipo_pagina'] = "Ver";
             $data['tipo_pagina'] = 2;
             $data['modulo'] = "teso";

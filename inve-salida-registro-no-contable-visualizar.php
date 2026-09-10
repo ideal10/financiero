@@ -139,6 +139,7 @@ if (!checkPermisoLegacy("r", "inve-menu-registro-no-contable.php")) {
                         <tr class="text-center">
                             <th>Código</th>
                             <th>Nombre</th>
+                            <th>Referencia</th>
                             <th>Unidad</th>
                             <th>Bodega</th>
                             <th>Valor unitario</th>
@@ -150,6 +151,7 @@ if (!checkPermisoLegacy("r", "inve-menu-registro-no-contable.php")) {
                         <tr v-for="(item, index) in arrViewDet" class="text-center">
                             <td>{{ item.cod_articulo }}</td>
                             <td class="text-left">{{ item.nombre_articulo }}</td>
+                            <td class="text-left">{{ item.modelo }}</td>
                             <td>{{ item.unidad }}</td>
                             <td>{{ item.nombre_bodega }}</td>
                             <td>{{ viewFormatNumber(item.valor_unitario) }}</td>
@@ -159,7 +161,7 @@ if (!checkPermisoLegacy("r", "inve-menu-registro-no-contable.php")) {
                     </tbody>
                     <tfoot>
                         <tr class="bg-secondary fw-bold text-right">
-                            <td colspan="6">Total</td>
+                            <td colspan="7">Total</td>
                             <td>{{ viewFormatNumber(arrViewCab.valor_total) }}</td>
                         </tr>
                     </tfoot>

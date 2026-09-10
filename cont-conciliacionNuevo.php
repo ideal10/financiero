@@ -180,72 +180,152 @@ if (!checkPermisoLegacy("u", "cont-buscaconciliacion")) {
 									<td class="text-center"><span class="badge" :class="txtDiferencia >= 0 && txtDiferencia <= 1 ? 'badge-success' : 'badge-danger'">{{txtDiferencia >= 0 && txtDiferencia <= 1 ? 'Conciliado' : 'No conciliado'}}</span></td>
 									<td class="fw-bold">Observaciónes Generales:</td>
 									<td><img src="imagenes/notaf.png" class="icobut" @click="abrirRegistro('G','',txtFechaInicial,)" title="Notas" /></td>
+									<td class="fw-bold">Extracto:</td>
+									<td style='width:5.5%;text-align:center;'>
+										<img v-if="txtSaldoExtractoArchivo && txtSaldoExtractoArchivo !== ''" src='imagenes/descargar_pdf.png' style='height:25px; width:25px; cursor:pointer;' title='Descargar Extracto' @click="descargarExtracto()" />
+										<img v-else src='imagenes/descargar_pdf2.png' style='height:25px; width:25px;' title='Sin Extracto'/>
+									</td>
+									<td style='width:5.5%;text-align:center;'><img src='imagenes/subir_archivo.png' class='icoop' title='Subir Extracto Bancario' @click="abrirExtracto()" style='height:25px; width:25px;'/></td>
+									
 								</tr>
 							</tbody>
 						</table>
 						<h2 class="titulos m-0">Conciliar Cuentas</h2>
 					</div>
-					<div class="table-responsive" style="height:55vh">
-						<table class="table fw-normal">
-							<thead>
-								<tr class="text-center">
-									<th>Id</th>
-									<th>Fecha</th>
-									<th>Nombre comprobante</th>
-									<th>Nro</th>
-									<th>C.C</th>
-									<th>Tercero</th>
-									<th>Detalle</th>
-									<th>Débito</th>
-									<th>Crédito</th>
-									<th>Fecha conciliación</th>
-									<th>Registro</th>
-									<th class="d-flex justify-center">
-										<div class="d-flex align-items-center ">
-											<label for="labelCheckAll" class="form-switch">
-												<input type="checkbox" id="labelCheckAll" v-model="isCheckAll" @change="changeAll()">
-												<span></span>
-											</label>
-										</div>
-									</th>
-								</tr>
-							</thead>
-							<tbody>
-								<tr v-for="(data,index) in arrData" :key="index">
-									<td>{{data.id_det}}</td>
-									<td class="text-nowrap">{{data.fecha_format}}</td>
-									<td>{{data.nombre_comp}}</td>
-									<td class="text-center">{{data.numerotipo}}</td>
-									<td class="text-center">{{data.centrocosto}}</td>
-									<td>{{data.nombre_tercero}}</td>
-									<td>{{data.concepto}}</td>
-									<td class="text-right">{{formatNum(data.debito)}}</td>
-									<td class="text-right">{{formatNum(data.credito)}}</td>
-									<td class="text-center">{{data.periodo_format}}</td>
-									<td style="text-align: center;"><img src="imagenes/notaf.png" class="icobut" @click="abrirRegistro('D', data.tipo_comp, data.fecha_format, data.nombre_comp, data.numerotipo)" title="Notas" /></td>
-									<td>
-										<div class="d-flex justify-center">
-											<div class="d-flex align-items-center" v-if="data.is_show">
-												<label :for="'labelCheckName'+index" class="form-switch">
-													<input type="checkbox" :id="'labelCheckName'+index" :checked="data.is_checked" @change="changeStatus(index)">
-													<span></span>
-												</label>
-											</div>
-										</div>
-									</td>
-								</tr>
-							</tbody>
-							<tfoot>
-								<tr>
-									<td class="fw-bold text-right bg-secondary" colspan="7">Total:</td>
-									<td class="text-right bg-secondary">{{formatNum(txtTotalDebito)}}</td>
-									<td class="text-right bg-secondary">{{formatNum(txtTotalCredito)}}</td>
-									<td class="bg-secondary"></td>
-									<td class="bg-secondary"></td>
-									<td class="bg-secondary"></td>
-								</tr>
-							</tfoot>
-						</table>
+					<!--TABS-->
+					<div ref="rTabs" class="nav-tabs p-1">
+						<div class="nav-item active" @click="showTab(1)">Sin Conciliar</div>
+						<div class="nav-item" @click="showTab(2)">Conciliados</div>
+					</div>
+					<div ref="rTabsContent" class="nav-tabs-content">
+						<div class="nav-content active">
+							<div class="table-responsive" style="height:45vh">
+								<table class="table fw-normal">
+									<thead>
+										<tr class="text-center">
+											<th>Id</th>
+											<th>Fecha</th>
+											<th>Nombre comprobante</th>
+											<th>Nro</th>
+											<th>C.C</th>
+											<th>Tercero</th>
+											<th>Detalle</th>
+											<th>Débito</th>
+											<th>Crédito</th>
+											<th>Fecha conciliación</th>
+											<th>Registro</th>
+											<th class="d-flex justify-center">
+												<div class="d-flex align-items-center ">
+													<label for="labelCheckAll1" class="form-switch">
+														<input type="checkbox" id="labelCheckAll1" v-model="isCheckAll1" @change="changeAll(1)">
+														<span></span>
+													</label>
+												</div>
+											</th>
+										</tr>
+									</thead>
+									<tbody>
+										<tr v-for="(data,index) in arrData" :key="index" v-if="data.is_checkedAux === 0">
+											<td>{{data.id_det}}</td>
+											<td class="text-nowrap">{{data.fecha_format}}</td>
+											<td>{{data.nombre_comp}}</td>
+											<td class="text-center">{{data.numerotipo}}</td>
+											<td class="text-center">{{data.centrocosto}}</td>
+											<td>{{data.nombre_tercero}}</td>
+											<td>{{data.concepto}}</td>
+											<td class="text-right">{{formatNum(data.debito)}}</td>
+											<td class="text-right">{{formatNum(data.credito)}}</td>
+											<td class="text-center">{{data.periodo_format}}</td>
+											<td style="text-align: center;"><img src="imagenes/notaf.png" class="icobut" @click="abrirRegistro('D', data.tipo_comp, data.fecha_format, data.nombre_comp, data.numerotipo)" title="Notas" /></td>
+											<td>
+												<div class="d-flex justify-center">
+													<div class="d-flex align-items-center" v-if="data.is_show">
+														<label :for="'labelCheckName'+index" class="form-switch">
+															<input type="checkbox" :id="'labelCheckName'+index" :checked="data.is_checked" @change="changeStatus(index)">
+															<span></span>
+														</label>
+													</div>
+												</div>
+											</td>
+										</tr>
+									</tbody>
+									<tfoot>
+										<tr>
+											<td class="fw-bold text-right bg-secondary" colspan="7">Total:</td>
+											<td class="text-right bg-secondary">{{formatNum(txtDebitoNoConciliado)}}</td>
+											<td class="text-right bg-secondary">{{formatNum(txtCreditoNoConciliado)}}</td>
+											<td class="bg-secondary"></td>
+											<td class="bg-secondary"></td>
+											<td class="bg-secondary"></td>
+										</tr>
+									</tfoot>
+								</table>
+							</div>
+						</div>
+						<div class="nav-content">
+							<div class="table-responsive" style="height:45vh">
+								<table class="table fw-normal">
+									<thead>
+										<tr class="text-center">
+											<th>Id</th>
+											<th>Fecha</th>
+											<th>Nombre comprobante</th>
+											<th>Nro</th>
+											<th>C.C</th>
+											<th>Tercero</th>
+											<th>Detalle</th>
+											<th>Débito</th>
+											<th>Crédito</th>
+											<th>Fecha conciliación</th>
+											<th>Registro</th>
+											<th class="d-flex justify-center">
+												<div class="d-flex align-items-center ">
+													<label for="labelCheckAll2" class="form-switch">
+														<input type="checkbox" id="labelCheckAll2" v-model="isCheckAll2" @change="changeAll(2)">
+														<span></span>
+													</label>
+												</div>
+											</th>
+										</tr>
+									</thead>
+									<tbody>
+										<tr v-for="(data,index) in arrData" :key="index" v-if="data.is_checkedAux === 1">
+											<td>{{data.id_det}}</td>
+											<td class="text-nowrap">{{data.fecha_format}}</td>
+											<td>{{data.nombre_comp}}</td>
+											<td class="text-center">{{data.numerotipo}}</td>
+											<td class="text-center">{{data.centrocosto}}</td>
+											<td>{{data.nombre_tercero}}</td>
+											<td>{{data.concepto}}</td>
+											<td class="text-right">{{formatNum(data.debito)}}</td>
+											<td class="text-right">{{formatNum(data.credito)}}</td>
+											<td class="text-center">{{data.periodo_format}}</td>
+											<td style="text-align: center;"><img src="imagenes/notaf.png" class="icobut" @click="abrirRegistro('D', data.tipo_comp, data.fecha_format, data.nombre_comp, data.numerotipo)" title="Notas" /></td>
+											<td>
+												<div class="d-flex justify-center">
+													<div class="d-flex align-items-center" v-if="data.is_show">
+														<label :for="'labelCheckName'+index" class="form-switch">
+															<input type="checkbox" :id="'labelCheckName'+index" :checked="data.is_checked" @change="changeStatus(index)">
+															<span></span>
+														</label>
+													</div>
+												</div>
+											</td>
+										</tr>
+									</tbody>
+									<tfoot>
+										<tr>
+											<td class="fw-bold text-right bg-secondary" colspan="7">Total:</td>
+											<td class="text-right bg-secondary">{{formatNum(txtDebitoConciliado)}}</td>
+											<td class="text-right bg-secondary">{{formatNum(txtCreditoConciliado)}}</td>
+											<td class="bg-secondary"></td>
+											<td class="bg-secondary"></td>
+											<td class="bg-secondary"></td>
+										</tr>
+									</tfoot>
+								</table>
+							</div>
+						</div>
 					</div>
 				</div>
 				<div v-show="isModal" class="modal"><!-- Modal Cuentas -->
@@ -372,13 +452,74 @@ if (!checkPermisoLegacy("u", "cont-buscaconciliacion")) {
 												<td>{{data.debito}}</td>
 												<td>{{data.credito}}</td>
 												<td>
-													<div class='garbageX' title='Eliminar' @click="eliminarNotas(data.id)">
+													<div class='garbageX' title='Eliminar' @click="eliminarNotas(data.id)"></div>
 												</td>
 											</tr>
 										</tbody>
 									</table>
 								</div>
 							</div>
+						</div>
+					</div>
+				</div>
+				<div v-show="isModal3" class="modal"><!-- Modal subir Extractos -->
+					<div class="modal-dialog modal-lg">
+						<div class="modal-content">
+							<div class="modal-header">
+								<h5 class="modal-title">Ingreso de Extractos Bancarios</h5>
+								<button type="button" @click="cerrarExtracto()" class="btn btn-close"><div></div><div></div></button>
+							</div>
+							<div class="modal-body">
+								<div class="d-flex flex-column">
+									<div class="form-control w-100">
+										<label class="form-label text-center">
+											<strong>Cuenta:</strong> {{ objCuenta.codigo }}&nbsp;&nbsp;
+											<strong>Periodo:</strong> {{ fechaInicialFormateada }} - {{ fechaFinalFormateada }}
+										</label>
+									</div>
+									<div class="d-flex w-100">
+										<div class="form-control number-primary w-50">
+											<label class="form-label" for="">Extracto:</label>
+											<input type="file" accept="application/pdf" ref="fileInput" @change="uploadFile(this,'pdfExtracto')">
+										</div>
+										<div class="form-control w-25">
+											<label class="form-label m-0" for="">&nbsp;&nbsp;</label>
+											<button type="button" class="btn btn-primary me-2" @click="guardarExtracto()">Guardar Extracto</button>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+						<div class="overflow-auto max-vh-50 overflow-x-hidden ">
+							<table class="table table-hover fw-normal p-2">
+								<thead>
+									<tr>
+										<th class="text-center">Id</th>
+										<th class="text-center">Archivo</th>
+										<th class="text-center">Descarga</th>
+										<th class="text-center">Saldo</th>
+										<th class="text-center">Usuario</th>
+										<th class="text-center">Creado</th>
+										<th class="text-center">Eliminar</th>
+									</tr>
+								</thead>
+								<tbody>
+									<tr v-for="(data,index) in arrExtractos" :key="index">
+										<td>{{index}}</td>
+										<td>{{data.archivo}}</td>
+										<td>
+											<img v-if="data.ruta" src='imagenes/descargar_pdf.png' style='height:25px; width:25px; cursor:pointer;' title='Descargar Extracto' @click="descargarExtracto(data.ruta)" />
+											<img v-else src='imagenes/descargar_pdf2.png' style='height:25px; width:25px;' title='Sin Extracto'/>
+										</td>
+										<td>{{data.saldo}}</td>
+										<td>{{data.nombre}}</td>
+										<td>{{data.creado}}</td>
+										<td>
+											<div class='garbageX' title='Eliminar' @click="eliminarExtracto(data.id)"></div>
+										</td>
+									</tr>
+								</tbody>
+							</table>
 						</div>
 					</div>
 				</div>

@@ -322,7 +322,22 @@ ini_set('max_execution_time', 3600);
 					$crit10 = "AND tesoegresosnomina.concepto LIKE '%$_POST[nombre]%'  ";
 				}
 				//sacar el consecutivo
-				$sqlr2 = "SELECT * FROM tesoegresosnomina,tesoegresosnomina_det WHERE tesoegresosnomina.id_egreso=tesoegresosnomina_det.id_egreso AND tesoegresosnomina.id_egreso>-1 $crit4 $crit7 $crit10  AND YEAR(tesoegresosnomina.fecha) = '$_POST[vigencias]' AND tesoegresosnomina.estado='S' AND tesoegresosnomina_det.tipo NOT IN ('DS','SR', 'PR', 'F', 'SE', 'PE', 'FS') GROUP BY tesoegresosnomina.id_egreso,tesoegresosnomina_det.tipo ORDER BY tesoegresosnomina.tercero DESC";
+				/* $sqlr2 = "SELECT * FROM tesoegresosnomina,tesoegresosnomina_det WHERE tesoegresosnomina.id_egreso=tesoegresosnomina_det.id_egreso AND tesoegresosnomina.id_egreso>-1 $crit4 $crit7 $crit10  AND YEAR(tesoegresosnomina.fecha) = '$_POST[vigencias]' AND tesoegresosnomina.estado='S' AND tesoegresosnomina_det.tipo NOT IN ('DS','SR', 'PR', 'F', 'SE', 'PE', 'FS') GROUP BY tesoegresosnomina.id_egreso,tesoegresosnomina_det.tipo ORDER BY tesoegresosnomina.tercero DESC"; */
+				$sqlr2 = "SELECT * FROM tesoegresosnomina, tesoegresosnomina_det 
+				WHERE tesoegresosnomina.id_egreso = tesoegresosnomina_det.id_egreso 
+				AND tesoegresosnomina.id_egreso > -1 
+				$crit4 $crit7 $crit10  
+				AND (
+					CASE 
+						WHEN tesoegresosnomina.vigencia IS NOT NULL AND tesoegresosnomina.vigencia != '' 
+						THEN tesoegresosnomina.vigencia = '$_POST[vigencias]'
+						ELSE YEAR(tesoegresosnomina.fecha) = '$_POST[vigencias]'
+					END
+				)
+				AND tesoegresosnomina.estado='S' 
+				AND tesoegresosnomina_det.tipo NOT IN ('DS','SR', 'PR', 'F', 'SE', 'PE', 'FS') 
+				GROUP BY tesoegresosnomina.id_egreso, tesoegresosnomina_det.tipo 
+				ORDER BY tesoegresosnomina.tercero DESC";
 				//echo "<div><div>sqlr:".$sqlr2."</div></div>"; //sistem@s2014
 				$resp2 = mysqli_query($linkbd, $sqlr2);
 				$ntr2 = mysqli_num_rows($resp2);
@@ -384,9 +399,9 @@ ini_set('max_execution_time', 3600);
 								<td ><input type='hidden' name='terceros[]' value='$row2[11]'>$row2[11]</td>
 								<td ><input type='hidden' name='nterceros[]' value='$ntr'>$ntr</td>
 								<td ><input type='hidden' name='fechas[]' value='$row2[3]'>$row2[3]</td>
-								<td ><input type='hidden' name='valoresb[]' value='" . calculavalordevengado123($row2[0], $row2[21]) . "'>" . number_format(calculavalordevengado123($row2[0], $row2[21]), 2) . "</td>
-								<td ><input type='hidden' name='valores[]' value='$row2[6]'>" . number_format($row2[6], 2) . "</td>
-								<td ><input type='hidden' name='valoresiv[]' value='$valretiva'>" . number_format($valretiva, 2) . "</td>
+								<td style='text-align:right'><input type='hidden' name='valoresb[]' value='" . calculavalordevengado123($row2[0], $row2[21]) . "'>" . number_format(calculavalordevengado123($row2[0], $row2[21]), 2) . "</td>
+								<td style='text-align:right'><input type='hidden' name='valores[]' value='$row2[6]'>" . number_format($row2[6], 2) . "</td>
+								<td style='text-align:right'><input type='hidden' name='valoresiv[]' value='$valretiva'>" . number_format($valretiva, 2) . "</td>
 								<td ><input type='hidden' name='conceptos[]' value='EGRESO NOMINA $row2[8]'>" . strtoupper("EGRESO NOMINA " . $row2[8]) . "</td>
 								<td ><input type='hidden' name='estados[]' value='EN'>" . strtoupper($row2[13]) . "</td>
 								</tr>";
@@ -406,9 +421,9 @@ ini_set('max_execution_time', 3600);
 								<td ><input type='hidden' name='terceros[]' value='$row2[11]'>$row2[11]</td>
 								<td ><input type='hidden' name='nterceros[]' value='$ntr'>$ntr</td>
 								<td ><input type='hidden' name='fechas[]' value='$row2[3]'>$row2[3]</td>
-								<td ><input type='hidden' name='valoresb[]' value='" . calculavalordevengado123($row2[0], $row2[21]) . "'>" . number_format(calculavalordevengado123($row2[0], $row2[21]), 2) . "</td>
-								<td ><input type='hidden' name='valores[]' value='$row2[6]'>" . number_format($row2[6], 2) . "</td>
-								<td ><input type='hidden' name='valoresiv[]' value='$valretiva'>" . number_format($valretiva, 2) . "</td>
+								<td style='text-align:right'><input type='hidden' name='valoresb[]' value='" . calculavalordevengado123($row2[0], $row2[21]) . "'>" . number_format(calculavalordevengado123($row2[0], $row2[21]), 2) . "</td>
+								<td style='text-align:right'><input type='hidden' name='valores[]' value='$row2[6]'>" . number_format($row2[6], 2) . "</td>
+								<td style='text-align:right'><input type='hidden' name='valoresiv[]' value='$valretiva'>" . number_format($valretiva, 2) . "</td>
 								<td ><input type='hidden' name='conceptos[]' value='EGRESO NOMINA $row2[8]'>" . strtoupper("EGRESO NOMINA " . $row2[8]) . "</td>
 								<td ><input type='hidden' name='estados[]' value='EN'>" . strtoupper($row2[13]) . "</td>
 								</tr>";

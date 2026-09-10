@@ -118,6 +118,23 @@ if (!checkPermisoLegacy("r", "serv-habilitarPagosVencidos.php")) {
 						</td>
 					</tr>
 				</table>
+				
+
+				<table class="inicio ancho">
+					<tr>
+						<td class="titulos" colspan="6">Cambiar estado de factura de pendiente de pago a vencida</td>
+					</tr>
+
+					<tr>
+						<td class="textonew01" style="width: 10%;">Número de factura activa: *</td>
+						<td style="width: 15%;">
+							<input type="number" v-model="facturaPendiente" style="width: 100%;" autocomplete="off">
+						</td>
+						<td colspan="2" style="padding-bottom:0px">
+							<button type="button" @click="vencerFactura()" class="btn btn-primary">Vencer factura</button>
+						</td>
+					</tr>
+				</table>
 			</article>
 		</section>
 	</form>

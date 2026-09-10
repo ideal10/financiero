@@ -25,13 +25,18 @@ const app = {
             selectPorPagina:25,
             arrBotones:[],
             arrData:[],
+            arrProgramasFiltro:[],
+            arrSectoresFiltro:[],
 
             //Filtros
             strBuscar:"",
             strCodigo:"",
+            strDescripcion:"",
             strSector:"",
             strPrograma:"",
             strTipoBusqueda:"",
+            strFechaInicial:new Date(new Date().getFullYear(), 0, 1).toISOString().split("T")[0],
+            strFechaFinal:new Date().toISOString().split("T")[0],
 
             //Variables
             intConsecutivo:"",
@@ -58,19 +63,40 @@ const app = {
             strSector:"",
             strPrograma:"",
             currentController:null,
+
+            objVigenciaFutura:{
+                "numero":"",
+                "objeto":"",
+                "vigencia":"",
+                "sector":"",
+                "fuente":"",
+                "proyecto":"",
+                "valor":0,
+                "valor_formato":"$0",
+                "detalle":[]
+            }
         };
     },
-    mounted(){
+    async mounted(){
         const intPageVal = this.$refs.pageType.value;
         if(intPageVal == 2){
             this.getEdit();
         }else if(intPageVal == 3){
-            this.getSearch();
+            await this.getDatosIniciales();
+            await this.getSearch();
         }else{
             this.getData();
         }
     },
     methods: {
+
+        getDatosIniciales:async function(){
+            const response = await fetch(base_url+"/Planeacion/Procesos/SolicitudProyecto/getDatosIniciales");
+            const objData = await response.json();
+
+            this.arrSectoresFiltro = objData.sectores;
+            this.arrProgramasFiltro = objData.programas;
+        },
 
         save:async function(){
             const vueObj = this;
@@ -93,6 +119,7 @@ const app = {
                         objeto:vueObj.strObjeto,
                         detalle:vueObj.arrDetalle,
                         total:vueObj.updateTotalFuentes(),
+                        vigencias_futuras:vueObj.objVigenciaFutura
                     }
                     const formData = new FormData();
                     formData.append("data",JSON.stringify(obj));
@@ -128,6 +155,8 @@ const app = {
             let strBuscar = inputBusqueda != "" ? inputBusqueda : this.strBuscar;
             this.intPagina = intPagina;
             const formData = new FormData();
+            formData.append("fecha_inicial",this.strFechaInicial);
+            formData.append("fecha_final",this.strFechaFinal);
             formData.append("codigo",this.strCodigo);
             formData.append("buscar",strBuscar);
             formData.append("paginas",this.selectPorPagina);
@@ -179,6 +208,18 @@ const app = {
                 this.strEstado = data.estado;
                 this.objSector = {codigo:data.codigo_sector,nombre:data.nombre_sector,pdt_id:data.pdt_id};
                 this.objPrograma = {codigo:data.codigo_programa,nombre:data.nombre_programa};
+
+                this.objVigenciaFutura = {
+                    "numero":data.numero_vigencia_futura,
+                    "objeto":data.objeto_vigencia_futura,
+                    "vigencia":"",
+                    "sector":"",
+                    "fuente":"",
+                    "proyecto":"",
+                    "valor":0,
+                    "valor_formato":"$0",
+                    "detalle":data.vigencias_futuras
+                }
             }else{
                 window.location.href=base_url+'/planeacion/procesos/solicitud-proyecto/ver/'+objData.consecutivo;
             }
@@ -325,7 +366,51 @@ const app = {
 
                 arrFuentes.push(JSON.parse(JSON.stringify(data)));
                 meta.fuentes_seleccionadas = arrFuentes;
+            }else if(type=="vigencias"){
+                if(this.objVigenciaFutura.vigencia == ""){
+                    Swal.fire("Atencion!","La vigencia es obligatoria","warning");
+                    return false;
+                }
+
+                if(this.objVigenciaFutura.sector == ""){
+                    Swal.fire("Atencion!","El sector es obligatorio","warning");
+                    return false;
+                }
+
+                if(this.objVigenciaFutura.proyecto == ""){
+                    Swal.fire("Atencion!","El proyecto es obligatorio","warning");
+                    return false;
+                }
+
+                if(this.objVigenciaFutura.fuente == ""){
+                    Swal.fire("Atencion!","La fuente es obligatoria","warning");
+                    return false;
+                }
+
+                if(this.objVigenciaFutura.valor == ""){
+                    Swal.fire("Atencion!","El valor es obligatorio","warning");
+                    return false;
+                }
+                
+                const obj = {
+                    "valor":this.objVigenciaFutura.valor,
+                    "valor_formato":this.objVigenciaFutura.valor_formato,
+                    "fuente":this.objVigenciaFutura.fuente,
+                    "proyecto":this.objVigenciaFutura.proyecto,
+                    "sector":this.objVigenciaFutura.sector,
+                    "vigencia":this.objVigenciaFutura.vigencia,
+                }
+
+                this.objVigenciaFutura.detalle.push(JSON.parse(JSON.stringify(obj)));
+
+                this.objVigenciaFutura.valor = 0,
+                this.objVigenciaFutura.valor_formato = "$0",
+                this.objVigenciaFutura.fuente = "";
+                this.objVigenciaFutura.proyecto = "";
+                this.objVigenciaFutura.sector = "";
+                this.objVigenciaFutura.vigencia = "";
             }
+
             this.updateTotalFuentes();
         },
 
@@ -362,7 +447,10 @@ const app = {
                 const arrFuentes = meta.fuentes_seleccionadas;
                 const index = arrFuentes.findIndex(function(e){return e.codigo == data.codigo && e.medio_pago == data.medio_pago;});
                 arrFuentes.splice(index,1);
+            }else if(type == "vigencias"){
+                this.objVigenciaFutura.detalle.splice(data,1);
             }
+
             this.updateTotalFuentes();
         },
 
@@ -437,8 +525,32 @@ const app = {
             data[sinFormato] = cleanFormatNumber(data[conFormato]);
             this.updateTotalFuentes();
         },
+
+        showTab:function(tab){
+            let tabs = this.$refs.rTabs.children;
+            let tabsContent = this.$refs.rTabsContent.children;
+            for (let i = 0; i < tabs.length; i++) {
+                tabs[i].classList.remove("active");
+                tabsContent[i].classList.remove("active")
+            }
+            tabs[tab-1].classList.add("active");
+            tabsContent[tab-1].classList.add("active")
+        },
     },
     computed:{
+        filterProgramas: function(){
+            const sector = this.strSector;
+            if(this.arrProgramasFiltro.length > 0){
+                
+                const arrProgramas = this.arrProgramasFiltro.filter(function(e){
+                    return e.sector == sector;
+                });
+
+                return arrProgramas;
+            }else{
+                return [];
+            }
+        },
         fechaVencimiento:function() {
             const fecha = new Date(this.strFecha);
             const diasVencimiento = 120;

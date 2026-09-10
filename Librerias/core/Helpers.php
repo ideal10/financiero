@@ -7,7 +7,7 @@
     ]);
     define("BASE_URL",dirname(__DIR__,2));
     define("CANT_BTNS",8);
-    define('URL', (isset($_SERVER['HTTPS']) ? "https" : "http") . "://" . $_SERVER['HTTP_HOST'] . dirname($_SERVER['SCRIPT_NAME']));
+    define('URL', rtrim( (isset($_SERVER['HTTPS']) ? "https" : "http") . "://" . $_SERVER['HTTP_HOST']  . str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'])), '/' ));
 
     require_once BASE_URL."/vendor/autoload.php";
 
@@ -269,8 +269,8 @@
         return $request;
     }
 
-    function error($msg, $errores = []) {
-        echo json_encode(["status" => false, "msg" => $msg, "errores" => $errores], JSON_UNESCAPED_UNICODE);
+    function error(string $msg, $errores = [], $status = false) {
+        echo json_encode(["status" => false, "msg" => $msg, "errores" => $errores, "status" => $status], JSON_UNESCAPED_UNICODE);
         die();
     }
 
@@ -712,11 +712,11 @@
         }
         return $request;
     }
-    function getSeccionesPresupuestales($intUnidad="",$intVigencia=""){
+    function getSeccionesPresupuestales($intUnidad="",$intVigencia="",$con=""){
         $vigencia = $intVigencia !="" ?  " AND vigencia = $intVigencia" : "";
         $unidad = $intUnidad !="" ?  " AND id_unidad_ejecutora = '$intUnidad'" : "";
 
-        $con = new Mysql();
+        $con = $con != "" ? $con : new Mysql();
         $sql = "SELECT id_seccion_presupuestal as codigo, nombre,id_unidad_ejecutora as unidad,vigencia 
         FROM pptoseccion_presupuestal WHERE estado='S' $vigencia $unidad";
         $request = $con->select_all($sql);
@@ -1090,7 +1090,7 @@
             
         }
 
-        $htmlNav.='<button type="button" onClick="location.href='.URL."/ayuda.php".'" class="btn btn-dropdown">Ayuda</button>
+        $htmlNav.='<button type="button" onClick="window.open(\''.URL.'/principal/ayuda\', \'_blank\')" class="btn btn-dropdown">Ayuda</button>
         </div>
         <div class="d-flex">
             <div class="form-control m-0 p-0">
@@ -1109,9 +1109,10 @@
     function infoPerfil(){
 		$hora=time();
 		$con = new Mysql();
-		$sql="SELECT razonsocial FROM configbasica";
+		$sql="SELECT razonsocial,nit FROM configbasica";
 		$row = $con->select($sql);
 		$ttentidad=$row['razonsocial'];
+        $nit = $row['nit'];
         $infoUser = '
         <p class="text-white fw-normal m-0">
             '.ucwords((strtolower($_SESSION['usuario']))).' |
@@ -1178,6 +1179,7 @@
                     <div class="d-flex align-items-center justify-end pt-2 pb-2 w-100">
                         <div class="d-flex flex-column justify-between text-right me-3">
                             <h3 class="fs-3 fw-bold text-white m-0 ">'.strtoupper($ttentidad).'</h3>
+                            <p class="text-white m-0 ">NIT '.$nit.'</p>
                             '.$infoUser.'
                         </div>
                         <div class="dropdown-container">'.$htmlBtn.'</div>
@@ -1187,8 +1189,8 @@
         ';
 		echo $html;
 	}
-    function setComprobanteCab($intConsecutivo,$strFecha,$strConcepto,$intTotal,$intIdComp,$estado = 1,$reflejar=false){
-        $con = new Mysql();
+    function setComprobanteCab($intConsecutivo,$strFecha,$strConcepto,$intTotal,$intIdComp,$estado = 1,$reflejar=false,$con=""){
+        $con = $con != "" ? $con : new Mysql();
         if($reflejar){
             $con->delete("DELETE FROM comprobante_cab WHERE numerotipo = $intConsecutivo AND tipo_comp = $intIdComp");
             $con->delete("DELETE FROM comprobante_det WHERE numerotipo = $intConsecutivo AND tipo_comp = $intIdComp");
@@ -1199,8 +1201,8 @@
         $request = $con->insert($sql,$arrData);
         return $request;
     }
-    function setComprobanteDet($intIdConcepto,$strCentroCosto,$intIdComp,$intConsecutivo,$intValor,$strTercero,$strConcepto,$strVigencia,$intModulo,$strTipo,$intEstado = 1,$arrConcepto=[]){
-        $con = new Mysql();
+    function setComprobanteDet($intIdConcepto,$strCentroCosto,$intIdComp,$intConsecutivo,$intValor,$strTercero,$strConcepto,$strVigencia,$intModulo,$strTipo,$intEstado = 1,$arrConcepto=[],$con=""){
+        $con = $con != "" ? $con : new Mysql();
         $arrConcepto = empty($arrConcepto) ? getConceptoDet($intIdConcepto,$intModulo,$strTipo,$strCentroCosto) : $arrConcepto;
         $request = 0;
         foreach($arrConcepto as $concepto){
@@ -2266,5 +2268,182 @@
                 return ['error' => 'Acción no válida. Use: up, rollback, refresh, status.'];
         }
     }
+    
+    /* trae la seccion que esta activa 
+    ejemplo:
+    $this->strSeccion = getBasesActiva();
+    $codigo = $this->strSeccion['codigo']; 
+    $nombre = $this->strSeccion['nombre']; */
+    function getBasesActiva(){ 
+        $con = new Mysql();
+        $sql = "SELECT codigo, base, usuario,nombre FROM redglobal WHERE tipo = 'IN'";
+        $request = $con->select($sql);
+        return $request;
+    }
+
+    // Grupo de funciones para convertir numeros en texto
+    function valorEnLetrasDecimal(float $numero, string $div){
+		$numeros = explode($div, $numero);
+		$pesos= valorEnLetras((int)$numeros[0]);
+		$centa= valorEnLetras((int)$numeros[1]);
+		if($numeros[1]!=0 && $numeros[1]!="00"){$total="$pesos PESOS CON $centa CENTAVOS M/CTE";}
+		else{$total="$pesos PESOS M/CTE";}
+		return $total;
+	}
+
+    function valorEnLetras(int $numero) {
+		if (!is_numeric($numero)) {
+			return "No es un número válido";
+		}
+		
+		$partes = explode('.', (string)$numero);
+		$entero = $partes[0];
+		$decimal = isset($partes[1]) ? $partes[1] : '00';
+		
+		if ($entero == '0') {
+			return 'cero';
+		}
+		
+		$texto = valorEnLetrasEntero($entero);
+		
+		if ($decimal != '00' && $decimal != '0') {
+			$decimal = substr($decimal, 0, 2);
+			$texto .= ' con ' . valorEnLetrasEntero($decimal) . ' centavos';
+		}
+		
+		return trim($texto);
+	}
+
+    function valorEnLetrasEntero(int $numero) {
+		$numero = ltrim($numero, '0');
+		
+		if ($numero == '') return 'cero';
+		
+		$texto = '';
+		$tieneMillones = false;
+		
+		// Verificar si el número tiene millones o más
+		if (strlen($numero) > 6) {
+			$tieneMillones = true;
+		}
+		
+		// Miles de millones (billones cortos)
+		if (strlen($numero) > 9) {
+			$parteMilesMillones = substr($numero, 0, -9);
+			$resto = substr($numero, -9);
+			
+			if ($parteMilesMillones != '0') {
+				$texto .= valorEnLetrasGrupo($parteMilesMillones) . ' mil';
+			}
+			
+			$numero = $resto;
+		}
+		
+		// Millones
+		if (strlen($numero) > 6) {
+			$parteMillones = substr($numero, 0, -6);
+			$resto = substr($numero, -6);
+			
+			if ($parteMillones != '0') {
+				if ($texto != '') $texto .= ' ';
+				$texto .= valorEnLetrasGrupo($parteMillones);
+				if ($parteMillones == '1') {
+					$texto .= ' millón';
+				} else {
+					$texto .= ' millones';
+				}
+			} else if ($tieneMillones && $texto != '') {
+				// Si ya tenemos "dos mil" y el grupo de millones es cero, agregamos "millones"
+				$texto .= ' millones';
+			}
+			
+			$numero = $resto;
+		}
+		
+		// Miles
+		if (strlen($numero) > 3) {
+			$parteMiles = substr($numero, 0, -3);
+			$resto = substr($numero, -3);
+			
+			if ($parteMiles != '0') {
+				if ($texto != '') $texto .= ' ';
+				if ($parteMiles == '1') {
+					$texto .= 'mil';
+				} else {
+					$texto .= valorEnLetrasGrupo($parteMiles) . ' mil';
+				}
+			}
+			
+			$numero = $resto;
+		}
+		
+		// Unidades
+		if ($numero != '0') {
+			if ($texto != '') $texto .= ' ';
+			$texto .= valorEnLetrasGrupo($numero);
+		}
+		
+		return $texto;
+	}
+
+    function valorEnLetrasGrupo(int $numero){
+		$unidades = array('', 'uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve');
+		$decenas = array('', 'diez', 'veinte', 'treinta', 'cuarenta', 'cincuenta', 'sesenta', 'setenta', 'ochenta', 'noventa');
+		$especiales = array(10 => 'diez', 11 => 'once', 12 => 'doce', 13 => 'trece', 14 => 'catorce', 15 => 'quince', 16 => 'dieciséis', 17 => 'diecisiete', 18 => 'dieciocho', 19 => 'diecinueve');
+		$veintes = array(20 => 'veinte', 21 => 'veintiuno', 22 => 'veintidós', 23 => 'veintitrés', 24 => 'veinticuatro', 25 => 'veinticinco', 26 => 'veintiséis', 27 => 'veintisiete', 28 => 'veintiocho', 29 => 'veintinueve');
+		
+		$numero = (int)$numero;
+		if ($numero == 0) return '';
+		
+		$texto = '';
+		$centenas = floor($numero / 100);
+		$residuo = $numero % 100;
+		
+		// Centenas
+		if ($centenas > 0) {
+			switch ($centenas) {
+				case 1:
+					$texto .= ($residuo == 0) ? 'cien' : 'ciento';
+					break;
+				case 5:
+					$texto .= 'quinientos';
+					break;
+				case 7:
+					$texto .= 'setecientos';
+					break;
+				case 9:
+					$texto .= 'novecientos';
+					break;
+				default:
+					$texto .= $unidades[$centenas] . 'cientos';
+					break;
+			}
+			
+			if ($residuo > 0) {
+				$texto .= ' ';
+			}
+		}
+		
+		// Decenas y unidades
+		if ($residuo > 0) {
+			if ($residuo < 10) {
+				$texto .= $unidades[$residuo];
+			} elseif ($residuo < 20) {
+				$texto .= $especiales[$residuo];
+			} elseif ($residuo < 30) {
+				$texto .= $veintes[$residuo];
+			} else {
+				$decena = floor($residuo / 10);
+				$unidad = $residuo % 10;
+				
+				$texto .= $decenas[$decena];
+				if ($unidad > 0) {
+					$texto .= ' y ' . $unidades[$unidad];
+				}
+			}
+		}
+		
+		return $texto;
+	}
 
 ?>

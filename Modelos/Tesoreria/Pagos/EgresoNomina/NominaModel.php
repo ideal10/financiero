@@ -112,7 +112,20 @@
             FROM humnomina_det det
             LEFT JOIN ccpethumvariables vap ON det.tipopago = vap.codigo
             WHERE det.id_nom = $this->intConsecutivo $condicion";
-            return $this->select_all($sql);
+            
+            $request = $this->select_all($sql);
+            $liquidacionPagos = $this->select("SELECT id_nom FROM humnomina_planilla_det WHERE id_planilla = {$this->intConsecutivo}");
+
+            foreach ($request as &$req) {
+                if(!empty($liquidacionPagos)){
+                    $sql = "SELECT id_aprob 
+                    FROM humnomina_aprobado
+                    WHERE tercero = {$req['documento']} AND id_nom = {$liquidacionPagos['id_nom']}";
+                    $req['id_aprobado'] = $this->select($sql)['id_aprob'];
+                }
+            }
+
+            return $request;
         }
 
         private function selectNominaCdpDet(){

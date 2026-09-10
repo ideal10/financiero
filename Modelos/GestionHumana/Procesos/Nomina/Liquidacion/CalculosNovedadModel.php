@@ -106,6 +106,7 @@
                         "fuente"=>$det['fuente'],
                         "centro"=>$det['centro'],
                         "seccion"=>$det['seccion'],
+                        "meta"=>$det['meta'],
                         "tipo_contrato"=>$det['tipo_contrato'],
                         "valor_arl_formato"=>formatNum($det['valor_arl'],0,",","."),
                         "valor_salud_empleado_formato"=>formatNum($det['valor_salud_empleado'],0,",","."),

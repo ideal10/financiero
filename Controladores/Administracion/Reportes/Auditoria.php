@@ -10,7 +10,7 @@
             }
         }
 
-        public function auditoria(){
+        public function index(){
             if(checkPermiso("r","administracion/reportes/auditoria")){
                 $data['botones'] = [
                     "duplicar_ventana" => ["mostrar" => true, "url" => URL . "/administracion/reportes/auditoria"],
@@ -21,7 +21,7 @@
                 $data['tipo_pagina'] = 3;
                 $data['vue'] = true;
                 $data['js'] = "Administracion/Reportes/auditoria.js";
-                $this->view->getView($this, "Administracion/Reportes/auditoria", $data, true);
+                $this->view->getView($this, "Administracion/Reportes/auditoria-reporte", $data, true);
             } else {
                 header("location: " . URL);
                 die();
@@ -94,6 +94,16 @@
             }
             die();
 
+        }
+
+        public function getDetalle($id){
+            if(checkPermiso("r","administracion/reportes/auditoria")){
+                $id = intval($id);
+                $request = $this->model->selectDetalle($id);
+                echo json_encode($request, JSON_UNESCAPED_UNICODE);
+            }
+
+            die();
         }
 
         public function getModulos(){

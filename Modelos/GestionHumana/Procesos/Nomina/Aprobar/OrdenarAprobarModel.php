@@ -356,7 +356,9 @@
 		}
 
 		private function selectCuentaRetencion($codigo){
-			$sql = "SELECT T2.conceptoingreso as codigo FROM tesoretenciones T1, tesoretenciones_det T2 WHERE T1.codigo = T2.codigo AND T1.id = '$codigo'";
+			$sql = "SELECT T2.conceptoingreso as codigo 
+			FROM tesoretenciones T1, tesoretenciones_det T2 
+			WHERE T1.codigo = T2.codigo AND T1.codigo = '$codigo'";
 			$request = $this->select($sql)['codigo'];
 			return $request;
 		}

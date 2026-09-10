@@ -224,7 +224,7 @@
             
                             $facturas[] = $row[0];
                         }
-                        else if ($row[1] == "P" OR $row[1] == "A" OR $row[1] == "A") {
+                        else if ($row[1] == "P" OR $row[1] == "A" OR $row[1] == "R") {
                             
                             break;
                         }

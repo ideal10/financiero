@@ -26,7 +26,14 @@ date_default_timezone_set("America/Bogota");
 	<link href="css/css3.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" type="text/css" />
 	<script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
 	<script>
-		function ponprefijo(var01, var02, var03, var04, var05) {
+		function ponprefijo(var01, var02, var03, var04, var0, var05) {
+            let valorEgreso = document.getElementById('valorEgreso').value;
+            if(valorEgreso > 0){
+                if(parseInt(var05) < parseInt(valorEgreso)){
+                    alert("El saldo de la cuenta bancaria es menor al valor del egreso, por favor revisar saldo cuenta.");
+                    //return;
+                }
+            }
 			/* parent.document.form2.banco.value =var01;
 			parent.document.form2.nbanco.value =var02;
 			parent.document.form2.ter.value =var03;
@@ -53,7 +60,11 @@ date_default_timezone_set("America/Bogota");
 			$_POST['numres'] = 10;
 			$_POST['nummul'] = 0;
 			$_POST['tipo'] = $_GET['tipoc'];
+            
 		}
+        if(isset($_GET['valor'])){
+            $_POST['valorEgreso'] = $_GET['valor'];
+        }
 		?>
 		<table class="inicio" style="width:99.4%;">
 			<tr>
@@ -72,6 +83,7 @@ date_default_timezone_set("America/Bogota");
 		<input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres']; ?>" />
 		<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos']; ?>" />
 		<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul']; ?>" />
+		<input type="hidden" name="valorEgreso" id="valorEgreso" value="<?php echo $_POST['valorEgreso']; ?>" />
 		<div class="subpantalla" style="height:85%; width:99%; overflow-x:hidden;">
 			<?php
 			$crit1 = "";
@@ -170,7 +182,7 @@ date_default_timezone_set("America/Bogota");
 								</select>
 							</td>
 				</tr>
-				<tr><td colspan='7'>Cuentas Bancarias Encontrados: $_POST[numtop]</td></tr>
+				<tr><td colspan='8'>Cuentas Bancarias Encontrados: $_POST[numtop]</td></tr>
 				<tr>
 					<td class='titulos2'>Item</td>
 					<td class='titulos2'>Raz�n Social</td>
@@ -178,6 +190,7 @@ date_default_timezone_set("America/Bogota");
 					<td class='titulos2'>Cuenta Contable</td>
 					<td class='titulos2'>Cuenta Bancaria</td>
 					<td class='titulos2'>Tipo Cuenta</td>
+					<td class='titulos2'>Saldo Cuenta</td>
 				</tr>";
 			$iter = 'saludo1a';
 			$iter2 = 'saludo2';
@@ -195,13 +208,17 @@ date_default_timezone_set("America/Bogota");
 				} else {
 					$varcol = $iter;
 				}
-				echo "<tr class='$varcol' style='text-transform:uppercase' onClick=\"javascript:ponprefijo('$row[2]','$row[1]','$row[5]', '$row[3]','$row[5]')\" >
-					<td>$con2 $colval </td>
+                $sqlrSaldo = "SELECT SUM(det.valdebito)-SUM(det.valcredito) FROM comprobante_det AS det, comprobante_cab AS cab WHERE cuenta='$row[2]' AND cab.numerotipo = det.numerotipo AND cab.tipo_comp = det.tipo_comp AND cab.estado = 1 AND cab.fecha > '2017-01-01'";
+                $resSaldo = mysqli_query($linkbd, $sqlrSaldo);
+                $rowSaldo = mysqli_fetch_row($resSaldo);
+				echo "<tr class='$varcol' style='text-transform:uppercase' onClick=\"javascript:ponprefijo('$row[2]','$row[1]','$row[5]', '$row[3]','$row[5]', '$rowSaldo[0]')\" >
+					    <td>$con2</td>
 					 	<td>$row[0]</td>
 					 	<td>$row[1]</td>
 					 	<td>$row[2]</td>
 					 	<td>$row[3]</td>
 					 	<td>$row[4]</td>
+					 	<td style='text-align:right;'>$ ".number_format($rowSaldo[0], 2, ',', '.')."</td>
 					</tr>";
 				$con += 1;
 				$aux = $iter;

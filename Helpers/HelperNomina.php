@@ -173,7 +173,8 @@
                 ptto.indicador,
                 bpin.codigo AS bpin,
                 ptto.cc_id as centro,
-                ptto.seccion_id as seccion
+                ptto.seccion_id as seccion,
+                ptto.meta
                 FROM hum_contratos_ptto ptto
                 LEFT JOIN ccpproyectospresupuesto AS bpin ON ptto.id_bpin = bpin.id
                 WHERE contrato_id = {$contrato['codigo']}
@@ -194,5 +195,103 @@
 			$request = $con->select_all($sql);
 			return $request;
 		}
+
+        public static function getCargo($cargo,$tercero){
+            $con = new Mysql();
+
+            $sql = "SELECT
+            c.codcargo as codigo,
+            c.nombrecargo as nombre,
+            c.clasificacion,
+            s.valor,
+            s.id_nivel as escala,
+            s.nombre as nivel_salarial,
+            pa.nombrearea as dependencia,
+            pt.cedulanit,
+            CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
+            THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
+            ELSE t.razonsocial END AS nombre_tercero
+            FROM planaccargos c
+            LEFT JOIN humnivelsalarial s ON s.id_nivel=c.clasificacion
+            LEFT JOIN planestructura_terceros pt ON c.codcargo = pt.codcargo AND pt.estado = 'S'
+            LEFT JOIN planacareas pa ON pa.codarea = c.dependencia
+            LEFT JOIN terceros t ON t.cedulanit = pt.cedulanit
+            WHERE c.codcargo = '$cargo' OR pt.cedulanit LIKE '$tercero'";
+
+            $request = $con->select($sql);
+            if(!empty($request)){
+                //Seleccionar requisitos
+                $sql = "SELECT * FROM hum_caracterizacion_funciones ORDER BY orden";
+                $arrFunciones = $con->select_all($sql);
+                $arrData = [];
+                if(!empty($arrFunciones)){
+                    $total = count($arrFunciones);
+                    for ($i=0; $i < $total ; $i++) {
+                        $e = $arrFunciones[$i];
+                        $idFuncion = $e['id'];
+                        $sqlTipos = "SELECT * FROM hum_caracterizacion_tipo WHERE funcion_id = $idFuncion ORDER BY orden ";
+                        $arrTipos = $con->select_all($sqlTipos);
+                        if(!empty($arrTipos)){
+                            $totalTipos = count($arrTipos);
+                            for ($j=0; $j < $totalTipos ; $j++) {
+                                $idTipo = $arrTipos[$j]['id'];
+                                $sqlRequisitos = "SELECT * FROM hum_caracterizacion_requisito WHERE tipo_id = $idTipo";
+                                $arrRequisitos = $con->select_all($sqlRequisitos);
+                                $totalRequisitos = count($arrRequisitos);
+                                for ($k=0; $k < $totalRequisitos ; $k++) {
+                                    $arrRequisitos[$k]['is_checked'] = 0;
+                                }
+                                $arrTipos[$j]['requisitos'] = $arrRequisitos;
+                                $arrTipos[$j]['is_checked'] = 1;
+                            }
+                            $arrTipos = array_values(array_filter($arrTipos,function($e){return !empty($e['requisitos']);}));
+                            $arrFunciones[$i]['tipos'] = $arrTipos;
+                            $arrFunciones[$i]['is_checked'] = 0;
+                            array_push($arrData,$arrFunciones[$i]);
+                        }
+                    }
+                }
+
+                $dataRequisitos = $arrData;
+
+                $id = $request['codigo'];
+                $sql = "SELECT hf.id as funciones_id, ht.id as tipo_id, hr.id as requisito_id
+                FROM planaccargos_requisitos pr
+                INNER JOIN hum_caracterizacion_requisito hr ON hr.id = pr.requisito_id
+                INNER JOIN hum_caracterizacion_tipo ht ON ht.id = hr.tipo_id
+                INNER JOIN hum_caracterizacion_funciones hf ON hf.id = ht.funcion_id
+                WHERE hr.estado = 'S' AND ht.estado = 'S' AND hf.estado = 'S' AND pr.cargo_id = $id";
+                $arrCargoRequisitos = $con->select_all($sql);
+
+                if(!empty($arrCargoRequisitos)){
+                    for ($j=0; $j < count($dataRequisitos) ; $j++) {
+                        $areas = $dataRequisitos[$j];
+                        $tipos = $areas['tipos'];
+                        for ($k=0; $k < count($tipos) ; $k++) {
+                            $tipo = $tipos[$k];
+                            $requisitos = $tipo['requisitos'];
+                            for ($l=0; $l < count($requisitos)  ; $l++) {
+                                $requisito = $requisitos[$l];
+                                $cargoReq = array_filter($arrCargoRequisitos,function($e)use($requisito,$areas,$tipo){
+                                    return $requisito['id'] == $e['requisito_id'] && $tipo['id'] == $e['tipo_id']
+                                    && $areas['id'] == $e['funciones_id'];
+                                });
+                                $requisito['is_checked'] = !empty($cargoReq) ? 1 : 0;
+                                $requisito['checked'] =1;
+                                $requisitos[$l] = $requisito;
+                            }
+                            $tipos[$k]['requisitos'] = $requisitos;
+                            $tipos[$k]['is_checked'] = !empty(array_filter($requisitos,function($e){return $e['is_checked'] == 1;})) ? 1 : 0;
+                        }
+                        $dataRequisitos[$j]['tipos'] = $tipos;
+                        $dataRequisitos[$j]['is_checked'] = !empty(array_filter($tipos,function($e){return $e['is_checked'] == 1;})) ? 1 : 0;
+                    }
+                }
+                
+                $request['requisitos'] = $dataRequisitos;
+            }
+
+            return $request;
+        }
     }
 ?>

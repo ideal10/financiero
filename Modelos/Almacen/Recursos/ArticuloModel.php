@@ -1,126 +1,271 @@
 <?php
-    class ArticuloModel extends Mysql {
-        function __construct(){
-            parent::__construct();
+class ArticuloModel extends Mysql 
+{
+    private string $consecutivo;
+    private int $grupoInventario;
+    private int $codigoArticulo;
+    private string $unidadMedida;
+    private string $nombreArticulo;
+    private int $unspsc;
+
+    function __construct()
+    {
+        parent::__construct();
+    }
+ 
+    public function getAllUnidadesMedida() 
+    {
+        $sqlDominio = "SELECT UPPER(descripcion_valor) AS unidad_medida FROM dominios WHERE nombre_dominio = 'unidad_medida' ORDER BY descripcion_valor ASC";
+        $unidadesMedida = $this->select_all($sqlDominio);
+        return $unidadesMedida;
+    }
+
+    public function getGruposInventario() 
+    {
+        $sqlGrupoInv = "SELECT codigo, nombre FROM almgrupoinv WHERE estado = 'S'";
+        $gruposInventario = $this->select_all($sqlGrupoInv);
+        return $gruposInventario;
+    }
+
+    public function getCatalogoUnspscNivel5(string $paginaActual, string $limitePagina, string $campoBusqueda) 
+    {
+        $limit = $filtroBusqueda = "";
+
+        $inicio = ($paginaActual - 1) * $limitePagina;
+
+        if (!empty($limitePagina)) {
+            $limit = "LIMIT $inicio, $limitePagina";
         }
 
-        public function selectAllGrupo() {
-            $sql = "SELECT id, codigo, nombre FROM alm_grupo ORDER BY codigo";
-            $row = $this->select_all($sql);
-            return $row;
+        if (!empty($campoBusqueda)) {
+            $filtroBusqueda = " AND (nombre LIKE '%$campoBusqueda%' OR codigo LIKE '$campoBusqueda%') ";
         }
 
-        public function selectAllUnidad() {
-            $sql = "SELECT id, nombre FROM alm_unidad ORDER BY id";  
-            $row = $this->select_all($sql);
-            return $row;
+        $sqlUnspsc = "
+            SELECT
+                codigo,
+                nombre
+            FROM
+                productospaa
+            WHERE
+                tipo = 5
+                AND estado = 'S'
+                $filtroBusqueda
+            ORDER BY
+                codigo ASC
+            $limit
+        ";
+        $result = $this->select_all($sqlUnspsc);
+
+        $sqlTotal = "
+            SELECT
+                COUNT(*) AS total
+            FROM
+                productospaa
+            WHERE
+                tipo = 5
+                AND estado = 'S'
+                $filtroBusqueda
+        ";
+        $totalRegistros = $this->select($sqlTotal)["total"];
+        $totalPaginas = intval($totalRegistros > 0 ? ceil($totalRegistros / $limitePagina) : 0);
+        $totalPaginas = $totalPaginas == 0 ? 1 : $totalPaginas;
+
+        $paginaInicial = max(1, $paginaActual - floor(CANT_BTNS / 2));
+        if ($paginaInicial + CANT_BTNS - 1 > $totalPaginas) {
+            $paginaInicial = max(1, $totalPaginas - CANT_BTNS + 1);
         }
+        $limitePaginas = min($paginaInicial + CANT_BTNS, $totalPaginas + 1);
+        return array(
+            "data" => $result,
+            "start_page" => $paginaInicial,
+            "limit_page" => $limitePaginas,
+            "total_pages" => $totalPaginas
+        );
+    }
 
-        public function selectCodArticulo($grupo) {
-            $sql = "SELECT COALESCE(MAX(cod_art), 0) + 1 AS codigo FROM alm_articulo WHERE grupo = $grupo";
-            $row = $this->select($sql);
-
-            if ($row["codigo"] == 1) {
-                $consecutivo = $row["codigo"];
-                $consecutivo = str_pad($consecutivo, 5, "0", STR_PAD_LEFT);
-                $codArticulo = $grupo . $consecutivo;
-            } else {
-                $codArticulo = $row["codigo"];
-            }
-            return $codArticulo;
-        }
-
-        public function selectAllCpc($txtSearch, $limitePagina, $paginaActual) {
-            $limit = $search = $inicio = "";
-
-            $inicio = ($paginaActual - 1) * $limitePagina;
-
-            if ($limitePagina != "") {
-                $limit = "LIMIT $inicio, $limitePagina";
-            }
-
-            if ($txtSearch != "") {
-                $search = "AND grupo LIKE '$txtSearch%' OR titulo LIKE '%$txtSearch%'";
-            }
-
-            $sql = "SELECT grupo, titulo FROM ccpetbienestransportables WHERE LENGTH(grupo) >= 5 $search ORDER BY id ASC $limit";
-            $row = $this->select_all($sql);
-
-            $sqlTotal = "SELECT COUNT(*) AS total FROM ccpetbienestransportables WHERE LENGTH(grupo) >= 5 $search";
-            $totalRegistros = $this->select($sqlTotal)["total"];
-            $totalPages = intval($totalRegistros > 0 ? ceil($totalRegistros/$limitePagina) : 0);
-            $totalPages = $totalPages == 0 ? 1 : $totalPages;
-
-            return array("data"=>$row,"total"=>$totalPages);
-        }
-
-        public function insertArticulo($params) {
-            $sql = "INSERT INTO alm_articulo (grupo, cod_art, nombre, unidad_id, cpc) VALUES (?, ?, ?, ?, ?)";
-            $arrData = [$params["grupo"], $params["cod_art"], $params["nombre"], $params["unidad_id"], $params["cpc"]];
-            $request = $this->insert($sql, $arrData);
-            return $request;
-        }
-
-        public function selectArticuloView($id) {
-            $sql = "SELECT id, grupo, cod_art, nombre, unidad_id, cpc FROM alm_articulo WHERE id = $id";
-            $row = $this->select($sql);
-
-            $sql_cpc = "SELECT titulo FROM ccpetbienestransportables WHERE grupo = '$row[cpc]'";
-            $row_cpc = $this->select($sql_cpc);
-
-            $row["cpc_nombre"] = $row_cpc["titulo"];
-
-            return $row;
-        }
-
-        public function updateArticulo($params) {
-            $sql = "UPDATE alm_articulo SET nombre = ?, unidad_id = ?, cpc = ? WHERE id = $params[id]";
-            $arrData = [$params["nombre"], $params["unidad_id"], $params["cpc"]];
-            $request = $this->update($sql, $arrData);
-            return $request;
-        }
-
-        public function selectAllArticulos($data) {
-            $limit = $searchCodigo = $searchNombre = $searchGrupo = $inicio = "";
-
-            $inicio = ($data["paginaActual"] - 1) * $data["limitePagina"];
-
-            if ($data["limitePagina"] != "") {
-                $limit = "LIMIT $inicio, $data[limitePagina]";
-            }
-
-            if ($data["searchCodigo"] != "") {
-                $searchCodigo = "AND articulo.cod_art LIKE '$data[searchCodigo]'";
-            }
-
-            if ($data["searchNombre"] != "") {
-                $searchNombre = "AND articulo.nombre LIKE '$data[searchNombre]%'";
-            }
-
-            if ($data["searchGrupo"] != "") {
-                $searchGrupo = "AND articulo.grupo LIKE '$data[searchGrupo]'";
-            }
-
-            $sql = "SELECT articulo.id, articulo.cod_art, articulo.nombre, grupo.nombre AS nombre_grupo, unidad.nombre AS nombre_unidad
-            FROM alm_articulo AS articulo
-            JOIN ccpetbienestransportables AS cpc ON cpc.grupo = articulo.cpc
-            JOIN alm_grupo AS grupo ON grupo.codigo = articulo.grupo
-            JOIN alm_unidad AS unidad ON unidad.id = articulo.unidad_id
-            WHERE articulo.id > 0 $searchCodigo $searchNombre $searchGrupo
-            ORDER BY articulo.id $limit";
-            $row = $this->select_all($sql);
-
-            $sql_total = "SELECT COUNT(*) AS total_row
-            FROM alm_articulo AS articulo
-            JOIN ccpetbienestransportables AS cpc ON cpc.grupo = articulo.cpc
-            JOIN alm_grupo AS grupo ON grupo.codigo = articulo.grupo
-            JOIN alm_unidad AS unidad ON unidad.id = articulo.unidad_id
-            WHERE articulo.id > 0 $searchCodigo $searchNombre $searchGrupo";
-            $totalRegistros = $this->select($sql_total)["total_row"];
-            $totalPaginas = intval($totalRegistros > 0 ? ceil($totalRegistros/$data["limitePagina"]) : 0);
-            $totalPaginas = $totalPaginas == 0 ? 1 : $totalPaginas;
-
-            return array("data"=>$row,"total"=>$totalPaginas);
+    public function getDescripcionUnspsc(int $codigo) 
+    {
+        $sqlUnspsc = "SELECT nombre FROM productospaa WHERE tipo = 5 AND codigo LIKE $codigo";
+        $descripcion = $this->select($sqlUnspsc)['nombre'];
+        
+        if ($descripcion == null) {
+            return array(
+                "status" => false,
+                "descripcion" => ""
+            );
+        } else {
+            return array(
+                "status" => true,
+                "descripcion" => $descripcion
+            );
         }
     }
+
+    public function getConsecutivo(int $grupoInventario) 
+    {
+        $consecutivoActual = $consecutivoSiguiente = 0;
+        $sqlAlmarticulos = "SELECT MAX(codigo) AS consecutivo FROM almarticulos WHERE grupoinven = $grupoInventario";
+        $consecutivoActual = $this->select($sqlAlmarticulos)['consecutivo'];
+        $consecutivoSiguiente = $consecutivoActual != null ? $consecutivoActual + 1 : 1;
+        $consecutivoSiguiente = str_pad($consecutivoSiguiente, 5, "0", STR_PAD_LEFT);
+        return $consecutivoSiguiente;
+    }
+
+    public function saveArticulo(array $formArticulo)
+    {
+        $this->unspsc = (int) $formArticulo['unspsc'];
+        $this->grupoInventario = (int) $formArticulo['grupo_inventario'];
+        $this->consecutivo = (string) $formArticulo['consecutivo'];
+        $this->nombreArticulo = (string) replaceChar(strClean("$formArticulo[descripcion]"));
+        $this->unidadMedida = (string) $formArticulo['unidad_medida'];
+        $this->codigoArticulo = (int) $this->grupoInventario.$this->consecutivo;
+
+        try {
+            $this->beginTransaction();
+
+            $sqlArticulo = "INSERT INTO almarticulos (codigo, nombre, codunspsc, grupoinven, estado) VALUES (?,?,?,?,?)";
+            $requestId = $this->insert($sqlArticulo, [
+                $this->consecutivo,
+                $this->nombreArticulo,
+                $this->unspsc,
+                $this->grupoInventario,
+                'S'
+            ]);
+
+            $sqlArticuloDet = "INSERT INTO almarticulos_det (articulo, unidad) VALUES (?,?)";
+            $this->insert($sqlArticuloDet, [
+                $this->codigoArticulo,
+                $this->unidadMedida
+            ]);
+
+            $this->commit();
+            return array("status" => true, "msg" => "", "cod" => $this->codigoArticulo);
+        } catch (Exception $e) {
+            $this->rollBack();
+            return array("status" => false, "msg" => $e->getMessage());
+        }
+    }
+
+    public function getArticuloByCodigo(int $codigoArticulo)
+    {   
+        $this->codigoArticulo = $codigoArticulo;
+        $this->grupoInventario = substr($codigoArticulo, 0, 4);
+        $this->consecutivo = substr($codigoArticulo, 4, 9);
+        
+        $sqlArticulo = "
+            SELECT
+                cab.nombre,
+                cab.codunspsc,
+                UPPER(det.unidad) AS unidad_medida
+            FROM
+                almarticulos cab
+            INNER JOIN
+                almarticulos_det det ON det.articulo = $this->codigoArticulo
+            WHERE
+                cab.codigo = $this->consecutivo
+                AND cab.grupoinven = $this->grupoInventario
+        ";
+        $rowArticulo = $this->select($sqlArticulo);
+
+        return array("status" => true, "data_articulo" => $rowArticulo);
+    }
+
+    public function getAllArticulos(array $filtrosBusqueda, int $limitePagina, int $paginaActual)
+    {
+        $limit = "";
+        $inicio = ($paginaActual - 1) * $limitePagina;
+
+        if ($limitePagina != 0) {
+            $limit = "LIMIT $inicio, $limitePagina";
+        }
+
+        $filtroArticulo = $filtrosBusqueda['searchArticulo'] != "" ? " AND det.articulo LIKE '$filtrosBusqueda[searchArticulo]' OR cab.nombre LIKE '%$filtrosBusqueda[searchArticulo]%' " : "";
+        $filtroUnspsc = $filtrosBusqueda['searchUnspsc'] != "" ? " AND cab.codunspsc LIKE '$filtrosBusqueda[searchUnspsc]'" : "";
+        $filtroGrupo = $filtrosBusqueda['grupoInventario'] != "" ? " AND cab.grupoinven LIKE '$filtrosBusqueda[grupoInventario]'" : "";
+
+        $sqlArticulo = "
+            SELECT
+                cab.codigo,
+                cab.grupoinven,
+                cab.nombre,
+                cab.codunspsc,
+                det.unidad,
+                unspsc.nombre AS descripcion
+            FROM
+                almarticulos cab
+            INNER JOIN
+                almarticulos_det det ON det.articulo = CONCAT(cab.grupoinven, cab.codigo) 
+            LEFT JOIN
+                productospaa unspsc ON cab.codunspsc = unspsc.codigo
+            WHERE
+                cab.codigo != ''
+                $filtroArticulo
+                $filtroUnspsc
+                $filtroGrupo
+            ORDER BY
+                det.id_det DESC
+            $limit
+        ";
+        $row = $this->select_all($sqlArticulo);
+
+        $sqlTotal = "
+            SELECT
+                COUNT(*) AS total
+            FROM
+                almarticulos cab
+            INNER JOIN
+                almarticulos_det det ON det.articulo = CONCAT(cab.grupoinven, cab.codigo) 
+            LEFT JOIN
+                productospaa unspsc ON cab.codunspsc = unspsc.codigo
+            WHERE
+                cab.codigo != ''
+                $filtroArticulo
+                $filtroUnspsc
+                $filtroGrupo
+        ";
+        $totalRegistros = $this->select($sqlTotal)["total"];
+        $totalPaginas = intval($totalRegistros > 0 ? ceil($totalRegistros / $limitePagina) : 0);
+        $totalPaginas = $totalPaginas == 0 ? 1 : $totalPaginas;
+
+        $paginaInicial = max(1, $paginaActual - floor(CANT_BTNS / 2));
+        if ($paginaInicial + CANT_BTNS - 1 > $totalPaginas) {
+            $paginaInicial = max(1, $totalPaginas - CANT_BTNS + 1);
+        }
+        $limitePaginas = min($paginaInicial + CANT_BTNS, $totalPaginas + 1);
+
+        return array("data" => $row, "start_page" => $paginaInicial, "limit_page" => $limitePaginas, "total_pages" => $totalPaginas);
+    }
+
+    public function updateArticulo(array $formArticulo)
+    {
+        $this->unspsc = (int) $formArticulo['unspsc'];
+        $this->grupoInventario = (int) $formArticulo['grupo_inventario'];
+        $this->consecutivo = (string) $formArticulo['consecutivo'];
+        $this->nombreArticulo = (string) replaceChar(strClean("$formArticulo[descripcion]"));
+        $this->unidadMedida = (string) $formArticulo['unidad_medida'];
+        $this->codigoArticulo = (int) $this->grupoInventario.$this->consecutivo;
+
+        try {
+            $this->beginTransaction();
+
+            $sqlArticulo = "UPDATE almarticulos SET nombre = ?, codunspsc = ? WHERE codigo = $this->consecutivo AND grupoinven = $this->grupoInventario";
+            $requestId = $this->insert($sqlArticulo, [
+                $this->nombreArticulo,
+                $this->unspsc
+            ]);
+
+            $sqlArticuloDet = "UPDATE almarticulos_det SET unidad = ? WHERE articulo = $this->codigoArticulo";
+            $this->insert($sqlArticuloDet, [
+                $this->unidadMedida
+            ]);
+
+            $this->commit();
+            return array("status" => true, "msg" => "", "cod" => $this->codigoArticulo);
+        } catch (Exception $e) {
+            $this->rollBack();
+            return array("status" => false, "msg" => $e->getMessage());
+        }
+    }
+}
 ?>

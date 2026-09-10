@@ -2,7 +2,7 @@
 /** @var Mysql $con */
 return new class($con) extends Migration {
     public function up(){
-        $sql = "CREATE TABLE plan_traslados (
+        $sql = "CREATE TABLE IF NOT EXISTS plan_traslados (
         id_traslado int(11) NOT NULL AUTO_INCREMENT,
         id_acuerdo int(11) NOT NULL,
         fecha date NOT NULL,

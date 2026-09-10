@@ -65,7 +65,7 @@
             $id_solicitud_cdp = $this ->selectSolicitud($vigencia, $id);
 
                 if(!empty($request)){
-                    if(checkBlock($_SESSION['cedulausu'], $request['fecha'])){
+                    /* if(checkBlock($_SESSION['cedulausu'], $request['fecha'])){ */
                         $request = $this->updateStatus($id, $vigencia);
                         $request = $this->updateStatusIdSolicitud($id_solicitud_cdp['id_solicitud_cdp'], $vigencia);
                         if($request == 1){
@@ -74,9 +74,9 @@
                         }else{
                             $arrResponse = array("status"=>false,"msg"=>"No se ha podido anular, intente de nuevo");
                         }
-                    }else{
+                    /* }else{
                         $arrResponse = array("status" => false, "msg" => "No es posible anular, la fecha esta bloqueada");
-                    }
+                    } */
                 }else{
                     $arrResponse = array("status" => false, "msg" => "No existe el recaudo");
                 }

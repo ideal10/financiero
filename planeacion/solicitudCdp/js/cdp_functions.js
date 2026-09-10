@@ -102,7 +102,11 @@ var app = new Vue({
 
             //buscar
             dataSearch: [], dataSearchCopy: [],
-
+            searchFechaIni: '',
+            searchFechaFin: '',
+            searchObjeto: '',
+            searchConsecutivo: '',
+            searchEstado: '',
             //visualizar
             arrConsecutivos: [],
             consecutivo: '',
@@ -144,6 +148,17 @@ var app = new Vue({
             configBasica: [],
 
             requiereCpc: false,
+
+            objVigenciaFutura:{
+                "numero":"",
+                "objeto":"",
+                "vigencia":"",
+                "sector":"",
+                "fuente":"",
+                "proyecto":"",
+                "valor":0,
+                "detalle":[]
+            }
         }
     },
     watch: {
@@ -167,6 +182,64 @@ var app = new Vue({
         
     },
     methods: {
+        addVigencia:function(){
+            if(this.objVigenciaFutura.vigencia == ""){
+                Swal.fire("Atencion!","La vigencia es obligatoria","warning");
+                return false;
+            }
+
+            if(this.objVigenciaFutura.sector == ""){
+                Swal.fire("Atencion!","El sector es obligatorio","warning");
+                return false;
+            }
+
+            if(this.objVigenciaFutura.proyecto == ""){
+                Swal.fire("Atencion!","El proyecto es obligatorio","warning");
+                return false;
+            }
+
+            if(this.objVigenciaFutura.fuente == ""){
+                Swal.fire("Atencion!","La fuente es obligatoria","warning");
+                return false;
+            }
+
+            if(this.objVigenciaFutura.valor == ""){
+                Swal.fire("Atencion!","El valor es obligatorio","warning");
+                return false;
+            }
+            
+            const obj = {
+                "valor":this.objVigenciaFutura.valor,
+                "fuente":this.objVigenciaFutura.fuente,
+                "proyecto":this.objVigenciaFutura.proyecto,
+                "sector":this.objVigenciaFutura.sector,
+                "vigencia":this.objVigenciaFutura.vigencia,
+            }
+
+            this.objVigenciaFutura.detalle.push(JSON.parse(JSON.stringify(obj)));
+
+            this.objVigenciaFutura.valor = 0,
+            this.objVigenciaFutura.fuente = "";
+            this.objVigenciaFutura.proyecto = "";
+            this.objVigenciaFutura.sector = "";
+            this.objVigenciaFutura.vigencia = "";
+        },
+
+        delVigencia:function(index){
+            this.objVigenciaFutura.detalle.splice(index,1);
+        },
+
+        showTab:function(tab){
+            let tabs = this.$refs.rTabs.children;
+            let tabsContent = this.$refs.rTabsContent.children;
+            for (let i = 0; i < tabs.length; i++) {
+                tabs[i].classList.remove("active");
+                tabsContent[i].classList.remove("active")
+            }
+            tabs[tab-1].classList.add("active");
+            tabsContent[tab-1].classList.add("active")
+        },
+
         getBotones:function(){
             this.arrBotones = [];
             for (let i = this.intInicioPagina; i < this.intTotalBotones; i++) {
@@ -276,12 +349,22 @@ var app = new Vue({
                 this.intTotalPaginas = objData.total_pages;
                 this.getBotones();
             }else{
+                this.intPagina = intPagina;
                 const formData = new FormData();
                 formData.append("action","getSearch");
+                formData.append("search_objeto", this.searchObjeto);
+                formData.append("search_consecutivo", this.searchConsecutivo);
+                formData.append("search_estado", this.searchEstado);
+                formData.append("limite_pagina", this.selectPorPagina);
+                formData.append("pagina_actual", this.intPagina);
                 this.isLoading = true;
                 const response = await fetch(URL,{method:"POST",body:formData});
                 const objData = await response.json();
-                this.dataSearch = this.dataSearchCopy = objData.data;
+                this.dataSearch = objData.arr_data.data;
+                this.intInicioPagina  = objData.arr_data.start_page;
+                this.intTotalBotones = objData.arr_data.limit_page;
+                this.intTotalPaginas = objData.arr_data.total_pages;
+                this.getBotones();
                 this.isLoading = false;
             }
         },
@@ -314,6 +397,28 @@ var app = new Vue({
             this.arrayDetalles = objData.detalle;
             this.valorTotalDet = objData.total;
             this.tipoGasto = objData.cabecera.tipo_gasto;
+
+            this.objVigenciaFutura = {
+                "total":objData.cabecera.total_vigencia_futura,
+                "numero":objData.cabecera.numero_vigencia_futura,
+                "objeto":objData.cabecera.objeto_vigencia_futura,
+                "detalle":objData.cabecera.vigencias_futuras
+            }
+        },
+
+        async verCdp(consecutivoSolicitudCdp) {
+            const formData = new FormData();
+            formData.append("action","getCdp");
+            formData.append("consecutivo_solicitud_cdp", consecutivoSolicitudCdp);
+            const response = await fetch(URL,{method:"POST",body:formData});
+            const objData = await response.json();
+
+            if (objData.consecutivo) {
+                let url = "ccp-cdpVisualizar.php?is="+objData.consecutivo+"&vig="+objData.vigencia;
+                window.open(url, '_blank').focus();
+            } else {
+                Swal.fire("Atención!","CDP no ha sido encontrado","warning");
+            }
         },
 
         /* metodos para procesar información */
@@ -879,6 +984,7 @@ var app = new Vue({
             formData.append("numeroActo",this.numeroActo);
             formData.append("fechaActo",this.fechaActo);
             formData.append("detalles", JSON.stringify(this.arrayDetalles));
+            formData.append("vigencias_futuras",JSON.stringify(this.objVigenciaFutura));
 
             Swal.fire({
                 title:"¿Estás segur@ de guardar?",
@@ -1097,6 +1203,7 @@ var app = new Vue({
             addField("fechaActo", this.fechaActo);
             addField("estado", this.estado);
             addField("data", JSON.stringify(this.arrayDetalles));
+            addField("vigencias_futuras", JSON.stringify(this.objVigenciaFutura));
             
             document.body.appendChild(form);
             form.submit();

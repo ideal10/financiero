@@ -167,6 +167,15 @@ if (!checkPermisoLegacy("w", "ccp-destinodecompra")) {
 			document.form2.submit();
 		}
 
+		function copiarDestinoCompra(valor) {
+			document.querySelectorAll("select[name^='destcompra']").forEach(function(select) {
+				if (select.name !== 'destcompra_global') {
+					select.value = valor;
+				}
+			});
+			document.form2.submit();
+		}
+
 		function accionventana(idf) {
 			switch (idf) {
 				case "1":
@@ -740,6 +749,20 @@ if (!checkPermisoLegacy("w", "ccp-destinodecompra")) {
 										<td style='text-align:center;'>Medio de Pago</td>
 										<td style='width:10%;text-align:center;'>Valor</td>
 										<td style='width:5%;text-align:center;'>Destino de compra</td>
+									</tr>
+									<tr>
+										<td colspan='12' style='text-align:right;'>
+											Aplicar destino de compra a todos:
+											<select id='destcompra_global' name='destcompra_global' onchange='copiarDestinoCompra(this.value)'>
+												<option value=''>Seleccionar Destino de Compra</option>";
+							$sqldest = "SELECT * FROM almdestinocompra WHERE estado='S' ORDER BY codigo";
+							$resdest = mysqli_query($linkbd, $sqldest);
+							while ($rowdest = mysqli_fetch_row($resdest)) {
+								echo "<option value='$rowdest[0]'>$rowdest[1]</option>";
+							}
+							echo "
+											</select>
+										</td>
 									</tr>";
 						$_POST['cuentagas'] = 0;
 						for ($x = 0; $x < count($_POST['nomCuenta']); $x++) {

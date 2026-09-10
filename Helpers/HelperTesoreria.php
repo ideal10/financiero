@@ -57,5 +57,16 @@
             }
             return $request;
         }
+
+        public static function getCuentaCaja(){
+            $con = new Mysql();
+            $sql = "SELECT TB2.nombre as nombre,TB1.cuentacaja as cuenta
+            FROM tesoparametros TB1
+            INNER JOIN cuentasnicsp TB2
+            ON TB1.cuentacaja = TB2.cuenta
+            WHERE TB2.estado='S'";
+            $request = $con->select($sql);
+            return $request;
+        }
     }
 ?>

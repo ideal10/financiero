@@ -48,6 +48,7 @@
                 $this->intValorTotal = $cab['total_neto'];
                 $this->intValorDevengado = $cab['total_valor'];
                 $this->strTercero = $intTipoEgreso == 2 ? $arrNomina['tercero'] : $cab['tercero'];
+
                 $arrDet = array_filter($arrLiquidacion,function($e)use($cab,$intTipoEgreso){
                     if($intTipoEgreso == 1){
                         return $cab['tercero'] == $e['documento']  && $e['type'] != "total";
@@ -76,13 +77,15 @@
                     1,
                 ];
 
-                $this->intIdEgreso = $this->insert($sql,$arrData);
+                $this->intIdEgreso = $this->insert($sql,$arrData);              
                 insertAuditoria("teso_auditoria","teso_funciones_id",16,"Crear",$this->intIdEgreso,"Egreso nomina","teso_funciones");
-                setComprobanteCab($this->intIdEgreso,$strFecha,$arrNomina['descripcion'],$this->intValorTotal,$tipoComprobante);
+                setComprobanteCab($this->intIdEgreso,$strFecha,$arrNomina['descripcion'],$this->intValorTotal,$tipoComprobante,1,false,$this);
                 //Guardo detalle del egreso
-
+                $medioPago = $this->strMedioPago;
                 foreach ($arrDet as $det) {
                     $idOrden = $intTipoEgreso == 3 ? $det['obligacion'] : $this->intIdOrden;
+                    $medioPago = $intTipoEgreso != 3 ? $medioPago : $det["modo_pago"];
+
                     $arrPtto = $det['presupuesto'];
 
                     if(empty($arrPtto)){
@@ -120,7 +123,7 @@
                             $arrPtto['fuente'],
                             $arrPtto['programatico'],
                             $arrPtto['proyecto'],
-                            $this->strMedioPago,
+                            $medioPago,
                             1,
                             "201",
                             $det['id'],
@@ -155,17 +158,22 @@
                             $arrConceptos[0] = array("debito"=>"S","credito"=>"N","cuenta"=>$det['cuenta']);
                             $arrConceptos[1] = array("debito"=>"N","credito"=>"S","cuenta"=>$this->strCuentaContable);
                             $sqlUpdateDesc = "UPDATE humretenempleados_det SET estado =? WHERE cab_id = $det[id_descuento] AND mes='$det[mes]'";
-                            $sqlUpdateDescNom = "UPDATE humnomina_det_desc SET estado =? WHERE id_descuento = $det[id_descuento]";
+                            $sqlUpdateDescNom = "UPDATE humnomina_det_desc SET estado =? WHERE id_descuento = $det[id_descuento] AND id_nom='$det[nomina]'";
+
                             $this->update($sqlUpdateDesc,['P']);
                             $this->update($sqlUpdateDescNom,['P']);
+
                             $requestDesc = $this->select_all("SELECT * FROM humretenempleados_det WHERE cab_id = $det[id_descuento] AND estado = 'S'");
                             if(empty($requestDesc)){ $this->update("UPDATE humretenempleados SET estado =? WHERE id = $det[id_descuento]",['P']); }
                         }
-                        setComprobanteDet($arrCont['concepto'],$arrPtto['centroCosto'],$tipoComprobante,$this->intIdEgreso,$det['valor_neto'],$strTercero,$strConcepto,$this->intVigencia,2,$arrCont['tipo'],1,$arrConceptos);
+
+                        setComprobanteDet($arrCont['concepto'],$arrPtto['centroCosto'],$tipoComprobante,$this->intIdEgreso,$det['valor_neto'],$strTercero,$strConcepto,$this->intVigencia,2,$arrCont['tipo'],1,$arrConceptos,$this);
                     }else{
                         foreach ($arrPtto as $ptto) {
 
                             $valor = $det['valor_neto']*($ptto['porcentaje']/100);
+                            $total = $det['total']*($ptto['porcentaje']/100);
+
                             $sqlCont = "SELECT concepto_cont as concepto, tipo FROM ccpetcuentas_concepto_contable WHERE cuenta_p = '{$ptto['cuentaPresu']}' AND estado = 'S'";
                             $arrCont = $this->select($sqlCont);
                             $arrData = [
@@ -179,11 +187,11 @@
                                 $valor,
                                 "S",
                                 isset($det['id_descuento']) ? $det['id_descuento'] : 0,
-                                isset($det['id_descuento']) ? $valor : $det['total'],
+                                isset($det['id_descuento']) ? $valor : $total,
                                 $ptto['fuente'],
                                 $ptto['programatico'],
                                 $ptto['proyecto'],
-                                $this->strMedioPago,
+                                $medioPago,
                                 1,
                                 "201",
                                 $det['id'],
@@ -199,6 +207,7 @@
                                 $strConcepto = $det['nombre_variable'];
                                 $strTercero = $det['documento'];
                                 $arrConceptos = getConceptoDet($arrCont['concepto'],2,$arrCont['tipo'],$ptto['centroCosto'],"","",false,"debito");
+                                
 
                                 $arrConceptos[0]['debito'] = "S";
                                 $arrConceptos[0]['cuenta'] = $arrConceptos[0]['asociado_a'];
@@ -210,16 +219,21 @@
                                 $arrConceptos[0] = array("debito"=>"S","credito"=>"N","cuenta"=>$det['cuenta']);
                                 $arrConceptos[1] = array("debito"=>"N","credito"=>"S","cuenta"=>$this->strCuentaContable);
                                 $sqlUpdateDesc = "UPDATE humretenempleados_det SET estado =? WHERE cab_id = $det[id_descuento] AND mes='$det[mes]'";
-                                $sqlUpdateDescNom = "UPDATE humnomina_det_desc SET estado =? WHERE id_descuento = $det[id_descuento]";
+                                $sqlUpdateDescNom = "UPDATE humnomina_det_desc SET estado =? WHERE id_descuento = $det[id_descuento] AND id_nom='$det[nomina]'";
                                 $this->update($sqlUpdateDesc,['P']);
                                 $this->update($sqlUpdateDescNom,['P']);
                                 $requestDesc = $this->select_all("SELECT * FROM humretenempleados_det WHERE cab_id = $det[id_descuento] AND estado = 'S'");
                                 if(empty($requestDesc)){ $this->update("UPDATE humretenempleados SET estado =? WHERE id = $det[id_descuento]",['P']); }
                             }
-                            setComprobanteDet($arrCont['concepto'],$ptto['centroCosto'],$tipoComprobante,$this->intIdEgreso,$valor,$strTercero,$strConcepto,$this->intVigencia,2,$arrCont['tipo'],1,$arrConceptos);
+
+                            setComprobanteDet($arrCont['concepto'],$ptto['centroCosto'],$tipoComprobante,$this->intIdEgreso,$valor,$strTercero,$strConcepto,$this->intVigencia,2,$arrCont['tipo'],1,$arrConceptos,$this);
                         }
                     }
                     
+                }
+
+                if($intTipoEgreso == 3){
+                    $this->update("UPDATE tesoegresosnomina SET medio_pago = ? WHERE id_egreso =?",[$medioPago,$this->intIdEgreso]);
                 }
             }
             
@@ -239,6 +253,7 @@
             $this->strConcepto = $arrNomina['descripcion'];
             $this->intValorTotal = $intValorTotal;
             $arrLiquidacion = $arrNomina['detalle']['liquidacion'];
+
             $arrDet = array_filter($arrLiquidacion,function($e){return $e['type'] == "det";});
             //Guardo egreso
             $sql="INSERT INTO tesoegresosnomina (id_orden, fecha, vigencia, valortotal, valorpago, concepto, banco, cheque, tercero, cuentabanco, pago, medio_pago, estado, version)
@@ -276,6 +291,7 @@
                         "meta"=>"",
                     );
                 }
+
                 $arrCont = $det['contabilidad'];
                 
                 $sql = "INSERT INTO tesoegresosnomina_det (id_egreso, id_orden, tipo, tercero, ntercero_det, cuentap, cc, valor, estado,
@@ -326,10 +342,26 @@
                     
                     $this->insert($sql,$arrData);
 
-                    setComprobanteDet($arrCont['concepto'],$arrPtto['centroCosto'],$tipoComprobante,$this->intIdEgreso,$det['valor_neto'],$strTercero,$strConcepto,$this->intVigencia,2,$arrCont['tipo'],1,$arrConceptos);
+                    HelperContabilidad::setComprobanteDet([
+                        "concepto"=>$arrCont['concepto'],
+                        "centro"=>$arrPtto['centroCosto'],
+                        "comprobante"=>$tipoComprobante,
+                        "consecutivo"=>$this->intIdEgreso,
+                        "valor"=>$det['valor_neto'],
+                        "tercero"=>$strTercero,
+                        "descripcion"=>$strConcepto,
+                        "vigencia"=>$this->intVigencia,
+                        "modulo"=>2,
+                        "tipo"=>$arrCont['tipo'],
+                        "conceptos"=>$arrConceptos,
+                        "orden"=>$det['id_aprobado'],
+                        "empleado"=>$det['documento'],
+                    ]);
+
                 }else{
+
                     foreach ($arrPtto as $ptto) {
-                        $valor = $det['valor_neto']*($ptto['porcentaje']/100);
+                        $valor = $ptto['porcentaje'] != "" ? $det['valor_neto']*($ptto['porcentaje']/100) : $ptto['valor'];
                         $arrData = [
                             $this->intIdEgreso,
                             $this->intIdOrden,
@@ -373,7 +405,22 @@
                             $arrConceptos[0] = $arrDebito;
                             $arrConceptos[1] = ["debito"=>"N","credito"=>"S","cuenta"=>$this->strCuentaContable];
                         }
-                        setComprobanteDet($arrCont['concepto'],$ptto['centroCosto'],$tipoComprobante,$this->intIdEgreso,$valor,$strTercero,$strConcepto,$this->intVigencia,2,$arrCont['tipo'],1,$arrConceptos);
+
+                        HelperContabilidad::setComprobanteDet([
+                            "concepto"=>$arrCont['concepto'],
+                            "centro"=>$ptto['centroCosto'],
+                            "comprobante"=>$tipoComprobante,
+                            "consecutivo"=>$this->intIdEgreso,
+                            "valor"=>$valor,
+                            "tercero"=>$strTercero,
+                            "descripcion"=>$strConcepto,
+                            "vigencia"=>$this->intVigencia,
+                            "modulo"=>2,
+                            "tipo"=>$arrCont['tipo'],
+                            "conceptos"=>$arrConceptos,
+                            "orden"=>$det['id_aprobado'],
+                            "empleado"=>$det['documento'],
+                        ]);
                     }
                 }
 
@@ -419,14 +466,16 @@
             }
 
 
-            $sql = "SELECT cab.*,DATE_FORMAT(cab.fecha,'%d/%m/%Y') as fecha FROM tesoegresosnomina cab
+            $sql = "SELECT cab.*,sum(det.valor) as valor, DATE_FORMAT(cab.fecha,'%d/%m/%Y') as fecha 
+            FROM tesoegresosnomina cab
             INNER JOIN tesoegresosnomina_det det ON cab.id_egreso = det.id_egreso
             LEFT JOIN terceros t ON t.cedulanit = cab.tercero
             WHERE cab.version = 1 AND cab.estado LIKE '$this->strEstado%' $this->strFechaBusqueda
             $this->strTercero $this->intConsecutivo $this->strBuscar $strTipoEgreso
             GROUP BY cab.id_egreso ORDER BY cab.id_egreso DESC $limit";
 
-            $sqlTotal = "SELECT cab.*,DATE_FORMAT(cab.fecha,'%d/%m/%Y') as fecha FROM tesoegresosnomina cab
+            $sqlTotal = "SELECT cab.*,DATE_FORMAT(cab.fecha,'%d/%m/%Y') as fecha 
+            FROM tesoegresosnomina cab
             INNER JOIN tesoegresosnomina_det det ON cab.id_egreso = det.id_egreso
             WHERE cab.version = 1 AND cab.estado LIKE '$this->strEstado%' $this->strFechaBusqueda
             $this->strTercero $this->intConsecutivo $this->strBuscar $strTipoEgreso
@@ -450,15 +499,15 @@
                 for ($i=0; $i < $total; $i++) {
                     $request[$i]['nombre'] = getNombreTercero($request[$i]['tercero']);
                     $request[$i]['banco'] = getNombreBanco($request[$i]['cuentabanco']);
-                    $request[$i]['total_format'] = formatNum($request[$i]['valortotal']);
-                    $request[$i]['pago_format'] = formatNum($request[$i]['valorpago']);
+                    $request[$i]['total_format'] = formatNum($request[$i]['valor']);
+                    $request[$i]['pago_format'] = formatNum($request[$i]['valor']);
                     $request[$i]['estado'] = getEstado($request[$i]['estado']);
                 }
                 for ($i=0; $i < $totalRecords; $i++) {
                     $requestFull[$i]['banco'] = getNombreBanco($requestFull[$i]['cuentabanco']);
                     $requestFull[$i]['nombre'] = getNombreTercero($requestFull[$i]['tercero']);
-                    $requestFull[$i]['total_format'] = formatNum($requestFull[$i]['valortotal']);
-                    $requestFull[$i]['pago_format'] = formatNum($requestFull[$i]['valorpago']);
+                    $requestFull[$i]['total_format'] = formatNum($requestFull[$i]['valor']);
+                    $requestFull[$i]['pago_format'] = formatNum($requestFull[$i]['valor']);
                     $requestFull[$i]['estado'] = getEstado($requestFull[$i]['estado']);
                 }
             }
@@ -500,11 +549,13 @@
             $sql = "SELECT * FROM tesoegresosnomina WHERE id_egreso = $this->intConsecutivo";
             $request = $this->select($sql);
             if(!empty($request)){
+                $total = 0;
                 $sqlDet="SELECT * FROM tesoegresosnomina_det WHERE id_egreso = $this->intConsecutivo";
                 $arrDetalle = $this->select_all($sqlDet);
                 $request['nombre_banco'] = getNombreBanco($request['cuentabanco']);
                 $request['nombre_tercero'] = getNombreTercero($request['tercero']);
                 foreach ($arrDetalle as &$data) {
+                    $total+=$data['valor'];
                     $data['nombre_tercero'] = getNombreTercero($data['tercero']);
                     $data['nombre_tercero_det'] = getNombreTercero($data['ntercero_det']);
                     if($intTipoEgreso == 1){
@@ -520,6 +571,8 @@
                         $data['nombre_tipo'] = "DESCUENTOS";
                     }
                 }
+                $request['valortotal'] = $total;
+                $request['valorpago'] = $total;
                 $request['detalle'] = $arrDetalle;
             }
             return $request;

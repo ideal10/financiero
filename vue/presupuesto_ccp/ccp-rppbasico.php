@@ -290,7 +290,7 @@
         $resD = mysqli_query($linkbd, $sqlrD);
         while($rowD = mysqli_fetch_row($resD)){
             /* generaSaldoRPxcuentaccpet($id_compro,$cuenta,$vigencia,$fuente,$producto='', $indicador_producto='', $bpim='', $codigo_vigenciag='', $seccion_presupuestal, $tipo_gasto); */
-            $saldo = generaSaldoRPxcuentaccpet($rowD[2], $rowD[3], $vigencia, $rowD[5], $rowD[4], $rowD[11], $rowD[16], $rowD[14], $rowD[17], $rowD[18]);
+            $saldo = generaSaldoRPxcuentaccpet($rowD[2], $rowD[3], $vigencia, $rowD[5], $rowD[4], $rowD[11], $rowD[16], $rowD[14], $rowD[17], $rowD[18], $rowD[22], $rowD[23]);
             array_push($valorReg, $saldo);
 
             array_push($rpDet, $rowD);

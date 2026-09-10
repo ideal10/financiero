@@ -34,6 +34,7 @@
             INNER JOIN terceros AS t
             ON orden.tercero = t.cedulanit
             LEFT JOIN teso_legalizacion AS l ON orden.id_orden = l.cod_obligacion AND l.estado != 'N'
+            INNER JOIN tesoordenpago_comision AS tc ON tc.orden_id = orden.id_orden AND tc.comision = 'S'
             WHERE orden.tipo_mov = '201'
             AND orden.estado != 'R'
             AND l.cod_obligacion IS NULL";   
@@ -93,6 +94,12 @@
             return $data;
         }
 
+        public function get_data_anexos(int $consecutivo) {
+            $sql = "SELECT descripcion AS nombre_documento, anexo FROM teso_legalizacion_anexos WHERE consec_legalizacion = $consecutivo";
+            $data = $this->select_all($sql);
+            return $data;
+        }
+
         private function get_name_concepto_contable($codigo) {
             $sql = "SELECT nombre FROM conceptoscontables WHERE modulo = $this->modulo AND tipo = '$this->tipo' AND codigo = '$codigo'";
             $data = $this->select($sql);
@@ -123,6 +130,16 @@
                     $this->insert_cont_det($item["documento"], $item["cuenta"], $item["concepto"], $item["valor"], $consecutivo, $codRp, $vigencia, $beneficiario, $obligacion);
                 }
             }
+        }
+
+        public function insertAnexos(int $consecutivo, string $nombreDocumento, string $ruta)
+        {   
+            $sqlLegalizacionAnexos = "INSERT INTO teso_legalizacion_anexos (consec_legalizacion, descripcion, anexo) VALUES (?,?,?)";
+            $this->insert($sqlLegalizacionAnexos, [
+                $consecutivo,
+                "$nombreDocumento",
+                "$ruta"
+            ]);
         }
 
         private function insert_cont_cab($consecutivo, $fecha, $detalle) {

@@ -1,7 +1,14 @@
 import { viewFormatNumber } from "../../utils/generales.js";
 import Button from "../../Components/button.js";
+import MultiselectOption from "../../../Components/multiselect/multiselect_option.js";
+import Multiselect from "../../../Components/multiselect/multiselect.js";
+
 const app = ({
-    components: {"boton": Button},
+    components: {
+        "app-button": Button,
+        "multiselect":Multiselect,
+        "multiselect-option":MultiselectOption,
+    },
     data() {
         return {
             /* General */
@@ -23,13 +30,17 @@ const app = ({
             txtNumeroCuenta: '',
             txtNombreCuenta: '',
             txtSearchCuenta: '',
+            timerBusquedaCuenta: null,
             arrCuentas: [],
             isModalCuentas: false,
+            posicionCuenta: null,
             txtDocumentoTercero: '',
             txtNombreTercero: '',
             arrTerceros: [],
             isModalTercero: false,
             txtSearchTercero: '',
+            timerBusquedaTercero: null,
+            posicionTercero: null,
             selectCentroCosto: '',
             arrCentroCostos: [],
             txtDetalle: '',
@@ -42,7 +53,7 @@ const app = ({
             /* Vista */
             /* Buscar */
             arrCategorias: [],
-            selectCategoria: '',
+            selectCategoria: [],
             bloqueoEditar: '',
             txtEstado: '1',
             arrConsecutivos: [],
@@ -72,7 +83,7 @@ const app = ({
         },
 
         async getConsecutivo() {
-            if (this.selectTipoComprobante == "") {
+            if (this.selectTipoComprobante.length == 0) {
                 return false;
             }
 
@@ -83,12 +94,14 @@ const app = ({
             this.intConsecutivo = objData.consecutivo;
         },
 
-        async despliegaModal(type) {
+        async despliegaModal(type, posicion = null) {
             if (type == "Cuentas") {
                 await this.getCuentasContables();
+                if (posicion != null) this.posicionCuenta = posicion;
                 this.isModalCuentas = true;
             } else if (type == "Terceros") {
                 await this.getTerceros();
+                if (posicion != null) this.posicionTercero = posicion;
                 this.isModalTercero = true;
             }
         },
@@ -126,48 +139,107 @@ const app = ({
             }
         },
 
-        async getCuentasContables(intPagina=1) {
+        debounceSearch(timerProp, callback, delay = 400) {
+            clearTimeout(this[timerProp]);
+            this[timerProp] = setTimeout(() => {
+                callback();
+            }, delay);
+        },
+
+        // Manejador para Cuentas
+        onSearchCuenta() {
+            this.debounceSearch('timerBusquedaCuenta', () => {
+                this.getCuentasContables(1);
+            });
+        },
+
+        // Manejador para Terceros
+        onSearchTercero() {
+            this.debounceSearch('timerBusquedaTercero', () => { 
+                this.getTerceros(1); 
+            });
+        },
+
+        async getCuentasContables(intPagina = 1) {
             this.paginaActual = intPagina;
             let formData = new FormData();
             this.isLoading = true;
             formData.append("search", this.txtSearchCuenta);
             formData.append("limite_pagina", this.selectPorPagina);
             formData.append("pagina_actual", this.paginaActual);
-            const response = await fetch(base_url+"/Contabilidad/Procesos/Comprobante/cuentasContables",{method:"POST",body:formData});
-            const objData = await response.json();
-            this.arrCuentas = objData.data;
-            this.intInicioPagina  = objData.start_page;
-            this.intTotalBotones = objData.limit_page;
-            this.intTotalPaginas = objData.total_pages;
-            this.getBotones();
-            this.isLoading = false;
+
+            try {
+                const response = await fetch(base_url + "/Contabilidad/Procesos/Comprobante/cuentasContables", {
+                    method: "POST",
+                    body: formData
+                });
+                const objData = await response.json();
+                this.arrCuentas = objData.data;
+                this.intInicioPagina = objData.start_page;
+                this.intTotalBotones = objData.limit_page;
+                this.intTotalPaginas = objData.total_pages;
+                this.getBotones();
+            } catch (error) {
+                console.error("Error al obtener cuentas contables:", error);
+            } finally {
+                this.isLoading = false;
+            }
         },
 
-        async getTerceros(intPagina=1) {
+        async getTerceros(intPagina = 1) {
             this.paginaActual = intPagina;
             let formData = new FormData();
             this.isLoading = true;
             formData.append("search", this.txtSearchTercero);
             formData.append("limite_pagina", this.selectPorPagina);
             formData.append("pagina_actual", this.paginaActual);
-            const response = await fetch(base_url+"/Contabilidad/Procesos/Comprobante/terceros",{method:"POST",body:formData});
-            const objData = await response.json();
-            this.arrTerceros = objData.data;
-            this.intInicioPagina  = objData.start_page;
-            this.intTotalBotones = objData.limit_page;
-            this.intTotalPaginas = objData.total_pages;
-            this.getBotones();
-            this.isLoading = false;
+
+            try {
+                const response = await fetch(base_url + "/Contabilidad/Procesos/Comprobante/terceros", {
+                    method: "POST",
+                    body: formData
+                });
+                const objData = await response.json();
+                this.arrTerceros = objData.data;
+                this.intInicioPagina = objData.start_page;
+                this.intTotalBotones = objData.limit_page;
+                this.intTotalPaginas = objData.total_pages;
+                this.getBotones();
+            } catch (error) {
+                console.error("Error al obtener terceros:", error);
+            } finally {
+                this.isLoading = false;
+            }
         },
 
         async selectItem(type, data) {
             if (type == 'Cuenta') {
-                this.txtNumeroCuenta = data.cuenta;
-                this.txtNombreCuenta = data.nombre;
+                let index = null;
+                if (data.tipo == 'Mayor' || data.tipo == 'MAYOR') {
+                    Swal.fire("Atención!","La cuenta seleccionada debe ser auxiliar","warning");
+                    return false;
+                }
+
+                if (this.posicionCuenta == null) {
+                    this.txtNumeroCuenta = data.cuenta;
+                    this.txtNombreCuenta = data.nombre;
+                } else {
+                    index = this.posicionCuenta;
+                    this.arrItems[index].numero_cuenta = data.cuenta;
+                    this.arrItems[index].cuenta = data.cuenta + ' - ' + data.nombre;
+                }
                 this.isModalCuentas = false;
             } else if (type == 'Tercero') {
-                this.txtNombreTercero = data.nombre;
-                this.txtDocumentoTercero = data.cedulanit;
+                let index = null;
+                if (this.posicionTercero == null) {
+                    this.txtNombreTercero = data.nombre;
+                    this.txtDocumentoTercero = data.cedulanit;
+                } else {
+                    index = this.posicionTercero;
+                    this.arrItems[index].documento = data.cedulanit;
+                    this.arrItems[index].tercero = data.cedulanit + ' - ' + data.nombre;
+                }
+                this.posicionCuenta = this.posicionTercero = null;
                 this.isModalTercero = false;
             }
         },
@@ -183,8 +255,8 @@ const app = ({
                 "cuenta": this.txtNumeroCuenta + ' - ' + this.txtNombreCuenta,
                 "documento": this.txtDocumentoTercero,
                 "tercero": this.txtDocumentoTercero + ' - ' + this.txtNombreTercero,
-                "nombre_centro_costo": this.selectCentroCosto.nombre,
-                "centro_costo": this.selectCentroCosto.id_cc,
+                // "nombre_centro_costo": this.selectCentroCosto.nombre,
+                "centro_costo": this.selectCentroCosto,
                 "detalle": this.txtDetalle,
                 "valor_debito": this.floatValorDebito,
                 "valor_debito_format": formatNumber(this.floatValorDebito),
@@ -264,7 +336,7 @@ const app = ({
         },
 
         async save() {
-            if (this.selectTipoComprobante == "" || this.intConsecutivo == "" || this.txtFecha == "" || this.txtConcepto == "") {
+            if (this.selectTipoComprobante.length == 0 || this.intConsecutivo == "" || this.txtFecha == "" || this.txtConcepto == "") {
                 Swal.fire("Atención!","Los campos con (*) en la cabecera del comprobante contable son obligatorios","warning");
                 return false;
             }
@@ -297,7 +369,7 @@ const app = ({
 
                 if (objData.status) {
                     let categoria = objData.categoria;
-                    let tipoComprobante = this.selectTipoComprobante;
+                    let tipoComprobante = this.selectTipoComprobante[0];
                     let consecutivo = objData.consecutivo;
                     setTimeout(function(){
                         window.location.href=base_url+'/contabilidad/procesos/comprobantes/buscar/'+categoria+'/'+tipoComprobante+'/'+consecutivo;
@@ -314,12 +386,17 @@ const app = ({
             const objData = await response.json();
             this.arrCategorias = objData.categorias;
             this.arrCentroCostos = objData.centro_costos;
+            
             let txtParametros = this.$refs.intConsecutivo.value;
+            
             if (txtParametros !== "" || txtParametros != null) {
                 let arrParametros = txtParametros.split(',');
-                this.selectCategoria = arrParametros[0];
-                this.getTipoComprobantes();
-                this.selectTipoComprobante = arrParametros[1];
+                let caterogoria = arrParametros[0];
+                let tipoComprobante = arrParametros[1];
+
+                this.selectCategoria = [caterogoria];
+                await this.getTipoComprobantes();
+                this.selectTipoComprobante = [tipoComprobante];
                 this.getDataComprobante(arrParametros[2]);
             }
         },
@@ -328,7 +405,8 @@ const app = ({
             if (this.selectCategoria == "") {
                 return false;
             }
-            this.intConsecutivo = this.txtFecha = this.txtConcepto = this.selectTipoComprobante = "";
+            this.intConsecutivo = this.txtFecha = this.txtConcepto = "";
+            this.selectTipoComprobante = [];
             this.floatValorTotalDebito = this.floatValorTotalCredito = '0';
             this.arrItems = this.arrConsecutivos = [];
             const formData = new FormData();
@@ -339,7 +417,7 @@ const app = ({
         },
 
         async getDataComprobante(consecutivo = '') {
-            if (this.selectCategoria == "" || this.selectTipoComprobante == "") {
+            if (this.selectCategoria == "" || this.selectTipoComprobante.length == 0) {
                 this.intConsecutivo = this.txtFecha = this.txtConcepto = this.selectTipoComprobante = "";
                 this.floatValorTotalDebito = this.floatValorTotalCredito = '0';
                 this.arrItems = this.arrConsecutivos = [];
@@ -385,6 +463,11 @@ const app = ({
         },
 
         async update() {
+            if (this.bloqueoEditar == 'S') {
+                Swal.fire("Atención!","Este comprobante no es editable!","warning");
+                return false;
+            }
+
             if (this.arrItems.length == 0) {
                 Swal.fire("Atención!","No puedes guardar un comprobante contable sin haber agregado ningún detalle","warning");
                 return false;

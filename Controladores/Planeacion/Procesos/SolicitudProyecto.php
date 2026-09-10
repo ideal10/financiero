@@ -94,6 +94,8 @@
             } 
         }
 
+        
+
         public function guardar(){
             if(checkPermiso("r","planeacion/procesos/solicitud-proyecto/buscar")){
                 if($_POST){
@@ -175,10 +177,10 @@
 
                         if($request > 0){
                             if($opcion == 1){
-                                //insertAuditoria("ccpet_auditoria","ccpet_funciones_id",8,"Crear",$request,"Dependencias","ccpet_funciones");
+                                HelperVarios::auditoria($request, 'crear');
                                 $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
                             }else{
-                                //insertAuditoria("ccpet_auditoria","ccpet_funciones_id",8,"Editar",$intConsecutivo,"Dependencias","ccpet_funciones");
+                                HelperVarios::auditoria($intConsecutivo, 'editar');
                                 $arrResponse = array("status"=>true,"msg"=>"Datos actualizados correctamente.");
                             }
                         }else if($request =="existe"){
@@ -226,10 +228,10 @@
                 $strIndicador = strClean($_POST['indicador']);
                 $strMeta = strClean($_POST['meta']);
                 $strTipoBusqueda = strClean($_POST['tipo_busqueda']);
+                $strSector = strClean($_POST['sector']);
+                $strPrograma = strClean($_POST['programa']);
 
-                if($strTipoBusqueda == "banco_proyectos"){
-                    $strSector = strClean($_POST['sector']);
-                    $strPrograma = strClean($_POST['programa']);
+                if($strTipoBusqueda == "banco_proyectos"){ 
                     $request = HelperPaginacion::bancoProyectos($intPaginas,$intPaginaNow,$strSector,$strPrograma,$strBuscar);
                 }else if($strTipoBusqueda == "indicadores"){
                     $request = HelperPaginacion::bancoProyectoIndicadores($intBpin,$intPaginas,$intPaginaNow,$strBuscar);
@@ -238,7 +240,16 @@
                 }else if($strTipoBusqueda == "fuentes"){
                     $request = HelperPaginacion::bancoProyectoFuentes($intBpin,$strIndicador,$strMeta,$intPaginas,$intPaginaNow,$strBuscar);
                 }else{
-                    $request = $this->model->selectBuscar($intPaginas,$intPaginaNow,$intCodigo,$strBuscar);
+                    $request = $this->model->selectBuscar([
+                        "fecha_inicial"=>strClean($_POST["fecha_inicial"]),
+                        "fecha_final"=>strClean($_POST["fecha_final"]),
+                        "paginas"=>$intPaginas,
+                        "pagina"=>$intPaginaNow,
+                        "codigo"=>$intCodigo,
+                        "buscar"=>$strBuscar,
+                        "sector"=>$strSector,
+                        "programa"=>$strPrograma
+                    ]);
                 }
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }
@@ -249,6 +260,8 @@
             if(checkPermiso("r","planeacion/procesos/solicitud-proyecto/buscar")){
                 $arrResponse = array(
                     "areas"=>getAreasPlaneacion(),
+                    "sectores"=>getSectoresBancoProyectos(),
+                    "programas"=>getProgramasBancoProyectos(),
                 );
 
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -263,6 +276,7 @@
                 if(!empty($request)){
                     $request = $this->model->deleteDatos($intId);
                     if($request == 1){
+                        HelperVarios::auditoria($intId, 'anular');
                         $arrResponse = array("status"=>true,"msg"=>"Se ha anulado correctamente.");
                     }else{
                         $arrResponse = array("status"=>false,"msg"=>"No se ha podido anular, intente de nuevo.");

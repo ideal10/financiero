@@ -152,6 +152,46 @@
             LEFT JOIN humperiodos p ON cab.periodo = p.id_periodo
             WHERE cab.id = $this->intConsecutivo";
             $request = $this->select($sql);
+
+            if($request['estado'] == "RENOVADO"){
+                $sql = "SELECT
+                cab.id,
+                cab.tercero,
+                cab.tipo,
+                cab.periodo,
+                DATE_FORMAT(cab.fecha_inicial,'%Y-%m-%d') as fecha_inicial,
+                DATE_FORMAT(cab.fecha_final,'%Y-%m-%d') as fecha_final,
+                cab.banco,
+                cab.cuenta,
+                cab.cargo_id,
+                cab.jornada,
+                cab.contrato,
+                c.nombrecargo as nombre_cargo,
+                pt.cedulanit,
+                s.valor as salario,
+                s.id_nivel as escala,
+                s.nombre as nivel_salarial,
+                CASE WHEN t.razonsocial IS NULL OR t.razonsocial = ''
+                THEN CONCAT(t.nombre1,' ',t.nombre2,' ',t.apellido1,' ',t.apellido2)
+                ELSE t.razonsocial END AS nombre_tercero,
+                p.nombre as nombre_periodo,
+                t.direccion,
+                t.tipodoc
+                FROM hum_contratos_renovacion cab
+                LEFT JOIN terceros t ON cab.tercero = t.cedulanit
+                LEFT JOIN planaccargos c ON cab.cargo_id = c.codcargo
+                LEFT JOIN planestructura_terceros pt ON c.codcargo = pt.codcargo
+                LEFT JOIN humnivelsalarial s ON s.id_nivel=c.clasificacion
+                LEFT JOIN humperiodos p ON cab.periodo = p.id_periodo
+                LEFT JOIN hum_contratos_novedades nov ON nov.id = cab.novedad_id
+                WHERE nov.contrato_id = $this->intConsecutivo";
+                $data = $this->select($sql);
+                $data['estado'] = $request['estado'];
+                $data['descuento'] = $request['descuento'];
+                $data['automatico'] = $request['automatico'];
+                $request = $data;
+            }
+
             if(!empty($request)){
                 $idCargo = $request['cargo_id'];
                 $sqlRuta = "SELECT ruta FROM hum_contratos_anexos WHERE documento_id = $this->intConsecutivo AND tipo = 'CONTRATO'";
