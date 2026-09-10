@@ -109,8 +109,10 @@
         $row++;
     }
 
-    $objPHPExcel->getActiveSheet()->getColumnDimension('A')->setAutoSize(true);
-    $objPHPExcel->getActiveSheet()->getColumnDimension('B')->setAutoSize(true);
+    foreach(['A', 'B', 'C', 'D', 'E', 'F', 'G'] as $col) {
+        $objPHPExcel->getActiveSheet()->getColumnDimension($col)->setAutoSize(true);
+    }
+    
     foreach(['C', 'D', 'E', 'F', 'G'] as $col) {
         $range = $col . '4:' . $col . ($row - 1);
         $objPHPExcel->getActiveSheet()->getStyle($range)->getNumberFormat()->setFormatCode('"$"#,##0.00');
