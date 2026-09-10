@@ -3,7 +3,7 @@
 <div>
     <div class="d-flex">
         <div class="form-control w-50">
-            <multiselect tag="categoria"  title="Categoría comprobante" all="false" search="true" format="-" :values="['id']"  :showup="['nombre']" @update:modelValue="getTipoComprobantes()" 
+            <multiselect tag="categoria"  title="Categoría comprobante" all="false" search="true" format="-" :values="['id']"  :showup="['nombre']" @change="getTipoComprobantes()" 
                 :options="arrCategorias"  v-model="selectCategoria">
                 <template v-slot="{options}">
                     <multiselect-option v-for="(data,index) in options"  :key="index"  :checked="data.is_checked" :tag="'categoria'+index" :data="data">
@@ -14,7 +14,7 @@
         </div>
 
         <div class="form-control w-50">
-            <multiselect tag="tipos"  title="Tipo comprobante" all="false" search="true" format="-" :values="['codigo']"  :showup="['nombre']" @update:modelValue="getDataComprobante()" 
+            <multiselect tag="tipos"  title="Tipo comprobante" all="false" search="true" format="-" :values="['codigo']"  :showup="['nombre']" @change="getDataComprobante()" 
                 :options="arrTipoComprobantes"  v-model="selectTipoComprobante">
                 <template v-slot="{options}">
                     <multiselect-option v-for="(data,index) in options"  :key="index"  :checked="data.is_checked" :tag="'tipos'+index" :data="data">
