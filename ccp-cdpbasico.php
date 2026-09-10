@@ -1,12 +1,17 @@
 <?php
-header("Cache-control: no-cache, no-store, must-revalidate");
-header("Content-Type: text/html;charset=utf8");
+    header("Cache-control: no-cache, no-store, must-revalidate");
+    header("Content-Type: text/html;charset=utf8");
 
-require 'comun.inc';
-require 'funciones.inc';
+    require 'comun.inc';
+    require 'funciones.inc';
 
-session_start();
-date_default_timezone_set("America/Bogota");
+    session_start();
+    date_default_timezone_set("America/Bogota");
+
+    if (!checkPermisoLegacy("r", "ccp-gestioncdp.php")) {
+        header("location: index2");
+        die();
+    }
 
 ?>
 

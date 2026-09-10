@@ -1,17 +1,22 @@
 <?php
 
-header("Cache-control: no-cache, no-store, must-revalidate");
-header("Content-Type: text/html;charset=utf8");
-require 'comun.inc';
-require 'funciones.inc';
-session_start();
-if (empty($_SESSION)) {
-    header("location: index.php");
-}
-$linkbd = conectar_v7();
-$linkbd->set_charset("utf8");
-cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
-date_default_timezone_set("America/Bogota");
+    header("Cache-control: no-cache, no-store, must-revalidate");
+    header("Content-Type: text/html;charset=utf8");
+    require 'comun.inc';
+    require 'funciones.inc';
+    session_start();
+    if (empty($_SESSION)) {
+        header("location: index.php");
+    }
+    $linkbd = conectar_v7();
+    $linkbd->set_charset("utf8");
+    cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
+    date_default_timezone_set("America/Bogota");
+
+    if (!checkPermisoLegacy("r", "ccp-gestioncdp.php")) {
+        header("location: index2");
+        die();
+    }
 ?>
 <!DOCTYPE>
 <html lang=es>
