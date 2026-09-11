@@ -53,7 +53,7 @@
         }
         
 
-        $sql = "SELECT * FROM pptoseccion_presupuestal WHERE estado = 'S' GROUP BY id_seccion_presupuestal, vigencia";
+        $sql = "SELECT * FROM pptoseccion_presupuestal WHERE estado = 'S' GROUP BY id_seccion_presupuestal";
         $res = mysqli_query($linkmulti, $sql);
         $secciones = array();
         
