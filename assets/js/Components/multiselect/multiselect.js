@@ -94,15 +94,16 @@ export default{
         setDefault:function(){
             if(this.options.length > 0){
                 const defaultKey = this.values.length > 0 ? this.values[0] : Object.keys(this.options[0])[0];
+                const selectedValues = Array.isArray(this.modelValue) ? this.modelValue : [];
                 this.options.forEach(e => {
                     e.is_checked = false;
                 });
                 this.filteredOptions.forEach(e => {
-                    if(this.modelValue.filter(function(n){return e[defaultKey] == n;}).length){
+                    if(selectedValues.includes(e[defaultKey])){
                         e.is_checked = true;
                     }
                 });
-                this.getChecked();
+                this.getChecked(false);
             }
         },
         //Si no hay datos seleccionados, me muestra el valor asignado en el placeholder
@@ -112,7 +113,7 @@ export default{
             }
         },
         //Muestra los datos seleccionados
-        getChecked:function(){
+        getChecked:function(emitEvents = true){
             const format = this.format;
             const arrValues = this.values.length > 0 ? this.values : [Object.keys(this.options[0])[0]];
             const arrShowUp = this.showup.length > 0 ? this.showup : [Object.keys(this.options[0])[0]];
@@ -130,7 +131,10 @@ export default{
             this.showData = arrShow.join(",");
             this.valueData = arrResult;
             this.validSelected();
-            this.$emit("update:modelValue",this.valueData);
+            if (emitEvents) {
+                this.$emit("update:modelValue",this.valueData);
+                this.$emit("change",this.valueData);
+            }
         },
         //Selecciona todas o ninguna de las opciones
         checkAll:function(){

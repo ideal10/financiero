@@ -19,7 +19,7 @@ const app = ({
             intTotalBotones:1,
             selectPorPagina:25,
             /* Crear */     
-            selectTipoComprobante: '',
+            selectTipoComprobante: [],
             arrTipoComprobantes: [],
             intConsecutivo: '',
             txtFecha: '',
@@ -387,24 +387,35 @@ const app = ({
             this.arrCategorias = objData.categorias;
             this.arrCentroCostos = objData.centro_costos;
             
-            let txtParametros = this.$refs.intConsecutivo.value;
+            const txtParametros = this.$refs.intConsecutivo?.value;
             
-            if (txtParametros !== "" || txtParametros != null) {
-                let arrParametros = txtParametros.split(',');
-                let caterogoria = arrParametros[0];
-                let tipoComprobante = arrParametros[1];
+            if (txtParametros && txtParametros.trim() !== "") {
+                const arrParametros = txtParametros.split(',');
+                
+                // Verificar que al menos existan los parámetros esperados
+                if (arrParametros.length >= 3) {
+                    const categoria = arrParametros[0];
+                    const tipoComprobante = arrParametros[1];
+                    const idComprobante = arrParametros[2];
 
-                this.selectCategoria = [caterogoria];
-                await this.getTipoComprobantes();
-                this.selectTipoComprobante = [tipoComprobante];
-                this.getDataComprobante(arrParametros[2]);
+                    this.selectCategoria = [categoria];
+                    
+                    // Cargar los tipos de comprobantes basados en la categoría
+                    await this.getTipoComprobantes();
+                    
+                    this.selectTipoComprobante = [tipoComprobante];
+                    
+                    // Si getDataComprobante es asíncrono, usa await
+                    await this.getDataComprobante(idComprobante);
+                }
             }
         },
 
-        async getTipoComprobantes() {
-            if (this.selectCategoria == "") {
+        async getTipoComprobantes(categoria = this.selectCategoria) {
+            if (!Array.isArray(categoria) || categoria.length == 0) {
                 return false;
             }
+            this.selectCategoria = categoria;
             this.intConsecutivo = this.txtFecha = this.txtConcepto = "";
             this.selectTipoComprobante = [];
             this.floatValorTotalDebito = this.floatValorTotalCredito = '0';
@@ -416,17 +427,20 @@ const app = ({
             this.arrTipoComprobantes = objData.tipo_comprobantes;
         },
 
-        async getDataComprobante(consecutivo = '') {
-            if (this.selectCategoria == "" || this.selectTipoComprobante.length == 0) {
-                this.intConsecutivo = this.txtFecha = this.txtConcepto = this.selectTipoComprobante = "";
+        async getDataComprobante(consecutivo = '', tipoComprobante = this.selectTipoComprobante) {
+            if (!Array.isArray(this.selectCategoria) || this.selectCategoria.length == 0 || !Array.isArray(tipoComprobante) || tipoComprobante.length == 0) {
+                this.intConsecutivo = this.txtFecha = this.txtConcepto = "";
+                this.selectTipoComprobante = [];
                 this.floatValorTotalDebito = this.floatValorTotalCredito = '0';
                 this.arrItems = this.arrConsecutivos = [];
                 return false;
             }
 
+            this.selectTipoComprobante = tipoComprobante;
+
             this.isLoading = true;
             const formData = new FormData();
-            formData.append("tipo_comprobante", this.selectTipoComprobante);
+            formData.append("tipo_comprobante", tipoComprobante);
             formData.append("consecutivo", consecutivo);
             const response = await fetch(base_url+"/Contabilidad/Procesos/Comprobante/dataComprobante",{method:"POST",body:formData});
             const objData = await response.json();
