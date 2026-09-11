@@ -171,3 +171,49 @@ function ordenarArbol(accountsMayor, rubrosJoin){
 
     return completeAccounts.sort((a, b) => a.codigo.localeCompare(b.codigo));
 }
+
+
+let previousStatus = true;
+const checkOnlineStatus = async () => {
+    try {
+        const online = await fetch(base_url+"/assets/img/imagen_defecto.png", { cache: "no-store" });
+        console.log(online.status);
+        return online.status >= 200 && online.status < 300; // either true or false
+    } catch (err) {
+        return false; // definitely offline
+    }
+};
+
+
+setInterval(async () => {
+    const result = await checkOnlineStatus();
+    const alerta = document.querySelector("#alertaContenido");
+    const modalAlertas = document.querySelector("#modalAlertas");
+
+    if (result !== previousStatus) {
+        if (result) {
+            Swal.fire({
+                title: "Conexión restablecida!",
+                icon: "success",
+                allowOutsideClick: false,
+                allowEscapeKey: false,      
+                allowEnterKey: false,       
+                showConfirmButton: false 
+            });
+            setTimeout(function() {  Swal.close(); }, 3000);
+        } else {
+            /* modalAlertas.classList.remove("d-none");
+            alerta.innerHTML = "Sin conexión a internet"; */
+            Swal.fire({
+                title: "Sin conexión a internet!",
+                icon: "warning",
+                allowOutsideClick: false,
+                allowEscapeKey: false,      
+                allowEnterKey: false,       
+                showConfirmButton: false 
+            });
+            /* Swal.fire("Atención", "Sin conexión a internet", "warning"); */
+        }
+        previousStatus = result;
+    }
+}, 3000);

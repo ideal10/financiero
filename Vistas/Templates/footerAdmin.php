@@ -13,7 +13,7 @@
         <?php } ?>
         
 		
-        <script src="<?=media()."/js/funciones_generales.js?v=".filemtime("js/funciones_generales.js")?>"></script>
+        <script src="<?=media()."/js/funciones_generales.js?v=".rand()?>"></script>
 
         <?php if(count(explode("/",$data['js'])) > 0) {?>
         <script type="module" src="<?=media()."/js/".$data['js']."?v=".date('d_m_Y_h_i_s')?>"></script>
