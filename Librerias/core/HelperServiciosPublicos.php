@@ -8,7 +8,7 @@ require_once BASE_URL.'/Librerias/core/Helpers.php';
     * @return array Array con los datos de la factura inicial y las facturas vencidas y pendientes de pago encontradas
 */
 function getFacturasPendientePago($clienteId, $facturaInicial) {
-    $con = new Mysql();
+    $con = getConexion();
     $sql = "SELECT id_corte, numero_facturacion, estado_pago 
     FROM srvcortes_detalle 
     WHERE id_cliente = $clienteId
@@ -41,7 +41,7 @@ function getFacturasPendientePago($clienteId, $facturaInicial) {
  * @return array Devuelve un objeto con los campos seleccionados de la tabla 
  */
 function getServicios() {
-    $con = new Mysql();
+    $con = getConexion();
     $sqlServicios = "SELECT id, nombre, unidad_medida, cc, seccion_presupuestal AS dependencia FROM srvservicios WHERE estado = 'S'";
     $resultServicios = $con->select_all($sqlServicios);
     return $resultServicios;
@@ -59,7 +59,7 @@ function getServicios() {
  * @return array Retorna un arreglo de ubicaciones activas con sus respectivos id y nombre.
 */
 function selectAllUbicaciones() {
-    $con = new Mysql();
+    $con = getConexion();
     $sqlUbicacion = "
         SELECT
             id_ubicacion AS id,
@@ -85,7 +85,7 @@ function selectAllUbicaciones() {
  * @return array Retorna un arreglo de estratos activos con sus respectivos id y nombre.
 */
 function selectAllEstratos() {
-    $con = new Mysql();
+    $con = getConexion();
     $sqlEstratos = "
         SELECT
             id,
@@ -111,7 +111,7 @@ function selectAllEstratos() {
  * @return array Retorna un arreglo de estratos activos con sus respectivos id y nombre.
 */
 function selectAllClasesUso() {
-    $con = new Mysql();
+    $con = getConexion();
     $sqlClases = "
         SELECT
             id_clase AS id,
@@ -137,7 +137,7 @@ function selectAllClasesUso() {
  * @return array Retorna un arreglo de barrios activos con sus respectivos id y nombre.
 */
 function selectAllBarrios() {
-    $con = new Mysql();
+    $con = getConexion();
     $sqlBarrios = "
         SELECT
             id,
@@ -163,7 +163,7 @@ function selectAllBarrios() {
  * @return array Retorna un arreglo de rutas activos con sus respectivos id y nombre.
 */
 function selectAllRutas() {
-    $con = new Mysql();
+    $con = getConexion();
     $sqlRutas = "
         SELECT
             id,
@@ -195,7 +195,7 @@ function selectAllRutas() {
  * }
  */
 function getAllTercerosPaginacion($campoBusqueda, $limitePagina, $paginaActual) {
-    $con = new Mysql();
+    $con = getConexion();
     $limit = $inicio = "";
 
     $inicio = ($paginaActual - 1) * $limitePagina;
@@ -222,7 +222,7 @@ function getAllTercerosPaginacion($campoBusqueda, $limitePagina, $paginaActual) 
 }
 
 function getAllClientesPaginacion($campoBusqueda, $limitePagina, $paginaActual) {
-    $con = new Mysql();
+    $con = getConexion();
     $limit = $filtroBusqueda = "";
 
 
@@ -283,7 +283,7 @@ function getAllClientesPaginacion($campoBusqueda, $limitePagina, $paginaActual) 
  * @return array Retorna un arreglo de cuentas activass con sus respectivos la cuenta contable, documento de banco, cuenta bancaria, tipo cuenta y nombre del banco
 */
 function getCuentasBanco() {
-    $con = new Mysql();
+    $con = getConexion();
     $sqlBancos = "
         SELECT 
             B.cuenta AS cuenta_contable,
@@ -313,7 +313,7 @@ function getCuentasBanco() {
  * Los resultados son devueltos en orden descendente por número de corte.
  */
 function getPeriodosLiquidados() {
-    $con = new Mysql();
+    $con = getConexion();
     $sql = "SET lc_time_names = 'es_ES'";
     $con->select($sql);
 
@@ -347,7 +347,7 @@ function getPeriodosLiquidados() {
  * @return array Retorna un arreglo asociativo con el promedio de consumo por cliente.  
  */
 function getCalculaPromedioUltimas7Lecturas(int $periodoId) {
-    $con = new Mysql();
+    $con = getConexion();
     $periodoInicial = $periodoId - 6;
     $periodoFinal = $periodoId;
     $sqlLectura = "
