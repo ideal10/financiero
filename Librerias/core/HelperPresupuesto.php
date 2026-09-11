@@ -6,7 +6,7 @@ require_once BASE_URL.'/Librerias/core/Helpers.php';
     * @return array retorna array con id, codigo dependencia y nombre
 */
 function getAllDependencias() {
-    $con = getConexion();
+    $con = new Mysql();
     $sql = "
         SELECT
             id,
@@ -24,7 +24,7 @@ function getAllDependencias() {
 }
 
 function getAllSeccionesPresupuestales() {
-    $con = getConexion();
+    $con = new Mysql();
 
     $sql = "
         SELECT
@@ -43,7 +43,7 @@ function getAllSeccionesPresupuestales() {
 }
 
 function getVigenciasDeGasto() {
-    $con = getConexion();
+    $con = new Mysql();
     $sql = "
         SELECT
             codigo,
@@ -59,7 +59,7 @@ function getVigenciasDeGasto() {
 }
 
 function getVigencias($bloqueado) {
-    $con = getConexion();
+    $con = new Mysql();
     $sql = "
         SELECT
             anio AS vigencia
@@ -75,7 +75,7 @@ function getVigencias($bloqueado) {
 }
 
 function ultimaVersionCatalogoIngresos() {
-    $con = getConexion();
+    $con = new Mysql();
     $sql = "
         SELECT 
             MAX(version) AS ultima_version
@@ -86,7 +86,7 @@ function ultimaVersionCatalogoIngresos() {
 }
 
 function ultimaVersionCatalogoGastos() {
-    $con = getConexion();
+    $con = new Mysql();
     $sql = "
         SELECT 
             MAX(version) AS ultima_version
@@ -97,7 +97,7 @@ function ultimaVersionCatalogoGastos() {
 }
 
 function getCuentasAuxiliaresSeleccionadas(string $catalogo, string $codigoDependencia){
-    $con = getConexion();
+    $con = new Mysql();
     if ($catalogo == 'Ingresos') {
         $sql = "
             SELECT
@@ -134,7 +134,7 @@ function getCuentasAuxiliaresSeleccionadas(string $catalogo, string $codigoDepen
 }
 
 function getCuentasMayores(string $catalogo) {
-    $con = getConexion();
+    $con = new Mysql();
     
     if ($catalogo == 'Ingresos') {
         $versionCatalogoIngresos = ultimaVersionCatalogoIngresos();
@@ -172,7 +172,7 @@ function getCuentasMayores(string $catalogo) {
 }
 
 function getAllFuentesPresupuestales() {
-    $con = getConexion();
+    $con = new Mysql();
 
     $sql = "
         SELECT
@@ -188,7 +188,7 @@ function getAllFuentesPresupuestales() {
 }
 
 function getParametrosCuipoByTipo($tipo) {
-    $con = getConexion();
+    $con = new Mysql();
 
     $sql = "
         SELECT
@@ -207,14 +207,14 @@ function getParametrosCuipoByTipo($tipo) {
 }
 
 function getDetalleSectorial(string $sector = "") {
-    $con = getConexion();
+    $con = new Mysql();
     $sql = "SELECT codigo, concepto as nombre FROM ppto_codigos_sectoriales WHERE sector = '$sector' || codigo = '0'";
     $row = $con->select_all($sql);
     return $row;
 }
 
 function getSectorialGastos(bool $salud) {
-    $con = getConexion();
+    $con = new Mysql();
     $filtro = "";
     if ($salud == "0") {
         $filtro = "WHERE codigo = '0' ";
@@ -234,7 +234,7 @@ function getSectorialGastos(bool $salud) {
 }
 
 function getAllPoliticasPublicas() {
-    $con = getConexion();
+    $con = new Mysql();
 
     $sql = "
         SELECT
@@ -250,7 +250,7 @@ function getAllPoliticasPublicas() {
 }
 
 function getPaginacionTercerosCuin(string $campoBusqueda, int $limitePagina, int $paginaActual) {
-    $con = getConexion();
+    $con = new Mysql();
     $limit = $inicio = $filtroBusqueda = "";
 
     if (!empty($campoBusqueda)) $filtroBusqueda = " WHERE CONCAT_WS(' ', nit, nombre) LIKE '%$campoBusqueda%'";
@@ -304,7 +304,7 @@ function getPttoEstadoRubro($parametros) {
     meta => codigo de meta
     */
 
-    $con = getConexion();
+    $con = new Mysql();
     $inicial = 0;
     $adicion = 0;
     $reduccion = 0;
@@ -553,7 +553,7 @@ function getPttoEstadoRubro($parametros) {
 
 function getPttoCuentasIngresos(){
     $version = getVersionIngresosCcpet();
-    $con = getConexion();
+    $con = new Mysql();
     $sql = "SELECT 
     codigo,
     nombre,
@@ -588,7 +588,7 @@ function getPttoCuentasIngresos(){
 
 function getPttoCuentasGastosCcpet(){
     $version = getVersionGastosCcpet();
-    $con = getConexion();
+    $con = new Mysql();
     $sql = "SELECT 
     codigo,
     nombre,
@@ -623,7 +623,7 @@ function getPttoCuentasGastosCcpet(){
 
 function getPttoParametroRubro($tipo){
     try {
-        $con = getConexion();
+        $con = new Mysql();
         $sql = "SELECT * FROM ccpet_parametros_rubro WHERE tipo = '$tipo'";
         $request = $con->select($sql);
         if(empty($request)){ $request = []; }

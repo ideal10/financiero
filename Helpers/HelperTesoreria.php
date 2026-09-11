@@ -1,7 +1,7 @@
 <?php
     class HelperTesoreria{
         public function getParametrosIngresos(){
-            $con = getConexion();
+            $con = new Mysql();
             $sql = "SELECT * FROM tesoingresos WHERE estado='S'";
             $request = $con->select_all($sql);
             if(!empty($request)){
@@ -59,7 +59,7 @@
         }
 
         public static function getCuentaCaja(){
-            $con = getConexion();
+            $con = new Mysql();
             $sql = "SELECT TB2.nombre as nombre,TB1.cuentacaja as cuenta
             FROM tesoparametros TB1
             INNER JOIN cuentasnicsp TB2
