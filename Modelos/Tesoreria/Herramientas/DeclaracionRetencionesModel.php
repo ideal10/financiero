@@ -573,6 +573,10 @@
             $arrData = [];
             $arrFechaInicial = explode("-",$strFechaInicial);
             $arrFechaFinal = explode("-",$strFechaFinal);
+            
+            $strFechaInicialFiltro = $strFechaInicial;
+            $strFechaFinalFiltro = $strFechaFinal;
+
             $strFechaInicial = intval($arrFechaInicial[1]);
             $strFechaFinal = intval($arrFechaFinal[1]);
 
@@ -582,22 +586,46 @@
             $rowrete_id = $this->select($sqlrete_id);
             $intRetencion =  $rowrete_id['codigo'];
 
-            $sql = "SELECT SUM(ret.valor) as total, ret.tercero as docfuncionario, ret.descripcion as descripcion FROM humnomina_det_desc AS ret INNER JOIN humnomina AS nom on ret.id_nom = nom.id_nom WHERE ret.tipo_descuento = 'RE' AND ret.tipo_retencion = '$intRetencion' AND nom.vigencia = '$arrFechaFinal[0]' AND nom.mes BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND ret.estado = 'S'";
+            $sql = "SELECT SUM(ret.valor) as total, 
+            ret.tercero as docfuncionario, 
+            ret.descripcion as descripcion 
+            FROM humnomina_det_desc AS ret 
+            INNER JOIN humnomina AS nom on ret.id_nom = nom.id_nom 
+            WHERE ret.tipo_descuento = 'RE' 
+            AND ret.tipo_retencion = '$intRetencion' 
+            AND nom.vigencia = '$arrFechaFinal[0]' 
+            AND nom.mes  BETWEEN '$strFechaInicial' AND '$strFechaFinal' 
+            AND ret.estado = 'S'";
+            
             $request = $this->select($sql);
             if(!empty($request['total'])){
-                $element['nombre'] = $data["sigla"]."-".$data["codigo"]."-".$data['nombre'];
-                $element['nombre_retencion'] = $data['nombre'];
-                $element['codigo'] = $data['codigo'];
-                $element['sigla'] = $data['sigla'];
+                $sql = "SELECT det.id_pago,
+                tc.ncuentaban as cuenta_banco,
+                tc.tercero as tercero_banco
+                FROM tesopagoterceros_det as det
+                INNER JOIN  tesopagoterceros cab ON det.id_pago = cab.id_pago
+                LEFT JOIN tesobancosctas as tc ON tc.cuenta = cab.banco
+                WHERE cab.estado = 'S' AND det.movimiento = '$rowrete_id[id]'
+                AND cab.fecha  BETWEEN '$strFechaInicialFiltro' AND '$strFechaFinalFiltro' ";
+
+                $retEgreso = $this->select($sql);
+
+                
+                $arrData['nombre'] = $data["sigla"]."-".$data["codigo"]."-".$data['nombre'];
+                $arrData['nombre_retencion'] = $data['nombre'];
+                $arrData['codigo'] = $data['codigo'];
+                $arrData['sigla'] = $data['sigla'];
                 $arrData['nombre'] = $data['nombre'];
                 $arrData['valor'] = $request['total'];
                 $arrData['cuentas'] = 0;
                 $arrData['bancos'] = "";
-                $arrData['cuenta_bancos'] = $request['descripcion'];
                 $arrData['tercero'] = $request['docfuncionario'];
                 $arrData['nombre_tercero'] = getNombreTercero($request['docfuncionario']);
+                $arrData['tercero_banco'] = $retEgreso['tercero_banco'] !="" ? getNombreTercero($retEgreso['tercero_banco']) : "";
+                $arrData['cuenta_banco'] = $retEgreso['cuenta_banco'];
                 $arrData['descuentos'] = 35;
                 $arrData['nombre_descuentos'] = $data['nombre'];
+
             }
             return [$arrData];
         }
