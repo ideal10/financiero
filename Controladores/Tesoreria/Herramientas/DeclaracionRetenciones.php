@@ -340,9 +340,12 @@
             $html ="";
 
             foreach($data as $d){
+                $estilo = $d['nombre'] !="" ? "bg-blue-light"  : "bg-danger text-white";
+                $cuenta = $d["cuenta"] != "" ? $d["cuenta"] : "Sin egreso";
+
                 $html.= '
-                <tr class = "bg-blue-light fw-bold">
-                    <td>'.$d["cuenta"].'</td>
+                <tr class = "'.$estilo.' fw-bold">
+                    <td>'.$cuenta.'</td>
                     <td>'.$d["nombre"].'</td>
                     <td class="text-right">'.formatNum($d["total"]).'</td>
                 </tr>';
