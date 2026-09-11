@@ -380,10 +380,14 @@
                     $acumulador = 0;
                     $baseTotalRete = 0;
                 }
+
+                $estilo = $row['cuenta_banco'] !="" ? ""  : "bg-danger text-white";
+                $cuenta = $row["cuenta_banco"] != "" ? $row["cuenta_banco"] : "Sin egreso";
+
                 $html.='
-                    <tr>
+                    <tr class="'.$estilo.'">
                         <td>'.$row['nombre'].'</td>
-                        <td>'.$row['cuenta_banco'].'</td>
+                        <td>'.$cuenta.'</td>
                         <td>'.$row['tercero_banco'].'</td>
                         <td class="text-right">'.formatNum($row['cuentas']).'</td>
                         <td class="text-right">'.formatNum($row['valor']).'</td>
