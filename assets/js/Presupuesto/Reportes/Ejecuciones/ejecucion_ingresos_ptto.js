@@ -77,7 +77,7 @@ const app = {
             let arrDependenciasOpciones = this.selectDependencias.map(function(e){return `'${e.split("-")[0]}'`})
             let arrTiposOpciones = this.selectTipos.map(function(e){return `'${e.split("-")[0]}'`})
             let arrFuentesOpciones = this.selectFuentes.map(function(e){return `'${e.split("-")[0]}'`})
-            let arrVigenciasOpciones = this.selectVigencias.map(function(e){return `'${e.split("-")[0]}'`})
+            let arrVigenciasOpciones = this.selectVigencias.map(function(e){return `'${String(e).split("-")[0]}'`})
             const formData = new FormData()
             formData.append("secciones",JSON.stringify(arrSeccionesOpciones))
             formData.append("dependencias",JSON.stringify(arrDependenciasOpciones))
