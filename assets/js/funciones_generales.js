@@ -177,10 +177,9 @@ let previousStatus = true;
 const checkOnlineStatus = async () => {
     try {
         const online = await fetch(base_url+"/assets/img/imagen_defecto.png", { cache: "no-store" });
-        console.log(online.status);
-        return online.status >= 200 && online.status < 300; // either true or false
+        return online.status >= 200 && online.status < 300;
     } catch (err) {
-        return false; // definitely offline
+        return false;
     }
 };
 
@@ -202,8 +201,6 @@ setInterval(async () => {
             });
             setTimeout(function() {  Swal.close(); }, 3000);
         } else {
-            /* modalAlertas.classList.remove("d-none");
-            alerta.innerHTML = "Sin conexión a internet"; */
             Swal.fire({
                 title: "Sin conexión a internet!",
                 icon: "warning",
@@ -212,7 +209,6 @@ setInterval(async () => {
                 allowEnterKey: false,       
                 showConfirmButton: false 
             });
-            /* Swal.fire("Atención", "Sin conexión a internet", "warning"); */
         }
         previousStatus = result;
     }
