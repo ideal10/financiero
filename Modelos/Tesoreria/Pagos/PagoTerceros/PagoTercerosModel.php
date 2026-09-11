@@ -572,7 +572,7 @@ class PagoTercerosModel extends Mysql
         tc.tercero as tercero_banco,
         trc.id_recaudo
         FROM tesosinreciboscaja_det td
-        LEFT JOIN tesosinreciboscaja trc ON td.id_recibos=trc.id_recibos
+        INNER JOIN tesosinreciboscaja trc ON td.id_recibos=trc.id_recibos
         LEFT JOIN tesosinrecaudos tr ON trc.id_recaudo=tr.id_recaudo
         LEFT JOIN tesobancosctas as tc ON tc.cuenta = trc.cuentabanco
         WHERE trc.estado='S' 
