@@ -4,6 +4,7 @@ var app = new Vue({
         return {
             isLoading:false,
             isModalContratosLaborales:false,
+            isModalTiposPagosNomina:false,
 
             //Paginación
             intPagina:1,
@@ -24,7 +25,9 @@ var app = new Vue({
 
             //Variables
             objContrato:{id:"",tercero:"",nombre_tercero:"",total_ingresos:0,total_descuentos:0,neto:0,nombre_cargo:"",dias:0},
+            objTipoPago:{codigo:"00",nombre:"Todos", estado:""},
             arrReporte:[],
+            arrReporteTipoPago:[],
             arrMeses:[],
             intMes:"",
             
@@ -64,6 +67,9 @@ var app = new Vue({
             if(tipoBusqueda == "contratos_laborales" && inputBusqueda != ""){
                 this.objContrato = this.arrData.length > 0 ? this.arrData[0] : {cedulanit:"",nombre:""};
                 this.genReporte();
+            }else if(tipoBusqueda == "variables_de_pago" && inputBusqueda != ""){
+                this.objTipoPago = this.arrData.length > 0 ? this.arrData[0] : {cedulanit:"",nombre:""};
+                //this.genReporte();
             }
             this.getBotones();
         },
@@ -74,6 +80,7 @@ var app = new Vue({
                 formData.append("fecha_inicial",this.strFechaInicial);
                 formData.append("fecha_final",this.strFechaFinal);
                 formData.append("mes",this.intMes);
+                formData.append("codigo",this.objTipoPago.codigo);
                 const response = await fetch(base_url+"/GestionHumana/Reportes/DesprendibleNomina/getDesprendible",{method:"POST",body:formData});
                 const objData = await response.json();
                 if(objData.status){
@@ -96,9 +103,20 @@ var app = new Vue({
                 this.arrBotones.push(i);
             }
         },
-        selectItem:function ({...data}){
-            this.objContrato = data;
-            this.isModalContratosLaborales = false;
+        selectItem:function ({...data}, tipo){
+            if(tipo == "contratos_laborales"){
+                this.objContrato = data;
+                this.isModalContratosLaborales = false;
+                this.strBuscar = "";
+                this.strCodigo = "";
+                this.strTercero = "";
+                this.selectTipoContrato = "";
+            }else  if(tipo == "variables_de_pago"){
+                this.objTipoPago = data;
+                this.isModalTiposPagosNomina = false;
+                this.strBuscar = "";
+                this.strCodigo = "";
+            }
             this.genReporte();
         },
         exportarDatos:function(){

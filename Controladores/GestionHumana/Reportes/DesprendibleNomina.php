@@ -55,13 +55,15 @@
                 if($_POST){
                     $intPaginas = intval($_POST['paginas']);
                     $intPaginaNow = intval($_POST['pagina']);
-                    $strCodigo = strClean($_POST['codigo']);
-                    $strTercero = strtoupper(replaceChar(strClean($_POST['tercero'])));
                     $strTipo = strtolower(replaceChar(strClean($_POST['tipo'])));
-                    $strTipoContrato = strClean($_POST['tipo_contrato']);
+                    $strCodigo = strClean($_POST['codigo']);
                     $strBuscar = replaceChar(strClean($_POST['buscar']));
                     if($strTipo == "contratos_laborales"){
+                        $strTercero = strtoupper(replaceChar(strClean($_POST['tercero'])));
+                        $strTipoContrato = strClean($_POST['tipo_contrato']);
                         $request = getPaginacionContratos($intPaginas,$intPaginaNow,$strBuscar,$strCodigo,$strTercero,$strTipoContrato);
+                    }else if($strTipo == "variables_de_pago"){
+                        $request = getPaginacionVariablesPagoNomina($intPaginas,$intPaginaNow,$strBuscar,$strCodigo);
                     }
                     echo json_encode($request,JSON_UNESCAPED_UNICODE);
                 }
@@ -75,7 +77,8 @@
                     $strFechaInicial = strClean($_POST['fecha_inicial']);
                     $strFechaFinal = strClean($_POST['fecha_final']);
                     $intMes = strClean($_POST['mes']);
-                    $request = $this->calcularReporte($intId,$strFechaInicial,$strFechaFinal,$intMes);
+                    $strCodigo = strClean($_POST['codigo']);
+                    $request = $this->calcularReporte($intId,$strFechaInicial,$strFechaFinal,$intMes,$strCodigo);
                     if(!empty($request)){
                         $arrResponse = array("status"=>true,"data"=>$request);
                     }else{
@@ -86,9 +89,9 @@
             }
             die();
         }
-        private function calcularReporte($intId,$strFechaInicial,$strFechaFinal,$intMes){
+        private function calcularReporte($intId,$strFechaInicial,$strFechaFinal,$intMes,$strCodigo){
             $arrResponse = [];
-            $request = $this->model->selectLiquidacion($intId,$strFechaInicial,$strFechaFinal,$intMes);
+            $request = $this->model->selectLiquidacion($intId,$strFechaInicial,$strFechaFinal,$intMes,$strCodigo);
             if(!empty($request)){
                 $arrLiquidacion = [];
                 $totalDias = 0;

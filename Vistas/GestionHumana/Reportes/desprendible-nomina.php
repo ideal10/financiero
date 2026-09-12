@@ -1,6 +1,7 @@
 <?php
     headerAdmin($data);
     getModal("modalContratosLaborales",$data);
+    getModal("GestionHumana/modaTiposPagosNomina",$data);
 ?>
     <div>
         <div class="d-flex">
@@ -36,9 +37,16 @@
                 <label class="form-label" for="">Dias laborados:</label>
                 <input type="text" :value="objContrato.dias" disabled>
             </div>
-            <div class="form-control">
+            <div class="form-control w-25">
                 <label class="form-label" for="">Cargo:</label>
                 <input type="text" :value="objContrato.nombre_cargo" disabled>
+            </div>
+            <div class="form-control">
+                <label class="form-label" for="">Tipo Pago:</label>
+                <div class="d-flex">
+                    <input type="text" class="w-25 bg-warning cursor-pointer" :value="objTipoPago.codigo" readonly @dblclick="isModalTiposPagosNomina=true;getSearch(1,'variables_de_pago');">
+                    <input type="text" v-model="objTipoPago.nombre" disabled>
+                </div>
             </div>
         </div>
     </div>
