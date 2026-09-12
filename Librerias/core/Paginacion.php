@@ -1419,4 +1419,58 @@
         $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
         return $arrResponse;
     }
+
+    function getPaginacionVariablesPagoNomina($intPaginas,$intPaginaNow,$strBuscar,$strCodigo){
+        $limit ="";
+        $intInicio = ($intPaginaNow-1)*$intPaginas;
+
+        if($intPaginas != 0){
+            $limit = " LIMIT $intInicio,$intPaginas";
+        }
+
+        $condiciones = ["estado = 'S'"];
+
+        if (!empty($strBuscar)) {
+            $condiciones[] = "nombre LIKE '$strBuscar%'";
+        }
+        if (!empty($strCodigo)) {
+            $condiciones[] = "codigo LIKE '$strCodigo%'";
+        }
+
+        $where = implode(' AND ', $condiciones);
+
+        $sql = "SELECT codigo,
+        nombre,
+        estado 
+        FROM ccpethumvariables
+        WHERE $where
+        ORDER BY codigo ASC $limit";
+
+        $sqlTotal = "SELECT count(*) as total 
+        FROM ccpethumvariables
+        WHERE $where
+        ORDER BY codigo ASC";
+
+        $con = new Mysql();
+
+        $request = $con->select_all($sql);
+        $totalRecords = $con->select($sqlTotal)['total'];
+
+        array_unshift($request, [
+            "codigo" => "00",
+            "nombre" => "TODOS",
+            "estado" => "S"   // o "s" si tu BD usa minúscula
+        ]);
+
+        $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
+        $totalPages = $totalPages == 0 ? 1 : $totalPages;
+        
+        $startPage = max(1, $intPaginaNow - floor(CANT_BTNS / 2));
+        if ($startPage + CANT_BTNS - 1 > $totalPages) {
+            $startPage = max(1, $totalPages - CANT_BTNS + 1);
+        }
+        $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
+        $arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
+        return $arrResponse;
+    }
 ?>
