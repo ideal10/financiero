@@ -345,9 +345,6 @@
         $mes = $arrMeses[$arrFecha[1]];
         $vigencia = $arrFecha[2];
         $strFirma = "Se firma a los $dia días del mes de $mes del $vigencia,";
-
-        if($arrData["solicita"] != ''){
-            $con = new Mysql();
         
         if($pdf->GetY() > 230){
             $pdf->addPage();
