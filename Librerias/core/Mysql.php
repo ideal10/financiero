@@ -210,10 +210,10 @@
 		 * 				 false si ya existía una transacción activa o si ocurrió un error.
 		 */
 		public function beginTransaction(){
-			if(!$this->conexion->inTransaction()){
+			/* if(!$this->conexion->inTransaction()){
 				return $this->conexion->beginTransaction();
 			}
-			return true;
+			return true; */
 		}
 
 		/**
@@ -224,7 +224,7 @@
 		 */
 		public function inTransaction()
 		{
-			return $this->conexion->inTransaction();
+			/* return $this->conexion->inTransaction(); */
 		}
 
 		/**
@@ -236,10 +236,10 @@
 		 * 				 false si no existe una transacción activa o ocurrió un error.
 		 */
 		public function commit(){
-			if($this->conexion->inTransaction()){
+			/* if($this->conexion->inTransaction()){
 				return $this->conexion->commit();
 			}
-			return false;
+			return false; */
 		}
 
 		/**
@@ -252,10 +252,10 @@
 		 * 				 false si no existe una transacción activa o ocurrió un error.
 		 */
 		public function rollBack(){
-			if($this->conexion->inTransaction()){
+			/* if($this->conexion->inTransaction()){
 				return $this->conexion->rollBack();
 			}
-			return false;
+			return false; */
 		}
 
 		/**
@@ -292,7 +292,7 @@
 		 */
 		public function transaction(callable $callback)
 		{
-			try {
+			/* try {
 				$this->beginTransaction();
 				$result = $callback($this);
 				$this->commit();
@@ -300,7 +300,7 @@
 			} catch (Exception $e) {
 				$this->rollBack();
 				throw new Exception("Error en transacción: " . $e->getMessage());
-			}
+			} */
 		}
 	}
 ?>
