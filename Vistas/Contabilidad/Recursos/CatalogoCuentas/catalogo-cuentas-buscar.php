@@ -27,7 +27,7 @@
             </select>
         </div>
 
-        <div class="form-control w-15">
+        <!-- <div class="form-control w-15">
             <label class="form-label m-0" for="">Por página:</label>
             <select class="text-center" v-model="selectPorPagina">
                 <option value="25">25</option>
@@ -38,7 +38,7 @@
                 <option value="1000">1000</option>
                 <option value="">Todo</option>
             </select>
-        </div>
+        </div> -->
 
         <div class="form-control justify-between text-center w-15">
             <label class="form-label m-0" for=""></label>
@@ -88,7 +88,7 @@
             </tbody>
         </table>
     </div>
-    <div v-if="arrData.length > 0" class="list-pagination-container">
+    <!-- <div v-if="arrData.length > 0" class="list-pagination-container">
         <p>Página {{ paginaActual }} de {{ intTotalPaginas }}</p>
         <ul class="list-pagination">
             <li v-show="paginaActual > 1" @click="getSearch(paginaActual = 1)"><< </li>
@@ -97,6 +97,6 @@
             <li v-show="paginaActual < intTotalPaginas" @click="getSearch(++paginaActual)">></li>
             <li v-show="paginaActual < intTotalPaginas" @click="getSearch(paginaActual = intTotalPaginas)" >>></li>
         </ul>
-    </div>
+    </div> -->
 </div>
 <?php footerAdmin($data);?>

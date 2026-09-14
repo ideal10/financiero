@@ -54,7 +54,7 @@
             $inicio = ($paginaActual - 1) * $limitePagina;
 
             if (!empty($limitePagina)) {
-                $limit = "LIMIT $inicio, $limitePagina";
+                $limit = "";
             }
 
             if (!empty($cuenta)) {
