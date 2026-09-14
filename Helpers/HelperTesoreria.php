@@ -1,6 +1,6 @@
 <?php
     class HelperTesoreria{
-        public function getParametrosIngresos(){
+        public static function getParametrosIngresos(){
             $con = new Mysql();
             $sql = "SELECT * FROM tesoingresos WHERE estado='S'";
             $request = $con->select_all($sql);

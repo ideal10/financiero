@@ -155,12 +155,6 @@ class LiquidacionIngresosInternos extends Controllers{
 
                 if($strTipo=="terceros"){
                     $request = HelperPaginacion::terceros($intPaginas,$intPaginaActual, $strBuscar);
-                }else if($strTipo == "liquidaciones"){
-                    $request = $this->model->selectLiquidaciones([
-                        "paginas"=>$intPaginas,
-                        "pagina"=>$intPaginaActual,
-                        "buscar"=>$strBuscar
-                    ]);
                 }else{
                     $request = $this->model->selectDatos([
                         "fecha_inicial"=>$strFechaInicial,
@@ -200,10 +194,10 @@ class LiquidacionIngresosInternos extends Controllers{
                     $arrResponse = array(
                         "status"=>true,
                         "data"=>$request,
-                        "consecutivos"=>getConsecutivos("tesorecaudotransferencialiquidar","id_recaudo"),
+                        "consecutivos"=>getConsecutivos("tesosinrecaudos","id_recaudo"),
                     );
                 }else{
-                    $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("tesorecaudotransferencialiquidar ","id_recaudo")-1);
+                    $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("tesosinrecaudos ","id_recaudo")-1);
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }

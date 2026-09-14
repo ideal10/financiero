@@ -2,21 +2,16 @@
 
 class LiquidacionIngresosInternosModel extends Mysql {
     private $intConsecutivo;
-    private $intIdComp;
-    private $strCuentaBanco;
-    private $terceroBanco;
     private $strTercero;
     private $strConcepto;
     private $floatTotal;
     private $strFecha;
-    private $strFechaFinal;
-    private $isSsf;
     private $intComp;
     private $strFechaBusqueda;
 
     function __construct(){
         parent::__construct();
-        $this->intComp = 28;
+        $this->intComp = 26;
     }
 
     public function insertComprobanteCab(int $intConsecutivo,string $strFecha,string $strConcepto,float $floatTotal,$comp =28,$estado = 1){
@@ -32,14 +27,13 @@ class LiquidacionIngresosInternosModel extends Mysql {
     }
 
     public function insertLiquidacionCab(int $intConsecutivo,string $strFecha,float $floatTotal,string $strConcepto,string $strTercero, string $strMedioPago){
-        insertAuditoria("teso_auditoria","teso_funciones_id",8,"Crear",$intConsecutivo, "Liquidar Recaudo Transferencia");
         $this->intConsecutivo = $intConsecutivo;
         $this->strFecha = $strFecha;
         $this->strConcepto = $strConcepto;
         $this->floatTotal = $floatTotal;
         $this->strTercero = $strTercero;
         $strYear = explode("-",$strFecha)[0];
-        $sql="INSERT INTO tesorecaudotransferencialiquidar(id_recaudo,fecha,vigencia,concepto,tercero,valortotal,estado,medio_pago)
+        $sql="INSERT INTO tesosinrecaudos(id_recaudo,fecha,vigencia,concepto,tercero,valortotal,estado,medio_pago)
         VALUES(?,?,?,?,?,?,?,?)";
         $arrData = [$this->intConsecutivo,$this->strFecha,$strYear,$this->strConcepto,$this->strTercero,$this->floatTotal,"S",$strMedioPago];
         $request = $this->insert($sql,$arrData);
@@ -49,7 +43,6 @@ class LiquidacionIngresosInternosModel extends Mysql {
 
     public function insertLiquidacionDet(int $intConsecutivo,array $arrData,int $intCausacion,int $intConsecLiquid,string $strTercero){
         $this->intConsecutivo = $intConsecutivo;
-        $this->intCausacion = $intCausacion;
         $this->strTercero = $strTercero;
         $vigencia = date("Y");
         $request = 0;
@@ -149,7 +142,7 @@ class LiquidacionIngresosInternosModel extends Mysql {
         tr.tercero,
         tr.estado,
         tr.medio_pago
-        FROM tesorecaudotransferencialiquidar tr
+        FROM tesosinrecaudos tr
         WHERE (tr.concepto like '$strBuscar%' OR tr.id_recaudo like '$strBuscar%') AND tr.tipo_mov='101'
         $this->strFechaBusqueda $strLiquidacion $strCodigo $strDocumento
         ORDER BY tr.id_recaudo DESC $limit";
@@ -157,7 +150,7 @@ class LiquidacionIngresosInternosModel extends Mysql {
         $request = $this->select_all($sql);
 
         $sqlTotal = "SELECT count(*) as total
-        FROM tesorecaudotransferencialiquidar tr
+        FROM tesosinrecaudos tr
         WHERE (tr.concepto like '$strBuscar%' OR tr.id_recaudo like '$strBuscar%') AND tr.tipo_mov='101'
         $this->strFechaBusqueda $strLiquidacion $strCodigo $strDocumento
         ORDER BY tr.id_recaudo DESC";
@@ -202,7 +195,7 @@ class LiquidacionIngresosInternosModel extends Mysql {
     }
 
     public function selectDato(int $id){
-        $sql = "SELECT * FROM tesorecaudotransferencialiquidar WHERE id_recaudo = ?";
+        $sql = "SELECT * FROM tesosinrecaudos WHERE id_recaudo = ?";
         $request = $this->select($sql,[$id]);
 
         $sqlDet = "SELECT
@@ -214,7 +207,7 @@ class LiquidacionIngresosInternosModel extends Mysql {
         det.fuente as codigo_fuente,
         COALESCE(f.nombre,'') as nombre_fuente,
         COALESCE(i.nombre,'') as nombre_ingreso
-        FROM tesorecaudotransferencialiquidar_det det
+        FROM tesosinrecaudos_det det
         LEFT JOIN pptoseccion_presupuestal seccion ON det.cc = seccion.id_seccion_presupuestal
         LEFT JOIN ccpet_fuentes_cuipo f ON f.codigo_fuente = det.fuente
         INNER JOIN tesoingresos i ON det.ingreso = i.codigo

@@ -349,11 +349,11 @@ const app = {
             }else if(type=="prev" && vueContext.arrConsecutivos[--index]){
                 id = this.arrConsecutivos[index--].id;
             }
-           window.location.href=base_url+'/tesoreria/liquidaciones/transferencia/ver/'+id;
+           window.location.href=base_url+'/tesoreria/liquidaciones/ingresos-internos/ver/'+id;
         },
 
         pdf:function(){
-            window.open(base_url+"/tesoreria/liquidaciones/transferencia/pdf/"+this.intConsecutivo, '_blank');
+            window.open(base_url+"/tesoreria/liquidaciones/ingresos-internos/pdf/"+this.intConsecutivo, '_blank');
         }
     },
     computed:{
