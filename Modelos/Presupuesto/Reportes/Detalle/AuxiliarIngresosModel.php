@@ -46,7 +46,7 @@
         public function selectReduccion($filtros){
             $arrData = [];
 
-            $sql = "SELECT id_adicion, fecha, valor, estado 
+            $sql = "SELECT id_acuerdo, fecha, valor, estado 
             FROM ccpet_reducciones
             WHERE cuenta LIKE '$filtros[cuenta]%' AND tipo_cuenta = 'I' 
             AND seccion_presupuestal LIKE '$filtros[dependencia]' 
