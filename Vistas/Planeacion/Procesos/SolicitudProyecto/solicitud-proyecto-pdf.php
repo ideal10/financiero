@@ -1,6 +1,13 @@
 <?php
 
     $arrData = $data['data'];
+    
+    $codigo_dominio = $_SESSION['codigo_dominio'];
+	if ($codigo_dominio) {
+		$logo1 = "assets/img/logos/escudo".$codigo_dominio.".jpg";
+	} else {
+		$logo1 = 'imagenes/escudo.jpg';
+	}
     if(!empty($arrData)){
         class MYPDF extends TCPDF {
             public $intConsecutivo;
@@ -11,12 +18,13 @@
             public $strFirma;
 
             public function Header(){
+                global $logo1;
                 $request = configBasica();
                 $strNit = $request['nit'];
                 $strRazon = $request['razonsocial'];
 
                 //Parte Izquierda
-                $this->Image(URL.'/imagenes/escudo.jpg',  13, 13, 20, 20, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
+                $this->Image($logo1,  13, 13, 20, 20, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
                 $this->SetFont('helvetica','B',8);
                 $this->SetY(10);
                 $this->RoundedRect(10, 10, 190, 25, 1,'');
