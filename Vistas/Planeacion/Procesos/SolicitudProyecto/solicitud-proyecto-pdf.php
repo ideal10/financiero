@@ -104,7 +104,7 @@
 
         setFirmaPdf(["firma"=>2,"consecutivo"=>$intConsecutivo,"fecha"=>$arrData['fecha_solicitud']]);
         $firma = getFirmaPdf(["firma"=>2,"consecutivo"=>$intConsecutivo,"fecha"=>$arrData['fecha_solicitud']]);
-        $nombreFirma = !empty($firma) ? ucwords(strtolower($firma[0]['nombre'])) : "";
+        $nombreFirma = !empty($firma) ? ucwords(strtolower($firma[0]['nombre'])) : ""; 
         $cargoFirma = !empty($firma) ? ucfirst(strtolower($firma[0]['cargo'])) : "";
         
         $pdf = new MYPDF('P','mm','Letter', true, 'iso-8859-1', false);
@@ -348,23 +348,6 @@
 
         if($arrData["solicita"] != ''){
             $con = new Mysql();
-
-            $codArea = $arrData["solicita"];
-            $sql_cargo = "SELECT codcargo, nombrecargo FROM planaccargos WHERE codpadre = 1 AND dependencia = $codArea AND estado = 'S'";
-            $row_cargo = $con->select($sql_cargo);
-            $cargoFirma = $row_cargo["nombrecargo"] != "" ? $row_cargo["nombrecargo"] : "";
-            $cargoFirma = strtoupper($cargoFirma);
-            $codCargo = $row_cargo["codcargo"] != "" ? $row_cargo["codcargo"] : "";
-
-            $sql_documento = "SELECT cedulanit FROM planestructura_terceros WHERE codcargo = '$codCargo' AND estado = 'S'";
-            $row_documento = $con->select($sql_documento);
-            $documento = $row_documento["cedulanit"] != "" ? $row_documento["cedulanit"] : "";
-
-            $sql_nombre = "SELECT CONCAT(nombre1, ' ', nombre2, ' ', apellido1, ' ', apellido2) AS nombre FROM terceros WHERE cedulanit = '$documento'";
-            $row_nombre = $con->select($sql_nombre);
-            $nombreFirma = preg_replace("/\s+/", " ", trim($row_nombre["nombre"]));
-            $nombreFirma = strtoupper($nombreFirma);
-        }
         
         if($pdf->GetY() > 230){
             $pdf->addPage();
