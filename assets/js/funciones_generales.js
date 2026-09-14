@@ -184,7 +184,7 @@ const checkOnlineStatus = async () => {
 };
 
 
-setInterval(async () => {
+/* setInterval(async () => {
     const result = await checkOnlineStatus();
     const alerta = document.querySelector("#alertaContenido");
     const modalAlertas = document.querySelector("#modalAlertas");
@@ -212,4 +212,4 @@ setInterval(async () => {
         }
         previousStatus = result;
     }
-}, 3000);
+}, 3000); */

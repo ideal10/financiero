@@ -10,9 +10,8 @@
         }
 
         public function reporte(){
-            if(checkPermiso("r")){
+            if(checkPermiso("r","presupuesto/reportes/ejecuciones/gastos")){
                 $data['botones'] = [
-                    "ventana" => ["mostrar"=>true,"url"=>URL."/ccp-principal"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/presupuesto/reportes/ejecuciones/gastos"],
                     "excel" => ["mostrar"=>true,"funcion"=>"isModalExcel = true"],
                 ];
@@ -28,7 +27,7 @@
         }
 
         public function excel(){
-            if(checkPermiso("r")){
+            if(checkPermiso("r","presupuesto/reportes/ejecuciones/gastos")){
                 if($_POST){
                     $data = [
                         "secciones"=> json_decode($_POST['secciones'],true),
@@ -71,7 +70,7 @@
         }
 
         public function getDatos(){
-            if(checkPermiso("r")){
+            if(checkPermiso("r","presupuesto/reportes/ejecuciones/gastos")){
                 $arrData = [
                     "dependencias"=>$this->model->selectSeccionesPresupuestales(),
                     "tipos"=>getTiposGastosCcpet(),
@@ -91,7 +90,7 @@
         }
 
         public function getCuentasCcpet(){
-            if(checkPermiso("r")){
+            if(checkPermiso("r","presupuesto/reportes/ejecuciones/gastos")){
                 if($_POST){
                     $tipo = strClean($_POST['tipo']);
                     $request = getArbolCuentasGastos($tipo);
@@ -102,7 +101,7 @@
         }
 
         public function generar(){
-            if(checkPermiso("r")){
+            if(checkPermiso("r","presupuesto/reportes/ejecuciones/gastos")){
                 if($_POST){
                     $data = [
                         "secciones"=> json_decode($_POST['secciones'],true),
