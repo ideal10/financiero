@@ -4,13 +4,14 @@
     $strFechaInicial = $data['fecha_inicial'];
     $strFechaFinal = $data['fecha_final'];
     $arrTercero = $data['data']['tercero'];
-    
+
     $codigo_dominio = $_SESSION['codigo_dominio'];
 	if ($codigo_dominio) {
 		$logo1 = "assets/img/logos/escudo".$codigo_dominio.".jpg";
 	} else {
 		$logo1 = 'imagenes/escudo.jpg';
 	}
+    $GLOBALS['logo1'] = $logo1;
     
     if(!empty($arrData)){
         class MYPDF extends TCPDF {
@@ -20,7 +21,6 @@
             private $strModulo;
             private $strEstado;
             public function Header(){
-                global $logo1;
                 $arrData = explode(",",$this->getHeaderData()['string']);
                 $this->intConsecutivo = "";
                 $this->strFecha = $arrData[1];
@@ -30,6 +30,7 @@
                 $request = configBasica();
                 $strNit = $request['nit'];
                 $strRazon = $request['razonsocial'];
+                $logo1 = $GLOBALS['logo1'];
 
                 //Parte Izquierda
                 $this->Image($logo1,  13, 13, 20, 20, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo

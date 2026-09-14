@@ -8,6 +8,7 @@
 	} else {
 		$logo1 = 'imagenes/escudo.jpg';
 	}
+    $GLOBALS['logo1'] = $logo1;
     if(!empty($arrData)){
         class MYPDF extends TCPDF {
             public $intConsecutivo;
@@ -22,6 +23,7 @@
                 $request = configBasica();
                 $strNit = $request['nit'];
                 $strRazon = $request['razonsocial'];
+                $logo1 = $GLOBALS['logo1'];
 
                 //Parte Izquierda
                 $this->Image($logo1,  13, 13, 20, 20, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
