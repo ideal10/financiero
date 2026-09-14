@@ -30,8 +30,9 @@
                 $intId = intval($arrParams[0]);
                 $strFechaInicial = strClean($arrParams[1]);
                 $strFechaFinal = strClean($arrParams[2]);
-                $intMes = strClean($arrParams[3]);
-                $request = $this->calcularReporte($intId,$strFechaInicial,$strFechaFinal,$intMes);
+                $intMes = strClean($arrParams[4]);
+                $strCodigo = strClean($arrParams[3]);
+                $request = $this->calcularReporte($intId,$strFechaInicial,$strFechaFinal,$intMes,$strCodigo);
                 $data['fecha_inicial'] =date_format(date_create($strFechaInicial),"d/m/Y");
                 $data['fecha_final'] =date_format(date_create($strFechaFinal),"d/m/Y");
                 $data['titulo_pagina'] = "DESPRENDIBLE DE NÓMINA";

@@ -124,7 +124,7 @@ var app = new Vue({
                 Swal.fire("Atención!","Debe tener datos para generar el reporte.","warning");
                 return false;
             }
-            window.open(base_url+"/GestionHumana/Reportes/DesprendibleNomina/pdf/"+this.objContrato.id+"/"+this.strFechaInicial+"/"+this.strFechaFinal+"/"+this.intMes,'','');mypop.focus();
+            window.open(base_url+"/GestionHumana/Reportes/DesprendibleNomina/pdf/"+this.objContrato.id+"/"+this.strFechaInicial+"/"+this.strFechaFinal+"/"+this.objTipoPago.codigo+"/"+this.intMes,'','');mypop.focus();
         },
         formatMoney:function(valor){
             valor = new String(valor);
