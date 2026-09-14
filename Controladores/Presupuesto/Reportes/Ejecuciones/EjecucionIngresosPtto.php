@@ -10,7 +10,7 @@
         }
 
         public function reporte(){
-            if(checkPermiso("r")){
+            if(checkPermiso("r","presupuesto/reportes/ejecuciones/ingresos")){
                 $data['botones'] = [
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/presupuesto/reportes/ejecuciones/ingresos"],
                     "excel" => ["mostrar"=>true,"funcion"=>"isModalExcel = true"],
@@ -27,7 +27,7 @@
         }
 
         public function excel(){
-            if(checkPermiso("r")){
+            if(checkPermiso("r","presupuesto/reportes/ejecuciones/ingresos")){
                 $entidad = configBasica();
                 $intTipo = intval($_POST['tipo']);
                 $data['titulo_pagina'] = "REPORTE EJECUCIÓN PRESUPUESTAL DE INGRESOS";
@@ -47,7 +47,7 @@
         }
 
         public function getDatos(){
-            if(checkPermiso("r")){
+            if(checkPermiso("r","presupuesto/reportes/ejecuciones/ingresos")){
                 $arrData = [
                     "dependencias"=>$this->model->selectSeccionesPresupuestales(),
                     "fuentes"=>getFuentesCcpet(),
@@ -60,7 +60,7 @@
         }
 
         public function getCuentasCcpet(){
-            if(checkPermiso("r")){
+            if(checkPermiso("r","presupuesto/reportes/ejecuciones/ingresos")){
                 if($_POST){
                     $tipo = strClean($_POST['tipo']);
                     $request = getArbolCuentasGastos($tipo);
@@ -71,7 +71,7 @@
         }
 
         public function generar(){
-            if(checkPermiso("r")){
+            if(checkPermiso("r","presupuesto/reportes/ejecuciones/ingresos")){
                 if($_POST){
                     $arrSecciones = json_decode($_POST['secciones'],true);
                     $arrFuentes = json_decode($_POST['fuentes'],true);
