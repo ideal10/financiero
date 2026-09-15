@@ -55,8 +55,9 @@
             if (!empty($_SESSION)) {
                 $limitePagina = $_POST['limite_pagina'];
                 $paginaActual = $_POST['pagina_actual'];
-                $campoBusqueda = $_POST['campo_busqueda'];
-                $result = $this->getAllArticulos($limitePagina, $paginaActual, $campoBusqueda);
+                $searchArticulo = $_POST['search_articulo'];
+                $searchUnspsc = $_POST['search_unspsc'];
+                $result = $this->getAllArticulos($limitePagina, $paginaActual, $searchArticulo, $searchUnspsc);
                 echo json_encode($result,JSON_UNESCAPED_UNICODE);
             }
         }
