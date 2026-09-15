@@ -272,6 +272,10 @@ date_default_timezone_set("America/Bogota");
 									<label class="form-label" for="">URL SECOP</label>
 									<input type="text" v-model="strSecopUrl">
 								</div>
+								<div v-if="strSecopUrl != ''" class="form-control justify-between text-center w-25">
+									<label class="form-label m-0" for=""></label>
+									<button type="button" @click="viewContrato()" class="btn btn-primary">Ver contrato</button>
+								</div>
 								<div class="form-control">
 									<label class="form-label" for="">Código SECOP</label>
 									<input type="text" v-model="strSecopCodigo">

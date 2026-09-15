@@ -369,6 +369,15 @@ var app = new Vue({
             this.tipoDocumento = objData.arrCab.tipo_documento; */
         },
 
+        viewContrato() {
+            if (this.strSecopUrl == "") {
+                Swal.fire("Atención!","La URL del contrato no se encuentra cargado, preguntar a la persona de registro de contratos","warning");
+                return false;
+            }
+
+            window.open(this.strSecopUrl, '_blank').focus();
+        },
+
         async getDataSolicitud(codCdp) {
             const formData = new FormData();
             formData.append("action","dataSolicitud");
