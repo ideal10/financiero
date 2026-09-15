@@ -145,7 +145,12 @@ const app = {
                 this.txtStatus = recibo.estado;
                 this.selectMedioPago = recibo.medio_pago == 1 ? 'CSF' : 'SSF';
                 this.arrExportData = recibo;
+
+                this.arrSecciones = objData.secciones;
+                this.arrIngresos = objData.ingresos;
+
                 const arrDet = recibo.det;
+                this.arrDetalle = [];
 
                 arrDet.forEach(e => {
                     this.arrDetalle.push({
@@ -181,6 +186,8 @@ const app = {
                     formData.append("total",vue.totalValor);
                     formData.append("causacion",vue.selectCausacion);
                     formData.append("tercero",vue.objTercero.codigo);
+                    formData.append("tercero_nombre",vue.objTercero.nombre);
+                    formData.append("consecutivo",vue.intConsecutivo);
                     formData.append("mediopago", vue.selectMedioPago)
                     
                     vue.isLoading = true;
@@ -197,6 +204,7 @@ const app = {
                         }
                     }else{
                         vue.errores = objData.errores;
+                        vue.isLoading = false;
                         Swal.fire("Error",objData.msg,"error");
                     }
                 }
@@ -207,7 +215,7 @@ const app = {
             if(tipo==""){
                 window.location.href=base_url+'/tesoreria/liquidaciones/ingresos-internos/ver/'+id
             }else{
-                window.open(base_url+"/tesoreria/liquidaciones/ingresos-internos/ver/"+id, '_blank');
+                window.open(base_url+"/tesoreria/recaudos/ingresos-internos/ver/"+id, '_blank');
             }
         },
 
@@ -233,7 +241,11 @@ const app = {
                     vue.isLoading = false;
 
                     if(objData.status){
-                        vue.getSearch(app.intPagina,"buscar");
+                        if(vue.$refs.pageType.value == 2){
+                            vue.getDatos();
+                        }else{
+                            vue.getSearch(vue.intPagina,"buscar");
+                        }
                         Swal.fire("Anulado!",objData.msg,"success");
                     }else{
                         Swal.fire("Error",objData.msg,"error");
@@ -352,8 +364,8 @@ const app = {
            window.location.href=base_url+'/tesoreria/liquidaciones/ingresos-internos/ver/'+id;
         },
 
-        pdf:function(){
-            window.open(base_url+"/tesoreria/liquidaciones/ingresos-internos/pdf/"+this.intConsecutivo, '_blank');
+        pdf:function(id){
+            window.open(base_url+"/tesoreria/liquidaciones/ingresos-internos/pdf/"+id, '_blank');
         }
     },
     computed:{

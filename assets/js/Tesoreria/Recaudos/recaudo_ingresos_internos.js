@@ -253,7 +253,7 @@ const app = {
         },
 
         ver:function(id){
-            window.open(base_url+"/teso-ingresosLiquidacionIngresosEditar.php?id="+id, '_blank');
+            window.open(base_url+"/tesoreria/liquidaciones/ingresos-internos/ver/"+id, '_blank');
         }
     },
 }

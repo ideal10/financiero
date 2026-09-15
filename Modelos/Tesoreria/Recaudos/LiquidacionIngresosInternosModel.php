@@ -3,9 +3,6 @@
 class LiquidacionIngresosInternosModel extends Mysql {
     private $intConsecutivo;
     private $strTercero;
-    private $strConcepto;
-    private $floatTotal;
-    private $strFecha;
     private $intComp;
     private $strFechaBusqueda;
 
@@ -15,37 +12,35 @@ class LiquidacionIngresosInternosModel extends Mysql {
     }
 
     public function insertComprobanteCab(int $intConsecutivo,string $strFecha,string $strConcepto,float $floatTotal,$comp =28,$estado = 1){
-        $this->intConsecutivo = $intConsecutivo;
-        $this->strFecha = $strFecha;
-        $this->strConcepto = $strConcepto;
-        $this->floatTotal = $floatTotal;
         $sql = "INSERT INTO comprobante_cab(numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado)
         VALUES(?,?,?,?,?,?,?,?,?)";
-        $arrData = [$this->intConsecutivo,$this->intComp,$this->strFecha,$this->strConcepto,0,$this->floatTotal,$this->floatTotal,0,$estado];
+        $arrData = [$intConsecutivo,$this->intComp,$strFecha,$strConcepto,0,$floatTotal,$floatTotal,0,$estado];
         $request = $this->insert($sql,$arrData);
         return $request;
     }
 
     public function insertLiquidacionCab(int $intConsecutivo,string $strFecha,float $floatTotal,string $strConcepto,string $strTercero, string $strMedioPago){
-        $this->intConsecutivo = $intConsecutivo;
-        $this->strFecha = $strFecha;
-        $this->strConcepto = $strConcepto;
-        $this->floatTotal = $floatTotal;
-        $this->strTercero = $strTercero;
-        $strYear = explode("-",$strFecha)[0];
+        $strVigencia = explode("-",$strFecha)[0];
         $sql="INSERT INTO tesosinrecaudos(id_recaudo,fecha,vigencia,concepto,tercero,valortotal,estado,medio_pago)
         VALUES(?,?,?,?,?,?,?,?)";
-        $arrData = [$this->intConsecutivo,$this->strFecha,$strYear,$this->strConcepto,$this->strTercero,$this->floatTotal,"S",$strMedioPago];
+        $arrData = [$intConsecutivo,$strFecha,$strVigencia,$strConcepto,$strTercero,$floatTotal,"S",$strMedioPago];
         $request = $this->insert($sql,$arrData);
 
         return $request;
     }
 
-    public function insertLiquidacionDet(int $intConsecutivo,array $arrData,int $intCausacion,int $intConsecLiquid,string $strTercero){
-        $this->intConsecutivo = $intConsecutivo;
+    public function insertLiquidacionDet(int $intConsecutivo,array $arrData,int $intCausacion,string $strTercero){
         $this->strTercero = $strTercero;
         $vigencia = date("Y");
         $request = 0;
+
+        $this->delete("DELETE FROM comprobante_det WHERE numerotipo = ? AND tipo_comp =?",[
+            $intConsecutivo,
+            $this->intComp
+        ]);
+
+        $this->delete("DELETE FROM tesosinrecaudos_det WHERE id_recaudo = ?",[$intConsecutivo]);
+
         foreach ($arrData as $data) {
             $centroCosto = getCentroCosto($data['seccion']['codigo']);
             if($intCausacion == 1){
@@ -64,7 +59,7 @@ class LiquidacionIngresosInternosModel extends Mysql {
                         $sql="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia,numerotipo,tipo_comp)
                         VALUES (?,?,?,?,?,?,?,?,?,?,?)";
                         $arrValuesDet = [
-                            $this->intComp.' '.$intConsecLiquid,
+                            $this->intComp.' '.$intConsecutivo,
                             $concepto['cuenta'],
                             $this->strTercero,
                             $centroCosto['id_cc'],
@@ -73,34 +68,64 @@ class LiquidacionIngresosInternosModel extends Mysql {
                             $credito,
                             1,
                             $vigencia,
-                            $intConsecLiquid,
+                            $intConsecutivo,
                             $this->intComp
                         ];
                         $this->insert($sql,$arrValuesDet);
                     }
                 }
             }
-            $sql="INSERT INTO tesorecaudotransferencialiquidar_det (id_recaudo,ingreso,valor,estado,cc,fuente)
+
+            $sql="INSERT INTO tesosinrecaudos_det (id_recaudo,ingreso,valor,estado,cc,fuente)
             VALUES(?,?,?,?,?,?)";
-            $arrValues = [$this->intConsecutivo,$data['ingreso']['codigo'],$data['valor'],'S',$data['seccion']['codigo'],$data['fuente']['codigo']];
+            $arrValues = [$intConsecutivo,$data['ingreso']['codigo'],$data['valor'],'S',$data['seccion']['codigo'],$data['fuente']['codigo']];
             $request = $this->insert($sql,$arrValues);
         }
         return $request;
     }
 
-    public function selectRecaudoTransferenciaLiquidar(int $intConsecutivo){
-        $this->intConsecutivo = $intConsecutivo;
-        $sql = "SELECT * FROM tesorecaudotransferencialiquidar WHERE id_recaudo = $this->intConsecutivo";
-        $request = $this->select($sql);
-        if(!empty($request)){
-            $sqlCompCab = "SELECT * FROM comprobante_cab WHERE numerotipo = $this->intConsecutivo AND tipo_comp = 28";
-            $arrComp = $this->select($sqlCompCab);
-            $sqlCompDet = "SELECT * FROM comprobante_det WHERE numerotipo = {$arrComp['numerotipo']} AND tipo_comp = {$arrComp['tipo_comp']}";
-            $arrCompDet = $this->select_all($sqlCompDet);
-            $request['comprobante']['cab'] = $arrComp;
-            $request['comprobante']['det'] = $arrCompDet;
-        }
-        return $request;
+    public function updateDatos($data){
+        $arrFecha = explode("-",$data["fecha"]);
+
+        $sql = "UPDATE comprobante_cab SET 
+        fecha =?, 
+        total_debito=?,
+        total_credito=? 
+        WHERE numerotipo =? AND tipo_comp =?";
+
+        $this->update($sql,[
+            $data["fecha"],
+            $data["total"],
+            $data["total"],
+            $data["consecutivo"],
+            $this->intComp
+        ]);
+
+        $sql = "UPDATE tesosinrecaudos SET 
+        fecha=?,
+        vigencia=?,
+        concepto=?,
+        tercero=?,
+        valortotal=?,
+        medio_pago =? 
+        WHERE id_recaudo = ?";
+
+        $this->update($sql,[
+            $data["fecha"],
+            $arrFecha[0],
+            $data["concepto"],
+            $data["tercero"],
+            $data["total"],
+            $data["medio_pago"],
+            $data["consecutivo"]
+        ]);
+
+        $this->insertLiquidacionDet(
+            $data["consecutivo"],
+            $data["detalle"],
+            $data["causacion"],
+            $data["tercero"],
+        );
     }
 
     public function selectDatos($data){
@@ -135,7 +160,7 @@ class LiquidacionIngresosInternosModel extends Mysql {
         }
         
         $sql = "SELECT tr.id_recaudo,
-        tr.idcomp,
+        tr.id_comp,
         DATE_FORMAT(tr.fecha,'%d/%m/%Y') as fecha,
         tr.concepto,
         tr.valortotal,
@@ -189,9 +214,9 @@ class LiquidacionIngresosInternosModel extends Mysql {
     }
 
     private function selectRecaudo($id){
-        $sql = "SELECT id_recaudo FROM tesorecaudotransferencia WHERE estado = 'S' AND idcomp = ?";
+        $sql = "SELECT id_recibos FROM tesosinreciboscaja WHERE estado = 'S' AND id_recaudo = ?";
         $recaudo = $this->select($sql,[$id]);
-        return !empty($recaudo) ? $recaudo['id_recaudo'] : 0;
+        return !empty($recaudo) ? $recaudo['id_recibos'] : 0;
     }
 
     public function selectDato(int $id){
@@ -213,7 +238,7 @@ class LiquidacionIngresosInternosModel extends Mysql {
         INNER JOIN tesoingresos i ON det.ingreso = i.codigo
         WHERE id_recaudo = ?";
 
-        $sql = "SELECT id_recaudo FROM tesorecaudotransferencia WHERE estado = 'S' AND idcomp = ?";
+        $sql = "SELECT id_recaudo FROM tesosinreciboscaja WHERE estado = 'S' AND idcomp = ?";
         $request['recaudo_transferencia'] = $this->selectRecaudo($request['id_recaudo']);
 
         $request['det'] = $this->select_all($sqlDet,[$id]);
@@ -222,19 +247,12 @@ class LiquidacionIngresosInternosModel extends Mysql {
     }
 
     public function deleteDatos(int $id){
-        $sql = "SELECT * FROM tesorecaudotransferencialiquidar WHERE id_recaudo = ?";
-        $request = $this->select($sql,[$id]);
 
-        $return ="";
-        if(!empty($request)){
-            $sql = "UPDATE tesorecaudotransferencialiquidar SET estado = ? WHERE id_recaudo = ?";
-            $return = $this->update($sql,["N",$id]);
+        $sql = "UPDATE tesosinrecaudos SET estado = ? WHERE id_recaudo = ?";
+        $this->update($sql,["N",$id]);
 
-            $sql = "UPDATE comprobante_cab SET estado = ? WHERE numerotipo = ? AND tipo_comp =?";
-            $return = $this->update($sql,[0,$id,$this->intComp]);
-        }
-
-        return $return;
+        $sql = "UPDATE comprobante_cab SET estado = ? WHERE numerotipo = ? AND tipo_comp =?";
+        $this->update($sql,[0,$id,$this->intComp]);
     }
 
     public function selectIngresoRecaudo(int $intRecaudo,string $strEstado, string $strMov,$intConsecutivo = ""){

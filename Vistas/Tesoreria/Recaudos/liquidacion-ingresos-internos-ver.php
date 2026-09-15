@@ -4,6 +4,21 @@
     getModal("modalLista");
 ?>
 <div class="d-flex">
+    <div class="form-control">
+        <label class="form-label" for="">Código:</label>
+        <div class="d-flex">
+            <button type="button" class="btn btn-primary" @click="nextItem('prev')"><</button>
+                <input type="text" style="text-align:center;" v-model="intConsecutivo" @change="nextItem()">
+            <button type="button" class="btn btn-primary" @click="nextItem('next')">></button>
+        </div>
+    </div>
+    <div class="form-control" v-if="txtStatus == 'P'">
+        <label class="form-label">No. Ingreso <span class="text-danger fw-bolder">*</span>:</label>
+        <div class="d-flex">
+            <input type="text" :value="txtRecaudoTransferencia" disabled>
+            <app-button class="btn btn-primary" @click="view(txtRecaudoTransferencia,'ingreso')">Ver</app-button>
+        </div>
+    </div>
     <div class="form-control">  
         <label class="form-label">Fecha <span class="text-danger fw-bolder">*</span>:</label>
         <input type="date" v-model="strFecha">
@@ -34,6 +49,14 @@
             <option value="SSF">SSF</option>
         </select>
         <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.mediopago" :key="index">{{data}}</li></ul>
+    </div>
+    <div class="form-control">
+        <label class="form-label">Estado:</label>
+        <div>
+            <span class="badge" :class="[txtStatus == 'S' && txtRecaudoTransferencia == 0 ? 'badge-success' : txtRecaudoTransferencia > 0 ? 'badge-primary' :'badge-danger']">
+                {{ txtStatus == 'S' && txtRecaudoTransferencia == 0 ? 'Activo' : txtRecaudoTransferencia > 0 ? 'Pagado' :'Anulado' }}
+            </span>
+        </div>
     </div>
 </div>
 <div class="form-control">
