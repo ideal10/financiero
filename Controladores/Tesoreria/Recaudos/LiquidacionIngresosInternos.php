@@ -52,7 +52,7 @@ class LiquidacionIngresosInternos extends Controllers{
         if(checkPermiso("r","tesoreria/liquidaciones/ingresos-internos/buscar")){
             $intId = $params;
             $request = $this->model->selectDato($intId);
-            $estado = $request["estado"] == "S" && $request["id_comp"] == 0 ? true: false;
+            $estado = $request["estado"] == "S" ? true: false;
 
             $data['botones'] = [
                 "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/tesoreria/liquidaciones/ingresos-internos/crear"],
