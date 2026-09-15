@@ -55,13 +55,13 @@ class RecaudoIngresosInternos extends Controllers{
 
             $estado = $request["estado"] == "S" ? true: false;
             $data['botones'] = [
-                "guardar" => ["mostrar"=>$estado,"funcion"=>"save()"],
+                "guardar" => ["mostrar"=>$estado && checkPermiso("w"),"funcion"=>"save()"],
                 "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/tesoreria/recaudos/ingresos-internos/crear"],
                 "buscar" => ["mostrar"=>true,"url"=>URL."/tesoreria/recaudos/ingresos-internos/buscar"],
                 "ventana" => ["mostrar"=>true,"url"=>URL."/hum-principal"],
                 "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/tesoreria/recaudos/ingresos-internos/ver/$intId"],
                 "pdf" => ["mostrar"=>true,"funcion"=>"pdf($intId)"],
-                "anular" => ["mostrar"=>$estado,"funcion"=>"del($intId)"],
+                "anular" => ["mostrar"=>$estado && checkPermiso("d"),"funcion"=>"del($intId)"],
             ];
 
             $data['consecutivo'] = $intId;
@@ -101,133 +101,131 @@ class RecaudoIngresosInternos extends Controllers{
     }
 
     public function guardar(){
-        if(checkPermiso("w","tesoreria/recaudos/ingresos-internos/buscar")){
-            $data = json_decode(file_get_contents("php://input"),true);
-            if(!empty($data)){
-                if(checkBlock($_SESSION['cedulausu'],$data["fecha"])){
+        $data = json_decode(file_get_contents("php://input"),true);
+        if(!empty($data)){
+            if(checkBlock($_SESSION['cedulausu'],$data["fecha"])){
 
-                    $arrValid = [
-                        "liquidacion"=>$data["liquidacion"]['id_recaudo'],
-                        "fecha"=>$data["fecha"],
-                    ];
-    
-                    $arrFields = [
-                        "liquidacion"=>"required",
-                        "fecha"=>"required",
-                    ];
-    
-                    if($data["forma"] == "banco"){
-                        $arrValid["cuenta"] = $data["banco"]["cuenta"];
-                        $arrFields["cuenta"] = "required";
-                    }else{
-                        $arrValid["caja"] = $data["caja"]["cuenta"];
-                        $arrFields["caja"] = "required";
-                    }
-    
-                    $errores = validator()->validate($arrFields, $arrValid)->getErrors();
-                    if(!empty($errores)){
-                        $arrResponse = array("status"=>false,"msg"=>"Por favor, revise los campos.","errores"=>$errores);
-                    }else{
-                        $banco = $data['forma'] != "caja" ? $data["banco"]["cuenta_banco"].'-'.$data["banco"]["nombre"] : $data["caja"]["cuenta"].'-'.$data["caja"]["nombre"];
-                        $infoDetalle = [];
-                        foreach($data["liquidacion"]["detalle"] as $det){
-                            $infoDetalle[] = $det["codigo_ingreso"]."-".$det["nombre_ingreso"].
-                            "|".$det["cc"]."-".$det["nombre_centro"].
-                            "|".$det["codigo_fuente"]."-".$det["nombre_fuente"].
-                            "|".formatNum($det["valor"],2);
-                        }
+                $arrValid = [
+                    "liquidacion"=>$data["liquidacion"]['id_recaudo'],
+                    "fecha"=>$data["fecha"],
+                ];
 
-                        $info = [
-                            "cabecera"=>[
-                                "Consecutivo|",
-                                "Fecha de documento|".HelperVarios::setFecha(["formato"=>"d/m/Y","fecha"=>$data["fecha"]]),
-                                "Liquidacion|".$data["liquidacion"]["codigo"],
-                                "Forma de pago|".$data["forma"],
-                                "Banco|".$banco,
-                                "Tercero|".$data["liquidacion"]["tercero"]."-".$data["liquidacion"]["nombre"],
-                                "Concepto|".$data["liquidacion"]["concepto"]
-                            ],
-                            "detalle"=>[
-                                "columnas"=>["Ingreso","Seccion presupuestal","Fuente","Valor"],
-                                "contenido"=>$infoDetalle,
-                            ]
-                        ];
-                        
-                        try {
-                            $this->model->beginTransaction();
-                            $consecutivo = $data["consecutivo"];
-                            if($consecutivo == ""){
-                                $request = $this->model->selectIngresoRecaudo($data["liquidacion"]['id_recaudo'],"S","101");
-                                if(empty($request)){
-                                    $intId = searchConsec("tesosinreciboscaja","id_recibos");
+                $arrFields = [
+                    "liquidacion"=>"required",
+                    "fecha"=>"required",
+                ];
 
-                                    $request = $this->model->insertComprobanteCab(
-                                        $data["fecha"],
-                                        $data['liquidacion']["concepto"],
-                                        $data["liquidacion"]['valortotal'],
-                                        $intId
-                                    );
-    
-                                    $isSSF = $data["liquidacion"]['medio_pago'] == 1 ? true : false;
-                                    $banco = $data["forma"] == "banco" ? $data["banco"] : $data["caja"];
-    
-                                    $requestRecibo = $this->model->insertReciboCab(
-                                        $request,
-                                        $data["fecha"],
-                                        $data["liquidacion"]['valortotal'],
-                                        $data["forma"],
-                                        $data["liquidacion"]['id_recaudo'],
-                                        $banco,
-                                        $data["liquidacion"]['medio_pago'], 
-                                        $isSSF
-                                    );
-    
-                                    $this->model->insertReciboDet(
-                                        $requestRecibo,
-                                        $data['tercero']["cedulanit"],
-                                        $data["fecha"],
-                                        $data['liquidacion']["detalle"],
-                                        $banco,
-                                        $data["forma"], 
-                                        $isSSF
-                                    );
-    
-                                    $this->model->updateRecaudo($data["liquidacion"]['id_recaudo']);
-
-                                    $info["cabecera"][0] = "Consecutivo|".$intId;
-                                    HelperVarios::auditoria($intId, 'crear',"",$info);
-
-                                    $arrResponse = array("status"=>true,"msg"=>"Datos guardados.","id"=>$intId);
-                                }else{
-                                    $arrResponse = array("status"=>false,"msg"=>"Esta liquidación ya se guardó, intente con otro.");
-                                }
-                            }else{
-                                $request = $this->model->selectDato($data["consecutivo"]);
-                                if($request["estado"] == "S"){
-                                    
-                                    $this->model->updateDatos($data);
-
-                                    $info["cabecera"][0] = "Consecutivo|".$data["consecutivo"];
-                                    HelperVarios::auditoria($data["consecutivo"], 'editar',"",$info);
-
-                                    $arrResponse = array("status"=>true,"msg"=>"Datos actualizados.");
-                                }else{
-                                    $arrResponse = array("status"=>false,"msg"=>"Este documento fue anulado, no se puede actualizar.","errores"=>[]);
-                                }
-                            }
-    
-                            $this->model->commit();
-                        } catch (Exception $e) {
-                            $this->model->rollback();
-                            $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, intente de nuevo.","error"=>$e->getTraceAsString());
-                        }
-                    }
+                if($data["forma"] == "banco"){
+                    $arrValid["cuenta"] = $data["banco"]["cuenta"];
+                    $arrFields["cuenta"] = "required";
                 }else{
-                    $arrResponse = array("status"=>false,"msg"=>"No es posible guardar, la fecha está bloqueada.");
+                    $arrValid["caja"] = $data["caja"]["cuenta"];
+                    $arrFields["caja"] = "required";
                 }
 
-                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+                $errores = validator()->validate($arrFields, $arrValid)->getErrors();
+                if(!empty($errores)){
+                    $arrResponse = array("status"=>false,"msg"=>"Por favor, revise los campos.","errores"=>$errores);
+                }else{
+                    $banco = $data['forma'] != "caja" ? $data["banco"]["cuenta_banco"].'-'.$data["banco"]["nombre"] : $data["caja"]["cuenta"].'-'.$data["caja"]["nombre"];
+                    $infoDetalle = [];
+                    foreach($data["liquidacion"]["detalle"] as $det){
+                        $infoDetalle[] = $det["codigo_ingreso"]."-".$det["nombre_ingreso"].
+                        "|".$det["cc"]."-".$det["nombre_centro"].
+                        "|".$det["codigo_fuente"]."-".$det["nombre_fuente"].
+                        "|".formatNum($det["valor"],2);
+                    }
+
+                    $info = [
+                        "cabecera"=>[
+                            "Consecutivo|",
+                            "Fecha de documento|".HelperVarios::setFecha(["formato"=>"d/m/Y","fecha"=>$data["fecha"]]),
+                            "Liquidacion|".$data["liquidacion"]["codigo"],
+                            "Forma de pago|".$data["forma"],
+                            "Banco|".$banco,
+                            "Tercero|".$data["liquidacion"]["tercero"]."-".$data["liquidacion"]["nombre"],
+                            "Concepto|".$data["liquidacion"]["concepto"]
+                        ],
+                        "detalle"=>[
+                            "columnas"=>["Ingreso","Seccion presupuestal","Fuente","Valor"],
+                            "contenido"=>$infoDetalle,
+                        ]
+                    ];
+                    
+                    try {
+                        $this->model->beginTransaction();
+                        $consecutivo = $data["consecutivo"];
+                        if($consecutivo == "" && checkPermiso("w","tesoreria/recaudos/ingresos-internos/buscar")){
+                            $request = $this->model->selectIngresoRecaudo($data["liquidacion"]['id_recaudo'],"S","101");
+                            if(empty($request)){
+                                $intId = searchConsec("tesosinreciboscaja","id_recibos");
+
+                                $request = $this->model->insertComprobanteCab(
+                                    $data["fecha"],
+                                    $data['liquidacion']["concepto"],
+                                    $data["liquidacion"]['valortotal'],
+                                    $intId
+                                );
+
+                                $isSSF = $data["liquidacion"]['medio_pago'] == 1 ? true : false;
+                                $banco = $data["forma"] == "banco" ? $data["banco"] : $data["caja"];
+
+                                $requestRecibo = $this->model->insertReciboCab(
+                                    $request,
+                                    $data["fecha"],
+                                    $data["liquidacion"]['valortotal'],
+                                    $data["forma"],
+                                    $data["liquidacion"]['id_recaudo'],
+                                    $banco,
+                                    $data["liquidacion"]['medio_pago'], 
+                                    $isSSF
+                                );
+
+                                $this->model->insertReciboDet(
+                                    $requestRecibo,
+                                    $data['tercero']["cedulanit"],
+                                    $data["fecha"],
+                                    $data['liquidacion']["detalle"],
+                                    $banco,
+                                    $data["forma"], 
+                                    $isSSF
+                                );
+
+                                $this->model->updateRecaudo($data["liquidacion"]['id_recaudo']);
+
+                                $info["cabecera"][0] = "Consecutivo|".$intId;
+                                HelperVarios::auditoria($intId, 'crear',"",$info);
+
+                                $arrResponse = array("status"=>true,"msg"=>"Datos guardados.","id"=>$intId);
+                            }else{
+                                $arrResponse = array("status"=>false,"msg"=>"Esta liquidación ya se guardó, intente con otro.");
+                            }
+                        }else if($consecutivo != "" && checkPermiso("u","tesoreria/recaudos/ingresos-internos/buscar")){
+                            $request = $this->model->selectDato($data["consecutivo"]);
+                            if($request["estado"] == "S"){
+                                
+                                $this->model->updateDatos($data);
+
+                                $info["cabecera"][0] = "Consecutivo|".$data["consecutivo"];
+                                HelperVarios::auditoria($data["consecutivo"], 'editar',"",$info);
+
+                                $arrResponse = array("status"=>true,"msg"=>"Datos actualizados.");
+                            }else{
+                                $arrResponse = array("status"=>false,"msg"=>"Este documento fue anulado, no se puede actualizar.","errores"=>[]);
+                            }
+                        }
+
+                        $this->model->commit();
+                    } catch (Exception $e) {
+                        $this->model->rollback();
+                        $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, intente de nuevo.","error"=>$e->getTraceAsString());
+                    }
+                }
+            }else{
+                $arrResponse = array("status"=>false,"msg"=>"No es posible guardar, la fecha está bloqueada.");
             }
+
+            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
         die();
     }

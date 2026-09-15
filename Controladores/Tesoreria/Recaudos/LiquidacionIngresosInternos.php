@@ -10,7 +10,7 @@ class LiquidacionIngresosInternos extends Controllers{
     }
 
     public function buscar(){
-        if(checkPermiso("r","tesoreria/liquidaciones/transferencia/buscar")){
+        if(checkPermiso("r","tesoreria/liquidaciones/ingresos-internos/buscar")){
             $data['botones'] = [
                 "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/tesoreria/liquidaciones/ingresos-internos/crear"],
                 "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/tesoreria/liquidaciones/ingresos-internos/buscar"],
@@ -29,7 +29,7 @@ class LiquidacionIngresosInternos extends Controllers{
     }
 
     public function crear(){
-        if(checkPermiso("w","tesoreria/liquidaciones/transferencia/buscar")){
+        if(checkPermiso("w","tesoreria/liquidaciones/ingresos-internos/buscar")){
             $data['botones'] = [
                 "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
                 "buscar" => ["mostrar"=>true,"url"=>URL."/tesoreria/liquidaciones/ingresos-internos/buscar"],
@@ -49,7 +49,7 @@ class LiquidacionIngresosInternos extends Controllers{
     }
 
     public function ver($params){
-        if(checkPermiso("r","tesoreria/liquidaciones/transferencia/buscar")){
+        if(checkPermiso("r","tesoreria/liquidaciones/ingresos-internos/buscar")){
             $intId = $params;
             $request = $this->model->selectDato($intId);
             $estado = $request["estado"] == "S" && $request["id_comp"] == 0 ? true: false;
@@ -77,7 +77,7 @@ class LiquidacionIngresosInternos extends Controllers{
     }
 
     public function pdf($params){
-        if(checkPermiso("r","tesoreria/liquidaciones/transferencia/buscar")){
+        if(checkPermiso("r","tesoreria/liquidaciones/ingresos-internos/buscar")){
             $intId = intval($params);
             $request = $this->model->selectDato($intId);
             if(!empty($request)){
@@ -151,7 +151,7 @@ class LiquidacionIngresosInternos extends Controllers{
                     try {
                         $this->model->beginTransaction();
 
-                        if($intConsecutivo == 0 && checkPermiso("w","tesoreria/liquidaciones/transferencia/buscar")){
+                        if($intConsecutivo == 0 && checkPermiso("w","tesoreria/liquidaciones/ingresos-internos/buscar")){
                             $intConsecutivo = searchConsec("tesosinrecaudos", "id_recaudo");
                             $request = $this->model->insertComprobanteCab($intConsecutivo,$strFecha,$strConcepto,$floatTotal);
                             $request = $this->model->insertLiquidacionCab($intConsecutivo, $strFecha, $floatTotal, $strConcepto, $strTercero, $strMedioPago);
@@ -161,7 +161,7 @@ class LiquidacionIngresosInternos extends Controllers{
                             HelperVarios::auditoria($intConsecutivo, 'crear',"",$info);
 
                             $arrResponse = array("status"=>true,"msg"=>"Datos guardados.","id"=>$intConsecutivo);
-                        }else if($intConsecutivo != 0 && checkPermiso("u","tesoreria/liquidaciones/transferencia/buscar")){
+                        }else if($intConsecutivo != 0 && checkPermiso("u","tesoreria/liquidaciones/ingresos-internos/buscar")){
                             $request = $this->model->selectDato($intConsecutivo);
                             if($request["estado"] == "S"){
                                 $data = [
@@ -203,7 +203,7 @@ class LiquidacionIngresosInternos extends Controllers{
     }
 
     public function getBuscar(){
-        if(checkPermiso("r","tesoreria/liquidaciones/transferencia/buscar")){
+        if(checkPermiso("r","tesoreria/liquidaciones/ingresos-internos/buscar")){
             if($_POST){
                 $strFechaInicial = strClean($_POST['fecha_inicial']);
                 $strFechaFinal = strClean($_POST['fecha_final']);
@@ -237,7 +237,7 @@ class LiquidacionIngresosInternos extends Controllers{
     }
 
     public function getDatosIniciales(){
-        if(checkPermiso("r","tesoreria/liquidaciones/transferencia/buscar")){
+        if(checkPermiso("r","tesoreria/liquidaciones/ingresos-internos/buscar")){
             $arrResponse = [
                 "secciones"=>getSeccionesPresupuestales(),
                 "ingresos"=>HelperTesoreria::getParametrosIngresos(),
@@ -248,7 +248,7 @@ class LiquidacionIngresosInternos extends Controllers{
     }
 
     public function getDatos(){
-        if(checkPermiso("r","tesoreria/liquidaciones/transferencia/buscar")){
+        if(checkPermiso("r","tesoreria/liquidaciones/ingresos-internos/buscar")){
             if($_POST){
                 $id = intval($_POST['codigo']);
                 $request = $this->model->selectDato($id);
@@ -270,7 +270,7 @@ class LiquidacionIngresosInternos extends Controllers{
     }
 
     public function delDatos(){
-        if(checkPermiso("d","tesoreria/liquidaciones/transferencia/buscar")){
+        if(checkPermiso("d","tesoreria/liquidaciones/ingresos-internos/buscar")){
             if($_POST){
                 $id = intval($_POST['id']);
                 $request = $this->model->selectDato($id);

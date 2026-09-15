@@ -907,7 +907,8 @@
 						"comando"=>"TBD",
 						"orden"=>5,
 						"estado"=>1,
-						"ruta"=>"teso-ingresosLiquidacionIngresosCrear",
+						/* "ruta"=>"teso-ingresosLiquidacionIngresosCrear", */
+						"ruta"=>"tesoreria/liquidaciones/ingresos-internos/buscar",
 					],
 					[
 						"nombre"=>"Recaudo Ingresos Internos",
