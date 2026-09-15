@@ -354,8 +354,8 @@
             return $request;
         }
 
-         public function getAllArticulos(int $limitePagina, int $paginaActual, string $campoBusqueda) {
-            $limit = $search = $inicio = "";
+         public function getAllArticulos(int $limitePagina, int $paginaActual, string $articulo, string $unspsc) {
+            $limit = $searchArticulo = $searchUnspsc = $inicio = "";
 
             $inicio = ($paginaActual - 1) * $limitePagina;
 
@@ -363,11 +363,15 @@
                 $limit = "LIMIT $inicio, $limitePagina";
             }
 
-            if ($campoBusqueda != "") {
-                $search = "AND CONCAT(grupoinven, codigo) LIKE '$campoBusqueda%' OR nombre LIKE '%$campoBusqueda%'";
+            if ($articulo != "") {
+                $searchArticulo = "AND CONCAT(grupoinven, codigo) LIKE '$articulo%' OR nombre LIKE '%$articulo%'";
             }
 
-            $sql_articulos = "SELECT CONCAT(grupoinven, codigo) AS cod_articulo, nombre FROM almarticulos WHERE estado = 'S' $search $limit";
+            if ($unspsc != "") {
+                $searchUnspsc = "AND codunspsc LIKE '$unspsc'";
+            }
+
+            $sql_articulos = "SELECT CONCAT(grupoinven, codigo) AS cod_articulo, nombre, codunspsc FROM almarticulos WHERE estado = 'S' $searchArticulo $searchUnspsc $limit";
             $row_articulos = $this->select_all($sql_articulos);
 
             foreach ($row_articulos as $key => $articulo) {
@@ -379,7 +383,7 @@
                 $row_articulos[$key]["nombre"] = $name;
             }
 
-            $sql_total = "SELECT COUNT(*) AS total_row FROM almarticulos WHERE estado = 'S' $search";
+            $sql_total = "SELECT COUNT(*) AS total_row FROM almarticulos WHERE estado = 'S' $searchArticulo $searchUnspsc";
             $total_registros = $this->select($sql_total)["total_row"];
             $totalPaginas = intval($total_registros > 0 ? ceil($total_registros/$limitePagina) : 0);
             $totalPaginas = $totalPaginas == 0 ? 1 : $totalPaginas;

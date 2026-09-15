@@ -866,7 +866,7 @@ date_default_timezone_set("America/Bogota");
 				<div class="modal-dialog modal-xl">
 					<div class="modal-content">
 						<div class="modal-header">
-							<h5 class="modal-title">Listado de articulos registrados</h5>
+							<h5 class="modal-title">Listado de articulos internos</h5>
 							<button type="button" @click="isModalArticulo=false;" class="btn btn-close">
 								<div></div>
 								<div></div>
@@ -877,6 +877,11 @@ date_default_timezone_set("America/Bogota");
 								<div class="form-control justify-between">
 									<label class="form-label m-0" for=""></label>
 									<input type="search" v-model="searchArticulo" placeholder="Busca por código o nombre de articulo" @keyup.enter="getDatosArticulos()">
+								</div>
+
+								<div class="form-control justify-between">
+									<label class="form-label m-0" for=""></label>
+									<input type="search" v-model="searchUnspsc" placeholder="Busca por UNSPSC" @keyup.enter="getDatosArticulos()">
 								</div>
 
 								<div class="form-control w-25">
@@ -896,12 +901,17 @@ date_default_timezone_set("America/Bogota");
 									<label class="form-label m-0" for=""></label>
 									<button type="button" @click="getDatosArticulos()" class="btn btn-primary">Buscar</button>
 								</div>
+								<div class="form-control justify-between text-center w-25">
+									<label class="form-label m-0" for=""></label>
+									<button type="button" @click="viewCrearArticulo()" class="btn btn-primary">Crear articulo</button>
+								</div>
 							</div>
 							<div class="overflow-auto max-vh-50 overflow-x-hidden">
 								<table class="table table-hover fw-normal">
 									<thead>
 										<tr class="text-center">
 											<th>Código</th>
+											<th>UNSPSC</th>
 											<th>Nombre</th>
 											<th>Unidad</th>
 										</tr>
@@ -917,6 +927,7 @@ date_default_timezone_set("America/Bogota");
 
 										<tr v-for="(data,index) in listArticulos" :key="index" @click="selectItem(data, 'articulo')">
 											<td class="text-center w-15">{{ data.cod_articulo }}</td>
+											<td>{{ data.codunspsc }}</td>
 											<td>{{ data.nombre }}</td>
 											<td class="text-center w-15">{{ data.unidad }}</td>
 										</tr>
@@ -939,7 +950,6 @@ date_default_timezone_set("America/Bogota");
 						</div>
 					</div>
 				</div>
-			</div>
 
 		</div>
 	</section>

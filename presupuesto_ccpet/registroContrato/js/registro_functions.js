@@ -188,6 +188,7 @@ var app = new Vue({
             
             listArticulos: [],
             searchArticulo: '',
+            searchUnspsc: '',
             isModalArticulo: false,
 
             formArticulo: inicialFormArticulo(),
@@ -376,6 +377,11 @@ var app = new Vue({
             }
 
             window.open(this.strSecopUrl, '_blank').focus();
+        },
+
+        viewCrearArticulo() {
+            let urlCrearArticulo = "almacen/recursos/articulo/crear";
+            window.open(urlCrearArticulo, '_blank').focus();
         },
 
         async getDataSolicitud(codCdp) {
@@ -646,7 +652,8 @@ var app = new Vue({
             this.paginaActual = intPagina;
             let formData = new FormData();
             formData.append("action", "getDataArticulos");
-            formData.append("campo_busqueda", this.searchArticulo);
+            formData.append("search_articulo", this.searchArticulo);
+            formData.append("search_unspsc", this.searchUnspsc);
             formData.append("limite_pagina", this.selectPorPagina);
             formData.append("pagina_actual", this.paginaActual);
             this.isLoading = true;
