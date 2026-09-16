@@ -10,7 +10,8 @@ $isMenu = true;
 
 $titulo ="IDEAL 10 SAS";
 $arrModulo = [];
-$idModulo = !isset($_SESSION['modulo']) ? $_SESSION['permisos']['modulo'] : $_SESSION['modulo']['id'];
+
+$idModulo = $_SESSION['permisos']['modulo'];
 $arrModulo = array_values(array_filter($_SESSION['navegacion'],function($e) use($idModulo){
     return $e['id'] == $idModulo;
 }))[0];

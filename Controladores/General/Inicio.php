@@ -12,6 +12,7 @@
         public function inicio(){
             if(isset($_SESSION['login'])){
                 unset($_SESSION['modulo']);
+                unset($_SESSION['permisos']['modulo']);
                 $data['botones'] = [
                     "ventana" => ["mostrar"=>true,"url"=>URL."/inicio"],
                 ];
@@ -36,7 +37,10 @@
                     $arrModulo = array_values(array_filter($_SESSION['navegacion'],function($e)use($id){
                         return $id == $e['id'];
                     }))[0] ;
+
+                    $_SESSION['permisos']['modulo'] = $id;
                     $_SESSION['modulo'] = $arrModulo;
+
                     $data['botones'] = [
                         "ventana" => ["mostrar"=>true,"url"=>URL."/inicio"],
                         "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/principal/modulo/$params"],
