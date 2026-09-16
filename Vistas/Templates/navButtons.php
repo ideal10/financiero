@@ -27,11 +27,12 @@
     
     $reflejarEvento = isset($data['botones']['reflejar']['evento']) ?  $data['botones']['reflejar']['evento'] : "@click";
     $reflejarFuncion = isset($data['botones']['reflejar']['funcion']) ?  $data['botones']['reflejar']['funcion'] : "window.location.href='".$data['botones']['reflejar']['url']."'";
-    $nuevaVentana = isset($_SESSION['permisos']) ? $_SESSION['permisos']['ruta_modulo'] : URL."/principal/inicio";
 
     if(isset($data['botones']['ventana']['url'])){
         $nuevaVentana = $data['botones']['ventana']['url'];
     }
+
+    $nuevaVentana = isset($_SESSION['permisos']) ? $_SESSION['permisos']['ruta_modulo'] : URL."/principal/inicio";
 
     $nuevo = $nuevoEvento."=".'"'.$nuevoFuncion.'"';
     $guardar = $guardarEvento."=".'"'.$guardarFuncion.'"';
