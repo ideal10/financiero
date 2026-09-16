@@ -58,6 +58,64 @@
             return $request;
         }
 
+        public static function getParametroIngreso($ingreso){
+            $con = new Mysql();
+            $sql = "SELECT * FROM tesoingresos WHERE estado='S' AND codigo = '$ingreso'";
+            $request = $con->select_all($sql);
+            if(!empty($request)){
+                $total = count($request);
+                for ($i=0; $i < $total ; $i++) {
+                    $isStatus = false;
+                    $codigo = $request[$i]['codigo'];
+                    $arrFuentes = [];
+                    if($request[$i]['is_cuenta']==2 && $request[$i]['is_tercero'] == 2 || ($request[$i]['is_cuenta']==2 && $request[$i]['is_tercero'] == 1 && $request[$i]['tipo']=="C")){
+                        if($request[$i]['tipo']=="S"){
+                            $sqlTotalCuenta = "SELECT COALESCE(COUNT(cuentapres),0) as total FROM tesoingresos_det WHERE codigo = '$codigo'";
+                            $sqlTotalFuente = "SELECT COALESCE(COUNT(*),0) as total FROM tesoingresos_fuentes WHERE codigo = '$codigo' AND estado = 'S'";
+                            $sqlFuentes = "SELECT f.codigo_fuente as codigo, f.nombre
+                            FROM tesoingresos_fuentes tf
+                            INNER JOIN ccpet_fuentes_cuipo f ON tf.fuente = f.codigo_fuente
+                            WHERE codigo = '$codigo' AND estado = 'S' ";
+                        }else{
+                            $sqlTotalCuenta = "SELECT COALESCE(COUNT(cuentapres),0) as total FROM tesoingresos_det WHERE codigo = '$codigo'";
+                            $sqlTotalFuente = "SELECT COALESCE(COUNT(*),0) as total FROM tesoingresos_det WHERE codigo = '$codigo' AND estado = 'S'";
+                            $sqlFuentes = "SELECT f.codigo_fuente as codigo, f.nombre,tf.porcentaje,
+                            tf.seccion,
+                            tf.concepto,
+                            tf.cuentapres,
+                            cuenta_clasificadora
+                            FROM tesoingresos_det tf
+                            LEFT JOIN ccpet_fuentes_cuipo f ON tf.fuente = f.codigo_fuente
+                            WHERE codigo = '$codigo' AND estado = 'S' ";
+                        }
+                        $totalCuentas = $con->select($sqlTotalCuenta)['total'];
+                        $totalFuentes = $con->select($sqlTotalFuente)['total'];
+
+                        $arrFuentes = $con->select_all($sqlFuentes);
+                        if($request[$i]['tipo']=="S"){
+                            $sqlCuenta = "SELECT cuentapres,cuenta_clasificadora,porcentaje,seccion,concepto FROM tesoingresos_det WHERE codigo = '$codigo'";
+                            $cuenta = $con->select($sqlCuenta);
+                            $arrFuentes[0]['cuentapres'] = $cuenta['cuentapres'];
+                            $arrFuentes[0]['porcentaje'] = $cuenta['porcentaje'];
+                            $arrFuentes[0]['seccion'] = $cuenta['seccion'];
+                            $arrFuentes[0]['concepto'] = $cuenta['concepto'];
+                            $arrFuentes[0]['cuenta_clasificadora'] = $cuenta['cuenta_clasificadora'];
+                        }
+                        if($totalCuentas > 0 && $totalFuentes > 0){
+                            $isStatus = true;
+
+                        }
+                    }else if($request[$i]['is_cuenta']==1 || $request[$i]['is_tercero'] == 1){
+                        $isStatus = true;
+                        $request[$i]['concepto'] = $con->select("SELECT concepto FROM tesoingresos_det WHERE codigo = '$codigo'")['concepto'];
+                    }
+                    $request[$i]['is_status'] = $isStatus;
+                    $request[$i]['fuentes'] = $arrFuentes;
+                }
+            }
+            return $request[0];
+        }
+
         public static function getCuentaCaja(){
             $con = getConexion();
             $sql = "SELECT TB2.nombre as nombre,TB1.cuentacaja as cuenta

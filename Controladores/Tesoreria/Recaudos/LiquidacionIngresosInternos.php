@@ -153,8 +153,8 @@ class LiquidacionIngresosInternos extends Controllers{
 
                         if($intConsecutivo == 0 && checkPermiso("w","tesoreria/liquidaciones/ingresos-internos/buscar")){
                             $intConsecutivo = searchConsec("tesosinrecaudos", "id_recaudo");
-                            $request = $this->model->insertComprobanteCab($intConsecutivo,$strFecha,$strConcepto,$floatTotal);
-                            $request = $this->model->insertLiquidacionCab($intConsecutivo, $strFecha, $floatTotal, $strConcepto, $strTercero, $strMedioPago);
+                            $comprobante = $this->model->insertComprobanteCab($intConsecutivo,$strFecha,$strConcepto,$floatTotal);
+                            $request = $this->model->insertLiquidacionCab($comprobante, $strFecha, $floatTotal, $strConcepto, $strTercero, $strMedioPago);
                             $request = $this->model->insertLiquidacionDet($intConsecutivo, $detalle, $intCausacion, $strTercero);
                             
                             $info["cabecera"][0] = "Consecutivo|".$intConsecutivo;

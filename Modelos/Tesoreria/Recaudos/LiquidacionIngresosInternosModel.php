@@ -21,7 +21,7 @@ class LiquidacionIngresosInternosModel extends Mysql {
 
     public function insertLiquidacionCab(int $intConsecutivo,string $strFecha,float $floatTotal,string $strConcepto,string $strTercero, string $strMedioPago){
         $strVigencia = explode("-",$strFecha)[0];
-        $sql="INSERT INTO tesosinrecaudos(id_recaudo,fecha,vigencia,concepto,tercero,valortotal,estado,medio_pago)
+        $sql="INSERT INTO tesosinrecaudos(id_comp,fecha,vigencia,concepto,tercero,valortotal,estado,medio_pago)
         VALUES(?,?,?,?,?,?,?,?)";
         $arrData = [$intConsecutivo,$strFecha,$strVigencia,$strConcepto,$strTercero,$floatTotal,"S",$strMedioPago];
         $request = $this->insert($sql,$arrData);
@@ -42,44 +42,48 @@ class LiquidacionIngresosInternosModel extends Mysql {
         $this->delete("DELETE FROM tesosinrecaudos_det WHERE id_recaudo = ?",[$intConsecutivo]);
 
         foreach ($arrData as $data) {
-            $centroCosto = getCentroCosto($data['seccion']['codigo']);
+            $centroCosto = getCentroCosto($data['seccion']['codigo'])['id_cc'];
+            $ingreso = $data['ingreso'];
+            $fuente = $data['fuente'];
             if($intCausacion == 1){
-                $arrIngreso = getIngresosDet($data['ingreso']['codigo']);
-                foreach ($arrIngreso as $ingreso) {
-                    $arrConcepto = getConceptoDet($ingreso['concepto'],4,"C",$centroCosto['id_cc']);
-                    foreach($arrConcepto as $concepto){
-                        $intPorcentaje = $ingreso['porcentaje'];
-                        $debito = 0;
-                        $credito = 0;
-                        if($concepto['debito'] == "S"){
-                            $debito=$data['valor']*($intPorcentaje/100);
-                        }else{
-                            $credito=$data['valor']*($intPorcentaje/100);
-                        }
-                        $sql="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia,numerotipo,tipo_comp)
-                        VALUES (?,?,?,?,?,?,?,?,?,?,?)";
-                        $arrValuesDet = [
-                            $this->intComp.' '.$intConsecutivo,
-                            $concepto['cuenta'],
-                            $this->strTercero,
-                            $centroCosto['id_cc'],
-                            'Causacion '.strtoupper($data['ingreso']['codigo'])." ".$data['ingreso']['nombre'],
-                            $debito,
-                            $credito,
-                            1,
-                            $vigencia,
-                            $intConsecutivo,
-                            $this->intComp
-                        ];
-                        $this->insert($sql,$arrValuesDet);
-                    }
+                $indexConcepto = explode("-",$fuente['concepto'])[0];
+                $idConcepto = $indexConcepto!="" ? $indexConcepto : $ingreso['concepto'];
+                $arrConcepto = getConceptoDet($idConcepto,4,"C",$centroCosto);
+                foreach($arrConcepto as $concepto){
+                    $debito = $concepto['debito'] == "S" ?$data['valor'] : 0 ;
+                    $credito = $concepto['debito'] != "S" ?$data['valor'] : 0 ;
+                    $sql="INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia,numerotipo,tipo_comp)
+                    VALUES (?,?,?,?,?,?,?,?,?,?,?)";
+                    $arrValuesDet = [
+                        $this->intComp.' '.$intConsecutivo,
+                        $concepto['cuenta'],
+                        $this->strTercero,
+                        $centroCosto,
+                        'Causacion '.strtoupper($ingreso['codigo'])." ".$ingreso['nombre'],
+                        $debito,
+                        $credito,
+                        1,
+                        $vigencia,
+                        $intConsecutivo,
+                        $this->intComp
+                    ];
+                    $this->insert($sql,$arrValuesDet);
                 }
             }
-
-            $sql="INSERT INTO tesosinrecaudos_det (id_recaudo,ingreso,valor,estado,cc,fuente)
-            VALUES(?,?,?,?,?,?)";
-            $arrValues = [$intConsecutivo,$data['ingreso']['codigo'],$data['valor'],'S',$data['seccion']['codigo'],$data['fuente']['codigo']];
+            $sql="INSERT INTO tesosinrecaudos_det (id_recaudo,ingreso,valor,estado,cc,fuente,seccion,cuentapres,cuenta_clasificadora)
+            VALUES(?,?,?,?,?,?,?,?,?)";
+            $arrValues = [
+                $intConsecutivo,
+                $data['ingreso']['codigo'],
+                $data['valor'],'S',
+                $centroCosto,
+                $fuente['codigo'] != "" ? $fuente['codigo'] : "",
+                $data['seccion']['codigo'],
+                $fuente['codigo'] != "" ? $fuente['cuentapres'] : "",
+                $fuente['codigo'] != "" ? $fuente['cuenta_clasificadora'] : ""
+            ];
             $request = $this->insert($sql,$arrValues);
+            
         }
         return $request;
     }
@@ -227,21 +231,35 @@ class LiquidacionIngresosInternosModel extends Mysql {
         det.ingreso as codigo_ingreso,
         det.valor,
         det.estado,
-        det.cc as codigo_seccion,
+        det.seccion as codigo_seccion,
         COALESCE(seccion.nombre,'') as nombre_seccion,
         det.fuente as codigo_fuente,
+        det.cuentapres,
+        det.cuenta_clasificadora,
         COALESCE(f.nombre,'') as nombre_fuente,
         COALESCE(i.nombre,'') as nombre_ingreso
         FROM tesosinrecaudos_det det
-        LEFT JOIN pptoseccion_presupuestal seccion ON det.cc = seccion.id_seccion_presupuestal
+        LEFT JOIN pptoseccion_presupuestal seccion ON det.seccion = seccion.id_seccion_presupuestal
         LEFT JOIN ccpet_fuentes_cuipo f ON f.codigo_fuente = det.fuente
         INNER JOIN tesoingresos i ON det.ingreso = i.codigo
         WHERE id_recaudo = ?";
 
         $sql = "SELECT id_recaudo FROM tesosinreciboscaja WHERE estado = 'S' AND idcomp = ?";
         $request['recaudo_transferencia'] = $this->selectRecaudo($request['id_recaudo']);
+        $detalle = $this->select_all($sqlDet,[$id]);
 
-        $request['det'] = $this->select_all($sqlDet,[$id]);
+        foreach($detalle as &$det){
+            $ingreso = HelperTesoreria::getParametroIngreso($det["codigo_ingreso"]);
+            $fuentes = $ingreso["fuentes"];
+            $fuente = array_values(array_filter($fuentes,function($e) use($det){
+                return $e["codigo"] == $det["codigo_fuente"] && 
+                $e["cuenta_clasificadora"] == $det["cuenta_clasificadora"] &&
+                $e["cuentapres"] == $det["cuentapres"];
+            }))[0];
+            $det["fuente"] = $fuente;
+        }
+
+        $request['det'] = $detalle;
         $request['nombre_tercero'] = getNombreTercero($request['tercero']);
         return $request;
     }

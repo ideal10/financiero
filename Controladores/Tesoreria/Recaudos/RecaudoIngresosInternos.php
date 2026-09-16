@@ -131,7 +131,7 @@ class RecaudoIngresosInternos extends Controllers{
                     $infoDetalle = [];
                     foreach($data["liquidacion"]["detalle"] as $det){
                         $infoDetalle[] = $det["codigo_ingreso"]."-".$det["nombre_ingreso"].
-                        "|".$det["cc"]."-".$det["nombre_centro"].
+                        "|".$det["codigo_cc"]."-".$det["nombre_centro"].
                         "|".$det["codigo_fuente"]."-".$det["nombre_fuente"].
                         "|".formatNum($det["valor"],2);
                     }
@@ -342,7 +342,7 @@ class RecaudoIngresosInternos extends Controllers{
                             $infoDetalle = [];
                             foreach($data["detalle"] as $det){
                                 $infoDetalle[] = $det["codigo_ingreso"]."-".$det["nombre_ingreso"].
-                                "|".$det["cc"]."-".$det["nombre_centro"].
+                                "|".$det["codigo_cc"]."-".$det["nombre_centro"].
                                 "|".$det["codigo_fuente"]."-".$det["nombre_fuente"].
                                 "|".formatNum($det["valor"],2);
                             }

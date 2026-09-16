@@ -154,9 +154,21 @@ const app = {
 
                 arrDet.forEach(e => {
                     this.arrDetalle.push({
-                        ingreso:{codigo:e.codigo_ingreso,nombre:e.nombre_ingreso},
-                        fuente:{codigo:e.codigo_fuente,nombre:e.nombre_fuente},
-                        seccion:{codigo:e.codigo_seccion,nombre:e.nombre_seccion},
+                        ingreso:{
+                            codigo:e.codigo_ingreso,
+                            nombre:e.nombre_ingreso,
+                        },
+                        fuente:{
+                            codigo:e.codigo_fuente,
+                            nombre:e.nombre_fuente,
+                            cuentapres:e.cuentapres,
+                            cuenta_clasificadora:e.cuenta_clasificadora,
+                            concepto:e.fuente.concepto
+                        },
+                        seccion:{
+                            codigo:e.codigo_seccion,
+                            nombre:e.nombre_seccion
+                        },
                         valor:e.valor
                     });
                 });
@@ -274,52 +286,69 @@ const app = {
                 Swal.fire("Atención!","Debe seleccionar la fuente","warning");
                 return false;
             }
-            
+
             if(this.arrDetalle.length>0){
-                let flag = true;
-                for (let i = 0; i < vue.arrDetalle.length; i++) {
-                    const e = this.arrDetalle[i];
-
-                    if(e.fuente.codigo != "" 
-                        && e.fuente.codigo == vue.objFuente.codigo 
-                        && e.ingreso.codigo == vue.objIngreso.codigo 
-                        && e.seccion.codigo == vue.selectSeccion
-                    ){
-                        flag = false;
-                        break;
-                    }
-
-                    if(e.fuente.codigo == "" && e.ingreso.codigo == vue.objIngreso.codigo && e.seccion.codigo == vue.selectSeccion){
-                        flag = false;
-                        break;
-                    }
+                let arr = [];
+                if(this.objIngreso.tipo == "C" || (app.objIngreso.fuentes.length == 0 && app.objIngreso.tipo == "S")){
+                    arr = vue.arrDetalle.filter(function(e){return e.ingreso.codigo == vue.objIngreso.codigo && e.seccion.codigo == vue.selectSeccion});
+                }else if (vue.objIngreso.tipo == "S" && app.objIngreso.fuentes.length > 0 && vue.objFuente.codigo != "") {
+                    arr = vue.arrDetalle.filter(function(e){
+                        return e.ingreso.codigo == vue.objIngreso.codigo && e.seccion.codigo == vue.selectSeccion && e.fuente.codigo == vue.objFuente.codigo
+                    });
                 }
-                if(flag){
-                    this.arrDetalle.push({
-                        ingreso:JSON.parse(JSON.stringify(vue.objIngreso)),
-                        fuente: this.objFuente.codigo != null ? JSON.parse(JSON.stringify(this.objFuente)) : {codigo:"",nombre:""},
-                        seccion:vue.arrSecciones.filter(e=>e.codigo == vue.selectSeccion)[0],
-                        valor:vue.txtValorSinFormato
-                    })
-                    this.objIngreso = {nombre:"",codigo:""}
-                    this.objFuente = {codigo:"",nombre:""}
-                    this.txtValor = ''
-                    this.txtValorSinFormato = ''
+                if(arr.length <= 0){
+                    if(this.objIngreso.tipo == "C"){
+                        let fuentes = this.objIngreso.fuentes
+                        fuentes.forEach(e => {
+                            let calculo = ((parseFloat(e.porcentaje)/100) * this.txtValor).toFixed(2);
+                            this.arrDetalle.push({
+                                ingreso:JSON.parse(JSON.stringify(this.objIngreso)),
+                                fuente:e.codigo !=null ? JSON.parse(JSON.stringify( e )) : {codigo:"",nombre:""},
+                                seccion:vue.arrSecciones.filter(sec=>e.seccion == sec.codigo)[0],
+                                valor:calculo
+                            })
+                        });
+                    }else{
+                        this.arrDetalle.push({
+                            ingreso:JSON.parse(JSON.stringify(vue.objIngreso)),
+                            fuente:this.objFuente.codigo != null ? JSON.parse(JSON.stringify( this.objFuente)) : {codigo:"",nombre:""},
+                            seccion:vue.arrSecciones.filter(sec=>vue.selectSeccion == sec.codigo)[0],
+                            valor:vue.txtValor
+                        })
+                    }
                 }else{
                     Swal.fire("Atención!","Este detalle ya fue agregado, pruebe con otro.","warning");
                     return false;
                 }
             }else{
-                this.arrDetalle.push({
-                    ingreso:JSON.parse(JSON.stringify(this.objIngreso)),
-                    fuente:this.objFuente.codigo != null ? JSON.parse(JSON.stringify(this.objFuente)) : {codigo:"",nombre:""},
-                    seccion:vue.arrSecciones.filter(e=>e.codigo == vue.selectSeccion)[0],
-                    valor:vue.txtValorSinFormato
-                })
-                this.objIngreso = {nombre:"",codigo:""}
-                this.objFuente = {codigo:"",nombre:""}
-                this.txtValor = ''
-                this.txtValorSinFormato = ''
+                if(this.objIngreso.tipo == "C"){
+                    let fuentes = this.objIngreso.fuentes
+                    if(fuentes.length > 0){
+                        fuentes.forEach(e => {
+                            let calculo = ((parseFloat(e.porcentaje)/100) * this.txtValorSinFormato).toFixed(2);
+                            this.arrDetalle.push({
+                                ingreso:JSON.parse(JSON.stringify(this.objIngreso)),
+                                fuente:e.codigo !=null ? JSON.parse(JSON.stringify(e)) : {nombre:"",codigo:""},
+                                seccion:vue.arrSecciones.filter(sec=>e.seccion == sec.codigo)[0],
+                                valor:calculo
+                            })
+                        });
+                    }else{
+                        this.arrDetalle.push({
+                            ingreso:JSON.parse(JSON.stringify(this.objIngreso)),
+                            fuente:{codigo:"",nombre:""},
+                            seccion:vue.arrSecciones.filter(sec=>vue.selectSeccion == sec.codigo)[0],
+                            valor:vue.txtValorSinFormato
+                        })
+                    }
+                }else{
+                    this.arrDetalle.push({
+                        ingreso:JSON.parse(JSON.stringify(this.objIngreso)),
+                        fuente:this.objFuente.codigo != null ? JSON.parse(JSON.stringify( this.objFuente)) : {codigo:"",nombre:""},
+                        seccion:vue.arrSecciones.filter(sec=>vue.selectSeccion == sec.codigo)[0],
+                        valor:vue.txtValorSinFormato
+                    })
+                }
             }
         },
 
