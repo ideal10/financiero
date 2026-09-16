@@ -253,32 +253,30 @@
             </div>
         </div>
         <h5 class="titulos m-0">Detalle</h5>
-        <div v-if="strEstado == 'S'">
-            <div class="d-flex">
-                <div class="form-control">
-                    <label class="form-label m-0" for="">Vigencia</label>
-                    <input type="number" v-model="objVigenciaFutura.vigencia">
-                </div>
-                <div class="form-control">
-                    <label class="form-label m-0" for="">Sector</label>
-                    <input type="text" v-model="objVigenciaFutura.sector">
-                </div>
-                <div class="form-control">
-                    <label class="form-label m-0" for="">Fuente</label>
-                    <input type="text" v-model="objVigenciaFutura.fuente">
-                </div>
+        <div class="d-flex">
+            <div class="form-control">
+                <label class="form-label m-0" for="">Vigencia</label>
+                <input type="number" v-model="objVigenciaFutura.vigencia">
             </div>
-            <div class="d-flex">
-                <div class="form-control">
-                    <label class="form-label m-0" for="">Proyecto</label>
-                    <input type="text" v-model="objVigenciaFutura.proyecto">
-                </div>
-                <div class="form-control">
-                    <label class="form-label m-0" for="">Valor</label>
-                    <div class="d-flex">
-                        <input class="text-right" type="text" v-model="objVigenciaFutura.valor_formato" @input="formatInputNumber(objVigenciaFutura,'valor_formato','valor')">
-                        <app-button color="primary" @click="addItem('vigencias')">Agregar</app-button>
-                    </div>
+            <div class="form-control">
+                <label class="form-label m-0" for="">Sector</label>
+                <input type="text" v-model="objVigenciaFutura.sector">
+            </div>
+            <div class="form-control">
+                <label class="form-label m-0" for="">Fuente</label>
+                <input type="text" v-model="objVigenciaFutura.fuente">
+            </div>
+        </div>
+        <div class="d-flex">
+            <div class="form-control">
+                <label class="form-label m-0" for="">Proyecto</label>
+                <input type="text" v-model="objVigenciaFutura.proyecto">
+            </div>
+            <div class="form-control">
+                <label class="form-label m-0" for="">Valor</label>
+                <div class="d-flex">
+                    <input class="text-right" type="text" v-model="objVigenciaFutura.valor_formato" @input="formatInputNumber(objVigenciaFutura,'valor_formato','valor')">
+                    <app-button color="primary" @click="addItem('vigencias')">Agregar</app-button>
                 </div>
             </div>
         </div>
@@ -301,7 +299,7 @@
                     <td>{{det.proyecto}}</td>
                     <td class="text-right">{{det.valor_formato}}</td>
                     <td class="d-flex justify-center">
-                        <app-button btn="eliminar"  @click="delItem('vigencias',index)" v-if="strEstado == 'S'"></app-button>
+                        <app-button btn="eliminar"  @click="delItem('vigencias',index)"></app-button>
                     </td>
                 </tr>
             </tbody>

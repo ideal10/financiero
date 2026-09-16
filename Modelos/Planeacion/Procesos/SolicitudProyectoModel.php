@@ -39,6 +39,9 @@
 
         private function insertVigenciasFuturas($data){
             $total = 0;
+            $sql = "DELETE FROM plan_solicitud_proyectos_cab_vigencias_futuras where solicitud_id = ?";
+            $this->delete($sql,[$this->intConsecutivo]);
+
             foreach($data["detalle"] as $d){
                 $sql = "INSERT INTO plan_solicitud_proyectos_cab_vigencias_futuras(
                     solicitud_id,
@@ -130,6 +133,7 @@
             $data = [ $strObjeto, $intValor, $strFecha, $strFechaVencimiento,$intSolicita];
             $request = $this->update($sql,$data);
             $this->insertDatosDet();
+            $this->insertVigenciasFuturas($arrData["vigencias_futuras"]);
             return $request;
         }
         
