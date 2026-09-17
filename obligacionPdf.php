@@ -187,7 +187,7 @@
                         if (file_exists($ruta)) {
                             $this->Image(
                                 $ruta,
-                                $anchoFirma + 15,
+                                25,
                                 $this->GetY() - 2,
                                 50,
                                 20,
