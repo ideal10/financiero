@@ -27,13 +27,13 @@ date_default_timezone_set("America/Bogota");
 	<script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
 	<script>
 		function ponprefijo(var01, var02, var03, var04, var0, var05) {
-            let valorEgreso = document.getElementById('valorEgreso').value;
+            /* let valorEgreso = document.getElementById('valorEgreso').value;
             if(valorEgreso > 0){
                 if(parseInt(var05) < parseInt(valorEgreso)){
                     alert("El saldo de la cuenta bancaria es menor al valor del egreso, por favor revisar saldo cuenta.");
-                    //return;
+                    return;
                 }
-            }
+            } */
 			/* parent.document.form2.banco.value =var01;
 			parent.document.form2.nbanco.value =var02;
 			parent.document.form2.ter.value =var03;
