@@ -3676,6 +3676,36 @@
 				"nombre"=>"Tesoreria",
 				"orden"=>4,
 				"estado"=>1,
+				"secciones"=>[
+					[
+						"nombre"=>"Planillas Estampillas",
+						"orden"=>3,
+						"estado"=>1,
+						"opciones"=>[
+							[
+								"nombre"=>"Planillas Cargue de Liquidaciones",
+								"comando"=>"",
+								"orden"=>1,
+								"estado"=>1,
+								"ruta"=>"",
+							],
+							[
+								"nombre"=>"Planillas Cargue Adic",
+								"comando"=>"",
+								"orden"=>2,
+								"estado"=>1,
+								"ruta"=>"",
+							],
+							[
+								"nombre"=>"Planillas Cargue Contratos",
+								"comando"=>"",
+								"orden"=>3,
+								"estado"=>1,
+								"ruta"=>"tesoreria/informes/informe-cargue-contratos/reporte",
+							],
+						],
+					],
+				],
 				"opciones"=>[
 					[
 						"nombre"=>"Reporte de Egresos",
