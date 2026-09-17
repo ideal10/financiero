@@ -194,6 +194,22 @@
                 foreach ($firmas as $firma) {
                     $this->cell($anchoFirma,15,'Firma','LRTB',0,'C',1);
                 }
+                foreach ($firmas as $firma) {
+                    if (strpos(strtolower($firma["cargo"]), 'alcalde') !== false) {
+                        $ruta = __DIR__ . '/imagenes/firma_alcalde.png';
+                        //echo $ruta;
+                        if (file_exists($ruta)) {
+                            $this->Image(
+                                $ruta,
+                                $anchoFirma + 15,
+                                $this->GetY() - 2,
+                                50,
+                                20,
+                                'PNG'
+                            );
+                        }
+                    }
+                }
             }
 
             $this->setY(280);
