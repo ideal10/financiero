@@ -178,6 +178,10 @@ var app = new Vue({
                 {value:5, text:"Otro"},
                 {value:6, text:"Prestacion de servicios de apoyo a la gestión"},
             ],
+            tipoContratoGobernacion:1,
+            tipoContratoSecop:4,
+            arrContratosGobernacion:[],
+            arrContratosSecop:[],
             supervisor: '',
             supervisorName: '',
             isModalSupervisor: false,
@@ -241,6 +245,8 @@ var app = new Vue({
             const objData = await response.json();
             this.cdps = this.cdpsCopy = objData.cdps;
             this.arrAreas = objData.areas;
+            this.arrContratosSecop = objData.contratos_secop;
+            this.arrContratosGobernacion = objData.contratos_gobernacion;
             this.isLoading = false;
         },
 
@@ -317,6 +323,8 @@ var app = new Vue({
             const response = await fetch(URL,{method:"POST",body:formData});
             const objData = await response.json();
             this.consecutivo = objData.arrCab.consecutivo;
+            this.tipoContratoSecop = objData.arrCab.tipo_secop;
+            this.tipoContratoGobernacion = objData.arrCab.tipo_contrato_gobernacion;
             this.fecha = objData.arrCab.fecha;
             this.strFechaInicio = objData.arrCab.fecha_inicio;
             this.strFechaTerminacion = objData.arrCab.fecha_terminacion;
@@ -688,6 +696,16 @@ var app = new Vue({
                 }
             }
 
+            if(this.tipoContratoGobernacion == ""){
+                Swal.fire("Atención", "Debe seleccionar el tipo de contrato de gobernación","warning");
+                return false;
+            }
+
+            if(this.tipoContratoSecop == ""){
+                Swal.fire("Atención", "Debe seleccionar el tipo de contratación SECOP","warning");
+                return false;
+            }
+
             //generales
             if (this.fecha == "" || this.codCdp == "" || this.objeto == "" || this.terceroDoc == "") {
                 Swal.fire("Atención", "Todos los campos con (*) son obligatorios","warning");
@@ -717,6 +735,9 @@ var app = new Vue({
 
             const formData = new FormData();
             formData.append("action","save");
+            formData.append("consecutivo",this.consecutivo);
+            formData.append("tipo_contrato_gobernacion",this.tipoContratoGobernacion);
+            formData.append("tipo_contrato_secop",this.tipoContratoSecop);
             formData.append("consecutivo",this.consecutivo);
             formData.append("id",this.id);
             formData.append("fecha",this.fecha);

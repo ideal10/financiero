@@ -114,23 +114,29 @@ date_default_timezone_set("America/Bogota");
 						<div class="w-100">
 							<h2 class="titulos m-0">Registro de contratos y/o resoluciones</h2>
 							<div class="d-flex w-100">
-								<div class="form-control w-15">
+								<div class="form-control">
 									<label class="form-label">Fecha de registro <span class="text-danger fw-bolder">*</span></label>
 									<input type="date" v-model="fecha" class="text-center">
 								</div>
-								<div class="form-control w-15">
+								<div class="form-control">
 									<label class="form-label">Fecha de inicio</label>
 									<input type="date" v-model="strFechaInicio" @change="calcularFechaFinal" class="text-center">
 								</div>
-								<div class="form-control w-15">
+								<div class="form-control">
 									<label class="form-label">Fecha de terminación</label>
 									<input type="date" v-model="strFechaTerminacion" class="text-center" disabled>
 								</div>
-								<div class="form-control w-25">
+								<div class="form-control">
 									<label class="form-label" for="">CDP<span class="text-danger fw-bolder">*</span></label>
 									<input type="text" v-model="codCdp" class="colordobleclik" @dblclick="isModalCdp=true;getSearch(1,'cdp')" readonly>
 								</div>
-								<div class="form-control w-25">
+								<div class="form-control">
+									<label class="form-label" for="">Tipo Contrato de gobernación</label>
+									<select v-model="tipoContratoGobernacion">
+										<option v-for="(data,index) in arrContratosGobernacion" :key="index" :value = "data.id">{{data.codigo+"-"+data.nombre}}</option>
+									</select>
+								</div>
+								<div class="form-control">
 									<label class="form-label" for="">Tipo documento</label>
 									<select v-model="tipoDocumento">
 										<option value=""></option>
@@ -138,8 +144,7 @@ date_default_timezone_set("America/Bogota");
 										<option value="2">Acto administrativo</option>
 									</select>
 								</div>
-
-								<div class="form-control w-15" v-show="tipoDocumento==1">
+								<div class="form-control" v-show="tipoDocumento==1">
 									<label class="form-label" for="">Tipo de Contrato</label>
 									<select v-model="tipoContrato">
 										<option value="">Seleccione</option>
@@ -153,17 +158,17 @@ date_default_timezone_set("America/Bogota");
 									</select>
 								</div>
 
-								<div class="form-control w-15" v-show="tipoDocumento==1">
+								<div class="form-control" v-show="tipoDocumento==1">
 									<label class="form-label" for="">Número contrato<span class="text-danger fw-bolder">*</span></label>
 									<input type="text" v-model="numeroContrato" class="text-center">
 								</div>
 
-								<div class="form-control w-15" v-show="tipoDocumento==2">
+								<div class="form-control" v-show="tipoDocumento==2">
 									<label class="form-label" for="">Acto administrativo<span class="text-danger fw-bolder">*</span></label>
 									<input type="text" v-model="numero_acto" class="text-center">
 								</div>
 
-								<div class="form-control w-15" v-show="tipoDocumento==2">
+								<div class="form-control" v-show="tipoDocumento==2">
 									<label class="form-label" for="">Fecha acto adm.<span class="text-danger fw-bolder">*</span></label>
 									<input type="date" v-model="fecha_acto" class="text-center">
 								</div>
@@ -172,7 +177,7 @@ date_default_timezone_set("America/Bogota");
 							<div class="d-flex">
 								<div class="form-control">
 									<label class="form-label" for="">Objeto</label>
-									<textarea type="text" v-model="objeto" rows="1" class="resize-vertical" style="max-height:100px;"></textarea>
+									<textarea type="text" v-model="objeto" rows="3" class="resize-vertical" style="max-height:100px;"></textarea>
 								</div>
 							</div>
 
@@ -249,6 +254,12 @@ date_default_timezone_set("America/Bogota");
 								<div class="form-control">
 									<label class="form-label" for="">Forma de pago<span class="text-danger fw-bolder">*</span></label>
 									<input type="text" v-model="formaPago">
+								</div>
+								<div class="form-control">
+									<label class="form-label" for="">Tipo Contratación SECOP</label>
+									<select v-model="tipoContratoSecop">
+										<option v-for="(data,index) in arrContratosSecop" :key="index" :value = "data.id">{{data.codigo+"-"+data.nombre}}</option>
+									</select>
 								</div>
 								<div class="form-control">
 									<label class="form-label" for="">URL SECOP</label>

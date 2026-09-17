@@ -12,6 +12,8 @@
             if (!empty($_SESSION)) {
                 $arrResponse = array(
                     "areas" => $this->get_areas(),
+                    "contratos_gobernacion"=>$this->getContratos("gobernacion"),
+                    "contratos_secop"=>$this->getContratos("secop"),
                 );
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -241,6 +243,8 @@
                 $intId = intval($_POST['id']);
                 $cab = [
                     "consecutivo"=>$intCodigo,
+                    "tipo_contrato_gobernacion"=>intval($_POST["tipo_contrato_gobernacion"]),
+                    "tipo_secop"=>intval($_POST["tipo_contrato_secop"]),
                     "fecha_inicio" => $_POST["fecha_inicio"],
                     "fecha_terminacion" => $_POST["fecha_terminacion"],
                     "fecha" => $_POST["fecha"],
