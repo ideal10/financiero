@@ -1,0 +1,65 @@
+<?php
+
+    class InformeCargueContratos extends Controllers{
+        public function __construct(){
+            session_start();
+            parent::__construct();
+            if(!isset($_SESSION['login'])){
+                header("location: ".URL);
+                die();
+            }
+
+        }
+
+        public function InformeCargueContratos(){
+            
+            $data['botones'] = [
+                "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/tesoreria/informes/informe-cargue-contratos/reporte"],
+                "excel" => ["mostrar" => true, "funcion" => "exportData('excel')"],
+            ];
+
+            $data['titulo_pagina'] = "Planilla Cargue de Contratos";
+            $data['tipo_pagina'] = "informe_cargue_contratos";
+            $data['modulo'] = "TESORERIA";
+            $data['vue'] = 1;
+            $data['js'] = "/Tesoreria/Informes/informe_cargue_contratos.js";
+            $this->view->getView($this,"Tesoreria/Informes/informe-cargue-contratos",$data,true);
+            
+        }
+
+        public function excelExportar(){
+
+            $data['titulo_pagina'] = "Reporte Actividad ICA";
+            $data['modulo'] = "CONTABILIDAD";
+            $data['nombre_archivo'] = "informe_ica_actividad";
+            $data['data'] = $_POST['data'];
+
+            $this->view->getView($this, "Tesoreria/Informes/informe-cargue-contratos-excel", $data, true);
+
+        }
+
+        public function getReporte(){
+            $data = json_decode(file_get_contents("php://input"),true);
+
+            if(!empty($data)){
+                try {
+                    $infoReporte = $this->model->selectReporte($data);
+
+                    $arrResponse = [
+                        "status"=>true,
+                        "reporte"=>$infoReporte
+                    ];
+
+                } catch (Exception $e) {
+                    $arrResponse = ["status"=>false,"msg"=>"Ha ocurrido un error, intente de nuevo.","error"=>$e->getMessage()];
+                }
+            } else {
+                $arrResponse = ["status"=>false,"msg"=>"Error de datos"];
+            }
+    
+            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+        }
+
+        
+    }
+?>
