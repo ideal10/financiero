@@ -2,7 +2,20 @@
     class HelperTesoreria{
         public static function getParametrosIngresos(){
             $con = new Mysql();
-            $sql = "SELECT * FROM tesoingresos WHERE estado='S'";
+            $sql = "
+                SELECT 
+                    * 
+                FROM 
+                    tesoingresos 
+                WHERE 
+                    estado='S' 
+                ORDER BY 
+                    (codigo REGEXP '^[0-9]+$') ASC,
+                CASE 
+                    WHEN codigo REGEXP '^[0-9]+$' THEN CAST(codigo AS UNSIGNED) 
+                    ELSE 0 
+                END,
+                codigo";
             $request = $con->select_all($sql);
             if(!empty($request)){
                 $total = count($request);
