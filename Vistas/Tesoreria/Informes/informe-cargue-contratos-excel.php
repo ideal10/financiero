@@ -30,23 +30,23 @@
         ->setKeywords("usuarios phpexcel")
         ->setCategory("reportes");
     $objPHPExcel->setActiveSheetIndex(0)
-        ->setCellValue('A1', 'Nº')
-        ->setCellValue('B1', 'Tipo de Documento')
-        ->setCellValue('C1', 'Documento')
-        ->setCellValue('D1', 'Nombre')
-        ->setCellValue('E1', 'Actividad')
-        ->setCellValue('F1', 'Dirección')
-        ->setCellValue('G1', 'Telefono')
-        ->setCellValue('H1', 'Recibo de Caja')
-        ->setCellValue('I1', 'Periodo Pagado')
-        ->setCellValue('J1', 'Fecha Pago')
-        ->setCellValue('K1', 'Valor')
-        ->setCellValue('L1', 'Dirección')
-        ->setCellValue('M1', 'Telefono')
-        ->setCellValue('N1', 'Recibo de Caja')
-        ->setCellValue('O1', 'Periodo Pagado')
-        ->setCellValue('P1', 'Fecha Pago')
-        ->setCellValue('Q1', 'Valor');
+        ->setCellValue('A1', 'NIT del contratista (Si se digita uno que exista obvie los demás datos del contratista)')
+        ->setCellValue('B1', 'Tipo del contratista ')
+        ->setCellValue('C1', 'Nombre del contratista')
+        ->setCellValue('D1', 'Dirección del contratista')
+        ->setCellValue('E1', 'Teléfono del contratista')
+        ->setCellValue('F1', 'Email del contratista')
+        ->setCellValue('G1', 'Municipio del contratista (Código DANE)')
+        ->setCellValue('H1', 'Tipo de contrato (Alguna de las opciones numéricas de abajo)')
+        ->setCellValue('I1', 'Fecha de la firma del contrato (Formato YYYY-MM-DD)')
+        ->setCellValue('J1', 'Número de contrato SECOP')
+        ->setCellValue('K1', 'Valor antes de IVA (Con separador decimal ,)')
+        ->setCellValue('L1', 'Municipio Origen del Contrato (Código DANE de un municipio del Meta)')
+        ->setCellValue('M1', 'Clasificación del contrato (Alguna de las opciones numéricas de abajo)')
+        ->setCellValue('N1', 'Fecha Inicio contrato')
+        ->setCellValue('O1', 'Fecha Fin contrato')
+        ->setCellValue('P1', 'Contratación')
+        ->setCellValue('Q1', 'Objeto');
     
     $objPHPExcel-> getActiveSheet ()
         -> getStyle ("A1:Q1")
@@ -83,38 +83,50 @@
         $fechaExcel = PHPExcel_Shared_Date::PHPToExcel($fechaTimestamp);
         $valorNumerico = (float) str_replace(['$', ',', ' '], '', $item['valor']);
         $objPHPExcel->setActiveSheetIndex(0)
-        ->setCellValue("A$row", $row - 3)
-        ->setCellValue("B$row", $item['tipo_documento'])
-        ->setCellValue("C$row", $item['tercero'])
-        ->setCellValue("D$row", $item['nombretercero'])
-        ->setCellValue("E$row", $item['actividad'])
-        ->setCellValue("F$row", $item['direccion'])
-        ->setCellValue("G$row", $item['telefono'])
-        ->setCellValue("H$row", $item['reciboCaja'])
-        ->setCellValue("I$row", $item['ageliquidado'])
-        ->setCellValue("J$row", $fechaExcel)
-        ->setCellValue("K$row", $valorNumerico);
+        ->setCellValue("A$row", $item['tercero'])
+        ->setCellValue("B$row", $item['tipo_persona'])
+        ->setCellValue("C$row", $item['nombre_contratista'])
+        ->setCellValue("D$row", $item['direccion_contratista'])
+        ->setCellValue("E$row", $item['telefono_contratista'])
+        ->setCellValue("F$row", $item['email_contratista'])
+        ->setCellValue("G$row", $item['municipo_contratista'])
+        ->setCellValue("H$row", $item['Tipo_Contrato'])
+        ->setCellValue("I$row", $item['fecha'])
+        ->setCellValue("J$row", $item['secop_codigo'])
+        ->setCellValue("K$row", $valorNumerico)
+        ->setCellValue("L$row", $item['municipo_Entidad'])
+        ->setCellValue("M$row", $item['Clasificacion_Contrato'])
+        ->setCellValue("N$row", $item['fecha_inicio'])
+        ->setCellValue("O$row", $item['fecha_terminacion'])
+        ->setCellValue("P$row", $item['Tipo_Secop'])
+        ->setCellValue("Q$row", $item['objeto']);
 
-        $objPHPExcel->getActiveSheet()->getStyle("A$row:K$row")->applyFromArray($borders);
+        $objPHPExcel->getActiveSheet()->getStyle("A$row:Q$row")->applyFromArray($borders);
         $row++;
     }
 
-    $objPHPExcel->getActiveSheet()->getColumnDimension('A')->setAutoSize(true);
-    $objPHPExcel->getActiveSheet()->getColumnDimension('B')->setWidth(40);
-    $objPHPExcel->getActiveSheet()->getColumnDimension('C')->setWidth(30);
-    $objPHPExcel->getActiveSheet()->getColumnDimension('D')->setWidth(90);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('A')->setWidth(20);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('B')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('C')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('D')->setAutoSize(true);
     $objPHPExcel->getActiveSheet()->getColumnDimension('E')->setAutoSize(true);
     $objPHPExcel->getActiveSheet()->getColumnDimension('F')->setAutoSize(true);
-    $objPHPExcel->getActiveSheet()->getColumnDimension('G')->setAutoSize(true);
-    $objPHPExcel->getActiveSheet()->getColumnDimension('H')->setAutoSize(true);
-    $objPHPExcel->getActiveSheet()->getColumnDimension('I')->setAutoSize(true);
-    $objPHPExcel->getActiveSheet()->getColumnDimension('J')->setAutoSize(true);
-    $objPHPExcel->getActiveSheet()->getColumnDimension('K')->setAutoSize(true);
-    $objPHPExcel->getActiveSheet()->getStyle('J4:J' . ($row - 1))->getNumberFormat()->setFormatCode('dd/mm/yyyy');
+    $objPHPExcel->getActiveSheet()->getColumnDimension('G')->setWidth(30);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('H')->setWidth(30);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('I')->setWidth(30);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('J')->setWidth(30);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('K')->setWidth(30);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('L')->setWidth(30);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('M')->setWidth(30);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('N')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('O')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('P')->setAutoSize(true);
+    $objPHPExcel->getActiveSheet()->getColumnDimension('Q')->setWidth(90);
+    /* $objPHPExcel->getActiveSheet()->getStyle('J4:J' . ($row - 1))->getNumberFormat()->setFormatCode('dd/mm/yyyy');
     $objPHPExcel->getActiveSheet()->getStyle('J4:J' . ($row - 1))->getAlignment()->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
     $objPHPExcel->getActiveSheet()->getColumnDimension('E')->setAutoSize(true);
     $objPHPExcel->getActiveSheet()->getStyle('K4:K' . ($row - 1))->getNumberFormat()->setFormatCode('"$"#,##0.00');
-    $objPHPExcel->getActiveSheet()->getStyle('K4:K' . ($row - 1))->getAlignment()->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_RIGHT);
+    $objPHPExcel->getActiveSheet()->getStyle('K4:K' . ($row - 1))->getAlignment()->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_RIGHT); */
 
 
     //----Guardar documento----
