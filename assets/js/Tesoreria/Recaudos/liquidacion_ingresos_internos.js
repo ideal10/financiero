@@ -300,7 +300,7 @@ const app = {
                     if(this.objIngreso.tipo == "C"){
                         let fuentes = this.objIngreso.fuentes
                         fuentes.forEach(e => {
-                            let calculo = ((parseFloat(e.porcentaje)/100) * this.txtValor).toFixed(2);
+                            let calculo = ((parseFloat(e.porcentaje)/100) * this.txtValorSinFormato).toFixed(2);
                             this.arrDetalle.push({
                                 ingreso:JSON.parse(JSON.stringify(this.objIngreso)),
                                 fuente:e.codigo !=null ? JSON.parse(JSON.stringify( e )) : {codigo:"",nombre:""},
@@ -313,7 +313,7 @@ const app = {
                             ingreso:JSON.parse(JSON.stringify(vue.objIngreso)),
                             fuente:this.objFuente.codigo != null ? JSON.parse(JSON.stringify( this.objFuente)) : {codigo:"",nombre:""},
                             seccion:vue.arrSecciones.filter(sec=>vue.selectSeccion == sec.codigo)[0],
-                            valor:vue.txtValor
+                            valor:vue.txtValorSinFormato
                         })
                     }
                 }else{
@@ -350,6 +350,8 @@ const app = {
                     })
                 }
             }
+            vue.txtValor = "";
+            vue.txtValorSinFormato = "";
         },
 
         selectItem:function ({...data},type=""){
