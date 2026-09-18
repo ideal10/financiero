@@ -27,7 +27,7 @@
                 <th>Teléfono del contratista</th>
 				<th>Email del contratista</th>
 				<th>Municipio del contratista</th>
-				<th>Tipo de contrato</th>
+				<th  style="padding: 0 100px;">Tipo de contrato</th>
 				<th>Fecha de la firma del contrato</th>
 				<th>Número de contrato SECOP</th>
 				<th>Valor antes de IVA</th>
@@ -49,7 +49,7 @@
 				<td class="text-left">{{ item.telefono_contratista }}</td>
 				<td class="text-left">{{ item.email_contratista }}</td>
 				<td>{{ item.municipo_contratista }}</td>
-				<td>{{ }}</td>
+				<td>{{ item.Tipo_Contrato }}</td>
 				<td>{{ item.fecha }}</td>
 				<td>{{ item.secop_codigo }}</td>
 				<td class="text-right">{{ $formatNumber(item.valor) }}</td>
