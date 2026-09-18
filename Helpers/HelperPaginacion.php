@@ -245,7 +245,7 @@
         }
 
         public static function cdpsNomina(string $intPaginas,string $intPaginaNow,string $strBuscar,string $strFecha){
-            $vigencia = getVigenciaActual();
+            $vigencia = date_format(date_create("now"),"Y");
             $limit ="";
             $intInicio = ($intPaginaNow-1)*$intPaginas;
             if($intPaginas != 0){
