@@ -78,8 +78,6 @@
 
     $router->setRoute("tesoreria/informes/informe-ica-actividad/reporte/","Tesoreria/Informes/InformeIcaActividad/informeIcaActividad");
 
-    $router->setRoute("tesoreria/informes/informe-cargue-contratos/reporte/","Tesoreria/Informes/InformeCargueContratos/InformeCargueContratos");
-
     
     /* SCAFFOLD:ReversionOtrosTributos — Reversion liquidaci�n otros tributos */
     $router->setRoute("tesoreria/recaudos/reversion-otros-tributos/crear/", "Tesoreria/Recaudos/ReversionOtrosTributos/crear");
