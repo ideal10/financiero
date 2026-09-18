@@ -29,9 +29,9 @@
 
         public function excelExportar(){
 
-            $data['titulo_pagina'] = "Reporte Actividad ICA";
-            $data['modulo'] = "CONTABILIDAD";
-            $data['nombre_archivo'] = "informe_ica_actividad";
+            $data['titulo_pagina'] = "Reporte Carga de contratos";
+            $data['modulo'] = "Tesoreria";
+            $data['nombre_archivo'] = "Plantilla_cargue_contratos META - municipios";
             $data['data'] = $_POST['data'];
 
             $this->view->getView($this, "Tesoreria/Informes/informe-cargue-contratos-excel", $data, true);
