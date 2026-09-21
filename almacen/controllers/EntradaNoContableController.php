@@ -144,9 +144,10 @@
         public function articulosEnRegistroContrato() {
             if(!empty($_SESSION)) {
                 $codigoCdp = $_POST['codigo_cdp'];
+                $codigoRp = $_POST['codigo_rp'];
                 $vigencia = $_POST['vigencia'];
 
-                $articulos = $this->getArticulosRegistroContrato($vigencia, $codigoCdp);
+                $articulos = $this->getArticulosRegistroContrato($vigencia, $codigoCdp, $codigoRp);
 
                 if ($articulos != false) {
                     $arrResponse = array('status' => true, 'data' => $articulos);

@@ -146,6 +146,7 @@ var app = new Vue({
                 let formData = new FormData();
                 formData.append("action", "getArticulosContrato");
                 formData.append("codigo_cdp", items.codigo_cdp);
+                formData.append("codigo_rp", items.idrp);
                 formData.append("vigencia", this.selectVigencia);
                 const response = await fetch(URL,{method:"POST",body:formData});
                 const objData = await response.json();

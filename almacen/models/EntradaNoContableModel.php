@@ -245,14 +245,15 @@
             return true;
         }
 
-        public function getArticulosRegistroContrato($vigencia, $codigoCdp) {
+        public function getArticulosRegistroContrato($vigencia, $codigoCdp, $codigoRp) {
             $codigoCdp = (int)$codigoCdp;
+            $codigoRp = (int)$codigoRp;
 
             $sql = "
                 SELECT
                     codigo,
                     ingresa_almacen
-                FROM
+                FROM    
                     ccp_registro_contrato
                 WHERE
                     vigencia = '$vigencia'
@@ -289,7 +290,38 @@
 
             $articulos = [];
 
+            $sqlArticulosIngresados = "
+                SELECT
+                    det.cod_articulo,
+                    SUM(det.cantidad_entrada) AS cantidad_entrada
+                FROM
+                    alm_registro_no_contable cab
+                JOIN
+                    alm_registro_no_contable_det det
+                    ON cab.id = det.registro_id
+                WHERE
+                    cab.tipo_mov = 1
+                    AND cab.rp = $codigoRp
+                    AND cab.vig_rp = $vigencia
+                    AND cab.estado = 'S'
+                GROUP BY
+                    det.cod_articulo
+            ";
+            $rowArticulosIngresados = $this->select_all($sqlArticulosIngresados);
+
+            $cantidadesIngresadas = [];
+            foreach ($rowArticulosIngresados as $articuloIngresado) {
+                $cantidadesIngresadas[$articuloIngresado['cod_articulo']] = (float)$articuloIngresado['cantidad_entrada'];
+            }
+
             foreach ($rows as $item) {
+                $cantidadIngresada = $cantidadesIngresadas[$item['cod_articulo']] ?? 0;
+                $cantidadPendiente = (float)$item['cantidad'] - $cantidadIngresada;
+
+                if ($cantidadPendiente <= 0) {
+                    continue;
+                }
+
                 $nombre = ucfirst(mb_strtolower($item['descripcion'], 'UTF-8'));
 
                 $articulos[] = [
@@ -301,9 +333,9 @@
                     "serie"         => "",
                     "codigoBodega"  => "01",
                     "nombreBodega"  => "BODEGA GENERAL",
-                    "cantidad"      => $item['cantidad'],
+                    "cantidad"      => $cantidadPendiente,
                     "valorUnitario" => $item['valor_unitario'],
-                    "valorSubTotal" => $item['valor_total']
+                    "valorSubTotal" => $cantidadPendiente * (float)$item['valor_unitario']
                 ];
             }
 
