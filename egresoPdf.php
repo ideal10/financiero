@@ -8,10 +8,10 @@
     $codigo_dominio = $_SESSION['codigo_dominio'];
 	if ($codigo_dominio) {
 		$logo1 = "assets/img/logos/escudo".$codigo_dominio.".jpg";
-        $firma_digital = "assets/img/firmas/".$codigo_dominio."/";
+        $firma_digital = "/assets/img/firmas/".$codigo_dominio."/";
 	} else {
 		$logo1 = 'imagenes/escudo.jpg';
-        $firma_digital = "imagenes/";
+        $firma_digital = "/imagenes/";
 	}
     $GLOBALS['logo1'] = $logo1;
     $GLOBALS['firmas'] = $firma_digital;
