@@ -5,6 +5,17 @@
     require 'funcionesSP.inc.php';
 	date_default_timezone_set("America/Bogota");
 	session_start();
+    $codigo_dominio = $_SESSION['codigo_dominio'];
+	if ($codigo_dominio) {
+		$logo1 = "assets/img/logos/escudo".$codigo_dominio.".jpg";
+        $firma_digital = "assets/img/firmas/".$codigo_dominio."/";
+	} else {
+		$logo1 = 'imagenes/escudo.jpg';
+        $firma_digital = "/imagenes/";
+	}
+    $GLOBALS['logo1'] = $logo1;
+    $GLOBALS['firmas'] = $firma_digital;
+
 	class MYPDF extends TCPDF {
         protected $last_page_flag = false;
 
@@ -22,8 +33,9 @@
 				$nit = $row[0];
 				$rs  = $row[1];
 			}
+            $logo1 = $GLOBALS['logo1'];
 			//Parte Izquierda
-			$this->Image('imagenes/escudo.jpg',  13, 13, 20, 20, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
+			$this->Image($logo1,  13, 13, 20, 20, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
 			$this->SetFont('helvetica','B',8);
 			$this->SetY(10);
 			$this->RoundedRect(10, 10, 190, 25, 1,'');
@@ -182,7 +194,8 @@
                 }
                 foreach ($firmas as $firma) {
                     if (strpos(strtolower($firma["cargo"]), 'alcalde') !== false) {
-                        $ruta = __DIR__ . '/imagenes/firma_alcalde.png';
+                        $firma_digital = $GLOBALS['firmas'];
+                        $ruta = __DIR__ . $firma_digital . 'firma_alcalde.png';
                         //echo $ruta;
                         if (file_exists($ruta)) {
                             $this->Image(
