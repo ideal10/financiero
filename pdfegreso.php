@@ -6,16 +6,17 @@
 	date_default_timezone_set("America/Bogota");
 	$val = 0;
 	$codigo_dominio = $_SESSION['codigo_dominio'];
-
 	if ($codigo_dominio) {
 		$logo1 = "assets/img/logos/escudo".$codigo_dominio.".jpg";
-		
+        $firma_digital = "assets/img/firmas/".$codigo_dominio."/";
 	} else {
 		$logo1 = 'imagenes/escudo.jpg';
+        $firma_digital = "imagenes/";
 	}
+    $GLOBALS['logo1'] = $logo1;
+    $GLOBALS['firmas'] = $firma_digital;
 	class MYPDF extends TCPDF{
 		public function Header(){
-			global $logo1;
             if ($_POST['estado']=='REVERSADO'){
                 $this->Image('imagenes/reversado02.png',200,10,50,15);
             }
@@ -24,6 +25,7 @@
 			$sqlr="SELECT nit, razonsocial FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sqlr);
 			while($row=mysqli_fetch_row($resp)){$nit=$row[0];$rs=strtoupper($row[1]);}
+			$logo1 = $GLOBALS['logo1'];
 			$this->Image($logo1,  13, 13, 20, 20, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
 			$this->SetFont('helvetica','B',8);
 			$this->SetY(10);
@@ -297,7 +299,40 @@
 
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
-	$sqlr="select id_cargo,id_comprobante from pptofirmas where id_comprobante='11' and vigencia='".$_POST['vigencia']."'";
+	preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
+	$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
+	$sql = "SELECT funcionario, nomcargo, documento, titulo
+	FROM firmaspdf_det 
+	WHERE idfirmas = '10' 
+	AND estado = 'S' 
+	AND (
+		(fecha_fin IS NOT NULL AND fecha_fin != '' AND '$fechaf' BETWEEN fecha AND fecha_fin)
+	OR
+		((fecha_fin IS NULL OR fecha_fin = '') AND fecha < '$fechaf')
+	)
+	ORDER BY orden";
+	$res= mysqli_query($linkbd, $sql);
+	while ($row = mysqli_fetch_row($res)) {
+		if($row[2] == 'FEP'){
+			$useri = $_POST['user'];
+			$sqldocu = "SELECT cc_usu FROM usuarios WHERE usu_usu = '$useri'";
+			$resdocu = mysqli_query($linkbd, $sqldocu);
+			$rowdocu = mysqli_fetch_row($resdocu);
+			$docelabora = $rowdocu[0];
+			$_POST['ppto'][] = buscar_empleado($docelabora);
+			$_POST['nomcargo'][] = $row[1];
+			$_POST['firma'][] = $row[3] ?? '';
+		} else if($row[2] == 'BEN') {
+			$_POST['ppto'][] = $ntercero;
+			$_POST['nomcargo'][] = $row[1];
+			$_POST['firma'][] = '';
+		} else {
+			$_POST['ppto'][] = $row[0];
+			$_POST['nomcargo'][] = $row[1];
+			$_POST['firma'][] = $row[3] ?? '';
+		}
+	}
+	/* $sqlr="select id_cargo,id_comprobante from pptofirmas where id_comprobante='11' and vigencia='".$_POST['vigencia']."'";
 	$res=mysqli_query($linkbd,$sqlr);
 	while($row=mysqli_fetch_assoc($res))
 	{
@@ -314,7 +349,7 @@
 			$_POST['ppto'][]=buscar_empleado($row1[0]);
 			$_POST['nomcargo'][]=$row1[1];
 		}
-	}
+	} */
 
 	$pdf->ln(14);
 	$tamFirmas = count($_POST['ppto']);
@@ -338,10 +373,16 @@
 
 				$pdf->Line(40,$v,130,$v);
 				$pdf->Line(170,$v,260,$v);
+
 				$v2=$pdf->gety();
+
+				$pdf->Image($firma_digital.$_POST['firma'][$x], 55, $v2 - 20, 60, 20, 'PNG');
 				$pdf->Cell(150,3,''.$_POST['ppto'][$x],0,1,'C',false,0,0,false,'T','C');
 				$pdf->Cell(150,3,''.$_POST['nomcargo'][$x],0,1,'C',false,0,0,false,'T','C');
+
 				$pdf->SetY($v2);
+
+				$pdf->Image($firma_digital.$_POST['firma'][$x+1], 185, $v2 - 20, 60, 20, 'PNG');
 				$pdf->Cell(410,3,''.$_POST['ppto'][$x+1],0,1,'C',false,0,0,false,'T','C');
 				$pdf->Cell(410,3,''.$_POST['nomcargo'][$x+1],0,1,'C',false,0,0,false,'T','C');
 				if($tamFirmas > 2){

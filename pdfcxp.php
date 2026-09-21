@@ -387,7 +387,6 @@
 	$linkbd -> set_charset("utf8");
 	preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
 	$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
-	//$sql = "SELECT funcionario, nomcargo, documento FROM firmaspdf_det WHERE idfirmas='9' AND estado ='S' AND '$fecha' BETWEEN fecha AND fecha_fin  ORDER BY orden";
 	$sql = "SELECT funcionario, nomcargo, documento, titulo
 	FROM firmaspdf_det 
 	WHERE idfirmas = '9' 
