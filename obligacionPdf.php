@@ -8,7 +8,7 @@
     $codigo_dominio = $_SESSION['codigo_dominio'];
 	if ($codigo_dominio) {
 		$logo1 = "assets/img/logos/escudo".$codigo_dominio.".jpg";
-        $firma_digital = "assets/img/firmas/".$codigo_dominio."/";
+        $firma_digital = "/assets/img/firmas/".$codigo_dominio."/";
 	} else {
 		$logo1 = 'imagenes/escudo.jpg';
         $firma_digital = "/imagenes/";
@@ -192,6 +192,7 @@
                 foreach ($firmas as $firma) {
                     $this->cell($anchoFirma,15,'','LRTB',0,'C',1);
                 }
+                $long_x = 25;
                 foreach ($firmas as $firma) {
                     if (strpos(strtolower($firma["cargo"]), 'alcalde') !== false) {
                         $firma_digital = $GLOBALS['firmas'];
@@ -200,7 +201,7 @@
                         if (file_exists($ruta)) {
                             $this->Image(
                                 $ruta,
-                                25,
+                                $long_x,
                                 $this->GetY() - 2,
                                 50,
                                 20,
@@ -208,6 +209,7 @@
                             );
                         }
                     }
+                    $long_x += 75;
                 }
             }
 
