@@ -354,12 +354,13 @@
 	$pdf->ln(14);
 	$tamFirmas = count($_POST['ppto']);
 	for($x=0;$x<$tamFirmas;$x++){
+		$pdf->ln(6);
 		$pdf->setFont('times','B',8);
 		if (($x%2)==0) {
 			$v = $pdf->gety();
 			if($v>=180){
 				$pdf->AddPage();
-				$pdf->ln(14);
+				$pdf->ln(15);
 				$v=$pdf->gety();
 			}
 			if(isset($_POST['ppto'][$x+1])){
