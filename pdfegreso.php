@@ -377,13 +377,13 @@
 
 				$v2=$pdf->gety();
 
-				$pdf->Image($firma_digital.$_POST['firma'][$x], 55, $v2 - 20, 60, 20, 'PNG');
+				$pdf->Image($firma_digital.$_POST['firma'][$x], 50, $v - 10, 80, 12, 'PNG');
 				$pdf->Cell(150,3,''.$_POST['ppto'][$x],0,1,'C',false,0,0,false,'T','C');
 				$pdf->Cell(150,3,''.$_POST['nomcargo'][$x],0,1,'C',false,0,0,false,'T','C');
 
 				$pdf->SetY($v2);
 
-				$pdf->Image($firma_digital.$_POST['firma'][$x+1], 185, $v2 - 20, 60, 20, 'PNG');
+				$pdf->Image($firma_digital.$_POST['firma'][$x+1], 180, $v - 10, 60, 20, 'PNG');
 				$pdf->Cell(410,3,''.$_POST['ppto'][$x+1],0,1,'C',false,0,0,false,'T','C');
 				$pdf->Cell(410,3,''.$_POST['nomcargo'][$x+1],0,1,'C',false,0,0,false,'T','C');
 				if($tamFirmas > 2){
