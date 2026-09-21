@@ -6,16 +6,17 @@
 	session_start();
 	$val = 0;
 	$codigo_dominio = $_SESSION['codigo_dominio'];
-
 	if ($codigo_dominio) {
 		$logo1 = "assets/img/logos/escudo".$codigo_dominio.".jpg";
-		
+        $firma_digital = "assets/img/firmas/".$codigo_dominio."/";
 	} else {
 		$logo1 = 'imagenes/escudo.jpg';
+        $firma_digital = "imagenes/";
 	}
+    $GLOBALS['logo1'] = $logo1;
+    $GLOBALS['firmas'] = $firma_digital;
 	class MYPDF extends TCPDF{
 		public function Header(){
-			global $logo1;
 			if ($_POST['estado']=='R'){
 				$this->Image('imagenes/reversado02.png',200,10,50,15);
 			}
@@ -29,6 +30,7 @@
 				$nalca=$row[6];
 			}
 			$detallegreso = $_POST['detallegreso'];
+			$logo1 = $GLOBALS['logo1'];
 			//Parte Izquierda
 			$this->Image($logo1,  13, 13, 20, 20, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
 			$this->SetFont('helvetica','B',8);
@@ -386,7 +388,7 @@
 	preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
 	$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
 	//$sql = "SELECT funcionario, nomcargo, documento FROM firmaspdf_det WHERE idfirmas='9' AND estado ='S' AND '$fecha' BETWEEN fecha AND fecha_fin  ORDER BY orden";
-	$sql = "SELECT funcionario, nomcargo, documento 
+	$sql = "SELECT funcionario, nomcargo, documento, titulo
 	FROM firmaspdf_det 
 	WHERE idfirmas = '9' 
 	AND estado = 'S' 
@@ -406,12 +408,15 @@
 			$docelabora = $rowdocu[0];
 			$_POST['ppto'][] = buscar_empleado($docelabora);
 			$_POST['nomcargo'][] = $row[1];
+			$_POST['firma'][] = $row[3] ?? '';
 		} else if($row[2] == 'BEN') {
 			$_POST['ppto'][] = $ntercero;
 			$_POST['nomcargo'][] = $row[1];
+			$_POST['firma'][] = '';
 		} else {
 			$_POST['ppto'][] = $row[0];
 			$_POST['nomcargo'][] = $row[1];
+			$_POST['firma'][] = $row[3] ?? '';
 		}
 	}
 	for($x=0;$x<count($_POST['ppto']);$x++){
@@ -423,15 +428,17 @@
 			$v=$pdf->gety();
 		}
 		$pdf->setFont('times','B',7);
-
+		$firma_digital = $GLOBALS['firmas'];
 		if (($x%2)==0){
 			if(isset($_POST['ppto'][$x+1])){
 				$pdf->Line(40,$v,130,$v);
 				$pdf->Line(170,$v,260,$v);
 				$v2=$pdf->gety();
+				$pdf->Image($firma_digital.$_POST['firma'][$x], 120, 10, 60, 20, 'PNG');
 				$pdf->Cell(150,4,''.$_POST['ppto'][$x],0,1,'C',false,0,0,false,'T','C');
 				$pdf->Cell(150,4,''.$_POST['nomcargo'][$x],0,1,'C',false,0,0,false,'T','C');
 				$pdf->SetY($v2);
+				$pdf->Image($firma_digital.$_POST['firma'][$x+1], 410, 10, 60, 20, 'PNG');
 				$pdf->Cell(410,4,''.$_POST['ppto'][$x+1],0,1,'C',false,0,0,false,'T','C');
 				$pdf->Cell(410,4,''.$_POST['nomcargo'][$x+1],0,1,'C',false,0,0,false,'T','C');
 
