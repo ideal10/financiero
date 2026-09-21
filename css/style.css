@@ -584,6 +584,19 @@ table.table.table-base{
     background-color: var(--color-white);
     overflow: hidden;
 }
+
+.cards{
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.08);
+    padding: 20px;
+    margin: 20px;
+}
+
+.cards-title{
+    color: #194ec0;
+}
 .card img{
     height: 200px;
     width: 100%;

@@ -225,6 +225,54 @@
             /*
              * Conexión a bases de datos
              */
+            $nombresMeses = [
+                "January" => "Enero",
+                "February" => "Febrero",
+                "March" => "Marzo",
+                "April" => "Abril",
+                "May" => "Mayo",
+                "June" => "Junio",
+                "July" => "Julio",
+                "August" => "Agosto",
+                "September" => "Septiembre",
+                "October" => "Octubre",
+                "November" => "Noviembre",
+                "December" => "Diciembre"
+            ];
+
+
+            $arrMeses = [];
+            $fecha = new DateTime ($strFechaInicial);
+            $fechaFinal = new Datetime ($strFechaFinal);
+
+            while( $fecha <= $fechaFinal){
+
+                $mesInicio = clone $fecha ;
+                $mesFin = clone $fecha;
+
+                $mesInicio -> modify ('first day of this month');
+                $mesFin-> modify('last day of this month');
+
+                if ($fecha->format("Y-m") == $fechaFinal->format("Y-m")) {
+                    $mesFin = clone $fechaFinal;
+                }
+
+                if ($fecha->format("Y-m") == (new DateTime($strFechaInicial))->format("Y-m")) {
+                    $mesInicio = new DateTime($strFechaInicial);
+                }
+
+                $arrMeses[] = [
+                    "nombre"=>$nombresMeses[$fecha ->format("F")],
+                    "fecha_inicial"=> $mesInicio ->format("Y-m-d"),
+                    "fecha_final"=> $mesFin ->format("Y-m-d")
+                ];
+
+                $fecha->modify('first day of next month');
+    
+                
+            }
+            
+
             $arrClasificadores = $this->model->selectClasificadores("det",$arrClasificadores);
             $arrDependenciasLoop = $this->model->selectSeccionesPresupuestales();
             $arrBases = getBases();
@@ -279,6 +327,7 @@
              * Consultas presupuestales
              */
             $arrGeneralBaseResumen = [];
+            $arrDatosMensuales = [];
             foreach ($arrBases as &$base) {
                 $con = $base['conexion'];
                 $arrGeneralResumen = [];
@@ -289,7 +338,18 @@
                     $dependencia['resumen'] = $this->setCuentaGeneralDatos($arrDetalle,"funcionamiento");
                     $dependencia['detalle'] = $arrDetalle;
                     $arrGeneralResumen[] = $dependencia['resumen'];
+
+                    foreach ($arrMeses as $meses) {
+                        $arrFiltros['fecha_inicial'] = $meses['fecha_inicial'];
+                        $arrFiltros['fecha_final'] = $meses['fecha_final'];
+
+                        $arrDetalle = $this->filtrarCuentas($con,$arrFiltros);
+                        $meses['resumen'] = $this->setCuentaGeneralDatos($arrDetalle,"funcionamiento");
+                        $arrDatosMensuales[] = $meses;    
+                    }
+
                 }
+                
                 unset($base['usuario']);
                 unset($base['base']);
                 unset($base['conexion']);
@@ -301,6 +361,7 @@
 
             $arrData = [
                 "datos"=>$arrBases,
+                "datosMensuales"=>$arrDatosMensuales,
                 "resumen"=>$this->setCuentaGeneralDatos($arrGeneralBaseResumen,"general"),
             ];
             return $arrData;

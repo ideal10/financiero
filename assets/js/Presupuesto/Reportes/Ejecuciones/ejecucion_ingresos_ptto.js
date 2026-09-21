@@ -6,8 +6,11 @@ const app = {
     components:{
         "multiselect":Multiselect,
         "multiselect-option":MultiselectOption,
-        "app-button":Button
+        "app-button":Button,
+        
     },
+    
+
     data() {
         return {
             isLoading:false,
@@ -38,6 +41,8 @@ const app = {
             arrAreas:[],
             arrExportData:[],
             arrData:[],
+            arrDatosMensuales:[],
+            //arrPres:[],
             arrVigencias:[
                 {id:1,nombre:"Vigencia actual"},
                 {id:2,nombre:"Reservas"},
@@ -48,9 +53,14 @@ const app = {
             ]
         }
     },
+
+    
     mounted() {
         this.getDatos()  
     },
+
+    
+
     methods: {
         getDatos:async function(){
             const response = await fetch(base_url+"/Presupuesto/Reportes/Ejecuciones/EjecucionIngresosPtto/getDatos");
@@ -95,6 +105,7 @@ const app = {
             const objData = await response.json()
             this.isLoading = false;
             this.arrExportData = objData.datos;
+            this.arrDatosMensuales = objData.datos.datosMensuales;
             this.$refs.tablaDatos.innerHTML = objData.html;
         },
         exportData:function(tipo){
@@ -159,6 +170,22 @@ const app = {
             form.submit();
             document.body.removeChild(form);
         },
+
+        showTab:function(tab){
+            let tabs = this.$refs.tabla.children;
+            let tabsContent = this.$refs.rTabsContent.children;
+            for (let i = 0; i < tabs.length; i++) {
+                tabs[i].classList.remove("active");
+                tabsContent[i].classList.remove("active")
+            }
+            tabs[tab-1].classList.add("active");
+            tabsContent[tab-1].classList.add("active")
+        },
+        
+        formatonumero: function(valor){
+         return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
+        },
+    
     },
     computed:{
         filterRubros:function(){
@@ -175,4 +202,241 @@ const app = {
         }
     }
 }
-Vue.createApp(app).mount("#myapp");
+
+
+
+const vueApp = Vue.createApp(app); 
+
+
+vueApp.component('line-chart4', {
+    props: ['resumen'],  
+
+    template: `
+    <div style="height:400px;width:400px;">
+        <canvas ref="canvas" width="400" height="400"></canvas>
+    </div>`,
+
+    watch: {
+        resumen: {
+            handler() {
+                if (this.resumen) {
+                    this.crearGrafica();
+                }
+            },
+            deep: true
+        }
+    },
+
+
+    methods: {
+
+        crearGrafica() {
+
+        const totalPresupuestado = Number(this.resumen.definitivo);
+        const totalRecaudado = Number(this.resumen.recaudo);
+
+        const ctx = this.$refs.canvas.getContext('2d');
+
+        new Chart(ctx, {
+            type: 'pie',
+            data: {
+                labels: ["Definitivo Total", "Recaudo Total"],
+                datasets: [{
+                    data: [totalPresupuestado, totalRecaudado],
+                    backgroundColor: ["rgba(54, 162, 235, 0.6)", "rgba(255, 99, 132, 0.6)"]
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    title: {
+                        display: true,
+                        text: "Definitivo vs. Recaudo (en millones)",
+                        font: {
+                            size: 16
+                        }
+                    },
+                    datalabels: {
+                        anchor: 'end',
+                        align: 'top',
+                        formatter: function(value) {
+                            return '$ ' + value.toLocaleString(); // Muestra el valor con separador de miles
+                        },
+                        color: '#000',
+                        font: {
+                            weight: 'bold',
+                            size: 8
+                        }
+                    }
+                },
+            }
+        });
+
+        }
+
+    
+      
+    }
+});
+
+vueApp.component('line-chart3', {
+    props: ['datosMensuales'],
+
+    template: '<canvas ref="canvas" width="400" height="200"></canvas>',
+
+    watch: {
+        datosMensuales: {
+            handler() {
+                if (this.datosMensuales.length > 0) {
+                    this.crearGrafica();
+                }
+            },
+            deep: true
+        }
+    },
+
+    methods: {
+        crearGrafica() {
+
+            const ctx = this.$refs.canvas.getContext('2d');
+
+            new Chart(ctx, {
+                type: 'bar',
+
+                data: {
+                    labels: this.datosMensuales.map(mes => mes.nombre),
+
+                    datasets: [
+                        {
+                            label: "Definitivo",
+                            data: this.datosMensuales.map(mes => mes.resumen.definitivo),
+                            backgroundColor: "rgba(54, 162, 235, 0.6)"
+                        },
+                        {
+                            label: "Recaudo",
+                            data: this.datosMensuales.map(mes => mes.resumen.total_recaudo),
+                            backgroundColor: "rgba(255, 99, 132, 0.6)"
+                        }
+                    ]
+                },
+
+                options: {
+                    plugins: {
+                        datalabels: {
+                            anchor: 'end',
+                            align: 'top',
+                            formatter: function(value) {
+                                return '$ ' + value.toLocaleString();
+                            },
+                            color: '#000',
+                            font: {
+                                weight: 'bold',
+                                size: 8
+                            }
+                        }
+                    },
+
+                    scales: {
+                        yAxes: [{
+                            ticks: {
+                                callback: function(value) {
+                                    return '$ ' + value.toLocaleString();
+                                },
+                                beginAtZero: true,
+                                fontSize: 10
+                            },
+                            scaleLabel: {
+                                display: true,
+                                labelString: 'Valor en millones ($)',
+                                fontSize: 14
+                            }
+                        }]
+                    }
+                }
+            });
+        }
+    }
+});
+
+vueApp.component('line-chart2', {
+    props: ['datosMensuales'],
+
+    template: '<canvas ref="canvas" width="400" height="200"></canvas>',
+    watch: {
+        datosMensuales: {
+            handler() {
+                if (this.datosMensuales.length > 0) {
+                    this.crearGrafica();
+                }
+            },
+            deep: true
+        }
+    },
+
+    methods: {
+         crearGrafica() {
+            // Crear el gráfico usando directamente Chart.js
+        const ctx = this.$refs.canvas.getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: this.datosMensuales.map(mes => mes.nombre),
+                datasets: [
+                {
+                    label: "Definitivo",
+                    data: this.datosMensuales.map(mes => mes.resumen.definitivo),
+                    borderColor: "rgba(54, 162, 235, 1)",
+                    backgroundColor: "rgba(54, 162, 235, 0.2)",
+                    fill: false
+                },
+                {
+                    label: "Recaudo",
+                    data: this.datosMensuales.map(mes => mes.resumen.total_recaudo),
+                    borderColor: "rgba(255, 99, 132, 1)",
+                    backgroundColor: "rgba(255, 99, 132, 0.2)",
+                    fill: false
+                }
+                ]
+            },
+            options: {
+                plugins: {
+                    datalabels: {
+                        anchor: 'end',
+                        align: 'top',
+                        formatter: function(value) {
+                            return '$ ' + value.toLocaleString(); // Muestra el valor con separador de miles
+                        },
+                        color: '#000',
+                        font: {
+                            weight: 'bold',
+                            size: 8
+                        }
+                    }
+                },
+                scales: {
+                yAxes: [{
+                    ticks: {
+                        callback: function(value) {
+                            return '$ ' + value.toLocaleString(); // Formato con separadores de miles
+                        },
+                        beginAtZero: true,
+                        fontSize: 10
+                    },
+                    scaleLabel: {
+                        display: true,
+                        labelString: 'Valor en millones ($)',
+                        fontSize: 14
+                    }
+                }]
+                }
+            },
+            plugins: [ChartDataLabels]
+        });
+         }
+        
+    }
+});
+
+vueApp.mount("#myapp");
+
