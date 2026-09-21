@@ -433,12 +433,16 @@
 			if(isset($_POST['ppto'][$x+1])){
 				$pdf->Line(40,$v,130,$v);
 				$pdf->Line(170,$v,260,$v);
-				$v2=$pdf->gety();
-				$pdf->Image($firma_digital.$_POST['firma'][$x], 120, 10, 60, 20, 'PNG');
+				
+				$v2 = $pdf->gety();
+
+				$pdf->Image($firma_digital.$_POST['firma'][$x], 55, $v2 - 20, 60, 20, 'PNG');
 				$pdf->Cell(150,4,''.$_POST['ppto'][$x],0,1,'C',false,0,0,false,'T','C');
 				$pdf->Cell(150,4,''.$_POST['nomcargo'][$x],0,1,'C',false,0,0,false,'T','C');
+
 				$pdf->SetY($v2);
-				$pdf->Image($firma_digital.$_POST['firma'][$x+1], 410, 10, 60, 20, 'PNG');
+
+				$pdf->Image($firma_digital.$_POST['firma'][$x+1], 185, $v2 - 20, 60, 20, 'PNG');
 				$pdf->Cell(410,4,''.$_POST['ppto'][$x+1],0,1,'C',false,0,0,false,'T','C');
 				$pdf->Cell(410,4,''.$_POST['nomcargo'][$x+1],0,1,'C',false,0,0,false,'T','C');
 
