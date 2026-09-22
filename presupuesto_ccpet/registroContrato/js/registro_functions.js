@@ -178,6 +178,16 @@ var app = new Vue({
                 {value:5, text:"Otro"},
                 {value:6, text:"Prestacion de servicios de apoyo a la gestión"},
             ],
+            tipoContratoGobernacion:1,
+            tipoContratoSecop:4,
+            tipoTercero:0,
+            objCesionTercero:{
+                cedulanit:"",
+                nombre:"",
+            },
+
+            arrContratosGobernacion:[],
+            arrContratosSecop:[],
             supervisor: '',
             supervisorName: '',
             isModalSupervisor: false,
@@ -366,6 +376,10 @@ var app = new Vue({
             this.supervisor = objData.arrCab.supervisor;
             this.supervisorName = objData.arrCab.nombre_supervisor;
             this.codArea = objData.arrCab.codAreaSupervisor.nombre_area;
+            this.objCesionTercero = {
+                cedulanit:objData.arrCab.cesion_contrato,
+                nombre:objData.arrCab.nombre_cesion
+            }
             /* this.tipoContrato = objData.arrCab.tipo_contrato;
             this.tipoDocumento = objData.arrCab.tipo_documento; */
         },
@@ -500,8 +514,15 @@ var app = new Vue({
                 }
                 this.isModalCdp = false;
             } else if (type=="tercero") {
-                this.terceroDoc = item.cedulanit;
-                this.terceroName = item.nombre;
+
+                if(this.tipoTercero == 0){
+                    this.terceroDoc = item.cedulanit;
+                    this.terceroName = item.nombre;
+                }else{
+                    this.objCesionTercero = item;
+                    this.tipoTercero = 0;
+                }
+
                 this.isModalTercero = false;
             } else if (type=="banco") {
                 this.numCuentaBanco = item.numero_cuenta;
@@ -763,6 +784,7 @@ var app = new Vue({
             formData.append("postcontractual_acta_terminacion",this.pdfActaTerminacion);
             formData.append("postcontractual_acta_liquidacion",this.pdfActaLiquidacion);
             formData.append("supervisor",this.supervisor);
+            formData.append("cesion_contrato",this.objCesionTercero.cedulanit);
 
             Swal.fire({
                 title:"¿Estás segur@ de guardar?",

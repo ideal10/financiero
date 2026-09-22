@@ -255,10 +255,35 @@
         }
 
         public function get_data_edit($id) {
-            $sql = "SELECT codigo AS consecutivo, contrato, fecha, cdp, tercero, valor, plazo,
-            plazo_dias, garantias, objeto, forma_pago, cuenta_banco, estado,fecha_inicio,fecha_terminacion,
-            secop_codigo,secop_url,es_adicion, vigencia, tipo_documento, tipo_contrato, supervisor, ingresa_almacen
-            FROM ccp_registro_contrato WHERE id = $id";
+            $sql = "SELECT
+                codigo AS consecutivo,
+                contrato,
+                fecha,
+                cdp,
+                tercero,
+                valor,
+                plazo,
+                plazo_dias,
+                garantias,
+                objeto,
+                forma_pago,
+                cuenta_banco,
+                estado,
+                fecha_inicio,
+                fecha_terminacion,
+                secop_codigo,
+                secop_url,
+                es_adicion,
+                vigencia,
+                tipo_documento,
+                tipo_contrato,
+                supervisor,
+                ingresa_almacen,
+                tipo_contrato_gobernacion,
+                tipo_secop,
+                cesion_contrato
+            FROM ccp_registro_contrato
+            WHERE id =$id";
             $data = $this->select($sql);
 
             $idSolicitud = $this->get_id_solicitud($data["cdp"]);
@@ -277,6 +302,7 @@
             $data['id_solicitud'] = $data_solicitud['id'];
 
             $data["nombre_supervisor"] = getNombreTercero($data["supervisor"]);
+            $data["nombre_cesion"] = $data["cesion_contrato"] != "" ? getNombreTercero($data["cesion_contrato"]) : "";
 
             $infoTercero = $this->get_infor_tercero($data["tercero"]);
             $data["banco"] = $infoTercero["banco"];
@@ -422,8 +448,33 @@
             $this->update($sqlSolicitud,[$data['tipo_documento'],$data['tipo_contrato'],$data['numero_acto'],$data['fecha_acto']]); */
             $vigencia = date("Y", strtotime($data["fecha"]));
             $consecutivo = $this->get_search_consecutivo($vigencia);
-            $sql = "INSERT INTO ccp_registro_contrato (codigo, contrato, fecha, vigencia, cdp, tercero, valor, plazo, plazo_dias, garantias,
-            objeto, estado, forma_pago, cuenta_banco,fecha_inicio,fecha_terminacion,secop_codigo,secop_url,tipo_documento,tipo_contrato, supervisor, ingresa_almacen) VALUES (?,?,?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? ,? ,?, ?, ?, ?, ?)";
+            $sql = "INSERT INTO ccp_registro_contrato (
+            codigo, 
+            contrato, 
+            fecha,
+            vigencia, 
+            cdp, 
+            tercero, 
+            valor, 
+            plazo, 
+            plazo_dias, 
+            garantias,
+            objeto, 
+            estado, 
+            forma_pago, 
+            cuenta_banco,
+            fecha_inicio,
+            fecha_terminacion,
+            secop_codigo,
+            secop_url,
+            tipo_documento,
+            tipo_contrato, 
+            supervisor, 
+            ingresa_almacen,
+            tipo_contrato_gobernacion,
+            tipo_secop,
+            cesion_contrato
+            ) VALUES (?,?,?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? ,? ,?, ?, ?, ?, ?, ?, ?,?)";
             
             $cab = [
                 $consecutivo + 1,
@@ -447,7 +498,10 @@
                 $data['tipo_documento'],
                 $data['tipo_contrato'],
                 $data['supervisor'],
-                $data['ingresa_almacen']
+                $data['ingresa_almacen'],
+                $data['tipo_contrato_gobernacion'],
+                $data['tipo_secop'],
+                $data['cesion_contrato']
             ];
 
             $id = $this->insert($sql, $cab);
@@ -462,8 +516,33 @@
             $sqlSolicitud = "UPDATE plan_solicitud_cdp SET tipo_contrato_o_acto =?,tipo_contrato=?,numero_acto=?,fecha_acto=? WHERE id = $data[id_solicitud]";
             $this->update($sqlSolicitud,[$data['tipo_documento'],$data['tipo_contrato'],$data['numero_acto'],$data['fecha_acto']]);
             $vigencia = date("Y", strtotime($data["fecha"]));
-            $sql = "UPDATE ccp_registro_contrato SET contrato=?, fecha=?, vigencia=?, cdp=?, tercero=?, valor=?, plazo=?, plazo_dias=?, garantias=?,
-            objeto=?,forma_pago=?, cuenta_banco=?,fecha_inicio=?,fecha_terminacion=?,secop_codigo=?,secop_url=?,es_adicion=?, tipo_documento=?, tipo_contrato=?, supervisor=?, ingresa_almacen = ? WHERE codigo = $intConsecutivo AND vigencia = '$vigencia'";
+
+            $sql = "UPDATE ccp_registro_contrato SET 
+            contrato=?, 
+            fecha=?, 
+            vigencia=?, 
+            cdp=?, 
+            tercero=?, 
+            valor=?, 
+            plazo=?, 
+            plazo_dias=?, 
+            garantias=?,
+            objeto=?,
+            forma_pago=?, 
+            cuenta_banco=?,
+            fecha_inicio=?,
+            fecha_terminacion=?,
+            secop_codigo=?,
+            secop_url=?,
+            es_adicion=?, 
+            tipo_documento=?, 
+            tipo_contrato=?, 
+            supervisor=?, 
+            ingresa_almacen = ?,
+            tipo_contrato_gobernacion =?,
+            tipo_secop =?,
+            cesion_contrato =?
+            WHERE codigo = $intConsecutivo AND vigencia = '$vigencia'";
             
             $cab = [
                 $data["contrato"],
@@ -486,7 +565,10 @@
                 $data['tipo_documento'],
                 $data['tipo_contrato'],
                 $data['supervisor'],
-                $data['ingresa_almacen']
+                $data['ingresa_almacen'],
+                $data['tipo_contrato_gobernacion'],
+                $data['tipo_secop'],
+                $data["cesion_contrato"]
             ];
 
             $request = $this->update($sql, $cab);
