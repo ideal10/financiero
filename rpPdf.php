@@ -1,5 +1,5 @@
 <?php
-    require_once("tcpdf/tcpdf_include.php");
+    require_once("tcpdf/tcpdf.php");
 	require('comun.inc');
 	require "funciones.inc";
     require 'funcionesSP.inc.php';
@@ -315,6 +315,18 @@
             
         }
 
+        $sql = "SELECT cesion_contrato FROM ccp_registro_contrato WHERE contrato = '$numeroContrato'";
+        $cesionContrato = mysqli_fetch_assoc(mysqli_query($linkbd, $sql))["cesion_contrato"];
+        $arrCesionContrato = ["cedulanit"=>"","nombre"=>""];
+
+        if($cesionContrato != ""){
+            $sql = "SELECT *,CASE WHEN razonsocial IS NULL OR razonsocial = ''
+            THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)
+            ELSE razonsocial END AS nombre
+            FROM terceros WHERE cedulanit = '$cesionContrato'";
+            $arrCesionContrato = mysqli_fetch_assoc(mysqli_query($linkbd, $sql));
+        }
+
         $pdf->SetFont('helvetica','B',8);
         $pdf->SetFillColor(153,221,255);
         $suscrito = CARGO == '' ? 'JEFE DE PRESUPUESTO' : CARGO;
@@ -428,6 +440,20 @@
         $pdf->MultiCell($ancho_celda, $altura, $objeto, "LRBT", 'L', true, 0, '', '', true, 0, false, true, 0, 'M', true);
 
         $nombres = [];
+
+        if($cesionContrato != ""){
+            $pdf->ln();
+            $pdf->SetFont('helvetica','B',8);
+            $pdf->SetFillColor(153,221,255);
+            $pdf->MultiCell(190,5,"CESIÓN DE CONTRATO","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->ln();
+            $pdf->SetFont('Helvetica','',8);
+            $pdf->SetFillColor(255,255,255);
+            $pdf->MultiCell(30,5,"DOCUMENTO:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(30,5,$arrCesionContrato["cedulanit"],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(30,5,"TERCERO:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(100,5,$arrCesionContrato["nombre"],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        }
 
         /* $pdf->MultiCell(30,10,"OBJETO:","LRBT",'LRBT',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(160,10,$objeto,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true); */

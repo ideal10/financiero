@@ -901,11 +901,39 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 						$_POST['cdp'] = $row[0];
 						$vigencia = $_SESSION['vigencia'];
 						//*** busca detalle cdp
-						$sqlr = "select ccpetrp.vigencia,ccpetrp.consvigencia,ccpetcdp.objeto,ccpetrp.estado,ccpetcdp.consvigencia, ccpetrp.valor,ccpetrp.saldo,ccpetrp.tercero, ccpetcdp.objeto from ccpetrp,ccpetcdp where ccpetcdp.consvigencia=$_POST[cdp] and ccpetrp.idcdp=ccpetcdp.consvigencia and ccpetrp.consvigencia=" . $_POST['rp'] . " and ccpetrp.vigencia=$_POST[vigencia] and ccpetrp.idcdp=ccpetcdp.consvigencia and ccpetcdp.vigencia='$row[1]' and ccpetrp.tipo_mov='201' and ccpetcdp.tipo_mov='201' order  by ccpetrp.vigencia,ccpetrp.consvigencia,ccpetcdp.objeto,ccpetrp.estado";
+						$sqlr = "SELECT 
+							rp.vigencia,
+							rp.consvigencia,
+							cdp.objeto,
+							rp.estado,
+							cdp.consvigencia, 
+							rp.valor,
+							rp.saldo,
+							rp.tercero, 
+							cdp.objeto,
+							co.cesion_contrato
+						FROM  
+							ccpetrp rp
+							LEFT JOIN ccpetcdp cdp  ON rp.idcdp=cdp.consvigencia 
+							AND rp.vigencia = cdp.vigencia
+							LEFT JOIN ccp_registro_contrato co ON co.contrato = rp.contrato
+						WHERE 
+							cdp.consvigencia=$_POST[cdp] 
+							AND rp.consvigencia=" . $_POST['rp'] . " 
+							AND rp.vigencia=$_POST[vigencia] 
+							AND cdp.vigencia='$row[1]' 
+							AND rp.tipo_mov='201' 
+							AND cdp.tipo_mov='201' 
+						ORDER BY 
+							rp.vigencia,
+							rp.consvigencia,
+							cdp.objeto,
+							rp.estado";
+						
 						$resp = mysqli_query($linkbd_V7, $sqlr);
 						$row = mysqli_fetch_row($resp);
 						$_POST['detallecdp'] = $row[2];
-						$_POST['tercero'] = $row[7];
+						$_POST['tercero'] = $row[9] != "" ? $row[9] : $row[7];
 						$_POST['ntercero'] = buscatercero($_POST['tercero']);
 						$_POST['regimen'] = buscaregimen($_POST['tercero']);
 						$_POST['valorrp'] = $row[5];

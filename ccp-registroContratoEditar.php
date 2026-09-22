@@ -235,6 +235,14 @@ date_default_timezone_set("America/Bogota");
 								</div>
 							</div>
 
+							<div class="form-control">
+								<label class="form-label" for="">Cesion de contrato</label>
+								<div class="d-flex">
+									<input type="text" v-model="objCesionTercero.cedulanit" @change="getSearch(1,'terceros');" @dblclick="isModalTercero=true;tipoTercero=1;getSearch(1,'terceros')" class="colordobleclik w-25">
+									<input type="text" :value="objCesionTercero.nombre" disabled>
+								</div>
+							</div>
+
 							<div class="d-flex w-100">
 								<div class="form-control w-15">
 									<label class="form-label" for="">PAA<span class="text-danger fw-bolder">*</span></label>

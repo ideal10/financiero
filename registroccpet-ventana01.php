@@ -91,7 +91,32 @@ date_default_timezone_set("America/Bogota");
 
 			$fecha = $_POST['vigencia'] . '-12-31';
 
-			$sqlr = "SELECT DC.vigencia, DC.consvigencia, DC.tercero, RP.detalle, RP.idcdp, RP.valor, CONCAT(tr.nombre1, ' ',tr.nombre2, ' ',tr.apellido1, ' ',tr.apellido2,tr.razonsocial) as nombreTercero  FROM ccpetdc AS DC, ccpetrp AS RP INNER JOIN terceros tr ON RP.tercero = tr.cedulanit WHERE DC.vigencia = '$_POST[vigencia]' AND DC.vigencia = RP.vigencia AND DC.consvigencia = RP.consvigencia $crit1 $crit2";
+			$sqlr = "SELECT 
+				DC.vigencia, 
+				DC.consvigencia, 
+				DC.tercero, 
+				RP.detalle, 
+				RP.idcdp, 
+				RP.valor, 
+				CONCAT(
+					tr.nombre1, ' ',
+					tr.nombre2, ' ',
+					tr.apellido1, ' ',
+					tr.apellido2,
+					tr.razonsocial
+				) as nombreTercero,
+				co.cesion_contrato  
+			FROM 
+				ccpetdc AS DC, 
+				ccpetrp AS RP 
+				LEFT JOIN ccp_registro_contrato co 
+        			ON co.contrato = RP.contrato
+				INNER JOIN terceros tr 
+					ON RP.tercero = tr.cedulanit 
+			WHERE 
+				DC.vigencia = '$_POST[vigencia]' 
+				AND DC.vigencia = RP.vigencia 
+				AND DC.consvigencia = RP.consvigencia $crit1 $crit2";
 
 			$resp = mysqli_query($linkbd_V7, $sqlr);
 			$con = 1;
@@ -110,6 +135,11 @@ date_default_timezone_set("America/Bogota");
 			while ($row = mysqli_fetch_row($resp)) {
 				$saldoRP = generaSaldoRPccpet($row[1], $row[0]);
 				if ($saldoRP != 0) {
+					if($row[7] != ""){
+						$row[6] = buscatercero($row[7]);
+						$row[2] = $row[7];
+					}
+
 					$detalle = str_replace('"', " ", $row[3]);
 					$con2 = $con + $_POST['numpos'];
 					echo "

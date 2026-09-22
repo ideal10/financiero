@@ -290,7 +290,8 @@
                 supervisor,
                 ingresa_almacen,
                 tipo_contrato_gobernacion,
-                tipo_secop
+                tipo_secop,
+                cesion_contrato
             FROM ccp_registro_contrato
             WHERE id =$id";
             $data = $this->select($sql);
@@ -311,6 +312,7 @@
             $data['id_solicitud'] = $data_solicitud['id'];
 
             $data["nombre_supervisor"] = getNombreTercero($data["supervisor"]);
+            $data["nombre_cesion"] = $data["cesion_contrato"] != "" ? getNombreTercero($data["cesion_contrato"]) : "";
 
             $infoTercero = $this->get_infor_tercero($data["tercero"]);
             $data["banco"] = $infoTercero["banco"];
@@ -478,8 +480,9 @@
             supervisor, 
             ingresa_almacen,
             tipo_contrato_gobernacion,
-            tipo_secop
-            ) VALUES (?,?,?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? ,? ,?, ?, ?, ?, ?, ?, ?)";
+            tipo_secop,
+            cesion_contrato
+            ) VALUES (?,?,?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ? ,? ,?, ?, ?, ?, ?, ?, ?,?)";
             
             $cab = [
                 $consecutivo + 1,
@@ -505,7 +508,8 @@
                 $data['supervisor'],
                 $data['ingresa_almacen'],
                 $data['tipo_contrato_gobernacion'],
-                $data['tipo_secop']
+                $data['tipo_secop'],
+                $data['cesion_contrato']
             ];
 
             $id = $this->insert($sql, $cab);
@@ -544,7 +548,8 @@
             supervisor=?, 
             ingresa_almacen = ?,
             tipo_contrato_gobernacion =?,
-            tipo_secop =?
+            tipo_secop =?,
+            cesion_contrato =?
             WHERE codigo = $intConsecutivo AND vigencia = '$vigencia'";
             
             $cab = [
@@ -570,7 +575,8 @@
                 $data['supervisor'],
                 $data['ingresa_almacen'],
                 $data['tipo_contrato_gobernacion'],
-                $data['tipo_secop']
+                $data['tipo_secop'],
+                $data["cesion_contrato"]
             ];
 
             $request = $this->update($sql, $cab);

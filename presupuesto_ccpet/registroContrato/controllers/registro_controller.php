@@ -267,7 +267,8 @@
                     "secop_codigo"=>$_POST['secop_codigo'],
                     "es_adicion"=>$_POST['es_adicion']=="false" ? 0 : 1,
                     "supervisor"=>$_POST['supervisor'],
-                    "ingresa_almacen" => $_POST['ingresa_almacen']
+                    "ingresa_almacen" => $_POST['ingresa_almacen'],
+                    "cesion_contrato"=>$_POST["cesion_contrato"]
                 ];
                 $opcion = "";
                 $items = json_decode($_POST["items"], true);
