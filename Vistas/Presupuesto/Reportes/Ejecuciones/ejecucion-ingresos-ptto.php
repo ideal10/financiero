@@ -131,9 +131,9 @@
                 <div class="w-25 cursor-pointer cards mb-3 ">
                     <div class="d-flex align-items-center p-2">
                         <div class="me-2 p-2">
-                        <svg xmlns="http://www.w3.org/2000/svg" height="25px" viewBox="0 0 576 512">
-                            <path fill="#194ec0" d="M64 0C28.7 0 0 28.7 0 64L0 448c0 35.3 28.7 64 64 64l256 0c35.3 0 64-28.7 64-64l0-19.3c-2.7 1.1-5.4 2-8.2 2.7l-60.1 15c-3 .7-6 1.2-9 1.4c-.9 .1-1.8 .2-2.7 .2l-64 0c-6.1 0-11.6-3.4-14.3-8.8l-8.8-17.7c-1.7-3.4-5.1-5.5-8.8-5.5s-7.2 2.1-8.8 5.5l-8.8 17.7c-2.9 5.9-9.2 9.4-15.7 8.8s-12.1-5.1-13.9-11.3L144 381l-9.8 32.8c-6.1 20.3-24.8 34.2-46 34.2L80 448c-8.8 0-16-7.2-16-16s7.2-16 16-16l8.2 0c7.1 0 13.3-4.6 15.3-11.4l14.9-49.5c3.4-11.3 13.8-19.1 25.6-19.1s22.2 7.8 25.6 19.1l11.6 38.6c7.4-6.2 16.8-9.7 26.8-9.7c15.9 0 30.4 9 37.5 23.2l4.4 8.8 8.9 0c-3.1-8.8-3.7-18.4-1.4-27.8l15-60.1c2.8-11.3 8.6-21.5 16.8-29.7L384 203.6l0-43.6-128 0c-17.7 0-32-14.3-32-32L224 0 64 0zM256 0l0 128 128 0L256 0zM549.8 139.7c-15.6-15.6-40.9-15.6-56.6 0l-29.4 29.4 71 71 29.4-29.4c15.6-15.6 15.6-40.9 0-56.6l-14.4-14.4zM311.9 321c-4.1 4.1-7 9.2-8.4 14.9l-15 60.1c-1.4 5.5 .2 11.2 4.2 15.2s9.7 5.6 15.2 4.2l60.1-15c5.6-1.4 10.8-4.3 14.9-8.4L512.1 262.7l-71-71L311.9 321z"/>
-                        </svg>
+                            <svg xmlns="http://www.w3.org/2000/svg" height="25px" viewBox="0 0 512 512">
+                                <path fill="#4a90c2" d="M64 32C28.7 32 0 60.7 0 96L0 416c0 35.3 28.7 64 64 64l384 0c35.3 0 64-28.7 64-64l0-224c0-35.3-28.7-64-64-64L80 128c-8.8 0-16-7.2-16-16s7.2-16 16-16l368 0c17.7 0 32-14.3 32-32s-14.3-32-32-32L64 32zM416 272a32 32 0 1 1 0 64 32 32 0 1 1 0-64z"/>
+                            </svg>
                         </div>
                         <div>
                             <h2 class="fs-3 fw-bold m-0">Definitivo </h2>
@@ -147,7 +147,7 @@
                     <div class="d-flex align-items-center p-2">
                         <div class="me-2 p-2">
                             <svg xmlns="http://www.w3.org/2000/svg" height="25px" viewBox="0 0 512 512">
-                                <path fill="#194ec0" d="M240.1 4.2c9.8-5.6 21.9-5.6 31.8 0l171.8 98.1L448 104l0 .9 47.9 27.4c12.6 7.2 18.8 22 15.1 36s-16.4 23.8-30.9 23.8L32 192c-14.5 0-27.2-9.8-30.9-23.8s2.5-28.8 15.1-36L64 104.9l0-.9 4.4-1.6L240.1 4.2zM64 224l64 0 0 192 40 0 0-192 64 0 0 192 48 0 0-192 64 0 0 192 40 0 0-192 64 0 0 196.3c.6 .3 1.2 .7 1.8 1.1l48 32c11.7 7.8 17 22.4 12.9 35.9S494.1 512 480 512L32 512c-14.1 0-26.5-9.2-30.6-22.7s1.1-28.1 12.9-35.9l48-32c.6-.4 1.2-.7 1.8-1.1L64 224z"/>
+                                <path fill="#419278" d="M512 80c0 18-14.3 34.6-38.4 48c-29.1 16.1-72.5 27.5-122.3 30.9c-3.7-1.8-7.4-3.5-11.3-5C300.6 137.4 248.2 128 192 128c-8.3 0-16.4 .2-24.5 .6l-1.1-.6C142.3 114.6 128 98 128 80c0-44.2 86-80 192-80S512 35.8 512 80zM160.7 161.1c10.2-.7 20.7-1.1 31.3-1.1c62.2 0 117.4 12.3 152.5 31.4C369.3 204.9 384 221.7 384 240c0 4-.7 7.9-2.1 11.7c-4.6 13.2-17 25.3-35 35.5c0 0 0 0 0 0c-.1 .1-.3 .1-.4 .2c0 0 0 0 0 0s0 0 0 0c-.3 .2-.6 .3-.9 .5c-35 19.4-90.8 32-153.6 32c-59.6 0-112.9-11.3-148.2-29.1c-1.9-.9-3.7-1.9-5.5-2.9C14.3 274.6 0 258 0 240c0-34.8 53.4-64.5 128-75.4c10.5-1.5 21.4-2.7 32.7-3.5zM416 240c0-21.9-10.6-39.9-24.1-53.4c28.3-4.4 54.2-11.4 76.2-20.5c16.3-6.8 31.5-15.2 43.9-25.5l0 35.4c0 19.3-16.5 37.1-43.8 50.9c-14.6 7.4-32.4 13.7-52.4 18.5c.1-1.8 .2-3.5 .2-5.3zm-32 96c0 18-14.3 34.6-38.4 48c-1.8 1-3.6 1.9-5.5 2.9C304.9 404.7 251.6 416 192 416c-62.8 0-118.6-12.6-153.6-32C14.3 370.6 0 354 0 336l0-35.4c12.5 10.3 27.6 18.7 43.9 25.5C83.4 342.6 135.8 352 192 352s108.6-9.4 148.1-25.9c7.8-3.2 15.3-6.9 22.4-10.9c6.1-3.4 11.8-7.2 17.2-11.2c1.5-1.1 2.9-2.3 4.3-3.4l0 3.4 0 5.7 0 26.3zm32 0l0-32 0-25.9c19-4.2 36.5-9.5 52.1-16c16.3-6.8 31.5-15.2 43.9-25.5l0 35.4c0 10.5-5 21-14.9 30.9c-16.3 16.3-45 29.7-81.3 38.4c.1-1.7 .2-3.5 .2-5.3zM192 448c56.2 0 108.6-9.4 148.1-25.9c16.3-6.8 31.5-15.2 43.9-25.5l0 35.4c0 44.2-86 80-192 80S0 476.2 0 432l0-35.4c12.5 10.3 27.6 18.7 43.9 25.5C83.4 438.6 135.8 448 192 448z"/>
                             </svg>
                         </div>
                         <div>
@@ -161,9 +161,10 @@
                 <div class="w-25 cursor-pointer cards mb-3 ">
                     <div class="d-flex align-items-center p-2">
                         <div class="me-2 p-2">
-                            <svg xmlns="http://www.w3.org/2000/svg" height="25px" viewBox="0 0 384 512">
-                                <path fill="#194ec0" d="M64 0C28.7 0 0 28.7 0 64L0 448c0 35.3 28.7 64 64 64l256 0c35.3 0 64-28.7 64-64l0-288-128 0c-17.7 0-32-14.3-32-32L224 0 64 0zM256 0l0 128 128 0L256 0zM64 80c0-8.8 7.2-16 16-16l64 0c8.8 0 16 7.2 16 16s-7.2 16-16 16L80 96c-8.8 0-16-7.2-16-16zm0 64c0-8.8 7.2-16 16-16l64 0c8.8 0 16 7.2 16 16s-7.2 16-16 16l-64 0c-8.8 0-16-7.2-16-16zm128 72c8.8 0 16 7.2 16 16l0 17.3c8.5 1.2 16.7 3.1 24.1 5.1c8.5 2.3 13.6 11 11.3 19.6s-11 13.6-19.6 11.3c-11.1-3-22-5.2-32.1-5.3c-8.4-.1-17.4 1.8-23.6 5.5c-5.7 3.4-8.1 7.3-8.1 12.8c0 3.7 1.3 6.5 7.3 10.1c6.9 4.1 16.6 7.1 29.2 10.9l.5 .1s0 0 0 0s0 0 0 0c11.3 3.4 25.3 7.6 36.3 14.6c12.1 7.6 22.4 19.7 22.7 38.2c.3 19.3-9.6 33.3-22.9 41.6c-7.7 4.8-16.4 7.6-25.1 9.1l0 17.1c0 8.8-7.2 16-16 16s-16-7.2-16-16l0-17.8c-11.2-2.1-21.7-5.7-30.9-8.9c0 0 0 0 0 0c-2.1-.7-4.2-1.4-6.2-2.1c-8.4-2.8-12.9-11.9-10.1-20.2s11.9-12.9 20.2-10.1c2.5 .8 4.8 1.6 7.1 2.4c0 0 0 0 0 0s0 0 0 0s0 0 0 0c13.6 4.6 24.6 8.4 36.3 8.7c9.1 .3 17.9-1.7 23.7-5.3c5.1-3.2 7.9-7.3 7.8-14c-.1-4.6-1.8-7.8-7.7-11.6c-6.8-4.3-16.5-7.4-29-11.2l-1.6-.5s0 0 0 0c-11-3.3-24.3-7.3-34.8-13.7c-12-7.2-22.6-18.9-22.7-37.3c-.1-19.4 10.8-32.8 23.8-40.5c7.5-4.4 15.8-7.2 24.1-8.7l0-17.3c0-8.8 7.2-16 16-16z"/>
+                            <svg xmlns="http://www.w3.org/2000/svg" height="25px" viewBox="0 0 576 512">
+                                <path fill="#d6b866" d="M304 240l0-223.4c0-9 7-16.6 16-16.6C443.7 0 544 100.3 544 224c0 9-7.6 16-16.6 16L304 240zM32 272C32 150.7 122.1 50.3 239 34.3c9.2-1.3 17 6.1 17 15.4L256 288 412.5 444.5c6.7 6.7 6.2 17.7-1.5 23.1C371.8 495.6 323.8 512 272 512C139.5 512 32 404.6 32 272zm526.4 16c9.3 0 16.6 7.8 15.4 17c-7.7 55.9-34.6 105.6-73.9 142.3c-6 5.6-15.4 5.2-21.2-.7L320 288l238.4 0z"/>
                             </svg>
+                            
                         </div>
                         <div>
                             <h2 class="fs-3 fw-bold m-0">Saldo por recaudar</h2>
@@ -176,8 +177,8 @@
                  <div class="w-25 cursor-pointer cards mb-3 ">
                     <div class="d-flex align-items-center p-4">
                         <div class="me-2 p-1">
-                            <svg xmlns="http://www.w3.org/2000/svg"  height="35px" viewBox="0 0 384 512" >
-                                <path fill="#194ec0" d="M374.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-320 320c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l320-320zM128 128A64 64 0 1 0 0 128a64 64 0 1 0 128 0zM384 384a64 64 0 1 0 -128 0 64 64 0 1 0 128 0z"/>
+                            <svg xmlns="http://www.w3.org/2000/svg" height="35px" viewBox="0 0 512 512">
+                                <path fill="#3f6b8c" d="M64 64c0-17.7-14.3-32-32-32S0 46.3 0 64L0 400c0 44.2 35.8 80 80 80l400 0c17.7 0 32-14.3 32-32s-14.3-32-32-32L80 416c-8.8 0-16-7.2-16-16L64 64zm406.6 86.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L320 210.7l-57.4-57.4c-12.5-12.5-32.8-12.5-45.3 0l-112 112c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0L240 221.3l57.4 57.4c12.5 12.5 32.8 12.5 45.3 0l128-128z"/>
                             </svg>
                         </div>
                         <div>
@@ -194,7 +195,7 @@
             <div class="d-flex w-100 justify-center flex-column">
                 <div class="d-flex w-100 justify-center">
                     <div class="w-50 justify-center m-4">
-                        <h2 style="text-align: center;">Gráfico de Pastel: Proporción de Recaudado Total frente al Presupuestado Total</h2>
+                        <h2 style="text-align: center;"> Proporción de Recaudado Total frente al Presupuestado Total</h2>
                         <div class="d-flex w-100 justify-center">
                             <div class="w-100 h-100">
                                 <div class="w-100">
@@ -206,7 +207,7 @@
                     </div>
 
                     <div class="w-50 justify-center m-4">
-                        <h2 style="text-align: center;">Gráfico de Doughnutt: Proporción de Recaudado Total frente Saldo Total</h2>
+                        <h2 style="text-align: center;">Proporción de Recaudado Total frente al Saldo por Recaudar</h2>
                         <div class="d-flex w-100 justify-center">
                             <div class="w-100 h-100">
                                 <div class="w-100">
@@ -220,7 +221,7 @@
 
                 <div class="d-flex w-100 justify-center">
                     <div class="w-50 justify-center m-4">
-                        <h2 style="text-align: center;">Gráfico de Líneas: Tendencia Mensual</h2>
+                        <h2 style="text-align: center;">Tendencia Mensual Definitivo vs Recaudo</h2>
                         <div class="d-flex w-100 justify-center">
                             <div class="w-100 h-100">
                                 <div class="w-100">
@@ -231,7 +232,7 @@
                     </div>
 
                     <div class="w-50 justify-center m-4">
-                        <h2 style="text-align: center;">Gráfico de Líneas: Tendencia Mensual Recaudo</h2>
+                        <h2 style="text-align: center;">Tendencia Mensual Recaudo</h2>
                         <div class="d-flex w-100 justify-center">
                             <div class="w-100 h-100">
                                 <div class="w-100">
@@ -245,7 +246,7 @@
                 <div class="d-flex w-100 justify-center">
 
                 <div class="w-45 justify-center m-4">
-                        <h2 style="text-align: center;">Gráfico de Barras: Comparación Mensual de Presupuestado vs Recaudado</h2>
+                        <h2 style="text-align: center;">Comparación Mensual de Definitivo vs Recaudo</h2>
                     <div class="d-flex w-100 justify-center">
                             <div class="w-100 h-100">
                                 <div class="w-100">
@@ -259,7 +260,7 @@
 
 
                     <div class="w-30 justify-center m-4">
-                        <h2 style="text-align: center;">Gráfico de Barras: Tendencia Mensual Recaudo</h2>
+                        <h2 style="text-align: center;">Tendencia Mensual Recaudo</h2>
                     <div class="d-flex w-100 justify-center">
                             <div class="w-100 h-100">
                                 <div class="w-100">

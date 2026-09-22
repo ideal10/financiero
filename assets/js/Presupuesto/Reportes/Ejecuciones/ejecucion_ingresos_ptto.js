@@ -238,7 +238,7 @@ vueApp.component('line-chart8', {
                         {
                             label: "Recaudo",
                             data: this.datosMensuales.map(mes => mes.resumen.recaudo),
-                            backgroundColor: "rgba(255, 99, 132, 0.6)"
+                            backgroundColor: "rgba(65, 146, 120,0.6)"
                         }
                     ]
                 },
@@ -323,8 +323,8 @@ vueApp.component('line-chart7', {
                 {
                     label: "Recaudo",
                     data: this.datosMensuales.map(mes => mes.resumen.recaudo),
-                    borderColor: "rgba(255, 99, 132, 1)",
-                    backgroundColor: "rgba(255, 99, 132, 0.2)",
+                    borderColor: "rgb(65, 146, 120)",
+                    backgroundColor: "rgba(65, 146, 120,0.2)",
                     fill: false
                 }
                 ]
@@ -425,9 +425,9 @@ vueApp.component('line-chart6', {
                         ],
 
                         backgroundColor: [
-                            "rgba(54, 162, 235, 0.6)",
-                            "rgba(255, 99, 132, 0.6)",
-                            "rgba(75, 192, 192, 0.6)"
+                            "rgba(74, 144, 194,0.6)",
+                            "rgba(65, 146, 120,0.6)",
+                            "rgba(214, 184, 102,0.6)"
                         ]
                     }]
                 },
@@ -532,10 +532,10 @@ vueApp.component('line-chart5', {
         new Chart(ctx, {
             type: 'doughnut',
             data: {
-                labels: ["Recaudo", "Saldo"],
+                labels: ["Recaudo", "Saldo por recaudar"],
                 datasets: [{
                     data: [totalRecaudado, totalSaldo ],
-                    backgroundColor: ["rgba(54, 162, 235, 0.6)", "rgba(255, 99, 132, 0.6)"]
+                    backgroundColor: ["rgb(74, 144, 194)", "rgb(214, 184, 102)"]
                 }]
             },
             options: {
@@ -555,7 +555,7 @@ vueApp.component('line-chart5', {
                             return ((value / total) * 100).toFixed(1) + '%';
                         },
 
-                        color: '#fff',
+                        color: '#000',
                         font: {
                             weight: 'bold',
                             size: 16
@@ -620,7 +620,7 @@ vueApp.component('line-chart4', {
                 labels: ["Definitivo Total", "Recaudo Total"],
                 datasets: [{
                     data: [totalPresupuestado, totalRecaudado],
-                    backgroundColor: ["rgba(54, 162, 235, 0.6)", "rgba(255, 99, 132, 0.6)"]
+                    backgroundColor: ["rgb(74, 144, 194)", "rgb(65, 146, 120)"]
                 }]
             },
             options: {
@@ -702,12 +702,12 @@ vueApp.component('line-chart3', {
                         {
                             label: "Definitivo",
                             data: this.datosMensuales.map(mes => mes.resumen.definitivo),
-                            backgroundColor: "rgba(54, 162, 235, 0.6)"
+                            backgroundColor: "rgba(74, 144, 194,0.6)"
                         },
                         {
                             label: "Recaudo",
                             data: this.datosMensuales.map(mes => mes.resumen.recaudo),
-                            backgroundColor: "rgba(255, 99, 132, 0.6)"
+                            backgroundColor: "rgba(65, 146, 120,0.6)"
                         }
                     ]
                 },
@@ -791,15 +791,15 @@ vueApp.component('line-chart2', {
                 {
                     label: "Definitivo",
                     data: this.datosMensuales.map(mes => mes.resumen.definitivo),
-                    borderColor: "rgba(54, 162, 235, 1)",
+                    borderColor: "#4A90C2",
                     backgroundColor: "rgba(54, 162, 235, 0.2)",
                     fill: false
                 },
                 {
                     label: "Recaudo",
                     data: this.datosMensuales.map(mes => mes.resumen.recaudo),
-                    borderColor: "rgba(255, 99, 132, 1)",
-                    backgroundColor: "rgba(255, 99, 132, 0.2)",
+                    borderColor: "rgb(65, 146, 120)",
+                    backgroundColor: "rgba(65, 146, 120,0.2)",
                     fill: false
                 }
                 ]
