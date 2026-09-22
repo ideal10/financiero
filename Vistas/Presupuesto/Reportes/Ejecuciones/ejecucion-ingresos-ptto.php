@@ -205,7 +205,20 @@
                         </div>
                     </div>
 
+                    <div class="w-50 justify-center m-4">
+                        <h2 style="text-align: center;">Gráfico de Doughnutt: Proporción de Recaudado Total frente Saldo Total</h2>
+                        <div class="d-flex w-100 justify-center">
+                            <div class="w-100 h-100">
+                                <div class="w-100">
+                                    <line-chart5 :resumen="arrExportData.resumen"></line-chart5>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>   
 
+
+                <div class="d-flex w-100 justify-center">
                     <div class="w-50 justify-center m-4">
                         <h2 style="text-align: center;">Gráfico de Líneas: Tendencia Mensual</h2>
                         <div class="d-flex w-100 justify-center">
@@ -216,19 +229,58 @@
                             </div>
                         </div>
                     </div>
-                </div>   
-                
-                <div class="d-flex w-100 justify-center m-4">
-                    <h2>Gráfico de Barras: Comparación Mensual de Presupuestado vs Recaudado</h2>
-                </div>
-                <div class="d-flex w-100 justify-center">
 
-                    <div class="w-50 h-50">
-                        <div class="w-100">
-                            <line-chart3 :datos-mensuales="arrDatosMensuales"></line-chart3>
+                    <div class="w-50 justify-center m-4">
+                        <h2 style="text-align: center;">Gráfico de Líneas: Tendencia Mensual Recaudo</h2>
+                        <div class="d-flex w-100 justify-center">
+                            <div class="w-100 h-100">
+                                <div class="w-100">
+                                    <line-chart7 :datos-mensuales="arrDatosMensuales"></line-chart7>
+                                </div>
+                            </div>
                         </div>
                     </div>
-                </div>
+                </div>   
+
+                <div class="d-flex w-100 justify-center">
+
+                <div class="w-45 justify-center m-4">
+                        <h2 style="text-align: center;">Gráfico de Barras: Comparación Mensual de Presupuestado vs Recaudado</h2>
+                    <div class="d-flex w-100 justify-center">
+                            <div class="w-100 h-100">
+                                <div class="w-100">
+                                    <line-chart3 :datos-mensuales="arrDatosMensuales"></line-chart3>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    
+
+
+                    <div class="w-30 justify-center m-4">
+                        <h2 style="text-align: center;">Gráfico de Barras: Tendencia Mensual Recaudo</h2>
+                    <div class="d-flex w-100 justify-center">
+                            <div class="w-100 h-100">
+                                <div class="w-100">
+                                    <line-chart8 :datos-mensuales="arrDatosMensuales"></line-chart8>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <div class="w-25 justify-center m-4">
+                        <h2 style="text-align: center;">Gráfico de barras horizontal</h2>
+                        <div class="d-flex w-100 justify-center">
+                            <div class="w-100 h-100">
+                                <div class="w-100">
+                                    <line-chart6 :resumen="arrExportData.resumen"></line-chart6>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>   
              
             </div>               
 
