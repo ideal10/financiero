@@ -52,7 +52,8 @@
                 u.nom_usu as nombre,
                 u.cc_usu as documento,
                 det.fecha_inicial,
-                det.fecha_final
+                det.fecha_final,
+                det.orden
                 FROM adm_firma_det det 
                 INNER JOIN usuarios u ON det.usuario = u.id_usu
                 WHERE det.firma_id = $this->intConsecutivo";
@@ -87,8 +88,8 @@
         private function insertDatosDet($data){
             $this->delete("DELETE FROM adm_firma_det WHERE firma_id = $this->intConsecutivo");
             foreach ($data as $e) {
-                $sql = "INSERT INTO adm_firma_det(firma_id,usuario,cargo,fecha_inicial,fecha_final) VALUES(?,?,?,?,?)";
-                $this->insert($sql,[ $this->intConsecutivo, $e['id'], $e['cargo'], $e['fecha_inicial'], $e['fecha_final']]);
+                $sql = "INSERT INTO adm_firma_det(firma_id,usuario,cargo,fecha_inicial,fecha_final,orden) VALUES(?,?,?,?,?,?)";
+                $this->insert($sql,[ $this->intConsecutivo, $e['id'], $e['cargo'], $e['fecha_inicial'], $e['fecha_final'],$e['orden']]);
             }
         }
 

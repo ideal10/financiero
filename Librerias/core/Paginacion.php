@@ -1408,6 +1408,17 @@
         $request = $con->select_all($sql);
         $totalRecords = $con->select($sqlTotal)['total'];
 
+        array_push($request, [
+            "id" => '0',
+            "nombre" => "BENEFICIARIO",
+            "usuario" => "BENEFICIARIO",
+            "documento" => "0000",
+            "estado" => "S",
+            "img" => "",
+            "perfil" => "BENEFICIARIO",
+            "cargo" => "BENEFICIARIO"
+        ]);
+
         $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
         $totalPages = $totalPages == 0 ? 1 : $totalPages;
         

@@ -28,9 +28,8 @@ const app = {
 			//Variables
             strNombre:"",
             strFecha:new Date().toISOString().split("T")[0],
-            objUsuario:{"nombre":"","documento":""},
+            objUsuario:{nombre:"",documento:"", orden:"0"},
             intConsecutivo:"",
-            intOrden:1,
             intEstado:1,
             intModulo:"",
             errores:[],
@@ -158,13 +157,21 @@ const app = {
                 Swal.fire("Atención!","Debe seleccionar un firmante","warning");
                 return false;
             }
+            const hoy = new Date().toISOString().split("T")[0];
 
-            this.arrDetalle.push(JSON.parse(JSON.stringify(this.objUsuario)));
+            const anioActual = new Date().getFullYear();
+            const ultimoDiaAnio = `${anioActual}-12-31`;
+
+            const nuevoItem = JSON.parse(JSON.stringify(this.objUsuario));
+            nuevoItem.orden = "0";
+            nuevoItem.fecha_inicial = hoy;
+            nuevoItem.fecha_final = ultimoDiaAnio;
+            this.arrDetalle.push(nuevoItem);
         },
 
         delItem:function(data){
             let index = this.arrDetalle.findIndex(function(e){
-                return e.codigo_sector == data.codigo_sector && e.codigo_programa == data.codigo_programa && e.codigo_producto == data.codigo_producto;
+                return e.id == data.id;
             });
             this.arrDetalle.splice(index,1);
         },
