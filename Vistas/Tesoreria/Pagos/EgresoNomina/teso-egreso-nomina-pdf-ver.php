@@ -290,7 +290,7 @@
 				['x' => 115, 'y' => 240, 'titulo' => 'Firma', 'cc' => false] // Bloque 2 sin CC/NIT
 			];
 
-			if($intTipoEgreso == 1){
+			if($intTipoEgreso == 91){
 				$arrFinal[] = [ 
 					"nombre" => $arrData['nombre_tercero'],
 					"documento"=> $arrData['tercero'],
