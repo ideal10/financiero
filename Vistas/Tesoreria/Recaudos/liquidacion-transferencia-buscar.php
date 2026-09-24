@@ -1,7 +1,7 @@
 <?php 
     headerAdmin($data);
 ?>
-
+<input type="hidden" value = "<?=$data['tipo_liquidacion']?>" ref="tipoLiquidacion">
 <div class="d-flex">
     <div class="form-control">
         <label class="form-label " for="">Fecha inicial:</label>
@@ -56,7 +56,7 @@
             </tr>
         </thead>
         <tbody>
-            <tr v-for="(data,index) in arrData" :key="index" v-if="arrData.length > 0" @dblclick="view(data.id_recaudo)">
+            <tr v-for="(data,index) in arrData" :key="index" v-if="arrData.length > 0" @dblclick="view(data.id_recaudo,'liquidacion_transferencia')">
                 <td class="text-center">{{data.id_recaudo}}</td>
                 <td>{{data.concepto}}</td>
                 <td>{{data.tercero}}</td>
@@ -71,7 +71,8 @@
                 </td>
                 <td>
                    <div class="d-flex justify-center gap-2">
-                        <app-button btn="editar" @click="view(data.id_recaudo)"></app-button>
+                        <app-button btn="pdf" @click="pdf(data.id_recaudo)"></app-button>
+                        <app-button btn="editar" @click="view(data.id_recaudo,'liquidacion_transferencia')"></app-button>
                         <?php if(checkPermiso("d","tesoreria/liquidaciones/transferencia/buscar")){?> 
                         <app-button btn="eliminar" v-if="data.estado == 'S' && data.recaudo_transferencia == 0 " @click="anular(data.id_recaudo)"></app-button> 
                         <?php }?>

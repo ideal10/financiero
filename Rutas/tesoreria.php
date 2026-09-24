@@ -42,15 +42,15 @@
     $router->setRoute("tesoreria/recaudos/ingresos-internos/ver/","Tesoreria/Recaudos/RecaudoIngresosInternos/ver");
     $router->setRoute("tesoreria/recaudos/ingresos-internos/pdf/","Tesoreria/Recaudos/RecaudoIngresosInternos/pdf");
     
-    $router->setRoute("tesoreria/liquidaciones/ingresos-internos/buscar/","Tesoreria/Recaudos/LiquidacionIngresosInternos/buscar");
-    $router->setRoute("tesoreria/liquidaciones/ingresos-internos/crear/","Tesoreria/Recaudos/LiquidacionIngresosInternos/crear");
-    $router->setRoute("tesoreria/liquidaciones/ingresos-internos/ver/","Tesoreria/Recaudos/LiquidacionIngresosInternos/ver");
-    $router->setRoute("tesoreria/liquidaciones/ingresos-internos/pdf/","Tesoreria/Recaudos/LiquidacionIngresosInternos/pdf");
+    $router->setRoute("tesoreria/liquidaciones/ingresos-internos/buscar/","Tesoreria/Recaudos/Liquidaciones/buscar");
+    $router->setRoute("tesoreria/liquidaciones/ingresos-internos/crear/","Tesoreria/Recaudos/Liquidaciones/crear");
+    $router->setRoute("tesoreria/liquidaciones/ingresos-internos/ver/","Tesoreria/Recaudos/Liquidaciones/ver");
+    $router->setRoute("tesoreria/liquidaciones/ingresos-internos/pdf/","Tesoreria/Recaudos/Liquidaciones/pdf");
 
-    $router->setRoute("tesoreria/liquidaciones/transferencia/buscar/","Tesoreria/Recaudos/LiquidacionTransferencia/buscar");
-    $router->setRoute("tesoreria/liquidaciones/transferencia/crear/","Tesoreria/Recaudos/LiquidacionTransferencia/crear");
-    $router->setRoute("tesoreria/liquidaciones/transferencia/ver/","Tesoreria/Recaudos/LiquidacionTransferencia/ver");
-    $router->setRoute("tesoreria/liquidaciones/transferencia/pdf/","Tesoreria/Recaudos/LiquidacionTransferencia/pdf");
+    $router->setRoute("tesoreria/liquidaciones/transferencia/buscar/","Tesoreria/Recaudos/Liquidaciones/buscarTransferencia");
+    $router->setRoute("tesoreria/liquidaciones/transferencia/crear/","Tesoreria/Recaudos/Liquidaciones/crearTransferencia");
+    $router->setRoute("tesoreria/liquidaciones/transferencia/ver/","Tesoreria/Recaudos/Liquidaciones/verTransferencia");
+    $router->setRoute("tesoreria/liquidaciones/transferencia/pdf/","Tesoreria/Recaudos/Liquidaciones/pdf");
 
     //Otros recaudos
     $router->setRoute("tesoreria/ingresos/otros-recaudos/ver/","Tesoreria/Ingresos/OtrosRecaudos/ver");
