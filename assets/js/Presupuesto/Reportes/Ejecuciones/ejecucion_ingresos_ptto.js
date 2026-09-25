@@ -208,9 +208,17 @@ const app = {
 const vueApp = Vue.createApp(app); 
 
 vueApp.component('line-chart8', {
+
     props: ['datosMensuales'],
 
     template: '<canvas ref="canvas" width="400" height="200"></canvas>',
+
+    data() {
+        return {
+            chart:null
+        };
+    },
+
 
     watch: {
         datosMensuales: {
@@ -226,9 +234,13 @@ vueApp.component('line-chart8', {
     methods: {
         crearGrafica() {
 
+            if (this.chart) {
+                this.chart.destroy();
+            }
+
             const ctx = this.$refs.canvas.getContext('2d');
 
-            new Chart(ctx, {
+            this.chart = new Chart(ctx, {
                 type: 'bar',
 
                 data: {
@@ -299,6 +311,13 @@ vueApp.component('line-chart7', {
     props: ['datosMensuales'],
 
     template: '<canvas ref="canvas" width="400" height="200"></canvas>',
+
+    data() {
+        return {
+            chart:null
+        }
+    },
+
     watch: {
         datosMensuales: {
             handler() {
@@ -311,74 +330,78 @@ vueApp.component('line-chart7', {
     },
 
     methods: {
-         crearGrafica() {
-            // Crear el gráfico usando directamente Chart.js
-        const ctx = this.$refs.canvas.getContext('2d');
-        new Chart(ctx, {
-            type: 'line',
-            data: {
-                labels: this.datosMensuales.map(mes => mes.nombre),
-                datasets: [
-                
-                {
-                    label: "Recaudo",
-                    data: this.datosMensuales.map(mes => mes.resumen.recaudo),
-                    borderColor: "rgb(65, 146, 120)",
-                    backgroundColor: "rgba(65, 146, 120,0.2)",
-                    fill: false
-                }
-                ]
-            },
-            options: {
-                plugins: {
-                    datalabels: {
-                        anchor: 'end',
-                        align: 'top',
-                        formatter: function(value) {
-                            return '$ ' + (value / 1000000).toLocaleString('es-CO', {
-                                maximumFractionDigits: 0
-                            });
-                        },
-                        color: '#000',
-                        font: {
-                            weight: 'bold',
-                            size: 8
-                        }
+        crearGrafica() {
+
+            if (this.chart) {
+                this.chart.destroy();
+            }
+            
+            const ctx = this.$refs.canvas.getContext('2d');
+            this.chart=new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: this.datosMensuales.map(mes => mes.nombre),
+                    datasets: [
+                    
+                    {
+                        label: "Recaudo",
+                        data: this.datosMensuales.map(mes => mes.resumen.recaudo),
+                        borderColor: "rgb(65, 146, 120)",
+                        backgroundColor: "rgba(65, 146, 120,0.2)",
+                        fill: false
                     }
+                    ]
                 },
-
-                tooltips: {
-                        callbacks: {
-                            label: function(tooltipItem, data) {
-
-                                const value = data.datasets[tooltipItem.datasetIndex]
-                                    .data[tooltipItem.index];
-
-                                return '$ ' + Number(value).toLocaleString('es-CO');
+                options: {
+                    plugins: {
+                        datalabels: {
+                            anchor: 'end',
+                            align: 'top',
+                            formatter: function(value) {
+                                return '$ ' + (value / 1000000).toLocaleString('es-CO', {
+                                    maximumFractionDigits: 0
+                                });
+                            },
+                            color: '#000',
+                            font: {
+                                weight: 'bold',
+                                size: 8
                             }
                         }
                     },
 
-                scales: {
-                yAxes: [{
-                    ticks: {
-                        callback: function(value) {
-                            return '$ ' + value.toLocaleString(); // Formato con separadores de miles
+                    tooltips: {
+                            callbacks: {
+                                label: function(tooltipItem, data) {
+
+                                    const value = data.datasets[tooltipItem.datasetIndex]
+                                        .data[tooltipItem.index];
+
+                                    return '$ ' + Number(value).toLocaleString('es-CO');
+                                }
+                            }
                         },
-                        beginAtZero: true,
-                        fontSize: 10
-                    },
-                    scaleLabel: {
-                        display: true,
-                        labelString: 'Valor en millones ($)',
-                        fontSize: 14
+
+                    scales: {
+                    yAxes: [{
+                        ticks: {
+                            callback: function(value) {
+                                return '$ ' + value.toLocaleString(); // Formato con separadores de miles
+                            },
+                            beginAtZero: true,
+                            fontSize: 10
+                        },
+                        scaleLabel: {
+                            display: true,
+                            labelString: 'Valor en millones ($)',
+                            fontSize: 14
+                        }
+                    }]
                     }
-                }]
-                }
-            },
-            plugins: [ChartDataLabels]
-        });
-         }
+                },
+                plugins: [ChartDataLabels]
+            });
+        }
         
     }
 });
@@ -388,6 +411,12 @@ vueApp.component('line-chart6', {
     props: ['resumen'],
 
     template: '<canvas ref="canvas" width="400" height="200"></canvas>',
+
+    data() {
+        return {
+            chart:null
+        }
+    },
 
     watch: {
         resumen: {
@@ -403,9 +432,13 @@ vueApp.component('line-chart6', {
     methods: {
         crearGrafica() {
 
+            if (this.chart) {
+                this.chart.destroy();
+            }
+
             const ctx = this.$refs.canvas.getContext('2d');
 
-            new Chart(ctx, {
+            this.chart=new Chart(ctx, {
                 type: 'horizontalBar',
 
                 data: {
@@ -507,6 +540,12 @@ vueApp.component('line-chart5', {
         <canvas ref="canvas" width="400" height="400"></canvas>
     </div>`,
 
+    data() {
+        return {
+            chart:null
+        }
+    },
+
     watch: {
         resumen: {
             handler() {
@@ -522,60 +561,63 @@ vueApp.component('line-chart5', {
     methods: {
 
         crearGrafica() {
-
+            
+            if (this.chart) {
+                this.chart.destroy();
+            }
         
-        const totalRecaudado = Number(this.resumen.recaudo);
-        const totalSaldo = Number(this.resumen.saldo);
+            const totalRecaudado = Number(this.resumen.recaudo);
+            const totalSaldo = Number(this.resumen.saldo);
 
-        const ctx = this.$refs.canvas.getContext('2d');
+            const ctx = this.$refs.canvas.getContext('2d');
 
-        new Chart(ctx, {
-            type: 'doughnut',
-            data: {
-                labels: ["Recaudo", "Saldo por recaudar"],
-                datasets: [{
-                    data: [totalRecaudado, totalSaldo ],
-                    backgroundColor: ["rgb(74, 144, 194)", "rgb(214, 184, 102)"]
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: {
-                        position: 'bottom'
-                    },
-
-                    datalabels: {
-                        formatter: (value, context) => {
-                            const data = context.chart.data.datasets[0].data;
-
-                            const total = data.reduce((a, b) => a + b, 0);
-
-                            return ((value / total) * 100).toFixed(1) + '%';
+            this.chart=new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ["Recaudo", "Saldo por recaudar"],
+                    datasets: [{
+                        data: [totalRecaudado, totalSaldo ],
+                        backgroundColor: ["rgb(74, 144, 194)", "rgb(214, 184, 102)"]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
                         },
 
-                        color: '#000',
-                        font: {
-                            weight: 'bold',
-                            size: 16
+                        datalabels: {
+                            formatter: (value, context) => {
+                                const data = context.chart.data.datasets[0].data;
+
+                                const total = data.reduce((a, b) => a + b, 0);
+
+                                return ((value / total) * 100).toFixed(1) + '%';
+                            },
+
+                            color: '#000',
+                            font: {
+                                weight: 'bold',
+                                size: 16
+                            }
                         }
-                    }
-                },
+                    },
 
-                tooltips: {
-                    callbacks: {
-                        label: function(tooltipItem, data) {
+                    tooltips: {
+                        callbacks: {
+                            label: function(tooltipItem, data) {
 
-                            const value = data.datasets[tooltipItem.datasetIndex]
-                                .data[tooltipItem.index];
+                                const value = data.datasets[tooltipItem.datasetIndex]
+                                    .data[tooltipItem.index];
 
-                            return '$ ' + Number(value).toLocaleString('es-CO');
+                                return '$ ' + Number(value).toLocaleString('es-CO');
+                            }
                         }
                     }
                 }
-            }
-        });
+            });
 
         }
 
@@ -583,7 +625,6 @@ vueApp.component('line-chart5', {
       
     }
 });
-
 
 vueApp.component('line-chart4', {
     props: ['resumen'],  
@@ -593,6 +634,12 @@ vueApp.component('line-chart4', {
         <canvas ref="canvas" width="400" height="400"></canvas>
     </div>`,
 
+    data() {
+        return {
+            chart:null
+        }
+    },
+
     watch: {
         resumen: {
             handler() {
@@ -609,60 +656,64 @@ vueApp.component('line-chart4', {
 
         crearGrafica() {
 
-        const totalPresupuestado = Number(this.resumen.definitivo);
-        const totalRecaudado = Number(this.resumen.recaudo);
+            if (this.chart) {
+                this.chart.destroy();
+            }
 
-        const ctx = this.$refs.canvas.getContext('2d');
+            const totalPresupuestado = Number(this.resumen.definitivo);
+            const totalRecaudado = Number(this.resumen.recaudo);
 
-        new Chart(ctx, {
-            type: 'pie',
-            data: {
-                labels: ["Definitivo Total", "Recaudo Total"],
-                datasets: [{
-                    data: [totalPresupuestado, totalRecaudado],
-                    backgroundColor: ["rgb(74, 144, 194)", "rgb(65, 146, 120)"]
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    title: {
-                        display: true,
-                        text: "Definitivo vs. Recaudo (en millones)",
-                        font: {
-                            size: 16
+            const ctx = this.$refs.canvas.getContext('2d');
+
+            this.chart=new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: ["Definitivo Total", "Recaudo Total"],
+                    datasets: [{
+                        data: [totalPresupuestado, totalRecaudado],
+                        backgroundColor: ["rgb(74, 144, 194)", "rgb(65, 146, 120)"]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: "Definitivo vs. Recaudo (en millones)",
+                            font: {
+                                size: 16
+                            }
+                        },
+                        datalabels: {
+                            anchor: 'end',
+                            align: 'top',
+                            formatter: function(value) {
+                                return '$ ' + (value / 1000000).toLocaleString('es-CO', {
+                                    maximumFractionDigits: 0
+                                });
+                            },
+                            color: '#000',
+                            font: {
+                                weight: 'bold',
+                                size: 10
+                            }
                         }
                     },
-                    datalabels: {
-                        anchor: 'end',
-                        align: 'top',
-                        formatter: function(value) {
-                            return '$ ' + (value / 1000000).toLocaleString('es-CO', {
-                                maximumFractionDigits: 0
-                            });
-                        },
-                        color: '#000',
-                        font: {
-                            weight: 'bold',
-                            size: 8
-                        }
-                    }
-                },
 
-                tooltips: {
-                    callbacks: {
-                        label: function(tooltipItem, data) {
+                    tooltips: {
+                        callbacks: {
+                            label: function(tooltipItem, data) {
 
-                            const value = data.datasets[tooltipItem.datasetIndex]
-                                .data[tooltipItem.index];
+                                const value = data.datasets[tooltipItem.datasetIndex]
+                                    .data[tooltipItem.index];
 
-                            return '$ ' + Number(value).toLocaleString('es-CO');
+                                return '$ ' + Number(value).toLocaleString('es-CO');
+                            }
                         }
                     }
                 }
-            }
-        });
+            });
 
         }
 
@@ -675,6 +726,12 @@ vueApp.component('line-chart3', {
     props: ['datosMensuales'],
 
     template: '<canvas ref="canvas" width="400" height="200"></canvas>',
+
+    data() {
+        return {
+            chart:null
+        }
+    },
 
     watch: {
         datosMensuales: {
@@ -690,9 +747,13 @@ vueApp.component('line-chart3', {
     methods: {
         crearGrafica() {
 
+            if (this.chart) {
+                this.chart.destroy();
+            }
+
             const ctx = this.$refs.canvas.getContext('2d');
 
-            new Chart(ctx, {
+            this.chart =new Chart(ctx, {
                 type: 'bar',
 
                 data: {
@@ -768,6 +829,13 @@ vueApp.component('line-chart2', {
     props: ['datosMensuales'],
 
     template: '<canvas ref="canvas" width="400" height="200"></canvas>',
+
+    data() {
+        return {
+            chart:null
+        };
+    },
+
     watch: {
         datosMensuales: {
             handler() {
@@ -781,9 +849,16 @@ vueApp.component('line-chart2', {
 
     methods: {
          crearGrafica() {
-            // Crear el gráfico usando directamente Chart.js
+
+            if (this.chart) {
+                this.chart.destroy();
+            }
+
+            
+            
         const ctx = this.$refs.canvas.getContext('2d');
-        new Chart(ctx, {
+
+        this.chart=new Chart(ctx, {
             type: 'line',
             data: {
                 labels: this.datosMensuales.map(mes => mes.nombre),
@@ -797,7 +872,7 @@ vueApp.component('line-chart2', {
                 },
                 {
                     label: "Recaudo",
-                    data: this.datosMensuales.map(mes => mes.resumen.recaudo),
+                    data: this.datosMensuales.map(mes => mes.resumen.total_recaudo),
                     borderColor: "rgb(65, 146, 120)",
                     backgroundColor: "rgba(65, 146, 120,0.2)",
                     fill: false

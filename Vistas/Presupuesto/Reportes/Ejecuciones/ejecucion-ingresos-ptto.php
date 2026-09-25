@@ -221,7 +221,7 @@
 
                 <div class="d-flex w-100 justify-center">
                     <div class="w-50 justify-center m-4">
-                        <h2 style="text-align: center;">Tendencia Mensual Definitivo vs Recaudo</h2>
+                        <h2 style="text-align: center;">Tendencia Mensual Acumulada Definitivo vs Recaudo</h2>
                         <div class="d-flex w-100 justify-center">
                             <div class="w-100 h-100">
                                 <div class="w-100">
@@ -277,7 +277,9 @@
                             <div class="w-100 h-100">
                                 <div class="w-100">
                                     <line-chart6 :resumen="arrExportData.resumen"></line-chart6>
-                                </div>
+                                </div> 
+
+                                
                             </div>
                         </div>
                     </div>

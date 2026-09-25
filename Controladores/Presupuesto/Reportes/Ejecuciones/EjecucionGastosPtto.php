@@ -437,6 +437,52 @@
             /*
              * Conexión a bases de datos
              */
+            $nombresMeses = [
+                "January" => "Enero",
+                "February" => "Febrero",
+                "March" => "Marzo",
+                "April" => "Abril",
+                "May" => "Mayo",
+                "June" => "Junio",
+                "July" => "Julio",
+                "August" => "Agosto",
+                "September" => "Septiembre",
+                "October" => "Octubre",
+                "November" => "Noviembre",
+                "December" => "Diciembre"
+            ];
+            
+            $arrMeses = [];
+            $fecha = new DateTime ($arrFiltros['fecha_inicial']);
+            $fechaFinal = new Datetime ($arrFiltros['fecha_final']);
+
+            while( $fecha <= $fechaFinal){
+
+                $mesInicio = clone $fecha ;
+                $mesFin = clone $fecha;
+
+                $mesInicio -> modify ('first day of this month');
+                $mesFin-> modify('last day of this month');
+
+                if ($fecha->format("Y-m") == $fechaFinal->format("Y-m")) {
+                    $mesFin = clone $fechaFinal;
+                }
+
+                if ($fecha->format("Y-m") == (new DateTime($arrFiltros['fecha_inicial']))->format("Y-m")) {
+                    $mesInicio = new DateTime($arrFiltros['fecha_inicial']);
+                }
+
+                $arrMeses[] = [
+                    "nombre"=>$nombresMeses[$fecha ->format("F")],
+                    "fecha_inicial"=> $mesInicio ->format("Y-m-d"),
+                    "fecha_final"=> $mesFin ->format("Y-m-d")
+                ];
+
+                $fecha->modify('first day of next month');
+    
+                
+            }
+
             $arrFiltros['clasificadores'] = $this->model->selectClasificadores("det",$arrFiltros['clasificadores']);
             $arrDependenciasLoop = $this->model->selectSeccionesPresupuestales();
             $arrBases = getBases();
@@ -483,6 +529,7 @@
             $arrGeneralBaseFuncionamiento = [];
             $arrGeneralBaseInversion = [];
             $arrGeneralBaseGastos = [];
+            $arrDatosMensuales = [];
             foreach ($arrBases as &$base) {
                 $con = $base['conexion'];
                 $arrGeneralDependenciaFuncionamiento = [];
@@ -499,6 +546,20 @@
                     $arrGeneralDependenciaFuncionamiento[] = $dependencia['funcionamiento'];
                     $arrGeneralDependenciaInversion[] = $dependencia['inversion'];
                     $arrGeneralDependenciaGastos[] = $dependencia['gastos'];
+
+                    foreach ($arrMeses as $meses) {
+                        $arrFiltros['fecha_inicial'] = $meses['fecha_inicial'];
+                        $arrFiltros['fecha_final'] = $meses['fecha_final'];
+
+                        $arrDetalle = $this->filtrarCuentas($con,$arrFiltros);
+                        $funcionamiento = $this->setCuentaGeneralDatos($arrDetalle,"funcionamiento");
+                        $inversion = $this->setCuentaGeneralDatos($arrDetalle,"inversion");
+
+                        $meses['gastos'] = $this->setCuentaGeneralDatos([$funcionamiento, $inversion],"general");
+                        $arrDatosMensuales[] = $meses;        
+
+                    }
+
                 }
                 unset($base['usuario']);
                 unset($base['base']);
@@ -513,12 +574,14 @@
             }
             return [
                 "datos"=>$arrBases,
+                "datosMensuales"=>$arrDatosMensuales,
                 "gastos"=>$this->setCuentaGeneralDatos($arrGeneralBaseGastos,"general"),
                 "funcionamiento"=>$this->setCuentaGeneralDatos($arrGeneralBaseFuncionamiento,"general"),
                 "inversion"=>$this->setCuentaGeneralDatos($arrGeneralBaseInversion,"general")
             ];
         }
 
+        
         public function validarPresupuesto($definitivo,$disponibilidad,$compromiso,$obligacion,$egreso,$saldo){
             $flag=false;
             if($definitivo < 0){
