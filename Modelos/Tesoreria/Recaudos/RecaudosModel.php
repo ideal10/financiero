@@ -404,10 +404,10 @@ class RecaudosModel extends Mysql {
             $strBuscar = $data['buscar'];
         }
         if($data['codigo'] != ''){
-            $strCodigo = "AND tr.id_recibos = $data[codigo]";
+            $strCodigo = "AND tr.{$arrComprobante['columna_consecutivo']} = $data[codigo]";
         }
         if($data['liquidacion'] != ''){
-            $strLiquidacion = "AND tr.id_recaudo = $data[liquidacion]";
+            $strLiquidacion = "AND tr.{$arrComprobante['columna_liquidacion']} = $data[liquidacion]";
         }
         if($data['documento'] != ''){
             $strDocumento = "AND tsr.tercero = $data[documento]";
@@ -422,7 +422,7 @@ class RecaudosModel extends Mysql {
         tr.estado
         FROM {$arrComprobante['cabecera']} tr
         INNER JOIN {$arrComprobante['liquidacion']} tsr ON tsr.id_recaudo = tr.id_recaudo
-        WHERE (tsr.concepto like '$strBuscar%' OR tr.id_recaudo like '$strBuscar%') AND tr.tipo_mov='101'
+        WHERE (tsr.concepto like '%$strBuscar%' OR tr.id_recaudo like '%$strBuscar%') AND tr.tipo_mov='101'
         AND tr.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
         $strLiquidacion $strCodigo $strDocumento
         ORDER BY tr.{$arrComprobante['columna_consecutivo']} DESC $limit";
@@ -432,7 +432,7 @@ class RecaudosModel extends Mysql {
         $sqlTotal = "SELECT count(*) as total
         FROM {$arrComprobante['cabecera']} tr
         INNER JOIN {$arrComprobante['liquidacion']} tsr ON tsr.id_recaudo = tr.id_recaudo
-        WHERE (tsr.concepto like '$strBuscar%' OR tr.id_recaudo like '$strBuscar%') AND tr.tipo_mov='101'
+        WHERE (tsr.concepto like '%$strBuscar%' OR tr.id_recaudo like '%$strBuscar%') AND tr.tipo_mov='101'
         AND tr.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
         $strLiquidacion $strCodigo $strDocumento";
 
