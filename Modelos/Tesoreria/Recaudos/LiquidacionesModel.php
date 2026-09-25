@@ -138,7 +138,14 @@ class LiquidacionesModel extends Mysql {
 
             $sql="INSERT INTO $tabla (id_recaudo,ingreso,valor,estado,cc,fuente)
             VALUES(?,?,?,?,?,?)";
-            $arrValues = [$intConsecutivo,$data['ingreso']['codigo'],$data['valor'],'S',$data['seccion']['codigo'],$data['fuente']['codigo']];
+            $arrValues = [
+                $intConsecutivo,
+                $data['ingreso']['codigo'],
+                $data['valor'],
+                'S',
+                $data['seccion']['codigo'],
+                $data['fuente']['codigo']
+            ];
             $request = $this->insert($sql,$arrValues);
         }
         return $request;
@@ -315,7 +322,7 @@ class LiquidacionesModel extends Mysql {
         $request['recaudo_transferencia'] = $this->selectRecaudo($request['id_recaudo']);
 
         $request['det'] = $this->select_all($sqlDet,[$id]);
-        $request['nombre_tercero'] = getNombreTercero($request['tercero']);
+        $request['nombre_tercero'] = $request['tercero'] != "" ? getNombreTercero($request['tercero']) : "";
         return $request;
     }
 

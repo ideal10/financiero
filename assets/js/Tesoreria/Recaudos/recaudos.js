@@ -32,6 +32,7 @@ const app = {
 
             //Variables
             intConsecutivo:"",
+            tipoRecaudo:"",
             errores:{},
             objForm: {
                 consecutivo: "",
@@ -60,6 +61,7 @@ const app = {
 
     async mounted() {
         const intPageVal = this.$refs.pageType.value;
+        this.tipoRecaudo = this.$refs.tipoRecaudo.value;
         if(intPageVal == 2){
             this.getDatos();
         }else if(intPageVal == 3){
@@ -73,7 +75,7 @@ const app = {
 
         getDatosIniciales:async function(){
             this.isLoading = true;
-            const response = await fetch(base_url+"/Tesoreria/Recaudos/RecaudoIngresosInternos/getDatosIniciales");
+            const response = await fetch(base_url+"/Tesoreria/Recaudos/Recaudos/getDatosIniciales");
             const objData = await response.json();
             this.objForm.caja = objData;
             this.isLoading = false;
@@ -94,9 +96,10 @@ const app = {
             formData.append("buscar",strBuscar);
             formData.append("liquidacion",this.strLiquidacion);
             formData.append("documento",this.strDocumento);
+            formData.append("tipo_recaudo",this.tipoRecaudo);
 
             this.isLoading = true;
-            const response = await fetch(base_url+"/Tesoreria/Recaudos/RecaudoIngresosInternos/getBuscar",{method:"POST",body:formData});
+            const response = await fetch(base_url+"/Tesoreria/Recaudos/Recaudos/getBuscar",{method:"POST",body:formData});
             const objData = await response.json();
             this.isLoading = false;
 
@@ -131,9 +134,10 @@ const app = {
             const codigo = this.$refs.intConsecutivo.value;
             let formData = new FormData();
             formData.append("codigo",codigo);
+            formData.append("tipo_recaudo",this.tipoRecaudo);
 
             this.isLoading = true;
-            const response = await fetch(base_url+"/Tesoreria/Recaudos/RecaudoIngresosInternos/getDatos",{method:"POST",body:formData});
+            const response = await fetch(base_url+"/Tesoreria/Recaudos/Recaudos/getDatos",{method:"POST",body:formData});
             const objData = await response.json();
             this.isLoading = false;
 
@@ -143,12 +147,17 @@ const app = {
                 this.intConsecutivo = data.consecutivo;
                 this.arrConsecutivos =  objData.consecutivos;
             }else{
-                window.location.href=base_url+'/tesoreria/recaudos/ingresos-internos/ver/'+objData.consecutivo;
+                if(this.tipoRecaudo == "ingresos"){
+                    window.location.href=base_url+'/tesoreria/recaudos/ingresos-internos/ver/'+objData.consecutivo;
+                }else{
+                    window.location.href=base_url+'/tesoreria/recaudos/transferencia/ver/'+objData.consecutivo;
+                }
             }
         },
 
         save:async function(){
             const vue = this;
+            this.objForm["tipo_recaudo"] = this.tipoRecaudo;
             Swal.fire({
                 title:"¿Estás segur@ de guardar?",
                 text:"",
@@ -161,7 +170,7 @@ const app = {
             }).then(async function(result){
                 if(result.isConfirmed){
                     vue.isLoading = true;
-                    const response = await fetch(base_url+"/Tesoreria/Recaudos/RecaudoIngresosInternos/guardar",{method:"POST",body:JSON.stringify(vue.objForm)});
+                    const response = await fetch(base_url+"/Tesoreria/Recaudos/Recaudos/guardar",{method:"POST",body:JSON.stringify(vue.objForm)});
                     const objData = await response.json();
                     vue.isLoading = false;
 
@@ -169,7 +178,11 @@ const app = {
                         Swal.fire("Guardado",objData.msg,"success");
                         if(objData.id){
                             setTimeout(function(){
-                                window.location.href=base_url+'/tesoreria/recaudos/ingresos-internos/ver/'+objData.id
+                                if(vue.tipoRecaudo=="ingresos"){
+                                    window.location.href=base_url+'/tesoreria/recaudos/ingresos-internos/ver/'+objData.id
+                                }else{
+                                    window.location.href=base_url+'/tesoreria/recaudos/transferencia/ver/'+objData.id
+                                }
                             },1500);
                         }
                     }else{
@@ -181,9 +194,13 @@ const app = {
         },
 
         view:function(id,tipo=""){
-            if(tipo==""){
-                window.location.href=base_url+'/tesoreria/recaudos/ingresos-internos/ver/'+id
-            }else{
+            if(tipo=="ingresos"){
+                window.location.href = base_url+"/tesoreria/recaudos/ingresos-internos/ver/"+id;
+            }else if(tipo=="transferencia"){
+                window.location.href = base_url+"/tesoreria/recaudos/transferencia/ver/"+id, '_blank';
+            }else if(tipo=="liquidacion_transferencia"){
+                window.open(base_url+"/tesoreria/liquidaciones/transferencia/ver/"+id, '_blank');
+            }else if(tipo=="liquidacion_ingresos"){
                 window.open(base_url+"/tesoreria/liquidaciones/ingresos-internos/ver/"+id, '_blank');
             }
         },
@@ -203,9 +220,10 @@ const app = {
                 if(result.isConfirmed){
                     const formData = new FormData();
                     formData.append("id",id);
+                    formData.append("tipo_recaudo",vue.tipoRecaudo);
 
                     vue.isLoading = true;
-                    const response = await fetch(base_url+"/Tesoreria/Recaudos/RecaudoIngresosInternos/delDatos",{method:"POST",body:formData});
+                    const response = await fetch(base_url+"/Tesoreria/Recaudos/Recaudos/delDatos",{method:"POST",body:formData});
                     const objData = await response.json();
                     vue.isLoading = false;
 
@@ -249,12 +267,12 @@ const app = {
         },
 
         pdf:function(id){
-            window.open(base_url+"/tesoreria/recaudos/ingresos-internos/pdf/"+id, '_blank');
+            window.open(
+                base_url+"/tesoreria/recaudos/ingresos-internos/pdf/"+id+"/"+
+                this.tipoRecaudo, 
+                '_blank'
+            );
         },
-
-        ver:function(id){
-            window.open(base_url+"/tesoreria/liquidaciones/ingresos-internos/ver/"+id, '_blank');
-        }
     },
 }
 

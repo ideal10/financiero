@@ -1,5 +1,20 @@
 <?php
-class RecaudoIngresosInternos extends Controllers{
+class Recaudos extends Controllers{
+    private $arrTipoComprobante = [
+        "ingresos"=>"tesosinreciboscaja",
+        "transferencia"=>"tesorecaudotransferencia",
+    ];
+
+    private $arrCodigos = [
+        "ingresos"=>"id_recibos",
+        "transferencia"=>"id_recaudo",
+    ];
+
+    private $rutas = [
+        "ingresos"=>"tesoreria/recaudos/ingresos-internos/buscar",
+        "transferencia"=>"tesoreria/recaudos/transferencia/buscar",
+    ];
+
     public function __construct(){
         session_start();
         parent::__construct();
@@ -19,8 +34,10 @@ class RecaudoIngresosInternos extends Controllers{
             $data['titulo_pagina'] = "Recaudo de ingresos internos";
             $data['nombre_tipo_pagina'] = "Buscar";
             $data['tipo_pagina'] = 3;
+            $data['tipo_recaudo'] = "ingresos";
+
             $data['vue'] = true;
-            $data['js'] = "/Tesoreria/Recaudos/recaudo_ingresos_internos.js";
+            $data['js'] = "/Tesoreria/Recaudos/recaudos.js";
             $this->view->getView($this,"Tesoreria/Recaudos/recaudo-ingresos-internos-buscar",$data,true);
         }else{
             header("location: ".URL);
@@ -38,8 +55,9 @@ class RecaudoIngresosInternos extends Controllers{
             $data['titulo_pagina'] = "Recaudo de ingresos internos";
             $data['nombre_tipo_pagina'] = "Crear";
             $data['tipo_pagina'] = 1;
+            $data['tipo_recaudo'] = "ingresos";
             $data['vue'] = true;
-            $data['js'] = "/Tesoreria/Recaudos/recaudo_ingresos_internos.js";
+            $data['js'] = "/Tesoreria/Recaudos/recaudos.js";
 
             $this->view->getView($this,"Tesoreria/Recaudos/recaudo-ingresos-internos-crear",$data,true);
         }else{
@@ -51,14 +69,13 @@ class RecaudoIngresosInternos extends Controllers{
     public function ver($params){
         if(checkPermiso("r","tesoreria/recaudos/ingresos-internos/buscar")){
             $intId = $params;
-            $request = $this->model->selectDato($intId);
+            $request = $this->model->selectDato($intId,"ingresos");
 
             $estado = $request["estado"] == "S" ? true: false;
             $data['botones'] = [
                 "guardar" => ["mostrar"=>$estado && checkPermiso("w"),"funcion"=>"save()"],
                 "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/tesoreria/recaudos/ingresos-internos/crear"],
                 "buscar" => ["mostrar"=>true,"url"=>URL."/tesoreria/recaudos/ingresos-internos/buscar"],
-                "ventana" => ["mostrar"=>true,"url"=>URL."/hum-principal"],
                 "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/tesoreria/recaudos/ingresos-internos/ver/$intId"],
                 "pdf" => ["mostrar"=>true,"funcion"=>"pdf($intId)"],
                 "anular" => ["mostrar"=>$estado && checkPermiso("d"),"funcion"=>"del($intId)"],
@@ -67,9 +84,10 @@ class RecaudoIngresosInternos extends Controllers{
             $data['consecutivo'] = $intId;
             $data['titulo_pagina'] = "Recaudo de ingresos internos";
             $data['nombre_tipo_pagina'] = "Ver";
+            $data['tipo_recaudo'] = "ingresos";
             $data['tipo_pagina'] = 2;
             $data['vue'] = true;
-            $data['js'] = "/Tesoreria/Recaudos/recaudo_ingresos_internos.js";
+            $data['js'] = "/Tesoreria/Recaudos/recaudos.js";
             $this->view->getView($this,"Tesoreria/Recaudos/recaudo-ingresos-internos-ver",$data,true);
         }else{
             header("location: ".URL);
@@ -77,17 +95,90 @@ class RecaudoIngresosInternos extends Controllers{
         }
     }
 
+    public function buscarTransferencia(){
+        if(checkPermiso("r","tesoreria/recaudos/transferencia/buscar")){
+            $data['botones'] = [
+                "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/tesoreria/recaudos/transferencia/crear"],
+                "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/tesoreria/recaudos/transferencia/buscar"],
+            ];
+
+            $data['titulo_pagina'] = "Recaudo de transferencia";
+            $data['nombre_tipo_pagina'] = "Buscar";
+            $data['tipo_pagina'] = 3;
+            $data['tipo_recaudo'] = "transferencia";
+
+            $data['vue'] = true;
+            $data['js'] = "/Tesoreria/Recaudos/recaudos.js";
+            $this->view->getView($this,"Tesoreria/Recaudos/recaudo-transferencia-buscar",$data,true);
+        }else{
+            header("location: ".URL);
+            die();
+        }
+    }
+
+    public function crearTransferencia(){
+        if(checkPermiso("w","tesoreria/recaudos/transferencia/buscar")){
+            $data['botones'] = [
+                "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
+                "buscar" => ["mostrar"=>true,"url"=>URL."/tesoreria/recaudos/transferencia/buscar"],
+                "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/tesoreria/recaudos/transferencia/crear"],
+            ];
+            $data['titulo_pagina'] = "Recaudo de transferencia";
+            $data['nombre_tipo_pagina'] = "Crear";
+            $data['tipo_pagina'] = 1;
+            $data['tipo_recaudo'] = "transferencia";
+            $data['vue'] = true;
+            $data['js'] = "/Tesoreria/Recaudos/recaudos.js";
+
+            $this->view->getView($this,"Tesoreria/Recaudos/recaudo-transferencia-crear",$data,true);
+        }else{
+            header("location: ".URL);
+            die();
+        }
+    }
+
+    public function verTransferencia($params){
+        if(checkPermiso("r","tesoreria/recaudos/transferencia/buscar")){
+            $intId = $params;
+            $request = $this->model->selectDato($intId,"transferencia");
+
+            $estado = $request["estado"] == "S" ? true: false;
+            $data['botones'] = [
+                "guardar" => ["mostrar"=>$estado && checkPermiso("w"),"funcion"=>"save()"],
+                "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/tesoreria/recaudos/transferencia/crear"],
+                "buscar" => ["mostrar"=>true,"url"=>URL."/tesoreria/recaudos/transferencia/buscar"],
+                "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/tesoreria/recaudos/transferencia/ver/$intId"],
+                "pdf" => ["mostrar"=>true,"funcion"=>"pdf($intId)"],
+                "anular" => ["mostrar"=>$estado && checkPermiso("d"),"funcion"=>"del($intId)"],
+            ];
+
+            $data['consecutivo'] = $intId;
+            $data['titulo_pagina'] = "Recaudo de transferencia";
+            $data['nombre_tipo_pagina'] = "Ver";
+            $data['tipo_recaudo'] = "transferencia";
+            $data['tipo_pagina'] = 2;
+            $data['vue'] = true;
+            $data['js'] = "/Tesoreria/Recaudos/recaudos.js";
+            $this->view->getView($this,"Tesoreria/Recaudos/recaudo-transferencia-ver",$data,true);
+        }else{
+            header("location: ".URL);
+            die();
+        }
+    }
+
     public function pdf($params){
-        if(checkPermiso("r","tesoreria/recaudos/ingresos-internos/buscar")){
-            $intId = intval($params);
-            $request = $this->model->selectDato($intId);
+        $arrParams = explode(",",$params);
+        $intId = intval($arrParams[0]);
+        $tipoLiquidacion = strClean($arrParams[1]);
+        if(checkPermiso("r",$this->rutas[$tipoLiquidacion])){
+            $request = $this->model->selectDato($intId,$tipoLiquidacion);
             if(!empty($request)){
                 $cuenta = HelperPaginacion::cuentasBancarias(1,1,$request['ncuentaban'])['data'][0];
                 $request['banco'] = $cuenta;
 
-                $data['titulo_pagina'] = "Recaudo de ingresos internos";
+                $data['titulo_pagina'] = $tipoLiquidacion == "ingresos" ? "COMPROBANTE INGRESOS INTERNOS" : "COMPROBANTE DE TRANSFERENCIA";
                 $data['modulo'] = "TESORERÍA";
-                $data['nombre_archivo'] ="recaudo_ingresos_internos_$intId";
+                $data['nombre_archivo'] =$tipoLiquidacion."_$intId";
                 $data['data'] = $request;
                 $this->view->getView($this,"recaudo-ingresos-internos-pdf",$data);
             }else{
@@ -131,7 +222,7 @@ class RecaudoIngresosInternos extends Controllers{
                     $infoDetalle = [];
                     foreach($data["liquidacion"]["detalle"] as $det){
                         $infoDetalle[] = $det["codigo_ingreso"]."-".$det["nombre_ingreso"].
-                        "|".$det["cc"]."-".$det["nombre_centro"].
+                        "|".$det["codigo_cc"]."-".$det["nombre_centro"].
                         "|".$det["codigo_fuente"]."-".$det["nombre_fuente"].
                         "|".formatNum($det["valor"],2);
                     }
@@ -155,19 +246,22 @@ class RecaudoIngresosInternos extends Controllers{
                     try {
                         $this->model->beginTransaction();
                         $consecutivo = $data["consecutivo"];
-                        if($consecutivo == "" && checkPermiso("w","tesoreria/recaudos/ingresos-internos/buscar")){
-                            $request = $this->model->selectIngresoRecaudo($data["liquidacion"]['id_recaudo'],"S","101");
+                        $strTipoRecaudo = $data["tipo_recaudo"];
+                        
+                        if($consecutivo == "" && checkPermiso("w",$this->rutas[$strTipoRecaudo])){
+                            $request = $this->model->selectIngresoRecaudo($data["liquidacion"]['id_recaudo'],$strTipoRecaudo);
                             if(empty($request)){
-                                $intId = searchConsec("tesosinreciboscaja","id_recibos");
+                                $intId = searchConsec($this->arrTipoComprobante[$strTipoRecaudo],$this->arrCodigos[$strTipoRecaudo]);
 
                                 $request = $this->model->insertComprobanteCab(
                                     $data["fecha"],
                                     $data['liquidacion']["concepto"],
                                     $data["liquidacion"]['valortotal'],
-                                    $intId
+                                    $intId,
+                                    $strTipoRecaudo
                                 );
 
-                                $isSSF = $data["liquidacion"]['medio_pago'] == 1 ? true : false;
+                                $isSSF = $data["liquidacion"]['medio_pago'];
                                 $banco = $data["forma"] == "banco" ? $data["banco"] : $data["caja"];
 
                                 $requestRecibo = $this->model->insertReciboCab(
@@ -177,21 +271,23 @@ class RecaudoIngresosInternos extends Controllers{
                                     $data["forma"],
                                     $data["liquidacion"]['id_recaudo'],
                                     $banco,
-                                    $data["liquidacion"]['medio_pago'], 
-                                    $isSSF
+                                    $data["liquidacion"]['medio_pago'],
+                                    $strTipoRecaudo,
+                                    $data["liquidacion"],
                                 );
 
                                 $this->model->insertReciboDet(
                                     $requestRecibo,
-                                    $data['tercero']["cedulanit"],
+                                    $data['liquidacion']["tercero"],
                                     $data["fecha"],
                                     $data['liquidacion']["detalle"],
                                     $banco,
-                                    $data["forma"], 
-                                    $isSSF
+                                    $data["forma"],
+                                    $isSSF,
+                                    $strTipoRecaudo,
                                 );
 
-                                $this->model->updateRecaudo($data["liquidacion"]['id_recaudo']);
+                                $this->model->updateRecaudo($data["liquidacion"]['id_recaudo'],$strTipoRecaudo);
 
                                 $info["cabecera"][0] = "Consecutivo|".$intId;
                                 HelperVarios::auditoria($intId, 'crear',"",$info);
@@ -200,10 +296,10 @@ class RecaudoIngresosInternos extends Controllers{
                             }else{
                                 $arrResponse = array("status"=>false,"msg"=>"Esta liquidación ya se guardó, intente con otro.");
                             }
-                        }else if($consecutivo != "" && checkPermiso("u","tesoreria/recaudos/ingresos-internos/buscar")){
-                            $request = $this->model->selectDato($data["consecutivo"]);
+                        }else if($consecutivo != "" && checkPermiso("u",$this->rutas[$strTipoRecaudo])){
+                            $request = $this->model->selectDato($data["consecutivo"],$strTipoRecaudo);
                             if($request["estado"] == "S"){
-                                
+                                $data["tipo_recaudo"] = $strTipoRecaudo;
                                 $this->model->updateDatos($data);
 
                                 $info["cabecera"][0] = "Consecutivo|".$data["consecutivo"];
@@ -218,7 +314,8 @@ class RecaudoIngresosInternos extends Controllers{
                         $this->model->commit();
                     } catch (Exception $e) {
                         $this->model->rollback();
-                        $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, intente de nuevo.","error"=>$e->getTraceAsString());
+                        error_log("Error al guardar recaudo: " . $e->getMessage() . "\nTrace: " . $e->getTraceAsString());
+                        $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, intente de nuevo.");
                     }
                 }
             }else{
@@ -231,18 +328,19 @@ class RecaudoIngresosInternos extends Controllers{
     }
 
     public function getBuscar(){
-        if(checkPermiso("r","tesoreria/recaudos/ingresos-internos/buscar")){
-            if($_POST){
-                $strFechaInicial = strClean($_POST['fecha_inicial']);
-                $strFechaFinal = strClean($_POST['fecha_final']);
-                $strBuscar = strClean($_POST['buscar']);
-                $strCodigo = strClean($_POST['codigo']);
-                $strLiquidacion = strClean($_POST['liquidacion']);
-                $strDocumento = strClean($_POST['documento']);
-                $intPaginas = intval($_POST['paginas']);
-                $intPaginaActual = intval($_POST['pagina']);
-                $strTipo = strClean($_POST['tipo']);
+        if($_POST){
+            $strFechaInicial = strClean($_POST['fecha_inicial']);
+            $strFechaFinal = strClean($_POST['fecha_final']);
+            $strBuscar = strClean($_POST['buscar']);
+            $strCodigo = strClean($_POST['codigo']);
+            $strLiquidacion = strClean($_POST['liquidacion']);
+            $strDocumento = strClean($_POST['documento']);
+            $intPaginas = intval($_POST['paginas']);
+            $intPaginaActual = intval($_POST['pagina']);
+            $strTipo = strClean($_POST['tipo']);
+            $strTipoRecaudo = strtolower(strClean($_POST["tipo_recaudo"]));
 
+            if(checkPermiso("r",$this->rutas[$strTipoRecaudo])){
                 if($strTipo == "bancos"){
                     $request = HelperPaginacion::cuentasBancarias($intPaginas,$intPaginaActual,$strBuscar);
                 }else if($strTipo == "medios_pago"){
@@ -251,7 +349,8 @@ class RecaudoIngresosInternos extends Controllers{
                     $request = $this->model->selectLiquidaciones([
                         "paginas"=>$intPaginas,
                         "pagina"=>$intPaginaActual,
-                        "buscar"=>$strBuscar
+                        "buscar"=>$strBuscar,
+                        "tipo_recaudo"=>$strTipoRecaudo
                     ]);
                 }else{
                     $request = $this->model->selectDatos([
@@ -262,7 +361,8 @@ class RecaudoIngresosInternos extends Controllers{
                         "liquidacion"=>$strLiquidacion,
                         "documento"=>$strDocumento,
                         "paginas"=>$intPaginas,
-                        "pagina"=>$intPaginaActual
+                        "pagina"=>$intPaginaActual,
+                        "tipo_recaudo"=>$strTipoRecaudo
                     ]);
                 }
                 
@@ -273,7 +373,8 @@ class RecaudoIngresosInternos extends Controllers{
     }
 
     public function getDatosIniciales(){
-        if(checkPermiso("r","tesoreria/recaudos/ingresos-internos/buscar")){
+        if(checkPermiso("r","tesoreria/recaudos/ingresos-internos/buscar") || 
+            checkPermiso("r","tesoreria/recaudos/transferencia/buscar")){
             $request = HelperTesoreria::getCuentaCaja();
             echo json_encode($request,JSON_UNESCAPED_UNICODE);
         }
@@ -281,10 +382,11 @@ class RecaudoIngresosInternos extends Controllers{
     }
 
     public function getDatos(){
-        if(checkPermiso("r","tesoreria/recaudos/ingresos-internos/buscar")){
-            if($_POST){
-                $id = intval($_POST['codigo']);
-                $request = $this->model->selectDato($id);
+        if($_POST){
+            $id = intval($_POST['codigo']);
+            $strTipoRecaudo = strtolower(strClean($_POST["tipo_recaudo"]));
+            if(checkPermiso("r",$this->rutas[$strTipoRecaudo])){
+                $request = $this->model->selectDato($id,$strTipoRecaudo);
                 if(!empty($request)){
                     $cuenta = HelperPaginacion::cuentasBancarias(1,1,$request['ncuentaban'])['data'][0];
                     $request['banco'] = $cuenta;
@@ -313,40 +415,51 @@ class RecaudoIngresosInternos extends Controllers{
                     $arrResponse = array(
                         "status"=>true,
                         "data"=>$obj,
-                        "consecutivos"=>getConsecutivos("tesosinreciboscaja","id_recibos"),
+                        "consecutivos"=>getConsecutivos(
+                            $this->arrTipoComprobante[$strTipoRecaudo],
+                            $this->arrCodigos[$strTipoRecaudo]
+                        ),
                     );
                 }else{
-                    $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("tesosinreciboscaja ","id_recibos")-1);
+                    $arrResponse = array(
+                        "status"=>false,
+                        "consecutivo"=>searchConsec(
+                            $this->arrTipoComprobante[$strTipoRecaudo],
+                            $this->arrCodigos[$strTipoRecaudo]
+                        )-1
+                    );
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
         }
+        
         die();
     }
 
     public function delDatos(){
-        if(checkPermiso("d","tesoreria/recaudos/ingresos-internos/buscar")){
-            if($_POST){
-                $id = intval($_POST['id']);
-                $data = $this->model->selectDato($id);
+        if($_POST){
+            $id = intval($_POST['id']);
+            $tipoRecaudo = strtolower(strClean($_POST['tipo_recaudo']));
+            if(checkPermiso("d",$this->rutas[$tipoRecaudo])){
+                $data = $this->model->selectDato($id,$tipoRecaudo);
                 if(checkBlock($_SESSION['cedulausu'],$data['fecha'])){
                     try {
                         $this->model->beginTransaction();
-                        $request = $this->model->deleteDatos($id);
+                        $request = $this->model->deleteDatos($id,$tipoRecaudo);
                         if($request == 1){
                             $cuenta = HelperPaginacion::cuentasBancarias(1,1,$data['ncuentaban'])['data'][0];
                             $data['banco'] = $cuenta;
                             $data["caja"] = HelperTesoreria::getCuentaCaja();
-
+    
                             $banco = $data['recaudado'] != "caja" ? $data["banco"]["cuenta_banco"].'-'.$data["banco"]["nombre"] : $data["caja"]["cuenta"].'-'.$data["caja"]["nombre"];
                             $infoDetalle = [];
                             foreach($data["detalle"] as $det){
                                 $infoDetalle[] = $det["codigo_ingreso"]."-".$det["nombre_ingreso"].
-                                "|".$det["cc"]."-".$det["nombre_centro"].
+                                "|".$det["codigo_cc"]."-".$det["nombre_centro"].
                                 "|".$det["codigo_fuente"]."-".$det["nombre_fuente"].
                                 "|".formatNum($det["valor"],2);
                             }
-
+    
                             $info = [
                                 "cabecera"=>[
                                     "Consecutivo|".$data["id_recibos"],
@@ -362,7 +475,7 @@ class RecaudoIngresosInternos extends Controllers{
                                     "contenido"=>$infoDetalle,
                                 ]
                             ];
-
+    
                             HelperVarios::auditoria($id, 'anular',"",$info);
                             $arrResponse = array("status"=>true,"msg"=>"Se ha anulado correctamente.");
                         }else{
@@ -377,10 +490,10 @@ class RecaudoIngresosInternos extends Controllers{
                 }else{
                     $arrResponse = array("status"=>false,"msg"=>"No es posible anular, la fecha está bloqueada.");
                 }
-                
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
         }
+        
         die();
     }
 }

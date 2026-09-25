@@ -160,11 +160,10 @@ class Liquidaciones extends Controllers{
     }
 
     public function pdf($params){
-        if(checkPermiso("r","tesoreria/liquidaciones/ingresos-internos/buscar") || 
-        checkPermiso("r","tesoreria/liquidaciones/transferencia/buscar")){
-            $arrParams = explode(",",$params);
-            $intId = intval($arrParams[0]);
-            $tipoLiquidacion = strClean($arrParams[1]);
+        $arrParams = explode(",",$params);
+        $intId = intval($arrParams[0]);
+        $tipoLiquidacion = strClean($arrParams[1]);
+        if(checkPermiso("r",$this->rutas[$tipoLiquidacion])){
             $request = $this->model->selectDato($intId,$tipoLiquidacion);
 
             if(!empty($request)){
@@ -219,7 +218,7 @@ class Liquidaciones extends Controllers{
                     $infoDetalle = [];
                     foreach($detalle as $det){
                         $infoDetalle[] = $det["ingreso"]["codigo"]."-".$det["ingreso"]["nombre"].
-                        "|".$det["seccion"]["codigo"]."-".$det["ingreso"]["nombre"].
+                        "|".$det["seccion"]["codigo"]."-".$det["seccion"]["nombre"].
                         "|".$det["fuente"]["codigo"]."-".$det["fuente"]["nombre"].
                         "|".formatNum($det["valor"],2);
                     }
@@ -378,7 +377,7 @@ class Liquidaciones extends Controllers{
             if(checkPermiso("w",$this->rutas[$strTipoLiquidacion])){
                 $tabla = $this->arrTipoComprobante[$strTipoLiquidacion];
                 $request = $this->model->selectDato($id,$strTipoLiquidacion);
-                if(!empty($request)){
+                if(isset($request["id_recaudo"])){
                     $arrResponse = array(
                         "status"=>true,
                         "data"=>$request,

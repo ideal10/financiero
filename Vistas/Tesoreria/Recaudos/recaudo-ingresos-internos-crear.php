@@ -3,7 +3,7 @@
     getModal("modalCuentasBancarias",$data);
     getModal("Tesoreria/modalLiquidaciones",$data);
 ?>
-
+<input type="hidden" value = "<?=$data['tipo_recaudo']?>" ref="tipoRecaudo">
 <p class="m-0 ms-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios.</p>
 <div class="d-flex">
     <div class="d-flex w-50">

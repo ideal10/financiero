@@ -2,7 +2,7 @@
     headerAdmin($data);
     getModal("modalCuentasBancarias",$data);
 ?>
-
+<input type="hidden" value = "<?=$data['tipo_recaudo']?>" ref="tipoRecaudo">
 <p class="m-0 ms-2">Todos los campos con (<span class="text-danger fw-bolder">*</span>) son obligatorios.</p>
 <div class="d-flex">
     <div class="d-flex w-50">
@@ -22,7 +22,7 @@
             <label class="form-label">No. Liquidacion <span class="text-danger fw-bolder">*</span>:</label>
             <div class="d-flex">
                 <input type="text" :value="objForm.liquidacion.codigo" disabled>
-                <app-button class="btn btn-primary" @click="ver(objForm.liquidacion.codigo)">Ver</app-button>
+                <app-button class="btn btn-primary" @click="view(objForm.liquidacion.codigo,'liquidacion_ingresos')">Ver</app-button>
             </div>
         </div>
         <div class="form-control">

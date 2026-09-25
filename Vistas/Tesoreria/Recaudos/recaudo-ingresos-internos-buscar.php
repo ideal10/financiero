@@ -1,7 +1,7 @@
 <?php 
     headerAdmin($data);
 ?>
-
+<input type="hidden" value = "<?=$data['tipo_recaudo']?>" ref="tipoRecaudo">
 <div class="d-flex">
     <div class="form-control">
         <label class="form-label " for="">Fecha inicial:</label>
@@ -60,7 +60,7 @@
             </tr>
         </thead>
         <tbody>
-            <tr v-for="(data,index) in arrData" :key="index" v-if="arrData.length > 0" @dblclick="view(data.id_recibos)">
+            <tr v-for="(data,index) in arrData" :key="index" v-if="arrData.length > 0" @dblclick="view(data.id_recibos,'ingresos')">
                 <td class="text-center">{{data.id_recibos}}</td>
                 <td class="text-center">{{data.id_recaudo}}</td>
                 <td>{{data.concepto}}</td>
@@ -76,8 +76,8 @@
                 <td>
                    <div class="d-flex justify-center gap-2">
                         <app-button btn="pdf" @click="pdf(data.id_recibos)"></app-button>
-                        <app-button btn="editar" @click="view(data.id_recibos)"></app-button>
-                        <?php if(true){?> <app-button btn="eliminar" v-if="data.estado == 'S'" @click="del(data.id_recibos)"></app-button> <?php }?>
+                        <app-button btn="editar" @click="view(data.id_recibos,'ingresos')"></app-button>
+                        <?php if(checkPermiso("d","tesoreria/recaudos/ingresos-internos/buscar")){?> <app-button btn="eliminar" v-if="data.estado == 'S'" @click="del(data.id_recibos)"></app-button> <?php }?>
                    </div> 
                 </td>
             </tr>

@@ -166,7 +166,11 @@ const app = {
                     });
                 });
             }else{
-                window.location.href=base_url+'/tesoreria/liquidaciones/ingresos-internos/ver/'+objData.consecutivo;
+                if(this.tipoLiquidacion == "liquidacion_ingresos"){
+                    window.location.href=base_url+'/tesoreria/liquidaciones/ingresos-internos/ver/'+objData.consecutivo;
+                }else{
+                    window.location.href=base_url+'/tesoreria/liquidaciones/transferencia/ver/'+objData.consecutivo;
+                }
             }
         },
 
@@ -377,7 +381,13 @@ const app = {
             }else if(type=="prev" && vueContext.arrConsecutivos[--index]){
                 id = this.arrConsecutivos[index--].id;
             }
-           window.location.href=base_url+'/tesoreria/liquidaciones/ingresos-internos/ver/'+id;
+
+            if(this.tipoLiquidacion == "liquidacion_ingresos"){
+                window.location.href=base_url+'/tesoreria/liquidaciones/ingresos-internos/ver/'+id;
+            }else{
+                window.location.href=base_url+'/tesoreria/liquidaciones/transferencia/ver/'+id;
+            }
+           
         },
 
         pdf:function(id){
