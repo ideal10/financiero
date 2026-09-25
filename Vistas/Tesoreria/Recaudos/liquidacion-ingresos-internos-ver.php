@@ -3,6 +3,7 @@
     getModal("modalTerceros");
     getModal("modalLista");
 ?>
+<input type="hidden" value = "<?=$data['tipo_liquidacion']?>" ref="tipoLiquidacion">
 <div class="d-flex">
     <div class="form-control">
         <label class="form-label" for="">Código:</label>
@@ -16,7 +17,7 @@
         <label class="form-label">No. Ingreso <span class="text-danger fw-bolder">*</span>:</label>
         <div class="d-flex">
             <input type="text" :value="txtRecaudoTransferencia" disabled>
-            <app-button class="btn btn-primary" @click="view(txtRecaudoTransferencia,'ingreso')">Ver</app-button>
+            <app-button class="btn btn-primary" @click="view(txtRecaudoTransferencia,'ingresos')">Ver</app-button>
         </div>
     </div>
     <div class="form-control">  

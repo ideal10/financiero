@@ -1,5 +1,15 @@
 <?php
-class LiquidacionIngresosInternos extends Controllers{
+class Liquidaciones extends Controllers{
+    private $arrTipoComprobante = [
+        "liquidacion_ingresos"=>"tesosinrecaudos",
+        "liquidacion_transferencia"=>"tesorecaudotransferencialiquidar",
+    ];
+
+    private $rutas = [
+        "liquidacion_ingresos"=>"tesoreria/liquidaciones/ingresos-internos/buscar",
+        "liquidacion_transferencia"=>"tesoreria/liquidaciones/transferencia/buscar",
+    ];
+    
     public function __construct(){
         session_start();
         parent::__construct();
@@ -19,8 +29,9 @@ class LiquidacionIngresosInternos extends Controllers{
             $data['titulo_pagina'] = "Liquidación de ingresos internos";
             $data['nombre_tipo_pagina'] = "Buscar";
             $data['tipo_pagina'] = 3;
+            $data['tipo_liquidacion'] = "liquidacion_ingresos";
             $data['vue'] = true;
-            $data['js'] = "/Tesoreria/Recaudos/liquidacion_ingresos_internos.js";
+            $data['js'] = "/Tesoreria/Recaudos/liquidaciones.js";
             $this->view->getView($this,"Tesoreria/Recaudos/liquidacion-ingresos-internos-buscar",$data,true);
         }else{
             header("location: ".URL);
@@ -38,8 +49,9 @@ class LiquidacionIngresosInternos extends Controllers{
             $data['titulo_pagina'] = "Liquidación de ingresos internos";
             $data['nombre_tipo_pagina'] = "Crear";
             $data['tipo_pagina'] = 1;
+            $data['tipo_liquidacion'] = "liquidacion_ingresos";
             $data['vue'] = true;
-            $data['js'] = "/Tesoreria/Recaudos/liquidacion_ingresos_internos.js";
+            $data['js'] = "/Tesoreria/Recaudos/liquidaciones.js";
 
             $this->view->getView($this,"Tesoreria/Recaudos/liquidacion-ingresos-internos-crear",$data,true);
         }else{
@@ -51,7 +63,7 @@ class LiquidacionIngresosInternos extends Controllers{
     public function ver($params){
         if(checkPermiso("r","tesoreria/liquidaciones/ingresos-internos/buscar")){
             $intId = $params;
-            $request = $this->model->selectDato($intId);
+            $request = $this->model->selectDato($intId,"liquidacion_ingresos");
             $estado = $request["estado"] == "S" ? true: false;
 
             $data['botones'] = [
@@ -67,8 +79,9 @@ class LiquidacionIngresosInternos extends Controllers{
             $data['titulo_pagina'] = "Liquidación de ingresos internos";
             $data['nombre_tipo_pagina'] = "Ver";
             $data['tipo_pagina'] = 2;
+            $data['tipo_liquidacion'] = "liquidacion_ingresos";
             $data['vue'] = true;
-            $data['js'] = "/Tesoreria/Recaudos/liquidacion_ingresos_internos.js";
+            $data['js'] = "/Tesoreria/Recaudos/liquidaciones.js";
             $this->view->getView($this,"Tesoreria/Recaudos/liquidacion-ingresos-internos-ver",$data,true);
         }else{
             header("location: ".URL);
@@ -76,14 +89,89 @@ class LiquidacionIngresosInternos extends Controllers{
         }
     }
 
+    public function buscarTransferencia(){
+        if(checkPermiso("r","tesoreria/liquidaciones/transferencia/buscar")){
+            $data['botones'] = [
+                "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/tesoreria/liquidaciones/transferencia/crear"],
+                "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/tesoreria/liquidaciones/transferencia/buscar"],
+            ];
+
+            $data['titulo_pagina'] = "Liquidación de transferencia";
+            $data['nombre_tipo_pagina'] = "Buscar";
+            $data['tipo_pagina'] = 3;
+            $data['tipo_liquidacion'] = "liquidacion_transferencia";
+            $data['vue'] = true;
+            $data['js'] = "/Tesoreria/Recaudos/liquidaciones.js";
+            $this->view->getView($this,"Tesoreria/Recaudos/liquidacion-transferencia-buscar",$data,true);
+        }else{
+            header("location: ".URL);
+            die();
+        }
+    }
+
+    public function crearTransferencia(){
+        if(checkPermiso("w","tesoreria/liquidaciones/transferencia/buscar")){
+            $data['botones'] = [
+                "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
+                "buscar" => ["mostrar"=>true,"url"=>URL."/tesoreria/liquidaciones/transferencia/buscar"],
+                "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/tesoreria/liquidaciones/transferencia/crear"],
+            ];
+            $data['titulo_pagina'] = "Liquidación de transferencia";
+            $data['nombre_tipo_pagina'] = "Crear";
+            $data['tipo_pagina'] = 1;
+            $data['tipo_liquidacion'] = "liquidacion_transferencia";
+            $data['vue'] = true;
+            $data['js'] = "/Tesoreria/Recaudos/liquidaciones.js";
+
+            $this->view->getView($this,"Tesoreria/Recaudos/liquidacion-transferencia-crear",$data,true);
+        }else{
+            header("location: ".URL);
+            die();
+        }
+    }
+
+    public function verTransferencia($params){
+        if(checkPermiso("r","tesoreria/liquidaciones/transferencia/buscar")){
+            $intId = $params;
+            $request = $this->model->selectDato($intId,"liquidacion_transferencia");
+            $estado = $request["estado"] == "S" ? true: false;
+
+            $data['botones'] = [
+                "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/tesoreria/liquidaciones/transferencia/crear"],
+                "buscar" => ["mostrar"=>true,"url"=>URL."/tesoreria/liquidaciones/transferencia/buscar"],
+                "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/tesoreria/liquidaciones/transferencia/ver/$intId"],
+                "pdf" => ["mostrar"=>true,"funcion"=>"pdf($intId)"],
+                "guardar" => ["mostrar"=>$estado && checkPermiso("u"),"funcion"=>"save()"],
+                "anular" => ["mostrar"=>$estado && checkPermiso("d"),"funcion"=>"anular($intId)"],
+            ];
+
+            $data['consecutivo'] = $intId;
+            $data['titulo_pagina'] = "Liquidación de transferencia";
+            $data['nombre_tipo_pagina'] = "Ver";
+            $data['tipo_pagina'] = 2;
+            $data['tipo_liquidacion'] = "liquidacion_transferencia";
+            $data['vue'] = true;
+            $data['js'] = "/Tesoreria/Recaudos/liquidaciones.js";
+            $this->view->getView($this,"Tesoreria/Recaudos/liquidacion-transferencia-ver",$data,true);
+        }else{
+            header("location: ".URL);
+            die();
+        }
+    }
+
     public function pdf($params){
-        if(checkPermiso("r","tesoreria/liquidaciones/ingresos-internos/buscar")){
-            $intId = intval($params);
-            $request = $this->model->selectDato($intId);
+        $arrParams = explode(",",$params);
+        $intId = intval($arrParams[0]);
+        $tipoLiquidacion = strClean($arrParams[1]);
+        if(checkPermiso("r",$this->rutas[$tipoLiquidacion])){
+            $request = $this->model->selectDato($intId,$tipoLiquidacion);
+
             if(!empty($request)){
-                $data['titulo_pagina'] = "LIQUIDACIÓN DE INGRESOS INTERNOS";
+
+                $data['titulo_pagina'] = $tipoLiquidacion == "liquidacion_ingresos" ? "LIQUIDACIÓN DE INGRESOS INTERNOS" : "LIQUIDACIÓN DE TRANSFERENCIA";
+                
                 $data['modulo'] = "TESORERÍA";
-                $data['nombre_archivo'] ="liquidacion_ingresos_internos_$intId";
+                $data['nombre_archivo'] =$tipoLiquidacion."_$intId";
                 $data['data'] = $request;
                 $this->view->getView($this,"liquidacion-transferencia-pdf",$data);
             }else{
@@ -124,12 +212,13 @@ class LiquidacionIngresosInternos extends Controllers{
                 $strConcepto = $intCausacion == 2 ? "ESTE DOCUMENTO NO REQUIERE CAUSACION CONTABLE - ".$strConcepto : $strConcepto;
                 $strConcepto = strtoupper($strConcepto);
                 $floatTotal = floatval($_POST['total']);
+                $strTipoLiquidacion = strtolower(strClean($_POST["tipo_liquidacion"]));
 
                 if(checkBlock($_SESSION['cedulausu'],$strFecha)){
                     $infoDetalle = [];
                     foreach($detalle as $det){
                         $infoDetalle[] = $det["ingreso"]["codigo"]."-".$det["ingreso"]["nombre"].
-                        "|".$det["seccion"]["codigo"]."-".$det["ingreso"]["nombre"].
+                        "|".$det["seccion"]["codigo"]."-".$det["seccion"]["nombre"].
                         "|".$det["fuente"]["codigo"]."-".$det["fuente"]["nombre"].
                         "|".formatNum($det["valor"],2);
                     }
@@ -151,18 +240,42 @@ class LiquidacionIngresosInternos extends Controllers{
                     try {
                         $this->model->beginTransaction();
 
-                        if($intConsecutivo == 0 && checkPermiso("w","tesoreria/liquidaciones/ingresos-internos/buscar")){
-                            $intConsecutivo = searchConsec("tesosinrecaudos", "id_recaudo");
-                            $comprobante = $this->model->insertComprobanteCab($intConsecutivo,$strFecha,$strConcepto,$floatTotal);
-                            $request = $this->model->insertLiquidacionCab($comprobante, $strFecha, $floatTotal, $strConcepto, $strTercero, $strMedioPago);
-                            $request = $this->model->insertLiquidacionDet($intConsecutivo, $detalle, $intCausacion, $strTercero);
+                        if($intConsecutivo == 0 && checkPermiso("w",$this->rutas[$strTipoLiquidacion])){
+                            $tabla = $this->arrTipoComprobante[$strTipoLiquidacion];
+                            $intConsecutivo = searchConsec($tabla, "id_recaudo");
+
+                            $request = $this->model->insertComprobanteCab(
+                                $intConsecutivo,
+                                $strFecha,
+                                $strConcepto,
+                                $floatTotal,
+                                $strTipoLiquidacion
+                            );
+
+                            $request = $this->model->insertLiquidacionCab(
+                                $request, 
+                                $strFecha, 
+                                $floatTotal, 
+                                $strConcepto, 
+                                $strTercero, 
+                                $strMedioPago,
+                                $strTipoLiquidacion
+                            );
+
+                            $request = $this->model->insertLiquidacionDet(
+                                $intConsecutivo, 
+                                $detalle, 
+                                $intCausacion, 
+                                $strTercero,
+                                $strTipoLiquidacion
+                            );
                             
                             $info["cabecera"][0] = "Consecutivo|".$intConsecutivo;
                             HelperVarios::auditoria($intConsecutivo, 'crear',"",$info);
 
                             $arrResponse = array("status"=>true,"msg"=>"Datos guardados.","id"=>$intConsecutivo);
-                        }else if($intConsecutivo != 0 && checkPermiso("u","tesoreria/liquidaciones/ingresos-internos/buscar")){
-                            $request = $this->model->selectDato($intConsecutivo);
+                        }else if($intConsecutivo != 0 && checkPermiso("u",$this->rutas[$strTipoLiquidacion])){
+                            $request = $this->model->selectDato($intConsecutivo,$strTipoLiquidacion);
                             if($request["estado"] == "S"){
                                 $data = [
                                     "consecutivo"=>$intConsecutivo,
@@ -172,7 +285,8 @@ class LiquidacionIngresosInternos extends Controllers{
                                     "total"=>$floatTotal,
                                     "concepto"=>$strConcepto,
                                     "tercero"=>$strTercero,
-                                    "medio_pago"=>$strMedioPago
+                                    "medio_pago"=>$strMedioPago,
+                                    "tipo_liquidacion"=>$strTipoLiquidacion
                                 ];
                                 $this->model->updateDatos($data);
 
@@ -203,7 +317,10 @@ class LiquidacionIngresosInternos extends Controllers{
     }
 
     public function getBuscar(){
-        if(checkPermiso("r","tesoreria/liquidaciones/ingresos-internos/buscar")){
+        if(
+            checkPermiso("r","tesoreria/liquidaciones/ingresos-internos/buscar") || 
+            checkPermiso("r","tesoreria/liquidaciones/transferencia/buscar")
+        ){
             if($_POST){
                 $strFechaInicial = strClean($_POST['fecha_inicial']);
                 $strFechaFinal = strClean($_POST['fecha_final']);
@@ -214,6 +331,7 @@ class LiquidacionIngresosInternos extends Controllers{
                 $intPaginas = intval($_POST['paginas']);
                 $intPaginaActual = intval($_POST['pagina']);
                 $strTipo = strClean($_POST['tipo']);
+                $strTipoLiquidacion = strtolower(strClean($_POST["tipo_liquidacion"]));
 
                 if($strTipo=="terceros"){
                     $request = HelperPaginacion::terceros($intPaginas,$intPaginaActual, $strBuscar);
@@ -226,7 +344,8 @@ class LiquidacionIngresosInternos extends Controllers{
                         "liquidacion"=>$strLiquidacion,
                         "documento"=>$strDocumento,
                         "paginas"=>$intPaginas,
-                        "pagina"=>$intPaginaActual
+                        "pagina"=>$intPaginaActual,
+                        "tipo_liquidacion"=>$strTipoLiquidacion
                     ]);
                 }
                 
@@ -237,7 +356,10 @@ class LiquidacionIngresosInternos extends Controllers{
     }
 
     public function getDatosIniciales(){
-        if(checkPermiso("r","tesoreria/liquidaciones/ingresos-internos/buscar")){
+        if(
+            checkPermiso("r","tesoreria/liquidaciones/ingresos-internos/buscar") || 
+            checkPermiso("r","tesoreria/liquidaciones/transferencia/buscar")
+        ){
             $arrResponse = [
                 "secciones"=>getSeccionesPresupuestales(),
                 "ingresos"=>HelperTesoreria::getParametrosIngresos(),
@@ -248,32 +370,37 @@ class LiquidacionIngresosInternos extends Controllers{
     }
 
     public function getDatos(){
-        if(checkPermiso("r","tesoreria/liquidaciones/ingresos-internos/buscar")){
-            if($_POST){
-                $id = intval($_POST['codigo']);
-                $request = $this->model->selectDato($id);
-                if(!empty($request)){
+        if($_POST){
+            $id = intval($_POST['codigo']);
+            $strTipoLiquidacion = strtolower(strClean($_POST['tipo_liquidacion']));
+
+            if(checkPermiso("w",$this->rutas[$strTipoLiquidacion])){
+                $tabla = $this->arrTipoComprobante[$strTipoLiquidacion];
+                $request = $this->model->selectDato($id,$strTipoLiquidacion);
+                if(isset($request["id_recaudo"])){
                     $arrResponse = array(
                         "status"=>true,
                         "data"=>$request,
                         "secciones"=>getSeccionesPresupuestales(),
                         "ingresos"=>HelperTesoreria::getParametrosIngresos(),
-                        "consecutivos"=>getConsecutivos("tesosinrecaudos","id_recaudo"),
+                        "consecutivos"=>getConsecutivos($tabla,"id_recaudo"),
                     );
                 }else{
-                    $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("tesosinrecaudos ","id_recaudo")-1);
+                    $arrResponse = array("status"=>false,"consecutivo"=>searchConsec($tabla,"id_recaudo")-1);
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
         }
+        
         die();
     }
 
     public function delDatos(){
-        if(checkPermiso("d","tesoreria/liquidaciones/ingresos-internos/buscar")){
-            if($_POST){
-                $id = intval($_POST['id']);
-                $request = $this->model->selectDato($id);
+        if($_POST){
+            $id = intval($_POST['id']);
+            $strTipoLiquidacion = strtolower(strClean($_POST['tipo_liquidacion']));
+            if(checkPermiso("w",$this->rutas[$strTipoLiquidacion])){
+                $request = $this->model->selectDato($id,$strTipoLiquidacion);
                 if(checkBlock($_SESSION['cedulausu'],$request['fecha'])){
                     try {
                         $this->model->beginTransaction();
@@ -286,7 +413,7 @@ class LiquidacionIngresosInternos extends Controllers{
                                     "|".$det["codigo_fuente"]."-".$det["nombre_fuente"].
                                     "|".formatNum($det["valor"],2);
                                 }
-
+    
                                 $formaPago = $request['medio_pago'] == 1 ? "CSF" : "SSF";
                                 $info = [
                                     "cabecera"=>[
@@ -302,7 +429,7 @@ class LiquidacionIngresosInternos extends Controllers{
                                     ]
                                 ];
                                 
-                                $this->model->deleteDatos($id);
+                                $this->model->deleteDatos($id,$strTipoLiquidacion);
                                 HelperVarios::auditoria($id, 'anular',"",$info);
                                 $arrResponse = array("status"=>true,"msg"=>"Se ha anulado correctamente.");
                             }else{
@@ -320,7 +447,6 @@ class LiquidacionIngresosInternos extends Controllers{
                 }else{
                     $arrResponse = array("status"=>false,"msg"=>"No es posible anular, la fecha está bloqueada.");
                 }
-                
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
         }

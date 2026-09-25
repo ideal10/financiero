@@ -151,6 +151,16 @@
         $pdf->SetFillColor($colores['blue_light']['rgb']['r'], $colores['blue_light']['rgb']['g'], $colores['blue_light']['rgb']['b']);
         $pdf->SetTextColor($colores['black']['rgb']['r'], $colores['black']['rgb']['g'], $colores['black']['rgb']['b']);
         $pdf->SetFont('Helvetica','b',11);
+        $pdf->MultiCell(40,4,"Medio de pago","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->SetFillColor($colores['white']['rgb']['r'], $colores['white']['rgb']['g'], $colores['white']['rgb']['b']);
+        $pdf->SetTextColor($colores['black']['rgb']['r'], $colores['black']['rgb']['g'], $colores['black']['rgb']['b']);
+        $pdf->SetFont('Helvetica','',11);
+        $pdf->MultiCell(150,4,$arrData['medio_pago'] == 1 ? "CSF" : "SSF" ,"RBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->ln();
+
+        $pdf->SetFillColor($colores['blue_light']['rgb']['r'], $colores['blue_light']['rgb']['g'], $colores['blue_light']['rgb']['b']);
+        $pdf->SetTextColor($colores['black']['rgb']['r'], $colores['black']['rgb']['g'], $colores['black']['rgb']['b']);
+        $pdf->SetFont('Helvetica','b',11);
         $pdf->MultiCell(40,4,"Total","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->SetFillColor($colores['white']['rgb']['r'], $colores['white']['rgb']['g'], $colores['white']['rgb']['b']);
         $pdf->SetTextColor($colores['black']['rgb']['r'], $colores['black']['rgb']['g'], $colores['black']['rgb']['b']);

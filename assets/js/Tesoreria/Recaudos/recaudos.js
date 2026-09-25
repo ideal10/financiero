@@ -11,7 +11,7 @@ const app = {
             isLoading:false,
             isModalCuentasBancarias:false,
             isModalLiquidaciones:false,
-            isModalMedioPago:false,
+            isModalMediosPago:false,
 
             //Paginación
             intPagina:1,
@@ -31,24 +31,37 @@ const app = {
             strDocumento:"",
 
             //Variables
-            isSsf:false,
-            strFecha:new Date().toISOString().split("T")[0],
             intConsecutivo:"",
-            txtTotal:0,
-            strConcepto:"",
-            selectRecaudo:"banco",
-            arrMediosDePago:[],
-            arrPres:[],
+            tipoRecaudo:"",
             errores:{},
-            objTercero:{nombre:"",codigo:""},
-            objLiquidacion:{nombre:"",codigo:""},
-            objCuenta:{cuenta_banco:"",codigo:""},
-            recibo:{id_recaudo:"",valortotal:0,estado:"",id_recaudo:"",pres:[],det:[], banco:{nombre:"",cuenta_banco:""}},
+            objForm: {
+                consecutivo: "",
+                fecha: new Date().toISOString().split("T")[0],
+                forma: "banco",
+                banco: { cuenta_banco: "", nombre: "" },
+                tercero: { cedulanit: "", nombre: "" },
+                concepto: "",
+                estado:"",
+                caja:{
+                    nombre:"",
+                    cuenta:"",
+                },
+                liquidacion:{
+                    codigo:"",
+                    valortotal:0,
+                    nombre:"",
+                    concepto:"",
+                    medio_pago:1,
+                    detalle:[],
+                    presupuesto:[]
+                }
+            },
         }
     },
 
     async mounted() {
         const intPageVal = this.$refs.pageType.value;
+        this.tipoRecaudo = this.$refs.tipoRecaudo.value;
         if(intPageVal == 2){
             this.getDatos();
         }else if(intPageVal == 3){
@@ -62,9 +75,9 @@ const app = {
 
         getDatosIniciales:async function(){
             this.isLoading = true;
-            const response = await fetch(base_url+"/Tesoreria/Recaudos/RecaudoTransferencia/getDatosIniciales");
+            const response = await fetch(base_url+"/Tesoreria/Recaudos/Recaudos/getDatosIniciales");
             const objData = await response.json();
-            this.arrMediosDePago = objData;
+            this.objForm.caja = objData;
             this.isLoading = false;
         },
 
@@ -83,9 +96,10 @@ const app = {
             formData.append("buscar",strBuscar);
             formData.append("liquidacion",this.strLiquidacion);
             formData.append("documento",this.strDocumento);
+            formData.append("tipo_recaudo",this.tipoRecaudo);
 
             this.isLoading = true;
-            const response = await fetch(base_url+"/Tesoreria/Recaudos/RecaudoTransferencia/getBuscar",{method:"POST",body:formData});
+            const response = await fetch(base_url+"/Tesoreria/Recaudos/Recaudos/getBuscar",{method:"POST",body:formData});
             const objData = await response.json();
             this.isLoading = false;
 
@@ -105,37 +119,45 @@ const app = {
             }
         },
 
+        selectItem: function (data, type = "") {
+            if (type == "liquidaciones") {
+                data["presupuesto"] = [];
+                this.objForm.liquidacion = data;
+                this.isModalLiquidaciones = false;
+            } else if (type == "bancos"  || type == "medios_pago") {
+                this.objForm.banco = data;
+                this.isModalCuentasBancarias = false;
+            }
+        },
+
         getDatos:async function(){
             const codigo = this.$refs.intConsecutivo.value;
             let formData = new FormData();
             formData.append("codigo",codigo);
+            formData.append("tipo_recaudo",this.tipoRecaudo);
 
             this.isLoading = true;
-            const response = await fetch(base_url+"/Tesoreria/Recaudos/RecaudoTransferencia/getDatos",{method:"POST",body:formData});
+            const response = await fetch(base_url+"/Tesoreria/Recaudos/Recaudos/getDatos",{method:"POST",body:formData});
             const objData = await response.json();
             this.isLoading = false;
 
             if(objData.status){
                 const data = objData.data;
-                this.recibo = data;
-                this.intConsecutivo = this.recibo.id_recaudo;
+                this.objForm = data;
+                this.intConsecutivo = data.consecutivo;
                 this.arrConsecutivos =  objData.consecutivos;
-                this.isSsf = this.recibo.mediopago != 1 ? true : false;
-                this.selectRecaudo = this.isSsf ? "ssf" : "banco";
-                
-                if(this.selectRecaudo != "banco"){
-                    const reciboMedio = this.recibo.mediopago;
-                    const arrMediosDePago = objData.medios_pago;
-                    const cuenta = arrMediosDePago.filter(function(e){return e.medio_pago == reciboMedio});
-                    this.recibo['cuenta'] = cuenta.length > 0 ? cuenta[0] : {cuenta_banco:"",nombre:""};
-                }
             }else{
-                window.location.href=base_url+'/tesoreria/recaudos/transferencia/ver/'+objData.consecutivo;
+                if(this.tipoRecaudo == "ingresos"){
+                    window.location.href=base_url+'/tesoreria/recaudos/ingresos-internos/ver/'+objData.consecutivo;
+                }else{
+                    window.location.href=base_url+'/tesoreria/recaudos/transferencia/ver/'+objData.consecutivo;
+                }
             }
         },
 
         save:async function(){
             const vue = this;
+            this.objForm["tipo_recaudo"] = this.tipoRecaudo;
             Swal.fire({
                 title:"¿Estás segur@ de guardar?",
                 text:"",
@@ -147,17 +169,8 @@ const app = {
                 cancelButtonText:"No, cancelar"
             }).then(async function(result){
                 if(result.isConfirmed){
-                    const formData = new FormData();
-
-                    formData.append("data",JSON.stringify(vue.objLiquidacion));
-                    formData.append("mov",vue.selectMovimiento);
-                    formData.append("tipo",vue.selectRecaudo);
-                    formData.append("cuenta",JSON.stringify(vue.objCuenta));
-                    formData.append("fecha",vue.strFecha);
-                    formData.append("is_ssf",vue.isSsf);
-                    
                     vue.isLoading = true;
-                    const response = await fetch(base_url+"/Tesoreria/Recaudos/RecaudoTransferencia/guardar",{method:"POST",body:formData});
+                    const response = await fetch(base_url+"/Tesoreria/Recaudos/Recaudos/guardar",{method:"POST",body:JSON.stringify(vue.objForm)});
                     const objData = await response.json();
                     vue.isLoading = false;
 
@@ -165,7 +178,11 @@ const app = {
                         Swal.fire("Guardado",objData.msg,"success");
                         if(objData.id){
                             setTimeout(function(){
-                                window.location.href=base_url+'/tesoreria/recaudos/transferencia/ver/'+objData.id
+                                if(vue.tipoRecaudo=="ingresos"){
+                                    window.location.href=base_url+'/tesoreria/recaudos/ingresos-internos/ver/'+objData.id
+                                }else{
+                                    window.location.href=base_url+'/tesoreria/recaudos/transferencia/ver/'+objData.id
+                                }
                             },1500);
                         }
                     }else{
@@ -177,10 +194,14 @@ const app = {
         },
 
         view:function(id,tipo=""){
-            if(tipo==""){
-                window.location.href=base_url+'/tesoreria/recaudos/transferencia/ver/'+id
-            }else{
+            if(tipo=="ingresos"){
+                window.location.href = base_url+"/tesoreria/recaudos/ingresos-internos/ver/"+id;
+            }else if(tipo=="transferencia"){
+                window.location.href = base_url+"/tesoreria/recaudos/transferencia/ver/"+id, '_blank';
+            }else if(tipo=="liquidacion_transferencia"){
                 window.open(base_url+"/tesoreria/liquidaciones/transferencia/ver/"+id, '_blank');
+            }else if(tipo=="liquidacion_ingresos"){
+                window.open(base_url+"/tesoreria/liquidaciones/ingresos-internos/ver/"+id, '_blank');
             }
         },
 
@@ -199,14 +220,20 @@ const app = {
                 if(result.isConfirmed){
                     const formData = new FormData();
                     formData.append("id",id);
+                    formData.append("tipo_recaudo",vue.tipoRecaudo);
 
                     vue.isLoading = true;
-                    const response = await fetch(base_url+"/Tesoreria/Recaudos/RecaudoTransferencia/delDatos",{method:"POST",body:formData});
+                    const response = await fetch(base_url+"/Tesoreria/Recaudos/Recaudos/delDatos",{method:"POST",body:formData});
                     const objData = await response.json();
                     vue.isLoading = false;
 
                     if(objData.status){
-                        vue.getSearch(app.intPagina,"buscar");
+                        if(vue.$refs.pageType.value == 2){
+                            vue.getDatos();
+                        }else{
+                            vue.getSearch(app.intPagina,"buscar");
+                        }
+
                         Swal.fire("Anulado!",objData.msg,"success");
                     }else{
                         Swal.fire("Error",objData.msg,"error");
@@ -216,21 +243,16 @@ const app = {
 
         },
 
-        selectItem:function ({...data},type=""){
-            if(type =="liquidaciones"){
-                this.isSsf = data.medio_pago == 2 ? true : false;
-                this.selectRecaudo = this.isSsf ? "ssf" : "banco";
-                this.objCuenta = {};
-                this.objLiquidacion = data;
-                this.isModalLiquidaciones = false;
-            }else if(type =="bancos"){
-                this.objCuenta = data;
-                this.isModalCuentasBancarias = false;
-                this.isModalMedioPago = false;
-            }else if(type =="modal_recibo"){
-                this.objRecibo = data;
-                this.isModalReversar = false;
+        nextItem:function(type){
+            let vueContext = this;
+            let id = this.intConsecutivo;
+            let index = this.arrConsecutivos.findIndex(function(e){return e.id == id});
+            if(type=="next" && vueContext.arrConsecutivos[++index]){
+                id = this.arrConsecutivos[index++].id;
+            }else if(type=="prev" && vueContext.arrConsecutivos[--index]){
+                id = this.arrConsecutivos[index--].id;
             }
+           window.location.href=base_url+'/tesoreria/recaudos/ingresos-internos/ver/'+id;
         },
 
         showTab:function(tab){
@@ -244,21 +266,13 @@ const app = {
             tabsContent[tab-1].classList.add("active")
         },
 
-        nextItem:function(type){
-            let vueContext = this;
-            let id = this.intConsecutivo;
-            let index = this.arrConsecutivos.findIndex(function(e){return e.id == id});
-            if(type=="next" && vueContext.arrConsecutivos[++index]){
-                id = this.arrConsecutivos[index++].id;
-            }else if(type=="prev" && vueContext.arrConsecutivos[--index]){
-                id = this.arrConsecutivos[index--].id;
-            }
-           window.location.href=base_url+'/tesoreria/recaudos/transferencia/ver/'+id;
+        pdf:function(id){
+            window.open(
+                base_url+"/tesoreria/recaudos/ingresos-internos/pdf/"+id+"/"+
+                this.tipoRecaudo, 
+                '_blank'
+            );
         },
-
-        pdf:function(){
-            window.open(base_url+"/tesoreria/recaudos/transferencia/pdf/"+this.intConsecutivo, '_blank');
-        }
     },
 }
 

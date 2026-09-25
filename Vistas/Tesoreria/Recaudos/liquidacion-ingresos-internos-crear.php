@@ -3,6 +3,7 @@
     getModal("modalTerceros");
     getModal("modalLista");
 ?>
+<input type="hidden" value = "<?=$data['tipo_liquidacion']?>" ref="tipoLiquidacion">
 <div class="d-flex">
     <div class="form-control">  
         <label class="form-label">Fecha <span class="text-danger fw-bolder">*</span>:</label>

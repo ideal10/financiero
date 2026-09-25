@@ -35,6 +35,7 @@ const app = {
             selectCausacion:"",
             selectMedioPago:"",
             selectSeccion:"01",
+            tipoLiquidacion:"",
             isFuente: false,
             txtTotal:0,
             txtValor:"",
@@ -56,6 +57,7 @@ const app = {
 
     async mounted() {
         const intPageVal = this.$refs.pageType.value;
+        this.tipoLiquidacion = this.$refs.tipoLiquidacion.value;
         if(intPageVal == 2){
             this.getDatos();
         }else if(intPageVal == 3){
@@ -79,7 +81,7 @@ const app = {
 
         getDatosIniciales:async function(){
             this.isLoading = true;
-            const response = await fetch(base_url+"/Tesoreria/Recaudos/LiquidacionTransferencia/getDatosIniciales");
+            const response = await fetch(base_url+"/Tesoreria/Recaudos/Liquidaciones/getDatosIniciales");
             const objData = await response.json();
             this.arrSecciones = objData.secciones;
             this.arrIngresos = objData.ingresos;
@@ -101,9 +103,11 @@ const app = {
             formData.append("buscar",strBuscar);
             formData.append("liquidacion",this.strLiquidacion);
             formData.append("documento",this.strDocumento);
+            formData.append("tipo_liquidacion",this.tipoLiquidacion);
+            
 
             this.isLoading = true;
-            const response = await fetch(base_url+"/Tesoreria/Recaudos/LiquidacionTransferencia/getBuscar",{method:"POST",body:formData});
+            const response = await fetch(base_url+"/Tesoreria/Recaudos/Liquidaciones/getBuscar",{method:"POST",body:formData});
             const objData = await response.json();
             this.isLoading = false;
 
@@ -127,9 +131,10 @@ const app = {
             const codigo = this.$refs.intConsecutivo.value;
             let formData = new FormData();
             formData.append("codigo",codigo);
+            formData.append("tipo_liquidacion",this.tipoLiquidacion);
 
             this.isLoading = true;
-            const response = await fetch(base_url+"/Tesoreria/Recaudos/LiquidacionTransferencia/getDatos",{method:"POST",body:formData});
+            const response = await fetch(base_url+"/Tesoreria/Recaudos/Liquidaciones/getDatos",{method:"POST",body:formData});
             const objData = await response.json();
             this.isLoading = false;
 
@@ -145,18 +150,39 @@ const app = {
                 this.txtStatus = recibo.estado;
                 this.selectMedioPago = recibo.medio_pago == 1 ? 'CSF' : 'SSF';
                 this.arrExportData = recibo;
+
+                this.arrSecciones = objData.secciones;
+                this.arrIngresos = objData.ingresos;
+
                 const arrDet = recibo.det;
+                this.arrDetalle = [];
 
                 arrDet.forEach(e => {
                     this.arrDetalle.push({
-                        ingreso:{codigo:e.codigo_ingreso,nombre:e.nombre_ingreso},
-                        fuente:{codigo:e.codigo_fuente,nombre:e.nombre_fuente},
-                        seccion:{codigo:e.codigo_seccion,nombre:e.nombre_seccion},
+                        ingreso:{
+                            codigo:e.codigo_ingreso,
+                            nombre:e.nombre_ingreso,
+                        },
+                        fuente:{
+                            codigo:e.codigo_fuente,
+                            nombre:e.nombre_fuente,
+                            cuentapres:e.cuentapres,
+                            cuenta_clasificadora:e.cuenta_clasificadora,
+                            concepto:e.fuente.concepto
+                        },
+                        seccion:{
+                            codigo:e.codigo_seccion,
+                            nombre:e.nombre_seccion
+                        },
                         valor:e.valor
                     });
                 });
             }else{
-                window.location.href=base_url+'/tesoreria/recaudos/transferencia/ver/'+objData.consecutivo;
+                if(this.tipoLiquidacion == "liquidacion_ingresos"){
+                    window.location.href=base_url+'/tesoreria/liquidaciones/ingresos-internos/ver/'+objData.consecutivo;
+                }else{
+                    window.location.href=base_url+'/tesoreria/liquidaciones/transferencia/ver/'+objData.consecutivo;
+                }
             }
         },
 
@@ -181,10 +207,13 @@ const app = {
                     formData.append("total",vue.totalValor);
                     formData.append("causacion",vue.selectCausacion);
                     formData.append("tercero",vue.objTercero.codigo);
+                    formData.append("tercero_nombre",vue.objTercero.nombre);
+                    formData.append("consecutivo",vue.intConsecutivo);
                     formData.append("mediopago", vue.selectMedioPago)
+                    formData.append("tipo_liquidacion",vue.tipoLiquidacion);
                     
                     vue.isLoading = true;
-                    const response = await fetch(base_url+"/Tesoreria/Recaudos/LiquidacionTransferencia/guardar",{method:"POST",body:formData});
+                    const response = await fetch(base_url+"/Tesoreria/Recaudos/Liquidaciones/guardar",{method:"POST",body:formData});
                     const objData = await response.json();
                     vue.isLoading = false;
 
@@ -192,11 +221,17 @@ const app = {
                         Swal.fire("Guardado",objData.msg,"success");
                         if(objData.id){
                             setTimeout(function(){
-                                window.location.href=base_url+'/tesoreria/liquidaciones/transferencia/ver/'+objData.id
+                                if(vue.tipoLiquidacion=="liquidacion_ingresos"){
+                                    window.location.href=base_url+'/tesoreria/liquidaciones/ingresos-internos/ver/'+objData.id
+                                }else{
+                                    window.location.href=base_url+'/tesoreria/liquidaciones/transferencia/ver/'+objData.id
+                                }
+                                
                             },1500);
                         }
                     }else{
                         vue.errores = objData.errores;
+                        vue.isLoading = false;
                         Swal.fire("Error",objData.msg,"error");
                     }
                 }
@@ -204,9 +239,13 @@ const app = {
         },
 
         view:function(id,tipo=""){
-            if(tipo==""){
+            if(tipo=="liquidacion_ingresos"){
+                window.location.href=base_url+'/tesoreria/liquidaciones/ingresos-internos/ver/'+id
+            }else if(tipo=="ingresos"){
+                window.open(base_url+"/tesoreria/recaudos/ingresos-internos/ver/"+id, '_blank');
+            }else if(tipo=="liquidacion_transferencia"){
                 window.location.href=base_url+'/tesoreria/liquidaciones/transferencia/ver/'+id
-            }else{
+            }else if(tipo=="transferencia"){
                 window.open(base_url+"/tesoreria/recaudos/transferencia/ver/"+id, '_blank');
             }
         },
@@ -226,14 +265,19 @@ const app = {
                 if(result.isConfirmed){
                     const formData = new FormData();
                     formData.append("id",id);
+                    formData.append("tipo_liquidacion",vue.tipoLiquidacion);
 
                     vue.isLoading = true;
-                    const response = await fetch(base_url+"/Tesoreria/Recaudos/LiquidacionTransferencia/delDatos",{method:"POST",body:formData});
+                    const response = await fetch(base_url+"/Tesoreria/Recaudos/Liquidaciones/delDatos",{method:"POST",body:formData});
                     const objData = await response.json();
                     vue.isLoading = false;
 
                     if(objData.status){
-                        vue.getSearch(app.intPagina,"buscar");
+                        if(vue.$refs.pageType.value == 2){
+                            vue.getDatos();
+                        }else{
+                            vue.getSearch(vue.intPagina,"buscar");
+                        }
                         Swal.fire("Anulado!",objData.msg,"success");
                     }else{
                         Swal.fire("Error",objData.msg,"error");
@@ -262,53 +306,72 @@ const app = {
                 Swal.fire("Atención!","Debe seleccionar la fuente","warning");
                 return false;
             }
-            
+
             if(this.arrDetalle.length>0){
-                let flag = true;
-                for (let i = 0; i < vue.arrDetalle.length; i++) {
-                    const e = this.arrDetalle[i];
-
-                    if(e.fuente.codigo != "" 
-                        && e.fuente.codigo == vue.objFuente.codigo 
-                        && e.ingreso.codigo == vue.objIngreso.codigo 
-                        && e.seccion.codigo == vue.selectSeccion
-                    ){
-                        flag = false;
-                        break;
-                    }
-
-                    if(e.fuente.codigo == "" && e.ingreso.codigo == vue.objIngreso.codigo && e.seccion.codigo == vue.selectSeccion){
-                        flag = false;
-                        break;
-                    }
+                let arr = [];
+                if(this.objIngreso.tipo == "C" || (app.objIngreso.fuentes.length == 0 && app.objIngreso.tipo == "S")){
+                    arr = vue.arrDetalle.filter(function(e){return e.ingreso.codigo == vue.objIngreso.codigo && e.seccion.codigo == vue.selectSeccion});
+                }else if (vue.objIngreso.tipo == "S" && app.objIngreso.fuentes.length > 0 && vue.objFuente.codigo != "") {
+                    arr = vue.arrDetalle.filter(function(e){
+                        return e.ingreso.codigo == vue.objIngreso.codigo && e.seccion.codigo == vue.selectSeccion && e.fuente.codigo == vue.objFuente.codigo
+                    });
                 }
-                if(flag){
-                    this.arrDetalle.push({
-                        ingreso:JSON.parse(JSON.stringify(vue.objIngreso)),
-                        fuente: this.objFuente.codigo != null ? JSON.parse(JSON.stringify(this.objFuente)) : {codigo:"",nombre:""},
-                        seccion:vue.arrSecciones.filter(e=>e.codigo == vue.selectSeccion)[0],
-                        valor:vue.txtValorSinFormato
-                    })
-                    this.objIngreso = {nombre:"",codigo:""}
-                    this.objFuente = {codigo:"",nombre:""}
-                    this.txtValor = ''
-                    this.txtValorSinFormato = ''
+                if(arr.length <= 0){
+                    if(this.objIngreso.tipo == "C"){
+                        let fuentes = this.objIngreso.fuentes
+                        fuentes.forEach(e => {
+                            let calculo = ((parseFloat(e.porcentaje)/100) * this.txtValorSinFormato).toFixed(2);
+                            this.arrDetalle.push({
+                                ingreso:JSON.parse(JSON.stringify(this.objIngreso)),
+                                fuente:e.codigo !=null ? JSON.parse(JSON.stringify( e )) : {codigo:"",nombre:""},
+                                seccion:vue.arrSecciones.filter(sec=>e.seccion == sec.codigo)[0],
+                                valor:calculo
+                            })
+                        });
+                    }else{
+                        this.arrDetalle.push({
+                            ingreso:JSON.parse(JSON.stringify(vue.objIngreso)),
+                            fuente:this.objFuente.codigo != null ? JSON.parse(JSON.stringify( this.objFuente)) : {codigo:"",nombre:""},
+                            seccion:vue.arrSecciones.filter(sec=>vue.selectSeccion == sec.codigo)[0],
+                            valor:vue.txtValorSinFormato
+                        })
+                    }
                 }else{
                     Swal.fire("Atención!","Este detalle ya fue agregado, pruebe con otro.","warning");
                     return false;
                 }
             }else{
-                this.arrDetalle.push({
-                    ingreso:JSON.parse(JSON.stringify(this.objIngreso)),
-                    fuente:this.objFuente.codigo != null ? JSON.parse(JSON.stringify(this.objFuente)) : {codigo:"",nombre:""},
-                    seccion:vue.arrSecciones.filter(e=>e.codigo == vue.selectSeccion)[0],
-                    valor:vue.txtValorSinFormato
-                })
-                this.objIngreso = {nombre:"",codigo:""}
-                this.objFuente = {codigo:"",nombre:""}
-                this.txtValor = ''
-                this.txtValorSinFormato = ''
+                if(this.objIngreso.tipo == "C"){
+                    let fuentes = this.objIngreso.fuentes
+                    if(fuentes.length > 0){
+                        fuentes.forEach(e => {
+                            let calculo = ((parseFloat(e.porcentaje)/100) * this.txtValorSinFormato).toFixed(2);
+                            this.arrDetalle.push({
+                                ingreso:JSON.parse(JSON.stringify(this.objIngreso)),
+                                fuente:e.codigo !=null ? JSON.parse(JSON.stringify(e)) : {nombre:"",codigo:""},
+                                seccion:vue.arrSecciones.filter(sec=>e.seccion == sec.codigo)[0],
+                                valor:calculo
+                            })
+                        });
+                    }else{
+                        this.arrDetalle.push({
+                            ingreso:JSON.parse(JSON.stringify(this.objIngreso)),
+                            fuente:{codigo:"",nombre:""},
+                            seccion:vue.arrSecciones.filter(sec=>vue.selectSeccion == sec.codigo)[0],
+                            valor:vue.txtValorSinFormato
+                        })
+                    }
+                }else{
+                    this.arrDetalle.push({
+                        ingreso:JSON.parse(JSON.stringify(this.objIngreso)),
+                        fuente:this.objFuente.codigo != null ? JSON.parse(JSON.stringify( this.objFuente)) : {codigo:"",nombre:""},
+                        seccion:vue.arrSecciones.filter(sec=>vue.selectSeccion == sec.codigo)[0],
+                        valor:vue.txtValorSinFormato
+                    })
+                }
             }
+            vue.txtValor = "";
+            vue.txtValorSinFormato = "";
         },
 
         selectItem:function ({...data},type=""){
@@ -349,11 +412,23 @@ const app = {
             }else if(type=="prev" && vueContext.arrConsecutivos[--index]){
                 id = this.arrConsecutivos[index--].id;
             }
-           window.location.href=base_url+'/tesoreria/liquidaciones/transferencia/ver/'+id;
+
+            if(this.tipoLiquidacion == "liquidacion_ingresos"){
+                window.location.href=base_url+'/tesoreria/liquidaciones/ingresos-internos/ver/'+id;
+            }else{
+                window.location.href=base_url+'/tesoreria/liquidaciones/transferencia/ver/'+id;
+            }
+           
         },
 
-        pdf:function(){
-            window.open(base_url+"/tesoreria/liquidaciones/transferencia/pdf/"+this.intConsecutivo, '_blank');
+        pdf:function(id){
+            window.open(
+                base_url+"/tesoreria/liquidaciones/ingresos-internos/pdf/"+
+                id+
+                "/"+
+                this.tipoLiquidacion, 
+                '_blank'
+            )
         }
     },
     computed:{
