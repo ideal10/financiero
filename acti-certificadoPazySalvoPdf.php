@@ -155,12 +155,18 @@ use PhpOffice\PhpSpreadsheet\Writer\Pdf;
         
         $pdf->ln();
         $pdf->ln();
+		
+		$sql_firma = "SELECT funcionario, documento FROM firmaspdf_det WHERE idfirmas = 6 AND estado = 'S' ORDER BY fecha DESC";
+        $row_firma = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_firma));
+
+        $nombre_almacenista = strtoupper($row_firma["funcionario"]);
+        $documento_almacenista = strtoupper($row_firma["documento"]);
 
         $getY = $pdf->getY();
         $pdf->setX(60);
         $pdf->SetFont('helvetica','B',9);
         $pdf->SetFillColor(153,221,255);
-        $pdf->cell(95,4,'Firma de Auxiliar de Almacén','LRTB',0,'L',1);
+        $pdf->cell(95,4,'DATOS DE JEFE DE ALMACEN','LRTB',0,'L',1);
         $pdf->ln();
         $pdf->setX(60);
         $pdf->SetFont('helvetica','',7);
@@ -168,10 +174,10 @@ use PhpOffice\PhpSpreadsheet\Writer\Pdf;
         $pdf->cell(95,20,'','LRTB',0,'L',1);
         $pdf->ln();
         $pdf->setX(60);
-        $pdf->cell(95,4,'Nombre: '  ,'LRT',0,'L',1);
+        $pdf->cell(95,4," NOMBRE: $nombre_almacenista",'LRT',0,'L',1);
         $pdf->ln();
         $pdf->setX(60);
-        $pdf->cell(95,4,'C.C.','LRB',0,'L',1);
+        $pdf->cell(95,4," DOCUMENTO: $documento_almacenista",'LRB',0,'L',1);
 
         $pdf->Output('certificado_paz_y_salvo_'.CONSECUTIVO.'.pdf', 'I');
     // }
