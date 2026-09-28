@@ -282,6 +282,11 @@
 				$pdf->AddPage();
 			}
 
+			setFirmaPdf(["firma"=>3,"consecutivo"=>$arrData['id'],"fecha"=>$arrData['fecha']]);
+			$firma = getFirmaPdf(["firma"=>3,"consecutivo"=>$arrData['id'],"fecha"=>$arrData['fecha']]);
+			$nombreFirma = !empty($firma) ? ucwords(strtolower($firma[0]['nombre'])) : "";
+			$cargoFirma = !empty($firma) ? ucfirst(strtolower($firma[0]['cargo'])) : "";
+
 			$arrFirmas = firmasPdf('2', '');
 			$arrFinal = [];
 
@@ -290,7 +295,7 @@
 				['x' => 115, 'y' => 240, 'titulo' => 'Firma', 'cc' => false] // Bloque 2 sin CC/NIT
 			];
 
-			if($intTipoEgreso == 91){
+			if($intTipoEgreso == 1){
 				$arrFinal[] = [ 
 					"nombre" => $arrData['nombre_tercero'],
 					"documento"=> $arrData['tercero'],
