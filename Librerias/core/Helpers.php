@@ -2200,7 +2200,8 @@
         u.cc_usu as cedula,
         cab.nombre as documento,
         det.fecha_inicial,
-        det.fecha_final
+        det.fecha_final,
+        det.orden
         FROM adm_firma_det det 
         INNER JOIN adm_firma cab ON cab.id = det.firma_id
         INNER JOIN usuarios u ON det.usuario = u.id_usu
@@ -2219,8 +2220,8 @@
     
             $con->delete("DELETE FROM adm_documentos_firmados_det WHERE firmados_id = $idFirmado");
             foreach($arrFirmas as $det){
-                $sql = "INSERT INTO adm_documentos_firmados_det(firmados_id,usuario_id,cedula,nombre,cargo,fecha_inicial,fecha_final)
-                VALUES(?,?,?,?,?,?,?)";
+                $sql = "INSERT INTO adm_documentos_firmados_det(firmados_id,usuario_id,cedula,nombre,cargo,fecha_inicial,fecha_final,orden)
+                VALUES(?,?,?,?,?,?,?,?)";
     
                 $con->insert($sql,[
                     $idFirmado,
@@ -2229,7 +2230,8 @@
                     $det['nombre_usuario'],
                     $det['cargo'],
                     $det['fecha_inicial'],
-                    $det['fecha_final']
+                    $det['fecha_final'],
+                    $det['orden']
                 ]);
             }
         }
@@ -2248,7 +2250,8 @@
         if(!empty($request)){
             $sql = "SELECT nombre,cargo 
             FROM adm_documentos_firmados_det 
-            WHERE firmados_id = $request[id] AND ('$fecha' BETWEEN fecha_inicial AND fecha_final)";
+            WHERE firmados_id = $request[id] AND ('$fecha' BETWEEN fecha_inicial AND fecha_final)
+            ORDER BY orden ASC";
             $request = $con->select_all($sql);
         }
         return $request;
