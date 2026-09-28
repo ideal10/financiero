@@ -163,10 +163,14 @@ const app = {
             const ultimoDiaAnio = `${anioActual}-12-31`;
 
             const nuevoItem = JSON.parse(JSON.stringify(this.objUsuario));
+            nuevoItem.firma_digital = "";
             nuevoItem.orden = "0";
             nuevoItem.fecha_inicial = hoy;
             nuevoItem.fecha_final = ultimoDiaAnio;
             this.arrDetalle.push(nuevoItem);
+
+            this.objUsuario.documento = "";
+            this.objUsuario.nombre = "";
         },
 
         delItem:function(data){

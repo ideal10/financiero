@@ -95,7 +95,7 @@
 
         public function updateDatos($data){
             $this->intConsecutivo = $data['consecutivo'];
-            $sql = "SELECT * FROM adm_firma WHERE nombre = '$data[nombre]' AND modulo_id = $data[modulo] AND  id != $this->intConsecutivo";
+            $sql = "SELECT * FROM adm_firma WHERE nombre = '{$data['nombre']}' AND modulo_id = {$data['modulo']} AND  id != $this->intConsecutivo";
             $request = $this->select($sql); 
             if(empty($request)){
                 $sql = "UPDATE adm_firma SET nombre =?,modulo_id=?,estado=?,fecha=? WHERE id = $this->intConsecutivo";
