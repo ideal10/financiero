@@ -77,8 +77,6 @@
                    <div class="d-flex justify-center gap-2">
                         <app-button btn="pdf" @click="pdf(data.id_recibos)"></app-button>
                         <app-button btn="editar" @click="view(data.id_recibos,'transferencia')"></app-button>
-                        <?php if(checkPermiso("d","tesoreria/recaudos/transferencia/buscar")){?> <app-button btn="eliminar" v-if="data.estado == 'S'" @click="del(data.id_recibos)"></app-button> <?php }?>
-                   </div> 
                 </td>
             </tr>
         </tbody>

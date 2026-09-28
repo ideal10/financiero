@@ -100,7 +100,6 @@ class LiquidacionesModel extends Mysql {
         ]);
 
         $this->delete("DELETE FROM $tabla WHERE id_recaudo = ?",[$intConsecutivo]);
-
         foreach ($arrData as $data) {
             $centroCosto = getCentroCosto($data['seccion']['codigo'])['id_cc'];
             $ingreso = $data['ingreso'];
@@ -108,7 +107,7 @@ class LiquidacionesModel extends Mysql {
             if($intCausacion == 1){
                 $arrIngreso = getIngresosDet($data['ingreso']['codigo']);
                 foreach ($arrIngreso as $ingreso) {
-                    $arrConcepto = getConceptoDet($ingreso['concepto'],4,"C",$centroCosto['id_cc']);
+                    $arrConcepto = getConceptoDet($ingreso['concepto'],4,"C",$centroCosto);
                     foreach($arrConcepto as $concepto){
                         $intPorcentaje = $ingreso['porcentaje'];
                         $debito = 0;
@@ -124,7 +123,7 @@ class LiquidacionesModel extends Mysql {
                             $this->intComp.' '.$intConsecutivo,
                             $concepto['cuenta'],
                             $this->strTercero,
-                            $centroCosto['id_cc'],
+                            $centroCosto,
                             'Causacion '.strtoupper($data['ingreso']['codigo'])." ".$data['ingreso']['nombre'],
                             $debito,
                             $credito,
@@ -311,11 +310,9 @@ class LiquidacionesModel extends Mysql {
         det.ingreso as codigo_ingreso,
         det.valor,
         det.estado,
-        det.seccion as codigo_seccion,
+        det.cc as codigo_seccion,
         COALESCE(seccion.nombre,'') as nombre_seccion,
         det.fuente as codigo_fuente,
-        det.cuentapres,
-        det.cuenta_clasificadora,
         COALESCE(f.nombre,'') as nombre_fuente,
         COALESCE(i.nombre,'') as nombre_ingreso
         FROM {$this->arrComprobante["detalle"]} det

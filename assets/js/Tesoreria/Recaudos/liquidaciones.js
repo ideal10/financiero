@@ -168,7 +168,7 @@ const app = {
                             nombre:e.nombre_fuente,
                             cuentapres:e.cuentapres,
                             cuenta_clasificadora:e.cuenta_clasificadora,
-                            concepto:e.fuente.concepto
+                            /* concepto:e.fuente.concepto */
                         },
                         seccion:{
                             codigo:e.codigo_seccion,

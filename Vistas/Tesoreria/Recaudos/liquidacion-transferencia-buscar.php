@@ -73,9 +73,6 @@
                    <div class="d-flex justify-center gap-2">
                         <app-button btn="pdf" @click="pdf(data.id_recaudo)"></app-button>
                         <app-button btn="editar" @click="view(data.id_recaudo,'liquidacion_transferencia')"></app-button>
-                        <?php if(checkPermiso("d","tesoreria/liquidaciones/transferencia/buscar")){?> 
-                        <app-button btn="eliminar" v-if="data.estado == 'S' && data.recaudo_transferencia == 0 " @click="anular(data.id_recaudo)"></app-button> 
-                        <?php }?>
                    </div> 
                 </td>
             </tr>
