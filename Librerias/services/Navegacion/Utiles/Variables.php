@@ -2310,6 +2310,7 @@
 						"estado"=>1,
 						"ruta"=>"plan-acradicacionbuscar",
 					],
+					[
 						"nombre"=>"Gestión de Tareas Ideal 10",
 						"comando"=>"EPG",
 						"orden"=>2,
