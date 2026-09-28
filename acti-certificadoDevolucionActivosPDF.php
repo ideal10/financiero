@@ -181,7 +181,7 @@ use PhpOffice\PhpSpreadsheet\Writer\Pdf;
             $height = $pdf->getNumLines($activo["nombreActivo"]) * 6;
 
             $pdf->MultiCell(25,$height,$activo["placa"],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(70,$height,$activo["nombreActivo"],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(70,$height,$activo["nombreActivo"],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(25,$height,$activo["estado_activo"],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(70,$height,$activo["observacion"],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
             
