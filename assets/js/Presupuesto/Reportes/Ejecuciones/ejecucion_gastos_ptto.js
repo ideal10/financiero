@@ -371,17 +371,16 @@ vueApp.component('line-chart9', {
             }
 
             const totalObligaciones = Number(this.gastos.obligacion);
-            const totalPagos = Number(this.gastos.pagos);
 
             const ctx = this.$refs.canvas.getContext('2d');
 
             this.chart=new Chart(ctx, {
                 type: 'doughnut',
                 data: {
-                    labels: ["Obligaciones", "Pagos"],
+                    labels: ["Definitivo", "Obligaciones"],
                     datasets: [{
-                        data: [totalObligaciones, totalPagos ],
-                        backgroundColor: ["rgb(65, 146, 120)", "rgb(162, 68, 1)"]
+                        data: [this.gastos.definitivo, totalObligaciones ],
+                        backgroundColor: ["rgba(74, 144, 194,0.6)","rgb(65, 146, 120)"]
                     }]
                 },
                 options: {
@@ -466,7 +465,6 @@ vueApp.component('line-chart8', {
         
             
             const totalCompromisos = Number(this.gastos.compromisos);
-            const totalObligaciones = Number(this.gastos.obligacion);
 
 
             const ctx = this.$refs.canvas.getContext('2d');
@@ -474,10 +472,10 @@ vueApp.component('line-chart8', {
             this.chart=new Chart(ctx, {
                 type: 'doughnut',
                 data: {
-                    labels: ["Compromisos", "Obligaciones"],
+                    labels: ["Definitivo", "Compromisos"],
                     datasets: [{
-                        data: [totalCompromisos, totalObligaciones],
-                        backgroundColor: ["rgb(214, 184, 102)", "rgb(65, 146, 120)"]
+                        data: [this.gastos.definitivo, totalCompromisos],
+                        backgroundColor: ["rgba(74, 144, 194,0.6)","rgb(214, 184, 102)"]
                     }]
                 },
                 options: {
@@ -1003,11 +1001,6 @@ vueApp.component('line-chart3', {
                     labels: this.datosMensuales.map(mes => mes.nombre),
 
                     datasets: [
-                        {
-                            label: "Definitivo",
-                            data: this.datosMensuales.map(mes => mes.gastos.definitivo),
-                            backgroundColor: "rgba(74, 144, 194,0.6)"
-                        },
                         {
                             label: "Compromisos",
                             data: this.datosMensuales.map(mes => mes.gastos.compromisos),

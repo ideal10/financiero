@@ -195,7 +195,7 @@
             <div class="d-flex w-100 justify-center flex-column">
                 <div class="d-flex w-100 justify-center">
                     <div class="w-50 justify-center m-4">
-                        <h2 style="text-align: center;"> Proporción de Recaudado Total frente al Presupuestado Total</h2>
+                        <h2 style="text-align: center;"> Proporción del definitivo frente al Recaudo Total  </h2>
                         <div class="d-flex w-100 justify-center">
                             <div class="w-100 h-100">
                                 <div class="w-100">
@@ -207,7 +207,7 @@
                     </div>
 
                     <div class="w-50 justify-center m-4">
-                        <h2 style="text-align: center;">Proporción de Recaudado Total frente al Saldo por Recaudar</h2>
+                        <h2 style="text-align: center;">Proporción del Recaudo Total frente al Saldo por Recaudar</h2>
                         <div class="d-flex w-100 justify-center">
                             <div class="w-100 h-100">
                                 <div class="w-100">

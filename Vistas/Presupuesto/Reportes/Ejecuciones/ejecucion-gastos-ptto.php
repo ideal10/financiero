@@ -232,7 +232,7 @@
                         <div>
                             <h2 class="fs-3 fw-bold m-0">Compromisos</h2>
                             <h1 class="fs-3" v-if="arrGastos">{{formatonumero(arrGastos.compromisos)}}</h1>
-                            <p>Total recaudado para el periodo.</p>
+                            <p>Total Compromisos para el periodo.</p>
                         </div>
                     </div>   
                 </div>
@@ -249,7 +249,7 @@
                         <div>
                             <h2 class="fs-3 fw-bold m-0">Obligaciones</h2>
                             <h1 class="fs-3" v-if="arrGastos">{{formatonumero(arrGastos.obligacion)}}</h1>
-                            <p>Total saldo por recaudar en el periodo.</p>
+                            <p>Total Obligaciones para el periodo.</p>
                         </div>
                     </div>   
                 </div>
@@ -264,7 +264,7 @@
                         <div>
                             <h2 class="fs-3 fw-bold m-0">Pagos</h2>
                             <h1 class="fs-3" v-if="arrGastos">{{formatonumero(arrGastos.pagos)}}</h1>
-                            <p>Porcentaje ejecutado para el periodo.</p>
+                            <p>Total Pagos para el periodo.</p>
                         </div>
                     </div>   
                 </div>
@@ -287,7 +287,7 @@
                     </div>
 
                     <div class="w-50 justify-center m-4">
-                        <h2 style="text-align: center;">Comparación Mensual Definitivo vs Compromisos vs Obligaciones vs Pagos</h2>
+                        <h2 style="text-align: center;">Comparación Mensual Compromisos vs Obligaciones vs Pagos</h2>
                     <div class="d-flex w-100 justify-center">
                             <div class="w-100 h-100">
                                 <div class="w-100">
@@ -300,7 +300,7 @@
 
                  <div class="d-flex w-100 justify-center">
                     <div class="w-50 justify-center m-4">
-                        <h2 style="text-align: center;"> Proporción de Compromisos frente al Obligaciones</h2>
+                        <h2 style="text-align: center;"> Proporción Definitivo frente a Compromisos</h2>
                         <div class="d-flex w-100 justify-center">
                             <div class="w-100 h-100">
                                 <div class="w-100">
@@ -311,7 +311,7 @@
                     </div>
 
                     <div class="w-50 justify-center m-4">
-                        <h2 style="text-align: center;">Proporción de Obligaciones frente a Pagos</h2>
+                        <h2 style="text-align: center;">Proporción Definitivo frente a Obligaciones</h2>
                         <div class="d-flex w-100 justify-center">
                             <div class="w-100 h-100">
                                 <div class="w-100">
