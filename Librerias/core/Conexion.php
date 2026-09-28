@@ -12,8 +12,9 @@ class Conexion{
 		$connectionString = "mysql:host=". $strHostName.";port=3306;dbname=". $strBase.";charset=utf8";
 		$options = array(
 			PDO::MYSQL_ATTR_INIT_COMMAND => "SET lc_time_names='es_CO'",
-			PDO::ATTR_PERSISTENT => true,
-		);
+			PDO::ATTR_PERSISTENT => false,
+			PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+		);		
 		try{
 			$this->conect = new PDO($connectionString,  $strUserName,  $strPassword,$options);
 			$this->conect->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);

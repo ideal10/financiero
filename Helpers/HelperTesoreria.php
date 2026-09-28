@@ -1,7 +1,7 @@
 <?php
     class HelperTesoreria{
         public static function getParametrosIngresos(){
-            $con = new Mysql();
+            $con = getConexion();
             $sql = "
                 SELECT 
                     * 
@@ -72,7 +72,7 @@
         }
 
         public static function getParametroIngreso($ingreso){
-            $con = new Mysql();
+            $con = getConexion();
             $sql = "SELECT * FROM tesoingresos WHERE estado='S' AND codigo = '$ingreso'";
             $request = $con->select_all($sql);
             if(!empty($request)){

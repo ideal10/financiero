@@ -576,7 +576,7 @@
             if($intPaginas != 0){
                 $limit = " LIMIT $intInicio,$intPaginas";
             }
-            $con = isset($filtro['con']) ? $filtro['con'] : new Mysql();
+            $con = isset($filtro['con']) ? $filtro['con'] : getConexion();
             $sql = "SELECT
                     IF(cab.codigo_auxiliar IS NULL OR cab.codigo_auxiliar = '', cab.codigo, CONCAT(cab.codigo, '-', cab.codigo_auxiliar)) AS codigo,
                     IF(cab.codigo_auxiliar IS NULL OR cab.codigo_auxiliar = '', cab.nombre, CONCAT(cab.nombre, '-', cab.nombre_auxiliar)) AS nombre,
@@ -677,7 +677,7 @@
             }
 
 
-            $con = isset($filtros['con']) ? $filtros['con'] : new Mysql();
+            $con = isset($filtros['con']) ? $filtros['con'] : getConexion();
             $sql = "SELECT 
             IF(cab.codigo_auxiliar IS NULL OR cab.codigo_auxiliar = '', cab.codigo, CONCAT(cab.codigo, '-', cab.codigo_auxiliar)) AS codigo,
             IF(cab.codigo_auxiliar IS NULL OR cab.codigo_auxiliar = '', cab.nombre, CONCAT(cab.nombre, '-', cab.nombre_auxiliar)) AS nombre,
@@ -799,7 +799,7 @@
                 $strProducto = " AND SUBSTR(cpp.indicador,1,7) = '$strProducto'";
             }
 
-            $con = isset($filtros['con']) ? $filtros['con'] : new Mysql();$con = getConexion();
+            $con = isset($filtros['con']) ? $filtros['con'] : getConexion();
             $sql = "SELECT DISTINCT
             cpp.id,
             cpp.codigo,
@@ -1194,7 +1194,7 @@
         }
 
         public static function rubrosPlaneacion($intPaginas,$intPaginaNow,$strSector,$strPrograma,$strProducto,$strBuscar,$filtros=[]){
-            $con = isset($filtros['con']) ? $filtros['con'] : new Mysql();
+            $con = isset($filtros['con']) ? $filtros['con'] : getConexion();
             $vigencia = getVigenciaActual();
             $limit ="";
             $intInicio = ($intPaginaNow-1)*$intPaginas;

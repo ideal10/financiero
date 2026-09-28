@@ -15,7 +15,7 @@
             meta => codigo de meta
             */
 
-            $con = isset($parametros['con']) ? $parametros['con'] : new Mysql();
+            $con = isset($parametros['con']) ? $parametros['con'] : getConexion();
             $inicial = 0;
             $adicion = 0;
             $reduccion = 0;
@@ -424,7 +424,7 @@
         public static function getNombreRubro($data,$con=""){
             $version = getVersionGastosCcpet();
             
-            $con = $con != "" ? $con : new Mysql();
+            $con = $con != "" ? $con : getConexion();
             $nombre ="";
             $meta="";
             if($data['bpim'] != ""){

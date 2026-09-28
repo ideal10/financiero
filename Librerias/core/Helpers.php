@@ -726,7 +726,7 @@
         $vigencia = $intVigencia !="" ?  " AND vigencia = $intVigencia" : "";
         $unidad = $intUnidad !="" ?  " AND id_unidad_ejecutora = '$intUnidad'" : "";
 
-        $con = $con != "" ? $con : new Mysql();
+        $con = $con != "" ? $con : getConexion();
         $sql = "SELECT id_seccion_presupuestal as codigo, nombre,id_unidad_ejecutora as unidad,vigencia 
         FROM pptoseccion_presupuestal WHERE estado='S' $vigencia $unidad";
         $request = $con->select_all($sql);
@@ -1200,7 +1200,7 @@
 		echo $html;
 	}
     function setComprobanteCab($intConsecutivo,$strFecha,$strConcepto,$intTotal,$intIdComp,$estado = 1,$reflejar=false,$con=""){
-        $con = $con != "" ? $con : new Mysql();
+        $con = $con != "" ? $con : getConexion();
         if($reflejar){
             $con->delete("DELETE FROM comprobante_cab WHERE numerotipo = $intConsecutivo AND tipo_comp = $intIdComp");
             $con->delete("DELETE FROM comprobante_det WHERE numerotipo = $intConsecutivo AND tipo_comp = $intIdComp");
@@ -1212,7 +1212,7 @@
         return $request;
     }
     function setComprobanteDet($intIdConcepto,$strCentroCosto,$intIdComp,$intConsecutivo,$intValor,$strTercero,$strConcepto,$strVigencia,$intModulo,$strTipo,$intEstado = 1,$arrConcepto=[],$con=""){
-        $con = $con != "" ? $con : new Mysql();
+        $con = $con != "" ? $con : getConexion();
         $arrConcepto = empty($arrConcepto) ? getConceptoDet($intIdConcepto,$intModulo,$strTipo,$strCentroCosto) : $arrConcepto;
         $request = 0;
         foreach($arrConcepto as $concepto){
