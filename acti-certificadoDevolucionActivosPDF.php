@@ -104,6 +104,9 @@ use PhpOffice\PhpSpreadsheet\Writer\Pdf;
 	}
 
 	if($_POST['data']){
+        $linkbd = conectar_v7();
+		$linkbd -> set_charset("utf8");
+
         $data = json_decode($_POST['data'],true);
         define("CONSECUTIVO", $_POST["numCertificado"]);
         define("FECHA", date("d-m-Y", strtotime($_POST["fecha"])));
@@ -135,6 +138,12 @@ use PhpOffice\PhpSpreadsheet\Writer\Pdf;
             $pdf->ln();
         }*/
 
+
+        $sqlr="SELECT * FROM configbasica WHERE estado='S'";
+        $row = mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+        $nit = $row[0];
+		$rs  = $row[1];
+
         $descripcion = "El suscrito almacenista de $rs, hace constar que el/la señor/a $_POST[nombreTercero], identificado con el documento de identidad No. $_POST[documentoTercero], hace entrega de los siguientes equipos y/o inmobiliarios que se detallan en la siguiente lista:";
         $pdf->SetTextColor(0,0,0);
         $pdf->SetFont('Helvetica','',12);
@@ -163,16 +172,18 @@ use PhpOffice\PhpSpreadsheet\Writer\Pdf;
         $fill = true;
 
         foreach ($data as $activo) {
-            $str_nombre = $pdf->getNumLines($activo["nombreActivo"], 70);
-            $str_responsable = $pdf->getNumLines($activo["obobservacion"], 70);
-            $max = max($str_nombre, $str_responsable);
-            $value = $max * 5;
+            $getY = $pdf->getY();
+            $threshold = ($key === $lastIndex) ? 220 : 260;
+            if ($getY > $threshold) {
+                $pdf->AddPage();
+            }
 
+            $height = $pdf->getNumLines($activo["nombreActivo"]) * 6;
 
-            $pdf->MultiCell(25,$value,$activo["placa"],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(70,$value,$activo["nombreActivo"],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(25,$value,$activo["estado_activo"],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(70,$value,$activo["observacion"],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(25,$height,$activo["placa"],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(70,$height,$activo["nombreActivo"],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(25,$height,$activo["estado_activo"],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(70,$height,$activo["observacion"],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
             
             $pdf->ln();
             $fill = !$fill;
@@ -196,11 +207,17 @@ use PhpOffice\PhpSpreadsheet\Writer\Pdf;
         $pdf->ln();
         $pdf->ln();
 
+        $sql_firma = "SELECT funcionario, documento FROM firmaspdf_det WHERE idfirmas = 6 AND estado = 'S' ORDER BY fecha DESC";
+        $row_firma = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_firma));
+
+        $nombre_almacenista = strtoupper($row_firma["funcionario"]);
+        $documento_almacenista = strtoupper($row_firma["documento"]);
+
         $getY = $pdf->getY();
         $pdf->setX(60);
         $pdf->SetFont('helvetica','B',9);
         $pdf->SetFillColor(153,221,255);
-        $pdf->cell(95,4,'Firma de Auxiliar de Almacén','LRTB',0,'L',1);
+        $pdf->cell(95,4,'DATOS DE JEFE DE ALMACEN','LRTB',0,'L',1);
         $pdf->ln();
         $pdf->setX(60);
         $pdf->SetFont('helvetica','',7);
@@ -208,10 +225,10 @@ use PhpOffice\PhpSpreadsheet\Writer\Pdf;
         $pdf->cell(95,20,'','LRTB',0,'L',1);
         $pdf->ln();
         $pdf->setX(60);
-        $pdf->cell(95,4,'Nombre: '  ,'LRT',0,'L',1);
+        $pdf->cell(95,4," NOMBRE: $nombre_almacenista",'LRT',0,'L',1);
         $pdf->ln();
         $pdf->setX(60);
-        $pdf->cell(95,4,'C.C.','LRB',0,'L',1);
+        $pdf->cell(95,4," DOCUMENTO: $documento_almacenista",'LRB',0,'L',1);
 
         $pdf->Output('acta_de_retiro_activos_'.CONSECUTIVO.'.pdf', 'I');
     }
