@@ -14,18 +14,19 @@
         </div>
     </div>
     <div class="form-control">  
-        <label class="form-label">Fecha:</label>
-        <input type="date" :value="strFecha" disabled>
+        <label class="form-label">Fecha <span class="text-danger fw-bolder">*</span>:</label>
+        <input type="date" v-model="strFecha">
         <ul class="m-0 p-0 fs-22 list-style-none fw-bold">
             <li class="text-danger" v-for="(data,index) in errores.fecha" :key="index">{{data}}</li>
         </ul>
     </div>
     <div class="form-control">
-        <label class="form-label">Tercero:</label>
+        <label class="form-label">Tercero <span class="text-danger fw-bolder">*</span>:</label>
         <div class="d-flex">
-            <input type="text" disabled class="w-25" :value="objTercero.codigo" >
-            <input type="text" :value="objTercero.nombre" disabled>
+            <input type="text" class="w-25 bg-warning cursor-pointer" v-model="objTercero.codigo" @dblclick="isModalTercero=true;getSearch(1,'terceros');" >
+            <input type="text" v-model="objTercero.nombre" disabled>
         </div>
+        <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.tercero" :key="index">{{data}}</li></ul>
     </div>
     <div class="form-control">
         <label class="form-label">Causación contable <span class="text-danger fw-bolder">*</span>:</label>

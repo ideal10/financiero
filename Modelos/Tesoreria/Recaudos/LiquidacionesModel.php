@@ -172,7 +172,7 @@ class LiquidacionesModel extends Mysql {
             $this->intComp
         ]);
 
-        $sql = "UPDATE tesosinrecaudos SET 
+        $sql = "UPDATE {$this->arrComprobante['cabecera']} SET 
         fecha=?,
         vigencia=?,
         concepto=?,

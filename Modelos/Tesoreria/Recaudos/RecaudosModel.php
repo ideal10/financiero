@@ -317,24 +317,39 @@ class RecaudosModel extends Mysql {
             $limit = " LIMIT $intInicio,$intPaginas";
         }
 
-        $sql = "SELECT *,DATE_FORMAT(fecha,'%d/%m/%Y') as fecha,id_recaudo as codigo
-        FROM {$arrComprobante['liquidacion']}
-        WHERE estado = 'S' AND (
-            id_recaudo LIKE '$strBuscar%' OR 
-            tercero LIKE '$strBuscar%' OR
-            concepto LIKE '$strBuscar%'
+        $sql = "SELECT 
+            TB1.*,
+            DATE_FORMAT(TB1.fecha,'%d/%m/%Y') as fecha,
+            TB1.id_recaudo as codigo
+        FROM {$arrComprobante['liquidacion']} TB1
+        LEFT JOIN {$arrComprobante['cabecera']} AS TB2 ON TB1.{$arrComprobante['columna_liquidacion']} = TB2.id_recaudo
+        WHERE TB1.estado = 'S' AND NOT EXISTS (
+            SELECT 1 
+            FROM {$arrComprobante['cabecera']} TB2
+            WHERE TB2.{$arrComprobante['columna_liquidacion']} = TB1.id_recaudo
+                AND TB2.estado = 'S'
+        ) AND (
+            TB1.id_recaudo LIKE '$strBuscar%' OR 
+            TB1.tercero LIKE '$strBuscar%' OR
+            TB1.concepto LIKE '$strBuscar%'
         )
-        ORDER BY id_recaudo DESC $limit";
+        ORDER BY TB1.id_recaudo DESC $limit";
+
         $request = $this->select_all($sql);
 
         $sqlTotal = "SELECT count(*) as total
-        FROM {$arrComprobante['liquidacion']}
-        WHERE estado = 'S' AND (
-            id_recaudo LIKE '$strBuscar%' OR 
-            tercero LIKE '$strBuscar%' OR
-            concepto LIKE '$strBuscar%'
-        )
-        ORDER BY id_recaudo DESC";
+        FROM {$arrComprobante['liquidacion']} TB1
+        LEFT JOIN {$arrComprobante['cabecera']} AS TB2 ON TB1.{$arrComprobante['columna_liquidacion']} = TB2.id_recaudo
+        WHERE TB1.estado = 'S' AND NOT EXISTS (
+            SELECT 1 
+            FROM {$arrComprobante['cabecera']} TB2
+            WHERE TB2.{$arrComprobante['columna_liquidacion']} = TB1.id_recaudo
+                AND TB2.estado = 'S'
+        ) AND (
+            TB1.id_recaudo LIKE '$strBuscar%' OR 
+            TB1.tercero LIKE '$strBuscar%' OR
+            TB1.concepto LIKE '$strBuscar%'
+        )";
         
         $totalRecords = $this->select($sqlTotal)['total'];
 
@@ -421,7 +436,7 @@ class RecaudosModel extends Mysql {
         tsr.tercero,
         tr.estado
         FROM {$arrComprobante['cabecera']} tr
-        INNER JOIN {$arrComprobante['liquidacion']} tsr ON tsr.id_recaudo = tr.id_recaudo
+        INNER JOIN {$arrComprobante['liquidacion']} tsr ON tsr.id_recaudo = tr.{$arrComprobante['columna_liquidacion']}
         WHERE (tsr.concepto like '%$strBuscar%' OR tr.id_recaudo like '%$strBuscar%') AND tr.tipo_mov='101'
         AND tr.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
         $strLiquidacion $strCodigo $strDocumento
@@ -431,7 +446,7 @@ class RecaudosModel extends Mysql {
 
         $sqlTotal = "SELECT count(*) as total
         FROM {$arrComprobante['cabecera']} tr
-        INNER JOIN {$arrComprobante['liquidacion']} tsr ON tsr.id_recaudo = tr.id_recaudo
+        INNER JOIN {$arrComprobante['liquidacion']} tsr ON tsr.id_recaudo = tr.{$arrComprobante['columna_liquidacion']}
         WHERE (tsr.concepto like '%$strBuscar%' OR tr.id_recaudo like '%$strBuscar%') AND tr.tipo_mov='101'
         AND tr.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal'
         $strLiquidacion $strCodigo $strDocumento";
@@ -482,7 +497,7 @@ class RecaudosModel extends Mysql {
         tsr.medio_pago,
         tr.mediopago
         FROM {$arrComprobante['cabecera']} tr
-        INNER JOIN {$arrComprobante['liquidacion']} tsr ON tsr.id_recaudo = tr.id_recaudo
+        INNER JOIN {$arrComprobante['liquidacion']} tsr ON tsr.id_recaudo = tr.{$arrComprobante['columna_liquidacion']}
         WHERE tr.{$arrComprobante['columna_consecutivo']} = ?";
 
 

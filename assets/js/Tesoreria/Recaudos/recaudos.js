@@ -252,7 +252,12 @@ const app = {
             }else if(type=="prev" && vueContext.arrConsecutivos[--index]){
                 id = this.arrConsecutivos[index--].id;
             }
-           window.location.href=base_url+'/tesoreria/recaudos/ingresos-internos/ver/'+id;
+
+            if(this.tipoRecaudo=="ingresos"){
+                window.location.href=base_url+'/tesoreria/recaudos/ingresos-internos/ver/'+id
+            }else{
+                window.location.href=base_url+'/tesoreria/recaudos/transferencia/ver/'+id
+            }
         },
 
         showTab:function(tab){
