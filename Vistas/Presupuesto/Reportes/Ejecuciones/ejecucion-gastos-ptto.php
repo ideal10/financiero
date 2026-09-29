@@ -168,6 +168,7 @@
     <div ref="tabla" class="nav-tabs p-1">
         <div class="nav-item active" @click="showTab(1)">Tabla</div>
         <div class="nav-item"  @click="showTab(2)">Graficas</div>
+        <div class="nav-item"  @click="showTab(3)">Graficas Inversion </div>
     </div>
 
     <div ref="rTabsContent" class="nav-tabs-content">
@@ -201,7 +202,6 @@
             </div> 
         </div>
     
-        
         <div class="nav-content">
         
             <div class="d-flex w-100 justify-center">
@@ -369,6 +369,31 @@
                         </div>
                     </div>
                 </div>   
+             
+            </div>               
+
+        </div>
+
+        <div class="nav-content">
+        
+            <div class="d-flex w-100 justify-center">
+           
+            
+            <div class="d-flex w-100 justify-center flex-column">
+                
+                <div class="d-flex w-100 justify-center">
+                    <div class="w-100 justify-center m-4">
+                        <h2 style="text-align: center;">grafica por sectores</h2>
+                        <div class="d-flex w-100 justify-center">
+                            <div class="w-100 h-100">
+                                <div style="position: relative; width: 100%; height: 450px;">
+                                <line-chart10 :sectores="arrSectores"></line-chart10>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>      
              
             </div>               
 

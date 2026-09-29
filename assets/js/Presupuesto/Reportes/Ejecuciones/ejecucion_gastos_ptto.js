@@ -50,6 +50,7 @@ const app = {
             arrData:[],
             arrGastos: null,
             arrDatosMensuales:[],
+            arrSectores:[],
             arrVigencias:[
                 {id:1,nombre:"Vigencia actual"},
                 {id:2,nombre:"Reservas"},
@@ -140,7 +141,9 @@ const app = {
             this.isLoading = false;
             this.arrDatosMensuales = objData.datos.datosMensuales;
             this.arrGastos = objData.datos.gastos;
+            this.arrSectores = objData.datos.datos[0].sectores;
             this.$refs.tablaDatos.innerHTML = objData.html;
+            
         },
         exportData:function(tipo){
             const selectSecciones = this.selectSecciones;
@@ -334,6 +337,130 @@ const app = {
 }
 
 const vueApp = Vue.createApp(app); 
+
+vueApp.component('line-chart10', {
+    props: ['sectores'],
+
+    template: '<canvas ref="canvas" width="400" height="200"></canvas>',
+
+    data() {
+        return {
+            chart: null
+        };
+    },
+
+    watch: {
+        sectores: {
+            handler() {
+                if (this.sectores && this.sectores.length > 0) {
+                    this.crearGrafica();
+                }
+            },
+            deep: true
+        }
+    },
+
+    methods: {
+        crearGrafica() {
+
+            if (this.chart) {
+                this.chart.destroy();
+            }
+
+            const ctx = this.$refs.canvas.getContext('2d');
+
+            this.chart = new Chart(ctx, {
+                type: 'bar',
+
+                data: {
+                    labels: this.sectores.map(sector => sector.nombre),
+
+                    datasets: [
+                        {
+                            label: "Definitivo",
+                            data: this.sectores.map(sector => Number(sector.definitivo) || 0),
+                            backgroundColor: "rgba(74, 144, 194, 0.6)"
+                        },
+                        {
+                            label: "Compromisos",
+                            data: this.sectores.map(sector => Number(sector.compromisos) || 0),
+                            backgroundColor: "rgba(214, 184, 102, 0.6)"
+                        },
+                        {
+                            label: "Obligaciones",
+                            data: this.sectores.map(sector => Number(sector.obligacion) || 0),
+                            backgroundColor: "rgba(65, 146, 120, 0.6)"
+                        },
+                        {
+                            label: "Pagos",
+                            data: this.sectores.map(sector => Number(sector.pagos) || 0),
+                            backgroundColor: "rgba(162, 68, 1, 0.6)"
+                        }
+                    ]
+                },
+
+                options: {
+                    responsive: true,
+
+                    plugins: {
+                        datalabels: {
+                            display: false 
+                        }
+                    },
+
+                    tooltips: {
+                        enabled: true,
+                        mode: 'index',
+                        intersect: false,
+
+                        callbacks: {
+                            label: function(tooltipItem, data) {
+                                const dataset = data.datasets[tooltipItem.datasetIndex];
+                                const valor = dataset.data[tooltipItem.index];
+
+                                return dataset.label + ': $ ' +
+                                    Number(valor).toLocaleString('es-CO');
+                            }
+                        }
+                    },
+
+                    legend: {
+                        onClick: function(event, legendItem) {
+                            const index = legendItem.datasetIndex;
+                            const meta = this.chart.getDatasetMeta(index);
+
+                            meta.hidden = meta.hidden === null
+                                ? !this.chart.data.datasets[index].hidden
+                                : null;
+
+                            this.chart.update();
+                        }
+                    },
+
+                    scales: {
+                        yAxes: [{
+                            ticks: {
+                                beginAtZero: true,
+                                callback: function(value) {
+                                    return '$ ' + Number(value).toLocaleString('es-CO');
+                                }
+                            }
+                        }],
+
+                        xAxes: [{
+                            ticks: {
+                                autoSkip: false,
+                                maxRotation: 60,
+                                minRotation: 45,
+                                fontSize: 10
+                            }
+                        }]
+                    }
+                }
+            });
+        }
+    }
+});
 
 vueApp.component('line-chart9', {
     props: ['gastos'],  
