@@ -60,14 +60,24 @@
             $this->delete("DELETE FROM plan_banco_proyectos_det_actividades WHERE banco_proyecto_id = $this->intConsecutivo");
 
             foreach ($this->arrData['rubros'] as $rubro) {
-                $sql = "INSERT INTO plan_banco_proyectos_det(banco_proyecto_id,indicador,fuente,valor,meta,medio_pago) VALUES(?,?,?,?,?,?)";
+                $sql = "INSERT INTO plan_banco_proyectos_det(
+                    banco_proyecto_id,
+                    indicador,
+                    fuente,
+                    valor,
+                    meta,
+                    medio_pago,
+                    vigencia
+                ) VALUES(?,?,?,?,?,?,?)";
+
                 $data = [
                     $this->intConsecutivo,
                     $rubro['indicador'],
                     $rubro['codigo'],
                     $rubro['valor'],
                     $rubro['codigo_meta'],
-                    $rubro['medio_pago']
+                    $rubro['medio_pago'],
+                    $rubro['vigencia'],
                 ];
                 $this->insert($sql,$data);
             }
@@ -241,28 +251,32 @@
         public function selectDatos(int $intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;
             $sql = "SELECT 
-            cab.id,
-            cab.bpin,
-            cab.seccion,
-            cab.dependencia,
-            cab.estado_proyecto,
-            cab.estado,
-            cab.fecha_registro,
-            cab.fecha_actualizacion,
-            cab.objeto,
-            cab.pdt_id as plan,
-            cab.sector,
-            cab.programa,
-            cab.subprograma,
-            cab.inscrito,
-            cab.responsable,
-            pro.nombre as nombre_programa,
-            pro.nombre_subprograma,
-            se.nombre as nombre_sector
-            FROM plan_banco_proyectos cab
-            INNER JOIN ccpetprogramas pro ON cab.programa = pro.codigo
-            INNER JOIN ccpetsectores se ON cab.sector = se.codigo
-            WHERE cab.id = $this->intConsecutivo";
+                cab.id,
+                cab.bpin,
+                cab.seccion,
+                cab.dependencia,
+                cab.estado_proyecto,
+                cab.estado,
+                cab.fecha_registro,
+                cab.fecha_actualizacion,
+                cab.objeto,
+                cab.pdt_id as plan,
+                cab.sector,
+                cab.programa,
+                cab.subprograma,
+                cab.inscrito,
+                cab.responsable,
+                pro.nombre as nombre_programa,
+                pro.nombre_subprograma,
+                se.nombre as nombre_sector
+            FROM 
+                plan_banco_proyectos cab
+            INNER JOIN 
+                ccpetprogramas pro ON cab.programa = pro.codigo
+            INNER JOIN 
+                ccpetsectores se ON cab.sector = se.codigo
+            WHERE 
+                cab.id = $this->intConsecutivo";
 
             $request = $this->select($sql);
             if(!empty($request)){
@@ -273,22 +287,44 @@
                 $arrRubros = [];
                 foreach ($arrIndicadores as &$indicador) {
                     $metas = $indicador['metas'];
-                    $sql = "SELECT id as codigo, descripcion,indicador FROM plan_banco_proyectos_det_actividades
-                    WHERE banco_proyecto_id = '$this->intConsecutivo' AND indicador = '{$indicador['codigo']}'";
+                    $sql = "SELECT 
+                        id as codigo, 
+                        descripcion,
+                        indicador 
+                    FROM 
+                        plan_banco_proyectos_det_actividades
+                    WHERE 
+                        banco_proyecto_id = '$this->intConsecutivo' AND 
+                        indicador = '{$indicador['codigo']}'";
+
                     $arrActividades = $this->select_all($sql);
 
                     foreach ($metas as &$meta) {
-                        $sql = "SELECT det.fuente as codigo,f.nombre,det.valor,det.indicador,det.meta,det.medio_pago 
-                        FROM plan_banco_proyectos_det det
-                        INNER JOIN ccpet_fuentes_cuipo f ON f.codigo_fuente = det.fuente
-                        WHERE det.banco_proyecto_id = '$this->intConsecutivo' AND f.version = $version 
-                        AND det.indicador = '{$indicador['codigo']}' AND det.meta = '{$meta['codigo']}'";
+                        $sql = "SELECT 
+                            det.fuente as codigo,
+                            f.nombre,
+                            det.valor,
+                            det.indicador,
+                            det.meta,
+                            det.medio_pago,
+                            det.vigencia
+                        FROM 
+                            plan_banco_proyectos_det det
+                        INNER JOIN 
+                            ccpet_fuentes_cuipo f ON f.codigo_fuente = det.fuente
+                        WHERE 
+                            det.banco_proyecto_id = '$this->intConsecutivo' AND 
+                            f.version = $version AND 
+                            det.indicador = '{$indicador['codigo']}' AND 
+                            det.meta = '{$meta['codigo']}'";
+                        
                         $arrFuentes = $this->select_all($sql);
                         $total = 0;
                         foreach ($arrFuentes as &$fuente) { 
                             $total+=$fuente['valor']; 
                             $fuente['valor_formato'] = formatNum($fuente['valor']);
                             array_push($arrRubros,[
+                                "vigencia"=>$fuente["vigencia"],
                                 "codigo"=>$fuente['codigo'],
                                 "nombre"=>$fuente['nombre'],
                                 "indicador"=>$indicador['codigo'],
@@ -303,6 +339,7 @@
                                 "medio_pago"=>$fuente['medio_pago']
                             ]);
                         }
+                        $meta["vigencia"] = HelperVarios::setFecha(["formato"=>"Y"]);
                         $meta['fuentes'] = $arrFuentes;
                         $meta['valor_total'] = $total;
                     }
@@ -314,6 +351,7 @@
                 
                 $request['indicadores'] = $arrIndicadores;
                 $request['rubros']= $arrRubros;
+                $request["cuatrenio"] = HelperPlaneacion::getCuatrenio($arrIndicadores[0]["plan_id"]);
                 unset($indicador);
             }
             return $request;

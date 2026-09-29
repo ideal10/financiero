@@ -2085,6 +2085,7 @@
                 $meta['cuatrenio'] = json_decode($meta['cuatrenio'],true);
                 $meta['fuentes'] = [];
                 $meta['fuente'] = ["codigo"=>"","nombre"=>"","valor"=>0,"valor_formato"=>formatNum(0)];
+                $meta["vigencia"] = HelperVarios::setFecha(["formato"=>"Y"]);
                 $meta['valor_total'] = 0;
             }
 
