@@ -115,12 +115,12 @@ class RecaudosModel extends Mysql {
                 mediopago
             )
             VALUES(?,?,?,?,?,?,?,?,?,?,?)";
-    
+
             $arrValues = [
                 $intConsecutivo,
                 $strFecha,
                 $arrFecha[0],
-                $arrBanco["tercero"],
+                isset($arrBanco["tercero"]) ? $arrBanco["tercero"] : $arrBanco["cuenta_banco"],
                 $arrBanco["cuenta"],
                 $liquidacion["concepto"],
                 $liquidacion["tercero"],
