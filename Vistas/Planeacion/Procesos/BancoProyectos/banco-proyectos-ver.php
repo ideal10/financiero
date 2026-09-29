@@ -63,6 +63,12 @@
                             <div class="dropdown-item exclude">
                                 <div class="exclude d-flex">
                                     <div class="form-control">
+                                        <label class="form-label">Periodo:</label>
+                                        <select v-model="meta.vigencia">
+                                            <option v-for="(periodo,indice) in arrCuatrenio" :key="indice" :value="periodo">{{periodo}}</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-control">
                                         <label class="form-label">Fuente:</label>
                                         <div class="d-flex">
                                             <input class="w-25 bg-warning cursor-pointer" 
@@ -90,20 +96,42 @@
                                 <table class="table fw-normal exclude">
                                     <thead>
                                         <tr class="text-center">
-                                            <th class="bg-blue-water" colspan="4">Fuentes</th>
+                                            <th class="bg-blue-water" colspan="5">Fuentes</th>
                                         </tr>
                                         <tr class="text-center">
-                                            <th class="bg-blue-water" >Código</th>
-                                            <th class="bg-blue-water" >Nombre</th>
+                                            <th class="bg-blue-water">Periodo</th>
+                                            <th class="bg-blue-water">Código</th>
+                                            <th class="bg-blue-water">Nombre</th>
                                             <th class="bg-blue-water">Medio pago</th>
-                                            <th class="bg-blue-water" >Valor</th>
+                                            <th class="bg-blue-water">Valor</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         <tr v-for="(fuente,k) in meta.fuentes" :key="k">
-                                            <td class="text-center">{{fuente.codigo}}</td>
+                                            <td class="text-center">
+                                                <div class="form-control">
+                                                    <select v-model="fuente.vigencia" @change="setRubros();">
+                                                        <option v-for="(periodo,indice) in arrCuatrenio" :key="indice" :value="periodo">{{periodo}}</option>
+                                                    </select>
+                                                </div>
+                                            </td>
+                                            <td class="text-center w-15">
+                                                <div class="form-control">
+                                                    <input class="bg-warning cursor-pointer" 
+                                                    @dblclick="isModalFuente=true;getSearch(1,'fuentes');intIndex=i;intIndexMeta=j;intIndexFuente=k" 
+                                                    readonly type="text"  
+                                                    v-model="fuente.codigo" @change="setRubros();">
+                                                </div>
+                                            </td>
                                             <td>{{fuente.nombre}}</td>
-                                            <td class="text-center">{{fuente.medio_pago}}</td>
+                                            <td class="text-center">
+                                                <div class="form-control">
+                                                    <select v-model="fuente.medio_pago" @change="setRubros();">
+                                                        <option value="CSF">CSF</option>
+                                                        <option value="SSF">SSF</option>
+                                                    </select>
+                                                </div>
+                                            </td>
                                             <td class="text-center w-25">
                                                 <div class="form-control">
                                                     <div class="d-flex align-items-center">
@@ -116,7 +144,7 @@
                                     </tbody>
                                     <tfoot>
                                         <tr>
-                                            <td colspan="3" class="text-right fw-bold">Total:</td>
+                                            <td colspan="4" class="text-right fw-bold">Total:</td>
                                             <td class="text-right fw-bold">{{formatMoney(meta.valor_total)}}</td>
                                         </tr>
                                     </tfoot>
@@ -169,7 +197,7 @@
             <input  type="date" v-model="strFechaRegistro" @change="changeSeccion()">
         </div>
         <div class="form-control">
-            <label class="form-label">Responsable <span class="text-danger fw-bolder">*</span>:</label>
+            <label class="form-label mb-0">Responsable <span class="text-danger fw-bolder">*</span>:</label>
             <select v-model="intResponsable">
                 <option value="" selected>Seleccione</option>
                 <option v-for="(data,index) in arrAreas" :value="data.codigo">{{data.codigo+" - "+data.nombre}}</option>
@@ -177,7 +205,7 @@
             <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.responsable" :key="index">{{data}}</li></ul>
         </div>
         <div class="form-control">
-            <label class="form-label">Sección presupuestal <span class="text-danger fw-bolder">*</span>:</label>
+            <label class="form-label mb-0">Sección presupuestal <span class="text-danger fw-bolder">*</span>:</label>
             <select v-model="intSeccion" @change="changeSeccion()">
                 <option value="" selected>Seleccione</option>
                 <option v-for="(data,index) in arrSecciones" :value="data.codigo">{{data.codigo+" - "+data.nombre}}</option>
@@ -185,7 +213,7 @@
             <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.seccion" :key="index">{{data}}</li></ul>
         </div>
         <div class="form-control">
-            <label class="form-label">Dependencia <span class="text-danger fw-bolder">*</span>:</label>
+            <label class="form-label mb-0">Dependencia <span class="text-danger fw-bolder">*</span>:</label>
             <select v-model="intDependencia">
                 <option value="" selected>Seleccione</option>
                 <option v-for="(data,index) in arrDependencias" :value="data.codigo">{{data.codigo+" - "+data.nombre}}</option>
@@ -215,6 +243,7 @@
         <table class="table fw-normal">
             <thead>
                 <tr class="text-center">
+                    <th>Periodo</th>
                     <th>Sector</th>
                     <th>Programa</th>
                     <th>Subprograma</th>
@@ -229,6 +258,7 @@
             </thead>
             <tbody>
                 <tr v-for="(data,index) in arrRubros" :key="index">
+                    <td>{{data.vigencia}}</td>
                     <td>{{objSector.codigo+" - "+objSector.nombre}}</td>
                     <td>{{formatCodigo(objPrograma.codigo,[2,2])+" - "+objPrograma.nombre}}</td>
                     <td>{{formatCodigo(objPrograma.codigo_subprograma,[2,2,4])+" - "+objPrograma.nombre_subprograma}}</td>

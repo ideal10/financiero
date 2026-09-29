@@ -54,8 +54,10 @@ const app = {
             intSeccion:"",
             intIndex:"",
             intIndexMeta:"",
+            intIndexFuente:-1,
             intResponsable:"",
             isInscrito:false,
+
             errores:[],
             arrConsecutivos:[],
             arrIndicadores:[],
@@ -63,6 +65,9 @@ const app = {
             arrDependencias:[],
             arrRubros:[],
             arrAreas:[],
+            arrCuatrenio:[],
+
+            objFuente:{},
             objSector:{codigo:"",nombre:"",plan:""},
             objPrograma:{codigo:"",nombre:"",codigo_subprograma:"",nombre_subprograma:""},
             arrOpcionesEstado:[
@@ -73,7 +78,6 @@ const app = {
                 {nombre:"Actualizado",valor:"actualizado"}
             ],
             currentController:null
-            
         };
     },
     mounted(){
@@ -287,6 +291,7 @@ const app = {
                 this.arrIndicadores = data.indicadores;
                 this.arrRubros = data.rubros;
                 this.arrConsecutivos = objData.consecutivos;
+                this.arrCuatrenio = data.cuatrenio;
                 this.arrAreas = objData.areas;
 
                 this.objSector = {
@@ -321,13 +326,22 @@ const app = {
                 formData.append("programa",this.objPrograma.codigo);
                 const response = await fetch(base_url+"/Planeacion/Procesos/BancoProyectos/getIndicadores",{method:"POST",body:formData});
                 const objData = await response.json();
-                this.arrIndicadores = objData;
+                this.arrIndicadores = objData.indicadores;
+                this.arrCuatrenio = objData.cuatrenio;
                 this.arrRubros = [];
                 
             }else if(type=="fuente"){
-                this.arrIndicadores[this.intIndex].metas[this.intIndexMeta].fuente.codigo = data.codigo;
-                this.arrIndicadores[this.intIndex].metas[this.intIndexMeta].fuente.medio_pago = "CSF";
-                this.arrIndicadores[this.intIndex].metas[this.intIndexMeta].fuente.nombre = data.nombre;
+                if(this.intIndexFuente >= 0){
+                    this.arrIndicadores[this.intIndex].metas[this.intIndexMeta].fuentes[this.intIndexFuente].codigo = data.codigo;
+                    this.arrIndicadores[this.intIndex].metas[this.intIndexMeta].fuentes[this.intIndexFuente].medio_pago = "CSF";
+                    this.arrIndicadores[this.intIndex].metas[this.intIndexMeta].fuentes[this.intIndexFuente].nombre = data.nombre;
+                    this.intIndexFuente = -1;
+                }else{
+                    this.arrIndicadores[this.intIndex].metas[this.intIndexMeta].fuente.codigo = data.codigo;
+                    this.arrIndicadores[this.intIndex].metas[this.intIndexMeta].fuente.medio_pago = "CSF";
+                    this.arrIndicadores[this.intIndex].metas[this.intIndexMeta].fuente.nombre = data.nombre;
+                }
+                
                 this.isModalFuente = false;
             }
         },
@@ -354,6 +368,7 @@ const app = {
                 let indicador = this.arrIndicadores[index];
                 let indexMeta = indicador.metas.findIndex(function(e){return e.codigo == data.codigo;});
                 let meta = indicador.metas[indexMeta];
+                let vigencia = data.vigencia;
                 let fuente = meta.fuente;
                 let fuentes = meta.fuentes;
                 
@@ -367,11 +382,16 @@ const app = {
                     return false;
                 }
     
-                let flag = fuentes.filter(function(e){return e.codigo == fuente.codigo && e.medio_pago == fuente.medio_pago}).length > 0;
+                let flag = fuentes.filter(function(e){
+                    return e.codigo == fuente.codigo && 
+                    e.medio_pago == fuente.medio_pago && 
+                    e.vigencia == vigencia }).length > 0;
+                    
                 if(flag){
                     Swal.fire(
                         "Atención!",
-                        `La fuente con el código ${fuente.codigo} para la meta ${meta.codigo} del indicador ${indicador.codigo}, ya está agregada, intente con otra.`
+                        `La fuente con el código ${fuente.codigo} para la meta ${meta.codigo} del indicador ${indicador.codigo}
+                        para el periodo ${vigencia}, ya está agregada, intente con otra.`
                         ,"warning"
                     );
                     return false;
@@ -384,6 +404,8 @@ const app = {
     
                 fuente['indicador'] = indicador.codigo;
                 fuente['meta'] = meta.codigo;
+                fuente["vigencia"] = vigencia;
+
                 fuentes.push(JSON.parse(JSON.stringify(fuente)));
                 fuentes.forEach(e => { total+= parseFloat(e.valor); });
     
@@ -435,7 +457,6 @@ const app = {
                 this.arrIndicadores[index].actividades = actividades;
             }
         },
-
 
         formatMoney:function(valor){
             valor = new String(valor);

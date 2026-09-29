@@ -168,5 +168,32 @@
             unset($det);
             return $request;
         }
+
+        public static function getCuatrenio($id) {
+            $con = getConexion();
+            $sql = "SELECT 
+                PG.vigencia_inicial,
+                PG.vigencia_final
+            FROM 
+                plan_pdt AS P 
+            INNER JOIN 
+                plan_indicativo_cab plan ON plan.pdt_id = p.id 
+            INNER JOIN 
+                para_periodos_gobierno AS PG ON P.periodo_gobierno_id = PG.id 
+            WHERE 
+                P.estado = 'S' AND plan.id = ?
+            ORDER BY 
+                P.id";
+            $request = $con->select($sql,[$id]);
+            $vigencias = [];
+            $vigenciaInicial = $request["vigencia_inicial"];
+            $vigenciaFinal = $request["vigencia_final"];
+
+            for($i = $vigenciaInicial;$i <= $vigenciaFinal;$i++){
+                array_push($vigencias,$i);
+            }
+            
+            return $vigencias;
+        }
     }
 ?>

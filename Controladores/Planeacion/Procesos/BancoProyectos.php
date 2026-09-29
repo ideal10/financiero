@@ -89,7 +89,6 @@
                         "responsable"=>$arrData['responsable'],
                     ];
 
-                    $totalRubros = count($arrData['indicadores']);
                     $errores = validator()->validate([
                         "sector"=>"required",
                         "programa"=>"required",
@@ -218,8 +217,14 @@
         public function getIndicadores(){
             if(checkPermiso("r","planeacion/procesos/banco-proyectos/buscar")){
                 $strPrograma = strClean($_POST['programa']);
-                $request = getIndicadores($strPrograma);
-                echo json_encode($request,JSON_UNESCAPED_UNICODE);
+                $indicadores = getIndicadores($strPrograma);
+                $cuatrenio = count($indicadores) > 0 ? HelperPlaneacion::getCuatrenio($indicadores[0]["plan_id"]) : [];
+                $arrResponse = [
+                    "indicadores" =>$indicadores,
+                    "cuatrenio" => $cuatrenio
+                ];
+
+                echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
         }
     }
