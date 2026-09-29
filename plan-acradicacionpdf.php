@@ -1,6 +1,5 @@
-<?php //V 1000 12/12/16 ?> 
 <?php
-	require_once("tcpdf/tcpdf_include.php");
+	require_once("tcpdf/tcpdf.php");
 	require('comun.inc');
 	session_start();
 	class MYPDF extends TCPDF {}
@@ -21,29 +20,30 @@
 	}
 	// ---------------------------------------------------------
 	$pdf->AddPage();// add a page
-	$linkbd=conectar_bd();
+	$linkbd = conectar_v7();
+	$linkbd->set_charset("utf8");
 	$sqlr="SELECT nit, razonsocial, direccion, telefono,web,email FROM configbasica WHERE estado='S'";
-	$resp=mysql_query($sqlr,$linkbd);
-	while($row=mysql_fetch_row($resp))
+	$resp = mysqli_query($linkbd,$sqlr);
+	while($row=mysqli_fetch_row($resp))
 	{
 		$nit=$row[0];
-		$rs=utf8_encode(strtoupper($row[1]));
-		$direcc=utf8_encode(strtoupper($row[2]));
+		$rs=strtoupper($row[1]);
+		$direcc=strtoupper($row[2]);
 		$telefonos=$row[3];
-		$dirweb=utf8_encode(strtoupper($row[5]));
-		$coemail=utf8_encode(strtoupper($row[4]));
+		$dirweb=strtoupper($row[5]);
+		$coemail=strtoupper($row[4]);
 	}
-	$tiporadicado = explode('-', $_POST[tradicacion]);
+	$tiporadicado = explode('-', $_POST['tradicacion']);
 	$sqlr="SELECT descripcion_valor FROM dominios WHERE nombre_dominio='TIPO_RADICACION_AC' AND valor_inicial ='$tiporadicado[0]'  ";
-	$resp=mysql_query($sqlr,$linkbd);
-	while($row=mysql_fetch_row($resp)){$tprd=utf8_encode($row[0]);}
-	$tam=count($_POST[docres]);   
-    for($x=0;$x<$tam;$x++){if($_POST[lecesc][$x] == "E"){$nomresponsable=$_POST[nomdes][$x];}}
-	if ($_POST[trescrito] == 1){$marca1="checked";}
+	$resp=mysqli_query($linkbd,$sqlr);
+	while($row=mysqli_fetch_row($resp)){$tprd=$row[0];}
+	$tam=count($_POST['docres']);   
+    for($x=0;$x<$tam;$x++){if($_POST['lecesc'][$x] == "E"){$nomresponsable=$_POST['nomdes'][$x];}}
+	if ($_POST['trescrito'] == 1){$marca1="checked";}
 	else {$marca1="";}
-	if ($_POST[trtelefono] == 1){$marca2="checked";}
+	if ($_POST['trtelefono'] == 1){$marca2="checked";}
 	else {$marca2="";}
-	if ($_POST[trcorreo] == 1){$marca3="checked";}
+	if ($_POST['trcorreo'] == 1){$marca3="checked";}
 	else {$marca3="";}
 	$styleline = array('width' => 0.3, 'cap' => 'butt', 'join' => 'miter', 'dash' => '10,5', 'phase' => 0, 'color' => array(0, 0, 0));
 	//------------PRIMER COMPROVANTE------------------------	
@@ -77,7 +77,7 @@
 	$pdf->Cell(35,5,"FECHA: $_POST[fecharad]",0,0,'L');
 	$pdf->SetY(35);
 	$pdf->SetX(162.5);
-	$pdf->Cell(35,5,"HORA: ".date('h:i:s a',strtotime($_POST[horarad])),0,0,'L');
+	$pdf->Cell(35,5,"HORA: ".date('h:i:s a',strtotime($_POST['horarad'])),0,0,'L');
 	// ---------------------------------------------------------
 	$pdf->RoundedRect(10, 43, 190, 60, 2.5,'');
 	$pdf->SetFont('helvetica', 'B', 9);
@@ -85,37 +85,37 @@
 	$pdf->Cell(17,7,"RADICO:",0,0,'L',false,0,0,false,'T','B'); 
 	$pdf->SetFont('helvetica', 'B', 8);
 	$pdf->SetX(31);
-	$pdf->Cell(125,7,utf8_encode(strtoupper($_POST[ntercero])),'B',0,'L',false,0,1,false,'T','B'); 
+	$pdf->Cell(125,7,utf8_encode(strtoupper($_POST['ntercero'])),'B',0,'L',false,0,1,false,'T','B'); 
 	$pdf->SetFont('helvetica', 'B', 9);
 	$pdf->SetX(157);
 	$pdf->Cell(15,7,"N° DOC:",0,0,'L',false,0,0,false,'T','B');
 	$pdf->SetFont('helvetica', 'B', 8);
 	$pdf->SetX(172);
-	$pdf->Cell(25,7,$_POST[tercero],'B',0,'L',false,0,1,false,'T','B'); 
+	$pdf->Cell(25,7,$_POST['tercero'],'B',0,'L',false,0,1,false,'T','B'); 
 	$pdf->SetFont('helvetica', 'B', 9);
 	$pdf->SetY(50);
 	$pdf->Cell(21,7,"DIRECCION:",0,0,'L',false,0,0,false,'T','B'); 
 	$pdf->SetFont('helvetica', 'B', 8);
 	$pdf->SetX(31);
-	$pdf->Cell(166,7,utf8_encode(strtoupper($_POST[ndirecc])),'B',0,'L',false,0,1,false,'T','B'); 
+	$pdf->Cell(166,7,utf8_encode(strtoupper($_POST['ndirecc'])),'B',0,'L',false,0,1,false,'T','B'); 
 	$pdf->SetFont('helvetica', 'B', 9);
 	$pdf->SetY(57);
 	$pdf->Cell(21,7,"EMAIL:",0,0,'L',false,0,0,false,'T','B');
 	$pdf->SetFont('helvetica', 'B', 8);
 	$pdf->SetX(31);
-	$pdf->Cell(166,7,utf8_encode(strtoupper($_POST[ncorreoe])),'B',0,'L',false,0,1,false,'T','B'); 
+	$pdf->Cell(166,7,utf8_encode(strtoupper($_POST['ncorreoe'])),'B',0,'L',false,0,1,false,'T','B'); 
 	$pdf->SetFont('helvetica', 'B', 9);
 	$pdf->SetY(64);
 	$pdf->Cell(21,7,"TELEFONO:",0,0,'L',false,0,0,false,'T','B');
 	$pdf->SetFont('helvetica', 'B', 8);
 	$pdf->SetX(31);
-	$pdf->Cell(72,7,utf8_encode(strtoupper($_POST[ntelefono])),'B',0,'L',false,0,1,false,'T','B');
+	$pdf->Cell(72,7,utf8_encode(strtoupper($_POST['ntelefono'])),'B',0,'L',false,0,1,false,'T','B');
 	$pdf->SetFont('helvetica', 'B', 9);
 	$pdf->SetX(103);
 	$pdf->Cell(21,7,"CELULAR:",0,0,'L',false,0,0,false,'T','B');
 	$pdf->SetFont('helvetica', 'B', 8);
 	$pdf->SetX(124);
-	$pdf->Cell(73,7,utf8_encode(strtoupper($_POST[ncelular])),'B',0,'L',false,0,1,false,'T','B');
+	$pdf->Cell(73,7,utf8_encode(strtoupper($_POST['ncelular'])),'B',0,'L',false,0,1,false,'T','B');
 	$pdf->SetFont('helvetica', 'B', 9);
 	$pdf->SetY(71);
 	$pdf->Cell(21,7,"RESPUESTA:",0,0,'L',false,0,0,false,'T','B');
@@ -135,14 +135,14 @@ EOD;
 	$pdf->Cell(15,7,"FOLIOS:",0,0,'L',false,0,0,false,'T','B');
 	$pdf->SetFont('helvetica', 'B', 8);
 	$pdf->SetX(172);
-	$pdf->Cell(25,7,$_POST[contarch],'B',0,'L',false,0,1,false,'T','B'); 
+	$pdf->Cell(25,7,$_POST['contarch'],'B',0,'L',false,0,1,false,'T','B'); 
 	$pdf->SetFont('helvetica', 'B', 9);
 	$pdf->SetY(78);
 	$pdf->Cell(28,7,"DESCRIPCION:",0,0,'L',false,0,0,false,'T','B');
 	$pdf->SetFont('helvetica', 'B', 8);
 	$pdf->SetY(81.5);
 	$pdf->SetX(38);
-	$pdf->Multicell(160,20,utf8_encode(strtoupper($_POST[raddescri])),0,'L',false,1,'','',true,0,false,true,0,'T',false);
+	$pdf->Multicell(160,20,utf8_encode(strtoupper($_POST['raddescri'])),0,'L',false,1,'','',true,0,false,true,0,'T',false);
 	$pdf->SetFont('helvetica', 'BI', 8);
 	$pdf->SetY(105);
 	$txt = <<<EOD
@@ -181,7 +181,7 @@ EOD;
 	$pdf->Cell(35,5,"FECHA: $_POST[fecharad]",0,0,'L');
 	$pdf->SetY(155);
 	$pdf->SetX(162.5);
-	$pdf->Cell(35,5,"HORA: ".date('h:i:s a',strtotime($_POST[horarad])),0,0,'L');
+	$pdf->Cell(35,5,"HORA: ".date('h:i:s a',strtotime($_POST['horarad'])),0,0,'L');
 	// ---------------------------------------------------------
 	$pdf->RoundedRect(10, 163, 190, 67, 2.5,'');
 	$pdf->SetFont('helvetica', 'B', 9);
@@ -189,37 +189,37 @@ EOD;
 	$pdf->Cell(17,7,"RADICO:",0,0,'L',false,0,0,false,'T','B'); 
 	$pdf->SetFont('helvetica', 'B', 8);
 	$pdf->SetX(31);
-	$pdf->Cell(125,7,utf8_encode(strtoupper($_POST[ntercero])),'B',0,'L',false,0,1,false,'T','B'); 
+	$pdf->Cell(125,7,utf8_encode(strtoupper($_POST['ntercero'])),'B',0,'L',false,0,1,false,'T','B'); 
 	$pdf->SetFont('helvetica', 'B', 9);
 	$pdf->SetX(157);
 	$pdf->Cell(15,7,"N° DOC:",0,0,'L',false,0,0,false,'T','B');
 	$pdf->SetFont('helvetica', 'B', 8);
 	$pdf->SetX(172);
-	$pdf->Cell(25,7,$_POST[tercero],'B',0,'L',false,0,1,false,'T','B'); 
+	$pdf->Cell(25,7,$_POST['tercero'],'B',0,'L',false,0,1,false,'T','B'); 
 	$pdf->SetFont('helvetica', 'B', 9);
 	$pdf->SetY(170);
 	$pdf->Cell(21,7,"DIRECCION:",0,0,'L',false,0,0,false,'T','B'); 
 	$pdf->SetFont('helvetica', 'B', 8);
 	$pdf->SetX(31);
-	$pdf->Cell(166,7,utf8_encode(strtoupper($_POST[ndirecc])),'B',0,'L',false,0,1,false,'T','B'); 
+	$pdf->Cell(166,7,utf8_encode(strtoupper($_POST['ndirecc'])),'B',0,'L',false,0,1,false,'T','B'); 
 	$pdf->SetFont('helvetica', 'B', 9);
 	$pdf->SetY(177);
 	$pdf->Cell(21,7,"EMAIL:",0,0,'L',false,0,0,false,'T','B');
 	$pdf->SetFont('helvetica', 'B', 8);
 	$pdf->SetX(31);
-	$pdf->Cell(166,7,utf8_encode(strtoupper($_POST[ncorreoe])),'B',0,'L',false,0,1,false,'T','B'); 
+	$pdf->Cell(166,7,utf8_encode(strtoupper($_POST['ncorreoe'])),'B',0,'L',false,0,1,false,'T','B'); 
 	$pdf->SetFont('helvetica', 'B', 9);
 	$pdf->SetY(184);
 	$pdf->Cell(21,7,"TELEFONO:",0,0,'L',false,0,0,false,'T','B');
 	$pdf->SetFont('helvetica', 'B', 8);
 	$pdf->SetX(31);
-	$pdf->Cell(72,7,utf8_encode(strtoupper($_POST[ntelefono])),'B',0,'L',false,0,1,false,'T','B');
+	$pdf->Cell(72,7,utf8_encode(strtoupper($_POST['ntelefono'])),'B',0,'L',false,0,1,false,'T','B');
 	$pdf->SetFont('helvetica', 'B', 9);
 	$pdf->SetX(103);
 	$pdf->Cell(21,7,"CELULAR:",0,0,'L',false,0,0,false,'T','B');
 	$pdf->SetFont('helvetica', 'B', 8);
 	$pdf->SetX(124);
-	$pdf->Cell(73,7,utf8_encode(strtoupper($_POST[ncelular])),'B',0,'L',false,0,1,false,'T','B');
+	$pdf->Cell(73,7,utf8_encode(strtoupper($_POST['ncelular'])),'B',0,'L',false,0,1,false,'T','B');
 	$pdf->SetFont('helvetica', 'B', 9);
 	$pdf->SetY(191);
 	$pdf->Cell(21,7,"RESPUESTA:",0,0,'L',false,0,0,false,'T','B');
@@ -234,7 +234,7 @@ EOD;
 	$pdf->Cell(15,7,"FOLIOS:",0,0,'L',false,0,0,false,'T','B');
 	$pdf->SetFont('helvetica', 'B', 8);
 	$pdf->SetX(172);
-	$pdf->Cell(25,7,$_POST[contarch],'B',0,'L',false,0,1,false,'T','B'); 
+	$pdf->Cell(25,7,$_POST['contarch'],'B',0,'L',false,0,1,false,'T','B'); 
 	$pdf->SetFont('helvetica', 'B', 9);
 	$pdf->SetY(198);
 	$pdf->Cell(28,7,"RESPONSABLE:",0,0,'L',false,0,0,false,'T','B');
@@ -247,7 +247,7 @@ EOD;
 	$pdf->SetFont('helvetica', 'B', 8);
 	$pdf->SetY(208.5);
 	$pdf->SetX(38);
-	$pdf->Multicell(160,20,utf8_encode(strtoupper($_POST[raddescri])),0,'L',false,1,'','',true,0,false,true,0,'T',false);
+	$pdf->Multicell(160,20,utf8_encode(strtoupper($_POST['raddescri'])),0,'L',false,1,'','',true,0,false,true,0,'T',false);
 	$pdf->SetFont('helvetica', 'BI', 8);
 	$pdf->SetY(232);
 	$pdf->Write(0, $txt, '', 0, 'C', true, 0, false, false, 0);
