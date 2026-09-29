@@ -1,5 +1,5 @@
 <?php
-	require_once("tcpdf/tcpdf_include.php");
+	require_once("tcpdf/tcpdf.php");
 	require('comun.inc');
 	require"funciones.inc";
 	session_start();
@@ -7,22 +7,23 @@
 	{
 		public function Header() 
 		{
-			$linkbd=conectar_bd();
+			$linkbd = conectar_v7();
+			$linkbd->set_charset("utf8");
 			$sqlr="SELECT * FROM configbasica WHERE estado='S'";
-			$res=mysql_query($sqlr,$linkbd);
-			while($row=mysql_fetch_row($res))
+			$res=mysqli_query($linkbd,$sqlr);
+			while($row=mysqli_fetch_row($res))
 			{
 				$nit=$row[0];
 				$rs=$row[1];
 			}
 			$sqlr="SELECT fechar,horar,tipor FROM planacradicacion WHERE numeror = '$_GET[iddoc]' AND tipot='0'";
-			$res=mysql_query($sqlr,$linkbd);
-			$row=mysql_fetch_row($res);
+			$res=mysqli_query($linkbd,$sqlr);
+			$row=mysqli_fetch_row($res);
 			$fechaRad=date('d-m-Y',strtotime($row[0]));
 			$horarad=date("h:i:s a",strtotime($row[1]));
 			$sqltr="SELECT clasificacion FROM plantiporadicacion WHERE codigo='$row[2]'";
-			$restr=mysql_query($sqltr,$linkbd);
-			$rowtr = mysql_fetch_row($restr);
+			$restr=mysqli_query($linkbd,$sqltr);
+			$rowtr = mysqli_fetch_row($restr);
 			$this->Image('imagenes/escudo.jpg', 22, 12, 25, 23.9, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// 
 			$this->SetFont('helvetica','B',7);
 			$this->SetY(10);
@@ -68,10 +69,11 @@
 		}
 		public function Footer() 
 		{
-			$linkbd=conectar_bd();
+			$linkbd = conectar_v7();
+			$linkbd->set_charset("utf8");
 			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
-			$resp=mysql_query($sqlr,$linkbd);
-			while($row=mysql_fetch_row($resp))
+			$resp=mysqli_query($linkbd,$sqlr);
+			while($row=mysqli_fetch_row($resp))
 			{
 				$direcc=iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",strtoupper($row[0]));
 				$telefonos=$row[1];
@@ -115,14 +117,15 @@ EOD;
 		$pdf->setLanguageArray($l);
 	}
 	// ---------------------------------------------------------
-	$linkbd=conectar_bd();
+	$linkbd = conectar_v7();
+	$linkbd->set_charset("utf8");
 	$sqlr="SELECT tipor,idtercero,descripcionr,tescrito,ttelefono,temail,direcciont,emailt,telefonot,celulart,usuarior FROM planacradicacion WHERE numeror = '$_GET[iddoc]'";
-	$res=mysql_query($sqlr,$linkbd);
-	$row=mysql_fetch_row($res);
+	$res=mysqli_query($linkbd,$sqlr);
+	$row=mysqli_fetch_row($res);
 	$pdf->AddPage();
 	$sqltr="SELECT nombre,clasificacion FROM plantiporadicacion WHERE codigo='$row[0]'";
-	$restr=mysql_query($sqltr,$linkbd);
-	$rowtr = mysql_fetch_row($restr);
+	$restr=mysqli_query($linkbd,$sqltr);
+	$rowtr = mysqli_fetch_row($restr);
 	switch ($rowtr[1])
 	{
 		case "N":	$tipopqr="N - Ninguno";break;
@@ -196,13 +199,13 @@ EOD;
 	$nproceso='Sin proceso definido';
 	$nfechares='';
 	$sqlres="SELECT usuariocon,estado,respuesta,proceso,fechares FROM planacresponsables WHERE codradicacion = '$_GET[iddoc]' ORDER BY codigo ASC";
-	$resre=mysql_query($sqlres,$linkbd);
-	while ($rowre = mysql_fetch_row($resre))
+	$resre=mysqli_query($linkbd,$sqlres);
+	while ($rowre = mysqli_fetch_row($resre))
 	{
 		$nomfunc=iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",buscatercero($rowre[0]));
 		$sqlr1="SELECT T1.nombrecargo FROM planaccargos AS T1 INNER JOIN planestructura_terceros AS T2 ON T2.codcargo=T1.codcargo AND T2.cedulanit = '$rowre[0]'";
-		$resp1=mysql_query($sqlr1,$linkbd);
-		$row1 = mysql_fetch_row($resp1);
+		$resp1=mysqli_query($linkbd,$sqlr1);
+		$row1 = mysqli_fetch_row($resp1);
 		$nomcargo=iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$row1[0]);
 		if($rowre[1]=='LS' || $rowre[1]=='LN') {$tipestado="Solo Lectura";}
 		else 
@@ -234,8 +237,8 @@ EOD;
 	$pdf->SetFont('helvetica','',10);
 	$conta=1;
 	$sqlrar="SELECT nomarchivo FROM planacarchivosad WHERE idradicacion = '$_GET[iddoc]' ORDER BY idarchivoad ASC";
-	$resar=mysql_query($sqlrar,$linkbd);
-	while ($rowar = mysql_fetch_row($resar))
+	$resar=mysqli_query($linkbd,$sqlrar);
+	while ($rowar = mysqli_fetch_row($resar))
 	{
 		$nomarchivo=iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$rowar[0]);
 		$pdf->Cell(10,4,"$conta.",'LTB',0,'L',0);
