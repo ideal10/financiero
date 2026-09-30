@@ -1350,7 +1350,7 @@
             INNER JOIN plan_banco_proyectos cab ON cab.id = det.banco_proyecto_id
             INNER JOIN plan_inscripcion_proyectos ins ON ins.banco_proyecto_id = cab.id
             INNER JOIN pptoseccion_presupuestal sec ON sec.id_seccion_presupuestal = cab.dependencia
-            WHERE ins.vigencia = $vigencia $strSector $strPrograma $strProducto
+            WHERE det.vigencia = $vigencia $strSector $strPrograma $strProducto
             $filtros[bpin] $filtros[fuente] $filtros[dependencia] $filtros[medio_pago] $filtros[indicador] $filtros[meta]
             ORDER BY cab.sector $limit";
 
@@ -1358,7 +1358,7 @@
             FROM plan_banco_proyectos_det det
             INNER JOIN plan_banco_proyectos cab ON cab.id = det.banco_proyecto_id
             INNER JOIN plan_inscripcion_proyectos ins ON ins.banco_proyecto_id = cab.id
-            WHERE ins.vigencia = $vigencia $strSector $strPrograma $strProducto
+            WHERE det.vigencia = $vigencia $strSector $strPrograma $strProducto
             $filtros[bpin] $filtros[fuente] $filtros[dependencia] $filtros[medio_pago] $filtros[indicador] $filtros[meta]";
 
 

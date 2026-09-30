@@ -150,6 +150,7 @@ class InversionInicialModel extends Mysql {
                                 ccpet_fuentes_cuipo AS fuente ON bpd.fuente = fuente.codigo_fuente
                             WHERE
                                 bpd.banco_proyecto_id = $rowBancoProyectos[id]
+                                AND bpd.vigencia = $this->vigencia 
                                 AND bpd.indicador = $meta[indicador]
                                 AND bpd.meta = '$meta[codigo]'
                             ORDER BY
