@@ -214,7 +214,7 @@
             "alto"=>25,
             "separacion"=>5,
             "ancho_hoja"=>190,
-            "x" => 75
+            "x" => 70
         ]);
 
         $pdf->Output($strFileName.'.pdf', 'I');
