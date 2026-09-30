@@ -76,7 +76,6 @@ class PoaiModel extends Mysql {
                     codigo ASC
             ";
             $rowMetas = $this->select_all($sqlMetas);
-            
             foreach ($rowMetas as $key => $meta) {
                 $arrCuatrenio = json_decode($meta['cuatrenio'], true);
                 
@@ -124,86 +123,87 @@ class PoaiModel extends Mysql {
                         AND inscripcion.vigencia = $this->vigencia
                         AND inscripcion.estado = 'S'
                 ";
-                $rowBancoProyectos = $this->select($sqlBancoProyectos);
-
-                if ($rowBancoProyectos != false) {
-                    $sqlResponsable = "
-                        SELECT
-                            nombrearea
-                        FROM
-                            planacareas
-                        WHERE
-                            codarea = $rowBancoProyectos[responsable]
-                    ";
-                    $rowResponsable = $this->select($sqlResponsable);
-
-                    $bpinProyecto = $rowBancoProyectos['bpin'] != '' ? $rowBancoProyectos['bpin'] : "";
-                    $nombreProyecto = $rowBancoProyectos['objeto'] != '' ? $rowBancoProyectos['objeto'] : "";
-                    $responsable = $rowResponsable['nombrearea'] != '' ? $rowResponsable['nombrearea'] : "";
-
-                    $sqlFuentes = "
-                        SELECT
-                            bpd.fuente AS codigo_fuente,
-                            fuente.nombre AS nombre_fuente,
-                            bpd.valor AS valor_fuente
-                        FROM
-                            plan_banco_proyectos_det AS bpd
-                        LEFT JOIN
-                            ccpet_fuentes_cuipo AS fuente ON bpd.fuente = fuente.codigo_fuente
-                        WHERE
-                            bpd.banco_proyecto_id = $rowBancoProyectos[id]
-                            AND bpd.indicador = $meta[indicador]
-                        ORDER BY
-                            bpd.fuente ASC
-                    ";
-                    $rowFuentes = $this->select_all($sqlFuentes);    
-                } else {
-                    $bpinProyecto = $nombreProyecto = $responsable = "";
-                    $rowFuentes = [];
-                }
-                
-                // Sumar el valor de 'valor_fuente' en $rowFuentes
-                $total_fuentes = 0;
-                if (!empty($rowFuentes)) {
-                    foreach ($rowFuentes as $fuente) {
-                        $valor = $fuente['valor_fuente'] ?? 0;
-                        // Normalizar a número (eliminar comas si las hay) y sumar
-                        $valor = is_string($valor) ? str_replace(',', '', $valor) : $valor;
-                        $total_fuentes += (float) $valor;
+                $arrBancoProyectos = $this->select_all($sqlBancoProyectos);
+                foreach($arrBancoProyectos as $rowBancoProyectos){
+                    if ($rowBancoProyectos != false) {
+                        $sqlResponsable = "
+                            SELECT
+                                nombrearea
+                            FROM
+                                planacareas
+                            WHERE
+                                codarea = $rowBancoProyectos[responsable]
+                        ";
+                        $rowResponsable = $this->select($sqlResponsable);
+    
+                        $bpinProyecto = $rowBancoProyectos['bpin'] != '' ? $rowBancoProyectos['bpin'] : "";
+                        $nombreProyecto = $rowBancoProyectos['objeto'] != '' ? $rowBancoProyectos['objeto'] : "";
+                        $responsable = $rowResponsable['nombrearea'] != '' ? $rowResponsable['nombrearea'] : "";
+    
+                        $sqlFuentes = "
+                            SELECT
+                                bpd.fuente AS codigo_fuente,
+                                fuente.nombre AS nombre_fuente,
+                                bpd.valor AS valor_fuente
+                            FROM
+                                plan_banco_proyectos_det AS bpd
+                            LEFT JOIN
+                                ccpet_fuentes_cuipo AS fuente ON bpd.fuente = fuente.codigo_fuente
+                            WHERE
+                                bpd.vigencia = $this->vigencia 
+                                AND bpd.banco_proyecto_id = $rowBancoProyectos[id]
+                                AND bpd.indicador = $meta[indicador]
+                            ORDER BY
+                                bpd.fuente ASC
+                        ";
+                        $rowFuentes = $this->select_all($sqlFuentes);    
+                    } else {
+                        $bpinProyecto = $nombreProyecto = $responsable = "";
+                        $rowFuentes = [];
                     }
+                    
+                    // Sumar el valor de 'valor_fuente' en $rowFuentes
+                    $total_fuentes = 0;
+                    if (!empty($rowFuentes)) {
+                        foreach ($rowFuentes as $fuente) {
+                            $valor = $fuente['valor_fuente'] ?? 0;
+                            // Normalizar a número (eliminar comas si las hay) y sumar
+                            $valor = is_string($valor) ? str_replace(',', '', $valor) : $valor;
+                            $total_fuentes += (float) $valor;
+                        }
+                    }
+                    
+    
+                    $arrTemp = [
+                        "plan_indicativo_id" => $linea['plan_indicativo_id'],
+                        "linea_id" => $linea['linea_id'],
+                        "nombre_linea_estrategica" => $linea['nombre_linea_estrategica'],
+                        "sector" => $linea['sector'],
+                        "nombre_sector" => $linea['nombre_sector'],
+                        "programa" => $linea['programa'],
+                        "nombre_programa" => $linea['nombre_programa'],
+                        "sub_programa" => $linea['codigo_subprograma'],
+                        "nombre_sub_programa" => $linea['nombre_subprograma'],
+                        "producto" => $codigoProducto,
+                        "nombre_producto" => $rowProducto['producto'],
+                        "descripcion" => $nombreProyecto,
+                        "medido_atraves" => "",
+                        "indicador_producto" => $meta['indicador'],
+                        "nombre_indicador_producto" => $rowIndicador['indicador_producto'],
+                        "unidad_medida" => $meta['unidad'],
+                        "bpin_proyecto" => $bpinProyecto,
+                        "nombre_proyecto" => $nombreProyecto,
+                        "codigo_meta" => $meta['codigo'],
+                        "nombre_meta" => $meta['nombre'],
+                        "meta" => $meta['cantidad'],
+                        "linea_base" => $meta['linea_base'],
+                        "programacion_meta_vigencia" => $programacionMetaVigencia,
+                        "responsable" => $responsable,
+                        "fuentes" => $rowFuentes,
+                        "total_fuentes" => $total_fuentes
+                    ];
+                    array_push($arrData, $arrTemp);
                 }
-                
-
-                $arrTemp = [
-                    "plan_indicativo_id" => $linea['plan_indicativo_id'],
-                    "linea_id" => $linea['linea_id'],
-                    "nombre_linea_estrategica" => $linea['nombre_linea_estrategica'],
-                    "sector" => $linea['sector'],
-                    "nombre_sector" => $linea['nombre_sector'],
-                    "programa" => $linea['programa'],
-                    "nombre_programa" => $linea['nombre_programa'],
-                    "sub_programa" => $linea['codigo_subprograma'],
-                    "nombre_sub_programa" => $linea['nombre_subprograma'],
-                    "producto" => $codigoProducto,
-                    "nombre_producto" => $rowProducto['producto'],
-                    "descripcion" => $nombreProyecto,
-                    "medido_atraves" => "",
-                    "indicador_producto" => $meta['indicador'],
-                    "nombre_indicador_producto" => $rowIndicador['indicador_producto'],
-                    "unidad_medida" => $meta['unidad'],
-                    "bpin_proyecto" => $bpinProyecto,
-                    "nombre_proyecto" => $nombreProyecto,
-                    "codigo_meta" => $meta['codigo'],
-                    "nombre_meta" => $meta['nombre'],
-                    "meta" => $meta['cantidad'],
-                    "linea_base" => $meta['linea_base'],
-                    "programacion_meta_vigencia" => $programacionMetaVigencia,
-                    "responsable" => $responsable,
-                    "fuentes" => $rowFuentes,
-                    "total_fuentes" => $total_fuentes
-                ];
-
-                array_push($arrData, $arrTemp);
             }
         }
 

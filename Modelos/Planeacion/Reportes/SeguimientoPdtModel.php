@@ -59,45 +59,58 @@ class SeguimientoPdtModel extends Mysql {
         
 
         $sql = "SELECT 
-        cab.id,
-        cab.bpin,
-        cab.sector,
-        cab.objeto,
-        cab.programa,
-        cab.subprograma,  
-        pdt.nombre_pdt as nombre_plan,
-        pro.nombre as nombre_programa,
-        pro.nombre_subprograma,
-        se.nombre as nombre_sector,
-        cab.estado,
-        cab.pdt_id as plan,
-        cab.estado_proyecto,
-        cab.dependencia,
-        cab.seccion,
-        cab.inscrito,
-        det.indicador,
-        det.meta,
-        DATE_FORMAT(cab.fecha_registro,'%d/%m/%Y') as fecha_registro,
-        DATE_FORMAT(cab.fecha_registro,'%Y') as vigencia,
-        DATE_FORMAT(cab.fecha_actualizacion,'%d/%m/%Y') as fecha_actualizacion,
-        CONCAT(pg.vigencia_inicial, ' - ', pg.vigencia_final) AS periodo,
-        pg.vigencia_inicial
-        FROM plan_banco_proyectos_det det
-        INNER JOIN  plan_banco_proyectos cab ON cab.id = det.banco_proyecto_id
-        INNER JOIN plan_pdt pdt ON cab.pdt_id = pdt.id
-        INNER JOIN para_periodos_gobierno AS pg ON pdt.periodo_gobierno_id = pg.id 
-        INNER JOIN ccpetprogramas pro ON cab.programa = pro.codigo
-        INNER JOIN ccpetsectores se ON cab.sector = se.codigo
-        WHERE cab.inscrito = 1 AND pdt.id = $pdt $sectores $programas $productos $indicadores $metas
-        GROUP BY det.meta,det.indicador,cab.programa,cab.sector,cab.bpin
-        ORDER BY cab.id DESC";
+            cab.id,
+            cab.bpin,
+            cab.sector,
+            cab.objeto,
+            cab.programa,
+            cab.subprograma,  
+            pdt.nombre_pdt as nombre_plan,
+            pro.nombre as nombre_programa,
+            pro.nombre_subprograma,
+            se.nombre as nombre_sector,
+            cab.estado,
+            cab.pdt_id as plan,
+            cab.estado_proyecto,
+            cab.dependencia,
+            cab.seccion,
+            cab.inscrito,
+            det.indicador,
+            det.meta,
+            DATE_FORMAT(cab.fecha_registro,'%d/%m/%Y') as fecha_registro,
+            det.vigencia,
+            DATE_FORMAT(cab.fecha_actualizacion,'%d/%m/%Y') as fecha_actualizacion,
+            CONCAT(pg.vigencia_inicial, ' - ', pg.vigencia_final) AS periodo,
+            pg.vigencia_inicial
+        FROM 
+            plan_banco_proyectos_det det
+        INNER JOIN  
+            plan_banco_proyectos cab ON cab.id = det.banco_proyecto_id
+        INNER JOIN 
+            plan_pdt pdt ON cab.pdt_id = pdt.id
+        INNER JOIN 
+            para_periodos_gobierno AS pg ON pdt.periodo_gobierno_id = pg.id 
+        INNER JOIN 
+            ccpetprogramas pro ON cab.programa = pro.codigo
+        INNER JOIN 
+            ccpetsectores se ON cab.sector = se.codigo
+        WHERE 
+            cab.inscrito = 1 AND 
+            pdt.id = $pdt $sectores $programas $productos $indicadores $metas
+        GROUP BY 
+            det.meta,
+            det.indicador,
+            cab.programa,
+            cab.sector,
+            cab.bpin
+        ORDER BY 
+            cab.id DESC";
 
         $request = $this->select_all($sql);
         foreach ($request as &$pro) {
             $strMeta = $pro['meta'] != "" && $pro['meta'] != 0 ? $pro['meta'] : "";
             $strIndicador = $pro['indicador'];
             $arrIndicador = explode(".",formatCodigo($strIndicador,[2,2,3,2]));
-            $strSector = $arrIndicador[0];
             $strPrograma = $arrIndicador[0].$arrIndicador[1];
             $strProducto = $arrIndicador[0].$arrIndicador[1].$arrIndicador[2];
 
@@ -122,14 +135,25 @@ class SeguimientoPdtModel extends Mysql {
         $bpin = $data['bpin'];
         $vigencia = $data['vigencia'];
 
-        $sql = "SELECT det.*,COALESCE(sum(prodet.valor),0) as valor,pro.bpin
-        FROM plan_inscripcion_proyectos cab
-        INNER JOIN plan_banco_proyectos pro ON pro.id = cab.banco_proyecto_id
-        INNER JOIN plan_banco_proyectos_det prodet ON prodet.banco_proyecto_id = pro.id
-        INNER JOIN plan_indicativo_cab ind ON ind.pdt_id = pro.pdt_id
-        INNER JOIN plan_indicativo_det_metas det ON ind.id = det.plan_id
-        WHERE (pro.bpin = '$bpin' OR pro.id = $bpin) AND det.indicador = '$indicador'
-        AND det.codigo = '$meta'";
+        $sql = "SELECT 
+            det.*,
+            COALESCE(sum(prodet.valor),0) as valor,
+            pro.bpin
+        FROM 
+            
+            plan_inscripcion_proyectos cab
+        INNER JOIN 
+            plan_banco_proyectos pro ON pro.id = cab.banco_proyecto_id
+        INNER JOIN 
+            plan_banco_proyectos_det prodet ON prodet.banco_proyecto_id = pro.id
+        INNER JOIN 
+            plan_indicativo_cab ind ON ind.pdt_id = pro.pdt_id
+        INNER JOIN 
+            plan_indicativo_det_metas det ON ind.id = det.plan_id
+        WHERE 
+            (pro.bpin = '$bpin' OR pro.id = $bpin) AND 
+            det.indicador = '$indicador' AND 
+            det.codigo = '$meta'";
         
         $request = $this->select($sql);
         $codigoBpin = $request['bpin'];
@@ -142,18 +166,30 @@ class SeguimientoPdtModel extends Mysql {
             $cantidad = $c['cantidad'];
             $periodo = $c['periodo'];
 
-            $sql = "SELECT COALESCE(sum(det.valor),0) as valor
-            FROM plan_inscripcion_proyectos cab
-            INNER JOIN plan_banco_proyectos_det det ON det.banco_proyecto_id = cab.id
-            WHERE cab.id = $bpin AND det.indicador = '$indicador' AND det.meta = '$meta' AND cab.vigencia = $periodo";
+            $sql = "SELECT 
+                COALESCE(sum(det.valor),0) as valor
+            FROM 
+                plan_inscripcion_proyectos cab
+            INNER JOIN 
+                plan_banco_proyectos_det det ON det.banco_proyecto_id = cab.id
+            WHERE 
+                cab.id = $bpin AND 
+                det.indicador = '$indicador' AND 
+                det.meta = '$meta' AND 
+                det.vigencia = $periodo";
             $valor = $this->select($sql)['valor'];
             $c['valor'] = formatNum($valor,2);
 
             if($vigencia == "" || $vigencia == $periodo || $vigencia-1 == $periodo){
-                $sql = "SELECT COALESCE(sum(cantidad),0) as cantidad 
-                FROM plan_certificado_metas 
-                WHERE codigo = '$meta'  AND banco_proyecto_id = $bpin 
-                AND indicador = '$indicador' AND periodo = $periodo";
+                $sql = "SELECT 
+                    COALESCE(sum(cantidad),0) as cantidad 
+                FROM 
+                    plan_certificado_metas 
+                WHERE 
+                    codigo = '$meta'  AND 
+                    banco_proyecto_id = $bpin  AND 
+                    indicador = '$indicador' AND 
+                    periodo = $periodo";
 
                 $estadoRubro = $this->calcularEstadoRubro([
                     "bpin"=>$codigoBpin,

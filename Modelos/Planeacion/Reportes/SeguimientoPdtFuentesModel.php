@@ -62,45 +62,70 @@ class SeguimientoPdtFuentesModel extends Mysql {
         
 
         $sql = "SELECT 
-        cab.codigo,
-        cab.consecutivo,
-        det.sector,
-        det.programa,
-        det.producto,
-        det.indicador,
-        det.meta,
-        bp.id,
-        bp.bpin,
-        bp.objeto,
-        pdt.nombre_pdt as nombre_plan,
-        pro.nombre as nombre_programa,
-        pro.nombre_subprograma,
-        se.nombre as nombre_sector,
-        cab.pdt_id as plan,
-        cab.solicitud_id,
-        DATE_FORMAT(cab.fecha,'%d/%m/%Y') as fecha
-        FROM contrasolicitudproyecto cab
-        INNER JOIN plan_solicitud_proyectos_det det ON det.solicitud_id = cab.solicitud_id
-        INNER JOIN  plan_banco_proyectos bp ON bp.id = det.banco_proyecto_id
-        INNER JOIN plan_pdt pdt ON cab.pdt_id = pdt.id
-        INNER JOIN para_periodos_gobierno pg ON pdt.periodo_gobierno_id = pg.id 
-        INNER JOIN ccpetprogramas pro ON det.programa = pro.codigo
-        INNER JOIN ccpetsectores se ON det.sector = se.codigo
-        WHERE cab.estado = 'CE' AND cab.pdt_id = $pdt $sectores $programas $productos $indicadores $metas
-        GROUP BY bp.id,det.indicador,det.meta
-        ORDER BY cab.codigo DESC";
+            cab.codigo,
+            cab.consecutivo,
+            det.sector,
+            det.programa,
+            det.producto,
+            det.indicador,
+            det.meta,
+            bp.id,
+            bp.bpin,
+            bp.objeto,
+            pdt.nombre_pdt as nombre_plan,
+            pro.nombre as nombre_programa,
+            pro.nombre_subprograma,
+            se.nombre as nombre_sector,
+            cab.pdt_id as plan,
+            cab.solicitud_id,
+            DATE_FORMAT(cab.fecha,'%d/%m/%Y') as fecha
+        FROM 
+            contrasolicitudproyecto cab
+        INNER JOIN 
+            plan_solicitud_proyectos_det det ON det.solicitud_id = cab.solicitud_id
+        INNER JOIN  
+            plan_banco_proyectos bp ON bp.id = det.banco_proyecto_id
+        INNER JOIN 
+            plan_pdt pdt ON cab.pdt_id = pdt.id
+        INNER JOIN 
+            para_periodos_gobierno pg ON pdt.periodo_gobierno_id = pg.id 
+        INNER JOIN 
+            ccpetprogramas pro ON det.programa = pro.codigo
+        INNER JOIN 
+            ccpetsectores se ON det.sector = se.codigo
+        WHERE 
+            cab.estado = 'CE' AND 
+            cab.pdt_id = $pdt $sectores $programas $productos $indicadores $metas
+        GROUP BY 
+            bp.id,
+            det.indicador,
+            det.meta
+        ORDER BY 
+            cab.codigo DESC";
 
-        $sqlFuente = "SELECT det.fuente
-        FROM contrasolicitudproyecto cab
-        INNER JOIN plan_solicitud_proyectos_det det ON det.solicitud_id = cab.solicitud_id
-        INNER JOIN  plan_banco_proyectos bp ON bp.id = det.banco_proyecto_id
-        INNER JOIN plan_pdt pdt ON cab.pdt_id = pdt.id
-        INNER JOIN para_periodos_gobierno pg ON pdt.periodo_gobierno_id = pg.id 
-        INNER JOIN ccpetprogramas pro ON det.programa = pro.codigo
-        INNER JOIN ccpetsectores se ON det.sector = se.codigo
-        WHERE cab.estado = 'CE' AND cab.pdt_id = $pdt $sectores $programas $productos $indicadores $metas
-        GROUP BY det.fuente
-        ORDER BY cab.codigo DESC";
+        $sqlFuente = "SELECT 
+            det.fuente
+        FROM 
+            contrasolicitudproyecto cab
+        INNER JOIN 
+            plan_solicitud_proyectos_det det ON det.solicitud_id = cab.solicitud_id
+        INNER JOIN  
+            plan_banco_proyectos bp ON bp.id = det.banco_proyecto_id
+        INNER JOIN 
+            plan_pdt pdt ON cab.pdt_id = pdt.id
+        INNER JOIN 
+            para_periodos_gobierno pg ON pdt.periodo_gobierno_id = pg.id 
+        INNER JOIN 
+            ccpetprogramas pro ON det.programa = pro.codigo
+        INNER JOIN 
+            ccpetsectores se ON det.sector = se.codigo
+        WHERE 
+            cab.estado = 'CE' AND 
+            cab.pdt_id = $pdt $sectores $programas $productos $indicadores $metas
+        GROUP BY 
+            det.fuente
+        ORDER BY 
+            cab.codigo DESC";
 
 
         $request = $this->select_all($sql);
@@ -215,8 +240,6 @@ class SeguimientoPdtFuentesModel extends Mysql {
         $bpin = $data['bpin'];
         $vigencia = $data['periodo'];
         $fuente = $data['fuente'];
-        $solicitud = $data['solicitud'];
-        $certificado = $data['certificado'];
 
         $sql = "SELECT COALESCE(SUM(me.cantidad),0) as cantidad,COALESCE(SUM(sol.valor),0) as valor
         FROM plan_certificado_metas me
