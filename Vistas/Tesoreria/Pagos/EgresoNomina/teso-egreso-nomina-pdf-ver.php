@@ -1,6 +1,16 @@
 <?php
 	$arrData = $data['data'];
 	$intTipoEgreso = $data['tipo_egreso'];
+	$codigo_dominio = $_SESSION['codigo_dominio'];
+	if ($codigo_dominio) {
+		$logo1 = "assets/img/logos/escudo".$codigo_dominio.".jpg";
+        $firma_digital = "assets/img/firmas/".$codigo_dominio."/";
+	} else {
+		$logo1 = 'imagenes/escudo.jpg';
+        $firma_digital = "imagenes/";
+	}
+    $GLOBALS['logo1'] = $logo1;
+    $GLOBALS['firmas'] = $firma_digital;
 	if(!empty($arrData)){
 		class MYPDF extends TCPDF {
 			private $intConsecutivo;
@@ -20,6 +30,7 @@
 				$strRazon = $request['razonsocial'];
 
 				//Parte Izquierda
+				$logo1 = $GLOBALS['logo1'];
 				$this->Image(URL.'/imagenes/escudo.jpg',  13, 13, 20, 20, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
 				$this->SetFont('helvetica','B',8);
 				$this->SetY(10);
@@ -282,10 +293,7 @@
 				$pdf->AddPage();
 			}
 
-			setFirmaPdf(["firma"=>3,"consecutivo"=>$arrData['id'],"fecha"=>$arrData['fecha']]);
-			$firma = getFirmaPdf(["firma"=>3,"consecutivo"=>$arrData['id'],"fecha"=>$arrData['fecha']]);
-			$nombreFirma = !empty($firma) ? ucwords(strtolower($firma[0]['nombre'])) : "";
-			$cargoFirma = !empty($firma) ? ucfirst(strtolower($firma[0]['cargo'])) : "";
+			
 
 			$arrFirmas = firmasPdf('2', '');
 			$arrFinal = [];
