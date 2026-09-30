@@ -283,7 +283,7 @@
                     $fecha = $data["fecha"];
 
                     if(HelperVarios::compararFechas($fecha,$fechaAprobar,">=")){
-                        if(empty($data['forma_pago']) || empty($data['medio_pago']) || $arrBanco['cuenta_banco'] == "" || $arrNomina['id'] == "" ||  $arrNomina['descripcion'] == ""){
+                        if(empty($data['forma_pago']) || empty($data['medio_pago']) || ($arrBanco['cuenta_banco'] == "" && $data['forma_pago'] != "caja") || $arrNomina['id'] == "" ||  $arrNomina['descripcion'] == ""){
                             $arrResponse = array("status"=>false,"msg"=>"Todos los campos con (*) son obligatorios");
                         }else if(empty($arrNomina['detalle']['liquidacion'])){
                             $arrResponse = array("status"=>false,"msg"=>"Debe pagar al menos un tercero");
@@ -313,10 +313,10 @@
                                 $this->model->commit();
                             } catch (Exception $e) {
                                 $this->model->rollback();
+                                error_log("Error al guardar egreso de nómina: " . $e->getMessage() . "\nTrace: " . $e->getTraceAsString());
                                 $arrResponse = array(
                                     "status"=>false,
-                                    "msg"=>"No se ha podido guardar. Asegurese de que la programación contable CCPET esté configurada correctamente.",
-                                    "error"=>$e->getTrace()
+                                    "msg"=>"Ha ocurrido un error. Por favor, comuniquese con soporte.",
                                 );
                             }
                         }

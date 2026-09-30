@@ -31,11 +31,12 @@
 
         public function insertEgreso(array $arrNomina,array $arrBanco,string $strFecha,string $strFormaPago,string $strMedioPago,string $strTransferencia,int $intVigencia,int $intTipoEgreso){
             $tipoComprobante = 17;
+            $cuentaCaja = HelperTesoreria::getCuentaCaja();
             $this->strFecha = $strFecha;
             $this->intIdOrden = $arrNomina['id'];
             $this->intVigencia = $intVigencia;
-            $this->strCuentaContable = $arrBanco['cuenta'];
-            $this->strCuentaBanco = $arrBanco['cuenta_banco'];
+            $this->strCuentaContable = $strFormaPago == "caja" ? $cuentaCaja["cuenta"] : $arrBanco['cuenta'];
+            $this->strCuentaBanco = $strFormaPago == "caja" ? $cuentaCaja["cuenta"] : $arrBanco['cuenta_banco'];
             $this->strFormaPago = $strFormaPago;
             $this->strMedioPago = $strMedioPago;
             $this->strTransferencia = $strTransferencia;
@@ -166,7 +167,6 @@
                             $requestDesc = $this->select_all("SELECT * FROM humretenempleados_det WHERE cab_id = $det[id_descuento] AND estado = 'S'");
                             if(empty($requestDesc)){ $this->update("UPDATE humretenempleados SET estado =? WHERE id = $det[id_descuento]",['P']); }
                         }
-
                         setComprobanteDet($arrCont['concepto'],$arrPtto['centroCosto'],$tipoComprobante,$this->intIdEgreso,$det['valor_neto'],$strTercero,$strConcepto,$this->intVigencia,2,$arrCont['tipo'],1,$arrConceptos,$this);
                     }else{
                         foreach ($arrPtto as $ptto) {
