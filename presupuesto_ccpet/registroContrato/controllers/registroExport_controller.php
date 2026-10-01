@@ -68,12 +68,11 @@
                 $sql_cuentas_inv = "SELECT s.indicador AS codIndicador, b.codigo AS bpin, s.fuente AS codFuente, s.cuenta, s.valor, s.meta FROM plan_solicitud_cdp_det AS s LEFT JOIN ccpproyectospresupuesto AS b ON s.id_bpin = b.id WHERE s.id_solicitud_cdp = $solicitudId AND s.indicador != ''";
                 $cuentasInv = $con->select_all($sql_cuentas_inv);
 
-                function search_name_cuenta($version, $cuenta){
-                    $con = new Mysql();
+                $search_name_cuenta = function($version, $cuenta) use ($con){
                     $sql = "SELECT nombre FROM cuentasccpet WHERE codigo = '$cuenta' AND version = $version";
                     $row = $con->select($sql);
                     return $row["nombre"];
-                }
+                };
                 // if(!empty($data)){
 
                     $pdf = new MYPDF('P','mm','Letter', true, 'iso-8859-1', false);
@@ -298,14 +297,14 @@
 
                         foreach ($cuentasFun as $fun) {
                             $codTipoPresu = substr($fun["cuenta"], 0, 3);
-                            $nomTipoPresu = search_name_cuenta($versionCuentas, $codTipoPresu);
+                            $nomTipoPresu = $search_name_cuenta($versionCuentas, $codTipoPresu);
                             $codTipoGasto = substr($fun["cuenta"], 0, 5);
-                            $nomTipoGasto = search_name_cuenta($versionCuentas, $codTipoGasto);
+                            $nomTipoGasto = $search_name_cuenta($versionCuentas, $codTipoGasto);
                             $codDivisionGasto = substr($fun["cuenta"], 0, 8);
-                            $nameDivisionGasto = search_name_cuenta($versionCuentas, $codDivisionGasto);
+                            $nameDivisionGasto = $search_name_cuenta($versionCuentas, $codDivisionGasto);
                             $codSubdivisionGasto = substr($fun["cuenta"], 0, 11);
-                            $nameSubdivisionGasto = search_name_cuenta($versionCuentas, $codSubdivisionGasto);
-                            $nameCuenta = search_name_cuenta($versionCuentas, $fun["cuenta"]);
+                            $nameSubdivisionGasto = $search_name_cuenta($versionCuentas, $codSubdivisionGasto);
+                            $nameCuenta = $search_name_cuenta($versionCuentas, $fun["cuenta"]);
                             $sql_fuentes = "SELECT nombre FROM ccpet_fuentes_cuipo WHERE codigo_fuente = '$fun[fuente]'";
                             $row_fuentes = $con->select($sql_fuentes);
                             $nomFuente = $row_fuentes["nombre"];
@@ -394,7 +393,7 @@
                             $sql_bpin = "SELECT nombre FROM ccpproyectospresupuesto WHERE codigo = '$bpin' AND vigencia = '$vigencia'";
                             $row_bpin = $con->select($sql_bpin);
                             $nomBpin = $row_bpin["nombre"];
-                            $nameCuenta = search_name_cuenta($versionCuentas, $inv["cuenta"]);
+                            $nameCuenta = $search_name_cuenta($versionCuentas, $inv["cuenta"]);
 
                             $sql_fuentes = "SELECT nombre FROM ccpet_fuentes_cuipo WHERE codigo_fuente = '$inv[codFuente]'";
                             $row_fuentes = $con->select($sql_fuentes);
