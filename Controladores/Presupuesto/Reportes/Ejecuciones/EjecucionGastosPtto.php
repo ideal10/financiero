@@ -519,12 +519,13 @@
         }
 
         public function validarPresupuesto($definitivo,$disponibilidad,$compromiso,$obligacion,$egreso,$saldo){
+            
             $flag=false;
             if($definitivo < 0){
                 $flag = true;
             }if($saldo < 0 ){
                 $flag = true;
-            }if($compromiso > $disponibilidad){
+            }if(round($compromiso) > round($disponibilidad)){
                 $flag = true;
             }if($obligacion > $compromiso){
                 $flag = true;
