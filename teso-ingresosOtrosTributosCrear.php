@@ -127,7 +127,6 @@ date_default_timezone_set("America/Bogota");
                                         <div class="form-control">
                                             <label class="form-label">Tipo <span class="text-danger fw-bolder">*</span>:</label>
                                             <select v-model="selectSimple">
-                                                <!-- <option value="S">Simple</option> -->
                                                 <option value="C" selected>Compuesto</option>
                                             </select>
                                         </div>
