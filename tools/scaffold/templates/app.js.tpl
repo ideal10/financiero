@@ -6,7 +6,7 @@ const { reactive } = window.Vue;
 
 const app = ({
     components: {
-        "boton": Button,
+        "app-button": Button,
         "multiselect": Multiselect,
     },
     data() {
