@@ -81,6 +81,40 @@
                         $rubro['meta'],
                         $rubro['vigencia'],
                     ]);
+
+                    $indicador = $rubro['indicador'];
+                    $sector = substr($indicador,0,2);
+                    $programa = substr($indicador,0,4);
+                    $producto = substr($indicador,0,7);
+
+                    $sql = "SELECT 
+                        subprograma 
+                    FROM ccpproyectospresupuesto_productos
+                    WHERE 
+                        sector = ? AND 
+                        programa = ?";
+
+                    $subprograma = $this->select($sql,[$sector,$programa])["subprograma"];
+
+                    $sql = "INSERT INTO ccpproyectospresupuesto_productos (
+                        codproyecto,
+                        sector,
+                        programa,
+                        subprograma,
+                        producto,
+                        indicador,
+                        estado
+                    ) VALUES ( ?, ?, ?, ?, ?, ?, ?)";
+
+                    $this->insert($sql,[
+                        $id,
+                        $sector,
+                        $programa,
+                        $subprograma,
+                        $producto,
+                        $indicador,
+                        "S"
+                    ]);
                 }
             }
         }
