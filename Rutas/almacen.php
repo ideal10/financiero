@@ -12,6 +12,14 @@
     $router->setRoute("almacen/recursos/articulo/ver/", "Almacen/Recursos/Articulo/ver");
 
     /* MOVIMIENTOS */
+
+    /* SCAFFOLD:EntradaNoContable — Entrada no contable */
+    $router->setRoute("almacen/movimientos/entrada-no-contable/crear/", "Almacen/Movimientos/EntradaNoContable/crear");
+    $router->setRoute("almacen/movimientos/entrada-no-contable/buscar/", "Almacen/Movimientos/EntradaNoContable/buscar");
+    $router->setRoute("almacen/movimientos/entrada-no-contable/ver/", "Almacen/Movimientos/EntradaNoContable/ver");
+    $router->setRoute("almacen/movimientos/entrada-no-contable/pdf/", "Almacen/Movimientos/EntradaNoContable/pdf");
+
+    /* certificado de paa */
     $router->setRoute("almacen/movimientos/certificado-paa/buscar/", "Almacen/Movimientos/CertificadoPaa/buscar");
     $router->setRoute("almacen/movimientos/certificado-paa/crear/", "Almacen/Movimientos/CertificadoPaa/crear");
     $router->setRoute("almacen/movimientos/certificado-paa/ver/", "Almacen/Movimientos/CertificadoPaa/ver");
