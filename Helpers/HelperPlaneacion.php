@@ -177,7 +177,7 @@
             FROM 
                 plan_pdt AS P 
             INNER JOIN 
-                plan_indicativo_cab plan ON plan.pdt_id = p.id 
+                plan_indicativo_cab plan ON plan.pdt_id = P.id 
             INNER JOIN 
                 para_periodos_gobierno AS PG ON P.periodo_gobierno_id = PG.id 
             WHERE 
