@@ -34,7 +34,7 @@
                     "atras" => ["mostrar"=>true,"url"=>URL."/parametrizacion/presupuesto/parametros/menu"],
                 ];
                 $data['titulo_pagina'] = "Parámetros";
-                $data['nombre_tipo_pagina'] = "visualización de rubro";
+                $data['nombre_tipo_pagina'] = "Configuración de rubros";
                 $data['tipo_pagina'] = 1;
                 $data['vue'] = 1;
                 $data['js'] = "/Parametrizacion/Presupuesto/parametros.js";
@@ -86,7 +86,11 @@
 
         public function getDatosIniciales(){
             if(checkPermiso("r")){
+                $meta = configBasica()["meta"];
                 $arrResponse = array(
+                    "otros"=> [
+                        "meta"=>boolval($meta)
+                    ],
                     "funcionamiento"=>$this->model->selectDatos('funcionamiento'),
                     "inversion"=>$this->model->selectDatos('inversion')
                 );

@@ -7,8 +7,12 @@ const app = {
         return {
             //Otros
             isLoading:false,
-
+            
             //Variables
+            objOtros:{
+                "meta":false
+            },
+
             objFuncionamiento:{
                 "cuenta":true,
                 "fuente":true,
@@ -64,7 +68,10 @@ const app = {
                 cancelButtonText:"No, cancelar"
             }).then(async function(result){
                 if(result.isConfirmed){
-                    const obj = [vueObj.objFuncionamiento,vueObj.objInversion,vueObj.objIngreso];
+                    const obj ={
+                        visual: [vueObj.objFuncionamiento,vueObj.objInversion,vueObj.objIngreso],
+                        manejo: vueObj.objOtros
+                    };
                     const formData = new FormData();
                     formData.append("data",JSON.stringify(obj));
                     vueObj.isLoading = true;
@@ -86,7 +93,19 @@ const app = {
             if(objData.funcionamiento.id){
                 this.objFuncionamiento = objData.funcionamiento;
                 this.objInversion = objData.inversion;
+                this.objOtros = objData.otros;
             }
+        },
+
+        showTab:function(tab){
+            let tabs = this.$refs.rTabs.children;
+            let tabsContent = this.$refs.rTabsContent.children;
+            for (let i = 0; i < tabs.length; i++) {
+                tabs[i].classList.remove("active");
+                tabsContent[i].classList.remove("active")
+            }
+            tabs[tab-1].classList.add("active");
+            tabsContent[tab-1].classList.add("active")
         },
     }
 };

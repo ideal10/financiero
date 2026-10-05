@@ -5,8 +5,13 @@
         }
 
         public function updateDatos(array $data){
+            $manejo = $data["manejo"];
+            $visual = $data["visual"];
+            $sql= "UPDATE configbasica SET meta = ?";
+            $this->update($sql,[$manejo['meta']]);
+            
             $request = $this->delete("TRUNCATE TABLE ccpet_parametros_rubro");
-            foreach ($data as $det) {
+            foreach ($visual as $det) {
                 $sql = "INSERT INTO ccpet_parametros_rubro(tipo,cuenta,fuente,dependencia,vigencia,medio_pago,indicador,bpin,meta,subprograma)
                 VALUES(?,?,?,?,?,?,?,?,?,?)";
                 $request = $this->insert($sql,[
