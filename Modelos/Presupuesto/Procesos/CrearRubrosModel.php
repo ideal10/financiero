@@ -1,9 +1,11 @@
 <?php 
     class CrearRubrosModel extends Mysql {
         private $arrData;
+        private $flagMeta;
 
         function __construct(){
             parent::__construct();
+            $this->flagMeta = boolval(configBasica()["meta"]);
         }
 
         public function insertDatos(array $data){
@@ -78,7 +80,7 @@
                         $rubro['medio_pago'],
                         "S",
                         $rubro['indicador'],
-                        $rubro['meta'],
+                        $this->flagMeta ? $rubro['meta'] : "",
                         $rubro['vigencia'],
                     ]);
 

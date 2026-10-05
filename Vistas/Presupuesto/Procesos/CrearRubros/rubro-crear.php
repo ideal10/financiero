@@ -39,11 +39,14 @@
             </div>
         </div>
         <div class="w-50 d-flex">
+            <?php if(configBasica()["meta"]){ ?>
             <div class="form-control w-50" v-if="selectTipoCuenta == 'IN'">
                 <label class="form-label">Meta:</label>
                 <input type="text" class="bg-warning cursor-pointer" v-model="objMeta.codigo" 
                 @dblclick="isModalMetas=true;getSearch(1,'metas');">
             </div>
+            <?php } ?> 
+            
             <div class="form-control">
                 <label class="form-label" for="">Fuente <span class="text-danger fw-bolder">*</span>:</label>
                 <div class="d-flex">

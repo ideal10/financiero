@@ -35,7 +35,6 @@
                 $strTipo = strtolower(replaceChar(strClean($_POST['tipo'])));
                 $intBpin = strClean($_POST['bpin']);
                 $strIndicador = strClean($_POST['indicador']);
-                $strMeta = strClean($_POST['meta']);
 
                 if($strTipo=="cuentas_gastos_ccpet"){
                     $request = HelperPaginacion::cuentasGastosCCPET($intPaginas,$intPaginaNow,$strBuscar);
