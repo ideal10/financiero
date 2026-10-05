@@ -1,4 +1,4 @@
-<?php headerAdmin($data);?>
+<?php headerAdmin($data); $flagMeta = configBasica()["meta"];?>
 <div>
     <div class="d-flex">
         <div class="form-control">
@@ -50,18 +50,10 @@
                     <th>Subprograma</th>
                     <th>Proyecto</th>
                     <th>Producto</th>
-                    <th>
-                        <div class="d-flex align-items-right gap-2" style="justify-content: center;">
-                            <span>Indicador producto</span>
-                            <input type="checkbox" v-model="checkIndicadorProducto" @change="armarRubro">
-                        </div>
-                    </th>
-                    <th>
-                         <div class="d-flex align-items-right gap-2" style="justify-content: center;">
-                            Meta
-                            <input type="checkbox" v-model="checkMeta" @change="armarRubro">
-                        </div>
-                    </th>
+                    <th>Indicador producto</th>
+                    <?php if($flagMeta){ ?>
+                    <th>Meta</th>
+                    <?php } ?> 
                     <th>Fuente</th>
                     <th>Rubro</th>
                     <th>Valor planeación</th>
@@ -78,7 +70,9 @@
                     <td class="text-justify">{{ item.bpin_proyecto }} - {{ item.nombre_proyecto }}</td>
                     <td class="text-justify">{{ formatCodigo(item.producto,[2,2,3]) }} - {{ item.nombre_producto }}</td>
                     <td class="text-justify">{{ formatCodigo(item.indicador_producto,[2,2,3,2]) }} - {{ item.nombre_indicador_producto }}</td>
+                    <?php if($flagMeta){ ?>
                     <td class="text-justify">{{ item.codigo_meta }} - {{ item.nombre_meta }}</td>
+                    <?php } ?>  
                     <td class="text-justify">{{ item.codigo_fuente }} - {{ item.nombre_fuente }}</td>
                     <td class="text-justify">{{ item.rubro }}</td>
                     <td class="text-right">{{ $formatNumber(item.valor_fuente) }}</td>

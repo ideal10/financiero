@@ -459,7 +459,8 @@
                         $this->model->commit();
                     } catch (Exception $e) {
                         $this->model->rollback();
-                        $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, intente de nuevo.","error"=>$e->getMessage());
+                        error_log("Error al guardar modificaciones presupuestales: " . $e->getMessage() . "\nTrace: " . $e->getTraceAsString());
+                        $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, intente de nuevo.");
                     }
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);

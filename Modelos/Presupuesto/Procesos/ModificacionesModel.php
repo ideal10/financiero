@@ -10,8 +10,11 @@
             2=>["adicion"=>"plan_adiciones","reduccion"=>"plan_reducciones","traslado"=>"plan_traslados"],
         ];
 
+        private $flagMeta;
+
         function __construct(){
             parent::__construct();
+            $this->flagMeta = configBasica()["meta"];
         }
 
         public function insertDatos($data){
@@ -50,6 +53,7 @@
                 if($modificacion == 1){
                     $con->delete("DELETE FROM $tablaAdicion WHERE id_acuerdo = $acto");
                     foreach ($detalle as $det) {
+                        $det["meta"] = $this->flagMeta == 1 && $tipoModificacion == 1 ? $det["meta"] : '';
                         if($det['seccion'] == $base['codigo']){
                             $tipoGasto = $det['tipo_cuenta'] == "G" ? $arrCuentas[$det['tipo_cuenta']][$det['tipo_gasto']] : $arrCuentas[$det['tipo_cuenta']]; 
                             $tipoGasto = $tipoGasto != "" ? $tipoGasto : $det['tipo_gasto'];
@@ -81,6 +85,7 @@
                 }else if($modificacion == 2){
                     $con->delete("DELETE FROM $tablaReduccion WHERE id_acuerdo = $acto");
                     foreach ($detalle as $det) {
+                        $det["meta"] = $this->flagMeta == 1 && $tipoModificacion == 1 ? $det["meta"] : '';
                         if($det['seccion'] == $base['codigo']){
                             $tipoGasto = $det['tipo_cuenta'] == "G" ? $arrCuentas[$det['tipo_cuenta']][$det['tipo_gasto']] : $arrCuentas[$det['tipo_cuenta']]; 
                             $tipoGasto = $tipoGasto != "" ? $tipoGasto : $det['tipo_gasto'];
@@ -111,6 +116,7 @@
                 }else if($modificacion == 3){
                     $con->delete("DELETE FROM $tablaTraslado WHERE id_acuerdo = $acto");
                     foreach ($detalle as $det) {
+                        $det["meta"] = $this->flagMeta == 1 && $tipoModificacion == 1 ? $det["meta"] : '';
                         if($det['seccion'] == $base['codigo']){
                             $valor = $det['tipo_cuenta'] == "R" ? $det['gasto']['valor'] : $det['ingreso']['valor'];
                             $sql = "INSERT INTO $tablaTraslado(id_acuerdo,fecha,vigencia,tipo,tipo_gasto,seccion_presupuestal,medio_pago,codigo_vigenciag,
@@ -335,8 +341,8 @@
                         "nombre_bpin"=>$cta['bpim'] != "" ? $rubro['nombre'] : "",
                         "indicador"=>isset($rubro['indicador']) ? $rubro['indicador'] : "",
                         "nombre_indicador"=>isset($rubro['indicador']) ? $rubro['nombre_indicador'] : "",
-                        "meta"=>isset($rubro['meta']) ? $rubro['meta'] : "",
-                        "nombre_meta"=>isset($rubro['nombre_meta']) ? $rubro['nombre_meta'] : "",
+                        "meta"=>$this->flagMeta == 1 && isset($rubro['meta'])? $rubro['meta'] : "",
+                        "nombre_meta"=>$this->flagMeta == 1 && isset($rubro['meta']) ? $rubro['nombre_meta'] : "",
                         "nombre_vigencia"=>$rubro['nombre_vigencia'],
                         "nombre_dependencia"=>isset($rubro['nombre_dependencia']) ? $rubro['nombre_dependencia'] : $rubro['nombre_seccion'],
                         "saldo"=>$saldo, 

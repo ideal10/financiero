@@ -18,9 +18,11 @@ class InversionInicialModel extends Mysql {
     private $vigenciaGasto;
     private $detalleSectorial;
     private $gastoSectorial;
+    private $flagMeta;
 
     function __construct(){
         parent::__construct();
+        $this->flagMeta = configBasica()["meta"];
     }
 
     public function getAllPdtActivos() {
@@ -197,8 +199,8 @@ class InversionInicialModel extends Mysql {
                                 "nombre_indicador_producto" => $rowIndicador['indicador_producto'],
                                 "bpin_proyecto" => $rowBancoProyectos['bpin'],
                                 "nombre_proyecto" => $rowBancoProyectos['objeto'],
-                                "codigo_meta" => $meta['codigo'],
-                                "nombre_meta" => $meta['nombre'],
+                                "codigo_meta" => $this->flagMeta == 1 ? $meta['codigo'] : "",
+                                "nombre_meta" => $this->flagMeta == 1 ? $meta['nombre'] : "",
                                 "codigo_fuente" => $fuente['codigo_fuente'],
                                 "nombre_fuente" => $fuente['nombre_fuente'],
                                 "valor_fuente" => $fuente['valor_fuente'],
@@ -220,11 +222,11 @@ class InversionInicialModel extends Mysql {
 
     public function getAllValoresPresupuestales($checkIndicadorProducto, $checkMeta, $arrEstructuraPresupuestal, $vigencia) {
         $filtroBusquedaIndicador = $filtroBusquedaMeta = "";
-
+        
         foreach ($arrEstructuraPresupuestal as $key => $item) {
             $filtroBusquedaIndicador = $checkIndicadorProducto == "true" ? " AND det.indicador_producto = '$item[indicador_producto]'" : " AND det.indicador_producto = '$item[producto]'";
 
-            $filtroBusquedaMeta = $checkMeta == "true" ? " AND det.metas = '$item[codigo_meta]'" : " AND (det.metas = '0' OR det.metas = '')";
+            $filtroBusquedaMeta = $this->flagMeta == 1 ? " AND det.metas = '$item[codigo_meta]'" : " AND (det.metas = '0' OR det.metas = '')";
 
             $sqlPresupuesto = "
                 SELECT
@@ -252,7 +254,7 @@ class InversionInicialModel extends Mysql {
     public function getValorPresupuestoInversion($bpin, $vigencia, $fuente, $indicadorProducto, $medioPago, $checkMeta, $meta) {
         $campoBusqueda = $medioPago == 'CSF' ? 'det.valorcsf' : 'det.valorssf';
 
-        $filtroMeta = $checkMeta == "true" ? " AND det.metas = '$meta'" : " AND (det.metas = '0' OR det.metas = '')";
+        $filtroMeta = $this->flagMeta == 1 ? " AND det.metas = '$meta'" : " AND (det.metas = '0' OR det.metas = '')";
 
         $sql = "
             SELECT
@@ -334,7 +336,7 @@ class InversionInicialModel extends Mysql {
         $this->valor = $arrDet['valor'];
         $this->producto = $arrDet['producto'];
         $this->indicadorProducto = $arrDet['indicador_producto'];
-        $this->meta = $arrDet['meta'];
+        $this->meta = $this->flagMeta == 1 ? $arrDet['meta'] : "";
         $this->politicaPublica = $arrDet['politica_publica'];
         $this->vigenciaGasto = $arrDet['vigencia_gasto'];
         $this->detalleSectorial = $arrDet['detalle_sectorial'];
@@ -381,7 +383,7 @@ class InversionInicialModel extends Mysql {
             $this->valor,
             "S",
             $arrDet['check_indicador']  ? $this->indicadorProducto : $this->producto,
-            $arrDet['check_meta'] ? $this->meta : "0",
+            $this->meta,
             $this->politicaPublica,
             $this->vigenciaGasto,
             $this->detalleSectorial,
