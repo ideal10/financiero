@@ -192,7 +192,7 @@ var app = new Vue({
                 this.txtResultadosCargos = this.arrCargosCopy.length;
                 this.txtResultadosTerceros = this.arrTercerosCopy.length;
                 this.arrConsecutivos = Array.from(new Set(objData.consecutivos.map(e=>{return JSON.stringify(e)}))).map(e=>{return JSON.parse(e)});
-                this.txtConsecutivo = data.id;
+                this.txtConsecutivo = codigo;
                 this.txtCuentaBancaria = data.cuenta;
                 this.selectContrato = data.tipo;
                 this.selectPeriodo = data.periodo;
