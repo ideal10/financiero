@@ -418,6 +418,9 @@
             $this->strFuente = $strFuente;
             $this->intIdbpin = $intIdbpin;
             $this->strIndicador = $strIndicador;
+
+            $strMeta = configBasica()["meta"] == 1 ? $strMeta : "";
+
             $sql = "INSERT INTO hum_contratos_ptto(contrato_id,vinculacion,ptto_salario,ptto_pago,unidad_id,seccion_id,cc_id,ptto_para,fuente,id_bpin,indicador,meta) 
             VALUES(?,?,?,?,?,?,?,?,?,?,?,?)";
             $request = $this->insert($sql,[
