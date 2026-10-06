@@ -412,8 +412,8 @@ class EntradaNoContableModel extends Mysql
         return array("data_cab"=>$row_cab, "data_det" => $row_det, "consecs" => $row_consecs);
     }
 
-    public function getDataSearch(int $pagina_actual, int $limite_pagina, string $fecha_ini, string $fecha_fin, string $txt_search, string $searchEstado) {
-        $limit = $fecha = $search = $inicio = $filtroEstado = "";
+    public function getDataSearch(int $pagina_actual, int $limite_pagina, string $fecha_ini, string $fecha_fin, string $txt_search, string $searchEstado, int $searchRp) {
+        $limit = $fecha = $search = $inicio = $filtroEstado = $filtroRp = "";
 
         $inicio = ($pagina_actual - 1) * $limite_pagina;
 
@@ -426,17 +426,21 @@ class EntradaNoContableModel extends Mysql
         }
 
         if ($txt_search != "") {
-            $search = "AND (alm.consecutivo = '$txt_search' OR alm.rp = '$txt_search' OR alm.observaciones LIKE '%$txt_search%')";
+            $search = "AND (alm.consecutivo = '$txt_search' OR alm.observaciones LIKE '%$txt_search%')";
         }
 
         if (!empty($searchEstado)) {
             $filtroEstado = " AND alm.estado LIKE '$searchEstado'";
         }
 
+        if (!empty($searchRp)) {
+            $filtroRp = " AND alm.rp = $searchRp";
+        }
+
         $sql_cab = "SELECT alm.consecutivo, alm.fecha, alm.rp, alm.vig_rp, alm.valor_total, alm.observaciones, alm.estado, rp.detalle as objeto, alm.id
         FROM alm_registro_no_contable AS alm
         LEFT JOIN ccpetrp AS rp ON rp.vigencia = alm.vig_rp AND rp.consvigencia = alm.rp
-        WHERE alm.tipo_mov = 1 $fecha $search $filtroEstado
+        WHERE alm.tipo_mov = 1 $fecha $search $filtroEstado $filtroRp
         ORDER BY alm.id DESC $limit";
         $row_cab = $this->select_all($sql_cab);
 
@@ -447,7 +451,7 @@ class EntradaNoContableModel extends Mysql
         $sql_total = "SELECT COUNT(*) AS total_row
         FROM alm_registro_no_contable AS alm
         LEFT JOIN ccpetrp AS rp ON rp.vigencia = alm.vig_rp AND rp.consvigencia = alm.rp
-        WHERE alm.tipo_mov = 1 $fecha $search $filtroEstado";
+        WHERE alm.tipo_mov = 1 $fecha $search $filtroEstado $filtroRp";
         $total_registros = $this->select($sql_total)["total_row"];
         $totalPages = intval($total_registros > 0 ? ceil($total_registros/$limite_pagina) : 0);
         $totalPages = $totalPages == 0 ? 1 : $totalPages;

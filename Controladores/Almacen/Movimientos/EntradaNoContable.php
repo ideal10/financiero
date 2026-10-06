@@ -238,7 +238,8 @@ class EntradaNoContable extends Controllers
             $searchEstado = $this->request["search_estado"];
             $limite_pagina = (int) $this->request["limite_pagina"];
             $pagina_actual = (int) $this->request["pagina_actual"];
-            $request = $this->model->getDataSearch($pagina_actual, $limite_pagina, $fecha_ini, $fecha_fin, $txt_search, $searchEstado);
+            $searchRp = (int) $this->request["search_rp"];
+            $request = $this->model->getDataSearch($pagina_actual, $limite_pagina, $fecha_ini, $fecha_fin, $txt_search, $searchEstado, $searchRp);
 
             $total_paginas = $request['total'];
             $startPage = max(1, $pagina_actual - floor(CANT_BTNS / 2));

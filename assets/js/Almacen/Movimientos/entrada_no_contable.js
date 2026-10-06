@@ -70,9 +70,10 @@ const app = ({
 
             /* Buscar */
             txtSearch: '',
-            txtFechaIni: '',
-            txtFechaFin: '',
+            txtFechaIni: new Date(new Date().getFullYear(), 0, 1).toISOString().split("T")[0],
+            txtFechaFin: new Date().toISOString().split("T")[0],
             searchEstado: '',
+            searchRp: '',
             arrDataSearch: [],
         };
     },
@@ -365,7 +366,8 @@ const app = ({
                     fecha_fin: this.txtFechaFin,
                     search_estado: this.searchEstado,
                     limite_pagina: this.selectPorPagina,
-                    pagina_actual: this.paginaActual
+                    pagina_actual: this.paginaActual,
+                    search_rp: this.searchRp
                 });
                 const objData = await response.data;
                 this.arrDataSearch = objData.data;

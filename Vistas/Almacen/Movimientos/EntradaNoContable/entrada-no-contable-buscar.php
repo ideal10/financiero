@@ -5,7 +5,12 @@
 <div class="d-flex">
     <div class="form-control">
         <label class="form-label m-0" for="">Buscar<span class="text-danger fw-bolder">*</span></label>
-        <input type="text" v-model="txtSearch" placeholder="Buscar por consecutivo, rp o observaciones">
+        <input type="text" v-model="txtSearch" @keyup.enter="getDataSearch()" placeholder="Buscar por consecutivo o observaciones">
+    </div>
+
+    <div class="form-control w-25">
+        <label class="form-label m-0" for="">Rp<span class="text-danger fw-bolder">*</span></label>
+        <input type="text" class="text-center" v-model="searchRp" @keyup.enter="getDataSearch()" placeholder="Buscar número de RP">
     </div>
 
     <div class="form-control w-25">
@@ -20,7 +25,7 @@
 
     <div class="form-control w-25">
         <label class="form-label m-0" for="">Estado<span class="text-danger fw-bolder">*</span></label>
-        <select v-model="searchEstado">
+        <select v-model="searchEstado" @change="getDataSearch()">
             <option value="">Seleccione</option>
             <option value="S">Activo</option>
             <option value="N">Anulado</option>
