@@ -249,7 +249,6 @@
             $arrDetalle = [];
             foreach ($bases as $base) {
                 $con = connectBase($base['base'], $base['usuario']);
-                $dependencias = $base['dependencias'];
                 $detalle = $con->select_all($sql);
 
                 foreach ($detalle as $cta) {

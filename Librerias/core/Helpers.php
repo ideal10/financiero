@@ -2133,9 +2133,8 @@
     }
 
     function getVigenciaActual(){
-        $con = getConexion();
-        $sql="SELECT anio FROM admbloqueoanio WHERE bloqueado='N' ORDER BY anio DESC";
-        return $con->select($sql)['anio'];
+        $vigencia = date_format(date_create("now"),"Y");
+        return $vigencia;
     }
 
     function getPlanNombreMeta($data){
