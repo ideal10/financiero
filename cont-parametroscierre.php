@@ -81,6 +81,16 @@ date_default_timezone_set("America/Bogota");
 						document.form2.bcc.value = '10';
 					}
 					break;
+				case "11":
+					if (document.form2.cuentaExcedenteReversion.value != "") {
+						document.form2.bcc.value = '11';
+					}
+					break;
+				case "12":
+					if (document.form2.cuentaDeficitReversion.value != "") {
+						document.form2.bcc.value = '12';
+					}
+					break;
 			}
 			document.form2.submit();
 		}
@@ -128,6 +138,12 @@ date_default_timezone_set("America/Bogota");
 						break;
 					case "10":
 						var direcventana = "cuentasgral-ventana01.php?vigencia=" + opsession + "&objeto=cuentarecprerural&nobjeto=ncuentarecprerural";
+						break;
+					case "11":
+						var direcventana = "cuentasgral-ventana01.php?vigencia=" + opsession + "&objeto=cuentaExcedenteReversion&nobjeto=ncuentaExcedenteReversion";
+						break;
+					case "12":
+						var direcventana = "cuentasgral-ventana01.php?vigencia=" + opsession + "&objeto=cuentaDeficitReversion&nobjeto=ncuentaDeficitReversion";
 						break;
 				}
 				document.getElementById('ventana2').src = direcventana;
@@ -178,6 +194,14 @@ date_default_timezone_set("America/Bogota");
 					case "10":
 						document.form2.cuentarecprerural.focus();
 						document.form2.cuentarecprerural.select();
+						break;
+					case "11":
+						document.form2.cuentaExcedenteReversion.focus();
+						document.form2.cuentaExcedenteReversion.select();
+						break;
+					case "12":
+						document.form2.cuentaDeficitReversion.focus();
+						document.form2.cuentaDeficitReversion.select();
 						break;
 				}
 				document.getElementById('valfocus').value = '0';
@@ -317,6 +341,20 @@ date_default_timezone_set("America/Bogota");
 			$_POST['cuentarecbom'] = $row[0];
 			$_POST['ncuentarecbom'] = buscacuenta($_POST['cuentarecbom']);
 		} //**** resultado
+		//***CUENTA_EXCEDENTE_REVERSION
+		$sqlr = "select valor_inicial from dominios where nombre_dominio='CUENTA_EXCEDENTE_REVERSION'";
+		$res = mysqli_query($linkbd, $sqlr);
+		while ($row = mysqli_fetch_row($res)) {
+			$_POST['cuentaExcedenteReversion'] = $row[0];
+			$_POST['ncuentaExcedenteReversion'] = buscacuenta($_POST['cuentaExcedenteReversion']);
+		}
+		//**** CUENTA_DEFICIT_REVERSION
+		$sqlr = "select valor_inicial from dominios where nombre_dominio='CUENTA_DEFICIT_REVERSION'";
+		$res = mysqli_query($linkbd, $sqlr);
+		while ($row = mysqli_fetch_row($res)) {
+			$_POST['cuentaDeficitReversion'] = $row[0];
+			$_POST['ncuentaDeficitReversion'] = buscacuenta($_POST['cuentaDeficitReversion']);
+		}
 		$_POST['oculto'] = "0";
 	}
 	?>
@@ -380,6 +418,20 @@ date_default_timezone_set("America/Bogota");
 				<td class="saludo1">:: Cuenta Receptora Bomberil:</td><!--8-->
 				<td><input id="cuentarecbom" name="cuentarecbom" type="text" value="<?php echo $_POST['cuentarecbom'] ?>" size="15" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscacuentas(event,'8');" onClick="document.getElementById('cuentarecbom').select();"><a href="#" onClick="despliegamodal2('visible','8');">&nbsp;<img src="imagenes/find02.png" style="width:20px;" align="absmiddle" border="0"></a> <input id="ncuentarecbom" name="ncuentarecbom" type="text" value="<?php echo $_POST['ncuentarecbom'] ?>" size="80" readonly></td>
 			</tr>
+		</table>
+		<table class="inicio">
+			<tr>
+				<td class="titulos" colspan="4">:: Par&aacute;metros de Cierre de Cuentas de Reversión</td>
+			</tr>
+			<tr>
+				<td class="saludo1" style="width:13%;">:: Cuenta Excedente Ejercicio:</td><!--2-->
+				<td><input id="cuentaExcedenteReversion" name="cuentaExcedenteReversion" type="text" value="<?php echo $_POST['cuentaExcedenteReversion'] ?>" size="15" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscacuentas(event,'11');" onClick="document.getElementById('cuentaExcedenteReversion').select();"> <a href="#" onClick="despliegamodal2('visible','11');">&nbsp;<img src="imagenes/find02.png" style="width:20px;" align="absmiddle" border="0"></a> <input id="ncuentaExcedenteReversion" name="ncuentaExcedenteReversion" type="text" value="<?php echo $_POST['ncuentaExcedenteReversion'] ?>" size="80" readonly></td>
+			</tr>
+			<tr>
+				<td class="saludo1">:: Cuenta Deficit Ejercicio:</td><!--3-->
+				<td><input id="cuentaDeficitReversion" name="cuentaDeficitReversion" type="text" value="<?php echo $_POST['cuentaDeficitReversion'] ?>" size="15" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="buscacuentas(event,'12');" onClick="document.getElementById('cuentaDeficitReversion').select();"> <a href="#" onClick="despliegamodal2('visible','12');">&nbsp;<img src="imagenes/find02.png" style="width:20px;" align="absmiddle" border="0"></a> <input id="ncuentaDeficitReversion" name="ncuentaDeficitReversion" type="text" value="<?php echo $_POST['ncuentaDeficitReversion'] ?>" size="80" readonly></td>
+			</tr>
+			
 		</table>
 		<input type="hidden" name="bcc" id="bcc" value="">
 		<?php
@@ -556,6 +608,40 @@ date_default_timezone_set("America/Bogota");
 									</script>";
 				}
 				break;
+			case "11":
+				$nresul = buscacuenta($_POST['cuentaExcedenteReversion']);
+				if ($nresul != '') {
+					echo "
+									<script>
+										document.getElementById('bcc').value='';
+										document.getElementById('ncuentaExcedenteReversion').value='$nresul'; 
+									</script>";
+				} else {
+					echo "
+									<script>
+										document.getElementById('ncuentaExcedenteReversion').value='';
+										document.getElementById('valfocus').value='11';
+										despliegamodalm('visible','2','Cuenta Incorrecta');
+									</script>";
+				}
+				break;
+			case "12":
+				$nresul = buscacuenta($_POST['cuentaDeficitReversion']);
+				if ($nresul != '') {
+					echo "
+									<script>
+										document.getElementById('bcc').value='';
+										document.getElementById('ncuentaDeficitReversion').value='$nresul'; 
+									</script>";
+				} else {
+					echo "
+									<script>
+										document.getElementById('ncuentaDeficitReversion').value='';
+										document.getElementById('valfocus').value='12';
+										despliegamodalm('visible','2','Cuenta Incorrecta');
+									</script>";
+				}
+				break;
 		}
 		if ($_POST['oculto'] == "2") {
 			$mencarga = "";
@@ -680,6 +766,32 @@ date_default_timezone_set("America/Bogota");
 			} else {
 				$menerrores = $menerrores . "-Cuenta Receptora Bomberil Error: " . mysqli_error($linkbd) . "--";
 			}
+			//****CUENTA_EXCEDENTE_REVERSION
+			$sqlr = "delete from dominios  where nombre_dominio='CUENTA_EXCEDENTE_REVERSION' ";
+			if (mysqli_query($linkbd, $sqlr)) {
+				$sqlr = "insert into dominios (valor_inicial,valor_final,descripcion_valor,nombre_dominio,tipo,descripcion_dominio) values ('$_POST[cuentaExcedenteReversion]','','$_POST[ncuentaExcedenteReversion]','CUENTA_EXCEDENTE_REVERSION','','Cuenta EXCEDENTE DEL EJERCICIO') ";
+				if (!mysqli_query($linkbd, $sqlr)) {
+					$menerrores = $menerrores . "-Cuenta Excedente Ejercicio de Reversion Error: " . mysqli_error($linkbd) . "--";
+				} else {
+					$mencarga = $mencarga . "-Cuenta Excedente Ejercicio de Reversion.--";
+				}
+			} else {
+				$menerrores = $menerrores . "-Cuenta Excedente Ejercici de Reversion Error: " . mysqli_error($linkbd) . "--";
+			}
+			//****CUENTA_DEFICIT_REVERSION
+			$sqlr = "delete from dominios  where nombre_dominio='CUENTA_DEFICIT_REVERSION' ";
+			if (mysqli_query($linkbd, $sqlr)) {
+				$sqlr = "insert into dominios (valor_inicial,valor_final,descripcion_valor,nombre_dominio,tipo,descripcion_dominio) values ('$_POST[cuentaDeficitReversion]','','$_POST[ncuentaDeficitReversion]','CUENTA_DEFICIT_REVERSION','','Cuenta DEFICIT DEL EJERCICIO DE REVERSION') ";
+				if (!mysqli_query($linkbd, $sqlr)) {
+					$menerrores = $menerrores . "-Cuenta Deficit Ejercicio de Reversion Error: " . mysqli_error($linkbd) . "--";
+				} else {
+					$mencarga = $mencarga . "-Cuenta Deficit Ejercicio de Reversion.--";
+				}
+			} else {
+				$menerrores = $menerrores . "-Cuenta Deficit Ejercicio de Reversion Error: " . mysqli_error($linkbd) . "--";
+			}
+
+
 			$echomensaje = "Se almacenaron con exito las cuantas:--" . $mencarga . " No se almacenaron las Cuentas:--" . $menerrores;
 
 			echo "<script>despliegamodalm('visible','5','$echomensaje');</script>";
