@@ -143,7 +143,7 @@ if(!empty($datosCab)){
     $pdf->SetFillColor($colores['white']['rgb']['r'], $colores['white']['rgb']['g'], $colores['white']['rgb']['b']);
     $pdf->SetTextColor($colores['black']['rgb']['r'], $colores['black']['rgb']['g'], $colores['black']['rgb']['b']);
     $pdf->SetFont('Helvetica','',11);
-    $pdf->MultiCell(150,4,$datosCab['nombre_tercero'],"RBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+    $pdf->MultiCell(150,4,strtoupper($datosCab['nombre_tercero']),"RBT",'L',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->ln();
 
     $pdf->SetFillColor($colores['blue_light']['rgb']['r'], $colores['blue_light']['rgb']['g'], $colores['blue_light']['rgb']['b']);
@@ -153,7 +153,7 @@ if(!empty($datosCab)){
     $pdf->SetFillColor($colores['white']['rgb']['r'], $colores['white']['rgb']['g'], $colores['white']['rgb']['b']);
     $pdf->SetTextColor($colores['black']['rgb']['r'], $colores['black']['rgb']['g'], $colores['black']['rgb']['b']);
     $pdf->SetFont('Helvetica','',11);
-    $pdf->MultiCell(150,4,$datosCab['tercero'],"RBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+    $pdf->MultiCell(150,4,strtoupper($datosCab['tercero']),"RBT",'L',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->ln();
 
     $pdf->SetFillColor($colores['blue_light']['rgb']['r'], $colores['blue_light']['rgb']['g'], $colores['blue_light']['rgb']['b']);
@@ -183,7 +183,7 @@ if(!empty($datosCab)){
     $pdf->SetFillColor($colores['white']['rgb']['r'], $colores['white']['rgb']['g'], $colores['white']['rgb']['b']);
     $pdf->SetTextColor($colores['black']['rgb']['r'], $colores['black']['rgb']['g'], $colores['black']['rgb']['b']);
     $pdf->SetFont('Helvetica','',11);
-    $pdf->MultiCell(150,10,$datosCab['objeto'],"RBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+    $pdf->MultiCell(150,10,strtoupper($datosCab['objeto']),"RBT",'L',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->ln();
 
     $pdf->SetFillColor($colores['blue_light']['rgb']['r'], $colores['blue_light']['rgb']['g'], $colores['blue_light']['rgb']['b']);
@@ -193,7 +193,7 @@ if(!empty($datosCab)){
     $pdf->SetFillColor($colores['white']['rgb']['r'], $colores['white']['rgb']['g'], $colores['white']['rgb']['b']);
     $pdf->SetTextColor($colores['black']['rgb']['r'], $colores['black']['rgb']['g'], $colores['black']['rgb']['b']);
     $pdf->SetFont('Helvetica','',11);
-    $pdf->MultiCell(150,10,$datosCab['observaciones'],"RBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+    $pdf->MultiCell(150,10,strtoupper($datosCab['observaciones']),"RBT",'L',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->ln();
     $pdf->ln();
 
@@ -206,7 +206,7 @@ if(!empty($datosCab)){
     setFirmaPdf(["firma"=>6,"consecutivo"=>$datosCab['consecutivo'],"fecha"=>$datosCab['fecha']]);
     $firmas = getFirmaPdf(["firma"=>6,"consecutivo"=>$datosCab['consecutivo'],"fecha"=>$datosCab['fecha']]);
     $filasFirma = (int) ceil(count($firmas) / 2);
-    $altoReservaFirmas = $filasFirma > 0 ? 42 + (($filasFirma - 1) * 50) : 0;
+    $altoReservaFirmas = max(42, $filasFirma > 0 ? 42 + (($filasFirma - 1) * 50) : 0);
 
     if(!empty($datosDet)) {
         $pdf->SetFont('helvetica','B',10);
@@ -224,7 +224,7 @@ if(!empty($datosCab)){
         foreach ($datosDet as $data) {
             $height = 5;
             $ultimaFila = $indiceFila === $totalFilas - 1;
-            $espacioRequerido = $height + ($ultimaFila ? 4 + $altoReservaFirmas : 0);
+            $espacioRequerido = $height + ($ultimaFila ? 4 : 0);
             if ($pdf->GetY() + $espacioRequerido > $pdf->getPageHeight() - 20) {
                 $pdf->AddPage();
                 $pdf->SetFont('helvetica','B',10);
@@ -241,7 +241,7 @@ if(!empty($datosCab)){
             $pdf->SetFont('helvetica','',9);
 
             $pdf->MultiCell(20,$height,$data['cod_articulo'],"LRBT",'C',$fill,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(65,$height,$data['nombre_articulo'],"LRBT",'L',$fill,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(65,$height,ucfirst(strtolower($data['nombre_articulo'])),"LRBT",'L',$fill,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(30,$height,$data['modelo'],"LRBT",'L',$fill,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(25,$height,formatNum($data['valor_unitario'], 2),"LRBT",'R',$fill,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(20,$height,$data['cantidad_entrada'],"LRBT",'C',$fill,0,'','',true,0,false,true,0,'M',true);
@@ -259,6 +259,10 @@ if(!empty($datosCab)){
 
         $pdf->SetFillColor($colores['white']['rgb']['r'], $colores['white']['rgb']['g'], $colores['white']['rgb']['b']);
         $pdf->MultiCell(30,4,formatNum($datosCab['valor_total']),"",'R',0,0,'','',true,0,false,true,0,'M',true);
+    }
+
+    if ($pdf->GetY() + 10 + $altoReservaFirmas > $pdf->getPageHeight() - 20) {
+        $pdf->AddPage();
     }
 
     $yFirmaProveedor = $pdf->GetY() + 10;
