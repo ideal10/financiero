@@ -33,7 +33,7 @@ class InversionInicialModel extends Mysql {
                 YEAR(fecha_inicio) AS vigencia_inicial
             FROM
                 plan_pdt
-            WHERE
+            WHERE 
                 estado = 'S'
             ORDER BY
                 id
@@ -94,6 +94,7 @@ class InversionInicialModel extends Mysql {
                 ORDER BY
                     codigo ASC
             ";
+
             $rowMetas = $this->select_all($sqlMetas);
             
             foreach ($rowMetas as $key => $meta) {
@@ -132,11 +133,11 @@ class InversionInicialModel extends Mysql {
                     WHERE
                         banco_proyecto.programa = '$linea[programa]'
                         AND banco_proyecto.estado = 'S'
-                        AND inscripcion.vigencia = $this->vigencia
                         AND inscripcion.estado = 'S'
                         $filtroSeccion
                         $filtroDependencia
                 ";
+
                 $arrBancoProyectos = $this->select_all($sqlBancoProyectos);
 
                 foreach ($arrBancoProyectos as $rowBancoProyectos) {

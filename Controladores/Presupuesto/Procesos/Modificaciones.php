@@ -357,8 +357,8 @@
                 checkPermiso("w","planeacion/procesos/modificacion-proyecto/crear") || 
                 checkPermiso("u","planeacion/procesos/modificacion-proyecto/crear")){
                 $data = json_decode(file_get_contents("php://input"),true);
-                $diferenciaFuente = intval($data['diferencia_fuente']);
-                $diferenciaDetalle = intval($data['diferencia_detalle']);
+                $diferenciaFuente = boolval($data['diferencia_fuente']);
+                $diferenciaDetalle = boolval($data['diferencia_detalle']);
                 $modificacion = intval($data['modificacion']);
                 $tipoModificacion = intval($data['tipo_modificacion']);
                 $arrDetalle = $data['detalle'];
@@ -382,13 +382,11 @@
                 if($tipoModificacion == 1){
                     if($diferenciaFuente){
                         $errores['diferencia_fuente'][] = "No puede haber diferencias en las fuentes";
+                        $arrErrores[] = $errores;
                     }
         
                     if($diferenciaDetalle){
                         $errores['detalle'][] = "No puede haber diferencias en los rubros";
-                    }
-        
-                    if(!empty($errores)){
                         $arrErrores[] = $errores;
                     }
     

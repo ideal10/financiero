@@ -13,8 +13,9 @@
 
         public function insertDatos(array $data){
             $this->setTabla($data['tipo_acto_administrativo']);
-            $vigencia = getVigenciaActual();
+            
             $this->arrData = $data;
+            $vigencia = explode("-",$this->arrData['fecha'])[0];
             $sql = "SELECT * FROM {$this->tabla} 
             WHERE consecutivo = '{$this->arrData['numero']}' AND tipo_acto_adm = '{$this->arrData['tipo_acto']}' 
             AND vigencia = '$vigencia' AND estado != 'N'";
@@ -50,7 +51,7 @@
         public function updateDatos(array $data){
             $this->setTabla($data['tipo_acto_administrativo']);
             $this->arrData = $data;
-            $vigencia = getVigenciaActual();
+            $vigencia = explode("-",$this->arrData['fecha'])[0];
             $sql = "SELECT * FROM {$this->tabla} 
             WHERE consecutivo = '{$this->arrData['numero']}' AND tipo_acto_adm = '{$this->arrData['tipo_acto']}' 
             AND vigencia = '$vigencia' AND estado != 'N' AND id_acuerdo != '{$this->arrData['id']}'";
@@ -59,7 +60,7 @@
             if(empty($request)){
                 if($this->arrData['archivo'] != ""){
                     $sql = "UPDATE {$this->tabla} SET consecutivo=?,numero_acuerdo=?, fecha=?,valoradicion=?, 
-                    valorreduccion=?, valortraslado=?, valorinicial=?, tipo=?, tipo_acto_adm=?,archivo=? 
+                    valorreduccion=?, valortraslado=?, valorinicial=?, tipo=?, tipo_acto_adm=?,archivo=?, vigencia=?
                     WHERE id_acuerdo = ?";
                     $request = $this->update($sql,[
                         $this->arrData['numero'],
@@ -72,11 +73,12 @@
                         $this->arrData['tipo_acuerdo'],
                         $this->arrData['tipo_acto'],
                         $this->arrData['archivo'],
+                        $vigencia,
                         $this->arrData['id'],
                     ]);
                 }else{
                     $sql = "UPDATE {$this->tabla} SET consecutivo=?,numero_acuerdo=?, fecha=?,valoradicion=?, 
-                    valorreduccion=?, valortraslado=?, valorinicial=?, tipo=?, tipo_acto_adm=?
+                    valorreduccion=?, valortraslado=?, valorinicial=?, tipo=?, tipo_acto_adm=?, vigencia=?
                     WHERE id_acuerdo = ?";
                     $request = $this->update($sql,[
                         $this->arrData['numero'],
@@ -88,6 +90,7 @@
                         $this->arrData['tipo_acuerdo'] == "M" ? 0 : $this->arrData['inicial'] ,
                         $this->arrData['tipo_acuerdo'],
                         $this->arrData['tipo_acto'],
+                        $vigencia,
                         $this->arrData['id']
                     ]);
                 }
