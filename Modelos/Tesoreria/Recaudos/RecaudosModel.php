@@ -20,6 +20,7 @@ class RecaudosModel extends Mysql {
             "columna_valor"=>"valor",
             "columna_recaudado"=>"recaudado",
             "columna_comp"=>"id_comp",
+            "columna_cuenta_bancaria"=>"cuentabanco",
         ],
         "transferencia"=>[
             "comprobante"=>14,
@@ -34,6 +35,7 @@ class RecaudosModel extends Mysql {
             "columna_recaudado"=>"mediopago",
             "columna_valor"=>"valortotal",
             "columna_comp"=>"idcomp",
+            "columna_cuenta_bancaria"=>"ncuentaban",
         ],
     ];
 
@@ -269,29 +271,51 @@ class RecaudosModel extends Mysql {
 
     public function updateDatos($data){
         $arrFecha = explode("-",$data["fecha"]);
+        $tipoRecaudo = $data["tipo_recaudo"];
         $strCuentaBanco = $data["forma"] == "banco" ? $data["banco"]['cuenta'] : "";
         $strCuentaCaja = $data["forma"] == "caja" ? HelperTesoreria::getCuentaCaja()["cuenta"] : "";
-        $tipoRecaudo = $data["tipo_recaudo"];
 
-        $sql = "UPDATE tesosinreciboscaja SET 
-        fecha=?,
-        vigencia=?,
-        recaudado=?,
-        cuentacaja=?,
-        cuentabanco=?,
-        valor=?,
-        mediopago =? WHERE id_recibos = ?";
+        if($tipoRecaudo == "ingresos"){
+            $sql="UPDATE tesosinreciboscaja SET 
+                fecha=?,
+                vigencia=?,
+                recaudado=?,
+                cuentacaja=?,
+                cuentabanco=?,
+                valor=?,
+                mediopago =? WHERE id_recibos = ?";
+    
+            $arrValues = [
+                $data["fecha"],
+                $arrFecha[0],
+                $data["forma"],
+                $strCuentaCaja,
+                $strCuentaBanco,
+                $data["liquidacion"]["valortotal"],
+                $data["liquidacion"]["medio_pago"],
+                $data["consecutivo"]
+            ];
+        }else{
+            $sql="UPDATE tesorecaudotransferencia SET 
+                fecha=?, 
+                vigencia=?, 
+                banco=?, 
+                ncuentaban=?, 
+                valortotal=?
+                WHERE 
+                    id_recaudo = ?";
 
-        $this->update($sql,[
-            $data["fecha"],
-            $arrFecha[0],
-            $data["forma"],
-            $strCuentaCaja,
-            $strCuentaBanco,
-            $data["liquidacion"]["valortotal"],
-            $data["liquidacion"]["medio_pago"],
-            $data["consecutivo"]
-        ]);
+            $arrValues = [
+                $data["fecha"],
+                $arrFecha[0],
+                $data["banco"]["tercero"],
+                $data["banco"]["cuenta_banco"],
+                $data["liquidacion"]["valortotal"],
+                $data["consecutivo"]
+            ];
+        }
+
+        $this->update($sql,$arrValues);
 
         $this->insertReciboDet(
             $data["consecutivo"],
@@ -495,7 +519,8 @@ class RecaudosModel extends Mysql {
         tr.tipo_mov,
         tr.{$arrComprobante['columna_banco']} as cuentabanco,
         tsr.medio_pago,
-        tr.mediopago
+        tr.mediopago,
+        tr.{$arrComprobante['columna_cuenta_bancaria']} as cuenta_bancaria
         FROM {$arrComprobante['cabecera']} tr
         INNER JOIN {$arrComprobante['liquidacion']} tsr ON tsr.id_recaudo = tr.{$arrComprobante['columna_liquidacion']}
         WHERE tr.{$arrComprobante['columna_consecutivo']} = ?";

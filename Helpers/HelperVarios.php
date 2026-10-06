@@ -11,14 +11,26 @@
             return $request;
         }
 
-        public static function getCuentaBanco($cuenta){
+        public static function getCuentaBanco($cuenta,$cuentaContable="",$cuentaBanco=""){
+            $cuentaContable = $cuentaContable != "" ? " AND TB1.cuenta = '$cuentaContable'" : "";
+            $cuentaBanco = $cuentaBanco != "" ? " AND TB1.ncuentaban = '$cuentaBanco'" : "";
+
             $con = getConexion();
-            $sql = "SELECT TB2.razonsocial as nombre,TB1.cuenta,TB1.ncuentaban as cuenta_banco,TB1.tipo, TB1.tercero
-            FROM tesobancosctas TB1
-            INNER JOIN terceros TB2 ON TB1.tercero = TB2.cedulanit
-            INNER JOIN cuentasnicsp TB3 ON TB1.cuenta=TB3.cuenta
-            WHERE TB1.estado='S'  AND (TB1.cuenta like '$cuenta%' OR TB1.ncuentaban like '$cuenta%')";
-            
+            $sql = "SELECT 
+                TB2.razonsocial as nombre,
+                TB1.cuenta,
+                TB1.ncuentaban as cuenta_banco,
+                TB1.tipo, 
+                TB1.tercero
+            FROM 
+                tesobancosctas TB1
+            INNER JOIN 
+                terceros TB2 ON TB1.tercero = TB2.cedulanit
+            INNER JOIN 
+                cuentasnicsp TB3 ON TB1.cuenta=TB3.cuenta
+            WHERE 
+                TB1.estado='S' AND (TB1.cuenta like '$cuenta%' OR TB1.ncuentaban like '$cuenta%')
+                $cuentaContable $cuentaBanco";
             $request = $con->select($sql);
             return $request;
         }
