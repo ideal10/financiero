@@ -388,7 +388,7 @@ class Recaudos extends Controllers{
             if(checkPermiso("r",$this->rutas[$strTipoRecaudo])){
                 $request = $this->model->selectDato($id,$strTipoRecaudo);
                 if(!empty($request)){
-                    $cuenta = HelperPaginacion::cuentasBancarias(1,1,$request['ncuentaban'])['data'][0];
+                    $cuenta = HelperPaginacion::cuentasBancarias(1,1,$request['cuentabanco'])['data'][0];
                     $request['banco'] = $cuenta;
 
                     $obj = [
