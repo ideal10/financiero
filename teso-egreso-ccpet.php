@@ -904,13 +904,13 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 						$sqlr = "SELECT 
 							rp.vigencia,
 							rp.consvigencia,
-							cdp.objeto,
+							rp.detalle,
 							rp.estado,
 							cdp.consvigencia, 
 							rp.valor,
 							rp.saldo,
 							rp.tercero, 
-							cdp.objeto,
+							rp.detalle,
 							co.cesion_contrato
 						FROM  
 							ccpetrp rp
@@ -929,7 +929,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud = contrasoladqui
 							rp.consvigencia,
 							cdp.objeto,
 							rp.estado";
-						
+
 						$resp = mysqli_query($linkbd_V7, $sqlr);
 						$row = mysqli_fetch_row($resp);
 						$_POST['detallecdp'] = $row[2];
