@@ -217,7 +217,11 @@
 
         setFirmaPdf(["firma"=>22,"consecutivo"=>$arrData['consecutivo'],"fecha"=>$arrData['fecha']]);
         $firmas = getFirmaPdf(["firma"=>22,"consecutivo"=>$arrData['consecutivo'],"fecha"=>$arrData['fecha']]);
-
+        if (count($firmas) > 1){
+            $valorX = 0;
+        }else{
+            $valorX = 70;
+        }
         HelperVarios::setFirmasPdf([
             "pdf"=>$pdf,
             "firmas"=>$firmas,
