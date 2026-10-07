@@ -6,8 +6,8 @@
             $logo1 = "assets/img/logos/escudo".$codigo_dominio.".jpg";
             $firma_digital = "assets/img/firmas/".$codigo_dominio."/";
         } else {
-            $logo1 = 'imagenes/escudo.jpg';
-            $firma_digital = "imagenes/";
+            $logo1 = '/imagenes/escudo.jpg';
+            $firma_digital = "/imagenes/";
         }
         $GLOBALS['logo1'] = $logo1;
         $GLOBALS['firmas'] = $firma_digital;
