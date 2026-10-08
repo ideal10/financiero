@@ -32,23 +32,40 @@
             </div>
         </div>
         <div class="d-flex w-50">
-            <div class="form-control" v-if="objForm.forma != 'caja'">
-                <label class="form-label">Cuenta <span class="text-danger fw-bolder">*</span>:</label>
-                <div class="d-flex">
-                    <input type="text" class="bg-warning cursor-pointer w-25" v-model="objForm.banco.cuenta_banco"  @dblclick="isModalCuentasBancarias=true;getSearch(1,'bancos')">
-                    <input type="text" :value="objForm.banco.nombre" disabled>
+            <div class="form-control w-50">
+                <div class="d-flex flex-column">
+                    <label for="labelCheckAjustes" class="mb-1">Ajuste a miles: </label>
+                    <label for="labelCheckAjustes" class="form-switch">
+                        <input type="checkbox" id="labelCheckAjustes" v-model="objForm.ajustes" @change="calcular()">
+                        <span></span>
+                    </label>
                 </div>
-                <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.cuenta_banco" :key="index">{{data}}</li></ul>
             </div>
             <div class="form-control">
-                <label class="form-label">Tercero <span class="text-danger fw-bolder">*</span>:</label>
-                <div class="d-flex">
-                    <input type="text" class="bg-warning cursor-pointer w-25" v-model="objForm.tercero.cedulanit" @dblclick="isModalTercero=true;getSearch(1,'terceros')">
-                    <input type="text" :value="objForm.tercero.nombre" disabled>
-                </div>
-                <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.tercero" :key="index">{{data}}</li></ul>
+                <label class="form-label " for="">Total a pagar:</label>
+                <input type="text" class="text-right" :value="$formatNumber(objForm.total_pago)" disabled>
+            </div>
+            <div class="form-control">
+                <label class="form-label " for="">Diferencia:</label>
+                <input type="text" class="text-right" :value="$formatNumber(objForm.total_diferencia)" disabled>
             </div>
         </div>
+    </div>
+    <div class="form-control" v-if="objForm.forma != 'caja'">
+        <label class="form-label">Cuenta <span class="text-danger fw-bolder">*</span>:</label>
+        <div class="d-flex">
+            <input type="text" class="bg-warning cursor-pointer w-25" v-model="objForm.banco.cuenta_banco"  @dblclick="isModalCuentasBancarias=true;getSearch(1,'bancos')">
+            <input type="text" :value="objForm.banco.nombre" disabled>
+        </div>
+        <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.cuenta_banco" :key="index">{{data}}</li></ul>
+    </div>
+    <div class="form-control">
+        <label class="form-label">Tercero <span class="text-danger fw-bolder">*</span>:</label>
+        <div class="d-flex">
+            <input type="text" class="bg-warning cursor-pointer w-25" v-model="objForm.tercero.cedulanit" @dblclick="isModalTercero=true;getSearch(1,'terceros')">
+            <input type="text" :value="objForm.tercero.nombre" disabled>
+        </div>
+        <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.tercero" :key="index">{{data}}</li></ul>
     </div>
     <div class="form-control">
         <label class="form-label " for="">Concepto <span class="text-danger fw-bolder">*</span>:</label>

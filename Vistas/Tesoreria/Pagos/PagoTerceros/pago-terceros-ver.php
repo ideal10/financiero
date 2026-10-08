@@ -36,30 +36,35 @@
         </div>
     </div>
     <div class="d-flex">
-        <div class="d-flex w-50">
-            <div class="form-control" v-if="objForm.forma != 'caja'">
-                <label class="form-label">Cuenta:</label>
-                <div class="d-flex">
-                    <input type="text" class="w-25" :value="objForm.banco.cuenta_banco" disabled>
-                    <input type="text" :value="objForm.banco.nombre" disabled>
-                </div>
-                <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.cuenta_banco" :key="index">{{data}}</li></ul>
+        <div class="form-control w-50">
+            <div class="d-flex flex-column">
+                <label for="labelCheckAjustes" class="mb-1">Ajuste a miles: </label>
+                <label for="labelCheckAjustes" class="form-switch">
+                    <input type="checkbox" id="labelCheckAjustes" v-model="objForm.ajustes" disabled>
+                    <span></span>
+                </label>
             </div>
         </div>
-        <div class="d-flex w-50">
-            <div class="form-control">
-                <label class="form-label">Tercero:</label>
-                <div class="d-flex">
-                    <input type="text" class="w-25" :value="objForm.tercero.cedulanit" disabled>
-                    <input type="text" :value="objForm.tercero.nombre" disabled>
-                </div>
-                <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.tercero" :key="index">{{data}}</li></ul>
-            </div>
-            <div class="form-control w-25">
-                <label class="form-label " for="">Total a pagar:</label>
-                <input class="text-right" type="text" :value="$formatNumber(totalPago)" disabled>
-            </div>
+        <div class="form-control">
+            <label class="form-label " for="">Total a pagar:</label>
+            <input type="text" class="text-right" :value="$formatNumber(objForm.total_pago)" disabled>
         </div>
+    </div>
+    <div class="form-control" v-if="objForm.forma != 'caja'">
+        <label class="form-label">Cuenta:</label>
+        <div class="d-flex">
+            <input type="text" class="w-25" :value="objForm.banco.cuenta_banco" disabled>
+            <input type="text" :value="objForm.banco.nombre" disabled>
+        </div>
+        <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.cuenta_banco" :key="index">{{data}}</li></ul>
+    </div>
+    <div class="form-control">
+        <label class="form-label">Tercero:</label>
+        <div class="d-flex">
+            <input type="text" class="w-25" :value="objForm.tercero.cedulanit" disabled>
+            <input type="text" :value="objForm.tercero.nombre" disabled>
+        </div>
+        <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.tercero" :key="index">{{data}}</li></ul>
     </div>
     <div class="form-control">
         <label class="form-label " for="">Concepto:</label>

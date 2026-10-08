@@ -67,6 +67,9 @@ const app = {
                 retenciones: [],
                 mes: new Date().getMonth() + 1,
                 vigencia: new Date().getFullYear(),
+                ajustes:false,
+                total_pago:0,
+                total_diferencia:0,
             },
         }
     },
@@ -85,8 +88,6 @@ const app = {
     methods: {
         save: async function () {
             const vue = this;
-            this.objForm["total_pago"] = this.totalPago;
-
             Swal.fire({
                 title: "¿Estás segur@ de guardar?",
                 text: "",
@@ -128,6 +129,8 @@ const app = {
             this.isLoading = false;
             if (objData.status) {
                 this.objForm = objData.data;
+                this.objForm.total_pago = this.objForm.valor;
+                this.objForm.ajustes = this.objForm.ajustes == 1 ? true : false;
                 this.arrMeses = objData.meses;
                 this.arrConsecutivos = objData.consecutivos;
             } else {
@@ -240,7 +243,9 @@ const app = {
             const objData = await response.json();
             this.isLoading = false;
 
-            this.objForm.retenciones = objData;
+            this.objForm.retenciones = objData.info;
+            this.objForm.total_pago = objData.total_pago;
+            this.objForm.total_diferencia = objData.total_diferencia;
         },
 
         showTab: function (tab) {
@@ -318,22 +323,6 @@ const app = {
 
         },
 
-        totalPago: function () {
-            try {
-                let total = 0;
-                const retenciones = this.objForm.retenciones.length > 0 ? this.objForm.retenciones : [];
-                for (let i = 0; i < retenciones.length; i++) {
-                    const ret = retenciones[i];
-
-                    total += parseFloat(ret.total);
-                }
-
-                return total;
-            } catch (error) {
-                console.log(error);
-                return 0;
-            }
-        }
     }
 }
 

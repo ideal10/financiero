@@ -128,5 +128,18 @@
             $cuenta=$request['cuentacaja'];
             return $cuenta;
         }
+
+        public static function getCuentaMiles(){
+            $con = getConexion();
+            $sql = "SELECT 
+                valor_inicial 
+            FROM 
+                dominios 
+            WHERE 
+                nombre_dominio='CUENTA_MILES'";
+            $request=$con->select($sql);
+            $cuenta=$request['valor_inicial'];
+            return $cuenta;
+        }
     }
 ?>

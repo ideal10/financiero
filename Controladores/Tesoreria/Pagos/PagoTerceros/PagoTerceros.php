@@ -127,7 +127,7 @@
                     if(checkBlock($_SESSION['cedulausu'],$data['fecha'] )){
                        try{
                             $this->model->beginTransaction();
-    
+                            $data["ajustes"] = boolval($data["ajustes"]);
                             $request = $this->model->insertDatos($data);
                             $arrResponse  = array("status"=>true,"msg"=>"Datos guardados.","id"=>$request);
                             
@@ -147,12 +147,14 @@
                             }
 
                             $banco = $data['forma'] != "caja" ? $data["banco"]["cuenta_banco"].'-'.$data["banco"]["nombre"] : "Caja";
+                            $ajustes = $data["ajustes"] ? "Sí" : "No";
                             $info = [
                                 "cabecera"=>[
                                     "Consecutivo|".$request,
                                     "Fecha de documento|".HelperVarios::setFecha(["formato"=>"d/m/Y","fecha"=>$data["fecha"]]),
                                     "Rango de fechas|".HelperVarios::setFecha(["formato"=>"d/m/Y","fecha"=>$data["fecha_inicial"]])."-".HelperVarios::setFecha(["formato"=>"d/m/Y","fecha"=>$data["fecha_final"]]),
                                     "Forma de pago|".$data["forma"],
+                                    "Ajustes a miles|".$ajustes,
                                     "Banco|".$banco,
                                     "Tercero|".$data["tercero"]["codigo"]."-".$data["tercero"]["nombre"],
                                     "Concepto|".$data["concepto"]
@@ -204,11 +206,15 @@
                 if(!empty($data)){
                     $retenciones = $data['retenciones'];
                     $vigencia = $data['vigencia'];
+                    $ajustes = boolval($data["ajustes"]);
                     $mes = $data['mes'];
 
                     $parametros = $this->model->selectParametros();
                     $retencionNomina = HelperNomina::getParametrosNomina()['retencion'];
                     $arrInfo = [];
+                    $totalPago = 0;
+                    $totalDiferencia = 0;
+                    $totalPagoMiles = 0;
 
                     foreach ($retenciones as $d) {
                         $detalle = [];
@@ -269,12 +275,23 @@
                         
                         $d['detalle'] = $detalle;
                         $d["total"] = $total;
+                        $totalPago +=$total;
                         if(!empty($d['detalle'])){
                             $arrInfo[] = $d;
                         }
                     }
 
-                    echo json_encode($arrInfo,JSON_UNESCAPED_UNICODE);
+                    if($ajustes){
+                        $totalPagoMiles = round($totalPago, -3);
+                    }
+                    $totalPagoMiles = $ajustes ? round($totalPago, -3) : $totalPago;
+                    $totalDiferencia = $totalPagoMiles - $totalPago;
+
+                    echo json_encode([
+                        "info"=>$arrInfo,
+                        "total_pago"=>$totalPago,
+                        "total_diferencia"=>$totalDiferencia,
+                    ],JSON_UNESCAPED_UNICODE);
                 }
             }
             die();

@@ -16,7 +16,11 @@ class PagoTercerosModel extends Mysql
     public function insertDatos($data)
     {
         $this->data = $data;
-        $this->cuenta = $this->data["forma"] != "caja" ? $this->data["banco"]["cuenta"] : HelperContabilidad::getCuentaCaja();
+        $this->cuenta = $this->data["forma"] != "caja" ? 
+        $this->data["banco"]["cuenta"] : 
+        HelperContabilidad::getCuentaCaja();
+
+        $total = $this->data["total_pago"]+$this->data["total_diferencia"];
 
         $sql = "INSERT INTO tesopagoterceros(
                 tercero,
@@ -29,13 +33,14 @@ class PagoTercerosModel extends Mysql
                 fecha,
                 anos,
                 desde,
-                hasta
-            ) VALUES(?,?,?,?,?,?,?,?,?,?,?)";
+                hasta,
+                ajuste
+            ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)";
 
         $this->id = $this->insert($sql, [
             $this->data["tercero"]["cedulanit"],
             $this->cuenta,
-            $this->data["total_pago"],
+            $total,
             $this->data["mes"],
             $this->data["concepto"],
             "01",
@@ -43,7 +48,8 @@ class PagoTercerosModel extends Mysql
             $this->data["fecha"],
             $this->data["vigencia"],
             $this->data["fecha_inicial"],
-            $this->data["fecha_final"]
+            $this->data["fecha_final"],
+            $this->data["ajustes"],
         ]);
 
         HelperContabilidad::setComprobanteCab(
@@ -56,6 +62,52 @@ class PagoTercerosModel extends Mysql
                 "con" => $this
             ]
         );
+
+        if($this->data["ajustes"]){
+            $diferencia = $this->data["total_diferencia"];
+            $cuentaDiferencia = HelperContabilidad::getCuentaMiles();
+            $conceptos = [];
+            if($diferencia > 0){
+                $conceptos = [
+                    [
+                        "debito" => "S",
+                        "credito" => "N",
+                        "cuenta" => $cuentaDiferencia,
+                    ],
+                    [
+                        "debito" => "N",
+                        "credito" => "S",
+                        "cuenta" => $this->cuenta,
+                    ]
+                ];
+            }else if($diferencia < 0){
+                $conceptos = [
+                    [
+                        "debito" => "N",
+                        "credito" => "S",
+                        "cuenta" => $cuentaDiferencia,
+                    ],
+                    [
+                        "debito" => "S",
+                        "credito" => "N",
+                        "cuenta" => $this->cuenta,
+                    ]
+                ];
+            }
+            
+            $centroCosto = getAllCentroCostos()[0]["id_cc"];
+            HelperContabilidad::setComprobanteDet([
+                "conceptos" => $conceptos,
+                "consecutivo" => $this->id,
+                "comprobante" => $this->comprobante,
+                "centro" => $centroCosto,
+                "valor" => $diferencia,
+                "tercero" => $this->data["tercero"]["cedulanit"],
+                "descripcion" => "AJUSTE A MILES PAGO RECAUDO A TERCERO DESDE {$this->data["fecha_inicial"]} HASTA {$this->data["fecha_final"]}",
+                "vigencia" => $this->data["vigencia"],
+            ]);
+        }
+
 
         $this->insertDatosDet();
 
@@ -191,6 +243,7 @@ class PagoTercerosModel extends Mysql
 
     public function selectDato($id){
         $sql = "SELECT te.*,
+            te.ajuste as ajustes,
             te.desde as fecha_inicial,
             te.hasta as fecha_final,
             te.anos as vigencia,
@@ -206,6 +259,7 @@ class PagoTercerosModel extends Mysql
         $request = $this->select($sql, [$id]);
 
         if (!empty($request)) {
+            $request["ajustes"] = intval($request["ajustes"]);
             $sqlRet = "SELECT * FROM tesoretenciones WHERE estado = 'S'";
             $retenciones = $this->select_all($sqlRet);
 
@@ -491,7 +545,7 @@ class PagoTercerosModel extends Mysql
                         $d["cc"] = $ord["cc"];
                         $d['consecutivo'] = $req['id_orden'];
                         $d['cuenta'] = $arrConcepto['cuenta'];
-                        $d['valor'] = round($valor);
+                        $d['valor'] = $valor;
 
                         if ($valor > 0) {
                             array_push($arrData, $d);
