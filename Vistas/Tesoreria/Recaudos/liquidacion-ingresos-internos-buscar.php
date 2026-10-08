@@ -2,6 +2,7 @@
     headerAdmin($data);
 ?>
 <input type="hidden" value = "<?=$data['tipo_liquidacion']?>" ref="tipoLiquidacion">
+<input type="hidden" value = "<?=$data['contabilidad']?>" ref="contabilidad">
 <div class="d-flex">
     <div class="form-control">
         <label class="form-label " for="">Fecha inicial:</label>
@@ -71,6 +72,9 @@
                 </td>
                 <td>
                    <div class="d-flex justify-center gap-2">
+                        <?php if($data['contabilidad']){ ?>
+                           <app-button btn="reflejar" @click="reflejar(data.id_recaudo)" v-if="data.estado != 'N'"></app-button>
+                        <?php } ?> 
                         <app-button btn="pdf" @click="pdf(data.id_recaudo)"></app-button>
                         <app-button btn="editar" @click="view(data.id_recaudo,'liquidacion_ingresos')"></app-button>
                    </div> 

@@ -4,6 +4,12 @@ header("Content-Type: text/html;charset=utf8");
 
 require "comun.inc";
 require "funciones.inc";
+
+if (!checkPermisoLegacy("r", "cont-reflejardocs")) {
+	header("location: index2");
+	die();
+}
+
 require "conversor.php";
 require "validaciones.inc";
 
@@ -37,17 +43,13 @@ date_default_timezone_set("America/Bogota");
 			</script><?php cuadro_titulos(); ?>
 		</tr>
 		<tr><?php menu_desplegable("cont"); ?></tr>
-		<tr>
-			<td colspan="3" class="cinta">
-				<a class="mgbt"><img src="imagenes/add2.png" /></a>
-				<a class="mgbt"><img src="imagenes/guardad.png" style="width:24px;" /></a>
-				<a class="mgbt"><img src="imagenes/buscad.png" /></a>
-				<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
-				<a href="#" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva ventana"></a>
-				<a onClick="mypop=window.open('<?php echo $url2; ?>','','');mypop.focus();" class="tooltip bottom mgbt"><img src="imagenes/duplicar_pantalla.png" title="Duplicar pesta&ntilde;a">
-			</td>
-		</tr>
 	</table>
+	<?php
+		$data['botones'] = [
+			"duplicar_ventana" => ["mostrar" => true, "url" => URL_LEGACY . "/cont-reflejardocs"],
+		];
+		getTemplateLegacy('navButtons', $data);
+	?>
 	<form name="form2" method="post" action="">
 		<div style="overflow-y: scroll; height: 78%">
 			<table class="inicio">
@@ -65,7 +67,10 @@ date_default_timezone_set("America/Bogota");
 								<tr>
 									<td>
 										<li><a href='cont-recibocaja-reflejar.php'>Recibos de Caja</a></li>
-										<li><a href='cont-sinrecibocaja-refleja.php'>Ingresos Internos</a></li>
+										<li><a href="<?= URL_LEGACY ?>/contabilidad/herramientas/liquidacion-transferencia/buscar">Liquidar Recaudo Transferencia</a></li>
+										<li><a href="<?= URL_LEGACY ?>/contabilidad/herramientas/liquidacion-ingresos-internos/buscar">Liquidaci&oacute;n Ingresos Internos</a></li>
+										<li><a href="<?= URL_LEGACY ?>/contabilidad/herramientas/comprobante-ingresos-internos/buscar">Ingresos Internos</a></li>
+										<li><a href="<?= URL_LEGACY ?>/contabilidad/herramientas/comprobante-transferencia/buscar">Recaudo Transferencia</a></li>
 										<!--<li><a href='cont-pagonominaver-reflejar.php'>Pagar N&oacute;mina</a></li> -->
 										<!-- <li><a href='cont-girarcheques-reflejar.php'>Egresos</a></li> -->
 										<li><a href='cont-pagotercerosvigant-reflejar.php'>Otros Egresos</a></li>
@@ -74,17 +79,12 @@ date_default_timezone_set("America/Bogota");
 										<li><a href='cont-exentos-reflejar.php'>Predial Exentos</a></li>
 										<li><a href='cont-exoneracion-reflejar.php'>Predial Exoneraciones</a></li>
 										<li><a href='cont-prescripcion-reflejar.php'>Prescripci&oacute;n Predial</a></li>
+										<li><a href='cont-industriaver-reflejar.php'>Liquidaci&oacute;n Industria y Comercio</a></li>
 									</td>
 									<td>
-										<li><a href='cont-sinrecaudos-reflejar.php'>Liquidaci&oacute;n Ingresos Internos</a></li>
-										<li><a href='cont-industriaver-reflejar.php'>Liquidaci&oacute;n Industria y Comercio</a></li>
 										<li><a href='cont-pagoterceros-reflejar.php'>Pago Recaudo Terceros</a></li>
-										<li><a href='cont-recaudotransferencia-reflejar.php'>Recaudo Transferencia</a></li>
-										<li><a href='cont-recaudotransferencialiquidar-reflejar.php'>Liquidar Recaudo Transferencia</a></li>
 										<li><a href='cont-sinrecaudos-reflejarsp.php'>Liquidaci&oacute;n Ingresos Internos SP</a></li>
 										<li><a href='cont-sinrecibocaja-reflejasp.php'>Ingresos Internos SP</a></li>
-									</td>
-									<td>
 										<li><a href='cont-salidadirecta-reflejar.php'>Salida directa de almacen </a></li>
 										<li><a href='cont-salidareserva-reflejar.php'>Salida por reserva de almacen </a></li>
 										<li><a href='cont-entradacompra-reflejar.php'>Entradas por compra</a></li>
@@ -92,6 +92,8 @@ date_default_timezone_set("America/Bogota");
 										<li><a href='cont-abono-reflejar.php'>Abonos de predial </a></li>
 										<li><a href='cont-ordenactivacion-reflejar.php'>Orden de Activaci&oacute;n </a></li>
 										<li><a href='cont-recaudotransferenciasgr-reflejar.php'>Recaudo transferencia SGR </a></li>
+									</td>
+									<td>
 									</td>
 								</tr>
 							</table>

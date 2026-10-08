@@ -159,11 +159,113 @@ class Liquidaciones extends Controllers{
         }
     }
 
+    public function buscarReflejar(){
+        if(checkPermiso("r","cont-reflejardocs")){
+            $data['botones'] = [
+                "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/contabilidad/herramientas/liquidacion-ingresos-internos/buscar"],
+                "atras" => ["mostrar"=>true,"url"=>URL."/cont-reflejardocs"],
+            ];
+
+            $data['titulo_pagina'] = "Reflejar liquidacion de ingresos internos";
+            $data['nombre_tipo_pagina'] = "Buscar";
+            $data['tipo_pagina'] = 3;
+            $data['tipo_liquidacion'] = "liquidacion_ingresos";
+            $data['contabilidad'] = 1;
+
+            $data['vue'] = true;
+            $data['js'] = "/Tesoreria/Recaudos/liquidaciones.js";
+            $this->view->getView($this,"Tesoreria/Recaudos/liquidacion-ingresos-internos-buscar",$data,true);
+        }else{
+            header("location: ".URL);
+            die();
+        }
+    }
+
+    public function verReflejar($params){
+        if(checkPermiso("r","cont-reflejardocs")){
+            $intId = $params;
+            $request = $this->model->selectDato($intId,"liquidacion_ingresos");
+
+            $estado = $request["estado"] != "N" ? true: false;
+            $data['botones'] = [
+                "reflejar" => ["mostrar"=>$estado && (checkPermiso("w") || checkPermiso("u")),"funcion"=>"reflejar($intId)"],
+                "buscar" => ["mostrar"=>true,"url"=>URL."/contabilidad/herramientas/liquidacion-ingresos-internos/buscar"],
+                "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/contabilidad/herramientas/liquidacion-ingresos-internos/ver/$intId"],
+                "pdf" => ["mostrar"=>true,"funcion"=>"pdf($intId)"],
+                "atras" => ["mostrar"=>true,"url"=>URL."/cont-reflejardocs"],
+            ];
+
+            $data['consecutivo'] = $intId;
+            $data['titulo_pagina'] = "Reflejar liquidacion de ingresos internos";
+            $data['nombre_tipo_pagina'] = "Ver";
+            $data['tipo_liquidacion'] = "liquidacion_ingresos";
+            $data['tipo_pagina'] = 2;
+            $data['contabilidad'] = 1;
+            $data['vue'] = true;
+            $data['js'] = "/Tesoreria/Recaudos/liquidaciones.js";
+            $this->view->getView($this,"Tesoreria/Recaudos/liquidacion-ingresos-internos-ver",$data,true);
+        }else{
+            header("location: ".URL);
+            die();
+        }
+    }
+
+    public function buscarTransferenciaReflejar(){
+        if(checkPermiso("r","cont-reflejardocs")){
+            $data['botones'] = [
+                "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/contabilidad/herramientas/liquidacion-transferencia/buscar"],
+                "atras" => ["mostrar"=>true,"url"=>URL."/cont-reflejardocs"],
+            ];
+
+            $data['titulo_pagina'] = "Reflejar liquidacion de transferencia";
+            $data['nombre_tipo_pagina'] = "Buscar";
+            $data['tipo_pagina'] = 3;
+            $data['tipo_liquidacion'] = "liquidacion_transferencia";
+            $data['contabilidad'] = 1;
+
+            $data['vue'] = true;
+            $data['js'] = "/Tesoreria/Recaudos/liquidaciones.js";
+            $this->view->getView($this,"Tesoreria/Recaudos/liquidacion-transferencia-buscar",$data,true);
+        }else{
+            header("location: ".URL);
+            die();
+        }
+    }
+
+    public function verTransferenciaReflejar($params){
+        if(checkPermiso("r","cont-reflejardocs")){
+            $intId = $params;
+            $request = $this->model->selectDato($intId,"liquidacion_transferencia");
+
+            $estado = $request["estado"] != "N" ? true: false;
+            $data['botones'] = [
+                "reflejar" => ["mostrar"=>$estado && (checkPermiso("w") || checkPermiso("u")),"funcion"=>"reflejar($intId)"],
+                "buscar" => ["mostrar"=>true,"url"=>URL."/contabilidad/herramientas/liquidacion-transferencia/buscar"],
+                "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/contabilidad/herramientas/liquidacion-transferencia/ver/$intId"],
+                "pdf" => ["mostrar"=>true,"funcion"=>"pdf($intId)"],
+                "atras" => ["mostrar"=>true,"url"=>URL."/cont-reflejardocs"],
+            ];
+
+            $data['consecutivo'] = $intId;
+            $data['titulo_pagina'] = "Reflejar liquidación de transferencia";
+            $data['nombre_tipo_pagina'] = "Ver";
+            $data['tipo_liquidacion'] = "liquidacion_transferencia";
+            $data['contabilidad'] = 1;
+            $data['tipo_pagina'] = 2;
+            $data['vue'] = true;
+            $data['js'] = "/Tesoreria/Recaudos/liquidaciones.js";
+            $this->view->getView($this,"Tesoreria/Recaudos/liquidacion-transferencia-ver",$data,true);
+        }else{
+            header("location: ".URL);
+            die();
+        }
+    }
+
     public function pdf($params){
         $arrParams = explode(",",$params);
         $intId = intval($arrParams[0]);
         $tipoLiquidacion = strClean($arrParams[1]);
-        if(checkPermiso("r",$this->rutas[$tipoLiquidacion])){
+        if(checkPermiso("r",$this->rutas[$tipoLiquidacion]) || checkPermiso("r","cont-reflejardocs")){
             $request = $this->model->selectDato($intId,$tipoLiquidacion);
 
             if(!empty($request)){
@@ -316,11 +418,93 @@ class Liquidaciones extends Controllers{
         die();
     }
 
+    public function reflejar(){
+        $id = intval($_POST["id"]);
+        $strTipoLiquidacion = strtolower(strClean($_POST["tipo_liquidacion"]));
+        $request = $this->model->selectDato($id,$strTipoLiquidacion);
+        if(!empty($request)){
+            if(checkBlock($_SESSION['cedulausu'],$request["fecha"])){
+                if(checkPermiso("w","cont-reflejardocs")
+                    || checkPermiso("u","cont-reflejardocs")){
+                    try {
+                        $this->model->beginTransaction();
+                        if($request["estado"] != "N"){
+                            $detalle = $request["det"];
+                            $strTercero = $request["tercero"];
+                            $strConcepto = $request["concepto"];
+                            $strFecha = $request["fecha"];
+                            $strMedioPago = $request["medio_pago"] == 1 ? "CSF" : "SSF";
+
+                            $infoDetalle = [];
+                            foreach($detalle as &$det){
+                                $det["ingreso"]= [ "codigo"=>$det["codigo_ingreso"], "nombre"=>$det["nombre_ingreso"]];
+                                $det["seccion"]= [ "codigo"=>$det["codigo_seccion"], "nombre"=>$det["nombre_seccion"]];
+                                $det["fuente"]= [ "codigo"=>$det["codigo_fuente"], "nombre"=>$det["nombre_fuente"]];
+
+                                $infoDetalle[] = $det["ingreso"]["codigo"]."-".$det["ingreso"]["nombre"].
+                                "|".$det["seccion"]["codigo"]."-".$det["seccion"]["nombre"].
+                                "|".$det["fuente"]["codigo"]."-".$det["fuente"]["nombre"].
+                                "|".formatNum($det["valor"],2);
+                            }
+
+                            $info = [
+                                "cabecera"=>[
+                                    "Consecutivo|",
+                                    "Fecha de documento|".HelperVarios::setFecha(["formato"=>"d/m/Y","fecha"=>$strFecha]),
+                                    "Forma de pago|".$strMedioPago,
+                                    "Tercero|".$strTercero."-".strClean($request["nombre_tercero"]),
+                                    "Concepto|".$strConcepto
+                                ],
+                                "detalle"=>[
+                                    "columnas"=>["Ingreso","Seccion presupuestal","Fuente","Valor"],
+                                    "contenido"=>$infoDetalle,
+                                ]
+                            ];
+                            
+                            $data = [
+                                "consecutivo"=>$id,
+                                "causacion"=>1,
+                                "detalle"=>$detalle,
+                                "fecha"=>$strFecha,
+                                "total"=>$request["valortotal"],
+                                "concepto"=>$strConcepto,
+                                "tercero"=>$strTercero,
+                                "medio_pago"=>$request["medio_pago"],
+                                "tipo_liquidacion"=>$strTipoLiquidacion
+                            ];
+                            $this->model->updateDatos($data);
+
+                            HelperVarios::auditoria(
+                                $id, 
+                                'reflejar',
+                                $strTipoLiquidacion == "liquidacion_ingresos" ? 
+                                "Liquidacion de ingresos" :
+                                "Liquidacion transferencia",
+                                $info
+                            );
+
+                            $arrResponse = array("status"=>true,"msg"=>"Datos reflejados.");
+                        }else{
+                            $arrResponse = array("status"=>false,"msg"=>"Este documento fue anulado, no se puede reflejar.","errores"=>[]);
+                        }
+                        $this->model->commit();
+                    } catch (Exception $e) {
+                        $this->model->rollback();
+                        error_log("Error al guardar reflejar recaudo: " . $e->getMessage() . "\nTrace: " . $e->getTraceAsString());
+                        $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, intente de nuevo.");
+                    }
+                }
+            }else{
+                $arrResponse = array("status"=>false,"msg"=>"No es posible reflejar, la fecha está bloqueada.");
+            }
+        }else{
+            $arrResponse = array("status"=>false,"msg"=>"Datos no encontrados.");
+        }
+        echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+        die();
+    }
+
     public function getBuscar(){
-        if(
-            checkPermiso("r","tesoreria/liquidaciones/ingresos-internos/buscar") || 
-            checkPermiso("r","tesoreria/liquidaciones/transferencia/buscar")
-        ){
             if($_POST){
                 $strFechaInicial = strClean($_POST['fecha_inicial']);
                 $strFechaFinal = strClean($_POST['fecha_final']);
@@ -333,39 +517,39 @@ class Liquidaciones extends Controllers{
                 $strTipo = strClean($_POST['tipo']);
                 $strTipoLiquidacion = strtolower(strClean($_POST["tipo_liquidacion"]));
 
-                if($strTipo=="terceros"){
-                    $request = HelperPaginacion::terceros($intPaginas,$intPaginaActual, $strBuscar);
-                }else{
-                    $request = $this->model->selectDatos([
-                        "fecha_inicial"=>$strFechaInicial,
-                        "fecha_final"=>$strFechaFinal,
-                        "buscar"=>$strBuscar,
-                        "codigo"=>$strCodigo,
-                        "liquidacion"=>$strLiquidacion,
-                        "documento"=>$strDocumento,
-                        "paginas"=>$intPaginas,
-                        "pagina"=>$intPaginaActual,
-                        "tipo_liquidacion"=>$strTipoLiquidacion
-                    ]);
+                if(checkPermiso("r",$this->rutas[$strTipoLiquidacion]) || 
+                    checkPermiso("r","cont-reflejardocs")){
+                    if($strTipo=="terceros"){
+                        $request = HelperPaginacion::terceros($intPaginas,$intPaginaActual, $strBuscar);
+                    }else{
+                        $request = $this->model->selectDatos([
+                            "fecha_inicial"=>$strFechaInicial,
+                            "fecha_final"=>$strFechaFinal,
+                            "buscar"=>$strBuscar,
+                            "codigo"=>$strCodigo,
+                            "liquidacion"=>$strLiquidacion,
+                            "documento"=>$strDocumento,
+                            "paginas"=>$intPaginas,
+                            "pagina"=>$intPaginaActual,
+                            "tipo_liquidacion"=>$strTipoLiquidacion
+                        ]);
+                    }
+                    
+                    echo json_encode($request,JSON_UNESCAPED_UNICODE);
                 }
-                
-                echo json_encode($request,JSON_UNESCAPED_UNICODE);
+
             }
-        }
+        
         die();
     }
 
     public function getDatosIniciales(){
-        if(
-            checkPermiso("r","tesoreria/liquidaciones/ingresos-internos/buscar") || 
-            checkPermiso("r","tesoreria/liquidaciones/transferencia/buscar")
-        ){
-            $arrResponse = [
-                "secciones"=>getSeccionesPresupuestales(),
-                "ingresos"=>HelperTesoreria::getParametrosIngresos(),
-            ];
-            echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
-        }
+        $arrResponse = [
+            "secciones"=>getSeccionesPresupuestales(),
+            "ingresos"=>HelperTesoreria::getParametrosIngresos(),
+        ];
+        echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
+        
         die();
     }
 
@@ -374,7 +558,7 @@ class Liquidaciones extends Controllers{
             $id = intval($_POST['codigo']);
             $strTipoLiquidacion = strtolower(strClean($_POST['tipo_liquidacion']));
 
-            if(checkPermiso("w",$this->rutas[$strTipoLiquidacion])){
+            if(checkPermiso("r",$this->rutas[$strTipoLiquidacion]) || checkPermiso("r","cont-reflejardocs")){
                 $tabla = $this->arrTipoComprobante[$strTipoLiquidacion];
                 $request = $this->model->selectDato($id,$strTipoLiquidacion);
                 if(isset($request["id_recaudo"])){

@@ -36,6 +36,7 @@ const app = {
             selectMedioPago:"",
             selectSeccion:"01",
             tipoLiquidacion:"",
+            contabilidad:"",
             isFuente: false,
             txtTotal:0,
             txtValor:"",
@@ -58,6 +59,7 @@ const app = {
     async mounted() {
         const intPageVal = this.$refs.pageType.value;
         this.tipoLiquidacion = this.$refs.tipoLiquidacion.value;
+        this.contabilidad = this.$refs.contabilidad.value;
         if(intPageVal == 2){
             this.getDatos();
         }else if(intPageVal == 3){
@@ -238,15 +240,63 @@ const app = {
             });
         },
 
+        reflejar:async function(id){
+            const vue = this;
+            const formData = new FormData();
+            formData.append("id",id);
+            formData.append("tipo_liquidacion",vue.tipoLiquidacion);
+
+            Swal.fire({
+                title:"¿Estás segur@ de reflejar?",
+                text:"",
+                icon: 'warning',
+                showCancelButton:true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText:"Sí, reflejar",
+                cancelButtonText:"No, cancelar"
+            }).then(async function(result){
+                if(result.isConfirmed){
+                    vue.isLoading = true;
+                    const response = await fetch(base_url+"/Tesoreria/Recaudos/Liquidaciones/reflejar",{method:"POST",body:formData});
+                    const objData = await response.json();
+                    vue.isLoading = false;
+
+                    if(objData.status){
+                        Swal.fire("Guardado",objData.msg,"success");
+                    }else{
+                        vue.errores = objData.errores;
+                        Swal.fire("Error",objData.msg,"error");
+                    }
+                }
+            });
+        },
+
         view:function(id,tipo=""){
             if(tipo=="liquidacion_ingresos"){
-                window.location.href=base_url+'/tesoreria/liquidaciones/ingresos-internos/ver/'+id
+                if(this.contabilidad == 1){
+                    window.location.href = base_url+"/contabilidad/herramientas/liquidacion-ingresos-internos/ver/"+id;
+                }else{
+                    window.location.href=base_url+'/tesoreria/liquidaciones/ingresos-internos/ver/'+id
+                }
             }else if(tipo=="ingresos"){
-                window.open(base_url+"/tesoreria/recaudos/ingresos-internos/ver/"+id, '_blank');
+                if(this.contabilidad == 1){
+                    window.open(base_url+"/contabilidad/herramientas/comprobante-ingresos-internos/ver/"+id, '_blank');
+                }else{
+                    window.open(base_url+"/tesoreria/recaudos/ingresos-internos/ver/"+id, '_blank');
+                }
             }else if(tipo=="liquidacion_transferencia"){
-                window.location.href=base_url+'/tesoreria/liquidaciones/transferencia/ver/'+id
+                if(this.contabilidad == 1){
+                    window.location.href = base_url+"/contabilidad/herramientas/liquidacion-transferencia/ver/"+id;
+                }else{
+                    window.location.href=base_url+'/tesoreria/liquidaciones/transferencia/ver/'+id
+                }
             }else if(tipo=="transferencia"){
-                window.open(base_url+"/tesoreria/recaudos/transferencia/ver/"+id, '_blank');
+                if(this.contabilidad == 1){
+                    window.open(base_url+"/contabilidad/herramientas/comprobante-transferencia/ver/"+id, '_blank');
+                }else{
+                    window.open(base_url+"/tesoreria/recaudos/transferencia/ver/"+id, '_blank');
+                }
             }
         },
 

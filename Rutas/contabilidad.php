@@ -28,4 +28,17 @@
 
     $router->setRoute("contabilidad/herramientas/reflejar/aprobar-nomina/buscar/","Contabilidad/Herramientas/Reflejar/AprobarNomina/AprobarNomina/buscar");
     $router->setRoute("contabilidad/herramientas/reflejar/aprobar-nomina/ver/","Contabilidad/Herramientas/Reflejar/AprobarNomina/AprobarNomina/ver");
+
+    $router->setRoute("contabilidad/herramientas/liquidacion-ingresos-internos/buscar/","Tesoreria/Recaudos/Liquidaciones/buscarReflejar");
+    $router->setRoute("contabilidad/herramientas/liquidacion-ingresos-internos/ver/","Tesoreria/Recaudos/Liquidaciones/verReflejar");
+    
+    $router->setRoute("contabilidad/herramientas/liquidacion-transferencia/buscar/","Tesoreria/Recaudos/Liquidaciones/buscarTransferenciaReflejar");
+    $router->setRoute("contabilidad/herramientas/liquidacion-transferencia/ver/","Tesoreria/Recaudos/Liquidaciones/verTransferenciaReflejar");
+
+    $router->setRoute("contabilidad/herramientas/comprobante-ingresos-internos/buscar/","Tesoreria/Recaudos/Recaudos/buscarReflejar");
+    $router->setRoute("contabilidad/herramientas/comprobante-ingresos-internos/ver/","Tesoreria/Recaudos/Recaudos/verReflejar");
+
+    $router->setRoute("contabilidad/herramientas/comprobante-transferencia/buscar/","Tesoreria/Recaudos/Recaudos/buscarTransferenciaReflejar");
+    $router->setRoute("contabilidad/herramientas/comprobante-transferencia/ver/","Tesoreria/Recaudos/Recaudos/verTransferenciaReflejar");
+    
 ?>

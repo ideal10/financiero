@@ -4,6 +4,7 @@
     getModal("modalLista");
 ?>
 <input type="hidden" value = "<?=$data['tipo_liquidacion']?>" ref="tipoLiquidacion">
+<input type="hidden" value = "<?=$data['contabilidad']?>" ref="contabilidad">
 <div class="d-flex">
     <div class="form-control">
         <label class="form-label" for="">Código:</label>
