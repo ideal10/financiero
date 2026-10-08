@@ -56,6 +56,11 @@ foreach ($input['assessments'] as $assessment) {
 }
 
 $amount = round((float) $input['amount'], 2);
+$cargoAdministrativo = round((float) ($input['administrative_charge'] ?? 0), 2);
+
+if ($cargoAdministrativo < 0) {
+    respond(422, ['error' => 'administrative_charge cannot be negative']);
+}
 
 try {
     $vigencias = predial_resumen_por_vigencia($input['assessments']);
@@ -65,8 +70,13 @@ try {
 
 $liquidado = round(array_sum(array_column($vigencias, 'total_liquidacion')), 2);
 
-if ($liquidado !== $amount) {
-    respond(422, ['error' => "The assessment details add up to {$liquidado}, not the paid amount {$amount}."]);
+if (round($liquidado + $cargoAdministrativo, 2) !== $amount) {
+    respond(422, ['error' => "The assessment details ({$liquidado}) plus the administrative charge ({$cargoAdministrativo}) do not add up to the paid amount {$amount}."]);
+}
+
+if ($cargoAdministrativo > 0) {
+    // The receipt fee has no income concept in the predial chart, so booking it would be a guess.
+    respond(422, ['error' => 'The administrative charge has no accounting concept yet; the payment was not recorded.']);
 }
 
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
