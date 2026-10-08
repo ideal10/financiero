@@ -59,6 +59,13 @@
 			return $tiposSecop[$tipo] ?? '';
 		}
 		public function getTipoContrato(string $tipo): string {
+			$sql = "SELECT CONCAT(codigo, ' - ', nombre) AS TipoContrato 
+            FROM ccp_contratos_gobernacion 
+            WHERE id = ?";
+			$request = $this->select($sql, [$tipo]);
+			return $request['TipoContrato'] ?? '';
+		}
+		/* public function getTipoContrato(string $tipo): string {
 			$tiposContrato = [
 				'2' => '48 - PRESTACIÓN SERVICIOS DIRECTOS SALUD CPS LABORATORIO PERSONA NATURAL SIN RETHUS.',
 				'3' => '49 - PRESTACIÓN SERVICIOS PERSONAS NATURALES CPS.',
@@ -80,7 +87,7 @@
 				'19' => '65 - OTROS SUMINISTROS.'
 			];
 			return $tiposContrato[$tipo] ?? '';
-		}
+		} */
 
 	}
 ?>
