@@ -215,7 +215,7 @@ tbody, td, tfoot, th, thead, tr {
     display: flex;
     align-items: center;
     font-size: 14px;
-}
+    }
 .nav-item{
     padding: 5px;
     border-radius: 5px;
@@ -224,6 +224,7 @@ tbody, td, tfoot, th, thead, tr {
     cursor: pointer;
     margin: 4px 4px 10px 0;
     font-weight: bold;
+    white-space: nowrap; 
 }
 .nav-item.active{
     color:var(--color-white);
@@ -400,7 +401,8 @@ table.table.table-base{
     display: flex;
     flex-direction: column;
     width: 100%;
-    height: 80vh;
+    min-height: 80vh;
+    height: auto;
 }
 .workstation-sidebar,.workstation-sidebar-horizontal{
     display: flex;

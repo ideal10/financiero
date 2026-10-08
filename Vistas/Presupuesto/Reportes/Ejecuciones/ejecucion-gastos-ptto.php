@@ -165,10 +165,11 @@
     </div>
     <app-button btn="filtro" class="w-100 d-flex justify-center mt-2" onclick="toggleWorkstation(this)">Filtros</app-button>
 
-    <div ref="tabla" class="nav-tabs p-1">
+    <div ref="tabla" class="nav-tabs p-1"  style="overflow-x: auto;" >
         <div class="nav-item active" @click="showTab(1)">Tabla</div>
         <div class="nav-item"  @click="showTab(2)">Graficas</div>
         <div class="nav-item"  @click="showTab(3)">Graficas Inversion </div>
+        <div class="nav-item" v-for="(sector, index) in arrSectores" :key="sector.codigo" @click="seleccionarSector(sector, index + 4)"> {{ sector.nombre }}</div>
     </div>
 
     <div ref="rTabsContent" class="nav-tabs-content">
@@ -272,7 +273,7 @@
 
            
             
-            <div class="d-flex w-100 justify-center flex-column">
+            
                 
                 <div class="d-flex w-100 justify-center">
                     <div class="w-50 justify-center m-4">
@@ -298,9 +299,9 @@
                     </div>
                 </div>   
 
-                 <div class="d-flex w-100 justify-center">
+                <div class="d-flex w-100 justify-center">
                     <div class="w-50 justify-center m-4">
-                        <h2 style="text-align: center;"> Proporción Definitivo frente a Compromisos</h2>
+                        <h2 style="text-align: center;" v-if="arrGastos"> Definitivo: {{formatonumero(arrGastos.definitivo)}} </h2>
                         <div class="d-flex w-100 justify-center">
                             <div class="w-100 h-100">
                                 <div class="w-100">
@@ -311,7 +312,7 @@
                     </div>
 
                     <div class="w-50 justify-center m-4">
-                        <h2 style="text-align: center;">Proporción Definitivo frente a Obligaciones</h2>
+                        <h2 style="text-align: center;" v-if="arrGastos" >Definitivo: {{formatonumero(arrGastos.definitivo)}} </h2>
                         <div class="d-flex w-100 justify-center">
                             <div class="w-100 h-100">
                                 <div class="w-100">
@@ -370,39 +371,68 @@
                     </div>
                 </div>   
              
-            </div>               
+                     
 
         </div>
 
-        <div class="nav-content">
-        
-            <div class="d-flex w-100 justify-center">
-           
-            
+        <div class="nav-content" >
+
             <div class="d-flex w-100 justify-center flex-column">
-                
                 <div class="d-flex w-100 justify-center">
                     <div class="w-100 justify-center m-4">
-                        <h2 style="text-align: center;">grafica por sectores</h2>
+                        <h2 style="text-align: center;">Comparación por Sectores Definitivo vs Compromisos vs Obligaciones vs Pagos </h2>
                         <div class="d-flex w-100 justify-center">
-                            <div class="w-100 h-100">
-                                <div style="position: relative; width: 100%; height: 450px;">
-                                <line-chart10 :sectores="arrSectores"></line-chart10>
+                            <div class="d-flex w-100 justify-center" style="margin-bottom: 90px;">
+                                <div style="position: relative; width: 100%; height: 550px;">
+                                    <line-chart10 :sectores="arrSectores"></line-chart10>
                                 </div>
                             </div>
                         </div>
                     </div>
+                </div>
 
-                </div>      
-             
-            </div>               
+                <div class="d-flex w-100 justify-center">
+                    <div class="w-100 justify-center m-4">
+                        <h2 style="text-align: center;">Tendencia por Sectores Definitivo vs Compromisos vs Obligaciones vs Pagos</h2>
+                        <div class="d-flex w-100 justify-center">
+                            <div class="w-100 h-100">
+                                <div style="position: relative; width: 100%; height: 550px;">
+                                    <line-chart11 :sectores="arrSectores"></line-chart11>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                                    
+                  
+            </div>
+
+            
+                         
+        </div>
+
+        <div class="nav-content" v-for="sector in arrSectores" :key="sector.codigo">
+
+            <div v-if="sectorSeleccionado && sectorSeleccionado.codigo === sector.codigo" class="d-flex w-100 justify-center flex-column">
+
+                <div class="d-flex w-100 justify-center">
+                    <div class="w-100 justify-center m-4">
+                        <h2 style="text-align: center;">Comparación de Definitivo vs Compromisos vs Obligaciones vs Pagos</h2>
+                        <div class="d-flex w-100 justify-center">
+                            <div class="w-100 h-100">
+                                <div class="w-100" >
+                                    <line-chart-sector :key="sector.codigo" :sector="sector"> </line-chart-sector>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
 
         </div>
 
-    
     </div>
-
-  
 </div>
 
 
