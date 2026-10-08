@@ -1377,6 +1377,23 @@
                 $strPrograma = $arrIndicador[0].$arrIndicador[1];
                 $strProducto = $arrIndicador[0].$arrIndicador[1].$arrIndicador[2];
                 $saldo = $pro['valor'];
+                
+                $arrPtto = HelperPresupuesto::getEstadoRubro([
+                    "tipo_presupuesto" => 3,
+                    "bpin" => $strBpin,
+                    "dependencia" => $strDependencia,
+                    "indicador"=>$strIndicador,
+                    "vigencia" => $vigencia,
+                    "medio_pago"=>$strMedioPago,
+                    "fuente"=>$strFuente,
+                    "meta"=>$strMeta,
+                    "vig_gasto"=>1,
+                ]);
+
+                if(!empty($arrPtto)){
+                    $saldo = $arrPtto['saldo'];
+                }
+
 
                 $pro['vigencia_proyecto'] = $vigencia;
                 $pro['nombre_vigencia'] = "Vigencia Actual";

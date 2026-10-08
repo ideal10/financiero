@@ -175,7 +175,7 @@
             return $request;
         }
 
-        public function selectActoDetalle($tipo,$acto,$tipoModificacion){
+        public function selectActoDetalle($tipo,$acto,$tipoModificacion,$flag=true){
 
             $plan = $tipoModificacion == 1 ? "plan_acuerdo_id," : "";
             $tabla = $this->tablas[$tipoModificacion];
@@ -316,13 +316,14 @@
                         $codigoRubro = $rubro['codigo']."-".$rubro['fuente'];
                         $nombreRubro = $rubro['nombre']."-".$rubro['nombre_fuente'];
                     }
+
     
                     $ingreso = $cta['tipo'] == "C" || $cta['tipo'] == "I" ? $cta['valor'] : 0;
                     $gasto = $cta['tipo'] == "R" || $cta['tipo'] == "G" ? $cta['valor'] : 0;
                     $saldo = $rubro['saldo'];
                     $valor = $ingreso > 0 ? $ingreso : $gasto;
-    
-                    if($valor >= $rubro['saldo']){
+
+                    if(($valor >= $rubro['saldo']) && $flag ){
                         $saldo = $valor; 
                     }
     

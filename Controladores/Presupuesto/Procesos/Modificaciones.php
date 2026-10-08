@@ -240,7 +240,7 @@
 
                         $request = $this->model->selectActoDetalle($intTipo,$intActo,$intTipoModificacion);
                         $detalle = $request['detalle'];
-                        $planDetalle = $this->model->selectActoDetalle($intTipo,$intActoPlaneacion,2)['detalle'];
+                        $planDetalle = $this->model->selectActoDetalle($intTipo,$intActoPlaneacion,2,false)['detalle'];
 
                         foreach ($planDetalle as $plan) {
                             $det = array_values(array_filter($detalle,function($e) use($plan){
