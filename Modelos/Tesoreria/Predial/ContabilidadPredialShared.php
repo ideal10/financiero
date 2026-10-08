@@ -2,7 +2,8 @@
 
 /**
  * Accounting entries for a predial cash receipt ("recibo de caja", comprobante
- * type 5), shared by the endpoints that record a predial payment in Financiero.
+ * type 5). Used by api/electronic-payment-voucher.php; kept apart from the
+ * endpoint so the retired abono flow's replacement can reuse it.
  *
  * The concept-by-concept rules are the ones the retired abono flow
  * (`ContabilidadTrait::insertContabilidadCaja`, last at commit cac5a3a2b^)
