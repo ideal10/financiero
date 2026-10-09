@@ -419,7 +419,7 @@ table.table.table-base{
     overflow: auto;
 }
 .workstation-sidebar.toggle{
-    max-height: 0%;
+    max-height: 0;
     overflow: hidden;
 }
 

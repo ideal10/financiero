@@ -513,7 +513,7 @@ vueApp.component('line-chart11', {
                     datasets: [
                         {
                             label: "Definitivo",
-                            data: sectores.map(sector => Number(sector.definitivo) || 0),
+                            data:  this.sectores.map(sector => Number(sector.definitivo) || 0),
                             borderColor: "rgb(74, 144, 194)",
                             backgroundColor: "rgba(74, 144, 194, 0.1)",
                             fill: false,
@@ -522,7 +522,7 @@ vueApp.component('line-chart11', {
                         },
                         {
                             label: "Compromisos",
-                            data: sectores.map(sector => Number(sector.compromisos) || 0),
+                            data:  this.sectores.map(sector => Number(sector.compromisos) || 0),
                             borderColor: "rgb(214, 184, 102)",
                             backgroundColor: "rgba(214, 184, 102, 0.1)",
                             fill: false,
@@ -531,7 +531,7 @@ vueApp.component('line-chart11', {
                         },
                         {
                             label: "Obligaciones",
-                            data: sectores.map(sector => Number(sector.obligacion) || 0),
+                            data:  this.sectores.map(sector => Number(sector.obligacion) || 0),
                             borderColor: "rgb(65, 146, 120)",
                             backgroundColor: "rgba(65, 146, 120, 0.1)",
                             fill: false,
@@ -540,7 +540,7 @@ vueApp.component('line-chart11', {
                         },
                         {
                             label: "Pagos",
-                            data: sectores.map(sector => Number(sector.pagos) || 0),
+                            data:  this.sectores.map(sector => Number(sector.pagos) || 0),
                             borderColor: "rgb(162, 68, 1)",
                             backgroundColor: "rgba(162, 68, 1, 0.1)",
                             fill: false,
