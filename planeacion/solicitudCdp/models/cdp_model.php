@@ -476,6 +476,7 @@
 
         private function insertVigenciasFuturas($id,$data){
             $total = 0;
+            $this->delete("DELETE FROM plan_solicitud_cdp_vigencias_futuras WHERE solicitud_id =?",[$id]);
             foreach($data["detalle"] as $d){
                 $sql = "INSERT INTO plan_solicitud_cdp_vigencias_futuras(
                     solicitud_id,
