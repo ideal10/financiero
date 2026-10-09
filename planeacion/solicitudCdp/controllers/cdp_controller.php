@@ -148,7 +148,8 @@
                     "fechaSolicitud" => $_POST["fechaSolicitud"],
                     "fechaVencimiento" => $_POST["fechaVencimiento"],
                     "id" => $_POST["id"],
-                    "objeto" => strClean(replaceChar($_POST["objeto"]))
+                    "objeto" => strClean(replaceChar($_POST["objeto"])),
+                    "vigencias_futuras"=>json_decode($_POST["vigencias_futuras"],true)
                 ];
                 $resp = $this->update_cab($dataCab);
                 if ($resp > 0) {

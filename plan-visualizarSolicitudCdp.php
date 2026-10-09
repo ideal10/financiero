@@ -234,11 +234,39 @@ date_default_timezone_set("America/Bogota");
                         <div class="d-flex">
                             <div class="form-control">
                                 <label class="form-label m-0" for="">Nùmero del acuerdo</label>
-                                <input type="text" :value="objVigenciaFutura.numero" disabled>
+                                <input type="text" v-model="objVigenciaFutura.numero">
                             </div>
                             <div class="form-control">
                                 <label class="form-label m-0" for="">Objeto</label>
-                                <input type="text" :value="objVigenciaFutura.objeto" disabled>
+                                <input type="text" v-model="objVigenciaFutura.objeto">
+                            </div>
+                        </div>
+                        <h5 class="titulos m-0">Detalle</h5>
+                        <div class="d-flex">
+                            <div class="form-control">
+                                <label class="form-label m-0" for="">Vigencia</label>
+                                <input type="number" v-model="objVigenciaFutura.vigencia">
+                            </div>
+                            <div class="form-control">
+                                <label class="form-label m-0" for="">Sector</label>
+                                <input type="text" v-model="objVigenciaFutura.sector">
+                            </div>
+                            <div class="form-control">
+                                <label class="form-label m-0" for="">Fuente</label>
+                                <input type="text" v-model="objVigenciaFutura.fuente">
+                            </div>
+                        </div>
+                        <div class="d-flex">
+                            <div class="form-control">
+                                <label class="form-label m-0" for="">Proyecto</label>
+                                <input type="text" v-model="objVigenciaFutura.proyecto">
+                            </div>
+                            <div class="form-control">
+                                <label class="form-label m-0" for="">Valor</label>
+                                <div class="d-flex">
+                                    <input type="number" v-model="objVigenciaFutura.valor">
+                                    <button type="button" class="btn btn-primary" @click="addVigencia()">Agregar</button>
+                                </div>
                             </div>
                         </div>
                         <table class="table table-hover fw-normal">
@@ -249,6 +277,7 @@ date_default_timezone_set("America/Bogota");
                                     <th>Fuente</th>
                                     <th>Proyecto</th>
                                     <th>Valor</th>
+                                    <th>Opciones</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -258,14 +287,21 @@ date_default_timezone_set("America/Bogota");
                                     <td>{{det.fuente}}</td>
                                     <td>{{det.proyecto}}</td>
                                     <td class="text-right">{{viewFormatNumber(det.valor)}}</td>
+                                    <td>
+                                        <button type="button" class="btn btn-danger btn-sm m-0" @click="delVigencia(index)">Eliminar</button>
+                                    </td>
                                 </tr>
                             </tbody>
+                            <!-- <tfoot>
+                                <tr class="fw-bold">
+                                    <td class="text-right" colspan="13">Total:</td>
+                                    <td class="text-right">{{viewFormatNumber(valorTotalDet)}}</td>
+                                </tr>
+                            </tfoot> -->
                         </table>
                     </div>
                 </div>
             </div>
-
-            <!-- modales -->
         </article>
     </section>
 

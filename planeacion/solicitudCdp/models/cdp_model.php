@@ -520,7 +520,7 @@
             ];
             $resp = $this->update($sql, $values);
            
-
+            $this->insertVigenciasFuturas($data["id"],$data["vigencias_futuras"]);
             $this->create_auditoria("Update", $data["id"]);
             return $data["id"];
         }

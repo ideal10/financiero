@@ -1030,6 +1030,7 @@ var app = new Vue({
             formData.append("fechaSolicitud",this.fechaSolicitud);
             formData.append("fechaVencimiento",this.fechaVencimiento);
             formData.append("objeto",this.objeto);
+            formData.append("vigencias_futuras",JSON.stringify(this.objVigenciaFutura));
 
             Swal.fire({
                 title:"¿Estás segur@ de actualizar?",
