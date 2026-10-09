@@ -233,6 +233,7 @@
                                 $filtros['retencion'] = $retencionNomina;
                                 $rete = $this->model->selectRetencion($filtros);
                                 if(!empty($rete) && $rete['valor'] > 0){
+                                    $rete["valor"] = round($rete["valor"],2);
                                     $total+=$rete["valor"];
                                     $detalle[] = $rete;
                                 }
@@ -243,11 +244,13 @@
                             $arrOrden = $this->model->selectOrdenPago($filtros);
 
                             foreach ($arrPagoTerceros as $k) {
+                                $k["valor"] = round($k["valor"],2);
                                 $total+=$k["valor"];
                                 $detalle[] = $k;
                             }
 
                             foreach ($arrOrden as $k) {
+                                $k["valor"] = round($k["valor"],2);
                                 $total+=$k["valor"];
                                 $detalle[] = $k;
                             }
@@ -258,16 +261,19 @@
                             $arrRecaudoTransferencia = $this->model->selectRecaudosTransferencias($filtros);
 
                             foreach ($arrRecaudo as $k) {
+                                $k["valor"] = round($k["valor"],2);
                                 $total+=$k["valor"];
                                 $detalle[] = $k;
                             }
 
                             foreach ($arrRecaudoPropio as $k) {
+                                $k["valor"] = round($k["valor"],2);
                                 $total+=$k["valor"];
                                 $detalle[] = $k;
                             }
 
                             foreach ($arrRecaudoTransferencia as $k) {
+                                $k["valor"] = round($k["valor"],2);
                                 $total+=$k["valor"];
                                 $detalle[] = $k;
                             }

@@ -170,7 +170,7 @@
                     </template>
                     <tr class="text-right fw-bold">
                         <td colspan="5">Total</td>
-                        <td>{{$formatNumber(totalPago)}}</td>
+                        <td>{{$formatNumber(objForm.total_pago)}}</td>
                     </tr>
                 </tbody>
             </table>
