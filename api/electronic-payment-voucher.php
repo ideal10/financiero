@@ -74,10 +74,12 @@ if (round($liquidado + $cargoAdministrativo, 2) !== $amount) {
     respond(422, ['error' => "The assessment details ({$liquidado}) plus the administrative charge ({$cargoAdministrativo}) do not add up to the paid amount {$amount}."]);
 }
 
-if ($cargoAdministrativo > 0) {
-    // The receipt fee has no income concept in the predial chart, so booking it would be a guess.
-    respond(422, ['error' => 'The administrative charge has no accounting concept yet; the payment was not recorded.']);
-}
+// The predial chart has no income concept for the receipt fee (recibo_caja), so it
+// never gets a comprobante_det line of its own. This matches the retired abono flow's
+// own PredialTransactionContabilidad: recibo_caja was folded into Liquidacion's
+// total_liquidacion and collected as part of the cash receipt, but was never carried
+// into tesoliquidapredial_det or booked against any account. $amount below (passed as
+// the receipt total) already includes $cargoAdministrativo, same as the old flow.
 
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
