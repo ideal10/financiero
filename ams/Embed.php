@@ -16,6 +16,32 @@ class Embed
     }
 
     /**
+     * The app root (native login), computed like the MVC core's URL constant
+     * (Librerias/core/Helpers.php), which embed pages don't load.
+     */
+    private static function appUrl(): string
+    {
+        $protocol = (isset($_SERVER['HTTPS']) || (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https')) ? 'https' : 'http';
+
+        return rtrim($protocol . '://' . $_SERVER['HTTP_HOST'] . str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'])), '/');
+    }
+
+    /**
+     * Same expired-session handling as the MVC controllers: without a login in
+     * the session, send the user back to the app root (native login). Call it
+     * after session_start() and before any output.
+     */
+    public static function requireSession(): void
+    {
+        if (isset($_SESSION['login'])) {
+            return;
+        }
+
+        header('Location: ' . static::appUrl());
+        exit;
+    }
+
+    /**
      * Build the URL for an embedded AMS page, always going through the
      * embed-login-bridge so the browser exchanges a short-lived token for a
      * real session instead of the page ever seeing a plaintext password.
@@ -52,15 +78,13 @@ class Embed
         header('Content-Security-Policy: default-src \'self\' \'unsafe-inline\' \'unsafe-eval\' ' . ams_embed_base_url() . ' https://code.jquery.com');
         header('Vary: Origin');
 
+        // Check the session before the legacy includes: comun.inc prints a notice on
+        // a fresh session, which would make the redirect fail with "headers already sent".
+        session_start();
+        static::requireSession();
+
         require __DIR__.'/../comun.inc';
         require __DIR__.'/../funciones.inc';
-
-        session_start();
-
-        if (empty($_SESSION)) {
-            header('Location: /index.php');
-            exit;
-        }
 
         date_default_timezone_set('America/Bogota');
 

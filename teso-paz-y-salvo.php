@@ -6,10 +6,12 @@ use AMS\Embed;
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 
+// Check the session before the legacy includes (see Embed::create()).
+session_start();
+Embed::requireSession();
+
 require "comun.inc";
 require "funciones.inc";
-
-session_start();
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE html>
