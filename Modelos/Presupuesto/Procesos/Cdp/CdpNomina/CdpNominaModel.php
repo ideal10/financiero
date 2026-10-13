@@ -109,8 +109,10 @@ class CdpNominaModel extends Mysql
 					$vproyecto = $liq["bpin"];
 					$vprogramatico = $liq["indicador_producto"];
 					$vfuente = $liq["fuente"];
+					$vmeta = $liq['meta'];
 				} else {
 					$fuentes = $this->get_data_fuentes($tipoGasto, '', '', $cuenta_presu);
+					$vmeta = '';
 					if (!empty($fuentes)) {
 						$totalFuentes = count($fuentes);
 						if ($totalFuentes == 1) {
@@ -136,7 +138,7 @@ class CdpNominaModel extends Mysql
 					"bpin" => $vproyecto,
 					"indicador" => $vprogramatico,
 					"vigencia" => $vigenCDP,
-					"meta" => $liq['meta'],
+					"meta" => $vmeta,
 				];
 				$id++;
 				if (!empty($arrFormasPago)) {

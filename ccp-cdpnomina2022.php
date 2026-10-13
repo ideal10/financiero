@@ -1,11 +1,15 @@
 <?php
-header("Cache-control: no-cache, no-store, must-revalidate");
-header("Content-Type: text/html;charset=utf8");
-require 'comun.inc';
-require 'funciones.inc';
-session_start();
-cargarcodigopag($_GET['codpag'], $_SESSION['nivel']);
-date_default_timezone_set('America/Bogota');
+    header("Cache-control: no-cache, no-store, must-revalidate");
+    header("Content-Type: text/html;charset=utf8");
+    require 'comun.inc';
+    require 'funciones.inc';
+    session_start();
+    cargarcodigopag($_GET['codpag'], $_SESSION['nivel']);
+    date_default_timezone_set('America/Bogota');
+    if (!checkPermisoLegacy("r", "ccp-gestioncdp.php")) {
+        header("location: index2");
+        die();
+    }
 ?>
 <!DOCTYPE>
 <html lang="es">
