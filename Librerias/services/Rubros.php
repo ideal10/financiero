@@ -6,8 +6,10 @@
         private $metas;
         private $parametros;
         private $subprogramas;
+        private $estadoRubro;
 
-        public function __construct(){
+        public function __construct($params=[]){
+            $this->estadoRubro = isset($params["estado_rubro"]) ? $params["estado_rubro"] : false;
             parent::__construct();
             $this->parametros = $this->getParametroRubro();
             $this->setConfiguracion();
@@ -15,7 +17,9 @@
 
         public function getRubro($data){
             $rubro = $data;
+            $tipoPtto = "";
             if($data['bpim'] != "" && $data['indicador'] != ""){
+                $tipoPtto = 3;
                 $rubro['subprograma'] = $this->getSubprograma(substr($data['indicador'],0,4))['partes'];
                 $rubro['indicador_codigo'] = $data['indicador'];
                 $rubro['indicador'] = $this->getIndicador($data['indicador'])['partes'];
@@ -23,14 +27,36 @@
             }else{
                 $parametros = $this->parametros["funcionamiento"];
             }
+
+            $arrEstado = [];
+            if($this->estadoRubro){
+                $arrEstado = HelperPresupuesto::getEstadoRubro([
+                    "tipo_presupuesto" => $tipoPtto,
+                    "bpin" => $data['bpim'],
+                    "dependencia" => $data['dependencia'],
+                    "indicador"=>$data['indicador'],
+                    "vigencia" => $data['vigencia'],
+                    "medio_pago"=>$data['medio_pago'],
+                    "fuente"=>$data['medio_pago'],
+                    "meta"=>$data['meta'],
+                    "vig_gasto"=>$data['codigo_vigencia'],
+                ]);
+            }
             
             $rubro['rubro'] = $this->ordenarRubro($parametros,$rubro);
             $rubro['indicador'] = $rubro['indicador_codigo'];
             $rubro['nombre_rubro'] = $this->getNombreRubro($rubro);
             $codigoRubro = $rubro['rubro'];
             $nombreRubro = $rubro['nombre_rubro'];
+            
+            
 
-            return ["codigo"=>$codigoRubro,"nombre"=>$nombreRubro];
+            return [
+                "codigo"=>$codigoRubro,
+                "nombre"=>$nombreRubro,
+                "partes"=>$rubro,
+                "estado"=>$arrEstado
+            ];
         }
 
         private function getNombreRubro($data){
