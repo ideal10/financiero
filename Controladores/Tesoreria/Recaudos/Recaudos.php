@@ -276,15 +276,20 @@ class Recaudos extends Controllers{
             $request = $this->model->selectDato($intId,$tipoLiquidacion);
             if(!empty($request)){
                 $cuentaContable = "";
-                    $cuentaBanco = "";
+                $cuentaBanco = "";
 
-                    if($tipoLiquidacion == "ingresos"){
-                        $cuentaContable = $request["cuenta_bancaria"];
-                    }else{
-                        $cuentaBanco = $request["cuenta_bancaria"];
-                    }
+                if($tipoLiquidacion == "ingresos"){
+                    $cuentaContable = $request["cuenta_bancaria"];
+                }else{
+                    $cuentaBanco = $request["cuenta_bancaria"];
+                }
 
-                $cuenta = HelperVarios::getCuentaBanco("",$cuentaContable,$cuentaBanco);
+                if($request["medio_pago"] == 2){
+                    $cuenta = HelperVarios::getMedioPago($cuentaContable,$cuentaBanco);
+                }else{
+                    $cuenta = HelperVarios::getCuentaBanco("",$cuentaContable,$cuentaBanco);
+                }
+
                 $request['banco'] = $cuenta;
 
                 $data['titulo_pagina'] = $tipoLiquidacion == "ingresos" ? "COMPROBANTE INGRESOS INTERNOS" : "COMPROBANTE DE TRANSFERENCIA";
@@ -664,7 +669,12 @@ class Recaudos extends Controllers{
                 $cuentaBanco = $request["cuenta_bancaria"];
             }
 
-            $cuenta = HelperVarios::getCuentaBanco("",$cuentaContable,$cuentaBanco);
+            if($request["medio_pago"] == 2){
+                $cuenta = HelperVarios::getMedioPago($cuentaContable,$cuentaBanco);
+            }else{
+                $cuenta = HelperVarios::getCuentaBanco("",$cuentaContable,$cuentaBanco);
+            }
+
             $request['banco'] = $cuenta;
 
             $obj = [

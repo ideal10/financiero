@@ -122,7 +122,7 @@ class RecaudosModel extends Mysql {
                 $intConsecutivo,
                 $strFecha,
                 $arrFecha[0],
-                $arrBanco["tercero"],
+                isset($arrBanco["tercero"]) ? $arrBanco["tercero"] : $arrBanco["cuenta_banco"],
                 $arrBanco["cuenta_banco"],
                 $liquidacion["concepto"],
                 $liquidacion["tercero"],
