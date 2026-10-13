@@ -1,8 +1,20 @@
 RewriteEngine On
 
+# Apache+mod_php strips the Authorization header from $_SERVER by default;
+# the AMS bridge's inbound bearer-token check (ams_require_inbound_token())
+# needs it. Belt-and-suspenders with the REDIRECT_HTTP_AUTHORIZATION/
+# getallheaders() fallback in ams/Helpers.php.
+CGIPassAuth On
+
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME}.php -f
 RewriteRule ^([^/]+)$ $1.php [NC,L]
+
+# AMS calls the bridge surface extensionless (/api/<name>); serve it from
+# api/<name>.php. Single segment only, and only when that .php file exists.
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME}.php -f
+RewriteRule ^(api/[^/]+)$ $1.php [NC,L]
 
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d

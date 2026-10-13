@@ -1,0 +1,66 @@
+#!/usr/bin/env php
+<?php
+
+/**
+ * Writes .env (the AMS bridge config ams/Helpers.php loads via phpdotenv)
+ * from the values printed by AMS's companion command:
+ *
+ *   php artisan financiero:ensure-service-token {tenant}
+ *
+ * Also provisions AMS_INBOUND_TOKEN, the counterpart credential financiero
+ * expects AMS to present on inbound calls (ams_require_inbound_token()).
+ * Unlike AMS_TOKEN, financiero is the *receiving* side of this credential,
+ * so it mints its own value here instead of requiring one as input — copy
+ * the printed value into however AMS's side of the pair is configured.
+ *
+ * Usage:
+ *   php ams-configure --scheme=http --host=localhost --port=80 \
+ *       --token=1|abc... [--inbound-token=<value>]
+ */
+
+$options = getopt('', ['scheme:', 'host:', 'port:', 'token:', 'inbound-token:']);
+
+$required = ['scheme', 'host', 'port', 'token'];
+$missing = array_filter($required, fn ($key) => empty($options[$key]));
+
+if ($missing) {
+    fwrite(STDERR, "Usage: php ams-configure --scheme=<scheme> --host=<host> --port=<port> --token=<token> [--inbound-token=<value>]\n");
+    fwrite(STDERR, "Missing: --" . implode(', --', $missing) . "\n");
+    fwrite(STDERR, "Get these values by running `php artisan financiero:ensure-service-token <tenant>` in AMS.\n");
+    exit(1);
+}
+
+$path = __DIR__ . '/.env';
+
+// Reuse an existing AMS_INBOUND_TOKEN across re-runs (this script otherwise
+// fully overwrites .env every time) so re-running to update scheme/host/
+// port/token doesn't silently rotate the inbound credential out from under
+// whatever's already configured on the AMS side.
+$existingInboundToken = null;
+if (is_file($path)) {
+    $existing = file_get_contents($path);
+    if ($existing !== false && preg_match('/^AMS_INBOUND_TOKEN=(.+)$/m', $existing, $matches)) {
+        $existingInboundToken = trim($matches[1]);
+    }
+}
+
+$inboundToken = $options['inbound-token']
+    ?? ($existingInboundToken !== '' ? $existingInboundToken : null)
+    ?? bin2hex(random_bytes(32));
+
+$lines = [
+    "AMS_SCHEME={$options['scheme']}",
+    "AMS_HOST={$options['host']}",
+    "AMS_PORT={$options['port']}",
+    "AMS_TOKEN={$options['token']}",
+    "AMS_INBOUND_TOKEN={$inboundToken}",
+];
+
+file_put_contents($path, implode("\n", $lines) . "\n");
+// Keeps the file host-editable when this runs as root (e.g. `docker exec`
+// against a `php:apache` container, which defaults to root) writing onto a
+// bind-mounted checkout owned by the host user.
+chmod($path, 0666);
+
+echo "Wrote {$path}\n";
+echo "AMS_INBOUND_TOKEN={$inboundToken} (configure this as the tenant's financiero_api_token in AMS)\n";

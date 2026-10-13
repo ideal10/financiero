@@ -6,8 +6,7 @@
     require_once '../../../Librerias/vendor/autoload.php';
     require '../../../vendor/autoload.php';
 
-    use Laravel\Route;
-    use Laravel\DB;
+    use AMS\PropertyTax;
 
     /*ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
@@ -121,112 +120,75 @@
         }
         public function selectData(){
             $arrPredios = array();
-            $arrPrediosCompDet = array();
 
-            //Traigo información de predios
-            /* $sql="SELECT p.codigo_catastro,
-            i.direccion,
-            pro.documento,
-            pro.nombre_propietario,
-            a.valor_avaluo,
-            a.tasa_por_mil
-            FROM predios as p
-            INNER JOIN predio_avaluos a
-            ON a.predio_id = p.id
-            INNER JOIN predio_informacions i
-            ON i.predio_id = p.id
-            INNER JOIN predio_propietarios pro
-            ON p.id = pro.predio_id
-            WHERE YEAR(p.created_at) = '$this->strVigencia' AND YEAR(a.vigencia) = '$this->strVigencia'
-            AND YEAR(p.created_at) ='$this->strVigencia' AND p.main_propietario = pro.orden
-            AND i.direccion !=''
-            GROUP BY p.codigo_catastro ORDER BY  p.id";
+            try {
+                $envRate = (new PropertyTax())->getEnvironmentalRate((int) $this->strVigencia);
 
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC); */
+                if ($envRate === null) {
+                    return array("predios"=>$arrPredios,"resultados"=>0);
+                }
 
-            $sql = "
-            SELECT DISTINCT
-                p.codigo_catastro,
-                i.direccion,
-                pro.documento,
-                pro.nombre_propietario,
-                a.valor_avaluo,
-                a.tasa_por_mil
-            FROM predios AS p
-            INNER JOIN predio_avaluos a ON a.predio_id = p.id
-            INNER JOIN predio_informacions i ON i.predio_id = p.id
-            INNER JOIN predio_propietarios pro ON p.id = pro.predio_id
-            WHERE YEAR(a.vigencia) = ?
-            AND p.main_propietario = pro.orden
-            AND i.direccion != ''
-            ORDER BY p.id
-            ";
-
-            $tenant_db = DB::connectWithDomain(Route::currentDomain());
-
-            $stmt = $tenant_db->prepare($sql);
-
-            // Crear los rangos de fecha para la vigencia
-
-            $stmt->bind_param('s', $this->strVigencia);
-            $stmt->execute();
-            $result = $stmt->get_result();
-            $request = $result->fetch_all(MYSQLI_ASSOC);
-
-            $sql = "
-            SELECT ambiental_predial, ambiental_tarifa, ambiental_tasa 
-            FROM estatutos 
-            WHERE vigencia_hasta = ?
-            ";
-
-            $stmt = $tenant_db->prepare($sql);
-            $stmt->bind_param('s', $this->strVigencia);
-            $stmt->execute();
-            $result = $stmt->get_result();
-            $estatuto = $result->fetch_assoc();
-            /* $estatuto = mysqli_query($this->linkbd,$sql)->fetch_assoc(); */
-            
-            $total = count($request);
+                $data = (new PropertyTax())->bulkAssessments((int) $this->strVigencia);
+            } catch (\AMS\ApiException $e) {
+                error_log('AMS request failed in teso-reconocimientoPredial.php::selectData(): ' . $e->getMessage() . ' (status ' . $e->statusCode . ')');
+                return array("predios"=>$arrPredios,"resultados"=>0);
+            }
 
             //Traigo predios registrados en detalle
             $sqlCompDet = "SELECT cedula_catastral FROM comprobante_det
             WHERE vigencia = '$this->strVigencia' AND cedula_catastral != ''";
             $request_comp_det = mysqli_fetch_all(mysqli_query($this->linkbd,$sqlCompDet),MYSQLI_ASSOC);
-            $total_det = count($request_comp_det);
+            $arrPrediosCompDet = array_values(array_unique(array_column($request_comp_det,'cedula_catastral')));
 
-            for ($i=0; $i < $total_det ; $i++) {
-                $arrPrediosCompDet[$i] = $request_comp_det[$i]['cedula_catastral'];
-            }
-            $arrPrediosCompDet =  array_values(array_unique($arrPrediosCompDet));
-            if($total > 0){
-                for ($i=0; $i < $total; $i++) {
-                    //Agrego en arrPredios si el predio no se encuentra registrado
-                    if(!in_array($request[$i]['codigo_catastro'],$arrPrediosCompDet)){
-                        $avaluo = $request[$i]['valor_avaluo'];
-                        $tasa = abs($request[$i]['tasa_por_mil']);
-                        $predial = ($avaluo *$tasa)/1000;
-                        $ambiental = 0;
-                        $tasa_ambiental = $estatuto['ambiental_tasa'];
-                        if($estatuto['ambiental_predial']){
-                            $ambiental = ceil($predial *($tasa_ambiental/100));
-                        }else{
-                            $ambiental = ceil(($avaluo*$tasa_ambiental)/1000);
-                        }
+            foreach ($data as $value) {
+                $record = $value['latest_record'] ?? [];
+                $owner = $value['latest_main_owner'] ?? [];
+                $assessment = $value['assessments'][0] ?? [];
 
-                        $tipoPredio = substr($request[$i]['codigo_catastro'],0,2) == "00" ? 21 : 20;
+                $codigoCatastro = $value['cadastral_code'];
+                $direccion = $record['address'] ?? '';
 
-                        $request[$i]['formato_avaluo'] = number_format($avaluo,0,",",".");
-                        $request[$i]['formato_predial'] = number_format($predial,0,",",".");
-                        $request[$i]['formato_ambiental'] = number_format($ambiental,0,",",".");
-                        $request[$i]['predial'] = $predial;
-                        $request[$i]['ambiental'] = $ambiental;
-                        $request[$i]['concepto_predio'] = $tipoPredio;
-                        $request[$i]['concepto_ambiental'] = 33;
-                        $request[$i]['tasa'] = $tasa;
-                        array_push($arrPredios,$request[$i]);
-                    }
+                if ($direccion === '' || in_array($codigoCatastro, $arrPrediosCompDet)) {
+                    continue;
                 }
+
+                $avaluo = $assessment['total_value'] ?? 0;
+                $tasa = abs($record['rate_per_mille'] ?? 0);
+                $predial = ($avaluo * $tasa) / 1000;
+
+                if (isset($envRate['rate'], $envRate['basis'], $envRate['divisor']) && $envRate['divisor'] != 0) {
+                    $tasaAmbiental = $envRate['rate'];
+                    if ($envRate['basis'] === 'property_charge') {
+                        $ambiental = ceil($predial * ($tasaAmbiental / $envRate['divisor']));
+                    } else {
+                        $ambiental = ceil(($avaluo * $tasaAmbiental) / $envRate['divisor']);
+                    }
+                } else {
+                    $ambiental = 0;
+                }
+
+                $tipoPredio = substr($codigoCatastro,0,2) == "00" ? 21 : 20;
+
+                $fila = [
+                    'codigo_catastro' => $codigoCatastro,
+                    'direccion' => $direccion,
+                    'documento' => $owner['identification_number'] ?? null,
+                    'nombre_propietario' => $owner['name'] ?? null,
+                    'valor_avaluo' => $avaluo,
+                    'tasa_por_mil' => $tasa,
+                    'formato_avaluo' => number_format($avaluo,0,",","."),
+                    'formato_predial' => number_format($predial,0,",","."),
+                    'formato_ambiental' => number_format($ambiental,0,",","."),
+                    'predial' => $predial,
+                    'ambiental' => $ambiental,
+                    'concepto_predio' => $tipoPredio,
+                    'concepto_ambiental' => 33,
+                    'tasa' => $tasa,
+                ];
+
+                array_push($arrPredios,$fila);
             }
+
             return array("predios"=>$arrPredios,"resultados"=>count($arrPredios));
         }
         public function selectConsecutivoComp(){

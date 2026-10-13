@@ -76,7 +76,6 @@
             $totalRows = 0;
 
             $search = "%$search%";
-            //$tenant_db = \Laravel\DB::connectWithDomain(\Laravel\Route::currentDomain());
 
             $sql = "SELECT p.id,p.codigo_catastro,
             tp.documento,tp.nombrepropietario,tp.direccion

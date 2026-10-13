@@ -2,6 +2,8 @@
 
 require __DIR__ . '/vendor/autoload.php';
 
+use AMS\PropertyTax;
+
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
@@ -179,16 +181,16 @@ date_default_timezone_set("America/Bogota");
 		<div class="subpantallac5" style="height:68.5%; width:99.6%; overflow-x:hidden;" id="divdet">
 			<?php
 			if ($_POST['oculto'] == 2) {
-				$sqlr = "UPDATE tesoliquidapredial SET estado='N' WHERE idpredial=$_POST[var1]";
-				mysqli_query($linkbd, $sqlr);
-				$sqlr = "UPDATE tesoliquidapredial_det SET estado='N' WHERE idpredial=$_POST[var1]";
-				mysqli_query($linkbd, $sqlr);
+				try {
+					(new PropertyTax())->softDeleteInvoice((int) $_POST['var1']);
 
-				$tenant_db = \Laravel\DB::connectWithDomain(\Laravel\Route::currentDomain());
-
-				$stmt = $tenant_db->prepare("UPDATE factura_predials SET deleted_at = NOW() WHERE id = ?");
-				$stmt->bind_param("i", $_POST['var1']);
-				$stmt->execute();
+					$sqlr = "UPDATE tesoliquidapredial SET estado='N' WHERE idpredial=$_POST[var1]";
+					mysqli_query($linkbd, $sqlr);
+					$sqlr = "UPDATE tesoliquidapredial_det SET estado='N' WHERE idpredial=$_POST[var1]";
+					mysqli_query($linkbd, $sqlr);
+				} catch (\AMS\ApiException $e) {
+					echo "<script>alert('No se pudo eliminar la factura en AMS, intente de nuevo.');</script>";
+				}
 			}
 			$crit1 = "";
 			$crit2 = "";

@@ -2,6 +2,8 @@
 
 require __DIR__ . '/vendor/autoload.php';
 
+use AMS\PropertyTax;
+
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 
@@ -751,6 +753,13 @@ date_default_timezone_set("America/Bogota");
 								$numerorecaudos = $r[0];
 							}
 							if ($numerorecaudos == 0) {
+								try {
+									(new PropertyTax())->recordPaymentReceipt($_POST['totalc'], (int) $_POST['idrecaudo']);
+								} catch (\AMS\ApiException $e) {
+									echo "<script>despliegamodalm('visible','2','No se pudo registrar el recibo de pago en AMS, intente de nuevo.');</script>";
+									die();
+								}
+
 								if (@$_POST['modorec'] == 'caja') {
 									$cuentacb = $_POST['cuentacaja'];
 									$cajas = $_POST['cuentacaja'];
@@ -770,10 +779,10 @@ date_default_timezone_set("America/Bogota");
 								$sqlr = "insert into tesoreciboscaja (id_comp,fecha,vigencia,id_recaudo,recaudado,cuentacaja,cuentabanco, valor,estado,tipo,descripcion,usuario) values('0','$fechaf','$vigusu', '" . $_POST['idrecaudo'] . "','" . $_POST['modorec'] . "','$cajas','$cbancos', '" . $_POST['totalc'] . "','S','" . $_POST['tiporec'] . "','" . $_POST['concepto'] . "','$user')";
 								if (!mysqli_query($linkbd, $sqlr)) {
 									$e = mysqli_error($linkbd);
-									echo "<script>despliegamodalm('visible','2','No se pudo ejecutar la peticion: $e');</script>";
-								} else {
-									$concecc = mysqli_insert_id($linkbd);
+									echo "<script>despliegamodalm('visible','2','El pago SI quedó registrado en AMS, pero no se pudo guardar el recibo de caja local: $e. Reporte este error para reconciliar manualmente.');</script>";
+									die();
 								}
+								$concecc = mysqli_insert_id($linkbd);
 								//************ insercion de cabecera recaudos ************
 								echo "<input type='hidden' name='concec' value='$concecc'>";
 								//marca;
@@ -789,36 +798,10 @@ date_default_timezone_set("America/Bogota");
 								$sqlr = "Select * from tesoliquidapredial_det where idpredial=" . $_POST['idrecaudo'];
 								$resq = mysqli_query($linkbd, $sqlr);
 
-								$tenant_db = \Laravel\DB::connectWithDomain(\Laravel\Route::currentDomain());
-
-								$stmt = $tenant_db->prepare('SELECT `id` FROM `predios` WHERE `codigo_catastro` = ? LIMIT 1');
-								$stmt->bind_param('s', $_POST['codcatastral']);
-								if (! $stmt->execute()) {
-									echo ($tenant_db->error);
-								}
-								$result = $stmt->get_result();
-								$predio_id = $result->fetch_array(MYSQLI_NUM)[0];
-
-								$stmt = $tenant_db->prepare('UPDATE `factura_predials` SET `data` = (SELECT JSON_REPLACE(data, \'$.factura_pagada\', true) FROM `factura_predials` WHERE `id` = ? LIMIT 1) WHERE `id` = ?');
-								$stmt->bind_param('ii', $_POST['idrecaudo'], $_POST['idrecaudo']);
-								if (! $stmt->execute()) {
-									echo ($tenant_db->error);
-								}
-
 								while ($rq = mysqli_fetch_row($resq)) {
 									$sqlr2 = "update tesoprediosavaluos set pago='S' where codigocatastral=(select codigocatastral from tesoliquidapredial WHERE idpredial=" . $_POST['idrecaudo'] . ") AND vigencia=$rq[1]";
 									mysqli_query($linkbd, $sqlr2);
-
-									if ($predio_id != null) {
-										$stmt = $tenant_db->prepare('UPDATE `predio_avaluos` SET `pagado` = 1 WHERE `predio_id` = ? AND `vigencia` = ?');
-										$stmt->bind_param('ii', $predio_id, $rq[1]);
-										if (! $stmt->execute()) {
-											echo ($tenant_db->error);
-										}
-									}
 								}
-
-								$tenant_db->close();
 
 								echo "
 									<script>

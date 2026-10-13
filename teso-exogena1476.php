@@ -5,8 +5,7 @@ header("Content-Type: text/html;charset=utf8");
 require_once './Librerias/vendor/autoload.php';
 require './vendor/autoload.php';
 
-use Laravel\Route;
-use Laravel\DB;
+use AMS\PropertyTax;
 
 require "comun.inc";
 require "funciones.inc";
@@ -120,45 +119,25 @@ date_default_timezone_set("America/Bogota");
 				<div class="subpantallap" style="height:65%; width:99.7%;">
 					<?php
 					if ($_POST['oculto']) {
-						//$sqlr="SELECT TB1.documento,TB1.direccion,TB2.avaluo,TB1.tipopredio,TB1.estratos,TB1.cedulacatastral FROM tesopredios TB1, tesoprediosavaluos TB2 WHERE TB1.cedulacatastral=TB2.codigocatastral AND TB2.vigencia='$_POST[vigencias]' AND TB1.vigencia = TB2.vigencia ";
-
-						$sql = "
-                        SELECT
-                            pro.documento,
-                            i.direccion,
-                            a.valor_avaluo,
-                            i.predio_tipo_id,
-                            i.predio_estrato_id,
-                            p.codigo_catastro,
-                            a.tasa_por_mil,
-                            p.total,
-                            i.matricula_inmobiliaria,
-                            cde.codigo AS destino_economico
-                        FROM predios AS p
-                        INNER JOIN predio_avaluos a ON a.predio_id = p.id
-                        INNER JOIN predio_informacions i ON i.predio_id = p.id
-                        INNER JOIN predio_propietarios pro ON p.id = pro.predio_id
-                        INNER JOIN codigo_destino_economicos cde ON cde.id = i.codigo_destino_economico_id
-                        WHERE YEAR(a.vigencia) = ?
-                        AND pro.created_at LIKE ?
-                        AND i.direccion != ''
-                        GROUP BY p.codigo_catastro,pro.documento
-                        ORDER BY p.id
-                        ";
-
-						$tenant_db = DB::connectWithDomain(Route::currentDomain());
-
-						$stmt = $tenant_db->prepare($sql);
-
-						// Crear los rangos de fecha para la vigencia
-
-						$vigencia = $_POST['vigencias'];
-                        $likeDate = '%' . $_POST['vigencias'] . '%';
-
-                        $stmt->bind_param('ss', $vigencia, $likeDate);
-						$stmt->execute();
-						$result = $stmt->get_result();
-						$request = $result->fetch_all(MYSQLI_ASSOC);
+						try {
+							$report = (new PropertyTax())->generateExogenaReport((int) $_POST['vigencias']);
+						} catch (\AMS\ApiException $e) {
+							error_log('AMS generateExogenaReport failed in teso-exogena1476.php: ' . $e->getMessage() . ' (status ' . $e->statusCode . ')');
+							echo '<div class="ams-embed-error">No se pudo generar el reporte. Por favor intenta nuevamente en unos minutos.</div>';
+							$report = [];
+						}
+						$request = array_map(fn($r) => [
+							'documento' => $r['owner_identification_number'],
+							'direccion' => $r['address'],
+							'valor_avaluo' => $r['appraisal_value'],
+							'predio_tipo_id' => $r['property_type_id'],
+							'predio_estrato_id' => $r['stratum'],
+							'codigo_catastro' => $r['cadastral_code'],
+							'tasa_por_mil' => $r['rate_per_mille'],
+							'total' => $r['owner_count'],
+							'matricula_inmobiliaria' => $r['registration_number'],
+							'destino_economico' => $r['economic_destination_code'],
+						], $report);
 
 						$total = count($request);
 
@@ -256,7 +235,7 @@ date_default_timezone_set("America/Bogota");
 								<td>$valimp</td>
 								<td>$npm</td>
 								<td>" . $request[$i]['codigo_catastro'] . "</td>
-								<td>" . $request[$i]['matriculo_inmobiliaria'] . "</td>
+								<td>" . $request[$i]['matricula_inmobiliaria'] . "</td>
 								<td>0</td>
 								<td>$tipre</td>
 								<td>" . $destino . "</td>

@@ -60,11 +60,20 @@
                             $arrResponse = array("status"=>false,"msg"=>"Los datos están vacíos");
                         }else{
                             $strEstado = "S";
-                            $request = $this->insertAbono($strUsuario,$arrData,$strMovimiento,$strEstado,$strFecha);
+                            $strMensajeError = null;
+                            try {
+                                $request = $this->insertAbono($strUsuario,$arrData,$strMovimiento,$strEstado,$strFecha);
+                            } catch (\AMS\ApiException $e) {
+                                $request = false;
+                                $strMensajeError = "Error de AMS: " . $e->getMessage();
+                            } catch (\Exception $e) {
+                                $request = false;
+                                $strMensajeError = $e->getMessage();
+                            }
                             if(is_numeric($request) && $request > 0){
                                 $arrResponse = array("status"=>true,"msg"=>"Datos guardados","consecutivo"=>$this->selectConsecutivo());
                             }else{
-                                $arrResponse = array("status"=>false,"msg"=>"Ha ocurrido un error, inténtelo de nuevo.");
+                                $arrResponse = array("status"=>false,"msg"=>$strMensajeError ?? "Ha ocurrido un error, inténtelo de nuevo.");
                             }
                         }
                     }else if($strMovimiento == "401"){
@@ -74,11 +83,20 @@
                             $strEstado = "N";
                             $intIdAbono = intval($arrData['id']);
                             $strDescripcion = ucfirst(replaceChar(strClean($arrData['descripcion'])));
-                            $request = $this->revertAbono($intIdAbono,$strUsuario,$strMovimiento,$strEstado,$strDescripcion,$strFechaRev);
+                            $strMensajeError = null;
+                            try {
+                                $request = $this->revertAbono($intIdAbono,$strUsuario,$strMovimiento,$strEstado,$strDescripcion,$strFechaRev);
+                            } catch (\AMS\ApiException $e) {
+                                $request = false;
+                                $strMensajeError = "Error de AMS: " . $e->getMessage();
+                            } catch (\Exception $e) {
+                                $request = false;
+                                $strMensajeError = $e->getMessage();
+                            }
                             if(is_numeric($request) && $request > 0){
                                 $arrResponse = array("status"=>true,"msg"=>"Documento reversado correctamente.","consecutivo"=>$this->selectConsecutivo());
                             }else{
-                                $arrResponse = array("status"=>false,"msg"=>"Ha ocurrido un error, inténtelo de nuevo.");
+                                $arrResponse = array("status"=>false,"msg"=>$strMensajeError ?? "Ha ocurrido un error, inténtelo de nuevo.");
                             }
                         }
                     }else{

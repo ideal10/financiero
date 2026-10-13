@@ -21,6 +21,10 @@
     $router->setRoute("administracion/sistema/opcion/crear/","Administracion/Sistema/Opcion/crear");
     $router->setRoute("administracion/sistema/opcion/ver/","Administracion/Sistema/Opcion/ver");
 
+    //Puente AMS (sin entrada de menú: solo por URL directa)
+    $router->setRoute("administracion/sistema/ams-bridge/estado/","Administracion/Sistema/AmsBridge/estado");
+    $router->setRoute("administracion/sistema/ams-bridge/comprobar/","Administracion/Sistema/AmsBridge/comprobar");
+    $router->setRoute("administracion/sistema/ams-bridge/guardar/","Administracion/Sistema/AmsBridge/guardar");
 
     //Perfiles
     $router->setRoute("administracion/sistema/perfiles/buscar/","Administracion/Sistema/Perfiles/buscar");

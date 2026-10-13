@@ -2,8 +2,7 @@
 
 require __DIR__ . '/../../../vendor/autoload.php';
 
-use Laravel\Route;
-use Laravel\DB;
+use AMS\Payroll;
 
 	require_once '../../../comun.inc';
 	require '../../../funciones.inc';
@@ -186,42 +185,11 @@ use Laravel\DB;
                 return;
             }
 
-            $central = DB::connectCentral();
-            $domain = Route::currentDomain();
-
-            $stmt = $central->prepare('SELECT `tenant_id` FROM `domains` WHERE `domain` = ? LIMIT 1');
-            $stmt->bind_param('s', $domain);
-            $stmt->execute();
-            $result = $stmt->get_result();
-
-            if ((! $result instanceof mysqli_result) || $result->num_rows == 0) {
+            try {
+                (new Payroll())->updatePayrollOperatorSetting($operadorPlanilla);
+            } catch (\AMS\ApiException $e) {
                 echo json_encode(['status' => 'error', 'message' => 'Error al actualizar el operador de planillas']);
                 die;
             }
-
-            $tenant_id = $result->fetch_array(MYSQLI_NUM)[0];
-
-            $stmt = $central->prepare('SELECT JSON_SET(`data`, \'$.operador_planilla\', ?) FROM `tenants` WHERE `id` = ?');
-            $stmt->bind_param('ss', $operadorPlanilla, $tenant_id);
-            $stmt->execute();
-            $result = $stmt->get_result();
-
-            if ((! $result instanceof mysqli_result) || $result->num_rows == 0) {
-                echo json_encode(['status' => 'error', 'message' => 'Error al actualizar el operador de planillas']);
-                die;
-            }
-
-            $data = $result->fetch_array(MYSQLI_NUM)[0];
-
-            if (empty($data)) {
-                echo json_encode(['status' => 'error', 'message' => 'Error al actualizar el operador de planillas']);
-                die;
-            }
-
-            $stmt = $central->prepare('UPDATE `tenants` SET `data` = ? WHERE `id` = ?');
-            $stmt->bind_param('ss', $data, $tenant_id);
-            $stmt->execute();
-
-            $central->close();
         }
 	}

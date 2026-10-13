@@ -18,6 +18,4 @@
     require_once "./Librerias/core/Autoload.php";
     require_once "./Librerias/core/Helpers.php";
     require_once "./Librerias/core/Router.php";
-
-    
 ?>

@@ -2,6 +2,8 @@
 
 require __DIR__ . '/vendor/autoload.php';
 
+use AMS\PropertyTax;
+
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
@@ -314,6 +316,7 @@ date_default_timezone_set("America/Bogota");
 					mysqli_query($linkbd, $sqlr);
 
 					//********PREDIAL O RECAUDO SE ACTIVA COLOCAR 'S'
+					$reversalFailed = false;
 					if ($row[10] == '1') {
 						$sql = "SELECT FIND_IN_SET($_POST[var1],recibo),idacuerdo FROM tesoacuerdopredial ";
 						$result = mysqli_query($linkbd, $sql);
@@ -343,58 +346,37 @@ date_default_timezone_set("America/Bogota");
 							$sqlr = "select * from tesoliquidapredial_det  where idpredial=$row[4]";
 							$res = mysqli_query($linkbd, $sqlr);
 
-							$tenant_db = \Laravel\DB::connectWithDomain(\Laravel\Route::currentDomain());
-
-							$stmt = $tenant_db->prepare('SELECT `id` FROM `predios` WHERE `codigo_catastro` = ? LIMIT 1');
-							$stmt->bind_param('s', $codcat);
-							if (! $stmt->execute()) {
-								echo ($tenant_db->error);
+							try {
+								(new PropertyTax())->reverseInvoicePayment((int) $row[4]);
+							} catch (\AMS\ApiException $e) {
+								$reversalFailed = true;
+								echo "<script>despliegamodalm('visible','2','No se pudo reversar el pago en AMS, intente de nuevo.');</script>";
 							}
-							$result = $stmt->get_result();
-							$predio_id = $result->fetch_array(MYSQLI_NUM)[0];
 
-							//$predio_id = mysqli_fetch_row(mysqli_query($linkbd, "SELECT id FROM predios WHERE codigo_catastro = " . $codcat))[0];
-
-							while ($rf = mysqli_fetch_row($res)) {
-								$sqlr = "update tesoprediosavaluos set pago='S' where codigocatastral='$codcat' and vigencia='$rf[1]'";
-								mysqli_query($linkbd, $sqlr);
-
-								// Anular Pago Financiero AMS
-								if ($predio_id != null) {
-
-
-									$stmt = $tenant_db->prepare('UPDATE `predio_avaluos` SET `pagado` = 0 WHERE `predio_id` = ? AND `vigencia` = ?');
-									$stmt->bind_param('ii', $predio_id, $rf[1]);
-									if (! $stmt->execute()) {
-										echo ($tenant_db->error);
-									}
-
-									/* mysqli_query($linkbd, "UPDATE predio_avaluos SET pagado = 0 WHERE predio_id = " . $predio_id . " AND vigencia = '" . $rf[1] ."'"); */
-									$stmt = $tenant_db->prepare('UPDATE `factura_predials` SET `data` = (SELECT JSON_REPLACE(data, \'$.factura_pagada\', false) FROM `factura_predials` WHERE `id` = ? LIMIT 1) WHERE `id` = ?');
-									$stmt->bind_param('ii', $row[4], $row[4]);
-									if (! $stmt->execute()) {
-										echo ($tenant_db->error);
-									}
-
-									/* mysqli_query($linkbd, "UPDATE factura_predials SET data = (SELECT JSON_REPLACE(data, '$.factura_pagada', false) FROM factura_predials WHERE id = " . $row[4] . ") WHERE id = " . $row[4]); */
+							if (!$reversalFailed) {
+								while ($rf = mysqli_fetch_row($res)) {
+									$sqlr = "update tesoprediosavaluos set pago='S' where codigocatastral='$codcat' and vigencia='$rf[1]'";
+									mysqli_query($linkbd, $sqlr);
 								}
 							}
 						}
 					}
 
-					if ($row[10] == '2') {
-						$sqlr = "update tesoindustria set estado='S' where id_industria=$row[4]";
+					if (!$reversalFailed) {
+						if ($row[10] == '2') {
+							$sqlr = "update tesoindustria set estado='S' where id_industria=$row[4]";
+							mysqli_query($linkbd, $sqlr);
+						}
+
+						if ($row[10] == '3') {
+							$sqlr = "update tesorecaudos set estado='S' where id_recaudo=$row[4]";
+							mysqli_query($linkbd, $sqlr);
+						}
+
+						//******** RECIBO DE CAJA ANULAR 'N'
+						$sqlr = "update tesoreciboscaja set estado='N' where id_recibos=$row[0]";
 						mysqli_query($linkbd, $sqlr);
 					}
-
-					if ($row[10] == '3') {
-						$sqlr = "update tesorecaudos set estado='S' where id_recaudo=$row[4]";
-						mysqli_query($linkbd, $sqlr);
-					}
-
-					//******** RECIBO DE CAJA ANULAR 'N'	 
-					$sqlr = "update tesoreciboscaja set estado='N' where id_recibos=$row[0]";
-					mysqli_query($linkbd, $sqlr);
 					//******** Disminuir En 1 cuota predial
 				} else {
 					echo "<script>despliegamodalm('visible','2','No Tiene los Permisos para Modificar este Documento');</script>";

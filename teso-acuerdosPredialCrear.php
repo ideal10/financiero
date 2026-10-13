@@ -86,7 +86,7 @@ date_default_timezone_set("America/Bogota");
                 <!--TABS-->
                 <div ref="rTabs" class="nav-tabs bg-white p-1">
                     <div class="nav-item active" @click="showTab(1)">Acuerdo predial</div>
-                    <div class="nav-item exclude btn btn-success" @click="isModal=true" v-show="objData.codigo_catastro || objTotales.total_liquidacion > 0">Asignar cuotas</div>
+                    <div class="nav-item exclude btn btn-success" @click="isModal=true" v-show="objData.property?.cadastral_code || objTotales.total_liquidacion > 0">Asignar cuotas</div>
                     <div class="nav-item exclude" @click="isModalCuenta=true">Estados de cuenta</div>
                 </div>
                 <!--CONTENIDO TABS-->
@@ -101,62 +101,50 @@ date_default_timezone_set("America/Bogota");
                                 </div>
                             </div>
                         </div>
-                        <div v-show="objData.codigo_catastro">
+                        <div v-show="objData.property?.cadastral_code">
                             <h2 class="titulos m-0">Información predial</h2>
                             <div class="d-flex">
                                 <div class="form-control d-flex flex-row">
                                     <label class="form-label fw-bold">Código catastral:</label>
-                                    <p class="m-0">{{objData.codigo_catastro ? objData.codigo_catastro : ""}}</p>
+                                    <p class="m-0">{{objData.property?.cadastral_code}}</p>
                                 </div>
                                 <div class="form-control">
                                     <label class="form-label fw-bold">Nro Documento:</label>
-                                    <p class="m-0">{{objData.codigo_catastro ? objData.documento :""}}</p>
+                                    <p class="m-0">{{objData.property?.latest_main_owner?.identification_number}}</p>
                                 </div>
                                 <div class="form-control">
                                     <label class="form-label fw-bold">Nombre propietario:</label>
-                                    <p class="m-0">{{objData.codigo_catastro ? objData.nombre_propietario :""}}</p>
+                                    <p class="m-0">{{objData.property?.latest_main_owner?.name}}</p>
                                 </div>
                                 <div class="form-control">
                                     <label class="form-label fw-bold">Área del terreno:</label>
-                                    <p class="m-0">{{objData.codigo_catastro ? objData.hectareas+" ha "+objData.metros_cuadrados+" m²" : ""}}</p>
+                                    <p class="m-0">{{objData.property?.latest_record?.hectares+" ha "+objData.property?.latest_record?.square_meters+" m²"}}</p>
                                 </div>
                                 <div class="form-control">
                                     <label class="form-label fw-bold">Área construida:</label>
-                                    <p class="m-0">{{objData.codigo_catastro ? objData.area_construida+" m²" : ""}}</p>
+                                    <p class="m-0">{{objData.property?.latest_record?.built_area+" m²"}}</p>
                                 </div>
                                 <div class="form-control">
                                     <label class="form-label fw-bold">Dirección:</label>
-                                    <p class="m-0">{{objData.codigo_catastro ? objData.direccion : ""}}</p>
+                                    <p class="m-0">{{objData.property?.latest_record?.address}}</p>
                                 </div>
                             </div>
                             <div class="d-flex">
                                 <div class="form-control">
-                                    <label class="form-label fw-bold">Total:</label>
-                                    <p class="m-0">{{objData.codigo_catastro ? objData.total :""}}</p>
-                                </div>
-                                <div class="form-control">
-                                    <label class="form-label fw-bold">Orden:</label>
-                                    <p class="m-0">{{objData.codigo_catastro ? objData.orden : ""}}</p>
-                                </div>
-                                <div class="form-control">
                                     <label class="form-label fw-bold">Vigencia:</label>
-                                    <p class="m-0">{{objData.codigo_catastro ? arrVigencias[0].vigencia : ""}}</p>
+                                    <p class="m-0">{{arrVigencias[0]?.fiscal_year}}</p>
                                 </div>
                                 <div class="form-control">
                                     <label class="form-label fw-bold">Avaluo vigente:</label>
-                                    <p class="m-0">{{objData.codigo_catastro ? formatNumero(objData.valor_avaluo) : ""}}</p>
-                                </div>
-                                <div class="form-control">
-                                    <label class="form-label fw-bold">Tipo predio:</label>
-                                    <p class="m-0">{{objData.codigo_catastro ? objData.predio_tipo+" ( Codigo: "+objData.predio_tipo_codigo+")" : ""}}</p>
+                                    <p class="m-0">{{formatNumero(objData.property?.latest_record?.appraisal_value)}}</p>
                                 </div>
                                 <div class="form-control">
                                     <label class="form-label fw-bold">Destino económico:</label>
-                                    <p class="m-0">{{objData.codigo_catastro ? objData.destino_economico+" ( Codigo: "+objData.codigo_destino_economico+")" : ""}}</p>
+                                    <p class="m-0">{{objData.property?.latest_record?.economic_destination_code}}</p>
                                 </div>
                             </div>
                         </div>
-                        <div v-show="objData.codigo_catastro">
+                        <div v-show="objData.property?.cadastral_code">
                             <h2 class="titulos m-0">Periodos a liquidar: </h2>
                             <div class="table-responsive">
                                 <table class="table fw-normal">
@@ -197,21 +185,21 @@ date_default_timezone_set("America/Bogota");
                                                     </label>
                                                 </div>
                                             </td>
-                                            <td>{{data.vigencia}}</td>
-                                            <td>{{formatNumero(data.valor_avaluo)}}</td>
-                                            <td>{{data.tasa_por_mil}}</td>
-                                            <td>{{formatNumero(data.predial+data.predial_descuento)}}</td>
-                                            <td>{{formatNumero(data.predial_descuento)}}</td>
-                                            <td>{{formatNumero(data.predial)}}</td>
-                                            <td>{{formatNumero(data.predial_intereses)}}</td>
-                                            <td>{{formatNumero(data.predial_descuento_intereses)}}</td>
-                                            <td>{{formatNumero(data.bomberil)}}</td>
-                                            <td>{{formatNumero(data.bomberil_intereses)}}</td>
-                                            <td>{{formatNumero(data.ambiental)}}</td>
-                                            <td>{{formatNumero(data.ambiental_intereses)}}</td>
-                                            <td>{{formatNumero(data.alumbrado)}}</td>
-                                            <td>{{formatNumero(data.total_liquidacion)}}</td>
-                                            <td>{{data.dias_mora}}</td>
+                                            <td>{{data.fiscal_year}}</td>
+                                            <td>{{formatNumero(data.record?.appraisal_value)}}</td>
+                                            <td>{{data.record?.rate_per_mille}}</td>
+                                            <td>{{formatNumero(detail(data,'property').value)}}</td>
+                                            <td>{{formatNumero(detail(data,'property').incentive_discount)}}</td>
+                                            <td>{{formatNumero(detail(data,'property').net_value)}}</td>
+                                            <td>{{formatNumero(detail(data,'property').interest)}}</td>
+                                            <td>{{formatNumero(detail(data,'property').interest_discount)}}</td>
+                                            <td>{{formatNumero(detail(data,'fire_department').net_value)}}</td>
+                                            <td>{{formatNumero(detail(data,'fire_department').interest)}}</td>
+                                            <td>{{formatNumero(detail(data,'environmental').net_value)}}</td>
+                                            <td>{{formatNumero(detail(data,'environmental').interest)}}</td>
+                                            <td>{{formatNumero(detail(data,'street_lighting').total)}}</td>
+                                            <td>{{formatNumero(data.total)}}</td>
+                                            <td>{{data.days_of_delay}}</td>
                                         </tr>
                                         <tr class="bg-white fw-bold">
                                             <td colspan="2">Totales</td>
@@ -326,10 +314,10 @@ date_default_timezone_set("America/Bogota");
                                         </thead>
                                         <tbody>
                                             <tr v-for="(data,index) in arrDataCopy" :key="index" @dblclick="selectItem(data)">
-                                                <td>{{ data.codigo_catastro}}</td>
-                                                <td>{{ data.nombre_propietario}}</td>
-                                                <td>{{ data.documento}}</td>
-                                                <td>{{ data.direccion}}</td>
+                                                <td>{{ data.property?.cadastral_code}}</td>
+                                                <td>{{ data.property?.latest_main_owner?.name}}</td>
+                                                <td>{{ data.property?.latest_main_owner?.identification_number}}</td>
+                                                <td>{{ data.property?.latest_record?.address}}</td>
                                             </tr>
                                         </tbody>
                                     </table>
