@@ -72,8 +72,8 @@ if (!checkPermisoLegacy("r", "inve-menu-registro-no-contable.php")) {
                 <h2 class="titulos m-0">Menú de registro no contable</h2>
                 <div class="overflow-auto" style="height:70vh">
                     <ol class="list-group w-50 bg">
-                        <li onclick="window.location.href='inve-entrada-registro-no-contable-buscar'">Entrada</li>
-                        <li onclick="window.location.href='inve-salida-registro-no-contable-buscar'">Salida</li>
+                        <li onclick="window.location.href='almacen/movimientos/entrada-no-contable/buscar'">Entrada</li>
+                        <li onclick="window.location.href='almacen/movimientos/salida-no-contable/buscar'">Salida</li>
                     </ol>
                 </div>
             </div>

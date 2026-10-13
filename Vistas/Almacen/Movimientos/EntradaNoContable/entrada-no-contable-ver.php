@@ -42,7 +42,7 @@
 <div class="d-flex">
     <div class="form-control w-25">
         <label class="form-label m-0" for="">Registro presupuestal<span class="text-danger fw-bolder">*</span></label>
-        <input type="text" class="colordobleclik text-center" v-model="intRp" @dblclick="modalRps=true;" readonly>
+        <input type="text" class="text-center" v-model="intRp" readonly>
     </div>
 
     <div class="form-control">
