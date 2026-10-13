@@ -10,13 +10,11 @@
             2=>["adicion"=>"plan_adiciones","reduccion"=>"plan_reducciones","traslado"=>"plan_traslados"],
         ];
 
-        private $rubro;
         private $flagMeta;
 
         function __construct(){
             parent::__construct();
             $this->flagMeta = configBasica()["meta"];
-            $this->rubro = new Rubros(["estado_rubro"=>true]);
         }
 
         public function insertDatos($data){
@@ -254,8 +252,6 @@
                 $detalle = $con->select_all($sql);
 
                 foreach ($detalle as $cta) {
-                    $arrRubro = $this->rubro->getRubro($cta);
-                    dep($arrRubro);exit;
                     if($cta['tipo'] == "R" || $cta['tipo']=="C" || $cta['tipo']=="G"){
                         if($cta['bpim'] != ""){
                             $rubro = HelperPaginacion::rubrosPlaneacion(1,1,"","","","",[
@@ -283,6 +279,11 @@
                                     "con"=>$con
                                 ])['data'][0];
                             }
+    
+                            $rubro['subprograma'] = HelperPresupuesto::getSubprograma(substr($cta['indicador'],0,4))['partes'];
+                            $rubro['indicador_codigo'] = $cta['indicador'];
+                            $rubro['indicador'] = HelperPresupuesto::getIndicador($cta['indicador'])['partes'];
+                            $parametrosRubro = HelperPresupuesto::getParametroRubro('inversion');
                         }else{
                             $rubro = HelperPaginacion::rubrosGastos(1,1,"",[
                                 "cuenta"=>$cta['cuenta'],
@@ -292,14 +293,16 @@
                                 "vigencia_gasto"=>$cta['codigo_vigencia'],
                                 "con"=>$con
                             ])['data'][0];
+
+                            $parametrosRubro = HelperPresupuesto::getParametroRubro('funcionamiento');
                         }
 
                         
-                        $rubro['cuenta'] = $arrRubro['partes']["cuenta"];
+                        $rubro['cuenta'] = $rubro['codigo'];
                         $rubro['bpim'] = $cta['bpim'];
-                        $rubro['rubro'] = $arrRubro["codigo"];
-                        $rubro['indicador'] = $arrRubro['partes']["indicador"];
-                        $rubro['nombre_rubro'] = $arrRubro["nombre"];
+                        $rubro['rubro'] = HelperPresupuesto::getRubro($parametrosRubro,$rubro);
+                        $rubro['indicador'] = $rubro['indicador_codigo'];
+                        $rubro['nombre_rubro'] = HelperPresupuesto::getNombreRubro($rubro,$con);
                         $codigoRubro = $rubro['rubro'];
                         $nombreRubro = $rubro['nombre_rubro'];
                     }else{
