@@ -26,6 +26,10 @@ const app = ({
                     }
                 }
             },
+            arrIndicadores:{
+                totalAcciones:0,
+                moduloActivo:null
+            },
 
            
 
@@ -89,16 +93,14 @@ const app = ({
             }
             
             this.getBotones();
+            this.getIndicadores();
         },
 
          
         async getModulos(){
-            
-
             const response = await fetch(base_url+"/Administracion/Reportes/Auditoria/getModulos");
             const objData = await response.json();
 
-            
 
             if(objData.status){
                 this.arrModulos = objData.data; 
@@ -109,8 +111,6 @@ const app = ({
 
         },
 
-
-        
         async getAcciones(){
             
             const response = await fetch(base_url+"/Administracion/Reportes/Auditoria/getAcciones");
@@ -122,7 +122,6 @@ const app = ({
             }else{
                 console.log(objData.msg);
             }
-
 
         },
 
@@ -157,7 +156,7 @@ const app = ({
             document.body.appendChild(form);
             form.submit();
             document.body.removeChild(form);
-        },
+        },      
         
         exportPdf:function(){
             let urlExport =base_url+"/administracion/reportes/auditoria-pdf";
@@ -176,6 +175,44 @@ const app = ({
             document.body.appendChild(form);
             form.submit();
             document.body.removeChild(form);
+        },
+
+        showTab:function(tab){
+            let tabs = this.$refs.tabla.children;
+            let tabsContent = this.$refs.rTabsContent.children;
+            for (let i = 0; i < tabs.length; i++) {
+                tabs[i].classList.remove("active");
+                tabsContent[i].classList.remove("active")
+            }
+            tabs[tab-1].classList.add("active");
+            tabsContent[tab-1].classList.add("active")
+        },
+
+        formatonumero: function(valor){
+         return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);
+        },
+
+        async getIndicadores(){
+
+            const formData = new FormData();
+            formData.append("fecha_inicial",this.strFechaInicial);
+            formData.append("fecha_final",this.strFechaFinal);
+            formData.append("modulo", this.modulo);
+            formData.append("accion", this.accion);
+            formData.append("usuario",this.usuario);
+            
+
+            this.isLoading = true;
+            const response = await fetch(base_url+"/Administracion/Reportes/Auditoria/getIndicadores",{method:"POST",body:formData});
+            const objData = await response.json();
+            this.isLoading = false;
+
+        
+            if(objData.status){
+                this.arrIndicadores = objData.data.data; 
+            }else{
+                console.log(objData.data.msg);
+            }
         },
      
     },
