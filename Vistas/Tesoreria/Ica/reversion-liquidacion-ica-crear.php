@@ -10,7 +10,7 @@
     </div>
 
     <div class="form-control w-30">
-        <label class="form-label m-0" for="">Documento liquidación industria y comercio<span class="text-danger fw-bolder">*</span></label>
+        <label class="form-label m-0" for="">Documento liquidación ICA<span class="text-danger fw-bolder">*</span></label>
         <input type="text" class="text-center colordobleclik" v-model="cabecera.consecutivo_liquidacion" @dblclick="getLiquidaciones()" readonly>
         <ul class="m-0 p-0 fs-22 list-style-none fw-bold">
             <li class="text-danger" v-for="(data,index) in errores.documento_tercero" :key="index">{{data}}</li>
@@ -70,7 +70,7 @@
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">Buscar liquidaciones de otros tributos pendientes de pago</h5>
+                <h5 class="modal-title">Buscar liquidaciones ICA pendientes de pago</h5>
                 <button type="button" @click="modalLiquidaciones=false;" class="btn btn-close">
                     <div></div>
                     <div></div>
@@ -112,7 +112,7 @@
                     </thead>
                     <tbody>
                         <tr v-for="(item,index) in listadoLiquidacionesPendientes" :key="index" @dblclick="selectItem('ingreso', item)">
-                            <td class="text-center">{{item.id_recaudo}}</td>
+                            <td class="text-center">{{item.id_industria}}</td>
                             <td class="text-center">{{formatFecha(item.fecha)}}</td>
                             <td>{{item.concepto}}</td>
                             <td class="text-center">{{formatNumber(item.valortotal)}}</td>

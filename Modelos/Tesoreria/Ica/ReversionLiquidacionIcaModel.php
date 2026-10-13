@@ -2,8 +2,8 @@
 
 class ReversionLiquidacionIcaModel extends Mysql
 {
-    private $tipoComprobante = 2;
-    private $tipoComprobanteRev = 2002;
+    private $tipoComprobante = 3;
+    private $tipoComprobanteRev = 2003;
     private string $fechaReversion;
     private string $conceptoReversion;
     private int $liquidacionId;
@@ -25,37 +25,37 @@ class ReversionLiquidacionIcaModel extends Mysql
         }
 
         if (!empty($campoBusqueda)) {
-            $filtroBusqueda = " AND (recaudo.id_recaudo = '%$campoBusqueda%') ";
+            $filtroBusqueda = " AND (recaudo.id_industria = '%$campoBusqueda%') ";
         }
 
-        $sqlOtrosTributos = "
+        $sqlIndustria = "
             SELECT 
-                recaudo.id_recaudo, 
+                recaudo.id_industria, 
                 recaudo.fecha, 
                 recaudo.vigencia, 
                 recaudo.tercero AS documento_tercero, 
                 recaudo.valortotal, 
-                recaudo.concepto,
+                CONCAT('liquidacion ICA año ', recaudo.ageliquidado) AS concepto,
                 CASE WHEN tercero.razonsocial IS NULL OR tercero.razonsocial = '' THEN CONCAT(tercero.nombre1,' ',tercero.nombre2,' ',tercero.apellido1,' ',tercero.apellido2) ELSE tercero.razonsocial END AS nombre_tercero
             FROM
-                tesorecaudos AS recaudo
+                tesoindustria AS recaudo
             INNER JOIN 
                 terceros tercero ON recaudo.tercero = tercero.cedulanit
             WHERE 
                 recaudo.estado = 'S'
                 $filtroBusqueda
             ORDER BY
-                recaudo.id_recaudo DESC
+                recaudo.id_industria DESC
             $limit
         ";
-        $rowOtrosTributos = $this->select_all($sqlOtrosTributos);
+        $rowIndustria = $this->select_all($sqlIndustria);
 
 
         $sqlTotal = "
             SELECT 
                 COUNT(*) AS total
             FROM
-                tesorecaudos AS recaudo
+                tesoindustria AS recaudo
             INNER JOIN 
                 terceros tercero ON recaudo.tercero = tercero.cedulanit
             WHERE 
@@ -73,7 +73,7 @@ class ReversionLiquidacionIcaModel extends Mysql
         }
         $limitePaginas = min($paginaInicial + CANT_BTNS, $totalPaginas + 1);
         return array(
-            "data" => $rowOtrosTributos,
+            "data" => $rowIndustria,
             "start_page" => $paginaInicial,
             "limit_page" => $limitePaginas,
             "total_pages" => $totalPaginas
@@ -82,25 +82,21 @@ class ReversionLiquidacionIcaModel extends Mysql
 
     public function getDetalleLiquidacionById(int $id)
     {
-        $sqlOtrosTributosDet = "
+        $sqlIndustriaDet = "
             SELECT 
-                det.ingreso AS codigo,
-                ingreso.nombre, 
-                det.valor
+              *
             FROM
-                tesorecaudos_det AS det
-            INNER JOIN
-                tesoingresos AS ingreso ON det.ingreso = ingreso.codigo
+                tesoindustria_det AS det
             WHERE
-                det.id_recaudo = $id
+                det.id_industria = $id
             ORDER BY
-                det.id_det ASC
+                det.id_industria ASC
         ";
-        $rowOtrosTributosDet = $this->select_all($sqlOtrosTributosDet);
-        return $rowOtrosTributosDet;
+        $rowIndustriaDet = $this->select_all($sqlIndustriaDet);
+        return $rowIndustriaDet;
     }
 
-    public function insertReversionOtrosTributos(array $cabecera)
+    public function insertReversionIndustria(array $cabecera)
     {
         //upadte tabla original
         //nuevo registro en comprobante_cab y comprobante_det
@@ -113,8 +109,8 @@ class ReversionLiquidacionIcaModel extends Mysql
             $this->fechaReversion = $cabecera["fecha_reversion"];
             $this->estado = "R";
             
-            $sqlUpdateTesoRecaudo = "UPDATE tesorecaudos SET fecha_reversion = ?, concepto_reversion = ?, estado = ? WHERE id_recaudo = $this->liquidacionId";
-            $this->update($sqlUpdateTesoRecaudo, [
+            $sqlUpdateTesoIndustria = "UPDATE tesoindustria SET fecha_reversion = ?, concepto_reversion = ?, estado = ? WHERE id_industria = $this->liquidacionId";
+            $this->update($sqlUpdateTesoIndustria, [
                 $this->fechaReversion,
                 $this->conceptoReversion,
                 $this->estado

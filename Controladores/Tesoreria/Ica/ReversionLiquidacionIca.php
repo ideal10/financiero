@@ -66,7 +66,7 @@ class ReversionLiquidacionIca extends Controllers
     public function save()
     {
         $cabecera = $this->request['cabecera'];
-        $request = $this->model->insertReversionOtrosTributos($cabecera);
+        $request = $this->model->insertReversionIndustria($cabecera);
         echo json_encode($request, JSON_UNESCAPED_UNICODE);
     }
 }

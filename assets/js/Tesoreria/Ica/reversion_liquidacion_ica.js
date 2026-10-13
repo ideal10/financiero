@@ -97,7 +97,7 @@ const app = ({
                 });
                 const objData = await response.data;
                 this.listadoConceptosAgregados = objData;
-                this.cabecera.consecutivo_liquidacion = data.id_recaudo;
+                this.cabecera.consecutivo_liquidacion = data.id_industria;
                 this.cabecera.fecha_liquidacion = data.fecha;
                 this.cabecera.documento_tercero = data.documento_tercero;
                 this.cabecera.nombre_tercero = data.nombre_tercero;
@@ -136,7 +136,7 @@ const app = ({
 
                 if (result.isConfirmed) {
                     this.isLoading = true;
-                    const response = await axios.post(base_url + "/Tesoreria/Recaudos/ReversionOtrosTributos/save", {
+                    const response = await axios.post(base_url + "/Tesoreria/Ica/ReversionLiquidacionIca/save", {
                         cabecera: this.cabecera
                     });
                     const objData = await response.data;
