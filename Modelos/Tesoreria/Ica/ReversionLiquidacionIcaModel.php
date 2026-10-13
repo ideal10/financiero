@@ -1,0 +1,165 @@
+<?php
+
+class ReversionLiquidacionIcaModel extends Mysql
+{
+    private $tipoComprobante = 2;
+    private $tipoComprobanteRev = 2002;
+    private string $fechaReversion;
+    private string $conceptoReversion;
+    private int $liquidacionId;
+    private string $estado;
+
+    function __construct()
+    {
+        parent::__construct();
+    }
+
+    public function getAllLiquidacionesPendientes(string $paginaActual, string $limitePagina, string $campoBusqueda)
+    {
+        $limit = $filtroBusqueda = "";
+
+        $inicio = ($paginaActual - 1) * $limitePagina;
+
+        if (!empty($limitePagina)) {
+            $limit = "LIMIT $inicio, $limitePagina";
+        }
+
+        if (!empty($campoBusqueda)) {
+            $filtroBusqueda = " AND (recaudo.id_recaudo = '%$campoBusqueda%') ";
+        }
+
+        $sqlOtrosTributos = "
+            SELECT 
+                recaudo.id_recaudo, 
+                recaudo.fecha, 
+                recaudo.vigencia, 
+                recaudo.tercero AS documento_tercero, 
+                recaudo.valortotal, 
+                recaudo.concepto,
+                CASE WHEN tercero.razonsocial IS NULL OR tercero.razonsocial = '' THEN CONCAT(tercero.nombre1,' ',tercero.nombre2,' ',tercero.apellido1,' ',tercero.apellido2) ELSE tercero.razonsocial END AS nombre_tercero
+            FROM
+                tesorecaudos AS recaudo
+            INNER JOIN 
+                terceros tercero ON recaudo.tercero = tercero.cedulanit
+            WHERE 
+                recaudo.estado = 'S'
+                $filtroBusqueda
+            ORDER BY
+                recaudo.id_recaudo DESC
+            $limit
+        ";
+        $rowOtrosTributos = $this->select_all($sqlOtrosTributos);
+
+
+        $sqlTotal = "
+            SELECT 
+                COUNT(*) AS total
+            FROM
+                tesorecaudos AS recaudo
+            INNER JOIN 
+                terceros tercero ON recaudo.tercero = tercero.cedulanit
+            WHERE 
+                recaudo.estado = 'S'
+                $filtroBusqueda
+            $limit
+        ";
+        $totalRegistros = $this->select($sqlTotal)["total"];
+        $totalPaginas = intval($totalRegistros > 0 ? ceil($totalRegistros / $limitePagina) : 0);
+        $totalPaginas = $totalPaginas == 0 ? 1 : $totalPaginas;
+
+        $paginaInicial = max(1, $paginaActual - floor(CANT_BTNS / 2));
+        if ($paginaInicial + CANT_BTNS - 1 > $totalPaginas) {
+            $paginaInicial = max(1, $totalPaginas - CANT_BTNS + 1);
+        }
+        $limitePaginas = min($paginaInicial + CANT_BTNS, $totalPaginas + 1);
+        return array(
+            "data" => $rowOtrosTributos,
+            "start_page" => $paginaInicial,
+            "limit_page" => $limitePaginas,
+            "total_pages" => $totalPaginas
+        ); 
+    }
+
+    public function getDetalleLiquidacionById(int $id)
+    {
+        $sqlOtrosTributosDet = "
+            SELECT 
+                det.ingreso AS codigo,
+                ingreso.nombre, 
+                det.valor
+            FROM
+                tesorecaudos_det AS det
+            INNER JOIN
+                tesoingresos AS ingreso ON det.ingreso = ingreso.codigo
+            WHERE
+                det.id_recaudo = $id
+            ORDER BY
+                det.id_det ASC
+        ";
+        $rowOtrosTributosDet = $this->select_all($sqlOtrosTributosDet);
+        return $rowOtrosTributosDet;
+    }
+
+    public function insertReversionOtrosTributos(array $cabecera)
+    {
+        //upadte tabla original
+        //nuevo registro en comprobante_cab y comprobante_det
+
+        try {
+            $this->beginTransaction();
+
+            $this->liquidacionId = $cabecera['consecutivo_liquidacion'];
+            $this->conceptoReversion = $cabecera["concepto_reversion"];
+            $this->fechaReversion = $cabecera["fecha_reversion"];
+            $this->estado = "R";
+            
+            $sqlUpdateTesoRecaudo = "UPDATE tesorecaudos SET fecha_reversion = ?, concepto_reversion = ?, estado = ? WHERE id_recaudo = $this->liquidacionId";
+            $this->update($sqlUpdateTesoRecaudo, [
+                $this->fechaReversion,
+                $this->conceptoReversion,
+                $this->estado
+            ]);
+
+            $sqlComprobanteCab = "INSERT INTO comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,estado) VALUES (?,?,?,?,?,?,?,?)";
+            $this->insert($sqlComprobanteCab, [
+                $this->liquidacionId,
+                $this->tipoComprobanteRev,
+                $this->fechaReversion,
+                replaceChar(strClean($this->conceptoReversion)),
+                0,
+                0,
+                0,
+                1
+            ]);
+
+            $sqlComprobanteDetActual = "SELECT cuenta, tercero, centrocosto, detalle, valdebito, valcredito, vigencia FROM comprobante_det WHERE tipo_comp = $this->tipoComprobante AND numerotipo = $this->liquidacionId";
+            $rowComprobanteDetActual = $this->select_all($sqlComprobanteDetActual);
+            $sqlComprobanteDet = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia) VALUES (?,?,?,?,?,?,?,?,?)";
+
+            foreach ($rowComprobanteDetActual as $key => $comprobante) {
+                $debito = $comprobante['valcredito'] > 0 ? $comprobante['valcredito'] : 0;
+                $credito = $comprobante['valdebito'] > 0 ? $comprobante['valdebito'] : 0;
+                $this->insert($sqlComprobanteDet, [
+                    "$this->tipoComprobanteRev $this->liquidacionId",
+                    $comprobante['cuenta'],
+                    $comprobante['tercero'],
+                    $comprobante['centrocosto'],
+                    "reversion $comprobante[detalle]",
+                    $debito,
+                    $credito,
+                    1,
+                    $comprobante['vigencia']
+                ]);
+            }
+
+            HelperVarios::auditoria($this->liquidacionId, "reversar");
+
+            $this->commit();
+            return array("status" => true, "msg" => "Reversión realizada con exito");
+
+        } catch (Exception $e) {
+            $this->rollBack();
+            return array("status" => false, "msg" => $e->getMessage());
+        }
+    }
+}

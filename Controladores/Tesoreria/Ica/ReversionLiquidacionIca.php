@@ -1,0 +1,72 @@
+<?php
+class ReversionLiquidacionIca extends Controllers
+{
+    private $request;
+    public function __construct()
+    {
+        session_start();
+        parent::__construct();
+        if (empty($_SESSION)) {
+            header("location: " . URL);
+            die();
+        }
+        $raw = file_get_contents('php://input');
+        $this->request = json_decode($raw, true);
+    }
+
+    /* --------------------------
+                VISTAS
+    --------------------------- */
+    public function crear()
+    {
+        if (checkPermiso("w")) {
+            $data['botones'] = [
+                "guardar" => ["mostrar" => true, "funcion" => "save()"],
+                "duplicar_ventana" => ["mostrar" => true, "url" => URL . '/tesoreria/ica/reversion-liquidacion-ica/crear']
+            ];
+            $data['titulo_pagina'] = 'Reversion liquidación industria y comercio';
+            $data['nombre_tipo_pagina'] = 'Crear';
+            $data['tipo_pagina'] = 1;
+            $data['modulo'] = 'teso';
+            $data['vue'] = true;
+            $data['js'] = '/Tesoreria/Ica/reversion_liquidacion_ica.js';
+            $this->view->getView($this, "Tesoreria/Ica/reversion-liquidacion-ica-crear", $data, true);
+        } else {
+            header("location: " . URL);
+            die();
+        }
+    }
+
+    /* Métodos API: añade aquí setData(), getData(), etc. */
+    public function getDatosInicialesCrear()
+    {
+        $arrResponse = array(
+            "fecha_bloqueo" => getFechaBlock($_SESSION['cedulausu'])
+        );
+
+        echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
+    }
+
+    public function getLiquidaciones()
+    {
+        $search = strClean($this->request['search']);
+        $limitePagina = $this->request['limite_pagina'];
+        $paginaActual = $this->request['pagina_actual'];
+        $result = $this->model->getAllLiquidacionesPendientes($paginaActual, $limitePagina, $search);
+        echo json_encode($result, JSON_UNESCAPED_UNICODE);
+    }
+
+    public function getDetalleLiquidacion()
+    {
+        $id = (int) $this->request['id'];
+        $data = $this->model->getDetalleLiquidacionById($id);
+        echo json_encode($data, JSON_UNESCAPED_UNICODE);
+    }
+
+    public function save()
+    {
+        $cabecera = $this->request['cabecera'];
+        $request = $this->model->insertReversionOtrosTributos($cabecera);
+        echo json_encode($request, JSON_UNESCAPED_UNICODE);
+    }
+}
