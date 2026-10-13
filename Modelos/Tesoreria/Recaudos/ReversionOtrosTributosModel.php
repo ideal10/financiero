@@ -8,6 +8,8 @@ class ReversionOtrosTributosModel extends Mysql
     private string $conceptoReversion;
     private int $liquidacionId;
     private string $estado;
+    private int $vigencia;
+    private int $vigenciaDocumento;
 
     function __construct()
     {
@@ -102,9 +104,6 @@ class ReversionOtrosTributosModel extends Mysql
 
     public function insertReversionOtrosTributos(array $cabecera)
     {
-        //upadte tabla original
-        //nuevo registro en comprobante_cab y comprobante_det
-
         try {
             $this->beginTransaction();
 
@@ -112,6 +111,8 @@ class ReversionOtrosTributosModel extends Mysql
             $this->conceptoReversion = $cabecera["concepto_reversion"];
             $this->fechaReversion = $cabecera["fecha_reversion"];
             $this->estado = "R";
+            $this->vigencia = (int) date('Y', strtotime($cabecera['fecha_reversion']));
+            $this->vigenciaDocumento = (int) date('Y', strtotime($cabecera['fecha_liquidacion']));
             
             $sqlUpdateTesoRecaudo = "UPDATE tesorecaudos SET fecha_reversion = ?, concepto_reversion = ?, estado = ? WHERE id_recaudo = $this->liquidacionId";
             $this->update($sqlUpdateTesoRecaudo, [
@@ -134,14 +135,23 @@ class ReversionOtrosTributosModel extends Mysql
 
             $sqlComprobanteDetActual = "SELECT cuenta, tercero, centrocosto, detalle, valdebito, valcredito, vigencia FROM comprobante_det WHERE tipo_comp = $this->tipoComprobante AND numerotipo = $this->liquidacionId";
             $rowComprobanteDetActual = $this->select_all($sqlComprobanteDetActual);
+
             $sqlComprobanteDet = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia) VALUES (?,?,?,?,?,?,?,?,?)";
+
+            $cuentaDeficit = $this->vigenciaDocumento < $this->vigencia ? HelperContabilidad::getCuentaDeficit() : null;
 
             foreach ($rowComprobanteDetActual as $key => $comprobante) {
                 $debito = $comprobante['valcredito'] > 0 ? $comprobante['valcredito'] : 0;
                 $credito = $comprobante['valdebito'] > 0 ? $comprobante['valdebito'] : 0;
+                $cuenta = $comprobante['cuenta'];
+
+                if ($this->vigenciaDocumento < $this->vigencia && $debito > 0) {
+                    $cuenta = $cuentaDeficit;
+                }
+
                 $this->insert($sqlComprobanteDet, [
                     "$this->tipoComprobanteRev $this->liquidacionId",
-                    $comprobante['cuenta'],
+                    $cuenta,
                     $comprobante['tercero'],
                     $comprobante['centrocosto'],
                     "reversion $comprobante[detalle]",
