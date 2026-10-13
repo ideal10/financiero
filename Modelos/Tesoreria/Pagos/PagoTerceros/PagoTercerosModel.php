@@ -81,6 +81,7 @@ class PagoTercerosModel extends Mysql
                     ]
                 ];
             }else if($diferencia < 0){
+                $diferencia = abs($diferencia);
                 $conceptos = [
                     [
                         "debito" => "N",
