@@ -1,5 +1,6 @@
 <?php
 	const MODULO_ADMINISTRACION = [
+		"llave"=>"modulos.legacy.1",
 		"id"=>0,
 		"orden"=>11,
 		"nombre"=>"Adminstración",
@@ -8,11 +9,13 @@
 		"estado"=>1,
 		"menu"=>[
 			[
+				"llave"=>"menus.legacy.1",
 				"nombre"=>"Sistema",
 				"orden"=>1,
 				"estado"=>1,
 				"opciones"=>[
 					[
+						"llave"=>"opciones.legacy.1",
 						"nombre"=>"Perfiles",
 						"comando"=>"AD01",
 						"orden"=>1,
@@ -20,6 +23,7 @@
 						"ruta"=>"administracion/sistema/perfiles/buscar",
 					],
 					[
+						"llave"=>"opciones.legacy.2",
 						"nombre"=>"Usuarios",
 						"comando"=>"AD02",
 						"orden"=>2,
@@ -27,6 +31,7 @@
 						"ruta"=>"administracion/sistema/usuarios/buscar",
 					],
 					[
+						"llave"=>"opciones.legacy.3",
 						"nombre"=>"Cambiar Contraseña",
 						"comando"=>"",
 						"orden"=>1,
@@ -34,6 +39,7 @@
 						"ruta"=>"adm-cambiacontra",
 					],
 					[
+						"llave"=>"opciones.legacy.4",
 						"nombre"=>"Usuarios en el Sistema",
 						"comando"=>"",
 						"orden"=>1,
@@ -41,6 +47,7 @@
 						"ruta"=>"",
 					],
 					[
+						"llave"=>"opciones.legacy.5",
 						"nombre"=>"Editar Menu",
 						"comando"=>"",
 						"orden"=>1,
@@ -48,6 +55,7 @@
 						"ruta"=>"adm-organizarMenus",
 					],
 					[
+						"llave"=>"opciones.legacy.6",
 						"nombre"=>"nom_opcion",
 						"comando"=>"",
 						"orden"=>1,
@@ -57,11 +65,13 @@
 				]
 			],
 			[
+				"llave"=>"menus.legacy.2",
 				"nombre"=>"Recursos",
 				"orden"=>2,
 				"estado"=>1,
 				"opciones"=>[
 					[
+						"llave"=>"opciones.legacy.7",
 						"nombre"=>"Firmas pdf",
 						"comando"=>"AD03",
 						"orden"=>1,
@@ -69,6 +79,7 @@
 						"ruta"=>"administracion/recursos/firmas/buscar",
 					],
 					[
+						"llave"=>"opciones.legacy.8",
 						"nombre"=>"Iniciar Año",
 						"comando"=>"AD04",
 						"orden"=>2,
@@ -76,6 +87,7 @@
 						"ruta"=>"adm-iniciage",
 					],
 					[
+						"llave"=>"opciones.legacy.9",
 						"nombre"=>"Bloqueo año",
 						"comando"=>"AD05",
 						"orden"=>3,
@@ -83,6 +95,7 @@
 						"ruta"=>"adm-bloqueoanio",
 					],
 					[
+						"llave"=>"opciones.legacy.10",
 						"nombre"=>"Vigencias Usuarios",
 						"comando"=>"AD14",
 						"orden"=>4,
@@ -90,6 +103,7 @@
 						"ruta"=>"adm-bloqueos",
 					],
 					[
+						"llave"=>"opciones.legacy.11",
 						"nombre"=>"Alertas Copia Seguridad",
 						"comando"=>"",
 						"orden"=>1,
@@ -97,6 +111,7 @@
 						"ruta"=>"adm-alertascopia",
 					],
 					[
+						"llave"=>"opciones.legacy.12",
 						"nombre"=>"Activar Caja General",
 						"comando"=>"",
 						"orden"=>1,
@@ -104,6 +119,7 @@
 						"ruta"=>"",
 					],
 					[
+						"llave"=>"opciones.legacy.13",
 						"nombre"=>"Cierre Anual",
 						"comando"=>"",
 						"orden"=>1,
@@ -111,6 +127,7 @@
 						"ruta"=>"",
 					],
 					[
+						"llave"=>"opciones.legacy.14",
 						"nombre"=>"Nivel PUC",
 						"comando"=>"",
 						"orden"=>1,
@@ -118,6 +135,7 @@
 						"ruta"=>"",
 					],
 					[
+						"llave"=>"opciones.legacy.15",
 						"nombre"=>"Parametros PDF",
 						"comando"=>"",
 						"orden"=>1,
@@ -125,6 +143,7 @@
 						"ruta"=>"",
 					],
 					[
+						"llave"=>"opciones.legacy.16",
 						"nombre"=>"Agregar Ayudas",
 						"comando"=>"",
 						"orden"=>1,
@@ -134,11 +153,13 @@
 				]
 			],
 			[
+				"llave"=>"menus.legacy.3",
 				"nombre"=>"Herramientas",
 				"orden"=>3,
 				"estado"=>1,
 				"opciones"=>[
 					[
+						"llave"=>"opciones.legacy.17",
 						"nombre"=>"Comparar Comprobantes Teso-Presu",
 						"comando"=>"",
 						"orden"=>1,
@@ -146,6 +167,7 @@
 						"ruta"=>"adm-comparacomprobantes-presu",
 					],
 					[
+						"llave"=>"opciones.legacy.18",
 						"nombre"=>"Compara comp teso-presu",
 						"comando"=>"",
 						"orden"=>1,
@@ -153,6 +175,7 @@
 						"ruta"=>"adm-comparacomprobantes-presu",
 					],
 					[
+						"llave"=>"opciones.legacy.19",
 						"nombre"=>"Restaurar Copia Seguridad",
 						"comando"=>"",
 						"orden"=>1,
@@ -160,6 +183,7 @@
 						"ruta"=>"adm-restore",
 					],
 					[
+						"llave"=>"opciones.legacy.20",
 						"nombre"=>"Copias de Seguridad",
 						"comando"=>"",
 						"orden"=>1,
@@ -167,6 +191,7 @@
 						"ruta"=>"adm-backups",
 					],
 					[
+						"llave"=>"opciones.legacy.21",
 						"nombre"=>"Consola SQL",
 						"comando"=>"",
 						"orden"=>1,
@@ -174,6 +199,7 @@
 						"ruta"=>"",
 					],
 					[
+						"llave"=>"opciones.legacy.22",
 						"nombre"=>"Configurar interfaz",
 						"comando"=>"",
 						"orden"=>1,
@@ -181,6 +207,7 @@
 						"ruta"=>"adm-interfaz",
 					],
 					[
+						"llave"=>"opciones.legacy.23",
 						"nombre"=>"Configurar Menus",
 						"comando"=>"",
 						"orden"=>1,
@@ -188,6 +215,7 @@
 						"ruta"=>"adm-inmenus",
 					],
 					[
+						"llave"=>"opciones.legacy.24",
 						"nombre"=>"Comparar Bases de Datos",
 						"comando"=>"",
 						"orden"=>1,
@@ -195,6 +223,7 @@
 						"ruta"=>"adm-combases",
 					],
 					[
+						"llave"=>"opciones.legacy.25",
 						"nombre"=>"Comparar Comprobantes Teso-Cont",
 						"comando"=>"",
 						"orden"=>1,
@@ -202,6 +231,7 @@
 						"ruta"=>"adm-comparacomprobantes-cont",
 					],
 					[
+						"llave"=>"opciones.legacy.26",
 						"nombre"=>"Compara comp teso-Cont",
 						"comando"=>"",
 						"orden"=>1,
@@ -209,6 +239,7 @@
 						"ruta"=>"adm-comparacomprobantes-cont",
 					],
 					[
+						"llave"=>"opciones.legacy.27",
 						"nombre"=>"Comparar Saldos presu-presu",
 						"comando"=>"",
 						"orden"=>1,
@@ -218,11 +249,13 @@
 				]
 			],
 			[
+				"llave"=>"menus.legacy.4",
 				"nombre"=>"Reportes",
 				"orden"=>4,
 				"estado"=>1,
 				"opciones"=>[
 					[
+						"llave"=>"opciones.legacy.28",
 						"nombre"=>"Auditoria",
 						"comando"=>"",
 						"orden"=>1,
@@ -230,6 +263,7 @@
 						"ruta"=>"administracion/reportes/auditoria",
 					],
 					[
+						"llave"=>"opciones.legacy.29",
 						"nombre"=>"Registros Repetidos",
 						"comando"=>"SIA",
 						"orden"=>1,
@@ -237,6 +271,7 @@
 						"ruta"=>"ayuda.html",
 					],
 					[
+						"llave"=>"opciones.legacy.30",
 						"nombre"=>"Consecutivo no Utilizado",
 						"comando"=>"SIB",
 						"orden"=>1,
@@ -246,11 +281,13 @@
 				]
 			],
 			[
+				"llave"=>"menus.legacy.5",
 				"nombre"=>"Informes",
 				"orden"=>5,
 				"estado"=>0,
 				"opciones"=>[
 					/* [
+						"llave"=>"opciones.legacy.31",
 						"nombre"=>"Registros Repetidos",
 						"comando"=>"AD31",
 						"orden"=>1,
@@ -258,6 +295,7 @@
 						"ruta"=>"ayuda.html",
 					],
 					[
+						"llave"=>"opciones.legacy.32",
 						"nombre"=>"Auditoria",
 						"comando"=>"",
 						"orden"=>1,
@@ -265,6 +303,7 @@
 						"ruta"=>"administracion/reportes/auditoria",
 					],
 					[
+						"llave"=>"opciones.legacy.33",
 						"nombre"=>"Consecutivo no Utilizado",
 						"comando"=>"AD32",
 						"orden"=>1,
@@ -277,6 +316,7 @@
 	];
 
 	const MODULO_CONTABILIDAD = [
+		"llave"=>"modulos.legacy.2",
 		"id"=>1,
 		"orden"=>1,
 		"nombre"=>"Contabilidad",
@@ -285,11 +325,13 @@
 		"estado"=>1,
 		"menu"=>[
 			[
+				"llave"=>"menus.legacy.6",
 				"nombre"=>"Recursos",
 				"orden"=>1,
 				"estado"=>1,
 				"opciones"=>[
 					[
+						"llave"=>"opciones.legacy.34",
 						"nombre"=>"Catalogo de cuentas NICSP",
 						"comando"=>"CAA",
 						"orden"=>1,
@@ -297,6 +339,7 @@
 						"ruta"=>"contabilidad/recursos/catalogo-cuentas/buscar",
 					],
 					[
+						"llave"=>"opciones.legacy.35",
 						"nombre"=>"Terceros",
 						"comando"=>"CAA",
 						"orden"=>1,
@@ -304,6 +347,7 @@
 						"ruta"=>"cont-buscaterceros",
 					],
 					[
+						"llave"=>"opciones.legacy.36",
 						"nombre"=>"Centro Costos",
 						"comando"=>"CAB",
 						"orden"=>1,
@@ -311,6 +355,7 @@
 						"ruta"=>"cont-buscacentrocosto",
 					],
 					[
+						"llave"=>"opciones.legacy.37",
 						"nombre"=>"Tipo Comprobantes",
 						"comando"=>"CAC",
 						"orden"=>1,
@@ -318,6 +363,7 @@
 						"ruta"=>"cont-buscatipodoc",
 					],
 					[
+						"llave"=>"opciones.legacy.38",
 						"nombre"=>"Categorias Comprobantes",
 						"comando"=>"CAD",
 						"orden"=>1,
@@ -325,6 +371,7 @@
 						"ruta"=>"cont-categorias",
 					],
 					[
+						"llave"=>"opciones.legacy.39",
 						"nombre"=>"Catalogo de cuentas 2007",
 						"comando"=>"CAE",
 						"orden"=>1,
@@ -332,6 +379,7 @@
 						"ruta"=>"cont-cuentas",
 					],
 					[
+						"llave"=>"opciones.legacy.40",
 						"nombre"=>"Destino de Compra",
 						"comando"=>"AAF",
 						"orden"=>1,
@@ -339,6 +387,7 @@
 						"ruta"=>"inve-buscadestinocompra",
 					],
 					[
+						"llave"=>"opciones.legacy.41",
 						"nombre"=>"Unión Centro Costos y Presupuesto",
 						"comando"=>"",
 						"orden"=>1,
@@ -348,11 +397,13 @@
 				],
 			],
 			[
+				"llave"=>"menus.legacy.7",
 				"nombre"=>"Procesos",
 				"orden"=>2,
 				"estado"=>1,
 				"opciones"=>[
 					[
+						"llave"=>"opciones.legacy.42",
 						"nombre"=>"Comprobantes",
 						"comando"=>"CPA",
 						"orden"=>1,
@@ -360,6 +411,7 @@
 						"ruta"=>"contabilidad/procesos/comprobantes/buscar",
 					],
 					[
+						"llave"=>"opciones.legacy.43",
 						"nombre"=>"Radicar destino de compra",
 						"comando"=>"CPB",
 						"orden"=>2,
@@ -367,6 +419,7 @@
 						"ruta"=>"ccp-destinodecompra",
 					],
 					[
+						"llave"=>"opciones.legacy.44",
 						"nombre"=>"Conciliacion Bancaria NICSP",
 						"comando"=>"CPC",
 						"orden"=>3,
@@ -374,6 +427,7 @@
 						"ruta"=>"cont-conciliacionNuevo",
 					],
 					[
+						"llave"=>"opciones.legacy.45",
 						"nombre"=>"Cierre de Resultados",
 						"comando"=>"CPD",
 						"orden"=>4,
@@ -381,6 +435,7 @@
 						"ruta"=>"cont-cierreresultados.php",
 					],
 					[
+						"llave"=>"opciones.legacy.46",
 						"nombre"=>"Cierre de Costos",
 						"comando"=>"CPE",
 						"orden"=>5,
@@ -388,6 +443,7 @@
 						"ruta"=>"cont-cierrecostos",
 					],
 					[
+						"llave"=>"opciones.legacy.47",
 						"nombre"=>"Cierre Predial y Bomberil",
 						"comando"=>"CPF",
 						"orden"=>6,
@@ -395,6 +451,7 @@
 						"ruta"=>"cont-cierrepredial",
 					],
 					[
+						"llave"=>"opciones.legacy.48",
 						"nombre"=>"Conciliacion Bancaria",
 						"comando"=>"CPB",
 						"orden"=>6,
@@ -404,11 +461,13 @@
 				]
 			],
 			[
+				"llave"=>"menus.legacy.8",
 				"nombre"=>"Herramientas",
 				"orden"=>3,
 				"estado"=>1,
 				"opciones"=>[
 					[
+						"llave"=>"opciones.legacy.49",
 						"nombre"=>"Estado Comprobantes",
 						"comando"=>"CHA",
 						"orden"=>1,
@@ -416,6 +475,7 @@
 						"ruta"=>"cont-estadocomprobantes",
 					],
 					[
+						"llave"=>"opciones.legacy.50",
 						"nombre"=>"Reflejar Documentos CCPET",
 						"comando"=>"CHB",
 						"orden"=>2,
@@ -423,6 +483,7 @@
 						"ruta"=>"cont-reflejardocsccpet",
 					],
 					[
+						"llave"=>"opciones.legacy.51",
 						"nombre"=>"Reflejar Documentos",
 						"comando"=>"CHC",
 						"orden"=>3,
@@ -430,6 +491,7 @@
 						"ruta"=>"cont-reflejardocs",
 					],
 					[
+						"llave"=>"opciones.legacy.52",
 						"nombre"=>"Nivel de cuentas",
 						"comando"=>"CHD",
 						"orden"=>4,
@@ -437,6 +499,7 @@
 						"ruta"=>"cont-nivelcuentas",
 					],
 					[
+						"llave"=>"opciones.legacy.53",
 						"nombre"=>"Reflejar Documentos CCPT",
 						"comando"=>"CHB",
 						"orden"=>2,
@@ -444,6 +507,7 @@
 						"ruta"=>"cont-reflejardocsccpet",
 					],
 					[
+						"llave"=>"opciones.legacy.54",
 						"nombre"=>"Parametros Cierre",
 						"comando"=>"CHB",
 						"orden"=>2,
@@ -451,6 +515,7 @@
 						"ruta"=>"cont-parametroscierre",
 					],
 					[
+						"llave"=>"opciones.legacy.55",
 						"nombre"=>"Parametros Cierre Costos",
 						"comando"=>"CHC",
 						"orden"=>2,
@@ -458,6 +523,7 @@
 						"ruta"=>"cont-parametroscierrecostos",
 					],
 					[
+						"llave"=>"opciones.legacy.56",
 						"nombre"=>"Parametros Cierre de Costos",
 						"comando"=>"CHC",
 						"orden"=>2,
@@ -465,6 +531,7 @@
 						"ruta"=>"cont-parametroscierrecostos.php",
 					],
 					[
+						"llave"=>"opciones.legacy.57",
 						"nombre"=>"Informacion Exogena",
 						"comando"=>"CHD",
 						"orden"=>2,
@@ -472,6 +539,7 @@
 						"ruta"=>"cont-parametroscierrecostos",
 					],
 					[
+						"llave"=>"opciones.legacy.58",
 						"nombre"=>"Cuentas Agregacion",
 						"comando"=>"CHE",
 						"orden"=>2,
@@ -479,6 +547,7 @@
 						"ruta"=>"",
 					],
 					[
+						"llave"=>"opciones.legacy.59",
 						"nombre"=>"Agregacion Entidades",
 						"comando"=>"CHF",
 						"orden"=>2,
@@ -486,6 +555,7 @@
 						"ruta"=>"cont-cargaentidades",
 					],
 					[
+						"llave"=>"opciones.legacy.60",
 						"nombre"=>"Importar Plan de Cuentas",
 						"comando"=>"CHG",
 						"orden"=>2,
@@ -493,6 +563,7 @@
 						"ruta"=>"cont-importacuentas",
 					],
 					[
+						"llave"=>"opciones.legacy.61",
 						"nombre"=>"Reflejar DocumentosCCPET",
 						"comando"=>"",
 						"orden"=>2,
@@ -500,6 +571,7 @@
 						"ruta"=>"cont-reflejardocsccpet",
 					],
 					[
+						"llave"=>"opciones.legacy.62",
 						"nombre"=>"Homologacion de Cuentas",
 						"comando"=>"CHJ",
 						"orden"=>2,
@@ -507,6 +579,7 @@
 						"ruta"=>"cont-homologacioncuentas",
 					],
 					[
+						"llave"=>"opciones.legacy.63",
 						"nombre"=>"Programación contable",
 						"comando"=>"CHK",
 						"orden"=>2,
@@ -516,11 +589,13 @@
 				]
 			],
 			[
+				"llave"=>"menus.legacy.9",
 				"nombre"=>"Reportes",
 				"orden"=>4,
 				"estado"=>1,
 				"opciones"=>[
 					[
+						"llave"=>"opciones.legacy.64",
 						"nombre"=>"Balance de prueba NICSP",
 						"comando"=>"CRA",
 						"orden"=>1,
@@ -528,6 +603,7 @@
 						"ruta"=>"cont-balancepruebanicsp",
 					],
 					[
+						"llave"=>"opciones.legacy.65",
 						"nombre"=>"Auxiliares contabilidad",
 						"comando"=>"CRB",
 						"orden"=>2,
@@ -535,6 +611,7 @@
 						"ruta"=>"cont-auxiliarescontabilidad",
 					],
 					[
+						"llave"=>"opciones.legacy.66",
 						"nombre"=>"Informe Conciliacion",
 						"comando"=>"CRC",
 						"orden"=>3,
@@ -542,6 +619,7 @@
 						"ruta"=>"cont-buscaconciliacion",
 					],
 					[
+						"llave"=>"opciones.legacy.67",
 						"nombre"=>"Estados financieros",
 						"comando"=>"CRD",
 						"orden"=>4,
@@ -550,6 +628,7 @@
 						"ruta"=>"contabilidad/reportes/estados-financieros/menu"
 					],
 					[
+						"llave"=>"opciones.legacy.68",
 						"nombre"=>"Libros Oficiales",
 						"comando"=>"CRE",
 						"orden"=>5,
@@ -557,6 +636,7 @@
 						"ruta"=>"cont-librosoficiales",
 					],
 					[
+						"llave"=>"opciones.legacy.69",
 						"nombre"=>"Balance de Prueba 2007",
 						"comando"=>"CIA",
 						"orden"=>5,
@@ -564,6 +644,7 @@
 						"ruta"=>"cont-balanceprueba",
 					],
 					[
+						"llave"=>"opciones.legacy.70",
 						"nombre"=>"Balance para Agregacion",
 						"comando"=>"CIB",
 						"orden"=>5,
@@ -571,6 +652,7 @@
 						"ruta"=>"cont-balancepruebaconsolidara",
 					],
 					[
+						"llave"=>"opciones.legacy.71",
 						"nombre"=>"Consolidar CHIP",
 						"comando"=>"CIF",
 						"orden"=>5,
@@ -578,6 +660,7 @@
 						"ruta"=>"cont-gestioninformecgr",
 					],
 					[
+						"llave"=>"opciones.legacy.72",
 						"nombre"=>"Informes Contraloria",
 						"comando"=>"GIH",
 						"orden"=>5,
@@ -585,6 +668,7 @@
 						"ruta"=>"cont-contraloriadpto",
 					],
 					[
+						"llave"=>"opciones.legacy.73",
 						"nombre"=>"Formatos Exogena Tesoreria",
 						"comando"=>"TIC",
 						"orden"=>5,
@@ -592,6 +676,7 @@
 						"ruta"=>"teso-formatoexogena",
 					],
 					[
+						"llave"=>"opciones.legacy.74",
 						"nombre"=>"Balance de Prueba",
 						"comando"=>"CIA",
 						"orden"=>5,
@@ -599,6 +684,7 @@
 						"ruta"=>"cont-balanceprueba.php",
 					],
 					[
+						"llave"=>"opciones.legacy.75",
 						"nombre"=>"Informes contables CGR",
 						"comando"=>"CIF",
 						"orden"=>5,
@@ -606,6 +692,7 @@
 						"ruta"=>"cont-gestioninformecgr.php",
 					],
 					[
+						"llave"=>"opciones.legacy.76",
 						"nombre"=>"Informe conciliacion Bancaria",
 						"comando"=>"CIG",
 						"orden"=>5,
@@ -615,6 +702,7 @@
 				]
 			],
 			[
+				"llave"=>"menus.legacy.10",
 				"nombre"=>"Informes",
 				"orden"=>5,
 				"estado"=>0,
@@ -623,6 +711,7 @@
 	];
 
 	const MODULO_GESTION_HUMANA = [
+		"llave"=>"modulos.legacy.3",
 		"id"=>2,
 		"orden"=>3,
 		"nombre"=>
@@ -632,16 +721,19 @@
 		"estado"=>1,
 		"menu"=>[
 			[
+				"llave"=>"menus.legacy.11",
 				"nombre"=>"Recursos",
 				"estado"=>1,
 				"orden"=>1,
 			],
 			[
+				"llave"=>"menus.legacy.12",
 				"nombre"=>"Procesos",
 				"estado"=>1,
 				"orden"=>2,
 				"opciones"=>[
 					[
+						"llave"=>"opciones.legacy.77",
 						"nombre"=>"Menu Nomina",
 						"comando"=>"NPA",
 						"orden"=>1,
@@ -649,6 +741,7 @@
 						"ruta"=>"gestion-humana/procesos/nomina/menu",
 					],
 					[
+						"llave"=>"opciones.legacy.78",
 						"nombre"=>"Menu Nomina hasta 2024",
 						"comando"=>"",
 						"orden"=>2,
@@ -656,6 +749,7 @@
 						"ruta"=>"hum-menunomina_old",
 					],
 					[
+						"llave"=>"opciones.legacy.79",
 						"nombre"=>"Contratos laborales",
 						"comando"=>"NPB",
 						"orden"=>3,
@@ -665,21 +759,25 @@
 				],
 			],
 			[
+				"llave"=>"menus.legacy.13",
 				"nombre"=>"Herramientas",
 				"estado"=>1,
 				"orden"=>3,
 			],
 			[
+				"llave"=>"menus.legacy.14",
 				"nombre"=>"Reportes",
 				"estado"=>1,
 				"orden"=>4,
 			],
 			[
+				"llave"=>"menus.legacy.15",
 				"nombre"=>"Informes",
 				"estado"=>1,
 				"orden"=>5,
 				"opciones"=>[
 					[
+						"llave"=>"opciones.legacy.80",
 						"nombre"=>"Desprendible General Funcionario",
 						"comando"=>"",
 						"orden"=>1,
@@ -687,6 +785,7 @@
 						"ruta"=>"gestion-humana/reportes/desprendible",
 					],
 					[
+						"llave"=>"opciones.legacy.81",
 						"nombre"=>"Reporte nomina",
 						"comando"=>"",
 						"orden"=>2,
@@ -695,6 +794,7 @@
 						"ruta"=>"gestion-humana/reportes/reportes-nomina",
 					],
 					[
+						"llave"=>"opciones.legacy.82",
 						"nombre"=>"Reporte Personal y Costos Nomina",
 						"comando"=>"",
 						"orden"=>3,
@@ -702,6 +802,7 @@
 						"ruta"=>"hum-desprendibleglobal2",
 					],
 					[
+						"llave"=>"opciones.legacy.83",
 						"nombre"=>"Reporte Nomina por Entidad",
 						"comando"=>"",
 						"orden"=>4,
@@ -709,6 +810,7 @@
 						"ruta"=>"gestion-humana/reportes/nomina-entidad",
 					],
 					[
+						"llave"=>"opciones.legacy.84",
 						"nombre"=>"Informe Personal y costos General",
 						"comando"=>"",
 						"orden"=>5,
@@ -716,6 +818,7 @@
 						"ruta"=>"hum-reporteCostosGlobal.php",
 					],
 					[
+						"llave"=>"opciones.legacy.85",
 						"nombre"=>"Reporte Descuentos de Nomina Globalizado",
 						"comando"=>"",
 						"orden"=>6,
@@ -728,6 +831,7 @@
 	];
 
 	const MODULO_PRESUPUESTO = [
+		"llave"=>"modulos.legacy.4",
 		"id"=>3,
 		"orden"=>20,
 		"nombre"=>"Presupuesto",
@@ -735,6 +839,7 @@
 	];
 
 	const MODULO_TESORERIA = [
+		"llave"=>"modulos.legacy.5",
 		"id"=>4,
 		"orden"=>7,
 		"nombre"=>"Tesoreria",
@@ -743,11 +848,13 @@
 		"estado"=>1,
 		"menu"=>[
 			[
+				"llave"=>"menus.legacy.16",
 				"nombre"=>"Recursos",
 				"orden"=>2,
 				"estado"=>1,
 				"opciones"=>[
 					[
+						"llave"=>"opciones.legacy.86",
 						"nombre"=>"Menu de Ingresos",
 						"comando"=>"TRA",
 						"orden"=>1,
@@ -755,6 +862,7 @@
 						"ruta"=>"teso-menuIngresos",
 					],
 					[
+						"llave"=>"opciones.legacy.87",
 						"nombre"=>"Retenciones Pagos",
 						"comando"=>"TRB",
 						"orden"=>2,
@@ -762,6 +870,7 @@
 						"ruta"=>"teso-retencionesPagoBuscar",
 					],
 					[
+						"llave"=>"opciones.legacy.88",
 						"nombre"=>"Medios de Pago",
 						"comando"=>"TAQ",
 						"orden"=>2,
@@ -769,6 +878,7 @@
 						"ruta"=>"teso-mediosdepagonew",
 					],
 					[
+						"llave"=>"opciones.legacy.89",
 						"nombre"=>"Estatutos prediales",
 						"comando"=>"",
 						"orden"=>2,
@@ -776,6 +886,7 @@
 						"ruta"=>"teso-ams-estatutos",
 					],
 					[
+						"llave"=>"opciones.legacy.90",
 						"nombre"=>"Parametros predial",
 						"comando"=>"",
 						"orden"=>2,
@@ -783,6 +894,7 @@
 						"ruta"=>"teso-ams-parametros",
 					],
 					[
+						"llave"=>"opciones.legacy.91",
 						"nombre"=>"Notas Bancarias",
 						"comando"=>"TDA",
 						"orden"=>2,
@@ -790,6 +902,7 @@
 						"ruta"=>"teso-buscagastosbancarios",
 					],
 					[
+						"llave"=>"opciones.legacy.92",
 						"nombre"=>"Tercero Contribuyente",
 						"comando"=>"TAE",
 						"orden"=>2,
@@ -797,6 +910,7 @@
 						"ruta"=>"teso-buscaterceros",
 					],
 					[
+						"llave"=>"opciones.legacy.93",
 						"nombre"=>"Cuentas Bancarias",
 						"comando"=>"TAF",
 						"orden"=>2,
@@ -804,6 +918,7 @@
 						"ruta"=>"teso-buscacuentasbancos",
 					],
 					[
+						"llave"=>"opciones.legacy.94",
 						"nombre"=>"Chequeras",
 						"comando"=>"TAG",
 						"orden"=>2,
@@ -811,6 +926,7 @@
 						"ruta"=>"teso-buscachequeras",
 					],
 					[
+						"llave"=>"opciones.legacy.95",
 						"nombre"=>"Anulacion Cheques",
 						"comando"=>"TAH",
 						"orden"=>2,
@@ -818,6 +934,7 @@
 						"ruta"=>"teso-buscaanularcheques",
 					],
 					[
+						"llave"=>"opciones.legacy.96",
 						"nombre"=>"Sanciones",
 						"comando"=>"TAI",
 						"orden"=>2,
@@ -825,6 +942,7 @@
 						"ruta"=>"teso-buscasanciones",
 					],
 					[
+						"llave"=>"opciones.legacy.97",
 						"nombre"=>"Tasas de Interes",
 						"comando"=>"TAJ",
 						"orden"=>2,
@@ -832,6 +950,7 @@
 						"ruta"=>"teso-buscatasasinteres",
 					],
 					[
+						"llave"=>"opciones.legacy.98",
 						"nombre"=>"Descuento Incentivo",
 						"comando"=>"TAK",
 						"orden"=>2,
@@ -839,6 +958,7 @@
 						"ruta"=>"teso-buscadescincentivos",
 					],
 					[
+						"llave"=>"opciones.legacy.99",
 						"nombre"=>"Tarifas Predial",
 						"comando"=>"TAL",
 						"orden"=>2,
@@ -846,6 +966,7 @@
 						"ruta"=>"teso-editatarifaspredial",
 					],
 					[
+						"llave"=>"opciones.legacy.100",
 						"nombre"=>"Importar Codigos CIIU",
 						"comando"=>"TAN",
 						"orden"=>2,
@@ -853,6 +974,7 @@
 						"ruta"=>"teso-importaciiu",
 					],
 					[
+						"llave"=>"opciones.legacy.101",
 						"nombre"=>"Parametros Tesoreria",
 						"comando"=>"TAO",
 						"orden"=>2,
@@ -863,6 +985,7 @@
 				],
 			],
 			[
+				"llave"=>"menus.legacy.17",
 				"nombre"=>"Reportes",
 				"orden"=>2,
 				"estado"=>0,
@@ -870,11 +993,13 @@
 				],
 			],
 			[
+				"llave"=>"menus.legacy.18",
 				"nombre"=>"Recaudo",
 				"orden"=>3,
 				"estado"=>1,
 				"opciones"=>[
 					[
+						"llave"=>"opciones.legacy.102",
 						"nombre"=>"Liquidación Otros Tributos",
 						"comando"=>"TBA",
 						"orden"=>1,
@@ -882,6 +1007,7 @@
 						"ruta"=>"tesoreria/ingresos/otros-recaudos/buscar",
 					],
 					[
+						"llave"=>"opciones.legacy.103",
 						"nombre"=>"Reversion Liquidación Otros Tributos",
 						"comando"=>"",
 						"orden"=>2,
@@ -889,6 +1015,7 @@
 						"ruta"=>"tesoreria/recaudos/reversion-otros-tributos/crear",
 					],
 					[
+						"llave"=>"opciones.legacy.104",
 						"nombre"=>"Recibo de Caja",
 						"comando"=>"TBB",
 						"orden"=>3,
@@ -896,6 +1023,7 @@
 						"ruta"=>"teso-recibocaja",
 					],
 					[
+						"llave"=>"opciones.legacy.105",
 						"nombre"=>"Anular Recibo de Caja",
 						"comando"=>"TBC",
 						"orden"=>4,
@@ -903,6 +1031,7 @@
 						"ruta"=>"teso-anularecibocaja",
 					],
 					[
+						"llave"=>"opciones.legacy.106",
 						"nombre"=>"Liquidación Ingresos Internos",
 						"comando"=>"TBD",
 						"orden"=>5,
@@ -911,6 +1040,7 @@
 						"ruta"=>"tesoreria/liquidaciones/ingresos-internos/buscar",
 					],
 					[
+						"llave"=>"opciones.legacy.107",
 						"nombre"=>"Recaudo Ingresos Internos",
 						"comando"=>"TBE",
 						"orden"=>6,
@@ -918,6 +1048,7 @@
 						"ruta"=>"tesoreria/recaudos/ingresos-internos/buscar",
 					],
 					[
+						"llave"=>"opciones.legacy.108",
 						"nombre"=>"Liquidación Recaudo Transferencia",
 						"comando"=>"TBF",
 						"orden"=>7,
@@ -925,6 +1056,7 @@
 						"ruta"=>"tesoreria/liquidaciones/transferencia/buscar",
 					],
 					[
+						"llave"=>"opciones.legacy.109",
 						"nombre"=>"Recaudo Transferencia",
 						"comando"=>"TBG",
 						"orden"=>8,
@@ -932,6 +1064,7 @@
 						"ruta"=>"tesoreria/recaudos/transferencia/buscar",
 					],
 					[
+						"llave"=>"opciones.legacy.110",
 						"nombre"=>"Recaudo Transferencia SGR",
 						"comando"=>"TBP",
 						"orden"=>9,
@@ -939,6 +1072,7 @@
 						"ruta"=>"teso-recaudotransferenciasgr",
 					],
 					[
+						"llave"=>"opciones.legacy.111",
 						"nombre"=>"Liquidación Bienes y Servicios",
 						"comando"=>"TBN",
 						"orden"=>10,
@@ -946,6 +1080,7 @@
 						"ruta"=>"teso-liquidabienesservicios",
 					],
 					[
+						"llave"=>"opciones.legacy.112",
 						"nombre"=>"Recaudo Bienes y Servicios",
 						"comando"=>"TBO",
 						"orden"=>11,
@@ -953,6 +1088,7 @@
 						"ruta"=>"teso-ingresoBienesServicios",
 					],
 					[
+						"llave"=>"opciones.legacy.113",
 						"nombre"=>"Recaudo por Clasificar",
 						"comando"=>"TBH",
 						"orden"=>12,
@@ -960,6 +1096,7 @@
 						"ruta"=>"teso-sinidentificar",
 					],
 					[
+						"llave"=>"opciones.legacy.114",
 						"nombre"=>"Identificar Recaudo por Clasificar",
 						"comando"=>"TBI",
 						"orden"=>13,
@@ -967,6 +1104,7 @@
 						"ruta"=>"teso-identificar",
 					],
 					[
+						"llave"=>"opciones.legacy.115",
 						"nombre"=>"Superavit",
 						"comando"=>"TBJ",
 						"orden"=>14,
@@ -974,6 +1112,7 @@
 						"ruta"=>"teso-superavit-ccpet",
 					],
 					[
+						"llave"=>"opciones.legacy.116",
 						"nombre"=>"Reservas",
 						"comando"=>"TBK",
 						"orden"=>15,
@@ -981,6 +1120,7 @@
 						"ruta"=>"teso-reservas-ccpet",
 					],
 					[
+						"llave"=>"opciones.legacy.117",
 						"nombre"=>"Devolucion por Comision",
 						"comando"=>"TBL",
 						"orden"=>16,
@@ -988,6 +1128,7 @@
 						"ruta"=>"teso-devolucion-comision-crear",
 					],
 					[
+						"llave"=>"opciones.legacy.118",
 						"nombre"=>"Cierre Diario",
 						"comando"=>"TBM",
 						"orden"=>17,
@@ -997,6 +1138,7 @@
 
 					//DESACTIVA
 					[
+						"llave"=>"opciones.legacy.119",
 						"nombre"=>"Reconocimiento de Ingresos Internos",
 						"comando"=>"TBD",
 						"orden"=>4,
@@ -1004,6 +1146,7 @@
 						"ruta"=>"teso-ingresosLiquidacionIngresosCrear",
 					],
 					[
+						"llave"=>"opciones.legacy.120",
 						"nombre"=>"Reconocimiento de Ingresos",
 						"comando"=>"TIH",
 						"orden"=>4,
@@ -1011,6 +1154,7 @@
 						"ruta"=>"teso-ingresosLiquidacionIngresosCrear",
 					],
 					[
+						"llave"=>"opciones.legacy.121",
 						"nombre"=>"Comprobante Ingresos Internos",
 						"comando"=>"TBE",
 						"orden"=>5,
@@ -1018,6 +1162,7 @@
 						"ruta"=>"teso-ingresoInternoCrear",
 					],
 					[
+						"llave"=>"opciones.legacy.122",
 						"nombre"=>"Comprobante Ingresos",
 						"comando"=>"TIG",
 						"orden"=>5,
@@ -1025,6 +1170,7 @@
 						"ruta"=>"teso-ingresoInternoCrear",
 					],
 					[
+						"llave"=>"opciones.legacy.123",
 						"nombre"=>"Reconocimiento Recaudo Transferencia",
 						"comando"=>"TBF",
 						"orden"=>6,
@@ -1032,6 +1178,7 @@
 						"ruta"=>"tesoreria/liquidaciones/transferencia/buscar",
 					],
 					[
+						"llave"=>"opciones.legacy.124",
 						"nombre"=>"Liquidacion de bienes y servicios",
 						"comando"=>"TBN",
 						"orden"=>14,
@@ -1039,6 +1186,7 @@
 						"ruta"=>"teso-liquidabienesservicios",
 					],
 					[
+						"llave"=>"opciones.legacy.125",
 						"nombre"=>"Ingreso de bienes y servicios",
 						"comando"=>"TBO",
 						"orden"=>15,
@@ -1046,6 +1194,7 @@
 						"ruta"=>"teso-ingresoBienesServicios",
 					],
 					[
+						"llave"=>"opciones.legacy.126",
 						"nombre"=>"Otros recaudos",
 						"comando"=>"TBA",
 						"orden"=>1,
@@ -1053,6 +1202,7 @@
 						"ruta"=>"tesoreria/ingresos/otros-recaudos/buscar",
 					],
 					[
+						"llave"=>"opciones.legacy.127",
 						"nombre"=>"Liquidar Predial",
 						"comando"=>"TRA",
 						"orden"=>1,
@@ -1060,6 +1210,7 @@
 						"ruta"=>"teso-predial",
 					],
 					[
+						"llave"=>"opciones.legacy.128",
 						"nombre"=>"Liquidación Bienes y Sevicios",
 						"comando"=>"",
 						"orden"=>1,
@@ -1067,6 +1218,7 @@
 						"ruta"=>"teso-liquidabienesservicios",
 					],
 					[
+						"llave"=>"opciones.legacy.129",
 						"nombre"=>"Ingresos Internos",
 						"comando"=>"TRH",
 						"orden"=>1,
@@ -1074,6 +1226,7 @@
 						"ruta"=>"teso-ingresoInternoCrear",
 					],
 					[
+						"llave"=>"opciones.legacy.130",
 						"nombre"=>"Anular Ingreso Interno",
 						"comando"=>"TRI",
 						"orden"=>1,
@@ -1081,6 +1234,7 @@
 						"ruta"=>"teso-anulasinrecibocaja",
 					],
 					[
+						"llave"=>"opciones.legacy.131",
 						"nombre"=>"Ingresos Sin Indentificar",
 						"comando"=>"TRK",
 						"orden"=>1,
@@ -1088,6 +1242,7 @@
 						"ruta"=>"teso-sinidentificar",
 					],
 					[
+						"llave"=>"opciones.legacy.132",
 						"nombre"=>"Liquidar Recaudo Transferencia",
 						"comando"=>"TRL",
 						"orden"=>1,
@@ -1095,6 +1250,7 @@
 						"ruta"=>"teso-liquidacionRecaudoTransferencia",
 					],
 					[
+						"llave"=>"opciones.legacy.133",
 						"nombre"=>"Ingreso Superavit Fiscal",
 						"comando"=>"TRN",
 						"orden"=>1,
@@ -1102,6 +1258,7 @@
 						"ruta"=>"teso-superavit",
 					],
 					[
+						"llave"=>"opciones.legacy.134",
 						"nombre"=>"Ingresos Serv Publ",
 						"comando"=>"TRP",
 						"orden"=>1,
@@ -1109,6 +1266,7 @@
 						"ruta"=>"teso-sinrecibocajasp",
 					],
 					[
+						"llave"=>"opciones.legacy.135",
 						"nombre"=>"Ingreso Reservas",
 						"comando"=>"",
 						"orden"=>1,
@@ -1116,6 +1274,7 @@
 						"ruta"=>"teso-reservas",
 					],
 					[
+						"llave"=>"opciones.legacy.136",
 						"nombre"=>"Liq Ingresos Serv Publ",
 						"comando"=>"TRQ",
 						"orden"=>1,
@@ -1123,6 +1282,7 @@
 						"ruta"=>"teso-sinrecaudossp",
 					],
 					[
+						"llave"=>"opciones.legacy.137",
 						"nombre"=>"Liquidacion Predial Manual",
 						"comando"=>"TRS",
 						"orden"=>1,
@@ -1130,6 +1290,7 @@
 						"ruta"=>"teso-predial_manual",
 					],
 					[
+						"llave"=>"opciones.legacy.138",
 						"nombre"=>"Anular Ingresos Serv Publicos",
 						"comando"=>"TRR",
 						"orden"=>1,
@@ -1140,11 +1301,13 @@
 				]
 			],
 			[
+				"llave"=>"menus.legacy.19",
 				"nombre"=>"Pago",
 				"orden"=>4,
 				"estado"=>1,
 				"opciones"=>[
 					[
+						"llave"=>"opciones.legacy.139",
 						"nombre"=>"Obligaciones CCPET",
 						"comando"=>"TPA",
 						"orden"=>1,
@@ -1152,6 +1315,7 @@
 						"ruta"=>"teso-egreso-ccpet",
 					],
 					[
+						"llave"=>"opciones.legacy.140",
 						"nombre"=>"Egresos CCPET",
 						"comando"=>"TPB",
 						"orden"=>2,
@@ -1159,6 +1323,7 @@
 						"ruta"=>"teso-girarcheques-ccpet",
 					],
 					[
+						"llave"=>"opciones.legacy.141",
 						"nombre"=>"Pago Recaudo Terceros",
 						"comando"=>"TPC",
 						"orden"=>3,
@@ -1167,6 +1332,7 @@
 						"ruta"=>"tesoreria/pagos/terceros/buscar",
 					],
 					[
+						"llave"=>"opciones.legacy.142",
 						"nombre"=>"Pago Nomina",
 						"comando"=>"TPD",
 						"orden"=>4,
@@ -1174,6 +1340,7 @@
 						"ruta"=>"tesoreria/pagos/nomina/menu",
 					],
 					[
+						"llave"=>"opciones.legacy.143",
 						"nombre"=>"Notas DB y CR Bancos",
 						"comando"=>"TPE",
 						"orden"=>5,
@@ -1181,6 +1348,7 @@
 						"ruta"=>"teso-notasbancarias_new",
 					],
 					[
+						"llave"=>"opciones.legacy.144",
 						"nombre"=>"Egreso No Presupuestal",
 						"comando"=>"TPF",
 						"orden"=>6,
@@ -1188,6 +1356,7 @@
 						"ruta"=>"teso-pagoterceros-vigant",
 					],
 					[
+						"llave"=>"opciones.legacy.145",
 						"nombre"=>"Legalizaciones de Comision",
 						"comando"=>"TPG",
 						"orden"=>7,
@@ -1195,6 +1364,7 @@
 						"ruta"=>"teso-creaLegalizacionComision",
 					],
 					[
+						"llave"=>"opciones.legacy.146",
 						"nombre"=>"Devolución de Comisión",
 						"comando"=>"TPH",
 						"orden"=>8,
@@ -1202,6 +1372,7 @@
 						"ruta"=>"teso-devolucion-comision-crear",
 					],
 					[
+						"llave"=>"opciones.legacy.147",
 						"nombre"=>"Gestion Egreso Caja Menor",
 						"comando"=>"TPI",
 						"orden"=>9,
@@ -1210,6 +1381,7 @@
 					],
 
 					[
+						"llave"=>"opciones.legacy.148",
 						"nombre"=>"Devolucióon decomision",
 						"comando"=>"TPH",
 						"orden"=>8,
@@ -1217,6 +1389,7 @@
 						"ruta"=>"teso-devolucion-comision-crear",
 					],
 					[
+						"llave"=>"opciones.legacy.149",
 						"nombre"=>"Devolucion de comision",
 						"comando"=>"TPH",
 						"orden"=>8,
@@ -1224,6 +1397,7 @@
 						"ruta"=>"teso-devolucion-comision-crear",
 					],
 					[
+						"llave"=>"opciones.legacy.150",
 						"nombre"=>"Devolución decomision",
 						"comando"=>"TPH",
 						"orden"=>8,
@@ -1231,6 +1405,7 @@
 						"ruta"=>"teso-devolucion-comision-crear",
 					],
 					[
+						"llave"=>"opciones.legacy.151",
 						"nombre"=>"Obligaciones",
 						"comando"=>"TPA",
 						"orden"=>1,
@@ -1238,6 +1413,7 @@
 						"ruta"=>"teso-egreso-ccpet",
 					],
 					[
+						"llave"=>"opciones.legacy.152",
 						"nombre"=>"Cuenta por pagar CCPET",
 						"comando"=>"TPA",
 						"orden"=>1,
@@ -1245,6 +1421,7 @@
 						"ruta"=>"teso-egreso-ccpet",
 					],
 					[
+						"llave"=>"opciones.legacy.153",
 						"nombre"=>"Egreso",
 						"comando"=>"TPB",
 						"orden"=>2,
@@ -1252,6 +1429,7 @@
 						"ruta"=>"teso-girarcheques-ccpet",
 					],
 					[
+						"llave"=>"opciones.legacy.154",
 						"nombre"=>"Egreso",
 						"comando"=>"TPB",
 						"orden"=>2,
@@ -1259,6 +1437,7 @@
 						"ruta"=>"teso-girarcheques-ccpet",
 					],
 					[
+						"llave"=>"opciones.legacy.155",
 						"nombre"=>"Egreso CCPET",
 						"comando"=>"TPB",
 						"orden"=>2,
@@ -1266,6 +1445,7 @@
 						"ruta"=>"teso-girarcheques-ccpet",
 					],
 					[
+						"llave"=>"opciones.legacy.156",
 						"nombre"=>"Otros Egreso",
 						"comando"=>"TPB",
 						"orden"=>2,
@@ -1273,6 +1453,7 @@
 						"ruta"=>"",
 					],
 					[
+						"llave"=>"opciones.legacy.157",
 						"nombre"=>"Otros Egresos",
 						"comando"=>"TPB",
 						"orden"=>2,
@@ -1280,6 +1461,7 @@
 						"ruta"=>"",
 					],
 					[
+						"llave"=>"opciones.legacy.158",
 						"nombre"=>"Nota DB y CR Bancos",
 						"comando"=>"TPE",
 						"orden"=>5,
@@ -1287,6 +1469,7 @@
 						"ruta"=>"teso-notasbancarias_new",
 					],
 					[
+						"llave"=>"opciones.legacy.159",
 						"nombre"=>"Cuentas por Pagar",
 						"comando"=>"TPA",
 						"orden"=>5,
@@ -1296,11 +1479,13 @@
 				]
 			],
 			[
+				"llave"=>"menus.legacy.20",
 				"nombre"=>"Traslados",
 				"orden"=>5,
 				"estado"=>1,
 				"opciones"=>[
 					[
+						"llave"=>"opciones.legacy.160",
 						"nombre"=>"Consignaciones",
 						"comando"=>"TTA",
 						"orden"=>1,
@@ -1308,6 +1493,7 @@
 						"ruta"=>"tesoreria/traslados/consignaciones/buscar",
 					],
 					[
+						"llave"=>"opciones.legacy.161",
 						"nombre"=>"Traslados Bancos",
 						"comando"=>"TTB",
 						"orden"=>2,
@@ -1315,6 +1501,7 @@
 						"ruta"=>"teso-traslados",
 					],
 					[
+						"llave"=>"opciones.legacy.162",
 						"nombre"=>"Traslado Bancos",
 						"comando"=>"TTB",
 						"orden"=>2,
@@ -1324,11 +1511,13 @@
 				]
 			],
 			[
+				"llave"=>"menus.legacy.21",
 				"nombre"=>"Herramientas",
 				"orden"=>6,
 				"estado"=>1,
 				"opciones"=>[
 					[
+						"llave"=>"opciones.legacy.163",
 						"nombre"=>"Certificados",
 						"comando"=>"THA",
 						"orden"=>1,
@@ -1336,6 +1525,7 @@
 						"ruta"=>"teso-certificados",
 					],
 					[
+						"llave"=>"opciones.legacy.164",
 						"nombre"=>"Declaracion de Retenciones",
 						"comando"=>"THB",
 						"orden"=>2,
@@ -1343,6 +1533,7 @@
 						"ruta"=>"tesoreria/herramientas/declaracion-retenciones/menu",
 					],
 					[
+						"llave"=>"opciones.legacy.165",
 						"nombre"=>"Relacion Fuente - Banco",
 						"comando"=>"THC",
 						"orden"=>3,
@@ -1350,6 +1541,7 @@
 						"ruta"=>"teso-relacionCuentasBancariosFuentesCCPET",
 					],
 					[
+						"llave"=>"opciones.legacy.166",
 						"nombre"=>"Recibos de Caja Masivos",
 						"comando"=>"THD",
 						"orden"=>4,
@@ -1357,6 +1549,7 @@
 						"ruta"=>"teso-planosbusca",
 					],
 					[
+						"llave"=>"opciones.legacy.167",
 						"nombre"=>"Cambio de Banco",
 						"comando"=>"THE",
 						"orden"=>5,
@@ -1364,6 +1557,7 @@
 						"ruta"=>"teso-modificabancos",
 					],
 					[
+						"llave"=>"opciones.legacy.168",
 						"nombre"=>"Imprimir Obligaciones",
 						"comando"=>"THF",
 						"orden"=>6,
@@ -1371,6 +1565,7 @@
 						"ruta"=>"teso-imprimeObligaciones",
 					],
 					[
+						"llave"=>"opciones.legacy.169",
 						"nombre"=>"Imprimir Egresos",
 						"comando"=>"THG",
 						"orden"=>7,
@@ -1378,6 +1573,7 @@
 						"ruta"=>"teso-imprimeEgresos",
 					],
 					[
+						"llave"=>"opciones.legacy.170",
 						"nombre"=>"Imprimir Egresos No Presupuestales",
 						"comando"=>"THH",
 						"orden"=>8,
@@ -1385,6 +1581,7 @@
 						"ruta"=>"teso-imprimeOtrosEgresos",
 					],
 					[
+						"llave"=>"opciones.legacy.171",
 						"nombre"=>"Notificacion de Embargo",
 						"comando"=>"THI",
 						"orden"=>9,
@@ -1392,6 +1589,7 @@
 						"ruta"=>"teso-notificacion-embargo-crear",
 					],
 					[
+						"llave"=>"opciones.legacy.172",
 						"nombre"=>"Imprimir Legalizaciones",
 						"comando"=>"THJ",
 						"orden"=>10,
@@ -1399,6 +1597,7 @@
 						"ruta"=>"TesoImprimirLegalizaciones/buscar",
 					],
 					[
+						"llave"=>"opciones.legacy.173",
 						"nombre"=>"Tasificar predial",
 						"comando"=>"",
 						"orden"=>10,
@@ -1406,6 +1605,7 @@
 						"ruta"=>"teso-ams-tasificar",
 					],
 					[
+						"llave"=>"opciones.legacy.174",
 						"nombre"=>"Importar Informacion IGAC",
 						"comando"=>"",
 						"orden"=>10,
@@ -1413,6 +1613,7 @@
 						"ruta"=>"teso-ams-uploadigac",
 					],
 					[
+						"llave"=>"opciones.legacy.175",
 						"nombre"=>"Generar Paz y Salvo",
 						"comando"=>"THE",
 						"orden"=>10,
@@ -1420,6 +1621,7 @@
 						"ruta"=>"teso-pazysalvo",
 					],
 					[
+						"llave"=>"opciones.legacy.176",
 						"nombre"=>"Conciliacion Ppto / Contabilidad",
 						"comando"=>"THF",
 						"orden"=>10,
@@ -1427,6 +1629,7 @@
 						"ruta"=>"teso-conciliacionpptocon",
 					],
 					[
+						"llave"=>"opciones.legacy.177",
 						"nombre"=>"Cambiar Bancos",
 						"comando"=>"THI",
 						"orden"=>10,
@@ -1436,11 +1639,13 @@
 				]
 			],
 			[
+				"llave"=>"menus.legacy.22",
 				"nombre"=>"Predial",
 				"orden"=>7,
 				"estado"=>1,
 				"opciones"=>[
 					[
+						"llave"=>"opciones.legacy.178",
 						"nombre"=>"Predial",
 						"comando"=>"TFA",
 						"orden"=>1,
@@ -1450,11 +1655,13 @@
 				]
 			],
 			[
+				"llave"=>"menus.legacy.23",
 				"nombre"=>"Industria y Comercio",
 				"orden"=>8,
 				"estado"=>1,
 				"opciones"=>[
 					[
+						"llave"=>"opciones.legacy.179",
 						"nombre"=>"Registro Industria y Comercio",
 						"comando"=>"TIA",
 						"orden"=>1,
@@ -1462,6 +1669,7 @@
 						"ruta"=>"teso-inscripcionIndustriaBuscar",
 					],
 					[
+						"llave"=>"opciones.legacy.180",
 						"nombre"=>"Liquidar Industria y Comercio",
 						"comando"=>"TIB",
 						"orden"=>2,
@@ -1469,6 +1677,7 @@
 						"ruta"=>"teso-industria",
 					],
 					[
+						"llave"=>"opciones.legacy.181",
 						"nombre"=>"Códigos CIIU",
 						"comando"=>"TIC",
 						"orden"=>3,
@@ -1476,6 +1685,7 @@
 						"ruta"=>"teso-buscaactividades",
 					],
 					[
+						"llave"=>"opciones.legacy.182",
 						"nombre"=>"Retenciones Industria y Comercio",
 						"comando"=>"",
 						"orden"=>4,
@@ -1483,6 +1693,7 @@
 						"ruta"=>"tesoreria/ica/crear",
 					],
 					[
+						"llave"=>"opciones.legacy.183",
 						"nombre"=>"Actualizar Historia Industria y Comercio",
 						"comando"=>"",
 						"orden"=>5,
@@ -1490,6 +1701,7 @@
 						"ruta"=>"teso-industria_historial",
 					],
 					[
+						"llave"=>"opciones.legacy.184",
 						"nombre"=>"Formulario Industria y Comercio",
 						"comando"=>"TIA",
 						"orden"=>1,
@@ -1499,11 +1711,13 @@
 				]
 			],
 			[
+				"llave"=>"menus.legacy.24",
 				"nombre"=>"Informes",
 				"orden"=>9,
 				"estado"=>1,
 				"opciones"=>[
 					[
+						"llave"=>"opciones.legacy.185",
 						"nombre"=>"Informes Tesoreria",
 						"comando"=>"TGA",
 						"orden"=>1,
@@ -1511,6 +1725,7 @@
 						"ruta"=>"teso-informestesoreria",
 					],
 					[
+						"llave"=>"opciones.legacy.186",
 						"nombre"=>"informes Predios",
 						"comando"=>"TGB",
 						"orden"=>2,
@@ -1518,6 +1733,7 @@
 						"ruta"=>"teso-informespredios",
 					],
 					[
+						"llave"=>"opciones.legacy.187",
 						"nombre"=>"Reportes Personalizados",
 						"comando"=>"TGC",
 						"orden"=>3,
@@ -1525,6 +1741,7 @@
 						"ruta"=>"teso-reportespersonalizados",
 					],
 					[
+						"llave"=>"opciones.legacy.188",
 						"nombre"=>"Informes Retenciones",
 						"comando"=>"TGD",
 						"orden"=>4,
@@ -1532,6 +1749,7 @@
 						"ruta"=>"tesoreria/informes/retenciones/menu",
 					],
 					[
+						"llave"=>"opciones.legacy.189",
 						"nombre"=>"Reporte de legalizaciones",
 						"comando"=>"TGE",
 						"orden"=>5,
@@ -1539,6 +1757,7 @@
 						"ruta"=>"tesoreria/informes/reporte-legalizaciones/reporte",
 					],
 					[
+						"llave"=>"opciones.legacy.190",
 						"nombre"=>"Reporte Actividad ICA",
 						"comando"=>"",
 						"orden"=>6,
@@ -1548,10 +1767,12 @@
 				]
 			],
 			[
+				"llave"=>"menus.legacy.25",
 				"nombre"=>"Ingresos",
 				"estado"=>0,
 			],
 			[
+				"llave"=>"menus.legacy.26",
 				"nombre"=>"Idustria y comercio",
 				"estado"=>0,
 			]
@@ -1560,6 +1781,7 @@
 	];
 
 	const MODULO_ALMACEN = [
+		"llave"=>"modulos.legacy.6",
 		"id"=>5,"orden"=>9,
 		"nombre"=>"Almacén",
 		"img" => "modulo_almacen.png",
@@ -1568,12 +1790,14 @@
 		"menu"=>[
 			//Desactiva sección
 			[
+				"llave"=>"menus.legacy.27",
 				"nombre"=>"Procesos",
 				"estado"=>0,
 				"orden"=>2,
 			],
 
 			[
+				"llave"=>"menus.legacy.28",
 				"nombre"=>"Reportes",
 				"estado"=>0,
 				"orden"=>5,
@@ -1581,12 +1805,14 @@
 
 
 			[
+				"llave"=>"menus.legacy.29",
 				"nombre"=>"Recursos",
 				"estado"=>1,
 				"orden"=>1,
 				"opciones" =>[
 					//desactiva
 					[
+						"llave"=>"opciones.legacy.191",
 						"nombre"=>"Tipo de Movimiento",
 						"comando"=>"",
 						"orden"=>1,
@@ -1595,6 +1821,7 @@
 					],
 
 					[
+						"llave"=>"opciones.legacy.192",
 						"nombre"=>"Destino de Compra",
 						"comando"=>"",
 						"orden"=>1,
@@ -1603,6 +1830,7 @@
 					],
 
 					[
+						"llave"=>"opciones.legacy.193",
 						"nombre"=>"Parametros Almacen",
 						"comando"=>"",
 						"orden"=>1,
@@ -1611,6 +1839,7 @@
 					],
 
 					[
+						"llave"=>"opciones.legacy.194",
 						"nombre"=>"Origen Articulo",
 						"comando"=>"",
 						"orden"=>1,
@@ -1619,6 +1848,7 @@
 					],
 
 					[
+						"llave"=>"opciones.legacy.195",
 						"nombre"=>"Codigo UNSPSC",
 						"comando"=>"",
 						"orden"=>1,
@@ -1626,6 +1856,7 @@
 						"ruta"=>"",
 					],
 					[
+						"llave"=>"opciones.legacy.196",
 						"nombre"=>"Bodegas",
 						"comando"=>"",
 						"orden"=>1,
@@ -1635,6 +1866,7 @@
 
 					//activa
 					[
+						"llave"=>"opciones.legacy.197",
 						"nombre"=>"Articulos",
 						"comando"=>"",
 						"orden"=>2,
@@ -1643,6 +1875,7 @@
 					],
 
 					[
+						"llave"=>"opciones.legacy.198",
 						"nombre"=>"Unidades de medida",
 						"comando"=>"",
 						"orden"=>3,
@@ -1651,6 +1884,7 @@
 					],
 
 					[
+						"llave"=>"opciones.legacy.199",
 						"nombre"=>"Terceros",
 						"comando"=>"",
 						"orden"=>4,
@@ -1661,12 +1895,14 @@
 			],
 
 			[
+				"llave"=>"menus.legacy.30",
 				"nombre"=>"Movimientos",
 				"estado"=>1,
 				"orden"=>2,
 				"opciones"=>[
 					//desactiva
 					[
+						"llave"=>"opciones.legacy.200",
 						"nombre"=>"Entrada por servicio",
 						"comando"=>"",
 						"orden"=>1,
@@ -1675,6 +1911,7 @@
 					],
 
 					[
+						"llave"=>"opciones.legacy.201",
 						"nombre"=>"Menu registros no contables",
 						"comando"=>"",
 						"orden"=>1,
@@ -1683,6 +1920,7 @@
 					],
 
 					[
+						"llave"=>"opciones.legacy.202",
 						"nombre"=>"Certificar PAA",
 						"comando"=>"",
 						"orden"=>1,
@@ -1691,6 +1929,7 @@
 					],
 
 					[
+						"llave"=>"opciones.legacy.203",
 						"nombre"=>"Certificado PAA",
 						"comando"=>"",
 						"orden"=>1,
@@ -1699,6 +1938,7 @@
 					],
 
 					[
+						"llave"=>"opciones.legacy.204",
 						"nombre"=>"Gestion de Inventario",
 						"comando"=>"",
 						"orden"=>1,
@@ -1707,6 +1947,7 @@
 					],
 
 					[
+						"llave"=>"opciones.legacy.205",
 						"nombre"=>"Inventario Fisico",
 						"comando"=>"",
 						"orden"=>1,
@@ -1715,6 +1956,7 @@
 					],
 
 					[
+						"llave"=>"opciones.legacy.206",
 						"nombre"=>"Plan Anual de Adquisiciones",
 						"comando"=>"",
 						"orden"=>1,
@@ -1723,6 +1965,7 @@
 					],
 
 					[
+						"llave"=>"opciones.legacy.207",
 						"nombre"=>"Gestion de Servicio",
 						"comando"=>"",
 						"orden"=>1,
@@ -1731,6 +1974,7 @@
 					],
 
 					[
+						"llave"=>"opciones.legacy.208",
 						"nombre"=>"Orden de Compra",
 						"comando"=>"",
 						"orden"=>1,
@@ -1739,6 +1983,7 @@
 					],
 
 					[
+						"llave"=>"opciones.legacy.209",
 						"nombre"=>"Gestion de Reservas",
 						"comando"=>"",
 						"orden"=>1,
@@ -1747,6 +1992,7 @@
 					],
 
 					[
+						"llave"=>"opciones.legacy.210",
 						"nombre"=>"Menú de salidas",
 						"comando"=>"",
 						"orden"=>1,
@@ -1755,6 +2001,7 @@
 					],
 
 					[
+						"llave"=>"opciones.legacy.211",
 						"nombre"=>"Solicitud de Compra",
 						"comando"=>"",
 						"orden"=>1,
@@ -1764,6 +2011,7 @@
 					
 					//activa
 					[
+						"llave"=>"opciones.legacy.212",
 						"nombre"=>"Gestión inventario",
 						"comando"=>"",
 						"orden"=>1,
@@ -1772,6 +2020,7 @@
 					],
 
 					[
+						"llave"=>"opciones.legacy.213",
 						"nombre"=>"Certificado de servicio",
 						"comando"=>"",
 						"orden"=>2,
@@ -1780,6 +2029,7 @@
 					],
 
 					[
+						"llave"=>"opciones.legacy.214",
 						"nombre"=>"Registros no contables",
 						"comando"=>"",
 						"orden"=>3,
@@ -1788,6 +2038,7 @@
 					],
 
 					[
+						"llave"=>"opciones.legacy.215",
 						"nombre"=>"Menú de plan anual de adquisiciones",
 						"comando"=>"",
 						"orden"=>4,
@@ -1796,6 +2047,7 @@
 					],
 
 					[
+						"llave"=>"opciones.legacy.216",
 						"nombre"=>"Expedir certificado PAA",
 						"comando"=>"",
 						"orden"=>5,
@@ -1804,6 +2056,7 @@
 					],
 
 					[
+						"llave"=>"opciones.legacy.217",
 						"nombre"=>"Expedir certificado de PAA",
 						"comando"=>"",
 						"orden"=>6,
@@ -1814,12 +2067,14 @@
 			],
 
 			[
+				"llave"=>"menus.legacy.31",
 				"nombre"=>"Herramientas",
 				"estado"=>1,
 				"orden"=>3,
 				"opciones"=> [
 					//Desactiva
 					[
+						"llave"=>"opciones.legacy.218",
 						"nombre"=>"Menu de Actos",
 						"comando"=>"",
 						"orden"=>1,
@@ -1828,6 +2083,7 @@
 					],
 
 					[
+						"llave"=>"opciones.legacy.219",
 						"nombre"=>"Inventario Extracontable",
 						"comando"=>"",
 						"orden"=>1,
@@ -1836,6 +2092,7 @@
 					],
 
 					[
+						"llave"=>"opciones.legacy.220",
 						"nombre"=>"Programación Contable",
 						"comando"=>"",
 						"orden"=>1,
@@ -1845,6 +2102,7 @@
 
 					//Activas
 					[
+						"llave"=>"opciones.legacy.221",
 						"nombre"=>"Actos administrativos",
 						"comando"=>"",
 						"orden"=>1,
@@ -1853,6 +2111,7 @@
 					],
 
 					[
+						"llave"=>"opciones.legacy.222",
 						"nombre"=>"Inventario extracontable",
 						"comando"=>"",
 						"orden"=>2,
@@ -1864,12 +2123,14 @@
 
 
 			[
+				"llave"=>"menus.legacy.32",
 				"nombre"=>"Informes",
 				"estado"=>1,
 				"orden"=>4,
 				"opciones"=> [
 					//Desactiva
 					[
+						"llave"=>"opciones.legacy.223",
 						"nombre"=>"Listado Reservas",
 						"comando"=>"",
 						"orden"=>1,
@@ -1879,6 +2140,7 @@
 
 					//Activa
 					[
+						"llave"=>"opciones.legacy.224",
 						"nombre"=>"Kardex",
 						"comando"=>"",
 						"orden"=>1,
@@ -1887,6 +2149,7 @@
 					],
 
 					[
+						"llave"=>"opciones.legacy.225",
 						"nombre"=>"Saldo inventario",
 						"comando"=>"",
 						"orden"=>2,
@@ -1895,6 +2158,7 @@
 					],
 
 					[
+						"llave"=>"opciones.legacy.226",
 						"nombre"=>"Informe movimientos",
 						"comando"=>"",
 						"orden"=>3,
@@ -1903,6 +2167,7 @@
 					],
 
 					[
+						"llave"=>"opciones.legacy.227",
 						"nombre"=>"Kardex - registros no contables",
 						"comando"=>"",
 						"orden"=>4,
@@ -1911,6 +2176,7 @@
 					],
 
 					[
+						"llave"=>"opciones.legacy.228",
 						"nombre"=>"Seguimiento de PAA",
 						"comando"=>"",
 						"orden"=>5,
@@ -1923,6 +2189,7 @@
 	];
 
 	const MODULO_ACTIVOS_FIJOS = [
+		"llave"=>"modulos.legacy.7",
 		"id"=>6,
 		"orden"=>8,
 		"nombre"=>
@@ -1932,17 +2199,20 @@
 		"estado"=>1,
 		"menu"=> [
 			[
+				"llave"=>"menus.legacy.33",
 				"nombre" => "Reportes",
 				"estado" => 0
 			],
 
 			[
+				"llave"=>"menus.legacy.34",
 				"nombre" => "Recursos",
 				"estado" => 1,
 				"orden" => 1,
 				"opciones" => [
 					/* Desactiva */
 					[
+						"llave"=>"opciones.legacy.229",
 						"nombre" => "Prototipo",
 						"comando" => "",
 						"orden" => 2,
@@ -1951,6 +2221,7 @@
 					],
 
 					[
+						"llave"=>"opciones.legacy.230",
 						"nombre" => "Parametros Control de Activos",
 						"comando" => "",
 						"orden" => 4,
@@ -1959,6 +2230,7 @@
 					],
 
 					[
+						"llave"=>"opciones.legacy.231",
 						"nombre" => "Clasificación de activos",
 						"comando" => "",
 						"orden" => 1,
@@ -1967,6 +2239,7 @@
 					],
 
 					[
+						"llave"=>"opciones.legacy.232",
 						"nombre" => "Activar Areas AF",
 						"comando" => "",
 						"orden" => 1,
@@ -1975,6 +2248,7 @@
 					],
 
 					[
+						"llave"=>"opciones.legacy.233",
 						"nombre" => "Tipo de Movimiento CA",
 						"comando" => "",
 						"orden" => 1,
@@ -1983,6 +2257,7 @@
 					],
 
 					[
+						"llave"=>"opciones.legacy.234",
 						"nombre" => "Origen activos",
 						"comando" => "",
 						"orden" => 1,
@@ -1991,6 +2266,7 @@
 					],
 
 					[
+						"llave"=>"opciones.legacy.235",
 						"nombre" => "Disposicion De Los Activos",
 						"comando" => "",
 						"orden" => 1,
@@ -1999,6 +2275,7 @@
 					],
 
 					[
+						"llave"=>"opciones.legacy.236",
 						"nombre" => "Parametros Control de Activos",
 						"comando" => "",
 						"orden" => 1,
@@ -2008,6 +2285,7 @@
 					
 					/* Activa */
 					[
+						"llave"=>"opciones.legacy.237",
 						"nombre" => "Terceros",
 						"comando" => "",
 						"orden" => 1,
@@ -2016,6 +2294,7 @@
 					],
 
 					[
+						"llave"=>"opciones.legacy.238",
 						"nombre" => "Prototipos",
 						"comando" => "",
 						"orden" => 2,
@@ -2024,6 +2303,7 @@
 					],
 
 					[
+						"llave"=>"opciones.legacy.239",
 						"nombre" => "Ubicaciones",
 						"comando" => "",
 						"orden" => 3,
@@ -2034,11 +2314,13 @@
 			],
 
 			[
+				"llave"=>"menus.legacy.35",
 				"nombre" => "Procesos",
 				"estado" => 1,
 				"orden" => 2,
 				"opciones" => [
 					[
+						"llave"=>"opciones.legacy.240",
 						"nombre" => "Gestion de los activos",
 						"comando" => "",
 						"orden" => 1,
@@ -2049,12 +2331,14 @@
 			],
 
 			[
+				"llave"=>"menus.legacy.36",
 				"nombre" => "Herramientas",
 				"estado" => 1,
 				"orden" => 3,
 				"opciones" => [
 					/* Desactiva */
 					[
+						"llave"=>"opciones.legacy.241",
 						"nombre" => "Recuperacion / Donacion de Activos",
 						"comando" => "",
 						"orden" => 1,
@@ -2063,6 +2347,7 @@
 					],
 
 					[
+						"llave"=>"opciones.legacy.242",
 						"nombre" => "Programación Contable",
 						"comando" => "",
 						"orden" => 1,
@@ -2071,6 +2356,7 @@
 					],
 
 					[
+						"llave"=>"opciones.legacy.243",
 						"nombre" => "Construir Activos",
 						"comando" => "",
 						"orden" => 1,
@@ -2079,6 +2365,7 @@
 					],
 
 					[
+						"llave"=>"opciones.legacy.244",
 						"nombre" => "Menu de certificados",
 						"comando" => "",
 						"orden" => 1,
@@ -2088,6 +2375,7 @@
 
 					/* Activa */
 					[
+						"llave"=>"opciones.legacy.245",
 						"nombre" => "Menu certificados",
 						"comando" => "",
 						"orden" => 1,
@@ -2098,12 +2386,14 @@
 			],
 
 			[
+				"llave"=>"menus.legacy.37",
 				"nombre" => "Informes",
 				"estado" => 1,
 				"orden" => 4,
 				"opciones" => [
 					/* Desactiva */
 					[
+						"llave"=>"opciones.legacy.246",
 						"nombre" => "Reporte Activos",
 						"comando" => "",
 						"orden" => 1,
@@ -2112,6 +2402,7 @@
 					],
 
 					[
+						"llave"=>"opciones.legacy.247",
 						"nombre" => "Hoja Inventario",
 						"comando" => "",
 						"orden" => 1,
@@ -2120,6 +2411,7 @@
 					],
 
 					[
+						"llave"=>"opciones.legacy.248",
 						"nombre" => "Ficha técnica activo",
 						"comando" => "",
 						"orden" => 2,
@@ -2128,6 +2420,7 @@
 					],
 
 					[
+						"llave"=>"opciones.legacy.249",
 						"nombre" => "Reporte contraloria",
 						"comando" => "",
 						"orden" => 3,
@@ -2138,6 +2431,7 @@
 					/* Activa */
 
 					[
+						"llave"=>"opciones.legacy.250",
 						"nombre" => "Reporte de activos",
 						"comando" => "",
 						"orden" => 1,
@@ -2146,6 +2440,7 @@
 					],
 					
 					[
+						"llave"=>"opciones.legacy.251",
 						"nombre" => "Ficha tecnica activo",
 						"comando" => "",
 						"orden" => 2,
@@ -2154,6 +2449,7 @@
 					],
 
 					[
+						"llave"=>"opciones.legacy.252",
 						"nombre" => "Reporte contraloria",
 						"comando" => "",
 						"orden" => 3,
@@ -2166,6 +2462,7 @@
 	];
 
 	const MODULO_MIPG = [
+		"llave"=>"modulos.legacy.8",
 		"id"=>7,
 		"orden"=>6,
 		"nombre"=>"Herramientas MIPG",
@@ -2174,16 +2471,19 @@
 		"estado"=>1,
 		"menu"=>[
 			[
+				"llave"=>"menus.legacy.38",
 				"nombre"=>"Recursos",
 				"estado"=>1,
 				"orden"=>1,
 			],
 			[
+				"llave"=>"menus.legacy.39",
 				"nombre"=>"Procesos",
 				"estado"=>1,
 				"orden"=>2,
 				"opciones"=>[
 					[
+						"llave"=>"opciones.legacy.253",
 						"nombre"=>"Atención al Ciudadano",
 						"comando"=>"EPA",
 						"orden"=>1,
@@ -2191,6 +2491,7 @@
 						"ruta"=>"plan-acradicacionbuscar",
 					],
 					[
+						"llave"=>"opciones.legacy.254",
 						"nombre"=>"Gestión de Tareas Ideal 10",
 						"comando"=>"EPG",
 						"orden"=>2,
@@ -2198,6 +2499,7 @@
 						"ruta"=>"plan-actareasbusca",
 					],
 					[
+						"llave"=>"opciones.legacy.255",
 						"nombre"=>"Gestion Plan de Desarrollo",
 						"comando"=>"EPB",
 						"orden"=>3,
@@ -2205,6 +2507,7 @@
 						"ruta"=>"plan-plandesarrollobusca",
 					],
 					[
+						"llave"=>"opciones.legacy.256",
 						"nombre"=>"Asignar Tarea",
 						"comando"=>"EPC",
 						"orden"=>4,
@@ -2212,6 +2515,7 @@
 						"ruta"=>"plan-tareaasignar",
 					],
 					[
+						"llave"=>"opciones.legacy.257",
 						"nombre"=>"Agenda Spid",
 						"comando"=>"EPD",
 						"orden"=>5,
@@ -2219,6 +2523,7 @@
 						"ruta"=>"plan-agenda",
 					],
 					[
+						"llave"=>"opciones.legacy.258",
 						"nombre"=>"Tareas Spid",
 						"comando"=>"EPE",
 						"orden"=>6,
@@ -2226,6 +2531,7 @@
 						"ruta"=>"plan-tareasbuscar",
 					],
 					[
+						"llave"=>"opciones.legacy.259",
 						"nombre"=>"Publicaciones Spid",
 						"comando"=>"EPF",
 						"orden"=>7,
@@ -2233,6 +2539,7 @@
 						"ruta"=>"plan-informacionbuscar",
 					],
 					[
+						"llave"=>"opciones.legacy.260",
 						"nombre"=>"Gestión de Tareas Spid",
 						"comando"=>"EPG",
 						"orden"=>1,
@@ -2242,11 +2549,13 @@
 				]
 			],
 			[
+				"llave"=>"menus.legacy.40",
 				"nombre"=>"Herramientas",
 				"estado"=>1,
 				"orden"=>3,
 			],
 			[
+				"llave"=>"menus.legacy.41",
 				"nombre"=>"Reportes",
 				"estado"=>1,
 				"orden"=>4,
@@ -2255,6 +2564,7 @@
 	];
 
 	const MODULO_CONTRATACION = [
+		"llave"=>"modulos.legacy.9",
 		"id"=>8,
 		"orden"=>2,
 		"nombre"=>"Contratación",
@@ -2264,6 +2574,7 @@
 	];
 
 	const MODULO_PLANEACION = [
+		"llave"=>"modulos.legacy.10",
 		"id"=>9,
 		"orden"=>4,
 		"nombre"=>"Planeación",
@@ -2272,16 +2583,19 @@
 		"estado"=>1,
 		"menu"=>[
 			[
+				"llave"=>"menus.legacy.42",
 				"nombre"=>"Recursos",
 				"estado"=>0,
 			],
 			[
+				"llave"=>"menus.legacy.43",
 				"nombre"=>"Procesos",
 				"estado"=>1,
 				"orden"=>2,
 				"opciones"=>[
 					//Desactivar
 					[
+						"llave"=>"opciones.legacy.261",
 						"nombre"=>"Expedir Certificado BPIM",
 						"comando"=>"",
 						"orden"=>1,
@@ -2289,6 +2603,7 @@
 						"ruta"=>"plan-expedirbppim",
 					],
 					[
+						"llave"=>"opciones.legacy.262",
 						"nombre"=>"Menú de plan estrategico",
 						"comando"=>"",
 						"orden"=>1,
@@ -2296,6 +2611,7 @@
 						"ruta"=>"plan-menuPlanEstrategico",
 					],
 					[
+						"llave"=>"opciones.legacy.263",
 						"nombre"=>"Menú de plan plurianual",
 						"comando"=>"",
 						"orden"=>1,
@@ -2303,6 +2619,7 @@
 						"ruta"=>"plan-menuPlanPlurianual",
 					],
 					[
+						"llave"=>"opciones.legacy.264",
 						"nombre"=>"Menú de plan indicativo",
 						"comando"=>"",
 						"orden"=>1,
@@ -2310,6 +2627,7 @@
 						"ruta"=>"plan-menuPlanIndicativo",
 					],
 					[
+						"llave"=>"opciones.legacy.265",
 						"nombre"=>"Certificacion de banco de programas y proyectos",
 						"comando"=>"",
 						"orden"=>1,
@@ -2317,6 +2635,7 @@
 						"ruta"=>"",
 					],
 					[
+						"llave"=>"opciones.legacy.266",
 						"nombre"=>"Menú de plan anual de adquisiciones",
 						"comando"=>"",
 						"orden"=>7,
@@ -2324,6 +2643,7 @@
 						"ruta"=>"plan-menuPlanAnualAdquisiciones",
 					],
 					[
+						"llave"=>"opciones.legacy.267",
 						"nombre"=>"Menú de plan Anual de Adquisiciones",
 						"comando"=>"",
 						"orden"=>7,
@@ -2331,6 +2651,7 @@
 						"ruta"=>"plan-menuPlanAnualAdquisiciones",
 					],
 					[
+						"llave"=>"opciones.legacy.268",
 						"nombre"=>"Menu plan Anual de Adquisiciones",
 						"comando"=>"",
 						"orden"=>7,
@@ -2338,6 +2659,7 @@
 						"ruta"=>"plan-menuPlanAnualAdquisiciones",
 					],
 					[
+						"llave"=>"opciones.legacy.269",
 						"nombre"=>"Listado de plan anual de adquisiciones",
 						"comando"=>"",
 						"orden"=>8,
@@ -2345,6 +2667,7 @@
 						"ruta"=>"plan-listadoPlanCompras",
 					],
 					[
+						"llave"=>"opciones.legacy.270",
 						"nombre"=>"Expedir certificado PAA",
 						"comando"=>"",
 						"orden"=>9,
@@ -2352,6 +2675,7 @@
 						"ruta"=>"contra-expedirpaa",
 					],
 					[
+						"llave"=>"opciones.legacy.271",
 						"nombre"=>"Plan de desarrollo",
 						"comando"=>"PPAD",
 						"orden"=>1,
@@ -2359,6 +2683,7 @@
 						"ruta"=>"plan-buscaPdt",
 					],
 					[
+						"llave"=>"opciones.legacy.272",
 						"nombre"=>"Lineas estratégicas",
 						"comando"=>"PPBE",
 						"orden"=>2,
@@ -2366,6 +2691,7 @@
 						"ruta"=>"plan-buscaEjeEstrategico",
 					],
 					[
+						"llave"=>"opciones.legacy.273",
 						"nombre"=>"Plan plurianual de inversiones",
 						"comando"=>"PPCI",
 						"orden"=>3,
@@ -2373,6 +2699,7 @@
 						"ruta"=>"",
 					],
 					[
+						"llave"=>"opciones.legacy.274",
 						"nombre"=>"Plan indicativo",
 						"comando"=>"PPDI",
 						"orden"=>4,
@@ -2380,6 +2707,7 @@
 						"ruta"=>"planeacion/procesos/plan-indicativo/buscar",
 					],
 					[
+						"llave"=>"opciones.legacy.275",
 						"nombre"=>"Banco de proyectos",
 						"comando"=>"PPEP",
 						"orden"=>5,
@@ -2387,6 +2715,7 @@
 						"ruta"=>"planeacion/procesos/banco-proyectos/buscar",
 					],
 					[
+						"llave"=>"opciones.legacy.276",
 						"nombre"=>"Banco de proyectos",
 						"comando"=>"PPEP",
 						"orden"=>5,
@@ -2394,6 +2723,7 @@
 						"ruta"=>"planeacion/procesos/banco-proyectos/buscar",
 					],
 					[
+						"llave"=>"opciones.legacy.277",
 						"nombre"=>"Atención al Ciudadano",
 						"comando"=>"EPA",
 						"orden"=>5,
@@ -2401,6 +2731,7 @@
 						"ruta"=>"plan-acradicacionbuscar",
 					],
 					[
+						"llave"=>"opciones.legacy.278",
 						"nombre"=>"Gestion Plan de Desarrollo",
 						"comando"=>"EPB",
 						"orden"=>5,
@@ -2408,6 +2739,7 @@
 						"ruta"=>"plan-plandesarrollobusca",
 					],
 					[
+						"llave"=>"opciones.legacy.279",
 						"nombre"=>"Asignar Tarea",
 						"comando"=>"EPC",
 						"orden"=>5,
@@ -2415,6 +2747,7 @@
 						"ruta"=>"plan-tareaasignar",
 					],
 					[
+						"llave"=>"opciones.legacy.280",
 						"nombre"=>"Agenda Spid",
 						"comando"=>"EPD",
 						"orden"=>5,
@@ -2422,6 +2755,7 @@
 						"ruta"=>"plan-agenda",
 					],
 					[
+						"llave"=>"opciones.legacy.281",
 						"nombre"=>"Tareas Spid",
 						"comando"=>"EPE",
 						"orden"=>5,
@@ -2429,6 +2763,7 @@
 						"ruta"=>"plan-tareasbuscar",
 					],
 					[
+						"llave"=>"opciones.legacy.282",
 						"nombre"=>"Publicaciones Spid",
 						"comando"=>"EPF",
 						"orden"=>5,
@@ -2436,6 +2771,7 @@
 						"ruta"=>"plan-informacionbuscar",
 					],
 					[
+						"llave"=>"opciones.legacy.283",
 						"nombre"=>"Gestión de Tareas Spid",
 						"comando"=>"EPG",
 						"orden"=>5,
@@ -2445,6 +2781,7 @@
 
 					//Nuevas opciones
 					[
+						"llave"=>"opciones.legacy.284",
 						"nombre"=>"Inscripcion de proyectos",
 						"comando"=>"PPFP",
 						"orden"=>6,
@@ -2452,6 +2789,7 @@
 						"ruta"=>"planeacion/procesos/inscripcion-proyecto/buscar",
 					],
 					[
+						"llave"=>"opciones.legacy.285",
 						"nombre"=>"Radicación de Proyectos",
 						"comando"=>"",
 						"orden"=>6,
@@ -2459,6 +2797,7 @@
 						"ruta"=>"plan-bancoproyctos",
 					],
 					[
+						"llave"=>"opciones.legacy.286",
 						"nombre"=>"Solicitud de certificado PAA",
 						"comando"=>"",
 						"orden"=>6,
@@ -2468,11 +2807,13 @@
 				],
 				"secciones"=>[
 					[
+						"llave"=>"secciones.legacy.1",
 						"nombre"=>"Ciclo de proyecto",
 						"orden"=>1,
 						"estado"=>1,
 						"opciones"=>[
 							[
+								"llave"=>"opciones.legacy.287",
 								"nombre"=>"Solicitud de proyecto",
 								"comando"=>"PSAC",
 								"orden"=>1,
@@ -2480,6 +2821,7 @@
 								"ruta"=>"planeacion/procesos/solicitud-proyecto/buscar",
 							],
 							[
+								"llave"=>"opciones.legacy.288",
 								"nombre"=>"Certificado de proyecto",
 								"comando"=>"PSBC",
 								"orden"=>2,
@@ -2489,12 +2831,14 @@
 						]
 					],
 					[
+						"llave"=>"secciones.legacy.2",
 						"nombre"=>"Modificaciones al proyecto",
 						"orden"=>2,
 						"estado"=>1,
 						"opciones"=>[
 
 							[
+								"llave"=>"opciones.legacy.289",
 								"nombre"=>"Actos Administrativos",
 								"comando"=>"PPMP",
 								"estado"=>1,
@@ -2502,6 +2846,7 @@
 								"ruta"=>"planeacion/procesos/acto-administrativo/crear",
 							],
 							[
+								"llave"=>"opciones.legacy.290",
 								"nombre"=>"Modificación al proyecto",
 								"comando"=>"PPMP",
 								"estado"=>1,
@@ -2513,17 +2858,20 @@
 				],
 			],
 			[
+				"llave"=>"menus.legacy.44",
 				"nombre"=>"Herramientas",
 				"estado"=>0,
 				"orden"=>1,
 			],
 			[
+				"llave"=>"menus.legacy.45",
 				"nombre"=>"Reportes",
 				"estado"=>1,
 				"orden"=>3,
 				"opciones"=> [
 					//Desactivar opciones
 					[
+						"llave"=>"opciones.legacy.291",
 						"nombre"=>"Indicadores",
 						"comando"=>"",
 						"orden"=>1,
@@ -2531,6 +2879,7 @@
 						"ruta"=>"plan-infoindicadores",
 					],
 					[
+						"llave"=>"opciones.legacy.292",
 						"nombre"=>"Informe Contratos",
 						"comando"=>"",
 						"orden"=>1,
@@ -2538,6 +2887,7 @@
 						"ruta"=>"plan-informegestioncontratos",
 					],
 					[
+						"llave"=>"opciones.legacy.293",
 						"nombre"=>"Historial Publicaciones",
 						"comando"=>"",
 						"orden"=>1,
@@ -2545,6 +2895,7 @@
 						"ruta"=>"plan-historialpubli",
 					],
 					[
+						"llave"=>"opciones.legacy.294",
 						"nombre"=>"Reporte Documentos Radicados",
 						"comando"=>"",
 						"orden"=>1,
@@ -2552,6 +2903,7 @@
 						"ruta"=>"plan-acreportesphp",
 					],
 					[
+						"llave"=>"opciones.legacy.295",
 						"nombre"=>"Saldos Rubros",
 						"comando"=>"",
 						"orden"=>1,
@@ -2559,6 +2911,7 @@
 						"ruta"=>"plan-saldoscuentas",
 					],
 					[
+						"llave"=>"opciones.legacy.296",
 						"nombre"=>"Tareas Dependencias",
 						"comando"=>"",
 						"orden"=>1,
@@ -2566,6 +2919,7 @@
 						"ruta"=>"plan-tareasdependencias",
 					],
 					[
+						"llave"=>"opciones.legacy.297",
 						"nombre"=>"Ejecuciones presupuestales",
 						"comando"=>"",
 						"orden"=>1,
@@ -2573,6 +2927,7 @@
 						"ruta"=>"",
 					],
 					[
+						"llave"=>"opciones.legacy.298",
 						"nombre"=>"Saldo Bancario",
 						"comando"=>"",
 						"orden"=>1,
@@ -2580,6 +2935,7 @@
 						"ruta"=>"",
 					],
 					[
+						"llave"=>"opciones.legacy.299",
 						"nombre"=>"Agenda diaria",
 						"comando"=>"",
 						"orden"=>1,
@@ -2587,6 +2943,7 @@
 						"ruta"=>"",
 					],
 					[
+						"llave"=>"opciones.legacy.300",
 						"nombre"=>"Agenda diaria",
 						"comando"=>"",
 						"orden"=>1,
@@ -2596,6 +2953,7 @@
 
 					//Nuevas opciones
 					[
+						"llave"=>"opciones.legacy.301",
 						"nombre"=>"POAI",
 						"comando"=>"",
 						"orden"=>1,
@@ -2604,6 +2962,7 @@
 					],
 
 					[
+						"llave"=>"opciones.legacy.302",
 						"nombre"=>"Reporte SGP",
 						"comando"=>"",
 						"orden"=>2,
@@ -2612,6 +2971,7 @@
 					],
 
 					[
+						"llave"=>"opciones.legacy.303",
 						"nombre"=>"Seguimiento PDT",
 						"comando"=>"",
 						"orden"=>3,
@@ -2620,6 +2980,7 @@
 					],
 
 					[
+						"llave"=>"opciones.legacy.304",
 						"nombre"=>"Seguimiento PDT por fuentes",
 						"comando"=>"",
 						"orden"=>4,
@@ -2632,6 +2993,7 @@
 	];
 
 	const MODULO_SERVICIOS = [
+		"llave"=>"modulos.legacy.11",
 		"id"=>10,
 		"orden"=>13,
 		"nombre"=>"Servicios publicos",
@@ -2640,12 +3002,14 @@
 		"estado"=>1,
 		"menu"=>[
 			[
+				"llave"=>"menus.legacy.46",
 				"nombre"=>"Recursos",
 				"estado"=>1,
 				"orden"=>1,
 				"opciones"=>[
 					//Desactiva
 					[
+						"llave"=>"opciones.legacy.305",
 						"nombre"=>"Tarifas cargo fijo",
 						"comando"=>"",
 						"orden"=>1,
@@ -2655,6 +3019,7 @@
 
 					//Activa
 					[
+						"llave"=>"opciones.legacy.306",
 						"nombre"=>"Parametros",
 						"comando"=>"",
 						"orden"=>1,
@@ -2662,6 +3027,7 @@
 						"ruta"=>"servicios-publicos/recursos/parametros/crear",
 					],
 					[
+						"llave"=>"opciones.legacy.307",
 						"nombre"=>"Servicios publicos",
 						"comando"=>"",
 						"orden"=>2,
@@ -2669,6 +3035,7 @@
 						"ruta"=>"servicios-publicos/recursos/servicios/buscar",
 					],
 					[
+						"llave"=>"opciones.legacy.308",
 						"nombre"=>"Terceros",
 						"comando"=>"",
 						"orden"=>3,
@@ -2676,6 +3043,7 @@
 						"ruta"=>"serv-tercerosBuscar",
 					],
 					[
+						"llave"=>"opciones.legacy.309",
 						"nombre"=>"Estratos",
 						"comando"=>"",
 						"orden"=>4,
@@ -2683,6 +3051,7 @@
 						"ruta"=>"servicios-publicos/recursos/estratos/buscar",
 					],
 					[
+						"llave"=>"opciones.legacy.310",
 						"nombre"=>"Clase de uso",
 						"comando"=>"",
 						"orden"=>5,
@@ -2690,6 +3059,7 @@
 						"ruta"=>"servicios-publicos/recursos/clases-uso/buscar",
 					],
 					[
+						"llave"=>"opciones.legacy.311",
 						"nombre"=>"Barrios",
 						"comando"=>"",
 						"orden"=>6,
@@ -2697,6 +3067,7 @@
 						"ruta"=>"serv-buscarBarrios",
 					],
 					[
+						"llave"=>"opciones.legacy.312",
 						"nombre"=>"Rutas",
 						"comando"=>"",
 						"orden"=>7,
@@ -2704,6 +3075,7 @@
 						"ruta"=>"servicios-publicos/recursos/rutas/buscar",
 					],
 					[
+						"llave"=>"opciones.legacy.313",
 						"nombre"=>"Novedades",
 						"comando"=>"",
 						"orden"=>8,
@@ -2713,11 +3085,13 @@
 				],
 				"secciones"=>[
 					[
+						"llave"=>"secciones.legacy.3",
 						"nombre"=> "Tarifas",
 						"orden"=>9,
 						"estado"=>1,
 						"opciones"=>[
 							[
+								"llave"=>"opciones.legacy.314",
 								"nombre"=>"Cargo fijo",
 								"comando"=>"",
 								"orden"=>1,
@@ -2725,6 +3099,7 @@
 								"ruta"=>"serv-buscaCargoFijo",
 							],
 							[
+								"llave"=>"opciones.legacy.315",
 								"nombre"=>"Costo estandar",
 								"comando"=>"",
 								"orden"=>2,
@@ -2732,6 +3107,7 @@
 								"ruta"=>"serv-costos_estandarbuscar",
 							],
 							[
+								"llave"=>"opciones.legacy.316",
 								"nombre"=>"Costo variable",
 								"comando"=>"",
 								"orden"=>3,
@@ -2744,12 +3120,14 @@
 			],
 
 			[
+				"llave"=>"menus.legacy.47",
 				"nombre"=>"Procesos",
 				"estado"=>1,
 				"orden"=>2,
 				"opciones"=>[
 					//Desactiva
 					[
+						"llave"=>"opciones.legacy.317",
 						"nombre"=>"Acuerdos de Pago",
 						"comando"=>"",
 						"orden"=>9,
@@ -2758,6 +3136,7 @@
 					],
 
 					[
+						"llave"=>"opciones.legacy.318",
 						"nombre"=>"Visualizar usuarios",
 						"comando"=>"",
 						"orden"=>9,
@@ -2767,6 +3146,7 @@
 
 					//Activa
 					[
+						"llave"=>"opciones.legacy.319",
 						"nombre"=>"Usuarios",
 						"comando"=>"",
 						"orden"=>1,
@@ -2774,6 +3154,7 @@
 						"ruta"=>"servicios-publicos/procesos/usuarios/buscar",
 					],
 					[
+						"llave"=>"opciones.legacy.320",
 						"nombre"=>"Orden de ruta",
 						"comando"=>"",
 						"orden"=>2,
@@ -2781,6 +3162,7 @@
 						"ruta"=>"servicios-publicos/procesos/orden-entrega-ruta/crear",
 					],
 					[
+						"llave"=>"opciones.legacy.321",
 						"nombre"=>"Ingreso lecturas",
 						"comando"=>"",
 						"orden"=>3,
@@ -2788,6 +3170,7 @@
 						"ruta"=>"servicios-publicos/procesos/cargue-lecturas/buscar",
 					],
 					[
+						"llave"=>"opciones.legacy.322",
 						"nombre"=>"Ingreso novedades",
 						"comando"=>"",
 						"orden"=>4,
@@ -2795,6 +3178,7 @@
 						"ruta"=>"serv-asigna-novedades",
 					],
 					[
+						"llave"=>"opciones.legacy.323",
 						"nombre"=>"Criticas",
 						"comando"=>"",
 						"orden"=>5,
@@ -2802,6 +3186,7 @@
 						"ruta"=>"servicios-publicos/procesos/criticas/buscar",
 					],
 					[
+						"llave"=>"opciones.legacy.324",
 						"nombre"=>"Menu facturacion",
 						"comando"=>"",
 						"orden"=>6,
@@ -2809,6 +3194,7 @@
 						"ruta"=>"serv-menuFacturacionNew",
 					],
 					[
+						"llave"=>"opciones.legacy.325",
 						"nombre"=>"Historial facturas",
 						"comando"=>"",
 						"orden"=>7,
@@ -2816,6 +3202,7 @@
 						"ruta"=>"serv-buscarLiquidacionNew",
 					],
 					[
+						"llave"=>"opciones.legacy.326",
 						"nombre"=>"Recaudo factura",
 						"comando"=>"",
 						"orden"=>8,
@@ -2823,6 +3210,7 @@
 						"ruta"=>"serv-recaudoFactura",
 					],
 					[
+						"llave"=>"opciones.legacy.327",
 						"nombre"=>"Acuerdo de pago",
 						"comando"=>"",
 						"orden"=>9,
@@ -2830,6 +3218,7 @@
 						"ruta"=>"serv-crearAcuerdoPago",
 					],
 					[
+						"llave"=>"opciones.legacy.328",
 						"nombre"=>"Recaudo por archivo plano",
 						"comando"=>"",
 						"orden"=>10,
@@ -2837,6 +3226,7 @@
 						"ruta"=>"serv-pagoArchivoPlano",
 					],
 					[
+						"llave"=>"opciones.legacy.329",
 						"nombre"=>"Prescripcion",
 						"comando"=>"",
 						"orden"=>11,
@@ -2847,6 +3237,7 @@
 			],
 
 			[
+				"llave"=>"menus.legacy.48",
 				"nombre"=>"Herramientas",
 				"estado"=>1,
 				"orden"=>3,
@@ -2855,6 +3246,7 @@
 
 					//Activa
 					[
+						"llave"=>"opciones.legacy.330",
 						"nombre"=>"Menu certificados",
 						"comando"=>"",
 						"orden"=>1,
@@ -2862,6 +3254,7 @@
 						"ruta"=>"serv-menuCertificados",
 					],
 					[
+						"llave"=>"opciones.legacy.331",
 						"nombre"=>"Cierre diario",
 						"comando"=>"",
 						"orden"=>2,
@@ -2869,6 +3262,7 @@
 						"ruta"=>"ServCierreDiario/buscar",
 					],
 					[
+						"llave"=>"opciones.legacy.332",
 						"nombre"=>"Ajuste cartera",
 						"comando"=>"",
 						"orden"=>3,
@@ -2876,6 +3270,7 @@
 						"ruta"=>"servicios-publicos/herramientas/reversa-factura/buscar",
 					],
 					[
+						"llave"=>"opciones.legacy.333",
 						"nombre"=>"Reliquidacion factura",
 						"comando"=>"",
 						"orden"=>4,
@@ -2883,6 +3278,7 @@
 						"ruta"=>"serv-buscaReliquidaciones",
 					],
 					[
+						"llave"=>"opciones.legacy.334",
 						"nombre"=>"Gestion facturas",
 						"comando"=>"",
 						"orden"=>5,
@@ -2893,11 +3289,13 @@
 			],
 
 			[
+				"llave"=>"menus.legacy.49",
 				"nombre"=>"Informes",
 				"estado"=>1,
 				"orden"=>4,
 				"opciones"=> [
 					[
+						"llave"=>"opciones.legacy.335",
 						"nombre"=>"Menu informes",
 						"comando"=>"",
 						"orden"=>1,
@@ -2908,6 +3306,7 @@
 			],
 
 			[
+				"llave"=>"menus.legacy.50",
 				"nombre"=>"PQR",
 				"estado"=>1,
 				"orden"=>5,
@@ -2916,6 +3315,7 @@
 
 					//Activa
 					[
+						"llave"=>"opciones.legacy.336",
 						"nombre"=>"Menu PQR",
 						"comando"=>"",
 						"orden"=>1,
@@ -2928,6 +3328,7 @@
 	];
 
 	const MODULO_PRESUPUESTO_CCPET = [
+		"llave"=>"modulos.legacy.12",
 		"id"=>11,
 		"orden"=>5,
 		"nombre"=>"Presupuesto CCPET",
@@ -2936,32 +3337,39 @@
 		"estado"=>1,
 		"menu"=>[
 			[
+				"llave"=>"menus.legacy.51",
 				"nombre"=>"Recursos",
 				"estado"=>0,
 			],
 			[
+				"llave"=>"menus.legacy.52",
 				"nombre"=>"Proceso gasto",
 				"estado"=>0,
 			],
 			[
+				"llave"=>"menus.legacy.53",
 				"nombre"=>"Proceso Gastos",
 				"estado"=>0,
 			],
 			[
+				"llave"=>"menus.legacy.54",
 				"nombre"=>"Proceso Ingresos",
 				"estado"=>0,
 			],
 			[
+				"llave"=>"menus.legacy.55",
 				"nombre"=>"Procesos",
 				"orden"=>2,
 				"estado"=>1,
 				"secciones"=>[
 					[
+						"llave"=>"secciones.legacy.4",
 						"nombre"=>"Ciclo de ejecucion presupuestal",
 						"orden"=>1,
 						"estado"=>1,
 						"opciones"=>[
 							[
+								"llave"=>"opciones.legacy.337",
 								"nombre"=>"Solicitud de CDP",
 								"comando"=>"PPAS",
 								"estado"=>1,
@@ -2969,6 +3377,7 @@
 								"ruta"=>"plan-creaSolicitudCdp",
 							],
 							[
+								"llave"=>"opciones.legacy.338",
 								"nombre"=>"Certificado Disponibilidad Presupuestal",
 								"comando"=>"PPBC",
 								"estado"=>1,
@@ -2976,6 +3385,7 @@
 								"ruta"=>"ccp-gestioncdp",
 							],
 							[
+								"llave"=>"opciones.legacy.339",
 								"nombre"=>"Registro de contratos",
 								"comando"=>"PPCR",
 								"estado"=>1,
@@ -2983,6 +3393,7 @@
 								"ruta"=>"ccp-registroContratoCrear",
 							],
 							[
+								"llave"=>"opciones.legacy.340",
 								"nombre"=>"Registro Presupuestal (RP)",
 								"comando"=>"PPDR",
 								"estado"=>1,
@@ -2992,11 +3403,13 @@
 						],
 					],
 					[
+						"llave"=>"secciones.legacy.5",
 						"nombre"=>"Modificaciones al presupuesto",
 						"orden"=>2,
 						"estado"=>1,
 						"opciones"=>[
 							[
+								"llave"=>"opciones.legacy.341",
 								"nombre"=>"Captura de presupuesto inicial",
 								"comando"=>"PPMA",
 								"estado"=>1,
@@ -3004,6 +3417,7 @@
 								"ruta"=>"ccp-capturapresupuestoinicial",
 							],
 							[
+								"llave"=>"opciones.legacy.342",
 								"nombre"=>"Creacion de rubros",
 								"comando"=>"PPMB",
 								"estado"=>1,
@@ -3011,6 +3425,7 @@
 								"ruta"=>"presupuesto/procesos/creacion-rubros/crear",
 							],
 							[
+								"llave"=>"opciones.legacy.343",
 								"nombre"=>"Actos Administrativos",
 								"comando"=>"PPMC",
 								"estado"=>1,
@@ -3018,6 +3433,7 @@
 								"ruta"=>"presupuesto/procesos/acto-administrativo/crear",
 							],
 							[
+								"llave"=>"opciones.legacy.344",
 								"nombre"=>"Modificacion a la programacion presupuestal",
 								"comando"=>"PPMP",
 								"estado"=>1,
@@ -3025,6 +3441,7 @@
 								"ruta"=>"presupuesto/procesos/modificacion-programacion-presupuestal/crear",
 							],
 							[
+								"llave"=>"opciones.legacy.345",
 								"nombre"=>"Adicion",
 								"comando"=>"PPMD",
 								"estado"=>1,
@@ -3032,6 +3449,7 @@
 								"ruta"=>"ccp-adicion",
 							],
 							[
+								"llave"=>"opciones.legacy.346",
 								"nombre"=>"Reduccion",
 								"comando"=>"PPME",
 								"estado"=>1,
@@ -3039,6 +3457,7 @@
 								"ruta"=>"ccp-reduccion-vue",
 							],
 							[
+								"llave"=>"opciones.legacy.347",
 								"nombre"=>"Traslado",
 								"comando"=>"PPMF",
 								"estado"=>1,
@@ -3048,21 +3467,25 @@
 						],
 					],
 					[
+						"llave"=>"secciones.legacy.6",
 						"nombre"=>"Reintegro ciclo presupuestal",
 						"orden"=>3,
 						"estado"=>1,
 					],
 					[
+						"llave"=>"secciones.legacy.7",
 						"nombre"=>"Seguimiento constitución cierre presupuestal",
 						"orden"=>4,
 						"estado"=>1,
 					],
 					[
+						"llave"=>"secciones.legacy.8",
 						"nombre"=>"Constitución cierre presupuestal",
 						"orden"=>5,
 						"estado"=>1,
 						"opciones"=>[
 							[
+								"llave"=>"opciones.legacy.348",
 								"nombre"=>"Cuentas por pagar",
 								"comando"=>"PPCA",
 								"orden"=>1,
@@ -3070,6 +3493,7 @@
 								"ruta"=>"",
 							],
 							[
+								"llave"=>"opciones.legacy.349",
 								"nombre"=>"Reservas de apropiación",
 								"comando"=>"PPCB",
 								"orden"=>2,
@@ -3081,11 +3505,13 @@
 				],
 			],
 			[
+				"llave"=>"menus.legacy.56",
 				"nombre"=>"Reportes",
 				"orden"=>4,
 				"estado"=>1,
 				"opciones"=>[
 					[
+						"llave"=>"opciones.legacy.350",
 						"nombre"=>"Informes diari",
 						"comando"=>"",
 						"orden"=>1,
@@ -3093,6 +3519,7 @@
 						"ruta"=>"",
 					],
 					[
+						"llave"=>"opciones.legacy.351",
 						"nombre"=>"Libros Presupuestales",
 						"comando"=>"",
 						"orden"=>1,
@@ -3100,6 +3527,7 @@
 						"ruta"=>"",
 					],
 					[
+						"llave"=>"opciones.legacy.352",
 						"nombre"=>"Ejecuciones Presupuestales",
 						"comando"=>"",
 						"orden"=>1,
@@ -3107,6 +3535,7 @@
 						"ruta"=>"",
 					],
 					[
+						"llave"=>"opciones.legacy.353",
 						"nombre"=>"Reporte compromisos de inversion",
 						"comando"=>"",
 						"orden"=>1,
@@ -3114,6 +3543,7 @@
 						"ruta"=>"",
 					],
 					[
+						"llave"=>"opciones.legacy.354",
 						"nombre"=>"Reportes CDP",
 						"comando"=>"",
 						"orden"=>1,
@@ -3121,6 +3551,7 @@
 						"ruta"=>"",
 					],
 					[
+						"llave"=>"opciones.legacy.355",
 						"nombre"=>"Reportes Rps",
 						"comando"=>"",
 						"orden"=>1,
@@ -3128,6 +3559,7 @@
 						"ruta"=>"",
 					],
 					[
+						"llave"=>"opciones.legacy.356",
 						"nombre"=>"Gastos inversion",
 						"comando"=>"",
 						"orden"=>1,
@@ -3137,11 +3569,13 @@
 				],
 				"secciones"=>[
 					[
+						"llave"=>"secciones.legacy.9",
 						"nombre"=>"Detalle rubro presupuestal",
 						"orden"=>1,
 						"estado"=>1,
 						"opciones"=>[
 							[
+								"llave"=>"opciones.legacy.357",
 								"nombre"=>"Auxiliar por cuenta de gastos",
 								"comando"=>"PDAA",
 								"orden"=>1,
@@ -3149,6 +3583,7 @@
 								"ruta"=>"presupuesto/reportes/auxiliar/gastos",
 							],
 							[
+								"llave"=>"opciones.legacy.358",
 								"nombre"=>"Auxiliar por cuenta de ingresos",
 								"comando"=>"PDAB",
 								"orden"=>2,
@@ -3158,11 +3593,13 @@
 						],
 					],
 					[
+						"llave"=>"secciones.legacy.10",
 						"nombre"=>"Libros presupuestales",
 						"orden"=>2,
 						"estado"=>1,
 						"opciones"=>[
 							[
+								"llave"=>"opciones.legacy.359",
 								"nombre"=>"Auxiliar certificados de disponibilidades presupuestal",
 								"comando"=>"PRAA",
 								"orden"=>1,
@@ -3170,6 +3607,7 @@
 								"ruta"=>"ccp-informeCDP",
 							],
 							[
+								"llave"=>"opciones.legacy.360",
 								"nombre"=>"Auxiliar registros presupuestales",
 								"comando"=>"PRAB",
 								"orden"=>2,
@@ -3179,11 +3617,13 @@
 						],
 					],
 					[
+						"llave"=>"secciones.legacy.11",
 						"nombre"=>"Ejecuciones presupuestales",
 						"orden"=>3,
 						"estado"=>1,
 						"opciones"=>[
 							[
+								"llave"=>"opciones.legacy.361",
 								"nombre"=>"Ejecución de ingresos",
 								"comando"=>"PREA",
 								"orden"=>1,
@@ -3192,6 +3632,7 @@
 								"ruta"=>"presupuesto/reportes/ejecuciones/ingresos"
 							],
 							[
+								"llave"=>"opciones.legacy.362",
 								"nombre"=>"Ejecución de ingresos Ant",
 								"comando"=>"PREA",
 								"orden"=>1,
@@ -3200,6 +3641,7 @@
 								//"ruta"=>"presupuesto/reportes/ejecuciones/ingresos"
 							],
 							[
+								"llave"=>"opciones.legacy.363",
 								"nombre"=>"Ejecución de gastos - general",
 								"comando"=>"PREB",
 								"orden"=>2,
@@ -3207,6 +3649,7 @@
 								"ruta"=>"ccp-ejecucionpresupuestal-vue",
 							],
 							[
+								"llave"=>"opciones.legacy.364",
 								"nombre"=>"Ejecución de gastos - por sectores - inversion",
 								"comando"=>"PREC",
 								"orden"=>3,
@@ -3214,6 +3657,7 @@
 								"ruta"=>"ccp-ejecucionpresupuestal-inv",
 							],
 							[
+								"llave"=>"opciones.legacy.365",
 								"nombre"=>"Ejecución de gastos - CPC - Funcionamiento",
 								"comando"=>"PRED",
 								"orden"=>4,
@@ -3221,6 +3665,7 @@
 								"ruta"=>"ccp-ejecuPresuGastos",
 							],
 							[
+								"llave"=>"opciones.legacy.366",
 								"nombre"=>"Ejecución de gastos - por dependencia",
 								"comando"=>"PREE",
 								"orden"=>5,
@@ -3228,6 +3673,7 @@
 								"ruta"=>"presupuesto/reportes/ejecuciones/gastos",
 							],
 							[
+								"llave"=>"opciones.legacy.367",
 								"nombre"=>"Ejecución Presupuestal Cuipo",
 								"comando"=>"PREF",
 								"orden"=>6,
@@ -3238,11 +3684,13 @@
 						],
 					],
 					[
+						"llave"=>"secciones.legacy.12",
 						"nombre"=>"Gastos de inversion",
 						"orden"=>4,
 						"estado"=>1,
 						"opciones"=>[
 							[
+								"llave"=>"opciones.legacy.368",
 								"nombre"=>"Por Sector",
 								"comando"=>"PRGA",
 								"orden"=>1,
@@ -3250,6 +3698,7 @@
 								"ruta"=>"ccp-reportegastosinversionsector",
 							],
 							[
+								"llave"=>"opciones.legacy.369",
 								"nombre"=>"Reporte inversion por codigo indicador y meta PDM",
 								"comando"=>"PRGB",
 								"orden"=>2,
@@ -3259,11 +3708,13 @@
 						],
 					],
 					[
+						"llave"=>"secciones.legacy.13",
 						"nombre"=>"Otros reportes",
 						"orden"=>4,
 						"estado"=>1,
 						"opciones"=>[
 							[
+								"llave"=>"opciones.legacy.370",
 								"nombre"=>"Reporte disponibilidades",
 								"comando"=>"PROA",
 								"orden"=>1,
@@ -3272,6 +3723,7 @@
 								/* "ruta"=>"ccpet-informe-consolidado-cdp", */
 							],
 							[
+								"llave"=>"opciones.legacy.371",
 								"nombre"=>"Reporte compromisos",
 								"comando"=>"PROB",
 								"orden"=>2,
@@ -3280,6 +3732,7 @@
 								//"ruta"=>"ccpet-informe-consolidado-rp",
 							],
 							[
+								"llave"=>"opciones.legacy.372",
 								"nombre"=>"Reporte por fuente de recursos",
 								"comando"=>"PROC",
 								"orden"=>3,
@@ -3287,6 +3740,7 @@
 								"ruta"=>"ccp-reporteFuentesRecursos",
 							],
 							[
+								"llave"=>"opciones.legacy.373",
 								"nombre"=>"Reporte PAC",
 								"comando"=>"PROD",
 								"orden"=>4,
@@ -3294,6 +3748,7 @@
 								"ruta"=>"ccp-reportepac",
 							],
 							[
+								"llave"=>"opciones.legacy.374",
 								"nombre"=>"Reportes Registros Presupuestales - Contratos",
 								"comando"=>"PROE",
 								"orden"=>5,
@@ -3301,6 +3756,7 @@
 								"ruta"=>"ccp-buscarContratos",
 							],
 							[
+								"llave"=>"opciones.legacy.375",
 								"nombre"=>"Reportes saldos Registros Presupuestales",
 								"comando"=>"PROF",
 								"orden"=>6,
@@ -3308,6 +3764,7 @@
 								"ruta"=>"ccp-saldosrp",
 							],
 							[
+								"llave"=>"opciones.legacy.376",
 								"nombre"=>"Valor de rps por rubros presupuestales",
 								"comando"=>"PROG",
 								"orden"=>7,
@@ -3317,11 +3774,13 @@
 						],
 					],
 					[
+						"llave"=>"secciones.legacy.14",
 						"nombre"=>"Graficos",
 						"orden"=>10,
 						"estado"=>1,
 						"opciones"=>[
 							[
+								"llave"=>"opciones.legacy.377",
 								"nombre"=>"Gráfico ejecucion de ingresos",
 								"comando"=>"PGAA",
 								"orden"=>1,
@@ -3329,6 +3788,7 @@
 								"ruta"=>"ccp-ejecuPresuIngresosGraf",
 							],
 							[
+								"llave"=>"opciones.legacy.378",
 								"nombre"=>"Gráfico ejecucion de gastos",
 								"comando"=>"PGAB",
 								"orden"=>2,
@@ -3341,11 +3801,13 @@
 				
 			],
 			[
+				"llave"=>"menus.legacy.57",
 				"nombre"=>"Herramientas",
 				"orden"=>3,
 				"estado"=>1,
 				"opciones"=>[
 					[
+						"llave"=>"opciones.legacy.379",
 						"nombre"=>"Desbloquear Actos Admin",
 						"comando"=>"PHA",
 						"orden"=>1,
@@ -3353,6 +3815,7 @@
 						"ruta"=>"ccp-desbacuerdos",
 					],
 					[
+						"llave"=>"opciones.legacy.380",
 						"nombre"=>"Tipo de Norma Cuentas",
 						"comando"=>"PHB",
 						"orden"=>2,
@@ -3360,6 +3823,7 @@
 						"ruta"=>"ccp-normasbuscar",
 					],
 					[
+						"llave"=>"opciones.legacy.381",
 						"nombre"=>"Distribucion Compes",
 						"comando"=>"PHC",
 						"orden"=>3,
@@ -3367,6 +3831,7 @@
 						"ruta"=>"ccp-distribucionconpes",
 					],
 					[
+						"llave"=>"opciones.legacy.382",
 						"nombre"=>"Clasificadores presupuestales",
 						"comando"=>"PHD",
 						"orden"=>4,
@@ -3374,6 +3839,7 @@
 						"ruta"=>"ccp-visualizarclasificadorpresupuestal",
 					],
 					[
+						"llave"=>"opciones.legacy.383",
 						"nombre"=>"Programar clasificadores presupuestales",
 						"comando"=>"PHE",
 						"orden"=>5,
@@ -3381,6 +3847,7 @@
 						"ruta"=>"ccp-programarclasificadorpresupuestal",
 					],
 					[
+						"llave"=>"opciones.legacy.384",
 						"nombre"=>"Normas Ingresos",
 						"comando"=>"PHF",
 						"orden"=>6,
@@ -3388,6 +3855,7 @@
 						"ruta"=>"ccp-cuentasingresostiponorma",
 					],
 					[
+						"llave"=>"opciones.legacy.385",
 						"nombre"=>"Reflejar documentos presupuestales",
 						"comando"=>"PHG",
 						"orden"=>7,
@@ -3397,10 +3865,12 @@
 				],
 			],
 			[
+				"llave"=>"menus.legacy.58",
 				"nombre"=>"Proceso ingreso",
 				"estado"=>0,
 			],
 			[
+				"llave"=>"menus.legacy.59",
 				"nombre"=>"Modificaciones",
 				"estado"=>0,
 			]
@@ -3408,6 +3878,7 @@
 	];
 
 	const MODULO_INFORMES = [
+		"llave"=>"modulos.legacy.13",
 		"id"=>12,
 		"orden"=>12,
 		"nombre"=>"Informes",
@@ -3416,15 +3887,18 @@
 		"estado"=>1,
 		"menu"=>[
 			[
+				"llave"=>"menus.legacy.60",
 				"nombre"=>"Presupuesto",
 				"estado"=>1,
 				"secciones"=>[
 					[
+						"llave"=>"secciones.legacy.15",
 						"nombre"=>"Formatos FUT",
 						"orden"=>3,
 						"estado"=>1,
 						"opciones"=>[
 							[
+								"llave"=>"opciones.legacy.386",
 								"nombre"=>"Homologar fuentes F05",
 								"comando"=>"",
 								"orden"=>1,
@@ -3432,6 +3906,7 @@
 								"ruta"=>"ccp-homologarfuentesf05",
 							],
 							[
+								"llave"=>"opciones.legacy.387",
 								"nombre"=>"Formato F05",
 								"comando"=>"",
 								"orden"=>2,
@@ -3440,6 +3915,7 @@
 								"ruta"=>"informes/presupuesto/fut/formato-05",
 							],
 							[
+								"llave"=>"opciones.legacy.388",
 								"nombre"=>"Formato F06C - modificaciones al presupuesto de ingresos",
 								"comando"=>"",
 								"orden"=>3,
@@ -3447,6 +3923,7 @@
 								"ruta"=>"ccp-formatof06c",
 							],
 							[
+								"llave"=>"opciones.legacy.389",
 								"nombre"=>"Formato F07C - modificiones presupuesto de gastos",
 								"comando"=>"",
 								"orden"=>4,
@@ -3454,6 +3931,7 @@
 								"ruta"=>"ccp-formatof07c",
 							],
 							[
+								"llave"=>"opciones.legacy.390",
 								"nombre"=>"Formato F15 - constitucion de cuentas por pagar",
 								"comando"=>"",
 								"orden"=>5,
@@ -3461,6 +3939,7 @@
 								"ruta"=>"ccp-formatof15",
 							],
 							[
+								"llave"=>"opciones.legacy.391",
 								"nombre"=>"Formato F16 - constitucion de reservas presupuestales",
 								"comando"=>"",
 								"orden"=>6,
@@ -3468,6 +3947,7 @@
 								"ruta"=>"ccp-formatof16",
 							],
 							[
+								"llave"=>"opciones.legacy.392",
 								"nombre"=>"Formato F16A - cancelacion de reservas presupuestales",
 								"comando"=>"",
 								"orden"=>7,
@@ -3479,6 +3959,7 @@
 				],
 				"opciones"=>[
 					[
+						"llave"=>"opciones.legacy.393",
 						"nombre"=>"Informes diari APPUI",
 						"comando"=>"",
 						"orden"=>2,
@@ -3488,6 +3969,7 @@
 				],
 				"opciones"=>[
 					[
+						"llave"=>"opciones.legacy.394",
 						"nombre"=>"Reportes CUIPO",
 						"comando"=>"",
 						"orden"=>3,
@@ -3497,11 +3979,13 @@
 				],
 			],
 			[
+				"llave"=>"menus.legacy.61",
 				"nombre"=>"Contratacion",
 				"orden"=>3,
 				"estado"=>1,
 				"opciones"=>[
 					[
+						"llave"=>"opciones.legacy.395",
 						"nombre"=>"Reporte Contratos",
 						"comando"=>"",
 						"orden"=>1,
@@ -3509,6 +3993,7 @@
 						"ruta"=>"ccpet-reporteContratos",
 					],
 					[
+						"llave"=>"opciones.legacy.396",
 						"nombre"=>"Formato F26 CDM",
 						"comando"=>"",
 						"orden"=>2,
@@ -3516,6 +4001,7 @@
 						"ruta"=>"info-contratacion_f26",
 					],
 					[
+						"llave"=>"opciones.legacy.397",
 						"nombre"=>"Formato F26D CDM",
 						"comando"=>"",
 						"orden"=>2,
@@ -3525,11 +4011,13 @@
 				]
 			],
 			[
+				"llave"=>"menus.legacy.62",
 				"nombre"=>"Contabilidad",
 				"orden"=>2,
 				"estado"=>1,
 				"opciones"=>[
 					[
+						"llave"=>"opciones.legacy.398",
 						"nombre"=>"Informacion Exogena",
 						"comando"=>"",
 						"orden"=>1,
@@ -3537,6 +4025,7 @@
 						"ruta"=>"cont-parametrosexogena",
 					],
 					[
+						"llave"=>"opciones.legacy.399",
 						"nombre"=>"Saldos y Movimientos CHIP",
 						"comando"=>"",
 						"orden"=>2,
@@ -3544,6 +4033,7 @@
 						"ruta"=>"cont-gestioninformecgr",
 					],
 					[
+						"llave"=>"opciones.legacy.400",
 						"nombre"=>"Informes Contraloria",
 						"comando"=>"",
 						"orden"=>3,
@@ -3551,6 +4041,7 @@
 						"ruta"=>"cont-contraloriadpto",
 					],
 					[
+						"llave"=>"opciones.legacy.401",
 						"nombre"=>"Formatos Exogena Tesoreria",
 						"comando"=>"",
 						"orden"=>4,
@@ -3560,16 +4051,19 @@
 				]
 			],
 			[
+				"llave"=>"menus.legacy.63",
 				"nombre"=>"Tesoreria",
 				"orden"=>4,
 				"estado"=>1,
 				"secciones"=>[
 					[
+						"llave"=>"secciones.legacy.16",
 						"nombre"=>"Planillas Estampillas",
 						"orden"=>3,
 						"estado"=>1,
 						"opciones"=>[
 							[
+								"llave"=>"opciones.legacy.402",
 								"nombre"=>"Planillas Cargue de Liquidaciones",
 								"comando"=>"",
 								"orden"=>1,
@@ -3577,6 +4071,7 @@
 								"ruta"=>"",
 							],
 							[
+								"llave"=>"opciones.legacy.403",
 								"nombre"=>"Planillas Cargue Adic",
 								"comando"=>"",
 								"orden"=>2,
@@ -3584,6 +4079,7 @@
 								"ruta"=>"informes/tesoreria/informe-cargue-adic/reporte",
 							],
 							[
+								"llave"=>"opciones.legacy.404",
 								"nombre"=>"Planillas Cargue Contratos",
 								"comando"=>"",
 								"orden"=>3,
@@ -3595,6 +4091,7 @@
 				],
 				"opciones"=>[
 					[
+						"llave"=>"opciones.legacy.405",
 						"nombre"=>"Reporte de Egresos",
 						"comando"=>"",
 						"orden"=>1,
@@ -3602,6 +4099,7 @@
 						"ruta"=>"informes/tesoreria/egresos",
 					],
 					[
+						"llave"=>"opciones.legacy.406",
 						"nombre"=>"Reporte pagos por rubro",
 						"comando"=>"",
 						"orden"=>2,
@@ -3615,6 +4113,7 @@
 	];
 
 	const MODULO_PARAMETRIZACION = [
+		"llave"=>"modulos.legacy.14",
 		"id"=>13,
 		"orden"=>10,
 		"nombre"=>"Parametrización",
@@ -3623,11 +4122,13 @@
 		"estado"=>1,
 		"menu"=>[
 			[
+				"llave"=>"menus.legacy.64",
 				"nombre"=>"Activos",
 				"orden"=>1,
 				"estado"=>1,
 				"opciones"=>[
 					[
+						"llave"=>"opciones.legacy.407",
 						"nombre"=>"Clasificacion de activos",
 						"comando"=>"PCA",
 						"orden"=>1,
@@ -3635,6 +4136,7 @@
 						"ruta"=>"acti-tipo",
 					],
 					[
+						"llave"=>"opciones.legacy.408",
 						"nombre"=>"Disposicion De Los Activos",
 						"comando"=>"PCB",
 						"orden"=>2,
@@ -3642,6 +4144,7 @@
 						"ruta"=>"acti-buscadisposicionactivos",
 					],
 					[
+						"llave"=>"opciones.legacy.409",
 						"nombre"=>"Activar Areas AF",
 						"comando"=>"PCC",
 						"orden"=>3,
@@ -3649,6 +4152,7 @@
 						"ruta"=>"acti-activarareas",
 					],
 					[
+						"llave"=>"opciones.legacy.410",
 						"nombre"=>"Origen activos",
 						"comando"=>"PCD",
 						"orden"=>4,
@@ -3656,6 +4160,7 @@
 						"ruta"=>"acti-buscaorigen",
 					],
 					[
+						"llave"=>"opciones.legacy.411",
 						"nombre"=>"Tipo de Movimiento CA",
 						"comando"=>"PCE",
 						"orden"=>5,
@@ -3665,11 +4170,13 @@
 				]
 			],
 			[
+				"llave"=>"menus.legacy.65",
 				"nombre"=>"Almacén",
 				"orden"=>2,
 				"estado"=>1,
 				"opciones"=>[
 					[
+						"llave"=>"opciones.legacy.412",
 						"nombre"=>"Grupo Inventario",
 						"comando"=>"PAA",
 						"orden"=>1,
@@ -3677,6 +4184,7 @@
 						"ruta"=>"parametrizacion/almacen/grupo-inventario/buscar",
 					],
 					[
+						"llave"=>"opciones.legacy.413",
 						"nombre"=>"Tipo de Movimiento",
 						"comando"=>"PAB",
 						"orden"=>2,
@@ -3684,6 +4192,7 @@
 						"ruta"=>"inve-buscatipomov",
 					],
 					[
+						"llave"=>"opciones.legacy.414",
 						"nombre"=>"Bodegas",
 						"comando"=>"PAC",
 						"orden"=>3,
@@ -3693,6 +4202,7 @@
 				]
 			],
 			[
+				"llave"=>"menus.legacy.66",
 				"nombre"=>"Movilidad",
 				"orden"=>3,
 				"estado"=>1,
@@ -3701,11 +4211,13 @@
 				]
 			],
 			[
+				"llave"=>"menus.legacy.67",
 				"nombre"=>"Contabilidad",
 				"orden"=>4,
 				"estado"=>1,
 				"opciones"=>[
 					[
+						"llave"=>"opciones.legacy.415",
 						"nombre"=>"Destino de Compra",
 						"comando"=>"PCA",
 						"orden"=>1,
@@ -3713,6 +4225,7 @@
 						"ruta"=>"inve-buscadestinocompra",
 					],
 					[
+						"llave"=>"opciones.legacy.416",
 						"nombre"=>"Terceros",
 						"comando"=>"PCB",
 						"orden"=>2,
@@ -3720,6 +4233,7 @@
 						"ruta"=>"cont-buscaterceros",
 					],
 					[
+						"llave"=>"opciones.legacy.417",
 						"nombre"=>"Centro Costos",
 						"comando"=>"PCC",
 						"orden"=>3,
@@ -3727,6 +4241,7 @@
 						"ruta"=>"cont-buscacentrocosto",
 					],
 					[
+						"llave"=>"opciones.legacy.418",
 						"nombre"=>"Categoria Comprobantes",
 						"comando"=>"PCE",
 						"orden"=>4,
@@ -3734,6 +4249,7 @@
 						"ruta"=>"cont-categorias",
 					],
 					[
+						"llave"=>"opciones.legacy.419",
 						"nombre"=>"Tipo Comprobantes",
 						"comando"=>"PCF",
 						"orden"=>5,
@@ -3741,6 +4257,7 @@
 						"ruta"=>"cont-buscatipodoc",
 					],
 					[
+						"llave"=>"opciones.legacy.420",
 						"nombre"=>"Programacion contable",
 						"comando"=>"PCG",
 						"orden"=>6,
@@ -3748,6 +4265,7 @@
 						"ruta"=>"cont-programacioncontable",
 					],
 					[
+						"llave"=>"opciones.legacy.421",
 						"nombre"=>"Parametros Cierre",
 						"comando"=>"PCH",
 						"orden"=>7,
@@ -3755,6 +4273,7 @@
 						"ruta"=>"cont-parametroscierre",
 					],
 					[
+						"llave"=>"opciones.legacy.422",
 						"nombre"=>"Union Centro Costos y Presupuesto",
 						"comando"=>"PCI",
 						"orden"=>8,
@@ -3762,6 +4281,7 @@
 						"ruta"=>"cont-crearUnionCCySP",
 					],
 					[
+						"llave"=>"opciones.legacy.423",
 						"nombre"=>"Parametros Cierre Costos",
 						"comando"=>"PCJ",
 						"orden"=>9,
@@ -3769,6 +4289,7 @@
 						"ruta"=>"cont-parametroscierrecostos",
 					],
 					[
+						"llave"=>"opciones.legacy.424",
 						"nombre"=>"Parametros estados financieros",
 						"comando"=>"PCJ",
 						"orden"=>10,
@@ -3776,6 +4297,7 @@
 						"ruta"=>"parametrizacion/contabilidad/estados-financieros/menu",
 					],
 					[
+						"llave"=>"opciones.legacy.425",
 						"nombre"=>"Categorias Comprobantes",
 						"comando"=>"CAD",
 						"orden"=>11,
@@ -3785,11 +4307,13 @@
 				]
 			],
 			[
+				"llave"=>"menus.legacy.68",
 				"nombre"=>"Contratación",
 				"orden"=>5,
 				"estado"=>1,
 				"opciones"=>[
 					[
+						"llave"=>"opciones.legacy.426",
 						"nombre"=>"Anexos Contratos",
 						"comando"=>"NAD",
 						"orden"=>1,
@@ -3797,6 +4321,7 @@
 						"ruta"=>"contra-modalidadanexobusca",
 					],
 					[
+						"llave"=>"opciones.legacy.427",
 						"nombre"=>"Codigo UNSPSC",
 						"comando"=>"NAF",
 						"orden"=>2,
@@ -3804,6 +4329,7 @@
 						"ruta"=>"contra-productosbuscar",
 					],
 					[
+						"llave"=>"opciones.legacy.428",
 						"nombre"=>"Modalidad Procedimiento",
 						"comando"=>"NAA",
 						"orden"=>3,
@@ -3811,6 +4337,7 @@
 						"ruta"=>"contra-modalidadbusca",
 					],
 					[
+						"llave"=>"opciones.legacy.429",
 						"nombre"=>"Clase Contrato",
 						"comando"=>"NAB",
 						"orden"=>4,
@@ -3818,6 +4345,7 @@
 						"ruta"=>"contra-clasecontratosbusca",
 					],
 					[
+						"llave"=>"opciones.legacy.430",
 						"nombre"=>"Tipo anexos",
 						"comando"=>"NAC",
 						"orden"=>4,
@@ -3827,11 +4355,13 @@
 				]
 			],
 			[
+				"llave"=>"menus.legacy.69",
 				"nombre"=>"Nomina",
 				"orden"=>6,
 				"estado"=>1,
 				"opciones"=>[
 					[
+						"llave"=>"opciones.legacy.431",
 						"nombre"=>"Funcionarios",
 						"comando"=>"HAK",
 						"orden"=>1,
@@ -3839,6 +4369,7 @@
 						"ruta"=>"hum-funcionarios.php",
 					],
 					[
+						"llave"=>"opciones.legacy.432",
 						"nombre"=>"Variables Generales",
 						"comando"=>"HAH",
 						"orden"=>1,
@@ -3846,6 +4377,7 @@
 						"ruta"=>"parametrizacion/nomina/generales/buscar",
 					],
 					[
+						"llave"=>"opciones.legacy.433",
 						"nombre"=>"Periodos",
 						"comando"=>"HAG",
 						"orden"=>2,
@@ -3853,6 +4385,7 @@
 						"ruta"=>"parametrizacion/nomina/periodos/buscar",
 					],
 					[
+						"llave"=>"opciones.legacy.434",
 						"nombre"=>"Parametros de Nomina",
 						"comando"=>"HAI",
 						"orden"=>3,
@@ -3860,6 +4393,7 @@
 						"ruta"=>"parametrizacion/nomina/parametros",
 					],
 					[
+						"llave"=>"opciones.legacy.435",
 						"nombre"=>"Variables Pago CCPET",
 						"comando"=>"GH10",
 						"orden"=>4,
@@ -3867,6 +4401,7 @@
 						"ruta"=>"parametrizacion/nomina/pagos/buscar",
 					],
 					[
+						"llave"=>"opciones.legacy.436",
 						"nombre"=>"Tablas Parafiscales CCPET",
 						"comando"=>"GH11",
 						"orden"=>5,
@@ -3874,6 +4409,7 @@
 						"ruta"=>"parametrizacion/nomina/parafiscales/buscar",
 					],
 					[
+						"llave"=>"opciones.legacy.437",
 						"nombre"=>"Nivel Salarial",
 						"comando"=>"HAD",
 						"orden"=>6,
@@ -3881,6 +4417,7 @@
 						"ruta"=>"parametrizacion/nomina/nivel-salarial/buscar",
 					],
 					[
+						"llave"=>"opciones.legacy.438",
 						"nombre"=>"Variables Retencion",
 						"comando"=>"HAB",
 						"orden"=>7,
@@ -3888,6 +4425,7 @@
 						"ruta"=>"hum-buscavariablesretenciones.php",
 					],
 					[
+						"llave"=>"opciones.legacy.439",
 						"nombre"=>"Horas mensuales",
 						"comando"=>"HME",
 						"orden"=>8,
@@ -3897,11 +4435,13 @@
 				]
 			],
 			[
+				"llave"=>"menus.legacy.70",
 				"nombre"=>"MIPG",
 				"orden"=>7,
 				"estado"=>1,
 				"opciones"=>[
 					[
+						"llave"=>"opciones.legacy.440",
 						"nombre"=>"Entidad",
 						"comando"=>"MAB",
 						"orden"=>1,
@@ -3909,6 +4449,7 @@
 						"ruta"=>"mipg-infoEntidad",
 					],
 					[
+						"llave"=>"opciones.legacy.441",
 						"nombre"=>"Dependencias Entidad",
 						"comando"=>"MAF",
 						"orden"=>2,
@@ -3916,6 +4457,7 @@
 						"ruta"=>"mipg-dependencias_buscar",
 					],
 					[
+						"llave"=>"opciones.legacy.442",
 						"nombre"=>"Cargos Administrativos",
 						"comando"=>"MAG",
 						"orden"=>3,
@@ -3923,6 +4465,7 @@
 						"ruta"=>"mipg-cargosAdmBuscar",
 					],
 					[
+						"llave"=>"opciones.legacy.443",
 						"nombre"=>"Asignación de Cargos",
 						"comando"=>"MAH",
 						"orden"=>4,
@@ -3930,6 +4473,7 @@
 						"ruta"=>"mipg-asignarCargosBuscar",
 					],
 					[
+						"llave"=>"opciones.legacy.444",
 						"nombre"=>"Archivo Anexo",
 						"comando"=>"MAD",
 						"orden"=>5,
@@ -3938,6 +4482,7 @@
 					],
 					
 					[
+						"llave"=>"opciones.legacy.445",
 						"nombre"=>"Variables MIPG",
 						"comando"=>"MAE",
 						"orden"=>6,
@@ -3945,6 +4490,7 @@
 						"ruta"=>"meci-variables",
 					],
 					[
+						"llave"=>"opciones.legacy.446",
 						"nombre"=>"Tipo de Documento",
 						"comando"=>"MAJ",
 						"orden"=>7,
@@ -3952,6 +4498,7 @@
 						"ruta"=>"meci-documentosbusca",
 					],
 					[
+						"llave"=>"opciones.legacy.447",
 						"nombre"=>"Eventos Agenda",
 						"comando"=>"EAA",
 						"orden"=>8,
@@ -3959,6 +4506,7 @@
 						"ruta"=>"plan-eventosbuscar",
 					],
 					[
+						"llave"=>"opciones.legacy.448",
 						"nombre"=>"Referencia de Archivo (TRD)",
 						"comando"=>"MAL",
 						"orden"=>9,
@@ -3966,6 +4514,7 @@
 						"ruta"=>"",
 					],
 					[
+						"llave"=>"opciones.legacy.449",
 						"nombre"=>"Variables Plan de Accion",
 						"comando"=>"MAK",
 						"orden"=>10,
@@ -3973,6 +4522,7 @@
 						"ruta"=>"meci-buscavaraccion",
 					],
 					[
+						"llave"=>"opciones.legacy.450",
 						"nombre"=>"Tipo de Políticas",
 						"comando"=>"MAI",
 						"orden"=>11,
@@ -3980,6 +4530,7 @@
 						"ruta"=>"meci-tipoliticasbusca",
 					],
 					[
+						"llave"=>"opciones.legacy.451",
 						"nombre"=>"Caracterizacion de cargos",
 						"comando"=>"MCC",
 						"orden"=>12,
@@ -3987,6 +4538,7 @@
 						"ruta"=>"parametrizacion/mipg/caracterizacion/menu",
 					],
 					[
+						"llave"=>"opciones.legacy.452",
 						"nombre"=>"Prioridades Agenda",
 						"comando"=>"EAB",
 						"orden"=>13,
@@ -3994,6 +4546,7 @@
 						"ruta"=>"plan-prioridadesbuscar",
 					],
 					[
+						"llave"=>"opciones.legacy.453",
 						"nombre"=>"Areas",
 						"comando"=>"MAA",
 						"orden"=>14,
@@ -4001,6 +4554,7 @@
 						"ruta"=>"mipg-areas_buscar",
 					],
 					[
+						"llave"=>"opciones.legacy.454",
 						"nombre"=>"Procesos",
 						"comando"=>"MAC",
 						"orden"=>15,
@@ -4008,6 +4562,7 @@
 						"ruta"=>"meci-buscaprocesos",
 					],
 					[
+						"llave"=>"opciones.legacy.455",
 						"nombre"=>"Tipos de Radicación",
 						"comando"=>"EAC",
 						"orden"=>16,
@@ -4015,6 +4570,7 @@
 						"ruta"=>"para-tiposRadicacionBuscar",
 					],
 					[
+						"llave"=>"opciones.legacy.456",
 						"nombre"=>"Tipos de Tareas",
 						"comando"=>"EAC",
 						"orden"=>17,
@@ -4022,6 +4578,7 @@
 						"ruta"=>"plan-tipotareabuscar",
 					],	
 					[
+						"llave"=>"opciones.legacy.457",
 						"nombre"=>"Variables MECI",
 						"comando"=>"MAE",
 						"orden"=>18,
@@ -4031,6 +4588,7 @@
 				]
 			],
 			[
+				"llave"=>"menus.legacy.71",
 				"nombre"=>"Informes",
 				"orden"=>8,
 				"estado"=>1,
@@ -4039,12 +4597,14 @@
 				]
 			],
 			[
+				"llave"=>"menus.legacy.72",
 				"nombre"=>"Planeación",
 				"orden"=>8,
 				"estado"=>1,
 				"opciones"=>[
 					//Activar
 					[
+						"llave"=>"opciones.legacy.458",
 						"nombre"=>"Periodos de gobierno",
 						"comando"=>"",
 						"orden"=>1,
@@ -4052,6 +4612,7 @@
 						"ruta"=>"para-buscaPeriodoGobiernos",
 					],
 					[
+						"llave"=>"opciones.legacy.459",
 						"nombre"=>"Actualizar Indicadores de resultado",
 						"comando"=>"",
 						"orden"=>2,
@@ -4059,6 +4620,7 @@
 						"ruta"=>"plan-cargueCatalogoIndicadores",
 					],
 					[
+						"llave"=>"opciones.legacy.460",
 						"nombre"=>"Fuentes DANE",
 						"comando"=>"",
 						"orden"=>3,
@@ -4066,6 +4628,7 @@
 						"ruta"=>"plan-buscaFuentesPpi",
 					],
 					[
+						"llave"=>"opciones.legacy.461",
 						"nombre"=>"Plan de desarrollo",
 						"comando"=>"PPAD",
 						"orden"=>4,
@@ -4073,6 +4636,7 @@
 						"ruta"=>"plan-buscaPdt",
 					],
 					[
+						"llave"=>"opciones.legacy.462",
 						"nombre"=>"Lineas estratégicas",
 						"comando"=>"PPBE",
 						"orden"=>5,
@@ -4080,6 +4644,7 @@
 						"ruta"=>"plan-buscaEjeEstrategico",
 					],
 					[
+						"llave"=>"opciones.legacy.463",
 						"nombre"=>"Plan indicativo",
 						"comando"=>"PPDI",
 						"orden"=>6,
@@ -4087,6 +4652,7 @@
 						"ruta"=>"planeacion/procesos/plan-indicativo/buscar",
 					],
 					[
+						"llave"=>"opciones.legacy.464",
 						"nombre"=>"Banco de proyectos",
 						"comando"=>"PPEP",
 						"orden"=>7,
@@ -4094,6 +4660,7 @@
 						"ruta"=>"planeacion/procesos/banco-proyectos/buscar",
 					],
 					[
+						"llave"=>"opciones.legacy.465",
 						"nombre"=>"Inscripcion de proyectos",
 						"comando"=>"PPFP",
 						"orden"=>8,
@@ -4102,6 +4669,7 @@
 					],
 						//Desactivar
 					[
+						"llave"=>"opciones.legacy.466",
 						"nombre"=>"Plan plurianual de inversiones",
 						"comando"=>"PPCI",
 						"orden"=>6,
@@ -4109,6 +4677,7 @@
 						"ruta"=>"",
 					],
 					[
+						"llave"=>"opciones.legacy.467",
 						"nombre"=>"Eventos Agenda",
 						"comando"=>"EAA",
 						"orden"=>10,
@@ -4116,6 +4685,7 @@
 						"ruta"=>"plan-eventosbuscar",
 					],
 					[
+						"llave"=>"opciones.legacy.468",
 						"nombre"=>"Prioridades Agenda",
 						"comando"=>"EAB",
 						"orden"=>11,
@@ -4123,6 +4693,7 @@
 						"ruta"=>"plan-prioridadesbuscar",
 					],
 					[
+						"llave"=>"opciones.legacy.469",
 						"nombre"=>"Niveles PD",
 						"comando"=>"EAD",
 						"orden"=>13,
@@ -4130,6 +4701,7 @@
 						"ruta"=>"plan-buscanivelespd",
 					],
 					[
+						"llave"=>"opciones.legacy.470",
 						"nombre"=>"Vigencia PD",
 						"comando"=>"EAF",
 						"orden"=>14,
@@ -4137,6 +4709,7 @@
 						"ruta"=>"plan-buscavigencia",
 					],
 					[
+						"llave"=>"opciones.legacy.471",
 						"nombre"=>"Ingresar Terceros",
 						"comando"=>"EAG",
 						"orden"=>15,
@@ -4144,6 +4717,7 @@
 						"ruta"=>"plan-actercerosbuscar",
 					],
 					[
+						"llave"=>"opciones.legacy.472",
 						"nombre"=>"Adopcion Spid a Meci",
 						"comando"=>"EAH",
 						"orden"=>17,
@@ -4154,11 +4728,13 @@
 				]
 			],
 			[
+				"llave"=>"menus.legacy.73",
 				"nombre"=>"Presupuesto",
 				"orden"=>9,
 				"estado"=>1,
 				"opciones"=>[
 					[
+						"llave"=>"opciones.legacy.473",
 						"nombre"=>"Sección Presupuestal",
 						"comando"=>"PAC",
 						"orden"=>1,
@@ -4166,6 +4742,7 @@
 						"ruta"=>"parametrizacion/presupuesto/secciones-presupuestales/buscar",
 					],
 					[
+						"llave"=>"opciones.legacy.474",
 						"nombre"=>"Dependencia",
 						"comando"=>"PAD",
 						"orden"=>2,
@@ -4173,6 +4750,7 @@
 						"ruta"=>"parametrizacion/presupuesto/dependencias/buscar",
 					],
 					[
+						"llave"=>"opciones.legacy.475",
 						"nombre"=>"Orden presupuestal",
 						"comando"=>"PAG",
 						"orden"=>3,
@@ -4180,6 +4758,7 @@
 						"ruta"=>"ccp-ordenpresupuestal",
 					],
 					[
+						"llave"=>"opciones.legacy.476",
 						"nombre"=>"Parametros",
 						"comando"=>"PAH",
 						"orden"=>4,
@@ -4187,6 +4766,7 @@
 						"ruta"=>"parametrizacion/presupuesto/parametros/menu",
 					],
 					[
+						"llave"=>"opciones.legacy.477",
 						"nombre"=>"Datos Básicos",
 						"comando"=>"PAA",
 						"orden"=>5,
@@ -4194,6 +4774,7 @@
 						"ruta"=>"presu-datosbasicos",
 					],
 					[
+						"llave"=>"opciones.legacy.478",
 						"nombre"=>"Vigencia Regalias",
 						"comando"=>"PAE",
 						"orden"=>6,
@@ -4201,6 +4782,7 @@
 						"ruta"=>"ccp-vigencia",
 					],
 					[
+						"llave"=>"opciones.legacy.479",
 						"nombre"=>"Unidad Ejecutora",
 						"comando"=>"PAC",
 						"orden"=>7,
@@ -4208,6 +4790,7 @@
 						"ruta"=>"ccp-buscauniejecutora",
 					],
 					[
+						"llave"=>"opciones.legacy.480",
 						"nombre"=>"Tipo Movimiento",
 						"comando"=>"PAB",
 						"orden"=>8,
@@ -4215,6 +4798,7 @@
 						"ruta"=>"ccp-tipomovdocumentosbuscar",
 					],
 					[
+						"llave"=>"opciones.legacy.481",
 						"nombre"=>"Codigos CGR",
 						"comando"=>"PAL",
 						"orden"=>9,
@@ -4222,6 +4806,7 @@
 						"ruta"=>"presu-codigoscgr",
 					],
 					[
+						"llave"=>"opciones.legacy.482",
 						"nombre"=>"Codigos FUT",
 						"comando"=>"PAK",
 						"orden"=>10,
@@ -4229,6 +4814,7 @@
 						"ruta"=>"presu-codigosfut",
 					],
 					[
+						"llave"=>"opciones.legacy.483",
 						"nombre"=>"Unidad ejecutora",
 						"comando"=>"PAH",
 						"orden"=>11,
@@ -4236,6 +4822,7 @@
 						"ruta"=>"presu-buscauniejecutora",
 					],
 					[
+						"llave"=>"opciones.legacy.484",
 						"nombre"=>"Parametros Presupuesto",
 						"comando"=>"PAF",
 						"orden"=>12,
@@ -4243,6 +4830,7 @@
 						"ruta"=>"presu-parametros",
 					],
 					[
+						"llave"=>"opciones.legacy.485",
 						"nombre"=>"Parametrizacion Contable",
 						"comando"=>"PAM",
 						"orden"=>13,
@@ -4250,6 +4838,7 @@
 						"ruta"=>"presu-importar-conceptos",
 					],
 					[
+						"llave"=>"opciones.legacy.486",
 						"nombre"=>"Tipo comprobante",
 						"comando"=>"PAI",
 						"orden"=>14,
@@ -4257,6 +4846,7 @@
 						"ruta"=>"presu-buscatipodoc",
 					],
 					[
+						"llave"=>"opciones.legacy.487",
 						"nombre"=>"Codigos Conpes",
 						"comando"=>"PAE",
 						"orden"=>15,
@@ -4264,6 +4854,7 @@
 						"ruta"=>"presu-buscacodigosconpes",
 					],
 					[
+						"llave"=>"opciones.legacy.488",
 						"nombre"=>"Plan de Cuentas Entidad Interna",
 						"comando"=>"PAC",
 						"orden"=>16,
@@ -4271,6 +4862,7 @@
 						"ruta"=>"presu-menucuentas",
 					],
 					[
+						"llave"=>"opciones.legacy.489",
 						"nombre"=>"Plan de Cuentas Entidad Externa",
 						"comando"=>"PAD",
 						"orden"=>17,
@@ -4281,11 +4873,13 @@
 				]
 			],
 			[
+				"llave"=>"menus.legacy.74",
 				"nombre"=>"Tesoreria",
 				"orden"=>10,
 				"estado"=>1,
 				"opciones"=>[
 					[
+						"llave"=>"opciones.legacy.490",
 						"nombre"=>"Tercero Contribuyente",
 						"comando"=>"TAE",
 						"orden"=>1,
@@ -4293,6 +4887,7 @@
 						"ruta"=>"teso-buscaterceros",
 					],
 					[
+						"llave"=>"opciones.legacy.491",
 						"nombre"=>"Sanciones",
 						"comando"=>"TAI",
 						"orden"=>2,
@@ -4300,6 +4895,7 @@
 						"ruta"=>"teso-buscasanciones",
 					],
 					[
+						"llave"=>"opciones.legacy.492",
 						"nombre"=>"Parametros Tesoreria",
 						"comando"=>"TAO",
 						"orden"=>3,
@@ -4307,6 +4903,7 @@
 						"ruta"=>"teso-parametrosteso",
 					],
 					[
+						"llave"=>"opciones.legacy.493",
 						"nombre"=>"Medios de Pago",
 						"comando"=>"TAQ",
 						"orden"=>4,
@@ -4314,6 +4911,7 @@
 						"ruta"=>"teso-mediosdepagonew",
 					],
 					[
+						"llave"=>"opciones.legacy.494",
 						"nombre"=>"Cuentas Bancarias",
 						"comando"=>"TAF",
 						"orden"=>5,
@@ -4321,6 +4919,7 @@
 						"ruta"=>"teso-cuentas-bancarias-buscar",
 					],
 					[
+						"llave"=>"opciones.legacy.495",
 						"nombre"=>"Notas Bancarias",
 						"comando"=>"",
 						"orden"=>6,
@@ -4331,11 +4930,13 @@
 				]/* ,
 				"secciones"=>[
 					[
+						"llave"=>"secciones.legacy.17",
 						"nombre"=> "Predial",
 						"orden"=>11,
 						"estado"=>1,
 						"opciones"=>[
 							[
+								"llave"=>"opciones.legacy.496",
 								"nombre"=>"Parametros predial",
 								"comando"=>"TPA",
 								"orden"=>1,
@@ -4343,6 +4944,7 @@
 								"ruta"=>"teso-ams-parametros",
 							],
 							[
+								"llave"=>"opciones.legacy.497",
 								"nombre"=>"Importar Informacion IGAC",
 								"comando"=>"TPD",
 								"orden"=>2,
@@ -4350,6 +4952,7 @@
 								"ruta"=>"teso-ams-uploadigac",
 							],
 							[
+								"llave"=>"opciones.legacy.498",
 								"nombre"=>"Tasificar predial",
 								"comando"=>"TPC",
 								"orden"=>3,
@@ -4357,6 +4960,7 @@
 								"ruta"=>"teso-ams-tasificar",
 							],
 							[
+								"llave"=>"opciones.legacy.499",
 								"nombre"=>"Estatutos prediales",
 								"comando"=>"TPD",
 								"orden"=>4,
@@ -4368,11 +4972,13 @@
 				], */
 			],
 			[
+				"llave"=>"menus.legacy.75",
 				"nombre"=> "Predial",
 				"orden"=>11,
 				"estado"=>1,
 				"opciones"=>[
 					[
+						"llave"=>"opciones.legacy.500",
 						"nombre"=>"Parametros predial",
 						"comando"=>"TPA",
 						"orden"=>1,
@@ -4380,6 +4986,7 @@
 						"ruta"=>"teso-ams-parametros",
 					],
 					[
+						"llave"=>"opciones.legacy.501",
 						"nombre"=>"Importar Informacion IGAC",
 						"comando"=>"TPD",
 						"orden"=>2,
@@ -4387,6 +4994,7 @@
 						"ruta"=>"teso-ams-uploadigac",
 					],
 					[
+						"llave"=>"opciones.legacy.502",
 						"nombre"=>"Tasificar predial",
 						"comando"=>"TPC",
 						"orden"=>3,
@@ -4394,6 +5002,7 @@
 						"ruta"=>"teso-ams-tasificar",
 					],
 					[
+						"llave"=>"opciones.legacy.503",
 						"nombre"=>"Estatutos prediales",
 						"comando"=>"TPD",
 						"orden"=>4,
@@ -4407,6 +5016,7 @@
 	];
 
 	const MODULO_TRANSPORTE = [
+		"llave"=>"modulos.legacy.15",
 		"id"=>14,
 		"orden"=>14,
 		"nombre"=>"Area de Movilidad",
