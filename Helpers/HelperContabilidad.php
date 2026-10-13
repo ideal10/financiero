@@ -141,5 +141,18 @@
             $cuenta=$request['valor_inicial'];
             return $cuenta;
         }
+
+        /**
+         * Captura de cuenta deficit que se usa para los cierres anuales contables y para las reversiones de liquidaciones
+         * de documentos de tesoreria que sean de años anteriores
+         */
+        public static function getCuentaDeficit()
+        {
+            $con = getConexion();
+            $sql = "SELECT valor_inicial FROM dominios WHERE nombre_dominio='CUENTA_DEFICIT'";
+            $request = $con->select($sql);
+            $cuenta = $request['valor_inicial'];
+            return $cuenta;
+        }
     }
 ?>

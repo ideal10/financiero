@@ -35,6 +35,25 @@
             return $request;
         }
 
+        public static function getMedioPago($cuentaContable="",$cuentaBanco=""){
+            $cuentaContable = $cuentaContable != "" ? " AND cuentacontable = '$cuentaContable'" : "";
+            $cuentaBanco = $cuentaBanco != "" ? " AND tercero = '$cuentaBanco'" : "";
+
+            $con = getConexion();
+
+            $sql = "SELECT 
+            nombre, 
+            cuentacontable as cuenta, 
+            tercero as cuenta_banco, 
+            id as medio_pago 
+            FROM 
+                tesomediodepago 
+            WHERE 
+                estado='S' $cuentaContable $cuentaBanco";
+            $request = $con->select($sql);
+            return $request;
+        }
+
         public static function getFile($url){
             $file = BASE_URL.$url.".php";
             if(file_exists($file)){
