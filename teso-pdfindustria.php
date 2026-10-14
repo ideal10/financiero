@@ -1,6 +1,6 @@
 <?php
-require ('comun.inc');
-require_once ("tcpdf/tcpdf_include.php");
+require('comun.inc');
+require_once("tcpdf/tcpdf_include.php");
 session_start();
 //require_once('barras/tcpdf_include.php');
 date_default_timezone_set("America/Bogota");
@@ -174,32 +174,32 @@ $pdf->SetTextColor(0, 0, 0);
 $pdf->SetY(74);
 
 $pdf->SetFont('dejavusans', '', 8);
-$pdf->Cell(155, 4, 'Industria y Comercio', 0, 0, 'L');//descrip
+$pdf->Cell(155, 4, 'Industria y Comercio', 0, 0, 'L'); //descrip
 $pdf->Cell(32, 4, '' . number_format($_POST['industria']), 0, 1, 'R');
-$pdf->Cell(155, 4, 'Intereses', 0, 0, 'L');//descrip
+$pdf->Cell(155, 4, 'Intereses', 0, 0, 'L'); //descrip
 $pdf->Cell(32, 4, '' . number_format($_POST['intereses']), 0, 1, 'R');
-$pdf->Cell(155, 4, 'Avisos y Tableros', 0, 0, 'L');//descrip
+$pdf->Cell(155, 4, 'Avisos y Tableros', 0, 0, 'L'); //descrip
 $pdf->Cell(32, 4, '' . number_format($_POST['avisos']), 0, 1, 'R');
-$pdf->Cell(155, 4, 'Sobretasa Bomberil', 0, 0, 'L');//descrip
+$pdf->Cell(155, 4, 'Sobretasa Bomberil', 0, 0, 'L'); //descrip
 $pdf->Cell(32, 4, '' . number_format($_POST['bomberil']), 0, 1, 'R');
-$pdf->Cell(155, 4, 'Sanciones', 0, 0, 'L');//descrip
+$pdf->Cell(155, 4, 'Sanciones', 0, 0, 'L'); //descrip
 $pdf->Cell(32, 4, '' . number_format($_POST['sanciones']), 0, 1, 'R');
-$pdf->Cell(155, 4, 'Retenciones', 0, 0, 'L');//descrip
+$pdf->Cell(155, 4, 'Retenciones', 0, 0, 'L'); //descrip
 $pdf->Cell(32, 4, '-' . number_format($_POST['retenciones']), 0, 1, 'R');
-$pdf->Cell(155, 4, 'Descuentos', 0, 0, 'L');//descrip
+$pdf->Cell(155, 4, 'Descuentos', 0, 0, 'L'); //descrip
 $pdf->Cell(32, 4, '-' . number_format($_POST['id36']), 0, 1, 'R');
 if ($_POST['id26'] > 0) {
-    $pdf->Cell(155, 4, 'Menos valor de exención o exoneración sobre el impuesto y no sobre los ingresos ', 0, 0, 'L');//descrip
+    $pdf->Cell(155, 4, 'Menos valor de exención o exoneración sobre el impuesto y no sobre los ingresos ', 0, 0, 'L'); //descrip
     $pdf->Cell(32, 4, '-' . $_POST['id26'], 0, 1, 'R');
 }
 if ($_POST['id28'] > 0) {
-    $pdf->Cell(155, 4, 'Menos Autorretenciones ', 0, 0, 'L');//descrip
+    $pdf->Cell(155, 4, 'Menos Autorretenciones ', 0, 0, 'L'); //descrip
     $pdf->Cell(32, 4, '-' . $_POST['id28'], 0, 1, 'R');
 }
 //$pdf->Cell(155,4,'Ajuste a miles',0,0,'L');//descrip
 //$pdf->Cell(32,4,$_POST[saldopagar],0,1,'R');
 if ($vcobrorecibo > 0) {
-    $pdf->Cell(155, 4, 'COBRO PAPELERIA ', 0, 0, 'L');//descrip
+    $pdf->Cell(155, 4, 'COBRO PAPELERIA ', 0, 0, 'L'); //descrip
     $pdf->Cell(32, 4, '' . number_format($vcobrorecibo, 2, ',', '.'), 0, 1, 'R');
 }
 $pdf->RoundedRect(130, 129, 70, 15, 1.2, '1111', '');
@@ -225,19 +225,20 @@ $res = mysqli_query($linkbd, $sqlr);
 $row = mysqli_fetch_row($res);
 $fecdi = explode('-', $_POST['fecha']);
 $codini = $row[1];
-$cod01 = $row[0];//codigo GS1 Asignado
+$cod01 = $row[0]; //codigo GS1 Asignado
 $cod02 = "02"; //codigo tipo recaudo
-$cod03 = str_pad($_POST['idcomp'], 7, "0", STR_PAD_LEFT);//Numero Liquidacion
+$cod03 = str_pad($_POST['idcomp'], 8, "0", STR_PAD_LEFT); //Numero Liquidacion
 //$cod04="$fecdi[0]$fecdi[1]".substr($fecdi[2],-2);//fecha de Liquidacion
 $cod04 = "";
-$cod05 = str_pad("11100501", 9, "0", STR_PAD_LEFT);//codigo cuenta bancaria
-$cod06 = str_pad(($_POST['saldopagar'] + $vcobrorecibo), 10, "0", STR_PAD_LEFT);//total a pagar
-$cod07 = "$fecdi[0]$fecdi[1]$fecdi[2]";//fecha limite
+$cod05 = str_pad("11100501", 9, "0", STR_PAD_LEFT); //codigo cuenta bancaria
+$cod06 = str_pad(($_POST['saldopagar'] + $vcobrorecibo), 10, "0", STR_PAD_LEFT); //total a pagar
+$cod07 = "$fecdi[0]$fecdi[1]$fecdi[2]"; //fecha limite
 //$cod04 = $fecdi[0];
-$cod04 = '2';
+$cod04 = '02';
+$codCuenta0 = '111005001';
 //$codtotn = "($codini)$cod01(8020)$cod02$cod03$cod04$cod05(3900)$cod06(96)$cod07";
-$codtotn = "($codini)$cod01(8020)$cod04$cod03(3900)$cod06(96)$cod07";
-$codtot = chr(241) . $codini . $cod01 . "8020" . "$cod04$cod03" . chr(241) . "3900" . $cod06 . chr(241) . "96" . $cod07;
+$codtotn = "($codini)$cod01(8020)$cod04$cod03$codCuenta0(3900)$cod06(96)$cod07";
+$codtot = chr(241) . $codini . $cod01 . "8020" . "$cod04$cod03$codCuenta0" . chr(241) . "3900" . $cod06 . chr(241) . "96" . $cod07;
 
 $pdf->SetY(132);
 $pdf->SetX(135);
@@ -349,4 +350,3 @@ $pdf->Cell(190, 2, ('Copia Tesorería'), 0, 1, 'C');
 
 //***********************************************************************************************************/
 $pdf->Output();
-?>
