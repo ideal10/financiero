@@ -19,11 +19,17 @@ class Auth
     {
         $client = new Client;
 
-        return $client->post('/embed-tokens', [
+        $response = $client->post('/embed-tokens', [
             'username' => $username,
             'name' => $name,
             'identification_number' => $identificationNumber,
             'email' => $email,
-        ])['token'];
+        ]);
+
+        if (! isset($response['token']) || ! is_string($response['token'])) {
+            throw new ApiException('AMS API returned no embed token', 200, $response);
+        }
+
+        return $response['token'];
     }
 }
