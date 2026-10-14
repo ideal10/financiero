@@ -125,7 +125,7 @@
                 cp.nombre,
                 sum(det.valor) as valor   
                 FROM ccpet_reducciones det
-                LEFT JOIN ccpproyectospresupuesto cp ON det.bpim = cp.codigo AND cp.vigencia = $this->vigencia
+                LEFT JOIN ccpproyectospresupuesto cp ON det.bpim = cp.codigo AND cp.vigencia = $this->vigencia and cp.idunidadej = det.seccion_presupuestal
                 WHERE det.fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND det.bpim != ''
                 $filtros[dependencia] $filtros[vigencias_otro] $filtros[fuentes] $filtros[medio_pago] $filtros[area]
                 $filtros[sectores] $filtros[programas] $filtros[productos] $filtros[indicadores] $filtros[metas]
