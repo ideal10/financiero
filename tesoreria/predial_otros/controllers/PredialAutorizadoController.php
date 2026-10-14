@@ -21,25 +21,113 @@
                     return;
                 }
 
-                // FIXME: AMS's AccountStatementController@show only eager-loads
-                // `assessments`, not `assessments.details` (its index() action
-                // does). AssessmentDetail is what actually splits an assessment
-                // into predial/bomberil/ambiental/alumbrado (with rate caps and
-                // per-type interest/discount already applied), which is exactly
-                // what this screen's `liquidacion.vigencias` used to come from
-                // via the old `estado_cuentas.data` JSON blob (removed by the
-                // AMS migration, see commit ab6fee3ad). Recomputing that split
-                // in financiero isn't safe — it would need to reimplement rate
-                // caps it has no visibility into. Once show() loads
-                // `assessments.details` too, replace this with a real mapping
-                // from $arrEstado['assessments'][]['details'] into the vigencias
-                // shape functions_predial_autorizado.js expects.
-                echo json_encode(array(
-                    "status"=>false,
-                    "msg"=>"AMS aún no expone el detalle de vigencias (predial/bomberil/ambiental) necesario para facturar este estado de cuenta.",
-                ),JSON_UNESCAPED_UNICODE);
+                try {
+                    $objEstado = $this->buildEstado($arrEstado);
+                } catch (\InvalidArgumentException $e) {
+                    echo json_encode(array("status"=>false,"msg"=>$e->getMessage()),JSON_UNESCAPED_UNICODE);
+                    return;
+                }
+
+                echo json_encode(array("status"=>true,"data"=>$objEstado),JSON_UNESCAPED_UNICODE);
             }
         }
+        /**
+         * Rebuilds the screen's `liquidacion.vigencias` breakdown from the account
+         * statement AMS serves (property, owners and, per assessment, its record and
+         * details). Amounts come from AssessmentDetail already capped and with
+         * interest/discounts applied by AMS; nothing is recomputed here. Interest
+         * stays gross with its discount beside it, as save() and the cash desk expect.
+         *
+         * @param array<string, mixed> $arrEstado
+         * @return array<string, mixed>
+         */
+        private function buildEstado(array $arrEstado): array
+        {
+            $typeToField = [
+                'property' => 'predial',
+                'environmental' => 'ambiental',
+                'fire_department' => 'bomberil',
+                'street_lighting' => 'alumbrado',
+            ];
+
+            $assessments = $arrEstado['assessments'] ?? [];
+            $property = $arrEstado['property'] ?? null;
+
+            if (empty($assessments) || empty($property)) {
+                throw new \InvalidArgumentException("El estado de cuenta no tiene vigencias o predio asociado.");
+            }
+
+            usort($assessments, fn($a, $b) => (int) $b['fiscal_year'] <=> (int) $a['fiscal_year']);
+
+            $arrVigencias = [];
+            foreach ($assessments as $assessment) {
+                $record = $assessment['record'] ?? [];
+                $row = [
+                    'vigencia' => (int) $assessment['fiscal_year'],
+                    'valor_avaluo' => (float) ($record['appraisal_value'] ?? 0),
+                    'tasa_por_mil' => (float) ($record['rate_per_mille'] ?? 0),
+                    'predial' => 0.0, 'predial_descuento' => 0.0,
+                    'predial_intereses' => 0.0, 'predial_descuento_intereses' => 0.0,
+                    'bomberil' => 0.0, 'bomberil_intereses' => 0.0, 'bomberil_descuento_intereses' => 0.0,
+                    'ambiental' => 0.0, 'ambiental_intereses' => 0.0, 'ambiental_descuento_intereses' => 0.0,
+                    'alumbrado' => 0.0,
+                    'total_intereses' => 0.0,
+                    'total_liquidacion' => 0.0,
+                    'dias_mora' => (int) ($assessment['days_of_delay'] ?? 0),
+                    'selected' => true,
+                ];
+
+                foreach ($assessment['details'] ?? [] as $detail) {
+                    $field = $typeToField[$detail['type']] ?? throw new \InvalidArgumentException("Tipo de detalle desconocido [{$detail['type']}].");
+                    $interest = (float) ($detail['interest'] ?? 0);
+                    $interestDiscount = (float) ($detail['interest_discount'] ?? 0);
+
+                    $row[$field] += (float) ($detail['net_value'] ?? 0);
+                    $row['total_liquidacion'] += (float) $detail['total'];
+
+                    if ($field === 'alumbrado') {
+                        continue;
+                    }
+
+                    $row["{$field}_intereses"] += $interest;
+                    $row["{$field}_descuento_intereses"] += $interestDiscount;
+                    $row['total_intereses'] += $interest;
+
+                    if ($field === 'predial') {
+                        $row['predial_descuento'] += (float) ($detail['incentive_discount'] ?? 0);
+                    }
+                }
+
+                $arrVigencias[] = $row;
+            }
+
+            $owners = $property['owners'] ?? [];
+            $owner = $owners[0] ?? [];
+            $latestRecord = $assessments[0]['record'] ?? [];
+            $ownerCount = count(array_filter($owners, fn($o) => ($o['fiscal_year'] ?? null) == ($owner['fiscal_year'] ?? null)));
+
+            return [
+                'codigo_catastro' => $property['cadastral_code'],
+                'documento' => $owner['identification_number'] ?? '',
+                'nombre_propietario' => $owner['name'] ?? '',
+                'orden' => $owner['order'] ?? 1,
+                'total' => $ownerCount ?: 1,
+                'hectareas' => $latestRecord['hectares'] ?? 0,
+                'metros_cuadrados' => $latestRecord['square_meters'] ?? 0,
+                'area_construida' => $latestRecord['built_area'] ?? 0,
+                'direccion' => $latestRecord['address'] ?? '',
+                'valor_avaluo' => (float) ($latestRecord['appraisal_value'] ?? 0),
+                'predio_tipo' => $latestRecord['property_type']['name'] ?? '',
+                'predio_tipo_codigo' => $latestRecord['property_type']['code'] ?? '',
+                'destino_economico' => $latestRecord['economic_destination']['name'] ?? '',
+                'codigo_destino_economico' => $latestRecord['economic_destination_code'] ?? '',
+                // AMS prices interest per assessment; there is no single statement-level rate to show.
+                'interes_vigente' => 0,
+                'descuento_vigente' => 0,
+                'liquidacion' => array('vigencias' => $arrVigencias),
+            ];
+        }
+
         public function save(){
             if(!empty($_SESSION)){
                 if(empty($_POST['codigo'])){
