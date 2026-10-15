@@ -1,0 +1,176 @@
+<?php 
+    HelperVarios::getFile("/Controladores/Presupuesto/Reportes/Ejecuciones/EjecucionCuentasOrdenar");
+    HelperVarios::getFile("/Modelos/Presupuesto/Reportes/Ejecuciones/EjecucionGastosPttoModel");
+    class EjecucionCuentasFiltro extends EjecucionCuentasOrdenar{
+        private $model;
+        public function __construct(){
+            parent::__construct();
+            $this->model = new EjecucionGastosPttoModel();
+        }
+
+        public function filtrarCuentas($con,$arrFiltros){
+            $arrTipos = $arrFiltros['tipos'];
+            $arrCuentas = [];
+            $arrCuentasInversion = [];
+            $arrCuentasFuncionamiento = [];
+            if(!empty($arrTipos)){
+                if(count($arrTipos) == 1 && in_array("'2.3'",$arrTipos)){ 
+                    $arrCuentasInversion = $this->filtrarInversion($con,$arrFiltros);
+                }
+                if(!in_array("'2.3'",$arrTipos)){
+                    $arrCuentasFuncionamiento = $this->filtrarFuncionamiento($con,$arrFiltros);
+                }
+                if((count($arrTipos) > 1 || empty($arrTipos)) && in_array("'2.3'",$arrTipos)){
+                    $arrCuentasInversion = $this->filtrarInversion($con,$arrFiltros);
+                    $arrCuentasFuncionamiento = $this->filtrarFuncionamiento($con,$arrFiltros);
+                }
+            }else{
+                $arrCuentasInversion = $this->filtrarInversion($con,$arrFiltros);
+                $arrCuentasFuncionamiento = $this->filtrarFuncionamiento($con,$arrFiltros);
+            }
+            foreach ($arrCuentasFuncionamiento as $data) { $arrCuentas[]=$data; }
+            foreach ($arrCuentasInversion as $data) { $arrCuentas[] = $data; }
+            return $arrCuentas;
+        }
+
+        public function filtrarFuncionamiento($con,$arrFiltros){
+            //Se agrupan todas las cuentas usadas para luego agregarlas en un solo arreglo
+            $arrBloqueCuentas = $this->model->selectCuentas($con,$arrFiltros,"funcionamiento");
+            $arrCuentasUsadas = $this->setCuentaDatos($arrFiltros['cuenta_inicial'],$arrFiltros['cuenta_final'],$arrBloqueCuentas,$arrFiltros['clasificadores'],"funcionamiento");
+            $arrTempCuentasUsadas = array_column($arrCuentasUsadas,"cuenta");
+            $arrCuentasFinal = [];
+            $arrCuentas = $this->arbolGastos;
+
+            $total = count($arrCuentas);
+            //Se crea el arbol con las cuentas usadas
+            for ($i=0; $i < $total; $i++) { 
+                $cuenta = $arrCuentas[$i];
+                if($cuenta['tipo'] == "A"){
+                    $totalCodigo = count(str_split($cuenta['codigo']));
+                    $cuenta['longitud'] = $totalCodigo;
+                    $capturas = array_filter($arrCuentasUsadas,function($e)use($cuenta,$totalCodigo){
+                        return $cuenta['codigo'] == substr($e['cuenta'],0,$totalCodigo);
+                    });
+                    if(!empty($capturas)){
+                        $cuenta['rubro'] = $cuenta['codigo'];
+                        $cuenta = $this->setCuentaMayorDatos($cuenta,$capturas);
+                        array_push($arrCuentasFinal,$cuenta);
+                    }
+                }
+                if($cuenta['tipo'] == "C" && in_array($cuenta['codigo'],$arrTempCuentasUsadas)){
+                    $cuentas = array_filter($arrCuentasUsadas,function($e)use($cuenta){return $e['cuenta'] == $cuenta['codigo'];});
+                    foreach ($cuentas as $usada) {
+                        $flag = empty(array_filter($arrCuentasFinal,function($e)use($usada){
+                            return $e['cuenta']== $usada['cuenta'] 
+                            && $e['fuente']== $usada['fuente'] 
+                            && $e['seccion_presupuestal']== $usada['seccion_presupuestal']
+                            && $e['vigencia_gasto']== $usada['vigencia_gasto']
+                            && $e['seccion_presupuestal']== $usada['seccion_presupuestal']
+                            && $e['medio_pago']== $usada['medio_pago']
+                            && $e['area']== $usada['area'];
+                        }));
+
+                        if($flag){
+                            $arrRubro = $usada;
+                            $arrRubro['dependencia'] = $usada['seccion_presupuestal'];
+                            $arrRubro['codigo_vigencia'] = $usada['vigencia_gasto'];
+                            $rubro = $this->rubro->getRubro($arrRubro);
+
+                            
+                            $cta = str_replace("-","_",$usada['cuenta']); 
+                            $rubroOriginal = "$usada[cuenta]-$usada[fuente]-$usada[seccion_presupuestal]-$usada[vigencia_gasto]-$usada[medio_pago]";
+                            $rubroAuxiliar = "$cta-$usada[fuente]-$usada[seccion_presupuestal]-$usada[vigencia_gasto]-$usada[medio_pago]";
+
+                            $auxiliar =URL."/presupuesto/reportes/auxiliar/gastos";
+                            $auxiliar.="?fecha_inicial=$arrFiltros[fecha_inicial]&fecha_final=$arrFiltros[fecha_final]&rubro=$rubroAuxiliar&tipo=rubro_gasto";
+
+                            $usada['rubro'] = $rubro["codigo"];
+                            $usada['rubro_original'] = $rubroOriginal;
+                            $usada['auxiliar'] = $auxiliar;
+                            $usada['codigo'] = $cuenta['codigo'];
+                            $usada['tipo'] = $cuenta['tipo'];
+                            $usada['nombre'] = $rubro["nombre"];
+                            $usada['nivel'] = $cuenta['nivel'];
+                            array_push($arrCuentasFinal,$usada);
+                        }
+                    }
+                }
+            }
+            return $arrCuentasFinal;
+        }
+
+        public function filtrarInversion($con,$arrFiltros){
+            //Se agrupan todas las cuentas usadas para luego agregarlas en un solo arreglo
+            $arrBloqueCuentas = $this->model->selectCuentas($con,$arrFiltros,"inversion");
+            $arrCuentasUsadas = $this->setCuentaDatos($arrFiltros['cuenta_inicial'],$arrFiltros['cuenta_final'],$arrBloqueCuentas,$arrFiltros['clasificadores'],"inversion");
+            $arrCuentas = $this->arbolInversion;
+            $arrTempCuentasUsadas = array_column($arrCuentasUsadas,"indicador");
+            $arrCuentasFinal = [];
+            $total = count($arrCuentas);
+            
+            //Se crea el arbol con las cuentas usadas
+            for ($i=0; $i < $total; $i++) { 
+                $cuenta = $arrCuentas[$i];
+                if(isset($cuenta['tipo_inversion'])){
+                    
+                    $totalCodigo = count(str_split($cuenta['codigo']));
+                    $cuenta['longitud'] = $totalCodigo;
+                    $capturas = array_filter($arrCuentasUsadas,function($e)use($cuenta,$totalCodigo){
+                        if($cuenta['tipo_inversion']=="subprograma"){
+                            return substr($cuenta['codigo'],0,$totalCodigo-4) == substr($e['indicador'],0,$totalCodigo-4);
+                        }else{
+                            return $cuenta['codigo'] == substr($e['indicador'],0,$totalCodigo);
+                        }
+                    });
+                    if(!empty($capturas)){
+                        $cuenta = $this->setCuentaMayorDatos($cuenta,$capturas);
+                        $cuenta['rubro'] = $cuenta['cuenta'];
+                        array_push($arrCuentasFinal,$cuenta);
+                    }
+                }
+                if($cuenta['tipo_inversion'] == "programatico" && in_array($cuenta['codigo'],$arrTempCuentasUsadas)){
+                    $cuentas = array_filter($arrCuentasUsadas,function($e)use($cuenta){return $e['indicador'] == $cuenta['codigo'];});
+                    foreach ($cuentas as $usada) {
+                        $flag = empty(array_filter($arrCuentasFinal,function($e)use($usada){
+                            return $e['bpim']== $usada['bpim']
+                            && $e['indicador']== $usada['indicador']
+                            && $e['meta']== $usada['meta'] 
+                            && $e['fuente']== $usada['fuente'] 
+                            && $e['seccion_presupuestal']== $usada['seccion_presupuestal']
+                            && $e['vigencia_gasto']== $usada['vigencia_gasto']
+                            && $e['seccion_presupuestal']== $usada['seccion_presupuestal']
+                            && $e['medio_pago']== $usada['medio_pago']
+                            && $e['area']== $usada['area'];
+                        }));
+                        if($flag){
+                        
+                            $arrRubro = $usada;
+                            $arrRubro['dependencia'] = $usada['seccion_presupuestal'];
+                            $arrRubro['codigo_vigencia'] = $usada['vigencia_gasto'];
+                            $rubro = $this->rubro->getRubro($arrRubro);
+
+                            $rubroOriginal = "$usada[indicador]-$usada[bpim]";
+                            $rubroOriginal.= $usada['meta'] != "" && $usada['meta'] != 0 ? "-$usada[meta]" : "";
+                            $rubroOriginal.="-$usada[fuente]-$usada[seccion_presupuestal]-$usada[vigencia_gasto]-$usada[medio_pago]";
+                            $auxiliar =URL."/presupuesto/reportes/auxiliar/gastos";
+                            $auxiliar.="?fecha_inicial=$arrFiltros[fecha_inicial]&fecha_final=$arrFiltros[fecha_final]&rubro=$rubroOriginal&tipo=proyecto_bpin";
+                            
+                            $usada['rubro'] = $rubro["codigo"];
+                            $usada["nombre"] = $rubro["nombre"];
+                            $usada['rubro_original'] = $rubroOriginal;
+                            $usada['auxiliar'] = $auxiliar;
+                            $usada['tipo'] ="C";
+                            $usada['sector'] = $cuenta['sector'];
+                            $usada['programa'] = $cuenta['programa'];
+                            $usada['subprograma'] = $cuenta['subprograma'];
+                            $usada['producto'] = $cuenta['producto'];
+                            $usada['tipo_inversion'] = "proyecto";
+                            array_push($arrCuentasFinal,$usada);
+                        }
+                    }
+                }
+            }
+            return $arrCuentasFinal;
+        }
+    }
+?>
