@@ -38,7 +38,10 @@
 
     //Seleccion cuentas gastos
     $router->setRoute("presupuesto/herramientas/seleccion-cuentas-gastos/buscar/","Presupuesto/Herramientas/SeleccionCuentasGastos/buscar");
-    
+
+    //Reversion rubros
+    $router->setRoute("presupuesto/herramientas/reversionrubros/crear/","Presupuesto/Herramientas/ReversionRubros/crear/");
+  
     /* Reportes */
 
     //Ejecuciones presupuestales
