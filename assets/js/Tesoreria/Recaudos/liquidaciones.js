@@ -479,6 +479,39 @@ const app = {
                 this.tipoLiquidacion, 
                 '_blank'
             )
+        },
+        
+        async exportData(type) {
+            let urlExport ="";
+            const form = document.createElement("form");
+            form.method ="post";
+            form.target="_blank";
+            if(type=="excel"){
+                urlExport = base_url+"/Tesoreria/Recaudos/Liquidaciones/excelExportar"
+            }else if(type=="pdf"){
+                // urlExport = base_url+"/ServiciosPublicos/Procesos/Usuarios/pdfBuscar"
+            }
+
+            form.action=urlExport;
+            function addField(name,value){
+                const input = document.createElement("input");
+                input.type="hidden";
+                input.name=name;
+                input.value = value;
+                form.appendChild(input);
+            }
+
+            const data = {
+                "fecha_inicial" : this.strFechaInicial,
+                "fecha_final" : this.strFechaFinal,
+                "info_reporte" : this.listadoReporte
+            }
+            
+            addField("data", JSON.stringify(data));
+
+            document.body.appendChild(form);
+            form.submit();
+            document.body.removeChild(form);
         }
     },
     computed:{

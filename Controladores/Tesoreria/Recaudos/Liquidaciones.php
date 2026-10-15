@@ -24,6 +24,7 @@ class Liquidaciones extends Controllers{
             $data['botones'] = [
                 "nuevo" => ["mostrar"=>checkPermiso("w"),"url"=>URL."/tesoreria/liquidaciones/ingresos-internos/crear"],
                 "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/tesoreria/liquidaciones/ingresos-internos/buscar"],
+                "excel" => ["mostrar" => true, "funcion" => "exportData('excel')"],
             ];
 
             $data['titulo_pagina'] = "Liquidación de ingresos internos";
@@ -88,6 +89,17 @@ class Liquidaciones extends Controllers{
             die();
         }
     }
+
+    public function excelExportar(){
+
+            $data['titulo_pagina'] = "Reporte liquidación de ingresos internos";
+            $data['modulo'] = "TESORERIA";
+            $data['nombre_archivo'] = "Reporte_liquidacion_ingresos_internos";
+            $data['data'] = $_POST['data'];
+
+            $this->view->getView($this, "Tesoreria/Recaudos/liquidacion-ingresos-internos-excel", $data, true);
+
+        }
 
     public function buscarTransferencia(){
         if(checkPermiso("r","tesoreria/liquidaciones/transferencia/buscar")){

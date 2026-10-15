@@ -58,7 +58,9 @@
     $router->setRoute("tesoreria/ingresos/otros-recaudos/pdf/","Tesoreria/Ingresos/OtrosRecaudos/pdf");
 
     $router->setRoute("tesoreria/recaudo/recaudo-archivo-plano/crear/", "Tesoreria/Recaudo/RecaudoArchivoPlano/crear");
+
     /* ICA */
+    $router->setRoute("tesoreria/ica/reversion-liquidacion-ica/crear/", "Tesoreria/Ica/ReversionLiquidacionIca/crear");
 
     //Retenciones
     $router->setRoute("tesoreria/ica/buscar/","Tesoreria/Ica/Retenciones/buscar");
