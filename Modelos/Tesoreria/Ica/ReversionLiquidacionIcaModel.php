@@ -111,9 +111,9 @@ class ReversionLiquidacionIcaModel extends Mysql
             $this->conceptoReversion = $cabecera["concepto_reversion"];
             $this->fechaReversion = $cabecera["fecha_reversion"];
             $this->estado = "R";
-            $this->yearLiquidacion = date("Y", strtotime($cabecera["fecha_liquidacion"]));
-            $this->yearReversion = date("Y", strtotime($cabecera["fecha_reversion"]));
-            $this->cuentaDeficit = $this->cuentaDeficitReversion();
+            $this->yearLiquidacion = (int) date("Y", strtotime($cabecera["fecha_liquidacion"]));
+            $this->yearReversion = (int) date("Y", strtotime($cabecera["fecha_reversion"]));
+            $this->cuentaDeficit = HelperContabilidad::getCuentaDeficit();
 
             if(($this->yearLiquidacion == $this->yearReversion) || ($this->cuentaDeficit != '')){
                 $sqlUpdateTesoIndustria = "UPDATE tesoindustria SET fecha_reversion = ?, concepto_reversion = ?, estado = ? WHERE id_industria = $this->liquidacionId";
@@ -139,79 +139,52 @@ class ReversionLiquidacionIcaModel extends Mysql
                 $rowComprobanteDetActual = $this->select_all($sqlComprobanteDetActual);
                 $sqlComprobanteDet = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia) VALUES (?,?,?,?,?,?,?,?,?)";
 
-                if (!empty($rowComprobanteDetActual)) {
-                    $valores = [];
-                    $params  = [];
-                    if($this->yearLiquidacion == $this->yearReversion){
-                        foreach ($rowComprobanteDetActual as $comprobante) {
-                            $debito  = $comprobante['valcredito'] > 0 ? $comprobante['valcredito'] : 0;
-                            $credito = $comprobante['valdebito']  > 0 ? $comprobante['valdebito']  : 0;
-                            
-                            $valores[] = "(?,?,?,?,?,?,?,?,?)";
-                            $params[]  = "$this->tipoComprobanteRev $this->liquidacionId";
-                            $params[]  = $comprobante['cuenta'];
-                            $params[]  = $comprobante['tercero'];
-                            $params[]  = $comprobante['centrocosto'];
-                            $params[]  = "reversion {$comprobante['detalle']}";
-                            $params[]  = $debito;
-                            $params[]  = $credito;
-                            $params[]  = 1;
-                            $params[]  = $comprobante['vigencia'];
-                        }
-                    }else{
-                        foreach ($rowComprobanteDetActual as $comprobante) {
-                            $debito  = $comprobante['valcredito'] > 0 ? $comprobante['valcredito'] : 0;
-                            $credito = $comprobante['valdebito']  > 0 ? $comprobante['valdebito']  : 0;
-                            
-                            $cuenta = $comprobante['cuenta'];
-                            if ($comprobante['valcredito'] > 0) {
-                                $primerDigito = substr(trim($cuenta), 0, 1);
-                                if ($primerDigito === '4' || $primerDigito === '5' || $primerDigito === '2') {
-                                    $cuenta = $this->cuentaDeficit;
-                                }
-                            }
-                            
-                            $valores[] = "(?,?,?,?,?,?,?,?,?)";
-                            $params[]  = "$this->tipoComprobanteRev $this->liquidacionId";
-                            $params[]  = $cuenta;
-                            $params[]  = $comprobante['tercero'];
-                            $params[]  = $comprobante['centrocosto'];
-                            $params[]  = "reversion {$comprobante['detalle']}";
-                            $params[]  = $debito;
-                            $params[]  = $credito;
-                            $params[]  = 1;
-                            $params[]  = $comprobante['vigencia'];
+                $valores = [];
+                $params  = [];
+
+                foreach ($rowComprobanteDetActual as $comprobante) {
+                    $debito  = $comprobante['valcredito'] > 0 ? $comprobante['valcredito'] : 0;
+                    $credito = $comprobante['valdebito']  > 0 ? $comprobante['valdebito']  : 0;
+                    $cuenta = $comprobante['cuenta'];
+
+                    if (($comprobante['valcredito'] > 0) && ($this->yearLiquidacion < $this->yearReversion)) {
+                        $primerDigito = substr(trim($cuenta), 0, 1);
+                        if ($primerDigito === '4' || $primerDigito === '5' || $primerDigito === '2') {
+                            $cuenta = $this->cuentaDeficit;
                         }
                     }
                     
-                    $sqlComprobanteDet = "INSERT INTO comprobante_det 
-                        (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) 
-                        VALUES " . implode(",", $valores);
-                    
-                    $this->insert($sqlComprobanteDet, $params);
+                    $valores[] = "(?,?,?,?,?,?,?,?,?)";
+                    $params[]  = "$this->tipoComprobanteRev $this->liquidacionId";
+                    $params[]  = $cuenta;
+                    $params[]  = $comprobante['tercero'];
+                    $params[]  = $comprobante['centrocosto'];
+                    $params[]  = "reversion {$comprobante['detalle']}";
+                    $params[]  = $debito;
+                    $params[]  = $credito;
+                    $params[]  = 1;
+                    $params[]  = $comprobante['vigencia'];
                 }
+                
+                $sqlComprobanteDet = "INSERT INTO comprobante_det 
+                    (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) 
+                    VALUES " . implode(",", $valores);
+                
+                $this->insert($sqlComprobanteDet, $params);
 
                 HelperVarios::auditoria($this->liquidacionId, "reversar");
 
                 $this->commit();
                 return array("status" => true, "msg" => "Reversión realizada con exito");
             }else{
-                return array("status" => false, "msg" => "Se debe parametrizar la cuenta DEFICIT REVERSION para Reversar otras vigencias");
+                return array("status" => false, "msg" => "Se debe parametrizar la cuenta DEFICIT para reversar otras vigencias");
             } 
 
 
         } catch (Exception $e) {
             $this->rollBack();
-            return array("status" => false, "msg" => $e->getMessage());
+            //return array("status" => false, "msg" => $e->getMessage());
+            return array("status" => false, "msg" => "Error al guardar reversar liquidación ICA");
         }
-    }
-
-    public function cuentaDeficitReversion()
-    {
-        $sqlCuentaDeficitReversio = "SELECT valor_inicial FROM dominios WHERE nombre_dominio = 'CUENTA_DEFICIT_REVERSION'";
-        $rowCuentaDeficitReversion = $this->select( $sqlCuentaDeficitReversio);
-        $valorCuenta = $rowCuentaDeficitReversion['valor_inicial'] ?? '';
-        
-        return $valorCuenta;
     }
 }
