@@ -25,6 +25,7 @@
 
         public function getRubro($data){
             $partes = $this->setPartes($data);
+
             $rubro = $data;
             $rubro["partes"] = $partes;
             $tipoPtto = "";
@@ -47,8 +48,8 @@
                     "indicador"=>$data['indicador'],
                     "vigencia" => $data['vigencia'],
                     "medio_pago"=>$data['medio_pago'],
-                    "fuente"=>$data['medio_pago'],
-                    "meta"=>$data['meta'],
+                    "fuente"=>$data['fuente'],
+                    "meta"=>$rubro["partes"]["meta"]["codigo"],
                     "vig_gasto"=>$data['codigo_vigencia'],
                 ]);
             }
@@ -72,7 +73,7 @@
             if($data['bpim'] != ""){
                 $nombre = $this->rubrosInversion[$data["bpim"]];
 
-                if($data['meta']!=""){
+                if($data["partes"]["meta"]["codigo"]!=""){
                     $meta = $data["partes"]["meta"]["nombre"];
                     $meta = " - Meta: $meta";
                 }
@@ -172,7 +173,7 @@
                     $rubro[] = $indicador;
                 }
                 if($parametros['bpin']){$rubro[] = $data['bpim'];}
-                if($parametros['meta']){if($data['meta'] != 0){$rubro[] = $data['meta'];}}
+                if($parametros['meta']){if($data["partes"]["meta"] != 0){$rubro[] = $data["partes"]["meta"]['codigo'];}}
                 if($parametros['fuente']){$rubro[] = $data['fuente'];}
                 if($parametros['dependencia']){$rubro[] = $data['dependencia'];}
                 if($parametros['vigencia']){$rubro[] = $data['vigencia_gasto'];}
