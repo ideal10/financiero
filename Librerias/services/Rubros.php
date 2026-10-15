@@ -12,12 +12,15 @@
         private $indicadores;
         private $parametros;
         private $estadoRubro;
+        private $flagMeta;
+        
 
         public function __construct($params=[]){
             $this->estadoRubro = isset($params["estado_rubro"]) ? $params["estado_rubro"] : false;
             parent::__construct();
             $this->parametros = $this->getParametroRubro();
             $this->setConfiguracion();
+            $this->flagMeta = configBasica()["meta"];
         }
 
         public function getRubro($data){
@@ -93,7 +96,9 @@
 
         private function setPartes($data){
             $nombre="";
-            $llaveMeta ="";
+            $codigoMeta = "";
+            $nombreMeta = "";
+
             if($data["bpim"] ==""){
                 
                 if(isset($this->rubrosGastos[$data["cuenta"]])){
@@ -104,6 +109,21 @@
             }else{
                 $idBpin = $this->bancoProyectos[$data["bpim"]];
                 $llaveMeta = $data["indicador"].$idBpin.$data["bpim"].$data["meta"];
+                $arrMeta = $this->metas[$llaveMeta];
+
+                if($this->flagMeta){
+                    if($data["meta"] == ""){
+                        $llaveMeta = $data["indicador"].$data["bpim"].$data["fuente"].$data["dependencia"].$data["medio_pago"];
+                        $arrMeta = $this->metas[$llaveMeta];
+                        if(empty($arrMeta)){
+                            $llaveMeta = $data["indicador"].$data["bpim"].$data["dependencia"];
+                            $arrMeta = $this->metas[$llaveMeta];
+                        }
+                    }
+
+                    $codigoMeta = $arrMeta["codigo"];
+                    $nombreMeta = $arrMeta["nombre"];
+                }
             }
 
             return  [
@@ -124,8 +144,8 @@
                     "nombre"=>$this->fuentes[$data["fuente"]]
                 ],
                 "meta"=>[
-                    "codigo"=>$data["meta"],
-                    "nombre"=>$this->metas[$llaveMeta]
+                    "codigo"=>$codigoMeta,
+                    "nombre"=>$nombreMeta
                 ],
                 "bpim"=>[
                     "codigo"=>$data["bpim"],
@@ -224,18 +244,31 @@
                     ccpetproductos"
             );
 
-            $metas = $this->select_all("SELECT det.nombre,
-                pro.bpin,pro.id,
+            $metas = $this->select_all("SELECT
+                pro.sector,
+                pro.programa,
+                pro.dependencia as seccion,
+                pro.bpin,
+                pro.id,
+                prodet.fuente,
+                prodet.medio_pago,
+                det.nombre,
                 det.indicador,
-                codigo
-                FROM 
-                    plan_inscripcion_proyectos cab
-                INNER JOIN 
-                    plan_banco_proyectos pro ON pro.id = cab.banco_proyecto_id
-                INNER JOIN 
-                    plan_indicativo_cab ind ON ind.pdt_id = pro.pdt_id
-                INNER JOIN 
-                    plan_indicativo_det_metas det ON ind.id = det.plan_id"
+                det.codigo
+                FROM
+                plan_inscripcion_proyectos cab
+                INNER JOIN plan_banco_proyectos pro ON pro.id = cab.banco_proyecto_id
+                INNER JOIN plan_indicativo_cab ind ON ind.pdt_id = pro.pdt_id
+                INNER JOIN plan_indicativo_det_metas det ON ind.id = det.plan_id
+                INNER JOIN plan_banco_proyectos_det prodet ON pro.id = prodet.banco_proyecto_id AND det.codigo = prodet.meta
+
+                GROUP BY
+                pro.id,
+                det.indicador,
+                pro.dependencia,
+                prodet.fuente,
+                prodet.medio_pago,
+                det.codigo"
             );
             
             $arrInversion = [];
@@ -282,7 +315,14 @@
 
             foreach($metas as $meta){
                 $key=$meta["indicador"].$meta["id"].$meta["bpin"].$meta["codigo"];
-                $arrMetas[$key] = $meta["nombre"];
+                $key2 = $meta["indicador"].$meta["bpin"].$meta["fuente"].$meta["seccion"].$meta["medio_pago"];
+                $key3 = $meta["indicador"].$meta["bpin"].$meta["seccion"];
+
+                $arr = ["nombre"=>$meta["nombre"],"codigo"=>$meta["codigo"]];
+
+                $arrMetas[$key] = $arr;
+                $arrMetas[$key2] = $arr;
+                $arrMetas[$key3] = $arr;
             }
 
             foreach($subprogramas as $subprograma){
