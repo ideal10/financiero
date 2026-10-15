@@ -132,7 +132,7 @@ const app = ({
                     return;
                 }
 
-                const result = await mostrarConfirmacionGuardado("documento de reversión", "esta reversión liquidacion otros tributos", false);
+                const result = await mostrarConfirmacionGuardado("documento de reversión", "esta reversión liquidacion ICA", false);
 
                 if (result.isConfirmed) {
                     this.isLoading = true;
@@ -150,7 +150,8 @@ const app = ({
                         }, 1500);
                     } else {
                         this.errores = [];
-                        Swal.fire("Error", "Error al guardar reversar otros tributos", "error");
+                        //Swal.fire("Error", "Error al guardar reversar liquidación ICA", "error");
+                        Swal.fire("Error", objData.msg, "error");
                         console.error(objData.msg);
                         this.isLoading = false;
                     }

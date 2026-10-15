@@ -25,7 +25,7 @@
         </ul>
     </div>
 
-     <div class="form-control">
+    <div class="form-control">
         <label class="form-label m-0" for="">Tercero / Razón social</label>
         <input type="text" :value="(cabecera.documento_tercero || '') + ' - ' + (cabecera.nombre_tercero || '')" readonly>
         <ul class="m-0 p-0 fs-22 list-style-none fw-bold">
