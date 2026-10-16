@@ -1,7 +1,11 @@
 <?php 
     HelperVarios::getFile("/Controladores/Presupuesto/Reportes/Ejecuciones/EjecucionCuentasUtiles");
     class EjecucionCuentasOrdenar extends EjecucionCuentasUtiles{
-        public function __construct(){
+        private $tipo;
+
+        public function __construct($tipo){
+            $this->tipo = $tipo;
+
             parent::__construct();
         }
 
@@ -26,6 +30,7 @@
                 $cuenta['compromisos_liberados']+=$captura['compromisos_liberados'];
                 $cuenta['obligacion']+=$captura['obligacion'];
                 $cuenta['pagos']+=$captura['pagos'];
+                $cuenta['recaudo']+=$captura['recaudo'];
 
                 $cuenta['adicion_anterior']+=$captura['adicion_anterior'];
                 $cuenta['reduccion_anterior']+=$captura['reduccion_anterior'];
@@ -37,6 +42,7 @@
                 $cuenta['compromisos_liberados_anterior']+=$captura['compromisos_liberados_anterior'];
                 $cuenta['obligacion_anterior']+=$captura['obligacion_anterior'];
                 $cuenta['pagos_anterior']+=$captura['pagos_anterior'];
+                $cuenta['recaudo_anterior']+=$captura['recaudo_anterior'];
             }
             $cuenta = $this->setTotalyPorcentajes($cuenta);
             return $cuenta;
@@ -55,6 +61,7 @@
                 $cuenta['compromisos_liberados']+=$captura['compromisos_liberados'];
                 $cuenta['obligacion']+=$captura['obligacion'];
                 $cuenta['pagos']+=$captura['pagos'];
+                $cuenta['recaudo']+=$captura['recaudo'];
 
                 $cuenta['adicion_anterior']+=$captura['adicion_anterior'];
                 $cuenta['reduccion_anterior']+=$captura['reduccion_anterior'];
@@ -66,6 +73,7 @@
                 $cuenta['compromisos_liberados_anterior']+=$captura['compromisos_liberados_anterior'];
                 $cuenta['obligacion_anterior']+=$captura['obligacion_anterior'];
                 $cuenta['pagos_anterior']+=$captura['pagos_anterior'];
+                $cuenta['recaudo_anterior']+=$captura['recaudo_anterior'];
             }
             $cuenta = $this->setTotalyPorcentajes($cuenta);
             return $cuenta;
@@ -126,8 +134,9 @@
                     $compromisosLiberados = 0;
                     $obligacion = 0;
                     $pagos = 0;
+                    $recaudo = 0;
 
-                    //Periodo actual
+                    //Periodo anterior
                     $adicionAnterior = 0;
                     $reduccionAnterior = 0;
                     $creditoAnterior = 0;
@@ -138,6 +147,7 @@
                     $compromisosLiberadosAnterior = 0;
                     $obligacionAnterior = 0;
                     $pagosAnterior = 0;
+                    $recaudoAnterior = 0;
 
                     $arrInicial = $this->setCuentasValores($arrBloqueCuentas['inicial'],$cuenta,$tipo);
                     $arrAdicion = $this->setCuentasValores($arrBloqueCuentas['adicion'],$cuenta,$tipo);
@@ -150,6 +160,7 @@
                     $arrCompromisosLiberados = $this->setCuentasValores($arrBloqueCuentas['compromisos_liberados'],$cuenta,$tipo);
                     $arrObligaciones = $this->setCuentasValores($arrBloqueCuentas['obligaciones'],$cuenta,$tipo);
                     $arrPagos = $this->setCuentasValores($arrBloqueCuentas['egresos'],$cuenta,$tipo);
+                    $arrRecaudo = $this->setCuentasValores($arrBloqueCuentas['recaudo'],$cuenta,$tipo);
 
                     $arrAdicionAnterior = $this->setCuentasValores($arrBloqueCuentas['adicion_anterior'],$cuenta,$tipo);
                     $arrReduccionAnterior = $this->setCuentasValores($arrBloqueCuentas['reduccion_anterior'],$cuenta,$tipo);
@@ -161,6 +172,7 @@
                     $arrCompromisosLiberadosAnterior = $this->setCuentasValores($arrBloqueCuentas['compromisos_liberados_anterior'],$cuenta,$tipo);
                     $arrObligacionesAnterior = $this->setCuentasValores($arrBloqueCuentas['obligaciones_anterior'],$cuenta,$tipo);
                     $arrPagosAnterior = $this->setCuentasValores($arrBloqueCuentas['egresos_anterior'],$cuenta,$tipo);
+                    $arrRecaudoAnterior = $this->setCuentasValores($arrBloqueCuentas['recaudo_anterior'],$cuenta,$tipo);
 
                     foreach ($arrInicial as $dato) {
                         if(isset($dato['bpim'])){
@@ -183,6 +195,7 @@
                     foreach ($arrCompromisosLiberados as $dato) {$compromisosLiberados += round($dato['valor'],2);}
                     foreach ($arrObligaciones as $dato) {$obligacion += round($dato['valor'],2);}
                     foreach ($arrPagos as $dato) {$pagos += round($dato['valor'],2);}
+                    foreach ($arrRecaudo as $dato) {$recaudo += round($dato['valor'],2);}
 
                     foreach ($arrAdicionAnterior as $dato) {$adicionAnterior += round($dato['valor'],2);}
                     foreach ($arrReduccionAnterior as $dato) {$reduccionAnterior += round($dato['valor'],2);}
@@ -194,6 +207,7 @@
                     foreach ($arrCompromisosLiberadosAnterior as $dato) {$compromisosLiberadosAnterior += round($dato['valor'],2);}
                     foreach ($arrObligacionesAnterior as $dato) {$obligacionAnterior += round($dato['valor'],2);}
                     foreach ($arrPagosAnterior as $dato) {$pagosAnterior += round($dato['valor'],2);}
+                    foreach ($arrRecaudoAnterior as $dato) {$recaudoAnterior += round($dato['valor'],2);}
 
                     $cuenta['inicial'] = $inicial;
                     $cuenta['adicion'] = $adicion;
@@ -206,6 +220,7 @@
                     $cuenta['compromisos_liberados'] = $compromisosLiberados;
                     $cuenta['obligacion'] = $obligacion;
                     $cuenta['pagos'] = $pagos;
+                    $cuenta['recaudo'] = $recaudo;
 
                     $cuenta['adicion_anterior'] = $adicionAnterior;
                     $cuenta['reduccion_anterior'] = $reduccionAnterior;
@@ -217,6 +232,8 @@
                     $cuenta['compromisos_liberados_anterior'] = $compromisosLiberadosAnterior;
                     $cuenta['obligacion_anterior'] = $obligacionAnterior;
                     $cuenta['pagos_anterior'] = $pagosAnterior;
+                    $cuenta['recaudo_anterior'] = $recaudoAnterior;
+
                     $cuenta = $this->setTotalyPorcentajes($cuenta);
                     if($cuenta['total']> 0){
                         array_push($arrCuentasUsadas,$cuenta);
@@ -228,6 +245,9 @@
         }
 
         public function setTotalyPorcentajes($cuenta){
+            $saldoPorRecaudar = 0;
+            $recaudo = $cuenta['recaudo'];
+            $totalRecaudo = $recaudo+$cuenta['recaudo_anterior'];
             
             $totalDisponibilidad = $cuenta['disponibilidad']+$cuenta['disponibilidad_anterior'];
             $totalDisponibilidadLiberados = $cuenta['disponibilidad_liberados']+$cuenta['disponibilidad_liberados_anterior'];
@@ -257,13 +277,23 @@
             $porcentajePorApropiar = $definitivo > 0 ? (round(($saldoPorApropiar/$definitivo),2)*100)."%" : "0%";
             $porcentajePorComprometer = $saldoPorComprometer > 0 ? (round(($compromisosDefinitivo/$saldoPorComprometer),2)*100)."%" : "0%";
             $porcentajeEjecucion = $definitivo > 0 ? (round(($compromisosDefinitivo/$definitivo),2)*100)."%" : "0%";
+            
+            if($this->tipo=="ingresos"){
+                $porcentajeEjecucion =  $definitivo > 0 ? (round(($recaudo/$definitivo),2)*100)."%" : "0%";
+                $saldoPorRecaudar = $definitivo-$recaudo;
+            }
+            
             $porcentajePagos = $definitivo > 0 ? (round(($totalPagos/$definitivo),2)*100)."%" : "0%";
             
             $total = $cuenta['inicial']+$cuenta['adicion']+$cuenta['reduccion']+$cuenta['credito']+$cuenta['contracredito']+$cuenta['disponibilidad']+
             $cuenta['compromisos']+$cuenta['disponibilidad_liberados']+$cuenta['obligacion']+$cuenta['pagos']+
             $cuenta['adicion_anterior']+$cuenta['reduccion_anterior']+$cuenta['credito_anterior']+$cuenta['contracredito_anterior']+$cuenta['disponibilidad_anterior']+
-            $cuenta['compromisos_anterior']+$cuenta['disponibilidad_liberados_anterior']+$cuenta['obligacion_anterior']+$cuenta['pagos_anterior'];
+            $cuenta['compromisos_anterior']+$cuenta['disponibilidad_liberados_anterior']+$cuenta['obligacion_anterior']+$cuenta['pagos_anterior']+$recaudo+$cuenta['recaudo_anterior'];
 
+            $cuenta['recaudo'] = $recaudo;
+            $cuenta['saldo'] = $saldoPorRecaudar;
+            $cuenta['total_recaudo'] = $totalRecaudo;
+            
             $cuenta['total'] = $total;
             $cuenta['total_adicion'] = $totalAdicion;
             $cuenta['total_reduccion'] = $totalReduccion;

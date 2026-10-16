@@ -12,8 +12,120 @@
             $html ="";
             if($this->tipo == "gastos"){
                 $html = $this->getHtmlGastos($arrDatos);
+            }else{
+                $html = $this->getHtmlIngresos($arrDatos);
             }
 
+            return $html;
+        }
+
+        private function getHtmlIngresos($arrDatos){
+            $colspan=10;
+            $arrSecciones = $arrDatos['datos'];
+            $html='
+            <table class="table fw-normal">
+                <thead>
+                    <tr class="text-center bg-blue-water"><th colspan="'.$colspan.'">Ejecución presupuestal de ingresos</th></tr>
+                    <tr class="text-center bg-blue-water">
+                        <th>Rubro</th>
+                        <th>Descripción</th>
+                        <th>Inicial</th>
+                        <th>Adición</th>
+                        <th>Reducción</th>
+                        <th>Definitivo</th>
+                        <th>Recaudo</th>
+                        <th>Saldo por recaudar</th>
+                        <th>En ejecución %</th>
+                    </tr>
+            ';
+            $htmlBody="";
+            foreach ($arrSecciones as $seccion) {
+                $dependencias = $seccion['dependencias'];
+                $htmlBody.='<tr class="bg-blue-water" ><td colspan="'.$colspan.'">Sección: '.$seccion['codigo']." - ".$seccion['nombre'].'</td></tr>';
+                $htmlBody.='
+                    <tr class="bg-blue-light">
+                        <td class="text-start"></td>
+                        <td class="text-start">Total ingresos</td>
+                        <td class="text-right">'.formatNum($seccion['resumen']['inicial'],2).'</td>
+                        <td class="text-right">'.formatNum($seccion['resumen']['total_adicion'],2).'</td>
+                        <td class="text-right">'.formatNum($seccion['resumen']['total_reduccion'],2).'</td>
+                        <td class="text-right">'.formatNum($seccion['resumen']['definitivo'],2).'</td>
+                        <td class="text-right">'.formatNum($seccion['resumen']['recaudo'],2).'</td>
+                        <td class="text-right">'.formatNum($seccion['resumen']['saldo'],2).'</td>
+                        <td class="text-center">'.$seccion['resumen']['porcentaje_ejecucion'].'</td>
+                    </tr>
+                ';
+                foreach ($dependencias as $dependencia) {
+                    $htmlBody.='<tr class="bg-blue-water" ><td colspan="'.$colspan.'">Dependencia: '.$dependencia['codigo']." - ".$dependencia['nombre'].'</td></tr>';
+                    $htmlBody.='
+                        <tr class="bg-blue-light">
+                            <td class="text-start"></td>
+                            <td class="text-start">Total ingresos</td>
+                            <td class="text-right">'.formatNum($dependencia['resumen']['inicial'],2).'</td>
+                            <td class="text-right">'.formatNum($dependencia['resumen']['total_adicion'],2).'</td>
+                            <td class="text-right">'.formatNum($dependencia['resumen']['total_reduccion'],2).'</td>
+                            <td class="text-right">'.formatNum($dependencia['resumen']['definitivo'],2).'</td>
+                            <td class="text-right">'.formatNum($dependencia['resumen']['recaudo'],2).'</td>
+                            <td class="text-right">'.formatNum($dependencia['resumen']['saldo'],2).'</td>
+                            <td class="text-center">'.$dependencia['resumen']['porcentaje_ejecucion'].'</td>
+                        </tr>
+                    ';
+                    $detalles = $dependencia['detalle'];
+
+                    foreach ($detalles as $detalle) {
+                        $estilosTipo = $detalle['tipo'] =="C" ? "bg-white cursor-pointer" : "bg-gray text-black-light fw-bold";
+                        $nombre = $detalle['nombre'];
+                        $fuente ="";
+                        $auxiliar ="";
+
+                        if($detalle['tipo']=="C"){
+                            $auxiliar = 'ondblclick="mypop=window.open('."'".$detalle['auxiliar']."'".','."''".','."''".');mypop.focus();"';
+                        }
+
+                        $copiar = $detalle['tipo']=="C" ? 
+                        '<button type="button"  onclick="navigator.clipboard.writeText('."'".$detalle['rubro_original']."'".')" class="btn btn-primary">copiar</button>' 
+                        : "";
+
+                        if($this->validarPresupuesto($detalle['definitivo'],0,0,0,0,0)){$resaltar = 'bg-warning';}
+                        $htmlBody.='
+                            <tr onclick="navigator.clipboard.writeText('."'".$detalle['rubro_original']."'".')" class="'.$estilosTipo.' '.$resaltar.'" '.$auxiliar.'>
+                                <td class="text-start">
+                                    <div class="d-flex gap-1 align-items-center">
+                                        '.$copiar.'
+                                        '.$detalle['rubro'].'
+                                    </div>
+                                </td>
+                                <td class="text-start">'.$nombre.'</td>
+                                <td class="text-right">'.formatNum($detalle['inicial'],2).'</td>
+                                <td class="text-right">'.formatNum($detalle['total_adicion'],2).'</td>
+                                <td class="text-right">'.formatNum($detalle['total_reduccion'],2).'</td>
+                                <td class="text-right">'.formatNum($detalle['definitivo'],2).'</td>
+                                <td class="text-right">'.formatNum($detalle['recaudo'],2).'</td>
+                                <td class="text-right">'.formatNum($detalle['saldo'],2).'</td>
+                                <td class="text-center">'.$detalle['porcentaje_ejecucion'].'</td>
+                            </tr>
+                        ';
+                    }
+                }
+            }
+
+            $html.='</thead>
+                <tbody>
+                    <tr class="bg-blue-water" ><td colspan="'.$colspan.'">Total general</td></tr>
+                    <tr class="bg-blue-light">
+                        <td class="text-start"></td>
+                        <td class="text-start">Total ingresos</td>
+                        <td class="text-right">'.formatNum($arrDatos['resumen']['inicial'],2).'</td>
+                        <td class="text-right">'.formatNum($arrDatos['resumen']['adicion'],2).'</td>
+                        <td class="text-right">'.formatNum($arrDatos['resumen']['reduccion'],2).'</td>
+                        <td class="text-right">'.formatNum($arrDatos['resumen']['definitivo'],2).'</td>
+                        <td class="text-right">'.formatNum($arrDatos['resumen']['recaudo'],2).'</td>
+                        <td class="text-right">'.formatNum($arrDatos['resumen']['saldo'],2).'</td>
+                        <td class="text-center">'.$arrDatos['resumen']['porcentaje_ejecucion'].'</td>
+                    </tr>
+                '.$htmlBody.'
+                </tbody>
+            </table>';
             return $html;
         }
 

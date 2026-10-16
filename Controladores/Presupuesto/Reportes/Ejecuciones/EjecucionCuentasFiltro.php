@@ -8,7 +8,7 @@
 
         public function __construct($tipo){
             $this->tipo = $tipo;
-            parent::__construct();
+            parent::__construct($tipo);
             
             $this->model = $this->tipo == "gastos" ? 
             new EjecucionGastosPttoModel() : 
@@ -46,7 +46,7 @@
             $arrCuentasUsadas = $this->setCuentaDatos($arrFiltros['cuenta_inicial'],$arrFiltros['cuenta_final'],$arrBloqueCuentas,$arrFiltros['clasificadores'],"funcionamiento");
             $arrTempCuentasUsadas = array_column($arrCuentasUsadas,"cuenta");
             $arrCuentasFinal = [];
-            $arrCuentas = $this->arbolGastos;
+            $arrCuentas = $this->tipo == "gastos" ? $this->arbolGastos : $this->arbolIngresos;
 
             $total = count($arrCuentas);
             //Se crea el arbol con las cuentas usadas
@@ -83,13 +83,14 @@
                             $arrRubro['codigo_vigencia'] = $usada['vigencia_gasto'];
                             $rubro = $this->rubro->getRubro($arrRubro);
 
-                            
+                            $cpc = isset($usada['cpc']) && $usada['cpc'] != "" ? "-".$usada['cpc'] : "";
                             $cta = str_replace("-","_",$usada['cuenta']); 
-                            $rubroOriginal = "$usada[cuenta]-$usada[fuente]-$usada[seccion_presupuestal]-$usada[vigencia_gasto]-$usada[medio_pago]";
-                            $rubroAuxiliar = "$cta-$usada[fuente]-$usada[seccion_presupuestal]-$usada[vigencia_gasto]-$usada[medio_pago]";
+                            
+                            $rubroOriginal = "$usada[cuenta]-$usada[fuente]-$usada[seccion_presupuestal]-$usada[vigencia_gasto]-$usada[medio_pago]$cpc";
+                            $rubroAuxiliar = "$cta-$usada[fuente]-$usada[seccion_presupuestal]-$usada[vigencia_gasto]-$usada[medio_pago]$cpc";
 
-                            $auxiliar =URL."/presupuesto/reportes/auxiliar/gastos";
-                            $auxiliar.="?fecha_inicial=$arrFiltros[fecha_inicial]&fecha_final=$arrFiltros[fecha_final]&rubro=$rubroAuxiliar&tipo=rubro_gasto";
+                            $auxiliar =$this->getAuxiliar($rubroAuxiliar,$arrFiltros);
+                            $rubro["codigo"].= $cpc != "" ? "-".$cpc : "";
 
                             $usada['rubro'] = $rubro["codigo"];
                             $usada['rubro_original'] = $rubroOriginal;
@@ -104,6 +105,17 @@
                 }
             }
             return $arrCuentasFinal;
+        }
+        
+        private function getAuxiliar($rubroAuxiliar,$arrFiltros){
+            if($this->tipo=="gastos"){
+                $auxiliar =URL."/presupuesto/reportes/auxiliar/gastos";
+                $auxiliar.="?fecha_inicial=$arrFiltros[fecha_inicial]&fecha_final=$arrFiltros[fecha_final]&rubro=$rubroAuxiliar&tipo=rubro_gasto";
+            }else{
+                $auxiliar = URL."/presupuesto/reportes/auxiliar/ingresos";
+                $auxiliar.="?fecha_inicial=$arrFiltros[fecha_inicial]&fecha_final=$arrFiltros[fecha_final]&rubro=$rubroAuxiliar&tipo=rubro_ingreso";
+            }
+            return $auxiliar;
         }
 
         public function filtrarInversion($con,$arrFiltros){
