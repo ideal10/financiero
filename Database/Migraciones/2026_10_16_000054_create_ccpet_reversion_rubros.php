@@ -11,5 +11,9 @@ return new class($con) extends Migration {
         )";
         $this->con->update($sql,[]);
     }
+
+    public function down(){
+        $this->con->update("DROP TABLE IF EXISTS ccpet_reversion_rubros",[]);
+    }
 };
 ?>
