@@ -6,6 +6,7 @@ return new class($con) extends Migration {
         id_rubro INT NOT NULL AUTO_INCREMENT,
         fecha DATE NOT NULL,
         concepto VARCHAR(200) NOT NULL,
+        total DOUBLE NOT NULL,
         estado VARCHAR(1) NOT NULL ,
         PRIMARY KEY (id_rubro)
         )";

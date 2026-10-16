@@ -53,6 +53,7 @@
                     <th>No Rubro</th>
                     <th>Concepto</th>
                     <th>Fecha</th>
+                    <th>Total</th>
                     <th>Estado</th>
                     <th>Opciones</th>
                 </tr>
@@ -62,6 +63,7 @@
                     <td class="text-center">{{data.id_rubro}}</td>
                     <td class="text-left">{{data.concepto}}</td>
                     <td class="text-center">{{data.fecha}}</td>
+                    <td class="text-center">{{data.total}}</td>
                     <td class="text-center">
                         <span class="badge" :class="data.estado == 'S' ? 'badge-success' : 'badge-danger'">
                             {{data.estado == "S" ? "Activo" : "Anulado"}}

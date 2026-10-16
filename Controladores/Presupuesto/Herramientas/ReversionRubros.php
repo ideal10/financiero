@@ -174,7 +174,7 @@
                                 $det["codigo"] . " - " . ($det["rubro"]) .
                                 "|" . $det["fuente"] . " - " . ($det["fuentenombre"]) .
                                 "|" . $det["dependencia"] . " - " . ($det["dependencianombre"]) .
-                                "|" . $det["vigencia"] . " - " . ($det["vigencianombre"]) .
+                                "|" . $det["vigencia_codigo"] . " - " . ($det["vigencianombre"]) .
                                 "|" . $det["medio_pago"] .
                                 "|" . formatNum($det["valor"], 2);
                         }

@@ -9,10 +9,13 @@
             $fecha = $data['fecha'];
             $concepto = $data['concepto'];
             $detalles = $data['detalles'];
-            
-            
-            $sql = "INSERT INTO ccpet_reversion_rubros(fecha,concepto, estado) VALUES(?,?,?)";
-            $idrubro = $this->insert($sql,[$fecha, $concepto , "S"]);
+            $total = 0;
+            foreach ($detalles as $item) {
+                $total += $item['valor'];
+            }
+                        
+            $sql = "INSERT INTO ccpet_reversion_rubros(fecha,concepto, total, estado) VALUES(?,?,?,?)";
+            $idrubro = $this->insert($sql,[$fecha, $concepto , $total, "S"]);
 
             
             //agregar detalle 
@@ -20,7 +23,8 @@
                 $codigo = $item['codigo'];
                 $fuente = $item['fuente'];
                 $dependencia = $item['dependencia'];
-                $vigencia_codigo = $item['vigencia'];
+                $vigencia_codigo = $item['vigencia_codigo'];
+                $vigencia = $item['vigencia'];
                 $medio_pago = $item['medio_pago'];
                 $valor = $item['valor'];
                 
@@ -68,6 +72,7 @@
             id_rubro,
             DATE_FORMAT(fecha,'%d/%m/%Y') as fecha,
             concepto,
+            total,
             estado
             FROM ccpet_reversion_rubros
             WHERE id_rubro LIKE '%$filtroRubro%'
@@ -170,14 +175,18 @@
             $fecha=$arrData['fecha'];
             $concepto=$arrData['concepto'];
             $detalles=$arrData['detalles'];
-            $vigencia_codigo=$arrData['vigencia_codigo'];
-            $vigencia=$arrData['vigencia_cuenta'];
+
+            $total = 0;
+
+            foreach ($detalles as $item) {
+                $total += $item['valor'];
+            }
 
 
             $sqlreversion = "UPDATE ccpet_reversion_rubros
-            SET fecha = ?, concepto = ?
+            SET fecha = ?, concepto = ?, total = ?
             WHERE id_rubro =?";
-            $this->update($sqlreversion,[$fecha,$concepto,$id]);
+            $this->update($sqlreversion,[$fecha,$concepto,$total,$id]);
 
             $sqleliminar = "DELETE FROM ccpet_reversion_rubros_det 
             WHERE id_rubro =?";
@@ -194,7 +203,6 @@
                 $valor = $item['valor'];
 
                 
-
                 $sqlreversiondet = "INSERT INTO ccpet_reversion_rubros_det(id_rubro, codigo, fecha, fuente, dependencia, vigencia_codigo ,vigencia, medio_pago, valor, estado) VALUES (?,?,?,?,?,?,?,?,?,?)";
                 $request = $this ->insert($sqlreversiondet,[$id, $codigo, $fecha, $fuente, $dependencia, $vigencia_codigo, $vigencia, $medio_pago, $valor, "S"]); 
             }

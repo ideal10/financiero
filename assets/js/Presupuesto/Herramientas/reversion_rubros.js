@@ -181,7 +181,7 @@ const app = ({
                         Swal.fire("Guardado",objData.msg,"success");
                         if(objData.id){
                             setTimeout(function(){
-                                window.location.href=base_url+'/presupuesto/herramientas/reversionrubros/ver/'+objData.id;
+                                window.location.href=base_url+'/presupuesto/herramientas/reversion-rubros/ver/'+objData.id;
                             },1500);
                         }
                     
@@ -221,7 +221,7 @@ const app = ({
             }else if(type=="prev" && this.arrConsecutivos[index - 1]){
                 id = this.arrConsecutivos[index - 1].id;
             }
-            window.location.href=base_url+'/presupuesto/herramientas/reversionrubros/ver/' +id;
+            window.location.href=base_url+'/presupuesto/herramientas/reversion-rubros/ver/' +id;
             
         },
 
