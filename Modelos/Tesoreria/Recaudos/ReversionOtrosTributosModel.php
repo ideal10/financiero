@@ -10,6 +10,7 @@ class ReversionOtrosTributosModel extends Mysql
     private string $estado;
     private int $vigencia;
     private int $vigenciaDocumento;
+    private string $cuentaDeficit;
 
     function __construct()
     {
@@ -105,15 +106,21 @@ class ReversionOtrosTributosModel extends Mysql
     public function insertReversionOtrosTributos(array $cabecera)
     {
         try {
-            $this->beginTransaction();
-
+            
             $this->liquidacionId = $cabecera['consecutivo_liquidacion'];
             $this->conceptoReversion = $cabecera["concepto_reversion"];
             $this->fechaReversion = $cabecera["fecha_reversion"];
             $this->estado = "R";
             $this->vigencia = (int) date('Y', strtotime($cabecera['fecha_reversion']));
             $this->vigenciaDocumento = (int) date('Y', strtotime($cabecera['fecha_liquidacion']));
-            
+            $this->cuentaDeficit = HelperContabilidad::getCuentaDeficit();
+
+            if ($this->vigenciaDocumento != $this->vigencia && empty(trim($this->cuentaDeficit))) {
+                return array("status" => false, "msg" => "Debe parametrizar primeramente la cuenta déficit para reversar otras vigencias");
+            }
+
+            $this->beginTransaction();
+
             $sqlUpdateTesoRecaudo = "UPDATE tesorecaudos SET fecha_reversion = ?, concepto_reversion = ?, estado = ? WHERE id_recaudo = $this->liquidacionId";
             $this->update($sqlUpdateTesoRecaudo, [
                 $this->fechaReversion,
@@ -138,15 +145,13 @@ class ReversionOtrosTributosModel extends Mysql
 
             $sqlComprobanteDet = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia) VALUES (?,?,?,?,?,?,?,?,?)";
 
-            $cuentaDeficit = $this->vigenciaDocumento < $this->vigencia ? HelperContabilidad::getCuentaDeficit() : null;
-
             foreach ($rowComprobanteDetActual as $key => $comprobante) {
                 $debito = $comprobante['valcredito'] > 0 ? $comprobante['valcredito'] : 0;
                 $credito = $comprobante['valdebito'] > 0 ? $comprobante['valdebito'] : 0;
                 $cuenta = $comprobante['cuenta'];
 
                 if ($this->vigenciaDocumento < $this->vigencia && $debito > 0) {
-                    $cuenta = $cuentaDeficit;
+                    $cuenta = $this->cuentaDeficit;
                 }
 
                 $this->insert($sqlComprobanteDet, [
@@ -166,7 +171,6 @@ class ReversionOtrosTributosModel extends Mysql
 
             $this->commit();
             return array("status" => true, "msg" => "Reversión realizada con exito");
-
         } catch (Exception $e) {
             $this->rollBack();
             return array("status" => false, "msg" => $e->getMessage());
