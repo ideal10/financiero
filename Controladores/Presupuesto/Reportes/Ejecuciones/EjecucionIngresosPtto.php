@@ -115,6 +115,7 @@
                 "secciones"=>$arrSecciones,
                 "dependencias"=>$arrDependencias
             ]);
+            $arrMeses = $this->cuentas->getMeses($strFechaInicial,$strFechaFinal);
 
             $arrDependenciasLoop = $basesPreparadas["dependencias"];
             $arrBases =  $basesPreparadas["bases"];
@@ -142,6 +143,7 @@
              * Consultas presupuestales
              */
             $arrGeneralBaseResumen = [];
+            $arrDatosMensuales = [];
             foreach ($arrBases as &$base) {
                 $con = $base['conexion'];
                 $arrGeneralResumen = [];
@@ -152,7 +154,18 @@
                     $dependencia['resumen'] = $this->cuentas->setCuentaGeneralDatos($arrDetalle,"funcionamiento");
                     $dependencia['detalle'] = $arrDetalle;
                     $arrGeneralResumen[] = $dependencia['resumen'];
+
+                    foreach ($arrMeses as $meses) {
+                        $arrFiltros['fecha_inicial'] = $meses['fecha_inicial'];
+                        $arrFiltros['fecha_final'] = $meses['fecha_final'];
+
+                        $arrDetalle = $this->cuentas->filtrarCuentas($con,$arrFiltros);
+                        $meses['resumen'] = $this->cuentas->setCuentaGeneralDatos($arrDetalle,"funcionamiento");
+                        $arrDatosMensuales[] = $meses;    
+                    }
+
                 }
+                
                 unset($base['usuario']);
                 unset($base['base']);
                 unset($base['conexion']);
@@ -164,6 +177,7 @@
 
             $arrData = [
                 "datos"=>$arrBases,
+                "datosMensuales"=>$arrDatosMensuales,
                 "resumen"=>$this->cuentas->setCuentaGeneralDatos($arrGeneralBaseResumen,"general"),
             ];
             return $arrData;

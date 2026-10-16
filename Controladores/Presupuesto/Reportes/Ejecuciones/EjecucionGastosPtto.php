@@ -133,6 +133,9 @@
 
             $arrFiltros['clasificadores'] = $this->cuentas->getClasificadores("det",$arrFiltros['clasificadores']);
             $basesPreparadas = $this->cuentas->basesPreparadas($arrFiltros);
+            $arrMeses = $this->cuentas->getMeses($arrFiltros["fecha_inicial"],$arrFiltros["fecha_final"]);
+            
+            
             /*
              * Condiciones de búsqueda
              */
@@ -152,11 +155,14 @@
             $arrBases = $basesPreparadas["bases"];
             $arrDependenciasLoop = $basesPreparadas["dependencias"];
 
+            $arrDatosMensuales = [];
+
             foreach ($arrBases as &$base) {
                 $con = $base['conexion'];
                 $arrGeneralDependenciaFuncionamiento = [];
                 $arrGeneralDependenciaInversion = [];
                 $arrGeneralDependenciaGastos = [];
+                $arrSectores=[];
                 $arrDependenciasBase = array_filter($arrDependenciasLoop,function($e) use($base){return $base['codigo'] == $e['unidad'];});
                 foreach ($arrDependenciasBase as &$dependencia) {
                     $arrFiltros['dependencia'] = "'$dependencia[codigo]'";
@@ -164,30 +170,75 @@
                     $dependencia['funcionamiento'] = $this->cuentas->setCuentaGeneralDatos($arrDetalle,"funcionamiento");
                     $dependencia['inversion'] = $this->cuentas->setCuentaGeneralDatos($arrDetalle,"inversion");
                     $dependencia['gastos'] = $this->cuentas->setCuentaGeneralDatos([$dependencia['funcionamiento'],$dependencia['inversion']],"general");
+
+                    foreach($arrDetalle as $item){
+
+                        if ($item['tipo_inversion'] == "sector" && $item['longitud'] == 2) {
+
+                            $codigo = $item['codigo'];
+                            if (!isset($arrSectores[$codigo])) {
+                                $arrSectores[$codigo] = [
+                                    "codigo" => $codigo,
+                                    "nombre" => $item['nombre'],
+                                    "definitivo" => 0,
+                                    "compromisos" => 0,
+                                    "obligacion" => 0,
+                                    "pagos" => 0
+                                ];
+                            }
+
+                            $arrSectores[$codigo]['definitivo'] += $item['definitivo'];
+                            $arrSectores[$codigo]['compromisos']+=$item['compromisos'];
+                            $arrSectores[$codigo]['obligacion']+=$item['obligacion'];
+                            $arrSectores[$codigo]['pagos']+=$item['pagos'];
+                        }    
+
+                    }
+                    
                     $dependencia['detalle'] = $arrDetalle;
                     $arrGeneralDependenciaFuncionamiento[] = $dependencia['funcionamiento'];
                     $arrGeneralDependenciaInversion[] = $dependencia['inversion'];
                     $arrGeneralDependenciaGastos[] = $dependencia['gastos'];
+
+                    foreach ($arrMeses as $meses) {
+                        $arrFiltros['fecha_inicial'] = $meses['fecha_inicial'];
+                        $arrFiltros['fecha_final'] = $meses['fecha_final'];
+
+                        $arrDetalle = $this->cuentas->filtrarCuentas($con,$arrFiltros);
+                        $funcionamiento = $this->cuentas->setCuentaGeneralDatos($arrDetalle,"funcionamiento");
+                        $inversion = $this->cuentas->setCuentaGeneralDatos($arrDetalle,"inversion");
+
+                        $meses['gastos'] = $this->cuentas->setCuentaGeneralDatos([$funcionamiento, $inversion],"general");
+                        $arrDatosMensuales[] = $meses;        
+                    }
+
                 }
+
                 unset($base['usuario']);
                 unset($base['base']);
                 unset($base['conexion']);
+
                 $base['funcionamiento'] = $this->cuentas->setCuentaGeneralDatos($arrGeneralDependenciaFuncionamiento,"general");
                 $base['inversion'] = $this->cuentas->setCuentaGeneralDatos($arrGeneralDependenciaInversion,"general");
                 $base['gastos'] = $this->cuentas->setCuentaGeneralDatos($arrGeneralDependenciaGastos,"general");
                 $base['dependencias'] = $arrDependenciasBase;
+                $base['sectores'] = array_values($arrSectores);
+
                 $arrGeneralBaseFuncionamiento[] = $base['funcionamiento'];
                 $arrGeneralBaseInversion[] = $base['inversion'];
                 $arrGeneralBaseGastos[] = $base['gastos'];
             }
+
             return [
                 "datos"=>$arrBases,
                 "gastos"=>$this->cuentas->setCuentaGeneralDatos($arrGeneralBaseGastos,"general"),
                 "funcionamiento"=>$this->cuentas->setCuentaGeneralDatos($arrGeneralBaseFuncionamiento,"general"),
-                "inversion"=>$this->cuentas->setCuentaGeneralDatos($arrGeneralBaseInversion,"general")
+                "inversion"=>$this->cuentas->setCuentaGeneralDatos($arrGeneralBaseInversion,"general"),
+                "datosMensuales"=>$arrDatosMensuales,
             ];
         }
 
+        
         public function validarPresupuesto($definitivo,$disponibilidad,$compromiso,$obligacion,$egreso,$saldo){
             return $this->cuentas->validarPresupuesto($definitivo,$disponibilidad,$compromiso,$obligacion,$egreso,$saldo);
         }
