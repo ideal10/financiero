@@ -15,6 +15,7 @@ $out = array('error' => false);
 $maxVersion = ultimaVersionGastosCCPET();
 
 $action = "show";
+$mysql = getConexion();
 
 if (isset($_GET['action'])) {
     $action = $_GET['action'];
@@ -629,181 +630,231 @@ if ($action == 'saldoPorCuenta') {
 
 
 if ($action == 'guardarCdp') {
+    
+    try{
+        $mysql->beginTransaction();
 
-
-    if ($_POST["tipoDeMovimiento"] != '201') {
-        preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $fecha);
-        $_POST["fecha"] = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-    }
-
-
-    $user = $_SESSION['nickusu'];
-    $estado = '';
-    $area_solicitante = $_POST["areaSolicitante"];
-
-    if ($_POST["tipoDeMovimiento"] == '201') {
-
-        $sqlFechaUltimoCDP = "SELECT MAX(fecha) FROM ccpetcdp WHERE vigencia = '" . $_POST["vigencia"] . "' AND tipo_mov = '201' AND estado != 'N'";
-        $resFecha = mysqli_query($linkbd, $sqlFechaUltimoCDP);
-        $fechaUltimo = mysqli_fetch_row($resFecha)[0];
-
-        if ($fechaUltimo) {
-            $fechaNueva = date_create($_POST["fecha"]);
-            $fechaAnterior = date_create($fechaUltimo);
-
-            if ($fechaNueva < $fechaAnterior) {
-                $out['error'] = "La fecha del nuevo CDP no puede ser anterior a la del último CDP creado (" . $fechaUltimo . ")";
-                echo json_encode($out);
-                return;
+        if ($_POST["tipoDeMovimiento"] != '201') {
+            preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST["fecha"], $fecha);
+            $_POST["fecha"] = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
+        }
+    
+    
+        $user = $_SESSION['nickusu'];
+        $estado = '';
+        $area_solicitante = $_POST["areaSolicitante"];
+    
+        if ($_POST["tipoDeMovimiento"] == '201') {
+    
+            $sqlFechaUltimoCDP = "SELECT MAX(fecha) as fecha FROM ccpetcdp WHERE vigencia = '" . $_POST["vigencia"] . "' AND tipo_mov = '201' AND estado != 'N'";
+            $fechaUltimo = $mysql->select($sqlFechaUltimoCDP)["fecha"];
+    
+            if ($fechaUltimo) {
+                $fechaNueva = date_create($_POST["fecha"]);
+                $fechaAnterior = date_create($fechaUltimo);
+    
+                if ($fechaNueva < $fechaAnterior) {
+                    $out['error'] = "La fecha del nuevo CDP no puede ser anterior a la del último CDP creado (" . $fechaUltimo . ")";
+                    echo json_encode($out);
+                    return;
+                }
             }
-        }
-
-        $estado = 'S';
-
-        $consecutivo = 0;
-        $sqlr = "SELECT MAX(consvigencia) FROM ccpetcdp WHERE vigencia='" . $_POST["vigencia"] . "' AND tipo_mov='201'";
-        $res = mysqli_query($linkbd, $sqlr);
-        while ($r = mysqli_fetch_row($res)) {
-            $maximo = $r[0];
-        }
-        if (!$maximo) {
-            $consecutivo = 1;
-        } else {
-            $consecutivo = $maximo + 1;
-        }
-
-        $_POST["consecutivo"] = $consecutivo;
-
-        $sqlrUpdateSolicitud = "UPDATE plan_solicitud_cdp SET estado = 'A' WHERE id = '" . $_POST["solicitud"] . "'";
-        mysqli_query($linkbd, $sqlrUpdateSolicitud);
-
-        $sqlrInsert = "INSERT INTO ccpet_solicitud_cdp (id_solicitud_cdp, vigencia, consecutivo) VALUES ('" . $_POST["solicitud"] . "', '" . $_POST["vigencia"] . "', '" . $_POST["consecutivo"] . "')";
-        mysqli_query($linkbd, $sqlrInsert);
-
-        insertAuditoria("ccpet_auditoria", "ccpet_funciones_id", 4, "Crear", $_POST["consecutivo"]);
-        //create_auditoria("Crear", $_POST["consecutivo"]);
-    } else {
-        $estado = 'R';
-        $sqlr = "UPDATE ccpetcdp SET estado = 'R' WHERE consvigencia = '" . $_POST["consecutivo"] . "' AND vigencia = '" . $_POST["vigencia"] . "'";
-        mysqli_query($linkbd, $sqlr);
-        insertAuditoria("ccpet_auditoria", "ccpet_funciones_id", 4, "Reversar", $_POST["consecutivo"]);
-        //create_auditoria("Reversar", $_POST["consecutivo"]);
-    }
-
-    //verificar si ya existe un cdp con el mismo consecutivo y estado
-
-    $sqlrB = "SELECT * FROM ccpetcdp WHERE consvigencia = '" . $_POST["consecutivo"] . "' AND vigencia = '" . $_POST["vigencia"] . "' AND tipo_mov LIKE '4%'";
-    $res = mysqli_query($linkbd, $sqlrB);
-
-
-    // Verificar que no haya CDP duplicado antes de insertar
-    if (mysqli_num_rows($res) == 0) {
-        $sqlr = "INSERT INTO ccpetcdp (
-                        vigencia, consvigencia, fecha, valor, estado, solicita, objeto, saldo, tipo_mov, user
-                    ) VALUES (
-                        '" . $_POST["vigencia"] . "',
-                        '" . $_POST["consecutivo"] . "',
-                        '" . $_POST["fecha"] . "',
-                        '" . $_POST["totalCdp"] . "',
-                        '$estado',
-                        '" . $_POST["solicita"] . "',
-                        '" . $_POST["objeto"] . "',
-                        '" . $_POST["totalCdp"] . "',
-                        '" . $_POST["tipoDeMovimiento"] . "',
-                        '$user'
-                    )";
-        mysqli_query($linkbd, $sqlr);
-    }
-
-    if (count($_POST["detallesCdp"]) > 0) {
-
-        for ($x = 0; $x < count($_POST["detallesCdp"]); $x++) {
-
-            $vigencia = '';
-            $consecutivo = '';
-            $rubro = '';
-            $fuente = '';
-            $valor = '';
-            $saldo = '';
-            $indicador_producto = '';
-            $medio_pago = '';
-            $codigo_vigenciag = '';
-            $bpim = '';
-            $seccion_presupuestal = '';
-            $tipo_gasto = '';
-            $divipola = '';
-            $chip = '';
-            $productoservicio = '';
-            $detalle_sectorial = '';
-            $meta = '';
-
-
-            $vigencia = $_POST["vigencia"];
-            $consecutivo = $_POST["consecutivo"];
-
-            if ($estado == 'S') {
-                $rubro = $_POST["detallesCdp"][$x][10];
-                $fuente = $_POST["detallesCdp"][$x][12];
-                $valor = $_POST["detallesCdp"][$x][18];
-                $saldo = $_POST["detallesCdp"][$x][18];
-                $indicador_producto = $_POST["detallesCdp"][$x][8];
-                $medio_pago = $_POST["detallesCdp"][$x][3];
-                $codigo_vigenciag = $_POST["detallesCdp"][$x][4];
-                $bpim = $_POST["detallesCdp"][$x][6];
-                $seccion_presupuestal = $_POST["detallesCdp"][$x][1];
-                $tipo_gasto = $_POST["detallesCdp"][$x][0];
-                $divipola = $_POST["detallesCdp"][$x][16];
-                $chip = $_POST["detallesCdp"][$x][17];
-                $productoservicio = $_POST["detallesCdp"][$x][14];
-                $detalle_sectorial = $_POST["detallesCdp"][$x][19];
-                $meta = $_POST["detallesCdp"][$x][20];
+    
+            $estado = 'S';
+    
+            $consecutivo = 0;
+            $sqlr = "SELECT MAX(consvigencia) as consvigencia FROM ccpetcdp WHERE vigencia='" . $_POST["vigencia"] . "' AND tipo_mov='201'";
+            $maximo = $mysql->select($sqlr)["consvigencia"];
+    
+            if (!$maximo) {
+                $consecutivo = 1;
             } else {
-                $rubro = $_POST["detallesCdp"][$x][3];
-                $fuente = $_POST["detallesCdp"][$x][5];
-                $valor = $_POST["valorRev"][$x];
-                $saldo = $_POST["valorRev"][$x];
-                $indicador_producto = $_POST["detallesCdp"][$x][11];
-                $medio_pago = $_POST["detallesCdp"][$x][12];
-                $codigo_vigenciag = $_POST["detallesCdp"][$x][14];
-                $bpim = $_POST["detallesCdp"][$x][16];
-                $seccion_presupuestal = $_POST["detallesCdp"][$x][17];
-                $tipo_gasto = $_POST["detallesCdp"][$x][18];
-                $divipola = $_POST["detallesCdp"][$x][19];
-                $chip = $_POST["detallesCdp"][$x][20];
-                $productoservicio = $_POST["detallesCdp"][$x][4];
-                $detalle_sectorial = $_POST["detallesCdp"][$x][22]; // falta detalle sectoria reversion
-                $meta = $_POST["detallesCdp"][$x][23];
-                $area_solicitante = $_POST["detallesCdp"][$x][21];
+                $consecutivo = $maximo + 1;
             }
-
-            if ($bpim == 'null') {
-                $bpim = '';
-            }
-
-            $chip = $chip == '' ? 1 : $chip;
-
-
-
-
-            /* $rubro = $_POST["detallesCdp"][$x][10];
-                $bpim = '';
-
-                if($_POST["detallesCdp"][$x][0] == 'Inversion'){
-                    $rubro = '2.99';
-                    $bpim = $_POST["detallesCdp"][$x][6];
-                }else{
-                    $rubro = $_POST["detallesCdp"][$x][6];
-                } */
-
-            $sqlrD = "INSERT INTO ccpetcdp_detalle(vigencia, consvigencia, cuenta, productoservicio, fuente, valor, estado, saldo, tipo_mov, indicador_producto, medio_pago, codigo_vigenciag, bpim, seccion_presupuestal, tipo_gasto, divipola, chip, area, detalle_sectorial, meta) VALUES ('" . $vigencia . "', '" . $consecutivo . "', '" . trim($rubro) . "', '" . trim($productoservicio) . "', '" . trim($fuente) . "', '" . $valor . "', '$estado', '" . $saldo . "', '" . $_POST["tipoDeMovimiento"] . "', '" . trim($indicador_producto) . "', '" . $medio_pago . "', '" . $codigo_vigenciag . "', '" . trim($bpim) . "', '" . $seccion_presupuestal . "', '" . $tipo_gasto . "', '" . $divipola . "', '" . $chip . "', '" . $area_solicitante . "', '" . $detalle_sectorial . "','" . $meta . "')";
-            mysqli_query($linkbd, $sqlrD);
+    
+            $_POST["consecutivo"] = $consecutivo;
+    
+            $sqlrUpdateSolicitud = "UPDATE plan_solicitud_cdp SET estado = ? WHERE id = ?";
+            $mysql->update($sqlrUpdateSolicitud,["A",$_POST["solicitud"]]);
+    
+            $sqlrInsert = "INSERT INTO ccpet_solicitud_cdp (id_solicitud_cdp, vigencia, consecutivo) VALUES (?, ?, ?)";
+            $mysql->insert($sqlrInsert,[$_POST["solicitud"],$_POST["vigencia"],$_POST["consecutivo"]]);
+    
+            insertAuditoria("ccpet_auditoria", "ccpet_funciones_id", 4, "Crear", $_POST["consecutivo"]);
+        } else {
+            $estado = 'R';
+            $sqlr = "UPDATE ccpetcdp SET estado = 'R' WHERE consvigencia = ? AND vigencia = ?";
+            $mysql->update($sqlr,["R",$_POST["consecutivo"],$_POST["vigencia"]]);
+            insertAuditoria("ccpet_auditoria", "ccpet_funciones_id", 4, "Reversar", $_POST["consecutivo"]);
         }
-        $out['insertaBien'] = true;
-    } else {
+    
+        //verificar si ya existe un cdp con el mismo consecutivo y estado
+        $sqlrB = "SELECT * 
+        FROM 
+            ccpetcdp 
+        WHERE consvigencia = ? AND 
+        vigencia = ? AND 
+        tipo_mov LIKE '4%'";
+    
+        $res = $mysql->select_all($sqlrB,[$_POST["consecutivo"],$_POST["vigencia"]]);
+    
+    
+        // Verificar que no haya CDP duplicado antes de insertar
+        if (empty($res)) {
+            $sqlr = "INSERT INTO ccpetcdp (
+                vigencia, 
+                consvigencia, 
+                fecha, 
+                valor, 
+                estado, 
+                solicita, 
+                objeto, 
+                saldo, 
+                tipo_mov, 
+                user
+            ) VALUES (?,?,?,?,?,?,?,?,?,?)";
+    
+            $mysql->insert($sqlr,[
+                $_POST["vigencia"],
+                $_POST["consecutivo"],
+                $_POST["fecha"],
+                $_POST["totalCdp"],
+                $estado,
+                $_POST["solicita"],
+                $_POST["objeto"],
+                $_POST["totalCdp"],
+                $_POST["tipoDeMovimiento"],
+                $user
+            ]);
+        }
+    
+        if (count($_POST["detallesCdp"]) > 0) {
+    
+            for ($x = 0; $x < count($_POST["detallesCdp"]); $x++) {
+    
+                $vigencia = '';
+                $consecutivo = '';
+                $rubro = '';
+                $fuente = '';
+                $valor = '';
+                $saldo = '';
+                $indicador_producto = '';
+                $medio_pago = '';
+                $codigo_vigenciag = '';
+                $bpim = '';
+                $seccion_presupuestal = '';
+                $tipo_gasto = '';
+                $divipola = '';
+                $chip = '';
+                $productoservicio = '';
+                $detalle_sectorial = '';
+                $meta = '';
+    
+    
+                $vigencia = $_POST["vigencia"];
+                $consecutivo = $_POST["consecutivo"];
+    
+                if ($estado == 'S') {
+                    $rubro = $_POST["detallesCdp"][$x][10];
+                    $fuente = $_POST["detallesCdp"][$x][12];
+                    $valor = $_POST["detallesCdp"][$x][18];
+                    $saldo = $_POST["detallesCdp"][$x][18];
+                    $indicador_producto = $_POST["detallesCdp"][$x][8];
+                    $medio_pago = $_POST["detallesCdp"][$x][3];
+                    $codigo_vigenciag = $_POST["detallesCdp"][$x][4];
+                    $bpim = $_POST["detallesCdp"][$x][6];
+                    $seccion_presupuestal = $_POST["detallesCdp"][$x][1];
+                    $tipo_gasto = $_POST["detallesCdp"][$x][0];
+                    $divipola = $_POST["detallesCdp"][$x][16];
+                    $chip = $_POST["detallesCdp"][$x][17];
+                    $productoservicio = $_POST["detallesCdp"][$x][14];
+                    $detalle_sectorial = $_POST["detallesCdp"][$x][19];
+                    $meta = $_POST["detallesCdp"][$x][20];
+                } else {
+                    $rubro = $_POST["detallesCdp"][$x][3];
+                    $fuente = $_POST["detallesCdp"][$x][5];
+                    $valor = $_POST["valorRev"][$x];
+                    $saldo = $_POST["valorRev"][$x];
+                    $indicador_producto = $_POST["detallesCdp"][$x][11];
+                    $medio_pago = $_POST["detallesCdp"][$x][12];
+                    $codigo_vigenciag = $_POST["detallesCdp"][$x][14];
+                    $bpim = $_POST["detallesCdp"][$x][16];
+                    $seccion_presupuestal = $_POST["detallesCdp"][$x][17];
+                    $tipo_gasto = $_POST["detallesCdp"][$x][18];
+                    $divipola = $_POST["detallesCdp"][$x][19];
+                    $chip = $_POST["detallesCdp"][$x][20];
+                    $productoservicio = $_POST["detallesCdp"][$x][4];
+                    $detalle_sectorial = $_POST["detallesCdp"][$x][22]; // falta detalle sectoria reversion
+                    $meta = $_POST["detallesCdp"][$x][23];
+                    $area_solicitante = $_POST["detallesCdp"][$x][21];
+                }
+    
+                if ($bpim == 'null') {
+                    $bpim = '';
+                }
+    
+                $chip = $chip == '' ? 1 : $chip;
+    
+                $sqlrD = "INSERT INTO ccpetcdp_detalle(
+                vigencia, 
+                consvigencia, 
+                cuenta, 
+                productoservicio, 
+                fuente, 
+                valor, 
+                estado, 
+                saldo, 
+                tipo_mov, 
+                indicador_producto, 
+                medio_pago, 
+                codigo_vigenciag, 
+                bpim, 
+                seccion_presupuestal, 
+                tipo_gasto, 
+                divipola, 
+                chip, 
+                area, 
+                detalle_sectorial, 
+                meta) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?)";
+    
+                $mysql->insert($sqlrD,[
+                    $vigencia,
+                    $consecutivo,
+                    trim($rubro),
+                    trim($productoservicio),
+                    trim($fuente),
+                    $valor,
+                    $estado,
+                    $saldo,
+                    $_POST["tipoDeMovimiento"],
+                    trim($indicador_producto),
+                    $medio_pago,
+                    $codigo_vigenciag,
+                    trim($bpim),
+                    $seccion_presupuestal,
+                    $tipo_gasto,
+                    $divipola,
+                    $chip,
+                    $area_solicitante,
+                    $detalle_sectorial,
+                    $meta
+                ]);
+    
+            }
+            $out['insertaBien'] = true;
+        } else {
+            $out['insertaBien'] = false;
+        }
+    
+        $out['consecutivo'] = $_POST["consecutivo"];
+        $mysql->commit();
+
+    }catch(Exception $e){
+        $mysql->rollback();
+        error_log("Error al guardar cdp: " . $e->getMessage() . "\nTrace: " . $e->getTraceAsString());
         $out['insertaBien'] = false;
     }
 
-    $out['consecutivo'] = $_POST["consecutivo"];
 }
 
 if ($action == 'tieneCpc') {
