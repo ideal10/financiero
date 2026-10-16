@@ -11,12 +11,11 @@
         }
 
         public function crear(){
-            if(true){
+            if(checkPermiso("w","presupuesto/herramientas/reversion-rubros/buscar")){
                 $data['botones'] = [
-                    "guardar" => ["mostrar" => true,  "funcion" => "guardar()"],
-                    //"guardar" => ["mostrar" => checkPermiso("w","presupuesto/herramientas/reversionrubros/crear"), "funcion" => "guardar()"],
-                    "buscar" => ["mostrar" => true, "url" => URL . "/presupuesto/herramientas/reversionrubros/buscar"],
-                    "duplicar_ventana" => ["mostrar" => true, "url" => URL . "presupuesto/herramientas/reversionrubros/crear"],
+                    "guardar" => ["mostrar" => checkPermiso("w","presupuesto/herramientas/reversion-rubros/buscar"), "funcion" => "guardar()"],
+                    "buscar" => ["mostrar" => true, "url" => URL . "/presupuesto/herramientas/reversion-rubros/buscar"],
+                    "duplicar_ventana" => ["mostrar" => true, "url" => URL . "presupuesto/herramientas/reversion-rubros/crear"],
                 ];
                 $data['titulo_pagina'] = "Reversion Rubros";
                 $data['nombre_tipo_pagina'] = "Crear";
@@ -31,15 +30,15 @@
         }
 
         public function ver($params){
-            if(true){
+            if(checkPermiso("r","presupuesto/herramientas/reversion-rubros/ver")){
                 $arrParams = explode(",",$params);
                 $id = intval ($arrParams[0]);
                 $data['rubro'] = $this->model->selectDato($id);
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=> true, "url"=>URL."/presupuesto/herramientas/reversionrubros/crear"],
-                    "guardar" => ["mostrar" => true,  "funcion" => "updateCabecera()"],
-                    "buscar" => ["mostrar" => true, "url" => URL . "/presupuesto/herramientas/reversionrubros/buscar"],
-                    "duplicar_ventana" => ["mostrar" => true, "url" => URL . "/presupuesto/herramientas/reversionrubros/ver/$id/"],
+                    "nuevo" => ["mostrar"=> checkPermiso("w","presupuesto/herramientas/reversion-rubros/buscar"), "url" => URL . "/presupuesto/herramientas/reversion-rubros/crear"],
+                    "guardar" => ["mostrar" => checkPermiso("u","presupuesto/herramientas/reversion-rubros/buscar"), "funcion" => "updateCabecera()"],
+                    "buscar" => ["mostrar" => true, "url" => URL . "/presupuesto/herramientas/reversion-rubros/buscar"],
+                    "duplicar_ventana" => ["mostrar" => true, "url" => URL . "/presupuesto/herramientas/reversion-rubros/ver/$id/"],
                 ];
                 $data['titulo_pagina'] = "Reversion Rubros";
                 $data['nombre_tipo_pagina'] = "Ver";
@@ -55,10 +54,10 @@
         }
 
         public function buscar(){
-            if(true){
+            if(checkPermiso("r","presupuesto/herramientas/reversion-rubros/buscar")){
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=> true,"url"=>URL."/presupuesto/herramientas/reversionrubros/crear"],
-                    "duplicar_ventana" => ["mostrar" => true, "url" => URL . "/presupuesto/herramientas/reversionrubros/buscar"],
+                    "nuevo" => ["mostrar"=> checkPermiso("w","presupuesto/herramientas/reversion-rubros/buscar"), "url" => URL . "/presupuesto/herramientas/reversion-rubros/crear"],
+                    "duplicar_ventana" => ["mostrar" => true, "url" => URL . "/presupuesto/herramientas/reversion-rubros/buscar"],
                 ];
                 $data['titulo_pagina'] = "Reversion Rubros";
                 $data['nombre_tipo_pagina'] = "Buscar";
@@ -73,58 +72,62 @@
         }
 
         public function getBuscar(){
-            $intPaginas = intval($_POST['paginas']);
-            $intPaginaNow = intval($_POST['pagina']);
-            $strBuscar = strClean($_POST['buscar']);
-            $strTipo = strClean($_POST['tipo']);
-            $strFechaInicial =$_POST['fecha_inicial'];
-            $strFechaFinal=$_POST['fecha_final'];
-            $filtroRubro=$_POST['No_rubro'];
-            $filtroConcepto=$_POST['concepto'];
-            $strEstado=$_POST['estado'];
+            if(checkPermiso("r","presupuesto/herramientas/reversion-rubros/buscar")){
+                $intPaginas = intval($_POST['paginas']);
+                $intPaginaNow = intval($_POST['pagina']);
+                $strBuscar = strClean($_POST['buscar']);
+                $strTipo = strClean($_POST['tipo']);
+                $strFechaInicial =$_POST['fecha_inicial'];
+                $strFechaFinal=$_POST['fecha_final'];
+                $filtroRubro=$_POST['No_rubro'];
+                $filtroConcepto=$_POST['concepto'];
+                $strEstado=$_POST['estado'];
 
-            if($strTipo == "rubro_ingreso"){
-                $strRubro = strClean($_POST['rubro']);
+                if($strTipo == "rubro_ingreso"){
+                    $strRubro = strClean($_POST['rubro']);
 
-                $arrBases = getBases();
-                $strSeccion = "01";
+                    $arrBases = getBases();
+                    $strSeccion = "01";
 
-                $base = array_values(array_filter($arrBases, function ($e) use ($strSeccion) {
-                    return $e['codigo'] == $strSeccion;
-                }))[0];
+                    $base = array_values(array_filter($arrBases, function ($e) use ($strSeccion) {
+                        return $e['codigo'] == $strSeccion;
+                    }))[0];
 
-                $con = connectBase($base['base'], $base['usuario']);
-                $filtros['con'] = $con;
+                    $con = connectBase($base['base'], $base['usuario']);
+                    $filtros['con'] = $con;
 
-                    if ($strRubro != "") {
-                        $arrRubro = explode("-", $strRubro);
-                        $filtros['cuenta'] = $arrRubro[0];
-                        $filtros['fuente'] = $arrRubro[1];
-                        $filtros['dependencia'] = $arrRubro[2];
-                        $filtros['vigencia'] = $arrRubro[3];
-                        $filtros['medio_pago'] = $arrRubro[4];
-                        $strBuscar = "";
-                    }
-                    $request = HelperPaginacion::rubrosIngresos($intPaginas,$intPaginaNow,$strBuscar,$filtros);
+                        if ($strRubro != "") {
+                            $arrRubro = explode("-", $strRubro);
+                            $filtros['cuenta'] = $arrRubro[0];
+                            $filtros['fuente'] = $arrRubro[1];
+                            $filtros['dependencia'] = $arrRubro[2];
+                            $filtros['vigencia'] = $arrRubro[3];
+                            $filtros['medio_pago'] = $arrRubro[4];
+                            $strBuscar = "";
+                        }
+                        $request = HelperPaginacion::rubrosIngresos($intPaginas,$intPaginaNow,$strBuscar,$filtros);
 
-            }else {
-                $Filtros= [
-                    "fecha_inicial" => $strFechaInicial,
-                    "fecha_final" => $strFechaFinal,
-                    "No_rubro" => $filtroRubro,
-                    "concepto" => $filtroConcepto,
-                    "estado" => $strEstado
-                ];
+                }else {
+                    $Filtros= [
+                        "fecha_inicial" => $strFechaInicial,
+                        "fecha_final" => $strFechaFinal,
+                        "No_rubro" => $filtroRubro,
+                        "concepto" => $filtroConcepto,
+                        "estado" => $strEstado
+                    ];
 
-                $request = $this->model->selectDatos($intPaginas, $intPaginaNow, $strBuscar, $Filtros);
+                    $request = $this->model->selectDatos($intPaginas, $intPaginaNow, $strBuscar, $Filtros);
+                }
+
+                echo json_encode($request, JSON_UNESCAPED_UNICODE);
+
             }
-
-            echo json_encode($request, JSON_UNESCAPED_UNICODE);
+            
             die();
         }
 
         public function  guardar(){
-            if(true){
+            if(checkPermiso("w","presupuesto/herramientas/reversion-rubros/buscar")){
                 $fecha=$_POST['fecha'];
                 $concepto=$_POST['concepto'];
                 $detalles=json_decode($_POST['detalles'], true);
@@ -168,10 +171,10 @@
                         $infoDetalle = [];
                         foreach ($detalles as $det) {
                             $infoDetalle[] =
-                                $det["codigo"] . " - " . ($det["rubro"] ?? '') .
-                                "|" . $det["fuente"] . " - " . ($det["fuentenombre"] ?? '') .
-                                "|" . $det["dependencia"] . " - " . ($det["dependencianombre"] ?? '') .
-                                "|" . $det["vigencia"] . " - " . ($det["vigencianombre"] ?? '') .
+                                $det["codigo"] . " - " . ($det["rubro"]) .
+                                "|" . $det["fuente"] . " - " . ($det["fuentenombre"]) .
+                                "|" . $det["dependencia"] . " - " . ($det["dependencianombre"]) .
+                                "|" . $det["vigencia"] . " - " . ($det["vigencianombre"]) .
                                 "|" . $det["medio_pago"] .
                                 "|" . formatNum($det["valor"], 2);
                         }
@@ -209,7 +212,7 @@
         }
 
           public function getDatos(){
-            if(true){
+            if(checkPermiso("r","presupuesto/herramientas/reversion-rubros/buscar")){
                 $id= $_POST['id'];
                 $request = $this->model->selectDato($id); 
 
@@ -234,7 +237,7 @@
         }
 
         public function updateCabecera(){
-            if(true){
+            if(checkPermiso("u","presupuesto/herramientas/reversion-rubros/buscar")){
                 $id=$_POST['id_rubro'];
                 $fecha=$_POST['fecha'];
                 $concepto=$_POST['concepto'];
@@ -259,17 +262,17 @@
                         $this->model->updateCabecera($arrData);
 
   
-                        $datosAuditoria = $this->model->selectDato($id);
+                        $datos = $this->model->selectDato($id);
 
                         
                         $infoDetalle = [];
 
-                        foreach ($datosAuditoria['detalle'] as $det) {
+                        foreach ($datos['detalle'] as $det) {
                             $infoDetalle[] =
-                                $det["codigo"] . " - " . ($det["nombre"] ?? '') .
-                                "|" . $det["fuente"] . " - " . ($det["nombre_fuente"] ?? '') .
-                                "|" . $det["dependencia"] . " - " . ($det["nombre_dependencia"] ?? '') .
-                                "|" . $det["vigencia_codigo"] . " - " . ($det["nombre_vigencia"] ?? '') .
+                                $det["codigo"] . " - " . ($det["nombre"]) .
+                                "|" . $det["fuente"] . " - " . ($det["nombre_fuente"]) .
+                                "|" . $det["dependencia"] . " - " . ($det["nombre_dependencia"]) .
+                                "|" . $det["vigencia_codigo"] . " - " . ($det["nombre_vigencia"]) .
                                 "|" . $det["medio_pago"] .
                                 "|" . formatNum($det["valor"], 2);
                         }
@@ -312,7 +315,7 @@
         }
 
         public function anular(){
-            if(true){
+            if(checkPermiso("d","presupuesto/herramientas/reversion-rubros/buscar")){
                 $id=$_POST['id_rubro'];
 
                 $request = $this->model->selectDato($id);  
@@ -329,15 +332,14 @@
 
                             $response = $this->model->deleteDatos($id);
 
-                            
                             $infoDetalle = [];
 
                             foreach ($request['detalle'] as $det) {
                                 $infoDetalle[] =
-                                    $det["codigo"] . " - " . ($det["nombre"] ?? '') .
-                                    "|" . $det["fuente"] . " - " . ($det["nombre_fuente"] ?? '') .
-                                    "|" . $det["dependencia"] . " - " . ($det["nombre_dependencia"] ?? '') .
-                                    "|" . $det["vigencia_codigo"] . " - " . ($det["nombre_vigencia"] ?? '') .
+                                    $det["codigo"] . " - " . ($det["nombre"]) .
+                                    "|" . $det["fuente"] . " - " . ($det["nombre_fuente"]) .
+                                    "|" . $det["dependencia"] . " - " . ($det["nombre_dependencia"]) .
+                                    "|" . $det["vigencia_codigo"] . " - " . ($det["nombre_vigencia"]) .
                                     "|" . $det["medio_pago"] .
                                     "|" . formatNum($det["valor"], 2);
                             }
@@ -381,10 +383,6 @@
             }
             die();
         }
-
-
-
-        
 
     }
 ?>

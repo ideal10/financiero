@@ -40,7 +40,9 @@
     $router->setRoute("presupuesto/herramientas/seleccion-cuentas-gastos/buscar/","Presupuesto/Herramientas/SeleccionCuentasGastos/buscar");
 
     //Reversion rubros
-    $router->setRoute("presupuesto/herramientas/reversionrubros/crear/","Presupuesto/Herramientas/ReversionRubros/crear/");
+    $router->setRoute("presupuesto/herramientas/reversion-rubros/crear/","Presupuesto/Herramientas/ReversionRubros/crear/");
+    $router->setRoute("presupuesto/herramientas/reversion-rubros/buscar/","Presupuesto/Herramientas/ReversionRubros/buscar/");
+    $router->setRoute("presupuesto/herramientas/reversion-rubros/ver/","Presupuesto/Herramientas/ReversionRubros/ver/");
   
     /* Reportes */
 
