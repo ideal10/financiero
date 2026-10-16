@@ -1119,7 +1119,7 @@
 						"estado"=>1,
 						"ruta"=>"teso-reservas-ccpet",
 					],
-						[
+					[
 						"llave"=>"opciones.ReversionIngresosInternos",
 						"nombre"=>"Reversion Liquidación Ingresos Internos",
 						"comando"=>"",
@@ -1136,10 +1136,18 @@
 						"ruta"=>"tesoreria/recaudos/reversion-otros-tributos/crear",
 					],
 					[
+						"llave"=>"opciones.ReversionRecaudoTransferencia",
+						"nombre"=>"Reversion Liquidación Recaudo Transferencia",
+						"comando"=>"",
+						"orden"=>18,
+						"estado"=>1,
+						"ruta"=>"tesoreria/liquidaciones/reversion-liquidacion-recaudo-transferencia/crear",
+					],
+					[
 						"llave"=>"opciones.legacy.115",
 						"nombre"=>"Superavit",
 						"comando"=>"TBJ",
-						"orden"=>18,
+						"orden"=>19,
 						"estado"=>1,
 						"ruta"=>"teso-superavit-ccpet",
 					],
