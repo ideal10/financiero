@@ -169,6 +169,9 @@
             $id=$arrData['id'];
             $fecha=$arrData['fecha'];
             $concepto=$arrData['concepto'];
+            $detalles=$arrData['detalles'];
+            $vigencia_codigo=$arrData['vigencia_codigo'];
+            $vigencia=$arrData['vigencia_cuenta'];
 
 
             $sqlreversion = "UPDATE ccpet_reversion_rubros
@@ -176,10 +179,25 @@
             WHERE id_rubro =?";
             $this->update($sqlreversion,[$fecha,$concepto,$id]);
 
-            $sqlreversiondet = "UPDATE ccpet_reversion_rubros_det
-            SET fecha = ?
+            $sqleliminar = "DELETE FROM ccpet_reversion_rubros_det 
             WHERE id_rubro =?";
-            $this->update($sqlreversiondet,[$fecha,$id]);
+            $this->update($sqleliminar,[$id]);
+
+
+            foreach ($detalles as $item){
+                $codigo = $item['codigo'];
+                $fuente = $item['fuente'];
+                $dependencia = $item['dependencia'];
+                $vigencia_codigo = $item['vigencia_codigo'];
+                $vigencia = $item['vigencia'];
+                $medio_pago = $item['medio_pago'];
+                $valor = $item['valor'];
+
+                
+
+                $sqlreversiondet = "INSERT INTO ccpet_reversion_rubros_det(id_rubro, codigo, fecha, fuente, dependencia, vigencia_codigo ,vigencia, medio_pago, valor, estado) VALUES (?,?,?,?,?,?,?,?,?,?)";
+                $request = $this ->insert($sqlreversiondet,[$id, $codigo, $fecha, $fuente, $dependencia, $vigencia_codigo, $vigencia, $medio_pago, $valor, "S"]); 
+            }
 
 
         }

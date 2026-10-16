@@ -30,7 +30,7 @@
         }
 
         public function ver($params){
-            if(checkPermiso("r","presupuesto/herramientas/reversion-rubros/ver")){
+            if(checkPermiso("r","presupuesto/herramientas/reversion-rubros/buscar")){
                 $arrParams = explode(",",$params);
                 $id = intval ($arrParams[0]);
                 $data['rubro'] = $this->model->selectDato($id);
@@ -241,6 +241,7 @@
                 $id=$_POST['id_rubro'];
                 $fecha=$_POST['fecha'];
                 $concepto=$_POST['concepto'];
+                $detalles= json_decode($_POST['detalles'], true);
 
                 if(!checkBlock($_SESSION['cedulausu'], $fecha )){
                     $arrResponse = array(
@@ -256,6 +257,7 @@
                             "id" =>$id,
                             "fecha"=>$fecha,
                             "concepto"=>$concepto,
+                            "detalles"=>$detalles,
                         ];
                         
                        

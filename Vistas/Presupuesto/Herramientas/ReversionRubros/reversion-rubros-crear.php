@@ -69,7 +69,7 @@
             <td>{{data.codigo}} - {{data.rubro}}</td>
             <td>{{data.fuente}} - {{data.fuentenombre}}</td>
             <td>{{data.dependencia}} - {{data.dependencianombre}}</td>
-            <td>{{data.vigencia}} - {{data.vigencianombre}}</td>
+            <td>{{data.vigencia_codigo}} - {{data.nombre_vigencia}}</td>
             <td>{{data.medio_pago}}</td>
             <td v-if="data.type!='total'" class="text-right">
                 <div class="d-flex">
@@ -83,7 +83,7 @@
         </tr>
 
         <tr class="text-center">
-            <th ></th>
+            <th colspan="4" ></th>
             <th style="text-align: right;">Total:</th>
              <th style="text-align: right;">{{$formatNumber(total)}}</th>
         </tr>

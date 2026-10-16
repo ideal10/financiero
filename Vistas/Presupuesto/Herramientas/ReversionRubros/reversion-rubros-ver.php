@@ -38,6 +38,31 @@
         </div>
         
     </div>
+    <div class="d-flex">
+        <div class="d-flex w-50">
+            <div class="form-control" >
+                <label class="form-label" for="">Rubro de ingresos <span class="text-danger fw-bolder">*</span>:</label>
+                <div class="d-flex">
+                    <input type="text"  class="colordobleclik w-25 cursor-pointer"  readonly v-model="objCuenta.codigo" @dblclick="isModalRubroIngreso=true;getSearch(1,'rubro_ingreso')">
+                    <input type="text" disabled readonly v-model="objCuenta.nombre">
+                </div>
+            </div>
+        </div>
+        <div class="d-flex w-50">
+
+            <div class="form-control">
+                <label class="form-label">Valor:</label>
+                <input type="text" @input = "formatInputNumber(this, 'valor_formato', 'valor')" v-model="valor_formato" class="text-right">
+            </div>
+            <div class="form-control justify-between w-25">
+                <label class= "form-label"> &nbsp;</label>
+                <button type="button" class="btn btn-primary" @click="add()">Agregar</button>
+                 
+            </div>
+
+        </div>  
+        
+    </div>
 
 </div>
 
@@ -48,12 +73,13 @@
     <thead>
         <tr class="text-left">
 
-            <th style="width: 25%;">CCPET</th>
+            <th style="width: 20%;">CCPET</th>
             <th style="width: 20%;">Fuente</th>
             <th style="width: 20%;">Dependencia</th>
             <th style="width: 10%;">Vigencia</th>
             <th style="width: 10%;">Medio de pago</th>
             <th style="width: 15%;">Valor</th>
+            <th style="width: 5%;">Opciones </th>
         </tr>
         <tbody class="fw-normal">
         <tr v-for="(data,index) in detalles" :key="index">
@@ -62,13 +88,20 @@
             <td>{{data.dependencia}} - {{data.nombre_dependencia}}</td>
             <td>{{data.vigencia_codigo}} - {{data.nombre_vigencia}} </td>
             <td>{{data.medio_pago}}</td>
-            <td class="text-right" >{{$formatNumber(data.valor)}}</td>
+             <td v-if="data.type!='total'" class="text-right">
+                <div class="d-flex">
+                    <div class="form-control">
+                        <input type="text" class="text-right" @input="formatInputNumber(data,'valor_formato','valor')" v-model="data.valor_formato">
+                    </div>
+                </div>
+            </td>
             
+            <td><app-button @click="eliminarFila(index)" btn="eliminar"></app-button></td>
         </tr>
         
 
         <tr class="text-center">
-            <th ></th>
+            <th colspan="4" ></th>
             <th style="text-align: right;">Total:</th>
              <th style="text-align: right;">{{$formatNumber(total)}}</th>
         </tr>

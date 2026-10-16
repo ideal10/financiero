@@ -78,16 +78,22 @@ const app = ({
             this.detalles.push({
                 codigo:this.objCuenta.codigo,
                 rubro:this.objCuenta.nombre,
+                nombre:this.objCuenta.nombre,
                 fuente:this.objCuenta.fuente,
                 fuentenombre:this.objCuenta.nombre_fuente,
+                nombre_fuente:this.objCuenta.nombre_fuente,
                 dependencia:this.objCuenta.dependencia,
                 dependencianombre:this.objCuenta.nombre_dependencia,
-                vigencia:this.objCuenta.vigencia,
+                nombre_dependencia:this.objCuenta.nombre_dependencia,
+                vigencia:this.objCuenta.vigencia_cuenta,
+                vigencia_codigo: this.objCuenta.vigencia,
                 vigencianombre:this.objCuenta.nombre_vigencia,
+                nombre_vigencia:this.objCuenta.nombre_vigencia,
                 medio_pago:this.objCuenta.medio_pago,
                 valor: Number (this.valor),
                 valor_formato: formatNumber(Number(this.valor))
             })
+            
            
             
             this.objCuenta = {nombre: "",codigo: ""};
@@ -236,7 +242,11 @@ const app = ({
 
             if(objData.status){
                 this.objRubro = objData.data; 
-                this.detalles = objData.data.detalle;
+                this.detalles = (objData.data.detalle).map(data => ({
+                    ...data,
+                    valor: Number(data.valor),
+                    valor_formato: formatNumber(Number(data.valor))
+                }));
                 this.intConsecutivo=this.objRubro.id_rubro;
                 this.arrConsecutivos= objData.consecutivos;
 
@@ -264,6 +274,7 @@ const app = ({
                     formData.append("id_rubro", this.objRubro.id_rubro);
                     formData.append("fecha", this.objRubro.fecha);
                     formData.append("concepto", this.objRubro.concepto);
+                    formData.append("detalles", JSON.stringify(this.detalles));
                     
                     this.isLoading = true;
                     const response = await fetch(base_url+"/Presupuesto/Herramientas/ReversionRubros/updateCabecera",{method:"POST",body:formData});

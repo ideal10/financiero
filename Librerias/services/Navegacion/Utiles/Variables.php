@@ -3862,6 +3862,15 @@
 						"estado"=>1,
 						"ruta"=>"ccp-reflejar",
 					],
+					[
+						"llave"=>"opciones.reversion_rubros",
+						"nombre"=>"Reversión Rubros",
+						"comando"=>"",
+						"orden"=>8,
+						"estado"=>1,
+						"ruta"=>"presupuesto/herramientas/reversion-rubros/buscar",
+					],
+
 				],
 			],
 			[
