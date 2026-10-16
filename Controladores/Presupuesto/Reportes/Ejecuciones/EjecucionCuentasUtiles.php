@@ -3,13 +3,24 @@
         private $bases;
         protected $arbolInversion;
         protected $arbolGastos;
+        protected $arbolIngresos;
         protected $rubro;
         
         public function __construct(){
             $this->bases = getBases();
-            $this->arbolInversion = getCuentasGastosInversion();
-            $this->arbolGastos = getPttoCuentasGastosCcpet();
             $this->rubro = new Rubros();
+        }
+
+        public function setArbolIngresos(){
+            $this->arbolIngresos = getPttoCuentasIngresos();
+        }
+
+        public function setArbolGastos(){
+            $this->arbolGastos = getPttoCuentasGastosCcpet();
+        }
+
+        public function setArbolInversion(){
+            $this->arbolInversion = getCuentasGastosInversion();
         }
 
         public function basesPreparadas($arrFiltros){
@@ -73,16 +84,24 @@
             return $arrDependencias;
         }
 
-        public function getClasificadores($modo="cab",$clasificadores=[]){
+        public function getClasificadores($modo="cab",$clasificadores=[],$tipo=""){
             $rubros = [];
             $con = getConexion();
+            
             if($modo=="cab"){
                 $sql = "SELECT id,nombre FROM ccpet_clasificadorgastos_cab WHERE estado = 1";
+                if($tipo=="ingresos"){
+                     $sql = "SELECT id,nombre FROM ccpet_clasificadoringresos_cab WHERE estado = 1";
+                }
                 $rubros = $con->select_all($sql);
             }else{
                 if(!empty($clasificadores)){
                     $clasificadores = implode(",",$clasificadores);
                     $sql = "SELECT rubros FROM ccpet_clasificadorgastos_det WHERE id_clasificador IN ($clasificadores) AND tipo ='C'";
+                    if($tipo=="ingresos"){
+                        $sql = "SELECT rubros FROM ccpet_clasificadoringresos_det WHERE id_clasificador IN ($clasificadores) AND tipo ='C'";
+                    }
+
                     $request = $con->select_all($sql);
                     foreach ($request as $data) {
                         $rubros[] = $data['rubros'];
@@ -107,6 +126,33 @@
                 $flag = true;
             }
             return $flag;
+        }
+
+        public function getDatosIniciales($tipo="gastos"){
+            if($tipo == "gastos"){
+                $arrData = [
+                    "dependencias"=>$this->getSeccionesPresupuestales(),
+                    "tipos"=>getTiposGastosCcpet(),
+                    "fuentes"=>getFuentesCcpet(),
+                    "areas"=>getAreasPlaneacion(),
+                    "secciones"=>$this->bases,
+                    "sectores"=>HelperPlaneacion::getSectoresBancoProyectos(),
+                    "programas"=>HelperPlaneacion::getProgramasBancoProyectos(),
+                    "productos"=>HelperPlaneacion::getProductosBancoProyectos(),
+                    "indicadores"=>HelperPlaneacion::getIndicadoresBancoProyectos(),
+                    "metas"=>HelperPlaneacion::getMetasBancoProyectos(),
+                    "clasificadores"=>$this->getClasificadores("cab",[],$tipo)
+                ];
+            }else{
+                $arrData = [
+                    "dependencias"=>$this->getSeccionesPresupuestales(),
+                    "fuentes"=>getFuentesCcpet(),
+                    "secciones"=>$this->bases,
+                    "clasificadores"=>$this->getClasificadores("cab",[],$tipo)
+                ];
+            }
+            
+            return $arrData;
         }
     }
 ?>

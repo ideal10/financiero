@@ -1,11 +1,18 @@
 <?php 
     HelperVarios::getFile("/Controladores/Presupuesto/Reportes/Ejecuciones/EjecucionCuentasOrdenar");
     HelperVarios::getFile("/Modelos/Presupuesto/Reportes/Ejecuciones/EjecucionGastosPttoModel");
+    HelperVarios::getFile("/Modelos/Presupuesto/Reportes/Ejecuciones/EjecucionIngresosPttoModel");
     class EjecucionCuentasFiltro extends EjecucionCuentasOrdenar{
         private $model;
-        public function __construct(){
+        private $tipo;
+
+        public function __construct($tipo){
+            $this->tipo = $tipo;
             parent::__construct();
-            $this->model = new EjecucionGastosPttoModel();
+            
+            $this->model = $this->tipo == "gastos" ? 
+            new EjecucionGastosPttoModel() : 
+            new EjecucionIngresosPttoModel();
         }
 
         public function filtrarCuentas($con,$arrFiltros){

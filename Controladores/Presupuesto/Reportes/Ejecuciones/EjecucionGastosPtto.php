@@ -6,12 +6,13 @@
         public function __construct(){
             session_start();
             parent::__construct();
-            $this->cuentas = new EjecucionCuentasReporte();
-
+            
             if(!isset($_SESSION['login'])){
                 header("location: ".URL);
                 die();
             }
+
+            $this->cuentas = new EjecucionCuentasReporte("gastos");
         }
 
         public function reporte(){
@@ -76,19 +77,7 @@
 
         public function getDatos(){
             if(checkPermiso("r","presupuesto/reportes/ejecuciones/gastos")){
-                $arrData = [
-                    "dependencias"=>$this->cuentas->getSeccionesPresupuestales(),
-                    "tipos"=>getTiposGastosCcpet(),
-                    "fuentes"=>getFuentesCcpet(),
-                    "areas"=>getAreasPlaneacion(),
-                    "secciones"=>getBases(),
-                    "sectores"=>HelperPlaneacion::getSectoresBancoProyectos(),
-                    "programas"=>HelperPlaneacion::getProgramasBancoProyectos(),
-                    "productos"=>HelperPlaneacion::getProductosBancoProyectos(),
-                    "indicadores"=>HelperPlaneacion::getIndicadoresBancoProyectos(),
-                    "metas"=>HelperPlaneacion::getMetasBancoProyectos(),
-                    "clasificadores"=>$this->cuentas->getClasificadores()
-                ];
+                $arrData = $this->cuentas->getDatosIniciales();
                 echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -130,7 +119,7 @@
 
                     $request = $this->getReporte($data);
                     
-                    $html = $this->cuentas->getHtmlGastos($request);
+                    $html = $this->cuentas->getHtml($request);
                     $arrResponse = ["datos"=>$request,"html"=>$html];
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }
@@ -139,6 +128,9 @@
         }
 
         public function getReporte($arrFiltros){
+            $this->cuentas->setArbolGastos();
+            $this->cuentas->setArbolInversion();
+
             $arrFiltros['clasificadores'] = $this->cuentas->getClasificadores("det",$arrFiltros['clasificadores']);
             $basesPreparadas = $this->cuentas->basesPreparadas($arrFiltros);
             /*

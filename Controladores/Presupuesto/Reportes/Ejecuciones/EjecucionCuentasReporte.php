@@ -1,11 +1,23 @@
 <?php 
     HelperVarios::getFile("/Controladores/Presupuesto/Reportes/Ejecuciones/EjecucionCuentasFiltro");
     class EjecucionCuentasReporte extends EjecucionCuentasFiltro{
-        public function __construct(){
-            parent::__construct();
+        private $tipo;
+
+        public function __construct($tipo){
+            $this->tipo = $tipo;
+            parent::__construct($tipo);
         }
 
-        public function getHtmlGastos($arrDatos){
+        public function getHtml($arrDatos){
+            $html ="";
+            if($this->tipo == "gastos"){
+                $html = $this->getHtmlGastos($arrDatos);
+            }
+
+            return $html;
+        }
+
+        private function getHtmlGastos($arrDatos){
             $colspan=19;
             $arrSecciones = $arrDatos['datos'];
             $html='
