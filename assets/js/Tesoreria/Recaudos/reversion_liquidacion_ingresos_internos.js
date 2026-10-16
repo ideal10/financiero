@@ -132,7 +132,7 @@ const app = ({
                     return;
                 }
 
-                const result = await mostrarConfirmacionGuardado("documento de reversión", "esta reversión liquidacion otros tributos", false);
+                const result = await mostrarConfirmacionGuardado("documento de reversión", "esta reversión liquidacion ingresos internos", false);
 
                 if (result.isConfirmed) {
                     this.isLoading = true;
@@ -150,15 +150,15 @@ const app = ({
                         }, 1500);
                     } else {
                         this.errores = [];
-                        Swal.fire("Error", "Error al guardar reversar otros tributos", "error");
+                        Swal.fire("Error", "Error al guardar reversar ingresos internos", "error");
                         console.error(objData.msg);
                         this.isLoading = false;
                     }
                 }
             } catch (error) {
                 this.isLoading = false;
-                Swal.fire("info", "Error al guardar otros recaudos", "info");
-                console.error("Error al guardar otros recaudos:", error);
+                Swal.fire("info", "Error al guardar ingresos internos", "info");
+                console.error("Error al guardar ingresos internos:", error);
             } finally {
                 this.isLoading = false;
             }
