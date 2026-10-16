@@ -2,8 +2,8 @@
 
 class ReversionLiquidacionIngresosInternosModel extends Mysql
 {
-    private $tipoComprobante = 2;
-    private $tipoComprobanteRev = 2002;
+    private $tipoComprobante = 26;
+    private $tipoComprobanteRev = 2026;
     private string $fechaReversion;
     private string $conceptoReversion;
     private int $liquidacionId;
@@ -40,7 +40,7 @@ class ReversionLiquidacionIngresosInternosModel extends Mysql
                 recaudo.concepto,
                 CASE WHEN tercero.razonsocial IS NULL OR tercero.razonsocial = '' THEN CONCAT(tercero.nombre1,' ',tercero.nombre2,' ',tercero.apellido1,' ',tercero.apellido2) ELSE tercero.razonsocial END AS nombre_tercero
             FROM
-                tesorecaudos AS recaudo
+                tesosinrecaudos AS recaudo
             INNER JOIN 
                 terceros tercero ON recaudo.tercero = tercero.cedulanit
             WHERE 
@@ -57,7 +57,7 @@ class ReversionLiquidacionIngresosInternosModel extends Mysql
             SELECT 
                 COUNT(*) AS total
             FROM
-                tesorecaudos AS recaudo
+                tesosinrecaudos AS recaudo
             INNER JOIN 
                 terceros tercero ON recaudo.tercero = tercero.cedulanit
             WHERE 
@@ -90,7 +90,7 @@ class ReversionLiquidacionIngresosInternosModel extends Mysql
                 ingreso.nombre, 
                 det.valor
             FROM
-                tesorecaudos_det AS det
+                tesosinrecaudos_det AS det
             INNER JOIN
                 tesoingresos AS ingreso ON det.ingreso = ingreso.codigo
             WHERE
@@ -114,7 +114,7 @@ class ReversionLiquidacionIngresosInternosModel extends Mysql
             $this->vigencia = (int) date('Y', strtotime($cabecera['fecha_reversion']));
             $this->vigenciaDocumento = (int) date('Y', strtotime($cabecera['fecha_liquidacion']));
             
-            $sqlUpdateTesoRecaudo = "UPDATE tesorecaudos SET fecha_reversion = ?, concepto_reversion = ?, estado = ? WHERE id_recaudo = $this->liquidacionId";
+            $sqlUpdateTesoRecaudo = "UPDATE tesosinrecaudos SET fecha_reversion = ?, concepto_reversion = ?, estado = ? WHERE id_recaudo = $this->liquidacionId";
             $this->update($sqlUpdateTesoRecaudo, [
                 $this->fechaReversion,
                 $this->conceptoReversion,

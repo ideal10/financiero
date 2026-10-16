@@ -70,7 +70,7 @@
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">Buscar liquidaciones de otros tributos pendientes de pago</h5>
+                <h5 class="modal-title">Buscar liquidaciones de ingresos internos pendientes de pago</h5>
                 <button type="button" @click="modalLiquidaciones=false;" class="btn btn-close">
                     <div></div>
                     <div></div>
