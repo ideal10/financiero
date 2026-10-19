@@ -11,6 +11,7 @@ var app = new Vue({
         facturaDeuda: '',
         facturaRecalcular: '',
         facturaPendiente: '',
+        facturaAnular: '',
     },
 
     mounted: function(){
@@ -147,6 +148,37 @@ var app = new Vue({
 
                     default:
                         Swal.fire("Error", "La factura numero" + this.facturaPendiente + " no se pudo habilitar", "warning");    
+                    break;
+                }
+            });
+        },
+
+        anularFactura() {
+            if (this.facturaAnular == "") {
+                return false;
+            }
+
+            axios.post(URL+'?action=anular_factura&id='+this.facturaAnular).then((response) => {
+                switch (response.data.status) {
+                    case "100":
+                        Swal.fire("Proceso exitoso", "La factura numero " + this.facturaPendiente + " se ha cambiado su estado a anulada", "success");    
+                        this.facturaVencida = "";
+                    break;
+                
+                    case "101":
+                        Swal.fire("Error", "La factura numero " + this.facturaPendiente + " no se encuentra pendiente de pago", "warning");    
+                    break;
+
+                    case "102":
+                        Swal.fire("Error", "El periodo de la factura no se encuentra activo", "warning");    
+                    break;
+
+                    case "103":
+                        Swal.fire("Error", "La factura numero " + this.facturaPendiente + " actualmente tiene una deuda pendiente, no se puede anular esta factura", "warning");    
+                    break;
+
+                    default:
+                        Swal.fire("Error", "La factura numero" + this.facturaPendiente + " no se pudo anular", "warning");    
                     break;
                 }
             });
