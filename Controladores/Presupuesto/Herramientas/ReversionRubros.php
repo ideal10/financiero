@@ -36,7 +36,7 @@
                 $data['rubro'] = $this->model->selectDato($id);
                 $data['botones'] = [
                     "nuevo" => ["mostrar"=> checkPermiso("w","presupuesto/herramientas/reversion-rubros/buscar"), "url" => URL . "/presupuesto/herramientas/reversion-rubros/crear"],
-                    "guardar" => ["mostrar" => checkPermiso("u","presupuesto/herramientas/reversion-rubros/buscar"), "funcion" => "updateCabecera()"],
+                    "guardar" => ["mostrar" => checkPermiso("u","presupuesto/herramientas/reversion-rubros/buscar") && $data['rubro']['estado'] == 'S', "funcion" => "updateCabecera()"],
                     "buscar" => ["mostrar" => true, "url" => URL . "/presupuesto/herramientas/reversion-rubros/buscar"],
                     "duplicar_ventana" => ["mostrar" => true, "url" => URL . "/presupuesto/herramientas/reversion-rubros/ver/$id/"],
                 ];
@@ -130,10 +130,12 @@
             if(checkPermiso("w","presupuesto/herramientas/reversion-rubros/buscar")){
                 $fecha=$_POST['fecha'];
                 $concepto=$_POST['concepto'];
+                $total=$_POST['total'];
                 $detalles=json_decode($_POST['detalles'], true);
                 $data = [
                     "fecha" => $fecha,
                     "concepto" => $concepto,
+                    "total" => $total,
                     "detalles" => $detalles
                 ];
                 $errores= validator()->validate([
@@ -152,6 +154,12 @@
                         "msg" => "Por favor, revise los campos",
                         "errores" => $errores
                     ];
+
+                }else if(!checkBlock($_SESSION['cedulausu'], $fecha)){
+                    $arrResponse = [
+                        "status" => false,
+                        "msg" => "No es posible guardar, la fecha está bloqueada."
+                    ];  
                     
                 }else{
                     try {
@@ -159,6 +167,7 @@
                         $datos = [
                             "fecha"=>$fecha,
                             "concepto"=>$concepto,
+                            "total"=> $total,
                             "detalles"=>$detalles
                         ];
                         $idrubro=$this->model->insertDatos($datos);
@@ -183,7 +192,8 @@
                             "cabecera"=>[
                                 "Consecutivo|".$idrubro,
                                 "Fecha|".$fecha,
-                                "Concepto|".$concepto
+                                "Concepto|".$concepto,
+                                "Total|" .$total
                             ],
                             "detalle"=>[
                                 "columnas"=>["Codigo","Fuente","Dependencia","Vigencia","Medio de Pago","Valor"],
@@ -241,7 +251,20 @@
                 $id=$_POST['id_rubro'];
                 $fecha=$_POST['fecha'];
                 $concepto=$_POST['concepto'];
+                $total=$_POST['total'];
                 $detalles= json_decode($_POST['detalles'], true);
+
+                $datosrubro = $this->model->selectDato($id);
+                if (!$datosrubro || $datosrubro['estado'] != 'S') {
+                    $arrResponse = [
+                        "status"=>false,
+                        "msg"=>"No es posible actualizar, la reversión esta anulada."
+                    ];
+
+                    echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
+                    die();
+                }
+
 
                 if(!checkBlock($_SESSION['cedulausu'], $fecha )){
                     $arrResponse = array(
@@ -257,6 +280,7 @@
                             "id" =>$id,
                             "fecha"=>$fecha,
                             "concepto"=>$concepto,
+                            "total" => $total,
                             "detalles"=>$detalles,
                         ];
                         
@@ -265,8 +289,8 @@
 
   
                         $datos = $this->model->selectDato($id);
+                        $total = $datos['total'];
 
-                        
                         $infoDetalle = [];
 
                         foreach ($datos['detalle'] as $det) {
@@ -284,7 +308,8 @@
                             "cabecera" => [
                                 "Consecutivo|" . $id,
                                 "Fecha|" . $fecha,
-                                "Concepto|" . $concepto
+                                "Concepto|" . $concepto,
+                                "Total|" .$total
                             ],
                             "detalle" => [
                                 "columnas" => ["Codigo", "Fuente", "Dependencia", "Vigencia", "Medio de Pago", "Valor"],
@@ -352,6 +377,7 @@
                                     "Consecutivo|" . $id,
                                     "Fecha|" . $request["fecha"],
                                     "Concepto|" . $request["concepto"],
+                                    "Total|" .$request["total"],
                                     "Acción|Anulación"
                                 ],
                                 "detalle" => [

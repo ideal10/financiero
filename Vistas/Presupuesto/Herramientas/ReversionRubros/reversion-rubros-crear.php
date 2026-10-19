@@ -29,14 +29,16 @@
                 <div class="d-flex">
                     <input type="text"  class="colordobleclik w-25 cursor-pointer"  readonly v-model="objCuenta.codigo" @dblclick="isModalRubroIngreso=true;getSearch(1,'rubro_ingreso')">
                     <input type="text" disabled readonly v-model="objCuenta.nombre">
+                    <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.rubro" :key="index">{{data}}</li></ul>
                 </div>
             </div>
         </div>
         <div class="d-flex w-50">
 
             <div class="form-control">
-                <label class="form-label">Valor:</label>
+                <label class="form-label">Valor <span class="text-danger fw-bolder">*</span>:</label>
                 <input type="text" @input = "formatInputNumber(this, 'valor_formato', 'valor')" v-model="valor_formato" class="text-right">
+                <ul class="m-0 p-0 fs-22 list-style-none fw-bold"><li class="text-danger" v-for="(data,index) in errores.valor" :key="index">{{data}}</li></ul>
             </div>
             <div class="form-control justify-between w-30">
                 <label class= "form-label"> &nbsp;</label>
@@ -85,7 +87,7 @@
         <tr class="text-center">
             <th colspan="4" ></th>
             <th style="text-align: right;">Total:</th>
-             <th style="text-align: right;">{{$formatNumber(total)}}</th>
+            <th style="text-align: right;">{{$formatNumber(total)}}</th>
         </tr>
 
     </thead>

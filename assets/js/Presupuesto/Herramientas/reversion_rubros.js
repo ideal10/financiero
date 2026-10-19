@@ -70,10 +70,19 @@ const app = ({
        
         
         add:function(){
-            /* if(this.txtValorSinFormato <= 0 || this.txtValorSinFormato ==""){
-                Swal.fire("Atención!","Debe agregar un valor mayor a cero.","warning");
-                return false;
-            } */
+            this.errores = {};
+
+            if (!this.objCuenta || !this.objCuenta.codigo) {
+                this.errores.rubro = ["Debe seleccionar un rubro."];
+            }
+
+            if (!this.valor || Number(this.valor) <= 0) {
+                this.errores.valor = ["El valor debe ser mayor que cero."];
+            }
+
+            if (Object.keys(this.errores).length > 0) {
+                return;
+            }
             
             this.detalles.push({
                 codigo:this.objCuenta.codigo,
@@ -186,7 +195,7 @@ const app = ({
                         }
                     
                     }else{
-                        Swal.fire("Error",objData.msg,"error");
+                        this.errores = objData.errores || {};
                     }
                     
                     
@@ -274,6 +283,7 @@ const app = ({
                     formData.append("id_rubro", this.objRubro.id_rubro);
                     formData.append("fecha", this.objRubro.fecha);
                     formData.append("concepto", this.objRubro.concepto);
+                    formData.append("total", this.objRubro.total);
                     formData.append("detalles", JSON.stringify(this.detalles));
                     
                     this.isLoading = true;
