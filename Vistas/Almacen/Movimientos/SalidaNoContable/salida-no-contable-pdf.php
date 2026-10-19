@@ -259,7 +259,7 @@ if(!empty($datosCab)){
     $pdf->SetXY(110, $yFirmaProveedor);
     $pdf->SetFont('helvetica', 'B', 9);
     $pdf->SetFillColor($colores['blue_light']['rgb']['r'], $colores['blue_light']['rgb']['g'], $colores['blue_light']['rgb']['b']);
-    $pdf->Cell(80, 4, 'Firma proveedor', 1, 0, 'C', 1);
+    $pdf->Cell(80, 4, 'Firma destinatario', 1, 0, 'C', 1);
 
     $pdf->SetXY(110, $yFirmaProveedor + 4);
     $pdf->SetFont('helvetica', '', 7);
