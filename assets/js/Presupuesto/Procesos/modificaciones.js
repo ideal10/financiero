@@ -1,6 +1,7 @@
 import Button from "../../Components/button.js";
 import { formatNumber,cleanFormatNumber,openWindow,parseDecimal } from "../../utils/generales.js";
 const app = {
+    
     components:{
         "app-button":Button
     },
