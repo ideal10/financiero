@@ -170,7 +170,7 @@
                 unset($base['usuario']);
                 unset($base['base']);
                 unset($base['conexion']);
-
+                
                 $base['resumen'] = $this->cuentas->setCuentaGeneralDatos($arrGeneralResumen,"general");
                 $base['dependencias'] = $arrDependenciasBase;
                 $arrGeneralBaseResumen[] = $base['resumen'];
@@ -178,7 +178,7 @@
 
             $arrData = [
                 "datos"=>$arrBases,
-                "datosMensuales"=>$arrDatosMensuales,
+                "datosMensuales"=>$this->cuentas->setValoresMensuales($arrDatosMensuales,$arrMeses),
                 "resumen"=>$this->cuentas->setCuentaGeneralDatos($arrGeneralBaseResumen,"general"),
             ];
             return $arrData;

@@ -235,7 +235,7 @@
                 "gastos"=>$this->cuentas->setCuentaGeneralDatos($arrGeneralBaseGastos,"general"),
                 "funcionamiento"=>$this->cuentas->setCuentaGeneralDatos($arrGeneralBaseFuncionamiento,"general"),
                 "inversion"=>$this->cuentas->setCuentaGeneralDatos($arrGeneralBaseInversion,"general"),
-                "datosMensuales"=>$arrDatosMensuales,
+                "datosMensuales"=>$this->cuentas->setValoresMensuales($arrDatosMensuales,$arrMeses,"gastos"),
             ];
         }
 

@@ -341,5 +341,28 @@
             });
             return $arrCuentas;
         }
+
+        public function setValoresMensuales($arrData,$arrMeses,$llave="resumen"){
+            $data = [];
+            foreach($arrMeses as $mes){
+                foreach($arrData as $d){
+                    if($d["nombre"] == $mes["nombre"]){
+                        if(isset($mes[$llave])){
+                            foreach ($d[$llave] as $key => $valor) {
+
+                                if (is_numeric($valor)) {
+                                    $mes[$llave][$key] = $mes[$llave][$key] + $valor;
+                                }
+
+                            }
+                        }else{
+                            $mes[$llave] = $d[$llave];
+                        }
+                    }
+                }
+                $data[] = $mes;
+            }
+            return $data;
+        }
     }
 ?>
