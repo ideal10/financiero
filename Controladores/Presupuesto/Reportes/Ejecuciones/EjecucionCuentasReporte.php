@@ -75,7 +75,6 @@
                     foreach ($detalles as $detalle) {
                         $estilosTipo = $detalle['tipo'] =="C" ? "bg-white cursor-pointer" : "bg-gray text-black-light fw-bold";
                         $nombre = $detalle['nombre'];
-                        $fuente ="";
                         $auxiliar ="";
 
                         if($detalle['tipo']=="C"){

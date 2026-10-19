@@ -73,7 +73,7 @@
             if($data['bpim'] != ""){
                 $nombre = $this->rubrosInversion[$data["bpim"]];
 
-                if($data["partes"]["meta"]["codigo"]!=""){
+                if($data["partes"]["meta"]["codigo"]!="" && $this->flagMeta){
                     $meta = $data["partes"]["meta"]["nombre"];
                     $meta = " - Meta: $meta";
                 }
@@ -173,7 +173,11 @@
                     $rubro[] = $indicador;
                 }
                 if($parametros['bpin']){$rubro[] = $data['bpim'];}
-                if($parametros['meta']){if($data["partes"]["meta"] != 0){$rubro[] = $data["partes"]["meta"]['codigo'];}}
+                if($parametros['meta'] && $this->flagMeta){
+                    if($data["partes"]["meta"] != 0 && $data["partes"]["meta"]!=""){
+                        $rubro[] = $data["partes"]["meta"]['codigo'];
+                    }
+                }
                 if($parametros['fuente']){$rubro[] = $data['fuente'];}
                 if($parametros['dependencia']){$rubro[] = $data['dependencia'];}
                 if($parametros['vigencia']){$rubro[] = $data['vigencia_gasto'];}
@@ -185,6 +189,7 @@
                 if($parametros['vigencia']){$rubro[] = $data['vigencia_gasto'];}
                 if($parametros['medio_pago']){$rubro[] = $data['medio_pago'];}
             }
+
             $rubro = implode("-",$rubro);
             return $rubro;
         }
