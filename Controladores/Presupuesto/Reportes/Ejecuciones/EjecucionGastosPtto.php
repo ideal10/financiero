@@ -201,10 +201,11 @@
                     $arrGeneralDependenciaGastos[] = $dependencia['gastos'];
 
                     foreach ($arrMeses as $meses) {
-                        $arrFiltros['fecha_inicial'] = $meses['fecha_inicial'];
-                        $arrFiltros['fecha_final'] = $meses['fecha_final'];
+                        $filtrosMeses = $arrFiltros;
+                        $filtrosMeses['fecha_inicial'] = $meses['fecha_inicial'];
+                        $filtrosMeses['fecha_final'] = $meses['fecha_final'];
 
-                        $arrDetalle = $this->cuentas->filtrarCuentas($con,$arrFiltros);
+                        $arrDetalle = $this->cuentas->filtrarCuentas($con,$filtrosMeses);
                         $funcionamiento = $this->cuentas->setCuentaGeneralDatos($arrDetalle,"funcionamiento");
                         $inversion = $this->cuentas->setCuentaGeneralDatos($arrDetalle,"inversion");
 

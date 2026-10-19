@@ -156,11 +156,12 @@
                     $arrGeneralResumen[] = $dependencia['resumen'];
 
                     foreach ($arrMeses as $meses) {
-                        $arrFiltros['fecha_inicial'] = $meses['fecha_inicial'];
-                        $arrFiltros['fecha_final'] = $meses['fecha_final'];
+                        $filtrosMeses = $arrFiltros;
+                        $filtrosMeses['fecha_inicial'] = $meses['fecha_inicial'];
+                        $filtrosMeses['fecha_final'] = $meses['fecha_final'];
 
-                        $arrDetalle = $this->cuentas->filtrarCuentas($con,$arrFiltros);
-                        $meses['resumen'] = $this->cuentas->setCuentaGeneralDatos($arrDetalle,"funcionamiento");
+                        $detalleMeses = $this->cuentas->filtrarCuentas($con,$filtrosMeses);
+                        $meses['resumen'] = $this->cuentas->setCuentaGeneralDatos($detalleMeses,"funcionamiento");
                         $arrDatosMensuales[] = $meses;    
                     }
 
