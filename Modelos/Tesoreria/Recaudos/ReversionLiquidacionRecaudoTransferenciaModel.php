@@ -124,7 +124,7 @@ class ReversionLiquidacionRecaudoTransferenciaModel extends Mysql
 
             $this->beginTransaction();
 
-            $sqlUpdateTesoRecaudo = "UPDATE tesorecaudos SET fecha_reversion = ?, concepto_reversion = ?, estado = ? WHERE id_recaudo = $this->liquidacionId";
+            $sqlUpdateTesoRecaudo = "UPDATE tesorecaudos SET fecha_reversion = ?, concepto_reversion = ?, estado = ? WHERE id_recaudo = $this->comprobanteId";
             $this->update($sqlUpdateTesoRecaudo, [
                 $this->fechaReversion,
                 $this->conceptoReversion,

@@ -134,7 +134,7 @@ const app = ({
                     return;
                 }
 
-                const result = await mostrarConfirmacionGuardado("documento de reversión", "esta reversión liquidacion otros tributos", false);
+                const result = await mostrarConfirmacionGuardado("documento de reversión", "esta reversión liquidacion recaudo transferencia", false);
 
                 if (result.isConfirmed) {
                     this.isLoading = true;
@@ -152,15 +152,15 @@ const app = ({
                         }, 1500);
                     } else {
                         this.errores = [];
-                        Swal.fire("Error", "Error al guardar reversar otros tributos", "error");
+                        Swal.fire("Error", "Error al guardar reversar recaudo transferencia", "error");
                         console.error(objData.msg);
                         this.isLoading = false;
                     }
                 }
             } catch (error) {
                 this.isLoading = false;
-                Swal.fire("info", "Error al guardar otros recaudos", "info");
-                console.error("Error al guardar otros recaudos:", error);
+                Swal.fire("info", "Error al guardar recaudo transferencia", "info");
+                console.error("Error al guardar recaudo transferencia:", error);
             } finally {
                 this.isLoading = false;
             }
