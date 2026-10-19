@@ -51,15 +51,29 @@
         <thead>
             <tr class="text-center">
                 <th>Código</th>
-                <th>Descripción</th>
-                <th>Valor</th>
+                <th>Industria y Comercio</th>
+                <th>Avisos y Tableros</th>
+                <th>Bomberil</th>
+                <th>Retenciones</th>
+                <th>Sanciones</th>
+                <th>Intereses</th>
+                <th>Anticipo Vigencia Actual</th>
+                <th>Anticipo Vigencia Anterior</th>
+                <th>Valor Total</th>
             </tr>
         </thead>
         <tbody>
             <tr v-for="(item,index) in listadoConceptosAgregados" :key="index" class="text-center">
-                <td>{{ item.codigo }}</td>
-                <td class="text-left">{{ item.nombre }}</td>
-                <td>{{ formatNumber(item.valor) }}</td>
+                <td>{{ item.id_industria }}</td>
+                <td>{{ formatNumber(item.industria) }}</td>
+                <td>{{ formatNumber(item.avisos) }}</td>
+                <td>{{ formatNumber(item.bomberil) }}</td>
+                <td>{{ formatNumber(item.retenciones) }}</td>
+                <td>{{ formatNumber(item.sanciones) }}</td>
+                <td>{{ formatNumber(item.intereses + item.formulario_id37) }}</td>
+                <td>{{ formatNumber(item.antivigact) }}</td>
+                <td>{{ formatNumber(item.antivigant) }}</td>
+                <td>{{ formatNumber(item.formulario_id38) }}</td><!-- total -->
             </tr>
         </tbody>
     </table>
