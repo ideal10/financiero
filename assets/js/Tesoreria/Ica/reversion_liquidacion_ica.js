@@ -93,7 +93,7 @@ const app = ({
             if (type == 'ingreso') {
                 this.listadoConceptosAgregados = [];
                 const response = await axios.post(base_url + "/Tesoreria/Ica/ReversionLiquidacionIca/getDetalleLiquidacion", {
-                    id: data.id_recaudo
+                    id: data.id_industria
                 });
                 const objData = await response.data;
                 this.listadoConceptosAgregados = objData;

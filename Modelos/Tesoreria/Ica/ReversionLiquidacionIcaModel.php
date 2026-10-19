@@ -87,7 +87,7 @@ class ReversionLiquidacionIcaModel extends Mysql
     {
         $sqlIndustriaDet = "
             SELECT 
-              *
+                det.*
             FROM
                 tesoindustria_det AS det
             WHERE
