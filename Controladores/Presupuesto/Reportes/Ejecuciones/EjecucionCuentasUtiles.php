@@ -112,13 +112,19 @@
         }
 
         public function validarPresupuesto($definitivo,$disponibilidad,$compromiso,$obligacion,$egreso,$saldo){
-            
+            $definitivo = round($definitivo);
+            $compromiso = round($compromiso);
+            $disponibilidad = round($disponibilidad);
+            $egreso = round($egreso);
+            $obligacion = round($obligacion);
+            $saldo = round($saldo);
+
             $flag=false;
             if($definitivo < 0){
                 $flag = true;
             }if($saldo < 0 ){
                 $flag = true;
-            }if(round($compromiso) > round($disponibilidad)){
+            }if($compromiso > $disponibilidad){
                 $flag = true;
             }if($obligacion > $compromiso){
                 $flag = true;
