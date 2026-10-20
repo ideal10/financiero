@@ -75,7 +75,7 @@
 
                 if($data["partes"]["meta"]["codigo"]!="" && $this->flagMeta){
                     $meta = $data["partes"]["meta"]["nombre"];
-                    $meta = " - Meta: $meta";
+                    $meta = " Meta: $meta";
                 }
             }else{
                 $nombre = $this->rubrosGastos[$data["cuenta"]];
@@ -87,7 +87,7 @@
             }
 
             $fuente = $data['fuente']."-".$this->fuentes[$data['fuente']];
-            $nombre = "$nombre - $fuente$meta";
+            $nombre = "$nombre - $meta -$fuente";
             if($data['medio_pago']=="SSF"){
                 $nombre.=" / Sin situación de fondos";
             }
