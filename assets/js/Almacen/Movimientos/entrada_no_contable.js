@@ -261,9 +261,9 @@ const app = ({
             if (item.total_salida !== undefined && parseFloat(item.total_salida) > 0) {
                 const totalEntradas = (parseFloat(item.total_entrada_otros) || 0) + cantidad;
                 const totalSalidas = parseFloat(item.total_salida) || 0;
-                const saldoFinal = totalEntradas - totalSalidas;
-                if (saldoFinal <= 0) {
-                    Swal.fire("Atención!", `El artículo "${item.nombre}" (${item.codigo}) no puede quedar con saldo 0 o negativo. Saldo final = Total entradas (${totalEntradas}) - Total salidas (${totalSalidas}) = ${saldoFinal}.`, "warning");
+                const saldoFinal = parseFloat((totalEntradas - totalSalidas).toFixed(4));
+                if (saldoFinal < 0) {
+                    Swal.fire("Atención!", `El artículo "${item.nombre}" (${item.codigo}) no puede quedar con saldo negativo. Saldo final = Total entradas (${totalEntradas}) - Total salidas (${totalSalidas}) = ${saldoFinal}.`, "warning");
                 }
             }
         },
@@ -273,9 +273,9 @@ const app = ({
             if (item && item.total_salida && parseFloat(item.total_salida) > 0) {
                 const totalEntradas = parseFloat(item.total_entrada_otros) || 0;
                 const totalSalidas = parseFloat(item.total_salida) || 0;
-                const saldoFinal = totalEntradas - totalSalidas;
-                if (saldoFinal <= 0) {
-                    Swal.fire("Atención!", `No se puede eliminar el artículo "${item.nombre}" (${item.codigo}) porque cuenta con salidas registradas (${totalSalidas}) y su saldo final quedaría en ${saldoFinal} (saldo 0 o negativo).`, "warning");
+                const saldoFinal = parseFloat((totalEntradas - totalSalidas).toFixed(4));
+                if (saldoFinal < 0) {
+                    Swal.fire("Atención!", `No se puede eliminar el artículo "${item.nombre}" (${item.codigo}) porque cuenta con salidas registradas (${totalSalidas}) y su saldo final quedaría en ${saldoFinal} (saldo negativo).`, "warning");
                     return false;
                 }
             }
@@ -437,7 +437,7 @@ const app = ({
                     return false;
                 }
 
-                // Validar que las cantidades sean mayores a 0 y que ningún artículo quede con saldo 0 o negativo
+                // Validar que las cantidades sean mayores a 0 y que ningún artículo quede con saldo negativo
                 const cantArticulos = {};
                 for (const item of this.arrDetalle) {
                     const cant = parseFloat(item.cantidad) || 0;
@@ -454,9 +454,9 @@ const app = ({
                     const totalSalidas = parseFloat(item.total_salida) || 0;
                     if (totalSalidas > 0) {
                         const totalEntradas = (parseFloat(item.total_entrada_otros) || 0) + (cantArticulos[cod] || 0);
-                        const saldoFinal = totalEntradas - totalSalidas;
-                        if (saldoFinal <= 0) {
-                            Swal.fire("Atención!", `El artículo "${item.nombre}" (${item.codigo}) no puede quedar con saldo 0 o negativo. Saldo final = Total entradas (${totalEntradas}) - Total salidas (${totalSalidas}) = ${saldoFinal}.`, "warning");
+                        const saldoFinal = parseFloat((totalEntradas - totalSalidas).toFixed(4));
+                        if (saldoFinal < 0) {
+                            Swal.fire("Atención!", `El artículo "${item.nombre}" (${item.codigo}) no puede quedar con saldo negativo. Saldo final = Total entradas (${totalEntradas}) - Total salidas (${totalSalidas}) = ${saldoFinal}.`, "warning");
                             return false;
                         }
                     }
