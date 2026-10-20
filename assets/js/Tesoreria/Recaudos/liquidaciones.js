@@ -359,9 +359,9 @@ const app = {
 
             if(this.arrDetalle.length>0){
                 let arr = [];
-                if(this.objIngreso.tipo == "C" || (app.objIngreso.fuentes.length == 0 && app.objIngreso.tipo == "S")){
+                if(this.objIngreso.tipo == "C" || (vue.objIngreso.fuentes.length == 0 && vue.objIngreso.tipo == "S")){
                     arr = vue.arrDetalle.filter(function(e){return e.ingreso.codigo == vue.objIngreso.codigo && e.seccion.codigo == vue.selectSeccion});
-                }else if (vue.objIngreso.tipo == "S" && app.objIngreso.fuentes.length > 0 && vue.objFuente.codigo != "") {
+                }else if (vue.objIngreso.tipo == "S" && vue.objIngreso.fuentes.length > 0 && vue.objFuente.codigo != "") {
                     arr = vue.arrDetalle.filter(function(e){
                         return e.ingreso.codigo == vue.objIngreso.codigo && e.seccion.codigo == vue.selectSeccion && e.fuente.codigo == vue.objFuente.codigo
                     });
