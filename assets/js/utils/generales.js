@@ -9,6 +9,7 @@ export function viewFormatNumber(valor) {
 
 export function parseDecimal(valor,decimales = 2){
     if(valor != 0 && !isNaN(valor)){
+        valor = parseFloat(valor);
         return valor.toFixed(decimales)
     }else{
         return 0.00;

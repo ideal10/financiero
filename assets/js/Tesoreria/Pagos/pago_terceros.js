@@ -1,7 +1,7 @@
 import Button from "../../Components/button.js";
 import MultiselectOption from "../../../Components/multiselect/multiselect_option.js";
 import Multiselect from "../../../Components/multiselect/multiselect.js";
-import { formatNumber, cleanFormatNumber, openWindow } from "../../utils/generales.js";
+import { formatNumber, cleanFormatNumber, parseDecimal } from "../../utils/generales.js";
 const app = {
     components: {
         "multiselect": Multiselect,
@@ -329,4 +329,5 @@ const app = {
 const App = Vue.createApp(app);
 App.config.globalProperties.$formatNumber = formatNumber;
 App.config.globalProperties.$cleanFormatNumber = cleanFormatNumber;
+App.config.globalProperties.$parseDecimal = parseDecimal;
 App.mount("#myapp");

@@ -43,7 +43,7 @@
             </div>
             <div class="form-control">
                 <label class="form-label " for="">Total a pagar:</label>
-                <input type="text" class="text-right" :value="$formatNumber(objForm.total_pago)" disabled>
+                <input type="text" class="text-right" :value="$formatNumber($parseDecimal(objForm.total_pago))" disabled>
             </div>
             <div class="form-control">
                 <label class="form-label " for="">Diferencia:</label>
@@ -161,16 +161,16 @@
                             <td>{{data.destino == "" ? "Otros" : data.destino == "N" ? "Nacional" : data.destino == "D" ? "Departamental" : "Municipal"}}</td>
                             <td>{{det.nombre}}</td>
                             <td>{{det.cuenta}}</td>
-                            <td class="text-right">{{$formatNumber(det.valor)}}</td>
+                            <td class="text-right">{{$formatNumber($parseDecimal(det.valor))}}</td>
                         </tr>
                         <tr class="fw-bold bg-blue-light">
                             <td colspan="5">Total {{data.nombre}}:</td>
-                            <td class="text-right">{{$formatNumber(data.total)}}</td>
+                            <td class="text-right">{{$formatNumber($parseDecimal(data.total))}}</td>
                         </tr>
                     </template>
                     <tr class="text-right fw-bold">
                         <td colspan="5">Total</td>
-                        <td>{{$formatNumber(objForm.total_pago)}}</td>
+                        <td>{{$formatNumber($parseDecimal(objForm.total_pago))}}</td>
                     </tr>
                 </tbody>
             </table>
