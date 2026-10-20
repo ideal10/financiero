@@ -498,7 +498,16 @@
     }
     function getIngresosDet($code,$tabla="tesoingresos_det"){
         $con = getConexion();
-        $sql="SELECT * FROM $tabla where codigo='$code'AND estado='S'";
+        $sql="SELECT 
+            cab.*,
+            d.gravado as contabiliza
+        FROM 
+            $tabla cab 
+        INNER JOIN 
+            tesoingresos d ON cab.codigo = d.codigo
+        WHERE 
+            cab.codigo='$code'AND 
+            cab.estado='S'";
         $request = $con->select_all($sql);
         return $request;
     }
