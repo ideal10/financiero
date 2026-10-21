@@ -7,7 +7,6 @@ class ReversionLiquidacionRecaudoTransferenciaModel extends Mysql
     private string $fechaReversion;
     private string $conceptoReversion;
     private int $liquidacionId;
-    private int $comprobanteId;
     private string $estado;
     private int $vigencia;
     private int $vigenciaDocumento;
@@ -32,10 +31,9 @@ class ReversionLiquidacionRecaudoTransferenciaModel extends Mysql
             $filtroBusqueda = " AND (recaudo.id_recaudo = '%$campoBusqueda%') ";
         }
 
-        $sqlOtrosTributos = "
-            SELECT 
+        $sqlOtrosTributos = 
+            "SELECT 
                 recaudo.id_recaudo,
-                recaudo.idcomp,
                 recaudo.fecha, 
                 recaudo.vigencia, 
                 recaudo.tercero AS documento_tercero, 
@@ -43,11 +41,12 @@ class ReversionLiquidacionRecaudoTransferenciaModel extends Mysql
                 recaudo.concepto,
                 CASE WHEN tercero.razonsocial IS NULL OR tercero.razonsocial = '' THEN CONCAT(tercero.nombre1,' ',tercero.nombre2,' ',tercero.apellido1,' ',tercero.apellido2) ELSE tercero.razonsocial END AS nombre_tercero
             FROM
-                tesorecaudotransferencia AS recaudo
+                tesorecaudotransferencialiquidar AS recaudo
             INNER JOIN 
                 terceros tercero ON recaudo.tercero = tercero.cedulanit
             WHERE 
-                recaudo.estado = 'S'
+                recaudo.estado = 'S' AND 
+                (SELECT COUNT(pago.idcomp) FROM tesorecaudotransferencia AS pago WHERE pago.idcomp = recaudo.id_recaudo) = 0
                 $filtroBusqueda
             ORDER BY
                 recaudo.id_recaudo DESC
@@ -60,7 +59,7 @@ class ReversionLiquidacionRecaudoTransferenciaModel extends Mysql
             SELECT 
                 COUNT(*) AS total
             FROM
-                tesorecaudotransferencia AS recaudo
+                tesorecaudotransferencialiquidar AS recaudo
             INNER JOIN 
                 terceros tercero ON recaudo.tercero = tercero.cedulanit
             WHERE 
@@ -93,7 +92,7 @@ class ReversionLiquidacionRecaudoTransferenciaModel extends Mysql
                 ingreso.nombre, 
                 det.valor
             FROM
-                tesorecaudotransferencia_det AS det
+                tesorecaudotransferencialiquidar_det AS det
             INNER JOIN
                 tesoingresos AS ingreso ON det.ingreso = ingreso.codigo
             WHERE
@@ -110,7 +109,6 @@ class ReversionLiquidacionRecaudoTransferenciaModel extends Mysql
         try {
             
             $this->liquidacionId = $cabecera['consecutivo_liquidacion'];
-            $this->comprobanteId = $cabecera['id_liquidacion'];
             $this->conceptoReversion = $cabecera["concepto_reversion"];
             $this->fechaReversion = $cabecera["fecha_reversion"];
             $this->estado = "R";
@@ -124,7 +122,7 @@ class ReversionLiquidacionRecaudoTransferenciaModel extends Mysql
 
             $this->beginTransaction();
 
-            $sqlUpdateTesoRecaudo = "UPDATE tesorecaudos SET fecha_reversion = ?, concepto_reversion = ?, estado = ? WHERE id_recaudo = $this->comprobanteId";
+            $sqlUpdateTesoRecaudo = "UPDATE tesorecaudotransferencialiquidar SET fecha_reversion = ?, concepto_reversion = ?, estado = ? WHERE id_recaudo = $this->liquidacionId";
             $this->update($sqlUpdateTesoRecaudo, [
                 $this->fechaReversion,
                 $this->conceptoReversion,

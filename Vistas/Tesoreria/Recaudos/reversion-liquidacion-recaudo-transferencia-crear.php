@@ -112,7 +112,7 @@
                     </thead>
                     <tbody>
                         <tr v-for="(item,index) in listadoLiquidacionesPendientes" :key="index" @dblclick="selectItem('ingreso', item)">
-                            <td class="text-center">{{item.idcomp}}</td>
+                            <td class="text-center">{{item.id_recaudo}}</td>
                             <td class="text-center">{{formatFecha(item.fecha)}}</td>
                             <td>{{item.concepto}}</td>
                             <td class="text-center">{{formatNumber(item.valortotal)}}</td>

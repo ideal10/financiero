@@ -7,7 +7,6 @@ const { reactive } = window.Vue;
 const cabecera = {
     fecha_reversion: '',
     consecutivo_liquidacion: '',
-    id_liquidacion: '',
     fecha_liquidacion: '',
     documento_tercero: '',
     nombre_tercero: '',
@@ -98,8 +97,7 @@ const app = ({
                 });
                 const objData = await response.data;
                 this.listadoConceptosAgregados = objData;
-                this.cabecera.consecutivo_liquidacion = data.idcomp;
-                this.cabecera.id_liquidacion = data.id_recaudo;
+                this.cabecera.consecutivo_liquidacion = data.id_recaudo;
                 this.cabecera.fecha_liquidacion = data.fecha;
                 this.cabecera.documento_tercero = data.documento_tercero;
                 this.cabecera.nombre_tercero = data.nombre_tercero;
