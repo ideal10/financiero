@@ -492,25 +492,25 @@ $filtro4 = $_GET['filtro4'] == '' ? '' : $_GET['filtro4'];
 				}
 				break;
 			case 2: { //Industria y Comercio
-					$sqlr = "SELECT * FROM tesoindustria, tesoreciboscaja WHERE tesoreciboscaja.id_recibos = '" . $_POST['idcomp'] . "' AND tesoreciboscaja.id_recaudo = tesoindustria.id_industria";
+					$sqlr = "SELECT * FROM tesoindustria, tesoreciboscaja WHERE tesoreciboscaja.id_recibos = '{$_POST['idcomp']}' AND tesoreciboscaja.id_recaudo = tesoindustria.id_industria";
 					$_POST['encontro'] = "";
 					$res = mysqli_query($linkbd, $sqlr);
 					while ($row = mysqli_fetch_row($res)) {
 						preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $row[19], $fecha);
 						//$_POST[fecha] = "$fecha[3]-$fecha[2]-$fecha[1]";
-						$_POST['fecha'] = $row[19];
+						$_POST['fecha'] = $row[21];
 						$_POST['idrecaudo'] = $row[0];
 						$_POST['vigencia'] = $row[2];
-						$_POST['tiporec'] = $row[27];
+						$_POST['tiporec'] = $row[29];
 						$_POST['concepto'] = "Liquidacion Industria y Comercio avisos y tableros - $row[3]";
-						$_POST['valorecaudo'] = $row[25];
-						$_POST['totalc'] = $row[25];
+						$_POST['valorecaudo'] = $row[27];
+						$_POST['totalc'] = $row[27];
 						$_POST['tercero'] = $row[5];
 						$_POST['ntercero'] = buscatercero($row[5]);
-						$_POST['modorec'] = $row[22];
-						$_POST['banco'] = $row[24];
+						$_POST['modorec'] = $row[24];
+						$_POST['banco'] = $row[26];
 						$_POST['encontro'] = 1;
-						$_POST['estadoc'] = $row[26];
+						$_POST['estadoc'] = $row[28];
 						if ($_POST['estadoc'] == 'N') {
 							$_POST['estado'] = "ANULADO";
 						} else if ($_POST['estadoc'] == 'R') {
