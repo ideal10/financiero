@@ -1,9 +1,9 @@
 {
     "require": {
-        "illuminate/database": "^5.4",
+        "illuminate/database": "^10.0",
         "cossou/jasperphp": "^2.8",
-        "vlucas/phpdotenv": "^3.6",
-        "phpoffice/phpspreadsheet": "~1.29.0",
+        "vlucas/phpdotenv": "^5.5",
+        "phpoffice/phpspreadsheet": "^2.1",
         "nesbot/carbon": "^2.72",
         "guzzlehttp/guzzle": "^7.9"
     },

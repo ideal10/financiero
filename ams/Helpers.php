@@ -14,7 +14,11 @@ if (! function_exists('ams_load_env')) {
 
         $loaded = true;
 
-        \Dotenv\Dotenv::create(__DIR__ . '/..', '.env')->safeLoad();
+        if (method_exists(\Dotenv\Dotenv::class, 'createMutable')) {
+            \Dotenv\Dotenv::createMutable(__DIR__ . '/..', '.env')->safeLoad();
+        } else {
+            \Dotenv\Dotenv::create(__DIR__ . '/..', '.env')->safeLoad();
+        }
     }
 }
 
