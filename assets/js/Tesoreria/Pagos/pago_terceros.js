@@ -1,7 +1,7 @@
 import Button from "../../Components/button.js";
 import MultiselectOption from "../../../Components/multiselect/multiselect_option.js";
 import Multiselect from "../../../Components/multiselect/multiselect.js";
-import { formatNumber, cleanFormatNumber, parseDecimal } from "../../utils/generales.js";
+import { formatNumber, cleanFormatNumber, parseDecimal } from "../../utils/generales.js?v=1.0.1";
 const app = {
     components: {
         "multiselect": Multiselect,

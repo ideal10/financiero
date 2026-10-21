@@ -47,7 +47,7 @@
         </div>
         <div class="form-control">
             <label class="form-label " for="">Total a pagar:</label>
-            <input type="text" class="text-right" :value="$formatNumber(objForm.total_pago)" disabled>
+            <input type="text" class="text-right" :value="$formatNumber($parseDecimal(objForm.total_pago))" disabled>
         </div>
     </div>
     <div class="form-control" v-if="objForm.forma != 'caja'">
@@ -92,7 +92,7 @@
                     <td>{{data.destino}}</td>
                     <td>{{data.nombre}}</td>
                     <td>{{det.cuenta}}</td>
-                    <td class="text-right">{{$formatNumber(det.valor)}}</td>
+                    <td class="text-right">{{$formatNumber($parseDecimal(det.valor))}}</td>
                 </tr>
                 <tr class="fw-bold bg-blue-light">
                     <td colspan="5">Total {{data.nombre}}:</td>

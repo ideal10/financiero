@@ -7,14 +7,20 @@ export function viewFormatNumber(valor) {
     return new Intl.NumberFormat("en-US", {style: "currency", currency: "USD"}).format(valor);  
 }
 
-export function parseDecimal(valor,decimales = 2){
-    if(valor != 0 && !isNaN(valor)){
-        valor = parseFloat(valor);
-        return valor.toFixed(decimales)
-    }else{
-        return 0.00;
+export function parseDecimal(valor, decimales = 2) {
+    if (valor === null || valor === undefined || valor === "") {
+        return (0).toFixed(decimales);
     }
+    if (typeof valor === "string") {
+        valor = valor.replace(/[^0-9.-]/g, "");
+    }
+    const num = parseFloat(valor);
+    if (isNaN(num)) {
+        return (0).toFixed(decimales);
+    }
+    return num.toFixed(decimales);
 }
+
 
 export function setTinymce(selectorId,height=null,remove = true){
     if(remove){tinymce.remove();}
@@ -90,6 +96,9 @@ const image_upload_handler_callback = (blobInfo, progress) => new Promise((resol
 });
 
 export function formatNumber(valor){
+    if (valor === null || valor === undefined || valor === "" || valor === "NaN" || Number.isNaN(valor)) {
+        return "$0";
+    }
     valor = new String(valor);
     const [integerPart, decimalPart] = valor.split(".");
 
@@ -104,7 +113,8 @@ export function openWindow(url){
 }
 
 export function cleanFormatNumber(valor){
-    valor = valor.replace(/[^0-9.]/g, "");
+    if (valor === null || valor === undefined) return "";
+    valor = String(valor).replace(/[^0-9.]/g, "");
     return valor;
 }
 
