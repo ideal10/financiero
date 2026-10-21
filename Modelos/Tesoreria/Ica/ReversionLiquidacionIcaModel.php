@@ -31,8 +31,8 @@ class ReversionLiquidacionIcaModel extends Mysql
             $filtroBusqueda = " AND (recaudo.id_industria = '%$campoBusqueda%') ";
         }
 
-        $sqlIndustria = "
-            SELECT 
+        $sqlIndustria = 
+            "SELECT 
                 recaudo.id_industria, 
                 recaudo.fecha, 
                 recaudo.vigencia, 
@@ -45,12 +45,12 @@ class ReversionLiquidacionIcaModel extends Mysql
             INNER JOIN 
                 terceros tercero ON recaudo.tercero = tercero.cedulanit
             WHERE 
-                recaudo.estado = 'S'
+                recaudo.estado = 'S' AND
+                (SELECT COUNT(caja.id_recaudo) FROM tesoreciboscaja AS caja WHERE caja.estado = 'S' AND caja.id_recaudo = recaudo.id_industria AND caja.tipo = 2) = 0
                 $filtroBusqueda
             ORDER BY
                 recaudo.id_industria DESC
-            $limit
-        ";
+            $limit";
         $rowIndustria = $this->select_all($sqlIndustria);
 
 
