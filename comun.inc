@@ -1,5 +1,7 @@
 <?php
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) {
+		session_start();
+	}
 	function obtenerCodigoDominio($dominio) {
 		$archivo = 'inizxy.txt';
 		$codigo = null;
@@ -19,10 +21,10 @@
 		return $codigo;
 	}
 
-	if($_SESSION['codigo_dominio']){
+	if (!empty($_SESSION['codigo_dominio'])) {
 		$codigo_dominio = $_SESSION['codigo_dominio'];
 	} else {
-		$dominio_actual = $_SERVER['HTTP_HOST'];
+		$dominio_actual = $_SERVER['HTTP_HOST'] ?? 'localhost';
 		$codigo_dominio = obtenerCodigoDominio($dominio_actual);
 	}
 
