@@ -556,7 +556,8 @@ function getPttoCuentasIngresos(){
     $con = getConexion();
     $sql = "SELECT 
     codigo,
-    nombre,
+    nombre, 
+    padre,
     nivel,
     tipo 
     FROM cuentasingresosccpet 
@@ -576,6 +577,7 @@ function getPttoCuentasIngresos(){
             THEN nombre 
             ELSE CONCAT(nombre,' - ',nombre_auxiliar)
         END AS nombre,
+        padre,
         nivel,
         tipo 
         FROM cuentasingresosccpet 

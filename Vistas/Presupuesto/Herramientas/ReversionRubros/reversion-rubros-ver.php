@@ -6,7 +6,7 @@
 <div class="w-100">
     <div class= "d-flex">
         <div class="d-flex ">
-             <div class="form-control">
+            <div class="form-control">
                 <label class="form-label">No. Rubro <span class="text-danger fw-bolder">*</span>:</label>
                 <div class="d-flex">
                     <button type="button" class="btn btn-primary" @click="nextItem('prev')"><</button>

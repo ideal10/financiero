@@ -35,7 +35,7 @@
                 $id = intval ($arrParams[0]);
                 $data['rubro'] = $this->model->selectDato($id);
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=> checkPermiso("w","presupuesto/herramientas/reversion-rubros/buscar"), "url" => URL . "/presupuesto/herramientas/reversion-rubros/crear"],
+                    "nuevo" => ["mostrar"=> checkPermiso("w","/presupuesto/herramientas/reversion-rubros/buscar"), "url" => URL . "/presupuesto/herramientas/reversion-rubros/crear"],
                     "guardar" => ["mostrar" => checkPermiso("u","presupuesto/herramientas/reversion-rubros/buscar") && $data['rubro']['estado'] == 'S', "funcion" => "updateCabecera()"],
                     "buscar" => ["mostrar" => true, "url" => URL . "/presupuesto/herramientas/reversion-rubros/buscar"],
                     "duplicar_ventana" => ["mostrar" => true, "url" => URL . "/presupuesto/herramientas/reversion-rubros/ver/$id/"],
@@ -221,7 +221,7 @@
             }
         }
 
-          public function getDatos(){
+        public function getDatos(){
             if(checkPermiso("r","presupuesto/herramientas/reversion-rubros/buscar")){
                 $id= $_POST['id'];
                 $request = $this->model->selectDato($id); 

@@ -158,7 +158,6 @@ const app = ({
         
             
             this.getBotones();
-            //this.isLoading = false;
         },
 
         async guardar(){
@@ -235,7 +234,7 @@ const app = ({
         },
 
         viewEdit:function(id){
-            window.location.href=base_url+'/presupuesto/herramientas/reversionrubros/ver/'+id;
+            window.location.href=base_url+'/presupuesto/herramientas/reversion-rubros/ver/'+id;
             
         },
 

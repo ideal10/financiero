@@ -143,6 +143,11 @@ table {
     caption-side: bottom;
     border-collapse: collapse;
 }
+
+.table-primary{
+    background-color:var(--color-primary) !important ;
+}
+
 tbody, td, tfoot, th, thead, tr {
     border-color: inherit;
     border-style: solid;
