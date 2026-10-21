@@ -1,23 +1,25 @@
 <?php
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
-$strNombrePagina = $data['nombre_tipo_pagina'];
-$strTituloPagina = $data['nombre_tipo_pagina'] != "" ? " - " .$data['titulo_pagina']: $data['titulo_pagina'];
-$strTitulo = ucfirst($strNombrePagina.$strTituloPagina);
+$strNombrePagina = $data['nombre_tipo_pagina'] ?? '';
+$strTituloPagina = !empty($strNombrePagina) ? " - " . ($data['titulo_pagina'] ?? '') : ($data['titulo_pagina'] ?? '');
+$strTitulo = ucfirst($strNombrePagina . $strTituloPagina);
 $isHeader = true;
 $isNav = true;
 $isMenu = true;
 
-$titulo ="IDEAL 10 SAS";
+$titulo = "IDEAL 10 SAS";
 $arrModulo = [];
 
-$idModulo = $_SESSION['permisos']['modulo'];
-$arrModulo = array_first(array_filter($_SESSION['navegacion'] ?? [],fn($e) => $e['id'] == $idModulo));
+$idModulo = $_SESSION['permisos']['modulo'] ?? null;
+$arrModulo = array_first(array_filter($_SESSION['navegacion'] ?? [],fn($e) => ($e['id'] ?? null) == $idModulo)) ?? [];
 
-if(!isset($data['titulo'])){
-    $titulo.=" - ".$arrModulo['nombre'];
-}else{
-    $titulo.=" - ".$data['titulo'];
+if (!isset($data['titulo'])) {
+    if (!empty($arrModulo['nombre'])) {
+        $titulo .= " - " . $arrModulo['nombre'];
+    }
+} else {
+    $titulo .= " - " . $data['titulo'];
 }
 
 
