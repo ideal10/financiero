@@ -11,9 +11,13 @@
     define("CANT_BTNS",8);
     require_once BASE_URL."/vendor/autoload.php";
 
-    define('URL', rtrim(request_scheme() . '://' . $_SERVER['HTTP_HOST'] . str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'])), '/'));
+    $httpHost = $_SERVER['HTTP_HOST'] ?? 'localhost';
+    $scriptName = $_SERVER['SCRIPT_NAME'] ?? '';
+    define('URL', rtrim(request_scheme() . '://' . $httpHost . str_replace('\\', '/', dirname($scriptName)), '/'));
 
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
     require_once BASE_URL."/Librerias/core/Errores.php";
     require_once BASE_URL."/Librerias/core/Mysql.php";
 
@@ -50,10 +54,10 @@
 		return $codigo;
 	}
 
-	if($_SESSION['codigo_dominio']){
+	if (!empty($_SESSION['codigo_dominio'])) {
 		$codigo_dominio = $_SESSION['codigo_dominio'];
 	} else {
-		$dominio_actual = $_SERVER['HTTP_HOST'];
+		$dominio_actual = $_SERVER['HTTP_HOST'] ?? 'localhost';
 		$codigo_dominio = obtenerCodigoDominioAux($dominio_actual);
 	}
 
