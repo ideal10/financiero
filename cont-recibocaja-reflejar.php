@@ -2049,11 +2049,11 @@ date_default_timezone_set("America/Bogota");
 										if ((float)$intereses > 0) { //intereses
 											$intetodos = (float)$interesesind + (float)$interesesavi + (float)$interesesbom;
 											if ($intetodos > 0) {
-												$indinteres = (float)$interesesind;
-												$aviinteres = (float)$interesesavi;
-												$bominteres = (float)$interesesbom;
+												$indinteres = (float)$interesesind / $ncuotas;
+												$aviinteres = (float)$interesesavi / $ncuotas;
+												$bominteres = (float)$interesesbom / $ncuotas;
 											} else {
-												$indinteres = (float)$intereses;
+												$indinteres = (float)$intereses / $ncuotas;
 												$aviinteres = 0;
 												$bominteres = 0;
 											}
