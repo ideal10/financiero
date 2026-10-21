@@ -1,25 +1,30 @@
 <?php
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
-$strNombrePagina = $data['nombre_tipo_pagina'];
-$strTituloPagina = $data['nombre_tipo_pagina'] != "" ? " - " .$data['titulo_pagina']: $data['titulo_pagina'];
-$strTitulo = ucfirst($strNombrePagina.$strTituloPagina);
+$strNombrePagina = $data['nombre_tipo_pagina'] ?? '';
+$strTituloPagina = !empty($strNombrePagina) ? " - " . ($data['titulo_pagina'] ?? '') : ($data['titulo_pagina'] ?? '');
+$strTitulo = ucfirst($strNombrePagina . $strTituloPagina);
 $isHeader = true;
 $isNav = true;
 $isMenu = true;
 
-$titulo ="IDEAL 10 SAS";
+$titulo = "IDEAL 10 SAS";
 $arrModulo = [];
 
-$idModulo = $_SESSION['permisos']['modulo'];
-$arrModulo = array_values(array_filter($_SESSION['navegacion'],function($e) use($idModulo){
-    return $e['id'] == $idModulo;
-}))[0];
+$idModulo = $_SESSION['permisos']['modulo'] ?? null;
+if (!empty($_SESSION['navegacion']) && is_array($_SESSION['navegacion']) && $idModulo !== null) {
+    $filtered = array_values(array_filter($_SESSION['navegacion'], function($e) use($idModulo) {
+        return isset($e['id']) && $e['id'] == $idModulo;
+    }));
+    $arrModulo = $filtered[0] ?? [];
+}
 
-if(!isset($data['titulo'])){
-    $titulo.=" - ".$arrModulo['nombre'];
-}else{
-    $titulo.=" - ".$data['titulo'];
+if (!isset($data['titulo'])) {
+    if (!empty($arrModulo['nombre'])) {
+        $titulo .= " - " . $arrModulo['nombre'];
+    }
+} else {
+    $titulo .= " - " . $data['titulo'];
 }
 
 

@@ -6,7 +6,7 @@
         <script src="<?=URL?>/sweetalert2/dist/sweetalert2.min.js"></script>
         <script src="<?=URL?>/Librerias/vue/axios.min.js"></script>
 
-        <?php if($data['vue']==1){?>
+        <?php if(!empty($data['vue']) && $data['vue']==1){?>
                 <script src="<?=URL?>/Librerias/vue/vue3.js"></script>
         <?php } else{?>
                 <script src="<?=URL?>/Librerias/vue/vue.min.js"></script>
@@ -15,9 +15,7 @@
 		
         <script src="<?=media()."/js/funciones_generales.js?v=".rand()?>"></script>
 
-        <?php if(count(explode("/",$data['js'])) > 0) {?>
-        <script type="module" src="<?=media()."/js/".$data['js']."?v=".rand()?>"></script>
-        <?php } else{?>
+        <?php if(!empty($data['js'])) {?>
         <script type="module" src="<?=media()."/js/".$data['js']."?v=".rand()?>"></script>
         <?php }?>
         <script src="<?=media()."/plugins/multiselect-vue/vue-multiselect.umd.min.js"?>"></script>
