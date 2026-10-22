@@ -277,7 +277,7 @@
     }
 
     function formatNum($num,$decimales=0,$separador_decimal=".",$separador_millar=",",$divisa=false){
-        $num = "$".number_format($num,$decimales,$separador_decimal,$separador_millar);
+        $num = "$".number_format((float)$num,(int)$decimales,$separador_decimal,$separador_millar);
         return $num;
     }
     function configBasica(){
@@ -2066,7 +2066,7 @@
         $firma = $data['firma']; // debe ser en formato Y-m-d
         $consecutivo = $data['consecutivo'];
         $fecha = $data['fecha'];
-        $modulo = $_SESSION['permisos']['modulo'];
+        $modulo = $_SESSION['permisos']['modulo'] ?? '';
 
         $con = getConexion();
         $sql = "SELECT det.usuario as id,
@@ -2117,7 +2117,7 @@
         $firma = $data['firma'];
         $consecutivo = $data['consecutivo'];
         $fecha = $data['fecha'];
-        $modulo = $_SESSION['permisos']['modulo'];
+        $modulo = $_SESSION['permisos']['modulo'] ?? '';
         $token = hash("SHA256",$firma.$consecutivo.$fecha.$modulo);
         $con = getConexion();
         $sql = "SELECT id FROM adm_documentos_firmados WHERE token = '$token'";
@@ -2128,8 +2128,9 @@
             WHERE firmados_id = $request[id] AND ('$fecha' BETWEEN fecha_inicial AND fecha_final)
             ORDER BY orden ASC";
             $request = $con->select_all($sql);
+            return is_array($request) ? $request : [];
         }
-        return $request;
+        return [];
     }
 
     function runMigrations($action = 'up'){
