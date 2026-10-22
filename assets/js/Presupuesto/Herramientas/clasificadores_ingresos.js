@@ -24,6 +24,7 @@ const app = ({
                 fecha_creacion:"",
                 detalle:[]
             },
+            timerBusquedaRubro:null,
 
 
             //Filtros
@@ -60,6 +61,19 @@ const app = ({
  
     },
     methods: {
+
+        debounceSearch(timerProp, callback, delay = 400) {
+            clearTimeout(this[timerProp]);
+            this[timerProp] = setTimeout(() => {
+                callback();
+            }, delay);
+        },
+
+        onSearchRubro() {
+            this.debounceSearch('timerBusquedaRubro', () => {
+                this.getSearch(1);
+            });
+        },
 
         getCuentasIngresos: async function () {
 
@@ -154,6 +168,7 @@ const app = ({
 
             return false;
         },
+
 
         async guardar(){
             const vue = this;

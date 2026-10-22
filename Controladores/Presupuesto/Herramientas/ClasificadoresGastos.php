@@ -21,7 +21,7 @@
                 $data['nombre_tipo_pagina'] = "Crear";
                 $data['tipo_pagina'] = 1;
                 $data['vue'] = true;
-                $data['js'] = "Presupuesto/Herramientas/clasificadores_gasto s.js";
+                $data['js'] = "Presupuesto/Herramientas/clasificadores_gastos.js";
                 $this->view->getView($this, "Presupuesto/Herramientas/ClasificadoresGastos/clasificadores-gastos-crear", $data, true);
             } else {
                 header("location: " . URL);

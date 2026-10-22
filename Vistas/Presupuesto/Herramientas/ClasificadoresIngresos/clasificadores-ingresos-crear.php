@@ -15,7 +15,7 @@
                 <div class="d-flex">
                     <div class="form-control justify-between">
                         <div></div>
-                        <input type="text" placeholder="Buscar rubro" v-model="strBuscar"  @keyup="getSearch()"  >
+                        <input type="text" placeholder="Buscar rubro" v-model="strBuscar" @input="onSearchRubro"  >
                     </div>
                     <!--<div>
                         <select class="form-control">
