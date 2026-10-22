@@ -11,9 +11,9 @@
         }
 
         public function crear(){
-            if(checkPermiso("w","presupuesto/herramientas/clasificadores-ingresos/buscar")){
+            if(checkPermiso("w","ccp-visualizarclasificadorpresupuestal")){
                 $data['botones'] = [
-                    "guardar" => ["mostrar" => checkPermiso("w","presupuesto/herramientas/clasificadores-ingresos/buscar"), "funcion" => "guardar()"],
+                    "guardar" => ["mostrar" => checkPermiso("w","ccp-visualizarclasificadorpresupuestal"), "funcion" => "guardar()"],
                     "buscar" => ["mostrar" => true, "url" => URL . "/presupuesto/herramientas/clasificadores-ingresos/buscar"],
                     "duplicar_ventana" => ["mostrar" => true, "url" => URL . "/presupuesto/herramientas/clasificadores-ingresos/crear"],
                 ];
@@ -30,13 +30,13 @@
         }
 
         public function ver($params){
-            if(checkPermiso("r","presupuesto/herramientas/clasificadores-ingresos/buscar")){
+            if(checkPermiso("r","ccp-visualizarclasificadorpresupuestal")){
                 $arrParams = explode(",",$params);
                 $id = intval ($arrParams[0]);
                 $data['rubro'] = $this->model->selectDato($id);
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=> checkPermiso("w","presupuesto/herramientas/clasificadores-ingresos/buscar"), "url" => URL . "/presupuesto/herramientas/clasificadores-ingresos/crear"],
-                    "guardar" => ["mostrar" => checkPermiso("u","presupuesto/herramientas/clasificadores-ingresos/buscar") && $data['rubro']['estado'] == 'S', "funcion" => "updateCabecera()"],
+                    "nuevo" => ["mostrar"=> checkPermiso("w","ccp-visualizarclasificadorpresupuestal"), "url" => URL . "/presupuesto/herramientas/clasificadores-ingresos/crear"],
+                    "guardar" => ["mostrar" => checkPermiso("u","ccp-visualizarclasificadorpresupuestal") && $data['rubro']['estado'] == 'S', "funcion" => "updateCabecera()"],
                     "buscar" => ["mostrar" => true, "url" => URL . "/presupuesto/herramientas/clasificadores-ingresos/buscar"],
                     "duplicar_ventana" => ["mostrar" => true, "url" => URL . "/presupuesto/herramientas/clasificadores-ingresos/ver/$id/"],
                 ];
@@ -54,10 +54,10 @@
         }
 
         public function buscar(){
-            if(checkPermiso("r","presupuesto/herramientas/clasificadores-ingresos/buscar")){
+            if(checkPermiso("r","ccp-visualizarclasificadorpresupuestal")){
                 $data['botones'] = [
-                    "nuevo" => ["mostrar"=> checkPermiso("w","presupuesto/herramientas/clasificadores-ingresos/buscar"), "url" => URL . "/presupuesto/herramientas/clasificadores-ingresos/crear"],
-                    "duplicar_ventana" => ["mostrar" => true, "url" => URL . "/presupuesto/clasificadores-ingresos/buscar"],
+                    "nuevo" => ["mostrar"=> checkPermiso("w","ccp-visualizarclasificadorpresupuestal"), "url" => URL . "/presupuesto/herramientas/clasificadores-ingresos/crear"],
+                    "duplicar_ventana" => ["mostrar" => true, "url" => URL . "/presupuesto/herramientas/clasificadores-ingresos/buscar"],
                 ];
                 $data['titulo_pagina'] = "Clasificadores de Ingresos";
                 $data['nombre_tipo_pagina'] = "Buscar";
@@ -73,7 +73,7 @@
 
 
         public function getCuentasIngresos(){
-            if(checkPermiso("r","presupuesto/herramientas/clasificadores-ingresos/buscar")){
+            if(checkPermiso("r","ccp-visualizarclasificadorpresupuestal")){
                 $request = getPttoCuentasIngresos();
 
                 echo json_encode($request, JSON_UNESCAPED_UNICODE);
@@ -85,7 +85,7 @@
       
 
         public function getBuscar(){
-            if(checkPermiso("r","presupuesto/herramientas/clasificadores-ingresos/buscar")){
+            if(checkPermiso("r","ccp-visualizarclasificadorpresupuestal")){
                 $intPaginas = intval($_POST['paginas']);
                 $intPaginaNow = intval($_POST['pagina']);
                 $strBuscar = strClean($_POST['buscar']);
@@ -161,7 +161,7 @@
 
         
         public function guardar(){
-            if(checkPermiso("w","presupuesto/herramientas/clasificadores-ingresos/buscar")){
+            if(checkPermiso("w","ccp-visualizarclasificadorpresupuestal")){
                 $fecha = $_POST['fecha'];
                 $nombre = strClean($_POST['nombre']);
                 $detalles = json_decode($_POST['detalles'], true);
@@ -246,7 +246,7 @@
         }
 
         public function getDatos(){
-            if(checkPermiso("r","presupuesto/herramientas/clasificadores-ingresos/buscar")){
+            if(checkPermiso("r","ccp-visualizarclasificadorpresupuestal")){
                 $id= $_POST['id'];
                 $request = $this->model->selectDato($id); 
 
@@ -271,7 +271,7 @@
         }
 
         public function anular(){
-            if(checkPermiso("d","presupuesto/herramientas/clasificadores-ingresos/buscar")){
+            if(checkPermiso("d","ccp-visualizarclasificadorpresupuestal")){
                 $id=$_POST['id_clasificador'];
 
                 $request = $this->model->selectDato($id);  
@@ -337,7 +337,7 @@
         }
 
         public function updateCabecera(){
-            if(checkPermiso("u","presupuesto/herramientas/clasificadores-ingresos/buscar")){
+            if(checkPermiso("u","ccp-visualizarclasificadorpresupuestal")){
                 $id =$_POST['id_clasificador'];
                 $nombre =$_POST['nombre'];
                 $detalles = json_decode($_POST['detalles'], true);
