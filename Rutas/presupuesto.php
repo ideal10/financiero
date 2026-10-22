@@ -49,6 +49,12 @@
     $router->setRoute("presupuesto/herramientas/clasificadores-ingresos/buscar/","Presupuesto/Herramientas/ClasificadoresIngresos/buscar/");
     $router->setRoute("presupuesto/herramientas/clasificadores-ingresos/ver/","Presupuesto/Herramientas/ClasificadoresIngresos/ver/");
 
+    //Clasificacion Gastos
+    $router->setRoute("presupuesto/herramientas/clasificadores-gastos/crear/","Presupuesto/Herramientas/ClasificadoresGastos/crear/");
+    //$router->setRoute("presupuesto/herramientas/clasificadores-gastos/buscar/","Presupuesto/Herramientas/ClasificadoresGastos/buscar/");
+    //$router->setRoute("presupuesto/herramientas/clasificadores-gastos/ver/","Presupuesto/Herramientas/ClasificadoresGastos/ver/");
+
+
   
     /* Reportes */
 

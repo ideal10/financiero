@@ -145,7 +145,7 @@ table {
 }
 
 .table-primary{
-    background-color:var(--color-primary) !important ;
+    background-color:#b3d0f5 !important ;
 }
 
 tbody, td, tfoot, th, thead, tr {

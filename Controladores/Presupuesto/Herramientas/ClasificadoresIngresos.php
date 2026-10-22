@@ -111,6 +111,33 @@
                     $filtros = ["con" => $con ];
 
                     $request = HelperPaginacion::rubrosIngresos($intPaginas, $intPaginaNow, $strBuscar, $filtros );
+                    $parametrosRubro = getPttoParametroRubro("ingreso");
+
+                    foreach ($request['data'] as &$rubro) {
+                        if (empty($parametrosRubro['cuenta'])) {
+                            $rubro['codigo'] = '';
+                        }
+
+                        if (empty($parametrosRubro['fuente'])) {
+                            $rubro['fuente'] = '';
+                            $rubro['nombre_fuente'] = '';
+                        }
+
+                        if (empty($parametrosRubro['dependencia'])) {
+                            $rubro['dependencia'] = '';
+                            $rubro['nombre_dependencia'] = '';
+                        }
+
+                        if (empty($parametrosRubro['vigencia'])) {
+                            $rubro['vigencia'] = '';
+                            $rubro['nombre_vigencia'] = '';
+                        }
+
+                        if (empty($parametrosRubro['medio_pago'])) {
+                            $rubro['medio_pago'] = '';
+                        }
+                    }
+                    unset($rubro);
 
                 }else{ 
                     $Filtros = [
@@ -205,7 +232,6 @@
 
                     } catch (Exception $e) {
                         $this->model->rollback();
-
                         $arrResponse = [
                             "status" => false,
                             "msg" => "Ha ocurrido un error, intente de nuevo.",
@@ -392,7 +418,6 @@
 
                     } catch (Exception $e) {
                         $this->model->rollback();
-
                         $arrResponse = [
                             "status" => false,
                             "msg" => "Ha ocurrido un error, intente de nuevo.",
