@@ -343,9 +343,9 @@
             $html ="";
             foreach ($data as $row) {
                 $strFechaFormat ="";
-                if(isset($row['fecha'])){
+                if(!empty($row['fecha'])){
                     $strFecha = date_create($row['fecha']);
-                    $strFechaFormat = date_format($strFecha,"d/m/Y");
+                    $strFechaFormat = $strFecha ? date_format($strFecha,"d/m/Y") : $row['fecha'];
                 }
                 if($row['tipo'] == "T"){
                     $html.='
@@ -356,7 +356,7 @@
                         <td></td>
                         <td></td>
                         <td></td>
-                        <td class="text-right">$'.number_format($row['valor']).'</td>
+                        <td class="text-right">$'.number_format((float)$row['valor']).'</td>
                     </tr>
                     ';
                 }else{
@@ -373,7 +373,7 @@
                         <td>'.$row['objeto'].'</td>
                         <td>'.$strFechaFormat.'</td>
                         <td>'.$row['estado'].'</td>
-                        <td class="text-right">$'.number_format($row['valor']).'</td>
+                        <td class="text-right">$'.number_format((float)$row['valor']).'</td>
                     </tr>
                     ';
                 }
