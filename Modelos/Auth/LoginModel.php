@@ -71,6 +71,7 @@
 			if($arrUsuario['foto'] == ""){
 				$_SESSION['fotousuario'] = BASE_URL."/imagenes/usuario_on.png";
 			}else{
+				$dirfoto = $arrUsuario['foto'];
 				$_SESSION["fotousuario"] = BASE_URL."/informacion/fotos_usuarios/$dirfoto";
 			}
 
@@ -82,17 +83,17 @@
             $sql = "SELECT valor_inicial, valor_final, descripcion_valor FROM dominios WHERE nombre_dominio='SEPARADOR_NUMERICO'";
 			$arrSeparadores = $this->select($sql);
 
-			if($arrSeparadores['valor_inicial']!=''){
+			if(!empty($arrSeparadores['valor_inicial'])){
 				$_SESSION['spdecimal'] = $arrSeparadores['valor_inicial'];
 			}else{
 				$_SESSION['spdecimal']= '.';
 			}
-			if($arrSeparadores['valor_final']!=''){
+			if(!empty($arrSeparadores['valor_final'])){
 				$_SESSION['spmillares'] = $arrSeparadores['valor_final'];
 			}else{
 				$_SESSION['spmillares'] = ',';
 			}
-			if($arrSeparadores['descripcion_valor']!=''){
+			if(!empty($arrSeparadores['descripcion_valor'])){
 				$_SESSION['ndecimales'] = $arrSeparadores['descripcion_valor'];
 			}
 			else{
@@ -112,14 +113,12 @@
         private function selectCaracteres(){
             $sql="SELECT valor_inicial, valor_final FROM dominios WHERE nombre_dominio='TIPO_CARACTER_VERPHP'";
 			$request = $this->select($sql);
-			$_SESSION['VERCARPHPINI'] = $request['valor_inicial'];
-			$_SESSION['VERCARPHPFIN'] = $request['valor_final'];
+			$_SESSION['VERCARPHPINI'] = $request['valor_inicial'] ?? '';
+			$_SESSION['VERCARPHPFIN'] = $request['valor_final'] ?? '';
 			$sql = "SELECT valor_inicial, valor_final FROM dominios WHERE nombre_dominio='TIPO_CARACTER_VERPDF'";
-			// Was mysqli_query($linkbd,$sqlr) on undefined variables: PHP 7.4 warned
-			// and left this null, PHP 8 throws. Kept null so behavior is unchanged.
-			$request = null;
-			$_SESSION['VERCARPDFINI'] = $request['valor_inicial'];
-			$_SESSION['VERCARPDFFIN'] = $request['valor_final'];
+			$request = $this->select($sql);
+			$_SESSION['VERCARPDFINI'] = $request['valor_inicial'] ?? '';
+			$_SESSION['VERCARPDFFIN'] = $request['valor_final'] ?? '';
         }
 
         private function isSha256($cadena) {
