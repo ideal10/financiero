@@ -1,6 +1,8 @@
 <?php
 	require_once __DIR__.'/vendor/autoload.php';
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) {
+		session_start();
+	}
 	define('URL_LEGACY', request_scheme() . "://" . $_SERVER['HTTP_HOST'] . dirname($_SERVER['SCRIPT_NAME']));
 	define("BASE_URL_LEGACY",__DIR__);
 
