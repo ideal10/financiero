@@ -149,30 +149,30 @@
                     $pagosAnterior = 0;
                     $recaudoAnterior = 0;
 
-                    $arrInicial = $this->setCuentasValores($arrBloqueCuentas['inicial'],$cuenta,$tipo);
-                    $arrAdicion = $this->setCuentasValores($arrBloqueCuentas['adicion'],$cuenta,$tipo);
-                    $arrReduccion = $this->setCuentasValores($arrBloqueCuentas['reduccion'],$cuenta,$tipo);
-                    $arrCredito = $this->setCuentasValores($arrBloqueCuentas['creditos'],$cuenta,$tipo);
-                    $arrContracredito = $this->setCuentasValores($arrBloqueCuentas['contracreditos'],$cuenta,$tipo);
-                    $arrDisponibilidad = $this->setCuentasValores($arrBloqueCuentas['disponibilidad'],$cuenta,$tipo);
-                    $arrCompromisos = $this->setCuentasValores($arrBloqueCuentas['compromisos'],$cuenta,$tipo);
-                    $arrDisponibilidadLiberados = $this->setCuentasValores($arrBloqueCuentas['disponibilidad_liberados'],$cuenta,$tipo);
-                    $arrCompromisosLiberados = $this->setCuentasValores($arrBloqueCuentas['compromisos_liberados'],$cuenta,$tipo);
-                    $arrObligaciones = $this->setCuentasValores($arrBloqueCuentas['obligaciones'],$cuenta,$tipo);
-                    $arrPagos = $this->setCuentasValores($arrBloqueCuentas['egresos'],$cuenta,$tipo);
-                    $arrRecaudo = $this->setCuentasValores($arrBloqueCuentas['recaudo'],$cuenta,$tipo);
+                    $arrInicial = $this->setCuentasValores($arrBloqueCuentas['inicial'] ?? [],$cuenta,$tipo);
+                    $arrAdicion = $this->setCuentasValores($arrBloqueCuentas['adicion'] ?? [],$cuenta,$tipo);
+                    $arrReduccion = $this->setCuentasValores($arrBloqueCuentas['reduccion'] ?? [],$cuenta,$tipo);
+                    $arrCredito = $this->setCuentasValores($arrBloqueCuentas['creditos'] ?? [],$cuenta,$tipo);
+                    $arrContracredito = $this->setCuentasValores($arrBloqueCuentas['contracreditos'] ?? [],$cuenta,$tipo);
+                    $arrDisponibilidad = $this->setCuentasValores($arrBloqueCuentas['disponibilidad'] ?? [],$cuenta,$tipo);
+                    $arrCompromisos = $this->setCuentasValores($arrBloqueCuentas['compromisos'] ?? [],$cuenta,$tipo);
+                    $arrDisponibilidadLiberados = $this->setCuentasValores($arrBloqueCuentas['disponibilidad_liberados'] ?? [],$cuenta,$tipo);
+                    $arrCompromisosLiberados = $this->setCuentasValores($arrBloqueCuentas['compromisos_liberados'] ?? [],$cuenta,$tipo);
+                    $arrObligaciones = $this->setCuentasValores($arrBloqueCuentas['obligaciones'] ?? [],$cuenta,$tipo);
+                    $arrPagos = $this->setCuentasValores($arrBloqueCuentas['egresos'] ?? [],$cuenta,$tipo);
+                    $arrRecaudo = $this->setCuentasValores($arrBloqueCuentas['recaudo'] ?? [],$cuenta,$tipo);
 
-                    $arrAdicionAnterior = $this->setCuentasValores($arrBloqueCuentas['adicion_anterior'],$cuenta,$tipo);
-                    $arrReduccionAnterior = $this->setCuentasValores($arrBloqueCuentas['reduccion_anterior'],$cuenta,$tipo);
-                    $arrCreditoAnterior = $this->setCuentasValores($arrBloqueCuentas['creditos_anterior'],$cuenta,$tipo);
-                    $arrContracreditoAnterior = $this->setCuentasValores($arrBloqueCuentas['contracreditos_anterior'],$cuenta,$tipo);
-                    $arrDisponibilidadAnterior = $this->setCuentasValores($arrBloqueCuentas['disponibilidad_anterior'],$cuenta,$tipo);
-                    $arrCompromisosAnterior = $this->setCuentasValores($arrBloqueCuentas['compromisos_anterior'],$cuenta,$tipo);
-                    $arrDisponibilidadLiberadosAnterior = $this->setCuentasValores($arrBloqueCuentas['disponibilidad_liberados_anterior'],$cuenta,$tipo);
-                    $arrCompromisosLiberadosAnterior = $this->setCuentasValores($arrBloqueCuentas['compromisos_liberados_anterior'],$cuenta,$tipo);
-                    $arrObligacionesAnterior = $this->setCuentasValores($arrBloqueCuentas['obligaciones_anterior'],$cuenta,$tipo);
-                    $arrPagosAnterior = $this->setCuentasValores($arrBloqueCuentas['egresos_anterior'],$cuenta,$tipo);
-                    $arrRecaudoAnterior = $this->setCuentasValores($arrBloqueCuentas['recaudo_anterior'],$cuenta,$tipo);
+                    $arrAdicionAnterior = $this->setCuentasValores($arrBloqueCuentas['adicion_anterior'] ?? [],$cuenta,$tipo);
+                    $arrReduccionAnterior = $this->setCuentasValores($arrBloqueCuentas['reduccion_anterior'] ?? [],$cuenta,$tipo);
+                    $arrCreditoAnterior = $this->setCuentasValores($arrBloqueCuentas['creditos_anterior'] ?? [],$cuenta,$tipo);
+                    $arrContracreditoAnterior = $this->setCuentasValores($arrBloqueCuentas['contracreditos_anterior'] ?? [],$cuenta,$tipo);
+                    $arrDisponibilidadAnterior = $this->setCuentasValores($arrBloqueCuentas['disponibilidad_anterior'] ?? [],$cuenta,$tipo);
+                    $arrCompromisosAnterior = $this->setCuentasValores($arrBloqueCuentas['compromisos_anterior'] ?? [],$cuenta,$tipo);
+                    $arrDisponibilidadLiberadosAnterior = $this->setCuentasValores($arrBloqueCuentas['disponibilidad_liberados_anterior'] ?? [],$cuenta,$tipo);
+                    $arrCompromisosLiberadosAnterior = $this->setCuentasValores($arrBloqueCuentas['compromisos_liberados_anterior'] ?? [],$cuenta,$tipo);
+                    $arrObligacionesAnterior = $this->setCuentasValores($arrBloqueCuentas['obligaciones_anterior'] ?? [],$cuenta,$tipo);
+                    $arrPagosAnterior = $this->setCuentasValores($arrBloqueCuentas['egresos_anterior'] ?? [],$cuenta,$tipo);
+                    $arrRecaudoAnterior = $this->setCuentasValores($arrBloqueCuentas['recaudo_anterior'] ?? [],$cuenta,$tipo);
 
                     foreach ($arrInicial as $dato) {
                         if(isset($dato['bpim'])){
@@ -323,10 +323,13 @@
         }
 
         public function setCuentasValores($arrData,$cuenta,$tipo){
+            if (!is_array($arrData) || empty($arrData)) {
+                return [];
+            }
             $arrCuentas = array_filter($arrData,function($e)use($cuenta,$tipo){
                 if($tipo == "funcionamiento"){
-                    return $e['cuenta'] == $cuenta['cuenta'] && $e['fuente'] == $cuenta['fuente'] && $e['seccion_presupuestal'] == $cuenta['seccion_presupuestal']
-                    && $e['vigencia_gasto'] == $cuenta['vigencia_gasto'] && $e['medio_pago'] == $cuenta['medio_pago'] && $e['area'] == $cuenta['area'];
+                    return ($e['cuenta'] ?? '') == ($cuenta['cuenta'] ?? '') && ($e['fuente'] ?? '') == ($cuenta['fuente'] ?? '') && ($e['seccion_presupuestal'] ?? '') == ($cuenta['seccion_presupuestal'] ?? '')
+                    && ($e['vigencia_gasto'] ?? '') == ($cuenta['vigencia_gasto'] ?? '') && ($e['medio_pago'] ?? '') == ($cuenta['medio_pago'] ?? '') && ($e['area'] ?? '') == ($cuenta['area'] ?? '');
                 }else{
                     if ($cuenta['meta'] != "" && $cuenta['meta'] != "0") {
                         return $e['bpim'] == $cuenta['bpim'] && $e['fuente'] == $cuenta['fuente'] && $e['seccion_presupuestal'] == $cuenta['seccion_presupuestal']

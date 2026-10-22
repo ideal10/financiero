@@ -1,4 +1,6 @@
 <?php
+	ini_set('display_errors', '0');
+	ini_set('display_startup_errors', '0');
 	mysqli_report(MYSQLI_REPORT_OFF);
 	if (session_status() === PHP_SESSION_NONE) {
 		session_start();

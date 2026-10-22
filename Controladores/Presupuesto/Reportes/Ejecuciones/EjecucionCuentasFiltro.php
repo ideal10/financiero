@@ -20,7 +20,9 @@
             $arrCuentas = [];
             $arrCuentasInversion = [];
             $arrCuentasFuncionamiento = [];
-            if(!empty($arrTipos)){
+            if($this->tipo != "gastos"){
+                $arrCuentasFuncionamiento = $this->filtrarFuncionamiento($con,$arrFiltros);
+            }else if(!empty($arrTipos)){
                 if(count($arrTipos) == 1 && in_array("'2.3'",$arrTipos)){ 
                     $arrCuentasInversion = $this->filtrarInversion($con,$arrFiltros);
                 }
@@ -46,7 +48,7 @@
             $arrCuentasUsadas = $this->setCuentaDatos($arrFiltros['cuenta_inicial'],$arrFiltros['cuenta_final'],$arrBloqueCuentas,$arrFiltros['clasificadores'],"funcionamiento");
             $arrTempCuentasUsadas = array_column($arrCuentasUsadas,"cuenta");
             $arrCuentasFinal = [];
-            $arrCuentas = $this->tipo == "gastos" ? $this->arbolGastos : $this->arbolIngresos;
+            $arrCuentas = ($this->tipo == "gastos" ? $this->arbolGastos : $this->arbolIngresos) ?? [];
 
             $total = count($arrCuentas);
             //Se crea el arbol con las cuentas usadas
@@ -122,7 +124,7 @@
             //Se agrupan todas las cuentas usadas para luego agregarlas en un solo arreglo
             $arrBloqueCuentas = $this->model->selectCuentas($con,$arrFiltros,"inversion");
             $arrCuentasUsadas = $this->setCuentaDatos($arrFiltros['cuenta_inicial'],$arrFiltros['cuenta_final'],$arrBloqueCuentas,$arrFiltros['clasificadores'],"inversion");
-            $arrCuentas = $this->arbolInversion;
+            $arrCuentas = is_array($this->arbolInversion) ? $this->arbolInversion : [];
             $arrTempCuentasUsadas = array_column($arrCuentasUsadas,"indicador");
             $arrCuentasFinal = [];
             $total = count($arrCuentas);
