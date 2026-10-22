@@ -152,13 +152,10 @@
     $objPHPExcel->getActiveSheet()->getColumnDimension('B')->setWidth(40);
     $objPHPExcel->getActiveSheet()->getColumnDimension('C')->setWidth(30);
     $objPHPExcel->getActiveSheet()->getColumnDimension('D')->setWidth(90);
-    $objPHPExcel->getActiveSheet()->getColumnDimension('E')->setAutoSize(true);
-    $objPHPExcel->getActiveSheet()->getColumnDimension('F')->setAutoSize(true);
-    $objPHPExcel->getActiveSheet()->getColumnDimension('G')->setAutoSize(true);
-    $objPHPExcel->getActiveSheet()->getColumnDimension('H')->setAutoSize(true);
-    $objPHPExcel->getActiveSheet()->getColumnDimension('i')->setAutoSize(true);
-    $objPHPExcel->getActiveSheet()->getColumnDimension('J')->setAutoSize(true);
-    $objPHPExcel->getActiveSheet()->getColumnDimension('K')->setAutoSize(true);
+    
+    foreach (range('E', 'V') as $col) {
+        $objPHPExcel->getActiveSheet()->getColumnDimension($col)->setAutoSize(true);
+    }
     
     $objPHPExcel->getActiveSheet()->getStyle('K4:K' . ($row - 1))->getNumberFormat()->setFormatCode('dd/mm/yyyy');
     $objPHPExcel->getActiveSheet()->getStyle('K4:K' . ($row - 1))->getAlignment()->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_CENTER);
@@ -169,9 +166,7 @@
 
     $objPHPExcel->getActiveSheet()->getStyle($rango)->getAlignment()->setHorizontal(PHPExcel_Style_Alignment::HORIZONTAL_RIGHT);
 
-    foreach (range('L', 'V') as $col) {
-        $objPHPExcel->getActiveSheet()->getColumnDimension($col)->setAutoSize(true);
-    }
+    
 
 
     //----Guardar documento----
