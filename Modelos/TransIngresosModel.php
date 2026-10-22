@@ -21,7 +21,7 @@
         }
         public function insertFuentesRecaudo($id,$cabecera,$detalle){
             $fuentes = $detalle['fuentes'];
-            $totalFuentes = count($fuentes);
+            $totalFuentes = count(is_array($fuentes ?? null) ? $fuentes : []);
             $sql = "UPDATE trans_servicios_fuentes SET estado=? WHERE codigo = '$id'";
 			$request = $this->update($sql,['N']);
             for ($i=0; $i < $totalFuentes; $i++) {
@@ -41,7 +41,7 @@
             }
             if($cabecera['tipo']=="C"){
                 $cuentas = $detalle['cuentas'];
-                $totalCuentas = count($cuentas);
+                $totalCuentas = count(is_array($cuentas ?? null) ? $cuentas : []);
                 for ($i=0; $i < $totalCuentas ; $i++) {
                     $idConcepto = $cuentas[$i]['id_concepto'];
                     $tipoConcepto = $cuentas[$i]['tipo_concepto'];
@@ -139,7 +139,7 @@
             $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$this->intPaginas) : 0);
             $totalPages = $totalPages == 0 ? 1 : $totalPages;
             $request = $this->select_all($sql);
-            $total =count($request);
+            $total =count(is_array($request ?? null) ? $request : []);
             for ($i=0; $i < $total ; $i++) {
                 $isTercero = $request[$i]['is_tercero'] == 1 ? "TERCEROS" : "PROPIO";
                 $request[$i]['terceros'] = $opcionTercero[$request[$i]['terceros']]."-".$isTercero;
@@ -209,7 +209,7 @@
         }
         public function insertFuentesSancion($id,$cabecera,$detalle){
             $fuentes = $detalle['fuentes'];
-            $totalFuentes = count($fuentes);
+            $totalFuentes = count(is_array($fuentes ?? null) ? $fuentes : []);
             $sql = "UPDATE trans_sanciones_fuentes SET estado=? WHERE codigo = '$id'";
 			$request = $this->update($sql,['N']);
             for ($i=0; $i < $totalFuentes; $i++) {
@@ -229,7 +229,7 @@
             }
             if($cabecera['tipo']=="C"){
                 $cuentas = $detalle['cuentas'];
-                $totalCuentas = count($cuentas);
+                $totalCuentas = count(is_array($cuentas ?? null) ? $cuentas : []);
                 for ($i=0; $i < $totalCuentas ; $i++) {
                     $idConcepto = $cuentas[$i]['id_concepto'];
                     $tipoConcepto = $cuentas[$i]['tipo_concepto'];
@@ -332,7 +332,7 @@
             $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$this->intPaginas) : 0);
             $totalPages = $totalPages == 0 ? 1 : $totalPages;
             $request = $this->select_all($sql);
-            $total =count($request);
+            $total =count(is_array($request ?? null) ? $request : []);
             for ($i=0; $i < $total ; $i++) {
                 $isTercero = $request[$i]['is_tercero'] == 1 ? "TERCEROS" : "PROPIO";
                 $request[$i]['terceros'] = $opcionTercero[$request[$i]['terceros']]."-".$isTercero;

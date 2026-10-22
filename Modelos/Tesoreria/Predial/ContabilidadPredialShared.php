@@ -196,7 +196,7 @@ function predial_construir_asientos(mysqli $con, string $cedulaCatastral, array 
             $concepto = (string) $ingreso['concepto'];
             $cuentas = predial_cuentas_contables($con, $concepto);
             $valorPresupuesto = 0.0;
-            $lineasAntes = count($lineas);
+            $lineasAntes = count(is_array($lineas ?? null) ? $lineas : []);
 
             if (in_array($concepto, ['20', '21', '22', '23'], true)) {
                 $valorCredito = $d['predial'] + $d['predial_descuento'];
@@ -262,7 +262,7 @@ function predial_construir_asientos(mysqli $con, string $cedulaCatastral, array 
                 }
             }
 
-            if (count($lineas) > $lineasAntes && isset(PREDIAL_CAMPO_POR_CONCEPTO[$concepto])) {
+            if (count(is_array($lineas ?? null) ? $lineas : []) > $lineasAntes && isset(PREDIAL_CAMPO_POR_CONCEPTO[$concepto])) {
                 $contabilizado[PREDIAL_CAMPO_POR_CONCEPTO[$concepto]] = true;
             }
 

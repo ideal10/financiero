@@ -17,7 +17,7 @@
             $arrSecciones = $data['secciones'];
             if(!empty($arrSecciones)){
                 foreach ($arrSecciones as $seccion) {
-                    $base = array_values(array_filter($arrBases,function($e)use($seccion){ return $seccion == "'$e[codigo]'"; }))[0];
+                    $base = array_values(array_filter(is_array($arrBases ?? null) ? $arrBases : [],function($e)use($seccion){ return $seccion == "'$e[codigo]'"; }))[0];
                     $con = connectBase($base['base'], $base['usuario']);
                     $base['conexion'] = $con;
                     array_push($arrBasesTemp,$base);

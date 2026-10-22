@@ -4,7 +4,7 @@ class SalidaNoContable extends Controllers
     private $request;
     public function __construct()
     {
-        session_start();
+        if (session_status() === PHP_SESSION_NONE) { session_start(); }
         parent::__construct();
         if (empty($_SESSION)) {
             header("location: " . URL);

@@ -278,7 +278,7 @@
             $totalRecords = $this->select($sqlTotal)['total'];
             $arrPlanilla = $this->select_all("SELECT id_nom as id FROM humnomina_planilla_det WHERE estado = 'S'");
             $arrPlanilla = array_column($arrPlanilla,"id");
-            $total = count($request);
+            $total = count(is_array($request ?? null) ? $request : []);
 
             for ($i=0; $i < $total; $i++) {
                 $request[$i]['planilla'] = in_array($request[$i]['id'],$arrPlanilla);
@@ -373,7 +373,7 @@
                 LEFT JOIN planaccargos plan ON con.cargo_id = plan.codcargo
                 WHERE det.id_nom = $this->intConsecutivo";
                 $arrDetalle = $this->select_all($sql);
-                $total = count($arrDetalle);
+                $total = count(is_array($arrDetalle ?? null) ? $arrDetalle : []);
 
                 for ($i=0; $i < $total ; $i++) {
                     $det = $arrDetalle[$i];
@@ -471,7 +471,7 @@
                         LEFT JOIN terceros t ON det.cedulanit = t.cedulanit
                         WHERE det.id_nom = $this->intConsecutivo";
                         $arrDetalle = $this->select_all($sql);
-                        $total = count($arrDetalle);
+                        $total = count(is_array($arrDetalle ?? null) ? $arrDetalle : []);
                         for ($i=0; $i < $total ; $i++) {
                             $det = $arrDetalle[$i];
                             $det['descuentos'] = [];
@@ -537,7 +537,7 @@
             $netoTotalResultado = 0;
 
             foreach ($arrTerceros as $tercero) {
-                $detalle = array_values(array_filter($arrDet,function($e)use($tercero){return $tercero == $e['documento'];}));
+                $detalle = array_values(array_filter(is_array($arrDet ?? null) ? $arrDet : [],function($e)use($tercero){return $tercero == $e['documento'];}));
                 $totalValor = 0;
                 $totalBaseIBC = 0;
                 $totalBasePara = 0;

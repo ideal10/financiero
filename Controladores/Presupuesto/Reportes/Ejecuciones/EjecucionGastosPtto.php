@@ -4,7 +4,7 @@
         private $cuentas;
 
         public function __construct(){
-            session_start();
+            if (session_status() === PHP_SESSION_NONE) { session_start(); }
             parent::__construct();
             
             if(!isset($_SESSION['login'])){
@@ -141,8 +141,10 @@
              */
             $intVigenciaInicial = explode("-",$arrFiltros['fecha_inicial'])[0];
             $intVigenciaFinal = explode("-",$arrFiltros['fecha_final'])[0];
-            $arrFiltros["fecha_inicial_formato"]=date_format(date_create($arrFiltros['fecha_inicial']),"d/m/Y");
-            $arrFiltros["fecha_final_formato"]=date_format(date_create($arrFiltros['fecha_final']),"d/m/Y");
+            $fechaIniObj = !empty($arrFiltros['fecha_inicial']) ? date_create($arrFiltros['fecha_inicial']) : false;
+            $fechaFinObj = !empty($arrFiltros['fecha_final']) ? date_create($arrFiltros['fecha_final']) : false;
+            $arrFiltros["fecha_inicial_formato"]=$fechaIniObj !== false ? date_format($fechaIniObj,"d/m/Y") : "";
+            $arrFiltros["fecha_final_formato"]=$fechaFinObj !== false ? date_format($fechaFinObj,"d/m/Y") : "";
             $arrFiltros["vigencia_inicial"]=$intVigenciaInicial;
             $arrFiltros["vigencia_final"]=$intVigenciaFinal;
 
@@ -163,7 +165,7 @@
                 $arrGeneralDependenciaInversion = [];
                 $arrGeneralDependenciaGastos = [];
                 $arrSectores=[];
-                $arrDependenciasBase = array_filter($arrDependenciasLoop,function($e) use($base){return $base['codigo'] == $e['unidad'];});
+                $arrDependenciasBase = array_filter(is_array($arrDependenciasLoop ?? null) ? $arrDependenciasLoop : [],function($e) use($base){return $base['codigo'] == $e['unidad'];});
                 foreach ($arrDependenciasBase as &$dependencia) {
                     $arrFiltros['dependencia'] = "'$dependencia[codigo]'";
                     $arrDetalle = $this->cuentas->filtrarCuentas($con,$arrFiltros);
@@ -173,7 +175,7 @@
 
                     foreach($arrDetalle as $item){
 
-                        if ($item['tipo_inversion'] == "sector" && $item['longitud'] == 2) {
+                        if (($item['tipo_inversion'] ?? '') == "sector" && ($item['longitud'] ?? 0) == 2) {
 
                             $codigo = $item['codigo'];
                             if (!isset($arrSectores[$codigo])) {

@@ -1,7 +1,7 @@
 <?php
     class Login extends Controllers{
         public function __construct(){
-            session_start();
+            if (session_status() === PHP_SESSION_NONE) { session_start(); }
 			session_regenerate_id(true);
             parent::__construct();
             if(!empty($_SESSION['login'])){

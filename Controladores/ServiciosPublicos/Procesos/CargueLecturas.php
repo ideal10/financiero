@@ -1,7 +1,7 @@
 <?php
 class CargueLecturas extends Controllers{
     public function __construct(){
-        session_start();
+        if (session_status() === PHP_SESSION_NONE) { session_start(); }
         parent::__construct();
         if(empty($_SESSION)){
             header("location: ".URL);
@@ -206,7 +206,7 @@ class CargueLecturas extends Controllers{
             $arrLecturas = $this->model->getLecturasPorRuta($periodoId, $rutaId);
 
             foreach ($arrLecturas as $key => $lectura) {
-                $resultPromedio = array_filter($arrPromedios, function ($promedio) use ($lectura) {
+                $resultPromedio = array_filter(is_array($arrPromedios ?? null) ? $arrPromedios : [], function ($promedio) use ($lectura) {
                     return $promedio['id_cliente'] == $lectura['id'];
                 });
 

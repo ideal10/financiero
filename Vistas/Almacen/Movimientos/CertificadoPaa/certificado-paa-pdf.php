@@ -211,7 +211,8 @@ $pdf->MultiCell(25,5,$dataCab['vigencia'],"LRBT",'C',true,0,'','',true,0,false,t
 $pdf->MultiCell(30,5,"Certificado N°:","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
 $pdf->MultiCell(35,5,$dataCab['codigo'],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
 $pdf->MultiCell(30,5,"Fecha certificado:","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-$pdf->MultiCell(40,5,date_format(date_create($dataCab['fecha']),'d/m/Y'),"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+$fechaPaaObj = !empty($dataCab['fecha']) ? date_create($dataCab['fecha']) : false;
+$pdf->MultiCell(40,5,$fechaPaaObj !== false ? date_format($fechaPaaObj,'d/m/Y') : "","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
 
 $pdf->ln();
 
@@ -262,7 +263,7 @@ $pdf->ln();
 $pdf->SetFont('helvetica','',8);
 $pdf->SetFillColor(255,255,255);
 $fill = true;
-$lastIndex = count($dataProductos) - 1;
+$lastIndex = count(is_array($dataProductos ?? null) ? $dataProductos : []) - 1;
 foreach ($dataProductos as $key => $item) {
     $getY = $pdf->getY();
     $threshold = ($key === $lastIndex) ? 220 : 260;

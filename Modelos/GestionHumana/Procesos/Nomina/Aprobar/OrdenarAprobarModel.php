@@ -8,7 +8,7 @@
 		}
 
 		public function orderData(array $detalle,string $strMes){
-			$total = count($detalle);
+			$total = count(is_array($detalle ?? null) ? $detalle : []);
 			$arrCuentas = [];
 			if($total > 0){
 				$arrConfigBasica = configBasica();
@@ -36,7 +36,7 @@
 
 				for ($i=0; $i < $total ; $i++) {
 					$det = $detalle[$i];
-					$arrProvisiones = array_values(array_filter($arrVariablesPago,function($e) use($det){return $e['codigo'] == $det['tipo_pago'];}))[0]['provisiones'];
+					$arrProvisiones = array_values(array_filter(is_array($arrVariablesPago ?? null) ? $arrVariablesPago : [],function($e) use($det){return $e['codigo'] == $det['tipo_pago'];}))[0]['provisiones'];
 					if($det['ptto_salario'] == "I"){
 						$det['ptto_salario'] = "IN";
 						$det['cod_pago'] = $det['inversion'];
@@ -94,7 +94,7 @@
 					if($det['total'] > 0 && $det['tipo_pago'] != "01"){
 						$resultado = 0;
 						if(!empty($arrProvisiones)){
-							$arrPagos = array_filter($detalle,function($e) use($det){return $e['documento'] == $det['documento'];});
+							$arrPagos = array_filter(is_array($detalle ?? null) ? $detalle : [],function($e) use($det){return $e['documento'] == $det['documento'];});
 							$resultado = getProvisionesNomina($det['fecha_ingreso'],$det['tipo_pago'],$arrProvisiones,$arrPagos,$arrGenerales,$det['salario']);
 						}
 						$data = [
@@ -335,7 +335,7 @@
 		private function getParametros($data,$llave,$llaveFiltro){
 			$arrParametros = HelperNomina::getParametrosNomina();
 			return array_values(
-				array_filter($data,function($e) use($arrParametros,$llave,$llaveFiltro){
+				array_filter(is_array($data ?? null) ? $data : [],function($e) use($arrParametros,$llave,$llaveFiltro){
 					return $e[$llave] == $arrParametros[$llaveFiltro];
 			}))[0];
 		}

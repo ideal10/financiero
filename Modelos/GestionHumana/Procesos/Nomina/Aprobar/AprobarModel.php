@@ -79,7 +79,7 @@
 					LEFT JOIN terceros t ON det.cedulanit = t.cedulanit
 					WHERE det.id_nom = $this->strLiquidacion $tercero";
 			$request = $this->select_all($sql);
-			$total = count($request);
+			$total = count(is_array($request ?? null) ? $request : []);
 			if($total){
 				$arrDescuentos = $this->selectNominaDescuentos($this->strLiquidacion);
 				for ($i=0; $i < $total ; $i++) {
@@ -87,7 +87,7 @@
 					$sector = substr($det['indicador_producto'],0,2);
 					$contrato = getContratoLaboral($det['documento']);
 					if($det['valor_descuento'] != 0 || $det['valor_retencion'] != 0){
-						$descuentos = array_values(array_filter($arrDescuentos,function($e) use($det){
+						$descuentos = array_values(array_filter(is_array($arrDescuentos ?? null) ? $arrDescuentos : [],function($e) use($det){
 							return $det['id'] == $e['contrato_id'] && $det['tipo_pago'] == $e['tipo_pago'];
 						}));
 					} else {
@@ -164,8 +164,8 @@
 			$id = $this->selectLastNomina();
 			foreach ($terceros as $tercero) {
 				$nombreTercero = getNombreTercero($tercero);
-				$det = array_filter($detalle,function($e)use($tercero){return $tercero == $e['tercero'];});
-				$rp = array_values(array_filter($arrRps,function($e)use($tercero){return $tercero == $e['tercero'];}))[0]['rp'];
+				$det = array_filter(is_array($detalle ?? null) ? $detalle : [],function($e)use($tercero){return $tercero == $e['tercero'];});
+				$rp = array_values(array_filter(is_array($arrRps ?? null) ? $arrRps : [],function($e)use($tercero){return $tercero == $e['tercero'];}))[0]['rp'];
 				$sql = "INSERT INTO humnomina_aprobado (id_aprob,id_nom,fecha,estado,tipo_mov,id_cdp,tercero,vigencia,id_solicitud,descripcion,id_rp)
 				VALUES (?,?,?,?,?,?,?,?,?,?,?)";
 				$values = [
@@ -236,13 +236,13 @@
 			foreach ($arrData as $det) {
 				//Cuenta sector
 				if($det['sector'] !=""){
-					$det['sector'] = array_values(array_filter($arrCuentasSectores,function($e) use($det){
+					$det['sector'] = array_values(array_filter(is_array($arrCuentasSectores ?? null) ? $arrCuentasSectores : [],function($e) use($det){
 						return $det['sector'] == $e['id_sector'];
 					}))[0]['id_cuenta'];
 				}
 				//Parafiscales
 				if(isset($det['cod_para'])){
-					$arrDetCredito = array_values(array_filter($arrVariablesPara,function($e)use($det){return $e['codigo'] == $det['cod_para'];}))[0];
+					$arrDetCredito = array_values(array_filter(is_array($arrVariablesPara ?? null) ? $arrVariablesPara : [],function($e)use($det){return $e['codigo'] == $det['cod_para'];}))[0];
 					$codCredito = ($det['tipo'] =="IN" ? $arrDetCredito['inversion'] : $det['tipo'] =="F") ? $arrDetCredito['funcionamiento'] : $arrDetCredito['comercial'];
 					if(isset($det['tipo_para'])){
 						$arrConcepto[0] = getConceptoDet($det['cod_pago'],2,$det['tipo'],$det['centro_costo'],"")[0];
@@ -458,7 +458,7 @@
 				foreach ($contabilidad as $cuenta) {
 					if(!empty($cuentas)){
 						$flag = true;
-						$total = count($cuentas);
+						$total = count(is_array($cuentas ?? null) ? $cuentas : []);
 						for ($i=0; $i < $total; $i++) { 
 							$e = $cuentas[$i];
 							if($e['cuenta'] == $cuenta['cuenta']){
@@ -537,7 +537,7 @@
 
 			$request = $this->select_all($sql);
 			$totalRecords = $this->select($sqlTotal)['total'];
-			$total = count($request);
+			$total = count(is_array($request ?? null) ? $request : []);
 			if($total > 0){
 				for ($i=0; $i < $total ; $i++) {
 					$sqlComp = "SELECT * FROM tesoegresosnomina WHERE id_orden = {$request[$i]['id']} AND estado = 'S'";

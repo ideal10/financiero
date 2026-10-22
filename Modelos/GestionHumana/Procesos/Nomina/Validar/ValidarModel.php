@@ -21,7 +21,7 @@ class ValidarModel extends Mysql{
         WHERE cab.estado = 'S'
         ORDER BY cab.id_nom DESC";
         $request = $this->select_all($sql);
-        $total = count($request);
+        $total = count(is_array($request ?? null) ? $request : []);
         if($total > 0){
             for ($i=0; $i < $total ; $i++) {
                 $request[$i]['descripcion'] = $request[$i]['descripcion'] == null ? "" : $request[$i]['descripcion'];

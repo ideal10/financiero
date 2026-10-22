@@ -54,7 +54,7 @@
             $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$this->intPaginas) : 0);
             $totalPages = $totalPages == 0 ? 1 : $totalPages;
             $request = $this->select_all($sql);
-            $total =count($request);
+            $total =count(is_array($request ?? null) ? $request : []);
             for ($i=0; $i < $total; $i++) {
                 $request[$i]['is_status'] = $request[$i]['estado'] =="S"? 1 : 0;
                 $request[$i]['tipo'] = $this->arrTipos[$request[$i]['tipo']];

@@ -43,14 +43,14 @@
             $this->strConcepto = $arrNomina['descripcion'];
 
             $arrLiquidacion = $arrNomina['detalle']['liquidacion'];
-            $arrCab = array_filter($arrLiquidacion,function($e){return $e['type'] == "total";});
+            $arrCab = array_filter(is_array($arrLiquidacion ?? null) ? $arrLiquidacion : [],function($e){return $e['type'] == "total";});
 
             foreach ($arrCab as $cab) {
                 $this->intValorTotal = $cab['total_neto'];
                 $this->intValorDevengado = $cab['total_valor'];
                 $this->strTercero = $intTipoEgreso == 2 ? $arrNomina['tercero'] : $cab['tercero'];
 
-                $arrDet = array_filter($arrLiquidacion,function($e)use($cab,$intTipoEgreso){
+                $arrDet = array_filter(is_array($arrLiquidacion ?? null) ? $arrLiquidacion : [],function($e)use($cab,$intTipoEgreso){
                     if($intTipoEgreso == 1){
                         return $cab['tercero'] == $e['documento']  && $e['type'] != "total";
                     }else{
@@ -254,7 +254,7 @@
             $this->intValorTotal = $intValorTotal;
             $arrLiquidacion = $arrNomina['detalle']['liquidacion'];
 
-            $arrDet = array_filter($arrLiquidacion,function($e){return $e['type'] == "det";});
+            $arrDet = array_filter(is_array($arrLiquidacion ?? null) ? $arrLiquidacion : [],function($e){return $e['type'] == "det";});
             //Guardo egreso
             $sql="INSERT INTO tesoegresosnomina (id_orden, fecha, vigencia, valortotal, valorpago, concepto, banco, cheque, tercero, cuentabanco, pago, medio_pago, estado, version)
             VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
@@ -483,7 +483,7 @@
 
             $request = $this->select_all($sql);
             $requestFull = $this->select_all($sqlTotal);
-            $totalRecords = count($requestFull);
+            $totalRecords = count(is_array($requestFull ?? null) ? $requestFull : []);
             $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
             $totalPages = $totalPages == 0 ? 1 : $totalPages;
 
@@ -495,7 +495,7 @@
 
 
             if(!empty($request)){
-                $total = count($request);
+                $total = count(is_array($request ?? null) ? $request : []);
                 for ($i=0; $i < $total; $i++) {
                     $request[$i]['nombre'] = getNombreTercero($request[$i]['tercero']);
                     $request[$i]['banco'] = getNombreBanco($request[$i]['cuentabanco']);

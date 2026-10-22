@@ -1,7 +1,7 @@
 <?php
     class Inicio extends Controllers{
         public function __construct(){
-            session_start();
+            if (session_status() === PHP_SESSION_NONE) { session_start(); }
             parent::__construct();
             if(!isset($_SESSION['login'])){
                 header("location: ".URL);
@@ -37,7 +37,7 @@
                 $arrModulo = $this->model->selectModulo($params);
                 if(!empty($arrModulo)){
                     $id = $arrModulo['id_modulo'];
-                    $arrModulo = array_values(array_filter($_SESSION['navegacion'],function($e)use($id){
+                    $arrModulo = array_values(array_filter(is_array($_SESSION['navegacion'] ?? null) ? $_SESSION['navegacion'] : [],function($e)use($id){
                         return $id == $e['id'];
                     }))[0] ;
 
@@ -67,7 +67,7 @@
                         
                         $strComando = strtoupper(strClean($_POST['shortcut']));
                         $arrOpciones = $_SESSION['opciones'];
-                        $arrOpcion = array_values(array_filter($arrOpciones,function($e)use($strComando){
+                        $arrOpcion = array_values(array_filter(is_array($arrOpciones ?? null) ? $arrOpciones : [],function($e)use($strComando){
                             return $strComando == $e['comando'];
                         }))[0];
 

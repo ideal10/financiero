@@ -233,7 +233,7 @@
 
             $request = $this->select_all($sql);
             $totalRecords = $this->select($sqlTotal)['total'];
-            $total = count($request);
+            $total = count(is_array($request ?? null) ? $request : []);
             for ($i=0; $i < $total; $i++) {
                 $request[$i]['is_status'] = $request[$i]['estado'] =="S"? 1 : 0;
             }
@@ -269,7 +269,7 @@
         public function selectMeses(): array{
             $sql = "SELECT * FROM meses WHERE estado = 'S'";
             $request = $this->select_all($sql);
-            $total = count($request);
+            $total = count(is_array($request ?? null) ? $request : []);
             for ($i=0; $i < $total ; $i++) {
                 $intMes = $request[$i]['id'];
                 $intDias = date('t', mktime(0, 0, 0, $intMes, 1, date("Y")));
@@ -281,7 +281,7 @@
             $sql = "SELECT * FROM ccpethumvariables WHERE estado = 'S'";
             $request = $this->select_all($sql);
             if(!empty($request)){
-                $total = count($request);
+                $total = count(is_array($request ?? null) ? $request : []);
                 for ($i=0; $i < $total ; $i++) {
                     $request[$i]['detalle'] = [];
                     $request[$i]['is_checked_salud_empleado'] = $request[$i]['psalud'] == "S" ? 1 : 0;
@@ -335,7 +335,7 @@
             ORDER BY cab.id DESC";
             $request = $this->select_all($sql);
             if(!empty($request)){
-                $total = count($request);
+                $total = count(is_array($request ?? null) ? $request : []);
                 for ($i=0; $i < $total ; $i++) {
                     $contrato = $request[$i];
                     if($contrato['estado'] =="RENOVADO"){

@@ -52,7 +52,7 @@
             AND cab.placa LIKE '$this->strPlaca%' AND cab.estado LIKE '$this->strEstado%' ORDER BY id_recaudo DESC";
 
             $requestFull = $this->select_all($sqlTotal);
-            $totalRecords = count($requestFull);
+            $totalRecords = count(is_array($requestFull ?? null) ? $requestFull : []);
             $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
             $totalPages = $totalPages == 0 ? 1 : $totalPages;
             $request = $this->select_all($sql);
@@ -65,7 +65,7 @@
 
 
             if(!empty($request)){
-                $total = count($request);
+                $total = count(is_array($request ?? null) ? $request : []);
                 for ($i=0; $i < $total; $i++) {
                     $request[$i]['nombre'] = getNombreTercero($request[$i]['tercero']);
                     $request[$i]['total_format'] = formatNum($request[$i]['valortotal']);
@@ -118,7 +118,7 @@
             $sql = "SELECT * FROM trans_sin_recaudos_cab WHERE id_recaudo = $this->intConsecutivo";
             $request = $this->select_all($sql);
             if(!empty($request)){
-                $total = count($request);
+                $total = count(is_array($request ?? null) ? $request : []);
                 for ($i=0; $i < $total; $i++) {
                     $sqlDet = "SELECT
                     det.ingreso as codigo_ingreso,
@@ -278,7 +278,7 @@
                         insertAuditoria("trans_auditoria","trans_funciones_id",40,"Reversar",$this->intConsecutivo,"Liquidacion ingresos internos","trans_funciones");
                         if($data['auto']['placa'] !=""){$this->InsertEditRegistroAutomotor($data['auto']);}
                         $arrDetComp = $data['comprobante']['det'];
-                        if(count($arrDetComp) > 0){
+                        if(count(is_array($arrDetComp ?? null) ? $arrDetComp : []) > 0){
                             foreach ($arrDetComp as $det) {
                                 $debito = $det['valcredito'];
                                 $credito = $det['valdebito'];

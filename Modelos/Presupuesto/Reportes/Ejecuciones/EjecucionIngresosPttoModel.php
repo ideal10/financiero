@@ -462,11 +462,13 @@
             $strDependencia=" AND det.seccion_presupuestal = $arrFiltros[dependencia]";
             $strDependenciaOtro=" AND det.dependencia = $arrFiltros[dependencia]";
             
-            if(!empty($arrTipos)){
-                $arrTipos = array_filter($arrTipos,function($e){return $e!="'2.3'";});
-                $datos = implode(",",$arrTipos);
-                $strTipo = " AND SUBSTRING(det.cuenta, 1, 3) IN ($datos)";
-                $strTipoOtro = " AND SUBSTRING(det.cuentap, 1, 3) IN ($datos)";
+            if(!empty($arrTipos) && is_array($arrTipos)){
+                $arrTipos = array_filter(is_array($arrTipos ?? null) ? $arrTipos : [],function($e){return $e!="'2.3'";});
+                if(!empty($arrTipos)){
+                    $datos = implode(",",$arrTipos);
+                    $strTipo = " AND SUBSTRING(det.cuenta, 1, 3) IN ($datos)";
+                    $strTipoOtro = " AND SUBSTRING(det.cuentap, 1, 3) IN ($datos)";
+                }
             }
             if(!empty($arrVigencias)){
                 $datos = implode(",",$arrVigencias);

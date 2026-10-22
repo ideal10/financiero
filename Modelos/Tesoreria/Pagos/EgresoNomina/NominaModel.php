@@ -31,11 +31,11 @@
 
             if(!empty($request)){
                 $arrDetalle = $this->selectLiquidacion();
-                $total = count($arrDetalle);
+                $total = count(is_array($arrDetalle ?? null) ? $arrDetalle : []);
                 $arrCdpDet = $this->selectNominaCdpDet();
                 for ($i=0; $i < $total ; $i++) {
                     $det = $arrDetalle[$i];
-                    $cdpDet = array_values(array_filter($arrCdpDet,function($e) use($det){
+                    $cdpDet = array_values(array_filter(is_array($arrCdpDet ?? null) ? $arrCdpDet : [],function($e) use($det){
                         return $det['id'] == $e['codFuncionario'];
                     }));
 

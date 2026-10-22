@@ -3,7 +3,7 @@ class CatalogoCuentas extends Controllers
 {
     public function __construct()
     {
-        session_start();
+        if (session_status() === PHP_SESSION_NONE) { session_start(); }
         parent::__construct();
         if (empty($_SESSION)) {
             header("location: " . URL);
@@ -105,7 +105,7 @@ class CatalogoCuentas extends Controllers
             $nivelesCuenta = $this->model->getNivelesCuentas();
             if ($this->model->existeCuenta($cuenta) == 0) {
                 $totalDigitos = strlen($cuenta);
-                $nivel = array_filter($nivelesCuenta, function ($nivel) use ($totalDigitos) {
+                $nivel = array_filter(is_array($nivelesCuenta ?? null) ? $nivelesCuenta : [], function ($nivel) use ($totalDigitos) {
                     return $nivel['posiciones'] == $totalDigitos;
                 });
 

@@ -5,7 +5,7 @@
         public function __construct(){
             $this->data = json_decode(file_get_contents("php://input"),true);
             
-            session_start();
+            if (session_status() === PHP_SESSION_NONE) { session_start(); }
             parent::__construct();
             if(!isset($_SESSION['login'])){
                 header("location: ".URL);
@@ -139,7 +139,7 @@
 
             $parametros = getTesoParametros()["conta_pago"];
             $retencionNomina = HelperNomina::getParametrosNomina()['retencion'];
-            $totalData= count($arrData);
+            $totalData= count(is_array($arrData ?? null) ? $arrData : []);
             for ($i=0; $i < $totalData ; $i++) {
                 $data = $arrData[$i];
                 if($data['sigla']=="R"){
@@ -225,9 +225,9 @@
 
         private function filterByBanks($data){
             $arrData = [];
-            $total = count($data);
+            $total = count(is_array($data ?? null) ? $data : []);
             for ($i=0; $i < $total ; $i++) {
-                $totalData = count($arrData);
+                $totalData = count(is_array($arrData ?? null) ? $arrData : []);
                 if($totalData > 0){
                     $flag = false;
                     for ($j=0; $j < $totalData ; $j++) {
@@ -256,12 +256,12 @@
 
             foreach($bancos as $b){
                 $arrDetalle = [];
-                $detalle = array_values(array_filter($data,function($e) use($b){return $e["cuenta_banco"] == $b;}));
+                $detalle = array_values(array_filter(is_array($data ?? null) ? $data : [],function($e) use($b){return $e["cuenta_banco"] == $b;}));
                 $total = 0;
 
                 foreach($retenciones as $ret){
                     $totalRet = 0;
-                    $retDetalle = array_values(array_filter($detalle,function($e) use($ret){return $e["nombre"] == $ret;}));
+                    $retDetalle = array_values(array_filter(is_array($detalle ?? null) ? $detalle : [],function($e) use($ret){return $e["nombre"] == $ret;}));
                     foreach($retDetalle as $det){ 
                         $totalRet += $det["valor"];
                     }
@@ -290,7 +290,7 @@
         }
 
         private function getHtml($data){
-            $total = count($data);
+            $total = count(is_array($data ?? null) ? $data : []);
             $retencion = !empty($data) ? $data[0]['nombre_descuentos'] : "";
             $acumulador = 0;
             $baseTotalRete = 0;
@@ -363,7 +363,7 @@
         }
 
         private function getHtmlDetail($data){
-            $total = count($data);
+            $total = count(is_array($data ?? null) ? $data : []);
             $retencion = !empty($data) ? $data[0]['nombre_descuentos'] : "";
             $acumulador = 0;
             $baseTotalRete = 0;

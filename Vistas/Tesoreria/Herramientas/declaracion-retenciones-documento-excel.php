@@ -146,7 +146,7 @@
 	$baseTotalRete = 0;
 	$cont = 0;
 	$row = 8;
-	$totalData = count($arrDet);
+	$totalData = count(is_array($arrDet ?? null) ? $arrDet : []);
 
 	$formato = "#,##0.00";
 	foreach ($arrDet as $data) {

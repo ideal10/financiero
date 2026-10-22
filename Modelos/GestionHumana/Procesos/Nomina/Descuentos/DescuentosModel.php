@@ -122,14 +122,14 @@
                 WHERE T1.ndes = '$this->intConsecutivo' AND T1.tipo = 'DS' AND T2.estado = 'S'";
 
                 $requestPago = $this->select_all($sqlPago);
-                $totalDet = count($requestDet);
+                $totalDet = count(is_array($requestDet ?? null) ? $requestDet : []);
                 for ($i=0; $i < $totalDet ; $i++) {
                     $cuota = $requestDet[$i];
                     $cuota['id_descuento'] ="";
                     $cuota['id_nomina'] ="";
                     $cuota['id_egreso'] ="";
                     $cuota['cuenta_ptto'] ="";
-                    $arrPago = array_values(array_filter($requestPago,function($e) use($cuota){
+                    $arrPago = array_values(array_filter(is_array($requestPago ?? null) ? $requestPago : [],function($e) use($cuota){
                         return $e['mes'] == $cuota['mes'];
                     }))[0];
                     if(!empty($arrPago)){
@@ -152,7 +152,7 @@
             $request = $this->select_all($sql);
             $arrContratos = $this->select_all("SELECT id,tercero FROM hum_contratos");
             foreach ($request as $data) {
-                $idContrato = array_values(array_filter($arrContratos,function($e) use($data){return $e['tercero'] == $data['empleado'];}))[0]['id'];
+                $idContrato = array_values(array_filter(is_array($arrContratos ?? null) ? $arrContratos : [],function($e) use($data){return $e['tercero'] == $data['empleado'];}))[0]['id'];
                 $estadoCuota =$data['estado'];
                 $estadoDescuento =$data['estado'];
                 $totalCuotas = $data['ncuotas'];
@@ -202,7 +202,7 @@
             $request = $this->select_all($sql);
             $totalRecords = $this->select($sqlTotal)['total'];
 
-            $total = count($request);
+            $total = count(is_array($request ?? null) ? $request : []);
             for ($i=0; $i < $total; $i++) {
                 $id = $request[$i]['id'];
                 $sqlDet = "SELECT COUNT(*) as cuotas_pagas,COALESCE(SUM(valor)) AS total_pagado FROM humretenempleados_det WHERE estado = 'P' AND cab_id = $id";

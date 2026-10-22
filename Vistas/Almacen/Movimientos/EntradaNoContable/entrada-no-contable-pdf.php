@@ -205,7 +205,7 @@ if(!empty($datosCab)){
 
     setFirmaPdf(["firma"=>6,"consecutivo"=>$datosCab['consecutivo'],"fecha"=>$datosCab['fecha']]);
     $firmas = getFirmaPdf(["firma"=>6,"consecutivo"=>$datosCab['consecutivo'],"fecha"=>$datosCab['fecha']]);
-    $filasFirma = (int) ceil(count($firmas) / 2);
+    $filasFirma = (int) ceil(count(is_array($firmas ?? null) ? $firmas : []) / 2);
     $altoReservaFirmas = max(42, $filasFirma > 0 ? 42 + (($filasFirma - 1) * 50) : 0);
 
     if(!empty($datosDet)) {
@@ -219,7 +219,7 @@ if(!empty($datosCab)){
         $pdf->ln();
         $fill = false;
         $indiceFila = 0;
-        $totalFilas = count($datosDet);
+        $totalFilas = count(is_array($datosDet ?? null) ? $datosDet : []);
 
         foreach ($datosDet as $data) {
             $height = 5;

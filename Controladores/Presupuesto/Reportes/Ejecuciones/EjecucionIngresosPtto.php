@@ -4,7 +4,7 @@
         private $cuentas;
 
         public function __construct(){
-            session_start();
+            if (session_status() === PHP_SESSION_NONE) { session_start(); }
             parent::__construct();
             if(!isset($_SESSION['login'])){
                 header("location: ".URL);
@@ -125,8 +125,8 @@
             $arrFiltros = [
                 "fecha_inicial"=>$strFechaInicial,
                 "fecha_final"=>$strFechaFinal,
-                "fecha_inicial_formato"=>date_format(date_create($strFechaInicial),"d/m/Y"),
-                "fecha_final_formato"=>date_format(date_create($strFechaFinal),"d/m/Y"),
+                "fecha_inicial_formato"=>(!empty($strFechaInicial) && ($dIni = date_create($strFechaInicial)) !== false) ? date_format($dIni,"d/m/Y") : "",
+                "fecha_final_formato"=>(!empty($strFechaFinal) && ($dFin = date_create($strFechaFinal)) !== false) ? date_format($dFin,"d/m/Y") : "",
                 "vigencia_inicial"=>$intVigenciaInicial,
                 "vigencia_final"=>$intVigenciaFinal,
                 "medio_pago"=>$strSituacion,
@@ -147,7 +147,7 @@
             foreach ($arrBases as &$base) {
                 $con = $base['conexion'];
                 $arrGeneralResumen = [];
-                $arrDependenciasBase = array_filter($arrDependenciasLoop,function($e) use($base){return $base['codigo'] == $e['unidad'];});
+                $arrDependenciasBase = array_filter(is_array($arrDependenciasLoop ?? null) ? $arrDependenciasLoop : [],function($e) use($base){return $base['codigo'] == $e['unidad'];});
                 foreach ($arrDependenciasBase as &$dependencia) {
                     $arrFiltros['dependencia'] = "'$dependencia[codigo]'";
                     $arrDetalle = $this->cuentas->filtrarCuentas($con,$arrFiltros);

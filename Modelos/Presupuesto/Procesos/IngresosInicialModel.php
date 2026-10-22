@@ -23,7 +23,7 @@ class IngresosInicialModel extends Mysql {
     public function getValoresCuentas(array $arrCuentas, string $codigoDependencia, string $situacionFondo, string $codigoVigenciaGasto, string $vigencia) {
         foreach ($arrCuentas as $key => $cuenta) {
             $arrCuenta = explode("-",$cuenta['codigo']);
-            $cuentaAuxiliar = count($arrCuenta) > 1 ? $arrCuenta[1] : "";
+            $cuentaAuxiliar = count(is_array($arrCuenta ?? null) ? $arrCuenta : []) > 1 ? $arrCuenta[1] : "";
             $cuentaOriginal = $arrCuenta[0];
             $productoServicio ="";
             if($cuentaAuxiliar != ""){
@@ -62,7 +62,7 @@ class IngresosInicialModel extends Mysql {
         $vigencia = $parametros['vigencia'];
 
         $arrCuenta = explode("-",$cuenta);
-        $cuentaAuxiliar = count($arrCuenta) > 1 ? $arrCuenta[1] : "";
+        $cuentaAuxiliar = count(is_array($arrCuenta ?? null) ? $arrCuenta : []) > 1 ? $arrCuenta[1] : "";
         $cuentaOriginal = $arrCuenta[0];
         $productoServicio ="";
         if($cuentaAuxiliar != ""){

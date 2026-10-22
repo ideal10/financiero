@@ -63,7 +63,7 @@
             INNER JOIN hum_caracterizacion_funciones f ON t.funcion_id = f.id
             ORDER BY id DESC";
             $request = $this->select_all($sql);
-            $total = count($request);
+            $total = count(is_array($request ?? null) ? $request : []);
             for ($i=0; $i < $total; $i++) {
                 $request[$i]['is_status'] = $request[$i]['estado'] =="S"? 1 : 0;
             }

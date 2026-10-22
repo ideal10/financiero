@@ -1,7 +1,7 @@
 <?php
     class BancoProyectos extends Controllers{
         public function __construct(){
-            session_start();
+            if (session_status() === PHP_SESSION_NONE) { session_start(); }
             parent::__construct();
             if(!isset($_SESSION['login'])){
                 header("location: ".URL);
@@ -218,7 +218,7 @@
             if(checkPermiso("r","planeacion/procesos/banco-proyectos/buscar")){
                 $strPrograma = strClean($_POST['programa']);
                 $indicadores = getIndicadores($strPrograma);
-                $cuatrenio = count($indicadores) > 0 ? HelperPlaneacion::getCuatrenio($indicadores[0]["plan_id"]) : [];
+                $cuatrenio = count(is_array($indicadores ?? null) ? $indicadores : []) > 0 ? HelperPlaneacion::getCuatrenio($indicadores[0]["plan_id"]) : [];
                 $arrResponse = [
                     "indicadores" =>$indicadores,
                     "cuatrenio" => $cuatrenio

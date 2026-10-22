@@ -23,7 +23,7 @@
      */
     class ModuloPlantilla extends Controllers{
         public function __construct(){
-            session_start();
+            if (session_status() === PHP_SESSION_NONE) { session_start(); }
             parent::__construct();
             if(empty($_SESSION)){
                 header("location: ".URL);
@@ -199,9 +199,9 @@
                     $intId = intval($_POST['codigo']);
                     $request = $this->model->selectEdit($intId);
                     if(!empty($request)){
-                        $arrData['recibo'] = array_values(array_filter($request,function($e){return $e['tipo_mov'] == 101;}))[0];
-                        if(count($request) > 1){
-                            $arrData['reversado'] = array_values(array_filter($request,function($e){return $e['tipo_mov'] == 301;}))[0];
+                        $arrData['recibo'] = array_values(array_filter(is_array($request ?? null) ? $request : [],function($e){return $e['tipo_mov'] == 101;}))[0];
+                        if(count(is_array($request ?? null) ? $request : []) > 1){
+                            $arrData['reversado'] = array_values(array_filter(is_array($request ?? null) ? $request : [],function($e){return $e['tipo_mov'] == 301;}))[0];
                         }
                         $arrResponse = array(
                             "status"=>true,

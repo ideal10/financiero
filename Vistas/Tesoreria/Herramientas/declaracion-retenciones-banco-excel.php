@@ -143,7 +143,7 @@
 		$baseTotalRete = 0;
 		$cont = 0;
 		$row = 7;
-		$totalData = count($arrDet);
+		$totalData = count(is_array($arrDet ?? null) ? $arrDet : []);
 		
 
 		foreach ($arrDet as $data) {
@@ -335,7 +335,7 @@
 
 		$total = 0;
 		$row = 7;
-		$totalData = count($arrDet);
+		$totalData = count(is_array($arrDet ?? null) ? $arrDet : []);
 		foreach ($arrDet as $data) {
 			$objPHPExcel->setActiveSheetIndex(0)
 			->setCellValue("A$row", $data["cuenta"])

@@ -2,7 +2,7 @@
     HelperVarios::getFile("/Modelos/GestionHumana/Procesos/Nomina/Aprobar/AprobarModel");
     class AprobarNomina extends Controllers{
         public function __construct(){
-            session_start();
+            if (session_status() === PHP_SESSION_NONE) { session_start(); }
             parent::__construct();
             if(empty($_SESSION)){
                 header("location: ".URL);

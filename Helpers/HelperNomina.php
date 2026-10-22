@@ -13,13 +13,13 @@
             $sql = "SELECT codigo,nombre,tipo,estado,porcentaje FROM humparafiscalesccpet";
             $request = $con->select_all($sql);
             return [
-                "salud_empresa"=>array_values(array_filter($request,function($e){return $e['codigo']==26;}))[0],
-                "pension_empresa"=>array_values(array_filter($request,function($e){return $e['codigo']==25;}))[0],
-                "aporte_ccf"=>array_values(array_filter($request,function($e){return $e['codigo']==28;}))[0],
-                "aporte_sena"=>array_values(array_filter($request,function($e){return $e['codigo']==31;}))[0],
-                "aporte_icbf"=>array_values(array_filter($request,function($e){return $e['codigo']==30;}))[0],
-                "aporte_inst"=>array_values(array_filter($request,function($e){return $e['codigo']==33;}))[0],
-                "aporte_esap"=>array_values(array_filter($request,function($e){return $e['codigo']==32;}))[0],
+                "salud_empresa"=>array_values(array_filter(is_array($request ?? null) ? $request : [],function($e){return $e['codigo']==26;}))[0],
+                "pension_empresa"=>array_values(array_filter(is_array($request ?? null) ? $request : [],function($e){return $e['codigo']==25;}))[0],
+                "aporte_ccf"=>array_values(array_filter(is_array($request ?? null) ? $request : [],function($e){return $e['codigo']==28;}))[0],
+                "aporte_sena"=>array_values(array_filter(is_array($request ?? null) ? $request : [],function($e){return $e['codigo']==31;}))[0],
+                "aporte_icbf"=>array_values(array_filter(is_array($request ?? null) ? $request : [],function($e){return $e['codigo']==30;}))[0],
+                "aporte_inst"=>array_values(array_filter(is_array($request ?? null) ? $request : [],function($e){return $e['codigo']==33;}))[0],
+                "aporte_esap"=>array_values(array_filter(is_array($request ?? null) ? $request : [],function($e){return $e['codigo']==32;}))[0],
             ];
         }
 
@@ -225,26 +225,26 @@
                 $arrFunciones = $con->select_all($sql);
                 $arrData = [];
                 if(!empty($arrFunciones)){
-                    $total = count($arrFunciones);
+                    $total = count(is_array($arrFunciones ?? null) ? $arrFunciones : []);
                     for ($i=0; $i < $total ; $i++) {
                         $e = $arrFunciones[$i];
                         $idFuncion = $e['id'];
                         $sqlTipos = "SELECT * FROM hum_caracterizacion_tipo WHERE funcion_id = $idFuncion ORDER BY orden ";
                         $arrTipos = $con->select_all($sqlTipos);
                         if(!empty($arrTipos)){
-                            $totalTipos = count($arrTipos);
+                            $totalTipos = count(is_array($arrTipos ?? null) ? $arrTipos : []);
                             for ($j=0; $j < $totalTipos ; $j++) {
                                 $idTipo = $arrTipos[$j]['id'];
                                 $sqlRequisitos = "SELECT * FROM hum_caracterizacion_requisito WHERE tipo_id = $idTipo";
                                 $arrRequisitos = $con->select_all($sqlRequisitos);
-                                $totalRequisitos = count($arrRequisitos);
+                                $totalRequisitos = count(is_array($arrRequisitos ?? null) ? $arrRequisitos : []);
                                 for ($k=0; $k < $totalRequisitos ; $k++) {
                                     $arrRequisitos[$k]['is_checked'] = 0;
                                 }
                                 $arrTipos[$j]['requisitos'] = $arrRequisitos;
                                 $arrTipos[$j]['is_checked'] = 1;
                             }
-                            $arrTipos = array_values(array_filter($arrTipos,function($e){return !empty($e['requisitos']);}));
+                            $arrTipos = array_values(array_filter(is_array($arrTipos ?? null) ? $arrTipos : [],function($e){return !empty($e['requisitos']);}));
                             $arrFunciones[$i]['tipos'] = $arrTipos;
                             $arrFunciones[$i]['is_checked'] = 0;
                             array_push($arrData,$arrFunciones[$i]);
@@ -264,15 +264,15 @@
                 $arrCargoRequisitos = $con->select_all($sql);
 
                 if(!empty($arrCargoRequisitos)){
-                    for ($j=0; $j < count($dataRequisitos) ; $j++) {
+                    for ($j=0; $j < count(is_array($dataRequisitos ?? null) ? $dataRequisitos : []) ; $j++) {
                         $areas = $dataRequisitos[$j];
                         $tipos = $areas['tipos'];
-                        for ($k=0; $k < count($tipos) ; $k++) {
+                        for ($k=0; $k < count(is_array($tipos ?? null) ? $tipos : []) ; $k++) {
                             $tipo = $tipos[$k];
                             $requisitos = $tipo['requisitos'];
-                            for ($l=0; $l < count($requisitos)  ; $l++) {
+                            for ($l=0; $l < count(is_array($requisitos ?? null) ? $requisitos : [])  ; $l++) {
                                 $requisito = $requisitos[$l];
-                                $cargoReq = array_filter($arrCargoRequisitos,function($e)use($requisito,$areas,$tipo){
+                                $cargoReq = array_filter(is_array($arrCargoRequisitos ?? null) ? $arrCargoRequisitos : [],function($e)use($requisito,$areas,$tipo){
                                     return $requisito['id'] == $e['requisito_id'] && $tipo['id'] == $e['tipo_id']
                                     && $areas['id'] == $e['funciones_id'];
                                 });
@@ -281,10 +281,10 @@
                                 $requisitos[$l] = $requisito;
                             }
                             $tipos[$k]['requisitos'] = $requisitos;
-                            $tipos[$k]['is_checked'] = !empty(array_filter($requisitos,function($e){return $e['is_checked'] == 1;})) ? 1 : 0;
+                            $tipos[$k]['is_checked'] = !empty(array_filter(is_array($requisitos ?? null) ? $requisitos : [],function($e){return $e['is_checked'] == 1;})) ? 1 : 0;
                         }
                         $dataRequisitos[$j]['tipos'] = $tipos;
-                        $dataRequisitos[$j]['is_checked'] = !empty(array_filter($tipos,function($e){return $e['is_checked'] == 1;})) ? 1 : 0;
+                        $dataRequisitos[$j]['is_checked'] = !empty(array_filter(is_array($tipos ?? null) ? $tipos : [],function($e){return $e['is_checked'] == 1;})) ? 1 : 0;
                     }
                 }
                 

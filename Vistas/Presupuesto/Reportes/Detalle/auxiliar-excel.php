@@ -9,8 +9,10 @@
     $strNombreCuenta = "";
     $strFuente = $filtros['fuente'];
     $strNombreFuente = "";
-    $strFechaInicial = date_format(date_create($filtros['fecha_inicial']),"d/m/Y");
-    $strFechaFinal = date_format(date_create($filtros['fecha_final']),"d/m/Y");
+    $strFechaIniObj = !empty($filtros['fecha_inicial']) ? date_create($filtros['fecha_inicial']) : false;
+    $strFechaFinObj = !empty($filtros['fecha_final']) ? date_create($filtros['fecha_final']) : false;
+    $strFechaInicial = $strFechaIniObj !== false ? date_format($strFechaIniObj,"d/m/Y") : "";
+    $strFechaFinal = $strFechaFinObj !== false ? date_format($strFechaFinObj,"d/m/Y") : "";
     $intVigencia = $filtros['vigencia_gasto'];
     $strSeccion = $filtros['dependencia'];
     $strPago = $filtros['medio_pago'];
@@ -206,8 +208,8 @@
     $row = 12;
     $formato = "#,##0.00";
     foreach ($arrDetalle as $det) {
-        $strFecha = date_create($ddetata['fecha']);
-        $strFechaFormat = date_format($strFecha,"d/m/Y");
+        $strFecha = !empty($det['fecha']) ? date_create($det['fecha']) : false;
+        $strFechaFormat = $strFecha !== false ? date_format($strFecha,"d/m/Y") : ($det['fecha'] ?? "");
         if($det['tipo'] == "T"){
             $objPHPExcel-> getActiveSheet ()
             -> getStyle ("A$row:G$row")

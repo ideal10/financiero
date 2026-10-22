@@ -4,7 +4,7 @@
     $strTitulo = $data['titulo_pagina'];
     $arrData = $data['data'];
     $arrVigencias = $data['vigencias'];
-    $arrPeriodos = count($arrData) > 0 ? $arrData[0]['meta']['periodos'] : [];
+    $arrPeriodos = count(is_array($arrData ?? null) ? $arrData : []) > 0 ? $arrData[0]['meta']['periodos'] : [];
     $arrVigenciasSeleccionadas = [];
 
     $colores = getColores();
@@ -70,7 +70,7 @@
     ];
 
     $fuentes = $arrData['fuentes'];
-    $totalFuentes = count($fuentes);
+    $totalFuentes = count(is_array($fuentes ?? null) ? $fuentes : []);
 
     //Seguimiento físico
 

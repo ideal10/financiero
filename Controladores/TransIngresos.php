@@ -1,7 +1,7 @@
 <?php
     class TransIngresos extends Controllers{
         public function __construct(){
-            session_start();
+            if (session_status() === PHP_SESSION_NONE) { session_start(); }
             parent::__construct();
             if(empty($_SESSION)){
                 header("location: ".URL);
@@ -278,7 +278,7 @@
                         if($arrIngreso['tipo']=="C"){
 
                             $arrDetalles = $this->model->selectDetRecaudo($codigo,true);
-                            $rows = count($arrDetalles);
+                            $rows = count(is_array($arrDetalles ?? null) ? $arrDetalles : []);
                             for ($i=0; $i < $rows ; $i++) {
                                 $det = $arrDetalles[$i];
                                 if($arrIngreso['terceros'] == ""){
@@ -290,8 +290,8 @@
                                         $arrDetalles[$i]['nombre_clasificadora'] =$nombreClasificador;
                                     }
                                 }
-                                $seccion = array_values(array_filter($arrSecciones,function($e) use($det){return $det['seccion'] ==$e['codigo'];}))[0];
-                                $fuente = array_values(array_filter($fuenteData,function($e) use($det){return $det['fuente'] ==$e['codigo'];}))[0];
+                                $seccion = array_values(array_filter(is_array($arrSecciones ?? null) ? $arrSecciones : [],function($e) use($det){return $det['seccion'] ==$e['codigo'];}))[0];
+                                $fuente = array_values(array_filter(is_array($fuenteData ?? null) ? $fuenteData : [],function($e) use($det){return $det['fuente'] ==$e['codigo'];}))[0];
                                 $concepto = explode("-",$arrDetalles[$i]['concepto']);
                                 $arrDetalles[$i]['seccion'] = $seccion['codigo'];
                                 $arrDetalles[$i]['nombre_seccion'] = $seccion['nombre'];
@@ -323,7 +323,7 @@
                     }else{
                         $data = getConsecutivos("trans_servicios","codigo");
                         $request['status']=false;
-                        $request['consecutivo'] = $data[count($data)-1]['id'];
+                        $request['consecutivo'] = $data[count(is_array($data ?? null) ? $data : [])-1]['id'];
                     }
                     echo json_encode($request,JSON_UNESCAPED_UNICODE);
                 }
@@ -441,7 +441,7 @@
                         if($arrIngreso['tipo']=="C"){
 
                             $arrDetalles = $this->model->selectDetSancion($codigo,true);
-                            $rows = count($arrDetalles);
+                            $rows = count(is_array($arrDetalles ?? null) ? $arrDetalles : []);
                             for ($i=0; $i < $rows ; $i++) {
                                 $det = $arrDetalles[$i];
                                 if($arrIngreso['terceros'] == ""){
@@ -453,8 +453,8 @@
                                         $arrDetalles[$i]['nombre_clasificadora'] =$nombreClasificador;
                                     }
                                 }
-                                $seccion = array_values(array_filter($arrSecciones,function($e) use($det){return $det['seccion'] ==$e['codigo'];}))[0];
-                                $fuente = array_values(array_filter($fuenteData,function($e) use($det){return $det['fuente'] ==$e['codigo'];}))[0];
+                                $seccion = array_values(array_filter(is_array($arrSecciones ?? null) ? $arrSecciones : [],function($e) use($det){return $det['seccion'] ==$e['codigo'];}))[0];
+                                $fuente = array_values(array_filter(is_array($fuenteData ?? null) ? $fuenteData : [],function($e) use($det){return $det['fuente'] ==$e['codigo'];}))[0];
                                 $concepto = explode("-",$arrDetalles[$i]['concepto']);
                                 $arrDetalles[$i]['seccion'] = $seccion['codigo'];
                                 $arrDetalles[$i]['nombre_seccion'] = $seccion['nombre'];
@@ -486,7 +486,7 @@
                     }else{
                         $data = getConsecutivos("trans_servicios","codigo");
                         $request['status']=false;
-                        $request['consecutivo'] = $data[count($data)-1]['id'];
+                        $request['consecutivo'] = $data[count(is_array($data ?? null) ? $data : [])-1]['id'];
                     }
                     echo json_encode($request,JSON_UNESCAPED_UNICODE);
                 }

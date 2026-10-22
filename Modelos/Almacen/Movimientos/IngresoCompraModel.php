@@ -50,7 +50,7 @@
             WHERE dc.vigencia = '$params[vigRp]' AND dc.tipo_mov = '201' $searchRp $searchTercero
             GROUP BY dc.consvigencia ORDER BY dc.consvigencia ASC";
             $row_total = $this->select_all($sql_total);
-            $totalRegistros = count($row_total);
+            $totalRegistros = count(is_array($row_total ?? null) ? $row_total : []);
 
             $totalPaginas = intval($totalRegistros > 0 ? ceil($totalRegistros/$params["limitePagina"]) : 0);
             $totalPaginas = $totalPaginas == 0 ? 1 : $totalPaginas;

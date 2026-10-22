@@ -22,7 +22,7 @@
         $totalPages = $totalPages == 0 ? 1 : $totalPages;
 
         if($totalRecords > 0){
-            $total = count ($request);
+            $total = count(is_array($request ?? null) ? $request : []);
             for ($i=0; $i < $total ; $i++) {
                 $sql = "SELECT ban.codigo, ban.nombre,te.numero_cuenta as cuenta
                 FROM teso_cuentas_terceros te
@@ -114,7 +114,7 @@
             $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
             $totalPages = $totalPages == 0 ? 1 : $totalPages;
             $request = $con->select_all($sql);
-            $total = count($request);
+            $total = count(is_array($request ?? null) ? $request : []);
             for ($i=0; $i < $total ; $i++) {
                 $data = $request[$i];
                 $fecha = substr($data['fecha'],0,4);
@@ -183,26 +183,26 @@
             $arrFunciones = $con->select_all($sql);
             $arrData = [];
             if(!empty($arrFunciones)){
-                $total = count($arrFunciones);
+                $total = count(is_array($arrFunciones ?? null) ? $arrFunciones : []);
                 for ($i=0; $i < $total ; $i++) {
                     $e = $arrFunciones[$i];
                     $idFuncion = $e['id'];
                     $sqlTipos = "SELECT * FROM hum_caracterizacion_tipo WHERE funcion_id = $idFuncion ORDER BY orden ";
                     $arrTipos = $con->select_all($sqlTipos);
                     if(!empty($arrTipos)){
-                        $totalTipos = count($arrTipos);
+                        $totalTipos = count(is_array($arrTipos ?? null) ? $arrTipos : []);
                         for ($j=0; $j < $totalTipos ; $j++) {
                             $idTipo = $arrTipos[$j]['id'];
                             $sqlRequisitos = "SELECT * FROM hum_caracterizacion_requisito WHERE tipo_id = $idTipo";
                             $arrRequisitos = $con->select_all($sqlRequisitos);
-                            $totalRequisitos = count($arrRequisitos);
+                            $totalRequisitos = count(is_array($arrRequisitos ?? null) ? $arrRequisitos : []);
                             for ($k=0; $k < $totalRequisitos ; $k++) {
                                 $arrRequisitos[$k]['is_checked'] = 0;
                             }
                             $arrTipos[$j]['requisitos'] = $arrRequisitos;
                             $arrTipos[$j]['is_checked'] = 1;
                         }
-                        $arrTipos = array_values(array_filter($arrTipos,function($e){return !empty($e['requisitos']);}));
+                        $arrTipos = array_values(array_filter(is_array($arrTipos ?? null) ? $arrTipos : [],function($e){return !empty($e['requisitos']);}));
                         $arrFunciones[$i]['tipos'] = $arrTipos;
                         $arrFunciones[$i]['is_checked'] = 0;
                         array_push($arrData,$arrFunciones[$i]);
@@ -210,7 +210,7 @@
                 }
             }
             $dataRequisitos = $arrData;
-            $totalCargos = count($request);
+            $totalCargos = count(is_array($request ?? null) ? $request : []);
             for ($i=0; $i < $totalCargos ; $i++) {
                 $id = $request[$i]['codigo'];
                 $sql = "SELECT hf.id as funciones_id, ht.id as tipo_id, hr.id as requisito_id
@@ -221,15 +221,15 @@
                 WHERE hr.estado = 'S' AND ht.estado = 'S' AND hf.estado = 'S' AND pr.cargo_id = $id";
                 $arrCargoRequisitos = $con->select_all($sql);
                 if(!empty($arrCargoRequisitos)){
-                    for ($j=0; $j < count($dataRequisitos) ; $j++) {
+                    for ($j=0; $j < count(is_array($dataRequisitos ?? null) ? $dataRequisitos : []) ; $j++) {
                         $areas = $dataRequisitos[$j];
                         $tipos = $areas['tipos'];
-                        for ($k=0; $k < count($tipos) ; $k++) {
+                        for ($k=0; $k < count(is_array($tipos ?? null) ? $tipos : []) ; $k++) {
                             $tipo = $tipos[$k];
                             $requisitos = $tipo['requisitos'];
-                            for ($l=0; $l < count($requisitos)  ; $l++) {
+                            for ($l=0; $l < count(is_array($requisitos ?? null) ? $requisitos : [])  ; $l++) {
                                 $requisito = $requisitos[$l];
-                                $cargoReq = array_filter($arrCargoRequisitos,function($e)use($requisito,$areas,$tipo){
+                                $cargoReq = array_filter(is_array($arrCargoRequisitos ?? null) ? $arrCargoRequisitos : [],function($e)use($requisito,$areas,$tipo){
                                     return $requisito['id'] == $e['requisito_id'] && $tipo['id'] == $e['tipo_id']
                                     && $areas['id'] == $e['funciones_id'];
                                 });
@@ -238,10 +238,10 @@
                                 $requisitos[$l] = $requisito;
                             }
                             $tipos[$k]['requisitos'] = $requisitos;
-                            $tipos[$k]['is_checked'] = !empty(array_filter($requisitos,function($e){return $e['is_checked'] == 1;})) ? 1 : 0;
+                            $tipos[$k]['is_checked'] = !empty(array_filter(is_array($requisitos ?? null) ? $requisitos : [],function($e){return $e['is_checked'] == 1;})) ? 1 : 0;
                         }
                         $dataRequisitos[$j]['tipos'] = $tipos;
-                        $dataRequisitos[$j]['is_checked'] = !empty(array_filter($tipos,function($e){return $e['is_checked'] == 1;})) ? 1 : 0;
+                        $dataRequisitos[$j]['is_checked'] = !empty(array_filter(is_array($tipos ?? null) ? $tipos : [],function($e){return $e['is_checked'] == 1;})) ? 1 : 0;
                     }
                 }
                 $request[$i]['requisitos'] = $dataRequisitos;
@@ -330,7 +330,7 @@
                 3=>"OBRA O LABOR",
                 4=>"APRENDIZ",
             ];
-            $total = count($request);
+            $total = count(is_array($request ?? null) ? $request : []);
             for ($i=0; $i < $total ; $i++) {
                 $contrato = $request[$i];
                 $sql = "SELECT vinculacion,ptto_salario,ptto_pago,ptto_para 
@@ -447,14 +447,14 @@
             ORDER BY cpp.id";
         $request = $con->select_all($sql);
         // Proyectos inversion con traslados
-        $total = count($request);
+        $total = count(is_array($request ?? null) ? $request : []);
         for ($i=0; $i < $total ; $i++) {
             $element = $request[$i];
             $sql="SELECT bpim,programatico,fuente,codigo_vigenciag,medio_pago FROM ccpet_traslados WHERE bpim = '$element[codigo]' AND programatico = '$element[indicador]' AND vigencia = $intVigencia";
             $arrTraslado = $con->select_all($sql);
             foreach ($arrTraslado as $det) {
                 if($element['codigo']==$det['bpim'] && $element['indicador']==$det['programatico']){
-                    $arrExiste = array_filter($request,function($e) use($det){
+                    $arrExiste = array_filter(is_array($request ?? null) ? $request : [],function($e) use($det){
                         return $det['bpim']==$e['codigo'] && $det['programatico'] == $e['indicador'] && $det['fuente'] == $e['fuente'];
                     });
                     if(empty($arrExiste)){
@@ -468,14 +468,14 @@
             }
         }
         // Proyectos inversion con adición
-        $total = count($request);
+        $total = count(is_array($request ?? null) ? $request : []);
         for ($i=0; $i < $total ; $i++) {
             $element = $request[$i];
             $sql="SELECT bpim,programatico,fuente,codigo_vigenciag,medio_pago FROM ccpet_adiciones WHERE bpim = '$element[codigo]' AND programatico = '$element[indicador]' AND vigencia = $intVigencia";
             $arrTraslado = $con->select_all($sql);
             foreach ($arrTraslado as $det) {
                 if($element['codigo']==$det['bpim'] && $element['indicador']==$det['programatico']){
-                    $arrExiste = array_filter($request,function($e) use($det){
+                    $arrExiste = array_filter(is_array($request ?? null) ? $request : [],function($e) use($det){
                         return $det['bpim']==$e['codigo'] && $det['programatico'] == $e['indicador'] && $det['fuente'] == $e['fuente'];
                     });
                     if(empty($arrExiste)){
@@ -491,7 +491,7 @@
 
         $arrProyectos = $request;
         $arrProCreados = [];
-        $totalProyectos = count($arrProyectos);
+        $totalProyectos = count(is_array($arrProyectos ?? null) ? $arrProyectos : []);
         if($totalProyectos > 0){
             for ($i=0; $i < $totalProyectos; $i++) {
                 $element = $arrProyectos[$i];
@@ -506,7 +506,7 @@
                     $arrProyectos[$i]['rubro'].=$arrProyectos[$i]['fuente']."-".$arrProyectos[$i]['seccion']."-".$arrProyectos[$i]['vigencia']."-".$arrProyectos[$i]['pago'];
                 }
             }
-            $arrProCreados = array_values(array_filter($arrProyectos,function($e){return $e['fuente']!="";}));
+            $arrProCreados = array_values(array_filter(is_array($arrProyectos ?? null) ? $arrProyectos : [],function($e){return $e['fuente']!="";}));
         }
         //dep($arrProCreados);exit;
         $arrSectores = $con->select_all('SELECT DISTINCT codigo, nombre FROM ccpetsectores');

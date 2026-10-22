@@ -9,10 +9,10 @@
         public function load($controllerFile){
 			$arrView = explode("/",$controllerFile);
 			$arrView[0] = "Vistas";
-			if(count($arrView) >2){
-				unset($arrView[count($arrView)-1]);
+			if(count(is_array($arrView ?? null) ? $arrView : []) >2){
+				unset($arrView[count(is_array($arrView ?? null) ? $arrView : [])-1]);
 			}else{
-				$arrView[count($arrView)-1] = explode(".",$arrView[count($arrView)-1])[0];
+				$arrView[count(is_array($arrView ?? null) ? $arrView : [])-1] = explode(".",$arrView[count(is_array($arrView ?? null) ? $arrView : [])-1])[0];
 			}
 			$this->modelFile = str_replace("Controladores","Modelos",$controllerFile);
             $this->modelFile = str_replace(".php","Model.php",$this->modelFile);

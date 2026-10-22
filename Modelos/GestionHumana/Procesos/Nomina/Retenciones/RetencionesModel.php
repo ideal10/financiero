@@ -91,7 +91,7 @@
             WHERE fecha BETWEEN '$strFechaInicial' AND '$strFechaFinal' AND id LIKE '$strCodigo%'
             ORDER BY id DESC";
             $request = $this->select_all($sql);
-            $total = count($request);
+            $total = count(is_array($request ?? null) ? $request : []);
             for ($i=0; $i < $total; $i++) {
                 $request[$i]['is_status'] = $request[$i]['estado'] =="S"? 1 : 0;
             }
@@ -157,7 +157,7 @@
                         LEFT JOIN terceros t ON det.cedulanit = t.cedulanit
                         WHERE det.id_nom = $this->intConsecutivo";
                         $arrDetalle = $this->select_all($sql);
-                        $total = count($arrDetalle);
+                        $total = count(is_array($arrDetalle ?? null) ? $arrDetalle : []);
                         for ($i=0; $i < $total ; $i++) {
                             $det = $arrDetalle[$i];
                             $det['descuentos'] = [];

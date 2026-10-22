@@ -1,7 +1,7 @@
 <?php
 class SeleccionCuentasIngresos extends Controllers{
     public function __construct(){
-        session_start();
+        if (session_status() === PHP_SESSION_NONE) { session_start(); }
         parent::__construct();
         if(!isset($_SESSION['login'])){
             header("location: ".URL);
@@ -115,7 +115,7 @@ class SeleccionCuentasIngresos extends Controllers{
 
             $this->model->eliminaAuxiliaresDeRubro($rubro, $codigoDependencia);
 
-            if (count($arrCuentasAuxiliares) > 0) {
+            if (count(is_array($arrCuentasAuxiliares ?? null) ? $arrCuentasAuxiliares : []) > 0) {
                 $this->model->insertCuentasAuxiliares($rubro,$isCpc, $codigoDependencia, $arrCuentasAuxiliares);
             }
 

@@ -96,7 +96,7 @@
                     $this->con->update($sql,$arrValores);
                 }else{
                     $strColumnas = implode(",",$arrColumnas).",id_modulo";
-                    $strValores = implode(",",array_fill(0,count($arrColumnas),"?")).",?";
+                    $strValores = implode(",",array_fill(0,count(is_array($arrColumnas ?? null) ? $arrColumnas : []),"?")).",?";
                     $sql = "INSERT INTO niveles ($strColumnas) VALUES($strValores)";
                     $id = $this->con->insert($sql,$arrValores);
                     $this->con->update("UPDATE niveles SET id_nivel = ? WHERE id = ?",[$id,$id]);

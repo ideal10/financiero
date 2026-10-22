@@ -15,7 +15,7 @@
     require_once BASE_URL."/vendor/autoload.php";
 
     if (session_status() === PHP_SESSION_NONE) {
-        session_start();
+        if (session_status() === PHP_SESSION_NONE) { session_start(); }
     }
     require_once BASE_URL."/Librerias/core/Errores.php";
     require_once BASE_URL."/Librerias/core/Mysql.php";
@@ -45,7 +45,7 @@
 
 			foreach ($lineas as $linea) {
 				$partes = explode('<->', $linea);
-				if (count($partes) === 2 && trim($partes[0]) === $dominio) {
+				if (count(is_array($partes ?? null) ? $partes : []) === 2 && trim($partes[0]) === $dominio) {
 					$codigo = trim($partes[1]);
 					break;
 				}
@@ -200,8 +200,8 @@
         $con = getConexion();
         $sql = "SELECT nombre FROM $tabla";
         $arrFunciones = $con->select_all($sql);
-        $total = count($arrFunciones);
-        $totalNew = count($funciones);
+        $total = count(is_array($arrFunciones ?? null) ? $arrFunciones : []);
+        $totalNew = count(is_array($funciones ?? null) ? $funciones : []);
         if($totalNew > 0){
             if($total > 0){
                 $arrFunciones = array_column($arrFunciones,"nombre");
@@ -301,7 +301,7 @@
         $request['esap_nombre'] = $request['esap_cod'] != "" ? getNombreTercero($request['esap_cod']) : "";
         $request['arl_nombre'] = $request['arl_doc'] != "" ? getNombreTercero($request['arl_doc']) : "";
         $sql = "SELECT nom_mnpio as nombre FROM danemnpio WHERE danemnpio = '{$request['mnpio']}' AND danedpto = '{$request['depto']}'";
-        $request['nombre_municipio'] = $con->select($sql)['nombre'];
+        $request['nombre_municipio'] = $con->select($sql)['nombre'] ?? '';
         return $request;
     }
     function searchUser(string $cedula){
@@ -343,7 +343,7 @@
         FROM terceros";
         $request = $con->select_all($sql);
         if(!empty($request)){
-            $total = count($request);
+            $total = count(is_array($request ?? null) ? $request : []);
             for ($i=0; $i < $total ; $i++) {
                 $sql = "SELECT ban.codigo, ban.nombre,te.numero_cuenta as cuenta
                 FROM teso_cuentas_terceros te
@@ -422,7 +422,7 @@
         $con = getConexion();
         $sql = "SELECT ruta_opcion, modulo FROM opciones WHERE $condition";
         $request = $con->select($sql);
-        $route = $request['ruta_opcion'];
+        $route = $request['ruta_opcion'] ?? '';
 
         $sqlRoutes = "SELECT op.ruta_opcion,rol.id_rol as rol
         FROM usuarios usu
@@ -547,7 +547,7 @@
 
         $request = $con->select_all($sql);
         if($volcar){
-            $total = count($request);
+            $total = count(is_array($request ?? null) ? $request : []);
             for ($i=0; $i < $total ; $i++) {
                 if($request[$i]['debito'] == "S"){
                     $request[$i]['debito'] = "N";
@@ -559,7 +559,7 @@
             }
         }
         if($tipoCuenta!=""){
-            $request = array_values(array_filter($request,function($e)use($tipoCuenta){
+            $request = array_values(array_filter(is_array($request ?? null) ? $request : [],function($e)use($tipoCuenta){
                 if($tipoCuenta=="debito"){return $e['debito'] == "S";}
                 else if($tipoCuenta=="credito"){return $e['credito'] == "S";}
             }));
@@ -934,7 +934,7 @@
         $con = getConexion();
         $sql = "SELECT $columnaEstado as estado FROM $tabla GROUP BY $columnaEstado";
         $request = $con->select_all($sql);
-        $total = count($request);
+        $total = count(is_array($request ?? null) ? $request : []);
         if($total > 0){
             for ($i=0; $i < $total ; $i++) {
                 $request[$i]['estado'] = ESTADOS[$request[$i]['estado']];
@@ -1244,7 +1244,7 @@
         foreach ($arrSectores as $sector) {
             $arrCuentas[]= ["codigo"=>$sector['codigo'],"cuenta"=>$sector['codigo'],"nombre"=>$sector['nombre'],"tipo_inversion"=>"sector","tipo"=>"A"];
             $totalSector = strlen($sector['codigo']);
-            $programas = array_filter($arrProgramas,function($e) use($sector,$totalSector){return $sector['codigo'] == substr($e['codigo'],0,$totalSector);});
+            $programas = array_filter(is_array($arrProgramas ?? null) ? $arrProgramas : [],function($e) use($sector,$totalSector){return $sector['codigo'] == substr($e['codigo'],0,$totalSector);});
             foreach ($programas as $programa) {
                 $codPrograma = formatCodigo($programa['codigo'],[2,2]);
                 $codSubprograma = formatCodigo($programa['codigo'].$programa['codigo_subprograma'],[2,2,4]);
@@ -1252,12 +1252,12 @@
                 $arrCuentas[] = ["codigo"=>$programa['codigo'].$programa['codigo_subprograma'],"cuenta"=>$codSubprograma,"nombre"=>$programa['nombre_subprograma'],"tipo_inversion"=>"subprograma","tipo"=>"A"];
 
                 $totalPrograma = strlen($programa['codigo']);
-                $productos = array_filter($arrProductos,function($e) use($programa,$totalPrograma){return $programa['codigo'] == substr($e['codigo'],0,$totalPrograma);});
+                $productos = array_filter(is_array($arrProductos ?? null) ? $arrProductos : [],function($e) use($programa,$totalPrograma){return $programa['codigo'] == substr($e['codigo'],0,$totalPrograma);});
                 foreach ($productos as $producto) {
                     $codProducto = formatCodigo($programa['codigo'].$programa['codigo_subprograma'].substr($producto['codigo'],4,3),[2,2,4,3]);
                     $arrCuentas[] = ["codigo"=>$producto['codigo'],"cuenta"=>$codProducto,"nombre"=>$producto['nombre'],"tipo_inversion"=>"producto","tipo"=>"A"];
                     $totalProducto = strlen($producto['codigo']);
-                    $programaticos = array_filter($arrProgramatico,function($e) use($producto,$totalProducto){return $producto['codigo'] == substr($e['codigo'],0,$totalProducto);});
+                    $programaticos = array_filter(is_array($arrProgramatico ?? null) ? $arrProgramatico : [],function($e) use($producto,$totalProducto){return $producto['codigo'] == substr($e['codigo'],0,$totalProducto);});
                     foreach ($programaticos as $programatico) {
                         $codProgramatico = formatCodigo(
                             $programa['codigo'].$programa['codigo_subprograma'].substr($producto['codigo'],4,3).substr($programatico['codigo'],7,2),
@@ -1396,7 +1396,7 @@
         $base = 0;
         $resultado = 0;
         foreach ($provisiones as $pro) {
-            $valor = array_values(array_filter($pagos,function($e)use($pro){return $e['tipo_pago'] == $pro;}))[0]['total'];
+            $valor = array_values(array_filter(is_array($pagos ?? null) ? $pagos : [],function($e)use($pro){return $e['tipo_pago'] == $pro;}))[0]['total'];
             if(in_array($pro,$arrDoceava)){
                 $valor = $valor/12;
             }
@@ -1559,7 +1559,7 @@
                             $request = $con->select($sql);
                             if($instruccion != '' && empty($request)){
                                 $partestablas = explode('<->', $instruccion); ///dividir
-                                $numpartes = count($partestablas);
+                                $numpartes = count(is_array($partestablas ?? null) ? $partestablas : []);
                                 for($x=0;$x<$numpartes;$x++){
                                     $sql = $partestablas[$x];
                                     $con->select($sql);
@@ -1645,7 +1645,7 @@
                             $request = $con->select($sql);
                             if($instruccion != '' && empty($request)){
                                 $partestablas= explode('<->', $instruccion); ///dividir
-                                $numpartes=count($partestablas);
+                                $numpartes=count(is_array($partestablas ?? null) ? $partestablas : []);
                                 for($x=0;$x<$numpartes;$x++){
                                     $sql=$partestablas[$x];
                                     $con->select($sql);
@@ -2167,17 +2167,17 @@
             case 'up':
             case 'migrate':
                 $executed = $migrator->migrate();
-                return ['executed' => $executed, 'count' => count($executed)];
+                return ['executed' => $executed, 'count' => count(is_array($executed ?? null) ? $executed : [])];
             case 'rollback':
                 $rolledBack = $migrator->rollbackLastBatch();
-                return ['rolled_back' => $rolledBack, 'count' => count($rolledBack)];
+                return ['rolled_back' => $rolledBack, 'count' => count(is_array($rolledBack ?? null) ? $rolledBack : [])];
             case 'refresh':
                 $result = $migrator->refresh();
                 return [
                     'rolled_back' => $result['rolled_back'],
                     'migrated' => $result['migrated'],
-                    'count_rolled' => count($result['rolled_back']),
-                    'count_migrated' => count($result['migrated'])
+                    'count_rolled' => count(is_array($result['rolled_back'] ?? null) ? $result['rolled_back'] : []),
+                    'count_migrated' => count(is_array($result['migrated'] ?? null) ? $result['migrated'] : [])
                 ];
             case 'status':
                 return ['status' => $migrator->status()];

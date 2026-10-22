@@ -1,7 +1,7 @@
 <?php
 class GastosInicial extends Controllers{
     public function __construct(){
-        session_start();
+        if (session_status() === PHP_SESSION_NONE) { session_start(); }
         parent::__construct();
         if(!isset($_SESSION['login'])){
             header("location: ".URL);
@@ -141,7 +141,7 @@ class GastosInicial extends Controllers{
             $fuente = $_POST['fuente'];
             $valorPresupuesto = $_POST['valor_presupuesto'];
             $arrCuenta = explode("-",$cuenta);
-            $cuentaAuxiliar = count($arrCuenta) > 1 ? $arrCuenta[1] : "";
+            $cuentaAuxiliar = count(is_array($arrCuenta ?? null) ? $arrCuenta : []) > 1 ? $arrCuenta[1] : "";
             $cuentaOriginal = $arrCuenta[0];
             $dataIngreso = [
                 "cuenta" => $cuenta,

@@ -121,7 +121,7 @@
         require_once(dirname(__FILE__).'/lang/spa.php');
         $pdf->setLanguageArray($l);
     }
-    $cantidadObligaciones = count($arrData);
+    $cantidadObligaciones = count(is_array($arrData ?? null) ? $arrData : []);
     $currentIndex = 0;
     $i = 1;
     $intSaltoPagina = 220;
@@ -296,7 +296,7 @@
             }
         }
 
-        $cantidadFirmas = count($firmas);
+        $cantidadFirmas = count(is_array($firmas ?? null) ? $firmas : []);
         $anchoMaximo = 190;
 
         $pdf->setY(240);

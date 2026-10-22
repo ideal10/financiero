@@ -1,7 +1,7 @@
 <?php
     class AmsBridge extends Controllers{
         public function __construct(){
-            session_start();
+            if (session_status() === PHP_SESSION_NONE) { session_start(); }
             parent::__construct();
             if(!isset($_SESSION['login']) || $_SESSION['id'] != 1){
 				header('Location: '.URL);

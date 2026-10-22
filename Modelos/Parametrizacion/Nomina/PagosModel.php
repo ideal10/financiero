@@ -30,8 +30,8 @@
                     $arrData['cod_servicios']
                 ];
                 $request = $this->insert($sql,$arrData);
-                if(count($arrVariables)>0){
-                    $totalVariables = count($arrVariables);
+                if(count(is_array($arrVariables ?? null) ? $arrVariables : [])>0){
+                    $totalVariables = count(is_array($arrVariables ?? null) ? $arrVariables : []);
                     for ($i=0; $i < $totalVariables ; $i++) {
                         $sql_var = "INSERT INTO ccpethumvariables_pro (codigo1, codigo2, estado)
                         VALUES(?,?,?)";
@@ -67,9 +67,9 @@
                     $arrData['cod_servicios']
                 ];
                 $request = $this->update($sql,$arrData);
-                if(count($arrVariables)>0){
+                if(count(is_array($arrVariables ?? null) ? $arrVariables : [])>0){
                     $this->delete("DELETE FROM ccpethumvariables_pro WHERE codigo1 = '$intConsecutivo'");
-                    $totalVariables = count($arrVariables);
+                    $totalVariables = count(is_array($arrVariables ?? null) ? $arrVariables : []);
                     for ($i=0; $i < $totalVariables ; $i++) {
                         $sql = "INSERT INTO ccpethumvariables_pro (codigo1, codigo2, estado)
                         VALUES(?,?,?)";
@@ -90,7 +90,7 @@
         public function selectSearch(){
             $sql = "SELECT codigo,nombre,provision,estado FROM ccpethumvariables ORDER BY codigo ASC";
             $request = $this->select_all($sql);
-            $total = count($request);
+            $total = count(is_array($request ?? null) ? $request : []);
             for ($i=0; $i < $total; $i++) {
                 $request[$i]['is_status'] = $request[$i]['estado'] =="S"? 1 : 0;
                 $request[$i]['is_yellow'] = $request[$i]['codigo'] == $_POST['id_gia']? 1 : 0;
@@ -117,13 +117,13 @@
             $sql = "SELECT * FROM conceptoscontables WHERE (modulo = '2' AND (tipo IN ('FT', 'IN', 'IT', 'CP', 'CT', 'F'))) OR (modulo = '3' AND tipo = 'F2') ORDER BY codigo";
             $request = $this->select_all($sql);
             $arrData = array(
-                "funcionamiento"=>array_values(array_filter($request,function($e){return $e['tipo']=="F";})),
-                "temp_funcionamiento"=>array_values(array_filter($request,function($e){return $e['tipo']=="FT";})),
-                "inversion"=>array_values(array_filter($request,function($e){return $e['tipo']=="IN";})),
-                "temp_inversion"=>array_values(array_filter($request,function($e){return $e['tipo']=="IT";})),
-                "comercio"=>array_values(array_filter($request,function($e){return $e['tipo']=="CP";})),
-                "temp_comercio"=>array_values(array_filter($request,function($e){return $e['tipo']=="CT";})),
-                "servicios"=>array_values(array_filter($request,function($e){return $e['tipo']=="F2";}))
+                "funcionamiento"=>array_values(array_filter(is_array($request ?? null) ? $request : [],function($e){return $e['tipo']=="F";})),
+                "temp_funcionamiento"=>array_values(array_filter(is_array($request ?? null) ? $request : [],function($e){return $e['tipo']=="FT";})),
+                "inversion"=>array_values(array_filter(is_array($request ?? null) ? $request : [],function($e){return $e['tipo']=="IN";})),
+                "temp_inversion"=>array_values(array_filter(is_array($request ?? null) ? $request : [],function($e){return $e['tipo']=="IT";})),
+                "comercio"=>array_values(array_filter(is_array($request ?? null) ? $request : [],function($e){return $e['tipo']=="CP";})),
+                "temp_comercio"=>array_values(array_filter(is_array($request ?? null) ? $request : [],function($e){return $e['tipo']=="CT";})),
+                "servicios"=>array_values(array_filter(is_array($request ?? null) ? $request : [],function($e){return $e['tipo']=="F2";}))
             );
             return $arrData;
         }

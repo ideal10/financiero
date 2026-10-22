@@ -1,7 +1,7 @@
 <?php
     class ReporteEntidad extends Controllers{
         public function __construct(){
-            session_start();
+            if (session_status() === PHP_SESSION_NONE) { session_start(); }
             parent::__construct();
             if(!isset($_SESSION['login'])){
                 header("location: ".URL);
@@ -51,7 +51,7 @@
             $arrSalarios = [];
 
             foreach ($arrDet as $det) {
-                $total = count($arrTempDet);
+                $total = count(is_array($arrTempDet ?? null) ? $arrTempDet : []);
                 if($total > 0){
                     $flag = true;
                     for ($i=0; $i < $total ; $i++) {
@@ -201,7 +201,7 @@
             if($tipo == "salario"){
                 foreach ($arrTipoPagos as $tipo_pago) {
                     $total = 0;
-                    $arrDet = array_values(array_filter($arrData,function($e)use($tercero,$columna,$tipo_pago){return $e["tipo_pago"] == $tipo_pago;}));
+                    $arrDet = array_values(array_filter(is_array($arrData ?? null) ? $arrData : [],function($e)use($tercero,$columna,$tipo_pago){return $e["tipo_pago"] == $tipo_pago;}));
                     if(!empty($arrDet)){
                         array_push($arrNewData,array("tipo"=>"cab","tercero"=>$tercero,"nombre"=> $arrDet[0]['nombre_entidad'],"tipo_dato"=>$arrDet[0]['nombre_variable']));
                     }
@@ -224,7 +224,7 @@
             }else{
                 foreach ($arrTercero as $tercero) {
                     $total = 0;
-                    $arrDet = array_values(array_filter($arrData,function($e)use($tercero,$columna,$tipo){return $e[$columna] == $tercero && $e["tipo"] == $tipo ;}));
+                    $arrDet = array_values(array_filter(is_array($arrData ?? null) ? $arrData : [],function($e)use($tercero,$columna,$tipo){return $e[$columna] == $tercero && $e["tipo"] == $tipo ;}));
                     if(!empty($arrDet)){
                         array_push($arrNewData,array("tipo"=>"cab","tercero"=>$tercero,"nombre"=> $arrDet[0]['nombre_entidad'],"tipo_dato"=>$tipo));
                     }

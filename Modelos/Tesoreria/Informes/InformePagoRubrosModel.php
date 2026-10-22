@@ -149,7 +149,7 @@ class InformePagoRubrosModel extends Mysql {
         }
 
         foreach($cuentas as $key => $val){
-            $detalle = array_filter($this->datos,function($d) use($key){return $key == $d["key"]; });
+            $detalle = array_filter(is_array($this->datos ?? null) ? $this->datos : [],function($d) use($key){return $key == $d["key"]; });
             $total = 0;
             foreach($detalle as $det){
                 $total += $det["valor"];

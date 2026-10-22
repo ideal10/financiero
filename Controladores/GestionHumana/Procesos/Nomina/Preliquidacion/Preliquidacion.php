@@ -1,7 +1,7 @@
 <?php
     class Preliquidacion extends Controllers{
         public function __construct(){
-            session_start();
+            if (session_status() === PHP_SESSION_NONE) { session_start(); }
             parent::__construct();
             if(!isset($_SESSION['login'])){
                 header("location: ".URL);
@@ -152,16 +152,16 @@
                     $horaMensual = $this->model->selectHorasMensuales();
                     $arrDet = $request['novedad_pago'];
                     $arrDetExtras = $request['novedad_extra'];
-                    $arrDetSueldo = array_values(array_filter($arrDet,function($e){return $e['tipo']== "01";}));
+                    $arrDetSueldo = array_values(array_filter(is_array($arrDet ?? null) ? $arrDet : [],function($e){return $e['tipo']== "01";}));
                     $arrVariables = $this->model->selectVariablesPago();
-                    $totalVariables = count($arrVariables);
+                    $totalVariables = count(is_array($arrVariables ?? null) ? $arrVariables : []);
                     $arrContratos = $this->model->selectContratos($intAnio,$intMes);
                     unset($request['novedad_pago'],$request['novedad_extra']);
                     for ($i=0; $i < $totalVariables ; $i++) {
                         $e = $arrVariables[$i];
                         $detalle = [];
                         if($e['codigo']=="01"){
-                            $totalDetVar = count($arrDetSueldo);
+                            $totalDetVar = count(is_array($arrDetSueldo ?? null) ? $arrDetSueldo : []);
                             for ($j=0; $j < $totalDetVar; $j++) {
                                 $sueldo = $arrDetSueldo[$j];
                                 $contrato = array_values(array_filter(
@@ -225,10 +225,10 @@
                                 ]);
                             }
                         }else if($e['codigo']=="02"){
-                            $totalDetVar = count($arrDetExtras);
+                            $totalDetVar = count(is_array($arrDetExtras ?? null) ? $arrDetExtras : []);
                             for ($j=0; $j < $totalDetVar; $j++) {
                                 $extra = $arrDetExtras[$j];
-                                $contrato = array_values(array_filter($arrContratos,function($co)use($extra){return $co['codigo']==$extra['contrato_id'];}))[0];
+                                $contrato = array_values(array_filter(is_array($arrContratos ?? null) ? $arrContratos : [],function($co)use($extra){return $co['codigo']==$extra['contrato_id'];}))[0];
                                 $valorHora = round($extra['salario']/$horaMensual);
                                 $valorExtraDiurna = ($valorHora*1.25)*$extra['ord_diurna'];
                                 $valorExtraNocturna = ($valorHora*1.75)*$extra['ord_nocturna'];
@@ -292,8 +292,8 @@
                                 ]);
                             }
                         }else{
-                            $arrDetOtros = array_values(array_filter($arrDet,function($ot) use($e){return $ot['tipo']== $e['codigo'];}));
-                            $totalDetVar = count($arrDetOtros);
+                            $arrDetOtros = array_values(array_filter(is_array($arrDet ?? null) ? $arrDet : [],function($ot) use($e){return $ot['tipo']== $e['codigo'];}));
+                            $totalDetVar = count(is_array($arrDetOtros ?? null) ? $arrDetOtros : []);
                             for ($j=0; $j < $totalDetVar; $j++) {
                                 $sueldo = $arrDetOtros[$j];
                                 $contrato = array_values(array_filter(
@@ -359,16 +359,16 @@
                                 ]);
                             }
                         }
-                        $arrVariables[$i]['is_checked_salud_empleado'] = count(array_filter($detalle,function($f){return $f['is_checked_salud_empleado'] == 1; })) > 0 ? 1 : 0;
-                        $arrVariables[$i]['is_checked_salud_empresa'] = count(array_filter($detalle,function($f){return $f['is_checked_salud_empresa'] == 1; })) > 0 ? 1 : 0;
-                        $arrVariables[$i]['is_checked_pension_empleado'] = count(array_filter($detalle,function($f){return $f['is_checked_pension_empleado'] == 1; })) > 0 ? 1 : 0;
-                        $arrVariables[$i]['is_checked_pension_empresa'] = count(array_filter($detalle,function($f){return $f['is_checked_pension_empresa'] == 1; })) > 0 ? 1 : 0;
-                        $arrVariables[$i]['is_checked_arl'] = count(array_filter($detalle,function($f){return $f['is_checked_arl'] == 1; })) > 0 ? 1 : 0;
-                        $arrVariables[$i]['is_checked_ccf'] = count(array_filter($detalle,function($f){return $f['is_checked_ccf'] == 1; })) > 0 ? 1 : 0;
-                        $arrVariables[$i]['is_checked_icbf'] = count(array_filter($detalle,function($f){return $f['is_checked_icbf'] == 1; })) > 0 ? 1 : 0;
-                        $arrVariables[$i]['is_checked_sena'] = count(array_filter($detalle,function($f){return $f['is_checked_sena'] == 1; })) > 0 ? 1 : 0;
-                        $arrVariables[$i]['is_checked_inst_tecnico'] = count(array_filter($detalle,function($f){return $f['is_checked_inst_tecnico'] == 1; })) > 0 ? 1 : 0;
-                        $arrVariables[$i]['is_checked_esap'] = count(array_filter($detalle,function($f){return $f['is_checked_esap'] == 1; })) > 0 ? 1 : 0;
+                        $arrVariables[$i]['is_checked_salud_empleado'] = count(array_filter(is_array($detalle ?? null) ? $detalle : [],function($f){return $f['is_checked_salud_empleado'] == 1; })) > 0 ? 1 : 0;
+                        $arrVariables[$i]['is_checked_salud_empresa'] = count(array_filter(is_array($detalle ?? null) ? $detalle : [],function($f){return $f['is_checked_salud_empresa'] == 1; })) > 0 ? 1 : 0;
+                        $arrVariables[$i]['is_checked_pension_empleado'] = count(array_filter(is_array($detalle ?? null) ? $detalle : [],function($f){return $f['is_checked_pension_empleado'] == 1; })) > 0 ? 1 : 0;
+                        $arrVariables[$i]['is_checked_pension_empresa'] = count(array_filter(is_array($detalle ?? null) ? $detalle : [],function($f){return $f['is_checked_pension_empresa'] == 1; })) > 0 ? 1 : 0;
+                        $arrVariables[$i]['is_checked_arl'] = count(array_filter(is_array($detalle ?? null) ? $detalle : [],function($f){return $f['is_checked_arl'] == 1; })) > 0 ? 1 : 0;
+                        $arrVariables[$i]['is_checked_ccf'] = count(array_filter(is_array($detalle ?? null) ? $detalle : [],function($f){return $f['is_checked_ccf'] == 1; })) > 0 ? 1 : 0;
+                        $arrVariables[$i]['is_checked_icbf'] = count(array_filter(is_array($detalle ?? null) ? $detalle : [],function($f){return $f['is_checked_icbf'] == 1; })) > 0 ? 1 : 0;
+                        $arrVariables[$i]['is_checked_sena'] = count(array_filter(is_array($detalle ?? null) ? $detalle : [],function($f){return $f['is_checked_sena'] == 1; })) > 0 ? 1 : 0;
+                        $arrVariables[$i]['is_checked_inst_tecnico'] = count(array_filter(is_array($detalle ?? null) ? $detalle : [],function($f){return $f['is_checked_inst_tecnico'] == 1; })) > 0 ? 1 : 0;
+                        $arrVariables[$i]['is_checked_esap'] = count(array_filter(is_array($detalle ?? null) ? $detalle : [],function($f){return $f['is_checked_esap'] == 1; })) > 0 ? 1 : 0;
                         $arrVariables[$i]['detalle'] = $detalle;
                     }
                     $arrResponse = array(

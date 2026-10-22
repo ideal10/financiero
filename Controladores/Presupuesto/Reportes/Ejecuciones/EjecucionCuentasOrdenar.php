@@ -12,9 +12,9 @@
         public function setCuentaGeneralDatos($arrDetalle,$tipo){
             $cuenta = [];
             if($tipo=="funcionamiento"){
-                $arrGeneral = array_filter($arrDetalle,function($e){return $e['longitud'] == 1 && !isset($e['tipo_inversion']);});
+                $arrGeneral = array_filter(is_array($arrDetalle ?? null) ? $arrDetalle : [],function($e){return $e['longitud'] == 1 && !isset($e['tipo_inversion']);});
             }else if($tipo=="inversion"){
-                $arrGeneral = array_filter($arrDetalle,function($e){return $e['longitud'] == 2 && isset($e['tipo_inversion']);});
+                $arrGeneral = array_filter(is_array($arrDetalle ?? null) ? $arrDetalle : [],function($e){return $e['longitud'] == 2 && isset($e['tipo_inversion']);});
             }else if($tipo=="general"){
                 $arrGeneral = $arrDetalle;
             }
@@ -90,7 +90,7 @@
                     if(!empty($arrClasificadores)){
                         foreach ($arrClasificadores as $clasificador) {
                             $arrClasificador = explode("-",$clasificador);
-                            if(count($arrClasificador) == 2){
+                            if(count(is_array($arrClasificador ?? null) ? $arrClasificador : []) == 2){
                                 if($cuenta['cuenta'] == $arrClasificador[0] && $cuenta['fuente'] == $arrClasificador[1]){
                                     array_push($arrCuentas,$cuenta); 
                                 }
@@ -109,9 +109,9 @@
             if($strCuentaInicial != "" || $strCuentaFinal != ""){
                 $arrCuentaInicial = str_split($strCuentaInicial);
                 $arrCuentaFinal = str_split($strCuentaFinal);
-                $totalCuentaInicial = count($arrCuentaInicial);
-                $totalCuentaFinal = count($arrCuentaFinal);
-                $arrCuentas = array_filter($arrCuentas,function($e)use($strCuentaInicial,$strCuentaFinal,$totalCuentaInicial,$totalCuentaFinal){
+                $totalCuentaInicial = count(is_array($arrCuentaInicial ?? null) ? $arrCuentaInicial : []);
+                $totalCuentaFinal = count(is_array($arrCuentaFinal ?? null) ? $arrCuentaFinal : []);
+                $arrCuentas = array_filter(is_array($arrCuentas ?? null) ? $arrCuentas : [],function($e)use($strCuentaInicial,$strCuentaFinal,$totalCuentaInicial,$totalCuentaFinal){
                     if(isset($e['indicador'])){
                         return substr($e['formato'],0,$totalCuentaInicial) == $strCuentaInicial || substr($e['formato'],0,$totalCuentaFinal) == $strCuentaFinal ;
                     }else{
@@ -326,7 +326,7 @@
             if (!is_array($arrData) || empty($arrData)) {
                 return [];
             }
-            $arrCuentas = array_filter($arrData,function($e)use($cuenta,$tipo){
+            $arrCuentas = array_filter(is_array($arrData ?? null) ? $arrData : [],function($e)use($cuenta,$tipo){
                 if($tipo == "funcionamiento"){
                     return ($e['cuenta'] ?? '') == ($cuenta['cuenta'] ?? '') && ($e['fuente'] ?? '') == ($cuenta['fuente'] ?? '') && ($e['seccion_presupuestal'] ?? '') == ($cuenta['seccion_presupuestal'] ?? '')
                     && ($e['vigencia_gasto'] ?? '') == ($cuenta['vigencia_gasto'] ?? '') && ($e['medio_pago'] ?? '') == ($cuenta['medio_pago'] ?? '') && ($e['area'] ?? '') == ($cuenta['area'] ?? '');

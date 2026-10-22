@@ -7,7 +7,7 @@
         private $calculo;
 
         public function __construct(){
-            session_start();
+            if (session_status() === PHP_SESSION_NONE) { session_start(); }
             parent::__construct();
             $this->novedad = new NovedadModel();
             $this->calculo = new CalculosNovedadModel();
@@ -307,7 +307,7 @@
                     $arrResponse['consecutivos'] = $this->model->selectConsecutivos($intTipo);
                 }else{
                     $consecutivo = $this->model->selectConsecutivos($intTipo);
-                    $consecutivo = $consecutivo[count($consecutivo)-1]['id'];
+                    $consecutivo = $consecutivo[count(is_array($consecutivo ?? null) ? $consecutivo : [])-1]['id'];
                     $arrResponse = array("status"=>false,"consecutivo"=>$consecutivo);
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -391,7 +391,7 @@
                 foreach ($liquidacion as $det) {
                     $det['liquidacion_id'] = $cab['liquidacion_id'];
                     if($det['type'] !="total"){
-                        $total = count($arrTempData);
+                        $total = count(is_array($arrTempData ?? null) ? $arrTempData : []);
                         if($total > 0){
                             $flag = true;
                             for ($i=0; $i < $total; $i++) { 
@@ -425,7 +425,7 @@
             $arrTerceros = array_unique(array_column($arrTempData,"documento"));
             $arrData = [];
             foreach ($arrTerceros as $tercero) {
-                $arr = array_filter($arrTempData,function($e)use($tercero){ return $tercero == $e['documento'];});
+                $arr = array_filter(is_array($arrTempData ?? null) ? $arrTempData : [],function($e)use($tercero){ return $tercero == $e['documento'];});
                 $totalAporteCcf = 0;
                 $totalAporteEsap = 0;
                 $totalAporteIcbf = 0;
@@ -441,9 +441,9 @@
                 $totalEmpleado = 0;
                 $totalResultado = 0;
                 $totalFondo = 0;
-                $arrPagoSalario = array_filter($arr,function($e){return $e['tipo_pago'] == "01";});
+                $arrPagoSalario = array_filter(is_array($arr ?? null) ? $arr : [],function($e){return $e['tipo_pago'] == "01";});
 
-                if(count($arrPagoSalario) > 0){
+                if(count(is_array($arrPagoSalario ?? null) ? $arrPagoSalario : []) > 0){
                     $keys = array_keys($arrPagoSalario);
                     $diasSalario = $arrPagoSalario[$keys[1]]['dias'];
                     $diasNovedad = $arrPagoSalario[$keys[0]]['dias'];

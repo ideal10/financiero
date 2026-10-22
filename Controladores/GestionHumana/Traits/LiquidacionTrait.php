@@ -18,7 +18,7 @@
             $arrLiquidacion = [];
             $arrDescuentos = [];
             $arrRetenciones = [];
-            $total = count($arrNovedades);
+            $total = count(is_array($arrNovedades ?? null) ? $arrNovedades : []);
             for ($i=0; $i < $total; $i++) {
                 $arrNovDet = $arrNovedades[$i]['novedades'];
                 $arrTempDescuentos = $arrNovedades[$i]['descuentos'];
@@ -134,7 +134,7 @@
         public function getCalcRetencionesT(array $arrNovedades,array $arrPorcentajes,array $arrRetencionesGen,int $uvt){
             $arrNovedades = $arrNovedades['novedades'];
             $arrRetenciones = [];
-            $total = count($arrNovedades);
+            $total = count(is_array($arrNovedades ?? null) ? $arrNovedades : []);
             foreach ($arrNovedades as $nov){
                 $constitutivos = 0;
                 $totalFactor = 0;
@@ -143,11 +143,11 @@
                     $strDocumento = $nov['documento'];
                     $strMes = $nov['mes'];
                     
-                    $porcentajeFijo = array_values(array_filter($arrPorcentajes,function($e)use($strDocumento){
+                    $porcentajeFijo = array_values(array_filter(is_array($arrPorcentajes ?? null) ? $arrPorcentajes : [],function($e)use($strDocumento){
                         return $e['documento'] == $strDocumento;
                     }))[0]['porcentaje_fijo'];
     
-                    $dependiente = array_values(array_filter($arrRetencionesGen,function($e)use($strDocumento){return $e['documento'] == $strDocumento;}));
+                    $dependiente = array_values(array_filter(is_array($arrRetencionesGen ?? null) ? $arrRetencionesGen : [],function($e)use($strDocumento){return $e['documento'] == $strDocumento;}));
                     $dependiente = empty($dependiente) ? "N" : $dependiente[0]['dependiente'];
                     $arrTotales = $nov['totales'];
                     $arrVariables = [];
@@ -300,7 +300,7 @@
             if($det['ppe'] == "S"){
                 $intTotalPension = $totalPorcentajePension*$intBaseIBC;
                 $intPensionEmpleado = $intBaseIBC*$det['pension'];
-                $arrPorcentajeFondo = array_values(array_filter($arrFondoSolidario,function($e)use($intBaseIBC){
+                $arrPorcentajeFondo = array_values(array_filter(is_array($arrFondoSolidario ?? null) ? $arrFondoSolidario : [],function($e)use($intBaseIBC){
                     return $intBaseIBC >= $e['rangoinicial'] && $intBaseIBC <= $e['rangofinal'];
                 }));
                 if(!empty($arrPorcentajeFondo)){
@@ -345,7 +345,7 @@
                     $intPensionEmpresa = $intTotalPension;
 
                     //Fondo Solidario
-                    $arrPorcentajeFondo = array_values(array_filter($arrFondoSolidario,function($e)use($intBaseIBC){
+                    $arrPorcentajeFondo = array_values(array_filter(is_array($arrFondoSolidario ?? null) ? $arrFondoSolidario : [],function($e)use($intBaseIBC){
                         return $intBaseIBC >= $e['rangoinicial'] && $intBaseIBC <= $e['rangofinal'];
                     }));
                     if(!empty($arrPorcentajeFondo)){
@@ -423,7 +423,7 @@
             $netoOtrosDescuentos = 0;
             $netoTotalDescuentos = 0;
             $netoTotalPagado = 0;
-            $total = count($arrNovedades);
+            $total = count(is_array($arrNovedades ?? null) ? $arrNovedades : []);
             for ($i=0; $i < $total; $i++) {
                 $totalValor = 0;
                 $totalBaseIBC = 0;
@@ -447,7 +447,7 @@
                 $totalAporteInst = 0;
                 $totalAporteEsap = 0;
                 $arrNovDet = $arrNovedades[$i]['novedades'];
-                $totalDet = count($arrNovDet);
+                $totalDet = count(is_array($arrNovDet ?? null) ? $arrNovDet : []);
                 for ($j=0; $j < $totalDet; $j++) {
                     $det = $arrNovDet[$j];
                     $intDescuento = $det['descuento'];

@@ -106,7 +106,8 @@
                         foreach ($arrPublicacion as $publicacion) {
                             $titulo = ucfirst(strtolower($publicacion['titulos']));
                             $fecha = $publicacion['fecha_inicio'];
-                            $fecha = date_format(date_create($fecha),"d/m/Y");
+                            $fechaObj = !empty($fecha) ? date_create($fecha) : false;
+                            $fecha = $fechaObj !== false ? date_format($fechaObj,"d/m/Y") : "";
                             $imgUrl = URL."/informacion/imagenes/".$publicacion['imgnombre'];
                             $url = "plan-mostrainformacion.php?idinfo=".$publicacion['indices'];
                             $html='

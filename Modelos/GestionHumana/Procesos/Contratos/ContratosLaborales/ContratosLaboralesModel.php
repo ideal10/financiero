@@ -46,26 +46,26 @@
             $request = $this->select_all($sql);
             $arrData = [];
             if(!empty($request)){
-                $total = count($request);
+                $total = count(is_array($request ?? null) ? $request : []);
                 for ($i=0; $i < $total ; $i++) {
                     $e = $request[$i];
                     $idFuncion = $e['id'];
                     $sqlTipos = "SELECT * FROM hum_caracterizacion_tipo WHERE funcion_id = $idFuncion ORDER BY orden ";
                     $arrTipos = $this->select_all($sqlTipos);
                     if(!empty($arrTipos)){
-                        $totalTipos = count($arrTipos);
+                        $totalTipos = count(is_array($arrTipos ?? null) ? $arrTipos : []);
                         for ($j=0; $j < $totalTipos ; $j++) {
                             $idTipo = $arrTipos[$j]['id'];
                             $sqlRequisitos = "SELECT * FROM hum_caracterizacion_requisito WHERE tipo_id = $idTipo";
                             $arrRequisitos = $this->select_all($sqlRequisitos);
-                            $totalRequisitos = count($arrRequisitos);
+                            $totalRequisitos = count(is_array($arrRequisitos ?? null) ? $arrRequisitos : []);
                             for ($k=0; $k < $totalRequisitos ; $k++) {
                                 $arrRequisitos[$k]['is_checked'] = 0;
                             }
                             $arrTipos[$j]['requisitos'] = $arrRequisitos;
                             $arrTipos[$j]['is_checked'] = 1;
                         }
-                        $arrTipos = array_values(array_filter($arrTipos,function($e){return !empty($e['requisitos']);}));
+                        $arrTipos = array_values(array_filter(is_array($arrTipos ?? null) ? $arrTipos : [],function($e){return !empty($e['requisitos']);}));
                         $request[$i]['tipos'] = $arrTipos;
                         $request[$i]['is_checked'] = 0;
                         array_push($arrData,$request[$i]);
@@ -260,7 +260,7 @@
                 $idFuncionario = $data['codfun'];
                 $tipoContrato = 1;
                 $idCargo = $this->selectTempCampoFuncionario("IDCARGO",$idFuncionario);
-                $arrCargo = array_values(array_filter($arrCargos,function($e)use($idCargo){return $idCargo == $e['codigo'];}));
+                $arrCargo = array_values(array_filter(is_array($arrCargos ?? null) ? $arrCargos : [],function($e)use($idCargo){return $idCargo == $e['codigo'];}));
                 $cargo = 0;
                 $cargoRequisitos = [];
                 if(!empty($arrCargo)){
@@ -276,7 +276,7 @@
                 $cesantias = strval($this->selectTempCampoFuncionario("NUMFDC",$idFuncionario));
                 $centro = strval($this->selectTempCampoFuncionario("NUMCC",$idFuncionario));
                 $idPeriodo = $this->selectTempCampoFuncionario("PERLIQ",$idFuncionario);
-                $arrPeriodo = array_values(array_filter($arrPeriodos,function($e)use($idPeriodo){return $idPeriodo == $e['dias'];}));
+                $arrPeriodo = array_values(array_filter(is_array($arrPeriodos ?? null) ? $arrPeriodos : [],function($e)use($idPeriodo){return $idPeriodo == $e['dias'];}));
                 if(!empty($arrPeriodo)){
                     $periodo = $arrPeriodo[0]['codigo'];
                 }

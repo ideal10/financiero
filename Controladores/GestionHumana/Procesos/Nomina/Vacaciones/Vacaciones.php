@@ -1,7 +1,7 @@
 <?php
     class Vacaciones extends Controllers{
         public function __construct(){
-            session_start();
+            if (session_status() === PHP_SESSION_NONE) { session_start(); }
             parent::__construct();
             if(!isset($_SESSION['login'])){
                 header("location: ".URL);
@@ -181,8 +181,8 @@
                         $arrContratos = $this->model->selectContratos();
                         $arrMeses = $this->model->selectMeses();
                         $arrDet = $request['det'];
-                        $totalDet = count($arrDet);
-                        $contrato = array_values(array_filter($arrContratos,function($e)use($request){return $request['doc_funcionario'] == $e['tercero'];}))[0];
+                        $totalDet = count(is_array($arrDet ?? null) ? $arrDet : []);
+                        $contrato = array_values(array_filter(is_array($arrContratos ?? null) ? $arrContratos : [],function($e)use($request){return $request['doc_funcionario'] == $e['tercero'];}))[0];
                         $contrato['salario'] = $request['salario'];
                         $request['contrato'] = $contrato;
                         $request['paga_ibc'] = $request['paga_ibc'] == "S" ? 1 : 0;
@@ -190,7 +190,7 @@
                         $request['paga_para'] = $request['paga_para'] == "S" ? 1 : 0;
                         for ($i=0; $i < $totalDet ; $i++) {
                             $e = $arrDet[$i];
-                            $e['mes'] = array_values(array_filter($arrMeses,function($f)use($e){return $f['id'] == $e['mes'];}))[0];
+                            $e['mes'] = array_values(array_filter(is_array($arrMeses ?? null) ? $arrMeses : [],function($f)use($e){return $f['id'] == $e['mes'];}))[0];
                             $e['valor_dia'] = intval($e['valor_dia']);
                             $e['valor_total'] = intval($e['valor_total']);
                             $arrDet[$i] = $e;

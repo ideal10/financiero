@@ -52,7 +52,7 @@
         public function selectSearch(){
             $sql = "SELECT * FROM humperiodos ORDER BY id_periodo DESC";
             $request = $this->select_all($sql);
-            $total = count($request);
+            $total = count(is_array($request ?? null) ? $request : []);
             for ($i=0; $i < $total; $i++) {
                 $request[$i]['is_status'] = $request[$i]['estado'] =="S"? 1 : 0;
             }

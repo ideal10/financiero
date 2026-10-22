@@ -67,7 +67,7 @@ class SalidaNoContableModel extends Mysql
             $row_inventario[$key]["modelo"] = $this->getModelo($inventario["cod_articulo"]);
         }
 
-        $row_inventario = array_filter($row_inventario, function ($inv) {
+        $row_inventario = array_filter(is_array($row_inventario ?? null) ? $row_inventario : [], function ($inv) {
             return $inv["cantidad_saldo"] != 0;
         });
 
@@ -139,7 +139,7 @@ class SalidaNoContableModel extends Mysql
             }
         }
 
-        if ($inserciones_exitosas === count($items)) {
+        if ($inserciones_exitosas === count(is_array($items ?? null) ? $items : [])) {
             return true;
         } else {
             $sql_cab = "DELETE FROM alm_registro_no_contable WHERE id = $id";

@@ -1,6 +1,6 @@
 <?php
     $arrControllerFile = explode(".php",$controllerFile);
-    $controllerFile = count($arrControllerFile) > 1 ? $controllerFile : $controllerFile.".php";
+    $controllerFile = count(is_array($arrControllerFile ?? null) ? $arrControllerFile : []) > 1 ? $controllerFile : $controllerFile.".php";
 	if(file_exists($controllerFile)){//Validar si el directorio existe
 		require_once($controllerFile);
         $controller = str_replace(".php","",$controller);

@@ -15,7 +15,7 @@
             12=>["nombre"=>"Caracterizacion de vehiculo - carroceria","tabla"=>"trans_caracterizacion_carroceria"],
         ];
         public function __construct(){
-            session_start();
+            if (session_status() === PHP_SESSION_NONE) { session_start(); }
             parent::__construct();
         }
         //Vistas

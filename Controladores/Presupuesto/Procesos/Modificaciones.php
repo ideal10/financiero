@@ -7,7 +7,7 @@
         ];
 
         public function __construct(){
-            session_start();
+            if (session_status() === PHP_SESSION_NONE) { session_start(); }
             parent::__construct();
             if(empty($_SESSION)){
                 header("location: ".URL);
@@ -247,7 +247,7 @@
                         }
 
                         foreach ($planDetalle as $plan) {
-                            $det = array_values(array_filter($detalle,function($e) use($plan){
+                            $det = array_values(array_filter(is_array($detalle ?? null) ? $detalle : [],function($e) use($plan){
                                 return $e['dependencia'] == $plan['dependencia'] &&
                                 $e['vigencia'] == $plan['vigencia'] && 
                                 $e['medio_pago'] == $plan['medio_pago'] &&
@@ -292,7 +292,7 @@
                 $tipoModificacion = intval($_POST['tipo_modificacion']);
                 $strSeccion = strClean($_POST['seccion']);
                 $arrBases = getBases();
-                $base = array_values(array_filter($arrBases,function($e) use($strSeccion){return $e['codigo'] == $strSeccion;}))[0];
+                $base = array_values(array_filter(is_array($arrBases ?? null) ? $arrBases : [],function($e) use($strSeccion){return $e['codigo'] == $strSeccion;}))[0];
 
                 $con = connectBase($base['base'],$base['usuario']);
                 $filtros['con'] = $con;
@@ -347,7 +347,7 @@
             checkPermiso("r","planeacion/procesos/modificacion-proyecto/crear")){
                 $strSeccion = strClean($_POST['seccion']);
                 $arrBases = getBases();
-                $base = array_values(array_filter($arrBases,function($e) use($strSeccion){return $e['codigo'] == $strSeccion;}))[0];
+                $base = array_values(array_filter(is_array($arrBases ?? null) ? $arrBases : [],function($e) use($strSeccion){return $e['codigo'] == $strSeccion;}))[0];
                 $con = connectBase($base['base'],$base['usuario']);
                 $dependencias = getSeccionesPresupuestales("","",$con);
                 echo json_encode($dependencias,JSON_UNESCAPED_UNICODE);

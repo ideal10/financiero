@@ -171,7 +171,7 @@
             $request = $this->select_all($sql);
             $totalRecords = $this->select($sqlTotal)['total'];
 
-            $total = count($request);
+            $total = count(is_array($request ?? null) ? $request : []);
             for ($i=0; $i < $total; $i++) {
                 $request[$i]['is_status'] = $request[$i]['estado'] =="S"? 1 : 0;
             }
@@ -242,7 +242,7 @@
             ORDER BY cab.id DESC";
             $request = $this->select_all($sql);
             if(!empty($request)){
-                $total = count($request);
+                $total = count(is_array($request ?? null) ? $request : []);
                 for ($i=0; $i < $total ; $i++) {
                     $contrato = $request[$i];
                     if($contrato['estado'] =="RENOVADO"){

@@ -26,7 +26,7 @@ class EntradaNoContableModel extends Mysql
 
         }
 
-        $row_rps = array_filter($row_rps, function($rp) {
+        $row_rps = array_filter(is_array($row_rps ?? null) ? $row_rps : [], function($rp) {
             return $rp["saldo"] != 0;
         });
 
@@ -144,7 +144,7 @@ class EntradaNoContableModel extends Mysql
             }
         }
 
-        if ($inserciones_exitosas === count($formulario)) {
+        if ($inserciones_exitosas === count(is_array($formulario ?? null) ? $formulario : [])) {
             return true;
         } else {
             $sql_cab = "DELETE FROM alm_registro_no_contable WHERE id = $id";

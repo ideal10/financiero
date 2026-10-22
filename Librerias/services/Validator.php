@@ -98,7 +98,7 @@
             }else if($type == "integer" || $type =="double"){
                 return $content >= intval($params);
             }else if($type == "array"){
-                return count($content) >= intval($params);
+                return count(is_array($content ?? null) ? $content : []) >= intval($params);
             }
         }
         private function validateMax($content,$params){
@@ -108,7 +108,7 @@
             }else if($type == "integer" || $type =="double"){
                 return $content <= intval($params);
             }else if($type == "array"){
-                return count($content) <= intval($params);
+                return count(is_array($content ?? null) ? $content : []) <= intval($params);
             }
         }
         private function getMessage($field,$rule,$params,$content){

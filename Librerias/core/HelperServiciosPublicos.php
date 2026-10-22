@@ -29,7 +29,7 @@ function getFacturasPendientePago($clienteId, $facturaInicial) {
     $facturas = $con->select_all($sql);
 
     //Elimino facturas con estado 'N'
-    $facturasFiltradas = array_filter($facturas, function($item) {
+    $facturasFiltradas = array_filter(is_array($facturas ?? null) ? $facturas : [], function($item) {
         return $item['estado_pago'] != 'N';
     });
 

@@ -1,7 +1,7 @@
 <?php
     class Solicitud extends Controllers{
         public function __construct(){
-            session_start();
+            if (session_status() === PHP_SESSION_NONE) { session_start(); }
             parent::__construct();
             if(!isset($_SESSION['login'])){
                 header("location: ".URL);
@@ -108,19 +108,19 @@
                     $arrParametros = HelperNomina::getParametrosNomina();
                     $codViatico = 17;
 
-                    $arrSueldo = array_values(array_filter($arrVariablesPago,function($e) use($arrParametros){return $e['codigo'] == $arrParametros['sueldo'];}))[0];
-                    $arrSueldoAprendiz = array_values(array_filter($arrVariablesPago,function($e) use($arrParametros){return $e['codigo'] == $arrParametros['aprendiz_sena'];}))[0];
-                    $arrTransporte = array_values(array_filter($arrVariablesPago,function($e) use($arrParametros){return $e['codigo'] == $arrParametros['aux_transporte'];}))[0];
-                    $arrAlimento = array_values(array_filter($arrVariablesPago,function($e) use($arrParametros){return $e['codigo'] == $arrParametros['sub_alimentacion'];}))[0];
+                    $arrSueldo = array_values(array_filter(is_array($arrVariablesPago ?? null) ? $arrVariablesPago : [],function($e) use($arrParametros){return $e['codigo'] == $arrParametros['sueldo'];}))[0];
+                    $arrSueldoAprendiz = array_values(array_filter(is_array($arrVariablesPago ?? null) ? $arrVariablesPago : [],function($e) use($arrParametros){return $e['codigo'] == $arrParametros['aprendiz_sena'];}))[0];
+                    $arrTransporte = array_values(array_filter(is_array($arrVariablesPago ?? null) ? $arrVariablesPago : [],function($e) use($arrParametros){return $e['codigo'] == $arrParametros['aux_transporte'];}))[0];
+                    $arrAlimento = array_values(array_filter(is_array($arrVariablesPago ?? null) ? $arrVariablesPago : [],function($e) use($arrParametros){return $e['codigo'] == $arrParametros['sub_alimentacion'];}))[0];
                     
-                    $arrPension = array_values(array_filter($arrVariablesPara,function($e) use($arrParametros){return $e['codigo'] == $arrParametros['pension_empleador'] && $e['sector']=="privado";}))[0];
-                    $arrSalud = array_values(array_filter($arrVariablesPara,function($e) use($arrParametros){return $e['codigo'] == $arrParametros['salud_empleador'];}))[0];
-                    $arrCcf = array_values(array_filter($arrVariablesPara,function($e) use($arrParametros){return $e['codigo'] == $arrParametros['cajacompensacion'];}))[0];
-                    $arrArl = array_values(array_filter($arrVariablesPara,function($e) use($arrParametros){return $e['codigo'] == $arrParametros['arp'];}))[0];
-                    $arrIcbf = array_values(array_filter($arrVariablesPara,function($e) use($arrParametros){return $e['codigo'] == $arrParametros['icbf'];}))[0];
-                    $arrSena = array_values(array_filter($arrVariablesPara,function($e) use($arrParametros){return $e['codigo'] == $arrParametros['sena'];}))[0];
-                    $arrEsap = array_values(array_filter($arrVariablesPara,function($e) use($arrParametros){return $e['codigo'] == $arrParametros['esap'];}))[0];
-                    $arrInst = array_values(array_filter($arrVariablesPara,function($e) use($arrParametros){return $e['codigo'] == $arrParametros['iti'];}))[0];
+                    $arrPension = array_values(array_filter(is_array($arrVariablesPara ?? null) ? $arrVariablesPara : [],function($e) use($arrParametros){return $e['codigo'] == $arrParametros['pension_empleador'] && $e['sector']=="privado";}))[0];
+                    $arrSalud = array_values(array_filter(is_array($arrVariablesPara ?? null) ? $arrVariablesPara : [],function($e) use($arrParametros){return $e['codigo'] == $arrParametros['salud_empleador'];}))[0];
+                    $arrCcf = array_values(array_filter(is_array($arrVariablesPara ?? null) ? $arrVariablesPara : [],function($e) use($arrParametros){return $e['codigo'] == $arrParametros['cajacompensacion'];}))[0];
+                    $arrArl = array_values(array_filter(is_array($arrVariablesPara ?? null) ? $arrVariablesPara : [],function($e) use($arrParametros){return $e['codigo'] == $arrParametros['arp'];}))[0];
+                    $arrIcbf = array_values(array_filter(is_array($arrVariablesPara ?? null) ? $arrVariablesPara : [],function($e) use($arrParametros){return $e['codigo'] == $arrParametros['icbf'];}))[0];
+                    $arrSena = array_values(array_filter(is_array($arrVariablesPara ?? null) ? $arrVariablesPara : [],function($e) use($arrParametros){return $e['codigo'] == $arrParametros['sena'];}))[0];
+                    $arrEsap = array_values(array_filter(is_array($arrVariablesPara ?? null) ? $arrVariablesPara : [],function($e) use($arrParametros){return $e['codigo'] == $arrParametros['esap'];}))[0];
+                    $arrInst = array_values(array_filter(is_array($arrVariablesPara ?? null) ? $arrVariablesPara : [],function($e) use($arrParametros){return $e['codigo'] == $arrParametros['iti'];}))[0];
                     
                     $arrCuentasCcpet = $this->model->selectCcpetNomina();
                     $detalle = $arrLiquidacion['detalle'];
@@ -231,7 +231,7 @@
                         ));
                         $intTotal+=$total;
                     }
-                    $arrCuentas = array_values(array_filter($arrCuentas,function($e){return $e['valor'] > 0;}));
+                    $arrCuentas = array_values(array_filter(is_array($arrCuentas ?? null) ? $arrCuentas : [],function($e){return $e['valor'] > 0;}));
                     usort($arrCuentas, function($a,$b){return $a['tipo_pago'] > $b['tipo_pago'];});
                     $arrLiquidacion['detalle'] = $arrCuentas;
                     $arrResponse = array("status"=>true,"data"=>$arrLiquidacion,"total"=>$intTotal);

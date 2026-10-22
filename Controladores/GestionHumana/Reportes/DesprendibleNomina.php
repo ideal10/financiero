@@ -1,7 +1,7 @@
 <?php
     class DesprendibleNomina extends Controllers{
         public function __construct(){
-            session_start();
+            if (session_status() === PHP_SESSION_NONE) { session_start(); }
             parent::__construct();
             if(!isset($_SESSION['login'])){
                 header("location: ".URL);
@@ -33,8 +33,10 @@
                 $intMes = strClean($arrParams[4]);
                 $strCodigo = strClean($arrParams[3]);
                 $request = $this->calcularReporte($intId,$strFechaInicial,$strFechaFinal,$intMes,$strCodigo);
-                $data['fecha_inicial'] =date_format(date_create($strFechaInicial),"d/m/Y");
-                $data['fecha_final'] =date_format(date_create($strFechaFinal),"d/m/Y");
+                $dIniObj = !empty($strFechaInicial) ? date_create($strFechaInicial) : false;
+                $dFinObj = !empty($strFechaFinal) ? date_create($strFechaFinal) : false;
+                $data['fecha_inicial'] = $dIniObj !== false ? date_format($dIniObj,"d/m/Y") : "";
+                $data['fecha_final'] = $dFinObj !== false ? date_format($dFinObj,"d/m/Y") : "";
                 $data['titulo_pagina'] = "DESPRENDIBLE DE NÓMINA";
                 $data['modulo'] = "GESTIÓN HUMANA";
                 $data['nombre_archivo'] ="desprendible_nomina_".rand()*1000;
@@ -107,7 +109,7 @@
                     $totalIngresos=0;
                     $totalFondo=0;
                     $arrIngresos = [];
-                    $detalle = array_values(array_filter($request,function($e)use($nomina){return $nomina == $e['id_nom'];}));
+                    $detalle = array_values(array_filter(is_array($request ?? null) ? $request : [],function($e)use($nomina){return $nomina == $e['id_nom'];}));
                     
                     $arrDescuentos = $this->model->selectDescuentos($intId,$nomina);
                     foreach ($arrDescuentos as $desc) {$totalDescuentos+=$desc['total'];}

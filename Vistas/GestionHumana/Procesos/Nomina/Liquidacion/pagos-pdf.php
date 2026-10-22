@@ -334,14 +334,14 @@
         sort($arrColumnasNomina,SORT_NUMERIC);
         sort($arrColumnasNominaDesc,SORT_NUMERIC);
 
-        $totalFilas = count($arrFilasNomina);
-        $totalColumnas = count($arrColumnasNomina);
-        $totalColumnasDescuentos = count($arrColumnasNominaDesc);
+        $totalFilas = count(is_array($arrFilasNomina ?? null) ? $arrFilasNomina : []);
+        $totalColumnas = count(is_array($arrColumnasNomina ?? null) ? $arrColumnasNomina : []);
+        $totalColumnasDescuentos = count(is_array($arrColumnasNominaDesc ?? null) ? $arrColumnasNominaDesc : []);
         $arrData = [];
         for ($i=0; $i < $totalFilas ; $i++) {
 
             $fila = $arrFilasNomina[$i];
-            $arrFilaEmpleado = array_values(array_filter($data,function($e)use($fila){
+            $arrFilaEmpleado = array_values(array_filter(is_array($data ?? null) ? $data : [],function($e)use($fila){
                 return $e['documento'] == $fila && $e['valor_neto'] > 0 && strpos($e['nombre'],"VACACIONES - SUELDO PERSONAL DE NOMINA") === false;
             }))[0];
 
@@ -372,8 +372,8 @@
             for ($j=0; $j < $totalColumnas; $j++) {
 
                 $columna = $arrColumnasNomina[$j];
-                $arrColumnaEmpleado = array_values(array_filter($data,function($e)use($columna){return $e['tipo_pago'] === $columna && $e['valor_neto'] != 0;}))[0];
-                $arrColumnaValor = array_values(array_filter($data,function($e)use($columna,$fila){return $e['tipo_pago'] === $columna && $fila === $e['documento'] && $e['valor_neto'] != 0;}));
+                $arrColumnaEmpleado = array_values(array_filter(is_array($data ?? null) ? $data : [],function($e)use($columna){return $e['tipo_pago'] === $columna && $e['valor_neto'] != 0;}))[0];
+                $arrColumnaValor = array_values(array_filter(is_array($data ?? null) ? $data : [],function($e)use($columna,$fila){return $e['tipo_pago'] === $columna && $fila === $e['documento'] && $e['valor_neto'] != 0;}));
 
                 foreach ($arrColumnaValor as $columnaValor) {
 
@@ -398,11 +398,11 @@
             for ($j=0; $j < $totalColumnasDescuentos; $j++) {
 
                 $columna = $arrColumnasNominaDesc[$j];
-                $arrColumnaEmpleado = array_values(array_filter($arrDescuentos,function($e)use($columna){return $e['tipo_retencion'] === $columna;}))[0];
-                $arrColumnaValor = array_values(array_filter($arrDescuentos,function($e)use($columna,$fila){return $e['tipo_retencion'] === $columna && $fila == $e['tercero'];}));
+                $arrColumnaEmpleado = array_values(array_filter(is_array($arrDescuentos ?? null) ? $arrDescuentos : [],function($e)use($columna){return $e['tipo_retencion'] === $columna;}))[0];
+                $arrColumnaValor = array_values(array_filter(is_array($arrDescuentos ?? null) ? $arrDescuentos : [],function($e)use($columna,$fila){return $e['tipo_retencion'] === $columna && $fila == $e['tercero'];}));
                 
                 //Se valida cuando hay varios valores del mismo descuento
-                if(count($arrColumnaValor) > 0){
+                if(count(is_array($arrColumnaValor ?? null) ? $arrColumnaValor : []) > 0){
                     $valorDescuento = 0;
                     
                     foreach($arrColumnaValor as $descuento){ $valorDescuento+=$descuento['valor']; }

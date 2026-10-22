@@ -178,7 +178,7 @@
 			$acumulador = 0;
 			$baseTotalRete = 0;
 			$cont = 0;
-			$totalData = count($arrDet);
+			$totalData = count(is_array($arrDet ?? null) ? $arrDet : []);
 			foreach ($arrDet as $data) {
 				if($retencion != $data['nombre_descuentos']){
 					$pdf->SetFont('helvetica','B',7);
@@ -243,7 +243,7 @@
 			$pdf->ln();
 			$fill = true;
 			$total = 0;
-			$totalData = count($arrDet);
+			$totalData = count(is_array($arrDet ?? null) ? $arrDet : []);
 
 			foreach ($arrDet as $data) {
 				$pdf->SetFont('helvetica','B',7);

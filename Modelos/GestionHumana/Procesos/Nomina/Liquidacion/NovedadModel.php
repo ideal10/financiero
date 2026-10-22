@@ -88,17 +88,17 @@
             $strMes = $request[0]['mes'];
 
             $arrTerceros = array_values(array_unique(array_column($request,'documento')));
-            $total = count($arrTerceros);
+            $total = count(is_array($arrTerceros ?? null) ? $arrTerceros : []);
             $arrData = [];
 
             for ($i=0; $i < $total ; $i++) {
                 $tercero = $arrTerceros[$i];
 
-                $arrRetenciones = array_values(array_filter($requestRet,function($e)use($tercero){
+                $arrRetenciones = array_values(array_filter(is_array($requestRet ?? null) ? $requestRet : [],function($e)use($tercero){
                     return $tercero == $e['documento'];
                 }));
 
-                $arrNovedades = array_values(array_filter($request,function($e)use($tercero){
+                $arrNovedades = array_values(array_filter(is_array($request ?? null) ? $request : [],function($e)use($tercero){
                     return $tercero == $e['documento'];
                 }));
 
@@ -134,8 +134,8 @@
                     "retroactivo"=>$intRetroactivo
                 ]);
 
-                $isNovedadSalario = empty(array_filter($arrNovedades,function($e){return !isset($e['novedad']) && $e['tipo'] == "01";}));
-                $totalNovedades = count($arrNovedades);
+                $isNovedadSalario = empty(array_filter(is_array($arrNovedades ?? null) ? $arrNovedades : [],function($e){return !isset($e['novedad']) && $e['tipo'] == "01";}));
+                $totalNovedades = count(is_array($arrNovedades ?? null) ? $arrNovedades : []);
 
                 for ($j=0; $j < $totalNovedades; $j++) {
                     $novedad = $arrNovedades[$j];
@@ -211,7 +211,7 @@
 
                 }
 
-                $arrNovedades = array_values(array_filter($arrNovedades,function($e){
+                $arrNovedades = array_values(array_filter(is_array($arrNovedades ?? null) ? $arrNovedades : [],function($e){
                     return $e['total'] > 0 || ((isset($e['novedad']) && is_numeric($e['salario']))
                     || $this->validarPagosActivados($e));
                 }));
@@ -241,7 +241,7 @@
             $novedad['descuento'] = 0;
             $novedad['retencion'] = 0;
 
-            $arrNovedadDescuento = array_values(array_filter($arrDescuentos,function($e) use($novedad){
+            $arrNovedadDescuento = array_values(array_filter(is_array($arrDescuentos ?? null) ? $arrDescuentos : [],function($e) use($novedad){
                 return $novedad['tipo'] == $e['tipo'];
             }));
 
@@ -296,7 +296,7 @@
             $tercero = $contrato['tercero'];
             $idFuncionario = $contrato['codigo'];
 
-            if(!empty(array_filter($arrNovedades,function($e){return $e['tipo'] == "01";}))){
+            if(!empty(array_filter(is_array($arrNovedades ?? null) ? $arrNovedades : [],function($e){return $e['tipo'] == "01";}))){
                 $sqlVacaciones = "SELECT COALESCE(SUM(det.dias_vaca),0) as dias,
                 COALESCE(SUM(det.valor_total),0) as total,cab.paga_ibc,cab.paga_arl,cab.paga_para,cab.salario
                 FROM hum_vacaciones_det det
@@ -322,7 +322,7 @@
                 $totalDiasNovedad = 0;
                 if(!empty($arrVacaciones) && $arrVacaciones['dias'] > 0){
                     $totalDiasNovedad += $arrVacaciones['dias'];
-                    $tipoVacaciones = array_filter($arrNovedades,function($e){return $e['tipo'] == 40;});
+                    $tipoVacaciones = array_filter(is_array($arrNovedades ?? null) ? $arrNovedades : [],function($e){return $e['tipo'] == 40;});
                     if(empty($tipoVacaciones)){
                         if($intRetroactivo){
                             $salarioNuevo = $contrato['salario'];

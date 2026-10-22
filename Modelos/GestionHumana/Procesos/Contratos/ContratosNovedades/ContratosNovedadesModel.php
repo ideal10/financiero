@@ -48,7 +48,7 @@
             ORDER BY cab.id DESC";
             $request = $this->select_all($sql);
             if(!empty($request)){
-                $total = count($request);
+                $total = count(is_array($request ?? null) ? $request : []);
                 for ($i=0; $i < $total ; $i++) {
                     $idCargo = $request[$i]['cargo_id'];
                     $idContrato = $request[$i]['id'];
@@ -88,7 +88,7 @@
             $request = $this->select_all($sql);
             $dataRequisitos = $this->selectRequisitos();
             if(!empty($request)){
-                $totalCargos = count($request);
+                $totalCargos = count(is_array($request ?? null) ? $request : []);
                 for ($i=0; $i < $totalCargos ; $i++) {
                     $id = $request[$i]['codigo'];
                     $sql = "SELECT hf.id as funciones_id, ht.id as tipo_id, hr.id as requisito_id
@@ -99,15 +99,15 @@
                     WHERE hr.estado = 'S' AND ht.estado = 'S' AND hf.estado = 'S' AND pr.cargo_id = $id";
                     $arrCargoRequisitos = $this->select_all($sql);
                     if(!empty($arrCargoRequisitos)){
-                        for ($j=0; $j < count($dataRequisitos) ; $j++) {
+                        for ($j=0; $j < count(is_array($dataRequisitos ?? null) ? $dataRequisitos : []) ; $j++) {
                             $areas = $dataRequisitos[$j];
                             $tipos = $areas['tipos'];
-                            for ($k=0; $k < count($tipos) ; $k++) {
+                            for ($k=0; $k < count(is_array($tipos ?? null) ? $tipos : []) ; $k++) {
                                 $tipo = $tipos[$k];
                                 $requisitos = $tipo['requisitos'];
-                                for ($l=0; $l < count($requisitos)  ; $l++) {
+                                for ($l=0; $l < count(is_array($requisitos ?? null) ? $requisitos : [])  ; $l++) {
                                     $requisito = $requisitos[$l];
-                                    $cargoReq = array_filter($arrCargoRequisitos,function($e)use($requisito,$areas,$tipo){
+                                    $cargoReq = array_filter(is_array($arrCargoRequisitos ?? null) ? $arrCargoRequisitos : [],function($e)use($requisito,$areas,$tipo){
                                         return $requisito['id'] == $e['requisito_id'] && $tipo['id'] == $e['tipo_id']
                                         && $areas['id'] == $e['funciones_id'];
                                     });
@@ -116,10 +116,10 @@
                                     $requisitos[$l] = $requisito;
                                 }
                                 $tipos[$k]['requisitos'] = $requisitos;
-                                $tipos[$k]['is_checked'] = !empty(array_filter($requisitos,function($e){return $e['is_checked'] == 1;})) ? 1 : 0;
+                                $tipos[$k]['is_checked'] = !empty(array_filter(is_array($requisitos ?? null) ? $requisitos : [],function($e){return $e['is_checked'] == 1;})) ? 1 : 0;
                             }
                             $dataRequisitos[$j]['tipos'] = $tipos;
-                            $dataRequisitos[$j]['is_checked'] = !empty(array_filter($tipos,function($e){return $e['is_checked'] == 1;})) ? 1 : 0;
+                            $dataRequisitos[$j]['is_checked'] = !empty(array_filter(is_array($tipos ?? null) ? $tipos : [],function($e){return $e['is_checked'] == 1;})) ? 1 : 0;
                         }
                     }
                     $request[$i]['requisitos'] = $dataRequisitos;
@@ -132,26 +132,26 @@
             $request = $this->select_all($sql);
             $arrData = [];
             if(!empty($request)){
-                $total = count($request);
+                $total = count(is_array($request ?? null) ? $request : []);
                 for ($i=0; $i < $total ; $i++) {
                     $e = $request[$i];
                     $idFuncion = $e['id'];
                     $sqlTipos = "SELECT * FROM hum_caracterizacion_tipo WHERE funcion_id = $idFuncion ORDER BY orden ";
                     $arrTipos = $this->select_all($sqlTipos);
                     if(!empty($arrTipos)){
-                        $totalTipos = count($arrTipos);
+                        $totalTipos = count(is_array($arrTipos ?? null) ? $arrTipos : []);
                         for ($j=0; $j < $totalTipos ; $j++) {
                             $idTipo = $arrTipos[$j]['id'];
                             $sqlRequisitos = "SELECT * FROM hum_caracterizacion_requisito WHERE tipo_id = $idTipo";
                             $arrRequisitos = $this->select_all($sqlRequisitos);
-                            $totalRequisitos = count($arrRequisitos);
+                            $totalRequisitos = count(is_array($arrRequisitos ?? null) ? $arrRequisitos : []);
                             for ($k=0; $k < $totalRequisitos ; $k++) {
                                 $arrRequisitos[$k]['is_checked'] = 0;
                             }
                             $arrTipos[$j]['requisitos'] = $arrRequisitos;
                             $arrTipos[$j]['is_checked'] = 0;
                         }
-                        $arrTipos = array_values(array_filter($arrTipos,function($e){return !empty($e['requisitos']);}));
+                        $arrTipos = array_values(array_filter(is_array($arrTipos ?? null) ? $arrTipos : [],function($e){return !empty($e['requisitos']);}));
                         $request[$i]['tipos'] = $arrTipos;
                         $request[$i]['is_checked'] = 0;
                         array_push($arrData,$request[$i]);
@@ -323,7 +323,7 @@
             $sql = "SELECT *, DATE_FORMAT(fecha,'%d/%m/%Y') as fecha FROM hum_contratos_novedades ORDER BY id DESC";
             $request = $this->select_all($sql);
             if(!empty($request)){
-                $total = count($request);
+                $total = count(is_array($request ?? null) ? $request : []);
                 for ($i=0; $i < $total; $i++) {
                     $request[$i]['novedad'] = $arrNovedad[$request[$i]['tipo']];
                 }

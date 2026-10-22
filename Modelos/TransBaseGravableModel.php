@@ -141,7 +141,7 @@
             $this->arrTablas[6]['marca'] = $marca;
             $this->arrTablas[6]['clase_linea'] = $clase;
             $this->arrTablas[6]['tipo_linea'] = $tipo;
-            $total = count($this->arrTablas);
+            $total = count(is_array($this->arrTablas ?? null) ? $this->arrTablas : []);
             for ($i=0; $i < $total; $i++) {
                 $tabla = $this->arrTablas[$i];
                 $nombreTabla = $tabla['tabla'];

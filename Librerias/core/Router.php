@@ -38,7 +38,7 @@
                 $params=$arrUrl['params'];
                 $route = $arrUrl['route'];
                 $arrControllerFile = explode(".php",$controllerFile);
-                $controllerFile = count($arrControllerFile) > 1 ? $controllerFile : $controllerFile.".php";
+                $controllerFile = count(is_array($arrControllerFile ?? null) ? $arrControllerFile : []) > 1 ? $controllerFile : $controllerFile.".php";
                 if(file_exists($controllerFile)){
                     require_once $controllerFile;
                     $controller = str_replace(".php","",$controller);
@@ -49,7 +49,7 @@
                             $arrPermits = $_SESSION['opciones_permisos'];
                             $arrKeysOptions = array_keys($arrPermits);
                             $route = str_split($route);
-                            $totalChars = count($route);
+                            $totalChars = count(is_array($route ?? null) ? $route : []);
                             $route[$totalChars-1] = str_replace("/","",$route[$totalChars-1]);
                             $route = implode("",$route);
                             
@@ -106,7 +106,7 @@
             $strUrlNormalized = str_replace(".php","",$strUrlNormalized)."/";
             //$arrUrl = array_filter(explode("/",$strUrlNormalized),function($e){return $e!="";});
             $arrUrl = explode("/",$strUrlNormalized);
-            $totalUrl = count($arrUrl);
+            $totalUrl = count(is_array($arrUrl ?? null) ? $arrUrl : []);
             $strName = "";
             $arrRouteContent = [];
             
@@ -135,7 +135,7 @@
                 $method="";
                 $params="";
 
-                for ($i=0; $i < count($arrUrl); $i++) {
+                for ($i=0; $i < count(is_array($arrUrl ?? null) ? $arrUrl : []); $i++) {
                     $cont = str_replace(".php","",ucwords($arrUrl[$i])).".php";
 
                     if(file_exists($controllerFile.$cont)){
@@ -171,9 +171,9 @@
         private function getParams($name,$url){
             $url = str_replace(".php","",$url);
             $arrName = explode("/",$name);
-            $arrName = array_filter($arrName,function($e){return $e != "";});
+            $arrName = array_filter(is_array($arrName ?? null) ? $arrName : [],function($e){return $e != "";});
             $arrUrl = explode("/",$url);
-            $arrParams = array_slice($arrUrl,count($arrName));
+            $arrParams = array_slice($arrUrl,count(is_array($arrName ?? null) ? $arrName : []));
             $arrParams = implode(",",$arrParams);
             return $arrParams;
         }
@@ -185,15 +185,15 @@
                 $flag = true;
             }else{
                 $arrOption = explode("/",$option);
-                unset($arrOption[count($arrOption)-1]);
+                unset($arrOption[count(is_array($arrOption ?? null) ? $arrOption : [])-1]);
                 $strOption = implode("/",$arrOption);
     
                 $arrRoute = explode("/",$route);
-                unset($arrRoute[count($arrRoute)-1]);
+                unset($arrRoute[count(is_array($arrRoute ?? null) ? $arrRoute : [])-1]);
                 $strRoute = implode("/",$arrRoute);
 
                 if($strRoute == $strOption){
-                    $arrPermit = array_values(array_filter($arrPermits,function($e) use($strRoute){
+                    $arrPermit = array_values(array_filter(is_array($arrPermits ?? null) ? $arrPermits : [],function($e) use($strRoute){
                         return strpos($e['ruta'],$strRoute) !== false;
                     }))[0] ;
                     $_SESSION['permisos'] = $arrPermit;
@@ -209,7 +209,7 @@
             $controller = "";
             $method="";
             $params="";
-            for ($i=0; $i < count($arrUrl); $i++) {
+            for ($i=0; $i < count(is_array($arrUrl ?? null) ? $arrUrl : []); $i++) {
                 $cont = str_replace(".php","",ucwords($arrUrl[$i])).".php";
                 if(file_exists($controllerFile.$cont)){
                     $controller = $cont;

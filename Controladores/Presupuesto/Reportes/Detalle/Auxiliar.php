@@ -6,7 +6,7 @@
         private $ingresos;
 
         public function __construct(){
-            session_start();
+            if (session_status() === PHP_SESSION_NONE) { session_start(); }
             parent::__construct();
             if(empty($_SESSION)){
                 header("location: ".URL);
@@ -163,7 +163,7 @@
                 }else if($strTipo=="proyecto_bpin"){
                     if($strRubro != ""){
                         $arrRubro = explode("-",$strRubro);
-                        if(count($arrRubro) == 7){
+                        if(count(is_array($arrRubro ?? null) ? $arrRubro : []) == 7){
                             $filtros['indicador'] = $arrRubro[0];
                             $filtros['bpin'] = $arrRubro[1];
                             $filtros['meta'] = $arrRubro[2];

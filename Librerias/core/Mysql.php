@@ -31,10 +31,10 @@
 		 */
         private function getColumnsError(Exception $e){
             $chars = str_split($this->strquery);
-            $arrColumns = array_filter($chars,function($e){return $e=="?";});
-            $totalChars = count($chars);
-            $totalColumns = count($arrColumns);
-            $totalValues = count($this->arrValues);
+            $arrColumns = array_filter(is_array($chars ?? null) ? $chars : [],function($e){return $e=="?";});
+            $totalChars = count(is_array($chars ?? null) ? $chars : []);
+            $totalColumns = count(is_array($arrColumns ?? null) ? $arrColumns : []);
+            $totalValues = count(is_array($this->arrValues ?? null) ? $this->arrValues : []);
             $totalDifference = abs($totalColumns-$totalValues);
             $cont = 0;
             for ($i=0; $i < $totalChars ; $i++) {

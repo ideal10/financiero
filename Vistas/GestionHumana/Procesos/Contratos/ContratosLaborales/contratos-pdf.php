@@ -117,8 +117,8 @@
         array_push($arrShowClausulas,$clausula1);
 
 
-        $arrObligacionesEmpleador = array_filter($arrData['obligaciones'],function($e){return $e['type']==1;});
-        $arrObligacionesEmpleado = array_filter($arrData['obligaciones'],function($e){return $e['type']==2;});
+        $arrObligacionesEmpleador = array_filter(is_array($arrData['obligaciones'] ?? null) ? $arrData['obligaciones'] : [],function($e){return $e['type']==1;});
+        $arrObligacionesEmpleado = array_filter(is_array($arrData['obligaciones'] ?? null) ? $arrData['obligaciones'] : [],function($e){return $e['type']==2;});
 
         $clausula2 = 'Obligaciones de las partes. <br><br>1. Del empleador <ol style="list-style-type:lower-alpha">';
         foreach ($arrObligacionesEmpleador as $data) {

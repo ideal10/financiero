@@ -25,7 +25,7 @@
                     "S"
                 ];
                 $request = $this->insert($sql,$data);
-                $totalVariables = count($arrVariables);
+                $totalVariables = count(is_array($arrVariables ?? null) ? $arrVariables : []);
                 for ($i=0; $i < $totalVariables ; $i++) {
                     $sql_max = "SELECT MAX(id_det) as id FROM humparafiscalesccpet_det";
                     $id_det = $this->select($sql_max)['id']+1;
@@ -68,7 +68,7 @@
                 WHERE codigo = '$intConsecutivo'";
                 $request = $this->update($sql,$arrData);
                 $this->delete("DELETE FROM humparafiscalesccpet_det WHERE codigo = '$intConsecutivo'");
-                $totalVariables = count($arrVariables);
+                $totalVariables = count(is_array($arrVariables ?? null) ? $arrVariables : []);
                 for ($i=0; $i < $totalVariables ; $i++) {
                     $sql_max = "SELECT MAX(id_det) as id FROM humparafiscalesccpet_det";
                     $id_det = $this->select($sql_max)['id']+1;
@@ -113,12 +113,12 @@
             AND (tipo= 'FT' OR tipo='IN' OR tipo='IT' OR tipo = 'CP' OR tipo ='CT' OR tipo = 'F') ORDER BY codigo";
             $request = $this->select_all($sql);
             $arrData = array(
-                "funcionamiento"=>array_values(array_filter($request,function($e){return $e['tipo']=="F";})),
-                "temp_funcionamiento"=>array_values(array_filter($request,function($e){return $e['tipo']=="FT";})),
-                "inversion"=>array_values(array_filter($request,function($e){return $e['tipo']=="IN";})),
-                "temp_inversion"=>array_values(array_filter($request,function($e){return $e['tipo']=="IT";})),
-                "comercio"=>array_values(array_filter($request,function($e){return $e['tipo']=="CP";})),
-                "temp_comercio"=>array_values(array_filter($request,function($e){return $e['tipo']=="CT";}))
+                "funcionamiento"=>array_values(array_filter(is_array($request ?? null) ? $request : [],function($e){return $e['tipo']=="F";})),
+                "temp_funcionamiento"=>array_values(array_filter(is_array($request ?? null) ? $request : [],function($e){return $e['tipo']=="FT";})),
+                "inversion"=>array_values(array_filter(is_array($request ?? null) ? $request : [],function($e){return $e['tipo']=="IN";})),
+                "temp_inversion"=>array_values(array_filter(is_array($request ?? null) ? $request : [],function($e){return $e['tipo']=="IT";})),
+                "comercio"=>array_values(array_filter(is_array($request ?? null) ? $request : [],function($e){return $e['tipo']=="CP";})),
+                "temp_comercio"=>array_values(array_filter(is_array($request ?? null) ? $request : [],function($e){return $e['tipo']=="CT";}))
             );
             return $arrData;
         }
@@ -150,7 +150,7 @@
         public function selectSearch(){
             $sql = "SELECT codigo,nombre,tipo,estado,porcentaje FROM humparafiscalesccpet ORDER BY codigo DESC";
             $request = $this->select_all($sql);
-            $total = count($request);
+            $total = count(is_array($request ?? null) ? $request : []);
             for ($i=0; $i < $total; $i++) {
                 $request[$i]['is_status'] = $request[$i]['estado'] =="S"? 1 : 0;
                 $request[$i]['tipo'] = $request[$i]['tipo'] =="A" ? "Aporte" : "Descuento";

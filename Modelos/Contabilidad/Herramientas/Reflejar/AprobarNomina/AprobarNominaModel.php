@@ -89,7 +89,7 @@
                 $startPage = max(1, $totalPages - CANT_BTNS + 1);
             }
             $limitPages = min($startPage + CANT_BTNS, $totalPages+1);
-            $total = count($request);
+            $total = count(is_array($request ?? null) ? $request : []);
             if($total > 0){
                 for ($i=0; $i < $total ; $i++) {
                     $sqlComp = "SELECT * FROM tesoegresosnomina WHERE id_orden = {$request[$i]['nomina']}";

@@ -1,7 +1,7 @@
 <?php
     class Seccion extends Controllers{
         public function __construct(){
-            session_start();
+            if (session_status() === PHP_SESSION_NONE) { session_start(); }
             parent::__construct();
             if(!isset($_SESSION['login']) && $_SESSION['id'] != 1){
 				header('Location: '.URL);
@@ -153,7 +153,7 @@
                         );
                     }else{
                         $arrConsecutivos = $this->model->selectConsecutivos();
-                        $arrResponse = array("status"=>false,"consecutivo"=>$arrConsecutivos[count($arrConsecutivos)-1]);
+                        $arrResponse = array("status"=>false,"consecutivo"=>$arrConsecutivos[count(is_array($arrConsecutivos ?? null) ? $arrConsecutivos : [])-1]);
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }

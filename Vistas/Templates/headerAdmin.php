@@ -13,7 +13,7 @@ $arrModulo = [];
 
 $idModulo = $_SESSION['permisos']['modulo'] ?? null;
 if (!empty($_SESSION['navegacion']) && is_array($_SESSION['navegacion']) && $idModulo !== null) {
-    $filtered = array_values(array_filter($_SESSION['navegacion'], function($e) use($idModulo) {
+    $filtered = array_values(array_filter(is_array($_SESSION['navegacion'] ?? null) ? $_SESSION['navegacion'] : [], function($e) use($idModulo) {
         return isset($e['id']) && $e['id'] == $idModulo;
     }));
     $arrModulo = $filtered[0] ?? [];
