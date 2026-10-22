@@ -127,22 +127,25 @@
             $colores = getColores();
 
             $pdf = $data['pdf'];
-            $firmas = $data['firmas'];
+            $firmas = !empty($data['firmas']) && is_array($data['firmas']) ? $data['firmas'] : [];
 
 
-            $anchoFirma = $data['ancho'];
-            $altoFirma  = $data['alto'];
-            $separacion = $data['separacion'];
+            $anchoFirma = $data['ancho'] ?? 80;
+            $altoFirma  = $data['alto'] ?? 25;
+            $separacion = $data['separacion'] ?? 5;
 
-            $anchoHoja = $data['ancho_hoja'] ? $data['ancho_hoja'] : 0;
+            $anchoHoja = !empty($data['ancho_hoja']) ? $data['ancho_hoja'] : 0;
 
-            $xInicial = $data['x'] ? $data['x'] : 25;
-            $yInicial = $data['y'] ? $data['y']+$pdf->GetY() : $pdf->GetY()+10;
-            
+            $xInicial = !empty($data['x']) ? $data['x'] : 25;
+            $yInicial = !empty($data['y']) ? $data['y']+$pdf->GetY() : $pdf->GetY()+10;
+            $yCargo   = $data['y_cargo'] ?? 0;
+
+            $nombreFirma = [];
+            $cargoFirma = [];
 
             foreach($firmas as $key => $value){
-                $nombreFirma[$key] =  $value['nombre'];
-                $cargoFirma[$key] =  $value['cargo'];
+                $nombreFirma[$key] =  $value['nombre'] ?? '';
+                $cargoFirma[$key] =  $value['cargo'] ?? '';
             }
 
             foreach ($nombreFirma as $key => $value) {

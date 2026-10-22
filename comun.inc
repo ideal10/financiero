@@ -1,4 +1,5 @@
 <?php
+	mysqli_report(MYSQLI_REPORT_OFF);
 	if (session_status() === PHP_SESSION_NONE) {
 		session_start();
 	}
@@ -50,7 +51,9 @@
 		return $datin;
 	}
 	function sesion(){
-		session_start();
+		if (session_status() === PHP_SESSION_NONE) {
+			session_start();
+		}
 	}
 	function conectar_v7(){
 		$datin = datosiniciales();
