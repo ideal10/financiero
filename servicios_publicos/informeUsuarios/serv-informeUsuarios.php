@@ -4,7 +4,7 @@ use Illuminate\Support\Arr;
 
 	require_once '../../comun.inc';
     require '../../funciones.inc';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -25,14 +25,14 @@ use Illuminate\Support\Arr;
 
         $sqlClientes = "SELECT id, cod_usuario, id_tercero, cod_catastral, id_barrio, id_estrato FROM srvclientes WHERE estado = 'S' ORDER BY id ASC";
         $resClientes = mysqli_query($linkbd, $sqlClientes);
-        while ($rowClientes = mysqli_fetch_assoc($resClientes)) {
+        while ($rowClientes = ($resClientes ? mysqli_fetch_assoc($resClientes) : null)) {
             
             $datosTemp = [];
             $nombreSuscriptor = "";
 
             //Datos tercero
             $sqlTercero = "SELECT persona, nombre1, nombre2, apellido1, apellido2, razonsocial, cedulanit FROM terceros WHERE id_tercero = '$rowClientes[id_tercero]'";
-            $rowTercero = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlTercero));
+            $rowTercero = (($__q = mysqli_query($linkbd, $sqlTercero)) ? mysqli_fetch_assoc($__q) : null);
 
             if ($rowTercero['persona'] == 1) {
 
@@ -45,25 +45,25 @@ use Illuminate\Support\Arr;
 
             //Dirección
             $sqlDireccion = "SELECT direccion FROM srvdireccion_cliente WHERE id_cliente = $rowClientes[id]";
-            $rowDireccion = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlDireccion));
+            $rowDireccion = (($__q = mysqli_query($linkbd, $sqlDireccion)) ? mysqli_fetch_assoc($__q) : null);
 
             //Barrio
             $sqlBarrio = "SELECT nombre FROM srvbarrios WHERE id = $rowClientes[id_barrio]";
-            $rowBarrio = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlBarrio));
+            $rowBarrio = (($__q = mysqli_query($linkbd, $sqlBarrio)) ? mysqli_fetch_assoc($__q) : null);
 
             //Estrato
             $sqlEstrato = "SELECT descripcion FROM srvestratos WHERE id = $rowClientes[id_estrato]";
-            $rowEstrato = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlEstrato));
+            $rowEstrato = (($__q = mysqli_query($linkbd, $sqlEstrato)) ? mysqli_fetch_assoc($__q) : null);
 
             //Servicios prestados
             $sql_acueducto = "SELECT COUNT(*) AS total_row FROM srvasignacion_servicio WHERE id_clientes = $rowClientes[id] AND id_servicio = 1 AND (cargo_fijo = 'S' OR consumo = 'S')";
-            $row_acueducto = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_acueducto));
+            $row_acueducto = (($__q = mysqli_query($linkbd, $sql_acueducto)) ? mysqli_fetch_assoc($__q) : null);
 
             $sql_alcantarillado = "SELECT COUNT(*) AS total_row FROM srvasignacion_servicio WHERE id_clientes = $rowClientes[id] AND id_servicio = 2 AND (cargo_fijo = 'S' OR consumo = 'S')";
-            $row_alcantarillado = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_alcantarillado));
+            $row_alcantarillado = (($__q = mysqli_query($linkbd, $sql_alcantarillado)) ? mysqli_fetch_assoc($__q) : null);
 
             $sql_aseo = "SELECT COUNT(*) AS total_row FROM srvasignacion_servicio WHERE id_clientes = $rowClientes[id] AND id_servicio = 3 AND (cargo_fijo = 'S' OR consumo = 'S')";
-            $row_aseo = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_aseo));
+            $row_aseo = (($__q = mysqli_query($linkbd, $sql_aseo)) ? mysqli_fetch_assoc($__q) : null);
 
             $ac = $row_acueducto["total_row"] > 0 ? "Activo" : "No activo";
             $alc = $row_alcantarillado["total_row"] > 0 ? "Activo" : "No activo";

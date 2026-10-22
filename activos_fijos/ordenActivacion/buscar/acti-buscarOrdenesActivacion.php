@@ -2,7 +2,7 @@
 	require_once '../../../comun.inc';
     require '../../../funciones.inc';
     require '../../../conversor.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -52,29 +52,29 @@
         $sqlActivos = "SELECT CAB.codigo, CAB.origen, DET.placa, DET.nombre, CAB.fechareg, DET.clasificacion, DET.grupo, DET.tipo, DET.valor, CAB.estado, DET.area FROM acticrearact_det AS DET INNER JOIN 
         acticrearact AS CAB ON CAB.codigo = DET.codigo WHERE CAB.estado = 'S' $filtroOrdenes $filtroFechas $filtroPlacas ORDER BY CAST(DET.codigo AS unsigned) DESC";
         $resActivos = mysqli_query($linkbd, $sqlActivos);
-        while ($rowActivos = mysqli_fetch_row($resActivos)) {
+        while ($rowActivos = ($resActivos ? mysqli_fetch_row($resActivos) : null)) {
             
             $datos = array();
             
             $fechaRegistro = date("d/m/Y", strtotime($rowActivos[4]));
 
             $sqlClase = "SELECT nombre FROM actipo WHERE codigo = '$rowActivos[5]' AND niveluno = '0' AND estado = 'S'";
-            $rowClase = mysqli_fetch_row(mysqli_query($linkbd, $sqlClase));
+            $rowClase = (($__q = mysqli_query($linkbd, $sqlClase)) ? mysqli_fetch_row($__q) : null);
 
             $clase = $rowActivos[5] . " - " . $rowClase[0];
 
             $sqlGrupo = "SELECT nombre FROM actipo WHERE codigo = '$rowActivos[6]' AND niveluno='$rowActivos[5]' AND estado = 'S'";
-            $rowGrupo = mysqli_fetch_row(mysqli_query($linkbd, $sqlGrupo));
+            $rowGrupo = (($__q = mysqli_query($linkbd, $sqlGrupo)) ? mysqli_fetch_row($__q) : null);
 
             $grupo = $rowActivos[6] . " - " . $rowGrupo[0];
 
             $sqlTipo = "SELECT nombre FROM actipo WHERE codigo = '$rowActivos[7]' AND niveluno = '$rowActivos[6]' AND niveldos = '$rowActivos[5]' AND estado = 'S'";
-            $rowTipo = mysqli_fetch_row(mysqli_query($linkbd, $sqlTipo));
+            $rowTipo = (($__q = mysqli_query($linkbd, $sqlTipo)) ? mysqli_fetch_row($__q) : null);
 
             $tipo = $rowActivos[7] . " - " . $rowTipo[0];
 
             $sqlArea = "SELECT nombrearea FROM planacareas WHERE estado = 'S' AND codarea = '$rowActivos[10]'";
-            $rowArea = mysqli_fetch_row(mysqli_query($linkbd, $sqlArea));
+            $rowArea = (($__q = mysqli_query($linkbd, $sqlArea)) ? mysqli_fetch_row($__q) : null);
 
             $area = $rowActivos[10] . " - " . $rowArea[0];
 

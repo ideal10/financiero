@@ -1,7 +1,7 @@
 <?php
     date_default_timezone_set("America/Bogota");
     require_once 'ModelRetenciones.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
     class ControllerRetenciones extends ModelRetenciones{
         public function __construct() {

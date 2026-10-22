@@ -2,7 +2,7 @@
     require_once '../../comun.inc';
     require '../../funciones.inc';
     require '../../funcionesSP.inc.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
     $linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -23,7 +23,7 @@
 
         $sqlCortes = "SELECT numero_corte, UPPER(MONTHNAME(fecha_inicial)), UPPER(MONTHNAME(fecha_final)), YEAR(fecha_inicial), YEAR(fecha_final), fecha_inicial, fecha_final, fecha_impresion, fecha_limite_pago FROM srvcortes WHERE numero_corte > 0 ORDER BY numero_corte DESC";
         $resCortes = mysqli_query($linkbd, $sqlCortes);
-        while ($rowCortes = mysqli_fetch_row($resCortes)) {
+        while ($rowCortes = ($resCortes ? mysqli_fetch_row($resCortes) : null)) {
 
             $datos = array();
 
@@ -45,19 +45,19 @@
 
         $sqlServicios = "SELECT id FROM srvservicios WHERE nombre = 'ACUEDUCTO' ";
         $resServicios = mysqli_query($linkbd, $sqlServicios);
-        $rowServicios = mysqli_fetch_row($resServicios);
+        $rowServicios = ($resServicios ? mysqli_fetch_row($resServicios) : null);
 
         $acueducto = $rowServicios[0];
 
         $sqlServicios = "SELECT id FROM srvservicios WHERE nombre = 'ALCANTARILLADO' ";
         $resServicios = mysqli_query($linkbd, $sqlServicios);
-        $rowServicios = mysqli_fetch_row($resServicios);
+        $rowServicios = ($resServicios ? mysqli_fetch_row($resServicios) : null);
 
         $alcantarillado = $rowServicios[0];
 
         $sqlServicios = "SELECT id FROM srvservicios WHERE nombre = 'ASEO' ";
         $resServicios = mysqli_query($linkbd, $sqlServicios);
-        $rowServicios = mysqli_fetch_row($resServicios);
+        $rowServicios = ($resServicios ? mysqli_fetch_row($resServicios) : null);
 
         $aseo = $rowServicios[0];
 
@@ -67,7 +67,7 @@
 
         $sqlUsuarios = "SELECT C.cod_usuario, T.cedulanit, T.nombre1, T.nombre2, T.apellido1, T.apellido2, T.razonsocial, B.nombre, DC.direccion, E.descripcion, C.id FROM srvclientes AS C INNER JOIN terceros AS T ON C.id_tercero = T.id_tercero INNER JOIN srvdireccion_cliente AS DC ON C.id = DC.id_cliente INNER JOIN srvbarrios AS B ON C.id_barrio = B.id INNER JOIN srvestratos AS E ON C.id_estrato = E.id WHERE C.estado = 'S' ORDER BY C.id_ruta ASC, C.codigo_ruta ASC";
         $resUsuarios = mysqli_query($linkbd, $sqlUsuarios);
-        while ($rowUsuarios = mysqli_fetch_row($resUsuarios)) {
+        while ($rowUsuarios = ($resUsuarios ? mysqli_fetch_row($resUsuarios) : null)) {
 
             $valorAcueducto = 0;
             $valorAlcantarillado = 0;
@@ -90,13 +90,13 @@
 
             $sqlValidaPago = "SELECT estado_pago, numero_facturacion FROM srvcortes_detalle WHERE id_cliente = $rowUsuarios[10] AND id_corte = $periodo";
             $resValidaPago = mysqli_query($linkbd, $sqlValidaPago);
-            $rowValidaPago = mysqli_fetch_row($resValidaPago);
+            $rowValidaPago = ($resValidaPago ? mysqli_fetch_row($resValidaPago) : null);
 
             if ($rowValidaPago[0] == 'S' || $rowValidaPago[0] == 'V') {
 
                 $sqlDetallesFactura = "SELECT SUM(credito), SUM(debito), id_servicio FROM srvdetalles_facturacion WHERE numero_facturacion = $rowValidaPago[1] GROUP BY (id_servicio)";
                 $resDetallesFactura = mysqli_query($linkbd, $sqlDetallesFactura);
-                while ($rowDetallesFactura = mysqli_fetch_row($resDetallesFactura)) {
+                while ($rowDetallesFactura = ($resDetallesFactura ? mysqli_fetch_row($resDetallesFactura) : null)) {
                     
                     switch ($rowDetallesFactura[2]) {
                         case $acueducto:
@@ -116,19 +116,19 @@
 
             $sqlUltPago = "SELECT id FROM srvcortes_detalle WHERE id_cliente = $rowUsuarios[10] AND estado_pago = 'P' AND id_corte <= $periodo ORDER BY id DESC LIMIT 1";
             $resUltPago = mysqli_query($linkbd, $sqlUltPago);
-            $rowUltPago = mysqli_fetch_row($resUltPago); 
+            $rowUltPago = ($resUltPago ? mysqli_fetch_row($resUltPago) : null); 
 
             if ($rowUltPago[0] <> "") {
 
                 $sqlMora = "SELECT estado_pago FROM srvcortes_detalle WHERE id_cliente = $rowUsuarios[10] AND estado_pago = 'V' AND id > $rowUltPago[0] AND id_corte <= $periodo";
                 $resMora = mysqli_query($linkbd, $sqlMora);
-                $mesesVencidos = mysqli_num_rows($resMora);
+                $mesesVencidos = ($resMora ? mysqli_num_rows($resMora) : 0);
                 $diasMora = 30 * $mesesVencidos;
             }
             else {
                 $sqlMora = "SELECT estado_pago FROM srvcortes_detalle WHERE id_cliente = $rowUsuarios[10] AND estado_pago = 'V' AND id_corte <= $periodo";
                 $resMora = mysqli_query($linkbd, $sqlMora);
-                $mesesVencidos = mysqli_num_rows($resMora);
+                $mesesVencidos = ($resMora ? mysqli_num_rows($resMora) : 0);
                 $diasMora = 30 * $mesesVencidos;
             }
         

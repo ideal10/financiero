@@ -6,7 +6,7 @@
     /*ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ALL);*/
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
     if($_POST){
         $obj = new Plantilla();
         if($_POST['action']=="get"){
@@ -44,7 +44,7 @@
         }
         public function insertData($nombre){
             $sql = "SELECT * FROM contexogenacolumnas WHERE nombre = '$nombre'";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
             if(empty($request)){
                 $sql ="INSERT INTO contexogenacolumnas(nombre,tipo)
                 VALUES('$nombre',2)";

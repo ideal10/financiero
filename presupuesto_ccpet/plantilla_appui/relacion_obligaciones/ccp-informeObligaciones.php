@@ -5,7 +5,7 @@
     /*ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ALL);*/
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
     //dep($_POST);exit;
     if($_POST){
         $obj = new Plantilla();
@@ -67,7 +67,7 @@
             AND cab.estado != 'R' AND cab.fecha BETWEEN '$fechaInicial' AND '$fechaFinal'
             GROUP BY det.id_orden,det.cuentap, det.codigo_vigenciag
             ORDER BY det.id_orden DESC;";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
             return $request;
         }
     }

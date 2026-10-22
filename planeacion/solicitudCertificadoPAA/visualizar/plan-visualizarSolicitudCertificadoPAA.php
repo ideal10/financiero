@@ -4,7 +4,7 @@
     require '../../../funciones.inc';
     header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -27,7 +27,7 @@
 
         $sqlPlanes = "SELECT codigo, codsolicitud, fecha, observaciones, descripcion, codigossol FROM contrasolicitudpaa WHERE codigo = $codigo";
         $resPlanes = mysqli_query($linkbd, $sqlPlanes);
-        $rowPlanes = mysqli_fetch_row($resPlanes);
+        $rowPlanes = ($resPlanes ? mysqli_fetch_row($resPlanes) : null);
 
         $productos = explode("-",$rowPlanes[5]);
 
@@ -36,7 +36,7 @@
 
             $sqlName = "SELECT nombre FROM productospaa WHERE codigo = '$cod' AND estado = 'S'";
             $resName = mysqli_query($linkbd, $sqlName);
-            $rowName = mysqli_fetch_row($resName);
+            $rowName = ($resName ? mysqli_fetch_row($resName) : null);
 
             $datosTemp['id'] = $cod;
             $datosTemp['nombre'] = $rowName[0];

@@ -4,7 +4,7 @@
 	require_once '../../../comun.inc';
     require '../../../funciones.inc';
     require '../../../conversor.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -41,7 +41,7 @@
 
         $sqlSearch = "SELECT tipo_mov, consecutivo, fecha, motivo, valortotal, valorsaldo FROM almactoajusteent WHERE estado = 'A' $filtroActa $filtroFechas ORDER BY fecha DESC, consecutivo DESC  ";
         $resSearch = mysqli_query($linkbd, $sqlSearch);
-        while ($rowSearch = mysqli_fetch_row($resSearch)) {
+        while ($rowSearch = ($resSearch ? mysqli_fetch_row($resSearch) : null)) {
             
             array_push($datos, $rowSearch);
         }

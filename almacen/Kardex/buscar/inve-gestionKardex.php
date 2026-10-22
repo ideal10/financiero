@@ -2,7 +2,7 @@
 require_once '../../../comun.inc';
 require '../../../funciones.inc';
 require '../../../funcionesSP.inc.php';
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 if ($_POST) {
     $obj = new Articulo();
     if ($_POST['action'] == "get") {
@@ -39,7 +39,7 @@ class Articulo
                     INNER JOIN almarticulos_det d
                     ON d.articulo = CONCAT(a.grupoinven,a.codigo)
                     WHERE CONCAT(a.grupoinven,a.codigo) = '$search'";
-                $request = mysqli_query($this->linkbd, $sql)->fetch_assoc();
+                $request = (($__q = mysqli_query($this->linkbd, $sql)) ? $__q->fetch_assoc() : null);
                 $arrResponse = array("status" => true, "data" => $request);
             } else {
                 $sql = "SELECT a.nombre, CONCAT(a.grupoinven,a.codigo) as codigo_articulo
@@ -48,13 +48,13 @@ class Articulo
                     ON d.articulo = CONCAT(a.grupoinven,a.codigo)
                     WHERE a.nombre like '$search%' OR CONCAT(a.grupoinven,a.codigo) like '$search%'
                     ORDER BY length(a.codigo),a.codigo DESC LIMIT $startRows, $perPage";
-                $request = mysqli_fetch_all(mysqli_query($this->linkbd, $sql), MYSQLI_ASSOC);
-                $totalRows = intval(mysqli_query(
+                $request = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
+                $totalRows = intval(((($__q = mysqli_query(
                     $this->linkbd,
                     "SELECT count(*) as total
                         FROM almarticulos
                         WHERE nombre like '$search%' OR CONCAT(grupoinven,codigo) like '$search%' "
-                )->fetch_assoc()['total']);
+                )) && ($__r = $__q->fetch_assoc())) ? ($__r['total'] ?? null) : null));
 
                 $totalPages = $totalRows > 0 ? ceil($totalRows / $perPage) : 1;
                 $arrResponse = array("status" => true, "data" => $request, "total" => $totalRows, "total_pages" => $totalPages);
@@ -96,24 +96,23 @@ class Articulo
             $arrFechaInicio = explode("/", $fechaInicial);
             $arrFechaFinal = explode("/", $fechaFinal);
 
-            $dateInicio = date_format(date_create($arrFechaInicio[2] . "-" . $arrFechaInicio[1] . "-" . $arrFechaInicio[0]), "Y-m-d");
-            $dateFinal = date_format(date_create($arrFechaFinal[2] . "-" . $arrFechaFinal[1] . "-" . $arrFechaFinal[0]), "Y-m-d");
+            $dateInicio = ((($__d = date_create($arrFechaInicio[2] . "-" . $arrFechaInicio[1] . "-" . $arrFechaInicio[0])) !== false) ? date_format($__d, "Y-m-d") : "");
+            $dateFinal = ((($__d = date_create($arrFechaFinal[2] . "-" . $arrFechaFinal[1] . "-" . $arrFechaFinal[0])) !== false) ? date_format($__d, "Y-m-d") : "");
             $dateRange = " AND i.fecha >= '$dateInicio' AND i.fecha <= '$dateFinal'";
         }
         $arrData = [];
-        $articulos = mysqli_fetch_all(mysqli_query(
+        $articulos = (($__q = mysqli_query(
             $this->linkbd,
             "SELECT CONCAT(grupoinven,codigo) as codigo,
                 nombre FROM almarticulos WHERE CONCAT(grupoinven,codigo) like '$codigo%'"
-        ), MYSQLI_ASSOC);
-        if (count($articulos) > 0) {
-            $total = count($articulos);
+        )) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
+        if (count(is_array($articulos ?? null) ? $articulos : []) > 0) {
+            $total = count(is_array($articulos ?? null) ? $articulos : []);
             for ($i = 0; $i < $total; $i++) {
                 $cantidad = 0;
                 $valorTotal = 0;
                 $idArt = $articulos[$i]['codigo'];
-                $movimientos = mysqli_fetch_all(
-                    mysqli_query(
+                $movimientos = (($__q = mysqli_query(
                         $this->linkbd,
                         "SELECT DATE_FORMAT(i.fecha,'%d/%m/%Y') as fecha,
                         DATE(i.fecha) as fechaorden ,
@@ -134,10 +133,8 @@ class Articulo
                         INNER JOIN almtipomov t ON CONCAT(d.tipomov,d.tiporeg) = CONCAT(t.tipom,t.codigo)
                         WHERE d.bodega='$bodega' AND d.codart = $idArt $dateRange
                         ORDER BY fechaorden ASC;"
-                    ),
-                    MYSQLI_ASSOC
-                );
-                $totalMov = count($movimientos);
+                    )) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
+                $totalMov = count(is_array($movimientos ?? null) ? $movimientos : []);
                 if ($totalMov > 0) {
                     $arrComprobantes = array(
                         "101" => 50,
@@ -184,7 +181,7 @@ class Articulo
     {
         $sql = "SELECT cantarticulo FROM comprobante_det
             WHERE numacti = '$codigo' AND tipo_comp = '$comprobante' AND numerotipo = '$documento'";
-        $request = mysqli_query($this->linkbd, $sql)->fetch_assoc()['cantarticulo'];
+        $request = ((($__q = mysqli_query($this->linkbd, $sql)) && ($__r = $__q->fetch_assoc())) ? ($__r['cantarticulo'] ?? null) : null);
         $result = 0;
         if ($request > 0) {
             $result = $request == $cantidad ? 1 : 2;
@@ -196,17 +193,17 @@ class Articulo
     public function selectBodegas()
     {
         $sql = "SELECT * FROM almbodegas WHERE estado='S' ORDER BY id_cc";
-        $request = mysqli_fetch_all(mysqli_query($this->linkbd, $sql), MYSQLI_ASSOC);
+        $request = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
         return $request;
     }
     public function selectArticulos()
     {
         $perPage = 200;
-        $totalRows = intval(mysqli_query(
+        $totalRows = intval(((($__q = mysqli_query(
             $this->linkbd,
             "SELECT count(*) as total
                 FROM almarticulos"
-        )->fetch_assoc()['total']);
+        )) && ($__r = $__q->fetch_assoc())) ? ($__r['total'] ?? null) : null));
         $totalPages = $totalRows > 0 ? ceil($totalRows / $perPage) : 1;
 
         $sql = "SELECT a.nombre,
@@ -218,7 +215,7 @@ class Articulo
                     ON CONCAT(a.grupoinven,a.codigo) = d.articulo
                     WHERE a.nombre !=''
                     ORDER BY length(a.codigo),a.codigo DESC LIMIT 0, $perPage";
-        $articulos = mysqli_fetch_all(mysqli_query($this->linkbd, $sql), MYSQLI_ASSOC);
+        $articulos = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
         $arrData = array("articulos" => $articulos, "resultados" => $totalRows, "paginas" => $totalPages);
         return $arrData;
     }

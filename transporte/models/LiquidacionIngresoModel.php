@@ -1,7 +1,7 @@
 <?php
     require_once '../../Librerias/core/Helpers.php';
     require_once '../../Librerias/core/Mysql.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
     ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ERROR);
@@ -54,7 +54,7 @@
             $sql = "SELECT * FROM trans_tramites_runt WHERE estado='S'";
             $request = $this->select_all($sql);
             /* if(!empty($request)){
-                $total = count($request);
+                $total = count(is_array($request ?? null) ? $request : []);
                 for ($i=0; $i < $total ; $i++) {
                     $isStatus = false;
                     $codigo = $request[$i]['codigo'];
@@ -106,7 +106,7 @@
             $request = $this->select_all($sql);
             /* if(!empty($request)){
 
-                $total = count($request);
+                $total = count(is_array($request ?? null) ? $request : []);
                 $arrFuentes = [];
                 for ($i=0; $i < $total ; $i++) {
 
@@ -302,7 +302,7 @@
                     }else{
                         insertAuditoria("trans_auditoria","trans_funciones_id",40,"Reversar",$this->intConsecutivo,"Liquidacion ingresos internos","trans_funciones");
                         $arrDetComp = $data['comprobante']['det'];
-                        if(count($arrDetComp) > 0){
+                        if(count(is_array($arrDetComp ?? null) ? $arrDetComp : []) > 0){
                             foreach ($arrDetComp as $det) {
                                 $debito = $det['valcredito'];
                                 $credito = $det['valdebito'];
@@ -382,7 +382,7 @@
             $request = $this->select_all($sql);
 
             if(!empty($request)){
-                $total = count($request);
+                $total = count(is_array($request ?? null) ? $request : []);
                 for ($i=0; $i < $total; $i++) {
                     $request[$i]['nombre'] = getNombreTercero($request[$i]['tercero']);
                     $request[$i]['total_format'] = formatNum($request[$i]['valortotal']);
@@ -395,7 +395,7 @@
             $sql = "SELECT * FROM trans_sin_recaudos_cab WHERE id_recaudo = $this->intConsecutivo";
             $request = $this->select_all($sql);
             if(!empty($request)){
-                $total = count($request);
+                $total = count(is_array($request ?? null) ? $request : []);
                 for ($i=0; $i < $total; $i++) {
                     $sqlDet = "SELECT
                     det.ingreso as codigo_ingreso,

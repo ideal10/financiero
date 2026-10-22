@@ -5,7 +5,7 @@
     /*ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ALL);*/
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
     //dep($_POST);exit;
     if($_POST){
         $obj = new Plantilla();
@@ -44,10 +44,10 @@
             $arrData[]  = $this->selectSuperavit($fechaInicial,$fechaFinal);
             $arrData[]  = $this->selectCumaribo($fechaInicial,$fechaFinal);
             $arrData[] = $this->selectRetencionesOrdenPago($fechaInicial,$fechaFinal);
-            $total = count($arrData);
+            $total = count(is_array($arrData ?? null) ? $arrData : []);
             $totalValor = 0;
             for ($i=0; $i < $total ; $i++) {
-                $totalData = count($arrData[$i]);
+                $totalData = count(is_array($arrData[$i] ?? null) ? $arrData[$i] : []);
                 for ($j=0; $j < $totalData ; $j++) {
                     $totalValor+= $arrData[$i][$j]['valor'];
                     array_push($arrNewData,$arrData[$i][$j]);
@@ -79,7 +79,7 @@
             INNER JOIN tesobancosctas bcta ON bcta.cuenta = trc.cuentabanco
             WHERE (trc.estado != 'N' OR trc.estado != 'R') AND prc.tipo != 'R' AND trc.fecha BETWEEN '$fechaInicial' AND '$fechaFinal'
             GROUP by prc.fuente, prc.seccion_presupuestal, prc.medio_pago, prc.vigencia_gasto, prc.productoservicio";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
             return $request;
         }
         public function selectPttoSinReciboCaja($fechaInicial,$fechaFinal){
@@ -105,7 +105,7 @@
             INNER JOIN tesobancosctas bcta ON bcta.cuenta = trc.cuentabanco
             WHERE (trc.estado != 'N' OR trc.estado != 'R') AND trc.fecha BETWEEN '$fechaInicial' AND '$fechaFinal'
             GROUP by prc.fuente, prc.seccion_presupuestal, prc.medio_pago, prc.vigencia_gasto, prc.productoservicio";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
             return $request;
         }
         public function selectNotasBancarias($fechaInicial,$fechaFinal){
@@ -129,13 +129,13 @@
             INNER JOIN cuentasnicsp nic ON nic.cuenta = ctas.cuenta
             WHERE (nota.estado != 'N' OR nota.estado != 'R') AND nota.fecha BETWEEN '$fechaInicial' AND '$fechaFinal'
             GROUP BY prc.cuenta_clasificadora,prc.fuente, prc.seccion_presupuestal, prc.medio_pago, prc.vigencia_gasto";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
 
-            $total = count($request);
+            $total = count(is_array($request ?? null) ? $request : []);
             for ($i=0; $i < $total ; $i++) {
                 $sql_tercero = "SELECT CONCAT(razonsocial,' ',nombre1,' ',nombre2,' ',apellido1,' ',apellido2) as nombre
                 FROM terceros WHERE cedulanit = {$request[$i]['cedulanit']}";
-                $request[$i]['nombre_tercero'] = mysqli_query($this->linkbd,$sql_tercero)->fetch_assoc()['nombre'];
+                $request[$i]['nombre_tercero'] = ((($__q = mysqli_query($this->linkbd, $sql_tercero)) && ($__r = $__q->fetch_assoc())) ? ($__r['nombre'] ?? null) : null);
             }
             return $request;
         }
@@ -162,7 +162,7 @@
             WHERE (titp.estado != 'N' OR titp.estado != 'R') AND titp.fecha BETWEEN '$fechaInicial' AND '$fechaFinal'
             GROUP BY pitp.fuente, pitp.seccion_presupuestal, pitp.medio_pago, pitp.vigencia_gasto, pitp.productoservicio
             ";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
             return $request;
         }
         public function selectRetencionesPago($fechaInicial,$fechaFinal){
@@ -188,7 +188,7 @@
             AND trc.tipo_mov='201' AND prc.tipo='egreso' AND NOT EXISTS (SELECT 1 FROM tesoegresos tra WHERE tra.id_egreso=trc.id_egreso  AND tra.tipo_mov='401')
             GROUP BY prc.fuente, prc.seccion_presupuestal, prc.medio_pago, prc.vigencia_gasto, prc.productoservicio
             ";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
             return $request;
         }
         public function selectRetencionesOrdenPago($fechaInicial,$fechaFinal){
@@ -210,9 +210,9 @@
             AND trc.tipo_mov='201' AND prc.tipo='orden' AND NOT EXISTS (SELECT 1 FROM tesoordenpago tca WHERE tca.id_orden=trc.id_orden  AND tca.tipo_mov='401')
             GROUP BY prc.fuente, prc.seccion_presupuestal, prc.medio_pago, prc.vigencia_gasto, prc.productoservicio
             ";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
             if(!empty($request)){
-                $total = count($request);
+                $total = count(is_array($request ?? null) ? $request : []);
                 for ($i=0; $i < $total ; $i++) {
                     $request[$i]['cuenta_banco'] = "";
                     $request[$i]['cuenta_contable'] = "";
@@ -244,7 +244,7 @@
             WHERE trc.estado != 'N'  AND trc.fecha BETWEEN '$fechaInicial' AND '$fechaFinal'
             GROUP BY prc.fuente, prc.seccion_presupuestal, prc.medio_pago, prc.vigencia_gasto, prc.productoservicio
             ";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
             return $request;
         }
         public function selectRecaudoFacturas($fechaInicial,$fechaFinal){
@@ -269,7 +269,7 @@
             WHERE trc.estado != 'REVERSADO' AND trc.fecha_recaudo BETWEEN '$fechaInicial' AND '$fechaFinal'
             GROUP BY prc.fuente, prc.seccion_presupuestal, prc.medio_pago, prc.vigencia_gasto, prc.producto_servicio
             ";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
             return $request;
         }
         public function selectSuperavit($fechaInicial,$fechaFinal){
@@ -285,11 +285,11 @@
             INNER JOIN tesosuperavit_det trc ON prc.id = trc.id_tesosuperavit
             WHERE prc.estado = 'S' AND prc.fecha BETWEEN '$fechaInicial' AND '$fechaFinal'
             GROUP BY trc.fuente, trc.seccion_presupuestal, trc.medio_pago, trc.vigencia_gasto";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
             if(!empty($request)){
                 $sqlConfig="SELECT * FROM configbasica WHERE estado='S' ";
-                $config = mysqli_query($this->linkbd,$sqlConfig)->fetch_assoc();
-                $total = count($request);
+                $config = (($__q = mysqli_query($this->linkbd, $sqlConfig)) ? $__q->fetch_assoc() : null);
+                $total = count(is_array($request ?? null) ? $request : []);
                 for ($i=0; $i < $total ; $i++) {
                     $request[$i]['cedulanit'] = $config['nit'];
                     $request[$i]['nombre_tercero'] = $config['razonsocial'];
@@ -318,9 +318,9 @@
             INNER JOIN tesobancosctas bcta ON bcta.cuenta = trc.cuentabanco
             WHERE (trc.estado != 'N' OR trc.estado != 'R') AND trc.fecha BETWEEN '$fechaInicial' AND '$fechaFinal'
             GROUP by prc.fuente, prc.seccion_presupuestal, prc.medio_pago, prc.vigencia_gasto, prc.productoservicio";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
             if(!empty($request)){
-                $total = count($request);
+                $total = count(is_array($request ?? null) ? $request : []);
                 for ($i=0; $i < $total ; $i++) {
                     $request[$i]['cedulanit'] = "";
                     $request[$i]['nombre_tercero'] = "";

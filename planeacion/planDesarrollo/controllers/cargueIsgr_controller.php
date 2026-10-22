@@ -2,7 +2,7 @@
     require_once "../../../PHPExcel/Classes/PHPExcel.php";
     require_once '../../../Librerias/core/Helpers.php';
     require_once '../models/cargueIsgr_model.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
     header('Content-Type: application/json');
 
     class isgrController extends isgrModel {

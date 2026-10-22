@@ -1,7 +1,7 @@
 <?php
     require_once '../../../Librerias/core/Helpers.php';
     require_once '../../../Librerias/core/Mysql.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
     
     class periodosModel extends Mysql {
         public function insertData(string $vigIni, string $vigFin) {

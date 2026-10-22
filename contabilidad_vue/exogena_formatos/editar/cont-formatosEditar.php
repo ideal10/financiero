@@ -6,7 +6,7 @@
     /*ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ALL);*/
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
     if($_POST){
         $obj = new Plantilla();
         if($_POST['action']=="get"){
@@ -61,17 +61,17 @@
         }
         public function selectFormato($id){
             $sql = "SELECT * FROM contexogenaformatos WHERE id = $id";
-            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc();
+            $request = (($__q = mysqli_query($this->linkbd, $sql)) ? $__q->fetch_assoc() : null);
             return $request;
         }
         public function selectMax(){
             $sql = "SELECT MAX(id) as max FROM contexogenaformatos";
-            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['max'];
+            $request = ((($__q = mysqli_query($this->linkbd, $sql)) && ($__r = $__q->fetch_assoc())) ? ($__r['max'] ?? null) : null);
             return $request;
         }
         public function insertData($id,$formato,$nombre){
             $sql = "SELECT * FROM contexogenaformatos WHERE formato = '$formato' AND id!=$id";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
             if(empty($request)){
                 $sql ="UPDATE contexogenaformatos SET formato='$formato',nombre='$nombre'
                 WHERE id = $id";

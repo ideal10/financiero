@@ -5,7 +5,7 @@
     /*ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ALL);*/
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
     //dep($_POST);exit;
     if($_POST){
         $obj = new Plantilla();
@@ -51,9 +51,9 @@
             $sql = "SELECT *,DATE_FORMAT(fecha,'%d/%m/%Y') as fecha FROM tesorecaudotransferencia
             WHERE estado !='' $s
             ORDER BY id_recaudo DESC LIMIT $startRows, $perPage";
-            $arrData = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $arrData = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
 
-            $totalData = count($arrData);
+            $totalData = count(is_array($arrData ?? null) ? $arrData : []);
             for ($i=0; $i < $totalData ; $i++) {
                 $id = $arrData[$i]['id_recaudo'];
                 $arrData[$i]['tercero'] = array(
@@ -62,7 +62,7 @@
                 );
                 $arrData[$i]['valor'] = '$'.number_format($arrData[$i]['valortotal'],0,",",".");
             }
-            $totalRows = mysqli_query($this->linkbd,"SELECT count(*) as total FROM tesorecaudotransferencia WHERE estado !='' $s")->fetch_assoc()['total'];
+            $totalRows = ((($__q = mysqli_query($this->linkbd, "SELECT count(*) as total FROM tesorecaudotransferencia WHERE estado !='' $s")) && ($__r = $__q->fetch_assoc())) ? ($__r['total'] ?? null) : null);
             $totalPages = $totalRows > 0 ? ceil($totalRows/$perPage) : 1;
             $arrResponse = array("status"=>true,"data"=>$arrData,"total"=>$totalRows,"total_pages"=>$totalPages);
             return $arrResponse;
@@ -84,12 +84,12 @@
             ON t.usuario = u.cc_usu
             WHERE t.id_recaudo like '$search%'
             ORDER BY t.id DESC LIMIT $startRows, $perPage";
-            $arrData = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $arrData = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
 
-            $totalRows = mysqli_query($this->linkbd,"SELECT count(*) as total FROM tesorecaudotransferencia_banco t
+            $totalRows = ((($__q = mysqli_query($this->linkbd,"SELECT count(*) as total FROM tesorecaudotransferencia_banco t
             INNER JOIN usuarios u
             ON t.usuario = u.cc_usu
-            WHERE t.id_recaudo like '$search%'")->fetch_assoc()['total'];
+            WHERE t.id_recaudo like '$search%'")) && ($__r = $__q->fetch_assoc())) ? ($__r['total'] ?? null) : null);
             $totalPages = $totalRows > 0 ? ceil($totalRows/$perPage) : 1;
             $arrResponse = array("status"=>true,"data"=>$arrData,"total"=>$totalRows,"total_pages"=>$totalPages);
             return $arrResponse;
@@ -98,7 +98,7 @@
             $sql="SELECT CASE WHEN razonsocial IS NULL OR razonsocial = ''
             THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)
             ELSE razonsocial END AS nombre FROM terceros WHERE cedulanit = '$documento'";
-            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['nombre'];
+            $request = ((($__q = mysqli_query($this->linkbd, $sql)) && ($__r = $__q->fetch_assoc())) ? ($__r['nombre'] ?? null) : null);
             return $request;
         }
     }

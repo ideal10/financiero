@@ -3,7 +3,7 @@
     require_once '../../../comun.inc';
     require '../../../funciones.inc';
     require '../../../funcionesSP.inc.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
     $linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -30,7 +30,7 @@
         $sqlSubs = "SELECT id_tercero, cedulanit, persona, nombre1, nombre2, apellido1, apellido2, razonsocial FROM terceros WHERE estado = 'S' ORDER BY id_tercero ASC";
         $resSubs = mysqli_query($linkbd, $sqlSubs);
         if ($resSubs) {
-            while ($rowSubs = mysqli_fetch_assoc($resSubs)) {
+            while ($rowSubs = ($resSubs ? mysqli_fetch_assoc($resSubs) : null)) {
                 
                 $datos = array();
 
@@ -65,7 +65,7 @@
 
         $sqlBarrios = "SELECT id, nombre FROM srvbarrios WHERE estado = 'S' ORDER BY id";
         $resBarrios = mysqli_query($linkbd, $sqlBarrios);
-        while ($rowBarrios = mysqli_fetch_row($resBarrios)) {
+        while ($rowBarrios = ($resBarrios ? mysqli_fetch_row($resBarrios) : null)) {
                 
             array_push($barrios, $rowBarrios);
         }
@@ -78,7 +78,7 @@
 
         $sqlEstratos = "SELECT id, descripcion FROM srvestratos WHERE estado = 'S' ORDER BY id";
         $resEstratos = mysqli_query($linkbd, $sqlEstratos);
-        while ($rowEstratos = mysqli_fetch_row($resEstratos)) {
+        while ($rowEstratos = ($resEstratos ? mysqli_fetch_row($resEstratos) : null)) {
             
             array_push($estratos, $rowEstratos);
         }
@@ -91,7 +91,7 @@
 
         $sqlRutas = "SELECT id, nombre FROM srvrutas WHERE estado = 'S' ORDER BY id";
         $resRutas = mysqli_query($linkbd, $sqlRutas);
-        while ($rowRutas = mysqli_fetch_row($resRutas)) {
+        while ($rowRutas = ($resRutas ? mysqli_fetch_row($resRutas) : null)) {
             
             array_push($rutas, $rowRutas);
         }
@@ -106,7 +106,7 @@
         $nombredividido = array();
         $nombredividido = explode(" ", $keywordTercero);
         
-        for ($i=0; $i < count($nombredividido); $i++) 
+        for ($i=0; $i < count(is_array($nombredividido ?? null) ? $nombredividido : []); $i++) 
         { 
             $busqueda = '';
             $busqueda = " AND concat_ws(' ', nombre1, nombre2, apellido1, apellido2, razonsocial, cedulanit) LIKE '%$nombredividido[$i]%' ";
@@ -119,7 +119,7 @@
         $sqlSubs = "SELECT id_tercero, cedulanit, persona, nombre1, nombre2, apellido1, apellido2, razonsocial FROM terceros WHERE estado = 'S' $crit1 ORDER BY id_tercero ASC";
         $resSubs = mysqli_query($linkbd, $sqlSubs);
         if ($resSubs) {
-            while ($rowSubs = mysqli_fetch_assoc($resSubs)) {
+            while ($rowSubs = ($resSubs ? mysqli_fetch_assoc($resSubs) : null)) {
                 
                 $datos = array();
 
@@ -157,7 +157,7 @@
 
         $sqlBarrios = "SELECT id, nombre FROM srvbarrios WHERE estado = 'S' AND concat_ws('', id, nombre) LIKE '%$keywordBarrio%' ORDER BY id";
         $resBarrios = mysqli_query($linkbd, $sqlBarrios);
-        while ($rowBarrios = mysqli_fetch_row($resBarrios)) {
+        while ($rowBarrios = ($resBarrios ? mysqli_fetch_row($resBarrios) : null)) {
                 
             array_push($barrios, $rowBarrios);
         }
@@ -173,7 +173,7 @@
 
         $sqlEstratos = "SELECT id, descripcion FROM srvestratos WHERE estado = 'S' AND concat_ws('', id, descripcion) LIKE '%$keywordEstrato%' ORDER BY id";
         $resEstratos = mysqli_query($linkbd, $sqlEstratos);
-        while ($rowEstratos = mysqli_fetch_row($resEstratos)) {
+        while ($rowEstratos = ($resEstratos ? mysqli_fetch_row($resEstratos) : null)) {
             
             array_push($estratos, $rowEstratos);
         }
@@ -189,7 +189,7 @@
 
         $sqlRutas = "SELECT id, nombre FROM srvrutas WHERE estado = 'S' AND concat_ws('', id, nombre) LIKE '%$keywordRuta%' ORDER BY id";
         $resRutas = mysqli_query($linkbd, $sqlRutas);
-        while ($rowRutas = mysqli_fetch_row($resRutas)) {
+        while ($rowRutas = ($resRutas ? mysqli_fetch_row($resRutas) : null)) {
             
         array_push($rutas, $rowRutas);
         }
@@ -205,7 +205,7 @@
 
         $sqlCliente = "SELECT * FROM srvclientes WHERE cod_usuario = '$codUsuario'";
         $resCliente = mysqli_query($linkbd, $sqlCliente);
-        $valida = mysqli_num_rows($resCliente);
+        $valida = ($resCliente ? mysqli_num_rows($resCliente) : 0);
 
         if ($valida == 0) {
             $out['validaCod'] = false;

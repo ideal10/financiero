@@ -1,7 +1,7 @@
 <?php
     require_once '../../../Librerias/core/Helpers.php';
     require_once '../../../Librerias/core/Mysql.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
     /*ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ALL);*/
@@ -45,7 +45,7 @@
         }
         public function genCentros($arrCentros){
             $result = "";
-            if(count($arrCentros) > 0){
+            if(count(is_array($arrCentros ?? null) ? $arrCentros : []) > 0){
                 $searchCentro = "";
                 foreach ($arrCentros as $centro) {
                     $searchCentro.= "comprobante_det.centrocosto like '$centro'";
@@ -77,7 +77,7 @@
             if($intAgregado != 1 && $intExterno != 1){
                 $arrBases = [$arrBases[0]];
             }else if($intExterno == 1){
-                $arrBases = array_filter($arrBases,function($e) use($strCentro){ return $e['codigo'] == $strCentro; });
+                $arrBases = array_filter(is_array($arrBases ?? null) ? $arrBases : [],function($e) use($strCentro){ return $e['codigo'] == $strCentro; });
             }
             foreach($arrBases as $base){
                 $con = connectBase($base['base'], $base['usuario']);
@@ -153,7 +153,7 @@
             }
 
             foreach ($arrTempData as $data) {
-                $totalData = count($arrData);
+                $totalData = count(is_array($arrData ?? null) ? $arrData : []);
                 if($totalData > 0){
                     $flag = false;
                     for ($i=0; $i < $totalData ; $i++) {

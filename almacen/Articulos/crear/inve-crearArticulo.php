@@ -64,20 +64,20 @@
             die();
         }
         public function getData (){
-            $request['grupos'] = mysqli_fetch_all(mysqli_query($this->linkbd,"SELECT * FROM almgrupoinv WHERE estado='S' AND nombre NOT LIKE 'SALDO INICIAL%' AND nombre NOT LIKE 'INVENTARIO ANTERIOR%' ORDER BY codigo"),MYSQLI_ASSOC);
-            $request['unidades'] = mysqli_fetch_all(mysqli_query($this->linkbd,"SELECT * FROM dominios WHERE nombre_dominio='unidad_medida' AND tipo='S' ORDER BY descripcion_valor"),MYSQLI_ASSOC);
-            $request['bienes'] = mysqli_fetch_all(mysqli_query($this->linkbd,
+            $request['grupos'] = (($__q = mysqli_query($this->linkbd, "SELECT * FROM almgrupoinv WHERE estado='S' AND nombre NOT LIKE 'SALDO INICIAL%' AND nombre NOT LIKE 'INVENTARIO ANTERIOR%' ORDER BY codigo")) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
+            $request['unidades'] = (($__q = mysqli_query($this->linkbd, "SELECT * FROM dominios WHERE nombre_dominio='unidad_medida' AND tipo='S' ORDER BY descripcion_valor")) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
+            $request['bienes'] = (($__q = mysqli_query($this->linkbd,
                     "SELECT grupo, titulo 
                     FROM ccpetbienestransportables 
-                    WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables)  AND LENGTH(grupo) = 7 ORDER BY grupo ASC"),MYSQLI_ASSOC);
+                    WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables)  AND LENGTH(grupo) = 7 ORDER BY grupo ASC")) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
             echo json_encode($request,JSON_UNESCAPED_UNICODE);
             die();
         }
         public function getCodigo(string $strCodigo){
             $this->strGrupoCodigo = $strCodigo;
-            $request = mysqli_query(
+            $request = (($__q = mysqli_query(
                 $this->linkbd,
-                "SELECT MAX(CONVERT(codigo, SIGNED INTEGER)) FROM almarticulos WHERE grupoinven='$this->strGrupoCodigo'")->fetch_all()[0];
+                "SELECT MAX(CONVERT(codigo, SIGNED INTEGER)) FROM almarticulos WHERE grupoinven='$this->strGrupoCodigo'")) ? $__q->fetch_all() : [])[0];
             $codigo='0000'.($request[0]+1);
             $longitud=strlen($codigo);
             $this->strCodigoArticulo = substr($codigo,$longitud-5,$longitud);
@@ -87,17 +87,17 @@
         public function search(string $option,string $search){
             if($search!=""){
                 if($option == "clasificacion"){
-                    $request = mysqli_fetch_all(mysqli_query($this->linkbd,
+                    $request = (($__q = mysqli_query($this->linkbd,
                     "SELECT grupo, titulo 
                     FROM ccpetbienestransportables 
                     WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables)  AND LENGTH(grupo) >= 5 AND (grupo LIKE '$search%' OR titulo LIKE '%$search%') 
-                    ORDER BY grupo ASC"),MYSQLI_ASSOC);
+                    ORDER BY grupo ASC")) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
                 }else if($option=="cod_bien"){
-                    $request = mysqli_query($this->linkbd,
+                    $request = (($__q = mysqli_query($this->linkbd,
                     "SELECT grupo, titulo 
                     FROM ccpetbienestransportables 
                     WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables) AND LENGTH(grupo) >= 5 AND grupo='$search'"
-                    )->fetch_assoc();
+                    )) ? $__q->fetch_assoc() : null);
                 }
                 if(!empty($request)){
                     $arrResponse = array("status"=>true,"msg"=>"Datos encontrados","data"=>$request);

@@ -6,7 +6,7 @@
     /*ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ALL);*/
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
     if($_POST){
         $obj = new Plantilla();
         if($_POST['action']=="get"){
@@ -50,12 +50,12 @@
         }
         public function selectFormatos(){
             $sql = "SELECT * FROM contexogenaformatos WHERE estado = 'S' ORDER BY formato";
-            $arrData = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $arrData = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
             return $arrData;
         }
         public function insertData($formato,$codigo,$nombre){
             $sql = "SELECT * FROM contexogenaconceptos WHERE formato = '$formato' AND codigo = '$codigo'";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
             if(empty($request)){
                 $sql ="INSERT INTO contexogenaconceptos(formato,codigo,nombre)
                 VALUES('$formato','$codigo','$nombre')";

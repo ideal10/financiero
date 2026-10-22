@@ -1,7 +1,7 @@
 <?php
     require_once '../../../Librerias/core/Helpers.php';
     require_once '../../../Librerias/core/Mysql.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
     /*ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ALL);*/
@@ -29,7 +29,7 @@
             AND tesopagoterceros_det.movimiento='$data[id]'
             ORDER BY tesopagoterceros.id_pago";
             $request = $this->select_all($sql);
-            $total = count($request);
+            $total = count(is_array($request ?? null) ? $request : []);
 
             for ($i=0; $i < $total ; $i++) {
                 $element = [];
@@ -67,7 +67,7 @@
             AND tesopagotercerosvigant_det.movimiento='$data[id]'
             ORDER BY tesopagotercerosvigant.id_pago";
             $request = $this->select_all($sql);
-            $total = count($request);
+            $total = count(is_array($request ?? null) ? $request : []);
 
             for ($i=0; $i < $total ; $i++) {
                 $element = [];
@@ -98,7 +98,7 @@
         public function selectRetenciones(){
             $sql = "SELECT id,codigo,nombre,tipo,destino FROM tesoretenciones WHERE estado = 'S' ORDER BY codigo";
             $request = $this->select_all($sql);
-            $total = count($request);
+            $total = count(is_array($request ?? null) ? $request : []);
             if($total > 0){
                 for ($i=0; $i < $total ; $i++) {
                     $request[$i]['opcion_nombre'] = "Retención";
@@ -111,7 +111,7 @@
         public function selectIngresos(){
             $sql = "SELECT codigo,nombre,tipo,terceros as destino FROM tesoingresos WHERE estado = 'S' ORDER BY codigo";
             $request = $this->select_all($sql);
-            $total = count($request);
+            $total = count(is_array($request ?? null) ? $request : []);
             if($total > 0){
                 for ($i=0; $i < $total ; $i++) {
                     $request[$i]['opcion_nombre'] = "Ingreso";

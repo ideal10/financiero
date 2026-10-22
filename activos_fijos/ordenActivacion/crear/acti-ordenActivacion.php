@@ -4,7 +4,7 @@
     require '../../../funciones.inc';
     require '../../../funcionesSP.inc.php';
     require '../../../conversor.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -53,7 +53,7 @@
 
         $sqlOrigenes = "SELECT * FROM acti_origenes";
         $resOrigenes = mysqli_query($linkbd, $sqlOrigenes);
-        while ($rowOrigenes = mysqli_fetch_row($resOrigenes)) {
+        while ($rowOrigenes = ($resOrigenes ? mysqli_fetch_row($resOrigenes) : null)) {
             
             array_push($origenes, $rowOrigenes);
         }
@@ -64,7 +64,7 @@
 
         $sqlClase = "SELECT codigo, nombre FROM actipo WHERE niveluno = '0' AND estado = 'S'";
 		$resClase = mysqli_query($linkbd,$sqlClase);
-        while ($rowClase = mysqli_fetch_row($resClase)) {
+        while ($rowClase = ($resClase ? mysqli_fetch_row($resClase) : null)) {
             
             array_push($clases, $rowClase);
         }
@@ -76,7 +76,7 @@
 
         $sqlPrototipo = "SELECT id, nombre FROM acti_prototipo WHERE estado = 'S'";
         $resPrototipo = mysqli_query($linkbd, $sqlPrototipo);
-        while ($rowPrototipo = mysqli_fetch_row($resPrototipo)) {
+        while ($rowPrototipo = ($resPrototipo ? mysqli_fetch_row($resPrototipo) : null)) {
             
             array_push($prototipos, $rowPrototipo);
         }
@@ -87,7 +87,7 @@
 
         $sqlDependencia = "SELECT codarea, nombrearea FROM planacareas WHERE estado = 'S'";
         $resDependencia = mysqli_query($linkbd, $sqlDependencia);
-        while ($rowDependencia = mysqli_fetch_row($resDependencia)) {
+        while ($rowDependencia = ($resDependencia ? mysqli_fetch_row($resDependencia) : null)) {
             
             array_push($dependencias, $rowDependencia);
         }
@@ -98,7 +98,7 @@
         
         $sqlUbicaciones = "SELECT id_cc, nombre FROM actiubicacion WHERE estado = 'S' ORDER BY CONVERT(id_cc, INT) ASC";
         $resUbicaciones = mysqli_query($linkbd, $sqlUbicaciones);
-        while ($rowUbicaciones = mysqli_fetch_row($resUbicaciones)){
+        while ($rowUbicaciones = ($resUbicaciones ? mysqli_fetch_row($resUbicaciones) : null)){
             
             array_push($ubicaciones, $rowUbicaciones);
         }
@@ -109,7 +109,7 @@
 
         $sqlCentroCosto = "SELECT id_cc, nombre FROM centrocosto WHERE estado = 'S'";
         $resCentroCosto = mysqli_query($linkbd, $sqlCentroCosto);
-        while ($rowCentroCosto = mysqli_fetch_row($resCentroCosto)) {
+        while ($rowCentroCosto = ($resCentroCosto ? mysqli_fetch_row($resCentroCosto) : null)) {
            
             array_push($centroCostos, $rowCentroCosto);
         }
@@ -120,7 +120,7 @@
 
         $sqlDisposicion = "SELECT id, nombre FROM acti_disposicionactivos WHERE estado = 'S' ";
         $resDisposicion = mysqli_query($linkbd, $sqlDisposicion);
-        while ($rowDisposicion = mysqli_fetch_row($resDisposicion)) {
+        while ($rowDisposicion = ($resDisposicion ? mysqli_fetch_row($resDisposicion) : null)) {
 
             array_push($disposiciones, $rowDisposicion);	 	 
         }	 	
@@ -128,7 +128,7 @@
         $out['disposiciones'] = $disposiciones;
 
         $sqlOrden = "SELECT MAX(codigo) FROM acticrearact";
-        $rowOrden = mysqli_fetch_row(mysqli_query($linkbd, $sqlOrden));
+        $rowOrden = (($__q = mysqli_query($linkbd, $sqlOrden)) ? mysqli_fetch_row($__q) : null);
 
         $rowOrden[0] += 1;
 
@@ -144,13 +144,13 @@
 
         $sqlDocumentos = "SELECT documento, YEAR(fechareg), SUM(valor) FROM acticrearact WHERE origen = 1 GROUP BY documento, YEAR(fechareg)";
         $resDocumentos = mysqli_query($linkbd, $sqlDocumentos);
-        while ($rowDocumentos = mysqli_fetch_row($resDocumentos)) {
+        while ($rowDocumentos = ($resDocumentos ? mysqli_fetch_row($resDocumentos) : null)) {
             array_push($documentos, $rowDocumentos);
         }
 
         $sqlRegistros = "SELECT CAB.consvigencia, CAB.detalle, CAB.fecha, SUM(DET.valor) FROM ccpetdc AS CAB INNER JOIN ccpetdc_detalle AS DET ON CAB.id = DET.consvigencia WHERE CAB.vigencia = '$vigencia' AND DET.vigencia = '$vigencia' AND DET.destino_compra = '$destinoCompra'";
         $resRegistros = mysqli_query($linkbd, $sqlRegistros);
-        while ($rowRegistros = mysqli_fetch_row($resRegistros)) {
+        while ($rowRegistros = ($resRegistros ? mysqli_fetch_row($resRegistros) : null)) {
     
             $datosTemp = [];
             $valorUsado = 0;
@@ -178,13 +178,13 @@
 
         $sqlDocumentos = "SELECT documento, SUM(valor) FROM acticrearact WHERE origen = 4 AND estado = 'S' GROUP BY documento";
         $resDocumentos = mysqli_query($linkbd, $sqlDocumentos);
-        while ($rowDocumentos = mysqli_fetch_row($resDocumentos)) {
+        while ($rowDocumentos = ($resDocumentos ? mysqli_fetch_row($resDocumentos) : null)) {
             array_push($documentos, $rowDocumentos);
         }
 
         $sql = "SELECT consecutivo, descripcion, fecha, valor_total FROM alm_salida_activos_cab WHERE fecha <= '$fecha' AND estado = 'S'";
         $res = mysqli_query($linkbd, $sql);
-        while ($row = mysqli_fetch_row($res)) {
+        while ($row = ($res ? mysqli_fetch_row($res) : null)) {
             
             $datosTemp = [];
             $valorUsado = 0;
@@ -210,7 +210,7 @@
         $clasificacion = $_GET['placa'];
 
         $sqlPlaca = "SELECT MAX(SUBSTR(placa, 7, 4) * 1) FROM acticrearact_det WHERE SUBSTR(placa, 1, 6) LIKE '$clasificacion%' AND tipo_mov = '101' ORDER BY placa ASC";
-        $rowPlaca = mysqli_fetch_row(mysqli_query($linkbd, $sqlPlaca));
+        $rowPlaca = (($__q = mysqli_query($linkbd, $sqlPlaca)) ? mysqli_fetch_row($__q) : null);
 
         $orden = $rowPlaca[0] + 1;
         $orden = $clasificacion.substr("0000".$orden, -4);
@@ -223,7 +223,7 @@
         $cedula = $_GET['cedula'];
 
         $sqlTercero = "SELECT nombre1, nombre2, apellido1, apellido2 FROM terceros WHERE cedulanit = '$cedula'";
-        $rowTercero = mysqli_fetch_row(mysqli_query($linkbd, $sqlTercero));
+        $rowTercero = (($__q = mysqli_query($linkbd, $sqlTercero)) ? mysqli_fetch_row($__q) : null);
 
         if ($rowTercero[0] != ""){
             $nombre = $rowTercero[0] . " " . $rowTercero[1] . " " . $rowTercero[2] . " " .$rowTercero[3];
@@ -241,7 +241,7 @@
 
         $sqlTercero = "SELECT nombre1, nombre2, apellido1, apellido2, cedulanit, razonsocial, tipodoc FROM terceros WHERE estado = 'S'";
         $resTercero = mysqli_query($linkbd, $sqlTercero);
-        while ($rowTerceros = mysqli_fetch_row($resTercero)) {
+        while ($rowTerceros = ($resTercero ? mysqli_fetch_row($resTercero) : null)) {
             
             $temporal = array();
 
@@ -268,7 +268,7 @@
         
         $sqlTercero = "SELECT nombre1, nombre2, apellido1, apellido2, cedulanit, razonsocial, tipodoc FROM terceros WHERE estado = 'S' AND cedulanit LIKE '$cedula%'";
         $resTercero = mysqli_query($linkbd, $sqlTercero);
-        while ($rowTerceros = mysqli_fetch_row($resTercero)) {
+        while ($rowTerceros = ($resTercero ? mysqli_fetch_row($resTercero) : null)) {
             
             $temporal = array();
 
@@ -303,7 +303,7 @@
 
         $sqlr = "SELECT count(*) From dominios dom  where dom.nombre_dominio = 'PERMISO_MODIFICA_DOC'  and dom.valor_final <= '$fechaRegistro'  AND dom.valor_inicial =  '$_SESSION[cedulausu]' ";
         $res = mysqli_query($linkbd,$sqlr);
-        $row = mysqli_fetch_row($res);
+        $row = ($res ? mysqli_fetch_row($res) : null);
 
         if ($row[0] >= 1) {
 
@@ -311,7 +311,7 @@
             mysqli_query($linkbd, $sqlActivoCab);
 
             $sqlr="SELECT nit FROM configbasica WHERE estado='S'";
-            $row = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlr));
+            $row = (($__q = mysqli_query($linkbd, $sqlr)) ? mysqli_fetch_assoc($__q) : null);
 
             $nit = $row['nit'];
 
@@ -324,14 +324,14 @@
             if ($_POST['origen'] == 1) {
 
                 $sqlCredito = "SELECT cuenta_debito FROM ccpetdc_detalle WHERE idrp = '$documento' AND vigencia = '$vigencia'";
-                $rowCredito = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlCredito));
+                $rowCredito = (($__q = mysqli_query($linkbd, $sqlCredito)) ? mysqli_fetch_assoc($__q) : null);
 
                 $cuentaCredito = $rowCredito['cuenta_debito'];
             }
             else if ($_POST['origen'] == 4) {
                 
                 $sqlConceptosContables = "SELECT CC.codigo, CC.nombre, CCD.cuenta FROM conceptoscontables AS CC INNER JOIN conceptoscontables_det AS CCD ON CCD.codigo = CC.codigo WHERE CC.modulo = 5 AND CC.tipo = 'AT' AND CCD.tipo = 'AT' AND CCD.cc = '01' ORDER BY CCD.fechainicial DESC";
-                $rowConceptosContables = mysqli_fetch_row(mysqli_query($linkbd, $sqlConceptosContables));
+                $rowConceptosContables = (($__q = mysqli_query($linkbd, $sqlConceptosContables)) ? mysqli_fetch_row($__q) : null);
 
                 $cuentaCredito = $rowConceptosContables[2];
             }
@@ -344,12 +344,12 @@
                 }
 
                 $sqlCredito = "SELECT cuenta FROM actiorigenes_det WHERE codigo = '$codigo' AND credito = 'S' AND estado = 'S'";
-                $rowCredito = mysqli_fetch_assoc(mysqli_query($linkbd,$sqlCredito));
+                $rowCredito = (($__q = mysqli_query($linkbd, $sqlCredito)) ? mysqli_fetch_assoc($__q) : null);
 
                 $cuentaCredito = $rowCredito['cuenta'];
             }
 
-            for ($i=0; $i < count($_POST['activosGuardar']); $i++) { 
+            for ($i=0; $i < count(is_array($_POST['activosGuardar'] ?? null) ? $_POST['activosGuardar'] : []); $i++) { 
                 
                 $placa = $_POST['activosGuardar'][$i][0];
                 $nombre = strClean(replaceChar($_POST['activosGuardar'][$i][1]));
@@ -410,7 +410,7 @@
 
                 //Contabilidad
                 $sqlDebito = "SELECT cuenta_activo FROM acti_activos_det WHERE tipo LIKE '$filtroCodigo' AND disposicion_activos = '$disposicion' AND centro_costos LIKE '$centroCosto'";
-                $rowDebito = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlDebito));
+                $rowDebito = (($__q = mysqli_query($linkbd, $sqlDebito)) ? mysqli_fetch_assoc($__q) : null);
 
                 $cuentaDebito = $rowDebito['cuenta_activo'];
 
@@ -434,7 +434,7 @@
 
         $sqlCab = "SELECT CAB.codigo, CAB.fechareg, CAB.origen, CAB.documento, CAB.valor FROM acticrearact AS CAB WHERE CAB.fechareg <= '$fechaReversion' AND CAB.estado = 'S' ORDER BY CAB.codigo DESC";
         $resCab = mysqli_query($linkbd, $sqlCab);
-        while ($rowCab = mysqli_fetch_row($resCab)) {
+        while ($rowCab = ($resCab ? mysqli_fetch_row($resCab) : null)) {
             
             array_push($ordenes, $rowCab);
         }
@@ -449,7 +449,7 @@
 
         $sqlActivos = "SELECT CAB.codigo, CAB.origen, DET.placa, DET.nombre, CAB.fechareg, DET.clasificacion, DET.grupo, DET.tipo, DET.prototipo, DET.area, DET.ubicacion, DET.cc, DET.dispoact, DET.valor, DET.referencia, DET.modelo, DET.serial, DET.estadoactivo, DET.fechacom, DET.fechact, DET.unidadmed, DET.bloque, DET.saldomesesdep, DET.foto, DET.ficha FROM acticrearact_det AS DET INNER JOIN acticrearact AS CAB ON CAB.codigo = DET.codigo WHERE CAB.estado = 'S' AND CAB.codigo = '$orden' AND DET.codigo = '$orden' ORDER BY CAST(DET.codigo AS unsigned) DESC";
         $resActivos = mysqli_query($linkbd, $sqlActivos);
-        while ($rowActivos = mysqli_fetch_row($resActivos)) {
+        while ($rowActivos = ($resActivos ? mysqli_fetch_row($resActivos) : null)) {
 
             $datos = array();
 
@@ -457,42 +457,42 @@
             $fechaActivacion = date("d/m/Y", strtotime($rowActivos[19]));
 
             $sqlClase = "SELECT nombre FROM actipo WHERE codigo = '$rowActivos[5]' AND niveluno = '0' AND estado = 'S'";
-            $rowClase = mysqli_fetch_row(mysqli_query($linkbd, $sqlClase));
+            $rowClase = (($__q = mysqli_query($linkbd, $sqlClase)) ? mysqli_fetch_row($__q) : null);
 
             $clase = $rowActivos[5] . " - " . $rowClase[0];
 
             $sqlGrupo = "SELECT nombre FROM actipo WHERE codigo = '$rowActivos[6]' AND niveluno='$rowActivos[5]' AND estado = 'S'";
-            $rowGrupo = mysqli_fetch_row(mysqli_query($linkbd, $sqlGrupo));
+            $rowGrupo = (($__q = mysqli_query($linkbd, $sqlGrupo)) ? mysqli_fetch_row($__q) : null);
 
             $grupo = $rowActivos[6] . " - " . $rowGrupo[0];
 
             $sqlTipo = "SELECT nombre FROM actipo WHERE codigo = '$rowActivos[7]' AND niveluno = '$rowActivos[6]' AND niveldos = '$rowActivos[5]' AND estado = 'S'";
-            $rowTipo = mysqli_fetch_row(mysqli_query($linkbd, $sqlTipo));
+            $rowTipo = (($__q = mysqli_query($linkbd, $sqlTipo)) ? mysqli_fetch_row($__q) : null);
 
             $tipo = $rowActivos[7] . " - " . $rowTipo[0];
 
             $sqlPrototipo = "SELECT nombre FROM acti_prototipo WHERE id = $rowActivos[8] AND estado = 'S'";
-            $rowPrototipo = mysqli_fetch_row(mysqli_query($linkbd, $sqlPrototipo));
+            $rowPrototipo = (($__q = mysqli_query($linkbd, $sqlPrototipo)) ? mysqli_fetch_row($__q) : null);
 
             $prototipo = $rowActivos[8] . " - " . $rowPrototipo[0];
 
             $sqlDependencia = "SELECT nombrearea FROM planacareas WHERE codarea = '$rowActivos[9]' AND estado = 'S'";
-            $rowDependencia = mysqli_fetch_row(mysqli_query($linkbd, $sqlDependencia));
+            $rowDependencia = (($__q = mysqli_query($linkbd, $sqlDependencia)) ? mysqli_fetch_row($__q) : null);
 
             $dependencia = $rowActivos[9] . " - " . $rowDependencia[0];
 
             $sqlUbicaciones = "SELECT id_cc, nombre FROM actiubicacion WHERE id_cc = '$rowActivos[10]' AND estado = 'S'";
-            $rowUbicaciones = mysqli_fetch_row(mysqli_query($linkbd, $sqlUbicaciones));
+            $rowUbicaciones = (($__q = mysqli_query($linkbd, $sqlUbicaciones)) ? mysqli_fetch_row($__q) : null);
 
             $ubicacion = $rowActivos[10] . " - " . $rowUbicaciones[1];
 
             $sqlCentroCosto = "SELECT id_cc, nombre FROM centrocosto WHERE id_cc = '$rowActivos[11]' AND estado = 'S'";
-            $rowCentroCosto = mysqli_fetch_row(mysqli_query($linkbd, $sqlCentroCosto));
+            $rowCentroCosto = (($__q = mysqli_query($linkbd, $sqlCentroCosto)) ? mysqli_fetch_row($__q) : null);
 
             $centroCosto = $rowActivos[11] . " - " . $rowCentroCosto[1];
 
             $sqlDisposicion = "SELECT id, nombre FROM acti_disposicionactivos WHERE id = '$rowActivos[12]' AND estado = 'S' ";
-            $rowDisposicion = mysqli_fetch_row(mysqli_query($linkbd, $sqlDisposicion));
+            $rowDisposicion = (($__q = mysqli_query($linkbd, $sqlDisposicion)) ? mysqli_fetch_row($__q) : null);
 
             $disposicion = $rowActivos[12] . " - " . $rowDisposicion[1];
 
@@ -590,14 +590,14 @@
         mysqli_query($linkbd, $sqlCabacera);
 
         $sqlCabecera = "SELECT concepto FROM comprobante_cab WHERE numerotipo = '$orden' AND tipo_comp = '$tipoComprobante'";
-        $rowCabecera = mysqli_fetch_row(mysqli_query($linkbd, $sqlCabecera));
+        $rowCabecera = (($__q = mysqli_query($linkbd, $sqlCabecera)) ? mysqli_fetch_row($__q) : null);
 
         $sqlCabeceraComp = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) VALUES ('$orden', '$tipoComprobanteRev', '$fechaRev', '$rowCabecera[0]', '$valor', '$valor', '$valor', 0, 1)";
         mysqli_query($linkbd, $sqlCabeceraComp);
 
         $sqlDetalle = "SELECT cuenta, tercero, centrocosto, detalle, valdebito, valcredito, vigencia, numacti, canarticulo, bodega_ubicacion FROM comprobante_det WHERE tipo_comp = '$tipoComprobante' AND numerotipo = '$orden'";
         $resDetalle = mysqli_query($linkbd, $sqlDetalle);
-        while ($rowDetalle = mysqli_fetch_row($resDetalle)) {
+        while ($rowDetalle = ($resDetalle ? mysqli_fetch_row($resDetalle) : null)) {
             
             if ($rowDetalle[4] > 0) {
 

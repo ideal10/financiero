@@ -2,7 +2,7 @@
 	require_once '../../../Librerias/core/Helpers.php';
 	require_once '../../../PHPExcel/Classes/PHPExcel.php';
 	require_once '../models/ConciliacionModel.php';
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
 	class ConciliacionController extends ConciliacionModel{
 		public function getData(){

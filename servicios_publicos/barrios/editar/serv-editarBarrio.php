@@ -2,7 +2,7 @@
     require_once '../../../comun.inc';
     require '../../../funciones.inc';
     require '../../../funcionesSP.inc.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
     $linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -27,24 +27,24 @@
         $centroPoblado = "";
 
         $sqlBarrio = "SELECT nombre, centro_poblado, id_ubicacion FROM srvbarrios WHERE id = $codigoBarrio AND estado = 'S'";
-        $rowBarrio = mysqli_fetch_row(mysqli_query($linkbd, $sqlBarrio));
+        $rowBarrio = (($__q = mysqli_query($linkbd, $sqlBarrio)) ? mysqli_fetch_row($__q) : null);
 
         $codDepartamento = substr($rowBarrio[1], 0, 2);
         $codMunicipio = substr($rowBarrio[1], 0, 5);
         $codCentroPoblado = $rowBarrio[1];
 
         $sqlDepartamento = "SELECT DISTINCT nombre_departamento FROM srv_centros_poblados WHERE codigo_departamento = '$codDepartamento'";
-        $rowDepartamento = mysqli_fetch_row(mysqli_query($linkbd, $sqlDepartamento));
+        $rowDepartamento = (($__q = mysqli_query($linkbd, $sqlDepartamento)) ? mysqli_fetch_row($__q) : null);
 
         $departamento = $rowDepartamento[0];
 
         $sqlMunicipio = "SELECT DISTINCT nombre_municipio FROM srv_centros_poblados WHERE codigo_municipio = $codMunicipio";
-        $rowMunicipio = mysqli_fetch_row(mysqli_query($linkbd, $sqlMunicipio));
+        $rowMunicipio = (($__q = mysqli_query($linkbd, $sqlMunicipio)) ? mysqli_fetch_row($__q) : null);
 
         $municipio = $rowMunicipio[0];
 
         $sqlCentroPoblado = "SELECT nombre_centro_poblado FROM srv_centros_poblados WHERE codigo_centro_poblado = $codCentroPoblado";
-        $rowCentroPoblado = mysqli_fetch_row(mysqli_query($linkbd, $sqlCentroPoblado));
+        $rowCentroPoblado = (($__q = mysqli_query($linkbd, $sqlCentroPoblado)) ? mysqli_fetch_row($__q) : null);
 
         $centroPoblado = $rowCentroPoblado[0];
 

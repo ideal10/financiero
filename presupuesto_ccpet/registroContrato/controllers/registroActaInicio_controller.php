@@ -4,7 +4,7 @@ require_once '../../../Librerias/core/Helpers.php';
 require_once '../../../Librerias/core/Mysql.php';
 require_once '../../../conversor.php';
 /* require_once '../../../comun.inc'; */
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
 ini_set('display_errors', 1);
 ini_set('display_startup_errors', 1);
@@ -67,7 +67,7 @@ if (!empty($fechaCdp)) {
 
 $fechaRegistroFromat = '';
 $fechaRegistroExploded = explode('/', $fecha_registro);
-if (count($fechaRegistroExploded) >= 1) {
+if (count(is_array($fechaRegistroExploded ?? null) ? $fechaRegistroExploded : []) >= 1) {
     $fechaRegistroFromat = ' del ' . $fechaRegistroExploded[0] . ' de ' . getMeses()[$fechaRegistroExploded[1]] . ' del ' . $fechaRegistroExploded[2];
 }
 

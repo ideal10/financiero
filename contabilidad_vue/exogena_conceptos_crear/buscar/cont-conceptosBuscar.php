@@ -5,7 +5,7 @@
     /*ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ALL);*/
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
     //dep($_POST);exit;
     if($_POST){
         $obj = new Plantilla();
@@ -47,8 +47,8 @@
         }
         public function selectData(){
             $sql = "SELECT * FROM contexogenaconceptos ORDER BY id";
-            $arrData = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
-            $total = count($arrData);
+            $arrData = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
+            $total = count(is_array($arrData ?? null) ? $arrData : []);
             $arrResponse = array("status"=>true,"data"=>$arrData,"total"=>$total);
             return $arrResponse;
         }

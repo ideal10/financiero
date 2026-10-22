@@ -4,7 +4,7 @@
 
     header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
     $out = array('error' => false);
 
@@ -459,13 +459,13 @@
                         }
                     }
 
-                    for ($i=1; $i <= count($cargoFijo); $i++) { 
+                    for ($i=1; $i <= count(is_array($cargoFijo ?? null) ? $cargoFijo : []); $i++) { 
                         //Descuento de subsidios
                         $cargoFijo[$i] = $cargoFijo[$i] - $subCargoFijo[$i];
                         $consumo[$i] = $consumo[$i] - $subConsumo[$i];
                     }
 
-                    for ($i=1; $i <= count($cargoFijo); $i++) { 
+                    for ($i=1; $i <= count(is_array($cargoFijo ?? null) ? $cargoFijo : []); $i++) { 
 
                         $cargoFijo[$i] = round($cargoFijo[$i], 2);
                         $consumo[$i] = round($consumo[$i], 2);
@@ -630,13 +630,13 @@
                         }
                     }
                     
-                    for ($i=1; $i <= count($cargoFijo); $i++) { 
+                    for ($i=1; $i <= count(is_array($cargoFijo ?? null) ? $cargoFijo : []); $i++) { 
                         //Descuento de subsidios
                         $cargoFijo[$i] = $cargoFijo[$i] - $subCargoFijo[$i];
                         $consumo[$i] = $consumo[$i] - $subConsumo[$i];
                     }
 
-                    for ($i=1; $i <= count($cargoFijo); $i++) { 
+                    for ($i=1; $i <= count(is_array($cargoFijo ?? null) ? $cargoFijo : []); $i++) { 
 
                         $cargoFijo[$i] = round($cargoFijo[$i], 2);
                         $consumo[$i] = round($consumo[$i], 2);

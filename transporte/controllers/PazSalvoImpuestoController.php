@@ -2,7 +2,7 @@
     require_once '../../Librerias/core/Helpers.php';
     require_once '../models/PazSalvoImpuestoModel.php';
 
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
     class PazSalvoImpuestoController extends PazSalvoImpuestoModel{
         public function save(){
             if(!empty($_SESSION)){
@@ -13,7 +13,7 @@
                 }else if(empty($arrAuto)){
                     $arrResponse = array("status"=>false,"msg"=>"Error de datos.");
                 }else{
-                    $strFecha = date_format(date_create("now"),"Y-m-d");
+                    $strFecha = ((($__d = date_create("now")) !== false) ? date_format($__d, "Y-m-d") : "");
                     $request = $this->insertData($strFecha,$arrAuto);
                     if($request > 0){
                         insertAuditoria("trans_auditoria","trans_funciones_id",50,"Crear",$request,"Paz y salvo impuesto vehicular","trans_funciones");

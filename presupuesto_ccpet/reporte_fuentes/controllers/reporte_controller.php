@@ -2,7 +2,7 @@
     require_once '../../../Librerias/core/Helpers.php';
     require_once '../../../PHPExcel/Classes/PHPExcel.php';
     require_once '../models/reporte_model.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
     class ReporteController extends ReporteModel{
         public function initialData(){
@@ -45,12 +45,12 @@
             $arrTempData = [];
             foreach ($arrTempFuentes as $data) {
                 array_push($arrTempData,
-                    array_values(array_filter($arrData,function($e)use($data){return $data==$e['llave'];}))
+                    array_values(array_filter(is_array($arrData ?? null) ? $arrData : [],function($e)use($data){return $data==$e['llave'];}))
                 );
             }
             $arrData = $arrTempData;
             $arrTempData = [];
-            $totalData = count($arrData);
+            $totalData = count(is_array($arrData ?? null) ? $arrData : []);
             for ($i=0; $i < $totalData; $i++) {
                 $data = $arrData[$i];
                 $inicialIngresos = 0;
@@ -113,7 +113,7 @@
                     "diferencia_estado"=>$diferencia >= 0 ? 1 : 0
                 ));
             }
-            $arrData = array_values(array_filter($arrTempData,function($e){return $e['codigo_vigencia']!="";}));
+            $arrData = array_values(array_filter(is_array($arrTempData ?? null) ? $arrTempData : [],function($e){return $e['codigo_vigencia']!="";}));
             return $arrData;
         }
     }

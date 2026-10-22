@@ -3,7 +3,7 @@
     require_once '../../PHPExcel/Classes/PHPExcel.php';
     require_once '../models/BaseGravableModel.php';
 
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
     class BaseGravableController extends BaseGravableModel{
         public function upload(){
             if(!empty($_SESSION)){

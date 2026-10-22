@@ -4,7 +4,7 @@
     require '../../../funciones.inc';
     header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -28,35 +28,35 @@
         //Modalidad de selección
         $sqlModalidad = "SELECT id, modalidad FROM contramodalidad WHERE estado = 'S' ORDER BY id ASC";
         $resModalidad = mysqli_query($linkbd, $sqlModalidad);
-        while ($rowModalidad = mysqli_fetch_row($resModalidad)) {
+        while ($rowModalidad = ($resModalidad ? mysqli_fetch_row($resModalidad) : null)) {
             
             array_push($modalidades, $rowModalidad);
         }
 
         $sqlProducto = "SELECT codigo, nombre FROM productospaa WHERE tipo = '5' AND estado = 'S' ORDER BY codigo ASC";
         $resProducto = mysqli_query($linkbd, $sqlProducto);
-        while ($rowProducto = mysqli_fetch_row($resProducto)) {
+        while ($rowProducto = ($resProducto ? mysqli_fetch_row($resProducto) : null)) {
             
             array_push($productos, $rowProducto);
         }
 
         $sqlBienesTransportables = "SELECT grupo, titulo FROM ccpetbienestransportables WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables) AND LENGTH(grupo) = 7 ORDER BY grupo ASC";
         $resBienesTransportables = mysqli_query($linkbd, $sqlBienesTransportables);
-        while ($rowBienesTransportables = mysqli_fetch_row($resBienesTransportables)) {
+        while ($rowBienesTransportables = ($resBienesTransportables ? mysqli_fetch_row($resBienesTransportables) : null)) {
             
             array_push($clasificadoresB, $rowBienesTransportables);
         }
 
         $sqlServicios = "SELECT grupo, titulo FROM ccpetservicios WHERE version=(SELECT MAX(version) FROM ccpetservicios ) AND LENGTH(grupo) = 5";
         $resServicios = mysqli_query($linkbd, $sqlServicios);
-        while ($rowServicios = mysqli_fetch_row($resServicios)) {
+        while ($rowServicios = ($resServicios ? mysqli_fetch_row($resServicios) : null)) {
             
             array_push($clasificadoresS, $rowServicios);
         }
 
         $sqlFuente = "SELECT codigo_fuente, nombre FROM ccpet_fuentes_cuipo WHERE version=(SELECT MAX(version) FROM ccpet_fuentes_cuipo )";
         $resFuente = mysqli_query($linkbd, $sqlFuente);
-        while ($rowFuente = mysqli_fetch_row($resFuente)) {
+        while ($rowFuente = ($resFuente ? mysqli_fetch_row($resFuente) : null)) {
             
             array_push($fuentes, $rowFuente);
         }
@@ -76,7 +76,7 @@
 
         $sqlProducto = "SELECT codigo, nombre FROM productospaa WHERE tipo = '5' AND estado = 'S' AND (codigo LIKE '%$producto%' OR nombre LIKE '%$producto%') ORDER BY codigo ASC";
         $resProducto = mysqli_query($linkbd, $sqlProducto);
-        while ($rowProducto = mysqli_fetch_row($resProducto)) {
+        while ($rowProducto = ($resProducto ? mysqli_fetch_row($resProducto) : null)) {
             
             array_push($productos, $rowProducto);
         }
@@ -91,10 +91,10 @@
 
         $sqlProducto = "SELECT codigo, nombre FROM productospaa WHERE tipo = '5' AND estado = 'S' AND codigo = '$producto'";
         $resProducto = mysqli_query($linkbd, $sqlProducto);
-        $cantResult = mysqli_num_rows($resProducto);
+        $cantResult = ($resProducto ? mysqli_num_rows($resProducto) : 0);
 
         if ($cantResult > 0) {
-            $rowProducto = mysqli_fetch_row($resProducto);
+            $rowProducto = ($resProducto ? mysqli_fetch_row($resProducto) : null);
 
             $out['productName'] = $rowProducto[1];
         }
@@ -110,10 +110,10 @@
 
         $sqlBienesTransportables = "SELECT grupo, titulo FROM ccpetbienestransportables WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables) AND grupo = '$cpc' AND LENGTH(grupo) = 7";
         $resBienesTransportables = mysqli_query($linkbd, $sqlBienesTransportables);
-        $cantResult = mysqli_num_rows($resBienesTransportables);
+        $cantResult = ($resBienesTransportables ? mysqli_num_rows($resBienesTransportables) : 0);
 
         if ($cantResult > 0) {
-            $rowBienesTransportables = mysqli_fetch_row($resBienesTransportables);
+            $rowBienesTransportables = ($resBienesTransportables ? mysqli_fetch_row($resBienesTransportables) : null);
             $out['cpcBienName'] = $rowBienesTransportables[1];
         }
         else {
@@ -127,10 +127,10 @@
 
         $sqlServicios = "SELECT grupo, titulo FROM ccpetservicios WHERE version=(SELECT MAX(version) FROM ccpetservicios ) AND grupo = '$cpc'";
         $resServicios = mysqli_query($linkbd, $sqlServicios);
-        $cantResult = mysqli_num_rows($resServicios);
+        $cantResult = ($resServicios ? mysqli_num_rows($resServicios) : 0);
 
         if ($cantResult > 0) {
-            $rowServicios = mysqli_fetch_row($resServicios);
+            $rowServicios = ($resServicios ? mysqli_fetch_row($resServicios) : null);
             $out['cpcServicioName'] = $rowServicios[1];
         }
         else {
@@ -145,11 +145,11 @@
 
         $sqlFuente = "SELECT codigo_fuente, nombre FROM ccpet_fuentes_cuipo WHERE version=(SELECT MAX(version) FROM ccpet_fuentes_cuipo ) AND codigo_fuente";
         $resFuente = mysqli_query($linkbd, $sqlFuente);
-        $cantResult = mysqli_num_rows($resFuente);
+        $cantResult = ($resFuente ? mysqli_num_rows($resFuente) : 0);
 
         if ($cantResult > 0) {
 
-            $rowFuente = mysqli_fetch_row($resFuente);
+            $rowFuente = ($resFuente ? mysqli_fetch_row($resFuente) : null);
             $out['fuenteName'] = $rowFuente[1];
         }
         else {
@@ -199,7 +199,7 @@
         $fuentes = implode("-", $codFuentes);
 
         $sqlConsec = "SELECT MAX(CONVERT(codplan, SIGNED INTEGER)) FROM contraplancompras WHERE vigencia = '$vigencia'";
-        $rowConsec = mysqli_fetch_row(mysqli_query($linkbd,$sqlConsec));
+        $rowConsec = (($__q = mysqli_query($linkbd, $sqlConsec)) ? mysqli_fetch_row($__q) : null);
         $planCod = $rowConsec[0] + 1;	
 
         $sqlInsert ="INSERT INTO contraplancompras (codplan, vigencia, fecharegistro, codelaboradopor, codigosunspsc, descripcion, fechaestinicio, duracionest, modalidad, fuente, valortotalest, valorestvigactual, requierevigfut, estadovigfut, estado, contacto_respon, clasificador) VALUES ('$planCod', '$vigencia', '$fechaRegistro', '$cedulaUsu', '$productos', '$descripcion', '$fechaEstimada', '$duracion', '$modalidad', '$fuentes', $valorEstimado, $valorEstimadoVigActual, '$requiereVigFuturas', '$estadoVigFuturas', 'S', '$contacto', '$clasificadores')";

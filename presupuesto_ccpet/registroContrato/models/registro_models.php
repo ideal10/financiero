@@ -5,7 +5,7 @@
     ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ERROR);
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
     class cdpModel extends Mysql {
         private $cedula;
@@ -58,7 +58,7 @@
             FROM terceros";
             $request = $con->select_all($sql);
             if(!empty($request)){
-                $total = count($request);
+                $total = count(is_array($request ?? null) ? $request : []);
                 for ($i=0; $i < $total ; $i++) {
                     $sql = "SELECT ban.codigo, ban.nombre,te.numero_cuenta as cuenta
                     FROM teso_cuentas_terceros te
@@ -89,7 +89,7 @@
             $request = $con->select_all($sql);
 
             if (!empty($request)) {
-                $total = count($request);
+                $total = count(is_array($request ?? null) ? $request : []);
                 for ($i = 0; $i < $total; $i++) {
                     $idTercero = intval($request[$i]['id_tercero']);
                     $sql = "SELECT ban.codigo, ban.nombre, te.numero_cuenta as cuenta
@@ -238,7 +238,7 @@
                 AND cab.cdp LIKE '$strCdp%' ORDER BY id DESC";
 
              $requestFull = $this->select_all($sqlTotal);
-             $totalRecords = count($requestFull);
+             $totalRecords = count(is_array($requestFull ?? null) ? $requestFull : []);
              $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$intPaginas) : 0);
              $totalPages = $totalPages == 0 ? 1 : $totalPages;
              $data = $this->select_all($sql);

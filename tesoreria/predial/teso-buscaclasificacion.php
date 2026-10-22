@@ -3,7 +3,7 @@
     require_once '../../comun.inc';
     require '../../funciones.inc';
  
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -22,7 +22,7 @@
 
         $sqlr = "SELECT * FROM teso_clasificacion ORDER BY id DESC";
         $res = mysqli_query($linkbd, $sqlr);
-        while($row = mysqli_fetch_row($res)){
+        while($row = ($res ? mysqli_fetch_row($res) : null)){
             array_push($detalles, $row);
         }
 
@@ -37,7 +37,7 @@
 
         $sqlr = "SELECT * FROM teso_clasificacion WHERE id LIKE '%$consecutivo%' GROUP BY id DESC ";
         $res = mysqli_query($linkbd, $sqlr);
-        while($row = mysqli_fetch_row($res)){
+        while($row = ($res ? mysqli_fetch_row($res) : null)){
             array_push($detalles, $row);
         }
 

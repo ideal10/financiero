@@ -3,7 +3,7 @@
 	require_once '../../comun.inc';
 	require '../../funciones.inc';
  
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -33,7 +33,7 @@
 
 		$sqlrIni = "SELECT DISTINCT cuenta, fuente FROM ccpetinicialing WHERE vigencia = '".$vigencia."'";
 		$resIni = mysqli_query($linkmulti, $sqlrIni);
-		while($rowIni = mysqli_fetch_row($resIni)){
+		while($rowIni = ($resIni ? mysqli_fetch_row($resIni) : null)){
 			$rubro = '';
 			$rubroNom = [];
 			$rubro = $rowIni[0]."-".$rowIni[1];
@@ -43,7 +43,7 @@
 
 		$sqlrAd = "SELECT DISTINCT cuenta, fuente FROM ccpet_adiciones WHERE vigencia = '".$vigencia."' AND cuenta != '' AND tipo_cuenta = 'I'";
 		$respAd = mysqli_query($linkmulti, $sqlrAd);
-		while($rowAd = mysqli_fetch_row($respAd)){
+		while($rowAd = ($respAd ? mysqli_fetch_row($respAd) : null)){
 			$rubro = '';
 			$rubroNom = [];
 			$rubro = $rowAd[0]."-".$rowAd[1];
@@ -54,7 +54,7 @@
 		$sqlrEjecucion = "SELECT tsad.rubro, tsad.fuente FROM tesoreservas AS tsa, tesoreservas_det AS tsad WHERE tsa.estado = 'S' AND tsa.id = tsad.id_reserva AND tsa.vigencia = '".$vigencia."' UNION SELECT tsad.rubro, tsad.fuente FROM tesosuperavit AS tsa, tesosuperavit_det AS tsad WHERE tsa.estado = 'S' AND tsa.id = tsad.id_tesosuperavit AND tsa.vigencia = '".$vigencia."' UNION SELECT cuenta, fuente FROM pptorecibocajappto WHERE vigencia = '".$vigencia."' UNION SELECT cuenta, fuente FROM pptosinrecibocajappto WHERE vigencia = '".$vigencia."' UNION SELECT cuenta, fuente FROM pptonotasbanppto WHERE vigencia = '".$vigencia."' UNION SELECT cuenta, fuente FROM pptoingtranppto WHERE vigencia = '".$vigencia."' UNION SELECT cuenta, fuente FROM pptoretencionpago WHERE vigencia = '".$vigencia."' UNION SELECT cuenta, fuente FROM srv_recaudo_factura_ppto WHERE vigencia = '".$vigencia."'";
 
 		$respEjecucion = mysqli_query($linkmulti, $sqlrEjecucion);
-		while($rowEjecucion = mysqli_fetch_row($respEjecucion)){
+		while($rowEjecucion = ($respEjecucion ? mysqli_fetch_row($respEjecucion) : null)){
 			$rubro = '';
 			$rubroNom = [];
 			$rubro = $rowEjecucion[0]."-".$rowEjecucion[1];
@@ -65,13 +65,13 @@
 
 		$sqlrAccounts = "SELECT codigo, nombre, tipo, nivel FROM cuentasingresosccpet WHERE version = $maxVersion";
 		$respAccounts = mysqli_query($linkmulti, $sqlrAccounts);
-		while($rowAccounts = mysqli_fetch_row($respAccounts)){
+		while($rowAccounts = ($respAccounts ? mysqli_fetch_row($respAccounts) : null)){
 			array_push($accounts, $rowAccounts);
 		}
 
 		$sqlrFuentes = "SELECT codigo_fuente, nombre FROM ccpet_fuentes_cuipo";
 		$respFuentes = mysqli_query($linkmulti, $sqlrFuentes);
-		while($rowFuentes = mysqli_fetch_row($respFuentes)){
+		while($rowFuentes = ($respFuentes ? mysqli_fetch_row($respFuentes) : null)){
 			array_push($fuentes, $rowFuentes);
 		}
 
@@ -89,7 +89,7 @@
 			$sqlr = "SELECT rubros, nombre, tipo FROM ccpet_clasificadoringresos_det WHERE id_clasificador = $id_clasificador AND tipo = 'C' ORDER BY rubros ASC";
 			$res = mysqli_query($linkbd, $sqlr);
 		
-			while ($row = mysqli_fetch_row($res)) {
+			while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 				array_push($clasificadorSelDet, $row);
 			}
 		}
@@ -122,7 +122,7 @@
 
 	if($action == 'guardarDet'){
 
-		for($x = 0; $x < count($_POST["detallesAd"]); $x++){
+		for($x = 0; $x < count(is_array($_POST["detallesAd"] ?? null) ? $_POST["detallesAd"] : []); $x++){
 			$rubro = '';
 			$nombre = '';
 			$tipo = '';
@@ -146,7 +146,7 @@
 		$sqlrD = "DELETE FROM ccpet_clasificadoringresos_det WHERE id_clasificador = $id_clasificador";
 		mysqli_query($linkbd, $sqlrD);
 		
-		for($x = 0; $x < count($_POST["detallesAd"]); $x++){
+		for($x = 0; $x < count(is_array($_POST["detallesAd"] ?? null) ? $_POST["detallesAd"] : []); $x++){
 			$rubro = '';
 			$nombre = '';
 			$tipo = '';
@@ -173,8 +173,8 @@
 
 		$sql1 = "SELECT detalle_sectorial FROM ccpecuentastiponormas_cab WHERE estado = 'S' AND cuenta = '$numcuenta'";
 		$res1 = mysqli_query($linkmulti, $sql1);
-		$banNuevo1 = mysqli_num_rows($res1);
-		$row1 = mysqli_fetch_row($res1);
+		$banNuevo1 = ($res1 ? mysqli_num_rows($res1) : 0);
+		$row1 = ($res1 ? mysqli_fetch_row($res1) : null);
 		if($banNuevo1 > 0){
 			$detSectorial = $row1[0];
 		}else{
@@ -184,8 +184,8 @@
 		$detCuenta = array();
 		$sql2 = "SELECT aplicade, tiponorma, numeronorma, fechanorma, fuentes, porcentaje FROM ccpecuentastiponormas WHERE estado = 'S' AND cuenta = '$numcuenta'";
 		$res2 = mysqli_query($linkmulti, $sql2);
-		$banNuevo2 = mysqli_num_rows($res2);
-		while($row2 = mysqli_fetch_row($res2)){
+		$banNuevo2 = ($res2 ? mysqli_num_rows($res2) : 0);
+		while($row2 = ($res2 ? mysqli_fetch_row($res2) : null)){
 			$datos = array();
 			array_push($datos, $numcuenta);//cuenta
 			array_push($datos, $detSectorial);//detalle sectorial
@@ -238,7 +238,7 @@
 
 			$sql2 = "INSERT INTO ccpecuentastiponormas_cab(cuenta, detalle_sectorial, estado,fuenteid) VALUES ('$vinfoCuenta[0]','$vDetalleSec','S','$vinfoCuenta[1]')";
 			$res2 = mysqli_query($linkmulti, $sql2);
-			$row2 = mysqli_fetch_row($res2);
+			$row2 = ($res2 ? mysqli_fetch_row($res2) : null);
 		}
 		if($vDestinacion == 'SI'){
 
@@ -249,13 +249,13 @@
 
 				$sql2 = "INSERT INTO ccpecuentastiponormas(cuenta, aplicade, tiponorma, numeronorma, fechanorma, estado, detalle_sectorial, fuentes, porcentaje, fuenteid, tipovalor) VALUES ('$vinfoCuenta[0]','$vDestinacion','$vTipoNorma','$vNumNorma','$vfechnorma','S','$vDetalleSec','$vfuente','$vporcentaje', '$vinfoCuenta[1]', '$vtipovalor')";
 				$res2 = mysqli_query($linkmulti, $sql2);
-				$row2 = mysqli_fetch_row($res2);
+				$row2 = ($res2 ? mysqli_fetch_row($res2) : null);
 
 			}else{
 
 				$sql2 = "INSERT INTO ccpecuentastiponormas(cuenta, aplicade, tiponorma, numeronorma, fechanorma, estado, detalle_sectorial, fuentes, porcentaje, fuenteid, tipovalor) VALUES ('$vinfoCuenta[0]','$vDestinacion','$vTipoNorma','$vNumNorma','$vfechnorma','S','0','$vfuente','$vporcentaje', '$vinfoCuenta[1]', '$vtipovalor')";
 				$res2 = mysqli_query($linkmulti, $sql2);
-				$row2 = mysqli_fetch_row($res2);
+				$row2 = ($res2 ? mysqli_fetch_row($res2) : null);
 			}
 		}
 		$out['atguardar'] = '1';

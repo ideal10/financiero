@@ -2,7 +2,7 @@
     require_once '../../../Librerias/core/Helpers.php';
     require_once '../../../PHPExcel/Classes/PHPExcel.php';
     require_once '../models/ReporteEgresoModel.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
     class ReporteEgresoController extends ReporteEgresoModel{
         public function initialData(){
@@ -33,7 +33,7 @@
                             5=>"5 - Vigencias futuras - reservas",
                             6=>"6 - Vigencias futuras - cuentas por pagar",
                         );
-                        $total = count($request);
+                        $total = count(is_array($request ?? null) ? $request : []);
                         for ($i=0; $i < $total ; $i++) {
                             $data = $request[$i];
                             $arrFuente = $this->selectFuente($data['fuente']);

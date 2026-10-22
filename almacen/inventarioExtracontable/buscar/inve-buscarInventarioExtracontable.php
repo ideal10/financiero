@@ -4,7 +4,7 @@
 	require_once '../../../comun.inc';
     require '../../../funciones.inc';
     require '../../../conversor.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -22,7 +22,7 @@
 
         $sqlTercero = "SELECT nombre1, nombre2, apellido1, apellido2, cedulanit, razonsocial, tipodoc FROM terceros WHERE estado = 'S'";
         $resTercero = mysqli_query($linkbd, $sqlTercero);
-        while ($rowTerceros = mysqli_fetch_row($resTercero)) {
+        while ($rowTerceros = ($resTercero ? mysqli_fetch_row($resTercero) : null)) {
             
             $temporal = array();
 
@@ -42,7 +42,7 @@
         
         $sqlDependencia = "SELECT codarea, nombrearea FROM planacareas WHERE estado = 'S'";
         $resDependencia = mysqli_query($linkbd, $sqlDependencia);
-        while ($rowDependencia = mysqli_fetch_row($resDependencia)) {
+        while ($rowDependencia = ($resDependencia ? mysqli_fetch_row($resDependencia) : null)) {
             
             array_push($dependencias, $rowDependencia);
         }
@@ -76,7 +76,7 @@
 
         $sqlSearch = "SELECT id, cod_articulo, fecha_compra, dependencia, responsable, cantidad, valor_unitario, valor_total FROM alm_extra_contable WHERE valor_unitario != 0 $filtro01 $filtro02 $filtro03 ORDER BY id ASC";
         $resSearch = mysqli_query($linkbd, $sqlSearch);
-        while ($rowSearch = mysqli_fetch_row($resSearch)) {
+        while ($rowSearch = ($resSearch ? mysqli_fetch_row($resSearch) : null)) {
             
             $datosTemp = [];
 
@@ -92,19 +92,19 @@
             $valorTotal = $rowSearch[7];
 
             $sqlArticulos = "SELECT nombre, codunspsc FROM almarticulos WHERE codigo = '$codigo' AND grupoinven = '$grupo'";
-            $rowArticulos = mysqli_fetch_row(mysqli_query($linkbd, $sqlArticulos));
+            $rowArticulos = (($__q = mysqli_query($linkbd, $sqlArticulos)) ? mysqli_fetch_row($__q) : null);
 
             $nomArticulo = $rowArticulos[0];
 
             $sqlArticulosDet = "SELECT unidad FROM almarticulos_det WHERE articulo = '$codArticulo'";
-            $rowArticulosDet = mysqli_fetch_row(mysqli_query($linkbd, $sqlArticulosDet));
+            $rowArticulosDet = (($__q = mysqli_query($linkbd, $sqlArticulosDet)) ? mysqli_fetch_row($__q) : null);
 
             $unidad = $rowArticulosDet[0];
             $nomResponsable = buscatercero($responsable);
             
             $sqlDependencia = "SELECT nombrearea FROM planacareas WHERE codarea = $dependencia";
             $resDependencia = mysqli_query($linkbd, $sqlDependencia);
-            $rowDependencia = mysqli_fetch_row($resDependencia);
+            $rowDependencia = ($resDependencia ? mysqli_fetch_row($resDependencia) : null);
             
             $nomDependencia = $rowDependencia[0];
 

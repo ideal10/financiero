@@ -2,7 +2,7 @@
     require_once '../../comun.inc';
     require '../../funciones.inc';
     require "../../funcionesSP.inc.php";
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
     $linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -19,7 +19,7 @@
         
         $query = "SELECT cuenta, cc, debito, credito FROM conceptoscontables_det WHERE codigo = '$codigo' AND tipo = '$tipo' AND modulo = '$modulo' ORDER BY debito DESC ";
         $respuesta = mysqli_query($linkbd, $query);
-        while ($row = mysqli_fetch_row($respuesta)) {
+        while ($row = ($respuesta ? mysqli_fetch_row($respuesta) : null)) {
 
             array_push($arrayCuentas, $row);
         }
@@ -42,7 +42,7 @@
         $corteId = $_GET['periodo'];
 
         $sqlCorte = "SELECT fecha_impresion, YEAR(fecha_impresion) FROM srvcortes WHERE numero_corte = $corteId";
-        $rowCorte = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlCorte));
+        $rowCorte = (($__q = mysqli_query($linkbd, $sqlCorte)) ? mysqli_fetch_assoc($__q) : null);
 
         $fechaCorte = $rowCorte['fecha_impresion'];
         $vigencia = $rowCorte['YEAR(fecha_impresion)'];
@@ -58,7 +58,7 @@
         $codigoComprobante = '29';
 
         $sqlCorteDetalle = "SELECT MIN(numero_facturacion), MAX(numero_facturacion) FROM srvcortes_detalle WHERE id_corte = $corteId ORDER BY id ASC";
-        $rowCorteDetalle = mysqli_fetch_row(mysqli_query($linkbd, $sqlCorteDetalle));
+        $rowCorteDetalle = (($__q = mysqli_query($linkbd, $sqlCorteDetalle)) ? mysqli_fetch_row($__q) : null);
 
         $menor = $rowCorteDetalle[0];
         $mayor = $rowCorteDetalle[1];
@@ -71,7 +71,7 @@
 
         $sqlDetalleCorte = "SELECT numero_facturacion FROM srvcortes_detalle WHERE id_corte = $corteId ORDER BY id ASC";
         $resDetalleCorte = mysqli_query($linkbd, $sqlDetalleCorte);
-        while ($rowDetalleCorte = mysqli_fetch_row($resDetalleCorte)) {
+        while ($rowDetalleCorte = ($resDetalleCorte ? mysqli_fetch_row($resDetalleCorte) : null)) {
             
             array_push($facturas, $rowDetalleCorte);
         }
@@ -110,7 +110,7 @@
                 DF.tipo_movimiento ASC,
                 DF.id_tipo_cobro ASC";
         $resDetalleFacturacion = mysqli_query($linkbd, $sqlDetalleFacturacion);
-        while ($rowDetalleFacturacion = mysqli_fetch_row($resDetalleFacturacion)) {
+        while ($rowDetalleFacturacion = ($resDetalleFacturacion ? mysqli_fetch_row($resDetalleFacturacion) : null)) {
             
             array_push($detallesFactura, $rowDetalleFacturacion);
         }
@@ -136,7 +136,7 @@
                 case 1:
                     if ($tipoMovimiento == 101) {
                         $sqlServicio = "SELECT cargo_fijo_u, nombre, cc FROM srvservicios WHERE id = '$servicioId'";
-                        $rowServicio = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlServicio));
+                        $rowServicio = (($__q = mysqli_query($linkbd, $sqlServicio)) ? mysqli_fetch_assoc($__q) : null);
     
                         $codigo = $rowServicio['cargo_fijo_u'];
                         $servicio = $rowServicio['nombre'];
@@ -146,7 +146,7 @@
                         $valor = $credito;
                         $cuentas = concepto_cuentasn2($codigo,'SS',10,$cc,$fechaCorte);
     
-                        for ($i=0; $i < count($cuentas); $i++) { 
+                        for ($i=0; $i < count(is_array($cuentas ?? null) ? $cuentas : []); $i++) { 
     
                             //debito
                             if($cuentas[$i][3] == 'N' and $cuentas[$i][2] == 'S') {
@@ -178,7 +178,7 @@
                 case 2:
                     if ($tipoMovimiento == 101) {
                         $sqlServicio = "SELECT consumo_u, nombre, cc FROM srvservicios WHERE id = '$servicioId' ";
-                        $rowServicio = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlServicio));
+                        $rowServicio = (($__q = mysqli_query($linkbd, $sqlServicio)) ? mysqli_fetch_assoc($__q) : null);
     
                         $codigo = $rowServicio['consumo_u'];
                         $servicio = $rowServicio['nombre'];
@@ -186,7 +186,7 @@
                         $valor = $credito;
                         $cuentas = concepto_cuentasn2($codigo,'CL',10,$cc,$fechaCorte);
     
-                        for ($i=0; $i < count($cuentas); $i++) { 
+                        for ($i=0; $i < count(is_array($cuentas ?? null) ? $cuentas : []); $i++) { 
     
                             //debito
                             if($cuentas[$i][3] == 'N' and $cuentas[$i][2] == 'S') {
@@ -217,7 +217,7 @@
 
                 case 3: 
                     $sqlServicio = "SELECT subsidio_cf_u, nombre FROM srvservicios WHERE id = '$servicioId' ";
-                    $rowServicio = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlServicio));
+                    $rowServicio = (($__q = mysqli_query($linkbd, $sqlServicio)) ? mysqli_fetch_assoc($__q) : null);
 
                     $codigo = $rowServicio['subsidio_cf_u'];
                     $servicio = $rowServicio['nombre'];
@@ -225,7 +225,7 @@
                     $valor = $debito;
                     $cuentas = concepto_cuentasn2($codigo,'SB',10,$cc,$fechaCorte);
                     
-                    for ($i=0; $i < count($cuentas); $i++) { 
+                    for ($i=0; $i < count(is_array($cuentas ?? null) ? $cuentas : []); $i++) { 
 
                         //debito
                         if($cuentas[$i][3] == 'N' and $cuentas[$i][2] == 'S') {
@@ -249,7 +249,7 @@
 
                 case 4:
                     $sqlServicio = "SELECT subsidio_cs_u, nombre FROM srvservicios WHERE id = '$servicioId' ";
-                    $rowServicio = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlServicio));
+                    $rowServicio = (($__q = mysqli_query($linkbd, $sqlServicio)) ? mysqli_fetch_assoc($__q) : null);
 
                     $codigo = $rowServicio['subsidio_cs_u'];
                     $servicio = $rowServicio['nombre'];
@@ -257,7 +257,7 @@
                     $valor = $debito;
                     $cuentas = concepto_cuentasn2($codigo,'SB',10,$cc,$fechaCorte);
 
-                    for ($i=0; $i < count($cuentas); $i++) { 
+                    for ($i=0; $i < count(is_array($cuentas ?? null) ? $cuentas : []); $i++) { 
 
                         //debito
                         if($cuentas[$i][3] == 'N' and $cuentas[$i][2] == 'S') {
@@ -281,7 +281,7 @@
 
             case 5:
                 $sqlServicio = "SELECT contribucion_u, nombre FROM srvservicios WHERE id = '$servicioId' ";
-                $rowServicio = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlServicio));
+                $rowServicio = (($__q = mysqli_query($linkbd, $sqlServicio)) ? mysqli_fetch_assoc($__q) : null);
 
                 $codigo = $rowServicio['contribucion_u'];
                 $servicio = $rowServicio['nombre'];
@@ -289,7 +289,7 @@
                 $valor = $credito;
                 $cuentas = concepto_cuentasn2($codigo,'SC',10,$cc,$fechaCorte);
 
-                for ($i=0; $i < count($cuentas); $i++) { 
+                for ($i=0; $i < count(is_array($cuentas ?? null) ? $cuentas : []); $i++) { 
 
                     //debito
                     if($cuentas[$i][3] == 'N' and $cuentas[$i][2] == 'S') {
@@ -313,7 +313,7 @@
 
             /* case 10:
                 $sqlServicio = "SELECT interes_moratorio, nombre FROM srvservicios WHERE id = '$servicioId' ";
-                $rowServicio = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlServicio));
+                $rowServicio = (($__q = mysqli_query($linkbd, $sqlServicio)) ? mysqli_fetch_assoc($__q) : null);
 
                 $codigo = $rowServicio['interes_moratorio'];
                 $servicio = $rowServicio['nombre'];
@@ -321,7 +321,7 @@
                 $valor = $credito; 
                 $cuentas = concepto_cuentasn2($codigo,'SM',10,$cc,$fechaCorte);
 
-                for ($i=0; $i < count($cuentas); $i++) { 
+                for ($i=0; $i < count(is_array($cuentas ?? null) ? $cuentas : []); $i++) { 
 
                     //debito
                     if($cuentas[$i][3] == 'N' and $cuentas[$i][2] == 'S') {

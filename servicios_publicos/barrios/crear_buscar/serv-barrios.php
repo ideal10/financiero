@@ -2,7 +2,7 @@
     require_once '../../../comun.inc';
     require '../../../funciones.inc';
     require '../../../funcionesSP.inc.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
     $linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -29,7 +29,7 @@
 
         $sqlUbicacion = "SELECT id_ubicacion, nombre_ubicacion FROM srv_ubicacion WHERE estado = 'S'";
         $resUbicacion = mysqli_query($linkbd, $sqlUbicacion);
-        while ($rowUbicacion = mysqli_fetch_row($resUbicacion)) {
+        while ($rowUbicacion = ($resUbicacion ? mysqli_fetch_row($resUbicacion) : null)) {
             
             array_push($ubicaciones, $rowUbicacion);
         }
@@ -43,7 +43,7 @@
 
         $sqlDepartamentos = "SELECT DISTINCT codigo_departamento, nombre_departamento FROM srv_centros_poblados";
         $resDepartamentos = mysqli_query($linkbd, $sqlDepartamentos);
-        while ($rowDepartamentos = mysqli_fetch_row($resDepartamentos)) {
+        while ($rowDepartamentos = ($resDepartamentos ? mysqli_fetch_row($resDepartamentos) : null)) {
             
             array_push($departamentos, $rowDepartamentos);
         }
@@ -58,7 +58,7 @@
 
         $sqlDepartamentos = "SELECT DISTINCT codigo_departamento, nombre_departamento FROM srv_centros_poblados WHERE concat_ws(' ', codigo_departamento, nombre_departamento) LIKE '%$keywordDepartamento%'";
         $resDepartamentos = mysqli_query($linkbd, $sqlDepartamentos);
-        while ($rowDepartamentos = mysqli_fetch_row($resDepartamentos)) {
+        while ($rowDepartamentos = ($resDepartamentos ? mysqli_fetch_row($resDepartamentos) : null)) {
 
             array_push($departamentos, $rowDepartamentos);
         }
@@ -73,7 +73,7 @@
     
         $sqlMunicipios = "SELECT DISTINCT codigo_municipio, nombre_municipio FROM srv_centros_poblados WHERE codigo_municipio LIKE '$codigoDepartamento%'";
         $resMunicipios = mysqli_query($linkbd, $sqlMunicipios);
-        while ($rowMunicipios = mysqli_fetch_row($resMunicipios)) {
+        while ($rowMunicipios = ($resMunicipios ? mysqli_fetch_row($resMunicipios) : null)) {
 
             array_push($municipios, $rowMunicipios);
         }
@@ -89,7 +89,7 @@
     
         $sqlMunicipios = "SELECT DISTINCT codigo_municipio, nombre_municipio FROM srv_centros_poblados WHERE codigo_municipio LIKE '$codigoDepartamento%' AND nombre_municipio LIKE '%$keywordMunicipio%'";
         $resMunicipios = mysqli_query($linkbd, $sqlMunicipios);
-        while ($rowMunicipios = mysqli_fetch_row($resMunicipios)) {
+        while ($rowMunicipios = ($resMunicipios ? mysqli_fetch_row($resMunicipios) : null)) {
 
             array_push($municipios, $rowMunicipios);
         }
@@ -105,7 +105,7 @@
 
         $sqlCentroPoblado = "SELECT DISTINCT codigo_centro_poblado, nombre_centro_poblado FROM srv_centros_poblados WHERE codigo_centro_poblado LIKE '$codigoMunicipio%'";
         $resCentroPoblado = mysqli_query($linkbd, $sqlCentroPoblado);
-        while ($rowCentroPoblado = mysqli_fetch_row($resCentroPoblado)) {
+        while ($rowCentroPoblado = ($resCentroPoblado ? mysqli_fetch_row($resCentroPoblado) : null)) {
 
             array_push($centrosPoblados, $rowCentroPoblado);
         }
@@ -121,7 +121,7 @@
 
         $sqlCentroPoblado = "SELECT DISTINCT codigo_centro_poblado, nombre_centro_poblado FROM srv_centros_poblados WHERE codigo_centro_poblado LIKE '$codigoMunicipio%' AND nombre_centro_poblado LIKE '%$keywordCentroPoblado%'";
         $resCentroPoblado = mysqli_query($linkbd, $sqlCentroPoblado);
-        while ($rowCentroPoblado = mysqli_fetch_row($resCentroPoblado)) {
+        while ($rowCentroPoblado = ($resCentroPoblado ? mysqli_fetch_row($resCentroPoblado) : null)) {
 
             array_push($centrosPoblados, $rowCentroPoblado);
         }
@@ -157,7 +157,7 @@
 
         $sqlBarrios = "SELECT id, nombre, centro_poblado, id_ubicacion FROM srvbarrios WHERE estado = 'S' ORDER BY id ASC";
         $resBarrios = mysqli_query($linkbd, $sqlBarrios);
-        while ($rowBarrios = mysqli_fetch_row($resBarrios)) {
+        while ($rowBarrios = ($resBarrios ? mysqli_fetch_row($resBarrios) : null)) {
             
             $departamento = "";
             $municipio = "";
@@ -166,16 +166,16 @@
             $municipio = substr($rowBarrios[2], 0, 5);
 
             $sqlDepartamento = "SELECT DISTINCT nombre_departamento FROM srv_centros_poblados WHERE codigo_departamento = '$departamento'";
-            $rowDepartamento = mysqli_fetch_row(mysqli_query($linkbd, $sqlDepartamento));
+            $rowDepartamento = (($__q = mysqli_query($linkbd, $sqlDepartamento)) ? mysqli_fetch_row($__q) : null);
             
             $sqlMunicipio = "SELECT DISTINCT nombre_municipio FROM srv_centros_poblados WHERE codigo_municipio = '$municipio'";
-            $rowMunicipio = mysqli_fetch_row(mysqli_query($linkbd, $sqlMunicipio));
+            $rowMunicipio = (($__q = mysqli_query($linkbd, $sqlMunicipio)) ? mysqli_fetch_row($__q) : null);
 
             $sqlCentroPoblado = "SELECT DISTINCT nombre_centro_poblado FROM srv_centros_poblados WHERE codigo_centro_poblado = '$rowBarrios[2]'";
-            $rowCentroPoblado = mysqli_fetch_row(mysqli_query($linkbd, $sqlCentroPoblado));
+            $rowCentroPoblado = (($__q = mysqli_query($linkbd, $sqlCentroPoblado)) ? mysqli_fetch_row($__q) : null);
 
             $sqlUbicacion = "SELECT nombre_ubicacion FROM srv_ubicacion WHERE id_ubicacion = $rowBarrios[3]";
-            $rowUbicacion = mysqli_fetch_row(mysqli_query($linkbd, $sqlUbicacion));
+            $rowUbicacion = (($__q = mysqli_query($linkbd, $sqlUbicacion)) ? mysqli_fetch_row($__q) : null);
 
             array_push($datos, $rowBarrios[0]);
             array_push($datos, $rowBarrios[1]);
@@ -196,7 +196,7 @@
 
         $sqlBarrios = "SELECT id, nombre, centro_poblado FROM srvbarrios WHERE estado = 'S' AND CONCAT_WS(' ', ID, nombre) LIKE '%$barrio%' ORDER BY id ASC";
         $resBarrios = mysqli_query($linkbd, $sqlBarrios);
-        while ($rowBarrios = mysqli_fetch_row($resBarrios)) {
+        while ($rowBarrios = ($resBarrios ? mysqli_fetch_row($resBarrios) : null)) {
             
             $departamento = "";
             $municipio = "";
@@ -205,13 +205,13 @@
             $municipio = substr($rowBarrios[2], 0, 5);
 
             $sqlDepartamento = "SELECT DISTINCT nombre_departamento FROM srv_centros_poblados WHERE codigo_departamento = '$departamento'";
-            $rowDepartamento = mysqli_fetch_row(mysqli_query($linkbd, $sqlDepartamento));
+            $rowDepartamento = (($__q = mysqli_query($linkbd, $sqlDepartamento)) ? mysqli_fetch_row($__q) : null);
             
             $sqlMunicipio = "SELECT DISTINCT nombre_municipio FROM srv_centros_poblados WHERE codigo_municipio = '$municipio'";
-            $rowMunicipio = mysqli_fetch_row(mysqli_query($linkbd, $sqlMunicipio));
+            $rowMunicipio = (($__q = mysqli_query($linkbd, $sqlMunicipio)) ? mysqli_fetch_row($__q) : null);
 
             $sqlCentroPoblado = "SELECT DISTINCT nombre_centro_poblado FROM srv_centros_poblados WHERE codigo_centro_poblado = '$rowBarrios[2]'";
-            $rowCentroPoblado = mysqli_fetch_row(mysqli_query($linkbd, $sqlCentroPoblado));
+            $rowCentroPoblado = (($__q = mysqli_query($linkbd, $sqlCentroPoblado)) ? mysqli_fetch_row($__q) : null);
 
             array_push($datos, $rowBarrios[0]);
             array_push($datos, $rowBarrios[1]);
@@ -230,7 +230,7 @@
 
         //Validacion
         $sqlClientes = "SELECT COUNT(id_barrio) FROM srvclientes WHERE id_barrio = $codBarrio";
-        $rowClientes = mysqli_fetch_row(mysqli_query($linkbd, $sqlClientes));
+        $rowClientes = (($__q = mysqli_query($linkbd, $sqlClientes)) ? mysqli_fetch_row($__q) : null);
 
         if ($rowClientes[0] == 0) {
             $out['validacion'] = true;

@@ -2,7 +2,7 @@
 	require_once '../../comun.inc';
     require '../../funciones.inc';
     require '../../conversor.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -42,7 +42,7 @@
                 $inicial = 0;
 
                 $sqlPresupuestoInicial = "SELECT COALESCE(valor,0), vigencia FROM ccpetinicialgastosfun WHERE cuenta LIKE '$cuenta' AND seccion_presupuestal LIKE '$secPresupuestal' AND vigencia_gasto LIKE '$vigGasto' AND medio_pago LIKE '$medioPago' AND fuente LIKE '$fuente' AND (vigencia = '$vigenciaIni' OR vigencia = '$vigenciaFin')";
-                $rowPresupuestoInicial = mysqli_fetch_row(mysqli_query($linkbd, $sqlPresupuestoInicial));
+                $rowPresupuestoInicial = (($__q = mysqli_query($linkbd, $sqlPresupuestoInicial)) ? mysqli_fetch_row($__q) : null);
                 
                 $datos = array();
         
@@ -57,7 +57,7 @@
             }else{
 
                 $sqlrPresupuestoInicialInv = "SELECT COALESCE(TB2.valorcsf + TB2.valorssf, 0), TB1.vigencia FROM ccpproyectospresupuesto AS TB1, ccpproyectospresupuesto_presupuesto AS TB2 WHERE TB1.id = TB2.codproyecto AND TB1.codigo = '$bpim' AND TB1.vigencia = '$vigenciaIni' AND TB1.vigencia = '$vigenciaFin' AND TB2.id_fuente = '$fuente' AND TB2.medio_pago = '$medioPago' AND TB2.indicador_producto = '$programatico' AND TB2.vigencia_gasto = '$vigGasto'";
-                $rowPresupuestoInicialInv = mysqli_fetch_row(mysqli_query($linkbd, $sqlrPresupuestoInicialInv));
+                $rowPresupuestoInicialInv = (($__q = mysqli_query($linkbd, $sqlrPresupuestoInicialInv)) ? mysqli_fetch_row($__q) : null);
 
                 $datos = array();
         
@@ -76,11 +76,11 @@
             $sqlAdiciones = "SELECT id_acuerdo, fecha, valor, estado FROM ccpet_adiciones WHERE cuenta LIKE '$cuenta' AND tipo_cuenta = 'G' AND seccion_presupuestal LIKE '$secPresupuestal' AND medio_pago LIKE '$medioPago' AND codigo_vigenciag LIKE '$vigGasto' AND fuente LIKE '$fuente' AND estado = 'S' AND bpim LIKE '%$bpim%' AND programatico LIKE '%$programatico%' AND fecha BETWEEN '$fechaIni' AND '$fechaFin'";
             // echo $sqlAdiciones;
             $resAdiciones = mysqli_query($linkbd, $sqlAdiciones);
-            while ($rowAdiciones = mysqli_fetch_row($resAdiciones)) {
+            while ($rowAdiciones = ($resAdiciones ? mysqli_fetch_row($resAdiciones) : null)) {
                 
                 $sqlrAcuerdo = "SELECT consecutivo, tipo_acto_adm FROM ccpetacuerdos WHERE id_acuerdo = $rowAdiciones[0]";
                 $resrAcuerdo = mysqli_query($linkbd, $sqlrAcuerdo);
-                $rowrAcuerdo = mysqli_fetch_row($resrAcuerdo);
+                $rowrAcuerdo = ($resrAcuerdo ? mysqli_fetch_row($resrAcuerdo) : null);
 
                 $tipoActo = '';
                 if ($rowrAcuerdo[1] == 1) {
@@ -119,11 +119,11 @@
     
             $sqlReducciones = "SELECT id_adicion, fecha, valor, estado FROM ccpet_reducciones WHERE cuenta LIKE '$cuenta' AND tipo_cuenta = 'G' AND seccion_presupuestal LIKE '$secPresupuestal' AND medio_pago LIKE '$medioPago' AND codigo_vigenciag LIKE '$vigGasto' AND fuente LIKE '$fuente' AND  estado = 'S' AND bpim LIKE '%$bpim%' AND programatico LIKE '%$programatico%' AND fecha BETWEEN '$fechaIni' AND '$fechaFin'";
             $resReducciones = mysqli_query($linkbd, $sqlReducciones);
-            while ($rowReducciones = mysqli_fetch_row($resReducciones)) {
+            while ($rowReducciones = ($resReducciones ? mysqli_fetch_row($resReducciones) : null)) {
 
                 $sqlrAcuerdo = "SELECT consecutivo, tipo_acto_adm FROM ccpetacuerdos WHERE id_acuerdo = $rowReducciones[0]";
                 $resrAcuerdo = mysqli_query($linkbd, $sqlrAcuerdo);
-                $rowrAcuerdo = mysqli_fetch_row($resrAcuerdo);
+                $rowrAcuerdo = ($resrAcuerdo ? mysqli_fetch_row($resrAcuerdo) : null);
 
                 $tipoActo = '';
                 if ($rowrAcuerdo[1] == 1) {
@@ -163,11 +163,11 @@
     
             $sqlCredito = "SELECT id_acuerdo, fecha, valor, estado FROM ccpet_traslados WHERE cuenta LIKE '$cuenta' AND tipo = 'C' AND seccion_presupuestal LIKE '$secPresupuestal' AND medio_pago LIKE '$medioPago' AND codigo_vigenciag LIKE '$vigGasto' AND fuente LIKE '$fuente' AND estado = 'S' AND bpim LIKE '%$bpim%' AND programatico LIKE '%$programatico%' AND fecha BETWEEN '$fechaIni' AND '$fechaFin'";
             $resCredito = mysqli_query($linkbd, $sqlCredito);
-            while ($rowCredito = mysqli_fetch_row($resCredito)) {
+            while ($rowCredito = ($resCredito ? mysqli_fetch_row($resCredito) : null)) {
 
                 $sqlrAcuerdo = "SELECT consecutivo, tipo_acto_adm FROM ccpetacuerdos WHERE id_acuerdo = $rowCredito[0]";
                 $resrAcuerdo = mysqli_query($linkbd, $sqlrAcuerdo);
-                $rowrAcuerdo = mysqli_fetch_row($resrAcuerdo);
+                $rowrAcuerdo = ($resrAcuerdo ? mysqli_fetch_row($resrAcuerdo) : null);
 
                 $tipoActo = '';
                 if ($rowrAcuerdo[1] == 1) {
@@ -207,11 +207,11 @@
     
             $sqlContraCredito = "SELECT id_acuerdo, fecha, valor, estado FROM ccpet_traslados WHERE cuenta LIKE '$cuenta' AND tipo = 'R' AND seccion_presupuestal LIKE '$secPresupuestal' AND medio_pago LIKE '$medioPago' AND codigo_vigenciag LIKE '$vigGasto' AND fuente LIKE '$fuente' AND estado = 'S' AND bpim LIKE '%$bpim%' AND programatico LIKE '%$programatico%' AND fecha BETWEEN '$fechaIni' AND '$fechaFin'";
             $resContraCredito = mysqli_query($linkbd, $sqlContraCredito);
-            while ($rowContraCredito = mysqli_fetch_row($resContraCredito)) {
+            while ($rowContraCredito = ($resContraCredito ? mysqli_fetch_row($resContraCredito) : null)) {
 
                 $sqlrAcuerdo = "SELECT consecutivo, tipo_acto_adm FROM ccpetacuerdos WHERE id_acuerdo = $rowContraCredito[0]";
                 $resrAcuerdo = mysqli_query($linkbd, $sqlrAcuerdo);
-                $rowrAcuerdo = mysqli_fetch_row($resrAcuerdo);
+                $rowrAcuerdo = ($resrAcuerdo ? mysqli_fetch_row($resrAcuerdo) : null);
 
                 $tipoActo = '';
                 if ($rowrAcuerdo[1] == 1) {
@@ -266,13 +266,13 @@
         $sqlCdp = "SELECT TB2.consvigencia, TB1.fecha, TB2.valor, TB2.vigencia, TB1.estado FROM ccpetcdp AS TB1, ccpetcdp_detalle AS TB2 WHERE TB1.vigencia = TB2.vigencia AND TB1.consvigencia = TB2.consvigencia AND TB2.seccion_presupuestal LIKE '$secPresupuestal' AND TB2.medio_pago LIKE '$medioPago' AND TB2.codigo_vigenciag LIKE '$vigGasto' AND TB2.cuenta LIKE '%$cuenta%' AND TB2.tipo_mov LIKE '201' AND TB1.tipo_mov LIKE '201' AND TB2.bpim LIKE '%$bpim%' AND TB2.indicador_producto LIKE '%$programatico%' AND TB1.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND TB2.fuente LIKE '$fuente'";
         //echo $sqlCdp;
         $resCdp = mysqli_query($linkbd, $sqlCdp);
-        while ($rowCdp = mysqli_fetch_row($resCdp)){
+        while ($rowCdp = ($resCdp ? mysqli_fetch_row($resCdp) : null)){
 
             if ($rowCdp) {
 
                 $sqlCdpRev = "SELECT COALESCE(SUM(TB2.valor),0) FROM ccpetcdp AS TB1, ccpetcdp_detalle AS TB2 WHERE TB1.vigencia = TB2.vigencia AND TB1.consvigencia = TB2.consvigencia AND TB1.consvigencia = '$rowCdp[0]' AND TB2.seccion_presupuestal LIKE '$secPresupuestal' AND TB2.medio_pago LIKE '$medioPago' AND TB2.codigo_vigenciag LIKE '$vigGasto' AND TB2.cuenta LIKE '%$cuenta%' AND TB2.tipo_mov LIKE '4%' AND TB1.tipo_mov LIKE '4%' AND TB2.bpim LIKE '%$bpim%' AND TB2.indicador_producto LIKE '%$programatico%' AND TB1.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND TB2.fuente LIKE '$fuente'";
                 $resCdpRev = mysqli_query($linkbd, $sqlCdpRev);
-                $rowCdpRev = mysqli_fetch_row($resCdpRev);
+                $rowCdpRev = ($resCdpRev ? mysqli_fetch_row($resCdpRev) : null);
 
                 $valor = 0;
                 $valor = $rowCdp[2]-$rowCdpRev[0];
@@ -307,12 +307,12 @@
 
         $sqlRp = "SELECT TB2.consvigencia, TB1.fecha, TB2.valor, TB1.vigencia, TB1.estado FROM ccpetrp AS TB1, ccpetrp_detalle AS TB2 WHERE TB1.vigencia = TB2.vigencia AND TB1.consvigencia = TB2.consvigencia AND (TB1.fecha BETWEEN '$fechaIni' AND '$fechaFin') AND (TB1.vigencia = '$vigenciaIni' OR TB1.vigencia = '$vigenciaFin')  AND TB2.seccion_presupuestal LIKE '$secPresupuestal' AND TB2.medio_pago LIKE '$medioPago' AND TB2.codigo_vigenciag LIKE '$vigGasto' AND TB2.bpim LIKE '%$bpim%' AND TB2.indicador_producto LIKE '%$programatico%' AND TB2.cuenta LIKE '%$cuenta%' AND TB1.tipo_mov = '201' AND TB2.tipo_mov LIKE '201' AND TB2.fuente LIKE '$fuente'";
         $resRp = mysqli_query($linkbd, $sqlRp);
-        while ($rowRp = mysqli_fetch_row($resRp)) {
+        while ($rowRp = ($resRp ? mysqli_fetch_row($resRp) : null)) {
 
             if ($rowRp) {
 
                 $sqlRpRev = "SELECT COALESCE(SUM(DET.valor),0) FROM ccpetrp_detalle AS DET, ccpetrp AS CAB WHERE CAB.consvigencia = DET.consvigencia AND CAB.vigencia = DET.vigencia AND CAB.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND CAB.consvigencia = '$rowRp[0]'  AND CAB.vigencia = '$rowRp[3]' AND (DET.vigencia = '$vigenciaIni' OR DET.vigencia = '$vigenciaFin') AND DET.cuenta = '%$cuenta%' AND CAB.tipo_mov LIKE '4%' AND DET.tipo_mov LIKE '4%' AND DET.bpim LIKE '%$bpim%' AND DET.indicador_producto LIKE '%$programatico%' AND DET.seccion_presupuestal = '$secPresupuestal' AND DET.fuente = '$fuente' AND DET.medio_pago = '$medioPago' AND DET.codigo_vigenciag = '$vigGasto'";
-                $rowRpRev = mysqli_fetch_row(mysqli_query($linkbd, $sqlRpRev));
+                $rowRpRev = (($__q = mysqli_query($linkbd, $sqlRpRev)) ? mysqli_fetch_row($__q) : null);
 
                 $valor = 0;
                 $valor = $rowRp[2] - $rowRpRev[0];
@@ -347,7 +347,7 @@
 
         $sqlCxp = "SELECT CAB.id_orden, CAB.fecha, DET.valor, CAB.estado FROM tesoordenpago_det AS DET, tesoordenpago AS CAB WHERE CAB.id_orden = DET.id_orden AND CAB.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND (DET.vigencia = '$vigenciaIni' OR DET.vigencia = '$vigenciaFin') AND DET.cuentap LIKE '%$cuenta%' AND DET.seccion_presupuestal LIKE '$secPresupuestal' AND DET.medio_pago LIKE '$medioPago' AND DET.codigo_vigenciag LIKE '$vigGasto' AND DET.fuente LIKE '$fuente' AND DET.bpim LIKE '%$bpim%' AND DET.indicador_producto LIKE '%$programatico%' AND CAB.estado != 'R'";
         $resCxp = mysqli_query($linkbd, $sqlCxp);
-        while ($rowCxp = mysqli_fetch_row($resCxp)) {
+        while ($rowCxp = ($resCxp ? mysqli_fetch_row($resCxp) : null)) {
 
             if ($rowCxp) {
 
@@ -366,7 +366,7 @@
 
         $sqlCxpNomina = "SELECT HN.id_aprob, HN.fecha, HD.valor FROM humnom_presupuestal AS HD, humnomina_aprobado AS HN WHERE HN.id_nom = HD.id_nom AND HN.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND HN.estado!='N' AND HD.estado='P' AND HD.cuenta LIKE '%$cuenta%' AND HD.seccion_presupuestal LIKE '$secPresupuestal' AND HD.vigencia_gasto LIKE '$vigGasto' AND HD.medio_pago LIKE '$medioPago' AND HD.fuente LIKE '$fuente' AND HD.bpin LIKE '%$bpim%' AND HD.indicador LIKE '%$programatico%'";
         $resCxpNomina = mysqli_query($linkbd, $sqlCxpNomina);
-        while ($rowCxpNomina = mysqli_fetch_row($resCxpNomina)) {
+        while ($rowCxpNomina = ($resCxpNomina ? mysqli_fetch_row($resCxpNomina) : null)) {
             
             if ($rowCxpNomina) {
 
@@ -398,7 +398,7 @@
 
         $sqlEgreso = "SELECT TE.id_egreso, TE.fecha, TD.valor FROM tesoordenpago_det AS TD, tesoegresos AS TE WHERE (TD.vigencia = '$vigenciaIni' OR TD.vigencia = '$vigenciaFin') AND TE.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND TE.estado != 'N' AND TE.estado != 'R' AND TD.id_orden = TE.id_orden AND TD.cuentap LIKE '%$cuenta%' AND TD.seccion_presupuestal LIKE '$secPresupuestal' AND TD.codigo_vigenciag LIKE '$vigGasto' AND TD.medio_pago LIKE '$medioPago' AND TD.bpim LIKE '%$bpim%' AND TD.indicador_producto LIKE '%$programatico%' AND TD.fuente LIKE '$fuente'";
         $resEgreso = mysqli_query($linkbd, $sqlEgreso);
-        while ($rowEgreso = mysqli_fetch_row($resEgreso)) {
+        while ($rowEgreso = ($resEgreso ? mysqli_fetch_row($resEgreso) : null)) {
             
             if ($rowEgreso) {
 
@@ -417,7 +417,7 @@
 
         $sqlEgresoNomina = "SELECT TE.id_egreso, TE.fecha, TD.valor FROM tesoegresosnomina_det AS TD, tesoegresosnomina AS TE WHERE (TE.vigencia = '$vigenciaIni' OR TE.vigencia = '$vigenciaFin') AND TE.fecha BETWEEN '$fechaIni' AND '$fechaFin' AND TD.id_egreso = TE.id_egreso AND TE.estado = 'S' AND NOT(TD.tipo='SE' OR TD.tipo='PE' OR TD.tipo='DS' OR TD.tipo='RE' OR TD.tipo='FS') AND TD.cuentap LIKE '%$cuenta%' AND TD.seccion_presupuestal LIKE '$secPresupuestal' AND TD.vigencia_gasto LIKE '$vigGasto' AND TD.medio_pago LIKE '$medioPago' AND TD.fuente LIKE '$fuente' AND TD.bpin LIKE '%$bpim%' AND TD.indicador_producto LIKE '%$programatico%'";
         $resEgresoNomina = mysqli_query($linkbd, $sqlEgresoNomina);
-        while ($rowEgresoNomina = mysqli_fetch_row($resEgresoNomina)) {
+        while ($rowEgresoNomina = ($resEgresoNomina ? mysqli_fetch_row($resEgresoNomina) : null)) {
             
             if ($rowEgresoNomina) {
  

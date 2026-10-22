@@ -2,7 +2,7 @@
     require_once '../../comun.inc';
     require '../../funciones.inc';
     require '../../funcionesSP.inc.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
     $linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -21,7 +21,7 @@
         
         $sql = "SELECT id, nombre FROM srvservicios WHERE estado = 'S'";
         $res = mysqli_query($linkbd, $sql);
-        while ($row = mysqli_fetch_row($res)) {
+        while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 
             array_push($servicios, $row);
         }
@@ -35,7 +35,7 @@
 
         $sql = "SELECT id_clase, nombre_clase FROM srv_clases WHERE estado = 'S'";
         $res = mysqli_query($linkbd, $sql);
-        while ($row = mysqli_fetch_row($res)) {
+        while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 
             array_push($clases, $row);
         }
@@ -51,7 +51,7 @@
 
         $sql = "SELECT id_clase, nombre_clase FROM srv_clases WHERE estado = 'S' AND concat_ws(' ', id_clase, nombre_clase) LIKE '%$keywordClase%'";
         $res = mysqli_query($linkbd, $sql);
-        while ($row = mysqli_fetch_row($res)) {
+        while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 
             array_push($clases, $row);
         }
@@ -68,7 +68,7 @@
 
         $sqlUbicaciones = "SELECT id_ubicacion, nombre_ubicacion FROM srv_ubicacion WHERE estado = 'S'";
         $resUbidaciones = mysqli_query($linkbd, $sqlUbicaciones);
-        while ($rowUbicaciones = mysqli_fetch_row($resUbidaciones)) {
+        while ($rowUbicaciones = ($resUbidaciones ? mysqli_fetch_row($resUbidaciones) : null)) {
             
             $datos = array();
             $cargoFijo = 0;
@@ -76,7 +76,7 @@
             $contribucion = 0;
 
             $sqlCargoFijo = "SELECT valor, subsidio, contribucion FROM srv_tarifa_cargo_fijo WHERE id_servicio = $idServicio AND id_clase = $idClase AND id_ubicacion = $rowUbicaciones[0]";
-            $rowCargoFijo = mysqli_fetch_row(mysqli_query($linkbd, $sqlCargoFijo));
+            $rowCargoFijo = (($__q = mysqli_query($linkbd, $sqlCargoFijo)) ? mysqli_fetch_row($__q) : null);
 
             if ($rowCargoFijo[0] == "") {
                 $cargoFijo = 0;
@@ -114,7 +114,7 @@
         $sqlBorrado = "DELETE FROM srv_tarifa_cargo_fijo WHERE id_servicio = $_POST[servicio] AND id_clase = $_POST[clase]";
         mysqli_query($linkbd, $sqlBorrado);
 
-        for ($i=0; $i < count($_POST['ubicaciones']); $i++) { 
+        for ($i=0; $i < count(is_array($_POST['ubicaciones'] ?? null) ? $_POST['ubicaciones'] : []); $i++) { 
             
             $sqlTarifasCF = "INSERT INTO srv_tarifa_cargo_fijo (id_servicio, id_clase, id_ubicacion, valor, subsidio, contribucion) VALUES ($_POST[servicio], $_POST[clase], '".$_POST["ubicaciones"][$i]."', '".$_POST["valorCF"][$i]."', '".$_POST["valorSubsdio"][$i]."', '".$_POST["valorContribucion"][$i]."' )";
             mysqli_query($linkbd, $sqlTarifasCF);

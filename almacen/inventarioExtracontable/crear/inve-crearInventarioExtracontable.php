@@ -4,7 +4,7 @@
 	require_once '../../../comun.inc';
     require '../../../funciones.inc';
     require '../../../conversor.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -25,7 +25,7 @@
 
         $sqlTercero = "SELECT nombre1, nombre2, apellido1, apellido2, cedulanit, razonsocial, tipodoc FROM terceros WHERE estado = 'S'";
         $resTercero = mysqli_query($linkbd, $sqlTercero);
-        while ($rowTerceros = mysqli_fetch_row($resTercero)) {
+        while ($rowTerceros = ($resTercero ? mysqli_fetch_row($resTercero) : null)) {
             
             $temporal = array();
 
@@ -45,7 +45,7 @@
 
         $sqlArticulos = "SELECT codigo, grupoinven, nombre FROM almarticulos WHERE estado = 'S'";
         $resArticulos = mysqli_query($linkbd, $sqlArticulos);
-        while ($rowArticulos = mysqli_fetch_row($resArticulos)) {
+        while ($rowArticulos = ($resArticulos ? mysqli_fetch_row($resArticulos) : null)) {
             
             $datosTemp = [];
             $codArticulo = $nombre = $unidad = "";
@@ -55,7 +55,7 @@
 
             $sqlUnidad = "SELECT unidad FROM almarticulos_det WHERE articulo = $codArticulo";
             $resUnidad = mysqli_query($linkbd, $sqlUnidad);
-            $rowUnidad = mysqli_fetch_row($resUnidad);
+            $rowUnidad = ($resUnidad ? mysqli_fetch_row($resUnidad) : null);
 
             if ($rowUnidad[0] != null && $rowUnidad != "") {
                 $unidad = $rowUnidad[0];
@@ -74,7 +74,7 @@
         
         $sqlDependencia = "SELECT codarea, nombrearea FROM planacareas WHERE estado = 'S'";
         $resDependencia = mysqli_query($linkbd, $sqlDependencia);
-        while ($rowDependencia = mysqli_fetch_row($resDependencia)) {
+        while ($rowDependencia = ($resDependencia ? mysqli_fetch_row($resDependencia) : null)) {
             
             array_push($dependencias, $rowDependencia);
         }

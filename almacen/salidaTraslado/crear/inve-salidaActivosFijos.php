@@ -4,7 +4,7 @@
     require '../../../funciones.inc';
     header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -24,20 +24,20 @@
 
         $sqlBodegas = "SELECT id_cc, nombre FROM almbodegas WHERE estado = 'S'";
         $resBodegas = mysqli_query($linkbd, $sqlBodegas);
-        while ($rowBodegas = mysqli_fetch_row($resBodegas)) {
+        while ($rowBodegas = ($resBodegas ? mysqli_fetch_row($resBodegas) : null)) {
             
             array_push($bodegas, $rowBodegas);
         }
 
         $sqlCentroCosto = "SELECT id_cc, nombre FROM centrocosto WHERE estado='S' AND entidad='S' ORDER BY id_cc";
         $resCentroCosto = mysqli_query($linkbd, $sqlCentroCosto);
-        while ($rowCentroCosto = mysqli_fetch_row($resCentroCosto)) {
+        while ($rowCentroCosto = ($resCentroCosto ? mysqli_fetch_row($resCentroCosto) : null)) {
             
             array_push($cc, $rowCentroCosto);
         }
 
         $sqlConsecutivo = "SELECT consec FROM almginventario WHERE tipomov = '2' AND tiporeg = '03' ORDER BY consec DESC";
-        $rowConsecutivo = mysqli_fetch_row(mysqli_query($linkbd, $sqlConsecutivo));
+        $rowConsecutivo = (($__q = mysqli_query($linkbd, $sqlConsecutivo)) ? mysqli_fetch_row($__q) : null);
 
         $consecutivo = $rowConsecutivo[0] + 1;
 
@@ -57,13 +57,13 @@
        
         $sqlr = "SELECT count(*) From dominios dom  where dom.nombre_dominio = 'PERMISO_MODIFICA_DOC'  and dom.valor_final <= '$fecha'  AND dom.valor_inicial =  '$_SESSION[cedulausu]' ";
         $res = mysqli_query($linkbd,$sqlr);
-        $row = mysqli_fetch_row($res);
+        $row = ($res ? mysqli_fetch_row($res) : null);
 
         if ($row[0] >= 1) 
         {
             $user = $_SESSION['nickusu'];
             $sqlEntidad = "SELECT nit FROM configbasica";
-            $rowEntidad = mysqli_fetch_row(mysqli_query($linkbd, $sqlEntidad));
+            $rowEntidad = (($__q = mysqli_query($linkbd, $sqlEntidad)) ? mysqli_fetch_row($__q) : null);
 
             $nitEntidad = $rowEntidad[0];
 
@@ -78,7 +78,7 @@
             $sqlComprobante = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total_debito, total_credito, estado) VALUES ('$consecutivo', '$tipoComprobante', '$fecha', '$descripcion', $total, $total, '1') ";
             mysqli_query($linkbd, $sqlComprobante);
 
-            for ($i=0; $i < count($_POST['listaArticulos']); $i++) { 
+            for ($i=0; $i < count(is_array($_POST['listaArticulos'] ?? null) ? $_POST['listaArticulos'] : []); $i++) { 
                 
                 $bodega = $_POST['listaArticulos'][$i][0];
                 $cc = $_POST['listaArticulos'][$i][1];
@@ -91,20 +91,20 @@
                 $codigo = substr($codArticulo, 4);
 
                 $sqlConceptosContables = "SELECT CC.codigo, CC.nombre, CCD.cuenta FROM conceptoscontables AS CC INNER JOIN conceptoscontables_det AS CCD ON CCD.codigo = CC.codigo WHERE CC.modulo = 5 AND CC.tipo = 'AT' AND CCD.tipo = 'AT' AND CCD.cc = '$cc' ORDER BY CCD.fechainicial DESC";
-                $rowConceptosContables = mysqli_fetch_row(mysqli_query($linkbd, $sqlConceptosContables));
+                $rowConceptosContables = (($__q = mysqli_query($linkbd, $sqlConceptosContables)) ? mysqli_fetch_row($__q) : null);
 
                 $cuentaDebito = $rowConceptosContables[2];
 
                 $sqlGrupoInventario = "SELECT nombre, concepent FROM almgrupoinv WHERE codigo = '$grupo'";
-                $rowGrupoInventario = mysqli_fetch_row(mysqli_query($linkbd, $sqlGrupoInventario));
+                $rowGrupoInventario = (($__q = mysqli_query($linkbd, $sqlGrupoInventario)) ? mysqli_fetch_row($__q) : null);
 
                 $sqlCuentaContableArticulo = "SELECT cuenta FROM conceptoscontables_det WHERE codigo = '$rowGrupoInventario[1]' AND tipo = 'AE' AND debito = 'S' ";
-                $rowCuentaContableArticulo = mysqli_fetch_row(mysqli_query($linkbd, $sqlCuentaContableArticulo));
+                $rowCuentaContableArticulo = (($__q = mysqli_query($linkbd, $sqlCuentaContableArticulo)) ? mysqli_fetch_row($__q) : null);
                 
                 $cuentaCredito = $rowCuentaContableArticulo[0];
 
                 $sqlArticulo = "SELECT codunspsc FROM almarticulos WHERE codigo = '$codigo' AND grupoinven = '$grupo' AND estado = 'S'";
-                $rowArticulo =  mysqli_fetch_row(mysqli_query($linkbd, $sqlArticulo));
+                $rowArticulo =  (($__q = mysqli_query($linkbd, $sqlArticulo)) ? mysqli_fetch_row($__q) : null);
                 
                 $unspsc = $rowArticulo[0];
 

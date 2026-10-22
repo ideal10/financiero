@@ -2,7 +2,7 @@
     require_once '../../../Librerias/core/Helpers.php';
     require_once '../../../Librerias/core/Mysql.php';
     require_once '../../../funciones.inc';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
     
     class presupuestoModel extends Mysql {
         private $cedula;

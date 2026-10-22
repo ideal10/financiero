@@ -3,7 +3,7 @@
     require_once '../models/informePqr_model.php';
     header('Content-Type: application/json');
 
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
     class informeController extends informeModel {
         public function getData() {

@@ -4,7 +4,7 @@
     require '../../../funciones.inc';
     require '../../../funcionesSP.inc.php';
 
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
   
     if($_POST){
         
@@ -52,8 +52,8 @@
                     $arrFechaInicio = explode("/",$fechaInicio);
                     $arrFechaFinal = explode("/",$fechaFinal);
 
-                    $this->dateInicio = date_format(date_create($arrFechaInicio[2]."-".$arrFechaInicio[1]."-".$arrFechaInicio[0]),"Y-m-d");
-                    $this->dateFinal = date_format(date_create($arrFechaFinal[2]."-".$arrFechaFinal[1]."-".$arrFechaFinal[0]),"Y-m-d");
+                    $this->dateInicio = ((($__d = date_create($arrFechaInicio[2]."-".$arrFechaInicio[1]."-".$arrFechaInicio[0])) !== false) ? date_format($__d, "Y-m-d") : "");
+                    $this->dateFinal = ((($__d = date_create($arrFechaFinal[2]."-".$arrFechaFinal[1]."-".$arrFechaFinal[0])) !== false) ? date_format($__d, "Y-m-d") : "");
 
                     $dateRange = " AND recaudo.fecha_recaudo >= '$this->dateInicio' AND recaudo.fecha_recaudo <= '$this->dateFinal'";
                 }
@@ -78,13 +78,13 @@
                         ORDER BY recaudo.codigo_recaudo DESC LIMIT $startRows, $perPage
                         
                 ";
-                $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
-                $totalRows = intval(mysqli_query($this->linkbd,
+                $request = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
+                $totalRows = intval(((($__q = mysqli_query($this->linkbd,
                 "SELECT count(*) as total 
                 FROM srv_recaudo_factura recaudo
                 JOIN tesobancosctas banco ON recaudo.numero_cuenta = banco.cuenta
                 WHERE recaudo.cod_usuario LIKE '$this->strCodigo%' 
-                AND recaudo.numero_factura LIKE '$this->strFactura%' AND recaudo.codigo_recaudo LIKE '$this->strConsecutivo%' $dateRange")->fetch_assoc()['total']);
+                AND recaudo.numero_factura LIKE '$this->strFactura%' AND recaudo.codigo_recaudo LIKE '$this->strConsecutivo%' $dateRange")) && ($__r = $__q->fetch_assoc())) ? ($__r['total'] ?? null) : null));
                 $totalPages = $totalRows > 0 ? ceil($totalRows/$perPage) : 1;
                 $arrResponse = array("status"=>true,"data"=>$request,"total"=>$totalRows,"total_pages"=>$totalPages);
             }

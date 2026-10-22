@@ -3,7 +3,7 @@
     require_once '../../PHPExcel/Classes/PHPExcel.php';
     require_once '../models/ReciboImpuestoModel.php';
 
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
     class ReciboImpuestoController extends ReciboImpuestoModel{
 
         public function getInitialDataCreate(){
@@ -46,9 +46,9 @@
                 $intIdLiquidacion = intval($_POST["liquidacion_id"]);
                 $intConsecutivo = intval($_POST['consecutivo']);
                 $arrLiquidacion = $this->selectLiquidacion($intIdLiquidacion);
-                $intVigenciaActual = date_format(date_create("now"),"Y");
+                $intVigenciaActual = ((($__d = date_create("now")) !== false) ? date_format($__d, "Y") : "");
                 $arrDetalle = $arrLiquidacion['detalle'];
-                $total = count($arrDetalle);
+                $total = count(is_array($arrDetalle ?? null) ? $arrDetalle : []);
                 for ($i=0; $i < $total; $i++) {
                     $data = $arrDetalle[$i];
                     $intInteresMora = $data['interes_mora'];
@@ -121,9 +121,9 @@
                         $intIdLiquidacion = $data['liquidacion_id'];
                         $intConsecutivo = $data['id'];
                         $arrLiquidacion = $this->selectLiquidacion($intIdLiquidacion);
-                        $intVigenciaActual = date_format(date_create("now"),"Y");
+                        $intVigenciaActual = ((($__d = date_create("now")) !== false) ? date_format($__d, "Y") : "");
                         $arrDetalle = $arrLiquidacion['detalle'];
-                        $total = count($arrDetalle);
+                        $total = count(is_array($arrDetalle ?? null) ? $arrDetalle : []);
                         for ($i=0; $i < $total; $i++) {
                             $data = $arrDetalle[$i];
                             $intInteresMora = $data['interes_mora'];

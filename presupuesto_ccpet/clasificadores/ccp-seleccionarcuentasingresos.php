@@ -3,7 +3,7 @@
     require_once '../../comun.inc';
     require '../../funciones.inc';
  
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -59,13 +59,13 @@
                             )
                         ORDER BY codigo;";
         $respAccounts = mysqli_query($linkbd, $sqlrAccounts);
-        while($rowAccounts = mysqli_fetch_row($respAccounts)){
+        while($rowAccounts = ($respAccounts ? mysqli_fetch_row($respAccounts) : null)){
             array_push($accounts, $rowAccounts);
         }
 
         $sqlrSel = "SELECT codigo, nombre, tipo, nivel FROM cuentasingresosccpetseleccionadas";
         $respSel = mysqli_query($linkbd, $sqlrSel);
-        while($rowSel = mysqli_fetch_row($respSel)){
+        while($rowSel = ($respSel ? mysqli_fetch_row($respSel) : null)){
             array_push($cuentasIngresosSeleccionadas, $rowSel);
         }
 
@@ -82,7 +82,7 @@
         $sql = "DELETE FROM cuentasingresosccpetseleccionadas";
         $res = mysqli_query($linkbd, $sql);
 
-        for($x = 0; $x < count($_POST["detallesAd"]); $x++){
+        for($x = 0; $x < count(is_array($_POST["detallesAd"] ?? null) ? $_POST["detallesAd"] : []); $x++){
             $rubro = '';
             $nombre = '';
             $tipo = '';
@@ -109,7 +109,7 @@
         $sql = "DELETE FROM cuentasingresosccpet WHERE codigo_auxiliar IS NOT NULL AND version = $maxVersion AND codigo = '$rubroSel' AND codigo_auxiliar != '' AND dependencia = '$_POST[dependencia]'";
         $res = mysqli_query($linkbd, $sql);
 
-        for($x = 0; $x < count($_POST["detallesAd"]); $x++){
+        for($x = 0; $x < count(is_array($_POST["detallesAd"] ?? null) ? $_POST["detallesAd"] : []); $x++){
             $rubro = '';
             $nombre = '';
             $tipo = '';
@@ -132,7 +132,7 @@
 
             $sqlrSelect = "SELECT padre, municipio, departamento, nivel, nombre FROM cuentasingresosccpet WHERE codigo = '$rubro' AND version = $maxVersion limit 1";
             $respSelect = mysqli_query($linkbd, $sqlrSelect);
-            $rowSelect = mysqli_fetch_row($respSelect);
+            $rowSelect = ($respSelect ? mysqli_fetch_row($respSelect) : null);
 
             $sql = "INSERT INTO cuentasingresosccpet(codigo, nombre, padre, nivel, version, tipo, municipio, departamento, codigo_auxiliar, nombre_auxiliar, dependencia) VALUES ('$rubro', '$rowSelect[4]', '$rowSelect[0]', '$rowSelect[3]', $maxVersion, '$tipo', '$rowSelect[1]', '$rowSelect[2]', '$codigo_auxiliar', '$nombre_auxiliar', '$dependencia')";
             $res = mysqli_query($linkbd, $sql);

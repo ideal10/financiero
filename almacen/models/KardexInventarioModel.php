@@ -1,7 +1,7 @@
 <?php
     require_once '../../Librerias/core/Helpers.php';
     require_once '../../Librerias/core/Mysql.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
     ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ERROR);
@@ -187,7 +187,7 @@
                         $mov["valor_total_salida"] = $movimiento["valor_total"];
                     }
 
-                    $posicion = count($kardex["data"]) - 1;
+                    $posicion = count(is_array($kardex["data"] ?? null) ? $kardex["data"] : []) - 1;
                     $mov["valor_unitario_saldo"] = $mov["valor_unitario_entrada"] - $mov["valor_unitario_salida"] + $kardex["data"][$posicion]["valor_unitario_saldo"];
                     $mov["cantidad_saldo"] = $mov["cantidad_entrada"] - $mov["cantidad_salida"] + $kardex["data"][$posicion]["cantidad_saldo"];
                     $mov["valor_total_saldo"] = $mov["valor_total_entrada"] - $mov["valor_total_salida"] + $kardex["data"][$posicion]["valor_total_saldo"];
@@ -195,7 +195,7 @@
                     array_push($kardex["data"], $mov);
                 }
 
-                $posicion = count($kardex["data"]) - 1;
+                $posicion = count(is_array($kardex["data"] ?? null) ? $kardex["data"] : []) - 1;
                 $kardex["cantidad_total"] = $kardex["data"][$posicion]["cantidad_saldo"];
                 $kardex["valor_total"] = $kardex["data"][$posicion]["valor_total_saldo"];;
 

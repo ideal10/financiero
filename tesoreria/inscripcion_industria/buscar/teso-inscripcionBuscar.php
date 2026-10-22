@@ -5,7 +5,7 @@
     /*ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ALL);*/
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
     //dep($_POST);exit;
     if($_POST){
         $obj = new Plantilla();
@@ -49,14 +49,14 @@
             $sql = "SELECT id,cedulanit, estado,  DATE_FORMAT(fecha,'%d/%m/%Y') as fecha
             FROM tesorepresentantelegal $s
             ORDER BY id DESC LIMIT $startRows, $perPage";
-            $arrData = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
-            $total = count($arrData);
+            $arrData = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
+            $total = count(is_array($arrData ?? null) ? $arrData : []);
             for ($i=0; $i < $total; $i++) {
                 $cedula = $arrData[$i]['cedulanit'];
-                $arrData[$i]['nombre'] = mysqli_query($this->linkbd,"SELECT CONCAT(razonsocial,' ',nombre1,' ',nombre2,' ',apellido1,' ',apellido2) as nombre
-                FROM terceros WHERE cedulanit = $cedula")->fetch_assoc()['nombre'];
+                $arrData[$i]['nombre'] = ((($__q = mysqli_query($this->linkbd,"SELECT CONCAT(razonsocial,' ',nombre1,' ',nombre2,' ',apellido1,' ',apellido2) as nombre
+                FROM terceros WHERE cedulanit = $cedula")) && ($__r = $__q->fetch_assoc())) ? ($__r['nombre'] ?? null) : null);
             }
-            $totalRows = mysqli_query($this->linkbd,"SELECT count(*) as total FROM tesorepresentantelegal $s")->fetch_assoc()['total'];
+            $totalRows = ((($__q = mysqli_query($this->linkbd, "SELECT count(*) as total FROM tesorepresentantelegal $s")) && ($__r = $__q->fetch_assoc())) ? ($__r['total'] ?? null) : null);
             $totalPages = $totalRows > 0 ? ceil($totalRows/$perPage) : 1;
             $arrResponse = array("status"=>true,"data"=>$arrData,"total"=>$totalRows,"total_pages"=>$totalPages);
             return $arrResponse;

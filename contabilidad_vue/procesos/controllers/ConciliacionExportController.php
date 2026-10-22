@@ -4,7 +4,7 @@
 	require_once '../../../PHPExcel/Classes/PHPExcel.php';
 	require_once '../../../tcpdf/tcpdf.php';
 	
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	/* ini_set('display_errors', '1');
 	ini_set('display_startup_errors', '1');
 	error_reporting(E_ALL);  */
@@ -18,8 +18,8 @@
 				if(!empty($arrData)){
 					$strType = $json['type'];
 					$arrData = $json['data'];
-					$arrConciliados = array_filter($arrData,function($e){return $e['periodo_format'] != "" && $e['is_show'];});
-					$arrNoConciliados = array_filter($arrData,function($e){return $e['periodo_format'] == "" && $e['is_show'] || $e['periodo_format'] != ""  && !$e['is_show'];});
+					$arrConciliados = array_filter(is_array($arrData ?? null) ? $arrData : [],function($e){return $e['periodo_format'] != "" && $e['is_show'];});
+					$arrNoConciliados = array_filter(is_array($arrData ?? null) ? $arrData : [],function($e){return $e['periodo_format'] == "" && $e['is_show'] || $e['periodo_format'] != ""  && !$e['is_show'];});
 					$arrFechaInicial = explode("-",$json['fecha_inicial']);
 					$arrFechaFinal = explode("-",$json['fecha_final']);
 					$strFechaInicial = $arrFechaInicial[2]."/".$arrFechaInicial[1]."/".$arrFechaInicial[0];
@@ -461,8 +461,8 @@
 				define("FIRMAS",$arrFirmas);
 				$strType = $json['type'];
 				$arrData = $json['data'];
-				$arrConciliados = array_filter($arrData,function($e){return $e['periodo_format'] != "" && $e['is_show'];});
-				$arrNoConciliados = array_filter($arrData,function($e){return $e['periodo_format'] == "" && $e['is_show'] || $e['periodo_format'] != ""  && !$e['is_show'];});
+				$arrConciliados = array_filter(is_array($arrData ?? null) ? $arrData : [],function($e){return $e['periodo_format'] != "" && $e['is_show'];});
+				$arrNoConciliados = array_filter(is_array($arrData ?? null) ? $arrData : [],function($e){return $e['periodo_format'] == "" && $e['is_show'] || $e['periodo_format'] != ""  && !$e['is_show'];});
 				$arrFechaInicial = explode("-",$json['fecha_inicial']);
 				$arrFechaFinal = explode("-",$json['fecha_final']);
 				$strFechaInicial = $arrFechaInicial[2]."/".$arrFechaInicial[1]."/".$arrFechaInicial[0];

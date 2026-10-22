@@ -1,7 +1,7 @@
 <?php
     require_once '../../../Librerias/core/Helpers.php';
     require_once '../../../Librerias/core/Mysql.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
     ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ERROR);
@@ -24,7 +24,7 @@
         }
         public function insertTesoFuentes($id,$cabecera,$detalle){
             $fuentes = $detalle['fuentes'];
-            $totalFuentes = count($fuentes);
+            $totalFuentes = count(is_array($fuentes ?? null) ? $fuentes : []);
             $sql = "UPDATE tesoingresos_fuentes SET estado='N' WHERE codigo = '$id'";
 			$request = $this->update($sql,['N']);
             for ($i=0; $i < $totalFuentes; $i++) {
@@ -44,7 +44,7 @@
             }
             if($cabecera['tipo']=="C"){
                 $cuentas = $detalle['cuentas'];
-                $totalCuentas = count($cuentas);
+                $totalCuentas = count(is_array($cuentas ?? null) ? $cuentas : []);
                 for ($i=0; $i < $totalCuentas ; $i++) {
                     $idConcepto = $cuentas[$i]['id_concepto'];
                     $tipoConcepto = $cuentas[$i]['tipo_concepto'];

@@ -2,7 +2,7 @@
 
 	require_once '../../comun.inc';
     require '../../funciones.inc';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -52,7 +52,7 @@
 
         $sqlr = "SELECT TB1.id_orden, TB2.cuentap, TB2.indicador_producto, TB2.bpim, TB2.fuente, TB1.fecha, SUM(TB2.valor), TB1.valorretenciones, TB1.id_rp, TB1.conceptorden, TB1.tercero, TB1.vigencia, TB1.valorpagar FROM tesoordenpago AS TB1, tesoordenpago_det AS TB2 WHERE TB1.id_orden = TB2.id_orden $critFecha AND (TB1.estado != 'R' AND TB1.estado != 'N') AND NOT EXISTS (SELECT 1 FROM tesoegresos WHERE tesoegresos.id_orden = TB1.id_orden and tesoegresos.estado='S' AND tesoegresos.fecha BETWEEN '".$_POST['fechaInicial']."' AND '".$_POST['fechaFinal']."') $crit1 $crit2 GROUP BY TB1.id_orden, TB2.cuentap, TB2.indicador_producto, TB2.bpim, TB2.fuente";
         $res = mysqli_query($linkbd, $sqlr);
-        while($row = mysqli_fetch_assoc($res)){
+        while($row = ($res ? mysqli_fetch_assoc($res) : null)){
             $valorRp = 0;
             $saldoPorEjecu = 0;
             $rubro = '';
@@ -62,13 +62,13 @@
 
             $sqlrRp = "SELECT contrato FROM ccpetrp WHERE consvigencia = '$row[id_rp]' AND vigencia = '$row[vigencia]' AND tipo_mov = '201' ";
             $resRp = mysqli_query($linkbd, $sqlrRp);
-            $rowRp = mysqli_fetch_row($resRp);
+            $rowRp = ($resRp ? mysqli_fetch_row($resRp) : null);
 
 
             /* $sqlr_cxp_nom = "SELECT SUM(TB2.valor) FROM hum_nom_cdp_rp AS TB1, humnom_presupuestal AS TB2 WHERE TB1.rp = '".$row['consvigencia']."' AND TB1.vigencia = '".$row['vigencia']."' AND TB1.nomina = TB2.id_nom AND TB2.estado = 'P' AND TB2.cuenta = '".$row['cuenta']."' AND TB2.fuente = '".$row['fuente']."' AND TB2.indicador = '".$row['indicador_producto']."' AND TB2.bpin = '".$row['bpim']."'"; */
 
             /* $res_cxp_nom = mysqli_query($linkbd, $sqlr_cxp_nom);
-            $row_cxp_nom = mysqli_fetch_row($res_cxp_nom); */
+            $row_cxp_nom = ($res_cxp_nom ? mysqli_fetch_row($res_cxp_nom) : null); */
 
             $valorCxp = $row['SUM(TB2.valor)'];
 
@@ -117,7 +117,7 @@
         $sqlr="SELECT T1.id_nom, T1.cuenta, T1.indicador, T1.bpin, T1.fuente, T1.valor, T2.fecha FROM humnom_presupuestal AS T1 INNER JOIN humnomina AS T2 ON T1.id_nom = T2.id_nom WHERE T1.estado = 'P' AND T2.fecha BETWEEN '".$_POST['fechaInicial']."' AND '".$_POST['fechaFinal']."' ORDER BY T1.id_nom";
 
         $res = mysqli_query($linkbd, $sqlr);
-        while($row = mysqli_fetch_assoc($res)){
+        while($row = ($res ? mysqli_fetch_assoc($res) : null)){
             $valorRp = 0;
             $saldoPorEjecu = 0;
             $rubro = '';
@@ -128,24 +128,24 @@
             $restric = " AND NOT(T2.estado = 'N' AND T2.estado = 'R') AND NOT(T1.tipo = 'SE' OR T1.tipo = 'PE' OR T1.tipo = 'DS' OR T1.tipo = 'RE' OR T1.tipo = 'FS') AND T2.fecha BETWEEN '".$_POST['fechaInicial']."' AND '".$_POST['fechaFinal']."'";
             $sqlr1 = "SELECT SUM(T1.valordevengado) FROM tesoegresosnomina_det AS T1 INNER JOIN tesoegresosnomina AS T2 ON T1.id_egreso = T2.id_egreso WHERE T1.id_orden = '".$row['id_nom']."' AND T1.cuentap = '".$row['cuenta']."' AND T1.fuente = '".$row['fuente']."' AND T1.indicador_producto = '".$row['indicador']."' AND T1.bpin = '".$row['bpin']."' $restric";
             $resp1 = mysqli_query($linkbd, $sqlr1);
-            $row1 = mysqli_fetch_row($resp1);
+            $row1 = ($resp1 ? mysqli_fetch_row($resp1) : null);
             $dif = $row['valor'] - $row1[0];
 
             $sqlrRpNom = "SELECT rp, vigencia FROM hum_nom_cdp_rp WHERE nomina = '".$row['id_nom']."' ";
             $resRpNom = mysqli_query($linkbd, $sqlrRpNom);
-            $rowRpNom = mysqli_fetch_row($resRpNom);
+            $rowRpNom = ($resRpNom ? mysqli_fetch_row($resRpNom) : null);
 
             $sqlrRp = "SELECT contrato, tercero FROM ccpetrp WHERE consvigencia = '$rowRpNom[0]' AND vigencia = '$rowRpNom[1]' AND tipo_mov = '201' ";
             $resRp = mysqli_query($linkbd, $sqlrRp);
-            $rowRp = mysqli_fetch_row($resRp);
+            $rowRp = ($resRp ? mysqli_fetch_row($resRp) : null);
 
            /*  $sqlrRp = "SELECT contrato, tercero FROM ccpetrp WHERE consvigencia = '$row[rp]' AND vigencia = '$row[vigencia]' AND tipo_mov = '201' ";
             $resRp = mysqli_query($linkbd, $sqlrRp);
-            $rowRp = mysqli_fetch_row($resRp);
+            $rowRp = ($resRp ? mysqli_fetch_row($resRp) : null);
 
             $sqlrEgresoNom = "SELECT SUM(T2.valordevengado) FROM tesoegresosnomina AS T1, tesoegresosnomina_det AS T2 WHERE T1.id_egreso = T2.id_egreso AND T2.id_orden = '$row[nomina]' AND T1.estado != 'N' AND T2.cuentap = '$row[cuenta]' AND T2.fuente = '$row[fuente]' AND T2.indicador_producto = '$row[indicador]' AND T2.bpin = '$row[bpin]' AND NOT(T2.tipo='SE' OR T2.tipo='PE' OR T2.tipo='DS' OR T2.tipo='RE' OR T2.tipo='FS') $critFechaNomEgreso GROUP BY T2.id_orden, T2.cuentap, T2.indicador_producto, T2.bpin, T2.fuente";
             $resEgresoNom = mysqli_query($linkbd, $sqlrEgresoNom);
-            $rowEgresoNom = mysqli_fetch_row($resEgresoNom);
+            $rowEgresoNom = ($resEgresoNom ? mysqli_fetch_row($resEgresoNom) : null);
 
             $valorCxp = $row['SUM(TB2.valor)'] - $rowEgresoNom[0];
 
@@ -192,7 +192,7 @@
         $res = mysqli_query($linkbd, $sql);
         $vigenciasDelGasto = array();
 
-        while ($row = mysqli_fetch_row($res)) {
+        while ($row = ($res ? mysqli_fetch_row($res) : null)) {
             array_push($vigenciasDelGasto, $row);
         }
         $out['vigenciasDelGasto'] = $vigenciasDelGasto;

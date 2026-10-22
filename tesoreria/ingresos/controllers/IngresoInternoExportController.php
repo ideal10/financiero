@@ -5,7 +5,7 @@
     require_once '../../../tcpdf/tcpdf_include.php';
     require_once '../../../tcpdf/tcpdf.php';
     
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
     
     /*ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
@@ -195,11 +195,11 @@
 	                $linkbd -> set_charset("utf8");
 
                     $sql_comprobantes = "SELECT cuenta, detalle, SUM(valdebito) AS valdebito, SUM(valcredito) AS valcredito FROM comprobante_det WHERE tipo_comp = '25' AND numerotipo = '".ID."' GROUP BY cuenta ORDER BY cuenta ASC";
-                    $row_comprobantes = mysqli_fetch_all(mysqli_query($linkbd, $sql_comprobantes), MYSQLI_ASSOC);
+                    $row_comprobantes = (($__q = mysqli_query($linkbd, $sql_comprobantes)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
 
                     foreach ($row_comprobantes as $key => $comprobante) {
                         $sql_cuenta = "SELECT nombre FROM cuentasnicsp WHERE cuenta = '$comprobante[cuenta]'";
-                        $row_cuenta = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_cuenta));
+                        $row_cuenta = (($__q = mysqli_query($linkbd, $sql_cuenta)) ? mysqli_fetch_assoc($__q) : null);
                         $row_comprobantes[$key]["nombre_cuenta"] = $row_cuenta["nombre"] != "" ? $row_cuenta["nombre"] : "Cuenta no creada";
                     }
                     $pdf->ln();

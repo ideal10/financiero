@@ -11,7 +11,7 @@
     /*ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ALL);*/
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
     if($_POST){
         $obj = new Plantilla();
         if($_POST['action']=="get"){
@@ -62,10 +62,10 @@
             $arrVigencias = $data['periodos'];
 
             $sql = "SELECT * FROM tesoacuerdopredial WHERE codcatastral = '{$data['codigo']}' AND estado = 'S' AND vigencia = '$data[vigencia]'";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
             if(empty($request)){
                 $sql = "SELECT documento FROM predio_propietarios WHERE predio_id = $data[id_predio] AND orden = 1";
-                $data['documento'] = mysqli_query($this->linkbd,$sql)->fetch_assoc()['documento'];
+                $data['documento'] = ((($__q = mysqli_query($this->linkbd, $sql)) && ($__r = $__q->fetch_assoc())) ? ($__r['documento'] ?? null) : null);
                 $date = date("Y-m-d");
 
                 $sql = "INSERT INTO tesoacuerdopredial(codcatastral,vigencia,tipinteres,cuotas,fecha_acuerdo,valor_pago,estado,tercero,recibo,usuario)
@@ -134,7 +134,7 @@
 
         public function selectConsecutivo(){
             $sql = "SELECT MAX(idacuerdo) as id FROM tesoacuerdopredial";
-            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['id'];
+            $request = ((($__q = mysqli_query($this->linkbd, $sql)) && ($__r = $__q->fetch_assoc())) ? ($__r['id'] ?? null) : null);
             return $request;
         }
         /* public function selectEstadosCuentas(){
@@ -144,16 +144,16 @@
             $arrData = [];
             $fecha_actual = date("Y-m-d");
             $sql = "SELECT id,data,created_at FROM estado_cuentas WHERE DATE(created_at) = '$fecha_actual' ";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
-            $total = count($request);
+            $request = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
+            $total = count(is_array($request ?? null) ? $request : []);
             for ($i=0; $i < $total ; $i++) {
                 $data = json_decode($request[$i]['data'],true);
                 $data['id_estado_cuenta'] = $request[$i]['id'];
                 $data['fecha'] = $request[$i]['created_at'];
                 $id = $data['id'];
                 array_push($arrCuentas,$data);
-                if(count($arrIdCuentas) > 0){
-                    $arrValid = array_values(array_filter($arrIdCuentas,function($e) use($id){return $e == $id;}));
+                if(count(is_array($arrIdCuentas ?? null) ? $arrIdCuentas : []) > 0){
+                    $arrValid = array_values(array_filter(is_array($arrIdCuentas ?? null) ? $arrIdCuentas : [],function($e) use($id){return $e == $id;}));
                     if(empty($arrValid)){
                         array_push($arrIdCuentas,$id);
                     }
@@ -198,10 +198,10 @@
 
         /* public function groupCuentas(array $arrIdCuentas,array $arrCuentas){
             $arrData = [];
-            $totalId = count($arrIdCuentas);
+            $totalId = count(is_array($arrIdCuentas ?? null) ? $arrIdCuentas : []);
             for ($i=0; $i < $totalId ; $i++) {
                 $id = $arrIdCuentas[$i];
-                $arrTemp = array_values(array_filter($arrCuentas,function($e) use($id){return $e['id'] == $id;}));
+                $arrTemp = array_values(array_filter(is_array($arrCuentas ?? null) ? $arrCuentas : [],function($e) use($id){return $e['id'] == $id;}));
                 usort($arrTemp, function($a, $b) {
                     return strtotime($b['fecha']) - strtotime($a['fecha']);
                 });
@@ -211,13 +211,13 @@
         }
         public function filterCuentasRecientes(array $data){
             $arrData = [];
-            $total = count($data);
+            $total = count(is_array($data ?? null) ? $data : []);
             for ($i=0; $i < $total; $i++) {
                 $cuenta = $data[$i][0];
                 $sql = "SELECT id FROM predios WHERE codigo_catastro= '$cuenta[codigo_catastro]'";
-                $cuenta['id_predio'] = mysqli_query($this->linkbd,$sql)->fetch_assoc()['id'];
+                $cuenta['id_predio'] = ((($__q = mysqli_query($this->linkbd, $sql)) && ($__r = $__q->fetch_assoc())) ? ($__r['id'] ?? null) : null);
                 $vigencias = $cuenta['liquidacion']['vigencias'];
-                for ($j=0; $j < count($vigencias); $j++) {
+                for ($j=0; $j < count(is_array($vigencias ?? null) ? $vigencias : []); $j++) {
                     $vigencias[$j]['is_checked'] = true;
                 }
                 $cuenta['liquidacion']['vigencias'] = $vigencias;

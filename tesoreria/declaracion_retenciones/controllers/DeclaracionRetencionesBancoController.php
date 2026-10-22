@@ -2,7 +2,7 @@
     require_once '../../../Librerias/core/Helpers.php';
     require_once '../../../PHPExcel/Classes/PHPExcel.php';
     require_once '../models/DeclaracionRetencionesBancoModel.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
     class DeclaracionRetencionesBancoController extends DeclaracionRetencionesBancoModel{
         public function getData(){
@@ -20,7 +20,7 @@
                 $strFechaFinal = $_POST['fecha_final'];
                 $strDestino = $_POST['destino'];
                 $parametros = $this->selectParametros();
-                $totalData= count($arrData);
+                $totalData= count(is_array($arrData ?? null) ? $arrData : []);
                 for ($i=0; $i < $totalData ; $i++) {
                     $data = $arrData[$i];
                     if($data['sigla']=="R"){
@@ -66,9 +66,9 @@
         }
         public function filterByBanks($data){
             $arrData = [];
-            $total = count($data);
+            $total = count(is_array($data ?? null) ? $data : []);
             for ($i=0; $i < $total ; $i++) {
-                $totalData = count($arrData);
+                $totalData = count(is_array($arrData ?? null) ? $arrData : []);
                 if($totalData > 0){
                     $flag = false;
                     for ($j=0; $j < $totalData ; $j++) {
@@ -91,9 +91,9 @@
         }
         public function filterByBanksDet($data){
             $arrData = [];
-            $total = count($data);
+            $total = count(is_array($data ?? null) ? $data : []);
             for ($i=0; $i < $total ; $i++) {
-                $totalData = count($arrData);
+                $totalData = count(is_array($arrData ?? null) ? $arrData : []);
                 if($totalData > 0){
                     $flag = false;
                     for ($j=0; $j < $totalData ; $j++) {
@@ -135,7 +135,7 @@
             );
         }
         public function getHtmlBancos($data){
-            $total = count($data);
+            $total = count(is_array($data ?? null) ? $data : []);
             $retencion = !empty($data) ? $data[0]['tercero_banco'] : "";
             $acumulador = 0;
             $baseTotalRete = 0;
@@ -176,7 +176,7 @@
             return $html;
         }
         public function getHtmlDetail($data){
-            $total = count($data);
+            $total = count(is_array($data ?? null) ? $data : []);
             $retencion = !empty($data) ? $data[0]['nombre_descuentos'] : "";
             $acumulador = 0;
             $baseTotalRete = 0;

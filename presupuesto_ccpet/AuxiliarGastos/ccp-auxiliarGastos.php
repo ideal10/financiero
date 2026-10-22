@@ -3,7 +3,7 @@
 	require_once '../../comun.inc';
     require '../../funciones.inc';
     //require_once '../../../vue/presupuesto_ccp/funcionesccp.inc.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -58,7 +58,7 @@
 
         $sqlrIni = "SELECT SUM(TB1.valor),vigencia,fuente FROM ccpetinicialgastosfun AS TB1 WHERE TB1.seccion_presupuestal = '$seccion_presupuestal' AND TB1.medio_pago = '$medio_pago' AND TB1.vigencia_gasto = '$vigencia_gasto' AND TB1.cuenta = '$rubro' AND TB1.fuente like '%$fuente%' GROUP BY TB1.seccion_presupuestal, TB1.medio_pago, TB1.vigencia_gasto, TB1.fuente";
         $resIni = mysqli_query($linkbd, $sqlrIni);
-        while($rowIni = mysqli_fetch_row($resIni)){
+        while($rowIni = ($resIni ? mysqli_fetch_row($resIni) : null)){
 
             $detallesIni = array();
 
@@ -85,7 +85,7 @@
         $sqlrIniInv = "SELECT SUM(TB2.valorcsf) + SUM(TB2.valorssf), TB2.indicador_producto, TB1.vigencia, TB2.id_fuente FROM ccpproyectospresupuesto AS TB1, ccpproyectospresupuesto_presupuesto AS TB2 WHERE TB1.codigo = '$bpim' AND TB2.indicador_producto LIKE '%$programatico%' AND TB1.idunidadej = '$seccion_presupuestal' AND TB2.medio_pago = '$medio_pago' AND TB2.vigencia_gasto = '$vigencia_gasto' AND TB2.id_fuente like '%$fuente%' GROUP BY TB1.idunidadej, TB2.medio_pago, TB2.vigencia_gasto, TB2.id_fuente, TB2.indicador_producto";
 
         $resIniInv = mysqli_query($linkbd, $sqlrIniInv);
-        while($rowIniInv = mysqli_fetch_row($resIniInv)){
+        while($rowIniInv = ($resIniInv ? mysqli_fetch_row($resIniInv) : null)){
 
             $detallesIniInv = array();
 
@@ -112,13 +112,13 @@
         $sqlrAd = "SELECT SUM(valor), cuenta, bpim, programatico, fuente, fecha,id_acuerdo FROM ccpet_adiciones WHERE seccion_presupuestal = '$seccion_presupuestal' AND medio_pago = '$medio_pago' AND codigo_vigenciag = '$vigencia_gasto' AND cuenta LIKE '%$rubro%' AND bpim LIKE '%$bpim%' AND programatico LIKE '%$programatico%' AND fuente LIKE '%$fuente%' $critFecha GROUP BY seccion_presupuestal, medio_pago, codigo_vigenciag, cuenta, bpim, programatico, fuente";
 
         $resAd = mysqli_query($linkbd, $sqlrAd);
-        while($rowAd = mysqli_fetch_row($resAd)){
+        while($rowAd = ($resAd ? mysqli_fetch_row($resAd) : null)){
 
             $detallesAd = array();
 
             $sqlrAcuerdo = "SELECT consecutivo, numero_acuerdo FROM ccpetacuerdos WHERE id_acuerdo = $rowAd[6]";
             $resAcuerdo = mysqli_query($linkbd, $sqlrAcuerdo);
-            $rowAcuerdo = mysqli_fetch_row($resAcuerdo);
+            $rowAcuerdo = ($resAcuerdo ? mysqli_fetch_row($resAcuerdo) : null);
 
             array_push($detallesAd, $seccion_presupuestal);
             array_push($detallesAd, $medio_pago);
@@ -143,7 +143,7 @@
         $sqlrRed = "SELECT SUM(valor), cuenta, bpim, programatico, fuente, fecha,id_acuerdo FROM ccpet_reducciones WHERE seccion_presupuestal = '$seccion_presupuestal' AND medio_pago = '$medio_pago' AND codigo_vigenciag = '$vigencia_gasto' AND cuenta LIKE '%$rubro%' AND bpim LIKE '%$bpim%' AND programatico LIKE '%$programatico%' AND fuente LIKE '%$fuente%' $critFecha GROUP BY seccion_presupuestal, medio_pago, codigo_vigenciag, cuenta, bpim, programatico, fuente";
 
         $resRed = mysqli_query($linkbd, $sqlrRed);
-        while($rowRed = mysqli_fetch_row($resRed)){
+        while($rowRed = ($resRed ? mysqli_fetch_row($resRed) : null)){
 
             $detallesRed = array();
             $entrada = 0;
@@ -152,7 +152,7 @@
 
             $sqlrAcuerdo = "SELECT consecutivo, numero_acuerdo FROM ccpetacuerdos WHERE id_acuerdo = $rowRed[6]";
             $resAcuerdo = mysqli_query($linkbd, $sqlrAcuerdo);
-            $rowAcuerdo = mysqli_fetch_row($resAcuerdo);
+            $rowAcuerdo = ($resAcuerdo ? mysqli_fetch_row($resAcuerdo) : null);
 
             $entrada =  0;
             $salida =  $rowRed[0];
@@ -181,7 +181,7 @@
         $sqlrCred = "SELECT SUM(valor), cuenta, bpim, programatico, fuente, fecha,id_acuerdo FROM ccpet_traslados WHERE tipo = 'C' AND seccion_presupuestal = '$seccion_presupuestal' AND medio_pago = '$medio_pago' AND codigo_vigenciag = '$vigencia_gasto' AND cuenta LIKE '%$rubro%' AND bpim LIKE '%$bpim%' AND programatico LIKE '%$programatico%' AND fuente LIKE '%$fuente%' $critFecha GROUP BY seccion_presupuestal, medio_pago, codigo_vigenciag, cuenta, bpim, programatico, fuente";
 
         $resCred = mysqli_query($linkbd, $sqlrCred);
-        while($rowCred = mysqli_fetch_row($resCred)){
+        while($rowCred = ($resCred ? mysqli_fetch_row($resCred) : null)){
 
             $detallesCred = array();
             $entrada = 0;
@@ -190,7 +190,7 @@
 
             $sqlrAcuerdo = "SELECT consecutivo, numero_acuerdo FROM ccpetacuerdos WHERE id_acuerdo = $rowCred[6]";
             $resAcuerdo = mysqli_query($linkbd, $sqlrAcuerdo);
-            $rowAcuerdo = mysqli_fetch_row($resAcuerdo);
+            $rowAcuerdo = ($resAcuerdo ? mysqli_fetch_row($resAcuerdo) : null);
 
             $entrada =  $rowCred[0];
             $salida =  0;
@@ -219,7 +219,7 @@
         $sqlrContraCred = "SELECT SUM(valor), cuenta, bpim, programatico, fuente, fecha,id_acuerdo FROM ccpet_traslados WHERE tipo = 'R' AND seccion_presupuestal = '$seccion_presupuestal' AND medio_pago = '$medio_pago' AND codigo_vigenciag = '$vigencia_gasto' AND cuenta LIKE '%$rubro%' AND bpim LIKE '%$bpim%' AND programatico LIKE '%$programatico%' AND fuente LIKE '%$fuente%' $critFecha GROUP BY seccion_presupuestal, medio_pago, codigo_vigenciag, cuenta, bpim, programatico, fuente";
 
         $resContraCred = mysqli_query($linkbd, $sqlrContraCred);
-        while($rowContraCred = mysqli_fetch_row($resContraCred)){
+        while($rowContraCred = ($resContraCred ? mysqli_fetch_row($resContraCred) : null)){
 
             $detallesContraCred = array();
             $entrada = 0;
@@ -228,7 +228,7 @@
 
             $sqlrAcuerdo = "SELECT consecutivo, numero_acuerdo FROM ccpetacuerdos WHERE id_acuerdo = $rowContraCred[6]";
             $resAcuerdo = mysqli_query($linkbd, $sqlrAcuerdo);
-            $rowAcuerdo = mysqli_fetch_row($resAcuerdo);
+            $rowAcuerdo = ($resAcuerdo ? mysqli_fetch_row($resAcuerdo) : null);
 
             $entrada =  0;
             $salida =  $rowContraCred[0];
@@ -257,7 +257,7 @@
         $sqlrCdp = "SELECT SUM(TB2.valor), TB2.cuenta, TB2.bpim, TB2.indicador_producto, TB2.fuente, TB1.fecha, TB1.objeto, TB2.productoservicio, TB1.consvigencia, TB1.vigencia FROM ccpetcdp AS TB1, ccpetcdp_detalle AS TB2 WHERE TB1.vigencia = TB2.vigencia AND TB1.consvigencia = TB2.consvigencia AND TB2.seccion_presupuestal = '$seccion_presupuestal' AND TB2.medio_pago = '$medio_pago' AND TB2.codigo_vigenciag = '$vigencia_gasto' AND TB2.cuenta LIKE '%$rubro%' AND TB2.bpim LIKE '%$bpim%' AND TB2.indicador_producto LIKE '%$programatico%' AND TB2.fuente LIKE '%$fuente%' AND TB1.tipo_mov='201' $critFechaEjecu GROUP BY TB2.seccion_presupuestal, TB2.medio_pago, TB2.codigo_vigenciag, TB2.cuenta, TB2.bpim, TB2.indicador_producto, TB2.fuente, TB2.productoservicio, TB1.consvigencia, TB1.vigencia";
 
         $resCdp = mysqli_query($linkbd, $sqlrCdp);
-        while($rowCdp = mysqli_fetch_row($resCdp)){
+        while($rowCdp = ($resCdp ? mysqli_fetch_row($resCdp) : null)){
 
             $detallesCdp = array();
 
@@ -272,7 +272,7 @@
             $sqlrCdpRev = "SELECT SUM(TB2.valor) FROM ccpetcdp AS TB1, ccpetcdp_detalle AS TB2 WHERE TB1.vigencia = '$rowCdp[9]' AND TB1.consvigencia = '$rowCdp[8]' AND TB1.vigencia = TB2.vigencia AND TB1.consvigencia = TB2.consvigencia AND TB2.seccion_presupuestal = '$seccion_presupuestal' AND TB2.medio_pago = '$medio_pago' AND TB2.codigo_vigenciag = '$vigencia_gasto' AND TB2.cuenta = '$rowCdp[1]' AND TB2.bpim = '$rowCdp[2]' AND TB2.indicador_producto = '$rowCdp[3]' AND TB2.fuente = '$rowCdp[4]' AND TB1.tipo_mov LIKE '4%' GROUP BY TB1.vigencia, TB1.consvigencia";
 
             $resCdpRev = mysqli_query($linkbd, $sqlrCdpRev);
-            $rowCdpRev = mysqli_fetch_row($resCdpRev);
+            $rowCdpRev = ($resCdpRev ? mysqli_fetch_row($resCdpRev) : null);
 
             $salida = $rowCdpRev[0];
             if($rowCdpRev[0] > 0){
@@ -307,7 +307,7 @@
         $sqlrRp = "SELECT SUM(TB2.valor), TB2.cuenta, TB2.bpim, TB2.indicador_producto, TB2.fuente, TB1.fecha, TB1.detalle, TB2.productoservicio, TB1.consvigencia, TB1.vigencia FROM ccpetrp AS TB1, ccpetrp_detalle AS TB2 WHERE TB1.vigencia = TB2.vigencia AND TB1.consvigencia = TB2.consvigencia AND TB2.seccion_presupuestal = '$seccion_presupuestal' AND TB2.medio_pago = '$medio_pago' AND TB2.codigo_vigenciag = '$vigencia_gasto' AND TB2.cuenta LIKE '%$rubro%' AND TB2.bpim LIKE '%$bpim%' AND TB2.indicador_producto LIKE '%$programatico%' AND TB2.fuente LIKE '%$fuente%' AND TB1.tipo_mov='201' $critFechaEjecu GROUP BY TB2.seccion_presupuestal, TB2.medio_pago, TB2.codigo_vigenciag, TB2.cuenta, TB2.bpim, TB2.indicador_producto, TB2.fuente, TB2.productoservicio, TB1.consvigencia, TB1.vigencia";
 
         $resRp = mysqli_query($linkbd, $sqlrRp);
-        while($rowRp = mysqli_fetch_row($resRp)){
+        while($rowRp = ($resRp ? mysqli_fetch_row($resRp) : null)){
 
             $detallesRp = array();
 
@@ -322,7 +322,7 @@
             $sqlrRpRev = "SELECT SUM(TB2.valor) FROM ccpetrp AS TB1, ccpetrp_detalle AS TB2 WHERE TB1.vigencia = '$rowRp[9]' AND TB1.consvigencia = '$rowRp[8]' AND TB1.vigencia = TB2.vigencia AND TB1.consvigencia = TB2.consvigencia AND TB2.seccion_presupuestal = '$seccion_presupuestal' AND TB2.medio_pago = '$medio_pago' AND TB2.codigo_vigenciag = '$vigencia_gasto' AND TB2.cuenta = '$rowRp[1]' AND TB2.bpim = '$rowRp[2]' AND TB2.indicador_producto = '$rowRp[3]' AND TB2.fuente = '$rowRp[4]' AND TB1.tipo_mov LIKE '4%' GROUP BY TB1.vigencia, TB1.consvigencia";
 
             $resRpRev = mysqli_query($linkbd, $sqlrRpRev);
-            $rowRpRev = mysqli_fetch_row($resRpRev);
+            $rowRpRev = ($resRpRev ? mysqli_fetch_row($resRpRev) : null);
 
             $salida = $rowRpRev[0];
             if($rowRpRev[0] > 0){
@@ -358,7 +358,7 @@
         $sqlrCxp = "SELECT SUM(TB2.valor), TB2.cuentap, TB2.bpim, TB2.indicador_producto, TB2.fuente, TB1.fecha, TB1.conceptorden, TB2.productoservicio, TB1.id_orden FROM tesoordenpago AS TB1, tesoordenpago_det AS TB2 WHERE TB1.id_orden = TB2.id_orden AND TB2.seccion_presupuestal = '$seccion_presupuestal' AND TB2.medio_pago = '$medio_pago' AND TB2.codigo_vigenciag = '$vigencia_gasto' AND TB2.cuentap LIKE '%$rubro%' AND TB2.bpim LIKE '%$bpim%' AND TB2.indicador_producto LIKE '%$programatico%' AND TB2.fuente LIKE '%$fuente%' AND TB1.tipo_mov='201' $critFechaEjecu GROUP BY TB2.seccion_presupuestal, TB2.medio_pago, TB2.codigo_vigenciag, TB2.cuentap, TB2.bpim, TB2.indicador_producto, TB2.fuente, TB2.productoservicio, TB1.id_orden";
 
         $resCxp = mysqli_query($linkbd, $sqlrCxp);
-        while($rowCxp = mysqli_fetch_row($resCxp)){
+        while($rowCxp = ($resCxp ? mysqli_fetch_row($resCxp) : null)){
 
             $detallesCxp = array();
 
@@ -373,7 +373,7 @@
             $sqlrCxpRev = "SELECT SUM(TB2.valor) FROM tesoordenpago AS TB1, tesoordenpago_det AS TB2 WHERE  TB1.id_orden = '$rowCxp[8]' AND TB1.vigencia = TB2.vigencia AND TB1.id_orden = TB2.id_orden AND TB2.seccion_presupuestal = '$seccion_presupuestal' AND TB2.medio_pago = '$medio_pago' AND TB2.codigo_vigenciag = '$vigencia_gasto' AND TB2.cuentap = '$rowCxp[1]' AND TB2.bpim = '$rowCxp[2]' AND TB2.indicador_producto = '$rowCxp[3]' AND TB2.fuente = '$rowCxp[4]' AND TB1.tipo_mov LIKE '4%' GROUP BY TB1.id_orden";
 
             $resCxpRev = mysqli_query($linkbd, $sqlrCxpRev);
-            $rowCxpRev = mysqli_fetch_row($resCxpRev);
+            $rowCxpRev = ($resCxpRev ? mysqli_fetch_row($resCxpRev) : null);
 
             $salida = $rowCxpRev[0];
             if($rowCxpRev[0] > 0){
@@ -409,7 +409,7 @@
         $sqlrEgreso = "SELECT SUM(TB3.valor), TB3.cuentap, TB3.bpim, TB3.indicador_producto, TB3.fuente, TB1.fecha, TB1.concepto, TB3.productoservicio, TB1.id_egreso FROM tesoegresos AS TB1, tesoordenpago AS TB2, tesoordenpago_det AS TB3 WHERE TB1.id_orden = TB2.id_orden AND TB2.id_orden = TB3.id_orden AND TB3.seccion_presupuestal = '$seccion_presupuestal' AND TB3.medio_pago = '$medio_pago' AND TB3.codigo_vigenciag = '$vigencia_gasto' AND TB3.cuentap LIKE '%$rubro%' AND TB3.bpim LIKE '%$bpim%' AND TB3.indicador_producto LIKE '%$programatico%' AND TB3.fuente LIKE '%$fuente%' AND TB2.tipo_mov='201' $critFechaEjecu GROUP BY TB3.seccion_presupuestal, TB3.medio_pago, TB3.codigo_vigenciag, TB3.cuentap, TB3.bpim, TB3.indicador_producto, TB3.fuente, TB3.productoservicio, TB1.id_egreso";
         //echo $sqlrEgreso;
         $resEgreso = mysqli_query($linkbd, $sqlrEgreso);
-        while($rowEgreso = mysqli_fetch_row($resEgreso)){
+        while($rowEgreso = ($resEgreso ? mysqli_fetch_row($resEgreso) : null)){
 
             $detallesEgreso = array();
 
@@ -424,7 +424,7 @@
             $sqlrEgresoRev = "SELECT SUM(TB3.valor) FROM tesoegresos AS TB1, tesoordenpago AS TB2, tesoordenpago_det AS TB3 WHERE  TB1.id_egreso = '$rowEgreso[8]' AND TB1.id_orden = TB2.id_orden AND TB2.id_orden = TB3.id_orden AND TB3.seccion_presupuestal = '$seccion_presupuestal' AND TB3.medio_pago = '$medio_pago' AND TB3.codigo_vigenciag = '$vigencia_gasto' AND TB3.cuentap = '$rowEgreso[1]' AND TB3.bpim = '$rowEgreso[2]' AND TB3.indicador_producto = '$rowEgreso[3]' AND TB3.fuente = '$rowEgreso[4]' AND TB1.tipo_mov LIKE '4%' GROUP BY TB1.id_egreso";
 
             $resEgresoRev = mysqli_query($linkbd, $sqlrEgresoRev);
-            $rowEgresoRev = mysqli_fetch_row($resEgresoRev);
+            $rowEgresoRev = ($resEgresoRev ? mysqli_fetch_row($resEgresoRev) : null);
 
             $salida = $rowEgresoRev[0];
             if($rowEgresoRev[0] > 0){
@@ -462,7 +462,7 @@
 
         /* $sqlr = "SELECT * FROM ccpetacuerdos WHERE valortraslado > 0 $critFecha $critNumAcuerdo";
         $res = mysqli_query($linkbd, $sqlr);
-        while($row = mysqli_fetch_row($res)){
+        while($row = ($res ? mysqli_fetch_row($res) : null)){
             array_push($traslados, $row);
         } */
         $out['detallesIni'] = $detalles_Ini;

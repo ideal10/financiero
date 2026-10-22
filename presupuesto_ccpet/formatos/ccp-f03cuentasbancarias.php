@@ -2,7 +2,7 @@
 
 	require_once '../../comun.inc';
     require '../../funciones.inc';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -42,7 +42,7 @@
 
         $sqlr = "SELECT * FROM tesobancosctas WHERE estado = 'S'";
         $res = mysqli_query($linkbd, $sqlr);
-        while($row = mysqli_fetch_assoc($res)){
+        while($row = ($res ? mysqli_fetch_assoc($res) : null)){
             $valorRp = 0;
             $saldoPorEjecu = 0;
             $rubro = '';
@@ -60,7 +60,7 @@
 
             $resIng = mysqli_query($linkbd, $sqlrIng);
             $saldoperant = 0;	
-            $rowIng = mysqli_fetch_row($resIng);
+            $rowIng = ($resIng ? mysqli_fetch_row($resIng) : null);
             $saldoIngresos = round($rowIng[1], 2);
 
             $sqlrbook = "SELECT  det.cuenta, (SUM(det.valdebito)-SUM(det.valcredito)) as saldof 
@@ -71,17 +71,17 @@
 							ORDER BY cab.tipo_comp, cab.numerotipo, det.id_det, cab.fecha";
             $resbook = mysqli_query($linkbd, $sqlrbook);
             $saldoLibro = 0;	
-            $rowbook = mysqli_fetch_row($resbook);
+            $rowbook = ($resbook ? mysqli_fetch_row($resbook) : null);
             $saldoLibro = round($rowbook[1], 2);
             
             $sqlr1 = "SELECT * FROM conciliacion_cab WHERE cuenta = '$row[cuenta]' AND periodo1 = '$fechaini' AND periodo2 = '$fechafin'";
             $resp1 = mysqli_query($linkbd, $sqlr1);
-            $row1 = mysqli_fetch_row($resp1);
+            $row1 = ($resp1 ? mysqli_fetch_row($resp1) : null);
             $saldoExtracto = round($row1[1],2);
 
             $sqlrDest = "SELECT nombre FROM cuentasnicsp WHERE cuenta = '$row[cuenta]'";
             $respDest = mysqli_query($linkbd, $sqlrDest);
-            $rowDest = mysqli_fetch_row($respDest);
+            $rowDest = ($respDest ? mysqli_fetch_row($respDest) : null);
             
             $comas = [",", ";"];
 
@@ -109,7 +109,7 @@
         $res = mysqli_query($linkbd, $sql);
         $vigenciasDelGasto = array();
 
-        while ($row = mysqli_fetch_row($res)) {
+        while ($row = ($res ? mysqli_fetch_row($res) : null)) {
             array_push($vigenciasDelGasto, $row);
         }
         $out['vigenciasDelGasto'] = $vigenciasDelGasto;

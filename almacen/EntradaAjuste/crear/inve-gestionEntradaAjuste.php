@@ -2,7 +2,7 @@
     require_once '../../../comun.inc';
     require '../../../funciones.inc';
     require '../../../funcionesSP.inc.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
     if($_POST){
         $obj = new Articulo();
         if($_POST['action']=="search"){
@@ -63,7 +63,7 @@
                     }else{
                         /**********CABECERA***********/
                         $arrDate = explode("/",$arrCabecera['fecha']);
-                        $strFecha = date_format(date_create($arrDate[2]."-".$arrDate[1]."-".$arrDate[0]),"Y-m-d");
+                        $strFecha = ((($__d = date_create($arrDate[2]."-".$arrDate[1]."-".$arrDate[0])) !== false) ? date_format($__d, "Y-m-d") : "");
                         $strVigencia = $arrDate[2];
                         $strDescripcion = $arrCabecera['descripcion'];
                         $intConsecutivo = $arrCabecera['consecutivo'];
@@ -77,7 +77,7 @@
                         $intTipoComprobante = $intMov == 1 ? 53:2053;
                         $intEstado = 1;
                         $strTercero = $this->selectTercero();
-                        $totalArticulos = count($arrDetalle);
+                        $totalArticulos = count(is_array($arrDetalle ?? null) ? $arrDetalle : []);
                         $intConsecEntrada = 0;
                         $intSaldo = $arrRegistro['saldo'] - $arrRegistro['total'];
                         if(isset($arrRegistro['entrada_consec'])){
@@ -185,32 +185,29 @@
         }
         public function validBloqueo($strFecha,$strUsuario){
             $sql = "SELECT count(*) as valor FROM dominios dom  WHERE dom.nombre_dominio = 'PERMISO_MODIFICA_DOC'  AND dom.valor_final <= '$strFecha'  AND dom.valor_inicial =  '$strUsuario'";
-            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['valor'];
+            $request = ((($__q = mysqli_query($this->linkbd, $sql)) && ($__r = $__q->fetch_assoc())) ? ($__r['valor'] ?? null) : null);
             return $request;
         }
         public function selectConceptos(){
-            $request = mysqli_fetch_all(mysqli_query(
+            $request = (($__q = mysqli_query(
                 $this->linkbd,
-                "SELECT * FROM conceptoscontables WHERE tipo='EA' and modulo='5' ORDER BY codigo"),MYSQLI_ASSOC
-            );
+                "SELECT * FROM conceptoscontables WHERE tipo='EA' and modulo='5' ORDER BY codigo")) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
             return $request;
         }
         public function selectRegistros(){
-            $request = mysqli_fetch_all(mysqli_query(
+            $request = (($__q = mysqli_query(
                 $this->linkbd,
-                "SELECT *,DATE_FORMAT(fecha,'%d/%m/%Y') as fecha FROM almactoajusteent WHERE valorsaldo > 0 AND tipo_mov='104' ORDER BY id DESC"),MYSQLI_ASSOC
-            );
-            if(count($request)>0){
-                $totalRows = count($request);
+                "SELECT *,DATE_FORMAT(fecha,'%d/%m/%Y') as fecha FROM almactoajusteent WHERE valorsaldo > 0 AND tipo_mov='104' ORDER BY id DESC")) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
+            if(count(is_array($request ?? null) ? $request : [])>0){
+                $totalRows = count(is_array($request ?? null) ? $request : []);
                 for ($i=0; $i < $totalRows; $i++) {
                     $id = $request[$i]['consecutivo'];
-                    $articulos = mysqli_fetch_all(mysqli_query(
+                    $articulos = (($__q = mysqli_query(
                         $this->linkbd,
                         "SELECT codigo,descripcion,unumedida as unidad,cantidad,valor,saldo,bodega,cc,descripcion as nombre
                         FROM almactoajusteentarticu
-                        WHERE idacto= $id AND tipo_mov=104 AND estado='S' ")
-                    ,MYSQLI_ASSOC);
-                    $totalArt = count($articulos);
+                        WHERE idacto= $id AND tipo_mov=104 AND estado='S' ")) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
+                    $totalArt = count(is_array($articulos ?? null) ? $articulos : []);
                     for ($j=0; $j < $totalArt ; $j++) {
                         $idBodega = $articulos[$j]['bodega'];
                         $idCentro = $articulos[$j]['cc'];
@@ -231,7 +228,7 @@
         }
         public function getConcepto($id){
             $sql = "SELECT cuenta FROM conceptoscontables_det WHERE modulo = '5' AND codigo = '$id' AND tipo = 'EA'";
-            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['cuenta'];
+            $request = ((($__q = mysqli_query($this->linkbd, $sql)) && ($__r = $__q->fetch_assoc())) ? ($__r['cuenta'] ?? null) : null);
             echo json_encode($request,JSON_UNESCAPED_UNICODE);
             die();
         }
@@ -244,32 +241,32 @@
             ON t1.concepent = t2.codigo
             WHERE t1.codigo ='$this->strCodigoGrupo' AND t2.cc = '$this->strCodigoCentro'
             AND t2.debito = 'S' AND t2.modulo = '5' AND t2.tipo='AE'";
-            $request = mysqli_query(
+            $request = ((($__q = mysqli_query(
                 $this->linkbd,
                 $sql
-            )->fetch_assoc()['cuenta'];
+            )) && ($__r = $__q->fetch_assoc())) ? ($__r['cuenta'] ?? null) : null);
             return $request;
         }
         public function getBodegaNombre($codigo){
             $sql="SELECT nombre FROM almbodegas WHERE id_cc ='$codigo'";
-            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['nombre'];
+            $request = ((($__q = mysqli_query($this->linkbd, $sql)) && ($__r = $__q->fetch_assoc())) ? ($__r['nombre'] ?? null) : null);
             return $request;
         }
         public function getCentroNombre($codigo){
             $sql="SELECT nombre FROM centrocosto WHERE id_cc ='$codigo'";
-            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['nombre'];
+            $request = ((($__q = mysqli_query($this->linkbd, $sql)) && ($__r = $__q->fetch_assoc())) ? ($__r['nombre'] ?? null) : null);
             return $request;
         }
         public function getUnspsc($codigo){
             $sql = "SELECT codunspsc FROM almarticulos WHERE CONCAT(grupoinven,codigo) = '$codigo'";
-            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['codunspsc'];
+            $request = ((($__q = mysqli_query($this->linkbd, $sql)) && ($__r = $__q->fetch_assoc())) ? ($__r['codunspsc'] ?? null) : null);
             return $request;
         }
         public function selectDocumentos(){
             $sql = "SELECT * ,DATE_FORMAT(fecha,'%d/%m/%Y') as fecha FROM almginventario WHERE tipomov = 1 AND tiporeg ='04' AND estado='S' ORDER BY consec DESC";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
-            if(count($request)){
-                $totalDocs = count($request);
+            $request = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
+            if(count(is_array($request ?? null) ? $request : [])){
+                $totalDocs = count(is_array($request ?? null) ? $request : []);
                 for ($i=0; $i < $totalDocs ; $i++) {
                     $idCodigo = $request[$i]['consec'];
                     $sqlAr = "SELECT *,unspsc as codunspsc,
@@ -277,15 +274,15 @@
                     valortotal as total, codcuentacre as credito,
                     cc as centro, concepto as debito, cantidad_entrada as cantidad
                     FROM almginventario_det WHERE tipomov = 1 AND tiporeg='04' AND codigo = $idCodigo ORDER BY id_det DESC";
-                    $articulos = mysqli_fetch_all(mysqli_query($this->linkbd,$sqlAr),MYSQLI_ASSOC);
-                    $totalArt = count($articulos);
+                    $articulos = (($__q = mysqli_query($this->linkbd, $sqlAr)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
+                    $totalArt = count(is_array($articulos ?? null) ? $articulos : []);
                     for ($j=0; $j < $totalArt ; $j++) {
                         $idBodega = $articulos[$j]['bodega'];
                         $idCentro = $articulos[$j]['centro'];
                         $idArticulo = $articulos[$j]['codart'];
-                        $articulos[$j]['bodega_nombre'] = mysqli_query($this->linkbd,"SELECT nombre FROM almbodegas WHERE id_cc='$idBodega'")->fetch_assoc()['nombre'];
-                        $articulos[$j]['cc_nombre'] = mysqli_query($this->linkbd,"SELECT nombre FROM centrocosto WHERE id_cc='$idCentro'")->fetch_assoc()['nombre'];
-                        $articulos[$j]['nombre'] = mysqli_query($this->linkbd,"SELECT nombre FROM almarticulos WHERE CONCAT(grupoinven,codigo) = '$idArticulo'")->fetch_assoc()['nombre'];
+                        $articulos[$j]['bodega_nombre'] = ((($__q = mysqli_query($this->linkbd, "SELECT nombre FROM almbodegas WHERE id_cc='$idBodega'")) && ($__r = $__q->fetch_assoc())) ? ($__r['nombre'] ?? null) : null);
+                        $articulos[$j]['cc_nombre'] = ((($__q = mysqli_query($this->linkbd, "SELECT nombre FROM centrocosto WHERE id_cc='$idCentro'")) && ($__r = $__q->fetch_assoc())) ? ($__r['nombre'] ?? null) : null);
+                        $articulos[$j]['nombre'] = ((($__q = mysqli_query($this->linkbd, "SELECT nombre FROM almarticulos WHERE CONCAT(grupoinven,codigo) = '$idArticulo'")) && ($__r = $__q->fetch_assoc())) ? ($__r['nombre'] ?? null) : null);
                         $articulos[$j]['isSelected'] = true;
                     }
                     $request[$i]['articulos'] = $articulos;
@@ -295,13 +292,13 @@
         }
         public function selectTercero(){
             $sql = "SELECT nit FROM configbasica WHERE estado = 'S'";
-            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['nit'];
+            $request = ((($__q = mysqli_query($this->linkbd, $sql)) && ($__r = $__q->fetch_assoc())) ? ($__r['nit'] ?? null) : null);
             return $request;
         }
         public function selectRevConsecutivo(){
             $sql = "SELECT consec FROM almginventario WHERE tipomov='3' AND tiporeg='04'
             ORDER BY consec DESC";
-            $request = mysqli_query($this->linkbd,$sql,MYSQLI_ASSOC)->fetch_assoc()['consec']+1;
+            $request = ((($__q = mysqli_query($this->linkbd, $sql)) && ($__r = $__q->fetch_assoc())) ? ($__r['consec'] ?? null) : null)+1;
             return $request;
         }
         public function selectConsecutivo(){
@@ -309,8 +306,8 @@
             WHERE tipomov='1'
             AND tiporeg='04'
             ORDER BY consec DESC";
-            $request = mysqli_query($this->linkbd,
-                $sql,MYSQLI_ASSOC)->fetch_assoc()['consec']+1;
+            $request = ((($__q = mysqli_query($this->linkbd,
+                $sql)) && ($__r = $__q->fetch_assoc())) ? ($__r['consec'] ?? null) : null)+1;
             return $request;
         }
         public function insertCompraAlmacen($strFecha,$intMov,$strTipoRegistro,$intIdrp,

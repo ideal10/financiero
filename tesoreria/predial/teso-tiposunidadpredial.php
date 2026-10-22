@@ -3,7 +3,7 @@
     require_once '../../comun.inc';
     require '../../funciones.inc';
  
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -22,7 +22,7 @@
 
         $sqlr = "SELECT MAX(id) FROM teso_tipos_unidad";
         $res = mysqli_query($linkbd, $sqlr);
-        $row = mysqli_fetch_row($res);
+        $row = ($res ? mysqli_fetch_row($res) : null);
         $consecutivo = $row[0] + 1;
         
         $out['consecutivo'] = $consecutivo;
@@ -37,7 +37,7 @@
         /* $consecutivo = 0;
         $sqlr = "SELECT MAX(id) FROM teso_clasificacion";
         $res = mysqli_query($linkbd, $sqlr);
-        $row = mysqli_fetch_row($res);
+        $row = ($res ? mysqli_fetch_row($res) : null);
         $consecutivo = $row[0] + 1; */
 
         $sqlrI = "INSERT INTO teso_tipos_unidad (tipo, estado, user) VALUES ('".$unidadPredial."', 'S', '".$user."')";

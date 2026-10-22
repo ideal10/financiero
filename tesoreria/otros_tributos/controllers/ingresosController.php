@@ -2,7 +2,7 @@
     require_once '../../../Librerias/core/Helpers.php';
     require_once '../../../PHPExcel/Classes/PHPExcel.php';
     require_once '../models/ingresosModel.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
     class ingresosController extends ingresosModel{
         public function getData(){
@@ -115,7 +115,7 @@
                     if($arrIngreso['tipo']=="C"){
 
                         $arrDetalles = $this->selectIngresoDet($codigo,true);
-                        $rows = count($arrDetalles);
+                        $rows = count(is_array($arrDetalles ?? null) ? $arrDetalles : []);
                         for ($i=0; $i < $rows ; $i++) {
                             $det = $arrDetalles[$i];
                             
@@ -128,8 +128,8 @@
                                     $arrDetalles[$i]['nombre_clasificadora'] =$nombreClasificador;
                                 }
                             }
-                            $seccion = array_values(array_filter($arrSecciones,function($e) use($det){return $det['seccion'] ==$e['codigo'];}))[0];
-                            $fuente = array_values(array_filter($fuenteData,function($e) use($det){return $det['fuente'] ==$e['codigo'];}))[0];
+                            $seccion = array_values(array_filter(is_array($arrSecciones ?? null) ? $arrSecciones : [],function($e) use($det){return $det['seccion'] ==$e['codigo'];}))[0];
+                            $fuente = array_values(array_filter(is_array($fuenteData ?? null) ? $fuenteData : [],function($e) use($det){return $det['fuente'] ==$e['codigo'];}))[0];
                             $concepto = explode("-",$arrDetalles[$i]['concepto']);
                             
                             $nombreCuenta = $this->selectCuentas($arrDetalles[$i]['cuentapres'])['data'][0]['nombre'];
@@ -163,7 +163,7 @@
                 }else{
                     $data = getConsecutivos("tesoingresos","codigo");
                     $request['status']=false;
-                    $request['consecutivo'] = $data[count($data)-1]['id'];
+                    $request['consecutivo'] = $data[count(is_array($data ?? null) ? $data : [])-1]['id'];
                 }
                 echo json_encode($request,JSON_UNESCAPED_UNICODE);
             }

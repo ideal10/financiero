@@ -3,7 +3,7 @@
     require_once '../../../PHPExcel/Classes/PHPExcel.php';
     require_once '../models/PredialAutorizadoModel.php';
     require_once "../../../Librerias/vendor/autoload.php";
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
     class PredialAutorizadoController extends PredialAutorizadoModel{
         public function getData(){
@@ -104,7 +104,7 @@
             $owners = $property['owners'] ?? [];
             $owner = $owners[0] ?? [];
             $latestRecord = $assessments[0]['record'] ?? [];
-            $ownerCount = count(array_filter($owners, fn($o) => ($o['fiscal_year'] ?? null) == ($owner['fiscal_year'] ?? null)));
+            $ownerCount = count(array_filter(is_array($owners ?? null) ? $owners : [], fn($o) => ($o['fiscal_year'] ?? null) == ($owner['fiscal_year'] ?? null)));
 
             return [
                 'codigo_catastro' => $property['cadastral_code'],
@@ -159,7 +159,7 @@
                             $totalPredialDescuentoIntereses = 0;
                             $totalAvaluo = 0;
                             $totalInteresesSinDescuento = 0;
-                            $totalVigencias = count($arrVigencias);
+                            $totalVigencias = count(is_array($arrVigencias ?? null) ? $arrVigencias : []);
                             for ($i=0; $i < $totalVigencias ; $i++) {
                                 $arrVigencias[$i]['intereses_totales_sin_descuento'] = $arrVigencias[$i]['total_intereses'];
                                 $totalBomberil +=$arrVigencias[$i]['bomberil'];
@@ -207,7 +207,7 @@
                             $arrDet['liquidacion']['total_alumbrado'] = $totalAlumbrado;
                             $arrDet['liquidacion']['total_intereses'] = $totalIntereses;
                             $arrDet['factura_pagada']=false;
-                            $arrDet['facturado_desde'] = $arrVigencias[count($arrVigencias)-1]['vigencia'];
+                            $arrDet['facturado_desde'] = $arrVigencias[count(is_array($arrVigencias ?? null) ? $arrVigencias : [])-1]['vigencia'];
                             $arrDet['facturado_hasta'] = $arrVigencias[0]['vigencia'];
 
                             $dateTime = new DateTime('now', new DateTimeZone('UTC'));

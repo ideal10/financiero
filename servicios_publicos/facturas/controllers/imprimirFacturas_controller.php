@@ -3,7 +3,7 @@
     require_once '../models/imprimirFacturas_model.php';
     header('Content-Type: application/json');
 
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
     class imprimirController extends imprimirModel {
         public function getData() {

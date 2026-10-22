@@ -3,7 +3,7 @@
     require '../../../funciones.inc';
     require '../../../funcionesSP.inc.php';
 
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
     if($_POST){
 
@@ -23,9 +23,9 @@
             if($id > 0){
                 $this->intId = $id;
                 $sql = "SELECT *, DATE_FORMAT(fecha,'%d/%m/%Y') as fecha FROM srv_prescripciones WHERE id = $this->intId";
-                $request = mysqli_query($this->linkbd,$sql)->fetch_assoc();
+                $request = (($__q = mysqli_query($this->linkbd, $sql)) ? $__q->fetch_assoc() : null);
                 $intCodigo = $request['cod_usuario'];
-                $arrCliente = mysqli_query($this->linkbd,"SELECT id, id_tercero,id_barrio, cod_catastral, id_estrato FROM srvclientes WHERE cod_usuario =$intCodigo")->fetch_assoc();
+                $arrCliente = (($__q = mysqli_query($this->linkbd, "SELECT id, id_tercero,id_barrio, cod_catastral, id_estrato FROM srvclientes WHERE cod_usuario =$intCodigo")) ? $__q->fetch_assoc() : null);
                 $request['barrio'] = buscaNombreBarrio($arrCliente['id_barrio']);
                 $request['direccion'] = encuentraDireccionConIdCliente($arrCliente['id']);
                 $request['estrato'] = buscarNombreEstrato($arrCliente['id_estrato']);

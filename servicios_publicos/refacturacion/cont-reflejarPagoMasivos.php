@@ -1,7 +1,7 @@
 <?php
     require_once '../../comun.inc';
     require '../../funciones.inc';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
     $linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -27,7 +27,7 @@
 
         $sqlRecaudos = "SELECT codigo_recaudo, cod_usuario, suscriptor, numero_factura, fecha_recaudo, medio_pago, numero_cuenta FROM srv_recaudo_factura WHERE fecha_recaudo BETWEEN '$fechaIni' AND '$fechaFin' ORDER BY codigo_recaudo ASC";
         $resRecaudos = mysqli_query($linkbd, $sqlRecaudos);
-        while ($rowRecaudos = mysqli_fetch_row($resRecaudos)) {
+        while ($rowRecaudos = ($resRecaudos ? mysqli_fetch_row($resRecaudos) : null)) {
 
             array_push($datosRecaudo, $rowRecaudos);
         }

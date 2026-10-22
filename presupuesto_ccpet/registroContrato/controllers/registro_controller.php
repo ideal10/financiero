@@ -3,7 +3,7 @@
     require_once '../../../PHPExcel/Classes/PHPExcel.php';
     require_once '../../../PHPExcel/Classes/PHPExcel/IOFactory.php';
     require_once '../models/registro_models.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
     header('Content-Type: application/json');
     class registroController extends cdpModel {
         /* crear */

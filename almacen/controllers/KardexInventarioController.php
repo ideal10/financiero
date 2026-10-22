@@ -2,7 +2,7 @@
     require_once '../../Librerias/core/Helpers.php';
     require_once '../../PHPExcel/Classes/PHPExcel.php';
     require_once '../models/KardexInventarioModel.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
     
     class KardexInventarioController extends Kardex{
         public function getInitialData() {

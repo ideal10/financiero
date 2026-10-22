@@ -2,7 +2,7 @@
  require_once '../../Librerias/core/Helpers.php';
  require_once '../models/CertificadoDisponiblePresupuestalModel.php';
 
- session_start();
+ if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
  class CertificadoDisponiblePresupuestalController extends CertificadoDisponiblePresupuestalModel {
     
@@ -24,13 +24,13 @@
                 $arrData = $request['data'];
                 $arrFullData = $request['full_data'];
 
-               for ($i=0; $i < count($arrData) ; $i++) { 
+               for ($i=0; $i < count(is_array($arrData ?? null) ? $arrData : []) ; $i++) { 
                 $arrSaldo = $this->saldoCdp($arrData[$i]['consvigencia'], $arrData[$i]['vigencia']); 
                 $arrData[$i]['saldoCdp'] = round($arrSaldo['saldoCdp'][1],2);
                 $arrData[$i]['ValorCdp'] = $arrSaldo['saldoCdp'][0];
                }
                
-               for ($i=0; $i < count($arrFullData) ; $i++) {
+               for ($i=0; $i < count(is_array($arrFullData ?? null) ? $arrFullData : []) ; $i++) {
                 $arrSaldo = $this->saldoCdp($arrFullData[$i]['consvigencia'], $arrFullData[$i]['vigencia']);
                 if($arrSaldo['saldoCdp'][1] == 0){
                     $this->updateStatusCompletado($arrFullData[$i]['consvigencia'], $arrFullData[$i]['vigencia']);

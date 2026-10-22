@@ -2,7 +2,7 @@
     require_once '../../comun.inc';
     require '../../funciones.inc';
     require '../../funcionesSP.inc.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
     $linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -21,7 +21,7 @@
 
         $sqlTipoConsumos = "SELECT id, consumo, rango_inicial, rango_final FROM srv_rango_consumo ORDER BY id ASC";
         $resTipoConsumos = mysqli_query($linkbd, $sqlTipoConsumos);
-        while ($rowTipoConsumos = mysqli_fetch_row($resTipoConsumos)) {
+        while ($rowTipoConsumos = ($resTipoConsumos ? mysqli_fetch_row($resTipoConsumos) : null)) {
             
             array_push($tiposConsumo, $rowTipoConsumos);
         }
@@ -33,7 +33,7 @@
         
         $id = 1;
 
-        for ($i=0; $i < count($_POST['rangoInicial']) ; $i++) { 
+        for ($i=0; $i < count(is_array($_POST['rangoInicial'] ?? null) ? $_POST['rangoInicial'] : []) ; $i++) { 
             
             $rangoInicial = $_POST['rangoInicial'][$i];
             $rangoFinal = $_POST['rangoFinal'][$i];

@@ -5,7 +5,7 @@
     require '../../../funcionesSP.inc.php';
     header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -23,7 +23,7 @@
         $bancos = [];
         $sqlBancos = "SELECT B.cuenta,B.tercero,B.ncuentaban,B.tipo,T.razonsocial FROM tesobancosctas B JOIN terceros T ON B.tercero = T.cedulanit WHERE B.estado = 'S'";
         $resBancos = mysqli_query($linkbd, $sqlBancos);
-        while ($rowBancos = mysqli_fetch_row($resBancos)) {
+        while ($rowBancos = ($resBancos ? mysqli_fetch_row($resBancos) : null)) {
             
             array_push($bancos, $rowBancos);
         }   
@@ -41,7 +41,7 @@
 
         $sqlEstado = "SELECT estado_pago, id_cliente FROM srvcortes_detalle WHERE numero_facturacion = $factura";
         $resEstado = mysqli_query($linkbd, $sqlEstado);
-        $rowEstado = mysqli_fetch_row($resEstado);
+        $rowEstado = ($resEstado ? mysqli_fetch_row($resEstado) : null);
 
         if ($rowEstado[0] == 'S') {
 
@@ -55,7 +55,7 @@
 
             $sqlCliente = "SELECT id_tercero, cod_usuario, id FROM srvclientes WHERE id = $rowEstado[1]";
             $resCliente = mysqli_query($linkbd, $sqlCliente);
-            $rowCliente = mysqli_fetch_row($resCliente);
+            $rowCliente = ($resCliente ? mysqli_fetch_row($resCliente) : null);
 
             $clienteId = $rowCliente[2];
 
@@ -65,14 +65,14 @@
 
             $sqlValor = "SELECT SUM(credito), SUM(debito) FROM srvdetalles_facturacion WHERE numero_facturacion = $factura AND tipo_movimiento = '101'";
             $resValor = mysqli_query($linkbd, $sqlValor);
-            $rowValor = mysqli_fetch_row($resValor);
+            $rowValor = ($resValor ? mysqli_fetch_row($resValor) : null);
 
             $valor = $rowValor[0] - $rowValor[1];
             $valorFactura = ceil ($valor / 100) * 100;
 
             $sqlIntereses = "SELECT SUM(credito) FROM srvdetalles_facturacion WHERE numero_facturacion = $factura AND tipo_movimiento = '101' AND id_tipo_cobro = 10";
             $resIntereses = mysqli_query($linkbd, $sqlIntereses);
-            $rowIntereses = mysqli_fetch_row($resIntereses);
+            $rowIntereses = ($resIntereses ? mysqli_fetch_row($resIntereses) : null);
 
             $valorIntereses = $rowIntereses[0];
 
@@ -118,13 +118,13 @@
             $consec = $_GET["consec"];
 
             $sqlRec = "SELECT cod_usuario, fecha_recaudo, numero_factura, valor_pago, estado FROM srv_recaudo_factura WHERE codigo_recaudo = $consec";
-            $rowRec = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlRec));
+            $rowRec = (($__q = mysqli_query($linkbd, $sqlRec)) ? mysqli_fetch_assoc($__q) : null);
 
             $fecha = $rowRec['fecha_recaudo'];
             $cedula = $_SESSION['cedulausu'];
 
             $sql_bloqueo = "SELECT COUNT(*) AS valor FROM dominios dom WHERE dom.nombre_dominio = 'PERMISO_MODIFICA_DOC' AND dom.valor_final <= '$fecha' AND dom.valor_inicial = '$cedula'";
-            $request = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_bloqueo));
+            $request = (($__q = mysqli_query($linkbd, $sql_bloqueo)) ? mysqli_fetch_assoc($__q) : null);
             if ($request["valor"] >= 1) {$resp = true;} else {$resp = false;}
 
 
@@ -181,7 +181,7 @@
             $cedula = $_SESSION['cedulausu'];
             $sql = "SELECT count(*) as valor FROM dominios dom  
             WHERE dom.nombre_dominio = 'PERMISO_MODIFICA_DOC'  AND dom.valor_final <= '$fecha'  AND dom.valor_inicial =  '$cedula'";
-            $request = mysqli_query($linkbd,$sql)->fetch_assoc()['valor'];
+            $request = ((($__q = mysqli_query($linkbd, $sql)) && ($__r = $__q->fetch_assoc())) ? ($__r['valor'] ?? null) : null);
             if($request >= 1){
                 $tipoComprobante = "30";
                 $numFactura = $_POST['factura'];
@@ -199,13 +199,13 @@
                 
                 //valida que ese número de factura no tenga ningun registro activo en la tabla
                 $sql = "SELECT count(*) as valor FROM srv_recaudo_factura WHERE numero_factura = $numFactura AND estado = 'ACTIVO'";
-                $numRegistros = mysqli_fetch_assoc(mysqli_query($linkbd, $sql));
+                $numRegistros = (($__q = mysqli_query($linkbd, $sql)) ? mysqli_fetch_assoc($__q) : null);
 
                 if ($numRegistros["valor"] == 0) {
                     if ($medioPago == "caja") {
                         $sqlCuentaCaja = "SELECT cuentacaja FROM tesoparametros";
                         $resCuentaCaja = mysqli_query($linkbd,$sqlCuentaCaja);
-                        $rowCuentaCaja = mysqli_fetch_row($resCuentaCaja);
+                        $rowCuentaCaja = ($resCuentaCaja ? mysqli_fetch_row($resCuentaCaja) : null);
             
                         $cuentaDebito = $rowCuentaCaja[0];
                     }
@@ -218,7 +218,7 @@
                     
                     $sql = "SELECT numero_facturacion, estado_pago FROM srvcortes_detalle WHERE id_cliente = $clienteId AND numero_facturacion <= $numFactura ORDER BY numero_facturacion DESC";
                     $res = mysqli_query($linkbd, $sql);
-                    while ($row = mysqli_fetch_row($res)) {
+                    while ($row = ($res ? mysqli_fetch_row($res) : null)) {
             
                         if ($row[1] == "S" OR $row[1] == "V") {
             
@@ -236,7 +236,7 @@
             
                         $sqlDet = "SELECT id_servicio, id_tipo_cobro, COALESCE(credito,0), COALESCE(debito,0), corte FROM srvdetalles_facturacion WHERE numero_facturacion = $factura AND (credito > 0 OR debito > 0) ORDER BY id_tipo_cobro ASC, id_servicio ASC";
                         $resDet = mysqli_query($linkbd, $sqlDet);
-                        while ($rowDet = mysqli_fetch_row($resDet)) {
+                        while ($rowDet = ($resDet ? mysqli_fetch_row($resDet) : null)) {
                     
                             switch ($rowDet[1]) {
                                 case 1:
@@ -284,7 +284,7 @@
                         }
                     }
             
-                    for ($i=1; $i <= count($cargoFijo); $i++) { 
+                    for ($i=1; $i <= count(is_array($cargoFijo ?? null) ? $cargoFijo : []); $i++) { 
             
                         //Descuento de subsidios
                         $cargoFijo[$i] = $cargoFijo[$i] - $subCargoFijo[$i];
@@ -302,7 +302,7 @@
                     $sqlComprobanteCabecera = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total_debito, total_credito, estado) VALUES ($consecutivo, '$tipoComprobante', '$fecha', 'Pago de la factura numero $factura', 0, 0, '1')";
                     mysqli_query($linkbd, $sqlComprobanteCabecera);
             
-                    for ($i=1; $i <= count($cargoFijo); $i++) { 
+                    for ($i=1; $i <= count(is_array($cargoFijo ?? null) ? $cargoFijo : []); $i++) { 
     
                         $cargoFijo[$i] = round($cargoFijo[$i], 2);
                         $consumo[$i] = round($consumo[$i], 2);
@@ -316,11 +316,11 @@
                             
                             $sql = "SELECT cargo_fijo_u, cc, nombre FROM srvservicios WHERE id = $i";
                             $res = mysqli_query($linkbd,$sql);
-                            $row = mysqli_fetch_row($res);
+                            $row = ($res ? mysqli_fetch_row($res) : null);
                         
                             $concepto = concepto_cuentasn2($row[0],'SS',10,$row[1],$fecha);
                         
-                            for ($x=0; $x < count($concepto); $x++) 
+                            for ($x=0; $x < count(is_array($concepto ?? null) ? $concepto : []); $x++) 
                             { 
                                 if($concepto[$x][2] == 'S')
                                 {
@@ -341,11 +341,11 @@
             
                             $sql = "SELECT consumo_u, cc, nombre FROM srvservicios WHERE id = $i ";
                             $res = mysqli_query($linkbd,$sql);
-                            $row = mysqli_fetch_row($res);
+                            $row = ($res ? mysqli_fetch_row($res) : null);
             
                             $concepto = concepto_cuentasn2($row[0],'CL',10,$row[1],$fecha);
             
-                            for ($x=0; $x < count($concepto); $x++) 
+                            for ($x=0; $x < count(is_array($concepto ?? null) ? $concepto : []); $x++) 
                             { 
                                 if($concepto[$x][2] == 'S')
                                 {
@@ -366,11 +366,11 @@
             
                             $sqlServicio = "SELECT contribucion_u, cc, nombre FROM srvservicios WHERE id = $i ";
                             $resServicio = mysqli_query($linkbd,$sqlServicio);
-                            $rowServicio = mysqli_fetch_row($resServicio);
+                            $rowServicio = ($resServicio ? mysqli_fetch_row($resServicio) : null);
             
                             $concepto = concepto_cuentasn2($rowServicio[0],'SC',10,$rowServicio[1],$fecha);
             
-                            for ($x=0; $x < count($concepto); $x++) 
+                            for ($x=0; $x < count(is_array($concepto ?? null) ? $concepto : []); $x++) 
                             { 
                                 if($concepto[$x][2] == 'S')
                                 {
@@ -390,11 +390,11 @@
                         if ($acuerdoPago[$i] > 0) {
                             $sqlServicio = "SELECT acuerdo_pago, cc, nombre FROM srvservicios WHERE id = $i ";
                             $resServicio = mysqli_query($linkbd,$sqlServicio);
-                            $rowServicio = mysqli_fetch_row($resServicio);
+                            $rowServicio = ($resServicio ? mysqli_fetch_row($resServicio) : null);
     
                             $concepto = concepto_cuentasn2($row[0],'AP',10,$row[1],$fecha);
                                     
-                            for ($x=0; $x < count($concepto); $x++) 
+                            for ($x=0; $x < count(is_array($concepto ?? null) ? $concepto : []); $x++) 
                             { 
                                 if($concepto[$x][2] == 'S')
                                 {
@@ -423,11 +423,11 @@
             
                             $sqlServicio = "SELECT interes_moratorio, cc, nombre FROM srvservicios WHERE id = $i ";
                             $resServicio = mysqli_query($linkbd,$sqlServicio);
-                            $rowServicio = mysqli_fetch_row($resServicio);
+                            $rowServicio = ($resServicio ? mysqli_fetch_row($resServicio) : null);
             
                             $concepto = concepto_cuentasn2($rowServicio[0],'SM',10,$rowServicio[1],$fecha);
             
-                            for ($x=0; $x < count($concepto); $x++) 
+                            for ($x=0; $x < count(is_array($concepto ?? null) ? $concepto : []); $x++) 
                             { 
                                 if($concepto[$x][3] == 'S' and $concepto[$x][2] == 'N') {
                                     $cuentaCuatro = $concepto[$x][0];
@@ -460,11 +460,11 @@
             
                             $sql = "SELECT consumo_u, cc, nombre FROM srvservicios WHERE id = $i ";
                             $res = mysqli_query($linkbd,$sql);
-                            $row = mysqli_fetch_row($res);
+                            $row = ($res ? mysqli_fetch_row($res) : null);
             
                             $concepto = concepto_cuentasn2($row[0],'CL',10,$row[1],$fecha);
             
-                            for ($x=0; $x < count($concepto); $x++) 
+                            for ($x=0; $x < count(is_array($concepto ?? null) ? $concepto : []); $x++) 
                             { 
                                 if($concepto[$x][2] == 'S')
                                 {
@@ -485,11 +485,11 @@
     
                             $sql = "SELECT consumo_u, cc, nombre FROM srvservicios WHERE id = $i ";
                             $res = mysqli_query($linkbd,$sql);
-                            $row = mysqli_fetch_row($res);
+                            $row = ($res ? mysqli_fetch_row($res) : null);
             
                             $concepto = concepto_cuentasn2($row[0],'CL',10,$row[1],$fecha);
             
-                            for ($x=0; $x < count($concepto); $x++) 
+                            for ($x=0; $x < count(is_array($concepto ?? null) ? $concepto : []); $x++) 
                             { 
                                 if($concepto[$x][2] == 'S')
                                 {
@@ -514,7 +514,7 @@
                         if ($valorTotal > $valorPago) $valorServicio = $valorPago - $valorSubtotal;
     
                         $sqlServicio = "SELECT cuenta, fuente, productoservicio, seccion_presupuestal FROM srvservicios WHERE id = $i";
-                        $rowServicio = mysqli_fetch_row(mysqli_query($linkbd, $sqlServicio));
+                        $rowServicio = (($__q = mysqli_query($linkbd, $sqlServicio)) ? mysqli_fetch_row($__q) : null);
             
                         $sqlRecaudoPresupuesto = "INSERT INTO srv_recaudo_factura_ppto (codigo_recaudo, id_servicio, valor, vigencia, cuenta, fuente, producto_servicio, seccion_presupuestal, medio_pago, vigencia_gasto) VALUES ($consecutivo, $i, $valorServicio, '$vigencia', '$rowServicio[0]', '$rowServicio[1]', '$rowServicio[2]', '$rowServicio[3]', 'CSF', '1')";
                         mysqli_query($linkbd, $sqlRecaudoPresupuesto);
@@ -524,7 +524,7 @@
             
                     //Diferencia encontrada en valor
                     $sqlSum = "SELECT SUM(valdebito) FROM comprobante_det WHERE id_comp = '$tipoComprobante $consecutivo' AND LEFT(cuenta,2) = '11'";
-                    $rowSum = mysqli_fetch_row(mysqli_query($linkbd, $sqlSum));
+                    $rowSum = (($__q = mysqli_query($linkbd, $sqlSum)) ? mysqli_fetch_row($__q) : null);
             
                     $diferencia = $valorUnitario = $subTotal = $unit = 0;
                     $diferencia = $valorPago - $rowSum[0];
@@ -535,16 +535,16 @@
     
                     $i = 1;
             
-                    while ($rowServiciosAsignados = mysqli_fetch_row($resServiciosAsignados)) {
+                    while ($rowServiciosAsignados = ($resServiciosAsignados ? mysqli_fetch_row($resServiciosAsignados) : null)) {
                                 
                         $sql = "SELECT cargo_fijo_u, cc, nombre, cuenta, fuente, productoservicio, seccion_presupuestal FROM srvservicios WHERE id = $rowServiciosAsignados[0]";
                         $res = mysqli_query($linkbd,$sql);
-                        $row = mysqli_fetch_row($res);
+                        $row = ($res ? mysqli_fetch_row($res) : null);
                     
                         if ($i == 1) {
                             $concepto = concepto_cuentasn2($row[0],'SS',10,$row[1],$fecha);
                     
-                            for ($x=0; $x < count($concepto); $x++) { 
+                            for ($x=0; $x < count(is_array($concepto ?? null) ? $concepto : []); $x++) { 
                                 if($concepto[$x][2] == 'S') {
                                     $cuentaCredito = $concepto[$x][0];
                                 }
@@ -563,13 +563,13 @@
                                 $diferencia = abs($diferencia);
                 
                                 $sqlSearchDeb = "SELECT id_det, valdebito FROM comprobante_det WHERE id_comp = '$tipoComprobante $consecutivo' AND centrocosto = '$row[1]' ORDER BY valdebito DESC LIMIT 1";
-                                $rowSearchDeb = mysqli_fetch_row(mysqli_query($linkbd, $sqlSearchDeb));
+                                $rowSearchDeb = (($__q = mysqli_query($linkbd, $sqlSearchDeb)) ? mysqli_fetch_row($__q) : null);
                 
                                 $sqlDeb = "UPDATE comprobante_det SET valdebito = (valdebito - $diferencia) WHERE id_det = $rowSearchDeb[0]";
                                 mysqli_query($linkbd, $sqlDeb);
                 
                                 $sqlSearchCred = "SELECT id_det, valcredito FROM comprobante_det WHERE id_comp = '$tipoComprobante $consecutivo' AND centrocosto = '$row[1]' ORDER BY valcredito DESC LIMIT 1";
-                                $rowSearchCred = mysqli_fetch_row(mysqli_query($linkbd, $sqlSearchCred));
+                                $rowSearchCred = (($__q = mysqli_query($linkbd, $sqlSearchCred)) ? mysqli_fetch_row($__q) : null);
                 
                                 $sqlCred = "UPDATE comprobante_det SET valcredito = (valcredito - $diferencia) WHERE id_det = $rowSearchCred[0]";
                                 mysqli_query($linkbd, $sqlCred);

@@ -28,7 +28,7 @@
         //Busca bancos creados con sus terceros y sy
         $query = "SELECT terceros.razonsocial, cuentasnicsp.nombre, tesobancosctas.ncuentaban, tesobancosctas.tipo,tesobancosctas.cuenta FROM terceros, tesobancosctas, cuentasnicsp WHERE terceros.cedulanit=tesobancosctas.tercero AND cuentasnicsp.cuenta=tesobancosctas.cuenta ORDER BY cuentasnicsp.cuenta,terceros.cedulanit";
         $respuesta = mysqli_query($linkbd, $query);
-        while ($row = mysqli_fetch_row($respuesta)) {
+        while ($row = ($respuesta ? mysqli_fetch_row($respuesta) : null)) {
             
             array_push($bancos, $row);
         }
@@ -44,7 +44,7 @@
         //Busca bancos creados con sus terceros y sy
         $query = "SELECT terceros.razonsocial, cuentasnicsp.nombre, tesobancosctas.ncuentaban, tesobancosctas.tipo, tesobancosctas.cuenta FROM terceros, tesobancosctas, cuentasnicsp WHERE terceros.cedulanit=tesobancosctas.tercero AND cuentasnicsp.cuenta=tesobancosctas.cuenta AND tesobancosctas.ncuentaban LIKE '%$busqueda%' ORDER BY cuentasnicsp.cuenta,terceros.cedulanit";
         $respuesta = mysqli_query($linkbd, $query);
-        while ($row = mysqli_fetch_row($respuesta)) {
+        while ($row = ($respuesta ? mysqli_fetch_row($respuesta) : null)) {
             
             array_push($bancos, $row);
         }
@@ -57,7 +57,7 @@
         $res=mysqli_query($linkbd,$sql);
         $codigos = array();
         
-        while($row=mysqli_fetch_row($res))
+        while($row=($res ? mysqli_fetch_row($res) : null))
         {
             array_push($codigos, $row);
         }
@@ -73,7 +73,7 @@
         $res=mysqli_query($linkbd,$sql);
         $codigos = array();
         
-        while($row=mysqli_fetch_row($res))
+        while($row=($res ? mysqli_fetch_row($res) : null))
         {
             array_push($codigos, $row);
         }
@@ -88,7 +88,7 @@
         
         $validaDatos = "SELECT * FROM teso_banco_fuente WHERE banco = '$banco' AND fuente = '$fuente'";
         $resp = mysqli_query($linkbd, $validaDatos);
-        $valida = mysqli_num_rows($resp);
+        $valida = ($resp ? mysqli_num_rows($resp) : 0);
 
         if ($valida == 0) {
 
@@ -112,15 +112,15 @@
 
         $sql = "SELECT * FROM teso_banco_fuente";
         $res = mysqli_query($linkbd, $sql);
-        while ($row = mysqli_fetch_row($res)) {
+        while ($row = ($res ? mysqli_fetch_row($res) : null)) {
             
             $datos = array();
 
             $sqlBanco = "SELECT cuentasnicsp.nombre, tesobancosctas.ncuentaban, tesobancosctas.cuenta FROM terceros, tesobancosctas, cuentasnicsp WHERE terceros.cedulanit=tesobancosctas.tercero AND cuentasnicsp.cuenta=tesobancosctas.cuenta AND tesobancosctas.cuenta = '$row[1]'";
-            $rowBanco = mysqli_fetch_row(mysqli_query($linkbd, $sqlBanco));
+            $rowBanco = (($__q = mysqli_query($linkbd, $sqlBanco)) ? mysqli_fetch_row($__q) : null);
 
             $sqlFuente = "SELECT codigo_fuente, nombre FROM ccpet_fuentes_cuipo WHERE version=(SELECT MAX(version) FROM ccpet_fuentes_cuipo ) AND codigo_fuente = '$row[2]'";
-            $rowFuente = mysqli_fetch_row(mysqli_query($linkbd, $sqlFuente));
+            $rowFuente = (($__q = mysqli_query($linkbd, $sqlFuente)) ? mysqli_fetch_row($__q) : null);
 
             array_push($datos, $row[0]);
             array_push($datos, $rowBanco[1]);

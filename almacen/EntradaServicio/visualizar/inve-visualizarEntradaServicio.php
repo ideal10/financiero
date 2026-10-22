@@ -24,12 +24,12 @@ use Illuminate\Contracts\Auth\Guard;
 
         //Cabecera
         $sqlCab = "SELECT fecha, descripcion, rp, valor, estado, user, YEAR(fecha), certifica_alm FROM alm_entrada_servicio_cab WHERE consecutivo = $consecutivo";
-        $rowCab = mysqli_fetch_row(mysqli_query($linkbd, $sqlCab));
+        $rowCab = (($__q = mysqli_query($linkbd, $sqlCab)) ? mysqli_fetch_row($__q) : null);
 
         $certificaAlm = (int) $rowCab[7];
 
         $sqlrp="SELECT fecha,detalle,valor FROM ccpetrp WHERE consvigencia='$rowCab[2]' AND vigencia='$rowCab[6]'";
-        $rowrp = mysqli_fetch_row(mysqli_query($linkbd, $sqlrp));
+        $rowrp = (($__q = mysqli_query($linkbd, $sqlrp)) ? mysqli_fetch_row($__q) : null);
 
         array_push($datosCab, $rowCab[0]);
         array_push($datosCab, $rowCab[1]);
@@ -49,24 +49,24 @@ use Illuminate\Contracts\Auth\Guard;
 
         $sqlDet = "SELECT cod_vigenciag, seccion_presupuestal, bpim, cuenta, fuente, productoservicio, indicador_producto, cod_politicap, medio_pago, destino_compra, cuenta_debito, valor FROM alm_entrada_servicio_det WHERE consecutivo = '$consecutivo'";
         $resDet = mysqli_query($linkbd, $sqlDet);
-        while ($rowDet = mysqli_fetch_row($resDet)) {
+        while ($rowDet = ($resDet ? mysqli_fetch_row($resDet) : null)) {
 
             $datos = array();
 
             $sqlVigenciaGasto = "SELECT nombre FROM ccpet_vigenciadelgasto WHERE codigo = $rowDet[0]";
-            $rowVigenciaGasto = mysqli_fetch_row(mysqli_query($linkbd, $sqlVigenciaGasto));
+            $rowVigenciaGasto = (($__q = mysqli_query($linkbd, $sqlVigenciaGasto)) ? mysqli_fetch_row($__q) : null);
 
             $sqlSeccionPresupuestal = "SELECT nombre FROM pptoseccion_presupuestal WHERE id_seccion_presupuestal = $rowDet[1]";
-            $rowSeccionPresupuestal = mysqli_fetch_row(mysqli_query($linkbd, $sqlSeccionPresupuestal));
+            $rowSeccionPresupuestal = (($__q = mysqli_query($linkbd, $sqlSeccionPresupuestal)) ? mysqli_fetch_row($__q) : null);
 
 
             $sqlCuentaCCPET = "SELECT nombre FROM cuentasccpet WHERE codigo = '$rowDet[3]' AND version = '$maxVersion'";
-            $rowCuentaCCPET = mysqli_fetch_row(mysqli_query($linkbd, $sqlCuentaCCPET));
+            $rowCuentaCCPET = (($__q = mysqli_query($linkbd, $sqlCuentaCCPET)) ? mysqli_fetch_row($__q) : null);
 
             $cuenta = $rowDet[3] . " - " . $rowCuentaCCPET[0];
 
             $sqlFuenteCUIPO = "SELECT nombre FROM ccpet_fuentes_cuipo WHERE codigo_fuente = '$rowDet[4]'";
-            $rowFuenteCUIPO = mysqli_fetch_row(mysqli_query($linkbd, $sqlFuenteCUIPO));
+            $rowFuenteCUIPO = (($__q = mysqli_query($linkbd, $sqlFuenteCUIPO)) ? mysqli_fetch_row($__q) : null);
 
             $fuente = $rowDet[4] . " - " . $rowFuenteCUIPO[0];
 
@@ -79,12 +79,12 @@ use Illuminate\Contracts\Auth\Guard;
             $indicadorProducto = $rowDet[6] . " - " . $indicadorProducto;
 
             $sqlPoliticaPublica = "SELECT nombre FROM ccpet_politicapublica WHERE codigo = '$rowDet[7]'";
-            $rowPoliticaPublica = mysqli_fetch_row(mysqli_query($linkbd, $sqlPoliticaPublica));
+            $rowPoliticaPublica = (($__q = mysqli_query($linkbd, $sqlPoliticaPublica)) ? mysqli_fetch_row($__q) : null);
 
             $politicaPublica = $rowDet[7] . " - " . $rowPoliticaPublica[0];
 
             $sqlDestinoCompra = "SELECT nombre FROM almdestinocompra WHERE codigo = '$rowDet[9]'";
-            $rowDestinoCompra = mysqli_fetch_row(mysqli_query($linkbd, $sqlDestinoCompra));
+            $rowDestinoCompra = (($__q = mysqli_query($linkbd, $sqlDestinoCompra)) ? mysqli_fetch_row($__q) : null);
 
             $destinoCompra = $rowDet[9] . " - " . $rowDestinoCompra[0];
 
@@ -111,7 +111,7 @@ use Illuminate\Contracts\Auth\Guard;
 
         $sqlArticulos = "SELECT cod_articulo, nom_articulo, cantidad, valor, marca, modelo, serial FROM alm_entrada_servicio_articulos WHERE consecutivo = '$consecutivo' ORDER BY  CONVERT(cod_articulo, INT)";
         $resArticulos = mysqli_query($linkbd, $sqlArticulos);
-        while ($rowArticulos = mysqli_fetch_row($resArticulos)) {
+        while ($rowArticulos = ($resArticulos ? mysqli_fetch_row($resArticulos) : null)) {
             
             array_push($articulos, $rowArticulos);
         }
@@ -125,7 +125,7 @@ use Illuminate\Contracts\Auth\Guard;
 
         $sqlArt = "SELECT codigo, nombre, codunspsc, grupoinven FROM almarticulos WHERE estado = 'S' ORDER BY length(grupoinven),grupoinven ASC, length(codigo),codigo";
         $resArt = mysqli_query($linkbd, $sqlArt);
-        while ($rowArt = mysqli_fetch_row($resArt)) {
+        while ($rowArt = ($resArt ? mysqli_fetch_row($resArt) : null)) {
             
             //crear array que se va limpiando
             $datos = array();
@@ -152,7 +152,7 @@ use Illuminate\Contracts\Auth\Guard;
 
         $sqlArt = "SELECT codigo, nombre, codunspsc, grupoinven FROM almarticulos WHERE estado = 'S' AND concat_ws(' ', nombre, concat_ws('', grupoinven, codigo)) LIKE '%$keywordArt%' ORDER BY length(grupoinven),grupoinven ASC, length(codigo),codigo ASC";
         $resArt = mysqli_query($linkbd, $sqlArt);
-        while ($rowArt = mysqli_fetch_row($resArt)) {
+        while ($rowArt = ($resArt ? mysqli_fetch_row($resArt) : null)) {
             
             //crear array que se va limpiando
             $datos = array();
@@ -180,7 +180,7 @@ use Illuminate\Contracts\Auth\Guard;
         $sqlDelete = "DELETE FROM alm_entrada_servicio_articulos WHERE consecutivo = $consecutivo";
         mysqli_query($linkbd, $sqlDelete);
 
-        for ($i=0; $i < count($_POST['detalleArticulo']); $i++) { 
+        for ($i=0; $i < count(is_array($_POST['detalleArticulo'] ?? null) ? $_POST['detalleArticulo'] : []); $i++) { 
             
             $codigo = $_POST['detalleArticulo'][$i][0];
             $nombre = $_POST['detalleArticulo'][$i][1];
@@ -199,7 +199,7 @@ use Illuminate\Contracts\Auth\Guard;
             }
         }
 
-        for ($i=0; $i < count($_POST['codigoArticulos']); $i++) { 
+        for ($i=0; $i < count(is_array($_POST['codigoArticulos'] ?? null) ? $_POST['codigoArticulos'] : []); $i++) { 
             
             $codigo = $_POST['codigoArticulos'][$i];
             $nombre = $_POST['nombreArticulos'][$i];

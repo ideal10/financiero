@@ -4,7 +4,7 @@
     require '../../../funciones.inc';
     header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -23,7 +23,7 @@
 
         $sqlSearch = "SELECT codigo, codsolicitud, fecha, descripcion FROM contrasolicitudpaa WHERE estado = 'A'";
         $resSearch = mysqli_query($linkbd, $sqlSearch);
-        while ($rowSearch = mysqli_fetch_row($resSearch)) {
+        while ($rowSearch = ($resSearch ? mysqli_fetch_row($resSearch) : null)) {
             
             $datosTemp = [];
 

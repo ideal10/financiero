@@ -4,7 +4,7 @@
     require '../../funciones.inc';
  
     if (session_status() === PHP_SESSION_NONE) {
-        session_start();
+        if (session_status() === PHP_SESSION_NONE) { session_start(); }
     }
 
 	$linkbd = conectar_v7();
@@ -26,7 +26,7 @@
         $res = mysqli_query($linkbd, $sql);
         $clasificadores = array();
 
-        while ($row = mysqli_fetch_row($res)) {
+        while ($row = ($res ? mysqli_fetch_row($res) : null)) {
             array_push($clasificadores, $row);
         }
 
@@ -40,7 +40,7 @@
         $res = mysqli_query($linkbd, $sql);
         $clasificadores = array();
     
-        while ($row = mysqli_fetch_row($res)) {
+        while ($row = ($res ? mysqli_fetch_row($res) : null)) {
             array_push($clasificadores, $row);
         }
     
@@ -54,7 +54,7 @@
         $res = mysqli_query($linkbd, $sqlr);
         $clasificadores_det = array();
     
-        while ($row = mysqli_fetch_row($res)) {
+        while ($row = ($res ? mysqli_fetch_row($res) : null)) {
             array_push($clasificadores_det, $row);
         }
     
@@ -68,7 +68,7 @@
         $res = mysqli_query($linkbd, $sqlr);
         $clasificadores_det = array();
     
-        while ($row = mysqli_fetch_row($res)) {
+        while ($row = ($res ? mysqli_fetch_row($res) : null)) {
             $rubros = [];
             $rubrosParts = explode("-", $row[0]);
             array_push($clasificadores_det, $rubrosParts);

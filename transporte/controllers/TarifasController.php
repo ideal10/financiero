@@ -3,7 +3,7 @@
     require_once '../../PHPExcel/Classes/PHPExcel.php';
     require_once '../models/TarifasModel.php';
 
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
     class TarifasController extends TarifasModel{
 
         public function getData(){

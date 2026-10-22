@@ -4,7 +4,7 @@
     /*ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ALL);*/
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
     class HumanaTercerosModel extends Mysql{
         private $strNombre;
         private $strTercero;
@@ -86,7 +86,7 @@
             FROM humvariablesretenciones h
             INNER JOIN terceros t ON h.beneficiario = t.cedulanit";
             $request = $this->select_all($sql);
-            $total = count($request);
+            $total = count(is_array($request ?? null) ? $request : []);
             for ($i=0; $i < $total; $i++) {
                 $request[$i]['is_status'] = $request[$i]['estado'] =="S"? 1 : 0;
             }

@@ -1,7 +1,7 @@
 <?php
     require_once '../../comun.inc';
     require '../../funciones.inc';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
     $linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -27,7 +27,7 @@
         
         $res = mysqli_query($linkbd, $sqlr);
         $con = 0;
-        while($r = mysqli_fetch_row($res)) {
+        while($r = ($res ? mysqli_fetch_row($res) : null)) {
             $valor[$con][0]=$r[0];
             $valor[$con][1]=$r[1];
             $valor[$con][2]=$r[2];
@@ -38,7 +38,7 @@
         $sqlr="SELECT DISTINCT cuenta,tipocuenta,debito,credito FROM conceptoscontables_det T2 WHERE tipo='$tipo' AND codigo='$concepto' AND modulo=$modulo AND cc='$centrocosto' AND credito='S' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE fechainicial <= '$fecha' AND modulo='$modulo' AND tipo='$tipo' AND CC='$centrocosto' AND codigo='$concepto' AND credito='S')";
         
         $res=mysqli_query($linkbd, $sqlr);
-        while($r=mysqli_fetch_row($res)) {
+        while($r=($res ? mysqli_fetch_row($res) : null)) {
             $valor[$con][0]=$r[0];
             $valor[$con][1]=$r[1];
             $valor[$con][2]=$r[2];
@@ -63,7 +63,7 @@
         $corteId = $_GET['periodo'];
 
         $sqlCorte = "SELECT fecha_impresion, YEAR(fecha_impresion) FROM srvcortes WHERE numero_corte = $corteId";
-        $rowCorte = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlCorte));
+        $rowCorte = (($__q = mysqli_query($linkbd, $sqlCorte)) ? mysqli_fetch_assoc($__q) : null);
 
         $fechaCorte = $rowCorte['fecha_impresion'];
         $vigencia = $rowCorte['YEAR(fecha_impresion)'];
@@ -76,7 +76,7 @@
         $codigoComprobante = '29';
 
         $sqlCorteDetalle = "SELECT MIN(numero_facturacion), MAX(numero_facturacion) FROM srvcortes_detalle WHERE id_corte = $corteId ORDER BY id ASC";
-        $rowCorteDetalle = mysqli_fetch_row(mysqli_query($linkbd, $sqlCorteDetalle));
+        $rowCorteDetalle = (($__q = mysqli_query($linkbd, $sqlCorteDetalle)) ? mysqli_fetch_row($__q) : null);
 
         $menor = $rowCorteDetalle[0];
         $mayor = $rowCorteDetalle[1];
@@ -91,7 +91,7 @@
         // Obtener todas las facturas
         $sqlDetalleCorte = "SELECT numero_facturacion FROM srvcortes_detalle WHERE id_corte = $corteId ORDER BY id ASC";
         $resDetalleCorte = mysqli_query($linkbd, $sqlDetalleCorte);
-        while ($rowDetalleCorte = mysqli_fetch_row($resDetalleCorte)) {
+        while ($rowDetalleCorte = ($resDetalleCorte ? mysqli_fetch_row($resDetalleCorte) : null)) {
             array_push($facturas, $rowDetalleCorte);
         }
 
@@ -109,7 +109,7 @@
         // Obtener TODOS los detalles de una sola vez
         $sqlDetalleFacturacion = "SELECT T.cedulanit, DF.numero_facturacion, DF.id_servicio, DF.id_tipo_cobro, DF.credito, DF.debito FROM srvdetalles_facturacion AS DF INNER JOIN srvclientes AS C ON DF.id_cliente = C.id INNER JOIN terceros AS T ON C.id_tercero = T.id_tercero WHERE DF.corte = $corteId AND DF.tipo_movimiento = '101' AND DF.id_tipo_cobro != '7' AND DF.id_tipo_cobro != '8' AND (DF.debito > 0 OR DF.credito > 0) ORDER BY DF.numero_facturacion ASC, DF.id_servicio ASC, DF.id_tipo_cobro ASC";
         $resDetalleFacturacion = mysqli_query($linkbd, $sqlDetalleFacturacion);
-        while ($rowDetalleFacturacion = mysqli_fetch_row($resDetalleFacturacion)) {
+        while ($rowDetalleFacturacion = ($resDetalleFacturacion ? mysqli_fetch_row($resDetalleFacturacion) : null)) {
             array_push($detallesFactura, $rowDetalleFacturacion);
         }
 
@@ -117,7 +117,7 @@
         $serviciosCache = array();
         $sqlServicios = "SELECT id, cargo_fijo_u, consumo_u, subsidio_cf_u, subsidio_cs_u, contribucion_u, nombre, cc FROM srvservicios";
         $resServicios = mysqli_query($linkbd, $sqlServicios);
-        while ($rowServ = mysqli_fetch_assoc($resServicios)) {
+        while ($rowServ = ($resServicios ? mysqli_fetch_assoc($resServicios) : null)) {
             $serviciosCache[$rowServ['id']] = $rowServ;
         }
 
@@ -152,7 +152,7 @@
                     $valor = $credito;
                     $cuentas = concepto_cuentasn2_cached($codigo, 'SS', 10, $cc, $fechaCorte, $cuentasCache, $linkbd);
 
-                    for ($i = 0; $i < count($cuentas); $i++) {
+                    for ($i = 0; $i < count(is_array($cuentas ?? null) ? $cuentas : []); $i++) {
                         if ($cuentas[$i][3] == 'N' && $cuentas[$i][2] == 'S') { // debito
                             $cuentaDebito = $cuentas[$i][0];
                             $valuesDetalles[] = "('$codigoComprobante $numeroFactura', '$cuentaDebito', '$cedulaId', '$cc', '$descripcion del servicio $servicio de la factura $numeroFactura', $valor, 0, '1', '$vigencia')";
@@ -174,7 +174,7 @@
                     $valor = $credito;
                     $cuentas = concepto_cuentasn2_cached($codigo, 'CL', 10, $cc, $fechaCorte, $cuentasCache, $linkbd);
 
-                    for ($i = 0; $i < count($cuentas); $i++) {
+                    for ($i = 0; $i < count(is_array($cuentas ?? null) ? $cuentas : []); $i++) {
                         if ($cuentas[$i][3] == 'N' && $cuentas[$i][2] == 'S') { // debito
                             $cuentaDebito = $cuentas[$i][0];
                             $valuesDetalles[] = "('$codigoComprobante $numeroFactura', '$cuentaDebito', '$cedulaId', '$cc', '$descripcion del servicio $servicio de la factura $numeroFactura', $valor, 0, '1', '$vigencia')";
@@ -196,7 +196,7 @@
                     $valor = $debito;
                     $cuentas = concepto_cuentasn2_cached($codigo, 'SB', 10, $cc, $fechaCorte, $cuentasCache, $linkbd);
 
-                    for ($i = 0; $i < count($cuentas); $i++) {
+                    for ($i = 0; $i < count(is_array($cuentas ?? null) ? $cuentas : []); $i++) {
                         if ($cuentas[$i][3] == 'N' && $cuentas[$i][2] == 'S') { // debito
                             $cuentaDebito = $cuentas[$i][0];
                             $valuesDetalles[] = "('$codigoComprobante $numeroFactura', '$cuentaDebito', '$cedulaId', '$cc', '$descripcion del servicio $servicio de la factura $numeroFactura', $valor, 0, '1', '$vigencia')";
@@ -218,7 +218,7 @@
                     $valor = $debito;
                     $cuentas = concepto_cuentasn2_cached($codigo, 'SB', 10, $cc, $fechaCorte, $cuentasCache, $linkbd);
 
-                    for ($i = 0; $i < count($cuentas); $i++) {
+                    for ($i = 0; $i < count(is_array($cuentas ?? null) ? $cuentas : []); $i++) {
                         if ($cuentas[$i][3] == 'N' && $cuentas[$i][2] == 'S') { // debito
                             $cuentaDebito = $cuentas[$i][0];
                             $valuesDetalles[] = "('$codigoComprobante $numeroFactura', '$cuentaDebito', '$cedulaId', '$cc', '$descripcion del servicio $servicio de la factura $numeroFactura', $valor, 0, '1', '$vigencia')";
@@ -240,7 +240,7 @@
                     $valor = $credito;
                     $cuentas = concepto_cuentasn2_cached($codigo, 'SC', 10, $cc, $fechaCorte, $cuentasCache, $linkbd);
 
-                    for ($i = 0; $i < count($cuentas); $i++) {
+                    for ($i = 0; $i < count(is_array($cuentas ?? null) ? $cuentas : []); $i++) {
                         if ($cuentas[$i][3] == 'N' && $cuentas[$i][2] == 'S') { // debito
                             $cuentaDebito = $cuentas[$i][0];
                             $valuesDetalles[] = "('$codigoComprobante $numeroFactura', '$cuentaDebito', '$cedulaId', '$cc', '$descripcion del servicio $servicio de la factura $numeroFactura', $valor, 0, '1', '$vigencia')";
@@ -273,7 +273,7 @@
                     $valor = $debito;
                     $cuentas = concepto_cuentasn2_cached($codigo, 'SD', 10, $cc, $fechaCorte, $cuentasCache, $linkbd);
 
-                    for ($i = 0; $i < count($cuentas); $i++) {
+                    for ($i = 0; $i < count(is_array($cuentas ?? null) ? $cuentas : []); $i++) {
                         if ($cuentas[$i][3] == 'N' && $cuentas[$i][2] == 'S') { // debito
                             $cuentaDebito = $cuentas[$i][0];
                             $valuesDetalles[] = "('$codigoComprobante $numeroFactura', '$cuentaDebito', '$cedulaId', '$cc', '$descripcion del servicio $servicio de la factura $numeroFactura', $valor, 0, '1', '$vigencia')";

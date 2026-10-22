@@ -2,7 +2,7 @@
     require_once '../../Librerias/core/Helpers.php';
     require_once '../models/ActoImpuestoModel.php';
 
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
     class ActoImpuestoController extends ActoImpuestoModel{
         public function save(){
             if(!empty($_SESSION)){
@@ -12,7 +12,7 @@
                 if(empty($arrImpuestos) || empty($arrAuto)){
                     $arrResponse = array("status"=>false,"msg"=>"Error de datos.");
                 }else{
-                    $strFecha = date_format(date_create("now"),"Y-m-d");
+                    $strFecha = ((($__d = date_create("now")) !== false) ? date_format($__d, "Y-m-d") : "");
                     $intVigencia = intval($_POST['vigencia']);
                     $strConcepto = ucfirst(strtolower(replaceChar(strClean($_POST['concepto']))));
                     $request = $this->insertData($intVigencia,$strFecha,$arrAuto,$strConcepto,$arrTotales['total']);

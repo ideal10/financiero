@@ -1,7 +1,7 @@
 <?php
     require_once '../../Librerias/core/Helpers.php';
     require_once '../../Librerias/core/Mysql.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
     ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ERROR);
@@ -65,7 +65,7 @@
             WHERE recaudo.id <> 0 $search
             ORDER BY recaudo.id DESC";
             $requestTotal = $this->select_all($sql_total);
-            $total_registros = count($requestTotal);
+            $total_registros = count(is_array($requestTotal ?? null) ? $requestTotal : []);
             if($total_registros > 0){
                 for ($i=0; $i < $total_registros; $i++) {
                     $data=$requestTotal[$i];
@@ -135,11 +135,11 @@
             $totalContabilidad = 0;
             $totalPtto = 0;
             $arrDetalle = $arrLiquidacion['detalle'];
-            $intTotalDetalle = count($arrDetalle)-1;
+            $intTotalDetalle = count(is_array($arrDetalle ?? null) ? $arrDetalle : [])-1;
             $intContador = 0;
             foreach ($arrDetalle as $data) {
                 $arrIngresos = $data['ingresos'];
-                $totalIngresos = count(array_filter($arrIngresos,function($e){return $e!=0;}))-1;
+                $totalIngresos = count(array_filter(is_array($arrIngresos ?? null) ? $arrIngresos : [],function($e){return $e!=0;}))-1;
                 $intContadorIngreso = 0;
                 foreach ($arrIngresos as $ingreso) {
                     $intValor = 0;

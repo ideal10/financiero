@@ -6,7 +6,7 @@
     /*ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ALL);*/
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
     if($_POST){
         $obj = new Plantilla();
         if($_POST['action']=="get"){
@@ -66,23 +66,23 @@
         }
         public function selectColumna($id){
             $sql = "SELECT * FROM contcodigosinternos WHERE idnum = $id";
-            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc();
+            $request = (($__q = mysqli_query($this->linkbd, $sql)) ? $__q->fetch_assoc() : null);
             if(!empty($request)){
                 $sql = "SELECT * FROM contcodigosinternos_det WHERE idnum = $id";
-                $request['variables'] = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+                $request['variables'] = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
             }
             return $request;
         }
         public function selectMax(){
             $sql = "SELECT MAX(idnum) as max FROM contcodigosinternos";
-            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['max'];
+            $request = ((($__q = mysqli_query($this->linkbd, $sql)) && ($__r = $__q->fetch_assoc())) ? ($__r['max'] ?? null) : null);
             return $request;
         }
         public function updateColumna($data){
             $id = $data['id'];
             $nombre = ucwords($data['nombre']);
             $sql = "SELECT * FROM contcodigosinternos WHERE (codigo= '{$data['codigo']}' OR nombre= '$nombre') AND idnum != $id";
-            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc();
+            $request = (($__q = mysqli_query($this->linkbd, $sql)) ? $__q->fetch_assoc() : null);
             if(empty($request)){
                 $sql = "UPDATE contcodigosinternos SET codigo = '$data[codigo]',nombre='$nombre' WHERE idnum = $id";
                 mysqli_query($this->linkbd,$sql);
@@ -113,7 +113,7 @@
         }
         public function selectData(){
             $sql = "SELECT codigo,nombre, codigo as concepto FROM ccpethumvariables ORDER BY codigo" ;
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
             array_push($request,array("codigo"=>"SR","nombre"=>"SALUD EMPLEADOR","concepto"=>"07"));
             array_push($request,array("codigo"=>"SE","nombre"=>"SALUD EMPLEADO","concepto"=>"08"));
             array_push($request,array("codigo"=>"PR","nombre"=>"PENSION EMPLEADOR","concepto"=>"09"));

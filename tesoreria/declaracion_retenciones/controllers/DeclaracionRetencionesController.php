@@ -2,7 +2,7 @@
     require_once '../../../Librerias/core/Helpers.php';
     require_once '../../../PHPExcel/Classes/PHPExcel.php';
     require_once '../models/DeclaracionRetencionesModel.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
     class DeclaracionRetencionesController extends DeclaracionRetencionesModel{
         public function getData(){
@@ -20,7 +20,7 @@
                 $strFechaFinal = $_POST['fecha_final'];
                 $strDestino = $_POST['destino'];
                 $parametros = $this->selectParametros();
-                $totalData= count($arrData);
+                $totalData= count(is_array($arrData ?? null) ? $arrData : []);
                 for ($i=0; $i < $totalData ; $i++) {
                     $data = $arrData[$i];
                     if($data['sigla']=="R"){
@@ -78,7 +78,7 @@
             );
         }
         public function getHtml($data){
-            $total = count($data);
+            $total = count(is_array($data ?? null) ? $data : []);
             $retencion = !empty($data) ? $data[0]['nombre_descuentos'] : "";
             $acumulador = 0;
             $baseTotalRete = 0;

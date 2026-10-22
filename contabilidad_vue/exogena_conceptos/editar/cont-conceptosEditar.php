@@ -6,7 +6,7 @@
     /*ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ALL);*/
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
     if($_POST){
         $obj = new Plantilla();
         if($_POST['action']=="get"){
@@ -27,7 +27,7 @@
         public function getData(){
             if(!empty($_SESSION)){
                 $concepto = $this->selectConcepto($_POST['codigo']);
-                $max = mysqli_query($this->linkbd,"SELECT MAX(id) as max FROM contexogenaconce_cab")->fetch_assoc()['max'];
+                $max = ((($__q = mysqli_query($this->linkbd, "SELECT MAX(id) as max FROM contexogenaconce_cab")) && ($__r = $__q->fetch_assoc())) ? ($__r['max'] ?? null) : null);
                 if(!empty($concepto)){
                     $request['conceptos'] = $this->selectConceptos();
                     $request['formatos'] = $this->selectFormatos();
@@ -68,7 +68,7 @@
         }
         public function updateConcepto($data){
             $sql = "SELECT * FROM contexogenaconce_cab WHERE codigo = '$data[codigo]' AND formato = '$data[formato]' AND id!=$data[id]";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
             if(empty($request)){
                 $sql ="UPDATE contexogenaconce_cab SET codigo ='$data[codigo]',formato='$data[formato]'
                 WHERE id = $data[id]";
@@ -90,24 +90,24 @@
         public function selectConcepto($codigo){
             $sqlCab = "SELECT * FROM contexogenaconce_cab WHERE id = $codigo";
             $sqlDet = "SELECT *,tipo as tipo_id FROM contexogenaconce_det WHERE codigo = $codigo ORDER BY id";
-            $request['cabecera'] = mysqli_query($this->linkbd,$sqlCab)->fetch_assoc();
-            $request['detalle'] = mysqli_fetch_all(mysqli_query($this->linkbd,$sqlDet),MYSQLI_ASSOC);
+            $request['cabecera'] = (($__q = mysqli_query($this->linkbd, $sqlCab)) ? $__q->fetch_assoc() : null);
+            $request['detalle'] = (($__q = mysqli_query($this->linkbd, $sqlDet)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
             return $request;
         }
         public function selectFormatos(){
             $sql = "SELECT * FROM contexogenaformatos WHERE estado ='S' ORDER BY formato";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
             return $request;
         }
         public function selectConceptos(){
             $sql = "SELECT * FROM contexogenaconceptos WHERE estado ='S' ORDER BY codigo";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
             return $request;
         }
         public function selectCuentas(){
             $sql ="SELECT * FROM cuentasnicsp WHERE tipo = 'Mayor' AND LENGTH(cuenta) < 9 AND estado = 'S'";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
-            return array("data"=>$request,"total"=>count($request));
+            $request = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
+            return array("data"=>$request,"total"=>count(is_array($request ?? null) ? $request : []));
         }
     }
 ?>

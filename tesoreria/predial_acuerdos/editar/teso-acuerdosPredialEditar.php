@@ -15,7 +15,7 @@
     ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ERROR);
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
     if($_POST){
         $obj = new Plantilla();
         if($_POST['action']=="get"){
@@ -70,7 +70,7 @@
         public function selectCabecera($id){
             $sql = "SELECT idacuerdo,codcatastral,vigencia,cuotas,valor_pago,estado,tercero, DATE_FORMAT(fecha_acuerdo,'%d/%m/%Y')  as fecha
             FROM tesoacuerdopredial WHERE idacuerdo = $id";
-            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc();
+            $request = (($__q = mysqli_query($this->linkbd, $sql)) ? $__q->fetch_assoc() : null);
             return $request;
         }
         public function selectDetalle($id,$idPredio){
@@ -91,14 +91,14 @@
             alumbrado
             FROM tesoacuerdopredial_det
             WHERE idacuerdo = $id ORDER BY vigencia DESC";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
 
             $assessmentsByYear = [];
             foreach ((new PropertyTax())->getAssessments($idPredio) as $assessment) {
                 $assessmentsByYear[$assessment['fiscal_year']] = $assessment;
             }
 
-            $total = count($request);
+            $total = count(is_array($request ?? null) ? $request : []);
             for ($i=0; $i < $total ; $i++) {
                 $request_avaluo = $assessmentsByYear[(int) $request[$i]['vigencia']] ?? null;
 
@@ -117,7 +117,7 @@
         }
         public function selectCuotas($id){
             $sql = "SELECT *,DATE_FORMAT(fecha_pago,'%d/%m/%Y') as fecha FROM tesoacuerdopredial_pagos WHERE idacuerdo = $id";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
             return $request;
         }
         public function selectInfoPredio($codcatastral,$tercero){
@@ -140,12 +140,12 @@
         }
         public function selectConsecutivo(){
             $sql = "SELECT MAX(idacuerdo) as id FROM tesoacuerdopredial";
-            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['id'];
+            $request = ((($__q = mysqli_query($this->linkbd, $sql)) && ($__r = $__q->fetch_assoc())) ? ($__r['id'] ?? null) : null);
             return $request;
         }
         public function selectConsecutivos(){
             $sql = "SELECT idacuerdo FROM tesoacuerdopredial";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
             return $request;
         }
     }

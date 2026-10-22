@@ -3,7 +3,7 @@
     require_once '../../comun.inc';
     require '../../funciones.inc';
 
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -52,14 +52,14 @@
 
             $slqrCdp = "SELECT TB1.consvigencia, TB1.fecha, TB1.objeto, TB1.tipo_mov, TB2.cuenta, TB2.productoservicio, SUM(TB2.valor), LEFT(TB2.productoservicio, 1) FROM ccpetcdp AS TB1, ccpetcdp_detalle AS TB2 WHERE TB1.consvigencia = TB2.consvigencia AND TB1.vigencia = TB2.vigencia AND TB1.tipo_mov = TB2.tipo_mov AND TB1.vigencia = '$vigencia_fiscal' AND TB2.seccion_presupuestal LIKE '%$seccion_presupuestal%' AND TB2.medio_pago LIKE '%$medio_pago%' AND TB2.codigo_vigenciag LIKE '%$vigencia_gasto%' AND TB2.fuente = '$fuente_f' AND TB2.bpim = '$bpim_inv' AND TB2.indicador_producto = '$programatico_inv' AND TB2.cuenta LIKE '$cuenta_f%' $critFecha GROUP BY TB1.consvigencia, TB1.vigencia, TB1.tipo_mov $critGroup";/* echo $slqrCdp."<br>"; */
             $resCdp = mysqli_query($linkbd, $slqrCdp);
-            while($rowCdp = mysqli_fetch_row($resCdp)){
+            while($rowCdp = ($resCdp ? mysqli_fetch_row($resCdp) : null)){
 
                 $detalles_cdp = [];
                 $valor = 0;
                 $valorRev = 0;
 
                 $sql = "SELECT nombre FROM cuentasccpet WHERE codigo = '$rowCdp[4]'";
-                $row = mysqli_fetch_row(mysqli_query($linkbd, $sql));
+                $row = (($__q = mysqli_query($linkbd, $sql)) ? mysqli_fetch_row($__q) : null);
 
                 $nombreCuenta = $rowCdp[4] . " - " . $row[0];
 
@@ -67,12 +67,12 @@
                     //servicios
 
                     $sql = "SELECT titulo FROM ccpetservicios WHERE grupo = '$rowCdp[5]'";
-                    $row = mysqli_fetch_row(mysqli_query($linkbd, $sql));
+                    $row = (($__q = mysqli_query($linkbd, $sql)) ? mysqli_fetch_row($__q) : null);
                 }
                 else {
                     ///bienes transportables.
                     $sql = "SELECT titulo FROM ccpetbienestransportables WHERE grupo = '$rowCdp[5]'";
-                    $row = mysqli_fetch_row(mysqli_query($linkbd, $sql));
+                    $row = (($__q = mysqli_query($linkbd, $sql)) ? mysqli_fetch_row($__q) : null);
                 }
 
                 $cpc = $rowCdp[5] . " - " . $row[0];
@@ -104,29 +104,29 @@
                 $egresosN = [];
                 $sqlrRp = "SELECT consvigencia FROM ccpetrp WHERE vigencia = '$vigencia_fiscal' AND idcdp = '$rowCdp[0]'";
                 $resRp = mysqli_query($linkbd, $sqlrRp);
-                while($rowRp = mysqli_fetch_row($resRp)){
+                while($rowRp = ($resRp ? mysqli_fetch_row($resRp) : null)){
                     array_push($rps, $rowRp[0]);
 
                     $sqlrCxp = "SELECT id_orden FROM tesoordenpago WHERE id_rp = $rowRp[0] AND vigencia = '$vigencia_fiscal'";
                     $resCxp = mysqli_query($linkbd, $sqlrCxp);
-                    while($rowCxp = mysqli_fetch_row($resCxp)){
+                    while($rowCxp = ($resCxp ? mysqli_fetch_row($resCxp) : null)){
                         array_push($cxps, $rowCxp[0]);
 
                         $sqlrEgreso = "SELECT id_egreso FROM tesoegresos WHERE id_orden = '$rowCxp[0]'";
                         $resEgreso = mysqli_query($linkbd, $sqlrEgreso);
-                        while($rowEgreso = mysqli_fetch_row($resEgreso)){
+                        while($rowEgreso = ($resEgreso ? mysqli_fetch_row($resEgreso) : null)){
                             array_push($egresos, $rowEgreso[0]);
                         }
                     }
 
                     $sqlrCxpN = "SELECT nomina FROM hum_nom_cdp_rp WHERE rp = $rowRp[0] AND vigencia = '$vigencia_fiscal'";
                     $resCxpN = mysqli_query($linkbd, $sqlrCxpN);
-                    while($rowCxpN = mysqli_fetch_row($resCxpN)){
+                    while($rowCxpN = ($resCxpN ? mysqli_fetch_row($resCxpN) : null)){
                         array_push($cxpsN, $rowCxpN[0]);
 
                         $sqlrEgresoN = "SELECT id_egreso FROM tesoegresosnomina WHERE id_orden = '$rowCxpN[0]' ";
                         $resEgresoN = mysqli_query($linkbd, $sqlrEgresoN);
-                        while($rowEgresoN = mysqli_fetch_row($resEgresoN)){
+                        while($rowEgresoN = ($resEgresoN ? mysqli_fetch_row($resEgresoN) : null)){
                             array_push($egresosN, $rowEgresoN[0]);
                         }
                     }
@@ -145,13 +145,13 @@
 
             $slqrRp = "SELECT TB1.consvigencia, TB1.fecha, TB1.detalle, TB1.tipo_mov, TB2.cuenta, TB2.productoservicio, SUM(TB2.valor), TB1.idcdp FROM ccpetrp AS TB1, ccpetrp_detalle AS TB2 WHERE TB1.consvigencia = TB2.consvigencia AND TB1.vigencia = TB2.vigencia AND TB1.tipo_mov = TB2.tipo_mov AND TB1.vigencia = '$vigencia_fiscal' AND TB2.seccion_presupuestal LIKE '%$seccion_presupuestal%' AND TB2.medio_pago LIKE '%$medio_pago%' AND TB2.codigo_vigenciag LIKE '%$vigencia_gasto%' AND TB2.fuente = '$fuente_f' AND TB2.bpim = '$bpim_inv' AND TB2.indicador_producto = '$programatico_inv' AND TB2.cuenta LIKE '$cuenta_f%' $critFecha GROUP BY TB1.consvigencia, TB1.vigencia, TB1.tipo_mov $critGroup";/* echo $slqrRp."\ln"; */
             $resRp = mysqli_query($linkbd, $slqrRp);
-            while($rowRp = mysqli_fetch_row($resRp)){
+            while($rowRp = ($resRp ? mysqli_fetch_row($resRp) : null)){
                 $detalles_rp = [];
                 $valor = 0;
                 $valorRev = 0;
 
                 $sql = "SELECT nombre FROM cuentasccpet WHERE codigo = '$rowRp[4]'";
-                $row = mysqli_fetch_row(mysqli_query($linkbd, $sql));
+                $row = (($__q = mysqli_query($linkbd, $sql)) ? mysqli_fetch_row($__q) : null);
 
                 $nombreCuenta = $rowRp[4] . " - " . $row[0];
 
@@ -186,24 +186,24 @@
 
                 $sqlrCxp = "SELECT id_orden FROM tesoordenpago WHERE id_rp = $rowRp[0] AND vigencia = '$vigencia_fiscal'";
                 $resCxp = mysqli_query($linkbd, $sqlrCxp);
-                while($rowCxp = mysqli_fetch_row($resCxp)){
+                while($rowCxp = ($resCxp ? mysqli_fetch_row($resCxp) : null)){
                     array_push($cxps, $rowCxp[0]);
 
                     $sqlrEgreso = "SELECT id_egreso FROM tesoegresos WHERE id_orden = '$rowCxp[0]'";
                     $resEgreso = mysqli_query($linkbd, $sqlrEgreso);
-                    while($rowEgreso = mysqli_fetch_row($resEgreso)){
+                    while($rowEgreso = ($resEgreso ? mysqli_fetch_row($resEgreso) : null)){
                         array_push($egresos, $rowEgreso[0]);
                     }
                 }
 
                 $sqlrCxpN = "SELECT nomina FROM hum_nom_cdp_rp WHERE rp = $rowRp[0] AND vigencia = '$vigencia_fiscal'";
                 $resCxpN = mysqli_query($linkbd, $sqlrCxpN);
-                while($rowCxpN = mysqli_fetch_row($resCxpN)){
+                while($rowCxpN = ($resCxpN ? mysqli_fetch_row($resCxpN) : null)){
                     array_push($cxpsN, $rowCxpN[0]);
 
                     $sqlrEgresoN = "SELECT id_egreso FROM tesoegresosnomina WHERE id_orden = '$rowCxpN[0]' ";
                     $resEgresoN = mysqli_query($linkbd, $sqlrEgresoN);
-                    while($rowEgresoN = mysqli_fetch_row($resEgresoN)){
+                    while($rowEgresoN = ($resEgresoN ? mysqli_fetch_row($resEgresoN) : null)){
                         array_push($egresosN, $rowEgresoN[0]);
                     }
                 }
@@ -222,13 +222,13 @@
 
             $sqlrCxp = "SELECT TB1.id_orden, TB1.fecha, TB1.conceptorden, TB1.tipo_mov, TB2.cuentap, TB2.productoservicio, SUM(TB2.valor), TB1.id_rp, LEFT(TB2.productoservicio, 1) FROM tesoordenpago AS TB1, tesoordenpago_det AS TB2 WHERE TB1.id_orden = TB2.id_orden AND TB1.tipo_mov = TB2.tipo_mov AND TB2.seccion_presupuestal LIKE '%$seccion_presupuestal%' AND TB2.medio_pago LIKE '%$medio_pago%' AND TB2.codigo_vigenciag LIKE '%$vigencia_gasto%' AND TB2.fuente = '$fuente_f' AND TB2.bpim = '$bpim_inv' AND TB2.indicador_producto = '$programatico_inv' AND TB2.cuentap LIKE '$cuenta_f%' $critFecha GROUP BY TB1.id_orden, TB1.tipo_mov";/* echo $slqrRp."\ln"; */
             $resCxp = mysqli_query($linkbd, $sqlrCxp);
-            while($rowCxp = mysqli_fetch_row($resCxp)){
+            while($rowCxp = ($resCxp ? mysqli_fetch_row($resCxp) : null)){
                 $detalles_cxp = [];
                 $valor = 0;
                 $valorRev = 0;
 
                 $sql = "SELECT nombre FROM cuentasccpet WHERE codigo = '$rowCxp[4]'";
-                $row = mysqli_fetch_row(mysqli_query($linkbd, $sql));
+                $row = (($__q = mysqli_query($linkbd, $sql)) ? mysqli_fetch_row($__q) : null);
 
                 $nombreCuenta = $rowCxp[4] . " - " . $row[0];
 
@@ -236,12 +236,12 @@
                     //servicios
 
                     $sql = "SELECT titulo FROM ccpetservicios WHERE grupo = '$rowCxp[5]'";
-                    $row = mysqli_fetch_row(mysqli_query($linkbd, $sql));
+                    $row = (($__q = mysqli_query($linkbd, $sql)) ? mysqli_fetch_row($__q) : null);
                 }
                 else {
                     ///bienes transportables.
                     $sql = "SELECT titulo FROM ccpetbienestransportables WHERE grupo = '$rowCxp[5]'";
-                    $row = mysqli_fetch_row(mysqli_query($linkbd, $sql));
+                    $row = (($__q = mysqli_query($linkbd, $sql)) ? mysqli_fetch_row($__q) : null);
                 }
 
                 $cpc = $rowCxp[5] . " - " . $row[0];
@@ -266,7 +266,7 @@
                 $cdps = [];
                 $sqlrCdp = "SELECT idcdp FROM ccpetrp WHERE consvigencia = $rowCxp[7] AND vigencia = '$vigencia_fiscal'";
                 $resCdp = mysqli_query($linkbd, $sqlrCdp);
-                while($rowCdp = mysqli_fetch_row($resCdp)){
+                while($rowCdp = ($resCdp ? mysqli_fetch_row($resCdp) : null)){
                     array_push($cdps, $rowCdp[0]);
                 }
 
@@ -284,7 +284,7 @@
 
                 $sqlrEgreso = "SELECT id_egreso FROM tesoegresos WHERE id_orden = '$rowCxp[0]'";
                 $resEgreso = mysqli_query($linkbd, $sqlrEgreso);
-                while($rowEgreso = mysqli_fetch_row($resEgreso)){
+                while($rowEgreso = ($resEgreso ? mysqli_fetch_row($resEgreso) : null)){
                     array_push($egresos, $rowEgreso[0]);
                 }
 
@@ -301,7 +301,7 @@
 
             $sqlrCxpN = "SELECT TB1.id_nom, TB1.fecha, TB2.cuenta, SUM(TB2.valor), TB3.rp FROM humnomina AS TB1, ccpetrp_detalle AS TB2, hum_nom_cdp_rp AS TB3 WHERE TB3.rp = TB2.consvigencia AND TB2.vigencia = TB3.vigencia AND TB1.id_nom = TB3.nomina AND TB2.seccion_presupuestal LIKE '%$seccion_presupuestal%' AND TB2.medio_pago LIKE '%$medio_pago%' AND TB2.codigo_vigenciag LIKE '%$vigencia_gasto%' AND TB2.fuente = '$fuente_f' AND TB2.bpim = '$bpim_inv' AND TB2.indicador_producto = '$programatico_inv' AND TB2.cuenta LIKE '$cuenta_f%' AND TB1.estado != 'N' $critFecha GROUP BY TB1.id_nom ";
             $resCxpN = mysqli_query($linkbd, $sqlrCxpN);
-            while($rowCxpN = mysqli_fetch_row($resCxpN)){
+            while($rowCxpN = ($resCxpN ? mysqli_fetch_row($resCxpN) : null)){
 
                 $detalles_cxp_n = [];
                 $valor = 0;
@@ -312,11 +312,11 @@
                 $cdps = [];
                 $sqlrCdp = "SELECT idcdp, detalle FROM ccpetrp WHERE consvigencia = $rowCxpN[4] AND vigencia = '$vigencia_fiscal'";
                 $resCdp = mysqli_query($linkbd, $sqlrCdp);
-                $rowCdp = mysqli_fetch_row($resCdp);
+                $rowCdp = ($resCdp ? mysqli_fetch_row($resCdp) : null);
                 array_push($detalles_cxp_n, $rowCdp[1]);
 
                 $sql = "SELECT nombre FROM cuentasccpet WHERE codigo = '$rowCxpN[2]'";
-                $row = mysqli_fetch_row(mysqli_query($linkbd, $sql));
+                $row = (($__q = mysqli_query($linkbd, $sql)) ? mysqli_fetch_row($__q) : null);
 
                 $nombreCuenta = $rowCxpN[2] . " - " . $row[0];
 
@@ -342,7 +342,7 @@
 
                 $sqlrEgresoN = "SELECT id_egreso FROM tesoegresosnomina WHERE id_orden = '$rowCxpN[0]' ";
                 $resEgresoN = mysqli_query($linkbd, $sqlrEgresoN);
-                while($rowEgresoN = mysqli_fetch_row($resEgresoN)){
+                while($rowEgresoN = ($resEgresoN ? mysqli_fetch_row($resEgresoN) : null)){
                     array_push($egresosN, $rowEgresoN[0]);
                 }
 
@@ -360,13 +360,13 @@
 
             $sqlrEgreso = "SELECT TB1.id_egreso, TB1.fecha, TB1.concepto, TB1.tipo_mov, TB2.cuentap, TB2.productoservicio, SUM(TB2.valor), TB3.id_rp, TB3.vigencia, TB1.id_orden, LEFT(TB2.productoservicio, 1) FROM tesoegresos AS TB1, tesoordenpago_det AS TB2, tesoordenpago AS TB3 WHERE TB1.id_orden = TB3.id_orden AND TB3.id_orden = TB2.id_orden AND TB3.tipo_mov = TB2.tipo_mov AND TB2.seccion_presupuestal LIKE '%$seccion_presupuestal%' AND TB2.medio_pago LIKE '%$medio_pago%' AND TB2.codigo_vigenciag LIKE '%$vigencia_gasto%' AND TB2.fuente = '$fuente_f' AND TB2.bpim = '$bpim_inv' AND TB2.indicador_producto = '$programatico_inv' AND TB2.cuentap LIKE '$cuenta_f%' $critFecha GROUP BY TB1.id_egreso, TB1.tipo_mov";
             $resEgreso = mysqli_query($linkbd, $sqlrEgreso);
-            while($rowEgreso = mysqli_fetch_row($resEgreso)){
+            while($rowEgreso = ($resEgreso ? mysqli_fetch_row($resEgreso) : null)){
                 $detalles_egreso = [];
                 $valor = 0;
                 $valorRev = 0;
 
                 $sql = "SELECT nombre FROM cuentasccpet WHERE codigo = '$rowEgreso[4]'";
-                $row = mysqli_fetch_row(mysqli_query($linkbd, $sql));
+                $row = (($__q = mysqli_query($linkbd, $sql)) ? mysqli_fetch_row($__q) : null);
 
                 $nombreCuenta = $rowEgreso[4] . " - " . $row[0];
 
@@ -374,12 +374,12 @@
                     //servicios
 
                     $sql = "SELECT titulo FROM ccpetservicios WHERE grupo = '$rowEgreso[5]'";
-                    $row = mysqli_fetch_row(mysqli_query($linkbd, $sql));
+                    $row = (($__q = mysqli_query($linkbd, $sql)) ? mysqli_fetch_row($__q) : null);
                 }
                 else {
                     ///bienes transportables.
                     $sql = "SELECT titulo FROM ccpetbienestransportables WHERE grupo = '$rowEgreso[5]'";
-                    $row = mysqli_fetch_row(mysqli_query($linkbd, $sql));
+                    $row = (($__q = mysqli_query($linkbd, $sql)) ? mysqli_fetch_row($__q) : null);
                 }
 
                 $cpc = $rowEgreso[5] . " - " . $row[0];
@@ -404,7 +404,7 @@
                 $cdps = [];
                 $sqlrCdp = "SELECT idcdp FROM ccpetrp WHERE consvigencia = $rowEgreso[7] AND vigencia = '$vigencia_fiscal'";
                 $resCdp = mysqli_query($linkbd, $sqlrCdp);
-                while($rowCdp = mysqli_fetch_row($resCdp)){
+                while($rowCdp = ($resCdp ? mysqli_fetch_row($resCdp) : null)){
                     array_push($cdps, $rowCdp[0]);
                 }
 
@@ -435,14 +435,14 @@
 
             $sqlrEgresoN = "SELECT TB1.id_egreso, TB1.fecha, 'Egreso nomina', TB1.tipo_mov, TB2.cuentap, TB2.productoservicio, SUM(TB2.valordevengado), TB1.id_orden, LEFT(TB2.productoservicio, 1) FROM tesoegresosnomina AS TB1, tesoegresosnomina_det AS TB2 WHERE TB1.id_egreso = TB2.id_egreso AND TB1.tipo_mov = TB2.tipo_mov AND TB2.seccion_presupuestal LIKE '%$seccion_presupuestal%' AND TB2.medio_pago LIKE '%$medio_pago%' AND TB2.vigencia_gasto LIKE '%$vigencia_gasto%' AND TB2.fuente = '$fuente_f' AND TB2.bpin = '$bpim_inv' AND TB2.indicador_producto = '$programatico_inv' AND TB2.cuentap LIKE '$cuenta_f%' $critFecha GROUP BY TB1.id_egreso, TB1.tipo_mov";
             $resEgresoN = mysqli_query($linkbd, $sqlrEgresoN);
-            while($rowEgresoN = mysqli_fetch_row($resEgresoN)){
+            while($rowEgresoN = ($resEgresoN ? mysqli_fetch_row($resEgresoN) : null)){
 
                 $detalles_egreso_n = [];
                 $valor = 0;
                 $valorRev = 0;
 
                 $sql = "SELECT nombre FROM cuentasccpet WHERE codigo = '$rowEgresoN[4]'";
-                $row = mysqli_fetch_row(mysqli_query($linkbd, $sql));
+                $row = (($__q = mysqli_query($linkbd, $sql)) ? mysqli_fetch_row($__q) : null);
 
                 $nombreCuenta = $rowEgresoN[4] . " - " . $row[0];
 
@@ -450,12 +450,12 @@
                     //servicios
 
                     $sql = "SELECT titulo FROM ccpetservicios WHERE grupo = '$rowEgresoN[5]'";
-                    $row = mysqli_fetch_row(mysqli_query($linkbd, $sql));
+                    $row = (($__q = mysqli_query($linkbd, $sql)) ? mysqli_fetch_row($__q) : null);
                 }
                 else {
                     ///bienes transportables.
                     $sql = "SELECT titulo FROM ccpetbienestransportables WHERE grupo = '$rowEgresoN[5]'";
-                    $row = mysqli_fetch_row(mysqli_query($linkbd, $sql));
+                    $row = (($__q = mysqli_query($linkbd, $sql)) ? mysqli_fetch_row($__q) : null);
                 }
 
                 $cpc = $rowEgresoN[5] . " - " . $row[0];
@@ -482,7 +482,7 @@
 
                 $sqlrCdp = "SELECT cdp, rp FROM hum_nom_cdp_rp WHERE nomina = $rowEgresoN[7] AND vigencia = '$vigencia_fiscal'";
                 $resCdp = mysqli_query($linkbd, $sqlrCdp);
-                while($rowCdp = mysqli_fetch_row($resCdp)){
+                while($rowCdp = ($resCdp ? mysqli_fetch_row($resCdp) : null)){
                     array_push($cdps, $rowCdp[0]);
                     array_push($rps, $rowCdp[1]);
                 }

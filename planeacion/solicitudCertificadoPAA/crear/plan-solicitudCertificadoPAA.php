@@ -4,7 +4,7 @@
     require '../../../funciones.inc';
     header("Cache-control: no-cache, no-store, must-revalidate");
 	header("Content-Type: text/html;charset=utf8");
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -24,7 +24,7 @@
         $vigencia = vigencia_usuarios($_SESSION['cedulausu']);
         $sqlPlanes = "SELECT codplan, descripcion, codigosunspsc, clasificador FROM contraplancompras WHERE vigencia = '$vigencia' ORDER BY id ASC";
         $resPlanes = mysqli_query($linkbd, $sqlPlanes);
-        while ($rowPlanes = mysqli_fetch_row($resPlanes)) {
+        while ($rowPlanes = ($resPlanes ? mysqli_fetch_row($resPlanes) : null)) {
             
             array_push($planes, $rowPlanes);
         }
@@ -43,7 +43,7 @@
 
             $sqlName = "SELECT nombre FROM productospaa WHERE codigo = '$cod' AND estado = 'S'";
             $resName = mysqli_query($linkbd, $sqlName);
-            $rowName = mysqli_fetch_row($resName);
+            $rowName = ($resName ? mysqli_fetch_row($resName) : null);
 
             $datosTemp['id'] = $cod;
             $datosTemp['nombre'] = $rowName[0];

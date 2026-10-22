@@ -1,7 +1,7 @@
 <?php
     require_once '../../../Librerias/core/Helpers.php';
     require_once '../../../Librerias/core/Mysql.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
     /*ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ALL);*/
@@ -41,14 +41,14 @@
             WHERE cp.estado = 'S' AND cp.vigencia =$this->intVigencia ORDER BY cpp.id DESC";
             $request = $this->select_all($sql);
             // Proyectos inversion con traslados
-            $total = count($request);
+            $total = count(is_array($request ?? null) ? $request : []);
             for ($i=0; $i < $total ; $i++) {
                 $element = $request[$i];
                 $sql="SELECT bpim,programatico,fuente,codigo_vigenciag,medio_pago FROM ccpet_traslados WHERE bpim = '$element[codigo]' AND programatico = '$element[indicador]' AND vigencia = $this->intVigencia";
                 $arrTraslado = $this->select_all($sql);
                 foreach ($arrTraslado as $det) {
                     if($element['codigo']==$det['bpim'] && $element['indicador']==$det['programatico']){
-                        $arrExiste = array_filter($request,function($e) use($det){
+                        $arrExiste = array_filter(is_array($request ?? null) ? $request : [],function($e) use($det){
                             return $det['bpim']==$e['codigo'] && $det['programatico'] == $e['indicador'] && $det['fuente'] == $e['fuente'];
                         });
                         if(empty($arrExiste)){
@@ -62,14 +62,14 @@
                 }
             }
             // Proyectos inversion con adición
-            $total = count($request);
+            $total = count(is_array($request ?? null) ? $request : []);
             for ($i=0; $i < $total ; $i++) {
                 $element = $request[$i];
                 $sql="SELECT bpim,programatico,fuente,codigo_vigenciag,medio_pago FROM ccpet_adiciones WHERE bpim = '$element[codigo]' AND programatico = '$element[indicador]' AND vigencia = $this->intVigencia";
                 $arrTraslado = $this->select_all($sql);
                 foreach ($arrTraslado as $det) {
                     if($element['codigo']==$det['bpim'] && $element['indicador']==$det['programatico']){
-                        $arrExiste = array_filter($request,function($e) use($det){
+                        $arrExiste = array_filter(is_array($request ?? null) ? $request : [],function($e) use($det){
                             return $det['bpim']==$e['codigo'] && $det['programatico'] == $e['indicador'] && $det['fuente'] == $e['fuente'];
                         });
                         if(empty($arrExiste)){

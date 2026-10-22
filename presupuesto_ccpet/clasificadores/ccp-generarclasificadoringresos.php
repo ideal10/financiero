@@ -4,7 +4,7 @@
     require '../../funciones.inc';
  
     if (session_status() === PHP_SESSION_NONE) {
-        session_start();
+        if (session_status() === PHP_SESSION_NONE) { session_start(); }
     }
 
 	$linkbd = conectar_v7();
@@ -30,7 +30,7 @@
 
         $sqlrIni = "SELECT DISTINCT cuenta, fuente FROM ccpetinicialing WHERE vigencia = '".$vigencia."'";
         $resIni = mysqli_query($linkbd, $sqlrIni);
-        while($rowIni = mysqli_fetch_row($resIni)){
+        while($rowIni = ($resIni ? mysqli_fetch_row($resIni) : null)){
             $rubro = '';
             $rubroNom = [];
             $rubro = $rowIni[0]."*".$rowIni[1];
@@ -41,7 +41,7 @@
 
         $sqlrAd = "SELECT DISTINCT cuenta, fuente FROM ccpet_adiciones WHERE vigencia = '".$vigencia."' AND cuenta != '' AND tipo_cuenta = 'I'";
         $respAd = mysqli_query($linkbd, $sqlrAd);
-        while($rowAd = mysqli_fetch_row($respAd)){
+        while($rowAd = ($respAd ? mysqli_fetch_row($respAd) : null)){
             $rubro = '';
             $rubroNom = [];
             $rubro = $rowAd[0]."*".$rowAd[1];
@@ -53,7 +53,7 @@
         $sqlrEjecucion = "SELECT tsad.rubro, tsad.fuente FROM tesoreservas AS tsa, tesoreservas_det AS tsad WHERE tsa.estado = 'S' AND tsa.id = tsad.id_reserva AND tsa.vigencia = '".$vigencia."' UNION SELECT tsad.rubro, tsad.fuente FROM tesosuperavit AS tsa, tesosuperavit_det AS tsad WHERE tsa.estado = 'S' AND tsa.id = tsad.id_tesosuperavit AND tsa.vigencia = '".$vigencia."' UNION SELECT cuenta, fuente FROM pptorecibocajappto WHERE vigencia = '".$vigencia."' UNION SELECT cuenta, fuente FROM pptosinrecibocajappto WHERE vigencia = '".$vigencia."' UNION SELECT cuenta, fuente FROM pptonotasbanppto WHERE vigencia = '".$vigencia."' UNION SELECT cuenta, fuente FROM pptoingtranppto WHERE vigencia = '".$vigencia."' UNION SELECT cuenta, fuente FROM pptoretencionpago WHERE vigencia = '".$vigencia."' UNION SELECT cuenta, fuente FROM srv_recaudo_factura_ppto WHERE vigencia = '".$vigencia."'";
 
         $respEjecucion = mysqli_query($linkbd, $sqlrEjecucion);
-        while($rowEjecucion = mysqli_fetch_row($respEjecucion)){
+        while($rowEjecucion = ($respEjecucion ? mysqli_fetch_row($respEjecucion) : null)){
             $rubro = '';
             $rubroNom = [];
             $rubro = $rowEjecucion[0]."*".$rowEjecucion[1];
@@ -72,13 +72,13 @@
                             IF(codigo_auxiliar IS NULL OR codigo_auxiliar = '', nombre, CONCAT(nombre, '-', nombre_auxiliar)) AS nombre,
                             tipo, nivel FROM cuentasingresosccpet WHERE version = $maxVersion $criterioDependencia";
         $respAccounts = mysqli_query($linkbd, $sqlrAccounts);
-        while($rowAccounts = mysqli_fetch_row($respAccounts)){
+        while($rowAccounts = ($respAccounts ? mysqli_fetch_row($respAccounts) : null)){
             array_push($accounts, $rowAccounts);
         }
 
         $sqlrFuentes = "SELECT codigo_fuente, nombre FROM ccpet_fuentes_cuipo";
         $respFuentes = mysqli_query($linkbd, $sqlrFuentes);
-        while($rowFuentes = mysqli_fetch_row($respFuentes)){
+        while($rowFuentes = ($respFuentes ? mysqli_fetch_row($respFuentes) : null)){
             array_push($fuentes, $rowFuentes);
         }
 
@@ -98,7 +98,7 @@
 
         $sqlrIni = "SELECT DISTINCT cuenta, fuente FROM ccpetinicialing WHERE vigencia = '".$vigencia."'";
         $resIni = mysqli_query($linkbd, $sqlrIni);
-        while($rowIni = mysqli_fetch_row($resIni)){
+        while($rowIni = ($resIni ? mysqli_fetch_row($resIni) : null)){
             $rubro = '';
             $rubroNom = [];
             $rubro = $rowIni[0]."-".$rowIni[1];
@@ -109,7 +109,7 @@
 
         $sqlrAd = "SELECT DISTINCT cuenta, fuente FROM ccpet_adiciones WHERE vigencia = '".$vigencia."' AND cuenta != '' AND tipo_cuenta = 'I'";
         $respAd = mysqli_query($linkbd, $sqlrAd);
-        while($rowAd = mysqli_fetch_row($respAd)){
+        while($rowAd = ($respAd ? mysqli_fetch_row($respAd) : null)){
             $rubro = '';
             $rubroNom = [];
             $rubro = $rowAd[0]."-".$rowAd[1];
@@ -121,7 +121,7 @@
         $sqlrEjecucion = "SELECT tsad.rubro, tsad.fuente FROM tesoreservas AS tsa, tesoreservas_det AS tsad WHERE tsa.estado = 'S' AND tsa.id = tsad.id_reserva AND tsa.vigencia = '".$vigencia."' UNION SELECT tsad.rubro, tsad.fuente FROM tesosuperavit AS tsa, tesosuperavit_det AS tsad WHERE tsa.estado = 'S' AND tsa.id = tsad.id_tesosuperavit AND tsa.vigencia = '".$vigencia."' UNION SELECT cuenta, fuente FROM pptorecibocajappto WHERE vigencia = '".$vigencia."' UNION SELECT cuenta, fuente FROM pptosinrecibocajappto WHERE vigencia = '".$vigencia."' UNION SELECT cuenta, fuente FROM pptonotasbanppto WHERE vigencia = '".$vigencia."' UNION SELECT cuenta, fuente FROM pptoingtranppto WHERE vigencia = '".$vigencia."' UNION SELECT cuenta, fuente FROM pptoretencionpago WHERE vigencia = '".$vigencia."' UNION SELECT cuenta, fuente FROM srv_recaudo_factura_ppto WHERE vigencia = '".$vigencia."'";
 
         $respEjecucion = mysqli_query($linkbd, $sqlrEjecucion);
-        while($rowEjecucion = mysqli_fetch_row($respEjecucion)){
+        while($rowEjecucion = ($respEjecucion ? mysqli_fetch_row($respEjecucion) : null)){
             $rubro = '';
             $rubroNom = [];
             $rubro = $rowEjecucion[0]."-".$rowEjecucion[1];
@@ -135,13 +135,13 @@
                             IF(codigo_auxiliar IS NULL OR codigo_auxiliar = '', nombre, CONCAT(nombre, '-', nombre_auxiliar)) AS nombre,
                             tipo, nivel FROM cuentasingresosccpet WHERE version = $maxVersion";
         $respAccounts = mysqli_query($linkbd, $sqlrAccounts);
-        while($rowAccounts = mysqli_fetch_row($respAccounts)){
+        while($rowAccounts = ($respAccounts ? mysqli_fetch_row($respAccounts) : null)){
             array_push($accounts, $rowAccounts);
         }
 
         $sqlrFuentes = "SELECT codigo_fuente, nombre FROM ccpet_fuentes_cuipo";
         $respFuentes = mysqli_query($linkbd, $sqlrFuentes);
-        while($rowFuentes = mysqli_fetch_row($respFuentes)){
+        while($rowFuentes = ($respFuentes ? mysqli_fetch_row($respFuentes) : null)){
             array_push($fuentes, $rowFuentes);
         }
 
@@ -159,7 +159,7 @@
             $sqlr = "SELECT rubros, nombre, tipo FROM ccpet_clasificadoringresos_det WHERE id_clasificador = $id_clasificador AND tipo = 'C' ORDER BY rubros ASC";
             $res = mysqli_query($linkbd, $sqlr);
         
-            while ($row = mysqli_fetch_row($res)) {
+            while ($row = ($res ? mysqli_fetch_row($res) : null)) {
                 array_push($clasificadorSelDet, $row);
             }
         }
@@ -192,7 +192,7 @@
 
     if($action == 'guardarDet'){
 
-        for($x = 0; $x < count($_POST["detallesAd"]); $x++){
+        for($x = 0; $x < count(is_array($_POST["detallesAd"] ?? null) ? $_POST["detallesAd"] : []); $x++){
             $rubro = '';
             $nombre = '';
             $tipo = '';
@@ -216,7 +216,7 @@
         $sqlrD = "DELETE FROM ccpet_clasificadoringresos_det WHERE id_clasificador = $id_clasificador";
         mysqli_query($linkbd, $sqlrD);
         
-        for($x = 0; $x < count($_POST["detallesAd"]); $x++){
+        for($x = 0; $x < count(is_array($_POST["detallesAd"] ?? null) ? $_POST["detallesAd"] : []); $x++){
             $rubro = '';
             $nombre = '';
             $tipo = '';

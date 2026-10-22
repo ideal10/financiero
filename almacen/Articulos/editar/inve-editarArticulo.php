@@ -39,13 +39,13 @@
                 $this->strNombre = $nombre;
                 $this->strCodigoBien = $codunspsc;
                 $this->strUnidadMedida = $medida;
-                $request = mysqli_query($this->linkbd,"SELECT * FROM almarticulos WHERE CONCAT(grupoinven,codigo) = $this->strCodigoArticulo")->fetch_assoc();
+                $request = (($__q = mysqli_query($this->linkbd, "SELECT * FROM almarticulos WHERE CONCAT(grupoinven,codigo) = $this->strCodigoArticulo")) ? $__q->fetch_assoc() : null);
                 if(!empty($request)){
                     $sql="UPDATE almarticulos SET nombre='$this->strNombre',codunspsc='$this->strCodigoBien' 
                     WHERE CONCAT(grupoinven,codigo) = $this->strCodigoArticulo";
                     $request = mysqli_query($this->linkbd,$sql);
                     if($request > 0){
-                        $request = mysqli_query($this->linkbd,"SELECT articulo FROM almarticulos_det WHERE articulo = '$this->strCodigoArticulo'")->fetch_assoc();
+                        $request = (($__q = mysqli_query($this->linkbd, "SELECT articulo FROM almarticulos_det WHERE articulo = '$this->strCodigoArticulo'")) ? $__q->fetch_assoc() : null);
                         if(!empty($request)){
                             $request = mysqli_query($this->linkbd,"UPDATE almarticulos_det SET unidad='$this->strUnidadMedida' 
                             WHERE articulo = '$this->strCodigoArticulo'");
@@ -69,28 +69,28 @@
         }
         public function getData ($strCodigoArticulo){
             $this->strCodigoArticulo = $strCodigoArticulo;
-            $request['articulo'] = mysqli_query(
+            $request['articulo'] = (($__q = mysqli_query(
                 $this->linkbd,
                 "SELECT codigo,nombre,codunspsc,grupoinven,estado FROM almarticulos WHERE CONCAT(grupoinven,codigo) = $this->strCodigoArticulo"
-            )->fetch_assoc();
+            )) ? $__q->fetch_assoc() : null);
             if(!empty($request['articulo'])){
                 $this->strCodigoBien = $request['articulo']['codunspsc'];
 
-                $request['articulo']['unidad'] = mysqli_query(
+                $request['articulo']['unidad'] = ((($__q = mysqli_query(
                     $this->linkbd,
                     "SELECT unidad FROM almarticulos_det WHERE articulo = '$this->strCodigoArticulo'"
-                )->fetch_assoc()['unidad'];
-                $request['articulo']['nombre_cpc'] = mysqli_query(
+                )) && ($__r = $__q->fetch_assoc())) ? ($__r['unidad'] ?? null) : null);
+                $request['articulo']['nombre_cpc'] = ((($__q = mysqli_query(
                     $this->linkbd,
                     "SELECT titulo FROM ccpetbienestransportables 
                     WHERE grupo ='$this->strCodigoBien'"
-                )->fetch_assoc()['titulo'];
-                $request['grupos'] = mysqli_fetch_all(mysqli_query($this->linkbd,"SELECT * FROM almgrupoinv WHERE estado='S' ORDER BY codigo"),MYSQLI_ASSOC);
-                $request['unidades'] = mysqli_fetch_all(mysqli_query($this->linkbd,"SELECT * FROM dominios WHERE nombre_dominio='unidad_medida' AND tipo='S' ORDER BY descripcion_valor"),MYSQLI_ASSOC);
-                $request['bienes'] = mysqli_fetch_all(mysqli_query($this->linkbd,
+                )) && ($__r = $__q->fetch_assoc())) ? ($__r['titulo'] ?? null) : null);
+                $request['grupos'] = (($__q = mysqli_query($this->linkbd, "SELECT * FROM almgrupoinv WHERE estado='S' ORDER BY codigo")) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
+                $request['unidades'] = (($__q = mysqli_query($this->linkbd, "SELECT * FROM dominios WHERE nombre_dominio='unidad_medida' AND tipo='S' ORDER BY descripcion_valor")) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
+                $request['bienes'] = (($__q = mysqli_query($this->linkbd,
                         "SELECT grupo, titulo 
                         FROM ccpetbienestransportables 
-                        WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables)  AND LENGTH(grupo) = 7 ORDER BY grupo ASC"),MYSQLI_ASSOC);
+                        WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables)  AND LENGTH(grupo) = 7 ORDER BY grupo ASC")) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
                 $arrResponse = array("status"=>true,"data"=>$request);
             }else{
                 $arrResponse = array("status"=>false);
@@ -101,17 +101,17 @@
         public function search(string $option,string $search){
             if($search!=""){
                 if($option == "clasificacion"){
-                    $request = mysqli_fetch_all(mysqli_query($this->linkbd,
+                    $request = (($__q = mysqli_query($this->linkbd,
                     "SELECT grupo, titulo 
                     FROM ccpetbienestransportables 
                     WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables)  AND LENGTH(grupo) = 7 AND (grupo LIKE '$search%' OR titulo LIKE '%$search%') 
-                    ORDER BY grupo ASC"),MYSQLI_ASSOC);
+                    ORDER BY grupo ASC")) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
                 }else if($option=="cod_bien"){
-                    $request = mysqli_query($this->linkbd,
+                    $request = (($__q = mysqli_query($this->linkbd,
                     "SELECT grupo, titulo 
                     FROM ccpetbienestransportables 
                     WHERE version = (SELECT MAX(version) FROM ccpetbienestransportables) AND LENGTH(grupo) = 7 AND grupo='$search'"
-                    )->fetch_assoc();
+                    )) ? $__q->fetch_assoc() : null);
                 }
                 if(!empty($request)){
                     $arrResponse = array("status"=>true,"msg"=>"Datos encontrados","data"=>$request);

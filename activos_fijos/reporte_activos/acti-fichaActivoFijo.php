@@ -2,7 +2,7 @@
 	require_once '../../comun.inc';
     require '../../funciones.inc';
     require '../../conversor.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -20,36 +20,36 @@
         $placa = $_POST['placa'];
 
         $sqlActivos = "SELECT DET.placa, DET.nombre, CAB.fechareg, DET.fechacom, DET.fechact, DET.clasificacion, DET.grupo, DET.tipo, DET.referencia, DET.modelo, DET.serial, DET.prototipo, DET.area, DET.ubicacion, DET.cc, DET.dispoact, DET.estadoactivo, DET.foto FROM acticrearact_det AS DET INNER JOIN acticrearact AS CAB ON CAB.codigo = DET.codigo WHERE DET.placa = '$placa' AND DET.estado='S'";
-        $rowActivos = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlActivos));
+        $rowActivos = (($__q = mysqli_query($linkbd, $sqlActivos)) ? mysqli_fetch_assoc($__q) : null);
 
         $fechaRegistro = date("d/m/Y", strtotime($rowActivos['fechareg']));
         $fechaCompra = date("d/m/Y", strtotime($rowActivos['fechacom']));
         $fechaActivacion = date("d/m/Y", strtotime($rowActivos['fechact']));
 
         $sqlValorActi = "SELECT COALESCE(SUM(valdebito),0) FROM comprobante_det WHERE tipo_comp = '70' AND numacti = '$rowActivos[placa]'";
-        $rowValorActi = mysqli_fetch_row(mysqli_query($linkbd, $sqlValorActi));
+        $rowValorActi = (($__q = mysqli_query($linkbd, $sqlValorActi)) ? mysqli_fetch_row($__q) : null);
 
         $valorActivo = $rowValorActi[0];
 
         $sqlDep = "SELECT COALESCE(SUM(valcredito),0) FROM comprobante_det WHERE (tipo_comp = '78' OR tipo_comp = '22') AND numacti = '$rowActivos[placa]'";
-        $rowDep = mysqli_fetch_row(mysqli_query($linkbd, $sqlDep));
+        $rowDep = (($__q = mysqli_query($linkbd, $sqlDep)) ? mysqli_fetch_row($__q) : null);
 
         $valorDepreciado = $rowDep[0];
 
         $valorCorreccion = 0;
 
         $sqlClase = "SELECT nombre FROM actipo WHERE codigo = '$rowActivos[clasificacion]' AND niveluno = '0' AND estado = 'S'";
-        $rowClase = mysqli_fetch_row(mysqli_query($linkbd, $sqlClase));
+        $rowClase = (($__q = mysqli_query($linkbd, $sqlClase)) ? mysqli_fetch_row($__q) : null);
 
         $clase = $rowActivos['clasificacion'] . " - " . $rowClase[0];
 
         $sqlGrupo = "SELECT nombre FROM actipo WHERE codigo = '$rowActivos[grupo]' AND niveluno='$rowActivos[clasificacion]' AND estado = 'S'";
-        $rowGrupo = mysqli_fetch_row(mysqli_query($linkbd, $sqlGrupo));
+        $rowGrupo = (($__q = mysqli_query($linkbd, $sqlGrupo)) ? mysqli_fetch_row($__q) : null);
 
         $grupo = $rowActivos['grupo'] . " - " . $rowGrupo[0];
 
         $sqlTipo = "SELECT nombre FROM actipo WHERE codigo = '$rowActivos[tipo]' AND niveluno = '$rowActivos[grupo]' AND niveldos = '$rowActivos[clasificacion]' AND estado = 'S'";
-        $rowTipo = mysqli_fetch_row(mysqli_query($linkbd, $sqlTipo));
+        $rowTipo = (($__q = mysqli_query($linkbd, $sqlTipo)) ? mysqli_fetch_row($__q) : null);
 
         $tipo = $rowActivos['tipo'] . " - " . $rowTipo[0];
 
@@ -58,22 +58,22 @@
         $area = $rowActivos['area'];
 
         $sqlUbicacion = "SELECT nombre FROM actiubicacion WHERE estado = 'S' AND id_cc = '$rowActivos[ubicacion]'";
-        $rowUbicacion = mysqli_fetch_row(mysqli_query($linkbd, $sqlUbicacion));
+        $rowUbicacion = (($__q = mysqli_query($linkbd, $sqlUbicacion)) ? mysqli_fetch_row($__q) : null);
 
         $ubicacion = $rowActivos['ubicacion'];
 
         $sqlCentroCosto = "SELECT nombre FROM centrocosto WHERE estado = 'S' AND id_cc = '$rowActivos[cc]'";
-        $rowCentroCosto = mysqli_fetch_row(mysqli_query($linkbd, $sqlCentroCosto));
+        $rowCentroCosto = (($__q = mysqli_query($linkbd, $sqlCentroCosto)) ? mysqli_fetch_row($__q) : null);
 
         $cc = $rowActivos['cc'] . " - " . $rowCentroCosto[0];
 
         $sqlDisposicion = "SELECT nombre FROM acti_disposicionactivos WHERE estado = 'S' AND id = '$rowActivos[dispoact]'";
-        $rowDisposicion = mysqli_fetch_row(mysqli_query($linkbd, $sqlDisposicion));
+        $rowDisposicion = (($__q = mysqli_query($linkbd, $sqlDisposicion)) ? mysqli_fetch_row($__q) : null);
 
         $disposicion = $rowActivos['dispoact'] . " - " . $rowDisposicion[0];
 
         $sqlTercero = "SELECT tercero FROM acticrearact_det_responsable WHERE placa = '$placa' AND estado = 'S'";
-        $rowTercero = mysqli_fetch_row(mysqli_query($linkbd,$sqlTercero));
+        $rowTercero = (($__q = mysqli_query($linkbd, $sqlTercero)) ? mysqli_fetch_row($__q) : null);
 
         $responsable = buscatercero($rowTercero[0]);
         $responsable = $rowTercero[0] . " - " . $responsable;

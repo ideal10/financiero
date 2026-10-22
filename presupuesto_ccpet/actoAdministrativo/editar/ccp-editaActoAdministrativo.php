@@ -1,7 +1,7 @@
 <?php
     require_once '../../../comun.inc';
     require '../../../funciones.inc';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
     $linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -20,7 +20,7 @@
         $actoAdministrativo = array();
         
         $sqlAcuerdo = "SELECT * FROM ccpetacuerdos WHERE id_acuerdo = $actoId";
-        $rowAcuerdo = mysqli_fetch_row(mysqli_query($linkbd, $sqlAcuerdo));
+        $rowAcuerdo = (($__q = mysqli_query($linkbd, $sqlAcuerdo)) ? mysqli_fetch_row($__q) : null);
 
         array_push($actoAdministrativo, $rowAcuerdo);
 

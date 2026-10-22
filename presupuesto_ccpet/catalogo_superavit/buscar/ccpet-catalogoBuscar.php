@@ -5,7 +5,7 @@
     /*ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ALL);*/
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
     //dep($_POST);exit;
     if($_POST){
         $obj = new Plantilla();
@@ -48,9 +48,9 @@
             $sql = "SELECT codigo,nombre
             FROM ccpet_catalogo_superavit $s
             ORDER BY id DESC LIMIT $startRows, $perPage";
-            $arrData = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $arrData = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
 
-            $totalRows = mysqli_query($this->linkbd,"SELECT count(*) as total FROM ccpet_catalogo_superavit $s")->fetch_assoc()['total'];
+            $totalRows = ((($__q = mysqli_query($this->linkbd, "SELECT count(*) as total FROM ccpet_catalogo_superavit $s")) && ($__r = $__q->fetch_assoc())) ? ($__r['total'] ?? null) : null);
             $totalPages = $totalRows > 0 ? ceil($totalRows/$perPage) : 1;
             $arrResponse = array("status"=>true,"data"=>$arrData,"total"=>$totalRows,"total_pages"=>$totalPages);
             return $arrResponse;

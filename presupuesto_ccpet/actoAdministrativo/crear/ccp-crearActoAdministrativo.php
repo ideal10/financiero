@@ -1,7 +1,7 @@
 <?php
     require_once '../../../comun.inc';
     require '../../../funciones.inc';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
     $linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -27,7 +27,7 @@
 
        $sqlValidacion = "SELECT * FROM ccpetacuerdos WHERE consecutivo = '$numero' AND tipo_acto_adm = '$tipoActo' AND vigencia = '$vigencia' AND estado != 'N'";
        $resValidacion = mysqli_query($linkbd, $sqlValidacion);
-       $valida = mysqli_num_rows($resValidacion);
+       $valida = ($resValidacion ? mysqli_num_rows($resValidacion) : 0);
 
         if ($valida == 0) {
             $out['validaCod'] = false;

@@ -11,7 +11,7 @@
     /*ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ALL);*/
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
     if($_POST){
         $obj = new Plantilla();
         if($_POST['action']=="get"){
@@ -35,7 +35,7 @@
             $this->linkbd->set_charset("utf8");
             $this->strVigencia = date("Y");
             $this->intComp = 1;
-            $this->strTercero = mysqli_query($this->linkbd, "SELECT nit FROM configbasica WHERE estado='S'")->fetch_assoc()['nit'];
+            $this->strTercero = ((($__q = mysqli_query($this->linkbd, "SELECT nit FROM configbasica WHERE estado='S'")) && ($__r = $__q->fetch_assoc())) ? ($__r['nit'] ?? null) : null);
         }
         public function getProgreso(){
             if(!empty($_SESSION)){
@@ -55,7 +55,7 @@
                 $request = $this->selectData()['predios'];
                 if(!empty($request)){
                     $grupos_det = 400;
-                    $total = count($request);
+                    $total = count(is_array($request ?? null) ? $request : []);
                     $total_comp = ceil($total/$grupos_det);
                     $index = 0;
                     for ($i=0; $i < $total_comp ; $i++) {
@@ -137,7 +137,7 @@
             //Traigo predios registrados en detalle
             $sqlCompDet = "SELECT cedula_catastral FROM comprobante_det
             WHERE vigencia = '$this->strVigencia' AND cedula_catastral != ''";
-            $request_comp_det = mysqli_fetch_all(mysqli_query($this->linkbd,$sqlCompDet),MYSQLI_ASSOC);
+            $request_comp_det = (($__q = mysqli_query($this->linkbd, $sqlCompDet)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
             $arrPrediosCompDet = array_values(array_unique(array_column($request_comp_det,'cedula_catastral')));
 
             foreach ($data as $value) {
@@ -189,11 +189,11 @@
                 array_push($arrPredios,$fila);
             }
 
-            return array("predios"=>$arrPredios,"resultados"=>count($arrPredios));
+            return array("predios"=>$arrPredios,"resultados"=>count(is_array($arrPredios ?? null) ? $arrPredios : []));
         }
         public function selectConsecutivoComp(){
             $sql = "SELECT MAX(numerotipo) as consecutivo FROM comprobante_cab WHERE tipo_comp = 1";
-            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['consecutivo']+1;
+            $request = ((($__q = mysqli_query($this->linkbd, $sql)) && ($__r = $__q->fetch_assoc())) ? ($__r['consecutivo'] ?? null) : null)+1;
             return $request;
         }
         public function insertComprobante(){

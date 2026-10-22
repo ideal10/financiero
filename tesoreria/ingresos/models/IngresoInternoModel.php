@@ -1,7 +1,7 @@
 <?php
     require_once '../../../Librerias/core/Helpers.php';
     require_once '../../../Librerias/core/Mysql.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
     /*ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ALL);*/
@@ -57,7 +57,7 @@
             ORDER BY id_recaudo DESC";
             $request = $this->select_all($sql);
             if(!empty($request)){
-                $total = count($request);
+                $total = count(is_array($request ?? null) ? $request : []);
                 for ($i=0; $i < $total; $i++) {
                     $id = $request[$i]['codigo'];
                     $request[$i]['nombre'] = getNombreTercero($request[$i]['tercero']);
@@ -450,13 +450,13 @@
             $request = $this->select_all($sql);
 
             if(!empty($request)){
-                $total = count($request);
+                $total = count(is_array($request ?? null) ? $request : []);
                 for ($i=0; $i < $total; $i++) {
                     $request[$i]['nombre'] = getNombreTercero($request[$i]['tercero']);
                     $request[$i]['total_format'] = formatNum($request[$i]['valor']);
                 }
             }
-            $total_registros = count($requesFull);
+            $total_registros = count(is_array($requesFull ?? null) ? $requesFull : []);
 
             $totalPages = intval($total_registros > 0 ? ceil($total_registros/$limite_pagina) : 0);
             $totalPages = $totalPages == 0 ? 1 : $totalPages;
@@ -482,7 +482,7 @@
             WHERE tr.id_recibos = $this->intConsecutivo";
             $request = $this->select_all($sql);
             if(!empty($request)){
-                $total = count($request);
+                $total = count(is_array($request ?? null) ? $request : []);
                 for ($i=0; $i < $total; $i++) {
                     $id = $request[$i]['id_recaudo'];
                     $idRecibo = $request[$i]['id_recibos'];

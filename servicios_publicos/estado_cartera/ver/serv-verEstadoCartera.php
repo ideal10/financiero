@@ -3,7 +3,7 @@
     require '../../../funciones.inc';
     require '../../../funcionesSP.inc.php';
 
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
     
     if($_POST){
         
@@ -29,7 +29,7 @@
             if($codigo!=""){
                 $this->strCodigoUsuario = $codigo;
                 $sql="SELECT id,id_tercero,id_barrio,id_estrato,estado FROM srvclientes WHERE cod_usuario=$this->strCodigoUsuario";
-                $requestUser = mysqli_query($this->linkbd,$sql)->fetch_assoc();
+                $requestUser = (($__q = mysqli_query($this->linkbd, $sql)) ? $__q->fetch_assoc() : null);
                 if(!empty($requestUser)){
                     if($requestUser['estado']=="S"){
                         $this->intIdTercero = $requestUser['id_tercero'];
@@ -38,26 +38,26 @@
                         $this->intIdCliente = $requestUser['id'];
 
                         //DATOS USUARIO
-                        $request['usuario']['nombre'] = mysqli_query($this->linkbd,"SELECT CASE WHEN razonsocial IS NULL OR razonsocial = '' 
+                        $request['usuario']['nombre'] = ((($__q = mysqli_query($this->linkbd,"SELECT CASE WHEN razonsocial IS NULL OR razonsocial = '' 
                         THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2) 
-                        ELSE razonsocial END AS nombre FROM terceros WHERE id_tercero = $this->intIdTercero")->fetch_assoc()['nombre'];
+                        ELSE razonsocial END AS nombre FROM terceros WHERE id_tercero = $this->intIdTercero")) && ($__r = $__q->fetch_assoc())) ? ($__r['nombre'] ?? null) : null);
                         
-                        $request['usuario']['barrio'] = mysqli_query($this->linkbd,
-                        "SELECT nombre FROM srvbarrios WHERE id = $this->intIdBarrio")->fetch_assoc()['nombre'];
+                        $request['usuario']['barrio'] = ((($__q = mysqli_query($this->linkbd,
+                        "SELECT nombre FROM srvbarrios WHERE id = $this->intIdBarrio")) && ($__r = $__q->fetch_assoc())) ? ($__r['nombre'] ?? null) : null);
 
-                        $request['usuario']['estrato']= mysqli_query($this->linkbd,
-                        "SELECT descripcion FROM srvestratos WHERE id = $this->intIdEstrato")->fetch_assoc()['descripcion'];
+                        $request['usuario']['estrato']= ((($__q = mysqli_query($this->linkbd,
+                        "SELECT descripcion FROM srvestratos WHERE id = $this->intIdEstrato")) && ($__r = $__q->fetch_assoc())) ? ($__r['descripcion'] ?? null) : null);
 
-                        $request['usuario']['direccion']= mysqli_query($this->linkbd,
-                        "SELECT direccion FROM srvdireccion_cliente  WHERE id = $this->intIdCliente")->fetch_assoc()['direccion'];
+                        $request['usuario']['direccion']= ((($__q = mysqli_query($this->linkbd,
+                        "SELECT direccion FROM srvdireccion_cliente  WHERE id = $this->intIdCliente")) && ($__r = $__q->fetch_assoc())) ? ($__r['direccion'] ?? null) : null);
                         //DATOS FACTURAS
-                        $arrFacturas = mysqli_fetch_all(mysqli_query($this->linkbd,
-                        "SELECT id_corte,numero_facturacion FROM srvcortes_detalle WHERE id_cliente = $this->intIdCliente"),MYSQLI_ASSOC);
-                        $rows = count($arrFacturas);
+                        $arrFacturas = (($__q = mysqli_query($this->linkbd,
+                        "SELECT id_corte,numero_facturacion FROM srvcortes_detalle WHERE id_cliente = $this->intIdCliente")) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
+                        $rows = count(is_array($arrFacturas ?? null) ? $arrFacturas : []);
                         for ($i=0; $i < $rows; $i++) { 
                             $idCorte = $arrFacturas[$i]['id_corte'];
-                            $arrFacturas[$i]['fecha'] = mysqli_query($this->linkbd,
-                            "SELECT fecha_impresion as fecha FROM srvcortes WHERE numero_corte = $idCorte")->fetch_assoc()['fecha'];
+                            $arrFacturas[$i]['fecha'] = ((($__q = mysqli_query($this->linkbd,
+                            "SELECT fecha_impresion as fecha FROM srvcortes WHERE numero_corte = $idCorte")) && ($__r = $__q->fetch_assoc())) ? ($__r['fecha'] ?? null) : null);
                             if($idCorte == 1){
                                 $valorFactura =  consultaValorFactura($arrFacturas[$i]['numero_facturacion']);
                             }else{
@@ -67,13 +67,13 @@
                             $arrFacturas[$i]['valor_factura'] = $valorFactura;
                         }
                         $request['movimientos']['facturas'] = $arrFacturas;
-                        $request['movimientos']['pagos'] = mysqli_fetch_all(mysqli_query($this->linkbd,
+                        $request['movimientos']['pagos'] = (($__q = mysqli_query($this->linkbd,
                         "SELECT codigo_recaudo, valor_pago, fecha_recaudo as fecha 
-                        FROM srv_recaudo_factura WHERE estado != 'REVERSADO' AND id_cliente = $this->intIdCliente"),MYSQLI_ASSOC);
+                        FROM srv_recaudo_factura WHERE estado != 'REVERSADO' AND id_cliente = $this->intIdCliente")) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
 
-                        $request['movimientos']['acuerdos_pago'] = mysqli_fetch_all(mysqli_query($this->linkbd,
+                        $request['movimientos']['acuerdos_pago'] = (($__q = mysqli_query($this->linkbd,
                         "SELECT codigo_acuerdo, valor_abonado, fecha_acuerdo as fecha 
-                        FROM srv_acuerdo_cab WHERE estado_acuerdo != 'Reversado' AND id_cliente = $this->intIdCliente"),MYSQLI_ASSOC);
+                        FROM srv_acuerdo_cab WHERE estado_acuerdo != 'Reversado' AND id_cliente = $this->intIdCliente")) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
                         
                         $request['movimientos'] = $this->calcMovimientos($request['movimientos']);
                         $arrResponse = array("status"=>true,"data"=>$request);
@@ -103,7 +103,7 @@
                 }
                 return ($fechaA < $fechaB) ? -1 : 1;
             });
-            $arrLength = count($arrMovimientos);
+            $arrLength = count(is_array($arrMovimientos ?? null) ? $arrMovimientos : []);
             for ($i=0; $i < $arrLength; $i++) { 
                 $arrDate = explode("-",$arrMovimientos[$i]['fecha']);
                 $arrMovimientos[$i]['fecha'] = $arrDate[2]."/".$arrDate[1]."/".$arrDate[0];

@@ -3,7 +3,7 @@
     require '../../../funciones.inc';
     require '../../../funcionesSP.inc.php';
 
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
     if($_POST){
 
@@ -43,8 +43,8 @@
                     $arrFechaInicio = explode("/",$fechaInicio);
                     $arrFechaFinal = explode("/",$fechaFinal);
 
-                    $this->dateInicio = date_format(date_create($arrFechaInicio[2]."-".$arrFechaInicio[1]."-".$arrFechaInicio[0]),"Y-m-d");
-                    $this->dateFinal = date_format(date_create($arrFechaFinal[2]."-".$arrFechaFinal[1]."-".$arrFechaFinal[0]),"Y-m-d");
+                    $this->dateInicio = ((($__d = date_create($arrFechaInicio[2]."-".$arrFechaInicio[1]."-".$arrFechaInicio[0])) !== false) ? date_format($__d, "Y-m-d") : "");
+                    $this->dateFinal = ((($__d = date_create($arrFechaFinal[2]."-".$arrFechaFinal[1]."-".$arrFechaFinal[0])) !== false) ? date_format($__d, "Y-m-d") : "");
 
                     $dateRange = " AND fecha >= '$this->dateInicio' AND fecha <= '$this->dateFinal'";
                 }
@@ -67,14 +67,14 @@
                         OR valor_pagar LIKE '$search%') $dateRange
                         ORDER BY fechaorden DESC LIMIT $startRows, $perPage
                 ";
-                $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
-                $totalRows = intval(mysqli_query($this->linkbd,
+                $request = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
+                $totalRows = intval(((($__q = mysqli_query($this->linkbd,
                 "SELECT count(*) as total
                 FROM srv_prescripciones
                 WHERE (cod_usuario LIKE '$search%' OR consecutivo LIKE '$search%'
                 OR num_factura LIKE '$search%' OR descuento LIKE '$search%'
                 OR resolucion LIKE '$search%' OR valor_deuda LIKE '$search%'
-                OR valor_pagar LIKE '$search%') $dateRange")->fetch_assoc()['total']);
+                OR valor_pagar LIKE '$search%') $dateRange")) && ($__r = $__q->fetch_assoc())) ? ($__r['total'] ?? null) : null));
                 $totalPages = $totalRows > 0 ? ceil($totalRows/$perPage) : 1;
                 $arrResponse = array("status"=>true,"data"=>$request,"total"=>$totalRows,"total_pages"=>$totalPages);
             }

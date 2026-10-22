@@ -3,7 +3,7 @@
     require_once '../models/radicarPqr_model.php';
         header('Content-Type: application/json');
 
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
     class radicarController extends radicarModel {
         public function get_data_create() {
@@ -43,7 +43,7 @@
 
                     if ($resp > 0) {
 
-                        if (count($imagenes) > 0) {
+                        if (count(is_array($imagenes ?? null) ? $imagenes : []) > 0) {
                             foreach ($imagenes["tmp_name"] as $key => $img) {
                                 $type = explode("/", $imagenes["type"][$key]);
                                 $resp2 = $this->insertImages($img, $type[1], $consecutivoPqr);

@@ -3,7 +3,7 @@
     require_once '../../../Librerias/core/Mysql.php';
     require_once '../../../PHPExcel/Classes/PHPExcel.php';
     require_once '../../../PHPExcel/Classes/PHPExcel/IOFactory.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
     if (!empty($_SESSION)) {
         $con = new Mysql();
@@ -85,7 +85,7 @@
 
         for ($fila = 5; $fila <= 50; $fila++) {
             $col = 'A';
-            foreach (range(0, count($encabezados1) - 1) as $i) {
+            foreach (range(0, count(is_array($encabezados1 ?? null) ? $encabezados1 : []) - 1) as $i) {
                 $sheet1->getStyle($col . $fila)->applyFromArray($cellStyle);
                 $col++;
             }

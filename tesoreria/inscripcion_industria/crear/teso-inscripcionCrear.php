@@ -5,7 +5,7 @@
     /*ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ALL);*/
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
     //dep($_POST);exit;
     if($_POST){
         $obj = new Plantilla();
@@ -82,16 +82,16 @@
             $arrFechaRegistro = explode("/",$cabecera['fecha_registro']);
             $arrFechaMatricula = explode("/",$cabecera['fecha_registro']);
             $arrFechaInicio = explode("/",$cabecera['fecha_registro']);
-            $cabecera['fecha_registro'] = date_format(date_create($arrFechaRegistro[2]."-".$arrFechaRegistro[1]."-".$arrFechaRegistro[0]),"Y-m-d");
-            $cabecera['fecha_matricula'] = date_format(date_create($arrFechaMatricula[2]."-".$arrFechaMatricula[1]."-".$arrFechaMatricula[0]),"Y-m-d");
-            $cabecera['fecha_inicio'] = date_format(date_create($arrFechaInicio[2]."-".$arrFechaInicio[1]."-".$arrFechaInicio[0]),"Y-m-d");
+            $cabecera['fecha_registro'] = ((($__d = date_create($arrFechaRegistro[2]."-".$arrFechaRegistro[1]."-".$arrFechaRegistro[0])) !== false) ? date_format($__d, "Y-m-d") : "");
+            $cabecera['fecha_matricula'] = ((($__d = date_create($arrFechaMatricula[2]."-".$arrFechaMatricula[1]."-".$arrFechaMatricula[0])) !== false) ? date_format($__d, "Y-m-d") : "");
+            $cabecera['fecha_inicio'] = ((($__d = date_create($arrFechaInicio[2]."-".$arrFechaInicio[1]."-".$arrFechaInicio[0])) !== false) ? date_format($__d, "Y-m-d") : "");
             $revisor = $cabecera['revisor'];
             $representantes = $this->arrData['representantes'];
             $actividades = $this->arrData['actividades'];
             $establecimientos = $this->arrData['establecimientos'];
             $rutas = $this->arrData['rutas'];
             $sql = "SELECT * FROM tesorepresentantelegal WHERE cedulanit = '$cabecera[representante]' AND estado = 'S'";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
 
             if(empty($request)){
                 $sql = "INSERT INTO tesorepresentantelegal(cedulanit,fecha,estado,estado_temporal,matricula,
@@ -153,7 +153,7 @@
         public function insertActividad($id,$data){
             foreach ($data as $d) {
                 $arrDate = explode("/",$d['fecha']);
-                $fecha = date_format(date_create($arrDate[2]."-".$arrDate[1]."-".$arrDate[0]),"Y-m-d");
+                $fecha = ((($__d = date_create($arrDate[2]."-".$arrDate[1]."-".$arrDate[0])) !== false) ? date_format($__d, "Y-m-d") : "");
                 $sql = "INSERT INTO tesoestablecimientociiu(idrepresentantelegal,ciiu,tipo,fecha,estado,matricula)
                 VALUES($id,'$d[codigo]','$d[tipo]','$fecha','S',0)";
                 mysqli_query($this->linkbd,$sql);
@@ -162,7 +162,7 @@
         public function insertEstablecimiento($id,$data){
             foreach ($data as $d) {
                 $arrDate = explode("/",$d['fecha_apertura']);
-                $fecha = date_format(date_create($arrDate[2]."-".$arrDate[1]."-".$arrDate[0]),"Y-m-d");
+                $fecha = ((($__d = date_create($arrDate[2]."-".$arrDate[1]."-".$arrDate[0])) !== false) ? date_format($__d, "Y-m-d") : "");
                 $sql = "INSERT INTO tesoestablecimiento(representante_id,razonsocial,direccion,fechainicio,telefono,correo,valoractivos,empleados,estado)
                 VALUES($id,'$d[nombre]','$d[direccion]','$fecha','$d[telefono]','$d[correo]',$d[activos],$d[empleados],'S')";
                 mysqli_query($this->linkbd,$sql);
@@ -170,7 +170,7 @@
         }
         public function selectConsecutivo(){
             $sql = "SELECT MAX(id) as id FROM tesorepresentantelegal";
-            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['id']+1;
+            $request = ((($__q = mysqli_query($this->linkbd, $sql)) && ($__r = $__q->fetch_assoc())) ? ($__r['id'] ?? null) : null)+1;
             return $request;
         }
         public function selectTerceros($search=""){
@@ -184,8 +184,8 @@
             CASE WHEN razonsocial IS NULL OR razonsocial = ''
             THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)
             ELSE razonsocial END AS nombre FROM terceros $s ORDER BY id_tercero";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
-            $request['results'] = mysqli_query($this->linkbd,"SELECT count(*) as total FROM terceros $s")->fetch_assoc()['total'];
+            $request = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
+            $request['results'] = ((($__q = mysqli_query($this->linkbd, "SELECT count(*) as total FROM terceros $s")) && ($__r = $__q->fetch_assoc())) ? ($__r['total'] ?? null) : null);
             return $request;
         }
         public function selectCodigos($search=""){
@@ -194,8 +194,8 @@
                 $s="AND (nombre LIKE '$search%' OR codigo LIKE '$search%')";
             }
             $sql="SELECT * FROM codigosciiu WHERE porcentaje<>'' $s ORDER BY id";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
-            $request['results'] = mysqli_query($this->linkbd,"SELECT count(*) as total FROM codigosciiu WHERE porcentaje<>'' $s")->fetch_assoc()['total'];
+            $request = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
+            $request['results'] = ((($__q = mysqli_query($this->linkbd, "SELECT count(*) as total FROM codigosciiu WHERE porcentaje<>'' $s")) && ($__r = $__q->fetch_assoc())) ? ($__r['total'] ?? null) : null);
             return $request;
         }
     }

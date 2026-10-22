@@ -3,7 +3,7 @@
 	require_once '../../../comun.inc';
     require '../../../funciones.inc';
     require '../../../conversor.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -24,7 +24,7 @@
         $acuerdoId = $_GET['acuerdoId'];
 
         $sqlAcuerdo = "SELECT numero_acuerdo, fecha, valorreduccion, YEAR(fecha), consecutivo, estado FROM ccpetacuerdos WHERE id_acuerdo = $acuerdoId";
-        $rowAcuerdo = mysqli_fetch_row(mysqli_query($linkbd, $sqlAcuerdo));
+        $rowAcuerdo = (($__q = mysqli_query($linkbd, $sqlAcuerdo)) ? mysqli_fetch_row($__q) : null);
         
 
         $out['fecha'] = date("d/m/Y", strtotime($rowAcuerdo[1]));
@@ -47,29 +47,29 @@
 
         $sqlAdiciones = "SELECT tipo_cuenta, tipo_gasto, seccion_presupuestal, medio_pago, codigo_vigenciag, bpim, programatico, cuenta, fuente, valor FROM ccpet_reducciones WHERE id_acuerdo = $acuerdoId AND vigencia = '$rowAcuerdo[3]'";
         $resAdiciones = mysqli_query($linkbd, $sqlAdiciones);
-        while ($rowAdiciones = mysqli_fetch_row($resAdiciones)) {
+        while ($rowAdiciones = ($resAdiciones ? mysqli_fetch_row($resAdiciones) : null)) {
 
             $datos = array();
 
             $sqlSecPresupuestal = "SELECT nombre FROM pptoseccion_presupuestal WHERE id_seccion_presupuestal = '$rowAdiciones[2]'";
-            $rowSecPresupuestal = mysqli_fetch_row(mysqli_query($linkbd, $sqlSecPresupuestal));
+            $rowSecPresupuestal = (($__q = mysqli_query($linkbd, $sqlSecPresupuestal)) ? mysqli_fetch_row($__q) : null);
 
             $secPresupuestal = $rowAdiciones[2] . " - " . $rowSecPresupuestal[0];
 
             $sqlVigGasto = "SELECT nombre FROM ccpet_vigenciadelgasto WHERE  codigo = '$rowAdiciones[4]'";
-            $rowVigGasto = mysqli_fetch_row(mysqli_query($linkbd, $sqlVigGasto));
+            $rowVigGasto = (($__q = mysqli_query($linkbd, $sqlVigGasto)) ? mysqli_fetch_row($__q) : null);
 
             $vigGasto = $rowAdiciones[4] . " - " . $rowVigGasto[0];
 
             $sqlrProyecto = "SELECT nombre FROM ccpproyectospresupuesto WHERE  codigo = '$rowAdiciones[5]'";
             $resProyecto = mysqli_query($linkbd, $sqlrProyecto);
-            $rowProyecto = mysqli_fetch_row($resProyecto);
+            $rowProyecto = ($resProyecto ? mysqli_fetch_row($resProyecto) : null);
 
             $proyecto = $rowAdiciones[5] . " - " . $rowProyecto[0];
 
             $sqlrProgramatico = "SELECT indicador_producto FROM ccpetproductos WHERE codigo_indicador = '$rowAdiciones[6]'";
             $resProgramatico = mysqli_query($linkbd, $sqlrProgramatico);
-            $rowProgramatico = mysqli_fetch_row($resProgramatico);
+            $rowProgramatico = ($resProgramatico ? mysqli_fetch_row($resProgramatico) : null);
 
             $programatico = $rowAdiciones[6] . " - " . $rowProgramatico[0];
 
@@ -77,19 +77,19 @@
 
                 $sqlrIng = "SELECT nombre, tipo FROM cuentasingresosccpet WHERE version = $maxVersionIngresos AND codigo = '$rowAdiciones[7]' ORDER BY id ASC";
                 $resIng = mysqli_query($linkbd, $sqlrIng);
-                $rowIng = mysqli_fetch_row($resIng);
+                $rowIng = ($resIng ? mysqli_fetch_row($resIng) : null);
             }
             else {
 
                 $sqlrIng = "SELECT nombre, tipo FROM cuentasccpet WHERE version = $maxVersion AND codigo = '$rowAdiciones[7]' ORDER BY id ASC";
                 $resIng = mysqli_query($linkbd, $sqlrIng);
-                $rowIng = mysqli_fetch_row($resIng);
+                $rowIng = ($resIng ? mysqli_fetch_row($resIng) : null);
             }
 
             $cuenta = $rowAdiciones[7] . " - " . $rowIng[0];
 
             $sqlFuente = "SELECT nombre FROM ccpet_fuentes_cuipo WHERE codigo_fuente = '$rowAdiciones[8]'";
-            $rowFuente = mysqli_fetch_row(mysqli_query($linkbd, $sqlFuente));
+            $rowFuente = (($__q = mysqli_query($linkbd, $sqlFuente)) ? mysqli_fetch_row($__q) : null);
             
             $fuente = $rowAdiciones[8] . " - " . $rowFuente[0];
 

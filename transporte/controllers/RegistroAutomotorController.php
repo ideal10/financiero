@@ -3,7 +3,7 @@
     require_once '../../PHPExcel/Classes/PHPExcel.php';
     require_once '../models/RegistroAutomotorModel.php';
 
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
     class RegistroAutomotorController extends RegistroAutomotorModel{
 
         public function getInitialDataCreate(){

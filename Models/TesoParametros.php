@@ -36,7 +36,7 @@
 
 			$res = mysqli_query($linkbd, $sqlr);
 
-			$row = mysqli_fetch_assoc($res);
+			$row = ($res ? mysqli_fetch_assoc($res) : null);
 
 			
 
@@ -58,7 +58,7 @@
 
 			$res = mysqli_query($linkbd, $sqlr);
 
-			$row = mysqli_fetch_assoc($res);
+			$row = ($res ? mysqli_fetch_assoc($res) : null);
 
 			
 
@@ -74,7 +74,7 @@
 
 			$linkbd -> set_charset("utf8");
 
-			$tam = count($datosSave);
+			$tam = count(is_array($datosSave ?? null) ? $datosSave : []);
 
 			$cont = 0;
 

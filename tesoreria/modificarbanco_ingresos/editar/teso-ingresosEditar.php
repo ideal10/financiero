@@ -5,7 +5,7 @@
     /*ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ALL);*/
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
     if($_POST){
         $obj = new Plantilla();
         if($_POST['action']=="search"){
@@ -101,7 +101,7 @@
             INNER JOIN tesosinrecaudos c
             ON r.id_recaudo = c.id_recaudo
             WHERE r.estado !='' AND r.id_recibos = '$codigo'";
-            $request= mysqli_query($this->linkbd,$sql)->fetch_assoc();
+            $request= (($__q = mysqli_query($this->linkbd, $sql)) ? $__q->fetch_assoc() : null);
             if(!empty($request)){
                 $tipos=array('Predial','Industria y Comercio','Otros Recaudos');
                 $request['estado'] = $request['estado'] =="S" ? "Activo" : "Inactivo";
@@ -111,7 +111,7 @@
                 if($request['tipo']==1){ $sqlrt="select tercero from tesoliquidapredial where tesoliquidapredial.idpredial=$idRecaudo";}
                 if($request['tipo']==2){$sqlrt="select tercero from tesoindustria where $idRecaudo=tesoindustria.id_industria";}
                 if($request['tipo']==3){$sqlrt="select tercero from tesorecaudos where tesorecaudos.id_recaudo=$idRecaudo";}
-                $tercero = mysqli_query($this->linkbd,$sqlrt)->fetch_assoc()['tercero'];
+                $tercero = ((($__q = mysqli_query($this->linkbd, $sqlrt)) && ($__r = $__q->fetch_assoc())) ? ($__r['tercero'] ?? null) : null);
                 $request['tercero'] = array(
                     "documento"=>$tercero,
                     "nombre"=>$this->selectTercero($tercero)
@@ -130,8 +130,8 @@
             INNER JOIN cuentasnicsp TB3
             ON TB1.cuenta=TB3.cuenta
             WHERE TB1.estado='S' AND (TB2.razonsocial like '$search%' OR TB1.cuenta like '$search%' OR TB1.ncuentaban like '$search%')";
-            $request['data'] = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
-            $request['results'] = mysqli_query(
+            $request['data'] = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
+            $request['results'] = ((($__q = mysqli_query(
                 $this->linkbd,
                 "SELECT count(*) as total
                 FROM tesobancosctas TB1
@@ -139,7 +139,7 @@
                 ON TB1.tercero = TB2.cedulanit
                 INNER JOIN cuentasnicsp TB3
                 ON TB1.cuenta=TB3.cuenta
-                WHERE TB1.estado='S' AND (TB2.razonsocial like '$search%' OR TB1.cuenta like '$search%' OR TB1.ncuentaban like '$search%')")->fetch_assoc()['total'];
+                WHERE TB1.estado='S' AND (TB2.razonsocial like '$search%' OR TB1.cuenta like '$search%' OR TB1.ncuentaban like '$search%')")) && ($__r = $__q->fetch_assoc())) ? ($__r['total'] ?? null) : null);
             return $request;
         }
         public function selectCuenta($search){
@@ -150,7 +150,7 @@
             INNER JOIN cuentasnicsp TB3
             ON TB1.cuenta=TB3.cuenta
             WHERE TB1.estado='S' AND TB1.ncuentaban = '$search'";
-            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc();
+            $request = (($__q = mysqli_query($this->linkbd, $sql)) ? $__q->fetch_assoc() : null);
             return $request;
         }
         public function selectReciboDetalle(int $id){
@@ -163,9 +163,9 @@
             INNER JOIN tesoingresos tp
             ON td.ingreso = tp.codigo
             WHERE td.id_recibos = '$id'";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
             if(!empty($request)){
-                $total = count($request);
+                $total = count(is_array($request ?? null) ? $request : []);
                 for ($i=0; $i < $total; $i++) {
                     $request[$i]['valor'] = "$".number_format($request[$i]['valor'],0,",",".");
                 }
@@ -174,14 +174,14 @@
         }
         public function selectMax(){
             $sql = "SELECT MAX(id_recibos) as id FROM tesosinreciboscaja";
-            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['id'];
+            $request = ((($__q = mysqli_query($this->linkbd, $sql)) && ($__r = $__q->fetch_assoc())) ? ($__r['id'] ?? null) : null);
             return $request;
         }
         public function selectTercero($documento){
             $sql="SELECT CASE WHEN razonsocial IS NULL OR razonsocial = ''
             THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)
             ELSE razonsocial END AS nombre FROM terceros WHERE cedulanit = '$documento'";
-            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['nombre'];
+            $request = ((($__q = mysqli_query($this->linkbd, $sql)) && ($__r = $__q->fetch_assoc())) ? ($__r['nombre'] ?? null) : null);
             return $request;
         }
     }

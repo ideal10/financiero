@@ -1,7 +1,7 @@
 <?php
     require_once '../../Librerias/core/Helpers.php';
     require_once '../models/TramitesModel.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
     class tramitesController extends TramitesModel{
         public function getData(){

@@ -1,7 +1,7 @@
 <?php
     require_once '../../Librerias/core/Helpers.php';
     require_once '../../Librerias/core/Mysql.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
     ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ERROR);
@@ -107,7 +107,7 @@
             $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$this->intPaginas) : 0);
             $totalPages = $totalPages == 0 ? 1 : $totalPages;
             $request = $this->select_all($sql);
-            $total =count($request);
+            $total =count(is_array($request ?? null) ? $request : []);
             for ($i=0; $i < $total; $i++) {
                 $this->intConsecutivo = $request[$i]['id'];
                 $request[$i]['is_status'] = $request[$i]['estado'] =="S"? 1 : 0;

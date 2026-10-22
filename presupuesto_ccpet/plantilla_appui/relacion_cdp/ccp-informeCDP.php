@@ -5,7 +5,7 @@
     /*ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ALL);*/
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
     //dep($_POST);exit;
     if($_POST){
         $obj = new Plantilla();
@@ -71,21 +71,21 @@
             AND ((cab.tipo_mov = '201' AND det.tipo_mov = '201') OR (cab.tipo_mov LIKE '4%' AND det.tipo_mov LIKE '4%')) AND cab.fecha
             BETWEEN '$fechaInicial' AND '$fechaFinal'
             ORDER BY DATE(cab.fecha) DESC;";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
-            $dataMov2 = array_values(array_filter($request,function($e){return $e['tipo_mov'] == "201";}));
-            $dataMov4 = array_values(array_filter($request,function($e){return $e['tipo_mov'] != "201";}));
+            $request = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
+            $dataMov2 = array_values(array_filter(is_array($request ?? null) ? $request : [],function($e){return $e['tipo_mov'] == "201";}));
+            $dataMov4 = array_values(array_filter(is_array($request ?? null) ? $request : [],function($e){return $e['tipo_mov'] != "201";}));
             $arrData = $this->filtrarDatos($dataMov2,$dataMov4);
             return $arrData;
         }
         public function filtrarDatos($dataMov2,$dataMov4){
-            $totalMov2 = count($dataMov2);
-            $totalMov4 = count($dataMov4);
+            $totalMov2 = count(is_array($dataMov2 ?? null) ? $dataMov2 : []);
+            $totalMov4 = count(is_array($dataMov4 ?? null) ? $dataMov4 : []);
             $arrData = [];
             for ($i=0; $i < $totalMov2; $i++) {
                 $mov2 = $dataMov2[$i];
                 $mov2['detalle'] = replaceChar($mov2['detalle']);
                 $mov2['nombre'] = replaceChar($mov2['nombre']);
-                $totalData = count($arrData);
+                $totalData = count(is_array($arrData ?? null) ? $arrData : []);
                 if($totalData > 0){
                     $flag = false;
                     for ($j=0; $j < $totalData ; $j++) {
@@ -103,7 +103,7 @@
                     array_push($arrData,$mov2);
                 }
             }
-            $totalData = count($arrData);
+            $totalData = count(is_array($arrData ?? null) ? $arrData : []);
             for ($i=0; $i < $totalData; $i++) {
                 for ($j=0; $j < $totalMov4 ; $j++) {
                     if($arrData[$i]['id'] == $dataMov4[$j]['id']){

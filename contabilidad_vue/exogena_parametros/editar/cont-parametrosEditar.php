@@ -6,7 +6,7 @@
     /*ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ALL);*/
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
     if($_POST){
         $obj = new Plantilla();
         if($_POST['action']=="get"){
@@ -60,11 +60,11 @@
         public function selectFormato($codigo){
 
             $sql = "SELECT * FROM contexogenaparametros_cab WHERE formato = '$codigo'";
-            $arrData = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $arrData = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
             $arrDetalle = [];
             if(!empty($arrData)){
                 $sql = "SELECT * FROM contexogenaparametros_det WHERE formato = '$codigo'";
-                $arrDetalle = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+                $arrDetalle = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
             }
             return array("cabecera"=>$arrData,"detalle"=>$arrDetalle);
         }
@@ -78,8 +78,8 @@
             $sql = "DELETE FROM contexogenaparametros_det WHERE formato = '$formato'";
             mysqli_query($this->linkbd, $sql);
 
-            $totalCab = count($arrCab);
-            $totalDet = count($arrDet);
+            $totalCab = count(is_array($arrCab ?? null) ? $arrCab : []);
+            $totalDet = count(is_array($arrDet ?? null) ? $arrDet : []);
             for ($i=0; $i < $totalCab; $i++) {
                 $cab = $arrCab[$i];
                 $cab['check'] = $cab['check'] == "" ? 0 : 1;
@@ -98,12 +98,12 @@
         }
         public function selectFormatos(){
             $sql = "SELECT * FROM contexogenaformatos ORDER BY formato";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
             return $request;
         }
         public function selectColumnas(){
             $sql = "SELECT * FROM contexogenacolumnas ORDER BY id";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
             return $request;
         }
         public function selectConceptos(){
@@ -115,14 +115,14 @@
             ON f.formato = cab.formato
             WHERE cab.estado = 'S'
             GROUP BY cab.codigo";
-            $arrConceptos = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $arrConceptos = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
             $arrDetalle = [];
             if(!empty($arrConceptos)){
-                $total = count($arrConceptos);
+                $total = count(is_array($arrConceptos ?? null) ? $arrConceptos : []);
                 for ($i=0; $i < $total ; $i++) {
                     $sql = "SELECT cuenta,nombre,tipo FROM contexogenaconce_det WHERE codigo = {$arrConceptos[$i]['id']} ORDER BY id";
-                    $detalles = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
-                    $totalDet = count($detalles);
+                    $detalles = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
+                    $totalDet = count(is_array($detalles ?? null) ? $detalles : []);
                     for ($j=0; $j < $totalDet ; $j++) {
                         $det['codigo_concepto'] = $arrConceptos[$i]['codigo'];
                         $det['nombre_concepto'] = $arrConceptos[$i]['nombre'];

@@ -3,7 +3,7 @@
     require_once '../../comun.inc';
     require '../../funciones.inc';
  
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -30,19 +30,19 @@
 
         $sqlrFuentes = "SELECT codigo_fuente, nombre FROM ccpet_fuentes_cuipo";
         $respFuentes = mysqli_query($linkbd, $sqlrFuentes);
-        while($rowFuentes = mysqli_fetch_row($respFuentes)){
+        while($rowFuentes = ($respFuentes ? mysqli_fetch_row($respFuentes) : null)){
             array_push($fuentes, $rowFuentes);
         }
 
         $sqlrRps = "SELECT fuente FROM ccpetrp_detalle WHERE vigencia = '$vigencia' AND fuente != '' GROUP BY fuente";
         $respRps = mysqli_query($linkbd, $sqlrRps);
-        while($rowRps = mysqli_fetch_row($respRps)){
+        while($rowRps = ($respRps ? mysqli_fetch_row($respRps) : null)){
             array_push($fuentesUsadas, $rowRps[0]);
         }
 
         $sqlrFuenteHomologar = "SELECT fuenteCuipo, fuentef05 FROM ccpet_homologarfuentesf05";
         $respFuenteHomologar = mysqli_query($linkbd, $sqlrFuenteHomologar);
-        while($rowFuenteHomologar = mysqli_fetch_row($respFuenteHomologar)){
+        while($rowFuenteHomologar = ($respFuenteHomologar ? mysqli_fetch_row($respFuenteHomologar) : null)){
             $selFuenteHomologar[$rowFuenteHomologar[0]] = $rowFuenteHomologar[1];
         }
 
@@ -57,7 +57,7 @@
         $fuentesF05 = [];
         $sqlr = "SELECT * FROM ccpet_fuentesf05 ORDER BY id ASC";
         $res = mysqli_query($linkbd, $sqlr);
-        while($row = mysqli_fetch_row($res)){
+        while($row = ($res ? mysqli_fetch_row($res) : null)){
             array_push($fuentesF05, $row);
         }
 
@@ -75,7 +75,7 @@
 
         $sqlr = "SELECT * FROM ccpet_fuentesf05 WHERE concat_ws(' ', fuente) LIKE '%$keywordFuentef05%' ORDER BY id ASC";//echo $sqlr;
         $res = mysqli_query($linkbd, $sqlr);
-        while($row = mysqli_fetch_row($res)){
+        while($row = ($res ? mysqli_fetch_row($res) : null)){
             array_push($fuentesf05, $row);
         }
 
@@ -90,7 +90,7 @@
         $sqlrVaciar = "TRUNCATE TABLE ccpet_homologarfuentesf05";
         mysqli_query($linkbd, $sqlrVaciar);
 
-        $tam = count($_POST["fuentesf05"]);
+        $tam = count(is_array($_POST["fuentesf05"] ?? null) ? $_POST["fuentesf05"] : []);
 
         for($x = 0; $x < $tam; $x++){
 

@@ -3,7 +3,7 @@
     require_once '../../comun.inc';
     require '../../funciones.inc';
  
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -22,7 +22,7 @@
 
         $sqlr = "SELECT * FROM teso_tipos_unidad";
         $res = mysqli_query($linkbd, $sqlr);
-        while($row = mysqli_fetch_row($res)){
+        while($row = ($res ? mysqli_fetch_row($res) : null)){
             array_push($tiposDeUnidad, $row);
         }
 
@@ -35,7 +35,7 @@
         $vigencia = $_GET['vigencia'];
         $sqlr = "SELECT COUNT(*) FROM teso_unidades_predial WHERE vigencia = '$vigencia'";
         $res = mysqli_query($linkbd, $sqlr);
-        $row = mysqli_fetch_row($res);
+        $row = ($res ? mysqli_fetch_row($res) : null);
 
         if($row[0] > 0){
             $existeVig = true;
@@ -48,7 +48,7 @@
        
         $user = $_SESSION['nickusu'];
 
-        for($x = 0; $x < count($_POST["detallesC"]); $x++){
+        for($x = 0; $x < count(is_array($_POST["detallesC"] ?? null) ? $_POST["detallesC"] : []); $x++){
 
             $id_tipo_unidad = '';
             $vigencia = '';

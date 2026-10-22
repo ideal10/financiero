@@ -421,7 +421,7 @@
         }
         public function selectValorAlumbrado($con,$idPredio,$vigencia){
             $sql = "SELECT val_alumbrado FROM tesoliquidapredial_desc WHERE id_predial = $idPredio AND vigencia = '$vigencia'";
-            $request = mysqli_query($con,$sql)->fetch_assoc();
+            $request = (($__q = mysqli_query($con, $sql)) ? $__q->fetch_assoc() : null);
             $intValor = !empty($request) ? $request['val_alumbrado'] : 0;
             return $intValor;
         }
@@ -436,18 +436,18 @@
             }
             //Datos para armar el detalle de recibo caja
             $sql ="SELECT codigo,nombre FROM tesoingresos_predial WHERE codigo='$codigo'";
-            $requestCab = mysqli_query($con,$sql)->fetch_assoc();
+            $requestCab = (($__q = mysqli_query($con, $sql)) ? $__q->fetch_assoc() : null);
             $arrCajaDet = array("codigo"=>$requestCab['codigo'],"concepto"=>$requestCab['nombre']." ".$vigencia);
 
             $sql="SELECT * FROM tesoingresos_predial_det WHERE codigo='$codigo' AND
             vigencia=(SELECT MAX(vigencia) FROM tesoingresos_predial_det WHERE codigo = '$codigo') GROUP BY concepto ORDER BY concepto ASC";
-            $requestIngresos = mysqli_fetch_all(mysqli_query($con,$sql),MYSQLI_ASSOC);
+            $requestIngresos = (($__q = mysqli_query($con, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
             return array("codigo"=>$codigo,"ingresos"=>$requestIngresos,"caja"=>$arrCajaDet);
         }
         public function selectCuentasContables($con,$codigo){
             $sql = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo = '$codigo' AND tipo='PR'
             AND fechainicial = (SELECT MAX(fechainicial) FROM conceptoscontables_det where estado='S' and modulo='4' AND codigo = '21' and tipo='PR')";
-            $request = mysqli_fetch_all(mysqli_query($con,$sql),MYSQLI_ASSOC);
+            $request = (($__q = mysqli_query($con, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
             return $request;
         }
     }

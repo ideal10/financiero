@@ -5,7 +5,7 @@
     /*ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ALL);*/
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
     //dep($_POST);exit;
     if($_POST){
         $obj = new Plantilla();
@@ -53,16 +53,16 @@
         }
 
         public function selectFilas($formato,$fecha,$columnas){
-            $arrColumnas = array_values(array_filter($columnas,function($e){return $e['tipo'] == 2;}));
+            $arrColumnas = array_values(array_filter(is_array($columnas ?? null) ? $columnas : [],function($e){return $e['tipo'] == 2;}));
             $arrMovimientosCuenta = $this->selectMovimientosCuenta($fecha,$formato);
-            $totalColumnas = count($arrColumnas);
+            $totalColumnas = count(is_array($arrColumnas ?? null) ? $arrColumnas : []);
             $arrFilas = $this->filtrarMovimientosTercero($arrMovimientosCuenta);
-            $totalFilas = count($arrFilas);
+            $totalFilas = count(is_array($arrFilas ?? null) ? $arrFilas : []);
             //Itero filas a mostrar
             for ($i=0; $i < $totalFilas; $i++) {
                 $arrNewColumnas = $arrColumnas;
                 $columnasInfo = $arrFilas[$i]['columnas_info'];
-                $totalColumnasInfo = count($columnasInfo);
+                $totalColumnasInfo = count(is_array($columnasInfo ?? null) ? $columnasInfo : []);
                 
                 //Ahora, itero las columnas que tiene cada fila.
                 for ($k=0; $k < $totalColumnasInfo; $k++) {
@@ -81,14 +81,14 @@
                     }
                 }
                 //filtro las columnas que tiene valor mínimo que actuarán como principales
-                $arrMainColumnas = array_values(array_filter($arrNewColumnas,function($e){return $e['valor']!=0;}));
+                $arrMainColumnas = array_values(array_filter(is_array($arrNewColumnas ?? null) ? $arrNewColumnas : [],function($e){return $e['valor']!=0;}));
                 $totalValorColumna = 0;
                 foreach ($arrMainColumnas as $col) {
                     $totalValorColumna+=$col['valor_cuenta'];
                 }
                 //Si la suma del valor_cuenta asignado a las columnas principales es igual a cero, entonces toda la fila queda en ceros.
                 if($totalValorColumna == 0){
-                    for ($j=0; $j < count($arrNewColumnas) ; $j++) {
+                    for ($j=0; $j < count(is_array($arrNewColumnas ?? null) ? $arrNewColumnas : []) ; $j++) {
                         $arrNewColumnas[$j]['valor_cuenta'] = 0;
                     }
                 }
@@ -121,12 +121,12 @@
             $arrFilas = [];
             //Filtro los movimientos por tercero y los agrego a un nuevo array
             $comprobantesProcesados = [];
-            for ($i=0; $i < count($arrMovimientosCuenta); $i++) {
-                $totalFilas = count($arrFilas);
+            for ($i=0; $i < count(is_array($arrMovimientosCuenta ?? null) ? $arrMovimientosCuenta : []); $i++) {
+                $totalFilas = count(is_array($arrFilas ?? null) ? $arrFilas : []);
 
                 if($totalFilas>0){
                     $flag = true;
-                    for ($j=0; $j < count($arrFilas); $j++) {
+                    for ($j=0; $j < count(is_array($arrFilas ?? null) ? $arrFilas : []); $j++) {
                         $tercero = $arrFilas[$j]['cedulanit'];
                         $concepto = $arrFilas[$j]['concepto'];
                         $terceroMovimiento = $arrMovimientosCuenta[$i]['cedulanit'];
@@ -158,7 +158,7 @@
             }
 
             //Iteración para reasignar columnas a la fila correspondiente
-            for ($i=0; $i < count($arrFilas); $i++) {
+            for ($i=0; $i < count(is_array($arrFilas ?? null) ? $arrFilas : []); $i++) {
                 //ordeno las columnas por id de columna que va en cada fila o movimiento
                 usort($arrFilas[$i]['columnas_info'],function($a,$b){
                     return strcmp($a['columna'],$b['columna']);
@@ -168,7 +168,7 @@
                 $moverColumnas = [];
                 $moverAtercero = "";
                 $cuentaPadre ="";
-                for ($j=0; $j < count($columnas) ; $j++) {
+                for ($j=0; $j < count(is_array($columnas ?? null) ? $columnas : []) ; $j++) {
                     $flag = false;
                     $col = $columnas[$j];
                     //Filtro las columnas que siguen en la misma fila y las que deben ir en otra.
@@ -195,7 +195,7 @@
 
                 //Identifico la cuenta padre donde deben ir las filas que no corresponden a la fila original
                 if(!empty($newColumnas)){
-                    $cuentaPadre = array_values(array_filter($newColumnas,function($e){return !$e['is_main'];}))[0]['cuenta_padre'];
+                    $cuentaPadre = array_values(array_filter(is_array($newColumnas ?? null) ? $newColumnas : [],function($e){return !$e['is_main'];}))[0]['cuenta_padre'];
                 }else if(!empty($moverColumnas)){
                     $cuentaPadre = $moverColumnas[0]['cuenta_padre'];
                 }
@@ -204,7 +204,7 @@
                     a la fila correspondiente y esto se logra con la cuenta padre y cedula del tercero.
                 */
                 if($cuentaPadre!=""){
-                    for ($j=0; $j < count($arrFilas) ; $j++) {
+                    for ($j=0; $j < count(is_array($arrFilas ?? null) ? $arrFilas : []) ; $j++) {
                         if($arrFilas[$j]['cuenta'] == $cuentaPadre && $moverAtercero == $arrFilas[$j]['cedulanit']){
                             $updateColumnas = array_merge($arrFilas[$j]['columnas_info'],$moverColumnas);
                             $arrFilas[$j]['columnas_info'] = $updateColumnas;
@@ -226,11 +226,11 @@
             INNER JOIN contexogenaparametros_cab cab
             ON cab.columna = det.columna_id
             WHERE cab.formato = '$formato'";
-            $arrConceptos = mysqli_fetch_all(mysqli_query($this->linkbd,$sqlConceptos),MYSQLI_ASSOC);
+            $arrConceptos = (($__q = mysqli_query($this->linkbd, $sqlConceptos)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
             $arrMovimientosCuenta = [];
             $arrMovPrincipal = [];
             $arrMovSecundarios = [];
-            $totalConceptos = count($arrConceptos);
+            $totalConceptos = count(is_array($arrConceptos ?? null) ? $arrConceptos : []);
             //Itero conceptos configurados
             foreach ($arrConceptos as $concepto) {
 
@@ -256,9 +256,9 @@
                 entonces, el movimiento secundario se agrega al arreglo donde se almacenan todos los movimientos. Además,
                 al movimiento secundario se le asigna un campo cuenta_padre que servirá en otro proceso.
             */
-            for ($i=0; $i < count($arrMovPrincipal) ; $i++) {
+            for ($i=0; $i < count(is_array($arrMovPrincipal ?? null) ? $arrMovPrincipal : []) ; $i++) {
                 $comprobanteP = $arrMovPrincipal[$i]['numerotipo'];//Comprobante principal
-                for ($j=0; $j < count($arrMovSecundarios); $j++) {
+                for ($j=0; $j < count(is_array($arrMovSecundarios ?? null) ? $arrMovSecundarios : []); $j++) {
                     $comprobanteS = $arrMovSecundarios[$j]['numerotipo']; // Comprobante secundario
                     if($comprobanteS ==$comprobanteP){
                         $arrMovSecundarios[$j]['cuenta_padre'] = $arrMovPrincipal[$i]['cuenta'];
@@ -343,8 +343,8 @@
             ORDER BY comprobante_det.cuenta, comprobante_cab.fecha,
             comprobante_cab.tipo_comp, comprobante_cab.numerotipo";
 
-            $movimientos = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
-            $total = count($movimientos);
+            $movimientos = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
+            $total = count(is_array($movimientos ?? null) ? $movimientos : []);
             for ($i=0; $i < $total ; $i++) {
                 /*
                     Agrego dos estados a cada movimiento, "is_main" si la cuenta que tiene este movimiento pertenece a una
@@ -382,7 +382,7 @@
             AND comprobante_cab.fecha BETWEEN '2018-01-01' AND '{$fecha}-12-31' AND comprobante_det.cuenta LIKE '$cuenta%'
             ORDER BY comprobante_cab.tipo_comp, comprobante_cab.numerotipo";
 
-            $periodoAnterior = mysqli_query($this->linkbd,$sqlPeriodoAnterior)->fetch_assoc();
+            $periodoAnterior = (($__q = mysqli_query($this->linkbd, $sqlPeriodoAnterior)) ? $__q->fetch_assoc() : null);
             $saldoAnterior = $periodoAnterior['saldo'];
 
             $sqlSaldoInicial="SELECT DISTINCT 
@@ -397,7 +397,7 @@
             AND comprobante_det.cuenta LIKE '$cuenta%'  $strCriterioCostos
             ORDER BY comprobante_cab.tipo_comp, comprobante_cab.numerotipo";
 
-            $saldoComprobanteInicial = mysqli_query($this->linkbd,$sqlSaldoInicial)->fetch_assoc();
+            $saldoComprobanteInicial = (($__q = mysqli_query($this->linkbd, $sqlSaldoInicial)) ? $__q->fetch_assoc() : null);
             $saldoComprobanteInicial = $saldoComprobanteInicial['saldo'];
             $saldoAnterior = round($saldoAnterior+$saldoComprobanteInicial,2);
             return $saldoAnterior;
@@ -405,7 +405,7 @@
 
         public function selectTerceros(){
             $sql="SELECT * FROM terceros";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
             $arrTerceros = [];
 
             foreach ($request as $req) {
@@ -421,8 +421,8 @@
             INNER JOIN contexogenacolumnas col
             ON cab.columna = col.id
             WHERE cab.formato = '$formato'";
-            $columnas = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
-            $totalCol = count($columnas);
+            $columnas = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
+            $totalCol = count(is_array($columnas ?? null) ? $columnas : []);
             for ($i=0; $i < $totalCol ; $i++) {
                 $columnas[$i]['check'] = boolval($columnas[$i]['visible']);
                 $columnas[$i]['valor_cuenta'] = 0;
@@ -436,7 +436,7 @@
             INNER JOIN contexogenaformatos f
             ON f.formato = cab.formato
             GROUP BY cab.formato ORDER BY cab.formato";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
             return $request;
         }
 
@@ -444,7 +444,7 @@
             $arrCriterio = [];
             $strCriterio ="";
             $sql = "SELECT id_cc FROM centrocosto WHERE entidad='N'";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
             foreach ($request as $r) {
                 $strCriterio.="AND comprobante_det.centrocosto <> ".$r['id_cc'];
                 array_push($arrCriterio,$r['id_cc']);

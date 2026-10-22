@@ -3,7 +3,7 @@
 	require_once '../../../comun.inc';
     require '../../../funciones.inc';
     //require_once '../../../vue/presupuesto_ccp/funcionesccp.inc.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -36,7 +36,7 @@
 
         $sqlr = "SELECT * FROM ccpetacuerdos WHERE valorreduccion > 0 $critFecha $critNumAcuerdo";
         $res = mysqli_query($linkbd, $sqlr);
-        while($row = mysqli_fetch_row($res)){
+        while($row = ($res ? mysqli_fetch_row($res) : null)){
             array_push($reducciones, $row);
         }
         $out['reducciones'] = $reducciones;

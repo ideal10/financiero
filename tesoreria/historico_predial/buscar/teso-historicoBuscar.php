@@ -10,7 +10,7 @@
     /*ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ALL);*/
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
     //dep($_POST);exit;
     if($_POST){
         $obj = new Plantilla();
@@ -104,15 +104,15 @@
             INNER JOIN tesoliquidapredial_det td
             ON t.idpredial = td.idpredial
             WHERE t.codigocatastral = '$cedula'";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
             if(!empty($request)){
-                $total = count($request);
+                $total = count(is_array($request ?? null) ? $request : []);
                 for ($i=0; $i < $total ; $i++) {
                     $estado = $request[$i]['estado'];
                     $request[$i]['recibo'] ="";
                     if($estado == "P"){
                         $idPredial = $request[$i]['idpredial'];
-                        $request_recibo = mysqli_query(
+                        $request_recibo = (($__q = mysqli_query(
                             $this->linkbd,
                             "SELECT r.id_recibos, DATE_FORMAT(r.fecha,'%d/%m/%Y') as fecha,
                             b.ncuentaban as cuenta
@@ -120,7 +120,7 @@
                             INNER JOIN tesobancosctas b
                             ON b.cuenta = r.cuentabanco
                             WHERE r.id_recaudo = $idPredial"
-                        )->fetch_assoc();
+                        )) ? $__q->fetch_assoc() : null);
                         $request[$i]['recibo'] = $request_recibo;
                     }
                 }

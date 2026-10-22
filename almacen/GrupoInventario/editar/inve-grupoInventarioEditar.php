@@ -50,7 +50,7 @@
         }
         public function selectData($codigo){
             $sql = "SELECT codigo,nombre,concepent,estado FROM almgrupoinv WHERE codigo = '$codigo'";
-            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc();
+            $request = (($__q = mysqli_query($this->linkbd, $sql)) ? $__q->fetch_assoc() : null);
             return $request;
         }
         public function updateGrupo(array $arrData){
@@ -62,7 +62,7 @@
         }
         public function selectConceptos(){
             $sql ="SELECT * FROM conceptoscontables WHERE modulo='5' AND tipo='AE' ORDER BY codigo";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
             return $request;
         }
 

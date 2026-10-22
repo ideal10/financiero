@@ -19,7 +19,7 @@
             mysqli_query($con,$sql);
 
             $sql = "SELECT data FROM factura_predials WHERE id = $id";
-            $factura = mysqli_query($this->linkbd,$sql)->fetch_assoc()['data'];
+            $factura = ((($__q = mysqli_query($this->linkbd, $sql)) && ($__r = $__q->fetch_assoc())) ? ($__r['data'] ?? null) : null);
             $factura = json_decode($factura,true);
             $vigencias = $factura['liquidacion']['vigencias'];
             return $vigencias;

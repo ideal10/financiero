@@ -2,7 +2,7 @@
     require_once '../../../Librerias/core/Helpers.php';
     require_once '../../../PHPExcel/Classes/PHPExcel.php';
     require_once '../models/BalanceModel.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
     class BalanceController extends BalanceModel{
         public function getData(){
@@ -51,7 +51,7 @@
             die();
         }
         public function setNiveles($arrData,$arrNiveles,$intNivel){
-            $totalData = count($arrData);
+            $totalData = count(is_array($arrData ?? null) ? $arrData : []);
             $arrNewData = [];
             for ($i=0; $i < $intNivel ; $i++) {
                 for ($j=0; $j < $totalData; $j++) {
@@ -59,7 +59,7 @@
                     if(strlen($data['comprobante'])>=$arrNiveles[$i-1]['posiciones']){
                         $strComprobante = substr($data['comprobante'],0,$arrNiveles[$i-1]['posiciones']);
                         if($strComprobante!=""){
-                            $totalDataTemp = count($arrNewData);
+                            $totalDataTemp = count(is_array($arrNewData ?? null) ? $arrNewData : []);
                             $flag = false;
                             for ($k=0; $k < $totalDataTemp; $k++) {
                                 if($strComprobante == $arrNewData[$k]['comprobante']){
@@ -92,8 +92,8 @@
             $arrData = [];
             usort($arrComp, 'strcmp');
             $arrComp = array_values(array_unique($arrComp));
-            $totalComp = count($arrComp);
-            $totalData = count($data);
+            $totalComp = count(is_array($arrComp ?? null) ? $arrComp : []);
+            $totalData = count(is_array($data ?? null) ? $data : []);
             $totalCredito = 0;
             $totalDebito = 0;
             $totalSaldo = 0;
@@ -103,14 +103,14 @@
                     $arrInfo = $data[$j];
                     if($arrComp[$i] == $data[$j]['comprobante']){
                         $comprobante = $arrComp[$i];
-                        $arrNombre = array_values(array_filter($arrNombresCuentas,function($e)use($comprobante){return $comprobante==$e['cuenta'];}))[0];
+                        $arrNombre = array_values(array_filter(is_array($arrNombresCuentas ?? null) ? $arrNombresCuentas : [],function($e)use($comprobante){return $comprobante==$e['cuenta'];}))[0];
                         if(!empty($arrNombre)){$arrInfo['nombre'] = strtoupper($arrNombre['nombre']);}
                         array_push($arrData,$arrInfo);
                         break;
                     }
                 }
             }
-            $arrDataPrincipales = array_filter($arrData,function($e){return strlen($e['comprobante'])==1;});
+            $arrDataPrincipales = array_filter(is_array($arrData ?? null) ? $arrData : [],function($e){return strlen($e['comprobante'])==1;});
             foreach ($arrDataPrincipales as $data) {
                 $totalSaldo += round($data['saldo'],2);
                 $totalCredito += round($data['credito'],2);

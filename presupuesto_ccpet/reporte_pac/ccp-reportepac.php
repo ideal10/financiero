@@ -2,7 +2,7 @@
     require_once '../../Librerias/core/Helpers.php';
     require_once '../../PHPExcel/Classes/PHPExcel.php';
     require_once 'ccp-reportepac_model.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
     class ReporteController extends ReporteModel{
         public function initialData(){
@@ -47,12 +47,12 @@
             $arrTempData = [];
             foreach ($arrTempFuentes as $data) {
                 array_push($arrTempData,
-                    array_values(array_filter($arrData,function($e)use($data){return $data==$e['llave'];}))
+                    array_values(array_filter(is_array($arrData ?? null) ? $arrData : [],function($e)use($data){return $data==$e['llave'];}))
                 );
             }
             $arrData = $arrTempData;
             $arrTempData = [];
-            $totalData = count($arrData);
+            $totalData = count(is_array($arrData ?? null) ? $arrData : []);
             for ($i=0; $i < $totalData; $i++) {
                 $data = $arrData[$i];
                 $recaudos = 0;
@@ -76,7 +76,7 @@
                     "mes"=>$data[0]['mes'],
                 ));
             }
-            $arrData = array_values(array_filter($arrTempData,function($e){return $e['vigencia']!="";}));
+            $arrData = array_values(array_filter(is_array($arrTempData ?? null) ? $arrTempData : [],function($e){return $e['vigencia']!="";}));
             return $arrData;
         }
     }

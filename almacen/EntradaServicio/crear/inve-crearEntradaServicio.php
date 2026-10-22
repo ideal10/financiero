@@ -4,7 +4,7 @@
     require '../../../funciones.inc';
     require '../../../funcionesSP.inc.php';
 
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
     $linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 
@@ -31,12 +31,12 @@
 
         $sqlDetalle = "SELECT idrp, SUM(valor), vigencia, LEFT(productoservicio, 1), destino_compra FROM ccpetdc_detalle WHERE vigencia='$vigencia' GROUP BY idrp";
 		$resDetalle = mysqli_query($linkbd, $sqlDetalle);
-        while ($rowDetalle = mysqli_fetch_row($resDetalle)) {
+        while ($rowDetalle = ($resDetalle ? mysqli_fetch_row($resDetalle) : null)) {
             
             if ($rowDetalle[4] == '01') {
             
                 $sqlEntradaServicio = "SELECT SUM(valor) FROM alm_entrada_servicio_cab WHERE rp = $rowDetalle[0] AND fecha LIKE '%".$rowDetalle[2]."%' ";
-                $rowEntradaServicio = mysqli_fetch_row(mysqli_query($linkbd, $sqlEntradaServicio));
+                $rowEntradaServicio = (($__q = mysqli_query($linkbd, $sqlEntradaServicio)) ? mysqli_fetch_row($__q) : null);
     
                 
                 if ($rowDetalle[1] >= $rowEntradaServicio[0]) {
@@ -47,7 +47,7 @@
                     $saldoDisponible = $rowDetalle[1] - $rowEntradaServicio[0];
     
                     $sqlrp="SELECT fecha,detalle,valor,vigencia,tercero FROM ccpetrp WHERE consvigencia='$rowDetalle[0]' and vigencia='$vigencia'";
-                    $rowrp = mysqli_fetch_row(mysqli_query($linkbd, $sqlrp));
+                    $rowrp = (($__q = mysqli_query($linkbd, $sqlrp)) ? mysqli_fetch_row($__q) : null);
     
                     array_push($datos, $rowDetalle[0]);
                     array_push($datos, $rowrp[0]);
@@ -61,7 +61,7 @@
             }
             else {
                 $sqlEntradaServicio = "SELECT SUM(valor) FROM alm_entrada_servicio_cab WHERE rp = $rowDetalle[0] AND fecha LIKE '%".$rowDetalle[2]."%' ";
-                $rowEntradaServicio = mysqli_fetch_row(mysqli_query($linkbd, $sqlEntradaServicio));
+                $rowEntradaServicio = (($__q = mysqli_query($linkbd, $sqlEntradaServicio)) ? mysqli_fetch_row($__q) : null);
     
                 
                 if ($rowDetalle[1] >= $rowEntradaServicio[0]) {
@@ -72,7 +72,7 @@
                     $saldoDisponible = $rowDetalle[1] - $rowEntradaServicio[0];
     
                     $sqlrp="SELECT fecha,detalle,valor,vigencia,tercero FROM ccpetrp WHERE consvigencia='$rowDetalle[0]' and vigencia='$vigencia'";
-                    $rowrp = mysqli_fetch_row(mysqli_query($linkbd, $sqlrp));
+                    $rowrp = (($__q = mysqli_query($linkbd, $sqlrp)) ? mysqli_fetch_row($__q) : null);
     
                     array_push($datos, $rowDetalle[0]);
                     array_push($datos, $rowrp[0]);
@@ -151,11 +151,11 @@
 
         $sqlDetalle = "SELECT idrp, SUM(valor), vigencia, LEFT(productoservicio, 1), destino_compra FROM ccpetdc_detalle WHERE vigencia='$vigencia' AND CONCAT_WS(' ', idrp) LIKE '%$keywordRP%' GROUP BY idrp";
 		$resDetalle = mysqli_query($linkbd, $sqlDetalle);
-        while ($rowDetalle = mysqli_fetch_row($resDetalle)) {
+        while ($rowDetalle = ($resDetalle ? mysqli_fetch_row($resDetalle) : null)) {
             
             if ($rowDetalle[4] == '01') {
                 $sqlEntradaServicio = "SELECT SUM(valor) FROM alm_entrada_servicio_cab WHERE rp = $rowDetalle[0] AND fecha = LIKE '%".$rowDetalle[2]."%' ";
-                $rowEntradaServicio = mysqli_fetch_row(mysqli_query($linkbd, $sqlEntradaServicio));
+                $rowEntradaServicio = (($__q = mysqli_query($linkbd, $sqlEntradaServicio)) ? mysqli_fetch_row($__q) : null);
     
                 
                 if ($rowDetalle[1] >= $rowEntradaServicio[0]) {
@@ -166,7 +166,7 @@
                     $saldoDisponible = $rowDetalle[1] - $rowEntradaServicio[0];
     
                     $sqlrp="SELECT fecha,detalle,valor,vigencia FROM ccpetrp WHERE consvigencia='$rowDetalle[0]' AND vigencia='$vigencia'";
-                    $rowrp = mysqli_fetch_row(mysqli_query($linkbd, $sqlrp));
+                    $rowrp = (($__q = mysqli_query($linkbd, $sqlrp)) ? mysqli_fetch_row($__q) : null);
     
                     array_push($datos, $rowDetalle[0]);
                     array_push($datos, $rowrp[0]);
@@ -178,7 +178,7 @@
             }
             else {
                 $sqlEntradaServicio = "SELECT SUM(valor) FROM alm_entrada_servicio_cab WHERE rp = $rowDetalle[0] AND fecha = LIKE '%".$rowDetalle[2]."%' ";
-                $rowEntradaServicio = mysqli_fetch_row(mysqli_query($linkbd, $sqlEntradaServicio));
+                $rowEntradaServicio = (($__q = mysqli_query($linkbd, $sqlEntradaServicio)) ? mysqli_fetch_row($__q) : null);
     
                 
                 if ($rowDetalle[1] >= $rowEntradaServicio[0]) {
@@ -189,7 +189,7 @@
                     $saldoDisponible = $rowDetalle[1] - $rowEntradaServicio[0];
     
                     $sqlrp="SELECT fecha,detalle,valor,vigencia FROM ccpetrp WHERE consvigencia='$rowDetalle[0]' AND vigencia='$vigencia'";
-                    $rowrp = mysqli_fetch_row(mysqli_query($linkbd, $sqlrp));
+                    $rowrp = (($__q = mysqli_query($linkbd, $sqlrp)) ? mysqli_fetch_row($__q) : null);
     
                     array_push($datos, $rowDetalle[0]);
                     array_push($datos, $rowrp[0]);
@@ -214,24 +214,24 @@
 
         $sqlDetalleCDP = "SELECT cod_vigenciag, seccion_presupuestal, bpim, cuenta, fuente, productoservicio, indicador_producto, cod_politicap, medio_pago, valor, sector, cuenta_debito, destino_compra, LEFT(productoservicio, 1) FROM ccpetdc_detalle WHERE vigencia='$vigencia' AND idrp = $rp";
         $resDetalleCDP = mysqli_query($linkbd, $sqlDetalleCDP);
-        while ($rowDetalleCDP = mysqli_fetch_row($resDetalleCDP)) {
+        while ($rowDetalleCDP = ($resDetalleCDP ? mysqli_fetch_row($resDetalleCDP) : null)) {
 
             if ($rowDetalleCDP[12] == '01') {
                 $datos = array();
 
                 $sqlVigenciaGasto = "SELECT nombre FROM ccpet_vigenciadelgasto WHERE codigo = $rowDetalleCDP[0]";
-                $rowVigenciaGasto = mysqli_fetch_row(mysqli_query($linkbd, $sqlVigenciaGasto));
+                $rowVigenciaGasto = (($__q = mysqli_query($linkbd, $sqlVigenciaGasto)) ? mysqli_fetch_row($__q) : null);
 
                 $sqlSeccionPresupuestal = "SELECT nombre FROM pptoseccion_presupuestal WHERE id_seccion_presupuestal = $rowDetalleCDP[1]";
-                $rowSeccionPresupuestal = mysqli_fetch_row(mysqli_query($linkbd, $sqlSeccionPresupuestal));
+                $rowSeccionPresupuestal = (($__q = mysqli_query($linkbd, $sqlSeccionPresupuestal)) ? mysqli_fetch_row($__q) : null);
 
                 $sqlCuentaCCPET = "SELECT nombre FROM cuentasccpet WHERE codigo = '$rowDetalleCDP[3]' AND version = '$maxVersion'";
-                $rowCuentaCCPET = mysqli_fetch_row(mysqli_query($linkbd, $sqlCuentaCCPET));
+                $rowCuentaCCPET = (($__q = mysqli_query($linkbd, $sqlCuentaCCPET)) ? mysqli_fetch_row($__q) : null);
 
                 $cuenta = $rowDetalleCDP[3] . " - " . $rowCuentaCCPET[0];
 
                 $sqlFuenteCUIPO = "SELECT nombre FROM ccpet_fuentes_cuipo WHERE codigo_fuente = '$rowDetalleCDP[4]'";
-                $rowFuenteCUIPO = mysqli_fetch_row(mysqli_query($linkbd, $sqlFuenteCUIPO));
+                $rowFuenteCUIPO = (($__q = mysqli_query($linkbd, $sqlFuenteCUIPO)) ? mysqli_fetch_row($__q) : null);
 
                 $fuente = $rowDetalleCDP[4] . " - " . $rowFuenteCUIPO[0];
 
@@ -244,12 +244,12 @@
                 $indicadorProducto = $rowDetalleCDP[6] . " - " . $indicadorProducto;
 
                 $sqlPoliticaPublica = "SELECT nombre FROM ccpet_politicapublica WHERE codigo = '$rowDetalleCDP[7]'";
-                $rowPoliticaPublica = mysqli_fetch_row(mysqli_query($linkbd, $sqlPoliticaPublica));
+                $rowPoliticaPublica = (($__q = mysqli_query($linkbd, $sqlPoliticaPublica)) ? mysqli_fetch_row($__q) : null);
 
                 $politicaPublica = $rowDetalleCDP[7] . " - " . $rowPoliticaPublica[0];
 
                 $sqlEntradaServicioDet = "SELECT SUM(valor) FROM alm_entrada_servicio_det WHERE rp = $rp AND cuenta = '$rowDetalleCDP[3]' AND productoservicio = '$rowDetalleCDP[5]' AND fuente = '$rowDetalleCDP[4]' AND indicador_producto = '$rowDetalleCDP[6]' AND cod_politicap = '$rowDetalleCDP[7]' AND cod_vigenciag = '$rowDetalleCDP[0]' AND medio_pago = '$rowDetalleCDP[8]' AND sector = '$rowDetalleCDP[10]' AND seccion_presupuestal = '$rowDetalleCDP[1]' AND bpim = '$rowDetalleCDP[2]'";
-                $rowEntradaservicioDet = mysqli_fetch_row(mysqli_query($linkbd, $sqlEntradaServicioDet));
+                $rowEntradaservicioDet = (($__q = mysqli_query($linkbd, $sqlEntradaServicioDet)) ? mysqli_fetch_row($__q) : null);
 
                 $saldo = $rowDetalleCDP[9] - $rowEntradaservicioDet[0];
 
@@ -279,18 +279,18 @@
                 $datos = array();
 
                 $sqlVigenciaGasto = "SELECT nombre FROM ccpet_vigenciadelgasto WHERE codigo = $rowDetalleCDP[0]";
-                $rowVigenciaGasto = mysqli_fetch_row(mysqli_query($linkbd, $sqlVigenciaGasto));
+                $rowVigenciaGasto = (($__q = mysqli_query($linkbd, $sqlVigenciaGasto)) ? mysqli_fetch_row($__q) : null);
 
                 $sqlSeccionPresupuestal = "SELECT nombre FROM pptoseccion_presupuestal WHERE id_seccion_presupuestal = $rowDetalleCDP[1]";
-                $rowSeccionPresupuestal = mysqli_fetch_row(mysqli_query($linkbd, $sqlSeccionPresupuestal));
+                $rowSeccionPresupuestal = (($__q = mysqli_query($linkbd, $sqlSeccionPresupuestal)) ? mysqli_fetch_row($__q) : null);
 
                 $sqlCuentaCCPET = "SELECT nombre FROM cuentasccpet WHERE codigo = '$rowDetalleCDP[3]' AND version = '$maxVersion'";
-                $rowCuentaCCPET = mysqli_fetch_row(mysqli_query($linkbd, $sqlCuentaCCPET));
+                $rowCuentaCCPET = (($__q = mysqli_query($linkbd, $sqlCuentaCCPET)) ? mysqli_fetch_row($__q) : null);
 
                 $cuenta = $rowDetalleCDP[3] . " - " . $rowCuentaCCPET[0];
 
                 $sqlFuenteCUIPO = "SELECT nombre FROM ccpet_fuentes_cuipo WHERE codigo_fuente = '$rowDetalleCDP[4]'";
-                $rowFuenteCUIPO = mysqli_fetch_row(mysqli_query($linkbd, $sqlFuenteCUIPO));
+                $rowFuenteCUIPO = (($__q = mysqli_query($linkbd, $sqlFuenteCUIPO)) ? mysqli_fetch_row($__q) : null);
 
                 $fuente = $rowDetalleCDP[4] . " - " . $rowFuenteCUIPO[0];
 
@@ -303,12 +303,12 @@
                 $indicadorProducto = $rowDetalleCDP[6] . " - " . $indicadorProducto;
 
                 $sqlPoliticaPublica = "SELECT nombre FROM ccpet_politicapublica WHERE codigo = '$rowDetalleCDP[7]'";
-                $rowPoliticaPublica = mysqli_fetch_row(mysqli_query($linkbd, $sqlPoliticaPublica));
+                $rowPoliticaPublica = (($__q = mysqli_query($linkbd, $sqlPoliticaPublica)) ? mysqli_fetch_row($__q) : null);
 
                 $politicaPublica = $rowDetalleCDP[7] . " - " . $rowPoliticaPublica[0];
 
                 $sqlEntradaServicioDet = "SELECT SUM(valor) FROM alm_entrada_servicio_det WHERE rp = $rp AND cuenta = '$rowDetalleCDP[3]' AND productoservicio = '$rowDetalleCDP[5]' AND fuente = '$rowDetalleCDP[4]' AND indicador_producto = '$rowDetalleCDP[6]' AND cod_politicap = '$rowDetalleCDP[7]' AND cod_vigenciag = '$rowDetalleCDP[0]' AND medio_pago = '$rowDetalleCDP[8]' AND sector = '$rowDetalleCDP[10]' AND seccion_presupuestal = '$rowDetalleCDP[1]' AND bpim = '$rowDetalleCDP[2]'";
-                $rowEntradaservicioDet = mysqli_fetch_row(mysqli_query($linkbd, $sqlEntradaServicioDet));
+                $rowEntradaservicioDet = (($__q = mysqli_query($linkbd, $sqlEntradaServicioDet)) ? mysqli_fetch_row($__q) : null);
 
                 $saldo = $rowDetalleCDP[9] - $rowEntradaservicioDet[0];
 
@@ -355,7 +355,7 @@
         $certificaAlm = $_POST["certificaAlm"];
         $sumaTotal = 0;
 
-        for ($i=0; $i < count($_POST["valorEntrada"]); $i++) { 
+        for ($i=0; $i < count(is_array($_POST["valorEntrada"] ?? null) ? $_POST["valorEntrada"] : []); $i++) { 
             
             $sumaTotal += $_POST['valorEntrada'][$i];
         }
@@ -363,7 +363,7 @@
         $sqlEntradaServicioCab = "INSERT INTO alm_entrada_servicio_cab (consecutivo, fecha, descripcion, tipo_mov, rp, valor, estado, user, certifica_alm) VALUES ($consecutivo, '$fechaf', '$descripcion', '101', $rp, $sumaTotal, 'S', '$user', $certificaAlm)";
         mysqli_query($linkbd, $sqlEntradaServicioCab);
 
-        for ($i=0; $i < count($_POST['detallesRP']); $i++) { 
+        for ($i=0; $i < count(is_array($_POST['detallesRP'] ?? null) ? $_POST['detallesRP'] : []); $i++) { 
             
             $cuenta = $_POST['detallesRP'][$i][5];
             $producto_servicio = $_POST['detallesRP'][$i][9];
@@ -379,7 +379,7 @@
             $cuenta_credito = $_POST['detallesRP'][$i][19];
         
             $sqlCentroCostos = "SELECT id_cc FROM centrocostos_seccionpresupuestal WHERE id_sp = '$seccion_presupuestal'";
-            $rowCentroCostos = mysqli_fetch_row(mysqli_query($linkbd, $sqlCentroCostos));
+            $rowCentroCostos = (($__q = mysqli_query($linkbd, $sqlCentroCostos)) ? mysqli_fetch_row($__q) : null);
 
             $cc = $rowCentroCostos[0];
 
@@ -389,7 +389,7 @@
             mysqli_query($linkbd, $sqlEntradaServicioDet);            
         }
 
-        for ($i=0; $i < count($_POST['detalleArticulo']); $i++) { 
+        for ($i=0; $i < count(is_array($_POST['detalleArticulo'] ?? null) ? $_POST['detalleArticulo'] : []); $i++) { 
             
             $codigo = $_POST['detalleArticulo'][$i][0];
             $nombre = $_POST['detalleArticulo'][$i][1];
@@ -408,7 +408,7 @@
             }
         }
 
-        for ($i=0; $i < count($_POST['codigoArticulos']); $i++) { 
+        for ($i=0; $i < count(is_array($_POST['codigoArticulos'] ?? null) ? $_POST['codigoArticulos'] : []); $i++) { 
             
             $codigo = $_POST['codigoArticulos'][$i];
             $nombre = $_POST['nombreArticulos'][$i];

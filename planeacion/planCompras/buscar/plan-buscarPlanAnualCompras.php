@@ -2,7 +2,7 @@
     require_once '../../../comun.inc';
     require '../../../funciones.inc';
     require '../../../funcionesSP.inc.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
     header('Content-Type: application/json');
 
     class buscaPaa {
@@ -33,7 +33,7 @@
                 ON PAA.fuente = F.codigo
                 WHERE PAA.vigencia = '$vigActual' AND PAA.estado = 'S'
                 ORDER BY PAA.id ASC";
-                $data = mysqli_fetch_all(mysqli_query($this->linkbd, $sql), MYSQLI_ASSOC);
+                $data = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
 
                 $arrResponse = array(
                     "data" => $data,
@@ -47,7 +47,7 @@
 
         private function filtraCargos($vigencia) {
             $sql = "SELECT DISTINCT contacto_respon FROM contraplancompras WHERE vigencia = '$vigencia' AND estado = 'S'";
-            $data = mysqli_fetch_all(mysqli_query($this->linkbd, $sql), MYSQLI_ASSOC);
+            $data = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
             return $data;
         }
 
@@ -57,7 +57,7 @@
             $codigo = $_POST["codigo"];
 
             $sqlSolicitudCdp = "SELECT COUNT(*) AS total FROM plan_solicitud_cdp WHERE vigencia = '$vigActual' AND id_paa = $codigo AND estado != 'N'";
-            $rowSolicitudCdp = mysqli_fetch_assoc(mysqli_query($this->linkbd, $sqlSolicitudCdp));
+            $rowSolicitudCdp = (($__q = mysqli_query($this->linkbd, $sqlSolicitudCdp)) ? mysqli_fetch_assoc($__q) : null);
     
             if ($rowSolicitudCdp['total'] == 0) {
                 $sql = "UPDATE contraplancompras SET estado = 'N' WHERE id = $id";

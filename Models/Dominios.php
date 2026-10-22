@@ -36,7 +36,7 @@
 
 			$res = mysqli_query($linkbd, $sqlr);
 
-			$row = mysqli_fetch_assoc($res);
+			$row = ($res ? mysqli_fetch_assoc($res) : null);
 
 			
 

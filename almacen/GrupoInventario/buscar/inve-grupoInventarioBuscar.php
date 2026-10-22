@@ -28,11 +28,11 @@
             $sql = "SELECT codigo,nombre,estado,concepent
             FROM almgrupoinv
             WHERE (nombre LIKE '$search%' OR codigo LIKE '$search%') AND estado ='S' ORDER BY codigo DESC LIMIT $startRows, $perPage";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
-            $totalRows = intval(mysqli_query($this->linkbd,
+            $request = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
+            $totalRows = intval(((($__q = mysqli_query($this->linkbd,
                 "SELECT count(*) as total
                 FROM almgrupoinv
-            WHERE (nombre LIKE '$search%' OR codigo LIKE '$search%') AND estado ='S' ORDER BY codigo DESC LIMIT $startRows, $perPage")->fetch_assoc()['total']);
+            WHERE (nombre LIKE '$search%' OR codigo LIKE '$search%') AND estado ='S' ORDER BY codigo DESC LIMIT $startRows, $perPage")) && ($__r = $__q->fetch_assoc())) ? ($__r['total'] ?? null) : null));
             $totalPages = $totalRows > 0 ? ceil($totalRows/$perPage) : 1;
             $arrResponse = array("status"=>true,"data"=>$request,"total"=>$totalRows,"total_pages"=>$totalPages);
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);

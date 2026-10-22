@@ -2,7 +2,7 @@
     require_once '../../comun.inc';
     require '../../funciones.inc';
     require '../../funcionesSP.inc.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
     $linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -23,7 +23,7 @@
 
         $sqlCortes = "SELECT numero_corte, UPPER(MONTHNAME(fecha_inicial)), UPPER(MONTHNAME(fecha_final)), YEAR(fecha_inicial), YEAR(fecha_final), fecha_inicial, fecha_final, fecha_impresion FROM srvcortes WHERE numero_corte > 0 ORDER BY numero_corte DESC";
         $resCortes = mysqli_query($linkbd, $sqlCortes);
-        while ($rowCortes = mysqli_fetch_row($resCortes)) {
+        while ($rowCortes = ($resCortes ? mysqli_fetch_row($resCortes) : null)) {
 
             $datos = array();
 
@@ -47,18 +47,18 @@
         //Busca facturas con recaudo
         $sqlRecaudo = "SELECT RF.codigo_recaudo, RF.numero_factura, RF.fecha_recaudo, RF.medio_pago, RF.valor_pago, RF.cod_usuario, RF.suscriptor FROM srv_recaudo_factura AS RF, srvcortes_detalle AS CD WHERE CD.id_corte = $periodoId AND CD.estado_pago = 'P' AND CD.numero_facturacion = RF.numero_factura ORDER BY RF.fecha_recaudo ASC";
         $resRecaudo = mysqli_query($linkbd, $sqlRecaudo);
-        while ($rowRecaudo = mysqli_fetch_row($resRecaudo)) {
+        while ($rowRecaudo = ($resRecaudo ? mysqli_fetch_row($resRecaudo) : null)) {
             $data = [];
           
             //Valor de este periodo
             $sqlPeriodo = "SELECT COALESCE(SUM(credito),0), COALESCE(SUM(debito),0) FROM srvdetalles_facturacion WHERE numero_facturacion = $rowRecaudo[1] AND tipo_movimiento = '101' AND id_tipo_cobro IN (1,2,3,4,5,9,10)";
-            $rowPeriodo = mysqli_fetch_row(mysqli_query($linkbd, $sqlPeriodo));
+            $rowPeriodo = (($__q = mysqli_query($linkbd, $sqlPeriodo)) ? mysqli_fetch_row($__q) : null);
 
             $valorMes = $rowPeriodo[0] - $rowPeriodo[1];
 
             //Deuda
             $sqlDeuda = "SELECT COALESCE(SUM(credito),0), COALESCE(SUM(debito),0) FROM srvdetalles_facturacion WHERE numero_facturacion = $rowRecaudo[1] AND tipo_movimiento = '101' AND id_tipo_cobro IN (7, 8)";
-            $rowDeuda = mysqli_fetch_row(mysqli_query($linkbd, $sqlDeuda));
+            $rowDeuda = (($__q = mysqli_query($linkbd, $sqlDeuda)) ? mysqli_fetch_row($__q) : null);
 
             $deuda = $rowDeuda[0] - $rowDeuda[1];
 
@@ -77,7 +77,7 @@
 
         $sqlAcuerdo = "SELECT AP.codigo_acuerdo, AP.codigo_factura, AP.fecha_acuerdo, AP.medio_pago, AP.valor_abonado, AP.cod_usuario, AP.nombre_suscriptor FROM srv_acuerdo_cab AS AP, srvcortes_detalle AS CD WHERE CD.id_corte = $periodoId AND CD.estado_pago = 'A' AND CD.numero_facturacion = AP.codigo_factura ORDER BY AP.fecha_acuerdo ASC";
         $resAcuerdo = mysqli_query($linkbd, $sqlAcuerdo);
-        while ($rowAcuerdo = mysqli_fetch_row($resAcuerdo)) {
+        while ($rowAcuerdo = ($resAcuerdo ? mysqli_fetch_row($resAcuerdo) : null)) {
 
             $data = [];
 

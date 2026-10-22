@@ -2,7 +2,7 @@
     require_once '../../../Librerias/core/Helpers.php';
     require_once '../../../PHPExcel/Classes/PHPExcel.php';
     require_once '../models/ConsolidadoSolicitudModel.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
     class ConsolidadoSolicitudController extends ConsolidadoSolicitudModel{
         public function getData(){
@@ -25,7 +25,7 @@
                 $strArea = strClean($_POST['area']);
                 $strDependencia = strClean($_POST['dependencia']);
                 $strTipo = strClean($_POST['tipo']);
-                $strVigencia = date_format(date_create("now"),"Y");
+                $strVigencia = ((($__d = date_create("now")) !== false) ? date_format($__d, "Y") : "");
                 $request = $this->selectData($strFechaInicial,$strFechaFinal,$strArea,$strDependencia,$strTipo,$strVigencia);
                 $arrDatos = $request;
                 $total = 0;
