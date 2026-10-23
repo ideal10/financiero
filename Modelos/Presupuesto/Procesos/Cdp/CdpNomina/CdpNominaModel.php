@@ -8,6 +8,7 @@ class CdpNominaModel extends Mysql
 	private $intVigenciaPago;
 	private $intVigencia;
 	private $medioPago;
+	public $cacheSaldos = [];
 
 	function __construct()
 	{
@@ -54,6 +55,22 @@ class CdpNominaModel extends Mysql
 		$data = $this->select($sql);
 		return !empty($data);
 	}
+	
+	public function saldoRubroGastoCcpetCache($parametros)
+	{
+		if (!isset($parametros['fuente']) || trim((string)$parametros['fuente']) === '') {
+			return 0;
+		}
+
+		ksort($parametros);
+		$key = md5(json_encode($parametros));
+
+		if (!array_key_exists($key, $this->cacheSaldos)) {
+			$this->cacheSaldos[$key] = saldoRubroGastoCcpet($parametros);
+		}
+
+		return $this->cacheSaldos[$key];
+	} 
 
 	public function get_data_solicitud($nomina, $vigenCDP)
 	{
@@ -167,7 +184,8 @@ class CdpNominaModel extends Mysql
 							"meta"=>$liq['meta'],
 							"fuente" => $vfuente ?? "",
 							"tipoGasto" => $tipoGasto ?? "",
-							"saldo" => saldoRubroGastoCcpet($saldoParametros)  ?? 0,
+							//"saldo" => saldoRubroGastoCcpet($saldoParametros)  ?? 0,
+							"saldo" => $this->saldoRubroGastoCcpetCache($saldoParametros),
 
 						);
 						array_push($data, $dataArray);
@@ -193,7 +211,8 @@ class CdpNominaModel extends Mysql
 						"nombreProgramatico" => $this->nombre_programatico($vprogramatico) ?? "",
 						"fuente" => $vfuente,
 						"tipoGasto" => $tipoGasto,
-						"saldo" => saldoRubroGastoCcpet($saldoParametros),
+						//"saldo" => saldoRubroGastoCcpet($saldoParametros),
+						"saldo" => $this->saldoRubroGastoCcpetCache($saldoParametros),
 						"meta"=>$liq['meta'],
 					);
 					array_push($data, $dataArray);
@@ -269,7 +288,8 @@ class CdpNominaModel extends Mysql
 							"nombreProgramatico" => $this->nombre_programatico($vprogramatico) ?? "",
 							"fuente" => $vfuente,
 							"tipoGasto" => $tipoGasto,
-							"saldo" => saldoRubroGastoCcpet($saldoParametros),
+							//"saldo" => saldoRubroGastoCcpet($saldoParametros),
+							"saldo" => $this->saldoRubroGastoCcpetCache($saldoParametros),
 							"meta" => $liq['meta'],
 						);
 						array_push($data, $dataArray);
@@ -295,7 +315,8 @@ class CdpNominaModel extends Mysql
 						"nombreProgramatico" => $this->nombre_programatico($vprogramatico) ?? "",
 						"fuente" => $vfuente,
 						"tipoGasto" => $tipoGasto,
-						"saldo" => saldoRubroGastoCcpet($saldoParametros),
+						//"saldo" => saldoRubroGastoCcpet($saldoParametros),
+						"saldo" => $this->saldoRubroGastoCcpetCache($saldoParametros),
 						"meta" => $liq['meta'],
 					);
 					array_push($data, $dataArray);
@@ -359,7 +380,8 @@ class CdpNominaModel extends Mysql
 							"nombreProgramatico" => $this->nombre_programatico($vprogramatico) ?? "",
 							"fuente" => $vfuente,
 							"tipoGasto" => $tipoGasto,
-							"saldo" => saldoRubroGastoCcpet($saldoParametros),
+							//"saldo" => saldoRubroGastoCcpet($saldoParametros),
+							"saldo" => $this->saldoRubroGastoCcpetCache($saldoParametros),
 							"meta" => $liq['meta'],
 						);
 						array_push($data, $dataArray);
@@ -385,7 +407,8 @@ class CdpNominaModel extends Mysql
 						"nombreProgramatico" => $this->nombre_programatico($vprogramatico) ?? "",
 						"fuente" => $vfuente,
 						"tipoGasto" => $tipoGasto,
-						"saldo" => saldoRubroGastoCcpet($saldoParametros),
+						//"saldo" => saldoRubroGastoCcpet($saldoParametros),
+						"saldo" => $this->saldoRubroGastoCcpetCache($saldoParametros),
 						"meta" => $liq['meta'],
 					);
 					array_push($data, $dataArray);
@@ -449,7 +472,8 @@ class CdpNominaModel extends Mysql
 							"nombreProgramatico" => $this->nombre_programatico($vprogramatico) ?? "",
 							"fuente" => $vfuente,
 							"tipoGasto" => $tipoGasto,
-							"saldo" => saldoRubroGastoCcpet($saldoParametros),
+							//"saldo" => saldoRubroGastoCcpet($saldoParametros),
+							"saldo" => $this->saldoRubroGastoCcpetCache($saldoParametros),
 							"meta" => $liq['meta'],
 						);
 						array_push($data, $dataArray);
@@ -475,7 +499,8 @@ class CdpNominaModel extends Mysql
 						"nombreProgramatico" => $this->nombre_programatico($vprogramatico) ?? "",
 						"fuente" => $vfuente,
 						"tipoGasto" => $tipoGasto,
-						"saldo" => saldoRubroGastoCcpet($saldoParametros),
+						//"saldo" => saldoRubroGastoCcpet($saldoParametros),
+						"saldo" => $this->saldoRubroGastoCcpetCache($saldoParametros),
 						"meta" => $liq['meta'],
 					);
 					array_push($data, $dataArray);
@@ -539,7 +564,8 @@ class CdpNominaModel extends Mysql
 							"nombreProgramatico" => $this->nombre_programatico($vprogramatico) ?? "",
 							"fuente" => $vfuente,
 							"tipoGasto" => $tipoGasto,
-							"saldo" => saldoRubroGastoCcpet($saldoParametros),
+							//"saldo" => saldoRubroGastoCcpet($saldoParametros),
+							"saldo" => $this->saldoRubroGastoCcpetCache($saldoParametros),
 							"meta" => $liq['meta'],
 						);
 						array_push($data, $dataArray);
@@ -565,7 +591,8 @@ class CdpNominaModel extends Mysql
 						"nombreProgramatico" => $this->nombre_programatico($vprogramatico) ?? "",
 						"fuente" => $vfuente,
 						"tipoGasto" => $tipoGasto,
-						"saldo" => saldoRubroGastoCcpet($saldoParametros),
+						//"saldo" => saldoRubroGastoCcpet($saldoParametros),
+						"saldo" => $this->saldoRubroGastoCcpetCache($saldoParametros),
 						"meta" => $liq['meta'],
 					);
 					array_push($data, $dataArray);
@@ -629,7 +656,8 @@ class CdpNominaModel extends Mysql
 							"nombreProgramatico" => $this->nombre_programatico($vprogramatico) ?? "",
 							"fuente" => $vfuente,
 							"tipoGasto" => $tipoGasto,
-							"saldo" => saldoRubroGastoCcpet($saldoParametros),
+							//"saldo" => saldoRubroGastoCcpet($saldoParametros),
+							"saldo" => $this->saldoRubroGastoCcpetCache($saldoParametros),
 							"meta" => $liq['meta'],
 						);
 						array_push($data, $dataArray);
@@ -655,7 +683,8 @@ class CdpNominaModel extends Mysql
 						"nombreProgramatico" => $this->nombre_programatico($vprogramatico) ?? "",
 						"fuente" => $vfuente,
 						"tipoGasto" => $tipoGasto,
-						"saldo" => saldoRubroGastoCcpet($saldoParametros),
+						//"saldo" => saldoRubroGastoCcpet($saldoParametros),
+						"saldo" => $this->saldoRubroGastoCcpetCache($saldoParametros),
 						"meta" => $liq['meta'],
 					);
 					array_push($data, $dataArray);
@@ -719,7 +748,8 @@ class CdpNominaModel extends Mysql
 							"nombreProgramatico" => $this->nombre_programatico($vprogramatico) ?? "",
 							"fuente" => $vfuente,
 							"tipoGasto" => $tipoGasto,
-							"saldo" => saldoRubroGastoCcpet($saldoParametros),
+							//"saldo" => saldoRubroGastoCcpet($saldoParametros),
+							"saldo" => $this->saldoRubroGastoCcpetCache($saldoParametros),
 							"meta" => $liq['meta'],
 						);
 						array_push($data, $dataArray);
@@ -745,7 +775,8 @@ class CdpNominaModel extends Mysql
 						"nombreProgramatico" => $this->nombre_programatico($vprogramatico) ?? "",
 						"fuente" => $vfuente,
 						"tipoGasto" => $tipoGasto,
-						"saldo" => saldoRubroGastoCcpet($saldoParametros),
+						//"saldo" => saldoRubroGastoCcpet($saldoParametros),
+						"saldo" => $this->saldoRubroGastoCcpetCache($saldoParametros),
 						"meta" => $liq['meta'],
 					);
 					array_push($data, $dataArray);
@@ -809,7 +840,8 @@ class CdpNominaModel extends Mysql
 							"nombreProgramatico" => $this->nombre_programatico($vprogramatico) ?? "",
 							"fuente" => $vfuente,
 							"tipoGasto" => $tipoGasto,
-							"saldo" => saldoRubroGastoCcpet($saldoParametros),
+							//"saldo" => saldoRubroGastoCcpet($saldoParametros),
+							"saldo" => $this->saldoRubroGastoCcpetCache($saldoParametros),
 							"meta" => $liq['meta'],
 						);
 						array_push($data, $dataArray);
@@ -835,7 +867,8 @@ class CdpNominaModel extends Mysql
 						"nombreProgramatico" => $this->nombre_programatico($vprogramatico) ?? "",
 						"fuente" => $vfuente,
 						"tipoGasto" => $tipoGasto,
-						"saldo" => saldoRubroGastoCcpet($saldoParametros),
+						//"saldo" => saldoRubroGastoCcpet($saldoParametros),
+						"saldo" => $this->saldoRubroGastoCcpetCache($saldoParametros),
 						"meta" => $liq['meta'],
 					);
 					array_push($data, $dataArray);
@@ -899,7 +932,8 @@ class CdpNominaModel extends Mysql
 							"nombreProgramatico" => $this->nombre_programatico($vprogramatico) ?? "",
 							"fuente" => $vfuente,
 							"tipoGasto" => $tipoGasto,
-							"saldo" => saldoRubroGastoCcpet($saldoParametros),
+							//"saldo" => saldoRubroGastoCcpet($saldoParametros),
+							"saldo" => $this->saldoRubroGastoCcpetCache($saldoParametros),
 							"meta" => $liq['meta'],
 						);
 						array_push($data, $dataArray);
@@ -925,7 +959,8 @@ class CdpNominaModel extends Mysql
 						"nombreProgramatico" => $this->nombre_programatico($vprogramatico) ?? "",
 						"fuente" => $vfuente,
 						"tipoGasto" => $tipoGasto,
-						"saldo" => saldoRubroGastoCcpet($saldoParametros),
+						//"saldo" => saldoRubroGastoCcpet($saldoParametros),
+						"saldo" => $this->saldoRubroGastoCcpetCache($saldoParametros),
 						"meta" => $liq['meta'],
 					);
 					array_push($data, $dataArray);

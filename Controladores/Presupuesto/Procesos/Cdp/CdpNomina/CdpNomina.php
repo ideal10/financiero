@@ -78,14 +78,16 @@
 						"indicador"=>strClean($_POST['indicador']),
 						"vigencia"=>strClean($_POST['vigenCDP']),
 						"meta"=>'',
-						"con"=>$this->model
+						//"con"=>$this->model
 					];
-					$saldo = saldoRubroGastoCcpet($saldoParametros);
+					//$saldo = saldoRubroGastoCcpet($saldoParametros);
+					$saldo = $this->model->saldoRubroGastoCcpetCache($saldoParametros);
 					echo json_encode(["saldo"=>$saldo],JSON_UNESCAPED_UNICODE);
 				}
 			}
 			die();
 		}
+		
 		public function save() {
 			if (!empty($_SESSION)) {
 				$data = json_decode($_POST['data'], true);

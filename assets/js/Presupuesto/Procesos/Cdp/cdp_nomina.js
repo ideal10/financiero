@@ -301,7 +301,7 @@ var app = new Vue({
 				
 				const resultados = await Promise.all(promises);
 				
-				console.log("Resultados de saldos:", resultados);
+				//console.log("Resultados de saldos:", resultados);
 				
 				this.$nextTick(() => {
 					this.agruparInformacion();
