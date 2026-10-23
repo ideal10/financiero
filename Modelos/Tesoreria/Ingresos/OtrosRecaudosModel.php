@@ -241,6 +241,7 @@ class OtrosRecaudosModel extends Mysql{
                     FROM tesoreciboscaja AS rc
                     WHERE rc.id_recaudo = recaudo.id_recaudo
                     AND rc.tipo = '3'
+                    AND rc.estado = 'S'
                     ORDER BY rc.id_recibos DESC
                     LIMIT 1
                 ), '') AS id_recibos
