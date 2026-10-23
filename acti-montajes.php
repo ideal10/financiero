@@ -3,7 +3,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
@@ -190,8 +190,8 @@ if (!checkPermisoLegacy("w", "acti-gestiondelosactivos.php")) {
 					<?php
 					$sqlr = "SELECT * FROM acti_montajes ORDER BY orden DESC";
 					$res = mysqli_query($linkbd, $sqlr);
-					if (mysqli_num_rows($res) != 0) {
-						$wid = mysqli_fetch_array($res);
+					if (($res ? mysqli_num_rows($res) : 0) != 0) {
+						$wid = ($res ? mysqli_fetch_array($res) : null);
 						$numId = $wid[0] + 1;
 					} else {
 						$numId = 1;
@@ -239,7 +239,7 @@ if (!checkPermisoLegacy("w", "acti-gestiondelosactivos.php")) {
 						<?php
 						$sqlr = "SELECT * from actipo where niveluno='0' and estado='S'";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							echo "<option value=$row[0] ";
 							$i = $row[0];
 							if ($i == $_POST['clasificacion']) {
@@ -257,7 +257,7 @@ if (!checkPermisoLegacy("w", "acti-gestiondelosactivos.php")) {
 						<?php
 						$sqlr = "SELECT * from actipo where niveluno='$_POST[clasificacion]' and estado='S'";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							echo "<option value=$row[0] ";
 							$i = $row[0];
 							if ($i == $_POST['grupo']) {
@@ -278,7 +278,7 @@ if (!checkPermisoLegacy("w", "acti-gestiondelosactivos.php")) {
 						<?php
 						$sqlr = "SELECT * from actipo where niveluno='$_POST[grupo]' and niveldos='$_POST[clasificacion]' and estado='S'";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							echo "<option value=$row[0] ";
 							$i = $row[0];
 							if ($i == $_POST['tipo']) {
@@ -295,7 +295,7 @@ if (!checkPermisoLegacy("w", "acti-gestiondelosactivos.php")) {
 						<?php
 						$sqlr = "SELECT * from acti_disposicionactivos where estado='S' AND id='4'";
 						$res = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 							echo "<option value=$row[0] ";
 							$i = $row[0];
 							if ($i == $_POST['dispactivos']) {
@@ -315,7 +315,7 @@ if (!checkPermisoLegacy("w", "acti-gestiondelosactivos.php")) {
 						<?php
 						$sqlr = "Select * from actiubicacion where estado='S'";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							echo "<option value=$row[0] ";
 							$i = $row[0];
 							if ($i == $_POST['ubicacion']) {

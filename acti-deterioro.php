@@ -2,7 +2,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -446,7 +446,7 @@ date_default_timezone_set("America/Bogota");
 					</td>
 				</tr>
 				<?php
-				for ($x = 0; $x < count($_POST[dcodigo]); $x++) {
+				for ($x = 0; $x < count(is_array($_POST[dcodigo] ?? null) ? $_POST[dcodigo] : []); $x++) {
 					if ($x % 2 == 0) {
 						$style = "zebra1";
 					} else {
@@ -492,7 +492,7 @@ date_default_timezone_set("America/Bogota");
 					echo "<script>despliegamodalm('visible','2','No se pudo ejecutar la petición');</script>";
 				} else {
 					//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
-					for ($x = 0; $x < count($_POST[dcodigo]); $x++) {
+					for ($x = 0; $x < count(is_array($_POST[dcodigo] ?? null) ? $_POST[dcodigo] : []); $x++) {
 						//**** Buscar cuentas por placa
 						$subplaca = substr($_POST[dplaca][$x], 0, -4);
 						$datos_cuentas = view("SELECT * FROM `acti_deterioro_det` WHERE tipo='$subplaca' AND centro_costos='" . $_POST[dcc][$x] . "'");

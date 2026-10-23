@@ -1,7 +1,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private");
@@ -270,13 +270,13 @@ date_default_timezone_set("America/Bogota");
 
 			$sqlr = "SELECT MAX(id) FROM actictoajusteent";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$r = mysqli_fetch_row($resp);
+			$r = ($resp ? mysqli_fetch_row($resp) : null);
 
 			$_POST['maximo'] = $r[0];
 
 			$sqlr = "SELECT * FROM actictoajusteent WHERE id='$_POST[ncomp]'";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$row  = mysqli_fetch_row($resp);
+			$row  = ($resp ? mysqli_fetch_row($resp) : null);
 
 			$_POST['fecha']          = date('d/m/Y', strtotime($row[1]));
 			$_POST['tercero']        = $row[2];
@@ -295,7 +295,7 @@ date_default_timezone_set("America/Bogota");
 
 			$sqlrTipoMov = "SELECT nombre from almtipomov where tipom='$tipom' and codigo='$tipocodigo'";
 			$respTipoMov = mysqli_query($linkbd, $sqlrTipoMov);
-			$rowTipoMov = mysqli_fetch_row($respTipoMov);
+			$rowTipoMov = ($respTipoMov ? mysqli_fetch_row($respTipoMov) : null);
 
 			$_POST['tipomov'] = $rowTipoMov[0];
 
@@ -308,7 +308,7 @@ date_default_timezone_set("America/Bogota");
 
 			$sqlr = "SELECT id,documento,nombre,cargo FROM actictoajusteentpartici WHERE idacto='$_POST[consec]' AND tipo_mov='$_POST[tipomovimiento]' AND estado='S'";
 			$resp = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 				$_POST['agcodigo'][]    = $row[0];
 				$_POST['agtercerop'][]  = $row[1];
 				$_POST['agntercerop'][] = $row[2];
@@ -318,7 +318,7 @@ date_default_timezone_set("America/Bogota");
 			$sqlr = "SELECT codigo,descripcion,valor,valordep,tipo_mov FROM actictoajusteentarticu WHERE idacto='$_POST[consec]' AND tipo_mov='$_POST[tipomovimiento]' AND estado='S'";
 			//echo $sqlr;
 			$resp = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 				$_POST['dPlaca'][]   		 = $row[0];
 				$_POST['dNombre'][] 		 = $row[1];
 				$_POST['dValor'][]   		 = $row[2];
@@ -526,7 +526,7 @@ date_default_timezone_set("America/Bogota");
 
 							$iter = 'saludo1a';
 							$iter2 = 'saludo2';
-							$conparti = count($_POST['agtercerop']);
+							$conparti = count(is_array($_POST['agtercerop'] ?? null) ? $_POST['agtercerop'] : []);
 
 							for ($x = 0; $x < $conparti; $x++) {
 								echo "
@@ -653,7 +653,7 @@ date_default_timezone_set("America/Bogota");
 
 							$iter = 'saludo1a';
 							$iter2 = 'saludo2';
-							$conparti2 = count($_POST['dValor']);
+							$conparti2 = count(is_array($_POST['dValor'] ?? null) ? $_POST['dValor'] : []);
 
 							for ($x = 0; $x < $conparti2; $x++) {
 								$total += ($_POST['dValor'][$x]);
@@ -724,7 +724,7 @@ date_default_timezone_set("America/Bogota");
 				echo "<script>despliegamodalm('visible','2','Error al almacenar');</script>";
 			} else {
 				$cont = 0;
-				$contx = count($_POST['dValor']);
+				$contx = count(is_array($_POST['dValor'] ?? null) ? $_POST['dValor'] : []);
 
 				$sqlr = "DELETE FROM actictoajusteentarticu WHERE idacto='$_POST[consec]' AND tipo_mov='$_POST[tipoentra]'";
 				//echo $sqlr;
@@ -747,7 +747,7 @@ date_default_timezone_set("America/Bogota");
 				if ($_POST['partielimina'] != "") {
 					$nuparti = explode('<->', $_POST['partielimina']);
 
-					for ($x = 0; $x < count($nuparti); $x++) {
+					for ($x = 0; $x < count(is_array($nuparti ?? null) ? $nuparti : []); $x++) {
 						$sqlr = "UPDATE actictoajusteentpartici SET estado='N' WHERE id='$nuparti[$x]'";
 						if (!mysqli_query($linkbd, $sqlr)) {
 							$cont2 = $cont2 + 1;
@@ -756,7 +756,7 @@ date_default_timezone_set("America/Bogota");
 				}
 
 				$cont2 = 0;
-				$contx = count($_POST['agdescripcion']);
+				$contx = count(is_array($_POST['agdescripcion'] ?? null) ? $_POST['agdescripcion'] : []);
 
 				for ($x = 0; $x < $contx; $x++) {
 				}

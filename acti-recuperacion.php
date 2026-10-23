@@ -3,7 +3,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -321,7 +321,7 @@ date_default_timezone_set("America/Bogota");
 							}
 							$iter = 'saludo1a';
 							$iter2 = 'saludo2';
-							$conparti = count($_POST[agtercerop]);
+							$conparti = count(is_array($_POST[agtercerop] ?? null) ? $_POST[agtercerop] : []);
 							for ($x = 0; $x < $conparti; $x++) {
 								echo "
 										<input type='hidden' name='agtercerop[]' value='" . $_POST[agtercerop][$x] . "'/>
@@ -423,7 +423,7 @@ date_default_timezone_set("America/Bogota");
 							}
 							$iter = 'saludo1a';
 							$iter2 = 'saludo2';
-							$conparti2 = count($_POST[agdescripcion]);
+							$conparti2 = count(is_array($_POST[agdescripcion] ?? null) ? $_POST[agdescripcion] : []);
 							for ($x = 0; $x < $conparti2; $x++) {
 								echo "
 										<input type='hidden' name='agdescripcion[]' value='" . $_POST[agdescripcion][$x] . "'/>
@@ -473,7 +473,7 @@ date_default_timezone_set("America/Bogota");
 				echo "<script>despliegamodalm('visible','2','Error al almacenar');</script>";
 			} else {
 				$cont = 0;
-				$contx = count($_POST[agtercerop]);
+				$contx = count(is_array($_POST[agtercerop] ?? null) ? $_POST[agtercerop] : []);
 				for ($x = 0; $x < $contx; $x++) {
 					$consp = selconsecutivo('actiactorecuperacionpartici', 'id');
 					$sqlr = "INSERT INTO actiactorecuperacionpartici (id,idacto,documento,nombre,cargo,estado) VALUES ('$consp','$cons','" . $_POST[agtercerop][$x] . "','" . $_POST[agntercerop][$x] . "','" . $_POST[agcargop][$x] . "','S')";
@@ -482,7 +482,7 @@ date_default_timezone_set("America/Bogota");
 					}
 				}
 				$cont2 = 0;
-				$contx = count($_POST[agdescripcion]);
+				$contx = count(is_array($_POST[agdescripcion] ?? null) ? $_POST[agdescripcion] : []);
 				for ($x = 0; $x < $contx; $x++) {
 					$consa = selconsecutivo('actiactorecuperacionarticu', 'id');
 					$sqlr = "INSERT INTO actiactorecuperacionarticu (id,idacto,descripcion,unumedida,cantidad,valor,estadou,estado) VALUES ('$consa','$cons','" . $_POST[agdescripcion][$x] . "','" . $_POST[agunimedida][$x] . "','" . $_POST[agcantidad][$x] . "','" . $_POST[agvalor][$x] . "','" . $_POST[agestado][$x] . "','S')";

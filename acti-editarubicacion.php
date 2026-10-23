@@ -1,7 +1,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -135,7 +135,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 	}
 	$sqlr = "select MIN(CONVERT(id_cc, SIGNED INTEGER)), MAX(CONVERT(id_cc, SIGNED INTEGER)) from actiubicacion ORDER BY CONVERT(id_cc, SIGNED INTEGER)";
 	$res = mysqli_query($linkbd, $sqlr);
-	$r = mysqli_fetch_row($res);
+	$r = ($res ? mysqli_fetch_row($res) : null);
 	$_POST['minimo'] = $r[0];
 	$_POST['maximo'] = $r[1];
 	if ($_POST['oculto'] == "") {
@@ -149,7 +149,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			$sqlr = "select * from  actiubicacion ORDER BY CONVERT(id_cc, SIGNED INTEGER) DESC";
 		}
 		$res = mysqli_query($linkbd, $sqlr);
-		$row = mysqli_fetch_row($res);
+		$row = ($res ? mysqli_fetch_row($res) : null);
 		$_POST['codigo'] = $row[0];
 		$_POST['idcomp'] = $row[0];
 	}
@@ -159,7 +159,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		$sqlr = "Select *from actiubicacion where id_cc=$_POST[idcomp]";
 		$res = mysqli_query($linkbd, $sqlr);
 		//echo $sqlr;
-		while ($row = mysqli_fetch_row($res)) {
+		while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 			$_POST['idcomp'] = $row[0];
 			$_POST['nombre'] = $row[1];
 			$_POST['estado'] = $row[2];
@@ -170,12 +170,12 @@ $filtro = "'" . $_GET['filtro'] . "'";
 	//NEXT
 	$sqln = "select *from actiubicacion WHERE id_cc > '$_POST[idcomp]' ORDER BY id_cc ASC LIMIT 1";
 	$resn = mysqli_query($linkbd, $sqln);
-	$row = mysqli_fetch_row($resn);
+	$row = ($resn ? mysqli_fetch_row($resn) : null);
 	$next = "'" . $row[0] . "'";
 	//PREV
 	$sqlp = "select *from actiubicacion WHERE id_cc < '$_POST[idcomp]' ORDER BY id_cc DESC LIMIT 1";
 	$resp = mysqli_query($linkbd, $sqlp);
-	$row = mysqli_fetch_row($resp);
+	$row = ($resp ? mysqli_fetch_row($resp) : null);
 	$prev = "'" . $row[0] . "'";
 
 	?>

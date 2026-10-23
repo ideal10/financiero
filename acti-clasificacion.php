@@ -2,7 +2,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -457,7 +457,7 @@ date_default_timezone_set("America/Bogota");
 				}
 				$iter = 'zebra1';
 				$iter2 = 'zebra2';
-				for ($x = 0; $x < count($_POST[dcuentasdeb]); $x++) {
+				for ($x = 0; $x < count(is_array($_POST[dcuentasdeb] ?? null) ? $_POST[dcuentasdeb] : []); $x++) {
 					echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 onMouseOut=\"this.style.backgroundColor=anterior\" >
 		 <td><input name='dccs[]' value='" . $_POST[dccs][$x] . "' type='text' size='1' class='inpnovisibles' readonly></td>
@@ -490,7 +490,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\" >
 			echo "<table class='inicio'><tr><td class='saludo1'><center>No Se ha Almacenado la Clasificacion, Error:" . mysql_error() . "</center></td></tr></table>";
 		} else {
 			echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha Almacenado con Exito La Clasificacion</center></td></tr></table>";
-			for ($x = 0; $x < count($_POST[dccs]); $x++) {
+			for ($x = 0; $x < count(is_array($_POST[dccs] ?? null) ? $_POST[dccs] : []); $x++) {
 				$sqlr = "insert into acticlasificacion_det(codigo,depredeb,deprecred,activa, perdida,cc,estado) values ('$_POST[numero]', '" . $_POST[dcuentasdeb][$x] . "','" . $_POST[dcuentascred][$x] . "', '" . $_POST[dcuentasact][$x] . "', '" . $_POST[dcuentasper][$x] . "','" . $_POST[dccs][$x] . "','S')";
 				$res = mysql_query($sqlr, $linkbd);
 			}

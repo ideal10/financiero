@@ -1,7 +1,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 header("Cache-control: private");
 date_default_timezone_set("America/Bogota");
@@ -93,7 +93,7 @@ date_default_timezone_set("America/Bogota");
 
             $sqlr = "SELECT codigo FROM acticrearact_det WHERE estado='S' $crit1 $crit2";
             $resp = mysqli_query($linkbd, $sqlr);
-            $_POST['numtop'] = mysqli_num_rows($resp);
+            $_POST['numtop'] = ($resp ? mysqli_num_rows($resp) : 0);
 
             $nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 
@@ -168,10 +168,10 @@ date_default_timezone_set("America/Bogota");
 
             $cont = 1;
 
-            while ($row = mysqli_fetch_row($resp)) {
+            while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
                 $sqlValorDepreciado = "SELECT SUM(valdep) FROM actidepactivo_det WHERE placa = $row[0]";
                 $resValorDepreciado = mysqli_query($linkbd, $sqlValorDepreciado);
-                $rowValorDepreciado = mysqli_fetch_row($resValorDepreciado);
+                $rowValorDepreciado = ($resValorDepreciado ? mysqli_fetch_row($resValorDepreciado) : null);
 
                 echo "
                                 <tr class='$co' onClick=\"ponprefijo('$row[0]','$row[1]','$row[2]','" . round($rowValorDepreciado[0], 2) . "')\" style='text-transform:uppercase'>

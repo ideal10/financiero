@@ -5,7 +5,7 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -199,7 +199,7 @@ if (!checkPermisoLegacy("w", "acti-gestiondelosactivos.php")) {
 
 		$sqlCodigo = "SELECT orden FROM acti_construccion ORDER BY orden DESC LIMIT 1";
 		$resCodigo = mysqli_query($linkbd, $sqlCodigo);
-		$rowCodigo = mysqli_fetch_row($resCodigo);
+		$rowCodigo = ($resCodigo ? mysqli_fetch_row($resCodigo) : null);
 
 		if ($rowCodigo[0] != '') {
 

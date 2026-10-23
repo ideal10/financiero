@@ -35,7 +35,7 @@ require "funciones.inc";
 			$div = explode('-', $_GET['codigo']);
 			$linkbd = conectar_v7();
 			$sqlr = "SELECT nombre,tipo,deprecia FROM actipo WHERE codigo='$div[0]' and niveluno='$div[1]' and niveldos = '$div[2]'";
-			$row = mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+			$row = (($__q = mysqli_query($linkbd, $sqlr)) ? mysqli_fetch_row($__q) : null);
 			$_POST['descrip'] = $row[0];
 			$_POST['deprecia'] = $row[2];
 			$_POST['oculto'] = "0";
@@ -74,7 +74,7 @@ require "funciones.inc";
 			$div = explode('-', $_GET['codigo']);
 			$linkbd = conectar_v7();
 			$sqlm = "UPDATE actipo SET nombre='$_POST[descrip]',deprecia='$_POST[deprecia]' WHERE codigo='$div[0]' and niveluno='$div[1]' and niveldos = '$div[2]'";
-			$rowm = mysqli_fetch_row(mysqli_query($linkbd, $sqlm));
+			$rowm = (($__q = mysqli_query($linkbd, $sqlm)) ? mysqli_fetch_row($__q) : null);
 			$_POST['oculto'] = "0";
 		?><script>
 				modificado();

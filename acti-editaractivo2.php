@@ -2,7 +2,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -144,7 +144,7 @@ $filtro = "'" . $_GET['clase'] . "'";
 	if ($_POST[oculto] == "2") {
 
 		$delete = ' id_cab=' . $_GET[clase];
-		for ($x = 0; $x < count($_POST[dispactivos]); $x++) {
+		for ($x = 0; $x < count(is_array($_POST[dispactivos] ?? null) ? $_POST[dispactivos] : []); $x++) {
 
 
 			if ($_POST[idcomp][$x] == 'undefined') {
@@ -615,7 +615,7 @@ $filtro = "'" . $_GET['clase'] . "'";
 				}
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
-				for ($x = 0; $x < count($_POST[fecha2]); $x++) {
+				for ($x = 0; $x < count(is_array($_POST[fecha2] ?? null) ? $_POST[fecha2] : []); $x++) {
 
 					//$_POST[idcomp][$x]
 					//$_POST[codigo][$x]

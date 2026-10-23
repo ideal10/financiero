@@ -2,7 +2,7 @@
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 ?>
 <html xmlns="http://www.w3.org/1999/xhtml">
@@ -741,7 +741,7 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 								}
 
 								if ($_POST[tipotras] == '2') {
-									for ($x = 0; $x < count($_POST[dbancos]); $x++) {
+									for ($x = 0; $x < count(is_array($_POST[dbancos] ?? null) ? $_POST[dbancos] : []); $x++) {
 										if ($_POST[tipotrasext] == '1') {
 											$debito = $_POST[dvalores][$x];
 											$credito = 0;

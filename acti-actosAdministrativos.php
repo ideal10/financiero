@@ -1,7 +1,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -295,7 +295,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "SELECT * FROM almtipomov WHERE requiereacto='2' AND estado='S' ORDER BY tipom, codigo";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if ("$row[1]$row[0]" == $_POST['tipoentra']) {
 								$_POST['tipoentra'] = "$row[1]$row[0]";
 								$_POST['ntipoentra'] = $row[2];
@@ -447,7 +447,7 @@ date_default_timezone_set("America/Bogota");
 
 							$iter     = 'saludo1a';
 							$iter2    = 'saludo2';
-							$conparti = count($_POST['agtercerop']);
+							$conparti = count(is_array($_POST['agtercerop'] ?? null) ? $_POST['agtercerop'] : []);
 
 							for ($x = 0; $x < $conparti; $x++) {
 								echo "
@@ -574,7 +574,7 @@ date_default_timezone_set("America/Bogota");
 
 							$iter  	   = 'saludo1a';
 							$iter2     = 'saludo2';
-							$conparti2 = count($_POST['dValor']);
+							$conparti2 = count(is_array($_POST['dValor'] ?? null) ? $_POST['dValor'] : []);
 
 							for ($x = 0; $x < $conparti2; $x++) {
 								$total += ($_POST['dValor'][$x]);
@@ -647,7 +647,7 @@ date_default_timezone_set("America/Bogota");
 				echo "<script>despliegamodalm('visible','2','Error al almacenar');</script>";
 			} else {
 				$cont = 0;
-				$contx = count($_POST['agtercerop']);
+				$contx = count(is_array($_POST['agtercerop'] ?? null) ? $_POST['agtercerop'] : []);
 				for ($x = 0; $x < $contx; $x++) {
 					$consp = selconsecutivo('actictoajusteentpartici', 'id');
 					$sqlr = "INSERT INTO actictoajusteentpartici (id,idacto,documento,nombre,cargo,estado,tipo_mov) VALUES ('$consp','$consec','" . $_POST['agtercerop'][$x] . "','" . $_POST['agntercerop'][$x] . "','" . $_POST['agcargop'][$x] . "','S','$_POST[tipoentra]')";
@@ -658,7 +658,7 @@ date_default_timezone_set("America/Bogota");
 				}
 
 				$cont2 = 0;
-				$contx = count($_POST['dValor']);
+				$contx = count(is_array($_POST['dValor'] ?? null) ? $_POST['dValor'] : []);
 
 				for ($x = 0; $x < $contx; $x++) {
 					$consa = selconsecutivo('actictoajusteentarticu', 'id');

@@ -3,7 +3,7 @@
 require "comun.inc";
 require "funciones.inc";
 ini_set('max_execution_time', 7200);
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -153,7 +153,7 @@ date_default_timezone_set("America/Bogota");
 		$sqlr = "SELECT MAX(codigo) FROM acti_deprecia_inicial";
 		//echo $sqlr;
 		$res = mysqli_query($linkbd, $sqlr);
-		$row = mysqli_fetch_row($res);
+		$row = ($res ? mysqli_fetch_row($res) : null);
 		$_POST['codigo'] = $row[0] + 1;
 		$_POST['valor'] = 0;
 		$vs = " style=visibility:visible";
@@ -252,7 +252,7 @@ date_default_timezone_set("America/Bogota");
 					//$cuentas[]=array();
 					$x = 0;
 					$result = 0;
-					while ($row = mysqli_fetch_assoc($resp)) {
+					while ($row = ($resp ? mysqli_fetch_assoc($resp) : null)) {
 						$nivel1 = '';
 						$nivel2 = '';
 						$codplaca = '';
@@ -269,7 +269,7 @@ date_default_timezone_set("America/Bogota");
 						if ($row["bloque"] == '1') {
 							$sqlr1 = "SELECT * FROM actipo WHERE codigo='$nivel2' AND niveluno='$nivel1' AND niveldos='$codplaca'";
 							$res1 = mysqli_query($linkbd, $sqlr1);
-							$row1 = mysqli_fetch_assoc($res1);
+							$row1 = ($res1 ? mysqli_fetch_assoc($res1) : null);
 							$mesesdeptot = $row1["deprecia"];
 						} else {
 							$mesesdeptot = $row["nummesesdep"];
@@ -298,7 +298,7 @@ date_default_timezone_set("America/Bogota");
 						//arreglo
 						$sqlrConsultar = "SELECT numerotipo FROM comprobante_det WHERE numacti='" . $row['placa'] . "' AND tipo_comp='22'";
 						$resConsultar = mysqli_query($linkbd, $sqlrConsultar);
-						$rowConsultar = mysqli_fetch_assoc($resConsultar);
+						$rowConsultar = ($resConsultar ? mysqli_fetch_assoc($resConsultar) : null);
 						if ($rowConsultar['numerotipo'] != '') {
 							$result += 1;
 						} else {
@@ -364,7 +364,7 @@ date_default_timezone_set("America/Bogota");
 			if ($_POST['oculto'] == 2) {
 				$srl = "SELECT nit FROM configbasica";
 				$rs = mysqli_query($linkbd, $srl);
-				$ro = mysqli_fetch_row($rs);
+				$ro = ($rs ? mysqli_fetch_row($rs) : null);
 				$tercero = substr($ro[0], 0, 9);
 				/*$srl="SELECT max(numerotipo) FROM comprobante_cab WHERE tipo_comp='100'";
 				$rs=mysql_query($srl,$linkbd);
@@ -380,7 +380,7 @@ date_default_timezone_set("America/Bogota");
 					$consec = $_POST['codigo'];
 					$sqlValidacion = "SELECT fecha FROM acti_deprecia_inicial WHERE codigo = $consec-1";
 					$resValidacion = mysqli_query($linkbd, $sqlValidacion);
-					$rowValidacion = mysqli_fetch_row($resValidacion);
+					$rowValidacion = ($resValidacion ? mysqli_fetch_row($resValidacion) : null);
 
 					if ($rowValidacion[0] == '') {
 						$rowValidacion[0] = $fechaG;
@@ -395,11 +395,11 @@ date_default_timezone_set("America/Bogota");
 						mysqli_query($linkbd, $sqlrt);
 						$sqlrdl = "DELETE FROM comprobante_det WHERE tipo_comp='22' AND numerotipo='$cod'";
 						mysqli_query($linkbd, $sqlrdl);
-						for ($x = 0; $x < count($_POST['dplaca']); $x++) {
+						for ($x = 0; $x < count(is_array($_POST['dplaca'] ?? null) ? $_POST['dplaca'] : []); $x++) {
 							$tipo = substr($_POST['dplaca'][$x], 0, 6);
 							$sqlr = "SELECT * FROM acti_depreciacionactivos_det WHERE tipo='$tipo'";
 							$res = mysqli_query($linkbd, $sqlr);
-							$row = mysqli_fetch_assoc($res);
+							$row = ($res ? mysqli_fetch_assoc($res) : null);
 							if ($row["cuenta_debito"] != '') {
 								$sqlr3 = "INSERT INTO acti_deprecia_inicial_det (codigo, placa,nombre, fechact, valor, mesesdeptot, valdepmes, mesesdepdic, valdepdic,saldo, estado) VALUES ('" . $_POST['codigo'] . "', '" . $_POST['dplaca'][$x] . "','" . $_POST['dnombre'][$x] . "', '" . cambiar_fecha($_POST['dfecact'][$x]) . "', '" . $_POST['dvalact'][$x] . "','" . $_POST['dmesesdept'][$x] . "', '" . $_POST['dvalordepm'][$x] . "', '" . $_POST['dmesesdic'][$x] . "', " . $_POST['dvalordic'][$x] . "," . $_POST['dsaldo'][$x] . ",'S')";
 								mysqli_query($linkbd, $sqlr3);
@@ -410,7 +410,7 @@ date_default_timezone_set("America/Bogota");
 							} else {
 								$cuentanp[] = $_POST['dplaca'][$x];
 							}
-							if (count($cuentanp) == '0') {
+							if (count(is_array($cuentanp ?? null) ? $cuentanp : []) == '0') {
 								echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha almacenado con Exito <img src='imagenes\confirm.png'></center></td></tr></table>";
 								echo "<script>funcionmensaje();</script>";
 							}
@@ -423,13 +423,13 @@ date_default_timezone_set("America/Bogota");
 					echo "<script>despliegamodalm('visible', '2', 'Fecha bloqueada');</script>";
 				}
 			}
-			for ($d = 0; $d < count($cuentanp); $d++) {
+			for ($d = 0; $d < count(is_array($cuentanp ?? null) ? $cuentanp : []); $d++) {
 				echo "<div class='saludo1'>No Parametrizada: $cuentanp[$d]</div>";
 			}
 			?>
 		</div>
 		<?php
-		if (count($cuentanp) != '0') {
+		if (count(is_array($cuentanp ?? null) ? $cuentanp : []) != '0') {
 			echo "<div class='saludo1'>Se almaceno con exito, pero tiene activos sin parametrizar</div>";
 		}
 		?>

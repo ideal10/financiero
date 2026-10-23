@@ -1,7 +1,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -117,7 +117,7 @@ date_default_timezone_set("America/Bogota");
 		$vigencia = date('Y');
 		$sqlr = "select MAX(RIGHT(codigo,2)) from acti_tipomov where tipom='$_POST[tipom]' order by codigo Desc";
 		$res = mysqli_query($linkbd, $sqlr);
-		$row = mysqli_fetch_row($res);
+		$row = ($res ? mysqli_fetch_row($res) : null);
 		$_POST['numero'] = $row[0] + 1;
 		$_POST['numrev'] = $row[0] + 1;
 
@@ -138,7 +138,7 @@ date_default_timezone_set("America/Bogota");
 			$sqlr = "select MAX(RIGHT(codigo,2)) from acti_tipomov where tipom='1' order by codigo Desc";
 			//echo $sqlr;
 			$res = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($res);
+			$row = ($res ? mysqli_fetch_row($res) : null);
 			$_POST['numero'] = $row[0] + 1;
 			$_POST['numrev'] = $row[0] + 1;
 			if (strlen($_POST['numero']) == 1) {

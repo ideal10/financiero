@@ -4,7 +4,7 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag(@$_GET['codpag'], $_SESSION["nivel"]);
@@ -214,7 +214,7 @@ if (!isset($_POST['clasificacion'])) {
 						<?php
 						$sqlr = "SELECT * from actipo where niveluno='0' and estado='S'";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if ($row[0] == $_POST['clasificacion']) {
 								echo "<option value='$row[0]' SELECTED>" . $row[0] . ' - ' . strtoupper($row[1]) . "</option>";
 							} else {
@@ -232,7 +232,7 @@ if (!isset($_POST['clasificacion'])) {
 						<?php
 						$sqlr = "SELECT * from actipo where niveluno='" . $_POST['clasificacion'] . "' and estado='S'";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if ($row[0] == $_POST['grupo']) {
 								echo "<option value='$row[0]' SELECTED>" . $row[0] . ' - ' . strtoupper($row[1]) . "</option>";
 							} else {
@@ -250,7 +250,7 @@ if (!isset($_POST['clasificacion'])) {
 						<?php
 						$sqlr = "SELECT * from actipo where niveluno='" . $_POST['grupo'] . "' and niveldos = '" . $_POST['clasificacion'] . "' and estado='S'";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if ($row[0] == $_POST['tipo']) {
 								echo "<option value='$row[0]' SELECTED>" . $row[0] . ' - ' . strtoupper($row[1]) . "</option>";
 								$_POST['nombre'] = $row[1];
@@ -338,7 +338,7 @@ if (!isset($_POST['clasificacion'])) {
 					$sqlr = "SELECT * FROM acticrearact_det AS DET INNER JOIN acticrearact AS CAB ON CAB.codigo = DET.codigo WHERE DET.estado='S'  $criterio $criterio3 $criterio2 $criterio4 $criterio5	ORDER BY placa";
 					$row = view($sqlr);
 					$resp = mysqli_query($linkbd, $sqlr);
-					$tama = count($row);
+					$tama = count(is_array($row ?? null) ? $row : []);
 					$con = 1;
 					$co = "zebra1";
 					$co2 = 'zebra2';
@@ -360,15 +360,15 @@ if (!isset($_POST['clasificacion'])) {
 
 						$sqlr = "Select nombre from actipo where tipo='1' and codigo='" . $row[$con - 1]['clasificacion'] . "' and estado='S'";
 						$resp = mysqli_query($linkbd, $sqlr);
-						$cla = mysqli_fetch_row($resp);
+						$cla = ($resp ? mysqli_fetch_row($resp) : null);
 
 						$sqlr = "Select nombre from actipo where tipo='2' and niveluno='" . $row[$con - 1]['clasificacion'] . "' and codigo='" . $row[$con - 1]['grupo'] . "' and estado='S'";
 						$resp = mysqli_query($linkbd, $sqlr);
-						$gru = mysqli_fetch_row($resp);
+						$gru = ($resp ? mysqli_fetch_row($resp) : null);
 
 						$sqlr = "Select nombre from actipo where tipo='3' and niveluno='" . $row[$con - 1]['grupo'] . "' and niveldos='" . $row[$con - 1]['clasificacion'] . "' and codigo='" . $row[$con - 1]['tipo'] . "' and estado='S'";
 						$resp = mysqli_query($linkbd, $sqlr);
-						$tip = mysqli_fetch_row($resp);
+						$tip = ($resp ? mysqli_fetch_row($resp) : null);
 
 						$agesdep = $row[$con - 1]['nummesesdep'];
 						$fechacorte = '2013-09-30';

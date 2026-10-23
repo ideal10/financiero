@@ -3,7 +3,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -414,7 +414,7 @@ date_default_timezone_set("America/Bogota");
 					/*echo $_POST[dccs][0];
 
 		$elimnarSQL=" id_cab='$_POST[numero]'";
-		for($x=0;$x<count($_POST[dccs]);$x++) {
+		for($x=0;$x<count(is_array($_POST[dccs] ?? null) ? $_POST[dccs] : []);$x++) {
   			$elimnarSQL=$elimnarSQL.' AND id!='.$_POST[dccs][$x];
   		}
 		$sqlr="DELETE FROM acti_tipo_det WHERE $elimnarSQL";
@@ -446,7 +446,7 @@ date_default_timezone_set("America/Bogota");
 				}
 				$iter = 'zebra1';
 				$iter2 = 'zebra2';
-				for ($x = 0; $x < count($_POST[dcuentasdeb]); $x++) {
+				for ($x = 0; $x < count(is_array($_POST[dcuentasdeb] ?? null) ? $_POST[dcuentasdeb] : []); $x++) {
 					echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 				onMouseOut=\"this.style.backgroundColor=anterior\" >
 			 <td><input name='dccs[]' value='" . ($x + 1) . "' type='text' size='1' class='inpnovisibles' readonly></td>
@@ -483,7 +483,7 @@ date_default_timezone_set("America/Bogota");
 
 			$sqlr = "DELETE FROM acti_tipo_det WHERE id_cab='$_POST[numero]'";
 			$res = mysql_query($sqlr, $linkbd);
-			for ($x = 0; $x < count($_POST[dccs]); $x++) {
+			for ($x = 0; $x < count(is_array($_POST[dccs] ?? null) ? $_POST[dccs] : []); $x++) {
 				//$elimnarSQL=$elimnarSQL.' AND id!='.$_POST[dccs][$x];
 				$sqlr = "INSERT into acti_tipo_det(id,id_cab,creacion_activo,depreciacion_activo,deterioro_activo,estado) values ('" . $_POST[dccs][$x] . "','$_POST[numero]', '" . $_POST[dcuentasdeb][$x] . "','" . $_POST[dcuentascred][$x] . "', '" . $_POST[dcuentasact][$x] . "','S')";
 				$res = mysql_query($sqlr, $linkbd);

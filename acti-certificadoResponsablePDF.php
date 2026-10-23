@@ -1,7 +1,7 @@
 <?php
 	require('fpdf.php');
 	require('comun.inc');
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$nomuser = $_SESSION['usuario'];
 	date_default_timezone_set("America/Bogota");
 	//*****las variables con los contenidos***********
@@ -14,7 +14,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr="select *from configbasica where estado='S'";
 			$res = mysqli_query($linkbd, $sqlr);
-			while($row = mysqli_fetch_row($res)){
+			while($row = ($res ? mysqli_fetch_row($res) : null)){
 				$nit=$row[0];
 				$rs=$row[1];
  			}
@@ -130,7 +130,7 @@ $total=0;
 
 $cant=0;
 $cont=1;
-for ($i=0; $i < count($_POST['placa']); $i++) { 
+for ($i=0; $i < count(is_array($_POST['placa'] ?? null) ? $_POST['placa'] : []); $i++) { 
 
 	$v=$pdf->gety();
     if($v>=160){
@@ -181,7 +181,7 @@ $linkbd = conectar_v7();
 $linkbd -> set_charset("utf8");
 	$sqlr="SELECT funcionario, nomcargo FROM firmaspdf_det WHERE idfirmas='6' AND estado ='S'";
 	$res=mysqli_query($linkbd,$sqlr);
-	$rowCargo=mysqli_fetch_row($res);
+	$rowCargo=($res ? mysqli_fetch_row($res) : null);
 
 if($_POST['tipomov']==1)
 {

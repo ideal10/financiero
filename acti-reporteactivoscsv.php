@@ -5,7 +5,7 @@
 	require "funciones.inc";
     ini_set('max_execution_time',99999999);
     header("Content-type: application/json");
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$linkbd=conectar_v7();
 
 	$objPHPExcel = new PHPExcel();// Crea un nuevo objeto PHPExcel
@@ -140,7 +140,7 @@
 		$sqlr="select *from acticrearact_det where estado='S' $criterio $criterio2 $criterio3 $criterio4 $criterio5 order by placa";
 		$row = view($sqlr);
 		$resp = mysqli_query($linkbd,$sqlr);
-		$tama=count($row);
+		$tama=count(is_array($row ?? null) ? $row : []);
 		$i = 4;
 		$con=1;
 		$co="zebra1";
@@ -163,19 +163,19 @@
 			$cuentas[$row[$con-1]['clasificacion']][2]=$row[$con-1]['cc'];
 			$sqlr = "Select id_cc,nombre from actiubicacion where id_cc='".$row[$con-1]['ubicacion']."' and estado='S'";
 			$resp = mysqli_query($linkbd,$sqlr);
-			$ubi = mysqli_fetch_row($resp);
+			$ubi = ($resp ? mysqli_fetch_row($resp) : null);
 			
 			$sqlr = "Select nombre from actipo where tipo='1' and codigo='".$row[$con-1]['clasificacion']."' and estado='S'";
 			$resp = mysqli_query($linkbd,$sqlr);
-			$cla = mysqli_fetch_row($resp);
+			$cla = ($resp ? mysqli_fetch_row($resp) : null);
 
 			$sqlr = "Select nombre from actipo where tipo='2' and niveluno='".$row[$con-1]['clasificacion']."' and codigo='".$row[$con-1]['grupo']."' and estado='S'";
 			$resp = mysqli_query($linkbd,$sqlr);
-			$gru = mysqli_fetch_row($resp);
+			$gru = ($resp ? mysqli_fetch_row($resp) : null);
 		 
 			$sqlr = "Select nombre from actipo where tipo='3' and niveluno='".$row[$con-1]['grupo']."' and niveldos='".$row[$con-1]['clasificacion']."' and codigo='".$row[$con-1]['tipo']."' and estado='S'";
 			$resp = mysqli_query($linkbd,$sqlr);
-			$tip = mysqli_fetch_row($resp);
+			$tip = ($resp ? mysqli_fetch_row($resp) : null);
 		 
 			$agesdep=$row[$con-1]['nummesesdep'];
 			$fechacorte='2013-09-30';

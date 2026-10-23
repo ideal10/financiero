@@ -1,7 +1,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -201,7 +201,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			echo $sqlr . '<br>';
 			mysql_query($sqlr, $linkbd);
 
-			for ($x = 0; $x < count($_POST[dnvars]); $x++) { //acti_grupo (id_clase,nombre) values ('$_POST[codigo]','".$_POST[dnvars][$x]."') ";
+			for ($x = 0; $x < count(is_array($_POST[dnvars] ?? null) ? $_POST[dnvars] : []); $x++) { //acti_grupo (id_clase,nombre) values ('$_POST[codigo]','".$_POST[dnvars][$x]."') ";
 				$sqlr = "INSERT into acti_grupo (id_clase,nombre,estado) values ($_POST[codigo],'" . $_POST[dnvars][$x] . "','" . $_POST[estadosub][$x] . "')";
 				//echo $sqlr.'<br>';
 				mysql_query($sqlr, $linkbd);
@@ -366,7 +366,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				}
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
-				for ($x = 0; $x < count($_POST[dnvars]); $x++) {
+				for ($x = 0; $x < count(is_array($_POST[dnvars] ?? null) ? $_POST[dnvars] : []); $x++) {
 					echo "
                             <input type='hidden' class='inpnovisibles' name='estadosub[]' value='" . $_POST[estadosub][$x] . "'>
                             <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"

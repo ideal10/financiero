@@ -2,7 +2,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -73,7 +73,7 @@ date_default_timezone_set("America/Bogota");
 			$sqlr = "SELECT MAX(CONVERT(id_cc, INT)) from actiubicacion  order by id_cc Desc";
 			// echo $sqlr;
 			$res = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($res);
+			$row = ($res ? mysqli_fetch_row($res) : null);
 			$_POST['codigo'] = $row[0] + 1;
 			if (strlen($_POST['codigo']) == 1) {
 				$_POST['codigo'] = '0' . $_POST['codigo'];

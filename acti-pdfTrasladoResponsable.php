@@ -3,14 +3,14 @@
 	require_once("tcpdf/tcpdf_include.php");
 	require('comun.inc');
 	require "funciones.inc";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 	date_default_timezone_set("America/New_York");
 
     $sqlr="SELECT funcionario, nomcargo FROM firmaspdf_det WHERE idfirmas='6' AND estado ='S'";
 	$res=mysqli_query($linkbd,$sqlr);
-	$rowCargo=mysqli_fetch_row($res);
+	$rowCargo=($res ? mysqli_fetch_row($res) : null);
 
     $_POST['ppto'][] = $rowCargo[0];
     $_POST['nomcargo'][] = $rowCargo[1];
@@ -23,7 +23,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT nit, razonsocial FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($resp)){$nit=$row[0];$rs=$row[1];}
+			while($row=($resp ? mysqli_fetch_row($resp) : null)){$nit=$row[0];$rs=$row[1];}
 
             //-------------- RECUADRO DEL ENCABEZADO  --------------------------------
 			$this->Image('imagenes/escudo.jpg', 15, 14, 25, 23.9, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
@@ -82,7 +82,7 @@
 			$fecha = date("Y-m-d H:i:s");
 			$ip = $_SERVER['REMOTE_ADDR'];
 			$useri = $_POST['user'];
-			while($row=mysqli_fetch_row($resp))
+			while($row=($resp ? mysqli_fetch_row($resp) : null))
 			{
 				$direcc=strtoupper($row[0]);
 				$telefonos=$row[1];
@@ -184,7 +184,7 @@
     $pdf->Cell(350,4,''.$_POST['responsable'],0,1,'C',false,0,0,false,'T','C');
     $pdf->Cell(350,4,''.$_POST['nomResponsable'],0,1,'C',false,0,0,false,'T','C');
 
-	for($x=0;$x<count($_POST['ppto']);$x++)
+	for($x=0;$x<count(is_array($_POST['ppto'] ?? null) ? $_POST['ppto'] : []);$x++)
 	{
 		$pdf->ln(20);
 		$v=$pdf->gety();

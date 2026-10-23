@@ -2,7 +2,7 @@
 	require_once 'PHPExcel/Classes/PHPExcel.php';
 	require "comun.inc";
 	require "funciones.inc";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$linkbd=conectar_v7();  
 	$objPHPExcel = new PHPExcel();
 	//----Propiedades----
@@ -66,8 +66,8 @@
 	$cont=1;
 	$sqlr="SELECT placa,fechact,nombre,clase,grupo,tipo,valor,valord,valorad,valdep FROM actidepactivo_det WHERE id_dep='$_POST[codigo]' ORDER BY placa";
 	$resp=mysqli_query($linkbd,$sqlr);
-	$row =mysqli_fetch_row($resp);
-	while ($row =mysqli_fetch_row($resp)) 
+	$row =($resp ? mysqli_fetch_row($resp) : null);
+	while ($row =($resp ? mysqli_fetch_row($resp) : null)) 
 	{
 		$objPHPExcel->setActiveSheetIndex(0)
 		->setCellValueExplicit ("A$i", $cont, PHPExcel_Cell_DataType :: TYPE_NUMERIC)

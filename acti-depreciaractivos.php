@@ -1,7 +1,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -166,7 +166,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "SELECT * from actipo where niveluno='0' and estado='S'";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							echo "<option value=$row[0] ";
 							$i = $row[0];
 							if ($i == $_POST['clasificacion']) {
@@ -184,7 +184,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "SELECT * from actipo where niveluno='$_POST[clasificacion]' and estado='S'";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							echo "<option value=$row[0] ";
 							$i = $row[0];
 							if ($i == $_POST['grupo']) {
@@ -202,7 +202,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "SELECT * from actipo where niveluno='$_POST[grupo]' and niveldos='$_POST[clasificacion]' and estado='S'";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							echo "<option value=$row[0] ";
 							$i = $row[0];
 							if ($i == $_POST['tipo']) {
@@ -224,7 +224,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "Select * from meses where estado='S' ";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							$i = $row[0];
 							echo "<option value=$row[0] ";
 							if ($i == $_POST['periodo']) {
@@ -298,7 +298,7 @@ date_default_timezone_set("America/Bogota");
 					$co2 = 'zebra2';
 					$cuentas[] = array();
 					$sumatotdep = 0;
-					while ($row = mysqli_fetch_row($resp)) {
+					while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 						$cuentas[$row[27]][0] = $row[27];
 						$cuentas[$row[27]][1] += $row[21];
 						$cuentas[$row[27]][2] = $row[14];
@@ -306,7 +306,7 @@ date_default_timezone_set("America/Bogota");
 						$sqlr = "SELECT * FROM acti_tipo_cab WHERE id='$row[27]' AND estado='S'";
 						//echo $sqlr;
 						$resp2 = mysqli_query($linkbd, $sqlr);
-						$row2 = mysqli_fetch_row($resp2);
+						$row2 = ($resp2 ? mysqli_fetch_row($resp2) : null);
 						$agesdep = $row2[3] * 12;
 						//arreglo
 						$clase = substr($row[1], 0, 1);
@@ -315,19 +315,19 @@ date_default_timezone_set("America/Bogota");
 
 						$sqlclase = "SELECT nombre FROM actipo where codigo='$clase' ";
 						$resclase = mysqli_query($linkbd, $sqlclase);
-						$rwclase = mysqli_fetch_row($resclase);
+						$rwclase = ($resclase ? mysqli_fetch_row($resclase) : null);
 
 						$sqlgrupo = "SELECT nombre FROM actipo where codigo='$nivel1' and niveluno='$clase' ";
 						$resgrupo = mysqli_query($linkbd, $sqlgrupo);
-						$rwgrupo = mysqli_fetch_row($resgrupo);
+						$rwgrupo = ($resgrupo ? mysqli_fetch_row($resgrupo) : null);
 
 						$sqltipo = "SELECT nombre FROM actipo where codigo='$nivel2' and niveluno='$nivel1' AND niveldos='$clase' ";
 						$restipo = mysqli_query($linkbd, $sqltipo);
-						$rwtipo = mysqli_fetch_row($restipo);
+						$rwtipo = ($restipo ? mysqli_fetch_row($restipo) : null);
 
 						$sq = "SELECT valdebito FROM comprobante_det WHERE valdebito!='0' AND numacti='$row[1]' and (tipo_comp='22' OR tipo_comp='78') ";
 						$rs = mysqli_query($linkbd, $sq);
-						$rw = mysqli_fetch_row($rs);
+						$rw = ($rs ? mysqli_fetch_row($rs) : null);
 						//echo $sq."<br>";
 						$_POST['dplaca'][$x] = $row[1];
 						$_POST['dfecact'][$x] = $row[8];
@@ -406,22 +406,22 @@ date_default_timezone_set("America/Bogota");
 					$fechacorte = $_POST['vigdep'] . '-' . $pe . '-30';
 					$valmes = 0;
 					$exis = 0;
-					while ($row = mysqli_fetch_row($resp)) {
+					while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 
 						$sqlr = "SELECT * FROM acti_prototipo WHERE id='$row[27]' AND estado='S'";
 						//echo $sqlr;
 						$resp2 = mysqli_query($linkbd, $sqlr);
-						$row2 = mysqli_fetch_row($resp2);
+						$row2 = ($resp2 ? mysqli_fetch_row($resp2) : null);
 						$agesdep = $row2[3] * 12;
 
 						$sqldep = "SELECT * FROM actidepactivo_det WHERE placa='$row[1]' and vigencia='$_POST[vigdep]' and mes='$_POST[periodo]' and estado='S'";
 						$resdep = mysqli_query($linkbd, $sqldep);
-						$rowdep = mysqli_fetch_row($resdep);
+						$rowdep = ($resdep ? mysqli_fetch_row($resdep) : null);
 						if ($rowdep[0] == '') {
 							$terrenos = substr($row[1], 0, 3);
 							$sqldep = "SELECT mes FROM actidepactivo_det WHERE placa='$row[1]' and vigencia='$_POST[vigdep]' and placa not like '$terrenos%' and estado='S' order by mes desc";
 							$resdep = mysqli_query($linkbd, $sqldep);
-							$rowdep = mysqli_fetch_row($resdep);
+							$rowdep = ($resdep ? mysqli_fetch_row($resdep) : null);
 							//echo $sqldep."hola";
 							if ($rowdep[0] != '') {
 								if (strlen($rowdep[0]) <= 1)
@@ -458,10 +458,10 @@ date_default_timezone_set("America/Bogota");
 									}*/
 								/*$sql="SELECT valdepdic FROM acti_deprecia_inicial_det WHERE placa='$row[1]'";
 									$rs=mysqli_query($sql,$linkbd);
-									$rw=mysqli_fetch_row($rs);*/
+									$rw=($rs ? mysqli_fetch_row($rs) : null);*/
 								$sq = "SELECT valdebito FROM comprobante_det WHERE valdebito!='0' AND numacti='$row[1]' and (tipo_comp='22' OR tipo_comp='78')";
 								$rs = mysqli_query($linkbd, $sq);
-								$rw = mysqli_fetch_row($rs);
+								$rw = ($rs ? mysqli_fetch_row($rs) : null);
 
 								$valordep = $rw[0];
 								$valoract = $row[15];
@@ -471,7 +471,7 @@ date_default_timezone_set("America/Bogota");
 								if ($row[26] == '1') {
 									$sqlr1 = "SELECT * FROM actipo WHERE codigo='$nivel2' AND niveluno='$nivel1' AND niveldos='$codplaca'";
 									$res1 = mysqli_query($linkbd, $sqlr1);
-									$row1 = mysqli_fetch_assoc($res1);
+									$row1 = ($res1 ? mysqli_fetch_assoc($res1) : null);
 									$mesesdeptot = $row1["deprecia"];
 								} else {
 									$mesesdeptot = $row[16];
@@ -482,15 +482,15 @@ date_default_timezone_set("America/Bogota");
 
 								$sqlclase = "SELECT nombre FROM actipo where codigo='$clase' ";
 								$resclase = mysqli_query($linkbd, $sqlclase);
-								$rwclase = mysqli_fetch_row($resclase);
+								$rwclase = ($resclase ? mysqli_fetch_row($resclase) : null);
 
 								$sqlgrupo = "SELECT nombre FROM actipo where codigo='$nivel1' and niveluno='$clase' ";
 								$resgrupo = mysqli_query($linkbd, $sqlgrupo);
-								$rwgrupo = mysqli_fetch_row($resgrupo);
+								$rwgrupo = ($resgrupo ? mysqli_fetch_row($resgrupo) : null);
 
 								$sqltipo = "SELECT nombre FROM actipo where codigo='$nivel2' and niveluno='$nivel1' AND niveldos='$clase' ";
 								$restipo = mysqli_query($linkbd, $sqltipo);
-								$rwtipo = mysqli_fetch_row($restipo);
+								$rwtipo = ($restipo ? mysqli_fetch_row($restipo) : null);
 
 								$valdepmen = round($valoract / $mesesdeptot, 2);
 								$valxdep = round($valoract - $valordep, 2);
@@ -587,15 +587,15 @@ date_default_timezone_set("America/Bogota");
 			$sqlr = "select MAX(numerotipo) from comprobante_cab WHERE tipo_comp=78 ";
 			$srl = "SELECT nit FROM configbasica";
 			$rs = mysqli_query($linkbd, $srl);
-			$ro = mysqli_fetch_row($rs);
+			$ro = ($rs ? mysqli_fetch_row($rs) : null);
 			$tercero = substr($ro[0], 0, 9);
 			$res = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($res);
+			$row = ($res ? mysqli_fetch_row($res) : null);
 			$_POST['codigo'] = $consec = selconsecutivo('actidepactivo_cab', 'id_dep');
 
 			$sqlValidacion = "SELECT fecha FROM actidepactivo_cab WHERE id_dep = $consec-1";
 			$resValidacion = mysqli_query($linkbd, $sqlValidacion);
-			$rowValidacion = mysqli_fetch_row($resValidacion);
+			$rowValidacion = ($resValidacion ? mysqli_fetch_row($resValidacion) : null);
 
 			if ($rowValidacion[0] == '') {
 				$rowValidacion[0] == $fechaf;
@@ -612,11 +612,11 @@ date_default_timezone_set("America/Bogota");
 				$idcomp = mysqli_insert_id($linkbd);
 				$total = 0;
 
-				for ($x = 0; $x < count($_POST['dplaca']); $x++) {
+				for ($x = 0; $x < count(is_array($_POST['dplaca'] ?? null) ? $_POST['dplaca'] : []); $x++) {
 					$tipo = substr($_POST['dplaca'][$x], 0, 6);
 					$sqlr = "SELECT * FROM acti_depreciacionactivos_det WHERE tipo='$tipo'";
 					$res = mysqli_query($linkbd, $sqlr);
-					$row = mysqli_fetch_assoc($res);
+					$row = ($res ? mysqli_fetch_assoc($res) : null);
 					if ($row["cuenta_debito"] != '') {
 						$sql = "update acticrearact_det set fechact='$ultdiadep' where placa = '" . $_POST['dplaca'][$x] . "'";
 						mysqli_query($linkbd, $sql);
@@ -630,7 +630,7 @@ date_default_timezone_set("America/Bogota");
 						$cuentanp[] = $_POST['dplaca'][$x];
 					}
 				}
-				if (count($cuentanp) < 1) {
+				if (count(is_array($cuentanp ?? null) ? $cuentanp : []) < 1) {
 					echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha almacenado con Exito <img src='imagenes\confirm.png'></center></td></tr></table>";
 					echo "<script>funcionmensaje();</script>";
 				}

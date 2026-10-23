@@ -1,7 +1,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -364,7 +364,7 @@ date_default_timezone_set("America/Bogota");
 				$veccc = explode("|@@@|", $_POST[veccc]);
 				$vecfecha1 = explode("|@@@|", $_POST[vecfecha1]);
 				$vecfecha2 = explode("|@@@|", $_POST[vecfecha2]);
-				for ($i = 0; $i < count($veccuentact); $i++) {
+				for ($i = 0; $i < count(is_array($veccuentact ?? null) ? $veccuentact : []); $i++) {
 					# code...
 
 					$sqlr = "INSERT INTO acti_activos_det (id_cab,fechainicial,fechafinal,cuenta_activo,cuenta_perdida,cuenta_recuperacion,cuenta_retiro,disposicion_activos,centro_costos) 

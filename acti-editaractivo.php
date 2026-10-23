@@ -3,7 +3,7 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -298,7 +298,7 @@ $filtro = "'" . $_GET['clase'] . "'";
 		if (!empty($_POST['cuentact'])) {
 			$sqlr = "SELECT distinct nombre from cuentasnicsp where  cuenta like'%" . $_POST['cuentact'] . "%' order by cuenta";
 			$res = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($res);
+			$row = ($res ? mysqli_fetch_row($res) : null);
 			$_POST['ncuentact'] = $row[0];
 			if ($_POST['ncuentact'] == '') $_POST['bandera_activos'] = false;
 		} else {
@@ -309,7 +309,7 @@ $filtro = "'" . $_GET['clase'] . "'";
 		if (!empty($_POST['cuentaper'])) {
 			$sqlr = "SELECT distinct nombre from cuentasnicsp where  cuenta like'%" . $_POST['cuentaper'] . "%' order by cuenta";
 			$res = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($res);
+			$row = ($res ? mysqli_fetch_row($res) : null);
 			$_POST['ncuentaper'] = $row[0];
 			if ($_POST['ncuentaper'] == '') $_POST['bandera_perdida'] = false;
 		} else {
@@ -320,7 +320,7 @@ $filtro = "'" . $_GET['clase'] . "'";
 		if (!empty($_POST['cuentarecuperacion'])) {
 			$sqlr = "SELECT distinct nombre from cuentasnicsp where  cuenta like'%" . $_POST['cuentarecuperacion'] . "%' order by cuenta";
 			$res = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($res);
+			$row = ($res ? mysqli_fetch_row($res) : null);
 			$_POST['ncuentarecuperacion'] = $row[0];
 			if ($_POST['ncuentarecuperacion'] == '') $_POST['bandera_recuperacion'] = false;
 		} else {
@@ -331,7 +331,7 @@ $filtro = "'" . $_GET['clase'] . "'";
 		if (!empty($_POST['cuentaretiro'])) {
 			$sqlr = "SELECT distinct nombre from cuentasnicsp where  cuenta like'%" . $_POST['cuentaretiro'] . "%' order by cuenta";
 			$res = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($res);
+			$row = ($res ? mysqli_fetch_row($res) : null);
 			$_POST['ncuentaretiro'] = $row[0];
 			if ($_POST['ncuentaretiro'] == '') $_POST['bandera_retiro'] = false;
 		} else {
@@ -352,7 +352,7 @@ $filtro = "'" . $_GET['clase'] . "'";
 		}
 		$sqlr = "SELECT * from  acti_activos_cab ORDER BY id DESC";
 		$res = mysqli_query($linkbd, $sqlr);
-		$r = mysqli_fetch_row($res);
+		$r = ($res ? mysqli_fetch_row($res) : null);
 
 		$_POST['maximo'] = $r[0];
 		if (!$_POST['oculto']) {
@@ -371,7 +371,7 @@ $filtro = "'" . $_GET['clase'] . "'";
 			}
 			//echo $sqlr;
 			$res = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($res);
+			$row = ($res ? mysqli_fetch_row($res) : null);
 			//$_POST[idcomp]=$row[0];
 		}
 
@@ -380,7 +380,7 @@ $filtro = "'" . $_GET['clase'] . "'";
 			//echo "<br>".$sqlr;
 			$res = mysqli_query($linkbd, $sqlr);
 			$i = 0;
-			while ($row = mysqli_fetch_row($res)) {
+			while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 				$_POST['idcomp'][$i] = $row[0];
 				$_POST['codigo'][$i] = $row[0];
 
@@ -397,55 +397,55 @@ $filtro = "'" . $_GET['clase'] . "'";
 				if ($anio > 2016) {
 					$sqlr1 = "SELECT nombre from cuentasnicsp where cuenta='$row[3]'";
 					$res1 = mysqli_query($linkbd, $sqlr1);
-					$row1 = mysqli_fetch_row($res1);
+					$row1 = ($res1 ? mysqli_fetch_row($res1) : null);
 					$_POST['dnactiva'][$i] = $row1[0];
 					$sqlr2 = "SELECT nombre from cuentasnicsp where cuenta='$row[4]'";
 					$res2 = mysqli_query($linkbd, $sqlr2);
-					$row2 = mysqli_fetch_row($res2);
+					$row2 = ($res2 ? mysqli_fetch_row($res2) : null);
 					$_POST['dnper'][$i] = $row2[0];
 					$sqlr3 = "SELECT nombre from cuentasnicsp where cuenta='$row[5]'";
 					$res3 = mysqli_query($linkbd, $sqlr3);
-					$row3 = mysqli_fetch_row($res3);
+					$row3 = ($res3 ? mysqli_fetch_row($res3) : null);
 					$_POST['dnrecup'][$i] = $row3[0];
 					$sqlr4 = "SELECT nombre from cuentasnicsp where cuenta='$row[6]'";
 					$res4 = mysqli_query($linkbd, $sqlr4);
-					$row4 = mysqli_fetch_row($res4);
+					$row4 = ($res4 ? mysqli_fetch_row($res4) : null);
 					$_POST['dnret'][$i] = $row4[0];
 				} else {
 					$sqlr1 = "SELECT nombre from cuentas where cuenta='$row[3]'";
 					$res1 = mysqli_query($linkbd, $sqlr1);
-					$row1 = mysqli_fetch_row($res1);
+					$row1 = ($res1 ? mysqli_fetch_row($res1) : null);
 					$_POST['dnactiva'][$i] = $row1[0];
 					$sqlr2 = "SELECT nombre from cuentas where cuenta='$row[4]'";
 					$res2 = mysqli_query($linkbd, $sqlr2);
-					$row2 = mysqli_fetch_row($res2);
+					$row2 = ($res2 ? mysqli_fetch_row($res2) : null);
 					$_POST['dnper'][$i] = $row2[0];
 					$sqlr3 = "SELECT nombre from cuentas where cuenta='$row[5]'";
 					$res3 = mysqli_query($linkbd, $sqlr3);
-					$row3 = mysqli_fetch_row($res3);
+					$row3 = ($res3 ? mysqli_fetch_row($res3) : null);
 					$_POST['dnrecup'][$i] = $row3[0];
 					$sqlr4 = "SELECT nombre from cuentas where cuenta='$row[6]'";
 					$res4 = mysqli_query($linkbd, $sqlr4);
-					$row4 = mysqli_fetch_row($res4);
+					$row4 = ($res4 ? mysqli_fetch_row($res4) : null);
 					$_POST['dnret'][$i] = $row4[0];
 				}
 				$i++;
 			}
 			$sqlr = "SELECT nombre,estado FROM acti_activos_cab WHERE id=$_GET[clase]";
 			$res = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($res);
+			$row = ($res ? mysqli_fetch_row($res) : null);
 			$_POST['nombreactivo'] = $row[0];
 			$_POST['estado'] = $row[1];
 		}
 		//NEXT
 		$sqln = "SELECT * from acti_activos_det where id_cab=$_GET[clase] AND id > '$_POST[idcomp]' ORDER BY id ASC LIMIT 1";
 		$resn = mysqli_query($linkbd, $sqln);
-		$row = mysqli_fetch_row($resn);
+		$row = ($resn ? mysqli_fetch_row($resn) : null);
 		$next = $row[0];
 		//PREV
 		$sqlp = "SELECT *from acti_activos_det where id_cab=$_GET[clase] AND id < '$_POST[idcomp]' ORDER BY id DESC LIMIT 1";
 		$resp = mysqli_query($linkbd, $sqlp);
-		$row = mysqli_fetch_row($resp);
+		$row = ($resp ? mysqli_fetch_row($resp) : null);
 		$prev = $row[0];
 		//PLACA
 		$placa = $_POST['dtipo'][0];
@@ -474,7 +474,7 @@ $filtro = "'" . $_GET['clase'] . "'";
 						<?php
 						$sqlr = "SELECT * from actipo where niveluno='0' and estado='S'";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							echo "<option value=$row[0] ";
 							$i = $row[0];
 							if ($i == $_POST['clasificacion']) {
@@ -492,7 +492,7 @@ $filtro = "'" . $_GET['clase'] . "'";
 						<?php
 						$sqlr = "SELECT * from actipo where niveluno='" . $_POST['clasificacion'] . "' and estado='S'";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							echo "<option value=$row[0] ";
 							$i = $row[0];
 							if ($i == $_POST['grupo']) {
@@ -510,7 +510,7 @@ $filtro = "'" . $_GET['clase'] . "'";
 						<?php
 						$sqlr = "SELECT * from actipo where niveluno='$_POST[grupo]' and niveldos='$_POST[clasificacion]' and estado='S'";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							echo "<option value=$row[0] ";
 							$i = $row[0];
 							if ($i == $_POST['tipo']) {
@@ -556,7 +556,7 @@ $filtro = "'" . $_GET['clase'] . "'";
 						<?php
 						$sqlr = "select *from centrocosto where estado='S'";
 						$res = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 							echo "<option value=$row[0] ";
 							$i = $row[0];
 							if ($i == $_POST['cc']) {
@@ -652,7 +652,7 @@ $filtro = "'" . $_GET['clase'] . "'";
 						<?php
 						$sqlr = "SELECT * from acti_disposicionactivos where estado='S'";
 						$res = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 							echo "<option value=$row[0] ";
 							$i = $row[0];
 							if ($i == $_POST['dispactivos']) {
@@ -747,7 +747,7 @@ $filtro = "'" . $_GET['clase'] . "'";
 					</td>
 				</tr>
 				<?php
-				for ($x = 0; $x < count($_POST['dcc']); $x++) {
+				for ($x = 0; $x < count(is_array($_POST['dcc'] ?? null) ? $_POST['dcc'] : []); $x++) {
 					if ($x % 2 == 0) {
 						$style = "zebra1";
 					} else {
@@ -793,7 +793,7 @@ $filtro = "'" . $_GET['clase'] . "'";
 			} else {
 				$sqld = "DELETE FROM acti_activos_det WHERE id_cab='$_POST[codigo]'";
 				mysqli_query($linkbd, $sqld);
-				for ($x = 0; $x < count($_POST['dcc']); $x++) {
+				for ($x = 0; $x < count(is_array($_POST['dcc'] ?? null) ? $_POST['dcc'] : []); $x++) {
 					$nfecha = cambiar_fecha($_POST['dfecha'][$x]);
 					$sqlr11 = "INSERT INTO acti_activos_det (id_cab,fechainicial,cuenta_activo,cuenta_perdida,cuenta_recuperacion,cuenta_retiro,disposicion_activos,centro_costos,estado,tipo) VALUES ('" . $_POST['codigo'] . "','" . $nfecha . "','" . $_POST['dactiva'][$x] . "','" . $_POST['dper'][$x] . "','" . $_POST['drecup'][$x] . "','" . $_POST['dret'][$x] . "','" . $_POST['dactivos'][$x] . "','" . $_POST['dcc'][$x] . "','S','" . $_POST['dtipo'][$x] . "')";
 					/*

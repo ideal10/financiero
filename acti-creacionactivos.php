@@ -3,7 +3,7 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -236,7 +236,7 @@ date_default_timezone_set("America/Bogota");
 		if (!empty($_POST['cuentact'])) {
 			$sqlr = "SELECT distinct nombre from cuentasnicsp where  cuenta like'%" . $_POST['cuentact'] . "%' order by cuenta";
 			$res = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($res);
+			$row = ($res ? mysqli_fetch_row($res) : null);
 			$_POST['ncuentact'] = $row[0];
 			if ($_POST['ncuentact'] == '') $_POST['bandera_activos'] = false;
 		} else {
@@ -247,7 +247,7 @@ date_default_timezone_set("America/Bogota");
 		if (!empty($_POST['cuentaper'])) {
 			$sqlr = "SELECT distinct nombre from cuentasnicsp where  cuenta like'%" . $_POST['cuentaper'] . "%' order by cuenta";
 			$res = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($res);
+			$row = ($res ? mysqli_fetch_row($res) : null);
 			$_POST['ncuentaper'] = $row[0];
 			if ($_POST['ncuentaper'] == '') $_POST['bandera_perdida'] = false;
 		} else {
@@ -258,7 +258,7 @@ date_default_timezone_set("America/Bogota");
 		if (!empty($_POST['cuentarecuperacion'])) {
 			$sqlr = "SELECT distinct nombre from cuentasnicsp where  cuenta like'%" . $_POST['cuentarecuperacion'] . "%' order by cuenta";
 			$res = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($res);
+			$row = ($res ? mysqli_fetch_row($res) : null);
 			$_POST['ncuentarecuperacion'] = $row[0];
 			if ($_POST['ncuentarecuperacion'] == '') {
 				$_POST['bandera_recuperacion'] = false;
@@ -271,7 +271,7 @@ date_default_timezone_set("America/Bogota");
 		if (!empty($_POST['cuentaretiro'])) {
 			$sqlr = "SELECT distinct nombre from cuentasnicsp where  cuenta like'%" . $_POST['cuentaretiro'] . "%' order by cuenta";
 			$res = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($res);
+			$row = ($res ? mysqli_fetch_row($res) : null);
 			$_POST['ncuentaretiro'] = $row[0];
 			if ($_POST['ncuentaretiro'] == '') $_POST['bandera_retiro'] = false;
 		} else {
@@ -298,7 +298,7 @@ date_default_timezone_set("America/Bogota");
 					<?php
 					$sqlr = "SELECT MAX(id) FROM acti_activos_cab";
 					$res = mysqli_query($linkbd, $sqlr);
-					$numIdsq = mysqli_fetch_row($res);
+					$numIdsq = ($res ? mysqli_fetch_row($res) : null);
 					$numId = $numIdsq[0] + 1;
 					?>
 					<input type="text" name="codigo" id="codigo" value="<?php echo $numId ?>" style="width:100%;" readonly />
@@ -310,7 +310,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "SELECT * from actipo where niveluno='0' and estado='S'";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							echo "<option value=$row[0] ";
 							$i = $row[0];
 							if ($i == $_POST['clasificacion']) {
@@ -328,7 +328,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "SELECT * from actipo where niveluno='$_POST[clasificacion]' and estado='S'";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							echo "<option value=$row[0] ";
 							$i = $row[0];
 							if ($i == $_POST['grupo']) {
@@ -347,7 +347,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "SELECT * from actipo where niveluno='$_POST[grupo]' and niveldos='$_POST[clasificacion]' and estado='S'";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							echo "<option value=$row[0] ";
 							$i = $row[0];
 							if ($i == $_POST['tipo']) {
@@ -394,7 +394,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "select *from centrocosto where estado='S'";
 						$res = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 							echo "<option value=$row[0] ";
 							$i = $row[0];
 							if ($i == $_POST['cc']) {
@@ -490,7 +490,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "SELECT * from acti_disposicionactivos where estado='S'";
 						$res = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 							echo "<option value=$row[0] ";
 							$i = $row[0];
 							if ($i == $_POST['dispactivos']) {
@@ -584,7 +584,7 @@ date_default_timezone_set("America/Bogota");
 					</td>
 				</tr>
 				<?php
-				for ($x = 0; $x < count($_POST['dcc']); $x++) {
+				for ($x = 0; $x < count(is_array($_POST['dcc'] ?? null) ? $_POST['dcc'] : []); $x++) {
 					if ($x % 2 == 0) {
 						$style = "zebra1";
 					} else {
@@ -635,7 +635,7 @@ date_default_timezone_set("America/Bogota");
 						$veccc = explode("|@@@|", $_POST[veccc]);
 						$vecfecha1 = explode("|@@@|", $_POST[vecfecha1]);
 						$vecfecha2 = explode("|@@@|", $_POST[vecfecha2]);*/
-				for ($x = 0; $x < count($_POST['dcc']); $x++) {
+				for ($x = 0; $x < count(is_array($_POST['dcc'] ?? null) ? $_POST['dcc'] : []); $x++) {
 					$nfecha = cambiar_fecha($_POST['dfecha'][$x]);
 					$sqlr11 = "INSERT INTO acti_activos_det (id_cab,fechainicial,cuenta_activo,cuenta_perdida,cuenta_recuperacion,cuenta_retiro,disposicion_activos,centro_costos,estado,tipo) VALUES ('" . $_POST['codigo'] . "','" . $nfecha . "','" . $_POST['dactiva'][$x] . "','" . $_POST['dper'][$x] . "','" . $_POST['drecup'][$x] . "','" . $_POST['dret'][$x] . "','" . $_POST['dactivos'][$x] . "','" . $_POST['dcc'][$x] . "','S','" . $_POST['dtipo'][$x] . "')";
 					/*

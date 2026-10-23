@@ -1,7 +1,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 //**niveles menu: Administracion (0) - Consultas (1) - Herramientas (2) - Reportes (3)
 ?>
@@ -460,7 +460,7 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 					</script>
 				<?php
 				}
-				for ($x = 0; $x < count($_POST[dcuentasdeb]); $x++) {
+				for ($x = 0; $x < count(is_array($_POST[dcuentasdeb] ?? null) ? $_POST[dcuentasdeb] : []); $x++) {
 					echo "<tr><td class='saludo2'  ><input name='dccs[]' value='" . $_POST[dccs][$x] . "' type='text' size='1'></td><td class='saludo2'><input name='dcuentasdeb[]' value='" . $_POST[dcuentasdeb][$x] . "' type='text' size='6' readonly></td><td class='saludo2'><input name='dncuentasdeb[]' value='" . $_POST[dncuentasdeb][$x] . "' type='text' size='50' readonly></td><td class='saludo2'><input name='dcuentascred[]' value='" . $_POST[dcuentascred][$x] . "' type='text' size='6' readonly></td><td class='saludo2'><input name='dncuentascred[]' value='" . $_POST[dncuentascred][$x] . "' type='text' size='50' readonly></td><td class='saludo2'><input name='dcuentasact[]' value='" . $_POST[dcuentasact][$x] . "' type='text' size='6' readonly></td><td class='saludo2'><input name='dncuentasact[]' value='" . $_POST[dncuentasact][$x] . "' type='text' size='50' readonly></td><td class='saludo2'><input name='dcuentasper[]' value='" . $_POST[dcuentasper][$x] . "' type='text' size='6' readonly></td><td class='saludo2'><input name='dncuentasper[]' value='" . $_POST[dncuentasper][$x] . "' type='text' size='50' readonly></td><td class='saludo2'><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td></tr>";
 				}
 				?>
@@ -483,7 +483,7 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 			echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha Actualizado con Exito La Clasificacion <img src='imagenes\confirm.png' ></center></td></tr></table>";
 			$sqlr = "delete from acticlasificacion_det where codigo='$_POST[numero]'";
 			mysql_query($sqlr, $linkbd);
-			for ($x = 0; $x < count($_POST[dccs]); $x++) {
+			for ($x = 0; $x < count(is_array($_POST[dccs] ?? null) ? $_POST[dccs] : []); $x++) {
 				$sqlr = "insert into acticlasificacion_det(codigo,depredeb,deprecred,activa, perdida,cc,estado) values ('$_POST[numero]', '" . $_POST[dcuentasdeb][$x] . "','" . $_POST[dcuentascred][$x] . "', '" . $_POST[dcuentasact][$x] . "', '" . $_POST[dcuentasper][$x] . "','" . $_POST[dccs][$x] . "','S')";
 				$res = mysql_query($sqlr, $linkbd);
 			}

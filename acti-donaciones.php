@@ -3,7 +3,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -529,7 +529,7 @@ date_default_timezone_set("America/Bogota");
 					$iter2 = 'zebra2';
 					$aux = '';
 					$valact = 0;
-					for ($x = 0; $x < count($_POST[dclase]); $x++) {
+					for ($x = 0; $x < count(is_array($_POST[dclase] ?? null) ? $_POST[dclase] : []); $x++) {
 						echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 							onMouseOut=\"this.style.backgroundColor=anterior\" >
 							<td style='width:7%'><input name='ddescrip[]' value='" . $_POST[ddescrip][$x] . "' type='text' class='inpnovisibles' style='width:100%' readonly></td>
@@ -608,7 +608,7 @@ date_default_timezone_set("America/Bogota");
 					$iter = 'zebra1';
 					$iter2 = 'zebra2';
 					$aux = '';
-					for ($x = 0; $x < count($_POST[dclase]); $x++) {
+					for ($x = 0; $x < count(is_array($_POST[dclase] ?? null) ? $_POST[dclase] : []); $x++) {
 						echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 							onMouseOut=\"this.style.backgroundColor=anterior\" >
 							<td style='width:10%'><input name='ddescrip[]' value='" . $_POST[ddescrip][$x] . "' type='text' class='inpnovisibles' style='width:100%' readonly></td>
@@ -640,7 +640,7 @@ date_default_timezone_set("America/Bogota");
 
 				$totaldebito = 0;
 				$totalcredito = 0;
-				for ($x = 0; $x < count($_POST[dclase]); $x++) {
+				for ($x = 0; $x < count(is_array($_POST[dclase] ?? null) ? $_POST[dclase] : []); $x++) {
 					$sqlr = "INSERT INTO acti_recuperaciones (idcab ,fecha, descripcion, supervisor, secretaria, clase, grupo, tipo, disposicion, valor, estado, tipo_mov,cc) VALUES ('$_POST[codigo]', '$fecha', '" . $_POST[ddescrip][$x] . "', '" . $_POST[dsupervi][$x] . "', '" . $_POST[dsecrerespon][$x] . "', '" . $_POST[dclase][$x] . "', '" . $_POST[dgrupo][$x] . "', '" . $_POST[dtipo][$x] . "', '" . $_POST[ddispo][$x] . "', '" . ($_POST[dvalor][$x]) . "', 'S','101','" . $_POST[dcc][$x] . "')";
 					if (!mysql_query($sqlr, $linkbd)) {
 						echo "<script>despliegamodalm('visible','2','No se pudo ejecutar la petición');</script>";
