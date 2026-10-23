@@ -4,7 +4,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -203,7 +203,7 @@ date_default_timezone_set("America/Bogota");
 						while (!feof($contenido)) {
 							$buffer = fgets($contenido, 4096);
 							$datos = explode(";", $buffer);
-							$campos = count($datos);
+							$campos = count(is_array($datos ?? null) ? $datos : []);
 							$tama = strlen($datos[0]);
 							//$arrayDatos = explode(",", $linea); 
 							//echo "<br>Linea ".implode(';', trim($datos)) ;
@@ -296,7 +296,7 @@ date_default_timezone_set("America/Bogota");
 			//echo "fin:".$_POST[finalizar]." oc:".$_POST[oculto]; 
 			if ($_POST[oculto] == '2') {
 				if ($_POST[finalizar] == 'S' && $_POST[oculto] == '2') {
-					ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+					preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
 					$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 					$sqlr = "SELECT MAX(numerotipo) FROM comprobante_cab WHERE tipo_comp=19 ";
 					$res = mysql_query($sqlr, $linkbd);
@@ -326,7 +326,7 @@ date_default_timezone_set("America/Bogota");
 						//echo "<br>".$sqlr;
 						$containse = 0;
 						$contanoinse = 0;
-						for ($x = 0; $x < count($_POST[cuentas]); $x++) {
+						for ($x = 0; $x < count(is_array($_POST[cuentas] ?? null) ? $_POST[cuentas] : []); $x++) {
 							//echo "<tr class='$co'><td> $row[0]</td><td>$row[1]</td><td style=''>$row[4]</td><td>$row[5]</td></tr>";  
 							echo "
 								<tr class='$co'>

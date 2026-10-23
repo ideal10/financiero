@@ -2,7 +2,7 @@
 	require_once 'PHPExcel/Classes/PHPExcel.php';
 	require "comun.inc";
 	require "funciones.inc";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$linkbd=conectar_bd();  
 	$objPHPExcel = new PHPExcel();
 	//----Propiedades----
@@ -18,7 +18,7 @@
     $conexion = conectar_v7();
     $sqlr="select *from configbasica where estado='S'";
     $res=mysqli_query($conexion,$sqlr);
-    while($row=mysqli_fetch_row($res))
+    while($row=($res ? mysqli_fetch_row($res) : null))
     {
         $nit=$row[0];
         $rs=$row[1];
@@ -87,7 +87,7 @@
     $sqlr="select * from tesoordenpago where tesoordenpago.id_orden>-1 ".$crit." ".$crit1." order by tesoordenpago.id_orden desc";
     $resp = mysqli_query($conexion, $sqlr);
 
-    while ($row = mysqli_fetch_row($resp))
+    while ($row = ($resp ? mysqli_fetch_row($resp) : null))
     {
 
         if($row[13]=='S')

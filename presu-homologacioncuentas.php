@@ -1,7 +1,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -362,7 +362,7 @@ date_default_timezone_set("America/Bogota");
                 $link = conectar_bd();
                 $sql = "DELETE FROM pptocuentashomologacion";
                 mysql_query($sql, $link);
-                for ($x = 0; $x < count($_POST[concecausa]); $x++) {
+                for ($x = 0; $x < count(is_array($_POST[concecausa] ?? null) ? $_POST[concecausa] : []); $x++) {
 
                     if ($_POST[concecausa][$x] != '-1') {
                         $arreglo = explode("-", $_POST[concecausa][$x]);

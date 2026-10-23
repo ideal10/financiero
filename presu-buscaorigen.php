@@ -1,7 +1,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -178,7 +178,7 @@ date_default_timezone_set("America/Bogota");
 
 			$sqlr = "select * from pptosideforigen " . $crit1 . " order by pptosideforigen.codigo";
 			$resp = mysqli_query($linkbd, $sqkr);
-			$ntr = mysqli_num_rows($resp);
+			$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 			$_POST['numtop'] = $ntr;
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 			$sqlr = "SELECT * FROM pptosideforigen " . $crit1 . " ORDER BY pptosideforigen.codigo " . $cond2;
@@ -253,7 +253,7 @@ date_default_timezone_set("America/Bogota");
 			$iter = 'saludo1a';
 			$iter2 = 'saludo2';
 			$filas = 1;
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 				if ($row[2] == 'S') {
 					$imgsem = "src='imagenes/sema_verdeON.jpg' title='Activo'";
 					$coloracti = "#0F0";

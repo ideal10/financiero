@@ -3,7 +3,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -175,9 +175,9 @@ date_default_timezone_set("America/Bogota");
 				$cxp = 0;
 				$pagos = 0;
 
-				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+				preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
 				$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha2], $fecha);
+				preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha2] ?? ''), $fecha);
 				$fechaf2 = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 				//$ti=substr($_POST[cuenta],0,1);
 				$ti = 1;

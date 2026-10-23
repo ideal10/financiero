@@ -3,7 +3,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -92,9 +92,9 @@ date_default_timezone_set("America/Bogota");
 					$crit1 = "AND cab.tipo_comp='$_POST[tipocomprobante]'";
 				}
 
-				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+				preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
 				$fechaf1 = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha2], $fecha);
+				preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha2] ?? ''), $fecha);
 				$fechaf2 = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 				//**** para sacar la consulta del balance se necesitan estos datos ********
 				//**** nivel, mes inicial, mes final, cuenta inicial, cuenta final, cc inicial, cc final  

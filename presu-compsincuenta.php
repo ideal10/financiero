@@ -3,7 +3,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -102,10 +102,10 @@ date_default_timezone_set("America/Bogota");
 				if ($_POST[tipocomprobante] != '') {
 					$script1 = "AND pptocomprobante_det.tipo_comp='$_POST[tipocomprobante]'";
 				}
-				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+				preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
 				$fechaf1 = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 				$anio1 = $fecha[3];
-				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha2], $fecha);
+				preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha2] ?? ''), $fecha);
 				$fechaf2 = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 				$anio2 = $fecha[3];
 

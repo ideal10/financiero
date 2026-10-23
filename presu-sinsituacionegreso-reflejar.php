@@ -4,7 +4,7 @@
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 ?>
 <html xmlns="http://www.w3.org/1999/xhtml">
 
@@ -414,7 +414,7 @@ session_start();
 						<?php
 						}
 						$_POST[totalc] = 0;
-						for ($x = 0; $x < count($_POST[dcoding]); $x++) {
+						for ($x = 0; $x < count(is_array($_POST[dcoding] ?? null) ? $_POST[dcoding] : []); $x++) {
 							echo "<tr>
 				<td class='saludo1' style='width:15%;'>
 					<input name='dcoding[]' value='" . $_POST[dcoding][$x] . "' type='text' style='width:100%;' readonly>
@@ -450,7 +450,7 @@ session_start();
 					if (mysql_query($sqlr, $linkbd)) {
 						echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha Actualizado el Egreso SSF con Exito <img src='imagenes/confirm.png'><script></script></center></td></tr></table>";
 						//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
-						for ($x = 0; $x < count($_POST[dcoding]); $x++) {
+						for ($x = 0; $x < count(is_array($_POST[dcoding] ?? null) ? $_POST[dcoding] : []); $x++) {
 							//***** BUSQUEDA INGRESO ********
 							$sqlri = "Select * from tesossfegreso_det where cuentap='" . $_POST[dcoding][$x] . "' and id_egreso=$_POST[idcomp]";
 							$res2 = mysql_query($sqlri, $linkbd);

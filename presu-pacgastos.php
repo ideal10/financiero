@@ -3,7 +3,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -146,9 +146,9 @@ date_default_timezone_set("America/Bogota");
 				$sumapred = 0;
 				$sumapcr = 0;
 				$sumapccr = 0;
-				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+				preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
 				$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha2], $fecha);
+				preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha2] ?? ''), $fecha);
 				$fechaf2 = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 				$sqlr2 = "Select distinct cuenta, tipo, vigencia, vigenciaf from pptocuentas where TIPO='Auxiliar' and CLASIFICACION<>'ingresos' and  (vigencia='" . $vigusu . "' or vigenciaf='$vigusu') order by cuenta";
 				//echo "$sqlr2";
@@ -169,14 +169,14 @@ date_default_timezone_set("America/Bogota");
 				//echo "tc:".count($pctas);
 				$iter = "zebra1";
 				$iter2 = "zebra2";
-				$nm = count($meses);
+				$nm = count(is_array($meses ?? null) ? $meses : []);
 				echo "<table class='inicio' ><tr><td colspan='" . ($nm + 3) . "' class='titulos'>PAC GASTOS $vigusu</td></tr>";
 				echo "<tr><td class='titulos2'>Rubro </td><td class='titulos2'>Nombre</td>";
 				for ($x = 1; $x <= $nm; $x++) {
 					echo "<td class='titulos2'>" . $meses[$x][1] . "</td>";
 				}
 				echo "<td class='titulos2'>TOTAL</td></tr>";
-				for ($x = 0; $x < count($pctas); $x++) {
+				for ($x = 0; $x < count(is_array($pctas ?? null) ? $pctas : []); $x++) {
 					//$nc=buscacuentap($_POST[cuenta]);
 					$pdef = 0;
 					$vitot = 0;

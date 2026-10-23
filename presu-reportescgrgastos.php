@@ -3,7 +3,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -164,9 +164,9 @@ date_default_timezone_set("America/Bogota");
 		</table>
 		<?php
 		if ($_POST[oculto] == 3) {
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha1);
+			preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha1);
 			$fechaf = $fecha1[3] . "-" . $fecha1[2] . "-" . $fecha1[1];
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha2], $fecha2);
+			preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha2] ?? ''), $fecha2);
 			$fechaf2 = $fecha2[3] . "-" . $fecha2[2] . "-" . $fecha2[1];
 		}
 
@@ -363,7 +363,7 @@ date_default_timezone_set("America/Bogota");
 				$cont8 = 0;
 				$s1 = $s2 = $s3 = $s4 = $s5 = $s6 = $s7 = $s8 = $s9 = $s10 = $s11 = $s12 = 0;
 				$totalsaldos = 0;
-				for ($x = 0; $x < count($var1); $x++) {
+				for ($x = 0; $x < count(is_array($var1 ?? null) ? $var1 : []); $x++) {
 					$_POST[cuenta][] = $var1[$x];
 					$_POST[nombre][] = $var2[$x];
 					if ($tipo[$x] == 'Mayor') {

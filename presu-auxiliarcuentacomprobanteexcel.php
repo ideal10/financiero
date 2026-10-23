@@ -20,9 +20,9 @@
 	$sumapred=0;	
 	$sumapcr=0;	
 	$sumapccr=0;						
-	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
+	preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
 	$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha2],$fecha);
+	preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha2] ?? ''), $fecha);
 	$fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1];	
 	// echo "<table class='inicio' ><tr><td colspan='12' class='titulos'>Ejecucion Cuentas $_POST[fecha] - $_POST[fecha2]</td></tr>";
 	//$nc=buscacuentap($_POST[cuenta]);
@@ -66,7 +66,7 @@
 		</tr>";
 	$ftn="<tr><td style='font-weight:bold'> %s </td><td style='font-weight:bold'>%s</td><td style='font-weight:bold'>%s</td></tr>";
 	//echo $sqlr;
-	for($x=0;$x<count($_POST[com]);$x++)
+	for($x=0;$x<count(is_array($_POST[com] ?? null) ? $_POST[com] : []);$x++)
 	{		 	
 		$sumapcr+=$pcr;
 		$sumapccr+=$pccr;

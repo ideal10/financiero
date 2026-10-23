@@ -21,9 +21,9 @@ $sumacdp=0;
 $sumapred=0;	
 $sumapcr=0;	
 $sumapccr=0;						
-ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
+preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
 	$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha2],$fecha);
+	preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha2] ?? ''), $fecha);
 	$fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1];	
  // echo "<table class='inicio' ><tr><td colspan='12' class='titulos'>Ejecucion Cuentas $_POST[fecha] - $_POST[fecha2]</td></tr>";
 	 //$nc=buscacuentap($_POST[cuenta]);
@@ -44,7 +44,7 @@ while($row=mysql_fetch_row($res))
   $ftn="<tr><td style='font-weight:bold'> %s </td><td style='font-weight:bold'>%s</td><td style='font-weight:bold'>%s</td><td style='font-weight:bold'>%s</td><td style='font-weight:bold'>%s</td><td style='font-weight:bold'>%s</td><td style='font-weight:bold'>%s</td><td style='font-weight:bold'>%s</td><td style='font-weight:bold'>%s</td><td style='font-weight:bold'>%s</td><td style='font-weight:bold'>%s</td><td style='font-weight:bold'>%s</td><td style='font-weight:bold'>%s</td><td style='font-weight:bold'>%s</td><td style='font-weight:bold'>%s</td><td style='font-weight:bold'>%s</td></tr>";
 //echo $sqlr;
 //$res=mysql_query($sqlr,$linkbd);
-for($x=0;$x<count($_POST[codcuenta]);$x++)
+for($x=0;$x<count(is_array($_POST[codcuenta] ?? null) ? $_POST[codcuenta] : []);$x++)
  {		 		
 	$compeje=$_POST[rpcuenta][$x]-$_POST[opcuenta][$x];
 	$cxxp=$_POST[opcuenta][$x]-$_POST[pgcuenta][$x];

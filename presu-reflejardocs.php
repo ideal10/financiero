@@ -1,7 +1,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -26,7 +26,7 @@ date_default_timezone_set("America/Bogota");
 	$query = "SELECT conta_pago FROM tesoparametros";
 
 	$resultado = mysqli_query($linkbd, $query);
-	$arreglo = mysqli_fetch_row($resultado);
+	$arreglo = ($resultado ? mysqli_fetch_row($resultado) : null);
 	$opcion = $arreglo[0];
 	?>
 

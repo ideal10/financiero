@@ -4,7 +4,7 @@
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -421,7 +421,7 @@ $altura = $_GET['altura'];
 					<td class="titulos2" style='width:15%;'>Contracredito</td>
 				</tr>
 				<?php
-				for ($x = 0; $x < count($_POST[dcuentas]); $x++) {
+				for ($x = 0; $x < count(is_array($_POST[dcuentas] ?? null) ? $_POST[dcuentas] : []); $x++) {
 
 					echo "<tr><td class='saludo2'>
 		 <input name='dcuentas[]' value='" . $_POST[dcuentas][$x] . "' type='text' style='width:100%;' readonly></td><td class='saludo2'>
@@ -462,7 +462,7 @@ $altura = $_GET['altura'];
 		$linkbd = conectar_bd();
 		if ($_POST[acuerdo] != "") {
 			$nr = "1";
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+			preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
 			$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 
 			//echo "Click:$_POST[fin]";
@@ -491,7 +491,7 @@ $altura = $_GET['altura'];
 				case 1:
 					$sqlr = "delete from pptocuentaspptoinicial where cuenta='" . $_POST[dcuentas][$x] . "' and vigencia='$_POST[vigencia]'";
 					mysql_query($sqlr, $linkbd);
-					for ($x = 0; $x < count($_POST[dcuentas]); $x++) {
+					for ($x = 0; $x < count(is_array($_POST[dcuentas] ?? null) ? $_POST[dcuentas] : []); $x++) {
 						if ($_POST[dingresos][$x] == '0') {
 							$valores = $_POST[dgastos][$x];
 						} else {

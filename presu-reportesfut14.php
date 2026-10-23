@@ -3,7 +3,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -153,9 +153,9 @@ date_default_timezone_set("America/Bogota");
 				$sumapccr = 0;
 				$sumasaldo = 0;
 				$acumula = 0;
-				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+				preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
 				$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha2], $fecha);
+				preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha2] ?? ''), $fecha);
 				$fechaf2 = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 				echo "<table class='inicio' ><tr><td colspan='17' class='titulos'>Ejecucion Cuentas $_POST[fecha] - $_POST[fecha2]</td></tr>";
 				//$nc=buscacuentap($_POST[cuenta]);
@@ -191,9 +191,9 @@ date_default_timezone_set("America/Bogota");
 				$_POST[fecha] = '01/01/' . $vigusu;
 				$_POST[fecha2] = intval(date("t", $mes2)) . '/' . $mes2 . '/' . $vigusu;
 
-				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+				preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
 				$fechai = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha2], $fecha);
+				preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha2] ?? ''), $fecha);
 				$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 				$linkbd = conectar_bd();
 				$sqlr1 = "select codcontaduria from configbasica";
@@ -229,7 +229,7 @@ date_default_timezone_set("America/Bogota");
 
 				fputs($Descriptor2, "S\t" . $_POST[codent] . "\t" . $_POST[periodo] . "\t" . $vigusu . "\tREPORTE_INFORMACION\t$fechaenv\r\n");
 
-				for ($x = 0; $x < count($pctas); $x++) {
+				for ($x = 0; $x < count(is_array($pctas ?? null) ? $pctas : []); $x++) {
 					$crit1 = " ";
 					$crit2 = " ";
 					$crit3 = " ";
@@ -333,7 +333,7 @@ date_default_timezone_set("America/Bogota");
 					//echo "nr:".$nr;
 				}
 				echo "</table>";
-				for ($d = 0; $d < count($cuentanp); $d++) {
+				for ($d = 0; $d < count(is_array($cuentanp ?? null) ? $cuentanp : []); $d++) {
 					echo "<div class='saludo1'>No Parametrizada: $cuentanp[$d]</div>";
 				}
 				fclose($Descriptor1);

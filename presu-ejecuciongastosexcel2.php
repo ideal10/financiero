@@ -3,7 +3,7 @@ require_once 'PHPExcel/Classes/PHPExcel.php';
 include '/PHPExcel/Classes/PHPExcel/IOFactory.php';// PHPExcel_IOFactory
 require"comun.inc";
 require"funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd=conectar_bd();  
 $objPHPExcel = new PHPExcel();
 
@@ -91,7 +91,7 @@ $objPHPExcel->setActiveSheetIndex(0)
 
 $i=3;
 
-for($x=0;$x<count($_POST[cuenta]);$x++)
+for($x=0;$x<count(is_array($_POST[cuenta] ?? null) ? $_POST[cuenta] : []);$x++)
 {		 		
 	
 	if($_POST[tipo][$x]=='Mayor'){

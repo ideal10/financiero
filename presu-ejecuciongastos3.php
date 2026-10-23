@@ -1,7 +1,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -186,9 +186,9 @@ date_default_timezone_set("America/Bogota");
 		<?php
 
 		if ($_POST[oculto] == 2) {
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha1);
+			preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha1);
 			$fechaf = $fecha1[3] . "-" . $fecha1[2] . "-" . $fecha1[1];
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha2], $fecha2);
+			preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha2] ?? ''), $fecha2);
 			$fechaf2 = $fecha2[3] . "-" . $fecha2[2] . "-" . $fecha2[1];
 			if ($_POST[vereg] == '1') {
 				if ($fecha1[3] == $fecha2[3]) {
@@ -343,7 +343,7 @@ date_default_timezone_set("America/Bogota");
 			$tempcxp = 0.0;
 			$tempegreso = 0.0;
 			$tempsaldo = 0.0;
-			for ($i = 0; $i < sizeof($cuentasInvertidas); $i++) {
+			for ($i = 0; $i < count(is_array($cuentasInvertidas ?? null) ? $cuentasInvertidas : []); $i++) {
 				$j = $i + 1;
 				$temppptoInicial += $cuentasInvertidas[$i]["presuInicial"];
 				$tempAdiciones += $cuentasInvertidas[$i]["adicion"];
@@ -784,7 +784,7 @@ date_default_timezone_set("America/Bogota");
 				}
 			}
 
-			for ($i = 0; $i < sizeof($arregloRP); $i++) {
+			for ($i = 0; $i < count(is_array($arregloRP ?? null) ? $arregloRP : []); $i++) {
 
 				$queryTraslados = "SELECT TEN.id_orden,TEN.concepto,HNP.valor,TEN.id_egreso,TEN.fecha FROM hum_nom_cdp_rp HNR,humnom_presupuestal HNP,tesoegresosnomina TEN WHERE HNR.rp=$arregloRP[$i] AND HNR.nomina=HNP.id_nom AND HNP.cuenta=$numCuenta AND HNR.vigencia=$vigencia AND HNP.estado='P' AND NOT(HNR.estado='N' OR HNR.estado='R') AND TEN.id_orden=HNP.id_nom AND TEN.vigencia=$vigencia AND NOT(TEN.estado='N' OR TEN.estado='R') AND HNP.valor>0 AND TEN.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY TEN.id_orden";
 				$result = mysql_query($queryTraslados, $linkbd);
@@ -822,7 +822,7 @@ date_default_timezone_set("America/Bogota");
 				}
 			}
 
-			for ($i = 0; $i < sizeof($arregloEgresosNom); $i++) {
+			for ($i = 0; $i < count(is_array($arregloEgresosNom ?? null) ? $arregloEgresosNom : []); $i++) {
 				$valor = $arregloEgresosNom[$i]['valor'];
 				$totalEgresoEnt += $valor;
 			}

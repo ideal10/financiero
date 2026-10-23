@@ -4,13 +4,13 @@
 	include '/PHPExcel/Classes/PHPExcel/IOFactory.php';// PHPExcel_IOFactory
 	require"comun.inc";
 	require"funciones.inc";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$linkbd=conectar_bd();	
 	$objPHPExcel = new PHPExcel();// Crea un nuevo objeto PHPExcel
-	$objPHPExcel->getProperties()->setCreator("G&C Tecnoinversiones SAS")
-	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
+	$objPHPExcel->getProperties()->setCreator("G&C Tecnoinversiones SAS");
+	preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
 	$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha2],$fecha);
+	preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha2] ?? ''), $fecha);
 	$fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 	$sumacdp=0;
 	$sumareca=0;	
@@ -32,7 +32,8 @@
 	  $rs=$row[1];
 	 }
 	
-		->setLastModifiedBy("HAFR")
+	$objPHPExcel->getProperties()->setCreator("G&C Tecnoinversiones SAS");
+		$objPHPExcel->getProperties()->setLastModifiedBy("HAFR")
 		->setTitle("Ejecicion de Ingresos")
 		->setSubject("Ingresos")
 		->setDescription("Lista Semestral de Ingresos")

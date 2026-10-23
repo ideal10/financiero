@@ -2,7 +2,7 @@
 	require_once 'PHPExcel/Classes/PHPExcel.php';
 	require "comun.inc";
 	require "funciones.inc";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$linkbd=conectar_bd();  
 	$objPHPExcel = new PHPExcel();
 	//----Propiedades----
@@ -67,7 +67,7 @@
 	->setCellValue('O2', 'CLASIFICACION');
 	
 	$i=3;
-    for($xx=0; $xx<count($_POST[contrato]); $xx++)
+    for($xx=0; $xx<count(is_array($_POST[contrato] ?? null) ? $_POST[contrato] : []); $xx++)
     {
 		$estadoContrato='';
 		$terceroB = '';

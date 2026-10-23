@@ -4,7 +4,7 @@ require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
 require "validaciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -378,7 +378,7 @@ date_default_timezone_set("America/Bogota");
 			}
 		}
 		if ($_POST[oculto] == '2') {
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+			preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
 			$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 			//************CREACION DEL COMPROBANTE CONTABLE ************************
 			$sqlr = "select count(*) from tesoegresosnomina where id_egreso=$_POST[egreso] and estado ='S'";
@@ -410,7 +410,7 @@ date_default_timezone_set("America/Bogota");
 					mysql_query($sqlr, $linkbd);
 					$sqlr = "insert into tesoegresosnomina_cheque (id_cheque,id_egreso,estado,motivo) values ('$_POST[ncheque]',$ideg,'S','')";
 					mysql_query($sqlr, $linkbd);
-					for ($y = 0; $y < count($_POST[decuentas]); $y++) {
+					for ($y = 0; $y < count(is_array($_POST[decuentas] ?? null) ? $_POST[decuentas] : []); $y++) {
 						$sqlr = "insert into tesoegresosnomina_det (id_egreso,id_orden,tipo,tercero,ntercero_det,cuentap,cc,valor,estado, ndes) values ('$ideg','$_POST[orden]','" . $_POST[tedet][$y] . "','" . $_POST[decuentas][$y] . "','" . $_POST[decuentas][$y] . "','" . $_POST[derecursos][$y] . "','" . $_POST[deccs][$y] . "','" . $_POST[devalores][$y] . "','S','" . $_POST[idedescuento][$y] . "')";
 						mysql_query($sqlr, $linkbd);
 					}
@@ -422,7 +422,7 @@ date_default_timezone_set("America/Bogota");
 					mysql_query($sqlr, $linkbd);
 					$sqlr = "update tesoegresos set id_comp=$idcomp where id_egreso=$ideg ";
 					mysql_query($sqlr, $linkbd);
-					for ($y = 0; $y < count($_POST[decuentas]); $y++) {
+					for ($y = 0; $y < count(is_array($_POST[decuentas] ?? null) ? $_POST[decuentas] : []); $y++) {
 						//***incluye 	PR y N --- discriminar auxilios
 						if ($_POST[tedet][$y] == 'N') {
 							//*** BUSCAR NOMINA
@@ -450,7 +450,7 @@ date_default_timezone_set("America/Bogota");
 									$concepto = buscapptovarnom($_POST[salmin], $_POST[tedet][$y], $_POST[vigencia]);
 								}
 								$contable = concepto_cuentas($concepto, 'H', 2, $_POST[deccs][$y]);
-								$tam = count($contable);
+								$tam = count(is_array($contable ?? null) ? $contable : []);
 								for ($z = 0; $z < $tam; $z++) {
 									if ($contable[$z][3] == 'S' and $contable[$z][1] == 'N') {
 										$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) values ('17 $ideg','" . $contable[$z][0] . "','$_POST[tercero]' ,'" . $_POST[deccs][$y] . "' , 'Pago SUELDO NOMINA ','', '$vnom',0,'1' ,'$vigusu')";
@@ -471,7 +471,7 @@ date_default_timezone_set("America/Bogota");
 								$contable = array();
 								$concepto = buscapptovarnom($_POST[auxalim], $_POST[tedet][$y], $_POST[vigencia]);
 								$contable = concepto_cuentas($concepto, 'H', 2, $_POST[deccs][$y]);
-								$tam = count($contable);
+								$tam = count(is_array($contable ?? null) ? $contable : []);
 								for ($z = 0; $z < $tam; $z++) {
 									if ($contable[$z][3] == 'S' and $contable[$z][1] == 'N') {
 										$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito, estado, vigencia) values ('17 $ideg','" . $contable[$z][0] . "','$_POST[tercero]','$_POST[deccs][$y]','Pago AUXILIO ALIMENTACION','', '$vauxali',0,'1' ,'$vigusu')";
@@ -489,7 +489,7 @@ date_default_timezone_set("America/Bogota");
 								$contable = array();
 								$concepto = buscapptovarnom($_POST[auxtran], $_POST[tedet][$y], $_POST[vigencia]);
 								$contable = concepto_cuentas($concepto, 'H', 2, $_POST[deccs][$y]);
-								$tam = count($contable);
+								$tam = count(is_array($contable ?? null) ? $contable : []);
 								for ($z = 0; $z < $tam; $z++) {
 									if ($contable[$z][3] == 'S' and $contable[$z][1] == 'N') {
 										$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) values ('17 $ideg','" . $contable[$z][0] . "','$_POST[tercero]','" . $_POST[deccs][$y] . "','Pago AUXILIO ALIMENTACION','', '$vauxtra',0,'1' ,'$vigusu')";
@@ -513,7 +513,7 @@ date_default_timezone_set("America/Bogota");
 							$cuentap = buscapptovarnom_ppto($_POST[salud_empleador], $_POST[tedet][$y], $_POST[deccs][$y], $_POST[vigencia]);
 							$concepto = buscapptovarnom($_POST[salud_empleador], $_POST[tedet][$y], $_POST[vigencia]);
 							$contable = concepto_cuentas($concepto, 'H', 2, $_POST[deccs][$y]);
-							$tam = count($contable);
+							$tam = count(is_array($contable ?? null) ? $contable : []);
 							for ($z = 0; $z < $tam; $z++) {
 								if ($contable[$z][3] == 'S' and $contable[$z][1] == 'N') {
 									$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) values ('17 $ideg','" . $contable[$z][0] . "','$_POST[tercero]','" . $_POST[deccs][$y] . "','Pago SALUD EMPLEADOR',''," . $_POST[devalores][$y] . ",0,'1','$vigusu')";
@@ -535,7 +535,7 @@ date_default_timezone_set("America/Bogota");
 							$cuentap = buscapptovarnom_ppto($_POST[pension_empleador], $_POST[tedet][$y], $_POST[deccs][$y], $_POST[vigencia]);
 							$concepto = buscapptovarnom($_POST[pension_empleador], $_POST[tedet][$y], $_POST[vigencia]);
 							$contable = concepto_cuentas($concepto, 'H', 2, $_POST[deccs][$y]);
-							$tam = count($contable);
+							$tam = count(is_array($contable ?? null) ? $contable : []);
 							for ($z = 0; $z < $tam; $z++) {
 								if ($contable[$z][3] == 'S' and $contable[$z][1] == 'N') {
 									$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) values ('17 $ideg','" . $contable[$z][0] . "','$_POST[tercero]' ,'" . $_POST[deccs][$y] . "','Pago PENSION EMPLEADOR',''," . $_POST[devalores][$y] . ",0,'1','$vigusu')";
@@ -557,7 +557,7 @@ date_default_timezone_set("America/Bogota");
 							$cuentap = buscapptovarnom_ppto($_POST[salmin], $_POST[tedet][$y], $_POST[deccs][$y], $_POST[vigencia]);
 							$concepto = buscapptovarnom($_POST[salud_empleado], $_POST[tedet][$y], $_POST[vigencia]);
 							$contable = concepto_cuentas($concepto, 'H', 2, $_POST[deccs][$y]);
-							$tam = count($contable);
+							$tam = count(is_array($contable ?? null) ? $contable : []);
 							for ($z = 0; $z < $tam; $z++) {
 								if ($contable[$z][3] == 'S' and $contable[$z][1] == 'N') {
 									$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito, estado, vigencia) values ('17 $ideg','" . $contable[$z][0] . "','$_POST[tercero]','" . $_POST[deccs][$y] . "','Pago SALUD EMPLEADO',''," . $_POST[devalores][$y] . ",0,'1','$vigusu')";
@@ -579,7 +579,7 @@ date_default_timezone_set("America/Bogota");
 							$concepto = buscapptovarnom($_POST[pension_empleado], $_POST[tedet][$y], $_POST[vigencia]);
 							$contable = concepto_cuentas($concepto, 'H', 2, $_POST[deccs][$y]);
 							//echo "Cuentap=$cuentap   -    Concepto=$concepto ";
-							$tam = count($contable);
+							$tam = count(is_array($contable ?? null) ? $contable : []);
 							for ($z = 0; $z < $tam; $z++) {
 								if ($contable[$z][3] == 'S' and $contable[$z][1] == 'N') {
 									$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) values ('17 $ideg','" . $contable[$z][0] . "','$_POST[tercero]' ,'" . $_POST[deccs][$y] . "','Pago PENSION EMPLEADO','', " . $_POST[devalores][$y] . ",0,'1' ,'$vigusu')";
@@ -777,7 +777,7 @@ date_default_timezone_set("America/Bogota");
 						$_POST[totals] = 0;
 						$iter = "zebra1";
 						$iter2 = "zebra2";
-						for ($x = 0; $x < count($_POST[drcuentas]); $x++) {
+						for ($x = 0; $x < count(is_array($_POST[drcuentas] ?? null) ? $_POST[drcuentas] : []); $x++) {
 							$chk = '';
 							$ch = esta_en_array($_POST[drubros], $_POST[drcuentas][$x]);
 							if ($ch == '1') {

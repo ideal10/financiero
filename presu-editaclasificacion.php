@@ -1,7 +1,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -131,7 +131,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		}
 		$sqlr = "select MIN(codigo), MAX(codigo) from pptosidefclas ORDER BY CONVERT(codigo, SIGNED INTEGER)";
 		$res = mysqli_query($linkbd, $sqlr);
-		$r = mysqli_fetch_row($res);
+		$r = ($res ? mysqli_fetch_row($res) : null);
 		$_POST['minimo'] = $r[0];
 		$_POST['maximo'] = $r[1];
 		if ($_POST['oculto'] == "") {
@@ -145,14 +145,14 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				$sqlr = "select * from  pptosidefclas ORDER BY codigo DESC";
 			}
 			$res = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($res);
+			$row = ($res ? mysqli_fetch_row($res) : null);
 			$_POST['codigo'] = $row[0];
 		}
 
 		if ($_POST['oculto'] != "2") {
 			$sqlr = "select *from pptosidefclas where codigo='$_POST[codigo]'";
 			$resp = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 				$_POST['idrecurso'] = $row[0];
 				$_POST['codigo'] = $row[0];
 				$_POST['nombre'] = $row[1];
@@ -164,12 +164,12 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		//NEXT
 		$sqln = "select *from pptosidefclas WHERE codigo > '$_POST[codigo]' ORDER BY codigo ASC LIMIT 1";
 		$resn = mysqli_query($linkbd, $sqln);
-		$row = mysqli_fetch_row($resn);
+		$row = ($resn ? mysqli_fetch_row($resn) : null);
 		$next = "'" . $row[0] . "'";
 		//PREV
 		$sqlp = "select *from pptosidefclas WHERE codigo < '$_POST[codigo]' ORDER BY codigo DESC LIMIT 1";
 		$resp = mysqli_query($linkbd, $sqlp);
-		$row = mysqli_fetch_row($resp);
+		$row = ($resp ? mysqli_fetch_row($resp) : null);
 		$prev = "'" . $row[0] . "'";
 		?>
 

@@ -4,7 +4,7 @@
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -422,7 +422,7 @@ date_default_timezone_set("America/Bogota");
 				}
 				$cdp = 0;
 				$scdp = 0;
-				for ($x = 0; $x < count($_POST[dcuentas]); $x++) {
+				for ($x = 0; $x < count(is_array($_POST[dcuentas] ?? null) ? $_POST[dcuentas] : []); $x++) {
 					echo "<tr><td class='saludo2'><input name='dcuentas[]' value='" . $_POST[dcuentas][$x] . "' type='text' size='20' readonly></td><td class='saludo2'><input name='dncuentas[]' value='" . $_POST[dncuentas][$x] . "' type='text' size='80' readonly></td><td class='saludo2'><input name='dcdpvalor[]' value='" . $_POST[dcdpvalor][$x] . "' type='text' size='15' readonly></td><td class='saludo2'><input name='dcdpsaldo[]' value='" . $_POST[dcdpsaldo][$x] . "' type='text' size='15' ></td><td class='saludo2'><input name='dgastos[]' value='" . $_POST[dgastos][$x] . "' type='text' size='15' readonly></td><td class='saludo2'><input name='dsgastos[]' value='" . $_POST[dsgastos][$x] . "' type='text' size='15' ></td></tr>";
 					//		 $cred= $vc[$x]*1;
 					$gas = $_POST[dgastos][$x];
@@ -455,7 +455,7 @@ date_default_timezone_set("America/Bogota");
 	//***************PARTE PARA INSERTAR Y ACTUALIZAR LA INFORMACION CDP y REGISTRO PRESUPUESTAL
 	$oculto = $_POST['oculto'];
 	if ($_POST[oculto] == '2') {
-		ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+		preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
 		$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 		$linkbd = conectar_bd();
 		$sqlr = "insert into pptoliberarsaldos_cab  (id_rp, id_cdp, vigencia, fecha, detallelib, estado) values($_POST[rp],$_POST[cdp],'$vigusu','$fechaf','$_POST[detalle]','S' )";
@@ -466,7 +466,7 @@ date_default_timezone_set("America/Bogota");
 			$idlib = mysql_insert_id();
 
 			if ($_POST[tipolib] == 'rp') {
-				for ($x = 0; $x < count($_POST[dcuentas]); $x++) {
+				for ($x = 0; $x < count(is_array($_POST[dcuentas] ?? null) ? $_POST[dcuentas] : []); $x++) {
 					$sqlr = "insert into pptoliberarsaldos_det  (id_lib, cuenta, vigencia, valcdp, saldocdp, valrp, saldorp) values($idlib,'" . $_POST[dcuentas][$x] . "','$vigusu'," . $_POST[dcdpvalor][$x] . ", " . $_POST[dcdpsaldo][$x] . ", " . $_POST[dgastos][$x] . ", " . $_POST[dsgastos][$x] . " )";
 					mysql_query($sqlr, $linkbd);
 					$sqlr = "update pptorp_detalle set saldo=saldo-" . $_POST[dsgastos][$x] . ", saldo_liberado+=" . $_POST[dsgastos][$x] . " where consvigencia=$_POST[rp] and vigencia=$vigusu  and cuenta='" . $_POST[dcuentas][$x] . "'";
@@ -487,7 +487,7 @@ date_default_timezone_set("America/Bogota");
 			}
 			if ($_POST[tipolib] == 'cdp') {
 				//	echo "LIBERACION CDPS <BR>";
-				for ($x = 0; $x < count($_POST[dcuentas]); $x++) {
+				for ($x = 0; $x < count(is_array($_POST[dcuentas] ?? null) ? $_POST[dcuentas] : []); $x++) {
 					$sqlr = "update pptocdp_detalle set saldo=0, saldo_liberado=" . ($_POST[dcdpsaldo][$x]) . " where consvigencia=$_POST[cdp] and vigencia=$vigusu and cuenta='" . $_POST[dcuentas][$x] . "'";
 					mysql_query($sqlr, $linkbd);
 					// echo "$sqlr<br>";

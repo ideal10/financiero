@@ -5,7 +5,7 @@ require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
 require "validaciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -328,7 +328,7 @@ date_default_timezone_set("America/Bogota");
 
 				$estilo = "saludo1";
 				$estilo1 = "saludo2";
-				for ($i = 0; $i < count($_POST[recibos]); $i++) {
+				for ($i = 0; $i < count(is_array($_POST[recibos] ?? null) ? $_POST[recibos] : []); $i++) {
 					echo "
 						<script>
 							jQuery(function($){ $('#valores$i').autoNumeric('init');});
@@ -365,7 +365,7 @@ date_default_timezone_set("America/Bogota");
 		//--Guardando el comprobante
 		if ($_POST[oculto] == 2) {
 			$total = 0;
-			for ($i = 0; $i < count($_POST[valores]); $i++) {
+			for ($i = 0; $i < count(is_array($_POST[valores] ?? null) ? $_POST[valores] : []); $i++) {
 				$total += limpiarnum($_POST[valores][$i]);
 			}
 			$user = $_SESSION['nickusu'];
@@ -373,7 +373,7 @@ date_default_timezone_set("America/Bogota");
 			if (mysql_query($sql, $linkbd)) {
 				echo "<script>despliegamodalm('visible','1','Se Almaceno el Comprobante');</script>";
 				echo "<table class='inicio'><tr><td class='saludo1'><center>Se Almaceno de Manera Exitosa el Comprobante <img src='imagenes/confirm.png'></center></td></tr></table>";
-				for ($i = 0; $i < count($_POST[cuentas]); $i++) {
+				for ($i = 0; $i < count(is_array($_POST[cuentas] ?? null) ? $_POST[cuentas] : []); $i++) {
 					if (!empty($_POST[chkrecibo][$i])) {
 						$saldo = $_POST[totalval][$i] - limpiarnum($_POST[valores][$i]);
 						$sql = "INSERT INTO pptoregalias_det (codigo,recibo,concepto,liquidacion,rubro,valor,saldo) VALUES ('$_POST[ncomp]','" . $_POST[recibos][$i] . "','" . $_POST[conceptos][$i] . "','" . $_POST[liquidaciones][$i] . "','" . $_POST[cuentas][$i] . "','" . limpiarnum($_POST[valores][$i]) . "','$saldo')";

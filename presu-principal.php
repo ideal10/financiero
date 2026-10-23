@@ -16,7 +16,7 @@ if (!isset($_SESSION["usuario"])) {
   $sqlr = "Select usuarios.nom_usu,roles.nom_rol, usuarios.id_rol, usuarios.id_usu, usuarios.foto_usu, usuarios.usu_usu from usuarios, roles where usuarios.usu_usu='$users' and usuarios.pass_usu='$pass' and usuarios.id_rol=roles.id_rol and usuarios.est_usu='1'";
   //echo $sqlr;
   $res = mysqli_query($sqlr, $link);
-  while ($r = mysqli_fetch_row($res)) {
+  while ($r = ($res ? mysqli_fetch_row($res) : null)) {
     $user = $r[0];
     $perf = $r[1];
     $niv = $r[2];
@@ -58,7 +58,7 @@ if (!isset($_SESSION["usuario"])) {
 
     $linksetpr[$x] = "";
     $res = mysqli_query($link, $sqlr);
-    while ($roww = mysqli_fetch_row($res)) {
+    while ($roww = ($res ? mysqli_fetch_row($res) : null)) {
       $_SESSION['linksetpr'][$roww[2]] .= '<li> <a href="' . $roww[1] . '" style="cursor:pointer;">' . $roww[0] . '  <span style="float:right">' . $roww[3] . '</span></a></li>';
     }
   }
@@ -71,7 +71,7 @@ if (!isset($_SESSION["usuario"])) {
   //echo "sql=".$sqlr;
   $linksetpr[$x] = "";
   $res = mysqli_query($link, $sqlr);
-  while ($roww = mysqli_fetch_row($res)) {
+  while ($roww = ($res ? mysqli_fetch_row($res) : null)) {
     $_SESSION['linksetpr'][$roww[2]] .= '<li> <a href="' . $roww[1] . '" style="cursor:pointer;">' . $roww[0] . '  <span style="float:right">' . $roww[3] . '</span></a></li>';
     //	 echo "<br>".$_SESSION[linkset][$roww[2]];
   }

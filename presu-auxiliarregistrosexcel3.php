@@ -2,7 +2,7 @@
 	require_once 'PHPExcel/Classes/PHPExcel.php';
 	require "comun.inc";
 	require "funciones.inc";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$linkbd=conectar_bd();  
 	$objPHPExcel = new PHPExcel();
 	//----Propiedades----
@@ -18,7 +18,7 @@
     $conexion = conectar_v7();
     $sqlr="select *from configbasica where estado='S'";
     $res=mysqli_query($conexion,$sqlr);
-    while($row=mysqli_fetch_row($res))
+    while($row=($res ? mysqli_fetch_row($res) : null))
     {
         $nit=$row[0];
         $rs=$row[1];
@@ -80,7 +80,7 @@
     $i=4;
     $sqlr = "SELECT pptorp.consvigencia, pptorp.fecha, pptorp.detalle, pptorp.vigencia, pptorp.estado, pptorp.tipo_mov FROM pptorp WHERE pptorp.fecha BETWEEN '$_POST[fechaini]' AND '$_POST[fechafin]' ORDER BY pptorp.fecha, pptorp.consvigencia";
 	$resp = mysqli_query($conexion, $sqlr);
-    while ($row = mysqli_fetch_row($resp))
+    while ($row = ($resp ? mysqli_fetch_row($resp) : null))
     {
         $sqld = "SELECT cuenta, fuente, valor FROM pptorp_detalle WHERE vigencia='$row[3]' AND consvigencia='$row[0]' AND tipo_mov='$row[5]'";
 		$resd=mysqli_query($conexion, $sqld);
@@ -98,7 +98,7 @@
 			$estado = 'ACTIVO';
 		}
 
-        while($rowd = mysqli_fetch_row($resd))
+        while($rowd = ($resd ? mysqli_fetch_row($resd) : null))
         {
             $objPHPExcel->setActiveSheetIndex(0)
             ->setCellValueExplicit ("A$i", $row[1], PHPExcel_Cell_DataType :: TYPE_STRING)

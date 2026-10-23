@@ -21,9 +21,9 @@ $sumacdp=0;
 $sumapred=0;	
 $sumapcr=0;	
 $sumapccr=0;						
-ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
+preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
 	$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha2],$fecha);
+	preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha2] ?? ''), $fecha);
 	$fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1];	
 
 $linkbd=conectar_bd();
@@ -42,7 +42,7 @@ while($row=mysql_fetch_row($res))
   $ftn="<tr ><td style='font-weight:bold;background-color:#cccccc ' colspan='5'> %s </td><td style='font-weight:bold;background-color:#cccccc '>%s</td><td style='font-weight:bold;background-color:#cccccc '>%s</td><td style='font-weight:bold;background-color:#cccccc '>%s</td></tr>";
 //echo $sqlr;
 //$res=mysql_query($sqlr,$linkbd);
-for($x=0;$x<count($_POST[nrec]);$x++)
+for($x=0;$x<count(is_array($_POST[nrec] ?? null) ? $_POST[nrec] : []);$x++)
  {		 	
 	$sumapcr+=$pcr;
 	$sumapccr+=$pccr;

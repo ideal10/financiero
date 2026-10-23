@@ -3,7 +3,7 @@ require_once 'PHPExcel/Classes/PHPExcel.php';
 require"comun.inc";
 require"funciones.inc";
 require"validaciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd=conectar_bd();  
 $objPHPExcel = new PHPExcel();
 $vig=vigencia_usuarios($_SESSION[cedulausu]);
@@ -71,9 +71,9 @@ else {$crit1=" AND TB1.vigencia ='$vig' ";}
 if ($_POST[numero]!=""){$crit2=" AND TB1.consvigencia like '%$_POST[numero]%' ";}
 if ($_POST[fechaini]!="" and $_POST[fechafin]!="" )
 {	
-	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechaini],$fecha);
+	preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fechaini] ?? ''), $fecha);
 	$fechai=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechafin],$fecha);
+	preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fechafin] ?? ''), $fecha);
 	$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 	$crit3=" AND TB1.fecha between '$fechai' and '$fechaf'  ";
 }

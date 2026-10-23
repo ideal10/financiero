@@ -6,7 +6,7 @@ require "comun.inc";
 require "funciones.inc";
 require "validaciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -445,7 +445,7 @@ date_default_timezone_set("America/Bogota");
 			$p2 = substr($row[3], 5, 2);
 			$p3 = substr($row[3], 8, 2);
 			$_POST[fecha] = $row[3];
-			ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST[fecha], $fecha);
+			preg_match("/([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})/", (string)($_POST[fecha] ?? ''), $fecha);
 			$_POST[fecha] = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 			$_POST[solicita] = $row[6];
 			$_POST[objeto] = $row[7];
@@ -570,7 +570,7 @@ date_default_timezone_set("America/Bogota");
 				<?php
 				$iter1 = 'saludo1a';
 				$iter2 = 'saludo2';
-				for ($x = 0; $x < count($_POST[dcuentas]); $x++) {
+				for ($x = 0; $x < count(is_array($_POST[dcuentas] ?? null) ? $_POST[dcuentas] : []); $x++) {
 					$nfuente = buscafuenteppto($_POST[dcuentas][$x], $vigusu);
 					$cdfuente = substr($nfuente, 0, strpos($nfuente, "_"));
 					// echo "cc ".$cdfuente;
@@ -628,12 +628,12 @@ date_default_timezone_set("America/Bogota");
 				if ($_POST[estadoc] != 'REVERSADO') {
 					$scsolicita = eliminar_comillas($_POST[solicita]);
 					$scobjeto = eliminar_comillas($_POST[objeto]);
-					ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+					preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
 					$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 
 					$sqlr = "insert into pptocdp(vigencia, consvigencia,fecha,valor,estado,solicita,objeto,saldo,tipo_mov,user) values (" . $vigusu . ",'$_POST[idcomp]','$fechaf','0','R','" . $_SESSION["nickusu"] . "','$_POST[descripcion]','0','402','" . $_SESSION['nickusu'] . "')";
 					mysql_query($sqlr, $linkbd);
-					for ($x = 0; $x < count($_POST[dcuentas]); $x++) {
+					for ($x = 0; $x < count(is_array($_POST[dcuentas] ?? null) ? $_POST[dcuentas] : []); $x++) {
 
 
 						$sqlr = "insert into pptocdp_detalle (vigencia,consvigencia,cuenta,fuente,valor,estado,saldo,saldo_liberado,tipo_mov) values('$vigusu','$_POST[numero]','" . $_POST[dcuentas][$x] . "','" . $_POST[dfuentes][$x] . "','" . $_POST[dgastosres][$x] . "','S','" . $_POST[dgastosres][$x] . "',0,'402')";

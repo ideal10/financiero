@@ -4,7 +4,7 @@
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -312,7 +312,7 @@ date_default_timezone_set("America/Bogota");
 				<?php
 				$iter = 'zebra1';
 				$iter2 = 'zebra2';
-				for ($x = 0; $x < count($_POST[dcuentas]); $x++) {
+				for ($x = 0; $x < count(is_array($_POST[dcuentas] ?? null) ? $_POST[dcuentas] : []); $x++) {
 
 					echo "<tr class='$iter'>
 			<td><input name='dcuentas[]' value='" . $_POST[dcuentas][$x] . "' type='text' style='width:100%;' readonly></td>

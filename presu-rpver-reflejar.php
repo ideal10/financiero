@@ -4,7 +4,7 @@
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -409,7 +409,7 @@ date_default_timezone_set("America/Bogota");
 						}
 						$co = "zebra1";
 						$co2 = "zebra2";
-						for ($x = 0; $x < count($_POST[dcuentas]); $x++) {
+						for ($x = 0; $x < count(is_array($_POST[dcuentas] ?? null) ? $_POST[dcuentas] : []); $x++) {
 
 							echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#40b3ff';\"
 onMouseOut=\"this.style.backgroundColor=anterior\" >
@@ -530,7 +530,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\" >
 								mysql_query($sqlr, $linkbd);
 								$sqlr = "delete from pptocomprobante_det where numerotipo='$_POST[numero]' and tipo_comp=7 and valdebito=0 and doc_receptor='0' and tipomovimiento=$tm";
 								mysql_query($sqlr, $linkbd);
-								for ($x = 0; $x < count($_POST[dgastos]); $x++) {
+								for ($x = 0; $x < count(is_array($_POST[dgastos] ?? null) ? $_POST[dgastos] : []); $x++) {
 									$sqlr = "delete from pptocomprobante_det where numerotipo='$_POST[numerocdp]' and tipo_comp=6 and valdebito=0 and cuenta='" . $_POST[dcuentas][$x] . "' and doc_receptor='$_POST[numero]' and tipomovimiento='201' and valcredito='" . $_POST[dgastos][$x] . "'";
 									mysql_query($sqlr, $linkbd);
 									$sqlr = "delete from pptocomprobante_det where numerotipo='$_POST[numerocdp]' and tipo_comp=6 and valdebito=0 and doc_receptor='0' and tipomovimiento='201'";

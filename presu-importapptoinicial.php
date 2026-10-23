@@ -3,7 +3,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -117,7 +117,7 @@ date_default_timezone_set("America/Bogota");
 					//$arrayDatos = explode(",", $linea); 
 					//echo "<br>Linea ".implode(',', trim($datos)) ;
 					//echo "Campos=".count($datos)."<br>";
-					$tama = count($datos);
+					$tama = count(is_array($datos ?? null) ? $datos : []);
 					//echo "$tama=='5' && 1==".is_numeric($datos[0])." && $_POST[vigencia]==$datos[4]";
 					if ($tama == '5' && true == is_numeric($datos[0])) {
 						$consulta = "INSERT INTO pptocuentas (cuenta,nombre,tipo,estado,vigencia) VALUES ('" . trim($datos[0]) . "','" . trim(ucfirst(strtolower($datos[1]))) . "','" . ucfirst(trim(strtolower($datos[2]))) . "','S','" . trim(strtoupper($datos[4])) . "')";

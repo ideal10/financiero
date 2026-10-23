@@ -3,7 +3,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -168,7 +168,7 @@ date_default_timezone_set("America/Bogota");
 			$linkbd = conectar_bd();
 			if ($_POST[cuenta] != "") {
 				$nr = "1";
-				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+				preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
 				$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 				$sqlr = "INSERT INTO pptocuentaspptoinicial (cuenta,fecha,valor,estado,pptodef,saldos)VALUES ('$_POST[cuenta]','" . $fechaf . "',$_POST[valor], 'S',$_POST[valor],$_POST[valor])";
 				//echo "sqlr:".$sqlr;

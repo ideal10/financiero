@@ -3,7 +3,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -273,7 +273,7 @@ date_default_timezone_set("America/Bogota");
 			$r = mysql_fetch_row($res);
 			$_POST[ncomp] = $r[0];  // id acuerdo 
 			$_POST[fecha] = $r[3];  // fecha 
-			ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST[fecha], $fecha);
+			preg_match("/([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})/", (string)($_POST[fecha] ?? ''), $fecha);
 			$fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 			$_POST[fecha] = $fechaf;		// fecha
 			$_POST[concepto] = $r[2]; // numero acuerdo 
@@ -329,7 +329,7 @@ date_default_timezone_set("America/Bogota");
 			$r = mysql_fetch_row($res);
 			$_POST[ncomp] = $r[8];  // id acuerdo 
 			$_POST[fecha] = $r[1];  // fecha 
-			ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST[fecha], $fecha);
+			preg_match("/([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})/", (string)($_POST[fecha] ?? ''), $fecha);
 			$fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 			$_POST[fecha] = $fechaf;
 			$_POST[concepto] = $r[15]; // numero acuerdo 
@@ -386,7 +386,7 @@ date_default_timezone_set("America/Bogota");
 			$r = mysql_fetch_row($res);
 			$_POST[ncomp] = $r[1];  // id acuerdo 
 			$_POST[fecha] = $r[2];  // fecha 
-			ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST[fecha], $fecha);
+			preg_match("/([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})/", (string)($_POST[fecha] ?? ''), $fecha);
 			$fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 			$_POST[fecha] = $fechaf;
 			$_POST[concepto] = $r[11]; // numero acuerdo 
@@ -440,7 +440,7 @@ date_default_timezone_set("America/Bogota");
 			$r = mysql_fetch_row($res);
 			$_POST[ncomp] = $r[1];  // id acuerdo 
 			$_POST[fecha] = $r[2];  // fecha 
-			ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST[fecha], $fecha);
+			preg_match("/([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})/", (string)($_POST[fecha] ?? ''), $fecha);
 			$fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 			$_POST[fecha] = $fechaf;		// fecha
 			$_POST[concepto] = $r[10]; // numero acuerdo 
@@ -495,7 +495,7 @@ date_default_timezone_set("America/Bogota");
 			$r = mysql_fetch_row($res);
 			$_POST[ncomp] = $r[0];  // id acuerdo 
 			$_POST[fecha] = $r[2];  // fecha 
-			ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST[fecha], $fecha);
+			preg_match("/([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})/", (string)($_POST[fecha] ?? ''), $fecha);
 			$fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 			$_POST[fecha] = $fechaf;
 			$_POST[concepto] = $r[7]; // numero acuerdo 
@@ -547,7 +547,7 @@ date_default_timezone_set("America/Bogota");
 			$r = mysql_fetch_row($res);
 			$_POST[ncomp] = $r[1];  // id acuerdo 
 			$_POST[fecha] = $r[2];  // fecha 
-			ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST[fecha], $fecha);
+			preg_match("/([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})/", (string)($_POST[fecha] ?? ''), $fecha);
 			$fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 			$_POST[fecha] = $fechaf;		// fecha
 			$_POST[concepto] = $r[10]; // numero acuerdo 
@@ -609,7 +609,7 @@ date_default_timezone_set("America/Bogota");
 			$r = mysql_fetch_row($res);
 			$_POST[ncomp] = $r[2];  // id acuerdo 
 			$_POST[fecha] = $r[3];  // fecha 
-			ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST[fecha], $fecha);
+			preg_match("/([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})/", (string)($_POST[fecha] ?? ''), $fecha);
 			$fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 			$_POST[fecha] = $fechaf;		// fecha
 			$_POST[concepto] = $r[7]; // numero acuerdo 
@@ -661,7 +661,7 @@ date_default_timezone_set("America/Bogota");
 			$r = mysql_fetch_row($res);
 			$_POST[ncomp] = $r[0];  // id acuerdo 
 			$_POST[fecha] = $r[3];  // fecha 
-			ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST[fecha], $fecha);
+			preg_match("/([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})/", (string)($_POST[fecha] ?? ''), $fecha);
 			$fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 			$_POST[fecha] = $fechaf;		// fecha
 			$_POST[concepto] = $r[8]; // numero acuerdo 
@@ -705,7 +705,7 @@ date_default_timezone_set("America/Bogota");
 			$_POST[maximo] = $r[1];
 			$_POST[ncomp] = $r[1];
 			$_POST[fecha] = $r[2];
-			ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST[fecha], $fecha);
+			preg_match("/([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})/", (string)($_POST[fecha] ?? ''), $fecha);
 			$fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 			$_POST[fecha] = $fechaf;
 			$_POST[concepto] = $r[10];
@@ -771,7 +771,7 @@ date_default_timezone_set("America/Bogota");
 			$r = mysql_fetch_row($res);
 			$_POST[ncomp] = $r[0];  // id acuerdo 
 			$_POST[fecha] = $r[2];  // fecha 
-			ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST[fecha], $fecha);
+			preg_match("/([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})/", (string)($_POST[fecha] ?? ''), $fecha);
 			$fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 			$_POST[fecha] = $fechaf;		// fecha
 			$_POST[concepto] = $r[7]; // numero acuerdo 
@@ -817,7 +817,7 @@ date_default_timezone_set("America/Bogota");
 			$_POST[maximo] = $r[1];
 			$_POST[ncomp] = $r[1];
 			$_POST[fecha] = $r[2];
-			ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST[fecha], $fecha);
+			preg_match("/([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})/", (string)($_POST[fecha] ?? ''), $fecha);
 			$fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 			$_POST[fecha] = $fechaf;
 			$_POST[concepto] = $r[10];
@@ -882,7 +882,7 @@ date_default_timezone_set("America/Bogota");
 			$r = mysql_fetch_row($res);
 			$_POST[ncomp] = $r[0];  // id acuerdo 
 			$_POST[fecha] = $r[2];  // fecha 
-			ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST[fecha], $fecha);
+			preg_match("/([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})/", (string)($_POST[fecha] ?? ''), $fecha);
 			$fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 			$_POST[fecha] = $fechaf;		// fecha
 			$_POST[concepto] = $r[4]; // numero acuerdo 
@@ -939,7 +939,7 @@ date_default_timezone_set("America/Bogota");
 			$r = mysql_fetch_row($res);
 			$_POST[ncomp] = $r[0];  // id acuerdo 
 			$_POST[fecha] = $r[2];  // fecha 
-			ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST[fecha], $fecha);
+			preg_match("/([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})/", (string)($_POST[fecha] ?? ''), $fecha);
 			$fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 			$_POST[fecha] = $fechaf;		// fecha
 			$_POST[concepto] = $r[17]; // numero acuerdo 
@@ -996,7 +996,7 @@ date_default_timezone_set("America/Bogota");
 			$r = mysql_fetch_row($res);
 			$_POST[ncomp] = $r[0];  // id acuerdo 
 			$_POST[fecha] = $r[2];  // fecha 
-			ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST[fecha], $fecha);
+			preg_match("/([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})/", (string)($_POST[fecha] ?? ''), $fecha);
 			$fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 			$_POST[fecha] = $fechaf;		// fecha
 			$_POST[concepto] = $r[11]; // numero acuerdo 
@@ -1043,7 +1043,7 @@ date_default_timezone_set("America/Bogota");
 			$_POST[maximo] = $r[1];
 			$_POST[ncomp] = $r[1];
 			$_POST[fecha] = $r[2];
-			ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST[fecha], $fecha);
+			preg_match("/([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})/", (string)($_POST[fecha] ?? ''), $fecha);
 			$fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 			$_POST[fecha] = $fechaf;
 			$_POST[concepto] = $r[10];
@@ -1113,7 +1113,7 @@ date_default_timezone_set("America/Bogota");
 			$r = mysql_fetch_row($res);
 			$_POST[ncomp] = $r[0];  // id acuerdo 
 			$_POST[fecha] = $r[2];  // fecha 
-			ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST[fecha], $fecha);
+			preg_match("/([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})/", (string)($_POST[fecha] ?? ''), $fecha);
 			$fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 			$_POST[fecha] = $fechaf;		// fecha
 			$_POST[concepto] = $r[6]; // numero acuerdo 
@@ -1169,7 +1169,7 @@ date_default_timezone_set("America/Bogota");
 			$r = mysql_fetch_row($res);
 			$_POST[ncomp] = $r[1];  // id acuerdo 
 			$_POST[fecha] = $r[4];  // fecha 
-			ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST[fecha], $fecha);
+			preg_match("/([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})/", (string)($_POST[fecha] ?? ''), $fecha);
 			$fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 			$_POST[fecha] = $fechaf;		// fecha
 			$_POST[concepto] = $r[11]; // numero acuerdo 
@@ -1244,7 +1244,7 @@ date_default_timezone_set("America/Bogota");
 			$r = mysql_fetch_row($res);
 			$globa = $r[0]; // por qué 0?
 			$a = $_POST[fecha] = $r[3];
-			ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST[fecha], $fecha);
+			preg_match("/([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})/", (string)($_POST[fecha] ?? ''), $fecha);
 			$fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 			$_POST[fecha] = $fechaf;
 			$_POST[concepto] = $r[2];	// numero acuerdo
@@ -1288,7 +1288,7 @@ date_default_timezone_set("America/Bogota");
 			$globa = $r[0]; // por qué 0?
 			$a = $_POST[fecha] = $r[1];
 
-			ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST[fecha], $fecha);
+			preg_match("/([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})/", (string)($_POST[fecha] ?? ''), $fecha);
 			$fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 			$_POST[fecha] = $fechaf;
 			$_POST[concepto] = $r[15];
@@ -1337,7 +1337,7 @@ date_default_timezone_set("America/Bogota");
 			$r = mysql_fetch_row($res);
 			$globa = $r[0];
 			$a = $_POST[fecha] = $r[2];	// fecha
-			ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST[fecha], $fecha);
+			preg_match("/([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})/", (string)($_POST[fecha] ?? ''), $fecha);
 			$fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 			$_POST[fecha] = $fechaf;
 			$_POST[concepto] = $r[10];	// numero acuerdo
@@ -1386,7 +1386,7 @@ date_default_timezone_set("America/Bogota");
 			$r = mysql_fetch_row($res);
 			$globa = $r[0]; // por qué 0?
 			$a = $_POST[fecha] = $r[2];
-			ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST[fecha], $fecha);
+			preg_match("/([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})/", (string)($_POST[fecha] ?? ''), $fecha);
 			$fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 			$_POST[fecha] = $fechaf;
 			$_POST[concepto] = $r[10];	// numero acuerdo
@@ -1431,7 +1431,7 @@ date_default_timezone_set("America/Bogota");
 			$r = mysql_fetch_row($res);
 			$globa = $r[0]; // por qué 0?
 			$a = $_POST[fecha] = $r[2];
-			ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST[fecha], $fecha);
+			preg_match("/([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})/", (string)($_POST[fecha] ?? ''), $fecha);
 			$fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 			$_POST[fecha] = $fechaf;
 			$_POST[concepto] = $r[7];	// numero acuerdo
@@ -1478,7 +1478,7 @@ date_default_timezone_set("America/Bogota");
 			$r = mysql_fetch_row($res);
 			$globa = $r[0]; // por qué 0?
 			$a = $_POST[fecha] = $r[3];
-			ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST[fecha], $fecha);
+			preg_match("/([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})/", (string)($_POST[fecha] ?? ''), $fecha);
 			$fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 			$_POST[fecha] = $fechaf;
 			$_POST[concepto] = $r[7];	// numero acuerdo
@@ -1525,7 +1525,7 @@ date_default_timezone_set("America/Bogota");
 			$r = mysql_fetch_row($res);
 			$globa = $r[0]; // por qué 0?
 			$a = $_POST[fecha] = $r[3];
-			ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST[fecha], $fecha);
+			preg_match("/([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})/", (string)($_POST[fecha] ?? ''), $fecha);
 			$fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 			$_POST[fecha] = $fechaf;
 			$_POST[concepto] = $r[8];	// numero acuerdo
@@ -1569,7 +1569,7 @@ date_default_timezone_set("America/Bogota");
 			$r = mysql_fetch_row($res);
 			$globa = $r[0]; // por qué 0?
 			$a = $_POST[fecha] = $r[2];
-			ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST[fecha], $fecha);
+			preg_match("/([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})/", (string)($_POST[fecha] ?? ''), $fecha);
 			$fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 			$_POST[fecha] = $fechaf;
 			$_POST[concepto] = $r[7];	// numero acuerdo
@@ -1613,7 +1613,7 @@ date_default_timezone_set("America/Bogota");
 			$globa = $r[0]; // por qué 0?
 
 			$a = $_POST[fecha] = $r[2];
-			ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST[fecha], $fecha);
+			preg_match("/([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})/", (string)($_POST[fecha] ?? ''), $fecha);
 			$fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 			$_POST[fecha] = $fechaf;
 			$_POST[concepto] = $r[4];	// numero acuerdo
@@ -1661,7 +1661,7 @@ date_default_timezone_set("America/Bogota");
 			$globa = $r[0]; // por qué 0?
 
 			$a = $_POST[fecha] = $r[2];
-			ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST[fecha], $fecha);
+			preg_match("/([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})/", (string)($_POST[fecha] ?? ''), $fecha);
 			$fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 			$_POST[fecha] = $fechaf;
 			$_POST[concepto] = $r[17];	// numero acuerdo
@@ -1708,7 +1708,7 @@ date_default_timezone_set("America/Bogota");
 			$globa = $r[0]; // por qué 0?
 
 			$a = $_POST[fecha] = $r[4];
-			ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST[fecha], $fecha);
+			preg_match("/([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})/", (string)($_POST[fecha] ?? ''), $fecha);
 			$fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 			$_POST[fecha] = $fechaf;
 			$_POST[concepto] = $r[11];	// numero acuerdo
@@ -1759,7 +1759,7 @@ date_default_timezone_set("America/Bogota");
 			$r = mysql_fetch_row($res);
 			$globa = $r[0]; // por qué 0?
 			$a = $_POST[fecha] = $r[2];
-			ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST[fecha], $fecha);
+			preg_match("/([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})/", (string)($_POST[fecha] ?? ''), $fecha);
 			$fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 			$_POST[fecha] = $fechaf;
 			$_POST[concepto] = $r[11];	// numero acuerdo
@@ -1805,7 +1805,7 @@ date_default_timezone_set("America/Bogota");
 			$globa = $r[0]; // por qué 0?
 
 			$a = $_POST[fecha] = $r[2];
-			ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST[fecha], $fecha);
+			preg_match("/([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})/", (string)($_POST[fecha] ?? ''), $fecha);
 			$fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 			$_POST[fecha] = $fechaf;
 			$_POST[concepto] = $r[6];	// numero acuerdo
@@ -2120,10 +2120,10 @@ date_default_timezone_set("America/Bogota");
 				$iter = "saludo1";
 				$iter2 = "saludo2";
 
-				for ($x = 0; $x < count($_POST[arregloact]); $x++) {
+				for ($x = 0; $x < count(is_array($_POST[arregloact] ?? null) ? $_POST[arregloact] : []); $x++) {
 					echo "<input type='hidden' name='arregloact[]' value='" . $_POST[arregloact][$x] . "' />";
 				}
-				for ($x = 0; $x < count($_POST[dpcuentas]); $x++) {
+				for ($x = 0; $x < count(is_array($_POST[dpcuentas] ?? null) ? $_POST[dpcuentas] : []); $x++) {
 					echo "<tr class=$iter>
 									<td >
 										<input name='dpcuentas[]' value='" . $_POST[dpcuentas][$x] . "' type='text' size='20' readonly>

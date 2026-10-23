@@ -6,7 +6,7 @@
 require "comun.inc";
 require "funciones.inc";
 require "validaciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -600,7 +600,7 @@ date_default_timezone_set("America/Bogota");
 				{
 					$cont = 0;
 					global $linkbd, $vigusu;
-					for ($i = 0; $i < count($arreglo); $i++) {
+					for ($i = 0; $i < count(is_array($arreglo ?? null) ? $arreglo : []); $i++) {
 						$saldo = generaSaldo($arreglo[$i], $vigusu, $vigusu);
 						if ($contra[$i] > $saldo) {
 							$cont++;
@@ -712,7 +712,7 @@ date_default_timezone_set("America/Bogota");
 				$estilo = "";
 				$cont = 0;
 				$_POST[restric] = "0";
-				for ($x = 0; $x < count($_POST[dcuentas]); $x++) {
+				for ($x = 0; $x < count(is_array($_POST[dcuentas] ?? null) ? $_POST[dcuentas] : []); $x++) {
 					$saldo = generaSaldo($_POST[dcuentas][$x], $vigusu, $vigusu);
 					if ($_POST[dcontras][$x] > $saldo) {
 						$estilo = "background-color:yellow !important";
@@ -770,7 +770,7 @@ date_default_timezone_set("America/Bogota");
 		$linkbd = conectar_bd();
 		if ($_POST[acuerdo] != "") {
 			$nr = "1";
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+			preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
 			$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 
 
@@ -787,7 +787,7 @@ date_default_timezone_set("America/Bogota");
 				echo "<script>document.form2.fecha.focus();</script>";
 				//finalizacion y actualizacion de las cuentas pptales			  
 
-				for ($x = 0; $x < count($_POST[dcuentas]); $x++) {
+				for ($x = 0; $x < count(is_array($_POST[dcuentas] ?? null) ? $_POST[dcuentas] : []); $x++) {
 					if ($_POST[dcreditos][$x] <= 0) {
 						$valores = $_POST[dcontras][$x];
 					} else {
@@ -807,7 +807,7 @@ date_default_timezone_set("America/Bogota");
 			///***********insercion de las cuentas al traslado
 			$sqlr = "delete from pptotraslados where id_acuerdo='" . $_POST[acuerdo] . "' and vigencia='$_POST[vigencia]'";
 			mysql_query($sqlr, $linkbd);
-			for ($x = 0; $x < count($_POST[dcuentas]); $x++) {
+			for ($x = 0; $x < count(is_array($_POST[dcuentas] ?? null) ? $_POST[dcuentas] : []); $x++) {
 				// echo"<br>rubro: ".$_POST[dcontras][$x]."cred: ".$_POST[dcreditos][$x]." Contra: ".$_POST[dcontras][$x];
 				if ($_POST[dcontras][$x] > 0) {
 					$valores = $_POST[dcontras][$x];

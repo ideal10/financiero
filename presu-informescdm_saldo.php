@@ -3,7 +3,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -217,9 +217,9 @@ date_default_timezone_set("America/Bogota");
 						if ($_POST[numero] != "")
 							$crit2 = " and pptorp.consvigencia like '%$_POST[numero]%' ";
 						if ($_POST[fecha] != "" and $_POST[fecha2] != "") {
-							ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+							preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
 							$fechai = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-							ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha2], $fecha);
+							preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha2] ?? ''), $fecha);
 							$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 							$crit3 = " and pptorp.fecha between '$fechai' and '$fechaf'  ";
 						}
@@ -248,7 +248,7 @@ date_default_timezone_set("America/Bogota");
 								$tercero = buscatercero($row[5]);
 								if ($nrub != "") {
 									if (($row[5] != '892000812') && ($row[5] != '8920008120')) {
-										ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $row[4], $fecha);
+										preg_match("/([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})/", (string)($row[4] ?? ''), $fecha);
 										$fechaf = $fecha[1] . "/" . $fecha[2] . "/" . $fecha[3];
 										echo "<tr class='$iter'><td >$row[1]</td><td >$row[12]</td>
 		 	<td >" . str_replace(",", " ", $nrub) . "</td><td>" . $fechaf . "</td>
@@ -277,9 +277,9 @@ date_default_timezone_set("America/Bogota");
 						fputs($Descriptor1, "(C) Codigo Rubro;(C) Descripcion Ingreso; (D) Aforo Inicial;(D) Adiciones;(D) Reducciones; (D) Aforo Definitivo;(D) Total Recaudado;(D) Saldo por Reacaudar;(J) % Recaudado\r\n");
 
 						if ($_POST[fecha] != "" and $_POST[fecha2] != "") {
-							ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+							preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
 							$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-							ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha2], $fecha);
+							preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha2] ?? ''), $fecha);
 							$fechaf2 = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 						}
 						$sqlr2 = "Select distinct cuenta, tipo, vigencia, vigenciaf from pptocuentas 
@@ -305,7 +305,7 @@ date_default_timezone_set("America/Bogota");
 	<td class='titulos2' >Aforo Inicial</td><td class='titulos2' >Adiciones</td><td class='titulos2' >Reducciones</td>
 	<td class='titulos2'>Aforo Definitivo</td><td class='titulos2' >Total Recaudado</td>
 	<td class='titulos2'>Saldo por Recaudar</td><td class='titulos2'>% Por Recaudar</td></tr>";
-						for ($x = 0; $x < count($pctas); $x++) {
+						for ($x = 0; $x < count(is_array($pctas ?? null) ? $pctas : []); $x++) {
 							$pdef = 0;
 							$pred = 0;
 							$pad = 0;
@@ -427,9 +427,9 @@ date_default_timezone_set("America/Bogota");
 						fputs($Descriptor1, "(C) Codigo;(C) Descripcion;(C) Fuente De Recursos;(D) Apropiacion Inicial;(D) Adiciones;(D) Reducciones;(D) Creditos;(D) Contracreditos;(D) Apropiacion Definitiva;(D) Compromisos;(D) Saldo Por Comprometer;(D) Obligaciones;(D) Compromisos Por Ejecutar;(D) Pagos;(D) Obligaciones Por Pagar\r\n");
 
 						if ($_POST[fecha] != "" and $_POST[fecha2] != "") {
-							ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+							preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
 							$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-							ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha2], $fecha);
+							preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha2] ?? ''), $fecha);
 							$fechaf2 = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 						}
 						$sqlr2 = "Select distinct cuenta, tipo, vigencia, vigenciaf from pptocuentas where  (left(cuenta,1)>=2 OR (left(cuenta,1)='R' and substring(cuenta,2,1)>=2)) and  (vigencia='" . $vigusu . "' or vigenciaf='" . $vigusu . "') and tipo='Auxiliar' order by cuenta";
@@ -457,7 +457,7 @@ date_default_timezone_set("America/Bogota");
 	<td class='titulos2'>Saldo por Comprometer</td><td class='titulos2' >Obligaciones</td>	
 	<td class='titulos2'>Compromisos por Ejecutar</td><td class='titulos2' >Pagos</td>	
 	<td class='titulos2'>Obligaciones por Pagar</td></tr>";
-						for ($x = 0; $x < count($pctas); $x++) {
+						for ($x = 0; $x < count(is_array($pctas ?? null) ? $pctas : []); $x++) {
 							$pdef = 0;
 							$pred = 0;
 							$pad = 0;
@@ -657,9 +657,9 @@ date_default_timezone_set("America/Bogota");
 
 					case 6: //****** F17B - Mes a Rendir CDM (ESTAMPILLAS PROTURISMO)
 						if ($_POST[fecha] != "" and $_POST[fecha2] != "") {
-							ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+							preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
 							$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-							ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha2], $fecha);
+							preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha2] ?? ''), $fecha);
 							$fechaf2 = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 						}
 						$namearch = "archivos/" . $_SESSION[usuario] . "informecdm_" . $informes[$_POST[reporte]] . ".csv";
@@ -746,7 +746,7 @@ date_default_timezone_set("America/Bogota");
 							<?php
 							$totaldes = 0;
 							//		echo "v:".$_POST[valor];
-							for ($x = 0; $x < count($_POST[ddescuentos]); $x++) {
+							for ($x = 0; $x < count(is_array($_POST[ddescuentos] ?? null) ? $_POST[ddescuentos] : []); $x++) {
 								echo "<tr><td class='saludo2'><input name='dndescuentos[]' value='" . $_POST[dndescuentos][$x] . "' type='text' size='100' readonly><input name='ddescuentos[]' value='" . $_POST[ddescuentos][$x] . "' type='hidden'></td>";
 								echo "<td class='saludo2'><a href='#' onclick='eliminard($x)'><img src='imagenes/del.png'></a></td></tr>";
 							}
@@ -782,7 +782,7 @@ date_default_timezone_set("America/Bogota");
 							$_POST[mdmes] = array();
 							$totalpagar = 0;
 							//**** buscar movimientos
-							for ($x = 0; $x < count($_POST[ddescuentos]); $x++) {
+							for ($x = 0; $x < count(is_array($_POST[ddescuentos] ?? null) ? $_POST[ddescuentos] : []); $x++) {
 								$tm = strlen($_POST[ddescuentos][$x]);
 								//********** RETENCIONES *********
 								if (substr($_POST[ddescuentos][$x], 0, 1) == 'R') {
@@ -873,7 +873,7 @@ date_default_timezone_set("America/Bogota");
 
 								//********************************
 							}
-							for ($x = 0; $x < count($_POST[mddescuentos]); $x++) {
+							for ($x = 0; $x < count(is_array($_POST[mddescuentos] ?? null) ? $_POST[mddescuentos] : []); $x++) {
 								$valorpago = buscapagotercero_detalle($_POST[mddescuentos][$x], $_POST[mdmes][$x], $vigusu);
 
 								echo "<tr  class='$iter'><td><input name='mdmes[]' value='" . $_POST[mdmes][$x] . "' type='text' size='15' readonly></td><td>" . $valorpago[0] . "</td><td>" . $valorpago[1] . "</td><td><input name='mdndescuentos[]' value='" . $_POST[mdndescuentos][$x] . "' type='text' size='100' readonly><input name='mddescuentos[]' value='" . $_POST[mddescuentos][$x] . "' type='hidden'><input name='mtdescuentos[]' value='" . $_POST[mtdescuentos][$x] . "' type='hidden'></td><td><input name='mdctas[]' value='" . $_POST[mdctas][$x] . "' type='text' size='15' readonly></td>";

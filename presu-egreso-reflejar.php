@@ -3,7 +3,7 @@ require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
 $linkbd = conectar_bd();
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 ?>
 <html xmlns="http://www.w3.org/1999/xhtml">
 
@@ -172,7 +172,7 @@ session_start();
 					$_POST[estadoc] = $r[13];
 				}
 				$_POST[idcomp] = $consec;
-				ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST[fecha], $fecha);
+				preg_match("/([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})/", (string)($_POST[fecha] ?? ''), $fecha);
 				$fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 				$_POST[fecha] = $fechaf;
 			}
@@ -194,7 +194,7 @@ session_start();
 				while ($r = mysql_fetch_row($res)) {
 					$_POST[fecha] = $r[2];
 					//	  $_POST[idcomp]=$r[0];	  
-					ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST[fecha], $fecha);
+					preg_match("/([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})/", (string)($_POST[fecha] ?? ''), $fecha);
 					$fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 					$_POST[fecha] = $fechaf;
 					$_POST[rp] = $r[4];
@@ -439,7 +439,7 @@ session_start();
 						$_POST[totalc] = 0;
 						$iter = 'saludo1a';
 						$iter2 = 'saludo2';
-						for ($x = 0; $x < count($_POST[dcuentas]); $x++) {
+						for ($x = 0; $x < count(is_array($_POST[dcuentas] ?? null) ? $_POST[dcuentas] : []); $x++) {
 							echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
 				<td style='width:20%'>
 					<input name='dcuentas[]' value='" . $_POST[dcuentas][$x] . "' type='hidden'>" . $_POST[dcuentas][$x] . "
@@ -494,14 +494,14 @@ session_start();
 						$estado = 1;
 					}
 
-					ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+					preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
 					$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 
 					if ($opcion == "1") {
 						$sqlr = "delete from pptoretencionpago  where idrecibo=$_POST[idcomp]";
 						mysql_query($sqlr, $linkbd);
 
-						for ($x = 0; $x < count($_POST[ddescuentos]); $x++) {
+						for ($x = 0; $x < count(is_array($_POST[ddescuentos] ?? null) ? $_POST[ddescuentos] : []); $x++) {
 
 							$valorp = $valorp - round($_POST[valor] * $_POST[dporcentajes][$x] / 1000, 2);
 

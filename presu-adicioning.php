@@ -2,7 +2,7 @@
 require "comun.inc";
 require "funciones.inc";
 require "validaciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -593,7 +593,7 @@ date_default_timezone_set("America/Bogota");
 		{
 			$cont = 0;
 			global $linkbd, $vigusu;
-			for ($i = 0; $i < count($arreglo); $i++) {
+			for ($i = 0; $i < count(is_array($arreglo ?? null) ? $arreglo : []); $i++) {
 				$saldo = generaSaldo($arreglo[$i], $vigusu, $vigusu);
 
 				if ($tipo == 2) {
@@ -792,7 +792,7 @@ date_default_timezone_set("America/Bogota");
 
 				$cont = 0;
 
-				for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+				for ($x = 0; $x < count(is_array($_POST['dcuentas'] ?? null) ? $_POST['dcuentas'] : []); $x++) {
 					$saldo = generaSaldo($_POST['dcuentas'][$x], $vigusu, $vigusu);
 					$stilo = "";
 
@@ -908,7 +908,7 @@ date_default_timezone_set("America/Bogota");
 		if ($_POST['acuerdo'] != '') {
 			$nr = '1';
 
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+			preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST['fecha'] ?? ''), $fecha);
 
 			$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 
@@ -929,7 +929,7 @@ date_default_timezone_set("America/Bogota");
 
 					mysql_query($sqlr, $linkbd);
 
-					for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+					for ($x = 0; $x < count(is_array($_POST['dcuentas'] ?? null) ? $_POST['dcuentas'] : []); $x++) {
 						if ($_POST['dingresos'][$x] <= 0) {
 							$valores = $_POST['dgastos'][$x];
 							$tc = 'G';
@@ -981,7 +981,7 @@ date_default_timezone_set("America/Bogota");
 					$sqlr = "DELETE FROM pptoreducciones WHERE vigencia='$_POST[vigencia]' AND id_acuerdo=$_POST[acuerdo]";
 					mysql_query($sqlr, $linkbd);
 
-					for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+					for ($x = 0; $x < count(is_array($_POST['dcuentas'] ?? null) ? $_POST['dcuentas'] : []); $x++) {
 						$sqlr = "DELETE FROM pptoreducciones WHERE cuenta='" . $_POST[dcuentas][$x] . "' AND vigencia='$_POST[vigencia]' AND id_acuerdo=$_POST[acuerdo]";
 						mysql_query($sqlr, $linkbd);
 

@@ -3,7 +3,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -243,7 +243,7 @@ date_default_timezone_set("America/Bogota");
 		$_POST[maximo] = $r[0];
 		$_POST[ncomp] = $r[0];
 		$_POST[fecha] = $r[2];
-		ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST[fecha], $fecha);
+		preg_match("/([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})/", (string)($_POST[fecha] ?? ''), $fecha);
 		$fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 		$_POST[fecha] = $fechaf;
 		$_POST[concepto] = $r[3];
@@ -301,7 +301,7 @@ date_default_timezone_set("America/Bogota");
 			while ($r = mysql_fetch_row($res)) {
 				if ($_POST[oculto] == 2) {
 					$_POST[fecha] = $r[2];
-					ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST[fecha], $fecha);
+					preg_match("/([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})/", (string)($_POST[fecha] ?? ''), $fecha);
 					$fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 					$_POST[fecha] = $fechaf;
 				}
@@ -561,7 +561,7 @@ date_default_timezone_set("America/Bogota");
 				//echo "C".count($_POST[dpcuentas]);
 				$iter = "saludo1";
 				$iter2 = "saludo2";
-				for ($x = 0; $x < count($_POST[dpcuentas]); $x++) {
+				for ($x = 0; $x < count(is_array($_POST[dpcuentas] ?? null) ? $_POST[dpcuentas] : []); $x++) {
 					echo "<tr class=$iter>
 									<td >
 										<input name='dpcuentas[]' value='" . $_POST[dpcuentas][$x] . "' type='text' size='20' readonly>

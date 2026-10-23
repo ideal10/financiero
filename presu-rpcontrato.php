@@ -6,7 +6,7 @@ require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
 require "validaciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -288,7 +288,7 @@ date_default_timezone_set("America/Bogota");
 								if ($_POST[oculto] == 1) {
 									$_POST[solicita] = $row[6];
 									$_POST[fechacdp] = $row[3];
-									ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST[fechacdp], $fecha);
+									preg_match("/([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})/", (string)($_POST[fechacdp] ?? ''), $fecha);
 									$fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 									$_POST[fechacdp] = $fechaf;
 									$_POST[objeto] = $row[7];
@@ -393,7 +393,7 @@ date_default_timezone_set("America/Bogota");
 				$_POST[cuentagas] = 0;
 				$_POST[cuentagas2] = 0;
 				$_POST[letras] = '';
-				for ($x = 0; $x < count($_POST[dcuentas]); $x++) {
+				for ($x = 0; $x < count(is_array($_POST[dcuentas] ?? null) ? $_POST[dcuentas] : []); $x++) {
 					echo "
 							<input type='hidden' name='dcuentas[]' value='" . $_POST[dcuentas][$x] . "'/>
 							<input type='hidden' name='dncuentas[]' value='" . $_POST[dncuentas][$x] . "'/'>
@@ -443,7 +443,7 @@ date_default_timezone_set("America/Bogota");
 			//***************PARTE PARA INSERTAR Y ACTUALIZAR LA INFORMACION CDP y REGISTRO PRESUPUESTAL
 			$oculto = $_POST['oculto'];
 			if ($_POST[oculto] == '2') {
-				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+				preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
 				$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 				$bloq = bloqueos($_SESSION[cedulausu], $fechaf);
 				if ($bloq >= 1) {
@@ -469,7 +469,7 @@ date_default_timezone_set("America/Bogota");
 							mysql_query($sqlr, $linkbd);
 							$sqlr = "update pptocdp set estado='C' where vigencia=" . $vigusu . " and consvigencia=$_POST[numerocdp] and tipo_mov='201' ";
 							mysql_query($sqlr, $linkbd);
-							for ($x = 0; $x < count($_POST[dgastos]); $x++) {
+							for ($x = 0; $x < count(is_array($_POST[dgastos] ?? null) ? $_POST[dgastos] : []); $x++) {
 								$sqlr = "update pptocuentaspptoinicial set saldoscdprp=saldoscdprp-" . $_POST[dgastos][$x] . " where cuenta='" . $_POST[dcuentas][$x] . "' and (pptocuentaspptoinicial.vigencia='$_POST[vigencia]' or vigenciaf='$vigusu')";
 								mysql_query($sqlr, $linkbd);
 								$sqlr = "insert into pptorp_detalle (vigencia,consvigencia,cuenta,fuente,valor,estado,saldo,saldo_liberado,tipo_mov) values('$_POST[vigencia]','$_POST[numero]','" . $_POST[dcuentas][$x] . "','" . $_POST[dcfuentes][$x] . "'," . $_POST[dgastos][$x] . ",'S'," . $_POST[dgastos][$x] . ",0,'201')";

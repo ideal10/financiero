@@ -1,7 +1,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -148,7 +148,7 @@ date_default_timezone_set("America/Bogota");
 							while (!feof($contenido)) {
 								$buffer = fgets($contenido, 4096);
 								$datos = explode(";", $buffer);
-								$tama = count($datos);
+								$tama = count(is_array($datos ?? null) ? $datos : []);
 
 
 								if ($datos[0] != '' && $datos[0] != 'Codigo') {

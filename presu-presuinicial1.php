@@ -4,7 +4,7 @@
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -532,7 +532,7 @@ date_default_timezone_set("America/Bogota");
 					</script>
 				<?php
 				}
-				for ($x = 0; $x < count($_POST[dcuentas]); $x++) {
+				for ($x = 0; $x < count(is_array($_POST[dcuentas] ?? null) ? $_POST[dcuentas] : []); $x++) {
 					echo "<tr><td class='saludo2'><input name='dcuentas[]' value='" . $_POST[dcuentas][$x] . "' type='text' size='20' readonly></td><td class='saludo2'><input name='dncuentas[]' value='" . $_POST[dncuentas][$x] . "' type='text' size='100' readonly></td><td class='saludo2'><input name='dingresos[]' value='" . $_POST[dingresos][$x] . "' type='text' size='15' readonly></td><td class='saludo2'><input name='dgastos[]' value='" . $_POST[dgastos][$x] . "' type='text' size='15' onDblClick='llamarventana(this,$x)' readonly></td><td class='saludo2'><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td></tr>";
 					//		 $cred= $vc[$x]*1;
 					$gas = $_POST[dgastos][$x];
@@ -565,7 +565,7 @@ date_default_timezone_set("America/Bogota");
 		$linkbd = conectar_bd();
 		if ($_POST[acuerdo] != "") {
 			$nr = "1";
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+			preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
 			$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 
 			//echo "Click:$_POST[fin]";
@@ -597,7 +597,7 @@ date_default_timezone_set("America/Bogota");
 				case 1:
 					$sqlr = "delete from pptocuentaspptoinicial where cuenta='" . $_POST[dcuentas][$x] . "' and (pptocuentaspptoinicial.vigencia=" . $vigusu . " or pptocuentaspptoinicial.vigenciaf=" . $vigusu . ")";
 					mysql_query($sqlr, $linkbd);
-					for ($x = 0; $x < count($_POST[dcuentas]); $x++) {
+					for ($x = 0; $x < count(is_array($_POST[dcuentas] ?? null) ? $_POST[dcuentas] : []); $x++) {
 						if ($_POST[dingresos][$x] == '0') {
 							$valores = $_POST[dgastos][$x];
 							$sqlr = "insert into  pptocomprobante_det (cuenta,tercero,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo) values('" . $_POST[dcuentas][$x] . "','','" . $_POST[dfuentes][$x] . "'," . $valores . ",0,1,'$vigusu',1,'$vigusu')";

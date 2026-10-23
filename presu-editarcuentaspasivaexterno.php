@@ -1,7 +1,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -331,7 +331,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			//	echo "<br>Tamaño2:".count($copia);					
 			$npos = pos_en_array($_POST[todascuentas], $_GET[idcta]);
 			//  echo "<br>posicion:".$npos;
-			$_POST[maximo] = count($_POST[todascuentas]);
+			$_POST[maximo] = count(is_array($_POST[todascuentas] ?? null) ? $_POST[todascuentas] : []);
 			$_POST[ncomp] = $npos;
 
 			$sqlr = "Select * from pptocuentasentidades  where estado='S' and cuenta='$_GET[idcta]' and (vigencia='$vigusu' or vigenciaf='$vigusu') order by cuenta";

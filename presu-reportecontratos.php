@@ -2,7 +2,7 @@
 ini_set('max_execution_time', 3600);
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -283,7 +283,7 @@ date_default_timezone_set("America/Bogota");
                     while ($rowd = mysql_fetch_assoc($resd)) {
                         $sqlrRpNomina = "SELECT * FROM hum_nom_cdp_rp WHERE rp='" . $rowd[consvigencia] . "' AND vigencia='$vigenciaRp' ";
                         $rowRpNomina = view($sqlrRpNomina);
-                        $tamaRpNomina = count($rowRpNomina);
+                        $tamaRpNomina = count(is_array($rowRpNomina ?? null) ? $rowRpNomina : []);
                         if ((($rowd['contrato'] != '' && $rowd['contrato'] != '0') || $rowd[tipo_mov] == '401' || $rowd[tipo_mov] == '402')) {
                             $sqlrDet = "SELECT * FROM pptorp_detalle WHERE vigencia='$vigenciaRp' AND consvigencia='" . $rowd[consvigencia] . "' AND tipo_mov='" . $rowd[tipo_mov] . "' $criterio2 ";
                             $rowDet = view($sqlrDet);
@@ -292,7 +292,7 @@ date_default_timezone_set("America/Bogota");
                             $rowCdp = view($sqlrCdp); //echo $sqlrCdp."<br>";
 
                             $fuenteRp = "";
-                            for ($xx = 0; $xx < count($rowDet); $xx++) {
+                            for ($xx = 0; $xx < count(is_array($rowDet ?? null) ? $rowDet : []); $xx++) {
                                 if ($rowd[tipo_mov] != '201') {
                                     $rowDet[$xx]['valor'] = $rowDet[$xx]['valor'] * (-1);
                                 }

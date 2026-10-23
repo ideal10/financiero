@@ -3,7 +3,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -164,9 +164,9 @@ date_default_timezone_set("America/Bogota");
 					$_POST[fecha] = '01' . '/' . $mes1 . '/' . $vigusu;
 					$_POST[fecha2] = intval(date("t", $mes2)) . '/' . $mes2 . '/' . $vigusu;
 
-					ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+					preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
 					$fechai = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-					ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha2], $fecha);
+					preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha2] ?? ''), $fecha);
 					$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 					$iter = "zebra1";
 					$iter2 = "zebra2";
@@ -200,7 +200,7 @@ date_default_timezone_set("America/Bogota");
 						<tbody>";
 
 
-					for ($i = 0; $i < sizeof($cuentaPadre); $i++) {
+					for ($i = 0; $i < count(is_array($cuentaPadre ?? null) ? $cuentaPadre : []); $i++) {
 						buscaCuentasHijo($cuentaPadre[$i]);
 					}
 

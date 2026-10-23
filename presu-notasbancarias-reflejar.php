@@ -2,7 +2,7 @@
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 ?>
 <html xmlns="http://www.w3.org/1999/xhtml">
 
@@ -226,7 +226,7 @@ session_start();
 					$_POST[concepto] = $row[5];
 					$_POST[estadoc] = $row[4];
 					$_POST[fecha] = $row[2];
-					ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST[fecha], $fecha);
+					preg_match("/([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})/", (string)($_POST[fecha] ?? ''), $fecha);
 					$fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 					$_POST[fecha] = $fechaf;
 					$_POST[dccs][] = $row[11];
@@ -255,7 +255,7 @@ session_start();
 					$_POST[idcomp] = $row[1];
 					$_POST[concepto] = $row[5];
 					$_POST[fecha] = $row[2];
-					ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST[fecha], $fecha);
+					preg_match("/([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})/", (string)($_POST[fecha] ?? ''), $fecha);
 					$fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 					$_POST[vigencia] = $row[3];
 					$_POST[fecha] = $fechaf;
@@ -364,7 +364,7 @@ session_start();
 						$_POST[totalc] = 0;
 						$iter = 'saludo1a';
 						$iter2 = 'saludo2';
-						for ($x = 0; $x < count($_POST[dbancos]); $x++) {
+						for ($x = 0; $x < count(is_array($_POST[dbancos] ?? null) ? $_POST[dbancos] : []); $x++) {
 							echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#40b3ff';\" 		onMouseOut=\"this.style.backgroundColor=anterior\">
 						<td align='center'>
 							<input name='dccs[]' value='" . $_POST[dccs][$x] . "' type='hidden'>" . $_POST[dccs][$x] . "
@@ -462,7 +462,7 @@ session_start();
 
 							//	echo "$sqlr <br>";
 
-							for ($x = 0; $x < count($_POST[dccs]); $x++) {
+							for ($x = 0; $x < count(is_array($_POST[dccs] ?? null) ? $_POST[dccs] : []); $x++) {
 								//** Busca  Gastos Bancarios ****
 								$sqlr = "select tesogastosbancarios_det.*,tesogastosbancarios.tipo from tesogastosbancarios_det,tesogastosbancarios where tesogastosbancarios_det.tipoconce='GB' and tesogastosbancarios_det.modulo='4' and tesogastosbancarios_det.codigo='" . $_POST[dgbancarios][$x] . "' and tesogastosbancarios_det.estado='S' and tesogastosbancarios_det.vigencia='$vigusu' and tesogastosbancarios_det.codigo=tesogastosbancarios.codigo";
 								//echo "$sqlr";

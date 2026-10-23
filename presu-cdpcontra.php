@@ -4,7 +4,7 @@ require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
 require "validaciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -503,7 +503,7 @@ date_default_timezone_set("America/Bogota");
 				<input type='hidden' name='elimina' id='elimina'>
 				<?php
 				// echo "<TR><TD>t :".count($_POST[dcuentas])."</TD></TR>";
-				for ($x = 0; $x < count($_POST[dcuentas]); $x++) {
+				for ($x = 0; $x < count(is_array($_POST[dcuentas] ?? null) ? $_POST[dcuentas] : []); $x++) {
 
 					echo "<tr><td class='saludo2'><input name='dcuentas[]' value='" . $_POST[dcuentas][$x] . "' type='text' size='20' readonly></td><td class='saludo2'><input name='dncuentas[]' value='" . $_POST[dncuentas][$x] . "' type='text' size='80' readonly></td><td class='saludo2'><input name='dcfuentes[]' value='" . $_POST[dcfuentes][$x] . "' type='hidden'><input name='dfuentes[]' value='" . $_POST[dfuentes][$x] . "' type='text' size='45' readonly></td><td class='saludo2'><input name='dgastos[]' value='" . $_POST[dgastos][$x] . "' type='text' size='15' onDblClick='llamarventana(this,$x)' readonly></td><td class='saludo2'><a href='#' onclick=''><img src='imagenes/del.png'></a></td></tr>";
 					$gas = $_POST[dgastos][$x];
@@ -535,7 +535,7 @@ date_default_timezone_set("America/Bogota");
 	{
 		$retorno = "0";
 
-		for ($i = 0; $i < count($_POST[dcuentas]); $i++) {
+		for ($i = 0; $i < count(is_array($_POST[dcuentas] ?? null) ? $_POST[dcuentas] : []); $i++) {
 
 			$saldo = generaSaldo($_POST[dcuentas][$i], $_POST[vigencia], $_POST[vigencia]);
 			if ($saldo < $_POST[dgastos][$i]) {
@@ -551,7 +551,7 @@ date_default_timezone_set("America/Bogota");
 	echo "<input type='hidden' name='pasa' id='pasa' value='$saldo' />";
 	$oculto = $_POST['oculto'];
 	if ($_POST[oculto] == '2') {
-		ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+		preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
 		$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 		$bloq = bloqueos($_SESSION[cedulausu], $fechaf);
 		if ($bloq >= 1) {
@@ -579,7 +579,7 @@ date_default_timezone_set("America/Bogota");
 					$sqlr = "UPDATE contrasolicitudcdpppto SET ndoc='$_POST[numero]' WHERE proceso=" . $_POST[idliq];
 					mysql_query($sqlr, $linkbd);
 				}
-				for ($x = 0; $x < count($_POST[dcuentas]); $x++) {
+				for ($x = 0; $x < count(is_array($_POST[dcuentas] ?? null) ? $_POST[dcuentas] : []); $x++) {
 					$sqlr = "update pptocuentaspptoinicial set saldos=saldos-" . $_POST[dgastos][$x] . " where cuenta='" . $_POST[dcuentas][$x] . "' and (vigencia=$vigusu or vigenciaf=$vigusu)";
 					$res = mysql_query($sqlr, $linkbd);
 					$sqlr = "insert into pptocdp_detalle (vigencia,consvigencia,cuenta,fuente,valor,estado,saldo,saldo_liberado,tipo_mov) values('$_POST[vigencia]','$_POST[numero]','" . $_POST[dcuentas][$x] . "','" . $_POST[dcfuentes][$x] . "'," . $_POST[dgastos][$x] . ",'S'," . $_POST[dgastos][$x] . ",0,'201')";

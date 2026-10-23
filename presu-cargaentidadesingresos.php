@@ -3,7 +3,7 @@ require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
 require "validaciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -258,7 +258,7 @@ date_default_timezone_set("America/Bogota");
 						while (!feof($contenido)) {
 							$buffer = fgets($contenido, 4096);
 							$datos = explode(";", $buffer);
-							$campos = count($datos);
+							$campos = count(is_array($datos ?? null) ? $datos : []);
 							$tama = strlen($datos[0]);
 							//$arrayDatos = explode(",", $linea); 
 							//echo "<br>Linea ".implode(';', trim($datos)) ;
@@ -323,9 +323,9 @@ date_default_timezone_set("America/Bogota");
 				}
 			}
 			if ($_POST[oculto] == '2') {
-				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha1);
+				preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha1);
 				$fechaf = $fecha1[3] . "-" . $fecha1[2] . "-" . $fecha1[1];
-				for ($i = 0; $i < count($_POST[cuentas]); $i++) {
+				for ($i = 0; $i < count(is_array($_POST[cuentas] ?? null) ? $_POST[cuentas] : []); $i++) {
 					$sqlrdel = "DELETE FROM entidadesing WHERE cuenta='" . $_POST[cuentas][$i] . "' AND vigencia='$vigusu' AND trimestre='$_POST[trimestre]'";
 					mysql_query($sqlrdel, $linkbd);
 					$sqlr = "INSERT INTO entidadesing(cuenta,inicial,adicion,superavit,reduccion,definitivo,recaudoant,recaudocon,recaudotot,saldoporrecaudar,unidad,vigencia,trimestre,fecha) VALUES('" . $_POST[cuentas][$i] . "','" . $_POST[inicial][$i] . "','" . $_POST[adicion][$i] . "','" . $_POST[superavit][$i] . "','" . $_POST[reduccion][$i] . "','" . $_POST[definitivo][$i] . "','" . $_POST[recaudoant][$i] . "','" . $_POST[recaudocon][$i] . "','" . $_POST[totrecaudo][$i] . "','" . $_POST[saldo][$i] . "','$_POST[cc]','$vigusu','$_POST[trimestre]','$fechaf')";

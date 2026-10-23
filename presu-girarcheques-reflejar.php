@@ -6,7 +6,7 @@
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 ?>
 <html xmlns="http://www.w3.org/1999/xhtml">
 
@@ -258,7 +258,7 @@ session_start();
 				$_POST[transferencia] = $r[12];
 				$_POST[fecha] = $r[3];
 			}
-			ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST[fecha], $fecha);
+			preg_match("/([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})/", (string)($_POST[fecha] ?? ''), $fecha);
 			$fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 			$_POST[fecha] = $fechaf;
 			$_POST[egreso] = $consec;
@@ -655,7 +655,7 @@ session_start();
 					mysql_query($sqlr, $linkbd);
 
 					if ($_POST[medio_pago] != '2') {
-						for ($x = 0; $x < count($_POST[ddescuentos]); $x++) {
+						for ($x = 0; $x < count(is_array($_POST[ddescuentos] ?? null) ? $_POST[ddescuentos] : []); $x++) {
 							$valorp = $valorp - round($_POST[valororden] * $_POST[dporcentajes][$x] / 1000, 2);
 
 							$sqlr = "select * from tesoretenciones_det,tesoretenciones_det_presu where tesoretenciones_det.id=tesoretenciones_det_presu.id_retencion and tesoretenciones_det.codigo='" . $_POST[ddescuentos][$x] . "'";

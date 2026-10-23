@@ -3,7 +3,7 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd_v7 = conectar_v7();
 $linkbd_v7->set_charset("utf8");
 date_default_timezone_set("America/Bogota");
@@ -268,8 +268,8 @@ date_default_timezone_set("America/Bogota");
 						$fechaFinal = "$fecha[3]-$fecha[2]-$fecha[1]";
 						$sqlr = "SELECT id_recibos, valor, estado, id_comp, descripcion, tipo, vigencia, fecha, id_recaudo FROM tesoreciboscaja WHERE estado != 'N' AND tipo = '2' AND fecha >= '$fechaInicial' AND fecha <= '$fechaFinal' GROUP BY id_recibos";
 						$resp = mysqli_query($linkbd_v7, $sqlr);
-						$ntr = mysqli_num_rows($resp);
-						while ($row = mysqli_fetch_row($resp)) {
+						$ntr = ($resp ? mysqli_num_rows($resp) : 0);
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							$xy++;
 							$progress = ($xy / $ntr) * 100;
 							echo "<script>updateProgress($progress);</script>";
@@ -277,7 +277,7 @@ date_default_timezone_set("America/Bogota");
 							usleep(10000);
 							$sql = "SELECT SUM(valor) FROM pptorecibocajappto WHERE idrecibo = '$row[0]' AND cuenta <> '' AND valor > 0";
 							$rs = mysqli_query($linkbd_v7, $sql);
-							$rw = mysqli_fetch_row($rs);
+							$rw = ($rs ? mysqli_fetch_row($rs) : null);
 							if ($rw[0] != null) {
 								$dif = $row[1] - round($rw[0]);
 								$difround = round($dif, -1);
@@ -309,7 +309,7 @@ date_default_timezone_set("America/Bogota");
 					}
 					$iter = 'saludo1b';
 					$iter2 = 'saludo2b';
-					$ntr2 = count($_POST['recaudocc']);
+					$ntr2 = count(is_array($_POST['recaudocc'] ?? null) ? $_POST['recaudocc'] : []);
 					for ($k = 0; $k < $ntr2; $k++) {
 						if ($_POST['oculto'] == 4) {
 							$valtesoreria = $_POST['valtotaltescc'][$k];
@@ -321,12 +321,12 @@ date_default_timezone_set("America/Bogota");
 							$intereses = $retenciones = $sanciones = $saldoafavor = $antivigac = $antivigant = $saldopagar = $descuentotal = $descuenindus = $descuenavisos = $descuenbomberil = 0;
 							$sqlr = "SELECT tipoingreso, vigencia FROM tesoindustria WHERE id_industria = '$numliquidacion'";
 							$res = mysqli_query($linkbd_v7, $sqlr);
-							$row = mysqli_fetch_row($res);
+							$row = ($res ? mysqli_fetch_row($res) : null);
 							$tipoingreso = $row[0];
 							$vigencia = $row[1];
 							$sqlr = "SELECT * FROM tesoindustria_det WHERE id_industria = '$numliquidacion'";
 							$res = mysqli_query($linkbd_v7, $sqlr);
-							$row = mysqli_fetch_row($res);
+							$row = ($res ? mysqli_fetch_row($res) : null);
 							$numrecibo = $_POST['recaudocc'][$k];
 							$industria = (float)$row[1] + (float)$row[31];
 							$avisos = $row[2];
@@ -516,9 +516,9 @@ date_default_timezone_set("America/Bogota");
 							mysqli_query($linkbd_v7, $sqlr);
                             $sqlr = "SELECT * FROM tesoingresos_ica_presupuesto WHERE codigo='$tipoingreso' AND vigencia=(SELECT MAX(vigencia) FROM tesoingresos_ica_presupuesto WHERE codigo = '$tipoingreso') ORDER BY concepto ASC";
                             $res = mysqli_query($linkbd_v7, $sqlr);
-                            $count = mysqli_num_rows($res);
+                            $count = ($res ? mysqli_num_rows($res) : 0);
                             if($count > 0){
-                                while ($row = mysqli_fetch_row($res)) {
+                                while ($row = ($res ? mysqli_fetch_row($res) : null)) {
                                     //echo $row[0]." - ".$row[1]." - ".$row[5]."<br>";
                                     switch ($row[2]) {
                                         case '00': {
@@ -594,7 +594,7 @@ date_default_timezone_set("America/Bogota");
                                 $sqlr = "SELECT concepto, cuentapres FROM tesoingresos_ica_det WHERE codigo = '$tipoingreso' AND vigencia = (SELECT MAX(vigencia) FROM tesoingresos_ica_det WHERE codigo = '$tipoingreso') ORDER BY concepto";
                                 $res = mysqli_query($linkbd_v7, $sqlr);
                             
-                                while ($row = mysqli_fetch_row($res)) {
+                                while ($row = ($res ? mysqli_fetch_row($res) : null)) {
                                     switch ($row[0]) {
                                         case '00': {
                                                 if ($saldo_sanciones > 0) {

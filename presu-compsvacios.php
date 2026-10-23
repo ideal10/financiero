@@ -3,7 +3,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 //**niveles menu: Administracion (0) - Consultas (1) - Herramientas (2) - Reportes (3)
 ?>
 <html xmlns="http://www.w3.org/1999/xhtml">
@@ -104,9 +104,9 @@ session_start();
 						if ($_POST[tipocomprobante] != "") {
 							$crit1 = " and pptocomprobante_cab.tipo_comp like '$_POST[tipocomprobante]'";
 						}
-						ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+						preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
 						$fechaf1 = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-						ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha2], $fecha);
+						preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha2] ?? ''), $fecha);
 						$fechaf2 = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 						//**** para sacar la consulta del balance se necesitan estos datos ********
 						//**** nivel, mes inicial, mes final, cuenta inicial, cuenta final, cc inicial, cc final  
@@ -116,9 +116,9 @@ session_start();
 						$co = "zebra1";
 						$co2 = "zebra2";
 						$sqlr = "select distinct pptocomprobante_det.id_det,pptocomprobante_cab.tipo_comp, pptocomprobante_cab.numerotipo, pptocomprobante_cab.fecha, pptocomprobante_cab.concepto, sum(pptocomprobante_det.valdebito), sum(pptocomprobante_det.valcredito) from pptocomprobante_cab,pptocomprobante_det where pptocomprobante_cab.fecha between '$fechaf1' and '$fechaf2' and pptocomprobante_det.tipo_comp=pptocomprobante_cab.tipo_comp AND pptocomprobante_det.numerotipo=pptocomprobante_cab.numerotipo  and pptocomprobante_cab.estado='1' " . $crit1 . " group by pptocomprobante_det.id_det,pptocomprobante_cab.tipo_comp, pptocomprobante_cab.numerotipo order by pptocomprobante_cab.tipo_comp, pptocomprobante_cab.numerotipo";
-						ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+						preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
 						$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-						ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha2], $fecha);
+						preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha2] ?? ''), $fecha);
 						$fechaf2 = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 						echo "<table class='inicio' ><tr><td colspan='9' class='titulos'>COMPROBANTES Vacios</td></tr>";
 						$nc = buscacuenta($_POST[cuenta]);

@@ -4,7 +4,7 @@
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -498,7 +498,7 @@ date_default_timezone_set("America/Bogota");
 				//echo "C".count($_POST[dpcuentas]);
 				$iter = "saludo1";
 				$iter2 = "saludo2";
-				for ($x = 0; $x < count($_POST[dpcuentas]); $x++) {
+				for ($x = 0; $x < count(is_array($_POST[dpcuentas] ?? null) ? $_POST[dpcuentas] : []); $x++) {
 					echo "<tr class=$iter><td ><input name='dpcuentas[]' value='" . $_POST[dpcuentas][$x] . "' type='text' size='20' readonly></td><td ><input name='dpncuentas[]' value='" . ucfirst(strtolower($_POST[dpncuentas][$x])) . "' type='text' size='55' readonly></td><td ><input name='dpterceros[]' value='" . $_POST[dpterceros][$x] . "' type='text' size='10' readonly></td><td ><input name='dpnterceros[]' value='" . buscatercero($_POST[dpterceros][$x]) . "' type='text' size='20' readonly></td><td ><input name='dpdetalles[]' value='" . ucfirst(strtolower($_POST[dpdetalles][$x])) . "' type='text' size='35' onDblClick='llamarventana(this,$x)' onBlur='validar3()' onKeyUp='return tabular(event,this)' readonly></td><td ><input name='ddebitos[]' value='" . $_POST[ddebitos][$x] . "' type='text' size='10' onDblClick='llamarventanadeb(this,$x)' onBlur='validar3()' onKeyUp='return tabular(event,this)' onKeyPress='javascript:return solonumeros(event)' readonly></td><td><input name='dcreditos[]' value='" . $_POST[dcreditos][$x] . "' type='text' size='10' onDblClick='llamarventanacred(this,$x)' onBlur='validar3()' onKeyUp='return tabular(event,this)' onKeyPress='javascript:return solonumeros(event)' readonly></td><td><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td></tr>";
 					//		 $cred= $vc[$x]*1;
 					$cred = $_POST[dcreditos][$x];
@@ -531,7 +531,7 @@ date_default_timezone_set("America/Bogota");
 	//	echo "oc: ".$_POST[oculto];
 	if ($_POST[oculto] == '3') {
 		$linkbd = conectar_bd();
-		ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+		preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
 		$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 		//echo "F: ".$fechaf;
 		$bloq = bloqueos($_SESSION[cedulausu], $fechaf);
@@ -544,7 +544,7 @@ date_default_timezone_set("America/Bogota");
 			if ($rt[0] == 'N') //**** validacion tipo comprobante
 			{
 				//rutina de guardado cabecera	
-				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+				preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
 				$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 
 				$sqlr = "select count(*) from pptocomprobante_cab where tipo_comp=$_POST[tipocomprobantep] and numerotipo=$_POST[ncomp]";
@@ -570,7 +570,7 @@ date_default_timezone_set("America/Bogota");
 					// $idcomp=mysql_insert_id(); 
 					$sqlr = "delete from pptocomprobante_det where tipo_comp='$_POST[tipocomprobantep]' AND numerotipo=$_POST[ncomp]'";
 					mysql_query($sqlr, $linkbd);
-					for ($x = 0; $x < count($_POST[dpcuentas]); $x++) {
+					for ($x = 0; $x < count(is_array($_POST[dpcuentas] ?? null) ? $_POST[dpcuentas] : []); $x++) {
 						$sqlr = "insert into pptocomprobante_det (cuenta,tercero,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo,tipomovimiento,uniejecutora,doc_receptor,fecha) values ('" . $_POST[dpcuentas][$x] . "','" . $_POST[dpterceros][$x] . "','" . $_POST[dpdetalles][$x] . "'," . $_POST[ddebitos][$x] . "," . $_POST[dcreditos][$x] . ",'1','" . $_POST[vigencia] . "',$_POST[tipocomprobantep],$_POST[ncomp],'1','1','','$fechaf')";
 						if (!mysql_query($sqlr, $linkbd)) {
 							echo "<table ><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petici?n: <br><font color=red><b>$sqlr</b></font></p>";

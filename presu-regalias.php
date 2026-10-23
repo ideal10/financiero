@@ -3,7 +3,7 @@ require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
 require "validaciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -521,7 +521,7 @@ date_default_timezone_set("America/Bogota");
 						$co = "saludo1a";
 						$co2 = "saludo2";
 						if ($_POST[manual] == "0") {
-							for ($x = 0; $x < count($_POST[conceptos]); $x++) {
+							for ($x = 0; $x < count(is_array($_POST[conceptos] ?? null) ? $_POST[conceptos] : []); $x++) {
 								$check = "CHECKED";
 								$habilita = "readonly";
 								if (!empty($_POST[chkrecibo][$i])) {
@@ -614,7 +614,7 @@ date_default_timezone_set("America/Bogota");
 		//--Guardando el comprobante
 		if ($_POST[oculto] == 2) {
 			$total = 0;
-			for ($i = 0; $i < count($_POST[valores]); $i++) {
+			for ($i = 0; $i < count(is_array($_POST[valores] ?? null) ? $_POST[valores] : []); $i++) {
 				if (!empty($_POST[chkrecibo][$i]))
 					$total += limpiarnum($_POST[valores][$i]);
 			}
@@ -639,7 +639,7 @@ date_default_timezone_set("America/Bogota");
 				echo "<script>despliegamodalm('visible','1','Se Almaceno el Comprobante');</script>";
 				echo "<table class='inicio'><tr><td class='saludo1'><center>Se Almaceno de Manera Exitosa el Comprobante <img src='imagenes/confirm.png'></center></td></tr></table>";
 				if ($_POST[tipomovimiento] == "101") {
-					for ($i = 0; $i < count($_POST[cuentas]); $i++) {
+					for ($i = 0; $i < count(is_array($_POST[cuentas] ?? null) ? $_POST[cuentas] : []); $i++) {
 						if (!empty($_POST[chkrecibo][$i])) {
 							$saldo = $_POST[totalval][$i] - limpiarnum($_POST[valores][$i]);
 							$sql = "INSERT INTO pptoregalias_det (codigo,recibo,concepto,liquidacion,rubro,valor,saldo,fechacompro,ingreso) VALUES ('$_POST[ncomp]','" . $_POST[ncomp] . "','" . $_POST[conceptos][$i] . "','" . $_POST[liquidaciones][$i] . "','" . $_POST[cuentas][$i] . "','" . limpiarnum($_POST[valores][$i]) . "','$saldo','" . $_POST[fechas][$i] . "','" . $_POST[ingresos][$i] . "')";
@@ -647,7 +647,7 @@ date_default_timezone_set("America/Bogota");
 						}
 					}
 				} else {
-					for ($i = 0; $i < count($_POST[cuentas]); $i++) {
+					for ($i = 0; $i < count(is_array($_POST[cuentas] ?? null) ? $_POST[cuentas] : []); $i++) {
 						$sql = "UPDATE pptorecibocajappto SET tipo='R' WHERE cuenta='" . $_POST[cuentas][$i] . "' AND idrecibo='" . $_POST[recibos][$i] . "' AND ingreso='" . $_POST[ingresos][$i] . "' ";
 						//mysql_query($sql,$linkbd);
 					}

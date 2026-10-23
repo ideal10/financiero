@@ -3,7 +3,7 @@ require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
 require "validaciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -237,7 +237,7 @@ date_default_timezone_set("America/Bogota");
 		$_POST['vigencia'] = vigencia_usuarios($_SESSION['cedulausu']);
 		$sqlr = "Select dominios.valor_final from usuarios,dominios where usuarios.cc_usu=$sesion and dominios.NOMBRE_DOMINIO='PERMISO_MODIFICA_DOC' and dominios.valor_inicial=usuarios.cc_usu ";
 		$resp = mysqli_query($linkbd, $sqlr);
-		$fechaBloqueo = mysqli_fetch_row($resp);
+		$fechaBloqueo = ($resp ? mysqli_fetch_row($resp) : null);
 		echo "<input type='hidden' name='fechabloq' id='fechabloq' value='$fechaBloqueo[0]' />";
 		$vigencia = $vigusu;
 		if (!$_POST['oculto']) {
@@ -251,7 +251,7 @@ date_default_timezone_set("America/Bogota");
 			$_POST['cuentagas2'] = 0;
 			$sqlr = "select max(consvigencia) from pptocdp where vigencia=$_POST[vigencia] ";
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($r = mysqli_fetch_row($res)) {
+			while ($r = ($res ? mysqli_fetch_row($res) : null)) {
 				$maximo = $r[0];
 			}
 			if (!$maximo) {
@@ -273,7 +273,7 @@ date_default_timezone_set("America/Bogota");
 		$res = mysqli_query($linkbd, $sqlr);
 		$_POST['agregadet'] = '';
 		$cont = 0;
-		while ($row = mysqli_fetch_row($res)) {
+		while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 			$_POST['dcuentas'][$cont] = $row[0];
 			$_POST['dncuentas'][$cont] = buscacuentapres($row[0]);
 			$_POST['dgastos'][$cont] = $row[1];
@@ -329,14 +329,14 @@ date_default_timezone_set("America/Bogota");
 						}
 						$sqlr = "Select TB1.nomina,TB2.cc,TB2.mes,TB2.vigencia from hum_nom_cdp_rp TB1, humnomina TB2 WHERE TB1.cdp='0' AND TB1.nomina=TB2.id_nom";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if ("$row[0]" == $_POST['idliq']) {
 								echo "<option value='$row[0]' SELECTED>$row[0]</option>";
 								$_POST['cc'] = $row[1];
 								$_POST['mesliq'] = mesletras($row[2]);
 								if ($row[1] != '') {
 									$sqlrcc = "SELECT nombre FROM centrocosto where id_cc='$row[1]'";
-									$rowcc = mysqli_fetch_row(mysqli_query($linkbd, $sqlrcc));
+									$rowcc = (($__q = mysqli_query($linkbd, $sqlrcc)) ? mysqli_fetch_row($__q) : null);
 									$_POST['nombrecc'] = $rowcc[0];
 								} else {
 									$_POST['nombrecc'] = "TODOS";
@@ -400,7 +400,7 @@ date_default_timezone_set("America/Bogota");
 					//			  				$sqlr="select pptocuentas.futfuenteinv,pptocuentaspptoinicial.saldos,pptofutfuenteinv.nombre from pptocuentas,pptocuentaspptoinicial,pptofutfuenteinv where pptocuentas.vigencia=$vigusu and pptocuentas.cuenta='$_POST[cuenta]' and pptocuentas.cuenta=pptocuentaspptoinicial.cuenta and pptofutfuenteinv.codigo=pptocuentas.futfuenteinv ".$criterio;
 					$sqlr = "select pptocuentas.futfuenteinv,pptocuentaspptoinicial.saldos,pptofutfuenteinv.nombre from pptocuentas,pptocuentaspptoinicial,pptofutfuenteinv where pptocuentas.cuenta='$_POST[cuenta]' and pptocuentas.cuenta=pptocuentaspptoinicial.cuenta and pptofutfuenteinv.codigo=pptocuentas.futfuenteinv " . $criterio;
 				$res = mysqli_query($linkbd, $sqlr);
-				$row = mysqli_fetch_row($res);
+				$row = ($res ? mysqli_fetch_row($res) : null);
 				if ($row[1] != '' || $row[1] != 0) {
 					$_POST['cfuente'] = $row[0];
 					$_POST['fuente'] = $row[2];
@@ -491,7 +491,7 @@ date_default_timezone_set("America/Bogota");
 				<?php
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
-				for ($x = 0; $_POST['dcuentas'] != null && $x < count($_POST['dcuentas']); $x++) {
+				for ($x = 0; $_POST['dcuentas'] != null && $x < count(is_array($_POST['dcuentas'] ?? null) ? $_POST['dcuentas'] : []); $x++) {
 					echo "
 							<input type='hidden' name='dcuentas[]' value='" . $_POST['dcuentas'][$x] . "'/>
 							<input type='hidden' name='dncuentas[]' value='" . $_POST['dncuentas'][$x] . "'/>
@@ -543,7 +543,7 @@ date_default_timezone_set("America/Bogota");
 		{
 			$retorno = "0";
 
-			for ($i = 0; $_POST['dcuentas'] != null && $i < count($_POST['dcuentas']); $i++) {
+			for ($i = 0; $_POST['dcuentas'] != null && $i < count(is_array($_POST['dcuentas'] ?? null) ? $_POST['dcuentas'] : []); $i++) {
 
 				$saldo = generaSaldo($_POST['dcuentas'][$i], $_POST['vigencia'], $_POST['vigencia']);
 				if ($saldo < $_POST['dgastos'][$i]) {
@@ -569,7 +569,7 @@ date_default_timezone_set("America/Bogota");
 			if ($bloq >= 1) {
 				$sqlr = "select count(*) from pptocdp where vigencia='$_POST[vigencia]' and consvigencia='$_POST[numero]'";
 				$res = mysqli_query($linkbd, $sqlr);
-				while ($r = mysqli_fetch_row($res)) {
+				while ($r = ($res ? mysqli_fetch_row($res) : null)) {
 					$numerorecaudos = $r[0];
 				}
 				if ($numerorecaudos == 0) {
@@ -592,7 +592,7 @@ date_default_timezone_set("America/Bogota");
 						$sqlrco = "UPDATE hum_nom_cdp_rp SET cdp='$_POST[numero]' WHERE nomina='$_POST[idliq]' AND vigencia='$_POST[vigencia]'";
 						mysqli_query($linkbd, $sqlrco);
 					}
-					for ($x = 0; $_POST['dcuentas'] != null && $x < count($_POST['dcuentas']); $x++) {
+					for ($x = 0; $_POST['dcuentas'] != null && $x < count(is_array($_POST['dcuentas'] ?? null) ? $_POST['dcuentas'] : []); $x++) {
 						$sqlr = "update pptocuentaspptoinicial set saldos=saldos-" . $_POST['dgastos'][$x] . " where cuenta='" . $_POST['dcuentas'][$x] . "' and (vigencia=$vigusu or vigenciaf=$vigusu)";
 						$res = mysqli_query($linkbd, $sqlr);
 						$sqlr = "insert into pptocdp_detalle (vigencia,consvigencia,cuenta,fuente,valor,estado,saldo,saldo_liberado,tipo_mov) values('$_POST[vigencia]','$_POST[numero]','" . $_POST['dcuentas'][$x] . "','" . $_POST['dcfuentes'][$x] . "'," . $_POST['dgastos'][$x] . ",'S'," . $_POST['dgastos'][$x] . ",0,'201')";

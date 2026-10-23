@@ -1,7 +1,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -342,9 +342,9 @@ ini_set('max_execution_time', 720);
 		<?php
 
 		if ($_POST[oculto] == 2) {
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha1);
+			preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha1);
 			$fechaf = $fecha1[3] . "-" . $fecha1[2] . "-" . $fecha1[1];
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha2], $fecha2);
+			preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha2] ?? ''), $fecha2);
 			$fechaf2 = $fecha2[3] . "-" . $fecha2[2] . "-" . $fecha2[1];
 			if ($_POST[vereg] == '1') {
 				if ($fecha1[3] == $fecha2[3]) {
@@ -486,7 +486,7 @@ ini_set('max_execution_time', 720);
 			$elimina = "DELETE FROM pptoejecucionpresu_gastos";
 			mysql_query($elimina, $linkbd);
 
-			for ($i = 0; $i < sizeof($cuentaPadre); $i++) {
+			for ($i = 0; $i < count(is_array($cuentaPadre ?? null) ? $cuentaPadre : []); $i++) {
 				buscaCuentasHijo($cuentaPadre[$i]);
 			}
 
@@ -828,7 +828,7 @@ ini_set('max_execution_time', 720);
 				}
 			}
 
-			for ($i = 0; $i < sizeof($arregloRP); $i++) {
+			for ($i = 0; $i < count(is_array($arregloRP ?? null) ? $arregloRP : []); $i++) {
 
 				$queryTraslados = "SELECT TEN.id_orden,TEN.concepto,HNP.valor,TEN.id_egreso,TEN.fecha FROM hum_nom_cdp_rp HNR,humnom_presupuestal HNP,tesoegresosnomina TEN WHERE HNR.rp=$arregloRP[$i] AND HNR.nomina=HNP.id_nom AND HNP.cuenta='$numCuenta' AND HNR.vigencia=$vigencia AND HNP.estado='P' AND NOT(HNR.estado='N' OR HNR.estado='R') AND TEN.id_orden=HNP.id_nom AND TEN.vigencia=$vigencia AND NOT(TEN.estado='N' OR TEN.estado='R') AND HNP.valor>0 AND TEN.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY TEN.id_orden";
 				$result = mysql_query($queryTraslados, $linkbd);
@@ -877,7 +877,7 @@ ini_set('max_execution_time', 720);
 				}
 			}
 
-			for ($i = 0; $i < sizeof($arregloEgresosNom); $i++) {
+			for ($i = 0; $i < count(is_array($arregloEgresosNom ?? null) ? $arregloEgresosNom : []); $i++) {
 				$valor = $arregloEgresosNom[$i]['valor'];
 				$totalEgresoEnt += $valor;
 			}
@@ -890,7 +890,7 @@ ini_set('max_execution_time', 720);
 		{
 			$resultado = "AND (";
 			$tiene = false;
-			for ($i = 0; $i < count($arreglo); $i++) {
+			for ($i = 0; $i < count(is_array($arreglo ?? null) ? $arreglo : []); $i++) {
 				if ($arreglo[$i] == '02') {
 					if (!$tiene) {
 						$resultado .= "pptocuentasentidades.unidad LIKE '%concejo%' ";
@@ -926,14 +926,14 @@ ini_set('max_execution_time', 720);
 			$bentidades = "";
 			$condtercero = "";
 			$tablatercero = "";
-			for ($i = 0; $i < sizeof($vectorBusqueda); $i++) {
-				if ($vectorBusqueda[$i] == '01' and sizeof($vectorBusqueda) == 1) {
+			for ($i = 0; $i < count(is_array($vectorBusqueda ?? null) ? $vectorBusqueda : []); $i++) {
+				if ($vectorBusqueda[$i] == '01' and count(is_array($vectorBusqueda ?? null) ? $vectorBusqueda : []) == 1) {
 					if (!$tieneAntes)
 						$buqueda .= "AND (pptocuentas.unidad LIKE '%central%' OR pptocuentas.unidad LIKE '%concejo%' OR pptocuentas.unidad LIKE '%personeria%'";
 					else
 						$buqueda .= " OR (pptocuentas.unidad  LIKE '%central%' OR pptocuentas.unidad LIKE '%concejo%' OR pptocuentas.unidad LIKE '%personeria%' ";
 					$tieneAntes = true;
-				} elseif ($vectorBusqueda[$i] == '01' and sizeof($vectorBusqueda) > 1) {
+				} elseif ($vectorBusqueda[$i] == '01' and count(is_array($vectorBusqueda ?? null) ? $vectorBusqueda : []) > 1) {
 					if (!$tieneAntes)
 						$buqueda .= "AND (pptocuentas.unidad LIKE '%central%'";
 					else
@@ -965,7 +965,7 @@ ini_set('max_execution_time', 720);
 
 			$tieneAntes = false;
 			$regalias = "AND pptocuentas.regalias='N' ";
-			for ($i = 0; $i < sizeof($vectorBusquedaClases); $i++) {
+			for ($i = 0; $i < count(is_array($vectorBusquedaClases ?? null) ? $vectorBusquedaClases : []); $i++) {
 				if ($vectorBusquedaClases[$i] == '10') {
 					$regalias = "";
 					if (!$tieneAntes)
