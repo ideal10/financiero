@@ -6,7 +6,7 @@
     require "Librerias/core/Helpers.php";
     ini_set('max_execution_time',99999999);
     header("Content-type: application/json");
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$linkbd=conectar_v7();
 
 	$objPHPExcel = new PHPExcel();
@@ -79,7 +79,7 @@
 		FROM srvrecibo_caja caja 
 		INNER JOIN srvclientes cliente ON caja.id_cliente = cliente.id
 		WHERE caja.estado = 'S' AND caja.fecha BETWEEN '$fechaInicial' AND '$fechaFinal' $searchCaja ORDER BY caja.consecutivo ASC";
-		$row_recaudos = mysqli_fetch_all(mysqli_query($linkbd, $sql_recaudos), MYSQLI_ASSOC);
+		$row_recaudos = (($__q = mysqli_query($linkbd, $sql_recaudos)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
 		
 		$sql_acuerdos = "SELECT acuerdo.id, acuerdo.fecha, acuerdo.medio_pago, acuerdo.valor_abono, cliente.cod_usuario, acuerdo.numero_factura
 		FROM srvacuerdos_pago acuerdo
@@ -87,20 +87,20 @@
 		WHERE (acuerdo.estado = 'S' OR acuerdo.estado = 'F') AND acuerdo.fecha BETWEEN '$fechaInicial' AND '$fechaFinal' $searchAcuerdo 
 		ORDER BY acuerdo.id ASC";
 
-		$row_acuerdos = mysqli_fetch_all(mysqli_query($linkbd, $sql_acuerdos), MYSQLI_ASSOC);
+		$row_acuerdos = (($__q = mysqli_query($linkbd, $sql_acuerdos)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
 
 		$sql_anticipos = "SELECT anticipo.id, anticipo.fecha, anticipo.recaudo_en, anticipo.valor_total, cliente.cod_usuario
 		FROM srvrecaudo_anticipo anticipo
 		INNER JOIN srvclientes cliente ON anticipo.id_cliente = cliente.id 
 		WHERE (anticipo.estado = 'S' OR anticipo.estado = 'F') AND anticipo.fecha BETWEEN '$fechaInicial' AND '$fechaFinal' $searchAnticipo ORDER BY anticipo.id ASC";
-		$row_anticipos = mysqli_fetch_all(mysqli_query($linkbd, $sql_anticipos), MYSQLI_ASSOC);
+		$row_anticipos = (($__q = mysqli_query($linkbd, $sql_anticipos)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
     }
 
     $i = 3;
 
     foreach ($row_recaudos as $recaudo) {
         $sqlComprobante = "SELECT SUM(valdebito) AS valor_total FROM comprobante_det WHERE numerotipo = $recaudo[consecutivo] AND tipo_comp = 30 AND cuenta LIKE '11%'";
-		$rowComprobante = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlComprobante));
+		$rowComprobante = (($__q = mysqli_query($linkbd, $sqlComprobante)) ? mysqli_fetch_assoc($__q) : null);
         $diferencia = $recaudo["valor_pago"] - $rowComprobante["valor_total"];
 
         $objPHPExcel->setActiveSheetIndex(0)
@@ -121,7 +121,7 @@
 
     foreach ($row_acuerdos as $acuerdo) {
         $sqlComprobante = "SELECT SUM(valdebito) AS valor_total FROM comprobante_det WHERE numerotipo = $acuerdo[id] AND tipo_comp = 39 AND cuenta LIKE '11%'";
-		$rowComprobante = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlComprobante));
+		$rowComprobante = (($__q = mysqli_query($linkbd, $sqlComprobante)) ? mysqli_fetch_assoc($__q) : null);
         $diferencia = $acuerdo["valor_abono"] - $rowComprobante["valor_total"];
 
         $objPHPExcel->setActiveSheetIndex(0)
@@ -142,7 +142,7 @@
 
     foreach ($row_anticipos as $anticipo) {
         $sqlComprobante = "SELECT SUM(valdebito) AS valor_total FROM comprobante_det WHERE numerotipo = $anticipo[id] AND tipo_comp = 40 AND cuenta LIKE '11%'";
-		$rowComprobante = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlComprobante));
+		$rowComprobante = (($__q = mysqli_query($linkbd, $sqlComprobante)) ? mysqli_fetch_assoc($__q) : null);
         $diferencia = $anticipo["valor_total"] - $rowComprobante["valor_total"];
 
         $objPHPExcel->setActiveSheetIndex(0)

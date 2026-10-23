@@ -5,7 +5,7 @@ require "comun.inc";
 require "funciones.inc";
 require "funcionesSP.inc.php";
 ini_set('max_execution_time', 99999999);
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -103,7 +103,7 @@ if (!checkPermisoLegacy("r", "serv-menuInformes.php")) {
 
 						$sqlr = "SELECT numero_corte, UPPER(MONTHNAME(fecha_inicial)), UPPER(MONTHNAME(fecha_final)), YEAR(fecha_inicial), YEAR(fecha_final) FROM srvcortes WHERE numero_corte > 0 ORDER BY numero_corte DESC";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if (@$_POST['corte'] == $row[0]) {
 								echo "<option class='aumentarTamaño' value='$row[0]' SELECTED>$row[1] $row[3] - $row[2] $row[4]</option>";
 							} else {

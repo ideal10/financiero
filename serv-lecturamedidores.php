@@ -4,7 +4,7 @@ header("Content-Type: text/html;charset=iso-8859-1");
 require "comun.inc";
 $linkbd = conectar_v7();
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 ?>
 <html xmlns="http://www.w3.org/1999/xhtml">
@@ -136,7 +136,7 @@ date_default_timezone_set("America/Bogota");
 		$_POST['valor'] = 0;
 		$sqlr = "select  MAX(cod_lectura) from srvlectura  ";
 		$res = mysqli_query($linkbd, $sqlr);
-		$row = mysqli_fetch_row($res);
+		$row = ($res ? mysqli_fetch_row($res) : null);
 		$_POST['codigo'] = $row[0] + 1;
 	}
 	?>
@@ -191,7 +191,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "SELECT * FROM srvservicios";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if (@$_POST['servicio'] == $row[0]) {
 								echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
 							} else {
@@ -219,7 +219,7 @@ date_default_timezone_set("America/Bogota");
 	<?php
 	if ($_POST['oculto'] == '2') {
 		if ($_POST['fecha'] != "" && $_POST['cliente'] != "" && $_POST['lectura'] != "" &&  $_POST['servicio'] != "") {
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+			preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST['fecha'] ?? ''), $fecha);
 			$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 
 			$nr = "1";

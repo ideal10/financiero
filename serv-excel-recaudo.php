@@ -3,7 +3,7 @@
 	require "comun.inc";
 	require "funciones.inc";
     ini_set('max_execution_time',99999999);
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$linkbd=conectar_v7();
 	$objPHPExcel = new PHPExcel();
 	//----Propiedades----
@@ -60,7 +60,7 @@
         ->setCellValue('J2', 'Estado de recaudo');     
 	$i=3;
     
-	for($ii=0;$ii<count ($_POST['codigoRecaudo']);$ii++)
+	for($ii=0;$ii<count(is_array($_POST['codigoRecaudo'] ?? null) ? $_POST['codigoRecaudo'] : []);$ii++)
 	{
 		$objPHPExcel->setActiveSheetIndex(0)
 		->setCellValueExplicit ("A$i", $_POST['codigoRecaudo'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)

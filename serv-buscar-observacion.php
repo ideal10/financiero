@@ -4,7 +4,7 @@ header("Content-Type: text/html;charset=uf8");
 require "comun.inc";
 require "funciones.inc";
 require "funcionesSP.inc.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -147,7 +147,7 @@ titlepag();
 		$sqlr = "SELECT id, codigo_observacion, descripcion, afecta_facturacion, estado FROM srv_tipo_observacion";
 		$resp = mysqli_query($linkbd, $sqlr);
 
-		$_POST['numtop'] = mysqli_num_rows($resp);
+		$_POST['numtop'] = ($resp ? mysqli_num_rows($resp) : 0);
 		$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 
 		$sqlr = "SELECT id, codigo_observacion, descripcion, afecta_facturacion, estado FROM srv_tipo_observacion $crit1 ORDER BY id DESC $cond2";
@@ -217,7 +217,7 @@ titlepag();
 				$iter2 = 'saludo2';
 				$filas = 1;
 
-				while ($row = mysqli_fetch_assoc($resp)) {
+				while ($row = ($resp ? mysqli_fetch_assoc($resp) : null)) {
 					$con2 = $con + $_POST['numpos'];
 
 					if ($row['estado'] == 'S') {

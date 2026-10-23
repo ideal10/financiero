@@ -1,7 +1,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -228,7 +228,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 
         $res = mysqli_query($linkbd, $sqlr);
 
-        while ($row = mysqli_fetch_row($res)) {
+        while ($row = ($res ? mysqli_fetch_row($res) : null)) {
             $_POST['tipo_movimiento'] = $row[1];
             $_POST['nombre'] = $row[2];
             $_POST['numero'] = $row[0];
@@ -243,7 +243,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 
         $resTipoComp = mysqli_query($linkbd, $sqlrTipoComp);
 
-        $rowTipoComp = mysqli_fetch_row($resTipoComp);
+        $rowTipoComp = ($resTipoComp ? mysqli_fetch_row($resTipoComp) : null);
 
         $_POST['ntipocomp'] = $rowTipoComp[0];
     } else {
@@ -253,7 +253,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 
         $res = mysqli_query($linkbd, $sqlr);
 
-        while ($row = mysqli_fetch_row($res)) {
+        while ($row = ($res ? mysqli_fetch_row($res) : null)) {
             $_POST['tipo_movimiento'] = $row[1];
             $_POST['numero'] = $row[0];
             $_POST['numrev'] = $row[0];

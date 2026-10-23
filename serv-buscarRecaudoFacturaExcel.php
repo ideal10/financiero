@@ -3,7 +3,7 @@
     require_once 'PHPExcel/Classes/PHPExcel.php';
     require "comun.inc";
 	
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$intCodigoUsuario = $_GET['codigo'];
 	$intNumeroFactura = $_GET['factura'];
 	$intConsecutivo = $_GET['consecutivo'];
@@ -100,8 +100,8 @@
 	if($dateInicio !="" && $dateFinal !=""){
 		$arrFechaInicio = explode("/",$dateInicio);
 		$arrFechaFinal = explode("/",$dateFinal);
-		$dateInicio = date_format(date_create($arrFechaInicio[2]."-".$arrFechaInicio[1]."-".$arrFechaInicio[0]),"Y-m-d");
-		$dateFinal = date_format(date_create($arrFechaFinal[2]."-".$arrFechaFinal[1]."-".$arrFechaFinal[0]),"Y-m-d");
+		$dateInicio = ((($__d = date_create($arrFechaInicio[2]."-".$arrFechaInicio[1]."-".$arrFechaInicio[0])) !== false) ? date_format($__d, "Y-m-d") : "");
+		$dateFinal = ((($__d = date_create($arrFechaFinal[2]."-".$arrFechaFinal[1]."-".$arrFechaFinal[0])) !== false) ? date_format($__d, "Y-m-d") : "");
 		$dateRange = " AND fecha_recaudo >= '$dateInicio' AND fecha_recaudo <= '$dateFinal'";
 	}
 	$sql = "SELECT 
@@ -119,7 +119,7 @@
 			WHERE estado='ACTIVO' AND cod_usuario LIKE '$intCodigoUsuario%' AND numero_factura LIKE '$intNumeroFactura%'
 			AND codigo_recaudo LIKE '$intConsecutivo%' $dateRange ORDER BY id ASC
 	";
-	$request = mysqli_fetch_all(mysqli_query($linkbd,$sql),MYSQLI_ASSOC);
+	$request = (($__q = mysqli_query($linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
 	$rowExcel = 4;
 	
 	foreach ($request as $data) {

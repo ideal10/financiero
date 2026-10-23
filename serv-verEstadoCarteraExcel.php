@@ -5,7 +5,7 @@
 	require "funciones.inc";
     require 'funcionesSP.inc.php';
 
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
     if($_GET){
         $objPHPExcel = new PHPExcel();
         $obj = new EstadoCartera();
@@ -144,7 +144,7 @@
         public function getMovimientos(string $codigo){ 
             $this->strCodigoUsuario = $codigo;
             $sql="SELECT id,id_tercero,id_barrio,id_estrato,estado,cod_usuario FROM srvclientes WHERE cod_usuario=$this->strCodigoUsuario";
-            $requestUser = mysqli_query($this->linkbd,$sql)->fetch_assoc();
+            $requestUser = (($__q = mysqli_query($this->linkbd, $sql)) ? $__q->fetch_assoc() : null);
             if(!empty($requestUser)){
                 if($requestUser['estado']=="S"){
                     $this->intIdTercero = $requestUser['id_tercero'];
@@ -170,7 +170,7 @@
                     //DATOS FACTURAS
                     $arrFacturas = mysqli_fetch_all(mysqli_query($this->linkbd,
                     "SELECT id_corte,numero_facturacion FROM srvcortes_detalle WHERE id_cliente = $this->intIdCliente"),MYSQLI_ASSOC);
-                    $rows = count($arrFacturas);
+                    $rows = count(is_array($arrFacturas ?? null) ? $arrFacturas : []);
                     for ($i=0; $i < $rows; $i++) { 
                         $idCorte = $arrFacturas[$i]['id_corte'];
                         $arrFacturas[$i]['fecha'] = mysqli_query($this->linkbd,
@@ -212,7 +212,7 @@
                 }
                 return ($fechaA < $fechaB) ? -1 : 1;
             });
-            $arrLength = count($arrMovimientos);
+            $arrLength = count(is_array($arrMovimientos ?? null) ? $arrMovimientos : []);
             for ($i=0; $i < $arrLength; $i++) { 
                 $arrDate = explode("-",$arrMovimientos[$i]['fecha']);
                 $arrMovimientos[$i]['fecha'] = $arrDate[2]."/".$arrDate[1]."/".$arrDate[0];

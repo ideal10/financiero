@@ -5,7 +5,7 @@ require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
 require "validaciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 error_reporting(E_ALL);
@@ -80,7 +80,7 @@ ini_set('display_errors', '1');
 						<?php
 						$sqlr = "SELECT * FROM servliquidaciones_gen ORDER BY id_cab DESC";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if ($row[0] == $_POST['numciclo']) {
 								echo "<option value='$row[0]' SELECTED>$row[0]</option>";
 								$_POST['vigencia'] = $row[1];
@@ -114,7 +114,7 @@ ini_set('display_errors', '1');
 						<?php
 						$sqlr = "SELECT * FROM servservicios";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if ($row[0] == $_POST['cdc']) {
 								echo "<option value='$row[0]' SELECTED>$row[1]</option>";
 							} else {
@@ -140,7 +140,7 @@ ini_set('display_errors', '1');
 				}
 				$sqlr = "SELECT MONTH(T1.fecha),T2.ingreso, SUM(T2.valor),YEAR(T1.fecha) FROM servreciboscaja T1, servreciboscaja_det T2 WHERE T1.id_recibos=T2.id_recibos AND T1.estado='S' AND (T1.tipo='4' OR T1.tipo='5') AND T1.id_recaudo BETWEEN $_POST[numeini] AND $_POST[numefin] $crips01 GROUP BY MONTH(T1.fecha),T2.ingreso ORDER BY CAST(MONTH(T1.fecha) as UNSIGNED)";
 				$resp = mysqli_query($linkbd, $sqlr);
-				$row = mysqli_num_rows($resp);
+				$row = ($resp ? mysqli_num_rows($resp) : 0);
 				echo "
 						<table class='inicio' align='center' width='99%'>
 							<tr><td colspan='6' class='titulos'>.: Resultados Busqueda:</td></tr>
@@ -157,10 +157,10 @@ ini_set('display_errors', '1');
 				$totalrec = 0;
 				$ti01 = 0;
 				$ti02 = "";
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 					$totalrec += $row[2];
 					$sqlrsv = "SELECT nombre FROM servservicios WHERE codigo='$row[1]'";
-					$rowsv = mysqli_fetch_row(mysqli_query($linkbd, $sqlrsv));
+					$rowsv = (($__q = mysqli_query($linkbd, $sqlrsv)) ? mysqli_fetch_row($__q) : null);
 					echo "
 							<input type='hidden' name='nmvigencia[]' value='$row[3]'/>
 							<input type='hidden' name='nmes[]' value='" . mesletras($row[0]) . "'/>

@@ -5,7 +5,7 @@ require "comun.inc";
 require "funciones.inc";
 require "funcionesSP.inc.php";
 ini_set('max_execution_time', 99999999);
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 date_default_timezone_set("America/Bogota");
@@ -234,7 +234,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "SELECT * FROM srvtipo_movimiento WHERE codigo = '01' AND tipo_movimiento = '1' ";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if (@$_POST['tipoMovimiento'] == $row[0]) {
 								echo "<option class='aumentarTamaño' value='$row[1]$row[0]' SELECTED>$row[1]$row[0] - $row[2]</option>";
 							} else {
@@ -339,14 +339,14 @@ date_default_timezone_set("America/Bogota");
 
 			$sqlParametros = "SELECT rango_consumo, aplica_interes FROM srvparametros WHERE id = 1";
 			$resParametros = mysqli_query($linkbd, $sqlParametros);
-			$rowParametros = mysqli_fetch_row($resParametros);
+			$rowParametros = ($resParametros ? mysqli_fetch_row($resParametros) : null);
 
 			$rangoConsumo = $rowParametros[0];
 			$aplicaInteres = $rowParametros[1];
 
 			if ($validacionCorteActivo == false) {
 				$sql = "SELECT MAX(version) FROM srvcargo_fijo";
-				$row = mysqli_fetch_row(mysqli_query($linkbd, $sql));
+				$row = (($__q = mysqli_query($linkbd, $sql)) ? mysqli_fetch_row($__q) : null);
 
 				$versionTarifas = $row[0];
 
@@ -355,25 +355,25 @@ date_default_timezone_set("America/Bogota");
 
 				$sqlMAXCorte = "SELECT MAX(numero_facturacion) FROM srvcortes_detalle";
 				$respMAXCorte = mysqli_query($linkbd, $sqlMAXCorte);
-				$rowMAXCorte = mysqli_fetch_row($respMAXCorte);
+				$rowMAXCorte = ($respMAXCorte ? mysqli_fetch_row($respMAXCorte) : null);
 
 				$facturaInicial = $rowMAXCorte[0] + 1;
 
 				$sqlCliente = "SELECT id, id_tercero, id_estrato, zona_uso, cod_usuario, id_ruta FROM srvclientes WHERE estado = 'S' ORDER BY id_ruta ASC, codigo_ruta ASC";
 				$respCliente = mysqli_query($linkbd, $sqlCliente);
 
-				$totalClientes = mysqli_num_rows($respCliente); //total Clientes
+				$totalClientes = ($respCliente ? mysqli_num_rows($respCliente) : 0); //total Clientes
 				$c = 0;
 				$ind = 0;
 
-				while ($rowCliente = mysqli_fetch_row($respCliente)) {
+				while ($rowCliente = ($respCliente ? mysqli_fetch_row($respCliente) : null)) {
 					//Validaciones	
 					$query = "SELECT * FROM srvasignacion_servicio WHERE id_clientes = $rowCliente[0] AND (cargo_fijo = 'S' OR consumo = 'S')";
 					$resp = mysqli_query($linkbd, $query);
-					$validaServicio = mysqli_num_rows($resp);
+					$validaServicio = ($resp ? mysqli_num_rows($resp) : 0);
 
 					$sqlValidacion02 = "SELECT estado_pago FROM srvcortes_detalle WHERE id_cliente = $rowCliente[0] AND id_corte = $corte-1";
-					$rowValidacion02 = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlValidacion02));
+					$rowValidacion02 = (($__q = mysqli_query($linkbd, $sqlValidacion02)) ? mysqli_fetch_assoc($__q) : null);
 
 					$c++;	//contador;
 
@@ -387,26 +387,26 @@ date_default_timezone_set("America/Bogota");
 
 						$sqlServicios = "SELECT id, tarifa_medidor FROM srvservicios ORDER BY id";
 						$resServicios = mysqli_query($linkbd, $sqlServicios);
-						while ($rowServicios = mysqli_fetch_row($resServicios)) {
+						while ($rowServicios = ($resServicios ? mysqli_fetch_row($resServicios) : null)) {
 							$sqlAsignacionServicio = "SELECT id_servicio, tarifa_medidor, cargo_fijo, consumo, estado, id_estrato FROM srvasignacion_servicio WHERE id_clientes = '$rowCliente[0]' AND id_servicio = $rowServicios[0]";
 							$respAsignacionServicio = mysqli_query($linkbd, $sqlAsignacionServicio);
-							$rowAsignacionServicio = mysqli_fetch_row($respAsignacionServicio);
+							$rowAsignacionServicio = ($respAsignacionServicio ? mysqli_fetch_row($respAsignacionServicio) : null);
 
 							$novedadCF = 'S';
 							$novedadCS = 'S';
 
 							$sqlNovedades = "SELECT codigo_observacion FROM srv_asigna_novedades WHERE id_cliente = $rowCliente[0] AND corte = $corte AND estado = 'S'";
-							$rowNovedades = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlNovedades));
+							$rowNovedades = (($__q = mysqli_query($linkbd, $sqlNovedades)) ? mysqli_fetch_assoc($__q) : null);
 
 							if ($rowNovedades['codigo_observacion'] != '') {
 
 								$sqlNovedadesCab = "SELECT afecta_facturacion FROM srv_tipo_observacion WHERE codigo_observacion = '$rowNovedades[codigo_observacion]' AND estado = 'S'";
-								$rowNovedadesCab = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlNovedadesCab));
+								$rowNovedadesCab = (($__q = mysqli_query($linkbd, $sqlNovedadesCab)) ? mysqli_fetch_assoc($__q) : null);
 
 								if ($rowNovedadesCab['afecta_facturacion'] == 'S') {
 
 									$sqlNovedadesDet = "SELECT cargo_fijo, consumo FROM srv_observacion_det WHERE codigo_observacion = '$rowNovedades[codigo_observacion]' AND id_servicio = $rowServicios[0] AND estado = 'S'";
-									$rowNovedadesDet = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlNovedadesDet));
+									$rowNovedadesDet = (($__q = mysqli_query($linkbd, $sqlNovedadesDet)) ? mysqli_fetch_assoc($__q) : null);
 
 									$novedadCF = $rowNovedadesDet['cargo_fijo'];
 									$novedadCS = $rowNovedadesDet['consumo'];
@@ -454,7 +454,7 @@ date_default_timezone_set("America/Bogota");
 
 									$query = "SELECT id, saldo FROM srvsaldos_iniciales WHERE id_cliente = $rowCliente[0] AND id_servicio = '$rowAsignacionServicio[0]' AND estado = 'S'";
 									$res = mysqli_query($linkbd, $query);
-									while ($row = mysqli_fetch_row($res)) {
+									while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 
 										$saldoInicial += $row[1];
 
@@ -473,7 +473,7 @@ date_default_timezone_set("America/Bogota");
 
 											$sqlCargoFijo = "SELECT costo_unidad, subsidio, contribucion FROM srvcargo_fijo WHERE id_servicio = '$rowAsignacionServicio[0]' AND id_estrato = '$rowAsignacionServicio[5]' AND version = $versionTarifas AND estado = 'S'";
 											$resCargoFijo = mysqli_query($linkbd, $sqlCargoFijo);
-											$rowCargoFijo = mysqli_fetch_row($resCargoFijo);
+											$rowCargoFijo = ($resCargoFijo ? mysqli_fetch_row($resCargoFijo) : null);
 
 											if ($rowCargoFijo[1] > 0 || $rowCargoFijo[2] > 0) {
 												$subsidioCargoFijo = $rowCargoFijo[1] / 100;
@@ -530,11 +530,11 @@ date_default_timezone_set("America/Bogota");
 
 													$sqlLectura = "SELECT consumo FROM srvlectura WHERE corte = $corte AND id_cliente = '$rowCliente[0]' AND id_servicio = '$rowAsignacionServicio[0]'";
 													$respLectura = mysqli_query($linkbd, $sqlLectura);
-													$rowLectura = mysqli_fetch_row($respLectura);
+													$rowLectura = ($respLectura ? mysqli_fetch_row($respLectura) : null);
 
 													$sqlTarifas = "SELECT rango_final, costo_unidad, subsidio, contribucion FROM srvtarifas WHERE id_servicio = '$rowAsignacionServicio[0]' AND id_estrato = '$rowAsignacionServicio[5]' AND version = $versionTarifas AND estado = 'S'";
 													$resTarifas = mysqli_query($linkbd, $sqlTarifas);
-													while ($rowTarifas = mysqli_fetch_row($resTarifas)) {
+													while ($rowTarifas = ($resTarifas ? mysqli_fetch_row($resTarifas) : null)) {
 														if ($band == 0) {
 															$consumoRestante = $rowTarifas[0] - $rowLectura[0];
 														} else {
@@ -680,7 +680,7 @@ date_default_timezone_set("America/Bogota");
 
 												$sqlCostoEstandar = "SELECT costo_unidad, subsidio, contribucion FROM srvcostos_estandar WHERE id_servicio = '$rowAsignacionServicio[0]' AND id_estrato = '$rowAsignacionServicio[5]' AND version = $versionTarifas";
 												$resCostoEstandar = mysqli_query($linkbd, $sqlCostoEstandar);
-												$rowCostoEstandar = mysqli_fetch_row($resCostoEstandar);
+												$rowCostoEstandar = ($resCostoEstandar ? mysqli_fetch_row($resCostoEstandar) : null);
 
 												if ($rowCostoEstandar[0] != '') {
 
@@ -822,7 +822,7 @@ date_default_timezone_set("America/Bogota");
 
 								$sqlConsultaFacturaAnterior = "SELECT estado_pago, numero_facturacion FROM srvcortes_detalle WHERE id_cliente = $rowCliente[0] AND id_corte = $corteAnterior";
 								$resConsultaFacturaAnterior = mysqli_query($linkbd, $sqlConsultaFacturaAnterior);
-								$rowConsultaFacturaAnterior = mysqli_fetch_row($resConsultaFacturaAnterior);
+								$rowConsultaFacturaAnterior = ($resConsultaFacturaAnterior ? mysqli_fetch_row($resConsultaFacturaAnterior) : null);
 
 								$facturaAnt = $rowConsultaFacturaAnterior[1];
 
@@ -858,7 +858,7 @@ date_default_timezone_set("America/Bogota");
 								if ($aplicaInteres == 'S' && $deuda > 0) {
 									$sqlCobroMora = "SELECT porcentaje FROM srvparametros WHERE id = 1";
 									$resCobroMora = mysqli_query($linkbd, $sqlCobroMora);
-									$rowCobroMora = mysqli_fetch_row($resCobroMora);
+									$rowCobroMora = ($resCobroMora ? mysqli_fetch_row($resCobroMora) : null);
 									$interes = 0;
 									$valorInteres = 0;
 									$porcentaje = 0;
@@ -895,11 +895,11 @@ date_default_timezone_set("America/Bogota");
 								//Consulta si el cliente tiene acuerdos de pagos activos
 								$sqlAcuerdoPago = "SELECT codigo_acuerdo FROM srv_acuerdo_cab WHERE id_cliente = '$rowCliente[0]' AND estado_acuerdo = 'Activo'";
 								$resAcuerdoPago = mysqli_query($linkbd, $sqlAcuerdoPago);
-								$rowAcuerdoPago = mysqli_fetch_row($resAcuerdoPago);
+								$rowAcuerdoPago = ($resAcuerdoPago ? mysqli_fetch_row($resAcuerdoPago) : null);
 
 								if ($rowAcuerdoPago[0] != '') {
 									$sqlDetalleCuotaServicio = "SELECT valor_cuota_servicio, id_servicio FROM srv_acuerdo_det WHERE codigo_acuerdo = $rowAcuerdoPago[0] AND id_servicio = $rowAsignacionServicio[0]";
-									$rowDetalleCuotaServicio = mysqli_fetch_row(mysqli_query($linkbd, $sqlDetalleCuotaServicio));
+									$rowDetalleCuotaServicio = (($__q = mysqli_query($linkbd, $sqlDetalleCuotaServicio)) ? mysqli_fetch_row($__q) : null);
 
 									if ($rowDetalleCuotaServicio[1] != '') {
 										$id_cliente[] 		  = $rowCliente[0];
@@ -977,7 +977,7 @@ date_default_timezone_set("America/Bogota");
 				$sqlCorte = "INSERT INTO srvcortes (numero_corte, fecha_inicial, fecha_final, fecha_limite_pago, fecha_impresion, servicio, estado, fecha_corte, version_tarifa) VALUES ('" . $_POST['codigo'] . "', '$fechaInicial', '$fechaFinal', '$fechaLimite', '$fechaImpresion', '" . $_POST['servicio'] . "', 'S', '$fechaCorte', $versionTarifas)";
 				mysqli_query($linkbd, $sqlCorte);
 
-				$contador1 = count($id_cliente2);
+				$contador1 = count(is_array($id_cliente2 ?? null) ? $id_cliente2 : []);
 
 				for ($x = 0; $x < $contador1; $x++) {
 					$sqlCortesDetalles = "INSERT INTO srvcortes_detalle (id_cliente, id_corte, numero_facturacion, estado_pago) VALUES ('$id_cliente2[$x]', '$id_corte[$x]', '$numero_facturacion2[$x]', '$estado_pago[$x]') ";
@@ -991,7 +991,7 @@ date_default_timezone_set("America/Bogota");
 
 					$sqlAcuerdoPago = "SELECT codigo_acuerdo, numero_cuotas, valor_cuota, cuotas_liquidadas, valor_liquidado FROM srv_acuerdo_cab WHERE id_cliente = '$id_cliente2[$x]' AND estado_acuerdo = 'Activo'";
 					$resAcuerdoPago = mysqli_query($linkbd, $sqlAcuerdoPago);
-					$rowAcuerdoPago = mysqli_fetch_row($resAcuerdoPago);
+					$rowAcuerdoPago = ($resAcuerdoPago ? mysqli_fetch_row($resAcuerdoPago) : null);
 
 					if ($rowAcuerdoPago[0] != '') {
 						$codigoAcuerdo = $rowAcuerdoPago[0];
@@ -1011,7 +1011,7 @@ date_default_timezone_set("America/Bogota");
 					}
 				}
 
-				$contador2 = count($id_cliente);
+				$contador2 = count(is_array($id_cliente ?? null) ? $id_cliente : []);
 
 				for ($x = 0; $x < $contador2; $x++) {
 					$sqlDetalles_Facturacion = "INSERT INTO srvdetalles_facturacion (corte, id_cliente, numero_facturacion, tipo_movimiento, fecha_movimiento, id_servicio, id_tipo_cobro, credito, debito, saldo, estado) VALUES ('$corte', '$id_cliente[$x]', '$numero_facturacion[$x]', '$tipoMovimiento[$x]', '$fechaImpresion', '$id_servicio[$x]', '$id_tipo_cobro[$x]', '$credito[$x]', '$debito[$x]', '$saldo[$x]','S') ";
@@ -1020,7 +1020,7 @@ date_default_timezone_set("America/Bogota");
 
 				$codigoComprobante = '29';
 
-				$contador3 = count($cliente);
+				$contador3 = count(is_array($cliente ?? null) ? $cliente : []);
 				for ($x = 0; $x < $contador3; $x++) {
 					$sqlVisualizarFactura = "INSERT INTO srvfacturas (corte, cliente, cod_usuario, id_ruta, num_factura, nombre_suscriptor, documento, id_servicio, cargo_f, consumo_b, consumo_c, consumo_s, subsidio_cf, subsidio_cb, subsidio_cc, subsidio_cs, contribucion_cf, contribucion_cb, contribucion_cc, contribucion_cs, deuda_anterior, abonos, acuerdo_pago, venta_medidor, interes_mora, alumbrado, estado) VALUES ('$corte', '$cliente[$x]', '$codUsuario[$x]', '$idRuta[$x]', '$num_factura[$x]', '$nombre_suscriptor[$x]', '$documento[$x]', '$servicio[$x]', '$cargo_f[$x]', '$consumo_b[$x]', '$consumo_c[$x]', '$consumo_s[$x]', '$subsidio_cf[$x]', '$subsidio_cb[$x]', '$subsidio_cc[$x]', '$subsidio_cs[$x]', '$contribucion_cf[$x]', '$contribucion_cb[$x]', '$contribucion_cc[$x]', '$contribucion_cs[$x]', '$deuda_anterior[$x]', '$abonos[$x]', '$acuerdo_pago[$x]', '$venta_medidor[$x]', '$interes_mora[$x]', '$alumbrado[$x]', 'ACTIVO')";
 					//echo $sqlVisualizarFactura."<br>";

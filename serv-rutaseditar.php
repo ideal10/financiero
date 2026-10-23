@@ -4,7 +4,7 @@ header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
 require "funcionesSP.inc.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -213,7 +213,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		if (@$_POST['oculto'] == "") {
 			$sqlr = " SELECT MIN(id), MAX(id) FROM srvrutas";
 			$res = mysqli_query($linkbd, $sqlr);
-			$r = mysqli_fetch_row($res);
+			$r = ($res ? mysqli_fetch_row($res) : null);
 
 			$_POST['minimo'] = $r[0];
 			$_POST['maximo'] = $r[1];
@@ -221,18 +221,18 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			//Siguiente 	
 			$sqln = "SELECT id FROM srvrutas WHERE id > '$_GET[idban]' ORDER BY id ASC LIMIT 1";
 			$resn = mysqli_query($linkbd, $sqln);
-			$row = mysqli_fetch_row($resn);
+			$row = ($resn ? mysqli_fetch_row($resn) : null);
 			$next = $row[0];
 
 			//Anterior
 			$sqlp = "SELECT id FROM srvrutas WHERE id < '$_GET[idban]' ORDER BY id DESC LIMIT 1";
 			$resp = mysqli_query($linkbd, $sqlp);
-			$row = mysqli_fetch_row($resp);
+			$row = ($resp ? mysqli_fetch_row($resp) : null);
 			$prev = $row[0];
 
 			$sqlr = " SELECT * FROM srvrutas WHERE id='" . $_GET['idban'] . "' ";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($resp);
+			$row = ($resp ? mysqli_fetch_row($resp) : null);
 
 			$_POST['codban'] = $row[0];
 			$_POST['nomban'] = $row[1];
@@ -242,7 +242,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 
 			$resp = mysqli_query($linkbd, $sqlr);
 
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 				$_POST['idrutbar'][] = $row[0];
 				$_POST['idbar'][] = $row[1];
 
@@ -250,7 +250,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 
 				$resbr = mysqli_query($linkbd, $sqlbr);
 
-				$rowbr = mysqli_fetch_row($resbr);
+				$rowbr = ($resbr ? mysqli_fetch_row($resbr) : null);
 
 				$_POST['nbarrio'][] = $rowbr[0];
 			}
@@ -319,7 +319,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 
 						$resp = mysqli_query($linkbd, $sqlr);
 
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if ($_POST['idbarrio'] == $row[0]) {
 								echo "
 										<option value='$row[0]' SELECTED>$row[1]</option>";
@@ -394,7 +394,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				$co = "saludo1a";
 				$co2 = "saludo2";
 
-				for ($x = 0; $x < count($_POST['idbar']); $x++) {
+				for ($x = 0; $x < count(is_array($_POST['idbar'] ?? null) ? $_POST['idbar'] : []); $x++) {
 					echo "
 							<input type='hidden' name='idrutbar[]' value='" . $_POST['idrutbar'][$x] . "'/>
 							<input type='hidden' name='idbar[]' value='" . $_POST['idbar'][$x] . "'/>
@@ -437,12 +437,12 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			} else {
 				$anulabar = explode('<->', $_POST['delbarrio']);
 
-				for ($x = 0; $x < count($anulabar); $x++) {
+				for ($x = 0; $x < count(is_array($anulabar ?? null) ? $anulabar : []); $x++) {
 					$sqln = " UPDATE srvrutas_barrios SET estado='N' WHERE id='$anulabar[$x]' ";
 
 					mysqli_query($linkbd, $sqln);
 				}
-				for ($x = 0; $x < count($_POST['idbar']); $x++) {
+				for ($x = 0; $x < count(is_array($_POST['idbar'] ?? null) ? $_POST['idbar'] : []); $x++) {
 					if ($_POST['idrutbar'][$x] == 'N') {
 						$idunion = selconsecutivo('srvrutas_barrios', 'id');
 

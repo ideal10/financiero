@@ -71,13 +71,13 @@ date_default_timezone_set("America/Bogota");
 
 				$sqlEstrato = "SELECT ES.id, ES.descripcion, TU.nombre FROM srvestratos AS ES INNER JOIN srvtipo_uso AS TU ON ES.tipo = TU.id $crit1 ORDER BY ES.id";
 				$resEstrato = mysqli_query($linkbd, $sqlEstrato);
-				$encontrados = mysqli_num_rows($resEstrato);
+				$encontrados = ($resEstrato ? mysqli_num_rows($resEstrato) : 0);
 
 				$iter  = 'saludo1a';
 				$iter2 = 'saludo2';
 				$conta = 1;
 
-				while ($rowEstrato = mysqli_fetch_row($resEstrato)) {
+				while ($rowEstrato = ($resEstrato ? mysqli_fetch_row($resEstrato) : null)) {
 				?>
 					<tr class='<?php echo $iter ?>' style='text-align:center; text-transform:uppercase;' onclick="agregar('<?php echo $rowEstrato[0]; ?>', '<?php echo $rowEstrato[1]; ?>', '<?php echo $rowEstrato[2]; ?>' )">
 						<td><?php echo $rowEstrato[0] ?></td>

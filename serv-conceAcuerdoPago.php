@@ -1,7 +1,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -177,7 +177,7 @@ date_default_timezone_set("America/Bogota");
 
         $sqlr = "SELECT MAX(codigo) FROM conceptoscontables WHERE modulo=10 AND tipo='AP' AND left(codigo,1)!='P' ORDER BY codigo DESC";
         $res = mysqli_query($linkbd, $sqlr);
-        $row = mysqli_fetch_row($res);
+        $row = ($res ? mysqli_fetch_row($res) : null);
 
         $_POST['numero'] = $row[0] + 1;
 
@@ -309,7 +309,7 @@ date_default_timezone_set("America/Bogota");
                         $sqlr = "SELECT * FROM centrocosto WHERE estado='S' ";
                         $res = mysqli_query($linkbd, $sqlr);
 
-                        while ($row = mysqli_fetch_row($res)) {
+                        while ($row = ($res ? mysqli_fetch_row($res) : null)) {
                             echo "<option value = $row[0] ";
                             $i = $row[0];
 
@@ -487,7 +487,7 @@ date_default_timezone_set("America/Bogota");
                 $iter = 'saludo1a';
                 $iter2 = 'saludo2';
 
-                for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+                for ($x = 0; $x < count(is_array($_POST['dcuentas'] ?? null) ? $_POST['dcuentas'] : []); $x++) {
                     echo "
                             <tr class='$iter'>
                                 <td>
@@ -553,7 +553,7 @@ date_default_timezone_set("America/Bogota");
                     </table>";
 
             //**** crear el detalle del concepto
-            for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+            for ($x = 0; $x < count(is_array($_POST['dcuentas'] ?? null) ? $_POST['dcuentas'] : []); $x++) {
                 $fec = explode("/", $_POST['fecha'][$x]);
                 $fecha = $fec[2] . '-' . $fec[1] . '-' . $fec[0];
 

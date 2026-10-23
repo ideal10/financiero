@@ -3,7 +3,7 @@
 	require "comun.inc";
 	require "funciones.inc";
     ini_set('max_execution_time',99999999);
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$linkbd=conectar_v7();
 	$objPHPExcel = new PHPExcel();
 	//----Propiedades----
@@ -54,7 +54,7 @@
         ->setCellValue('D2', 'Valor de factura contabilidad');     
 	$i=3;
     
-	for($ii=0;$ii<count ($_POST['numeroFactura']);$ii++)
+	for($ii=0;$ii<count(is_array($_POST['numeroFactura'] ?? null) ? $_POST['numeroFactura'] : []);$ii++)
 	{
 		$objPHPExcel->setActiveSheetIndex(0)
 		->setCellValueExplicit ("A$i", $_POST['numeroFactura'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)

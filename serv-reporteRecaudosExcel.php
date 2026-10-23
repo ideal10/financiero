@@ -5,7 +5,7 @@
 	require "funciones.inc";
     ini_set('max_execution_time',99999999);
     header("Content-type: application/json");
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$linkbd=conectar_v7();
 
 	$objPHPExcel = new PHPExcel();
@@ -63,7 +63,7 @@
 		->setCellValue('J2', 'Nombre');     
 	$i=3;
     
-	for($ii=0;$ii<count ($_POST['consecutivo']);$ii++)
+	for($ii=0;$ii<count(is_array($_POST['consecutivo'] ?? null) ? $_POST['consecutivo'] : []);$ii++)
 	{
 		$objPHPExcel->setActiveSheetIndex(0)
 		->setCellValueExplicit ("A$i", $_POST['tipo'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)

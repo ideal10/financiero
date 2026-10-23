@@ -5,7 +5,7 @@ require "comun.inc";
 require "funciones.inc";
 require "funcionesSP.inc.php";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 date_default_timezone_set("America/Bogota");
@@ -158,7 +158,7 @@ date_default_timezone_set("America/Bogota");
 		if (isset($_POST['oculto']) == '101') {
 			$consecutivoRecaudo = $_POST['consecutivo'];
 			$sqlDataRecaudo = "SELECT numero_factura, fecha, estado FROM srvrecibo_caja WHERE consecutivo = $consecutivoRecaudo";
-			$rowDataRecaudo = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlDataRecaudo));
+			$rowDataRecaudo = (($__q = mysqli_query($linkbd, $sqlDataRecaudo)) ? mysqli_fetch_assoc($__q) : null);
 
 			$fechaRecaudo = $rowDataRecaudo['fecha'];
 			$estadoRecaudo = $rowDataRecaudo['estado'];
@@ -168,7 +168,7 @@ date_default_timezone_set("America/Bogota");
 			if ($estadoRecaudo == 'S') {
 				/* Valida la fecha de bloqueo */
 				$sqlFechaBloqueo = "SELECT valor_final AS fecha_bloqueo FROM dominios WHERE nombre_dominio = 'PERMISO_MODIFICA_DOC' AND valor_inicial = '$_SESSION[cedulausu]'";
-				$rowFechaBloqueo = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlFechaBloqueo));
+				$rowFechaBloqueo = (($__q = mysqli_query($linkbd, $sqlFechaBloqueo)) ? mysqli_fetch_assoc($__q) : null);
 				$fechaBloqueo = $rowFechaBloqueo['fecha_bloqueo'];
 
 				if ($fechaRecaudo >= $fechaBloqueo) {
@@ -220,7 +220,7 @@ date_default_timezone_set("America/Bogota");
 						//base srvrecibo_caja
 						$sqlReciboCaja = "SELECT * FROM srvrecibo_caja WHERE consecutivo = '$_POST[consecutivo]'";
 						$resReciboCaja = mysqli_query($linkbd, $sqlReciboCaja);
-						$rowReciboCaja = mysqli_fetch_assoc($resReciboCaja);
+						$rowReciboCaja = ($resReciboCaja ? mysqli_fetch_assoc($resReciboCaja) : null);
 
 						$_POST['fecha_pago'] = $rowReciboCaja['fecha'];
 						$_POST['modoRecaudo'] = $rowReciboCaja['tipo_pago'];
@@ -251,7 +251,7 @@ date_default_timezone_set("America/Bogota");
 						//base srvcortes_detalles
 						$sqlCorteDetalles = "SELECT * FROM srvcortes_detalle WHERE numero_facturacion = '$_POST[numeroFactura]'";
 						$resCorteDetalles = mysqli_query($linkbd, $sqlCorteDetalles);
-						$rowCorteDetalles = mysqli_fetch_assoc($resCorteDetalles);
+						$rowCorteDetalles = ($resCorteDetalles ? mysqli_fetch_assoc($resCorteDetalles) : null);
 
 						$_POST['corte'] = $rowCorteDetalles['id_corte'];
 
@@ -259,12 +259,12 @@ date_default_timezone_set("America/Bogota");
 						//Nombre de servicio
 						$sqlDetallesFacturacion = "SELECT id_servicio FROM srvdetalles_facturacion WHERE numero_facturacion = '$rowReciboCaja[numero_factura]' AND tipo_movimiento = '101' GROUP BY (id_servicio)";
 						$resDetallesFacturacion = mysqli_query($linkbd, $sqlDetallesFacturacion);
-						while ($rowDetallesFacturacion = mysqli_fetch_assoc($resDetallesFacturacion)) {
+						while ($rowDetallesFacturacion = ($resDetallesFacturacion ? mysqli_fetch_assoc($resDetallesFacturacion) : null)) {
 							$codigoServicio[] = $rowDetallesFacturacion['id_servicio'];
 
 							$sqlServicio = "SELECT nombre FROM srvservicios WHERE id = '$rowDetallesFacturacion[id_servicio]'";
 							$resServicio = mysqli_query($linkbd, $sqlServicio);
-							while ($rowServicio = mysqli_fetch_assoc($resServicio)) {
+							while ($rowServicio = ($resServicio ? mysqli_fetch_assoc($resServicio) : null)) {
 								$nombreServicio[] = $rowServicio['nombre'];
 							}
 						}
@@ -272,7 +272,7 @@ date_default_timezone_set("America/Bogota");
 						//base srvdetalles_facturacion
 						$sqlDetallesFacturacion = "SELECT id_servicio, id_tipo_cobro, credito, debito FROM srvdetalles_facturacion WHERE numero_facturacion = '$rowReciboCaja[numero_factura]' AND tipo_movimiento = '101'";
 						$resDetallesFacturacion = mysqli_query($linkbd, $sqlDetallesFacturacion);
-						while ($rowDetallesFacturacion = mysqli_fetch_assoc($resDetallesFacturacion)) {
+						while ($rowDetallesFacturacion = ($resDetallesFacturacion ? mysqli_fetch_assoc($resDetallesFacturacion) : null)) {
 							switch ($rowDetallesFacturacion['id_tipo_cobro']) {
 								case 1:
 									$cargoFijo[] = $rowDetallesFacturacion['credito'];
@@ -316,7 +316,7 @@ date_default_timezone_set("America/Bogota");
 							$c++;
 						}
 
-						for ($i = 0; $i < count($cargoFijo); $i++) {
+						for ($i = 0; $i < count(is_array($cargoFijo ?? null) ? $cargoFijo : []); $i++) {
 							//valor total
 							$valorReal[] = $cargoFijo[$i] + $consumoBasico[$i] + $consumoConMedidor[$i] + $contribucion[$i] + $saldoFacturaVencida[$i] + $acuerdoPago[$i] - $subsidio[$i] - $exoneracion[$i];
 
@@ -475,7 +475,7 @@ date_default_timezone_set("America/Bogota");
 					";
 
 
-			for ($x = 0; $x < count($_POST['codigoServicio']); $x++) {
+			for ($x = 0; $x < count(is_array($_POST['codigoServicio'] ?? null) ? $_POST['codigoServicio'] : []); $x++) {
 				echo "
 							<input type='hidden' name='codigoServicio[]' value='" . $_POST['codigoServicio'][$x] . "'/>
 							<input type='hidden' name='nombreServicio[]' value='" . $_POST['nombreServicio'][$x] . "'/>

@@ -79,7 +79,7 @@ date_default_timezone_set("America/Bogota");
 					$nombredividido = array();
 					$nombredividido = explode(" ", $_POST['codnom']);
 
-					for ($i = 0; $i < count($nombredividido); $i++) {
+					for ($i = 0; $i < count(is_array($nombredividido ?? null) ? $nombredividido : []); $i++) {
 						$busqueda = '';
 						$busqueda = "AND concat_ws(' ', nombre1, nombre2, apellido1, apellido2, razonsocial, cedulanit) LIKE '%$nombredividido[$i]%' ";
 
@@ -89,13 +89,13 @@ date_default_timezone_set("America/Bogota");
 
 				$sqlTerceros = "SELECT id_tercero, nombre1, nombre2, apellido1, apellido2, razonsocial, cedulanit FROM terceros WHERE estado = 'S' $crit1 ORDER BY id_tercero DESC";
 				$resTerceros = mysqli_query($linkbd, $sqlTerceros);
-				$encontrados = mysqli_num_rows($resTerceros);
+				$encontrados = ($resTerceros ? mysqli_num_rows($resTerceros) : 0);
 
 				$iter  = 'saludo1a';
 				$iter2 = 'saludo2';
 				$conta = 1;
 
-				while ($rowTerceros = mysqli_fetch_row($resTerceros)) {
+				while ($rowTerceros = ($resTerceros ? mysqli_fetch_row($resTerceros) : null)) {
 					if ($rowTerceros[5] == '') {
 						$nombreTercero = $rowTerceros[1] . ' ' . $rowTerceros[2] . ' ' . $rowTerceros[3] . ' ' . $rowTerceros[4];
 					} else {

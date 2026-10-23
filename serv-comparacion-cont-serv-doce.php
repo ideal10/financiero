@@ -4,7 +4,7 @@ header("Content-Type: text/html;charset=uf8");
 require "comun.inc";
 require "funciones.inc";
 require "funcionesSP.inc.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -237,7 +237,7 @@ if (!checkPermisoLegacy("r", "serv-comparacion-cont-serv-doce.php")) {
 
 				$codigoComprobante = 30;
 				$sqlIdCat = "SELECT id_cat FROM tipo_comprobante WHERE codigo = '$codigoComprobante'";
-				$rowIdCat = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlIdCat));
+				$rowIdCat = (($__q = mysqli_query($linkbd, $sqlIdCat)) ? mysqli_fetch_assoc($__q) : null);
 
 
 				$fec = explode("/", $_POST['fechaini']);
@@ -248,20 +248,20 @@ if (!checkPermisoLegacy("r", "serv-comparacion-cont-serv-doce.php")) {
 
 				$sqlReciboCaja = "SELECT consecutivo, valor_pago, id_cliente, fecha FROM srvrecibo_caja WHERE estado = 'S' AND fecha BETWEEN '$fechaInicial' AND '$fechaFinal' ORDER BY consecutivo ASC";
 				$resReciboCaja = mysqli_query($linkbd, $sqlReciboCaja);
-				while ($rowReciboCaja = mysqli_fetch_assoc($resReciboCaja)) {
+				while ($rowReciboCaja = ($resReciboCaja ? mysqli_fetch_assoc($resReciboCaja) : null)) {
 
 					$valorTotal += $rowReciboCaja['valor_pago'];
 
 					$sqlComprobanteCab = "SELECT fecha FROM comprobante_cab WHERE tipo_comp = $codigoComprobante AND numerotipo = $rowReciboCaja[consecutivo]";
-					$rowComprobanteCab = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlComprobanteCab));
+					$rowComprobanteCab = (($__q = mysqli_query($linkbd, $sqlComprobanteCab)) ? mysqli_fetch_assoc($__q) : null);
 
 					$sqlComprobanteDet = "SELECT SUM(valdebito), SUM(valcredito) FROM comprobante_det WHERE tipo_comp = $codigoComprobante AND numerotipo = $rowReciboCaja[consecutivo] AND LEFT(cuenta,2)='11'";
-					$rowComprobanteDet = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlComprobanteDet));
+					$rowComprobanteDet = (($__q = mysqli_query($linkbd, $sqlComprobanteDet)) ? mysqli_fetch_assoc($__q) : null);
 
 					$valorBanco = $rowComprobanteDet['SUM(valdebito)'];
 
 					$sqlUsuario = "SELECT cod_usuario FROM srvclientes WHERE id = $rowReciboCaja[id_cliente]";
-					$rowUsuario = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlUsuario));
+					$rowUsuario = (($__q = mysqli_query($linkbd, $sqlUsuario)) ? mysqli_fetch_assoc($__q) : null);
 
 					$diferencia = $rowReciboCaja['valor_pago'] - $valorBanco;
 
@@ -328,7 +328,7 @@ if (!checkPermisoLegacy("r", "serv-comparacion-cont-serv-doce.php")) {
 				mysqli_query($linkbd, $queryClearDet);
 
 				$sqlsp = "SELECT fecha, concepto, YEAR(fecha), id_cliente, numero_cuenta, valor_pago FROM srvrecibo_caja WHERE consecutivo = '$_POST[codigoComprobante]'";
-				$rowsp = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlsp));
+				$rowsp = (($__q = mysqli_query($linkbd, $sqlsp)) ? mysqli_fetch_assoc($__q) : null);
 
 				$documento = encuentraDocumentoTerceroConIdCliente($rowsp['id_cliente']);
 				$numeroCuenta = $rowsp['numero_cuenta'];
@@ -368,7 +368,7 @@ if (!checkPermisoLegacy("r", "serv-comparacion-cont-serv-doce.php")) {
 
 			$sqlsp = "SELECT consecutivo, fecha, concepto, YEAR(fecha), id_cliente, numero_cuenta, valor_pago  FROM srvrecibo_caja WHERE fecha BETWEEN '$fechaInicial' AND '$fechaFinal' ORDER BY consecutivo ASC";
 			$ressp = mysqli_query($linkbd, $sqlsp);
-			while ($rowsp = mysqli_fetch_assoc($ressp)) {
+			while ($rowsp = ($ressp ? mysqli_fetch_assoc($ressp) : null)) {
 
 				$tipoComprobante = 30;
 

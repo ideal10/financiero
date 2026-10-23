@@ -3,7 +3,7 @@
 	require "comun.inc";
 	require "funciones.inc";
 	ini_set('max_execution_time',99999999);
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$linkbd = conectar_v7();
 	$objPHPExcel = new PHPExcel();// Crea un nuevo objeto PHPExcel
 	$objReader = PHPExcel_IOFactory::createReader('Excel2007');// Leemos un archivo Excel 2007
@@ -19,7 +19,7 @@
 	// Agregar Informacion
 	$i=2;
 	
-	for($ii=0;$ii<count ($_POST['codUsuario']);$ii++)
+	for($ii=0;$ii<count(is_array($_POST['codUsuario'] ?? null) ? $_POST['codUsuario'] : []);$ii++)
 	{
 		$filbor="A".$i.":F".$i;
 		$objPHPExcel-> getActiveSheet ()

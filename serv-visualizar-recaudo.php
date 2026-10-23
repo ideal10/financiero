@@ -4,7 +4,7 @@ header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -80,7 +80,7 @@ date_default_timezone_set("America/Bogota");
             $codigoRecaudo = $_GET['codRec'];
 
             $sqlRecaudo = "SELECT RF.codigo_recaudo, RF.id_cliente, RF.cod_usuario, RF.documento, RF.suscriptor, RF.numero_factura, RF.fecha_recaudo, RF.medio_pago, RF.numero_cuenta, RF.concepto, RF.valor_pago, RF.usuario, RF.estado FROM srv_recaudo_factura AS RF WHERE RF.codigo_recaudo = $codigoRecaudo";
-            $rowRecaudo = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlRecaudo));
+            $rowRecaudo = (($__q = mysqli_query($linkbd, $sqlRecaudo)) ? mysqli_fetch_assoc($__q) : null);
 
             $_POST['numeroRecaudo'] = $rowRecaudo['codigo_recaudo'];
             $_POST['numeroFactura'] = $rowRecaudo['numero_factura'];
@@ -94,7 +94,7 @@ date_default_timezone_set("America/Bogota");
             $_POST['modoRecaudo'] = $rowRecaudo['medio_pago'];
 
             $sqlBancos = "SELECT ncuentaban FROM tesobancosctas WHERE cuenta = '$rowRecaudo[numero_cuenta]'";
-            $rowBancos = mysqli_fetch_row(mysqli_query($linkbd, $sqlBancos));
+            $rowBancos = (($__q = mysqli_query($linkbd, $sqlBancos)) ? mysqli_fetch_row($__q) : null);
 
             $_POST['cuentaRecaudo'] = $rowBancos[0];
 
@@ -103,20 +103,20 @@ date_default_timezone_set("America/Bogota");
 
             if ($_POST['modoRecaudo'] == "banco") {
                 $sqlBanco = "SELECT nombre FROM cuentasnicsp WHERE cuenta = '$rowRecaudo[numero_cuenta]' ";
-                $rowBanco = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlBanco));
+                $rowBanco = (($__q = mysqli_query($linkbd, $sqlBanco)) ? mysqli_fetch_assoc($__q) : null);
 
                 $_POST['cuentaBanco'] = $rowBanco['nombre'];
             }
 
             $sqlCorte = "SELECT id_corte FROM srvcortes_detalle WHERE numero_facturacion = $_POST[numeroFactura]";
-            $rowCorte = mysqli_fetch_row(mysqli_query($linkbd, $sqlCorte));
+            $rowCorte = (($__q = mysqli_query($linkbd, $sqlCorte)) ? mysqli_fetch_row($__q) : null);
 
             $sql = "SET lc_time_names = 'es_ES'";
             mysqli_query($linkbd, $sql);
 
             $sqlr = "SELECT numero_corte, UPPER(MONTHNAME(fecha_inicial)), UPPER(MONTHNAME(fecha_final)), YEAR(fecha_inicial), YEAR(fecha_final) FROM srvcortes WHERE numero_corte = $rowCorte[0]";
             $resp = mysqli_query($linkbd, $sqlr);
-            $row = mysqli_fetch_row($resp);
+            $row = ($resp ? mysqli_fetch_row($resp) : null);
 
             $corte = $row[0] . " - " . $row[1] . " " . $row[3] . " - " . $row[2] . " " . $row[4];
 

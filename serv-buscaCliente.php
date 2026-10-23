@@ -3,7 +3,7 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=uf8");
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -266,7 +266,7 @@ if (!checkPermisoLegacy("r", "serv-crearCliente.php")) {
 				$nombredividido = array();
 				$nombredividido = explode(" ", $_POST['busqueda_tercero']);
 
-				for ($i = 0; $i < count($nombredividido); $i++) {
+				for ($i = 0; $i < count(is_array($nombredividido ?? null) ? $nombredividido : []); $i++) {
 					$busqueda = '';
 					$busqueda = "AND concat_ws(' ', T.nombre1, T.nombre2, T.apellido1, T.apellido2, T.razonsocial, T.cedulanit) LIKE '%$nombredividido[$i]%' ";
 
@@ -278,7 +278,7 @@ if (!checkPermisoLegacy("r", "serv-crearCliente.php")) {
 
 			$resp = mysqli_query($linkbd, $sqlr);
 
-			$_POST['numtop'] = mysqli_num_rows($resp);
+			$_POST['numtop'] = ($resp ? mysqli_num_rows($resp) : 0);
 
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 
@@ -369,7 +369,7 @@ if (!checkPermisoLegacy("r", "serv-crearCliente.php")) {
 			$iter2 = 'saludo2';
 			$filas = 1;
 
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 				$con2 = $con + $_POST['numpos'];
 				if ($row[10] == 'S') {
 					$imgsem = "src='imagenes/sema_verdeON.jpg' title='Activo'";

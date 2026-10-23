@@ -4,7 +4,7 @@ header("Content-Type: text/html;charset=iso-8859-1");
 require "comun.inc";
 require "funciones.inc";
 require "funcionesSP.inc.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 date_default_timezone_set("America/Bogota");
@@ -191,14 +191,14 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		if (@$_POST['oculto'] == "") {
 			$sqlr = "SELECT MIN(id), MAX(id) FROM srvcostos_estandar";
 			$res  = mysqli_query($linkbd, $sqlr);
-			$r    = mysqli_fetch_row($res);
+			$r    = ($res ? mysqli_fetch_row($res) : null);
 
 			$_POST['minimo'] = $r[0];
 			$_POST['maximo'] = $r[1];
 
 			$sqlr = "SELECT * FROM srvcostos_estandar WHERE id='" . $_GET['idban'] . "'";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$row  = mysqli_fetch_row($resp);
+			$row  = ($resp ? mysqli_fetch_row($resp) : null);
 
 			$_POST['codban'] = $row[0];
 			$_POST['codser'] = $row[1];
@@ -212,14 +212,14 @@ $filtro = "'" . $_GET['filtro'] . "'";
 
 			$sqlr = "SELECT nombre FROM srvservicios WHERE id='$row[1]' ORDER BY id";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$row  = mysqli_fetch_row($resp);
+			$row  = ($resp ? mysqli_fetch_row($resp) : null);
 			$_POST['nomser'] = $row[0];
 		}
 
 		if (@$_POST['bser'] == '1') {
 			$sqlr = "SELECT nombre FROM srvservicios WHERE id='" . $_POST['codser'] . "' ORDER BY id";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$row  = mysqli_fetch_row($resp);
+			$row  = ($resp ? mysqli_fetch_row($resp) : null);
 
 			if ($row[0] != '') {
 				$_POST['nomser'] = $row[0];
@@ -281,7 +281,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						<?php
 						$sqlr = "SELECT * FROM conceptoscontables WHERE modulo='10' AND tipo='SS' ORDER BY codigo";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if (@$_POST['concecont'] == $row[0]) {
 								echo "<option class='aumentarTamaño' value='$row[0]' SELECTED>$row[0] - $row[3] - $row[1]</option>";
 							} else {
@@ -300,7 +300,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						<?php
 						$sqlCentroCosto = "SELECT * FROM centrocosto WHERE estado = 'S' AND entidad = 'S' ORDER BY id_cc";
 						$resCentroCosto = mysqli_query($linkbd, $sqlCentroCosto);
-						while ($rowCentroCosto = mysqli_fetch_row($resCentroCosto)) {
+						while ($rowCentroCosto = ($resCentroCosto ? mysqli_fetch_row($resCentroCosto) : null)) {
 							if (@$_POST['cc'] == $rowCentroCosto[0]) {
 								echo "<option class='aumentarTamaño' value='$rowCentroCosto[0]' SELECTED>$rowCentroCosto[0] - $rowCentroCosto[1]</option>";
 							} else {

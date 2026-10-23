@@ -2,7 +2,7 @@
 require "comun.inc";
 require "funciones.inc";
 require "funcionesSP.inc.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -82,12 +82,12 @@ date_default_timezone_set("America/Bogota");
 
 					$sqlReversado = "SELECT factura_origen, motivo, fecha, id FROM srvreversion_factura WHERE corte = '$corteActivo' AND factura_nueva_reversada = '0' $filtroBusqueda";
 					$resReversado = mysqli_query($linkbd, $sqlReversado);
-					$_POST['numtop'] = mysqli_num_rows($resReversado);
+					$_POST['numtop'] = ($resReversado ? mysqli_num_rows($resReversado) : 0);
 
 					$co = 'saludo1a';
 					$co2 = 'saludo2';
 
-					while ($rowReversado = mysqli_fetch_row($resReversado)) {
+					while ($rowReversado = ($resReversado ? mysqli_fetch_row($resReversado) : null)) {
 						echo
 						"<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" ";
 

@@ -2,7 +2,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -150,7 +150,7 @@ date_default_timezone_set("America/Bogota");
             //sacar el consecutivo 
             $sqlr = "SELECT * FROM conceptoscontables WHERE conceptoscontables.modulo='10' AND conceptoscontables.tipo='AP' $crit1 ORDER BY conceptoscontables.codigo";
             $resp = mysqli_query($linkbd, $sqlr);
-            $ntr = mysqli_num_rows($resp);
+            $ntr = ($resp ? mysqli_num_rows($resp) : 0);
 
             $_POST['numtop'] = $ntr;
             $nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
@@ -242,10 +242,10 @@ date_default_timezone_set("America/Bogota");
             $iter2 = 'saludo2';
             $filas = 1;
 
-            while ($row = mysqli_fetch_row($resp)) {
+            while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
                 $sq = "SELECT fechainicial FROM conceptoscontables_det WHERE codigo='$row[0]' AND modulo='$row[2]' AND tipo='$row[3]'";
                 $rs = mysqli_query($linkbd, $sq);
-                $rw = mysqli_fetch_row($rs);
+                $rw = ($rs ? mysqli_fetch_row($rs) : null);
 
                 if ($gidcta != "") {
                     if ($gidcta == $row[0]) {

@@ -3,7 +3,7 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=iso-8859-1");
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -160,7 +160,7 @@ date_default_timezone_set("America/Bogota");
 						$sqlTipoUso = "SELECT id,nombre FROM srvtipo_uso WHERE estado = 'S' ";
 						$resTipoUso = mysqli_query($linkbd, $sqlTipoUso);
 
-						while ($rowTipoUso = mysqli_fetch_row($resTipoUso)) {
+						while ($rowTipoUso = ($resTipoUso ? mysqli_fetch_row($resTipoUso) : null)) {
 							if ($_POST['tipoUso'] == $rowTipoUso[0]) {
 								echo "<option value='$rowTipoUso[0]' SELECTED>$rowTipoUso[1]</option>";
 							} else {

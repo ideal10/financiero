@@ -5,7 +5,7 @@ require "comun.inc";
 require "funciones.inc";
 require "funcionesSP.inc.php";
 ini_set('max_execution_time', 99999999);
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -96,7 +96,7 @@ date_default_timezone_set("America/Bogota");
 
 						$sqlr = "SELECT numero_corte, UPPER(MONTHNAME(fecha_inicial)), UPPER(MONTHNAME(fecha_final)), YEAR(fecha_inicial), YEAR(fecha_final) FROM srvcortes WHERE numero_corte > 0";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if (@$_POST['corte'] == $row[0]) {
 								echo "<option class='aumentarTamaño' value='$row[0]' SELECTED>$row[1] $row[3] - $row[2] $row[4]</option>";
 							} else {
@@ -203,15 +203,15 @@ date_default_timezone_set("America/Bogota");
 
 					$sqlUsuariosCorte = "SELECT DISTINCT id_cliente FROM srvcortes_detalle WHERE id_corte = '$_POST[corte]' ORDER BY numero_facturacion ASC";
 					$resUsuariosCorte = mysqli_query($linkbd, $sqlUsuariosCorte);
-					$encontrados = mysqli_num_rows($resUsuariosCorte);
-					while ($rowUsuariosCorte = mysqli_fetch_row($resUsuariosCorte)) {
+					$encontrados = ($resUsuariosCorte ? mysqli_num_rows($resUsuariosCorte) : 0);
+					while ($rowUsuariosCorte = ($resUsuariosCorte ? mysqli_fetch_row($resUsuariosCorte) : null)) {
 						$sqlInformacionUsuario = "SELECT cod_usuario, id_barrio, id_estrato, id_ruta, codigo_ruta FROM srvclientes WHERE id = '$rowUsuariosCorte[0]'";
 						$resInformacionUsuario = mysqli_query($linkbd, $sqlInformacionUsuario);
-						$rowInformacionUsuario = mysqli_fetch_row($resInformacionUsuario);
+						$rowInformacionUsuario = ($resInformacionUsuario ? mysqli_fetch_row($resInformacionUsuario) : null);
 
 						$sqlVisualizarFactura = "SELECT num_factura, nombre_suscriptor FROM srvfacturas WHERE cliente = '$rowUsuariosCorte[0]' AND corte = '$_POST[corte]'";
 						$resVisualizarFactura = mysqli_query($linkbd, $sqlVisualizarFactura);
-						$rowVisualizarFactura = mysqli_fetch_row($resVisualizarFactura);
+						$rowVisualizarFactura = ($resVisualizarFactura ? mysqli_fetch_row($resVisualizarFactura) : null);
 
 						$numeroFactura = $rowVisualizarFactura[0];
 						$codigoUsuario = $rowInformacionUsuario[0];
@@ -220,7 +220,7 @@ date_default_timezone_set("America/Bogota");
 						$nombreBarrio = 'Barrio no encontrado';
 
 						$sqlBarrio = "SELECT nombre FROM srvbarrios WHERE id = $rowInformacionUsuario[1]";
-						$rowBarrio = mysqli_fetch_row(mysqli_query($linkbd, $sqlBarrio));
+						$rowBarrio = (($__q = mysqli_query($linkbd, $sqlBarrio)) ? mysqli_fetch_row($__q) : null);
 
 						if ($rowBarrio[0] != '') {
 							$nombreBarrio = $rowBarrio[0];
@@ -237,7 +237,7 @@ date_default_timezone_set("America/Bogota");
 
 						$sqlDireccion = "SELECT direccion FROM srvdireccion_cliente WHERE id_cliente = '$rowUsuariosCorte[0]'";
 						$resDireccion = mysqli_query($linkbd, $sqlDireccion);
-						$rowDireccion = mysqli_fetch_assoc($resDireccion);
+						$rowDireccion = ($resDireccion ? mysqli_fetch_assoc($resDireccion) : null);
 
 						$direccion = $rowDireccion['direccion'];
 
@@ -264,13 +264,13 @@ date_default_timezone_set("America/Bogota");
 
 							$sqlServicios = "SELECT id, nombre FROM srvservicios ORDER BY id ASC";
 							$resServicios = mysqli_query($linkbd, $sqlServicios);
-							while ($rowServicios = mysqli_fetch_row($resServicios)) {
+							while ($rowServicios = ($resServicios ? mysqli_fetch_row($resServicios) : null)) {
 								$sqlAsignacionServicio = "SELECT id_estrato FROM srvasignacion_servicio WHERE id_clientes = $rowUsuariosCorte[0] AND id_servicio = $rowServicios[0]";
-								$rowAsignacionServicio = mysqli_fetch_row(mysqli_query($linkbd, $sqlAsignacionServicio));
+								$rowAsignacionServicio = (($__q = mysqli_query($linkbd, $sqlAsignacionServicio)) ? mysqli_fetch_row($__q) : null);
 
 								$query = "SELECT descripcion FROM srvestratos WHERE id = $rowAsignacionServicio[0]";
 								$resp = mysqli_query($linkbd, $query);
-								$row = mysqli_fetch_row($resp);
+								$row = ($resp ? mysqli_fetch_row($resp) : null);
 
 								if ($row[0] != '' && isset($row[0])) {
 									$resultado = $row[0];
@@ -282,14 +282,14 @@ date_default_timezone_set("America/Bogota");
 
 								$sqlVisualizarFactura = "SELECT num_factura, nombre_suscriptor FROM srvfacturas WHERE cliente = '$rowUsuariosCorte[0]' AND corte = '$_POST[corte]' AND id_servicio = '$rowServicios[0]'";
 								$resVisualizarFactura = mysqli_query($linkbd, $sqlVisualizarFactura);
-								$rowVisualizarFactura = mysqli_fetch_row($resVisualizarFactura);
+								$rowVisualizarFactura = ($resVisualizarFactura ? mysqli_fetch_row($resVisualizarFactura) : null);
 
 								$servicio = $rowServicios[1];
 
 								$estado = 'No';
 
 								$sqlAsignacionServicio = "SELECT cargo_fijo FROM srvasignacion_servicio WHERE id_clientes = $rowUsuariosCorte[0] AND id_servicio = $rowServicios[0]";
-								$rowAsignacionServicio = mysqli_fetch_row(mysqli_query($linkbd, $sqlAsignacionServicio));
+								$rowAsignacionServicio = (($__q = mysqli_query($linkbd, $sqlAsignacionServicio)) ? mysqli_fetch_row($__q) : null);
 
 								if ($rowAsignacionServicio[0] == 'S') {
 									$estado = 'Si';
@@ -301,7 +301,7 @@ date_default_timezone_set("America/Bogota");
 								$estado = 'No';
 
 								$sqlAsignacionServicio = "SELECT consumo FROM srvasignacion_servicio WHERE id_clientes = $rowUsuariosCorte[0] AND id_servicio = $rowServicios[0]";
-								$rowAsignacionServicio = mysqli_fetch_row(mysqli_query($linkbd, $sqlAsignacionServicio));
+								$rowAsignacionServicio = (($__q = mysqli_query($linkbd, $sqlAsignacionServicio)) ? mysqli_fetch_row($__q) : null);
 
 								if ($rowAsignacionServicio[0] == 'S') {
 									$estado = 'Si';
@@ -313,7 +313,7 @@ date_default_timezone_set("America/Bogota");
 
 								$sql = "SELECT id_medidor FROM srvasignacion_servicio WHERE id_clientes = $rowUsuariosCorte[0] AND id_servicio = $rowServicios[0]";
 								$res = mysqli_query($linkbd, $sql);
-								$row = mysqli_fetch_row($res);
+								$row = ($res ? mysqli_fetch_row($res) : null);
 
 								if ($row[0] != '') {
 									$medidor = $row[0];
@@ -324,7 +324,7 @@ date_default_timezone_set("America/Bogota");
 
 								$sqlLecturaAnt = "SELECT lectura_medidor FROM srvlectura WHERE corte = $corteAnt AND id_cliente = $rowUsuariosCorte[0] AND id_servicio = '$rowServicios[0]'";
 								$resLecturaAnt = mysqli_query($linkbd, $sqlLecturaAnt);
-								$rowLecturaAnt = mysqli_fetch_row($resLecturaAnt);
+								$rowLecturaAnt = ($resLecturaAnt ? mysqli_fetch_row($resLecturaAnt) : null);
 
 								if ($rowLecturaAnt[0] != '') {
 									$lecturaAnt = $rowLecturaAnt[0];
@@ -334,7 +334,7 @@ date_default_timezone_set("America/Bogota");
 
 								$sqlLecturaAct = "SELECT lectura_medidor FROM srvlectura WHERE corte = $_POST[corte] AND id_cliente = $rowUsuariosCorte[0] AND id_servicio = '$rowServicios[0]'";
 								$resLecturaAct = mysqli_query($linkbd, $sqlLecturaAct);
-								$rowLecturaAct = mysqli_fetch_row($resLecturaAct);
+								$rowLecturaAct = ($resLecturaAct ? mysqli_fetch_row($resLecturaAct) : null);
 
 								if ($rowLecturaAct[0] != '') {
 									$lecturaAct = $rowLecturaAct[0];
@@ -344,7 +344,7 @@ date_default_timezone_set("America/Bogota");
 
 								$sqlConsumo = "SELECT consumo FROM srvlectura WHERE corte = $_POST[corte] AND id_cliente = $rowUsuariosCorte[0] AND id_servicio = '$rowServicios[0]'";
 								$resConsumo = mysqli_query($linkbd, $sqlConsumo);
-								$rowConsumo = mysqli_fetch_row($resConsumo);
+								$rowConsumo = ($resConsumo ? mysqli_fetch_row($resConsumo) : null);
 
 								if ($rowConsumo[0] != '') {
 									$consumo = $rowConsumo[0];
@@ -352,7 +352,7 @@ date_default_timezone_set("America/Bogota");
 
 								$sqlFacturas = "SELECT cargo_f, consumo_b, consumo_c, consumo_s, subsidio_cf, subsidio_cb, subsidio_cc, subsidio_cs, contribucion_cf, contribucion_cb, contribucion_cc, contribucion_cs, deuda_anterior, abonos, acuerdo_pago, venta_medidor, interes_mora, alumbrado, estado FROM srvfacturas WHERE cliente = $rowUsuariosCorte[0] AND corte = $_POST[corte] AND id_servicio = $rowServicios[0]";
 								$resFacturas = mysqli_query($linkbd, $sqlFacturas);
-								$rowFacturas = mysqli_fetch_row($resFacturas);
+								$rowFacturas = ($resFacturas ? mysqli_fetch_row($resFacturas) : null);
 
 								$cf = 0;
 								$cb = 0;
@@ -421,7 +421,7 @@ date_default_timezone_set("America/Bogota");
 
 									$sqlcomponentesTarifarios = "SELECT TBL, TRT, TDT, TFR FROM srvcomponentes_tarifarios_aseo";
 									$rescomponentesTarifarios = mysqli_query($linkbd, $sqlcomponentesTarifarios);
-									$rowcomponentesTarifarios = mysqli_fetch_row($rescomponentesTarifarios);
+									$rowcomponentesTarifarios = ($rescomponentesTarifarios ? mysqli_fetch_row($rescomponentesTarifarios) : null);
 
 									$TBL = $rowcomponentesTarifarios[0] / 100;
 									$TRT = $rowcomponentesTarifarios[1] / 100;

@@ -2,7 +2,7 @@
 require "comun.inc";
 require "funciones.inc";
 require "funcionesSP.inc.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -89,7 +89,7 @@ date_default_timezone_set("America/Bogota");
 
 					$sqlr = "SELECT D.id, D.id_cliente, D.id_corte, D.numero_facturacion, D.estado_pago, C.id_tercero, C.cod_usuario FROM srvcortes_detalle AS D INNER JOIN srvclientes AS C ON D.id_cliente = C.id WHERE D.id_cliente = '$_POST[id_cliente]' AND D.estado_pago = 'S' $cond";
 					$resp = mysqli_query($linkbd, $sqlr);
-					$_POST['numtop'] = mysqli_num_rows($resp);
+					$_POST['numtop'] = ($resp ? mysqli_num_rows($resp) : 0);
 
 					$sqlr = "SELECT D.id, D.id_cliente, D.id_corte, D.numero_facturacion, D.estado_pago, C.id_tercero, C.cod_usuario FROM srvcortes_detalle AS D INNER JOIN srvclientes AS C ON D.id_cliente = C.id WHERE D.id_cliente = '$_POST[id_cliente]' AND D.estado_pago = 'S' $cond";
 
@@ -98,12 +98,12 @@ date_default_timezone_set("America/Bogota");
 					$co = 'saludo1a';
 					$co2 = 'saludo2';
 
-					while ($row = mysqli_fetch_row($resp)) {
+					while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 						$nombre = encuentraNombreTerceroConIdCliente($row[1]);
 
 						$sqlValor = "SELECT SUM(credito), SUM(debito) FROM srvdetalles_facturacion WHERE corte = '$row[2]' AND numero_facturacion = '$row[3]' AND id_cliente = '$_POST[id_cliente]' AND tipo_movimiento = '101' ";
 						$resValor = mysqli_query($linkbd, $sqlValor);
-						$rowValor = mysqli_fetch_row($resValor);
+						$rowValor = ($resValor ? mysqli_fetch_row($resValor) : null);
 
 						$total = $rowValor[0] - $rowValor[1];
 						echo

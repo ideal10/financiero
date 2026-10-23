@@ -3,7 +3,7 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=iso-8859-1");
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 date_default_timezone_set("America/Bogota");
@@ -303,7 +303,7 @@ if (!checkPermisoLegacy("w", "serv-acuerdosDePagoBuscar.php")) {
 						<?php
 						$sqlr = "SELECT * FROM srvtipo_movimiento WHERE codigo = '02' AND tipo_movimiento = '2' ";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if (@$_POST['tipoMovimiento'] == $row[0]) {
 								echo "<option class='aumentarTamaño' value='$row[1]$row[0]' SELECTED>$row[1]$row[0] - $row[2]</option>";
 							} else {
@@ -373,7 +373,7 @@ if (!checkPermisoLegacy("w", "serv-acuerdosDePagoBuscar.php")) {
 
 				$sqlCuentaCaja = "SELECT cuentacaja FROM tesoparametros";
 				$resCuentaCaja = mysqli_query($linkbd, $sqlCuentaCaja);
-				$rowCuentaCaja = mysqli_fetch_row($resCuentaCaja);
+				$rowCuentaCaja = ($resCuentaCaja ? mysqli_fetch_row($resCuentaCaja) : null);
 
 				$cuentaCaja = $rowCuentaCaja[0];
 			} else if ($_POST['modoRecaudo'] == 'banco') {
@@ -388,7 +388,7 @@ if (!checkPermisoLegacy("w", "serv-acuerdosDePagoBuscar.php")) {
 			//validar si ya tiene un acuerdo vigente este cliente
 			$sqlvalidar = "SELECT id FROM srvacuerdos_pago WHERE id_cliente = '$_POST[cliente]' AND estado = 'S' ";
 			$resvalidar = mysqli_query($linkbd, $sqlvalidar);
-			$rowvalidar = mysqli_fetch_row($resvalidar);
+			$rowvalidar = ($resvalidar ? mysqli_fetch_row($resvalidar) : null);
 
 			if (!isset($rowvalidar[0])) {
 				$sqlCorteDetalles = "UPDATE srvcortes_detalle SET estado_pago = 'A' WHERE id_corte = '$_POST[corte]' AND numero_facturacion = '$_POST[numeroFactura]' ";
@@ -397,22 +397,22 @@ if (!checkPermisoLegacy("w", "serv-acuerdosDePagoBuscar.php")) {
 				//Extinción de deuda
 				$sql = "SELECT credito FROM srvdetalles_facturacion WHERE numero_facturacion = '$_POST[numeroFactura]' AND id_tipo_cobro = 8 AND tipo_movimiento = '101'";
 				$res = mysqli_query($linkbd, $sql);
-				$row = mysqli_fetch_row($res);
+				$row = ($res ? mysqli_fetch_row($res) : null);
 
 				if ($row[0] > 0) //validar cuando la factura tenga saldo
 				{
 					$sql = "SELECT * FROM srvcortes_detalle WHERE (estado_pago = 'P' OR estado_pago = 'A') AND id_cliente = '$_POST[cliente]' ORDER BY id DESC LIMIT 1"; //buscamos el ultimo corte que se pago
 					$res = mysqli_query($linkbd, $sql);
-					$row = mysqli_fetch_row($res);
+					$row = ($res ? mysqli_fetch_row($res) : null);
 
 					if ($row[0] != '') //si el cliente ya tiene pagos solo tomara las facturas que tenga vencida y aún no ha pagado
 					{
 						$sql = "SELECT * FROM srvcortes_detalle WHERE estado_pago = 'V' AND id_cliente = '$_POST[cliente]' AND id > $row[0] "; //buscamos los cortes vencidos luego del que se pago
 						$res = mysqli_query($linkbd, $sql);
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 							$sqlDetalles = "SELECT id_tipo_cobro, credito, debito FROM srvdetalles_facturacion WHERE numero_facturacion = '$row[3]' ";
 							$resDetalles = mysqli_query($linkbd, $sqlDetalles);
-							while ($rowDetalles = mysqli_fetch_row($resDetalles)) {
+							while ($rowDetalles = ($resDetalles ? mysqli_fetch_row($resDetalles) : null)) {
 								switch ($rowDetalles[0]) {
 									case 1:
 										$saldoCargoFijo = $saldoCargoFijo + $rowDetalles[1];
@@ -444,10 +444,10 @@ if (!checkPermisoLegacy("w", "serv-acuerdosDePagoBuscar.php")) {
 					{
 						$sql = "SELECT * FROM srvcortes_detalle WHERE estado_pago = 'V' AND id_cliente = '$_POST[cliente]'"; //buscamos los cortes vencidos luego del que se pago
 						$res = mysqli_query($linkbd, $sql);
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 							$sqlDetalles = "SELECT id_tipo_cobro, credito, debito FROM srvdetalles_facturacion WHERE numero_facturacion = '$row[3]' ";
 							$resDetalles = mysqli_query($linkbd, $sqlDetalles);
-							while ($rowDetalles = mysqli_fetch_row($resDetalles)) {
+							while ($rowDetalles = ($resDetalles ? mysqli_fetch_row($resDetalles) : null)) {
 								switch ($rowDetalles[0]) {
 									case 1:
 										$saldoCargoFijo = $saldoCargoFijo + $rowDetalles[1];
@@ -483,7 +483,7 @@ if (!checkPermisoLegacy("w", "serv-acuerdosDePagoBuscar.php")) {
 
 				$codigoComprobante = '39';
 
-				while ($rowConsultaTipoCobro = mysqli_fetch_row($resConsultaTipoCobro)) {
+				while ($rowConsultaTipoCobro = ($resConsultaTipoCobro ? mysqli_fetch_row($resConsultaTipoCobro) : null)) {
 					switch ($rowConsultaTipoCobro[1]) {
 						case 1: //comprobante det cargo fijo
 							//echo "hola";	
@@ -491,15 +491,15 @@ if (!checkPermisoLegacy("w", "serv-acuerdosDePagoBuscar.php")) {
 
 							$sqlServicio = "SELECT concepto,cc FROM srvservicios WHERE id = '$rowConsultaTipoCobro[0]' ";
 							$resServicio = mysqli_query($linkbd, $sqlServicio);
-							$rowServicio = mysqli_fetch_row($resServicio);
+							$rowServicio = ($resServicio ? mysqli_fetch_row($resServicio) : null);
 
 							$sqlCliente = "SELECT id_tercero FROM srvclientes WHERE id = '$_POST[cliente]' ";
 							$resCliente = mysqli_query($linkbd, $sqlCliente);
-							$rowCliente = mysqli_fetch_row($resCliente);
+							$rowCliente = ($resCliente ? mysqli_fetch_row($resCliente) : null);
 
 							$sqlTerceros = "SELECT cedulanit FROM terceros WHERE id_tercero = '$rowCliente[0]' ";
 							$resTerceros = mysqli_query($linkbd, $sqlTerceros);
-							$rowTerceros = mysqli_fetch_row($resTerceros);
+							$rowTerceros = ($resTerceros ? mysqli_fetch_row($resTerceros) : null);
 
 							$concepto = concepto_cuentasn2($rowServicio[0], 'SS', 10, $rowServicio[1], $fechaAcuerdo);
 
@@ -516,17 +516,17 @@ if (!checkPermisoLegacy("w", "serv-acuerdosDePagoBuscar.php")) {
 							$consumoBasico = $rowConsultaTipoCobro[2] + $saldoConsumoBasico;
 							$sqlCliente = "SELECT id_tercero, id_estrato FROM srvclientes WHERE id = '$_POST[cliente]' ";
 							$resCliente = mysqli_query($linkbd, $sqlCliente);
-							$rowCliente = mysqli_fetch_row($resCliente);
+							$rowCliente = ($resCliente ? mysqli_fetch_row($resCliente) : null);
 
 							$sqlTerceros = "SELECT cedulanit FROM terceros WHERE id_tercero = '$rowCliente[0]' ";
 							$resTerceros = mysqli_query($linkbd, $sqlTerceros);
-							$rowTerceros = mysqli_fetch_row($resTerceros);
+							$rowTerceros = ($resTerceros ? mysqli_fetch_row($resTerceros) : null);
 
 							$vigencia = date('Y');
 
 							$sqlServicio = "SELECT concepto_contable,centro_costo FROM srvcostos_estandar WHERE id_servicio = '$rowConsultaTipoCobro[0]' AND id_estrato = '$rowCliente[1]'";
 							$resServicio = mysqli_query($linkbd, $sqlServicio);
-							$rowServicio = mysqli_fetch_row($resServicio);
+							$rowServicio = ($resServicio ? mysqli_fetch_row($resServicio) : null);
 
 							$concepto = concepto_cuentasn2($rowServicio[0], 'CB', 10, $rowServicio[1], $fechaAcuerdo);
 
@@ -542,15 +542,15 @@ if (!checkPermisoLegacy("w", "serv-acuerdosDePagoBuscar.php")) {
 
 							$sqlCliente = "SELECT id_tercero, id_estrato FROM srvclientes WHERE id = '$_POST[cliente]' ";
 							$resCliente = mysqli_query($linkbd, $sqlCliente);
-							$rowCliente = mysqli_fetch_row($resCliente);
+							$rowCliente = ($resCliente ? mysqli_fetch_row($resCliente) : null);
 
 							$sqlTerceros = "SELECT cedulanit FROM terceros WHERE id_tercero = '$rowCliente[0]' ";
 							$resTerceros = mysqli_query($linkbd, $sqlTerceros);
-							$rowTerceros = mysqli_fetch_row($resTerceros);
+							$rowTerceros = ($resTerceros ? mysqli_fetch_row($resTerceros) : null);
 
 							$sqlServicio = "SELECT concepto_contable,centro_costo FROM srvtarifas WHERE id_servicio = '$rowConsultaTipoCobro[0]' AND id_estrato = '$rowCliente[1]' ";
 							$resServicio = mysqli_query($linkbd, $sqlServicio);
-							$rowServicio = mysqli_fetch_row($resServicio);
+							$rowServicio = ($resServicio ? mysqli_fetch_row($resServicio) : null);
 
 							$concepto = concepto_cuentasn2($rowServicio[0], 'CL', 10, $rowServicio[1], $fechaAcuerdo);
 
@@ -566,23 +566,23 @@ if (!checkPermisoLegacy("w", "serv-acuerdosDePagoBuscar.php")) {
 
 							$sqlAsignacionOtroCobro = "SELECT id_otro_cobro FROM srvasignacion_otroscobros WHERE id_cliente = '$_POST[cliente]' ";
 							$resAsignacionOtroCobro = mysqli_query($linkbd, $sqlAsignacionOtroCobro);
-							$rowAsignacionOtroCobro = mysqli_fetch_row($resAsignacionOtroCobro);
+							$rowAsignacionOtroCobro = ($resAsignacionOtroCobro ? mysqli_fetch_row($resAsignacionOtroCobro) : null);
 
 							$sqlOtroCobro = "SELECT concepto FROM srvotroscobros WHERE id = '$rowAsignacionOtroCobro[0]' ";
 							$resOtroCobro = mysqli_query($linkbd, $sqlOtroCobro);
-							$rowOtroCobro = mysqli_fetch_row($resOtroCobro);
+							$rowOtroCobro = ($resOtroCobro ? mysqli_fetch_row($resOtroCobro) : null);
 
 							$sqlServicio = "SELECT cc FROM srvservicios WHERE id = '$rowConsultaTipoCobro[0]' ";
 							$resServicio = mysqli_query($linkbd, $sqlServicio);
-							$rowServicio = mysqli_fetch_row($resServicio);
+							$rowServicio = ($resServicio ? mysqli_fetch_row($resServicio) : null);
 
 							$sqlCliente = "SELECT id_tercero FROM srvclientes WHERE id = '$_POST[cliente]' ";
 							$resCliente = mysqli_query($linkbd, $sqlCliente);
-							$rowCliente = mysqli_fetch_row($resCliente);
+							$rowCliente = ($resCliente ? mysqli_fetch_row($resCliente) : null);
 
 							$sqlTerceros = "SELECT cedulanit FROM terceros WHERE id_tercero = '$rowCliente[0]' ";
 							$resTerceros = mysqli_query($linkbd, $sqlTerceros);
-							$rowTerceros = mysqli_fetch_row($resTerceros);
+							$rowTerceros = ($resTerceros ? mysqli_fetch_row($resTerceros) : null);
 
 							$concepto = concepto_cuentasn2($rowOtroCobro[0], 'SO', 10, $rowServicio[0], $fechaAcuerdo);
 
@@ -602,19 +602,19 @@ if (!checkPermisoLegacy("w", "serv-acuerdosDePagoBuscar.php")) {
 
 							$sqlCliente = "SELECT id_tercero,id_estrato FROM srvclientes WHERE id = '$_POST[cliente]' ";
 							$resCliente = mysqli_query($linkbd, $sqlCliente);
-							$rowCliente = mysqli_fetch_row($resCliente);
+							$rowCliente = ($resCliente ? mysqli_fetch_row($resCliente) : null);
 
 							$sqlTerceros = "SELECT cedulanit FROM terceros WHERE id_tercero = '$rowCliente[0]' ";
 							$resTerceros = mysqli_query($linkbd, $sqlTerceros);
-							$rowTerceros = mysqli_fetch_row($resTerceros);
+							$rowTerceros = ($resTerceros ? mysqli_fetch_row($resTerceros) : null);
 
 							$sqlServicio = "SELECT cc FROM srvservicios WHERE id = '$rowConsultaTipoCobro[0]' ";
 							$resServicio = mysqli_query($linkbd, $sqlServicio);
-							$rowServicio = mysqli_fetch_row($resServicio);
+							$rowServicio = ($resServicio ? mysqli_fetch_row($resServicio) : null);
 
 							$sqlSubsidio = "SELECT concepto FROM srvsubsidios WHERE id_estrato = '$rowCliente[1]' AND vigencia = '$añoActual'";
 							$resSubsidio = mysqli_query($linkbd, $sqlSubsidio);
-							$rowSubsidio = mysqli_fetch_row($resSubsidio);
+							$rowSubsidio = ($resSubsidio ? mysqli_fetch_row($resSubsidio) : null);
 
 							$concepto = concepto_cuentasn2($rowSubsidio[0], 'SB', 10, $rowServicio[0], $fechaAcuerdo);
 
@@ -631,19 +631,19 @@ if (!checkPermisoLegacy("w", "serv-acuerdosDePagoBuscar.php")) {
 
 							$sqlCliente = "SELECT id_tercero,id_estrato FROM srvclientes WHERE id = '$_POST[cliente]' ";
 							$resCliente = mysqli_query($linkbd, $sqlCliente);
-							$rowCliente = mysqli_fetch_row($resCliente);
+							$rowCliente = ($resCliente ? mysqli_fetch_row($resCliente) : null);
 
 							$sqlTerceros = "SELECT cedulanit FROM terceros WHERE id_tercero = '$rowCliente[0]' ";
 							$resTerceros = mysqli_query($linkbd, $sqlTerceros);
-							$rowTerceros = mysqli_fetch_row($resTerceros);
+							$rowTerceros = ($resTerceros ? mysqli_fetch_row($resTerceros) : null);
 
 							$sqlServicio = "SELECT cc FROM srvservicios WHERE id = '$rowConsultaTipoCobro[0]' ";
 							$resServicio = mysqli_query($linkbd, $sqlServicio);
-							$rowServicio = mysqli_fetch_row($resServicio);
+							$rowServicio = ($resServicio ? mysqli_fetch_row($resServicio) : null);
 
 							$sqlContribuciones = "SELECT concepto FROM srvcontribuciones WHERE id_estrato = '$rowCliente[1]' ";
 							$resContribuciones = mysqli_query($linkbd, $sqlContribuciones);
-							$rowContribuciones = mysqli_fetch_row($resContribuciones);
+							$rowContribuciones = ($resContribuciones ? mysqli_fetch_row($resContribuciones) : null);
 
 							$concepto = concepto_cuentasn2($rowContribuciones[0], 'SC', 10, $rowServicio[0], $fechaAcuerdo);
 
@@ -661,15 +661,15 @@ if (!checkPermisoLegacy("w", "serv-acuerdosDePagoBuscar.php")) {
 
 							$sqlServicio = "SELECT concepto,cc FROM srvservicios WHERE id = '$rowConsultaTipoCobro[0]' ";
 							$resServicio = mysqli_query($linkbd, $sqlServicio);
-							$rowServicio = mysqli_fetch_row($resServicio);
+							$rowServicio = ($resServicio ? mysqli_fetch_row($resServicio) : null);
 
 							$sqlCliente = "SELECT id_tercero FROM srvclientes WHERE id = '$_POST[cliente]' ";
 							$resCliente = mysqli_query($linkbd, $sqlCliente);
-							$rowCliente = mysqli_fetch_row($resCliente);
+							$rowCliente = ($resCliente ? mysqli_fetch_row($resCliente) : null);
 
 							$sqlTerceros = "SELECT cedulanit FROM terceros WHERE id_tercero = '$rowCliente[0]' ";
 							$resTerceros = mysqli_query($linkbd, $sqlTerceros);
-							$rowTerceros = mysqli_fetch_row($resTerceros);
+							$rowTerceros = ($resTerceros ? mysqli_fetch_row($resTerceros) : null);
 
 							$concepto = concepto_cuentasn2($rowServicio[0], 'SS', 10, $rowServicio[1], $fechaAcuerdo);
 
@@ -691,23 +691,23 @@ if (!checkPermisoLegacy("w", "serv-acuerdosDePagoBuscar.php")) {
 						$otroCobro = $saldoOtroCobro;
 						$sqlAsignacionOtroCobro = "SELECT id_otro_cobro FROM srvasignacion_otroscobros WHERE id_cliente = '$_POST[cliente]' ";
 						$resAsignacionOtroCobro = mysqli_query($linkbd, $sqlAsignacionOtroCobro);
-						$rowAsignacionOtroCobro = mysqli_fetch_row($resAsignacionOtroCobro);
+						$rowAsignacionOtroCobro = ($resAsignacionOtroCobro ? mysqli_fetch_row($resAsignacionOtroCobro) : null);
 
 						$sqlOtroCobro = "SELECT concepto FROM srvotroscobros WHERE id = '$rowAsignacionOtroCobro[0]' ";
 						$resOtroCobro = mysqli_query($linkbd, $sqlOtroCobro);
-						$rowOtroCobro = mysqli_fetch_row($resOtroCobro);
+						$rowOtroCobro = ($resOtroCobro ? mysqli_fetch_row($resOtroCobro) : null);
 
 						$sqlServicio = "SELECT cc FROM srvservicios WHERE id = '$rowConsultaTipoCobro[0]' ";
 						$resServicio = mysqli_query($linkbd, $sqlServicio);
-						$rowServicio = mysqli_fetch_row($resServicio);
+						$rowServicio = ($resServicio ? mysqli_fetch_row($resServicio) : null);
 
 						$sqlCliente = "SELECT id_tercero FROM srvclientes WHERE id = '$_POST[cliente]' ";
 						$resCliente = mysqli_query($linkbd, $sqlCliente);
-						$rowCliente = mysqli_fetch_row($resCliente);
+						$rowCliente = ($resCliente ? mysqli_fetch_row($resCliente) : null);
 
 						$sqlTerceros = "SELECT cedulanit FROM terceros WHERE id_tercero = '$rowCliente[0]' ";
 						$resTerceros = mysqli_query($linkbd, $sqlTerceros);
-						$rowTerceros = mysqli_fetch_row($resTerceros);
+						$rowTerceros = ($resTerceros ? mysqli_fetch_row($resTerceros) : null);
 
 						$concepto = concepto_cuentasn2($rowOtroCobro[0], 'SO', 10, $rowServicio[0], $fechaAcuerdo);
 
@@ -731,7 +731,7 @@ if (!checkPermisoLegacy("w", "serv-acuerdosDePagoBuscar.php")) {
 
 				$sqlDetallesFacturacion = "SELECT id_servicio, id_tipo_cobro, credito, debito FROM srvdetalles_facturacion WHERE numero_facturacion = $_POST[numeroFactura] ORDER BY id_tipo_cobro";
 				$resDetallesFacturacion = mysqli_query($linkbd, $sqlDetallesFacturacion);
-				while ($rowDetallesFacturacion = mysqli_fetch_row($resDetallesFacturacion)) {
+				while ($rowDetallesFacturacion = ($resDetallesFacturacion ? mysqli_fetch_row($resDetallesFacturacion) : null)) {
 					if ($rowDetallesFacturacion[2] > 0) {
 						$sqlCredito = "INSERT INTO srvdetalles_facturacion (corte, id_cliente, numero_facturacion, tipo_movimiento, fecha_movimiento, id_servicio, id_tipo_cobro, credito, debito, saldo, estado) VALUES ('$_POST[corte]', '$_POST[cliente]', '$_POST[numeroFactura]', '$_POST[tipoMovimiento]', '$fechaAcuerdo', $rowDetallesFacturacion[0], $rowDetallesFacturacion[1], 0, $rowDetallesFacturacion[2], 0, 'S')";
 						mysqli_query($linkbd, $sqlCredito);

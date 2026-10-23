@@ -70,13 +70,13 @@ date_default_timezone_set("America/Bogota");
 
 				$sql = "SELECT id, nombre FROM srvrutas WHERE estado = 'S' $crit1";
 				$res = mysqli_query($linkbd, $sql);
-				$encontrados = mysqli_num_rows($res);
+				$encontrados = ($res ? mysqli_num_rows($res) : 0);
 
 				$iter  = 'saludo1a';
 				$iter2 = 'saludo2';
 				$conta = 1;
 
-				while ($row = mysqli_fetch_row($res)) {
+				while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 				?>
 					<tr class='<?php echo $iter ?>' style='text-align:center; text-transform:uppercase;' onclick="agregar('<?php echo $row[0]; ?>', '<?php echo $row[1]; ?>')">
 						<td><?php echo $row[0] ?></td>

@@ -4,7 +4,7 @@ header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
 require "funcionesSP.inc.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -206,7 +206,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				$nombredividido = array();
 				$nombredividido = explode(" ", $_POST['nombreUsuario']);
 
-				for ($i = 0; $i < count($nombredividido); $i++) {
+				for ($i = 0; $i < count(is_array($nombredividido ?? null) ? $nombredividido : []); $i++) {
 					$busqueda = '';
 					$busqueda = "AND concat_ws(' ', T.nombre1, T.nombre2, T.apellido1, T.apellido2, T.razonsocial) LIKE '%$nombredividido[$i]%' ";
 
@@ -226,7 +226,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 
 			$sqlr = "SELECT AC.id, AC.id_cliente, AC.numero_factura, AC.fecha, AC.cuotas_inicial, AC.valor_inicial, AC.cuotas_pagadas, AC.valor_pagado, AC.estado, T.nombre1, T.nombre2, T.apellido1, T.apellido2, T.razonsocial, C.cod_usuario, AC.valor_abono, AC.valor_acuerdo FROM srvacuerdos_pago AS AC INNER JOIN srvclientes AS C ON AC.id_cliente = C.id INNER JOIN terceros AS T ON C.id_tercero = T.id_tercero WHERE AC.id != '' $crit1 ORDER BY id DESC";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$_POST['numtop'] = mysqli_num_rows($resp);
+			$_POST['numtop'] = ($resp ? mysqli_num_rows($resp) : 0);
 
 			$sqlr = "SELECT AC.id, AC.id_cliente, AC.numero_factura, AC.fecha, AC.cuotas_inicial, AC.valor_inicial, AC.cuotas_pagadas, AC.valor_pagado, AC.estado, T.nombre1, T.nombre2, T.apellido1, T.apellido2, T.razonsocial, C.cod_usuario, AC.valor_abono, AC.valor_acuerdo FROM srvacuerdos_pago AS AC INNER JOIN srvclientes AS C ON AC.id_cliente = C.id INNER JOIN terceros AS T ON C.id_tercero = T.id_tercero WHERE AC.id != '' $crit1 ORDER BY id DESC $cond2";
 			$resp1 = mysqli_query($linkbd, $sqlr);
@@ -309,7 +309,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			$iter = 'saludo1a';
 			$iter2 = 'saludo2';
 			$filas = 1;
-			while ($row = mysqli_fetch_row($resp1)) {
+			while ($row = ($resp1 ? mysqli_fetch_row($resp1) : null)) {
 				switch ($row[8]) {
 					case 'S':
 						$imgsem = "<img src='imagenes/sema_amarilloON.jpg' title='Pago Pendiente' style='width:20px;'/>";

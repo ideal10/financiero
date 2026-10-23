@@ -4,7 +4,7 @@ header("Content-Type: text/html;charset=uf8");
 require "comun.inc";
 require "funciones.inc";
 require "funcionesSP.inc.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -153,7 +153,7 @@ if (!checkPermisoLegacy("r", "serv-cierreDiarioDOCE.php")) {
 		}
 
 		if ($_POST['fecha'] != "") {
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+			preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST['fecha'] ?? ''), $fecha);
 			$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 
 			$crit2 = "AND fecha_cierre = '$fechaf' ";
@@ -170,7 +170,7 @@ if (!checkPermisoLegacy("r", "serv-cierreDiarioDOCE.php")) {
 		$sqlr = "SELECT consecutivo_cierre, fecha, fecha_cierre, total_conteo, total_recaudo, total_caja, total_banco FROM srvcierre_diario_cab WHERE estado = 'S' $crit1 $crit2";
 		$resp = mysqli_query($linkbd, $sqlr);
 
-		$_POST['numtop'] = mysqli_num_rows($resp);
+		$_POST['numtop'] = ($resp ? mysqli_num_rows($resp) : 0);
 		$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 
 		$sqlr = "SELECT consecutivo_cierre, fecha, fecha_cierre, total_conteo, total_recaudo, total_caja, total_banco FROM srvcierre_diario_cab WHERE estado = 'S' $crit1 $crit2 ORDER BY consecutivo_cierre DESC $cond2";
@@ -243,7 +243,7 @@ if (!checkPermisoLegacy("r", "serv-cierreDiarioDOCE.php")) {
 				$iter2 = 'saludo2';
 				$filas = 1;
 
-				while ($row = mysqli_fetch_assoc($resp)) {
+				while ($row = ($resp ? mysqli_fetch_assoc($resp) : null)) {
 					$con2 = $con + $_POST['numpos'];
 
 					echo "

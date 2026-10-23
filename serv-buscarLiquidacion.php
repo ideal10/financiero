@@ -4,7 +4,7 @@ header("Content-Type: text/html;charset=uft8");
 require "comun.inc";
 require "funciones.inc";
 require "funcionesSP.inc.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -170,7 +170,7 @@ date_default_timezone_set("America/Bogota");
 					$nombredividido = array();
 					$nombredividido = explode(" ", $_POST['nombreUsuario']);
 
-					for ($i = 0; $i < count($nombredividido); $i++) {
+					for ($i = 0; $i < count(is_array($nombredividido ?? null) ? $nombredividido : []); $i++) {
 						$busqueda = '';
 						$busqueda = "AND concat_ws(' ', T.nombre1, T.nombre2, T.apellido1, T.apellido2, T.razonsocial) LIKE '%$nombredividido[$i]%' ";
 
@@ -180,7 +180,7 @@ date_default_timezone_set("America/Bogota");
 
 				$sqlr = "SELECT D.id, D.id_cliente, D.id_corte, D.numero_facturacion, D.estado_pago, C.id_tercero, C.cod_usuario, T.nombre1, T.nombre2, T.apellido1, T.apellido2, T.razonsocial, T.cedulanit FROM srvcortes_detalle AS D INNER JOIN srvclientes AS C ON D.id_cliente = C.id INNER JOIN terceros AS T ON C.id_tercero = T.id_tercero WHERE D.id_corte != '' AND D.estado_pago <> 'N' $crit1 ORDER BY numero_facturacion DESC";
 				$resp = mysqli_query($linkbd, $sqlr);
-				$_POST['numtop'] = mysqli_num_rows($resp);
+				$_POST['numtop'] = ($resp ? mysqli_num_rows($resp) : 0);
 				$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 				$cond2 = "";
 
@@ -268,7 +268,7 @@ date_default_timezone_set("America/Bogota");
 			$iter = 'saludo1a';
 			$iter2 = 'saludo2';
 			$filas = 1;
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 				if ($row[11] != '') {
 					$nombre = $row[11];
 				} else {
@@ -277,11 +277,11 @@ date_default_timezone_set("America/Bogota");
 
 				$sqlDireccion = "SELECT direccion FROM srvdireccion_cliente WHERE id_cliente = '$row[1]' ";
 				$respDireccion = mysqli_query($linkbd, $sqlDireccion);
-				$rowDireccion = mysqli_fetch_row($respDireccion);
+				$rowDireccion = ($respDireccion ? mysqli_fetch_row($respDireccion) : null);
 
 				$sqlDetallesFacturacion = "SELECT SUM(credito), SUM(debito) FROM srvdetalles_facturacion WHERE id_cliente = '$row[1]' AND corte = '$row[2]' AND tipo_movimiento = '101'";
 				$respDetallesFacturacion = mysqli_query($linkbd, $sqlDetallesFacturacion);
-				$rowDetallesFacturacion = mysqli_fetch_row($respDetallesFacturacion);
+				$rowDetallesFacturacion = ($respDetallesFacturacion ? mysqli_fetch_row($respDetallesFacturacion) : null);
 
 				$totalFactura = $rowDetallesFacturacion[0] - $rowDetallesFacturacion[1];
 				$totalFactura = ($totalFactura / 100);

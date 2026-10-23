@@ -4,7 +4,7 @@ header("Content-Type: text/html;charset=iso-8859-1");
 require "comun.inc";
 require "funciones.inc";
 require "funcionesSP.inc.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 date_default_timezone_set("America/Bogota");
@@ -206,7 +206,7 @@ date_default_timezone_set("America/Bogota");
 				$nombredividido = array();
 				$nombredividido = explode(" ", $_POST['nombreUsuario']);
 
-				for ($i = 0; $i < count($nombredividido); $i++) {
+				for ($i = 0; $i < count(is_array($nombredividido ?? null) ? $nombredividido : []); $i++) {
 					$busqueda = '';
 					$busqueda = "AND concat_ws(' ', T.nombre1, T.nombre2, T.apellido1, T.apellido2, T.razonsocial) LIKE '%$nombredividido[$i]%' ";
 
@@ -216,7 +216,7 @@ date_default_timezone_set("America/Bogota");
 
 			$sqlr = "SELECT R.consecutivo, D.id_corte, R.numero_factura, C.cod_usuario, R.valor_pago, R.id_cliente, R.estado, R.fecha, T.nombre1, T.nombre2, T.apellido1, T.apellido2, T.razonsocial FROM srvrecibo_caja AS R INNER JOIN srvcortes_detalle AS D ON R.numero_factura = D.numero_facturacion INNER JOIN srvclientes AS C ON R.id_cliente = C.id INNER JOIN srvclientes AS SC ON D.id_cliente = SC.id INNER JOIN terceros AS T ON SC.id_tercero = T.id_tercero $crit1 ORDER BY R.consecutivo DESC $cond2";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$_POST['numtop'] = mysqli_num_rows($resp);
+			$_POST['numtop'] = ($resp ? mysqli_num_rows($resp) : 0);
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 			$cond2 = "";
 
@@ -300,7 +300,7 @@ date_default_timezone_set("America/Bogota");
 			$iter = 'saludo1a';
 			$iter2 = 'saludo2';
 			$filas = 1;
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 				if ($row[12] == '') {
 
 					$nombreCliente = $row[8] . ' ' . $row[9] . ' ' . $row[10] . ' ' . $row[11];
@@ -313,7 +313,7 @@ date_default_timezone_set("America/Bogota");
 
 				$sqlDireccion = "SELECT direccion FROM srvdireccion_cliente WHERE id_cliente = '$row[5]' ";
 				$respDireccion = mysqli_query($linkbd, $sqlDireccion);
-				$rowDireccion = mysqli_fetch_row($respDireccion);
+				$rowDireccion = ($respDireccion ? mysqli_fetch_row($respDireccion) : null);
 
 				if ($gidcta != "") {
 					if ($gidcta == $row[0]) {

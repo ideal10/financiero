@@ -2,7 +2,7 @@
 	require_once 'PHPExcel/Classes/PHPExcel.php';
 	require"comun.inc";
 	require"funciones.inc";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$linkbd=conectar_v7();
 	$linkbd -> set_charset("utf8");
 	$objPHPExcel = new PHPExcel();
@@ -39,13 +39,13 @@
 	$sqlr="SELECT * FROM servreciboscaja ORDER BY id_recibos DESC";
 	$resp = mysqli_query($linkbd,$sqlr);
 	$i=3;
-	while ($row =mysqli_fetch_row($resp))
+	while ($row =($resp ? mysqli_fetch_row($resp) : null))
 	{
 		if($row[9]=='S'){$estfac="Activo";}
 		else {$estfac="Anulado";}
 		$sqlr2="SELECT T1.nombretercero FROM servclientes AS T1 INNER JOIN servliquidaciones AS T2 ON T2.codusuario=T1.codigo WHERE T2.id_liquidacion='$row[4]'";
 		$resp2 = mysqli_query($linkbd,$sqlr2);
-		$row2 = mysqli_fetch_row($resp2);
+		$row2 = ($resp2 ? mysqli_fetch_row($resp2) : null);
 		$cliente = $row2[0];
 		$objPHPExcel->setActiveSheetIndex(0)
 		->setCellValueExplicit ("C".$i,$row[2], PHPExcel_Cell_DataType :: TYPE_STRING)

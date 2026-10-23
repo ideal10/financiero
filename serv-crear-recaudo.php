@@ -4,7 +4,7 @@ header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
 require "funcionesSP.inc.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -249,12 +249,12 @@ date_default_timezone_set("America/Bogota");
 			$numeroFactura = $_POST['numeroFactura'];
 
 			$sqlCorteDetalles = "SELECT estado_pago FROM srvcortes_detalle WHERE numero_facturacion = $numeroFactura AND estado_pago = 'S'";
-			$rowCorteDetalles = mysqli_fetch_row(mysqli_query($linkbd, $sqlCorteDetalles));
+			$rowCorteDetalles = (($__q = mysqli_query($linkbd, $sqlCorteDetalles)) ? mysqli_fetch_row($__q) : null);
 
 			if ($rowCorteDetalles[0] != '') {
 				if ($rowCorteDetalles['0'] == 'S') {
 					$sqlFacturas = "SELECT cliente, cod_usuario, nombre_suscriptor, documento FROM srvfacturas WHERE num_factura = $numeroFactura AND estado = 'ACTIVO' LIMIT 1";
-					$rowFacturas = mysqli_fetch_row(mysqli_query($linkbd, $sqlFacturas));
+					$rowFacturas = (($__q = mysqli_query($linkbd, $sqlFacturas)) ? mysqli_fetch_row($__q) : null);
 
 					$_POST['id_cliente'] = $rowFacturas[0];
 					$_POST['codUsuario'] = $rowFacturas[1];
@@ -415,7 +415,7 @@ date_default_timezone_set("America/Bogota");
 			if ($medioPago == 'caja') {
 				$sqlCuentaCaja = "SELECT cuentacaja FROM tesoparametros";
 				$resCuentaCaja = mysqli_query($linkbd, $sqlCuentaCaja);
-				$rowCuentaCaja = mysqli_fetch_row($resCuentaCaja);
+				$rowCuentaCaja = ($resCuentaCaja ? mysqli_fetch_row($resCuentaCaja) : null);
 				$numeroCuenta = $rowCuentaCaja[0];
 			} else {
 				$numeroCuenta = $_POST['cuentaBancaria'];
@@ -427,7 +427,7 @@ date_default_timezone_set("America/Bogota");
 			$estado = "ACTIVO";
 
 			$sqlZonaUso = "SELECT zona_uso FROM srvclientes WHERE id = $idCliente";
-			$rowZonaUso = mysqli_fetch_row(mysqli_query($linkbd, $sqlZonaUso));
+			$rowZonaUso = (($__q = mysqli_query($linkbd, $sqlZonaUso)) ? mysqli_fetch_row($__q) : null);
 
 			if ($rowZonaUso[0] == 1) {
 
@@ -449,13 +449,13 @@ date_default_timezone_set("America/Bogota");
 			if (mysqli_query($linkbd, $sqlRecaudoFactura)) {
 				$sqlServicios = "SELECT id FROM srvservicios ORDER BY id ASC";
 				$resServicios = mysqli_query($linkbd, $sqlServicios);
-				while ($rowServicios = mysqli_fetch_row($resServicios)) {
+				while ($rowServicios = ($resServicios ? mysqli_fetch_row($resServicios) : null)) {
 					$credito = 0;
 					$debito = 0;
 
 					$sqlDetallesFactura = "SELECT credito, debito FROM srvdetalles_facturacion WHERE numero_facturacion = $numeroFactura AND id_servicio = $rowServicios[0] AND (credito > 0 OR debito > 0) ORDER BY id_tipo_cobro ASC";
 					$resDetallesFactura = mysqli_query($linkbd, $sqlDetallesFactura);
-					while ($rowDetallesFactura = mysqli_fetch_row($resDetallesFactura)) {
+					while ($rowDetallesFactura = ($resDetallesFactura ? mysqli_fetch_row($resDetallesFactura) : null)) {
 						$credito += $rowDetallesFactura[0];
 						$debito += $rowDetallesFactura[1];
 					}
@@ -475,12 +475,12 @@ date_default_timezone_set("America/Bogota");
 
 						$sqlServicios = "SELECT id FROM srvservicios ORDER BY id ASC";
 						$resServicios = mysqli_query($linkbd, $sqlServicios);
-						while ($rowServicios = mysqli_fetch_assoc($resServicios)) {
+						while ($rowServicios = ($resServicios ? mysqli_fetch_assoc($resServicios) : null)) {
 
 							$deudaAnterior = "";
 
 							$sqlDeudaAnterior = "SELECT credito FROM srvdetalles_facturacion WHERE numero_facturacion = $numeroFactura AND id_servicio = $rowServicios[id] AND id_tipo_cobro = 8 AND credito > 0";
-							$rowDedudaAnterior = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlDeudaAnterior));
+							$rowDedudaAnterior = (($__q = mysqli_query($linkbd, $sqlDeudaAnterior)) ? mysqli_fetch_assoc($__q) : null);
 
 							if ($rowDedudaAnterior['credito'] != 0) {
 								$deudaAnterior = true;
@@ -502,7 +502,7 @@ date_default_timezone_set("America/Bogota");
 
 								$sqlDetallesFactura = "SELECT id_tipo_cobro, credito, debito FROM srvdetalles_facturacion WHERE numero_facturacion = $numeroFactura AND tipo_movimiento = '101' AND id_servicio = $rowServicios[id] AND (credito > 0 OR debito > 0) ORDER BY id_tipo_cobro ASC";
 								$resDetallesFactura = mysqli_query($linkbd, $sqlDetallesFactura);
-								while ($rowDetallesFactura = mysqli_fetch_assoc($resDetallesFactura)) {
+								while ($rowDetallesFactura = ($resDetallesFactura ? mysqli_fetch_assoc($resDetallesFactura) : null)) {
 
 									switch ($rowDetallesFactura['id_tipo_cobro']) {
 										case 1:
@@ -537,11 +537,11 @@ date_default_timezone_set("America/Bogota");
 
 									$sql = "SELECT cargo_fijo_u, cc, nombre FROM srvservicios WHERE id = $rowServicios[id] ";
 									$res = mysqli_query($linkbd, $sql);
-									$row = mysqli_fetch_row($res);
+									$row = ($res ? mysqli_fetch_row($res) : null);
 
 									$concepto = concepto_cuentasn2($row[0], 'SS', 10, $row[1], $fecha);
 
-									for ($i = 0; $i < count($concepto); $i++) {
+									for ($i = 0; $i < count(is_array($concepto ?? null) ? $concepto : []); $i++) {
 										if ($concepto[$i][2] == 'S') {
 											$cuentaDebito = $concepto[$i][0];
 										}
@@ -560,11 +560,11 @@ date_default_timezone_set("America/Bogota");
 
 									$sql = "SELECT consumo_u, cc, nombre FROM srvservicios WHERE id = $rowServicios[id] ";
 									$res = mysqli_query($linkbd, $sql);
-									$row = mysqli_fetch_row($res);
+									$row = ($res ? mysqli_fetch_row($res) : null);
 
 									$concepto = concepto_cuentasn2($row[0], 'CL', 10, $row[1], $fecha);
 
-									for ($i = 0; $i < count($concepto); $i++) {
+									for ($i = 0; $i < count(is_array($concepto ?? null) ? $concepto : []); $i++) {
 										if ($concepto[$i][2] == 'S') {
 											$cuentaDebito = $concepto[$i][0];
 										}
@@ -581,11 +581,11 @@ date_default_timezone_set("America/Bogota");
 
 									$sqlServicio = "SELECT contribucion_u, cc, nombre FROM srvservicios WHERE id = $rowServicios[id] ";
 									$resServicio = mysqli_query($linkbd, $sqlServicio);
-									$rowServicio = mysqli_fetch_row($resServicio);
+									$rowServicio = ($resServicio ? mysqli_fetch_row($resServicio) : null);
 
 									$concepto = concepto_cuentasn2($rowServicio[0], 'SC', 10, $rowServicio[1], $fecha);
 
-									for ($i = 0; $i < count($concepto); $i++) {
+									for ($i = 0; $i < count(is_array($concepto ?? null) ? $concepto : []); $i++) {
 										if ($concepto[$i][2] == 'S') {
 											$cuentaDebito = $concepto[$i][0];
 										}
@@ -602,7 +602,7 @@ date_default_timezone_set("America/Bogota");
 
 									$acuerdoPago = concepto_cuentasn2('01', 'AP', 10, '02', $fecha);
 
-									for ($i = 0; $i < count($acuerdoPago); $i++) {
+									for ($i = 0; $i < count(is_array($acuerdoPago ?? null) ? $acuerdoPago : []); $i++) {
 										if ($acuerdoPago[$i][2] == 'S') {
 											$cuentaAcuerdoPago = $acuerdoPago[$i][0];
 										}
@@ -617,7 +617,7 @@ date_default_timezone_set("America/Bogota");
 							} else {
 
 								$sqlBuscaPagos = "SELECT numero_facturacion FROM srvcortes_detalle WHERE id_cliente = $idCliente AND id_corte < $corte AND (estado_pago = 'P' OR estado_pago = 'A') ORDER BY id_corte DESC LIMIT 1";
-								$rowBuscaPagos = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlBuscaPagos));
+								$rowBuscaPagos = (($__q = mysqli_query($linkbd, $sqlBuscaPagos)) ? mysqli_fetch_assoc($__q) : null);
 
 								if (isset($rowBuscaPagos['numero_facturacion']) != '') {
 
@@ -633,7 +633,7 @@ date_default_timezone_set("America/Bogota");
 
 									$sqlDetallesFactura = "SELECT id_tipo_cobro, credito, debito FROM srvdetalles_facturacion WHERE numero_facturacion = $numeroFactura AND tipo_movimiento = '101' AND id_servicio = $rowServicios[id] AND (credito > 0 OR debito > 0) ORDER BY id_tipo_cobro ASC";
 									$resDetallesFactura = mysqli_query($linkbd, $sqlDetallesFactura);
-									while ($rowDetallesFactura = mysqli_fetch_assoc($resDetallesFactura)) {
+									while ($rowDetallesFactura = ($resDetallesFactura ? mysqli_fetch_assoc($resDetallesFactura) : null)) {
 
 										switch ($rowDetallesFactura['id_tipo_cobro']) {
 											case 1:
@@ -668,11 +668,11 @@ date_default_timezone_set("America/Bogota");
 
 									$sqlFacturasVencidas = "SELECT numero_facturacion FROM srvcortes_detalle WHERE id_cliente = $idCliente AND numero_facturacion > $rowBuscaPagos[numero_facturacion] AND numero_facturacion < $numeroFactura AND estado_pago = 'V'";
 									$resFacturasVencidas = mysqli_query($linkbd, $sqlFacturasVencidas);
-									while ($rowFacturasVencidas = mysqli_fetch_assoc($resFacturasVencidas)) {
+									while ($rowFacturasVencidas = ($resFacturasVencidas ? mysqli_fetch_assoc($resFacturasVencidas) : null)) {
 
 										$sqlDetallesFactura = "SELECT id_tipo_cobro, credito, debito FROM srvdetalles_facturacion WHERE numero_facturacion = $rowFacturasVencidas[numero_facturacion] AND id_servicio = $rowServicios[id] AND (credito > 0 OR debito > 0)";
 										$resDetallesFactura = mysqli_query($linkbd, $sqlDetallesFactura);
-										while ($rowDetallesFactura = mysqli_fetch_assoc($resDetallesFactura)) {
+										while ($rowDetallesFactura = ($resDetallesFactura ? mysqli_fetch_assoc($resDetallesFactura) : null)) {
 
 											switch ($rowDetallesFactura['id_tipo_cobro']) {
 												case 1:
@@ -712,11 +712,11 @@ date_default_timezone_set("America/Bogota");
 
 										$sql = "SELECT cargo_fijo_u, cc, nombre FROM srvservicios WHERE id = $rowServicios[id] ";
 										$res = mysqli_query($linkbd, $sql);
-										$row = mysqli_fetch_row($res);
+										$row = ($res ? mysqli_fetch_row($res) : null);
 
 										$concepto = concepto_cuentasn2($row[0], 'SS', 10, $row[1], $fecha);
 
-										for ($i = 0; $i < count($concepto); $i++) {
+										for ($i = 0; $i < count(is_array($concepto ?? null) ? $concepto : []); $i++) {
 											if ($concepto[$i][2] == 'S') {
 												$cuentaDebito = $concepto[$i][0];
 											}
@@ -735,11 +735,11 @@ date_default_timezone_set("America/Bogota");
 
 										$sql = "SELECT consumo_u, cc, nombre FROM srvservicios WHERE id = $rowServicios[id] ";
 										$res = mysqli_query($linkbd, $sql);
-										$row = mysqli_fetch_row($res);
+										$row = ($res ? mysqli_fetch_row($res) : null);
 
 										$concepto = concepto_cuentasn2($row[0], 'CL', 10, $row[1], $fecha);
 
-										for ($i = 0; $i < count($concepto); $i++) {
+										for ($i = 0; $i < count(is_array($concepto ?? null) ? $concepto : []); $i++) {
 											if ($concepto[$i][2] == 'S') {
 												$cuentaDebito = $concepto[$i][0];
 											}
@@ -756,11 +756,11 @@ date_default_timezone_set("America/Bogota");
 
 										$sqlServicio = "SELECT contribucion_u, cc, nombre FROM srvservicios WHERE id = $rowServicios[id] ";
 										$resServicio = mysqli_query($linkbd, $sqlServicio);
-										$rowServicio = mysqli_fetch_row($resServicio);
+										$rowServicio = ($resServicio ? mysqli_fetch_row($resServicio) : null);
 
 										$concepto = concepto_cuentasn2($rowServicio[0], 'SC', 10, $rowServicio[1], $fecha);
 
-										for ($i = 0; $i < count($concepto); $i++) {
+										for ($i = 0; $i < count(is_array($concepto ?? null) ? $concepto : []); $i++) {
 											if ($concepto[$i][2] == 'S') {
 												$cuentaDebito = $concepto[$i][0];
 											}
@@ -777,7 +777,7 @@ date_default_timezone_set("America/Bogota");
 
 										$acuerdoPago = concepto_cuentasn2('01', 'AP', 10, '01', $fecha);
 
-										for ($i = 0; $i < count($acuerdoPago); $i++) {
+										for ($i = 0; $i < count(is_array($acuerdoPago ?? null) ? $acuerdoPago : []); $i++) {
 											if ($acuerdoPago[$i][2] == 'S') {
 												$cuentaAcuerdoPago = $acuerdoPago[$i][0];
 											}
@@ -793,11 +793,11 @@ date_default_timezone_set("America/Bogota");
 									if ($saldoInicial > 0) {
 										$sql = "SELECT cargo_fijo_u, cc, nombre FROM srvservicios WHERE id = $rowServicios[id] ";
 										$res = mysqli_query($linkbd, $sql);
-										$row = mysqli_fetch_row($res);
+										$row = ($res ? mysqli_fetch_row($res) : null);
 
 										$concepto = concepto_cuentasn2($row[0], 'SS', 10, $row[1], $rowRecaudoFactura['fecha_recaudo']);
 
-										for ($i = 0; $i < count($concepto); $i++) {
+										for ($i = 0; $i < count(is_array($concepto ?? null) ? $concepto : []); $i++) {
 											if ($concepto[$i][2] == 'S') {
 												$cuentaDebito = $concepto[$i][0];
 											}
@@ -823,7 +823,7 @@ date_default_timezone_set("America/Bogota");
 
 									$sqlDetallesFactura = "SELECT id_tipo_cobro, credito, debito FROM srvdetalles_facturacion WHERE numero_facturacion = $numeroFactura AND tipo_movimiento = '101' AND id_servicio = $rowServicios[id] AND (credito > 0 OR debito > 0) ORDER BY id_tipo_cobro ASC";
 									$resDetallesFactura = mysqli_query($linkbd, $sqlDetallesFactura);
-									while ($rowDetallesFactura = mysqli_fetch_assoc($resDetallesFactura)) {
+									while ($rowDetallesFactura = ($resDetallesFactura ? mysqli_fetch_assoc($resDetallesFactura) : null)) {
 
 										switch ($rowDetallesFactura['id_tipo_cobro']) {
 											case 1:
@@ -857,11 +857,11 @@ date_default_timezone_set("America/Bogota");
 
 									$sqlFacturasVencidas = "SELECT numero_facturacion FROM srvcortes_detalle WHERE id_cliente = $idCliente AND numero_facturacion < $numeroFactura AND estado_pago = 'V'";
 									$resFacturasVencidas = mysqli_query($linkbd, $sqlFacturasVencidas);
-									while ($rowFacturasVencidas = mysqli_fetch_assoc($resFacturasVencidas)) {
+									while ($rowFacturasVencidas = ($resFacturasVencidas ? mysqli_fetch_assoc($resFacturasVencidas) : null)) {
 
 										$sqlDetallesFactura = "SELECT id_tipo_cobro, credito, debito FROM srvdetalles_facturacion WHERE numero_facturacion = $rowFacturasVencidas[numero_facturacion] AND id_servicio = $rowServicios[id] AND (credito > 0 OR debito > 0)";
 										$resDetallesFactura = mysqli_query($linkbd, $sqlDetallesFactura);
-										while ($rowDetallesFactura = mysqli_fetch_assoc($resDetallesFactura)) {
+										while ($rowDetallesFactura = ($resDetallesFactura ? mysqli_fetch_assoc($resDetallesFactura) : null)) {
 
 											switch ($rowDetallesFactura['id_tipo_cobro']) {
 												case 1:
@@ -901,11 +901,11 @@ date_default_timezone_set("America/Bogota");
 
 										$sql = "SELECT cargo_fijo_u, cc, nombre FROM srvservicios WHERE id = $rowServicios[id] ";
 										$res = mysqli_query($linkbd, $sql);
-										$row = mysqli_fetch_row($res);
+										$row = ($res ? mysqli_fetch_row($res) : null);
 
 										$concepto = concepto_cuentasn2($row[0], 'SS', 10, $row[1], $fecha);
 
-										for ($i = 0; $i < count($concepto); $i++) {
+										for ($i = 0; $i < count(is_array($concepto ?? null) ? $concepto : []); $i++) {
 											if ($concepto[$i][2] == 'S') {
 												$cuentaDebito = $concepto[$i][0];
 											}
@@ -924,11 +924,11 @@ date_default_timezone_set("America/Bogota");
 
 										$sql = "SELECT consumo_u, cc, nombre FROM srvservicios WHERE id = $rowServicios[id] ";
 										$res = mysqli_query($linkbd, $sql);
-										$row = mysqli_fetch_row($res);
+										$row = ($res ? mysqli_fetch_row($res) : null);
 
 										$concepto = concepto_cuentasn2($row[0], 'CL', 10, $row[1], $fecha);
 
-										for ($i = 0; $i < count($concepto); $i++) {
+										for ($i = 0; $i < count(is_array($concepto ?? null) ? $concepto : []); $i++) {
 											if ($concepto[$i][2] == 'S') {
 												$cuentaDebito = $concepto[$i][0];
 											}
@@ -945,11 +945,11 @@ date_default_timezone_set("America/Bogota");
 
 										$sqlServicio = "SELECT contribucion_u, cc, nombre FROM srvservicios WHERE id = $rowServicios[id] ";
 										$resServicio = mysqli_query($linkbd, $sqlServicio);
-										$rowServicio = mysqli_fetch_row($resServicio);
+										$rowServicio = ($resServicio ? mysqli_fetch_row($resServicio) : null);
 
 										$concepto = concepto_cuentasn2($rowServicio[0], 'SC', 10, $rowServicio[1], $fecha);
 
-										for ($i = 0; $i < count($concepto); $i++) {
+										for ($i = 0; $i < count(is_array($concepto ?? null) ? $concepto : []); $i++) {
 											if ($concepto[$i][2] == 'S') {
 												$cuentaDebito = $concepto[$i][0];
 											}
@@ -966,7 +966,7 @@ date_default_timezone_set("America/Bogota");
 
 										$acuerdoPago = concepto_cuentasn2('01', 'AP', 10, '01', $fecha);
 
-										for ($i = 0; $i < count($acuerdoPago); $i++) {
+										for ($i = 0; $i < count(is_array($acuerdoPago ?? null) ? $acuerdoPago : []); $i++) {
 											if ($acuerdoPago[$i][2] == 'S') {
 												$cuentaAcuerdoPago = $acuerdoPago[$i][0];
 											}
@@ -983,11 +983,11 @@ date_default_timezone_set("America/Bogota");
 
 										$sql = "SELECT cargo_fijo_u, cc, nombre FROM srvservicios WHERE id = $rowServicios[id] ";
 										$res = mysqli_query($linkbd, $sql);
-										$row = mysqli_fetch_row($res);
+										$row = ($res ? mysqli_fetch_row($res) : null);
 
 										$concepto = concepto_cuentasn2($row[0], 'SS', 10, $row[1], $fecha);
 
-										for ($i = 0; $i < count($concepto); $i++) {
+										for ($i = 0; $i < count(is_array($concepto ?? null) ? $concepto : []); $i++) {
 											if ($concepto[$i][2] == 'S') {
 												$cuentaDebito = $concepto[$i][0];
 											}

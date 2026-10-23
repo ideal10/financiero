@@ -4,7 +4,7 @@ header("Content-Type: text/html;charset=iso-8859-1");
 require "comun.inc";
 require "funciones.inc";
 require "funcionesSP.inc.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 date_default_timezone_set("America/Bogota");
@@ -167,7 +167,7 @@ date_default_timezone_set("America/Bogota");
 
             $sqlr = "SELECT DISTINCT corte, fecha FROM srvlectura";
             $resp = mysqli_query($linkbd, $sqlr);
-            $_POST['numtop'] = mysqli_num_rows($resp);
+            $_POST['numtop'] = ($resp ? mysqli_num_rows($resp) : 0);
             $nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
             $cond2 = "";
 
@@ -249,10 +249,10 @@ date_default_timezone_set("America/Bogota");
             $iter = 'saludo1a';
             $iter2 = 'saludo2';
             $filas = 1;
-            while ($row = mysqli_fetch_row($resp)) {
+            while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
                 $sqlTerceros = "SELECT nombre1,nombre2,apellido1,apellido2,razonsocial,cedulanit FROM terceros WHERE id_tercero = '$row[5]' ";
                 $respTerceros = mysqli_query($linkbd, $sqlTerceros);
-                $rowTerceros = mysqli_fetch_row($respTerceros);
+                $rowTerceros = ($respTerceros ? mysqli_fetch_row($respTerceros) : null);
 
                 if ($rowTerceros[4] != '') {
                     $nombre = $rowTerceros[4];
@@ -262,11 +262,11 @@ date_default_timezone_set("America/Bogota");
 
                 $sqlDireccion = "SELECT direccion FROM srvdireccion_cliente WHERE id_cliente = '$row[1]' ";
                 $respDireccion = mysqli_query($linkbd, $sqlDireccion);
-                $rowDireccion = mysqli_fetch_row($respDireccion);
+                $rowDireccion = ($respDireccion ? mysqli_fetch_row($respDireccion) : null);
 
                 $sqlDetallesFacturacion = "SELECT SUM(credito), SUM(debito) FROM srvdetalles_facturacion WHERE id_cliente = '$row[1]' AND corte = '$row[2]' AND tipo_movimiento = '101'";
                 $respDetallesFacturacion = mysqli_query($linkbd, $sqlDetallesFacturacion);
-                $rowDetallesFacturacion = mysqli_fetch_row($respDetallesFacturacion);
+                $rowDetallesFacturacion = ($respDetallesFacturacion ? mysqli_fetch_row($respDetallesFacturacion) : null);
 
                 $totalFactura = $rowDetallesFacturacion[0] - $rowDetallesFacturacion[1];
 

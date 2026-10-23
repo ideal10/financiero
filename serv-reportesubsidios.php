@@ -4,7 +4,7 @@ header("Content-Type: text/html;charset=uft8");
 require "comun.inc";
 require "funciones.inc";
 require "funcionesSP.inc.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -93,7 +93,7 @@ date_default_timezone_set("America/Bogota");
 
 						$sqlr = "SELECT numero_corte, UPPER(MONTHNAME(fecha_inicial)), UPPER(MONTHNAME(fecha_final)), YEAR(fecha_inicial), YEAR(fecha_final) FROM srvcortes WHERE numero_corte > 0";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if (@$_POST['corte'] == $row[0]) {
 								echo "<option class='aumentarTamaño' value='$row[0]' SELECTED>$row[1] $row[3] - $row[2] $row[4]</option>";
 							} else {
@@ -130,9 +130,9 @@ date_default_timezone_set("America/Bogota");
 
 					$sqlConsumoM3 = "SELECT DISTINCT SS.id, SS.nombre, SS.unidad_medida, SE.id, SE.descripcion, SUM(SL.consumo) FROM srvservicios AS SS, srvestratos AS SE, srvclientes AS SC, srvlectura AS SL WHERE SC.id_estrato = SE.id AND SL.id_cliente=SC.id AND SS.id = SL.id_servicio AND SL.corte=$_POST[corte] GROUP BY SS.id, SS.nombre, SS.unidad_medida, SE.id, SE.descripcion";
 					$resConsumoM3 = mysqli_query($linkbd, $sqlConsumoM3);
-					$encontrados = mysqli_num_rows($resConsumoM3);
+					$encontrados = ($resConsumoM3 ? mysqli_num_rows($resConsumoM3) : 0);
 
-					while ($rowConsumoM3 = mysqli_fetch_row($resConsumoM3)) {
+					while ($rowConsumoM3 = ($resConsumoM3 ? mysqli_fetch_row($resConsumoM3) : null)) {
 						$consumo = 0;
 						$cargofijo = 0;
 						$subsidio = 0;
@@ -145,22 +145,22 @@ date_default_timezone_set("America/Bogota");
 
 						$resCargoFijo = mysqli_query($linkbd, $sqlrCargoFijo);
 
-						$encontradosCargoFijo = mysqli_num_rows($resCargoFijo);
+						$encontradosCargoFijo = ($resCargoFijo ? mysqli_num_rows($resCargoFijo) : 0);
 
-						$rowCargoFijo = mysqli_fetch_row($resCargoFijo);
+						$rowCargoFijo = ($resCargoFijo ? mysqli_fetch_row($resCargoFijo) : null);
 
 						$sqlrConsumo = "SELECT SUM(SF.credito) FROM srvdetalles_facturacion AS SF, srvclientes AS SC WHERE SC.id = SF.id_cliente AND SF.corte=$_POST[corte] AND SF.id_servicio = '$rowConsumoM3[0]' AND SC.id_estrato=$rowConsumoM3[3] AND SF.id_tipo_cobro = 2";
 						$resConsumo = mysqli_query($linkbd, $sqlrConsumo);
-						$rowConsumo = mysqli_fetch_row($resConsumo);
+						$rowConsumo = ($resConsumo ? mysqli_fetch_row($resConsumo) : null);
 
 
 						$sqlrSubsidio = "SELECT SUM(SF.debito) FROM srvdetalles_facturacion AS SF, srvclientes AS SC WHERE SC.id = SF.id_cliente AND SF.corte=$_POST[corte] AND SF.id_servicio = '$rowConsumoM3[0]' AND SC.id_estrato=$rowConsumoM3[3] AND (SF.id_tipo_cobro = 3 OR SF.id_tipo_cobro = 4)";
 						$resSubsidio = mysqli_query($linkbd, $sqlrSubsidio);
-						$rowSubsidio = mysqli_fetch_row($resSubsidio);
+						$rowSubsidio = ($resSubsidio ? mysqli_fetch_row($resSubsidio) : null);
 
 						$sqlrContribucion = "SELECT SUM(SF.credito) FROM srvdetalles_facturacion AS SF, srvclientes AS SC WHERE SC.id = SF.id_cliente AND SF.corte=$_POST[corte] AND SF.id_servicio = '$rowConsumoM3[0]' AND SC.id_estrato=$rowConsumoM3[3] AND SF.id_tipo_cobro = 5";
 						$resContribucion = mysqli_query($linkbd, $sqlrContribucion);
-						$rowContribucion = mysqli_fetch_row($resContribucion);
+						$rowContribucion = ($resContribucion ? mysqli_fetch_row($resContribucion) : null);
 
 						$cargofijo = round($rowCargoFijo[1], 2);
 						$consumo = round($rowConsumo[0], 2);
@@ -306,12 +306,12 @@ date_default_timezone_set("America/Bogota");
 
 					$sqlConsumoM3 = "SELECT DISTINCT SS1.id, SS1.nombre, SS1.unidad_medida, SE1.id, SE1.descripcion, '' FROM srvservicios AS SS1, srvestratos AS SE1 WHERE NOT EXISTS(SELECT 1 FROM srvlectura SL1 WHERE SL1.id_servicio = SS1.id)";
 					$resConsumoM3 = mysqli_query($linkbd, $sqlConsumoM3);
-					$encontrados = mysqli_num_rows($resConsumoM3);
+					$encontrados = ($resConsumoM3 ? mysqli_num_rows($resConsumoM3) : 0);
 					$tablaPorServicio = 1;
 					$tot = 0;
 					$cont = 0;
 					$contador = 0;
-					while ($rowConsumoM3 = mysqli_fetch_row($resConsumoM3)) {
+					while ($rowConsumoM3 = ($resConsumoM3 ? mysqli_fetch_row($resConsumoM3) : null)) {
 						$consumo = 0;
 						$cargofijo = 0;
 						$subsidio = 0;
@@ -324,22 +324,22 @@ date_default_timezone_set("America/Bogota");
 
 						$resCargoFijo = mysqli_query($linkbd, $sqlrCargoFijo);
 
-						$encontradosCargoFijo = mysqli_num_rows($resCargoFijo);
+						$encontradosCargoFijo = ($resCargoFijo ? mysqli_num_rows($resCargoFijo) : 0);
 
-						$rowCargoFijo = mysqli_fetch_row($resCargoFijo);
+						$rowCargoFijo = ($resCargoFijo ? mysqli_fetch_row($resCargoFijo) : null);
 
 						$sqlrConsumo = "SELECT SUM(SF.credito) FROM srvdetalles_facturacion AS SF, srvclientes AS SC WHERE SC.id = SF.id_cliente AND SF.corte=$_POST[corte] AND SF.id_servicio = '$rowConsumoM3[0]' AND SC.id_estrato=$rowConsumoM3[3] AND SF.id_tipo_cobro = 2";
 						$resConsumo = mysqli_query($linkbd, $sqlrConsumo);
-						$rowConsumo = mysqli_fetch_row($resConsumo);
+						$rowConsumo = ($resConsumo ? mysqli_fetch_row($resConsumo) : null);
 
 
 						$sqlrSubsidio = "SELECT SUM(SF.debito) FROM srvdetalles_facturacion AS SF, srvclientes AS SC WHERE SC.id = SF.id_cliente AND SF.corte=$_POST[corte] AND SF.id_servicio = '$rowConsumoM3[0]' AND SC.id_estrato=$rowConsumoM3[3] AND (SF.id_tipo_cobro = 3 OR SF.id_tipo_cobro = 4)";
 						$resSubsidio = mysqli_query($linkbd, $sqlrSubsidio);
-						$rowSubsidio = mysqli_fetch_row($resSubsidio);
+						$rowSubsidio = ($resSubsidio ? mysqli_fetch_row($resSubsidio) : null);
 
 						$sqlrContribucion = "SELECT SUM(SF.credito) FROM srvdetalles_facturacion AS SF, srvclientes AS SC WHERE SC.id = SF.id_cliente AND SF.corte=$_POST[corte] AND SF.id_servicio = '$rowConsumoM3[0]' AND SC.id_estrato=$rowConsumoM3[3] AND SF.id_tipo_cobro = 5";
 						$resContribucion = mysqli_query($linkbd, $sqlrContribucion);
-						$rowContribucion = mysqli_fetch_row($resContribucion);
+						$rowContribucion = ($resContribucion ? mysqli_fetch_row($resContribucion) : null);
 
 						$cargofijo = round($rowCargoFijo[1], 2);
 						$consumo = round($rowConsumo[0], 2);

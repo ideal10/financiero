@@ -6,7 +6,7 @@ require 'funciones.inc';
 require 'funcionesSP.inc.php';
 require 'conversor.php';
 require 'validaciones.inc';
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 date_default_timezone_set("America/Bogota");
@@ -157,7 +157,7 @@ if (!checkPermisoLegacy("u", "serv-menuFacturacionNew.php")) {
 						<?php
 						$sqlr = "SELECT numero_corte, fecha_impresion, servicio FROM srvcortes WHERE estado = 'S'";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if ($row[2] == 0) {
 								$servicios = "TODOS";
 							}
@@ -191,7 +191,7 @@ if (!checkPermisoLegacy("u", "serv-menuFacturacionNew.php")) {
 
 				$contador = 0;
 
-				while ($rowCorte = mysqli_fetch_row($respCorte)) {
+				while ($rowCorte = ($respCorte ? mysqli_fetch_row($respCorte) : null)) {
 					$_POST['fechaInicial']	 = $rowCorte[0];
 					$_POST['fechaFinal'] 	 = $rowCorte[1];
 					$_POST['fechaLimite']	 = $rowCorte[2];
@@ -202,7 +202,7 @@ if (!checkPermisoLegacy("u", "serv-menuFacturacionNew.php")) {
 
 					$respCorteDetalles = mysqli_query($linkbd, $sqlCorteDetalles);
 
-					$rowCorteDetalles = mysqli_fetch_row($respCorteDetalles);
+					$rowCorteDetalles = ($respCorteDetalles ? mysqli_fetch_row($respCorteDetalles) : null);
 
 					$_POST['facturaini'] = $rowCorteDetalles[1];
 					$_POST['facturafin'] = $rowCorteDetalles[0];
@@ -214,7 +214,7 @@ if (!checkPermisoLegacy("u", "serv-menuFacturacionNew.php")) {
 
 						$respNombreServicio = mysqli_query($linkbd, $sqlNombreServicio);
 
-						$rowNombreServicio = mysqli_fetch_row($respNombreServicio);
+						$rowNombreServicio = ($respNombreServicio ? mysqli_fetch_row($respNombreServicio) : null);
 
 						$_POST['nomservicio'] = "$rowNombreServicio[0]";
 					}

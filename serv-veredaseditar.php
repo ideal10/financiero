@@ -3,7 +3,7 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=iso-8859-1");
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 date_default_timezone_set("America/Bogota");
@@ -251,7 +251,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 
 			$res = mysqli_query($linkbd, $sqlr);
 
-			$r = mysqli_fetch_row($res);
+			$r = ($res ? mysqli_fetch_row($res) : null);
 
 			$_POST['minimo'] = $r[0];
 			$_POST['maximo'] = $r[1];
@@ -260,7 +260,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 
 			$resp = mysqli_query($linkbd, $sqlr);
 
-			$row = mysqli_fetch_row($resp);
+			$row = ($resp ? mysqli_fetch_row($resp) : null);
 
 			$_POST['codban'] = $row[0];
 			$_POST['nomban'] = $row[1];

@@ -4,7 +4,7 @@ header("Content-Type: text/html;charset=uft8");
 require "comun.inc";
 require "funciones.inc";
 require "funcionesSP.inc.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -146,8 +146,8 @@ date_default_timezone_set("America/Bogota");
 
 					$sqlServicios = "SELECT id, nombre FROM srvservicios";
 					$resServicios = mysqli_query($linkbd, $sqlServicios);
-					$serviciosEncontrados = mysqli_num_rows($resServicios);
-					while ($rowServicios = mysqli_fetch_assoc($resServicios)) {
+					$serviciosEncontrados = ($resServicios ? mysqli_num_rows($resServicios) : 0);
+					while ($rowServicios = ($resServicios ? mysqli_fetch_assoc($resServicios) : null)) {
 
 						$fec = explode("/", $_POST['fechaini']);
 						$fechaInicial = $fec[2] . '-' . $fec[1] . '-' . $fec[0];
@@ -161,11 +161,11 @@ date_default_timezone_set("America/Bogota");
 
 						$sqlDetallesIngresos = "SELECT SUM(DF.debito) FROM srv_recaudo_factura AS RF INNER JOIN srvdetalles_facturacion AS DF ON RF.numero_factura = DF.numero_facturacion WHERE RF.fecha_recaudo BETWEEN '$fechaInicial' AND '$fechaFinal' AND DF.id_servicio = '$rowServicios[id]' AND DF.tipo_movimiento = '201' AND DF.id_tipo_cobro = '12' AND RF.estado = 'ACTIVO'";
 						$resDetallesIngresos = mysqli_query($linkbd, $sqlDetallesIngresos);
-						$rowDetallesIngresos = mysqli_fetch_row($resDetallesIngresos);
+						$rowDetallesIngresos = ($resDetallesIngresos ? mysqli_fetch_row($resDetallesIngresos) : null);
 
 						$sqlAcuerdo = "SELECT COALESCE(SUM(valor_abonado),0) FROM srv_acuerdo_cab WHERE fecha_acuerdo BETWEEN '$fechaInicial' AND '$fechaFinal' AND estado_acuerdo != 'Anulado'";
 						$resAcuerdo = mysqli_query($linkbd, $sqlAcuerdo);
-						$rowAcuerdo = mysqli_fetch_row($resAcuerdo);
+						$rowAcuerdo = ($resAcuerdo ? mysqli_fetch_row($resAcuerdo) : null);
 						$valorAcuerdo = round(($rowAcuerdo[0] / $serviciosEncontrados), 2);
 
 						$totalRecaudado = $rowDetallesIngresos[0] + $valorAcuerdo;

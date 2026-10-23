@@ -9,7 +9,7 @@
 	$linkbd = conectar_v7();
 	$linkbd->set_charset("utf8");
 
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	date_default_timezone_set("America/Bogota");
 	// $_POST['fechaini'] = isset($_POST['fechaini']) && $_POST['fechaini'] != "" ? $_POST['fechafin'] : date("d/m/Y");
 	// $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_POST['fechafin'] : date("d/m/Y");
@@ -235,7 +235,7 @@
 
 					$codigoComprobante = 30;
 					$sqlIdCat = "SELECT id_cat FROM tipo_comprobante WHERE codigo = '$codigoComprobante'";
-					$rowIdCat = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlIdCat));
+					$rowIdCat = (($__q = mysqli_query($linkbd, $sqlIdCat)) ? mysqli_fetch_assoc($__q) : null);
 
 
 					$fec = explode("/", $_POST['fechaini']);
@@ -246,20 +246,20 @@
 
 					$sqlReciboCaja = "SELECT codigo_recaudo, valor_pago, id_cliente, fecha_recaudo FROM srv_recaudo_factura WHERE estado = 'ACTIVO' AND fecha_recaudo BETWEEN '$fechaInicial' AND '$fechaFinal' ORDER BY codigo_recaudo ASC";
 					$resReciboCaja = mysqli_query($linkbd, $sqlReciboCaja);
-					while ($rowReciboCaja = mysqli_fetch_assoc($resReciboCaja)) {
+					while ($rowReciboCaja = ($resReciboCaja ? mysqli_fetch_assoc($resReciboCaja) : null)) {
 
 						$valorTotal += $rowReciboCaja['valor_pago'];
 
 						$sqlComprobanteCab = "SELECT fecha FROM comprobante_cab WHERE tipo_comp = $codigoComprobante AND numerotipo = $rowReciboCaja[codigo_recaudo]";
-						$rowComprobanteCab = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlComprobanteCab));
+						$rowComprobanteCab = (($__q = mysqli_query($linkbd, $sqlComprobanteCab)) ? mysqli_fetch_assoc($__q) : null);
 
 						$sqlComprobanteDet = "SELECT SUM(valdebito), SUM(valcredito) FROM comprobante_det WHERE tipo_comp = $codigoComprobante AND numerotipo = $rowReciboCaja[codigo_recaudo] AND LEFT(cuenta,2)='11'";
-						$rowComprobanteDet = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlComprobanteDet));
+						$rowComprobanteDet = (($__q = mysqli_query($linkbd, $sqlComprobanteDet)) ? mysqli_fetch_assoc($__q) : null);
 
 						$valorBanco = $rowComprobanteDet['SUM(valdebito)'] - $rowComprobanteDet['SUM(valcredito)'];
 
 						$sqlUsuario = "SELECT cod_usuario FROM srvclientes WHERE id = $rowReciboCaja[id_cliente]";
-						$rowUsuario = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlUsuario));
+						$rowUsuario = (($__q = mysqli_query($linkbd, $sqlUsuario)) ? mysqli_fetch_assoc($__q) : null);
 
 						$diferencia = $rowReciboCaja['valor_pago'] - $valorBanco;
 
@@ -312,13 +312,13 @@
 					$validacion01 = 1;
 
 					$sqlsp = "SELECT fecha_recaudo, concepto, documento, YEAR(fecha_recaudo), numero_cuenta FROM srv_recaudo_factura WHERE codigo_recaudo = '$_POST[codigoComprobante]'";
-					$rowsp = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlsp));
+					$rowsp = (($__q = mysqli_query($linkbd, $sqlsp)) ? mysqli_fetch_assoc($__q) : null);
 
 					$vigencia = $rowsp['YEAR(fecha_recaudo)'];
 
 					$sqlcont = "SELECT * FROM comprobante_cab WHERE numerotipo = '$_POST[codigoComprobante]' AND tipo_comp = '$codigoComprobante'";
-					$rowcont = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlcont));
-					$validacion01 = mysqli_num_rows(mysqli_query($linkbd, $sqlcont));
+					$rowcont = (($__q = mysqli_query($linkbd, $sqlcont)) ? mysqli_fetch_assoc($__q) : null);
+					$validacion01 = (($__q = mysqli_query($linkbd, $sqlcont)) ? mysqli_num_rows($__q) : 0);
 
 					if ($validacion01 == 0) {
 
@@ -328,11 +328,11 @@
 
 					$sqlServicio = "SELECT cargo_fijo_u, cc, nombre FROM srvservicios WHERE id = 1";
 					$resServicio = mysqli_query($linkbd, $sqlServicio);
-					$rowServicio = mysqli_fetch_row($resServicio);
+					$rowServicio = ($resServicio ? mysqli_fetch_row($resServicio) : null);
 
 					$concepto = concepto_cuentasn2($rowServicio[0], 'SS', 10, $rowServicio[1], $rowsp['fecha_recaudo']);
 
-					for ($i = 0; $i < count($concepto); $i++) {
+					for ($i = 0; $i < count(is_array($concepto ?? null) ? $concepto : []); $i++) {
 						if ($concepto[$i][2] == 'S') {
 							$cuentaDebito = $concepto[$i][0];
 						}
@@ -379,7 +379,7 @@
 
 				$sqlRecaudoFactura = "SELECT codigo_recaudo, id_cliente, cod_usuario, suscriptor, documento, numero_factura, numero_cuenta, valor_pago, fecha_recaudo FROM srv_recaudo_factura WHERE estado = 'ACTIVO' AND fecha_recaudo BETWEEN '$fechaInicial' AND '$fechaFinal' ORDER BY codigo_recaudo ASC";
 				$resRecaudoFactura = mysqli_query($linkbd, $sqlRecaudoFactura);
-				while ($rowRecaudoFactura = mysqli_fetch_assoc($resRecaudoFactura)) {
+				while ($rowRecaudoFactura = ($resRecaudoFactura ? mysqli_fetch_assoc($resRecaudoFactura) : null)) {
 
 					$vigencia = "";
 					$fecha = strtotime($rowRecaudoFactura['fecha_recaudo']);
@@ -387,7 +387,7 @@
 
 					$sqlServicios = "SELECT * FROM srvasignacion_servicio WHERE id_clientes = '$rowRecaudoFactura[id_cliente]' AND estado = 'S' ORDER BY id_servicio ASC";
 					$resServicios = mysqli_query($linkbd, $sqlServicios);
-					$cantidadServicios = mysqli_num_rows($resServicios);
+					$cantidadServicios = ($resServicios ? mysqli_num_rows($resServicios) : 0);
 
 					if ($cantidadServicios > 0) {
 
@@ -411,15 +411,15 @@
 						$sqlComprobanteCabecera = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total_debito, total_credito, estado) VALUES ('$rowRecaudoFactura[codigo_recaudo]', '30', '$rowRecaudoFactura[fecha_recaudo]', 'Pago completo de la factura $rowRecaudoFactura[numero_factura]', 0, 0, '1') ";
 						mysqli_query($linkbd, $sqlComprobanteCabecera);
 
-						while ($rowServicios = mysqli_fetch_row($resServicios)) {
+						while ($rowServicios = ($resServicios ? mysqli_fetch_row($resServicios) : null)) {
 
 							$sql = "SELECT cargo_fijo_u, cc, nombre FROM srvservicios WHERE id = $rowServicios[2] ";
 							$res = mysqli_query($linkbd, $sql);
-							$row = mysqli_fetch_row($res);
+							$row = ($res ? mysqli_fetch_row($res) : null);
 
 							$concepto = concepto_cuentasn2($row[0], 'SS', 10, $row[1], $rowRecaudoFactura['fecha_recaudo']);
 
-							for ($i = 0; $i < count($concepto); $i++) {
+							for ($i = 0; $i < count(is_array($concepto ?? null) ? $concepto : []); $i++) {
 								if ($concepto[$i][2] == 'S') {
 									$cuentaDebito = $concepto[$i][0];
 								}
@@ -434,11 +434,11 @@
 
 							$sql = "SELECT consumo_u, cc, nombre FROM srvservicios WHERE id = $rowServicios[2] ";
 							$res = mysqli_query($linkbd, $sql);
-							$row = mysqli_fetch_row($res);
+							$row = ($res ? mysqli_fetch_row($res) : null);
 
 							$concepto = concepto_cuentasn2($row[0], 'CL', 10, $row[1], $rowRecaudoFactura['fecha_recaudo']);
 
-							for ($i = 0; $i < count($concepto); $i++) {
+							for ($i = 0; $i < count(is_array($concepto ?? null) ? $concepto : []); $i++) {
 								if ($concepto[$i][2] == 'S') {
 									$cuentaDebito = $concepto[$i][0];
 								}
@@ -459,11 +459,11 @@
 
 								$sql = "SELECT cargo_fijo_u, cc, nombre FROM srvservicios WHERE id = 1 ";
 								$res = mysqli_query($linkbd, $sql);
-								$row = mysqli_fetch_row($res);
+								$row = ($res ? mysqli_fetch_row($res) : null);
 
 								$concepto = concepto_cuentasn2('01', 'SS', 10, '01', $rowRecaudoFactura['fecha_recaudo']);
 
-								for ($i = 0; $i < count($concepto); $i++) {
+								for ($i = 0; $i < count(is_array($concepto ?? null) ? $concepto : []); $i++) {
 									if ($concepto[$i][2] == 'S') {
 										$cuentaDebito = $concepto[$i][0];
 									}
@@ -478,11 +478,11 @@
 
 								$sql = "SELECT cargo_fijo_u, cc, nombre FROM srvservicios WHERE id = 1 ";
 								$res = mysqli_query($linkbd, $sql);
-								$row = mysqli_fetch_row($res);
+								$row = ($res ? mysqli_fetch_row($res) : null);
 
 								$concepto = concepto_cuentasn2('01', 'SS', 10, '01', $rowRecaudoFactura['fecha_recaudo']);
 
-								for ($i = 0; $i < count($concepto); $i++) {
+								for ($i = 0; $i < count(is_array($concepto ?? null) ? $concepto : []); $i++) {
 									if ($concepto[$i][2] == 'S') {
 										$cuentaDebito = $concepto[$i][0];
 									}

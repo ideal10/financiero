@@ -4,7 +4,7 @@ header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
 require "funcionesSP.inc.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION['nivel']);
@@ -166,7 +166,7 @@ titlepag();
 
                             $sqlr = "SELECT numero_corte, UPPER(MONTHNAME(fecha_inicial)), UPPER(MONTHNAME(fecha_final)), YEAR(fecha_inicial), YEAR(fecha_final) FROM srvcortes WHERE numero_corte > 0";
                             $resp = mysqli_query($linkbd, $sqlr);
-                            while ($row = mysqli_fetch_row($resp)) {
+                            while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
                                 if (@$_POST['corte'] == $row[0]) {
                                     echo "<option class='aumentarTamaño' value='$row[0]' SELECTED>$row[1] $row[3] - $row[2] $row[4]</option>";
                                 } else {
@@ -187,7 +187,7 @@ titlepag();
 
                             $sqlServicios = "SELECT id, nombre FROM srvservicios WHERE estado = 'S' AND unidad_medida <> 'GASTOS DE OPERACION' ORDER BY id ASC";
                             $resServicios = mysqli_query($linkbd, $sqlServicios);
-                            while ($rowServicios = mysqli_fetch_row($resServicios)) {
+                            while ($rowServicios = ($resServicios ? mysqli_fetch_row($resServicios) : null)) {
                                 if (@$_POST['servicio'] == $rowServicios[0]) {
                                     echo "<option class='aumentarTamaño' value='$rowServicios[0]' SELECTED>$rowServicios[1]</option>";
                                 } else {
@@ -208,7 +208,7 @@ titlepag();
 
                             $sqlRutas = "SELECT id, nombre FROM srvrutas WHERE estado = 'S'";
                             $resRutas = mysqli_query($linkbd, $sqlRutas);
-                            while ($rowRutas = mysqli_fetch_row($resRutas)) {
+                            while ($rowRutas = ($resRutas ? mysqli_fetch_row($resRutas) : null)) {
                                 if (@$_POST['ruta'] == $rowRutas[0]) {
                                     echo "<option class='aumentarTamaño' value='$rowRutas[0]' SELECTED>$rowRutas[1]</option>";
                                 } else {
@@ -240,26 +240,26 @@ titlepag();
 
                 $sqlServicios = "SELECT nombre FROM srvservicios WHERE id = $_POST[servicio]";
                 $resServicios = mysqli_query($linkbd, $sqlServicios);
-                $rowServicios = mysqli_fetch_row($resServicios);
+                $rowServicios = ($resServicios ? mysqli_fetch_row($resServicios) : null);
 
                 $corteAnt = $_POST['corte'] - 1;
                 $x = 0;
 
                 $sqlLectura = "SELECT DISTINCT L.id_cliente, L.lectura_medidor, L.consumo, L.observacion, C.id_tercero, C.id_ruta, C.codigo_ruta, C.cod_usuario FROM srvlectura AS L INNER JOIN srvclientes AS C ON L.id_cliente = C.id WHERE corte = $_POST[corte] AND id_servicio = $_POST[servicio] $crit1 ORDER BY C.id_ruta ASC, C.codigo_ruta ASC";
                 $resLectura = mysqli_query($linkbd, $sqlLectura);
-                $encontrados = mysqli_num_rows($resLectura);
-                while ($rowLectura = mysqli_fetch_row($resLectura)) {
+                $encontrados = ($resLectura ? mysqli_num_rows($resLectura) : 0);
+                while ($rowLectura = ($resLectura ? mysqli_fetch_row($resLectura) : null)) {
                     $sqlLecturaAnt = "SELECT lectura_medidor FROM srvlectura WHERE corte = $_POST[corte] AND id_servicio = $_POST[servicio] AND id_cliente = $rowLectura[0]";
                     $resLecturaAnt = mysqli_query($linkbd, $sqlLecturaAnt);
-                    $rowLecturaAnt = mysqli_fetch_row($resLecturaAnt);
+                    $rowLecturaAnt = ($resLecturaAnt ? mysqli_fetch_row($resLecturaAnt) : null);
 
                     $sqlDireccion = "SELECT direccion FROM srvdireccion_cliente WHERE id_cliente = $rowLectura[0]";
                     $resDireccion = mysqli_query($linkbd, $sqlDireccion);
-                    $rowDireccion = mysqli_fetch_row($resDireccion);
+                    $rowDireccion = ($resDireccion ? mysqli_fetch_row($resDireccion) : null);
 
                     $sqlTercero = "SELECT nombre1, nombre2, apellido1, apellido2, razonsocial FROM terceros WHERE id_tercero = '$rowLectura[4]' ";
                     $resTercero = mysqli_query($linkbd, $sqlTercero);
-                    $rowTercero = mysqli_fetch_row($resTercero);
+                    $rowTercero = ($resTercero ? mysqli_fetch_row($resTercero) : null);
 
                     if ($rowTercero != '') {
                         if ($rowTercero[4] == '') {
@@ -370,7 +370,7 @@ titlepag();
                     $iter = 'saludo1a';
                     $iter2 = 'saludo2';
 
-                    for ($x = 0; $x < count($_POST['codUsuarios']); $x++) {
+                    for ($x = 0; $x < count(is_array($_POST['codUsuarios'] ?? null) ? $_POST['codUsuarios'] : []); $x++) {
                     ?>
                         <tr class="<?php echo $iter ?>" style='text-transform:uppercase; text-align:center;'>
                             <td><?php echo $_POST['codUsuarios'][$x] ?></td>

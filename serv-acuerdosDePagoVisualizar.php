@@ -5,7 +5,7 @@ require "comun.inc";
 require "funciones.inc";
 require "funcionesSP.inc.php";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 date_default_timezone_set("America/Bogota");
@@ -186,7 +186,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		if (@$_POST['oculto'] == "") {
 			$sqlr = "SELECT MIN(id), MAX(id) FROM srvacuerdos_pago";
 			$res = mysqli_query($linkbd, $sqlr);
-			$r = mysqli_fetch_row($res);
+			$r = ($res ? mysqli_fetch_row($res) : null);
 
 			$_POST['minimo'] = $r[0];
 			$_POST['maximo'] = $r[1];
@@ -195,7 +195,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 
 			$sqlr = "SELECT id_cliente, numero_factura, fecha, cuotas_inicial, valor_inicial, cuotas_pagadas, valor_pagado, estado, tipo_movimiento, valor_abono, valor_acuerdo FROM srvacuerdos_pago WHERE id = '$_POST[codban]'";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$row  = mysqli_fetch_row($resp);
+			$row  = ($resp ? mysqli_fetch_row($resp) : null);
 
 			$_POST['cliente'] = $row[0];
 			$_POST['nCliente'] = encuentraNombreTerceroConIdCliente($row[0]);
@@ -360,7 +360,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			$consecutivoAcuerdo = $_POST['codban'];
 
 			$sqlDataAcuerdo = "SELECT numero_factura, fecha, cuotas_pagadas, estado FROM srvacuerdos_pago WHERE id = $consecutivoAcuerdo";
-			$rowDataAcuerdo = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlDataAcuerdo));
+			$rowDataAcuerdo = (($__q = mysqli_query($linkbd, $sqlDataAcuerdo)) ? mysqli_fetch_assoc($__q) : null);
 
 			$numeroFactura = $rowDataAcuerdo['numero_factura'];
 			$fechaAcuerdo = $rowDataAcuerdo['numero_factura'];
@@ -371,7 +371,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			if ($estadoAcuerdo == 'S') {
 				/* Valida la fecha de bloqueo */
 				$sqlFechaBloqueo = "SELECT valor_final AS fecha_bloqueo FROM dominios WHERE nombre_dominio = 'PERMISO_MODIFICA_DOC' AND valor_inicial = '$_SESSION[cedulausu]'";
-				$rowFechaBloqueo = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlFechaBloqueo));
+				$rowFechaBloqueo = (($__q = mysqli_query($linkbd, $sqlFechaBloqueo)) ? mysqli_fetch_assoc($__q) : null);
 				$fechaBloqueo = $rowFechaBloqueo['fecha_bloqueo'];
 
 				if ($fechaAcuerdo >= $fechaBloqueo) {

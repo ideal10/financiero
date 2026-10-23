@@ -4,7 +4,7 @@ header("Content-Type: text/html;charset=uft8");
 require "comun.inc";
 require "funciones.inc";
 require "funcionesSP.inc.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -145,8 +145,8 @@ date_default_timezone_set("America/Bogota");
 
 					$sqlServicios = "SELECT id, nombre FROM srvservicios";
 					$resServicios = mysqli_query($linkbd, $sqlServicios);
-					$serviciosEncontrados = mysqli_num_rows($resServicios);
-					while ($rowServicios = mysqli_fetch_assoc($resServicios)) {
+					$serviciosEncontrados = ($resServicios ? mysqli_num_rows($resServicios) : 0);
+					while ($rowServicios = ($resServicios ? mysqli_fetch_assoc($resServicios) : null)) {
 
 						$fec = explode("/", $_POST['fechaini']);
 						$fechaInicial = $fec[2] . '-' . $fec[1] . '-' . $fec[0];
@@ -160,15 +160,15 @@ date_default_timezone_set("America/Bogota");
 
 						$sqlDetallesIngresos = "SELECT SUM(valor_pago) FROM srvrecibo_caja WHERE fecha BETWEEN '$fechaInicial' AND '$fechaFinal' AND estado = 'S'";
 						$resDetallesIngresos = mysqli_query($linkbd, $sqlDetallesIngresos);
-						$rowDetallesIngresos = mysqli_fetch_row($resDetallesIngresos);
+						$rowDetallesIngresos = ($resDetallesIngresos ? mysqli_fetch_row($resDetallesIngresos) : null);
 
 						$sqlAnticipos = "SELECT SUM(valor_total) FROM srvrecaudo_anticipo WHERE estado != 'N' AND fecha BETWEEN '$fechaInicial' AND '$fechaFinal'";
 						$resAnticipos = mysqli_query($linkbd, $sqlAnticipos);
-						$rowAnticipos = mysqli_fetch_row($resAnticipos);
+						$rowAnticipos = ($resAnticipos ? mysqli_fetch_row($resAnticipos) : null);
 
 						$sqlAcuerdo = "SELECT SUM(valor_abono) FROM srvacuerdos_pago WHERE fecha BETWEEN '$fechaInicial' AND '$fechaFinal' AND estado != 'N'";
 						$resAcuerdo = mysqli_query($linkbd, $sqlAcuerdo);
-						$rowAcuerdo = mysqli_fetch_row($resAcuerdo);
+						$rowAcuerdo = ($resAcuerdo ? mysqli_fetch_row($resAcuerdo) : null);
 
 						$totalRecaudado = $rowDetallesIngresos[0] + $rowAnticipos[0] + $rowAcuerdo[0];
 				?>

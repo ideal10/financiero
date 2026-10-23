@@ -4,7 +4,7 @@ header("Content-Type: text/html;charset=iso-8859-1");
 require "comun.inc";
 require "funciones.inc";
 require "funcionesSP.inc.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 date_default_timezone_set("America/Bogota");
@@ -149,7 +149,7 @@ date_default_timezone_set("America/Bogota");
                             <?php
                             $sql = "SELECT id, nombre FROM srvservicios";
                             $res = mysqli_query($linkbd, $sql);
-                            while ($row = mysqli_fetch_assoc($res)) {
+                            while ($row = ($res ? mysqli_fetch_assoc($res) : null)) {
                                 if (@$_POST['id_servicio'] == $row['id']) {
                                     echo "<option class='aumentarTamaño' value='$row[id]' selected>$row[nombre]</option>";
                                 } else {
@@ -238,7 +238,7 @@ date_default_timezone_set("America/Bogota");
             preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $f);
             $fecha = "$f[3]-$f[2]-$f[1]";
 
-            for ($x = 0; $x < count($_POST['cod_usuario']); $x++) {
+            for ($x = 0; $x < count(is_array($_POST['cod_usuario'] ?? null) ? $_POST['cod_usuario'] : []); $x++) {
                 $lectura = $_POST["lectura$x"];
 
                 if ($lectura == '') {

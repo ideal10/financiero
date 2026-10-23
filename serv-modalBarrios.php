@@ -70,13 +70,13 @@ date_default_timezone_set("America/Bogota");
 
 				$sqlBarrios = "SELECT id, nombre FROM srvbarrios WHERE estado = 'S' $crit1";
 				$resBarrios = mysqli_query($linkbd, $sqlBarrios);
-				$encontrados = mysqli_num_rows($resBarrios);
+				$encontrados = ($resBarrios ? mysqli_num_rows($resBarrios) : 0);
 
 				$iter  = 'saludo1a';
 				$iter2 = 'saludo2';
 				$conta = 1;
 
-				while ($rowBarrios = mysqli_fetch_row($resBarrios)) {
+				while ($rowBarrios = ($resBarrios ? mysqli_fetch_row($resBarrios) : null)) {
 				?>
 					<tr class='<?php echo $iter ?>' style='text-align:center; text-transform:uppercase;' onclick="agregar('<?php echo $rowBarrios[0]; ?>', '<?php echo $rowBarrios[1]; ?>')">
 						<td><?php echo $rowBarrios[0] ?></td>

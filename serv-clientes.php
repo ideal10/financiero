@@ -3,7 +3,7 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=iso-8859-1");
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 date_default_timezone_set("America/Bogota");
@@ -188,7 +188,7 @@ ini_set('display_errors', '1');
 			$_POST['codban'] = str_pad($_POST['codid'], 10, "0", STR_PAD_LEFT);
 			$sqlr = "SELECT depto,mnpio FROM configbasica";
 			$resp = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 				$_POST['dpto'] = $row[0];
 				$_POST['mnpio'] = $row[1];
 			}
@@ -222,7 +222,7 @@ ini_set('display_errors', '1');
 						<?php
 						$sqlr = "SELECT * FROM danedpto ORDER BY nombredpto";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if ($_POST['dpto'] == $row[1]) {
 								echo "<option value='$row[1]' SELECTED>$row[2]</option>";
 							} else {
@@ -239,7 +239,7 @@ ini_set('display_errors', '1');
 						<?php
 						$sqlr = "SELECT * FROM danemnpio WHERE  danedpto='" . $_POST['dpto'] . "' ORDER BY nom_mnpio";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if ($_POST['mnpio'] == $row[2]) {
 								echo "<option value='$row[2]' SELECTED>$row[3]</option>";
 							} else {
@@ -261,7 +261,7 @@ ini_set('display_errors', '1');
 						<?php
 						$sqlr = "SELECT id,nombre FROM srvbarrios WHERE estado = 'S' ORDER BY nombre";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if ($_POST['idbarrio'] == $row[0]) {
 								echo "<option value='$row[0]' SELECTED>$row[1]</option>";
 							} else {
@@ -278,7 +278,7 @@ ini_set('display_errors', '1');
 						<?php
 						$sqlr = "SELECT id,nombre FROM srvlados WHERE estado = 'S' ORDER BY nombre";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if ($_POST['idlado'] == $row[0]) {
 								echo "<option value='$row[0]' SELECTED>$row[1]</option>";
 							} else {
@@ -295,7 +295,7 @@ ini_set('display_errors', '1');
 						<?php
 						$sqlr = "SELECT id,nombre FROM srvzonas WHERE estado = 'S' ORDER BY nombre";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if ($_POST['idzona'] == $row[0]) {
 								echo "<option value='$row[0]' SELECTED>$row[1]</option>";
 							} else {
@@ -314,7 +314,7 @@ ini_set('display_errors', '1');
 						<?php
 						$sqlr = "SELECT id,descripcion FROM srvestratos WHERE estado = 'S' ORDER BY id";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if ($_POST['idestrato'] == $row[0]) {
 								echo "<option value='$row[0]' SELECTED>$row[1]</option>";
 							} else {

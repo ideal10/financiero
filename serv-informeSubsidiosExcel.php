@@ -6,7 +6,7 @@
     require "funcionesSP.inc.php";
     ini_set('max_execution_time',99999999);
     header("Content-type: application/json");
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$linkbd=conectar_v7();
 
     $principal = [];
@@ -62,13 +62,13 @@
     //     ->setCellValue('H2', 'Saldo');     
 	$i=2;
     $j=3;
-    $cont = count($datos);
+    $cont = count(is_array($datos ?? null) ? $datos : []);
     
     // var_dump($principal[0][1]);
 
     for ($x=0; $x < $cont; $x++) { 
         
-        $cont2 = count($datos[$x][1]);
+        $cont2 = count(is_array($datos[$x][1] ?? null) ? $datos[$x][1] : []);
         $objPHPExcel->getActiveSheet()->mergeCells("A$i:H$i");
         $objPHPExcel->setActiveSheetIndex(0)->setCellValue("A$i", 'SERVICIO: '.$datos[$x][0]);
         $objFont=$objPHPExcel->getActiveSheet()->getStyle("A$i")->getFont();

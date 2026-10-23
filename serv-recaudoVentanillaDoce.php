@@ -4,14 +4,14 @@
 	require "funciones.inc";
     require 'funcionesSP.inc.php';
 	date_default_timezone_set("America/Bogota");
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	class MYPDF extends TCPDF {
 		public function Header() {
 			$linkbd = conectar_v7();
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT * FROM configbasica WHERE estado='S'";
 			$res=mysqli_query($linkbd, $sqlr);
-			while($row=mysqli_fetch_row($res)) {
+			while($row=($res ? mysqli_fetch_row($res) : null)) {
 				$nit = $row[0];
 				$rs  = $row[1];
 			}
@@ -60,7 +60,7 @@
             $cedula = $_SESSION['cedulausu'];
 			$fecha = date("Y-m-d H:i:s");
 			$ip = $_SERVER['REMOTE_ADDR'];
-			while($row=mysqli_fetch_row($resp))
+			while($row=($resp ? mysqli_fetch_row($resp) : null))
 			{
 				$direcc=strtoupper($row[0]);
 				$telefonos=$row[1];
@@ -88,7 +88,7 @@
 
             $sqlrcc="SELECT * FROM `usuarios` WHERE `cc_usu` = '$cedula'";
             $respcc=mysqli_query($linkbd, $sqlrcc);
-            $rowcc=mysqli_fetch_row($respcc);
+            $rowcc=($respcc ? mysqli_fetch_row($respcc) : null);
             //echo $rowcc[1];
 
 			$this->Cell(50, 10, 'Hecho por: '.$rowcc[1], 00, false, 'C', 0, '', 0, false, 'T', 'M');
@@ -116,17 +116,17 @@
 
 
     $sqlCorteDet = "SELECT id_cliente FROM srvcortes_detalle WHERE numero_facturacion = $numeroFactura";
-    $rowCorteDet = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlCorteDet));
+    $rowCorteDet = (($__q = mysqli_query($linkbd, $sqlCorteDet)) ? mysqli_fetch_assoc($__q) : null);
 
     $clienteId = $rowCorteDet['id_cliente'];
 
     $sqlCliente = "SELECT cod_usuario FROM srvclientes WHERE id = $clienteId";
-    $rowCliente = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlCliente));
+    $rowCliente = (($__q = mysqli_query($linkbd, $sqlCliente)) ? mysqli_fetch_assoc($__q) : null);
 
     $codigoUsuario = $rowCliente['cod_usuario'];
 
     $sqlDireccion = "SELECT direccion FROM srvdireccion_cliente WHERE id_cliente = $clienteId";
-    $rowDireccion = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlDireccion));
+    $rowDireccion = (($__q = mysqli_query($linkbd, $sqlDireccion)) ? mysqli_fetch_assoc($__q) : null);
 
     $direccion = $rowDireccion['direccion'];
     
@@ -242,7 +242,7 @@
         JOIN tesobancosctas AS banco
         ON caja.numero_cuenta = banco.cuenta
         WHERE caja.consecutivo = $consecutivoRecaudo";
-        $rowPago = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlPago));
+        $rowPago = (($__q = mysqli_query($linkbd, $sqlPago)) ? mysqli_fetch_assoc($__q) : null);
 
         $cuentaBanco = $rowPago['ncuentaban'] . " - " . $rowPago['tipo'];
         $pdf->ln();

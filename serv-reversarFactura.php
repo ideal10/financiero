@@ -4,7 +4,7 @@ header("Content-Type: text/html;charset=iso-8859-1");
 require "comun.inc";
 require "funciones.inc";
 require "funcionesSP.inc.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 date_default_timezone_set("America/Bogota");
@@ -194,7 +194,7 @@ date_default_timezone_set("America/Bogota");
         //Primero hacer la reversión en el kardex
         $sqlFacturacion = "SELECT * FROM srvdetalles_facturacion WHERE numero_facturacion = $_POST[numeroFactura] ORDER BY id_tipo_cobro ASC";
         $resFacturacion = mysqli_query($linkbd, $sqlFacturacion);
-        while ($rowFacturacion = mysqli_fetch_assoc($resFacturacion)) {
+        while ($rowFacturacion = ($resFacturacion ? mysqli_fetch_assoc($resFacturacion) : null)) {
             switch ($rowFacturacion['id_tipo_cobro']) {
                 case 1:
                     $cargoFijo = $rowFacturacion['credito'];
@@ -262,7 +262,7 @@ date_default_timezone_set("America/Bogota");
 
         $sqlCorte = "SELECT * FROM srvcortes_detalle WHERE numero_facturacion = '$_POST[numeroFactura]'";
         $resCorte = mysqli_query($linkbd, $sqlCorte);
-        $rowCorte = mysqli_fetch_assoc($resCorte);
+        $rowCorte = ($resCorte ? mysqli_fetch_assoc($resCorte) : null);
 
         $tercero = '';
         $cuenta = array();
@@ -273,7 +273,7 @@ date_default_timezone_set("America/Bogota");
         //reversado comprobante cab
         $sqlComprobanteCab = "SELECT * FROM comprobante_cab WHERE numerotipo = '$_POST[numeroFactura]' AND tipo_comp = '29'";
         $resComprobanteCab = mysqli_query($linkbd, $sqlComprobanteCab);
-        $rowComprobanteCab = mysqli_fetch_assoc($resComprobanteCab);
+        $rowComprobanteCab = ($resComprobanteCab ? mysqli_fetch_assoc($resComprobanteCab) : null);
 
         $total = $rowComprobanteCab['total_debito'];
 
@@ -283,7 +283,7 @@ date_default_timezone_set("America/Bogota");
         //reversado en contabilidad de la facturacion
         $sqlBuscaComprobantes = "SELECT * FROM comprobante_det WHERE id_comp = '29 $_POST[numeroFactura]'";
         $resBuscaComprobantes = mysqli_query($linkbd, $sqlBuscaComprobantes);
-        while ($rowBuscaComprobantes = mysqli_fetch_assoc($resBuscaComprobantes)) {
+        while ($rowBuscaComprobantes = ($resBuscaComprobantes ? mysqli_fetch_assoc($resBuscaComprobantes) : null)) {
             $tercero = $rowBuscaComprobantes['tercero'];
             $cuenta[] = $rowBuscaComprobantes['cuenta'];
             $cc[] = $rowBuscaComprobantes['centrocosto'];
@@ -291,7 +291,7 @@ date_default_timezone_set("America/Bogota");
             $valcredito[] = $rowBuscaComprobantes['valcredito'];
         }
 
-        for ($i = 0; $i < count($cuenta); $i++) {
+        for ($i = 0; $i < count(is_array($cuenta ?? null) ? $cuenta : []); $i++) {
             if ($valdebito[$i] != 0) {
                 $query = "INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES('2029 $_POST[consecutivo]','$cuenta[$i]','$tercero','$cc[$i]','Reversado de la factura $_POST[numeroFactura]','',0,$valdebito[$i],'1' ,'$vigencia')";
                 mysqli_query($linkbd, $query);

@@ -3,7 +3,7 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -161,16 +161,16 @@ date_default_timezone_set("America/Bogota");
         if (@$_POST['bc'] == '1') {
             $sqlConsultaFactura = "SELECT estado_pago FROM srvcortes_detalle WHERE numero_facturacion = '$_POST[numeroFactura]' ";
             $resConsultaFactura = mysqli_query($linkbd, $sqlConsultaFactura);
-            $rowConsultaFactura = mysqli_fetch_row($resConsultaFactura);
+            $rowConsultaFactura = ($resConsultaFactura ? mysqli_fetch_row($resConsultaFactura) : null);
 
             if ($rowConsultaFactura[0] == 'S') {
                 $sqlDetallesFacturacion = "SELECT id_cliente FROM srvdetalles_facturacion WHERE numero_facturacion = '" . $_POST['numeroFactura'] . "' ";
                 $resDetallesFacturacion = mysqli_query($linkbd, $sqlDetallesFacturacion);
-                $rowDetallesFacturacion2 = mysqli_fetch_row($resDetallesFacturacion);
+                $rowDetallesFacturacion2 = ($resDetallesFacturacion ? mysqli_fetch_row($resDetallesFacturacion) : null);
 
                 $sqlCorteDetalles = "SELECT id_cliente,numero_facturacion,estado_pago,id_corte FROM srvcortes_detalle WHERE numero_facturacion = '" . $_POST['numeroFactura'] . "' ";
                 $resCorteDetalles = mysqli_query($linkbd, $sqlCorteDetalles);
-                $rowCorteDetalles = mysqli_fetch_row($resCorteDetalles);
+                $rowCorteDetalles = ($resCorteDetalles ? mysqli_fetch_row($resCorteDetalles) : null);
 
                 $_POST['id_cliente'] = $rowCorteDetalles[0];
 
@@ -184,19 +184,19 @@ date_default_timezone_set("America/Bogota");
 
                 $sqlCorte = "SELECT numero_corte,fecha_inicial,fecha_final,fecha_limite_pago,fecha_impresion,servicio FROM srvcortes WHERE numero_corte = '$rowCorteDetalles[3]' ";
                 $resCorte = mysqli_query($linkbd, $sqlCorte);
-                $rowCorte = mysqli_fetch_row($resCorte);
+                $rowCorte = ($resCorte ? mysqli_fetch_row($resCorte) : null);
 
                 $sqlCliente = "SELECT id_tercero,cod_usuario,cod_catastral,id_barrio,id_estrato FROM srvclientes WHERE id = '$rowDetallesFacturacion2[0]' ";
                 $resCliente = mysqli_query($linkbd, $sqlCliente);
-                $rowCliente = mysqli_fetch_row($resCliente);
+                $rowCliente = ($resCliente ? mysqli_fetch_row($resCliente) : null);
 
                 $sqlDireccion = "SELECT direccion FROM srvdireccion_cliente WHERE id_cliente = '$rowCorteDetalles[0]' ";
                 $resDireccion = mysqli_query($linkbd, $sqlDireccion);
-                $rowDireccion = mysqli_fetch_row($resDireccion);
+                $rowDireccion = ($resDireccion ? mysqli_fetch_row($resDireccion) : null);
 
                 $sqlTercero = "SELECT nombre1,nombre2,apellido1,apellido2,razonsocial,cedulanit FROM terceros WHERE id_tercero = '$rowCliente[0]' ";
                 $resTercero = mysqli_query($linkbd, $sqlTercero);
-                $rowTercero = mysqli_fetch_row($resTercero);
+                $rowTercero = ($resTercero ? mysqli_fetch_row($resTercero) : null);
 
                 $nombreCompleto = $rowTercero[0] . ' ' . $rowTercero[1] . ' ' . $rowTercero[2] . ' ' . $rowTercero[3];
 
@@ -210,7 +210,7 @@ date_default_timezone_set("America/Bogota");
 
                 $sqlAsignacionServicios = "SELECT id_servicio FROM srvasignacion_servicio WHERE id_clientes = '$rowCorteDetalles[0]' AND estado = 'S' ORDER BY id_servicio ";
                 $resAsignacionServicios = mysqli_query($linkbd, $sqlAsignacionServicios);
-                while ($rowAsignacionServicios = mysqli_fetch_row($resAsignacionServicios)) {
+                while ($rowAsignacionServicios = ($resAsignacionServicios ? mysqli_fetch_row($resAsignacionServicios) : null)) {
                     /*
                             Tipo de cobro
                             1. CARGO FIJO
@@ -223,12 +223,12 @@ date_default_timezone_set("America/Bogota");
 
                     $sqlServicios = "SELECT nombre FROM srvservicios WHERE id = '$rowAsignacionServicios[0]' ";
                     $resServicios = mysqli_query($linkbd, $sqlServicios);
-                    $rowServicios = mysqli_fetch_row($resServicios);
+                    $rowServicios = ($resServicios ? mysqli_fetch_row($resServicios) : null);
                 }
 
                 $sqlDetallesFacturacion = "SELECT SUM(credito), SUM(debito) FROM srvdetalles_facturacion WHERE corte = '$rowCorte[0]' AND id_cliente = '$rowCorteDetalles[0]' AND numero_facturacion = '$rowCorteDetalles[1]' AND (tipo_movimiento = '101' OR tipo_movimiento = '204')";
                 $resDetallesFacturacion = mysqli_query($linkbd, $sqlDetallesFacturacion);
-                $rowDetallesFacturacion = mysqli_fetch_row($resDetallesFacturacion);
+                $rowDetallesFacturacion = ($resDetallesFacturacion ? mysqli_fetch_row($resDetallesFacturacion) : null);
                 $_POST['valor'] = $rowDetallesFacturacion[0] - $rowDetallesFacturacion[1];
             } else {
                 switch ($rowConsultaFactura[0]) {
@@ -415,31 +415,31 @@ date_default_timezone_set("America/Bogota");
                 if (@$_POST['oculto']) {
                     $sqlDetallesFacturacion = "SELECT id_cliente FROM srvdetalles_facturacion WHERE numero_facturacion = '" . $_POST['numeroFactura'] . "' ";
                     $resDetallesFacturacion = mysqli_query($linkbd, $sqlDetallesFacturacion);
-                    $rowDetallesFacturacion2 = mysqli_fetch_row($resDetallesFacturacion);
+                    $rowDetallesFacturacion2 = ($resDetallesFacturacion ? mysqli_fetch_row($resDetallesFacturacion) : null);
 
                     $sqlCorteDetalles = "SELECT id_cliente,numero_facturacion,estado_pago,id_corte FROM srvcortes_detalle WHERE numero_facturacion = '" . $_POST['numeroFactura'] . "' ";
                     $resCorteDetalles = mysqli_query($linkbd, $sqlCorteDetalles);
-                    $rowCorteDetalles = mysqli_fetch_row($resCorteDetalles);
+                    $rowCorteDetalles = ($resCorteDetalles ? mysqli_fetch_row($resCorteDetalles) : null);
 
                     $sqlCorte = "SELECT numero_corte,fecha_inicial,fecha_final,fecha_limite_pago,fecha_impresion,servicio FROM srvcortes WHERE numero_corte = '$rowCorteDetalles[3]' ";
                     $resCorte = mysqli_query($linkbd, $sqlCorte);
-                    $rowCorte = mysqli_fetch_row($resCorte);
+                    $rowCorte = ($resCorte ? mysqli_fetch_row($resCorte) : null);
 
                     $sqlCliente = "SELECT id_tercero,cod_usuario,cod_catastral,id_barrio,id_estrato FROM srvclientes WHERE id = '$rowDetallesFacturacion2[0]' ";
                     $resCliente = mysqli_query($linkbd, $sqlCliente);
-                    $rowCliente = mysqli_fetch_row($resCliente);
+                    $rowCliente = ($resCliente ? mysqli_fetch_row($resCliente) : null);
 
                     $sqlDireccion = "SELECT direccion FROM srvdireccion_cliente WHERE id_cliente = '$rowCorteDetalles[0]' ";
                     $resDireccion = mysqli_query($linkbd, $sqlDireccion);
-                    $rowDireccion = mysqli_fetch_row($resDireccion);
+                    $rowDireccion = ($resDireccion ? mysqli_fetch_row($resDireccion) : null);
 
                     $sqlTercero = "SELECT nombre1,nombre2,apellido1,apellido2,razonsocial,cedulanit FROM terceros WHERE id_tercero = '$rowCliente[0]' ";
                     $resTercero = mysqli_query($linkbd, $sqlTercero);
-                    $rowTercero = mysqli_fetch_row($resTercero);
+                    $rowTercero = ($resTercero ? mysqli_fetch_row($resTercero) : null);
 
                     $sqlAsignacionServicios = "SELECT id_servicio FROM srvasignacion_servicio WHERE id_clientes = '$rowCorteDetalles[0]' AND estado = 'S' ORDER BY id_servicio ";
                     $resAsignacionServicios = mysqli_query($linkbd, $sqlAsignacionServicios);
-                    while ($rowAsignacionServicios = mysqli_fetch_row($resAsignacionServicios)) {
+                    while ($rowAsignacionServicios = ($resAsignacionServicios ? mysqli_fetch_row($resAsignacionServicios) : null)) {
                         /*
                                 Tipo de cobro
                                 1. CARGO FIJO
@@ -452,7 +452,7 @@ date_default_timezone_set("America/Bogota");
 
                         $sqlServicios = "SELECT nombre FROM srvservicios WHERE id = '$rowAsignacionServicios[0]' ";
                         $resServicios = mysqli_query($linkbd, $sqlServicios);
-                        $rowServicios = mysqli_fetch_row($resServicios);
+                        $rowServicios = ($resServicios ? mysqli_fetch_row($resServicios) : null);
 
                         //Codigo y nombre de servicio
                         $_POST['codigoServicio'][] = $rowAsignacionServicios[0];
@@ -460,14 +460,14 @@ date_default_timezone_set("America/Bogota");
 
                         $sqlDetallesFacturacion = "SELECT credito FROM srvdetalles_facturacion WHERE corte = '$rowCorte[0]' AND id_cliente = '$rowCorteDetalles[0]' AND numero_facturacion = '$rowCorteDetalles[1]' AND id_servicio = '$rowAsignacionServicios[0]' AND id_tipo_cobro = 1 ";
                         $resDetallesFacturacion = mysqli_query($linkbd, $sqlDetallesFacturacion);
-                        $rowDetallesFacturacion = mysqli_fetch_row($resDetallesFacturacion);
+                        $rowDetallesFacturacion = ($resDetallesFacturacion ? mysqli_fetch_row($resDetallesFacturacion) : null);
 
                         //Cargo Fijo del servicio
                         $cargoFijo = $rowDetallesFacturacion[0];
 
                         $sqlDetallesFacturacion = "SELECT credito FROM srvdetalles_facturacion WHERE corte = '$rowCorte[0]' AND id_cliente = '$rowCorteDetalles[0]' AND numero_facturacion = '$rowCorteDetalles[1]' AND id_servicio = '$rowAsignacionServicios[0]' AND id_tipo_cobro = 3 ";
                         $resDetallesFacturacion = mysqli_query($linkbd, $sqlDetallesFacturacion);
-                        $rowDetallesFacturacion = mysqli_fetch_row($resDetallesFacturacion);
+                        $rowDetallesFacturacion = ($resDetallesFacturacion ? mysqli_fetch_row($resDetallesFacturacion) : null);
 
                         //Valida si existe cobro por medio de medidor
                         if (isset($rowDetallesFacturacion[0])) {
@@ -478,7 +478,7 @@ date_default_timezone_set("America/Bogota");
 
                         $sqlDetallesFacturacion = "SELECT credito FROM srvdetalles_facturacion WHERE corte = '$rowCorte[0]' AND id_cliente = '$rowCorteDetalles[0]' AND numero_facturacion = '$rowCorteDetalles[1]' AND id_servicio = '$rowAsignacionServicios[0]' AND id_tipo_cobro = 2 ";
                         $resDetallesFacturacion = mysqli_query($linkbd, $sqlDetallesFacturacion);
-                        $rowDetallesFacturacion = mysqli_fetch_row($resDetallesFacturacion);
+                        $rowDetallesFacturacion = ($resDetallesFacturacion ? mysqli_fetch_row($resDetallesFacturacion) : null);
 
                         //Valida si existe cobro sin medidor
                         if (isset($rowDetallesFacturacion[0])) {
@@ -489,7 +489,7 @@ date_default_timezone_set("America/Bogota");
 
                         $sqlDetallesFacturacion = "SELECT credito FROM srvdetalles_facturacion WHERE corte = '$rowCorte[0]' AND id_cliente = '$rowCorteDetalles[0]' AND numero_facturacion = '$rowCorteDetalles[1]' AND id_servicio = '$rowAsignacionServicios[0]' AND id_tipo_cobro = 11 ";
                         $resDetallesFacturacion = mysqli_query($linkbd, $sqlDetallesFacturacion);
-                        $rowDetallesFacturacion = mysqli_fetch_row($resDetallesFacturacion);
+                        $rowDetallesFacturacion = ($resDetallesFacturacion ? mysqli_fetch_row($resDetallesFacturacion) : null);
 
                         //Valida si existe otros cobros
                         if (isset($rowDetallesFacturacion[0])) {
@@ -500,7 +500,7 @@ date_default_timezone_set("America/Bogota");
 
                         $sqlDetallesFacturacion = "SELECT debito FROM srvdetalles_facturacion WHERE corte = '$rowCorte[0]' AND id_cliente = '$rowCorteDetalles[0]' AND numero_facturacion = '$rowCorteDetalles[1]' AND id_servicio = '$rowAsignacionServicios[0]' AND id_tipo_cobro = 5 ";
                         $resDetallesFacturacion = mysqli_query($linkbd, $sqlDetallesFacturacion);
-                        $rowDetallesFacturacion = mysqli_fetch_row($resDetallesFacturacion);
+                        $rowDetallesFacturacion = ($resDetallesFacturacion ? mysqli_fetch_row($resDetallesFacturacion) : null);
 
                         //Valida si existe subsidios
                         if (isset($rowDetallesFacturacion[0])) {
@@ -511,7 +511,7 @@ date_default_timezone_set("America/Bogota");
 
                         $sqlDetallesFacturacion = "SELECT debito FROM srvdetalles_facturacion WHERE corte = '$rowCorte[0]' AND id_cliente = '$rowCorteDetalles[0]' AND numero_facturacion = '$rowCorteDetalles[1]' AND id_servicio = '$rowAsignacionServicios[0]' AND id_tipo_cobro = 6 ";
                         $resDetallesFacturacion = mysqli_query($linkbd, $sqlDetallesFacturacion);
-                        $rowDetallesFacturacion = mysqli_fetch_row($resDetallesFacturacion);
+                        $rowDetallesFacturacion = ($resDetallesFacturacion ? mysqli_fetch_row($resDetallesFacturacion) : null);
 
                         //Valida si existe exoneraciones
                         if (isset($rowDetallesFacturacion[0])) {
@@ -522,7 +522,7 @@ date_default_timezone_set("America/Bogota");
 
                         $sqlDetallesFacturacion = "SELECT credito FROM srvdetalles_facturacion WHERE corte = '$rowCorte[0]' AND id_cliente = '$rowCorteDetalles[0]' AND numero_facturacion = '$rowCorteDetalles[1]' AND id_servicio = '$rowAsignacionServicios[0]' AND id_tipo_cobro = 7 ";
                         $resDetallesFacturacion = mysqli_query($linkbd, $sqlDetallesFacturacion);
-                        $rowDetallesFacturacion = mysqli_fetch_row($resDetallesFacturacion);
+                        $rowDetallesFacturacion = ($resDetallesFacturacion ? mysqli_fetch_row($resDetallesFacturacion) : null);
 
                         //Valida si existe contribuciones
                         if (isset($rowDetallesFacturacion[0])) {
@@ -535,7 +535,7 @@ date_default_timezone_set("America/Bogota");
 
                         $sqlDetallesFacturacion = "SELECT credito FROM srvdetalles_facturacion WHERE corte = '$rowCorte[0]' AND id_cliente = '$rowCorteDetalles[0]' AND numero_facturacion = '$rowCorteDetalles[1]' AND id_servicio = '$rowAsignacionServicios[0]' AND id_tipo_cobro = 8";
                         $resDetallesFacturacion = mysqli_query($linkbd, $sqlDetallesFacturacion);
-                        $rowDetallesFacturacion = mysqli_fetch_row($resDetallesFacturacion);
+                        $rowDetallesFacturacion = ($resDetallesFacturacion ? mysqli_fetch_row($resDetallesFacturacion) : null);
 
                         if (isset($rowDetallesFacturacion[0])) {
                             $saldo = $saldo + $rowDetallesFacturacion[0];
@@ -543,7 +543,7 @@ date_default_timezone_set("America/Bogota");
 
                         $sqlDetallesFacturacion = "SELECT credito FROM srvdetalles_facturacion WHERE corte = '$rowCorte[0]' AND id_cliente = '$rowCorteDetalles[0]' AND numero_facturacion = '$rowCorteDetalles[1]' AND id_servicio = '$rowAsignacionServicios[0]' AND id_tipo_cobro = 10";
                         $resDetallesFacturacion = mysqli_query($linkbd, $sqlDetallesFacturacion);
-                        $rowDetallesFacturacion = mysqli_fetch_row($resDetallesFacturacion);
+                        $rowDetallesFacturacion = ($resDetallesFacturacion ? mysqli_fetch_row($resDetallesFacturacion) : null);
 
                         if (isset($rowDetallesFacturacion[0])) {
                             $saldo = $saldo + $rowDetallesFacturacion[0];
@@ -551,7 +551,7 @@ date_default_timezone_set("America/Bogota");
 
                         $sql = "SELECT credito FROM srvdetalles_facturacion WHERE corte = $rowCorte[0] AND numero_facturacion = '$rowCorteDetalles[1]' AND id_servicio = $rowAsignacionServicios[0] AND id_tipo_cobro = 9";
                         $res = mysqli_query($linkbd, $sql);
-                        $row = mysqli_fetch_row($res);
+                        $row = ($res ? mysqli_fetch_row($res) : null);
 
                         if (isset($row[0])) {
                             $acuerdoPago = $row[0];
@@ -607,7 +607,7 @@ date_default_timezone_set("America/Bogota");
                 </tr>
 
                 <?php
-                for ($x = 0; $x < count($_POST['codigoServicio']); $x++) {
+                for ($x = 0; $x < count(is_array($_POST['codigoServicio'] ?? null) ? $_POST['codigoServicio'] : []); $x++) {
                     echo "
                             <tr class='saludo1a'>
                                 <td class='' style='text-align:center;width:5%;'>" . $_POST['codigoServicio'][$x] . "</td>
@@ -676,26 +676,26 @@ date_default_timezone_set("America/Bogota");
 
             $sqlCuentaCaja = "SELECT cuentacaja FROM tesoparametros";
             $resCuentaCaja = mysqli_query($linkbd, $sqlCuentaCaja);
-            $rowCuentaCaja = mysqli_fetch_row($resCuentaCaja);
+            $rowCuentaCaja = ($resCuentaCaja ? mysqli_fetch_row($resCuentaCaja) : null);
 
             $sql = "SELECT credito FROM srvdetalles_facturacion WHERE numero_facturacion = '$_POST[numeroFactura]' AND id_tipo_cobro = 8";
             $res = mysqli_query($linkbd, $sql);
-            $row = mysqli_fetch_row($res);
+            $row = ($res ? mysqli_fetch_row($res) : null);
 
             if ($row[0] > 0) //validar cuando la factura tenga saldo
             {
                 $sql = "SELECT * FROM srvcortes_detalle WHERE estado_pago = 'P' AND id_cliente = '$_POST[id_cliente]' ORDER BY id DESC LIMIT 1"; //buscamos el ultimo corte que se pago
                 $res = mysqli_query($linkbd, $sql);
-                $row = mysqli_fetch_row($res);
+                $row = ($res ? mysqli_fetch_row($res) : null);
 
                 if ($row[0] != '') //si el cliente ya tiene pagos solo tomara las facturas que tenga vencida y aún no ha pagado
                 {
                     $sql = "SELECT * FROM srvcortes_detalle WHERE estado_pago = 'V' AND id_cliente = '$_POST[id_cliente]' AND id > $row[0] "; //buscamos los cortes vencidos luego del que se pago
                     $res = mysqli_query($linkbd, $sql);
-                    while ($row = mysqli_fetch_row($res)) {
+                    while ($row = ($res ? mysqli_fetch_row($res) : null)) {
                         $sqlDetalles = "SELECT id_tipo_cobro, credito, debito FROM srvdetalles_facturacion WHERE numero_facturacion = '$row[3]' ";
                         $resDetalles = mysqli_query($linkbd, $sqlDetalles);
-                        while ($rowDetalles = mysqli_fetch_row($resDetalles)) {
+                        while ($rowDetalles = ($resDetalles ? mysqli_fetch_row($resDetalles) : null)) {
                             switch ($rowDetalles[0]) {
                                 case 1:
                                     $saldoCargoFijo = $saldoCargoFijo + $rowDetalles[1];
@@ -734,10 +734,10 @@ date_default_timezone_set("America/Bogota");
                 {
                     $sql = "SELECT * FROM srvcortes_detalle WHERE estado_pago = 'V' AND id_cliente = '$_POST[id_cliente]'"; //buscamos los cortes vencidos luego del que se pago
                     $res = mysqli_query($linkbd, $sql);
-                    while ($row = mysqli_fetch_row($res)) {
+                    while ($row = ($res ? mysqli_fetch_row($res) : null)) {
                         $sqlDetalles = "SELECT id_tipo_cobro, credito, debito FROM srvdetalles_facturacion WHERE numero_facturacion = '$row[3]' ";
                         $resDetalles = mysqli_query($linkbd, $sqlDetalles);
-                        while ($rowDetalles = mysqli_fetch_row($resDetalles)) {
+                        while ($rowDetalles = ($resDetalles ? mysqli_fetch_row($resDetalles) : null)) {
                             switch ($rowDetalles[0]) {
                                 case 1:
                                     $saldoCargoFijo = $saldoCargoFijo + $rowDetalles[1];
@@ -783,7 +783,7 @@ date_default_timezone_set("America/Bogota");
             $sqlConsultaTipoCobro = "SELECT id_servicio, id_tipo_cobro, credito, debito FROM srvdetalles_facturacion WHERE corte = $_POST[corte] AND numero_facturacion = '$_POST[numeroFactura]' AND tipo_movimiento = '101' ORDER BY id_tipo_cobro";
             $resConsultaTipoCobro = mysqli_query($linkbd, $sqlConsultaTipoCobro);
 
-            while ($rowConsultaTipoCobro = mysqli_fetch_row($resConsultaTipoCobro)) {
+            while ($rowConsultaTipoCobro = ($resConsultaTipoCobro ? mysqli_fetch_row($resConsultaTipoCobro) : null)) {
                 if ($rowConsultaTipoCobro[2] > 0) {
                     $sql = "INSERT INTO srvdetalles_facturacion (corte, id_cliente, numero_facturacion, tipo_movimiento, fecha_movimiento, id_servicio, id_tipo_cobro, credito, debito, saldo, estado) VALUES ('$_POST[corte]', '$_POST[id_cliente]', '$_POST[numeroFactura]', '$_POST[tipoMovimiento]', '$fechaPago', $rowConsultaTipoCobro[0], $rowConsultaTipoCobro[1], 0, $rowConsultaTipoCobro[2], 0, 'S')";
                     mysqli_query($linkbd, $sql);
@@ -801,19 +801,19 @@ date_default_timezone_set("America/Bogota");
 
                         $sqlServicio = "SELECT concepto,cc FROM srvservicios WHERE id = '$rowConsultaTipoCobro[0]' ";
                         $resServicio = mysqli_query($linkbd, $sqlServicio);
-                        $rowServicio = mysqli_fetch_row($resServicio);
+                        $rowServicio = ($resServicio ? mysqli_fetch_row($resServicio) : null);
 
                         $sqlCliente = "SELECT id_tercero FROM srvclientes WHERE id = '$_POST[id_cliente]' ";
                         $resCliente = mysqli_query($linkbd, $sqlCliente);
-                        $rowCliente = mysqli_fetch_row($resCliente);
+                        $rowCliente = ($resCliente ? mysqli_fetch_row($resCliente) : null);
 
                         $sqlTerceros = "SELECT cedulanit FROM terceros WHERE id_tercero = '$rowCliente[0]' ";
                         $resTerceros = mysqli_query($linkbd, $sqlTerceros);
-                        $rowTerceros = mysqli_fetch_row($resTerceros);
+                        $rowTerceros = ($resTerceros ? mysqli_fetch_row($resTerceros) : null);
 
                         $concepto = concepto_cuentasn2($rowServicio[0], 'SS', 10, $rowServicio[1], $fechaPago);
 
-                        for ($z = 0; $z < count($concepto); $z++) {
+                        for ($z = 0; $z < count(is_array($concepto ?? null) ? $concepto : []); $z++) {
                             if ($concepto[$z][3] == 'S' and $concepto[$z][2] == 'N') {
                                 //credito la cuenta credito va contra la caja o banco depende que elija la persona
                                 if ($_POST['modoRecaudo'] == 'caja') {
@@ -837,19 +837,19 @@ date_default_timezone_set("America/Bogota");
 
                         $sqlCliente = "SELECT id_tercero, id_estrato FROM srvclientes WHERE id = '$_POST[id_cliente]' ";
                         $resCliente = mysqli_query($linkbd, $sqlCliente);
-                        $rowCliente = mysqli_fetch_row($resCliente);
+                        $rowCliente = ($resCliente ? mysqli_fetch_row($resCliente) : null);
 
                         $sqlTerceros = "SELECT cedulanit FROM terceros WHERE id_tercero = '$rowCliente[0]' ";
                         $resTerceros = mysqli_query($linkbd, $sqlTerceros);
-                        $rowTerceros = mysqli_fetch_row($resTerceros);
+                        $rowTerceros = ($resTerceros ? mysqli_fetch_row($resTerceros) : null);
 
                         $sqlServicio = "SELECT concepto_contable,centro_costo FROM srvcostos_estandar WHERE id_servicio = '$rowConsultaTipoCobro[0]' AND id_estrato = '$rowCliente[1]'";
                         $resServicio = mysqli_query($linkbd, $sqlServicio);
-                        $rowServicio = mysqli_fetch_row($resServicio);
+                        $rowServicio = ($resServicio ? mysqli_fetch_row($resServicio) : null);
 
                         $concepto = concepto_cuentasn2($rowServicio[0], 'CB', 10, $rowServicio[1], $fechaPago);
 
-                        for ($z = 0; $z < count($concepto); $z++) {
+                        for ($z = 0; $z < count(is_array($concepto ?? null) ? $concepto : []); $z++) {
                             if ($concepto[$z][3] == 'S' and $concepto[$z][2] == 'N') {
                                 if ($_POST['modoRecaudo'] == 'caja') {
                                     $sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $consecutivo', '$rowCuentaCaja[0]','$rowTerceros[0]','$rowServicio[1]','Pago factura $_POST[numeroFactura] del corte $_POST[corte] Consumo Basico', '', '$consumoBasico', 0, '1', $fecha[3])";
@@ -871,19 +871,19 @@ date_default_timezone_set("America/Bogota");
 
                         $sqlCliente = "SELECT id_tercero, id_estrato FROM srvclientes WHERE id = '$_POST[id_cliente]' ";
                         $resCliente = mysqli_query($linkbd, $sqlCliente);
-                        $rowCliente = mysqli_fetch_row($resCliente);
+                        $rowCliente = ($resCliente ? mysqli_fetch_row($resCliente) : null);
 
                         $sqlTerceros = "SELECT cedulanit FROM terceros WHERE id_tercero = '$rowCliente[0]' ";
                         $resTerceros = mysqli_query($linkbd, $sqlTerceros);
-                        $rowTerceros = mysqli_fetch_row($resTerceros);
+                        $rowTerceros = ($resTerceros ? mysqli_fetch_row($resTerceros) : null);
 
                         $sqlServicio = "SELECT concepto_contable,centro_costo FROM srvtarifas WHERE id_servicio = '$rowConsultaTipoCobro[0]' AND id_estrato = '$rowCliente[1]' ";
                         $resServicio = mysqli_query($linkbd, $sqlServicio);
-                        $rowServicio = mysqli_fetch_row($resServicio);
+                        $rowServicio = ($resServicio ? mysqli_fetch_row($resServicio) : null);
 
                         $concepto = concepto_cuentasn2($rowServicio[0], 'CL', 10, $rowServicio[1], $fechaPago);
 
-                        for ($z = 0; $z < count($concepto); $z++) {
+                        for ($z = 0; $z < count(is_array($concepto ?? null) ? $concepto : []); $z++) {
                             if ($concepto[$z][3] == 'S' and $concepto[$z][2] == 'N') {
                                 if ($_POST['modoRecaudo'] == 'caja') {
                                     $sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) VALUES ('$codigoComprobante $consecutivo', '$rowCuentaCaja[0]','$rowTerceros[0]','$rowServicio[1]','Pago factura $_POST[numeroFactura] del corte $_POST[corte] Consumo con Lectura', '', '$consumoConLectura', 0, '1', $fecha[3])";
@@ -905,27 +905,27 @@ date_default_timezone_set("America/Bogota");
 
                         $sqlAsignacionOtroCobro = "SELECT id_otro_cobro FROM srvasignacion_otroscobros WHERE id_cliente = '$_POST[id_cliente]' ";
                         $resAsignacionOtroCobro = mysqli_query($linkbd, $sqlAsignacionOtroCobro);
-                        $rowAsignacionOtroCobro = mysqli_fetch_row($resAsignacionOtroCobro);
+                        $rowAsignacionOtroCobro = ($resAsignacionOtroCobro ? mysqli_fetch_row($resAsignacionOtroCobro) : null);
 
                         $sqlOtroCobro = "SELECT concepto FROM srvotroscobros WHERE id = '$rowAsignacionOtroCobro[0]' ";
                         $resOtroCobro = mysqli_query($linkbd, $sqlOtroCobro);
-                        $rowOtroCobro = mysqli_fetch_row($resOtroCobro);
+                        $rowOtroCobro = ($resOtroCobro ? mysqli_fetch_row($resOtroCobro) : null);
 
                         $sqlServicio = "SELECT cc FROM srvservicios WHERE id = '$rowConsultaTipoCobro[0]' ";
                         $resServicio = mysqli_query($linkbd, $sqlServicio);
-                        $rowServicio = mysqli_fetch_row($resServicio);
+                        $rowServicio = ($resServicio ? mysqli_fetch_row($resServicio) : null);
 
                         $sqlCliente = "SELECT id_tercero FROM srvclientes WHERE id = '$_POST[id_cliente]' ";
                         $resCliente = mysqli_query($linkbd, $sqlCliente);
-                        $rowCliente = mysqli_fetch_row($resCliente);
+                        $rowCliente = ($resCliente ? mysqli_fetch_row($resCliente) : null);
 
                         $sqlTerceros = "SELECT cedulanit FROM terceros WHERE id_tercero = '$rowCliente[0]' ";
                         $resTerceros = mysqli_query($linkbd, $sqlTerceros);
-                        $rowTerceros = mysqli_fetch_row($resTerceros);
+                        $rowTerceros = ($resTerceros ? mysqli_fetch_row($resTerceros) : null);
 
                         $concepto = concepto_cuentasn2($rowOtroCobro[0], 'SO', 10, $rowServicio[0], $fechaPago);
 
-                        for ($z = 0; $z < count($concepto); $z++) {
+                        for ($z = 0; $z < count(is_array($concepto ?? null) ? $concepto : []); $z++) {
                             if ($concepto[$z][3] == 'S' and $concepto[$z][2] == 'N') {
                                 //credito la cuenta credito va contra la caja o banco depende que elija la persona
                                 if ($_POST['modoRecaudo'] == 'caja') {
@@ -949,24 +949,24 @@ date_default_timezone_set("America/Bogota");
 
                         $sqlCliente = "SELECT id_tercero,id_estrato FROM srvclientes WHERE id = '$_POST[id_cliente]' ";
                         $resCliente = mysqli_query($linkbd, $sqlCliente);
-                        $rowCliente = mysqli_fetch_row($resCliente);
+                        $rowCliente = ($resCliente ? mysqli_fetch_row($resCliente) : null);
 
                         $sqlTerceros = "SELECT cedulanit FROM terceros WHERE id_tercero = '$rowCliente[0]' ";
                         $resTerceros = mysqli_query($linkbd, $sqlTerceros);
-                        $rowTerceros = mysqli_fetch_row($resTerceros);
+                        $rowTerceros = ($resTerceros ? mysqli_fetch_row($resTerceros) : null);
 
                         $sqlServicio = "SELECT cc FROM srvservicios WHERE id = '$rowConsultaTipoCobro[0]' ";
                         $resServicio = mysqli_query($linkbd, $sqlServicio);
-                        $rowServicio = mysqli_fetch_row($resServicio);
+                        $rowServicio = ($resServicio ? mysqli_fetch_row($resServicio) : null);
 
                         $sqlSubsidio = "SELECT concepto FROM srvsubsidios WHERE id_estrato = '$rowCliente[1]' AND vigencia = '$año'";
                         $resSubsidio = mysqli_query($linkbd, $sqlSubsidio);
-                        $rowSubsidio = mysqli_fetch_row($resSubsidio);
+                        $rowSubsidio = ($resSubsidio ? mysqli_fetch_row($resSubsidio) : null);
 
                         $concepto = concepto_cuentasn2($rowSubsidio[0], 'SB', 10, $rowServicio[0], $fechaPago);
                         $cuentaTrece = $concepto[1][0];
 
-                        for ($z = 0; $z < count($concepto); $z++) {
+                        for ($z = 0; $z < count(is_array($concepto ?? null) ? $concepto : []); $z++) {
                             if ($concepto[$z][3] == 'S' and $concepto[$z][2] == 'N') {
                                 //aquí la banco o caja
                                 if ($_POST['modoRecaudo'] == 'caja') {
@@ -990,23 +990,23 @@ date_default_timezone_set("America/Bogota");
 
                         $sqlCliente = "SELECT id_tercero,id_estrato FROM srvclientes WHERE id = '$_POST[id_cliente]' ";
                         $resCliente = mysqli_query($linkbd, $sqlCliente);
-                        $rowCliente = mysqli_fetch_row($resCliente);
+                        $rowCliente = ($resCliente ? mysqli_fetch_row($resCliente) : null);
 
                         $sqlTerceros = "SELECT cedulanit FROM terceros WHERE id_tercero = '$rowCliente[0]' ";
                         $resTerceros = mysqli_query($linkbd, $sqlTerceros);
-                        $rowTerceros = mysqli_fetch_row($resTerceros);
+                        $rowTerceros = ($resTerceros ? mysqli_fetch_row($resTerceros) : null);
 
                         $sqlServicio = "SELECT cc FROM srvservicios WHERE id = '$rowConsultaTipoCobro[0]' ";
                         $resServicio = mysqli_query($linkbd, $sqlServicio);
-                        $rowServicio = mysqli_fetch_row($resServicio);
+                        $rowServicio = ($resServicio ? mysqli_fetch_row($resServicio) : null);
 
                         $sqlContribuciones = "SELECT concepto FROM srvcontribuciones WHERE id_estrato = '$rowCliente[1]' ";
                         $resContribuciones = mysqli_query($linkbd, $sqlContribuciones);
-                        $rowContribuciones = mysqli_fetch_row($resContribuciones);
+                        $rowContribuciones = ($resContribuciones ? mysqli_fetch_row($resContribuciones) : null);
 
                         $concepto = concepto_cuentasn2($rowContribuciones[0], 'SC', 10, $rowServicio[0], $fechaPago);
 
-                        for ($z = 0; $z < count($concepto); $z++) {
+                        for ($z = 0; $z < count(is_array($concepto ?? null) ? $concepto : []); $z++) {
                             if ($concepto[$z][3] == 'S' and $concepto[$z][2] == 'N') {
                                 //credito la cuenta credito va contra la caja o banco depende que elija la persona
                                 if ($_POST['modoRecaudo'] == 'caja') {
@@ -1032,19 +1032,19 @@ date_default_timezone_set("America/Bogota");
 
                             $sqlServicio = "SELECT concepto,cc FROM srvservicios WHERE id = '$rowConsultaTipoCobro[0]' ";
                             $resServicio = mysqli_query($linkbd, $sqlServicio);
-                            $rowServicio = mysqli_fetch_row($resServicio);
+                            $rowServicio = ($resServicio ? mysqli_fetch_row($resServicio) : null);
 
                             $sqlCliente = "SELECT id_tercero FROM srvclientes WHERE id = '$_POST[id_cliente]' ";
                             $resCliente = mysqli_query($linkbd, $sqlCliente);
-                            $rowCliente = mysqli_fetch_row($resCliente);
+                            $rowCliente = ($resCliente ? mysqli_fetch_row($resCliente) : null);
 
                             $sqlTerceros = "SELECT cedulanit FROM terceros WHERE id_tercero = '$rowCliente[0]' ";
                             $resTerceros = mysqli_query($linkbd, $sqlTerceros);
-                            $rowTerceros = mysqli_fetch_row($resTerceros);
+                            $rowTerceros = ($resTerceros ? mysqli_fetch_row($resTerceros) : null);
 
                             $concepto = concepto_cuentasn2($rowServicio[0], 'SS', 10, $rowServicio[1], $fechaPago);
 
-                            for ($z = 0; $z < count($concepto); $z++) {
+                            for ($z = 0; $z < count(is_array($concepto ?? null) ? $concepto : []); $z++) {
                                 if ($concepto[$z][3] == 'S' and $concepto[$z][2] == 'N') {
                                     //credito la cuenta credito va contra la caja o banco depende que elija la persona
                                     if ($_POST['modoRecaudo'] == 'caja') {
@@ -1070,15 +1070,15 @@ date_default_timezone_set("America/Bogota");
 
                         $sqlServicio = "SELECT concepto,cc FROM srvservicios WHERE id = '$rowConsultaTipoCobro[0]' ";
                         $resServicio = mysqli_query($linkbd, $sqlServicio);
-                        $rowServicio = mysqli_fetch_row($resServicio);
+                        $rowServicio = ($resServicio ? mysqli_fetch_row($resServicio) : null);
 
                         $sqlCliente = "SELECT id_tercero FROM srvclientes WHERE id = '$_POST[id_cliente]' ";
                         $resCliente = mysqli_query($linkbd, $sqlCliente);
-                        $rowCliente = mysqli_fetch_row($resCliente);
+                        $rowCliente = ($resCliente ? mysqli_fetch_row($resCliente) : null);
 
                         $sqlTerceros = "SELECT cedulanit FROM terceros WHERE id_tercero = '$rowCliente[0]' ";
                         $resTerceros = mysqli_query($linkbd, $sqlTerceros);
-                        $rowTerceros = mysqli_fetch_row($resTerceros);
+                        $rowTerceros = ($resTerceros ? mysqli_fetch_row($resTerceros) : null);
 
                         $cuentapp = concepto_cuentasn2($rowServicio[0], 'AP', 10, $rowServicio[1], $fechaPago);
                         $cuentaPuente = $cuentapp[0][0];
@@ -1101,19 +1101,19 @@ date_default_timezone_set("America/Bogota");
 
                         $sqlServicio = "SELECT concepto,cc FROM srvservicios WHERE id = '$rowConsultaTipoCobro[0]' ";
                         $resServicio = mysqli_query($linkbd, $sqlServicio);
-                        $rowServicio = mysqli_fetch_row($resServicio);
+                        $rowServicio = ($resServicio ? mysqli_fetch_row($resServicio) : null);
 
                         $sqlCliente = "SELECT id_tercero FROM srvclientes WHERE id = '$_POST[id_cliente]' ";
                         $resCliente = mysqli_query($linkbd, $sqlCliente);
-                        $rowCliente = mysqli_fetch_row($resCliente);
+                        $rowCliente = ($resCliente ? mysqli_fetch_row($resCliente) : null);
 
                         $sqlTerceros = "SELECT cedulanit FROM terceros WHERE id_tercero = '$rowCliente[0]' ";
                         $resTerceros = mysqli_query($linkbd, $sqlTerceros);
-                        $rowTerceros = mysqli_fetch_row($resTerceros);
+                        $rowTerceros = ($resTerceros ? mysqli_fetch_row($resTerceros) : null);
 
                         $concepto = concepto_cuentasn2($rowServicio[0], 'SS', 10, $rowServicio[1], $fechaPago);
 
-                        for ($z = 0; $z < count($concepto); $z++) {
+                        for ($z = 0; $z < count(is_array($concepto ?? null) ? $concepto : []); $z++) {
                             if ($concepto[$z][3] == 'S' and $concepto[$z][2] == 'N') {
                                 //credito la cuenta credito va contra la caja o banco depende que elija la persona
                                 if ($_POST['modoRecaudo'] == 'caja') {
@@ -1137,15 +1137,15 @@ date_default_timezone_set("America/Bogota");
 
                         $sqlServicio = "SELECT concepto,cc FROM srvservicios WHERE id = '$rowConsultaTipoCobro[0]' ";
                         $resServicio = mysqli_query($linkbd, $sqlServicio);
-                        $rowServicio = mysqli_fetch_row($resServicio);
+                        $rowServicio = ($resServicio ? mysqli_fetch_row($resServicio) : null);
 
                         $sqlCliente = "SELECT id_tercero FROM srvclientes WHERE id = '$_POST[id_cliente]' ";
                         $resCliente = mysqli_query($linkbd, $sqlCliente);
-                        $rowCliente = mysqli_fetch_row($resCliente);
+                        $rowCliente = ($resCliente ? mysqli_fetch_row($resCliente) : null);
 
                         $sqlTerceros = "SELECT cedulanit FROM terceros WHERE id_tercero = '$rowCliente[0]' ";
                         $resTerceros = mysqli_query($linkbd, $sqlTerceros);
-                        $rowTerceros = mysqli_fetch_row($resTerceros);
+                        $rowTerceros = ($resTerceros ? mysqli_fetch_row($resTerceros) : null);
 
                         $concepto = concepto_cuentasn2($rowServicio[0], 'SM', 10, $rowServicio[1], $fechaPago);
 
@@ -1171,27 +1171,27 @@ date_default_timezone_set("America/Bogota");
 
                     $sqlAsignacionOtroCobro = "SELECT id_otro_cobro FROM srvasignacion_otroscobros WHERE id_cliente = '$_POST[id_cliente]' ";
                     $resAsignacionOtroCobro = mysqli_query($linkbd, $sqlAsignacionOtroCobro);
-                    $rowAsignacionOtroCobro = mysqli_fetch_row($resAsignacionOtroCobro);
+                    $rowAsignacionOtroCobro = ($resAsignacionOtroCobro ? mysqli_fetch_row($resAsignacionOtroCobro) : null);
 
                     $sqlOtroCobro = "SELECT concepto FROM srvotroscobros WHERE id = '$rowAsignacionOtroCobro[0]' ";
                     $resOtroCobro = mysqli_query($linkbd, $sqlOtroCobro);
-                    $rowOtroCobro = mysqli_fetch_row($resOtroCobro);
+                    $rowOtroCobro = ($resOtroCobro ? mysqli_fetch_row($resOtroCobro) : null);
 
                     $sqlServicio = "SELECT cc FROM srvservicios WHERE id = '$rowConsultaTipoCobro[0]' ";
                     $resServicio = mysqli_query($linkbd, $sqlServicio);
-                    $rowServicio = mysqli_fetch_row($resServicio);
+                    $rowServicio = ($resServicio ? mysqli_fetch_row($resServicio) : null);
 
                     $sqlCliente = "SELECT id_tercero FROM srvclientes WHERE id = '$_POST[id_cliente]' ";
                     $resCliente = mysqli_query($linkbd, $sqlCliente);
-                    $rowCliente = mysqli_fetch_row($resCliente);
+                    $rowCliente = ($resCliente ? mysqli_fetch_row($resCliente) : null);
 
                     $sqlTerceros = "SELECT cedulanit FROM terceros WHERE id_tercero = '$rowCliente[0]' ";
                     $resTerceros = mysqli_query($linkbd, $sqlTerceros);
-                    $rowTerceros = mysqli_fetch_row($resTerceros);
+                    $rowTerceros = ($resTerceros ? mysqli_fetch_row($resTerceros) : null);
 
                     $concepto = concepto_cuentasn2($rowOtroCobro[0], 'SO', 10, $rowServicio[0], $fechaPago);
 
-                    for ($z = 0; $z < count($concepto); $z++) {
+                    for ($z = 0; $z < count(is_array($concepto ?? null) ? $concepto : []); $z++) {
                         if ($concepto[$z][3] == 'S' and $concepto[$z][2] == 'N') {
                             //credito la cuenta credito va contra la caja o banco depende que elija la persona
                             if ($_POST['modoRecaudo'] == 'caja') {

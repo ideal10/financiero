@@ -4,7 +4,7 @@ header("Content-Type: text/html;charset=iso-8859-1");
 require "comun.inc";
 require "funciones.inc";
 require "funcionesSP.inc.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 date_default_timezone_set("America/Bogota");
@@ -161,7 +161,7 @@ date_default_timezone_set("America/Bogota");
                             <?php
                             $sql = "SELECT id, nombre FROM srvservicios";
                             $res = mysqli_query($linkbd, $sql);
-                            while ($row = mysqli_fetch_assoc($res)) {
+                            while ($row = ($res ? mysqli_fetch_assoc($res) : null)) {
                                 if (@$_POST['id_servicio'] == $row['id']) {
                                     echo "<option class='aumentarTamaño' value='$row[id]' selected>$row[nombre]</option>";
                                 } else {
@@ -193,7 +193,7 @@ date_default_timezone_set("America/Bogota");
         if (@$_POST['generarLista'] == '2') {
             $sqlLecturas = "SELECT * FROM srvlectura WHERE corte = $_POST[corte] LIMIT 1";
             $resLecturas = mysqli_query($linkbd, $sqlLecturas);
-            $rowLecturas = mysqli_fetch_row($resLecturas);
+            $rowLecturas = ($resLecturas ? mysqli_fetch_row($resLecturas) : null);
 
             $crear_editar = 0;
 
@@ -203,10 +203,10 @@ date_default_timezone_set("America/Bogota");
 
                 $sqlLecturasGuardadas = "SELECT * FROM srvlectura WHERE corte = $_POST[corte]";
                 $resLecturasGuardadas = mysqli_query($linkbd, $sqlLecturasGuardadas);
-                while ($rowLecturasGuardadas = mysqli_fetch_row($resLecturasGuardadas)) {
+                while ($rowLecturasGuardadas = ($resLecturasGuardadas ? mysqli_fetch_row($resLecturasGuardadas) : null)) {
                     $sqlClientes = "SELECT cod_usuario FROM srvclientes WHERE id = $rowLecturasGuardadas[2]";
                     $resClientes = mysqli_query($linkbd, $sqlClientes);
-                    $rowClientes = mysqli_fetch_row($resClientes);
+                    $rowClientes = ($resClientes ? mysqli_fetch_row($resClientes) : null);
 
                     $_POST["lectura$x"] = $rowLecturasGuardadas[5];
                     $_POST['id_cliente'][] = $rowLecturasGuardadas[2];
@@ -222,10 +222,10 @@ date_default_timezone_set("America/Bogota");
 
                 $sqlServicio = "SELECT id_clientes FROM srvasignacion_servicio WHERE id_servicio = '$_POST[id_servicio]' AND tarifa_medidor = 'N'";
                 $resServicio = mysqli_query($linkbd, $sqlServicio);
-                while ($rowServicio = mysqli_fetch_row($resServicio)) {
+                while ($rowServicio = ($resServicio ? mysqli_fetch_row($resServicio) : null)) {
                     $sqlClientes = "SELECT cod_usuario FROM srvclientes WHERE id = $rowServicio[0]";
                     $resClientes = mysqli_query($linkbd, $sqlClientes);
-                    $rowClientes = mysqli_fetch_row($resClientes);
+                    $rowClientes = ($resClientes ? mysqli_fetch_row($resClientes) : null);
 
                     $_POST['id_cliente'][] = $rowServicio[0];
                     $_POST['cod_usuario'][] = $rowClientes[0];
@@ -242,7 +242,7 @@ date_default_timezone_set("America/Bogota");
                 preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $f);
                 $fecha = "$f[3]-$f[2]-$f[1]";
 
-                for ($x = 0; $x < count($_POST['cod_usuario']); $x++) {
+                for ($x = 0; $x < count(is_array($_POST['cod_usuario'] ?? null) ? $_POST['cod_usuario'] : []); $x++) {
                     $lectura = $_POST["lectura$x"];
 
                     if ($lectura == '') {
@@ -283,7 +283,7 @@ date_default_timezone_set("America/Bogota");
                 $iter = 'saludo1a';
                 $iter2 = 'saludo2';
 
-                for ($x = 0; $x < count($_POST['cod_usuario']); $x++) {
+                for ($x = 0; $x < count(is_array($_POST['cod_usuario'] ?? null) ? $_POST['cod_usuario'] : []); $x++) {
                     echo "
                     <tr class='$iter'>
                         <td style='text-align:center;'>" . $_POST['cod_usuario'][$x] . "</td>

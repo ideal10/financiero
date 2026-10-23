@@ -4,7 +4,7 @@ header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
 require "funcionesSP.inc.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -210,7 +210,7 @@ if (!checkPermisoLegacy("w", "serv-crearCliente.php")) {
 		if (@$_POST['buscaTercero'] == '1') {
 			$datosTercero = buscaNombreTercero($_POST['terceros']);
 
-			for ($i = 0; $i < count($datosTercero); $i++) {
+			for ($i = 0; $i < count(is_array($datosTercero ?? null) ? $datosTercero : []); $i++) {
 				$_POST['ntercero'] = $datosTercero[0];
 				$_POST['id_tercero'] = $datosTercero[1];
 			}
@@ -287,7 +287,7 @@ if (!checkPermisoLegacy("w", "serv-crearCliente.php")) {
 					<?php
 					$sqlr = " SELECT depto,mnpio FROM terceros WHERE id_tercero='$_POST[id_tercero]'";
 					$resp = mysqli_query($linkbd, $sqlr);
-					$row = mysqli_fetch_row($resp);
+					$row = ($resp ? mysqli_fetch_row($resp) : null);
 					$prefijo = $row[0] . $row[1];
 					?>
 					<input type="text" name="codprefijo" id="codprefijo" value="<?php echo $prefijo; ?>" style="width:100%;height:30px;" readonly />
@@ -381,7 +381,7 @@ if (!checkPermisoLegacy("w", "serv-crearCliente.php")) {
 
 			$query = "SELECT cod_usuario FROM srvclientes WHERE cod_usuario = '$codigoUsuario'";
 			$resp = mysqli_query($linkbd, $query);
-			$row = mysqli_num_rows($resp);
+			$row = ($resp ? mysqli_num_rows($resp) : 0);
 
 			if ($row == 0) {
 				$sqlr = "INSERT INTO srvclientes (id_tercero, cod_usuario, cod_catastral, fecha_creacion, prefijo, id_barrio, id_vereda, id_zona, id_ruta, id_lado, id_estrato, estado, codigo_ruta) VALUES ('$_POST[id_tercero]', '$codigoUsuario', '$_POST[catastral]', '$fecha', '$_POST[codprefijo]', '$_POST[id_barrio]', '$_POST[id_vereda]', $id_zona, '$_POST[id_ruta]', $id_lado, '$_POST[id_estrato]', estado = 'S', '$_POST[cod_ruta]') ";

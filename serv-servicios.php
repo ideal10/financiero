@@ -4,7 +4,7 @@ header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
 require "funcionesSP.inc.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -200,7 +200,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 						$sqlr = "SELECT id,nombre FROM srvtipo_unidad";
 						$resp = mysqli_query($linkbd, $sqlr);
 
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if ($_POST['tipounidad'] == $row[1]) {
 								echo "<option class='aumentarTamaño' style='text-transform:uppercase;' value='$row[1]' SELECTED>$row[1]</option>";
 							} else {
@@ -218,7 +218,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 						<?php
 						$sqlCentroCosto = "SELECT * FROM centrocosto WHERE estado = 'S' AND entidad = 'S' ORDER BY id_cc";
 						$resCentroCosto = mysqli_query($linkbd, $sqlCentroCosto);
-						while ($rowCentroCosto = mysqli_fetch_row($resCentroCosto)) {
+						while ($rowCentroCosto = ($resCentroCosto ? mysqli_fetch_row($resCentroCosto) : null)) {
 							if (@$_POST['cc'] == $rowCentroCosto[0]) {
 								echo "<option class='aumentarTamaño' value='$rowCentroCosto[0]' SELECTED>$rowCentroCosto[0] - $rowCentroCosto[1]</option>";
 							} else {
@@ -258,7 +258,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 						<?php
 						$sqlr = "SELECT * FROM conceptoscontables WHERE modulo='10' AND tipo='SS' ORDER BY codigo";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if (@$_POST['cargoFijoU'] == $row[0]) {
 								echo "<option class='aumentarTamaño' value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
 							} else {
@@ -276,7 +276,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 						<?php
 						$sqlr = "SELECT * FROM conceptoscontables WHERE modulo='10' AND tipo='SS' ORDER BY codigo";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if (@$_POST['cargoFijoR'] == $row[0]) {
 								echo "<option class='aumentarTamaño' value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
 							} else {
@@ -296,7 +296,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 						<?php
 						$sqlr = "SELECT * FROM conceptoscontables WHERE modulo='10' AND tipo='CL' ORDER BY codigo";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if (@$_POST['consumoU'] == $row[0]) {
 								echo "<option class='aumentarTamaño' value='$row[0]' SELECTED>$row[3] - $row[0] - $row[1]</option>";
 							} else {
@@ -314,7 +314,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 						<?php
 						$sqlr = "SELECT * FROM conceptoscontables WHERE modulo='10' AND tipo='CL' ORDER BY codigo";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if (@$_POST['consumoR'] == $row[0]) {
 								echo "<option class='aumentarTamaño' value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
 							} else {
@@ -334,7 +334,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 						<?php
 						$sqlr = "SELECT * FROM conceptoscontables WHERE modulo='10' AND tipo='SB' ORDER BY codigo";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if (@$_POST['subsidioCFU'] == $row[0]) {
 								echo "<option class='aumentarTamaño' value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
 							} else {
@@ -352,7 +352,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 						<?php
 						$sqlr = "SELECT * FROM conceptoscontables WHERE modulo='10' AND tipo='SB' ORDER BY codigo";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if (@$_POST['subsidioCFR'] == $row[0]) {
 								echo "<option class='aumentarTamaño' value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
 							} else {
@@ -372,7 +372,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 						<?php
 						$sqlr = "SELECT * FROM conceptoscontables WHERE modulo='10' AND tipo='SB' ORDER BY codigo";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if (@$_POST['subsidioCSU'] == $row[0]) {
 								echo "<option class='aumentarTamaño' value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
 							} else {
@@ -390,7 +390,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 						<?php
 						$sqlr = "SELECT * FROM conceptoscontables WHERE modulo='10' AND tipo='SB' ORDER BY codigo";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if (@$_POST['subsidioCSR'] == $row[0]) {
 								echo "<option class='aumentarTamaño' value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
 							} else {
@@ -410,7 +410,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 						<?php
 						$sqlr = "SELECT * FROM conceptoscontables WHERE modulo='10' AND tipo='SC' ORDER BY codigo";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if (@$_POST['contribucionU'] == $row[0]) {
 								echo "<option class='aumentarTamaño' value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
 							} else {
@@ -428,7 +428,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 						<?php
 						$sqlr = "SELECT * FROM conceptoscontables WHERE modulo='10' AND tipo='SC' ORDER BY codigo";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if (@$_POST['contribucionR'] == $row[0]) {
 								echo "<option class='aumentarTamaño' value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
 							} else {

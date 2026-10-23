@@ -3,7 +3,7 @@
 	require "comun.inc";
 	require "funciones.inc";
     ini_set('max_execution_time',99999999);
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$linkbd=conectar_v7();
 	$objPHPExcel = new PHPExcel();
 	//----Propiedades----
@@ -37,7 +37,7 @@
     $tot = 0;
     $cont = 0;
     $i=1;
-    $encontrados = count($_POST['servicio']);
+    $encontrados = count(is_array($_POST['servicio'] ?? null) ? $_POST['servicio'] : []);
 
     for($ij = 0; $ij < $encontrados; $ij++){
 
@@ -160,7 +160,7 @@
     $tot = 0;
     $cont = 0;
 
-    $encontrados = count($_POST['servicio1']);
+    $encontrados = count(is_array($_POST['servicio1'] ?? null) ? $_POST['servicio1'] : []);
 
     for($ij = 0; $ij < $encontrados; $ij++){
         

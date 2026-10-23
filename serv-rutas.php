@@ -4,7 +4,7 @@ header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
 require "funcionesSP.inc.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -215,7 +215,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "SELECT T1.id,T1.nombre FROM srvbarrios AS T1 LEFT JOIN srvrutas_barrios AS T2 ON T1.id=T2.id_barrio AND T2.estado ='S' WHERE T2.id_barrio IS null AND T1.estado = 'S' ORDER BY T1.nombre;";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if ($_POST['idbarrio'] == $row[0]) {
 								echo "<option value = '$row[0]' SELECTED>$row[1]</option>";
 								$_POST['nombarrio'] = $row[1];
@@ -277,7 +277,7 @@ date_default_timezone_set("America/Bogota");
 				$co = "saludo1a";
 				$co2 = "saludo2";
 
-				for ($x = 0; $x < count($_POST['idbar']); $x++) {
+				for ($x = 0; $x < count(is_array($_POST['idbar'] ?? null) ? $_POST['idbar'] : []); $x++) {
 					echo "
 							<input type='hidden' name='idbar[]' value='" . $_POST['idbar'][$x] . "'/>
 							<input type='hidden' name='nbarrio[]' value='" . $_POST['nbarrio'][$x] . "'/>
@@ -312,7 +312,7 @@ date_default_timezone_set("America/Bogota");
 			if (!mysqli_query($linkbd, $sqlr)) {
 				echo "<script>despliegamodalm('visible','2','No se pudo ejecutar la peticion');</script>";
 			} else {
-				for ($x = 0; $x < count($_POST['idbar']); $x++) {
+				for ($x = 0; $x < count(is_array($_POST['idbar'] ?? null) ? $_POST['idbar'] : []); $x++) {
 					$idunion = selconsecutivo('srvrutas_barrios', 'id');
 
 					$sqlt = "INSERT INTO srvrutas_barrios (id,id_ruta,id_barrio,estado) VALUES ('$idunion', '" . $_POST['codban'] . "','" . $_POST['idbar'][$x] . "','S')";

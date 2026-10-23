@@ -3,7 +3,7 @@
 	require "comun.inc";
 	require "funciones.inc";
     ini_set('max_execution_time',99999999);
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$linkbd=conectar_v7();
 	$objPHPExcel = new PHPExcel();
 	//----Propiedades----
@@ -118,7 +118,7 @@
             
            
 	$i=3;
-	for($ii=0;$ii<count ($_POST['numFactura']);$ii++)
+	for($ii=0;$ii<count(is_array($_POST['numFactura'] ?? null) ? $_POST['numFactura'] : []);$ii++)
 	{
 		$objPHPExcel->setActiveSheetIndex(0)
 		->setCellValueExplicit ("A$i", $_POST['numFactura'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
@@ -129,7 +129,7 @@
 		->setCellValueExplicit ("F$i", $_POST['ruta'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("G$i", $_POST['codigoRuta'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING);
 
-        for($jj=0;$jj<count ($_POST['servicio'][$ii]);$jj++)
+        for($jj=0;$jj<count(is_array($_POST['servicio'][$ii] ?? null) ? $_POST['servicio'][$ii] : []);$jj++)
         {
             if($jj == 0)
             {

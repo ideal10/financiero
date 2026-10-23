@@ -3,7 +3,7 @@
 	require "comun.inc";
 	require "funciones.inc";
     ini_set('max_execution_time',99999999);
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$linkbd=conectar_v7();
 	$objPHPExcel = new PHPExcel();
 	//----Propiedades----
@@ -63,7 +63,7 @@
 		->setCellValue('M2', 'Estado de acuerdo');     
 	$i=3;
     
-	for($ii=0;$ii<count ($_POST['codigoAcuerdo']);$ii++)
+	for($ii=0;$ii<count(is_array($_POST['codigoAcuerdo'] ?? null) ? $_POST['codigoAcuerdo'] : []);$ii++)
 	{
 		$objPHPExcel->setActiveSheetIndex(0)
 		->setCellValueExplicit ("A$i", $_POST['codigoAcuerdo'][$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)

@@ -2,7 +2,7 @@
 require "comun.inc";
 require "funciones.inc";
 require "funcionesSP.inc.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private");
@@ -94,7 +94,7 @@ date_default_timezone_set("America/Bogota");
                     $nombredividido = array();
                     $nombredividido = explode(" ", $_POST['nombre_documento']);
 
-                    for ($i = 0; $i < count($nombredividido); $i++) {
+                    for ($i = 0; $i < count(is_array($nombredividido ?? null) ? $nombredividido : []); $i++) {
                         $busqueda = '';
                         $busqueda = "AND concat_ws(' ', T.nombre1, T.nombre2, T.apellido1, T.apellido2, T.razonsocial) LIKE '%$nombredividido[$i]%' ";
 
@@ -115,7 +115,7 @@ date_default_timezone_set("America/Bogota");
 
                 $sqlr = "SELECT C.cod_usuario, C.cod_catastral, T.nombre1, T.nombre2, T.apellido1, T.apellido2, T.razonsocial, T.cedulanit, B.nombre, D.direccion, E.descripcion, F.estado_pago, F.numero_facturacion FROM srvclientes AS C INNER JOIN terceros AS T ON C.id_tercero = T.id_tercero INNER JOIN srvbarrios AS B ON C.id_barrio = B.id INNER JOIN srvdireccion_cliente AS D ON C.id = D.id_cliente INNER JOIN srvestratos AS E ON C.id_estrato = E.id INNER JOIN srvcortes_detalle AS F ON F.id_cliente = C.id WHERE F.estado_pago = 'S' $condicion ORDER BY F.numero_facturacion";
                 $resp = mysqli_query($linkbd, $sqlr);
-                while ($row = mysqli_fetch_row($resp)) {
+                while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
                     if ($row[6] != '') {
                         $nombre = $row[6];
                     } else {

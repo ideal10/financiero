@@ -1,7 +1,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private");
@@ -89,14 +89,14 @@ date_default_timezone_set("America/Bogota");
 					$co = 'saludo1a';
 					$co2 = 'saludo2';
 
-					while ($row = mysqli_fetch_row($resp)) {
+					while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 						$sqlTipoUso = "SELECT nombre FROM srvtipo_uso WHERE id = $row[2]";
 						$resTipoUso = mysqli_query($linkbd, $sqlTipoUso);
-						$rowTipoUso = mysqli_fetch_row($resTipoUso);
+						$rowTipoUso = ($resTipoUso ? mysqli_fetch_row($resTipoUso) : null);
 
 						$sqlClaseUso = "SELECT nombre FROM srvusosdesuelo WHERE id = $row[3]";
 						$resClaseUso = mysqli_query($linkbd, $sqlClaseUso);
-						$rowClaseUso = mysqli_fetch_row($resClaseUso);
+						$rowClaseUso = ($resClaseUso ? mysqli_fetch_row($resClaseUso) : null);
 
 						echo " 
 						<tr class='$co' style='text-transform:uppercase; text-align:center;serv-ventanaEstratos.php' onClick=\"javascript:ponprefijo('$row[0]','$row[1]', '$rowClaseUso[0]')\">

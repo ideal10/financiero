@@ -6,7 +6,7 @@ require 'funciones.inc';
 require 'funcionessp.inc';
 require 'validaciones.inc';
 require 'conversor.php';
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -136,7 +136,7 @@ date_default_timezone_set("America/Bogota");
 		$_POST['idliqui'] = selconsecutivo('servliquidaciones_gen', 'id_cab');
 		$sqlr = "SELECT * FROM servparametros";
 		$resp = mysqli_query($linkbd, $sqlr);
-		while ($row = mysqli_fetch_row($resp)) {
+		while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 			$_POST['tipo'] = $row[1];
 			$_POST['rangofact'] = $row[2];
 			$_POST['diacorte'] = $row[3];
@@ -177,7 +177,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "SELECT * FROM meses WHERE estado='S'";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if ($row[0] == @$_POST['periodo']) {
 								echo "<option value='$row[0]' SELECTED>$row[1]</option>";
 								$_POST['periodonom'] = $row[1];
@@ -195,7 +195,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "SELECT * FROM meses WHERE estado='S' ";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if ($row[0] == @$_POST['periodo2']) {
 								echo "<option value='$row[0]' SELECTED>$row[1]</option>";
 								$_POST['periodonom2'] = $row[1];
@@ -213,7 +213,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "SELECT * FROM servservicios ";
 						$res = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 							if (0 == strcmp($row[0], $_POST['servicios'])) {
 								echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
 								$_POST['nomservicio'] = $row[1];
@@ -244,7 +244,7 @@ date_default_timezone_set("America/Bogota");
 		$contacerradas = 0;
 		$sqlr = "SELECT * FROM servliquidaciones_gen WHERE estado != 'C' ORDER BY id_cab";
 		$resp = mysqli_query($linkbd, $sqlr);
-		while ($row = mysqli_fetch_row($resp)) {
+		while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 			if ($contacerradas == 0) {
 				echo "
 						<div class='subpantallac5' style='height:30%;overflow-x:hidden;'>
@@ -266,7 +266,7 @@ date_default_timezone_set("America/Bogota");
 			} else {
 				$sqlrsv = "SELECT nombre FROM servservicios WHERE codigo='$row[5]'";
 				$resv = mysqli_query($linkbd, $sqlrsv);
-				$rowsv = mysqli_fetch_row($resv);
+				$rowsv = ($resv ? mysqli_fetch_row($resv) : null);
 				$tipserv = "$rowsv[0]";
 			}
 			$vercorte = "onDblClick=\"mypop=window.open('serv-cortefact.php?idcorte=$row[0]','','');mypop.focus();\"";
@@ -288,7 +288,7 @@ date_default_timezone_set("America/Bogota");
 			if (@$_POST['oculto'] == 1) {
 				$sqlr = "SELECT MAX(id_liquidacion) FROM servliquidaciones";
 				$resp = mysqli_query($linkbd, $sqlr);
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 					$_POST['facturaini'] = (float)$row[0] + 1;
 					$_POST['oculto'] = 2;
 					echo "
@@ -299,7 +299,7 @@ date_default_timezone_set("America/Bogota");
 				}
 				$sqlr = "SELECT distinct T2.consecutivo FROM servclientes AS T1, terceros_servicios AS T2 WHERE T1.codigo = T2.consecutivo AND T1.estado = 'S' AND T2.estado = 'S' AND T2.servicio like '%" . $_POST['servicios'] . "%'";
 				$resp = mysqli_query($linkbd, $sqlr);
-				$ntr = mysqli_num_rows($resp);
+				$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 				$_POST['facturatot'] = $ntr;
 				$_POST['facturafin'] = (float)$ntr + (float)$_POST['facturaini'] - 1;
 				echo "
@@ -359,7 +359,7 @@ date_default_timezone_set("America/Bogota");
 				//***** numero de liquidaciones 
 				$sqlr = "SELECT max(id_liquidacion) FROM servliquidaciones";
 				$resp = mysqli_query($linkbd, $sqlr);
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 					$contador = $row[0];
 				}
 				$ngen = selconsecutivo('servliquidaciones_gen', 'id_cab');
@@ -374,7 +374,7 @@ date_default_timezone_set("America/Bogota");
 				$intereses = 0;
 				$totalcli = mysqli_affected_rows($linkbd);
 				$cliq = 0;
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 					$cliq += 1;
 					$porcentaje = $cliq * 100 / $totalcli;
 					echo "<script>progres='" . round($porcentaje) . "';callprogress(progres);</script>";

@@ -69,7 +69,7 @@ ini_set('display_errors', '1');
 			$sqlr = "
 					SELECT id, nombre, unidad_medida FROM srvservicios $crit1 ORDER BY id";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$con = mysqli_num_rows($resp);
+			$con = ($resp ? mysqli_num_rows($resp) : 0);
 			echo "
 					<table class='inicio' align='center' width='99%'>
 						<tr>
@@ -88,7 +88,7 @@ ini_set('display_errors', '1');
 			$iter = 'saludo1a';
 			$iter2 = 'saludo2';
 			$conta = 1;
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 				echo "
 						<tr class='$iter' style='text-align:center; text-transform:uppercase;' onClick=\"javascript:fagregar('$row[0]','$row[1]', '$row[2]')\">
 							<td>$row[0]</td>
