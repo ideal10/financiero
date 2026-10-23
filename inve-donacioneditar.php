@@ -3,7 +3,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -239,7 +239,7 @@ date_default_timezone_set("America/Bogota");
 				echo "<script>despliegamodalm('visible','2','Error al almacenar');</script>";
 			} else {
 				$cont = 0;
-				$contx = count($_POST[agcodi]);
+				$contx = count(is_array($_POST[agcodi] ?? null) ? $_POST[agcodi] : []);
 				for ($x = 0; $x < $contx; $x++) {
 					$sqlr = "INSERT INTO almdonaciones_det (codigodonacion,codarticulo,unidad,cantidad) VALUES ('$_POST[codigo]', '" . $_POST[agcodi][$x] . "','" . $_POST[aguni][$x] . "','" . $_POST[agnbod][$x] . "')";
 					if (!mysql_query($sqlr, $linkbd)) {

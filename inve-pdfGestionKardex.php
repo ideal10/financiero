@@ -4,7 +4,7 @@
 	require "funciones.inc";
     require 'funcionesSP.inc.php';
 	date_default_timezone_set("America/Bogota");
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
     class Articulo{
         private $linkbd;
@@ -18,16 +18,16 @@
                 $arrFechaInicio = explode("/",$fechaInicial);
                 $arrFechaFinal = explode("/",$fechaFinal);
 
-                $dateInicio = date_format(date_create($arrFechaInicio[2]."-".$arrFechaInicio[1]."-".$arrFechaInicio[0]),"Y-m-d");
-                $dateFinal = date_format(date_create($arrFechaFinal[2]."-".$arrFechaFinal[1]."-".$arrFechaFinal[0]),"Y-m-d");
+                $dateInicio = ((($__d = date_create($arrFechaInicio[2]."-".$arrFechaInicio[1]."-".$arrFechaInicio[0])) !== false) ? date_format($__d, "Y-m-d") : "");
+                $dateFinal = ((($__d = date_create($arrFechaFinal[2]."-".$arrFechaFinal[1]."-".$arrFechaFinal[0])) !== false) ? date_format($__d, "Y-m-d") : "");
                 $dateRange = " AND i.fecha >= '$dateInicio' AND i.fecha <= '$dateFinal'";
             }
             $arrData = [];
             $articulos = mysqli_fetch_all(mysqli_query($this->linkbd,
                 "SELECT CONCAT(grupoinven,codigo) as codigo,
                 nombre FROM almarticulos WHERE CONCAT(grupoinven,codigo) like '$codigo%'"),MYSQLI_ASSOC);
-            if(count($articulos)>0){
-                $total = count($articulos);
+            if(count(is_array($articulos ?? null) ? $articulos : [])>0){
+                $total = count(is_array($articulos ?? null) ? $articulos : []);
                 for ($i=0; $i < $total ; $i++) {
                     $cantidad = 0;
                     $valorTotal = 0;
@@ -54,7 +54,7 @@
                         WHERE d.tipomov != 3 AND d.tipomov != 4 AND d.bodega='$bodega' AND d.codart = $idArt $dateRange
                         ORDER BY fechaorden ASC;"),MYSQLI_ASSOC
                     );
-                    $totalMov = count($movimientos);
+                    $totalMov = count(is_array($movimientos ?? null) ? $movimientos : []);
                     if($totalMov > 0){
                         $arrComprobantes = array(
                             "101"=>50,
@@ -85,7 +85,7 @@
                         $data['nombre'] = $articulos[$i]['codigo']." - ".$articulos[$i]['nombre'];
                         $data['valor_total'] = $valorTotal;
                         $data['cantidad_total'] = $cantidad;
-                        $data['bodega'] = mysqli_query($this->linkbd,"SELECT nombre FROM almbodegas WHERE id_cc = '$bodega'")->fetch_assoc()['nombre'];
+                        $data['bodega'] = ((($__q = mysqli_query($this->linkbd, "SELECT nombre FROM almbodegas WHERE id_cc = '$bodega'")) && ($__r = $__q->fetch_assoc())) ? ($__r['nombre'] ?? null) : null);
                         array_push($arrData,$data);
                     }
                 }
@@ -95,7 +95,7 @@
         public function validContabilidad($codigo,$comprobante,$cantidad,$documento){
             $sql="SELECT cantarticulo FROM comprobante_det
             WHERE numacti = '$codigo' AND tipo_comp = '$comprobante' AND numerotipo = '$documento'";
-            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['cantarticulo'];
+            $request = ((($__q = mysqli_query($this->linkbd, $sql)) && ($__r = $__q->fetch_assoc())) ? ($__r['cantarticulo'] ?? null) : null);
             $result = 0;
             if($request > 0){
                 $result = $request == $cantidad ? 1 : 2;
@@ -114,7 +114,7 @@
 			$sqlr="select *from configbasica where estado='S' ";
 			//echo $sqlr;
 			$res=mysqli_query($linkbd, $sqlr);
-			while($row=mysqli_fetch_row($res))
+			while($row=($res ? mysqli_fetch_row($res) : null))
 			{
 				$nit=$row[0];
 				$rs=$row[1];
@@ -161,7 +161,7 @@
             // Header
             $w = array(80, 70, 67.5,59.8);
             $wh = array(20,17.5,16.8,15);
-            $totalData = count($data);
+            $totalData = count(is_array($data ?? null) ? $data : []);
             for ($i=0; $i < $totalData; $i++) {
                 $this->SetFillColor(222, 222, 222);
                 $this->SetTextColor(000);
@@ -195,7 +195,7 @@
                 $this->Cell($wh[3], 7, "Total", 'LRTB', 0, 'C', 1);
                 $this->Ln();
                 $arrMov = $data[$i]['movimientos'];
-                $totalArt = count($arrMov);
+                $totalArt = count(is_array($arrMov ?? null) ? $arrMov : []);
                 $this->SetFont('helvetica','',6);
                 // Color and font restoration
                 $this->SetFillColor(245,245,245);
@@ -263,8 +263,8 @@
             /*$this->SetFont('helvetica','B',8);
             $this->SetFillColor(245,245,245);
             $this->Cell(array_sum($w)-($w[8]+$w[9]), 6, '', '', 0, 'R');
-            $this->Cell($w[count($w)-2], 6, 'TOTAL:', '', 0, 'R');
-            $this->Cell($w[count($w)-1], 6, '$'.number_format($total), '', 0, 'R');*/
+            $this->Cell($w[count(is_array($w ?? null) ? $w : [])-2], 6, 'TOTAL:', '', 0, 'R');
+            $this->Cell($w[count(is_array($w ?? null) ? $w : [])-1], 6, '$'.number_format($total), '', 0, 'R');*/
         }
 		public function Footer()
 		{
@@ -276,7 +276,7 @@
 			$fecha = date("Y-m-d H:i:s");
 			$ip = $_SERVER['REMOTE_ADDR'];
 			$useri = $_POST['user'];
-			while($row=mysqli_fetch_row($resp))
+			while($row=($resp ? mysqli_fetch_row($resp) : null))
 			{
 				$direcc=strtoupper($row[0]);
 				$telefonos=$row[1];
@@ -305,7 +305,7 @@
 
             $sqlrcc="SELECT * FROM `usuarios` WHERE `cc_usu` = '$_SESSION[cedulausu]'";
             $respcc=mysqli_query($linkbd, $sqlrcc);
-            $rowcc=mysqli_fetch_row($respcc);
+            $rowcc=($respcc ? mysqli_fetch_row($respcc) : null);
             //echo $rowcc[1];
 
 			$this->Cell(50, 10, 'Hecho por: '.$rowcc[1], 00, false, 'C', 0, '', 0, false, 'T', 'M');

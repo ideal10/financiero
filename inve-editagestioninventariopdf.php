@@ -3,7 +3,7 @@
 	require('comun.inc');
 	require "funciones.inc";
 	date_default_timezone_set("America/Bogota");
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$val = 0;
 	class MYPDF extends TCPDF 
 	{
@@ -15,7 +15,7 @@
 			$sqlr="select *from configbasica where estado='S' ";
 			//echo $sqlr;
 			$res=mysqli_query($linkbd, $sqlr);
-			while($row=mysqli_fetch_row($res))
+			while($row=($res ? mysqli_fetch_row($res) : null))
 			{
 				$nit=$row[0];
 				$rs=$row[1];
@@ -113,7 +113,7 @@
 			$fecha = date("Y-m-d H:i:s");
 			$ip = $_SERVER['REMOTE_ADDR'];
 			$useri = $_POST['user'];
-			while($row=mysqli_fetch_row($resp))
+			while($row=($resp ? mysqli_fetch_row($resp) : null))
 			{
 				$direcc=strtoupper($row[0]);
 				$telefonos=$row[1];
@@ -140,12 +140,12 @@
 
             $sqlru="SELECT * FROM almginventario WHERE tipomov = '".$_POST['movr']."' AND tiporeg = '".$_POST['entr']."' AND consec = '".$_POST['numero']."'";
             $respo=mysqli_query($linkbd, $sqlru);
-            $rowu=mysqli_fetch_row($respo);
+            $rowu=($respo ? mysqli_fetch_row($respo) : null);
             //echo $rowu[6];
 
             $sqlrcc="SELECT * FROM `usuarios` WHERE `cc_usu` = '$rowu[6]'";
             $respcc=mysqli_query($linkbd, $sqlrcc);
-            $rowcc=mysqli_fetch_row($respcc);
+            $rowcc=($respcc ? mysqli_fetch_row($respcc) : null);
             //echo $rowcc[1];
 
 			$this->Cell(50, 10, 'Hecho por: '.$rowcc[1], 00, false, 'C', 0, '', 0, false, 'T', 'M');
@@ -239,7 +239,7 @@
     $res=mysqli_query($linkbd, $sql);
     $cant=0;
     $cont=1;
-    while ($row =mysqli_fetch_row($res)) 
+    while ($row =($res ? mysqli_fetch_row($res) : null)) 
 	{
         if($vv>=170)
         { 
@@ -295,7 +295,7 @@
     $linkbd -> set_charset("utf8");
     $sqlr="SELECT funcionario, nomcargo FROM firmaspdf_det WHERE idfirmas='6' AND estado ='S'";
     $res=mysqli_query($linkbd,$sqlr);
-    $rowCargo=mysqli_fetch_row($res);
+    $rowCargo=($res ? mysqli_fetch_row($res) : null);
     $pdf->SetX(25);
     $v=$pdf->gety();
     if($_POST['tipomov']==1)

@@ -3,7 +3,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -330,7 +330,7 @@ date_default_timezone_set("America/Bogota");
 							}
 							$iter = 'saludo1a';
 							$iter2 = 'saludo2';
-							$conparti = count($_POST[agtercerop]);
+							$conparti = count(is_array($_POST[agtercerop] ?? null) ? $_POST[agtercerop] : []);
 							for ($x = 0; $x < $conparti; $x++) {
 								echo "
 										<input type='hidden' name='agtercerop[]' value='" . $_POST[agtercerop][$x] . "'/>
@@ -459,7 +459,7 @@ date_default_timezone_set("America/Bogota");
 							}
 							$iter = 'saludo1a';
 							$iter2 = 'saludo2';
-							$conparti2 = count($_POST[agarticulo]);
+							$conparti2 = count(is_array($_POST[agarticulo] ?? null) ? $_POST[agarticulo] : []);
 							for ($x = 0; $x < $conparti2; $x++) {
 								echo "
 										<input type='hidden' name='agarticulo[]' value='" . $_POST[agarticulo][$x] . "'/>
@@ -516,7 +516,7 @@ date_default_timezone_set("America/Bogota");
 				echo "<script>despliegamodalm('visible','2','Error al almacenar');</script>";
 			} else {
 				$cont = 0;
-				$contx = count($_POST[agtercerop]);
+				$contx = count(is_array($_POST[agtercerop] ?? null) ? $_POST[agtercerop] : []);
 				for ($x = 0; $x < $contx; $x++) {
 					$consp = selconsecutivo('almactodonacionessalpartici', 'id');
 					$sqlr = "INSERT INTO almactodonacionessalpartici (id,idacto,documento,nombre,cargo,estado) VALUES ('$consp','$cons','" . $_POST[agtercerop][$x] . "','" . $_POST[agntercerop][$x] . "','" . $_POST[agcargop][$x] . "','S')";
@@ -525,7 +525,7 @@ date_default_timezone_set("America/Bogota");
 					}
 				}
 				$cont2 = 0;
-				$contx = count($_POST[agarticulo]);
+				$contx = count(is_array($_POST[agarticulo] ?? null) ? $_POST[agarticulo] : []);
 				for ($x = 0; $x < $contx; $x++) {
 					$consa = selconsecutivo('almactodonacionessalarticu', 'id');
 					$sqlr = "INSERT INTO almactodonacionessalarticu (id,idacto,codarticulo,nomarticulo,unumedida,cantidadbodega, cantidadsalida,idbodega,nombodega,cc,estadou,estado) VALUES ('$consa','$cons','" . $_POST[agarticulo][$x] . "','" . $_POST[agnarticulo][$x] . "','" . $_POST[agunimedida][$x] . "','" . $_POST[agcantidadmax][$x] . "','" . $_POST[agcantidad][$x] . "','" . $_POST[agbodega][$x] . "','" . $_POST[agnbodega][$x] . "','" . $_POST[agcc][$x] . "','" . $_POST[agestado][$x] . "','S')";

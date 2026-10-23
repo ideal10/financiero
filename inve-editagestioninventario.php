@@ -10,7 +10,7 @@ require "validaciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
@@ -194,12 +194,12 @@ date_default_timezone_set("America/Bogota");
 			$_POST['movr'] = $_GET['mov'];
 			$sqlb = "SELECT MIN(consec),MAX(consec) FROM almginventario WHERE tipomov='" . $_GET['mov'] . "' AND tiporeg='" . $_GET['ent'] . "'";
 			$resb = mysqli_query($linkbd, $sqlb);
-			$rowb = mysqli_fetch_array($resb);
+			$rowb = ($resb ? mysqli_fetch_array($resb) : null);
 			$_POST['maximo'] = $rowb[1];
 			$_POST['minimo'] = $rowb[0];
 			$sqlb = "SELECT * FROM almginventario WHERE consec='" . $_GET['is'] . "' AND tipomov='" . $_GET['mov'] . "' AND tiporeg='" . $_GET['ent'] . "' ";
 			$resb = mysqli_query($linkbd, $sqlb);
-			$rowb = mysqli_fetch_array($resb);
+			$rowb = ($resb ? mysqli_fetch_array($resb) : null);
 			$_POST['numacta'] = $rowb[11];
 			$_POST['vigencia'] = $rowb[12];
 			$_POST['fecha'] = date('d/m/Y', strtotime($rowb[1]));
@@ -268,7 +268,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "SELECT * FROM almtipomov WHERE tipom = '" . $_POST['tipomov'] . "'";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if ($row[0] == $_POST['tipoentra']) {
 								echo "<option value='$row[0]' SELECTED> $row[1]$row[0] - $row[2]</option>";
 							}
@@ -316,7 +316,7 @@ date_default_timezone_set("America/Bogota");
 				$sumvalortotal = $contart = 0;
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
-				while ($rowd = mysqli_fetch_array($resd)) {
+				while ($rowd = ($resd ? mysqli_fetch_array($resd) : null)) {
 					if ($rowd[5] == 0) {
 						$cant = $rowd[6];
 					} else {
@@ -325,7 +325,7 @@ date_default_timezone_set("America/Bogota");
 					$crit1 = "WHERE concat_ws(' ', nombre, concat_ws('', grupoinven, codigo)) LIKE '%$rowd[3]'";
 					$sqlr = "SELECT * FROM almarticulos $crit1 ORDER BY length(grupoinven),grupoinven ASC, length(codigo),codigo ASC";
 					$rart = mysqli_query($linkbd, $sqlr);
-					$wart = mysqli_fetch_array($rart);
+					$wart = ($rart ? mysqli_fetch_array($rart) : null);
 					if ($_POST['marcaart'][$contart] == '') {
 						$_POST['marcaart'][$contart] = $rowd[16];
 					}
@@ -376,7 +376,7 @@ date_default_timezone_set("America/Bogota");
 		if ($_POST['oculto'] == '2') {
 			$sqlr = "UPDATE almginventario SET tercero = '" . $_POST['doctercero'] . "' WHERE tipomov='" . $_GET['mov'] . "' AND tiporeg='" . $_GET['ent'] . "' AND consec = '" . $_POST['numero'] . "'";
 			mysqli_query($linkbd, $sqlr);
-			for ($xy = 0; $xy < count($_POST['iddetalle']); $xy++) {
+			for ($xy = 0; $xy < count(is_array($_POST['iddetalle'] ?? null) ? $_POST['iddetalle'] : []); $xy++) {
 				$sqlr = "UPDATE almginventario_det SET marca = '" . $_POST['marcaart'][$xy] . "',  modelo = '" . $_POST['modeloart'][$xy] . "',  serie = '" . $_POST['serieart'][$xy] . "' WHERE id_det = '" . $_POST['iddetalle'][$xy] . "'";
 				mysqli_query($linkbd, $sqlr);
 				echo $sqlr;

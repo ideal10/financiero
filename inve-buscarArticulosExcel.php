@@ -3,7 +3,7 @@
     require_once 'PHPExcel/Classes/PHPExcel.php';
     require "comun.inc";
 	
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$search = $_GET['search'];
 	$total=0;
 
@@ -90,14 +90,14 @@
             FROM almarticulos 
             WHERE nombre like '$search%' OR CONCAT(grupoinven,codigo) like '$search%' 
             ORDER BY length(codigo),codigo ASC";
-	$request = mysqli_fetch_all(mysqli_query($linkbd,$sql),MYSQLI_ASSOC);
-    $total = count($request);   
+	$request = (($__q = mysqli_query($linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
+    $total = count(is_array($request ?? null) ? $request : []);   
     for ($i=0; $i < $total ; $i++) { 
         $strCodigoGrupo = $request[$i]['grupoinven'];
 		$strCodigoArticulo = $strCodigoGrupo.$request[$i]['codigo'];
 		$strCodigoBien = $request[$i]['codunspsc'];
 		$sql = "SELECT unidad FROM almarticulos_det WHERE articulo = '$strCodigoArticulo'";
-		$request[$i]['unidad'] = mysqli_query($linkbd,$sql)->fetch_assoc()['unidad'];
+		$request[$i]['unidad'] = ((($__q = mysqli_query($linkbd, $sql)) && ($__r = $__q->fetch_assoc())) ? ($__r['unidad'] ?? null) : null);
 		$request[$i]['grupoinven'] = $strCodigoGrupo." - ".mysqli_query(
 			$linkbd,"SELECT nombre FROM almgrupoinv WHERE codigo ='$strCodigoGrupo'"
 		)->fetch_assoc()['nombre'];

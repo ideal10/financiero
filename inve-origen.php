@@ -1,7 +1,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 titlepag();
@@ -123,7 +123,7 @@ date_default_timezone_set("America/Bogota");
 		$sqlr = "select MAX(RIGHT(codigo,2)) from almorigenes order by codigo Desc";
 		//echo $sqlr;
 		$res = mysqli_query($linkbd, $sqlr);
-		$row = mysqli_fetch_row($res);
+		$row = ($res ? mysqli_fetch_row($res) : null);
 		$_POST['numero'] = $row[0] + 1;
 		if (strlen($_POST['numero']) == 1) {
 			$_POST['numero'] = '0' . $_POST['numero'];
@@ -192,7 +192,7 @@ date_default_timezone_set("America/Bogota");
 
 						$sqlr = "select *from centrocosto where estado='S'";
 						$res = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 							echo "<option value=$row[0] ";
 							$i = $row[0];
 
@@ -299,7 +299,7 @@ date_default_timezone_set("America/Bogota");
 							}
 							$iter = 'saludo1a';
 							$iter2 = 'saludo2';
-							for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+							for ($x = 0; $x < count(is_array($_POST['dcuentas'] ?? null) ? $_POST['dcuentas'] : []); $x++) {
 								echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
 		 <td><input name='dccs[]' value='" . $_POST['dccs'][$x] . "' type='text' size='2' class='inpnovisibles' readonly></td>
 		 <td><input name='dcuentas[]' value='" . $_POST['dcuentas'][$x] . "' type='text' size='8' class='inpnovisibles' readonly></td>
@@ -319,7 +319,7 @@ date_default_timezone_set("America/Bogota");
 	//********** GUARDAR EL COMPROBANTE ***********
 	if ($_POST['oculto'] == '2') {
 		//rutina de guardado cabecera
-		ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+		preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", $_POST['fecha'] ?? "", $fecha);
 		$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 		$sqlr = "insert into almorigenes (codigo,nombre,estado) values ('$_POST[numero]','$_POST[nombre]','S')";
 		if (!mysqli_query($linkbd, $sqlr)) {
@@ -327,7 +327,7 @@ date_default_timezone_set("America/Bogota");
 		} else {
 			echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha Almacenado con Exito El Origen</center></td></tr></table>";
 			//**** crear el detalle del concepto
-			for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+			for ($x = 0; $x < count(is_array($_POST['dcuentas'] ?? null) ? $_POST['dcuentas'] : []); $x++) {
 				$sqlr = "insert into almorigenes_det (codigo,tipocuenta,cuenta,cc,debito,credito,estado) values ('$_POST[numero]','N','" . $_POST['dcuentas'][$x] . "','" . $_POST['dccs'][$x] . "','" . $_POST['ddebitos'][$x] . "','" . $_POST['dcreditos'][$x] . "','S')";
 				$res = mysqli_query($linkbd, $sqlr);
 			}

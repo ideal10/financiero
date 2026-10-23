@@ -4,7 +4,7 @@ header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -85,10 +85,10 @@ if (!checkPermisoLegacy("r", "inve-menuinventario.php")) {
             $tipomov = $_GET['mov'];
 
             $sqlInventario = "SELECT consec, fecha, nombre, usuario, vigenciadoc, tipomov, tiporeg FROM almginventario WHERE consec = $consecutivo AND tipomov = '$tipomov' AND tiporeg = '06' AND estado = 'S' ";
-            $rowInventario = mysqli_fetch_row(mysqli_query($linkbd, $sqlInventario));
+            $rowInventario = (($__q = mysqli_query($linkbd, $sqlInventario)) ? mysqli_fetch_row($__q) : null);
 
             $sqlUsuarios = "SELECT usu_usu FROM usuarios WHERE cc_usu = '$rowInventario[3]'";
-            $rowUsuarios = mysqli_fetch_row(mysqli_query($linkbd, $sqlUsuarios));
+            $rowUsuarios = (($__q = mysqli_query($linkbd, $sqlUsuarios)) ? mysqli_fetch_row($__q) : null);
 
             $_POST['tipoMov'] = $rowInventario[5] . $rowInventario[6];
             $_POST['consec'] = $rowInventario[0];
@@ -170,16 +170,16 @@ if (!checkPermisoLegacy("r", "inve-menuinventario.php")) {
                     $iter2 = 'saludo2';
                     $total = 0;
 
-                    while ($rowInventarioDet = mysqli_fetch_row($resInventarioDet)) {
+                    while ($rowInventarioDet = ($resInventarioDet ? mysqli_fetch_row($resInventarioDet) : null)) {
 
                         $sqlArticulos = "SELECT nombre FROM almarticulos WHERE codigo = $rowInventarioDet[10] AND grupoinven = $rowInventarioDet[9]";
-                        $rowArticulos = mysqli_fetch_row(mysqli_query($linkbd, $sqlArticulos));
+                        $rowArticulos = (($__q = mysqli_query($linkbd, $sqlArticulos)) ? mysqli_fetch_row($__q) : null);
 
                         $sqlBodegas = "SELECT nombre FROM almbodegas WHERE id_cc = $rowInventarioDet[4]";
-                        $rowBodegas = mysqli_fetch_row(mysqli_query($linkbd, $sqlBodegas));
+                        $rowBodegas = (($__q = mysqli_query($linkbd, $sqlBodegas)) ? mysqli_fetch_row($__q) : null);
 
                         $sqlCuentaCre = "SELECT nombre FROM cuentasnicsp WHERE cuenta = $rowInventarioDet[6]";
-                        $rowCuentaCre = mysqli_fetch_row(mysqli_query($linkbd, $sqlCuentaCre));
+                        $rowCuentaCre = (($__q = mysqli_query($linkbd, $sqlCuentaCre)) ? mysqli_fetch_row($__q) : null);
 
                         $total += round($rowInventarioDet[8], 2);
 

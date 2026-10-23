@@ -1,7 +1,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -261,7 +261,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "SELECT * FROM almtipomov WHERE requiereacto='2' AND estado='S' ORDER BY tipom, codigo";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if ("$row[1]$row[0]" == $_POST[tipoentra]) {
 								$_POST[tipoentra] = "$row[1]$row[0]";
 								$_POST[ntipoentra] = $row[2];
@@ -353,7 +353,7 @@ date_default_timezone_set("America/Bogota");
 							}
 							$iter = 'saludo1a';
 							$iter2 = 'saludo2';
-							$conparti = count($_POST[agtercerop]);
+							$conparti = count(is_array($_POST[agtercerop] ?? null) ? $_POST[agtercerop] : []);
 							for ($x = 0; $x < $conparti; $x++) {
 								echo "
 										<input type='hidden' name='agtercerop[]' value='" . $_POST[agtercerop][$x] . "'/>
@@ -477,7 +477,7 @@ date_default_timezone_set("America/Bogota");
 							}
 							$iter = 'saludo1a';
 							$iter2 = 'saludo2';
-							$conparti2 = count($_POST[agdescripcion]);
+							$conparti2 = count(is_array($_POST[agdescripcion] ?? null) ? $_POST[agdescripcion] : []);
 
 							for ($x = 0; $x < $conparti2; $x++) {
 								$total += ($_POST[agvalortotal][$x]);
@@ -541,7 +541,7 @@ date_default_timezone_set("America/Bogota");
 				echo "<script>despliegamodalm('visible','2','Error al almacenar');</script>";
 			} else {
 				$cont = 0;
-				$contx = count($_POST[agtercerop]);
+				$contx = count(is_array($_POST[agtercerop] ?? null) ? $_POST[agtercerop] : []);
 				for ($x = 0; $x < $contx; $x++) {
 					$consp = selconsecutivo('almactoajusteentpartici', 'id');
 					$sqlr = "INSERT INTO almactoajusteentpartici (id,idacto,documento,nombre,cargo,estado,tipo_mov) VALUES ('$consp','$consec','" . $_POST[agtercerop][$x] . "','" . $_POST[agntercerop][$x] . "','" . $_POST[agcargop][$x] . "','S','$_POST[tipoentra]')";
@@ -550,7 +550,7 @@ date_default_timezone_set("America/Bogota");
 					}
 				}
 				$cont2 = 0;
-				$contx = count($_POST[agdescripcion]);
+				$contx = count(is_array($_POST[agdescripcion] ?? null) ? $_POST[agdescripcion] : []);
 				for ($x = 0; $x < $contx; $x++) {
 					$consa = selconsecutivo('almactoajusteentarticu', 'id');
 					$sqlr = "INSERT INTO almactoajusteentarticu (id,idacto,codigo,descripcion,unumedida,cantidad,valor,estadou,estado,saldo,tipo_mov) VALUES ('$consa','$consec','" . $_POST[agcodigo][$x] . "','" . $_POST[agdescripcion][$x] . "','" . $_POST[agunimedida][$x] . "','" . $_POST[agcantidad][$x] . "','" . $_POST[agvalor][$x] . "','" . $_POST[agestado][$x] . "','S','" . $_POST[agcantidad][$x] . "','$_POST[tipoentra]')";

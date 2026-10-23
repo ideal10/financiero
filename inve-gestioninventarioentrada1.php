@@ -92,7 +92,7 @@ require 'funciones.inc';
                         <select name="tipoentra" id="tipoentra" onChange="cambiarEntradaAlmacen()" style="width:100%;">
                             <option value="-1">..Seleccione</option>
                             <?php
-                            for ($x = 0; $x < count($tipoEntradaTabla); $x++) {
+                            for ($x = 0; $x < count(is_array($tipoEntradaTabla ?? null) ? $tipoEntradaTabla : []); $x++) {
                                 if ($tipoEntradaTabla[$x]['codigo'] == @$_POST[tipoentra]) {
                                     echo "<option value='" . $tipoEntradaTabla[$x]['codigo'] . "' SELECTED>" . $tipoEntradaTabla[$x]['tipom'] . "" . $tipoEntradaTabla[$x]['codigo'] . " - " . $tipoEntradaTabla[$x]['nombre'] . "</option>";
                                 } else {

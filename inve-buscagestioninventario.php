@@ -10,7 +10,7 @@ require "validaciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
@@ -158,10 +158,10 @@ date_default_timezone_set("America/Bogota");
 	if ($_POST['cambioestado'] != "") {
 		if ($_POST['cambioestado'] == "1") {
 			$sqlr = "UPDATE almdestinocompra SET estado='S' WHERE codigo='" . $_POST['idestado'] . "'";
-			mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+			(($__q = mysqli_query($linkbd, $sqlr)) ? mysqli_fetch_row($__q) : null);
 		} else {
 			$sqlr = "UPDATE almdestinocompra SET estado='N' WHERE codigo='" . $_POST['idestado'] . "'";
-			mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+			(($__q = mysqli_query($linkbd, $sqlr)) ? mysqli_fetch_row($__q) : null);
 		}
 		echo "<script>document.form2.cambioestado.value=''</script>";
 	}
@@ -201,7 +201,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "SELECT * FROM almtipomov WHERE tipom='" . $_POST['tipomov'] . "' ORDER BY tipom, codigo";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if ($row[0] == $_POST['tipoentrada']) {
 								$_POST['tipoentrada'] = $row[0];
 								$_POST['ntipoentrada'] = $row[2];
@@ -251,7 +251,7 @@ date_default_timezone_set("America/Bogota");
 			if ($_POST['oculto'] != '0') {
 				$sqlr = "SELECT * FROM almginventario WHERE almginventario.estado <> ''$crit1 $crit2 $crit3 $crit4 ORDER BY almginventario.codigo";
 				$resp = mysqli_query($linkbd, $sqlr);
-				$_POST['numtop'] = mysqli_num_rows($resp);
+				$_POST['numtop'] = ($resp ? mysqli_num_rows($resp) : 0);
 				$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 				$sqlr = "SELECT * FROM almginventario WHERE almginventario.estado <> '' $crit1 $crit2 $crit3 $crit4 ORDER BY almginventario.codigo DESC";
 				$resp = mysqli_query($linkbd, $sqlr);
@@ -288,7 +288,7 @@ date_default_timezone_set("America/Bogota");
 							</tr>";
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 					echo "
 							<tr class='$iter' onDblClick='redirecciona($row[9],$row[2],\"$row[3]\")'>
 								<td>" . $row[9] . "</td>
@@ -301,7 +301,7 @@ date_default_timezone_set("America/Bogota");
 					}
 					$sqlm = "SELECT * FROM almtipomov WHERE codigo='$row[3]' AND tipom='$row[2]'";
 					$respm = mysqli_query($linkbd, $sqlm);
-					$rowm = mysqli_fetch_row($respm);
+					$rowm = ($respm ? mysqli_fetch_row($respm) : null);
 					$tpmov .= ' ' . $rowm[2];
 					echo $tpmov . "</td>
 								<td>" . strtoupper($row[8]) . "</td>

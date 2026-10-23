@@ -7,7 +7,7 @@
 	ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ERROR);
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	class MYPDF extends TCPDF {
         protected $last_page_flag = false;
 
@@ -21,7 +21,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT * FROM configbasica WHERE estado='S'";
 			$res=mysqli_query($linkbd, $sqlr);
-			while($row=mysqli_fetch_row($res)) {
+			while($row=($res ? mysqli_fetch_row($res) : null)) {
 				$nit = $row[0];
 				$rs  = $row[1];
 			}
@@ -49,7 +49,7 @@
             $this->SetFont('helvetica','B',9);
 			$this->SetY(10);
 			$this->SetX(167);
-			$this->Cell(30,7," FECHA: ". date_format(date_create(FECHA),'d/m/Y'),"L",0,'L');
+			$this->Cell(30,7," FECHA: ". ((($__d = date_create(FECHA)) !== false) ? date_format($__d, 'd/m/Y') : ""),"L",0,'L');
 			$this->SetY(17);
 			$this->SetX(167);
             $this->Cell(35,6,"","L",0,'L');
@@ -76,7 +76,7 @@
             $cedula = $_SESSION['cedulausu'];
 			$fecha = date("Y-m-d H:i:s");
 			$ip = $_SERVER['REMOTE_ADDR'];
-			while($row=mysqli_fetch_row($resp))
+			while($row=($resp ? mysqli_fetch_row($resp) : null))
 			{
 				$direcc=strtoupper($row[0]);
 				$telefonos=$row[1];
@@ -99,7 +99,7 @@
 				$consecutivo = $_POST["consecutivo"];
 
 				$sql_rp = "SELECT supervisor, tercero FROM ccpetrp WHERE vigencia = '$vigenciaRp' AND consvigencia = $rp";
-				$row_rp = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_rp));
+				$row_rp = (($__q = mysqli_query($linkbd, $sql_rp)) ? mysqli_fetch_assoc($__q) : null);
 				
 				$documentoSupervisor = $row_rp["supervisor"];
 				$arrSupervisor = buscaNombreTercero($row_rp["supervisor"]);
@@ -110,14 +110,14 @@
 				$nombreContratista = $arrContratista[0] != "" ? $arrContratista[0] : "NOMBRE CONTRATISTA";
 
 				$sql_almacenista = "SELECT documento, funcionario, nomcargo FROM firmaspdf_det WHERE idfirmas = 6 AND estado = 'S'";
-				$row_almacenista = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_almacenista));
+				$row_almacenista = (($__q = mysqli_query($linkbd, $sql_almacenista)) ? mysqli_fetch_assoc($__q) : null);
 
 				$documentoAlmacenista = $row_almacenista["documento"];
 				$nombreAlmacenista = $row_almacenista["funcionario"];
 				$cargoAlmacenista = $row_almacenista["nomcargo"];
 
 				$sql_entrada_cab = "SELECT certifica_alm FROM alm_entrada_servicio_cab WHERE consecutivo = $consecutivo";
-				$row_entrada_cab = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_entrada_cab));
+				$row_entrada_cab = (($__q = mysqli_query($linkbd, $sql_entrada_cab)) ? mysqli_fetch_assoc($__q) : null);
 
 				$certifica = $row_entrada_cab["certifica_alm"];
 
@@ -189,15 +189,15 @@
 
 
             $sql_funcion = "SELECT id FROM ccpet_funciones WHERE nombre = 'Solicitud Cdp'";
-            $row_funcion = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_funcion));
+            $row_funcion = (($__q = mysqli_query($linkbd, $sql_funcion)) ? mysqli_fetch_assoc($__q) : null);
             $sql_auditoria = "SELECT usuario FROM ccpet_auditoria WHERE ccpet_funciones_id = $row_funcion[id] AND consecutivo = '$_POST[consecutivo]'";
-            $row_auditoria = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_auditoria));
+            $row_auditoria = (($__q = mysqli_query($linkbd, $sql_auditoria)) ? mysqli_fetch_assoc($__q) : null);
             if ($row_auditoria["usuario"] != "") {
                 $strUsuario = $row_auditoria["usuario"];
             } else {
                 $sqlrcc="SELECT * FROM `usuarios` WHERE `cc_usu` = '$cedula'";
                 $respcc=mysqli_query($linkbd, $sqlrcc);
-                $rowcc=mysqli_fetch_row($respcc);
+                $rowcc=($respcc ? mysqli_fetch_row($respcc) : null);
                 $strUsuario = $rowcc[1];
             }
 
@@ -216,7 +216,7 @@
 	$linkbd -> set_charset("utf8");
 	$sqlr="SELECT * FROM configbasica WHERE estado='S'";
 	$res=mysqli_query($linkbd, $sqlr);
-	while($row=mysqli_fetch_row($res)) {
+	while($row=($res ? mysqli_fetch_row($res) : null)) {
 		$nit = $row[0];
 		$rs  = $row[1];
 	}
@@ -232,12 +232,12 @@
 	$titulo01 = strtoupper($titulo01);
 	
 	$sql_entrada_cab = "SELECT certifica_alm FROM alm_entrada_servicio_cab WHERE consecutivo = $consecutivo";
-	$row_entrada_cab = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_entrada_cab));
+	$row_entrada_cab = (($__q = mysqli_query($linkbd, $sql_entrada_cab)) ? mysqli_fetch_assoc($__q) : null);
 
 	$certifica = $row_entrada_cab["certifica_alm"];
 
 	$sql_rp = "SELECT supervisor, tercero, detalle FROM ccpetrp WHERE vigencia = '$vigenciaRp' AND consvigencia = $rp";
-	$row_rp = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_rp));
+	$row_rp = (($__q = mysqli_query($linkbd, $sql_rp)) ? mysqli_fetch_assoc($__q) : null);
 	
 	$documentoSupervisor = $row_rp["supervisor"];
 	$arrSupervisor = buscaNombreTercero($row_rp["supervisor"]);
@@ -255,7 +255,7 @@
 	
 
 	$sql_almacenista = "SELECT documento, funcionario, nomcargo FROM firmaspdf_det WHERE idfirmas = 6 AND estado = 'S'";
-	$row_almacenista = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_almacenista));
+	$row_almacenista = (($__q = mysqli_query($linkbd, $sql_almacenista)) ? mysqli_fetch_assoc($__q) : null);
 
 	$documentoAlmacenista = $row_almacenista["documento"];
 	$nombreAlmacenista = $row_almacenista["funcionario"];
@@ -265,7 +265,7 @@
 	$titulo03 = strtoupper($titulo03);
 
 	$sql_articulos = "SELECT cod_articulo, nom_articulo, cantidad, valor FROM alm_entrada_servicio_articulos WHERE consecutivo = $consecutivo ORDER BY CAST(cod_articulo AS UNSIGNED) ASC";
-	$arrArticulos = mysqli_fetch_all(mysqli_query($linkbd, $sql_articulos), MYSQLI_ASSOC);
+	$arrArticulos = (($__q = mysqli_query($linkbd, $sql_articulos)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
 
     $pdf = new MYPDF('P','mm','Letter', true, 'iso-8859-1', false);
     $pdf->SetDocInfoUnicode (true);

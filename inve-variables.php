@@ -3,7 +3,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -312,7 +312,7 @@ date_default_timezone_set("America/Bogota");
 				}
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
-				$cdtll = count($_POST[dcuentas]);
+				$cdtll = count(is_array($_POST[dcuentas] ?? null) ? $_POST[dcuentas] : []);
 				$_POST[condeta] = $cdtll;
 				for ($x = 0; $x < $cdtll; $x++) {
 					echo "
@@ -342,7 +342,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 				} else {
 
 					//****COMPUESTO	
-					for ($x = 0; $x < count($_POST[dcuentas]); $x++) {
+					for ($x = 0; $x < count(is_array($_POST[dcuentas] ?? null) ? $_POST[dcuentas] : []); $x++) {
 						$sqlr = "insert into invevariables_det (codigo,tipo,tipocuenta,cuenta,debito,credito,estado,modulo) values ('$_POST[codigo]','R','N','" . $_POST[dcuentas][$x] . "','" . $_POST[ddebitos][$x] . "','" . $_POST[dcreditos][$x] . "','S','2')";
 						if (!mysql_query($sqlr, $linkbd)) {
 							echo "<script>despliegamodalm('visible','2','Manejador de Errores de la Clase BD, No se pudo ejecutar la petición: invevariables_det');</script>";

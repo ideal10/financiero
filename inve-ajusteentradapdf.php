@@ -3,7 +3,7 @@
 	require_once("tcpdf/tcpdf_include.php");
 	require('comun.inc');
 	require "funciones.inc"; 
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	class MYPDF extends TCPDF 
 	{
 		public function Header() 
@@ -11,7 +11,7 @@
 			$linkbd=conectar_v7();
 			$sqlr="SELECT nit, razonsocial FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($resp)){$nit=$row[0];$rs=utf8_encode(strtoupper($row[1]));}
+			while($row=($resp ? mysqli_fetch_row($resp) : null)){$nit=$row[0];$rs=utf8_encode(strtoupper($row[1]));}
 			$this->Image('imagenes/escudo.jpg', 25, 10, 25, 23.9, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
 			$this->SetFont('helvetica','B',8);
 			$this->SetY(10);
@@ -51,7 +51,7 @@
 			$linkbd=conectar_v7();
 			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($resp))
+			while($row=($resp ? mysqli_fetch_row($resp) : null))
 			{
 				$direcc=$row[0];
 				$telefonos=$row[1];
@@ -124,7 +124,7 @@ EOD;
 	$pdf->Cell(28,4,"Valor Total",1,0,'C',false,0,0,false,'T','C');
 	$pdf->Cell(26,4,"Estado",1,1,'C',false,0,0,false,'T','C');
 	$con=0;
-	while ($con<count($_POST['agdescripcion']))
+	while ($con<count(is_array($_POST['agdescripcion'] ?? null) ? $_POST['agdescripcion'] : []))
 	{
 		$altura=6;
 		$altini=6;
@@ -167,7 +167,7 @@ EOD;
 	$con=0;
 	$conx=10;
 	$cony=$pdf->GetY();
-	while ($con<count($_POST['agtercerop']))
+	while ($con<count(is_array($_POST['agtercerop'] ?? null) ? $_POST['agtercerop'] : []))
 	{
 		$pdf->SetY($cony);
 		$pdf->SetX($conx);

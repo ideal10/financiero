@@ -3,7 +3,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -148,7 +148,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 	}
 	$sqlr = "select MIN(CONVERT(valor_inicial, SIGNED INTEGER)), MAX(CONVERT(valor_inicial, SIGNED INTEGER)) from dominios where nombre_dominio='unidad_medida' ORDER BY CONVERT(valor_inicial, SIGNED INTEGER)";
 	$res = mysqli_query($linkbd, $sqlr);
-	$r = mysqli_fetch_row($res);
+	$r = ($res ? mysqli_fetch_row($res) : null);
 	$_POST['minimo'] = $r[0];
 	$_POST['maximo'] = $r[1];
 	if ($_POST['oculto'] == "") {
@@ -162,7 +162,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			$sqlr = "select * from  dominios where nombre_dominio='unidad_medida' ORDER BY CONVERT(valor_inicial, SIGNED INTEGER) DESC";
 		}
 		$res = mysqli_query($linkbd, $sqlr);
-		$row = mysqli_fetch_row($res);
+		$row = ($res ? mysqli_fetch_row($res) : null);
 		$_POST['codigo'] = $row[0];
 	}
 
@@ -170,7 +170,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		$sqlr = "select * from dominios where dominios.valor_inicial='$_POST[codigo]' and nombre_dominio='unidad_medida'";
 		//echo $sqlr;
 		$res = mysqli_query($linkbd, $sqlr);
-		while ($row = mysqli_fetch_row($res)) {
+		while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 			$_POST['codigo'] = $row[0];
 			$_POST['nombre'] = $row[2];
 			$_POST['sigla'] = $row[1];
@@ -179,12 +179,12 @@ $filtro = "'" . $_GET['filtro'] . "'";
 	//NEXT
 	$sqln = "select *from dominios WHERE nombre_dominio='unidad_medida' and valor_inicial > '$_POST[codigo]' ORDER BY valor_inicial ASC LIMIT 1";
 	$resn = mysqli_query($linkbd, $sqln);
-	$row = mysqli_fetch_row($resn);
+	$row = ($resn ? mysqli_fetch_row($resn) : null);
 	$next = "'" . $row[0] . "'";
 	//PREV
 	$sqlp = "select *from dominios WHERE nombre_dominio='unidad_medida' and valor_inicial < '$_POST[codigo]' ORDER BY valor_inicial DESC LIMIT 1";
 	$resp = mysqli_query($linkbd, $sqlp);
-	$row = mysqli_fetch_row($resp);
+	$row = ($resp ? mysqli_fetch_row($resp) : null);
 	$prev = "'" . $row[0] . "'";
 
 	?>

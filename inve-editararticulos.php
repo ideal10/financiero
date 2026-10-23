@@ -1,7 +1,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -218,7 +218,7 @@ titlepag();
 		}
 		$sqlr = "select MIN(CONVERT(CONCAT(grupoinven, codigo), SIGNED INTEGER)), MAX(CONVERT(CONCAT(grupoinven, codigo), SIGNED INTEGER)) from almarticulos ORDER BY CONVERT(CONCAT(grupoinven, codigo), SIGNED INTEGER)";
 		$res = mysqli_query($linkbd, $sqlr);
-		$r = mysqli_fetch_row($res);
+		$r = ($res ? mysqli_fetch_row($res) : null);
 		$_POST['minimo'] = $r[0];
 		$_POST['maximo'] = $r[1];
 		if ($_POST['oculto'] == "") {
@@ -232,21 +232,21 @@ titlepag();
 				$sqlr = "select * from  almarticulos ORDER BY CONCAT(grupoinven, codigo) DESC";
 			}
 			$res = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($res);
+			$row = ($res ? mysqli_fetch_row($res) : null);
 			$_POST['codart'] = $row[3] . $row[0];
 		}
 
 		if (($_POST['oculto'] != "2") && ($_POST['oculto'] != "7")) {
 			$sqlr = "SELECT * FROM almarticulos WHERE CONCAT(grupoinven, codigo)=$_POST[codart]";
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($res)) {
+			while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 				$_POST['nombre'] = $row[1];
 				$_POST['estado'] = $row[4];
 				$_POST['codigo'] = $row[0];
 				$_POST['codinterno'] = $row[6];
 				$_POST['cuenta'] = $row[2];
 				$sqlr1 = "SELECT titulo FROM ccpetbienestransportables  WHERE grupo='$_POST[cuenta]'";
-				$row1 = mysqli_fetch_row(mysqli_query($linkbd, $sqlr1));
+				$row1 = (($__q = mysqli_query($linkbd, $sqlr1)) ? mysqli_fetch_row($__q) : null);
 				$_POST['ncuenta'] = $row1[0];
 				$_POST['grupoinv'] = $row[3];
 				if ($row[5] != "") {
@@ -292,19 +292,19 @@ titlepag();
 			unset($_POST['prin']);
 			$sqlr = "SELECT * FROM almarticulos_det  WHERE articulo='$_GET[codigo]'";
 			$res = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($res);
+			$row = ($res ? mysqli_fetch_row($res) : null);
 			$_POST['umedida'] = $row[2];
 		}
 
 		//NEXT
 		$sqln = "select *from almarticulos WHERE CONCAT(grupoinven, codigo) > '$_POST[codart]' ORDER BY CONCAT(grupoinven, codigo) ASC LIMIT 1";
 		$resn = mysqli_query($linkbd, $sqln);
-		$row = mysqli_fetch_row($resn);
+		$row = ($resn ? mysqli_fetch_row($resn) : null);
 		$next = "'" . $row[3] . $row[0] . "'";
 		//PREV
 		$sqlp = "select *from almarticulos WHERE CONCAT(grupoinven, codigo) < '$_POST[codart]' ORDER BY CONCAT(grupoinven, codigo) DESC LIMIT 1";
 		$resp = mysqli_query($linkbd, $sqlp);
-		$row = mysqli_fetch_row($resp);
+		$row = ($resp ? mysqli_fetch_row($resp) : null);
 		$prev = "'" . $row[3] . $row[0] . "'";
 		?>
 		<table class="inicio" align="center">
@@ -320,7 +320,7 @@ titlepag();
 						<?php
 						$sqlr = "SELECT * FROM almgrupoinv WHERE estado='S' ORDER BY codigo";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if ($row[0] == $_POST['grupoinv']) {
 								echo "<option value='$row[0]' style='text-transform:uppercase' SELECTED>$row[0] - $row[1]</option>";
 							} else {
@@ -374,7 +374,7 @@ titlepag();
 						<?php
 						$sqlr = "SELECT * FROM dominios WHERE nombre_dominio='unidad_medida' AND tipo='S' ORDER BY descripcion_valor";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if ($row[2] == $_POST['umedida']) {
 								echo "<option value='$row[2]' style='text-transform:uppercase' SELECTED>$row[2]</option>";
 							} else {
@@ -514,7 +514,7 @@ titlepag();
 					}
 					$_POST['agregadet'] = 0;
 				}
-				$cunid = count($_POST['unid']);
+				$cunid = count(is_array($_POST['unid'] ?? null) ? $_POST['unid'] : []);
 				for ($x = 0; $x < $cunid; $x++) {
 					if (!isset($_POST['prin'][$x])) { //Envio de POST Se pierden los datos
 						$_POST['prin'][$x] = $_POST['prin' . $x];
@@ -562,7 +562,7 @@ titlepag();
 		<?php
 		if ($_POST['busqueda'] == '1') {
 			$sqlr1 = "SELECT titulo FROM ccpetbienestransportables  WHERE grupo='$_POST[cuenta]'";
-			$row1 = mysqli_fetch_row(mysqli_query($linkbd, $sqlr1));
+			$row1 = (($__q = mysqli_query($linkbd, $sqlr1)) ? mysqli_fetch_row($__q) : null);
 
 			if ($row1 != '') {
 				$_POST['ncuenta'] == $row1[0];
@@ -579,7 +579,7 @@ titlepag();
 		$sqlr = "SELECT * FROM almarticulos_det  WHERE articulo='$_POST[codart]' ";
 		$res = mysqli_query($linkbd, $sqlr);
 		$cont = 0;
-		while ($row = mysqli_fetch_row($res)) {
+		while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 			if ($row[4] == 1) {
 				echo "<script>
                        document.getElementById('radio" . $cont . "').checked = 'checked';

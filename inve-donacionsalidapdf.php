@@ -4,7 +4,7 @@
 	require('comun.inc');
 	require"funciones.inc"; 
 	require "conversor.php";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	class MYPDF extends TCPDF 
 	{
 		public function Header() 
@@ -127,7 +127,7 @@ EOD;
 	$pdf->Cell(30,4,"Cantidad",1,0,'C',false,0,0,false,'T','C');
 	$pdf->Cell(30,4,"Estado",1,1,'C',false,0,0,false,'T','C');
 	$con=0;
-	while ($con<count($_POST[agarticulo]))
+	while ($con<count(is_array($_POST[agarticulo] ?? null) ? $_POST[agarticulo] : []))
 	{
 		$altura=6;
 		$altini=6;
@@ -182,7 +182,7 @@ EOD;
 	$con=0;
 	$conx=10;
 	$cony=$pdf->GetY();
-	while ($con<count($_POST[agtercerop]))
+	while ($con<count(is_array($_POST[agtercerop] ?? null) ? $_POST[agtercerop] : []))
 	{
 		$pdf->SetY($cony);
 		$pdf->SetX($conx);

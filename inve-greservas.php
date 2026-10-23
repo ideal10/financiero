@@ -3,7 +3,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -330,8 +330,8 @@ date_default_timezone_set("America/Bogota");
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
 				$totalbodega = 0;
-				$_POST[conarticulos] = count($_POST[agcodi]);
-				for ($x = 0; $x < count($_POST[agcodi]); $x++) {
+				$_POST[conarticulos] = count(is_array($_POST[agcodi] ?? null) ? $_POST[agcodi] : []);
+				for ($x = 0; $x < count(is_array($_POST[agcodi] ?? null) ? $_POST[agcodi] : []); $x++) {
 					echo "
 							<input type='hidden' name='agcodi[]' value='" . $_POST[agcodi][$x] . "'/>
 							<input type='hidden' name='agarti[]' value='" . $_POST[agarti][$x] . "'/>
@@ -400,7 +400,7 @@ date_default_timezone_set("America/Bogota");
 				echo "<script>despliegamodalm('visible','2','Error no se almaceno');</script>";
 			} else {
 				$cont = 0;
-				$contx = count($_POST[agcodi]);
+				$contx = count(is_array($_POST[agcodi] ?? null) ? $_POST[agcodi] : []);
 				for ($x = 0; $x < $contx; $x++) {
 					$sqlr = "INSERT INTO almreservas_det (codreserva,articulo,cuenta,bodega,cantidad,estado,unidad,cc) VALUES ('$_POST[codigo]', '" . $_POST[agcodi][$x] . "','" . $_POST[agcuen][$x] . "','" . $_POST[agnbod][$x] . "','" . $_POST[agnres][$x] . "','ENT','" . $_POST[aguni][$x] . "','" . $_POST[agncc][$x] . "')";
 					if (!mysql_query($sqlr, $linkbd)) {

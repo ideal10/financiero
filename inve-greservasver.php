@@ -3,7 +3,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -189,7 +189,7 @@ date_default_timezone_set("America/Bogota");
 					$_POST[agncue][] = $row4[0];
 				}
 			}
-			$_POST[conarticulos] = count($_POST[agcodi]);
+			$_POST[conarticulos] = count(is_array($_POST[agcodi] ?? null) ? $_POST[agcodi] : []);
 		}
 		?>
 		<table class="inicio" align="center">
@@ -262,8 +262,8 @@ date_default_timezone_set("America/Bogota");
 				}
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
-				$_POST[conarticulos] = count($_POST[agcodi]);
-				for ($x = 0; $x < count($_POST[agcodi]); $x++) {
+				$_POST[conarticulos] = count(is_array($_POST[agcodi] ?? null) ? $_POST[agcodi] : []);
+				for ($x = 0; $x < count(is_array($_POST[agcodi] ?? null) ? $_POST[agcodi] : []); $x++) {
 					$sql = "SELECT nombre FROM conceptoscontables WHERE almacen='S' and tipo='C' and modulo='3' and codigo='" . $_POST[agcuen][$x] . "' ORDER BY nombre";
 					$re = mysql_query($sql, $linkbd);
 					$r = mysql_fetch_array($re);
@@ -321,7 +321,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:upperca
 				$sqlr5 = "DELETE FROM almreservas_det WHERE codreserva='$_POST[codigo]'";
 				mysql_query($sqlr5, $linkbd);
 				$cont = 0;
-				$contx = count($_POST[agcodi]);
+				$contx = count(is_array($_POST[agcodi] ?? null) ? $_POST[agcodi] : []);
 				for ($x = 0; $x < $contx; $x++) {
 					$sqlr6 = "INSERT INTO almreservas_det (codreserva,articulo,cuenta,bodega,cantidad) VALUES ('$_POST[codigo]', '" . $_POST[agcodi][$x] . "','" . $_POST[agcuen][$x] . "','" . $_POST[agnbod][$x] . "','" . $_POST[agnres][$x] . "')";
 					if (!mysql_query($sqlr6, $linkbd)) {

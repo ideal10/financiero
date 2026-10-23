@@ -137,7 +137,7 @@ if (!checkPermisoLegacy("u", "inve-buscabodegas")) {
 		}
 		$sqlr = "select MIN(CONVERT(id_cc, SIGNED INTEGER)), MAX(CONVERT(id_cc, SIGNED INTEGER)) from almbodegas ORDER BY CONVERT(id_cc, SIGNED INTEGER)";
 		$res = mysqli_query($linkbd, $sqlr);
-		$r = mysqli_fetch_row($res);
+		$r = ($res ? mysqli_fetch_row($res) : null);
 		$_POST['minimo'] = $r[0];
 		$_POST['maximo'] = $r[1];
 		if ($_POST['oculto'] == "") {
@@ -151,14 +151,14 @@ if (!checkPermisoLegacy("u", "inve-buscabodegas")) {
 				$sqlr = "select * from  almbodegas ORDER BY CONVERT(id_cc, SIGNED INTEGER) DESC";
 			}
 			$res = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($res);
+			$row = ($res ? mysqli_fetch_row($res) : null);
 			$_POST['codigo'] = $row[0];
 		}
 
 		if ($_POST['oculto'] != "2") {
 			$sqlr = "SELECT * FROM almbodegas WHERE id_cc=$_POST[codigo]";
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($res)) {
+			while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 				$_POST['codigo'] = $row[0];
 				$_POST['nombre'] = $row[1];
 				$_POST['estado'] = $row[2];
@@ -169,12 +169,12 @@ if (!checkPermisoLegacy("u", "inve-buscabodegas")) {
 		//NEXT
 		$sqln = "select *from almbodegas WHERE id_cc > '$_POST[codigo]' ORDER BY id_cc ASC LIMIT 1";
 		$resn = mysqli_query($linkbd, $sqln);
-		$row = mysqli_fetch_row($resn);
+		$row = ($resn ? mysqli_fetch_row($resn) : null);
 		$next = "'" . $row[0] . "'";
 		//PREV
 		$sqlp = "select *from almbodegas WHERE id_cc < '$_POST[codigo]' ORDER BY id_cc DESC LIMIT 1";
 		$resp = mysqli_query($linkbd, $sqlp);
-		$row = mysqli_fetch_row($resp);
+		$row = ($resp ? mysqli_fetch_row($resp) : null);
 		$prev = "'" . $row[0] . "'";
 		?>
 		<table class="inicio" align="center">

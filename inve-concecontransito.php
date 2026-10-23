@@ -2,7 +2,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -292,10 +292,10 @@ date_default_timezone_set("America/Bogota");
 					$_POST[agregadet] = 0;
 					echo "<script>document.getElementById('ncuenta').value='';document.getElementById('cuenta').value='';</script>";
 				}
-				$_POST[conarticulos] = count($_POST[dcuentas]);
+				$_POST[conarticulos] = count(is_array($_POST[dcuentas] ?? null) ? $_POST[dcuentas] : []);
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
-				for ($x = 0; $x < count($_POST[dcuentas]); $x++) {
+				for ($x = 0; $x < count(is_array($_POST[dcuentas] ?? null) ? $_POST[dcuentas] : []); $x++) {
 					echo "
 							<input type='hidden' name='fecha[]' value='" . $_POST[fecha][$x] . "'/>
 							<input type='hidden' name='dccs[]' value='" . $_POST[dccs][$x] . "'/>
@@ -326,7 +326,7 @@ date_default_timezone_set("America/Bogota");
 				if (!mysql_query($sqlr, $linkbd)) {
 					echo "<script>despliegamodalm('visible','2','No Se ha Almacenado El Concepto Contable');</script>";
 				} else {
-					for ($x = 0; $x < count($_POST[dcuentas]); $x++) //**** crear el detalle del concepto
+					for ($x = 0; $x < count(is_array($_POST[dcuentas] ?? null) ? $_POST[dcuentas] : []); $x++) //**** crear el detalle del concepto
 					{
 						ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha][$x], $fecha);
 						$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];

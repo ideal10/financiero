@@ -1,7 +1,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -172,7 +172,7 @@ if (!checkPermisoLegacy("r", "inve-buscatipomov.php")) {
 								WHEN codigo='$_POST[idestado]' AND tipom='$reverso' THEN 'S'
 							END
 							WHERE tipom IN ($normal, $reverso) AND codigo IN ($_POST[idestado])";
-				mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+				(($__q = mysqli_query($linkbd, $sqlr)) ? mysqli_fetch_row($__q) : null);
 			} else {
 				if ($_POST['tipom'] > 2) {
 					$normal = $_POST['tipom'] - 2;
@@ -187,7 +187,7 @@ if (!checkPermisoLegacy("r", "inve-buscatipomov.php")) {
 								WHEN codigo='$_POST[idestado]' AND tipom='$reverso' THEN 'N'
 							END
 							WHERE tipom IN ($normal, $reverso) AND codigo IN ($_POST[idestado])";
-				mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+				(($__q = mysqli_query($linkbd, $sqlr)) ? mysqli_fetch_row($__q) : null);
 			}
 			echo "<script>document.form2.cambioestado.value=''</script>";
 		}
@@ -233,7 +233,7 @@ if (!checkPermisoLegacy("r", "inve-buscatipomov.php")) {
 			//$sqlr="select *from pptosideforigen where".$crit1.$crit2." order by pptosideforigen.codigo";
 			$sqlr = "select * from almtipomov  $crit1 order by tipom";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$_POST['numtop'] = mysqli_num_rows($resp);
+			$_POST['numtop'] = ($resp ? mysqli_num_rows($resp) : 0);
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 
 			$cond2 = "";
@@ -242,7 +242,7 @@ if (!checkPermisoLegacy("r", "inve-buscatipomov.php")) {
 			}
 			$sqlr = "select * from almtipomov $crit1 order by tipom " . $cond2;
 			$resp = mysqli_query($linkbd, $sqlr);
-			$filas = mysqli_num_rows($resp);
+			$filas = ($resp ? mysqli_num_rows($resp) : 0);
 			$con = 1;
 			$numcontrol = $_POST['nummul'] + 1;
 			if (($nuncilumnas == $numcontrol) || ($_POST['numres'] == "-1")) {
@@ -311,7 +311,7 @@ if (!checkPermisoLegacy("r", "inve-buscatipomov.php")) {
 			$iter = 'saludo1a';
 			$iter2 = 'saludo2';
 			$filas = 1;
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 				if ($row[3] == 'S') {
 					$imgsem = "src='imagenes/sema_verdeON.jpg' title='Activo'";
 					$coloracti = "#0F0";

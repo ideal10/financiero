@@ -4,7 +4,7 @@
 	require "funciones.inc";
     require 'funcionesSP.inc.php';
 	date_default_timezone_set("America/Bogota");
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
     ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ERROR);
@@ -21,7 +21,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT * FROM configbasica WHERE estado='S'";
 			$res=mysqli_query($linkbd, $sqlr);
-			while($row=mysqli_fetch_row($res)) {
+			while($row=($res ? mysqli_fetch_row($res) : null)) {
 				$nit = $row[0];
 				$rs  = $row[1];
 			}
@@ -52,7 +52,7 @@
 			
             $consecutivo = $_POST["consec"];
             $sql_cab = "SELECT estado FROM almginventario WHERE consec = $consecutivo AND tipomov = '2' AND tiporeg = '06'";
-            $row_cab = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_cab));
+            $row_cab = (($__q = mysqli_query($linkbd, $sql_cab)) ? mysqli_fetch_assoc($__q) : null);
 
             if($row_cab["estado"] != "S"){
                 $img_file = "assets/img/reversado.png";
@@ -71,7 +71,7 @@
             $cedula = $_SESSION['cedulausu'];
 			$fecha = date("Y-m-d H:i:s");
 			$ip = $_SERVER['REMOTE_ADDR'];
-			while($row=mysqli_fetch_row($resp))
+			while($row=($resp ? mysqli_fetch_row($resp) : null))
 			{
 				$direcc=strtoupper($row[0]);
 				$telefonos=$row[1];
@@ -90,14 +90,14 @@
             //Firmas
             if ($this->last_page_flag)  {
                 $sql_firma = "SELECT funcionario, documento FROM firmaspdf_det WHERE idfirmas = 6 AND estado = 'S' ORDER BY fecha DESC";
-				$row_firma = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_firma));
+				$row_firma = (($__q = mysqli_query($linkbd, $sql_firma)) ? mysqli_fetch_assoc($__q) : null);
 
 				$nombre = strtoupper($row_firma["funcionario"]);
 				$documento = strtoupper($row_firma["documento"]);
 
                 $consecutivo = $_POST["consec"];
                 $sql_cab = "SELECT tercero FROM almginventario WHERE consec = $consecutivo AND tipomov = '2' AND tiporeg = '06'";
-                $row_cab = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_cab));
+                $row_cab = (($__q = mysqli_query($linkbd, $sql_cab)) ? mysqli_fetch_assoc($__q) : null);
 
                 $nombreTercero = buscatercero($row_cab["tercero"]);
 
@@ -202,13 +202,13 @@
     INNER JOIN almbodegas AS bodega ON det.bodega = bodega.id_cc
     INNER JOIN centrocosto AS cc ON det.cc = cc.id_cc
     WHERE codigo = $consecutivo AND tipomov = '$tipo_mov' AND tiporeg = '$tipo_reg'";
-    $row_det = mysqli_fetch_all(mysqli_query($linkbd, $sql_det), MYSQLI_ASSOC);
+    $row_det = (($__q = mysqli_query($linkbd, $sql_det)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
    
     foreach ($row_det as $key => $det) {
         $grupo = substr($det["codigo_articulo"], 0, 4);
         $codigo = substr($det["codigo_articulo"], 4, 5);
         $sql_articulo = "SELECT nombre FROM almarticulos WHERE codigo = '$codigo' AND grupoinven = '$grupo'";
-        $row_articulo = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_articulo));
+        $row_articulo = (($__q = mysqli_query($linkbd, $sql_articulo)) ? mysqli_fetch_assoc($__q) : null);
         $row_det[$key]["nombre_articulo"] = strtoupper(replaceChar(strClean($row_articulo["nombre"])));
     }
 
@@ -222,11 +222,11 @@
     AND numerotipo = '$consecutivo' 
     GROUP BY cuenta";
 
-    $row_comprobantes = mysqli_fetch_all(mysqli_query($linkbd, $sql_comprobantes), MYSQLI_ASSOC);
+    $row_comprobantes = (($__q = mysqli_query($linkbd, $sql_comprobantes)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
 
     foreach ($row_comprobantes as $key => $comprobante) {
         $sql_cuenta = "SELECT nombre FROM cuentasnicsp WHERE cuenta = '$comprobante[cuenta]'";
-        $row_cuenta = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_cuenta));
+        $row_cuenta = (($__q = mysqli_query($linkbd, $sql_cuenta)) ? mysqli_fetch_assoc($__q) : null);
         $row_comprobantes[$key]["nombre_cuenta"] = $row_cuenta["nombre"] != "" ? $row_cuenta["nombre"] : "Cuenta no creada";
     }
 
@@ -265,7 +265,7 @@
         $pdf->SetTextColor(0,0,0);
         $pdf->SetFont('Helvetica','',8);
 
-        $lastIndex = count($arr_det) - 1;
+        $lastIndex = count(is_array($arr_det ?? null) ? $arr_det : []) - 1;
         
         foreach ($arr_det as $key => $det) {
             $getY = $pdf->getY();
@@ -308,7 +308,7 @@
         $pdf->SetFillColor(255,255,255);
         $totalDebito = $totalCredito = 0;
 
-        $lastIndex = count($row_comprobantes) - 1;
+        $lastIndex = count(is_array($row_comprobantes ?? null) ? $row_comprobantes : []) - 1;
 
         foreach ($row_comprobantes as $comprobante) {
             $getY = $pdf->getY();

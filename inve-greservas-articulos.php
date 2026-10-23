@@ -1,7 +1,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -82,7 +82,7 @@ date_default_timezone_set("America/Bogota");
 			}
 			$sqlr = "SELECT * FROM almarticulos WHERE estado='S' $crit1 $crit2";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$_POST['numtop'] = mysqli_num_rows($resp);
+			$_POST['numtop'] = ($resp ? mysqli_num_rows($resp) : 0);
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 			$sqlr = "SELECT * FROM almarticulos WHERE estado='S' $crit1 $crit2 ORDER BY length(grupoinven),grupoinven ASC, length(codigo),codigo ASC ";
 			$resp = mysqli_query($linkbd, $sqlr);
@@ -145,12 +145,12 @@ date_default_timezone_set("America/Bogota");
 							<td class='titulos2' style='width:8%'>Unidad</td>
 							<td class='titulos2' style='width:8%'>CC</td>
 						</tr>";
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 				$sqlr1 = "SELECT nombre FROM productospaa  WHERE codigo='$row[2]' AND tipo='5'";
-				$row1 = mysqli_fetch_row(mysqli_query($linkbd, $sqlr1));
+				$row1 = (($__q = mysqli_query($linkbd, $sqlr1)) ? mysqli_fetch_row($__q) : null);
 				$codUNSPSC = "$row[2] - $row1[0]";
 				$sqlr2 = "SELECT nombre FROM almgrupoinv WHERE codigo='$row[3]'";
-				$row2 = mysqli_fetch_row(mysqli_query($linkbd, $sqlr2));
+				$row2 = (($__q = mysqli_query($linkbd, $sqlr2)) ? mysqli_fetch_row($__q) : null);
 				$grupinv = "$row2[0]";
 				$codart = "$row[3]$row[0]";
 				$unprinart = almconculta_um_principal($codart);

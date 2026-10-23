@@ -1,7 +1,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -106,8 +106,8 @@ if (!checkPermisoLegacy("w", "inve-buscaunidadmedida.php")) {
 				<?php
 				$sqlr = "select MAX(RIGHT(valor_inicial,2)) from dominios where nombre_dominio='unidad_medida' order by valor_inicial Desc";
 				$res = mysqli_query($linkbd, $sqlr);
-				if (mysqli_num_rows($res) != 0) {
-					$row = mysqli_fetch_row($res);
+				if (($res ? mysqli_num_rows($res) : 0) != 0) {
+					$row = ($res ? mysqli_fetch_row($res) : null);
 					$_POST['codigo'] = $row[0] + 1;
 					if (strlen($_POST['codigo']) == 1) {
 						$_POST['codigo'] = '0' . $_POST['codigo'];
@@ -155,7 +155,7 @@ if (!checkPermisoLegacy("w", "inve-buscaunidadmedida.php")) {
 						$nr = "1";
 						$sqlb = "SELECT * FROM dominios WHERE (descripcion_valor='" . ($_POST['nombre']) . "' OR valor_final='" . ($_POST['sigla']) . "') AND nombre_dominio='unidad_medida'";
 						$resb = mysqli_query($linkbd, $sqlb);
-						if (mysqli_num_rows($resb) != 0) {
+						if (($resb ? mysqli_num_rows($resb) : 0) != 0) {
 							echo "<script>despliegamodalm('visible','2','El Nombre de la Unidad de Medida y/o Sigla YA Existen');</script>";
 						} else {
 							$sqlr = "INSERT INTO dominios (valor_inicial, descripcion_valor, valor_final, tipo, nombre_dominio) VALUES ('" . $_POST['codigo'] . "','" . ($_POST['nombre']) . "','" . ($_POST['sigla']) . "','" . ($_POST['estado']) . "', 'unidad_medida')";

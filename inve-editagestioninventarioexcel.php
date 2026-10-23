@@ -3,7 +3,7 @@
 	include '/PHPExcel/Classes/PHPExcel/IOFactory.php';// PHPExcel_IOFactory
 	require"comun.inc";
 	require"funciones.inc";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$objPHPExcel = new PHPExcel();
 	//----Propiedades----
 	$objPHPExcel->getProperties()
@@ -75,7 +75,7 @@
 		->setCellValue('J2', 'Vr.Total');
 	$i=3;
 	$tot=0;
-	for($x=0;$x<count($_POST['codunsd']);$x++)
+	for($x=0;$x<count(is_array($_POST['codunsd'] ?? null) ? $_POST['codunsd'] : []);$x++)
 	{
 		$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(0,$i,$_POST['codunsd'][$x]);
 		$objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$i,$_POST['codinard'][$x]);

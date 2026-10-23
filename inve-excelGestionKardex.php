@@ -4,7 +4,7 @@
     require "comun.inc";
     require "funciones.inc";
     require 'funcionesSP.inc.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
     class Articulo{
         private $linkbd;
         public function __construct() {
@@ -17,16 +17,16 @@
                 $arrFechaInicio = explode("/",$fechaInicial);
                 $arrFechaFinal = explode("/",$fechaFinal);
 
-                $dateInicio = date_format(date_create($arrFechaInicio[2]."-".$arrFechaInicio[1]."-".$arrFechaInicio[0]),"Y-m-d");
-                $dateFinal = date_format(date_create($arrFechaFinal[2]."-".$arrFechaFinal[1]."-".$arrFechaFinal[0]),"Y-m-d");
+                $dateInicio = ((($__d = date_create($arrFechaInicio[2]."-".$arrFechaInicio[1]."-".$arrFechaInicio[0])) !== false) ? date_format($__d, "Y-m-d") : "");
+                $dateFinal = ((($__d = date_create($arrFechaFinal[2]."-".$arrFechaFinal[1]."-".$arrFechaFinal[0])) !== false) ? date_format($__d, "Y-m-d") : "");
                 $dateRange = " AND i.fecha >= '$dateInicio' AND i.fecha <= '$dateFinal'";
             }
             $arrData = [];
             $articulos = mysqli_fetch_all(mysqli_query($this->linkbd,
                 "SELECT CONCAT(grupoinven,codigo) as codigo,
                 nombre FROM almarticulos WHERE CONCAT(grupoinven,codigo) like '$codigo%'"),MYSQLI_ASSOC);
-            if(count($articulos)>0){
-                $total = count($articulos);
+            if(count(is_array($articulos ?? null) ? $articulos : [])>0){
+                $total = count(is_array($articulos ?? null) ? $articulos : []);
                 for ($i=0; $i < $total ; $i++) {
                     $cantidad = 0;
                     $valorTotal = 0;
@@ -53,7 +53,7 @@
                         WHERE d.tipomov != 3 AND d.tipomov != 4 AND d.bodega='$bodega' AND d.codart = $idArt $dateRange
                         ORDER BY fechaorden ASC;"),MYSQLI_ASSOC
                     );
-                    $totalMov = count($movimientos);
+                    $totalMov = count(is_array($movimientos ?? null) ? $movimientos : []);
                     if($totalMov > 0){
                         $arrComprobantes = array(
                             "101"=>50,
@@ -84,7 +84,7 @@
                         $data['nombre'] = $articulos[$i]['codigo']." - ".$articulos[$i]['nombre'];
                         $data['valor_total'] = $valorTotal;
                         $data['cantidad_total'] = $cantidad;
-                        $data['bodega'] = mysqli_query($this->linkbd,"SELECT nombre FROM almbodegas WHERE id_cc = '$bodega'")->fetch_assoc()['nombre'];
+                        $data['bodega'] = ((($__q = mysqli_query($this->linkbd, "SELECT nombre FROM almbodegas WHERE id_cc = '$bodega'")) && ($__r = $__q->fetch_assoc())) ? ($__r['nombre'] ?? null) : null);
                         array_push($arrData,$data);
                     }
                 }
@@ -94,7 +94,7 @@
         public function validContabilidad($codigo,$comprobante,$cantidad,$documento){
             $sql="SELECT cantarticulo FROM comprobante_det
             WHERE numacti = '$codigo' AND tipo_comp = '$comprobante' AND numerotipo = '$documento'";
-            $request = mysqli_query($this->linkbd,$sql)->fetch_assoc()['cantarticulo'];
+            $request = ((($__q = mysqli_query($this->linkbd, $sql)) && ($__r = $__q->fetch_assoc())) ? ($__r['cantarticulo'] ?? null) : null);
             $result = 0;
             if($request > 0){
                 $result = $request == $cantidad ? 1 : 2;
@@ -206,7 +206,7 @@
 
 
         $objWorksheet = $objPHPExcel->getActiveSheet();
-        $totalData = count($request);
+        $totalData = count(is_array($request ?? null) ? $request : []);
         $rowHead = 4;
         $rowSubH = 5;
         $rowMov = 6;
@@ -268,7 +268,7 @@
             $objPHPExcel->getActiveSheet()->getStyle("A$rowHead:P$rowHead")->getFont()->setBold(true);
 
             $arrMov = $request[$i]['movimientos'];
-            $totalMovs = count($arrMov);
+            $totalMovs = count(is_array($arrMov ?? null) ? $arrMov : []);
             for ($j=0; $j < $totalMovs ; $j++) {
                 $objPHPExcel->setActiveSheetIndex(0)
                 ->setCellValueExplicit ("A$rowMov", $arrMov[$j]['fecha'], PHPExcel_Cell_DataType :: TYPE_STRING)

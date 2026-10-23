@@ -84,7 +84,7 @@ date_default_timezone_set("America/Bogota");
 			}
 			$sqlr = "SELECT codigo FROM almreservas WHERE estado='ENT'";
 			$resp = view($sqlr);
-			$_POST['numtop'] = count($resp);
+			$_POST['numtop'] = count(is_array($resp ?? null) ? $resp : []);
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 			$sqlr = "SELECT * FROM almreservas WHERE estado='ENT' $crit1 $crit2 ORDER BY fecha DESC,codigo DESC LIMIT $_POST[numpos],$_POST[numres]";
 			$resp = view($sqlr);

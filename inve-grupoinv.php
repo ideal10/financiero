@@ -1,7 +1,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -98,7 +98,7 @@ if (!checkPermisoLegacy("w", "inve-buscagrupoinv.php")) {
 		<?php
 		if ($_POST['oculto'] == "") {
 			$sqlr = "SELECT MAX(CONVERT(codigo, SIGNED INTEGER)) FROM almgrupoinv";
-			$row = mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+			$row = (($__q = mysqli_query($linkbd, $sqlr)) ? mysqli_fetch_row($__q) : null);
 			if ($row[0] == 0) {
 				$codigob = 1000;
 			} else {
@@ -133,7 +133,7 @@ if (!checkPermisoLegacy("w", "inve-buscagrupoinv.php")) {
 						<?php
 						$sqlr = "SELECT * FROM conceptoscontables WHERE modulo='5' AND tipo='AE' ORDER BY codigo";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if ($row[0] == $_POST['concent']) {
 								echo "<option value='$row[0]' SELECTED>$row[0] - $row[3] - $row[1]</option>";
 							} else {

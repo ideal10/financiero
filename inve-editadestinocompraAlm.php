@@ -8,7 +8,7 @@ require 'funciones.inc';
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 
 $scroll = $_GET['scrtop'];
@@ -218,7 +218,7 @@ $_POST['tab'] = $_GET['tab'];
 
 			$sqlr = "select MIN(CONVERT(codigo, SIGNED INTEGER)), MAX(CONVERT(codigo, SIGNED INTEGER)) from almdestinocompra_almacen ORDER BY CONVERT(codigo, SIGNED INTEGER)";
 			$res = mysqli_query($linkbd, $sqlr);
-			$r = mysqli_fetch_row($res);
+			$r = ($res ? mysqli_fetch_row($res) : null);
 			$_POST['minimo'] = $r[0];
 			$_POST['maximo'] = $r[1];
 
@@ -226,7 +226,7 @@ $_POST['tab'] = $_GET['tab'];
 				$_POST['vareliminadas'] = '';
 				$sqlCab = "SELECT * FROM almdestinocompra_almacen WHERE codigo = '$_GET[is]' ";
 				$resCab = mysqli_query($linkbd, $sqlCab);
-				$rowCab = mysqli_fetch_row($resCab);
+				$rowCab = ($resCab ? mysqli_fetch_row($resCab) : null);
 				$_POST['numero'] = $rowCab[0];
 				$_POST['nombre'] = $rowCab[1];
 
@@ -239,17 +239,17 @@ $_POST['tab'] = $_GET['tab'];
 				$sqlr = "SELECT cuenta_inicial, cuenta_final, estado, fecha, id_det FROM almdestinocompra_det_almacen WHERE codigo='" . $_GET['is'] . "' ORDER BY id_det ";
 				$res = mysqli_query($linkbd, $sqlr);
 				$cont = 0;
-				while ($row = mysqli_fetch_row($res)) {
+				while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 					$_POST['iddetalle'][] = $row[4];
 					$_POST['cuenta1'][] = $row[0];
 					$sqlNom1 = "SELECT nombre FROM cuentasnicsp WHERE cuenta = '$row[0]'";
 					$resNom1 = mysqli_query($linkbd, $sqlNom1);
-					$rowNom1 = mysqli_fetch_row($resNom1);
+					$rowNom1 = ($resNom1 ? mysqli_fetch_row($resNom1) : null);
 					$_POST['nombre1'][] = $rowNom1[0];
 					$_POST['cuenta2'][] = $row[1];
 					$sqlNom1 = "SELECT nombre FROM cuentasnicsp WHERE cuenta = '$row[1]'";
 					$resNom1 = mysqli_query($linkbd, $sqlNom1);
-					$rowNom1 = mysqli_fetch_row($resNom1);
+					$rowNom1 = ($resNom1 ? mysqli_fetch_row($resNom1) : null);
 					$_POST['nombre2'][] = $rowNom1[0];
 					$_POST['fechadet'][] = date('d/m/Y', strtotime($row[3]));
 					$cont = $cont + 1;
@@ -273,7 +273,7 @@ $_POST['tab'] = $_GET['tab'];
 				if ($_POST['bcnt'] == '1') {
 					$sqlNCA = "SELECT nombre, tipo, estado FROM cuentasnicsp WHERE cuenta = '" . $_POST['cuenta'] . "'";
 					$resNCA = mysqli_query($linkbd, $sqlNCA);
-					$nca = mysqli_fetch_row($resNCA);
+					$nca = ($resNCA ? mysqli_fetch_row($resNCA) : null);
 					if ($nca[0] != '') {
 						$_POST['ncuenta'] = $nca[0];
 					} else {
@@ -285,7 +285,7 @@ $_POST['tab'] = $_GET['tab'];
 					if ($_POST['cuenta'] != '') {
 						$sqlNCA = "SELECT nombre, tipo, estado FROM cuentasnicsp WHERE cuenta = '" . $_POST['cuentaF'] . "'";
 						$resNCA = mysqli_query($linkbd, $sqlNCA);
-						$nca = mysqli_fetch_row($resNCA);
+						$nca = ($resNCA ? mysqli_fetch_row($resNCA) : null);
 						if ($nca[0] != '') {
 							$_POST['nomCuentaF'] = $nca[0];
 						} else {
@@ -393,7 +393,7 @@ $_POST['tab'] = $_GET['tab'];
 						}
 						$iter = 'saludo1a';
 						$iter2 = 'saludo2';
-						$cdtll = count($_POST['cuenta1']);
+						$cdtll = count(is_array($_POST['cuenta1'] ?? null) ? $_POST['cuenta1'] : []);
 						for ($x = 0; $x < $cdtll; $x++) {
 							echo "
 								<input type='hidden' name='iddetalle[]' value='" . $_POST['iddetalle'][$x] . "'/>
@@ -423,7 +423,7 @@ $_POST['tab'] = $_GET['tab'];
 			if ($_POST['oculto'] == '2') {
 				$sql = "UPDATE almdestinocompra_almacen SET nombre  = '" . $_POST['nombre'] . "' WHERE codigo = '" . $_POST['numero'] . "' ";
 				mysqli_query($linkbd, $sql);
-				$cdtll = count($_POST['cuenta1']);
+				$cdtll = count(is_array($_POST['cuenta1'] ?? null) ? $_POST['cuenta1'] : []);
 				for ($x = 0; $x < $cdtll; $x++) {
 					if ($_POST['iddetalle'][$x] == '') {
 						preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechadet'][$x], $fecha);
@@ -434,7 +434,7 @@ $_POST['tab'] = $_GET['tab'];
 					}
 				}
 				$eliminadas = explode('<->', $_POST['vareliminadas']);
-				$cdtll = count($eliminadas);
+				$cdtll = count(is_array($eliminadas ?? null) ? $eliminadas : []);
 				for ($x = 0; $x < $cdtll; $x++) {
 					$sqlr = "DELETE FROM almdestinocompra_det_almacen WHERE id_det='" . $eliminadas[$x] . "'";
 					mysqli_query($linkbd, $sqlr);

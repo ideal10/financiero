@@ -3,7 +3,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -310,15 +310,15 @@ date_default_timezone_set("America/Bogota");
 			if (mysql_num_rows($resb) != 0) {
 				//ACTUALIZA REVISIONES
 				//REVISION 2
-				if (count($_POST[cantrec]) > 0) {
-					for ($x = 0; $x < count($_POST[cantrec]); $x++) {
+				if (count(is_array($_POST[cantrec] ?? null) ? $_POST[cantrec] : []) > 0) {
+					for ($x = 0; $x < count(is_array($_POST[cantrec] ?? null) ? $_POST[cantrec] : []); $x++) {
 						$sqlr = "update almfisico_det set verificado = '" . $_POST[cantrec][$x] . "' where id_det='" . $_POST[codidr][$x] . "'";
 						$res = mysql_query($sqlr, $linkbd);
 					}
 				}
 				//AJUSTE
-				if (count($_POST[cantaj]) > 0) {
-					for ($x = 0; $x < count($_POST[cantaj]); $x++) {
+				if (count(is_array($_POST[cantaj] ?? null) ? $_POST[cantaj] : []) > 0) {
+					for ($x = 0; $x < count(is_array($_POST[cantaj] ?? null) ? $_POST[cantaj] : []); $x++) {
 						$sqlr = "update almfisico_det set verificado = '" . $_POST[cantaj][$x] . "' where id_det='" . $_POST[codida][$x] . "'";
 						$res = mysql_query($sqlr, $linkbd);
 					}
@@ -334,24 +334,24 @@ date_default_timezone_set("America/Bogota");
 					echo "<script>despliegamodalm('visible','2','Error no se almaceno');</script>";
 				} else {
 					//REVISION 1
-					if (count($_POST[cantver]) > 0) {
-						for ($x = 0; $x < count($_POST[cantver]); $x++) {
+					if (count(is_array($_POST[cantver] ?? null) ? $_POST[cantver] : []) > 0) {
+						for ($x = 0; $x < count(is_array($_POST[cantver] ?? null) ? $_POST[cantver] : []); $x++) {
 							$idtabla = selconsecutivo('almfisico_det', 'id_det');
 							$sqlr = "insert into almfisico_det (id_det,codigo, revision, unspsc, articulo, existencia, verificado) values ('$idtabla','$codinv', '1', '" . $_POST[codunsv][$x] . "','" . $_POST[codinarv][$x] . "','" . $_POST[cantidadv][$x] . "','" . $_POST[cantver][$x] . "')";
 							$res = mysql_query($sqlr, $linkbd);
 						}
 					}
 					//REVISION 2
-					if (count($_POST[cantrec]) > 0) {
-						for ($x = 0; $x < count($_POST[cantrec]); $x++) {
+					if (count(is_array($_POST[cantrec] ?? null) ? $_POST[cantrec] : []) > 0) {
+						for ($x = 0; $x < count(is_array($_POST[cantrec] ?? null) ? $_POST[cantrec] : []); $x++) {
 							$idtabla = selconsecutivo('almfisico_det', 'id_det');
 							$sqlr = "insert into almfisico_det (id_det,codigo, revision, unspsc, articulo, existencia, verificado) values ('$idtabla','$codinv', '2', '" . $_POST[codunsr][$x] . "','" . $_POST[codinarr][$x] . "','" . $_POST[cantidadr][$x] . "','" . $_POST[cantrec][$x] . "')";
 							$res = mysql_query($sqlr, $linkbd);
 						}
 					}
 					//AJUSTE
-					if (count($_POST[cantaj]) > 0) {
-						for ($x = 0; $x < count($_POST[cantaj]); $x++) {
+					if (count(is_array($_POST[cantaj] ?? null) ? $_POST[cantaj] : []) > 0) {
+						for ($x = 0; $x < count(is_array($_POST[cantaj] ?? null) ? $_POST[cantaj] : []); $x++) {
 							$idtabla = selconsecutivo('almfisico_det', 'id_det');
 							$sqlr = "insert into almfisico_det (id_det,codigo, revision, unspsc, articulo, existencia, verificado) values ('$idtabla','$codinv', '3', '" . $_POST[codunsa][$x] . "','" . $_POST[codinara][$x] . "','" . $_POST[cantidada][$x] . "','" . $_POST[cantaj][$x] . "')";
 							$res = mysql_query($sqlr, $linkbd);

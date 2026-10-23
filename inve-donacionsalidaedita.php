@@ -3,7 +3,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -382,7 +382,7 @@ date_default_timezone_set("America/Bogota");
 							}
 							$iter = 'saludo1a';
 							$iter2 = 'saludo2';
-							$conparti = count($_POST[agtercerop]);
+							$conparti = count(is_array($_POST[agtercerop] ?? null) ? $_POST[agtercerop] : []);
 							for ($x = 0; $x < $conparti; $x++) {
 								echo "
 										<input type='hidden' name='agcodigo[]' value='" . $_POST[agcodigo][$x] . "'/>
@@ -520,7 +520,7 @@ date_default_timezone_set("America/Bogota");
 							}
 							$iter = 'saludo1a';
 							$iter2 = 'saludo2';
-							$conparti2 = count($_POST[agarticulo]);
+							$conparti2 = count(is_array($_POST[agarticulo] ?? null) ? $_POST[agarticulo] : []);
 							for ($x = 0; $x < $conparti2; $x++) {
 								echo "
 										<input type='hidden' name='agcodigoart[]' value='" . $_POST[agcodigoart][$x] . "'/>
@@ -579,7 +579,7 @@ date_default_timezone_set("America/Bogota");
 				echo "<script>despliegamodalm('visible','2','Error al almacenar');</script>";
 			} else {
 				$cont = 0;
-				$contx = count($_POST[agtercerop]);
+				$contx = count(is_array($_POST[agtercerop] ?? null) ? $_POST[agtercerop] : []);
 				for ($x = 0; $x < $contx; $x++) {
 					if ($_POST[agcodigo][$x] == "N") {
 						$consp = selconsecutivo('almactodonacionesentpartici', 'id');
@@ -591,7 +591,7 @@ date_default_timezone_set("America/Bogota");
 				}
 				if ($_POST[partielimina] != "") {
 					$nuparti = explode('<->', $_POST[partielimina]);
-					for ($x = 0; $x < count($nuparti); $x++) {
+					for ($x = 0; $x < count(is_array($nuparti ?? null) ? $nuparti : []); $x++) {
 						$sqlr = "UPDATE almactodonacionessalpartici SET estado='N' WHERE id='$nuparti[$x]'";
 						if (!mysql_query($sqlr, $linkbd)) {
 							$cont2 = $cont2 + 1;
@@ -599,7 +599,7 @@ date_default_timezone_set("America/Bogota");
 					}
 				}
 				$cont2 = 0;
-				$contx = count($_POST[agarticulo]);
+				$contx = count(is_array($_POST[agarticulo] ?? null) ? $_POST[agarticulo] : []);
 				for ($x = 0; $x < $contx; $x++) {
 					if ($_POST[agcodigoart][$x] == "N") {
 						$consa = selconsecutivo('almactodonacionesentarticu', 'id');
@@ -611,7 +611,7 @@ date_default_timezone_set("America/Bogota");
 				}
 				if ($_POST[articelimina] != "") {
 					$nuarti = explode('<->', $_POST[articelimina]);
-					for ($x = 0; $x < count($nuarti); $x++) {
+					for ($x = 0; $x < count(is_array($nuarti ?? null) ? $nuarti : []); $x++) {
 						$sqlr = "UPDATE almactodonacionessalarticu SET estado='N' WHERE id='$nuarti[$x]'";
 						if (!mysql_query($sqlr, $linkbd)) {
 							$cont2 = $cont2 + 1;

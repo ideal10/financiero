@@ -969,8 +969,8 @@ date_default_timezone_set("America/Bogota");
 		if ($_POST['tipomov'] != -1 && $_POST['tipoentra'] != -1 && $_POST['tipomov'] != "" && $_POST['tipoentra'] != "") {
 			$sql = "SELECT consec FROM almginventario WHERE tipomov='$_POST[tipomov]' AND tiporeg='$_POST[tipoentra]' ORDER BY consec DESC";
 			$res = mysqli_query($linkbd, $sql);
-			if (mysqli_num_rows($res) != 0) {
-				$winv = mysqli_fetch_array($res);
+			if (($res ? mysqli_num_rows($res) : 0) != 0) {
+				$winv = ($res ? mysqli_fetch_array($res) : null);
 				$codinv = $winv[0] + 1;
 			} else {
 				$codinv = 1;
@@ -1036,7 +1036,7 @@ date_default_timezone_set("America/Bogota");
 										<option value='-1'>Seleccione ....</option>";
 			$sqlr = "SELECT * FROM almtipomov WHERE tipom='$_POST[tipomov]' AND (codigo = '01' OR codigo = '04' OR codigo = '07') AND estado='S' ORDER BY tipom, codigo";
 			$resp = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 				if ($row[0] == $_POST['tipoentra']) {
 					$_POST['tipoentra'] = $row[0];
 					$_POST['ntipoentra'] = $row[2];
@@ -1082,7 +1082,7 @@ date_default_timezone_set("America/Bogota");
 										<option value=''>Seleccione ...</option>";
 				$sqlr = "select *from centrocosto where estado='S' order by id_cc	";
 				$res = mysqli_query($linkbd, $sqlr);
-				while ($row = mysqli_fetch_row($res)) {
+				while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 					if ("$row[0]" == $_POST['centrocosto']) {
 						echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
 					} else {
@@ -1098,7 +1098,7 @@ date_default_timezone_set("America/Bogota");
 										<option value='-1'>Seleccione ....</option>";
 				$sqlr = "Select * from almbodegas where estado='S' ORDER BY id_cc";
 				$resp = mysqli_query($linkbd, $sqlr);
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 					if ($row[0] == $_POST['bodega']) {
 						echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
 						$_POST['bodega'] = $row[0];
@@ -1197,7 +1197,7 @@ date_default_timezone_set("America/Bogota");
 										$_POST['cuentacre'] = array_values($_POST['cuentacre']);
 										$_POST['tipcredit'] = array_values($_POST['tipcredit']);
 										$_POST['dcc'] = array_values($_POST['dcc']);
-										echo "<script> document.getElementById('contad').value=" . count($_POST['codinard']) . "; </script>";
+										echo "<script> document.getElementById('contad').value=" . count(is_array($_POST['codinard'] ?? null) ? $_POST['codinard'] : []) . "; </script>";
 									}
 									$valorto = 0;
 									if ($_POST['agregadet'] == '1') {
@@ -1205,7 +1205,7 @@ date_default_timezone_set("America/Bogota");
 										$numart = 0;
 										$posicion = -1;
 										//VALIDA1: SUMA ARTICULOS
-										for ($x = 0; $x < count($_POST['codinard']); $x++) {
+										for ($x = 0; $x < count(is_array($_POST['codinard'] ?? null) ? $_POST['codinard'] : []); $x++) {
 											if (($_POST['codart'] == $_POST['codinard'][$x]) && ($_POST['umedida'] == $_POST['unidadd'][$x]) && ($_POST['codbod'] == $_POST['codbodd'][$x]) && ($_POST['centrocosto'] == $_POST['dcc'][$x])) {
 												$posicion = $x;
 												$numart += $_POST['cantidadd'][$x];
@@ -1219,11 +1219,11 @@ date_default_timezone_set("America/Bogota");
 											$codgrupo = substr($_POST['codart'], 0, 4);
 											$sqlrcum = "SELECT T2.cuenta FROM almgrupoinv T1, conceptoscontables_det T2 WHERE  T1.codigo='$codgrupo' AND T1.concepent=T2.codigo AND T2.cc = '$_POST[centrocosto]' AND T2.modulo='5' AND T2.debito='S' AND T2.estado='S' AND T2.fechainicial=(SELECT MAX(T3.fechainicial) FROM conceptoscontables_det T3 WHERE  T3.codigo=T2.codigo AND T3.cc = '$_POST[centrocosto]' AND T3.modulo='5' AND T3.debito='S' AND T3.estado='S' AND T3.fechainicial<='$fechaf')";
 											$respcum = mysqli_query($linkbd, $sqlrcum);
-											$rowcum = mysqli_fetch_row($respcum);
+											$rowcum = ($respcum ? mysqli_fetch_row($respcum) : null);
 
 											$sqlrCuentaDestino = "SELECT cuenta_debito FROM ccpetdc_detalle WHERE idrp = '$_POST[docum]' AND vigencia = '$_POST[vigenciaorden]'";
 											$respCuentaDestino = mysqli_query($linkbd, $sqlrCuentaDestino);
-											$rowCuentaDestino = mysqli_fetch_row($respCuentaDestino);
+											$rowCuentaDestino = ($respCuentaDestino ? mysqli_fetch_row($respCuentaDestino) : null);
 
 
 											if (($rowcum[0] != '' && $rowcum[0] != null) && ($rowCuentaDestino[0] != '' && $rowCuentaDestino[0] != null)) {
@@ -1252,7 +1252,7 @@ date_default_timezone_set("America/Bogota");
 														document.form2.narticulo.value='';
 														document.form2.numarti.value='';
 														document.form2.valoregre.value='';
-														document.getElementById('contad').value=" . count($_POST['codinard']) . ";
+														document.getElementById('contad').value=" . count(is_array($_POST['codinard'] ?? null) ? $_POST['codinard'] : []) . ";
 													</script>";
 											} else {
 												echo "<script>
@@ -1261,7 +1261,7 @@ date_default_timezone_set("America/Bogota");
 														document.form2.narticulo.value='';
 														document.form2.numarti.value='';
 														document.form2.valoregre.value='';
-														document.getElementById('contad').value=" . count($_POST['codinard']) . ";
+														document.getElementById('contad').value=" . count(is_array($_POST['codinard'] ?? null) ? $_POST['codinard'] : []) . ";
 													</script>";
 												echo "<script> alert('El articulo no tiene cuenta debito parametrizada');</script>";
 											}
@@ -1271,7 +1271,7 @@ date_default_timezone_set("America/Bogota");
 									}
 									$iter = 'saludo1a';
 									$iter2 = 'saludo2';
-									for ($x = 0; $x < count($_POST['codinard']); $x++) {
+									for ($x = 0; $x < count(is_array($_POST['codinard'] ?? null) ? $_POST['codinard'] : []); $x++) {
 										echo "
 											<tr class='$iter'>
 												<input type='hidden' name='codunsd[]' value='" . $_POST['codunsd'][$x] . "'/>
@@ -1333,7 +1333,7 @@ date_default_timezone_set("America/Bogota");
 								if ($_POST['docum'] != '') {
 									$sqlraux = "SELECT SUM(valortotal) FROM almginventario  WHERE codmov='$_POST[docum]' AND 	tipomov='1' AND vigenciadoc='$vigusu' AND estado='S'";
 									$resaux = mysqli_query($linkbd, $sqlraux);
-									$rowaux = mysqli_fetch_row($resaux);
+									$rowaux = ($resaux ? mysqli_fetch_row($resaux) : null);
 									$sumvalortotalaux = $rowaux[0] + $sumvalortotal;
 									$_POST['totalc'] = 0;
 									$x = 0;
@@ -1341,7 +1341,7 @@ date_default_timezone_set("America/Bogota");
 									$iter2 = 'saludo2';
 									$sqlropd = "SELECT id_cdpdetalle,cuenta,valor, consvigencia, fuente FROM ccpetrp_detalle  WHERE consvigencia = '$_POST[docum]' AND tipo_mov='201' AND vigencia='$vigusu' ORDER BY id_cdpdetalle";
 									$resopd = mysqli_query($linkbd, $sqlropd);
-									while ($rowopd = mysqli_fetch_row($resopd)) {
+									while ($rowopd = ($resopd ? mysqli_fetch_row($resopd) : null)) {
 										$maxVersion = ultimaVersionGastosCCPET();
 
 										$descuenta = buscacuentaccpetgastos($rowopd[3], $maxVersion);
@@ -1406,7 +1406,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "Select * from almbodegas where estado='S' ORDER BY id_cc";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							$i = $row[0];
 							echo "<option value=$row[0] ";
 							if ($i == $_POST['bodega']) {
@@ -1443,7 +1443,7 @@ date_default_timezone_set("America/Bogota");
 										$c = 0;
 										$sqlr = "SELECT unidad FROM almarticulos_det WHERE articulo='$_POST[articulo]' ORDER BY principal DESC, unidad ASC";
 										$resp = mysqli_query($linkbd, $sqlr);
-										while ($row = mysqli_fetch_row($resp)) {
+										while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 											$i = $row[0];
 											if ($i == $_POST['unimed']) {
 												$_POST['unimed'] = $row[0];
@@ -1498,7 +1498,7 @@ date_default_timezone_set("America/Bogota");
 								$_POST['codbodd'] = array_values($_POST['codbodd']);
 								$_POST['bodegad'] = array_values($_POST['bodegad']);
 								echo "<script>
-									document.getElementById('contad').value=" . count($_POST['codinard']) . ";
+									document.getElementById('contad').value=" . count(is_array($_POST['codinard'] ?? null) ? $_POST['codinard'] : []) . ";
 								</script>";
 							}
 							if ($_POST['agregadet'] == '1') {
@@ -1507,7 +1507,7 @@ date_default_timezone_set("America/Bogota");
 								$posicion = -1;
 
 								//VALIDA1: SUMA ARTICULOS
-								for ($x = 0; $x < count($_POST['codinard']); $x++) {
+								for ($x = 0; $x < count(is_array($_POST['codinard'] ?? null) ? $_POST['codinard'] : []); $x++) {
 									if ($_POST['codart'] == $_POST['codinard'][$x]) {
 										$posicion = $x;
 										$numart += $_POST['cantidadd'][$x];
@@ -1530,12 +1530,12 @@ date_default_timezone_set("America/Bogota");
 								}
 								echo "<script>
 									document.getElementById('agregadet').value='0';
-									document.getElementById('contad').value=" . count($_POST['codinard']) . ";
+									document.getElementById('contad').value=" . count(is_array($_POST['codinard'] ?? null) ? $_POST['codinard'] : []) . ";
 								</script>";
 							}
 							$iter = 'saludo1a';
 							$iter2 = 'saludo2';
-							for ($x = 0; $x < count($_POST['codinard']); $x++) {
+							for ($x = 0; $x < count(is_array($_POST['codinard'] ?? null) ? $_POST['codinard'] : []); $x++) {
 								echo "<tr class='$iter'>
 									<td style='width:10%'>
 										<input class='inpnovisibles' name='codunsd[]' value='" . $_POST['codunsd'][$x] . "' type='text' style='width:100%' readonly>
@@ -1589,12 +1589,12 @@ date_default_timezone_set("America/Bogota");
 					$codigo = substr($_POST['articulo'], 4);
 					$sql = "SELECT nombre FROM almarticulos WHERE grupoinven='$grupo' AND codigo='$codigo' AND estado='S'";
 					$res = mysqli_query($linkbd, $sql);
-					$row = mysqli_fetch_row($res);
+					$row = ($res ? mysqli_fetch_row($res) : null);
 					$_POST['narticulo'] = $row[0];
 
 					$sql = "SELECT unidad FROM almarticulos_det WHERE articulo='$_POST[articulo]' ";
 					$res = mysqli_query($linkbd, $sql);
-					$row = mysqli_fetch_row($res);
+					$row = ($res ? mysqli_fetch_row($res) : null);
 					$_POST['umedida'] = $row[0];
 
 					if ($_POST['bodega'] != "-1") {
@@ -1630,7 +1630,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "select *from centrocosto where estado='S' order by id_cc";
 						$res = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 							if ("$row[0]" == $_POST['centrocosto']) {
 								echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
 								$_POST['ncentrocosto'] = $row[1];
@@ -1649,7 +1649,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "Select * from almbodegas where estado='S' ORDER BY id_cc";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if ($row[0] == $_POST['bodega']) {
 								echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
 								$_POST['bodega'] = $row[0];
@@ -1686,7 +1686,7 @@ date_default_timezone_set("America/Bogota");
 										<?php
 										$sqlr = "Select * from almbodegas where estado='S' ORDER BY id_cc";
 										$resp = mysqli_query($linkbd, $sqlr);
-										while ($row = mysqli_fetch_row($resp)) {
+										while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 											if ($row[0] == $_POST['bodeganu']) {
 												echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
 												$_POST['bodeganu'] = $row[0];
@@ -1754,7 +1754,7 @@ date_default_timezone_set("America/Bogota");
 								$_POST['dccbod'] = array_values($_POST['dccbod']);
 
 								echo "<script>
-				document.getElementById('contad').value=" . count($_POST['codinard']) . ";
+				document.getElementById('contad').value=" . count(is_array($_POST['codinard'] ?? null) ? $_POST['codinard'] : []) . ";
 			</script>";
 							}
 
@@ -1764,7 +1764,7 @@ date_default_timezone_set("America/Bogota");
 								$posicion = -1;
 
 								//VALIDA2: QUE SUME CANTIDADES AL SACAR EL MISMO ARTICULO
-								for ($x = 0; $x < count($_POST['codinard']); $x++) {
+								for ($x = 0; $x < count(is_array($_POST['codinard'] ?? null) ? $_POST['codinard'] : []); $x++) {
 									if (($_POST['codart'] == $_POST['codinard'][$x]) && ($_POST['codbod2'] == $_POST['codbodd2'][$x])) {
 										$posicion = $x;
 									}
@@ -1788,14 +1788,14 @@ date_default_timezone_set("America/Bogota");
 
 								echo "<script>
 				document.getElementById('agregadet').value='0';
-				document.getElementById('contad').value=" . count($_POST['codinard']) . ";
+				document.getElementById('contad').value=" . count(is_array($_POST['codinard'] ?? null) ? $_POST['codinard'] : []) . ";
 			</script>";
 							}
 							$iter = 'saludo1a';
 							$iter2 = 'saludo2';
 							$total = 0;
 							$saldobod = 0;
-							for ($x = 0; $x < count($_POST['codinard']); $x++) {
+							for ($x = 0; $x < count(is_array($_POST['codinard'] ?? null) ? $_POST['codinard'] : []); $x++) {
 
 								if ($_POST['codart'] == $_POST['codinard'][$x] && $_POST['codbod'] == $_POST['codbodd'][$x]) {
 									$saldobod += ($_POST['cantidadd'][$x]);
@@ -1859,7 +1859,7 @@ date_default_timezone_set("America/Bogota");
 										<?php
 										$sqlr = "select *from centrocosto where estado='S' order by id_cc";
 										$res = mysqli_query($linkbd, $sqlr);
-										while ($row = mysqli_fetch_row($res)) {
+										while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 											if ("$row[0]" == $_POST['centrocostonu']) {
 												echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
 												$_POST['ncentrocostonu'] = $row[1];
@@ -1929,7 +1929,7 @@ date_default_timezone_set("America/Bogota");
 								$_POST['cuentacre'] = array_values($_POST['cuentacre']);
 
 								echo "<script>
-				document.getElementById('contadcc').value=" . count($_POST['codinard2']) . ";
+				document.getElementById('contadcc').value=" . count(is_array($_POST['codinard2'] ?? null) ? $_POST['codinard2'] : []) . ";
 			</script>";
 							}
 
@@ -1940,7 +1940,7 @@ date_default_timezone_set("America/Bogota");
 
 
 								//VALIDA2: QUE SUME CANTIDADES AL SACAR EL MISMO ARTICULO
-								for ($x = 0; $x < count($_POST['codinard2']); $x++) {
+								for ($x = 0; $x < count(is_array($_POST['codinard2'] ?? null) ? $_POST['codinard2'] : []); $x++) {
 									if (($_POST['articulo'] == $_POST['codinard2'][$x]) && ($_POST['centrocostonu'] == $_POST['codcc2'][$x])) {
 										$posicion = $x;
 									}
@@ -1952,12 +1952,12 @@ date_default_timezone_set("America/Bogota");
 									$codgrupo = substr($_POST['articulo'], 0, 4);
 									$sqlrpat = "SELECT cuentapatrimonio FROM almparametros";
 									$respat = mysqli_query($linkbd, $sqlrpat);
-									$cuentapat = mysqli_fetch_row($respat);
+									$cuentapat = ($respat ? mysqli_fetch_row($respat) : null);
 
 									//Se obtiene la cuenta contable que debita
 									$sqlrcumdon = "SELECT T2.cuenta FROM almgrupoinv T1, conceptoscontables_det T2 WHERE  T1.codigo='$codgrupo' AND T1.concepent=T2.codigo AND T2.cc = '$_POST[centrocosto]' AND T2.modulo='5' AND T2.debito='S' AND T2.estado='S' AND T2.fechainicial=(SELECT MAX(T3.fechainicial) FROM conceptoscontables_det T3 WHERE  T3.codigo=T2.codigo AND T3.cc = '$_POST[centrocosto]' AND T3.modulo='5' AND T3.debito='S' AND T3.estado='S' AND T3.fechainicial<='$fechaf')";
 									$rescumdon = mysqli_query($linkbd, $sqlrcumdon);
-									$cuentart = mysqli_fetch_row($rescumdon);
+									$cuentart = ($rescumdon ? mysqli_fetch_row($rescumdon) : null);
 
 									$_POST['codunsd2'][] = $_POST['unsart'];
 									$_POST['codinard2'][] = $_POST['articulo'];
@@ -1977,14 +1977,14 @@ date_default_timezone_set("America/Bogota");
 
 								echo "<script>
 				document.getElementById('agregadet2').value='0';
-				document.getElementById('contadcc').value=" . count($_POST['codinard2']) . ";
+				document.getElementById('contadcc').value=" . count(is_array($_POST['codinard2'] ?? null) ? $_POST['codinard2'] : []) . ";
 			</script>";
 							}
 							$iter = 'saludo1a';
 							$iter2 = 'saludo2';
 							$total2 = 0;
 							$saldocc = 0;
-							for ($x = 0; $x < count($_POST['codinard2']); $x++) {
+							for ($x = 0; $x < count(is_array($_POST['codinard2'] ?? null) ? $_POST['codinard2'] : []); $x++) {
 								if ($_POST['articulo'] == $_POST['codinard2'][$x] && $_POST['centrocosto'] == $_POST['codcc'][$x]) {
 									$saldocc += ($_POST['cantidadd2'][$x]);
 								}
@@ -2066,7 +2066,7 @@ date_default_timezone_set("America/Bogota");
 				<td><select style='width:84%' id='cuenta' name='cuenta'><option value='-1'>Seleccione el concepto...</option>";
 				$sqlm = "SELECT * FROM conceptoscontables WHERE tipo='EA' and modulo='5' ORDER BY codigo";
 				$resm = mysqli_query($linkbd, $sqlm);
-				while ($rowm = mysqli_fetch_array($resm)) {
+				while ($rowm = ($resm ? mysqli_fetch_array($resm) : null)) {
 					if ("$rowm[0]" == $_POST['cuenta']) {
 						echo "<option value='$rowm[0]' style='text-transform:uppercase' SELECTED>$rowm[0] - $rowm[1]</option>";
 					} else {
@@ -2104,7 +2104,7 @@ date_default_timezone_set("America/Bogota");
 
 							$sql = "SELECT codigo,descripcion,unumedida,cantidad,valor,saldo FROM almactoajusteentarticu WHERE idacto='$_POST[docum]' AND tipo_mov=104 AND estado='S' ";
 							$res = mysqli_query($linkbd, $sql);
-							while ($row = mysqli_fetch_row($res)) {
+							while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 								$_POST['articulo'][] = $row[0];
 								$_POST['narticulo'][] = $row[1];
 								$_POST['unimed'][] = $row[2];
@@ -2115,7 +2115,7 @@ date_default_timezone_set("America/Bogota");
 						}
 
 						$readonly = "";
-						for ($x = 0; $x < count($_POST['articulo']); $x++) {
+						for ($x = 0; $x < count(is_array($_POST['articulo'] ?? null) ? $_POST['articulo'] : []); $x++) {
 
 							echo "<tr>
 					<td class='saludo1' style='width:4%;'>Art&iacute;culo</td>
@@ -2139,7 +2139,7 @@ date_default_timezone_set("America/Bogota");
 							<?php
 							$sqlr = "Select * from almbodegas where estado='S' ORDER BY id_cc";
 							$resp = mysqli_query($linkbd, $sqlr);
-							while ($row = mysqli_fetch_row($resp)) {
+							while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 								if ($row[0] == $_POST['bodega'][$x]) {
 									echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
 									$_POST['bodega'] = $row[0];
@@ -2160,7 +2160,7 @@ date_default_timezone_set("America/Bogota");
 						<option value=''>Seleccione ...</option>";
 							$sqlr = "select *from centrocosto where estado='S' order by id_cc	";
 							$res = mysqli_query($linkbd, $sqlr);
-							while ($row = mysqli_fetch_row($res)) {
+							while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 								if ("$row[0]" == $_POST['centrocosto'][$x]) {
 									echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
 								} else {
@@ -2232,7 +2232,7 @@ date_default_timezone_set("America/Bogota");
 							$_POST['dcc'] = array_values($_POST['dcc']);
 							$_POST['cuentacon'] = array_values($_POST['cuentacon']);
 
-							echo "<script> document.getElementById('contad').value=" . count($_POST['codinard']) . "; </script>";
+							echo "<script> document.getElementById('contad').value=" . count(is_array($_POST['codinard'] ?? null) ? $_POST['codinard'] : []) . "; </script>";
 						}
 						$valorto = 0;
 						if ($_POST['agregadet'] == '1') {
@@ -2243,7 +2243,7 @@ date_default_timezone_set("America/Bogota");
 							$posicion = -1;
 
 							//VALIDA1: SUMA ARTICULOS
-							for ($x = 0; $x < count($_POST['codinard']); $x++) {
+							for ($x = 0; $x < count(is_array($_POST['codinard'] ?? null) ? $_POST['codinard'] : []); $x++) {
 								if (($_POST['codart'] == $_POST['codinard'][$x]) && ($_POST['centrocosto'][$x] == $_POST['dcc'][$x]) && ($_POST['codbod'] == $_POST['codbodd'][$x])) {
 									$posicion = $x;
 									$numart += $_POST['cantidadd'][$x];
@@ -2263,11 +2263,11 @@ date_default_timezone_set("America/Bogota");
 							$sqlrcumdon = "SELECT T2.cuenta FROM almgrupoinv T1, conceptoscontables_det T2 WHERE  T1.codigo='$codgrupo' AND T1.concepent=T2.codigo AND T2.cc = '" . $_POST['centrocosto'][$pos] . "' AND T2.modulo='5' AND T2.debito='S' AND T2.estado='S' AND T2.fechainicial=(SELECT MAX(T3.fechainicial) FROM conceptoscontables_det T3 WHERE  T3.codigo=T2.codigo AND T3.cc = '" . $_POST['centrocosto'][$pos] . "' AND T3.modulo='5' AND T3.debito='S' AND T3.estado='S' AND T3.fechainicial<='$fechaf')";
 
 							$rescumdon = mysqli_query($linkbd, $sqlrcumdon);
-							$cuentadeb = mysqli_fetch_row($rescumdon);
+							$cuentadeb = ($rescumdon ? mysqli_fetch_row($rescumdon) : null);
 
 							$sql = "SELECT codunspsc from almarticulos WHERE estado='S' AND codigo='$codarticulo' ";
 							$res = mysqli_query($linkbd, $sql);
-							$row_articulo = mysqli_fetch_row($res);
+							$row_articulo = ($res ? mysqli_fetch_row($res) : null);
 
 							if ($posicion <= -1) {
 								$_POST['codunsd'][] = $row_articulo[0];
@@ -2289,12 +2289,12 @@ date_default_timezone_set("America/Bogota");
 							echo "<script>
 					document.getElementById('posAjuste').value='';
 					document.getElementById('agregadet').value='0';
-					document.getElementById('contad').value=" . count($_POST['codinard']) . ";
+					document.getElementById('contad').value=" . count(is_array($_POST['codinard'] ?? null) ? $_POST['codinard'] : []) . ";
 				</script>";
 						}
 						$iter = 'saludo1a';
 						$iter2 = 'saludo2';
-						for ($x = 0; $x < count($_POST['codinard']); $x++) {
+						for ($x = 0; $x < count(is_array($_POST['codinard'] ?? null) ? $_POST['codinard'] : []); $x++) {
 							echo "
 				<tr class='$iter'>
 					<input type='hidden' name='codunsd[]' value='" . $_POST['codunsd'][$x] . "'/>
@@ -2355,12 +2355,12 @@ date_default_timezone_set("America/Bogota");
 					$codigo = substr($_POST['articulo'], 4);
 					$sql = "SELECT nombre FROM almarticulos WHERE grupoinven='$grupo' AND codigo='$codigo' AND estado='S'";
 					$res = mysqli_query($linkbd, $sql);
-					$row = mysqli_fetch_row($res);
+					$row = ($res ? mysqli_fetch_row($res) : null);
 					$_POST['narticulo'] = $row[0];
 
 					$sql = "SELECT unidad FROM almarticulos_det WHERE articulo='$_POST[articulo]' ";
 					$res = mysqli_query($linkbd, $sql);
-					$row = mysqli_fetch_row($res);
+					$row = ($res ? mysqli_fetch_row($res) : null);
 					$_POST['umedida'] = $row[0];
 
 					if ($_POST['bodega'] != "-1") {
@@ -2396,7 +2396,7 @@ date_default_timezone_set("America/Bogota");
 							<?php
 							$sqlr = "select *from centrocosto where estado='S' order by id_cc";
 							$res = mysqli_query($linkbd, $sqlr);
-							while ($row = mysqli_fetch_row($res)) {
+							while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 								if ("$row[0]" == $_POST['centrocosto']) {
 									echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
 									$_POST['ncentrocosto'] = $row[1];
@@ -2415,7 +2415,7 @@ date_default_timezone_set("America/Bogota");
 							<?php
 							$sqlr = "Select * from almbodegas where estado='S' ORDER BY id_cc";
 							$resp = mysqli_query($linkbd, $sqlr);
-							while ($row = mysqli_fetch_row($resp)) {
+							while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 								if ($row[0] == $_POST['bodega']) {
 									echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
 									$_POST['bodega'] = $row[0];
@@ -2448,7 +2448,7 @@ date_default_timezone_set("America/Bogota");
 										<?php
 										$sqlr = "Select * from almbodegas where estado='S' ORDER BY id_cc";
 										$resp = mysqli_query($linkbd, $sqlr);
-										while ($row = mysqli_fetch_row($resp)) {
+										while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 											if ($row[0] == $_POST['bodeganu']) {
 												echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
 												$_POST['bodeganu'] = $row[0];
@@ -2518,7 +2518,7 @@ date_default_timezone_set("America/Bogota");
 								$_POST['dccbod'] = array_values($_POST['dccbod']);
 
 								echo "<script>
-						document.getElementById('contad').value=" . count($_POST['codinard']) . ";
+						document.getElementById('contad').value=" . count(is_array($_POST['codinard'] ?? null) ? $_POST['codinard'] : []) . ";
 					</script>";
 							}
 
@@ -2529,7 +2529,7 @@ date_default_timezone_set("America/Bogota");
 
 
 								//VALIDA2: QUE SUME CANTIDADES AL SACAR EL MISMO ARTICULO
-								for ($x = 0; $x < count($_POST['codinard']); $x++) {
+								for ($x = 0; $x < count(is_array($_POST['codinard'] ?? null) ? $_POST['codinard'] : []); $x++) {
 									if (($_POST['codart'] == $_POST['codinard'][$x]) && ($_POST['codbod2'] == $_POST['codbodd2'][$x])) {
 										$posicion = $x;
 									}
@@ -2553,14 +2553,14 @@ date_default_timezone_set("America/Bogota");
 
 								echo "<script>
 						document.getElementById('agregadet').value='0';
-						document.getElementById('contad').value=" . count($_POST['codinard']) . ";
+						document.getElementById('contad').value=" . count(is_array($_POST['codinard'] ?? null) ? $_POST['codinard'] : []) . ";
 					</script>";
 							}
 							$iter = 'saludo1a';
 							$iter2 = 'saludo2';
 							$total = 0;
 							$saldobod = 0;
-							for ($x = 0; $x < count($_POST['codinard']); $x++) {
+							for ($x = 0; $x < count(is_array($_POST['codinard'] ?? null) ? $_POST['codinard'] : []); $x++) {
 
 								if ($_POST['codart'] == $_POST['codinard'][$x] && $_POST['codbod'] == $_POST['codbodd'][$x]) {
 									$saldobod += ($_POST['cantidadd'][$x]);
@@ -2633,7 +2633,7 @@ date_default_timezone_set("America/Bogota");
 	if($_POST[busqueda]!=""){
 		if($_POST[busqueda]=="1"){
 			$nresul=buscasoladquisicion($_POST[docum]);
-			if(count($nresul)>0){
+			if(count(is_array($nresul ?? null) ? $nresul : [])>0){
 				echo "<script>
 					document.form2.busqueda.value=0;
 					buscarDocum('".$nresul[2]."', '".$nresul[1]."', '".$nresul[0]."', '".$nresul[3]."', '".$nresul[4]."', '".$nresul[5]."');
@@ -2669,7 +2669,7 @@ date_default_timezone_set("America/Bogota");
 						$c=0;
 						$sqlr="SELECT almarticulos.codigo, almarticulos.grupoinven, almarticulos.nombre, almarticulos_det.unidad FROM almarticulos INNER JOIN almarticulos_det ON CONCAT(almarticulos.grupoinven,almarticulos.codigo)=almarticulos_det.articulo where almarticulos.estado='S' AND almarticulos_det.principal='1' AND almarticulos.codunspsc = $cod ORDER BY almarticulos.codigo";
 						$resp = mysqli_query($sqlr,$linkbd);
-						while ($row =mysqli_fetch_row($resp)){
+						while ($row =($resp ? mysqli_fetch_row($resp) : null)){
 							$c=$c+1;	
 							$i=$row[0];
 							$unimed=$row[3];
@@ -2702,7 +2702,7 @@ date_default_timezone_set("America/Bogota");
 						<option value='-1'>Seleccione ....</option>";
 						$sqlr="SELECT * FROM almbodegas WHERE estado='S' ORDER BY id_cc";
 						$resp = mysqli_query($sqlr,$linkbd);
-						while ($row =mysqli_fetch_row($resp)){
+						while ($row =($resp ? mysqli_fetch_row($resp) : null)){
 							$i=$row[0];
 							if($i==$_POST[bodega]){
 								$_POST[bodega]=$row[0];
@@ -2766,7 +2766,7 @@ date_default_timezone_set("America/Bogota");
 			$_POST[valunitd]= array_values($_POST[valunitd]); 
 			$_POST[valtotd]= array_values($_POST[valtotd]); 
 			echo"<script>
-				document.getElementById('contad').value=".count($_POST[codinard]).";
+				document.getElementById('contad').value=".count(is_array($_POST[codinard] ?? null) ? $_POST[codinard] : []).";
 			</script>";
 		}
 
@@ -2776,7 +2776,7 @@ date_default_timezone_set("America/Bogota");
 			$numart=0; $posicion=-1;
 
 			//VALIDA1: QUE NO SUPERE LAS CANTIDAD REGISTRADAS EN LA ENTRADA
-			for ($x=0;$x < count($_POST[codinard]);$x++){
+			for ($x=0;$x < count(is_array($_POST[codinard] ?? null) ? $_POST[codinard] : []);$x++){
 				if($_POST[unsart]==$_POST[codunsd][$x]){
 					$numart+=$_POST[cantidadd][$x];
 				}
@@ -2784,7 +2784,7 @@ date_default_timezone_set("America/Bogota");
 			$numart+=$_POST[cantart];
 
 			//VALIDA2: QUE SUME CANTIDADES AL SACAR EL MISMO ARTICULO
-			for ($x=0;$x < count($_POST[codinard]);$x++){
+			for ($x=0;$x < count(is_array($_POST[codinard] ?? null) ? $_POST[codinard] : []);$x++){
 				if(($_POST[codart]==$_POST[codinard][$x])&&($_POST[codbod]==$_POST[codbodd][$x])){
 					$posicion=$x;
 					$totalart=$_POST[cantidadd][$x];
@@ -2815,12 +2815,12 @@ date_default_timezone_set("America/Bogota");
 			}
 			echo"<script>
 				document.getElementById('agregadet').value='0';
-				document.getElementById('contad').value=".count($_POST[codinard]).";
+				document.getElementById('contad').value=".count(is_array($_POST[codinard] ?? null) ? $_POST[codinard] : []).";
 			</script>";
 		}
 		$iter='saludo1a';
 		$iter2='saludo2';
-		for ($x=0;$x< count($_POST[codinard]);$x++){
+		for ($x=0;$x< count(is_array($_POST[codinard] ?? null) ? $_POST[codinard] : []);$x++){
 			echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 	onMouseOut=\"this.style.backgroundColor=anterior\">
 				<td style='width:10%'>
@@ -2887,7 +2887,7 @@ date_default_timezone_set("America/Bogota");
 										<option value=''>Seleccione ...</option>";
 						$sqlr = "select *from centrocosto where estado='S' order by id_cc	";
 						$res = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 							if ("$row[0]" == $_POST['centrocosto']) {
 								echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
 							} else {
@@ -2903,7 +2903,7 @@ date_default_timezone_set("America/Bogota");
 										<option value='-1'>Seleccione ....</option>";
 						$sqlr = "Select * from almbodegas where estado='S' ORDER BY id_cc";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if ($row[0] == $_POST['bodega']) {
 								echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
 								$_POST['bodega'] = $row[0];
@@ -2939,10 +2939,10 @@ date_default_timezone_set("America/Bogota");
 														<?php
 														$sqlr = "SELECT T1.cuenta,T1.codigo FROM conceptoscontables_det T1 WHERE T1.estado='S' AND T1.modulo='5' AND T1.tipo='AT' AND T1.cc='$_POST[centrocosto]' AND T1.fechainicial=(SELECT MAX(T2.fechainicial) FROM conceptoscontables_det T2 WHERE T2.codigo=T1.codigo AND T2.estado='S' AND T2.modulo='5' AND T2.tipo='AT' AND T2.cc='$_POST[centrocosto]' AND fechainicial<='$fechaf')";
 														$resp = mysqli_query($linkbd, $sqlr);
-														while ($row = mysqli_fetch_row($resp)) {
+														while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 															$sqlrnc = "SELECT nombre FROM conceptoscontables WHERE modulo='5' AND tipo='AT' AND codigo='$row[1]'";
 															$respnc = mysqli_query($linkbd, $sqlrnc);
-															$rownc = mysqli_fetch_row($respnc);
+															$rownc = ($respnc ? mysqli_fetch_row($respnc) : null);
 															$codcuenta = "$row[1]<->$row[0]";
 															if ($codcuenta == $_POST['cuentrans']) {
 																echo "<option value='$codcuenta' SELECTED>$row[0] - $rownc[0]</option>";
@@ -3022,7 +3022,7 @@ date_default_timezone_set("America/Bogota");
 												$_POST['cuentacre'] = array_values($_POST['cuentacre']);
 												$_POST['tipcredit'] = array_values($_POST['tipcredit']);
 												$_POST['dcc'] = array_values($_POST['dcc']);
-												echo "<script> document.getElementById('contad').value=" . count($_POST['codinard']) . "; </script>";
+												echo "<script> document.getElementById('contad').value=" . count(is_array($_POST['codinard'] ?? null) ? $_POST['codinard'] : []) . "; </script>";
 											}
 											$valorto = 0;
 											if ($_POST['agregadet'] == '1') {
@@ -3030,7 +3030,7 @@ date_default_timezone_set("America/Bogota");
 												$numart = 0;
 												$posicion = -1;
 												//VALIDA1: SUMA ARTICULOS
-												for ($x = 0; $x < count($_POST['codinard']); $x++) {
+												for ($x = 0; $x < count(is_array($_POST['codinard'] ?? null) ? $_POST['codinard'] : []); $x++) {
 													if (($_POST['codart'] == $_POST['codinard'][$x]) && ($_POST['umedida'] == $_POST['unidadd'][$x]) && ($_POST['codbod'] == $_POST['codbodd'][$x]) && ($_POST['centrocosto'] == $_POST['dcc'][$x])) {
 														$posicion = $x;
 														$numart += $_POST['cantidadd'][$x];
@@ -3044,7 +3044,7 @@ date_default_timezone_set("America/Bogota");
 													$codgrupo = substr($_POST['codart'], 0, 4);
 													$sqlrcum = "SELECT T2.cuenta FROM almgrupoinv T1, conceptoscontables_det T2 WHERE  T1.codigo='$codgrupo' AND T1.concepent=T2.codigo AND T2.cc = '$_POST[centrocosto]' AND T2.modulo='5' AND T2.debito='S' AND T2.estado='S' AND T2.fechainicial=(SELECT MAX(T3.fechainicial) FROM conceptoscontables_det T3 WHERE  T3.codigo=T2.codigo AND T3.cc = '$_POST[centrocosto]' AND T3.modulo='5' AND T3.debito='S' AND T3.estado='S' AND T3.fechainicial<='$fechaf')";
 													$respcum = mysqli_query($linkbd, $sqlrcum);
-													$rowcum = mysqli_fetch_row($respcum);
+													$rowcum = ($respcum ? mysqli_fetch_row($respcum) : null);
 													if ($rowcum[0] != '' && $rowcum[0] != null) {
 														if ($posicion <= -1) {
 															$_POST['codunsd'][] = $_POST['unsart'];
@@ -3072,7 +3072,7 @@ date_default_timezone_set("America/Bogota");
 														document.form2.numarti.value='';
 														document.form2.valoregre.value='';
 														document.form2.cuentrans.value='-1';
-														document.getElementById('contad').value=" . count($_POST['codinard']) . ";
+														document.getElementById('contad').value=" . count(is_array($_POST['codinard'] ?? null) ? $_POST['codinard'] : []) . ";
 													</script>";
 													} else {
 														echo "<script> alert('El articulo no tiene cuenta debito parametrizada');</script>";
@@ -3083,7 +3083,7 @@ date_default_timezone_set("America/Bogota");
 											}
 											$iter = 'saludo1a';
 											$iter2 = 'saludo2';
-											for ($x = 0; $x < count($_POST['codinard']); $x++) {
+											for ($x = 0; $x < count(is_array($_POST['codinard'] ?? null) ? $_POST['codinard'] : []); $x++) {
 												echo "
 											<tr class='$iter'>
 												<input type='hidden' name='codunsd[]' value='" . $_POST['codunsd'][$x] . "'/>
@@ -3145,7 +3145,7 @@ date_default_timezone_set("America/Bogota");
 										if ($_POST['docum'] != '') {
 											$sqlraux = "SELECT SUM(valortotal) FROM almginventario  WHERE codmov='$_POST[docum]' AND 	tipomov='1' AND vigenciadoc='$vigusu' AND estado='S'";
 											$resaux = mysqli_query($linkbd, $sqlraux);
-											$rowaux = mysqli_fetch_row($resaux);
+											$rowaux = ($resaux ? mysqli_fetch_row($resaux) : null);
 											$sumvalortotalaux = $rowaux[0] + $sumvalortotal;
 											$_POST['totalc'] = 0;
 											$x = 0;
@@ -3153,7 +3153,7 @@ date_default_timezone_set("America/Bogota");
 											$iter2 = 'saludo2';
 											$sqlropd = "SELECT id_cdpdetalle,cuenta,valor, consvigencia, fuente FROM ccpetrp_detalle  WHERE consvigencia = '$_POST[docum]' AND tipo_mov='201' AND vigencia='$vigusu' ORDER BY id_cdpdetalle";
 											$resopd = mysqli_query($linkbd, $sqlropd);
-											while ($rowopd = mysqli_fetch_row($resopd)) {
+											while ($rowopd = ($resopd ? mysqli_fetch_row($resopd) : null)) {
 												$descuenta = buscacuentaccpetgastos($rowopd[3]);
 												$desrecursos = buscafuenteccpet($rowopd[4]);
 												$chk = '';
@@ -3231,7 +3231,7 @@ date_default_timezone_set("America/Bogota");
 				<td><select style='width:84%' id='cuenta' name='cuenta'><option value='-1'>Seleccione el concepto...</option>";
 					$sqlm = "SELECT * FROM conceptoscontables WHERE tipo='ED' and modulo='5' ORDER BY codigo";
 					$resm = mysqli_query($linkbd, $sqlm);
-					while ($rowm = mysqli_fetch_array($resm)) {
+					while ($rowm = ($resm ? mysqli_fetch_array($resm) : null)) {
 						if ("$rowm[0]" == $_POST['cuenta']) {
 							echo "<option value='$rowm[0]' style='text-transform:uppercase' SELECTED>$rowm[0] - $rowm[1]</option>";
 						} else {
@@ -3270,7 +3270,7 @@ date_default_timezone_set("America/Bogota");
 								$sql = "SELECT codigo,descripcion,unumedida,cantidad,valor,saldo FROM almactoajusteentarticu WHERE idacto='$_POST[docum]' AND tipo_mov=107 AND estado='S' ";
 								//echo $sql;
 								$res = mysqli_query($linkbd, $sql);
-								while ($row = mysqli_fetch_row($res)) {
+								while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 									$_POST['articulo'][] = $row[0];
 									$_POST['narticulo'][] = $row[1];
 									$_POST['unimed'][] = $row[2];
@@ -3281,7 +3281,7 @@ date_default_timezone_set("America/Bogota");
 							}
 
 							$readonly = "";
-							for ($x = 0; $x < count($_POST['articulo']); $x++) {
+							for ($x = 0; $x < count(is_array($_POST['articulo'] ?? null) ? $_POST['articulo'] : []); $x++) {
 
 								echo "<tr>
 					<td class='saludo1' style='width:4%;'>Art&iacute;culo</td>
@@ -3305,7 +3305,7 @@ date_default_timezone_set("America/Bogota");
 								<?php
 								$sqlr = "Select * from almbodegas where estado='S' ORDER BY id_cc";
 								$resp = mysqli_query($linkbd, $sqlr);
-								while ($row = mysqli_fetch_row($resp)) {
+								while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 									if ($row[0] == $_POST['bodega'][$x]) {
 										echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
 										$_POST['bodega'] = $row[0];
@@ -3326,7 +3326,7 @@ date_default_timezone_set("America/Bogota");
 						<option value=''>Seleccione ...</option>";
 								$sqlr = "select *from centrocosto where estado='S' order by id_cc	";
 								$res = mysqli_query($linkbd, $sqlr);
-								while ($row = mysqli_fetch_row($res)) {
+								while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 									if ("$row[0]" == $_POST['centrocosto'][$x]) {
 										echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
 									} else {
@@ -3395,7 +3395,7 @@ date_default_timezone_set("America/Bogota");
 								$_POST['dcc'] = array_values($_POST['dcc']);
 								$_POST['cuentacon'] = array_values($_POST['cuentacon']);
 
-								echo "<script> document.getElementById('contad').value=" . count($_POST['codinard']) . "; </script>";
+								echo "<script> document.getElementById('contad').value=" . count(is_array($_POST['codinard'] ?? null) ? $_POST['codinard'] : []) . "; </script>";
 							}
 							$valorto = 0;
 							if ($_POST['agregadet'] == '1') {
@@ -3406,7 +3406,7 @@ date_default_timezone_set("America/Bogota");
 								$posicion = -1;
 
 								//VALIDA1: SUMA ARTICULOS
-								for ($x = 0; $x < count($_POST['codinard']); $x++) {
+								for ($x = 0; $x < count(is_array($_POST['codinard'] ?? null) ? $_POST['codinard'] : []); $x++) {
 									if (($_POST['codart'] == $_POST['codinard'][$x]) && ($_POST['centrocosto'][$x] == $_POST['dcc'][$x]) && ($_POST['codbod'] == $_POST['codbodd'][$x])) {
 										$posicion = $x;
 										$numart += $_POST['cantidadd'][$x];
@@ -3426,11 +3426,11 @@ date_default_timezone_set("America/Bogota");
 								$sqlrcumdon = "SELECT T2.cuenta FROM almgrupoinv T1, conceptoscontables_det T2 WHERE  T1.codigo='$codgrupo' AND T1.concepent=T2.codigo AND T2.cc = '" . $_POST['centrocosto'][$pos] . "' AND T2.modulo='5' AND T2.debito='S' AND T2.estado='S' AND T2.fechainicial=(SELECT MAX(T3.fechainicial) FROM conceptoscontables_det T3 WHERE  T3.codigo=T2.codigo AND T3.cc = '" . $_POST['centrocosto'][$pos] . "' AND T3.modulo='5' AND T3.debito='S' AND T3.estado='S' AND T3.fechainicial<='$fechaf')";
 
 								$rescumdon = mysqli_query($linkbd, $sqlrcumdon);
-								$cuentadeb = mysqli_fetch_row($rescumdon);
+								$cuentadeb = ($rescumdon ? mysqli_fetch_row($rescumdon) : null);
 
 								$sql = "SELECT codunspsc from almarticulos WHERE estado='S' AND codigo='$codarticulo' ";
 								$res = mysqli_query($linkbd, $sql);
-								$row_articulo = mysqli_fetch_row($res);
+								$row_articulo = ($res ? mysqli_fetch_row($res) : null);
 
 								if ($posicion <= -1) {
 									$_POST['codunsd'][] = $row_articulo[0];
@@ -3452,12 +3452,12 @@ date_default_timezone_set("America/Bogota");
 								echo "<script>
 					document.getElementById('posAjuste').value='';
 					document.getElementById('agregadet').value='0';
-					document.getElementById('contad').value=" . count($_POST['codinard']) . ";
+					document.getElementById('contad').value=" . count(is_array($_POST['codinard'] ?? null) ? $_POST['codinard'] : []) . ";
 				</script>";
 							}
 							$iter = 'saludo1a';
 							$iter2 = 'saludo2';
-							for ($x = 0; $x < count($_POST['codinard']); $x++) {
+							for ($x = 0; $x < count(is_array($_POST['codinard'] ?? null) ? $_POST['codinard'] : []); $x++) {
 								echo "
 				<tr class='$iter'>
 					<input type='hidden' name='codunsd[]' value='" . $_POST['codunsd'][$x] . "'/>
@@ -3514,7 +3514,7 @@ date_default_timezone_set("America/Bogota");
 							$sqlr="select *from centrocosto where estado='S' and id_cc='$_POST[ccselect]' order by id_cc	";
 							$_POST[centrocosto] = $_POST[ccselect];
 							$res=mysqli_query($sqlr,$linkbd);
-							while ($row =mysqli_fetch_row($res)) 
+							while ($row =($res ? mysqli_fetch_row($res) : null)) 
 							{
 								if("$row[0]"==$_POST[centrocosto]){echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";}
 								else {echo "<option value='$row[0]'>$row[0] - $row[1]</option>";}
@@ -3541,7 +3541,7 @@ date_default_timezone_set("America/Bogota");
 										<option value='-1'>Seleccione ....</option>";
 										$sqlr="Select * from almbodegas where estado='S' ORDER BY id_cc";
 										$resp = mysqli_query($sqlr,$linkbd);
-										while($row =mysqli_fetch_row($resp)) 
+										while($row =($resp ? mysqli_fetch_row($resp) : null)) 
 										{
 											if($row[0]==$_POST[bodega])
 											{
@@ -3628,7 +3628,7 @@ date_default_timezone_set("America/Bogota");
 									$_POST[dcc] = array_values($_POST[dcc]);
 									$_POST[cuentacon] = array_values($_POST[cuentacon]);
 									
-									echo"<script> document.getElementById('contad').value=".count($_POST[codinard])."; </script>";
+									echo"<script> document.getElementById('contad').value=".count(is_array($_POST[codinard] ?? null) ? $_POST[codinard] : [])."; </script>";
 								}
 								$valorto=0;
 								if($_POST[agregadet]=='1')
@@ -3637,7 +3637,7 @@ date_default_timezone_set("America/Bogota");
 									$cantmp=str_replace('.','',$_POST[cantart]);
 									$numart=0; $posicion=-1;
 									//VALIDA1: SUMA ARTICULOS
-									for ($x=0;$x < count($_POST[codinard]);$x++)
+									for ($x=0;$x < count(is_array($_POST[codinard] ?? null) ? $_POST[codinard] : []);$x++)
 									{
 										if(($_POST[codart]==$_POST[codinard][$x])&&($_POST[umedida]==$_POST[unidadd][$x])&&($_POST[codbod]==$_POST[codbodd][$x])&&($_POST[centrocosto]==$_POST[dcc][$x]))
 										{
@@ -3655,11 +3655,11 @@ date_default_timezone_set("America/Bogota");
 									
 									$sqlrcumdon="SELECT T2.cuenta FROM almgrupoinv T1, conceptoscontables_det T2 WHERE  T1.codigo='$codgrupo' AND T1.concepent=T2.codigo AND T2.cc = '$_POST[centrocosto]' AND T2.modulo='5' AND T2.debito='S' AND T2.estado='S' AND T2.fechainicial=(SELECT MAX(T3.fechainicial) FROM conceptoscontables_det T3 WHERE  T3.codigo=T2.codigo AND T3.cc = '$_POST[centrocosto]' AND T3.modulo='5' AND T3.debito='S' AND T3.estado='S' AND T3.fechainicial<='$fechaf')";
 									$rescumdon = mysqli_query($sqlrcumdon,$linkbd);
-									$cuentadeb = mysqli_fetch_row($rescumdon);
+									$cuentadeb = ($rescumdon ? mysqli_fetch_row($rescumdon) : null);
 								
 									$sql="SELECT codunspsc from almarticulos WHERE estado='S' AND codigo='$codarticulo' ";
 									$res = mysqli_query($sql,$linkbd);
-									$row_articulo = mysqli_fetch_row($res);
+									$row_articulo = ($res ? mysqli_fetch_row($res) : null);
 									
 									if($posicion<=-1)
 									{
@@ -3685,13 +3685,13 @@ date_default_timezone_set("America/Bogota");
 										document.form2.narticulo.value='';
 										document.form2.numarti.value='';
 										document.form2.valorunitario.value='';
-										document.getElementById('contad').value=".count($_POST[codinard]).";
+										document.getElementById('contad').value=".count(is_array($_POST[codinard] ?? null) ? $_POST[codinard] : []).";
 									</script>";
 
 								}
 								$iter='saludo1a';
 								$iter2='saludo2';
-								for ($x=0;$x< count($_POST[codinard]);$x++)
+								for ($x=0;$x< count(is_array($_POST[codinard] ?? null) ? $_POST[codinard] : []);$x++)
 								{
 									echo "
 									<tr class='$iter'>
@@ -3753,7 +3753,7 @@ date_default_timezone_set("America/Bogota");
 							<?php
 							$sqlr = "Select * from almtipomov where tipom='$_POST[tipomov]' ORDER BY tipom, codigo";
 							$resp = mysqli_query($linkbd, $sqlr);
-							while ($row = mysqli_fetch_row($resp)) {
+							while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 								$i = $row[0];
 								echo "<option value=$row[0] ";
 								if ($i == $_POST['tipoentra']) {
@@ -3830,7 +3830,7 @@ date_default_timezone_set("America/Bogota");
 
 								$sql = "SELECT coddocumento,coddetalleentrada,coddetallesalida,codarticulo,unspsc FROM almtraslados WHERE coddocumento=$_POST[docum] AND tipotraslado='BODEGA' AND estado='S' ";
 								$resp = mysqli_query($linkbd, $sql);
-								while ($row = mysqli_fetch_row($resp)) {
+								while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 									//Detalle entrada
 									$sqlr = "SELECT cantidad_entrada,valorunit,valortotal,unidad,bodega,cc FROM almginventario_det WHERE id_det=" . $row[1] . " AND codigo=" . $row[0] . " AND tipomov=1 ";
 									$respent = mysqli_query($linkbd, $sqlr);
@@ -3842,7 +3842,7 @@ date_default_timezone_set("America/Bogota");
 									$codigo = substr($row[3], 4);
 									$sqln = "SELECT nombre FROM almarticulos WHERE grupoinven='$grupo' AND codigo='$codigo' AND estado='S'";
 									$resn = mysqli_query($linkbd, $sqln);
-									$rown = mysqli_fetch_row($resn);
+									$rown = ($resn ? mysqli_fetch_row($resn) : null);
 
 									$_POST['codunsd'][] = $row[4];
 									$_POST['codinard'][] = $row[3];
@@ -3853,14 +3853,14 @@ date_default_timezone_set("America/Bogota");
 
 									$sqlb1 = "SELECT nombre FROM almbodegas where estado='S' AND id_cc=" . $respsal[4] . " ";
 									$resb1 = mysqli_query($linkbd, $sqlb1);
-									$rowb1 = mysqli_fetch_row($resb1);
+									$rowb1 = ($resb1 ? mysqli_fetch_row($resb1) : null);
 
 									$_POST['bodegad'][] = $rowb1[0];
 									$_POST['codbodd2'][] = $respent[4];
 
 									$sqlb2 = "SELECT nombre FROM almbodegas where estado='S' AND id_cc=" . $respent[4] . " ";
 									$resb2 = mysqli_query($linkbd, $sqlb2);
-									$rowb2 = mysqli_fetch_row($resb2);
+									$rowb2 = ($resb2 ? mysqli_fetch_row($resb2) : null);
 
 									$_POST['bodegad2'][] = $rowb2[0];
 									$_POST['valore'][] = $respent[1];
@@ -3873,7 +3873,7 @@ date_default_timezone_set("America/Bogota");
 							$iter2 = 'saludo2';
 							$total = 0;
 							$saldobod = 0;
-							for ($x = 0; $x < count($_POST['codinard']); $x++) {
+							for ($x = 0; $x < count(is_array($_POST['codinard'] ?? null) ? $_POST['codinard'] : []); $x++) {
 								if ($_POST['codart'] == $_POST['codinard'][$x] && $_POST['codbod'] == $_POST['codbodd'][$x]) {
 									$saldobod += ($_POST['cantidadd'][$x]);
 								}
@@ -3936,7 +3936,7 @@ date_default_timezone_set("America/Bogota");
 
 								$sql = "SELECT coddocumento,coddetalleentrada,coddetallesalida,codarticulo,unspsc FROM almtraslados WHERE coddocumento=$_POST[docum] AND tipotraslado='CENTROCOSTO' AND estado='S' ";
 								$resp = mysqli_query($linkbd, $sql);
-								while ($row = mysqli_fetch_row($resp)) {
+								while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 									//Detalle entrada
 									$sqlr = "SELECT cantidad_entrada,valorunit,valortotal,unidad,cc,bodega FROM almginventario_det WHERE id_det=" . $row[1] . " AND codigo=" . $row[0] . " AND tipomov=1 ";
 									$respent = mysqli_query($linkbd, $sqlr);
@@ -3948,7 +3948,7 @@ date_default_timezone_set("America/Bogota");
 									$codigo = substr($row[3], 4);
 									$sqln = "SELECT nombre FROM almarticulos WHERE grupoinven='$grupo' AND codigo='$codigo' AND estado='S'";
 									$resn = mysqli_query($linkbd, $sqln);
-									$rown = mysqli_fetch_row($resn);
+									$rown = ($resn ? mysqli_fetch_row($resn) : null);
 
 									$_POST['codunsd2'][] = $row[4];
 									$_POST['codinard2'][] = $row[3];
@@ -3959,14 +3959,14 @@ date_default_timezone_set("America/Bogota");
 
 									$sqlb2 = "select nombre from centrocosto where estado='S' AND id_cc=" . $respsal[4] . " ";
 									$resb1 = mysqli_query($linkbd, $sqlb1);
-									$rowb1 = mysqli_fetch_row($resb1);
+									$rowb1 = ($resb1 ? mysqli_fetch_row($resb1) : null);
 
 									$_POST['ccd'][] = $rowb1[0];
 									$_POST['codcc2'][] = $respent[4];
 
 									$sqlb2 = "select nombre from centrocosto where estado='S' AND id_cc=" . $respent[4] . " ";
 									$resb2 = mysqli_query($linkbd, $sqlb2);
-									$rowb2 = mysqli_fetch_row($resb2);
+									$rowb2 = ($resb2 ? mysqli_fetch_row($resb2) : null);
 
 									$_POST['ccd2'][] = $rowb2[0];
 									$_POST['valore2'][] = $respent[1];
@@ -3976,19 +3976,19 @@ date_default_timezone_set("America/Bogota");
 									//Se obtiene la cuenta contable que acredita
 									$sqlrpat = "SELECT cuentapatrimonio FROM almparametros";
 									$respat = mysqli_query($linkbd, $sqlrpat);
-									$cuentapat = mysqli_fetch_row($respat);
+									$cuentapat = ($respat ? mysqli_fetch_row($respat) : null);
 
 									//Se obtiene la cuenta contable que debita
 									$sqlrcumdon = "SELECT T2.cuenta FROM almgrupoinv T1, conceptoscontables_det T2 WHERE  T1.codigo='$grupo' AND T1.concepent=T2.codigo AND T2.cc = '$_POST[centrocosto]' AND T2.modulo='5' AND T2.debito='S' AND T2.estado='S' AND T2.fechainicial=(SELECT MAX(T3.fechainicial) FROM conceptoscontables_det T3 WHERE  T3.codigo=T2.codigo AND T3.cc = '$_POST[centrocosto]' AND T3.modulo='5' AND T3.debito='S' AND T3.estado='S' AND T3.fechainicial<='$fechaf')";
 									$rescumdon = mysqli_query($linkbd, $sqlrcumdon);
-									$cuentart = mysqli_fetch_row($rescumdon);
+									$cuentart = ($rescumdon ? mysqli_fetch_row($rescumdon) : null);
 								}
 							}
 							$iter = 'saludo1a';
 							$iter2 = 'saludo2';
 							$total2 = 0;
 							$saldocc = 0;
-							for ($x = 0; $x < count($_POST['codinard2']); $x++) {
+							for ($x = 0; $x < count(is_array($_POST['codinard2'] ?? null) ? $_POST['codinard2'] : []); $x++) {
 								if ($_POST['articulo'] == $_POST['codinard2'][$x] && $_POST['centrocosto'] == $_POST['codcc'][$x]) {
 									$saldocc += ($_POST['cantidadd2'][$x]);
 								}
@@ -4071,31 +4071,31 @@ date_default_timezone_set("America/Bogota");
 							if (!empty($_POST['docum'])) {
 								$sql = "SELECT 1 FROM almginventario_revtotal WHERE coddocumento=$_POST[docum] AND movimiento=2";
 								$res = mysqli_query($linkbd, $sql);
-								$cantreg = mysqli_num_rows($res);
+								$cantreg = ($res ? mysqli_num_rows($res) : 0);
 								if ($cantreg == 0) {
 									$sql = "SELECT unspsc,codart,cantidad_entrada,unidad,bodega,cc FROM almginventario_det WHERE codigo='$_POST[docum]' WHERE tipomov=1";
 									$res = mysqli_query($linkbd, $sql);
-									while ($row = mysqli_fetch_row($res)) {
+									while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 										//Obteniendo el nombre del articulo
 										$grupo = substr($row[1], 0, 4);
 										$codigo = substr($row[1], 4);
 										$sqln = "SELECT nombre FROM almarticulos WHERE grupoinven='$grupo' AND codigo='$codigo' AND estado='S'";
 										$resn = mysqli_query($linkbd, $sqln);
-										$rown = mysqli_fetch_row($resn);
+										$rown = ($resn ? mysqli_fetch_row($resn) : null);
 										//Se obtiene la cuenta contable asociada al articulo
 										$sqlrcumdon = "SELECT T2.cuenta FROM almgrupoinv T1, conceptoscontables_det T2 WHERE  T1.codigo='$grupo' AND T1.concepent=T2.codigo AND T2.cc = '" . $row[5] . "' AND T2.modulo='5' AND T2.debito='S' AND T2.estado='S' AND T2.fechainicial=(SELECT MAX(T3.fechainicial) FROM conceptoscontables_det T3 WHERE  T3.codigo=T2.codigo AND T3.cc = '" . $row[5] . "' AND T3.modulo='5' AND T3.debito='S' AND T3.estado='S' AND T3.fechainicial<='$fechaf')";
 										$rescumdon = mysqli_query($linkbd, $sqlrcumdon);
-										$cuentadeb = mysqli_fetch_row($rescumdon);
+										$cuentadeb = ($rescumdon ? mysqli_fetch_row($rescumdon) : null);
 
 										//Obteniendo el nombre de la bodega
 										$sqlb2 = "SELECT nombre FROM almbodegas where estado='S' AND id_cc=" . $row[4] . " ";
 										$resb2 = mysqli_query($linkbd, $sqlb2);
-										$rowb2 = mysqli_fetch_row($resb2);
+										$rowb2 = ($resb2 ? mysqli_fetch_row($resb2) : null);
 
 										//Se consulta el tercero
 										$sqltercero = "SELECT doctercero FROM almactoajusteent WHERE id=$codinv";
 										$restercero = mysqli_query($linkbd, $sqltercero);
-										$rowtercero =  mysqli_fetch_row($restercero);
+										$rowtercero =  ($restercero ? mysqli_fetch_row($restercero) : null);
 
 										$_POST['codunsd'][] = $row[0];
 										$_POST['codinard'][] = $row[1];
@@ -4113,7 +4113,7 @@ date_default_timezone_set("America/Bogota");
 							}
 							$iter = 'saludo1a';
 							$iter2 = 'saludo2';
-							for ($x = 0; $x < count($_POST['codinard']); $x++) {
+							for ($x = 0; $x < count(is_array($_POST['codinard'] ?? null) ? $_POST['codinard'] : []); $x++) {
 								echo "<input name='cuentacon[]' value='" . $_POST['cuentacon'][$x] . "' type='hidden'>";
 								echo "<input name='dcc[]' value='" . $_POST['dcc'][$x] . "' type='hidden'>";
 								echo "<input name='dtercero[]' value='" . $_POST['dtercero'][$x] . "' type='hidden'>";
@@ -4218,11 +4218,11 @@ if ($_POST['oculto'] == "2") {
 	$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
 	$sq = "select max(bodega2) from almginventario ";
 	$rs = mysqli_query($linkbd, $sq);
-	$rw = mysqli_fetch_row($rs);
+	$rw = ($rs ? mysqli_fetch_row($rs) : null);
 	$numacta = $rw[0] + 1;
 	$sqlrTipoComp = "SELECT tipo_comp FROM almtipomov WHERE tipom='$_POST[tipomov]' AND codigo='$_POST[tipoentra]'";
 	$resTipoComp = mysqli_query($linkbd, $sqlrTipoComp);
-	$rowTipoComp = mysqli_fetch_row($resTipoComp);
+	$rowTipoComp = ($resTipoComp ? mysqli_fetch_row($resTipoComp) : null);
 	if ($rowTipoComp[0] != '' && $rowTipoComp[0] != 0) {
 		$sqlr = "insert into almginventario (consec,fecha,tipomov,tiporeg,codmov,valortotal,usuario,estado,nombre,bodega1,bodega2,vigenciadoc,cc) values ('$codinv','$fechaf','$_POST[tipomov]','$_POST[tipoentra]','$_POST[docum]','$sumvalortotal','$_SESSION[cedulausu]','S','$_POST[nombre]', '$_POST[codbod]', '$numacta','$vigusu','$_POST[centrocosto]')";
 		if (!mysqli_query($linkbd, $sqlr)) {
@@ -4256,7 +4256,7 @@ if ($_POST['oculto'] == "2") {
 								$varcontable2 = 1;
 							}
 						}
-						for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+						for ($x = 0; $x < count(is_array($_POST['dcuentas'] ?? null) ? $_POST['dcuentas'] : []); $x++) {
 							$consec = selconsecutivo("almginventario_cpp", "id");
 							$sqlru = "INSERT INTO almginventario_cpp (id,codigo,cuenta,ncuenta,recurso,valorasignado,valordisponible,estado,tipomov) VALUE ('$consec','$codinv','" . $_POST['dcuentas'][$x] . "','" . $_POST['dncuentas'][$x] . "','" . $_POST['drecursos'][$x] . "','" . $_POST['dvalores'][$x] . "','" . $_POST['dvdisponible'][$x] . "','S','ARC')";
 							mysqli_query($linkbd, $sqlru);
@@ -4271,7 +4271,7 @@ if ($_POST['oculto'] == "2") {
 						/* $solicitud=$_POST[docum];
 					$sql="SELECT ccpetrp.tercero FROM contrasoladquisiciones,ccpetcdp,ccpetrp WHERE contrasoladquisiciones.codsolicitud='$solicitud' AND  contrasoladquisiciones.codcdp=ccpetcdp.consvigencia AND ccpetcdp.tipo_mov=201 AND ccpetcdp.vigencia='$vigusu' AND ccpetrp.idcdp = ccpetcdp.consvigencia AND ccpetrp.vigencia ='$vigusu' AND ccpetrp.tipo_mov=201  ";
 					$res=mysqli_query($sql,$linkbd);
-					$row = mysqli_fetch_row($res);
+					$row = ($res ? mysqli_fetch_row($res) : null);
 					if(!is_null($row[0]) && !empty($row[0]))
 						$tercero=$row[0];
 					else
@@ -4279,10 +4279,10 @@ if ($_POST['oculto'] == "2") {
 				
 						$sql="SELECT codigo,tipocuenta,cuenta,cc FROM conceptoscontables_det WHERE conceptoscontables_det.tipo='AE' AND conceptoscontables_det.modulo=5 and conceptoscontables_det.cuenta!='' AND  conceptoscontables_det.estado = 'S' AND conceptoscontables_det.fechainicial=(SELECT MAX(T3.fechainicial) FROM conceptoscontables_det T3 WHERE  T3.codigo=conceptoscontables_det.codigo AND T3.cc = '$_POST[centrocosto]' AND T3.modulo='5' AND T3.credito='S' AND T3.estado='S' AND T3.fechainicial<='$fechaf') LIMIT 1";
 						$res = mysqli_query($sql,$linkbd);
-						$conceptoscont = mysqli_fetch_row($res);
+						$conceptoscont = ($res ? mysqli_fetch_row($res) : null);
 						$total = 0;
 						$totalcab=$varcontable1=$varcontable2=$varcontable3=$varinventario1=0;
-						for($x=0;$x<count($_POST[codinard]);$x++)
+						for($x=0;$x<count(is_array($_POST[codinard] ?? null) ? $_POST[codinard] : []);$x++)
 						{
 							$sqlr="INSERT INTO almginventario_det (codigo,unspsc,codart,solicitud,cantidad_entrada,valorunit,valortotal,unidad,tipomov,tiporeg, bodega,codcuentacre,cc) VALUES ('$codinv', '".$_POST[codunsd][$x]."','".$_POST[codinard][$x]."','$_POST[docum]','".$_POST[cantidadd][$x]."','".$_POST[valore][$x]."','".$_POST[valortotal1][$x]."','".$_POST[unidadd][$x]."', '$_POST[tipomov]','$_POST[tipoentra]','".$_POST[codbodd][$x]."','".$conceptoscont[0]."','".$_POST[dcc][$x]."')";
 							$res=mysqli_query($sqlr,$linkbd) or die($varinventario1=1);
@@ -4381,10 +4381,10 @@ if ($_POST['oculto'] == "2") {
 						break;
 					case 4: //***ENTRADA POR AJUSTE
 						$totalcab = $varcontable1 = $varcontable2 = $varcontable3 = $varinventario1 = 0;
-						for ($x = 0; $x < count($_POST['codinard']); $x++) {
+						for ($x = 0; $x < count(is_array($_POST['codinard'] ?? null) ? $_POST['codinard'] : []); $x++) {
 							$sql = "SELECT codigo,tipocuenta,cuenta,cc FROM conceptoscontables_det WHERE conceptoscontables_det.codigo='" . $_POST['dcuentas'][$x] . "' AND conceptoscontables_det.tipo='EA' AND conceptoscontables_det.modulo=5 and conceptoscontables_det.cuenta!='' AND  conceptoscontables_det.estado = 'S' AND conceptoscontables_det.cc = '" . $_POST['dcc'][$x] . "' AND conceptoscontables_det.fechainicial=(SELECT MAX(T3.fechainicial) FROM conceptoscontables_det T3 WHERE  T3.codigo=conceptoscontables_det.codigo AND T3.cc = '" . $_POST['dcc'][$x] . "' AND T3.tipo='EA' AND T3.modulo='5' AND T3.credito='S' AND T3.estado='S' AND T3.fechainicial<='$fechaf') LIMIT 1";
 							$res = mysqli_query($linkbd, $sql);
-							$conceptoscont = mysqli_fetch_row($res);
+							$conceptoscont = ($res ? mysqli_fetch_row($res) : null);
 
 							$sqlr = "INSERT INTO almginventario_det(codigo,unspsc,codart,solicitud,cantidad_entrada,valorunit,valortotal,unidad,tipomov,tiporeg, bodega,codcuentacre,cc) VALUES ('$codinv', '" . $_POST['codunsd'][$x] . "','" . $_POST['codinard'][$x] . "','$_POST[docum]','" . $_POST['cantidadd'][$x] . "','" . round($_POST['valore'][$x], 2) . "','" . round($_POST['valortotal1'][$x], 2) . "','" . $_POST['unidadd'][$x] . "', '$_POST[tipomov]','$_POST[tipoentra]','" . $_POST['codbodd'][$x] . "','" . $conceptoscont[0] . "','" . $_POST['dcc'][$x] . "')";
 							$res = mysqli_query($linkbd, $sqlr) or die($varinventario1 = 1);
@@ -4454,7 +4454,7 @@ if ($_POST['oculto'] == "2") {
 									$varcontable2 = 1;
 								}
 							}
-							for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+							for ($x = 0; $x < count(is_array($_POST['dcuentas'] ?? null) ? $_POST['dcuentas'] : []); $x++) {
 								$consec = selconsecutivo("almginventario_cpp", "id");
 								$sqlru = "INSERT INTO almginventario_cpp (id,codigo,cuenta,ncuenta,recurso,valorasignado,valordisponible,estado,tipomov) VALUE ('$consec','$codinv','" . $_POST['dcuentas'][$x] . "','" . $_POST['dncuentas'][$x] . "','" . $_POST['drecursos'][$x] . "','" . $_POST['dvalores'][$x] . "','" . $_POST['dvdisponible'][$x] . "','S','ARC')";
 								mysqli_query($linkbd, $sqlru);
@@ -4472,11 +4472,11 @@ if ($_POST['oculto'] == "2") {
 						//$sql="SELECT codigo,tipocuenta,cuenta,cc FROM conceptoscontables_det WHERE conceptoscontables_det.tipo='ED' AND conceptoscontables_det.modulo=5 and conceptoscontables_det.cuenta!='' AND  conceptoscontables_det.estado = 'S' AND conceptoscontables_det.fechainicial=(SELECT MAX(T3.fechainicial) FROM conceptoscontables_det T3 WHERE  T3.codigo=conceptoscontables_det.codigo AND T3.cc = '$_POST[centrocosto]' AND T3.modulo='5' AND T3.credito='S' AND T3.estado='S' AND T3.fechainicial<='$fechaf') LIMIT 1";
 
 						$totalcab = $varcontable1 = $varcontable2 = $varcontable3 = $varinventario1 = 0;
-						for ($x = 0; $x < count($_POST['codinard']); $x++) {
+						for ($x = 0; $x < count(is_array($_POST['codinard'] ?? null) ? $_POST['codinard'] : []); $x++) {
 							$sql = "SELECT codigo,tipocuenta,cuenta,cc FROM conceptoscontables_det WHERE conceptoscontables_det.codigo='" . $_POST['dcuentas'][$x] . "' AND conceptoscontables_det.tipo='ED' AND conceptoscontables_det.modulo=5 and conceptoscontables_det.cuenta!='' AND  conceptoscontables_det.estado = 'S' AND conceptoscontables_det.cc = '" . $_POST['dcc'][$x] . "' AND conceptoscontables_det.fechainicial=(SELECT MAX(T3.fechainicial) FROM conceptoscontables_det T3 WHERE  T3.codigo=conceptoscontables_det.codigo AND T3.cc = '" . $_POST['dcc'][$x] . "' AND T3.tipo='ED' AND T3.modulo='5' AND T3.credito='S' AND T3.estado='S' AND T3.fechainicial<='$fechaf') LIMIT 1";
 							//echo $sql;
 							$res = mysqli_query($linkbd, $sql);
-							$conceptoscont = mysqli_fetch_row($res);
+							$conceptoscont = ($res ? mysqli_fetch_row($res) : null);
 							$sqlr = "INSERT INTO almginventario_det (codigo,unspsc,codart,solicitud,cantidad_entrada,valorunit,valortotal,unidad,tipomov,tiporeg, bodega,codcuentacre,cc) VALUES ('$codinv', '" . $_POST['codunsd'][$x] . "','" . $_POST['codinard'][$x] . "','$_POST[docum]','" . $_POST['cantidadd'][$x] . "','" . $_POST['valore'][$x] . "','" . $_POST['valortotal1'][$x] . "','" . $_POST['unidadd'][$x] . "', '$_POST[tipomov]','$_POST[tipoentra]','" . $_POST['codbodd'][$x] . "','" . $conceptoscont[0] . "','" . $_POST['dcc'][$x] . "')";
 							$res = mysqli_query($linkbd, $sqlr) or die($varinventario1 = 1);
 							//DEBITO
@@ -4548,11 +4548,11 @@ if ($_POST['oculto'] == "2") {
 						$sql = "INSERT INTO almginventario_revtotal(coddocumento,detalle,movimiento) VALUES ($codinv,'" . $_POST['nombre'] . "','" . $_POST['tipomov'] . "')";
 						if (mysqli_query($linkbd, $sql)) {
 
-							for ($x = 0; $x < count($_POST['codinard']); $x++) {
+							for ($x = 0; $x < count(is_array($_POST['codinard'] ?? null) ? $_POST['codinard'] : []); $x++) {
 								//DOBLE PARTIDA CONTABLE TRASLADOS
 								$sql = "SELECT codigo,tipocuenta,cuenta,cc FROM conceptoscontables_det WHERE conceptoscontables_det.codigo='" . $_POST['dcuentas'][$x] . "' AND conceptoscontables_det.tipo='EA' AND conceptoscontables_det.modulo=5 and conceptoscontables_det.cuenta!='' AND  conceptoscontables_det.estado = 'S' AND conceptoscontables_det.cc = '" . $_POST['dcc'][$x] . "' AND conceptoscontables_det.fechainicial=(SELECT MAX(T3.fechainicial) FROM conceptoscontables_det T3 WHERE  T3.codigo=conceptoscontables_det.codigo AND T3.cc = '" . $_POST['dcc'][$x] . "' AND T3.tipo='EA' AND T3.modulo='5' AND T3.credito='S' AND T3.estado='S' AND T3.fechainicial<='$fechaf') LIMIT 1";
 								$res = mysqli_query($linkbd, $sql);
-								$conceptoscont = mysqli_fetch_row($res);
+								$conceptoscont = ($res ? mysqli_fetch_row($res) : null);
 
 								if ($_POST['cuentacon'][$x] != "") {
 									//DEBITO

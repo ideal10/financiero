@@ -85,7 +85,7 @@ date_default_timezone_set("America/Bogota");
 			}
 			$sqlr = "SELECT consec, tipomov, tiporeg, nombre, codmov, fecha FROM almginventario WHERE almginventario.tipomov='1' $crit1 $crit2";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$_POST['numtop'] = mysqli_num_rows($resp);
+			$_POST['numtop'] = ($resp ? mysqli_num_rows($resp) : 0);
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 			$sqlr = "SELECT consec, tipomov, tiporeg, nombre, codmov, fecha FROM almginventario WHERE almginventario.tipomov='1' $crit1 $crit2 ORDER BY codigo DESC, consec DESC LIMIT $_POST[numpos],$_POST[numres]";
 			$resp = mysqli_query($linkbd, $sqlr);
@@ -146,7 +146,7 @@ date_default_timezone_set("America/Bogota");
 							<td class='titulos2'>Documento</td>
 							<td class='titulos2' colspan='2' style='width:25%'>Fecha Registro</td>
 						</tr>";
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 				//							$tiporeg="'".$row[2]."'";
 				echo "<tr class='$co' onClick=\"ponprefijo('$row[0]', '$row[1]', '$row[2]', '$row[3]')\" style='text-transform:uppercase'>
 								<td>$row[0]</td>";

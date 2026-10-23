@@ -4,7 +4,7 @@ header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
 require "funcionesSP.inc.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -168,7 +168,7 @@ date_default_timezone_set("America/Bogota");
 			$_POST['conarticulos'] = 0;
 			$sqlr = "select MAX(CONVERT(codigo, SIGNED INTEGER)) from conceptoscontables where modulo=5 and tipo='$vtipo' order by codigo Desc";
 			$res = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($res);
+			$row = ($res ? mysqli_fetch_row($res) : null);
 			$_POST['codigo'] = $row[0] + 1;
 			if (strlen($_POST['codigo']) == 1) {
 				$_POST['codigo'] = "0$_POST[codigo]";
@@ -223,7 +223,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "SELECT * FROM centrocosto WHERE estado='S'";
 						$res = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 							if ($row[0] == $_POST['cc']) {
 								echo "<option value='$row[0]' style='text-transform:uppercase' SELECTED>$row[0] - $row[1]</option>";
 							} else {
@@ -294,10 +294,10 @@ date_default_timezone_set("America/Bogota");
 					$_POST['agregadet'] = 0;
 					echo "<script>document.getElementById('ncuenta').value='';document.getElementById('cuenta').value='';</script>";
 				}
-				$_POST['conarticulos'] = count($_POST['dcuentas']);
+				$_POST['conarticulos'] = count(is_array($_POST['dcuentas'] ?? null) ? $_POST['dcuentas'] : []);
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
-				for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+				for ($x = 0; $x < count(is_array($_POST['dcuentas'] ?? null) ? $_POST['dcuentas'] : []); $x++) {
 					echo "
 							<input type='hidden' name='fecha[]' value='" . $_POST['fecha'][$x] . "'/>
 							<input type='hidden' name='dccs[]' value='" . $_POST['dccs'][$x] . "'/>
@@ -328,7 +328,7 @@ date_default_timezone_set("America/Bogota");
 				if (!mysqli_query($linkbd, $sqlr)) {
 					echo "<script>despliegamodalm('visible','2','No Se ha Almacenado El Concepto Contable');</script>";
 				} else {
-					for ($x = 0; $x < count($_POST['dcuentas']); $x++) //**** crear el detalle del concepto
+					for ($x = 0; $x < count(is_array($_POST['dcuentas'] ?? null) ? $_POST['dcuentas'] : []); $x++) //**** crear el detalle del concepto
 					{
 						preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'][$x], $fecha);
 						$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];

@@ -1,7 +1,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -209,7 +209,7 @@ titlepag();
 		$sqlr = "select * from almtipomov where almtipomov.codigo='$_GET[codigo]' and tipom='$vartm'";
 		//echo $sqlr;
 		$res = mysqli_query($linkbd, $sqlr);
-		while ($row = mysqli_fetch_row($res)) {
+		while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 			$_POST['tipom'] = $row[1];
 			$_POST['nombre'] = $row[2];
 			$_POST['numero'] = $row[0];
@@ -221,14 +221,14 @@ titlepag();
 		}
 		$sqlrTipoComp = "select nombre from tipo_comprobante where codigo = '$_POST[tipocomp]'";
 		$resTipoComp = mysqli_query($linkbd, $sqlrTipoComp);
-		$rowTipoComp = mysqli_fetch_row($resTipoComp);
+		$rowTipoComp = ($resTipoComp ? mysqli_fetch_row($resTipoComp) : null);
 		$_POST['ntipocomp'] = $rowTipoComp[0];
 	} else {
 		$linkbd = conectar_v7();
 		$sqlr = "select *from almtipomov where almtipomov.codigo='$_POST[numero]' and tipom='$_POST[tmov]'  ";
 		//echo $sqlr;
 		$res = mysqli_query($linkbd, $sqlr);
-		while ($row = mysqli_fetch_row($res)) {
+		while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 			$_POST['tipom'] = $row[1];
 			$_POST['numero'] = $row[0];
 			$_POST['numrev'] = $row[0];

@@ -149,7 +149,7 @@ $pdf->SetTextColor(0,0,0);
 $pdf->SetY(74);
 $cont=0;
 $val=1;
-while($cont<count($_POST[agcodi]))
+while($cont<count(is_array($_POST[agcodi] ?? null) ? $_POST[agcodi] : []))
 {
 	$altura=4;
 	$ancini=41;

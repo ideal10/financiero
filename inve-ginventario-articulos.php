@@ -1,7 +1,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -87,7 +87,7 @@ titlepag();
 			}
 			$sqlr = "SELECT almarticulos.* FROM almarticulos INNER JOIN almarticulos_exis ON CONCAT(almarticulos.grupoinven,almarticulos.codigo)=almarticulos_exis.articulo WHERE almarticulos.estado='S' AND almarticulos_exis.existencia > 0 AND almarticulos_exis.bodega = '$bodega' $crit1 $crit2";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$_POST['numtop'] = mysqli_num_rows($resp);
+			$_POST['numtop'] = ($resp ? mysqli_num_rows($resp) : 0);
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 			$sqlr = "SELECT almarticulos.* FROM almarticulos INNER JOIN almarticulos_exis ON CONCAT(almarticulos.grupoinven,almarticulos.codigo)=almarticulos_exis.articulo WHERE almarticulos.estado='S' AND almarticulos_exis.existencia > 0 AND almarticulos_exis.bodega = '$bodega' $crit1 $crit2 ORDER BY length(almarticulos.grupoinven),almarticulos.grupoinven ASC, length(almarticulos.codigo),almarticulos.codigo ASC LIMIT $_POST[numpos],$_POST[numres]";
 			$resp = mysqli_query($linkbd, $sqlr);
@@ -147,20 +147,20 @@ titlepag();
 							<td class='titulos2'>Codigo UNSPSC</td>
 							<td class='titulos2' colspan='2' style='width:25%'>Grupo Inventario</td>
 						</tr>";
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 				$sqlr1 = "SELECT nombre FROM productospaa  WHERE codigo='$row[2]' AND tipo='5'";
-				$row1 = mysqli_fetch_row(mysqli_query($linkbd, $sqlr1));
+				$row1 = (($__q = mysqli_query($linkbd, $sqlr1)) ? mysqli_fetch_row($__q) : null);
 				$codUNSPSC = "$row[2] - $row1[0]";
 				$sqlr2 = "SELECT nombre FROM almgrupoinv WHERE codigo='$row[3]'";
-				$row2 = mysqli_fetch_row(mysqli_query($linkbd, $sqlr2));
+				$row2 = (($__q = mysqli_query($linkbd, $sqlr2)) ? mysqli_fetch_row($__q) : null);
 				$grupinv = "$row2[0]";
 
 				$codart = $row[3] . $row[0];
 				$sqlb = "SELECT existencia FROM almarticulos_exis WHERE articulo='$codart' AND bodega='$bodega'";
-				$rowb = mysqli_fetch_row(mysqli_query($linkbd, $sqlb));
+				$rowb = (($__q = mysqli_query($linkbd, $sqlb)) ? mysqli_fetch_row($__q) : null);
 				//RESERVADAS
 				$sqlg = "SELECT SUM(almreservas_det.cantidad) FROM almreservas_det INNER JOIN almreservas ON almreservas_det.codreserva=almreservas.codigo WHERE almreservas.estado='ACT' AND almreservas_det.articulo='$codart'";
-				$rowg = mysqli_fetch_row(mysqli_query($linkbd, $sqlg));
+				$rowg = (($__q = mysqli_query($linkbd, $sqlg)) ? mysqli_fetch_row($__q) : null);
 				$disponible = $rowb[0] - $rowg[0];
 
 				echo "

@@ -3,7 +3,7 @@
 	header("Content-Type: text/html;charset=utf8");
 	require"comun.inc";
 	require"funciones.inc";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 	date_default_timezone_set("America/Bogota");
@@ -106,17 +106,17 @@
 							<td class='titulos2' style='width:8%'>Bodega</td>
 							<td class='titulos2' style='width:5%'>CC</td>
 						</tr>";
-					while($row = mysqli_fetch_row($resp))
+					while($row = ($resp ? mysqli_fetch_row($resp) : null))
 					{
 						$sqlr2 = "SELECT nombre FROM almgrupoinv WHERE codigo='$row[3]'";
-						$row2 = mysqli_fetch_row(mysqli_query($linkbd, $sqlr2));
+						$row2 = (($__q = mysqli_query($linkbd, $sqlr2)) ? mysqli_fetch_row($__q) : null);
 						$grupinv = "$row2[0]";
 						$codart = "$row[3]$row[0]";
 						$unprinart = almconculta_um_principal($codart);
 						$nombreBodega = '';
 						$sqlrBodegas = "SELECT * FROM almbodegas WHERE estado='S' AND id_cc = '".$_POST['bodega']."' ORDER BY id_cc";
 						$respBodegas = mysqli_query($linkbd, $sqlrBodegas);
-						$rowBodegas = mysqli_fetch_row($respBodegas);
+						$rowBodegas = ($respBodegas ? mysqli_fetch_row($respBodegas) : null);
 						$nombreBodega = $rowBodegas[0]." - ".$rowBodegas[1];
 						$totalreserva = 0;
 						$disponible = totalinventarioConRutina($codart,$_POST['bodega'],$_POST['cc']);

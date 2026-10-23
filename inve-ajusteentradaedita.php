@@ -3,7 +3,7 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -249,13 +249,13 @@ date_default_timezone_set("America/Bogota");
 
 		$sqlr = "SELECT MAX(id) FROM almactoajusteent";
 		$resp = mysqli_query($linkbd, $sqlr);
-		$r = mysqli_fetch_row($resp);
+		$r = ($resp ? mysqli_fetch_row($resp) : null);
 		$_POST['maximo'] = $r[0];
 
 		$sqlr = "SELECT * FROM almactoajusteent WHERE id='$_POST[ncomp]'";
 		//echo $sqlr;
 		$resp = mysqli_query($linkbd, $sqlr);
-		$row = mysqli_fetch_row($resp);
+		$row = ($resp ? mysqli_fetch_row($resp) : null);
 
 		$_POST['fecha'] = date('d/m/Y', strtotime($row[1]));
 		$_POST['tercero'] = $row[2];
@@ -273,7 +273,7 @@ date_default_timezone_set("America/Bogota");
 		$tipom = substr($row[11], 0, 1);
 		$sqlrTipoMov = "select nombre from almtipomov where tipom='$tipom' and codigo='$tipocodigo'";
 		$respTipoMov = mysqli_query($linkbd, $sqlrTipoMov);
-		$rowTipoMov = mysqli_fetch_row($respTipoMov);
+		$rowTipoMov = ($respTipoMov ? mysqli_fetch_row($respTipoMov) : null);
 		$_POST['tipomov'] = $rowTipoMov[0];
 		unset($_POST['agcodigoart']);
 		unset($_POST['agdescripcion']);
@@ -283,7 +283,7 @@ date_default_timezone_set("America/Bogota");
 		unset($_POST['agestado']);
 		$sqlr = "SELECT id,documento,nombre,cargo FROM almactoajusteentpartici WHERE idacto='$_POST[consec]' AND tipo_mov='$_POST[tipomovimiento]' AND estado='S'";
 		$resp = mysqli_query($linkbd, $sqlr);
-		while ($row = mysqli_fetch_row($resp)) {
+		while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 			$_POST['agcodigo'][] = $row[0];
 			$_POST['agtercerop'][] = $row[1];
 			$_POST['agntercerop'][] = $row[2];
@@ -291,7 +291,7 @@ date_default_timezone_set("America/Bogota");
 		}
 		$sqlr = "SELECT id,codigo,descripcion,unumedida,cantidad,valor,estadou FROM almactoajusteentarticu WHERE idacto='$_POST[consec]' AND tipo_mov='$_POST[tipomovimiento]' AND estado='S'";
 		$resp = mysqli_query($linkbd, $sqlr);
-		while ($row = mysqli_fetch_row($resp)) {
+		while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 			$_POST['agcodigoart'][] = $row[1];
 			$_POST['agdescripcion'][] = $row[2];
 			$_POST['agunimedida'][] = $row[3];
@@ -429,7 +429,7 @@ date_default_timezone_set("America/Bogota");
 							}
 							$iter = 'saludo1a';
 							$iter2 = 'saludo2';
-							$conparti = count($_POST['agtercerop']);
+							$conparti = count(is_array($_POST['agtercerop'] ?? null) ? $_POST['agtercerop'] : []);
 							for ($x = 0; $x < $conparti; $x++) {
 								echo "
 										<input type='hidden' name='agcodigo[]' value='" . $_POST['agcodigo'][$x] . "'/>
@@ -554,7 +554,7 @@ date_default_timezone_set("America/Bogota");
 							}
 							$iter = 'saludo1a';
 							$iter2 = 'saludo2';
-							$conparti2 = count($_POST['agdescripcion']);
+							$conparti2 = count(is_array($_POST['agdescripcion'] ?? null) ? $_POST['agdescripcion'] : []);
 							for ($x = 0; $x < $conparti2; $x++) {
 								$total += ($_POST['agvalortotal'][$x]);
 								echo "
@@ -615,7 +615,7 @@ date_default_timezone_set("America/Bogota");
 				echo "<script>despliegamodalm('visible','2','Error al almacenar');</script>";
 			} else {
 				$cont = 0;
-				$contx = count($_POST['agtercerop']);
+				$contx = count(is_array($_POST['agtercerop'] ?? null) ? $_POST['agtercerop'] : []);
 				for ($x = 0; $x < $contx; $x++) {
 					if ($_POST['agcodigo'][$x] == "N") {
 						$consp = selconsecutivo('almactoajusteentpartici', 'id');
@@ -627,7 +627,7 @@ date_default_timezone_set("America/Bogota");
 				}
 				if ($_POST['partielimina'] != "") {
 					$nuparti = explode('<->', $_POST['partielimina']);
-					for ($x = 0; $x < count($nuparti); $x++) {
+					for ($x = 0; $x < count(is_array($nuparti ?? null) ? $nuparti : []); $x++) {
 						$sqlr = "UPDATE almactoajusteentpartici SET estado='N' WHERE id='$nuparti[$x]'";
 						if (!mysqli_query($linkbd, $sqlr)) {
 							$cont2 = $cont2 + 1;
@@ -635,7 +635,7 @@ date_default_timezone_set("America/Bogota");
 					}
 				}
 				$cont2 = 0;
-				$contx = count($_POST['agdescripcion']);
+				$contx = count(is_array($_POST['agdescripcion'] ?? null) ? $_POST['agdescripcion'] : []);
 				for ($x = 0; $x < $contx; $x++) {
 					if ($_POST['agcodigo'][$x] == "N") {
 						$consa = selconsecutivo('almactoajusteentarticu', 'id');
@@ -647,7 +647,7 @@ date_default_timezone_set("America/Bogota");
 				}
 				if ($_POST['articelimina'] != "") {
 					$nuarti = explode('<->', $_POST['articelimina']);
-					for ($x = 0; $x < count($nuarti); $x++) {
+					for ($x = 0; $x < count(is_array($nuarti ?? null) ? $nuarti : []); $x++) {
 						$sqlr = "UPDATE almactoajusteentarticu SET estado='N' WHERE id='$nuarti[$x]'";
 						if (!mysqli_query($linkbd, $sqlr)) {
 							$cont2 = $cont2 + 1;

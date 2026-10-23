@@ -8,7 +8,7 @@ require 'funciones.inc';
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
@@ -186,7 +186,7 @@ date_default_timezone_set("America/Bogota");
 				$_POST['fechadet'] = array();
 				$sqlr = "SELECT MAX(RIGHT(codigo,2)) FROM almdestinocompra_almacen ORDER BY codigo Desc";
 				$res = mysqli_query($linkbd, $sqlr);
-				$row = mysqli_fetch_row($res);
+				$row = ($res ? mysqli_fetch_row($res) : null);
 				$_POST['numero'] = $row[0] + 1;
 				if (strlen($_POST['numero']) == 1) {
 					$_POST['numero'] = '0' . $_POST['numero'];
@@ -210,7 +210,7 @@ date_default_timezone_set("America/Bogota");
 				if ($_POST['bcnt'] == '1') {
 					$sqlNCA = "SELECT nombre, tipo, estado FROM cuentasnicsp WHERE cuenta = '" . $_POST['cuenta'] . "'";
 					$resNCA = mysqli_query($linkbd, $sqlNCA);
-					$nca = mysqli_fetch_row($resNCA);
+					$nca = ($resNCA ? mysqli_fetch_row($resNCA) : null);
 					if ($nca[0] != '') {
 						$_POST['ncuenta'] = $nca[0];
 					} else {
@@ -222,7 +222,7 @@ date_default_timezone_set("America/Bogota");
 					if ($_POST['cuenta'] != '') {
 						$sqlNCA = "SELECT nombre, tipo, estado FROM cuentasnicsp WHERE cuenta = '" . $_POST['cuentaF'] . "'";
 						$resNCA = mysqli_query($linkbd, $sqlNCA);
-						$nca = mysqli_fetch_row($resNCA);
+						$nca = ($resNCA ? mysqli_fetch_row($resNCA) : null);
 						if ($nca[0] != '') {
 							$_POST['nomCuentaF'] = $nca[0];
 						} else {
@@ -326,7 +326,7 @@ date_default_timezone_set("America/Bogota");
 						}
 						$iter = 'saludo1a';
 						$iter2 = 'saludo2';
-						$cdtll = count($_POST['cuenta1']);
+						$cdtll = count(is_array($_POST['cuenta1'] ?? null) ? $_POST['cuenta1'] : []);
 						for ($x = 0; $x < $cdtll; $x++) {
 							echo "
 								<input type='hidden' name='iddetalle[]' value='" . $_POST['iddetalle'][$x] . "'/>
@@ -356,7 +356,7 @@ date_default_timezone_set("America/Bogota");
 			if ($_POST['oculto'] == '2') {
 				$sql = "INSERT INTO almdestinocompra_almacen (codigo,nombre,estado) VALUES ('" . $_POST['numero'] . "','" . $_POST['nombre'] . "','S')";
 				mysqli_query($linkbd, $sql);
-				$cdtll = count($_POST['cuenta1']);
+				$cdtll = count(is_array($_POST['cuenta1'] ?? null) ? $_POST['cuenta1'] : []);
 				for ($x = 0; $x < $cdtll; $x++) {
 					if ($_POST['iddetalle'][$x] == '') {
 						preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechadet'][$x], $fecha);
@@ -367,7 +367,7 @@ date_default_timezone_set("America/Bogota");
 					}
 				}
 				$eliminadas = explode('<->', $_POST['vareliminadas']);
-				$cdtll = count($eliminadas);
+				$cdtll = count(is_array($eliminadas ?? null) ? $eliminadas : []);
 				for ($x = 0; $x < $cdtll; $x++) {
 					$sqlr = "DELETE FROM almdestinocompra_det_almacen WHERE id_det='" . $eliminadas[$x] . "'";
 					mysqli_query($linkbd, $sqlr);
