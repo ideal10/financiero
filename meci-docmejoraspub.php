@@ -3,7 +3,7 @@
 	header("Content-Type: text/html;charset=utf8");
 	require "comun.inc";
 	require "funciones.inc";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
@@ -76,7 +76,7 @@
 				//sacar el consecutivo 
 				$sqlr="SELECT cgd.*, cld.* FROM calgestiondoc cgd, callistadoc cld WHERE cgd.idarchivo=cld.id AND cgd.estado='S' ".$crit1." ORDER BY cgd.proceso, cgd.id";
 				$resp = mysqli_query($linkbd,$sqlr);
-				$ntr = mysqli_num_rows($resp);
+				$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 				$con=1;
 				echo "
 					<table class='inicio' align='center' width='80%'>
@@ -99,19 +99,19 @@
 				fputs($Descriptor1,"ITEM;CODIGO SPID;PROCESOS;DOCUMENTOS;POLITICAS;ARCHIVO;VERSION;FECHA\r\n");
 				$iter='saludo1';
 				$iter2='saludo2';
-				while ($row =mysqli_fetch_row($resp)) 
+				while ($row =($resp ? mysqli_fetch_row($resp) : null)) 
 				{
 					$sqlr2="SELECT nombre FROM calprocesos WHERE id='".$row[1]."'";
 					$res2=mysqli_query($linkbd,$sqlr2);
-					$row2 = mysqli_fetch_row($res2);
+					$row2 = ($res2 ? mysqli_fetch_row($res2) : null);
 					$procesos=$row2[0];
 					$sqlr2="SELECT nombre FROM caldocumentos WHERE id='".$row[2]."'";
 					$res2=mysqli_query($linkbd,$sqlr2);
-					$row2 = mysqli_fetch_row($res2);
+					$row2 = ($res2 ? mysqli_fetch_row($res2) : null);
 					$documentos=$row2[0];
 					$sqlr2="SELECT descripcion_valor FROM dominios WHERE nombre_dominio='TIPOS_DE_POLITICAS' AND valor_inicial='".$row[3]."'";
 					$res2=mysqli_query($linkbd,$sqlr2);
-					$row2 = mysqli_fetch_row($res2);
+					$row2 = ($res2 ? mysqli_fetch_row($res2) : null);
 					$politicas=$row2[0];
 					$bdescargar='<a href="informacion/calidad_documental/documentos/'.$row[15].'" target="_blank" ><img src="imagenes/descargar.png" title=\'(Descargar)\' title="(Descargar)" ></a>';
 					$contad++;

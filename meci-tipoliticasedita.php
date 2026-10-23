@@ -3,7 +3,7 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -145,7 +145,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		}
 		$sqlr = "SELECT MIN(CONVERT(valor_inicial, SIGNED INTEGER)), MAX(CONVERT(valor_inicial, SIGNED INTEGER)) FROM dominios WHERE nombre_dominio = 'TIPOS_DE_POLITICAS' ORDER BY CONVERT(valor_inicial, SIGNED INTEGER)";
 		$res = mysqli_query($linkbd, $sqlr);
-		$r = mysqli_fetch_row($res);
+		$r = ($res ? mysqli_fetch_row($res) : null);
 		$_POST['minimo'] = $r[0];
 		$_POST['maximo'] = $r[1];
 		if ($_POST['oculto'] == "") {
@@ -159,14 +159,14 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				$sqlr = "SELECT * FROM dominios WHERE nombre_dominio = 'TIPOS_DE_POLITICAS' ORDER BY CONVERT(valor_inicial, SIGNED INTEGER) DESC";
 			}
 			$res = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($res);
+			$row = ($res ? mysqli_fetch_row($res) : null);
 			$_POST['codigo'] = $row[0];
 		}
 
 		if ($_POST['oculto'] != "2") {
 			$sqlr = "SELECT valor_inicial,descripcion_valor,tipo FROM dominios WHERE nombre_dominio='TIPOS_DE_POLITICAS' AND valor_inicial=" . $_POST['codigo'];
 			$resp = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 				$_POST['codigo'] = $row[0];
 				$_POST['nombre'] = $row[1];
 				$_POST['estado'] = $row[2];
@@ -175,12 +175,12 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		//NEXT
 		$sqln = "SELECT * FROM dominios WHERE nombre_dominio = 'TIPOS_DE_POLITICAS' AND CONVERT(valor_inicial, SIGNED INTEGER) > CONVERT('$_POST[codigo]', SIGNED INTEGER) ORDER BY CONVERT(valor_inicial, SIGNED INTEGER) ASC LIMIT 1";
 		$resn = mysqli_query($linkbd, $sqln);
-		$row = mysqli_fetch_row($resn);
+		$row = ($resn ? mysqli_fetch_row($resn) : null);
 		$next = "'" . $row[0] . "'";
 		//PREV
 		$sqlp = "SELECT * FROM dominios WHERE nombre_dominio = 'TIPOS_DE_POLITICAS' AND CONVERT(valor_inicial, SIGNED INTEGER) < CONVERT('$_POST[codigo]', SIGNED INTEGER) ORDER BY CONVERT(valor_inicial, SIGNED INTEGER) DESC LIMIT 1";
 		$resp = mysqli_query($linkbd, $sqlp);
-		$row = mysqli_fetch_row($resp);
+		$row = ($resp ? mysqli_fetch_row($resp) : null);
 		$prev = "'" . $row[0] . "'";
 		?>
 		<table class="inicio ancho">

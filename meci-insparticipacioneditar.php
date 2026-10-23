@@ -3,7 +3,7 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -175,7 +175,7 @@ date_default_timezone_set("America/Bogota");
 					$_POST['bloqueo3'] = "disabled";
 					$_POST['bloqueo4'] = "disabled";
 					$sql1 = "SELECT * FROM mecinsparticipacion WHERE id='" . $_POST['oculid'] . "'";
-					$row1 = mysqli_fetch_row(mysqli_query($linkbd, $sql1));
+					$row1 = (($__q = mysqli_query($linkbd, $sql1)) ? mysqli_fetch_row($__q) : null);
 					$_POST['responsablet1'] = $row1[2];
 					$_POST['nresponsablet1'] = buscaresponsable($row1[2]);
 					$_POST['cargo1'] = $row1[3];
@@ -189,7 +189,7 @@ date_default_timezone_set("America/Bogota");
 					$_POST['bloqueo3'] = "disabled";
 					$_POST['bloqueo4'] = "disabled";
 					$sql2 = "SELECT * FROM mecinsparticipacion WHERE id='" . $_POST['oculid'] . "'";
-					$row2 = mysqli_fetch_row(mysqli_query($linkbd, $sql2));
+					$row2 = (($__q = mysqli_query($linkbd, $sql2)) ? mysqli_fetch_row($__q) : null);
 					$_POST['responsablet2'] = $row2[2];
 					$_POST['nresponsablet2'] = buscaresponsable($row2[2]);
 					$_POST['cargo2'] = $row2[3];
@@ -203,7 +203,7 @@ date_default_timezone_set("America/Bogota");
 					$_POST['bloqueo3'] = "";
 					$_POST['bloqueo4'] = "disabled";
 					$sql3 = "SELECT * FROM mecinsparticipacion WHERE id='" . $_POST['oculid'] . "'";
-					$row3 = mysqli_fetch_row(mysqli_query($linkbd, $sql3));
+					$row3 = (($__q = mysqli_query($linkbd, $sql3)) ? mysqli_fetch_row($__q) : null);
 					$_POST['responsablet3'] = $row3[2];
 					$_POST['nresponsablet3'] = buscaresponsable($row3[2]);
 					$_POST['cargo3'] = $row3[3];
@@ -224,7 +224,7 @@ date_default_timezone_set("America/Bogota");
 						mkdir($rutaad);
 					}
 					$sql4 = "SELECT * FROM meciprotocoloseticos WHERE id='" . $_POST['oculid'] . "'";
-					$row4 = mysqli_fetch_row(mysqli_query($linkbd, $sql4));
+					$row4 = (($__q = mysqli_query($linkbd, $sql4)) ? mysqli_fetch_row($__q) : null);
 					$_POST['protocolo'] = $row4[1];
 					$_POST['nomarch'] = $row4[4];
 					$_POST['desmar'] = $row4[3];
@@ -316,7 +316,7 @@ date_default_timezone_set("America/Bogota");
 									<?php
 									$sqlr = "SELECT * FROM mecivariables WHERE clase='CCC' AND estado='S' ORDER BY id ASC";
 									$res = mysqli_query($linkbd, $sqlr);
-									while ($row = mysqli_fetch_row($res)) {
+									while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 										echo "<option value=$row[0] ";
 										$i = $row[0];
 										if ($i == $_POST['cargo1']) {
@@ -365,7 +365,7 @@ date_default_timezone_set("America/Bogota");
 									<?php
 									$sqlr = "SELECT * FROM mecivariables WHERE clase='CAD' AND estado='S' ORDER BY id ASC";
 									$res = mysqli_query($linkbd, $sqlr);
-									while ($row = mysqli_fetch_row($res)) {
+									while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 										echo "<option value=$row[0] ";
 										$i = $row[0];
 										if ($i == $_POST['cargo2']) {
@@ -414,7 +414,7 @@ date_default_timezone_set("America/Bogota");
 									<?php
 									$sqlr = "SELECT * FROM mecivariables WHERE clase='CEM' AND estado='S' ORDER BY id ASC";
 									$res = mysqli_query($linkbd, $sqlr);
-									while ($row = mysqli_fetch_row($res)) {
+									while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 										echo "<option value=$row[0] ";
 										$i = $row[0];
 										if ($i == $_POST['cargo3']) {
@@ -455,7 +455,7 @@ date_default_timezone_set("America/Bogota");
 									<?php
 									$sqlr = "SELECT * FROM mecivariables WHERE clase='CPE' ORDER BY id ASC";
 									$res = mysqli_query($linkbd, $sqlr);
-									while ($row = mysqli_fetch_row($res)) {
+									while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 										echo "<option value=$row[0] ";
 										$i = $row[0];
 										if ($i == $_POST['protocolo']) {

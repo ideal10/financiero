@@ -3,7 +3,7 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -167,10 +167,10 @@ if (!checkPermisoLegacy("r", "meci-buscaanexos.php")) {
 		if ($_POST['cambioestado'] != "") {
 			if ($_POST['cambioestado'] == "1") {
 				$sqlr = "UPDATE calanexos SET estado='S' WHERE id='$_POST[idestado]'";
-				mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+				(($__q = mysqli_query($linkbd, $sqlr)) ? mysqli_fetch_row($__q) : null);
 			} else {
 				$sqlr = "UPDATE calanexos SET estado='N' WHERE id='$_POST[idestado]'";
-				mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+				(($__q = mysqli_query($linkbd, $sqlr)) ? mysqli_fetch_row($__q) : null);
 			}
 		}
 		//*****************************************************************
@@ -213,7 +213,7 @@ if (!checkPermisoLegacy("r", "meci-buscaanexos.php")) {
 				$crit1 = "and concat_ws(' ', id, nombre) LIKE '%$_POST[nombre]%'";
 			$sqlr = "SELECT * FROM calanexos WHERE estado <> '' $crit1";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$_POST['numtop'] = mysqli_num_rows($resp);
+			$_POST['numtop'] = ($resp ? mysqli_num_rows($resp) : 0);
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 
 			$cond2 = "";
@@ -286,7 +286,7 @@ if (!checkPermisoLegacy("r", "meci-buscaanexos.php")) {
 			$iter = 'saludo1a';
 			$iter2 = 'saludo2';
 			$filas = 1;
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 				if ($row[2] == 'S') {
 					$coloracti = "#0F0";
 					$_POST['lswitch1'][$row[0]] = 0;

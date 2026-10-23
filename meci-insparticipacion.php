@@ -3,7 +3,7 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -267,7 +267,7 @@ date_default_timezone_set("America/Bogota");
 			$_POST['fechai1'] = date("Y-m-d");
 			$_POST['fechar1'] = "";
 			$_POST['bana01'] = 0;
-			$xx = count($_POST['lresponsablet1']);
+			$xx = count(is_array($_POST['lresponsablet1'] ?? null) ? $_POST['lresponsablet1'] : []);
 			for ($posi = 0; $posi < $xx; $posi++) {
 				unset($_POST['lresponsablet1'][0]);
 				unset($_POST['lnresponsablet1'][0]);
@@ -293,7 +293,7 @@ date_default_timezone_set("America/Bogota");
 			$_POST['fechai2'] = date("Y-m-d");
 			$_POST['fechar2'] = "";
 			$_POST['bana02'] = 0;
-			$xx = count($_POST['lresponsablet2']);
+			$xx = count(is_array($_POST['lresponsablet2'] ?? null) ? $_POST['lresponsablet2'] : []);
 			for ($posi = 0; $posi < $xx; $posi++) {
 				unset($_POST['lresponsablet2'][0]);
 				unset($_POST['lnresponsablet2'][0]);
@@ -319,7 +319,7 @@ date_default_timezone_set("America/Bogota");
 			$_POST['fechai3'] = date("Y-m-d");
 			$_POST['fechar3'] = "";
 			$_POST['bana03'] = 0;
-			$xx = count($_POST['lresponsablet3']);
+			$xx = count(is_array($_POST['lresponsablet3'] ?? null) ? $_POST['lresponsablet3'] : []);
 			for ($posi = 0; $posi < $xx; $posi++) {
 				unset($_POST['lresponsablet3'][0]);
 				unset($_POST['lnresponsablet3'][0]);
@@ -346,7 +346,7 @@ date_default_timezone_set("America/Bogota");
 				mkdir($rutaad);
 			}
 			if ($_POST['banmlg'] != "" && $_POST['banmlg'] != 0) {
-				$xx = count($_POST['marcla']);
+				$xx = count(is_array($_POST['marcla'] ?? null) ? $_POST['marcla'] : []);
 				for ($posi = 0; $posi < $xx; $posi++) {
 					unset($_POST['marcla'][0]);
 					unset($_POST['marfec'][0]);
@@ -573,7 +573,7 @@ date_default_timezone_set("America/Bogota");
 									<?php
 									$sqlr = "SELECT * FROM mecivariables WHERE clase='CCC' AND estado='S' ORDER BY id ASC";
 									$res = mysqli_query($linkbd, $sqlr);
-									while ($row = mysqli_fetch_row($res)) {
+									while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 										echo "<option value=$row[0] ";
 										$i = $row[0];
 										if ($i == $_POST['cargo1']) {
@@ -612,7 +612,7 @@ date_default_timezone_set("America/Bogota");
 							<?php
 							$iter = "saludo1";
 							$iter2 = "saludo2";
-							$tam = count($_POST['lresponsablet1']);
+							$tam = count(is_array($_POST['lresponsablet1'] ?? null) ? $_POST['lresponsablet1'] : []);
 							for ($x = 0; $x < $tam; $x++) {
 								echo "
 											<tr class='$iter'>
@@ -661,7 +661,7 @@ date_default_timezone_set("America/Bogota");
 									<?php
 									$sqlr = "SELECT * FROM mecivariables WHERE clase='CAD' AND estado='S' ORDER BY id ASC";
 									$res = mysqli_query($linkbd, $sqlr);
-									while ($row = mysqli_fetch_row($res)) {
+									while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 										echo "<option value=$row[0] ";
 										$i = $row[0];
 										if ($i == $_POST['cargo2']) {
@@ -700,7 +700,7 @@ date_default_timezone_set("America/Bogota");
 							<?php
 							$iter = "saludo1";
 							$iter2 = "saludo2";
-							$tam = count($_POST['lresponsablet2']);
+							$tam = count(is_array($_POST['lresponsablet2'] ?? null) ? $_POST['lresponsablet2'] : []);
 							for ($x = 0; $x < $tam; $x++) {
 								echo "
 											<tr class='$iter'>
@@ -749,7 +749,7 @@ date_default_timezone_set("America/Bogota");
 									<?php
 									$sqlr = "SELECT * FROM mecivariables WHERE clase='CEM' AND estado='S' ORDER BY id ASC";
 									$res = mysqli_query($linkbd, $sqlr);
-									while ($row = mysqli_fetch_row($res)) {
+									while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 										echo "<option value=$row[0] ";
 										$i = $row[0];
 										if ($i == $_POST['cargo3']) {
@@ -788,7 +788,7 @@ date_default_timezone_set("America/Bogota");
 							<?php
 							$iter = "saludo1";
 							$iter2 = "saludo2";
-							$tam = count($_POST['lresponsablet3']);
+							$tam = count(is_array($_POST['lresponsablet3'] ?? null) ? $_POST['lresponsablet3'] : []);
 							for ($x = 0; $x < $tam; $x++) {
 								echo "
 											<tr class='$iter'>
@@ -829,7 +829,7 @@ date_default_timezone_set("America/Bogota");
 									<?php
 									$sqlr = "SELECT * FROM mecivariables WHERE clase='CPE' ORDER BY id ASC";
 									$res = mysqli_query($linkbd, $sqlr);
-									while ($row = mysqli_fetch_row($res)) {
+									while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 										echo "<option value=$row[0] ";
 										$i = $row[0];
 										if ($i == $_POST['protocolo']) {
@@ -879,7 +879,7 @@ date_default_timezone_set("America/Bogota");
 							<?php
 							$iter = "saludo1";
 							$iter2 = "saludo2";
-							$tam = count($_POST['marcla']);
+							$tam = count(is_array($_POST['marcla'] ?? null) ? $_POST['marcla'] : []);
 							for ($x = 0; $x < $tam; $x++) {
 								echo "
 											<tr class='$iter'>
@@ -915,10 +915,10 @@ date_default_timezone_set("America/Bogota");
 					if ($_POST['oculto'] == "1") {
 						switch ($_POST['tabgroup1']) {
 							case 1: //*************************************************
-								$xconta = count($_POST['lresponsablet1']);
+								$xconta = count(is_array($_POST['lresponsablet1'] ?? null) ? $_POST['lresponsablet1'] : []);
 								for ($x = 0; $x < $xconta; $x++) {
 									$sqlid = "SELECT MAX(id) FROM mecinsparticipacion ";
-									$rowid = mysqli_fetch_row(mysqli_query($linkbd, $sqlid));
+									$rowid = (($__q = mysqli_query($linkbd, $sqlid)) ? mysqli_fetch_row($__q) : null);
 									$numid = $rowid[0] + 1;
 									$sqln = "INSERT INTO mecinsparticipacion (id,clase,documento,cargo,fechaini,fechafin,estado) VALUES ('$numid','RCC', '" . $_POST['lresponsablet1'][$x] . "','" . $_POST['lcargo1'][$x] . "','" . $_POST['lfechai1'][$x] . "','" . $_POST['lfechar1'][$x] . "','S')";
 									mysqli_query($linkbd, $sqln);
@@ -926,10 +926,10 @@ date_default_timezone_set("America/Bogota");
 								$clamensaje = "Se Guardo con exito Los Representantes para el Comit\xe9 Coordinador CI";
 								break;
 							case 2: //*************************************************
-								$xconta = count($_POST['lresponsablet2']);
+								$xconta = count(is_array($_POST['lresponsablet2'] ?? null) ? $_POST['lresponsablet2'] : []);
 								for ($x = 0; $x < $xconta; $x++) {
 									$sqlid = "SELECT MAX(id) FROM mecinsparticipacion ";
-									$rowid = mysqli_fetch_row(mysqli_query($linkbd, $sqlid));
+									$rowid = (($__q = mysqli_query($linkbd, $sqlid)) ? mysqli_fetch_row($__q) : null);
 									$numid = $rowid[0] + 1;
 									$sqln = "INSERT INTO mecinsparticipacion (id,clase,documento,cargo,fechaini,fechafin,estado) VALUES ('$numid','RAD', '" . $_POST['lresponsablet2'][$x] . "','" . $_POST['lcargo2'][$x] . "','" . $_POST['lfechai2'][$x] . "','" . $_POST['lfechar2'][$x] . "','S')";
 									mysqli_query($linkbd, $sqln);
@@ -937,10 +937,10 @@ date_default_timezone_set("America/Bogota");
 								$clamensaje = "Se Guardo con exito Los Representantes para Alta Direcci\xf3n";
 								break;
 							case 3: //*************************************************
-								$xconta = count($_POST['lresponsablet3']);
+								$xconta = count(is_array($_POST['lresponsablet3'] ?? null) ? $_POST['lresponsablet3'] : []);
 								for ($x = 0; $x < $xconta; $x++) {
 									$sqlid = "SELECT MAX(id) FROM mecinsparticipacion ";
-									$rowid = mysqli_fetch_row(mysqli_query($linkbd, $sqlid));
+									$rowid = (($__q = mysqli_query($linkbd, $sqlid)) ? mysqli_fetch_row($__q) : null);
 									$numid = $rowid[0] + 1;
 									$sqln = "INSERT INTO mecinsparticipacion (id,clase,documento,cargo,fechaini,fechafin,estado) VALUES ('$numid','REM', '" . $_POST['lresponsablet3'][$x] . "','" . $_POST['lcargo3'][$x] . "','" . $_POST['lfechai3'][$x] . "','" . $_POST['lfechar3'][$x] . "','S')";
 									mysqli_query($linkbd, $sqln);
@@ -951,7 +951,7 @@ date_default_timezone_set("America/Bogota");
 							case 4: //*************************************************
 								for ($x = 0; $x < $_POST['banmlg']; $x++) {
 									$sqlidml = "SELECT MAX(id) FROM meciprotocoloseticos ";
-									$rowidml = mysqli_fetch_row(mysqli_query($linkbd, $sqlidml));
+									$rowidml = (($__q = mysqli_query($linkbd, $sqlidml)) ? mysqli_fetch_row($__q) : null);
 									$numidml = $rowidml[0] + 1;
 									$sqlmlg = "INSERT INTO meciprotocoloseticos(id,idclase,fechaprotocolo,descripcion,adjunto,estado) VALUES ('$numidml','" . $_POST['marcla'][$x] . "','" . $_POST['marfec'][$x] . "','" . $_POST['mardes'][$x] . "','" . $_POST['maradj'][$x] . "','S')";
 									mysqli_query($linkbd, $sqlmlg);

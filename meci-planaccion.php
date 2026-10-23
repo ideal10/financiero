@@ -3,7 +3,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -178,7 +178,7 @@ date_default_timezone_set("America/Bogota");
 					<?php
 					}
 
-					for ($x = 0; $x < count($_POST[dnvars]); $x++) {
+					for ($x = 0; $x < count(is_array($_POST[dnvars] ?? null) ? $_POST[dnvars] : []); $x++) {
 						echo "<tr><td class='saludo2'><input name='dids[]' value='" . $_POST[dids][$x] . "' type='text' size='5' readonly></td><td class='saludo2'><input name='dnvars[]' value='" . $_POST[dnvars][$x] . "' type='text' size='80' readonly></td><td class='saludo2'><input name='dadjs[]' value='" . $_POST[dadjs][$x] . "' type='text' size=3 readonly></td><td class='saludo2'><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td></tr>";
 					}
 					?>
@@ -194,7 +194,7 @@ date_default_timezone_set("America/Bogota");
 					} else {
 						$nid = mysql_insert_id($linkbd);
 						echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha almacenado la Variable del Plan de Accion con Exito <img src='imagenes\confirm.png'></center></td></tr></table>";
-						for ($x = 0; $x < count($_POST[dnvars]); $x++) {
+						for ($x = 0; $x < count(is_array($_POST[dnvars] ?? null) ? $_POST[dnvars] : []); $x++) {
 							$sqlr = "insert into calvaraccion_det (id_varaccion, nombre,id_det, adjunto,estado) values ($nid, '" . $_POST[dnvars][$x] . "','" . $_POST[dids][$x] . "','" . $_POST[dadjs][$x] . "','S') ";
 							mysql_query($sqlr, $linkbd);
 						}

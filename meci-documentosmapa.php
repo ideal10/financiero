@@ -3,7 +3,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -118,8 +118,8 @@ date_default_timezone_set("America/Bogota");
               <div style="background-color:#3CF; height:99%"><?php echo "ENTRADAS" ?>
               </div>
               <?php
-              $cv = count($procesos);
-              $ct = count($tprocesos);
+              $cv = count(is_array($procesos ?? null) ? $procesos : []);
+              $ct = count(is_array($tprocesos ?? null) ? $tprocesos : []);
               //   echo "sss".$ct;
               for ($t = 1; $t < $ct; $t++) {
                 //   echo "t:".$tprocesos[$t][4];
@@ -156,8 +156,8 @@ date_default_timezone_set("America/Bogota");
 	 height:99%;"><?php echo "PROCESOS" ?>
               </div>
               <?php
-              $cv = count($procesos);
-              $ct = count($tprocesos);
+              $cv = count(is_array($procesos ?? null) ? $procesos : []);
+              $ct = count(is_array($tprocesos ?? null) ? $tprocesos : []);
               //   echo "sss".$ct;
               for ($t = 1; $t < $ct; $t++) {
                 //   echo "t:".$tprocesos[$t][4];
@@ -195,8 +195,8 @@ date_default_timezone_set("America/Bogota");
               <div style="background-color:#F90; height:99%"><?php echo "SALIDAS" ?>
               </div>
               <?php
-              $cv = count($procesos);
-              $ct = count($tprocesos);
+              $cv = count(is_array($procesos ?? null) ? $procesos : []);
+              $ct = count(is_array($tprocesos ?? null) ? $tprocesos : []);
               //   echo "sss".$ct;
               for ($t = 1; $t < $ct; $t++) {
                 //   echo "t:".$tprocesos[$t][4];

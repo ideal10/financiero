@@ -3,7 +3,7 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -69,7 +69,7 @@ date_default_timezone_set("America/Bogota");
 				}
 				$sqlr = "SELECT * FROM contraclasecontratos WHERE estado='S' " . $crit1 . $crit2 . " ORDER BY id";
 				$resp = mysqli_query($linkbd, $sqlr);
-				$ntr = mysqli_num_rows($resp);
+				$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 				$con = 1;
 				echo "
 					<table class='inicio' align='center' width='80%'>
@@ -92,7 +92,7 @@ date_default_timezone_set("America/Bogota");
 						</tr>";
 				$iter = 'saludo1';
 				$iter2 = 'saludo2';
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 					if ($row[4] != "") {
 						$descargas = '<a href="informacion/plantillas_contratacion/' . $row[4] . '" target="_blank" ><img src="imagenes/descargar.png" title="(Descargar)" ></a>';
 					} else {

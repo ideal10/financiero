@@ -1,7 +1,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 $linkbd_V7 = conectar_v7();
 
@@ -156,7 +156,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		}
 		$sqlr = "SELECT MIN(codcargo), MAX(codcargo) FROM meci_cargoscorrespondencia ORDER BY codcargo";
 		$res = mysqli_query($linkbd_V7, $sqlr);
-		$r = mysqli_fetch_row($res);
+		$r = ($res ? mysqli_fetch_row($res) : null);
 		$_POST['minimo'] = $r[0];
 		$_POST['maximo'] = $r[1];
 		if ($_POST['oculto'] == "") {
@@ -170,23 +170,23 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				$sqlr = "SELECT * FROM meci_cargoscorrespondencia ORDER BY codcargo DESC";
 			}
 			$res = mysqli_query($linkbd_V7, $sqlr);
-			$row = mysqli_fetch_row($res);
+			$row = ($res ? mysqli_fetch_row($res) : null);
 			$_POST['oculid'] = $row[0];
 			$sqlr = "SELECT * FROM meci_cargoscorrespondencia WHERE codcargo = '" . $_POST['oculid'] . "'";
 			$resp = mysqli_query($linkbd_V7, $sqlr);
-			$rowEmp = mysqli_fetch_assoc($resp);
+			$rowEmp = ($resp ? mysqli_fetch_assoc($resp) : null);
 			$_POST['granombre'] = $rowEmp['nombrecargo'];
 			$_POST['nomdependencia'] = $rowEmp['dependencia'];
 			$sqlr = "SELECT tercero,estado FROM meci_cargoscorrespondencia_responsables WHERE codcargo = '" . $_POST['oculid'] . "'";
 			$resp = mysqli_query($linkbd_V7, $sqlr);
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 				$_POST['dtercero'][] = $row[0];
 				$_POST['dntercero'][] = buscatercero($row[0]);
 				$_POST['destado'][] = $row[0];
 			}
 			$sqlr = "SELECT MIN(codcargo), MAX(codcargo) FROM meci_cargoscorrespondencia";
 			$res = mysqli_query($linkbd_V7, $sqlr);
-			$r = mysqli_fetch_row($res);
+			$r = ($res ? mysqli_fetch_row($res) : null);
 			$_POST['minimo'] = $r[0];
 			$_POST['maximo'] = $r[1];
 		}
@@ -222,7 +222,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						<?php
 						$sqlr = "SELECT * FROM planacareas";
 						$res = mysqli_query($linkbd_V7, $sqlr);
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 							if ($row[0] == $_POST['nomdependencia']) {
 								echo "<option value='$row[0]' SELECTED> &#8226; $row[1]</option>";
 							} else {
@@ -284,7 +284,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				}
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
-				$_POST['condeta'] = $cdtll = count($_POST['dtercero']);
+				$_POST['condeta'] = $cdtll = count(is_array($_POST['dtercero'] ?? null) ? $_POST['dtercero'] : []);
 				for ($x = 0; $x < $cdtll; $x++) {
 					echo "
 							<input type='hidden' name='dtercero[]' value='" . $_POST['dtercero'][$x] . "'/>

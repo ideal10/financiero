@@ -4,7 +4,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 $linkbdV7 = conectar_v7();
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -140,7 +140,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "SELECT * FROM planacareas WHERE estado='S'";
 						$res = mysqli_query($linkbdV7, $sqlr);
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 							if ($row[0] == $_POST['nomdependencia']) {
 								echo "<option value='$row[0]' SELECTED> &#8226; $row[1]</option>";
 							} else {
@@ -198,7 +198,7 @@ date_default_timezone_set("America/Bogota");
 				}
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
-				$_POST['condeta'] = $cdtll = count($_POST['dtercero']);
+				$_POST['condeta'] = $cdtll = count(is_array($_POST['dtercero'] ?? null) ? $_POST['dtercero'] : []);
 				for ($x = 0; $x < $cdtll; $x++) {
 					echo "
 							<input type='hidden' name='dtercero[]' value='" . $_POST['dtercero'][$x] . "'/>

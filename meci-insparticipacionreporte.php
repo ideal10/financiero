@@ -3,7 +3,7 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -92,7 +92,7 @@ date_default_timezone_set("America/Bogota");
 				if ($_POST['proceso'] != "CPE") {
 					$sqlr = "SELECT * FROM mecinsparticipacion WHERE clase='" . $_POST['proceso'] . "'  ORDER BY id ASC";
 					$resp = mysqli_query($linkbd, $sqlr);
-					$ntr = mysqli_num_rows($resp);
+					$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 					$con = 1;
 					$iter = 'saludo1';
 					$iter2 = 'saludo2';
@@ -115,7 +115,7 @@ date_default_timezone_set("America/Bogota");
 										<td class='titulos' style='width:6%;'>Estado</td>
 
 									</tr>";
-					while ($row = mysqli_fetch_row($resp)) {
+					while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 						if ($row[6] == 'S') {
 							$imgsem = "src='imagenes/sema_verdeON.jpg' title='Activo'";
 						} else {
@@ -125,7 +125,7 @@ date_default_timezone_set("America/Bogota");
 						$fechai = date("d-m-Y", strtotime($row[4]));
 						$fechar = date("d-m-Y", strtotime($row[5]));
 						$sqlrcg = "SELECT nombre FROM mecivariables WHERE id='" . $row[3] . "'";
-						$rowcg = mysqli_fetch_row(mysqli_query($linkbd, $sqlrcg));
+						$rowcg = (($__q = mysqli_query($linkbd, $sqlrcg)) ? mysqli_fetch_row($__q) : null);
 						echo "
 									<tr class='$iter'>	
 										<td>$con</td>
@@ -146,7 +146,7 @@ date_default_timezone_set("America/Bogota");
 				} else {
 					$sqlr = "SELECT * FROM meciprotocoloseticos ORDER BY id ASC";
 					$resp = mysqli_query($linkbd, $sqlr);
-					$ntr = mysqli_num_rows($resp);
+					$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 					$contad = 0;
 					$con = 1;
 					$iter = 'saludo1';
@@ -168,7 +168,7 @@ date_default_timezone_set("America/Bogota");
 										<td class='titulos2' style='width:6%'>Estado</td>
 
 									</tr>";
-					while ($row = mysqli_fetch_row($resp)) {
+					while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 						if ($row[5] == 'S') {
 							$imgsem = "src='imagenes/sema_verdeON.jpg' title='Activo'";
 						} else {

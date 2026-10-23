@@ -1,7 +1,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -437,7 +437,7 @@ $id = $_GET['id'];
 							<?php
 							$iter = "saludo1";
 							$iter2 = "saludo2";
-							$tam = count($_POST[dobjesp]);
+							$tam = count(is_array($_POST[dobjesp] ?? null) ? $_POST[dobjesp] : []);
 							for ($x = 0; $x < $tam; $x++) {
 								echo "
 											<tr class='$iter'>

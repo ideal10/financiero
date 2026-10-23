@@ -3,7 +3,7 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -226,7 +226,7 @@ date_default_timezone_set("America/Bogota");
 		if ($_POST['ocuvis'] == "") //version de la vision
 		{
 			$sqlv = "SELECT version FROM meciestructuraorg WHERE clase='VIS' AND estado='S' AND id=(SELECT MAX(id) FROM meciestructuraorg WHERE clase='VIS')";
-			$rowv = mysqli_fetch_row(mysqli_query($linkbd, $sqlv));
+			$rowv = (($__q = mysqli_query($linkbd, $sqlv)) ? mysqli_fetch_row($__q) : null);
 			if ($rowv[0] == "") {
 				$convia = 1;
 				$convib = 0;
@@ -245,7 +245,7 @@ date_default_timezone_set("America/Bogota");
 		if ($_POST['ocumis'] == "") //version de la mision
 		{
 			$sqlm = "SELECT version FROM meciestructuraorg WHERE clase='MIS' AND estado='S' AND id=(SELECT MAX(id) FROM meciestructuraorg WHERE clase='MIS')";
-			$rowm = mysqli_fetch_row(mysqli_query($linkbd, $sqlm));
+			$rowm = (($__q = mysqli_query($linkbd, $sqlm)) ? mysqli_fetch_row($__q) : null);
 			if ($rowm[0] == "") {
 				$conmia = 1;
 				$conmib = 0;
@@ -264,7 +264,7 @@ date_default_timezone_set("America/Bogota");
 		if ($_POST['ocupcl'] == "") //version de lapolitica de calidad
 		{
 			$sqlm = "SELECT version FROM meciestructuraorg WHERE clase='PCL' AND estado='S' AND id=(SELECT MAX(id) FROM meciestructuraorg WHERE clase='PCL')";
-			$rowm = mysqli_fetch_row(mysqli_query($linkb, $sqlmd));
+			$rowm = (($__q = mysqli_query($linkb, $sqlmd)) ? mysqli_fetch_row($__q) : null);
 			if ($rowm[0] == "") {
 				$conmia = 1;
 				$conmib = 0;
@@ -283,7 +283,7 @@ date_default_timezone_set("America/Bogota");
 		if ($_POST['ocuobj'] == "") //version de los objetivos
 		{
 			$sqlo = "SELECT version FROM meciestructuraorg WHERE clase='OBJ' AND estado='S' AND id=(SELECT MAX(id) FROM meciestructuraorg WHERE clase='OBJ')";
-			$rowo = mysqli_fetch_row(mysqli_query($linkbd, $sqlo));
+			$rowo = (($__q = mysqli_query($linkbd, $sqlo)) ? mysqli_fetch_row($__q) : null);
 			if ($rowo[0] == "") {
 				$conoba = 1;
 				$conobb = 0;
@@ -296,7 +296,7 @@ date_default_timezone_set("America/Bogota");
 			$_POST['verobb'] = $conobb;
 			$_POST['fecobj'] = date("d-m-Y");
 			if ($_POST['banobj'] != "" && $_POST['banobj'] != 0) {
-				$xx = count($_POST['dobjesp']);
+				$xx = count(is_array($_POST['dobjesp'] ?? null) ? $_POST['dobjesp'] : []);
 				for ($posi = 0; $posi < $xx; $posi++) {
 					unset($_POST['dobjesp'][0]);
 					$_POST['dobjesp'] = array_values($_POST['dobjesp']);
@@ -317,7 +317,7 @@ date_default_timezone_set("America/Bogota");
 				mkdir($rutaad);
 			}
 			if ($_POST['banmlg'] != "" && $_POST['banmlg'] != 0) {
-				$xx = count($_POST['marcla']);
+				$xx = count(is_array($_POST['marcla'] ?? null) ? $_POST['marcla'] : []);
 				for ($posi = 0; $posi < $xx; $posi++) {
 					unset($_POST['marcla'][0]);
 					unset($_POST['marcate'][0]);
@@ -524,7 +524,7 @@ date_default_timezone_set("America/Bogota");
 							<?php
 							$iter = "saludo1";
 							$iter2 = "saludo2";
-							$tam = count($_POST['dobjesp']);
+							$tam = count(is_array($_POST['dobjesp'] ?? null) ? $_POST['dobjesp'] : []);
 							for ($x = 0; $x < $tam; $x++) {
 								echo "
 											<tr class='$iter'>
@@ -557,7 +557,7 @@ date_default_timezone_set("America/Bogota");
 									<?php
 									$sqlr = "SELECT * FROM mecivariables WHERE clase='NML' AND estado='S' ORDER BY id ASC";
 									$res = mysqli_query($linkbd, $sqlr);
-									while ($row = mysqli_fetch_row($res)) {
+									while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 										echo "<option value=$row[0] ";
 										$i = $row[0];
 										if ($i == $_POST['normativa']) {
@@ -575,7 +575,7 @@ date_default_timezone_set("America/Bogota");
 									<?php
 									$sqlr = "SELECT * FROM mecivariables WHERE clase='CML' AND estado='S' ORDER BY id ASC";
 									$res = mysqli_query($linkbd, $sqlr);
-									while ($row = mysqli_fetch_row($res)) {
+									while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 										echo "<option value=$row[0] ";
 										$i = $row[0];
 										if ($i == $_POST['catenormativa']) {
@@ -624,16 +624,16 @@ date_default_timezone_set("America/Bogota");
 							<?php
 							$iter = "saludo1";
 							$iter2 = "saludo2";
-							$tam = count($_POST['marcla']);
+							$tam = count(is_array($_POST['marcla'] ?? null) ? $_POST['marcla'] : []);
 							for ($x = 0; $x < $tam; $x++) {
 								$sqlr = "SELECT * FROM mecivariables WHERE id=" . $_POST['marcla'][$x] . " AND estado='S' ORDER BY id ASC";
 								$res = mysqli_query($linkbd, $sqlr);
-								$normativa = mysqli_fetch_row($res);
+								$normativa = ($res ? mysqli_fetch_row($res) : null);
 
 
 								$sqlr1 = "SELECT * FROM mecivariables WHERE id=" . $_POST['marcate'][$x] . " AND estado='S' ORDER BY id ASC";
 								$res1 = mysqli_query($linkbd, $sqlr1);
-								$clasenormativa = mysqli_fetch_row($res1);
+								$clasenormativa = ($res1 ? mysqli_fetch_row($res1) : null);
 
 								echo "
 											<input type='hidden' name='marcla[]' value='" . $_POST['marcla'][$x] . "'>
@@ -663,7 +663,7 @@ date_default_timezone_set("America/Bogota");
 		if (is_uploaded_file($_FILES['plantillaad']['tmp_name'])) {
 			$sqlr = "SELECT adjunto FROM meciestructuraorg_marcolegal";
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($res)) {
+			while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 				$archad[] = $row[0];
 			}
 			if (in_array($_FILES['plantillaad']['name'], $archad)) { ?><script>
@@ -680,7 +680,7 @@ date_default_timezone_set("America/Bogota");
 					{
 						$estalm = "Nuevo";
 						$sqlid = "SELECT MAX(id) FROM meciestructuraorg ";
-						$rowid = mysqli_fetch_row(mysqli_query($linkbd, $sqlid));
+						$rowid = (($__q = mysqli_query($linkbd, $sqlid)) ? mysqli_fetch_row($__q) : null);
 						switch ($_POST['tabgroup1']) {
 							case 1:
 								if ($_POST['idvisi'] != "") {
@@ -723,7 +723,7 @@ date_default_timezone_set("America/Bogota");
 								$fecha = $_POST['fecobj'];
 								for ($x = 0; $x < $_POST['banobj']; $x++) {
 									$sqlidobj = "SELECT MAX(id) FROM meciestructuraorg_objespe ";
-									$rowidobj = mysqli_fetch_row(mysqli_query($linkbd, $sqlidobj));
+									$rowidobj = (($__q = mysqli_query($linkbd, $sqlidobj)) ? mysqli_fetch_row($__q) : null);
 									$numidobj = $rowidobj[0] + 1;
 									$sqlinsobj = "INSERT INTO meciestructuraorg_objespe (id,idobjesp,objetivo) VALUES ('$numidobj','$numid', '" . $_POST['dobjesp'][$x] . "')";
 									mysqli_query($linkbd, $sqlinsobj);
@@ -733,7 +733,7 @@ date_default_timezone_set("America/Bogota");
 							case 4:
 								for ($x = 0; $x < $_POST['banmlg']; $x++) {
 									$sqlidml = "SELECT MAX(id) FROM meciestructuraorg_marcolegal ";
-									$rowidml = mysqli_fetch_row(mysqli_query($linkbd, $sqlidml));
+									$rowidml = (($__q = mysqli_query($linkbd, $sqlidml)) ? mysqli_fetch_row($__q) : null);
 									$numidml = $rowidml[0] + 1;
 									$sqlmlg = "INSERT INTO meciestructuraorg_marcolegal (id,id_det,idnormativa,fechanorma,descripcion,adjunto,estado,idcatenormativa) VALUES ('$numidml','','" . $_POST['marcla'][$x] . "','" . $_POST['marfec'][$x] . "','" . $_POST['mardes'][$x] . "','" . $_POST['maradj'][$x] . "','S','" . $_POST['marcate'][$x] . "')";
 									mysqli_query($linkbd, $sqlmlg);

@@ -3,7 +3,7 @@
 	header("Content-Type: text/html;charset=utf8");
 	require "comun.inc";
 	require "funciones.inc";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
@@ -71,7 +71,7 @@
 							<?php
 								$sqlr="select * from mecivariables WHERE clase='NML' AND estado='S' order by id ASC";
 								$res=mysqli_query($linkbd,$sqlr);
-								while ($row =mysqli_fetch_row($res)) 
+								while ($row =($res ? mysqli_fetch_row($res) : null)) 
 								{
 									echo "<option value=$row[0] ";
 									$i=$row[0];
@@ -88,7 +88,7 @@
 							<?php
 								$sqlr="select * from mecivariables WHERE clase='CML' AND estado='S' ORDER BY id ASC";
 								$resp = mysqli_query($linkbd,$sqlr);
-								while ($row =mysqli_fetch_row($resp)) 
+								while ($row =($resp ? mysqli_fetch_row($resp) : null)) 
 								{
 									echo "<option value=$row[0] ";
 									$i=$row[0];
@@ -109,7 +109,7 @@
 					if ($_POST['catenormativa']!=""){$crit2=" AND idcatenormativa='$_POST[catenormativa]'";}
 					$sqlr="SELECT * FROM meciestructuraorg_marcolegal WHERE estado<>'' ".$crit1.$crit2." ORDER BY id DESC";
 					$resp = mysqli_query($linkbd,$sqlr);
-					$ntr = mysqli_num_rows($resp);
+					$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 					$con=1;
 					$iter='saludo1';
 					$iter2='saludo2';
@@ -130,12 +130,12 @@
 								<td class='titulos2' style='width:8%'>Documentos</td>
 								<td class='titulos2' style='width:4%'>Estado</td>
 							</tr>";
-					while ($row =mysqli_fetch_row($resp)) 
+					while ($row =($resp ? mysqli_fetch_row($resp) : null)) 
 					{
 						$sqlrdoc="SELECT nombre FROM mecivariables WHERE id='$row[2]'";
-						$rowdoc =mysqli_fetch_row(mysqli_query($linkbd,$sqlrdoc));
+						$rowdoc =(($__q = mysqli_query($linkbd, $sqlrdoc)) ? mysqli_fetch_row($__q) : null);
 						$sqlrcate="SELECT nombre FROM mecivariables WHERE id='$row[7]'";
-						$rowcate =mysqli_fetch_row(mysqli_query($linkbd,$sqlrcate));
+						$rowcate =(($__q = mysqli_query($linkbd, $sqlrcate)) ? mysqli_fetch_row($__q) : null);
 						
 						switch($row[6])
 						{

@@ -1,7 +1,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -97,7 +97,7 @@ date_default_timezone_set("America/Bogota");
 				mkdir($rutaad);
 			}
 			if ($_POST[banmlg] != "" && $_POST[banmlg] != 0) {
-				$xx = count($_POST[marcla]);
+				$xx = count(is_array($_POST[marcla] ?? null) ? $_POST[marcla] : []);
 				for ($posi = 0; $posi < $xx; $posi++) {
 					unset($_POST[marcla][0]);
 					unset($_POST[marfec][0]);
@@ -362,7 +362,7 @@ date_default_timezone_set("America/Bogota");
 							<?php
 							$iter = "saludo1";
 							$iter2 = "saludo2";
-							$tam = count($_POST[dobjesp]);
+							$tam = count(is_array($_POST[dobjesp] ?? null) ? $_POST[dobjesp] : []);
 							for ($x = 0; $x < $tam; $x++) {
 								echo "
                                             <tr class='$iter'>
@@ -443,7 +443,7 @@ date_default_timezone_set("America/Bogota");
 							<?php
 							$iter = "saludo1";
 							$iter2 = "saludo2";
-							$tam = count($_POST[marcla]);
+							$tam = count(is_array($_POST[marcla] ?? null) ? $_POST[marcla] : []);
 							for ($x = 0; $x < $tam; $x++) {
 								echo "
                                             <tr class='$iter'>

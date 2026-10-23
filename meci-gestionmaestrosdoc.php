@@ -3,7 +3,7 @@
 	header("Content-Type: text/html;charset=utf8");
 	require "comun.inc";
 	require "funciones.inc";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 	date_default_timezone_set("America/Bogota");
@@ -48,7 +48,7 @@
 						<?php
 							$sqlr="SELECT * FROM caldocumentos ORDER BY id ASC  ";
 							$res=mysqli_query($linkbd,$sqlr);
-							while ($rowEmp = mysqli_fetch_assoc($res)) 
+							while ($rowEmp = ($res ? mysqli_fetch_assoc($res) : null)) 
 							{
 								if($rowEmp['id']==$_POST['tdocumento'])
 								{
@@ -82,7 +82,7 @@
 					if ($_POST['documento']!=""){$crit2=" AND cgd.codigospid LIKE '%$_POST[documento]%' ";}
 					$sqlr="SELECT distinct documento FROM calgestiondoc WHERE estado='S' ".$crit1.$crit2." ORDER BY documento, id";
 					$resp = mysqli_query($linkbd,$sqlr);
-					$ntr = mysqli_num_rows($resp);
+					$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 					$con=1;
 					echo "
 						<table class='inicio' align='center' width='80%'>
@@ -101,23 +101,23 @@
 							</tr>";	
 					$iter='saludo1';
 					$iter2='saludo2';
-					while ($row =mysqli_fetch_row($resp)) 
+					while ($row =($resp ? mysqli_fetch_row($resp) : null)) 
 					{
 						$sqlr2="SELECT cgd.*, cld.* FROM calgestiondoc cgd, callistadoc cld WHERE cgd.idarchivo=cld.id AND cgd.estado='S' AND cgd.documento=".$row[0]." ".$crit1.$crit2." ORDER BY cgd.documento, cgd.id";
 						$resp2=mysqli_query($linkbd,$sqlr2);
-						$row2 =mysqli_fetch_row($resp2);
-						$ntr2 = mysqli_num_rows($resp2);
+						$row2 =($resp2 ? mysqli_fetch_row($resp2) : null);
+						$ntr2 = ($resp2 ? mysqli_num_rows($resp2) : 0);
 						$sqlr3="SELECT nombre FROM caldocumentos WHERE id='".$row[0]."'";
 						$res3=mysqli_query($linkbd,$sqlr3);
-						$row3 = mysqli_fetch_row($res3);
+						$row3 = ($res3 ? mysqli_fetch_row($res3) : null);
 						$documentos=$row3[0];
 						$sqlr3="SELECT nombre FROM calprocesos WHERE id='".$row2[1]."'";
 						$res3=mysqli_query($linkbd,$sqlr3);
-						$row3 = mysqli_fetch_row($res3);
+						$row3 = ($res3 ? mysqli_fetch_row($res3) : null);
 						$procesos=$row3[0];
 						$sqlr3="SELECT descripcion_valor FROM dominios WHERE nombre_dominio='TIPOS_DE_POLITICAS' AND valor_inicial='".$row2[3]."'";
 						$res3=mysqli_query($linkbd,$sqlr3);
-						$row3 = mysqli_fetch_row($res3);
+						$row3 = ($res3 ? mysqli_fetch_row($res3) : null);
 						$politicas=$row3[0];
 						$nombredel=strtoupper($documentos);
 						$bdescargar='<a href="informacion/calidad_documental/documentos/'.$row2[15].'" target="_blank" ><img src="imagenes/descargar.png" title=\'(Descargar)\' title="(Descargar)" ></a>';
@@ -136,15 +136,15 @@
 							if($ntr2!=1)
 							{
 								
-								while ($row2 =mysqli_fetch_row($resp2))
+								while ($row2 =($resp2 ? mysqli_fetch_row($resp2) : null))
 								{	
 									$sqlr3="SELECT nombre FROM calprocesos WHERE id='".$row2[1]."'";
 									$res3=mysqli_query($linkbd,$sqlr3);
-									$row3 = mysqli_fetch_row($res3);
+									$row3 = ($res3 ? mysqli_fetch_row($res3) : null);
 									$procesos=$row3[0];
 									$sqlr3="SELECT descripcion_valor FROM dominios WHERE nombre_dominio='TIPOS_DE_POLITICAS' AND valor_inicial='".$row2[3]."'";
 									$res3=mysqli_query($linkbd,$sqlr3);
-									$row3 = mysqli_fetch_row($res3);
+									$row3 = ($res3 ? mysqli_fetch_row($res3) : null);
 									$politicas=$row3[0];
 									$nombredel=strtoupper($documentos);
 									$bdescargar='<a href="informacion/calidad_documental/documentos/'.$row2[15].'" target="_blank" ><img src="imagenes/descargar.png" title=\'(Descargar)\' title="(Descargar)" ></a>';

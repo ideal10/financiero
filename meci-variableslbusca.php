@@ -3,7 +3,7 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -126,10 +126,10 @@ if (!checkPermisoLegacy("r", "meci-variables.php")) {
 		if ($_POST['cambioestado'] != "") {
 			if ($_POST['cambioestado'] == "1") {
 				$sqlr = "UPDATE mecivariables SET estado='S' WHERE id='" . $_POST['idestado'] . "'";
-				mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+				(($__q = mysqli_query($linkbd, $sqlr)) ? mysqli_fetch_row($__q) : null);
 			} else {
 				$sqlr = "UPDATE mecivariables SET estado='N' WHERE id='" . $_POST['idestado'] . "'";
-				mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+				(($__q = mysqli_query($linkbd, $sqlr)) ? mysqli_fetch_row($__q) : null);
 			}
 		}
 		//*****************************************************************
@@ -206,7 +206,7 @@ if (!checkPermisoLegacy("r", "meci-variables.php")) {
 				}
 				$sqlr = "SELECT * FROM mecivariables WHERE clase='" . $_POST['proceso'] . "'  ORDER BY id ASC";
 				$resp = mysqli_query($linkbd, $sqlr);
-				$ntr = mysqli_num_rows($resp);
+				$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 				$con = 1;
 				echo "
 							<table class='inicio' align='center' width='80%'>
@@ -223,7 +223,7 @@ if (!checkPermisoLegacy("r", "meci-variables.php")) {
 									<td class='titulos' style='width:40%;'>Descripci&oacute;n</td>
 									<td class='titulos' style='width:5%;'>Estado</td>
 								</tr>";
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 					if ($row[3] == 'S') {
 						$coloracti = "#0F0";
 						$_POST['lswitch1'][$row[0]] = 0;

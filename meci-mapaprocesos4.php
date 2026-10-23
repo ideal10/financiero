@@ -3,7 +3,7 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -32,7 +32,7 @@ date_default_timezone_set("America/Bogota");
 	$tprocesos[] = array();
 	$sqlr = "SELECT * FROM dominios WHERE nombre_dominio = 'PROCESOS_CALIDAD' ORDER BY valor_final";
 	$resp = mysqli_query($linkbd, $sqlr);
-	while ($row = mysqli_fetch_row($resp)) {
+	while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 		$tprocesos[$row[1]][0] = $row[0]; //Código desconocido por ahora
 		$tprocesos[$row[1]][1] = $row[1]; //Código proceso
 		$tprocesos[$row[1]][2] = $row[2]; //Nombre proceso
@@ -40,7 +40,7 @@ date_default_timezone_set("America/Bogota");
 	}
 	$sqlr = "SELECT T1.id, T1.nombre, T2.tipo, T1.clasificacion, T1.prefijo FROM calprocesos AS  T1 INNER JOIN dominios AS T2 ON T1.clasificacion = T2.valor_final WHERE T2.nombre_dominio = 'PROCESOS_CALIDAD' AND T1.estado='S'";
 	$resp = mysqli_query($linkbd, $sqlr);
-	while ($row = mysqli_fetch_row($resp)) {
+	while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 		$procesos[$row[0]][0] = $row[0]; //id
 		$procesos[$row[0]][2] = $row[2]; //tipo
 		$procesos[$row[0]][1] = $row[1]; //nombre
@@ -68,8 +68,8 @@ date_default_timezone_set("America/Bogota");
 								<div class="small-box1 bg-aqua small-box-entrada-salida borde-redondo2" style="border: 1px solid #666;">
 									<div class="inner">
 										<?php
-										$cv = count($procesos);
-										$ct = count($tprocesos);
+										$cv = count(is_array($procesos ?? null) ? $procesos : []);
+										$ct = count(is_array($tprocesos ?? null) ? $tprocesos : []);
 										//   echo "sss".$ct;
 										for ($t = 1; $t < $ct; $t++) // For 2
 										{
@@ -103,8 +103,8 @@ date_default_timezone_set("America/Bogota");
 					<div class="col-lg-8">
 						<!- Inicio Procesos ->
 							<?php
-							$cv = count($procesos);
-							$ct = count($tprocesos);
+							$cv = count(is_array($procesos ?? null) ? $procesos : []);
+							$ct = count(is_array($tprocesos ?? null) ? $tprocesos : []);
 							// echo "sss".$ct;
 							$colorProcesos[1] = 'small-box bg-aqua';
 							$colorProcesos[0] = 'small-box bg-yellow';
@@ -220,8 +220,8 @@ date_default_timezone_set("America/Bogota");
 										<div class="small-box1 bg-aqua small-box-entrada-salida borde-redondo2" style='border: 1px solid #666;'>
 											<div class="inner">
 												<?php
-												$cv = count($procesos);
-												$ct = count($tprocesos);
+												$cv = count(is_array($procesos ?? null) ? $procesos : []);
+												$ct = count(is_array($tprocesos ?? null) ? $tprocesos : []);
 												//   echo "sss".$ct;
 												for ($t = 1; $t < $ct; $t++) // Inicio For 3
 												{

@@ -3,7 +3,7 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -131,7 +131,7 @@ date_default_timezone_set("America/Bogota");
 				}
 				$sqlr = "SELECT * FROM meciestructuraorg WHERE estado<>'' " . $crit1 . " ORDER BY id DESC";
 				$resp = mysqli_query($linkbd, $sqlr);
-				$ntr = mysqli_num_rows($resp);
+				$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 				$con = 1;
 				$iter = 'saludo1';
 				$iter2 = 'saludo2';
@@ -151,7 +151,7 @@ date_default_timezone_set("America/Bogota");
 										<td class='titulos2' style='width:8%'>Fecha</td>
 										<td class='titulos2' style='width:8%'>Estado</td>
 									</tr>";
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 					switch ($row[1]) {
 						case "VIS":
 							$clase = "Visi&oacute;n";
@@ -188,7 +188,7 @@ date_default_timezone_set("America/Bogota");
 
 				$sqlr = "SELECT * FROM meciestructuraorg WHERE estado<>'' ORDER BY clase DESC";
 				$resp = mysqli_query($linkbd, $sqlr);
-				$ntr = mysqli_num_rows($resp);
+				$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 				$con = 1;
 				$iter = 'saludo1';
 				$iter2 = 'saludo2';
@@ -208,7 +208,7 @@ date_default_timezone_set("America/Bogota");
 									<td class='titulos2' style='width:8%'>Fecha</td>
 									<td class='titulos2' style='width:8%'>Estado</td>
 								</tr>";
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 					switch ($row[1]) {
 						case "VIS":
 							$clase = "Visi&oacute;n";

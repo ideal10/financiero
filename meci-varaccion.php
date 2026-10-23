@@ -3,7 +3,7 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -206,7 +206,7 @@ if (!checkPermisoLegacy("w", "meci-buscavaraccion.php")) {
 				}
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
-				for ($x = 0; $x < count($_POST['dnvars']); $x++) {
+				for ($x = 0; $x < count(is_array($_POST['dnvars'] ?? null) ? $_POST['dnvars'] : []); $x++) {
 					echo "
 							<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
 								<td style='width:5%;'><input class='inpnovisibles centrartext' name='dids[]' value='" . $_POST['dids'][$x] . "' type='text' style='width:100%;text-transform:uppercase' readonly></td>
@@ -228,7 +228,7 @@ if (!checkPermisoLegacy("w", "meci-buscavaraccion.php")) {
 			if (!mysqli_query($linkbd, $sqlr)) {
 				echo "<script>despliegamodalm('visible','2','ERROR EN LA CREACION DE LA VARIABLE DEL PLAN DE ACCION');document.form2.nombre.focus();</script>";
 			} else {
-				for ($x = 0; $x < count($_POST['dnvars']); $x++) {
+				for ($x = 0; $x < count(is_array($_POST['dnvars'] ?? null) ? $_POST['dnvars'] : []); $x++) {
 					$sqlr = "insert into calvaraccion_det (id_varaccion, nombre,id_det, adjunto,estado) values ($mxa, '" . $_POST['dnvars'][$x] . "','" . $_POST['dids'][$x] . "','" . $_POST['dadjs'][$x] . "','S') ";
 					mysqli_query($linkbd, $sqlr);
 				}

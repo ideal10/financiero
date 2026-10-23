@@ -3,7 +3,7 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -662,7 +662,7 @@ if (!checkPermisoLegacy("w", "meci-variables.php")) {
 				case 1:
 					$_POST['nombre1'] = "";
 					$_POST['descripcion1'] = "";
-					$xx = count($_POST['lnombre1']);
+					$xx = count(is_array($_POST['lnombre1'] ?? null) ? $_POST['lnombre1'] : []);
 					for ($posi = 0; $posi < $xx; $posi++) {
 						unset($_POST['lnombre1'][0]);
 						unset($_POST['ldescripcion1'][0]);
@@ -677,7 +677,7 @@ if (!checkPermisoLegacy("w", "meci-variables.php")) {
 				case 2:
 					$_POST['nombre2'] = "";
 					$_POST['descripcion2'] = "";
-					$xx = count($_POST['lnombre2']);
+					$xx = count(is_array($_POST['lnombre2'] ?? null) ? $_POST['lnombre2'] : []);
 					for ($posi = 0; $posi < $xx; $posi++) {
 						unset($_POST['lnombre2'][0]);
 						unset($_POST['ldescripcion2'][0]);
@@ -692,7 +692,7 @@ if (!checkPermisoLegacy("w", "meci-variables.php")) {
 				case 3:
 					$_POST['nombre3'] = "";
 					$_POST['descripcion3'] = "";
-					$xx = count($_POST['lnombre3']);
+					$xx = count(is_array($_POST['lnombre3'] ?? null) ? $_POST['lnombre3'] : []);
 					for ($posi = 0; $posi < $xx; $posi++) {
 						unset($_POST['lnombre3'][0]);
 						unset($_POST['ldescripcion3'][0]);
@@ -707,7 +707,7 @@ if (!checkPermisoLegacy("w", "meci-variables.php")) {
 				case 4:
 					$_POST['nombre4'] = "";
 					$_POST['descripcion4'] = "";
-					$xx = count($_POST['lnombre4']);
+					$xx = count(is_array($_POST['lnombre4'] ?? null) ? $_POST['lnombre4'] : []);
 					for ($posi = 0; $posi < $xx; $posi++) {
 						unset($_POST['lnombre4'][0]);
 						unset($_POST['ldescripcion4'][0]);
@@ -722,7 +722,7 @@ if (!checkPermisoLegacy("w", "meci-variables.php")) {
 				case 5:
 					$_POST['nombre5'] = "";
 					$_POST['descripcion5'] = "";
-					$xx = count($_POST['lnombre5']);
+					$xx = count(is_array($_POST['lnombre5'] ?? null) ? $_POST['lnombre5'] : []);
 					for ($posi = 0; $posi < $xx; $posi++) {
 						unset($_POST['lnombre5'][0]);
 						unset($_POST['ldescripcion5'][0]);
@@ -737,7 +737,7 @@ if (!checkPermisoLegacy("w", "meci-variables.php")) {
 				case 6:
 					$_POST['nombre6'] = "";
 					$_POST['descripcion6'] = "";
-					$xx = count($_POST['lnombre6']);
+					$xx = count(is_array($_POST['lnombre6'] ?? null) ? $_POST['lnombre6'] : []);
 					for ($posi = 0; $posi < $xx; $posi++) {
 						unset($_POST['lnombre6'][0]);
 						unset($_POST['ldescripcion6'][0]);
@@ -794,7 +794,7 @@ if (!checkPermisoLegacy("w", "meci-variables.php")) {
 							<?php
 							$iter = "saludo1";
 							$iter2 = "saludo2";
-							$tam = count($_POST['lnombre1']);
+							$tam = count(is_array($_POST['lnombre1'] ?? null) ? $_POST['lnombre1'] : []);
 							for ($x = 0; $x < $tam; $x++) {
 								if ($_POST['lestado1'][$x] == 'S') {
 									$coloracti = "#0F0";
@@ -856,7 +856,7 @@ if (!checkPermisoLegacy("w", "meci-variables.php")) {
 							<?php
 							$iter = "saludo1";
 							$iter2 = "saludo2";
-							$tam = count($_POST['lnombre6']);
+							$tam = count(is_array($_POST['lnombre6'] ?? null) ? $_POST['lnombre6'] : []);
 							for ($x = 0; $x < $tam; $x++) {
 								if ($_POST['lestado6'][$x] == 'S') {
 									$coloracti = "#0F0";
@@ -918,7 +918,7 @@ if (!checkPermisoLegacy("w", "meci-variables.php")) {
 							<?php
 							$iter = "saludo1";
 							$iter2 = "saludo2";
-							$tam = count($_POST['lnombre2']);
+							$tam = count(is_array($_POST['lnombre2'] ?? null) ? $_POST['lnombre2'] : []);
 							for ($x = 0; $x < $tam; $x++) {
 								if ($_POST['lestado2'][$x] == 'S') {
 									$coloracti = "#0F0";
@@ -980,7 +980,7 @@ if (!checkPermisoLegacy("w", "meci-variables.php")) {
 							<?php
 							$iter = "saludo1";
 							$iter2 = "saludo2";
-							$tam = count($_POST['lnombre3']);
+							$tam = count(is_array($_POST['lnombre3'] ?? null) ? $_POST['lnombre3'] : []);
 							for ($x = 0; $x < $tam; $x++) {
 								if ($_POST['lestado3'][$x] == 'S') {
 									$coloracti = "#0F0";
@@ -1042,7 +1042,7 @@ if (!checkPermisoLegacy("w", "meci-variables.php")) {
 							<?php
 							$iter = "saludo1";
 							$iter2 = "saludo2";
-							$tam = count($_POST['lnombre4']);
+							$tam = count(is_array($_POST['lnombre4'] ?? null) ? $_POST['lnombre4'] : []);
 							for ($x = 0; $x < $tam; $x++) {
 								if ($_POST['lestado4'][$x] == 'S') {
 									$coloracti = "#0F0";
@@ -1104,7 +1104,7 @@ if (!checkPermisoLegacy("w", "meci-variables.php")) {
 							<?php
 							$iter = "saludo1";
 							$iter2 = "saludo2";
-							$tam = count($_POST['lnombre5']);
+							$tam = count(is_array($_POST['lnombre5'] ?? null) ? $_POST['lnombre5'] : []);
 							for ($x = 0; $x < $tam; $x++) {
 								if ($_POST['lestado5'][$x] == 'S') {
 									$coloracti = "#0F0";
@@ -1138,7 +1138,7 @@ if (!checkPermisoLegacy("w", "meci-variables.php")) {
 			$linkbd = conectar_bd();;
 			switch ($_POST['tabgroup1']) {
 				case 1: //************************************************
-					$xconta = count($_POST['lnombre1']);
+					$xconta = count(is_array($_POST['lnombre1'] ?? null) ? $_POST['lnombre1'] : []);
 					$conmensaje = "Se Guardo con Exito Las Normativas del Marco Legal";
 					for ($x = 0; $x < $xconta; $x++) {
 						$mxa = selconsecutivo('mecivariables', 'id');
@@ -1147,7 +1147,7 @@ if (!checkPermisoLegacy("w", "meci-variables.php")) {
 					}
 					break;
 				case 2: //************************************************
-					$xconta = count($_POST['lnombre2']);
+					$xconta = count(is_array($_POST['lnombre2'] ?? null) ? $_POST['lnombre2'] : []);
 					$conmensaje = "Se Guardo con Exito Los Cargos para El Comit� Coordinador CI";
 					for ($x = 0; $x < $xconta; $x++) {
 						$mxa = selconsecutivo('mecivariables', 'id');
@@ -1156,7 +1156,7 @@ if (!checkPermisoLegacy("w", "meci-variables.php")) {
 					}
 					break;
 				case 3: //************************************************
-					$xconta = count($_POST['lnombre3']);
+					$xconta = count(is_array($_POST['lnombre3'] ?? null) ? $_POST['lnombre3'] : []);
 					$conmensaje = "Se Guardo con Exito Los Cargos para la Alta Direcci�n";
 					for ($x = 0; $x < $xconta; $x++) {
 						$mxa = selconsecutivo('mecivariables', 'id');
@@ -1165,7 +1165,7 @@ if (!checkPermisoLegacy("w", "meci-variables.php")) {
 					}
 					break;
 				case 4: //************************************************
-					$xconta = count($_POST['lnombre4']);
+					$xconta = count(is_array($_POST['lnombre4'] ?? null) ? $_POST['lnombre4'] : []);
 					$conmensaje = "Se Guardo con Exito Los Cargos para el Equipo Meci";
 					for ($x = 0; $x < $xconta; $x++) {
 						$mxa = selconsecutivo('mecivariables', 'id');
@@ -1174,7 +1174,7 @@ if (!checkPermisoLegacy("w", "meci-variables.php")) {
 					}
 					break;
 				case 5: //************************************************
-					$xconta = count($_POST['lnombre5']);
+					$xconta = count(is_array($_POST['lnombre5'] ?? null) ? $_POST['lnombre5'] : []);
 					$conmensaje = "Se Guardo con Exito Las Calses de Protocolos Eticos";
 					for ($x = 0; $x < $xconta; $x++) {
 						$mxa = selconsecutivo('mecivariables', 'id');
@@ -1183,7 +1183,7 @@ if (!checkPermisoLegacy("w", "meci-variables.php")) {
 					}
 					break;
 				case 6: //************************************************
-					$xconta = count($_POST['lnombre6']);
+					$xconta = count(is_array($_POST['lnombre6'] ?? null) ? $_POST['lnombre6'] : []);
 					$conmensaje = "Se Guardo con Exito Las Categorías del Marco Legal";
 					for ($x = 0; $x < $xconta; $x++) {
 						$mxa = selconsecutivo('mecivariables', 'id');
