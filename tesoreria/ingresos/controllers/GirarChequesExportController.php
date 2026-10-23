@@ -17,12 +17,22 @@ require_once '../../../Librerias/core/Mysql.php';
 
   class GirarChequesExportController{
     public function exportPdf(){
-        $arrFullData =  json_decode($_POST['data'], true);
-        $arrFecha = explode("/",$arrFullData['fecha']);
-        $strFecha = $arrFecha[2]."/".$arrFecha[1]."/".$arrFecha[0];
-        define("ID",$arrFullData['id']);
-
-        define("FECHA",$strFecha);
+        $arrFullData = json_decode($_POST['data'] ?? '[]', true);
+        if (!is_array($arrFullData)) {
+            $arrFullData = [];
+        }
+        $rawFecha = (is_array($arrFullData) && isset($arrFullData['fecha'])) ? $arrFullData['fecha'] : date('d/m/Y');
+        $arrFecha = explode("/", $rawFecha);
+        $strFecha = (count($arrFecha) >= 3) ? ($arrFecha[2]."/".$arrFecha[1]."/".$arrFecha[0]) : date('d/m/Y');
+        if (!defined("ID")) {
+            define("ID", (is_array($arrFullData) && isset($arrFullData['id'])) ? $arrFullData['id'] : '');
+        }
+        if (!defined("FECHA")) {
+            define("FECHA", $strFecha);
+        }
+        if (!defined("ESTADO")) {
+            define("ESTADO", (is_array($arrFullData) && isset($arrFullData['estado'])) ? $arrFullData['estado'] : '');
+        }
 
         $pdf = new MYPDF('L','mm','Letter', true, 'iso-8859-1', false);
         $pdf->SetDocInfoUnicode (true);
@@ -294,9 +304,7 @@ require_once '../../../Librerias/core/Mysql.php';
 			$this->SetFont('times','B',10);
 			$this->ln(12);
 			//**********************************************************
-            // ESTADO is never defined here: PHP 7.4 read it as the string "ESTADO"
-            // (always false), PHP 8 throws. defined() keeps it always false.
-            if(defined('ESTADO') && ESTADO=="R"){
+            if((defined('ESTADO') ? constant('ESTADO') : '') == "R"){
                 $img_file = "../../../assets/img/reversado.png";
                 $this->SetAlpha(0.35);
                 $this->Image($img_file, 0, 20, 250, 280, '', '', '', false, 300, '', false, false, 300);
