@@ -2,7 +2,7 @@
 	require_once 'PHPExcel/Classes/PHPExcel.php';
 	require"comun.inc";
 	require"funciones.inc";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$listanomina=unserialize($_POST['lista_nominas']);
 	$listames=unserialize($_POST['lista_meses']);
 	$listavigencia=unserialize($_POST['lista_vigencias']);	
@@ -66,7 +66,7 @@
             ->setCellValue('G2', 'DESCUENTO')
 			->setCellValue('H2', 'VALOR');
 	$i=3;
-	for($ii=0;$ii<count ($listanomina);$ii++)
+	for($ii=0;$ii<count(is_array($listanomina ?? null) ? $listanomina : []);$ii++)
 	{
 		$objPHPExcel->setActiveSheetIndex(0)
 		->setCellValueExplicit ("A$i", $ii+1, PHPExcel_Cell_DataType :: TYPE_NUMERIC)

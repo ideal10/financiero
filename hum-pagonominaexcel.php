@@ -2,7 +2,7 @@
 require_once 'PHPExcel/Classes/PHPExcel.php';
 require"comun.inc";
 require"funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd=conectar_bd();  
 $objPHPExcel = new PHPExcel();
 $borders = array(
@@ -45,7 +45,7 @@ $objPHPExcel->setActiveSheetIndex(0)
 $objPHPExcel->getActiveSheet()->getStyle("A2:E2")->applyFromArray($borders);
 $i=3;
 $sumauno=$sumados=0;
-for ($x=0;$x<count($_POST[drcuentas]);$x++)
+for ($x=0;$x<count(is_array($_POST[drcuentas] ?? null) ? $_POST[drcuentas] : []);$x++)
 {		
 	$filbor="A".$i.":E".$i;
 	$objPHPExcel-> getActiveSheet ()
@@ -102,7 +102,7 @@ $objPHPExcel->getActiveSheet()
 	
 $objPHPExcel->getActiveSheet()->getStyle("A2:H2")->applyFromArray($borders);
 $i=3;
-for ($x=0;$x<count($_POST[tdet]);$x++)
+for ($x=0;$x<count(is_array($_POST[tdet] ?? null) ? $_POST[tdet] : []);$x++)
 {		
 	if($_POST[pagodetalle][$x]=="P"){$estapago="PAGO";}
 	else{$estapago="ACTIVO";}

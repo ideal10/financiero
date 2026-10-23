@@ -4,7 +4,7 @@
 	require "comun.inc";
 	require "funciones.inc";
 	require 'funcionesnomima.inc';
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
@@ -145,13 +145,13 @@
 				else {$crit1 = " ";}
 				$sqlr = "SELECT * FROM humnomina WHERE estado != '' AND cc = '00' $crit1";
 				$resp = mysqli_query($linkbd,$sqlr);
-				$_POST['numtop'] = mysqli_num_rows($resp);
+				$_POST['numtop'] = ($resp ? mysqli_num_rows($resp) : 0);
 				$nuncilumnas = ceil($_POST['numtop']/$_POST['numres']);
 				if ($_POST['numres'] != "-1"){$cond2="LIMIT ".$_POST['numpos'].", ".$_POST['numres']; }
 				else{$cond2='';}
 				$sqlr = "SELECT * FROM humnomina WHERE estado != '' AND cc = '00' $crit1 ORDER BY id_nom DESC $cond2";
 				$resp = mysqli_query($linkbd,$sqlr);
-				$ntr = mysqli_num_rows($resp);
+				$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 				$con = 1;
 				$numcontrol = $_POST['nummul']+1;
 				if($nuncilumnas == $numcontrol || ($_POST['numres'] == "-1")){
@@ -200,20 +200,20 @@
 					</tr>";	
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
-				while ($row = mysqli_fetch_row($resp)){
+				while ($row = ($resp ? mysqli_fetch_row($resp) : null)){
 					$con2 = $con + $_POST['numpos'];
 					$sqlr2 = "SELECT count(*) FROM humnomina_aprobado WHERE estado = 'S' AND id_nom = '$row[0]'";
 					$resp2 = mysqli_query($linkbd,$sqlr2);
-					$row2 = mysqli_fetch_row($resp2);
+					$row2 = ($resp2 ? mysqli_fetch_row($resp2) : null);
 					$conc = $row2[0];
 					$sqlrp = "SELECT nombre FROM humperiodos WHERE id_periodo='$row[2]'";
-					$rowp = mysqli_fetch_row(mysqli_query($linkbd,$sqlrp));
+					$rowp = (($__q = mysqli_query($linkbd, $sqlrp)) ? mysqli_fetch_row($__q) : null);
 					$vmes = mesletras($row[3]);
 					$sqlrcc = "SELECT T1.descripcion FROM hum_novedadespagos_cab AS T1 INNER JOIN hum_prenomina AS T2 ON T1.prenomina = T2.codigo WHERE num_liq = '$row[0]'";
-					$rowcc = mysqli_fetch_row(mysqli_query($linkbd,$sqlrcc));
+					$rowcc = (($__q = mysqli_query($linkbd, $sqlrcc)) ? mysqli_fetch_row($__q) : null);
 					$vcc = $rowcc[0];
 					$sqlrdel = "SELECT IF((SELECT id_nom from humnomina_aprobado where id_nom='$row[0]'),'SI','NO');";
-					$rowdel = mysqli_fetch_row(mysqli_query($linkbd,$sqlrdel));
+					$rowdel = (($__q = mysqli_query($linkbd, $sqlrdel)) ? mysqli_fetch_row($__q) : null);
 					if($rowdel[0] == "NO"){$imganu = "src='imagenes/anular.png' title='Anular' onClick='botanular(\"$row[0]\");'";}
 					else {$imganu = "src='imagenes/anulard.png' title='No se puede Anular'";}
 					switch ($row[8]){
@@ -222,7 +222,7 @@
 						case "N":	$imgsem = "src='imagenes/sema_rojoON.jpg' title='Anulada'";
 					}
 					$sqlrdes = "SELECT IF((SELECT id from hum_nom_cdp_rp where nomina='$row[0]' AND (cdp='0' OR cdp='' OR cdp IS NULL)),'SI','NO');";
-					$rowdes = mysqli_fetch_row(mysqli_query($linkbd,$sqlrdes));
+					$rowdes = (($__q = mysqli_query($linkbd, $sqlrdes)) ? mysqli_fetch_row($__q) : null);
 					$conid = selconsecutivo('humnomina','id_nom')-1;
 					//if($conid==$row[0] && $rowdes[0]=="SI")
 					if($rowdes[0] == "SI"){

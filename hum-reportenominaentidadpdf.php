@@ -2,7 +2,7 @@
 	require_once("tcpdf/tcpdf_include.php");
 	require('comun.inc');
 	require "funciones.inc";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	class MYPDF extends TCPDF 
 	{
 		public function Header() 
@@ -11,14 +11,14 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT nit, razonsocial FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($resp))
+			while($row=($resp ? mysqli_fetch_row($resp) : null))
 			{
 				$nit=$row[0];
 				$rs=strtoupper($row[1]);
 			}
 			$sqlr="SELECT mes,fecha,vigencia FROM humnomina WHERE id_nom='$_POST[numnomp]'";
 			$resp=mysqli_query($linkbd,$sqlr);
-			$row=mysqli_fetch_row($resp);
+			$row=($resp ? mysqli_fetch_row($resp) : null);
 			$mes=$row[0];
 			$fechanom=date('d-m-Y',strtotime($row[1]));
 			$vigencia=$row[2];
@@ -65,7 +65,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($resp))
+			while($row=($resp ? mysqli_fetch_row($resp) : null))
 			{
 				$direcc=strtoupper($row[0]);
 				$telefonos=$row[1];
@@ -120,12 +120,12 @@ EOD;
 	mysqli_query($linkbd,$sqlr);
 	$sqlr="SELECT vigencia FROM humnomina WHERE id_nom='$_POST[numnomp]'";
 	$resp=mysqli_query($linkbd,$sqlr);
-	$row=mysqli_fetch_row($resp);
+	$row=($resp ? mysqli_fetch_row($resp) : null);
 	$vigencia=$row[0];
 	//carga parametros admfiscales
 	$sqlr="SELECT icbf,sena,iti,cajas,esap FROM admfiscales WHERE vigencia='$vigencia'";
 	$resp = mysqli_query($linkbd,$sqlr);
-	$row = mysqli_fetch_row($resp);
+	$row = ($resp ? mysqli_fetch_row($resp) : null);
 	$vicbf=$row[0];
 	$vsena=$row[1];
 	$viti=$row[2];
@@ -139,7 +139,7 @@ EOD;
 	//PARAMETROS INSTITUCION
 	$sqlr="SELECT nit, razonsocial FROM configbasica WHERE estado='S'";
 	$resp=mysqli_query($linkbd,$sqlr);
-	while($row=mysqli_fetch_row($resp))
+	while($row=($resp ? mysqli_fetch_row($resp) : null))
 	{
 		$nit=$row[0];
 		$rs=strtoupper($row[1]);
@@ -147,7 +147,7 @@ EOD;
 	//cargar salud
 	$sqlr="SELECT empleado,tercero,SUM(valor) FROM humnomina_saludpension WHERE id_nom='$_POST[numnomp]' AND (tipo='SR' OR tipo='SE') GROUP BY empleado";
 	$resp=mysqli_query($linkbd,$sqlr);
-	while($row=mysqli_fetch_row($resp))
+	while($row=($resp ? mysqli_fetch_row($resp) : null))
 	{
 		$nomter=buscatercero($row[0]);
 		$nomemp=buscatercero($row[1]);
@@ -158,7 +158,7 @@ EOD;
 	//cargar pension
 	$sqlr="SELECT empleado,tercero,SUM(valor) FROM humnomina_saludpension WHERE id_nom='$_POST[numnomp]' AND (tipo='PR' OR tipo='PE' OR tipo='FS') GROUP BY empleado";
 	$resp=mysqli_query($linkbd,$sqlr);
-	while($row=mysqli_fetch_row($resp))
+	while($row=($resp ? mysqli_fetch_row($resp) : null))
 	{
 		$nomter=buscatercero($row[0]);
 		$nomemp=buscatercero($row[1]);
@@ -169,7 +169,7 @@ EOD;
 	//cargar parafiscales
 	$sqlr="SELECT cedulanit,SUM(cajacf),SUM(icbf),SUM(sena),SUM(instecnicos),SUM(esap),SUM(arp) FROM humnomina_det WHERE id_nom='$_POST[numnomp]' GROUP BY cedulanit";
 	$resp=mysqli_query($linkbd,$sqlr);
-	while($row=mysqli_fetch_row($resp))
+	while($row=($resp ? mysqli_fetch_row($resp) : null))
 	{
 		//CCF
 		if(($vcajacomp!='')&&($row[1]>0))
@@ -217,7 +217,7 @@ EOD;
 			$nomter=buscatercero($row[0]);
 			$sqlef="SELECT GROUP_CONCAT(T1.descripcion ORDER BY CONVERT(T1.codrad, SIGNED INTEGER) SEPARATOR '<->') FROM hum_funcionarios T1 WHERE (T1.item = 'NUMARL' OR T1.item = 'NOMARL') AND T1.estado='S' AND (SELECT T2.codfun FROM hum_funcionarios T2 WHERE T2.descripcion='$row[0]' AND T2.estado='S' AND T2.codfun=T1.codfun AND T2.item='DOCTERCERO') GROUP BY T1.codfun ORDER BY CONVERT(T1.codfun, SIGNED INTEGER)";
 			$resef=mysqli_query($linkbd,$sqlef);
-			$rowef = mysqli_fetch_row($resef);
+			$rowef = ($resef ? mysqli_fetch_row($resef) : null);
 			$datosarl = explode('<->', $rowef[0]);
 			$cons=selconsecutivo('hum_reportenominatem','id');
 			$sqlst="INSERT INTO hum_reportenominatem (id,tipo,documfun,nombrefun,documemp,nombreemp,valor) VALUES ('$cons','P6','$row[0]', '$nomter','$datosarl[0]','$datosarl[1]','$row[6]')";
@@ -227,7 +227,7 @@ EOD;
 	//Pagos a funcionarios
 	$sqlr="SELECT cedulanit,tipopago,SUM(netopagar) FROM humnomina_det WHERE id_nom='$_POST[numnomp]' GROUP BY cedulanit,tipopago";
 	$resp=mysqli_query($linkbd,$sqlr);
-	while($row=mysqli_fetch_row($resp))
+	while($row=($resp ? mysqli_fetch_row($resp) : null))
 	{
 		if($row[2]>0)
 		{
@@ -240,16 +240,16 @@ EOD;
 	//descuentos funcionarios
 	$sqlr="SELECT cedulanit,id,valor FROM humnominaretenemp WHERE id_nom='$_POST[numnomp]' AND tipo_des='DS'";
 	$resp=mysqli_query($linkbd,$sqlr);
-	while($row=mysqli_fetch_row($resp))
+	while($row=($resp ? mysqli_fetch_row($resp) : null))
 	{
 		$nomter=buscatercero($row[0]);
 		$cons=selconsecutivo('hum_reportenominatem','id');
 		$sqlret1="SELECT id_retencion FROM humretenempleados WHERE id='$row[1]'";
 		$resret1=mysqli_query($linkbd,$sqlret1);
-		$rowret1=mysqli_fetch_row($resret1);
+		$rowret1=($resret1 ? mysqli_fetch_row($resret1) : null);
 		$sqlret2="SELECT beneficiario, nombre FROM humvariablesretenciones WHERE codigo='$rowret1[0]'";
 		$resret2=mysqli_query($linkbd,$sqlret2);
-		$rowret2=mysqli_fetch_row($resret2);
+		$rowret2=($resret2 ? mysqli_fetch_row($resret2) : null);
 		$nomemp=buscatercero($rowret2[0])." ($rowret2[1])";
 		$sqlst="INSERT INTO hum_reportenominatem (id,tipo,documfun,nombrefun,documemp,nombreemp,valor) VALUES ('$cons','DS','$row[0]', '$nomter','$rowret2[0]','$nomemp','$row[2]')";
 		mysqli_query($linkbd,$sqlst);
@@ -258,14 +258,14 @@ EOD;
 	$totalgeneral=0;
 	$sqlr="SELECT documemp,nombreemp,SUM(valor) FROM hum_reportenominatem WHERE tipo <> 'DS' GROUP BY documemp ORDER BY nombreemp";
 	$resp=mysqli_query($linkbd,$sqlr);
-	while($row=mysqli_fetch_row($resp))
+	while($row=($resp ? mysqli_fetch_row($resp) : null))
 	{
 		$pdf->SetFont('helvetica','IB',10);
 		$pdf->Cell(30,6,"$row[0]",0,0,'L',false,0,0,false,'T','C');
 		$pdf->MultiCell(160,6,$row[1],0,'L',false,1,'','',true,0,false,true,6,'M',false);
 		$sqlr2="SELECT documfun,nombrefun,SUM(valor) FROM hum_reportenominatem WHERE documemp='$row[0]' AND tipo <> 'DS' GROUP BY documfun ORDER BY nombrefun";
 		$resp2=mysqli_query($linkbd,$sqlr2);
-		while($row2=mysqli_fetch_row($resp2))
+		while($row2=($resp2 ? mysqli_fetch_row($resp2) : null))
 		{
 			$pdf->SetFont('helvetica','',9);
 			$pdf->Cell(30,6,"$row2[0]",0,0,'L',false,0,0,false,'T','C');
@@ -280,14 +280,14 @@ EOD;
 	}
 	$sqlr="SELECT documemp,nombreemp,SUM(valor) FROM hum_reportenominatem WHERE tipo = 'DS' GROUP BY documemp ORDER BY nombreemp";
 	$resp=mysqli_query($linkbd,$sqlr);
-	while($row=mysqli_fetch_row($resp))
+	while($row=($resp ? mysqli_fetch_row($resp) : null))
 	{
 		$pdf->SetFont('helvetica','IB',10);
 		$pdf->Cell(30,6,"$row[0]",0,0,'L',false,0,0,false,'T','C');
 		$pdf->MultiCell(160,6,$row[1],0,'L',false,1,'','',true,0,false,true,6,'M',false);
 		$sqlr2="SELECT documfun,nombrefun,SUM(valor) FROM hum_reportenominatem WHERE documemp='$row[0]' AND tipo = 'DS' GROUP BY documfun ORDER BY nombrefun";
 		$resp2=mysqli_query($linkbd,$sqlr2);
-		while($row2=mysqli_fetch_row($resp2))
+		while($row2=($resp2 ? mysqli_fetch_row($resp2) : null))
 		{
 			$pdf->SetFont('helvetica','',9);
 			$pdf->Cell(30,6,"$row2[0]",0,0,'L',false,0,0,false,'T','C');
@@ -306,7 +306,7 @@ EOD;
 	$pdf->ln(16);
 	$sqlr="SELECT cedulanit,(SELECT nombrecargo FROM planaccargos WHERE codcargo='1') FROM planestructura_terceros WHERE codcargo='1' AND estado='S'";
 	$res=mysqli_query($linkbd,$sqlr);
-	$row=mysqli_fetch_row($res);
+	$row=($res ? mysqli_fetch_row($res) : null);
 	$ppto=buscar_empleado($row[0]);
 	$cargo=$row[1];
 	$v=$pdf->gety();

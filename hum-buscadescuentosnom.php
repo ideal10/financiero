@@ -3,7 +3,7 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require 'comun.inc';
 require 'funciones.inc';
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -305,7 +305,7 @@ date_default_timezone_set("America/Bogota");
 			}
 			$sqlr = "SELECT * FROM humvistadescuentos WHERE estado <> '' $crit1 $crit2 $crit3 $crit4";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$_POST['numtop'] = mysqli_num_rows($resp);
+			$_POST['numtop'] = ($resp ? mysqli_num_rows($resp) : 0);
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 			if ($_POST['numres'] != "-1") {
 				$cond2 = "LIMIT " . $_POST['numpos'] . ", " . $_POST['numres'];
@@ -314,7 +314,7 @@ date_default_timezone_set("America/Bogota");
 			}
 			$sqlr = "SELECT * FROM humvistadescuentos WHERE estado <> '' $crit1 $crit2 $crit3 $crit4 $ord01 $ord02 $ord03 $ord04 $ord05 $cond2";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$ntr = mysqli_num_rows($resp);
+			$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 			$con = 1;
 			$numcontrol = $_POST['nummul'] + 1;
 			if ($nuncilumnas == $numcontrol) {
@@ -385,11 +385,11 @@ date_default_timezone_set("America/Bogota");
 						</tr>";
 			$iter = 'saludo1a';
 			$iter2 = 'saludo2';
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 				$con2 = $con + $_POST['numpos'];
 				$sqlrct = "SELECT COUNT(1) FROM humnominaretenemp WHERE id = '$row[0]' AND estado = 'P' AND tipo_des = 'DS'";
 				$resct = mysqli_query($linkbd, $sqlrct);
-				$rowct = mysqli_fetch_row($resct);
+				$rowct = ($resct ? mysqli_fetch_row($resct) : null);
 				$cuotaf = $row[6] - $rowct[0];
 				$estadopg = "";
 				if ($cuotaf == 0 && $row[10] == 'H') {

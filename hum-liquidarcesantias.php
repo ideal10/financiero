@@ -482,7 +482,7 @@ date_default_timezone_set("America/Bogota");
 					echo "</pre></center></td></tr></table>";
 				} else {
 					$id = mysql_insert_id();
-					$tam = count($_POST[totalnetopago]);
+					$tam = count(is_array($_POST[totalnetopago] ?? null) ? $_POST[totalnetopago] : []);
 					//echo "tam:".$tam;
 					$errores = 0;
 					$exitosos = 0;

@@ -3,7 +3,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -261,7 +261,7 @@ date_default_timezone_set("America/Bogota");
 					$codfun = explode('<->', $_POST[funcionarios01]);
 					$iter = 'saludo1a';
 					$iter2 = 'saludo2';
-					for ($x = 0; $x < count($codfun); $x++) {
+					for ($x = 0; $x < count(is_array($codfun ?? null) ? $codfun : []); $x++) {
 						$sqlr = "
 								SELECT codfun, 
 								GROUP_CONCAT(descripcion ORDER BY CONVERT(valor, SIGNED INTEGER) SEPARATOR '<->')
@@ -360,7 +360,7 @@ date_default_timezone_set("America/Bogota");
 					$codfun = explode('<->', $_POST[funcionarios02]);
 					$iter = 'saludo1a';
 					$iter2 = 'saludo2';
-					for ($x = 0; $x < count($codfun); $x++) {
+					for ($x = 0; $x < count(is_array($codfun ?? null) ? $codfun : []); $x++) {
 						$sqlr = "
 								SELECT codfun, 
 								GROUP_CONCAT(descripcion ORDER BY CONVERT(valor, SIGNED INTEGER) SEPARATOR '<->')
@@ -398,7 +398,7 @@ date_default_timezone_set("America/Bogota");
 					$sqlr = "INSERT INTO hum_prenomina (codigo,fecha,mes,vigencia,estado) VALUES ('$consec','$fechap','$_POST[periodo]', '$_POST[vigencia]','S')";
 
 					if (mysql_query($sqlr, $linkbd)) {
-						for ($x = 0; $x < count($_POST[codigofun]); $x++) {
+						for ($x = 0; $x < count(is_array($_POST[codigofun] ?? null) ? $_POST[codigofun] : []); $x++) {
 							$consdet = selconsecutivo('hum_prenomina_det', 'id_det');
 							$sqlr = "INSERT INTO hum_prenomina_det (id_det,codigo,mes,vigencia,codigofun,cargofun,salarifun,documefun, nombrefun,doceps,docarl,docafp,docfdc,ccfun,perliq,diast,diasi,diasv,fondopensionestipo,pcesantias,estado) VALUES ('$consdet','$consec', '$_POST[periodo]','$_POST[vigencia]','" . $_POST[codigofun][$x] . "','" . $_POST[cargofun][$x] . "','" . $_POST[salarifun][$x] . "','" . $_POST[documefun][$x] . "','" . $_POST[nombrefun][$x] . "','" . $_POST[doceps][$x] . "','" . $_POST[docarl][$x] . "','" . $_POST[docafp][$x] . "','" . $_POST[docfdc][$x] . "','" . $_POST[ccfun][$x] . "','" . $_POST[perliq][$x] . "','" . $_POST[diast][$x] . "','" . $_POST[diasi][$x] . "','" . $_POST[diasv][$x] . "','" . $_POST[fondopensionestipo][$x] . "','" . $_POST[pcesantias][$x] . "','S')";
 							mysql_query($sqlr, $linkbd);

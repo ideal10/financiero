@@ -3,7 +3,7 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
@@ -193,11 +193,11 @@ date_default_timezone_set("America/Bogota");
 			}
 			$sqlr = "SELECT * FROM hum_prenomina";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$_POST['numtop'] = mysqli_num_rows($resp);
+			$_POST['numtop'] = ($resp ? mysqli_num_rows($resp) : 0);
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 			$sqlr = "SELECT * FROM hum_prenomina ORDER BY codigo DESC LIMIT " . $_POST['numpos'] . "," . $_POST['numres'];
 			$resp = mysqli_query($linkbd, $sqlr);
-			$ntr = mysqli_num_rows($resp);
+			$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 			$con = 1;
 			$numcontrol = $_POST['nummul'] + 1;
 			if ($nuncilumnas == $numcontrol) {
@@ -263,7 +263,7 @@ date_default_timezone_set("America/Bogota");
 						</tr>";
 			$iter = 'saludo1a';
 			$iter2 = 'saludo2';
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 				if ($row[7] == 'S') {
 					$imgsem = "src='imagenes/sema_verdeON.jpg' title='Activa'";
 					$coloracti = "#0F0";
@@ -274,11 +274,11 @@ date_default_timezone_set("America/Bogota");
 					$_POST['lswitch1'][$row[0]] = 1;
 				}
 				$sqlr1 = "SELECT count(diasi) FROM hum_prenomina_det WHERE diasi > '0' AND codigo = '$row[0]'";
-				$row1 = mysqli_fetch_row(mysqli_query($linkbd, $sqlr1));
+				$row1 = (($__q = mysqli_query($linkbd, $sqlr1)) ? mysqli_fetch_row($__q) : null);
 				$sqlr2 = "SELECT count(diasv) FROM hum_prenomina_det WHERE diasv > '0' AND codigo = '$row[0]'";
-				$row2 = mysqli_fetch_row(mysqli_query($linkbd, $sqlr2));
+				$row2 = (($__q = mysqli_query($linkbd, $sqlr2)) ? mysqli_fetch_row($__q) : null);
 				$sqlr3 = "SELECT count(codigofun) FROM hum_prenomina_det WHERE codigo	= '$row[0]'";
-				$row3 = mysqli_fetch_row(mysqli_query($linkbd, $sqlr3));
+				$row3 = (($__q = mysqli_query($linkbd, $sqlr3)) ? mysqli_fetch_row($__q) : null);
 				if ($row[4] == 0 && $row[7] == 'S') {
 					$imgedi = "<img src='imagenes/b_edit.png' title='Editar' class='icoop' onClick=\"location.href='hum-prepararnominaeditar.php?idpre=$row[0]'\"/>";
 					$imgdes = "<img src='imagenes/flechades.png' title='Deshacer No: $row[0]' onClick=\"fundeshacer('$row[0]')\" class='icoop'/>";

@@ -4,7 +4,7 @@ header("Content-Type: text/html;charset=utf8");
 require 'comun.inc';
 require 'funciones.inc';
 require 'conversor.php';
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -270,7 +270,7 @@ $scrtop = 20 * $totreg;
 			$_POST['idcomp'] = $_GET['idinca'];
 			$sqlr = "SELECT * FROM hum_incapacidades WHERE num_inca = '" . $_POST['idcomp'] . "'";
 			$res = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($res);
+			$row = ($res ? mysqli_fetch_row($res) : null);
 			$_POST['fecha'] = date('d-m-Y', strtotime($row[1]));
 			$_POST['vigenciat'] = $row[2];
 			$_POST['tercero'] = $row[3];
@@ -286,7 +286,7 @@ $scrtop = 20 * $totreg;
 			$_POST['swparafiscal'] = $row[14];
 			$sql1 = "SELECT * FROM hum_incapacidades_det WHERE estado = 'S' AND num_inca = '" . $_POST['idcomp'] . "'";
 			$res1 = mysqli_query($linkbd, $sql1);
-			while ($row1 = mysqli_fetch_row($res1)) {
+			while ($row1 = ($res1 ? mysqli_fetch_row($res1) : null)) {
 				$_POST['idinca'][] = $row1[0];
 				$_POST['viginca'][] = $row1[4];
 				$_POST['mesinca'][] = $row1[5];
@@ -298,12 +298,12 @@ $scrtop = 20 * $totreg;
 			}
 			$sqlr = "SELECT salario FROM admfiscales WHERE vigencia = '" . $_POST['vigenciat'] . "'";
 			$resp = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 				$_POST['salmin'] = $row[0];
 			}
 			$sqlb = "SELECT MIN(num_inca),MAX(num_inca) FROM hum_incapacidades";
 			$resb = mysqli_query($linkbd, $sqlb);
-			$rowb = mysqli_fetch_array($resb);
+			$rowb = ($resb ? mysqli_fetch_array($resb) : null);
 			$_POST['maximo'] = $rowb[1];
 			$_POST['minimo'] = $rowb[0];
 			$_POST['ideliminar'] = "";
@@ -349,7 +349,7 @@ $scrtop = 20 * $totreg;
 						<?php
 						$sqlr = "Select * from dominios where tipo = 'S' and nombre_dominio LIKE 'LICENCIAS' ";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if ($row[1] == $_POST['tipoinca']) {
 								echo "<option value='$row[1]' SELECTED>$row[0]</option>";
 							} else {
@@ -368,7 +368,7 @@ $scrtop = 20 * $totreg;
 						<?php
 						$sqlr = "SELECT * FROM meses WHERE estado = 'S' ";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if ($row[0] == $_POST['periodo']) {
 								echo "<option value='$row[0]' SELECTED>$row[1]</option>";
 								$_POST['periodonom'] = $row[1];
@@ -389,7 +389,7 @@ $scrtop = 20 * $totreg;
 						<?php
 						$sqlr = "SELECT codigo,porcentaje FROM hum_porcentajesinca WHERE estado='S' ";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if ($row[0] == @$_POST['porcinca']) {
 								echo "<option value='$row[0]' SELECTED>$row[1]%</option>";
 							} else {
@@ -646,7 +646,7 @@ $scrtop = 20 * $totreg;
 				$co = "saludo1a";
 				$co2 = "saludo2";
 				$sumtotal = 0;
-				$_POST['totalinca'] = count($_POST['valorinca']);
+				$_POST['totalinca'] = count(is_array($_POST['valorinca'] ?? null) ? $_POST['valorinca'] : []);
 				$_POST['mestemp'] = "";
 				$_POST['mesletras'] = "";
 				$_POST['totaldiasinca'] = 0;
@@ -740,7 +740,7 @@ $scrtop = 20 * $totreg;
 					}
 				}
 				$ideli = explode('<->', $_POST['ideliminar']);
-				$totaleli = count($ideli);
+				$totaleli = count(is_array($ideli ?? null) ? $ideli : []);
 				for ($y = 0; $y < $totaleli; $y++) {
 					$sqlr1 = "UPDATE hum_incapacidades_det SET estado = 'D' WHERE id_det = '$ideli[$y]'";
 					//$sqlr1 = "DELETE FROM `hum_incapacidades_det` WHERE id_det = '$ideli[$y]'";

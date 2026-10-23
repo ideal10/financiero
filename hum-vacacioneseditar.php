@@ -198,7 +198,7 @@ $scrtop = 20 * $totreg;
 			$_POST['idcomp'] = $_GET['idvaca'];
 			$sqlr = "SELECT * FROM hum_vacaciones WHERE num_vaca = '" . $_POST['idcomp'] . "'";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($resp);
+			$row = ($resp ? mysqli_fetch_row($resp) : null);
 			$_POST['fecha'] = $row[1];
 			$_POST['vigenciat'] = $row[2];
 			$_POST['tercero'] = $row[3];
@@ -212,7 +212,7 @@ $scrtop = 20 * $totreg;
 			$_POST['swparafiscal'] = $row[12];
 			$sqlr = "SELECT * FROM hum_vacaciones_det WHERE num_vaca = '" . $_POST['idcomp'] . "' AND estado != 'D'";
 			$resp = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 				$_POST['idinca'][] = $row[0];
 				$_POST['viginca'][] = $row[3];
 				$_POST['mesinca'][] = $row[4];
@@ -222,7 +222,7 @@ $scrtop = 20 * $totreg;
 			}
 			$sqlr = "SELECT salario FROM admfiscales WHERE vigencia = '" . $_POST['vigenciat'] . "'";
 			$resp = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 				$_POST['salmin'] = $row[0];
 			}
 			$_POST['ideliminar'] = "";
@@ -236,7 +236,7 @@ $scrtop = 20 * $totreg;
 		}
 		$sqlb = "SELECT MIN(num_vaca),MAX(num_vaca) FROM hum_vacaciones";
 		$resb = mysqli_query($linkbd, $sqlb);
-		$rowb = mysqli_fetch_array($resb);
+		$rowb = ($resb ? mysqli_fetch_array($resb) : null);
 		$_POST['maximo'] = $rowb[1];
 		$_POST['minimo'] = $rowb[0];
 		?>
@@ -277,7 +277,7 @@ $scrtop = 20 * $totreg;
 						<?php
 						$sqlr = "SELECT * FROM meses WHERE estado = 'S'";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if ($row[0] == $_POST['periodo']) {
 								echo "<option value='$row[0]' SELECTED>$row[1]</option>";
 								$_POST['periodonom'] = $row[1];
@@ -391,7 +391,7 @@ $scrtop = 20 * $totreg;
 				$co = "saludo1a";
 				$co2 = "saludo2";
 				$sumtotal = 0;
-				$_POST['totalinca'] = count($_POST['valorinca']);
+				$_POST['totalinca'] = count(is_array($_POST['valorinca'] ?? null) ? $_POST['valorinca'] : []);
 				$_POST['mestemp'] = "";
 				$_POST['mesletras'] = "";
 				$_POST['totaldiasinca'] = 0;
@@ -483,7 +483,7 @@ $scrtop = 20 * $totreg;
 					}
 				}
 				$ideli = explode('<->', $_POST['ideliminar']);
-				$totaleli = count($ideli);
+				$totaleli = count(is_array($ideli ?? null) ? $ideli : []);
 				for ($y = 0; $y < $totaleli; $y++) {
 					$sqlr1 = "UPDATE hum_vacaciones_det SET estado = 'D' WHERE id_det = '$ideli[$y]'";
 					mysqli_query($linkbd, $sqlr1);

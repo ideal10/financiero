@@ -3,7 +3,7 @@
 	require "comun.inc";
 	require "funciones.inc";
 	require 'funcionesnomima.inc';
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$listatipopago = unserialize($_POST['lista_tipopago']);
 	$listatcodigofuncionario = unserialize($_POST['lista_codigofuncionario']);
 	$listaempleados = unserialize($_POST['lista_empleados']);
@@ -118,7 +118,7 @@
 			->setCellValue('AC2', 'INS. TECNICOS')
 			->setCellValue('AD2', 'ESAP');
 	$i=3;
-	for($ii=0;$ii<count ($listaempleados);$ii++)
+	for($ii=0;$ii<count(is_array($listaempleados ?? null) ? $listaempleados : []);$ii++)
 	{	
 		$nomfuncionario = $listaempleados[$ii];
 		if($listatipopago[$ii] == 'NN'){$tipopa = 'NETO TOTAL';}
@@ -269,7 +269,7 @@
 		if (!in_array($listatcodigofuncionario[$x], $vecmarca))
 		{
 			$vecmarca[]=$listatcodigofuncionario[$x];
-			for ($xy=0;$xy<count($listatcodigofuncionario);$xy++)
+			for ($xy=0;$xy<count(is_array($listatcodigofuncionario ?? null) ? $listatcodigofuncionario : []);$xy++)
 			{	
 				if($listatcodigofuncionario[$x]==$listatcodigofuncionario[$xy]) 
 				{
@@ -373,7 +373,7 @@
             ->setCellValue('D2', 'VALOR')
 			->setCellValue('E2', 'DESCRIPCION APORTE');
 	$i=3;
-	for($ii=0;$ii<count ($_POST['codpara']);$ii++)
+	for($ii=0;$ii<count(is_array($_POST['codpara'] ?? null) ? $_POST['codpara'] : []);$ii++)
 	{
 		if ($_POST['tipopara'][$ii]=="A"){$tipoaporte="APORTES EMPRESA";}
 		else{$tipoaporte="APORTE EMPLEADOS";}
@@ -467,7 +467,7 @@
 			->setCellValue('C2', 'VALOR')
             ->setCellValue('D2', 'SALDO');
 	$i=3;
-	for($ii=0;$ii<count ($_POST['rubrosp']);$ii++)
+	for($ii=0;$ii<count(is_array($_POST['rubrosp'] ?? null) ? $_POST['rubrosp'] : []);$ii++)
 	{
 		$objPHPExcel->setActiveSheetIndex(3)
 		->setCellValueExplicit ("A$i", $_POST['rubrosp'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)

@@ -3,7 +3,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -885,7 +885,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				}
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
-				$cdtll = count($_POST[dcuentasp]);
+				$cdtll = count(is_array($_POST[dcuentasp] ?? null) ? $_POST[dcuentasp] : []);
 				$_POST[condeta] = $cdtll;
 				for ($x = 0; $x < $cdtll; $x++) {
 					echo "
@@ -948,7 +948,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 					//****COMPUESTO	
 					$sqlr = "DELETE FROM humvariables_det WHERE tipoconce='C' AND codigo ='$_POST[codigo]' AND vigencia='$vigusu'";
 					mysql_query($sqlr, $linkbd);
-					for ($x = 0; $x < count($_POST[dcuentasp]); $x++) {
+					for ($x = 0; $x < count(is_array($_POST[dcuentasp] ?? null) ? $_POST[dcuentasp] : []); $x++) {
 						$sqlr = "INSERT INTO humvariables_det (codigo,concepto,modulo,tipoconce,cc,cuentacon,cuentapres,estado, vigencia)VALUES ('$_POST[codigo]','" . $_POST[dconceptos][$x] . "','2', 'C', '" . $_POST[dccs][$x] . "', '" . $_POST[dcuentas][$x] . "' ,'" . $_POST[dcuentasp][$x] . "','S', $vigusu)";
 						if (!mysql_query($sqlr, $linkbd)) {
 							echo "<script>despliegamodalm('visible','2','Manejador de Errores de la Clase BD humvariables_det, No se pudo ejecutar la petici�n');</script>";

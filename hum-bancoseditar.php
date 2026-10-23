@@ -3,7 +3,7 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require 'comun.inc';
 require 'funciones.inc';
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -196,7 +196,7 @@ date_default_timezone_set("America/Bogota");
 		if ($_POST['oculto'] == "") {
 			$sqlr = "SELECT * FROM hum_bancosfun WHERE codigo='$_GET[idban]'";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($resp);
+			$row = ($resp ? mysqli_fetch_row($resp) : null);
 			$_POST['codban'] = $_POST['codaux'] = $row[0];
 			$_POST['nomban'] = $row[1];
 			$_POST['onoffswitch'] = $row[2];
@@ -208,7 +208,7 @@ date_default_timezone_set("America/Bogota");
 			if ($_POST['codaux'] != $_POST['codban']) {
 				$sqlr = "SELECT codigo FROM hum_bancosfun WHERE codigo='$_POST[codban]'";
 				$resultado = mysqli_query($linkbd, $sqlr);
-				if (mysqli_num_rows($resultado) > 0) {
+				if (($resultado ? mysqli_num_rows($resultado) : 0) > 0) {
 					echo "<script>despliegamodalm('visible','2','Ya existe este código de banco Nº $_POST[codban]');</script>";
 					$_POST['validaco'] = "0";
 					$_POST['codban'] = $_POST['codaux'];

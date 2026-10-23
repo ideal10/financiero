@@ -3,7 +3,7 @@
 	require_once("tcpdf/tcpdf_include.php");
 	require('comun.inc');
 	require('funciones.inc');
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	class MYPDF extends TCPDF 
 	{
 		public function Header()
@@ -94,7 +94,7 @@
 	$listafuncionario=unserialize($_POST['lista_funcionarios']);
 	$listanomdescuento=unserialize($_POST['lista_nomdescuentos']);
 	$listavaldescuento=unserialize($_POST['lista_valdescuentos']);
-	for($ii=0;$ii<count ($listanomina);$ii++)
+	for($ii=0;$ii<count(is_array($listanomina ?? null) ? $listanomina : []);$ii++)
 	{
 		$pdf->SetFillColor(255,255,255);
 		$pdf->SetFont('helvetica','I',8);

@@ -2,7 +2,7 @@
 	require_once 'PHPExcel/Classes/PHPExcel.php';
 	require 'comun.inc';
 	require 'funciones.inc';
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$linkbd=conectar_v7();
 	error_reporting(E_ALL);
 ini_set('display_errors', '1');
@@ -97,12 +97,12 @@ ini_set('display_errors', '1');
 	$sqlr="SELECT * FROM humvistadescuentos WHERE estado<>'' $crit1 $crit2 $crit3 $ord01 $ord02 $ord03 $ord04 $ord05";
 	$resp = mysqli_query($linkbd,$sqlr);
 	$i=3;
-	while ($row =mysqli_fetch_row($resp)) 
+	while ($row =($resp ? mysqli_fetch_row($resp) : null)) 
  	{
 		//$con2=$con+ $_POST['numpos'];
 		$sqlrct="SELECT COUNT(1) FROM humnominaretenemp WHERE id='$row[0]' AND estado='P' AND tipo_des='DS'";
 		$resct=mysqli_query($linkbd,$sqlrct);
-		$rowct=mysqli_fetch_row($resct);
+		$rowct=($resct ? mysqli_fetch_row($resct) : null);
 		$cuotaf=$row[6]-$rowct[0];
 		if($cuotaf==0 && $row[10]=='H')
 		{

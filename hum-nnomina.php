@@ -3,7 +3,7 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=iso-8859-1");
 require 'comun.inc';
 require 'funciones.inc';
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 date_default_timezone_set("America/Bogota");
 ?>
@@ -90,7 +90,7 @@ date_default_timezone_set("America/Bogota");
 			}
 			$sqlr = "SELECT * FROM humnomina WHERE estado='P' $crit1 $crit2";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$_POST['numtop'] = mysqli_num_rows($resp);
+			$_POST['numtop'] = ($resp ? mysqli_num_rows($resp) : 0);
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 			$sqlr = "SELECT * FROM humnomina WHERE estado='P' $crit1 $crit2 ORDER BY id_nom DESC, vigencia DESC LIMIT " . $_POST['numpos'] . "," . $_POST['numres'];
 			$resp = mysqli_query($linkbd, $sqlr);
@@ -150,7 +150,7 @@ date_default_timezone_set("America/Bogota");
 							<td class='titulos2'>Mes</td>
 							<td class='titulos2' colspan='2' style='width:25%'>Fecha</td>
 						</tr>";
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 				$mes = mesletras($row[3]);
 				echo "
 						<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"

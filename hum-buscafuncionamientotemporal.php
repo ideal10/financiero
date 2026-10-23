@@ -10,7 +10,7 @@ require "validaciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
@@ -175,7 +175,7 @@ date_default_timezone_set("America/Bogota");
 					//sacar el consecutivo 
 					$sqlr = "select *from conceptoscontables where conceptoscontables.tipo='FT' and conceptoscontables.modulo='2' " . $crit1 . " order by conceptoscontables.codigo";
 					$resp = mysqli_query($linkbd, $sqlr);
-					$ntr = mysqli_num_rows($resp);
+					$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 					$_POST['numtop'] = $ntr;
 					$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 					$sqlr = "select *from conceptoscontables where conceptoscontables.tipo='FT' and conceptoscontables.modulo='2' " . $crit1 . " order by conceptoscontables.codigo " . $cond2;
@@ -251,10 +251,10 @@ date_default_timezone_set("America/Bogota");
 					$iter = 'saludo1a';
 					$iter2 = 'saludo2';
 					$filas = 1;
-					while ($row = mysqli_fetch_row($resp)) {
+					while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 						$sq = "select fechainicial from conceptoscontables_det where codigo='$row[0]' and modulo='$row[2]' and tipo='$row[3]'";
 						$rs = mysqli_query($linkbd, $sq);
-						$rw = mysqli_fetch_row($rs);
+						$rw = ($rs ? mysqli_fetch_row($rs) : null);
 						if ($gidcta != "") {
 							if ($gidcta == $row[0]) {
 								$estilo = 'background-color: yellow;';

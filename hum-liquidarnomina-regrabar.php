@@ -1510,7 +1510,7 @@ date_default_timezone_set("America/Bogota");
 			$lastday = mktime(0, 0, 0, $_POST[periodo], 1, $_POST[vigenomi]);
 			$sqlr = "insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($id,4,'$fechaf','CAUSACION $primanom MES $meslnomina',0,0,0,0,'1')";
 			mysql_query($sqlr, $linkbd);
-			for ($x = 0; $x < count($listacuentas); $x++) {
+			for ($x = 0; $x < count(is_array($listacuentas ?? null) ? $listacuentas : []); $x++) {
 				$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('4 $id','$listacuentas[$x]','$listaterceros[$x]','$listaccs[$x]','$listadetalles[$x]','','$listadebitos[$x]','$listacreditos[$x]','1', '$_POST[vigenomi]')";
 				mysql_query($sqlr, $linkbd);
 			}

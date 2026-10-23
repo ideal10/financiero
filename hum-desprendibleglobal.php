@@ -4,7 +4,7 @@ header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
 require 'funcionesnomima.inc';
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -239,7 +239,7 @@ date_default_timezone_set("America/Bogota");
 				$resp = mysqli_query($linkbd, $sqlr);
 				$co = "saludo1a";
 				$co2 = "saludo2";
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 					$auxalimen = $salabasico = 0;
 					$vmes = mesletras($row[1]);
 
@@ -249,7 +249,7 @@ date_default_timezone_set("America/Bogota");
 					} else {
 						$sqlax = "SELECT netopagar FROM humnomina_det WHERE id_nom='$row[0]' AND cedulanit = '" . $_POST['tercero'] . "' AND tipopago='07'";
 						$resax = mysqli_query($linkbd, $sqlax);
-						while ($rowax = mysqli_fetch_row($resax)) {
+						while ($rowax = ($resax ? mysqli_fetch_row($resax) : null)) {
 							$auxalimen = $rowax[0];
 							$salabasico = $row[5] - $rowax[0];
 						}

@@ -2,7 +2,7 @@
 	require_once 'PHPExcel/Classes/PHPExcel.php';
 	require 'comun.inc';
 	require 'funciones.inc';
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$objPHPExcel = new PHPExcel();
 	$objPHPExcel->getProperties()
 		->setCreator("SPID")
@@ -71,7 +71,7 @@
         ->setCellValue('X2', 'CESANTÍAS ANUAL')
         ->setCellValue('Y2', 'INTERESES SOBRE CESANTÍAS ANUAL');
     
-    $totallista = count($_POST['nom01']);
+    $totallista = count(is_array($_POST['nom01'] ?? null) ? $_POST['nom01'] : []);
     $i=3;
     for($x=0; $x < $totallista;$x++){
 		$objPHPExcel->setActiveSheetIndex(0)

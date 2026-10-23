@@ -2,7 +2,7 @@
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -186,7 +186,7 @@ date_default_timezone_set("America/Bogota");
 		$_POST['valor'] = 0;
 		$sqlr = "SELECT MAX(RIGHT(codigo,2)) FROM humvariablesretenciones ORDER BY codigo Desc";
 		$res = mysqli_query($linkbd, $sqlr);
-		$row = mysqli_fetch_row($res);
+		$row = ($res ? mysqli_fetch_row($res) : null);
 		$_POST['codigo'] = $row[0] + 1;
 		if (strlen($_POST['codigo']) == 1) {
 			$_POST['codigo'] = '0' . $_POST['codigo'];
@@ -334,7 +334,7 @@ date_default_timezone_set("America/Bogota");
 				}
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
-				$cdtll = count($_POST['dcuentas']);
+				$cdtll = count(is_array($_POST['dcuentas'] ?? null) ? $_POST['dcuentas'] : []);
 				$_POST['condeta'] = $cdtll;
 				for ($x = 0; $x < $cdtll; $x++) {
 					echo "
@@ -364,7 +364,7 @@ date_default_timezone_set("America/Bogota");
 				} else {
 
 					//****COMPUESTO	
-					for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+					for ($x = 0; $x < count(is_array($_POST['dcuentas'] ?? null) ? $_POST['dcuentas'] : []); $x++) {
 						$sqlr = "insert into humvariablesretenciones_det (codigo,tipo,tipocuenta,cuenta,debito,credito,estado,modulo,fechainicial) values ('$_POST[codigo]','R','N','" . $_POST['dcuentas'][$x] . "','" . $_POST['ddebitos'][$x] . "','" . $_POST['dcreditos'][$x] . "','S','2','" . $_POST['dfechas'][$x] . "')";
 						if (!mysqli_query($linkbd, $sqlr)) {
 							echo "<script>despliegamodalm('visible','2','Manejador de Errores de la Clase BD, No se pudo ejecutar la petici�n: humvariablesretenciones_det');</script>";

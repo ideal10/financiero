@@ -142,12 +142,12 @@
 						if($_POST['cambioestado'] == "1")
 						{
 							$sqlr = "UPDATE ccpethumvariables SET estado = 'S' WHERE codigo = '".$_POST['idestado']."'";
-							mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
+							(($__q = mysqli_query($linkbd, $sqlr)) ? mysqli_fetch_row($__q) : null);
 						}
 						else 
 						{
 							$sqlr = "UPDATE ccpethumvariables SET estado = 'N' WHERE codigo = '".$_POST['idestado']."'";
-							mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
+							(($__q = mysqli_query($linkbd, $sqlr)) ? mysqli_fetch_row($__q) : null);
 						}
 					}
 					//*****************************************************************
@@ -186,7 +186,7 @@
 						if ($_POST['nombre'] != ""){$crit1 = "WHERE concat_ws(' ', codigo, nombre) LIKE '%".$_POST['nombre']."%'";}
 						$sqlr = "SELECT * FROM ccpethumvariables $crit1";
 						$resp = mysqli_query($linkbd,$sqlr);
-						$_POST['numtop'] = mysqli_num_rows($resp);
+						$_POST['numtop'] = ($resp ? mysqli_num_rows($resp) : 0);
 						$nuncilumnas = ceil($_POST['numtop']/$_POST['numres']);
 						$cond2 = "";
 						if ($_POST['numres'] != "-1"){$cond2 = "LIMIT ".$_POST['numpos'].", ".$_POST['numres'];}
@@ -239,7 +239,7 @@
 						$iter = 'saludo1a';
 						$iter2 = 'saludo2';
 						$filas = 1;
-						while ($row = mysqli_fetch_row($resp))
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null))
 						{
 							$con2 = $con + $_POST['numpos'];
 							if($row[3] == 'S')

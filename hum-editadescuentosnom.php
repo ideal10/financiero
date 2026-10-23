@@ -3,7 +3,7 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require 'comun.inc';
 require 'funciones.inc';
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -159,12 +159,12 @@ $filnum = $_GET['filnum'];
 		if (!$_POST['oculto']) {
 			$sqlb = "SELECT MIN(id),MAX(id) FROM humretenempleados";
 			$resb = mysqli_query($linkbd, $sqlb);
-			$rowb = mysqli_fetch_array($resb);
+			$rowb = ($resb ? mysqli_fetch_array($resb) : null);
 			$_POST['maximo'] = $rowb[1];
 			$_POST['minimo'] = $rowb[0];
 			$sqlr = "SELECT * FROM humretenempleados WHERE id='" . $_GET['idr'] . "'";
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($res)) {
+			while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 				$_POST['codigo'] = $row[0];
 				$_POST['nombre'] = $row[1];
 				$_POST['modopago'] = $row[14];
@@ -185,7 +185,7 @@ $filnum = $_GET['filnum'];
 			}
 			$sql = "SELECT COUNT(1) FROM humnominaretenemp WHERE id = '" . $_POST['codigo'] . "' AND estado = 'P' AND tipo_des = 'DS'";
 			$res = mysqli_query($linkbd, $sql);
-			$row = mysqli_fetch_row($res);
+			$row = ($res ? mysqli_fetch_row($res) : null);
 			$_POST['npagos'] = $row[0];
 		}
 		?>
@@ -328,7 +328,7 @@ $filnum = $_GET['filnum'];
 								";
 						$sqlr = "SELECT codigo,nombre,estado FROM humvariablesretenciones WHERE estado = 'S' order by codigo";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if ($_POST['retencion'] == $row[0]) {
 								echo "<option value='$row[0]' SELECTED>$row[0] - $row[2] - $row[1]</option>";
 								$_POST['retencionom'] = "$row[0] - $row[2] - $row[1]";
@@ -346,7 +346,7 @@ $filnum = $_GET['filnum'];
 								";
 						$sqlr = "SELECT id, nombre, estado FROM tesomediodepagossf WHERE estado = 'S' order by id";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if ($_POST['retencion'] == $row[0]) {
 								echo "<option value='$row[0]' SELECTED>$row[0] - $row[2] - $row[1]</option>";
 								$_POST['retencionom'] = "$row[0] - $row[2] - $row[1]";
@@ -370,7 +370,7 @@ $filnum = $_GET['filnum'];
 						<?php
 						$sqlr = "SELECT codigo,nombre FROM ccpethumvariables WHERE estado='S'";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if (in_array($row[0], $vtiponum)) {
 								$vartip = "S";
 							} else {
@@ -433,12 +433,12 @@ $filnum = $_GET['filnum'];
 					$cont = 1;
 					$sql = "SELECT T1.id_nom,T1.id_des,T1.ncta,T1.valor,T2.fecha,T2.mes FROM humnominaretenemp AS T1 INNER JOIN humnomina AS T2 ON T1.id_nom = T2.id_nom WHERE T1.id = '" . $_POST['codigo'] . "' AND T1.estado = 'P' AND T1.tipo_des = 'DS'";
 					$res = mysqli_query($linkbd, $sql);
-					while ($row = mysqli_fetch_row($res)) {
+					while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 						$fechanomina = date('d-m-Y', strtotime($row[4]));
 						$mesnomina = mesletras($row[5]);
 						$sqleg = "SELECT T1.id_egreso, T1.ntercero_det, T1.cuentap, T2.fecha FROM tesoegresosnomina_det AS T1 INNER JOIN tesoegresosnomina AS T2  ON T1.id_egreso = T2.id_egreso WHERE T1.id_orden = '$row[0]' AND T1.ndes = '" . $_POST['codigo'] . "' AND T1.tipo = 'DS'";
 						$reseg = mysqli_query($linkbd, $sqleg);
-						$roweg = mysqli_fetch_row($reseg);
+						$roweg = ($reseg ? mysqli_fetch_row($reseg) : null);
 						$egreso = "$roweg[0]";
 						$tercerore = "$roweg[1]";
 						$cuentapre = "$roweg[2]";

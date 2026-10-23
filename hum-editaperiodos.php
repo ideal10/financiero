@@ -3,7 +3,7 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -143,7 +143,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		}
 		$sqlr = "select * from  humperiodos ORDER BY id_periodo DESC";
 		$res = mysqli_query($linkbd, $sqlr);
-		$r = mysqli_fetch_row($res);
+		$r = ($res ? mysqli_fetch_row($res) : null);
 		$_POST['maximo'] = $r[0];
 
 		if ($_POST['oculto'] == "") {
@@ -158,7 +158,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			}
 
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($r = mysqli_fetch_row($res)) {
+			while ($r = ($res ? mysqli_fetch_row($res) : null)) {
 				$_POST['codigo'] = $r[0];
 				$_POST['nombre'] = $r[1];
 				$_POST['dias'] = $r[2];
@@ -168,7 +168,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		if ($_POST['oculto'] != "2") {
 			$sqlr = "select * from humperiodos where id_periodo ='$_POST[codigo]'";
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($res)) {
+			while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 				$_POST['codigo'] = $row[0];
 				$_POST['nombre'] = $row[1];
 				$_POST['dias'] = $row[2];
@@ -178,12 +178,12 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		//NEXT
 		$sqln = "select *from humperiodos where id_periodo > '$_POST[codigo]' ORDER BY id_periodo ASC LIMIT 1";
 		$resn = mysqli_query($linkbd, $sqln);
-		$row = mysqli_fetch_row($resn);
+		$row = ($resn ? mysqli_fetch_row($resn) : null);
 		$next = $row[0];
 		//PREV
 		$sqlp = "select *from humperiodos where id_periodo < '$_POST[codigo]' ORDER BY id_periodo DESC LIMIT 1";
 		$resp = mysqli_query($linkbd, $sqlp);
-		$row = mysqli_fetch_row($resp);
+		$row = ($resp ? mysqli_fetch_row($resp) : null);
 		$prev = $row[0];
 		?>
 		<table class="inicio" align="center">

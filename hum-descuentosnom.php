@@ -3,7 +3,7 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require 'comun.inc';
 require 'funciones.inc';
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -212,7 +212,7 @@ date_default_timezone_set("America/Bogota");
 								";
 						$sqlr = "SELECT codigo,nombre,estado FROM humvariablesretenciones WHERE estado = 'S' order by codigo";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if ($_POST['retencion'] == $row[0]) {
 								echo "<option value='$row[0]' SELECTED>$row[0] - $row[2] - $row[1]</option>";
 								$_POST['retencionom'] = "$row[0] - $row[2] - $row[1]";
@@ -230,7 +230,7 @@ date_default_timezone_set("America/Bogota");
 								";
 						$sqlr = "SELECT id, nombre, estado FROM tesomediodepagossf WHERE estado = 'S' order by id";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if ($_POST['retencion'] == $row[0]) {
 								echo "<option value='$row[0]' SELECTED>$row[0] - $row[2] - $row[1]</option>";
 								$_POST['retencionom'] = "$row[0] - $row[2] - $row[1]";
@@ -252,7 +252,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "SELECT codigo,nombre FROM ccpethumvariables WHERE estado='S'";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if (in_array($row[0], $vtiponum)) {
 								$vartip = "S";
 							} else {

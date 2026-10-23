@@ -1383,7 +1383,7 @@
 						$sqlr = "insert into humcomprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito, diferencia,estado) values ('$id','4','$fechaf','CAUSACION NOMINA MES " . strtoupper(strftime('%B', $lastday)) . "',0,0,0,0,'1')";
 						mysql_query($sqlr, $linkbd);
 						//echo "<br>sq:  $sqlr";
-						for ($x = 0; $x < count($listasalariobasico); $x++) {
+						for ($x = 0; $x < count(is_array($listasalariobasico ?? null) ? $listasalariobasico : []); $x++) {
 							$excluido = esta_en_array($_POST[liqempleados], $_POST[ccemp][$x]);
 							if ($excluido != 1) {
 								//*****  datos nomina del empleado *****	 
@@ -1421,7 +1421,7 @@
 										$ctacont = $rowh[1];
 										$concepto = $rowh[0];
 										$cuentas = concepto_cuentas($concepto, 'H', 2, $_POST[centrocosto][$x]);
-										$tam = count($cuentas);
+										$tam = count(is_array($cuentas ?? null) ? $cuentas : []);
 										for ($cta = 0; $cta < $tam; $cta++) {
 											if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][2] == 'S') {
 												$ctacont = $cuentas[$cta][0];
@@ -1446,7 +1446,7 @@
 											$ctacont = $rowh[1];
 											$concepto = $rowh[0];
 											$cuentas = concepto_cuentas($concepto, 'H', 2, $_POST[centrocosto][$x]);
-											$tam = count($cuentas);
+											$tam = count(is_array($cuentas ?? null) ? $cuentas : []);
 											for ($cta = 0; $cta < $tam; $cta++) {
 												if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][2] == 'S') {
 													$ctacont = $cuentas[$cta][0];
@@ -1472,7 +1472,7 @@
 											$ctacont = $rowh[1];
 											$concepto = $rowh[0];
 											$cuentas = concepto_cuentas($concepto, 'H', 2, $_POST[centrocosto][$x]);
-											$tam = count($cuentas);
+											$tam = count(is_array($cuentas ?? null) ? $cuentas : []);
 											for ($cta = 0; $cta < $tam; $cta++) {
 												if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][2] == 'S') {
 													$ctacont = $cuentas[$cta][0];
@@ -1499,7 +1499,7 @@
 									while ($rowh = mysql_fetch_row($resph)) {
 										$concepto = $rowh[8];
 										$cuentas = concepto_cuentas($concepto, 'H', 2, $_POST[centrocosto][$x]);
-										$tam = count($cuentas);
+										$tam = count(is_array($cuentas ?? null) ? $cuentas : []);
 										for ($cta = 0; $cta < $tam; $cta++) {
 											$ctacont = $cuentas[$cta][0];
 											if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][2] == 'S') {
@@ -1532,7 +1532,7 @@
 									while ($rowh = mysql_fetch_row($resph)) {
 										$concepto = $rowh[8];
 										$cuentas = concepto_cuentas($concepto, 'H', 2, $_POST[centrocosto][$x]);
-										$tam = count($cuentas);
+										$tam = count(is_array($cuentas ?? null) ? $cuentas : []);
 										for ($cta = 0; $cta < $tam; $cta++) {
 											$ctacont = $cuentas[$cta][0];
 											if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][2] == 'S') {
@@ -1567,7 +1567,7 @@
 										while ($rowh = mysql_fetch_row($resph)) {
 											$concepto = $rowh[8];
 											$cuentas = concepto_cuentas($concepto, 'H', 2, $_POST[centrocosto][$x]);
-											$tam = count($cuentas);
+											$tam = count(is_array($cuentas ?? null) ? $cuentas : []);
 											for ($cta = 0; $cta < $tam; $cta++) {
 												$ctacont = $cuentas[$cta][0];
 												if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][2] == 'S') {
@@ -1648,7 +1648,7 @@
 										//$ctacont=$rowh[3];	 
 										$concepto = $rowh[8];
 										$cuentas = concepto_cuentas($concepto, 'H', 2, $_POST[centrocosto][$x]);
-										$tam = count($cuentas);
+										$tam = count(is_array($cuentas ?? null) ? $cuentas : []);
 										for ($cta = 0; $cta < $tam; $cta++) {
 											$ctacont = $cuentas[$cta][0];
 											if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][2] == 'S') {
@@ -1682,7 +1682,7 @@
 										//$ctacont=$rowh[3];	 
 										$concepto = $rowh[8];
 										$cuentas = concepto_cuentas($concepto, 'H', 2, $_POST[centrocosto][$x]);
-										$tam = count($cuentas);
+										$tam = count(is_array($cuentas ?? null) ? $cuentas : []);
 										for ($cta = 0; $cta < $tam; $cta++) {
 											$ctacont = $cuentas[$cta][0];
 											if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][2] == 'S') {
@@ -1710,7 +1710,7 @@
 									while ($rowh = mysql_fetch_row($resph)) {
 										$concepto = $rowh[8];
 										$cuentas = concepto_cuentas($concepto, 'H', 2, $_POST[centrocosto][$x]);
-										$tam = count($cuentas);
+										$tam = count(is_array($cuentas ?? null) ? $cuentas : []);
 										for ($cta = 0; $cta < $tam; $cta++) {
 											$ctacont = $cuentas[$cta][0];
 											if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][2] == 'S') {
@@ -1747,7 +1747,7 @@
 								while ($rowh = mysql_fetch_row($resph)) {
 									$concepto = $rowh[8];
 									$cuentas = concepto_cuentas($concepto, 'H', 2, $rowcc[0]);
-									$tam = count($cuentas);
+									$tam = count(is_array($cuentas ?? null) ? $cuentas : []);
 									for ($cta = 0; $cta < $tam; $cta++) {
 										$ctacont = $cuentas[$cta][0];
 										if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][2] == 'S') {
@@ -1785,7 +1785,7 @@
 								while ($rowh = mysql_fetch_row($resph)) {
 									$concepto = $rowh[8];
 									$cuentas = concepto_cuentas($concepto, 'H', 2, $rowcc[0]);
-									$tam = count($cuentas);
+									$tam = count(is_array($cuentas ?? null) ? $cuentas : []);
 									for ($cta = 0; $cta < $tam; $cta++) {
 										$ctacont = $cuentas[$cta][0];
 										if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][2] == 'S') {
@@ -1821,7 +1821,7 @@
 								while ($rowh = mysql_fetch_row($resph)) {
 									$concepto = $rowh[8];
 									$cuentas = concepto_cuentas($concepto, 'H', 2, $rowcc[0]);
-									$tam = count($cuentas);
+									$tam = count(is_array($cuentas ?? null) ? $cuentas : []);
 									for ($cta = 0; $cta < $tam; $cta++) {
 										$ctacont = $cuentas[$cta][0];
 										if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][2] == 'S') {
@@ -1857,7 +1857,7 @@
 								while ($rowh = mysql_fetch_row($resph)) {
 									$concepto = $rowh[8];
 									$cuentas = concepto_cuentas($concepto, 'H', 2, $rowcc[0]);
-									$tam = count($cuentas);
+									$tam = count(is_array($cuentas ?? null) ? $cuentas : []);
 									for ($cta = 0; $cta < $tam; $cta++) {
 										$ctacont = $cuentas[$cta][0];
 										if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][2] == 'S') {
@@ -1895,7 +1895,7 @@
 								while ($rowh = mysql_fetch_row($resph)) {
 									$concepto = $rowh[8];
 									$cuentas = concepto_cuentas($concepto, 'H', 2, $rowcc[0]);
-									$tam = count($cuentas);
+									$tam = count(is_array($cuentas ?? null) ? $cuentas : []);
 									for ($cta = 0; $cta < $tam; $cta++) {
 										$ctacont = $cuentas[$cta][0];
 										if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][2] == 'S') {
@@ -1949,7 +1949,7 @@
 							$sqlrp = "insert into humnom_presupuestal (id_nom,cuenta,valor,estado) values ($id,$k,$valrubros,'S')";
 							//mysql_query($sqlrp,$linkbd);	
 						}
-						for ($rb = 0; $rb < count($_POST[rubrosp]); $rb++) {
+						for ($rb = 0; $rb < count(is_array($_POST[rubrosp] ?? null) ? $_POST[rubrosp] : []); $rb++) {
 							//$ncta=existecuentain($_POST[rubrosp][$rb]);
 							$valrubros = $_POST[vrubrosp][$rb];
 							$sqlrp = "insert into humnom_presupuestal (id_nom,cuenta,valor,estado) values ($id,'" . $_POST[rubrosp][$rb] . "',$valrubros,'S')";

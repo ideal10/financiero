@@ -3,7 +3,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -349,7 +349,7 @@ date_default_timezone_set("America/Bogota");
 
 		<div class="tabscontra" style="height:60%; width:99.6%;">
 			<?php
-			for ($xtipos = 0; $xtipos < count($vtiponum); $xtipos++) {
+			for ($xtipos = 0; $xtipos < count(is_array($vtiponum ?? null) ? $vtiponum : []); $xtipos++) {
 				if ($vtiponum[$xtipos] == "01") {
 					$_POST[tipoacti] = 'S';
 					if (($_POST[tpcheck] == $vtiponum[$xtipos])) {
@@ -399,7 +399,7 @@ date_default_timezone_set("America/Bogota");
 						$codfun = explode('<->', $listacod);
 						$iter = 'saludo1b';
 						$iter2 = 'saludo2b';
-						$numfunc = count($codfun);
+						$numfunc = count(is_array($codfun ?? null) ? $codfun : []);
 						for ($x = 0; $x < $numfunc; $x++) {
 							$sqlr = "
 									SELECT codfun, 
@@ -587,7 +587,7 @@ date_default_timezone_set("America/Bogota");
 						$codfun = explode('<->', $listacod);
 						$iter = 'saludo1b';
 						$iter2 = 'saludo2b';
-						for ($x = 0; $x < count($codfun); $x++) {
+						for ($x = 0; $x < count(is_array($codfun ?? null) ? $codfun : []); $x++) {
 							$sqlr = "
 									SELECT codfun, 
 									GROUP_CONCAT(descripcion ORDER BY CONVERT(valor, SIGNED INTEGER) SEPARATOR '<->')
@@ -713,9 +713,9 @@ date_default_timezone_set("America/Bogota");
 				$fechap = "$fecha[3]-$fecha[2]-$fecha[1]";
 				$sqlrg = "INSERT INTO hum_prenomina (codigo,fecha,mes,vigencia,num_liq,tipo_mov,user,estado) VALUES ('$consec','$fechap','$_POST[periodo]', '$_POST[vigencia]','0','201','" . $_SESSION["nickusu"] . "','S')";
 				if (mysql_query($sqlrg, $linkbd)) {
-					for ($xtipos = 0; $xtipos < count($vtiponum); $xtipos++) {
+					for ($xtipos = 0; $xtipos < count(is_array($vtiponum ?? null) ? $vtiponum : []); $xtipos++) {
 						if ($vtiponum[$xtipos] == "01") {
-							for ($x = 0; $x < count($_POST[codigofun]); $x++) {
+							for ($x = 0; $x < count(is_array($_POST[codigofun] ?? null) ? $_POST[codigofun] : []); $x++) {
 								$consdet = selconsecutivo('hum_prenomina_det', 'id_det');
 								$sqlr = "INSERT INTO hum_prenomina_det (id_det,codigo,mes,vigencia,codigofun,cargofun,salarifun,documefun, nombrefun,doceps,docarl,docafp,docfdc,ccfun,perliq,diast,diasi,diasv,devengado,fondopensionestipo,pcesantias,tipo_mov,user,estado,psal,peps,ppen, 	parl,ppar,retiro) VALUES ('$consdet','$consec','$_POST[periodo]','$_POST[vigencia]','" . $_POST[codigofun][$x] . "','" . $_POST[cargofun][$x] . "','" . $_POST[salarifun][$x] . "','" . $_POST[documefun][$x] . "','" . $_POST[nombrefun][$x] . "','" . $_POST[doceps][$x] . "','" . $_POST[docarl][$x] . "','" . $_POST[docafp][$x] . "','" . $_POST[docfdc][$x] . "','" . $_POST[ccfun][$x] . "','" . $_POST[perliq][$x] . "','" . $_POST[diast][$x] . "','" . $_POST[diasi][$x] . "','" . $_POST[diasv][$x] . "','" . $_POST[devengado][$x] . "','" . $_POST[fondopensionestipo][$x] . "','" . $_POST[pcesantias][$x] . "','201','" . $_SESSION["nickusu"] . "','S','" . $_POST[psal01][$x] . "','" . $_POST[peps01][$x] . "','" . $_POST[ppen01][$x] . "','" . $_POST[parl01][$x] . "','" . $_POST[ppar01][$x] . "','" . $_POST[retiro01][$x] . "')";
 								if (!mysql_query($sqlr, $linkbd)) {
@@ -741,7 +741,7 @@ date_default_timezone_set("America/Bogota");
 							}
 							$listacod = str_replace(":", "", $_POST[$nomv]);
 							$codfun = explode('<->', $listacod);
-							for ($x = 0; $x < count($codfun); $x++) {
+							for ($x = 0; $x < count(is_array($codfun ?? null) ? $codfun : []); $x++) {
 								$consdet = selconsecutivo('hum_otrospagos', 'id_det');
 								$codigofunxx = "codigofun" . $vtiponum[$xtipos];
 								$salarifunxx = "salarifun" . $vtiponum[$xtipos];

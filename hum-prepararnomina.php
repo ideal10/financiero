@@ -4,7 +4,7 @@ header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
 require 'funcionesnomima.inc';
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -241,7 +241,7 @@ date_default_timezone_set("America/Bogota");
 			//carga parametros admfiscales
 			$sqlr = "SELECT transporte, alimentacion, balimentacion, btransporte, anauxalim, anauxtrans FROM admfiscales WHERE vigencia = '" . $_POST['vigencia'] . "'";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($resp);
+			$row = ($resp ? mysqli_fetch_row($resp) : null);
 			$_POST['transp'] = $row[0];
 			$_POST['alim'] = $row[1];
 			$_POST['balim'] = $row[2];
@@ -289,7 +289,7 @@ date_default_timezone_set("America/Bogota");
 		if ($_POST['valnp'] != 0) {
 			$sqlr = "SELECT num_liq FROM hum_prenomina WHERE codigo='" . $_POST['idcomp'] . "'";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($resp);
+			$row = ($resp ? mysqli_fetch_row($resp) : null);
 			if ($row[0] == 0) {
 				echo "
 							despliegamodalm('visible','2','El numero de Preliquidacion ya tiene nomina asignada');
@@ -325,7 +325,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "SELECT id, mes, vigencia, descripcion FROM hum_novedadespagos_cab WHERE prenomina = 0 ORDER BY id DESC";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							$mesle = mesletras($row[1]);
 							if ($row[0] == $_POST['novepagos']) {
 								echo "<option value='$row[0]' SELECTED>$row[0] - $mesle $row[2] - $row[3]</option>";
@@ -355,7 +355,7 @@ date_default_timezone_set("America/Bogota");
 		if ($_POST['novepagos'] != "-1") {
 			$sqlr = "SELECT tipo FROM hum_novedadespagos WHERE codigo='" . $_POST['novepagos'] . "' GROUP BY tipo ORDER BY tipo";
 			$resp = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 				$tiposc[] = $row[0];
 				$vtiponum[] = $row[0];
 			}
@@ -363,7 +363,7 @@ date_default_timezone_set("America/Bogota");
 		?>
 		<div class="tabscontra" style="height:60%; width:99.6%;">
 			<?php
-			for ($xtipos = 0; $xtipos < count($vtiponum); $xtipos++) {
+			for ($xtipos = 0; $xtipos < count(is_array($vtiponum ?? null) ? $vtiponum : []); $xtipos++) {
 				if ($vtiponum[$xtipos] == "01") {
 					$_POST['tipoacti'] = 'S';
 					if (($_POST['tpcheck'] == $vtiponum[$xtipos])) {
@@ -415,10 +415,10 @@ date_default_timezone_set("America/Bogota");
 						$x = 0;
 						$sqlrf = "SELECT idfun, documento, mes, vigencia, dias FROM hum_novedadespagos WHERE codigo = '" . $_POST['novepagos'] . "' AND tipo = '$vtiponum[$xtipos]' ORDER BY id";
 						$respf = mysqli_query($linkbd, $sqlrf);
-						while ($rowf = mysqli_fetch_row($respf)) {
+						while ($rowf = ($respf ? mysqli_fetch_row($respf) : null)) {
 							$sqlric = "SELECT SUM(dias_inca) FROM hum_incapacidades_det WHERE doc_funcionario = '$rowf[1]' AND mes = '$rowf[2]' AND vigencia = '$rowf[3]' AND estado = 'S'";
 							$respic = mysqli_query($linkbd, $sqlric);
-							$rowic = mysqli_fetch_row($respic);
+							$rowic = ($respic ? mysqli_fetch_row($respic) : null);
 							$diasinca = $rowic[0];
 							if ($diasinca == "") {
 								$diasinca = 0;
@@ -426,7 +426,7 @@ date_default_timezone_set("America/Bogota");
 
 							$sqlrvc = "SELECT SUM(dias_vaca) FROM hum_vacaciones_det WHERE doc_funcionario = '$rowf[1]' AND mes = '$rowf[2]' AND vigencia = '$rowf[3]' AND estado = 'S'";
 							$respvc = mysqli_query($linkbd, $sqlrvc);
-							$rowvc = mysqli_fetch_row($respvc);
+							$rowvc = ($respvc ? mysqli_fetch_row($respvc) : null);
 							$diasvaca = $rowvc[0];
 							if ($diasvaca == "") {
 								$diasvaca = 0;
@@ -445,7 +445,7 @@ date_default_timezone_set("America/Bogota");
 							$fondopension = itemfuncionarios($rowf[0], '18');
 							$sqlrtp = "SELECT tipoemprse FROM hum_terceros_emprse WHERE numdocumento = '$fondopension' AND estado = 'S'";
 							$resptp = mysqli_query($linkbd, $sqlrtp);
-							$rowtp = mysqli_fetch_row($resptp);
+							$rowtp = ($resptp ? mysqli_fetch_row($resptp) : null);
 							$pensionestipo = $rowtp[0];
 
 							$valorescala = itemfuncionarios($rowf[0], '5');
@@ -606,7 +606,7 @@ date_default_timezone_set("America/Bogota");
 						$iter2 = 'saludo2';
 						$sqlrf = "SELECT idfun, documento, mes, vigencia, dias, valorb, valord FROM hum_novedadespagos WHERE codigo = '" . $_POST['novepagos'] . "' AND tipo = '$vtiponum[$xtipos]' ORDER BY id";
 						$respf = mysqli_query($linkbd, $sqlrf);
-						while ($rowf = mysqli_fetch_row($respf)) {
+						while ($rowf = ($respf ? mysqli_fetch_row($respf) : null)) {
 							$_POST["hordias" . $vtiponum[$xtipos]][$x] = $rowf[4];
 							$_POST["valasig" . $vtiponum[$xtipos]][$x] = $rowf[6];
 							if (($vtiponum[$xtipos] == '07') && ($_POST['anauxalim'] == 'S')) //calcular auxilio de alimentación
@@ -618,7 +618,7 @@ date_default_timezone_set("America/Bogota");
 									if (itemfuncionarios($rowf[0], '6') <= $_POST['balim']) {
 										$sqlrest = "SELECT COUNT(*) FROM hum_restricciones WHERE documento='$rowf[1]' AND tipo_rest='AXAL' AND estado='S'";
 										$resprest = mysqli_query($linkbd, $sqlrest);
-										$rowrest = mysqli_fetch_row($resprest);
+										$rowrest = ($resprest ? mysqli_fetch_row($resprest) : null);
 										if ($rowrest[0] == 0 || $rowrest[0] == '') {
 											$_POST["valasig" . $vtiponum[$xtipos]][$x] = round(($_POST['alim'] / 30) * $_POST["hordias" . $vtiponum[$xtipos]][$x], 0);
 										} else {
@@ -729,9 +729,9 @@ date_default_timezone_set("America/Bogota");
 				mysqli_query($linkbd, $sqlnv);
 				$sqlrg = "INSERT INTO hum_prenomina (codigo, fecha, mes, vigencia, num_liq, tipo_mov, user, estado) VALUES ('$consec', '$fechap', '" . $_POST['periodo'] . "', '" . $_POST['vigencia'] . "', '0', '201', '" . $_SESSION["nickusu"] . "', 'S')";
 				if (mysqli_query($linkbd, $sqlrg)) {
-					for ($xtipos = 0; $xtipos < count($vtiponum); $xtipos++) {
+					for ($xtipos = 0; $xtipos < count(is_array($vtiponum ?? null) ? $vtiponum : []); $xtipos++) {
 						if ($vtiponum[$xtipos] == "01") {
-							for ($x = 0; $x < count($_POST['codigofun']); $x++) {
+							for ($x = 0; $x < count(is_array($_POST['codigofun'] ?? null) ? $_POST['codigofun'] : []); $x++) {
 								$consdet = selconsecutivo('hum_prenomina_det', 'id_det');
 								$sqlr = "INSERT INTO hum_prenomina_det (id_det, codigo, mes, vigencia, codigofun, cargofun, salarifun, documefun, nombrefun, doceps, docarl, docafp, docfdc, ccfun, perliq, diast, diasi, diasv, devengado, fondopensionestipo, pcesantias, tipo_mov, user, estado, psal, peps, ppen, parl, ppar, retiro) VALUES ('$consdet', '$consec', '" . $_POST['periodo'] . "', '" . $_POST['vigencia'] . "', '" . $_POST['codigofun'][$x] . "', '" . $_POST['cargofun'][$x] . "', '" . $_POST['salarifun'][$x] . "', '" . $_POST['documefun'][$x] . "', '" . $_POST['nombrefun'][$x] . "', '" . $_POST['doceps'][$x] . "', '" . $_POST['docarl'][$x] . "', '" . $_POST['docafp'][$x] . "', '" . $_POST['docfdc'][$x] . "', '" . $_POST['ccfun'][$x] . "', '" . $_POST['perliq'][$x] . "', '" . $_POST['diast'][$x] . "', '" . $_POST['diasi'][$x] . "', '" . $_POST['diasv'][$x] . "', '" . $_POST['devengado'][$x] . "', '" . $_POST['fondopensionestipo'][$x] . "', '" . $_POST['pcesantias'][$x] . "', '201','" . $_SESSION["nickusu"] . "','S','" . $_POST['psal01'][$x] . "', '" . $_POST['peps01'][$x] . "', '" . $_POST['ppen01'][$x] . "', '" . $_POST['parl01'][$x] . "', '" . $_POST['ppar01'][$x] . "', '" . $_POST['retiro01'][$x] . "')";
 								if (!mysqli_query($linkbd, $sqlr)) {
@@ -758,7 +758,7 @@ date_default_timezone_set("America/Bogota");
 							$x = 0;
 							$sqlrf = "SELECT idfun,documento,mes,vigencia,dias,valorb,valord FROM hum_novedadespagos WHERE codigo='" . $_POST['novepagos'] . "' AND tipo='$vtiponum[$xtipos]' ORDER BY id";
 							$respf = mysqli_query($linkbd, $sqlrf);
-							while ($rowf = mysqli_fetch_row($respf)) {
+							while ($rowf = ($respf ? mysqli_fetch_row($respf) : null)) {
 								$consdet = selconsecutivo('hum_otrospagos', 'id_det');
 								$codigofunxx = "codigofun" . $vtiponum[$xtipos];
 								$salarifunxx = "salarifun" . $vtiponum[$xtipos];

@@ -3,7 +3,7 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -189,14 +189,14 @@ date_default_timezone_set("America/Bogota");
 		if ($_POST['cambioestado'] != "") {
 			if ($_POST['cambioestado'] == "1") {
 				$sqlr = "UPDATE hum_vacaciones SET estado='S' WHERE num_vaca='" . $_POST['idestado'] . "'";
-				mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+				(($__q = mysqli_query($linkbd, $sqlr)) ? mysqli_fetch_row($__q) : null);
 				$sqlr = "UPDATE  hum_vacaciones_det SET estado='S' WHERE num_vaca='" . $_POST['idestado'] . "' AND estado!='D'";
-				mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+				(($__q = mysqli_query($linkbd, $sqlr)) ? mysqli_fetch_row($__q) : null);
 			} else {
 				$sqlr = "UPDATE hum_vacaciones SET estado='N' WHERE num_vaca = '" . $_POST['idestado'] . "'";
-				mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+				(($__q = mysqli_query($linkbd, $sqlr)) ? mysqli_fetch_row($__q) : null);
 				$sqlr = "UPDATE  hum_vacaciones_det SET estado='N' WHERE num_vaca='" . $_POST['idestado'] . "' AND estado != 'D'";
-				mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+				(($__q = mysqli_query($linkbd, $sqlr)) ? mysqli_fetch_row($__q) : null);
 			}
 			echo "<script>document.form2.cambioestado.value=''</script>";
 		}
@@ -210,9 +210,9 @@ date_default_timezone_set("America/Bogota");
 		}
 		if ($_POST['vardeshacer'] != "") {
 			$sqlr = "DELETE FROM hum_vacaciones WHERE num_vaca='" . $_POST['iddeshacer'] . "'";
-			mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+			(($__q = mysqli_query($linkbd, $sqlr)) ? mysqli_fetch_row($__q) : null);
 			$sqlr = "DELETE FROM  hum_vacaciones_det WHERE num_vaca='" . $_POST['iddeshacer'] . "'";
-			mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+			(($__q = mysqli_query($linkbd, $sqlr)) ? mysqli_fetch_row($__q) : null);
 			echo "<script>document.form2.vardeshacer.value='N'</script>";
 			echo "<script>document.form2.iddeshacer.value=''</script>";
 		}
@@ -250,7 +250,7 @@ date_default_timezone_set("America/Bogota");
 			$sqlr = "
 					SELECT num_vaca,nom_funcionario,meses,vigencia,dias_total,valor_total,estado FROM hum_vacaciones $crit1";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$_POST['numtop'] = mysqli_num_rows($resp);
+			$_POST['numtop'] = ($resp ? mysqli_num_rows($resp) : 0);
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 			$cond2 = "";
 			if ($_POST['numres'] != "-1") {
@@ -258,7 +258,7 @@ date_default_timezone_set("America/Bogota");
 			}
 			$sqlr = "SELECT num_vaca, nom_funcionario, meses, vigencia, dias_total, valor_total, estado FROM hum_vacaciones $crit1 GROUP BY num_vaca DESC $cond2";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$ntr = mysqli_num_rows($resp);
+			$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 			$con = 1;
 			$numcontrol = $_POST['nummul'] + 1;
 			if ($_POST['iddeshff'] == 1) {
@@ -336,7 +336,7 @@ date_default_timezone_set("America/Bogota");
 			$iter2 = 'saludo2';
 			$filas = 1;
 			$filtro = $_POST['numero'];
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 				$numfil = $filas;
 				$idcta = $row[0];
 				$rangactive = "";

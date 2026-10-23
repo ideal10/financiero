@@ -4,7 +4,7 @@ header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
 require 'funcionesnomima.inc';
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -194,7 +194,7 @@ date_default_timezone_set("America/Bogota");
 						GROUP BY T1.codfun
 						ORDER BY CONVERT(T1.codfun, SIGNED INTEGER) DESC";
 				$resp = mysqli_query($linkbd, $sqlr);
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 
 					$datos = explode('<->', $row[1]);
 					$nomcar[$row[0]] = $datos[0];
@@ -207,79 +207,79 @@ date_default_timezone_set("America/Bogota");
 					//SUELDO PERSONAL DE NOMINA
 					$sqlr01 = "SELECT SUM(ht.totaldev) FROM humnomina AS hm, humnomina_det AS ht WHERE hm.id_nom=ht.id_nom AND hm.fecha BETWEEN CAST('$fechai' AS DATE) AND CAST('$fechaf' AS DATE) AND ht.idfuncionario = '$row[0]' AND hm.estado = 'P' AND (ht.tipopago = '01' OR ht.tipopago = '45') ORDER BY hm.id_nom DESC";
 					$resp01 = mysqli_query($linkbd, $sqlr01);
-					$row01 = mysqli_fetch_row($resp01);
+					$row01 = ($resp01 ? mysqli_fetch_row($resp01) : null);
 					$sum01[$row[0]] = $row01[0];
 
 					//GASTOS DE REPRESENTACION
 					$sqlr03 = "SELECT SUM(ht.totaldev) FROM humnomina AS hm, humnomina_det AS ht WHERE hm.id_nom=ht.id_nom AND hm.fecha BETWEEN CAST('$fechai' AS DATE) AND CAST('$fechaf' AS DATE) AND ht.idfuncionario = '$row[0]' AND hm.estado = 'P' AND ht.tipopago = '03' ORDER BY hm.id_nom DESC";
 					$resp03 = mysqli_query($linkbd, $sqlr03);
-					$row03 = mysqli_fetch_row($resp03);
+					$row03 = ($resp03 ? mysqli_fetch_row($resp03) : null);
 					$sum03[$row[0]] = $row03[0];
 
 					//SUBSIDIO DE ALIMENTACION
 					$sqlr04 = "SELECT SUM(ht.totaldev) FROM humnomina AS hm, humnomina_det AS ht WHERE hm.id_nom=ht.id_nom AND hm.fecha BETWEEN CAST('$fechai' AS DATE) AND CAST('$fechaf' AS DATE) AND ht.idfuncionario = '$row[0]' AND hm.estado = 'P' AND ht.tipopago = '04' ORDER BY hm.id_nom DESC";
 					$resp04 = mysqli_query($linkbd, $sqlr04);
-					$row04 = mysqli_fetch_row($resp04);
+					$row04 = ($resp04 ? mysqli_fetch_row($resp04) : null);
 					$sum04[$row[0]] = $row04[0];
 
 					//AUXILIO DE TRANSPORTE
 					$sqlr05 = "SELECT SUM(ht.totaldev) FROM humnomina AS hm, humnomina_det AS ht WHERE hm.id_nom=ht.id_nom AND hm.fecha BETWEEN CAST('$fechai' AS DATE) AND CAST('$fechaf' AS DATE) AND ht.idfuncionario = '$row[0]' AND hm.estado = 'P' AND ht.tipopago = '05' ORDER BY hm.id_nom DESC";
 					$resp05 = mysqli_query($linkbd, $sqlr05);
-					$row05 = mysqli_fetch_row($resp05);
+					$row05 = ($resp05 ? mysqli_fetch_row($resp05) : null);
 					$sum05[$row[0]] = $row05[0];
 
 					//PRIMA DE SERVICIO
 					$sqlr06 = "SELECT SUM(ht.totaldev) FROM humnomina AS hm, humnomina_det AS ht WHERE hm.id_nom=ht.id_nom AND hm.fecha BETWEEN CAST('$fechai' AS DATE) AND CAST('$fechaf' AS DATE) AND ht.idfuncionario = '$row[0]' AND hm.estado = 'P' AND ht.tipopago = '06' ORDER BY hm.id_nom DESC";
 					$resp06 = mysqli_query($linkbd, $sqlr06);
-					$row06 = mysqli_fetch_row($resp06);
+					$row06 = ($resp06 ? mysqli_fetch_row($resp06) : null);
 					$sum06[$row[0]] = $row06[0];
 
 					//BONIFICACION POR SERVICIOS PRESTADOS
 					$sqlr07 = "SELECT SUM(ht.totaldev) FROM humnomina AS hm, humnomina_det AS ht WHERE hm.id_nom=ht.id_nom AND hm.fecha BETWEEN CAST('$fechai' AS DATE) AND CAST('$fechaf' AS DATE) AND ht.idfuncionario = '$row[0]' AND hm.estado = 'P' AND ht.tipopago = '07' ORDER BY hm.id_nom DESC";
 					$resp07 = mysqli_query($linkbd, $sqlr07);
-					$row07 = mysqli_fetch_row($resp07);
+					$row07 = ($resp07 ? mysqli_fetch_row($resp07) : null);
 					$sum07[$row[0]] = $row07[0];
 
 					//PRIMA DE NAVIDAD
 					$sqlr15 = "SELECT SUM(ht.totaldev) FROM humnomina AS hm, humnomina_det AS ht WHERE hm.id_nom=ht.id_nom AND hm.fecha BETWEEN CAST('$fechai' AS DATE) AND CAST('$fechaf' AS DATE) AND ht.idfuncionario = '$row[0]' AND hm.estado = 'P' AND ht.tipopago = '15' ORDER BY hm.id_nom DESC";
 					$resp15 = mysqli_query($linkbd, $sqlr15);
-					$row15 = mysqli_fetch_row($resp15);
+					$row15 = ($resp15 ? mysqli_fetch_row($resp15) : null);
 					$sum15[$row[0]] = $row15[0];
 
 					//PRIMA DE VACACIONES
 					$sqlr16 = "SELECT SUM(ht.totaldev) FROM humnomina AS hm, humnomina_det AS ht WHERE hm.id_nom=ht.id_nom AND hm.fecha BETWEEN CAST('$fechai' AS DATE) AND CAST('$fechaf' AS DATE) AND ht.idfuncionario = '$row[0]' AND hm.estado = 'P' AND ht.tipopago = '16' ORDER BY hm.id_nom DESC";
 					$resp16 = mysqli_query($linkbd, $sqlr16);
-					$row16 = mysqli_fetch_row($resp16);
+					$row16 = ($resp16 ? mysqli_fetch_row($resp16) : null);
 					$sum16[$row[0]] = $row16[0];
 
 					//APORTES DE CESANTIAS
 					$sqlr27 = "SELECT SUM(ht.totaldev) FROM humnomina AS hm, humnomina_det AS ht WHERE hm.id_nom=ht.id_nom AND hm.fecha BETWEEN CAST('$fechai' AS DATE) AND CAST('$fechaf' AS DATE) AND ht.idfuncionario = '$row[0]' AND hm.estado = 'P' AND (ht.tipopago = '27' OR ht.tipopago = '47') ORDER BY hm.id_nom DESC";
 					$resp27 = mysqli_query($linkbd, $sqlr27);
-					$row27 = mysqli_fetch_row($resp27);
+					$row27 = ($resp27 ? mysqli_fetch_row($resp27) : null);
 					$sum27[$row[0]] = $row27[0];
 
 					//VACACIONES
 					$sqlr40 = "SELECT SUM(ht.totaldev) FROM humnomina AS hm, humnomina_det AS ht WHERE hm.id_nom=ht.id_nom AND hm.fecha BETWEEN CAST('$fechai' AS DATE) AND CAST('$fechaf' AS DATE) AND ht.idfuncionario = '$row[0]' AND hm.estado = 'P' AND ht.tipopago = '40' ORDER BY hm.id_nom DESC";
 					$resp40 = mysqli_query($linkbd, $sqlr40);
-					$row40 = mysqli_fetch_row($resp40);
+					$row40 = ($resp40 ? mysqli_fetch_row($resp40) : null);
 					$sum40[$row[0]] = $row40[0];
 
 					//INDEMNIZACION POR VACACIONES
 					$sqlr41 = "SELECT SUM(ht.totaldev) FROM humnomina AS hm, humnomina_det AS ht WHERE hm.id_nom=ht.id_nom AND hm.fecha BETWEEN CAST('$fechai' AS DATE) AND CAST('$fechaf' AS DATE) AND ht.idfuncionario = '$row[0]' AND hm.estado = 'P' AND ht.tipopago = '41' ORDER BY hm.id_nom DESC";
 					$resp41 = mysqli_query($linkbd, $sqlr41);
-					$row41 = mysqli_fetch_row($resp41);
+					$row41 = ($resp41 ? mysqli_fetch_row($resp41) : null);
 					$sum41[$row[0]] = $row41[0];
 
 					//BONIFICACION ESPECIAL DE RECREACION
 					$sqlr42 = "SELECT SUM(ht.totaldev) FROM humnomina AS hm, humnomina_det AS ht WHERE hm.id_nom=ht.id_nom AND hm.fecha BETWEEN CAST('$fechai' AS DATE) AND CAST('$fechaf' AS DATE) AND ht.idfuncionario = '$row[0]' AND hm.estado = 'P' AND ht.tipopago = '42' ORDER BY hm.id_nom DESC";
 					$resp42 = mysqli_query($linkbd, $sqlr42);
-					$row42 = mysqli_fetch_row($resp42);
+					$row42 = ($resp42 ? mysqli_fetch_row($resp42) : null);
 					$sum42[$row[0]] = $row42[0];
 
 					//BONIFICACION DE GESTION TERRITORIAL PARA ALCALDES
 					$sqlr43 = "SELECT SUM(ht.totaldev) FROM humnomina AS hm, humnomina_det AS ht WHERE hm.id_nom=ht.id_nom AND hm.fecha BETWEEN CAST('$fechai' AS DATE) AND CAST('$fechaf' AS DATE) AND ht.idfuncionario = '$row[0]' AND hm.estado = 'P' AND ht.tipopago = '43' ORDER BY hm.id_nom DESC";
 					$resp43 = mysqli_query($linkbd, $sqlr42);
-					$row43 = mysqli_fetch_row($resp42);
+					$row43 = ($resp42 ? mysqli_fetch_row($resp42) : null);
 					$sum43[$row[0]] = $row43[0];
 					$sumveri = $row01[0] + $row03[0] + $row04[0] + $row05[0] + $row06[0] + $row15[0] + $row07[0] + $row42[0] + $row43[0] + $row16[0] + $row27[0];
 					$co = "zebra1";

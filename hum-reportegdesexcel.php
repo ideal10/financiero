@@ -2,7 +2,7 @@
 	require_once 'PHPExcel/Classes/PHPExcel.php';
 	require "comun.inc";
 	require "funciones.inc";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8"); 
 	$objPHPExcel = new PHPExcel();
@@ -104,7 +104,7 @@
 	$sqlr = "SELECT * FROM vistadescuentosempleados WHERE tipo_des='DS' $crit1 $crit2 $crit3 $crit4 $ord01 $ord02 $ord03 $ord04 $ord05";
 	$resp = mysqli_query($linkbd,$sqlr);
 	$i=3;
-	while ($row = mysqli_fetch_row($resp)) {
+	while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 		$nomdescr=$row[4];
 		$nomfunci=$row[23];
 		$objPHPExcel->setActiveSheetIndex(0)

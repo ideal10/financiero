@@ -208,7 +208,7 @@ $scrtop = 20 * $totreg;
 		if ($_POST['oculto'] == '') {
 			$sqlr = "SELECT * FROM hum_retencionesfun WHERE id='" . $_GET['idban'] . "'";
 			$res = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($res);
+			$row = ($res ? mysqli_fetch_row($res) : null);
 			$_POST['fecha'] = date('d-m-Y', strtotime($row[1]));
 			$_POST['periodo'] = $row[7];
 			$_POST['vigencia'] = $row[8];
@@ -222,7 +222,7 @@ $scrtop = 20 * $totreg;
 			$_POST['codigo'] = $_GET['idban'];
 			$sqlb = "SELECT MIN(id),MAX(id) FROM hum_retencionesfun";
 			$resb = mysqli_query($linkbd, $sqlb);
-			$rowb = mysqli_fetch_array($resb);
+			$rowb = ($resb ? mysqli_fetch_array($resb) : null);
 			$_POST['maximo'] = $rowb[1];
 			$_POST['minimo'] = $rowb[0];
 		}
@@ -236,7 +236,7 @@ $scrtop = 20 * $totreg;
 						WHERE (item = 'VALESCALA') AND codfun=(SELECT codfun FROM hum_funcionarios WHERE descripcion='" . $_POST['tercero'] . "' AND estado='S') AND estado='S'
 						GROUP BY codfun";
 				$resp2 = mysqli_query($linkbd, $sqlr);
-				$row2 = mysqli_fetch_row($resp2);
+				$row2 = ($resp2 ? mysqli_fetch_row($resp2) : null);
 				$_POST['salbas'] = $row2[1];
 			} else {
 				$_POST['ntercero'] = "";
@@ -261,7 +261,7 @@ $scrtop = 20 * $totreg;
 						<?php
 						$sqlr = "SELECT id, codigo, nombre FROM tesoretenciones WHERE estado = 'S' AND nomina = '1' ORDER BY codigo";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if ($_POST['tiporete'] == $row[0]) {
 								echo "<option value='$row[0]' SELECTED>$row[1] - $row[2]</option>";
 								$_POST['ntiporete'] = $row[1];
@@ -284,7 +284,7 @@ $scrtop = 20 * $totreg;
 						<?php
 						$sqlr = "SELECT codigo,nombre FROM ccpethumvariables WHERE estado='S'";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if (in_array($row[0], $vtiponum)) {
 								$vartip = "S";
 							} else {
@@ -321,7 +321,7 @@ $scrtop = 20 * $totreg;
 						<?php
 						$sqlr = "SELECT id, nombre FROM meses ORDER BY id";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if ($_POST['periodo'] == $row[0]) {
 								echo "<option value='$row[0]' SELECTED>$row[1]</option>";
 								$_POST['nmes'] = $tablameses[$x]['nombre'];

@@ -2,7 +2,7 @@
 	require_once 'PHPExcel/Classes/PHPExcel.php';
 	require"comun.inc";
 	require"funciones.inc";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$objPHPExcel = new PHPExcel();
 	//----Propiedades----
 	$objPHPExcel->getProperties()
@@ -66,7 +66,7 @@
 			->setCellValue('Q2', 'TOTAL DEDUCCIONES')
 			->setCellValue('R2', 'NETO A PAGAR');
 	$i=3;
-	for($ii=0;$ii<count ($_POST['cont']);$ii++)
+	for($ii=0;$ii<count(is_array($_POST['cont'] ?? null) ? $_POST['cont'] : []);$ii++)
 	{
 		$objPHPExcel->setActiveSheetIndex(0)
 		->setCellValueExplicit ("A$i", $_POST['cont'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)

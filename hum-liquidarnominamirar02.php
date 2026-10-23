@@ -476,7 +476,7 @@ date_default_timezone_set("America/Bogota");
 					$sqlr = "insert into humcomprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($id,4,'$fechaf','CAUSACION NOMINA MES " . strtoupper(strftime('%B', $lastday)) . "',0,0,0,0,'1')";
 					mysql_query($sqlr, $linkbd);
 					//echo "<br>sq:  $sqlr";
-					for ($x = 0; $x < count($_POST[salbas]); $x++) {
+					for ($x = 0; $x < count(is_array($_POST[salbas] ?? null) ? $_POST[salbas] : []); $x++) {
 						//*****  datos nomina del empleado *****	 
 						$sqlr = "Select *from terceros_nomina where cedulanit='" . $_POST[ccemp][$x] . "'";
 						//echo "<br>$sqlr";
@@ -513,7 +513,7 @@ date_default_timezone_set("America/Bogota");
 									$concepto = $rowh[6];
 								}
 								$cuentas = concepto_cuentas($concepto, 'H', 2, $_POST[centrocosto][$x]);
-								$tam = count($cuentas);
+								$tam = count(is_array($cuentas ?? null) ? $cuentas : []);
 								for ($cta = 0; $cta < $tam; $cta++) {
 									if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][2] == 'S') {
 										$ctacont = $cuentas[$cta][0];
@@ -540,7 +540,7 @@ date_default_timezone_set("America/Bogota");
 									$ctacont = $rowh[10];
 									$concepto = $rowh[6];
 									$cuentas = concepto_cuentas($concepto, 'H', 2, $_POST[centrocosto][$x]);
-									$tam = count($cuentas);
+									$tam = count(is_array($cuentas ?? null) ? $cuentas : []);
 									for ($cta = 0; $cta < $tam; $cta++) {
 										if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][2] == 'S') {
 											$ctacont = $cuentas[$cta][0];
@@ -566,7 +566,7 @@ date_default_timezone_set("America/Bogota");
 									$ctacont = $rowh[10];
 									$concepto = $rowh[6];
 									$cuentas = concepto_cuentas($concepto, 'H', 2, $_POST[centrocosto][$x]);
-									$tam = count($cuentas);
+									$tam = count(is_array($cuentas ?? null) ? $cuentas : []);
 									for ($cta = 0; $cta < $tam; $cta++) {
 										if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][2] == 'S') {
 											$ctacont = $cuentas[$cta][0];
@@ -594,7 +594,7 @@ date_default_timezone_set("America/Bogota");
 							while ($rowh = mysql_fetch_row($resph)) {
 								$concepto = $rowh[8];
 								$cuentas = concepto_cuentas($concepto, 'H', 2, $_POST[centrocosto][$x]);
-								$tam = count($cuentas);
+								$tam = count(is_array($cuentas ?? null) ? $cuentas : []);
 								for ($cta = 0; $cta < $tam; $cta++) {
 									$ctacont = $cuentas[$cta][0];
 									if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][2] == 'S') {
@@ -627,7 +627,7 @@ date_default_timezone_set("America/Bogota");
 							while ($rowh = mysql_fetch_row($resph)) {
 								$concepto = $rowh[8];
 								$cuentas = concepto_cuentas($concepto, 'H', 2, $_POST[centrocosto][$x]);
-								$tam = count($cuentas);
+								$tam = count(is_array($cuentas ?? null) ? $cuentas : []);
 								for ($cta = 0; $cta < $tam; $cta++) {
 									$ctacont = $cuentas[$cta][0];
 									if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][2] == 'S') {
@@ -660,7 +660,7 @@ date_default_timezone_set("America/Bogota");
 								while ($rowh = mysql_fetch_row($resph)) {
 									$concepto = $rowh[8];
 									$cuentas = concepto_cuentas($concepto, 'H', 2, $_POST[centrocosto][$x]);
-									$tam = count($cuentas);
+									$tam = count(is_array($cuentas ?? null) ? $cuentas : []);
 									for ($cta = 0; $cta < $tam; $cta++) {
 										$ctacont = $cuentas[$cta][0];
 										if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][2] == 'S') {
@@ -729,7 +729,7 @@ date_default_timezone_set("America/Bogota");
 							while ($rowh = mysql_fetch_row($resph)) {
 								$concepto = $rowh[8];
 								$cuentas = concepto_cuentas($concepto, 'H', 2, $_POST[centrocosto][$x]);
-								$tam = count($cuentas);
+								$tam = count(is_array($cuentas ?? null) ? $cuentas : []);
 								for ($cta = 0; $cta < $tam; $cta++) {
 									$ctacont = $cuentas[$cta][0];
 									if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][2] == 'S') {
@@ -757,7 +757,7 @@ date_default_timezone_set("America/Bogota");
 							while ($rowh = mysql_fetch_row($resph)) {
 								$concepto = $rowh[8];
 								$cuentas = concepto_cuentas($concepto, 'H', 2, $_POST[centrocosto][$x]);
-								$tam = count($cuentas);
+								$tam = count(is_array($cuentas ?? null) ? $cuentas : []);
 								for ($cta = 0; $cta < $tam; $cta++) {
 									$ctacont = $cuentas[$cta][0];
 									if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][2] == 'S') {
@@ -783,7 +783,7 @@ date_default_timezone_set("America/Bogota");
 							while ($rowh = mysql_fetch_row($resph)) {
 								$concepto = $rowh[8];
 								$cuentas = concepto_cuentas($concepto, 'H', 2, $_POST[centrocosto][$x]);
-								$tam = count($cuentas);
+								$tam = count(is_array($cuentas ?? null) ? $cuentas : []);
 								for ($cta = 0; $cta < $tam; $cta++) {
 									$ctacont = $cuentas[$cta][0];
 									if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][2] == 'S') {
@@ -877,7 +877,7 @@ date_default_timezone_set("America/Bogota");
 							while ($rowh = mysql_fetch_row($resph)) {
 								$concepto = $rowh[8];
 								$cuentas = concepto_cuentas($concepto, 'H', 2, $rowcc[0]);
-								$tam = count($cuentas);
+								$tam = count(is_array($cuentas ?? null) ? $cuentas : []);
 								for ($cta = 0; $cta < $tam; $cta++) {
 									$ctacont = $cuentas[$cta][0];
 									if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][2] == 'S') {
@@ -912,7 +912,7 @@ date_default_timezone_set("America/Bogota");
 							while ($rowh = mysql_fetch_row($resph)) {
 								$concepto = $rowh[8];
 								$cuentas = concepto_cuentas($concepto, 'H', 2, $rowcc[0]);
-								$tam = count($cuentas);
+								$tam = count(is_array($cuentas ?? null) ? $cuentas : []);
 								for ($cta = 0; $cta < $tam; $cta++) {
 									$ctacont = $cuentas[$cta][0];
 									if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][2] == 'S') {
@@ -947,7 +947,7 @@ date_default_timezone_set("America/Bogota");
 							while ($rowh = mysql_fetch_row($resph)) {
 								$concepto = $rowh[8];
 								$cuentas = concepto_cuentas($concepto, 'H', 2, $rowcc[0]);
-								$tam = count($cuentas);
+								$tam = count(is_array($cuentas ?? null) ? $cuentas : []);
 								for ($cta = 0; $cta < $tam; $cta++) {
 									$ctacont = $cuentas[$cta][0];
 									if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][2] == 'S') {
@@ -983,7 +983,7 @@ date_default_timezone_set("America/Bogota");
 							while ($rowh = mysql_fetch_row($resph)) {
 								$concepto = $rowh[8];
 								$cuentas = concepto_cuentas($concepto, 'H', 2, $rowcc[0]);
-								$tam = count($cuentas);
+								$tam = count(is_array($cuentas ?? null) ? $cuentas : []);
 								for ($cta = 0; $cta < $tam; $cta++) {
 									$ctacont = $cuentas[$cta][0];
 									if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][2] == 'S') {
@@ -1018,7 +1018,7 @@ date_default_timezone_set("America/Bogota");
 							while ($rowh = mysql_fetch_row($resph)) {
 								$concepto = $rowh[8];
 								$cuentas = concepto_cuentas($concepto, 'H', 2, $rowcc[0]);
-								$tam = count($cuentas);
+								$tam = count(is_array($cuentas ?? null) ? $cuentas : []);
 								for ($cta = 0; $cta < $tam; $cta++) {
 									$ctacont = $cuentas[$cta][0];
 									if ($cuentas[$cta][1] == 'N' && $cuentas[$cta][2] == 'S') {

@@ -3,7 +3,7 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -216,7 +216,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 	}
 	$sqlr = "select MIN(codigo), MAX(codigo) from  humvariablesretenciones ORDER BY codigo";
 	$res = mysqli_query($linkbd, $sqlr);
-	$r = mysqli_fetch_row($res);
+	$r = ($res ? mysqli_fetch_row($res) : null);
 	$_POST['minimo'] = $r[0];
 	$_POST['maximo'] = $r[1];
 	if ($_POST['oculto'] == "") {
@@ -230,7 +230,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			$sqlr = "select * from  humvariablesretenciones ORDER BY codigo DESC";
 		}
 		$res = mysqli_query($linkbd, $sqlr);
-		$row = mysqli_fetch_row($res);
+		$row = ($res ? mysqli_fetch_row($res) : null);
 		$_POST['codigo'] = $row[0];
 	}
 	if (($_POST['oculto'] != "2") && ($_POST['oculto'] != "9") && ($_POST['oculto'] != '6')) {
@@ -238,7 +238,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		$resp = mysqli_query($linkbd, $sqlr);
 		$cont = 0;
 		$_POST['tipoc'] = 'C';
-		while ($row = mysqli_fetch_assoc($resp)) {
+		while ($row = ($resp ? mysqli_fetch_assoc($resp) : null)) {
 			$_POST['numero'] = $row["codigo"];
 			$_POST['nombre'] = $row["nombre"];
 		}
@@ -247,7 +247,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		$sqlr = "SELECT * FROM humvariablesretenciones WHERE codigo='$_POST[codigo]' ";
 		$cont = 0;
 		$resp = mysqli_query($linkbd, $sqlr);
-		while ($row = mysqli_fetch_row($resp)) {
+		while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 			$_POST['codigo'] = $row[0];
 			$_POST['nombre'] = $row[1];
 			$_POST['tercero'] = $row[2];
@@ -262,7 +262,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		$sqlr = "SELECT * FROM humvariablesretenciones_det WHERE codigo='$_POST[codigo]'";
 		$res = mysqli_query($linkbd, $sqlr);
 		$cont = 0;
-		while ($row = mysqli_fetch_row($res)) {
+		while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 			$_POST['dcuentas'][$cont] = $row[4];
 			$_POST['dccs'][$cont] = $row[5];
 			$_POST['dncuentas'][$cont] = buscacuenta($row[4]);
@@ -275,12 +275,12 @@ $filtro = "'" . $_GET['filtro'] . "'";
 	//NEXT
 	$sqln = "select *from humvariablesretenciones where codigo > '$_POST[codigo]' ORDER BY codigo ASC LIMIT 1";
 	$resn = mysqli_query($linkbd, $sqln);
-	$row = mysqli_fetch_row($resn);
+	$row = ($resn ? mysqli_fetch_row($resn) : null);
 	$next = "'" . $row[0] . "'";
 	//PREV
 	$sqlp = "select *from humvariablesretenciones where codigo < '$_POST[codigo]' ORDER BY codigo DESC LIMIT 1";
 	$resp = mysqli_query($linkbd, $sqlp);
-	$row = mysqli_fetch_row($resp);
+	$row = ($resp ? mysqli_fetch_row($resp) : null);
 	$prev = "'" . $row[0] . "'";
 	?>
 	<form name="form2" method="post" action="">
@@ -418,7 +418,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				}
 				if ($_POST['agregadet'] == '1') {
 					$bandera1 = 0;
-					for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+					for ($x = 0; $x < count(is_array($_POST['dcuentas'] ?? null) ? $_POST['dcuentas'] : []); $x++) {
 						$bandera2 = 0;
 						if ($_POST['fechainicial'][$x] == $_POST['fecha1']) {
 							$bandera2++;
@@ -470,7 +470,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				}
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
-				$cdtll = count($_POST['dcuentas']);
+				$cdtll = count(is_array($_POST['dcuentas'] ?? null) ? $_POST['dcuentas'] : []);
 				$_POST['condeta'] = $cdtll;
 				for ($x = 0; $x < $cdtll; $x++) {
 					echo "
@@ -501,7 +501,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 					//****COMPUESTO	
 					$sqlr = "delete from humvariablesretenciones_det where  codigo ='$_POST[codigo]'";
 					mysqli_query($linkbd, $sqlr);
-					for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+					for ($x = 0; $x < count(is_array($_POST['dcuentas'] ?? null) ? $_POST['dcuentas'] : []); $x++) {
 						preg_match("/([0-9]{4})\-([0-9]{2})\-([0-9]{2})/", $_POST['fechainicial'][$x], $fecha);
 						$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 						$sqlr = "insert into humvariablesretenciones_det (codigo,tipo,tipocuenta,cuenta,debito,credito,estado,modulo,fechainicial) values ('$_POST[codigo]','R','N','" . $_POST['dcuentas'][$x] . "','" . $_POST['ddebitos'][$x] . "','" . $_POST['dcreditos'][$x] . "','S','2','" . $_POST['fechainicial'][$x] . "')";

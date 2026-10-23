@@ -4,7 +4,7 @@ header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -258,7 +258,7 @@ date_default_timezone_set("America/Bogota");
 			$_POST['vigenciat'] = date("Y");
 			$sqlr = "SELECT salario FROM admfiscales WHERE vigencia = '" . $_POST['vigenciat'] . "'";
 			$resp = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 				$_POST['salmin'] = $row[0];
 			}
 			$_POST['swibc'] = 'S';
@@ -273,7 +273,7 @@ date_default_timezone_set("America/Bogota");
 						WHERE (item = 'VALESCALA') AND codfun = (SELECT codfun FROM hum_funcionarios WHERE descripcion = '" . $_POST['tercero'] . "' AND estado = 'S') AND estado = 'S'
 						GROUP BY codfun";
 				$resp2 = mysqli_query($linkbd, $sqlr);
-				$row2 = mysqli_fetch_row($resp2);
+				$row2 = ($resp2 ? mysqli_fetch_row($resp2) : null);
 				$_POST['salbas'] = $row2[1];
 				$_POST['codfun'] = $row2[0];
 			} else {
@@ -328,7 +328,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "SELECT * FROM dominios WHERE tipo = 'S' AND nombre_dominio LIKE 'LICENCIAS' ";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if ($row[1] == $_POST['tipoinca']) {
 								echo "<option value='$row[1]' SELECTED>$row[0]</option>";
 							} else {
@@ -347,7 +347,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "SELECT * FROM meses WHERE estado = 'S'";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if ($row[0] == $_POST['periodo']) {
 								echo "<option value='$row[0]' SELECTED>$row[1]</option>";
 								$_POST['periodonom'] = $row[1];
@@ -368,7 +368,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "SELECT codigo,porcentaje FROM hum_porcentajesinca WHERE estado='S' ";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if ($row[0] == $_POST['porcinca']) {
 								echo "<option value='$row[0]' SELECTED>$row[1]%</option>";
 							} else {
@@ -593,7 +593,7 @@ date_default_timezone_set("America/Bogota");
 				$co = "saludo1a";
 				$co2 = "saludo2";
 				$sumtotal = 0;
-				$_POST['totalinca'] = count($_POST['valorinca']);
+				$_POST['totalinca'] = count(is_array($_POST['valorinca'] ?? null) ? $_POST['valorinca'] : []);
 				$_POST['mestemp'] = "";
 				$_POST['mesletras'] = "";
 				$_POST['totaldiasinca'] = 0;

@@ -20,7 +20,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr = "SELECT * FROM configbasica WHERE estado='S'";
 			$res = mysqli_query($linkbd,$sqlr);
-			while($row = mysqli_fetch_row($res)){
+			while($row = ($res ? mysqli_fetch_row($res) : null)){
 				$nit = $row[0];
 				$rs = $row[1];
 			}
@@ -51,7 +51,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr = "SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
 			$resp = mysqli_query($linkbd,$sqlr);
-			while($row = mysqli_fetch_row($resp)){
+			while($row = ($resp ? mysqli_fetch_row($resp) : null)){
 				$direcc = "Dirección: ".strtoupper($row[0]);
 				$telefonos = $row[1];
 				$dirweb = strtoupper($row[3]);
@@ -120,14 +120,14 @@ EOD;
 	$pdf->SetFont('helvetica','',10);
 	$pdf->cell(40,5,''.array_sum ($_POST['pdfdiaslab']),'BR',1,'L',1);
 	$totalgeneral = $sumingtotal = $sumegrtotal = 0;
-	for ($xy=0;$xy<count($_POST['pdfidnom']);$xy++)
+	for ($xy=0;$xy<count(is_array($_POST['pdfidnom'] ?? null) ? $_POST['pdfidnom'] : []);$xy++)
 	{
 		$pdf->ln(5);	
 		$pdf->SetFont('helvetica','B',10);
 		$mesfr = strtoupper(mesletras($_POST['pdfmes'][$xy]));
 		$sqle = "SELECT id_egreso FROM tesoegresosnomina WHERE id_orden = '".$_POST['pdfidnom'][$xy]."' AND tercero = '".$_POST['tercero']."' AND estado = 'S'";
 		$rese = mysqli_query($linkbd,$sqle);
-		$rowe = mysqli_fetch_row($rese);
+		$rowe = ($rese ? mysqli_fetch_row($rese) : null);
 		$descrnomina = 'NOMINA No '.$_POST['pdfidnom'][$xy]." $mesfr ".$_POST['pdfvigen'][$xy]." Egreso: ".$rowe[0];
 		$pdf->Cell(199,5,$descrnomina,1,1,'C',0);
 		$pdf->Cell(119,5,'DETALLES',1,0,'C',0); 
@@ -137,10 +137,10 @@ EOD;
 
 		$sqlr="SELECT tipopago, SUM(devendias), SUM(salud), SUM(pension), SUM(fondosolid), SUM(auxalim), SUM(auxtran), SUM(retefte) FROM humnomina_det WHERE id_nom='".$_POST['pdfidnom'][$xy]."' AND cedulanit='".$_POST['tercero']."' GROUP BY tipopago ORDER BY id_nom DESC, tipopago";
 		$resp = mysqli_query($linkbd,$sqlr);
-		while ($row =mysqli_fetch_row($resp)){
+		while ($row =($resp ? mysqli_fetch_row($resp) : null)){
 			$sqlfe = "SELECT YEAR(fecha) FROM humnomina WHERE id_nom = '".$_POST['pdfidnom'][$xy]."'";
 			$resfe = mysqli_query($linkbd,$sqlfe);
-			$rowfe = mysqli_fetch_row($resfe);
+			$rowfe = ($resfe ? mysqli_fetch_row($resfe) : null);
 			if($rowfe[0]<= 2020){
 				$tipopago = buscavariblespagonomina($row[0]);
 			} else {
@@ -245,7 +245,7 @@ EOD;
 		}
 		$sqlr = "SELECT hp.descripcion, hp.ncta, hr.ncuotas, hr.valorcuota FROM humnominaretenemp hp, humretenempleados hr WHERE hp.id_nom='".$_POST['pdfidnom'][$xy]."' AND hp.cedulanit='".$_POST['tercero']."' AND hr.id=hp.id AND hp.tipo_des='DS' ORDER BY hr.id";
 		$resp = mysqli_query($linkbd,$sqlr);
-		while ($row =mysqli_fetch_row($resp)){
+		while ($row =($resp ? mysqli_fetch_row($resp) : null)){
 			if($x==0){
 				$pdf->SetFillColor(255,255,255);
 				$x++;
@@ -292,11 +292,11 @@ EOD;
 	$linkbd = conectar_v7();
 	$sqlr = "SELECT funcionario, nomcargo FROM firmaspdf_det WHERE idfirmas='3' AND estado ='S' AND fecha < '$fechafirmas' ORDER BY orden";
 	$res = mysqli_query($linkbd,$sqlr);
-	while($row=mysqli_fetch_row($res)){
+	while($row=($res ? mysqli_fetch_row($res) : null)){
 		$_POST['ppto'][] = $row[0];
 		$_POST['nomcargo'][] = $row[1];
 	}
-	for($x=0;$x<count($_POST['ppto']);$x++){
+	for($x=0;$x<count(is_array($_POST['ppto'] ?? null) ? $_POST['ppto'] : []);$x++){
 		$pdf->ln(14);
 		$v=$pdf->gety();
 		if($v>=251){ 

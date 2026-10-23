@@ -3,7 +3,7 @@
 	require "comun.inc";
 	require "funciones.inc";
 	
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 	
@@ -77,10 +77,10 @@
 			FROM hum_contratos
 			ORDER BY tercero";
 			$res = mysqli_query($linkbd,$sql);
-			while($row = mysqli_fetch_assoc($res)){
+			while($row = ($res ? mysqli_fetch_assoc($res) : null)){
 				$sql1 = "SELECT nombrecargo, tipo, grado FROM planaccargos WHERE codcargo = {$row['cargo_id']}";
 				$res1 = mysqli_query($linkbd,$sql1);
-				$row1 = mysqli_fetch_assoc($res1);
+				$row1 = ($res1 ? mysqli_fetch_assoc($res1) : null);
 				$cargoId = $row['cargo_id']; 
 				$datos[$cargoId]['nomCargo'] = $row1['nombrecargo'];
 				$datos[$cargoId]['tipoCargo'] = $row1['tipo'];
@@ -95,7 +95,7 @@
 				AND cab.fecha BETWEEN '$f1' AND '$f2'
 				AND det.tipo NOT IN ('DS', 'F', 'SR', 'SE', 'PR', 'PE', 'FS')"; 
 				$res2 = mysqli_query($linkbd,$sql2);
-				while($row2 = mysqli_fetch_assoc($res2)){
+				while($row2 = ($res2 ? mysqli_fetch_assoc($res2) : null)){
 					$datos[$cargoId]['cc'] = $row2['cc'];
 					switch ($row2['tipo']){
 						case '01':
