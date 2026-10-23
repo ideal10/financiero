@@ -10,7 +10,7 @@ require "validaciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
@@ -137,7 +137,7 @@ date_default_timezone_set("America/Bogota");
 					$sqlr = "SELECT * FROM tesoacuerdopredial WHERE tercero LIKE '%$_POST[consul1]%' ORDER BY idacuerdo DESC";
 			}
 			$resp = mysqli_query($linkbd, $sqlr);
-			$ntr = mysqli_num_rows($resp);
+			$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 			$con = 1;
 			echo "
 					<table class='inicio'>
@@ -159,16 +159,16 @@ date_default_timezone_set("America/Bogota");
 			$iter = 'zebra1';
 			$iter2 = 'zebra2';
 
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 				$recibos = $row[14];
 				$permiteAnular = "1";
 				if (!empty($recibos)) {
 					$arreglorec = explode(",", $recibos);
-					for ($i = 0; $i < count($arreglorec); $i++) {
+					for ($i = 0; $i < count(is_array($arreglorec ?? null) ? $arreglorec : []); $i++) {
 						if (!empty($arreglorec[$i])) {
 							$sql = "SELECT estado FROM tesoreciboscaja WHERE id_recibos='$arreglorec[$i]' ";
 							$res = mysqli_query($linkbd, $sql);
-							$fila = mysqli_fetch_row($res);
+							$fila = ($res ? mysqli_fetch_row($res) : null);
 							if ($fila[0] == 'S') {
 								$permiteAnular = "0";
 								break;

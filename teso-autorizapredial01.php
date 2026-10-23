@@ -4,7 +4,7 @@
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -190,7 +190,7 @@ date_default_timezone_set("America/Bogota");
 	$tasam[2] = $r[8];
 	$tasam[3] = $r[9];
 	$tasamoratoria[0] = 0;
-	ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechav], $fecha);
+	preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fechav] ?? ''), $fecha);
 	if ($fecha[2] <= 3) {
 		$tasamoratoria[0] = $tasam[0];
 	} else {
@@ -209,9 +209,9 @@ date_default_timezone_set("America/Bogota");
 	$_POST[predial] = 0;
 	$_POST[descuento] = 0;
 	//***** BUSCAR FECHAS DE INCENTIVOS
-	ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechav], $fecha);
+	preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fechav] ?? ''), $fecha);
 	$fechaactual = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-	ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST[fechav], $fecha);
+	preg_match("/([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})/", (string)($_POST[fechav] ?? ''), $fecha);
 	$fechaactual = $fecha[1] . "-" . $fecha[2] . "-" . $fecha[3];
 	$vigproy = $fecha[1];
 	//$vigproy=$fecha[3];
@@ -456,7 +456,7 @@ date_default_timezone_set("America/Bogota");
 					</td>
 				</tr>
 				<?php
-				ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST[fechav], $fecha);
+				preg_match("/([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})/", (string)($_POST[fechav] ?? ''), $fecha);
 				$fechaactual = $fecha[1] . "-" . $fecha[2] . "-" . $fecha[3];
 				$vigproy = $fecha[1];
 				$tasaintdiaria = (pow((1 + $_POST[tasamora] / 100), (1 / 365)) - 1);
@@ -465,9 +465,9 @@ date_default_timezone_set("America/Bogota");
 				$sqlr = "Select *from tesoprediosavaluos,tesopredios where tesoprediosavaluos.codigocatastral=$_POST[catastral] and   tesoprediosavaluos.estado='S' and tesoprediosavaluos.pago='N' and tesoprediosavaluos.codigocatastral=tesopredios.cedulacatastral and tesoprediosavaluos.ord='" . $_POST[ord] . "'  and tesoprediosavaluos.tot='" . $_POST[tot] . "' and tesopredios.ord='" . $_POST[ord] . "'  and tesopredios.tot='" . $_POST[tot] . "' and tesoprediosavaluos.vigencia<='$vigproy' order by tesoprediosavaluos.vigencia ASC";
 				$res = mysql_query($sqlr, $linkbd);
 				//				$cuentavigencias = mysql_num_rows($res);
-				$cuentavigencias = count($_POST[dselvigencias]);
+				$cuentavigencias = count(is_array($_POST[dselvigencias] ?? null) ? $_POST[dselvigencias] : []);
 				while ($r = mysql_fetch_row($res)) {
-					$cuentavigencias = count($_POST[dselvigencias]);
+					$cuentavigencias = count(is_array($_POST[dselvigencias] ?? null) ? $_POST[dselvigencias] : []);
 					//$sqlr2="select *from tesotarifaspredial where vigencia='".$vigusu."' and tipo='$r[19]' and estratos=$r[20]";
 					$sqlr2 = "select *from tesotarifaspredial where vigencia='" . $r[0] . "' and tipo='$r[21]' and estratos=$r[22]";
 					$res2 = mysql_query($sqlr2, $linkbd);
@@ -563,7 +563,7 @@ date_default_timezone_set("America/Bogota");
 				echo "<table class='inicio'><tr><td class='saludo1'>Se ha  Generado La Autorizacion N� $npaz <img src='imagenes\confirm.png'></td></tr></table>";
 				$idps = mysql_insert_id();
 				$_POST[numpredial] = $idps;
-				for ($x = 0; $x < count($_POST[dselvigencias]); $x++) {
+				for ($x = 0; $x < count(is_array($_POST[dselvigencias] ?? null) ? $_POST[dselvigencias] : []); $x++) {
 					$sqlr = "insert into tesoautorizapredial_det (id_auto,codcatastral,vigencia,estado) values ($npaz,'$_POST[codcat]','" . $_POST[dselvigencias][$x] . "','S')";
 					mysql_query($sqlr, $linkbd);
 					//echo $sqlr;

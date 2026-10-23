@@ -1,7 +1,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -173,7 +173,7 @@ date_default_timezone_set("America/Bogota");
 
 						$sqlr = "select * from tesocontabilizacajamenor where id_cajamenor=$_POST[var1] and estado='1' ";
 						$resp = mysqli_query($linkbd, $sqlr);
-						$row = mysqli_fetch_row($resp);
+						$row = ($resp ? mysqli_fetch_row($resp) : null);
 						$rpe = $row[4];
 						$vpa = $row[10];
 						$nop = $row[0];
@@ -209,7 +209,7 @@ date_default_timezone_set("America/Bogota");
 						}
 
 						$resp = mysqli_query($linkbd, $sqlr);
-						$ntr = mysqli_num_rows($resp);
+						$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 						$_POST['numtop'] = $ntr;
 						$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 						$cond2 = "";
@@ -295,7 +295,7 @@ date_default_timezone_set("America/Bogota");
 					$iter = 'saludo1a';
 					$iter2 = 'saludo2';
 					$filas = 1;
-					while ($row = mysqli_fetch_row($resp)) {
+					while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 						$detalle = $row[1];
 						switch ($row[4]) {
 							case "1":

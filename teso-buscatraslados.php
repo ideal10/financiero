@@ -186,7 +186,7 @@ date_default_timezone_set("America/Bogota");
         if ($_POST['oculto'] == 2) {
             $sqlr = "SELECT * FROM tesotraslados_cab WHERE id_consignacion = '" . $_POST['var1'] . "'";
             $resp = mysqli_query($linkbd, $sqlr);
-            $row = mysqli_fetch_row($resp);
+            $row = ($resp ? mysqli_fetch_row($resp) : null);
             //********Comprobante contable en 000000000000
             $sqlr = "update comprobante_cab set total_debito=0, total_credito=0,estado='0' where tipo_comp=10 and numerotipo=$row[0]";
             mysqli_query($linkbd, $sqlr);
@@ -210,7 +210,7 @@ date_default_timezone_set("America/Bogota");
                 }
                 $sqlr = "SELECT * FROM tesotraslados_cab WHERE estado <> '' $crit1 $crit2 ORDER BY id_consignacion DESC";
                 $resp = mysqli_query($linkbd, $sqlr);
-                $ntr = mysqli_num_rows($resp);
+                $ntr = ($resp ? mysqli_num_rows($resp) : 0);
                 $con = 1;
                 echo "
 							<table class='tablamv'>
@@ -228,10 +228,10 @@ date_default_timezone_set("America/Bogota");
 								<tbody style='max-height: 52vh;' id='divdet'>";
                 $iter = 'saludo1a';
                 $iter2 = 'saludo2';
-                while ($row = mysqli_fetch_row($resp)) {
+                while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
                     $sqlr = "SELECT SUM(VALOR), tipo_traslado, destino_ext FROM tesotraslados WHERE id_trasladocab=$row[0]";
                     $resp2 = mysqli_query($linkbd, $sqlr);
-                    $row2 = mysqli_fetch_row($resp2);
+                    $row2 = ($resp2 ? mysqli_fetch_row($resp2) : null);
                     $valor = $row2[0];
                     if ($_GET['idr'] != "") {
                         if ($_GET['idr'] == $row[0]) {

@@ -4,7 +4,7 @@
     require "comun.inc";
     require "funciones.inc";
     require 'funcionesSP.inc.php';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
     class Articulo{
         private $linkbd;
         public function __construct() {
@@ -21,8 +21,8 @@
             AND (i.nombre LIKE '$search%' OR i.codigo LIKE '$search%')
             ORDER BY CAST(i.codigo AS INT) ASC";
 
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
-            $totalCount = count($request);
+            $request = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
+            $totalCount = count(is_array($request ?? null) ? $request : []);
             $opcionTercero = [
                 '' => 'OTROS',
                 'D' => 'DEPARTAMENTAL',
@@ -41,7 +41,7 @@
 
         public function validCuenta($cuenta){
             $sql = "SELECT * FROM cuentasingresosccpetseleccionadas WHERE codigo = '$cuenta'";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
             $estado = 1;
             if(empty($request)) $estado = 2;
             return $estado;
@@ -157,7 +157,7 @@
 
 
         $objWorksheet = $objPHPExcel->getActiveSheet();
-        $totalData = count($request);
+        $totalData = count(is_array($request ?? null) ? $request : []);
         $row = 5;
         for ($i=0; $i < $totalData ; $i++) {
             $objPHPExcel->setActiveSheetIndex(0)

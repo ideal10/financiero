@@ -4,7 +4,7 @@
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 ?>
 <html xmlns="http://www.w3.org/1999/xhtml">
 
@@ -235,7 +235,7 @@ session_start();
 			//echo "ov:".$_POST[oculto];
 			if ($_POST[oculto] == '2') {
 				$linkbd = conectar_bd();
-				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+				preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
 				$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 				$sqlr = "select count(*) from tesoegresosnomina where id_egreso=$_POST[egreso] and estado ='S'";
 				$res = mysql_query($sqlr, $linkbd);
@@ -287,7 +287,7 @@ session_start();
 					// $sqlr="select *from tesoordenpago_det where id_orden=$_POST[orden] ";
 					//	$resp2 = mysql_query($sqlr,$linkbd);
 					//while($row2=mysql_fetch_row($resp2))
-					for ($y = 0; $y < count($_POST[tedet]); $y++) {
+					for ($y = 0; $y < count(is_array($_POST[tedet] ?? null) ? $_POST[tedet] : []); $y++) {
 						//********************** TIPO N NOMINA **************************************
 						if ($_POST[tedet][$y] == 'N') {
 							//*** BUSCAR NOMINA
@@ -411,7 +411,7 @@ session_start();
 							$concepto = $rowc[0];
 							//echo "<br>$sqlr";		
 							$cuentas = concepto_cuentas($concepto, 'H', 2, $_POST[deccs][$y]);
-							$tam = count($cuentas);
+							$tam = count(is_array($cuentas ?? null) ? $cuentas : []);
 							for ($zt = 0; $zt < $tam; $zt++) {
 								$ctacont = $cuentas[$zt][0];
 								if ('S' == $cuentas[$zt][3]) {
@@ -514,7 +514,7 @@ session_start();
 							$rowc = mysql_fetch_row($respr);
 							$concepto = $rowc[0];
 							$cuentas = concepto_cuentas($concepto, 'H', 2, $_POST[deccs][$y]);
-							$tam = count($cuentas);
+							$tam = count(is_array($cuentas ?? null) ? $cuentas : []);
 							for ($zt = 0; $zt < $tam; $zt++) {
 								$ctacont = $cuentas[$zt][0];
 								if ('S' == $cuentas[$zt][3]) {
@@ -553,7 +553,7 @@ session_start();
 					 $concepto=$rowc[0];*/
 							//  echo "<br>".$concepto;
 							$cuentas = concepto_cuentas($concepto, 'H', 2, $_POST[deccs][$y]);
-							$tam = count($cuentas);
+							$tam = count(is_array($cuentas ?? null) ? $cuentas : []);
 							//echo "<br>tam:".$tam." Cta".$cuentas[0][0];
 							for ($zt = 0; $zt < $tam; $zt++) {
 								$ctacont = $cuentas[$zt][0];
@@ -654,7 +654,7 @@ session_start();
 					$_POST[transferencia] = $r[12];
 					$_POST[fecha] = $r[3];
 				}
-				ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST[fecha], $fecha);
+				preg_match("/([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})/", (string)($_POST[fecha] ?? ''), $fecha);
 				$fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 				$_POST[fecha] = $fechaf;
 				$_POST[egreso] = $consec;

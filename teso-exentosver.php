@@ -10,7 +10,7 @@ require "validaciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
@@ -99,12 +99,12 @@ date_default_timezone_set("America/Bogota");
 
 			$sqlr = "SELECT max(id) from tesoexentos";
 			$res = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($res);
+			$row = ($res ? mysqli_fetch_row($res) : null);
 			$_POST['maximo'] = $row[0];
 
 			$sqlr = "select *from tesoexentos where id=" . $_POST['idpres'] . " ";
 			$res = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($res);
+			$row = ($res ? mysqli_fetch_row($res) : null);
 			//echo "s:$sqlr";
 
 			$_POST['idpres'] = $row[0];
@@ -114,7 +114,7 @@ date_default_timezone_set("America/Bogota");
 			$sqlr = "select *from tesopredios where cedulacatastral=" . $_POST['codcat'] . " ";
 			//echo "s:$sqlr";
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($res)) {
+			while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 				//$_POST[vigencia]=$row[0];
 				$_POST['catastral'] = $row[0];
 				$_POST['propietario'] = $row[6];
@@ -247,7 +247,7 @@ date_default_timezone_set("America/Bogota");
 									<?php
 									$sqlr = "select *from estratos where estado='S'";
 									$res = mysqli_query($linkbd, $sqlr);
-									while ($row = mysqli_fetch_row($res)) {
+									while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 										echo "<option value=$row[0] ";
 										$i = $row[0];
 										if ($i == $_POST['estrato']) {
@@ -270,7 +270,7 @@ date_default_timezone_set("America/Bogota");
 									<?php
 									$sqlr = "select *from rangoavaluos where estado='S'";
 									$res = mysqli_query($linkbd, $sqlr);
-									while ($row = mysqli_fetch_row($res)) {
+									while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 										echo "<option value=$row[0] ";
 										$i = $row[0];
 										if ($i == $_POST['rangos']) {
@@ -304,11 +304,11 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "Select * from tesoexentos_det where cedulacatastral=$_POST[codcat] and id_cab = $_POST[idpres]";
 						$res = mysqli_query($linkbd, $sqlr);
-						while ($r = mysqli_fetch_row($res)) {
+						while ($r = ($res ? mysqli_fetch_row($res) : null)) {
 
 							$sqlrAvaluo = "SELECT avaluo from tesoprediosavaluos where codigocatastral=$_POST[codcat] AND vigencia='$r[4]'";
 							$resAvaluo = mysqli_query($linkbd, $sqlrAvaluo);
-							$rowAvaluo = mysqli_fetch_row($resAvaluo);
+							$rowAvaluo = ($resAvaluo ? mysqli_fetch_row($resAvaluo) : null);
 							echo "<tr>
 							<td class='saludo1'>
 								<input type='hidden' name='pvigencias[]' id='pvigencias[]' value='" . $r[4] . "'>

@@ -204,11 +204,11 @@ date_default_timezone_set("America/Bogota");
         $_POST['scrtop'] = $_GET['scrtop'];
         $sqltt = "SELECT codigo FROM redglobal WHERE tipo = 'IN'";
         $restt = mysqli_query($linkbd, $sqltt);
-        $rowtt = mysqli_fetch_row($restt);
+        $rowtt = ($restt ? mysqli_fetch_row($restt) : null);
         $unidadlocal = $rowtt[0];
         $sqlr = "SELECT fecha, concepto, origen, estado FROM tesotraslados_cab WHERE id_consignacion = '" . $_POST['idcomp'] . "'";
         $res = mysqli_query($linkbd, $sqlr);
-        $row = mysqli_fetch_row($res);
+        $row = ($res ? mysqli_fetch_row($res) : null);
         $_POST['fecha'] = $row[0];
         $_POST['concepto'] = $row[1];
         $_POST['dorigen'] = $row[2];
@@ -232,12 +232,12 @@ date_default_timezone_set("America/Bogota");
         }
         $sqlb = "SELECT MIN(id_consignacion),MAX(id_consignacion) FROM tesotraslados_cab";
         $resb = mysqli_query($linkbd, $sqlb);
-        $rowb = mysqli_fetch_array($resb);
+        $rowb = ($resb ? mysqli_fetch_array($resb) : null);
         $_POST['maximo'] = $rowb[1];
         $_POST['minimo'] = $rowb[0];
         $sqlorigen = "SELECT base, nombre, usuario FROM redglobal WHERE codigo = '$row[2]'";
         $resorigen = mysqli_query($linkbd, $sqlorigen);
-        $roworigen = mysqli_fetch_row($resorigen);
+        $roworigen = ($resorigen ? mysqli_fetch_row($resorigen) : null);
         $_POST['baseorigen'] = $roworigen[0];
         $_POST['norigen'] = $roworigen[1];
         $_POST['userorigen'] = $roworigen[2];
@@ -245,24 +245,24 @@ date_default_timezone_set("America/Bogota");
         $linkmulti->set_charset("utf8");
         $sqlr = "SELECT tipo_traslado, destino_ext, ntransaccion, cco, ncuentaban1, tercero1, ccd, ncuentaban2, tercero2, valor FROM tesotraslados WHERE id_trasladocab = '" . $_POST['idcomp'] . "'";
         $res = mysqli_query($linkbd, $sqlr);
-        while ($row = mysqli_fetch_row($res)) {
+        while ($row = ($res ? mysqli_fetch_row($res) : null)) {
             $_POST['dtipotraslado'][] = $row[0];
             $_POST['ddestino'][] = $row[1];
             $sqldest = "SELECT nombre, base FROM redglobal WHERE codigo = '$row[1]'";
             $resdest = mysqli_query($linkbd, $sqldest);
-            $rowdest = mysqli_fetch_row($resdest);
+            $rowdest = ($resdest ? mysqli_fetch_row($resdest) : null);
             $_POST['dndestino'][] = $rowdest[0];
             $_POST['dbase'][] = $rowdest[1];
             $_POST['dconsig'][] = $row[2];
             $_POST['dccs'][] = $row[3];
             $sqlcc1 = "SELECT nombre FROM centrocosto WHERE estado = 'S' AND id_cc = '$row[3]'";
             $rescc1 = mysqli_query($linkmulti, $sqlcc1);
-            $rowcc1 = mysqli_fetch_row($rescc1);
+            $rowcc1 = ($rescc1 ? mysqli_fetch_row($rescc1) : null);
             $_POST['dccnombre'][] = $rowcc1[0];
             $_POST['dcbs'][] = $row[4];
             $sqlcuen1 = "SELECT razonsocial FROM terceros AS T2 WHERE T2.cedulanit = '$row[5]'";
             $rescuen1 = mysqli_query($linkmulti, $sqlcuen1);
-            $rowcuen1 = mysqli_fetch_row($rescuen1);
+            $rowcuen1 = ($rescuen1 ? mysqli_fetch_row($rescuen1) : null);
             $_POST['dnbancos'][] = $rowcuen1[0];
             $_POST['dccs2'][] = $row[6];
             $sqlcc2 = "SELECT nombre FROM centrocosto WHERE estado = 'S' AND id_cc = '$row[6]'";
@@ -271,7 +271,7 @@ date_default_timezone_set("America/Bogota");
             } else {
                 $rescc2 = mysqli_query($linkbd, $sqlcc2);
             }
-            $rowcc2 = mysqli_fetch_row($rescc2);
+            $rowcc2 = ($rescc2 ? mysqli_fetch_row($rescc2) : null);
             $_POST['dccnombre2'][] = $rowcc2[0];
             $_POST['dcbs2'][] = $row[7];
             $sqlcuen2 = "SELECT razonsocial FROM terceros AS T2 WHERE T2.cedulanit = '$row[8]'";
@@ -280,7 +280,7 @@ date_default_timezone_set("America/Bogota");
             } else {
                 $rescuen2 = mysqli_query($linkbd, $sqlcuen2);
             }
-            $rowcuen2 = mysqli_fetch_row($rescuen2);
+            $rowcuen2 = ($rescuen2 ? mysqli_fetch_row($rescuen2) : null);
             $_POST['dnbancos2'][] = $rowcuen2[0];
             $_POST['dvalores'][] = $row[9];
         }
@@ -361,7 +361,7 @@ date_default_timezone_set("America/Bogota");
                 $_POST['totalc'] = 0;
                 $iter = 'saludo1a';
                 $iter2 = 'saludo2';
-                for ($x = 0; $x < count($_POST['dtipotraslado']); $x++) {
+                for ($x = 0; $x < count(is_array($_POST['dtipotraslado'] ?? null) ? $_POST['dtipotraslado'] : []); $x++) {
                     switch ($_POST['dtipotraslado'][$x]) {
                         case "INT":
                             $tipotraslado = 'Interno';

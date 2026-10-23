@@ -1,7 +1,7 @@
 <?php
 require 'comun.inc';
 require 'funciones.inc';
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 require_once('/Controllers/PermisoMovimientoControllers.php');
 require_once('/controllers/TipoMovimientoControllerTesoController.php');
 require_once('/controllers/CentroCostoController.php');
@@ -185,7 +185,7 @@ $gastoBancos = $gastoBancario->getGastoBancario();
                     <div class="col-3 container--crear__datos">
                         <select name="tipoMovimiento" id="tipoMovimiento" class="form-control" onChange="document.form2.submit();" disabled>
                             <?php
-                            for ($x = 0; $x < count($movimientos); $x++) {
+                            for ($x = 0; $x < count(is_array($movimientos ?? null) ? $movimientos : []); $x++) {
                                 $codigoMov = $movimientos[$x]['id'] . $movimientos[$x]['codigo'];
                                 if ($codigoMov == @$_POST[tipoMovimiento]) {
                                     echo "<option value='" . $codigoMov . "' SELECTED>" . $movimientos[$x]['id'] . "" . $movimientos[$x]['codigo'] . " - " . $movimientos[$x]['descripcion'] . "</option>";
@@ -236,7 +236,7 @@ $gastoBancos = $gastoBancario->getGastoBancario();
                             <select name="cc" id="cc" class="form-control">
                                 <option value="-1">Seleccione...</option>
                                 <?php
-                                for ($xx = 0; $xx < count($centroCosto); $xx++) {
+                                for ($xx = 0; $xx < count(is_array($centroCosto ?? null) ? $centroCosto : []); $xx++) {
                                     if ($centroCosto[$xx]['id_cc'] == @$_POST[cc]) {
                                         echo "<option value='" . $centroCosto[$xx]['id_cc'] . "' SELECTED>" . $centroCosto[$xx]['id_cc'] . " - " . $centroCosto[$xx]['nombre'] . "</option>";
                                     } else {
@@ -287,7 +287,7 @@ $gastoBancos = $gastoBancario->getGastoBancario();
                             <select name="gastoBancario" id="gastoBancario" class="form-control">
                                 <option value="-1">Seleccione...</option>
                                 <?php
-                                for ($xx = 0; $xx < count($gastoBancos); $xx++) {
+                                for ($xx = 0; $xx < count(is_array($gastoBancos ?? null) ? $gastoBancos : []); $xx++) {
                                     echo "<option value='" . $gastoBancos[$xx]['tipo'] . "-" . $gastoBancos[$xx]['codigo'] . "'>" . $gastoBancos[$xx]['tipo'] . " - " . $gastoBancos[$xx]['codigo'] . " - " . $gastoBancos[$xx]['nombre'] . "</option>";
                                 }
                                 ?>

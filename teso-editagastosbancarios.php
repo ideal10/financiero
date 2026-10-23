@@ -3,7 +3,7 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -124,7 +124,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		}
 		$sqlr = "select MIN(CONVERT(codigo, SIGNED INTEGER)), MAX(CONVERT(codigo, SIGNED INTEGER)) from tesogastosbancarios ORDER BY CONVERT(codigo, SIGNED INTEGER)";
 		$res = mysqli_query($linkbd, $sqlr);
-		$r = mysqli_fetch_row($res);
+		$r = ($res ? mysqli_fetch_row($res) : null);
 		$_POST['minimo'] = $r[0];
 		$_POST['maximo'] = $r[1];
 		if ($_POST['oculto'] == "") {
@@ -138,14 +138,14 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				$sqlr = "select * from  tesogastosbancarios ORDER BY CONVERT(codigo, SIGNED INTEGER) DESC";
 			}
 			$res = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($res);
+			$row = ($res ? mysqli_fetch_row($res) : null);
 			$_POST['codigo'] = $row[0];
 		}
 		if ($_POST['oculto'] != "2") {
 			$sqlr = "select *from tesogastosbancarios where tesogastosbancarios.codigo=$_POST[codigo]";
 			$_POST['ids'] = $_GET['is'];
 			$resp = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 				$_POST['codigo'] = $row[0];
 				$_POST['nombre'] = $row[1];
 				$_POST['tipog'] = $row[2];
@@ -155,7 +155,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			$sqlr = "select *from tesogastosbancarios_det where tesogastosbancarios_det.codigo=$_POST[codigo] and vigencia='$vigusu'";
 			$cont = 0;
 			$resp = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 				$_POST['concecont'] = $row[2];
 				$_POST['cuenta'] = $row[5];
 				$_POST['ncuenta'] = buscacuentapres($row[5], 2);
@@ -165,12 +165,12 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		//NEXT
 		$sqln = "select *from tesogastosbancarios WHERE codigo > '$_POST[codigo]' ORDER BY codigo ASC LIMIT 1";
 		$resn = mysqli_query($linkbd, $sqln);
-		$row = mysqli_fetch_row($resn);
+		$row = ($resn ? mysqli_fetch_row($resn) : null);
 		$next = "'" . $row[0] . "'";
 		//PREV
 		$sqlp = "select *from tesogastosbancarios WHERE codigo < '$_POST[codigo]' ORDER BY codigo DESC LIMIT 1";
 		$resp = mysqli_query($linkbd, $sqlp);
-		$row = mysqli_fetch_row($resp);
+		$row = ($resp ? mysqli_fetch_row($resp) : null);
 		$prev = "'" . $row[0] . "'";
 		//**** busca cuenta
 		if ($_POST['bc'] != '') {
@@ -220,7 +220,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						<?php
 						$sqlr = "Select * from conceptoscontables  where modulo='4' and tipo='GB' order by codigo";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							$i = $row[0];
 							echo "<option value=$row[0] ";
 							if ($i == $_POST['concecont']) {

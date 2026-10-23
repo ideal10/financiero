@@ -4,7 +4,7 @@
 	include 'PHPExcel/Classes/PHPExcel/IOFactory.php';// PHPExcel_IOFactory
 	require "comun.inc";
 	require "funciones.inc";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 	$objPHPExcel = new PHPExcel();// Crea un nuevo objeto PHPExcel
@@ -22,7 +22,7 @@
 	$sqlr="select distinct concepto,tercero,sum(valor),id_cxp from exogena_det_2276 where id_exo='$_POST[idexo]' AND tipo!='SE' AND tipo!='PE' group by concepto,tercero order by concepto,tercero";
 	$res=mysqli_query($linkbd, $sqlr);
 	$xy=4;
-	while ($row = mysqli_fetch_row($res))
+	while ($row = ($res ? mysqli_fetch_row($res) : null))
 	{
 		$_POST['nomina'][]=$row[3];
 		if($row[0] == '101')
@@ -991,7 +991,7 @@
 	$sqlr="SELECT distinct ED.concepto,ED.tercero,sum(ED.valor),ED.id_cxp,sum(ED.retefte) FROM exogena_det AS ED, exogena_cab AS E WHERE E.vigencia = '$_POST[vigencias]' AND E.id_exo=ED.id_exo AND E.estado='S' group by ED.concepto,ED.tercero order by ED.tercero";
 	$res=mysqli_query($linkbd, $sqlr);
 	$xy=4;
-	while ($row = mysqli_fetch_row($res))
+	while ($row = ($res ? mysqli_fetch_row($res) : null))
 	{
 		//$_POST['nomina'][]=$row[3];
 		if($row[0] == '101')
@@ -1961,7 +1961,7 @@
 	$min = MIN($_POST['nomina']);
 	$sqlr="create  temporary table exogena2276 (id int(11),tercero varchar(20),pagoSalarios double,eclesiasticos double,pagoAbonoElectronico double, valorExcesoPagoAlimentacion double,honorario double,pagoPorServicio double,pagoPorComisiones double,pagoPorPrestasionesSociales double,pagoPorViaticos double,pagoPorRepresentacion double,pagoPorCompensaciones double, apoyoEconomicoNoReembolso double, otrosPagos double,interesesCesantias double, cesantiasFondoCesantias double, auxilioCesantias double, pensionesJubilacion double, rentasTrabajoPrension double, aportesSalud double, aportesPensiones double, aporteVoluntarioRegimenIndividual double, aportesPensionesVoluntarios double, cuentasAFC double, cuentasAVC double, retencionesFuenteRentas double, iva double, retencionIva double, pagoAlimentacion double, ingresoLaboralPromedio double,nomina int(11))";
 	mysqli_query($linkbd, $sqlr);
-    for($x = 0 ; $x < count($_POST['pagoSalarios']) ; $x++)
+    for($x = 0 ; $x < count(is_array($_POST['pagoSalarios'] ?? null) ? $_POST['pagoSalarios'] : []) ; $x++)
     {
 
 		//$sqlr="insert into exogena2276 (id,tercero,salarios,viaticos,cesantias,prestaciones,otrospagos,nomina) values($x,'".$_POST[terceros1][$x]."','".$_POST[salarios][$x]."','".$_POST[viaticos][$x]."','".$_POST[cesantias][$x]."','".$_POST[prestaciones][$x]."','".$_POST[otrosPagos][$x]."','".$_POST[nomina][$x]."')";
@@ -1972,14 +1972,14 @@
 	$sqlrExogena = "select tercero,sum(pagoSalarios),sum(eclesiasticos),sum(pagoAbonoElectronico),sum(valorExcesoPagoAlimentacion),sum(honorario),sum(pagoPorServicio),sum(pagoPorComisiones),sum(pagoPorPrestasionesSociales),sum(pagoPorViaticos),sum(pagoPorRepresentacion),sum(pagoPorCompensaciones),sum(apoyoEconomicoNoReembolso),sum(otrosPagos),sum(interesesCesantias),sum(cesantiasFondoCesantias),sum(auxilioCesantias),sum(pensionesJubilacion),sum(rentasTrabajoPrension),sum(aportesSalud),sum(aportesPensiones),sum(aporteVoluntarioRegimenIndividual),sum(aportesPensionesVoluntarios),sum(cuentasAFC),sum(cuentasAVC),sum(retencionesFuenteRentas),sum(iva),sum(retencionIva),sum(pagoAlimentacion),sum(ingresoLaboralPromedio),nomina from exogena2276 group by tercero order by tercero";
 	$resExogena=mysqli_query($linkbd, $sqlrExogena);
 	//echo "hola".$sqlrExogena;
-	while($row=mysqli_fetch_row($resExogena))
+	while($row=($resExogena ? mysqli_fetch_row($resExogena) : null))
   	{
 		$sqlrNomina = "select det.salud, det.pension, det.fondosolid from humnomina as nom, humnomina_det as det where nom.id_nom = det.id_nom and nom.vigencia = '$_POST[vigencias]' and det.cedulanit='$row[0]' AND nom.estado = 'P'";
 		//echo $sqlrNomina."<br>";
 		$restNomina = mysqli_query($linkbd, $sqlrNomina);
 		$salud = 0;
 		$pension = 0;
-		while($rowtNomina = mysqli_fetch_row($restNomina))
+		while($rowtNomina = ($restNomina ? mysqli_fetch_row($restNomina) : null))
 		{
 			$salud = $salud + $rowtNomina[0];
 
@@ -1992,7 +1992,7 @@
 		//echo $sqlrRetDian."<br>";
 		$restRetDian = mysqli_query($linkbd, $sqlrRetDian);
 		$retencionDian = 0;
-		while($rowtRetDian = mysqli_fetch_row($restRetDian))
+		while($rowtRetDian = ($restRetDian ? mysqli_fetch_row($restRetDian) : null))
 		{
 			$retencionDian = $retencionDian + $rowtRetDian[0];
 		}
@@ -2000,7 +2000,7 @@
 		$sqlrt="select * from terceros where cedulanit='$row[0]'";
 		//echo $sqlrt." - ".$_POST[terceros1][$x];
 		$rest=mysqli_query($linkbd, $sqlrt);
-		$rowt=mysqli_fetch_row($rest);
+		$rowt=($rest ? mysqli_fetch_row($rest) : null);
 		$filbor="A".$xy.":AS".$xy;
 		$objPHPExcel-> getActiveSheet ()
 				-> getStyle ($filbor)

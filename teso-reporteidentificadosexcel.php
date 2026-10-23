@@ -2,7 +2,7 @@
 	require_once 'PHPExcel/Classes/PHPExcel.php';
 	require "comun.inc";
 	require "funciones.inc";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$linkbd=conectar_v7();  
 	$objPHPExcel = new PHPExcel();
 	//----Propiedades----
@@ -59,7 +59,7 @@
 	->setCellValue('G2', 'ESTADO');
 	
     $i=3;
-    for($xx=0; $xx<count($_POST['id_recaudo']); $xx++)
+    for($xx=0; $xx<count(is_array($_POST['id_recaudo'] ?? null) ? $_POST['id_recaudo'] : []); $xx++)
     {
         if($_POST['estadoComp'][$xx]=='POR IDENTIFICAR')
         {

@@ -3,7 +3,7 @@ require "comun.inc";
 require "funciones.inc";
 require "validaciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 //**niveles menu: Administracion (0) - Consultas (1) - Herramientas (2) - Reportes (3)
 ?>
@@ -282,7 +282,7 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 		}
 
 		function descarga($arreglo) {
-			var nombre = "<?php echo sizeof($arreglo); ?>";
+			var nombre = "<?php echo count(is_array($arreglo ?? null) ? $arreglo : []); ?>";
 			alert(nombre);
 		}
 
@@ -524,7 +524,7 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 						<?php
 						$iter = 'zebra1';
 						$iter2 = 'zebra2';
-						for ($x = 0; $x < count($_POST[vigencia]); $x++) {
+						for ($x = 0; $x < count(is_array($_POST[vigencia] ?? null) ? $_POST[vigencia] : []); $x++) {
 
 							echo "<tr class='$iter'>
 								<td><input name='vigencia[]' value='" . $_POST[vigencia][$x] . "' type='text' style='width:100%;' readonly></td>
@@ -605,7 +605,7 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 							$iter = 'zebra1';
 							$iter2 = 'zebra2';
 							//echo "hola".$_POST[codcatastral1][0];
-							for ($x = 0; $x < count($_POST[cpdigo1]); $x++) {
+							for ($x = 0; $x < count(is_array($_POST[cpdigo1] ?? null) ? $_POST[cpdigo1] : []); $x++) {
 								echo "
 									<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 	onMouseOut=\"this.style.backgroundColor=anterior\">
@@ -639,7 +639,7 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 
 					$itern = 'saludo1a';
 					$iter2n = 'saludo2';
-					for ($x = 0; $x < count($_POST[nomarchivos]); $x++) {
+					for ($x = 0; $x < count(is_array($_POST[nomarchivos] ?? null) ? $_POST[nomarchivos] : []); $x++) {
 						$rutaarchivo = $_POST[patharchivos][$x];
 						echo "
                                     <input type='hidden' name='nomarchivos[]' value='" . $_POST[nomarchivos][$x] . "'/>
@@ -723,7 +723,7 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 					}
 					$itern = 'saludo1a';
 					$iter2n = 'saludo2';
-					for ($x = 0; $x < count($_POST[nomarchivosman]); $x++) {
+					for ($x = 0; $x < count(is_array($_POST[nomarchivosman] ?? null) ? $_POST[nomarchivosman] : []); $x++) {
 						$rutaarchivo = $_POST[patharchivosman][$x];
 						echo "
                                     <input type='hidden' name='nomarchivosman[]' value='" . $_POST[nomarchivosman][$x] . "'/>
@@ -777,7 +777,7 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 			$sql = "DELETE FROM tesoreportemandamiento_adj WHERE codmandamiento=$_POST[codigo]";
 			mysql_query($sql, $linkbd);
 			if (strpos($_POST[fechaman], "-") === false) {
-				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechaman], $fechafina);
+				preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fechaman] ?? ''), $fechafina);
 				$fechaman = $fechafina[3] . "-" . $fechafina[2] . "-" . $fechafina[1];
 			} else {
 				$fechaman = $_POST[fechaman];
@@ -789,7 +789,7 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 				echo "<script>alert('ERROR EN LA CREACION DEL MANDAMIENTO DE PAGO');document.form2.nombre.focus();</script>";
 				echo $sqlr;
 			} else {
-				for ($i = 0; $i < count($_POST[nomarchivosman]); $i++) {
+				for ($i = 0; $i < count(is_array($_POST[nomarchivosman] ?? null) ? $_POST[nomarchivosman] : []); $i++) {
 					echo "entraaa!!";
 					$nombre = $_POST[nomarchivosman][$i];
 					$ruta = "informacion/proyectos/temp/" . $_POST[rutarchivosman][$i];

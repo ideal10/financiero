@@ -4,7 +4,7 @@ header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -116,7 +116,7 @@ date_default_timezone_set("America/Bogota");
 					$namearch = "archivos/" . $_SESSION['usuario'] . "reportepredios.csv";
 					$Descriptor1 = fopen($namearch, "w+");
 					fputs($Descriptor1, "No;cedula_catastral; direccion; documento_propietario; nombre_propietario; tipo_predio; clasificacion; avaluo\r\n");
-					while ($row = mysqli_fetch_row($res)) {
+					while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 						$nter = buscatercero($row[3]);
 						echo "
 								<tr class='saludo3'>

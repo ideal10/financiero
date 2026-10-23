@@ -4,7 +4,7 @@
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 ?>
 <html xmlns="http://www.w3.org/1999/xhtml">
@@ -230,7 +230,7 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 						<?php
 						}
 						$_POST[totalc] = 0;
-						for ($x = 0; $x < count($_POST[dbancos]); $x++) {
+						for ($x = 0; $x < count(is_array($_POST[dbancos] ?? null) ? $_POST[dbancos] : []); $x++) {
 							echo "<tr><td class='saludo2'><input name='dccs[]' value='" . $_POST[dccs][$x] . "' type='text' size='4' readonly></td><td class='saludo2'><input name='dconsig[]' value='" . $_POST[dconsig][$x] . "' type='text' ></td><td class='saludo2'><input name='dcts[]' value='" . $_POST[dcts][$x] . "' type='hidden' ><input name='dbancos[]' value='" . $_POST[dbancos][$x] . "' type='hidden' ><input name='dcbs[]' value='" . $_POST[dcbs][$x] . "' type='text' size='45'></td><td class='saludo2'><input name='dnbancos[]' value='" . $_POST[dnbancos][$x] . "' type='text' size='50'></td><td class='saludo2'><input name='dvalores[]' value='" . $_POST[dvalores][$x] . "' type='text' size='15'></td><td class='saludo2'><input type='checkbox' name='liquidaciones' value='1'></td></tr>";
 							$_POST[totalc] = $_POST[totalc] + $_POST[dvalores][$x];
 							$_POST[totalcf] = number_format($_POST[totalc], 2, ".", ",");
@@ -244,7 +244,7 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 				<?php
 				if ($_POST[oculto] == '2') {
 					$linkbd = conectar_bd();
-					ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+					preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
 					$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 					//*********************CREACION DEL COMPROBANTE CONTABLE ***************************
 					//***busca el consecutivo del comprobante contable
@@ -262,7 +262,7 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 					$idcomp = mysql_insert_id();
 					echo "<input type='hidden' name='ncomp' value='$idcomp'>";
 					//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
-					for ($x = 0; $x < count($_POST[dbancos]); $x++) {
+					for ($x = 0; $x < count(is_array($_POST[dbancos] ?? null) ? $_POST[dbancos] : []); $x++) {
 						//**** consignacion  BANCARIA*****
 						$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado) values ('8 $consec','" . $_POST[dbancos][$x] . "','" . $_POST[dcts][$x] . "','" . $_POST[dccs][$x] . "','Consignacion " . $_POST[dconsig][$x] . " " . $_POST[dnbancos][$x] . "',''," . $_POST[dvalores][$x] . ",0,'1')";
 						echo "$sqlr <br>";
@@ -277,7 +277,7 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 					mysql_query($sqlr, $linkbd);
 					$idconsig = mysql_insert_id();
 					//************** insercion de consignaciones **************
-					for ($x = 0; $x < count($_POST[dbancos]); $x++) {
+					for ($x = 0; $x < count(is_array($_POST[dbancos] ?? null) ? $_POST[dbancos] : []); $x++) {
 						$sqlr = "insert into tesoconsignaciones (id_consignacioncab,fecha,ntransaccion,cc,ncuentaban,tercero,tpago,cheque,valor,estado,concepto) values($idconsig,'$fechaf','" . $_POST[dconsig][$x] . "','" . $_POST[dccs][$x] . "','" . $_POST[dcbs][$x] . "','" . $_POST[dcts][$x] . "','E',''," . $_POST[dvalores][$x] . ",'S','$_POST[concepto]')";
 						if (!mysql_query($sqlr, $linkbd)) {
 							echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petici�n: <br><font color=red><b>$sqlr</b></font></p>";

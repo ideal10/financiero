@@ -6,7 +6,7 @@ header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
 require "funcionesSP.inc.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -281,7 +281,7 @@ date_default_timezone_set("America/Bogota");
 		$_POST['precio'] = 0;
 		$sqlr = "SELECT codigo FROM tesoingresos_ica WHERE codigo NOT REGEXP  '^[a-z]' ORDER BY codigo DESC";
 		$res = mysqli_query($linkbd, $sqlr);
-		while ($row = mysqli_fetch_row($res)) {
+		while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 			$numIngreso[] = $row[0];
 		}
 		$_POST['codigo'] = max($numIngreso) + 1;
@@ -410,7 +410,7 @@ date_default_timezone_set("America/Bogota");
 							<?php
 							$sqlr = "Select * from conceptoscontables  where modulo='4' and tipo='C' order by codigo";
 							$resp = mysqli_query($linkbd, $sqlr);
-							while ($row = mysqli_fetch_row($resp)) {
+							while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 								$i = $row[0];
 								echo "<option value=$row[0] ";
 								if ($i == $_POST['concecont']) {
@@ -440,7 +440,7 @@ date_default_timezone_set("America/Bogota");
 
 				$resp = mysqli_query($linkbd, $sqlr);
 
-				$row = mysqli_fetch_row($resp);
+				$row = ($resp ? mysqli_fetch_row($resp) : null);
 
 				if ($row[0] == '1') {
 					//showmodal CUIN
@@ -539,7 +539,7 @@ date_default_timezone_set("America/Bogota");
 							<?php
 							$sqlr = "Select * from conceptoscontables  where modulo='4' and tipo='C' order by codigo";
 							$resp = mysqli_query($linkbd, $sqlr);
-							while ($row = mysqli_fetch_row($resp)) {
+							while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 								$i = $row[0];
 								echo "<option value=$row[0] ";
 								if ($i == $_POST['concecont']) {
@@ -570,7 +570,7 @@ date_default_timezone_set("America/Bogota");
 
 				$resp = mysqli_query($linkbd, $sqlr);
 
-				$row = mysqli_fetch_row($resp);
+				$row = ($resp ? mysqli_fetch_row($resp) : null);
 
 				if ($row[0] == '1') {
 					//showmodal CUIN
@@ -720,7 +720,7 @@ date_default_timezone_set("America/Bogota");
 					</script>
 				<?php
 				}
-				for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+				for ($x = 0; $x < count(is_array($_POST['dcuentas'] ?? null) ? $_POST['dcuentas'] : []); $x++) {
 					echo "
 						<tr>
 							<td class='saludo2'>
@@ -826,7 +826,7 @@ date_default_timezone_set("America/Bogota");
 				if ($_POST['tipo'] == 'C') //**** COMPUESTO
 				{
 					//******
-					for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+					for ($x = 0; $x < count(is_array($_POST['dcuentas'] ?? null) ? $_POST['dcuentas'] : []); $x++) {
 						$sqlr = "INSERT INTO tesoingresos_ica_det (codigo,concepto,modulo,tipoconce,porcentaje,cuentapres,cuenta_clasificadora,estado)VALUES ('$_POST[codigo]','" . $_POST['dconceptos'][$x] . "','4', 'C', '" . $_POST['dvalores'][$x] . "', '" . $_POST['dcuentas'][$x] . "','" . $_POST['cuentaClasificadora'][$x] . "','S')";
 
 						if (!mysqli_query($linkbd, $sqlr)) {

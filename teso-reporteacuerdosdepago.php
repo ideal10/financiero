@@ -2,7 +2,7 @@
 ini_set('max_execution_time', 3600);
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -170,7 +170,7 @@ date_default_timezone_set("America/Bogota");
                     $sqlr = "SELECT idacuerdo, codcatastral, fecha_acuerdo, valor_pago, tercero, cuotas, estado FROM tesoacuerdopredial WHERE $criterio ORDER BY idacuerdo DESC";
                     //echo $sqlr."<br>";
                     $row = view($sqlr);
-                    $tama = count($row);
+                    $tama = count(is_array($row ?? null) ? $row : []);
                     $con = 0;
                     $co = "zebra1";
                     $co2 = 'zebra2';
@@ -179,7 +179,7 @@ date_default_timezone_set("America/Bogota");
 
                         $sqlrAbonos = "SELECT COUNT(id_abono), SUM(valortotal) FROM tesoabono WHERE idacuerdo = '" . $row[$con]['idacuerdo'] . "' AND estado != 'N' and tipomovimiento = '201'";
                         $respAbonos = mysqli_query($linkbd, $sqlrAbonos);
-                        $rowAbono = mysqli_fetch_row($respAbonos);
+                        $rowAbono = ($respAbonos ? mysqli_fetch_row($respAbonos) : null);
 
                         $cuostasFaltantes = $row[$con]['cuotas'] - $rowAbono[0];
                         $valorFaltante = $row[$con]['valor_pago'] - $rowAbono[1];

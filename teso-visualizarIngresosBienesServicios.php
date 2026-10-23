@@ -4,7 +4,7 @@ header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -84,7 +84,7 @@ date_default_timezone_set("America/Bogota");
 
 			$sqlCab = "SELECT id_recibos, fecha, vigencia, cuentabanco, concepto, id_recaudo, valor, tercero, retencion, iva, neto_pagar FROM teso_ingreso_bienes_servicios WHERE id_recibos = $posicion";
 			$resCab = mysqli_query($linkbd, $sqlCab);
-			$rowCab = mysqli_fetch_row($resCab);
+			$rowCab = ($resCab ? mysqli_fetch_row($resCab) : null);
 
 			$_POST['idcomp'] = $rowCab[0];
 			$fechaComoEntero = strtotime($rowCab[1]);
@@ -105,7 +105,7 @@ date_default_timezone_set("America/Bogota");
 				$_POST['modorec'] = "banco";
 				$_POST['cb'] = $rowCab[3];
 				$sqlBanco = "SELECT ncuentaban, tercero, tipo FROM tesobancosctas WHERE cuenta = '$rowCab[3]'";
-				$rowBanco = mysqli_fetch_row(mysqli_query($linkbd, $sqlBanco));
+				$rowBanco = (($__q = mysqli_query($linkbd, $sqlBanco)) ? mysqli_fetch_row($__q) : null);
 				$_POST['nbanco'] = $rowBanco[0];
 
 				$nombreCuenta = buscatercero($rowBanco[1]);
@@ -116,7 +116,7 @@ date_default_timezone_set("America/Bogota");
 
 			$sqlDet = "SELECT codigo, nombre, tipo, porcentaje, valor, cc, fuente FROM teso_ingreso_bienes_servicios_det WHERE id_recibos = $posicion AND tipo = 'D'";
 			$resDet = mysqli_query($linkbd, $sqlDet);
-			while ($rowDet = mysqli_fetch_row($resDet)) {
+			while ($rowDet = ($resDet ? mysqli_fetch_row($resDet) : null)) {
 
 				$_POST['codigos'][] = $rowDet[0];
 				$_POST['nombres'][] = $rowDet[1];
@@ -127,7 +127,7 @@ date_default_timezone_set("America/Bogota");
 
 			$sqlDet = "SELECT codigo, nombre, tipo, porcentaje, valor, cc, fuente FROM teso_ingreso_bienes_servicios_det WHERE id_recibos = $posicion AND tipo LIKE 'R%'";
 			$resDet = mysqli_query($linkbd, $sqlDet);
-			while ($rowDet = mysqli_fetch_row($resDet)) {
+			while ($rowDet = ($resDet ? mysqli_fetch_row($resDet) : null)) {
 
 				$_POST['codigos2'][] = $rowDet[0];
 				$_POST['nombres2'][] = $rowDet[1];
@@ -138,7 +138,7 @@ date_default_timezone_set("America/Bogota");
 
 			$sqlDet = "SELECT codigo, nombre, tipo, porcentaje, valor, cc, fuente FROM teso_ingreso_bienes_servicios_det WHERE id_recibos = $posicion AND tipo LIKE 'I'";
 			$resDet = mysqli_query($linkbd, $sqlDet);
-			while ($rowDet = mysqli_fetch_row($resDet)) {
+			while ($rowDet = ($resDet ? mysqli_fetch_row($resDet) : null)) {
 
 				$_POST['codigos3'][] = $rowDet[0];
 				$_POST['nombres3'][] = $rowDet[1];
@@ -210,7 +210,7 @@ date_default_timezone_set("America/Bogota");
 									<?php
 									$sqlr = "SELECT id_recaudo, concepto FROM tesobienesservicios WHERE id_recaudo = '$_POST[idrecaudo]'";
 									$resp = mysqli_query($linkbd, $sqlr);
-									while ($row = mysqli_fetch_row($resp)) {
+									while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 										if ($row[0] == $_POST['idrecaudo']) {
 											echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
 										} else {
@@ -301,7 +301,7 @@ date_default_timezone_set("America/Bogota");
 											<input type='hidden' name='ccs[]' value='$_POST[ccs][]'>
 											<input type='hidden' name='fuentes[]' value='$_POST[fuentes][]'>
 										";
-							for ($x = 0; $x < count($_POST['codigos']); $x++) {
+							for ($x = 0; $x < count(is_array($_POST['codigos'] ?? null) ? $_POST['codigos'] : []); $x++) {
 
 								$total += $_POST['valores'][$x];
 								echo "											
@@ -353,7 +353,7 @@ date_default_timezone_set("America/Bogota");
 											<input type='hidden' name='ccs2[]' value='$_POST[ccs2][]'>
 											<input type='hidden' name='fuentes2[]' value='$_POST[fuentes2][]'>
 										";
-							for ($x = 0; $x < count($_POST['codigos2']); $x++) {
+							for ($x = 0; $x < count(is_array($_POST['codigos2'] ?? null) ? $_POST['codigos2'] : []); $x++) {
 
 								$total2 += $_POST['valores2'][$x];
 								echo "											
@@ -406,7 +406,7 @@ date_default_timezone_set("America/Bogota");
 											<input type='hidden' name='ccs3[]' value='$_POST[ccs3][]'>
 											<input type='hidden' name='fuentes3[]' value='$_POST[fuentes3][]'>
 										";
-							for ($x = 0; $x < count($_POST['codigos3']); $x++) {
+							for ($x = 0; $x < count(is_array($_POST['codigos3'] ?? null) ? $_POST['codigos3'] : []); $x++) {
 
 								$total3 += $_POST['valores3'][$x];
 								echo "											

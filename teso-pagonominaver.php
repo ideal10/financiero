@@ -4,7 +4,7 @@ header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -141,19 +141,19 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		$_POST['vigencia'] = $vigencia = date('Y');
 		$sqlr = "SELECT * FROM cuentapagar WHERE estado='S'";
 		$res = mysqli_query($linkbd, $sqlr);
-		while ($row = mysqli_fetch_row($res)) {
+		while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 			$_POST['cuentapagar'] = $row[1];
 		}
 		//*********** cuenta origen va al credito y la destino al debito
 		if (! $_POST['oculto']) {
 			$sqlr = "SELECT * FROM cuentapagar WHERE estado='S' ";
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($res)) {
+			while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 				$_POST['cuentapagar'] = $row[1];
 			}
 			$sqlr = "SELECT * FROM tesoegresosnomina ORDER BY id_EGRESO DESC";
 			$res = mysqli_query($linkbd, $sqlr);
-			$r = mysqli_fetch_row($res);
+			$r = ($res ? mysqli_fetch_row($res) : null);
 			$_POST['maximo'] = $r[0];
 			$_POST['ncomp'] = $_GET['idegre'];
 			$check1 = "checked";
@@ -162,7 +162,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			$sqlr = "SELECT * FROM tesoegresosnomina WHERE id_egreso='" . $_POST['ncomp'] . "'";
 			$res = mysqli_query($linkbd, $sqlr);
 			$consec = 0;
-			while ($r = mysqli_fetch_row($res)) {
+			while ($r = ($res ? mysqli_fetch_row($res) : null)) {
 				$consec = $r[0];
 				$_POST['orden'] = $r[2];
 				$_POST['estado'] = $r[13];
@@ -197,7 +197,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		if ($_POST['orden'] != '') {
 			$sqlr = "SELECT * FROM tesoegresosnomina WHERE id_egreso='" . $_POST['ncomp'] . "'";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($resp);
+			$row = ($resp ? mysqli_fetch_row($resp) : null);
 			$_POST['concepto'] = $row[8];
 			$_POST['tercero'] = $row[11];
 			$_POST['ntercero'] = buscatercero($_POST['tercero']);
@@ -285,7 +285,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 								<select 'id=banco' name='banco' onChange='validar()' onKeyUp='return tabular(event,this)'/>";
 				$sqlr = "SELECT T1.estado,T1.cuenta,T1.ncuentaban,T1.tipo,T2.razonsocial,T1.tercero FROM tesobancosctas AS T1,terceros AS T2 WHERE T1.tercero=T2.cedulanit AND T1.estado='S' AND T1.tipo='Corriente'";
 				$res = mysqli_query($linkbd, $sqlr);
-				while ($row = mysqli_fetch_row($res)) {
+				while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 					if ($_POST['banco'] == $row[1]) {
 						echo "<option value='$row[1]' SELECTED>$row[2] - Cuenta $row[3]</option>";
 						$_POST['nbanco'] = $row[4];
@@ -319,7 +319,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 								<select id='banco' name='banco' style='width: 100%'>";
 				$sqlr = "SELECT T1.estado,T1.cuenta,T1.ncuentaban,T1.tipo,T2.razonsocial,T1.tercero FROM tesobancosctas AS T1,terceros AS T2 WHERE T1.tercero=T2.cedulanit AND T1.estado='S'";
 				$res = mysqli_query($linkbd, $sqlr);
-				while ($row = mysqli_fetch_row($res)) {
+				while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 					if ($_POST['banco'] == $row[1]) {
 						echo "<option value='$row[1]' SELECTED>$row[2] - Cuenta $row[3]</option>";
 						$_POST['nbanco'] = $row[4];
@@ -406,7 +406,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				$dcuentas[] = array();
 				$dncuentas[] = array();
 				$resp2 = mysqli_query($linkbd, $sqlr);
-				while ($row2 = mysqli_fetch_row($resp2)) {
+				while ($row2 = ($resp2 ? mysqli_fetch_row($resp2) : null)) {
 					$nid = $row2[3];
 					$nombre = buscacuentapres($row2[6], 2);
 					$tercero = buscatercero($row2[4]);

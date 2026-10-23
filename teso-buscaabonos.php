@@ -10,7 +10,7 @@ require "validaciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
@@ -118,8 +118,8 @@ date_default_timezone_set("America/Bogota");
 			//$sqlr="select *from pptosideforigen where".$crit1.$crit2." order by pptosideforigen.codigo";
 			$sqlr = "select *from tesoabono where tesoabono.id_abono>-1 and tipomovimiento='201' $crit1 $crit2 order by tesoabono.id_abono DESC";
 			$resp1 = mysqli_query($linkbd, $sqlr);
-			$ntr = mysqli_num_rows($resp1);
-			$_POST['numtop'] = mysqli_num_rows($resp1);
+			$ntr = ($resp1 ? mysqli_num_rows($resp1) : 0);
+			$_POST['numtop'] = ($resp1 ? mysqli_num_rows($resp1) : 0);
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 			$cond2 = "";
 			if ($_POST['numres'] != "-1") {
@@ -133,7 +133,7 @@ date_default_timezone_set("America/Bogota");
 			$Descriptor1 = fopen($namearch, "w+");
 			$lista = array('ID_ABONO', 'CONCEPTO', 'FECHA', 'DOC TERCERO', 'TERCERO', 'VALOR', 'ESTADO');
 			fputcsv($Descriptor1, $lista, ";");
-			while ($row1 = mysqli_fetch_row($resp1)) {
+			while ($row1 = ($resp1 ? mysqli_fetch_row($resp1) : null)) {
 				$ntercero = buscatercero($row1[3]);
 				unset($lista);
 				$lista = array($row1[0], $row1[5], $row1[2], $row1[3], $ntercero, number_format($row1[4], 2, ",", ""), $row1[6]);
@@ -205,7 +205,7 @@ date_default_timezone_set("America/Bogota");
 						</tr>";
 			$iter = 'zebra1';
 			$iter2 = 'zebra2';
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 				$ntercero = buscatercero($row[3]);
 				echo "
 						<tr class='$iter' onDblClick=\"verUltimaPos($row[0])\">

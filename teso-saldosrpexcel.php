@@ -5,7 +5,7 @@
 	require"comun.inc";
 	require"validaciones.inc";
 	require"funciones.inc"; //guardar
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$linkbd = conectar_v7();
     $linkbd -> set_charset("utf8");
 	$objPHPExcel = new PHPExcel();// Crea un nuevo objeto PHPExcel
@@ -79,7 +79,7 @@
 	/* ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_GET[fecha1],$fecha);
 	$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
     $_POST['vigencia'] = $fecha[3];
-	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_GET[fecha2],$fecha);
+	preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_GET[fecha2] ?? ''), $fecha);
 	$fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1];	 */
 
     preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_GET['fecha1'], $fecha);
@@ -103,7 +103,7 @@
     ";
 	$resp = mysqli_query($linkbd, $sqlr);
 	//echo $_POST[conanul]."hola";
-	while ($row = mysqli_fetch_row($resp)) 
+	while ($row = ($resp ? mysqli_fetch_row($resp) : null)) 
 	{
 		$scrit="";
 		if($row[7] > 0){

@@ -9,7 +9,7 @@
     ini_set('display_startup_errors', '1');
     error_reporting(E_ALL);*/
 
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
     class Plantilla{
         private $linkbd;
@@ -32,7 +32,7 @@
             $sql = "SELECT codigo,nombre,tipo,estado
             FROM tesogastosbancarios $s
             ORDER BY codigo DESC";
-            $arrData = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $arrData = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
             return $arrData;
         }
     }
@@ -117,7 +117,7 @@
         $objPHPExcel->getActiveSheet()->getStyle('A3:D3')->applyFromArray($borders);
 
         $objWorksheet = $objPHPExcel->getActiveSheet();
-        $totalData = count($request);
+        $totalData = count(is_array($request ?? null) ? $request : []);
         $row = 4;
         for ($i=0; $i < $totalData ; $i++) {
             $objPHPExcel->getActiveSheet()->getStyle("A$row:D$row")->applyFromArray($borders);

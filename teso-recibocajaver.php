@@ -4,7 +4,7 @@ header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -319,21 +319,21 @@ $filtro4 = $_GET['filtro4'] == '' ? '' : $_GET['filtro4'];
 	$vigencia = $vigusu;
 	$sqlr = "SELECT * FROM cuentacaja WHERE estado='S' AND vigencia = '" . $_SESSION["vigencia"] . "'";
 	$res = mysqli_query($linkbd, $sqlr);
-	while ($row = mysqli_fetch_row($res)) {
+	while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 		$_POST['cuentacaja'] = $row[1];
 	}
 	//*********** 11050501	CAJA PRINCIPAL esta es la cuenta que va a credito en todas las consignacones
 	if (!$_POST['oculto']) {
 		$sqlr = "SELECT MAX(id_recibos) FROM tesoreciboscaja ORDER BY id_recibos DESC";
 		$res = mysqli_query($linkbd, $sqlr);
-		$r = mysqli_fetch_row($res);
+		$r = ($res ? mysqli_fetch_row($res) : null);
 		$_POST['maximo'] = $r[0];
 		$_POST['ncomp'] = $_GET['idrecibo'];
 		$_POST['idcomp'] = $_GET['idrecibo'];
 		$_POST['tabgroup1'] = 1;
 		$sqlr = "SELECT valor_inicial, valor_final, tipo FROM dominios WHERE nombre_dominio = 'COBRO_RECIBOS' AND descripcion_valor = '$vigusu' AND tipo='S'";
 		$res = mysqli_query($linkbd, $sqlr);
-		while ($row = mysqli_fetch_row($res)) {
+		while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 			$_POST['cobrorecibo'] = $row[0];
 			$_POST['vcobrorecibo'] = $row[1];
 			$_POST['tcobrorecibo'] = $row[2];
@@ -351,7 +351,7 @@ $filtro4 = $_GET['filtro4'] == '' ? '' : $_GET['filtro4'];
 	}
 	$sqlr = "select * from tesoreciboscaja where id_recibos=$_POST[idcomp]";
 	$res = mysqli_query($linkbd, $sqlr);
-	while ($r = mysqli_fetch_row($res)) {
+	while ($r = ($res ? mysqli_fetch_row($res) : null)) {
 		$_POST['tiporec'] = $r[10];
 		$_POST['usuario_elaboro'] = $r[12];
 	}
@@ -362,7 +362,7 @@ $filtro4 = $_GET['filtro4'] == '' ? '' : $_GET['filtro4'];
 					$result = mysqli_query($linkbd, $sql);
 					$val = 0;
 					$compro = 0;
-					while ($fila = mysqli_fetch_row($result)) {
+					while ($fila = ($result ? mysqli_fetch_row($result) : null)) {
 						if ($fila[0] != 0) {
 							$val = $fila[0];
 							$compro = $fila[1];
@@ -375,14 +375,14 @@ $filtro4 = $_GET['filtro4'] == '' ? '' : $_GET['filtro4'];
 						$sqlr = "select vigencia from tesoacuerdopredial_det where idacuerdo=$_POST[idrecaudo]  ";
 						$res = mysqli_query($linkbd, $sqlr);
 						$vigencias = "";
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 							$vigencias .= ($row[0] . "-");
 						}
 						$vigencias = "Años liquidados: " . substr($vigencias, 0, -1);
 						$sql = "select * from tesoacuerdopredial where idacuerdo=$_POST[idrecaudo] and estado<>'N' ";
 						$result = mysqli_query($linkbd, $sql);
 						$_POST['encontro'] = "";
-						while ($row = mysqli_fetch_row($result)) {
+						while ($row = ($result ? mysqli_fetch_row($result) : null)) {
 							$_POST['cuotas'] = $row[10] + 1;
 							$_POST['tcuotas'] = $row[4];
 							$_POST['codcatastral'] = $row[1];
@@ -400,20 +400,20 @@ $filtro4 = $_GET['filtro4'] == '' ? '' : $_GET['filtro4'];
 
 						$sqlrIdPredio = "SELECT id FROM predios WHERE codigo_catastro = '$row[1]'";
 						$resIdPredio = mysqli_query($linkbd, $sqlrIdPredio);
-						$rowIdPredio = mysqli_fetch_row($resIdPredio);
+						$rowIdPredio = ($resIdPredio ? mysqli_fetch_row($resIdPredio) : null);
 
 						$sqlrNom = "SELECT nombre_propietario FROM predio_propietarios WHERE predio_id = '$rowIdPredio[0]'";
 						$resNom = mysqli_query($linkbd, $sqlrNom);
-						$rowNom = mysqli_fetch_row($resNom);
+						$rowNom = ($resNom ? mysqli_fetch_row($resNom) : null);
 						$_POST['ntercero'] = $rowNom[0];
 						/* $sqlr1 = "SELECT nombrepropietario FROM tesopredios WHERE cedulacatastral = '".$_POST['codcatastral']."' AND estado = 'S'";
                             $resul = mysqli_query($linkbd,$sqlr1);
-                            $row1 = mysqli_fetch_row($resul);
+                            $row1 = ($resul ? mysqli_fetch_row($resul) : null);
                             $_POST['ntercero'] = $row1[0];
                             if ($_POST['ntercero'] == ''){
                                 $sqlr2 = "SELECT * FROM tesopredios WHERE cedulacatastral = '".$row[1]."' ";
                                 $resc = mysqli_query($linkbd,$sqlr2);
-                                $rowc = mysqli_fetch_row($resc);
+                                $rowc = ($resc ? mysqli_fetch_row($resc) : null);
                                 $_POST['ntercero'] = $rowc[6];
                             }	 */
 					} else {
@@ -421,7 +421,7 @@ $filtro4 = $_GET['filtro4'] == '' ? '' : $_GET['filtro4'];
 						$sqlr = "SELECT * FROM tesoliquidapredial, tesoreciboscaja WHERE tesoliquidapredial.idpredial = tesoreciboscaja.id_recaudo AND tesoreciboscaja.estado != ''  AND tesoreciboscaja.id_recibos = '" . $_POST['idcomp'] . "'";
 						$_POST['encontro'] = "";
 						$res = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 							$_POST['codcatastral'] = $row[1];
 							$_POST['idrecaudo'] = $row[25];
 							$_POST['fecha'] = $row[18];
@@ -451,11 +451,11 @@ $filtro4 = $_GET['filtro4'] == '' ? '' : $_GET['filtro4'];
 
 								$sqlrIdPredio = "SELECT id FROM predios WHERE codigo_catastro = '$row[1]'";
 								$resIdPredio = mysqli_query($linkbd, $sqlrIdPredio);
-								$rowIdPredio = mysqli_fetch_row($resIdPredio);
+								$rowIdPredio = ($resIdPredio ? mysqli_fetch_row($resIdPredio) : null);
 
 								$sqlrNom = "SELECT nombre_propietario FROM predio_propietarios WHERE predio_id = '$rowIdPredio[0]'";
 								$resNom = mysqli_query($linkbd, $sqlrNom);
-								$rowNom = mysqli_fetch_row($resNom);
+								$rowNom = ($resNom ? mysqli_fetch_row($resNom) : null);
 								$_POST['ntercero'] = $rowNom[0];
 							}
 
@@ -464,12 +464,12 @@ $filtro4 = $_GET['filtro4'] == '' ? '' : $_GET['filtro4'];
 
 							/* $sqlr1 = "SELECT nombrepropietario FROM tesopredios WHERE cedulacatastral = '".$_POST['codcatastral']."' AND estado = 'S'";
                                 $resul = mysqli_query($linkbd,$sqlr1);
-                                $row1 = mysqli_fetch_row($resul);
+                                $row1 = ($resul ? mysqli_fetch_row($resul) : null);
                                 $_POST['ntercero'] = $row1[0];
                                 if ($_POST['ntercero']==''){
                                     $sqlr2 = "SELECT * FROM tesopredios WHERE cedulacatastral = '$row[1]'";
                                     $resc = mysqli_query($linkbd,$sqlr2);
-                                    $rowc = mysqli_fetch_row($resc);
+                                    $rowc = ($resc ? mysqli_fetch_row($resc) : null);
                                     $_POST['ntercero'] = $rowc[6];
                                 } */
 							$_POST['encontro'] = 1;
@@ -477,7 +477,7 @@ $filtro4 = $_GET['filtro4'] == '' ? '' : $_GET['filtro4'];
 					}
 					$sqlr = "SELECT * FROM tesoreciboscaja WHERE tipo = '1' AND id_recaudo = '" . $_POST['idrecaudo'] . "' AND id_recibos = '" . $_POST['idcomp'] . "' ";
 					$res = mysqli_query($linkbd, $sqlr);
-					$row = mysqli_fetch_row($res);
+					$row = ($res ? mysqli_fetch_row($res) : null);
 					$_POST['estadoc'] = $row[9];
 					$_POST['fecha'] = $row[2];
 					if ($_POST['estadoc'] == 'N') {
@@ -495,7 +495,7 @@ $filtro4 = $_GET['filtro4'] == '' ? '' : $_GET['filtro4'];
 					$sqlr = "SELECT * FROM tesoindustria, tesoreciboscaja WHERE tesoreciboscaja.id_recibos = '" . $_POST['idcomp'] . "' AND tesoreciboscaja.id_recaudo = tesoindustria.id_industria";
 					$_POST['encontro'] = "";
 					$res = mysqli_query($linkbd, $sqlr);
-					while ($row = mysqli_fetch_row($res)) {
+					while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 						preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $row[19], $fecha);
 						//$_POST[fecha] = "$fecha[3]-$fecha[2]-$fecha[1]";
 						$_POST['fecha'] = $row[19];
@@ -525,7 +525,7 @@ $filtro4 = $_GET['filtro4'] == '' ? '' : $_GET['filtro4'];
 			case 3: { //Otros Recaudos
 					$sqlr = "SELECT * FROM tesoreciboscaja, tesorecaudos WHERE tesorecaudos.id_recaudo = tesoreciboscaja.id_recaudo AND tesoreciboscaja.id_recibos = '" . $_POST['idcomp'] . "'";
 					$res = mysqli_query($linkbd, $sqlr);
-					while ($row = mysqli_fetch_row($res)) {
+					while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 						$_POST['idrecaudo'] = $row[11];
 						$_POST['fecha'] = $row[2];
 						$_POST['vigencia'] = $row[3];
@@ -564,13 +564,13 @@ $filtro4 = $_GET['filtro4'] == '' ? '' : $_GET['filtro4'];
 		$vigencia = $vigusu;
 		$sqlr = "SELECT valor_inicial FROM dominios WHERE nombre_dominio='CUENTA_CAJA'";
 		$res = mysqli_query($linkbd, $sqlr);
-		while ($row = mysqli_fetch_row($res)) {
+		while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 			$_POST['cuentacaja'] = $row[0];
 		}
 		if (!$_POST['oculto']) {
 			$sqlr = "SELECT valor_inicial, valor_final, tipo FROM dominios WHERE nombre_dominio = 'COBRO_RECIBOS' AND descripcion_valor = '$vigusu' AND tipo = 'S'";
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($res)) {
+			while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 				$_POST['cobrorecibo'] = $row[0];
 				$_POST['vcobrorecibo'] = $row[1];
 				$_POST['tcobrorecibo'] = $row[2];
@@ -587,7 +587,7 @@ $filtro4 = $_GET['filtro4'] == '' ? '' : $_GET['filtro4'];
 			$sqlr = "SELECT id_recibos, id_recaudo FROM tesoreciboscaja ORDER BY id_recibos DESC";
 		}
 		$res = mysqli_query($linkbd, $sqlr);
-		$r = mysqli_fetch_row($res);
+		$r = ($res ? mysqli_fetch_row($res) : null);
 		$_POST['maximo'] = $r[0];
 		if (!$_POST['oculto']) {
 			$fec = date("d/m/Y");
@@ -602,7 +602,7 @@ $filtro4 = $_GET['filtro4'] == '' ? '' : $_GET['filtro4'];
 				$sqlr = "SELECT id_recibos, id_recaudo FROM tesoreciboscaja ORDER BY id_recibos DESC";
 			}
 			$res = mysqli_query($linkbd, $sqlr);
-			$r = mysqli_fetch_row($res);
+			$r = ($res ? mysqli_fetch_row($res) : null);
 			//$_POST[maximo]=$r[0];
 			$_POST['ncomp'] = $r[0];
 			$_POST['idcomp'] = $r[0];
@@ -615,7 +615,7 @@ $filtro4 = $_GET['filtro4'] == '' ? '' : $_GET['filtro4'];
 			$sqlr = "SELECT * FROM tesoreciboscaja WHERE id_recibos = '" . $_POST['idcomp'] . "'";
 		}
 		$res = mysqli_query($linkbd, $sqlr);
-		while ($r = mysqli_fetch_row($res)) {
+		while ($r = ($res ? mysqli_fetch_row($res) : null)) {
 			$_POST['tiporec'] = $r[10];
 			$_POST['idrecaudo'] = $r[4];
 			$_POST['ncomp'] = $r[0];
@@ -740,7 +740,7 @@ $filtro4 = $_GET['filtro4'] == '' ? '' : $_GET['filtro4'];
 									<option value=''>Seleccione....</option>";
 							$sqlr = "SELECT TB1.estado, TB1.cuenta, TB1.ncuentaban, TB1.tipo, TB2.razonsocial, TB1.tercero FROM tesobancosctas TB1,terceros TB2 WHERE TB1.tercero=TB2.cedulanit AND TB1.estado='S' ";
 							$res = mysqli_query($linkbd, $sqlr);
-							while ($row = mysqli_fetch_row($res)) {
+							while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 								if ("$row[1]" == $_POST['banco']) {
 									echo "<option value='$row[1]' SELECTED>$row[2] - Cuenta $row[3]</option>";
 									$_POST['nbanco'] = $row[4];
@@ -761,7 +761,7 @@ $filtro4 = $_GET['filtro4'] == '' ? '' : $_GET['filtro4'];
 						}
 						$sqlr = "SELECT nota FROM teso_notasrevelaciones WHERE modulo = 'teso' AND tipo_documento = '5' AND numero_documento = '" . $_POST['idcomp'] . "'";
 						$res = mysqli_query($linkbd, $sqlr);
-						$row = mysqli_fetch_row($res);
+						$row = ($res ? mysqli_fetch_row($res) : null);
 						$_POST['notaf'] = $row[0];
 						?>
 						<tr>
@@ -855,7 +855,7 @@ $filtro4 = $_GET['filtro4'] == '' ? '' : $_GET['filtro4'];
 							$cr = 0;
 							$iter = 'saludo1a';
 							$iter2 = 'saludo2';
-							while ($rowd = mysqli_fetch_row($resd)) {
+							while ($rowd = ($resd ? mysqli_fetch_row($resd) : null)) {
 								$nresult = buscaNombreCuentaCCPET($rowd[1], 1);
 								$nombreFuente = buscafuenteccpet($rowd[7]);
 								$nombreSeccion = buscarNombreSeccion($rowd[9]);
@@ -940,13 +940,13 @@ $filtro4 = $_GET['filtro4'] == '' ? '' : $_GET['filtro4'];
 								$sqlr = "SELECT tb1.vigliquidada, tb1.totaliquidavig, tb2.codigocatastral FROM tesoliquidapredial_det AS tb1, tesoliquidapredial AS tb2 WHERE tb1.idpredial = '" . $_POST['idrecaudo'] . "' AND tb1.idpredial = tb2.idpredial AND tb1.estado ='S' AND 1=" . $_POST['tiporec'];
 								$res = mysqli_query($linkbd, $sqlr);
 								//*******************CREANDO EL RECIBO DE CAJA DE PREDIAL ***********************
-								while ($row = mysqli_fetch_row($res)) {
+								while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 									$vig = $row[0];
 									if (substr($row[2], 0, 2) == '00') {
 										if ($vig == $vigusu) {
 											$sqlr2 = "SELECT * FROM tesoingresos_predial WHERE codigo = '03'";
 											$res2 = mysqli_query($linkbd, $sqlr2);
-											$row2 = mysqli_fetch_row($res2);
+											$row2 = ($res2 ? mysqli_fetch_row($res2) : null);
 											$_POST['dcoding'][] = $row2[0];
 											$_POST['dncoding'][] = $row2[1] . " " . $vig;
 											$_POST['dvalores'][] = $row[1];
@@ -954,7 +954,7 @@ $filtro4 = $_GET['filtro4'] == '' ? '' : $_GET['filtro4'];
 										} else {
 											$sqlr2 = "SELECT * FROM tesoingresos_predial WHERE codigo = '04'";
 											$res2 = mysqli_query($linkbd, $sqlr2);
-											$row2 = mysqli_fetch_row($res2);
+											$row2 = ($res2 ? mysqli_fetch_row($res2) : null);
 											$_POST['dcoding'][] = $row2[0];
 											$_POST['dncoding'][] = $row2[1] . " " . $vig;
 											$_POST['dvalores'][] = $row[1];
@@ -963,7 +963,7 @@ $filtro4 = $_GET['filtro4'] == '' ? '' : $_GET['filtro4'];
 										if ($vig == $vigusu) {
 											$sqlr2 = "SELECT * FROM tesoingresos_predial WHERE codigo = '01'";
 											$res2 = mysqli_query($linkbd, $sqlr2);
-											$row2 = mysqli_fetch_row($res2);
+											$row2 = ($res2 ? mysqli_fetch_row($res2) : null);
 											$_POST['dcoding'][] = $row2[0];
 											$_POST['dncoding'][] = $row2[1] . " " . $vig;
 											$_POST['dvalores'][] = $row[1];
@@ -971,7 +971,7 @@ $filtro4 = $_GET['filtro4'] == '' ? '' : $_GET['filtro4'];
 										} else {
 											$sqlr2 = "SELECT * FROM tesoingresos_predial WHERE codigo = '02'";
 											$res2 = mysqli_query($linkbd, $sqlr2);
-											$row2 = mysqli_fetch_row($res2);
+											$row2 = ($res2 ? mysqli_fetch_row($res2) : null);
 											$_POST['dcoding'][] = $row2[0];
 											$_POST['dncoding'][] = $row2[1] . " " . $vig;
 											$_POST['dvalores'][] = $row[1];
@@ -997,11 +997,11 @@ $filtro4 = $_GET['filtro4'] == '' ? '' : $_GET['filtro4'];
 							//$sqlr = "SELECT * FROM tesoindustria WHERE id_industria = '".$_POST['idrecaudo']."' AND  2 = '".$_POST['tiporec']."'";
 							$sqlr = "SELECT ingreso, valor FROM tesoreciboscaja_det WHERE id_recibos = '" . $_POST['idcomp'] . "'";
 							$res = mysqli_query($linkbd, $sqlr);
-							while ($row = mysqli_fetch_row($res)) {
+							while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 
 								$sqlr2 = "SELECT codigo, nombre FROM tesoingresos_ica WHERE estado = 'S' AND codigo = '$row[0]'";
 								$res2 = mysqli_query($linkbd, $sqlr2);
-								$row2 = mysqli_fetch_row($res2);
+								$row2 = ($res2 ? mysqli_fetch_row($res2) : null);
 								$_POST['dcoding'][] = $row2[0];
 								$_POST['dncoding'][] = $row2[1];
 								$_POST['dvalores'][] = $row[1];
@@ -1023,11 +1023,11 @@ $filtro4 = $_GET['filtro4'] == '' ? '' : $_GET['filtro4'];
 								$_POST['dvalores'][] = $_POST['vcobrorecibo'];
 							}
 							$res = mysqli_query($linkbd, $sqlr);
-							while ($row = mysqli_fetch_row($res)) {
+							while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 								$_POST['dcoding'][] = $row[2];
 								$sqlr2 = "SELECT nombre FROM tesoingresos WHERE codigo = '" . $row[2] . "'";
 								$res2 = mysqli_query($linkbd, $sqlr2);
-								$row2 = mysqli_fetch_row($res2);
+								$row2 = ($res2 ? mysqli_fetch_row($res2) : null);
 								$_POST['dncoding'][] = $row2[0];
 								$_POST['dvalores'][] = $row[3];
 							}
@@ -1052,7 +1052,7 @@ $filtro4 = $_GET['filtro4'] == '' ? '' : $_GET['filtro4'];
 				$namearch = "archivos/" . $_SESSION['usuario'] . "-reporterecibos.csv";
 				$Descriptor1 = fopen($namearch, "w+");
 				fputs($Descriptor1, "CODIGO;VALOR\r\n");
-				for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+				for ($x = 0; $x < count(is_array($_POST['dcoding'] ?? null) ? $_POST['dcoding'] : []); $x++) {
 					echo "
 							<input type='hidden' name='dcoding[]' value='" . $_POST['dcoding'][$x] . "'>
 							<input type='hidden' name='dncoding[]' value='" . $_POST['dncoding'][$x] . "'>

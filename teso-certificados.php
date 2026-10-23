@@ -10,7 +10,7 @@ require "validaciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 if (!checkPermisoLegacy("w", "teso-certificados")) {
     header("location: index2");
@@ -209,7 +209,7 @@ if (!checkPermisoLegacy("w", "teso-certificados")) {
                         $sqlr = "SELECT id, nombre FROM tesoretenciones WHERE nombre LIKE '% ica %'";
                         $res = mysqli_query($linkbd, $sqlr);
 
-                        while ($row = mysqli_fetch_row($res)) {
+                        while ($row = ($res ? mysqli_fetch_row($res) : null)) {
                             echo "<option  value=$row[0] ";
                             if ($row[0] == $_POST['ica']) {
                                 echo " SELECTED";
@@ -289,7 +289,7 @@ if (!checkPermisoLegacy("w", "teso-certificados")) {
 
                 $query = "SELECT conta_pago FROM tesoparametros";
                 $resultado = mysqli_query($linkbd, $query);
-                $arreglo = mysqli_fetch_row($resultado);
+                $arreglo = ($resultado ? mysqli_fetch_row($resultado) : null);
                 $opcion = $arreglo[0];
                 if ($opcion == '1') {
                     $sqlr = "select tesoordenpago.id_orden, tesoordenpago.id_orden, tesoordenpago.tercero, tesoordenpago.fecha, tesoordenpago.valorpagar, tesoordenpago.conceptorden, tesoretenciones.codigo, tesoretenciones.nombre, tesoordenpago_retenciones.valor, tesoretenciones.iva, tesoordenpago.iva, tesoordenpago.base from tesoordenpago, tesoordenpago_retenciones, tesoretenciones  where tesoordenpago.tercero='$_POST[tercero]' " . $condFechaTeso . " AND (tesoordenpago.estado!='R' AND tesoordenpago.estado!='N') and tesoordenpago_retenciones.id_orden=tesoordenpago.id_orden and tesoordenpago_retenciones.id_retencion=tesoretenciones.id and tesoretenciones.destino='$_POST[tiporet]'  " . $cond . $crit . " order by tesoordenpago.id_orden DESC";
@@ -298,7 +298,7 @@ if (!checkPermisoLegacy("w", "teso-certificados")) {
                 }
 
                 $resp = mysqli_query($linkbd, $sqlr);
-                $ntr = mysqli_num_rows($resp);
+                $ntr = ($resp ? mysqli_num_rows($resp) : 0);
                 $con = 1;
                 $namearch = "archivos/" . $_SESSION['usuario'] . "-reporteegresos.csv";
                 $Descriptor1 = fopen($namearch, "w+");
@@ -310,7 +310,7 @@ if (!checkPermisoLegacy("w", "teso-certificados")) {
                 $sumaegresos = 0;
                 $sumaretenciones = 0;
                 $retenciones[] = array();
-                while ($row = mysqli_fetch_row($resp)) {
+                while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
                     //	$sqlret="select tesoretenciones.codigo, tesoretenciones.nombre, tesoordenpago_retenciones.valor from  tesoordenpago_retenciones, tesoretenciones  where tesoordenpago_retenciones.id_orden=tesoordenpago.id_orden and tesoordenpago_retenciones.id_retencion=tesoretenciones.id and tesoretenciones.destino='$_POST[tiporet]'  order by";
                     $valorBase = 0;
                     if ($row[9] == '1') {
@@ -336,7 +336,7 @@ if (!checkPermisoLegacy("w", "teso-certificados")) {
 
                 $sqlrOtrosEgresos = "SELECT TB1.id_pago, TB1.tercero, TB1.fecha, TB1.valor, TB1.concepto, TB3.codigo, TB3.nombre, TB2.valor FROM tesopagotercerosvigant AS TB1, tesopagotercerosvigant_retenciones AS TB2, tesoretenciones AS TB3 WHERE TB1.tercero='$_POST[tercero]' " . $condFechaOtrosEgresos . " AND TB1.estado != 'N' AND TB1.id_pago = TB2.id_egreso AND TB2.id_retencion = TB3.id AND TB3.destino = '$_POST[tiporet]' " . $cond . $crit2 . " ORDER BY TB1.id_pago DESC";
                 $respOtrosEgresos = mysqli_query($linkbd, $sqlrOtrosEgresos);
-                while ($rowOtrosEgresos = mysqli_fetch_row($respOtrosEgresos)) {
+                while ($rowOtrosEgresos = ($respOtrosEgresos ? mysqli_fetch_row($respOtrosEgresos) : null)) {
 
                     $valorBase = 0;
 
@@ -372,7 +372,7 @@ if (!checkPermisoLegacy("w", "teso-certificados")) {
                 echo "<tr class='$iter'><td class='saludo1' colspan='7'>TOTALES:</td><td class='saludo1'>" . number_format($sumaretenciones, 2, ".", ",") . "</td></tr>";
                 fclose($Descriptor1);
                 echo "</table>";
-                $tam = count($retenciones);
+                $tam = count(is_array($retenciones ?? null) ? $retenciones : []);
                 foreach ($retenciones as $k => $valores) {
                     // echo "<br>".$retenciones[$k][0]." ".$retenciones[$k][1]." ".$retenciones[$k][2];
                     echo "<input type='hidden' name='codigo[]' value='" . $retenciones[$k][0] . "'>";

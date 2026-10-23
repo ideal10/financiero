@@ -10,7 +10,7 @@ require "validaciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
@@ -170,19 +170,19 @@ date_default_timezone_set("America/Bogota");
 
                     $sqlr = "SELECT T.id_recibos, T.fecha, T.estado, T.valor FROM tesoreciboscaja T, tesoreciboscaja_det TD WHERE T.fecha BETWEEN '$fechaf' AND '$fechaf2' AND T.cuentabanco = '$_POST[ccuenta_banca]' AND T.estado='S' AND T.id_recibos=TD.id_recibos GROUP BY T.id_recibos";
                     $resp = mysqli_query($linkbd, $sqlr);
-                    $ntr = mysqli_num_rows($resp);
+                    $ntr = ($resp ? mysqli_num_rows($resp) : 0);
 
                     $sqlrIngresoInterno = "SELECT T.id_recibos, T.fecha, T.estado, sum(TD.valor) FROM tesosinreciboscaja T, tesosinreciboscaja_det TD WHERE T.fecha BETWEEN '$fechaf' AND '$fechaf2' AND T.cuentabanco = '$_POST[ccuenta_banca]' AND T.estado='S' AND T.id_recibos=TD.id_recibos GROUP BY T.id_recibos";
                     $respIngresoInterno = mysqli_query($linkbd, $sqlrIngresoInterno);
-                    $ntr += mysqli_num_rows($respIngresoInterno);
+                    $ntr += ($respIngresoInterno ? mysqli_num_rows($respIngresoInterno) : 0);
 
                     $sqlrRecaudoTransferencia = "SELECT T.id_recaudo, T.fecha, T.estado, sum(TD.valor) FROM tesorecaudotransferencia T, tesorecaudotransferencia_det TD WHERE T.fecha BETWEEN '$fechaf' AND '$fechaf2' AND T.ncuentaban = '$_POST[cuentaBancaria]' AND T.estado='S' AND T.id_recaudo=TD.id_recaudo GROUP BY T.id_recaudo";
                     $respRecaudoTransferencia = mysqli_query($linkbd, $sqlrRecaudoTransferencia);
-                    $ntr += mysqli_num_rows($respRecaudoTransferencia);
+                    $ntr += ($respRecaudoTransferencia ? mysqli_num_rows($respRecaudoTransferencia) : 0);
 
                     $sqlrSinIdentificar = "SELECT T.id_recaudo, T.fecha, T.estado, sum(TD.valor) FROM tesosinidentificar T, tesosinidentificar_det TD WHERE T.fecha BETWEEN '$fechaf' AND '$fechaf2' AND T.ncuentaban = '$_POST[cuentaBancaria]' AND T.estado='S' AND T.id_recaudo=TD.id_recaudo GROUP BY T.id_recaudo";
                     $respSinIdentificar = mysqli_query($linkbd, $sqlrSinIdentificar);
-                    $ntr += mysqli_num_rows($respSinIdentificar);
+                    $ntr += ($respSinIdentificar ? mysqli_num_rows($respSinIdentificar) : 0);
 
 
                     $namearch = "archivos/" . $_SESSION['usuario'] . "-reportecontribuyente.csv";
@@ -203,7 +203,7 @@ date_default_timezone_set("America/Bogota");
                     $iter2 = 'saludo2';
                     $con = 1;
                     $valortotal = 0;
-                    while ($row = mysqli_fetch_row($resp)) {
+                    while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
                         switch ($row[2]) {
                             case "S":
                                 $imagen = "src='imagenes/confirm.png' title='Activo'";
@@ -237,7 +237,7 @@ date_default_timezone_set("America/Bogota");
                         fputs($Descriptor1, $con . ";" . $row[0] . ";" . "RECIBOS DE CAJA" . ";" . $row[1] . ";" . $row[3] . ";" . $row[2] . "\r\n");
                     }
 
-                    while ($row = mysqli_fetch_row($respIngresoInterno)) {
+                    while ($row = ($respIngresoInterno ? mysqli_fetch_row($respIngresoInterno) : null)) {
                         switch ($row[2]) {
                             case "S":
                                 $imagen = "src='imagenes/confirm.png' title='Activo'";
@@ -272,7 +272,7 @@ date_default_timezone_set("America/Bogota");
                         fputs($Descriptor1, $con . ";" . $row[0] . ";" . "INGRESOS INTERNOS" . ";" . $row[1] . ";" . $row[3] . ";" . $row[2] . "\r\n");
                     }
 
-                    while ($row = mysqli_fetch_row($respRecaudoTransferencia)) {
+                    while ($row = ($respRecaudoTransferencia ? mysqli_fetch_row($respRecaudoTransferencia) : null)) {
                         switch ($row[2]) {
                             case "S":
                                 $imagen = "src='imagenes/confirm.png' title='Activo'";
@@ -306,7 +306,7 @@ date_default_timezone_set("America/Bogota");
 
                         fputs($Descriptor1, $con . ";" . $row[0] . ";" . "RECAUDO TRANSFERENCIA" . ";" . $row[1] . ";" . $row[3] . ";" . $row[2] . "\r\n");
                     }
-                    while ($row = mysqli_fetch_row($respSinIdentificar)) {
+                    while ($row = ($respSinIdentificar ? mysqli_fetch_row($respSinIdentificar) : null)) {
                         switch ($row[2]) {
                             case "S":
                                 $imagen = "src='imagenes/confirm.png' title='Activo'";

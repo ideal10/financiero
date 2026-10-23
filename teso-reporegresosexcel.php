@@ -3,12 +3,12 @@
 	include '/PHPExcel/Classes/PHPExcel/IOFactory.php';// PHPExcel_IOFactory
 	require"comun.inc";
 	require"funciones.inc";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
     $linkbd=conectar_bd();	
     $conexion = conectar_v7();
     $sqlr="select *from configbasica where estado='S'";
     $res=mysqli_query($conexion,$sqlr);
-    while($row=mysqli_fetch_row($res))
+    while($row=($res ? mysqli_fetch_row($res) : null))
     {
         $nit=$row[0];
         $rs=$row[1];
@@ -89,9 +89,9 @@
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('K')->setWidth(19);
 	$objWorksheet = $objPHPExcel->getActiveSheet();
 	$objWorksheet->fromArray(array(utf8_encode('Egreso'),utf8_encode('Orden de pago'),utf8_encode('Doc Tercero'),utf8_encode('Tercero'),utf8_encode('Fecha'),utf8_encode('Cheque/Transferencia'),'Valor','Valor Pago',"Retencion",utf8_encode('Concepto'),utf8_encode('Estado')),NULL,'A3');
-	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_GET[fecha1],$fecha);
+	preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_GET[fecha1] ?? ''), $fecha);
 	$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_GET[fecha2],$fecha);
+	preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_GET[fecha2] ?? ''), $fecha);
 	$fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1];	
 	if($_GET[tercero]!='')
 		$crit1=" and tesoegresos.id_egreso like '%".$_GET[tercero]."%' ";

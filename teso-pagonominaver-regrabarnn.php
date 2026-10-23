@@ -2,7 +2,7 @@
 require"comun.inc";
 require"funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 ?>
 <html xmlns="http://www.w3.org/1999/xhtml">
 <head>
@@ -274,7 +274,7 @@ $vigencia=$vigusu;
 if($_POST[oculto]=='2')
 {
 	$linkbd=conectar_bd();
- 	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
+ 	preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
 	$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 	$sqlr="select count(*) from tesoegresosnomina where id_egreso=$_POST[egreso] and estado ='S'";
 $res=mysql_query($sqlr,$linkbd);
@@ -312,7 +312,7 @@ $nreg=$row[0];
 		  //$sqlr="select *from tesoordenpago_det where id_orden=$_POST[orden] ";
 			//	$resp2 = mysql_query($sqlr,$linkbd);
 				//while($row2=mysql_fetch_row($resp2))
-				for($y=0;$y<count($_POST[decuentas]);$y++)								 
+				for($y=0;$y<count(is_array($_POST[decuentas] ?? null) ? $_POST[decuentas] : []);$y++)								 
 				 {
 	  			
 			/*	$sqlr="UPDATE  pptocuentaspptoinicial SET pagos=pagos+".$_POST[devalores][$y]." where vigencia=".$vigusu." and cuenta='".$_POST[derecursos][$y]."'";				
@@ -332,7 +332,7 @@ $nreg=$row[0];
 		 // $sqlr="select *from tesoordenpago_det where id_orden=$_POST[orden] ";
 			//	$resp2 = mysql_query($sqlr,$linkbd);
 				//while($row2=mysql_fetch_row($resp2))
-				for($y=0;$y<count($_POST[decuentas]);$y++)				
+				for($y=0;$y<count(is_array($_POST[decuentas] ?? null) ? $_POST[decuentas] : []);$y++)				
 				 {
 					if($_POST[tedet][$y]!='D' and $_POST[tedet][$y]!='SE' and $_POST[tedet][$y]!='PE' and $_POST[tedet][$y]!='N')
 					//if($_POST[tedet][$y]=='N')
@@ -669,7 +669,7 @@ if($_POST[oculto]=='1' || !$_POST[oculto])
 		  $_POST[transferencia]=$r[12];
 			$_POST[fecha]=$r[3];		  		  		  
 	 	}
-		ereg( "([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST[fecha],$fecha);
+		preg_match("/([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})/", (string)($_POST[fecha] ?? ''), $fecha);
 	$fechaf=$fecha[3]."/".$fecha[2]."/".$fecha[1];
 		$_POST[fecha]=$fechaf;
 	 	$_POST[egreso]=$consec;		 

@@ -3,7 +3,7 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=iso-8859-1");
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -221,7 +221,7 @@ date_default_timezone_set("America/Bogota");
 
                 $sqlr = "select * from tesoconsignaciones_cab where id_consignacion=$_POST[var1]";
                 $resp = mysqli_query($linkbd, $sqlr);
-                $row = mysqli_fetch_row($resp);
+                $row = ($resp ? mysqli_fetch_row($resp) : null);
                 // //********Comprobante contable en 000000000000
                 $sqlr = "update comprobante_cab set total_debito='0',total_credito='0',estado='0' where tipo_comp='8' and numerotipo='$row[0]'";
                 mysqli_query($linkbd, $sqlr);
@@ -244,7 +244,7 @@ date_default_timezone_set("America/Bogota");
             }
             $sqlr = "SELECT * FROM tesoconsignaciones_cab WHERE estado<>'' $crit1 $crit2 ";
             $resp = mysqli_query($linkbd, $sqlr);
-            $_POST['numtop'] = mysqli_num_rows($resp);
+            $_POST['numtop'] = ($resp ? mysqli_num_rows($resp) : 0);
             $nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
             $cond2 = "";
             if ($_POST['numres'] != "-1") {
@@ -253,7 +253,7 @@ date_default_timezone_set("America/Bogota");
 
             $sqlr = "SELECT * FROM tesoconsignaciones_cab WHERE estado<>'' $crit1 $crit2 ORDER BY id_consignacion desc $cond2";
             $resp = mysqli_query($linkbd, $sqlr);
-            $ntr = mysqli_num_rows($resp);
+            $ntr = ($resp ? mysqli_num_rows($resp) : 0);
             $con = 1;
             $numcontrol = $_POST['nummul'] + 1;
             if ($nuncilumnas == $numcontrol) {
@@ -322,10 +322,10 @@ date_default_timezone_set("America/Bogota");
             $iter = 'saludo1a';
             $iter2 = 'saludo2';
             $filas = 1;
-            while ($row = mysqli_fetch_row($resp)) {
+            while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
                 $sqlr = "select sum(valor) from tesoconsignaciones where id_consignacioncab=$row[0]";
                 $resp2 = mysqli_query($linkbd, $sqlr);
-                $row2 = mysqli_fetch_row($resp2);
+                $row2 = ($resp2 ? mysqli_fetch_row($resp2) : null);
                 if ($row[4] == "S") {
                     $imgsem = "src='imagenes/sema_verdeON.jpg' title='Activo'";
                 } else {

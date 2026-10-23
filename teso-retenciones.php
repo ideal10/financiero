@@ -3,7 +3,7 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -163,7 +163,7 @@ date_default_timezone_set("America/Bogota");
 		$_POST['valor'] = 0;
 		$sqlr = "select  MAX(RIGHT(codigo,2)) from tesoretenciones  order by codigo Desc";
 		$res = mysqli_query($linkbd, $sqlr);
-		$row = mysqli_fetch_row($res);
+		$row = ($res ? mysqli_fetch_row($res) : null);
 		$_POST['codigo'] = $row[0] + 1;
 		if (strlen($_POST['codigo']) == 1) {
 			$_POST['codigo'] = '0' . $_POST['codigo'];
@@ -470,7 +470,7 @@ date_default_timezone_set("America/Bogota");
 									document.form2.valor.value='';
 								</script>";
 				}
-				for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+				for ($x = 0; $x < count(is_array($_POST['dcuentas'] ?? null) ? $_POST['dcuentas'] : []); $x++) {
 					echo "
 								<tr>
 									<td class='saludo2'><input name='dcuentasc[]' value='" . $_POST['dcuentasc'][$x] . "' type='text' size='8' readonly></td>
@@ -494,7 +494,7 @@ date_default_timezone_set("America/Bogota");
 	$oculto = $_POST['oculto'];
 	if ($_POST['oculto'] == '2') {
 		$suma = 0;
-		for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+		for ($x = 0; $x < count(is_array($_POST['dcuentas'] ?? null) ? $_POST['dcuentas'] : []); $x++) {
 			$suma = $suma + $_POST['dvalores'][$x];
 		}
 		if ($suma == '0' or $suma == '100') {
@@ -526,7 +526,7 @@ date_default_timezone_set("America/Bogota");
 					}
 					//****COMPUESTO	
 					if ($_POST['tipo'] == 'C') {
-						for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+						for ($x = 0; $x < count(is_array($_POST['dcuentas'] ?? null) ? $_POST['dcuentas'] : []); $x++) {
 							$sqlr = "INSERT INTO tesoretenciones_det (codigo,cuenta,cuentapres,porcentaje,estado,cuentac, vigencia) VALUES ('$idin', '" . $_POST['dcuentas'][$x] . "','" . $_POST['dcuentasp'][$x] . "','" . $_POST['dvalores'][$x] . "','S','" . $_POST['dcuentasc'][$x] . "', $vigusu)";
 							if (!mysqli_query($linkbd, $sqlr)) {
 								echo "

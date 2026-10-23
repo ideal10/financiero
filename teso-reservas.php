@@ -5,7 +5,7 @@ require "comun.inc";
 require "funciones.inc";
 require "validaciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 //**niveles menu: Administracion (0) - Consultas (1) - Herramientas (2) - Reportes (3)
 ?>
 <html xmlns="http://www.w3.org/1999/xhtml">
@@ -392,7 +392,7 @@ session_start();
 					<input type='hidden' name='elimina' id='elimina'>
 					<?php
 					// echo "<TR><TD>t :".count($_POST[dcuentas])."</TD></TR>";
-					for ($x = 0; $x < count($_POST[dcuentas]); $x++) {
+					for ($x = 0; $x < count(is_array($_POST[dcuentas] ?? null) ? $_POST[dcuentas] : []); $x++) {
 						echo "
 				<tr>
 					<td class='saludo2'>
@@ -433,7 +433,7 @@ session_start();
 			//***************PARTE PARA INSERTAR Y ACTUALIZAR LA INFORMACION
 			$oculto = $_POST['oculto'];
 			if ($_POST[oculto] == '2') {
-				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+				preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
 				$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 				$bloq = bloqueos($_SESSION[cedulausu], $fechaf);
 				if ($bloq >= 1) {
@@ -464,7 +464,7 @@ session_start();
 						} else {
 							echo "<table class='inicio'><tr><td class='saludo1'>Se ha almacenado la Reserva con Exito <img src='imagenes\confirm.png'></center></td></tr></table>";
 						}
-						for ($x = 0; $x < count($_POST[dcuentas]); $x++) {
+						for ($x = 0; $x < count(is_array($_POST[dcuentas] ?? null) ? $_POST[dcuentas] : []); $x++) {
 							$sqlr = "insert into  pptocomprobante_det (cuenta,tercero,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo,tipomovimiento,uniejecutora,doc_receptor,fecha) values('" . $_POST[dcuentas][$x] . "','','Reservas','" . $_POST[dgastos][$x] . "',0,'1','$_POST[vigencia]',25,$_POST[numero],1,'','','$fechaf')";
 							mysql_query($sqlr, $linkbd);
 							echo $sqlr . "<br>";

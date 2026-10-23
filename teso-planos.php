@@ -13,7 +13,7 @@ ini_set('display_errors', '1');
 $status = "";
 $sq = "SELECT valor_inicial FROM dominios WHERE nombre_dominio = 'TIPO_CUENTA_BANCARIA_CARGA'";
 $result = mysqli_query($linkbd, $sq);
-$rw = mysqli_fetch_row($result);
+$rw = ($result ? mysqli_fetch_row($result) : null);
 $_POST['TipoBanco'] = $rw[0];
 if (isset($_POST["enviar"])) // obtenemos los datos del archivo
 {
@@ -50,7 +50,7 @@ if (isset($_POST["enviar"])) // obtenemos los datos del archivo
 										$_POST['banco'] = substr($linea, 29, 11);
 										$sqlr = "select TB1.razonsocial,TB3.nombre,TB2.cuenta,TB2.ncuentaban,TB2.tipo from terceros TB1,tesobancosctas TB2,cuentasnicsp TB3 where TB2.tercero=TB1.cedulanit and TB2.estado='S' AND TB3.cuenta=TB2.cuenta AND TB2.ncuentaban='" . $_POST['banco'] . "'";
 										$resp = mysqli_query($linkbd, $sqlr);
-										$row = mysqli_fetch_row($resp);
+										$row = ($resp ? mysqli_fetch_row($resp) : null);
 										$_POST['nbanco'] = $row[0];
 										$_POST['cobanco'] = $row[2];
 										$_POST['tpcta'] = $row[4];
@@ -66,7 +66,7 @@ if (isset($_POST["enviar"])) // obtenemos los datos del archivo
 										$_POST['banco'] = substr($linea, 30, 10) . "-" . substr($linea, 40, 1);
 										$sqlr = "select TB1.razonsocial,TB3.nombre,TB2.cuenta,TB2.ncuentaban,TB2.tipo from terceros TB1,tesobancosctas TB2,cuentasnicsp TB3 where TB2.tercero=TB1.cedulanit and TB2.estado='S' AND TB3.cuenta=TB2.cuenta AND TB2.ncuentaban='" . $_POST['banco'] . "'";
 										$resp = mysqli_query($linkbd, $sqlr);
-										$row = mysqli_fetch_row($resp);
+										$row = ($resp ? mysqli_fetch_row($resp) : null);
 										$_POST['nbanco'] = $row[0];
 										$_POST['cobanco'] = $row[2];
 										$_POST['tpcta'] = $row[4];
@@ -87,20 +87,20 @@ if (isset($_POST["enviar"])) // obtenemos los datos del archivo
 										$_POST['valrec'][] = (int)substr($linea, 27, 13);
 										$sqlr = "SELECT tercero,codigocatastral FROM tesoliquidapredial WHERE idpredial='$codli'";
 										$res = mysqli_query($linkbd, $sqlr);
-										$row = mysqli_fetch_row($res);
+										$row = ($res ? mysqli_fetch_row($res) : null);
 										$_POST['codliq'][] = $row[1];
 										$_POST['nitpag'][] = $row[0];
 										$sqlr = "select nombrepropietario from tesopredios where cedulacatastral='$row[1]'";
 										$res = mysqli_query($linkbd, $sqlr);
-										$row = mysqli_fetch_row($res);
+										$row = ($res ? mysqli_fetch_row($res) : null);
 										$_POST['nompag'][] = $row[0];
 										$sqlr = "SELECT SUM(totaliquidavig) FROM tesoliquidapredial_det WHERE idpredial='$codli'";
 										$res = mysqli_query($linkbd, $sqlr);
-										$row = mysqli_fetch_row($res);
+										$row = ($res ? mysqli_fetch_row($res) : null);
 										$_POST['valliq'][] = $row[0];
 										$sqlr = "SELECT id_recibos FROM tesoreciboscaja WHERE id_recaudo='$codli' AND tipo='1'";
 										$res = mysqli_query($linkbd, $sqlr);
-										$row = mysqli_fetch_row($res);
+										$row = ($res ? mysqli_fetch_row($res) : null);
 										$_POST['egresos'][] = $row[0];
 									}
 									break;
@@ -113,7 +113,7 @@ if (isset($_POST["enviar"])) // obtenemos los datos del archivo
 										$_POST['convenio'] = substr($linea, 2, 13);
 										$sqlr = "SELECT nombre FROM codigosbarras WHERE codigo='" . $_POST['convenio'] . "' AND estado='S'";
 										$res = mysqli_query($linkbd, $sqlr);
-										$row = mysqli_fetch_row($res);
+										$row = ($res ? mysqli_fetch_row($res) : null);
 										$_POST['concepto'] = "Recaudo de $row[0] en banco";
 									}
 									break;
@@ -131,20 +131,20 @@ if (isset($_POST["enviar"])) // obtenemos los datos del archivo
 										$_POST['valrec'][] = (int)substr($linea, 50, 12);
 										$sqlr = "SELECT tercero,codigocatastral FROM tesoliquidapredial WHERE idpredial='$codli'";
 										$res = mysqli_query($linkbd, $sqlr);
-										$row = mysqli_fetch_row($res);
+										$row = ($res ? mysqli_fetch_row($res) : null);
 										$_POST['codliq'][] = $row[1];
 										$_POST['nitpag'][] = $row[0];
 										$sqlr = "select nombrepropietario from tesopredios where cedulacatastral='$row[1]'";
 										$res = mysqli_query($linkbd, $sqlr);
-										$row = mysqli_fetch_row($res);
+										$row = ($res ? mysqli_fetch_row($res) : null);
 										$_POST['nompag'][] = $row[0];
 										$sqlr = "SELECT SUM(totaliquidavig) FROM tesoliquidapredial_det WHERE idpredial='$codli'";
 										$res = mysqli_query($linkbd, $sqlr);
-										$row = mysqli_fetch_row($res);
+										$row = ($res ? mysqli_fetch_row($res) : null);
 										$_POST['valliq'][] = $row[0];
 										$sqlr = "SELECT id_recibos FROM tesoreciboscaja WHERE id_recaudo='$codli' AND tipo='1'";
 										$res = mysqli_query($linkbd, $sqlr);
-										$row = mysqli_fetch_row($res);
+										$row = ($res ? mysqli_fetch_row($res) : null);
 										$_POST['egresos'][] = $row[0];
 									}
 									break;
@@ -434,7 +434,7 @@ if (isset($_POST["enviar"])) // obtenemos los datos del archivo
 				$_POST['totalc'] = 0;
 				$co = "saludo1a";
 				$co2 = "saludo2";
-				for ($x = 0; $x < count(@$_POST['codliq']); $x++) {
+				for ($x = 0; $x < count(is_array($_POST['codliq'] ?? null) ? $_POST['codliq'] : []); $x++) {
 					$semaf = 0;
 					if ($_POST['egresos'][$x] != '') {
 						$egresn = $_POST['egresos'][$x];
@@ -511,7 +511,7 @@ if (isset($_POST["enviar"])) // obtenemos los datos del archivo
 				$sqlp = "INSERT INTO tesoplanos (numero,fecha,vigencia,convenio,cuenta,banco,concepto,registros,fecarc,total, modlec,estado) values('" . $_POST['idcomp'] . "','$fechaf','" . $_POST['vigencia'] . "','" . $_POST['convenio'] . "', '" . $_POST['banco'] . "','" . $_POST['nbanco'] . "','" . $_POST['concepto'] . "','" . $_POST['numreg'] . "', '" . $_POST['fecarc'] . "','" . $_POST['valtot'] . "','" . $_POST['modlec'] . "','N')";
 				mysqli_query($linkbd, $sqlp);
 				//******* GUARDAR DETALLE DEL RECIBO DE CAJA ******	
-				for ($x = 0; $x < count($_POST['codliq']); $x++) {
+				for ($x = 0; $x < count(is_array($_POST['codliq'] ?? null) ? $_POST['codliq'] : []); $x++) {
 					if ((@$_POST['egresos'][$x] == '') && (@$_POST['valliq'][$x] == @$_POST['valrec'][$x])) {
 						$maxid = selconsecutivo('tesoplanos_det', 'id');
 						$valdet = (float) $_POST['valrec'][$x];
@@ -525,7 +525,7 @@ if (isset($_POST["enviar"])) // obtenemos los datos del archivo
 						mysqli_query($linkbd, $sqlr);
 						$sqlr = "SELECT * FROM tesoliquidapredial_det WHERE idpredial='" . $_POST['ref2'][$x] . "'";
 						$resq = mysqli_query($linkbd, $sqlr);
-						while ($rq = mysqli_fetch_row($resq)) {
+						while ($rq = ($resq ? mysqli_fetch_row($resq) : null)) {
 							$sqlr2 = "UPDATE tesoprediosavaluos SET pago='S' WHERE codigocatastral=(select codigocatastral FROM tesoliquidapredial WHERE idpredial='" . $_POST['ref2'][$x] . "') AND vigencia='$rq[1]'";
 							mysqli_query($linkbd, $sqlr2);
 							$sqlr3 = "INSERT into tesoreciboscaja_det (id_recibos,ingreso,valor,estado) values ('$conreca','01','$rq[11]' ,'S')";

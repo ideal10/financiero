@@ -3,7 +3,7 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -171,10 +171,10 @@ date_default_timezone_set("America/Bogota");
 		if ($_POST['cambioestado'] != "") {
 			if ($_POST['cambioestado'] == "1") {
 				$sqlr = "UPDATE tesoretenciones SET estado='S' WHERE id='" . $_POST['idestado'] . "'";
-				mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+				(($__q = mysqli_query($linkbd, $sqlr)) ? mysqli_fetch_row($__q) : null);
 			} else {
 				$sqlr = "UPDATE tesoretenciones SET estado='N' WHERE id='" . $_POST['idestado'] . "'";
-				mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+				(($__q = mysqli_query($linkbd, $sqlr)) ? mysqli_fetch_row($__q) : null);
 			}
 		}
 		if ($_POST['nocambioestado'] != "") {
@@ -214,7 +214,7 @@ date_default_timezone_set("America/Bogota");
 			//$sqlr="select *from pptosideforigen where".$crit1.$crit2." order by pptosideforigen.codigo";
 			$sqlr = "select * from tesoretenciones  $crit1 order by tesoretenciones.codigo";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$ntr = mysqli_num_rows($resp);
+			$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 			$_POST['numtop'] = $ntr;
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 			$cond2 = "";
@@ -223,7 +223,7 @@ date_default_timezone_set("America/Bogota");
 			}
 			$sqlr = "SELECT * FROM tesoretenciones " . $crit1 . " order by tesoretenciones.codigo $cond2";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$filas = mysqli_num_rows($resp);
+			$filas = ($resp ? mysqli_num_rows($resp) : 0);
 			$con = 1;
 			$numcontrol = $_POST['nummul'] + 1;
 			if (($nuncilumnas == $numcontrol) || ($_POST['numres'] == "-1")) {
@@ -294,7 +294,7 @@ date_default_timezone_set("America/Bogota");
 			$iter = 'saludo1a';
 			$iter2 = 'saludo2';
 			$filas = 1;
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 				if ($row[3] == 'S')
 					$t = "Simple";
 				if ($row[3] == 'C')
@@ -320,7 +320,7 @@ date_default_timezone_set("America/Bogota");
 
 				$sqlrPresu = "SELECT cuentapres FROM `tesoretenciones_det_presu` WHERE `codigo` LIKE '$row[0]' ORDER BY vigencia DESC LIMIT 1";
 				$resPresu = mysqli_query($linkbd, $sqlrPresu);
-				$rowPresu = mysqli_fetch_row($resPresu);
+				$rowPresu = ($resPresu ? mysqli_fetch_row($resPresu) : null);
 
 				$idcta = "'" . $row[0] . "'";
 				$numfil = "'" . $filas . "'";

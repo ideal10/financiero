@@ -2,7 +2,7 @@
 	require_once 'PHPExcel/Classes/PHPExcel.php';
 	require "comun.inc";
 	require "funciones.inc";
-	session_start(); 
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$objPHPExcel = new PHPExcel();
 	
 	//----Propiedades----
@@ -77,8 +77,8 @@
 	
 		$objWorksheet->fromArray(array(utf8_encode('Codigo'),utf8_encode('Nombre'),utf8_encode('Fecha'),utf8_encode('Nombre Tercero'),utf8_encode('Contribuyente'),utf8_encode('Estado')),NULL,'A3');
 
-		if (count($_POST['codigo'])>0) {
-			for ($i=0; $i < count($_POST['codigo']); $i++) 
+		if (count(is_array($_POST['codigo'] ?? null) ? $_POST['codigo'] : [])>0) {
+			for ($i=0; $i < count(is_array($_POST['codigo'] ?? null) ? $_POST['codigo'] : []); $i++) 
 			{ 
 				$x=$i+4;
 				

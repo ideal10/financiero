@@ -2,7 +2,7 @@
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
@@ -197,7 +197,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
         if (!$_POST['oculto']) {
             $sqlr = "select cuentacaja from tesoparametros";
             $res = mysqli_query($linkbd, $sqlr);
-            while ($row = mysqli_fetch_row($res)) {
+            while ($row = ($res ? mysqli_fetch_row($res) : null)) {
                 $_POST['cuentacaja'] = $row[0];
             }
 
@@ -209,7 +209,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
             $_POST['idcomp'] = $_GET['idr'];
             $_POST['ncomp'] = $_GET['idr'];
             $total = 0;
-            while ($row = mysqli_fetch_row($res)) {
+            while ($row = ($res ? mysqli_fetch_row($res) : null)) {
                 $_POST['fecha'] = $row[2];
                 if ($row[4] == 'S') {
                     $_POST['estado'] = 1;
@@ -271,7 +271,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
                         <?php
                         $sqlr = "SELECT TB.estado,TB.cuenta,TB.ncuentaban,TB.tipo,T.razonsocial,TB.tercero FROM tesobancosctas TB,terceros T WHERE TB.tercero=T.cedulanit and TB.estado='S' ";
                         $res = mysqli_query($linkbd, $sqlr);
-                        while ($row = mysqli_fetch_row($res)) {
+                        while ($row = ($res ? mysqli_fetch_row($res) : null)) {
                             echo "";
                             if ($row[1] == $_POST['banco']) {
                                 echo "<option value='$row[1]' SELECTED>$row[2] - Cuenta $row[3] - $row[4]</option>";
@@ -296,7 +296,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
                         <?php
                         $sqlr = "select *from centrocosto where estado='S'";
                         $res = mysqli_query($linkbd, $sqlr);
-                        while ($row = mysqli_fetch_row($res)) {
+                        while ($row = ($res ? mysqli_fetch_row($res) : null)) {
                             if ($row[0] == $_POST['cc']) {
                                 echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
                             } else {
@@ -376,7 +376,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
                 $_POST['totalc'] = 0;
                 $iter = 'saludo1a';
                 $iter2 = 'saludo2';
-                for ($x = 0; $x < count($_POST['dbancos']); $x++) {
+                for ($x = 0; $x < count(is_array($_POST['dbancos'] ?? null) ? $_POST['dbancos'] : []); $x++) {
                     echo "
 							<tr class='$iter'>
 								<td><input type='text' name='dccs[]' value='" . $_POST['dccs'][$x] . "' readonly class='inpnovisibles'  style='width:100%'/></td>
@@ -439,7 +439,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
                 //******************* DETALLE DEL COMPROBANTE CONTABLE *********************
                 $sqlr = "delete from comprobante_det where id_comp='8 $_POST[idcomp]'";
                 mysqli_query($linkbd, $sqlr);
-                for ($x = 0; $x < count($_POST['dbancos']); $x++) {
+                for ($x = 0; $x < count(is_array($_POST['dbancos'] ?? null) ? $_POST['dbancos'] : []); $x++) {
                     //**** consignacion  BANCARIA*****
                     $sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito, estado,vigencia) values ('8 $_POST[idcomp]','" . $_POST['dbancos'][$x] . "','" . $_POST['dcts'][$x] . "','" . $_POST['dccs'][$x] . "','Consignacion " . $_POST['dconsig'][$x] . " " . $_POST['dnbancos'][$x] . "',''," . $_POST['dvalores'][$x] . ",0,'1'," . $vigusu . ")";
                     mysqli_query($linkbd, $sqlr);
@@ -452,12 +452,12 @@ $filtro = "'" . $_GET['filtro'] . "'";
                 mysqli_query($linkbd, $sqlr);
                 $sqlr = "select *from tesoconsignaciones_cab where id_CONSIGNACION=$_POST[comp]";
                 $resp = mysqli_query($linkbd, $sqlr);
-                $row = mysqli_fetch_row($resp);
+                $row = ($resp ? mysqli_fetch_row($resp) : null);
                 $idconsig = $row[0];
                 //************** insercion de consignaciones **************
                 $sqlr = "delete from tesoconsignaciones where id_consignacioncab='$_POST[idcomp]'";
                 mysqli_query($linkbd, $sqlr);
-                for ($x = 0; $x < count($_POST['dbancos']); $x++) {
+                for ($x = 0; $x < count(is_array($_POST['dbancos'] ?? null) ? $_POST['dbancos'] : []); $x++) {
                     $sqlr = "insert into tesoconsignaciones (id_consignacioncab,fecha,ntransaccion,cc,ncuentaban,tercero,tpago,cheque, valor,estado) values($_POST[idcomp],'$fechaf','" . $_POST['dconsig'][$x] . "','" . $_POST['dccs'][$x] . "','" . $_POST['dcbs'][$x] . "','" . $_POST['dcts'][$x] . "','E',''," . $_POST['dvalores'][$x] . ",'S')";
                     if (!mysqli_query($linkbd, $sqlr)) {
                         echo $sqlr;

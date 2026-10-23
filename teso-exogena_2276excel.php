@@ -4,7 +4,7 @@
 	include '/PHPExcel/Classes/PHPExcel/IOFactory.php';// PHPExcel_IOFactory
 	require "comun.inc";
 	require "funciones.inc";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$linkbd=conectar_bd();	
 	$objPHPExcel = new PHPExcel();// Crea un nuevo objeto PHPExcel
 	$objReader = PHPExcel_IOFactory::createReader('Excel2007');// Leemos un archivo Excel 2007
@@ -74,7 +74,7 @@
 	$min = MIN($_POST[nomina]);
 	$sqlr="create  temporary table exogena2276 (id int(11),tercero varchar(20),salarios double,viaticos double,cesantias double,prestaciones double,otrospagos double,nomina int(11))";
 	mysql_query($sqlr,$linkbd);
-    for($x = 0 ; $x < count($_POST[salarios]) ; $x++)
+    for($x = 0 ; $x < count(is_array($_POST[salarios] ?? null) ? $_POST[salarios] : []) ; $x++)
     {
 
 		$sqlr="insert into exogena2276 (id,tercero,salarios,viaticos,cesantias,prestaciones,otrospagos,nomina) values($x,'".$_POST[terceros1][$x]."','".$_POST[salarios][$x]."','".$_POST[viaticos][$x]."','".$_POST[cesantias][$x]."','".$_POST[prestaciones][$x]."','".$_POST[otrosPagos][$x]."','".$_POST[nomina][$x]."')";

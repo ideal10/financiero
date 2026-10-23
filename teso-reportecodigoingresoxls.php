@@ -3,7 +3,7 @@ require_once 'PHPExcel/Classes/PHPExcel.php';
 include 'PHPExcel/Classes/PHPExcel/IOFactory.php';// PHPExcel_IOFactory
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd -> set_charset("utf8"); 
 $objPHPExcel = new PHPExcel();
@@ -78,7 +78,7 @@ $objPHPExcel->setActiveSheetIndex(0)
 
 $i=3;
 
-for($x=0;$x<count($_POST['item']);$x++)
+for($x=0;$x<count(is_array($_POST['item'] ?? null) ? $_POST['item'] : []);$x++)
 {               
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(0,$i,$_POST['item'][$x]);
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$i,$_POST['id_recibos'][$x]);

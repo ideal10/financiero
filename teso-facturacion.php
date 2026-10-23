@@ -4,7 +4,7 @@ require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
 $linkbd = conectar_bd();
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 ?>
 <html xmlns="http://www.w3.org/1999/xhtml">
@@ -599,7 +599,7 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 									}
 								}
 							} else {
-								for ($i = 0; $i < count($_POST[codcatastral]); $i++) {
+								for ($i = 0; $i < count(is_array($_POST[codcatastral] ?? null) ? $_POST[codcatastral] : []); $i++) {
 
 									$arregloFinal = generaReporteSinPagos($_POST[codcatastral][$i], $vigencia);
 									$codcasarr = explode("-", limpiaNumero($_POST[codcatastral][$i]));
@@ -658,7 +658,7 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 				<?php
 				//------- GUARDANDO DATOS
 				if ($_POST[oculto] == 2) {
-					ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+					preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
 					$fecha = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 					$user = $_SESSION[nickusu];
 					$vigencia = $_SESSION[vigencia];
@@ -668,7 +668,7 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 
 						$res = mysql_query($sql, $linkbd);
 						if ($res) {
-							for ($i = 0; $i < count($_POST[seleccion]); $i++) {
+							for ($i = 0; $i < count(is_array($_POST[seleccion] ?? null) ? $_POST[seleccion] : []); $i++) {
 								try {
 									if (!empty($_POST[seleccion])) {
 										$codcatastral = $_POST[codcatastral][$i];
@@ -702,7 +702,7 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 				{
 					global $linkbd;
 					$objunserializado = unserialize($_POST[serializados][$ind]);
-					for ($i = 0; $i < count($objunserializado); $i++) {
+					for ($i = 0; $i < count(is_array($objunserializado ?? null) ? $objunserializado : []); $i++) {
 
 						$codcatastral = $objunserializado[$i]["catastro"];
 						$predial = $objunserializado[$i]["predial"];

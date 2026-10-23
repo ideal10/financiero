@@ -5,7 +5,7 @@ require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
 require "validaciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -721,7 +721,7 @@ date_default_timezone_set("America/Bogota");
 				$_POST[sinConta] = array();
 				$nametab = '';
 				//echo count($_POST[dcuentas]);
-				for ($x = 0; $x < count($_POST[dcuentas]); $x++) {
+				for ($x = 0; $x < count(is_array($_POST[dcuentas] ?? null) ? $_POST[dcuentas] : []); $x++) {
 					$sqlr = "SELECT codconcepago FROM pptocuentas WHERE cuenta='" . $_POST[dcuentas][$x] . "' and vigencia='$_POST[vigenciaop]'";
 					$res = mysql_query($sqlr, $linkbd);
 					$row = mysql_fetch_row($res);
@@ -729,7 +729,7 @@ date_default_timezone_set("America/Bogota");
 						$_POST[sinConta][] = $_POST[dcuentas][$x];
 					}
 				}
-				if (count($_POST[sinConta]) != '0') {
+				if (count(is_array($_POST[sinConta] ?? null) ? $_POST[sinConta] : []) != '0') {
 				?>
 					<div class="tab">
 						<input type="radio" id="tab-3" name="tabgroup1" value="3" <?php echo $check3; ?>>
@@ -761,7 +761,7 @@ date_default_timezone_set("America/Bogota");
 								$_POST[totalc] = 0;
 								$iter = 'saludo1a';
 								$iter2 = 'saludo2';
-								for ($x = 0; $x < count($_POST[sinConta]); $x++) {
+								for ($x = 0; $x < count(is_array($_POST[sinConta] ?? null) ? $_POST[sinConta] : []); $x++) {
 									$chk = '';
 									// echo "a".$_POST[dcuentas][$x];
 									$ch = esta_en_array($_POST[rubros], $_POST[sinConta][$x]);
@@ -847,7 +847,7 @@ date_default_timezone_set("America/Bogota");
 			$linkbd = conectar_bd();
 			$arreglocuenta = array();
 			$total = 0;
-			for ($x = 0; $x < count($_POST[ddescuentos]); $x++) {
+			for ($x = 0; $x < count(is_array($_POST[ddescuentos] ?? null) ? $_POST[ddescuentos] : []); $x++) {
 				$dd = $_POST[ddescuentos][$x];
 				$sqlr = "select * from tesoretenciones_det,tesoretenciones where tesoretenciones_det.codigo=tesoretenciones.id and tesoretenciones.id='$dd'";
 				$resdes = mysql_query($sqlr, $linkbd);
@@ -870,7 +870,7 @@ date_default_timezone_set("America/Bogota");
 				// echo "hola";
 				$_POST[egreso] = selconsecutivo('tesoegresos', 'id_egreso');
 				echo "<script>document.getElementById('egreso').value=" . $_POST[egreso] . ";</script>";
-				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+				preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
 				$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 				$vigegreso = $fecha[3];
 				$bloq = bloqueos($_SESSION[cedulausu], $fechaf);
@@ -1172,7 +1172,7 @@ date_default_timezone_set("America/Bogota");
 				}
 			}
 			if ($_POST[tipomovimiento] == '401') {
-				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+				preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
 				$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 				$vigegreso = $fecha[3];
 				$gfecha = getdate();
@@ -1211,7 +1211,7 @@ date_default_timezone_set("America/Bogota");
 
 				mysql_query($sqlr, $linkbd);
 
-				for ($x = 0; $x < count($_POST[dcuentas]); $x++) {
+				for ($x = 0; $x < count(is_array($_POST[dcuentas] ?? null) ? $_POST[dcuentas] : []); $x++) {
 					$sqlr = "insert into tesoegresos_det (id_egreso,vigencia,cuenta,fuente,valor,tipo_mov) values ('$_POST[egreso]','$_POST[vigencia]','" . $_POST[dcuentas][$x] . "','" . $_POST[drecursos][$x] . "','" . $_POST[dvalores][$x] . "','401')";
 
 					mysql_query($sqlr, $linkbd);

@@ -238,8 +238,8 @@
 		  					$_POST[totalc]=0;
 							$iter='saludo1a';
 							$iter2='saludo2';
-							$_POST[banban]=count($_POST[dbancos]);
-							for ($x=0;$x<count($_POST[dbancos]);$x++)
+							$_POST[banban]=count(is_array($_POST[dbancos] ?? null) ? $_POST[dbancos] : []);
+							for ($x=0;$x<count(is_array($_POST[dbancos] ?? null) ? $_POST[dbancos] : []);$x++)
 							{		 
 								echo"
 								<input type='hidden' name='dccs[]' value='".$_POST[dccs][$x]."'/>
@@ -304,7 +304,7 @@
 						$bancotador=0;
 						if($bloq>=1)
 						{
- 							ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
+ 							preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
 							$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 							$consec=0;
 							$sqlr="insert into tesonotasbancarias_cab (id_comp,fecha,vigencia,estado,concepto,tipo_mov,user) values(0,'$fechaf',".$_POST[vigencia].",'S','".$_POST[concepto]."','201','".$_SESSION['nickusu']."')";	  
@@ -319,7 +319,7 @@
 							$idcomp=mysql_insert_id();
 							echo "<input type='hidden' name='ncomp' value='$idcomp'>";
 							//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
-							for($x=0;$x<count($_POST[dbancos]);$x++)
+							for($x=0;$x<count(is_array($_POST[dbancos] ?? null) ? $_POST[dbancos] : []);$x++)
 	 						{	 
 	 							//** Busca  Gastos Bancarios ****
 								$sqlr="select tesogastosbancarios_det.*,tesogastosbancarios.tipo from tesogastosbancarios_det,tesogastosbancarios where tesogastosbancarios_det.tipoconce='GB' and tesogastosbancarios_det.modulo='4' and tesogastosbancarios_det.codigo='".$_POST[dgbancarios][$x]."' and tesogastosbancarios_det.estado='S' and tesogastosbancarios_det.vigencia='$_POST[vigencia]' and tesogastosbancarios_det.codigo=tesogastosbancarios.codigo";
@@ -387,7 +387,7 @@
 							}	
 							//************ insercion de cabecera consignaciones ************
 							//************** insercion de consignaciones **************
-							for($x=0;$x<count($_POST[dbancos]);$x++)
+							for($x=0;$x<count(is_array($_POST[dbancos] ?? null) ? $_POST[dbancos] : []);$x++)
 	 						{
 								$sqlr="insert into tesonotasbancarias_det(id_notabancab,fecha,docban,cc,ncuentaban,tercero,gastoban,cheque,valor, estado,rp,rubro) values($idconsig,'$fechaf','".$_POST[ddocban][$x]."','".$_POST[dccs][$x]."','".$_POST[dcbs][$x]."','".$_POST[dcts][$x]."','".$_POST[dgbancarios][$x]."','',".$_POST[dvalores][$x].",'S','".$_POST[drps][$x]."','".$_POST[drubros][$x]."')";	  
 								if (!mysql_query($sqlr,$linkbd))

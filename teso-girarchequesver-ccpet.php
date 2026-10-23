@@ -7,7 +7,7 @@ require "funciones.inc";
 require "conversor.php";
 require "validaciones.inc";
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
@@ -274,7 +274,7 @@ $filtro2 = "'" . $_GET['filtro2'] . "'";
         <?php
         $sqlr = "SELECT version FROM configbasica";
         $resr = mysqli_query($linkbd, $sqlr);
-        $rowr = mysqli_fetch_array($resr);
+        $rowr = ($resr ? mysqli_fetch_array($resr) : null);
         $orden = $rowr['version'];
         if ($orden == 2) {
         ?>
@@ -318,19 +318,19 @@ $filtro2 = "'" . $_GET['filtro2'] . "'";
     $_POST['vigencia'] = $vigusu;
     $sqlr = "select *from cuentapagar where estado='S' ";
     $res = mysqli_query($linkbd, $sqlr);
-    while ($row = mysqli_fetch_row($res)) {
+    while ($row = ($res ? mysqli_fetch_row($res) : null)) {
         $_POST['cuentapagar'] = $row[1];
     }
     //*********** cuenta origen va al credito y la destino al debito
     if (!$_POST['oculto']) {
         $sqlr = "select *from cuentapagar where estado='S' ";
         $res = mysqli_query($linkbd, $sqlr);
-        while ($row = mysqli_fetch_row($res)) {
+        while ($row = ($res ? mysqli_fetch_row($res) : null)) {
             $_POST['cuentapagar'] = $row[1];
         }
         $sqlr = "select * from tesoegresos ORDER BY id_egreso DESC";
         $res = mysqli_query($linkbd, $sqlr);
-        $r = mysqli_fetch_row($res);
+        $r = ($res ? mysqli_fetch_row($res) : null);
         $_POST['maximo'] = $r[0];
         $_POST['ncomp'] = $_GET['idegre'];
         $_POST['concepto'] = $r[8];
@@ -342,7 +342,7 @@ $filtro2 = "'" . $_GET['filtro2'] . "'";
         $sqlr = "select * from tesoegresos where id_egreso=$_POST[ncomp]";
         $res = mysqli_query($linkbd, $sqlr);
         $consec = 0;
-        while ($r = mysqli_fetch_row($res)) {
+        while ($r = ($res ? mysqli_fetch_row($res) : null)) {
             $consec = $r[0];
             $_POST['orden'] = $r[2];
             $_POST['estado'] = $r[13];
@@ -386,14 +386,14 @@ $filtro2 = "'" . $_GET['filtro2'] . "'";
             //*** busca detalle cdp
             $sqlr = "select * from tesoordenpago where id_orden='$_POST[orden]' ";
             $resp = mysqli_query($linkbd, $sqlr);
-            $row = mysqli_fetch_row($resp);
+            $row = ($resp ? mysqli_fetch_row($resp) : null);
             $sqlRp = "SELECT DISTINCT contrato FROM ccpetrp WHERE ccpetrp.vigencia = '$row[3]' AND ccpetrp.consvigencia = '$row[4]'";
-            $intContrato = mysqli_query($linkbd, $sqlRp)->fetch_assoc()['contrato'];
+            $intContrato = ((($__q = mysqli_query($linkbd, $sqlRp)) && ($__r = $__q->fetch_assoc())) ? ($__r['contrato'] ?? null) : null);
             //$_POST['concepto'] = $row[7];
             if ($_POST['movimiento'] == '401') {
                 $sql1 = "select concepto from tesoegresos where id_orden='$_POST[orden]' AND tipo_mov='401' ";
                 $resp1 = mysqli_query($linkbd, $sql1);
-                $row1 = mysqli_fetch_row($resp1);
+                $row1 = ($resp1 ? mysqli_fetch_row($resp1) : null);
                 $_POST['concepto'] = $row1[0];
             }
             $_POST['tercero'] = $row[6];
@@ -402,15 +402,15 @@ $filtro2 = "'" . $_GET['filtro2'] . "'";
             if ($_POST['tercerocta'] == '' && $_POST['numeroCuentaSel'] == '') {
                 $sqlr_rp_banco = "SELECT banco FROM ccpetrp_banco WHERE vigencia = '$row[3]' AND consvigencia = '$row[4]'";
                 $resp_rp_banco = mysqli_query($linkbd, $sqlr_rp_banco);
-                $row_rp_banco = mysqli_fetch_row($resp_rp_banco);
+                $row_rp_banco = ($resp_rp_banco ? mysqli_fetch_row($resp_rp_banco) : null);
 
                 $sqlr_ter_ban = "select tipo_cuenta, codigo_banco from teso_cuentas_terceros where numero_cuenta='$row_rp_banco[0]' ";
                 $res_ter_ban = mysqli_query($linkbd, $sqlr_ter_ban);
-                $r_ter_ban = mysqli_fetch_row($res_ter_ban);
+                $r_ter_ban = ($res_ter_ban ? mysqli_fetch_row($res_ter_ban) : null);
 
                 $sqlr_banco = "SELECT nombre FROM hum_bancosfun WHERE codigo = '$r_ter_ban[1]'";
                 $res_banco = mysqli_query($linkbd, $sqlr_banco);
-                $r_banco = mysqli_fetch_row($res_banco);
+                $r_banco = ($res_banco ? mysqli_fetch_row($res_banco) : null);
 
                 $_POST['tercerocta'] = $r_banco[0] . " CTA DE " . $r_ter_ban[0] . " " . $row_rp_banco[0];
             }
@@ -546,7 +546,7 @@ $filtro2 = "'" . $_GET['filtro2'] . "'";
                                     $movimientos["201"]["estado"] = "";
                                     $movimientos["401"]["nombre"] = "401-Reversion Total";
                                     $movimientos["401"]["estado"] = "";
-                                    while ($row = mysqli_fetch_row($resultMov)) {
+                                    while ($row = ($resultMov ? mysqli_fetch_row($resultMov) : null)) {
                                         $mov = $movimientos[$row[0]]["nombre"];
                                         $movimientos[$codMovimiento]["estado"] = "selected";
                                         $state = $movimientos[$row[0]]["estado"];
@@ -596,7 +596,7 @@ $filtro2 = "'" . $_GET['filtro2'] . "'";
                                         <?php
                                         $sqlr = "select tesobancosctas.estado,tesobancosctas.cuenta,tesobancosctas.ncuentaban, tesobancosctas.tipo,terceros.razonsocial,tesobancosctas.tercero from tesobancosctas,terceros where tesobancosctas.tercero=terceros.cedulanit and tesobancosctas.estado='S'  and tesobancosctas.tipo='Corriente' ";
                                         $res = mysqli_query($linkbd, $sqlr);
-                                        while ($row = mysqli_fetch_row($res)) {
+                                        while ($row = ($res ? mysqli_fetch_row($res) : null)) {
                                             if ($row[1] == $_POST['banco']) {
                                                 echo "<option value='$row[1]' SELECTED>$row[2] - Cuenta $row[3]</option>";
                                                 $_POST['nbanco'] = $row[4];
@@ -633,7 +633,7 @@ $filtro2 = "'" . $_GET['filtro2'] . "'";
                                         <?php
                                         $sqlr = "select tesobancosctas.estado,tesobancosctas.cuenta,tesobancosctas.ncuentaban, tesobancosctas.tipo,terceros.razonsocial,tesobancosctas.tercero from tesobancosctas,terceros where tesobancosctas.tercero=terceros.cedulanit and tesobancosctas.estado='S' ";
                                         $res = mysqli_query($linkbd, $sqlr);
-                                        while ($row = mysqli_fetch_row($res)) {
+                                        while ($row = ($res ? mysqli_fetch_row($res) : null)) {
                                             echo "";
                                             $i = $row[1];
                                             if ($i == $_POST['banco']) {
@@ -670,7 +670,7 @@ $filtro2 = "'" . $_GET['filtro2'] . "'";
                                         <?php
                                         $sqlr = "select cuentacaja from tesoparametros";
                                         $res = mysqli_query($linkbd, $sqlr);
-                                        while ($row = mysqli_fetch_row($res)) {
+                                        while ($row = ($res ? mysqli_fetch_row($res) : null)) {
                                             $_POST['nbanco'] = buscacuenta($row[0]);
                                             echo "";
                                             $i = $row[0];
@@ -735,11 +735,11 @@ $filtro2 = "'" . $_GET['filtro2'] . "'";
                             $sqlr = "select *from tesoordenpago_retenciones where id_orden=$_POST[orden] and estado='S'";
                             //echo $sqlr;
                             $resd = mysqli_query($linkbd, $sqlr);
-                            while ($rowd = mysqli_fetch_row($resd)) {
+                            while ($rowd = ($resd ? mysqli_fetch_row($resd) : null)) {
                                 $sqlr2 = "SELECT *from tesoretenciones where id=" . $rowd[0];
                                 //echo $sqlr2;
                                 $resd2 = mysqli_query($linkbd, $sqlr2);
-                                $rowd2 = mysqli_fetch_row($resd2);
+                                $rowd2 = ($resd2 ? mysqli_fetch_row($resd2) : null);
                                 echo "<tr><td class='saludo2'><input name='dndescuentos[]' value='" . $rowd2[1] . " - " . $rowd2[2] . "' type='text' size='100' readonly><input name='ddescuentos[]' value='" . $rowd2[1] . "' type='hidden'></td>";
                                 echo "<td class='saludo2'><input name='dporcentajes[]' value='" . $rowd[2] . "' type='text' size='5' readonly></td>";
                                 echo "<td class='saludo2'><input name='ddesvalores[]' value='" . ($rowd[3]) . "' type='text' size='15' readonly></td></tr>";
@@ -789,7 +789,7 @@ $filtro2 = "'" . $_GET['filtro2'] . "'";
                         $iter = 'saludo1a';
                         $iter2 = 'saludo2';
                         $cr = 0;
-                        while ($rowd = mysqli_fetch_row($resd)) {
+                        while ($rowd = ($resd ? mysqli_fetch_row($resd) : null)) {
                             $nresult = buscaNombreCuentaCCPET($rowd[1], 1);
                             echo "<tr class=$iter>
 												<td >
@@ -872,10 +872,10 @@ $filtro2 = "'" . $_GET['filtro2'] . "'";
                 $resp2 = mysqli_query($linkbd, $sqlr);
                 $iter = 'saludo1a';
                 $iter2 = 'saludo2';
-                while ($row2 = mysqli_fetch_row($resp2)) {
+                while ($row2 = ($resp2 ? mysqli_fetch_row($resp2) : null)) {
                     $sql = "select vigencia,iva FROM tesoordenpago where id_orden=$_POST[orden]";
                     $result = mysqli_query($linkbd, $sql);
-                    $vigDocumento = mysqli_fetch_array($result);
+                    $vigDocumento = ($result ? mysqli_fetch_array($result) : null);
                     //$_POST[dcuentas][]=$row2[2];
                     $_POST['iva'] = $vigDocumento[1];
                     $nombre = buscacuentaccpetgastos($row2[2], $maxVersion);
@@ -925,7 +925,7 @@ $filtro2 = "'" . $_GET['filtro2'] . "'";
             if ($_POST['numeroCuentaSel'] != '') {
                 $sqlRp = "SELECT id_rp, vigencia FROM tesoordenpago where id_orden=$_POST[orden]";
                 $resRp = mysqli_query($linkbd, $sqlRp);
-                $rowRp = mysqli_fetch_row($resRp);
+                $rowRp = ($resRp ? mysqli_fetch_row($resRp) : null);
 
                 $sqlrBanco = "UPDATE ccpetrp_banco SET banco = '" . $_POST['numeroCuentaSel'] . "' WHERE consvigencia = '" . $rowRp[0] . "' AND vigencia = '" . $rowRp[1] . "'";
                 $resBanco = mysqli_query($linkbd, $sqlrBanco);

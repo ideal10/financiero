@@ -3,7 +3,7 @@
 	require "funciones.inc";
 	require "conversor.php";
 	$linkbd = conectar_bd();
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 	?>
  <html xmlns="http://www.w3.org/1999/xhtml">

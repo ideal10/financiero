@@ -5,7 +5,7 @@ require "comun.inc";
 require "funciones.inc";
 require "validaciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -305,7 +305,7 @@ date_default_timezone_set("America/Bogota");
 		if ($_POST['vbuscar'] == "1") {
 			$sqlr = "SELECT nombre1, nombre2, apellido1, apellido2, direccion, telefono, celular, email, id_tercero, razonsocial FROM terceros WHERE cedulanit = '$_POST[tercero]' AND estado = 'S'";
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($r = mysqli_fetch_row($res)) {
+			while ($r = ($res ? mysqli_fetch_row($res) : null)) {
 				if ($r[3] != "" && $r[1] != "") {
 					$_POST['ntercero'] = "$r[2] $r[3] $r[0] $r[1]";
 				} elseif ($r[3] != "") {
@@ -343,14 +343,14 @@ date_default_timezone_set("America/Bogota");
 
 			$sqlr = "SELECT MAX(matricula) FROM tesoestablecimiento";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($resp);
+			$row = ($resp ? mysqli_fetch_row($resp) : null);
 			if ($_POST['numMatricula'] == '') {
 				$_POST['numMatricula'] = $row[0] + 1;
 			}
 		}
 		$sqlr = "SELECT MAX(id) FROM tesorepresentantelegal";
 		$resp = mysqli_query($linkbd, $sqlr);
-		$row = mysqli_fetch_row($resp);
+		$row = ($resp ? mysqli_fetch_row($resp) : null);
 		if ($_POST['id'] == '') {
 			$_POST['id'] = $row[0] + 1;
 		}
@@ -503,7 +503,7 @@ date_default_timezone_set("America/Bogota");
 								document.form2.razonSocial.focus();	
 							</script>";
 			}
-			for ($x = 0; $x < count($_POST['numMatriculaDet']); $x++) {
+			for ($x = 0; $x < count(is_array($_POST['numMatriculaDet'] ?? null) ? $_POST['numMatriculaDet'] : []); $x++) {
 				echo "
 							<input type='hidden' name='numMatriculaDet[]' value='" . $_POST['numMatriculaDet'][$x] . "'/>
 							<input type='hidden' name='fechaMatriculaDet[]' value='" . $_POST['fechaMatriculaDet'][$x] . "'/>
@@ -578,7 +578,7 @@ date_default_timezone_set("America/Bogota");
 						}
 						$co = "saludo1a";
 						$co2 = "saludo2";
-						for ($x = 0; $x < count($_POST['ciiuDet']); $x++) {
+						for ($x = 0; $x < count(is_array($_POST['ciiuDet'] ?? null) ? $_POST['ciiuDet'] : []); $x++) {
 							echo "
 										<input type='hidden' name='ciiuDet[]' value='" . $_POST['ciiuDet'][$x] . "'/>
 										<input type='hidden' name='nciiuDet[]' value='" . $_POST['nciiuDet'][$x] . "'/>
@@ -622,7 +622,7 @@ date_default_timezone_set("America/Bogota");
 				<?php
 				$co = "saludo1a";
 				$co2 = "saludo2";
-				for ($x = 0; $x < count($_POST['numMatriculaDet']); $x++) {
+				for ($x = 0; $x < count(is_array($_POST['numMatriculaDet'] ?? null) ? $_POST['numMatriculaDet'] : []); $x++) {
 					echo "
 								<tr class='$co'>
 									<td style='text-align:letf;'>" . $_POST['numMatriculaDet'][$x] . "</td>
@@ -646,7 +646,7 @@ date_default_timezone_set("America/Bogota");
 		<?php
 		if ($_POST['oculto'] == 2) {
 
-			for ($x = 0; $x < count($_POST['numMatriculaDet']); $x++) {
+			for ($x = 0; $x < count(is_array($_POST['numMatriculaDet'] ?? null) ? $_POST['numMatriculaDet'] : []); $x++) {
 				$pos = strpos($_POST['fechaMatriculaDet'][$x], '-');
 				if ($pos === false) {
 					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechaMatriculaDet'][$x], $fecha);
@@ -664,7 +664,7 @@ date_default_timezone_set("America/Bogota");
 				$sqlr = "INSERT INTO tesoestablecimiento (cedulanit, matricula, fechamatricula, valoractivos, razonsocial, direccion,fechainicio, local, estado) VALUES ('" . $_POST['numMatriculaDet'][$x] . "', '$_POST[id]', '$fechamatricula', '" . $_POST['valorActivoDet'][$x] . "', '" . $_POST['razonSocialDet'][$x] . "', '" . $_POST['direccionEstablecimientoDet'][$x] . "','$fechamainicio', '" . $_POST['localDet'][$x] . "', 'S')";
 				mysqli_query($linkbd, $sqlr);
 			}
-			for ($y = 0; $y < count($_POST['ciiuDet']); $y++) {
+			for ($y = 0; $y < count(is_array($_POST['ciiuDet'] ?? null) ? $_POST['ciiuDet'] : []); $y++) {
 				$sqlr = "INSERT INTO tesoestablecimientociiu (ciiu,idrepresentantelegal,matricula,estado) VALUES ('" . $_POST['ciiuDet'][$y] . "','$_POST[id]','" . $_POST['nuMatriculaCiiuDet'][$y] . "','S')";
 				mysqli_query($linkbd, $sqlr);
 			}

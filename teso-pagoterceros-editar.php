@@ -3,7 +3,7 @@
 	require "funciones.inc";
 	require "conversor.php";
 	require "funcionesSP.inc.php";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$linkbd = conectar_v7();
 	$linkbd->set_charset("utf8");
 	titlepag();
@@ -270,7 +270,7 @@
 				<?php
 					$sqlr = "SELECT version FROM configbasica";
 					$resr = mysqli_query($linkbd, $sqlr);
-					$rowr = mysqli_fetch_array($resr);
+					$rowr = ($resr ? mysqli_fetch_array($resr) : null);
 					$orden = $rowr['version'];
 					if ($orden == 2) {
 				?>
@@ -301,20 +301,20 @@
 
 					$sqlr = "SELECT MAX(id_pago) FROM tesopagotercerosvigant";
 					$resp = mysqli_query($linkbd, $sqlr);
-					while ($row = mysqli_fetch_row($resp)) {
+					while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 						$_POST['maximo'] = $row[0];
 					}
 
 					$sqlr = "SELECT * FROM cuentamiles WHERE  estado='S' ";
 					$res = mysqli_query($linkbd, $sqlr);
-					while ($row = mysqli_fetch_row($res)) {
+					while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 						$_POST['cuentamiles'] = $row[1];
 					}
 
 					$sqlr = "SELECT * FROM tesopagotercerosvigant WHERE id_pago = $id_pago";
 					$res = mysqli_query($linkbd, $sqlr);
 					$consec = 0;
-					while ($r = mysqli_fetch_row($res)) {
+					while ($r = ($res ? mysqli_fetch_row($res) : null)) {
 						$consec = $r[0];
 						$_POST['fecha'] = date('d-m-Y', strtotime($r[10]));
 						if ($r[3] != '') {
@@ -348,7 +348,7 @@
 						if($_POST['modoPago'] == "SSF"){
 							$sqlcuenta = "SELECT nombre FROM tesomediodepago WHERE id ='{$_POST['codingreso']}'";
 							$rescuenta = mysqli_query($linkbd, $sqlcuenta);
-							$rowcuenta = mysqli_fetch_row($rescuenta);
+							$rowcuenta = ($rescuenta ? mysqli_fetch_row($rescuenta) : null);
 							$_POST['ningreso'] = $rowcuenta[0];
 						}
 					}
@@ -363,7 +363,7 @@
 					$_POST['ddescuentos'] = array();
 					$_POST['dcc'] = array();
 					$_POST['mdctas'] = array();
-					while ($r = mysqli_fetch_row($res)) {
+					while ($r = ($res ? mysqli_fetch_row($res) : null)) {
 						$_POST['dtdescuentos'][] = $r[2];
 						$_POST['dfvalores'][] = number_format($r[3], 2);
 						$_POST['dvalores'][] = $r[3];
@@ -386,10 +386,10 @@
 
 					$sqlr = "SELECT id_retencion, valor FROM tesopagotercerosvigant_retenciones WHERE id_egreso = '$id_pago'";
 					$res = mysqli_query($linkbd, $sqlr);
-					while ($r = mysqli_fetch_row($res)) {
+					while ($r = ($res ? mysqli_fetch_row($res) : null)) {
 						$sql_tt = "SELECT nombre, retencion FROM tesoretenciones WHERE codigo = '$r[0]'";
 						$res_tt = mysqli_query($linkbd, $sql_tt);
-						$r_tt = mysqli_fetch_row($res_tt);
+						$r_tt = ($res_tt ? mysqli_fetch_row($res_tt) : null);
 						$_POST['ddescuentosRet'][] = $r[0];
 						$_POST['dndescuentosRet'][] = "$r[0] - $r_tt[0]";
 						$_POST['dporcentajes'][] = $r_tt[1];
@@ -561,7 +561,7 @@
 
 														$sqlr = "SELECT cuentacaja FROM tesoparametros";
 														$res = mysqli_query($linkbd, $sqlr);
-														while ($row = mysqli_fetch_row($res)) {
+														while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 															$_POST['banco'] = $row[0];
 															$_POST['nbanco'] = buscacuenta($row[0]);
 														}
@@ -597,7 +597,7 @@
 															<?php
 															$sqlr = "SELECT id_cc, nombre FROM centrocosto WHERE estado = 'S' AND entidad = 'S'";
 															$res = mysqli_query($linkbd, $sqlr);
-															while ($row = mysqli_fetch_row($res)) {
+															while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 																echo "<option value=$row[0] ";
 																$i = $row[0];
 
@@ -632,7 +632,7 @@
 
 															$sqlr = "SELECT id, codigo, nombre FROM tesoretenciones WHERE estado = 'S' AND terceros = '1' ";
 															$res = mysqli_query($linkbd, $sqlr);
-															while ($row = mysqli_fetch_row($res)) {
+															while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 																echo "<option value='R-$row[1]' ";
 																$i = $row[1];
 
@@ -645,7 +645,7 @@
 
 															$sqlr = "SELECT codigo, nombre FROM tesoingresos WHERE estado = 'S' AND (terceros != '' OR is_tercero = 1)";
 															$res = mysqli_query($linkbd, $sqlr);
-															while ($row = mysqli_fetch_row($res)) {
+															while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 																echo "<option value='I-$row[0]' ";
 																$i = $row[0];
 
@@ -693,7 +693,7 @@
 												<?php
 												$sqlr = "SELECT * FROM tesoretenciones WHERE estado='S'";
 												$res = mysqli_query($linkbd, $sqlr);
-												while ($row = mysqli_fetch_row($res)) {
+												while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 													if ("$row[0]" == $_POST['retencionDesc']) {
 														echo "<option value='$row[0]' SELECTED>$row[1] - $row[2]</option>";
 														$_POST['porcentaje'] = $row[5];
@@ -758,7 +758,7 @@
 									<?php
 									$totaldes = 0;
 									if (isset($_POST['ddescuentosRet'])) {
-										for ($x = 0; $x < count($_POST['ddescuentosRet']); $x++) {
+										for ($x = 0; $x < count(is_array($_POST['ddescuentosRet'] ?? null) ? $_POST['ddescuentosRet'] : []); $x++) {
 											echo "
 														<input type='hidden' name='dndescuentosRet[]' value='" . $_POST['dndescuentosRet'][$x] . "'>
 														<input type='hidden' name='ddescuentosRet[]' value='" . $_POST['ddescuentosRet'][$x] . "' >
@@ -859,7 +859,7 @@
 									$sqlr = "SELECT conceptoingreso, modulo, tipoconce FROM tesoretenciones_det WHERE codigo = '" . substr($_POST['retencion'], 2, $tm - 2) . "'";
 
 									$res2 = mysqli_query($linkbd, $sqlr);
-									while ($row2 = mysqli_fetch_row($res2)) {
+									while ($row2 = ($res2 ? mysqli_fetch_row($res2) : null)) {
 										$rest = substr($row2[2], -2);
 										if ($_POST['cc'] == '') {
 											$_POST['cc'] = '01';
@@ -878,7 +878,7 @@
 									$sqlr = "SELECT concepto, porcentaje FROM tesoingresos_det WHERE codigo = '" . substr($_POST['retencion'], 2, $tm - 2) . "' AND vigencia = (SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '" . substr($_POST['retencion'], 2, $tm - 2) . "')";
 
 									$res2 = mysqli_query($linkbd, $sqlr);
-									while ($row2 = mysqli_fetch_row($res2)) {
+									while ($row2 = ($res2 ? mysqli_fetch_row($res2) : null)) {
 										if ($_POST['cc'] == '') {
 											$_POST['cc'] = '01';
 										}
@@ -929,7 +929,7 @@
 
 							$totalpagar = 0;
 
-							for ($x = 0; $x < count($_POST['ddescuentos']); $x++) {
+							for ($x = 0; $x < count(is_array($_POST['ddescuentos'] ?? null) ? $_POST['ddescuentos'] : []); $x++) {
 
 								//**********
 								echo "<tr>
@@ -1004,7 +1004,7 @@
 								$sqlr = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia,  estado) VALUES ($_POST[idcomp], 15, '$fechaf', '$_POST[concepto]', 0, $totalpagar, $totalpagar, 0, 1)";
 								mysqli_query($linkbd, $sqlr);
 								$cuentaDebRete = '';
-								for ($x = 0; $x < count($_POST['ddescuentos']); $x++) {
+								for ($x = 0; $x < count(is_array($_POST['ddescuentos'] ?? null) ? $_POST['ddescuentos'] : []); $x++) {
 
 									$valorEgreso = ($_POST['totalDescuentos'] > 0) ? round($_POST['dvalores'][$x] - (($_POST['dvalores'][$x] / $_POST['totalpago2']) * $_POST['totalDescuentos']), 2) : round($_POST['dvalores'][$x], 2);
 
@@ -1023,7 +1023,7 @@
 								}
 								// Retenciones
 								$cc = $_POST['cc'];
-								$cantDescuentos = count($_POST['ddescuentosRet']);
+								$cantDescuentos = count(is_array($_POST['ddescuentosRet'] ?? null) ? $_POST['ddescuentosRet'] : []);
 								for ($x = 0; $x < $cantDescuentos; $x++) {
 									$dd = $_POST['ddescuentosRet'][$x];
 									$sqlr = "select * from tesoretenciones, tesoretenciones_det where tesoretenciones_det.codigo=tesoretenciones.codigo and tesoretenciones.id='" . $dd . "' ORDER BY porcentaje DESC";
@@ -1033,7 +1033,7 @@
 									$valorProcentaje = 0;
 									$idRetencion = '';
 
-									while ($rowdes = mysqli_fetch_assoc($resdes)) {
+									while ($rowdes = ($resdes ? mysqli_fetch_assoc($resdes) : null)) {
 										$valordes = 0;
 										if ($idRetencion == $rowdes['codigo']) {
 											$valorProcentaje = $val2 + $rowdes['porcentaje'];
@@ -1059,14 +1059,14 @@
 
 										$sq = "select fechainicial from conceptoscontables_det where codigo='$codigoRetencion' and modulo='" . $rowdes['modulo'] . "' and tipo='$rest' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
 										$re = mysqli_query($linkbd, $sq);
-										while ($ro = mysqli_fetch_assoc($re)) {
+										while ($ro = ($re ? mysqli_fetch_assoc($re) : null)) {
 											$_POST['fechacausa'] = $ro["fechainicial"];
 										}
 
 										$sqlr = "select * from conceptoscontables_det where codigo='$codigoRetencion' and modulo='" . $rowdes['modulo'] . "' and cc='" . $cc . "' and tipo='$rest' and fechainicial='" . $_POST['fechacausa'] . "'";
 										//echo $sqlr."<br>";
 										$rst = mysqli_query($linkbd, $sqlr);
-										$row1 = mysqli_fetch_assoc($rst);
+										$row1 = ($rst ? mysqli_fetch_assoc($rst) : null);
 
 										if ($row1['cuenta'] != '' && doubleVal($valordes) > 0) {
 											if ($valorProcentaje <= 100) {
@@ -1083,7 +1083,7 @@
 									mysqli_query($linkbd, $sqlrRet);
 								}
 								$sql_funcion_auditoria = "SELECT id FROM teso_funciones WHERE nombre = 'Otros Egresos'";
-								$row_funcion_auditoria = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_funcion_auditoria));
+								$row_funcion_auditoria = (($__q = mysqli_query($linkbd, $sql_funcion_auditoria)) ? mysqli_fetch_assoc($__q) : null);
 								$conse = $_POST["idcomp"];
 								$intFuncion = $row_funcion_auditoria["id"];
 								insertAuditoria('teso_auditoria', "teso_funciones_id", $intFuncion, "Crear", $conse);

@@ -2,7 +2,7 @@
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -420,7 +420,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$iter = 'zebra1';
 						$iter2 = 'zebra2';
-						for ($x = 0; $x < count($_POST[cpdigo1]); $x++) {
+						for ($x = 0; $x < count(is_array($_POST[cpdigo1] ?? null) ? $_POST[cpdigo1] : []); $x++) {
 							echo "
 									<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 	onMouseOut=\"this.style.backgroundColor=anterior\">
@@ -463,7 +463,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$iter = 'zebra1';
 						$iter2 = 'zebra2';
-						for ($x = 0; $x < count($_POST[vigencia]); $x++) {
+						for ($x = 0; $x < count(is_array($_POST[vigencia] ?? null) ? $_POST[vigencia] : []); $x++) {
 
 							echo "<tr class='$iter'>
 								<td><input name='vigencia[]' value='" . $_POST[vigencia][$x] . "' type='text' style='width:100%;' readonly></td>
@@ -562,7 +562,7 @@ date_default_timezone_set("America/Bogota");
 					}
 					$itern = 'saludo1a';
 					$iter2n = 'saludo2';
-					for ($x = 0; $x < count($_POST[nomarchivos]); $x++) {
+					for ($x = 0; $x < count(is_array($_POST[nomarchivos] ?? null) ? $_POST[nomarchivos] : []); $x++) {
 						$rutaarchivo = "informacion/proyectos/temp/" . $_POST[patharchivos][$x];
 						echo "
                                     <input type='hidden' name='nomarchivos[]' value='" . $_POST[nomarchivos][$x] . "'/>
@@ -623,9 +623,9 @@ date_default_timezone_set("America/Bogota");
 					}
 					//********guardar
 					if ($_POST[oculto] == "2") {
-						ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechaini], $fechain);
+						preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fechaini] ?? ''), $fechain);
 						$fechin = $fechain[3] . "-" . $fechain[2] . "-" . $fechain[1];
-						ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechafin], $fechafina);
+						preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fechafin] ?? ''), $fechafina);
 						$fechfin = $fechafina[3] . "-" . $fechafina[2] . "-" . $fechafina[1];
 						$linkbd = conectar_bd();
 						$rutaprincipal = "informacion/proyectos/temp/" . $_POST[nomarchadj];
@@ -634,18 +634,18 @@ date_default_timezone_set("America/Bogota");
 							echo "<script>alert('ERROR EN LA CREACION DEL PROCESO');document.form2.nombre.focus();</script>";
 							echo $sqlr;
 						} else {
-							$tamdescripcion = count($_POST[descripcion1]);
+							$tamdescripcion = count(is_array($_POST[descripcion1] ?? null) ? $_POST[descripcion1] : []);
 							if ($tamdescripcion == 0) {
 								echo "<script>despliegamodalm4('visible','2','Debe digitar alguna descripcion'); </script>";
 							} else {
 
-								for ($i = 0; $i < count($_POST[nomarchivos]); $i++) {
+								for ($i = 0; $i < count(is_array($_POST[nomarchivos] ?? null) ? $_POST[nomarchivos] : []); $i++) {
 									$nombre = $_POST[nomarchivos][$i];
 									$ruta = "informacion/proyectos/temp/" . $_POST[rutarchivos][$i];
 									$sqlr = "INSERT INTO tesoreportecitacion_adj(numresolucion,codcatastral,nombre,vigencia,ruta) VALUES ('$_POST[resolucion]','" . $_POST[codigocatastral] . "','$nombre','$vigusu','$ruta') ";
 									mysql_query($sqlr, $linkbd);
 								}
-								for ($y = 0; $y < count($_POST[descripcion1]); $y++) {
+								for ($y = 0; $y < count(is_array($_POST[descripcion1] ?? null) ? $_POST[descripcion1] : []); $y++) {
 									$sql = "INSERT INTO tesoreportecitacion_notas(numresolucion,codproceso,notas,vigencia) VALUES ('$_POST[numresolucion]','$_POST[codigo]','" . $_POST[descripcion1][$y] . "','$vigusu')";
 									mysql_query($sql, $linkbd);
 								}

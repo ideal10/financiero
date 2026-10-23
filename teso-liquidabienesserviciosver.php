@@ -4,7 +4,7 @@ header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -245,7 +245,7 @@ date_default_timezone_set("America/Bogota");
 
 		$sqlr = "SELECT cuentacaja FROM tesoparametros";
 		$res = mysqli_query($linkbd, $sqlr);
-		while ($row = mysqli_fetch_row($res)) {
+		while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 			$_POST['cuentacaja'] = $row[0];
 		}
 		$consec = selconsecutivo('tesobienesservicios', 'id_recaudo');
@@ -255,7 +255,7 @@ date_default_timezone_set("America/Bogota");
 
 		$sqlrt = "SELECT id_retencion, porcentaje, valor FROM tesobienesservicios_retenciones WHERE id_orden = '" . $_GET['idrecaudo'] . "'";
 		$resrt = mysqli_query($linkbd, $sqlrt);
-		while ($rowrt = mysqli_fetch_row($resrt)) {
+		while ($rowrt = ($resrt ? mysqli_fetch_row($resrt) : null)) {
 			$codrete = '';
 			if (strlen($rowrt[0]) > 1) {
 				$codrete = $rowrt[0];
@@ -268,7 +268,7 @@ date_default_timezone_set("America/Bogota");
 			$_POST['ddestipo'][] = 'L';
 			$sqlnr = "SELECT nombre FROM tesoretenciones WHERE codigo = '$codrete'";
 			$resnr = mysqli_query($linkbd, $sqlnr);
-			$rownr = mysqli_fetch_row($resnr);
+			$rownr = ($resnr ? mysqli_fetch_row($resnr) : null);
 			$_POST['dndescuentos'][] = $rownr[0];
 		}
 	}
@@ -292,16 +292,16 @@ date_default_timezone_set("America/Bogota");
 		$idrecaudo = $_GET['idrecaudo'];
 		$sqlrg = "SELECT * FROM tesobienesservicios WHERE id_recaudo = '$idrecaudo'";
 		$resg = mysqli_query($linkbd, $sqlrg);
-		$rowg = mysqli_fetch_row($resg);
+		$rowg = ($resg ? mysqli_fetch_row($resg) : null);
 
 
 		$sqlrdet = "SELECT * FROM tesobienesservicios_det WHERE id_recaudo = '$idrecaudo'";
 		$resdet = mysqli_query($linkbd, $sqlrdet);
-		$rowdet = mysqli_fetch_row($resdet);
+		$rowdet = ($resdet ? mysqli_fetch_row($resdet) : null);
 
 
 		$sql = "SELECT * FROM tesoingresos_ventas WHERE codigo = '$rowdet[2]' AND estado='S' ORDER BY codigo";
-		$row = mysqli_fetch_row(mysqli_query($linkbd, $sql));
+		$row = (($__q = mysqli_query($linkbd, $sql)) ? mysqli_fetch_row($__q) : null);
 
 		if ($row[0] != '') {
 			$ningreso = $row[1];
@@ -321,7 +321,7 @@ date_default_timezone_set("America/Bogota");
 
 		$sqlrncod = "SELECT * FROM ccpet_fuentes_cuipo WHERE codigo_fuente = '$rowdet[6]'";
 		$resncod = mysqli_query($linkbd, $sqlrncod);
-		$rowncod = mysqli_fetch_row($resncod);
+		$rowncod = ($resncod ? mysqli_fetch_row($resncod) : null);
 
 
 		?>
@@ -435,19 +435,19 @@ date_default_timezone_set("America/Bogota");
 
 							$sqlrdet = "SELECT * FROM tesobienesservicios_det WHERE id_recaudo = '$idrecaudo'";
 							$resdet = mysqli_query($linkbd, $sqlrdet);
-							while ($rowdet = mysqli_fetch_array($resdet)) {
+							while ($rowdet = ($resdet ? mysqli_fetch_array($resdet) : null)) {
 								$idrec = $rowdet[2];
 								$ni = $ningreso;
 								$cc = $rowdet[5] . ' - ' . $row[1];
 								$fuente = $rowdet[6];
-								for ($x = 0; $x < count($fuente); $x++) {
+								for ($x = 0; $x < count(is_array($fuente ?? null) ? $fuente : []); $x++) {
 									$valor = $rowdet[3];
 									$valiva = $rowdet[7];
 									$totalgr = $valor + $valiva;
 									$total = $total + $totalgr;
 									$sqlr = "SELECT * FROM centrocosto WHERE estado='S' and id_cc = '$rowdet[5]'";
 									$res = mysqli_query($linkbd, $sqlr);
-									$row = mysqli_fetch_row($res);
+									$row = ($res ? mysqli_fetch_row($res) : null);
 
 									echo '
 											<input type="hidden" name="detalle[' . $x . '][codigo]" value="' . $idrec . '">
@@ -518,7 +518,7 @@ date_default_timezone_set("America/Bogota");
 									<?php
 									$sqlr = "SELECT * FROM tesoretenciones WHERE estado='S'";
 									$res = mysqli_query($linkbd, $sqlr);
-									while ($row = mysqli_fetch_row($res)) {
+									while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 										if ("$row[0]" == $_POST['retencion']) {
 											echo "<option value='$row[0]' SELECTED>$row[1] - $row[2]</option>";
 											$_POST['nretencion'] = $row[1] . " - " . $row[2];
@@ -557,10 +557,10 @@ date_default_timezone_set("America/Bogota");
 							$valorRetencion = 0;
 							$sqlrRetencion = "SELECT idretencion, porcentaje FROM ccpetdc_retenciones WHERE iddestino = '$_POST[idDestinoCompra]'";
 							$resRetencion = mysqli_query($linkbd, $sqlrRetencion);
-							while ($rowRetencion = mysqli_fetch_row($resRetencion)) {
+							while ($rowRetencion = ($resRetencion ? mysqli_fetch_row($resRetencion) : null)) {
 								$sqlr = "SELECT iva FROM tesoretenciones WHERE id = '$rowRetencion[0]' AND estado = 'S'";
 								$res = mysqli_query($linkbd, $sqlr);
-								$row = mysqli_fetch_row($res);
+								$row = ($res ? mysqli_fetch_row($res) : null);
 								if ($row[0] == 1) {
 									$valorRetencion = round((doubleVal($_POST['iva']) * doubleVal($rowRetencion[1])) / 100);
 								} else {
@@ -616,10 +616,10 @@ date_default_timezone_set("America/Bogota");
 						$iter2 = 'saludo2';
 						$sqlrd = "SELECT * FROM tesobienesservicios_retenciones WHERE id_orden = '$_GET[idrecaudo]'";
 						$result = mysqli_query($linkbd, $sqlrd);
-						$row = mysqli_fetch_row($result);
+						$row = ($result ? mysqli_fetch_row($result) : null);
 
 						if (isset($_POST['ddescuentos'])) {
-							for ($x = 0; $x < count($_POST['ddescuentos']); $x++) {
+							for ($x = 0; $x < count(is_array($_POST['ddescuentos'] ?? null) ? $_POST['ddescuentos'] : []); $x++) {
 								echo "
 										<input type='hidden' name='dndescuentos[]' value='" . $_POST['dndescuentos'][$x] . "'>
 										<input type='hidden' name='ddescuentos[]' value='" . $_POST['ddescuentos'][$x] . "' >
@@ -674,11 +674,11 @@ date_default_timezone_set("America/Bogota");
 
 				//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
 				if ($_POST['causacion'] != '2') {
-					for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+					for ($x = 0; $x < count(is_array($_POST['dcoding'] ?? null) ? $_POST['dcoding'] : []); $x++) {
 						$cuentaiva = '';
 						$sql1 = "SELECT * FROM conceptoscontables_det WHERE modulo = '4' AND tipo = 'C' AND fechainicial < '$fechaf' AND cc='" . $_POST['dncc'][$x] . "' AND codigo = '" . $_POST['dvconcepto'][$x] . "'AND cuenta != '' ORDER BY fechainicial asc";
 						$res1 = mysqli_query($linkbd, $sql1);
-						while ($row1 = mysqli_fetch_row($res1)) {
+						while ($row1 = ($res1 ? mysqli_fetch_row($res1) : null)) {
 							if ($row1[6] == 'S') {
 								$valordeb = $_POST['dvalores'][$x];
 								$valorcred = 0;
@@ -693,13 +693,13 @@ date_default_timezone_set("America/Bogota");
 						//IVA
 						$sqliva = "SELECT porcentaje FROM conceptoscontables WHERE modulo = '4' AND tipo = 'IV' AND codigo = '" . $_POST['dconciva'][$x] . "'";
 						$resiva = mysqli_query($linkbd, $sqliva);
-						$rowiva = mysqli_fetch_row($resiva);
+						$rowiva = ($resiva ? mysqli_fetch_row($resiva) : null);
 						$valporiva = $rowiva[0];
 						$valtotaliva = floatval($_POST['dvalores'][$x]) * (floatval($valporiva) / 100);
 						if ($valtotaliva > 0) {
 							$sql2 = "SELECT  * FROM conceptoscontables_det WHERE credito = 'S' AND modulo = '4' AND tipo = 'IV' AND fechainicial < '$fechaf' AND cc = '" . $_POST['dncc'][$x] . "' AND codigo = '" . $_POST['dconciva'][$x] . "'AND cuenta != '' ORDER BY fechainicial asc";
 							$res2 = mysqli_query($linkbd, $sql2);
-							$row2 = mysqli_fetch_row($res2);
+							$row2 = ($res2 ? mysqli_fetch_row($res2) : null);
 
 							$sqlv = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('41 $consec', '" . $row2[4] . "', '" . $_POST['tercero'] . "', '" . $row2[5] . "', 'IVA " . $_POST['dconciva'][$x] . " " . strtoupper($_POST['dncoding'][$x]) . "', '', 0, $valtotaliva, '1', '" . $_POST['vigencia'] . "')";
 							mysqli_query($linkbd, $sqlv);
@@ -708,11 +708,11 @@ date_default_timezone_set("America/Bogota");
 							mysqli_query($linkbd, $sqlv);
 						}
 						//Retenciones
-						for ($xy = 0; $xy < count($_POST['ddescuentos']); $xy++) {
+						for ($xy = 0; $xy < count(is_array($_POST['ddescuentos'] ?? null) ? $_POST['ddescuentos'] : []); $xy++) {
 							$codrete = substr($_POST['dndescuentos'][$xy], 0, 2);
 							$sql3 = "SELECT * FROM conceptoscontables_det WHERE debito = 'S' AND modulo = '4' AND tipo = 'RI' AND fechainicial < '$fechaf' AND cc = '" . $_POST['dncc'][$x] . "' AND codigo = '$codrete' AND cuenta != ''";
 							$res3 = mysqli_query($linkbd, $sql3);
-							$row3 = mysqli_fetch_row($res3);
+							$row3 = ($res3 ? mysqli_fetch_row($res3) : null);
 
 							$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES ('41 $consec', '" . $row3[4] . "', '" . $_POST['tercero'] . "', '" . $row3[5] . "', 'Retención $codrete " . strtoupper($_POST['dncoding'][$x]) . "', '', " . $_POST['ddesvalores'][$xy] . ", 0, '1', '" . $_POST['vigencia'] . "')";
 							mysqli_query($linkbd, $sqlr);
@@ -727,7 +727,7 @@ date_default_timezone_set("America/Bogota");
 				mysqli_query($linkbd, $sqlr);
 				//$idrec=mysqli_insert_id($linkbd); 
 				//************** insercion de consignaciones **************
-				for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+				for ($x = 0; $x < count(is_array($_POST['dcoding'] ?? null) ? $_POST['dcoding'] : []); $x++) {
 					$sqlr = "INSERT INTO tesobienesservicios_det (id_recaudo, ingreso, valor, estado, cc, fuente) VALUES ($consec, '" . $_POST['dcoding'][$x] . "', " . $_POST['dvalores'][$x] . ", 'S', '" . $_POST['dncc'][$x] . "', '" . $_POST['dfuente'][$x] . "')";
 					if (!mysqli_query($linkbd, $sqlr)) {
 						echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue><img src='imagenes/alert.png'> Manejador de Errores de la Clase BD<br><font ></font></font><br><p align=center>No se pudo ejecutar la petición: <br><font color=red><b>$sqlr</b></font></p>";
@@ -747,7 +747,7 @@ date_default_timezone_set("America/Bogota");
 								</script>";
 					}
 				}
-				for ($x = 0; $x < count($_POST['ddescuentos']); $x++) {
+				for ($x = 0; $x < count(is_array($_POST['ddescuentos'] ?? null) ? $_POST['ddescuentos'] : []); $x++) {
 					$sqlr = "INSERT INTO tesobienesservicios_retenciones (id_retencion, id_orden, porcentaje, valor, estado, causacion, pasa_ppto) VALUES ('" . $_POST['ddescuentos'][$x] . "', $consec, '" . $_POST['dporcentajes'][$x] . "', " . $_POST['ddesvalores'][$x] . ", 'S', '$causacion', '$estado')";
 					mysqli_query($linkbd, $sqlr);
 				}

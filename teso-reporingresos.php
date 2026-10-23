@@ -10,7 +10,7 @@ require "validaciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
@@ -233,7 +233,7 @@ date_default_timezone_set("America/Bogota");
 				}
 				$sqlr = "SELECT * FROM tesoreciboscaja WHERE estado <> '' $crit1 $crit2 AND fecha BETWEEN '$fechaf' AND '$fechaf2' ORDER BY id_recibos ASC";
 				$resp = mysqli_query($linkbd, $sqlr);
-				$ntr = mysqli_num_rows($resp);
+				$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 				$con = 1;
 				$namearch = "archivos/" . $_SESSION['usuario'] . "-reporteingresos.csv";
 				$Descriptor1 = fopen($namearch, "w+");
@@ -261,7 +261,7 @@ date_default_timezone_set("America/Bogota");
 				$iter = 'saludo1';
 				$iter2 = 'saludo2';
 				$tipos = array('Predial', 'Industria y Comercio', 'Otros Recaudos');
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 
 					$ingresos = consultar_ingresos($row[0], 1, $row[10]);
 					echo "
@@ -296,8 +296,8 @@ date_default_timezone_set("America/Bogota");
 				}
 				$sqlr = "SELECT * FROM tesosinreciboscaja WHERE estado <> '' $crit1 $crit2 AND fecha BETWEEN '$fechaf' AND '$fechaf2' ORDER BY id_recibos DESC";
 				$resp = mysqli_query($linkbd, $sqlr);
-				$ntr = mysqli_num_rows($resp);
-				while ($row = mysqli_fetch_row($resp)) {
+				$ntr = ($resp ? mysqli_num_rows($resp) : 0);
+				while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 					$ingresos = consultar_ingresos($row[0], 2);
 					echo "
 								<tr >

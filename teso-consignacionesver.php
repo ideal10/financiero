@@ -4,7 +4,7 @@
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -216,7 +216,7 @@ date_default_timezone_set("America/Bogota");
 				<?php
 				}
 				$_POST[totalc] = 0;
-				for ($x = 0; $x < count($_POST[dbancos]); $x++) {
+				for ($x = 0; $x < count(is_array($_POST[dbancos] ?? null) ? $_POST[dbancos] : []); $x++) {
 					echo "<tr><td class='saludo2'><input name='dccs[]' value='" . $_POST[dccs][$x] . "' type='text' size='4' readonly></td><td class='saludo2'><input name='dconsig[]' value='" . $_POST[dconsig][$x] . "' type='text' readonly></td><td class='saludo2'><input name='dcts[]' value='" . $_POST[dcts][$x] . "' type='hidden' readonly><input name='dbancos[]' value='" . $_POST[dbancos][$x] . "' type='hidden' ><input name='dcbs[]' value='" . $_POST[dcbs][$x] . "' type='text' size='45'></td><td class='saludo2'><input name='dnbancos[]' value='" . $_POST[dnbancos][$x] . "' type='text' size='50' readonly></td><td class='saludo2'><input name='dvalores[]' value='" . $_POST[dvalores][$x] . "' type='text' size='15' readonly></td></tr>";
 					$_POST[totalc] = $_POST[totalc] + $_POST[dvalores][$x];
 					$_POST[totalcf] = number_format($_POST[totalc], 2, ".", ",");

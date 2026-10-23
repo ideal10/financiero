@@ -5,7 +5,7 @@ require "comun.inc";
 require "funciones.inc";
 require "validaciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 $scroll = $_GET['scrtop'];
@@ -532,7 +532,7 @@ date_default_timezone_set("America/Bogota");
 		<?php
 		$sqlr = "SELECT MIN(CONVERT(id, SIGNED INTEGER)), MAX(CONVERT(id, SIGNED INTEGER)) FROM tesorepresentantelegal ORDER BY CONVERT(id, SIGNED INTEGER)";
 		$res = mysqli_query($linkbd, $sqlr);
-		$r = mysqli_fetch_row($res);
+		$r = ($res ? mysqli_fetch_row($res) : null);
 		$_POST['minimo'] = $r[0];
 		$_POST['maximo'] = $r[1];
 		if (!$_POST['oculto']) {
@@ -558,7 +558,7 @@ date_default_timezone_set("America/Bogota");
 		if ($_GET['idegre'] != '') {
 			$sqlr = "SELECT id, fecha, cedulanit, estado, nom_comercial FROM tesorepresentantelegal WHERE id='" . $_GET['idegre'] . "'";
 			$res = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($res);
+			$row = ($res ? mysqli_fetch_row($res) : null);
 			$_POST['id'] = $row[0];
 			$_POST['fechain'] = $row[1];
 			$_POST['tercero'] = $row[2];
@@ -573,7 +573,7 @@ date_default_timezone_set("America/Bogota");
 		if ($_POST['id'] != "") {
 			$sqlr = "SELECT nombre1, nombre2, apellido1, apellido2, direccion, telefono, celular, email, id_tercero, razonsocial FROM terceros where cedulanit = '" . $_POST['tercero'] . "' AND estado='S'";
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($r = mysqli_fetch_row($res)) {
+			while ($r = ($res ? mysqli_fetch_row($res) : null)) {
 				if ($r[3] != "" && $r[1] != "") {
 					$_POST['ntercero'] = "$r[2] $r[3] $r[0] $r[1]";
 				} elseif ($r[3] != "") {
@@ -610,7 +610,7 @@ date_default_timezone_set("America/Bogota");
 			}
 			$sqlr = "SELECT MAX(matricula) FROM tesoestablecimiento";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($resp);
+			$row = ($resp ? mysqli_fetch_row($resp) : null);
 			if ($_POST['numMatricula'] == '') {
 				$_POST['numMatricula'] = $row[0] + 1;
 			}
@@ -632,7 +632,7 @@ date_default_timezone_set("America/Bogota");
 				$_POST['idciiuDet'] = array();
 				$sqlr = "SELECT matricula, fechamatricula, razonsocial, direccion, fechainicio, local, valoractivos, estado, id FROM tesoestablecimiento WHERE matricula='" . $_POST['id'] . "'";
 				$resp = mysqli_query($linkbd, $sqlr);
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 					$_POST['numMatriculaDet'][] = $row[0];
 					$_POST['fechaMatriculaDet'][] = $row[1];
 					$_POST['razonSocialDet'][] = $row[2];
@@ -645,7 +645,7 @@ date_default_timezone_set("America/Bogota");
 				}
 				$sqlrciiu = "SELECT ciiu, matricula, estado,id FROM tesoestablecimientociiu WHERE idrepresentantelegal='" . $_POST['id'] . "'";
 				$respciiu = mysqli_query($linkbd, $sqlrciiu);
-				while ($rowciiu = mysqli_fetch_row($respciiu)) {
+				while ($rowciiu = ($respciiu ? mysqli_fetch_row($respciiu) : null)) {
 					$_POST['ciiuDet'][] = $rowciiu[0];
 					$_POST['nciiuDet'][] = buscacodigociiu($rowciiu[0]);
 					$_POST['nuMatriculaCiiuDet'][] = $rowciiu[1];
@@ -657,12 +657,12 @@ date_default_timezone_set("America/Bogota");
 		//NEXT
 		$sqln = "SELECT * FROM tesorepresentantelegal WHERE id > '" . $_POST['id'] . "' ORDER BY id ASC LIMIT 1";
 		$resn = mysqli_query($linkbd, $sqln);
-		$row = mysqli_fetch_row($resn);
+		$row = ($resn ? mysqli_fetch_row($resn) : null);
 		$next = "'" . $row[0] . "'";
 		//PREV
 		$sqlp = "SELECT * from tesorepresentantelegal WHERE id < '" . $_POST['id'] . "' ORDER BY id DESC LIMIT 1";
 		$resp = mysqli_query($linkbd, $sqlp);
-		$row = mysqli_fetch_row($resp);
+		$row = ($resp ? mysqli_fetch_row($resp) : null);
 		$prev = "'" . $row[0] . "'";
 		?>
 		<div class="tabs" style="height:41%; width:99.5%">
@@ -844,7 +844,7 @@ date_default_timezone_set("America/Bogota");
 								document.form2.razonSocial.focus();	
 							</script>";
 			}
-			for ($x = 0; $x < count($_POST['numMatriculaDet']); $x++) {
+			for ($x = 0; $x < count(is_array($_POST['numMatriculaDet'] ?? null) ? $_POST['numMatriculaDet'] : []); $x++) {
 				echo "
 							<input type='hidden' name='numMatriculaDet[]' value='" . $_POST['numMatriculaDet'][$x] . "'/>
 							<input type='hidden' name='fechaMatriculaDet[]' value='" . $_POST['fechaMatriculaDet'][$x] . "'/>
@@ -881,7 +881,7 @@ date_default_timezone_set("America/Bogota");
 								<select name="nuMatriculaCiiu" id="nuMatriculaCiiu" style="width:80%;">
 									<option value="-1">Seleccione ....</option>
 									<?php
-									for ($y = 0; $y < count($_POST['numMatriculaDet']); $y++) {
+									for ($y = 0; $y < count(is_array($_POST['numMatriculaDet'] ?? null) ? $_POST['numMatriculaDet'] : []); $y++) {
 										if ($_POST['numMatriculaDet'][$y] == $_POST['nuMatriculaCiiu']) {
 											echo "<option value='" . $_POST['numMatriculaDet'][$y] . "' SELECTED>" . $_POST['numMatriculaDet'][$y] . " - " . $_POST['razonSocialDet'][$y] . "</option>";
 										}
@@ -899,7 +899,7 @@ date_default_timezone_set("America/Bogota");
 						<td class="titulos2" style="width:20%">N&uacute;mero de matr&iacute;cula</td>
 						<td class="titulos2" style="width:6%">Eliminar</td>
 						<?php
-						for ($x = 0; $x < count($_POST['ciiuDet']); $x++) {
+						for ($x = 0; $x < count(is_array($_POST['ciiuDet'] ?? null) ? $_POST['ciiuDet'] : []); $x++) {
 							//echo $_POST[estadoCiiuDet][$x]."<br>";
 							echo "
 										<input type='hidden' name='ciiuDet[]' value='" . $_POST['ciiuDet'][$x] . "'/>
@@ -955,7 +955,7 @@ date_default_timezone_set("America/Bogota");
 						}
 						$co = "saludo1a";
 						$co2 = "saludo2";
-						for ($x = 0; $x < count($_POST['ciiuDet']); $x++) {
+						for ($x = 0; $x < count(is_array($_POST['ciiuDet'] ?? null) ? $_POST['ciiuDet'] : []); $x++) {
 							if ($_POST['estadoCiiuDet'][$x] == "S") {
 								$imgsem = "src='imagenes/sema_verdeON.jpg' title='Activo'";
 								$coloracti = "#0F0";
@@ -1061,7 +1061,7 @@ date_default_timezone_set("America/Bogota");
 				<?php
 				$co = "saludo1a";
 				$co2 = "saludo2";
-				for ($x = 0; $x < count($_POST['numMatriculaDet']); $x++) {
+				for ($x = 0; $x < count(is_array($_POST['numMatriculaDet'] ?? null) ? $_POST['numMatriculaDet'] : []); $x++) {
 					/*if($_POST[estadoDet][$x]=='S')
 							{
 								$posicion = $_POST[idDet][$x];
@@ -1107,7 +1107,7 @@ date_default_timezone_set("America/Bogota");
 			/*
 					$sqlr = "DELETE FROM tesoestablecimiento WHERE cedulanit='$_POST[tercero]'";
 					mysql_query($sqlr,$linkbd);
-					for ($x=0;$x<count($_POST[numMatriculaDet]);$x++)
+					for ($x=0;$x<count(is_array($_POST[numMatriculaDet] ?? null) ? $_POST[numMatriculaDet] : []);$x++)
 					{
 						$pos = strpos($_POST[fechaMatriculaDet][$x], '-');
 						if($pos === false)
@@ -1141,7 +1141,7 @@ date_default_timezone_set("America/Bogota");
 						$sqlr = "DELETE FROM tesoestablecimientociiu WHERE matricula='".$_POST[numMatriculaDet][$x]."'";
 						mysql_query($sqlr,$linkbd);
 					}
-					for ($y=0;$y<count($_POST[ciiuDet]);$y++)
+					for ($y=0;$y<count(is_array($_POST[ciiuDet] ?? null) ? $_POST[ciiuDet] : []);$y++)
 					{
 						$sqlr = "INSERT INTO tesoestablecimientociiu (ciiu,matricula,estado) VALUES ('".$_POST[ciiuDet][$y]."','".$_POST[nuMatriculaCiiuDet][$y]."','S')";
 						mysql_query($sqlr,$linkbd);

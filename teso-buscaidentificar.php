@@ -3,7 +3,7 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require 'comun.inc';
 require 'funciones.inc';
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -247,7 +247,7 @@ $_POST['oculto'] = "2";
 				}
 				$sqlr = "SELECT * FROM tesoidentificar WHERE tesoidentificar.id>-1 " . $crit1 . $crit2 . $crit3 . " GROUP BY tesoidentificar.id ORDER BY tesoidentificar.id DESC";
 				$resp = mysqli_query($linkbd, $sqlr);
-				$ntr = mysqli_num_rows($resp);
+				$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 
 				$_POST['numtop'] = $ntr;
 
@@ -344,7 +344,7 @@ $_POST['oculto'] = "2";
 										</tr>
 									</table>";
 					$nuncilumnas = 0;
-				} elseif (mysqli_num_rows($resp) == 0 || mysqli_num_rows($resp) == '0') {
+				} elseif (($resp ? mysqli_num_rows($resp) : 0) == 0 || ($resp ? mysqli_num_rows($resp) : 0) == '0') {
 					echo "
 									<table class='inicio'>
 										<tr>
@@ -352,7 +352,7 @@ $_POST['oculto'] = "2";
 										</tr>
 									</table>";
 				} else {
-					while ($row = mysqli_fetch_row($resp)) {
+					while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 						$ntr2 = $ntr;
 						echo "<script>document.getElementById('RecEnc').innerHTML = 'Ingresos encontrados: $ntr2'</script>";
 						$nter = buscatercero($row[7]);

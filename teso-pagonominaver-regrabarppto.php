@@ -4,7 +4,7 @@
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 ?>
 <html xmlns="http://www.w3.org/1999/xhtml">
 
@@ -234,7 +234,7 @@ session_start();
 			//echo "ov:".$_POST[oculto];
 			if ($_POST[oculto] == '2') {
 				$linkbd = conectar_bd();
-				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+				preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
 				$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 				$bloq = bloqueos($_SESSION[cedulausu], $fechaf);
 				$ideg = $_POST[egreso];
@@ -262,7 +262,7 @@ session_start();
 					$sqlr = "insert into  pptocomprobante_cab (numerotipo,tipo_comp,fecha,concepto,vigencia,total_debito,total_credito,diferencia,estado) values($ideg,10,'$fechaf','EGRESO NOMINA',$_POST[vigencia],0,0,0,'$_POST[estadoc]')";
 					mysql_query($sqlr, $linkbd);
 					$idcomp = mysql_insert_id();
-					for ($y = 0; $y < count($_POST[decuentas]); $y++) {
+					for ($y = 0; $y < count(is_array($_POST[decuentas] ?? null) ? $_POST[decuentas] : []); $y++) {
 						//********************** TIPO N NOMINA **************************************
 						if ($_POST[tedet][$y] == 'N') {
 							//*** BUSCAR NOMINA
@@ -422,7 +422,7 @@ session_start();
 					$_POST[fecha] = $r[3];
 					$_POST[vigencia] = $r[4];
 				}
-				ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST[fecha], $fecha);
+				preg_match("/([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})/", (string)($_POST[fecha] ?? ''), $fecha);
 				$fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 				$_POST[fecha] = $fechaf;
 				$_POST[egreso] = $consec;

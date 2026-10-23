@@ -3,7 +3,7 @@
 	include './PHPExcel/Classes/PHPExcel/IOFactory.php';// PHPExcel_IOFactory
 	require "comun.inc";
 	require "funciones.inc";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$objPHPExcel = new PHPExcel();// Crea un nuevo objeto PHPExcel
 
 
@@ -83,8 +83,8 @@
 
 	$x = 4;
 
-	if (count($_POST['code'])>0) {
-		for ($i=0; $i < count($_POST['code']); $i++) {
+	if (count(is_array($_POST['code'] ?? null) ? $_POST['code'] : [])>0) {
+		for ($i=0; $i < count(is_array($_POST['code'] ?? null) ? $_POST['code'] : []); $i++) {
 
 			$objWorksheet->fromArray(array($_POST['code'][$i],$_POST['cont'][$i],$_POST['fecha'][$i],$_POST['ben'][$i],$_POST['num'][$i]),NULL,'A'.$x);
 			$objPHPExcel->getActiveSheet()->getStyle("A$x:E$x")->applyFromArray($borders);

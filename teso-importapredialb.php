@@ -4,7 +4,7 @@
 require "comun.inc";
 require "funciones.inc";
 require('php-excel-reader/excel_reader2.php');
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 //**niveles menu: Administracion (0) - Consultas (1) - Herramientas (2) - Reportes (3)
 ?>

@@ -10,7 +10,7 @@ require "validaciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
@@ -294,7 +294,7 @@ date_default_timezone_set("America/Bogota");
 			$_POST['fechafin'] = $fech2[2] . "-" . $fech2[1] . "-" . $fech2[0];
 			$sqlr = "select * from tesocontabilizacajamenor ORDER BY id_cajamenor DESC";
 			$res = mysqli_query($linkbd, $sqlr);
-			$r = mysqli_fetch_row($res);
+			$r = ($res ? mysqli_fetch_row($res) : null);
 			$_POST['maximo'] = $r[0];
 			if ($_GET['idop'] != "") {
 				$sqlr = "select * from tesocontabilizacajamenor where id_cajamenor='$_GET[idop]' ";
@@ -302,7 +302,7 @@ date_default_timezone_set("America/Bogota");
 				$sqlr = "select * from tesocontabilizacajamenor ORDER BY id_cajamenor DESC";
 			}
 			$res = mysqli_query($linkbd, $sqlr);
-			$r = mysqli_fetch_row($res);
+			$r = ($res ? mysqli_fetch_row($res) : null);
 			$_POST['ncomp'] = $r[0];
 			$_POST['codigo'] = $r[0];
 			$check1 = "checked";
@@ -310,7 +310,7 @@ date_default_timezone_set("America/Bogota");
 		$sqlr = "select * from tesocontabilizacajamenor where id_cajamenor=" . $_POST['ncomp'] . " ";
 		$res = mysqli_query($linkbd, $sqlr);
 		$consec = 0;
-		while ($r = mysqli_fetch_row($res)) {
+		while ($r = ($res ? mysqli_fetch_row($res) : null)) {
 			$_POST['fecha'] = $r[2];
 			$consec = $r[0];
 			$_POST['estado'] = $r[4];
@@ -326,7 +326,7 @@ date_default_timezone_set("America/Bogota");
 
 			$sqlr = "select * from tesocontabilizacajamenor_det where id_cajamenor=$_POST[codigo]";
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($r = mysqli_fetch_row($res)) {
+			while ($r = ($res ? mysqli_fetch_row($res) : null)) {
 				$_POST['atercero'][] = $r[2];
 				$_POST['adetalle'][] = $r[3];
 				$_POST['acc'][] = $r[4];
@@ -409,7 +409,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "select *from centrocosto where estado='S'";
 						$res = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 							echo "<option value=$row[0] ";
 							$i = $row[0];
 							if ($i == $_POST['cc']) {
@@ -487,7 +487,7 @@ date_default_timezone_set("America/Bogota");
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
 				$_POST['total'] = 0;
-				for ($x = 0; $x < count($_POST['atercero']); $x++) {
+				for ($x = 0; $x < count(is_array($_POST['atercero'] ?? null) ? $_POST['atercero'] : []); $x++) {
 					echo "
 							<input type='hidden' name='atercero[]' value='" . $_POST['atercero'][$x] . "'/>
 							<input type='hidden' name='adetalle[]' value='" . $_POST['adetalle'][$x] . "'/>
@@ -550,7 +550,7 @@ date_default_timezone_set("America/Bogota");
 				$sqlr = "INSERT INTO comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($_POST[codigo],38,'$fechaf','$_POST[objeto]',0,$_POST[total],$_POST[total],0,'1')";
 				mysqli_query($linkbd, $sqlr);
 
-				for ($x = 0; $x < count($_POST['atercero']); $x++) {
+				for ($x = 0; $x < count(is_array($_POST['atercero'] ?? null) ? $_POST['atercero'] : []); $x++) {
 					$sqlr = "INSERT INTO tesocontabilizacajamenor_det (id_cajamenor,tercero,detalle,cc,valor,conceptocontable,estado,cuenta_cja) VALUES ($_POST[codigo],'" . $_POST['atercero'][$x] . "','" . $_POST['adetalle'][$x] . "','" . $_POST['acc'][$x] . "','" . $_POST['avalor'][$x] . "','" . $_POST['acuenta'][$x] . "','1','" . $_POST['acuentaCaja'][$x] . "')";
 					if (!mysqli_query($linkbd, $sqlr)) {
 						echo "<script>despliegamodalm('visible','2','Error no se almaceno en tesocontabilizacajamenor_det');</script>";

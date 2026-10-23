@@ -2,7 +2,7 @@
 	require_once 'PHPExcel/Classes/PHPExcel.php';
 	require "comun.inc";
 	require "funciones.inc";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	if($_POST['tiporec'] != 1){
 		if($rowvt[0] != ''){
 			if($_POST['tiporec'] == 2){
@@ -69,7 +69,7 @@
 	->setCellValue('D2', 'FECHA')
 	->setCellValue('E2', 'ESTADO');
 	$i = 3;
-    for($xx=0; $xx<count($_POST['id']); $xx++){
+    for($xx=0; $xx<count(is_array($_POST['id'] ?? null) ? $_POST['id'] : []); $xx++){
         if($_POST['estado'][$xx]=='N' || $_POST['estado'][$xx]=='R' || $_POST['estado'][$xx]==''){
 			$estadoContrato = 'ANULADO';
 		}else{

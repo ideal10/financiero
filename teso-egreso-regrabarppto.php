@@ -4,7 +4,7 @@
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 ?>
 <html xmlns="http://www.w3.org/1999/xhtml">
 
@@ -247,7 +247,7 @@ session_start();
 					$_POST[estadoc] = $r[13];
 				}
 				$_POST[idcomp] = $consec;
-				ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST[fecha], $fecha);
+				preg_match("/([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})/", (string)($_POST[fecha] ?? ''), $fecha);
 				$fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 				$_POST[fecha] = $fechaf;
 			}
@@ -271,7 +271,7 @@ session_start();
 				while ($r = mysql_fetch_row($res)) {
 					$_POST[fecha] = $r[2];
 					//	  $_POST[idcomp]=$r[0];	  
-					ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST[fecha], $fecha);
+					preg_match("/([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})/", (string)($_POST[fecha] ?? ''), $fecha);
 					$fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 					$_POST[fecha] = $fechaf;
 					$_POST[rp] = $r[4];
@@ -517,7 +517,7 @@ session_start();
 						<?php
 						$_POST[totalc] = 0;
 
-						for ($x = 0; $x < count($_POST[dcuentas]); $x++) {
+						for ($x = 0; $x < count(is_array($_POST[dcuentas] ?? null) ? $_POST[dcuentas] : []); $x++) {
 
 							echo "<tr><td class='saludo2'><input name='dcuentas[]' value='" . $_POST[dcuentas][$x] . "' type='text' size='40' readonly></td><td class='saludo2'><input name='dncuentas[]' value='" . $_POST[dncuentas][$x] . "' type='text' size='80' readonly></td><td class='saludo2'><input name='drecursos[]' value='" . $_POST[drecursos][$x] . "' type='text' readonly></td><td class='saludo2'><input name='dvalores[]' value='" . $_POST[dvalores][$x] . "' type='text' size='20'  readonly></td><td class='saludo2'><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td></tr>";
 							$_POST[totalc] = $_POST[totalc] + $_POST[dvalores][$x];
@@ -542,7 +542,7 @@ session_start();
 					} else {
 						$estado = 1;
 					}
-					ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+					preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
 					$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 					$sqlr = "delete from pptocomprobante_cab  where numerotipo=$_POST[idcomp] and tipo_comp=8";
 					mysql_query($sqlr, $linkbd);
@@ -561,7 +561,7 @@ session_start();
 						//echo "<input type='hidden' name='ncomp' value='$idcomp'>";
 						//******************* DETALLE DEL COMPROBANTE CONTABLE  *********************
 
-						for ($x = 0; $x < count($_POST[dcuentas]); $x++) {
+						for ($x = 0; $x < count(is_array($_POST[dcuentas] ?? null) ? $_POST[dcuentas] : []); $x++) {
 							//***BUSCAR CUENTA PPTAL ***************
 							$sqlr = "insert into  pptocomprobante_det (cuenta,tercero,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo) values('" . $_POST[dcuentas][$x] . "','" . $_POST[tercero] . "','CxP '," . $_POST[dvalores][$x] . ",0,'$estado','$_POST[vigencia]',8,'$_POST[idcomp]')";
 							mysql_query($sqlr, $linkbd);

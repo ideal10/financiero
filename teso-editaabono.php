@@ -10,7 +10,7 @@ require "validaciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 
 $scroll = $_GET['scrtop'];
@@ -118,7 +118,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		if (!$_POST['oculto']) {
 			$sqlr = "select * from tesoabono ORDER BY id_abono DESC";
 			$res = mysqli_query($linkbd, $sqlr);
-			$r = mysqli_fetch_row($res);
+			$r = ($res ? mysqli_fetch_row($res) : null);
 			$_POST['maximo'] = $r[0];
 			$_POST['ncomp'] = $_GET['idabono'];
 			$check1 = "checked";
@@ -126,7 +126,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			$sqlr = "select * from tesoabono where id_abono=" . $_POST['ncomp'];
 			$res = mysqli_query($linkbd, $sqlr);
 			$consec = 0;
-			while ($r = mysqli_fetch_row($res)) {
+			while ($r = ($res ? mysqli_fetch_row($res) : null)) {
 				$_POST['fecha'] = $r[2];
 				$_POST['compcont'] = $r[1];
 				$consec = $r[0];
@@ -141,7 +141,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		$_POST['encontro'] = "";
 		$res = mysqli_query($linkbd, $sqlr);
 		//echo $sqlr;
-		while ($row = mysqli_fetch_row($res)) {
+		while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 			$_POST['concepto'] = $row[5];
 			$_POST['valorecaudo'] = $row[4];
 			$_POST['totalc'] = $row[4];
@@ -246,10 +246,10 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				$chek = " checked";
 				$sqlr1 = "SELECT *from tesoabono_det WHERE id_abono='$_POST[idcomp]'";
 				$res1 = mysqli_query($linkbd, $sqlr1);
-				while ($row1 = mysqli_fetch_assoc($res1)) {
+				while ($row1 = ($res1 ? mysqli_fetch_assoc($res1) : null)) {
 					$sqlr = "SELECT *FROM tesoacuerdopredial_det WHERE idacuerdo='$_POST[compcont]' AND estado='P' AND vigencia='" . $row1['vigencia'] . "'";
 					$res = mysqli_query($linkbd, $sqlr);
-					$row = mysqli_fetch_assoc($res);
+					$row = ($res ? mysqli_fetch_assoc($res) : null);
 					echo "
                                     <input type='hidden' name='dvigencias[]' value='" . $row['vigencia'] . "' />
                                     <input type='hidden' name='davaluos[]' value='" . $rw[0] . "' />

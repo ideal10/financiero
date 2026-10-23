@@ -4,7 +4,7 @@ require "comun.inc";
 require "funciones.inc";
 require "validaciones.inc";
 ini_set('max_execution_time',36000);
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd=conectar_v7();
 $objPHPExcel = new PHPExcel();
 
@@ -70,7 +70,7 @@ $objFont=$objPHPExcel->getActiveSheet()->getStyle('A1')->getFont();
 		ORDER BY pptorp.consvigencia ASC";
 	$resp = mysqli_query($linkbd, $sqlr);
 	$i = 3;
-	while ($row = mysqli_fetch_row($resp)){
+	while ($row = ($resp ? mysqli_fetch_row($resp) : null)){
 		$saldoRP=generaSaldoRP($row[1],$_POST['vigencia']);
 		if($saldoRP!=0){
 			$objPHPExcel->setActiveSheetIndex(0)

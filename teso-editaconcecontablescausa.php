@@ -10,7 +10,7 @@ require "validaciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 
 $scroll = $_GET['scrtop'];
@@ -213,7 +213,7 @@ $filtro = $_GET['filtro'];
 			}
 			$sqlr = "select MIN(CONVERT(codigo, SIGNED INTEGER)), MAX(CONVERT(codigo, SIGNED INTEGER)) from conceptoscontables where modulo='4' and tipo='C' ORDER BY CONVERT(codigo, SIGNED INTEGER)";
 			$res = mysqli_query($linkbd, $sqlr);
-			$r = mysqli_fetch_row($res);
+			$r = ($res ? mysqli_fetch_row($res) : null);
 			$_POST['minimo'] = $r[0];
 			$_POST['maximo'] = $r[1];
 			if ($_POST['oculto'] == "") {
@@ -227,7 +227,7 @@ $filtro = $_GET['filtro'];
 					$sqlr = "select * from  conceptoscontables where modulo='4' and tipo='C' ORDER BY CONVERT(codigo, SIGNED INTEGER) DESC";
 				}
 				$res = mysqli_query($linkbd, $sqlr);
-				$row = mysqli_fetch_row($res);
+				$row = ($res ? mysqli_fetch_row($res) : null);
 				$_POST['numero'] = $row[0];
 			}
 
@@ -236,7 +236,7 @@ $filtro = $_GET['filtro'];
 				$resp = mysqli_query($linkbd, $sqlr);
 				$cont = 0;
 				$_POST['tipoc'] = 'C';
-				while ($row = mysqli_fetch_assoc($resp)) {
+				while ($row = ($resp ? mysqli_fetch_assoc($resp) : null)) {
 					$_POST['numero'] = $row["codigo"];
 					$_POST['nombre'] = $row["nombre"];
 				}
@@ -257,7 +257,7 @@ $filtro = $_GET['filtro'];
 				$sqlr = "select *from  conceptoscontables_det  where conceptoscontables_det.codigo='$_POST[numero]' and conceptoscontables_det.tipo='C' and conceptoscontables_det.modulo=4 and conceptoscontables_det.cuenta!='' order by conceptoscontables_det.fechainicial desc";
 				$res = mysqli_query($linkbd, $sqlr);
 				$cont = 0;
-				while ($row = mysqli_fetch_assoc($res)) {
+				while ($row = ($res ? mysqli_fetch_assoc($res) : null)) {
 					$_POST['dcuentas'][$cont] = $row["cuenta"];
 					$_POST['dccs'][$cont] = $row["cc"];
 					$_POST['dncuentas'][$cont] = buscacuenta($row["cuenta"]);
@@ -271,12 +271,12 @@ $filtro = $_GET['filtro'];
 			//NEXT
 			$sqln = "select *from conceptoscontables WHERE codigo > '$_POST[numero]' and modulo='4' and tipo='C' ORDER BY codigo ASC LIMIT 1";
 			$resn = mysqli_query($linkbd, $sqln);
-			$row = mysqli_fetch_row($resn);
+			$row = ($resn ? mysqli_fetch_row($resn) : null);
 			$next = $row[0];
 			//PREV
 			$sqlp = "select *from conceptoscontables WHERE codigo < '$_POST[numero]' and modulo='4' and tipo='C' ORDER BY codigo DESC LIMIT 1";
 			$resp = mysqli_query($linkbd, $sqlp);
-			$row = mysqli_fetch_row($resp);
+			$row = ($resp ? mysqli_fetch_row($resp) : null);
 			$prev = $row[0];
 
 			?>
@@ -377,7 +377,7 @@ $filtro = $_GET['filtro'];
 								<?php
 								$sqlr = "select *from centrocosto where estado='S'";
 								$res = mysqli_query($linkbd, $sqlr);
-								while ($row = mysqli_fetch_row($res)) {
+								while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 									echo "<option value=$row[0] ";
 									$i = $row[0];
 									if ($i == $_POST['cc']) {
@@ -504,7 +504,7 @@ $filtro = $_GET['filtro'];
 						}
 						$iter = 'saludo1a';
 						$iter2 = 'saludo2';
-						for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+						for ($x = 0; $x < count(is_array($_POST['dcuentas'] ?? null) ? $_POST['dcuentas'] : []); $x++) {
 							echo "<tr class='$iter'>
 								<td ><input name='fecha[]' value='" . $_POST['fecha'][$x] . "' type='text' size='8' class='inpnovisibles' readonly></td>
 								<td style='width:10%'><input name='dccs[]' value='" . $_POST['dccs'][$x] . "' type='text' style='width:100%' class='inpnovisibles' readonly></td>
@@ -545,7 +545,7 @@ $filtro = $_GET['filtro'];
 					echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha Almacenado con Exito El Concepto Contable</center></td></tr></table>";
 				}
 				//**** crear el detalle del concepto
-				for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+				for ($x = 0; $x < count(is_array($_POST['dcuentas'] ?? null) ? $_POST['dcuentas'] : []); $x++) {
 					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'][$x], $fecha);
 					$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 					$sqlr = "insert into conceptoscontables_det (codigo,tipo,tipocuenta,cuenta,cc,debito,credito,estado,modulo,fechainicial) values ('$_POST[numero]','$_POST[tipoc]','N','" . $_POST['dcuentas'][$x] . "','" . $_POST['dccs'][$x] . "','" . $_POST['ddebitos'][$x] . "','" . $_POST['dcreditos'][$x] . "','S','4','" . $_POST['fecha'][$x] . "')";

@@ -3,7 +3,7 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -207,7 +207,7 @@ $_POST['oculto2'] = $_GET['oculto2'];
 			//sacar el consecutivo 
 			$sqlr = "SELECT * FROM tesoingresos_predial WHERE tesoingresos_predial.estado<>'' " . $crit1 . " order by tesoingresos_predial.codigo ";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$ntr = mysqli_num_rows($resp);
+			$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 			$_POST['numtop'] = $ntr;
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 
@@ -286,11 +286,11 @@ $_POST['oculto2'] = $_GET['oculto2'];
 			$iter = 'saludo1a';
 			$iter2 = 'saludo2';
 			$filas = 1;
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 				//$sqlr2="SELECT * FROM tesoingresos_predial_det WHERE tesoingresos_predial_det.estado='S' AND tesoingresos_predial_det.codigo='$row[0]' AND tesoingresos_predial_det.modulo=4 AND tesoingresos_predial_det.vigencia='$vigusu'";
 				$sqlr2 = "SELECT * FROM tesoingresos_predial_det WHERE tesoingresos_predial_det.estado = 'S' AND tesoingresos_predial_det.codigo = '$row[0]' AND tesoingresos_predial_det.modulo = 4 ";
 				$resp2 = mysqli_query($linkbd, $sqlr2);
-				$row2 = mysqli_fetch_row($resp2);
+				$row2 = ($resp2 ? mysqli_fetch_row($resp2) : null);
 				$concep = $row2[2];
 				$cp = $row2[6];
 				if ($row[3] == "S") {

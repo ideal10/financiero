@@ -2,7 +2,7 @@
 require "comun.inc";
 require "funciones.inc";
 $linkbd = conectar_v7();
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 //**niveles menu: Administracion (0) - Consultas (1) - Herramientas (2) - Reportes (3)
 ?>
@@ -108,7 +108,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
     if (!$_POST['oculto']) {
         $sqlr = "SELECT cuenta, nombre FROM bancopredial";
         $res = mysqli_query($linkbd, $sqlr);
-        $row = mysqli_fetch_row($res);
+        $row = ($res ? mysqli_fetch_row($res) : null);
         $_POST['cb'] = $row[0];
         $_POST['nbanco'] = $row[1];
     }

@@ -4,7 +4,7 @@
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 ?>
 <html xmlns="http://www.w3.org/1999/xhtml">
 
@@ -264,7 +264,7 @@ session_start();
 				$_POST[transferencia] = $r[12];
 				$_POST[fecha] = $r[3];
 			}
-			ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST[fecha], $fecha);
+			preg_match("/([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})/", (string)($_POST[fecha] ?? ''), $fecha);
 			$fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 			$_POST[fecha] = $fechaf;
 			$_POST[egreso] = $consec;
@@ -533,7 +533,7 @@ session_start();
 						$estado = 0;
 					else
 						$estado = 1;
-					ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+					preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
 					$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 
 					//************CREACION DEL COMPROBANTE CONTABLE ************************
@@ -552,7 +552,7 @@ session_start();
 
 					$sqlr = "insert into  pptocomprobante_cab (numerotipo,tipo_comp,fecha,concepto,vigencia,total_debito,total_credito,diferencia,estado) values($ideg,17,'$fechaf','DESCUENTOS EGRESO',$_POST[vigencia],0,0,0,'$estado')";
 					mysql_query($sqlr, $linkbd);
-					for ($x = 0; $x < count($_POST[ddescuentos]); $x++) {
+					for ($x = 0; $x < count(is_array($_POST[ddescuentos] ?? null) ? $_POST[ddescuentos] : []); $x++) {
 						$valorp = $valorp - round($_POST[valororden] * $_POST[dporcentajes][$x] / 1000, 2);
 						// $sqlr="select *from tesoretenciones_det where codigo=(select id from tesoretenciones where codigo='".$_POST[ddescuentos][$x]."')";
 						$sqlr = "select *from tesoretenciones_det,tesoretenciones where tesoretenciones_det.codigo=tesoretenciones.id and tesoretenciones.codigo='" . $_POST[ddescuentos][$x] . "' and tesoretenciones_det.vigencia='$vigusu'";

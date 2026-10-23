@@ -3,7 +3,7 @@ require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
 require "validaciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 $linkbd_V7 = conectar_v7();
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -138,7 +138,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 			$_POST['idcomp'] = $_GET['idegre'];
 			$sqlr = "SELECT fecha,vigencia,tipo_egreso,actoadministrativo,valoracto,reintegro,valor_reintegro,formapago,cuentabanco, numformapago,id_rp,cc,detalle,tercero,valorrp,valorpagar FROM tesoegresocajamenor WHERE id='$_POST[idcomp]'";
 			$res = mysqli_query($linkbd_V7, $sqlr);
-			while ($row = mysqli_fetch_row($res)) {
+			while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 				$_POST['fecha'] = date('d/m/Y', strtotime($row[0]));
 				$_POST['vigencia'] = $row[1];
 				$_POST['tipoegreso'] = $row[2];
@@ -160,13 +160,13 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 				if ($_POST['tipop'] == 'cheque') {
 					$sqlc = "SELECT TB3.nombre FROM terceros TB1,tesobancosctas TB2,cuentasnicsp TB3 WHERE TB2.tercero=TB1.cedulanit AND TB2.estado='S' AND TB3.cuenta=TB2.cuenta AND TB2.tipo='Corriente' AND TB2.cuenta='$row[8]'";
 					$resc = mysqli_query($linkbd_V7, $sqlc);
-					$rowc = mysqli_fetch_row($resc);
+					$rowc = ($resc ? mysqli_fetch_row($resc) : null);
 					$_POST['nbanco'] = $rowc[0];
 					$_POST['ncheque'] = $row[9];
 				} else {
 					$sqlc = "SELECT TB3.nombre FROM terceros TB1,tesobancosctas TB2,cuentasnicsp TB3 WHERE TB2.tercero=TB1.cedulanit AND TB2.estado='S' AND TB3.cuenta=TB2.cuenta AND TB2.cuenta='$row[8]'";
 					$resc = mysqli_query($linkbd_V7, $sqlc);
-					$rowc = mysqli_fetch_row($resc);
+					$rowc = ($resc ? mysqli_fetch_row($resc) : null);
 					$_POST['nbanco'] = $rowc[0];
 					$_POST['ntransfe'] = $row[9];
 				}
@@ -211,7 +211,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 						";
 				$sqlr = "Select * from tesoacuerdo where estado='S'";
 				$resp = mysqli_query($linkbd_V7, $sqlr);
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 					if ($row[0] == $_POST['acuerdo']) {
 						echo "<option value='$row[0]' SELECTED>$row[1]-$row[2]</option>";
 					}
@@ -230,7 +230,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 						";
 				$sqlr = "Select * from tesocontabilizacajamenor where finaliza='1'";
 				$resp = mysqli_query($linkbd_V7, $sqlr);
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 					if ($row[0] == $_POST['reintegro']) {
 						echo "<option value='$row[0]' SELECTED>$row[0]-$row[1]</option>";
 					}
@@ -283,7 +283,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 						$nombreCc = array();
 						$sqlr = "SELECT * FROM centrocosto WHERE estado='S'";
 						$res = mysqli_query($linkbd_V7, $sqlr);
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 							$nombreCc[$row[0]] = $row[1];
 							if ($row[0] == $_POST['cc']) {
 								echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
@@ -324,7 +324,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 				$iter2 = 'saludo2';
 				$sqlr = "SELECT cc, valor FROM tesoegresocajamenor_det WHERE id_egreso='$_POST[idcomp]' ORDER BY id";
 				$res = mysqli_query($linkbd_V7, $sqlr);
-				while ($row = mysqli_fetch_row($res)) {
+				while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 					$sumval = $sumval + $row[1];
 					echo "
 							<tr class='$iter'>

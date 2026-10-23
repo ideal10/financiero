@@ -3,7 +3,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -248,7 +248,7 @@ date_default_timezone_set("America/Bogota");
 		<?php
 		if ($_POST[oculto] == '2') {
 			$linkbd = conectar_bd();
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+			preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
 			$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 			$sqlr = "insert into tesochequeras (banco,cuentabancaria,fecha,inicial,final,consecutivo,estado) values ('$_POST[ter]','$_POST[cb]','$fechaf','$_POST[valor]','$_POST[valor2]','$_POST[valor]','S')";
 

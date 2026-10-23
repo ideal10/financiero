@@ -3,7 +3,7 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -165,7 +165,7 @@ date_default_timezone_set("America/Bogota");
 				$crit2 = "and id='$_POST[consecutivo]'";
 			$sqlr = "SELECT * FROM tesorepresentantelegal WHERE tesorepresentantelegal.id>-1 $crit1 $crit2 ORDER BY tesorepresentantelegal.id DESC";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$ntr = mysqli_num_rows($resp);
+			$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 			$_POST['numtop'] = $ntr;
 			$con = 1;
 			echo "
@@ -188,7 +188,7 @@ date_default_timezone_set("America/Bogota");
 			$iter = 'zebra1';
 			$iter2 = 'zebra2';
 			$filas = 1;
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 				$ntr = buscatercero($row[1]);
 				if ($gidcta != "") {
 					if ($gidcta == $row[0]) {
@@ -216,7 +216,7 @@ date_default_timezone_set("America/Bogota");
 					$bandera = '';
 					$sqlvt = "SELECT valortotal FROM tesoindustria  WHERE estado = 'P' AND tercero = '$row[1]' AND ageliquidado = '" . $_POST['vigeactual'] . "'";
 					$resvt = mysqli_query($linkbd, $sqlvt);
-					$rowvt = mysqli_fetch_row($resvt);
+					$rowvt = ($resvt ? mysqli_fetch_row($resvt) : null);
 					if ($rowvt[0] != '') {
 						if ($_POST['tiporec'] == 2) {
 							$bandera = '1';
@@ -259,12 +259,12 @@ date_default_timezone_set("America/Bogota");
 			if ($_POST['oculto'] == 2) {
 				$sqlr = "select * from tesorepresentantelegal where id_egreso=$_POST[var1]";
 				$resp = mysqli_query($linkbd, $sqlr);
-				$row = mysqli_fetch_row($resp);
+				$row = ($resp ? mysqli_fetch_row($resp) : null);
 				$cedulanit = $row[1];
 
 				$sqlr = "select * from tesoestablecimiento where cedulanit='$cedulanit'";
 				$resp = mysqli_query($linkbd, $sqlr);
-				$row = mysqli_fetch_row($resp);
+				$row = ($resp ? mysqli_fetch_row($resp) : null);
 				$matricula = $row[2];
 				//*********
 				$sqlr = "update tesorepresentantelegal set estado='N' where id='$_POST[var1]'";

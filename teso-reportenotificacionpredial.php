@@ -212,7 +212,7 @@ sesion();
 				$tasam[3] = $r[9];
 				$tasamoratoria[0] = 0;
 
-				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+				preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
 				//			$fechaactual=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 				//$fecha[2]=round($fecha[2],0);
 				//echo "<br>ve:".round($fecha[2],0);
@@ -241,7 +241,7 @@ sesion();
 				$_POST[predial] = 0;
 				$_POST[descuento] = 0;
 				//***** BUSCAR FECHAS DE INCENTIVOS
-				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+				preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
 				$fechaactual = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 				$sqlr = "select *from tesodescuentoincentivo where vigencia=" . $vigusu . " and ingreso='01' and estado='S'";
 				$res = mysql_query($sqlr, $linkbd);
@@ -302,7 +302,7 @@ sesion();
 				$tasam[3] = $r[9];
 				$tasamoratoria[0] = 0;
 
-				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechaav], $fecha);
+				preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fechaav] ?? ''), $fecha);
 				//			$fechaactual=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 				//echo $fecha[2];
 				if ($fecha[2] <= 3) {
@@ -319,7 +319,7 @@ sesion();
 					}
 				}
 				$_POST[tasamora] = $tasamoratoria[0];
-				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechaav], $fecha);
+				preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fechaav] ?? ''), $fecha);
 				$fechaactual = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 				$sqlr = "select *from tesodescuentoincentivo where vigencia=" . $vigusu . " and ingreso='01' and estado='S'";
 				$res = mysql_query($sqlr, $linkbd);
@@ -568,7 +568,7 @@ sesion();
 							</td>
 						</tr>
 						<?php
-						ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechaav], $fecha);
+						preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fechaav] ?? ''), $fecha);
 						$fechaactual = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 						//$tasaintdiaria=(pow((1+$_POST[tasamora]/100),(1/365))-1); Compuesta
 						$tasaintdiaria = ($_POST[tasamora] / 100);
@@ -705,7 +705,7 @@ sesion();
 				</table>
 				<?php
 				if ($_POST[oculto] == '2') {
-					ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+					preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
 					$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 					$linkbd = conectar_bd();
 					$sqlr = "insert into tesocobropredial (  `fecha`,`codigocatastral`, tercero, `total`,estado) values ('$fechaf','$_POST[catastral]','$_POST[tercero]',$_POST[totliquida],'S')";
@@ -716,8 +716,8 @@ sesion();
 						$idp = mysql_insert_id();
 						echo "<input name='idpredial' value='$idp' type='hidden' >";
 						echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha Liquidado el Predial <img src='imagenes\confirm.png'></center></td></tr></table>";
-						for ($y = 0; $y < count($_POST[dselvigencias]); $y++) {
-							for ($x = 0; $x < count($_POST[dvigencias]); $x++) {
+						for ($y = 0; $y < count(is_array($_POST[dselvigencias] ?? null) ? $_POST[dselvigencias] : []); $y++) {
+							for ($x = 0; $x < count(is_array($_POST[dvigencias] ?? null) ? $_POST[dvigencias] : []); $x++) {
 								if ($_POST[dvigencias][$x] == $_POST[dselvigencias][$y]) {
 									$sqlr = "insert into tesocobropredial_det (`idpredial`, `vigliquidada`, avaluo,tasav,`predial`, `intpredial`, `bomberil`, `intbomb`, `medioambiente`, `intmedioambiente`, `descuentos`, `totaliquidavig`, `estado`) values ($idp,'" . $_POST[dvigencias][$x] . "'," . $_POST[dvaloravaluo][$x] . "," . $_POST[dtasavig][$x] . "," . $_POST[dpredial][$x] . "," . $_POST[dipredial][$x] . "," . $_POST[dimpuesto1][$x] . "," . $_POST[dinteres1][$x] . "," . $_POST[dimpuesto2][$x] . "," . $_POST[dinteres2][$x] . "," . $_POST[ddescuentos][$x] . "," . $_POST[dhavaluos][$x] . ",'S')";
 									mysql_query($sqlr, $linkbd);

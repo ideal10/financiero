@@ -10,7 +10,7 @@
 
 	require "comun.inc";
 	require "funciones.inc";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 	$objPHPExcel = new PHPExcel();// Crea un nuevo objeto PHPExcel
@@ -46,7 +46,7 @@
         'destino_economico' => $r['economic_destination_code'],
     ], $report);
 
-    $total = count($request);
+    $total = count(is_array($request ?? null) ? $request : []);
 
 	//$res=mysqli_query($linkbd, $sqlr);
 	$xy=3;
@@ -55,18 +55,18 @@
 
 		$sqlrt="SELECT tipodoc,apellido1,apellido2,nombre1,nombre2,razonsocial,direccion,depto,mnpio FROM terceros WHERE cedulanit='".$request[$i]['documento']."'";
 		$rest=mysqli_query($linkbd, $sqlrt);
-		$rowt = mysqli_fetch_row($rest);
+		$rowt = ($rest ? mysqli_fetch_row($rest) : null);
 		$sqlrf="SELECT depto,mnpio FROM configbasica ";
 		$resf=mysqli_query($linkbd, $sqlrf);
-		$rowf = mysqli_fetch_row($resf);
+		$rowf = ($resf ? mysqli_fetch_row($resf) : null);
 		/* $sqlrtp="SELECT tasapredial FROM tesoliquidapredial WHERE vigencia='$_POST[vigencias]' AND codigocatastral='$row[5]' ";
 		$restp=mysqli_query($linkbd, $sqlrtp);
-		$rowtp = mysqli_fetch_row($restp);
+		$rowtp = ($restp ? mysqli_fetch_row($restp) : null);
 		if($rowtp[0] == '')
 		{
 			$sqlrtp12="SELECT tasa FROM tesoprediosavaluos WHERE vigencia='$_POST[vigencias]' AND codigocatastral='$row[5]' ";
 			$restp12=mysqli_query($linkbd, $sqlrtp12);
-			$rowtp = mysqli_fetch_row($restp12);
+			$rowtp = ($restp12 ? mysqli_fetch_row($restp12) : null);
 		} */
 		$valimp=$request[$i]['valor_avaluo']*($request[$i]['tasa_por_mil']/1000);
         $tipre = $request[$i]['predio_tipo_id'];
@@ -75,7 +75,7 @@
 
 		/* $sqlrPredialAnt = "SELECT cod_viejo FROM tesopredioscodcatastralnuevo WHERE cod_nuevo = '".$request[$i]['codigo_catastro']."'";
 		$resPredialAnt=mysqli_query($linkbd, $sqlrPredialAnt);
-		$rowPredialAnt = mysqli_fetch_row($resPredialAnt); */
+		$rowPredialAnt = ($resPredialAnt ? mysqli_fetch_row($resPredialAnt) : null); */
 
 		$npm = $rowf[0]."".$rowf[1]."".$request[$i]['codigo_catastro'];
 		//$matriculoInmo = $rowf[0]."".$rowf[1]."".$rowPredialAnt[0];

@@ -2,7 +2,7 @@
 require_once 'PHPExcel/Classes/PHPExcel.php';
 require"comun.inc";
 require"funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd=conectar_bd();  
 $objPHPExcel = new PHPExcel();
 $vig=vigencia_usuarios($_SESSION[cedulausu]);
@@ -64,7 +64,7 @@ $objPHPExcel->setActiveSheetIndex(0)
 			->setCellValue('I2', 'Estado');
 
 $i=3;
-for($j=0;$j<count($_POST[acuerdop]);$j++)
+for($j=0;$j<count(is_array($_POST[acuerdop] ?? null) ? $_POST[acuerdop] : []);$j++)
 {
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(0,$i,$_POST[acuerdop][$j]);
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$i,$_POST[fechap][$j]);

@@ -4,7 +4,7 @@
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 $linkbd = conectar_bd();
 $scroll = $_GET['scrtop'];
@@ -268,7 +268,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			$_POST[numpredial] = $r[0];
 			$_POST[codcat] = $r[1];
 			$_POST[fecha] = $r[2];
-			ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST[fecha], $fecha);
+			preg_match("/([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})/", (string)($_POST[fecha] ?? ''), $fecha);
 			$_POST[fecha] = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 
 			$_POST[vigencia] = $r[3];
@@ -296,7 +296,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			$tasam[2] = $r[8];
 			$tasam[3] = $r[9];
 			$tasamoratoria[0] = 0;
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+			preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
 			//			$fechaactual=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 			//echo $fecha[2];
 			if ($fecha[2] <= 3) {
@@ -317,7 +317,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			$_POST[predial] = 0;
 			$_POST[descuento] = 0;
 			//***** BUSCAR FECHAS DE INCENTIVOS
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+			preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
 			$fechaactual = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 			$sqlr = "select *from tesodescuentoincentivo where vigencia=" . $_SESSION[vigencia] . " and ingreso='01' and estado='S'";
 			$res = mysql_query($sqlr, $linkbd);
@@ -626,7 +626,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						//echo $sqlr2;
 						$res3 = mysql_query($sqlr2, $linkbd);
 						$cuentavigencias = mysql_num_rows($res);
-						ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+						preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
 						$fechaactual = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 						$sq = "select interespredial from tesoparametros ";
 						$result = mysql_query($sq, $linkbd);
@@ -757,7 +757,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						$numrecibo = $fila[0];
 						$sql = "DELETE FROM tesoreciboscaja_det WHERE id_recibos='$numrecibo'";
 						mysql_query($sql, $linkbd);
-						for ($i = 0; $i < count($_POST[dpredial]); $i++) {
+						for ($i = 0; $i < count(is_array($_POST[dpredial] ?? null) ? $_POST[dpredial] : []); $i++) {
 							$sqlr = "SELECT tasav,predial,intpredial,bomberil,intbomb,medioambiente,intmedioambiente,descuentos,totaliquidavig FROM tesoliquidapredial_det WHERE idpredial='$_POST[numpredial]' AND vigliquidada='" . $_POST[dvigencias][$i] . "' ";
 							$result = mysql_query($sqlr, $linkbd);
 							$registros = mysql_fetch_row($result);
@@ -768,7 +768,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 							$sqlr = "UPDATE tesoliquidapredial_det SET tasav='" . $_POST[tasas][$i] . "',predial='" . $_POST[dpredial][$i] . "',intpredial='" . $_POST[dipredial][$i] . "',bomberil='" . $_POST[dimpuesto1][$i] . "',intbomb='" . $_POST[dinteres1][$i] . "',medioambiente='" . $_POST[dimpuesto2][$i] . "',intmedioambiente='" . $_POST[dinteres2][$i] . "',descuentos='" . $_POST[ddescuentos][$i] . "',totaliquidavig='" . $_POST[davaluos][$i] . "' WHERE idpredial='$_POST[numpredial]' AND vigliquidada='" . $_POST[dvigencias][$i] . "' ";
 							mysql_query($sqlr, $linkbd);
 
-							if ($i == count($_POST[dpredial]) - 1) {
+							if ($i == count(is_array($_POST[dpredial] ?? null) ? $_POST[dpredial] : []) - 1) {
 								$sqlr2 = "UPDATE tesoliquidapredial SET tasapredial='$_POST[tasas][$i]' WHERE codigocatastral='$_POST[codcat]' AND idpredial='$_POST[numpredial]' ";
 								mysql_query($sqlr2, $linkbd);
 								$sqlr = "INSERT INTO tesoreciboscaja_det (id_recibos,ingreso,valor,estado) VALUES ('$numrecibo','01','" . $_POST[davaluos][$i] . "','S') ";

@@ -1,7 +1,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -118,7 +118,7 @@ date_default_timezone_set("America/Bogota");
 				$crit1 = "and concat_ws(' ', tesoegresosnomina.id_egreso, tesoegresosnomina.concepto) LIKE '%$_POST[nombre]%'";
 			$sqlr = "SELECT id FROM tesoegresocajamenor ORDER BY id DESC";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$ntr = mysqli_num_rows($resp);
+			$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 			$_POST['numtop'] = $ntr;
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 			$cond2 = "";
@@ -200,7 +200,7 @@ date_default_timezone_set("America/Bogota");
 			$iter = 'zebra1';
 			$iter2 = 'zebra2';
 			$filas = 1;
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 				$ntr = buscatercero($row[11]);
 				$banco = buscatercero(buscabanco($row[9]));
 				if ($gidcta != "") {

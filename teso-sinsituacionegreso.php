@@ -5,7 +5,7 @@ require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
 require "validaciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 ?>
 <html xmlns="http://www.w3.org/1999/xhtml">
@@ -611,7 +611,7 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 						</tr>
 						<?php
 						$_POST[totalc] = 0;
-						for ($x = 0; $x < count($_POST[dcuentas]); $x++) {
+						for ($x = 0; $x < count(is_array($_POST[dcuentas] ?? null) ? $_POST[dcuentas] : []); $x++) {
 							$chk = '';
 							$ch = esta_en_array($_POST[rubros], $_POST[dcuentas][$x]);
 							if ($ch == '1') {
@@ -640,7 +640,7 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 				//echo "oc:".$_POST[oculto];
 				if ($_POST[oculto] == '2') {
 					$linkbd = conectar_bd();
-					ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+					preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
 					$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 					$bloq = bloqueos($_SESSION[cedulausu], $fechaf);
 					//if($bloq>=1)
@@ -672,8 +672,8 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 						$_POST[idcomp] = $idcomp;
 						echo "<input type='hidden' name='ncomp' value='$idcomp'>";
 						//******************* DETALLE DEL COMPROBANTE CONTABLE  *********************
-						for ($y = 0; $y < count($_POST[rubros]); $y++) {
-							for ($x = 0; $x < count($_POST[dcuentas]); $x++) {
+						for ($y = 0; $y < count(is_array($_POST[rubros] ?? null) ? $_POST[rubros] : []); $y++) {
+							for ($x = 0; $x < count(is_array($_POST[dcuentas] ?? null) ? $_POST[dcuentas] : []); $x++) {
 								if ($_POST[dcuentas][$x] == $_POST[rubros][$y]) {
 									//***BUSCAR CUENTA PPTAL ***************
 									$sqlr = "select * from tesoingresossf_det where cuentapresgas='" . $_POST[dcuentas][$x] . "' and vigencia=" . $_POST[vigencia];
@@ -754,8 +754,8 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 
 
 						//**************PPTO AFECTAR LAS CUENTAS PPTALES CAMPO CxP
-						for ($y = 0; $y < count($_POST[rubros]); $y++) {
-							for ($x = 0; $x < count($_POST[dcuentas]); $x++) {
+						for ($y = 0; $y < count(is_array($_POST[rubros] ?? null) ? $_POST[rubros] : []); $y++) {
+							for ($x = 0; $x < count(is_array($_POST[dcuentas] ?? null) ? $_POST[dcuentas] : []); $x++) {
 								if ($_POST[dcuentas][$x] == $_POST[rubros][$y]) {
 									$sqlr2 = "update pptorp_detalle set saldo=saldo-" . $_POST[dvalores][$x] . " where cuenta='" . $_POST[dcuentas][$x] . "' and consvigencia=" . $_POST[rp] . " and vigencia=" . $vigusu;
 									$res2 = mysql_query($sqlr2, $linkbd);
@@ -778,8 +778,8 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 						//echo "<br>$sqlr";
 						$idorden = mysql_insert_id();
 						//****** DETALLE ORDEN DE PAGO
-						for ($y = 0; $y < count($_POST[rubros]); $y++) {
-							for ($x = 0; $x < count($_POST[dcuentas]); $x++) {
+						for ($y = 0; $y < count(is_array($_POST[rubros] ?? null) ? $_POST[rubros] : []); $y++) {
+							for ($x = 0; $x < count(is_array($_POST[dcuentas] ?? null) ? $_POST[dcuentas] : []); $x++) {
 								if ($_POST[dcuentas][$x] == $_POST[rubros][$y]) {
 									$sqlr = "insert into tesossfegreso_det (id_egreso,cuentap,cc,valor,codssf,estado) values ($consec,'" . $_POST[dcuentas][$x] . "','" . $_POST[cc] . "'," . $_POST[dvalores][$x] . ",'" . $_POST[dcodssf][$x] . "','S')";
 									//	  echo "<br>".$sqlr;

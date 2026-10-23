@@ -3,7 +3,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -210,7 +210,7 @@ $_POST['oculto2'] = $_GET['oculto2'];
 			//sacar el consecutivo 
 			$sqlr = "SELECT * FROM tesoingresos_ventas WHERE tesoingresos_ventas.estado<>'' " . $crit1 . " order by tesoingresos_ventas.codigo ";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$ntr = mysqli_num_rows($resp);
+			$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 			$_POST['numtop'] = $ntr;
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 
@@ -289,10 +289,10 @@ $_POST['oculto2'] = $_GET['oculto2'];
 			$iter = 'saludo1a';
 			$iter2 = 'saludo2';
 			$filas = 1;
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 				$sqlr2 = "SELECT * FROM tesoingresos_ventas_det WHERE tesoingresos_ventas_det.estado='S' AND tesoingresos_ventas_det.codigo='$row[0]' AND tesoingresos_ventas_det.modulo=4 AND tesoingresos_ventas_det.vigencia='$vigusu'";
 				$resp2 = mysqli_query($linkbd, $sqlr2);
-				$row2 = mysqli_fetch_row($resp2);
+				$row2 = ($resp2 ? mysqli_fetch_row($resp2) : null);
 				$concep = $row2[2];
 				$cp = $row2[6];
 				if ($row[3] == "S") {

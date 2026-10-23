@@ -2,7 +2,7 @@
 	require_once 'PHPExcel/Classes/PHPExcel.php';
 	require "comun.inc";
 	require "funciones.inc";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$objPHPExcel = new PHPExcel();
 
 	//----Propiedades----
@@ -79,7 +79,7 @@
 
 	$i = 4;
 
-	for($x = 0; $x < count($_POST['codcatastral']); $x++ )
+	for($x = 0; $x < count(is_array($_POST['codcatastral'] ?? null) ? $_POST['codcatastral'] : []); $x++ )
 	{
 		$objPHPExcel->setActiveSheetIndex(0)
 		

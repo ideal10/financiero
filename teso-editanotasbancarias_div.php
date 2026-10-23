@@ -51,7 +51,7 @@ $sqlr="select *from tesonotasbancarias_cab left join tesonotasbancarias_det on  
 		 else
 		 $stilo="color:#C81C1C;border:1px solid"; 
 		 $_POST[fecha]=$row[2]; 	
-		  	ereg( "([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST[fecha],$fecha);
+		  	preg_match("/([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})/", (string)($_POST[fecha] ?? ''), $fecha);
 	$fechaf=$fecha[3]."/".$fecha[2]."/".$fecha[1];
 	 $_POST[fecha]=$fechaf;
 		 $_POST[dccs][]=$row[12];
@@ -194,7 +194,7 @@ $sqlr="select *from tesonotasbancarias_cab left join tesonotasbancarias_det on  
 		  $_POST[totalc]=0;
 		$iter='saludo1a';
 		$iter2='saludo2';
-		 for ($x=0;$x<count($_POST[dbancos]);$x++){		 
+		 for ($x=0;$x<count(is_array($_POST[dbancos] ?? null) ? $_POST[dbancos] : []);$x++){		 
 			echo "
 			<input name='dvalores[]' value='".$_POST[dvalores][$x]."' type='hidden'/>
 			
@@ -293,7 +293,7 @@ $esta=0;
 	
 //	echo "$sqlr <br>";
 	
-	for($x=0;$x<count($_POST[dccs]);$x++)
+	for($x=0;$x<count(is_array($_POST[dccs] ?? null) ? $_POST[dccs] : []);$x++)
 	 {	 
 	 //** Busca  Gastos Bancarios ****
 	$sqlr="select tesogastosbancarios_det.*,tesogastosbancarios.tipo from tesogastosbancarios_det,tesogastosbancarios where tesogastosbancarios_det.tipoconce='GB' and tesogastosbancarios_det.modulo='4' and tesogastosbancarios_det.codigo='".$_POST[dgbancarios][$x]."' and tesogastosbancarios_det.estado='S' and tesogastosbancarios_det.vigencia='$vigusu' and tesogastosbancarios_det.codigo=tesogastosbancarios.codigo";
@@ -374,7 +374,7 @@ $esta=0;
 	 $sqlr="delete from tesonotasbancarias_det where id_notabancab='$idconsig'";
 	 mysql_query($sqlr,$linkbd);
 	//echo "$sqlr <br>";
-	for($x=0;$x<count($_POST[dbancos]);$x++)
+	for($x=0;$x<count(is_array($_POST[dbancos] ?? null) ? $_POST[dbancos] : []);$x++)
 	 {
 	$sqlr="insert into tesonotasbancarias_det(id_notabancab,fecha,docban,cc,ncuentaban,tercero,gastoban,cheque,valor,estado,rp,rubro) values($_POST[idcomp],'$fechaf','".$_POST[ddocban][$x]."','".$_POST[dccs][$x]."','".$_POST[dcbs][$x]."','".$_POST[dcts][$x]."','".$_POST[dgbancarios][$x]."','',".$_POST[dvalores][$x].",'S','".$_POST[drps][$x]."','".$_POST[drubros][$x]."')";	  
 //echo "$sqlr <br>";

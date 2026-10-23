@@ -3,7 +3,7 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -109,7 +109,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "SELECT * FROM tesogastosbancarios WHERE estado='S' ORDER BY codigo";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if ($row[0] == $_POST['nbancarias']) {
 								$_POST['ntipocomp'] = $row[1];
 								echo "<option value='$row[0]' SELECTED >$row[0] - $row[1]</option>";
@@ -176,7 +176,7 @@ date_default_timezone_set("America/Bogota");
 			//sacar el consecutivo 
 			$sqlr = "SELECT * FROM tesonotasbancarias_cab AS T1 INNER JOIN tesonotasbancarias_det AS T2 ON T1.id_comp = T2.id_notabancab WHERE T1.estado <> '' $crit1 $crit2 ORDER BY T1.id_comp DESC";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$ntr = mysqli_num_rows($resp);
+			$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 			$con = 1;
 			echo "
 					<table class='tablamv3' style='height:66%; width:99.7%;'>
@@ -199,7 +199,7 @@ date_default_timezone_set("America/Bogota");
 						<tbody style='height:83%;'>";
 			$iter = 'saludo1a';
 			$iter2 = 'saludo2';
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 				if ($row[4] == 'S') {
 					$imgsem = "src='imagenes/sema_verdeON.jpg' title='Activo'";
 				}
@@ -208,13 +208,13 @@ date_default_timezone_set("America/Bogota");
 				}
 				$sqlrd = "SELECT sum(valor),ncuentaban FROM tesonotasbancarias_det WHERE id_notabancab='$row[1]'";
 				$resn = mysqli_query($linkbd, $sqlrd);
-				$rn = mysqli_fetch_row($resn);
+				$rn = ($resn ? mysqli_fetch_row($resn) : null);
 				$sqlr1 = "SELECT * FROM tesobancosctas tb1 INNER JOIN cuentasnicsp tb2 ON tb1.cuenta = tb2.cuenta WHERE tb1.ncuentaban = '$rn[1]'";
 				$res1 = mysqli_query($linkbd, $sqlr1);
-				$rn1 = mysqli_fetch_assoc($res1);
+				$rn1 = ($res1 ? mysqli_fetch_assoc($res1) : null);
 				$sqltn = "SELECT nombre, tipo FROM tesogastosbancarios WHERE codigo = '$row[14]'";
 				$restn = mysqli_query($linkbd, $sqltn);
-				$rowtn = mysqli_fetch_row($restn);
+				$rowtn = ($restn ? mysqli_fetch_row($restn) : null);
 				if ($rowtn[1] == 'G') {
 					$tipnota = "GASTO";
 				} else {

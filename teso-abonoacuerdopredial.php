@@ -10,7 +10,7 @@ require "validaciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
@@ -289,7 +289,7 @@ date_default_timezone_set("America/Bogota");
 			$sqlr = "select max(id_abono) from tesoabono ";
 			$res = mysqli_query($linkbd, $sqlr);
 			$consec = 0;
-			while ($r = mysqli_fetch_row($res)) {
+			while ($r = ($res ? mysqli_fetch_row($res) : null)) {
 				$consec = $r[0];
 			}
 			$consec += 1;
@@ -314,16 +314,16 @@ date_default_timezone_set("America/Bogota");
 		if ($_POST['bin'] == '1') {
 			$sqlr = "SELECT codcatastral FROM tesoacuerdopredial WHERE estado='S' AND idacuerdo='$_POST[codacuerdo]'";
 			$res = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($res);
+			$row = ($res ? mysqli_fetch_row($res) : null);
 			$_POST['codcatastral'] = $row[0];
 		}
 		$sqlr = "SELECT * FROM tesoabono WHERE idacuerdo='$_POST[codacuerdo]' AND estado='S'";
 		$res = mysqli_query($linkbd, $sqlr);
 		$saldoanterior = 0;
-		while ($row = mysqli_fetch_assoc($res)) {
+		while ($row = ($res ? mysqli_fetch_assoc($res) : null)) {
 			$sql = "SELECT SUM(valor) FROM tesoabono_det WHERE id_abono='" . $row['id_abono'] . "' AND estado='S'";
 			$rs = mysqli_query($linkbd, $sql);
-			$rw = mysqli_fetch_row($rs);
+			$rw = ($rs ? mysqli_fetch_row($rs) : null);
 			$saldoanterior = $saldoanterior + $row["valortotal"] - $rw[0];
 		}
 		$_POST['saldoant'] = $saldoanterior;
@@ -336,11 +336,11 @@ date_default_timezone_set("America/Bogota");
 						$user = $_SESSION['cedulausu'];
 						$sql = "SELECT * from permisos_movimientos WHERE usuario='$user' AND estado='T' ";
 						$res = mysqli_query($linkbd, $sql);
-						$num = mysqli_num_rows($res);
+						$num = ($res ? mysqli_num_rows($res) : 0);
 						if ($num == 1) {
 							$sqlr = "select * from tipo_movdocumentos where estado='S' and modulo=4 AND (id='2' OR id='4')";
 							$resp = mysqli_query($linkbd, $sqlr);
-							while ($row = mysqli_fetch_row($resp)) {
+							while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 								if ($_POST['tipomovimiento'] == $row[0] . $row[1]) {
 									echo "<option value='$row[0]$row[1]' SELECTED >$row[0]$row[1]-$row[2]</option>";
 								} else {
@@ -350,7 +350,7 @@ date_default_timezone_set("America/Bogota");
 						} else {
 							$sql = "SELECT codmov,tipomov from permisos_movimientos WHERE usuario='$user' AND estado='S' AND modulo='4' AND transaccion='TPB' ";
 							$res = mysqli_query($linkbd, $sql);
-							while ($row = mysqli_fetch_row($res)) {
+							while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 								if ($_POST['tipomovimiento'] == $row[0]) {
 									echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
 								} else {
@@ -501,7 +501,7 @@ date_default_timezone_set("America/Bogota");
 					$chek = " checked";
 					$sqlr = "SELECT *FROM tesoacuerdopredial_det WHERE idacuerdo='" . $_POST['codacuerdo'] . "' AND estado='P' ORDER BY vigencia ASC";
 					$res = mysqli_query($linkbd, $sqlr);
-					while ($row = mysqli_fetch_assoc($res)) {
+					while ($row = ($res ? mysqli_fetch_assoc($res) : null)) {
 						echo "
 								<tr class='$iter' style='background-color:#4BCADC'>
 									<td>" . $row['vigencia'] . "</td>
@@ -523,10 +523,10 @@ date_default_timezone_set("America/Bogota");
 					}
 					$sqlr = "SELECT *FROM tesoacuerdopredial_det WHERE idacuerdo='" . $_POST['codacuerdo'] . "' AND estado='S'  ORDER BY vigencia ASC";
 					$res = mysqli_query($linkbd, $sqlr);
-					while ($row = mysqli_fetch_assoc($res)) {
+					while ($row = ($res ? mysqli_fetch_assoc($res) : null)) {
 						$sq = "SELECT avaluo FROM tesoprediosavaluos WHERE codigocatastral='" . $_POST['codcatastral'] . "' and vigencia='" . $row['vigencia'] . "'";
 						$rs = mysqli_query($linkbd, $sq);
-						$rw = mysqli_fetch_assoc($rs);
+						$rw = ($rs ? mysqli_fetch_assoc($rs) : null);
 						echo "
 								<input type='hidden' name='dvigencias[]' value='" . $row['vigencia'] . "' />
 								<input type='hidden' name='davaluos[]' value='" . $rw[0] . "' />
@@ -635,10 +635,10 @@ date_default_timezone_set("America/Bogota");
 					$chek = " checked";
 					$sqlr1 = "SELECT *from tesoabono_det WHERE id_abono='$_POST[idabono]'";
 					$res1 = mysqli_query($linkbd, $sqlr1);
-					while ($row1 = mysqli_fetch_assoc($res1)) {
+					while ($row1 = ($res1 ? mysqli_fetch_assoc($res1) : null)) {
 						$sqlr = "SELECT *FROM tesoacuerdopredial_det WHERE idacuerdo='$_POST[codigoacuerdo]' AND estado='P' AND vigencia='" . $row1['vigencia'] . "'";
 						$res = mysqli_query($linkbd, $sqlr);
-						$row = mysqli_fetch_assoc($res);
+						$row = ($res ? mysqli_fetch_assoc($res) : null);
 						echo "
 								<input type='hidden' name='dvigenciasr[]' value='" . $row['vigencia'] . "' />
 								<input type='hidden' name='davaluos[]' value='" . $rw[0] . "' />
@@ -684,7 +684,7 @@ date_default_timezone_set("America/Bogota");
 			if ($bloq >= 1) {
 				$sqlblfecha = "SELECT fecha FROM tesoabono WHERE tipomovimiento = 201 AND estado = 'S' ORDER BY id_abono DESC LIMIT 1;";
 				$resblfecha = mysqli_query($linkbd, $sqlblfecha);
-				$rowblfecha = mysqli_fetch_row($resblfecha);
+				$rowblfecha = ($resblfecha ? mysqli_fetch_row($resblfecha) : null);
 				$fechamin = date('Ymd', strtotime($rowblfecha[0]));
 				/* if ((int)$fechamax >= (int)$fechamin){ */
 				if ($_POST['tipomovimiento'] == '201') {
@@ -698,8 +698,8 @@ date_default_timezone_set("America/Bogota");
 					//COMPROBANTE CREDITO
 					$sql = "INSERT INTO comprobante_det(id_comp,cuenta,tercero,centrocosto,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo) VALUES ('34 " . $_POST['idcomp'] . "','" . $row[0]['cuentapuente'] . "','" . $_POST['tercero'] . "','01','" . $_POST['concepto'] . "',0,'" . $_POST['valor'] . "',1,'$vigAcuerdo','34','" . $_POST['idcomp'] . "')";
 					view($sql, 'confirm');
-					for ($y = 0; $y < count($_POST['dselvigencias']); $y++) {
-						for ($x = 0; $x < count($_POST['dvigencias']); $x++) {
+					for ($y = 0; $y < count(is_array($_POST['dselvigencias'] ?? null) ? $_POST['dselvigencias'] : []); $y++) {
+						for ($x = 0; $x < count(is_array($_POST['dvigencias'] ?? null) ? $_POST['dvigencias'] : []); $x++) {
 							if ($_POST['dvigencias'][$x] == $_POST['dselvigencias'][$y]) {
 								$_POST['totliquida'] = $_POST['totliquida'] + $_POST['dvaltotal'][$x];
 								$_POST['totpredial'] = $_POST['totpredial'] + $_POST['dpredial'][$x];
@@ -748,8 +748,8 @@ date_default_timezone_set("America/Bogota");
 						echo "<input name='idpredial' value='$idp' type='hidden' >";
 						$idcomp = mysqli_insert_id($linkbd);
 						$generaLiquidacion = 0;
-						for ($y = 0; $y < count($_POST['dselvigencias']); $y++) {
-							for ($x = 0; $x < count($_POST['dvigencias']); $x++) {
+						for ($y = 0; $y < count(is_array($_POST['dselvigencias'] ?? null) ? $_POST['dselvigencias'] : []); $y++) {
+							for ($x = 0; $x < count(is_array($_POST['dvigencias'] ?? null) ? $_POST['dvigencias'] : []); $x++) {
 								if ($_POST['dvigencias'][$x] == $_POST['dselvigencias'][$y]) {
 									$sqlr = "INSERT INTO tesoabono_det(id_abono,vigencia,codcatastral,valor,estado,tipomovimiento) VALUES('" . $_POST['idcomp'] . "','" . $_POST['dvigencias'][$x] . "','" . $_POST['codcatastral'] . "','" . $_POST['dvaltotal'][$x] . "','S','201')";
 									mysqli_query($linkbd, $sqlr);
@@ -797,7 +797,7 @@ date_default_timezone_set("America/Bogota");
 						echo "<script>despliegamodalm('visible','2','No Se ha podido Liquidar el Predial');</script>";
 					} else {
 						$idcomp = mysqli_insert_id($linkbd);
-						for ($x = 0; $x < count($_POST['dvigenciasr']); $x++) {
+						for ($x = 0; $x < count(is_array($_POST['dvigenciasr'] ?? null) ? $_POST['dvigenciasr'] : []); $x++) {
 							$sqlr = "INSERT INTO tesoabono_det(id_abono,vigencia,codcatastral,valor,estado,tipomovimiento) VALUES('" . $_POST['idabono'] . "','" . $_POST['dvigenciasr'][$x] . "','','" . $_POST['dvaltotal'][$x] . "','R','201')";
 							mysqli_query($linkbd, $sqlr);
 							$sqlr = "UPDATE tesoabono_det SET estado='R' WHERE id_abono='" . $_POST['idabono'] . "' AND vigencia='" . $_POST['dvigenciasr'][$x] . "'";

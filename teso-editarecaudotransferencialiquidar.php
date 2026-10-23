@@ -4,7 +4,7 @@
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd_V7 = conectar_v7();
 $linkbd_V7->set_charset("utf8");
 
@@ -312,7 +312,7 @@ $linkbd_V7->set_charset("utf8");
 
 			$sqlr = "SELECT MAX(id_recaudo) FROM tesorecaudotransferencialiquidar";
 			$res = mysqli_query($linkbd_V7, $sqlr);
-			$r = mysqli_fetch_row($res);
+			$r = ($res ? mysqli_fetch_row($res) : null);
 
 			$_POST['maximo'] = $r[0];
 
@@ -324,7 +324,7 @@ $linkbd_V7->set_charset("utf8");
 
 				$sqlr = "SELECT fecha, vigencia, concepto, tercero, cc, medio_pago FROM tesorecaudotransferencialiquidar WHERE id_recaudo = '" . $_POST['ncomp'] . "'";
 				$res = mysqli_query($linkbd_V7, $sqlr);
-				$row = mysqli_fetch_row($res);
+				$row = ($res ? mysqli_fetch_row($res) : null);
 
 				$p1 = substr($row[0], 0, 4);
 				$p2 = substr($row[0], 5, 2);
@@ -346,7 +346,7 @@ $linkbd_V7->set_charset("utf8");
 				$total = 0;
 				$sqlr_det = "SELECT ingreso, valor, fuente, cc FROM tesorecaudotransferencialiquidar_det WHERE id_recaudo = '" . $_POST['ncomp'] . "'";
 				$res_det = mysqli_query($linkbd_V7, $sqlr_det);
-				while ($row_det = mysqli_fetch_row($res_det)) {
+				while ($row_det = ($res_det ? mysqli_fetch_row($res_det) : null)) {
 					$_POST['dcoding'][] = $row_det[0];
 					$_POST['dncoding'][] = buscaingreso($row_det[0]);
 					$_POST['dfuente'][] = $row_det[2];
@@ -555,7 +555,7 @@ $linkbd_V7->set_charset("utf8");
 
 						}
 						$_POST['totalc'] = 0;
-						for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+						for ($x = 0; $x < count(is_array($_POST['dcoding'] ?? null) ? $_POST['dcoding'] : []); $x++) {
 							echo "<tr>
 										<td class='saludo1'>
 											<input name='dcoding[]' class='inpnovisibles' value='" . $_POST['dcoding'][$x] . "' type='text' style='width:100%;'>
@@ -606,7 +606,7 @@ $linkbd_V7->set_charset("utf8");
 					if ($bloq >= 1) {
 						$sqlrRecaudo = "SELECT * FROM tesorecaudotransferencia WHERE idcomp = " . $_POST['idcomp'] . " AND estado != 'N'";
 						$resRecaudo = mysqli_query($linkbd_V7, $sqlrRecaudo);
-						$rowRecaudo = mysqli_num_rows($resRecaudo);
+						$rowRecaudo = ($resRecaudo ? mysqli_num_rows($resRecaudo) : 0);
 
 						if ($rowRecaudo == 0) {
 
@@ -649,7 +649,7 @@ $linkbd_V7->set_charset("utf8");
 
 
 							//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
-							for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+							for ($x = 0; $x < count(is_array($_POST['dcoding'] ?? null) ? $_POST['dcoding'] : []); $x++) {
 								//AQUI INICIA LA INSERCION DE EL DETALLE TESORERIA
 
 								$sqlr = "INSERT INTO tesorecaudotransferencialiquidar_det (id_recaudo, ingreso, valor, estado, fuente, cc) VALUES (" . $_POST['idcomp'] . ", '" . $_POST['dcoding'][$x] . "', " . $_POST['dvalores'][$x] . ", 'S', '" . $_POST['dfuente'][$x] . "', '" . $_POST['dcc'][$x] . "')";
@@ -664,7 +664,7 @@ $linkbd_V7->set_charset("utf8");
 
 									$resi = mysqli_query($linkbd_V7, $sqlri);
 
-									while ($rowi = mysqli_fetch_row($resi)) {
+									while ($rowi = ($resi ? mysqli_fetch_row($resi) : null)) {
 										//**** busqueda concepto contable*****
 										$cuentasContables = concepto_cuentasn2($rowi[0], 'C', 4, $_POST['cc'], "$fechaf");
 										$porce = 0;

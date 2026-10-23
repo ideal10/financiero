@@ -4,7 +4,7 @@
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -440,7 +440,7 @@ date_default_timezone_set("America/Bogota");
                         </tr>
                         <?php
                         $totaldes = 0;
-                        for ($x = 0; $x < count($_POST[dciiu]); $x++) {
+                        for ($x = 0; $x < count(is_array($_POST[dciiu] ?? null) ? $_POST[dciiu] : []); $x++) {
                             echo "
                                     <input type='hidden' name='dciiu[]' value='" . $_POST[dciiu][$x] . "'/>
                                     <input type='hidden' name='dnciiu[]' value='" . $_POST[dnciiu][$x] . "'/>
@@ -545,7 +545,7 @@ date_default_timezone_set("America/Bogota");
                         </tr>
                         <?php
                         $totaldes = 0;
-                        for ($x = 0; $x < count($_POST[ddescuentos]); $x++) {
+                        for ($x = 0; $x < count(is_array($_POST[ddescuentos] ?? null) ? $_POST[ddescuentos] : []); $x++) {
                             echo "
                                     <input type='hidden' name='dndescuentos[]' value='" . $_POST[dndescuentos][$x] . "'/>
                                     <input type='hidden' name='ddescuentos[]' value='" . $_POST[ddescuentos][$x] . "'/>
@@ -680,7 +680,7 @@ date_default_timezone_set("America/Bogota");
                         </script>";
             }
             $_POST[totalc] = 0;
-            for ($x = 0; $x < count($_POST[dbancos]); $x++) {
+            for ($x = 0; $x < count(is_array($_POST[dbancos] ?? null) ? $_POST[dbancos] : []); $x++) {
                 echo "
                         <input type='hidden' name='dccs[]' value='" . $_POST[dccs][$x] . "'/>
                         <tr>
@@ -706,7 +706,7 @@ date_default_timezone_set("America/Bogota");
         </table>
         <?php
         if ($_POST[oculto] == '2') {
-            ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+            preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
             $fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
             $idliquidacion = selconsecutivo("tesoindustria", "id_industria");
             $_POST[idcomp] = $idliquidacion;
@@ -727,7 +727,7 @@ date_default_timezone_set("America/Bogota");
                 $sqlr = "insert into tesoindustria_det (id_industria,industria,avisos,bomberil,retenciones,sanciones,intereses,valortotal, totalpagar,estado,antivigant,antivigact,saldofavor) values ($_POST[idcomp],$_POST[industria],$_POST[avisos],$_POST[bomberil], $_POST[retenciones], $_POST[sanciones],$_POST[intereses],$_POST[valortotal],$_POST[saldopagar],'S',$_POST[antivigant],$_POST[antivigact],$_POST[saldofavor])";
                 mysql_query($sqlr, $linkbd);
                 //***********ALMACENAMIENTO DE LOS CIIU ************************
-                for ($x = 0; $x < count($_POST[dciiu]); $x++) {
+                for ($x = 0; $x < count(is_array($_POST[dciiu] ?? null) ? $_POST[dciiu] : []); $x++) {
                     $sqlr = "insert into tesoindustria_ciiu(id_industria,codigociiu,tarifa,ingreso,valor,estado,id) values  ($idliquidacion,'" . $_POST[dciiu][$x] . "'," . $_POST[dtarifas][$x] . "," . $_POST[dingresoact][$x] . "," . $_POST[dvalores][$x] . ",'S','$x')";
                     mysql_query($sqlr, $linkbd);
                 }

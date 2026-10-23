@@ -4,7 +4,7 @@
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 ?>
 <html xmlns="http://www.w3.org/1999/xhtml">
 
@@ -444,7 +444,7 @@ session_start();
 						<?php
 						}
 						$_POST[totalc] = 0;
-						for ($x = 0; $x < count($_POST[dcoding]); $x++) {
+						for ($x = 0; $x < count(is_array($_POST[dcoding] ?? null) ? $_POST[dcoding] : []); $x++) {
 							echo "<tr><td class='saludo1'><input name='dcoding[]' value='" . $_POST[dcoding][$x] . "' type='text' size='4'></td><td class='saludo1'><input name='dncoding[]' value='" . $_POST[dncoding][$x] . "' type='text' size='90'></td><td class='saludo1'><input name='dvalores[]' value='" . $_POST[dvalores][$x] . "' type='text' size='15'></td><td class='saludo1'><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td></tr>";
 							$_POST[totalc] = $_POST[totalc] + $_POST[dvalores][$x];
 							$_POST[totalcf] = number_format($_POST[totalc], 2);
@@ -459,7 +459,7 @@ session_start();
 				if ($_POST[oculto] == '2') {
 
 					$linkbd = conectar_bd();
-					ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+					preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
 					$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 					//*********************CREACION DEL COMPROBANTE CONTABLE ***************************
 					$sqlr = "delete from pptocomprobante_cab where numerotipo='$_POST[idcomp]' and tipo_comp='19'";
@@ -476,7 +476,7 @@ session_start();
 						$sqlr = "delete from pptoingtranppto where id_recibo=$consec";
 						mysql_query($sqlr, $linkbd);
 						//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
-						for ($x = 0; $x < count($_POST[dcoding]); $x++) {
+						for ($x = 0; $x < count(is_array($_POST[dcoding] ?? null) ? $_POST[dcoding] : []); $x++) {
 							//***** BUSQUEDA INGRESO ********
 							$sqlri = "Select * from tesoingresos_det where codigo='" . $_POST[dcoding][$x] . "' and vigencia=$vigusu";
 							$resi = mysql_query($sqlri, $linkbd);

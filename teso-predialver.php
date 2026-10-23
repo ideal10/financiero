@@ -4,7 +4,7 @@ header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -168,7 +168,7 @@ $filtro4 = "'" . $_GET['filtro4'] . "'";
 		}
 		$sqlr = "select MIN(idpredial), MAX(idpredial) from tesoliquidapredial ORDER BY idpredial";
 		$res = mysqli_query($linkbd, $sqlr);
-		$r = mysqli_fetch_row($res);
+		$r = ($res ? mysqli_fetch_row($res) : null);
 		$_POST['minimo'] = $r[0];
 		$_POST['maximo'] = $r[1];
 		if ($_POST['oculto'] == "") {
@@ -182,7 +182,7 @@ $filtro4 = "'" . $_GET['filtro4'] . "'";
 				$sqlr = "select * from  tesoliquidapredial ORDER BY idpredial DESC";
 			}
 			$res = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($res);
+			$row = ($res ? mysqli_fetch_row($res) : null);
 			$_POST['idpredial'] = $row[0];
 			$_POST['numpredial'] = $row[0];
 		}
@@ -194,7 +194,7 @@ $filtro4 = "'" . $_GET['filtro4'] . "'";
 		$sqlr = "select *from tesoliquidapredial where idpredial=$_POST[numpredial]";
 		//echo $sqlr;
 		$res = mysqli_query($linkbd, $sqlr);
-		$r = mysqli_fetch_row($res);
+		$r = ($res ? mysqli_fetch_row($res) : null);
 		$_POST['idpredial'] = $r[0];
 		$_POST['numpredial'] = $r[0];
 		$_POST['codcat'] = $r[1];
@@ -220,7 +220,7 @@ $filtro4 = "'" . $_GET['filtro4'] . "'";
 		$sqlr = "select *from tesotasainteres where vigencia=" . $_SESSION['vigencia'];
 		//echo $sqlr;
 		$res = mysqli_query($linkbd, $sqlr);
-		$r = mysqli_fetch_row($res);
+		$r = ($res ? mysqli_fetch_row($res) : null);
 		$tasam = array();
 		$tasam[0] = $r[6];
 		$tasam[1] = $r[7];
@@ -229,7 +229,7 @@ $filtro4 = "'" . $_GET['filtro4'] . "'";
 		$tasamoratoria[0] = 0;
 		$sqlr = "SELECT valor_inicial,valor_final,tipo FROM dominios WHERE nombre_dominio='COBRO_ALUMBRADO' AND tipo='S'";
 		$res = mysqli_query($linkbd, $sqlr);
-		while ($row = mysqli_fetch_row($res)) {
+		while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 			$_POST['cobroalumbrado'] = $row[0];
 			$_POST['vcobroalumbrado'] = $row[1];
 			$_POST['tcobroalumbrado'] = $row[2];
@@ -259,7 +259,7 @@ $filtro4 = "'" . $_GET['filtro4'] . "'";
 		$fechaactual = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 		$sqlr = "select *from tesodescuentoincentivo where vigencia=" . $_SESSION['vigencia'] . " and ingreso='01' and estado='S'";
 		$res = mysqli_query($linkbd, $sqlr);
-		while ($r = mysqli_fetch_row($res)) {
+		while ($r = ($res ? mysqli_fetch_row($res) : null)) {
 			if ($r[7] <= $fechaactual && $fechaactual <= $r[8]) {
 				$fdescuento = $r[2];
 				$_POST['descuento'] = $r[2];
@@ -286,12 +286,12 @@ $filtro4 = "'" . $_GET['filtro4'] . "'";
 		//NEXT
 		$sqln = "select *from tesoliquidapredial WHERE idpredial > '$_POST[idpredial]' ORDER BY idpredial ASC LIMIT 1";
 		$resn = mysqli_query($linkbd, $sqln);
-		$row = mysqli_fetch_row($resn);
+		$row = ($resn ? mysqli_fetch_row($resn) : null);
 		$next = "'" . $row[0] . "'";
 		//PREV
 		$sqlp = "select *from tesoliquidapredial WHERE idpredial < '$_POST[idpredial]' ORDER BY idpredial DESC LIMIT 1";
 		$resp = mysqli_query($linkbd, $sqlp);
-		$row = mysqli_fetch_row($resp);
+		$row = ($resp ? mysqli_fetch_row($resp) : null);
 		$prev = "'" . $row[0] . "'";
 		$_POST['dcuentas'] = array();
 		$_POST['dncuentas'] = array();
@@ -300,7 +300,7 @@ $filtro4 = "'" . $_GET['filtro4'] . "'";
 		if (strlen($_POST['codcat']) == 15) {
 			/* $sqlr_cod = "SELECT cod_nuevo FROM tesopredioscodcatastralnuevo WHERE cod_viejo = '" . $_POST['codcat'] . "'";
 			$res_cod = mysqli_query($linkbd, $sqlr_cod);
-			$row_cod = mysqli_fetch_row($res_cod);
+			$row_cod = ($res_cod ? mysqli_fetch_row($res_cod) : null);
 			$_POST['codcat'] = $row_cod[0]; */
 			$sqlr = "select *from  tesopredios_2020 where cedulacatastral='" . $_POST['codcat'] . "' AND ord = '001'";
 
@@ -311,7 +311,7 @@ $filtro4 = "'" . $_GET['filtro4'] . "'";
 
 		//echo "s:$sqlr";
 		$res = mysqli_query($linkbd, $sqlr);
-		while ($row = mysqli_fetch_row($res)) {
+		while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 			//$_POST[vigencia]=$row[0];
 			$_POST['catastral'] = $row[0];
 			$_POST['ord'] = $row[1];
@@ -339,7 +339,7 @@ $filtro4 = "'" . $_GET['filtro4'] . "'";
 			$_POST['buscav'] = "";
 			$sqlr2 = "select *from tesotarifaspredial where vigencia='" . $_SESSION['vigencia'] . "' and tipo='$_POST[tipop]' and estratos=$tipopp";
 			$res2 = mysqli_query($linkbd, $sqlr2);
-			while ($row2 = mysqli_fetch_row($res2)) {
+			while ($row2 = ($res2 ? mysqli_fetch_row($res2) : null)) {
 				$_POST['tasa'] = $row2[5];
 				$_POST['predial'] = ($row2[5] / 1000) * $_POST['vavaluo'];
 				$_POST['predial'] = number_format($_POST['predial'], 2);
@@ -489,7 +489,7 @@ $filtro4 = "'" . $_GET['filtro4'] . "'";
 										<?php
 										$sqlr = "select *from estratos where estado='S'";
 										$res = mysqli_query($linkbd, $sqlr);
-										while ($row = mysqli_fetch_row($res)) {
+										while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 											echo "<option value=$row[0] ";
 											$i = $row[0];
 											if ($i == $_POST['estrato']) {
@@ -512,7 +512,7 @@ $filtro4 = "'" . $_GET['filtro4'] . "'";
 										<?php
 										$sqlr = "select *from rangoavaluos where estado='S'";
 										$res = mysqli_query($linkbd, $sqlr);
-										while ($row = mysqli_fetch_row($res)) {
+										while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 											echo "<option value=$row[0] ";
 											$i = $row[0];
 											if ($i == $_POST['rangos']) {
@@ -552,7 +552,7 @@ $filtro4 = "'" . $_GET['filtro4'] . "'";
 					$siAlumbrado = 0;
 					$sqlrDesc = "SELECT vigencia, descuentointpredial, descuentointbomberil, descuentointambiental, val_alumbrado FROM tesoliquidapredial_desc WHERE id_predial='$_POST[numpredial]' ORDER BY vigencia ASC";
 					$resDesc = mysqli_query($linkbd, $sqlrDesc);
-					while ($rowDesc = mysqli_fetch_assoc($resDesc)) {
+					while ($rowDesc = ($resDesc ? mysqli_fetch_assoc($resDesc) : null)) {
 						$descuentointpredial[] = $rowDesc['descuentointpredial'];
 						$descuentointbomberil[] = $rowDesc['descuentointbomberil'];
 						$descuentointambiental[] = $rowDesc['descuentointambiental'];
@@ -576,12 +576,12 @@ $filtro4 = "'" . $_GET['filtro4'] . "'";
 				<?php
 				$sqlr2 = "select *from tesoliquidapredial_det where idpredial=$_POST[idpredial]";
 				$res3 = mysqli_query($linkbd, $sqlr2);
-				$cuentavigencias = mysqli_num_rows($res);
+				$cuentavigencias = ($res ? mysqli_num_rows($res) : 0);
 				preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fecha);
 				$fechaactual = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 				$sq = "select interespredial from tesoparametros ";
 				$result = mysqli_query($linkbd, $sq);
-				$rw = mysqli_fetch_row($result);
+				$rw = ($result ? mysqli_fetch_row($result) : null);
 				$interespredial = $rw[0];
 				$xx = 0;
 				$interesesPredial = 0;
@@ -593,11 +593,11 @@ $filtro4 = "'" . $_GET['filtro4'] . "'";
 				$_POST['totamb'] = 0;
 				$_POST['totint'] = 0;
 				$_POST['totdesc'] = 0;
-				while ($r3 = mysqli_fetch_row($res3)) {
+				while ($r3 = ($res3 ? mysqli_fetch_row($res3) : null)) {
 					$diasd = 0;
 					$sqlr = "select *from tesodescuentoincentivo where vigencia='$vigusu' and ingreso='01' and estado='S'";
 					$res = mysqli_query($linkbd, $sqlr);
-					$r = mysqli_fetch_row($res);
+					$r = ($res ? mysqli_fetch_row($res) : null);
 					$ulfedes = explode("-", $r[12]);
 					//echo "</br>".$_SESSION[vigencia];
 					if ($cuentavigencias > 1) {

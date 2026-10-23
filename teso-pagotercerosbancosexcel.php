@@ -26,7 +26,7 @@
         </tr>";  
 	
     $ft="<tr><td >%s</td><td >%s</td><td>%s</td></tr>";
-    for ($x=0;$x<count($_POST['mnbancos']);$x++)
+    for ($x=0;$x<count(is_array($_POST['mnbancos'] ?? null) ? $_POST['mnbancos'] : []);$x++)
     {
         /*$row[3]=str_replace(".",",",round($row[3],2));
         $row[4]=str_replace(".",",",round($row[4],2));

@@ -3,7 +3,7 @@
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 ?>
 <html xmlns="http://www.w3.org/1999/xhtml">
@@ -327,7 +327,7 @@ $check3='checked';
 		   }
 						$_POST[modorec]=$row[5];
 							$_POST[banco]=$row[7];	
-        ereg( "([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST[fecha],$fecha);
+        preg_match("/([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})/", (string)($_POST[fecha] ?? ''), $fecha);
 	   $_POST[fecha]=$fecha[3]."/".$fecha[2]."/".$fecha[1];
 
 	  break;
@@ -362,7 +362,7 @@ $check3='checked';
 			   $_POST[estadoc]='1';
 			   $_POST[estado]="ACTIVO";
 		   }
-        ereg( "([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST[fecha],$fecha);
+        preg_match("/([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})/", (string)($_POST[fecha] ?? ''), $fecha);
 	   $_POST[fecha]=$fecha[3]."/".$fecha[2]."/".$fecha[1];
 	   		$_POST[modorec]=$row[5];
 			$_POST[banco]=$row[7];
@@ -401,7 +401,7 @@ $check3='checked';
 
 				$_POST[modorec]=$row[5];
 					$_POST[banco]=$row[7];
-        ereg( "([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST[fecha],$fecha);
+        preg_match("/([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})/", (string)($_POST[fecha] ?? ''), $fecha);
 	   $_POST[fecha]=$fecha[3]."/".$fecha[2]."/".$fecha[1];
 	   //echo "mre:".$_POST[modorec];
 		break;	
@@ -615,7 +615,7 @@ $check3='checked';
 		  <?php
 		  }
 		  $_POST[totalc]=0;
-		 for ($x=0;$x<count($_POST[dcoding]);$x++)
+		 for ($x=0;$x<count(is_array($_POST[dcoding] ?? null) ? $_POST[dcoding] : []);$x++)
 		 {		 
 		 echo "<tr><td class='saludo1'><input name='dcoding[]' value='".$_POST[dcoding][$x]."' type='text' size='4'></td><td class='saludo1'><input name='dncoding[]' value='".$_POST[dncoding][$x]."' type='text' size='90'></td><td class='saludo1'><input name='dvalores[]' value='".$_POST[dvalores][$x]."' type='text' size='15'></td></tr>";
 		 $_POST[totalc]=$_POST[totalc]+$_POST[dvalores][$x];
@@ -630,7 +630,7 @@ $check3='checked';
 if($_POST[oculto]=='2')
 {
 	$linkbd=conectar_bd();
-		ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
+		preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
 	$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 	$bloq=bloqueos($_SESSION[cedulausu],$fechaf);	
 	if($bloq>=1)
@@ -669,7 +669,7 @@ if($_POST[oculto]=='2')
 					$cajas="";
 					$cbancos=$_POST[banco];
 			    }	   
-		      ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
+		      preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
 			  $fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 	   
 	   
@@ -701,7 +701,7 @@ if($_POST[oculto]=='2')
 		 
 		 		 //******parte para el recaudo del cobro por recibo de caja
 		 
-		 for($x=0;$x<count($_POST[dcoding]);$x++)
+		 for($x=0;$x<count(is_array($_POST[dcoding] ?? null) ? $_POST[dcoding] : []);$x++)
 		 {
 		 if($_POST[dcoding][$x]==$_POST[cobrorecibo])
 		 {
@@ -1663,7 +1663,7 @@ if($_POST[oculto]=='2')
 	   break;
 	   case 2:  //********** INDUSTRIA Y COMERCIO
 	   echo "INDUSTRIA";
-		      ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
+		      preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
 			  $fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 		$sqlr="select count(*) from tesoreciboscaja where id_recaudo=$_POST[idrecaudo] and tipo='2'";
 	$res=mysql_query($sqlr,$linkbd);
@@ -1722,7 +1722,7 @@ if($_POST[oculto]=='2')
 
 		 //******parte para el recaudo del cobro por recibo de caja
 		 
-		 for($x=0;$x<count($_POST[dcoding]);$x++)
+		 for($x=0;$x<count(is_array($_POST[dcoding] ?? null) ? $_POST[dcoding] : []);$x++)
 		 {
 		 if($_POST[dcoding][$x]==$_POST[cobrorecibo])
 		 {
@@ -1800,7 +1800,7 @@ if($_POST[oculto]=='2')
 	 //*************** fin de cobro de recibo
 
 	
-		for($x=0;$x<count($_POST[dcoding]);$x++)
+		for($x=0;$x<count(is_array($_POST[dcoding] ?? null) ? $_POST[dcoding] : []);$x++)
 	 	{
 		 //***** BUSQUEDA INGRESO ********
 		$sqlr="Select * from tesoindustria_det where id_industria=".$_POST[idrecaudo];
@@ -1943,7 +1943,7 @@ if($_POST[oculto]=='2')
 		$sqlr="delete from pptorecibocajappto where idrecibo=$_POST[idcomp]";
 		//echo $sqlr;		
 		mysql_query($sqlr,$linkbd);
- 	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
+ 	preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
 	$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 	//*********************CREACION DEL COMPROBANTE CONTABLE ***************************
 //***busca el consecutivo del comprobante contable
@@ -1957,7 +1957,7 @@ if($_POST[oculto]=='2')
 		  $sqlr="delete from pptorecibocajappto where idrecibo=$consec ";
 			//  mysql_query($sqlr,$linkbd);	
 	//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
-	for($x=0;$x<count($_POST[dcoding]);$x++)
+	for($x=0;$x<count(is_array($_POST[dcoding] ?? null) ? $_POST[dcoding] : []);$x++)
 	 {
 		 //***** BUSQUEDA INGRESO ********
 		$sqlri="Select * from tesoingresos_det where codigo='".$_POST[dcoding][$x]."' and vigencia=$vigusu";

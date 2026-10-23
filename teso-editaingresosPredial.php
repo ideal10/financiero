@@ -4,7 +4,7 @@ header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
 require "funcionesSP.inc.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -377,7 +377,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		if (isset($cuenta)) {
 			$sqlr = "SELECT clasificadores FROM ccpetprogramarclasificadores WHERE cuenta = '" . $cuenta . "' ";
 			$res = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($res);
+			$row = ($res ? mysqli_fetch_row($res) : null);
 			$cuentaDevolver = $row[0];
 		}
 		return $cuentaDevolver;
@@ -427,7 +427,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 
 			$sqlr = "SELECT MIN(CONVERT(codigo, SIGNED INTEGER)), MAX(CONVERT(codigo, SIGNED INTEGER)) FROM tesoingresos_predial ORDER BY CONVERT(codigo, SIGNED INTEGER)";
 			$res = mysqli_query($linkbd, $sqlr);
-			$r = mysqli_fetch_row($res);
+			$r = ($res ? mysqli_fetch_row($res) : null);
 			$_POST['minimo'] = $r[0];
 			$_POST['maximo'] = $r[1];
 
@@ -442,7 +442,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 					$sqlr = "SELECT * FROM  tesoingresos_predial ORDER BY CONVERT(codigo, SIGNED INTEGER) DESC";
 				}
 				$res = mysqli_query($linkbd, $sqlr);
-				$row = mysqli_fetch_row($res);
+				$row = ($res ? mysqli_fetch_row($res) : null);
 				$_POST['codigo'] = $row[0];
 			}
 
@@ -451,7 +451,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				$sqlr = "SELECT * FROM tesoingresos_predial WHERE tesoingresos_predial.codigo='$_POST[codigo]' ";
 				$cont = 0;
 				$resp = mysqli_query($linkbd, $sqlr);
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 					$_POST['codigo'] = $row[0];
 					$_POST['nombre'] = $row[1];
 					$_POST['tipo'] = $row[2];
@@ -486,18 +486,18 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				$_POST['ncuenta'] = "";
 				$sqlr = "SELECT precio FROM tesoingresos_predial_precios WHERE tesoingresos_predial_precios.ingreso='$_POST[codigo]' AND estado='S' ";
 				$resp = mysqli_query($linkbd, $sqlr);
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 					$_POST['precio'] = $row[0];
 				}
 
 				$sqlr = "SELECT tesoingresos_predial.tipo, tesoingresos_predial.codigo, tesoingresos_predial_det.cuentapres, tesoingresos_predial_det.porcentaje, tesoingresos_predial_det.concepto, tesoingresos_predial_det.cuenta_clasificadora, tesoingresos_predial_det.fuente  FROM tesoingresos_predial INNER JOIN tesoingresos_predial_det ON tesoingresos_predial.codigo=tesoingresos_predial_det.codigo WHERE   tesoingresos_predial_det.modulo=4 AND tesoingresos_predial.codigo='$_POST[codigo]'  AND vigencia = (SELECT MAX(vigencia) FROM tesoingresos_predial_det WHERE codigo = '$_POST[codigo]') ORDER BY  tesoingresos_predial_det.cuentapres";
 				$cont = 0;
 				$resp = mysqli_query($linkbd, $sqlr);
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 
 					$sqlr1 = "SELECT * FROM conceptoscontables WHERE modulo='4' AND tipo='PR' AND codigo ='$row[4]' ";
 					$resp1 = mysqli_query($linkbd, $sqlr1);
-					$row1 = mysqli_fetch_row($resp1);
+					$row1 = ($resp1 ? mysqli_fetch_row($resp1) : null);
 
 					if ($row[0] == 'C') {
 						$_POST['dcuentas'][$cont] = $row[2];
@@ -515,12 +515,12 @@ $filtro = "'" . $_GET['filtro'] . "'";
 
 			$sqln = "SELECT * FROM tesoingresos_predial WHERE codigo > '$_POST[codigo]' ORDER BY codigo ASC LIMIT 1";
 			$resn = mysqli_query($linkbd, $sqln);
-			$row = mysqli_fetch_row($resn);
+			$row = ($resn ? mysqli_fetch_row($resn) : null);
 			$next = "'" . $row[0] . "'";
 
 			$sqlp = "SELECT * FROM tesoingresos_predial WHERE codigo < '$_POST[codigo]' ORDER BY codigo DESC LIMIT 1";
 			$resp = mysqli_query($linkbd, $sqlp);
-			$row = mysqli_fetch_row($resp);
+			$row = ($resp ? mysqli_fetch_row($resp) : null);
 			$prev = "'" . $row[0] . "'";
 			?>
 
@@ -642,7 +642,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 										<?php
 										$sqlr = "SELECT * FROM conceptoscontables WHERE modulo='4' AND tipo='PR' ORDER BY codigo";
 										$resp = mysqli_query($linkbd, $sqlr);
-										while ($row = mysqli_fetch_row($resp)) {
+										while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 											$i = $row[0];
 											echo "<option value=$row[0] ";
 											if ($i == $_POST['concecont']) {
@@ -682,7 +682,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 
 							$resp = mysqli_query($linkbd, $sqlr);
 
-							$row = mysqli_fetch_row($resp);
+							$row = ($resp ? mysqli_fetch_row($resp) : null);
 
 							if ($row[0] == '1') {
 								$buscarClasificador = '1';
@@ -876,17 +876,17 @@ $filtro = "'" . $_GET['filtro'] . "'";
 								<?php
 								}
 								if ($_POST['buscap'] == '1') {
-									for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+									for ($x = 0; $x < count(is_array($_POST['dcuentas'] ?? null) ? $_POST['dcuentas'] : []); $x++) {
 										$sqlr = "SELECT nombre FROM cuentasingresosccpet WHERE codigo='" . $_POST['dcuentas'][$x] . "'";
 										$res = mysqli_query($linkbd, $sqlr);
-										$row = mysqli_fetch_row($res);
+										$row = ($res ? mysqli_fetch_row($res) : null);
 										$_POST['dncuentas'][$x] = $row[0];
 									}
 								}
-								for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+								for ($x = 0; $x < count(is_array($_POST['dcuentas'] ?? null) ? $_POST['dcuentas'] : []); $x++) {
 									$sqlr = "SELECT clasificadores FROM ccpetprogramarclasificadores WHERE cuenta = '" . $_POST['dcuentas'][$x] . "'";
 									$res = mysqli_query($linkbd, $sqlr);
-									$row = mysqli_fetch_row($res);
+									$row = ($res ? mysqli_fetch_row($res) : null);
 
 									$numeroclasificador2;
 
@@ -1002,7 +1002,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 									</script>
 								";
 						} else {
-							for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+							for ($x = 0; $x < count(is_array($_POST['dcuentas'] ?? null) ? $_POST['dcuentas'] : []); $x++) {
 
 								$sqlr = "INSERT INTO tesoingresos_predial_det (codigo,concepto,modulo,tipoconce,porcentaje,cuentapres,estado,vigencia, cuenta_clasificadora,fuente)VALUES ('$_POST[codigo]','" . $_POST['dconceptos'][$x] . "','4', 'C', '" . $_POST['dvalores'][$x] . "', '" . $_POST['dcuentas'][$x] . "','S', '$vigusu', '" . $_POST['cuentaClasificadora'][$x] . "','" . $_POST['dfuentes'][$x] . "' )";
 								if (!mysqli_query($linkbd, $sqlr)) {

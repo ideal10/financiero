@@ -4,7 +4,7 @@
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 ?>
 <html xmlns="http://www.w3.org/1999/xhtml">
@@ -248,7 +248,7 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 					$_POST[estadoc] = $r[13];
 				}
 				$_POST[idcomp] = $consec;
-				ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST[fecha], $fecha);
+				preg_match("/([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})/", (string)($_POST[fecha] ?? ''), $fecha);
 				$fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 				$_POST[fecha] = $fechaf;
 			}
@@ -272,7 +272,7 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 				while ($r = mysql_fetch_row($res)) {
 					$_POST[fecha] = $r[2];
 					//	  $_POST[idcomp]=$r[0];	  
-					ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST[fecha], $fecha);
+					preg_match("/([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})/", (string)($_POST[fecha] ?? ''), $fecha);
 					$fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 					$_POST[fecha] = $fechaf;
 					$_POST[rp] = $r[4];
@@ -524,7 +524,7 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 						<?php
 						$_POST[totalc] = 0;
 
-						for ($x = 0; $x < count($_POST[dcuentas]); $x++) {
+						for ($x = 0; $x < count(is_array($_POST[dcuentas] ?? null) ? $_POST[dcuentas] : []); $x++) {
 
 							echo "<tr><td class='saludo2'><input name='dcuentas[]' value='" . $_POST[dcuentas][$x] . "' type='text' size='40' readonly></td><td class='saludo2'><input name='dncuentas[]' value='" . $_POST[dncuentas][$x] . "' type='text' size='80' readonly></td><td class='saludo2'><input name='drecursos[]' value='" . $_POST[drecursos][$x] . "' type='text' readonly></td><td class='saludo2'><input name='dvalores[]' value='" . $_POST[dvalores][$x] . "' type='text' size='20'  readonly></td><td class='saludo2'><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td></tr>";
 							$_POST[totalc] = $_POST[totalc] + $_POST[dvalores][$x];
@@ -547,7 +547,7 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 					}
 					$consec = $_POST[idcomp];
 					$linkbd = conectar_bd();
-					ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+					preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
 					$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 					$sqlr = "update tesoordenpago set fecha='$fechaf', tercero='$_POST[tercero]', conceptorden='$_POST[detallegreso]', CC='$_POST[cc]' where id_orden=$_POST[idcomp]";
 					if (!mysql_query($sqlr, $linkbd)) {
@@ -575,7 +575,7 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 							//echo "<input type='hidden' name='ncomp' value='$idcomp'>";
 							//******************* DETALLE DEL COMPROBANTE CONTABLE  *********************
 							if ($_POST[causacion] != '2') {
-								for ($x = 0; $x < count($_POST[dcuentas]); $x++) {
+								for ($x = 0; $x < count(is_array($_POST[dcuentas] ?? null) ? $_POST[dcuentas] : []); $x++) {
 									//***BUSCAR CUENTA PPTAL ***************
 									$sqlr = "select codconcepago,codconcecausa,nomina from pptocuentas where cuenta='" . $_POST[dcuentas][$x] . "' and (vigencia=" . $vigusu . " or vigenciaf=$vigusu)";
 									$resp = mysql_query($sqlr, $linkbd);
@@ -588,7 +588,7 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 											$concepto2 = $row[1];
 											//CONCEPTO DE CAUSACION******
 											$cuentas = concepto_cuentas($concepto, 'P', 3, $_POST[cc]);
-											$tam = count($cuentas);
+											$tam = count(is_array($cuentas ?? null) ? $cuentas : []);
 											for ($cta = 0; $cta < $tam; $cta++) {
 												$ctacon = $cuentas[$cta][0];
 												//echo "<br>ctaG:".$ctacon;
@@ -612,7 +612,7 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 											//CONCEPTO DE PAGO******
 											$cuentas = array();
 											$cuentas = concepto_cuentas($concepto2, 'C', 3, $_POST[cc]);
-											$tam = count($cuentas);
+											$tam = count(is_array($cuentas ?? null) ? $cuentas : []);
 											for ($cta = 0; $cta < $tam; $cta++) {
 												$ctacon = $cuentas[$cta][0];
 												//echo "<br>ctaP:".$ctacon;

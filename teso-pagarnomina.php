@@ -4,7 +4,7 @@
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 ?>
 <html xmlns="http://www.w3.org/1999/xhtml">
@@ -443,7 +443,7 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 				<?php
 				if ($_POST[oculto] == '2') {
 					$linkbd = conectar_bd();
-					ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+					preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
 					$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 					//************CREACION DEL COMPROBANTE CONTABLE ************************
 					$sqlr = "select count(*) from tesoegresos where id_orden=$_POST[orden] and estado ='S'";
@@ -517,7 +517,7 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 											$valopb = $row2[4];
 											//***buscar retenciones
 											//	echo "<br>c:".count($_POST[ddescuentos]);
-											for ($x = 0; $x < count($_POST[ddescuentos]); $x++) {
+											for ($x = 0; $x < count(is_array($_POST[ddescuentos] ?? null) ? $_POST[ddescuentos] : []); $x++) {
 												$sqlr = "select *from tesoretenciones_det inner join tesoretenciones on tesoretenciones_det.codigo=tesoretenciones.id where tesoretenciones.codigo='" . $_POST[ddescuentos][$x] . "'";
 												$resdes = mysql_query($sqlr);
 												$valordes = 0;

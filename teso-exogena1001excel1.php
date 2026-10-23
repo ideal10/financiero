@@ -5,7 +5,7 @@
 	include '/PHPExcel/Classes/PHPExcel/IOFactory.php';// PHPExcel_IOFactory
 	require"comun.inc";
 	require"funciones.inc";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$linkbd=conectar_bd();	
 	$objPHPExcel = new PHPExcel();// Crea un nuevo objeto PHPExcel
 	$objReader = PHPExcel_IOFactory::createReader('Excel2007');// Leemos un archivo Excel 2007
@@ -21,7 +21,7 @@
 	// Agregar Informacion
     $xy=4;
     
-    for ($x=0 ; $x < count($_POST[conexogena]) ; $x++)
+    for ($x=0 ; $x < count(is_array($_POST[conexogena] ?? null) ? $_POST[conexogena] : []) ; $x++)
 	{
 			
 			$filbor="A".$xy.":J".$xy;

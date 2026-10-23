@@ -9,7 +9,7 @@
     ini_set('display_startup_errors', '1');
     error_reporting(E_ALL);*/
 
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
     class Plantilla{
         private $linkbd;
@@ -32,13 +32,13 @@
             $sql = "SELECT id,cedulanit, estado,  DATE_FORMAT(fecha,'%d/%m/%Y') as fecha
             FROM tesorepresentantelegal $s
             ORDER BY id DESC";
-            $arrData = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
-            $total = count($arrData);
+            $arrData = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
+            $total = count(is_array($arrData ?? null) ? $arrData : []);
             for ($i=0; $i < $total; $i++) {
                 $cedula = $arrData[$i]['cedulanit'];
                 $sql = "SELECT CONCAT(razonsocial,' ',nombre1,' ',nombre2,' ',apellido1,' ',apellido2) as nombre
                 FROM terceros WHERE cedulanit = $cedula";
-                $nombre = mysqli_query($this->linkbd,$sql)->fetch_assoc()['nombre'];
+                $nombre = ((($__q = mysqli_query($this->linkbd, $sql)) && ($__r = $__q->fetch_assoc())) ? ($__r['nombre'] ?? null) : null);
                 $arrData[$i]['nombre'] = $nombre !="" ? $nombre : "";
             }
             return $arrData;
@@ -126,7 +126,7 @@
         $objPHPExcel->getActiveSheet()->getStyle('A3:E3')->applyFromArray($borders);
 
         $objWorksheet = $objPHPExcel->getActiveSheet();
-        $totalData = count($request);
+        $totalData = count(is_array($request ?? null) ? $request : []);
         $row = 4;
         for ($i=0; $i < $totalData ; $i++) {
             $objPHPExcel->getActiveSheet()->getStyle("A$row:E$row")->applyFromArray($borders);

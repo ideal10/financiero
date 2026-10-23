@@ -3,7 +3,7 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -123,7 +123,7 @@ date_default_timezone_set("America/Bogota");
 	if (!$_POST['oculto']) {
 		$sqlr = "select  MAX(RIGHT(codigo,2)) from tesogastosbancarios  order by codigo Desc";
 		$res = mysqli_query($linkbd, $sqlr);
-		$row = mysqli_fetch_row($res);
+		$row = ($res ? mysqli_fetch_row($res) : null);
 		$_POST['codigo'] = $row[0] + 1;
 		if (strlen($_POST['codigo']) == 1) {
 			$_POST['codigo'] = '0' . $_POST['codigo'];
@@ -192,7 +192,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "Select * from conceptoscontables  where modulo='4' and tipo='GB' order by codigo";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							$i = $row[0];
 							echo "<option value=$row[0] ";
 							if ($i == $_POST['concecont']) {

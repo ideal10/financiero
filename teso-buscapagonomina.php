@@ -3,7 +3,7 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -166,7 +166,7 @@ date_default_timezone_set("America/Bogota");
 			if ($_POST['oculto'] == 2) {
 				$sqlr = "select * from tesoegresos where id_egreso=$_POST[var1]";
 				$resp = mysqli_query($linkbd, $sqlr);
-				$row = mysqli_fetch_row($resp);
+				$row = ($resp ? mysqli_fetch_row($resp) : null);
 				$op = $row[2];
 				$vpa = $row[7];
 				//********Comprobante contable en 000000000000
@@ -180,7 +180,7 @@ date_default_timezone_set("America/Bogota");
 				mysqli_query($linkbd, $sqlr);
 				$sqlr = "select * from tesoegresosnomina_det where id_egreso='$_POST[var1]'";
 				$res = mysqli_query($linkbd, $sqlr);
-				while ($row = mysqli_fetch_row($res)) {
+				while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 					if ($row[3] == 'N') {
 						$sqlru = "update humnomina_det set estado='S' where id_nom=$_POST[var1] and cedulanit=$row[4]";
 						mysqli_query($linkbd, $sqlru);
@@ -215,7 +215,7 @@ date_default_timezone_set("America/Bogota");
 			}
 			$sqlr = "SELECT * FROM tesoegresosnomina WHERE version = 0 $crit1 $crit2 $crit3 ORDER BY id_egreso DESC";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$ntr1 = mysqli_num_rows($resp);
+			$ntr1 = ($resp ? mysqli_num_rows($resp) : 0);
 			$_POST['numtop'] = $ntr1;
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 			$cond2 = "";
@@ -310,7 +310,7 @@ date_default_timezone_set("America/Bogota");
 						</tr>
 					</table>";
 				$nuncilumnas = 0;
-			} elseif (mysqli_num_rows($resp) == 0 || mysqli_num_rows($resp) == '0') {
+			} elseif (($resp ? mysqli_num_rows($resp) : 0) == 0 || ($resp ? mysqli_num_rows($resp) : 0) == '0') {
 				echo "
 					<table class='inicio'>
 						<tr>
@@ -318,7 +318,7 @@ date_default_timezone_set("America/Bogota");
 						</tr>
 					</table>";
 			} else {
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 					$ntr2 = $ntr1;
 
 					echo "<script>document.getElementById('RecEnc').innerHTML = 'Pagos encontrados: $ntr2'</script>";

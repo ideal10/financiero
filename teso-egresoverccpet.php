@@ -10,7 +10,7 @@ require "validaciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 
 if (!checkPermisoLegacy("r", "teso-egreso-ccpet.php")) {
@@ -28,7 +28,7 @@ if ($_POST['oculto'] == '2') {
     $isComision = $_POST['comision'] == "S" ? "S" : "N";
     $sql = "UPDATE tesoordenpago SET medio_pago= $_POST[medioDePago] WHERE id_orden=$_POST[idcomp]";
     $sqlRequest = "SELECT * FROM tesoordenpago_comision WHERE orden_id=$_POST[idcomp]";
-    $request = mysqli_fetch_all(mysqli_query($linkbd, $sqlRequest), MYSQLI_ASSOC);
+    $request = (($__q = mysqli_query($linkbd, $sqlRequest)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
     if (empty($request)) {
         $sqlComision = "INSERT INTO tesoordenpago_comision (orden_id,comision) VALUES($_POST[idcomp],'$isComision')";
     } else {
@@ -264,7 +264,7 @@ if ($_POST['oculto'] == '2') {
         <?php
         $sqlr = "SELECT version FROM configbasica";
         $resr = mysqli_query($linkbd, $sqlr);
-        $rowr = mysqli_fetch_array($resr);
+        $rowr = ($resr ? mysqli_fetch_array($resr) : null);
         $orden = $rowr['version'];
         if ($orden == 2) {
         ?>
@@ -316,12 +316,12 @@ if ($_POST['oculto'] == '2') {
             $_POST['fechafin'] = $fech2[2] . "-" . $fech2[1] . "-" . $fech2[0];
             $sqlr = "select *from cuentapagar where estado='S' ";
             $res = mysqli_query($linkbd, $sqlr);
-            while ($row = mysqli_fetch_row($res)) {
+            while ($row = ($res ? mysqli_fetch_row($res) : null)) {
                 $_POST['cuentapagar'] = $row[1];
             }
             $sqlr = "select * from tesoordenpago ORDER BY id_orden DESC";
             $res = mysqli_query($linkbd, $sqlr);
-            $r = mysqli_fetch_row($res);
+            $r = ($res ? mysqli_fetch_row($res) : null);
             $_POST['maximo'] = $r[0];
             if ($_POST['codrec'] != "" || $_GET['idop'] != "") {
                 if ($_POST['codrec'] != "") {
@@ -333,7 +333,7 @@ if ($_POST['oculto'] == '2') {
                 $sqlr = "select * from tesoordenpago ORDER BY id_orden DESC";
             }
             $res = mysqli_query($linkbd, $sqlr);
-            $r = mysqli_fetch_row($res);
+            $r = ($res ? mysqli_fetch_row($res) : null);
             $_POST['ncomp'] = $r[0];
             $_POST['idcomp'] = $r[0];
             $_POST['vigencia'] = $r[3];
@@ -350,7 +350,7 @@ if ($_POST['oculto'] == '2') {
         $sqlr = "select * from tesoordenpago where id_orden=" . $_POST['ncomp'] . " and tipo_mov='201' ";
         $res = mysqli_query($linkbd, $sqlr);
         $consec = 0;
-        while ($r = mysqli_fetch_row($res)) {
+        while ($r = ($res ? mysqli_fetch_row($res) : null)) {
             $_POST['fecha'] = $r[2];
             $_POST['compcont'] = $r[1];
             $consec = $r[0];
@@ -364,9 +364,9 @@ if ($_POST['oculto'] == '2') {
         }
         $sqlr = "select * from tesoordenpago where id_orden=" . $_POST['ncomp'] . " and tipo_mov='201' ";
         $res = mysqli_query($linkbd, $sqlr);
-        $arrRequest = mysqli_fetch_assoc($res);
+        $arrRequest = ($res ? mysqli_fetch_assoc($res) : null);
         $sqlRp = "SELECT DISTINCT contrato FROM ccpetrp WHERE ccpetrp.vigencia = '$arrRequest[vigencia]' AND ccpetrp.consvigencia = '$arrRequest[id_rp]'";
-        $intContrato = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlRp))['contrato'];
+        $intContrato = (($__q = mysqli_query($linkbd, $sqlRp)) ? mysqli_fetch_assoc($__q) : null)['contrato'];
         preg_match("/([0-9]{4})\-([0-9]{2})\-([0-9]{2})/", $_POST['fecha'], $fecha);
         $fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
         $_POST['fecha'] = $fechaf;
@@ -387,7 +387,7 @@ if ($_POST['oculto'] == '2') {
         if ($_POST['oculto'] != '2') {
             $sqlr = "select * from tesoordenpago where id_orden=$_POST[idcomp] and tipo_mov='201' ";
             $res = mysqli_query($linkbd, $sqlr);
-            while ($r = mysqli_fetch_row($res)) {
+            while ($r = ($res ? mysqli_fetch_row($res) : null)) {
                 $_POST['fecha'] = $r[2];
                 $_POST['idcomp'] = $r[0];
                 preg_match("/([0-9]{4})\-([0-9]{2})\-([0-9]{2})/", $_POST['fecha'], $fecha);
@@ -411,11 +411,11 @@ if ($_POST['oculto'] == '2') {
 
 
             $resp = mysqli_query($linkbd, $sqlr);
-            $row = mysqli_fetch_row($resp);
+            $row = ($resp ? mysqli_fetch_row($resp) : null);
             $_POST['detallecdp'] = $row[2];
             $sqlr = "Select *from tesoordenpago where id_orden=" . $_POST['idcomp'] . " and tipo_mov='201' ";
             $resp = mysqli_query($linkbd, $sqlr);
-            $row = mysqli_fetch_row($resp);
+            $row = ($resp ? mysqli_fetch_row($resp) : null);
             $_POST['tercero'] = $row[6];
             $_POST['user'] = $row[18];
             $_POST['ntercero'] = buscatercero($_POST['tercero']);
@@ -433,12 +433,12 @@ if ($_POST['oculto'] == '2') {
             if ($_POST['movimiento'] == '401') {
                 $sql = "select conceptorden from tesoordenpago where id_orden=$_POST[idcomp] and vigencia=$vigusu and tipo_mov='401' ";
                 $resp1 = mysqli_query($linkbd, $sql);
-                $row1 = mysqli_fetch_row($resp1);
+                $row1 = ($resp1 ? mysqli_fetch_row($resp1) : null);
                 $_POST['detallegreso'] = $row1[0];
             }
             //$_POST[valorcheque]=number_format($_POST[valorcheque],2);
             $sqlComision = "select coalesce(comision,'N') as comision from tesoordenpago_comision where orden_id=$_POST[idcomp]";
-            $_POST['comision'] = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlComision))['comision'];
+            $_POST['comision'] = (($__q = mysqli_query($linkbd, $sqlComision)) ? mysqli_fetch_assoc($__q) : null)['comision'];
             $isDisabled = "disabled";
             if ($_POST['estado'] == "S") {
                 $isDisabled = "";
@@ -540,7 +540,7 @@ if ($_POST['oculto'] == '2') {
                                     $movimientos["201"]["estado"] = "";
                                     $movimientos["401"]["nombre"] = "401-Reversion Total";
                                     $movimientos["401"]["estado"] = "";
-                                    while ($row = mysqli_fetch_row($resultMov)) {
+                                    while ($row = ($resultMov ? mysqli_fetch_row($resultMov) : null)) {
                                         $mov = $movimientos[$row[0]]["nombre"];
                                         $movimientos[$codMovimiento]["estado"] = "selected";
                                         $state = $movimientos[$row[0]]["estado"];
@@ -571,7 +571,7 @@ if ($_POST['oculto'] == '2') {
                                     <?php
                                     $sqlr = "select *from centrocosto where estado='S'";
                                     $res = mysqli_query($linkbd, $sqlr);
-                                    while ($row = mysqli_fetch_row($res)) {
+                                    while ($row = ($res ? mysqli_fetch_row($res) : null)) {
                                         if ("$row[0]" == $_POST['cc']) {
                                             echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
                                         }
@@ -660,10 +660,10 @@ if ($_POST['oculto'] == '2') {
                         $res = mysqli_query($linkbd, $sqlr);
                         $iter = 'saludo1a';
                         $iter2 = 'saludo2';
-                        while ($row = mysqli_fetch_row($res)) {
+                        while ($row = ($res ? mysqli_fetch_row($res) : null)) {
                             $sqlr = "select *from tesoretenciones where id='$row[0]'";
                             $res2 = mysqli_query($linkbd, $sqlr);
-                            $row2 = mysqli_fetch_row($res2);
+                            $row2 = ($res2 ? mysqli_fetch_row($res2) : null);
                             echo "
 									<input type='hidden' name='dndescuentos[]' value='$row2[2]'/ >
 									<input type='hidden' name='ddescuentos[]' value='$row[0]'/>
@@ -758,7 +758,7 @@ if ($_POST['oculto'] == '2') {
                         $iter = 'saludo1a';
                         $iter2 = 'saludo2';
                         $cr = 0;
-                        while ($rowd = mysqli_fetch_row($resd)) {
+                        while ($rowd = ($resd ? mysqli_fetch_row($resd) : null)) {
                             $nresult = buscaNombreCuentaCCPET($rowd[1], 1);
                             echo "<tr class=$iter>
 												<td >
@@ -808,24 +808,24 @@ if ($_POST['oculto'] == '2') {
             $maxVersion = ultimaVersionGastosCCPET();
             $sqlr = "select * from tesoordenpago_det where id_orden=$_POST[idcomp] and tipo_mov='201' ";
             $res = mysqli_query($linkbd, $sqlr);
-            while ($r = mysqli_fetch_row($res)) {
+            while ($r = ($res ? mysqli_fetch_row($res) : null)) {
                 $consec = $r[0];
 
                 $sqlNomSec = "SELECT nombre FROM pptoseccion_presupuestal WHERE id_seccion_presupuestal = '$r[15]' ";
                 $resNomSec = mysqli_query($linkbd, $sqlNomSec);
-                $rowNomSec = mysqli_fetch_row($resNomSec);
+                $rowNomSec = ($resNomSec ? mysqli_fetch_row($resNomSec) : null);
 
                 $sqlVigencia = "SELECT nombre FROM ccpet_vigenciadelgasto WHERE codigo = '$r[12]'";
                 $resVigencia = mysqli_query($linkbd, $sqlVigencia);
-                $rowVigencia = mysqli_fetch_row($resVigencia);
+                $rowVigencia = ($resVigencia ? mysqli_fetch_row($resVigencia) : null);
 
                 $sqlrNomProy = "SELECT nombre FROM ccpproyectospresupuesto WHERE codigo = '$r[14]'";
                 $respNomProy = mysqli_query($linkbd, $sqlrNomProy);
-                $rowNomProy = mysqli_fetch_row($respNomProy);
+                $rowNomProy = ($respNomProy ? mysqli_fetch_row($respNomProy) : null);
 
                 $sqlrIndPro = "SELECT producto FROM ccpetproductos WHERE codigo_indicador = '$r[10]'";
                 $respIndPro = mysqli_query($linkbd, $sqlrIndPro);
-                $rowNomIndPro = mysqli_fetch_row($respIndPro);
+                $rowNomIndPro = ($respIndPro ? mysqli_fetch_row($respIndPro) : null);
                 $indpro = $rowNomIndPro[0];
 
 
@@ -834,12 +834,12 @@ if ($_POST['oculto'] == '2') {
                 if ($primerDigitoCpc < 5) {
                     $sqlrBienesT = "SELECT titulo FROM ccpetbienestransportables WHERE grupo = '$r[9]'";
                     $respBienesT = mysqli_query($linkbd, $sqlrBienesT);
-                    $rowBienesT = mysqli_fetch_row($respBienesT);
+                    $rowBienesT = ($respBienesT ? mysqli_fetch_row($respBienesT) : null);
                     $nomCpc = $rowBienesT[0];
                 } else {
                     $sqlrServicio = "SELECT titulo FROM ccpetservicios WHERE grupo = '$r[9]'";
                     $respServicio = mysqli_query($linkbd, $sqlrServicio);
-                    $rowServicio = mysqli_fetch_row($respServicio);
+                    $rowServicio = ($respServicio ? mysqli_fetch_row($respServicio) : null);
                     $nomCpc = $rowServicio[0];
                 }
 
@@ -884,7 +884,7 @@ if ($_POST['oculto'] == '2') {
                 $_POST['totalc'] = 0;
                 $iter = 'saludo1a';
                 $iter2 = 'saludo2';
-                for ($x = 0; $x < count($_POST['dseccion']); $x++) {
+                for ($x = 0; $x < count(is_array($_POST['dseccion'] ?? null) ? $_POST['dseccion'] : []); $x++) {
                     echo "
 							<input type='hidden' name='dseccion[]' value='" . $_POST['dseccion'][$x] . "'/>
 							<input type='hidden' name='dmediopago[]' value='" . $_POST['dmediopago'][$x] . "'/>

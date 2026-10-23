@@ -2,7 +2,7 @@
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 titlepag();
 $linkbd = conectar_v7();
@@ -143,14 +143,14 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		$_POST['vigencia'] = $vigencia;
 		$sqlr = "select *from cuentacaja where estado='S' and vigencia=" . $vigusu;
 		$res = mysqli_query($linkbd, $sqlr);
-		while ($row = mysqli_fetch_row($res)) {
+		while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 
 			$_POST['cuentacaja'] = $row[1];
 		}
 
 		$sqlr = "select * from tesosinrecaudos ORDER BY id_recaudo DESC";
 		$res = mysqli_query($linkbd, $sqlr);
-		$r = mysqli_fetch_row($res);
+		$r = ($res ? mysqli_fetch_row($res) : null);
 		$_POST['maximo'] = $r[0];
 		$_POST['ncomp'] = $_GET['idrecaudo'];
 		$check1 = "checked";
@@ -161,7 +161,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		$sqlr = "select * from tesosinrecaudos where id_recaudo=" . $_POST['ncomp'];
 		$res = mysqli_query($linkbd, $sqlr);
 		$consec = 0;
-		while ($r = mysqli_fetch_row($res)) {
+		while ($r = ($res ? mysqli_fetch_row($res) : null)) {
 
 			$_POST['fecha'] = date('d/m/Y', strtotime($r[2]));
 			$_POST['compcont'] = $r[1];
@@ -179,7 +179,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 	$sqlr = "select *from tesosinrecaudos where tesosinrecaudos.id_recaudo=$_POST[idcomp] ";
 	$_POST['encontro'] = "";
 	$res = mysqli_query($linkbd, $sqlr);
-	while ($row = mysqli_fetch_row($res)) {
+	while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 
 		$_POST['concepto'] = $row[6];
 		$_POST['valorecaudo'] = $row[5];
@@ -296,7 +296,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			$_POST['dfuente'] = array();
 			$_POST['dvalores'] = array();
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($res)) {
+			while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 				$_POST['dcoding'][] = $row[2];
 				$_POST['dncoding'][] = buscaingreso($row[2]);
 				$_POST['dfuente'][] = $row[6];
@@ -355,7 +355,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				$co = "saludo1a";
 				$co2 = "saludo2";
 
-				for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+				for ($x = 0; $x < count(is_array($_POST['dcoding'] ?? null) ? $_POST['dcoding'] : []); $x++) {
 
 					echo "
 

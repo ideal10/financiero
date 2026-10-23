@@ -2,7 +2,7 @@
 	require_once 'PHPExcel/Classes/PHPExcel.php';
 	require "comun.inc";
 	require "funciones.inc";
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
 ?>
 <?php
 
@@ -79,7 +79,7 @@
 	->setCellValue('E3', 'Estado');
 	
     $i=4;
-    for($xx=0; $xx<count($_POST['notaBancaria']); $xx++)
+    for($xx=0; $xx<count(is_array($_POST['notaBancaria'] ?? null) ? $_POST['notaBancaria'] : []); $xx++)
     {
 		$estadoContrato='';
 

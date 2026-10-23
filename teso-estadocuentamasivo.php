@@ -5,7 +5,7 @@
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -203,7 +203,7 @@ date_default_timezone_set("America/Bogota");
 					$tasam[2] = $r[8];
 					$tasam[3] = $r[9];
 					$tasamoratoria[0] = 0;
-					ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechaav], $fecha);
+					preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fechaav] ?? ''), $fecha);
 					//$fechaactual=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 					//echo $fecha[2];
 					if ($fecha[2] <= 3) {
@@ -225,7 +225,7 @@ date_default_timezone_set("America/Bogota");
 					$_POST[descuento] = 0;
 					$condes = 0;
 					//***** BUSCAR FECHAS DE INCENTIVOS
-					ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechaav], $fecha);
+					preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fechaav] ?? ''), $fecha);
 					$fechaactual = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 					$sqlr = "select *from tesodescuentoincentivo where vigencia=" . $vigusu . " and ingreso='01' and estado='S'";
 					$res = mysql_query($sqlr, $linkbd);
@@ -282,7 +282,7 @@ date_default_timezone_set("America/Bogota");
 					$tasam[2] = $r[8];
 					$tasam[3] = $r[9];
 					$tasamoratoria[0] = 0;
-					ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechaav], $fecha);
+					preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fechaav] ?? ''), $fecha);
 					//$fechaactual=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 					//echo $fecha[2];
 					if ($fecha[2] <= 3) {
@@ -299,7 +299,7 @@ date_default_timezone_set("America/Bogota");
 						}
 					}
 					$_POST[tasamora] = $tasamoratoria[0];
-					ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechaav], $fecha);
+					preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fechaav] ?? ''), $fecha);
 					$fechaactual = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 					$sqlr = "select *from tesodescuentoincentivo where vigencia=" . $vigusu . " and ingreso='01' and estado='S'";
 					$res = mysql_query($sqlr, $linkbd);
@@ -552,7 +552,7 @@ date_default_timezone_set("America/Bogota");
 					</td>
 				</tr>
 				<?php
-				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechaav], $fecha);
+				preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fechaav] ?? ''), $fecha);
 				$fechaactual = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 				// $tasaintdiaria=(pow((1+$_POST[tasamora]/100),(1/365))-1);
 				$tasaintdiaria = ($_POST[tasamora] / 100);
@@ -749,7 +749,7 @@ date_default_timezone_set("America/Bogota");
 				}
 
 				$xx = 0;
-				$varconta = count($_POST[dvigencias]);
+				$varconta = count(is_array($_POST[dvigencias] ?? null) ? $_POST[dvigencias] : []);
 				$xy = 0;
 				while ($xx < $varconta) {
 					$sumatotal = 0;

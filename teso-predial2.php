@@ -261,7 +261,7 @@ date_default_timezone_set("America/Bogota");
 			$tasam[2] = $r[8];
 			$tasam[3] = $r[9];
 			$tasamoratoria[0] = 0;
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+			preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
 			//$fechaactual=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 			//$fecha[2]=round($fecha[2],0);
 			//echo "<br>ve:".round($fecha[2],0);
@@ -287,7 +287,7 @@ date_default_timezone_set("America/Bogota");
 			$_POST[descuento] = 0;
 			$condes = 0;
 			//***** BUSCAR FECHAS DE INCENTIVOS
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+			preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
 			$fechaactual = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 			$sqlr = "select *from tesodescuentoincentivo where vigencia='$vigusu' and ingreso='01' and estado='S'";
 			$res = mysql_query($sqlr, $linkbd);
@@ -369,7 +369,7 @@ date_default_timezone_set("America/Bogota");
 			$tasam[2] = $r[8];
 			$tasam[3] = $r[9];
 			$tasamoratoria[0] = 0;
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechaav], $fecha);
+			preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fechaav] ?? ''), $fecha);
 			//$fechaactual=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 			//echo $fecha[2];
 			if ($fecha[2] <= 3) {
@@ -386,7 +386,7 @@ date_default_timezone_set("America/Bogota");
 				}
 			}
 			$_POST[tasamora] = $tasamoratoria[0];
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechaav], $fecha);
+			preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fechaav] ?? ''), $fecha);
 			$fechaactual = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 			$condes = 0;
 			$sqlr = "select *from tesodescuentoincentivo where vigencia='$vigusu' and ingreso='01' and estado='S'";
@@ -671,7 +671,7 @@ date_default_timezone_set("America/Bogota");
 				<input type='hidden' name='buscarvig' id='buscarvig'>
 				<?php
 				ini_set('max_execution_time', 7200);
-				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechaav], $fecha);
+				preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fechaav] ?? ''), $fecha);
 				$fechaactual = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 				//$tasaintdiaria=(pow((1+$_POST[tasamora]/100),(1/365))-1); Compuesta
 				$tasaintdiaria = ($_POST[tasamora] / 100);
@@ -1026,7 +1026,7 @@ date_default_timezone_set("America/Bogota");
 				$sqlr = "UPDATE tesoautorizapredial_det SET estado='N' WHERE id_auto=$_POST[var2]";
 				mysql_query($sqlr, $linkbd);
 			}
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+			preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
 			$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 			$_POST[numpredial] = selconsecutivo('tesoliquidapredial', 'idpredial');
 			$sqlr = "insert into tesoliquidapredial (idpredial,codigocatastral,fecha,vigencia,tercero,tasamora,descuento,tasapredial,totaliquida,totalpredial,totalbomb,totalmedio,totalinteres, intpredial, intbomb,intmedio,totaldescuentos,concepto,estado,ord,tot) values ('$_POST[numpredial]','$_POST[catastral]','$fechaf','$vigusu', '$_POST[tercero]',$_POST[tasamora],$_POST[descuento],$_POST[tasa],$_POST[totliquida],$_POST[totpredial], $_POST[totbomb],$_POST[totamb] ,$_POST[totint],$_POST[intpredial],$_POST[intbomb],$_POST[intamb],$_POST[totdesc],'" . utf8_decode("A�os Liquidados:" . $ageliqui) . "','S','$_POST[ord]','$_POST[tot]')";
@@ -1036,8 +1036,8 @@ date_default_timezone_set("America/Bogota");
 			} else {
 				$idp = $_POST[numpredial];
 				echo "<input name='idpredial' value='$idp' type='hidden' >";
-				for ($y = 0; $y < count($_POST[dselvigencias]); $y++) {
-					for ($x = 0; $x < count($_POST[dvigencias]); $x++) {
+				for ($y = 0; $y < count(is_array($_POST[dselvigencias] ?? null) ? $_POST[dselvigencias] : []); $y++) {
+					for ($x = 0; $x < count(is_array($_POST[dvigencias] ?? null) ? $_POST[dvigencias] : []); $x++) {
 						if ($_POST[dvigencias][$x] == $_POST[dselvigencias][$y]) {
 							$sqlr = "insert into tesoliquidapredial_det (idpredial,vigliquidada,avaluo,tasav,predial,intpredial,bomberil, intbomb,medioambiente,intmedioambiente,descuentos,totaliquidavig,estado) values ('$idp','" . $_POST[dvigencias][$x] . "'," . $_POST[dvaloravaluo][$x] . "," . $_POST[dtasavig][$x] . "," . $_POST[dpredial][$x] . "," . $_POST[ditpredial][$x] . "," . $_POST[dimpuesto1][$x] . "," . $_POST[dinteres1][$x] . "," . $_POST[dimpuesto2][$x] . "," . $_POST[dinteres2][$x] . "," . $_POST[ddescuentos][$x] . "," . $_POST[dhavaluos][$x] . ",'S')";
 							mysql_query($sqlr, $linkbd);

@@ -5,7 +5,7 @@
 	require "funciones.inc";
     ini_set('max_execution_time',99999999);
     header("Content-type: application/json");
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$linkbd=conectar_v7();
 	$linkbd -> set_charset("utf8");
 
@@ -104,14 +104,14 @@
 	$crit3 = '';
 	$sqlrBase = "SELECT base FROM redglobal WHERE base = 'u657666394_alcaldiarosa'";
 	$respBase = mysqli_query($linkbd, $sqlrBase);
-	$rowBase = mysqli_fetch_row($respBase);
+	$rowBase = ($respBase ? mysqli_fetch_row($respBase) : null);
 	if($rowBase[0]=='u657666394_alcaldiarosa'){
 		$crit3=" and tesoliquidapredial.idpredial != 568 ";
 	}
 	$sqlr="select *from tesoliquidapredial,tesoliquidapredial_det, tesoreciboscaja where tesoliquidapredial.estado<>'' and tesoreciboscaja.fecha BETWEEN '$fechaf' AND '$fechaf2' and tesoreciboscaja.id_recaudo=tesoliquidapredial_det.idpredial and tesoreciboscaja.tipo='1' and tesoreciboscaja.estado!='N' and tesoliquidapredial.idpredial=tesoliquidapredial_det.idpredial $crit3 order by tesoliquidapredial.idpredial ASC";
 	$resp = mysqli_query($linkbd, $sqlr);
 	//echo $_POST[conanul]."hola";
-	while ($row =mysqli_fetch_assoc($resp))
+	while ($row =($resp ? mysqli_fetch_assoc($resp) : null))
 	{
 		$scrit="";
 		if($_GET['conanulados']!='S')
@@ -120,12 +120,12 @@
 		}
 		$sq="select id_recibos,estado, fecha from tesoreciboscaja where tipo='1' and id_recaudo='".$row['idpredial']."'".$scrit;
 		$re = mysqli_query($linkbd, $sq);
-		$row1 =mysqli_fetch_array($re);
+		$row1 =($re ? mysqli_fetch_array($re) : null);
 		$tercero=buscatercero($row['tercero']);
 
 		$sq2="select avaluo from tesoprediosavaluos where codigocatastral='".$row['codigocatastral']."' and vigencia='".$row['vigliquidada']."'";
 		$re2 = mysqli_query($linkbd, $sq2);
-		$row2 =mysqli_fetch_array($re2);
+		$row2 =($re2 ? mysqli_fetch_array($re2) : null);
 		if($row1[0]!='')
 		{
 			$predial = 0;
@@ -134,7 +134,7 @@
 
 			$sqlrDesc = "SELECT descuentointpredial, descuentointbomberil, descuentointambiental FROM tesoliquidapredial_desc WHERE id_predial=".$row['idpredial']." AND vigencia=".$row['vigliquidada']."";
 			$respDesc = mysqli_query($linkbd, $sqlrDesc);
-			$rowDesc = mysqli_fetch_row($respDesc);
+			$rowDesc = ($respDesc ? mysqli_fetch_row($respDesc) : null);
 
 			$intpredial = $row['intpredial']-$rowDesc[0];
 			$intbomberil = $row['intbomb']-$rowDesc[1];

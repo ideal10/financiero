@@ -4,7 +4,7 @@
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 ?>
 <html xmlns="http://www.w3.org/1999/xhtml">
@@ -269,7 +269,7 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 				while ($r = mysql_fetch_row($res)) {
 					$consec = $r[0];
 					$fec = $r[10];
-					ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $r[10], $fecha);
+					preg_match("/([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})/", (string)($r[10] ?? ''), $fecha);
 					$fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 					$_POST[fecha] = $fechaf;
 					if ($r[3] != '') {
@@ -607,9 +607,9 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 					$totalpagar = 0;
 					//		echo "v:".$_POST[valor];
 					$linkbd = conectar_bd();
-					ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+					preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
 					$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-					for ($x = 0; $x < count($_POST[ddescuentos]); $x++) {
+					for ($x = 0; $x < count(is_array($_POST[ddescuentos] ?? null) ? $_POST[ddescuentos] : []); $x++) {
 						$tm = strlen($_POST[ddescuentos][$x]);
 						if (substr($_POST[ddescuentos][$x], 0, 1) == 'R') {
 							// $sqlr="select *from tesoretenciones_det where codigo='".$_POST[ddescuentos][$x]."' ";
@@ -718,7 +718,7 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 				//  echo "oculto".$_POST[oculto];
 				if ($_POST[oculto] == '2') {
 					$linkbd = conectar_bd();
-					ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+					preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
 					$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 					$bloq = bloqueos($_SESSION[cedulausu], $fechaf);
 					//	echo "$bloq  ".$_POST[fecha];
@@ -727,7 +727,7 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 							$esta = 1;
 						if ($_POST[estado] == 'N')
 							$esta = 0;
-						ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+						preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
 						$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 						$linkbd = conectar_bd();
 						$sqlr = "delete from tesopagotercerosvigant where id_pago=$_POST[idcomp]";
@@ -748,7 +748,7 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 						$sqlr = "insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($_POST[idcomp] ,15,'$fechaf','$_POST[concepto]',0,$totalpagar,$totalpagar,0,'$esta')";
 						mysql_query($sqlr, $linkbd);
 						//echo "<br>C:".count($_POST[mddescuentos]);
-						for ($x = 0; $x < count($_POST[ddescuentos]); $x++) {
+						for ($x = 0; $x < count(is_array($_POST[ddescuentos] ?? null) ? $_POST[ddescuentos] : []); $x++) {
 							$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('15 $_POST[idcomp]','" . $_POST[dcontable][$x] . "','" . $_POST[tercero] . "','" . $_POST[cc] . "','PAGO RECAUDO A VIG ANTERIOR MES " . $meses[$_POST[mes]] . "','$_POST[ncheque]$_POST[ntransfe]'," . $_POST[dvalores][$x] . ",0,'$esta','" . $vigusu . "')";
 							//	echo "$sqlr <br>";
 							mysql_query($sqlr, $linkbd);

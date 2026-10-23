@@ -4,7 +4,7 @@
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -154,13 +154,13 @@ date_default_timezone_set("America/Bogota");
 		$_POST['vigencia'] = $vigencia;
 		$sqlr = "select *from cuentacaja where estado='S' and vigencia=" . $_SESSION["vigencia"];
 		$res = mysqli_query($linkbd, $sqlr);
-		while ($row = mysqli_fetch_row($res)) {
+		while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 			$_POST['cuentacaja'] = $row[1];
 		}
 		$sqlr = "select count(fechacierre) from tesocierrecaja";
 		$res = mysqli_query($linkbd, $sqlr);
 		$consec = 0;
-		while ($r = mysqli_fetch_row($res)) {
+		while ($r = ($res ? mysqli_fetch_row($res) : null)) {
 			$consec = $r[0];
 		}
 		$consec += 1;
@@ -178,7 +178,7 @@ date_default_timezone_set("America/Bogota");
 		$sqlr = "select *from tesocierrecaja where fechacierre='" . $fechab . "'";
 		//echo $sqlr;
 		$resp = mysqli_query($linkbd, $sqlr);
-		$row2 = mysqli_fetch_row($resp);
+		$row2 = ($resp ? mysqli_fetch_row($resp) : null);
 		$_POST['billetes'] = $row2[3];
 		$_POST['monedas'] = $row2[4];
 		$_POST['cheques'] = $row2[5];
@@ -287,13 +287,13 @@ date_default_timezone_set("America/Bogota");
 					$sqlr = "select MAX(id_recibos), MIN(id_recibos)from tesoreciboscaja where tesoreciboscaja.estado<>'' " . $crit1 . $crit2 . " order by tesoreciboscaja.id_recibos";
 					//echo $sqlr;
 					$resp = mysqli_query($linkbd, $sqlr);
-					$row2 = mysqli_fetch_row($resp);
+					$row2 = ($resp ? mysqli_fetch_row($resp) : null);
 					$_POST['inicial'] = $row2[0];
 					$_POST['inicial2'] = $row2[1];
 					$sqlr = "select *from tesoreciboscaja where tesoreciboscaja.estado='S' " . $crit1 . $crit2 . " order by tesoreciboscaja.id_recibos";
 					// echo "<div><div>sqlr:".$sqlr."</div></div>";
 					$resp = mysqli_query($linkbd, $sqlr);
-					$ntr = mysqli_num_rows($resp);
+					$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 					$con = 1;
 					$cuentaefe = 0;
 					$cuentaban = 0;
@@ -313,14 +313,14 @@ date_default_timezone_set("America/Bogota");
 					$detalles = array();
 					//echo "<br>".$sqlr;
 					$cd = 0;
-					while ($row = mysqli_fetch_row($resp)) {
+					while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 						$ti = "";
 						//**********discriminando los recibos
 						if ('3' == $row[10]) {
 							$sqlr2 = "Select *from tesoingresos,tesorecaudos_det  where tesorecaudos_det.ingreso=tesoingresos.codigo and tesorecaudos_det.id_recaudo=$row[4]";
 							$ti = 'Otros Recaudos';
 							$res = mysqli_query($linkbd, $sqlr2);
-							while ($row2 = mysqli_fetch_row($res)) {
+							while ($row2 = ($res ? mysqli_fetch_row($res) : null)) {
 								echo "<tr class='$iter'><td>$row[0]</td><td>$row[2]</td><td>$row[4]</td><td>$row2[1]</td><td>" . number_format($row2[8], 2) . "</td><td >" . $ti . "</td><td>" . $row[5] . "</td></tr>";
 								$detalles[$cd][0] = $row2[7];
 								$detalles[$cd][2] = $row2[8];
@@ -332,7 +332,7 @@ date_default_timezone_set("America/Bogota");
 							$sqlr2 = "Select *from tesoingresos_det,tesoindustria_det  where '02'=tesoingresos_det.codigo and tesoindustria_det.id_industria=$row[4]";
 							$ti = 'Industria y Comercio';
 							$res = mysqli_query($linkbd, $sqlr2);
-							while ($row2 = mysqli_fetch_row($res)) {
+							while ($row2 = ($res ? mysqli_fetch_row($res) : null)) {
 								if ($row2[2] == '04') {
 									$nvdesc = $row2[9] - $row2[12] + $row2[13];
 									$detalles[$cd][0] = '02-04';
@@ -364,7 +364,7 @@ date_default_timezone_set("America/Bogota");
 							$sqlr2 = "Select *from tesoingresos_det,tesoliquidapredial_det  where 'P01'=tesoingresos_det.concepto and tesoliquidapredial_det.idpredial=$row[4]";
 							// echo "<br>".$sqlr2;
 							$res = mysqli_query($linkbd, $sqlr2);
-							while ($row2 = mysqli_fetch_row($res)) {
+							while ($row2 = ($res ? mysqli_fetch_row($res) : null)) {
 								$vdesc = $row2[18];
 								$pdesc = $vdesc / ($row2[12] + $row2[14]);
 								$nvdesc = $row2[12] - ($row2[12] * $pdesc);
@@ -478,7 +478,7 @@ date_default_timezone_set("America/Bogota");
 
 		echo "</table>";
 
-		$cv = count($detalles);
+		$cv = count(is_array($detalles ?? null) ? $detalles : []);
 		$acumula = array();
 		$nombresi = array();
 		$calculando = array();
@@ -508,7 +508,7 @@ date_default_timezone_set("America/Bogota");
 			$y = 0;
 			$suming = 0;
 			//	 echo $sqlr;
-			while ($row = mysqli_fetch_row($res))
+			while ($row = ($res ? mysqli_fetch_row($res) : null))
 			//	  $cv=count($acumula);
 			//for ($y=0;$y<$cv;$y++)
 			{

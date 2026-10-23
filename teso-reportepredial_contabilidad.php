@@ -4,7 +4,7 @@
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 ?>
 <html xmlns="http://www.w3.org/1999/xhtml">
 
@@ -218,7 +218,7 @@ session_start();
 				$tasam[3] = $r[9];
 				$tasamoratoria[0] = 0;
 
-				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+				preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
 				//			$fechaactual=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 				//$fecha[2]=round($fecha[2],0);
 				//echo "<br>ve:".round($fecha[2],0);
@@ -247,7 +247,7 @@ session_start();
 				$_POST[predial] = 0;
 				$_POST[descuento] = 0;
 				//***** BUSCAR FECHAS DE INCENTIVOS
-				ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+				preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
 				$fechaactual = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 				$sqlr = "select *from tesodescuentoincentivo where vigencia=" . $vigusu . " and ingreso='01' and estado='S'";
 				$res = mysql_query($sqlr, $linkbd);
@@ -387,7 +387,7 @@ session_start();
 						</tr>
 						<?php
 
-						ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+						preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
 						$fechaactual = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 						if ($_POST[buscav] == '1') {
 							$_POST[totliquida2] = 0;

@@ -4,7 +4,7 @@ header("Content-Type: text/html;charset=utf8");
 require 'comun.inc';
 require 'funciones.inc';
 require 'conversor.php';
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -211,7 +211,7 @@ date_default_timezone_set("America/Bogota");
 			$_POST['vigencia'] = $vigencia;
 			$sqlr = "select valor_inicial,descripcion_valor from dominios where nombre_dominio='INGRESOS_IDENTIFICAR'";
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($res)) {
+			while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 				$_POST['codingreso'] = $row[0];
 				$_POST['ningreso'] = $row[1];
 			}
@@ -220,7 +220,7 @@ date_default_timezone_set("America/Bogota");
 			if (!$_POST['oculto']) {
 				$sqlr = "select max(id_recaudo) from  tesosinidentificar";
 				$res = mysqli_query($linkbd, $sqlr);
-				$r = mysqli_fetch_row($res);
+				$r = ($res ? mysqli_fetch_row($res) : null);
 				$_POST['maximo'] = $r[0];
 			}
 			//*********** 11050501	CAJA PRINCIPAL esta es la cuenta que va a credito en todas las consignacones
@@ -230,7 +230,7 @@ date_default_timezone_set("America/Bogota");
 				$_POST['vigencia'] = $vigencia;
 				$sqlr = "select *from cuentacaja where estado='S' and vigencia=" . $vigusu;
 				$res = mysqli_query($linkbd, $sqlr);
-				while ($row = mysqli_fetch_row($res)) {
+				while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 					$_POST['cuentacaja'] = $row[1];
 				}
 				if (!$_POST['oculto']) {
@@ -239,7 +239,7 @@ date_default_timezone_set("America/Bogota");
 					$cont = 0;
 					$_POST['idcomp'] = $_GET['idrecaudo'];
 					$total = 0;
-					while ($row = mysqli_fetch_row($res)) {
+					while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 						$p1 = substr($row[2], 0, 4);
 						$p2 = substr($row[2], 5, 2);
 						$p3 = substr($row[2], 8, 2);
@@ -258,14 +258,14 @@ date_default_timezone_set("America/Bogota");
 						$cont = $cont + 1;
 						$sqlcu = "select TB1.razonsocial,TB3.nombre,TB2.cuenta,TB2.ncuentaban,TB2.tipo,TB2.tercero from terceros TB1,tesobancosctas TB2,cuentasnicsp TB3 where TB2.tercero=TB1.cedulanit and TB2.estado='S'  AND TB3.cuenta=TB2.cuenta AND TB2.ncuentaban='$row[5]'";
 						$rescu = mysqli_query($linkbd, $sqlcu);
-						$rowcu = mysqli_fetch_row($rescu);
+						$rowcu = ($rescu ? mysqli_fetch_row($rescu) : null);
 						$_POST['nbanco'] = $rowcu[1];
 						$_POST['banco'] = $rowcu[2];
 						$_POST['ter'] = $rowcu[5];
 					}
 					$sqlr = "SELECT estado FROM `tesosinidentificar` WHERE id_recaudo=$_GET[idrecaudo]";
 					$res = mysqli_query($linkbd, $sqlr);
-					$row = mysqli_fetch_row($res);
+					$row = ($res ? mysqli_fetch_row($res) : null);
 					if ($row[0] == "S" || $row[0] == "P") {
 						$_POST['estado'] = "ACTIVO";
 						$_POST['tipomovimiento'] = 201;
@@ -382,7 +382,7 @@ date_default_timezone_set("America/Bogota");
 											$movimientos["401"]["estado"] = "";
 											$movimientos["402"]["nombre"] = "402-Reversion Parcial";
 											$movimientos["402"]["estado"] = "";
-											while ($row = mysqli_fetch_row($resultMov)) {
+											while ($row = ($resultMov ? mysqli_fetch_row($resultMov) : null)) {
 												$mov = $movimientos[$row[0]]["nombre"];
 												$movimientos[$codMovimiento]["estado"] = "selected";
 												$state = $movimientos[$row[0]]["estado"];
@@ -436,7 +436,7 @@ date_default_timezone_set("America/Bogota");
 											<?php
 											$sqlr = "select *from centrocosto where estado='S'";
 											$res = mysqli_query($linkbd, $sqlr);
-											while ($row = mysqli_fetch_row($res)) {
+											while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 												if ($row[0] == $_POST['cc']) {
 													echo "<option value='$row[0]' SELECTED>" . $row[0] . " - " . $row[1] . "</option>";
 												} else {
@@ -574,12 +574,12 @@ date_default_timezone_set("America/Bogota");
 						unset($_POST['dvalores']);
 						$sqlr = "SELECT ingreso, valor FROM tesosinidentificar_det WHERE id_recaudo='$_POST[idcomp]' AND tipo_mov='$_POST[tipomovimiento]'";
 						$res = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 							$_POST['dcoding'][] = $row[0];
 							$_POST['dncoding'][] = buscaingresoPorIdentificar($row[0]);
 							$_POST['dvalores'][] = $row[1];
 						}
-						for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+						for ($x = 0; $x < count(is_array($_POST['dcoding'] ?? null) ? $_POST['dcoding'] : []); $x++) {
 							echo "<tr>
 												<td class='saludo1' style='width:8%;'>
 													<input name='dcoding[]' value='" . $_POST['dcoding'][$x] . "' type='text' style='width:100%;' readonly>
@@ -648,20 +648,20 @@ date_default_timezone_set("America/Bogota");
 
 					echo "<input type='hidden' name='ncomp' value='$consec'>";
 					//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
-					for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+					for ($x = 0; $x < count(is_array($_POST['dcoding'] ?? null) ? $_POST['dcoding'] : []); $x++) {
 						//***** BUSQUEDA INGRESO ********
 						$sqlri = "Select * from tesoingresos_det where codigo='" . $_POST['dcoding'][$x] . "' and vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '" . $_POST['dcoding'][$x] . "')";
 						$resi = mysqli_query($linkbd, $sqlri);
-						while ($rowi = mysqli_fetch_row($resi)) {
+						while ($rowi = ($resi ? mysqli_fetch_row($resi) : null)) {
 							//**** busqueda concepto contable*****
 							$sq = "select fechainicial from conceptoscontables_det where codigo=" . $rowi[2] . " and modulo='4' and tipo='C' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
 							$re = mysqli_query($linkbd, $sq);
-							while ($ro = mysqli_fetch_assoc($re)) {
+							while ($ro = ($re ? mysqli_fetch_assoc($re) : null)) {
 								$_POST['fechacausa'] = $ro["fechainicial"];
 							}
 							$sqlrc = "Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo=" . $rowi[2] . " and tipo='C' and fechainicial='" . $_POST['fechacausa'] . "'";
 							$resc = mysqli_query($linkbd, $sqlrc);
-							while ($rowc = mysqli_fetch_row($resc)) {
+							while ($rowc = ($resc ? mysqli_fetch_row($resc) : null)) {
 								$porce = $rowi[5];
 								if ($_POST['cc'] == $rowc[5]) {
 									if ($rowc[7] == 'S') {
@@ -689,7 +689,7 @@ date_default_timezone_set("America/Bogota");
 					$idrec = mysqli_insert_id($linkbd);
 					//echo "Conc: $sqlr <br>";
 					//************** insercion de consignaciones **************
-					for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+					for ($x = 0; $x < count(is_array($_POST['dcoding'] ?? null) ? $_POST['dcoding'] : []); $x++) {
 						if ($_POST['tipomovimiento'] == '201') {
 							$estaw = 'S';
 						} else {

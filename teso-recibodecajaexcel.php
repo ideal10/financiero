@@ -2,7 +2,7 @@
 require_once 'PHPExcel/Classes/PHPExcel.php';
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 $objPHPExcel = new PHPExcel();
@@ -84,11 +84,11 @@ $objPHPExcel->setActiveSheetIndex(0)
 
     $i=4;
 
-    for($x = 0; $x < count($_POST['nreciboE']); $x++ )
+    for($x = 0; $x < count(is_array($_POST['nreciboE'] ?? null) ? $_POST['nreciboE'] : []); $x++ )
     {
         $sqlr = "SELECT direccion FROM terceros WHERE cedulanit = '{$_POST['numContribuyenteE'][$x]}'";
 		$resp = mysqli_query($linkbd, $sqlr);
-		$row = mysqli_fetch_row($resp);
+		$row = ($resp ? mysqli_fetch_row($resp) : null);
         $varDireccion = $row[0];
         $valorEditado = trim($_POST['valorE'][$x]);
         $valorEditado = str_replace(',', '', $valorEditado);

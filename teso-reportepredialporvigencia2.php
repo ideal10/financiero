@@ -215,7 +215,7 @@ date_default_timezone_set("America/Bogota");
 			$tasam[2] = $r[8];
 			$tasam[3] = $r[9];
 			$tasamoratoria[0] = 0;
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+			preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
 			//$fechaactual=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 			//$fecha[2]=round($fecha[2],0);
 			//echo "<br>ve:".round($fecha[2],0);
@@ -241,7 +241,7 @@ date_default_timezone_set("America/Bogota");
 			$_POST[descuento] = 0;
 			$condes = 0;
 			//***** BUSCAR FECHAS DE INCENTIVOS
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+			preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
 			$fechaactual = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 			$sqlr = "select *from tesodescuentoincentivo where vigencia='$vigusu' and ingreso='01' and estado='S'";
 			$res = mysql_query($sqlr, $linkbd);
@@ -319,7 +319,7 @@ date_default_timezone_set("America/Bogota");
 			$tasam[2] = $r[8];
 			$tasam[3] = $r[9];
 			$tasamoratoria[0] = 0;
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechaav], $fecha);
+			preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fechaav] ?? ''), $fecha);
 			//$fechaactual=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 			//echo $fecha[2];
 			if ($fecha[2] <= 3) {
@@ -336,7 +336,7 @@ date_default_timezone_set("America/Bogota");
 				}
 			}
 			$_POST[tasamora] = $tasamoratoria[0];
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechaav], $fecha);
+			preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fechaav] ?? ''), $fecha);
 			$fechaactual = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 			$condes = 0;
 			$sqlr = "select *from tesodescuentoincentivo where vigencia='$vigusu' and ingreso='01' and estado='S'";
@@ -501,7 +501,7 @@ date_default_timezone_set("America/Bogota");
 							ob_flush();
 							usleep(5);
 							//************************************************************************************
-							ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechaav], $fecha);
+							preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fechaav] ?? ''), $fecha);
 							$fechaactual = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 							$tasaintdiaria = ($_POST[tasamora] / 100);
 							$valoringreso[0] = 0;

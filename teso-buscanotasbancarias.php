@@ -1,7 +1,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6 //para poder actualizar
@@ -244,9 +244,9 @@ date_default_timezone_set("America/Bogota");
             if ($_POST[numero] != "")
                 $crit1 = " and tesonotasbancarias_cab.id_comp like '%" . $_POST[numero] . "%' ";
             if ($_POST[fechaini] != "" and $_POST[fechafin] != "") {
-                ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechaini], $fecha);
+                preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fechaini] ?? ''), $fecha);
                 $fechai = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-                ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechafin], $fecha);
+                preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fechafin] ?? ''), $fecha);
                 $fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 
                 $crit2 = " and tesonotasbancarias_cab.fecha between '$fechai' and '$fechaf'  ";

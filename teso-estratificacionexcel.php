@@ -3,7 +3,7 @@
 require_once 'PHPExcel/Classes/PHPExcel.php';
 require"comun.inc";
 require"funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd=conectar_bd();  
 $objPHPExcel = new PHPExcel();
 
@@ -47,7 +47,7 @@ $objPHPExcel->setActiveSheetIndex(0)
             ->setCellValue('K2', 'Estratos o Rangos Avaluo');
 
 $con=4;
-while ($con<count($_POST[codcath])+4) 
+while ($con<count(is_array($_POST[codcath] ?? null) ? $_POST[codcath] : [])+4) 
 {
 	$objPHPExcel->setActiveSheetIndex(0)
 	->setCellValue("A".$con, $con-3)

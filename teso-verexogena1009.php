@@ -8,7 +8,7 @@ require "funciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
@@ -170,14 +170,14 @@ date_default_timezone_set("America/Bogota");
 
 			$sqlr = "select * from exogena_cab_1009 where id_exo='$_GET[idexo]'";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($resp);
+			$row = ($resp ? mysqli_fetch_row($resp) : null);
 			$_POST['idexo'] = $row[0];
 			$_POST['fecha'] = $row[1];
 			$_POST['vigencias'] = $row[2];
 			$_POST['concepto'] = $row[3];
 			$sqlr = "select * from exogena_det_1009 where id_exo=$_GET[idexo] ORDER BY tercero";
 			$resp = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 				$_POST['conexogena'][] = $row[1];
 				$_POST['egresos'][] = $row[2];
 				$_POST['ordenes'][] = $row[3];
@@ -263,7 +263,7 @@ date_default_timezone_set("America/Bogota");
 			$iter = 'zebra11';
 			$iter2 = 'zebra22';
 			//echo "t:".count($_POST[conexogena]);
-			for ($x = 0; $x < count($_POST['conexogena']); $x++) {
+			for ($x = 0; $x < count(is_array($_POST['conexogena'] ?? null) ? $_POST['conexogena'] : []); $x++) {
 				//$ntr=buscatercero($row[11]);
 				echo "
 						<tr class='$iter'>
@@ -299,7 +299,7 @@ date_default_timezone_set("America/Bogota");
 					$sqlr = "delete from exogena_det_1009 where id_exo=$_POST[idexo]";
 					mysqli_query($linkbd, $sqlr);
 					echo "<script>despliegamodalm('visible','3','Se ha almacenado La Exogena con Exito');</script>";
-					$conta = count($_POST['conexogena']);
+					$conta = count(is_array($_POST['conexogena'] ?? null) ? $_POST['conexogena'] : []);
 					for ($x = 0; $x < $conta; $x++) {
 						$sqlr = "insert into exogena_det_1009 (id_exo, concepto, id_egre, id_cxp, fecha, tercero, detalle, valor, retefte,reteiva, tipoegre) values ($_POST[idexo],'" . $_POST['conexogena'][$x] . "','" . $_POST['egresos'][$x] . "','" . $_POST['ordenes'][$x] . "','" . $_POST['fechas'][$x] . "','" . $_POST['terceros'][$x] . "','" . $_POST['conceptos'][$x] . "','" . $_POST['valoresb'][$x] . "','" . $_POST['valores'][$x] . "','" . $_POST['valoresiv'][$x] . "','" . $_POST['estados'][$x] . "')";
 						mysqli_query($linkbd, $sqlr);
@@ -307,10 +307,10 @@ date_default_timezone_set("America/Bogota");
 					if ($_POST['oculto'] == 3) {
 						$sqlr = "select distinct concepto,tercero,sum(valor),sum(retefte),sum(reteiva) from exogena_det where id_exo=$_POST[idexo] group by concepto,tercero order by concepto,tercero";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							$sqlrt = "select *from terceros where cedulanit=$row[1]";
 							$rest = mysqli_query($linkbd, $sqlrt);
-							$rowt = mysqli_fetch_row($rest);
+							$rowt = ($rest ? mysqli_fetch_row($rest) : null);
 							fputs($Descriptor2, $row[0] . ";" . $rowt[11] . ";" . $rowt[12] . ";" . $rowt[13] . ";" . $rowt[3] . ";" . $rowt[4] . ";" . $rowt[1] . ";" . $rowt[2] . ";" . $rowt[5] . ";" . $rowt[6] . ";" . $rowt[14] . ";" . $rowt[15] . ";169;0;" . $row[2] . ";0;0;" . $row[3] . ";0;" . $row[4] . ";0;0;0;0\r\n");
 							//***Concepto	Tipo de documento	N�mero identificaci�n del informado	DV	Primer apellido del informado	Segundo apellido del informado	Primer nombre del informado	Otros nombres del informado	Raz�n social informado	Direcci�n	C�digo dpto.	C�digo mcp	Pa�s de residencia o domicilio	Pago o abono en cuenta deducible	 Pago o abono en cuenta no deducible 	 Iva mayor valor del costo o gasto deducible 	 Iva mayor valor del costo o gasto no deducible 	 Retenci�n en la fuente practicada en renta 	 Retenci�n en la fuente asumida en renta 	 Retenci�n en la fuente practicada IVA r�gimen com�n 	 Retenci�n en la fuente asumida  IVA r�gimen simplificado 	 Retenci�n en la fuente practicada IVA no domiciliados 	" Retenci�n en la fuente practicadas CREE "	" Retenci�n en la fuente asumidas CREE "
 						}

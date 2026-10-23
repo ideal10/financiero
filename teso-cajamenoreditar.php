@@ -1,7 +1,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd_V7 = conectar_v7();
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -273,7 +273,7 @@ date_default_timezone_set("America/Bogota");
 			$_POST['fechafin'] = $fech2[3] . "-" . $fech2[2] . "-" . $fech2[1];
 			$sqlr = "select * from tesocontabilizacajamenor ORDER BY id_cajamenor DESC";
 			$res = mysqli_query($linkbd_V7, $sqlr);
-			$r = mysqli_fetch_row($res);
+			$r = ($res ? mysqli_fetch_row($res) : null);
 			$_POST['maximo'] = $r[0];
 			if ($_GET['idop'] != "") {
 				$sqlr = "select * from tesocontabilizacajamenor where id_cajamenor='$_GET[idop]' ";
@@ -281,7 +281,7 @@ date_default_timezone_set("America/Bogota");
 				$sqlr = "select * from tesocontabilizacajamenor ORDER BY id_cajamenor DESC";
 			}
 			$res = mysqli_query($linkbd_V7, $sqlr);
-			$r = mysqli_fetch_row($res);
+			$r = ($res ? mysqli_fetch_row($res) : null);
 			$_POST['ncomp'] = $r[0];
 			$_POST['codigo'] = $r[0];
 			$check1 = "checked";
@@ -289,7 +289,7 @@ date_default_timezone_set("America/Bogota");
 		$sqlr = "select * from tesocontabilizacajamenor where id_cajamenor=" . $_POST['ncomp'] . " ";
 		$res = mysqli_query($linkbd_V7, $sqlr);
 		$consec = 0;
-		while ($r = mysqli_fetch_row($res)) {
+		while ($r = ($res ? mysqli_fetch_row($res) : null)) {
 			$_POST['fecha'] = $r[2];
 			$consec = $r[0];
 			$_POST['estado'] = $r[4];
@@ -303,7 +303,7 @@ date_default_timezone_set("America/Bogota");
 
 			$sqlr = "select * from tesocontabilizacajamenor_det where id_cajamenor=$_POST[codigo]";
 			$res = mysqli_query($linkbd_V7, $sqlr);
-			while ($r = mysqli_fetch_row($res)) {
+			while ($r = ($res ? mysqli_fetch_row($res) : null)) {
 				$_POST['tercero'] = $r[2];
 				$_POST['ntercero'] = buscatercero($r[2]);
 				$_POST['adetalle'][] = $r[3];
@@ -359,7 +359,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "select *from centrocosto where estado='S'";
 						$res = mysqli_query($linkbd_V7, $sqlr);
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 							echo "<option value=$row[0] ";
 							$i = $row[0];
 							if ($i == $_POST['cc']) {
@@ -435,7 +435,7 @@ date_default_timezone_set("America/Bogota");
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
 				$_POST['total'] = 0;
-				for ($x = 0; $x < count($_POST['acc']); $x++) {
+				for ($x = 0; $x < count(is_array($_POST['acc'] ?? null) ? $_POST['acc'] : []); $x++) {
 					echo "
 							<input type='hidden' name='adetalle[]' value='" . $_POST['adetalle'][$x] . "'/>
 							<input type='hidden' name='acc[]' value='" . $_POST['acc'][$x] . "'/>
@@ -469,7 +469,7 @@ date_default_timezone_set("America/Bogota");
 		if ($_POST['oculto'] == "2") {
 			$sqlrCajaMenor = "select cuentacajamenor from tesoparametros";
 			$resCajaMenor = mysqli_query($linkbd_V7, $sqlrCajaMenor);
-			$rowCajaMenor = mysqli_fetch_row($resCajaMenor);
+			$rowCajaMenor = ($resCajaMenor ? mysqli_fetch_row($resCajaMenor) : null);
 
 
 			preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fecha);
@@ -488,7 +488,7 @@ date_default_timezone_set("America/Bogota");
 				mysqli_query($linkbd_V7, $sqlr);
 				$sqlr = "DELETE FROM tesocontabilizacajamenor_det WHERE id_cajamenor=$_POST[codigo]";
 				mysqli_query($linkbd_V7, $sqlr);
-				for ($x = 0; $x < count($_POST['acc']); $x++) {
+				for ($x = 0; $x < count(is_array($_POST['acc'] ?? null) ? $_POST['acc'] : []); $x++) {
 					$sqlr = "INSERT INTO tesocontabilizacajamenor_det (id_cajamenor,tercero,detalle,cc,valor,conceptocontable,estado) VALUES ($_POST[codigo],'" . $_POST['tercero'] . "','" . $_POST['adetalle'][$x] . "','" . $_POST['acc'][$x] . "','" . $_POST['avalor'][$x] . "','" . $_POST['aiva'][$x] . "','1')";
 					if (!mysqli_query($linkbd_V7, $sqlr)) {
 						echo "<script>despliegamodalm('visible','2','Error no se almaceno en tesocontabilizacajamenor_det');</script>";

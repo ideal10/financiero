@@ -2,7 +2,7 @@
 	require_once 'PHPExcel/Classes/PHPExcel.php';
 	require 'comun.inc';
 	require 'funciones.inc';
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
     $listaRecibos = unserialize($_POST['lista_recibos']);
 	$listaNumero = unserialize($_POST['lista_numero']);
 	$listaNombre = unserialize($_POST['lista_nombre']);
@@ -67,7 +67,7 @@
 		->setCellValue('I2', 'Tipo')
 		->setCellValue('J2', 'ESTADO');
 	$i=3;
-    for($ii=0;$ii<count($listaRecibos);$ii++){
+    for($ii=0;$ii<count(is_array($listaRecibos ?? null) ? $listaRecibos : []);$ii++){
         $valor = str_replace(['.', ','], '', $listaValor[$ii]);
         $objPHPExcel->setActiveSheetIndex(0)
 		->setCellValueExplicit ("A$i", $listaRecibos[$ii], PHPExcel_Cell_DataType :: TYPE_NUMERIC)

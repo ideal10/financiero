@@ -5,7 +5,7 @@ header('Content-Type: text/html; charset=UTF-8');
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 ?>
 <html xmlns="http://www.w3.org/1999/xhtml">
 
@@ -452,7 +452,7 @@ session_start();
 									</tr>
 									<?php
 									$totaldes = 0;
-									for ($x = 0; $x < count($_POST[ddescuentos]); $x++) {
+									for ($x = 0; $x < count(is_array($_POST[ddescuentos] ?? null) ? $_POST[ddescuentos] : []); $x++) {
 										echo "<tr><td class='saludo2'><input name='dndescuentos[]' value='" . $_POST[dndescuentos][$x] . "' type='text' size='100' readonly><input name='ddescuentos[]' value='" . $_POST[ddescuentos][$x] . "' type='hidden'></td>";
 										echo "<td class='saludo2'><input name='dporcentajes[]' value='" . $_POST[dporcentajes][$x] . "' type='text' size='5' readonly></td>";
 										echo "<td class='saludo2'><input name='ddesvalores[]' value='" . (($_POST[dporcentajes][$x] * $_POST[valor]) / 100) . "' type='text' size='15' readonly></td><td class='saludo2'><a href='#' onclick=' eliminardact($x)'><img src='imagenes/del.png'></a></td></tr>";
@@ -581,7 +581,7 @@ session_start();
 					<?php
 					}
 					$_POST[totalc] = 0;
-					for ($x = 0; $x < count($_POST[dbancos]); $x++) {
+					for ($x = 0; $x < count(is_array($_POST[dbancos] ?? null) ? $_POST[dbancos] : []); $x++) {
 						echo "<tr><td class='saludo2'><input name='dccs[]' value='" . $_POST[dccs][$x] . "' type='text' size='4' readonly></td><td class='saludo2'><input name='dconsig[]' value='" . $_POST[dconsig][$x] . "' type='text' ></td><td class='saludo2'><input name='dcts[]' value='" . $_POST[dcts][$x] . "' type='hidden' ><input name='dbancos[]' value='" . $_POST[dbancos][$x] . "' type='hidden' ><input name='dcbs[]' value='" . $_POST[dcbs][$x] . "' type='text' size='45'></td><td class='saludo2'><input name='dnbancos[]' value='" . $_POST[dnbancos][$x] . "' type='text' size='50'></td><td class='saludo2'><input name='dvalores[]' value='" . $_POST[dvalores][$x] . "' type='text' size='15'></td><td class='saludo2'><input type='checkbox' name='liquidaciones' value='1'></td></tr>";
 						$_POST[totalc] = $_POST[totalc] + $_POST[dvalores][$x];
 						$_POST[totalcf] = number_format($_POST[totalc], 2, ".", ",");
@@ -596,7 +596,7 @@ session_start();
 					$linkbd = conectar_bd();
 
 
-					ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+					preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
 					$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 					//*********************CREACION DE LA LIQUIDACION ***************************
 					if ($_POST[estadoc] == 'ANULADO') {

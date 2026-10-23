@@ -10,7 +10,7 @@ require "validaciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
@@ -273,7 +273,7 @@ date_default_timezone_set("America/Bogota");
 		}
 		$sq = "SELECT expediente FROM tesocobroreporte WHERE numresolucion='$_POST[numresolucion]' ";
 		$re = mysqli_query($linkbd, $sq);
-		$row = mysqli_fetch_row($re);
+		$row = ($re ? mysqli_fetch_row($re) : null);
 		$_POST['expediente'] = $row[0];
 		if ($_POST['oculto'] != '2') {
 			unset($_POST['nomarchivos']);
@@ -290,7 +290,7 @@ date_default_timezone_set("America/Bogota");
 		$sqlr1 = "select vigencia,predial,intereses1,sobretasabombe,intereses2,sobretasamb,intereses3,descuentos,valortotal,diasmora,codcatastral,fecha,(SELECT sum(valortotal) FROM tesocobroreporte WHERE numresolucion='$_POST[numresolucion]') from tesocobroreporte where numresolucion='$_POST[numresolucion]' ORDER BY vigencia ASC";
 		$res1 = mysqli_query($linkbd, $sqlr1);
 		$con = 0;
-		while ($row1 = mysqli_fetch_row($res1)) {
+		while ($row1 = ($res1 ? mysqli_fetch_row($res1) : null)) {
 			$_POST['vigencia'][$con] = $row1[0];
 			$_POST['predial'][$con] = $row1[1];
 			$_POST['interesespredial'][$con] = $row1[2];
@@ -309,7 +309,7 @@ date_default_timezone_set("America/Bogota");
 
 		$sql = "SELECT * FROM tesocobroreporte_adj WHERE numresolucion='$_POST[numresolucion]' AND vigencia=$vigusu";
 		$result = mysqli_query($linkbd, $sql);
-		while ($row = mysqli_fetch_row($result)) {
+		while ($row = ($result ? mysqli_fetch_row($result) : null)) {
 			$_POST['nomarchivos'][] = $row[2];
 			$_POST['rutarchivos'][] = basename($row[4]);
 			$_POST['tamarchivos'][] = filesize($row[4]);
@@ -319,7 +319,7 @@ date_default_timezone_set("America/Bogota");
 		$sqlr = "select max(numresolucion) from  tesocobroreporte ";
 		$res = mysqli_query($linkbd, $sqlr);
 		//echo $sqlr;
-		$r = mysqli_fetch_row($res);
+		$r = ($res ? mysqli_fetch_row($res) : null);
 		$_POST['maximo'] = $r[0];
 		?>
 		<div class="tabsic" style="height:80%; width:99.6%;">
@@ -390,7 +390,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$iter = 'zebra1';
 						$iter2 = 'zebra2';
-						for ($x = 0; $x < count($_POST['vigencia']); $x++) {
+						for ($x = 0; $x < count(is_array($_POST['vigencia'] ?? null) ? $_POST['vigencia'] : []); $x++) {
 
 							echo "<tr class='$iter'>
 								<td><input name='vigencia[]' value='" . $_POST['vigencia'][$x] . "' type='text' style='width:100%;' readonly></td>
@@ -487,7 +487,7 @@ date_default_timezone_set("America/Bogota");
 					}
 					$itern = 'saludo1a';
 					$iter2n = 'saludo2';
-					for ($x = 0; $x < count($_POST['nomarchivos']); $x++) {
+					for ($x = 0; $x < count(is_array($_POST['nomarchivos'] ?? null) ? $_POST['nomarchivos'] : []); $x++) {
 						$rutaarchivo = "informacion/proyectos/temp/" . $_POST['patharchivos'][$x];
 						echo "
                                     <input type='hidden' name='nomarchivos[]' value='" . $_POST['nomarchivos'][$x] . "'/>
@@ -520,7 +520,7 @@ date_default_timezone_set("America/Bogota");
 						$nomarchivo = $_FILES['plantillaad']['name'];
 						$sqlr = "SELECT * FROM planproyectos WHERE archivo='" . $nomarchivo . "'";
 						$resp = mysqli_query($linkbd, $sqlr);
-						$ntr = mysqli_num_rows($resp);
+						$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 						if ($ntr == 0) {
 					?><script>
 								document.getElementById('nomarch').value = '<?php echo $_FILES['plantillaad']['name']; ?>';
@@ -568,7 +568,7 @@ date_default_timezone_set("America/Bogota");
 		if ($_POST['oculto'] == "2") {
 			$sql = "DELETE FROM tesocobroreporte_adj WHERE numresolucion='$_POST[numresolucion]' and vigencia='$vigusu' and ruta='$ruta' and proceso='$proce'";
 			mysqli_query($linkbd, $sql);
-			for ($i = 0; $i < count($_POST['nomarchivos']); $i++) {
+			for ($i = 0; $i < count(is_array($_POST['nomarchivos'] ?? null) ? $_POST['nomarchivos'] : []); $i++) {
 				$nombre = $_POST['nomarchivos'][$i];
 				$ruta = "informacion/proyectos/temp/" . $_POST['rutarchivos'][$i];
 				$sqlr = "INSERT INTO tesocobroreporte_adj(numresolucion,codcatastral,nombre,vigencia,ruta,proceso) VALUES ('$_POST[numresolucion]','" . $_POST['codigcatas'] . "','$nombre','$vigusu','$ruta','$proce') ";

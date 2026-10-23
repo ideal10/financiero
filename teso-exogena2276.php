@@ -8,7 +8,7 @@ require "funciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 ini_set('max_execution_time', 3600);
 ?>
@@ -235,7 +235,7 @@ ini_set('max_execution_time', 3600);
 		}
 		$sqlr = "SELECT MAX(id_exo) FROM exogena_cab_2276";
 		$resp = mysqli_query($linkbd, $sqlr);
-		$row = mysqli_fetch_row($resp);
+		$row = ($resp ? mysqli_fetch_row($resp) : null);
 		$_POST['idexo'] = $row[0] + 1;
 		$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 		$vigencia = $vigusu;
@@ -269,7 +269,7 @@ ini_set('max_execution_time', 3600);
 						<?php
 						$sqlr = "SELECT anio FROM admbloqueoanio WHERE bloqueado='N'";
 						$res = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 							if ($row[0] == $_POST['vigencias']) {
 								echo "<option value='$row[0]' SELECTED>$row[0]</option>";
 							} else {
@@ -340,7 +340,7 @@ ini_set('max_execution_time', 3600);
 				ORDER BY tesoegresosnomina.tercero DESC";
 				//echo "<div><div>sqlr:".$sqlr2."</div></div>"; //sistem@s2014
 				$resp2 = mysqli_query($linkbd, $sqlr2);
-				$ntr2 = mysqli_num_rows($resp2);
+				$ntr2 = ($resp2 ? mysqli_num_rows($resp2) : 0);
 				$con = 0;
 				$namearch = "archivos/" . $_SESSION['usuario'] . "-reporteegresosexogena.csv";
 				$namearch2 = "archivos/fmt1001_" . $_POST['vigencias'] . ".csv";
@@ -377,14 +377,14 @@ ini_set('max_execution_time', 3600);
 					$linkbd->set_charset("utf8");
 					$sql = "SELECT SUM(valordevengado) FROM tesoegresosnomina_det WHERE id_egreso='$codigo' AND tipo='$tipo'";
 					$res = mysqli_query($linkbd, $sql);
-					$row = mysqli_fetch_row($res);
+					$row = ($res ? mysqli_fetch_row($res) : null);
 					return $row[0];
 				}
-				while ($row2 = mysqli_fetch_row($resp2)) {
+				while ($row2 = ($resp2 ? mysqli_fetch_row($resp2) : null)) {
 					$valorExogena = '';
 					$sqlrCod = "SELECT C.codigo FROM contcodigosinternos AS C, contcodigosinternos_det AS CT WHERE CT.codigo='$row2[21]' AND CT.idnum = C.idnum ";
 					$respCod = mysqli_query($linkbd, $sqlrCod);
-					$rowCod = mysqli_fetch_row($respCod);
+					$rowCod = ($respCod ? mysqli_fetch_row($respCod) : null);
 
 					$valorExogena = $rowCod[0];
 
@@ -446,7 +446,7 @@ ini_set('max_execution_time', 3600);
 				if (mysqli_query($linkbd, $sqlr)) {
 					$id = $idtabla;
 					echo "<script>despliegamodalm('visible','3','Se ha almacenado La Exogena con Exito');</script>";
-					$conta = count($_POST['conexogena']);
+					$conta = count(is_array($_POST['conexogena'] ?? null) ? $_POST['conexogena'] : []);
 					for ($x = 0; $x < $conta; $x++) {
 						$sqlr = "INSERT INTO exogena_det_2276 (id_exo, concepto, id_egre, id_cxp, fecha, tercero, detalle, valor, retefte,reteiva, tipoegre, tipo) VALUES ($id,'" . $_POST['conexogena'][$x] . "','" . $_POST['egresos'][$x] . "','" . $_POST['ordenes'][$x] . "','" . $_POST['fechas'][$x] . "','" . $_POST['terceros'][$x] . "','" . $_POST['conceptos'][$x] . "','" . $_POST['valoresb'][$x] . "','" . $_POST['valores'][$x] . "','" . $_POST['valoresiv'][$x] . "','" . $_POST['estados'][$x] . "', '" . $_POST['tipo'][$x] . "')";
 						mysqli_query($linkbd, $sqlr);
@@ -456,10 +456,10 @@ ini_set('max_execution_time', 3600);
 						// $sqlr="select distinct * from exogena_det where id_exo=$id group by concepto,tercero order by concepto,tercero";
 						$sqlr = "SELECT DISTINCT concepto, tercero, sum(valor), sum(retefte), sum(reteiva) FROM exogena_det_2276 WHERE id_exo=$_POST[idexo] GROUP BY concepto,tercero ORDER BY concepto, tercero";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							$sqlrt = "SELECT * FROM terceros WHERE cedulanit=$row[1]";
 							$rest = mysqli_query($linkbd, $sqlrt);
-							$rowt = mysqli_fetch_row($rest);
+							$rowt = ($rest ? mysqli_fetch_row($rest) : null);
 							fputs($Descriptor2, $row[0] . ";" . $rowt[11] . ";" . $rowt[12] . ";" . $rowt[13] . ";" . $rowt[3] . ";" . $rowt[4] . ";" . $rowt[1] . ";" . $rowt[2] . ";" . $rowt[5] . ";" . $rowt[6] . ";" . $rowt[14] . ";" . $rowt[15] . ";169;0;" . $row[2] . ";0;0;" . $row[3] . ";0;" . $row[4] . ";0;0;0;0\r\n");
 							//fputs($Descriptor2,$row[1].";".$rowt[11].";".$rowt[12].";".$rowt[13].";".$rowt[3].";".$rowt[4].";".$rowt[1].";".$rowt[2].";".$rowt[5]."; ".$rowt[6].";".$rowt[14]."; ".$rowt[15].";169;0;".$row[7].";0;0;".$row[8].";0;".$row[9].";0;0;0;0\r\n");
 							//***Concepto	Tipo de documento	N�mero identificaci�n del informado	DV	Primer apellido del informado	Segundo apellido del informado	Primer nombre del informado	Otros nombres del informado	Raz�n social informado	Direcci�n	C�digo dpto.	C�digo mcp	Pa�s de residencia o domicilio	Pago o abono en cuenta deducible	 Pago o abono en cuenta no deducible 	 Iva mayor valor del costo o gasto deducible 	 Iva mayor valor del costo o gasto no deducible 	 Retenci�n en la fuente practicada en renta 	 Retenci�n en la fuente asumida en renta 	 Retenci�n en la fuente practicada IVA r�gimen com�n 	 Retenci�n en la fuente asumida  IVA r�gimen simplificado 	 Retenci�n en la fuente practicada IVA no domiciliados 	" Retenci�n en la fuente practicadas CREE "	" Retenci�n en la fuente asumidas CREE "

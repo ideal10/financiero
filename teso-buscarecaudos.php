@@ -3,7 +3,7 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 cargarcodigopag(@$_GET['codpag'], $_SESSION["nivel"]);
 date_default_timezone_set("America/Bogota");
@@ -233,7 +233,7 @@ date_default_timezone_set("America/Bogota");
 			if (@$_POST['oculto'] == 2) {
 				$sqlr = "SELECT * FROM tesorecaudos WHERE id_recaudo=" . $_POST['var1'] . "";
 				$resp = mysqli_query($linkbd, $sqlr);
-				$row = mysqli_fetch_row($resp);
+				$row = ($resp ? mysqli_fetch_row($resp) : null);
 				//********Comprobante contable en 000000000000
 				$sqlr = " UPDATE comprobante_cab SET total_debito=0,total_credito=0,estado='0' WHERE tipo_comp=2 AND numerotipo=$row[0]";
 				mysqli_query($linkbd, $sqlr);
@@ -275,7 +275,7 @@ date_default_timezone_set("America/Bogota");
 
 			$sqlr = "SELECT *FROM tesorecaudos WHERE id_recaudo>-1 $crit1 $crit2 $crit3 ORDER BY id_recaudo DESC $cond2";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$ntr = mysqli_num_rows($resp);
+			$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 
 			$con = 1;
 
@@ -305,7 +305,7 @@ date_default_timezone_set("America/Bogota");
 			$iter2 = 'zebra2';
 			$filas = 1;
 
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 
 				echo "<script>document.getElementById('RecEnc').innerHTML = 'Recaudos Encontrados: $ntr'</script>";
 
@@ -334,7 +334,7 @@ date_default_timezone_set("America/Bogota");
 
 				$sqlrFac = "SELECT factura_electronica FROM tesorecaudo_factura_elec WHERE id_tesorecaudo = '" . $row[0] . "'";
 				$respFac = mysqli_query($linkbd, $sqlrFac);
-				$rowFac = mysqli_fetch_row($respFac);
+				$rowFac = ($respFac ? mysqli_fetch_row($respFac) : null);
 
 				echo "
 							<input type='hidden' name='codigoE[]' value='" . $row[0] . "'>
@@ -382,7 +382,7 @@ date_default_timezone_set("America/Bogota");
 					case 'P': {
 							$sqlvl = "SELECT GROUP_CONCAT(id_recibos SEPARATOR ' - ') as ids_recibos FROM tesoreciboscaja WHERE id_recaudo = '$row[0]' AND tipo = '3' AND estado = 'S'";
 							$resvl = mysqli_query($linkbd, $sqlvl);
-							$rowvl = mysqli_fetch_row($resvl);
+							$rowvl = ($resvl ? mysqli_fetch_row($resvl) : null);
 							$ids_concatenados = $rowvl[0];
 							echo "
 									<td style='text-align:center;width:5%;'><img src='imagenes/dinero3.png'></td>

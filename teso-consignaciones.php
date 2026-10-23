@@ -2,7 +2,7 @@
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -196,13 +196,13 @@ if (!checkPermisoLegacy("w", "teso-consignaciones")) {
         if (!$_POST['oculto']) {
             $sqlr = "select cuentacaja from tesoparametros";
             $res = mysqli_query($linkbd, $sqlr);
-            while ($row = mysqli_fetch_row($res)) {
+            while ($row = ($res ? mysqli_fetch_row($res) : null)) {
                 $_POST['cuentacaja'] = $row[0];
             }
             $sqlr = "select max(id_consignacion) from tesoconsignaciones_cab";
             $res = mysqli_query($linkbd, $sqlr);
             $consec = 0;
-            while ($r = mysqli_fetch_row($res)) {
+            while ($r = ($res ? mysqli_fetch_row($res) : null)) {
                 $consec = $r[0];
             }
             $consec += 1;
@@ -247,7 +247,7 @@ if (!checkPermisoLegacy("w", "teso-consignaciones")) {
                         <?php
                         $sqlr = "SELECT TB.estado,TB.cuenta,TB.ncuentaban,TB.tipo,T.razonsocial,TB.tercero FROM tesobancosctas TB,terceros T WHERE TB.tercero=T.cedulanit and TB.estado='S' ";
                         $res = mysqli_query($linkbd, $sqlr);
-                        while ($row = mysqli_fetch_row($res)) {
+                        while ($row = ($res ? mysqli_fetch_row($res) : null)) {
                             echo "";
                             if ($row[1] == $_POST['banco']) {
                                 echo "<option value='$row[1]' SELECTED>$row[2] - Cuenta $row[3] - $row[4]</option>";
@@ -272,7 +272,7 @@ if (!checkPermisoLegacy("w", "teso-consignaciones")) {
                         <?php
                         $sqlr = "select *from centrocosto where estado='S'";
                         $res = mysqli_query($linkbd, $sqlr);
-                        while ($row = mysqli_fetch_row($res)) {
+                        while ($row = ($res ? mysqli_fetch_row($res) : null)) {
                             if ($row[0] == $_POST['cc']) {
                                 echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
                             } else {
@@ -353,7 +353,7 @@ if (!checkPermisoLegacy("w", "teso-consignaciones")) {
                 $_POST['totalc'] = 0;
                 $iter = 'saludo1a';
                 $iter2 = 'saludo2';
-                for ($x = 0; $x < count($_POST['dbancos']); $x++) {
+                for ($x = 0; $x < count(is_array($_POST['dbancos'] ?? null) ? $_POST['dbancos'] : []); $x++) {
                     echo "
 							<tr class='$iter'>
 								<td><input type='text' name='dccs[]' value='" . $_POST['dccs'][$x] . "' readonly class='inpnovisibles'  style='width:100%'/></td>
@@ -401,7 +401,7 @@ if (!checkPermisoLegacy("w", "teso-consignaciones")) {
                 $consec = 0;
                 $sqlr = "select max(id_consignacion) from tesoconsignaciones_cab ";
                 $res = mysqli_query($linkbd, $sqlr);
-                while ($r = mysqli_fetch_row($res)) {
+                while ($r = ($res ? mysqli_fetch_row($res) : null)) {
                     $consec = $r[0];
                 }
                 $consec += 1;
@@ -411,7 +411,7 @@ if (!checkPermisoLegacy("w", "teso-consignaciones")) {
                 $idcomp = mysqli_insert_id($linkbd);
                 echo "<input type='hidden' name='ncomp' value='$idcomp'>";
                 //******************* DETALLE DEL COMPROBANTE CONTABLE *********************
-                for ($x = 0; $x < count($_POST['dbancos']); $x++) {
+                for ($x = 0; $x < count(is_array($_POST['dbancos'] ?? null) ? $_POST['dbancos'] : []); $x++) {
                     //**** consignacion  BANCARIA*****
                     $sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito, estado,vigencia) values ('8 $consec','" . $_POST['dbancos'][$x] . "','" . $_POST['dcts'][$x] . "','" . $_POST['dccs'][$x] . "','Consignacion " . $_POST['dconsig'][$x] . " " . $_POST['dnbancos'][$x] . "',''," . $_POST['dvalores'][$x] . ",0,'1','" . $vigusu . "')";
                     mysqli_query($linkbd, $sqlr);
@@ -424,7 +424,7 @@ if (!checkPermisoLegacy("w", "teso-consignaciones")) {
                 mysqli_query($linkbd, $sqlr);
                 $idconsig = mysqli_insert_id($linkbd);
                 //************** insercion de consignaciones **************
-                for ($x = 0; $x < count($_POST['dbancos']); $x++) {
+                for ($x = 0; $x < count(is_array($_POST['dbancos'] ?? null) ? $_POST['dbancos'] : []); $x++) {
                     $sqlr = "insert into tesoconsignaciones (id_consignacioncab,fecha,ntransaccion,cc,ncuentaban,tercero,tpago, cheque,valor,estado) values($idconsig,'$fechaf','" . $_POST['dconsig'][$x] . "','" . $_POST['dccs'][$x] . "','" . $_POST['dcbs'][$x] . "','" . $_POST['dcts'][$x] . "','E',''," . $_POST['dvalores'][$x] . ",'S')";
                     if (!mysqli_query($linkbd, $sqlr)) {
                         echo "<script>despliegamodalm('visible','2','No se pudo ejecutar la petici�n');</script>";

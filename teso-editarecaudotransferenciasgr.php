@@ -4,7 +4,7 @@ require "funciones.inc";
 require "conversor.php";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 ?>
 <html xmlns="http://www.w3.org/1999/xhtml">
 
@@ -185,7 +185,7 @@ session_start();
 
 				$sqlr = "select *from cuentacaja where estado='S' and vigencia=" . $vigusu;
 				$res = mysqli_query($linkbd, $sqlr);
-				while ($row = mysqli_fetch_row($res)) {
+				while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 					$_POST['cuentacaja'] = $row[1];
 				}
 				switch ($_POST['tabgroup1']) {
@@ -204,7 +204,7 @@ session_start();
 					$cont = 0;
 					$_POST['idcomp'] = $_GET['idrecaudo'];
 					$total = 0;
-					while ($row = mysqli_fetch_row($res)) {
+					while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 						$p1 = substr($row[1], 0, 4);
 						$p2 = substr($row[1], 5, 2);
 						$p3 = substr($row[1], 8, 2);
@@ -217,7 +217,7 @@ session_start();
 						$_POST['dnbanco'] = buscatercero($row[4]);
 						$sqlr = "SELECT nombre FROM tesomediodepago WHERE id = '" . $row[15] . "'";
 						$resp = mysqli_query($linkbd, $sqlr);
-						$row1 = mysqli_fetch_row($resp);
+						$row1 = ($resp ? mysqli_fetch_row($resp) : null);
 						//$_POST['dncoding'][$cont]=buscaingreso($row[15]);
 						$_POST['dncoding'][$cont] = $row1[0];
 						$_POST['tercero'] = $row[7];
@@ -236,7 +236,7 @@ session_start();
 					//echo $sqlr;
 					//$_POST[idcomp]=$_GET[idrecaudo];	
 					//$total=0;
-					while ($row = mysqli_fetch_row($res)) {
+					while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 						/*$p1=substr($row[2],0,4);
                         $p2=substr($row[2],5,2);
                         $p3=substr($row[2],8,2);
@@ -271,7 +271,7 @@ session_start();
 				<?php
 				$sql = "SELECT id_recaudo FROM `tesorecaudotransferenciasgr` where 1 order by id_recaudo desc";
 				$res = mysqli_query($linkbd, $sql);
-				$row = mysqli_fetch_row($res);
+				$row = ($res ? mysqli_fetch_row($res) : null);
 				$_POST['maximo'] = $row[0];
 				//echo $_POST[maximo];
 				//***** busca tercero
@@ -365,7 +365,7 @@ session_start();
 											<?php
 											$sqlr = "select tesobancosctas.estado, tesobancosctas.cuenta, tesobancosctas.ncuentaban, tesobancosctas.tipo, terceros.razonsocial, tesobancosctas.tercero from tesobancosctas,terceros where tesobancosctas.tercero=terceros.cedulanit and tesobancosctas.estado='S' order by tesobancosctas.cuenta";
 											$res = mysqli_query($linkbd, $sqlr);
-											while ($row = mysqli_fetch_row($res)) {
+											while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 												echo "<option value=$row[1] ";
 												$i = $row[1];
 												$ncb = buscacuenta($row[1]);
@@ -391,7 +391,7 @@ session_start();
 											<?php
 											$sqlr = "select *from centrocosto where estado='S'";
 											$res = mysqli_query($linkbd, $sqlr);
-											while ($row = mysqli_fetch_row($res)) {
+											while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 												echo "<option value=$row[0] ";
 												$i = $row[0];
 												if ($i == $_POST['cc']) {
@@ -454,7 +454,7 @@ session_start();
 								$iter = 'saludo1a';
 								$iter2 = 'saludo2';
 								$cr = 0;
-								while ($rowd = mysqli_fetch_row($resd)) {
+								while ($rowd = ($resd ? mysqli_fetch_row($resd) : null)) {
 									$nresult = buscaretencion($rowd[2]);
 									echo "<tr class=$iter>
                                             <td>$rowd[2]</td>
@@ -522,7 +522,7 @@ session_start();
 								$iter = 'saludo1a';
 								$iter2 = 'saludo2';
 								$var2 = 0;
-								while ($rowd = mysqli_fetch_row($resd)) {
+								while ($rowd = ($resd ? mysqli_fetch_row($resd) : null)) {
 									$nresult = buscacuentapres($rowd[1], $rowd[4]);
 									echo "
 										<input type='hidden' name='dcuenta[]' value='$rowd[1]'/>
@@ -616,7 +616,7 @@ session_start();
 						$iter = 'saludo1a';
 						$iter2 = 'saludo2';
 						$_POST['totalc'] = 0;
-						for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+						for ($x = 0; $x < count(is_array($_POST['dcoding'] ?? null) ? $_POST['dcoding'] : []); $x++) {
 							echo "<tr class='$iter'>
                                     <td>" . $_POST['dcoding'][$x] . "</td>
                                     <td>" . $_POST['dncoding'][$x] . "</td>
