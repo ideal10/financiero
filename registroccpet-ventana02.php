@@ -10,7 +10,7 @@ require "validaciones.inc";
 $linkbd_V7 = conectar_v7();
 $linkbd_V7->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
@@ -120,7 +120,7 @@ date_default_timezone_set("America/Bogota");
 						</tr>";
 			$iter = 'saludo1a';
 			$iter2 = 'saludo2';
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 				$saldoRP = generaSaldoRPccpet($row[1], $row[0]);
 				if ($saldoRP != 0) {
 					$detalle = $row[3];

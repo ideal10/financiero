@@ -15,7 +15,7 @@ require"comun.inc";
 			<td>Total Deuda</td>
 		</tr>
 	<?php
-$disc=count($_POST[dcodcatas]);
+$disc=count(is_array($_POST[dcodcatas] ?? null) ? $_POST[dcodcatas] : []);
 $nuevo="";
 $actual="";
 for($v=0;$v<$disc;$v++)
@@ -70,7 +70,7 @@ if($totdeuda>=1000000){
 		<td>'.$totdeuda.'</td>
 	</tr>';
 }
- 	?>
+ 	} } ?>
 	</table>
 </body>
 </html>

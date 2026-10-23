@@ -10,7 +10,7 @@ require "validaciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
@@ -83,7 +83,7 @@ date_default_timezone_set("America/Bogota");
 			$sqlr = "select *from tesopredios where tesopredios.estado='S'" . $crit1 . $crit2 . $crit3 . $crit4 . " order by tesopredios.cedulacatastral, tesopredios.nombrepropietario, tesopredios.cedulacatastral ";
 			//	 echo "<div><div>sqlr:".$sqlr."</div></div>";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$ntr = mysqli_num_rows($resp);
+			$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 			$con = 1;
 			echo "<table class='inicio' align='center' width='99%'><tr>
 				<td colspan='10' class='titulos'>.: Resultados Busqueda:</td>
@@ -104,7 +104,7 @@ date_default_timezone_set("America/Bogota");
 			//echo "nr:".$nr;
 			$iter = 'zebra1';
 			$iter2 = 'zebra2';
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 				echo "<tr onClick=\"javascript:ponprefijo('$row[0]')\" class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
 					<td >$con</td>
 					<td >" . strtoupper($row[0]) . "</td>

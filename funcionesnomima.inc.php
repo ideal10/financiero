@@ -3,7 +3,7 @@
 		$linkbd = conectar_v7();
 		$sqlr = "SELECT cajacompensacion, icbf, sena, iti, esap, arp FROM humparametrosliquida";
 		$res = mysqli_query($linkbd, $sqlr);
-		$row = mysqli_fetch_row($res);
+		$row = ($res ? mysqli_fetch_row($res) : null);
 		switch($codigo){
 			case $row[0]: $vpara = 'cajas'; break;//CCF
 			case $row[1]: $vpara = 'icbf'; break;//icbf
@@ -16,7 +16,7 @@
 		if ($vpara != '' && $vigencia !=''){
 			$sqlr = "SELECT $vpara FROM admfiscales WHERE vigencia = '$vigencia'";
 			$res = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($res);
+			$row = ($res ? mysqli_fetch_row($res) : null);
 			return $row[0];
 		}
 	}
@@ -24,7 +24,7 @@
 		$linkbd = conectar_v7();
 		$sqlr = "SELECT cuentapres FROM humvariables_det WHERE codigo='$tipo' AND cc='$cc' AND estado='S' AND vigencia='$vigencia'";
 		$res = mysqli_query($linkbd,$sqlr);
-		$r = mysqli_fetch_row($res);
+		$r = ($res ? mysqli_fetch_row($res) : null);
 		return $r[0];
 	}
 	function traercuentapresu($tipo,$cc,$vigencia,$sector){//ANTIGUO PRESUPUESTO
@@ -41,28 +41,28 @@
 		}
 		$sqlr = "SELECT cuentapres FROM humparafiscales_det WHERE codigo='$tipo' AND cc='$cc' AND estado='S' AND vigencia='$vigencia' $adic";
 		$res = mysqli_query($linkbd,$sqlr);
-		$r = mysqli_fetch_row($res);
+		$r = ($res ? mysqli_fetch_row($res) : null);
 		return $r[0];
 	}
 	function buscaporcentajeparafiscal($codigo, $tipo){//ANTIGUO PRESUPUESTO
 		$linkbd = conectar_v7();
 		$sqlr = "SELECT porcentaje FROM humparafiscales WHERE tipo='$tipo' AND estado='S' AND codigo='$codigo'";
 		$resp = mysqli_query($linkbd,$sqlr);
-		$row = mysqli_fetch_row($resp);
+		$row = ($resp ? mysqli_fetch_row($resp) : null);
 		return $row[0];
 	}
 	function buscavariblespagonomina($codigo){//ANTIGUO PRESUPUESTO
 		$linkbd = conectar_v7();
 		$sql = "SELECT nombre FROM humvariables WHERE codigo='$codigo'";
 		$res = mysqli_query($linkbd,$sql);
-		$row = mysqli_fetch_row($res);
+		$row = ($res ? mysqli_fetch_row($res) : null);
 		return $row[0];
 	}
 	function buscavariablepagov($codigo,$cc,$vigencia){//ANTIGUO PRESUPUESTO
 		$linkbd = conectar_v7();
 		$sqlr = "SELECT cuentapres FROM humvariables_det WHERE codigo='$codigo' AND cc='$cc' AND vigencia=$vigencia AND estado='S'";
 		$res = mysqli_query($linkbd,$sqlr);
-		$r = mysqli_fetch_row($res);
+		$r = ($res ? mysqli_fetch_row($res) : null);
 		return $r[0];
 	}
 	function nombrevariblespagonomina($codigo){
@@ -70,7 +70,7 @@
 		$linkbd -> set_charset("utf8");
 		$sql = "SELECT nombre FROM ccpethumvariables WHERE codigo='$codigo'";
 		$res = mysqli_query($linkbd,$sql);
-		$row = mysqli_fetch_row($res);
+		$row = ($res ? mysqli_fetch_row($res) : null);
 		return $row[0];
 	}
 	function buscarnombreparafiscal($codigo){
@@ -78,14 +78,14 @@
 		$linkbd -> set_charset("utf8");
 		$sqlr = "SELECT nombre FROM humparafiscalesccpet WHERE estado='S' AND codigo='$codigo'";
 		$resp = mysqli_query($linkbd,$sqlr);
-		$row = mysqli_fetch_row($resp);
+		$row = ($resp ? mysqli_fetch_row($resp) : null);
 		return $row[0];
 	}
 	function buscaporcentajeparafiscalglobal($codigo){
 		$linkbd = conectar_v7();
 		$sqlr = "SELECT porcentaje FROM humparafiscalesccpet WHERE estado='S' AND codigo='$codigo'";
 		$resp = mysqli_query($linkbd,$sqlr);
-		$row = mysqli_fetch_row($resp);
+		$row = ($resp ? mysqli_fetch_row($resp) : null);
 		return $row[0];
 	}
 	function buscaporcentajeparafiscalindividual($codfun, $tipo){
@@ -108,7 +108,7 @@
 		GROUP BY codfun
 		ORDER BY CONVERT(codfun, SIGNED INTEGER)";
 		$resp = mysqli_query($linkbd,$sqlrfun);
-		$row = mysqli_fetch_row($resp);
+		$row = ($resp ? mysqli_fetch_row($resp) : null);
 		return $row[0];
 	}
 	function buscacuentapresupuestalccp($tipo,$codfun,$modo,$mpension){ //codigo viejo
@@ -121,7 +121,7 @@
 		GROUP BY codfun
 		ORDER BY CONVERT(codfun, SIGNED INTEGER)";
 		$respfun = mysqli_query($linkbd,$sqlrfun);
-		$rowfun = mysqli_fetch_row($respfun);
+		$rowfun = ($respfun ? mysqli_fetch_row($respfun) : null);
 		$tipos = explode('<->', $rowfun[0]);
 		if($modo == '1'){
 			$tipopresupuesto = $tipos[1];
@@ -170,11 +170,11 @@
 			}
 		}
 		$res1 = mysqli_query($linkbd,$sqlr1);
-		$row1 = mysqli_fetch_row($res1);
+		$row1 = ($res1 ? mysqli_fetch_row($res1) : null);
 		//$sqlr2="SELECT cuenta_p FROM ccpetcuentas_concepto_contable WHERE concepto_cont='$row1[0]' AND tipo='$tipmov' AND estado='S'";
 		$sqlr2 = "SELECT cuenta_p FROM ccpetcuentas_concepto_contable WHERE concepto_nom = '$row1[0]' AND tipo = '$tipmov' AND estado = 'S'";
 		$res2 = mysqli_query($linkbd,$sqlr2);
-		$row2 = mysqli_fetch_row($res2);
+		$row2 = ($res2 ? mysqli_fetch_row($res2) : null);
 		if($row2[0]==''){
 			//echo "$codfun($tipo)($tipos[0])($tipmov)($row2[0])($tipos[2])($modo) - ";
 		}
@@ -188,7 +188,7 @@
 			GROUP BY codfun
 			ORDER BY CONVERT(codfun, SIGNED INTEGER)";
 			$respfun2 = mysqli_query($linkbd,$sqlrfun2);
-			$rowfun2 = mysqli_fetch_row($respfun2);
+			$rowfun2 = ($respfun2 ? mysqli_fetch_row($respfun2) : null);
 			if($rowfun2[0]!=''){
 				return $row2[0]."<_>".$rowfun2[0];
 			}else {
@@ -201,7 +201,7 @@
 		$nivel = itemfuncionarios($codfun,'27');
 		$sqlr = "SELECT tarifa FROM hum_nivelesarl WHERE id='$nivel'";
 		$res = mysqli_query($linkbd,$sqlr);
-		$r = mysqli_fetch_row($res);
+		$r = ($res ? mysqli_fetch_row($res) : null);
 		return $r[0];
 	}
 	function porcentajeparafiscales($codfun,$parafiscal){
@@ -213,10 +213,10 @@
 		GROUP BY codfun
 		ORDER BY CONVERT(codfun, SIGNED INTEGER)";
 		$respfun = mysqli_query($linkbd,$sqlrfun);
-		$rowfun = mysqli_fetch_row($respfun);
+		$rowfun = ($respfun ? mysqli_fetch_row($respfun) : null);
 		$sqlr = "SELECT tarifa FROM hum_nivelesarl WHERE id='$rowfun[0]'";
 		$res = mysqli_query($linkbd,$sqlr);
-		$r = mysqli_fetch_row($res);
+		$r = ($res ? mysqli_fetch_row($res) : null);
 		return $r[0];
 	}
 	function nombrecuentapresu($cuenta){
@@ -225,7 +225,7 @@
 		$maxVersion = ultimaVersionGastosCCPET();
 		$sqlr = "SELECT nombre FROM cuentasccpet WHERE codigo='$cuenta' AND version='$maxVersion'";
 		$res = mysqli_query($linkbd,$sqlr);
-		$r = mysqli_fetch_row($res);
+		$r = ($res ? mysqli_fetch_row($res) : null);
 		return $r[0];
 	}
 	function verificarsaldocuentas($cuenta,$vigencia,$valor,$proyecto){
@@ -233,11 +233,11 @@
 		if($proyecto!=''){
 			$sqlr = "SELECT id_fuente,valorcsf,valorssf FROM ccpproyectospresupuesto_presupuesto WHERE rubro = '$cuenta' AND codproyecto = '$proyecto'";
 			$res = mysqli_query($linkbd, $sqlr);
-			$numcuentas = mysqli_num_rows($res);
+			$numcuentas = ($res ? mysqli_num_rows($res) : 0);
 			if($numcuentas != 0 && $numcuentas != ''){
 				$salida = $xx = 0;
 				do{
-					$row = mysqli_fetch_row($res);
+					$row = ($res ? mysqli_fetch_row($res) : null);
 					if($row[1]>0){
 						$valorcuentaproy = $row[1];
 					}else{
@@ -259,10 +259,10 @@
 			$totalfuentes = 0;
 			$sqlr = "SELECT fuente,SUM(valor) FROM ccpetinicialvalorgastos WHERE cuenta = '$cuenta' AND vigencia = '$vigencia' GROUP BY fuente";
 			$res = mysqli_query($linkbd, $sqlr);
-			while($row = mysqli_fetch_row($res)){
+			while($row = ($res ? mysqli_fetch_row($res) : null)){
 				$sqlt = "SELECT SUM(valor) FROM ccpettraslados WHERE cuenta = '$cuenta' AND fuente = '$row[0]' AND vigencia = '$vigencia' ";
 				$rest = mysqli_query($linkbd, $sqlt);
-				$rowt = mysqli_fetch_row($rest);
+				$rowt = ($rest ? mysqli_fetch_row($rest) : null);
 				$fuente[] = $row[0];
 				$valorfuente[] = $row[1]+$rowt[0];
 				$totalfuentes += $row[1]+$rowt[0];
@@ -271,7 +271,7 @@
 			if(1==1){
 				$fechaf = $vigencia."-01-01";
 				$fechaf2 = $vigencia."-12-31";
-				$conta=count($fuente);
+				$conta=count(is_array($fuente ?? null) ? $fuente : []);
 				$x=$total = $bandera = 0;
 				$solofuentes = '';
 				$valortr = $valor;
@@ -280,15 +280,15 @@
 					$valCDPRevers = 0.0;
 					$querySalidaPresuDefi = "SELECT SUM(D.valor) FROM ccpetcdp AS C, ccpetcdp_detalle AS D WHERE D.cuenta = '$cuenta' AND D.vigencia = '$vigencia' AND D.vigencia = C.vigencia AND D.tipo_mov = '201' AND D.consvigencia = C.consvigencia AND C.tipo_mov = '201' AND C.vigencia = '$vigencia' AND D.fuente = '$fuente[$x]' AND C.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY D.cuenta";
 					$res = mysqli_query($linkbd,$querySalidaPresuDefi);
-					if(mysqli_num_rows($res)!=0){
-						while($row=mysqli_fetch_array($res)){
+					if(($res ? mysqli_num_rows($res) : 0)!=0){
+						while($row=($res ? mysqli_fetch_array($res) : null)){
 							$valCDP = $row[0];
 						}
 					}
 					$querySalidaPresuDefi = "SELECT SUM(D.valor) FROM ccpetcdp AS C, ccpetcdp_detalle AS D WHERE D.cuenta = '$cuenta' AND D.vigencia = '$vigencia' OR D.vigencia = '$vigencia' AND D.tipo_mov like'4%' AND D.consvigencia = C.consvigencia AND C.tipo_mov like'4%' AND C.vigencia =' $vigencia' AND D.fuente = '$fuente[$x]' AND C.fecha BETWEEN '$fechaf' AND '$fechaf2' GROUP BY D.cuenta";
 					$res = mysqli_query($linkbd,$querySalidaPresuDefi);
-					if(mysqli_num_rows($res)!=0){
-						while($row=mysqli_fetch_array($res)){
+					if(($res ? mysqli_num_rows($res) : 0)!=0){
+						while($row=($res ? mysqli_fetch_array($res) : null)){
 							$valCDPRevers=$row[0];
 						}
 					}
@@ -325,12 +325,12 @@
 		if($tipo=='I'){
 			$sqlr = "SELECT nombre FROM pptofutfuenteinv WHERE codigo='$fuente'";
 			$res = mysqli_query($linkbd,$sqlr);
-			$r = mysqli_fetch_row($res);
+			$r = ($res ? mysqli_fetch_row($res) : null);
 			$nom = $r[0];
 		}else{
 			$sqlr = "SELECT nombre FROM pptofutfuentefunc WHERE codigo='$fuente'";
 			$res = mysqli_query($linkbd,$sqlr);
-			$r = mysqli_fetch_row($res);
+			$r = ($res ? mysqli_fetch_row($res) : null);
 			$nom = $r[0];
 		}
 		return $nom;
@@ -340,7 +340,7 @@
 		$linkbd -> set_charset("utf8");
 		$sqlpro = "SELECT codigo,nombre FROM ccpproyectospresupuesto WHERE id='$id'";
 		$respro = mysqli_query($linkbd,$sqlpro);
-		$rowpro = mysqli_fetch_row($respro);
+		$rowpro = ($respro ? mysqli_fetch_row($respro) : null);
 		$nombre = "$rowpro[0] - $rowpro[1]";
 		return($nombre);
 	}
@@ -349,7 +349,7 @@
 		$linkbd -> set_charset("utf8");
 		$sqlpro = "SELECT codigo FROM ccpproyectospresupuesto WHERE id='$id'";
 		$respro = mysqli_query($linkbd,$sqlpro);
-		$rowpro = mysqli_fetch_row($respro);
+		$rowpro = ($respro ? mysqli_fetch_row($respro) : null);
 		$nombre = "$rowpro[0]";
 		return($nombre);
 	}
@@ -358,7 +358,7 @@
 		$linkbd -> set_charset("utf8");
 		$sqlpro = "SELECT indicador_producto FROM ccpetproductos WHERE codigo_indicador = '$codigo'";
 		$respro = mysqli_query($linkbd,$sqlpro);
-		$rowpro = mysqli_fetch_row($respro);
+		$rowpro = ($respro ? mysqli_fetch_row($respro) : null);
 		$nombre = "$codigo - $rowpro[0]";
 		return($nombre);
 	}
@@ -367,7 +367,7 @@
 		$linkbd -> set_charset("utf8");
 		$sqlpro = "SELECT nombre FROM ccpet_fuentes_cuipo WHERE codigo_fuente = '$codigo'";
 		$respro = mysqli_query($linkbd,$sqlpro);
-		$rowpro = mysqli_fetch_row($respro);
+		$rowpro = ($respro ? mysqli_fetch_row($respro) : null);
 		$nombre = "$codigo - $rowpro[0]";
 		return($nombre);
 	}
@@ -382,7 +382,7 @@
 			GROUP BY codfun
 			ORDER BY CONVERT(codfun, SIGNED INTEGER)";
 			$respfun = mysqli_query($linkbd,$sqlrfun);
-			$rowfun = mysqli_fetch_row($respfun);
+			$rowfun = ($respfun ? mysqli_fetch_row($respfun) : null);
 			$tipos = explode('<->', $rowfun[0]);
 			if($modo=='1'){
 				$tipopresupuesto = $tipos[1];
@@ -395,10 +395,10 @@
 						$tipmov = 'IT';
 						$sqlrtt = "SELECT DISTINCT sector FROM ccpproyectospresupuesto_productos WHERE codproyecto='$tipos[2]'";
 						$resptt = mysqli_query($linkbd,$sqlrtt);
-						$rowtt = mysqli_fetch_row($resptt);
+						$rowtt = ($resptt ? mysqli_fetch_row($resptt) : null);
 						$sqlrss = "SELECT id_cuenta FROM ccpet_cuentasectores WHERE id_sector='$rowtt[0]'";
 						$respss = mysqli_query($linkbd,$sqlrss);
-						$rowss = mysqli_fetch_row($respss);
+						$rowss = ($respss ? mysqli_fetch_row($respss) : null);
 						$digcuenta=$rowss[0];
 					}
 				}else{
@@ -410,10 +410,10 @@
 						$tipmov = 'IN';
 						$sqlrtt = "SELECT DISTINCT sector FROM ccpproyectospresupuesto_productos WHERE codproyecto='$tipos[2]'";
 						$resptt = mysqli_query($linkbd,$sqlrtt);
-						$rowtt = mysqli_fetch_row($resptt);
+						$rowtt = ($resptt ? mysqli_fetch_row($resptt) : null);
 						$sqlrss = "SELECT id_cuenta FROM ccpet_cuentasectores WHERE id_sector='$rowtt[0]'";
 						$respss = mysqli_query($linkbd,$sqlrss);
-						$rowss = mysqli_fetch_row($respss);
+						$rowss = ($respss ? mysqli_fetch_row($respss) : null);
 						$digcuenta = $rowss[0];
 					}
 				}
@@ -435,10 +435,10 @@
 						$tipmov = 'IT';
 						$sqlrtt = "SELECT DISTINCT sector FROM ccpproyectospresupuesto_productos WHERE codproyecto='$tipos[2]'";
 						$resptt = mysqli_query($linkbd,$sqlrtt);
-						$rowtt = mysqli_fetch_row($resptt);
+						$rowtt = ($resptt ? mysqli_fetch_row($resptt) : null);
 						$sqlrss = "SELECT id_cuenta FROM ccpet_cuentasectores WHERE id_sector='$rowtt[0]'";
 						$respss = mysqli_query($linkbd,$sqlrss);
-						$rowss = mysqli_fetch_row($respss);
+						$rowss = ($respss ? mysqli_fetch_row($respss) : null);
 						$digcuenta = $rowss[0];
 					}
 				}else{
@@ -450,16 +450,16 @@
 						$tipmov = 'IN';
 						$sqlrtt = "SELECT DISTINCT sector FROM ccpproyectospresupuesto_productos WHERE codproyecto='$tipos[2]'";
 						$resptt = mysqli_query($linkbd,$sqlrtt);
-						$rowtt = mysqli_fetch_row($resptt);
+						$rowtt = ($resptt ? mysqli_fetch_row($resptt) : null);
 						$sqlrss = "SELECT id_cuenta FROM ccpet_cuentasectores WHERE id_sector='$rowtt[0]'";
 						$respss = mysqli_query($linkbd,$sqlrss);
-						$rowss = mysqli_fetch_row($respss);
+						$rowss = ($respss ? mysqli_fetch_row($respss) : null);
 						$digcuenta = $rowss[0];
 					}
 				}
 			}
 			$res1 = mysqli_query($linkbd,$sqlr1);
-			$row1 = mysqli_fetch_row($res1);
+			$row1 = ($res1 ? mysqli_fetch_row($res1) : null);
 			if($digcuenta!=''){
 				$q1tt = "AND cuenta LIKE '$digcuenta%'";
 			}else {
@@ -467,7 +467,7 @@
 			}
 			$sqlr2 = "SELECT cuenta FROM conceptoscontables_det WHERE modulo = '2' AND debito = 'S' AND tipocuenta = 'N' AND codigo = '$row1[0]' AND tipo = '$tipmov' AND cc  = '$cc' $q1tt AND fechainicial = (SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE fechainicial <= '$fecha' AND modulo = '2' AND debito = 'S' AND tipocuenta = 'N' AND codigo = '$row1[0]' AND tipo = '$tipmov' AND cc  = '$cc' $q1tt)";
 			$res2 = mysqli_query($linkbd,$sqlr2);
-			$row2 = mysqli_fetch_row($res2);
+			$row2 = ($res2 ? mysqli_fetch_row($res2) : null);
 			if($row2[0]!=''){
 				return $row2[0];
 			}else{
@@ -484,7 +484,7 @@
 			GROUP BY codfun
 			ORDER BY CONVERT(codfun, SIGNED INTEGER)";
 			$respfun = mysqli_query($linkbd,$sqlrfun);
-			$rowfun =mysqli_fetch_row($respfun);
+			$rowfun =($respfun ? mysqli_fetch_row($respfun) : null);
 			$tipos = explode('<->', $rowfun[0]);
 			if($modo=='1'){
 				$tipopresupuesto = $tipos[1];
@@ -532,10 +532,10 @@
 				}
 			}
 			$res1 = mysqli_query($linkbd,$sqlr1);
-			$row1 = mysqli_fetch_row($res1);
+			$row1 = ($res1 ? mysqli_fetch_row($res1) : null);
 			$sqlr2 = "SELECT cuenta FROM conceptoscontables_det WHERE modulo = '2' AND credito = 'S' AND tipocuenta = 'N' AND codigo = '$row1[0]' AND tipo = '$tipmov' AND cc  = '$cc' AND fechainicial = (SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE fechainicial <= '$fecha' AND modulo = '2' AND credito = 'S' AND tipocuenta = 'N' AND codigo = '$row1[0]' AND tipo = '$tipmov' AND cc  = '$cc')";
 			$res2 = mysqli_query($linkbd,$sqlr2);
-			$row2 = mysqli_fetch_row($res2);
+			$row2 = ($res2 ? mysqli_fetch_row($res2) : null);
 			if($row2[0]!=''){
 				return $row2[0];
 			}else{
@@ -577,18 +577,18 @@
 				}
 			}
 			$res1 = mysqli_query($linkbd,$sql1);
-			$row1 = mysqli_fetch_row($res1);
+			$row1 = ($res1 ? mysqli_fetch_row($res1) : null);
 			if($numprogramatico != ''){
 				$sqltt = "SELECT id_cuenta FROM ccpet_cuentasectores WHERE id_sector = '$numprogramatico'";
 				$restt = mysqli_query($linkbd,$sqltt);
-				$rowtt = mysqli_fetch_row($restt);
+				$rowtt = ($restt ? mysqli_fetch_row($restt) : null);
 				$consl = "AND cuenta LIKE '$rowtt[0]%'";
 			}else {
 				$consl = "";
 			}
 			$sql2 = "SELECT cuenta FROM conceptoscontables_det WHERE modulo = '2' AND debito = 'S' AND tipocuenta = 'N' AND codigo = '$row1[0]' AND tipo = '$tipopagovin[$modo]' AND cc  = '$cc' $consl AND fechainicial = (SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE fechainicial <= '$fecha' AND modulo = '2' AND debito = 'S' AND tipocuenta = 'N' AND codigo = '$row1[0]' AND tipo = '$tipopagovin[$modo]' AND cc  = '$cc' $consl)";
 			$res2 = mysqli_query($linkbd,$sql2);
-			$row2 = mysqli_fetch_row($res2);
+			$row2 = ($res2 ? mysqli_fetch_row($res2) : null);
 			if($row2[0]!=''){
 				return $row2[0];
 			}else{
@@ -623,10 +623,10 @@
 				}
 			}
 			$res1 = mysqli_query($linkbd,$sql1);
-			$row1 = mysqli_fetch_row($res1);
+			$row1 = ($res1 ? mysqli_fetch_row($res1) : null);
 			$sql2  = "SELECT cuenta FROM conceptoscontables_det WHERE modulo = '2' AND credito = 'S' AND tipocuenta = 'N' AND codigo = '$row1[0]' AND tipo = '$tipopagovin[$modo]' AND cc  = '$cc' AND fechainicial = (SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE fechainicial <= '$fecha' AND modulo = '2' AND credito = 'S' AND tipocuenta = 'N' AND codigo = '$row1[0]' AND tipo = '$tipopagovin[$modo]' AND cc  = '$cc')";
 			$res2 = mysqli_query($linkbd,$sql2);
-			$row2 = mysqli_fetch_row($res2);
+			$row2 = ($res2 ? mysqli_fetch_row($res2) : null);
 			if($row2[0]!=''){
 				return $row2[0];
 			}else {
@@ -639,7 +639,7 @@
 			//$sqlr1="SELECT concepto_cont,tipo FROM ccpetcuentas_concepto_contable WHERE cuenta_p = '$divcuenta[0]' AND estado='S'";
 			$sqlr1 = "SELECT concepto_nom, tipo FROM ccpetcuentas_concepto_contable WHERE cuenta_p = '$divcuenta[0]' AND estado = 'S'";
 			$res1 = mysqli_query($linkbd,$sqlr1);
-			$row1 = mysqli_fetch_row($res1);
+			$row1 = ($res1 ? mysqli_fetch_row($res1) : null);
 			if ($concepto==''){
 				$valconc=$row1[0];
 			}else {
@@ -647,7 +647,7 @@
 			}
 			$sqlr2 = "SELECT cuenta FROM conceptoscontables_det WHERE modulo = '2' AND credito = 'S' AND tipocuenta = 'N' AND codigo = '$valconc' AND tipo = '$row1[1]' AND cc  = '$cc' AND fechainicial = (SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE fechainicial <= '$fecha' AND modulo = '2' AND credito = 'S' AND tipocuenta = 'N' AND codigo = '$valconc' AND tipo = '$row1[1]' AND cc  = '$cc')";
 			$res2 = mysqli_query($linkbd,$sqlr2);
-			$row2 = mysqli_fetch_row($res2);
+			$row2 = ($res2 ? mysqli_fetch_row($res2) : null);
 			if($row2[0]!=''){
 				return $row2[0];
 			}
@@ -661,7 +661,7 @@
 			//$sqlr1="SELECT concepto_cont,tipo FROM ccpetcuentas_concepto_contable WHERE cuenta_p = '$divcuenta[0]' AND estado='S'";
 			$sqlr1 = "SELECT concepto_nom, tipo FROM ccpetcuentas_concepto_contable WHERE cuenta_p = '$divcuenta[0]' AND estado = 'S'";
 			$res1 = mysqli_query($linkbd,$sqlr1);
-			$row1=mysqli_fetch_row($res1);
+			$row1=($res1 ? mysqli_fetch_row($res1) : null);
 			if ($concepto==''){
 				$valconc = $row1[0];
 			}else{
@@ -669,7 +669,7 @@
 			}
 			$sqlr2 = "SELECT cuenta FROM conceptoscontables_det WHERE modulo = '2' AND credito = 'S' AND tipocuenta = 'N' AND codigo = '$valconc' AND tipo = '$row1[1]' AND fechainicial = (SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE fechainicial <= '$fecha' AND modulo = '2' AND credito = 'S' AND tipocuenta = 'N' AND codigo = '$valconc' AND tipo = '$row1[1]')";
 			$res2 = mysqli_query($linkbd,$sqlr2);
-			$row2 = mysqli_fetch_row($res2);
+			$row2 = ($res2 ? mysqli_fetch_row($res2) : null);
 			if($row2[0]!=''){
 				return $row2[0];
 			}else {
@@ -684,9 +684,9 @@
 			$total = 0;
 			$sql = "SELECT medioPago FROM ccpetinicialvalorgastos WHERE cuenta = '$cuenta' AND vigencia = '$vigencia'";
 			$res = mysqli_query($linkbd,$sql);
-			$total = mysqli_num_rows($res);
+			$total = ($res ? mysqli_num_rows($res) : 0);
 			if($total>0){
-				$row = mysqli_fetch_row($res);
+				$row = ($res ? mysqli_fetch_row($res) : null);
 				$varcarga[0] = '';
 				$varcarga[1] = '';
 				$varcarga[2] = $row[0];
@@ -696,7 +696,7 @@
 			}else{
 				$sql = "SELECT subclase, medioPago FROM ccpetinicialservicios WHERE cuenta = '$cuenta' AND vigencia = '$vigencia'";
 				$res = mysqli_query($linkbd,$sql);
-				$row = mysqli_fetch_row($res);
+				$row = ($res ? mysqli_fetch_row($res) : null);
 				$varcarga[0] = $row[0];
 				$varcarga[1] = '';
 				$varcarga[2] = $row[1];
@@ -712,7 +712,7 @@
 			ON T1.codproyecto = T2.id
 			WHERE T1.rubro = '$cuenta' and T2.vigencia = '$vigencia'";
 			$res = mysqli_query($linkbd,$sql);
-			$row = mysqli_fetch_row($res);
+			$row = ($res ? mysqli_fetch_row($res) : null);
 			$varcarga[0] = $row[0];
 			$varcarga[1] = $row[1];
 			$varcarga[2] = $row[2];
@@ -731,7 +731,7 @@
 		GROUP BY codfun
 		ORDER BY codrad DESC";
 		$resp = mysqli_query($linkbd,$sqlrfun);
-		$row = mysqli_fetch_row($resp);
+		$row = ($resp ? mysqli_fetch_row($resp) : null);
 		return $row[0];
 	}
 	function fechasfuncionarios($codfun, $tipo){
@@ -743,7 +743,7 @@
 		GROUP BY codfun
 		ORDER BY codrad DESC";
 		$resp = mysqli_query($linkbd,$sqlrfun);
-		$row = mysqli_fetch_row($resp);
+		$row = ($resp ? mysqli_fetch_row($resp) : null);
 		return $row[0];
 	}
 	function idsfuncionarios($codfun, $tipo){
@@ -755,21 +755,21 @@
 		GROUP BY codfun
 		ORDER BY codrad DESC";
 		$resp = mysqli_query($linkbd,$sqlrfun);
-		$row = mysqli_fetch_row($resp);
+		$row = ($resp ? mysqli_fetch_row($resp) : null);
 		return $row[0];
 	}
 	function numero_novedad($prenomina){
 		$linkbd = conectar_v7();
 		$sql = "SELECT id FROM hum_novedadespagos_cab WHERE prenomina='$prenomina'";
 		$resp = mysqli_query($linkbd,$sql);
-		$row = mysqli_fetch_row($resp);
+		$row = ($resp ? mysqli_fetch_row($resp) : null);
 		return $row[0];
 	}
 	function tipopresufuncionario($noveda,$codfunc,$tipo){
 		$linkbd = conectar_v7();
 		$sql = "SELECT secpresu, tippresu1, tippresu2, pse, psr, ppe, ppr, parl, pccf, picbf, psena, pitec, pesap FROM hum_novedadespagos WHERE codigo = '$noveda' AND idfun = '$codfunc' AND tipo = '$tipo'";
 		$resp = mysqli_query($linkbd,$sql);
-		$row = mysqli_fetch_row($resp);
+		$row = ($resp ? mysqli_fetch_row($resp) : null);
 		$datos = array();
 		$datos[0] = $row[0];
 		$datos[1] = $row[1];
@@ -797,11 +797,11 @@
 			case 'CT':	$sql1 = "SELECT gastoscomerctemporal FROM ccpethumvariables WHERE codigo = '$tipo'";break;
 		}
 		$res1 = mysqli_query($linkbd,$sql1);
-		$row1 = mysqli_fetch_row($res1);
+		$row1 = ($res1 ? mysqli_fetch_row($res1) : null);
 		//$sql2 = "SELECT cuenta_p FROM ccpetcuentas_concepto_contable WHERE concepto_cont = '$row1[0]' AND tipo = '$tpresu' AND estado = 'S'";
 		$sql2 = "SELECT cuenta_p FROM ccpetcuentas_concepto_contable WHERE concepto_nom = '$row1[0]' AND tipo = '$tpresu' AND estado = 'S'";
 		$res2 = mysqli_query($linkbd,$sql2);
-		$row2 = mysqli_fetch_row($res2);
+		$row2 = ($res2 ? mysqli_fetch_row($res2) : null);
 		return $row2[0];
 	}
 	function buscarcuentanuevocatalogo2($tipo,$tpresu,$sector){
@@ -820,11 +820,11 @@
 			case 'CT':	$sql1 = "SELECT gastoscomerctemp FROM humparafiscalesccpet_det WHERE codigo = '$tipo' AND sector = '$nomsector'";break;
 		}
 		$res1 = mysqli_query($linkbd,$sql1);
-		$row1 = mysqli_fetch_row($res1);
+		$row1 = ($res1 ? mysqli_fetch_row($res1) : null);
 		//$sql2 = "SELECT cuenta_p FROM ccpetcuentas_concepto_contable WHERE concepto_cont = '$row1[0]' AND tipo = '$tpresu' AND estado = 'S'";
 		$sql2 = "SELECT cuenta_p FROM ccpetcuentas_concepto_contable WHERE concepto_nom = '$row1[0]' AND tipo = '$tpresu' AND estado = 'S'";
 		$res2 = mysqli_query($linkbd,$sql2);
-		$row2 = mysqli_fetch_row($res2);
+		$row2 = ($res2 ? mysqli_fetch_row($res2) : null);
 		return $row2[0];
 	}
 	function buscarfuentespres($cuenta, $secpresu, $vigencia, $tpresu, $codfun,$valfuente, $pfcp=''){
@@ -838,16 +838,16 @@
 				$fuentesfin = '';
 				$sql = "SELECT fuente FROM ccpetinicialgastosfun WHERE cuenta = '$cuenta' AND seccion_presupuestal = '$secpresu' AND vigencia = '$vigencia' AND valor > 0";
 				$res = mysqli_query($linkbd,$sql);
-				while ($row = mysqli_fetch_row($res)){
+				while ($row = ($res ? mysqli_fetch_row($res) : null)){
 					$busfuentes[] = $row[0];
 				}
 				$sql = "SELECT fuente FROM ccpet_traslados WHERE cuenta = '$cuenta' AND seccion_presupuestal = '$secpresu' AND vigencia = '$vigencia' AND valor > 0";
 				$res = mysqli_query($linkbd,$sql);
-				while ($row = mysqli_fetch_row($res)){
+				while ($row = ($res ? mysqli_fetch_row($res) : null)){
 					$busfuentes[] = $row[0];
 				}
 				$x = 0;
-				$y = count($busfuentes);
+				$y = count(is_array($busfuentes ?? null) ? $busfuentes : []);
 				do{
 					$fuentess = $busfuentes[$x];
 					$tipogasto = '1';
@@ -904,7 +904,7 @@
 		if($parametros['tipo_gasto'] == '3'){
 			$sqlr = "SELECT SUM(TB2.valorcsf), SUM(TB2.valorssf) FROM ccpproyectospresupuesto AS TB1, ccpproyectospresupuesto_presupuesto AS TB2 WHERE TB1.codigo = '".$parametros['codProyecto']."' AND TB2.id_fuente = '".$parametros['fuente']."' AND TB2.indicador_producto = '".$parametros['programatico']."' AND TB1.id = TB2.codproyecto AND TB1.vigencia = '".$parametros['vigencia']."' AND TB2.vigencia_gasto = '".$parametros['vigencia_gasto']."'";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($resp);
+			$row = ($resp ? mysqli_fetch_row($resp) : null);
 			if($parametros['medio_pago'] == 'CSF'){
 				$inicial += $row[0];
 			}else {
@@ -913,23 +913,23 @@
 			//saldo del cdp de inversion
 			$sqlrValorCdp = "SELECT SUM(valor) FROM ccpetcdp_detalle WHERE bpim = '".$parametros['codProyecto']."' AND fuente = '".$parametros['fuente']."' AND indicador_producto = '".$parametros['programatico']."' AND vigencia = '".$parametros['vigencia']."' AND codigo_vigenciag = '".$parametros['vigencia_gasto']."' AND medio_pago = '".$parametros['medio_pago']."'";
 			$respValorCdp = mysqli_query($linkbd, $sqlrValorCdp);
-			$rowValorCdp = mysqli_fetch_row($respValorCdp);
+			$rowValorCdp = ($respValorCdp ? mysqli_fetch_row($respValorCdp) : null);
 			$saldoCdp = $rowValorCdp[0];
 		}else{
 			$sqlr = "SELECT SUM(valor) FROM ccpetinicialgastosfun WHERE cuenta = '".$parametros['rubro']."' AND fuente = '".$parametros['fuente']."' AND vigencia = '".$parametros['vigencia']."' AND seccion_presupuestal = '".$parametros['seccion_presupuestal']."' AND  medio_pago = '".$parametros['medio_pago']."' AND vigencia_gasto = '".$parametros['vigencia_gasto']."' ";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($resp);
+			$row = ($resp ? mysqli_fetch_row($resp) : null);
 			$inicial += $row[0];
 			$sqlrValorCdp = "SELECT SUM(valor) FROM ccpetcdp_detalle WHERE cuenta = '".$parametros['rubro']."' AND fuente = '".$parametros['fuente']."' AND vigencia = '".$parametros['vigencia']."' AND seccion_presupuestal = '".$parametros['seccion_presupuestal']."' AND codigo_vigenciag = '".$parametros['vigencia_gasto']."' AND medio_pago = '".$parametros['medio_pago']."'";
 			$respValorCdp = mysqli_query($linkbd, $sqlrValorCdp);
-			$rowValorCdp = mysqli_fetch_row($respValorCdp);
+			$rowValorCdp = ($respValorCdp ? mysqli_fetch_row($respValorCdp) : null);
 			$saldoCdp = $rowValorCdp[0];
 		}
 		/** FINAL DEL CALCULO DEL SALDO INICIAL */
 		$sqlrAdd = "SELECT SUM(valor) FROM ccpet_adiciones WHERE cuenta = '".$parametros['rubro']."' AND fuente = '".$parametros['fuente']."' AND vigencia = '".$parametros['vigencia']."' AND seccion_presupuestal = '".$parametros['seccion_presupuestal']."' AND codigo_vigenciag = '".$parametros['vigencia_gasto']."' AND medio_pago = '".$parametros['medio_pago']."' AND programatico = '".$parametros['programatico']."' AND bpim = '".$parametros['codProyecto']."'";
 
         $respValorAdd = mysqli_query($linkbd, $sqlrAdd);
-        $rowValorAdd = mysqli_fetch_row($respValorAdd);
+        $rowValorAdd = ($respValorAdd ? mysqli_fetch_row($respValorAdd) : null);
 
         $adicion = $rowValorAdd[0];
 
@@ -940,7 +940,7 @@
         $sqlrCredito = "SELECT SUM(valor) FROM ccpet_traslados WHERE cuenta = '".$parametros['rubro']."' AND fuente = '".$parametros['fuente']."' AND vigencia = '".$parametros['vigencia']."' AND seccion_presupuestal = '".$parametros['seccion_presupuestal']."' AND codigo_vigenciag = '".$parametros['vigencia_gasto']."' AND medio_pago = '".$parametros['medio_pago']."' AND programatico = '".$parametros['programatico']."' AND bpim = '".$parametros['codProyecto']."' AND tipo = 'C'";
 
         $respValorCredito = mysqli_query($linkbd, $sqlrCredito);
-        $rowValorCredito = mysqli_fetch_row($respValorCredito);
+        $rowValorCredito = ($respValorCredito ? mysqli_fetch_row($respValorCredito) : null);
 
         $credito = $rowValorCredito[0];
 
@@ -951,7 +951,7 @@
         $sqlrContraCredito = "SELECT SUM(valor) FROM ccpet_traslados WHERE cuenta = '".$parametros['rubro']."' AND fuente = '".$parametros['fuente']."' AND vigencia = '".$parametros['vigencia']."' AND seccion_presupuestal = '".$parametros['seccion_presupuestal']."' AND codigo_vigenciag = '".$parametros['vigencia_gasto']."' AND medio_pago = '".$parametros['medio_pago']."' AND programatico = '".$parametros['programatico']."' AND bpim = '".$parametros['codProyecto']."' AND tipo = 'R'";
 
         $respValorContraCredito = mysqli_query($linkbd, $sqlrContraCredito);
-        $rowValorContraCredito = mysqli_fetch_row($respValorContraCredito);
+        $rowValorContraCredito = ($respValorContraCredito ? mysqli_fetch_row($respValorContraCredito) : null);
 
         $contracredito = $rowValorContraCredito[0];
 		//Calculo del saldo final sumando y restando la progrmacion presupuestal menos saldo del cdp.
@@ -969,7 +969,7 @@
 		ON T2.prenomina = T3.codigo
 		WHERE T3.num_liq = '$nomina' AND T1.tipo = '$concepto' AND T1.idfun = '$cod_fun'";
 		$res = mysqli_query($linkbd,$sql);
-		$row = mysqli_fetch_row($res);
+		$row = ($res ? mysqli_fetch_row($res) : null);
 		$tipos[0] = $row[0];
 		$tipos[1] = $row[1];
 		return $tipos;

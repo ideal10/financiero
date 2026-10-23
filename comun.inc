@@ -3,7 +3,7 @@
 	ini_set('display_startup_errors', '0');
 	mysqli_report(MYSQLI_REPORT_OFF);
 	if (session_status() === PHP_SESSION_NONE) {
-		session_start();
+		if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	}
 	function obtenerCodigoDominio($dominio) {
 		$archivo = 'inizxy.txt';
@@ -14,7 +14,7 @@
 			
 			foreach ($lineas as $linea) {
 				$partes = explode('<->', $linea);
-				if (count($partes) === 2 && trim($partes[0]) === $dominio) {
+				if (count(is_array($partes ?? null) ? $partes : []) === 2 && trim($partes[0]) === $dominio) {
 					$codigo = trim($partes[1]);
 					break;
 				}
@@ -54,7 +54,7 @@
 	}
 	function sesion(){
 		if (session_status() === PHP_SESSION_NONE) {
-			session_start();
+			if (session_status() === PHP_SESSION_NONE) { session_start(); }
 		}
 	}
 	function conectar_v7(){
@@ -101,7 +101,7 @@
 	function esta_en_array($objetos, $elemento){
 		$i = 0;
 		$encontrado = false;
-		while(($i<count($objetos))&& !$encontrado){
+		while(($i<count(is_array($objetos ?? null) ? $objetos : []))&& !$encontrado){
 			if(0==strcmp($objetos[$i],$elemento)){
 				$encontrado=1;
 			}
@@ -111,7 +111,7 @@
 	}
 	function pos_en_array($objetos, $elemento){
 		$i = 0;
-		while(($i<count($objetos))){
+		while(($i<count(is_array($objetos ?? null) ? $objetos : []))){
 			if ($objetos[$i] == $elemento){
 				$pos = $i;
 			}
@@ -127,7 +127,7 @@
 		$linkbd -> set_charset("utf8");
 		$sqlr = "SELECT us.nom_usu FROM usuarios us, roles ro WHERE us.usu_usu='$usuario' AND us.pass_usu='$passw' AND us.id_rol=ro.id_rol AND us.est_usu='1'";
 		$res= mysqli_query($linkbd,$sqlr);
-		$r = mysqli_fetch_row($res);
+		$r = ($res ? mysqli_fetch_row($res) : null);
 		return $r[0];
 	}
 	function view($sql,$return=''){
@@ -139,7 +139,7 @@
 		}elseif ($return=='confirm') {
 			$data = $query;
 		}else{
-			while($row = mysqli_fetch_assoc($query)){
+			while($row = ($query ? mysqli_fetch_assoc($query) : null)){
 				$data[] = $row;
 			}
 		}

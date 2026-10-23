@@ -8,7 +8,7 @@ require "funciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
@@ -50,7 +50,7 @@ date_default_timezone_set("America/Bogota");
 			<?php
 			$sqlr = "SELECT entidad,nombre_entidad FROM aesgpriet ORDER BY id";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$numero = mysqli_num_rows($resp);
+			$numero = ($resp ? mysqli_num_rows($resp) : 0);
 			$co = 'saludo1a';
 			$co2 = 'saludo2';
 			$i = 1;
@@ -65,7 +65,7 @@ date_default_timezone_set("America/Bogota");
 							<td width='76' class='titulos2' >C&oacute;digo </td>
 							<td width='140' class='titulos2' >Descripci&oacute;n</td>
 						</tr>";
-			while ($r = mysqli_fetch_row($resp)) {
+			while ($r = ($resp ? mysqli_fetch_row($resp) : null)) {
 				echo "
 						<tr class='$co' onClick=\"javascript:ponprefijo('$r[0]','$r[1]')\">
 							<td>$i</td>

@@ -5,7 +5,7 @@ require "comun.inc";
 require "funciones.inc";
 require "validaciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 //**niveles menu: Administracion (0) - Consultas (1) - Herramientas (2) - Reportes (3)
 ?>
@@ -300,7 +300,7 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 		}
 
 		function descarga($arreglo) {
-			var nombre = "<?php echo sizeof($arreglo); ?>";
+			var nombre = "<?php echo count(is_array($arreglo ?? null) ? $arreglo : []); ?>";
 			alert(nombre);
 		}
 
@@ -609,7 +609,7 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 		}
 		if ($_POST[agregadet7] == '1') {
 			for ($j = 0; $j < $_POST[contador]; $j++) {
-				for ($i = 0; $i < count($_POST[niveles]); $i++) {
+				for ($i = 0; $i < count(is_array($_POST[niveles] ?? null) ? $_POST[niveles] : []); $i++) {
 					$_POST["matmetas$j"][] = $_POST[niveles][$i];
 					$_POST["matmetasnom$j"][] = $_POST[nmetas][$i];
 				}

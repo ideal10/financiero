@@ -67,7 +67,7 @@
 				
 				$sqlr = "SELECT id_trasladocab, ntransaccion, cco, ccd, ncuentaban1, ncuentaban2, valor FROM tesotraslados WHERE tipo_pago = 'SSF' AND estado = 'S' AND id_trasladocab NOT IN (SELECT idSSF FROM tesotraslados WHERE idSSF IS NOT NULL AND estado = 'S');";
 				$resp = mysqli_query($linkbd,$sqlr);
-				$_POST['numtop'] = mysqli_num_rows($resp);
+				$_POST['numtop'] = ($resp ? mysqli_num_rows($resp) : 0);
 				$con = 1;
 				
 				echo "
@@ -87,7 +87,7 @@
 					<tbody style='max-height: 70vh;' id='divdet'>";	
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
-				while ($row = mysqli_fetch_assoc($resp)){
+				while ($row = ($resp ? mysqli_fetch_assoc($resp) : null)){
 					$vid = $row['id_trasladocab'];
 					$numtran = $row['ntransaccion'];
 					$ccorigen = $row['cco'];
@@ -98,17 +98,17 @@
 					
 					$sql1 = "SELECT concepto FROM tesotraslados_cab WHERE id_consignacion = '$vid'";
 					$res1 = mysqli_query($linkbd,$sql1);
-					$row1 = mysqli_fetch_assoc($res1);
+					$row1 = ($res1 ? mysqli_fetch_assoc($res1) : null);
 					$vnconcepto = $row1['concepto'];
 
 					$sql2 = "SELECT cuenta FROM tesobancosctas WHERE estado = 'S' AND ncuentaban = '$numcuenta1n'";
 					$res2 = mysqli_query($linkbd, $sql2);
-					$row2 = mysqli_fetch_assoc($res2);
+					$row2 = ($res2 ? mysqli_fetch_assoc($res2) : null);
 					$numcuenta1 = $row2['cuenta'];
 
 					$sql3 = "SELECT cuenta FROM tesobancosctas WHERE estado = 'S' AND ncuentaban = '$numcuenta2n'";
 					$res3 = mysqli_query($linkbd, $sql3);
-					$row3 = mysqli_fetch_assoc($res3);
+					$row3 = ($res3 ? mysqli_fetch_assoc($res3) : null);
 					$numcuenta2 = $row3['cuenta'];
 
 					echo" 

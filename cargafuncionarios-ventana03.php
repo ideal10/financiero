@@ -74,7 +74,7 @@
 					GROUP BY T1.codfun
 					ORDER BY CONVERT(T1.codfun, SIGNED INTEGER)";
 					$resp = mysqli_query($linkbd,$sqlr);
-					$con=mysqli_num_rows($resp);
+					$con=($resp ? mysqli_num_rows($resp) : 0);
 					echo "
 					<table class='inicio' align='center' width='99%'>
 						<tr><td colspan='6' class='titulos'>.: Resultados Busqueda:</td></tr>
@@ -90,7 +90,7 @@
 					$iter='saludo1a';
 					$iter2='saludo2';
 					$conta=1;
-					while ($row =mysqli_fetch_row($resp)) 
+					while ($row =($resp ? mysqli_fetch_row($resp) : null)) 
 					{
 						$datos = explode('<->',$row[1]);
 						if(@$datos[4]=="S")

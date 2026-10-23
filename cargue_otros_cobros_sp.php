@@ -4,7 +4,7 @@ require 'funciones.inc';
 require 'funcionesSP.inc.php';
 header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
@@ -16,12 +16,12 @@ $codigosUsuarios = [
 
 foreach ($codigosUsuarios as $codigo) {
     $sqlCliente = "SELECT id FROM srvclientes WHERE cod_usuario = '$codigo'";
-    $rowCliente = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlCliente));
+    $rowCliente = (($__q = mysqli_query($linkbd, $sqlCliente)) ? mysqli_fetch_assoc($__q) : null);
 
     $clienteId = $rowCliente['id'];
 
     $sqlCorteFactura = "SELECT numero_facturacion FROM srvcortes_detalle WHERE id_corte = 26 AND id_cliente = $clienteId";
-    $rowCorteFactura = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlCorteFactura));
+    $rowCorteFactura = (($__q = mysqli_query($linkbd, $sqlCorteFactura)) ? mysqli_fetch_assoc($__q) : null);
 
     $numeroFactura = $rowCorteFactura['numero_facturacion'];
 

@@ -3,7 +3,7 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 date_default_timezone_set("America/Bogota");
@@ -86,7 +86,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "SELECT * FROM centrocosto WHERE estado='S' ORDER BY ID_CC	";
 						$res = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 							if ($row[0] == $_POST['cc']) {
 								echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
 							} else {
@@ -121,7 +121,7 @@ date_default_timezone_set("America/Bogota");
 					GROUP BY T1.codfun
 					ORDER BY CONVERT(T1.codfun, SIGNED INTEGER)";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$con = mysqli_num_rows($resp);
+			$con = ($resp ? mysqli_num_rows($resp) : 0);
 			echo "
 					<table class='inicio' align='center' width='99%'>
 						<tr>
@@ -140,7 +140,7 @@ date_default_timezone_set("America/Bogota");
 			$iter = 'saludo1a';
 			$iter2 = 'saludo2';
 			$conta = 1;
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 				$datos = explode('<->', $row[1]);
 				echo "
 						<tr class='$iter'>

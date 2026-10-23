@@ -2,7 +2,7 @@
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 header("Cache-control: private"); // Arregla IE 6
@@ -197,10 +197,10 @@ if (!checkPermisoLegacy("r", "contra-productosbuscar.php")) {
 		if ($_POST['cambioestado'] != "") {
 			if ($_POST['cambioestado'] == "1") {
 				$sqlr = "UPDATE productospaa SET estado='S' WHERE codigo='$_POST[idestado]'";
-				mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+				(($__q = mysqli_query($linkbd, $sqlr)) ? mysqli_fetch_row($__q) : null);
 			} else {
 				$sqlr = "UPDATE productospaa SET estado='N' WHERE codigo='$_POST[idestado]'";
-				mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+				(($__q = mysqli_query($linkbd, $sqlr)) ? mysqli_fetch_row($__q) : null);
 			}
 			echo "<script>document.form2.cambioestado.value=''</script>";
 		}
@@ -235,10 +235,10 @@ if (!checkPermisoLegacy("r", "contra-productosbuscar.php")) {
 				$sqlt = "SELECT * FROM productospaa WHERE padre='$_POST[padreo]' ORDER BY codigo";
 				$resp = mysqli_query($linkbd, $sqlr);
 				$rest = mysqli_query($linkbd, $sqlt);
-				$rowt = mysqli_fetch_row($rest);
-				$ntr = mysqli_num_rows($resp);
+				$rowt = ($rest ? mysqli_fetch_row($rest) : null);
+				$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 				$sqlp = "SELECT * FROM productospaa WHERE codigo='$rowt[3]'";
-				$rowp = mysqli_fetch_row(mysqli_query($linkbd, $sqlp));
+				$rowp = (($__q = mysqli_query($linkbd, $sqlp)) ? mysqli_fetch_row($__q) : null);
 				$_POST['padrea'] = $rowp[3];
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
@@ -260,7 +260,7 @@ if (!checkPermisoLegacy("r", "contra-productosbuscar.php")) {
 							<td class='titulos2' style='width:5%; '>Modificar</td>
       					</tr>";
 				$filas = 1;
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 					if ($_POST['nivelo'] != "5") {
 						$tbusqueda = "onClick='buscarp(\"$row[3]\",\"$row[2]\",\"$row[0]\",\"$row[1]\",\"$filas\");'";
 					} else {

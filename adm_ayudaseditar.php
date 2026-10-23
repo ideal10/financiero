@@ -148,17 +148,17 @@ date_default_timezone_set("America/Bogota");
 			}
 			$sqlr = "SELECT idmodulo,descripcion FROM adm_ayuda WHERE idayuda= '" . $_POST['idayuda'] . "'";
 			$res = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($res);
+			$row = ($res ? mysqli_fetch_row($res) : null);
 			$_POST['idmodulo'] = $row[0];
 			$_POST['descripcion'] = $row[1];
 			$sqlarc = "SELECT nomarchivo,iddet FROM adm_ayuda_det WHERE estado='S' AND tipo='D' AND idayuda='" . $_POST['idayuda'] . "'";
 			$resarc = mysqli_query($linkbd, $sqlarc);
-			$rowarc = mysqli_fetch_row($resarc);
+			$rowarc = ($resarc ? mysqli_fetch_row($resarc) : null);
 			$_POST['nomarchdoc'] = $_POST['nomarchdoc1'] = $rowarc[0];
 			$_POST['iddoc1'] = $rowarc[1];
 			$sqlarc = "SELECT nomarchivo,iddet FROM adm_ayuda_det WHERE estado='S' AND tipo='V' AND idayuda='" . $_POST['idayuda'] . "'";
 			$resarc = mysqli_query($linkbd, $sqlarc);
-			$rowarc = mysqli_fetch_row($resarc);
+			$rowarc = ($resarc ? mysqli_fetch_row($resarc) : null);
 			$_POST['nomarchvid'] = $_POST['nomarchvid1'] = $rowarc[0];
 			$_POST['idvid1'] = $rowarc[1];
 		}
@@ -177,7 +177,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "SELECT id_modulo,nombre FROM modulos ORDER BY id_modulo ASC";
 						$res = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 							if (@$_POST['idmodulo'] == $row[0]) {
 								echo "<option style='text-transform:uppercase;' value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
 								$_POST['nomodulo'] = $row[1];

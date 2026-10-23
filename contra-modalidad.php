@@ -3,7 +3,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 //cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -127,7 +127,7 @@ if (!checkPermisoLegacy("w", "contra-modalidadbusca.php")) {
 			$_POST['contdet'] = 0;
 			$sqlr = "SELECT MAX(CONVERT(VALOR_INICIAL, SIGNED INTEGER)) FROM dominios WHERE NOMBRE_DOMINIO='MODALIDAD_SELECCION' AND (VALOR_FINAL IS NULL or valor_final ='')";
 			$resp = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 				$mx = $row[0];
 			}
 			$_POST['codigo'] = $mx + 1;
@@ -214,7 +214,7 @@ if (!checkPermisoLegacy("w", "contra-modalidadbusca.php")) {
 				}
 				$iter = 'saludo1';
 				$iter2 = 'saludo2';
-				for ($x = 0; $x < count($_POST['dnvars']); $x++) {
+				for ($x = 0; $x < count(is_array($_POST['dnvars'] ?? null) ? $_POST['dnvars'] : []); $x++) {
 					echo "
                             <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
@@ -240,7 +240,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:upperca
 			if (!mysqli_query($linkbd, $sqlr)) {
 				echo "<script>despliegamodalm('visible','2',''ERROR EN LA CREACION');document.form2.nombre.focus();</script>";
 			} else {
-				for ($x = 0; $x < count($_POST['dnvars']); $x++) {
+				for ($x = 0; $x < count(is_array($_POST['dnvars'] ?? null) ? $_POST['dnvars'] : []); $x++) {
 					$sqlr = "insert into DOMINIOS (valor_inicial,valor_final,descripcion_valor,nombre_dominio,tipo) values ('" . $_POST['dids'][$x] . "','$_POST[codigo]','" . $_POST['dnvars'][$x] . "','MODALIDAD_SELECCION','S') ";
 					mysqli_query($linkbd, $sqlr);
 				}

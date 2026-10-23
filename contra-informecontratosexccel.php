@@ -4,7 +4,7 @@
 	include '/PHPExcel/Classes/PHPExcel/IOFactory.php';// PHPExcel_IOFactory
 	require"comun.inc";
 	require"funciones.inc";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$linkbd=conectar_bd();	
 	if ($_POST[fechaini]!="" && $_POST[fechafin]!=""){$titulo3="Fecha Inicial: $_POST[fechaini] - Fecha Final: $_POST[fechafin]";}
 	else{$titulo3="Sin Rango Definido";}

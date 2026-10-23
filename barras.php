@@ -40,7 +40,7 @@ $valores=array('A33EC003482+','A33EC003482-','A33EC003482%','ANTONIO ALONSO','Al
 
 $MiPDF->AddPage(); 
 /* establecemos un bucle para que escriba y posicione cada uno de los tipos de código de barras */ 
-for ($i=0;$i<sizeof($tipos);$i++){ 
+for ($i=0;$i<count(is_array($tipos ?? null) ? $tipos : []);$i++){ 
   $MiPDF->SetXY(55*($i % 3)+15,(int)($i/3)*24 +15); 
    $MiPDF->Cell(45, 5,$descripcion[$i] ,0,0,'C'); 
     $MiPDF->write1DBarcode($valores[$i],$tipos[$i],55*($i % 3)+18,(int)($i/3)*24 +20,50,14,'',$estilo); 

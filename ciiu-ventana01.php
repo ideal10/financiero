@@ -3,7 +3,7 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 date_default_timezone_set("America/Bogota");
@@ -64,10 +64,10 @@ date_default_timezone_set("America/Bogota");
 			}
 			$sqlmax = "SELECT MAX(version) as max_version FROM codigosciiu";
 			$resmax = mysqli_query($linkbd, $sqlmax);
-			$rowmax = mysqli_fetch_row($resmax);
+			$rowmax = ($resmax ? mysqli_fetch_row($resmax) : null);
 			$sqlr = "SELECT * FROM codigosciiu WHERE version = '$rowmax[0]' $crit1 $crit2 ORDER BY codigo";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$ntr = mysqli_num_rows($resp);
+			$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 			$con = 1;
 			echo "
 					<table class='inicio' align='center' width='99%'>
@@ -81,7 +81,7 @@ date_default_timezone_set("America/Bogota");
 						</tr>";
 			$iter = 'saludo1';
 			$iter2 = 'saludo2';
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 				if ($row[0] != '') {
 					$ncc = $row[1];
 					echo "

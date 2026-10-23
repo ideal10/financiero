@@ -1,7 +1,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -192,7 +192,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			$_POST['codadq'] = str_replace("#", "", $_GET['codid']);
 			$_POST['vigencia01'] = str_replace("#", "", $_GET['vigen']);
 			$sqlr = "SELECT * FROM contraplancompras WHERE codplan='$_POST[codadq]' AND vigencia='$_POST[vigencia01]'";
-			$row = mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+			$row = (($__q = mysqli_query($linkbd, $sqlr)) ? mysqli_fetch_row($__q) : null);
 			$fechaComoEntero = strtotime($row[2]);
 			$_POST['fecha'] = date("d/m/Y", $fechaComoEntero);
 			$fechaComoEntero2 = strtotime($row[6]);
@@ -223,7 +223,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			$codunspsc = explode("-", $row[4]);
 			foreach ($codunspsc as &$valor) {
 				$sqlr2 = "SELECT nombre FROM productospaa WHERE codigo='" . $valor . "'";
-				$row2 = mysqli_fetch_row(mysqli_query($linkbd, $sqlr2));
+				$row2 = (($__q = mysqli_query($linkbd, $sqlr2)) ? mysqli_fetch_row($__q) : null);
 				$_POST['dproductos'][] = $valor;
 				$_POST['dnproductos'][] = $row2[0];
 				$nt = buscaproductotipo($valor);
@@ -237,7 +237,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			}
 			unset($valor);
 
-			$_POST['banderin2'] = count($_POST['dnproductos']);
+			$_POST['banderin2'] = count(is_array($_POST['dnproductos'] ?? null) ? $_POST['dnproductos'] : []);
 			$_POST['banderin1'] = "0";
 			echo "<script>document.getElementById('oculgen').value='1';</script>";
 		}
@@ -339,7 +339,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						$linkbd = conectar_v7();
 						$sqlr = "SELECT * FROM dominios  WHERE nombre_dominio='MODALIDAD_SELECCION' AND (valor_final IS NULL or valor_final ='') ORDER BY valor_inicial ASC";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							$i = $row[0];
 							echo "<option value=$row[0] ";
 							if ($i == $_POST['modalidad']) {
@@ -362,7 +362,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						$linkbd = conectar_v7();
 						$sqlr = "SELECT codigo_fuente, nombre FROM ccpet_fuentes_cuipo WHERE version=(SELECT MAX(version) FROM ccpet_fuentes_cuipo )";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							$i = $row[0];
 							echo "<option value=$row[0] ";
 							if ($i == $_POST['fuente']) {
@@ -393,7 +393,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						$linkbd = conectar_v7();
 						$sqlr = "SELECT * FROM dominios WHERE nombre_dominio='VIGENCIASF' ORDER BY valor_inicial ASC";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							$i = $row[0];
 							echo "<option value=$row[0] ";
 							if ($i == $_POST['requierev']) {
@@ -412,7 +412,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						$linkbd = conectar_v7();
 						$sqlr = "SELECT * FROM dominios  WHERE nombre_dominio='ESTADO_VIGENCIASF' ORDER BY valor_inicial ASC";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							$i = $row[0];
 							echo "<option value=$row[0] ";
 							if ($i == $_POST['estadorequierev']) {
@@ -486,7 +486,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				<?php
 				$iter = 'saludo1';
 				$iter2 = 'saludo2';
-				for ($x = 0; $_POST['dproductos'] != null && $x < count($_POST['dproductos']); $x++) {
+				for ($x = 0; $_POST['dproductos'] != null && $x < count(is_array($_POST['dproductos'] ?? null) ? $_POST['dproductos'] : []); $x++) {
 					echo "
                                 <tr class='$iter'>
                                     <td><input class='inpnovisibles' name='dproductos[]' value='" . $_POST['dproductos'][$x] . "' type='text' readonly></td>

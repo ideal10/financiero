@@ -1,7 +1,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -62,7 +62,7 @@ date_default_timezone_set("America/Bogota");
 			}
 			$sqlr = "SELECT t.*, pl.*, pt.* FROM terceros t, planestructura_terceros pt, planaccargos pl WHERE pt.estado='S' AND pt.cedulanit = t.cedulanit AND pl.codcargo = pt.codcargo $crit1 $crit2";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$_POST['numtop'] = mysqli_num_rows($resp);
+			$_POST['numtop'] = ($resp ? mysqli_num_rows($resp) : 0);
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 			$sqlr = "SELECT t.*, pl.*, pt.* FROM terceros t, planestructura_terceros pt, planaccargos pl WHERE pt.estado='S' AND pt.cedulanit = t.cedulanit AND pl.codcargo = pt.codcargo $crit1 $crit2 order by t.apellido1, t.apellido2, t.nombre1, t.nombre2 LIMIT $_POST[numpos],$_POST[numres]";
 			$resp = mysqli_query($linkbd, $sqlr);
@@ -129,7 +129,7 @@ date_default_timezone_set("America/Bogota");
                         </tr>";
 			$iter = 'saludo1a';
 			$iter2 = 'saludo2';
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 				if ($row[11] == '31') {
 					$ntercero = $row[5];
 				} else {

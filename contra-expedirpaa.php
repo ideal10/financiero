@@ -529,7 +529,7 @@ if (!checkPermisoLegacy("w", "contra-expedirpaa.php")) {
 			global $linkbd;
 			$sql = "SELECT codigossol,$columna FROM contrasolicitudpaa WHERE codsolicitud='$solicitud' ";
 			$res = mysqli_query($linkbd, $sql);
-			$row = mysqli_fetch_row($res);
+			$row = ($res ? mysqli_fetch_row($res) : null);
 			$arreglo = explode("-", $row[0]);
 			$arreglores = explode("-", $row[1]);
 			$posicion = array_search($producto, $arreglo);
@@ -540,10 +540,10 @@ if (!checkPermisoLegacy("w", "contra-expedirpaa.php")) {
 			global $linkbd;
 			$registros = explode(" ", $codpro);
 			$retorno = false;
-			for ($i = 0; $registros != null && $i < count($registros); $i++) {
+			for ($i = 0; $registros != null && $i < count(is_array($registros ?? null) ? $registros : []); $i++) {
 				$sql = "SELECT * FROM productospaa WHERE codigo='$registros[$i]' AND estado='S' ";
 				$result = mysqli_query($linkbd, $sql);
-				$num = mysqli_num_rows($result);
+				$num = ($result ? mysqli_num_rows($result) : 0);
 				if ($num == 0) {
 					$retorno = false;
 					break;
@@ -575,7 +575,7 @@ if (!checkPermisoLegacy("w", "contra-expedirpaa.php")) {
 		if ($_POST['tipo'] == 1) {
 			$sql = "SELECT codplan,codigossol,valoresunit FROM contrasolicitudpaa WHERE codsolicitud='$_POST[solproyec]' ";
 			$res = mysqli_query($linkbd, $sql);
-			$row = mysqli_fetch_row($res);
+			$row = ($res ? mysqli_fetch_row($res) : null);
 			//$_POST[codadquisicion]=$row[0];
 			//$nresul=buscadquisicion($_POST[codadquisicion]);
 
@@ -595,7 +595,7 @@ if (!checkPermisoLegacy("w", "contra-expedirpaa.php")) {
 		} else {
 			$arreglop = explode("-", $_POST['codadquisicion']);
 			$arreglocont = explode("-", $_POST['cnat']);
-			for ($i = 0; $i < count($arreglocont); $i++) {
+			for ($i = 0; $i < count(is_array($arreglocont ?? null) ? $arreglocont : []); $i++) {
 				for ($j = 0; $j < intval($arreglocont[$i]); $j++) {
 					$aux[] = $arreglop[$i];
 					$arregloplanes = array_merge($arregloplanes, $aux);
@@ -643,7 +643,7 @@ if (!checkPermisoLegacy("w", "contra-expedirpaa.php")) {
 							<?php
 							$sql = "SELECT csp.codigo,csp.codsolicitud,csp.descripcion FROM contrasolicitudpaa AS csp WHERE csp.estado='A'";
 							$res = mysqli_query($linkbd, $sql);
-							while ($row = mysqli_fetch_row($res)) {
+							while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 								if ($_POST['solproyec'] == $row[1]) {
 									echo "<option value='$row[1]' SELECTED>$row[1] - " . substr($row[2], 0, 88) . "...</option>";
 									$_POST['codigo'] = $row[0];
@@ -744,10 +744,10 @@ if (!checkPermisoLegacy("w", "contra-expedirpaa.php")) {
 								$co = 'saludo1a';
 								$co2 = 'saludo2';
 								$change = 0;
-								for ($i = 0; $arreglosoli != null && $i < count($arreglosoli); $i++) {
+								for ($i = 0; $arreglosoli != null && $i < count(is_array($arreglosoli ?? null) ? $arreglosoli : []); $i++) {
 									$sql = "SELECT cp.* FROM contraplancompras cp WHERE cp.codplan='" . $arregloplanes[$i] . "' AND cp.estado='S' ";
 									$res = mysqli_query($linkbd, $sql);
-									$row = mysqli_fetch_row($res);
+									$row = ($res ? mysqli_fetch_row($res) : null);
 									$modalidad = $row[8];
 									$contacto = $row[15];
 									$duracion = explode("/", $row[7]);
@@ -755,10 +755,10 @@ if (!checkPermisoLegacy("w", "contra-expedirpaa.php")) {
 
 									$sqlr = "SELECT nombre FROM plan_modalidad_seleccion WHERE id = $modalidad";
 									$re = mysqli_query($linkbd, $sqlr);
-									$rmod = mysqli_fetch_row($re);
+									$rmod = ($re ? mysqli_fetch_row($re) : null);
 									$sql = "SELECT nombre FROM productospaa WHERE codigo='$arreglosoli[$i]' AND estado='S' ";
 									$r = mysqli_query($linkbd, $sql);
-									$ro = mysqli_fetch_row($r);
+									$ro = ($r ? mysqli_fetch_row($r) : null);
 									//if(in_array($arreglouns[$i],$arreglosoli)){
 									if (isset($_POST['acepta'][$i])) {
 										$check = "CHECKED";
@@ -811,16 +811,16 @@ if (!checkPermisoLegacy("w", "contra-expedirpaa.php")) {
 								if ($_POST['tipo'] == 1) {
 									$sql = "SELECT codigossol FROM contrasolicitudpaa WHERE codsolicitud='$_POST[solproyec]' ";
 									$res = mysqli_query($linkbd, $sql);
-									$fila = mysqli_fetch_row($res);
+									$fila = ($res ? mysqli_fetch_row($res) : null);
 								} else {
 									$fila[0] = $_POST['codigos'];
 								}
 								if (!empty($fila[0])) {
 									$resultado = explode("-", $fila[0]);
-									for ($i = 0; $resultado != null && $i < count($resultado); $i++) {
+									for ($i = 0; $resultado != null && $i < count(is_array($resultado ?? null) ? $resultado : []); $i++) {
 										$sql = "SELECT nombre FROM productospaa WHERE codigo='$resultado[$i]' AND estado='S' ";
 										$r = mysqli_query($linkbd, $sql);
-										$ro = mysqli_fetch_row($r);
+										$ro = ($r ? mysqli_fetch_row($r) : null);
 										echo "<tr class='$co' id='$i' >";
 										echo "<td> <input type='hidden' name='dcodigosol[]' value='$resultado[$i]'/> $resultado[$i] </td>";
 										echo "<td>$ro[0]</td>";
@@ -830,7 +830,7 @@ if (!checkPermisoLegacy("w", "contra-expedirpaa.php")) {
 										$co = $co2;
 										$co2 = $aux;
 									}
-									$_POST['contador'] = count($resultado);
+									$_POST['contador'] = count(is_array($resultado ?? null) ? $resultado : []);
 								}
 
 								?>
@@ -864,7 +864,7 @@ if (!checkPermisoLegacy("w", "contra-expedirpaa.php")) {
 						$totalcerti += $valores;
 					} else {
 						$cantidad .= '1-';
-						$valores .= round($vtotal / count($arreglosoli), 2) . '-';
+						$valores .= round($vtotal / count(is_array($arreglosoli ?? null) ? $arreglosoli : []), 2) . '-';
 						$totalcerti += $valores;
 					}
 					$planes .= ($_POST['dpaa'][$i] . "-");

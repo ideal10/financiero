@@ -60,7 +60,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sql = "SELECT anio FROM admbloqueoanio WHERE bloqueado = 'N' ORDER BY anio DESC";
 						$res = mysqli_query($linkbd, $sql);
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 							if ($row[0] == $_POST['vigencia']) {
 								echo "<option value='$row[0]' SELECTED>$row[0]</option>";
 							} else {
@@ -100,7 +100,7 @@ date_default_timezone_set("America/Bogota");
 			}
 			$sqlr = "SELECT id FROM ccpproyectospresupuesto $crit1 $crit2";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$_POST['numtop'] = mysqli_num_rows($resp);
+			$_POST['numtop'] = ($resp ? mysqli_num_rows($resp) : 0);
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 			$sqlr = "SELECT id,codigo,nombre FROM ccpproyectospresupuesto $crit1 $crit2 ORDER BY id DESC LIMIT " . $_POST['numpos'] . "," . $_POST['numres'];
 			$resp = mysqli_query($linkbd, $sqlr);
@@ -162,7 +162,7 @@ date_default_timezone_set("America/Bogota");
 					</tr>";
 			$iter = 'saludo1a';
 			$iter2 = 'saludo2';
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 				$ncc = $row[1];
 				$con2 = $con + $_POST['numpos'];
 				echo " 

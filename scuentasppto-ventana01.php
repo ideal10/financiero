@@ -3,7 +3,7 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 date_default_timezone_set("America/Bogota");
@@ -82,7 +82,7 @@ date_default_timezone_set("America/Bogota");
 				$sqlr = "SELECT DISTINCT * FROM pptocuentas WHERE clasificacion!='ingresos' $cond AND vigencia='$vigusu'";
 			}
 			$resp = mysqli_query($linkbd, $sqlr);
-			$_POST['numtop'] = mysqli_num_rows($resp);
+			$_POST['numtop'] = ($resp ? mysqli_num_rows($resp) : 0);
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 			if ($_POST['tipo'] == '1') {
 				$sqlr = "SELECT DISTINCT * FROM pptocuentas WHERE clasificacion='ingresos' $cond AND vigencia='$vigusu' ORDER BY cuenta LIMIT $_POST[numpos],$_POST[numres]";
@@ -151,7 +151,7 @@ date_default_timezone_set("America/Bogota");
 							<td width='140' class='titulos2' >Estado</td>	  	  
 						</tr>";
 
-			while ($r = mysqli_fetch_row($resp)) {
+			while ($r = ($resp ? mysqli_fetch_row($resp) : null)) {
 				$con2 = $i + $_POST['numpos'];
 				echo "<tr class='$co' ";
 				if ($r[2] == 'Auxiliar') {

@@ -49,7 +49,7 @@ $linkbd=conectar_v7();
 					if ($_POST['documento']!=""){$crit2="AND cedulanit LIKE '%$_POST[documento]%' ";}
 					$sqlr="SELECT * FROM terceros WHERE estado='S' $crit1 $crit2 ORDER BY apellido1,apellido2,nombre1,nombre2";
 					$resp = mysqli_query($linkbd,$sqlr);
-					$ntr = mysqli_num_rows($resp);
+					$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 					$con=1;
 					echo "
 					<table class='inicio' align='center' width='99%'>
@@ -66,7 +66,7 @@ $linkbd=conectar_v7();
 						</tr>";	
 				$iter='saludo1a';
 				$iter2='saludo2';
- 				while ($row =mysqli_fetch_row($resp)) 
+ 				while ($row =($resp ? mysqli_fetch_row($resp) : null)) 
  				{
    					if ($row[11]=='31'){$ntercero=$row[5];}
   					else { $ntercero=" $row[3] $row[4] $row[1] $row[2]";}

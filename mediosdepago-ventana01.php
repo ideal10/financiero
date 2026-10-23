@@ -3,7 +3,7 @@
 	header("Content-Type: text/html;charset=utf8");
 	require"comun.inc";
 	require"funciones.inc";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 	date_default_timezone_set("America/Bogota");
@@ -70,7 +70,7 @@
 						</tr>";	
 					$iter = 'saludo1a';
 					$iter2 = 'saludo2';
-					while ($row = mysqli_fetch_row($resp))
+					while ($row = ($resp ? mysqli_fetch_row($resp) : null))
 					{
 						echo "
 						<tr class='$iter' onClick=\"javascript:ponprefijo('$row[1]', '$row[2]')\">

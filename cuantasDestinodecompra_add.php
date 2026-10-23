@@ -4,7 +4,7 @@ header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
 require "validaciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -75,7 +75,7 @@ date_default_timezone_set("America/Bogota");
 							<td>" . $_POST['cuentaCredito'] . "</td>
 						</tr>
 						";
-			while ($rowadd = mysqli_fetch_row($resadd)) {
+			while ($rowadd = ($resadd ? mysqli_fetch_row($resadd) : null)) {
 				$nombreCuentaContable = buscacuenta($rowadd[0]);
 				echo "
 							<tr class='$iter' onClick=\"javascript:ponprefijo('$rowadd[0]','$rowadd[1]')\" style='text-transform:uppercase'>

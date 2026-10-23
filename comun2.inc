@@ -12,7 +12,7 @@ function datosiniciales()
 function sesion()
 {
 	//date_default_timezone_set("America/Bogota");
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	/*$inactivo=18000;
 	if(isset($_SESSION["tiempo"]))
 	{
@@ -51,7 +51,7 @@ function esta_en_array($objetos, $elemento)
 	$i=0;
 $encontrado=false;
 //echo "N: ".count($objetos);
-  while(($i<count($objetos))&& !$encontrado)
+  while(($i<count(is_array($objetos ?? null) ? $objetos : []))&& !$encontrado)
  {
 
  //echo  "<br>".$objetos[$i]." ".$elemento." ".$encontrado;	
@@ -66,7 +66,7 @@ return $encontrado;
 function pos_en_array($objetos, $elemento)
 {
 $i=0;
- while(($i<count($objetos))&& !$encontrado)
+ while(($i<count(is_array($objetos ?? null) ? $objetos : []))&& !$encontrado)
  {
 //echo "C:".$objetos[$i];	 
   if ($objetos[$i]==$elemento)

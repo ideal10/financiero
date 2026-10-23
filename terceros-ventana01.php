@@ -79,7 +79,7 @@ date_default_timezone_set("America/Bogota");
 			$nombredividido = array();
 			$nombredividido = explode(" ", $_POST['nombre']);
 
-			for ($i = 0; $i < count($nombredividido); $i++) {
+			for ($i = 0; $i < count(is_array($nombredividido ?? null) ? $nombredividido : []); $i++) {
 				$busqueda = '';
 				$busqueda = "AND concat_ws(' ', nombre1, nombre2, apellido1, apellido2, razonsocial, cedulanit) LIKE '%$nombredividido[$i]%' ";
 
@@ -97,7 +97,7 @@ date_default_timezone_set("America/Bogota");
 
 		$resp = mysqli_query($linkbd, $queryString);
 
-		$_POST['numtop'] = mysqli_num_rows($resp);
+		$_POST['numtop'] = ($resp ? mysqli_num_rows($resp) : 0);
 
 		$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 
@@ -174,7 +174,7 @@ date_default_timezone_set("America/Bogota");
 		$iter = 'saludo1a';
 		$iter2 = 'saludo2';
 
-		while ($row = mysqli_fetch_assoc($resp)) {
+		while ($row = ($resp ? mysqli_fetch_assoc($resp) : null)) {
 			echo '
 						<tr class="' . $iter . '" ondblclick="parent.respuestaModalBusqueda2(\'' . $row['id_tercero'] . '\', \'' . $row['razonsocial'] . '\',\'' . $row['nombre1'] . '\',\'' . $row['nombre2'] . '\',\'' . $row['apellido1'] . '\', \'' . $row['apellido2'] . '\',  \'' . $row['cedulanit'] . '\' );">
 							<td>' . $row['id_tercero'] . '</td>

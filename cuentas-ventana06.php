@@ -4,7 +4,7 @@ header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -66,7 +66,7 @@ date_default_timezone_set("America/Bogota");
 			}
 			$sqlr = "SELECT * FROM (SELECT cn1.cuenta,cn1.nombre,cn1.naturaleza,cn1.centrocosto,cn1.tercero,cn1.tipo,cn1.estado FROM cuentasnicsp AS cn1 INNER JOIN cuentasnicsp AS cn2 ON cn2.tipo='Auxiliar' AND (cn1.cuenta LIKE '5108%' OR cn1.cuenta LIKE '5111%' OR cn1.cuenta LIKE '7504%' OR cn1.cuenta LIKE '7502%') AND cn2.cuenta LIKE CONCAT( cn1.cuenta, '%' ) WHERE cn1.tipo='Mayor' GROUP BY cn1.cuenta UNION SELECT cuenta,nombre,naturaleza,centrocosto,tercero,tipo,estado FROM cuentasnicsp WHERE tipo='Auxiliar' AND (cuenta LIKE '5108%' OR cuenta LIKE '5111%'  OR cuenta LIKE '7504%' OR cuenta LIKE '7502%')) AS tabla $cond ORDER BY 1";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$_POST['numtop'] = mysqli_num_rows($resp);
+			$_POST['numtop'] = ($resp ? mysqli_num_rows($resp) : 0);
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 			$cond2 = "";
 			if ($_POST['numres'] != "-1") {
@@ -139,7 +139,7 @@ date_default_timezone_set("America/Bogota");
 								<td style='width:14%'class='titulos2' >Tipo</td>
 								<td style='width:6%' class='titulos2' >Estado</td>	  	  
 							</tr>";
-			while ($r = mysqli_fetch_row($resp)) {
+			while ($r = ($resp ? mysqli_fetch_row($resp) : null)) {
 				$con2 = $i + $_POST['numpos'];
 				echo "<tr class='$co'  onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase' ";
 				if ($r[5] == 'Auxiliar' || $r[5] == 'AUXILIAR') {

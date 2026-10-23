@@ -518,7 +518,7 @@ if (!checkPermisoLegacy("u", "contra-expedirpaa.php")) {
 			global $linkbd;
 			$sql = "SELECT codigossol,$columna FROM contrasolicitudpaa WHERE codsolicitud='$solicitud' ";
 			$res = mysqli_query($linkbd, $sql);
-			$row = mysqli_fetch_row($res);
+			$row = ($res ? mysqli_fetch_row($res) : null);
 			$arreglo = explode("-", $row[0]);
 			$arreglores = explode("-", $row[1]);
 			$posicion = array_search($producto, $arreglo);
@@ -529,10 +529,10 @@ if (!checkPermisoLegacy("u", "contra-expedirpaa.php")) {
 			global $linkbd;
 			$registros = explode(" ", $codpro);
 			$retorno = false;
-			for ($i = 0; $i < count($registros); $i++) {
+			for ($i = 0; $i < count(is_array($registros ?? null) ? $registros : []); $i++) {
 				$sql = "SELECT * FROM productospaa WHERE codigo='$registros[$i]' AND estado='S' ";
 				$result = mysqli_query($linkbd, $sql);
-				$num = mysqli_num_rows($result);
+				$num = ($result ? mysqli_num_rows($result) : 0);
 				if ($num == 0) {
 					$retorno = false;
 					break;
@@ -553,7 +553,7 @@ if (!checkPermisoLegacy("u", "contra-expedirpaa.php")) {
 			$sql = "SELECT codsolicitud,fecha,estado,observaciones,vigencia,descripcion,codigosaprob,codplan,fecha_certi,codigossol FROM contrasolicitudpaa WHERE codigo='$_POST[codigosol]' ";
 			//echo $sql;
 			$res = mysqli_query($linkbd, $sql);
-			$registro = mysqli_fetch_row($res);
+			$registro = ($res ? mysqli_fetch_row($res) : null);
 			if (!empty($registro[8])) {
 				$_POST['fecha'] = $registro[8];
 			} else {
@@ -598,7 +598,7 @@ if (!checkPermisoLegacy("u", "contra-expedirpaa.php")) {
 			$_POST['nadquisicion'] = 'SOLICITUD DE PRODUCTOS A ALMACEN';
 			$sql = "SELECT activo FROM contrasoladquisiciones WHERE codsolicitud='$_POST[solproyec]' ";
 			$res = mysqli_query($linkbd, $sql);
-			$fila = mysqli_fetch_row($res);
+			$fila = ($res ? mysqli_fetch_row($res) : null);
 			$_POST['esliberado'] = $fila[0];
 		}
 
@@ -641,7 +641,7 @@ if (!checkPermisoLegacy("u", "contra-expedirpaa.php")) {
 							<?php
 							$sql = "SELECT csp.codigo,csp.codsolicitud,csp.descripcion,csa.vigencia FROM contrasolicitudpaa AS csp,contrasoladquisiciones AS csa WHERE csp.codsolicitud=csa.codsolicitud AND csp.codsolicitud='$_POST[solproyec]' ";
 							$res = mysqli_query($linkbd, $sql);
-							while ($row = mysqli_fetch_row($res)) {
+							while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 								if ($_POST['solproyec'] == $row[1]) {
 									echo "<option value='$row[1]' SELECTED>$row[1] - " . substr($row[2], 0, 88) . "...</option>";
 									$_POST['codigo'] = $row[0];
@@ -729,7 +729,7 @@ if (!checkPermisoLegacy("u", "contra-expedirpaa.php")) {
 								if ($_POST['oculgen'] != "2") {
 									$sql = "SELECT codigosaprob,codplan,valoresunit FROM contrasolicitudpaa WHERE codigo='$_POST[codigosol]' ";
 									$res = mysqli_query($linkbd, $sql);
-									$fila = mysqli_fetch_row($res);
+									$fila = ($res ? mysqli_fetch_row($res) : null);
 									$codigosres = "";
 									$planes = "";
 									if (!empty($fila[0])) {
@@ -739,7 +739,7 @@ if (!checkPermisoLegacy("u", "contra-expedirpaa.php")) {
 									} else {
 										$sql = "SELECT codigossol,codplan,valoresunit FROM contrasolicitudpaa WHERE codigo='$_POST[codigosol]' ";
 										$res = mysqli_query($linkbd, $sql);
-										$fila1 = mysqli_fetch_row($res);
+										$fila1 = ($res ? mysqli_fetch_row($res) : null);
 										$codigosres = $fila1[0];
 										$planes = $fila1[1];
 										$valores = $fila1[2];
@@ -750,10 +750,10 @@ if (!checkPermisoLegacy("u", "contra-expedirpaa.php")) {
 									$resvalores = explode("-", $valores);
 									$co = 'saludo1a';
 									$co2 = 'saludo2';
-									for ($i = 0; $resultante != null && $i < count($resultante); $i++) {
+									for ($i = 0; $resultante != null && $i < count(is_array($resultante ?? null) ? $resultante : []); $i++) {
 										$sql = "SELECT cp.* FROM contraplancompras cp WHERE cp.codplan='" . $resplanes[$i] . "' AND cp.estado='S' ";
 										$res = mysqli_query($linkbd, $sql);
-										$row = mysqli_fetch_row($res);
+										$row = ($res ? mysqli_fetch_row($res) : null);
 										$modalidad = $row[8];
 										$contacto = $row[15];
 										$duracion = explode("/", $row[7]);
@@ -761,10 +761,10 @@ if (!checkPermisoLegacy("u", "contra-expedirpaa.php")) {
 
 										$sqlr = "Select descripcion_valor from dominios  where nombre_dominio='MODALIDAD_SELECCION' and (valor_final IS NULL or valor_final ='') AND (tipo='S' OR tipo='1') AND valor_inicial='$modalidad' LIMIT 0,1";
 										$re = mysqli_query($linkbd, $sqlr);
-										$rmod = mysqli_fetch_row($re);
+										$rmod = ($re ? mysqli_fetch_row($re) : null);
 										$sql = "SELECT nombre FROM productospaa WHERE codigo='$resultante[$i]' AND estado='S' ";
 										$r = mysqli_query($linkbd, $sql);
-										$ro = mysqli_fetch_row($r);
+										$ro = ($r ? mysqli_fetch_row($r) : null);
 										$dura = $duracion[0] + ($duracion[1] * 30);
 										echo "<tr class='$co' >";
 										echo "<td><input type='checkbox' name='acepta[$i]' id='acepta[$i]' onChange='comprueba($arreglouns[$i],this)' CHECKED/></td>";
@@ -779,7 +779,7 @@ if (!checkPermisoLegacy("u", "contra-expedirpaa.php")) {
 										$co = $co2;
 										$co2 = $aux;
 									}
-									$_POST['contadorcert'] = count($resultante);
+									$_POST['contadorcert'] = count(is_array($resultante ?? null) ? $resultante : []);
 								}
 
 								?>
@@ -802,16 +802,16 @@ if (!checkPermisoLegacy("u", "contra-expedirpaa.php")) {
 								if ($_POST['tipo'] == 1) {
 									$sql = "SELECT codigossol FROM contrasolicitudpaa WHERE codsolicitud='$_POST[solproyec]' ";
 									$res = mysqli_query($linkbd, $sql);
-									$fila = mysqli_fetch_row($res);
+									$fila = ($res ? mysqli_fetch_row($res) : null);
 								} else {
 									$fila[0] = $_POST['codigos'];
 								}
 								if (!empty($fila[0])) {
 									$resultado = explode("-", $fila[0]);
-									for ($i = 0; $i < count($resultado); $i++) {
+									for ($i = 0; $i < count(is_array($resultado ?? null) ? $resultado : []); $i++) {
 										$sql = "SELECT nombre FROM productospaa WHERE codigo='$resultado[$i]' AND estado='S' ";
 										$r = mysqli_query($linkbd, $sql);
-										$ro = mysqli_fetch_row($r);
+										$ro = ($r ? mysqli_fetch_row($r) : null);
 										echo "<tr class='$co' id='$i'>";
 										echo "<td>$resultado[$i] </td>";
 										echo "<td>$ro[0]</td>";
@@ -821,7 +821,7 @@ if (!checkPermisoLegacy("u", "contra-expedirpaa.php")) {
 										$co = $co2;
 										$co2 = $aux;
 									}
-									$_POST['contador'] = count($resultado);
+									$_POST['contador'] = count(is_array($resultado ?? null) ? $resultado : []);
 								}
 
 								?>
@@ -878,7 +878,7 @@ if (!checkPermisoLegacy("u", "contra-expedirpaa.php")) {
 				if ($_POST['tipo'] == 1) {
 					$sql = "SELECT codproductos,numproductos,valunitariop FROM contrasoladquisiciones WHERE codsolicitud='$solicitud' ";
 					$res = mysqli_query($linkbd, $sql);
-					$row = mysqli_fetch_row($res);
+					$row = ($res ? mysqli_fetch_row($res) : null);
 					$totprod = "";
 					$totval = "";
 					$totnum = "";
@@ -891,7 +891,7 @@ if (!checkPermisoLegacy("u", "contra-expedirpaa.php")) {
 						$codigosprods = explode("-", $row[0]);
 						$numprods = explode("-", $row[1]);
 						$valprods = explode("-", $row[2]);
-						for ($i = 0; $i < count($codigosprods); $i++) {
+						for ($i = 0; $i < count(is_array($codigosprods ?? null) ? $codigosprods : []); $i++) {
 							if (in_array($codigosprods[$i], explode("-", $codigos))) {
 								$totprod .= ($codigosprods[$i] . "-");
 								$totval .= ($valprods[$i] . "-");
@@ -912,7 +912,7 @@ if (!checkPermisoLegacy("u", "contra-expedirpaa.php")) {
 					$codigosprods = explode("-", $_POST['codigos']);
 					$numprods = '1-';
 					$valprods = round($vtotal / count(explode("-", $_POST['codigos'])), 2) . '-';
-					for ($i = 0; $i < count($codigosprods); $i++) {
+					for ($i = 0; $i < count(is_array($codigosprods ?? null) ? $codigosprods : []); $i++) {
 						if (in_array($codigosprods[$i], explode("-", $codigos))) {
 							$totprod .= ($codigosprods[$i] . "-");
 							$totval .= $numprods;

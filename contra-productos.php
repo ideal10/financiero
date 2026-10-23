@@ -2,7 +2,7 @@
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 header("Cache-control: private"); // Arregla IE 6
@@ -301,7 +301,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "Select * from productospaa  where tipo='1'  and estado='S' order by tipo,codigo asc";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if ($row[0] == $_POST['grupo']) {
 								echo "<option value=$row[0] SELECTED>$row[0] - $row[1]</option>";
 								$_POST['modcambio1'] = $row[1];
@@ -326,7 +326,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "Select * from productospaa  where tipo='2' and padre='$_POST[grupo]' and estado='S' order by tipo,codigo asc";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if ($row[0] == $_POST['segmento']) {
 								echo "<option value=$row[0] SELECTED>$row[0] - $row[1]</option>";
 								$_POST['modcambio2'] = $row[1];
@@ -351,7 +351,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "Select * from productospaa  where tipo='3' and padre='$_POST[segmento]' and estado='S' order by tipo,codigo asc";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if ($row[0] == $_POST['familia']) {
 								echo "<option value=$row[0] SELECTED>$row[0] - $row[1]</option>";
 								$_POST['modcambio3'] = $row[1];
@@ -376,7 +376,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "Select * from productospaa where tipo='4' and padre='$_POST[familia]' and estado='S' order by tipo,codigo asc";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if ($row[0] == $_POST['clases']) {
 								echo "<option value=$row[0] SELECTED>$row[0] - $row[1]</option>";
 								$_POST['modcambio4'] = $row[1];
@@ -401,7 +401,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "Select * from productospaa  where tipo='5' and padre='$_POST[clases]' and estado='S' order by tipo,codigo asc";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if ($row[0] == $_POST['productos']) {
 								echo "<option value=$row[0] SELECTED>$row[0] - $row[1]</option>";
 								$_POST['modcambio5'] = $row[1];

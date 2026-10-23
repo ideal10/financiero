@@ -3,7 +3,7 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -187,7 +187,7 @@ date_default_timezone_set("America/Bogota");
 			}
 			$sqlr = "SELECT * FROM contraplancompras WHERE vigencia='$_POST[vigenciactual]' $crit1 $crit2";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$_POST['numtop'] = mysqli_num_rows($resp);
+			$_POST['numtop'] = ($resp ? mysqli_num_rows($resp) : 0);
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 			$cond2 = "";
 			if ($_POST['numres'] != "-1") {
@@ -270,7 +270,7 @@ date_default_timezone_set("America/Bogota");
 			$iter = 'saludo1a';
 			$iter2 = 'saludo2';
 			$k = 0;
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 				switch ($row[14]) {
 					case 'S':
 						$tiest = 'Activo';
@@ -301,9 +301,9 @@ date_default_timezone_set("America/Bogota");
 				$fuentes = str_replace("-", "</br>", $row[9]);
 				$clasificadores = str_replace("-", "</br>", $row[16]);
 				$sqlr2 = "SELECT modalidad FROM contramodalidad WHERE id='$row[8]'";
-				$row2 = mysqli_fetch_row(mysqli_query($linkbd, $sqlr2));
+				$row2 = (($__q = mysqli_query($linkbd, $sqlr2)) ? mysqli_fetch_row($__q) : null);
 				$sqlr3 = "SELECT nombre FROM ccpet_fuentes_cuipo WHERE version=(SELECT MAX(version) FROM ccpet_fuentes_cuipo) AND codigo_fuente = '$row[9]'";
-				$row3 = mysqli_fetch_row(mysqli_query($linkbd, $sqlr3));
+				$row3 = (($__q = mysqli_query($linkbd, $sqlr3)) ? mysqli_fetch_row($__q) : null);
 				$duramostrar = "";
 				$duraciones = explode('/', $row[7]);
 				if ($duraciones[0] > 1) {
@@ -341,10 +341,10 @@ onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:upperca
 				$iter = $iter2;
 				$iter2 = $aux;
 				$sqlr2 = "SELECT modalidad FROM contramodalidad WHERE id='$row[8]'";
-				$row2 = mysqli_fetch_row(mysqli_query($linkbd, $sqlr2));
+				$row2 = (($__q = mysqli_query($linkbd, $sqlr2)) ? mysqli_fetch_row($__q) : null);
 				$_POST['adqmodalidad2'][] = $row2[0];
 				$sqlr3 = "SELECT nombre FROM (SELECT codigo,nombre FROM pptofutfuentefunc UNION SELECT codigo,nombre FROM pptofutfuentefunc) AS tabla WHERE codigo='$row[9]'";
-				$row3 = mysqli_fetch_row(mysqli_query($linkbd, $sqlr3));
+				$row3 = (($__q = mysqli_query($linkbd, $sqlr3)) ? mysqli_fetch_row($__q) : null);
 				$_POST['adqfuente2'][] = $row3[0];
 			}
 			if ($_POST['numtop'] == 0) {

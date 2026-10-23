@@ -2,7 +2,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd_v7 = conectar_v7();
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -79,11 +79,11 @@ date_default_timezone_set("America/Bogota");
 
 				$sqlr = "SELECT cuenta,nombre,naturaleza,centrocosto,tercero,tipo,estado FROM cuentasnicsp WHERE LENGTH(cuenta) <= 6 $cond ORDER BY cuenta ASC";
 				$resp = mysqli_query($linkbd_v7, $sqlr);
-				$ntr = mysqli_num_rows($resp);
+				$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 				$i = 1;
 				$co = 'saludo1a';
 				$co2 = 'saludo2';
-				while ($r = mysqli_fetch_row($resp)) {
+				while ($r = ($resp ? mysqli_fetch_row($resp) : null)) {
 					if (strlen($r[0]) == 6) {
 
 						echo "<tr class='$co' style='background-color:#40f3ff;' onClick=\"javascript:ponprefijo('$r[0]','$r[1]')\">";

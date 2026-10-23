@@ -1,7 +1,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -89,18 +89,18 @@ date_default_timezone_set("America/Bogota");
 					$co = 'saludo1a';
 					$co2 = 'saludo2';
 
-					while ($row = mysqli_fetch_row($resp)) {
+					while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 						$sqlEstrato = "SELECT descripcion, uso FROM srvestratos WHERE id = '$row[2]' ";
 						$respEstrato = mysqli_query($link, $sqlEstrato);
-						$rowEstrato = mysqli_fetch_row($respEstrato);
+						$rowEstrato = ($respEstrato ? mysqli_fetch_row($respEstrato) : null);
 
 						$sqlServicio = "SELECT nombre FROM srvservicios WHERE id = '$row[3]' ";
 						$respServicio = mysqli_query($link, $sqlServicio);
-						$rowServicio = mysqli_fetch_row($respServicio);
+						$rowServicio = ($respServicio ? mysqli_fetch_row($respServicio) : null);
 
 						$sqlUsoSuelo = "SELECT nombre FROM srvusosdesuelo WHERE id = '$rowEstrato[1]' ";
 						$respUsoSuelo = mysqli_query($link, $sqlUsoSuelo);
-						$rowUsoSuelo = mysqli_fetch_row($respUsoSuelo);
+						$rowUsoSuelo = ($respUsoSuelo ? mysqli_fetch_row($respUsoSuelo) : null);
 
 						echo
 						"<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" ";

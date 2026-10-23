@@ -3,7 +3,7 @@
 	header("Content-Type: text/html;charset=utf8");
 	require "comun.inc";
 	require "funciones.inc";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 	date_default_timezone_set("America/Bogota");
@@ -79,7 +79,7 @@
 				{
 					$sqlr="select TB1.razonsocial,TB3.nombre,TB2.cuenta,TB2.ncuentaban,TB2.tipo from terceros TB1,tesobancosctas TB2,cuentasnicsp TB3 where TB2.tercero=TB1.cedulanit and TB2.estado='S'  AND TB3.cuenta=TB2.cuenta AND TB2.tipo='Corriente' $crit1";
 					$resp = mysqli_query($linkbd,$sqlr);
-					$_POST['numtop']=mysqli_num_rows($resp);
+					$_POST['numtop']=($resp ? mysqli_num_rows($resp) : 0);
 					$nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);
 					$sqlr="select TB1.razonsocial,TB3.nombre,TB2.cuenta,TB2.ncuentaban,TB2.tipo,TB1.cedulanit from terceros TB1,tesobancosctas TB2,cuentasnicsp TB3 where TB2.tercero=TB1.cedulanit and TB2.estado='S'  AND TB3.cuenta=TB2.cuenta AND TB2.tipo='Corriente' $crit1 ORDER BY TB3.cuenta,TB1.cedulanit";
 				}
@@ -87,7 +87,7 @@
 				{
 					$sqlr="select TB1.razonsocial,TB3.nombre,TB2.cuenta,TB2.ncuentaban,TB2.tipo from terceros TB1,tesobancosctas TB2,cuentasnicsp TB3 where TB2.tercero=TB1.cedulanit and TB2.estado='S'  AND TB3.cuenta=TB2.cuenta $crit1";
 					$resp = mysqli_query($linkbd,$sqlr);
-					$_POST['numtop']=mysqli_num_rows($resp);
+					$_POST['numtop']=($resp ? mysqli_num_rows($resp) : 0);
 					$nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);
 					$cond2 = "";
 					if ($_POST['numres']!="-1"){$cond2 = "LIMIT ".$_POST['numpos'].", ".$_POST['numres'];}
@@ -142,14 +142,14 @@
 				</tr>";	
 				$iter='saludo1a';
 				$iter2='saludo2';
-				while ($row =mysqli_fetch_row($resp)) 
+				while ($row =($resp ? mysqli_fetch_row($resp) : null)) 
 				{	
 					$con2=$con+ $_POST['numpos'];
 					if($_POST['tipo']=="C")
 					{
 						$sqlrft="SELECT COUNT(*) FROM tesochequeras WHERE banco='$row[5]' AND cuentabancaria='$row[3]' AND estado='S'";
 						$resft=mysqli_query($linkbd,$sqlrft);
-						$rowft =mysqli_fetch_row($resft);
+						$rowft =($resft ? mysqli_fetch_row($resft) : null);
 						if($rowft[0]<=0){$varcol=$iter;}
 						else {$varcol='resaltar01';}
 					}

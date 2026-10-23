@@ -102,12 +102,12 @@
 				} else {
 					$sqlcx = "SELECT codigo, base, nombre, usuario FROM redglobal WHERE codigo = '".$_POST['conex']."' ";
 					$rescx = mysqli_query($linkbd, $sqlcx);
-					$rowcx = mysqli_fetch_row($rescx);
+					$rowcx = ($rescx ? mysqli_fetch_row($rescx) : null);
 					$linkmulti = conectar_Multi($rowcx[1], $rowcx[3]);
 					$linkmulti->set_charset("utf8");
 					$resp = mysqli_query($linkmulti, $sqlr);
 				}
-				$_POST['numtop'] = mysqli_num_rows($resp);
+				$_POST['numtop'] = ($resp ? mysqli_num_rows($resp) : 0);
 				$con = 1;
 				echo "
 				<table class='tablamv' >
@@ -126,7 +126,7 @@
 					<tbody style='max-height: 70vh;' id='divdet'>";	
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
-				while ($row = mysqli_fetch_assoc($resp)){
+				while ($row = ($resp ? mysqli_fetch_assoc($resp) : null)){
 					$cuenta = $row['ncuentaban']." - Cuenta ".$row['tipo'];
 					$banco = $row['razonsocial'];
 					$tercero = $row['tercero'];

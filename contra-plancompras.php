@@ -8,7 +8,7 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -305,7 +305,7 @@ date_default_timezone_set("America/Bogota");
 
 			$sqlFuente = "SELECT codigo_fuente, nombre FROM ccpet_fuentes_cuipo WHERE codigo_fuente = '$_POST[fuente]' AND version=(SELECT MAX(version) FROM ccpet_fuentes_cuipo )";
 			$resFuente = mysqli_query($linkbd, $sqlFuente);
-			$cantidad = mysqli_num_rows($resFuente);
+			$cantidad = ($resFuente ? mysqli_num_rows($resFuente) : 0);
 
 			if ($cantidad > 0) {
 			} else {
@@ -342,7 +342,7 @@ date_default_timezone_set("America/Bogota");
 		if ($_POST['agregadetadq'] == '1') {
 			$indice = 0;
 			if ($_POST['adqindice'] != null) {
-				$indice = count($_POST['adqindice']);
+				$indice = count(is_array($_POST['adqindice'] ?? null) ? $_POST['adqindice'] : []);
 			}
 			$_POST['adqindice'][] = $indice;
 			$_POST['adqdescripcion'][] = $_POST['descripcion'];
@@ -357,7 +357,7 @@ date_default_timezone_set("America/Bogota");
 			$_POST['adqrequierevig'][] = $_POST['requierev'];
 			$_POST['adqestadovigfut'][] = $_POST['estadorequierev'];
 			$_POST['adqcontacto'][] = $_POST['contactol'];
-			for ($x = 0; $_POST['dproductos'] != null && $x < count($_POST['dproductos']); $x++) {
+			for ($x = 0; $_POST['dproductos'] != null && $x < count(is_array($_POST['dproductos'] ?? null) ? $_POST['dproductos'] : []); $x++) {
 				$_POST['adqproductos'][$indice][$x] = $_POST['dproductos'][$x];
 				$_POST['adqclasificador'][$indice][$x] = $_POST['dclasificador'][$x];
 			}
@@ -370,13 +370,13 @@ date_default_timezone_set("America/Bogota");
 			$_POST['agregadetadq'] = 0;
 			$_POST['codigoadqisicion'][] = "";
 			$sqlr = "SELECT valor_inicial FROM dominios  WHERE nombre_dominio='MODALIDAD_SELECCION' AND (valor_final IS NULL or valor_final ='') AND valor_inicial='" . $_POST['modalidad'] . "'";
-			$row = mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+			$row = (($__q = mysqli_query($linkbd, $sqlr)) ? mysqli_fetch_row($__q) : null);
 			$_POST['adqmodalidad2'][] = $row[0];
 			$sqlr2 = "SELECT nombre FROM pptosidefrecursos WHERE codigo='" . $_POST['fuente'] . "'";
-			$row2 = mysqli_fetch_row(mysqli_query($linkbd, $sqlr2));
+			$row2 = (($__q = mysqli_query($linkbd, $sqlr2)) ? mysqli_fetch_row($__q) : null);
 			$_POST['adqfuente2'][] = $row2[0];
 
-			for ($i = 0; $i < count($_POST['dproductos']); $i++) {
+			for ($i = 0; $i < count(is_array($_POST['dproductos'] ?? null) ? $_POST['dproductos'] : []); $i++) {
 				unset($_POST['dproductos'][$i]);
 				unset($_POST['dnproductos'][$i]);
 				unset($_POST['dtipos'][$i]);
@@ -433,7 +433,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "SELECT id, modalidad FROM contramodalidad WHERE estado = 'S'";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if ($row[0] == $_POST['modalidad']) {
 								echo "<option value=$row[0] SELECTED>$row[0] - $row[1]</option>";
 							} else {
@@ -472,7 +472,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "Select * from dominios  where nombre_dominio='VIGENCIASF' order by valor_inicial asc";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if ($row[0] == $_POST['requierev']) {
 								echo "<option value=$row[0] SELECTED>$row[2]</option>";
 							} else {
@@ -489,7 +489,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "Select * from dominios  where nombre_dominio='ESTADO_VIGENCIASF'   order by valor_inicial asc";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if ($row[0] == $_POST['estadorequierev']) {
 								echo "<option value=$row[0] SELECTED>$row[2]</option>";
 							} else {
@@ -602,7 +602,7 @@ date_default_timezone_set("America/Bogota");
 				}
 				$iter = 'saludo1';
 				$iter2 = 'saludo2';
-				for ($x = 0; $_POST['dproductos'] != null && $x < count($_POST['dproductos']); $x++) {
+				for ($x = 0; $_POST['dproductos'] != null && $x < count(is_array($_POST['dproductos'] ?? null) ? $_POST['dproductos'] : []); $x++) {
 					echo "
                             <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"onMouseOut=\"this.style.backgroundColor=anterior\" >
                                 <td><input class='inpnovisibles' name='dproductos[]' value='" . $_POST['dproductos'][$x] . "' type='text' readonly></td>
@@ -659,7 +659,7 @@ date_default_timezone_set("America/Bogota");
 				}
 				$co = 'saludo1a';
 				$co2 = 'saludo2';
-				for ($k = 0; $_POST['adqdescripcion'] != null && $k < count($_POST['adqdescripcion']); $k++) {
+				for ($k = 0; $_POST['adqdescripcion'] != null && $k < count(is_array($_POST['adqdescripcion'] ?? null) ? $_POST['adqdescripcion'] : []); $k++) {
 					$codigos = $_POST['adqprodtodos'][$k];
 					$codigos2 = str_replace("</br>", ", ", $codigos);
 
@@ -718,10 +718,10 @@ date_default_timezone_set("America/Bogota");
 		<?php
 		if ($_POST['oculgen'] == "2") {
 			$sqlr = "SELECT MAX(CONVERT(codplan, SIGNED INTEGER)) FROM contraplancompras WHERE vigencia='$_POST[vigenciactual]'";
-			$row = mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+			$row = (($__q = mysqli_query($linkbd, $sqlr)) ? mysqli_fetch_row($__q) : null);
 			$codplan = $row[0] + 1;
 
-			for ($k = 0; $k < count($_POST['adqdescripcion']); $k++) {
+			for ($k = 0; $k < count(is_array($_POST['adqdescripcion'] ?? null) ? $_POST['adqdescripcion'] : []); $k++) {
 				preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['adqfecha'][$k], $fecha);
 				$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 

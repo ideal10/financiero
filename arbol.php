@@ -26,16 +26,16 @@ require_once("HTML_TreeMenuXL\TreeMenuXL.php");
   // Create the presentation object.
   // It will generate HTML and JavaScript for the menu
   // These statements must occur in your HTML exactly where you want the menu to appear.
-  $example010 = &new HTML_TreeMenu_DHTMLXL($menu00, array("images"=>"HTML_TreeMenuXL\TMimages"));
+  $example010 = new HTML_TreeMenu_DHTMLXL($menu00, array("images"=>"HTML_TreeMenuXL\TMimages"));
   $example010->printMenu();
   
   // Menu 1.1
   // Create another presentation object from the same menu, 
   // but using an alternate image directory
-  $example011 = &new HTML_TreeMenu_DHTMLXL($menu00, array("images"=>"HTML_TreeMenuXL\TMimagesAlt"));
+  $example011 = new HTML_TreeMenu_DHTMLXL($menu00, array("images"=>"HTML_TreeMenuXL\TMimagesAlt"));
   $example011->printMenu();
   
   // Menu 1.2
-  $example012 = &new HTML_TreeMenu_DHTMLXL($menu00, array("images"=>"HTML_TreeMenuXL\TMimagesAlt2"));
+  $example012 = new HTML_TreeMenu_DHTMLXL($menu00, array("images"=>"HTML_TreeMenuXL\TMimagesAlt2"));
   $example012->printMenu();
  ?> 

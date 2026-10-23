@@ -8,7 +8,7 @@ require "funciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
@@ -76,7 +76,7 @@ date_default_timezone_set("America/Bogota");
 			}
 			$sqlr = "SELECT * FROM (SELECT cn1.cuenta FROM cuentasnicsp AS cn1 INNER JOIN cuentasnicsp AS cn2 ON cn2.tipo='Auxiliar'  AND cn2.cuenta LIKE CONCAT( cn1.cuenta,  '%' ) WHERE cn1.tipo ='Mayor' GROUP BY cn1.cuenta UNION SELECT cuenta FROM cuentasnicsp WHERE tipo ='Auxiliar') AS tabla  $cond";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$_POST['numtop'] = mysqli_num_rows($resp);
+			$_POST['numtop'] = ($resp ? mysqli_num_rows($resp) : 0);
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 			$cond2 = "";
 			if ($_POST['numres'] != "-1") {
@@ -149,7 +149,7 @@ date_default_timezone_set("America/Bogota");
 						<td style='width:14%'class='titulos2' >Tipo</td>
 						<td style='width:6%' class='titulos2' >Estado</td>	
 					</tr>";
-			while ($r = mysqli_fetch_row($resp)) {
+			while ($r = ($resp ? mysqli_fetch_row($resp) : null)) {
 				$con2 = $i + $_POST['numpos'];
 				echo "<tr class='$co' style='text-transform:uppercase'";
 				if ($r[5] == 'Auxiliar') {

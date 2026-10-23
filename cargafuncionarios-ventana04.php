@@ -64,7 +64,7 @@ ini_set('display_errors', '1');
 						<?php
 						$sqlr = "SELECT * FROM centrocosto WHERE estado='S' ORDER BY ID_CC";
 						$res = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 							if ($row[0] == $_POST['cc']) {
 								echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
 							} else {
@@ -101,7 +101,7 @@ ini_set('display_errors', '1');
 					GROUP BY T1.codfun
 					ORDER BY CONVERT(T1.codfun, SIGNED INTEGER)";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$con = mysqli_num_rows($resp);
+			$con = ($resp ? mysqli_num_rows($resp) : 0);
 			echo "
 					<table class='inicio' align='center' width='99%'>
 						<tr><td colspan='6' class='titulos'>.: Resultados Busqueda:</td></tr>
@@ -117,7 +117,7 @@ ini_set('display_errors', '1');
 			$iter = 'saludo1a';
 			$iter2 = 'saludo2';
 			$conta = 1;
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 				$datos = explode('<->', $row[1]);
 				echo "
 						<tr class='$iter' onClick=\"javascript:fagregar('$row[0]','$datos[1]','$datos[2]')\">

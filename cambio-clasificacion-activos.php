@@ -2,7 +2,7 @@
 	require"comun.inc";
 	require"funciones.inc";
 	require "funcionesSP.inc.php";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$linkbd=conectar_v7();
 	ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
@@ -20,7 +20,7 @@
     
     foreach ($dataPlacas as $placa) {
         $sqlPlaca = "SELECT MAX(SUBSTR(placa, 7, 4) * 1) FROM acticrearact_det WHERE SUBSTR(placa, 1, 6) LIKE '$clasificacion%' AND tipo_mov = '101' ORDER BY placa ASC";
-        $rowPlaca = mysqli_fetch_row(mysqli_query($linkbd, $sqlPlaca));
+        $rowPlaca = (($__q = mysqli_query($linkbd, $sqlPlaca)) ? mysqli_fetch_row($__q) : null);
 
         $orden = $rowPlaca[0] + 1;
         $orden = $clasificacion.substr("0000".$orden, -4);

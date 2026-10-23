@@ -2,7 +2,7 @@
 <?php
 	require"comun.inc";
 	require"funciones.inc";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$linkbd=conectar_bd();	
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
@@ -34,7 +34,7 @@
 			$regis[]=$row[0];
 			$cont+=1;
 		}
-		if(count($regis)<12){
+		if(count(is_array($regis ?? null) ? $regis : [])<12){
 			while($cont<12){
 				$regis[]=0;
 				$cont+=1;
@@ -67,7 +67,7 @@
 		$resp=mysql_query($sqlr,$linkbd);
 		$regs=array();
 		$cont=0;
-		while ($cont<count($ejex)) 
+		while ($cont<count(is_array($ejex ?? null) ? $ejex : [])) 
 		{
 			$regis[]=0;
 			$cont+=1;
@@ -79,7 +79,7 @@
 	
 	
 	$cc=0;
-	while($cc<count($regis)){
+	while($cc<count(is_array($regis ?? null) ? $regis : [])){
 		//echo $regis[$cc]."<br>";
 		$cc+=1;
 	}

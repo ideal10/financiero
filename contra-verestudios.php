@@ -4,7 +4,7 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require 'comun.inc';
 require 'funciones.inc';
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 if (empty($_SESSION)) {
 	header("location: index.php");
 }
@@ -46,7 +46,7 @@ date_default_timezone_set("America/Bogota");
 		$i = 0;
 		$sqlr = "SELECT * FROM contrasolicanexos WHERE codsolicitud='$_GET[solicitud]' AND  tipo='previo' ";
 		$res = mysqli_query($linkbd, $sqlr);
-		while ($row = mysqli_fetch_row($res)) {
+		while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 			$_POST['nomarchivosest'][] = "Adjunto No. $i";
 			$_POST['rutarchivosest'][] = $row[2];
 			$_POST['descripest'][] = $row[3];
@@ -56,7 +56,7 @@ date_default_timezone_set("America/Bogota");
 		$i = 0;
 		$sqlr = "SELECT * FROM contrasolicanexos WHERE codsolicitud='$_GET[solicitud]' AND tipo='sector' ";
 		$res = mysqli_query($linkbd, $sqlr);
-		while ($row = mysqli_fetch_row($res)) {
+		while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 			$_POST['nomarchivossec'][] = "Adjunto No. $i";
 			$_POST['rutarchivossec'][] = $row[2];
 			$_POST['descripsec'][] = $row[3];
@@ -93,7 +93,7 @@ date_default_timezone_set("America/Bogota");
 
 		$itern = 'saludo1a';
 		$iter2n = 'saludo2';
-		for ($x = 0; $x < count($_POST['nomarchivosest']); $x++) {
+		for ($x = 0; $x < count(is_array($_POST['nomarchivosest'] ?? null) ? $_POST['nomarchivosest'] : []); $x++) {
 			$rutaarchivo = "informacion/proyectos/temp/" . $_POST['patharchivosest'][$x];
 			echo "
 					<input type='hidden' name='nomarchivosest[]' value='" . $_POST['nomarchivosest'][$x] . "'/>
@@ -136,7 +136,7 @@ date_default_timezone_set("America/Bogota");
                                             </tr>";
 		$itern = 'saludo1a';
 		$iter2n = 'saludo2';
-		for ($x = 0; $x < count($_POST['nomarchivossec']); $x++) {
+		for ($x = 0; $x < count(is_array($_POST['nomarchivossec'] ?? null) ? $_POST['nomarchivossec'] : []); $x++) {
 			$rutaarchivo = "informacion/proyectos/temp/" . $_POST['patharchivossec'][$x];
 			echo "
                                     <input type='hidden' name='nomarchivossec[]' value='" . $_POST['nomarchivossec'][$x] . "'/>

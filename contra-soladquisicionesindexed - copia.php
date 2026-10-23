@@ -4,7 +4,7 @@
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -954,7 +954,7 @@ date_default_timezone_set("America/Bogota");
 					$_POST[sndependencia][] = $nresul[1];
 				}
 				unset($valor);
-				$_POST[banderin3] = count($_POST[snombre]);
+				$_POST[banderin3] = count(is_array($_POST[snombre] ?? null) ? $_POST[snombre] : []);
 				$codunspsc = explode("-", $row[4]);
 				foreach ($codunspsc as &$valor) {
 					$sqlr2 = "SELECT nombre FROM productospaa WHERE codigo='$valor'";
@@ -977,7 +977,7 @@ date_default_timezone_set("America/Bogota");
 					$_POST[dvaluniv][] = $valor;
 				}
 				unset($valor);
-				$_POST[banderin2] = count($_POST[dnproductos]);
+				$_POST[banderin2] = count(is_array($_POST[dnproductos] ?? null) ? $_POST[dnproductos] : []);
 				$sqlr3 = "SELECT * FROM contrasoladquisicionesgastos WHERE codsolicitud='$_POST[codid]'";
 				$res3 = mysql_query($sqlr3, $linkbd);
 				$contador1 = 0;
@@ -1113,7 +1113,7 @@ date_default_timezone_set("America/Bogota");
 			if ($nresul[1] != '') {
 				$_POST[nadquisicion] = $nresul[1];
 				$codunspsc = explode("-", $nresul[0]);
-				$t = count($_POST[dproductos]);
+				$t = count(is_array($_POST[dproductos] ?? null) ? $_POST[dproductos] : []);
 				for ($x = 0; $x < $t; $x++) {
 					unset($_POST[dproductos][$x]);
 					unset($_POST[dnproductos][$x]);
@@ -1131,7 +1131,7 @@ date_default_timezone_set("America/Bogota");
 					$_POST[dtipos][] = buscadominiov2("UNSPSC", $nt);
 				}
 				unset($valor);
-				$_POST[banderin2] = count($_POST[dnproductos]);
+				$_POST[banderin2] = count(is_array($_POST[dnproductos] ?? null) ? $_POST[dnproductos] : []);
 			} else {
 				echo "<script>despliegamodalm('visible','2','Codigo de Adquisicion $_POST[codadquisicion] No Asignado'); document.form2.codadquisicion.focus();</script>";
 				$_POST[nadquisicion] = "";
@@ -1457,7 +1457,7 @@ date_default_timezone_set("America/Bogota");
 							<?php
 							$iter = 'saludo1a';
 							$iter2 = 'saludo2';
-							for ($x = 0; $x < count($_POST[sdocumento]); $x++) {
+							for ($x = 0; $x < count(is_array($_POST[sdocumento] ?? null) ? $_POST[sdocumento] : []); $x++) {
 								echo "
                                             <tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 onMouseOut=\"this.style.backgroundColor=anterior\">
@@ -1518,7 +1518,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 							<?php
 							$iter = 'saludo1a';
 							$iter2 = 'saludo2';
-							for ($x = 0; $x < count($_POST[dproductos]); $x++) {
+							for ($x = 0; $x < count(is_array($_POST[dproductos] ?? null) ? $_POST[dproductos] : []); $x++) {
 								echo "
 										<script>
 											jQuery(function($){ $('#dvaluniv$x').autoNumeric('init');});
@@ -1689,7 +1689,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 								$sololeer = "";
 							}
 
-							for ($x = 0; $x < count($_POST[dcuentas]); $x++) {
+							for ($x = 0; $x < count(is_array($_POST[dcuentas] ?? null) ? $_POST[dcuentas] : []); $x++) {
 
 								echo "
                                 <tr class='$itern' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
@@ -1904,7 +1904,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 					}
 					$itern = 'saludo1a';
 					$iter2n = 'saludo2';
-					for ($x = 0; $x < count($_POST[nomarchivos]); $x++) {
+					for ($x = 0; $x < count(is_array($_POST[nomarchivos] ?? null) ? $_POST[nomarchivos] : []); $x++) {
 						$rutaarchivo = "informacion/proyectos/temp/" . $_POST[patharchivos][$x];
 						echo "
                                     <input type='hidden' name='nomarchivos[]' value='" . $_POST[nomarchivos][$x] . "'/>
@@ -2055,7 +2055,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 					}
 					if ($_POST[agregadet7] == '1') {
 						for ($j = 0; $j < $_POST[contador]; $j++) {
-							for ($i = 0; $i < count($_POST[niveles]); $i++) {
+							for ($i = 0; $i < count(is_array($_POST[niveles] ?? null) ? $_POST[niveles] : []); $i++) {
 								$_POST["matmetas$j"][] = $_POST[niveles][$i];
 								$_POST["matmetasnom$j"][] = $_POST[nmetas][$i];
 							}
@@ -2159,7 +2159,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 					if ($_POST[agregadet6] == '1') {
 						$ch = esta_en_array($_POST[rutarchivosest], $_POST[rutarchivoest]);
 						if ($ch != '1') {
-							$_POST[nomarchivosest][] = "Adjunto No. " . count($_POST[rutarchivosest]);
+							$_POST[nomarchivosest][] = "Adjunto No. " . count(is_array($_POST[rutarchivosest] ?? null) ? $_POST[rutarchivosest] : []);
 							$_POST[rutarchivosest][] = $_POST[rutarchivoest];
 							$_POST[descripest][] = $_POST[descripcionest];
 							$_POST[patharchivosest][] = $_POST[patharchivoest];
@@ -2176,7 +2176,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 					}
 					$itern = 'saludo1a';
 					$iter2n = 'saludo2';
-					for ($x = 0; $x < count($_POST[nomarchivosest]); $x++) {
+					for ($x = 0; $x < count(is_array($_POST[nomarchivosest] ?? null) ? $_POST[nomarchivosest] : []); $x++) {
 						$rutaarchivo = "informacion/proyectos/temp/" . $_POST[patharchivosest][$x];
 						echo "
                                     <input type='hidden' name='nomarchivosest[]' value='" . $_POST[nomarchivosest][$x] . "'/>
@@ -2256,7 +2256,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 					if ($_POST[agregadet7] == '1') {
 						$ch = esta_en_array($_POST[rutarchivossec], $_POST[rutarchivosec]);
 						if ($ch != '1') {
-							$_POST[nomarchivossec][] = "Adjunto No. " . count($_POST[rutarchivossec]);
+							$_POST[nomarchivossec][] = "Adjunto No. " . count(is_array($_POST[rutarchivossec] ?? null) ? $_POST[rutarchivossec] : []);
 							$_POST[rutarchivossec][] = $_POST[rutarchivosec];
 							$_POST[descripsec][] = $_POST[descripcionsec];
 							$_POST[patharchivossec][] = $_POST[patharchivosec];
@@ -2273,7 +2273,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 					}
 					$itern = 'saludo1a';
 					$iter2n = 'saludo2';
-					for ($x = 0; $x < count($_POST[nomarchivossec]); $x++) {
+					for ($x = 0; $x < count(is_array($_POST[nomarchivossec] ?? null) ? $_POST[nomarchivossec] : []); $x++) {
 						$rutaarchivo = "informacion/proyectos/temp/" . $_POST[patharchivossec][$x];
 						echo "
                                     <input type='hidden' name='nomarchivossec[]' value='" . $_POST[nomarchivossec][$x] . "'/>
@@ -2347,7 +2347,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 					$solicitantesave = $solicitantesave . "-" . $_POST[sdocumento][$x];
 				}
 			}
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechat], $fecha);
+			preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fechat] ?? ''), $fecha);
 			$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 			$sqlr = "UPDATE contrasoladquisiciones SET objeto='$_POST[nadquisicion]', codsolicitante='$solicitantesave',codproductos='$productosave',valortotal='$_POST[cuentagas]',activo='$cfinaliza',numproductos='$totalproductos', valunitariop='$tvaloresuni',coddestcompra='$_POST[destcompra]' WHERE codsolicitud='$_POST[codid]' ";
 			mysql_query($sqlr, $linkbd);
@@ -2372,11 +2372,11 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 					mysql_query($sqlr, $linkbd);
 				}
 			}
-			for ($x = 0; $x < count($_POST[nomarchivosest]); $x++) {
+			for ($x = 0; $x < count(is_array($_POST[nomarchivosest] ?? null) ? $_POST[nomarchivosest] : []); $x++) {
 				$sqlr = "INSERT INTO contrasolicanexos (codsolicitud,tipo,ruta,descripcion,estado,vigencia) VALUES ('$_POST[codigot]','previo','" . $_POST[rutarchivosest][$x] . "','" . $_POST[descripest][$x] . "','S','$vigusu') ";
 				mysql_query($sqlr, $linkbd);
 			}
-			for ($x = 0; $x < count($_POST[nomarchivossec]); $x++) {
+			for ($x = 0; $x < count(is_array($_POST[nomarchivossec] ?? null) ? $_POST[nomarchivossec] : []); $x++) {
 				$sqlr = "INSERT INTO contrasolicanexos (codsolicitud,tipo,ruta,descripcion,estado,vigencia) VALUES ('$_POST[codigot]','sector','" . $_POST[rutarchivossec][$x] . "','" . $_POST[descripsec][$x] . "','S','$vigusu') ";
 				mysql_query($sqlr, $linkbd);
 			}

@@ -5,7 +5,7 @@ require_once ('jpgraph/jpgraph_pie.php');
 require('fpdf.php');
 require('comun.inc');
 require"funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 class PDF extends FPDF{
 	function Header(){//Cabecera de página************************************************************
 	  	$linkbd=conectar_bd();	

@@ -4,7 +4,7 @@ header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
 require "validaciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -76,18 +76,18 @@ date_default_timezone_set("America/Bogota");
             $crit2 = "";
             $sqrlCuentaSector = "SELECT id_cuenta FROM ccpet_cuentasectores WHERE id_sector = '" . $_POST['sector'] . "'";
             $resCuentaSector = mysqli_query($linkbd, $sqrlCuentaSector);
-            $rowCuentaSector = mysqli_fetch_row($resCuentaSector);
+            $rowCuentaSector = ($resCuentaSector ? mysqli_fetch_row($resCuentaSector) : null);
 
-            $countCuentasSectores = mysqli_num_rows($resCuentaSector);
+            $countCuentasSectores = ($resCuentaSector ? mysqli_num_rows($resCuentaSector) : 0);
 
             $sqrlconceptoContable = "SELECT concepto_cont, tipo FROM ccpetcuentas_concepto_contable WHERE cuenta_p = '" . $_POST['cuenta'] . "' AND estado = 'S'";
             $resconceptoContable = mysqli_query($linkbd, $sqrlconceptoContable);
-            $rowconceptoContable = mysqli_fetch_row($resconceptoContable);
+            $rowconceptoContable = ($resconceptoContable ? mysqli_fetch_row($resconceptoContable) : null);
 
             $sec = intval($_POST['seccion']);
             $sqlr_seccion_cc = "SELECT id_cc FROM centrocostos_seccionpresupuestal WHERE (id_sp = '$sec' OR id_sp = '$_POST[seccion]')";
             $res_seccion_cc = mysqli_query($linkbd, $sqlr_seccion_cc);
-            $row_seccion_cc = mysqli_fetch_row($res_seccion_cc);
+            $row_seccion_cc = ($res_seccion_cc ? mysqli_fetch_row($res_seccion_cc) : null);
 
             /* if(substr($_POST['cuenta'], 0, 5) == '2.1.1'){
                         $sqlrCuentaContable = "SELECT cuenta, debito, credito, cc FROM conceptoscontables_det WHERE codigo = '$rowconceptoContable[0]' AND cc = '$row_seccion_cc[0]' AND tipo = '$rowconceptoContable[1]' GROUP BY cuenta";
@@ -106,20 +106,20 @@ date_default_timezone_set("America/Bogota");
                         $cuentasDebito = array();
                         $cuentasCredito = array();
                         $cc = array();
-                        while ($rowCuentaContable = mysqli_fetch_row($resCuentaContable))
+                        while ($rowCuentaContable = ($resCuentaContable ? mysqli_fetch_row($resCuentaContable) : null))
                         {
                             if($rowCuentaContable[1] == 'S'){$cuentasDebito[] = $rowCuentaContable[0];}
                             else {$cuentasCredito[] = $rowCuentaContable[0];}
                             $cc[] = $rowCuentaContable[3];
                         }
-                        for($x = 0; $x < count($cuentasDebito); $x++)
+                        for($x = 0; $x < count(is_array($cuentasDebito ?? null) ? $cuentasDebito : []); $x++)
                         {
                             $nombreCuentaContable = buscacuenta($cuentasDebito[$x]);
 
                             $sqlrCuentaContableC = "SELECT cuenta, debito, credito, cc FROM conceptoscontables_det WHERE codigo = '$rowconceptoContable[0]' AND cc = '$row_seccion_cc[0]'  AND tipo = '$rowconceptoContable[1]' AND credito = 'S' GROUP BY cuenta";
 
                             $resCuentaContableC = mysqli_query($linkbd, $sqlrCuentaContableC);
-                            $rowCuentaContableC = mysqli_fetch_row($resCuentaContableC);
+                            $rowCuentaContableC = ($resCuentaContableC ? mysqli_fetch_row($resCuentaContableC) : null);
 
                             $cuentasCredito[$x] = $rowCuentaContableC[0] != '' ? $rowCuentaContableC[0] : $cuentasCredito[$x];
 
@@ -156,18 +156,18 @@ date_default_timezone_set("America/Bogota");
                         $cuentasDebito = array();
                         $cuentasCredito = array();
                         $cc = array();
-                        while ($rowCuentaContable = mysqli_fetch_row($resCuentaContable)) 
+                        while ($rowCuentaContable = ($resCuentaContable ? mysqli_fetch_row($resCuentaContable) : null)) 
                         {
                             if($rowCuentaContable[1] == 'S'){$cuentasDebito[] = $rowCuentaContable[0];}
                             else {$cuentasCredito[] = $rowCuentaContable[0];}
                             $cc[] = $rowCuentaContable[3];
                         }
 
-                        for($x = 0; $x < count($cuentasDebito); $x++)
+                        for($x = 0; $x < count(is_array($cuentasDebito ?? null) ? $cuentasDebito : []); $x++)
                         {
                             $sqrlCuentaSector = "SELECT id_cuenta FROM ccpet_cuentasectores WHERE id_sector = '".$_POST['sector']."'";
                             $resCuentaSector = mysqli_query($linkbd, $sqrlCuentaSector);
-                            while($rowCuentaSector = mysqli_fetch_row($resCuentaSector)){
+                            while($rowCuentaSector = ($resCuentaSector ? mysqli_fetch_row($resCuentaSector) : null)){
 
                                 if(substr($cuentasDebito[$x], 0, 2) != 55){
                                     $nombreCuentaContable = buscacuenta($cuentasDebito[$x]);
@@ -175,7 +175,7 @@ date_default_timezone_set("America/Bogota");
                                     $sqlrCuentaContableC = "SELECT cuenta, debito, credito, cc FROM conceptoscontables_det WHERE codigo = '$rowconceptoContable[0]' AND cc = '$row_seccion_cc[0]'  AND tipo = '$rowconceptoContable[1]' AND destino_compra = '".$_POST['destino']."' AND credito = 'S' GROUP BY cuenta";
 
                                     $resCuentaContableC = mysqli_query($linkbd, $sqlrCuentaContableC);
-                                    $rowCuentaContableC = mysqli_fetch_row($resCuentaContableC);
+                                    $rowCuentaContableC = ($resCuentaContableC ? mysqli_fetch_row($resCuentaContableC) : null);
 
                                     $cuentasCredito[$x] = $rowCuentaContableC[0] != '' ? $rowCuentaContableC[0] : $cuentasCredito[$x];
 
@@ -199,7 +199,7 @@ date_default_timezone_set("America/Bogota");
                                     $sqlrCuentaContableC = "SELECT cuenta, debito, credito, cc FROM conceptoscontables_det WHERE codigo = '$rowconceptoContable[0]' AND cc = '$row_seccion_cc[0]'  AND tipo = '$rowconceptoContable[1]' AND destino_compra = '".$_POST['destino']."' AND credito = 'S' GROUP BY cuenta";
 
                                     $resCuentaContableC = mysqli_query($linkbd, $sqlrCuentaContableC);
-                                    $rowCuentaContableC = mysqli_fetch_row($resCuentaContableC);
+                                    $rowCuentaContableC = ($resCuentaContableC ? mysqli_fetch_row($resCuentaContableC) : null);
 
                                     $cuentasCredito[$x] = $rowCuentaContableC[0] != '' ? $rowCuentaContableC[0] : $cuentasCredito[$x];
 
@@ -235,11 +235,11 @@ date_default_timezone_set("America/Bogota");
                             </tr>";
             $iter = 'saludo1a';
             $iter2 = 'saludo2';
-            while ($rowCuentaContable = mysqli_fetch_row($resCuentaContable)) {
+            while ($rowCuentaContable = ($resCuentaContable ? mysqli_fetch_row($resCuentaContable) : null)) {
                 if ($countCuentasSectores > 0) {
                     $sqrlCuentaSector = "SELECT id_cuenta FROM ccpet_cuentasectores WHERE id_sector = '" . $_POST['sector'] . "'";
                     $resCuentaSector = mysqli_query($linkbd, $sqrlCuentaSector);
-                    while ($rowCuentaSector = mysqli_fetch_row($resCuentaSector)) {
+                    while ($rowCuentaSector = ($resCuentaSector ? mysqli_fetch_row($resCuentaSector) : null)) {
                         if (substr($rowCuentaContable[0], 0, 2) != 55) {
                             $nombreCuentaContable = buscacuenta($rowCuentaContable[0]);
 

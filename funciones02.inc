@@ -167,8 +167,8 @@ function software()
 	if($estado=='A')
 	{
 	 	$decfin=decodifica($f2,$cadena2);
-	 	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $fec,$fecha);
-	 	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $decfin,$fecha2);
+	 	preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($fec ?? ''), $fecha);
+	 	preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($decfin ?? ''), $fecha2);
 	 	$fechafin=mktime(0,0,0,$fecha2[2],$fecha2[1],$fecha2[3]);
 	 	$fechactual=mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);	 
 	 	if(($fechafin-$fechactual)<0)
@@ -862,11 +862,11 @@ function buscacodssfnom($codigo)
 //***activos ****
 function diferenciamesesfechas($fechainicial,$fechafinal)
 {
-	ereg( "([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $fechainicial,$fecha);
+	preg_match("/([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})/", (string)($fechainicial ?? ''), $fecha);
 	$fechai=mktime(0,0,0,$fecha[2],$fecha[3],$fecha[1]);
 	$yeari=$fecha[1];
 	$mesesi=$fecha[2];
-  	ereg( "([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $fechafinal,$fecha);
+  	preg_match("/([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})/", (string)($fechafinal ?? ''), $fecha);
 	$fechaf=mktime(0,0,0,$fecha[2],$fecha[3],$fecha[1]);
 	$yearf=$fecha[1];
 	$mesesf=$fecha[2];
@@ -888,11 +888,11 @@ function sumamesesfecha($fechainicial,$meses)
  } 
  function diferenciamesesfechas_f2($fechainicial,$fechafinal)
  {
-	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $fechainicial,$fecha);
+	preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($fechainicial ?? ''), $fecha);
 	$fechai=mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);
 	$yeari=$fecha[1];
 	$mesesi=$fecha[2];
-  	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $fechafinal,$fecha);
+  	preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($fechafinal ?? ''), $fecha);
 	$fechaf=mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);
 	$yearf=$fecha[1];
 	$mesesf=$fecha[2];
@@ -903,11 +903,11 @@ function sumamesesfecha($fechainicial,$meses)
  }
  function diferenciamesesfechas_f3($fechainicial,$fechafinal)
  {
-	ereg( "([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $fechainicial,$fecha);
+	preg_match("/([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})/", (string)($fechainicial ?? ''), $fecha);
 	$fechai=mktime(0,0,0,$fecha[2],$fecha[3],$fecha[1]);
 	$yeari=$fecha[1];
 	$mesesi=$fecha[2];
-  	ereg( "([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $fechafinal,$fecha);
+  	preg_match("/([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})/", (string)($fechafinal ?? ''), $fecha);
 	$fechaf=mktime(0,0,0,$fecha[2],$fecha[3],$fecha[1]);
 	$yearf=$fecha[1];
 	$mesesf=$fecha[2];
@@ -2690,7 +2690,7 @@ function mortal_strike()
 }
 function ajustar_menu($menu){
 	$arrmenu=explode('<li>',$menu);
-	$filas=count($arrmenu);
+	$filas=count(is_array($arrmenu ?? null) ? $arrmenu : []);
 	$cols=round($filas/11);
 	if($cols<=1){
 		$ancho='240px';

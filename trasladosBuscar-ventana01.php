@@ -66,7 +66,7 @@
 				/* $sqlr = "SELECT id_trasladocab, valor, fecha FROM tesotraslados WHERE tipo_traslado = 'INT' AND estado = 'S' ORDER BY id_trasladocab DESC;"; */
 				$sqlr = "SELECT id_trasladocab, valor, fecha FROM tesotraslados WHERE estado = 'S' ORDER BY id_trasladocab DESC;";
 				$resp = mysqli_query($linkbd,$sqlr);
-				$_POST['numtop'] = mysqli_num_rows($resp);
+				$_POST['numtop'] = ($resp ? mysqli_num_rows($resp) : 0);
 				$con = 1;
 				
 				echo "
@@ -85,14 +85,14 @@
 					<tbody style='max-height: 70vh;' id='divdet'>";
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
-				while ($row = mysqli_fetch_assoc($resp)){
+				while ($row = ($resp ? mysqli_fetch_assoc($resp) : null)){
 					$vid = $row['id_trasladocab'];
 					$vvalor = $row['valor'];
 					$vfecha = $row['fecha'];
 					
 					$sql1 = "SELECT concepto, id_comp, vigencia, origen FROM tesotraslados_cab WHERE id_consignacion = '$vid'";
 					$res1 = mysqli_query($linkbd,$sql1);
-					$row1 = mysqli_fetch_assoc($res1);
+					$row1 = ($res1 ? mysqli_fetch_assoc($res1) : null);
 					$vnconcepto = $row1['concepto'];
 					$vidaux = $row1['id_comp'];
 					$vvigencia = $row1['vigencia'];

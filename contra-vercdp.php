@@ -4,7 +4,7 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require 'comun.inc';
 require 'funciones.inc';
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 if (empty($_SESSION)) {
 	header("location: index.php");
 }
@@ -45,7 +45,7 @@ date_default_timezone_set("America/Bogota");
 
 		$sqlr = "SELECT * FROM contrasoladquisiciones WHERE codsolicitud='$_GET[solicitud]'";
 		$res = mysqli_query($linkbd, $sqlr);
-		$row = mysqli_fetch_row($res);
+		$row = ($res ? mysqli_fetch_row($res) : null);
 		$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 		$_POST['ovigencia'] = $vigusu;
 		$_POST['codigot'] = $row[0];
@@ -63,19 +63,19 @@ date_default_timezone_set("America/Bogota");
 		$codunspsc = explode("-", $row[4]);
 		foreach ($codunspsc as &$valor) {
 			$sqlr2 = "SELECT nombre FROM productospaa WHERE codigo='" . $valor . "'";
-			$row2 = mysqli_fetch_row(mysqli_query($linkbd, $sqlr2));
+			$row2 = (($__q = mysqli_query($linkbd, $sqlr2)) ? mysqli_fetch_row($__q) : null);
 			$_POST['dproductos'][] = $valor;
 			$_POST['dnproductos'][] = $row2[0];
 			$nt = buscaproductotipo($valor);
 			$_POST['dtipos'][] = buscadominiov2("UNSPSC", $nt);
 		}
 		unset($valor);
-		$_POST['banderin2'] = count($_POST['dnproductos']);
+		$_POST['banderin2'] = count(is_array($_POST['dnproductos'] ?? null) ? $_POST['dnproductos'] : []);
 		$sqlr = "select distinct * from pptocdp  where pptocdp.vigencia='$_POST[ovigencia]' and pptocdp.consvigencia=$_POST[numero] and pptocdp.tipo_mov='201' ";
 		$res = mysqli_query($linkbd, $sqlr);
 		$_POST['agregadet'] = '';
 		$cont = 0;
-		while ($row = mysqli_fetch_row($res)) {
+		while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 			$_POST['vigencia'] = $row[1];
 			$_POST['estado'] = $row[5];
 			switch ($row[5]) {
@@ -107,7 +107,7 @@ date_default_timezone_set("America/Bogota");
 		$res = mysqli_query($linkbd, $sqlr);
 		$_POST['agregadet'] = '';
 		$cont = 0;
-		while ($row = mysqli_fetch_row($res)) {
+		while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 			$_POST['dcuentas'][$cont] = $row[13];
 			$_POST['dncuentas'][$cont] = $row[21];
 			$_POST['dgastos'][$cont] = $row[15];
@@ -119,7 +119,7 @@ date_default_timezone_set("America/Bogota");
 			}
 
 			$res2 = mysqli_query($linkbd, $sqlr2);
-			while ($row2 = mysqli_fetch_row($res2)) {
+			while ($row2 = ($res2 ? mysqli_fetch_row($res2) : null)) {
 				$_POST['dcfuentes'][$cont] = $row2[0];
 				$_POST['dfuentes'][$cont] = $row2[1];
 			}
@@ -128,7 +128,7 @@ date_default_timezone_set("America/Bogota");
 		$sqlr3 = "SELECT * FROM contrasoladquisicionesgastos WHERE codsolicitud='" . $_GET['solicitud'] . "'";
 		$res3 = mysqli_query($linkbd, $sqlr3);
 		$contador1 = 0;
-		while ($row3 = mysqli_fetch_row($res3)) {
+		while ($row3 = ($res3 ? mysqli_fetch_row($res3) : null)) {
 			$contador1 = $contador1 + 1;
 			$_POST['dcuentas2'][] = $row3[3];
 			$tipo = substr($row3[3], 0, 1);
@@ -138,11 +138,11 @@ date_default_timezone_set("America/Bogota");
 			if ($ind == 2) {
 				$sqlr4 = "select nombre from pptofutfuentefunc where codigo='$row3[4]'";
 				$res4 = mysqli_query($linkbd, $sqlr4);
-				$row4 = mysqli_fetch_row($res4);
+				$row4 = ($res4 ? mysqli_fetch_row($res4) : null);
 			} else {
 				$sqlr4 = "select nombre from pptofutfuenteinv where codigo='$row3[4]'";
 				$res4 = mysqli_query($linkbd, $sqlr4);
-				$row4 = mysqli_fetch_row($res4);
+				$row4 = ($res4 ? mysqli_fetch_row($res4) : null);
 			}
 			$_POST['dtipogastos2'][] = $row3[1];
 			$_POST['dfuentes2'][] = $row4[0];
@@ -150,13 +150,13 @@ date_default_timezone_set("America/Bogota");
 			$_POST['dgastos2'][] = $row3[5];
 			$sqlr5 = "select nombre from presuplandesarrollo where codigo='$row3[2]'";
 			$res5 = mysqli_query($linkbd, $sqlr5);
-			$row5 = mysqli_fetch_row($res5);
+			$row5 = ($res5 ? mysqli_fetch_row($res5) : null);
 			$_POST['dmetas2'][] = $row3[2];
 			$_POST['dnmetas2'][] = $row5[0];
 			$_POST['dconproyec2'][] = $row3[7];
 			$sqlr6 = "select codigo, nombre from planproyectos where consecutivo='$row3[7]'";
 			$res6 = mysqli_query($linkbd, $sqlr6);
-			$row6 = mysqli_fetch_row($res6);
+			$row6 = ($res6 ? mysqli_fetch_row($res6) : null);
 			$_POST['dcodproyec2'][] = $row6[0];
 			$_POST['dnomproyec2'][] = $row6[1];
 		}
@@ -200,7 +200,7 @@ date_default_timezone_set("America/Bogota");
 			<?php
 			$itern = 'saludo1a';
 			$itern2 = 'saludo2';
-			for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+			for ($x = 0; $x < count(is_array($_POST['dcuentas'] ?? null) ? $_POST['dcuentas'] : []); $x++) {
 				echo "
 						<input type='hidden' name='dgastos[]' value='" . $_POST['dgastos'][$x] . "' >
 				<tr class='$itern'>

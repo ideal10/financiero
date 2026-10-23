@@ -73,7 +73,7 @@ date_default_timezone_set("America/Bogota");
 
 			$sqlr = "SELECT TF.fuente, FC.nombre FROM  tesoingresos_ventas_fuentes AS TF INNER JOIN ccpet_fuentes_cuipo AS FC ON TF.fuente = FC.codigo_fuente WHERE TF.codigo = '$codigo' AND TF.estado = 'S' $crit1";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$_POST['numtop'] = mysqli_num_rows($resp);
+			$_POST['numtop'] = ($resp ? mysqli_num_rows($resp) : 0);
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 
 			$cond2 = "";
@@ -148,7 +148,7 @@ date_default_timezone_set("America/Bogota");
 			$iter2 = 'saludo2';
 			$validacion = true;
 
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 				$ncc = $row[1];
 				echo "
 						<tr class='$iter' onClick=\"javascript:ponprefijo('$row[0]','$row[1]')\" style='text-transform:uppercase'>

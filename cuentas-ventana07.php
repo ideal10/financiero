@@ -72,15 +72,15 @@ $linkbd->set_charset("utf8");
 				$yy = 0;
 				$sqlr = "SELECT * FROM (SELECT cn1.cuenta,cn1.nombre,cn1.naturaleza,cn1.centrocosto,cn1.tercero,cn1.tipo,cn1.estado FROM cuentasnicsp AS cn1 INNER JOIN cuentasnicsp AS cn2 ON cn2.tipo='Auxiliar' AND cn2.cuenta LIKE CONCAT( cn1.cuenta,  '%' ) WHERE cn1.tipo='Mayor' GROUP BY cn1.cuenta UNION SELECT cuenta,nombre,naturaleza,centrocosto,tercero,tipo,estado FROM cuentasnicsp WHERE tipo='Auxiliar') AS tabla ORDER BY 1";
 				$resp = mysqli_query($linkbd, $sqlr);
-				$_POST['numtop'] = mysqli_num_rows($resp);
-				while ($r = mysqli_fetch_row($resp)) {
+				$_POST['numtop'] = ($resp ? mysqli_num_rows($resp) : 0);
+				while ($r = ($resp ? mysqli_fetch_row($resp) : null)) {
 					$vectorbandera[$r[0]] = $yy;
 					$yy++;
 				}
 			}
 			$sqlr = "SELECT * FROM (SELECT cn1.cuenta,cn1.nombre,cn1.naturaleza,cn1.centrocosto,cn1.tercero,cn1.tipo,cn1.estado FROM cuentasnicsp AS cn1 INNER JOIN cuentasnicsp AS cn2 ON cn2.tipo='Auxiliar'  AND cn2.cuenta LIKE CONCAT( cn1.cuenta,  '%' ) WHERE cn1.tipo='Mayor' AND (cn1.cuenta LIKE '5%' OR cn1.cuenta LIKE '7%') GROUP BY cn1.cuenta UNION SELECT cuenta,nombre,naturaleza,centrocosto,tercero,tipo,estado FROM cuentasnicsp WHERE tipo='Auxiliar'  AND (cuenta LIKE '5%' OR cuenta LIKE '7%')) AS tabla $crit1 ORDER BY 1";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$_POST['numtop'] = mysqli_num_rows($resp);
+			$_POST['numtop'] = ($resp ? mysqli_num_rows($resp) : 0);
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 			$cond2 = "";
 			if ($_POST['numres'] != "-1") {
@@ -153,7 +153,7 @@ $linkbd->set_charset("utf8");
 								<td style='width:14%'class='titulos2' >Tipo</td>
 								<td style='width:6%' class='titulos2' >Estado</td>
 							</tr>";
-			while ($r = mysqli_fetch_row($resp)) {
+			while ($r = ($resp ? mysqli_fetch_row($resp) : null)) {
 
 				$con2 = $i + $_POST['numpos'];
 

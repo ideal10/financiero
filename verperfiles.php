@@ -2,7 +2,7 @@
 ini_set('max_execution_time', 3600);
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $_SESSION["usuario"];
 $_SESSION["perfil"];
 $_SESSION["linkset"];
@@ -86,7 +86,7 @@ date_default_timezone_set("America/Bogota");
 	if ($_POST['oculto'] == "") {
 		$sqlr = "select * from roles where id_rol=$_POST[codigo]";
 		$resp = mysqli_query($linkbd, $sqlr);
-		$fila = mysqli_fetch_row($resp);
+		$fila = ($resp ? mysqli_fetch_row($resp) : null);
 		// $fila = oci_fetch_array($resp,OCI_BOTH);
 		$cr = $fila[0];
 		$nombre = $fila[1];
@@ -154,7 +154,7 @@ date_default_timezone_set("America/Bogota");
 				//$resp = oci_parse ($linkbd, $sqlr2);
 				//oci_execute ($resp);
 				$i = 0;
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 					$_SESSION['idexacli'][$i] = $row[0];
 					$_SESSION['valexacli'][$i] = $row[1];
 					$i += 1;
@@ -164,7 +164,7 @@ date_default_timezone_set("America/Bogota");
 				//$resp = oci_parse ($linkbd, $sqlr);
 				//oci_execute ($resp);
 				$i = 1;
-				while ($row =  mysqli_fetch_row($resp)) {
+				while ($row =  ($resp ? mysqli_fetch_row($resp) : null)) {
 					echo "
 							<tr class='$iter'>
 								<td>$i</td>
@@ -210,7 +210,7 @@ $i+=1;
 		//echo "$sqlr<br>";
 		$resp = mysqli_query($linkbd, $sqlr);
 		$i = 1;
-		foreach ($_POST['tabla'] as $id) //For ($i=1;$i<=count($v);$i++)
+		foreach ($_POST['tabla'] as $id) //For ($i=1;$i<=count(is_array($v ?? null) ? $v : []);$i++)
 		{
 			$sqlr = "Select MAX(id_rolpri) from rol_priv ";
 			//$statement = oci_parse ($linkbd, $sqlr);
@@ -218,7 +218,7 @@ $i+=1;
 			$statement = mysqli_query($linkbd, $sqlr);
 			$nr = 0;
 			//while ($row = oci_fetch_array ($statement, OCI_BOTH))
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 				$nr = $row[0] + 1;
 			}
 			if ($nr == 0) {

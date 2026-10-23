@@ -2,7 +2,7 @@
 	require"comun.inc";
 	require"funciones.inc";
 	require "funcionesSP.inc.php";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$linkbd=conectar_v7();
 	ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');

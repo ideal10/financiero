@@ -3,7 +3,7 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 date_default_timezone_set("America/Bogota");
@@ -70,7 +70,7 @@ date_default_timezone_set("America/Bogota");
 		}
 		$sqlr = "SELECT DISTINCT * FROM cuentasnicsp WHERE estado='S' AND cuenta LIKE '7%' AND LENGTH(cuenta) = (4) $crit1 ORDER BY cuenta ";
 		$resp = mysqli_query($linkbd, $sqlr);
-		$_POST['numtop'] = mysqli_num_rows($resp);
+		$_POST['numtop'] = ($resp ? mysqli_num_rows($resp) : 0);
 		$co = 'saludo1a';
 		$co2 = 'saludo2';
 		$i = 1;
@@ -89,7 +89,7 @@ date_default_timezone_set("America/Bogota");
 							</tr>
 						</thead>
 						<tbody>";
-		while ($r = mysqli_fetch_row($resp)) {
+		while ($r = ($resp ? mysqli_fetch_row($resp) : null)) {
 			$con2 = $i + $_POST['numpos'];
 			echo "
 							<tr class='$co' onClick=\"javascript:ponprefijo('$r[0]','$r[1]','$_POST[tobjeto]','$_POST[tnobjeto]')\" style='text-transform:uppercase'>

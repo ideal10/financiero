@@ -29,7 +29,7 @@
 	WHERE codigocuenta = '$cuenta'
 	ORDER BY id ASC";
 	$resver = mysqli_query($linkbd,$sqlver);
-	while ($rowver = mysqli_fetch_row($resver))
+	while ($rowver = ($resver ? mysqli_fetch_row($resver) : null))
 	{
 		$tabla.="<tr class='cssdeta' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 onMouseOut=\"this.style.backgroundColor=anterior\" >

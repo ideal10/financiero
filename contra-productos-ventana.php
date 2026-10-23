@@ -1,7 +1,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -71,7 +71,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "Select * from productospaa  where tipo='1'  and estado='S' order by tipo,codigo asc";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if ($row[0] == $_POST['grupo']) {
 								echo "
 										<option value=$row[0] SELECTED>$row[0] - $row[1]</option>
@@ -99,7 +99,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "Select * from productospaa  where tipo='2' and padre='$_POST[grupo]' and estado='S' order by tipo,codigo asc";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if ($row[0] == $_POST['segmento']) {
 								echo "
 											<option value=$row[0] SELECTED>$row[0] - $row[1]</option>
@@ -127,7 +127,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "Select * from productospaa  where tipo='3' and padre='$_POST[segmento]' and estado='S' order by tipo,codigo asc";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if ($row[0] == $_POST['familia']) {
 								echo "
 											<option value=$row[0] SELECTED>$row[0] - $row[1]</option>
@@ -155,7 +155,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "Select * from productospaa  where tipo='4' and padre='$_POST[familia]' and estado='S' order by tipo,codigo asc";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if ($row[0] == $_POST['clases']) {
 								echo "
 											<option value=$row[0] SELECTED>$row[0] - $row[1]</option>
@@ -183,7 +183,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "Select * from productospaa  where tipo='5' and padre='$_POST[clases]' and estado='S' order by tipo,codigo asc";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if ($row[0] == $_POST['productos']) {
 								echo "
 											<option value=$row[0] SELECTED>$row[0] - $row[1]</option>
@@ -238,7 +238,7 @@ date_default_timezone_set("America/Bogota");
 
 				$sqlr = "SELECT * FROM productospaa  WHERE estado='S' $crit1 $crit2 $crit3";
 				$resp = mysqli_query($linkbd, $sqlr);
-				$_POST['numtop'] = mysqli_num_rows($resp);
+				$_POST['numtop'] = ($resp ? mysqli_num_rows($resp) : 0);
 				$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 				$sqlr = "SELECT * FROM productospaa  WHERE estado='S' $crit1 $crit2 $crit3 ORDER BY codigo,nombre,tipo ASC LIMIT $_POST[numpos],$_POST[numres]";
 				$resp = mysqli_query($linkbd, $sqlr);
@@ -297,7 +297,7 @@ date_default_timezone_set("America/Bogota");
 							<td class='titulos'>Nombre</td>
 							<td class='titulos' style='width:10%'>Tipo</td>
 						</tr>";
-				while ($r = mysqli_fetch_row($resp)) {
+				while ($r = ($resp ? mysqli_fetch_row($resp) : null)) {
 					$tipo = buscadominiov2("UNSPSC", $r[2]);
 					$eleccion = "";
 					if ($tipo != "PRODUCTO") {

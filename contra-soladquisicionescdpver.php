@@ -5,7 +5,7 @@ error_reporting(0);
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 ?>
 <!DOCTYPE>
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
@@ -70,7 +70,7 @@ session_start();
 		}
 		unset($valor);
 
-		$_POST[banderin2] = count($_POST[dnproductos]);
+		$_POST[banderin2] = count(is_array($_POST[dnproductos] ?? null) ? $_POST[dnproductos] : []);
 		$sqlr = "select distinct * from pptocdp  where pptocdp.vigencia='$_GET[vig]' and pptocdp.consvigencia=$_GET[is] and pptocdp.tipo_mov='201' ";
 		$res = mysql_query($sqlr, $linkbd);
 		$_POST[agregadet] = '';
@@ -96,7 +96,7 @@ session_start();
 			$p2 = substr($row[3], 5, 2);
 			$p3 = substr($row[3], 8, 2);
 			$_POST[fecha] = $row[3];
-			ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST[fecha], $fecha);
+			preg_match("/([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})/", (string)($_POST[fecha] ?? ''), $fecha);
 			$_POST[fecha] = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 			$_POST[solicita] = $row[6];
 			$_POST[objeto] = $row[7];
@@ -205,7 +205,7 @@ session_start();
 			<?php
 			$itern = 'saludo1a';
 			$itern2 = 'saludo2';
-			for ($x = 0; $x < count($_POST[dcuentas]); $x++) {
+			for ($x = 0; $x < count(is_array($_POST[dcuentas] ?? null) ? $_POST[dcuentas] : []); $x++) {
 				echo "
 						<input type='hidden' name='dgastos[]' value='" . $_POST[dgastos][$x] . "' >
 				<tr class='$itern'>
@@ -261,7 +261,7 @@ session_start();
 		<span style="visibility:hidden">
 			<table>
 				<?php
-				for ($x = 0; $x < count($_POST[sdocumento]); $x++) {
+				for ($x = 0; $x < count(is_array($_POST[sdocumento] ?? null) ? $_POST[sdocumento] : []); $x++) {
 					echo "
                         <tr>
                             <td><input type='text' name='sdocumento[]' value='" . $_POST[sdocumento][$x] . "'></td>
@@ -276,7 +276,7 @@ session_start();
 			</table>
 			<table>
 				<?php
-				for ($x = 0; $x < count($_POST[dproductos]); $x++) {
+				for ($x = 0; $x < count(is_array($_POST[dproductos] ?? null) ? $_POST[dproductos] : []); $x++) {
 					echo "
                             <tr >
                                 <td><input type='text' name='dproductos[]' value='" . $_POST[dproductos][$x] . "'></td>
@@ -288,7 +288,7 @@ session_start();
 			</table>
 			<table>
 				<?php
-				for ($x = 0; $x < count($_POST[dcuentas]); $x++) {
+				for ($x = 0; $x < count(is_array($_POST[dcuentas] ?? null) ? $_POST[dcuentas] : []); $x++) {
 					echo "
 							<tr>
 							<td><input type='text' name='dcuentas2[]' value='" . $_POST[dcuentas2][$x] . "'></td>

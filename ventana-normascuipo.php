@@ -105,13 +105,13 @@ date_default_timezone_set("America/Bogota");
 			$_POST['ncuenta'] = $_GET['cuenta'];
 			$sql = "SELECT cuenta, detalle_sectorial FROM ccpecuentastiponormas_cab WHERE cuenta = '" . $_POST['ncuenta'] . "'";
 			$res = mysqli_query($linkbd, $sql);
-			$_POST['nuevodoc'] = mysqli_num_rows($res);
+			$_POST['nuevodoc'] = ($res ? mysqli_num_rows($res) : 0);
 			if ($_POST['nuevodoc'] > 0) {
-				$row = mysqli_fetch_row($res);
+				$row = ($res ? mysqli_fetch_row($res) : null);
 				$_POST['dsectorial'] = $row[1];
 				$sqld = "SELECT aplicade, tiponorma, numeronorma, fechanorma, detalle_sectorial, fuentes, porcentaje FROM ccpecuentastiponormas WHERE cuenta = '" . $_POST['ncuenta'] . "'";
 				$resd = mysqli_query($linkbd, $sqld);
-				while ($rowd = mysqli_fetch_row($resd)) {
+				while ($rowd = ($resd ? mysqli_fetch_row($resd) : null)) {
 					$_POST['vddestiesp'][] = $rowd[0];
 					$_POST['dvtipnorma'][] = $rowd[1];
 					$_POST['dvfuentes'][] = $rowd[5];
@@ -336,7 +336,7 @@ date_default_timezone_set("America/Bogota");
 		$iter = 'saludo1a';
 		$iter2 = 'saludo2';
 		$conta = 1;
-		$totalitem = count($_POST['vddestiesp']);
+		$totalitem = count(is_array($_POST['vddestiesp'] ?? null) ? $_POST['vddestiesp'] : []);
 		for ($x = 0; $x < $totalitem; $x++) {
 			echo "
 					<input type='hidden' name='vddestiesp[]' value='" . $_POST['vddestiesp'][$x] . "'/>
@@ -372,7 +372,7 @@ date_default_timezone_set("America/Bogota");
 				$sqlr = "INSERT INTO ccpecuentastiponormas_cab(cuenta, detalle_sectorial, estado) VALUES ('" . $_POST['ncuenta'] . "', '" . $_POST['dsectorial'] . "', 'S')";
 				mysqli_query($linkbd, $sqlr);
 
-				$totalitem = count($_POST['vddestiesp']);
+				$totalitem = count(is_array($_POST['vddestiesp'] ?? null) ? $_POST['vddestiesp'] : []);
 				for ($x = 0; $x < $totalitem; $x++) {
 					$sqlr = "INSERT INTO ccpecuentastiponormas(cuenta, aplicade, tiponorma, numeronorma, fechanorma, estado, detalle_sectorial, fuentes, porcentaje) VALUES ('" . $_POST['ncuenta'] . "', '" . $_POST['vddestiesp'][$x] . "', '" . $_POST['dvtipnorma'][$x] . "', '" . $_POST['dvnnorma'][$x] . "', '" . $_POST['dvfecha'][$x] . "', 'S', '" . $_POST['dsectorial'] . "', '" . $_POST['dvfuentes'][$x] . "', '" . $_POST['dvprocentaje'][$x] . "')";
 					mysqli_query($linkbd, $sqlr);

@@ -2,7 +2,7 @@
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 header("Cache-control: private"); // Arregla IE 6
@@ -163,7 +163,7 @@ date_default_timezone_set("America/Bogota");
 			}
 			$sqlr = "SELECT TB1.numcontrato,TB1.objeto,TB1.contratista,TB1.plazo_ejecu,TB1.modalidad,TB1.tipo_contrato,TB2.codcdp,TB1.rp, TB1.fecha_registro,TB1.fecha_inicio,TB1.fecha_terminacion,TB1.codsolicitud,TB1.valor_contrato FROM contracontrato TB1, contrasoladquisiciones TB2 WHERE TB1.vigencia='$_POST[vigencias]' AND TB1.activo='1' AND TB1.codsolicitud=TB2.codsolicitud";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$_POST['numtop'] = mysqli_num_rows($resp);
+			$_POST['numtop'] = ($resp ? mysqli_num_rows($resp) : 0);
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 			$cond2 = "";
 			if ($_POST['numres'] != "-1") {
@@ -254,7 +254,7 @@ date_default_timezone_set("America/Bogota");
 							</tr>";
 			$iter = 'saludo1a';
 			$iter2 = 'saludo2';
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 				$contratista = buscatercero($row[2]);
 				/*$duraciones=explode('/', $row[3]);
 						if ($duraciones[0]==""){$plazdi=0;}
@@ -281,22 +281,22 @@ date_default_timezone_set("America/Bogota");
 						}*/
 				$sqlrm = "SELECT descripcion_valor FROM dominios WHERE valor_inicial='$row[4]' AND nombre_dominio='MODALIDAD_SELECCION' AND (valor_final is NULL or valor_final='')";
 				$resm = mysqli_query($linkbd, $sqlrm);
-				$rowm = mysqli_fetch_row($resm);
+				$rowm = ($resm ? mysqli_fetch_row($resm) : null);
 				$sqlrcl = "SELECT nombre FROM contraclasecontratos WHERE id='$row[5]'";
 				$rescl = mysqli_query($linkbd, $sqlrcl);
-				$rowcl = mysqli_fetch_row($rescl);
+				$rowcl = ($rescl ? mysqli_fetch_row($rescl) : null);
 				$sqlrn = "SELECT rubro FROM contrasoladquisicionesgastos WHERE codsolicitud='$row[11]'";
 				$resn = mysqli_query($linkbd, $sqlrn);
-				$rown = mysqli_fetch_row($resn);
+				$rown = ($resn ? mysqli_fetch_row($resn) : null);
 				$sqlrs = "SELECT nombre,clasificacion,tipo FROM pptocuentas WHERE cuenta='$rown[0]'";
 				$res = mysqli_query($linkbd, $sqlrs);
-				$rowi = mysqli_fetch_row($res);
+				$rowi = ($res ? mysqli_fetch_row($res) : null);
 				$plazodias = calculaPlazoDias($row[0]);
 				$sqlrcdp = "select distinct * from pptocdp where pptocdp.vigencia='" . $_POST['vigencias'] . "' and pptocdp.consvigencia='" . $row[6] . "' ";
-				$rowcdp = mysqli_fetch_row(mysqli_query($linkbd, $sqlrcdp));
+				$rowcdp = (($__q = mysqli_query($linkbd, $sqlrcdp)) ? mysqli_fetch_row($__q) : null);
 				$modfecha1 = date("d-m-Y", strtotime($rowcdp[3]));
 				$sqlrrp = "select distinct * from pptorp where pptorp.vigencia='" . $_POST['vigencias'] . "' and pptorp.consvigencia='" . $row[7] . "' ";
-				$rowrp = mysqli_fetch_row(mysqli_query($linkbd, $sqlrrp));
+				$rowrp = (($__q = mysqli_query($linkbd, $sqlrrp)) ? mysqli_fetch_row($__q) : null);
 				$rpfecha1 = date("d-m-Y", strtotime($rowrp[4]));
 				echo "
 							<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"

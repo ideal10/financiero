@@ -1,7 +1,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -79,7 +79,7 @@ date_default_timezone_set("America/Bogota");
 			}
 			//ECHO $sqlr2;
 			$resp = mysqli_query($linkbd, $sqlr1);
-			$_POST['numtop'] = mysqli_num_rows($resp);
+			$_POST['numtop'] = ($resp ? mysqli_num_rows($resp) : 0);
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 			$resp = mysqli_query($linkbd, $sqlr2);
 			$co = 'saludo1a';
@@ -142,7 +142,7 @@ date_default_timezone_set("America/Bogota");
 							<td class='titulos2' style='width:10%'>Tipo</td>
 							<td class='titulos2' style='width:5%'>Estado</td>	  	  
     					</tr>";
-			while ($r = mysqli_fetch_row($resp)) {
+			while ($r = ($resp ? mysqli_fetch_row($resp) : null)) {
 				$con2 = $i + $_POST['numpos'];
 				if ($r[2] == 'Auxiliar') {
 					echo "

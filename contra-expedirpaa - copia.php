@@ -3,7 +3,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -459,7 +459,7 @@ date_default_timezone_set("America/Bogota");
 		{
 			$registros = explode(" ", $codpro);
 			$retorno = false;
-			for ($i = 0; $i < count($registros); $i++) {
+			for ($i = 0; $i < count(is_array($registros ?? null) ? $registros : []); $i++) {
 				$sql = "SELECT * FROM productospaa WHERE codigo='$registros[$i]' AND estado='S' ";
 				$result = mysql_query($sql, $linkbd);
 				$num = mysql_num_rows($result);
@@ -586,7 +586,7 @@ date_default_timezone_set("America/Bogota");
 				if (!empty($codigosunspsc)) {
 
 					$arreglouns = explode("-", $codigosunspsc);
-					$tam = count($arreglouns);
+					$tam = count(is_array($arreglouns ?? null) ? $arreglouns : []);
 				} else {
 					$tam = 0;
 					$arreglouns = "";
@@ -610,7 +610,7 @@ date_default_timezone_set("America/Bogota");
 
 				$co = 'saludo1a';
 				$co2 = 'saludo2';
-				for ($i = 0; $i < count($resultante); $i++) {
+				for ($i = 0; $i < count(is_array($resultante ?? null) ? $resultante : []); $i++) {
 					$sqlr = "Select nombre_dominio from dominios  where nombre_dominio='MODALIDAD_SELECCION' and (valor_final IS NULL or valor_final ='') AND (tipo='S' OR tipo='1') AND valor_inicial='$modalidad' LIMIT 0,1";
 					$re = mysql_query($sqlr, $linkbd);
 					$rmod = mysql_fetch_row($re);
@@ -649,7 +649,7 @@ date_default_timezone_set("America/Bogota");
 			$rechazar = $_POST[finaliza2];
 			$solicitud = $_POST[solproyec];
 			$codigos = "";
-			for ($i = 0; $i < count($_POST[acepta]); $i++) {
+			for ($i = 0; $i < count(is_array($_POST[acepta] ?? null) ? $_POST[acepta] : []); $i++) {
 				if (isset($_POST[acepta][$i])) {
 					$codigos .= ($_POST[dcodigos][$i] . "-");
 				}

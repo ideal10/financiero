@@ -62,7 +62,7 @@ $_POST['iFecha'] = @$_GET['iFecha'];
 
             $sqlr = "SELECT * FROM tesonotasbancarias_cab T1 WHERE T1.estado='S'" . $crit1 . " ORDER BY T1.id_notaban DESC";
             $resp = mysqli_query($linkbd, $sqlr);
-            $con = mysqli_num_rows($resp);
+            $con = ($resp ? mysqli_num_rows($resp) : 0);
             echo "
 					<table class='inicio' align='center' width='99%'>
 						<tr><td colspan='8' class='titulos'>.: Resultados Busqueda:</td></tr>
@@ -76,7 +76,7 @@ $_POST['iFecha'] = @$_GET['iFecha'];
             $iter = 'saludo1a';
             $iter2 = 'saludo2';
             $conta = 1;
-            while ($row = mysqli_fetch_row($resp)) {
+            while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
                 echo "
 						<tr class='$iter' style='text-transform:uppercase' onClick=\"javascript:fagregar('$row[0]','$row[2]')\" >
 							<td>$row[0]</td>

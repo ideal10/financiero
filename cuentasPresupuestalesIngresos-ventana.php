@@ -1,7 +1,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -88,7 +88,7 @@ date_default_timezone_set("America/Bogota");
 				$co2 = 'saludo2';
 				$i = 1;
 
-				while ($r = mysqli_fetch_row($resp)) {
+				while ($r = ($resp ? mysqli_fetch_row($resp) : null)) {
 					echo
 					"<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" ";
 					if ($r[2] == 'C') {

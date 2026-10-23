@@ -2,7 +2,7 @@
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 header("Cache-control: private"); // Arregla IE 6
@@ -126,7 +126,7 @@ if (!checkPermisoLegacy("w", "contra-buscaanexos.php")) {
 						<?php
 						$sqlr = "SELECT * FROM dominios where nombre_dominio='CONTRATACION_ANEXOS' ";
 						$res = mysqli_query($linkbd, $sqlr);
-						while ($rowEmp = mysqli_fetch_row($res)) {
+						while ($rowEmp = ($res ? mysqli_fetch_row($res) : null)) {
 							echo "<option value=$rowEmp[0]";
 							if ($rowEmp[0] == $_POST['tipo']) {
 								echo "  SELECTED";

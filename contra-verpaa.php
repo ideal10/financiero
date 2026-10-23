@@ -5,7 +5,7 @@ error_reporting(0);
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -53,7 +53,7 @@ date_default_timezone_set("America/Bogota");
 		$_POST['codigot'] = $_GET['solicitud'];
 		$sqlr = "SELECT * FROM contrasoladquisiciones WHERE codsolicitud='$_GET[solicitud]'";
 		$res = mysqli_query($linkbd, $sqlr);
-		$row = mysqli_fetch_row($res);
+		$row = ($res ? mysqli_fetch_row($res) : null);
 		$codsolicita = explode("-", $row[3]);
 		$codadqui = $row[12];
 		$_POST['codigo'] = $row[12];
@@ -68,12 +68,12 @@ date_default_timezone_set("America/Bogota");
 		$_POST['solproyecod'] = $_GET['solicitud'];
 		$sql1 = "SELECT contrasolicitudpaa.descripcion,contrasolicitudpaa.observaciones,contrasolicitudpaa.codigosaprob,contrasolicitudpaa.codplan,contrasolicitudpaa.vigencia FROM contrasolicitudpaa where contrasolicitudpaa.codsolicitud='$_GET[solicitud]' ";
 		$res1 = mysqli_query($linkbd, $sql1);
-		$row1 = mysqli_fetch_row($res1);
+		$row1 = ($res1 ? mysqli_fetch_row($res1) : null);
 		$_POST['vigencia'] = $row1[5];
 		$codunspsc = explode("-", $row1[2]);
 		foreach ($codunspsc as &$valor) {
 			$sqlr2 = "SELECT nombre FROM productospaa WHERE codigo='$valor'";
-			$row2 = mysqli_fetch_row(mysqli_query($linkbd, $sqlr2));
+			$row2 = (($__q = mysqli_query($linkbd, $sqlr2)) ? mysqli_fetch_row($__q) : null);
 			$_POST['dproductos'][] = $valor;
 			$_POST['dnproductos'][] = $row2[0];
 			$nt = buscaproductotipo($valor);
@@ -129,7 +129,7 @@ date_default_timezone_set("America/Bogota");
 				<?php
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
-				for ($x = 0; $x < count($_POST['sdocumento']); $x++) {
+				for ($x = 0; $x < count(is_array($_POST['sdocumento'] ?? null) ? $_POST['sdocumento'] : []); $x++) {
 					echo "
 			<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 onMouseOut=\"this.style.backgroundColor=anterior\">
@@ -156,7 +156,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 				<?php
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
-				for ($x = 0; $x < count($_POST['dproductos']); $x++) {
+				for ($x = 0; $x < count(is_array($_POST['dproductos'] ?? null) ? $_POST['dproductos'] : []); $x++) {
 					echo "
 										<script>
 											jQuery(function($){ $('#dvaluniv$x').autoNumeric('init');});

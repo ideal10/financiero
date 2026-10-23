@@ -3,7 +3,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -39,7 +39,7 @@ if (!isset($_SESSION["usuario"])) {
 		die("<center><h3><font color='#FFFFFF' face='Verdana, Arial, Helvetica, sans-serif'>Error: Usuario o Contrase&ntilde;a Incorrecta, para volver a intentarlo da <a href=index.php >click aqui</a></font></h3></center></td></TR></table></center>");
 	} else //login correcto
 	{
-		session_start();
+		if (session_status() === PHP_SESSION_NONE) { session_start(); }
 		$_SESSION["vigencia"] = $vigencia;
 		$_SESSION["usuario"] = array();
 		$_SESSION["usuario"] = $user;

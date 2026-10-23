@@ -10,7 +10,7 @@
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE > 
@@ -91,13 +91,13 @@ $oculto=$_POST['oculto'];
 			$sqlr="select *from terceros where terceros.estado='S' ".$crit1.$crit2." order by terceros.apellido1,terceros.apellido2,terceros.nombre1,terceros.nombre2";
 			 // echo "<div><div>sqlr:".$sqlr."</div></div>";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$ntr = mysqli_num_rows($resp);
+			$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 			$con=1;
 			echo "<table class='inicio' align='center' width='99%'><tr><td colspan='8' class='titulos'>.: Resultados Busqueda:</td></tr><tr><td colspan='8'>Terceros Encontrados: $ntr</td></tr><tr><td class='titulos2' width='2%'>Item</td><td class='titulos2' width='30%'>RAZON SOCIAL</td><td class='titulos2' width='10%'>PRIMER APELLIDO</td><td class='titulos2' width='10%'>SEGUNDO APELLIDO</td><td class='titulos2' width='10%'>PRIMER NOMBRE</td><td class='titulos2' width='10%'>SEGUNDO NOMBRE</td><td class='titulos2' width='4%'>DOCUMENTO</td></tr>";	
 			//echo "nr:".$nr;
 			$iter='saludo1a';
 			$iter2='saludo2';
-			 while ($row =mysqli_fetch_row($resp)) 
+			 while ($row =($resp ? mysqli_fetch_row($resp) : null)) 
 			 {
 			   if ($row[11]=='31')
 			   {

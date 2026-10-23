@@ -70,7 +70,7 @@ date_default_timezone_set("America/Bogota");
                 $nombredividido = array();
                 $nombredividido = explode(" ", $_POST['apellido']);
 
-                for ($i = 0; $i < count($nombredividido); $i++) {
+                for ($i = 0; $i < count(is_array($nombredividido ?? null) ? $nombredividido : []); $i++) {
                     $busqueda = '';
                     $busqueda = "AND concat_ws(' ', T.nombre1, T.nombre2, T.apellido1, T.apellido2, T.razonsocial, T.cedulanit) LIKE '%$nombredividido[$i]%' ";
 
@@ -92,7 +92,7 @@ date_default_timezone_set("America/Bogota");
 
             $resp = mysqli_query($linkbd, $queryString);
 
-            $_POST['numtop'] = mysqli_num_rows($resp); // $_POST['numtop'] es el numero de filas que regresan de la base de datos.
+            $_POST['numtop'] = ($resp ? mysqli_num_rows($resp) : 0); // $_POST['numtop'] es el numero de filas que regresan de la base de datos.
 
             $nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 
@@ -167,7 +167,7 @@ date_default_timezone_set("America/Bogota");
             $iter = 'saludo1a';
             $iter2 = 'saludo2';
 
-            while ($row = mysqli_fetch_assoc($resp)) {
+            while ($row = ($resp ? mysqli_fetch_assoc($resp) : null)) {
                 $nombreCompleto = $row['nombre1'] . ' ' . $row['nombre2'] . ' ' . $row['apellido1'] . ' ' . $row['apellido2'];
                 if ($row['razonsocial'] != '') {
                     $nombreCompleto = $row['razonsocial'];
@@ -175,7 +175,7 @@ date_default_timezone_set("America/Bogota");
 
                 $query = 'SELECT * FROM srvdireccion_cliente WHERE id_cliente=' . $row['id'] . '';
                 $resp2 = mysqli_query($linkbd, $query);
-                while ($row2 = mysqli_fetch_assoc($resp2)) {
+                while ($row2 = ($resp2 ? mysqli_fetch_assoc($resp2) : null)) {
 
                     echo '
                         <tr class="' . $iter . '" ondblclick="parent.respuestaModalBusqueda2(\'' . $_GET['table'] . '\', \'' . $row['id'] . '\', \'' . $nombreCompleto . '\' );">
@@ -189,11 +189,11 @@ date_default_timezone_set("America/Bogota");
 
                     $sqlEstrato = "SELECT descripcion,uso FROM srvestratos WHERE id = '" . $row['id_estrato'] . "' AND estado = 'S' ";
                     $resEstrato = mysqli_query($linkbd, $sqlEstrato);
-                    $rowEstrato = mysqli_fetch_row($resEstrato);
+                    $rowEstrato = ($resEstrato ? mysqli_fetch_row($resEstrato) : null);
 
                     $sqlUsoDeSuelo = "SELECT nombre FROM srvusosdesuelo WHERE id = '$rowEstrato[1]' AND estado = 'S' ";
                     $resUsoDeSuelo = mysqli_query($linkbd, $sqlUsoDeSuelo);
-                    $rowUsoDeSuelo = mysqli_fetch_row($resUsoDeSuelo);
+                    $rowUsoDeSuelo = ($resUsoDeSuelo ? mysqli_fetch_row($resUsoDeSuelo) : null);
 
                     if ($pos) {
                         $_POST['oculto2'] = $row['id'];

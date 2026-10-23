@@ -3,7 +3,7 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 ?>
@@ -81,7 +81,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 
 				$sqlr = "SELECT * FROM ccpproyectospresupuesto WHERE vigencia = '$vigenciaUsuario' AND estado = 'S' AND aprobado = 'N' $crit2 ORDER BY id ASC";
 				$resp = mysqli_query($linkbd, $sqlr);
-				$_POST['numtop'] = mysqli_num_rows($resp);
+				$_POST['numtop'] = ($resp ? mysqli_num_rows($resp) : 0);
 				$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 				$sqlr = "SELECT * FROM ccpproyectospresupuesto WHERE vigencia = '$vigenciaUsuario' AND estado = 'S' AND aprobado = 'N' $crit2 ORDER BY id ASC LIMIT $_POST[numpos],$_POST[numres]";
 				$resp = mysqli_query($linkbd, $sqlr);
@@ -141,7 +141,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 							<td class='titulos'>Nombre</td>
 							<td class='titulos' style='width:10%'>Vigencia</td>
 						</tr>";
-				while ($r = mysqli_fetch_row($resp)) {
+				while ($r = ($resp ? mysqli_fetch_row($resp) : null)) {
 					echo "
 						<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"onMouseOut=\"this.style.backgroundColor=anterior\" onClick=\"ponprefijo('$r[2]','$r[4]','$r[8]','$r[6]','$r[5]')\" style='text-transform:uppercase'>
 

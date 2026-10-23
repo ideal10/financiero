@@ -4,7 +4,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $_SESSION["usuario"];
 $_SESSION["perfil"];
 $_SESSION["linkset"];
@@ -123,7 +123,7 @@ date_default_timezone_set("America/Bogota");
 		if ($_POST['oculto'] == "") {
 			$sqlr = "select * from roles where id_rol=$_GET[idrol]";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$fila = mysqli_fetch_row($resp);
+			$fila = ($resp ? mysqli_fetch_row($resp) : null);
 			// $fila = oci_fetch_array($resp,OCI_BOTH);
 			$cr = $fila[0];
 			$nombre = $fila[1];
@@ -172,14 +172,14 @@ date_default_timezone_set("America/Bogota");
 			$iter2 = 'fila2';
 			$resp = mysqli_query($linkbd, $sqlr2);
 			$i = 0;
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 				$_SESSION['idexacli'][$i] = $row[0];
 				$_SESSION['valexacli'][$i] = $row[1];
 				$i += 1;
 			}
 			$resp = mysqli_query($linkbd, $sqlr);
 			$i = 1;
-			while ($row =  mysqli_fetch_row($resp)) {
+			while ($row =  ($resp ? mysqli_fetch_row($resp) : null)) {
 				echo "<tr id='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
 							<td>$i</td>
@@ -218,7 +218,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:upperca
 			foreach ($_POST['tabla'] as $modulo) {
 				$sqlr = "SELECT distinct O.id_opcion,O.nom_opcion,O.ruta_opcion,O.niv_opcion, O.est_opcion,O.orden,O.modulo,M.nombre, N.nombre FROM opciones O,modulos M,niveles N WHERE M.id_modulo=O.modulo AND O.modulo=N.id_modulo AND N.id_nivel=O.niv_opcion AND O.especial<>'S' AND M.id_modulo=$modulo ORDER BY M.nombre, N.nombre";
 				$resn = mysqli_query($linkbd, $sqlr);
-				while ($rown =  mysqli_fetch_row($resn)) {
+				while ($rown =  ($resn ? mysqli_fetch_row($resn) : null)) {
 					$chk = "";
 					if (esta_en_array($_POST['tablaop'], $rown[0]))
 						$chk = " checked ";
@@ -268,7 +268,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:upperca
 			//echo "$sqlr<br>";
 			//$resp = mysql_query($sqlr,$linkbd);
 			$i = 0;
-			foreach ($_POST['tabla'] as $id) //For ($i=1;$i<=count($v);$i++)
+			foreach ($_POST['tabla'] as $id) //For ($i=1;$i<=count(is_array($v ?? null) ? $v : []);$i++)
 			{
 				$sqlr = "Select MAX(id_modulo) from modulo_rol ";
 				//$statement = oci_parse ($linkbd, $sqlr);
@@ -276,7 +276,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:upperca
 				$statement = mysqli_query($linkbd, $sqlr);
 				$nr = 0;
 				//while ($row = oci_fetch_array ($statement, OCI_BOTH)) 
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 					$nr = $row[0] + 1;
 				}
 				if ($nr == 0) {

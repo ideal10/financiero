@@ -36,7 +36,7 @@ echo'<table>
 		<td>Saldo Final CHIP '.$arrper[$trimchip].' '.$vigchip.'</td>
 	</tr>';
 	$con=0;
-	while ($con<count($_POST[dcuentas]))
+	while ($con<count(is_array($_POST[dcuentas] ?? null) ? $_POST[dcuentas] : []))
 	{	
 		$miles=$_POST[dsaldoant][$con];
 		if((strlen($_POST[dcuentas][$con])==6)&&(number_format($miles)!=number_format($_POST[dsaldochip][$con]))){

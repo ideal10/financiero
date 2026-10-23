@@ -83,7 +83,7 @@ date_default_timezone_set("America/Bogota");
 		$iter2 = 'saludo2';
 		$conta = 1;
 		if ($_POST['oculto'] == '2') {
-			while ($row = mysqli_fetch_row($res)) {
+			while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 				echo "
 						<tr class='$iter' onClick=\"javascript:fagregar('$row[0]')\">
 							<td style='font: 120% sans-serif; padding-left:10px; width:5%; text-align:Center;'>$conta</td>

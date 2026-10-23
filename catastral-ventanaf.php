@@ -72,13 +72,13 @@ require "funciones.inc";
 				$sqlr = "select *from tesopredios where tesopredios.estado='S'" . $crit1 . $crit2 . $crit3 . $crit4 . " order by tesopredios.cedulacatastral, tesopredios.nombrepropietario, tesopredios.cedulacatastral ";
 				//	 echo "<div><div>sqlr:".$sqlr."</div></div>";
 				$resp = mysqli_query($linkbd, $sqlr);
-				$ntr = mysqli_num_rows($resp);
+				$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 				$con = 1;
 				echo "<table class='inicio' align='center' width='99%'><tr><td colspan='10' class='titulos'>.: Resultados Busqueda:</td></tr><tr><td colspan='8'>Terceros Encontrados: $ntr</td></tr><tr><td class='titulos2' width='2%'>Item</td><td class='titulos2' width='30%'>CODIGO CATASTRAL</td><td class='titulos2' >ORD</td><td class='titulos2' >TOT</td><td class='titulos2' >PROPIETARIO</td><td class='titulos2' width='20%'>DOCUMENTO</td><td class='titulos2' width='20%'>DIRECCION</td><td class='titulos2' width='20%'>TIPO PREDIO</td></tr>";
 				//echo "nr:".$nr;
 				$iter = 'zebra1';
 				$iter2 = 'zebra2';
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 					echo "<tr onClick=\"javascript:ponprefijo('$row[0]','$row[1]','$row[2]')\" class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\"><td >$con</td><td >" . strtoupper($row[0]) . "</td><td >" . strtoupper($row[1]) . "</td><td>" . strtoupper($row[2]) . "</td><td >" . strtoupper($row[6]) . "<td>$row[5]</td><td >$row[7] </td><td>" . strtoupper($row[14]) . "</td></tr>";
 					$con += 1;
 					$aux = $iter;

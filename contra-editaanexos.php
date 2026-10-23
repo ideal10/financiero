@@ -2,7 +2,7 @@
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 if (!checkPermisoLegacy("u", "contra-buscaanexos.php")) {
@@ -139,7 +139,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		}
 		$sqlr = "Select * from contraanexos ORDER BY id DESC";
 		$res = mysqli_query($linkbd, $sqlr);
-		$r = mysqli_fetch_row($res);
+		$r = ($res ? mysqli_fetch_row($res) : null);
 		$_POST['maximo'] = $r[0];
 		if ($_POST['oculto'] == "") {
 			if ($_POST['codrec'] != "" || $_GET['idproceso'] != "") {
@@ -152,13 +152,13 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				$sqlr = "Select * from contraanexos ORDER BY id DESC";
 			}
 			$res = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($res);
+			$row = ($res ? mysqli_fetch_row($res) : null);
 			$_POST['codigo'] = $row[0];
 		}
 		if ($_POST['oculto'] != "2") {
 			$sqlr = "Select * from contraanexos where id=$_POST[codigo] ";
 			$resp = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 				$_POST['codigo'] = $row[0];
 				$_POST['nombre'] = $row[1];
 				$_POST['estado'] = $row[2];
@@ -168,12 +168,12 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		//NEXT
 		$sqln = "Select * from contraanexos where id > '$_POST[codigo]' ORDER BY id ASC LIMIT 1";
 		$resn = mysqli_query($linkbd, $sqln);
-		$row = mysqli_fetch_row($resn);
+		$row = ($resn ? mysqli_fetch_row($resn) : null);
 		$next = $row[0];
 		//PREV
 		$sqlp = "Select * from contraanexos where id < '$_POST[codigo]' ORDER BY id DESC LIMIT 1";
 		$resp = mysqli_query($linkbd, $sqlp);
-		$row = mysqli_fetch_row($resp);
+		$row = ($resp ? mysqli_fetch_row($resp) : null);
 		$prev = $row[0];
 		?>
 		<table class="inicio">
@@ -201,7 +201,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						<?php
 						$sqlr = "SELECT * FROM dominios where nombre_dominio='CONTRATACION_ANEXOS'";
 						$res = mysqli_query($linkbd, $sqlr);
-						while ($rowEmp = mysqli_fetch_row($res)) {
+						while ($rowEmp = ($res ? mysqli_fetch_row($res) : null)) {
 							if ($rowEmp[0] == $_POST['tipo']) {
 								echo "<option value=$rowEmp[0] SELECTED>$rowEmp[0] - $rowEmp[1]</option>";
 							} else {

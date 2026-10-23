@@ -1,7 +1,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -87,14 +87,14 @@ date_default_timezone_set("America/Bogota");
 					$co = 'saludo1a';
 					$co2 = 'saludo2';
 
-					while ($row = mysqli_fetch_row($resp)) {
+					while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 						$sqlConceptoContable = "SELECT nombre FROM conceptoscontables WHERE codigo = '$row[2]' AND tipo = 'SE' ";
 						$respConceptoContable = mysqli_query($link, $sqlConceptoContable);
-						$rowConceptoContable = mysqli_fetch_row($respConceptoContable);
+						$rowConceptoContable = ($respConceptoContable ? mysqli_fetch_row($respConceptoContable) : null);
 
 						$sqlServicio = "SELECT nombre FROM srvservicios WHERE id = '$row[3]' ";
 						$respServicio = mysqli_query($link, $sqlServicio);
-						$rowServicio = mysqli_fetch_row($respServicio);
+						$rowServicio = ($respServicio ? mysqli_fetch_row($respServicio) : null);
 
 						echo
 						"<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" ";

@@ -2,7 +2,7 @@
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 ?>
@@ -37,7 +37,7 @@ $linkbd->set_charset("utf8");
 		<?php
 		if ($_POST['oculto'] == "") {
 			$sqlr = "SELECT nombre FROM productospaa WHERE codigo='$_GET[codigo]'";
-			$row = mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+			$row = (($__q = mysqli_query($linkbd, $sqlr)) ? mysqli_fetch_row($__q) : null);
 			$_POST['descrip'] = $row[0];
 			$_POST['oculto'] = "0";
 		}
@@ -63,7 +63,7 @@ $linkbd->set_charset("utf8");
 		<?php
 		if ($_POST['oculto'] == "1") {
 			$sqlm = "UPDATE productospaa SET nombre='$_POST[descrip]' WHERE codigo='$_GET[codigo]'";
-			$rowm = mysqli_fetch_row(mysqli_query($linkbd, $sqlm));
+			$rowm = (($__q = mysqli_query($linkbd, $sqlm)) ? mysqli_fetch_row($__q) : null);
 			$_POST['oculto'] = "0";
 		?><script>
 				modificado();

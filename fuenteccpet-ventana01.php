@@ -90,7 +90,7 @@ $linkbd = conectar_v7();
 							<td class='titulos2'>Descripcion</td>
 							<td class='titulos2' style='width:8%;'>Estado</td>	  	  
     					</tr>";
-			while ($r = mysqli_fetch_row($resp)) {
+			while ($r = ($resp ? mysqli_fetch_row($resp) : null)) {
 				if (tieneValor($r[0])) {
 					echo "
 							<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" ";
@@ -130,7 +130,7 @@ $linkbd = conectar_v7();
 				$sqlrAF = 'SELECT * FROM ccpetadiciones WHERE cuenta="' . $_POST['cuenta'] . '" AND fuente="' . $fuente . '"  AND mediopago="' . $_POST['medioPago'] . '"';
 				$resAF = mysqli_query($linkbd1, $sqlrAF);
 
-				if (mysqli_num_rows($resV) > 0 || mysqli_num_rows($resS) > 0 || mysqli_num_rows($resBT) > 0 || mysqli_num_rows($resP) > 0 || mysqli_num_rows($resA) > 0 || mysqli_num_rows($resAF) > 0) {
+				if (($resV ? mysqli_num_rows($resV) : 0) > 0 || ($resS ? mysqli_num_rows($resS) : 0) > 0 || ($resBT ? mysqli_num_rows($resBT) : 0) > 0 || ($resP ? mysqli_num_rows($resP) : 0) > 0 || ($resA ? mysqli_num_rows($resA) : 0) > 0 || ($resAF ? mysqli_num_rows($resAF) : 0) > 0) {
 					return true;
 				} else {
 					return false;

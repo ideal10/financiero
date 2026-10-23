@@ -5,7 +5,7 @@ error_reporting(0);
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -967,7 +967,7 @@ date_default_timezone_set("America/Bogota");
 								$_POST[concepto] = strtoupper($row[2]);
 								$_POST[obcontra] = strtoupper($row[2]);
 								$codsolicita = explode("-", $row[3]);
-								$xx = count($_POST[sdocumento]);
+								$xx = count(is_array($_POST[sdocumento] ?? null) ? $_POST[sdocumento] : []);
 								for ($posi = 0; $posi < $xx; $posi++) {
 									unset($_POST[sdocumento][0]);
 									unset($_POST[snombre][0]);
@@ -1011,7 +1011,7 @@ date_default_timezone_set("America/Bogota");
 								$cuentagas = 0;
 								$cuentaing = 0;
 								$diferencia = 0;
-								$t = count($_POST[dcuentas]);
+								$t = count(is_array($_POST[dcuentas] ?? null) ? $_POST[dcuentas] : []);
 								for ($x = 0; $x < $t; $x++) {
 									unset($_POST[dcuentas][$x]);
 									unset($_POST[dtgastos][$x]);
@@ -1262,7 +1262,7 @@ date_default_timezone_set("America/Bogota");
 							<?php
 							$iter = 'saludo1';
 							$iter2 = 'saludo2';
-							for ($x = 0; $x < count($_POST[sdocumento]); $x++) {
+							for ($x = 0; $x < count(is_array($_POST[sdocumento] ?? null) ? $_POST[sdocumento] : []); $x++) {
 								echo "
                                             <tr class='$iter'>
                                                 <td><input class='inpnovisibles' name='sdocumento[]' value='" . $_POST[sdocumento][$x] . "' type='text' readonly style='width:100%'></td>
@@ -1579,7 +1579,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$iter = 'saludo1';
 						$iter2 = 'saludo2';
-						for ($xy = 0; $xy < count($_POST[namearc]); $xy++) {
+						for ($xy = 0; $xy < count(is_array($_POST[namearc] ?? null) ? $_POST[namearc] : []); $xy++) {
 							$cont1 = $xy + 1;
 							echo "
 										 <tr class='$fila'>
@@ -1946,7 +1946,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$iter = 'saludo1';
 						$iter2 = 'saludo2';
-						for ($xy = 0; $xy < count($_POST[namearc2]); $xy++) {
+						for ($xy = 0; $xy < count(is_array($_POST[namearc2] ?? null) ? $_POST[namearc2] : []); $xy++) {
 							$cont1 = $xy + 1;
 							echo "
 										<tr class='$fila'>
@@ -2024,7 +2024,7 @@ date_default_timezone_set("America/Bogota");
 						}
 						$linkbd = conectar_bd();
 						if (strpos($_POST[fecha], "-") === false) {
-							ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+							preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha);
 							$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 						} else {
 							$fechaf = $_POST[fecha];
@@ -2077,7 +2077,7 @@ date_default_timezone_set("America/Bogota");
 						$linkbd = conectar_bd();
 						$sqlr = "DELETE FROM contraprocesos_anexos WHERE proceso='$_POST[nproceso]' AND id_fase='1'";
 						mysql_query($sqlr, $linkbd);
-						for ($xy = 0; $xy < count($_POST[namearc]); $xy++) {
+						for ($xy = 0; $xy < count(is_array($_POST[namearc] ?? null) ? $_POST[namearc] : []); $xy++) {
 							if ($_POST[obliga][$xy] == "S") {
 								$conta1 = $conta1 + 1;
 							}
@@ -2112,42 +2112,42 @@ date_default_timezone_set("America/Bogota");
 						}
 						$totalplazo = $_POST[plazoo1] . "/" . $_POST[plazoo2];
 						if (strpos($_POST[fechareg], "-") === false) {
-							ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechareg], $fecha);
+							preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fechareg] ?? ''), $fecha);
 							$fecharegf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 						} else {
 							$fecharegf = $_POST[fechareg];
 						}
 						//***Fecha inicial
 						if (strpos($_POST[fechai], "-") === false) {
-							ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechai], $fecha);
+							preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fechai] ?? ''), $fecha);
 							$fechaif = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 						} else {
 							$fechaif = $_POST[fechai];
 						}
 						//***Fecha final
 						if (strpos($_POST[fechat], "-") === false) {
-							ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechat], $fecha);
+							preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fechat] ?? ''), $fecha);
 							$fechatf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 						} else {
 							$fechatf = $_POST[fechat];
 						}
 						//***Fecha susf
 						if (strpos($_POST[fechasus], "-") === false) {
-							ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechasus], $fecha);
+							preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fechasus] ?? ''), $fecha);
 							$fechasusf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 						} else {
 							$fechasusf = $_POST[fechasus];
 						}
 						//***Fecha f
 						if (strpos($_POST[fechal], "-") === false) {
-							ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechal], $fecha);
+							preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fechal] ?? ''), $fecha);
 							$fechalf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 						} else {
 							$fechalf = $_POST[fechal];
 						}
 						//***Fecha acto
 						if (strpos($_POST[fechacto], "-") === false) {
-							ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechacto], $fecha);
+							preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fechacto] ?? ''), $fecha);
 							$fechactof = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 						} else {
 							$fechactof = $_POST[fechacto];
@@ -2180,7 +2180,7 @@ date_default_timezone_set("America/Bogota");
 						$linkbd = conectar_bd();
 						$sqlr = "DELETE FROM contraprocesos_anexos WHERE proceso='$_POST[nproceso]' AND id_fase='2'";
 						mysql_query($sqlr, $linkbd);
-						for ($xy = 0; $xy < count($_POST[namearc2]); $xy++) {
+						for ($xy = 0; $xy < count(is_array($_POST[namearc2] ?? null) ? $_POST[namearc2] : []); $xy++) {
 							if ($_POST[obliga2][$xy] == "S") {
 								$conta1 = $conta1 + 1;
 							}

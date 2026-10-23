@@ -59,7 +59,7 @@ $representacion = ob_get_contents();
 ob_end_clean (); 
 preg_match_all('/(\[\d+\] => .*)\n/', $representacion, $matches); 
 $info['tablas'] = implode(";  ", $matches[1]); 
-$dump.= <<<EOT ;
+$dump.= <<<EOT
 # +=================================================================== 
 # | YoDumpeo! {$info['dumpversion']} 
 # | por fran86 <fran86@myrealbox.com> 
@@ -114,7 +114,7 @@ foreach ($tablas as $tabla) {
             unset($values); 
     } 
      
-$dump.=<<<EOT 
+$dump.=<<<EOT
 # | Vaciado de tabla '$tabla' 
 # +-------------------------------------> 
 $drop_table_query 

@@ -3,7 +3,7 @@
 	header("Content-Type: text/html;charset=utf8");
 	require 'comun.inc';
 	require 'funciones.inc';
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
@@ -73,7 +73,7 @@
 					WHERE pt.estado = 'S'
 					$crit1"; 
 					$resp = mysqli_query($linkbd,$sqlr);
-					$con = mysqli_num_rows($resp);
+					$con = ($resp ? mysqli_num_rows($resp) : 0);
 					echo "
 					<table class='inicio' align='center' width='99%'>
 						<tr><td colspan='6' class='titulos'>.: Resultados Busqueda:</td></tr>
@@ -87,7 +87,7 @@
 					$iter='saludo1a';
 					$iter2='saludo2';
 					$conta=1;
-					while ($row = mysqli_fetch_row($resp)) 
+					while ($row = ($resp ? mysqli_fetch_row($resp) : null)) 
 					{
 						$nombre = '';
 						if($row[2] != ''){

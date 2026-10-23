@@ -14,7 +14,7 @@ $linkbd = conectar_v7();
 $linkbd -> set_charset("utf8");
 $sqlr="select *from configbasica where estado='S'";
 $res=mysqli_query($linkbd, $sqlr);
-while($row=mysqli_fetch_row($res))
+while($row=($res ? mysqli_fetch_row($res) : null))
  {
   $nit=$row[0];
   $rs=$row[1];
@@ -51,7 +51,7 @@ while($row=mysqli_fetch_row($res))
   <td style=\"font-weight:bold; mso-number-format:'\$#,##0;' \">%s </td></tr>";
   $sumatoria=0;
   $sumatori2=0;
-for($x=0;$x<count($_POST['adqdescripcion']);$x++)
+for($x=0;$x<count(is_array($_POST['adqdescripcion'] ?? null) ? $_POST['adqdescripcion'] : []);$x++)
  {
 
 	printf($ftn,''.$_POST['vigencias'][$x],$_POST['adqprodtodos2'][$x],$_POST['adqdescripcion'][$x],$_POST['adqfecha2'][$x],$_POST['adqduracion'][$x].' Meses',$_POST['adqmodalidad2'][$x],$_POST['adqfuente2'][$x],$_POST['adqvlrestimado'][$x],'$'.$_POST['adqvlrvig'][$x]);

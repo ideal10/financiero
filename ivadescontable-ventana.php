@@ -4,7 +4,7 @@ header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
 require "validaciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -63,7 +63,7 @@ date_default_timezone_set("America/Bogota");
 			$cuentasDebito = array();
 			$cuentasCredito = array();
 			$cc = array();
-			while ($rowCuentaContable = mysqli_fetch_row($resCuentaContable)) {
+			while ($rowCuentaContable = ($resCuentaContable ? mysqli_fetch_row($resCuentaContable) : null)) {
 				if ($rowCuentaContable[1] == 'S') {
 					$cuentasDebito[] = $rowCuentaContable[0];
 				} else {
@@ -71,7 +71,7 @@ date_default_timezone_set("America/Bogota");
 				}
 				$cc[] = $rowCuentaContable[3];
 			}
-			for ($x = 0; $x < count($cuentasDebito); $x++) {
+			for ($x = 0; $x < count(is_array($cuentasDebito ?? null) ? $cuentasDebito : []); $x++) {
 				$nombreCuentaContable = buscacuenta($cuentasDebito[0]);
 
 				$con2 = $con + $_POST['numpos'];

@@ -10,7 +10,7 @@ require "validaciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 
 ?>
@@ -80,12 +80,12 @@ date_default_timezone_set("America/Bogota");
 			$cuentasBanco = array();
 
 			$sqlTercero = "SELECT id_tercero FROM terceros WHERE cedulanit = '$_POST[tercero]'";
-			$rowTercero = mysqli_fetch_row(mysqli_query($linkbd, $sqlTercero));
+			$rowTercero = (($__q = mysqli_query($linkbd, $sqlTercero)) ? mysqli_fetch_row($__q) : null);
 
 			$sqlCuentasTercero = "SELECT tipo_cuenta, codigo_banco, numero_cuenta FROM teso_cuentas_terceros WHERE id_tercero = $rowTercero[0]";
 			$resCuentasTercero = mysqli_query($linkbd, $sqlCuentasTercero);
 
-			$_POST['numtop'] = mysqli_num_rows($resCuentasTercero);
+			$_POST['numtop'] = ($resCuentasTercero ? mysqli_num_rows($resCuentasTercero) : 0);
 			$nuncilumnas = ceil(doubleVal($_POST['numtop']) / doubleVal($_POST['numres']));
 
 			$con = 1;
@@ -147,9 +147,9 @@ date_default_timezone_set("America/Bogota");
 				</tr>";
 			$iter = 'saludo1a';
 			$iter2 = 'saludo2';
-			while ($row = mysqli_fetch_row($resCuentasTercero)) {
+			while ($row = ($resCuentasTercero ? mysqli_fetch_row($resCuentasTercero) : null)) {
 				$sqlBancos = "SELECT nombre FROM hum_bancosfun WHERE codigo = '$row[1]'";
-				$rowBancos = mysqli_fetch_row(mysqli_query($linkbd, $sqlBancos));
+				$rowBancos = (($__q = mysqli_query($linkbd, $sqlBancos)) ? mysqli_fetch_row($__q) : null);
 
 				$con2 = $con + $_POST['numpos'];
 				echo "<tr class='$iter' style='text-transform:uppercase' onClick=\"javascript:ponprefijo('$row[2]')\" onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" >

@@ -5,7 +5,7 @@
 	require "funciones.inc";
 	require "validaciones.inc";
 	//require "head.php";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$linkbd=conectar_v7();
 	$linkbd -> set_charset("utf8");
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
@@ -112,7 +112,7 @@
 						}
 					}
 					$resp = mysqli_query($linkbd,$sqlr);
-					$tresultados = mysqli_num_rows($resp);
+					$tresultados = ($resp ? mysqli_num_rows($resp) : 0);
 					$con=1;
 					echo "
 					<table class='inicio' align='center' width='99%'>
@@ -135,18 +135,18 @@
 					$iter='saludo1a';
 					$iter2='saludo2';
 					$c=0;
-					while ($row =mysqli_fetch_row($resp))
+					while ($row =($resp ? mysqli_fetch_row($resp) : null))
 					{
 						$c++;
 						$saldoRP = generaSaldoRPccpet($row[0],$row[2]);
 						/*$fsaldo = "select saldorp ('$row[0]','$row[2]')";
 						$rsaldo = mysqli_query($linkbd,$fsaldo);
-						$rowsal = mysqli_fetch_array($rsaldo);
+						$rowsal = ($rsaldo ? mysqli_fetch_array($rsaldo) : null);
 						$saldoRP = round($rowsal[0],2);*/
 
 						$sqlBusq2 = "SELECT 'SI' FROM hum_nom_cdp_rp WHERE rp = '$row[0]' AND vigencia = '".$_POST['vigenciatem']."'";
 						$resBusq2 = mysqli_query($linkbd, $sqlBusq2);
-						$rowBusq2 = mysqli_fetch_row($resBusq2);
+						$rowBusq2 = ($resBusq2 ? mysqli_fetch_row($resBusq2) : null);
 
 						$encontroSI = ($rowBusq2 && $rowBusq2[0] == 'SI');
 

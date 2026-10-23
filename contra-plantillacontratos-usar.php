@@ -3,7 +3,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -230,7 +230,7 @@ date_default_timezone_set("America/Bogota");
 								}
 							}
 						} else {
-							for ($x = 0; $x < count($_POST[listavariables]); $x++) {
+							for ($x = 0; $x < count(is_array($_POST[listavariables] ?? null) ? $_POST[listavariables] : []); $x++) {
 								if ($co == 0) {
 									echo "<tr>";
 								}
@@ -261,7 +261,7 @@ date_default_timezone_set("America/Bogota");
 						$_POST[plantilla] = $buffer;
 						if ($_POST[vreemplaza] == 1) {
 							// echo "P:".$_POST[plantilla];
-							for ($x = 0; $x < count($_POST[listavariables]); $x++) {
+							for ($x = 0; $x < count(is_array($_POST[listavariables] ?? null) ? $_POST[listavariables] : []); $x++) {
 								$busca = "@" . $_POST[listavariables][$x] . "@";
 								$_POST[plantilla] = preg_replace("/" . $busca . "/", $_POST[listavariablesv][$x], $_POST[plantilla]);
 							}
@@ -300,8 +300,8 @@ date_default_timezone_set("America/Bogota");
 											$plantilla = addslashes($plantilla);
 											$plantilla = str_replace('\r', '\\r', $plantilla);
 											$plantilla = str_replace('\t', '\\t', $plantilla);
-											echo "P:" . count($_POST[listavariables]);
-											for ($x = 0; $x < count($_POST[listavariables]); $x++) {
+											echo "P:" . count(is_array($_POST[listavariables] ?? null) ? $_POST[listavariables] : []);
+											for ($x = 0; $x < count(is_array($_POST[listavariables] ?? null) ? $_POST[listavariables] : []); $x++) {
 												$busca = "@" . $_POST[listavariables][$x] . "@";
 												echo "<br>B:" . $busca;
 												$plantilla = preg_replace("/" . $busca . "/", $_POST[listavariablesv][$x], $plantilla);
@@ -345,7 +345,7 @@ EOF_RTF;
 						fclose($Descriptor1);
 						echo "<div class='saludo1'>PLANTILLA CREADA <img src='imagenes\confirm.png'> <a href='$namearch' target='_BLANK'>$namearch</a></div>";
 						$id = mysql_insert_id();
-						for ($x = 0; $x < count($_POST[listavariables]); $x++) {
+						for ($x = 0; $x < count(is_array($_POST[listavariables] ?? null) ? $_POST[listavariables] : []); $x++) {
 							$sqlr = "insert into contraplantillas_vars (id_plantilla,variable) values ($id,'" . $_POST[listavariables][$x] . "')";
 							mysql_query($sqlr, $linkbd);
 						}

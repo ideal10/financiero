@@ -4,7 +4,7 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require 'comun.inc';
 require 'funciones.inc';
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 if (empty($_SESSION)) {
 	header("location: index.php");
 }
@@ -123,7 +123,7 @@ date_default_timezone_set("America/Bogota");
 							}
 							$sqlr = "SELECT * FROM contraplancompras WHERE estado='S' $crit1 $crit2 $crit3";
 							$resp = mysqli_query($linkbd, $sqlr);
-							$_POST['numtop'] = mysqli_num_rows($resp);
+							$_POST['numtop'] = ($resp ? mysqli_num_rows($resp) : 0);
 							$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 							$sqlr = "SELECT * FROM contraplancompras WHERE estado='S' $crit1 $crit2 $crit3  ORDER BY vigencia ASC, codplan ASC LIMIT $_POST[numpos],$_POST[numres]";
 							$resp = mysqli_query($linkbd, $sqlr);
@@ -194,13 +194,13 @@ date_default_timezone_set("America/Bogota");
 							</tr>";
 							$iter = 'saludo1a';
 							$iter2 = 'saludo2';
-							while ($row = mysqli_fetch_row($resp)) {
+							while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 								$con2 = $con + $_POST['numpos'];
 								$comcodigo = str_replace("-", "</br>", $row[4]);
 								$sqlr2 = "SELECT descripcion_valor FROM dominios  WHERE nombre_dominio='MODALIDAD_SELECCION' AND (valor_final IS NULL or valor_final ='') AND valor_inicial='" . $row[8] . "'";
-								$row2 = mysqli_fetch_row(mysqli_query($linkbd, $sqlr2));
+								$row2 = (($__q = mysqli_query($linkbd, $sqlr2)) ? mysqli_fetch_row($__q) : null);
 								$sqlr3 = "SELECT nombre FROM pptosidefrecursos WHERE codigo='$row[9]'";
-								$row3 = mysqli_fetch_row(mysqli_query($linkbd, $sqlr3));
+								$row3 = (($__q = mysqli_query($linkbd, $sqlr3)) ? mysqli_fetch_row($__q) : null);
 								echo "
 								<tr class='$iter'>
 									<td>$row[1]</td>

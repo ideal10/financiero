@@ -55,11 +55,11 @@
 				else {$crit1 = " ";}
 				$sqlmax = "SELECT MAX(version) FROM cuentasccpet";
 				$resmax = mysqli_query($linkbd, $sqlmax);
-				$rowmax = mysqli_fetch_row($resmax);
+				$rowmax = ($resmax ? mysqli_fetch_row($resmax) : null);
 				$maxVersion = $rowmax[0];
 				$sqlcta ="SELECT codigo, nombre, padre, tipo FROM cuentasccpet WHERE version = '$maxVersion' AND municipio = '1' $crit1 ORDER BY id ASC";
 				$rescta = mysqli_query($linkbd,$sqlcta);
-				$totalcli = mysqli_num_rows($rescta);
+				$totalcli = ($rescta ? mysqli_num_rows($rescta) : 0);
 				echo "
 				<table class='inicio' align='center' width='99%'>
 					<tr><td colspan='5' class='titulos'>.: Resultados Busqueda:</td></tr>
@@ -73,7 +73,7 @@
 					</tr>";
 				$iter='saludo1a';
 				$iter2='saludo2';
-				while ($rowcta = mysqli_fetch_row($rescta))
+				while ($rowcta = ($rescta ? mysqli_fetch_row($rescta) : null))
 				{
 					$i = 1;
 					if ($rowcta[3] == 'C'){$elegircuenta = "onClick=\"javascript:ponprefijo('$rowcta[0]','$rowcta[1]')\"";}

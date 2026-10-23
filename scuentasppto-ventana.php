@@ -3,7 +3,7 @@
 	header("Content-Type: text/html;charset=utf8");
 	require "comun.inc";
 	require "funciones.inc";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 	date_default_timezone_set("America/Bogota");
@@ -74,7 +74,7 @@
 						$co='saludo1';
 						$co2='saludo2';	
 						$i=1;
-						while ($r =mysqli_fetch_row($resp)){
+						while ($r =($resp ? mysqli_fetch_row($resp) : null)){
 							echo"<tr class='$co'";
 							if ($r[2]=='Auxiliar'){
 								echo" onClick=\"javascript:ponprefijo('$r[0]','$r[1]')\"";

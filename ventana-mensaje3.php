@@ -31,7 +31,7 @@ date_default_timezone_set("America/Bogota");
 </head>
 <?php
 $frase = explode("TsaltoT", $_GET['titulos']);
-$nlineas = count($frase);
+$nlineas = count(is_array($frase ?? null) ? $frase : []);
 if ($nlineas <= 2) {
 	echo "<body style='overflow:hidden'></br></br>";
 } else {

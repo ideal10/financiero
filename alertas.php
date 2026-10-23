@@ -7,7 +7,7 @@
 	include (basesdedatos. 'adm-backups.php');
 	define ('googledriver', "C:/Users/USER/Google Drive");
 	include (googledriver. 'adm-backups.php');
-	session_start();		
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
@@ -31,7 +31,7 @@
 			function revisagenda($usuario){
 				$linkbd = conectar_v7();
 				$sqlrbp = "SELECT valor_inicial,descripcion_valor FROM dominios WHERE nombre_dominio = 'ESTADO_BACKUP'";
-				$rowbp = mysqli_fetch_row( mysqli_query($linkbd,$sqlrbp));
+				$rowbp = (($__q = mysqli_query($linkbd, $sqlrbp)) ? mysqli_fetch_row($__q) : null);
 				if($rowbp[0] != 'N'){
 					if($usuario != $rowbp[1]){
 						$retorno= "0m0mBACKUP";
@@ -51,7 +51,7 @@
 					$resp = mysqli_query($linkbd,$sqlr); 
 					$banmen1 = 0;
 					//Mensajes
-					while ($row = mysqli_fetch_row($resp)){
+					while ($row = ($resp ? mysqli_fetch_row($resp) : null)){
 						$difmeses = diferenciamesesfechas($hoy,$row[0]);
 						$mesesalerta = explode(":",$row[1]);
 						$fechaevento = explode("-",$row[0]);
@@ -98,16 +98,16 @@
 					$banderin = "";
 					//Alertas
 					while ($row = mysql_fetch_row($resp)){
-						$solofechaini = date_format(date_create($row[1]),'Y-m-d');
-						$solohoraini = date_format(date_create($row[1]),'H:i:s');
-						$conthi = date_format(date_create($row[1]),'H:i');
-						$conthf = date_format(date_create("2000-11-11 20:00:00"),'H:i');
+						$solofechaini = ((($__d = date_create($row[1])) !== false) ? date_format($__d, 'Y-m-d') : "");
+						$solohoraini = ((($__d = date_create($row[1])) !== false) ? date_format($__d, 'H:i:s') : "");
+						$conthi = ((($__d = date_create($row[1])) !== false) ? date_format($__d, 'H:i') : "");
+						$conthf = ((($__d = date_create("2000-11-11 20:00:00")) !== false) ? date_format($__d, 'H:i') : "");
 						if((($hoy >= $solofechaini) && $horac >= $solohoraini)){
 							$sfrecuencia = explode(":",$row[2]);
 							while ($conthi <= $conthf)
 							{
-								$xhih = date_format(date_create($conthi),'H');
-								$xhim = date_format(date_create($conthi),'i');
+								$xhih = ((($__d = date_create($conthi)) !== false) ? date_format($__d, 'H') : "");
+								$xhim = ((($__d = date_create($conthi)) !== false) ? date_format($__d, 'i') : "");
 								if($conthi == $horac2)
 								{$banmen2+=1;
 								$contenido = $contenido.$row[4]."-";}

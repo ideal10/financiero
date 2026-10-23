@@ -3,7 +3,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -107,11 +107,11 @@ date_default_timezone_set("America/Bogota");
 					$co2 = 'saludo2';
 					$i = 1;
 
-					while ($r = mysqli_fetch_row($resp)) {
+					while ($r = ($resp ? mysqli_fetch_row($resp) : null)) {
 						if (isset($r[0])) {
 							$sqlr = "SELECT clasificadores FROM ccpetprogramarclasificadores WHERE cuenta = '" . $r[0] . "' ";
 							$res = mysqli_query($linkbd, $sqlr);
-							$row = mysqli_fetch_row($res);
+							$row = ($res ? mysqli_fetch_row($res) : null);
 
 							$cuentaClasificadora;
 

@@ -3,7 +3,7 @@
 	include '/PHPExcel/Classes/PHPExcel/IOFactory.php';// PHPExcel_IOFactory
 	require"comun.inc";
 	require"funciones.inc";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$linkbd=conectar_bd();	
 	$objPHPExcel = new PHPExcel();// Crea un nuevo objeto PHPExcel
 	$objPHPExcel->getProperties()->setCreator("G&C Tecnoinversiones SAS")
@@ -87,13 +87,13 @@
 	
 	$objWorksheet = $objPHPExcel->getActiveSheet();
 	$objWorksheet->fromArray(array(utf8_encode('Placa'),utf8_encode('Clase'),utf8_encode('Grupo'),utf8_encode('Tipo'),utf8_encode('Prototipo'),utf8_encode('Area'),'Ubicacion',utf8_encode('Centro Costos'),utf8_encode('Disposicion'),utf8_encode('Fecha Activacion'),'Nombre','Referencia','Modelo',utf8_encode('Serial'),'Unidad de Medida','Fecha Compra','Depreciacion','Estado','Foto','Ficha','Valor'),NULL,'A3');
-	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_GET[fecha1],$fecha);
+	preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_GET[fecha1] ?? ''), $fecha);
 	$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_GET[fecha2],$fecha);
+	preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_GET[fecha2] ?? ''), $fecha);
 	$fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1];	
 	//**************************************************************************************************************************************
 	$cont=4;
-	for ($x=0;$x< count($_POST[dclase]);$x++)
+	for ($x=0;$x< count(is_array($_POST[dclase] ?? null) ? $_POST[dclase] : []);$x++)
 	{
 		
 		$link=conectar_bd();

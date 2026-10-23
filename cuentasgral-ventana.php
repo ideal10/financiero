@@ -3,7 +3,7 @@
 	header("Content-Type: text/html;charset=utf8");
 	require "comun.inc";
 	require "funciones.inc";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 	date_default_timezone_set("America/Bogota");
@@ -77,12 +77,12 @@
 							//sacar el consecutivo 
 							// echo "<div><div>sqlr:".$sqlr."</div></div>";
 							$resp = mysqli_query($linkbd,$sqlr);
-							$ntr = mysqli_num_rows($resp);
+							$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 							$i=1;
 							//echo "nr:".$nr;
 							$co='saludo1a';
 							$co2='saludo2';	
-							while ($r =mysqli_fetch_row($resp)){			
+							while ($r =($resp ? mysqli_fetch_row($resp) : null)){			
 								echo"<tr class='$co' style='text-transform:uppercase'";
 								if ($r[5]=='Auxiliar'){
 									echo "onClick=\"javascript:ponprefijo('$r[0]','$r[1]','$_POST[tobjeto]','$_POST[tnobjeto]')\"";

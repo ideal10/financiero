@@ -86,7 +86,7 @@ date_default_timezone_set("America/Bogota");
 
 		$resp = mysqli_query($linkbd, $queryString);
 
-		$_POST['numtop'] = mysqli_num_rows($resp); // $_POST['numtop'] es el numero de filas que regresan de la base de datos.
+		$_POST['numtop'] = ($resp ? mysqli_num_rows($resp) : 0); // $_POST['numtop'] es el numero de filas que regresan de la base de datos.
 
 		$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 
@@ -146,7 +146,7 @@ date_default_timezone_set("America/Bogota");
 		$iter = 'saludo1a';
 		$iter2 = 'saludo2';
 
-		while ($row = mysqli_fetch_assoc($resp)) {
+		while ($row = ($resp ? mysqli_fetch_assoc($resp) : null)) {
 			echo '
 					<tr class="' . $iter . '" ondblclick="parent.respuestaModalBusqueda(\'' . $_GET['table'] . '\', \'' . $row['descripcion'] . '\', \'' . $row['id'] . '\');">
 						<td>' . $row['id'] . '</td>

@@ -7,7 +7,7 @@ $linkbd = conectar_v7();
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private");
 date_default_timezone_set("America/Bogota");
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 ?>
 <!DOCTYPE>
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
@@ -95,7 +95,7 @@ session_start();
         $vact = $vigusu;
         $sqlr = "select *from configbasica where estado='S'";
         $res = mysqli_query($linkbd, $sqlr);
-        while ($row = mysqli_fetch_row($res)) {
+        while ($row = ($res ? mysqli_fetch_row($res) : null)) {
             $_POST['nitentidad'] = $row[0];
             $_POST['entidad'] = $row[1];
             $_POST['codent'] = $row[8];
@@ -160,19 +160,19 @@ session_start();
                     $con = 1;
                     $co = "zebra1";
                     $co2 = 'zebra2';
-                    while ($row = mysqli_fetch_assoc($res)) {
+                    while ($row = ($res ? mysqli_fetch_assoc($res) : null)) {
 
                         $sqlSolicitud = "SELECT id_solicitud_cdp FROM ccpet_solicitud_cdp WHERE consecutivo = '" . $row['cdp'] . "' AND vigencia = '" . $row['vigencia'] . "'";
-                        $rowSolicitud = mysqli_fetch_row(mysqli_query($linkbd, $sqlSolicitud));
+                        $rowSolicitud = (($__q = mysqli_query($linkbd, $sqlSolicitud)) ? mysqli_fetch_row($__q) : null);
 
                         $sqlPaa = "SELECT id_paa FROM plan_solicitud_cdp WHERE id = '" . $rowSolicitud[0] . "'";
-                        $rowPaa = mysqli_fetch_row(mysqli_query($linkbd, $sqlPaa));
+                        $rowPaa = (($__q = mysqli_query($linkbd, $sqlPaa)) ? mysqli_fetch_row($__q) : null);
 
                         $sqlPlanCompras = "SELECT modalidad FROM contraplancompras_2025 WHERE codplan = '" . $rowPaa[0] . "'";
-                        $rowPlanCompras = mysqli_fetch_row(mysqli_query($linkbd, $sqlPlanCompras));
+                        $rowPlanCompras = (($__q = mysqli_query($linkbd, $sqlPlanCompras)) ? mysqli_fetch_row($__q) : null);
 
                         $sqlModalidad = "SELECT nombre FROM plan_modalidad_seleccion WHERE codigo = '" . $rowPlanCompras[0] . "'";
-                        $rowModalidad = mysqli_fetch_row(mysqli_query($linkbd, $sqlModalidad));
+                        $rowModalidad = (($__q = mysqli_query($linkbd, $sqlModalidad)) ? mysqli_fetch_row($__q) : null);
 
                         if ($rowModalidad[0] == "") {
                             $rowModalidad[0] = 'DIRECTA';
@@ -181,16 +181,16 @@ session_start();
                         $modalida = explode("_", $modalida[0]);
 
                         $mod = $modalida[0];
-                        if (count($modalida) > 1) {
+                        if (count(is_array($modalida ?? null) ? $modalida : []) > 1) {
                             $mod = $modalida[1];
                         }
 
                         $sqlModalidadFut = "SELECT modalidad FROM contramodalidad WHERE modalidad LIKE '%" . $mod . "%' ";
-                        $rowModalidadFut = mysqli_fetch_row(mysqli_query($linkbd, $sqlModalidadFut));
+                        $rowModalidadFut = (($__q = mysqli_query($linkbd, $sqlModalidadFut)) ? mysqli_fetch_row($__q) : null);
                         /* if($rowModalidadFut[0] == "")
                                     {
                                         $sqlModalidadFut = "SELECT modalidad FROM contramodalidad WHERE modalidad LIKE '%".$modalida[0]."%'";
-                                        $rowModalidadFut = mysqli_fetch_row(mysqli_query($linkbd, $sqlModalidadFut));
+                                        $rowModalidadFut = (($__q = mysqli_query($linkbd, $sqlModalidadFut)) ? mysqli_fetch_row($__q) : null);
                                     } */
 
                         $modalidadFut = $rowModalidadFut[0];

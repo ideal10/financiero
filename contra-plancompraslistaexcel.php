@@ -14,7 +14,7 @@
 
 	require "comun.inc";
 	require "funciones.inc";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$linkbd=conectar_v7();	
 	
 	$objPHPExcel = new Spreadsheet();// Crea un nuevo objeto PHPExcel
@@ -98,15 +98,15 @@
 	$sqlr="SELECT * FROM contraplancompras WHERE vigencia='".vigencia_usuarios($_SESSION['cedulausu'])."' $crit1 $crit2 ORDER BY length(codplan),codplan ASC";
 	$resp = mysqli_query($linkbd,$sqlr);
 	
-	while ($row =mysqli_fetch_row($resp)) 
+	while ($row =($resp ? mysqli_fetch_row($resp) : null)) 
 	{
 		$comcodigo=str_replace("-"," ",$row[4]);
 		$sqlr2="SELECT descripcion_valor FROM dominios  WHERE nombre_dominio='MODALIDAD_SELECCION' AND (valor_final IS NULL or valor_final ='') AND valor_inicial='$row[8]'";
-		$row2 =mysqli_fetch_row(mysqli_query($linkbd,$sqlr2));
+		$row2 =(($__q = mysqli_query($linkbd, $sqlr2)) ? mysqli_fetch_row($__q) : null);
 		$sqlr3="SELECT nombre FROM (SELECT codigo,nombre FROM pptofutfuentefunc UNION SELECT codigo,nombre FROM pptofutfuentefunc) AS tabla WHERE codigo='$row[9]'";
-		$row3 =mysqli_fetch_row(mysqli_query($linkbd,$sqlr3));
+		$row3 =(($__q = mysqli_query($linkbd, $sqlr3)) ? mysqli_fetch_row($__q) : null);
 		$sqlr4="SELECT descripcion_Valor FROM dominios WHERE nombre_dominio='VIGENCIASF' AND valor_inicial='$row[12]'";
-		$row4=mysqli_fetch_row(mysqli_query($linkbd,$sqlr4));
+		$row4=(($__q = mysqli_query($linkbd, $sqlr4)) ? mysqli_fetch_row($__q) : null);
 		switch($row[14])
 		{
 			case 'S':	$estados='Activo';break;

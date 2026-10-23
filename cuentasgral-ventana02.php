@@ -3,7 +3,7 @@
 	header("Content-Type: text/html;charset=utf8");
 	require "comun.inc";
 	require "funciones.inc";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 	cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
@@ -67,7 +67,7 @@
 					if ($_POST['nombre']!=""){$crit1="AND concat_ws(' ', cuenta, nombre) LIKE '%$_POST[nombre]%'";}
 					$sqlr="SELECT DISTINCT * FROM cuentasnicsp WHERE estado='S' $crit1";
 					$resp = mysqli_query($linkbd,$sqlr);
-					$_POST['numtop']=mysqli_num_rows($resp);
+					$_POST['numtop']=($resp ? mysqli_num_rows($resp) : 0);
 					$nuncilumnas=ceil($_POST['numtop']/$_POST['numres']);
 					$cond2="";
 					if ($_POST['numres']!="-1"){$cond2="LIMIT $_POST[numpos], $_POST[numres]";}
@@ -120,7 +120,7 @@
 							<td style='width:14%'class='titulos2' >Tipo</td>
 							<td style='width:6%' class='titulos2' >Estado</td>	
 						</tr>";
-						while ($r =mysqli_fetch_row($resp)) 
+						while ($r =($resp ? mysqli_fetch_row($resp) : null)) 
 						{	
 							$con2=$i+ $_POST['numpos'];	
 							echo"<tr class='$co' onClick=\"javascript:ponprefijo('$r[0]','$r[1]','$_POST[tobjeto]','$_POST[tnobjeto]')\" style='text-transform:uppercase'>

@@ -23,8 +23,8 @@ require"funciones.inc";
                     <td class='saludo1'><p >
                         <?php 
                             $partes = explode("--", $_GET[titulos]);
-                            $cpartes=count($partes);
-                            for($xx=0;$xx<=count($partes);$xx++)
+                            $cpartes=count(is_array($partes ?? null) ? $partes : []);
+                            for($xx=0;$xx<=count(is_array($partes ?? null) ? $partes : []);$xx++)
                             {
 								if ( substr($partes[$xx],0,1)=="-")
 								{echo "<p style='height:5; font-weight:normal;'>".$partes[$xx]."</p>";}

@@ -10,7 +10,7 @@ require "validaciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
@@ -79,7 +79,7 @@ date_default_timezone_set("America/Bogota");
 			$sqlr = "SELECT tesoegresos.vigencia, tesoegresos.id_egreso, tesoegresos.concepto, tesoegresos.estado, tesoegresos.id_orden, tesoegresos.valortotal FROM tesoegresos WHERE tesoegresos.estado='S' $crit1 $crit2";
 			// echo $_SESSION[vigencia];
 			$resp = mysqli_query($linkbd, $sqlr);
-			$_POST['numtop'] = mysqli_num_rows($resp);
+			$_POST['numtop'] = ($resp ? mysqli_num_rows($resp) : 0);
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 			$cond2 = "";
 			if ($_POST['numres'] != "-1") {
@@ -152,7 +152,7 @@ date_default_timezone_set("America/Bogota");
 						</tr>";
 			$iter = 'saludo1a';
 			$iter2 = 'saludo2';
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 				$detalle = $row[2];
 				$con2 = $con + $_POST['numpos'];
 				echo "
