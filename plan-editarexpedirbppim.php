@@ -5,7 +5,7 @@ require 'comun.inc';
 require 'funciones.inc';
 require "validaciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -207,10 +207,10 @@ date_default_timezone_set("America/Bogota");
 				FROM contrasolicitudproyecto 
 				WHERE codigo = $_POST[autoincre]";
 			$res = mysqli_query($linkbd, $sql);
-			$row = mysqli_fetch_row($res);
+			$row = ($res ? mysqli_fetch_row($res) : null);
 
 			$sqlCab = "SELECT nombre, descripcion, id FROM ccpproyectospresupuesto WHERE codigo = '$row[0]' AND vigencia = '$row[1]'";
-			$rowCab = mysqli_fetch_row(mysqli_query($linkbd, $sqlCab));
+			$rowCab = (($__q = mysqli_query($linkbd, $sqlCab)) ? mysqli_fetch_row($__q) : null);
 
 			$fechaComoEntero = strtotime($row[6]);
 			$_POST['fecha'] = date("d/m/Y", $fechaComoEntero);
@@ -226,33 +226,33 @@ date_default_timezone_set("America/Bogota");
 
 			$sqlProyectoProductos = "SELECT sector, programa, subprograma, producto, indicador FROM ccpproyectospresupuesto_productos WHERE codproyecto = $rowCab[2]";
 			$resProyectoProductos = mysqli_query($linkbd, $sqlProyectoProductos);
-			while ($rowProyectosProductos = mysqli_fetch_row($resProyectoProductos)) {
+			while ($rowProyectosProductos = ($resProyectoProductos ? mysqli_fetch_row($resProyectoProductos) : null)) {
 
 				$_POST['fuentes'][] = $rowProyectosProductos[0];
 				$_POST['ccs'][] = $rowProyectosProductos[1];
 
 				$sqlSector = "SELECT nombre FROM ccpetsectores WHERE codigo = '$rowProyectosProductos[0]' AND version = (SELECT MAX(version) FROM ccpetsectores)";
-				$rowSector = mysqli_fetch_row(mysqli_query($linkbd, $sqlSector));
+				$rowSector = (($__q = mysqli_query($linkbd, $sqlSector)) ? mysqli_fetch_row($__q) : null);
 
 				$_POST['sectores'][] = $rowProyectosProductos[0] . " - " . $rowSector[0];
 
 				$sqlPrograma = "SELECT nombre FROM ccpetprogramas WHERE codigo = '$rowProyectosProductos[1]' AND version = (SELECT MAX(version) FROM ccpetprogramas)";
-				$rowPrograma = mysqli_fetch_row(mysqli_query($linkbd, $sqlPrograma));
+				$rowPrograma = (($__q = mysqli_query($linkbd, $sqlPrograma)) ? mysqli_fetch_row($__q) : null);
 
 				$_POST['programas'][] = $rowProyectosProductos[1] . " - " . $rowPrograma[0];
 
 				$sqlSubPrograma = "SELECT nombre_subprograma FROM ccpetprogramas WHERE codigo_subprograma = '$rowProyectosProductos[2]' AND version = (SELECT MAX(version) FROM ccpetprogramas)";
-				$rowSubPrograma = mysqli_fetch_row(mysqli_query($linkbd, $sqlSubPrograma));
+				$rowSubPrograma = (($__q = mysqli_query($linkbd, $sqlSubPrograma)) ? mysqli_fetch_row($__q) : null);
 
 				$_POST['subProgramas'][] = $rowProyectosProductos[2] . " - " . $rowSubPrograma[0];
 
 				$sqlProducto = "SELECT producto FROM ccpetproductos WHERE cod_producto = '$rowProyectosProductos[3]' AND version = (SELECT MAX(version) FROM ccpetproductos)";
-				$rowProducto = mysqli_fetch_row(mysqli_query($linkbd, $sqlProducto));
+				$rowProducto = (($__q = mysqli_query($linkbd, $sqlProducto)) ? mysqli_fetch_row($__q) : null);
 
 				$_POST['productos'][] = $rowProyectosProductos[3] . " - " . $rowProducto[0];
 
 				$sqlIndicadorProducto = "SELECT indicador_producto FROM ccpetproductos WHERE codigo_indicador = '$rowProyectosProductos[4]' AND version = (SELECT MAX(version) FROM ccpetproductos)";
-				$rowIndicadorProducto = mysqli_fetch_row(mysqli_query($linkbd, $sqlIndicadorProducto));
+				$rowIndicadorProducto = (($__q = mysqli_query($linkbd, $sqlIndicadorProducto)) ? mysqli_fetch_row($__q) : null);
 
 				$_POST['indicadorProductos'][] = $rowProyectosProductos[4] . " - " . $rowIndicadorProducto[0];
 			}
@@ -296,7 +296,7 @@ date_default_timezone_set("America/Bogota");
 									<?php
 									$sql = "SELECT csp.codigo,csp.codsolicitud,csp.codproyecto,csp.descripcion from contrasolicitudproyecto csp,contrasoladquisiciones cs WHERE csp.vigencia='$vigusu' AND csp.codsolicitud=cs.codsolicitud";
 									$res = mysqli_query($linkbd, $sql);
-									while ($row = mysqli_fetch_row($res)) {
+									while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 										if ($_POST['solproyecod'] == $row[0]) {
 											echo "<option value='$row[0]' SELECTED>$row[1] - " . substr($row[3], 0, 90) . "...</option>";
 											$_POST['codigo'] = $row[2];
@@ -438,7 +438,7 @@ date_default_timezone_set("America/Bogota");
 					$itern = 'saludo1a';
 					$iter2n = 'saludo2';
 
-					for ($x = 0; $x < count($_POST['sectores']); $x++) {
+					for ($x = 0; $x < count(is_array($_POST['sectores'] ?? null) ? $_POST['sectores'] : []); $x++) {
 
 						$sector = $_POST['sectores'][$x];
 						$programa = $_POST['programas'][$x];
@@ -551,7 +551,7 @@ date_default_timezone_set("America/Bogota");
 					}
 					$itern = 'saludo1a';
 					$iter2n = 'saludo2';
-					for ($x = 0; $_POST['nomarchivos'] != null && $x < count($_POST['nomarchivos']); $x++) {
+					for ($x = 0; $_POST['nomarchivos'] != null && $x < count(is_array($_POST['nomarchivos'] ?? null) ? $_POST['nomarchivos'] : []); $x++) {
 						$rutaarchivo = "informacion/proyectos/temp/" . $_POST['patharchivos'][$x];
 						echo "
                                     <input type='hidden' name='nomarchivos[]' value='" . $_POST['nomarchivos'][$x] . "'/>
@@ -620,7 +620,7 @@ date_default_timezone_set("America/Bogota");
 			}
 			$sql = "SELECT codsolicitud FROM contrasolicitudproyecto WHERE codigo='$_POST[solproyecod]' ";
 			$res = mysqli_query($linkbd, $sql);
-			$row = mysqli_fetch_row($res);
+			$row = ($res ? mysqli_fetch_row($res) : null);
 			$soli = $row[0];
 			$aporconvenio = limpiarnum($_POST['aporconv']);
 			$apormunicipio = limpiarnum($_POST['apormuni']);

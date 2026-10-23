@@ -3,7 +3,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 //**niveles menu: Administracion (0) - Consultas (1) - Herramientas (2) - Reportes (3)
 $linkbd = conectar_bd();
@@ -137,7 +137,7 @@ while ($row =mysql_fetch_row($res))
 			?>
 			<?php
 			if ($_POST[oculto] == 2) {
-				$tam = count($_POST[mmeta]);
+				$tam = count(is_array($_POST[mmeta] ?? null) ? $_POST[mmeta] : []);
 				for ($i = 0; $i < $tam; $i++) {
 					$sqlu = "update planmetasindicadores set valorejecutado='" . $_POST[mindi][$i] . "' where id='" . $_POST[valid][$i] . "'";
 					$resu = mysql_query($sqlu, $linkbd);

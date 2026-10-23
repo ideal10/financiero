@@ -227,12 +227,12 @@ ini_set('display_errors', '1');
 			$_POST['oculid'] = $_GET['id'];
 			$_POST['estrad'] = $_GET['esra'];
 			$sqlr = "SELECT * FROM planacradicacion WHERE numeror = '" . $_POST['oculid'] . "' AND tipot='TR'";
-			$row = mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+			$row = (($__q = mysqli_query($linkbd, $sqlr)) ? mysqli_fetch_row($__q) : null);
 			$_POST['nradicado'] = $row[1];
 			$_POST['fecharad'] = date("d-m-Y", strtotime($row[2]));
 			$_POST['horarad'] = date("h:i a", strtotime($row[3]));
 			$sqlrtp = "SELECT nombre FROM plantiporadicacion WHERE codigo='$row[5]'";
-			$rowtp = mysqli_fetch_row(mysqli_query($linkbd, $sqlrtp));
+			$rowtp = (($__q = mysqli_query($linkbd, $sqlrtp)) ? mysqli_fetch_row($__q) : null);
 			$_POST['tradicacion'] = $rowtp[0];
 			if ($row[6] == "0000-00-00") {
 				$_POST['fechares'] = "SIN LIMITE";
@@ -251,19 +251,19 @@ ini_set('display_errors', '1');
 			$_POST['mararcori'] = $row[19];
 			$sqlrar = "SELECT nomarchivo FROM planacarchivosad WHERE idradicacion = '$_POST[oculid]' AND tipot='TR' ORDER BY idarchivoad ASC";
 			$resar = mysqli_query($linkbd, $sqlrar);
-			while ($rowar = mysqli_fetch_row($resar)) {
+			while ($rowar = ($resar ? mysqli_fetch_row($resar) : null)) {
 				$_POST['nomarchivo'][] = $rowar[0];
 			}
 			$sqlres = "SELECT usuariocon,estado,proceso FROM planacresponsables WHERE codradicacion = '$_POST[oculid]' AND tipot='TR' ORDER BY codigo ASC";
 			$resre = mysqli_query($linkbd, $sqlres);
-			while ($rowre = mysqli_fetch_row($resre)) {
+			while ($rowre = ($resre ? mysqli_fetch_row($resre) : null)) {
 				$_POST['docres'][] = $rowre[0];
 				$_POST['nomdes'][] = buscaresponsable($rowre[0]);
 				$_POST['estadoes'][] = $rowre[1];
 				$_POST['nactividad'][] = $rowre[2];
 				$sqlfun = "SELECT id_usu FROM usuarios WHERE cc_usu='$rowre[0]' AND est_usu='1'";
 				$resfun = mysqli_query($linkbd, $sqlfun);
-				$numfun = mysqli_num_rows($resfun);
+				$numfun = ($resfun ? mysqli_num_rows($resfun) : 0);
 				if ($numfun == 0) {
 					$_POST['estfun'][] = "N";
 				} else {
@@ -307,7 +307,7 @@ ini_set('display_errors', '1');
 			$_POST['actescritura'] = "si";
 			$sqlfun = "SELECT id_usu FROM usuarios WHERE cc_usu='" . $_POST['responsable'] . "' AND est_usu='1'";
 			$resfun = mysqli_query($linkbd, $sqlfun);
-			$numfun = mysqli_num_rows($resfun);
+			$numfun = ($resfun ? mysqli_num_rows($resfun) : 0);
 			if ($numfun == 0) {
 				$_POST['estfun'][] = "N";
 			} else {
@@ -478,7 +478,7 @@ ini_set('display_errors', '1');
 							<?php
 							$iter = "saludo1a";
 							$iter2 = "saludo2";
-							$tam = count(@$_POST['docres']);
+							$tam = count(is_array($_POST['docres'] ?? null) ? $_POST['docres'] : []);
 							for ($x = 0; $x < $tam; $x++) {
 								if (@$_POST['lecesc'][$x] == "LN") {
 									$imglecesc = "src='imagenes/lectura.jpg' title='Solo Lectura'";
@@ -530,7 +530,7 @@ ini_set('display_errors', '1');
 							<?php
 							$iter = "saludo1a";
 							$iter2 = "saludo2";
-							$tam = count(@$_POST['nomarchivo']);
+							$tam = count(is_array($_POST['nomarchivo'] ?? null) ? $_POST['nomarchivo'] : []);
 							for ($x = 0; $x < $tam; $x++) {
 								echo "
 											<tr class='$iter'>
@@ -582,8 +582,8 @@ ini_set('display_errors', '1');
 		//guarda la informacion de la Radicaci�n*********************************
 		if (@$_POST['oculto'] == "1") {
 			$vallecesc = "LN";
-			$xconta = count(@$_POST['docres']);
-			$yconta = count(@$_POST['nomarchivo']);
+			$xconta = count(is_array($_POST['docres'] ?? null) ? $_POST['docres'] : []);
+			$yconta = count(is_array($_POST['nomarchivo'] ?? null) ? $_POST['nomarchivo'] : []);
 			if ($yconta > 0) {
 				$nomarchivoad = $_POST['codbarras'] . ".zip";
 			} else {
@@ -625,7 +625,7 @@ ini_set('display_errors', '1');
 		}
 		?>
 		<script>
-			document.getElementById('contadjuntos').value = "<?php echo count($_POST['nomarchivo']); ?>";
+			document.getElementById('contadjuntos').value = "<?php echo count(is_array($_POST['nomarchivo'] ?? null) ? $_POST['nomarchivo'] : []); ?>";
 		</script>
 		<script type="text/javascript">
 			$('#raddescri').alphanum({

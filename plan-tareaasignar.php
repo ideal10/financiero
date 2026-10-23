@@ -258,7 +258,7 @@ date_default_timezone_set("America/Bogota");
 			$_POST['nvigencia'] = vigencia_usuarios($_SESSION['cedulausu']);
 			$sqlr = "SELECT max(numeror) FROM planacradicacion WHERE tipot='TR' AND YEAR(FECHAR) = '" . $_POST['nvigencia'] . "'";
 			$resp = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 				$mx = $row[0];
 			}
 			if ($mx == Null || $mx == 0) {
@@ -323,7 +323,7 @@ date_default_timezone_set("America/Bogota");
 			$_POST['actescritura'] = "si";
 			$sqlfun = "SELECT id_usu FROM usuarios WHERE cc_usu='" . $_POST['responsable'] . "' AND est_usu='1'";
 			$resfun = mysqli_query($linkbd, $sqlfun);
-			$numfun = mysqli_num_rows($resfun);
+			$numfun = ($resfun ? mysqli_num_rows($resfun) : 0);
 			if ($numfun == 0) {
 				$_POST['estfun'][] = "N";
 			} else {
@@ -434,7 +434,7 @@ date_default_timezone_set("America/Bogota");
 									<?php
 									$sqlr = "SELECT * FROM plantiporadicacion WHERE estado='S' AND radotar='TA' ORDER BY nombre ASC  ";
 									$resp = mysqli_query($linkbd, $sqlr);
-									while ($row = mysqli_fetch_row($resp)) {
+									while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 										if (@$_POST['tradicacion'] == "$row[0]") {
 											echo "<option value='$row[0]' SELECTED>:- $row[1]</option>";
 										} else {
@@ -530,7 +530,7 @@ date_default_timezone_set("America/Bogota");
 							<?php
 							$iter = "saludo1a";
 							$iter2 = "saludo2";
-							$tam = count(@$_POST['docres']);
+							$tam = count(is_array($_POST['docres'] ?? null) ? $_POST['docres'] : []);
 							for ($x = 0; $x < $tam; $x++) {
 								if (@$_POST['lecesc'][$x] == "LN") {
 									$imglecesc = "src='imagenes/lectura.jpg' title='Solo Lectura'";
@@ -597,7 +597,7 @@ date_default_timezone_set("America/Bogota");
 							<?php
 							$iter = "saludo1a";
 							$iter2 = "saludo2";
-							$tam = count(@$_POST['nomarchivo']);
+							$tam = count(is_array($_POST['nomarchivo'] ?? null) ? $_POST['nomarchivo'] : []);
 							for ($x = 0; $x < $tam; $x++) {
 								echo "
 											<tr class='$iter'>
@@ -650,8 +650,8 @@ date_default_timezone_set("America/Bogota");
 		//guarda la informacion de la Radicaci�n*********************************
 		if (@$_POST['oculto'] == "1") {
 			$vallecesc = "LN";
-			$xconta = count(@$_POST['docres']);
-			$yconta = count(@$_POST['nomarchivo']);
+			$xconta = count(is_array($_POST['docres'] ?? null) ? $_POST['docres'] : []);
+			$yconta = count(is_array($_POST['nomarchivo'] ?? null) ? $_POST['nomarchivo'] : []);
 			if ($yconta > 0) {
 				$nomarchivoad = $_POST['codbarras'] . ".zip";
 			} else {
@@ -693,7 +693,7 @@ date_default_timezone_set("America/Bogota");
 		}
 		?>
 		<script>
-			document.getElementById('contadjuntos').value = "<?php echo count($_POST['nomarchivo']); ?>";
+			document.getElementById('contadjuntos').value = "<?php echo count(is_array($_POST['nomarchivo'] ?? null) ? $_POST['nomarchivo'] : []); ?>";
 		</script>
 		<script type="text/javascript">
 			$('#raddescri').alphanum({

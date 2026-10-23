@@ -4,7 +4,7 @@
 require "comun.inc";
 require "funciones.inc";
 $linkbd = conectar_bd();
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
@@ -467,7 +467,7 @@ date_default_timezone_set("America/Bogota");
 							$res = mysql_query($sqlr, $linkbd);
 							$rowEmp = mysql_fetch_assoc($res);
 							/*$trozos = explode("." , $rowEmp['imgnombre']);
-				$cuantos = count($trozos);
+				$cuantos = count(is_array($trozos ?? null) ? $trozos : []);
 				$ext = $trozos[0];*/ //separar la extencion del nombre al archivo
 							unlink("informacion/imagenes/" . $rowEmp['titulos'] . ".zip");
 							unlink("informacion/archivos/" . $rowEmp['titulos'] . ".zip");

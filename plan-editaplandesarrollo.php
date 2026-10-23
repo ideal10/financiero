@@ -1,7 +1,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 //**niveles menu: Administracion (0) - Consultas (1) - Herramientas (2) - Reportes (3)
 $scroll = $_GET['scrtop'];
@@ -133,14 +133,14 @@ $vigfin = $_GET['vigfin'];
 			$_POST[ctipo] = tipos_pd($_POST[tipo]);
 		}
 		$medi = array();
-		if (count($_POST[mmetas]) > 0) {
-			for ($i = 0; $i < count($_POST[mmetas]); $i++) {
+		if (count(is_array($_POST[mmetas] ?? null) ? $_POST[mmetas] : []) > 0) {
+			for ($i = 0; $i < count(is_array($_POST[mmetas] ?? null) ? $_POST[mmetas] : []); $i++) {
 				$medi[$i] = $_POST[mmetas][$i];
 			}
 		}
 		$cuanti = array();
-		if (count($_POST[vmetas]) > 0) {
-			for ($i = 0; $i < count($_POST[vmetas]); $i++) {
+		if (count(is_array($_POST[vmetas] ?? null) ? $_POST[vmetas] : []) > 0) {
+			for ($i = 0; $i < count(is_array($_POST[vmetas] ?? null) ? $_POST[vmetas] : []); $i++) {
 				$cuanti[$i] = $_POST[vmetas][$i];
 			}
 		}

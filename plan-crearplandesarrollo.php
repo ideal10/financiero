@@ -3,7 +3,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -195,12 +195,12 @@ date_default_timezone_set("America/Bogota");
 				if (mysql_num_rows($resp) != 0) {
 					while ($wp = mysql_fetch_array($resp)) {
 						$sepcon = explode('.', $wp[0]);
-						$totsep = count($sepcon) - 1;
+						$totsep = count(is_array($sepcon ?? null) ? $sepcon : []) - 1;
 						$consec[$i] = (int) $sepcon[$totsep];
 						$i++;
 					}
 					sort($consec, SORT_NUMERIC);
-					$_POST[consecutivo] = $consec[(count($consec) - 1)] + 1;
+					$_POST[consecutivo] = $consec[(count(is_array($consec ?? null) ? $consec : []) - 1)] + 1;
 				} else
 					$_POST[consecutivo] = 1;
 			} else {
@@ -274,7 +274,7 @@ date_default_timezone_set("America/Bogota");
 					if ((strcmp($_POST[nomtipo], 'INDICADORES') == 0)) {
 						$sqld = "delete from planmetasindicadores where codigo='$rwe[7]'";
 						mysql_query($sqld, $linkbd);
-						$tam = count($_POST[vigenciasm]);
+						$tam = count(is_array($_POST[vigenciasm] ?? null) ? $_POST[vigenciasm] : []);
 						//MEDIBLES
 						for ($x = 0; $x < $tam; $x++) {
 							$maxid = selconsecutivo('planmetasindicadores', 'id');

@@ -3,7 +3,7 @@
 	require"comun.inc";
 	require"funciones.inc";
 	$linkbd=conectar_bd();
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$linkbd=conectar_bd();	
 	cargarcodigopag($_GET[codpag],$_SESSION["nivel"]);
 	header("Cache-control: private"); // Arregla IE 6
@@ -292,7 +292,7 @@
                      <?php
 						$iter="saludo1";
 						$iter2="saludo2";
-						$tam=count($_POST[docres]);   
+						$tam=count(is_array($_POST[docres] ?? null) ? $_POST[docres] : []);   
 						for($x=0;$x<$tam;$x++)
 						{
 							echo "

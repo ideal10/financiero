@@ -3,7 +3,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -307,7 +307,7 @@ date_default_timezone_set("America/Bogota");
 				$_POST[lecesc][$_POST[modestado]] = "L";
 				$_POST[actescritura] = "no";
 			} else {
-				$xconta = count($_POST[docres]);
+				$xconta = count(is_array($_POST[docres] ?? null) ? $_POST[docres] : []);
 				for ($x = 0; $x < $xconta; $x++) {
 					$_POST[lecesc][$x] = "L";
 				}
@@ -503,7 +503,7 @@ date_default_timezone_set("America/Bogota");
 							<?php
 							$iter = "saludo1";
 							$iter2 = "saludo2";
-							$tam = count($_POST[docres]);
+							$tam = count(is_array($_POST[docres] ?? null) ? $_POST[docres] : []);
 							for ($x = 0; $x < $tam; $x++) {
 								if ($_POST[lecesc][$x] == "L") {
 									$imglecesc = "src='imagenes/lectura.jpg' title='Solo Lectura'";
@@ -568,7 +568,7 @@ date_default_timezone_set("America/Bogota");
 							<?php
 							$iter = "saludo1";
 							$iter2 = "saludo2";
-							$tam = count($_POST[nomarchivo]);
+							$tam = count(is_array($_POST[nomarchivo] ?? null) ? $_POST[nomarchivo] : []);
 							for ($x = 0; $x < $tam; $x++) {
 								echo "
                                             <tr class='$iter'>
@@ -610,7 +610,7 @@ date_default_timezone_set("America/Bogota");
 		//modificar la informacion de la Radicaci�n*********************************
 		if ($_POST[oculto] == "1") {
 			$vallecesc = "L";
-			$xconta = count($_POST[docres]);
+			$xconta = count(is_array($_POST[docres] ?? null) ? $_POST[docres] : []);
 			for ($x = 0; $x < $xconta; $x++) {
 				if ($_POST[lecesc][$x] == "E") {
 					$vallecesc = "A";
@@ -639,7 +639,7 @@ date_default_timezone_set("America/Bogota");
 			//Modificar Los responsables********************************************************************************
 			$sqlr = "DELETE FROM planacresponsables WHERE codradicacion='$_POST[oculid]'";
 			mysql_query($sqlr, $linkbd);
-			$xconta = count($_POST[docres]);
+			$xconta = count(is_array($_POST[docres] ?? null) ? $_POST[docres] : []);
 			for ($x = 0; $x < $xconta; $x++) {
 				if ($_POST[lecesc][$x] == "E") {
 					$vallecesc = "A";
@@ -659,7 +659,7 @@ date_default_timezone_set("America/Bogota");
 			unlink($_POST[codbarras] . ".zip");
 			$sqlr = "DELETE FROM planacarchivosad WHERE idradicacion='$_POST[oculid]'";
 			mysql_query($sqlr, $linkbd);
-			$yconta = count($_POST[nomarchivo]);
+			$yconta = count(is_array($_POST[nomarchivo] ?? null) ? $_POST[nomarchivo] : []);
 			for ($y = 0; $y < $yconta; $y++) {
 				$sqliy = "SELECT MAX(idarchivoad) FROM planacarchivosad ";
 				$rowiy = mysql_fetch_row(mysql_query($sqliy, $linkbd));

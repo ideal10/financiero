@@ -9,7 +9,7 @@
     // ini_set('display_startup_errors', '1');
     // error_reporting(E_ALL);
 
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
     class Plantilla{
         private $linkbd;
@@ -37,7 +37,7 @@
             INNER JOIN terceros AS T
             ON PIP.tercero_id = T.id_tercero
             GROUP BY PIP.id";
-            $data = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $data = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
             foreach ($data as $key => $d) {
                 $data[$key]["funcionario"] = preg_replace("/\s+/", " ", trim($d["funcionario"]));
             }
@@ -46,7 +46,7 @@
 
         public function ejes() {
             $sql = "SELECT indicador_producto_id, GROUP_CONCAT(eje_estrategico_id ORDER BY eje_estrategico_id ASC) AS ejes_concatenados FROM plan_indicador_producto_det GROUP BY indicador_producto_id";       
-            $data = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $data = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
             return $data;
         }
     }
@@ -158,7 +158,7 @@
     $objPHPExcel->getSheet(0)->getColumnDimension('J')->setAutoSize(true);
 
     if(!empty($data)){
-        $total = count($data);
+        $total = count(is_array($data ?? null) ? $data : []);
         $row = 4;
         for ($i=0; $i < $total ; $i++) {
             $dataEje = "";

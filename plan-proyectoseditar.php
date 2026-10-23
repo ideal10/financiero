@@ -6,7 +6,7 @@ require "comun.inc";
 require "funciones.inc";
 require "validaciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 //**niveles menu: Administracion (0) - Consultas (1) - Herramientas (2) - Reportes (3)
 ?>
@@ -395,7 +395,7 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 		}
 
 		function descarga($arreglo) {
-			var nombre = "<?php echo sizeof($arreglo); ?>";
+			var nombre = "<?php echo count(is_array($arreglo ?? null) ? $arreglo : []); ?>";
 			alert(nombre);
 		}
 
@@ -756,7 +756,7 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 					}
 					if ($_POST[agregadet7] == '1') {
 						for ($j = 0; $j < $_POST[contador]; $j++) {
-							for ($i = 0; $i < count($_POST[niveles]); $i++) {
+							for ($i = 0; $i < count(is_array($_POST[niveles] ?? null) ? $_POST[niveles] : []); $i++) {
 								$_POST["matmetas$j"][] = $_POST[niveles][$i];
 								$_POST["matmetasnom$j"][] = $_POST[nmetas][$i];
 							}
@@ -962,7 +962,7 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 							}
 						}
 
-						for ($x = 0; $x < count($_POST[dcuentas]); $x++) {
+						for ($x = 0; $x < count(is_array($_POST[dcuentas] ?? null) ? $_POST[dcuentas] : []); $x++) {
 							echo "
                                     <input type='hidden' name='dcuentas[]' value='" . $_POST[dcuentas][$x] . "'/>
                                     <input type='hidden' name='dncuentas[]' value='" . $_POST[dncuentas][$x] . "'/>
@@ -1052,7 +1052,7 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 						}
 						$itern = 'saludo1a';
 						$iter2n = 'saludo2';
-						for ($x = 0; $x < count($_POST[fuentesfinan]); $x++) {
+						for ($x = 0; $x < count(is_array($_POST[fuentesfinan] ?? null) ? $_POST[fuentesfinan] : []); $x++) {
 							echo "
                                     <input type='hidden' name='fuentesfinan[]' value='" . $_POST[fuentesfinan][$x] . "'/>
                                         <tr class='$itern'>
@@ -1178,7 +1178,7 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 					}
 					$itern = 'saludo1a';
 					$iter2n = 'saludo2';
-					for ($x = 0; $x < count($_POST[nomarchivos]); $x++) {
+					for ($x = 0; $x < count(is_array($_POST[nomarchivos] ?? null) ? $_POST[nomarchivos] : []); $x++) {
 						$rutaarchivo = "informacion/proyectos/temp/" . $_POST[patharchivos][$x];
 						echo "
                                     <input type='hidden' name='nomarchivos[]' value='" . $_POST[nomarchivos][$x] . "'/>
@@ -1252,20 +1252,20 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 				echo "<script>alert('ERROR EN LA CREACION DEL PROYECTO');document.form2.nombre.focus();</script>";
 				echo $sqlr;
 			} else {
-				$tamCuentas = count($_POST[dcuentas]);
-				$tamFuentes = count($_POST[fuentesfinan]);
+				$tamCuentas = count(is_array($_POST[dcuentas] ?? null) ? $_POST[dcuentas] : []);
+				$tamFuentes = count(is_array($_POST[fuentesfinan] ?? null) ? $_POST[fuentesfinan] : []);
 				if ($_POST[contador] == 0) {
 					echo "<script>despliegamodalm4('visible','2','Debe especificar alguna meta'); </script>";
 				} else {
 					if ($_POST[onoffswitch] == 1) {
-						for ($i = 0; $i < count($_POST[dcuentas]); $i++) {
+						for ($i = 0; $i < count(is_array($_POST[dcuentas] ?? null) ? $_POST[dcuentas] : []); $i++) {
 							$cuenta = $_POST[dcuentas][$i];
 							$valor = $_POST[dgastos][$i];
 							$sqlr = "INSERT INTO planproyectos_pres(codigo,vigencia,cuenta,valor,estado,fuente) VALUES ('$_POST[codigo]','$_POST[vigencia]','$cuenta',$valor,'C','') ";
 							mysql_query($sqlr, $linkbd);
 						}
 					} else {
-						for ($i = 0; $i < count($_POST[fuentesfinan]); $i++) {
+						for ($i = 0; $i < count(is_array($_POST[fuentesfinan] ?? null) ? $_POST[fuentesfinan] : []); $i++) {
 							$fuente = $_POST[fuentesfinan][$i];
 							$valor = $_POST[dgastos][$i];
 							$sqlr = "INSERT INTO planproyectos_pres(codigo,vigencia,cuenta,valor,estado,fuente) VALUES ('$_POST[codigo]','$_POST[vigencia]','',$valor,'F','$fuente') ";
@@ -1273,7 +1273,7 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 						}
 					}
 
-					for ($i = 0; $i < count($_POST[nomarchivos]); $i++) {
+					for ($i = 0; $i < count(is_array($_POST[nomarchivos] ?? null) ? $_POST[nomarchivos] : []); $i++) {
 						$nombre = $_POST[nomarchivos][$i];
 						$ruta = "informacion/proyectos/temp/" . $_POST[rutarchivos][$i];
 						$sqlr = "INSERT INTO planproyectos_adj(codigo,nombre,vigencia,ruta) VALUES ('$_POST[codigo]','$nombre','$_POST[vigencia]','$ruta') ";
@@ -1282,7 +1282,7 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 
 					for ($x = 0; $x < $_POST[contador]; $x++) {
 
-						for ($y = 0; $y < count($_POST[niveles]); $y++) {
+						for ($y = 0; $y < count(is_array($_POST[niveles] ?? null) ? $_POST[niveles] : []); $y++) {
 							$meta = $_POST["matmetas$x"][$y];
 							$codmeta = $_POST[codmetas][$y];
 							$nommeta = $_POST["matmetasnom$x"][$y];

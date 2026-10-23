@@ -4,7 +4,7 @@
     require "comun.inc";
     require "funciones.inc";
 	require "funcionesSP.inc.php";
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$linkbd = conectar_v7();
     $objPHPExcel = new PHPExcel();
 	$objPHPExcel->getActiveSheet()->getStyle('A:I')->applyFromArray(
@@ -95,8 +95,8 @@
 	$rowExcel = 4;
 
 	foreach ($row as $value) {
-		$modalidad = mysqli_fetch_row(mysqli_query($linkbd,"SELECT nombre FROM plan_modalidad_seleccion WHERE codigo='$value[modalidad]'"))[0];
-		$fuente = mysqli_fetch_row(mysqli_query($linkbd,"SELECT nombre FROM plan_fuentes_paa WHERE codigo='$value[fuente]'"))[0];
+		$modalidad = (($__q = mysqli_query($linkbd, "SELECT nombre FROM plan_modalidad_seleccion WHERE codigo='$value[modalidad]'")) ? mysqli_fetch_row($__q) : null)[0];
+		$fuente = (($__q = mysqli_query($linkbd, "SELECT nombre FROM plan_fuentes_paa WHERE codigo='$value[fuente]'")) ? mysqli_fetch_row($__q) : null)[0];
 		$duracion = "$value[duracionest] meses y $value[dias] dias";
 		// Normalizar responsable: eliminar saltos de línea y colapsar espacios múltiples
 		$responsable = $value['contacto_respon'];

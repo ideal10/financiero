@@ -3,7 +3,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 //**niveles menu: Administracion (0) - Consultas (1) - Herramientas (2) - Reportes (3)
 ?>
@@ -150,7 +150,7 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 								$sqlr = "select *from planmetasindicadores where codigo='$_POST[meta]' and vigencia=$x";
 								$res = mysql_query($sqlr, $linkbd);
 								while ($rv = mysql_fetch_row($res)) {
-									echo "<td><input type='hidden' name='tipoind[]' value='" . $rv[] . "'></td><td><input type='number' name='vmetas[]' value='" . $rv[3] . "' onKeyPress='solonumeros(event)' min=0 placeholder='Valor Programado' readonly></td><td><input type='number' name='vmetaseje[]' value='" . $_POST[vmetaseje][$c] . "' onKeyPress='solonumeros(event)' min=0 placeholder='Valor Ejecutado'></td>";
+									echo "<td><input type='hidden' name='tipoind[]' value='" . ($rv[2] ?? '') . "'></td><td><input type='number' name='vmetas[]' value='" . $rv[3] . "' onKeyPress='solonumeros(event)' min=0 placeholder='Valor Programado' readonly></td><td><input type='number' name='vmetaseje[]' value='" . $_POST[vmetaseje][$c] . "' onKeyPress='solonumeros(event)' min=0 placeholder='Valor Ejecutado'></td>";
 									$c += 1;
 								}
 							}
@@ -198,7 +198,7 @@ cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 					} else {
 						$nid = mysql_insert_id($linkbd);
 						echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha almacenado la Variable del Plan de Accion con Exito <img src='imagenes\confirm.png'></center></td></tr></table>";
-						for ($x = 0; $x < count($_POST[dnvars]); $x++) {
+						for ($x = 0; $x < count(is_array($_POST[dnvars] ?? null) ? $_POST[dnvars] : []); $x++) {
 							$sqlr = "insert into calvaraccion_det (id_varaccion, nombre,id_det, adjunto,estado) values ($nid, '" . $_POST[dnvars][$x] . "','" . $_POST[dids][$x] . "','" . $_POST[dadjs][$x] . "','S') ";
 							mysql_query($sqlr, $linkbd);
 						}

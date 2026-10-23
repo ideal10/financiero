@@ -3,7 +3,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -698,7 +698,7 @@ date_default_timezone_set("America/Bogota");
 								<?php
 								$iter = "saludo1";
 								$iter2 = "saludo2";
-								$tam = count($_POST[nomarchivo]);
+								$tam = count(is_array($_POST[nomarchivo] ?? null) ? $_POST[nomarchivo] : []);
 								for ($x = 0; $x < $tam; $x++) {
 									echo "
                                                 <tr class='$iter'>
@@ -727,7 +727,7 @@ date_default_timezone_set("America/Bogota");
 								<?php
 								$iter = "saludo1";
 								$iter2 = "saludo2";
-								$tam = count($_POST[docres]);
+								$tam = count(is_array($_POST[docres] ?? null) ? $_POST[docres] : []);
 								for ($x = 0; $x < $tam; $x++) {
 									switch ($_POST[lecesc][$x]) {
 										case "A":
@@ -816,7 +816,7 @@ date_default_timezone_set("America/Bogota");
 			copy($archcomp, ("informacion/documentosradicados/" . $archcomp));
 			eliminarDir("I" . $_POST[oculres]);
 			unlink($archcomp);
-			$yconta = count($_POST[nomarchivo]);
+			$yconta = count(is_array($_POST[nomarchivo] ?? null) ? $_POST[nomarchivo] : []);
 			for ($y = 0; $y < $yconta; $y++) {
 				$sqliy = "SELECT MAX(codigo) FROM planarchresponsables ";
 				$rowiy = mysql_fetch_row(mysql_query($sqliy, $linkbd));
@@ -826,7 +826,7 @@ date_default_timezone_set("America/Bogota");
 			}
 			//Guardar Usuaris Mirar*********************************************************************************
 			$fecharado = date("Y-m-d");
-			$xconta = count($_POST[docres]);
+			$xconta = count(is_array($_POST[docres] ?? null) ? $_POST[docres] : []);
 			for ($x = 0; $x < $xconta; $x++) {
 				$sqlid = "SELECT MAX(codigo) FROM planacresponsables ";
 				$rowid = mysql_fetch_row(mysql_query($sqlid, $linkbd));
@@ -845,7 +845,7 @@ date_default_timezone_set("America/Bogota");
 			$sqlr = "UPDATE planacresponsables SET estado='RC', fechares='$fechares', respuesta='$contex' WHERE codigo='$_POST[oculres]'";
 			$res = (mysql_query($sqlr, $linkbd));
 			$fecharado = date("Y-m-d");
-			$xconta = count($_POST[docres]);
+			$xconta = count(is_array($_POST[docres] ?? null) ? $_POST[docres] : []);
 			for ($x = 0; $x < $xconta; $x++) {
 				if ($_POST[lecesc][$x] == "L") {
 					$vallecesc = "LN";
@@ -866,7 +866,7 @@ date_default_timezone_set("America/Bogota");
 		//Consultar********************************************************************************
 		if ($_POST[oculto] == "3") {
 			$fecharado = date("Y-m-d");
-			$xconta = count($_POST[docres]);
+			$xconta = count(is_array($_POST[docres] ?? null) ? $_POST[docres] : []);
 			for ($x = 0; $x < $xconta; $x++) {
 				if ($_POST[lecesc][$x] == "L") {
 					$vallecesc = "LN";

@@ -2,7 +2,7 @@
 	require_once 'PHPExcel/Classes/PHPExcel.php';
 	require "comun.inc";
 	require "funciones.inc";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$objPHPExcel = new PHPExcel();
 	//----Propiedades----
 	$objPHPExcel->getProperties()
@@ -59,8 +59,8 @@
 			->setCellValue('K2', 'RESPUESTA')
 			->setCellValue('L2', 'FECHA RESP')
 			->setCellValue('M2', 'FECHA LIMITE');
-	$i=3;count ($_POST['tpclasifica']);
-	for($ii=0;$ii<count ($_POST['tpclasifica']);$ii++){
+	$i=3;count(is_array($_POST['tpclasifica'] ?? null) ? $_POST['tpclasifica'] : []);
+	for($ii=0;$ii<count(is_array($_POST['tpclasifica'] ?? null) ? $_POST['tpclasifica'] : []);$ii++){
 		$objPHPExcel->setActiveSheetIndex(0)
 		->setCellValueExplicit ("A$i", $ii+1, PHPExcel_Cell_DataType :: TYPE_STRING)
 		->setCellValueExplicit ("B$i", $_POST['tpclasifica'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)

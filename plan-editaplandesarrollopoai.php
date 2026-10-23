@@ -1,7 +1,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 require "validaciones.inc";
 require "conversor.php";
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
@@ -271,14 +271,14 @@ $vigfin = $_GET['vigfin'];
 		}
 
 		$medi = array();
-		if (count($_POST[mmetas]) > 0) {
-			for ($i = 0; $i < count($_POST[mmetas]); $i++) {
+		if (count(is_array($_POST[mmetas] ?? null) ? $_POST[mmetas] : []) > 0) {
+			for ($i = 0; $i < count(is_array($_POST[mmetas] ?? null) ? $_POST[mmetas] : []); $i++) {
 				$medi[$i] = $_POST[mmetas][$i];
 			}
 		}
 		$cuanti = array();
-		if (count($_POST[vmetas]) > 0) {
-			for ($i = 0; $i < count($_POST[vmetas]); $i++) {
+		if (count(is_array($_POST[vmetas] ?? null) ? $_POST[vmetas] : []) > 0) {
+			for ($i = 0; $i < count(is_array($_POST[vmetas] ?? null) ? $_POST[vmetas] : []); $i++) {
 				$cuanti[$i] = $_POST[vmetas][$i];
 			}
 		}
@@ -530,7 +530,7 @@ $vigfin = $_GET['vigfin'];
 							// echo "<TR><TD>t :".count($_POST[dcuentas])."</TD></TR>";
 							$co = "saludo1a";
 							$co2 = "saludo2";
-							for ($x = 0; $x < count($_POST[dcuentas]); $x++) {
+							for ($x = 0; $x < count(is_array($_POST[dcuentas] ?? null) ? $_POST[dcuentas] : []); $x++) {
 								echo "
                         <input type='hidden' name='dcuentas[]' value='" . $_POST[dcuentas][$x] . "'/>
 						<input type='hidden' name='vigenciafun[]' value='" . $_POST[vigenciafun][$x] . "'/>
@@ -699,7 +699,7 @@ $vigfin = $_GET['vigfin'];
 							// echo "<TR><TD>t :".count($_POST[dcuentas])."</TD></TR>";
 							$co = "saludo1a";
 							$co2 = "saludo2";
-							for ($x = 0; $x < count($_POST[dcuentas]); $x++) {
+							for ($x = 0; $x < count(is_array($_POST[dcuentas] ?? null) ? $_POST[dcuentas] : []); $x++) {
 								echo "
                         <input type='hidden' name='dcuentas[]' value='" . $_POST[dcuentas][$x] . "'/>
 						<input type='hidden' name='vigenciafun[]' value='" . $_POST[vigenciafun][$x] . "'/>
@@ -867,7 +867,7 @@ $vigfin = $_GET['vigfin'];
 							// echo "<TR><TD>t :".count($_POST[dcuentas])."</TD></TR>";
 							$co = "saludo1a";
 							$co2 = "saludo2";
-							for ($x = 0; $x < count($_POST[dcuentas]); $x++) {
+							for ($x = 0; $x < count(is_array($_POST[dcuentas] ?? null) ? $_POST[dcuentas] : []); $x++) {
 								echo "
                         <input type='hidden' name='dcuentas[]' value='" . $_POST[dcuentas][$x] . "'/>
 						<input type='hidden' name='vigenciafun[]' value='" . $_POST[vigenciafun][$x] . "'/>
@@ -1034,7 +1034,7 @@ $vigfin = $_GET['vigfin'];
 							// echo "<TR><TD>t :".count($_POST[dcuentas])."</TD></TR>";
 							$co = "saludo1a";
 							$co2 = "saludo2";
-							for ($x = 0; $x < count($_POST[dcuentas]); $x++) {
+							for ($x = 0; $x < count(is_array($_POST[dcuentas] ?? null) ? $_POST[dcuentas] : []); $x++) {
 								echo "
                         <input type='hidden' name='dcuentas[]' value='" . $_POST[dcuentas][$x] . "'/>
 						<input type='hidden' name='vigenciafun[]' value='" . $_POST[vigenciafun][$x] . "'/>
@@ -1095,7 +1095,7 @@ $vigfin = $_GET['vigfin'];
 			//metas
 			$sqld = "delete from planmetasindicadores where codigo='$buscta'";
 			mysql_query($sqld, $linkbd);
-			$tam = count($_POST[vigenciasm]);
+			$tam = count(is_array($_POST[vigenciasm] ?? null) ? $_POST[vigenciasm] : []);
 			//MEDIBLES
 			for ($x = 0; $x < $tam; $x++) {
 				$maxid = selconsecutivo('planmetasindicadores', 'id');
@@ -1103,12 +1103,12 @@ $vigfin = $_GET['vigfin'];
 				mysql_query($sqlr, $linkbd);
 			}
 			//CUANTIFICABLES
-			for ($x = 0; $x < count($_POST[cuentaselim]); $x++) {
+			for ($x = 0; $x < count(is_array($_POST[cuentaselim] ?? null) ? $_POST[cuentaselim] : []); $x++) {
 				$sqld = "DELETE FROM planfuentes WHERE meta='$_POST[meta]' AND cuenta='" . $_POST[cuentaselim][$x] . "' AND vigencia='" . $_POST[vigenciaelim][$x] . "'";
 				mysql_query($sqld, $linkbd);
 			}
 
-			for ($i = 0; $i < count($_POST[dcuentas]); $i++) {
+			for ($i = 0; $i < count(is_array($_POST[dcuentas] ?? null) ? $_POST[dcuentas] : []); $i++) {
 				$sq = "SELECT *FROM planfuentes WHERE cuenta='" . $_POST[dcuentas][$i] . "' AND meta='$_POST[meta]' AND vigencia='" . $_POST[vigenciafun][$i] . "'";
 				$result = mysql_query($sq, $linkbd);
 				$ro = mysql_fetch_row($result);

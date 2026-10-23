@@ -3,7 +3,7 @@
 	include 'PHPExcel/Classes/PHPExcel/IOFactory.php';// PHPExcel_IOFactory
 	require "comun.inc";
 	require "funciones.inc";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	if($_POST['nomdep']!=''){$titulos="$_POST[nomdep]";}
 	else{$titulos="INFORMACION GENERAL";}
 	$objPHPExcel = new PHPExcel();// Crea un nuevo objeto PHPExcel
@@ -75,7 +75,7 @@
 	$objWorksheet = $objPHPExcel->getActiveSheet();
 	$objWorksheet->fromArray(array('Radicación', "Fecha \nRadicado"," Fecha \nVencimiento", 'Fecha Respuesta', 'Tercero', 'Descripción', 'Estado', 'Concluida'), NULL, 'A3');
 	$cont=4;
-	for ($x=0;$x<count($_POST['vradica']);$x++)
+	for ($x=0;$x<count(is_array($_POST['vradica'] ?? null) ? $_POST['vradica'] : []);$x++)
 	{
 		$objWorksheet->fromArray(array($_POST['vradica'][$x], $_POST['vfecharad'][$x], $_POST['vfechaven'][$x], $_POST['vfechares'][$x], $_POST['vtercero'][$x], $_POST['vdescrip'][$x], $_POST['vestado'][$x], $_POST['vconclu'][$x]),NULL,"A$cont");
 		$objPHPExcel->getActiveSheet()->getStyle("A$cont:H$cont")->applyFromArray($borders);

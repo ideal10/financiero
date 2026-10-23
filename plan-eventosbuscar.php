@@ -3,7 +3,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
@@ -173,10 +173,10 @@ if (!checkPermisoLegacy("r", "plan-eventosbuscar.php")) {
         if ($_POST['cambioestado'] != "") {
             if ($_POST['cambioestado'] == "1") {
                 $sqlr = "UPDATE dominios SET tipo='S' WHERE nombre_dominio='TIPO_EVENTO_AG' AND valor_inicial='$_POST[idestado]'";
-                mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+                (($__q = mysqli_query($linkbd, $sqlr)) ? mysqli_fetch_row($__q) : null);
             } else {
                 $sqlr = "UPDATE dominios SET tipo='N' WHERE nombre_dominio='TIPO_EVENTO_AG' AND valor_inicial='$_POST[idestado]'";
-                mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+                (($__q = mysqli_query($linkbd, $sqlr)) ? mysqli_fetch_row($__q) : null);
             }
             echo "<script>document.form2.cambioestado.value=''</script>";
         }
@@ -221,7 +221,7 @@ if (!checkPermisoLegacy("r", "plan-eventosbuscar.php")) {
             }
             $sqlr = "SELECT distinct * FROM dominios WHERE nombre_dominio='TIPO_EVENTO_AG' $crit1 ";
             $resp = mysqli_query($linkbd, $sqlr);
-            $_POST['numtop'] = mysqli_num_rows($resp);
+            $_POST['numtop'] = ($resp ? mysqli_num_rows($resp) : 0);
             $nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 
             $cond2 = "";
@@ -295,7 +295,7 @@ if (!checkPermisoLegacy("r", "plan-eventosbuscar.php")) {
             $iter = 'saludo1a';
             $iter2 = 'saludo2';
             $filas = 1;
-            while ($rowEmp = mysqli_fetch_assoc($resp)) {
+            while ($rowEmp = ($resp ? mysqli_fetch_assoc($resp) : null)) {
                 if ($rowEmp['tipo'] == 'S') {
                     $imgsem = "src='imagenes/sema_verdeON.jpg' title='Activo'";
                     $coloracti = "#0F0";

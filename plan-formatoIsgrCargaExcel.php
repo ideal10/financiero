@@ -9,7 +9,7 @@
     ini_set('display_startup_errors', '1');
     error_reporting(E_ALL);*/
 
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
     class Plantilla{
         private $linkbd;
@@ -19,13 +19,13 @@
         }
         public function sectores() {
             $sql = "SELECT codigo, nombre FROM ccpetsectores ORDER BY codigo";
-            $data = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $data = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
             return $data;
         }
 
         public function ejesEstrategicos() {
             $sql = "SELECT id, nombre FROM plan_eje_estrategico WHERE estado = 'S' ORDER BY id";
-            $data = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $data = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
             return $data;
         }
 
@@ -40,7 +40,7 @@
             INNER JOIN terceros AS T
             ON PT.cedulanit = T.cedulanit
             WHERE PT.estado = 'S'";
-            $data = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $data = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
             foreach ($data as $key => $d) {
                 $data[$key]["nombre"] = preg_replace("/\s+/", " ", trim($d["nombre"]));
             }
@@ -341,7 +341,7 @@
 
     //Formatos
     if(!empty($sectores)){
-        $total = count($sectores);
+        $total = count(is_array($sectores ?? null) ? $sectores : []);
         $row = 4;
         for ($i=0; $i < $total ; $i++) {
             $objPHPExcel->getSheet(1)
@@ -352,7 +352,7 @@
     }
 
     if(!empty($ejesEstrategicos)){
-        $total = count($ejesEstrategicos);
+        $total = count(is_array($ejesEstrategicos ?? null) ? $ejesEstrategicos : []);
         $row = 4;
         for ($i=0; $i < $total ; $i++) {
             $objPHPExcel->getSheet(2)
@@ -363,7 +363,7 @@
     }
 
     if(!empty($funcionarios)){
-        $total = count($funcionarios);
+        $total = count(is_array($funcionarios ?? null) ? $funcionarios : []);
         $row = 4;
         for ($i=0; $i < $total ; $i++) {
             $objPHPExcel->getSheet(3)

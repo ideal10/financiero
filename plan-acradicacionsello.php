@@ -1,7 +1,7 @@
 <?php
 	require_once("tcpdf/tcpdf.php");
 	require('comun.inc');
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	class MYPDF extends TCPDF 
 	{
 		public function Header() {}
@@ -30,7 +30,7 @@
 	$linkbd->set_charset("utf8");
 	$sqlr="SELECT nit, razonsocial FROM configbasica WHERE estado='S'";
 	$resp=mysqli_query($linkbd,$sqlr);
-	while($row=mysqli_fetch_row($resp))
+	while($row=($resp ? mysqli_fetch_row($resp) : null))
 	{
 		$nit=$row[0];
 		$rs=strtoupper($row[1]);

@@ -3,7 +3,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -153,7 +153,7 @@ date_default_timezone_set("America/Bogota");
                         $iter = "saludo1";
                         $iter2 = "saludo2";
                         $con = 1;
-                        $tam = count($_POST[docres]);
+                        $tam = count(is_array($_POST[docres] ?? null) ? $_POST[docres] : []);
                         for ($x = 0; $x < $tam; $x++) {
                             if ($_POST[mararcori] == $_POST[docres][$x]) {
                                 $marcador = 'checked';
@@ -219,7 +219,7 @@ date_default_timezone_set("America/Bogota");
                         $iter = "saludo1";
                         $iter2 = "saludo2";
                         $con = 1;
-                        $tam = count($_POST[nomarchivo]);
+                        $tam = count(is_array($_POST[nomarchivo] ?? null) ? $_POST[nomarchivo] : []);
                         for ($x = 0; $x < $tam; $x++) {
                             echo "
                                         <tr class='$iter'>

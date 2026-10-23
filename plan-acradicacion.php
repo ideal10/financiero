@@ -299,7 +299,7 @@ date_default_timezone_set("America/Bogota");
 			$vigusu = date('Y');
 			$sqlr = "SELECT max(numeror) FROM planacradicacion WHERE tipot='RA' AND YEAR(FECHAR)='$vigusu'";
 			$resp = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 				$mx = $row[0];
 			}
 			if ($mx == Null || $mx == 0) {
@@ -355,7 +355,7 @@ date_default_timezone_set("America/Bogota");
 				$_POST['lecesc'][$_POST['modestado']] = "LN";
 				$_POST['actescritura'] = "no";
 			} else {
-				$xconta = count($_POST['docres']);
+				$xconta = count(is_array($_POST['docres'] ?? null) ? $_POST['docres'] : []);
 				for ($x = 0; $x < $xconta; $x++) {
 					$_POST['lecesc'][$x] = "LN";
 				}
@@ -382,7 +382,7 @@ date_default_timezone_set("America/Bogota");
 			}
 			$sqlfun = "SELECT id_usu FROM usuarios WHERE cc_usu='" . $_POST['responsable'] . "' AND est_usu='1'";
 			$resfun = mysqli_query($linkbd, $sqlfun);
-			$numfun = mysqli_num_rows($resfun);
+			$numfun = ($resfun ? mysqli_num_rows($resfun) : 0);
 			if ($numfun == 0) {
 				$_POST['estfun'][] = "N";
 			} else {
@@ -521,7 +521,7 @@ date_default_timezone_set("America/Bogota");
 									<?php
 									$sqlr = "SELECT * FROM plantiporadicacion WHERE estado='S' AND radotar='RA' ORDER BY nombre ASC ";
 									$resp = mysqli_query($linkbd, $sqlr);
-									while ($row = mysqli_fetch_row($resp)) {
+									while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 										switch ($row[11]) {
 											case "N":
 												$tipopqr = "N - Ninguno";
@@ -653,7 +653,7 @@ date_default_timezone_set("America/Bogota");
 							<?php
 							$iter = "saludo1a";
 							$iter2 = "saludo2";
-							$tam = count(@$_POST['docres']);
+							$tam = count(is_array($_POST['docres'] ?? null) ? $_POST['docres'] : []);
 							for ($x = 0; $x < $tam; $x++) {
 								if (@$_POST['lecesc'][$x] == "LN") {
 									$imglecesc = "src='imagenes/lectura.jpg' title='Solo Lectura'";
@@ -723,7 +723,7 @@ date_default_timezone_set("America/Bogota");
 							<?php
 							$iter = "saludo1a";
 							$iter2 = "saludo2";
-							$tam = count(@$_POST['nomarchivo']);
+							$tam = count(is_array($_POST['nomarchivo'] ?? null) ? $_POST['nomarchivo'] : []);
 							for ($x = 0; $x < $tam; $x++) {
 								echo "
 											<tr class='$iter'>
@@ -785,7 +785,7 @@ date_default_timezone_set("America/Bogota");
 			//if (file_exists($nomdirarchivo))
 			{
 				$vallecesc = "LN";
-				$xconta = count(@$_POST['docres']);
+				$xconta = count(is_array($_POST['docres'] ?? null) ? $_POST['docres'] : []);
 				for ($x = 0; $x < $xconta; $x++) {
 					if ($_POST['lecesc'][$x] == "E") {
 						$vallecesc = "AN";
@@ -804,7 +804,7 @@ date_default_timezone_set("America/Bogota");
 					$res = (mysqli_query($linkbd, $sqlr));
 				}
 				//guarda Los responsables********************************************************************************
-				$xconta = count($_POST['docres']);
+				$xconta = count(is_array($_POST['docres'] ?? null) ? $_POST['docres'] : []);
 				for ($x = 0; $x < $xconta; $x++) {
 					if ($_POST['lecesc'][$x] == "E") {
 						$vallecesc = "AN";
@@ -816,7 +816,7 @@ date_default_timezone_set("America/Bogota");
 					mysqli_query($linkbd, $sqlr);
 				}
 				//guarda los nombres de los archivos ***************************************************
-				$yconta = count($_POST['nomarchivo']);
+				$yconta = count(is_array($_POST['nomarchivo'] ?? null) ? $_POST['nomarchivo'] : []);
 				if ($yconta > 0) {
 					zipplan::zipcrear($_POST['rutaad'], $_POST['codbarras'], $_POST['nomarchivo'], 'RA');
 					for ($y = 0; $y < $yconta; $y++) {
@@ -835,7 +835,7 @@ date_default_timezone_set("America/Bogota");
 		}
 		?>
 		<script>
-			document.getElementById('contadjuntos').value = "<?php echo count($_POST['nomarchivo']); ?>";
+			document.getElementById('contadjuntos').value = "<?php echo count(is_array($_POST['nomarchivo'] ?? null) ? $_POST['nomarchivo'] : []); ?>";
 		</script>
 		<script type="text/javascript">
 			$('#tercero, #responsable').numeric({

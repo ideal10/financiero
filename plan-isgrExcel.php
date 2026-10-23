@@ -9,7 +9,7 @@
     // ini_set('display_startup_errors', '1');
     // error_reporting(E_ALL);
 
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
     class Plantilla{
         private $linkbd;
@@ -35,7 +35,7 @@
             INNER JOIN terceros AS T
             ON PI.tercero_id = T.id_tercero
             GROUP BY PI.id";
-            $data = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $data = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
             foreach ($data as $key => $d) {
                 $data[$key]["funcionario"] = preg_replace("/\s+/", " ", trim($d["funcionario"]));
             }
@@ -44,13 +44,13 @@
 
         public function ejes() {
             $sql = "SELECT isgr_id, GROUP_CONCAT(eje_estrategico_id ORDER BY eje_estrategico_id ASC) AS ejes_concatenados FROM plan_isgr_det GROUP BY isgr_id";       
-            $data = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $data = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
             return $data;
         }
 
         public function bpins() {
             $sql = "SELECT isgr_id, GROUP_CONCAT(bpin ORDER BY bpin ASC) AS bpin_concatenados FROM plan_isgr_bpin GROUP BY isgr_id";
-            $data = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $data = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
             return $data;
         }
     }
@@ -160,7 +160,7 @@
     $objPHPExcel->getSheet(0)->getColumnDimension('I')->setAutoSize(true);
 
     if(!empty($data)){
-        $total = count($data);
+        $total = count(is_array($data ?? null) ? $data : []);
         $row = 4;
         for ($i=0; $i < $total ; $i++) {
             $dataEje = "";

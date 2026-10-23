@@ -4,7 +4,7 @@
 	include '/PHPExcel/Classes/PHPExcel/IOFactory.php';// PHPExcel_IOFactory
 	require"comun.inc";
 	require"funciones.inc";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$linkbd=conectar_bd();	
 	if($_POST[tinforme]==''){$titulo1="Listado General";}
 	elseif($_POST[tinforme]=='1'){$titulo1="Listado Tareas Internas";}

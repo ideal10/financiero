@@ -9,7 +9,7 @@
     ini_set('display_startup_errors', '1');
     error_reporting(E_ALL);*/
 
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
     class Plantilla{
         private $linkbd;
@@ -19,13 +19,13 @@
         }
         public function modalidades() {
             $sql = "SELECT codigo, nombre FROM plan_modalidad_seleccion ORDER BY codigo";
-            $data = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $data = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
             return $data;
         }
 
         public function fuentes() {
             $sql = "SELECT codigo, nombre FROM plan_fuentes_paa ORDER BY codigo";
-            $data = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $data = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
             return $data;
         }
     }
@@ -267,7 +267,7 @@
 
     //Formatos
     if(!empty($modalidades)){
-        $total = count($modalidades);
+        $total = count(is_array($modalidades ?? null) ? $modalidades : []);
         $row = 4;
         for ($i=0; $i < $total ; $i++) {
             $objPHPExcel->getSheet(1)
@@ -278,7 +278,7 @@
     }
 
     if(!empty($fuentes)){
-        $total = count($fuentes);
+        $total = count(is_array($fuentes ?? null) ? $fuentes : []);
         $row = 4;
         for ($i=0; $i < $total ; $i++) {
             $objPHPExcel->getSheet(2)

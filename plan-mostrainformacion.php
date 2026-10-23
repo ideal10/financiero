@@ -156,7 +156,7 @@
             $_POST['oculto'] = $_GET['idinfo'];
             $sqlr = "SELECT * FROM infor_interes WHERE indices='".$_POST['oculto']."'";
             $res = mysqli_query($linkbd,$sqlr);
-            $rowEmp = mysqli_fetch_assoc($res);
+            $rowEmp = ($res ? mysqli_fetch_assoc($res) : null);
             $titulos = strtoupper($rowEmp['titulos']);
             $imagenes = $rowEmp['imgnombre'] ? "informacion/imagenes/".$rowEmp['imgnombre'] : "";
             $txtarchivo = "informacion/archivos/".$rowEmp['texnombre'];

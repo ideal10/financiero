@@ -1,7 +1,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -381,9 +381,9 @@ error_reporting(0);
 		<?php
 
 		if ($_POST[oculto] == 2) {
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha1);
+			preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha] ?? ''), $fecha1);
 			$fechaf = $fecha1[3] . "-" . $fecha1[2] . "-" . $fecha1[1];
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha2], $fecha2);
+			preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", (string)($_POST[fecha2] ?? ''), $fecha2);
 			$fechaf2 = $fecha2[3] . "-" . $fecha2[2] . "-" . $fecha2[1];
 			if ($_POST[vereg] == '1') {
 				if ($fecha1[3] == $fecha2[3]) {
@@ -513,7 +513,7 @@ error_reporting(0);
 			</tr>
 				<tbody>";
 
-			for ($i = 0; $i < sizeof($cuentaPadre); $i++) {
+			for ($i = 0; $i < count(is_array($cuentaPadre ?? null) ? $cuentaPadre : []); $i++) {
 				buscaCuentasHijo($cuentaPadre[$i]);
 			}
 
@@ -582,7 +582,7 @@ error_reporting(0);
 		{
 			$resultado = "AND (";
 			$tiene = false;
-			for ($i = 0; $i < count($arreglo); $i++) {
+			for ($i = 0; $i < count(is_array($arreglo ?? null) ? $arreglo : []); $i++) {
 				if ($arreglo[$i] == '02') {
 					if (!$tiene) {
 						$resultado .= "pptocuentasentidades.unidad LIKE '%concejo%' ";
@@ -627,14 +627,14 @@ error_reporting(0);
 			$bentidades = "";
 			$condtercero = "";
 			$tablatercero = "";
-			for ($i = 0; $i < sizeof($vectorBusqueda); $i++) {
-				if ($vectorBusqueda[$i] == '01' and sizeof($vectorBusqueda) == 1) {
+			for ($i = 0; $i < count(is_array($vectorBusqueda ?? null) ? $vectorBusqueda : []); $i++) {
+				if ($vectorBusqueda[$i] == '01' and count(is_array($vectorBusqueda ?? null) ? $vectorBusqueda : []) == 1) {
 					if (!$tieneAntes)
 						$buqueda .= "AND (pptocuentas.unidad LIKE '%central%' OR pptocuentas.unidad LIKE '%concejo%' OR pptocuentas.unidad LIKE '%personeria%' OR pptocuentas.unidad LIKE '%servicios%' ";
 					else
 						$buqueda .= " OR (pptocuentas.unidad  LIKE '%central%' OR pptocuentas.unidad LIKE '%concejo%' OR pptocuentas.unidad LIKE '%personeria%' OR pptocuentas.unidad LIKE '%servicios%' ";
 					$tieneAntes = true;
-				} elseif ($vectorBusqueda[$i] == '01' and sizeof($vectorBusqueda) > 1) {
+				} elseif ($vectorBusqueda[$i] == '01' and count(is_array($vectorBusqueda ?? null) ? $vectorBusqueda : []) > 1) {
 					if (!$tieneAntes)
 						$buqueda .= "AND (pptocuentas.unidad LIKE '%central%'";
 					else
@@ -673,7 +673,7 @@ error_reporting(0);
 
 			$tieneAntes = false;
 			$regalias = "AND pptocuentas.regalias='N' ";
-			for ($i = 0; $i < sizeof($vectorBusquedaClases); $i++) {
+			for ($i = 0; $i < count(is_array($vectorBusquedaClases ?? null) ? $vectorBusquedaClases : []); $i++) {
 				if ($vectorBusquedaClases[$i] == '10') {
 					$regalias = "";
 					if (!$tieneAntes)
