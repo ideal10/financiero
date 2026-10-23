@@ -2,7 +2,7 @@
 	require_once("tcpdf2/tcpdf_include.php");
 	require('comun.inc');
 	require"funciones.inc";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	class MYPDF extends TCPDF 
 	{
 		public function Header() 
@@ -102,7 +102,7 @@ EOD;
 	// ---------------------------------------------------------
 	$pdf->AddPage();
 	$pdf->SetFont('helvetica','I',9);
-	for ($x=0;$x<count($_POST['nmvigencia']);$x++) 
+	for ($x=0;$x<count(is_array($_POST['nmvigencia'] ?? null) ? $_POST['nmvigencia'] : []);$x++) 
 	{
 		if ($concolor==0){$pdf->SetFillColor(200,200,200);$concolor=1;}
 		else {$pdf->SetFillColor(255,255,255);$concolor=0;}

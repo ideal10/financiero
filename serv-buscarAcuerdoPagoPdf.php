@@ -4,7 +4,7 @@
 	require "funciones.inc";
     require "funcionesSP.inc.php";
 	date_default_timezone_set("America/Bogota");
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
     class MYPDF extends TCPDF {
         public function Header() 
@@ -13,7 +13,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT * FROM configbasica WHERE estado = 'S'";
 			$res=mysqli_query($linkbd, $sqlr);
-			while($row=mysqli_fetch_row($res)) {
+			while($row=($res ? mysqli_fetch_row($res) : null)) {
 				$nit=$row[0];
 				$rs=$row[1];
 			}
@@ -61,7 +61,7 @@
 			$user = $_SESSION['nickusu'];	
 			$fecha = date("Y-m-d H:i:s");
 			$ip = $_SERVER['REMOTE_ADDR'];
-			while($row=mysqli_fetch_row($resp)) {
+			while($row=($resp ? mysqli_fetch_row($resp) : null)) {
 				$direcc=strtoupper($row[0]);
 				$telefonos=$row[1];
 				$dirweb=strtoupper($row[3]);
@@ -115,7 +115,7 @@
 				"Cuotas facturadas",
 				"Estado acuerdo"
             );
-            $num_headers = count($header);
+            $num_headers = count(is_array($header ?? null) ? $header : []);
             for ($i=0; $i < $num_headers; $i++) { 
                 $this->Cell($w[$i], 7, $header[$i], 0, 0, 'C', 1);
             }
@@ -134,10 +134,10 @@
                 $this->Cell($w[2], 6, $row["codUsuario"], '', 0, 'C', $fill);
                 $this->Cell($w[3], 6, $row["nombre"], '', 0, 'L', $fill);
                 $this->Cell($w[4], 6, $row["numFactura"], '', 0, 'C', $fill);
-                $this->Cell($w[5], 6, '$'.number_format($row["valueFactura"]), '', 0, 'C', $fill);
-                $this->Cell($w[6], 6, '$'.number_format($row["valueAbono"]), '', 0, 'C', $fill);
+                $this->Cell($w[5], 6, '$'.number_format((float)($row["valueFactura"] ?? 0)), '', 0, 'C', $fill);
+                $this->Cell($w[6], 6, '$'.number_format((float)($row["valueAbono"] ?? 0)), '', 0, 'C', $fill);
                 $this->Cell($w[7], 6, $row["cuotasFacturadas"] . "/" . $row["numCuotas"], '', 0, 'C', $fill);
-                $this->Cell($w[8], 6, '$'.number_format($row["valueCuota"]), '', 0, 'C', $fill);
+                $this->Cell($w[8], 6, '$'.number_format((float)($row["valueCuota"] ?? 0)), '', 0, 'C', $fill);
 				$this->Cell($w[9], 6, $row["numCuotasFacturadas"], '', 0, 'C', $fill);
 				$this->Cell($w[10], 6, $row["estado_acuerdo"], '', 0, 'C', $fill);
                 $this->Ln();

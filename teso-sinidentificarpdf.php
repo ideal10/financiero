@@ -1,7 +1,7 @@
 <?php
 	require_once("tcpdf/tcpdf_include.php");    
 	require('comun.inc');
-	session_start();	
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	date_default_timezone_set("America/Bogota");
     class MYPDF extends TCPDF 
 	{
@@ -11,7 +11,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr = "SELECT * FROM configbasica WHERE estado='S'";
 			$res = mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($res)){
+			while($row=($res ? mysqli_fetch_row($res) : null)){
 				$nit=$row[0];
 				$rs=$row[1];
 			}
@@ -69,7 +69,7 @@
 			$fecha = date("Y-m-d H:i:s");
 			$ip = $_SERVER['REMOTE_ADDR'];
 			$useri = $_POST['user'];
-			while($row=mysqli_fetch_row($resp))
+			while($row=($resp ? mysqli_fetch_row($resp) : null))
 			{
 				$direcc=strtoupper($row[0]);
 				$telefonos=$row[1];
@@ -154,7 +154,7 @@
 	$pdf->SetFont('helvetica','',8);
 	$pdf->ln(1);
 	$con=0;
-	while ($con<count($_POST['dcoding'][$con]))
+	while ($con<count(is_array($_POST['dcoding'][$con] ?? null) ? $_POST['dcoding'][$con] : []))
 	{	
 
 		if ($con%2==0)
@@ -167,7 +167,7 @@
 		}	
 		$pdf->MultiCell(151,4,''.$_POST['dcoding'][$con]." - ".substr(ucwords(strtolower($_POST['dncoding'][$con])),0,70),0,'L',true,0,'','',true,0,false,true,0,'M',true);
 
-		$pdf->MultiCell(39,4,'$'.number_format($_POST['dvalores'][$con],2),0,'R',true,1,'','',true,0,false,true,0,'M',true);
+		$pdf->MultiCell(39,4,'$'.number_format((float)($_POST['dvalores'][$con] ?? 0),2),0,'R',true,1,'','',true,0,false,true,0,'M',true);
 		$con=$con+1;
 	}
 	$pdf->ln(2);

@@ -3,7 +3,7 @@
 	require('fpdf.php');
 	require('comun.inc');
 	require('funciones.inc');
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
    	date_default_timezone_set("America/Bogota");
 	class PDF extends FPDF
 	{
@@ -43,7 +43,7 @@
 		}
 		function Footer()
 		{
-			$totalineas=count($_POST[codcath]);
+			$totalineas=count(is_array($_POST[codcath] ?? null) ? $_POST[codcath] : []);
 			$ntotap=ceil($totalineas / 30);
 			$this->SetY(-15);
 			$this->SetFont('Arial','I',8);
@@ -58,7 +58,7 @@
 	$pdf->SetAutoPageBreak(true,20);
 	$interv=4.5;
 	$con=0;
-	while ($con<count($_POST[codcath])) 
+	while ($con<count(is_array($_POST[codcath] ?? null) ? $_POST[codcath] : [])) 
 	{
 		if($interv==4.5)
 		{
@@ -105,7 +105,7 @@
 		$pdf->cell(26,5,$_POST[codcath][$con],0,0,'L',1); 
 		$pdf->SetY(50+$interv);
 		$pdf->Cell(26.1);
-		$pdf->cell(20,5,number_format($_POST[avaluoh][$con],0,".",","),0,0,'R',1);
+		$pdf->cell(20,5,number_format((float)($_POST[avaluoh][$con] ?? 0),0,".",","),0,0,'R',1);
 		$pdf->SetY(50+$interv);
 		$pdf->Cell(46.1);
 		$pdf->cell(20,5,$_POST[documeh][$con],0,0,'R',1);

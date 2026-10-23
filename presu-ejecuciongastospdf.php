@@ -2,7 +2,7 @@
 	require_once("tcpdf/tcpdf_include.php");
 	require('comun.inc');
 	require('funciones.inc');
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	date_default_timezone_set("America/Bogota");
 	class MYPDF extends TCPDF 
 	{
@@ -12,7 +12,7 @@
 			$sqlr="select *from configbasica where estado='S'";
 			//echo $sqlr;
 			$res=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($res))
+			while($row=($res ? mysqli_fetch_row($res) : null))
 			{
 				$nit=$row[0];
 				$rs=$row[1];
@@ -64,7 +64,7 @@
 			$linkbd=conectar_v7();
 			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($resp))
+			while($row=($resp ? mysqli_fetch_row($resp) : null))
 			{
 				$direcc=iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",strtoupper($row[0]));
 				$telefonos=$row[1];
@@ -107,7 +107,7 @@ EOD;
 	$pdf->AddPage();
 	$sumacdp=$sumarp=$sumaop=$sumap=$sumai=$sumapi=$sumapad=$sumapred=$sumapcr=$sumapccr=$cont=0;
 	$pdf->SetFont('dejavusans','',6);
-	for($x=0;$_POST['cuenta'] != null && $x<count($_POST['cuenta']);$x++)
+	for($x=0;$_POST['cuenta'] != null && $x<count(is_array($_POST['cuenta'] ?? null) ? $_POST['cuenta'] : []);$x++)
 	{		 		
 		$sumapcr+=$_POST['cred'][$x];
 		$sumapccr+=$_POST['contra'][$x];
@@ -128,17 +128,17 @@ EOD;
 		$pdf->cell(20,$altura,$_POST['cuenta'][$x],0,0,'L',1);
 		$pdf->MultiCell(25,$altura,$nombrett,0,'L',true,0,'','',true,0,false,true,0,'T',false);
 		$pdf->cell(5,$altura,substr($_POST['fuente'][$x],0,1),0,0,'C',1);
-		$pdf->cell(20,$altura,number_format($_POST['pid'][$x],2,',','.'),0,0,'R',1);
-		$pdf->cell(20,$altura,number_format($_POST['adc'][$x],2,',','.'),0,0,'R',1);
-		$pdf->cell(20,$altura,number_format($_POST['red'][$x],2,',','.'),0,0,'R',1);
-		$pdf->cell(20,$altura,number_format($_POST['cred'][$x],2,',','.'),0,0,'R',1);
-		$pdf->cell(20,$altura,number_format($_POST['contra'][$x],2,',','.'),0,0,'R',1);
-		$pdf->cell(20,$altura,number_format($_POST['ppto'][$x],2,',','.'),0,0,'R',1);
-		$pdf->cell(20,$altura,number_format($_POST['cdpd'][$x],2,',','.'),0,0,'R',1);
-		$pdf->cell(20,$altura,number_format($_POST['rpd'][$x],2,',','.'),0,0,'R',1);
-		$pdf->cell(20,$altura,number_format($_POST['cxpd'][$x],2,',','.'),0,0,'R',1);
-		$pdf->cell(20,$altura,number_format($_POST['egd'][$x],2,',','.'),0,0,'R',1);
-		$pdf->cell(20,$altura,number_format($_POST['saldos'][$x],2,',','.'),0,1,'R',1);
+		$pdf->cell(20,$altura,number_format((float)($_POST['pid'][$x] ?? 0),2,',','.'),0,0,'R',1);
+		$pdf->cell(20,$altura,number_format((float)($_POST['adc'][$x] ?? 0),2,',','.'),0,0,'R',1);
+		$pdf->cell(20,$altura,number_format((float)($_POST['red'][$x] ?? 0),2,',','.'),0,0,'R',1);
+		$pdf->cell(20,$altura,number_format((float)($_POST['cred'][$x] ?? 0),2,',','.'),0,0,'R',1);
+		$pdf->cell(20,$altura,number_format((float)($_POST['contra'][$x] ?? 0),2,',','.'),0,0,'R',1);
+		$pdf->cell(20,$altura,number_format((float)($_POST['ppto'][$x] ?? 0),2,',','.'),0,0,'R',1);
+		$pdf->cell(20,$altura,number_format((float)($_POST['cdpd'][$x] ?? 0),2,',','.'),0,0,'R',1);
+		$pdf->cell(20,$altura,number_format((float)($_POST['rpd'][$x] ?? 0),2,',','.'),0,0,'R',1);
+		$pdf->cell(20,$altura,number_format((float)($_POST['cxpd'][$x] ?? 0),2,',','.'),0,0,'R',1);
+		$pdf->cell(20,$altura,number_format((float)($_POST['egd'][$x] ?? 0),2,',','.'),0,0,'R',1);
+		$pdf->cell(20,$altura,number_format((float)($_POST['saldos'][$x] ?? 0),2,',','.'),0,1,'R',1);
 		$con=$con+1;
 	}
 	$pdf->SetFont('dejavusans','',5);
@@ -149,14 +149,14 @@ EOD;
 	$linkbd=conectar_v7();
 	$sqlr="select *from configbasica where estado='S'";
 	$res=mysqli_query($linkbd,$sqlr);
-	while($row=mysqli_fetch_row($res))
+	while($row=($res ? mysqli_fetch_row($res) : null))
 	{
 		$rs=$row[1];
 		$nalca=$row[6];
 	}
 	$sqlr="select *from  tesoparametros where estado='S'";
 	$res=mysqli_query($linkbd,$sqlr);
-	while($row=mysqli_fetch_row($res)){$teso=iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$row[4]);}
+	while($row=($res ? mysqli_fetch_row($res) : null)){$teso=iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$row[4]);}
 	$pdf->ln(20);
 	$yy1=$pdf->gety();
 	$pdf->Cell(40);

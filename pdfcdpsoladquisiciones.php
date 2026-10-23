@@ -4,7 +4,7 @@
 	require('comun.inc');
 	require"funciones.inc";
 	header('Content-Type: text/html; charset=utf-8');
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
     date_default_timezone_set("America/Bogota");
 	//*****las variables con los contenidos***********
 	//**********pdf*******
@@ -205,7 +205,7 @@
 	$posy=$pdf->GetY();
 	$pdf->SetY($posy+1);   
 	$con=0;
-	while ($con<count($_POST[dproductos1]))
+	while ($con<count(is_array($_POST[dproductos1] ?? null) ? $_POST[dproductos1] : []))
 	{	
 		if ($con%2==0){$pdf->SetFillColor(245,245,245);}
 		else{$pdf->SetFillColor(255,255,255);}
@@ -213,7 +213,7 @@
 		$pdf->Cell(67,4,substr(''.$_POST[dnproductos1][$con],0,70),0,0,'L',TRUE);
 		$pdf->Cell(40,4,substr(''.$_POST[dtipos1][$con],0,20),0,0,'L',TRUE);
 		$pdf->Cell(29,4,''.$_POST[dcantidad1][$con],0,0,'L',TRUE);
-		$pdf->Cell(31,4,' $ '.number_format($_POST[dvaluni1][$con],2,',','.'),0,0,'L',TRUE);
+		$pdf->Cell(31,4,' $ '.number_format((float)($_POST[dvaluni1][$con] ?? 0),2,',','.'),0,0,'L',TRUE);
 		$pdf->ln(4);	
 		$con=$con+1;
 	}
@@ -259,7 +259,7 @@
 	$pdf->MultiCell(169,6.5,' '.strtoupper($_POST[descripciont]),1,1,'L');
 	$pdf->SetFillColor(255,255,255);
 	$pdf->Cell(30.1);
-	$pdf->MultiCell(169,6.5,' $ '.number_format($valorsol,2,',','.'),1,1,'L');
+	$pdf->MultiCell(169,6.5,' $ '.number_format((float)($valorsol ?? 0),2,',','.'),1,1,'L');
 	//********************************************************************************************************************************
 	$pdf->ln(40);
 	$posy=$pdf->GetY();

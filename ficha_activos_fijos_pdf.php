@@ -3,14 +3,14 @@
 	require('comun.inc');
 	require"funciones.inc";
 	require 'funcionesnomima.inc';
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	class MYPDF extends TCPDF {
 		public function Header() {
 			$linkbd = conectar_v7();
 			$linkbd -> set_charset("utf8");
 			$sqlr = "SELECT * FROM configbasica WHERE estado='S'";
 			$res = mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($res)){
+			while($row=($res ? mysqli_fetch_row($res) : null)){
 				$nit = $row[0];
 				$rs = $row[1];
 			}
@@ -39,7 +39,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr = "SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
 			$resp = mysqli_query($linkbd,$sqlr);
-			while($row = mysqli_fetch_row($resp)){
+			while($row = ($resp ? mysqli_fetch_row($resp) : null)){
 				$direcc = strtoupper($row[0]);
 				$telefonos=$row[1];
 				$dirweb = strtoupper($row[3]);
@@ -158,7 +158,7 @@ EOD;
 	$pdf->Cell(104,7,$_POST['tipo'],0,1,'L');
 
 	$sqlPrototipo = "SELECT nombre FROM acti_prototipo WHERE id = $_POST[prototipo] AND estado = 'S'";
-	$rowPrototipo = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlPrototipo));
+	$rowPrototipo = (($__q = mysqli_query($linkbd, $sqlPrototipo)) ? mysqli_fetch_assoc($__q) : null);
 
 	$pdf->SetFont('helvetica','B',9);
 	$pdf->Cell(16,7,'Prototipo:','L',0,'L');
@@ -166,7 +166,7 @@ EOD;
 	$pdf->Cell(104,7,$rowPrototipo['nombre'],0,1,'L');
 
 	$sqlDependencia = "SELECT nombrearea FROM planacareas WHERE codarea = $_POST[area] AND estado = 'S'";
-	$rowDependencia = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlDependencia));
+	$rowDependencia = (($__q = mysqli_query($linkbd, $sqlDependencia)) ? mysqli_fetch_assoc($__q) : null);
 
 	$pdf->SetFont('helvetica','B',9);
 	$pdf->Cell(21,7,'Dependencia:','L',0,'L');
@@ -174,7 +174,7 @@ EOD;
 	$pdf->Cell(104,7,$rowDependencia['nombrearea'],0,1,'L');
 
 	$sqlUbicacion = "SELECT nombre FROM actiubicacion WHERE id_cc = $_POST[ubicacion] AND estado = 'S'";
-	$rowUbicacion = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlUbicacion));
+	$rowUbicacion = (($__q = mysqli_query($linkbd, $sqlUbicacion)) ? mysqli_fetch_assoc($__q) : null);
 
 	$pdf->SetFont('helvetica','B',9);
 	$pdf->Cell(22,7,'Ubicación:','L',0,'L');
@@ -200,7 +200,7 @@ EOD;
 	$linkbd -> set_charset("utf8");
 	$sqlr = "SELECT foto FROM acticrearact_det  WHERE placa = '".$_POST['placa']."'";
 	$res = mysqli_query($linkbd,$sqlr);
-	$row = mysqli_fetch_row($res);
+	$row = ($res ? mysqli_fetch_row($res) : null);
 	if($row[0] != ''){
 		$nomfoto = $row[0];
 		$imagePath = 'informacion/proyectos/temp/' . $nomfoto;

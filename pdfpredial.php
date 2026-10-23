@@ -2,7 +2,7 @@
 	require('comun.inc');
 	require('fpdf.php');
 	require "funciones.inc";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	require_once("tcpdf/tcpdf_include.php");
 	//require_once('barras/tcpdf_include.php');
 	date_default_timezone_set("America/Bogota");
@@ -15,7 +15,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr="select *from configbasica where estado='S'";
 			$res=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($res))
+			while($row=($res ? mysqli_fetch_row($res) : null))
 			{
 				$nit=$row[0];
 				$rs=$row[1];
@@ -52,7 +52,7 @@
 			$fecha = date("Y-m-d H:i:s");
 			$ip = $_SERVER['REMOTE_ADDR'];
 			$useri = $_POST['user'];
-			while($row=mysqli_fetch_row($resp))
+			while($row=($resp ? mysqli_fetch_row($resp) : null))
 			{
 				$direcc=strtoupper($row[0]);
 				$telefonos=$row[1];
@@ -88,13 +88,13 @@
 	$linkbd -> set_charset("utf8");
 	$sqlr="select *from configbasica where estado='S'";
 	$res=mysqli_query($linkbd,$sqlr);
-	while($row=mysqli_fetch_row($res)){
+	while($row=($res ? mysqli_fetch_row($res) : null)){
 		$nit=$row[0];
 		$rs=$row[1];
 	}
 
 	$fecha = '';
-	$var = count($_POST['dvigencias']);
+	$var = count(is_array($_POST['dvigencias'] ?? null) ? $_POST['dvigencias'] : []);
 
 	if ($var > 1) {
 		$fecha = $_POST['fecha'];
@@ -103,7 +103,7 @@
 		$vigencia = $_POST['vigencia'];
 
 		$sqlFecha = "SELECT fechafin1, fechafin2, fechafin3 FROM tesodescuentoincentivo WHERE vigencia = '$vigencia'";
-		$rowFecha = mysqli_fetch_row(mysqli_query($linkbd, $sqlFecha));
+		$rowFecha = (($__q = mysqli_query($linkbd, $sqlFecha)) ? mysqli_fetch_row($__q) : null);
 
 		$a = $_POST['fechaprueba'];
 		$b = $rowFecha[0];
@@ -171,7 +171,7 @@
 	$linkbd -> set_charset("utf8");
 	$sqlr="SELECT codigo, codini FROM codigosbarras WHERE estado='S' AND tipo='01'";
 	$res=mysqli_query($linkbd,$sqlr);
-	$row=mysqli_fetch_row($res);
+	$row=($res ? mysqli_fetch_row($res) : null);
 	$fecdi=explode('/', $fecha);
 	$codini = $row[1];
 	//$cod01="7709998803862";	//codigo GS1 Asignado
@@ -235,7 +235,7 @@
 	$impuestoi=0;
 	//HORIZONTAL
 	$pdf->Line(10,73,200,73);
-	if(count($_POST['dvalorAlumbrado'])>0){
+	if(count(is_array($_POST['dvalorAlumbrado'] ?? null) ? $_POST['dvalorAlumbrado'] : [])>0){
 		//VERTICAL
 		$pdf->Line(20,73,20,127);
 		$pdf->Line(35,73,35,127);
@@ -305,38 +305,38 @@
 	}
 	$pdf->SetTextColor(0,0,0);
 	$pdf->SetY(74);
-	if(count($_POST['dselvigencias']) > 10){
+	if(count(is_array($_POST['dselvigencias'] ?? null) ? $_POST['dselvigencias'] : []) > 10){
 		$banderay = 10;
 	}else{
-		$banderay = count($_POST['dselvigencias']);
+		$banderay = count(is_array($_POST['dselvigencias'] ?? null) ? $_POST['dselvigencias'] : []);
 	}
 	for($x=0; $x<$banderay; $x++){	
 		$cont=0;
-		while($cont<count($_POST['dvigencias'])){
+		while($cont<count(is_array($_POST['dvigencias'] ?? null) ? $_POST['dvigencias'] : [])){
 			if($_POST['dvigencias'][$cont]==$_POST['dselvigencias'][$x]){
 				$interes=$_POST['dinteres1'][$cont]+$_POST['dipredial'][$cont];
 				$pdf->Cell(10,4,$_POST['dvigencias'][$cont],0,0,'C');
 				$pdf->Cell(15,4,'PREDIAL',0,0,'L');
-				$pdf->Cell($avaluoi,4,number_format($_POST['dvaloravaluo'][$cont],2,',','.'),0,0,'R');
+				$pdf->Cell($avaluoi,4,number_format((float)($_POST['dvaloravaluo'][$cont] ?? 0),2,',','.'),0,0,'R');
 				$pdf->Cell(2,4,'',0,0,'R');
 				$pdf->Cell($tasai,4,''.$_POST['dtasavig'][$cont].' xmil',0,0,'C');
-				$pdf->Cell($impuestoi,4,''.number_format($_POST['dpredial'][$cont],2,',','.'),0,0,'R');
+				$pdf->Cell($impuestoi,4,''.number_format((float)($_POST['dpredial'][$cont] ?? 0),2,',','.'),0,0,'R');
 				$pdf->Cell(2,4,'',0,0,'R');
-				$pdf->Cell($interesi,4,''.number_format($interes,2,',','.'),0,0,'R');
+				$pdf->Cell($interesi,4,''.number_format((float)($interes ?? 0),2,',','.'),0,0,'R');
 				$pdf->Cell(1,4,'',0,0,'R');
-				$pdf->Cell($impuestoAmbi,4,''.number_format($_POST['dimpuesto2'][$cont],2,',','.'),0,0,'R');
+				$pdf->Cell($impuestoAmbi,4,''.number_format((float)($_POST['dimpuesto2'][$cont] ?? 0),2,',','.'),0,0,'R');
 				$pdf->Cell(1,4,'',0,0,'R');
-				$pdf->Cell($interesesAmbi,4,''.number_format($_POST['dinteres2'][$cont],2,',','.'),0,0,'R');
+				$pdf->Cell($interesesAmbi,4,''.number_format((float)($_POST['dinteres2'][$cont] ?? 0),2,',','.'),0,0,'R');
 				$pdf->Cell(1,4,'',0,0,'R');
-				$pdf->Cell($bombei,4,''.number_format($_POST['dimpuesto1'][$cont],2,',','.'),0,0,'R');
+				$pdf->Cell($bombei,4,''.number_format((float)($_POST['dimpuesto1'][$cont] ?? 0),2,',','.'),0,0,'R');
 				$pdf->Cell(1,4,'',0,0,'R');
-				if(count($_POST['dvalorAlumbrado'])>0){
-					$pdf->Cell(15,4,''.number_format($_POST['dvalorAlumbrado'][$cont],2,',','.'),0,0,'R');
+				if(count(is_array($_POST['dvalorAlumbrado'] ?? null) ? $_POST['dvalorAlumbrado'] : [])>0){
+					$pdf->Cell(15,4,''.number_format((float)($_POST['dvalorAlumbrado'][$cont] ?? 0),2,',','.'),0,0,'R');
 					$pdf->Cell(1,4,'',0,0,'R');
 				}
-				$pdf->Cell($descuentoi,4,''.number_format($_POST['ddescipredial'][$cont],2,',','.'),0,0,'R');
+				$pdf->Cell($descuentoi,4,''.number_format((float)($_POST['ddescipredial'][$cont] ?? 0),2,',','.'),0,0,'R');
 				$pdf->Cell(1,4,'',0,0,'R');
-				$pdf->Cell($totali,4,''.number_format($_POST['dhavaluos'][$x],2,',','.'),0,0,'R');
+				$pdf->Cell($totali,4,''.number_format((float)($_POST['dhavaluos'][$x] ?? 0),2,',','.'),0,0,'R');
 				$pdf->Cell(2,4,'',0,1,'R');
 			}
 			$cont=$cont +1;
@@ -359,7 +359,7 @@
 
 	$pdf->SetFont('dejavusans','',7);
 	$pdf->Cell(15,4,$fecha,0,0,'C');
-	$pdf->Cell(25,4,number_format($_POST['totliquida'],2,',','.'),0,0,'R');	
+	$pdf->Cell(25,4,number_format((float)($_POST['totliquida'] ?? 0),2,',','.'),0,0,'R');	
 
 	$pdf->SetY(132);
 	$pdf->SetX(135);
@@ -376,7 +376,7 @@
 
 	$sqlr = "SELECT cuenta, nombre FROM bancopredial";
 	$res = mysqli_query($linkbd, $sqlr);
-	$row = mysqli_fetch_row($res);
+	$row = ($res ? mysqli_fetch_row($res) : null);
 	if($row[0] != '')
 	{
 		$pdf->SetTextColor(0,0,0);
@@ -386,8 +386,8 @@
 	$pdf->ln(3);
 	$pdf->Cell(190,4,'Copia Contribuyente',0,1,'C');
 
-	if(count($_POST['dvigencias'])>1)
-		$periodo=$_POST['dvigencias'][0].' - '.$_POST['dvigencias'][(count($_POST['dvigencias'])-1)];
+	if(count(is_array($_POST['dvigencias'] ?? null) ? $_POST['dvigencias'] : [])>1)
+		$periodo=$_POST['dvigencias'][0].' - '.$_POST['dvigencias'][(count(is_array($_POST['dvigencias'] ?? null) ? $_POST['dvigencias'] : [])-1)];
 	else
 		$periodo=$_POST['dvigencias'][0];
 	//*****************************************************************************************************************************
@@ -423,7 +423,7 @@
 	$pdf->SetX(81);
 	$pdf->Cell(40,4,'HASTA',0,0,'C');
 	$pdf->Cell(40,4,$fecha,0,0,'C');
-	$pdf->Cell(40,4,number_format($_POST['totliquida'],2,',','.'),0,0,'C');
+	$pdf->Cell(40,4,number_format((float)($_POST['totliquida'] ?? 0),2,',','.'),0,0,'C');
 	//*****************************************************************************************************************************
 	$pdf->SetLineStyle(array('width' => 0.5, 'cap' => 'butt', 'join' => 'miter', 'dash' => 4, 'color' => array(0, 0, 0)));
 	$pdf->ln(4);
@@ -468,7 +468,7 @@
 	$pdf->SetX(81);
 	$pdf->Cell(40,4,'HASTA',0,0,'C');
 	$pdf->Cell(40,4,$fecha,0,0,'C');
-	$pdf->Cell(40,4,number_format($_POST['totliquida'],2,',','.'),0,0,'C');
+	$pdf->Cell(40,4,number_format((float)($_POST['totliquida'] ?? 0),2,',','.'),0,0,'C');
 	//*****************************************************************************************************************************
 	$pdf->SetLineStyle(array('width' => 0.5, 'cap' => 'butt', 'join' => 'miter', 'dash' => 4, 'color' => array(0, 0, 0)));
 	$pdf->Line(10,215,200,215);
@@ -479,7 +479,7 @@
 	$pdf->Cell(190,2,'Señor Cajero: Por favor no colocar el sello en el código de barras',0,1,'C');
 	$pdf->Cell(190,2,'Copia Tesorería',0,1,'C');
 	//*****************************************************************************************************************************
-	if(count($_POST['dselvigencias']) > 10){
+	if(count(is_array($_POST['dselvigencias'] ?? null) ? $_POST['dselvigencias'] : []) > 10){
 		$pdf->AddPage();
 		$pdf->SetLineStyle(array('width' => 0, 'cap' => 'butt', 'join' => 'miter', 'dash' => 0, 'color' => array(0, 0, 0)));
 		$pdf->ln(5);
@@ -528,7 +528,7 @@
 		$impuestoi=0;
 		//HORIZONTAL
 		$pdf->Line(10,73,200,73);
-		if(count($_POST['dvalorAlumbrado'])>0){
+		if(count(is_array($_POST['dvalorAlumbrado'] ?? null) ? $_POST['dvalorAlumbrado'] : [])>0){
 			//VERTICAL
 			$pdf->Line(20,73,20,200);
 			$pdf->Line(35,73,35,200);
@@ -599,33 +599,33 @@
 		$pdf->SetTextColor(0,0,0);
 		$pdf->SetY(74);
 		
-		for($x=10; $x<count($_POST['dselvigencias']); $x++){	
+		for($x=10; $x<count(is_array($_POST['dselvigencias'] ?? null) ? $_POST['dselvigencias'] : []); $x++){	
 			$cont=0;
-			while($cont<count($_POST['dvigencias'])){
+			while($cont<count(is_array($_POST['dvigencias'] ?? null) ? $_POST['dvigencias'] : [])){
 				if($_POST['dvigencias'][$cont]==$_POST['dselvigencias'][$x]){
 					$interes=$_POST['dinteres1'][$cont]+$_POST['dipredial'][$cont];
 					$pdf->Cell(10,4,$_POST['dvigencias'][$cont],0,0,'C');
 					$pdf->Cell(15,4,'PREDIAL',0,0,'L');
-					$pdf->Cell($avaluoi,4,number_format($_POST['dvaloravaluo'][$cont],2,',','.'),0,0,'R');
+					$pdf->Cell($avaluoi,4,number_format((float)($_POST['dvaloravaluo'][$cont] ?? 0),2,',','.'),0,0,'R');
 					$pdf->Cell(2,4,'',0,0,'R');
 					$pdf->Cell($tasai,4,''.$_POST['dtasavig'][$cont].' xmil',0,0,'C');
-					$pdf->Cell($impuestoi,4,''.number_format($_POST['dpredial'][$cont],2,',','.'),0,0,'R');
+					$pdf->Cell($impuestoi,4,''.number_format((float)($_POST['dpredial'][$cont] ?? 0),2,',','.'),0,0,'R');
 					$pdf->Cell(2,4,'',0,0,'R');
-					$pdf->Cell($interesi,4,''.number_format($interes,2,',','.'),0,0,'R');
+					$pdf->Cell($interesi,4,''.number_format((float)($interes ?? 0),2,',','.'),0,0,'R');
 					$pdf->Cell(1,4,'',0,0,'R');
-					$pdf->Cell($impuestoAmbi,4,''.number_format($_POST['dimpuesto2'][$cont],2,',','.'),0,0,'R');
+					$pdf->Cell($impuestoAmbi,4,''.number_format((float)($_POST['dimpuesto2'][$cont] ?? 0),2,',','.'),0,0,'R');
 					$pdf->Cell(1,4,'',0,0,'R');
-					$pdf->Cell($interesesAmbi,4,''.number_format($_POST['dinteres2'][$cont],2,',','.'),0,0,'R');
+					$pdf->Cell($interesesAmbi,4,''.number_format((float)($_POST['dinteres2'][$cont] ?? 0),2,',','.'),0,0,'R');
 					$pdf->Cell(1,4,'',0,0,'R');
-					$pdf->Cell($bombei,4,''.number_format($_POST['dimpuesto1'][$cont],2,',','.'),0,0,'R');
+					$pdf->Cell($bombei,4,''.number_format((float)($_POST['dimpuesto1'][$cont] ?? 0),2,',','.'),0,0,'R');
 					$pdf->Cell(1,4,'',0,0,'R');
-					if(count($_POST['dvalorAlumbrado'])>0){
-						$pdf->Cell(15,4,''.number_format($_POST['dvalorAlumbrado'][$cont],2,',','.'),0,0,'R');
+					if(count(is_array($_POST['dvalorAlumbrado'] ?? null) ? $_POST['dvalorAlumbrado'] : [])>0){
+						$pdf->Cell(15,4,''.number_format((float)($_POST['dvalorAlumbrado'][$cont] ?? 0),2,',','.'),0,0,'R');
 						$pdf->Cell(1,4,'',0,0,'R');
 					}
-					$pdf->Cell($descuentoi,4,''.number_format($_POST['ddescipredial'][$cont],2,',','.'),0,0,'R');
+					$pdf->Cell($descuentoi,4,''.number_format((float)($_POST['ddescipredial'][$cont] ?? 0),2,',','.'),0,0,'R');
 					$pdf->Cell(1,4,'',0,0,'R');
-					$pdf->Cell($totali,4,''.number_format($_POST['dhavaluos'][$x],2,',','.'),0,0,'R');
+					$pdf->Cell($totali,4,''.number_format((float)($_POST['dhavaluos'][$x] ?? 0),2,',','.'),0,0,'R');
 					$pdf->Cell(2,4,'',0,1,'R');
 				}
 				$cont=$cont +1;
@@ -648,7 +648,7 @@
 
 		$pdf->SetFont('dejavusans','',7);
 		$pdf->Cell(15,4,$fecha,0,0,'C');
-		$pdf->Cell(25,4,number_format($_POST['totliquida'],2,',','.'),0,0,'R');	
+		$pdf->Cell(25,4,number_format((float)($_POST['totliquida'] ?? 0),2,',','.'),0,0,'R');	
 
 		$pdf->SetY(204);
 		$pdf->SetX(135);
@@ -665,7 +665,7 @@
 
 		$sqlr = "SELECT cuenta, nombre FROM bancopredial";
 		$res = mysqli_query($linkbd, $sqlr);
-		$row = mysqli_fetch_row($res);
+		$row = ($res ? mysqli_fetch_row($res) : null);
 		if($row[0] != '')
 		{
 			$pdf->SetTextColor(0,0,0);

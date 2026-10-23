@@ -4,7 +4,7 @@
 	require "funciones.inc";
     require 'funcionesSP.inc.php';
 	date_default_timezone_set("America/Bogota");
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	class MYPDF extends TCPDF {
         protected $last_page_flag = false;
 
@@ -18,7 +18,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT * FROM configbasica WHERE estado='S'";
 			$res=mysqli_query($linkbd, $sqlr);
-			while($row=mysqli_fetch_row($res)) {
+			while($row=($res ? mysqli_fetch_row($res) : null)) {
 				$nit = $row[0];
 				$rs  = $row[1];
 			}
@@ -47,7 +47,7 @@
             $this->SetFont('helvetica','B',9);
 			$this->SetY(10);
 			$this->SetX(167);
-			$this->Cell(30,7," FECHA: ". date_format(date_create(FECHA),'d/m/Y'),"L",0,'L');
+			$this->Cell(30,7," FECHA: ". ((($__d = date_create(FECHA)) !== false) ? date_format($__d, 'd/m/Y') : ""),"L",0,'L');
 			$this->SetY(17);
 			$this->SetX(167);
             $this->Cell(35,6,"","L",0,'L');
@@ -81,7 +81,7 @@
             $cedula = $_SESSION['cedulausu'];
 			$fecha = date("Y-m-d H:i:s");
 			$ip = $_SERVER['REMOTE_ADDR'];
-			while($row=mysqli_fetch_row($resp))
+			while($row=($resp ? mysqli_fetch_row($resp) : null))
 			{
 				$direcc=strtoupper($row[0]);
 				$telefonos=$row[1];
@@ -99,7 +99,7 @@
 
             if ($this->last_page_flag) {
 				$sql_firma = "SELECT funcionario, nomcargo FROM firmaspdf_det WHERE idfirmas = 6 AND estado = 'S' ORDER BY fecha DESC";
-				$row_firma = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_firma));
+				$row_firma = (($__q = mysqli_query($linkbd, $sql_firma)) ? mysqli_fetch_assoc($__q) : null);
 
 				$nombre = strtoupper($row_firma["funcionario"]);
 				$cargo = strtoupper($row_firma["nomcargo"]);
@@ -181,7 +181,7 @@
 	JOIN plan_modalidad_seleccion AS modalidad ON modalidad.codigo = paa.modalidad
 	JOIN plan_fuentes_paa AS fuente ON fuente.codigo = paa.fuente
 	WHERE paa.vigencia = '$vigencia' AND paa.codplan = $codPaa";
-	$row_paa = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_paa));
+	$row_paa = (($__q = mysqli_query($linkbd, $sql_paa)) ? mysqli_fetch_assoc($__q) : null);
 	$nombreModalidad = $row_paa["nombre_modalidad"];
 	$nombreFuente = $row_paa["nombre_fuente"];
 	$codMes = $año = date("m", strtotime($row_paa["fechaestinicio"]));
@@ -191,10 +191,10 @@
 	$valorEstimado = $row_paa["valor_estimado"];
 	$descripcion = $row_paa["descripcion"];
 	$sql_mes = "SELECT nombre FROM meses WHERE id = $codMes";
-	$row_mes = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_mes));
+	$row_mes = (($__q = mysqli_query($linkbd, $sql_mes)) ? mysqli_fetch_assoc($__q) : null);
 
 	$sql_codigos = "SELECT codigosaprob FROM contrasolicitudpaa WHERE codigo = $consecutivo";
-	$row_codigos = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_codigos));
+	$row_codigos = (($__q = mysqli_query($linkbd, $sql_codigos)) ? mysqli_fetch_assoc($__q) : null);
 
 	$arr_codigos = explode("-", $row_codigos["codigosaprob"]);
 
@@ -211,11 +211,11 @@
     $pdf->MultiCell(25,5,"CERTIFICADO N°:","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->MultiCell(15,5,$consecutivo,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->MultiCell(25,5,"FECHA CERTIFICADO:","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-    $pdf->MultiCell(20,5,date_format(date_create(FECHA),'d/m/Y'),"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
+    $pdf->MultiCell(20,5,((($__d = date_create(FECHA)) !== false) ? date_format($__d, 'd/m/Y') : ""),"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->MultiCell(25,5,"CODIGO PAA:","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->MultiCell(15,5,CODPAA,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
 	$pdf->MultiCell(25,5,"VALOR ESTIMADO:","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-	$pdf->MultiCell(40,5,"$".number_format($valorEstimado, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+	$pdf->MultiCell(40,5,"$".number_format((float)($valorEstimado ?? 0), 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
 	$pdf->ln();
 	$pdf->MultiCell(35,5,"MODALIDAD SELECCIÓN:","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
     $pdf->MultiCell(55,5,$nombreModalidad,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
@@ -253,7 +253,7 @@
 		}
 
 		$sql_unspsc = "SELECT  nombre FROM productospaa WHERE codigo = $codigo";
-		$row_unspsc = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_unspsc));
+		$row_unspsc = (($__q = mysqli_query($linkbd, $sql_unspsc)) ? mysqli_fetch_assoc($__q) : null);
         $strNombre = $row_unspsc['nombre'];
         $strNombre = $strNombre != "" ? strtoupper(replaceChar($row_unspsc["nombre"])) :$strNombre;
 		$height = $pdf->getNumLines($strNombre)*5;

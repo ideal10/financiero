@@ -2,7 +2,7 @@
 	require('comun.inc');
 	require('fpdf.php');
 	require "funciones.inc";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	require_once("tcpdf/tcpdf_include.php");
 	//require_once('barras/tcpdf_include.php');
 	date_default_timezone_set("America/Bogota");
@@ -16,7 +16,7 @@
 			$sqlr="select *from configbasica where estado='S'";
 			//echo $sqlr;
 			$res=mysqli_query($linkbd, $sqlr);
-			while($row=mysqli_fetch_row($res))
+			while($row=($res ? mysqli_fetch_row($res) : null))
  			{
 				$nit=$row[0];
 				$rs=$row[1];
@@ -256,11 +256,11 @@
 	$pdf->Cell(35,4,'AVALUO','LBR',0,'C');
 	$pdf->Cell(144,4,'DESCRIPCION','LBR',0,'C');
 	$pdf->SetY(77.7);
-	for($x=0;$x<count($_POST['pvigencias']);$x++)
+	for($x=0;$x<count(is_array($_POST['pvigencias'] ?? null) ? $_POST['pvigencias'] : []);$x++)
 	{	
 		//$interes=$_POST[dinteres1][$cont]+$_POST[dipredial][$cont];
 		$pdf->Cell(20,4,''.$_POST['pvigencias'][$x],'BR',0,'C');
-		$pdf->Cell(35,4,''.number_format($_POST['pavaluo'][$x],2),'LBR',0,'C');
+		$pdf->Cell(35,4,''.number_format((float)($_POST['pavaluo'][$x] ?? 0),2),'LBR',0,'C');
 		if($_POST['tipoex']=='exoneracion'){
 			$pdf->Cell(144,4,'VIGENCIA EXONERADA','LB',1,'C');
 		}
@@ -269,7 +269,7 @@
 		}
 	}
 	$cont=0;
-	while($cont<(6-count($_POST['pvigencias'])))
+	while($cont<(6-count(is_array($_POST['pvigencias'] ?? null) ? $_POST['pvigencias'] : [])))
  	{
 		$pdf->Cell(20,4,'---','BR',0,'C');
 	 	$pdf->Cell(35,4,'---','LBR',0,'C');

@@ -228,17 +228,17 @@
                     $this->Cell($wh[0], $alturas, $arrMov[$j]['movimiento'], 'LRTB', 0, 'C', $fill);
                     $this->MultiCell($wh[0],$alturas,$arrMov[$j]['centro'],"LRTB",'C',$fill,0,'','',true,0,false,true,0,'M',true);
                     $this->MultiCell($wh[1],$alturas,$arrMov[$j]['unidad'],"LRTB",'C',$fill,0,'','',true,0,false,true,0,'M',true);
-                    $this->Cell($wh[1], $alturas, "$".number_format($arrMov[$j]['valor']), 'LRTB', 0, 'C', $fill);
+                    $this->Cell($wh[1], $alturas, "$".number_format((float)($arrMov[$j]['valor'] ?? 0)), 'LRTB', 0, 'C', $fill);
                     $this->Cell($wh[1], $alturas, $arrMov[$j]['entrada'], 'LRTB', 0, 'C', $fill);
-                    $this->Cell($wh[1], $alturas, "$".number_format($arrMov[$j]['total_entrada']), 'LRTB', 0, 'C', $fill);
+                    $this->Cell($wh[1], $alturas, "$".number_format((float)($arrMov[$j]['total_entrada'] ?? 0)), 'LRTB', 0, 'C', $fill);
                     $this->MultiCell($wh[2],$alturas,$arrMov[$j]['unidad'],"LRTB",'C',$fill,0,'','',true,0,false,true,0,'M',true);
-                    $this->Cell($wh[2], $alturas, "$".number_format($arrMov[$j]['valor']), 'LRTB', 0, 'C', $fill);
+                    $this->Cell($wh[2], $alturas, "$".number_format((float)($arrMov[$j]['valor'] ?? 0)), 'LRTB', 0, 'C', $fill);
                     $this->Cell($wh[2], $alturas, $arrMov[$j]['salida'], 'LRTB', 0, 'C', $fill);
-                    $this->Cell($wh[2], $alturas, "$".number_format($arrMov[$j]['total_salida']), 'LRTB', 0, 'C', $fill);
+                    $this->Cell($wh[2], $alturas, "$".number_format((float)($arrMov[$j]['total_salida'] ?? 0)), 'LRTB', 0, 'C', $fill);
                     $this->MultiCell($wh[3],$alturas,$arrMov[$j]['unidad'],"LRTB",'C',$fill,0,'','',true,0,false,true,0,'M',true);
-                    $this->Cell($wh[3], $alturas, "$".number_format($arrMov[$j]['valor']), 'LRTB', 0, 'C', $fill);
+                    $this->Cell($wh[3], $alturas, "$".number_format((float)($arrMov[$j]['valor'] ?? 0)), 'LRTB', 0, 'C', $fill);
                     $this->Cell($wh[3], $alturas, $arrMov[$j]['cantidad_saldo'], 'LRTB', 0, 'C', $fill);
-                    $this->Cell($wh[3], $alturas, "$".number_format($arrMov[$j]['total_saldo']), 'LRTB', 0, 'C', $fill);
+                    $this->Cell($wh[3], $alturas, "$".number_format((float)($arrMov[$j]['total_saldo'] ?? 0)), 'LRTB', 0, 'C', $fill);
 
                     $this->Ln();
                     //$fill=!$fill;
@@ -251,7 +251,7 @@
                     $this->SetFont('helvetica','',7);
                 }
                 $this->Cell(257.5, $alturas, "En bodega: ".$data[$i]['cantidad_total'], 'LBT', 0, 'R', 1);
-                $this->Cell(19.8, $alturas, "Total: "."$".number_format($data[$i]['valor_total']), 'BRT', 0, 'R', 1);
+                $this->Cell(19.8, $alturas, "Total: "."$".number_format((float)($data[$i]['valor_total'] ?? 0)), 'BRT', 0, 'R', 1);
                 $this->Ln();
                 if($this->GetY()>177){
                     $this->AddPage();
@@ -264,7 +264,7 @@
             $this->SetFillColor(245,245,245);
             $this->Cell(array_sum($w)-($w[8]+$w[9]), 6, '', '', 0, 'R');
             $this->Cell($w[count(is_array($w ?? null) ? $w : [])-2], 6, 'TOTAL:', '', 0, 'R');
-            $this->Cell($w[count(is_array($w ?? null) ? $w : [])-1], 6, '$'.number_format($total), '', 0, 'R');*/
+            $this->Cell($w[count(is_array($w ?? null) ? $w : [])-1], 6, '$'.number_format((float)($total ?? 0)), '', 0, 'R');*/
         }
 		public function Footer()
 		{

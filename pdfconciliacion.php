@@ -1,7 +1,7 @@
 <?php
 	require_once("tcpdf/tcpdf_include.php");
 	require('comun.inc');
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	class MYPDF extends TCPDF 
 	{
 		public function Header() 
@@ -10,7 +10,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr="select *from configbasica where estado='S'";
 			$res=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($res))
+			while($row=($res ? mysqli_fetch_row($res) : null))
 			{
 				$nit=$row[0];
 				$rs=$row[1];
@@ -58,39 +58,39 @@
 			$this->Cell(0.1);
 			$this->Cell(24,5,'Saldo Inicial:',0,0,'L',1);
 			$this->SetFont('helvetica','',8);
-			$this->Cell(45,6,'$ '.number_format($_POST['saldoini'],2),0,0,'L',0);
+			$this->Cell(45,6,'$ '.number_format((float)($_POST['saldoini'] ?? 0),2),0,0,'L',0);
 			$this->SetFont('helvetica','B',9);
 			$this->Cell(24,5,'(-)Debitos C:',0,0,'L',1);
 			$this->SetFont('helvetica','',8);
-			$this->Cell(35,6,'$ '.number_format($_POST['cdebitos'],2,".",","),0,0,'L',0);
+			$this->Cell(35,6,'$ '.number_format((float)($_POST['cdebitos'] ?? 0),2,".",","),0,0,'L',0);
 			$this->SetFont('helvetica','B',9);
 			$this->Cell(24,5,'(+)Creditos C:',0,0,'L',1);
 			$this->SetFont('helvetica','',8);	
-			$this->Cell(35,6,'$ '.number_format($_POST['ccreditos'],2,".",","),0,1,'L',0);
+			$this->Cell(35,6,'$ '.number_format((float)($_POST['ccreditos'] ?? 0),2,".",","),0,1,'L',0);
 	
 			$this->SetFont('helvetica','B',9);
 			$this->Cell(24,5,'Saldo Final:',0,0,'L',1);
 			$this->SetFont('helvetica','',8);
 			$this->Cell(0.1);
-			$this->Cell(45,6,'$ '.number_format($_POST['saldofin'],2),0,0,'L',0);
+			$this->Cell(45,6,'$ '.number_format((float)($_POST['saldofin'] ?? 0),2),0,0,'L',0);
 			$this->SetFont('helvetica','B',9);
 			$this->Cell(24,5,'(-)Debitos NC:',0,0,'L',1);
 			$this->SetFont('helvetica','',8);
-			$this->Cell(35,6,'$ '.number_format($_POST['debnc'],2,".",","),0,0,'L',0);
+			$this->Cell(35,6,'$ '.number_format((float)($_POST['debnc'] ?? 0),2,".",","),0,0,'L',0);
 			$this->SetFont('helvetica','B',9);
 			$this->Cell(24,5,'(+)Creditos NC:',0,0,'L',1);
 			$this->SetFont('helvetica','',8);	
-			$this->Cell(35,6,'$ '.number_format($_POST['crednc'],2,".",","),0,1,'L',0);
+			$this->Cell(35,6,'$ '.number_format((float)($_POST['crednc'] ?? 0),2,".",","),0,1,'L',0);
 
 			$this->SetFont('helvetica','B',9);
 			$this->Cell(30,5,'Extracto digitado:',0,0,'L',1);
 			$this->SetFont('helvetica','',8);
 			$this->Cell(0.1);
-			$this->Cell(39,6,'$ '.number_format($_POST['extractofis'],2),0,0,'L',0);
+			$this->Cell(39,6,'$ '.number_format((float)($_POST['extractofis'] ?? 0),2),0,0,'L',0);
 			$this->SetFont('helvetica','B',9);
 			$this->Cell(32,5,'Extracto Calculado:',0,0,'L',1);
 			$this->SetFont('helvetica','',8);
-			$this->Cell(35,6,'$ '.number_format($_POST['extracto'],2,".",","),0,0,'L',0);
+			$this->Cell(35,6,'$ '.number_format((float)($_POST['extracto'] ?? 0),2,".",","),0,0,'L',0);
 
 			$this->ln(10);
 
@@ -150,7 +150,7 @@
 	$pdf->SetFont('Times','',8);
 	$pdf->SetY(78);
 	$con=0;
-	for($y=0;$y<count($_POST['detalles']);$y++)
+	for($y=0;$y<count(is_array($_POST['detalles'] ?? null) ? $_POST['detalles'] : []);$y++)
 	{
 		$ch=esta_en_array($_POST['conciliados'], $_POST['detalles'][$y]);
 		if($ch!=1)
@@ -162,8 +162,8 @@
 			$pdf->Cell(55,4,$_POST['compro2'][$con].' '.substr($_POST['ncompro'][$con],0,30),0,0,'L',1);//descrip
 			$pdf->Cell(45,4,substr(''.$_POST['dterceros'][$con],0,20),0,0,'L',1);//descrip
 			$pdf->Cell(10,4,''.$_POST['dcheques'][$con],0,0,'R',1);//descrip
-			$pdf->Cell(30,4,''.number_format($_POST['debitos'][$con],2),0,0,'R',1);//descrip
-			$pdf->Cell(30,4,''.number_format($_POST['creditos'][$con],2),0,0,'R',1);//descrip
+			$pdf->Cell(30,4,''.number_format((float)($_POST['debitos'][$con] ?? 0),2),0,0,'R',1);//descrip
+			$pdf->Cell(30,4,''.number_format((float)($_POST['creditos'][$con] ?? 0),2),0,0,'R',1);//descrip
 			$pdf->ln(4);
 		}
 		$con=$con+1;
@@ -171,8 +171,8 @@
 	$pdf->ln(4);
 	$pdf->SetFont('Times','B',10);
 	$pdf->Cell(138,5,'Total','T',0,'R');
-	$pdf->Cell(32,5,''.number_format($_POST['debnc'],2,".",","),'T',0,'R');
-	$pdf->Cell(30,5,''.number_format($_POST['crednc'],2,".",","),'T',0,'R');
+	$pdf->Cell(32,5,''.number_format((float)($_POST['debnc'] ?? 0),2,".",","),'T',0,'R');
+	$pdf->Cell(30,5,''.number_format((float)($_POST['crednc'] ?? 0),2,".",","),'T',0,'R');
 	$pdf->ln(10);
 	$v=$pdf->gety();
 	$x=$pdf->getx();

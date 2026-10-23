@@ -1,7 +1,7 @@
 <?php //V 1000 12/12/16 ?> 
 <?php
 	require('fpdf.php');
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	date_default_timezone_set("America/Bogota");
 	//*****las variables con los contenidos***********
 	//**********pdf*******
@@ -111,7 +111,7 @@
 	$cont=0;
 	$pdf->ln(5); 
 	$y=$pdf->GetY();
-	for($k=0;$k<count($_POST[adqdescripcion]); $k++)
+	for($k=0;$k<count(is_array($_POST[adqdescripcion] ?? null) ? $_POST[adqdescripcion] : []); $k++)
 	{	
 		$ymax=$y;
  		$codigos=$_POST[adqprodtodos][$k];	
@@ -143,10 +143,10 @@
 		$pdf->MultiCell(30,4,''.$_POST[adqfuente2][$k],'0','L');
 		$pdf->SetY($y+1);
 		$pdf->Cell(200);
-		$pdf->MultiCell(30,4,'$'.number_format($_POST[adqvlrestimado][$k],0),'0','R');
+		$pdf->MultiCell(30,4,'$'.number_format((float)($_POST[adqvlrestimado][$k] ?? 0),0),'0','R');
 		$pdf->SetY($y+1);
 		$pdf->Cell(231);
-		$pdf->MultiCell(30,4,'$'.number_format($_POST[adqvlrvig][$k],0),'0','R');				
+		$pdf->MultiCell(30,4,'$'.number_format((float)($_POST[adqvlrvig][$k] ?? 0),0),'0','R');				
 		$con=$con+1;
 		if($y1<$y2)
 		{

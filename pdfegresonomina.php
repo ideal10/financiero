@@ -15,7 +15,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT * FROM configbasica WHERE estado='S'";
 			$res=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($res))
+			while($row=($res ? mysqli_fetch_row($res) : null))
 			{
 				$nit=$row[0];
 				$rs=$row[1];
@@ -71,7 +71,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($resp))
+			while($row=($resp ? mysqli_fetch_row($resp) : null))
 			{
 				$direcc=strtoupper($row[0]);
 				$telefonos=$row[1];
@@ -122,7 +122,7 @@ EOD;
 	$pdf->cell(125);
 	$pdf->cell(27,8,'NETO A PAGAR: ',0,0,'R');
 	$pdf->RoundedRect(161, 46 ,48 , 8, 2,'');
-	$pdf->cell(45,8,'$'.number_format($_POST['valorpagar'],2),0,0,'R');
+	$pdf->cell(45,8,'$'.number_format((float)($_POST['valorpagar'] ?? 0),2),0,0,'R');
 	$pdf->ln(10);
 	$pdf->cell(0.2);
 	$pdf->SetFillColor(245,245,245);
@@ -175,15 +175,15 @@ EOD;
 	$pdf->cell(0.2);
 	$pdf->cell(35,5,'Valor Pago:','L',0,'L',1);
 	$pdf->SetFont('helvetica','',10);
-	$pdf->cell(40,5,'$'.number_format($_POST['valororden'],2),0,0,'L',1);
+	$pdf->cell(40,5,'$'.number_format((float)($_POST['valororden'] ?? 0),2),0,0,'L',1);
 	$pdf->SetFont('helvetica','B',10);
 	$pdf->cell(25,5,'Retenciones: ',0,0,'L',1);
 	$pdf->SetFont('helvetica','',10);
-	$pdf->cell(35,5,'$'.number_format($_POST['retenciones'],2),0,0,'L',1);
+	$pdf->cell(35,5,'$'.number_format((float)($_POST['retenciones'] ?? 0),2),0,0,'L',1);
 	$pdf->SetFont('helvetica','B',10);
 	$pdf->cell(25,5,'Neto a Pagar:',0,0,'L',1);
 	$pdf->SetFont('helvetica','',10);
-	$pdf->cell(39,5,'$'.number_format($_POST['valorpagar'],2),'R',1,'L',1);
+	$pdf->cell(39,5,'$'.number_format((float)($_POST['valorpagar'] ?? 0),2),'R',1,'L',1);
 	$pdf->SetFillColor(255,255,255);
 	$pdf->cell(0.2);
 	$pdf->SetFont('helvetica','B',10);
@@ -216,21 +216,21 @@ EOD;
 	$pdf->SetFont('helvetica','',8);
 	$cont=0;
 	$pdf->ln(5);
-	for($x=0;$x<count($_POST['decuentas']);$x++)
+	for($x=0;$x<count(is_array($_POST['decuentas'] ?? null) ? $_POST['decuentas'] : []);$x++)
 	{
 		if ($con%2==0){$pdf->SetFillColor(255,255,255);}
 		else {$pdf->SetFillColor(245,245,245);}
 		$pdf->Cell(22,4,''.$_POST['decuentas'][$x],'',0,'C',1);
 		$pdf->Cell(110,4,''.$_POST['dencuentas'][$x],'',0,'L',1);
 		$pdf->Cell(20,4,''.$_POST['deccs'][$x].'','',0,'R',1);
-		$pdf->Cell(47,4,'$'.number_format($_POST['devalores'][$x],2),'',1,'R',1);
+		$pdf->Cell(47,4,'$'.number_format((float)($_POST['devalores'][$x] ?? 0),2),'',1,'R',1);
 		$con=$con+1;
 	}
 	$pdf->ln(10);
 	preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'],$fecha);
 	$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
 	$firmas = buscarfirmaspdf('2',$fechaf,$_POST['ntercero'],$_POST['tercero']);
-	for($x=0;$x<count($firmas[0]);$x++)
+	for($x=0;$x<count(is_array($firmas[0] ?? null) ? $firmas[0] : []);$x++)
 	{
 		$pdf->ln(14);
 		$v=$pdf->gety();

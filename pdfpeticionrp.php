@@ -3,7 +3,7 @@
 	require('comun.inc');
 	require"funciones.inc";
 	require 'funcionesnomima.inc';
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	class MYPDF extends TCPDF 
 	{
 		public function Header() 
@@ -12,16 +12,16 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT * FROM configbasica WHERE estado='S'";
 			$res=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($res))
+			while($row=($res ? mysqli_fetch_row($res) : null))
 			{
 				$nit=$row[0];
 				$rs=$row[1];
 			}
 			$sqlr="SELECT codnovedad FROM hum_prenomina WHERE num_liq ='".$_POST['idcomp']."'";
 			$res=mysqli_query($linkbd,$sqlr);
-			$row=mysqli_fetch_row($res);
+			$row=($res ? mysqli_fetch_row($res) : null);
 			$sqlrcc = "SELECT T1.descripcion FROM hum_novedadespagos_cab AS T1 INNER JOIN hum_prenomina AS T2 ON T1.prenomina = T2.codigo WHERE num_liq = '".$_POST['idcomp']."'";
-			$rowcc = mysqli_fetch_row(mysqli_query($linkbd,$sqlrcc));
+			$rowcc = (($__q = mysqli_query($linkbd, $sqlrcc)) ? mysqli_fetch_row($__q) : null);
 			$descrip = $rowcc[0];
 			$this->Image('imagenes/escudo.jpg', 22, 12, 25, 23.9, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// 
 			$this->SetFont('helvetica','B',7);
@@ -96,7 +96,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($resp))
+			while($row=($resp ? mysqli_fetch_row($resp) : null))
 			{
 				$direcc=iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",strtoupper($row[0]));
 				$telefonos=$row[1];
@@ -147,14 +147,14 @@ EOD;
 	$pdf->SetFont('Times','',8);
 	$pdf->SetY(68);
 	$con=0;
-	while ($con<count($_POST['rubrosp']))
+	while ($con<count(is_array($_POST['rubrosp'] ?? null) ? $_POST['rubrosp'] : []))
 	{	
 		if ($con%2==0){$pdf->SetFillColor(245,245,245);}
 		else {$pdf->SetFillColor(255,255,255);}
 		$desrubro=$_POST['nrubrosp'][$con];
 		$pdf->Cell(30,4,''.$_POST['rubrosp'][$con],0,0,'L',1);
 		$pdf->Cell(135,4,substr(''.$desrubro,0,80),0,0,'L',1);
-		$pdf->Cell(34,4,''.number_format($_POST['vrubrosp'][$con],2),0,0,'R',1);
+		$pdf->Cell(34,4,''.number_format((float)($_POST['vrubrosp'][$con] ?? 0),2),0,0,'R',1);
 		$pdf->ln(4);
 		$con=$con+1;
 	}
@@ -171,12 +171,12 @@ EOD;
 	$linkbd -> set_charset("utf8");
 	$sqlr="SELECT funcionario,nomcargo FROM firmaspdf_det WHERE idfirmas='1' AND estado ='S' AND fecha < '".$_POST['fecha']."' ORDER BY orden";
 	$res=mysqli_query($linkbd,$sqlr);
-	while($row=mysqli_fetch_row($res))
+	while($row=($res ? mysqli_fetch_row($res) : null))
 	{
 		$_POST['ppto'][]=$row[0];
 		$_POST['nomcargo'][]=$row[1];
 	}
-	for($x=0;$x<count($_POST['ppto']);$x++)
+	for($x=0;$x<count(is_array($_POST['ppto'] ?? null) ? $_POST['ppto'] : []);$x++)
 	{
 		$pdf->ln(14);
 		$v=$pdf->gety();

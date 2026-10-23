@@ -2,7 +2,7 @@
 //V 1000 12/12/16 
 require('fpdf.php');
 require('comun.inc');
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
    date_default_timezone_set("America/Bogota");
 //*****las variables con los contenidos***********
 //**********pdf*******
@@ -115,7 +115,7 @@ $pdf->SetY(46);
 $pdf->cell(125);
 $pdf->cell(27,8,'NETO A PAGAR: ',0,0,'R');
 $pdf->RoundedRect(161, 46 ,48, 8, 1,'');
-$pdf->cell(45,8,'$'.number_format($_POST[valorcheque],2),0,'C');
+$pdf->cell(45,8,'$'.number_format((float)($_POST[valorcheque] ?? 0),2),0,'C');
 
 $pdf->ln(10);
 
@@ -149,19 +149,19 @@ $pdf->SetFont('Arial','B',10);
 $pdf->cell(0.2);
 $pdf->cell(20,5,'Valor Pago:',0,0,'L',0);
 $pdf->SetFont('Arial','',10);
-$pdf->cell(35,5,'$'.number_format($_POST[valor],2),0,0,'L',0);
+$pdf->cell(35,5,'$'.number_format((float)($_POST[valor] ?? 0),2),0,0,'L',0);
 $pdf->SetFont('Arial','B',10);
 $pdf->cell(22,5,'Retenciones: ',0,0,'L',0);
 $pdf->SetFont('Arial','',10);
-$pdf->cell(35,5,'$'.number_format($_POST[valorretencion],2),0,0,'L',0);
+$pdf->cell(35,5,'$'.number_format((float)($_POST[valorretencion] ?? 0),2),0,0,'L',0);
 $pdf->SetFont('Arial','B',10);
 $pdf->cell(16,5,'Base Ret:',0,0,'L',0);
 $pdf->SetFont('Arial','',10);
-$pdf->cell(38,5,'$'.number_format($_POST[base],2),0,0,'L',0);
+$pdf->cell(38,5,'$'.number_format((float)($_POST[base] ?? 0),2),0,0,'L',0);
 $pdf->SetFont('Arial','B',10);
 $pdf->cell(6,5,'Iva:',0,0,'L',0);
 $pdf->SetFont('Arial','',10);
-$pdf->cell(38,5,'$'.number_format($_POST[iva],2),0,1,'L',0);
+$pdf->cell(38,5,'$'.number_format((float)($_POST[iva] ?? 0),2),0,1,'L',0);
 $pdf->RoundedRect(10, 54 ,199 , 23, 1,'' );
 $pdf->ln(6);	
 $y=$pdf->GetY();	
@@ -192,7 +192,7 @@ $pdf->SetFont('Arial','',8);
 	 	$cont=0;
 			 $pdf->ln(5); 
 			 
-			 for($x=0;$x<count($_POST[dcuentas]);$x++)
+			 for($x=0;$x<count(is_array($_POST[dcuentas] ?? null) ? $_POST[dcuentas] : []);$x++)
 	 {	
 	 
 		  if($_POST[dvalores][$x]>0)
@@ -206,12 +206,12 @@ $pdf->SetFont('Arial','',8);
 		$pdf->Cell(22,4,''.$_POST[dcuentas][$x],'',0,'C',1);
 		$pdf->Cell(82,4,''.$_POST[dncuentas][$x],'',0,'L',1);
 		$pdf->Cell(51,4,''.substr($_POST[dnrecursos][$x],0,29).'','',0,'L',1);		
-		$pdf->Cell(44,4,'$'.number_format($_POST[dvalores][$x],2),'',1,'R',1);				
+		$pdf->Cell(44,4,'$'.number_format((float)($_POST[dvalores][$x] ?? 0),2),'',1,'R',1);				
 		$con=$con+1;
 		   }
 	 }
 	 /*
- for($y=0;$y<count($_POST[rubros]);$y++)
+ for($y=0;$y<count(is_array($_POST[rubros] ?? null) ? $_POST[rubros] : []);$y++)
 	 {	 
 	 }*/
 $pdf->ln(8);
@@ -243,7 +243,7 @@ $pdf->SetFont('Arial','B',10);
 $pdf->SetFont('Arial','',8);
 	 	$cont=0;
 			 $pdf->ln(5); 
- for($x=0;$x<count($_POST[ddescuentos]);$x++)
+ for($x=0;$x<count(is_array($_POST[ddescuentos] ?? null) ? $_POST[ddescuentos] : []);$x++)
 	 {	
 	  if ($con%2==0)
 	  {$pdf->SetFillColor(255,255,255);
@@ -254,7 +254,7 @@ $pdf->SetFont('Arial','',8);
 		$pdf->Cell(22,4,''.$_POST[ddescuentos][$x],'',0,'C',1);
 		$pdf->Cell(110,4,''.$_POST[dndescuentos][$x],'',0,'L',1);
 		$pdf->Cell(20,4,''.$_POST[dporcentajes][$x].'%','',0,'R',1);		
-		$pdf->Cell(47,4,'$'.number_format($_POST[ddesvalores][$x],2),'',1,'R',1);				
+		$pdf->Cell(47,4,'$'.number_format((float)($_POST[ddesvalores][$x] ?? 0),2),'',1,'R',1);				
 		$con=$con+1;
 	 }
 

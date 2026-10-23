@@ -3,7 +3,7 @@
 	require('comun.inc');
 	require "funciones.inc";
 	date_default_timezone_set("America/Bogota");
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
     class MYPDF extends TCPDF 
 	{
         public function Header() 
@@ -12,7 +12,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr="select *from configbasica where estado='S' ";
 			$res=mysqli_query($linkbd, $sqlr);
-			while($row=mysqli_fetch_row($res))
+			while($row=($res ? mysqli_fetch_row($res) : null))
 			{
 				$nit=$row[0];
 				$rs=$row[1];
@@ -72,7 +72,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd, $sqlr);
-			while($row=mysqli_fetch_row($resp))
+			while($row=($resp ? mysqli_fetch_row($resp) : null))
 			{
 				$direcc=strtoupper($row[0]);
 				$telefonos=$row[1];
@@ -118,7 +118,7 @@
     $linkbd -> set_charset("utf8");
     $sqlr="select *from configbasica where estado='S' ";
     $res=mysqli_query($linkbd, $sqlr);
-    while($row=mysqli_fetch_row($res))
+    while($row=($res ? mysqli_fetch_row($res) : null))
     {
         $nit=$row[0];
         $rs=$row[1];
@@ -126,7 +126,7 @@
     $razon = explode(" ",$rs);
     $sqlr="SELECT funcionario, nomcargo FROM firmaspdf_det WHERE idfirmas='6' AND estado ='S'";
     $res=mysqli_query($linkbd,$sqlr);
-    $rowCargo=mysqli_fetch_row($res);
+    $rowCargo=($res ? mysqli_fetch_row($res) : null);
     preg_match("/([0-9]{4})\-([0-9]{2})\-([0-9]{2})/", $_POST['fecha'],$f);
     $fechaComoEntero = strtotime($_POST['fecha']);   
     //variables a llenar
@@ -169,11 +169,11 @@
     
     //variables a llenar
     $sql = "SELECT duracionest, modalidad, fuente, contacto_respon FROM contraplancompras WHERE codplan = $_POST[codPaa]";
-    $row = mysqli_fetch_row(mysqli_query($linkbd, $sql));
+    $row = (($__q = mysqli_query($linkbd, $sql)) ? mysqli_fetch_row($__q) : null);
 
     $sqlModalidad = "SELECT id, modalidad FROM contramodalidad WHERE id = $row[1] AND estado = 'S' ORDER BY id ASC";
     $resModalidad = mysqli_query($linkbd, $sqlModalidad);
-    $rowModalidad = mysqli_fetch_row($resModalidad);
+    $rowModalidad = ($resModalidad ? mysqli_fetch_row($resModalidad) : null);
     
     $nom = explode("-", $row[3]);
     $cargo = $nom[1];
@@ -219,7 +219,7 @@
     $codigo = array("1", "2", "4", "7");
     $desc = array("he", "12", "ht", "yy");
     $pdf->SetFont('helvetica','',12);
-    for($x=0;$x<count($_POST['productos']);$x++)
+    for($x=0;$x<count(is_array($_POST['productos'] ?? null) ? $_POST['productos'] : []);$x++)
 	{
         $item = 1;
         $lineaitem = $pdf ->getNumLines($desc[$x], 100);

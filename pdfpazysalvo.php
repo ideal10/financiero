@@ -2,7 +2,7 @@
 	require_once("tcpdf/tcpdf_include.php");
 	require('comun.inc');
 	require('funciones.inc');
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	date_default_timezone_set("America/Bogota");
 	class MYPDF extends TCPDF {
 		public function Header() {
@@ -10,7 +10,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr = "SELECT * FROM configbasica WHERE estado='S'";
 			$res = mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($res)){
+			while($row=($res ? mysqli_fetch_row($res) : null)){
 				$nit=$row[0];
 				$rs=$row[1];
 			}
@@ -82,7 +82,7 @@
 			$fecha = date("Y-m-d H:i:s");
 			$ip = $_SERVER['REMOTE_ADDR'];
 			$useri = $_POST['user'];
-			while($row=mysqli_fetch_row($resp))
+			while($row=($resp ? mysqli_fetch_row($resp) : null))
 			{
 				$direcc=strtoupper($row[0]);
 				$telefonos=$row[1];
@@ -120,7 +120,7 @@
 	$linkbd -> set_charset("utf8");
 	$sqlr = "SELECT * FROM configbasica WHERE estado='S'";
 	$res=mysqli_query($linkbd,$sqlr);
-	while($row=mysqli_fetch_row($res)){
+	while($row=($res ? mysqli_fetch_row($res) : null)){
 		$nit=$row[0];
 		$rs=$row[1];
 	}
@@ -138,14 +138,14 @@
 
 	$sqlr = "SELECT id_cargo, id_comprobante FROM pptofirmas TB1, pptotipo_comprobante TB2 WHERE TB1.id_comprobante = TB2.id_tipo AND TB2.tipo = 'P01' AND TB1.vigencia = '".$_POST['vigencia']."'";
 	$res = mysqli_query($linkbd,$sqlr);
-	while($row = mysqli_fetch_assoc($res)){
+	while($row = ($res ? mysqli_fetch_assoc($res) : null)){
 		if($row["id_cargo"]=='0'){
 			$_POST['ppto'][]=buscatercero($_POST['tercero']);
 			$_POST['nomcargo'][]='BENEFICIARIO';
 		}else{
 			$sqlr1="select cedulanit,(select nombrecargo from planaccargos where codcargo='".$row["id_cargo"]."') from planestructura_terceros where codcargo='".$row["id_cargo"]."' and estado='S'";
 			$res1=mysqli_query($linkbd,$sqlr1);
-			$row1=mysqli_fetch_row($res1);
+			$row1=($res1 ? mysqli_fetch_row($res1) : null);
 			$_POST['ppto'][]=buscar_empleado($row1[0]);
 			$_POST['nomcargo'][]=$row1[1];
 		}
@@ -188,7 +188,7 @@
 	$res1=mysqli_query($linkbd,$sql1);
 	$nota=true;
 	$texto='';
-	while($row1=mysqli_fetch_row($res1))
+	while($row1=($res1 ? mysqli_fetch_row($res1) : null))
 	{
 		if ($row1[2]>=002) {
 			if ($nota) {
@@ -210,7 +210,7 @@
 	$texto="Se Expide, a los ".substr($_POST['fecha'],0,2)." dias del Mes de ".$meses[$mm]." de ".substr($_POST['fecha'],6,4);
 	$pdf->MultiCell(0,4,$texto,0,'L');
 
-	for($x=0;$x<count($_POST['ppto']);$x++){
+	for($x=0;$x<count(is_array($_POST['ppto'] ?? null) ? $_POST['ppto'] : []);$x++){
 		$pdf->ln(15);
 		$v=$pdf->gety();
 		$pdf->setFont('helvetica','B',10);

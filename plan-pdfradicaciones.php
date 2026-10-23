@@ -3,14 +3,14 @@
 	require_once("tcpdf/tcpdf_include.php");
 	require 'comun.inc';
 	require "funciones.inc";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	class MYPDF extends TCPDF {
 		public function Header() {
 			$linkbd = conectar_v7();
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT nit, razonsocial FROM configbasica WHERE estado='S'";
 			$resp = mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($resp)){
+			while($row=($resp ? mysqli_fetch_row($resp) : null)){
 				$nit = $row[0];
 				$rs = strtoupper($row[1]);
 			}
@@ -85,7 +85,7 @@
 			$styleline = '';
 			$sqlr = "SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
 			$resp = mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($resp)){
+			while($row=($resp ? mysqli_fetch_row($resp) : null)){
 				$direcc = strtoupper($row[0]);
 				$telefonos = $row[1];
 				$dirweb = strtoupper($row[3]);
@@ -161,7 +161,7 @@ EOD;
 	$sqlr = "$presqlr";
 	$resp = mysqli_query($linkbd,$sqlr);
 	$concolor = 0;
-	while ($row = mysqli_fetch_row($resp)){
+	while ($row = ($resp ? mysqli_fetch_row($resp) : null)){
 		$tercero = strtoupper(buscatercero($row[7]));
 		$descripcion = strtoupper($row[8]);
 		$fechar = date("d-m-Y",strtotime($row[2]));
@@ -175,7 +175,7 @@ EOD;
 			case "AC":
 				if($row[6]!="0000-00-00"){
 					$sqlac = "SELECT fechares FROM planacresponsables WHERE estado='AC' AND codradicacion='$row[0]'";
-					$rowac = mysqli_fetch_row(mysqli_query($linkbd,$sqlac));
+					$rowac = (($__q = mysqli_query($linkbd, $sqlac)) ? mysqli_fetch_row($__q) : null);
 					$fechares = explode("-",date('d-m-Y',strtotime($rowac[0])));
 					if($fcpv <= gregoriantojd($fechares[1],$fechares[0],$fechares[2])){
 						$imgsem = "Vencida";
@@ -200,7 +200,7 @@ EOD;
 			case "LN":
 				$sqlec = "SELECT usuariocon FROM planacresponsables WHERE estado='LN' AND codradicacion='$row[0]'";
 				$reslec = mysqli_query($linkbd,$sqlec);
-				$nlec = mysqli_num_rows($reslec);
+				$nlec = ($reslec ? mysqli_num_rows($reslec) : 0);
 				if ($nlec==0){
 					$imgsem = "Revisados";
 					$imgcon = "SI";

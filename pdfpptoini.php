@@ -1,7 +1,7 @@
 <?php
 //V 1000 12/12/16 
 require('fpdf.php');
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
    date_default_timezone_set("America/Bogota");
 //*****las variables con los contenidos***********
 //**********pdf*******
@@ -111,7 +111,7 @@ $con=0;
 
 
 //while ($con<$_POST[control])
-while ($con<count($_POST[dcuentas]))
+while ($con<count(is_array($_POST[dcuentas] ?? null) ? $_POST[dcuentas] : []))
 {	if ($con%2==0)
 	{$pdf->SetFillColor(245,245,245);
 	}
@@ -128,8 +128,8 @@ while ($con<count($_POST[dcuentas]))
 
    // $pdf->Cell(32,4,substr(''.$_POST[balan][3],0,28),0,0,'L',1);//descrip
 
-    $pdf->Cell(38,4,''.number_format($_POST[dingresos][$con],2),0,0,'R',1);//descrip
-  $pdf->Cell(38,4,''.number_format($_POST[dgastos][$con],2),0,0,'R',1);
+    $pdf->Cell(38,4,''.number_format((float)($_POST[dingresos][$con] ?? 0),2),0,0,'R',1);//descrip
+  $pdf->Cell(38,4,''.number_format((float)($_POST[dgastos][$con] ?? 0),2),0,0,'R',1);
 	$pdf->ln(4);	
 
 $con=$con+1;

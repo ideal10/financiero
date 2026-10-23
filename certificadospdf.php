@@ -1,7 +1,7 @@
 <?php
 	require_once "tcpdf/tcpdf_include.php";
 	require 'comun.inc';
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
 	$codigo_dominio = $_SESSION['codigo_dominio'];
 	
@@ -19,7 +19,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr="select * from configbasica where estado='S'";
 			$res=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($res))
+			while($row=($res ? mysqli_fetch_row($res) : null))
 			{
 				$nit=$row[0];
 				$rs=$row[1];
@@ -76,7 +76,7 @@
 			$fecha = date("Y-m-d H:i:s");
 			$ip = $_SERVER['REMOTE_ADDR'];
 			$useri = $_POST['user'];
-			while($row=mysqli_fetch_row($resp))
+			while($row=($resp ? mysqli_fetch_row($resp) : null))
 			{
 				$direcc=strtoupper($row[0]);
 				$telefonos=$row[1];
@@ -133,7 +133,7 @@
 	$linkbd -> set_charset("utf8");
 	$sqlr="select *from configbasica where estado='S'";
 	$res=mysqli_query($linkbd, $sqlr);
-	while($row=mysqli_fetch_row($res))
+	while($row=($res ? mysqli_fetch_row($res) : null))
 	{
         $nit=$row[0];
         $rs=$row[1];
@@ -168,7 +168,7 @@
     $con=0;
     $yy = $pdf -> GetY();
     $pdf->SetY($yy-3);
-    for($y=0;$y<count($_POST['valores']);$y++)
+    for($y=0;$y<count(is_array($_POST['valores'] ?? null) ? $_POST['valores'] : []);$y++)
 	{
         if ($con%2==0){
             $pdf->SetFillColor(255,255,255);
@@ -183,15 +183,15 @@
         }
         $pdf->MultiCell(35,3,''.$_POST['codigo'][$con],0,'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(71,3,substr(''.$_POST['nombres'][$con],0,50),0,'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(51,3,''.number_format($_POST['valoresret'][$con],2).' '.$_POST['ncompro'][$con],0,'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(33,3,''.number_format($_POST['valores'][$con],2),0,'C',true,1,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(51,3,''.number_format((float)($_POST['valoresret'][$con] ?? 0),2).' '.$_POST['ncompro'][$con],0,'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(33,3,''.number_format((float)($_POST['valores'][$con] ?? 0),2),0,'C',true,1,'','',true,0,false,true,0,'M',true);
         $con++;
 		$total= $total + $_POST['valores'][$con];
     }
     $pdf->ln(2);
     $pdf->Cell(157,5,'Total','T',0,'R');
     $pdf->SetX(167);
-	$pdf->Cell(33,5,'$'.number_format($total,2,".",","),'T','C',0);
+	$pdf->Cell(33,5,'$'.number_format((float)($total ?? 0),2,".",","),'T','C',0);
     $pdf->SetFont('helvetica','',8);
     $pdf->ln(10);
     $v=$pdf->gety();

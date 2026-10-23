@@ -105,7 +105,7 @@
             $this->SetTextColor(000);
             $this->SetDrawColor(128, 0, 0);
             $this->SetLineWidth(0.3);
-            $this->Cell(277, 6,"PRESUPUESTO TOTAL DE INGRESOS: $".number_format($_POST["total"], 2), '', 0, 'C', 1);
+            $this->Cell(277, 6,"PRESUPUESTO TOTAL DE INGRESOS: $".number_format((float)($_POST["total"] ?? 0), 2), '', 0, 'C', 1);
             $this->Ln();
 			foreach ($data as $d) {
                 if ($d["tipo"] == "T") {
@@ -120,7 +120,7 @@
                     $this->SetFont('helvetica','B',8);
                     $this->Cell(69, 6, $d["rubro"], '', 0, 'L', $fill);
                     $this->Cell(140, 6, $d["nombre"], '', 0, 'L', $fill);
-                    $this->Cell(69, 6, "$".number_format($d["ingresos"], 2), '', 0, 'R', $fill);
+                    $this->Cell(69, 6, "$".number_format((float)($d["ingresos"] ?? 0), 2), '', 0, 'R', $fill);
                 }
                 else {
                     $this->SetFillColor(245,245,245);
@@ -128,7 +128,7 @@
                     $this->SetFont('helvetica','',8);
                     $this->Cell(69, 6, $d["rubro"], '', 0, 'L', $fill);
                     $this->Cell(140, 6, $d["nombre"], '', 0, 'L', $fill);
-                    $this->Cell(69, 6, "$".number_format($d["ingresos"], 2), '', 0, 'R', $fill);
+                    $this->Cell(69, 6, "$".number_format((float)($d["ingresos"] ?? 0), 2), '', 0, 'R', $fill);
                 }
 				// $this->Cell($w[0], 6, $d["codFuente"], '', 0, 'C', $fill);
 				// $this->Cell($w[1], 6, $d["nombreFuente"], '', 0, 'L', $fill);

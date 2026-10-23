@@ -8,7 +8,7 @@
     /*ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ALL);*/
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	class MYPDF extends TCPDF
 	{
         public function Header()
@@ -18,7 +18,7 @@
 			$sqlr="select *from configbasica where estado='S' ";
 			//echo $sqlr;
 			$res=mysqli_query($linkbd, $sqlr);
-			while($row=mysqli_fetch_row($res))
+			while($row=($res ? mysqli_fetch_row($res) : null))
 			{
 				$nit=$row[0];
 				$rs=$row[1];
@@ -80,7 +80,7 @@
 			$linkbd -> set_charset("utf8");
 			$sql1="SELECT lema FROM interfaz01 ";
 			$res1 = mysqli_query($linkbd,$sql1);
-			$row1 = mysqli_fetch_row($res1);
+			$row1 = ($res1 ? mysqli_fetch_row($res1) : null);
 			$lema = $row1[0];
 
             $user = $_SESSION['nickusu'];
@@ -90,7 +90,7 @@
 
 			$sqlr = "SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
 			$resp = mysqli_query($linkbd,$sqlr);
-			$row = mysqli_fetch_row($resp);
+			$row = ($resp ? mysqli_fetch_row($resp) : null);
 			$direcc = $row[0];
 			$telefonos = $row[1];
 			$dirweb = $row[3];
@@ -117,7 +117,7 @@
 
             $sqlrcc="SELECT * FROM `usuarios` WHERE `cc_usu` = '$_SESSION[cedulausu]'";
             $respcc=mysqli_query($linkbd, $sqlrcc);
-            $rowcc=mysqli_fetch_row($respcc);
+            $rowcc=($respcc ? mysqli_fetch_row($respcc) : null);
             //echo $rowcc[1];
 
 			$this->Cell(50, 10, 'Hecho por: '.$user, 00, false, 'C', 0, '', 0, false, 'T', 'M');
@@ -151,17 +151,17 @@
 
 	$codUsuario = $_GET["cod"];
 	$sqlUsuario = "SELECT id_tercero, id FROM srvclientes WHERE cod_usuario = '$codUsuario'";
-	$rowUsuario = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlUsuario));
+	$rowUsuario = (($__q = mysqli_query($linkbd, $sqlUsuario)) ? mysqli_fetch_assoc($__q) : null);
 
 	$sqlDireccion = "SELECT direccion FROM srvdireccion_cliente WHERE id_cliente = $rowUsuario[id]";
-	$rowDireccion = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlDireccion));
+	$rowDireccion = (($__q = mysqli_query($linkbd, $sqlDireccion)) ? mysqli_fetch_assoc($__q) : null);
 	
 	$documento = buscaDocumentoTerceroConId($rowUsuario["id_tercero"]);
 	$nombre = buscaNombreTerceroConId($rowUsuario["id_tercero"]);
 	$direccion = $rowDireccion["direccion"];
 
 	$sqlNameAlm = "SELECT funcionario, nomcargo FROM firmaspdf_det WHERE idfirmas='7' AND estado ='S'";
-	$rowNameAlm = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlNameAlm));
+	$rowNameAlm = (($__q = mysqli_query($linkbd, $sqlNameAlm)) ? mysqli_fetch_assoc($__q) : null);
 	$funcionario = $rowNameAlm["funcionario"];
 	$cargo = $rowNameAlm["nomcargo"];
 

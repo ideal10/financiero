@@ -3,7 +3,7 @@
 require('fpdf.php');
 require('comun.inc');
 require('funciones.inc');
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
    date_default_timezone_set("America/Bogota");
 //*****las variables con los contenidos***********
 //**********pdf*******
@@ -19,7 +19,7 @@ class PDF extends FPDF
 		$sqlr="select *from configbasica where estado='S'";
 		//echo $sqlr;
 		$res=mysqli_query($linkbd,$sqlr);
-		while($row=mysqli_fetch_row($res))
+		while($row=($res ? mysqli_fetch_row($res) : null))
 		{
 			$nit=$row[0];
 			$rs=$row[1];
@@ -86,7 +86,7 @@ class PDF extends FPDF
 }
 $pdf=new PDF('P','mm','Letter'); 
 $pdf->AliasNbPages();
-for ($x=0;$x< count($_POST['dclase']);$x++)
+for ($x=0;$x< count(is_array($_POST['dclase'] ?? null) ? $_POST['dclase'] : []);$x++)
 	{
 	
 	$pdf->AddPage();
@@ -100,7 +100,7 @@ for ($x=0;$x< count($_POST['dclase']);$x++)
 	$pdf->cell(125);
 	$pdf->cell(27,8,'VALOR: ',0,0,'R');
 	$pdf->RoundedRect(161, 46 ,48 , 8, 2,'');
-	$pdf->cell(45,8,'$'.number_format($_POST['dvalor'][$x],2),0,0,'R');
+	$pdf->cell(45,8,'$'.number_format((float)($_POST['dvalor'][$x] ?? 0),2),0,0,'R');
 
 	$pdf->ln(15);
 
@@ -146,7 +146,7 @@ for ($x=0;$x< count($_POST['dclase']);$x++)
 	$link=conectar_v7();
 	$sqlr="SELECT * from actipo where estado='S' and codigo='".$_POST['dclase'][$x]."'";
 	$resp = mysqli_query($link,$sqlr);
-	$row =mysqli_fetch_row($resp);
+	$row =($resp ? mysqli_fetch_row($resp) : null);
 
 	$pdf->SetFont('Arial','B',10);
 	$pdf->cell(35.2,5,'Clase:','T',0,'L',1);
@@ -155,7 +155,7 @@ for ($x=0;$x< count($_POST['dclase']);$x++)
 
 	$sqlr="SELECT * from actipo where estado='S' and codigo='".$_POST['dgrupo'][$x]."' and niveluno='".$_POST['dclase'][$x]."'";
 	$resp = mysqli_query($link,$sqlr);
-	$row =mysqli_fetch_row($resp);
+	$row =($resp ? mysqli_fetch_row($resp) : null);
 
 	$pdf->SetFont('Arial','B',10);
 	$pdf->cell(35.2,5,'Grupo:','T',0,'L',1);
@@ -164,7 +164,7 @@ for ($x=0;$x< count($_POST['dclase']);$x++)
 
 	$sqlr="SELECT * from actipo where estado='S' and codigo='".$_POST['dtipo'][$x]."' and niveluno='".$_POST['dgrupo'][$x]."' AND niveldos='".$_POST['dclase'][$x]."'";
 	$resp = mysqli_query($link,$sqlr);
-	$row =mysqli_fetch_row($resp);
+	$row =($resp ? mysqli_fetch_row($resp) : null);
 
 	$pdf->SetFont('Arial','B',10);
 	$pdf->cell(35.2,5,'Tipo:','T',0,'L',1);
@@ -173,7 +173,7 @@ for ($x=0;$x< count($_POST['dclase']);$x++)
 
 	$sqlr="SELECT * from acti_prototipo where estado='S' and id='".$_POST['dproto'][$x]."'";
 	$resp = mysqli_query($link,$sqlr);
-	$row =mysqli_fetch_row($resp);
+	$row =($resp ? mysqli_fetch_row($resp) : null);
 
 	$pdf->SetFont('Arial','B',10);
 	$pdf->cell(35.2,5,'Prototipo:','T',0,'L',1);
@@ -182,7 +182,7 @@ for ($x=0;$x< count($_POST['dclase']);$x++)
 
 	$sqlr="Select * from planacareas where planacareas.estado='S' and codarea='".$_POST['darea'][$x]."'";
 	$resp = mysqli_query($link,$sqlr);
-	$row =mysqli_fetch_row($resp);
+	$row =($resp ? mysqli_fetch_row($resp) : null);
 
 	$pdf->SetFont('Arial','B',10);
 	$pdf->cell(35.2,5,'Area:','T',0,'L',1);
@@ -191,7 +191,7 @@ for ($x=0;$x< count($_POST['dclase']);$x++)
 
 	$sqlr="Select * from actiubicacion where estado='S' and id_cc='".$_POST['dubi'][$x]."'";
 	$resp = mysqli_query($link,$sqlr);
-	$row =mysqli_fetch_row($resp);
+	$row =($resp ? mysqli_fetch_row($resp) : null);
 
 	$pdf->SetFont('Arial','B',10);
 	$pdf->cell(35.2,5,'Ubicacion:','T',0,'L',1);
@@ -200,7 +200,7 @@ for ($x=0;$x< count($_POST['dclase']);$x++)
 
 	$sqlr="select *from centrocosto where estado='S' and id_cc='".$_POST['dccs'][$x]."'";
 	$resp = mysqli_query($link,$sqlr);
-	$row =mysqli_fetch_row($resp);
+	$row =($resp ? mysqli_fetch_row($resp) : null);
 
 	$pdf->SetFont('Arial','B',10);
 	$pdf->cell(35.2,5,'Centro de Costos:','T',0,'L',1);
@@ -209,7 +209,7 @@ for ($x=0;$x< count($_POST['dclase']);$x++)
 
 	$sqlr="select estadoactivo from acticrearact_det where codigo='".$_POST['orden']."' and tipo_mov='101'";
 	$resp = mysqli_query($link,$sqlr);
-	$row =mysqli_fetch_row($resp);
+	$row =($resp ? mysqli_fetch_row($resp) : null);
 
 	$pdf->SetFont('Arial','B',10);
 	$pdf->cell(35.2,5,'Estado:','T',0,'L',1);
@@ -218,7 +218,7 @@ for ($x=0;$x< count($_POST['dclase']);$x++)
 
 	$sqlrTercero="SELECT tercero FROM acticrearact_det_responsable WHERE tercero != '' AND placa='".$_POST['dplaca'][$x]."'";
 	$resp = mysqli_query($link,$sqlrTercero);
-	$row =mysqli_fetch_row($resp);
+	$row =($resp ? mysqli_fetch_row($resp) : null);
 
 	$nombre = "";
 	$nombre = buscatercero($row[0]);

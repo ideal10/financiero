@@ -4,7 +4,7 @@
 	require "funciones.inc";
     require "funcionesSP.inc.php";
 	date_default_timezone_set("America/Bogota");
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
     class MYPDF extends TCPDF {
 
@@ -18,7 +18,7 @@
 			$sqlr="select *from configbasica where estado='S' ";
 			//echo $sqlr;
 			$res=mysqli_query($linkbd, $sqlr);
-			while($row=mysqli_fetch_row($res))
+			while($row=($res ? mysqli_fetch_row($res) : null))
 			{
 				$nit=$row[0];
 				$rs=$row[1];
@@ -77,7 +77,7 @@
 			$fecha = date("Y-m-d H:i:s");
 			$ip = $_SERVER['REMOTE_ADDR'];
 			$useri = $_POST['user'];
-			while($row=mysqli_fetch_row($resp))
+			while($row=($resp ? mysqli_fetch_row($resp) : null))
 			{
 				$direcc=strtoupper($row[0]);
 				$telefonos=$row[1];
@@ -132,7 +132,7 @@
 				"Contribucción",
 				"Valor a pagar"
             );
-            $num_headers = count($header);
+            $num_headers = count(is_array($header ?? null) ? $header : []);
             for ($i=0; $i < $num_headers; $i++) { 
                 $this->Cell($w[$i], 7, $header[$i], 0, 0, 'C', 1);
             }
@@ -150,11 +150,11 @@
                 $this->Cell($w[1], 6, $row[1], '', 0, 'C', $fill);
                 $this->Cell($w[2], 6, $row[2], '', 0, 'C', $fill);
                 $this->Cell($w[3], 6, $row[3], '', 0, 'C', $fill);
-                $this->Cell($w[4], 6, '$'.number_format($row[4]), '', 0, 'R', $fill);
-                $this->Cell($w[5], 6, '$'.number_format($row[5]), '', 0, 'R', $fill);
-                $this->Cell($w[6], 6, '$'.number_format($row[6]), '', 0, 'R', $fill);
-                $this->Cell($w[7], 6, '$'.number_format($row[7]), '', 0, 'R', $fill);
-                $this->Cell($w[8], 6, '$'.number_format($row[8]), '', 0, 'R', $fill);
+                $this->Cell($w[4], 6, '$'.number_format((float)($row[4] ?? 0)), '', 0, 'R', $fill);
+                $this->Cell($w[5], 6, '$'.number_format((float)($row[5] ?? 0)), '', 0, 'R', $fill);
+                $this->Cell($w[6], 6, '$'.number_format((float)($row[6] ?? 0)), '', 0, 'R', $fill);
+                $this->Cell($w[7], 6, '$'.number_format((float)($row[7] ?? 0)), '', 0, 'R', $fill);
+                $this->Cell($w[8], 6, '$'.number_format((float)($row[8] ?? 0)), '', 0, 'R', $fill);
                 $this->Ln();
 				
 				if ($row[1] == "TOTALES") {
@@ -168,7 +168,7 @@
             $this->SetFont('helvetica','B',8);
             $this->SetFillColor(245,245,245);
             $this->Cell(array_sum($w)-$w[8], 6, 'TOTAL:', '', 0, 'R');
-            $this->Cell($w[count($w)-1], 6, '$'.number_format($total), '', 0, 'R');
+            $this->Cell($w[count(is_array($w ?? null) ? $w : [])-1], 6, '$'.number_format((float)($total ?? 0)), '', 0, 'R');
         }
     }
     
@@ -219,8 +219,8 @@
         array_push($datos, $princ);
     }
 
-	$countSmall = count($datos);
-	$countLarge = count($datos[0][1]);
+	$countSmall = count(is_array($datos ?? null) ? $datos : []);
+	$countLarge = count(is_array($datos[0][1] ?? null) ? $datos[0][1] : []);
 	for ($i=0; $i < $countSmall; $i++) { 
 
 		for ($j=0; $j < $countLarge; $j++) { 

@@ -7,7 +7,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT nit, razonsocial FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($resp)){
+			while($row=($resp ? mysqli_fetch_row($resp) : null)){
 				$nit = $row[0];
 				$rs = $row[1];
 			}
@@ -81,7 +81,7 @@
 	$pdf->SetFooterMargin(20);
 	$pdf->SetAutoPageBreak(TRUE, 20);
 	$pdf->AddPage();
-	$niter = count($_POST['concepto1']);
+	$niter = count(is_array($_POST['concepto1'] ?? null) ? $_POST['concepto1'] : []);
 	$concolor = 0;
 	$pdf->SetFont('times','',9);
 	for($xy = 0; $xy < $niter; $xy++){

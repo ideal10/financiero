@@ -128,7 +128,7 @@ EOD;
 	$fulanito1 = buscatercero($row1[2]);;
 	$documento1 = $row1[2];
 	$fulanito2 = buscatercero($row1[0]);
-	$documento2 = number_format($row1[0],2,',','.');
+	$documento2 = number_format((float)($row1[0] ?? 0),2,',','.');
 	$detalle = strClean(replaceChar($row1[1]));
 
 	$sqlAlmacen="SELECT funcionario, nomcargo FROM firmaspdf_det WHERE idfirmas='6' AND estado ='S'";
@@ -215,7 +215,7 @@ EOD;
 			$pdf->MultiCell(40,$height,"$row1[5]","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
 			$pdf->MultiCell(33,$height,"$row1[6]","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
 			$pdf->MultiCell(20,$height,"$row1[2]","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-			$pdf->MultiCell(41,$height,"$".number_format($row1[3], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+			$pdf->MultiCell(41,$height,"$".number_format((float)($row1[3] ?? 0), 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
 			$pdf->Ln();
 
 			$total += $row1[3];
@@ -223,7 +223,7 @@ EOD;
 
 		$pdf->SetX(15);
 		$pdf->Cell(203,5,"TOTAL",1,0,'C',0,'',0);
-		$pdf->Cell(41,5,"$".number_format($total, 2),1,0,'R',0,'',0);
+		$pdf->Cell(41,5,"$".number_format((float)($total ?? 0), 2),1,0,'R',0,'',0);
 	}
 	$pdf->ln();
 	$pdf->ln();

@@ -2,7 +2,7 @@
 //V 1000 12/12/16 
 require('fpdf.php');
 require('comun.inc');
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 //*****las variables con los contenidos***********
 //**********pdf*******
@@ -162,7 +162,7 @@ $pdf->SetFont('Arial','',8);
 			 	$pdf->SetFont('Arial','',7);
 				$con=0;
 				$anterior="";
- for($x=0;$x<count($_POST[egresos]);$x++)
+ for($x=0;$x<count(is_array($_POST[egresos] ?? null) ? $_POST[egresos] : []);$x++)
 	 {	
 	  if ($con%2==0)
 	  {$pdf->SetFillColor(255,255,255);

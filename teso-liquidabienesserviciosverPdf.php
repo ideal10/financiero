@@ -5,7 +5,7 @@
     require "funcionesSP.inc.php";
 
 	date_default_timezone_set("America/Bogota");
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
 	class MYPDF extends TCPDF{
 		public function Header(){
@@ -16,7 +16,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr = "SELECT * FROM configbasica WHERE estado='S' ";
 			$res = mysqli_query($linkbd, $sqlr);
-			while($row = mysqli_fetch_row($res)){
+			while($row = ($res ? mysqli_fetch_row($res) : null)){
 				$nit = $row[0];
 				$rs = $row[1];
 				$nalca = $row[6];
@@ -64,7 +64,7 @@
 			$this->SetY(25);
 			$this->cell(248,8,'TOTAL:   ',0,0,'R');
 			$this->RoundedRect(257.5, 26 ,27, 6, 1,'');
-			$this->cell(26,8,'$'.number_format($_POST['valorcheque'],2,",","."),0,0,'R');
+			$this->cell(26,8,'$'.number_format((float)($_POST['valorcheque'] ?? 0),2,",","."),0,0,'R');
 			//**********************************************************
 			$this->SetFont('times','B',10);
 			$this->ln(12);
@@ -80,7 +80,7 @@
 			$fecha = date("Y-m-d H:i:s");
 			$ip = $_SERVER['REMOTE_ADDR'];
 			$useri = $_POST['user'];
-			while($row = mysqli_fetch_row($resp)){
+			while($row = ($resp ? mysqli_fetch_row($resp) : null)){
 				$direcc = strtoupper($row[0]);
 				$telefonos = $row[1];
 				$dirweb = strtoupper($row[3]);
@@ -184,8 +184,8 @@
 	$cont=0;
 	$pdf->ln(6);
     $arrDetalle = $_POST['detalle'];
-    $rows = count($arrDetalle);
-    $total = '$'.number_format($_POST['totalcf']);
+    $rows = count(is_array($arrDetalle ?? null) ? $arrDetalle : []);
+    $total = '$'.number_format((float)($_POST['totalcf'] ?? 0));
     $totalLetras = $_POST['letras'];
 	for($i=0;$i<$rows;$i++){
 			$vv=$pdf->gety();//echo $vv."<br>";
@@ -214,7 +214,7 @@
 			$pdf->MultiCell(40.8,$altura,strtoupper($strIngreso),0,'C',true,0,80,'',true,0,false,true,0,'L',false);
 			$pdf->MultiCell(40.8,$altura,strtoupper($strCentroCosto),0,'C',true,0,140,'',true,0,false,true,0,'',false);
 			$pdf->MultiCell(53.8,$altura,$strFuente,0,'L',true,0,211,'',true,0,false,true,0,'L',false);
-			$pdf->MultiCell(38,$altura,"$".number_format($intValor,2,",","."),0,'R',true,0,250,'',true,0,false,true,0,'L',false);
+			$pdf->MultiCell(38,$altura,"$".number_format((float)($intValor ?? 0),2,",","."),0,'R',true,0,250,'',true,0,false,true,0,'L',false);
 	}
 
     
@@ -231,7 +231,7 @@
     $pdf->cell(38,4,'Total: '.$total,'LTBR',0,'R',0);
     $pdf->ln(6);
 
-    if(count($_POST['ddescuentos'])!= 0)
+    if(count(is_array($_POST['ddescuentos'] ?? null) ? $_POST['ddescuentos'] : [])!= 0)
 	{
 		$y=$pdf->GetY();
 		$pdf->SetY($y);
@@ -254,7 +254,7 @@
 		$pdf->SetFont('helvetica','',6);
 		$cont=0;
 		$pdf->ln(1);
-		for($x=0;$x<count($_POST['ddescuentos']);$x++)
+		for($x=0;$x<count(is_array($_POST['ddescuentos'] ?? null) ? $_POST['ddescuentos'] : []);$x++)
 		{
 			$pdf->ln(3.5);
 			if ($con%2==0){$pdf->SetFillColor(255,255,255);}
@@ -262,7 +262,7 @@
 			$pdf->Cell(41,3,''.$_POST['ddescuentos'][$x],'',0,'C',1);
 			$pdf->Cell(141,3,''.$_POST['dndescuentos'][$x],'',0,'L',1);
 			$pdf->Cell(35,3,''.$_POST['dporcentajes'][$x].'%','',0,'C',1);
-			$pdf->Cell(60,3,'$'.number_format($_POST['ddesvalores'][$x],2),'',0,'R',1);
+			$pdf->Cell(60,3,'$'.number_format((float)($_POST['ddesvalores'][$x] ?? 0),2),'',0,'R',1);
 			$con=$con+1;
 		}
 	}

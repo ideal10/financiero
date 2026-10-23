@@ -4,7 +4,7 @@
 	require "funciones.inc";
     require 'funcionesSP.inc.php';
 	date_default_timezone_set("America/Bogota");
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	class MYPDF extends TCPDF {
         protected $last_page_flag = false;
 
@@ -18,7 +18,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT * FROM configbasica WHERE estado='S'";
 			$res=mysqli_query($linkbd, $sqlr);
-			while($row=mysqli_fetch_row($res)) {
+			while($row=($res ? mysqli_fetch_row($res) : null)) {
 				$nit = $row[0];
 				$rs  = $row[1];
 			}
@@ -47,7 +47,7 @@
             $this->SetFont('helvetica','B',9);
 			$this->SetY(10);
 			$this->SetX(167);
-			$this->Cell(30,7," FECHA: ". date_format(date_create(FECHA),'d/m/Y'),"L",0,'L');
+			$this->Cell(30,7," FECHA: ". ((($__d = date_create(FECHA)) !== false) ? date_format($__d, 'd/m/Y') : ""),"L",0,'L');
 			$this->SetY(17);
 			$this->SetX(167);
             $this->Cell(35,6,"","L",0,'L');
@@ -76,7 +76,7 @@
             $cedula = $_SESSION['cedulausu'];
 			$fecha = date("Y-m-d H:i:s");
 			$ip = $_SERVER['REMOTE_ADDR'];
-			while($row=mysqli_fetch_row($resp))
+			while($row=($resp ? mysqli_fetch_row($resp) : null))
 			{
 				$direcc=strtoupper($row[0]);
 				$telefonos=$row[1];
@@ -94,7 +94,7 @@
 
             $sqlr = "SELECT orden FROM configbasica";
             $resr = mysqli_query($linkbd, $sqlr);
-            $rowr = mysqli_fetch_array($resr);
+            $rowr = ($resr ? mysqli_fetch_array($resr) : null);
             
             $tipoEntidad = $rowr['orden'];
 
@@ -173,15 +173,15 @@
 
 
             $sql_funcion = "SELECT id FROM ccpet_funciones WHERE nombre = 'Solicitud Cdp'";
-            $row_funcion = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_funcion));
+            $row_funcion = (($__q = mysqli_query($linkbd, $sql_funcion)) ? mysqli_fetch_assoc($__q) : null);
             $sql_auditoria = "SELECT usuario FROM ccpet_auditoria WHERE ccpet_funciones_id = $row_funcion[id] AND consecutivo = '$_POST[consecutivo]'";
-            $row_auditoria = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_auditoria));
+            $row_auditoria = (($__q = mysqli_query($linkbd, $sql_auditoria)) ? mysqli_fetch_assoc($__q) : null);
             if ($row_auditoria["usuario"] != "") {
                 $strUsuario = $row_auditoria["usuario"];
             } else {
                 $sqlrcc="SELECT * FROM `usuarios` WHERE `cc_usu` = '$cedula'";
                 $respcc=mysqli_query($linkbd, $sqlrcc);
-                $rowcc=mysqli_fetch_row($respcc);
+                $rowcc=($respcc ? mysqli_fetch_row($respcc) : null);
                 $strUsuario = $rowcc[1];
             }
 
@@ -238,33 +238,33 @@
     //version cuentas
     $solicitudCdpId = $_POST["id"];
     $sql_cuentas_fun = "SELECT cuenta, cpc, fuente, valor FROM plan_solicitud_cdp_det WHERE id_solicitud_cdp = $solicitudCdpId AND indicador = ''";
-    $row_cuentas_fun = mysqli_fetch_all(mysqli_query($linkbd, $sql_cuentas_fun), MYSQLI_ASSOC);
+    $row_cuentas_fun = (($__q = mysqli_query($linkbd, $sql_cuentas_fun)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
     $cuentasFun = $row_cuentas_fun;
 
     $sql_cuentas_inv = "SELECT s.indicador AS codIndicador,s.meta as codMeta, b.codigo AS bpin, s.fuente AS codFuente, s.cuenta, s.valor FROM plan_solicitud_cdp_det AS s LEFT JOIN ccpproyectospresupuesto AS b ON s.id_bpin = b.id WHERE s.id_solicitud_cdp = $solicitudCdpId AND s.indicador != ''";
-    $row_cuentas_inv = mysqli_fetch_all(mysqli_query($linkbd, $sql_cuentas_inv), MYSQLI_ASSOC);
+    $row_cuentas_inv = (($__q = mysqli_query($linkbd, $sql_cuentas_inv)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
     $cuentasInv = $row_cuentas_inv;
 
     $nombreArea = strtoupper($_POST["areaSolicitante"]);
     $codArea = $_POST["codArea"];
     $sql_cargo = "SELECT codcargo, nombrecargo FROM planaccargos WHERE codpadre = 1 AND dependencia = $codArea AND estado = 'S'";
-    $row_cargo = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_cargo));
+    $row_cargo = (($__q = mysqli_query($linkbd, $sql_cargo)) ? mysqli_fetch_assoc($__q) : null);
     $cargo = $row_cargo["nombrecargo"] != "" ? $row_cargo["nombrecargo"] : "";
     $cargo = strtoupper($cargo);
     $codCargo = $row_cargo["codcargo"] != "" ? $row_cargo["codcargo"] : "";
 
     $sql_documento = "SELECT cedulanit FROM planestructura_terceros WHERE codcargo = '$codCargo' AND estado = 'S'";
-    $row_documento = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_documento));
+    $row_documento = (($__q = mysqli_query($linkbd, $sql_documento)) ? mysqli_fetch_assoc($__q) : null);
     $documento = $row_documento["cedulanit"] != "" ? $row_documento["cedulanit"] : "";
 
     $sql_nombre = "SELECT CONCAT(nombre1, ' ', nombre2, ' ', apellido1, ' ', apellido2) AS nombre FROM terceros WHERE cedulanit = '$documento'";
-    $row_nombre = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_nombre));
+    $row_nombre = (($__q = mysqli_query($linkbd, $sql_nombre)) ? mysqli_fetch_assoc($__q) : null);
     $nombre = preg_replace("/\s+/", " ", trim($row_nombre["nombre"]));
     $nombre = strtoupper($nombre);
 
     $sqlr = "SELECT tipo_entidad, orden FROM configbasica";
     $resr = mysqli_query($linkbd, $sqlr);
-    $rowr = mysqli_fetch_array($resr);
+    $rowr = ($resr ? mysqli_fetch_array($resr) : null);
     $orden = $rowr['tipo_entidad'];
     if ($orden == 'RG') {
         $nombre = '';
@@ -274,13 +274,13 @@
     if($rowr['orden'] == 'Mnpal'){
         $sqlr = "SELECT * FROM planaccargos WHERE nombrecargo LIKE '%ALCALDE%' AND estado = 'S'";
         $resr = mysqli_query($linkbd, $sqlr);
-        $rowr = mysqli_fetch_array($resr);
+        $rowr = ($resr ? mysqli_fetch_array($resr) : null);
         $codCargo = $rowr['codcargo'];
         $sql_documento = "SELECT cedulanit FROM planestructura_terceros WHERE codcargo = '$codCargo' AND estado = 'S'";
-        $row_documento = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_documento));
+        $row_documento = (($__q = mysqli_query($linkbd, $sql_documento)) ? mysqli_fetch_assoc($__q) : null);
         $documento = $row_documento["cedulanit"] != "" ? $row_documento["cedulanit"] : "";
         $sql_nombre = "SELECT CONCAT(nombre1, ' ', nombre2, ' ', apellido1, ' ', apellido2) AS nombre FROM terceros WHERE cedulanit = '$documento'";
-        $row_nombre = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_nombre));
+        $row_nombre = (($__q = mysqli_query($linkbd, $sql_nombre)) ? mysqli_fetch_assoc($__q) : null);
         $nombre = preg_replace("/\s+/", " ", trim($row_nombre["nombre"]));
         $nombre = strtoupper($nombre);
         $cargo = $rowr['nombrecargo'] != "" ? $rowr['nombrecargo'] : "ALCALDE";
@@ -308,12 +308,12 @@
     if ($tipoPresupuesto == 1) {
         $fun = "X";
         $sql_version = "SELECT MAX(version) AS version FROM cuentasccpet";
-        $row_version = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_version));
+        $row_version = (($__q = mysqli_query($linkbd, $sql_version)) ? mysqli_fetch_assoc($__q) : null);
         $version = $row_version["version"];
 
         $tipoGasto = $_POST["tipoGasto"];
         $sql_tipo_gasto = "SELECT nombre FROM cuentasccpet WHERE codigo = '$tipoGasto' AND nivel = 3 AND version = $version";
-        $row_tipo_gasto = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_tipo_gasto));
+        $row_tipo_gasto = (($__q = mysqli_query($linkbd, $sql_tipo_gasto)) ? mysqli_fetch_assoc($__q) : null);
         $nombreGasto = strtoupper($row_tipo_gasto["nombre"]);
     } else if ($tipoPresupuesto == 2) {
         $inv = "X";
@@ -332,7 +332,7 @@
     }
 
     $sql_dependencia = "SELECT d.nombre AS nombre_dependencia FROM plan_solicitud_cdp_det AS s INNER JOIN pptoseccion_presupuestal AS d ON s.dependencia = d.id_seccion_presupuestal WHERE s.id_solicitud_cdp = '$_POST[id]' LIMIT 1";
-    $row_dependencia = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_dependencia));
+    $row_dependencia = (($__q = mysqli_query($linkbd, $sql_dependencia)) ? mysqli_fetch_assoc($__q) : null);
     $nomDependencia = $row_dependencia["nombre_dependencia"];
 
     $arrCodigoSectorial = [];
@@ -345,11 +345,11 @@
     LEFT JOIN cuipo_sec_prog_gastos ga ON det.id_sectorial_gasto = ga.codigo
     WHERE det.id_solicitud_cdp = '$_POST[id]'";
     if($codSector == 19){
-        $arrRequest = mysqli_fetch_all(mysqli_query($linkbd, $sql), MYSQLI_ASSOC);
-        $arrCodigoSectorial = array_values(array_filter($arrRequest,function($e){return $e['sectorial_detalle'] != 0;}));
-        $arrCodigoSectorialGasto = array_values(array_filter($arrRequest,function($e){return $e['sectorial_gasto'] != 0;}));
+        $arrRequest = (($__q = mysqli_query($linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
+        $arrCodigoSectorial = array_values(array_filter(is_array($arrRequest ?? null) ? $arrRequest : [],function($e){return $e['sectorial_detalle'] != 0;}));
+        $arrCodigoSectorialGasto = array_values(array_filter(is_array($arrRequest ?? null) ? $arrRequest : [],function($e){return $e['sectorial_gasto'] != 0;}));
     }else if($codSector == 22){
-        $arrCodigoSectorial = mysqli_fetch_all(mysqli_query($linkbd, $sql), MYSQLI_ASSOC);
+        $arrCodigoSectorial = (($__q = mysqli_query($linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
     }
 
     $pdf->SetFont('helvetica','B',9);
@@ -463,7 +463,7 @@
     $nombres = [];
     if (!empty($cuentasFun)) {
         $sql_version_cuentas = "SELECT MAX(version) AS version FROM cuentasccpet";
-        $row_version_cuentas = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_version_cuentas));
+        $row_version_cuentas = (($__q = mysqli_query($linkbd, $sql_version_cuentas)) ? mysqli_fetch_assoc($__q) : null);
         $versionCuentas = $row_version_cuentas["version"];
 
         $pdf->SetFont('helvetica','B',8);
@@ -492,11 +492,11 @@
             $cuenta = $partsCuenta[0];
 
             $sql = "SELECT nombre FROM cuentasccpet WHERE codigo = '$cuenta' AND version = $version";
-            $row = mysqli_fetch_assoc(mysqli_query($linkbd, $sql));
+            $row = (($__q = mysqli_query($linkbd, $sql)) ? mysqli_fetch_assoc($__q) : null);
 
             if($partsCuenta[1] != ''){
                 $sqlAux = "SELECT nombre_auxiliar FROM cuentasccpet WHERE codigo = '$cuenta' AND codigo_auxiliar = '$partsCuenta[1]' AND version = $version";
-                $row_aux = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlAux));
+                $row_aux = (($__q = mysqli_query($linkbd, $sqlAux)) ? mysqli_fetch_assoc($__q) : null);
                 return $row["nombre"]." - ".$row_aux["nombre_auxiliar"];
             }
             return $row["nombre"];
@@ -514,7 +514,7 @@
             $nameCuenta = search_name_cuenta($versionCuentas, $fun["cuenta"]);
             $nombres [$fun["cuenta"]] = $nameCuenta;
             $sql_fuentes = "SELECT nombre FROM ccpet_fuentes_cuipo WHERE codigo_fuente = '$fun[fuente]'";
-            $row_fuentes = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_fuentes));
+            $row_fuentes = (($__q = mysqli_query($linkbd, $sql_fuentes)) ? mysqli_fetch_assoc($__q) : null);
             $nomFuente = $row_fuentes["nombre"];
             $nombres[$fun["fuente"]] = $nomFuente;
 
@@ -527,7 +527,7 @@
             $pdf->MultiCell(25,18,"$fun[cuenta] - $nameCuenta","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(15,18,"$fun[cpc]","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(25,18,"$fun[fuente] - $nomFuente","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(25,18,"$".number_format($fun["valor"], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(25,18,"$".number_format((float)($fun["valor"] ?? 0), 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->ln();
             $fill = !$fill;
 
@@ -566,23 +566,23 @@
             $bpin = $inv["bpin"];
             $codSector = substr($codIndicador, 0, 2);
             $sql_sector = "SELECT nombre FROM ccpetsectores WHERE codigo = '$codSector'";
-            $row_sector = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_sector));
+            $row_sector = (($__q = mysqli_query($linkbd, $sql_sector)) ? mysqli_fetch_assoc($__q) : null);
             $nomSector = $row_sector["nombre"];
             $codPrograma = substr($codIndicador, 0, 4);
             $sql_programa = "SELECT nombre, codigo_subprograma, nombre_subprograma FROM ccpetprogramas WHERE codigo LIKE '$codPrograma'";
-            $row_programa = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_programa));
+            $row_programa = (($__q = mysqli_query($linkbd, $sql_programa)) ? mysqli_fetch_assoc($__q) : null);
             $nomPrograma = $row_programa["nombre"];
             $codSubPrograma = $codPrograma.$row_programa["codigo_subprograma"];
             $nomSubPrograma = $row_programa["nombre_subprograma"];
             $codProducto = substr($codIndicador, 0, 7);
             $sql_producto = "SELECT DISTINCT producto AS nombre FROM ccpetproductos WHERE cod_producto LIKE '$codProducto'";
-            $row_producto = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_producto));
+            $row_producto = (($__q = mysqli_query($linkbd, $sql_producto)) ? mysqli_fetch_assoc($__q) : null);
             $nomProducto = $row_producto["nombre"];
             $sql_indicador = "SELECT indicador_producto AS nombre FROM ccpetproductos WHERE codigo_indicador LIKE '$codIndicador'";
-            $row_indicador = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_indicador));
+            $row_indicador = (($__q = mysqli_query($linkbd, $sql_indicador)) ? mysqli_fetch_assoc($__q) : null);
             $nomIndicador = $row_indicador["nombre"];
             $sql_bpin = "SELECT nombre FROM ccpproyectospresupuesto WHERE codigo = '$bpin' AND vigencia = '$vigencia'";
-            $row_bpin = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_bpin));
+            $row_bpin = (($__q = mysqli_query($linkbd, $sql_bpin)) ? mysqli_fetch_assoc($__q) : null);
             $nomBpin = $row_bpin["nombre"];
 
             $nombres[$bpin] = $nomBpin;
@@ -597,14 +597,14 @@
             WHERE cab.vigencia = $vigencia AND pro.bpin = '$bpin' AND det.indicador = '$codIndicador'
             AND det.codigo = '$meta'";
 
-            $requestMeta = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlMeta));
+            $requestMeta = (($__q = mysqli_query($linkbd, $sqlMeta)) ? mysqli_fetch_assoc($__q) : null);
             if(!empty($requestMeta)){
                 $nombreMeta = $requestMeta['nombre'];
                 $nombres[$meta] = $nombreMeta;
             }
 
             $sql_fuentes = "SELECT nombre FROM ccpet_fuentes_cuipo WHERE codigo_fuente = '$inv[codFuente]'";
-            $row_fuentes = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_fuentes));
+            $row_fuentes = (($__q = mysqli_query($linkbd, $sql_fuentes)) ? mysqli_fetch_assoc($__q) : null);
             $nomFuente = $row_fuentes["nombre"];
             $nombres[$inv["codFuente"]] = $nomFuente;
 
@@ -620,7 +620,7 @@
             $pdf->MultiCell(20,18,"$inv[codFuente] - $nomFuente","LRBT",'J',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->SetFont('helvetica','',6);
             $pdf->MultiCell(20,18,$inv["cuenta"],"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(20,18,"$".number_format($inv["valor"], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(20,18,"$".number_format((float)($inv["valor"] ?? 0), 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
 
             $pdf->ln();
             $fill = !$fill;
@@ -635,7 +635,7 @@
     $pdf->SetFont('helvetica','',7);
     $sqlr="SELECT formato_rubro FROM configbasica WHERE estado='S'";
     $resultr=mysqli_query($linkbd,$sqlr);
-    $rowr=mysqli_fetch_assoc($resultr);
+    $rowr=($resultr ? mysqli_fetch_assoc($resultr) : null);
     $formato_rubro=$rowr["formato_rubro"];
 
     $rubroAcumulado = [];
@@ -656,7 +656,7 @@
                 $codPrograma = substr($codIndicador, 0, 4);
                 $programa = substr($codIndicador, 2, 2);
                 $sql_programa = "SELECT codigo_subprograma FROM ccpetprogramas WHERE codigo LIKE '$codPrograma'";
-                $row_programa = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_programa));
+                $row_programa = (($__q = mysqli_query($linkbd, $sql_programa)) ? mysqli_fetch_assoc($__q) : null);
                 $subPrograma = $row_programa["codigo_subprograma"];
                 $producto = substr($codIndicador, 4, 3);
                 $indicador = substr($codIndicador, 7, 2);
@@ -701,7 +701,7 @@
 
         $pdf->MultiCell(65,10,$armadoNumero,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(100,10,$nombreRubro,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(25,10,"$".number_format($valorTotal, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(25,10,"$".number_format((float)($valorTotal ?? 0), 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
 
         $getY = $pdf->getY();
@@ -711,7 +711,7 @@
     }
 
     $pdf->MultiCell(165,5,"VALOR TOTAL:","LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
-    $pdf->MultiCell(25,5,"$".number_format($_POST["valorTotal"], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+    $pdf->MultiCell(25,5,"$".number_format((float)($_POST["valorTotal"] ?? 0), 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
 
     $pdf->ln();
     $pdf->ln();
@@ -772,7 +772,7 @@
         $pdf->MultiCell(30,5,"Total","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->SetFont('helvetica','',9);
         $pdf->SetFillColor(255,255,255);
-        $pdf->MultiCell(160,5,"$".number_format($vigenciasFuturas["total"],2),"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(160,5,"$".number_format((float)($vigenciasFuturas["total"] ?? 0),2),"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
 
         $pdf->ln();
 
@@ -799,7 +799,7 @@
             $pdf->MultiCell(38,$h,$det["sector"],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(38,$h,$det["fuente"],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(38,$h,$det["proyecto"],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(38,$h,"$".number_format($det["valor"],2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(38,$h,"$".number_format((float)($det["valor"] ?? 0),2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->ln();
             $getY = $pdf->getY();
             if ($getY > 190) {

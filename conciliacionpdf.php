@@ -1,7 +1,7 @@
 <?php
 	require_once("tcpdf/tcpdf_include.php");    
 	require('comun.inc');
-	session_start();	
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	date_default_timezone_set("America/Bogota");
     class MYPDF extends TCPDF 
 	{
@@ -11,7 +11,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr="select *from configbasica where estado='S'";
 			$res=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($res))
+			while($row=($res ? mysqli_fetch_row($res) : null))
 			{
 				$nit=$row[0];
 				$rs=$row[1];
@@ -50,7 +50,7 @@
 			$fecha = date("Y-m-d H:i:s");
 			$ip = $_SERVER['REMOTE_ADDR'];
 			$useri = $_POST['user'];
-			while($row=mysqli_fetch_row($resp))
+			while($row=($resp ? mysqli_fetch_row($resp) : null))
 			{
 				$direcc=strtoupper($row[0]);
 				$telefonos=$row[1];
@@ -122,45 +122,45 @@
 	$pdf->SetFont('helvetica','B',8);
     $pdf->Cell(32,5,'Saldo Extracto Banco:',0,0,'L',1);
 	$pdf->SetFont('helvetica','',7);
-    $pdf->Cell(27,5,'$ '.number_format($_POST['extractofis'],2),0,1,'L',0);
+    $pdf->Cell(27,5,'$ '.number_format((float)($_POST['extractofis'] ?? 0),2),0,1,'L',0);
 	$pdf->ln(1);
 
     $pdf->Cell(0.1);  
     $pdf->SetFont('helvetica','B',8);
     $pdf->Cell(24,5,'Saldo I Libros:',0,0,'L',1);
     $pdf->SetFont('helvetica','',7);
-    $pdf->Cell(45,5,'$ '.number_format($_POST['saldoini'],2),0,0,'L',0);
+    $pdf->Cell(45,5,'$ '.number_format((float)($_POST['saldoini'] ?? 0),2),0,0,'L',0);
 	$pdf->SetFont('helvetica','B',8);
     $pdf->Cell(24,5,'Saldo F Libros:',0,0,'L',1);
     $pdf->SetFont('helvetica','',7);
     $pdf->Cell(0.1);
-    $pdf->Cell(38,6,'$ '.number_format($_POST['saldofin'],2),0,0,'L',0);
+    $pdf->Cell(38,6,'$ '.number_format((float)($_POST['saldofin'] ?? 0),2),0,0,'L',0);
 	$pdf->SetFont('helvetica','B',8);
     $pdf->Cell(32,5,'Saldo Extracto Calc:',0,0,'L',1);
     $pdf->SetFont('helvetica','',7);
-    $pdf->Cell(27,6,'$ '.number_format($_POST['extracto'],2,".",","),0,1,'L',0);
+    $pdf->Cell(27,6,'$ '.number_format((float)($_POST['extracto'] ?? 0),2,".",","),0,1,'L',0);
 
     $pdf->SetFont('helvetica','B',8);
     $pdf->Cell(24,5,'(-)Debitos C:',0,0,'L',1);
     $pdf->SetFont('helvetica','',7);
-    $pdf->Cell(45,6,'$ '.number_format($_POST['cdebitos'],2,".",","),0,0,'L',0);
+    $pdf->Cell(45,6,'$ '.number_format((float)($_POST['cdebitos'] ?? 0),2,".",","),0,0,'L',0);
     $pdf->SetFont('helvetica','B',8);
     $pdf->Cell(24,5,'(+)Creditos C:',0,0,'L',1);
     $pdf->SetFont('helvetica','',7);	
-    $pdf->Cell(38,6,'$ '.number_format($_POST['ccreditos'],2,".",","),0,0,'L',0);
+    $pdf->Cell(38,6,'$ '.number_format((float)($_POST['ccreditos'] ?? 0),2,".",","),0,0,'L',0);
 	$pdf->SetFont('helvetica','B',8);
     $pdf->Cell(32,5,'Diferencia:',0,0,'L',1);
     $pdf->SetFont('helvetica','',7);	
-    $pdf->Cell(27,6,'$ '.number_format($_POST['difextracto'],2,".",","),0,1,'L',0);
+    $pdf->Cell(27,6,'$ '.number_format((float)($_POST['difextracto'] ?? 0),2,".",","),0,1,'L',0);
     
     $pdf->SetFont('helvetica','B',8);
     $pdf->Cell(24,5,'(-)Debitos NC:',0,0,'L',1);
     $pdf->SetFont('helvetica','',7);
-    $pdf->Cell(45,6,'$ '.number_format($_POST['debnc'],2,".",","),0,0,'L',0);
+    $pdf->Cell(45,6,'$ '.number_format((float)($_POST['debnc'] ?? 0),2,".",","),0,0,'L',0);
     $pdf->SetFont('helvetica','B',8);
     $pdf->Cell(24,5,'(+)Creditos NC:',0,0,'L',1);
     $pdf->SetFont('helvetica','',7);	
-    $pdf->Cell(38,6,'$ '.number_format($_POST['crednc'],2,".",","),0,0,'L',0);
+    $pdf->Cell(38,6,'$ '.number_format((float)($_POST['crednc'] ?? 0),2,".",","),0,0,'L',0);
 	$pdf->SetFont('helvetica','B',8);
 	if ($_POST['difextracto'] != '0' or $_POST['extractofis'] == '0'){
 		$conci = 'NO CONCILIADO';
@@ -208,7 +208,7 @@
 		$pdf->SetFont('helvetica','',6);
 		$pdf->ln(1);
 	}
-    for($y=0;$y<count($_POST['detalles']);$y++)
+    for($y=0;$y<count(is_array($_POST['detalles'] ?? null) ? $_POST['detalles'] : []);$y++)
 	{
         if($vv>=170)
         { 
@@ -232,16 +232,16 @@
 			$pdf->MultiCell(41,$alturas,$_POST['compro2'][$con].' '.$_POST['ncompro'][$con],0,'L',true,0,'','',true,0,false,true,0,'M',true);
 			$pdf->MultiCell(31,$alturas,substr(''.$_POST['dterceros'][$con],0,21),0,'L',true,0,'','',true,0,false,true,0,'M',true);
 			$pdf->MultiCell(25,$alturas,''.$_POST['dcheques'][$con],0,'C',true,0,'','',true,0,false,true,0,'M',true);
-			$pdf->MultiCell(25,$alturas,'$'.number_format($_POST['debitos'][$con],2),0,'R',true,0,'','',true,0,false,true,0,'M',true);
-			$pdf->MultiCell(26,$alturas,'$'.number_format($_POST['creditos'][$con],2),0,'R',true,1,'','',true,0,false,true,0,'M',true); 
+			$pdf->MultiCell(25,$alturas,'$'.number_format((float)($_POST['debitos'][$con] ?? 0),2),0,'R',true,0,'','',true,0,false,true,0,'M',true);
+			$pdf->MultiCell(26,$alturas,'$'.number_format((float)($_POST['creditos'][$con] ?? 0),2),0,'R',true,1,'','',true,0,false,true,0,'M',true); 
 		}
 		$con++;
 	}
     $pdf->ln(2);
     $pdf->Cell(140,5,'Total','T',0,'R');
     $pdf->SetX(150);
-	$pdf->Cell(25,5,'$'.number_format($_POST['debnc'],2,".",","),'T',0,'C');
-	$pdf->Cell(26,5,'$'.number_format($_POST['crednc'],2,".",","),'T',0,'C');
+	$pdf->Cell(25,5,'$'.number_format((float)($_POST['debnc'] ?? 0),2,".",","),'T',0,'C');
+	$pdf->Cell(26,5,'$'.number_format((float)($_POST['crednc'] ?? 0),2,".",","),'T',0,'C');
 	$pdf->ln(5);
 	$checkbox = ($_POST['cbox2'] == 'on') ? '1' : '0';
 	if ($checkbox == '1'){
@@ -279,7 +279,7 @@
 			$pdf->ln(1);
 		
 		$con = 0;
-		$tam =count($_POST['detalles']);
+		$tam =count(is_array($_POST['detalles'] ?? null) ? $_POST['detalles'] : []);
 		for($yz=0;$yz<$tam;$yz++)
 		{
 			if($vv>=170)
@@ -304,8 +304,8 @@
 				$pdf->MultiCell(41,$alturas,$_POST['compro2'][$con].' '.$_POST['ncompro'][$con],0,'L',true,0,'','',true,0,false,true,0,'M',true);
 				$pdf->MultiCell(31,$alturas,substr(''.$_POST['dterceros'][$con],0,21),0,'L',true,0,'','',true,0,false,true,0,'M',true);
 				$pdf->MultiCell(25,$alturas,''.$_POST['dcheques'][$con],0,'C',true,0,'','',true,0,false,true,0,'M',true);
-				$pdf->MultiCell(25,$alturas,'$'.number_format($_POST['debitos'][$con],2),0,'R',true,0,'','',true,0,false,true,0,'M',true);
-				$pdf->MultiCell(26,$alturas,'$'.number_format($_POST['creditos'][$con],2),0,'R',true,1,'','',true,0,false,true,0,'M',true); 
+				$pdf->MultiCell(25,$alturas,'$'.number_format((float)($_POST['debitos'][$con] ?? 0),2),0,'R',true,0,'','',true,0,false,true,0,'M',true);
+				$pdf->MultiCell(26,$alturas,'$'.number_format((float)($_POST['creditos'][$con] ?? 0),2),0,'R',true,1,'','',true,0,false,true,0,'M',true); 
 				$totald =  $totald + $_POST['debitos'][$con];
 				$totalc =  $totalc + $_POST['creditos'][$con];
 			}
@@ -315,8 +315,8 @@
 			$pdf->ln(2);
 			$pdf->Cell(140,5,'Total','T',0,'R');
 			$pdf->SetX(150);
-			$pdf->Cell(25,5,'$'.number_format($totald,2,".",","),'T',0,'C');
-			$pdf->Cell(26,5,'$'.number_format($totalc,2,".",","),'T',0,'C');
+			$pdf->Cell(25,5,'$'.number_format((float)($totald ?? 0),2,".",","),'T',0,'C');
+			$pdf->Cell(26,5,'$'.number_format((float)($totalc ?? 0),2,".",","),'T',0,'C');
 			$pdf->ln(5);
 		}
 	}

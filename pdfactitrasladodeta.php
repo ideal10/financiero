@@ -5,7 +5,7 @@
 	require_once 'tcpdf/tcpdf_include.php';
 	require 'comun.inc';
 	require 'funciones.inc';
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	date_default_timezone_set("America/Bogota");
 
 	class PDF extends TCPDF{
@@ -15,7 +15,7 @@
 		public function Header(){
 			$linkbd=conectar_v7();
 			$sqlr="SELECT * FROM configbasica WHERE estado='S'";
-			$row=mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
+			$row=(($__q = mysqli_query($linkbd, $sqlr)) ? mysqli_fetch_row($__q) : null);
 			$nit=$row[0];$rs=$row[1];
 			$this->Image('imagenes/escudo.jpg', 20, 12, 25, 25, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);
 			$this->SetFont('helvetica','B',10);
@@ -46,7 +46,7 @@
 			$linkbd=conectar_v7();
 			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($resp)){
+			while($row=($resp ? mysqli_fetch_row($resp) : null)){
 				$direcc=iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",strtoupper($row[0]));
 				$telefonos=$row[1];
 				$dirweb=iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",strtoupper($row[3]));
@@ -102,7 +102,7 @@ EOD;
 	LEFT JOIN acti_prototipo AS pro_des ON acti.prototipo_des = pro_des.id
 	WHERE acti.id=".$_POST['idtras'];
 
-	$rowTraslado=mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
+	$rowTraslado=(($__q = mysqli_query($linkbd, $sqlr)) ? mysqli_fetch_row($__q) : null);
 
 	//Cuerpo del documento
 	$txt = "Fecha, ".@$rowTraslado[0];

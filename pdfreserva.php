@@ -2,7 +2,7 @@
 //V 1000 12/12/16 
 require('fpdf.php');
 require('comun.inc');
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
    date_default_timezone_set("America/Bogota");
 //*****las variables con los contenidos***********
 //**********pdf*******
@@ -117,7 +117,7 @@ $pdf->SetY(46);
 $pdf->cell(125);
 $pdf->cell(27,8,'VALOR: ',0,0,'R');
 $pdf->RoundedRect(161, 46 ,48 , 8, 2,'');
-$pdf->cell(45,8,'$'.number_format($_POST[dvalor][0],2),0,0,'R');
+$pdf->cell(45,8,'$'.number_format((float)($_POST[dvalor][0] ?? 0),2),0,0,'R');
 
 $pdf->ln(15);
 

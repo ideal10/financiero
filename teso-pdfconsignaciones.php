@@ -3,7 +3,7 @@
 	require('comun.inc');
 	require "funciones.inc";
 	date_default_timezone_set("America/Bogota");
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	class MYPDF extends TCPDF 
 	{
 		public function Header() 
@@ -11,7 +11,7 @@
 			$linkbd=conectar_v7();
 			$sqlr="select *from configbasica where estado='S'";
 			$res=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($res))
+			while($row=($res ? mysqli_fetch_row($res) : null))
 			{
 				$nit=$row[0];
 				$rs=$row[1];
@@ -98,7 +98,7 @@
 			$linkbd=conectar_v7();
 			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($resp))
+			while($row=($resp ? mysqli_fetch_row($resp) : null))
 			{
 				$direcc=iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",strtoupper($row[0]));
 				$telefonos=$row[1];
@@ -143,7 +143,7 @@ EOD;
 	}
 	$pdf->AddPage();
 	$con=0;
-	while ($con<count($_POST['dccs']))
+	while ($con<count(is_array($_POST['dccs'] ?? null) ? $_POST['dccs'] : []))
 	{	
 		if ($con%2==0) {$pdf->SetFillColor(245,245,245);}
 		else {$pdf->SetFillColor(255,255,255);}

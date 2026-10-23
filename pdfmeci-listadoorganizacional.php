@@ -2,7 +2,7 @@
 require('fpdf.php');
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 //*****las variables con los contenidos***********
 //**********pdf*******
@@ -17,7 +17,7 @@ class PDF extends FPDF
 	    $linkbd -> set_charset("utf8");
         $sqlr="select *from configbasica where estado='S'";
         $res=mysqli_query($linkbd,$sqlr);
-        while($row=mysqli_fetch_row($res))
+        while($row=($res ? mysqli_fetch_row($res) : null))
         {
             $nit=$row[0];
             $rs=$row[1];
@@ -137,9 +137,9 @@ if($_POST['proceso']!="TODO")
     if ($_POST['proceso']!="TODO"){$crit1=" AND clase='$_POST[proceso]' ";}
     $sqlr="SELECT * FROM meciestructuraorg WHERE estado<>'' ".$crit1." ORDER BY id DESC";
     $resp = mysqli_query($linkbd,$sqlr);
-    $ntr = mysqli_num_rows($resp);
+    $ntr = ($resp ? mysqli_num_rows($resp) : 0);
     $con=1;
-    while ($row =mysqli_fetch_row($resp)) 
+    while ($row =($resp ? mysqli_fetch_row($resp) : null)) 
     {
         switch($row[1])
         {
@@ -177,9 +177,9 @@ if($_POST['proceso']!="TODO")
 
     $sqlr="SELECT * FROM meciestructuraorg WHERE estado<>'' ORDER BY clase DESC";
     $resp = mysqli_query($linkbd,$sqlr);
-    $ntr = mysqli_num_rows($resp);
+    $ntr = ($resp ? mysqli_num_rows($resp) : 0);
     $con=1;
-    while ($row =mysqli_fetch_row($resp)) 
+    while ($row =($resp ? mysqli_fetch_row($resp) : null)) 
     {
         switch($row[1])
         {
@@ -223,7 +223,7 @@ $pdf->ln(10);
 $sqlr="select *from configbasica where estado='S'";
 //echo $sqlr;
 $res=mysqli_query($linkbd,$sqlr);
-while($row=mysqli_fetch_row($res))
+while($row=($res ? mysqli_fetch_row($res) : null))
 {
     $nit=$row[0];
     $rs=$row[6];

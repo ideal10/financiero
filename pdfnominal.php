@@ -2,7 +2,7 @@
 	require_once("tcpdf/tcpdf_include.php");
 	require('comun.inc');
 	require('funciones.inc');
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	date_default_timezone_set("America/Bogota");
 	class MYPDF extends TCPDF 
 	{
@@ -116,7 +116,7 @@ EOD;
 	$pdf->SetFont('helvetica','B',12);
 	$pdf->cell(125);
 	$pdf->cell(27,8,'TOTAL A PAGAR: ',0,0,'R');
-	$pdf->cell(47,8,'$'.number_format($_POST[pdftotalpago],2),1,0,'C',0);
+	$pdf->cell(47,8,'$'.number_format((float)($_POST[pdftotalpago] ?? 0),2),1,0,'C',0);
 	$pdf->ln(10);
 	$pdf->SetFillColor(255,255,255);
 	$pdf->SetFont('helvetica','B',10);
@@ -158,7 +158,7 @@ EOD;
 		else {$pdf->SetFillColor(245,245,245);$x=0;}
 		$pdf->SetFont('helvetica','',10);
 		$pdf->Cell(119,5,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$tipopago),'L',0,'L',1);
-		$pdf->Cell(40,5,'$'.number_format($row[1],2),0,0,'R',1);
+		$pdf->Cell(40,5,'$'.number_format((float)($row[1] ?? 0),2),0,0,'R',1);
 		$pdf->Cell(40,5,'$'.number_format(0,2),'R',1,'R',1);
 	}
 	if($auxalim>0)
@@ -166,7 +166,7 @@ EOD;
 		if($x==0){$pdf->SetFillColor(255,255,255);$x++;}
 		else {$pdf->SetFillColor(245,245,245);$x=0;}
 		$pdf->Cell(119,5,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",'Auxilio de Alimentación'),'L',0,'L',1); 
-		$pdf->Cell(40,5,'$'.number_format($auxalim,2),0,0,'R',1);
+		$pdf->Cell(40,5,'$'.number_format((float)($auxalim ?? 0),2),0,0,'R',1);
 		$pdf->Cell(40,5,'$'.number_format(0,2),'R',1,'R',1);
 		$suming=$suming+$auxalim;
 	}
@@ -175,7 +175,7 @@ EOD;
 		if($x==0){$pdf->SetFillColor(255,255,255);$x++;}
 		else {$pdf->SetFillColor(245,245,245);$x=0;}
 		$pdf->Cell(119,5,'Auxilio de Transporte','L',0,'L',1);
-		$pdf->Cell(40,5,'$'.number_format($auxtran,2),0,0,'R',1);
+		$pdf->Cell(40,5,'$'.number_format((float)($auxtran ?? 0),2),0,0,'R',1);
 		$pdf->Cell(40,5,'$'.number_format(0,2),'R',1,'R',1);
 		$suming=$suming+$auxtran;
 	}
@@ -185,7 +185,7 @@ EOD;
 		else {$pdf->SetFillColor(245,245,245);$x=0;}
 		$pdf->Cell(119,5,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",'Retención en la Fuente'),'L',0,'L',1); 
 		$pdf->Cell(40,5,'$'.number_format(0,2),0,0,'R',1);
-		$pdf->Cell(40,5,'$'.number_format($retefte,2),'R',1,'R',1);
+		$pdf->Cell(40,5,'$'.number_format((float)($retefte ?? 0),2),'R',1,'R',1);
 		$sumegr=$sumegr+$retefte;
 	}
 	if($tsalud>0)
@@ -194,7 +194,7 @@ EOD;
 		else {$pdf->SetFillColor(245,245,245);$x=0;}
 		$pdf->Cell(119,5,'Aporte Salud Funcionario 4% ','L',0,'L',1); 
 		$pdf->Cell(40,5,'$'.number_format(0,2),0,0,'R',1);
-		$pdf->Cell(40,5,'$'.number_format($tsalud,2),'R',1,'R',1);
+		$pdf->Cell(40,5,'$'.number_format((float)($tsalud ?? 0),2),'R',1,'R',1);
 		$sumegr=$sumegr+$tsalud;
 	}
 	if($tpension>0)
@@ -203,7 +203,7 @@ EOD;
 		else {$pdf->SetFillColor(245,245,245);$x=0;}
 		$pdf->Cell(119,5,'Aporte Pension Funcionario 4% ','L',0,'L',1); 
 		$pdf->Cell(40,5,'$'.number_format(0,2),0,0,'R',1);
-		$pdf->Cell(40,5,'$'.number_format($tpension,2),'R',1,'R',1);
+		$pdf->Cell(40,5,'$'.number_format((float)($tpension ?? 0),2),'R',1,'R',1);
 		$sumegr=$sumegr+$tpension;
 	}
 	if($tfondosol>0)
@@ -212,7 +212,7 @@ EOD;
 		else {$pdf->SetFillColor(245,245,245);$x=0;}
 		$pdf->Cell(119,5,'Aporte Fondo de Solidaridad ','L',0,'L',1); 
 		$pdf->Cell(40,5,'$'.number_format(0,2),0,0,'R',1);
-		$pdf->Cell(40,5,'$'.number_format($tfondosol,2),'R',1,'R',1);
+		$pdf->Cell(40,5,'$'.number_format((float)($tfondosol ?? 0),2),'R',1,'R',1);
 		$sumegr=$sumegr+$tfondosol;
 	}
 	$sqlr="SELECT hp.descripcion,hp.ncta,hr.ncuotas,hr.valorcuota FROM humnominaretenemp hp, humretenempleados hr WHERE hp.id_nom='$_POST[pdfidnom]' AND hp.cedulanit='$_POST[pdftercero]' AND hr.id=hp.id ORDER BY hr.id";
@@ -226,14 +226,14 @@ EOD;
 		$altura=(4*$lineas1);
 		$pdf->Cell(121,$altura,$nomdescuento.' '.$row[1].' de '.$row[2],'L',0,'L',1); 
 		$pdf->Cell(38,$altura,'$'.number_format(0,2),0,0,'R',1);
-		$pdf->Cell(40,$altura,'$'.number_format($row[3],2),'R',1,'R',1);
+		$pdf->Cell(40,$altura,'$'.number_format((float)($row[3] ?? 0),2),'R',1,'R',1);
 		$sumegr+=$row[3];
 	}
 	if($x==0){$pdf->SetFillColor(255,255,255);$x++;}
 	else {$pdf->SetFillColor(245,245,245);$x=0;}
 	$pdf->Cell(119,5,'Totales:',1,0,'L',1); 
-	$pdf->Cell(40,5,'$'.number_format($suming,2),1,0,'R',1);
-	$pdf->Cell(40,5,'$'.number_format($sumegr,2),1,1,'R',1);
+	$pdf->Cell(40,5,'$'.number_format((float)($suming ?? 0),2),1,0,'R',1);
+	$pdf->Cell(40,5,'$'.number_format((float)($sumegr ?? 0),2),1,1,'R',1);
 	$pdf->ln(18);
 	$sqlrjn="SELECT nombrejnomina FROM humparametrosnomina WHERE estado='S'";
 	$rowjn =mysql_fetch_row(mysql_query($sqlrjn,$linkbd));

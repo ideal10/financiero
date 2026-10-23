@@ -3,7 +3,7 @@
 	require('comun.inc');
 	require "funciones.inc";
 	date_default_timezone_set("America/Bogota");
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
     class MYPDF extends TCPDF {
 
@@ -17,7 +17,7 @@
 			$sqlr="select *from configbasica where estado='S' ";
 			//echo $sqlr;
 			$res=mysqli_query($linkbd, $sqlr);
-			while($row=mysqli_fetch_row($res))
+			while($row=($res ? mysqli_fetch_row($res) : null))
 			{
 				$nit=$row[0];
 				$rs=$row[1];
@@ -76,7 +76,7 @@
 			$fecha = date("Y-m-d H:i:s");
 			$ip = $_SERVER['REMOTE_ADDR'];
 			$useri = $_POST['user'];
-			while($row=mysqli_fetch_row($resp))
+			while($row=($resp ? mysqli_fetch_row($resp) : null))
 			{
 				$direcc=strtoupper($row[0]);
 				$telefonos=$row[1];
@@ -132,7 +132,7 @@
                 "Estado",
                 "Valor pago"
             );
-            $num_headers = count($header);
+            $num_headers = count(is_array($header ?? null) ? $header : []);
             for ($i=0; $i < $num_headers; $i++) { 
                 $this->Cell($w[$i], 7, $header[$i], 0, 0, 'C', 1);
             }
@@ -154,7 +154,7 @@
                 $this->Cell($w[6], 6, $row['medio_pago'], '', 0, 'C', $fill);
                 $this->Cell($w[7], 6, strtoupper($row['realiza']), '', 0, 'C', $fill);
                 $this->Cell($w[8], 6, $row['estado'], '', 0, 'C', $fill);
-                $this->Cell($w[9], 6, '$'.number_format($row['valor_pago']), '', 0, 'R', $fill);
+                $this->Cell($w[9], 6, '$'.number_format((float)($row['valor_pago'] ?? 0)), '', 0, 'R', $fill);
                 $this->Ln();
                 $total += $row['valor_pago'];
                 $fill=!$fill;
@@ -164,7 +164,7 @@
             $this->SetFont('helvetica','B',8);
             $this->SetFillColor(245,245,245);
             $this->Cell(array_sum($w)-$w[9], 6, 'TOTAL:', '', 0, 'R');
-            $this->Cell($w[count($w)-1], 6, '$'.number_format($total), '', 0, 'R');
+            $this->Cell($w[count(is_array($w ?? null) ? $w : [])-1], 6, '$'.number_format((float)($total ?? 0)), '', 0, 'R');
         }
     }
     
@@ -215,8 +215,8 @@
     if($dateInicio !="" && $dateFinal !=""){
 		$arrFechaInicio = explode("/",$dateInicio);
 		$arrFechaFinal = explode("/",$dateFinal);
-		$dateInicio = date_format(date_create($arrFechaInicio[2]."-".$arrFechaInicio[1]."-".$arrFechaInicio[0]),"Y-m-d");
-		$dateFinal = date_format(date_create($arrFechaFinal[2]."-".$arrFechaFinal[1]."-".$arrFechaFinal[0]),"Y-m-d");
+		$dateInicio = ((($__d = date_create($arrFechaInicio[2]."-".$arrFechaInicio[1]."-".$arrFechaInicio[0])) !== false) ? date_format($__d, "Y-m-d") : "");
+		$dateFinal = ((($__d = date_create($arrFechaFinal[2]."-".$arrFechaFinal[1]."-".$arrFechaFinal[0])) !== false) ? date_format($__d, "Y-m-d") : "");
 		$dateRange = " AND fecha_recaudo >= '$dateInicio' AND fecha_recaudo <= '$dateFinal'";
 	}
 	$sql = "SELECT 
@@ -234,7 +234,7 @@
 			WHERE estado='ACTIVO' AND cod_usuario LIKE '$intCodigoUsuario%' AND numero_factura LIKE '$intNumeroFactura%'
 			AND codigo_recaudo LIKE '$intConsecutivo%' $dateRange ORDER BY id ASC
 	";
-	$request = mysqli_fetch_all(mysqli_query($linkbd,$sql),MYSQLI_ASSOC);
+	$request = (($__q = mysqli_query($linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
     // print colored table
     $pdf->ColoredTable($request);
     

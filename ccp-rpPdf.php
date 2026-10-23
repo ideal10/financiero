@@ -244,7 +244,7 @@ while ($con < count(is_array($_POST['dcuenta'] ?? null) ? $_POST['dcuenta'] : []
     $pdf->MultiCell(31, $altura, $_POST['dcuenta'][$con], 0, 'C', true, 0, '', '', true, 0, false, true, 0, 'M', true);
     $pdf->MultiCell(31, $altura, $_POST['dfuente'][$con], 0, 'C', true, 0, '', '', true, 0, false, true, 0, 'M', true);
     $pdf->MultiCell(26, $altura, $_POST['dproductoservicio'][$con] . ' - ' . $_POST['nomCpc'][$con], 0, 'C', true, 0, '', '', true, 0, false, true, 0, 'M', true);
-    $pdf->MultiCell(24, $altura, "$ " . number_format($_POST['dvalor'][$con], 2, $_SESSION["spdecimal"], $_SESSION["spmillares"]), 0, 'R', true, 1, '', '', true, 0, false, true, 0, 'M', true);
+    $pdf->MultiCell(24, $altura, "$ " . number_format((float)($_POST['dvalor'][$con] ?? 0), 2, $_SESSION["spdecimal"], $_SESSION["spmillares"]), 0, 'R', true, 1, '', '', true, 0, false, true, 0, 'M', true);
     $con = $con + 1;
 }
 $pdf->ln(1);
@@ -252,7 +252,7 @@ $pdf->SetFont('helvetica', 'B', 7);
 $pdf->Cell(223, 5, 'SON: ' . strtoupper($_POST['letras'] . " M/CTE"), 'T', 0, 'L');
 $pdf->SetFont('helvetica', '', 7);
 $pdf->Cell(30, 5, 'Total:', 'T', 0, 'R');
-$pdf->Cell(24, 5, '$' . number_format($_POST['cuentagas2'], 2, $_SESSION["spdecimal"], $_SESSION["spmillares"]), 'T', 1, 'R');
+$pdf->Cell(24, 5, '$' . number_format((float)($_POST['cuentagas2'] ?? 0), 2, $_SESSION["spdecimal"], $_SESSION["spmillares"]), 'T', 1, 'R');
 $pdf->ln(20);
 for ($x = 0; $x < count(is_array($_POST['ppto'] ?? null) ? $_POST['ppto'] : []); $x++) {
     $pdf->setFont('helvetica', 'B', 6);

@@ -1,7 +1,7 @@
 <?php //V 1000 12/12/16 ?> 
 <?php
 require('fpdf.php');
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 //*****las variables con los contenidos***********
 //**********pdf*******
@@ -116,7 +116,7 @@ $pdf->SetAutoPageBreak(true,20);
 $pdf->SetY(54);   
 $p=0;
 
-for($z=0;$z<count($_POST[tipoexa]);$z++)
+for($z=0;$z<count(is_array($_POST[tipoexa] ?? null) ? $_POST[tipoexa] : []);$z++)
 {
 $ve=$_POST[tipoexa][$z];
 switch($ve)

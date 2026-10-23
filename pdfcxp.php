@@ -3,7 +3,7 @@
 	require('comun.inc');
 	require "funciones.inc";
 	date_default_timezone_set("America/Bogota");
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$val = 0;
 	$codigo_dominio = $_SESSION['codigo_dominio'];
 	if ($codigo_dominio) {
@@ -24,7 +24,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr="select *from configbasica where estado='S' ";
 			$res=mysqli_query($linkbd, $sqlr);
-			while($row=mysqli_fetch_row($res)){
+			while($row=($res ? mysqli_fetch_row($res) : null)){
 				$nit=$row[0];
 				$rs=$row[1];
 				$nalca=$row[6];
@@ -74,7 +74,7 @@
 			$this->SetY(25);
 			$this->cell(248,8,'NETO A PAGAR:   ',0,0,'R');
 			$this->RoundedRect(257.5, 26 ,27, 6, 1,'');
-			$this->cell(26,8,'$'.number_format($_POST['valorcheque'],2),0,0,'R');
+			$this->cell(26,8,'$'.number_format((float)($_POST['valorcheque'] ?? 0),2),0,0,'R');
 
 			/*
 			$this->SetFont('helvetica','B',10);
@@ -118,7 +118,7 @@
 			$fecha = date("Y-m-d H:i:s");
 			$ip = $_SERVER['REMOTE_ADDR'];
 			$useri = $_POST['user'];
-			while($row=mysqli_fetch_row($resp)){
+			while($row=($resp ? mysqli_fetch_row($resp) : null)){
 				$direcc=strtoupper($row[0]);
 				$telefonos=$row[1];
 				$dirweb=strtoupper($row[3]);
@@ -208,19 +208,19 @@
 	$pdf->cell(0.2);
 	$pdf->cell(25,4,'Valor Pago:','LB',0,'L',0);
 	$pdf->SetFont('helvetica','',7);
-	$pdf->cell(45,4,'$'.number_format($_POST['valor'],2),'BR',0,'L',0);
+	$pdf->cell(45,4,'$'.number_format((float)($_POST['valor'] ?? 0),2),'BR',0,'L',0);
 	$pdf->SetFont('helvetica','B',7);
 	$pdf->cell(30,4,'Retenciones: ','B',0,'L',0);
 	$pdf->SetFont('helvetica','',7);
-	$pdf->cell(40,4,'$'.number_format($_POST['valorretencion'],2),'BR',0,'L',0);
+	$pdf->cell(40,4,'$'.number_format((float)($_POST['valorretencion'] ?? 0),2),'BR',0,'L',0);
 	$pdf->SetFont('helvetica','B',7);
 	$pdf->cell(25,4,'Base Ret:','B',0,'L',0);
 	$pdf->SetFont('helvetica','',7);
-	$pdf->cell(45,4,'$'.number_format($_POST['base'],2),'BR',0,'L',0);
+	$pdf->cell(45,4,'$'.number_format((float)($_POST['base'] ?? 0),2),'BR',0,'L',0);
 	$pdf->SetFont('helvetica','B',7);
 	$pdf->cell(22,4,'Iva:','B',0,'L',0);
 	$pdf->SetFont('helvetica','',7);
-	$pdf->cell(45,4,'$'.number_format($_POST['iva'],2),'BR',1,'L',0);
+	$pdf->cell(45,4,'$'.number_format((float)($_POST['iva'] ?? 0),2),'BR',1,'L',0);
 
 	$pdf->ln(2);
 	$y=$pdf->GetY();
@@ -261,7 +261,7 @@
 	$pdf->SetFont('helvetica','',6);
 	$cont=0;
 	$pdf->ln(6);
-	$tamArray = count($_POST['dcuentas']);
+	$tamArray = count(is_array($_POST['dcuentas'] ?? null) ? $_POST['dcuentas'] : []);
 	for($x=0;$x<$tamArray;$x++){
 		if($_POST['dvalores'][$x]>0){
 			$vv=$pdf->gety();//echo $vv."<br>";
@@ -306,13 +306,13 @@
 			$pdf->MultiCell(30,$altura,$dfuente,0,'L',true,0,'','',true,0,false,true,0,'L',false);
 			$pdf->MultiCell(30,$altura,$dCPC,0,'L',true,0,'','',true,0,false,true,0,'B',false);
 			//$pdf->MultiCell(36,10,'$'.number_format($_POST['dvalores'][$x],2),'0',1,'R',true,0,false,true,'T','0' );
-			$pdf->MultiCell(36,$altura,'$'.number_format($_POST['dvalores'][$x],2),0,'R',true,1,'','',true,0,false,true,0,'M',false);
+			$pdf->MultiCell(36,$altura,'$'.number_format((float)($_POST['dvalores'][$x] ?? 0),2),0,'R',true,1,'','',true,0,false,true,0,'M',false);
 			$con=$con+1;
 		}
 	}
 	//$pdf->ln(4);
 	//echo $pdf->GetY();
-	if(count($_POST['ddescuentos'])!= 0){
+	if(count(is_array($_POST['ddescuentos'] ?? null) ? $_POST['ddescuentos'] : [])!= 0){
 		$y=$pdf->GetY();
 		$pdf->SetY($y);
 
@@ -334,18 +334,18 @@
 		$pdf->SetFont('helvetica','',6);
 		$cont=0;
 		$pdf->ln(1);
-		for($x=0;$x<count($_POST['ddescuentos']);$x++){
+		for($x=0;$x<count(is_array($_POST['ddescuentos'] ?? null) ? $_POST['ddescuentos'] : []);$x++){
 			$pdf->ln(3.5);
 			if ($con%2==0){$pdf->SetFillColor(255,255,255);}
 			else {$pdf->SetFillColor(245,245,245);}
 			$pdf->Cell(41,3,''.$_POST['ddescuentos'][$x],'',0,'C',1);
 			$pdf->Cell(141,3,''.$_POST['dndescuentos'][$x],'',0,'L',1);
 			$pdf->Cell(35,3,''.$_POST['dporcentajes'][$x].'%','',0,'C',1);
-			$pdf->Cell(60,3,'$'.number_format($_POST['ddesvalores'][$x],2),'',0,'R',1);
+			$pdf->Cell(60,3,'$'.number_format((float)($_POST['ddesvalores'][$x] ?? 0),2),'',0,'R',1);
 			$con=$con+1;
 		}
 	}
-	if(count($_POST['dcuenta'])>0){
+	if(count(is_array($_POST['dcuenta'] ?? null) ? $_POST['dcuenta'] : [])>0){
 		$pdf->ln(5);
 		$pdf->SetFillColor(222,222,222);
 		$pdf->SetFont('helvetica','B',10);
@@ -360,7 +360,7 @@
 		$pdf->SetFont('helvetica','I',10);
 		$con=0;
 		$ltrb = '';
-		for($i=0;$i<count($_POST['dcuenta']);$i++){
+		for($i=0;$i<count(is_array($_POST['dcuenta'] ?? null) ? $_POST['dcuenta'] : []);$i++){
 			$gdcuenta[$_POST['dcuenta'][$i]][0]=$_POST['dcuenta'][$i];
 			$gdcuenta[$_POST['dcuenta'][$i]][1]=$_POST['ncuenta'][$i];
 			$gdcuenta[$_POST['dcuenta'][$i]][2]=$gdcuenta[$_POST['dcuenta'][$i]][2]+str_replace(',','',$_POST['rvalor'][$i]);
@@ -373,7 +373,7 @@
 			if($niy >= 275.5) $ltrb = 'T';
 			$pdf->Cell(44,3,''.$val[0],'L'.$ltrb,0,'C',true,'',1,false,'T','C');
 			$pdf->Cell(115,3,''.$val[1],'L'.$ltrb,0,'L',true,'',1,false,'T','C');
-			$pdf->Cell(40,3,''.number_format($val[2],2,".",","),'LR'.$ltrb,1,'R',true,'',1,false,'T','C');
+			$pdf->Cell(40,3,''.number_format((float)($val[2] ?? 0),2,".",","),'LR'.$ltrb,1,'R',true,'',1,false,'T','C');
 			$ltrb = '';
 			$con=$con+1;
 		}
@@ -398,12 +398,12 @@
 	)
 	ORDER BY orden";
 	$res= mysqli_query($linkbd, $sql);
-	while ($row = mysqli_fetch_row($res)) {
+	while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 		if($row[2] == 'FEP'){
 			$useri = $_POST['user'];
 			$sqldocu = "SELECT cc_usu FROM usuarios WHERE usu_usu = '$useri'";
 			$resdocu = mysqli_query($linkbd, $sqldocu);
-			$rowdocu = mysqli_fetch_row($resdocu);
+			$rowdocu = ($resdocu ? mysqli_fetch_row($resdocu) : null);
 			$docelabora = $rowdocu[0];
 			$_POST['ppto'][] = buscar_empleado($docelabora);
 			$_POST['nomcargo'][] = $row[1];
@@ -418,7 +418,7 @@
 			$_POST['firma'][] = $row[3] ?? '';
 		}
 	}
-	for($x=0;$x<count($_POST['ppto']);$x++){
+	for($x=0;$x<count(is_array($_POST['ppto'] ?? null) ? $_POST['ppto'] : []);$x++){
 		$pdf->ln(6);
 		$v=$pdf->gety();
 		if($v>=180){

@@ -224,8 +224,8 @@ EOD;
 		$pdf->MultiCell(30,$altura,$_POST['programatico'][$con],1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
 		$pdf->MultiCell(30,$altura,$_POST['cuenta'][$con],1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
 		$pdf->MultiCell(30,$altura,$_POST['fuente'][$con],1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
-		$pdf->MultiCell(30,$altura,"$ ".number_format($_POST['valorIngreso'][$con],2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."   ",1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
-		$pdf->Cell(30,$altura,"$ ".number_format($_POST['valorGasto'][$con],2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."   ",1,1,'R',true,0,0,false,'T','C');
+		$pdf->MultiCell(30,$altura,"$ ".number_format((float)($_POST['valorIngreso'][$con] ?? 0),2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."   ",1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
+		$pdf->Cell(30,$altura,"$ ".number_format((float)($_POST['valorGasto'][$con] ?? 0),2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."   ",1,1,'R',true,0,0,false,'T','C');
 
 		$con++;
 	}
@@ -236,8 +236,8 @@ EOD;
 	$row = ($res ? mysqli_fetch_row($res) : null);
 	$pdf->Cell(211,6,'TOTAL:',0,0,'R',false,0,0,false,'T','C');
 	$pdf->setFont('times','B',9);
-	$pdf->Cell(30,6,"$ ".number_format($_POST['totalGasto'],2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."  ",1,0,'R',false,0,0,false,'T','C');
-    $pdf->Cell(30,6,"$ ".number_format($_POST['totalIngreso'],2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."  ",1,1,'R',false,0,0,false,'T','C');
+	$pdf->Cell(30,6,"$ ".number_format((float)($_POST['totalGasto'] ?? 0),2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."  ",1,0,'R',false,0,0,false,'T','C');
+    $pdf->Cell(30,6,"$ ".number_format((float)($_POST['totalIngreso'] ?? 0),2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."  ",1,1,'R',false,0,0,false,'T','C');
 	$pdf->ln(8);
 	$v=$pdf->gety();
 	if($v>=180){ 

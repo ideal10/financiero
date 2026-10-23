@@ -1,7 +1,7 @@
 <?php 
 require('fpdf.php');
 require('comun.inc');
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
    date_default_timezone_set("America/Bogota");
 //*****las variables con los contenidos***********
 //**********pdf*******
@@ -190,7 +190,7 @@ $pdf->cell(0.1);
 $pdf->SetFont('Arial','I',10);
 $con=0;
 //while ($con<<count($_POST[balan]))
-while ($con<count($_POST[dcoding]))
+while ($con<count(is_array($_POST[dcoding] ?? null) ? $_POST[dcoding] : []))
 {	if ($con%2==0)
 	{$pdf->SetFillColor(245,245,245);
 	}
@@ -201,11 +201,11 @@ while ($con<count($_POST[dcoding]))
 	 {
 	$pdf->Cell(156,4,''.$_POST[dcoding][$con]." - ".substr(ucwords(strtolower($_POST[dncoding][$con])),0,70),0,0,'L',1);//descrip
 	if($_POST[tiporec]==4)	
-	$pdf->Cell(39,4,''.number_format($_POST[dtotales][$con],2),0,0,'R',1);
+	$pdf->Cell(39,4,''.number_format((float)($_POST[dtotales][$con] ?? 0),2),0,0,'R',1);
 	if($_POST[tiporec]==5 && $_POST[tipovista]!=1)	
-	$pdf->Cell(39,4,''.number_format($_POST[dabonos][$con],2),0,0,'R',1);
+	$pdf->Cell(39,4,''.number_format((float)($_POST[dabonos][$con] ?? 0),2),0,0,'R',1);
 	if($_POST[tiporec]==5 && $_POST[tipovista]==1)	
-	$pdf->Cell(39,4,''.number_format($_POST[dtotales][$con],2),0,0,'R',1);
+	$pdf->Cell(39,4,''.number_format((float)($_POST[dtotales][$con] ?? 0),2),0,0,'R',1);
 	 }
 	 else
 	 {
@@ -215,7 +215,7 @@ while ($con<count($_POST[dcoding]))
 	$pdf->ln(4);
  $con=$con+1;   
 	}
-while ($con<8-count($_POST[dcoding]))
+while ($con<8-count(is_array($_POST[dcoding] ?? null) ? $_POST[dcoding] : []))
 {	if ($con%2==0)
 	{$pdf->SetFillColor(245,245,245);
 	}

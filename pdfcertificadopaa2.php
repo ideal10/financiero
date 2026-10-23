@@ -160,7 +160,7 @@ $linkbd=conectar_bd();
 $nr=selconsecutivo('tesocobroreportepdf','numresolucion');
 $fecharesol=date('Y-m-d');
 
-$disc=count($dcodcatas);
+$disc=count(is_array($dcodcatas ?? null) ? $dcodcatas : []);
 $nuevo="";
 $actual="";
 	if($nuevo=="")
@@ -188,7 +188,7 @@ $actual="";
 		$pdf->SetFont('Arial','B',10);
 		$pdf->MultiCell(195,5,utf8_decode('OBJETO: '.$r[1]),0,'J');
 		$pdf->ln(5);
-		$pdf->MultiCell(195,5,utf8_decode('VALOR: '.strtoupper(convertir($r[0])).' PESOS M/CTE ($ '.number_format($r[0]).'.00)'),0,'J');	
+		$pdf->MultiCell(195,5,utf8_decode('VALOR: '.strtoupper(convertir($r[0])).' PESOS M/CTE ($ '.number_format((float)($r[0] ?? 0)).'.00)'),0,'J');	
 		$pdf->ln(8);
 		$pdf->Cell(199,4,utf8_decode('FUENTE DE LOS RECURSOS'),0,1,'C');
 		$pdf->ln(4);
@@ -208,7 +208,7 @@ $actual="";
 		$res=mysql_query($sqlr,$linkbd);
 		$r=mysql_fetch_row($res);
 		$pdf->Cell(159,4,substr($r[0],0,120),'LB',0,'C'); //2
-		$pdf->Cell(40,4,''.number_format($r[1],2),'LB',1,'C'); //3
+		$pdf->Cell(40,4,''.number_format((float)($r[1] ?? 0),2),'LB',1,'C'); //3
 		$posy2=$pdf->GetY();
 		$pdf->RoundedRect(10, $pos, 199, $posy2-$pos, 0.5, '1111', '');
 		$pdf->SetFont('Arial','',10);
@@ -220,7 +220,7 @@ $actual="";
 		$pdf->Cell(50,5,utf8_decode('CLASIFICACIÓN UNSPSC'),1,0,'C');
 		$pdf->Cell(149,5,utf8_decode('DESCRIPCIÓN'),'TBR',1,'C');
 		$pdf->SetFont('Arial','',8);
-		for($x=0;$x<count($_POST[dcodigos]);$x++)
+		for($x=0;$x<count(is_array($_POST[dcodigos] ?? null) ? $_POST[dcodigos] : []);$x++)
  		{
 			$pdf->Cell(50,5,utf8_decode(''.$_POST[dcodigos][$x]),'LBR',0,'C');
 			$pdf->Cell(149,5,utf8_decode(utf8_encode(''.$_POST[dnomsol][$x])),'BR',1,'C');
@@ -319,7 +319,7 @@ while($row=mysql_fetch_assoc($res))
 	$_POST[nomcargo][]=$row1[1];
 }
 
-for($x=0;$x<count($_POST[ppto]);$x++)
+for($x=0;$x<count(is_array($_POST[ppto] ?? null) ? $_POST[ppto] : []);$x++)
 {
 	$pdf->ln(14);
 	$v=$pdf->gety();

@@ -2,7 +2,7 @@
 	require_once("tcpdf/tcpdf_include.php");
 	require('comun.inc');
 	require "funciones.inc";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	class MYPDF extends TCPDF 
 	{
 		public function Header() 
@@ -11,7 +11,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT * FROM configbasica WHERE estado='S'";
 			$res=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($res))
+			while($row=($res ? mysqli_fetch_row($res) : null))
 			{
 				$nit=$row[0];
 				$rs=$row[1];
@@ -50,7 +50,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($resp))
+			while($row=($resp ? mysqli_fetch_row($resp) : null))
 			{
 				$direcc= strtoupper($row[0]);
 				$telefonos=$row[1];
@@ -104,13 +104,13 @@ EOD;
 	$linkbd -> set_charset("utf8");
 	$sqlr="SELECT * FROM configbasica WHERE estado='S'";
 	$res=mysqli_query($linkbd,$sqlr);
-	while($row=mysqli_fetch_row($res)){
+	while($row=($res ? mysqli_fetch_row($res) : null)){
 		$nit = $row[0];
 		$rs = $row[1];
 	}
 	$sqlr="SELECT nombrepropietario, documento, direccion, ha, met2, areacon, tipopredio, avaluo, vigencia FROM tesopredios WHERE cedulacatastral = '".$_GET['codig']."' AND ord = '".$_GET['ord']."' AND tot = '".$_GET['tot']."'";
 	$res=mysqli_query($linkbd,$sqlr);
-	while($row=mysqli_fetch_row($res)){
+	while($row=($res ? mysqli_fetch_row($res) : null)){
 		$nombrepropietario = $row[0];
 		$numdocumento = $row[1];
 		$direccpredio = $row[2];
@@ -170,12 +170,12 @@ EOD;
 	$pdf->ln(60);
 	$sqlr="SELECT funcionario, nomcargo FROM firmaspdf_det WHERE idfirmas='7' AND estado ='S' AND fecha < '$fecha' ORDER BY orden";
 	$res=mysqli_query($linkbd,$sqlr);
-	while($row=mysqli_fetch_row($res))
+	while($row=($res ? mysqli_fetch_row($res) : null))
 	{
 		$_POST['ppto'][]=$row[0];
 		$_POST['nomcargo'][]=$row[1];
 	}
-	for($x=0;$x<count($_POST['ppto']);$x++)
+	for($x=0;$x<count(is_array($_POST['ppto'] ?? null) ? $_POST['ppto'] : []);$x++)
 	{
 		$pdf->ln(14);
 		$v=$pdf->gety();

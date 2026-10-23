@@ -177,7 +177,7 @@ $linkbd=conectar_bd();
 $nr=selconsecutivo('tesocobroreportepdf','numresolucion');
 $fecharesol=date('Y-m-d');
 
-$disc=count($_POST[codcatastral]);
+$disc=count(is_array($_POST[codcatastral] ?? null) ? $_POST[codcatastral] : []);
 $nuevo="";
 $actual="";
 for($v=0;$v<$disc;$v++)

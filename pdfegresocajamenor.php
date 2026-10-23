@@ -4,7 +4,7 @@
 	require('funciones.inc');
 	require('conversor.php');
 	date_default_timezone_set("America/Bogota");
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	
 	class MYPDF extends TCPDF 
 	{
@@ -13,7 +13,7 @@
 			$linkbd_V7 = conectar_v7();
 			$sqlr="select *from configbasica where estado='S'";
 			$res = mysqli_query($linkbd_V7, $sqlr);
-			while($row = mysqli_fetch_row($res))
+			while($row = ($res ? mysqli_fetch_row($res) : null))
 			{
 				$nit=$row[0];
 				$rs=$row[1];
@@ -67,7 +67,7 @@
 			$linkbd_V7 = conectar_v7();
 			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd_V7, $sqlr);
-			while($row=mysqli_fetch_row($resp))
+			while($row=($resp ? mysqli_fetch_row($resp) : null))
 			{
 				$direcc=iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",strtoupper($row[0]));
 				$telefonos=$row[1];
@@ -134,7 +134,7 @@ EOD;
 		$secdes="Valor Acuerdo:";
 		$sqlr="SELECT consecutivo,detalle_acuerdo FROM tesoacuerdo WHERE id_acuerdo='$_POST[acuerdo]'";
 		$resp = mysqli_query($linkbd_V7, $sqlr);
-		$row =mysqli_fetch_row($resp);
+		$row =($resp ? mysqli_fetch_row($resp) : null);
 		$terdes=iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT","$row[0]-$row[1]");
 		$cuades=$_POST['valorac'];
 	}
@@ -144,7 +144,7 @@ EOD;
 		$secdes="Valor Reintegro:";
 		$sqlr="SELECT id_cajamenor,objeto FROM tesocontabilizacajamenor WHERE finaliza='1' AND id_cajamenor='$_POST[reintegro]'";
 		$resp = mysqli_query($linkbd_V7, $sqlr);
-		$row = mysqli_fetch_row($resp);
+		$row = ($resp ? mysqli_fetch_row($resp) : null);
 		$terdes=iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT","$row[0]-$row[1]");
 		$cuades=$_POST['valorreintegro'];
 	}
@@ -224,36 +224,36 @@ EOD;
 	$nombreCc = array();
 	$sqlr="SELECT * FROM centrocosto WHERE estado='S'";
 	$res=mysqli_query($linkbd_V7, $sqlr);
-	while ($row =mysqli_fetch_row($res)) 
+	while ($row =($res ? mysqli_fetch_row($res) : null)) 
 	{
 		$nombreCc[$row[0]] = $row[1];
 	}
 	$sqlr="SELECT cc, valor FROM tesoegresocajamenor_det WHERE id_egreso='$_POST[idcomp]' ORDER BY id";
 	$res=mysqli_query($linkbd_V7, $sqlr);
-	while ($row =mysqli_fetch_row($res))
+	while ($row =($res ? mysqli_fetch_row($res) : null))
 	{
 		if ($con%2==0){$pdf->SetFillColor(255,255,255);}
 		else {$pdf->SetFillColor(245,245,245);}
 		$pdf->Cell(28,4,''.$row[0],'',0,'C',1);
 		$pdf->Cell(130,4,$nombreCc[$row[0]],'',0,'C',1);		
-		$pdf->Cell(39,4,'$'.number_format($row[1],2,".",","),'',1,'R',1);
+		$pdf->Cell(39,4,'$'.number_format((float)($row[1] ?? 0),2,".",","),'',1,'R',1);
 		$con=$con+1;
 	 }
 	$sqlr="select id_cargo,id_comprobante from pptofirmas where id_comprobante='37' and vigencia='".$_POST['vigencia']."'";
 	$res = mysqli_query($linkbd_V7, $sqlr);
-	while ($row = mysqli_fetch_assoc($res)) {
+	while ($row = ($res ? mysqli_fetch_assoc($res) : null)) {
 		if ($row["id_cargo"] == '0') {
 			$_POST['ppto'][] = buscatercero($_POST['tercero']);
 			$_POST['nomcargo'][] = 'BENEFICIARIO';
 		} else {
 			$sqlr1 = "SELECT cedulanit,(SELECT nombrecargo FROM planaccargos WHERE codcargo='" . $row["id_cargo"] . "') FROM planestructura_terceros WHERE codcargo='" . $row["id_cargo"] . "' AND estado='S'";
 			$res1 = mysqli_query($linkbd_V7, $sqlr1);
-			$row1 = mysqli_fetch_row($res1);
+			$row1 = ($res1 ? mysqli_fetch_row($res1) : null);
 			$_POST['ppto'][] = buscatercero($row1[0]);
 			$_POST['nomcargo'][] = $row1[1];
 		}
 	}
-	for($x=0;$x<count($_POST['ppto']);$x++)
+	for($x=0;$x<count(is_array($_POST['ppto'] ?? null) ? $_POST['ppto'] : []);$x++)
 	{
 		$pdf->ln(25);
 		$v=$pdf->gety();

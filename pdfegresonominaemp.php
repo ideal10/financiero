@@ -2,7 +2,7 @@
 	require_once('tcpdf/tcpdf.php');
 	require('comun.inc');
 	require('funciones.inc');
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	date_default_timezone_set("America/Bogota");
 	class MYPDF extends TCPDF 
 	{
@@ -76,7 +76,7 @@
 	$pdf->cell(125);
 	$pdf->cell(27,8,'NETO A PAGAR: ',0,0,'R');
 	$pdf->RoundedRect(161, 46 ,48 , 8, 2,'1111','');
-	$pdf->cell(45,8,'$'.number_format($_POST[valorpagar],2),0,0,'R');
+	$pdf->cell(45,8,'$'.number_format((float)($_POST[valorpagar] ?? 0),2),0,0,'R');
 	$pdf->ln(10);
 	$pdf->SetFillColor(255,255,255);
 	$pdf->cell(0.2);
@@ -119,15 +119,15 @@
 	$pdf->cell(0.2);
 	$pdf->cell(35,5,'Valor Pago:',0,0,'L',1);
 	$pdf->SetFont('dejavusans','',10);
-	$pdf->cell(40,5,'$'.number_format($_POST[valororden],2),0,0,'L',1);
+	$pdf->cell(40,5,'$'.number_format((float)($_POST[valororden] ?? 0),2),0,0,'L',1);
 	$pdf->SetFont('dejavusans','B',10);
 	$pdf->cell(25,5,'Retenciones: ',0,0,'L',1);
 	$pdf->SetFont('dejavusans','',10);
-	$pdf->cell(35,5,'$'.number_format($_POST[retenciones],2),0,0,'L',1);
+	$pdf->cell(35,5,'$'.number_format((float)($_POST[retenciones] ?? 0),2),0,0,'L',1);
 	$pdf->SetFont('dejavusans','B',10);
 	$pdf->cell(25,5,'Neto a Pagar:',0,0,'L',1);
 	$pdf->SetFont('dejavusans','',10);
-	$pdf->cell(38,5,'$'.number_format($_POST[valorpagar],2),0,1,'L',1);
+	$pdf->cell(38,5,'$'.number_format((float)($_POST[valorpagar] ?? 0),2),0,1,'L',1);
 	$pdf->SetFillColor(255,255,255);
 	$pdf->SetFont('dejavusans','B',10);
 	$pdf->cell(35,5,'Son: ',0,0,'L',1);
@@ -149,23 +149,23 @@
 	$pdf->SetFillColor(245,245,245);
 	$pdf->Cell(150,5,'SALARIO DEVENGADO ',0,0,'L',1);
 	$pdf->Cell(1);
-    $pdf->Cell(48,5,"$ ".number_format($_POST[salariodevengado],2,',','.'),0,1,'R',1); 
+    $pdf->Cell(48,5,"$ ".number_format((float)($_POST[salariodevengado] ?? 0),2,',','.'),0,1,'R',1); 
 	$pdf->SetFillColor(255,255,255);
 	$pdf->Cell(150,5,'PAGO SALUD EMPLEADO',0,0,'L',1);
 	$pdf->Cell(1);
-    $pdf->Cell(48,5,"-$ ".number_format($_POST[valorsalud],2,',','.'),0,1,'R',1);
+    $pdf->Cell(48,5,"-$ ".number_format((float)($_POST[valorsalud] ?? 0),2,',','.'),0,1,'R',1);
 	$pdf->SetFillColor(245,245,245);
 	$pdf->Cell(150,5,'PAGO PENSION EMPLEADO',0,0,'L',1);
 	$pdf->Cell(1);
-    $pdf->Cell(48,5,"-$ ".number_format($_POST[valorpension],2,',','.'),0,1,'R',1);
+    $pdf->Cell(48,5,"-$ ".number_format((float)($_POST[valorpension] ?? 0),2,',','.'),0,1,'R',1);
 	$pdf->SetFillColor(255,255,255);
 	$pdf->Cell(150,5,'PAGO FONDO DE SOLIDARIDAD',0,0,'L',1);
 	$pdf->Cell(1);
-    $pdf->Cell(48,5,"-$ ".number_format($_POST[valorfondosol],2,',','.'),0,1,'R',1);
+    $pdf->Cell(48,5,"-$ ".number_format((float)($_POST[valorfondosol] ?? 0),2,',','.'),0,1,'R',1);
 	$pdf->SetFillColor(245,245,245);
 	$pdf->Cell(150,5,'PAGO FONDO DE SOLIDARIDAD',0,0,'L',1);
 	$pdf->Cell(1);
-    $pdf->Cell(48,5,"-$ ".number_format($_POST[valordeducciones],2,',','.'),0,1,'R',1);
+    $pdf->Cell(48,5,"-$ ".number_format((float)($_POST[valordeducciones] ?? 0),2,',','.'),0,1,'R',1);
 	$pdf->SetFillColor(255,255,255);
 	$pdf->Cell(150,5,'RETENCION EN LA FUENTE',0,0,'L',1);
 	$pdf->Cell(1);
@@ -174,12 +174,12 @@
 	$pdf->Cell(150,5,'REDONDEO DECIMAL',0,0,'L',1);
   	$redondeo=$_POST[valorpagar]-($_POST[salariodevengado]-$_POST[valorsalud]-$_POST[valorpension]-$_POST[valorfondosol]-$_POST[valordeducciones]);
 	$pdf->Cell(1);
-    $pdf->Cell(48,5,"$ ".number_format($redondeo,2,',','.'),0,1,'R',1);
+    $pdf->Cell(48,5,"$ ".number_format((float)($redondeo ?? 0),2,',','.'),0,1,'R',1);
 	$pdf->SetFillColor(222,222,222);
 	$pdf->SetFont('dejavusans','B',8);
 	$pdf->Cell(150,5,'VALOR NETO A PAGAR',0,0,'L',1);
 	$pdf->Cell(1);
-    $pdf->Cell(48,5,"$ ".number_format($_POST[valorpagar],2),0,1,'R',1);
+    $pdf->Cell(48,5,"$ ".number_format((float)($_POST[valorpagar] ?? 0),2),0,1,'R',1);
 	$linkbd=conectar_bd();
 	$sqlr="select *from configbasica where estado='S'";
 	$res=mysql_query($sqlr,$linkbd);

@@ -3,7 +3,7 @@
 	require('comun.inc');
 	require"funciones.inc";
 	date_default_timezone_set("America/Bogota");
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$val = 0;
 	class MYPDF extends TCPDF{
 		public function Header(){
@@ -12,7 +12,7 @@
 			$numnota = $_GET['idnota'];
 			$sql = "SELECT estado, tipo_mov, fecha FROM tesonotasbancarias_cab WHERE id_comp = '$numnota'";
 			$res = mysqli_query($linkbd,$sql);
-			$row = mysqli_fetch_row($res);
+			$row = ($res ? mysqli_fetch_row($res) : null);
 			$estado = $row[0];
 			$tipomov = $row[1];
 			$fechanota = date('d/m/Y',strtotime($row[2]));
@@ -22,7 +22,7 @@
 			}
 			$sql = "SELECT * FROM configbasica WHERE estado = 'S' ";
 			$res = mysqli_query($linkbd,$sql);
-			$row = mysqli_fetch_row($res);
+			$row = ($res ? mysqli_fetch_row($res) : null);
 			$nit = $row[0];
 			$rs = $row[1];
 			//Parte Izquierda
@@ -92,7 +92,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr = "SELECT direccion, telefono ,web, email FROM configbasica WHERE estado='S'";
 			$resp = mysqli_query($linkbd,$sqlr);
-			while($row = mysqli_fetch_row($resp)){
+			while($row = ($resp ? mysqli_fetch_row($resp) : null)){
 				$direcc = strtoupper($row[0]);
 				$telefonos = $row[1];
 				$dirweb = strtoupper($row[3]);
@@ -153,7 +153,7 @@ EOD;
 	$numnota = $_GET['idnota'];
 	$sql = "SELECT estado, tipo_mov, fecha, concepto FROM tesonotasbancarias_cab WHERE id_comp = '$numnota'";
 	$res = mysqli_query($linkbd,$sql);
-	$row = mysqli_fetch_row($res);
+	$row = ($res ? mysqli_fetch_row($res) : null);
 	$estado = $row[0];
 	$tipomov = $row[1];
 	$detallegreso = $row[3];
@@ -183,10 +183,10 @@ EOD;
 		
 	$sqlr = "SELECT * FROM tesonotasbancarias_det WHERE id_notabancab = '$numnota'";
 	$res = mysqli_query($linkbd,$sqlr);
-	while($row = mysqli_fetch_assoc($res)){
+	while($row = ($res ? mysqli_fetch_assoc($res) : null)){
 		$sqlgb = "SELECT nombre, tipo FROM tesogastosbancarios WHERE codigo = '".$row['gastoban']."'";
 		$resgb = mysqli_query($linkbd, $sqlgb);
-		$rowgb = mysqli_fetch_row($resgb);
+		$rowgb = ($resgb ? mysqli_fetch_row($resgb) : null);
 
 		$pdf->ln(2);
 		if ($con%2==0){$pdf->SetFillColor(255,255,255);}
@@ -207,19 +207,19 @@ EOD;
 
 	$sqlr = "SELECT id_cargo, id_comprobante FROM pptofirmas WHERE id_comprobante = '20' AND vigencia = '".$vigusu."'";
 	$res = mysqli_query($linkbd,$sqlr);
-	while($row = mysqli_fetch_assoc($res)){
+	while($row = ($res ? mysqli_fetch_assoc($res) : null)){
 		if($row["id_cargo"] == '0'){
 			$_POST['ppto'][] = buscatercero($_POST['tercero']);
 			$_POST['nomcargo'][] = 'BENEFICIARIO';
 		}else{
 			$sqlr1 = "SELECT cedulanit,(SELECT nombrecargo FROM planaccargos WHERE codcargo='".$row["id_cargo"]."') FROM planestructura_terceros WHERE codcargo='".$row["id_cargo"]."' AND estado='S'";
 			$res1 = mysqli_query($linkbd,$sqlr1);
-			$row1 = mysqli_fetch_row($res1);
+			$row1 = ($res1 ? mysqli_fetch_row($res1) : null);
 			$_POST['ppto'][] = buscar_empleado($row1[0]);
 			$_POST['nomcargo'][] = $row1[1];
 		}
 	};
-	for($x = 0; $x < count($_POST['ppto']); $x++){
+	for($x = 0; $x < count(is_array($_POST['ppto'] ?? null) ? $_POST['ppto'] : []); $x++){
 		$pdf->ln(20);
 		$v = $pdf->gety();
 		if($v>=251){ 

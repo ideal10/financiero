@@ -1,7 +1,7 @@
 <?php
 	require_once("tcpdf/tcpdf_include.php");    
 	require('comun.inc');
-	session_start();	
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	date_default_timezone_set("America/Bogota");
 	class MYPDF extends TCPDF {
 		public function Header(){
@@ -9,7 +9,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr = "SELECT * FROM configbasica WHERE estado='S'";
 			$res = mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($res)){
+			while($row=($res ? mysqli_fetch_row($res) : null)){
 				$nit=$row[0];
 				$rs=$row[1];
 			}
@@ -59,7 +59,7 @@
 			$fecha = date("Y-m-d H:i:s");
 			$ip = $_SERVER['REMOTE_ADDR'];
 			$useri = $_POST['user'];
-			while($row=mysqli_fetch_row($resp))
+			while($row=($resp ? mysqli_fetch_row($resp) : null))
 			{
 				$direcc=strtoupper($row[0]);
 				$telefonos=$row[1];
@@ -86,7 +86,7 @@
 
 			$usuario = $_POST["user"];
             $sql_usuario = "SELECT nom_usu FROM usuarios WHERE usu_usu = '$usuario'";
-            $row_usuario = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_usuario));
+            $row_usuario = (($__q = mysqli_query($linkbd, $sql_usuario)) ? mysqli_fetch_assoc($__q) : null);
 
 			$this->Cell(50, 10, 'Hecho por: '.$row_usuario["nom_usu"], 00, false, 'C', 0, '', 0, false, 'T', 'M');
 			$this->Cell(30, 10, 'Impreso por: '.$user, 0, false, 'C', 0, '', 0, false, 'T', 'M');
@@ -157,7 +157,7 @@
 	$pdf->SetFont('helvetica','',6);
 	$pdf->ln(5);
 	$con=0;
-	while ($con<count($_POST['dnbancos'])){	
+	while ($con<count(is_array($_POST['dnbancos'] ?? null) ? $_POST['dnbancos'] : [])){	
 		if($vv>=170){ 
 			$pdf->AddPage();
 			$vv=$pdf->gety();
@@ -173,7 +173,7 @@
 		$pdf->MultiCell(36,4,$_POST['dcbs'][$con],0,'C',true,0,'','',true,0,false,true,0,'M',true);
 		$pdf->MultiCell(14,4,''.$_POST['dccs2'][$con],0,'C',true,0,'','',true,0,false,true,0,'M',true);
 		$pdf->MultiCell(36,4,$_POST['dcbs2'][$con],0,'C',true,0,'','',true,0,false,true,0,'M',true);
-		$pdf->MultiCell(28,4,'$'.number_format($_POST['dvalores'][$con],2),0,'R',true,1,'','',true,0,false,true,0,'M',true);
+		$pdf->MultiCell(28,4,'$'.number_format((float)($_POST['dvalores'][$con] ?? 0),2),0,'R',true,1,'','',true,0,false,true,0,'M',true);
 		$con=$con+1;
 	}
 	$pdf->ln(2);
@@ -189,11 +189,11 @@
 	$linkbd->set_charset("utf8");
 
 	$sql_comp = "SELECT cuenta, detalle, SUM(valdebito) AS valdebito, SUM(valcredito) AS valcredito FROM comprobante_det WHERE tipo_comp = '10' AND numerotipo = '".$_POST['idcomp']."' GROUP BY cuenta ORDER BY cuenta ASC"; 
-	$row_comp = mysqli_fetch_all(mysqli_query($linkbd, $sql_comp), MYSQLI_ASSOC);
+	$row_comp = (($__q = mysqli_query($linkbd, $sql_comp)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
 
 	foreach ($row_comp as $key => $comprobante) {
         $sql_cuenta = "SELECT nombre FROM cuentasnicsp WHERE cuenta = '$comprobante[cuenta]'";
-        $row_cuenta = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_cuenta));
+        $row_cuenta = (($__q = mysqli_query($linkbd, $sql_cuenta)) ? mysqli_fetch_assoc($__q) : null);
         $row_comp[$key]["nombre_cuenta"] = $row_cuenta["nombre"] != "" ? $row_cuenta["nombre"] : "Cuenta no creada";
     }
 
@@ -224,8 +224,8 @@
             $pdf->MultiCell(30,$height,"$comprobante[cuenta]","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(40,$height,"$comprobante[nombre_cuenta]","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
             $pdf->MultiCell(60,$height,"$comprobante[detalle]","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(30,$height,"$".number_format($ValDebito, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
-            $pdf->MultiCell(30,$height,"$".number_format($ValCredito, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(30,$height,"$".number_format((float)($ValDebito ?? 0), 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+            $pdf->MultiCell(30,$height,"$".number_format((float)($ValCredito ?? 0), 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
 
             $totalDebito += $ValDebito;
             $totalCredito += $ValCredito;
@@ -238,19 +238,19 @@
 
         $pdf->SetFont('helvetica','B',8);
         $pdf->MultiCell(130,5,"TOTALES:","LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(30,5,"$".number_format($totalDebito, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(30,5,"$".number_format($totalCredito, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(30,5,"$".number_format((float)($totalDebito ?? 0), 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(30,5,"$".number_format((float)($totalCredito ?? 0), 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
 		
 	}
 
 	$pdf->ln(25);
 	$sqlr = "SELECT funcionario,nomcargo FROM firmaspdf_det WHERE idfirmas='11' AND estado ='S' AND fecha < '" . $_POST['fecha'] . "' ORDER BY orden";
 	$res = mysqli_query($linkbd, $sqlr);
-	while ($row = mysqli_fetch_row($res)) {
+	while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 		$_POST['ppto'][] = $row[0];
 		$_POST['nomcargo'][] = $row[1];
 	}
-	for ($x = 0; $x < count($_POST['ppto']); $x++) {
+	for ($x = 0; $x < count(is_array($_POST['ppto'] ?? null) ? $_POST['ppto'] : []); $x++) {
 		$pdf->ln(14);
 		$v = $pdf->gety();
 		if ($v >= 251) {

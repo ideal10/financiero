@@ -2,7 +2,7 @@
 	//V 1000 12/12/16
 	require('fpdf.php');
 	require('comun.inc');
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
    date_default_timezone_set("America/Bogota");
 	//*****las variables con los contenidos***********
 	//**********pdf*******
@@ -18,7 +18,7 @@
 			$sqlr="select *from configbasica where estado='S'";
 			//echo $sqlr;
 			$res=mysqli_query($linkbd, $sqlr);
-			while($row=mysqli_fetch_row($res))
+			while($row=($res ? mysqli_fetch_row($res) : null))
 			{
 				$nit=$row[0];
 				$rs=$row[1];
@@ -157,7 +157,7 @@
 	$pdf->SetFont('times','',9);
 	$pdf->SetY(47.7);
     $pdf->Cell(27.1);
-	$pdf->Cell(73,4,''.number_format($_POST['totconteo'],2),'B',1,'R');
+	$pdf->Cell(73,4,''.number_format((float)($_POST['totconteo'] ?? 0),2),'B',1,'R');
 
 	$pdf->SetFont('times','B',9);
 	$pdf->SetY(47.7);
@@ -167,7 +167,7 @@
 	$pdf->SetFont('times','',9);
 	$pdf->SetY(47.7);
     $pdf->Cell(122.1);
-	$pdf->Cell(77,4,''.number_format($_POST['monedas'],2),'B',1,'R');
+	$pdf->Cell(77,4,''.number_format((float)($_POST['monedas'] ?? 0),2),'B',1,'R');
 
 	$pdf->SetFont('times','B',9);
 	$pdf->SetY(51.7);
@@ -177,7 +177,7 @@
 	$pdf->SetFont('times','',9);
 	$pdf->SetY(51.7);
     $pdf->Cell(38.1);
-	$pdf->Cell(62,4,''.number_format($_POST['billetes'],2),'B',1,'R');
+	$pdf->Cell(62,4,''.number_format((float)($_POST['billetes'] ?? 0),2),'B',1,'R');
 
 	$pdf->SetFont('times','B',9);
 	$pdf->SetY(51.7);
@@ -187,7 +187,7 @@
 	$pdf->SetFont('times','',9);
 	$pdf->SetY(51.7);
     $pdf->Cell(117.1);
-	$pdf->Cell(82,4,''.number_format($_POST['cheques'],2),'B',1,'R');
+	$pdf->Cell(82,4,''.number_format((float)($_POST['cheques'] ?? 0),2),'B',1,'R');
 
 	$pdf->SetFont('times','B',9);
 	$pdf->SetY(55.7);
@@ -197,7 +197,7 @@
 	$pdf->SetFont('times','',9);
 	$pdf->SetY(55.7);
     $pdf->Cell(37.1);
-	$pdf->Cell(63,4,''.number_format($_POST['consignaciones'],2),'B',1,'R');
+	$pdf->Cell(63,4,''.number_format((float)($_POST['consignaciones'] ?? 0),2),'B',1,'R');
 
 	$pdf->SetFont('times','B',9);
 	$pdf->SetY(55.7);
@@ -237,7 +237,7 @@
 	$pdf->SetFont('times','',9);
 	$pdf->SetY(59.7);
     $pdf->Cell(37.1);
-	$pdf->Cell(63,4,''.number_format($_POST['totalresumen2'],2),'B',1,'R');
+	$pdf->Cell(63,4,''.number_format((float)($_POST['totalresumen2'] ?? 0),2),'B',1,'R');
 
 	$pdf->SetFont('times','B',9);
 	$pdf->SetY(59.7);
@@ -247,7 +247,7 @@
 	$pdf->SetFont('times','',9);
 	$pdf->SetY(59.7);
     $pdf->Cell(132.1);
-	$pdf->Cell(67,4,''.number_format($_POST['totalefec2'],2),'B',1,'R');
+	$pdf->Cell(67,4,''.number_format((float)($_POST['totalefec2'] ?? 0),2),'B',1,'R');
 
 	$pdf->SetFont('times','B',9);
 	$pdf->SetY(63.7);
@@ -257,7 +257,7 @@
 	$pdf->SetFont('times','',9);
 	$pdf->SetY(63.7);
     $pdf->Cell(37.1);
-	$pdf->Cell(63,4,''.number_format($_POST['totalban2'],2),'B',1,'R');
+	$pdf->Cell(63,4,''.number_format((float)($_POST['totalban2'] ?? 0),2),'B',1,'R');
 
 	$pdf->SetFont('times','B',9);
 	$pdf->SetY(63.7);
@@ -267,7 +267,7 @@
 	$pdf->SetFont('times','',9);
 	$pdf->SetY(63.7);
     $pdf->Cell(132.1);
-	$pdf->Cell(67,4,''.number_format($_POST['totalpredial2'],2),'B',1,'R');
+	$pdf->Cell(67,4,''.number_format((float)($_POST['totalpredial2'] ?? 0),2),'B',1,'R');
 
 
 	$pdf->SetFont('times','B',9);
@@ -278,7 +278,7 @@
 	$pdf->SetFont('times','',9);
 	$pdf->SetY(67.7);
     $pdf->Cell(37.1);
-	$pdf->Cell(63,4,''.number_format($_POST['totalindustria2'],2),'B',1,'R');
+	$pdf->Cell(63,4,''.number_format((float)($_POST['totalindustria2'] ?? 0),2),'B',1,'R');
 
 	$pdf->SetFont('times','B',9);
 	$pdf->SetY(67.7);
@@ -288,7 +288,7 @@
 	$pdf->SetFont('times','',9);
 	$pdf->SetY(67.7);
     $pdf->Cell(132.1);
-	$pdf->Cell(67,4,''.number_format($_POST['totalotros2'],2),'B',1,'R');
+	$pdf->Cell(67,4,''.number_format((float)($_POST['totalotros2'] ?? 0),2),'B',1,'R');
 
 	$pdf->ln(6);
 
@@ -296,7 +296,7 @@
 	$pdf->Cell(20,4,'TOTAL RECAUDO',0,0,'L');
 	$pdf->SetFont('times','B',14);
 		$pdf->cell(52);
-	$pdf->Cell(55,4,'$'.number_format($_POST['totalresumen2'],2),0,1,'L');
+	$pdf->Cell(55,4,'$'.number_format((float)($_POST['totalresumen2'] ?? 0),2),0,1,'L');
 
 	$pdf->RoundedRect(10, 43, 199, 40, 1.2,'' );
 
@@ -335,7 +335,7 @@
 	$cont=0;
 	$pdf->ln(5);
 	$suming=0;
- 	for($x=0;$x<count($_POST['codigos']);$x++)
+ 	for($x=0;$x<count(is_array($_POST['codigos'] ?? null) ? $_POST['codigos'] : []);$x++)
 	{
 		if ($con%2==0)
 		{
@@ -353,7 +353,7 @@
 	$pdf->SetFillColor(245,245,245);
 	$pdf->Cell(125);
 	$pdf->Cell(15,4,'TOTAL:','',0,'R',1);
-	$pdf->Cell(54,4,''.number_format($_POST['itotales'],2),'',1,'R',1);
+	$pdf->Cell(54,4,''.number_format((float)($_POST['itotales'] ?? 0),2),'',1,'R',1);
 
 	$pdf->ln(6);
 
@@ -391,12 +391,12 @@
 	$sqlr="select *from tesoreciboscaja where tesoreciboscaja.estado='S' ".$crit1.$crit2." order by tesoreciboscaja.id_recibos";
 	$resp = mysqli_query($linkbd, $sqlr);
 	$tipos=array('Predial','Industria y Comercio','Otros Recaudos');
-	while ($row =mysqli_fetch_row($resp))
+	while ($row =($resp ? mysqli_fetch_row($resp) : null))
 	{
 		/* $num='0';
 		$sq="SELECT *FROM tesoabono WHERE cierre='$row[4]'";
 		$rst=mysqli_query($linkbd, $sq);
-		$num=mysqli_num_rows($rst);
+		$num=($rst ? mysqli_num_rows($rst) : 0);
 		if($num=='0')
 		{ */
 			if ($con%2==0)
@@ -410,7 +410,7 @@
 			$pdf->Cell(23,4,''.$row[0],0,0,'L',1);//descrip
 			$pdf->Cell(35,4,substr(''.$row[2],0,25),0,0,'C',1);//descrip
 			$pdf->Cell(27,4,substr(''.$row[4],0,25),0,0,'C',1);//descrip
-			$pdf->Cell(46,4,substr(''.number_format($row[8],2),0,25),0,0,'R',1);//descrip
+			$pdf->Cell(46,4,substr(''.number_format((float)($row[8] ?? 0),2),0,25),0,0,'R',1);//descrip
 			$pdf->Cell(31,4,substr(''.$tipos[$row[10]-1],0,25),0,0,'',1);//descrip
 			$pdf->Cell(32,4,substr(''.$row[5],0,25),0,0,'C',1);//descrip
 			$pdf->ln(4);
@@ -462,7 +462,7 @@
 	$sqlr="select *from tesoreciboscaja where tesoreciboscaja.estado='N' ".$crit1.$crit2." order by tesoreciboscaja.id_recibos";
 	$resp = mysqli_query($linkbd, $sqlr);
 	$tipos=array('Predial','Industria y Comercio','Otros Recaudos');
-	while ($row =mysqli_fetch_row($resp))
+	while ($row =($resp ? mysqli_fetch_row($resp) : null))
 	{
 		if ($con%2==0)
 		{
@@ -475,7 +475,7 @@
 		$pdf->Cell(23,4,''.$row[0],0,0,'L',1);//descrip
 		$pdf->Cell(35,4,substr(''.$row[2],0,25),0,0,'C',1);//descrip
 		$pdf->Cell(27,4,substr(''.$row[4],0,25),0,0,'C',1);//descrip
-		$pdf->Cell(46,4,substr(''.number_format($row[8],2),0,25),0,0,'R',1);//descrip
+		$pdf->Cell(46,4,substr(''.number_format((float)($row[8] ?? 0),2),0,25),0,0,'R',1);//descrip
 		$pdf->Cell(31,4,substr(''.$tipos[$row[10]-1],0,25),0,0,'',1);//descrip
 		$pdf->Cell(32,4,substr(''.$row[5],0,25),0,0,'C',1);//descrip
 		$pdf->ln(4);

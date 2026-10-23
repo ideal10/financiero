@@ -17,7 +17,7 @@ class PDF extends FPDF
 		$linkbd -> set_charset("utf8");
 		$sqlr="select *from configbasica where estado='S'";
 		$res=mysqli_query($linkbd, $sqlr);
-		while($row=mysqli_fetch_row($res))
+		while($row=($res ? mysqli_fetch_row($res) : null))
 		{
 		  $nit=$row[0];
 		  $rs=$row[1];
@@ -131,7 +131,7 @@ $numresolucion=array();
 $fecha="";
 	$sqlr="select *from configbasica where estado='S'";
 	$res=mysqli_query($linkbd, $sqlr);
-	while($row=mysqli_fetch_row($res))
+	while($row=($res ? mysqli_fetch_row($res) : null))
 	{
 	  $rs=$row[1];
 	}
@@ -152,7 +152,7 @@ $fecha="";
 	$i=0;
 	$vigMin = 0;
 	$vigMax = 0;
-	while($row=mysqli_fetch_array($result)){
+	while($row=($result ? mysqli_fetch_array($result) : null)){
 		$dcodcatas[$i]=$row[0];
 		$fecha=$row[1];
 		$total=$row[2];
@@ -175,7 +175,7 @@ $fecha="";
 $nr=selconsecutivo('tesocobroreportepdf','numresolucion');
 $fecharesol=date('Y-m-d');
 
-$disc=count($dcodcatas);
+$disc=count(is_array($dcodcatas ?? null) ? $dcodcatas : []);
 $nuevo="";
 $actual="";
 for($v=0;$v<$disc;$v++)
@@ -192,7 +192,7 @@ for($v=0;$v<$disc;$v++)
 		
 		$sqlr="select *from tesopredios where cedulacatastral='".$dcodcatas[$v]."' and estado='S'";
 		$res=mysqli_query($linkbd, $sqlr);
-		while($row=mysqli_fetch_row($res))
+		while($row=($res ? mysqli_fetch_row($res) : null))
 		{
 			$direccion=$row[7];
 			$tercero=$row[5];
@@ -229,9 +229,9 @@ for($v=0;$v<$disc;$v++)
 		$pdf->Cell(1);
 		//$nr=$nr+1;
 		$pdf->SetFont('Times','',14);
-		$pdf->MultiCell(190,6,utf8_decode("\n \n \n \n Señor(a): ".$ntercero." \n Dirección: ".$direccion." \n \n REFERENCIA: : Cobro persuasivo. ".$rs." \n  Factura No: ".$_POST['expediente']." \n Código Catastral: ".$dcodcatas[$v]." \n \n \n \n \nPor medio de la presente me permito comunicarle(es) que en este Despacho se encuentra para el cobro administrativo coactivo la factura de liquidación de Impuesto predial, número ".$_POST['numresolucion']." de fecha(s) ".$fecha." mediante la(s) cual(es) se determinó a su cargo una obligación por valor de $ ".number_format($total,2)." a favor del Tesoro Municipal, correspondiente a los períodos gravables de ".$vigegravables.".
+		$pdf->MultiCell(190,6,utf8_decode("\n \n \n \n Señor(a): ".$ntercero." \n Dirección: ".$direccion." \n \n REFERENCIA: : Cobro persuasivo. ".$rs." \n  Factura No: ".$_POST['expediente']." \n Código Catastral: ".$dcodcatas[$v]." \n \n \n \n \nPor medio de la presente me permito comunicarle(es) que en este Despacho se encuentra para el cobro administrativo coactivo la factura de liquidación de Impuesto predial, número ".$_POST['numresolucion']." de fecha(s) ".$fecha." mediante la(s) cual(es) se determinó a su cargo una obligación por valor de $ ".number_format((float)($total ?? 0),2)." a favor del Tesoro Municipal, correspondiente a los períodos gravables de ".$vigegravables.".
 		
-		\n Su deuda a la fecha es de $ ".number_format($totalPredial,2).".
+		\n Su deuda a la fecha es de $ ".number_format((float)($totalPredial ?? 0),2).".
 
 		En consecuencia, solicito a usted que dentro de los diez (10) días siguientes a la fecha del recibido de la presente comunicación, se acerque a esta oficina con el fin de aclarar la situación y si es del caso, realizar el pago efectivo de la deuda, evitando así el inicio del Proceso Administrativo Coactivo. 
  
@@ -240,7 +240,7 @@ for($v=0;$v<$disc;$v++)
 		//echo $sqlr;
 		$res=mysqli_query($linkbd, $sqlr);
 
-		while($row=mysqli_fetch_row($res))
+		while($row=($res ? mysqli_fetch_row($res) : null))
  		{
 			//$ppto=$row[0];
 			$teso=$row[4];

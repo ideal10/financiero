@@ -12,7 +12,7 @@
     /*ini_set('display_errors', '1');
     ini_set('display_startup_errors', '1');
     error_reporting(E_ALL);*/
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
     class Plantilla{
         private $linkbd;
@@ -76,9 +76,9 @@
             INNER JOIN tesoliquidapredial_det td
             ON t.idpredial = td.idpredial
             WHERE t.codigocatastral = '$cedula'";
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
             if(!empty($request)){
-                $total = count($request);
+                $total = count(is_array($request ?? null) ? $request : []);
                 for ($i=0; $i < $total ; $i++) {
                     $estado = $request[$i]['estado'];
                     $request[$i]['recibo'] ="";
@@ -119,7 +119,7 @@
 			$sqlr="select *from configbasica where estado='S' ";
 			//echo $sqlr;
 			$res=mysqli_query($linkbd, $sqlr);
-			while($row=mysqli_fetch_row($res))
+			while($row=($res ? mysqli_fetch_row($res) : null))
 			{
 				$nit=$row[0];
 				$rs=$row[1];
@@ -189,7 +189,7 @@
                 "Total liquidado",
                 "Estado"
             );
-            $num_headers = count($header);
+            $num_headers = count(is_array($header ?? null) ? $header : []);
             $this->SetFillColor(153,221,255);
             for ($i=0; $i < $num_headers; $i++) {
                 $this->SetDrawColor(255);
@@ -212,16 +212,16 @@
                 $this->MultiCell($w[3],$alturas,$row['estado'] == "P" ? $row['recibo']['fecha'] : "-",0,'C',$fill,0,'','',true,0,false,true,0,'M',true);
                 $this->MultiCell($w[4],$alturas,$row['estado'] == "P" ? $row['recibo']['cuenta'] : "-",0,'C',$fill,0,'','',true,0,false,true,0,'M',true);
                 $this->MultiCell($w[5],$alturas,$row['vigliquidada'],0,'C',$fill,0,'','',true,0,false,true,0,'M',true);
-                $this->MultiCell($w[6],$alturas,'$'.number_format($row['avaluo'],0,",","."),0,'C',$fill,0,'','',true,0,false,true,0,'M',true);
+                $this->MultiCell($w[6],$alturas,'$'.number_format((float)($row['avaluo'] ?? 0),0,",","."),0,'C',$fill,0,'','',true,0,false,true,0,'M',true);
                 $this->MultiCell($w[7],$alturas,$row['tasav'],0,'C',$fill,0,'','',true,0,false,true,0,'M',true);
-                $this->MultiCell($w[8],$alturas,'$'.number_format($row['predial'],0,",","."),0,'C',$fill,0,'','',true,0,false,true,0,'M',true);
-                $this->MultiCell($w[9],$alturas,'$'.number_format($row['intpredial'],0,",","."),0,'C',$fill,0,'','',true,0,false,true,0,'M',true);
-                $this->MultiCell($w[10],$alturas,'$'.number_format($row['bomberil'],0,",","."),0,'C',$fill,0,'','',true,0,false,true,0,'M',true);
-                $this->MultiCell($w[11],$alturas,'$'.number_format($row['intbomb'],0,",","."),0,'C',$fill,0,'','',true,0,false,true,0,'M',true);
-                $this->MultiCell($w[12],$alturas,'$'.number_format($row['medioambiente'],0,",","."),0,'C',$fill,0,'','',true,0,false,true,0,'M',true);
-                $this->MultiCell($w[13],$alturas,'$'.number_format($row['intmedioambiente'],0,",","."),0,'C',$fill,0,'','',true,0,false,true,0,'M',true);
-                $this->MultiCell($w[14],$alturas,'$'.number_format($row['descuentos'],0,",","."),0,'C',$fill,0,'','',true,0,false,true,0,'M',true);
-                $this->MultiCell($w[15],$alturas,'$'.number_format($row['totaliquidavig'],0,",","."),0,'C',$fill,0,'','',true,0,false,true,0,'M',true);
+                $this->MultiCell($w[8],$alturas,'$'.number_format((float)($row['predial'] ?? 0),0,",","."),0,'C',$fill,0,'','',true,0,false,true,0,'M',true);
+                $this->MultiCell($w[9],$alturas,'$'.number_format((float)($row['intpredial'] ?? 0),0,",","."),0,'C',$fill,0,'','',true,0,false,true,0,'M',true);
+                $this->MultiCell($w[10],$alturas,'$'.number_format((float)($row['bomberil'] ?? 0),0,",","."),0,'C',$fill,0,'','',true,0,false,true,0,'M',true);
+                $this->MultiCell($w[11],$alturas,'$'.number_format((float)($row['intbomb'] ?? 0),0,",","."),0,'C',$fill,0,'','',true,0,false,true,0,'M',true);
+                $this->MultiCell($w[12],$alturas,'$'.number_format((float)($row['medioambiente'] ?? 0),0,",","."),0,'C',$fill,0,'','',true,0,false,true,0,'M',true);
+                $this->MultiCell($w[13],$alturas,'$'.number_format((float)($row['intmedioambiente'] ?? 0),0,",","."),0,'C',$fill,0,'','',true,0,false,true,0,'M',true);
+                $this->MultiCell($w[14],$alturas,'$'.number_format((float)($row['descuentos'] ?? 0),0,",","."),0,'C',$fill,0,'','',true,0,false,true,0,'M',true);
+                $this->MultiCell($w[15],$alturas,'$'.number_format((float)($row['totaliquidavig'] ?? 0),0,",","."),0,'C',$fill,0,'','',true,0,false,true,0,'M',true);
                 $this->MultiCell($w[16],$alturas,$arrEstado[$row['estado']],0,'C',$fill,0,'','',true,0,false,true,0,'M',true);
                 $total+=$row['total'];
                 $this->Ln();
@@ -241,7 +241,7 @@
             $cedula = $_SESSION['cedulausu'];
 			$fecha = date("d/m/Y H:i:s");
 			$ip = $_SERVER['REMOTE_ADDR'];
-			while($row=mysqli_fetch_row($resp))
+			while($row=($resp ? mysqli_fetch_row($resp) : null))
 			{
 				$direcc=strtoupper($row[0]);
 				$telefonos=$row[1];
@@ -269,7 +269,7 @@
 
             $sqlrcc="SELECT * FROM `usuarios` WHERE `cc_usu` = '$cedula'";
             $respcc=mysqli_query($linkbd, $sqlrcc);
-            $rowcc=mysqli_fetch_row($respcc);
+            $rowcc=($respcc ? mysqli_fetch_row($respcc) : null);
             //echo $rowcc[1];
 
 			$this->Cell(50, 10, 'Hecho por: '.$rowcc[1], 00, false, 'C', 0, '', 0, false, 'T', 'M');
@@ -347,7 +347,7 @@
 
         $pdf->MultiCell(40,4,$cabecera['tot'],"LRB",'L',false,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(50,4,$cabecera['ord'],"LRB",'L',false,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(50,4,"$".number_format($cabecera['avaluo'],0,",","."),"LRB",'L',false,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(50,4,"$".number_format((float)($cabecera['avaluo'] ?? 0),0,",","."),"LRB",'L',false,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(50,4,$cabecera['vigencia'],"LRB",'L',false,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(40,4,$cabecera['tipopredio'],"LRB",'L',false,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(47,4,$cabecera['destino'],"LRB",'L',false,0,'','',true,0,false,true,0,'M',true);

@@ -2,7 +2,7 @@
 	require('comun.inc');
 	require('fpdf.php');
 	require "funciones.inc";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	require_once("tcpdf/tcpdf_include.php");
 	//require_once('barras/tcpdf_include.php');
 	date_default_timezone_set("America/Bogota");
@@ -15,7 +15,7 @@ $linkbd=conectar_v7();
 $sqlr="select *from configbasica where estado='S'";
 //echo $sqlr;
 $res=mysqli_query($linkbd, $sqlr);
-while($row=mysqli_fetch_row($res))
+while($row=($res ? mysqli_fetch_row($res) : null))
  {
   $nit=$row[0];
   $rs=$row[1];
@@ -123,7 +123,7 @@ $pdf->SetAutoPageBreak(true,20);
 $pdf->SetY(50);   
 $con=0;
 
-while ($con<count($_POST['dnbancos']))
+while ($con<count(is_array($_POST['dnbancos'] ?? null) ? $_POST['dnbancos'] : []))
 {	if ($con%2==0)
 	{$pdf->SetFillColor(245,245,245);
 	}

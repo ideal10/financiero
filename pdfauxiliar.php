@@ -2,7 +2,7 @@
 //V 1000 12/12/16 
 require('fpdf.php');
 require('comun.inc');
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 //*****las variables con los contenidos***********
 //**********pdf*******
@@ -109,7 +109,7 @@ $con=0;
 
 
 //while ($con<15)
-while ($con<count($_POST[dcuentas]))
+while ($con<count(is_array($_POST[dcuentas] ?? null) ? $_POST[dcuentas] : []))
 {	if ($con%2==0)
 	{$pdf->SetFillColor(255,255,255);
 	}
@@ -122,13 +122,13 @@ while ($con<count($_POST[dcuentas]))
 
     $pdf->Cell(53,4,substr(''.$_POST[dncuentas][$con],0,25),0,0,'L',1);//descrip
 
-$pdf->Cell(31,4,''.number_format($_POST[dsaldoant][$con],2),0,0,'R',1);//descrip
+$pdf->Cell(31,4,''.number_format((float)($_POST[dsaldoant][$con] ?? 0),2),0,0,'R',1);//descrip
 
-    $pdf->Cell(31,4,''.number_format($_POST[ddebitos][$con],2),0,0,'R',1);//descrip
+    $pdf->Cell(31,4,''.number_format((float)($_POST[ddebitos][$con] ?? 0),2),0,0,'R',1);//descrip
 
-    $pdf->Cell(31,4,''.number_format($_POST[dcreditos][$con],2),0,0,'R',1);//descrip
+    $pdf->Cell(31,4,''.number_format((float)($_POST[dcreditos][$con] ?? 0),2),0,0,'R',1);//descrip
 
-  $pdf->Cell(31,4,''.number_format($_POST[dsaldo][$con],2),0,0,'R',1);
+  $pdf->Cell(31,4,''.number_format((float)($_POST[dsaldo][$con] ?? 0),2),0,0,'R',1);
 	$pdf->ln(4);	
 
 $con=$con+1;
@@ -137,10 +137,10 @@ $con=$con+1;
 $pdf->SetFont('Times','B',10);
 
 $pdf->Cell(75,5,'Total','T',0,'R');
-$pdf->Cell(31,5,''.number_format($_POST[tsaldoant],2,".",","),'T',0,'R');
-$pdf->Cell(31,5,''.number_format($_POST[tdebito],2,".",","),'T',0,'R');
-$pdf->Cell(31,5,''.number_format($_POST[tcredito],2,".",","),'T',0,'R');
-$pdf->Cell(31,5,''.number_format($_POST[tsaldofinal],2,".",","),'T',0,'R');
+$pdf->Cell(31,5,''.number_format((float)($_POST[tsaldoant] ?? 0),2,".",","),'T',0,'R');
+$pdf->Cell(31,5,''.number_format((float)($_POST[tdebito] ?? 0),2,".",","),'T',0,'R');
+$pdf->Cell(31,5,''.number_format((float)($_POST[tcredito] ?? 0),2,".",","),'T',0,'R');
+$pdf->Cell(31,5,''.number_format((float)($_POST[tsaldofinal] ?? 0),2,".",","),'T',0,'R');
 
 $pdf->Output();
 ?> 

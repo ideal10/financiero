@@ -2,7 +2,7 @@
 	require_once("tcpdf/tcpdf_include.php");
 	require('comun.inc');
 	require('funciones.inc');
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	date_default_timezone_set("America/Bogota");
 	$val = 0;
 	$codigo_dominio = $_SESSION['codigo_dominio'];
@@ -20,7 +20,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT nit, razonsocial FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($resp)){$nit=$row[0];$rs=strtoupper($row[1]);}
+			while($row=($resp ? mysqli_fetch_row($resp) : null)){$nit=$row[0];$rs=strtoupper($row[1]);}
 			if($_POST['estado']!='S'){
 				$this->StartTransform();
 				$this->SetY(14);
@@ -75,7 +75,7 @@
 			
 			$this->cell(248,8,'NETO A PAGAR: ',0,0,'R');
 			$this->RoundedRect(257.5, 26 ,27, 6, 1,'');
-			$this->cell(26,8,'$'.number_format($_POST['valorpagar'],2),0,0,'R');
+			$this->cell(26,8,'$'.number_format((float)($_POST['valorpagar'] ?? 0),2),0,0,'R');
 		}
 		public function Footer() 
 		{
@@ -83,7 +83,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($resp))
+			while($row=($resp ? mysqli_fetch_row($resp) : null))
 			{
 				$direcc=iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",strtoupper($row[0]));
 				$telefonos=$row[1];
@@ -204,11 +204,11 @@
 	$pdf->cell(0.2);
 	$pdf->cell(23,4,'Valor Pago:','L',0,'L',1);
 	$pdf->SetFont('helvetica','',7);
-	$pdf->cell(90,4,'$'.number_format($_POST['valororden'],2),0,0,'L',1);
+	$pdf->cell(90,4,'$'.number_format((float)($_POST['valororden'] ?? 0),2),0,0,'L',1);
 	$pdf->SetFont('helvetica','B',7);
 	$pdf->cell(23,4,'Retenciones: ',0,0,'L',1);
 	$pdf->SetFont('helvetica','',7);
-	$pdf->cell(141,4,'$'.number_format($_POST['retenciones'],2),'R',1,'L',1);
+	$pdf->cell(141,4,'$'.number_format((float)($_POST['retenciones'] ?? 0),2),'R',1,'L',1);
 	$pdf->SetFont('helvetica','B',7);
 	
 	$pdf->SetFillColor(245,245,245);
@@ -216,7 +216,7 @@
 	$pdf->cell(0.2);
 	$pdf->cell(23,4,'Neto a Pagar:','L',0,'L',1);
 	$pdf->SetFont('helvetica','',7);
-	$pdf->cell(254,4,'$'.number_format($_POST['valorpagar'],2),'R',1,'L',1);
+	$pdf->cell(254,4,'$'.number_format((float)($_POST['valorpagar'] ?? 0),2),'R',1,'L',1);
 	$pdf->SetFillColor(255,255,255);
 	$pdf->SetFont('helvetica','B',7);
 	$pdf->cell(0.2);
@@ -253,14 +253,14 @@
 	$pdf->SetFont('helvetica','',7);
 	$cont=0;
 	$pdf->ln(5);
-	for($x=0;$x<count($_POST['decuentas']);$x++)
+	for($x=0;$x<count(is_array($_POST['decuentas'] ?? null) ? $_POST['decuentas'] : []);$x++)
 	{
 		if ($con%2==0){$pdf->SetFillColor(255,255,255);}
 		else {$pdf->SetFillColor(245,245,245);}
 		$pdf->Cell(31,4,''.$_POST['decuentas'][$x],'',0,'C',1);
         $pdf->Cell(165,4,''.$_POST['dencuentas'][$x],'',0,'L',1);
         $pdf->Cell(36,4,$_POST['deccs'][$x],'',0,'C',1);
-		$pdf->Cell(45,4,'$'.number_format($_POST['devalores'][$x],2),'0',1,'R',1);
+		$pdf->Cell(45,4,'$'.number_format((float)($_POST['devalores'][$x] ?? 0),2),'0',1,'R',1);
 		$con=$con+1;
 	}
 
@@ -268,7 +268,7 @@
 	$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
 	$firmas = buscarfirmaspdf('2',$fechaf,$_POST['ntercero'],$_POST['tercero']);
     $pdf->ln(14);
-	for($x=0;$x<count($firmas[0]);$x++)
+	for($x=0;$x<count(is_array($firmas[0] ?? null) ? $firmas[0] : []);$x++)
 	{
         $pdf->setFont('helvetica','B',7);
         $v = $pdf->gety();
@@ -289,7 +289,7 @@
 				$pdf->SetY($v2);
 				$pdf->Cell(410,3,''.$firmas[0][$x+1],0,1,'C',false,0,0,false,'T','C');
 				$pdf->Cell(410,3,''.$firmas[1][$x+1],0,1,'C',false,0,0,false,'T','C');
-				if(count($firmas[0]) > 2)
+				if(count(is_array($firmas[0] ?? null) ? $firmas[0] : []) > 2)
 				{
 					$pdf->ln(10);
 				}

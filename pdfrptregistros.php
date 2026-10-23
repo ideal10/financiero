@@ -3,7 +3,7 @@
 require('fpdf.php');
 require('comun.inc');
 require"funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	
 date_default_timezone_set("America/Bogota");
 class PDF extends FPDF{
@@ -105,13 +105,13 @@ class PDF extends FPDF{
 	function Row($data, $item){
 		//Calculate the height of the row
 		$nb=0;
-		for($i=0;$i<count($data);$i++)
+		for($i=0;$i<count(is_array($data ?? null) ? $data : []);$i++)
 			$nb=max($nb,$this->NbLines($this->widths[$i],$data[$i]));
 		$h=5*$nb;
 		//Issue a page break first if needed
 		$this->CheckPageBreak($h);
 		//Draw the cells of the row
-		for($i=0;$i<count($data);$i++){
+		for($i=0;$i<count(is_array($data ?? null) ? $data : []);$i++){
 			$w=$this->widths[$i];
 			$a=isset($this->aligns[$i]) ? $this->aligns[$i] : 'L';
 			//Save the current position
@@ -214,7 +214,7 @@ class PDF extends FPDF{
 		$resd=mysql_query($sqld, $linkbd);
 		$rowd =mysql_fetch_row($resd);
 		
-		$pdf->Row(array('',$row[0].' - '.$row[5],$row[1],$row[2],$row[4],$row[3],'$'.number_format($rowd[0],2)),$cont);
+		$pdf->Row(array('',$row[0].' - '.$row[5],$row[1],$row[2],$row[4],$row[3],'$'.number_format((float)($rowd[0] ?? 0),2)),$cont);
 		$cont=$cont+1;
 	}
 		

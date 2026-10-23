@@ -33,9 +33,9 @@ class MYPDF extends TCPDF {
 		$this->SetY(15);
 		$this->Cell(270,20,'PRESUPUESTO',0,0,'C'); 
 		$this->SetY(20);
-		ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
+		preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", $_POST[fecha] ?? "", $fecha);
 		$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-		ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha2],$fecha);
+		preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", $_POST[fecha2] ?? "", $fecha);
 		$fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1];	
 		$this->Cell(270,20,'EJECUCION DE GASTOS DEL '.$fechaf.' AL '.$fechaf2,0,0,'C'); 
 		//encabezado ppto
@@ -91,7 +91,7 @@ $sumapred=0;
 $sumapcr=0;	
 $sumapccr=0;						
 $pdf->SetFont('dejavusans','',5);
-for($x=0;$x<count($_POST[cuenta]);$x++)
+for($x=0;$x<count(is_array($_POST[cuenta] ?? null) ? $_POST[cuenta] : []);$x++)
 {		 		
 	// $sumapcr+=$_POST[pcrcuenta][$x];
 	// $sumapccr+=$_POST[pccrcuenta][$x];
@@ -107,18 +107,18 @@ for($x=0;$x<count($_POST[cuenta]);$x++)
 
 	$pdf->Cell(20,4,$_POST[cuenta][$x],0,0,'L');
 	$pdf->Cell(25,4,substr($_POST[nombre][$x],0,17),0,0,'L');
-	$pdf->Cell(20,4,number_format($_POST[pid][$x],2,',','.'),0,0,'R');
-	$pdf->Cell(20,4,number_format($_POST[pic][$x],2,',','.'),0,0,'R');
-	$pdf->Cell(20,4,number_format($_POST[adc][$x],2,',','.'),0,0,'R');
-	$pdf->Cell(20,4,number_format($_POST[red][$x],2,',','.'),0,0,'R');
-	$pdf->Cell(20,4,number_format($_POST[cdpd][$x],2,',','.'),0,0,'R');
-	$pdf->Cell(20,4,number_format($_POST[cdpc][$x],2,',','.'),0,0,'R');
-	$pdf->Cell(20,4,number_format($_POST[rpd][$x],2,',','.'),0,0,'R');
-	$pdf->Cell(20,4,number_format($_POST[rpc][$x],2,',','.'),0,0,'R');
-	$pdf->Cell(20,4,number_format($_POST[cxpd][$x],2,',','.'),0,0,'R');
-	$pdf->Cell(20,4,number_format($_POST[cxpc][$x],2,',','.'),0,0,'R');
-	$pdf->Cell(20,4,number_format($_POST[egd][$x],2,',','.'),0,0,'R');
-	$pdf->Cell(20,4,number_format($_POST[egc][$x],2,',','.'),0,0,'R');
+	$pdf->Cell(20,4,number_format((float)($_POST[pid][$x] ?? 0),2,',','.'),0,0,'R');
+	$pdf->Cell(20,4,number_format((float)($_POST[pic][$x] ?? 0),2,',','.'),0,0,'R');
+	$pdf->Cell(20,4,number_format((float)($_POST[adc][$x] ?? 0),2,',','.'),0,0,'R');
+	$pdf->Cell(20,4,number_format((float)($_POST[red][$x] ?? 0),2,',','.'),0,0,'R');
+	$pdf->Cell(20,4,number_format((float)($_POST[cdpd][$x] ?? 0),2,',','.'),0,0,'R');
+	$pdf->Cell(20,4,number_format((float)($_POST[cdpc][$x] ?? 0),2,',','.'),0,0,'R');
+	$pdf->Cell(20,4,number_format((float)($_POST[rpd][$x] ?? 0),2,',','.'),0,0,'R');
+	$pdf->Cell(20,4,number_format((float)($_POST[rpc][$x] ?? 0),2,',','.'),0,0,'R');
+	$pdf->Cell(20,4,number_format((float)($_POST[cxpd][$x] ?? 0),2,',','.'),0,0,'R');
+	$pdf->Cell(20,4,number_format((float)($_POST[cxpc][$x] ?? 0),2,',','.'),0,0,'R');
+	$pdf->Cell(20,4,number_format((float)($_POST[egd][$x] ?? 0),2,',','.'),0,0,'R');
+	$pdf->Cell(20,4,number_format((float)($_POST[egc][$x] ?? 0),2,',','.'),0,0,'R');
 	$pdf->Cell(10,4,$_POST[psaldocuenta][$x],0,1,'C');
 
 }
@@ -130,17 +130,17 @@ $psumasaldo=round(($sumacdp/$sumai)*100,2);
 $pdf->SetFillColor(150,150,150);
 $pdf->SetTextColor(255,255,255);
 $pdf->Cell(50,4,'TOTALES',0,0,'C',1);
-$pdf->Cell(20,4,number_format($sumapi,2,",","."),0,0,'R',1);
-$pdf->Cell(20,4,number_format($sumapad,2,",","."),0,0,'R',1);
-$pdf->Cell(20,4,number_format($sumapred,2,",","."),0,0,'R',1);
-$pdf->Cell(20,4,number_format($sumapcr,2,",","."),0,0,'R',1);
-$pdf->Cell(20,4,number_format($sumapccr,2,",","."),0,0,'R',1);
-$pdf->Cell(20,4,number_format($sumai,2,",","."),0,0,'R',1);
-$pdf->Cell(20,4,number_format($sumacdp,2,",","."),0,0,'R',1);
-$pdf->Cell(20,4,number_format($sumarp,2,",","."),0,0,'R',1);
-$pdf->Cell(20,4,number_format($sumaop,2,",","."),0,0,'R',1);
-$pdf->Cell(20,4,number_format($sumap,2,",","."),0,0,'R',1);
-$pdf->Cell(20,4,number_format($sumasaldo,2,",","."),0,0,'R',1);
+$pdf->Cell(20,4,number_format((float)($sumapi ?? 0),2,",","."),0,0,'R',1);
+$pdf->Cell(20,4,number_format((float)($sumapad ?? 0),2,",","."),0,0,'R',1);
+$pdf->Cell(20,4,number_format((float)($sumapred ?? 0),2,",","."),0,0,'R',1);
+$pdf->Cell(20,4,number_format((float)($sumapcr ?? 0),2,",","."),0,0,'R',1);
+$pdf->Cell(20,4,number_format((float)($sumapccr ?? 0),2,",","."),0,0,'R',1);
+$pdf->Cell(20,4,number_format((float)($sumai ?? 0),2,",","."),0,0,'R',1);
+$pdf->Cell(20,4,number_format((float)($sumacdp ?? 0),2,",","."),0,0,'R',1);
+$pdf->Cell(20,4,number_format((float)($sumarp ?? 0),2,",","."),0,0,'R',1);
+$pdf->Cell(20,4,number_format((float)($sumaop ?? 0),2,",","."),0,0,'R',1);
+$pdf->Cell(20,4,number_format((float)($sumap ?? 0),2,",","."),0,0,'R',1);
+$pdf->Cell(20,4,number_format((float)($sumasaldo ?? 0),2,",","."),0,0,'R',1);
 $pdf->Cell(10,4,$psumasaldo,0,0,'C',1);
  
 //printf($ftn,'','TOTALES',number_format($sumapi,2,",",""),number_format($sumapad,2,",",""),number_format($sumapred,2,",",""),number_format($sumapcr,2,",",""),number_format($sumapccr,2,",",""),number_format($sumai,2,",",""),number_format($sumacdp,2,",",""),number_format($sumarp,2,",",""),number_format($sumaop,2,",",""),number_format($compeje,2,",",""),number_format($sumap,2,",",""),number_format($cxxp,2,",",""),'');

@@ -3,7 +3,7 @@
 	require_once("tcpdf/tcpdf_include.php");
 	require('comun.inc');
 	require "funciones.inc";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	class MYPDF extends TCPDF 
 	{
 		public function Header() 
@@ -12,7 +12,7 @@
 	        $linkbd -> set_charset("utf8");
 			$sqlr="SELECT nit, razonsocial FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd, $sqlr);
-			while($row=mysqli_fetch_row($resp)){$nit=$row[0];$rs=utf8_encode(strtoupper($row[1]));}
+			while($row=($resp ? mysqli_fetch_row($resp) : null)){$nit=$row[0];$rs=utf8_encode(strtoupper($row[1]));}
 			$this->Image('imagenes/escudo.jpg', 22, 12, 25, 23.9, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
 			$this->SetFont('helvetica','B',8);
 			$this->SetY(10);
@@ -91,7 +91,7 @@
 	        $linkbd -> set_charset("utf8");
 			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd, $sqlr);
-			while($row=mysqli_fetch_row($resp))
+			while($row=($resp ? mysqli_fetch_row($resp) : null))
 			{
 				$direcc=strtoupper($row[0]);
 				$telefonos=$row[1];
@@ -148,7 +148,7 @@
 	
 	$sqlr="select id_cargo,id_comprobante from pptofirmas where id_comprobante='6' and vigencia='".$_POST['vigencia']."'";
 	$res=mysqli_query($linkbd, $sqlr);
-	while($row=mysqli_fetch_assoc($res))
+	while($row=($res ? mysqli_fetch_assoc($res) : null))
 	{
 		if($row["id_cargo"]=='0')
 		{
@@ -159,7 +159,7 @@
 		{
 			$sqlr1="select cedulanit,(select nombrecargo from planaccargos where codcargo='".$row["id_cargo"]."') from planestructura_terceros where codcargo='".$row["id_cargo"]."' and estado='S'";
 			$res1=mysqli_query($linkbd, $sqlr1);
-			$row1=mysqli_fetch_row($res1);
+			$row1=($res1 ? mysqli_fetch_row($res1) : null);
 			$_POST['ppto'][]=buscatercero($row1[0]);
 			$_POST['nomcargo'][]=$row1[1];
 		}
@@ -177,7 +177,7 @@
 		$crit3=" AND TB1.fecha between '$fechai' and '$fechaf'  ";
 	}
 	$con=0;
-	while ($con<count($_POST['dcuentas']))
+	while ($con<count(is_array($_POST['dcuentas'] ?? null) ? $_POST['dcuentas'] : []))
 	{
 		$altura=6;
 		$altini=6;
@@ -200,20 +200,20 @@
 		$pdf->Cell(50,$altura,"  ".$_POST['dcuentas'][$con],1,0,'L',true,0,0,false,'T','C');
 		$pdf->MultiCell(53,$altura,$_POST['dncuentas'][$con],1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
 		$pdf->MultiCell(53,$altura,$_POST['dfuentes'][$con],1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
-		$pdf->Cell(34,$altura,"$ ".number_format($_POST['dgastos'][$con],2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."   ",1,1,'R',true,0,0,false,'T','C');
+		$pdf->Cell(34,$altura,"$ ".number_format((float)($_POST['dgastos'][$con] ?? 0),2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."   ",1,1,'R',true,0,0,false,'T','C');
 		$con++;
 	}
 	$sql="SELECT user FROM pptocdp WHERE consvigencia='$_POST[numero]' AND vigencia='$_POST[vigencia]' ";
 	$res=mysqli_query($linkbd, $sql);
-	$row = mysqli_fetch_row($res);
+	$row = ($res ? mysqli_fetch_row($res) : null);
 	$pdf->Cell(156,6,'TOTAL:',0,0,'R',false,0,0,false,'T','C');
 	$pdf->setFont('times','B',9);
-	$pdf->Cell(34,6,"$ ".number_format($_POST['cuentagas2'],2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."  ",1,1,'R',false,0,0,false,'T','C');
+	$pdf->Cell(34,6,"$ ".number_format((float)($_POST['cuentagas2'] ?? 0),2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."  ",1,1,'R',false,0,0,false,'T','C');
 	$pdf->ln(8);
 	$v=$pdf->gety();
 	$pdf->MultiCell(190,8,'SON: '.strtoupper($_POST['letras']." M/CTE"),1,'L',false,1,'','',true,0,false,true,8,'M',false);
 	
-	for($x=0;$x<count($_POST['ppto']);$x++)
+	for($x=0;$x<count(is_array($_POST['ppto'] ?? null) ? $_POST['ppto'] : []);$x++)
 	{
 		$pdf->ln(14);
 		$v=$pdf->gety();

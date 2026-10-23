@@ -2,7 +2,7 @@
 	require_once("tcpdf2/tcpdf_include.php");
 	require('comun.inc');
 	require"funciones.inc";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	class MYPDF extends TCPDF 
 	{
 		public function Header() {}
@@ -50,7 +50,7 @@
 	$row =mysql_fetch_row(mysql_query($sqlr,$linkbd));
 	$diaplazo=$row[0];
 	$observaciones=$row[1];
-	ereg( "([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $_POST[fecha],$fecha);
+	preg_match("/([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})/", $_POST[fecha] ?? "", $fecha);
 	$fechaimp=mktime(0,0,0,$fecha[2],$fecha[3],$fecha[1]);
 	$fechapagop=$fechaimp+($diaplazo*24*60*60);
 	$nfactura=$_POST[idfactura];
@@ -223,16 +223,16 @@
 	$saltoy=1;
 	//otros cobros
 	$totalsubsidios=$totalotros=0;
-	for($con=0;$con<count($_POST[varcodigos]);$con++)
+	for($con=0;$con<count(is_array($_POST[varcodigos] ?? null) ? $_POST[varcodigos] : []);$con++)
 	{	
 		$pdf->SetY($y+115+$mycor+$saltoy);
 		$pdf->Cell(17+$mxcor);
 		$pdf->Cell(14,0,"".$_POST[varcodigos][$con],0,0,'L',false,0,0,false,'T','C');
 		$pdf->Cell(42,0,$_POST[varconceptos][$con],0,0,'L',false,0,0,false,'T','C');
-		$pdf->Cell(19,0,number_format($_POST[vartarifas][$con],0,".",","),0,0,'R',false,0,0,false,'T','C');
-		$pdf->Cell(19,0,number_format($_POST[varsubsidios][$con],0,".",","),0,0,'R',false,0,0,false,'T','C');
-		$pdf->Cell(19,0,number_format($_POST[varcontribuciones][$con],0,".",","),0,0,'R',false,0,0,false,'T','C');
-		$pdf->Cell(19,0,number_format($_POST[varvaloresreales][$con],0,".",","),0,0,'R',false,0,0,false,'T','C');
+		$pdf->Cell(19,0,number_format((float)($_POST[vartarifas][$con] ?? 0),0,".",","),0,0,'R',false,0,0,false,'T','C');
+		$pdf->Cell(19,0,number_format((float)($_POST[varsubsidios][$con] ?? 0),0,".",","),0,0,'R',false,0,0,false,'T','C');
+		$pdf->Cell(19,0,number_format((float)($_POST[varcontribuciones][$con] ?? 0),0,".",","),0,0,'R',false,0,0,false,'T','C');
+		$pdf->Cell(19,0,number_format((float)($_POST[varvaloresreales][$con] ?? 0),0,".",","),0,0,'R',false,0,0,false,'T','C');
 		$totalsubsidios+=$_POST[varsubsidios][$con];
 		$totalotros+=$_POST[varcontribuciones][$con];
 		$saltoy=$saltoy+3.5;
@@ -250,7 +250,7 @@
 	$pdf->SetFont('helvetica', '', 10);
 	$pdf->SetY($y+138+$mycor);
 	$pdf->Cell(58+$mxcor);
-	$pdf->Cell(30,0,"$".number_format($totalpago,0,".",","),0,0,'L',FALSE);
+	$pdf->Cell(30,0,"$".number_format((float)($totalpago ?? 0),0,".",","),0,0,'L',FALSE);
 	$pdf->Cell(22);
 	$pdf->Cell(19.5,0,$pageen,0,0,'L',FALSE);
 	//***************Bloque Informacion Resumen Factura  ********************
@@ -258,40 +258,40 @@
 	//ingresar Datos Acueducto
 	$pdf->SetY($y+98+$mycor);
 	$pdf->Cell(160+$mxcor);
-	$pdf->Cell(37.5,0,'$'.number_format($totalacueducto,0,".",","),0,0,'R',FALSE);
+	$pdf->Cell(37.5,0,'$'.number_format((float)($totalacueducto ?? 0),0,".",","),0,0,'R',FALSE);
 	//ingresar Datos Alcantarillado
 	$pdf->SetY($y+105+$mycor);
 	$pdf->Cell(160+$mxcor);
-	$pdf->Cell(37.5,0,'$'.number_format($totalalcanta,0,".",","),0,0,'R',FALSE);
+	$pdf->Cell(37.5,0,'$'.number_format((float)($totalalcanta ?? 0),0,".",","),0,0,'R',FALSE);
 	//ingresar Datos Aseo
 	$pdf->SetY($y+112+$mycor);
 	$pdf->Cell(160+$mxcor);
-	$pdf->Cell(37.5,0,'$'.number_format($totalaseo,0,".",","),0,0,'R',FALSE);
+	$pdf->Cell(37.5,0,'$'.number_format((float)($totalaseo ?? 0),0,".",","),0,0,'R',FALSE);
 	//ingresar Datos Total Otros Pagos
 	$pdf->SetY($y+118.5+$mycor);
 	$pdf->Cell(160+$mxcor);
-	if($intereses>0){$pdf->Cell(37.5,0,'Interes Mora:   $'.number_format($intereses,0,".",","),0,0,'R',FALSE);}
-	else{$pdf->Cell(37.5,0,'$'.number_format($totalotros,0,".",","),0,0,'R',FALSE);}
+	if($intereses>0){$pdf->Cell(37.5,0,'Interes Mora:   $'.number_format((float)($intereses ?? 0),0,".",","),0,0,'R',FALSE);}
+	else{$pdf->Cell(37.5,0,'$'.number_format((float)($totalotros ?? 0),0,".",","),0,0,'R',FALSE);}
 	//ingresar Datos Total Subsidios
 	$pdf->SetY($y+125.5+$mycor);
 	$pdf->Cell(160+$mxcor);
-	$pdf->Cell(37.5,0,'-$'.number_format($totalsubsidios,0,".",","),0,0,'R',FALSE);
+	$pdf->Cell(37.5,0,'-$'.number_format((float)($totalsubsidios ?? 0),0,".",","),0,0,'R',FALSE);
 	//ingresar Datos Total Sobrecostos
 	$pdf->SetY($y+132.5+$mycor);
 	$pdf->Cell(160+$mxcor);
-	$pdf->Cell(37.5,0,'$'.number_format($totalsobrecos,0,".",","),0,0,'R',FALSE);
+	$pdf->Cell(37.5,0,'$'.number_format((float)($totalsobrecos ?? 0),0,".",","),0,0,'R',FALSE);
 	//ingresar Datos Deuda Anterior
 	$pdf->SetY($y+139.5+$mycor);
 	$pdf->Cell(160+$mxcor);
-	$pdf->Cell(37.5,0,'$'.number_format($totaldeudant,0,".",","),0,0,'R',FALSE);
+	$pdf->Cell(37.5,0,'$'.number_format((float)($totaldeudant ?? 0),0,".",","),0,0,'R',FALSE);
 	//ingresar Datos Total Mes
 	$pdf->SetY($y+146.5+$mycor);
 	$pdf->Cell(160+$mxcor);
-	$pdf->Cell(37.5,0,'$'.number_format($totalmes,0,".",","),0,0,'R',FALSE);
+	$pdf->Cell(37.5,0,'$'.number_format((float)($totalmes ?? 0),0,".",","),0,0,'R',FALSE);
 	//ingresar Datos Total A Pagar
 	$pdf->SetY($y+153.5+$mycor);
 	$pdf->Cell(160+$mxcor);
-	$pdf->Cell(37.5,0,'$'.number_format($totalpago,0,".",","),0,0,'R',FALSE);
+	$pdf->Cell(37.5,0,'$'.number_format((float)($totalpago ?? 0),0,".",","),0,0,'R',FALSE);
 	//***************Bloque Informacion Dia y Costo de Pagos********************
 	$pdf->SetFont('helvetica', '', 10);
 	$mycor-=8;
@@ -306,7 +306,7 @@
 	//ingresar Total a Pagar
 	$pdf->SetY($y+60+$mycor);
 	$pdf->Cell(161+$mxcor);
-	$pdf->Cell(37.5,0,"$".number_format($totalpago,0,".",","),0,0,'C',FALSE);
+	$pdf->Cell(37.5,0,"$".number_format((float)($totalpago ?? 0),0,".",","),0,0,'C',FALSE);
 	//ingresar Pago con Recargo
 	$pdf->SetY($y+69+$mycor);
 	$pdf->Cell(161+$mxcor);
@@ -314,7 +314,7 @@
 	//ingresar Total a Pagar con Recargo
 	$pdf->SetY($y+78+$mycor);
 	$pdf->Cell(161+$mxcor);
-	$pdf->Cell(37.5,0,"$".number_format($totalpagor,0,".",","),0,0,'C',FALSE);
+	$pdf->Cell(37.5,0,"$".number_format((float)($totalpagor ?? 0),0,".",","),0,0,'C',FALSE);
 	//***************Bloque Informacion Adicional********************
 	//ingresar Comentarios
 	$pdf->SetFont('helvetica', '', 8);
@@ -356,10 +356,10 @@
 	//ingresar Valor pago oportuno
 	$pdf->SetY($y+233+$mycor);
 	$pdf->Cell(19+$mxcor);
-	$pdf->Cell(44,0,"$".number_format($totalpago,0,".",","),0,0,'C',FALSE);
+	$pdf->Cell(44,0,"$".number_format((float)($totalpago ?? 0),0,".",","),0,0,'C',FALSE);
 	//ingresar Valor Pago con Recargo
 	$pdf->Cell(3);
-	$pdf->Cell(42,0,"$".number_format($totalpagor,0,".",","),0,0,'C',FALSE);
+	$pdf->Cell(42,0,"$".number_format((float)($totalpagor ?? 0),0,".",","),0,0,'C',FALSE);
 	//***************Bloque Informacion Tirilla de pago 2********************
 	//ingresar Fecha Impesion
 	$pdf->SetFont('helvetica', '', 10);
@@ -395,10 +395,10 @@
 	//ingresar Valor pago oportuno
 	$pdf->SetY($y+233+$mycor);
 	$pdf->Cell(112.5+$mxcor);
-	$pdf->Cell(44,0,"$".number_format($totalpago,0,".",","),0,0,'C',FALSE);
+	$pdf->Cell(44,0,"$".number_format((float)($totalpago ?? 0),0,".",","),0,0,'C',FALSE);
 	//ingresar Valor Pago con Recargo
 	$pdf->Cell(3);
-	$pdf->Cell(44,0,"$".number_format($totalpagor,0,".",","),0,0,'C',FALSE);
+	$pdf->Cell(44,0,"$".number_format((float)($totalpagor ?? 0),0,".",","),0,0,'C',FALSE);
 	
 	//***************CODIGOS DE BARRAS********************
 	// Standard 2 of 5

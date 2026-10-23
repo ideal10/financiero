@@ -2,7 +2,7 @@
 //V 1000 12/12/16 
 require('fpdf.php');
 require('comun.inc');
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 //*****las variables con los contenidos***********
 //**********pdf*******
@@ -99,7 +99,7 @@ $ddescuentos=array();
 $dtasavig=array();
 $dvaloravaluo=array();
 
-$count1=count ($_POST[dcodcatas]);
+$count1=count(is_array($_POST[dcodcatas] ?? null) ? $_POST[dcodcatas] : []);
 $j=0;
 for($i=0;$i<=$count1;$i++)
 {
@@ -288,30 +288,30 @@ if($_POST[tipop]=='rural')
 	$pdf->Cell(26,4,'TOTAL A'.utf8_decode('Ñ').'O','LB',0,'C');
 
 	$pdf->SetY(77.7);
-	for($x=0;$x<count($_POST[dselvigencias]);$x++)
+	for($x=0;$x<count(is_array($_POST[dselvigencias] ?? null) ? $_POST[dselvigencias] : []);$x++)
 	 {	
 	 	$cont=0;
-	 while($cont<count($_POST[dvigencias]))
+	 while($cont<count(is_array($_POST[dvigencias] ?? null) ? $_POST[dvigencias] : []))
 	{
 	if($_POST[dvigencias][$cont]==$_POST[dselvigencias][$x])
 	 {
 		 $interes=$_POST[dinteres1][$cont]+$_POST[dipredial][$cont];
-	$pdf->Cell(25,4,''.number_format($_POST[dvaloravaluo][$cont],2),'BR',0,'C');
+	$pdf->Cell(25,4,''.number_format((float)($_POST[dvaloravaluo][$cont] ?? 0),2),'BR',0,'C');
 	$pdf->Cell(10,4,''.$_POST[dvigencias][$cont],'LBR',0,'C');
 	$pdf->Cell(10,4,''.$_POST[dtasavig][$cont].' xmil','LBR',0,'C');
-	$pdf->Cell(22,4,''.number_format($_POST[dpredial][$cont],2),'LBR',0,'R');
-	$pdf->Cell(22,4,''.number_format($interes,2),'LBR',0,'R');
-	$pdf->Cell(22,4,''.number_format($_POST[dimpuesto2][$cont],2),'LBR',0,'R');
-	$pdf->Cell(20,4,''.number_format($_POST[dinteres2][$cont],2),'LBR',0,'R');
-	$pdf->Cell(22,4,''.number_format($_POST[dimpuesto1][$cont],2),'LBR',0,'R');
-	$pdf->Cell(20,4,''.number_format($_POST[ddescuentos][$cont],2),'LBR',0,'R');
-	$pdf->Cell(26,4,''.number_format($_POST[dhavaluos][$x],2),'LB',1,'R');
+	$pdf->Cell(22,4,''.number_format((float)($_POST[dpredial][$cont] ?? 0),2),'LBR',0,'R');
+	$pdf->Cell(22,4,''.number_format((float)($interes ?? 0),2),'LBR',0,'R');
+	$pdf->Cell(22,4,''.number_format((float)($_POST[dimpuesto2][$cont] ?? 0),2),'LBR',0,'R');
+	$pdf->Cell(20,4,''.number_format((float)($_POST[dinteres2][$cont] ?? 0),2),'LBR',0,'R');
+	$pdf->Cell(22,4,''.number_format((float)($_POST[dimpuesto1][$cont] ?? 0),2),'LBR',0,'R');
+	$pdf->Cell(20,4,''.number_format((float)($_POST[ddescuentos][$cont] ?? 0),2),'LBR',0,'R');
+	$pdf->Cell(26,4,''.number_format((float)($_POST[dhavaluos][$x] ?? 0),2),'LB',1,'R');
 	 }
 	   	$cont=$cont +1;
 	 }
 	}
 	 	$cont=0;
-while($cont<(6-count($_POST[dselvigencias])))
+while($cont<(6-count(is_array($_POST[dselvigencias] ?? null) ? $_POST[dselvigencias] : [])))
  {
 	 $pdf->Cell(25,4,'','BR',0,'C');
 	$pdf->Cell(10,4,'','LBR',0,'C');
@@ -332,7 +332,7 @@ while($cont<(6-count($_POST[dselvigencias])))
 	$pdf->Cell(20,4,'TOTAL A PAGAR',0,0,'L');
 	$pdf->SetFont('times','B',14);
 		$pdf->cell(12);
-	$pdf->Cell(55,4,'$'.number_format($_POST[totliquida],2),0,1,'L'); 
+	$pdf->Cell(55,4,'$'.number_format((float)($_POST[totliquida] ?? 0),2),0,1,'L'); 
 			
 	$y=$pdf->GetY();		
 		

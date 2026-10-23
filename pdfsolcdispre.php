@@ -4,7 +4,7 @@
 	require('comun.inc');
 	require"funciones.inc";
 	header('Content-Type: text/html; charset=utf-8');
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
    date_default_timezone_set("America/Bogota");
 	//*****las variables con los contenidos***********
 	//**********pdf*******
@@ -128,7 +128,7 @@
 	$posy=$pdf->GetY();
 	$pdf->SetY($posy+1);   
 	$con=0;
-	while ($con<count($_POST[sdocumento]))
+	while ($con<count(is_array($_POST[sdocumento] ?? null) ? $_POST[sdocumento] : []))
 	{	
 		if ($con%2==0){$pdf->SetFillColor(255,255,255);}
 		else{$pdf->SetFillColor(245,245,245);}
@@ -161,7 +161,7 @@
 	$pdf->SetY($posy+1);
     $pdf->Cell(23);
 	$pdf->SetFillColor(235,235,235);
-	$pdf->cell(80,5,'$ '.number_format($_POST[cuentagas],2),1,0,'C',TRUE);
+	$pdf->cell(80,5,'$ '.number_format((float)($_POST[cuentagas] ?? 0),2),1,0,'C',TRUE);
 	$pdf->ln(10);
 	$posy=$pdf->GetY();
 	$pdf->SetY($posy+1);
@@ -198,7 +198,7 @@
 	$rowc = mysql_fetch_row($result);
     $_POST[contador]=$rowc[0]+1;
 	
-	while ($con<count($_POST[dcuentas]))
+	while ($con<count(is_array($_POST[dcuentas] ?? null) ? $_POST[dcuentas] : []))
 	{	
 		$posy=$pdf->GetY();
 		$pdf->SetY($posy+1); 
@@ -251,7 +251,7 @@
 			$pdf->Cell(30,4.5,'VALOR',1,1,'C');
 			$pdf->SetY($posy+1);
 			$pdf->Cell(127);
-			$pdf->Cell(72,4.5,' $'.number_format($_POST[dgastos][$con],2,".",","),1,1,'L');	
+			$pdf->Cell(72,4.5,' $'.number_format((float)($_POST[dgastos][$con] ?? 0),2,".",","),1,1,'L');	
 			$pdf->ln(14);
 			$posy=$pdf->GetY();
 			$pdf->SetY($posy+1);
@@ -346,7 +346,7 @@
 			$pdf->Cell(30,4.5,'VALOR',1,1,'L');
 			$pdf->SetY($posy+1);
 			$pdf->Cell(127);
-			$pdf->Cell(72,4.5,' $'.number_format($_POST[dgastos][$con],2,".",","),1,1,'L');	
+			$pdf->Cell(72,4.5,' $'.number_format((float)($_POST[dgastos][$con] ?? 0),2,".",","),1,1,'L');	
 			$pdf->ln(36.5);
 			$posy=$pdf->GetY();
 			$pdf->SetY($posy+1);

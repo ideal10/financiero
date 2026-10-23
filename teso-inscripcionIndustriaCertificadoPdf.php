@@ -4,7 +4,7 @@
 	require "funciones.inc";
     require 'funcionesSP.inc.php';
 	date_default_timezone_set("America/Bogota");
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	class MYPDF extends TCPDF
 	{
 		public function Header()
@@ -14,7 +14,7 @@
 			$sqlr="select *from configbasica where estado='S' ";
 			//echo $sqlr;
 			$res=mysqli_query($linkbd, $sqlr);
-			while($row=mysqli_fetch_row($res))
+			while($row=($res ? mysqli_fetch_row($res) : null))
 			{
 				$nit=$row[0];
 				$rs=$row[1];
@@ -67,7 +67,7 @@
             $cedula = $_SESSION['cedulausu'];
 			$fecha = date("Y-m-d H:i:s");
 			$ip = $_SERVER['REMOTE_ADDR'];
-			while($row=mysqli_fetch_row($resp))
+			while($row=($resp ? mysqli_fetch_row($resp) : null))
 			{
 				$direcc=strtoupper($row[0]);
 				$telefonos=$row[1];
@@ -95,7 +95,7 @@
 
             $sqlrcc="SELECT * FROM `usuarios` WHERE `cc_usu` = '$cedula'";
             $respcc=mysqli_query($linkbd, $sqlrcc);
-            $rowcc=mysqli_fetch_row($respcc);
+            $rowcc=($respcc ? mysqli_fetch_row($respcc) : null);
             //echo $rowcc[1];
 
 			$this->Cell(50, 10, 'Hecho por: '.$rowcc[1], 00, false, 'C', 0, '', 0, false, 'T', 'M');
@@ -112,7 +112,7 @@
         $linkbd = conectar_v7();
 		$linkbd -> set_charset("utf8");
         $sql = "SELECT cedulanit,estado,matricula,DATE_FORMAT(fecha,'%d/%m/%Y') as fecha FROM tesorepresentantelegal WHERE id = $id";
-        $request = mysqli_query($linkbd,$sql)->fetch_assoc();
+        $request = (($__q = mysqli_query($linkbd, $sql)) ? $__q->fetch_assoc() : null);
 
         $cedula = $request['cedulanit'];
         $estado = $request['estado'];
@@ -123,11 +123,11 @@
         CASE WHEN razonsocial IS NULL OR razonsocial = ''
         THEN CONCAT(nombre1,' ',nombre2,' ',apellido1,' ',apellido2)
         ELSE razonsocial END AS nombre FROM terceros WHERE cedulanit = $cedula";
-        $request = mysqli_query($linkbd,$sql)->fetch_assoc();
+        $request = (($__q = mysqli_query($linkbd, $sql)) ? $__q->fetch_assoc() : null);
         $nombre = $request['nombre'];
 
         $sql="SELECT funcionario, nomcargo as cargo FROM firmaspdf_det WHERE idfirmas='5' AND estado ='S' AND fecha < '".date("Y-m-d")."'";
-        $arrFuncionario = mysqli_query($linkbd,$sql)->fetch_assoc();
+        $arrFuncionario = (($__q = mysqli_query($linkbd, $sql)) ? $__q->fetch_assoc() : null);
 
         $arrTipoDoc = array(
             12=>"Tarjeta de Identidad",
@@ -207,7 +207,7 @@
         $user = $_SESSION['nickusu'];
         $sqlrcc="SELECT nom_usu FROM `usuarios` WHERE `usu_usu` = '$user'";
         $respcc=mysqli_query($linkbd, $sqlrcc);
-        $rowcc=mysqli_fetch_row($respcc);
+        $rowcc=($respcc ? mysqli_fetch_row($respcc) : null);
         $pdf->cell(100,4,'Proyectó: '.$rowcc[0],'',0,'L',1);
 
         $pdf->Output('certificado_industria_y_comercio'.'.pdf', 'I');

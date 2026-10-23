@@ -209,8 +209,8 @@
 		$pdf->MultiCell(36,$altura,$_POST['programatico'][$con],0,'C',true,0,'','',true,0,false,true,0,'M',true);
 		$pdf->MultiCell(31,$altura,$_POST['cuenta'][$con],0,'C',true,0,'','',true,0,false,true,0,'M',true);
 		$pdf->MultiCell(26,$altura,$_POST['fuente'][$con],0,'C',true,0,'','',true,0,false,true,0,'M',true);
-		$pdf->MultiCell(25,$altura,"$".number_format($_POST['valorIngreso'][$con],2,$_SESSION["spdecimal"],$_SESSION["spmillares"]),0,'R',true,0,'','',true,0,false,true,0,'M',true);
-		$pdf->MultiCell(23,$altura,"$ ".number_format($_POST['valorGasto'][$con],2,$_SESSION["spdecimal"],$_SESSION["spmillares"]),0,'R',true,1,'','',true,0,false,true,0,'M',true);
+		$pdf->MultiCell(25,$altura,"$".number_format((float)($_POST['valorIngreso'][$con] ?? 0),2,$_SESSION["spdecimal"],$_SESSION["spmillares"]),0,'R',true,0,'','',true,0,false,true,0,'M',true);
+		$pdf->MultiCell(23,$altura,"$ ".number_format((float)($_POST['valorGasto'][$con] ?? 0),2,$_SESSION["spdecimal"],$_SESSION["spmillares"]),0,'R',true,1,'','',true,0,false,true,0,'M',true);
 		$con=$con+1;
 	}
     $pdf->ln(1);
@@ -219,8 +219,8 @@
     $pdf->SetFont('helvetica','B',7);
     $pdf->Cell(30,5,'Total:','T',0,'R');
     $pdf->SetFont('helvetica','',7);
-    $pdf->Cell(25,5,"$".number_format($_POST['totalGasto'],2,$_SESSION["spdecimal"],$_SESSION["spmillares"]),'T',0,'R');
-	$pdf->Cell(23,5,"$".number_format($_POST['totalIngreso'],2,$_SESSION["spdecimal"],$_SESSION["spmillares"]),'T',1,'R');
+    $pdf->Cell(25,5,"$".number_format((float)($_POST['totalGasto'] ?? 0),2,$_SESSION["spdecimal"],$_SESSION["spmillares"]),'T',0,'R');
+	$pdf->Cell(23,5,"$".number_format((float)($_POST['totalIngreso'] ?? 0),2,$_SESSION["spdecimal"],$_SESSION["spmillares"]),'T',1,'R');
     $sql="SELECT user FROM pptocdp WHERE consvigencia='".$_POST['numero']."' AND vigencia='".$_POST['vigencia']."' ";
 	$res=mysqli_query($linkbd,$sql);
 	$row = ($res ? mysqli_fetch_row($res) : null);

@@ -2,7 +2,7 @@
 	require_once("tcpdf/tcpdf_include.php");
 	require('comun.inc');
 	require "funciones.inc";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
    	date_default_timezone_set("America/Bogota");
 	//*****las variables con los contenidos***********
 	//**********pdf*******
@@ -18,7 +18,7 @@
 			$sqlr="select * from configbasica where estado='S'";
 			//echo $sqlr;
 			$res=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($res))
+			while($row=($res ? mysqli_fetch_row($res) : null))
 			{
 				$nit=$row[0];
 				$rs=$row[1];
@@ -183,7 +183,7 @@
 		if ($_POST['dcoding'][$con]!='')
 		{
 			$pdf->Cell(156,4,''.$_POST['dcoding'][$con]." - ".substr(ucwords(strtolower($_POST['dncoding'][$con])),0,70),0,0,'L',1);//descrip
-			$pdf->Cell(39,4,''.number_format($_POST['dvalores'][$con],2),0,0,'R',1);
+			$pdf->Cell(39,4,''.number_format((float)($_POST['dvalores'][$con] ?? 0),2),0,0,'R',1);
 		}
 		else
 		{

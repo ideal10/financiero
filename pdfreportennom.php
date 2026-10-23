@@ -2,7 +2,7 @@
 	require_once 'tcpdf/tcpdf_include.php';
 	require 'comun.inc';
 	require 'funciones.inc';
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	date_default_timezone_set("America/Bogota");
 	class MYPDF extends TCPDF 
 	{
@@ -11,7 +11,7 @@
 			$linkbd = conectar_v7();
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT * FROM configbasica WHERE estado='S'";
-			$row=mysqli_fetch_row(mysqli_query($linkbd,$sqlr));
+			$row=(($__q = mysqli_query($linkbd, $sqlr)) ? mysqli_fetch_row($__q) : null);
 			$nit=$row[0];$rs=$row[1];
 			$detalles="LIQUIDACION No. ".$_POST['nnomina']."  VIGENCIA ".$_POST['vigencias'];
 			$this->Image('imagenes/escudo.jpg', 30, 12, 25, 25, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);
@@ -50,7 +50,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($resp))
+			while($row=($resp ? mysqli_fetch_row($resp) : null))
 			{
 				$direcc=strtoupper($row[0]);
 				$telefonos=$row[1];
@@ -90,7 +90,7 @@ EOD;
 	$pdf->AddPage();
 	$pdf->SetFont('Times','',10);
 	$con=$con1=0;
-	while ($con<count($_POST['cont'])) 
+	while ($con<count(is_array($_POST['cont'] ?? null) ? $_POST['cont'] : [])) 
 	{
 		$yy=$pdf->gety();//echo "$yy - ";
 		if($yy==45)
@@ -123,21 +123,21 @@ EOD;
 		$pdf->SetFont('Times','',6.5);
 		$pdf->cell(5,5,$_POST['cont'][$con],0,0,'L',1); 
 		$pdf->cell(45,5,$_POST['empleados'][$con],0,0,'L',1);
-		$pdf->cell(10,5,number_format($_POST['basico'][$con]),0,0,'R',1);
+		$pdf->cell(10,5,number_format((float)($_POST['basico'][$con] ?? 0)),0,0,'R',1);
 		$pdf->cell(8,5,$_POST['diasn'][$con],0,0,'C',1);
-		$pdf->cell(15,5,number_format($_POST['deveng'][$con]),0,0,'R',1);
-		$pdf->cell(15,5,number_format($_POST['auxali'][$con]),0,0,'R',1);
-		$pdf->cell(15,5,number_format($_POST['auxtrans'][$con]),0,0,'R',1);
-		$pdf->cell(12,5,number_format($_POST['horas_ex'][$con]),0,0,'R',1);
-		$pdf->cell(15,5,number_format($_POST['totaldev'][$con]),0,0,'R',1);
-		$pdf->cell(15,5,number_format($_POST['ibc'][$con]),0,0,'R',1);
-		$pdf->cell(15,5,number_format($_POST['salud'][$con]),0,0,'R',1);
-		$pdf->cell(15,5,number_format($_POST['pension'][$con]),0,0,'R',1);
-		$pdf->cell(15,5,number_format($_POST['fsoli'][$con]),0,0,'R',1);
-		$pdf->cell(15,5,number_format($_POST['retefuen'][$con]),0,0,'R',1);
-		$pdf->cell(15,5,number_format($_POST['otrasded'][$con]),0,0,'R',1);
-		$pdf->cell(15,5,number_format($_POST['totalded'][$con]),0,0,'R',1);
-		$pdf->cell(15,5,number_format($_POST['netopag'][$con]),0,1,'R',1);
+		$pdf->cell(15,5,number_format((float)($_POST['deveng'][$con] ?? 0)),0,0,'R',1);
+		$pdf->cell(15,5,number_format((float)($_POST['auxali'][$con] ?? 0)),0,0,'R',1);
+		$pdf->cell(15,5,number_format((float)($_POST['auxtrans'][$con] ?? 0)),0,0,'R',1);
+		$pdf->cell(12,5,number_format((float)($_POST['horas_ex'][$con] ?? 0)),0,0,'R',1);
+		$pdf->cell(15,5,number_format((float)($_POST['totaldev'][$con] ?? 0)),0,0,'R',1);
+		$pdf->cell(15,5,number_format((float)($_POST['ibc'][$con] ?? 0)),0,0,'R',1);
+		$pdf->cell(15,5,number_format((float)($_POST['salud'][$con] ?? 0)),0,0,'R',1);
+		$pdf->cell(15,5,number_format((float)($_POST['pension'][$con] ?? 0)),0,0,'R',1);
+		$pdf->cell(15,5,number_format((float)($_POST['fsoli'][$con] ?? 0)),0,0,'R',1);
+		$pdf->cell(15,5,number_format((float)($_POST['retefuen'][$con] ?? 0)),0,0,'R',1);
+		$pdf->cell(15,5,number_format((float)($_POST['otrasded'][$con] ?? 0)),0,0,'R',1);
+		$pdf->cell(15,5,number_format((float)($_POST['totalded'][$con] ?? 0)),0,0,'R',1);
+		$pdf->cell(15,5,number_format((float)($_POST['netopag'][$con] ?? 0)),0,1,'R',1);
 		$con=$con+1;
 		$yy=$pdf->gety();
 		if ($yy==188){$pdf->line(10,188,270,188);$pdf->AddPage();}
@@ -146,25 +146,25 @@ EOD;
 	if($yy != 45){$pdf->line(10,$yy,270,$yy);}
 	$pdf->SetFont('Times','B',6.5);
 	$pdf->Cell(68,5,'TOTALES','T',0,'R');
-	$pdf->Cell(15,5,'$ '.number_format($_POST['totaldevini']),'T',0,'R');
-	$pdf->Cell(15,5,'$ '.number_format($_POST['totalauxalim']),'T',0,'R');
-	$pdf->Cell(15,5,'$ '.number_format($_POST['totalauxtra']),'T',0,'R');
-	$pdf->Cell(12,5,'$ '.number_format($_POST['totalhorex']),'T',0,'R');
-	$pdf->Cell(15,5,'$ '.number_format($_POST['totaldevtot']),'T',0,'R');
-	$pdf->Cell(15,5,'$ '.number_format($_POST['totalibc']),'T',0,'R');
-	$pdf->Cell(15,5,'$ '.number_format($_POST['totalsalud']),'T',0,'R');
-	$pdf->Cell(15,5,'$ '.number_format($_POST['totalpension']),'T',0,'R');
-	$pdf->Cell(15,5,'$ '.number_format($_POST['totalfondosolida']),'T',0,'R');
-	$pdf->Cell(15,5,'$ '.number_format($_POST['totalretef']),'T',0,'R');
-	$pdf->Cell(15,5,'$ '.number_format($_POST['totalotrasreducciones']),'T',0,'R');
-	$pdf->Cell(15,5,'$ '.number_format($_POST['totaldeductot']),'T',0,'R');
-	$pdf->Cell(15,5,'$ '.number_format($_POST['totalnetopago']),'T',0,'R');
+	$pdf->Cell(15,5,'$ '.number_format((float)($_POST['totaldevini'] ?? 0)),'T',0,'R');
+	$pdf->Cell(15,5,'$ '.number_format((float)($_POST['totalauxalim'] ?? 0)),'T',0,'R');
+	$pdf->Cell(15,5,'$ '.number_format((float)($_POST['totalauxtra'] ?? 0)),'T',0,'R');
+	$pdf->Cell(12,5,'$ '.number_format((float)($_POST['totalhorex'] ?? 0)),'T',0,'R');
+	$pdf->Cell(15,5,'$ '.number_format((float)($_POST['totaldevtot'] ?? 0)),'T',0,'R');
+	$pdf->Cell(15,5,'$ '.number_format((float)($_POST['totalibc'] ?? 0)),'T',0,'R');
+	$pdf->Cell(15,5,'$ '.number_format((float)($_POST['totalsalud'] ?? 0)),'T',0,'R');
+	$pdf->Cell(15,5,'$ '.number_format((float)($_POST['totalpension'] ?? 0)),'T',0,'R');
+	$pdf->Cell(15,5,'$ '.number_format((float)($_POST['totalfondosolida'] ?? 0)),'T',0,'R');
+	$pdf->Cell(15,5,'$ '.number_format((float)($_POST['totalretef'] ?? 0)),'T',0,'R');
+	$pdf->Cell(15,5,'$ '.number_format((float)($_POST['totalotrasreducciones'] ?? 0)),'T',0,'R');
+	$pdf->Cell(15,5,'$ '.number_format((float)($_POST['totaldeductot'] ?? 0)),'T',0,'R');
+	$pdf->Cell(15,5,'$ '.number_format((float)($_POST['totalnetopago'] ?? 0)),'T',0,'R');
 	$pdf->ln(2);
 	$v=$pdf->gety();
 	$x=$pdf->getx();
 	$sqlr="SELECT * FROM dominios WHERE nombre_dominio='APRUEBA_NOMINA' and tipo='S'";
 	$res=mysqli_query($linkbd,$sqlr);
-	while($row=mysqli_fetch_row($res))
+	while($row=($res ? mysqli_fetch_row($res) : null))
 	{
 		$cargo=$row[5];
 		$responsable=$row[2];
@@ -173,12 +173,12 @@ EOD;
 	$linkbd=conectar_v7();
 	$sqlr="SELECT funcionario,nomcargo FROM firmaspdf_det WHERE idfirmas='4' AND estado ='S' AND fecha < '".$_POST['fecha']."' ORDER BY orden";
 	$res=mysqli_query($linkbd,$sqlr);
-	while($row=mysqli_fetch_row($res))
+	while($row=($res ? mysqli_fetch_row($res) : null))
 	{
 		$_POST['ppto'][]=$row[0];
 		$_POST['nomcargo'][]=$row[1];
 	}
-	for($x=0;$x<count($_POST['ppto']);$x++)
+	for($x=0;$x<count(is_array($_POST['ppto'] ?? null) ? $_POST['ppto'] : []);$x++)
 	{
 		$pdf->ln(14);
 		$v=$pdf->gety();

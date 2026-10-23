@@ -2,7 +2,7 @@
 //V 1000 12/12/16 
 require('fpdf.php');
 require('comun.inc');
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
    date_default_timezone_set("America/Bogota");
 //*****las variables con los contenidos***********
 //**********pdf*******
@@ -129,7 +129,7 @@ $pdf->SetY(46);
 $pdf->cell(125);
 $pdf->cell(27,8,'NETO A PAGAR: ',0,0,'R');
 $pdf->RoundedRect(161, 46 ,48 , 8, 2,'');
-$pdf->cell(45,8,'$'.number_format($_POST[valorpagar],2),0,'C');
+$pdf->cell(45,8,'$'.number_format((float)($_POST[valorpagar] ?? 0),2),0,'C');
 
 $pdf->ln(10);
 
@@ -203,15 +203,15 @@ $pdf->SetFont('Arial','B',10);
 $pdf->cell(0.2);
 $pdf->cell(35,5,'Valor Pago:',0,0,'L',1);
 $pdf->SetFont('Arial','',10);
-$pdf->cell(40,5,'$'.number_format($_POST[valororden],2),0,0,'L',1);
+$pdf->cell(40,5,'$'.number_format((float)($_POST[valororden] ?? 0),2),0,0,'L',1);
 $pdf->SetFont('Arial','B',10);
 $pdf->cell(25,5,'Retenciones: ',0,0,'L',1);
 $pdf->SetFont('Arial','',10);
-$pdf->cell(35,5,'$'.number_format($_POST[retenciones],2),0,0,'L',1);
+$pdf->cell(35,5,'$'.number_format((float)($_POST[retenciones] ?? 0),2),0,0,'L',1);
 $pdf->SetFont('Arial','B',10);
 $pdf->cell(25,5,'Neto a Pagar:',0,0,'L',1);
 $pdf->SetFont('Arial','',10);
-$pdf->cell(38,5,'$'.number_format($_POST[valorpagar],2),0,1,'L',1);
+$pdf->cell(38,5,'$'.number_format((float)($_POST[valorpagar] ?? 0),2),0,1,'L',1);
 $pdf->SetFillColor(255,255,255);
 $pdf->SetFont('Arial','B',10);
 $pdf->cell(35,5,'Son: ',0,0,'L',1);
@@ -249,7 +249,7 @@ $pdf->SetFont('Arial','B',10);
 $pdf->SetFont('Arial','',8);
 	 	$cont=0;
 			 $pdf->ln(5); 
- for($x=0;$x<count($_POST[ddescuentos]);$x++)
+ for($x=0;$x<count(is_array($_POST[ddescuentos] ?? null) ? $_POST[ddescuentos] : []);$x++)
 	 {	
 	  if ($con%2==0)
 	  {$pdf->SetFillColor(255,255,255);
@@ -260,7 +260,7 @@ $pdf->SetFont('Arial','',8);
 		$pdf->Cell(22,4,''.$_POST[decuentas][$x],'',0,'C',1);
 		$pdf->Cell(110,4,''.$_POST[dencuentas][$x],'',0,'L',1);
 		$pdf->Cell(20,4,''.$_POST[deccs][$x].'','',0,'R',1);		
-		$pdf->Cell(47,4,'$'.number_format($_POST[devalores][$x],2),'',1,'R',1);				
+		$pdf->Cell(47,4,'$'.number_format((float)($_POST[devalores][$x] ?? 0),2),'',1,'R',1);				
 		$con=$con+1;
 	 }
 

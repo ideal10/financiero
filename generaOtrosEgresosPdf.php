@@ -4,7 +4,7 @@
 	require "funciones.inc";
     require 'funcionesSP.inc.php';
 	date_default_timezone_set("America/Bogota");
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	class MYPDF extends TCPDF {
         public $estado = "";
         public $consecutivo = "";
@@ -21,7 +21,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT * FROM configbasica WHERE estado='S'";
 			$res=mysqli_query($linkbd, $sqlr);
-			while($row=mysqli_fetch_row($res)) {
+			while($row=($res ? mysqli_fetch_row($res) : null)) {
 				$nit = $row[0];
 				$rs  = $row[1];
 			}
@@ -67,7 +67,7 @@
             $cedula = $_SESSION['cedulausu'];
 			$fecha = date("Y-m-d H:i:s");
 			$ip = $_SERVER['REMOTE_ADDR'];
-			while($row=mysqli_fetch_row($resp))
+			while($row=($resp ? mysqli_fetch_row($resp) : null))
 			{
 				$direcc=strtoupper($row[0]);
 				$telefonos=$row[1];
@@ -84,15 +84,15 @@
 			else{$varpagiw="";}
 
 			$sql_teso_funciones = "SELECT id FROM teso_funciones WHERE nombre = 'Otros Egresos'";
-			$row_teso_funciones = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_teso_funciones));
+			$row_teso_funciones = (($__q = mysqli_query($linkbd, $sql_teso_funciones)) ? mysqli_fetch_assoc($__q) : null);
 			$idFunAuditoria = $row_teso_funciones["id"];
 		
 			$sql_auditoria = "SELECT cedula FROM teso_auditoria WHERE teso_funciones_id = $idFunAuditoria AND consecutivo = $this->consecutivo";
-			$row_auditoria = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_auditoria));
+			$row_auditoria = (($__q = mysqli_query($linkbd, $sql_auditoria)) ? mysqli_fetch_assoc($__q) : null);
 		
 			$documento = $row_auditoria["cedula"];
 			$sql_nombre = "SELECT nom_usu FROM usuarios WHERE cc_usu = '$documento' LIMIT 1";
-			$row_nombre = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_nombre));
+			$row_nombre = (($__q = mysqli_query($linkbd, $sql_nombre)) ? mysqli_fetch_assoc($__q) : null);
 			$nombre = strtoupper($row_nombre["nom_usu"]);
 
 			$this->setY(240);
@@ -160,7 +160,7 @@
     $linkbd = conectar_v7();
     $linkbd -> set_charset("utf8");
     $data = json_decode($_POST["data"], true);
-	$cantidadDocumentos = count($data);
+	$cantidadDocumentos = count(is_array($data ?? null) ? $data : []);
     $currentIndex = 0;
 
     foreach ($data as $d) {
@@ -190,7 +190,7 @@
         $pdf->MultiCell(25,5,"FECHA:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(35,5,$fecha,"LRBT",'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(35,5,"VALOR A PAGAR:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(45,5,"$".number_format($valorAPagar, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(45,5,"$".number_format((float)($valorAPagar ?? 0), 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
         $pdf->SetFont('helvetica','B',9);
         $pdf->SetFillColor(153,221,255);
@@ -220,9 +220,9 @@
         $pdf->MultiCell(160,16,$detalle,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
         $pdf->MultiCell(23,5,"VALOR PAGO:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(40,5,"$".number_format($valorPago, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(40,5,"$".number_format((float)($valorPago ?? 0), 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(24,5,"RETENCIONES:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(40,5,"$".number_format($retenciones, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(40,5,"$".number_format((float)($retenciones ?? 0), 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(23,5,"VALOR A PAGAR:","LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(40,5,"$".number_format(0, 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
@@ -242,7 +242,7 @@
                 $pdf->SetFont('helvetica','',8);
                 $pdf->SetFillColor(255,255,255);
                 $pdf->MultiCell(130,$height,$desc["nombre"],"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-                $pdf->MultiCell(60,$height,"$" . number_format($desc["valor"], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);      
+                $pdf->MultiCell(60,$height,"$" . number_format((float)($desc["valor"] ?? 0), 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);      
         
                 $pdf->ln();
         
@@ -254,15 +254,15 @@
         }
 
             $sql_teso_funciones = "SELECT id FROM teso_funciones WHERE nombre = 'Otros Egresos'";
-			$row_teso_funciones = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_teso_funciones));
+			$row_teso_funciones = (($__q = mysqli_query($linkbd, $sql_teso_funciones)) ? mysqli_fetch_assoc($__q) : null);
 			$idFunAuditoria = $row_teso_funciones["id"];
 		
 			$sql_auditoria = "SELECT cedula FROM teso_auditoria WHERE teso_funciones_id = $idFunAuditoria AND consecutivo = $consecutivo";
-			$row_auditoria = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_auditoria));
+			$row_auditoria = (($__q = mysqli_query($linkbd, $sql_auditoria)) ? mysqli_fetch_assoc($__q) : null);
 		
 			$documento = $row_auditoria["cedula"];
 			$sql_nombre = "SELECT nom_usu FROM usuarios WHERE cc_usu = '$documento' LIMIT 1";
-			$row_nombre = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_nombre));
+			$row_nombre = (($__q = mysqli_query($linkbd, $sql_nombre)) ? mysqli_fetch_assoc($__q) : null);
 			$nombre = strtoupper($row_nombre["nom_usu"]);
 
 			$pdf->setY(240);

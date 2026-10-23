@@ -1,7 +1,7 @@
 <?php
 	require_once("tcpdf/tcpdf_include.php");
 	require('comun.inc');
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	date_default_timezone_set("America/Bogota");
 	class MYPDF extends TCPDF 
 	{
@@ -12,7 +12,7 @@
 			$sqlr="select *from configbasica where estado='S'";
 			//echo $sqlr;
 			$res=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($res))
+			while($row=($res ? mysqli_fetch_row($res) : null))
 			{
 				$nit=$row[0];
 				$rs=$row[1];
@@ -70,7 +70,7 @@
 			$linkbd=conectar_v7();
 			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($resp))
+			while($row=($resp ? mysqli_fetch_row($resp) : null))
 			{
 				$direcc=iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",strtoupper($row[0]));
 				$telefonos=$row[1];
@@ -117,7 +117,7 @@ EOD;
 	$pdf->cell(125);
 	$pdf->cell(27,8,'NETO A PAGAR: ',0,0,'R');
 	$pdf->RoundedRect(161, 46 ,48 , 8, 2,'');
-	$pdf->cell(45,8,'$'.number_format($_POST['valorpagar'],2),0,'C');
+	$pdf->cell(45,8,'$'.number_format((float)($_POST['valorpagar'] ?? 0),2),0,'C');
 	$pdf->ln(10);
 	$meses=array('','Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre');
 	$pdf->cell(0.2);
@@ -148,11 +148,11 @@ EOD;
 	$pdf->cell(0.2);
 	$pdf->cell(35,5,'Valor Pago:',0,0,'L',1);
 	$pdf->SetFont('helvetica','',10);
-	$pdf->cell(40,5,'$'.number_format($_POST['valorpagar'],2),0,0,'L',1);
+	$pdf->cell(40,5,'$'.number_format((float)($_POST['valorpagar'] ?? 0),2),0,0,'L',1);
 	$pdf->SetFont('helvetica','B',10);
 	$pdf->cell(25,5,'Neto a Pagar:',0,0,'L',1);
 	$pdf->SetFont('helvetica','',10);
-	$pdf->cell(38,5,'$'.number_format($_POST['valorpagar'],2),0,1,'L',1);
+	$pdf->cell(38,5,'$'.number_format((float)($_POST['valorpagar'] ?? 0),2),0,1,'L',1);
 	$pdf->RoundedRect(10, 55 ,199 , 23, 2,'');
 	$pdf->ln(6);	
 	$y=$pdf->GetY();	
@@ -184,7 +184,7 @@ EOD;
 	$cont=0;
 	$pdf->ln(5);
 
-	for($x=0;$x<count($_POST['mnbancos']);$x++)
+	for($x=0;$x<count(is_array($_POST['mnbancos'] ?? null) ? $_POST['mnbancos'] : []);$x++)
 	{
 		if ($con%2==0) {$pdf->SetFillColor(255,255,255);}
 		else  {$pdf->SetFillColor(245,245,245);}
@@ -200,7 +200,7 @@ EOD;
 	$linkbd=conectar_v7();
 	$sqlr="select *from configbasica where estado='S'";
 	$res=mysqli_query($linkbd,$sqlr);
-	while($row=mysqli_fetch_row($res))
+	while($row=($res ? mysqli_fetch_row($res) : null))
  	{
 		$nit=$row[0];
 		$rs=$row[1];

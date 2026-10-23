@@ -3,11 +3,11 @@
 	require('fpdf.php');
 	require('comun.inc');
 	require"funciones.inc";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$linkbd=conectar_bd();
    	date_default_timezone_set("America/Bogota");
 	$anos="";
-	for($x=0;$x<count($_POST[dselvigencias]);$x++){$anos=$anos.$_POST[dselvigencias][$x].", ";}
+	for($x=0;$x<count(is_array($_POST[dselvigencias] ?? null) ? $_POST[dselvigencias] : []);$x++){$anos=$anos.$_POST[dselvigencias][$x].", ";}
 	class PDF extends FPDF
 	{
 		function Header()//Cabecera de página************************************************************
@@ -100,7 +100,7 @@
 	$pdf->SetFont('Arial','B',10);
 	$pdf->cell(23,5,'Valor Pago: ',0,0,'L',1);
 	$pdf->SetFont('Arial','',10);
-	$pdf->cell(49,5,'$'.number_format($_POST[valor],2),0,0,'L',1);
+	$pdf->cell(49,5,'$'.number_format((float)($_POST[valor] ?? 0),2),0,0,'L',1);
 	$pdf->cell(0.2); 
 	$pdf->SetFont('Arial','B',10);
 	$pdf->cell(33,5,'Periodos a Pagar: ',0,0,'L',1);
@@ -133,12 +133,12 @@
 	$pdf->SetFont('Arial','B',10);
 	$pdf->cell(10,5,'Mt2:',0,0,'L',1);
 	$pdf->SetFont('Arial','',10);
-	$pdf->cell(39,5,number_format($_POST[mt2]),0,0,'L',1);
+	$pdf->cell(39,5,number_format((float)($_POST[mt2] ?? 0)),0,0,'L',1);
 	$pdf->cell(0.2);
 	$pdf->SetFont('Arial','B',10);
 	$pdf->cell(21,5,'Area Cons:',0,0,'L',1);
 	$pdf->SetFont('Arial','',10);
-	$pdf->cell(40,5,number_format($_POST[areac]),0,0,'L',1);
+	$pdf->cell(40,5,number_format((float)($_POST[areac] ?? 0)),0,0,'L',1);
 	$pdf->cell(0.2);
 	$pdf->SetFont('Arial','B',10);
 	$pdf->cell(15,5,'Avaluo:',0,0,'L',1);

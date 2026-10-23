@@ -20,7 +20,7 @@ class PDF extends FPDF
 		$linkbd -> set_charset("utf8");
 		$sqlr="select *from configbasica where estado='S'";
 		$res=mysqli_query($linkbd, $sqlr);
-		while($row=mysqli_fetch_row($res))
+		while($row=($res ? mysqli_fetch_row($res) : null))
 		{
 			$nit=$row[0];
 			$rs=$row[1];
@@ -140,13 +140,13 @@ class PDF extends FPDF
 		$linkbd -> set_charset("utf8");
 		$sql="SELECT planacareas_info.correo FROM planacareas_info,planacareas WHERE planacareas_info.codarea=planacareas.codarea AND planacareas.nombrearea LIKE '%SECRETARI_ DE HACIENDA%' AND planacareas.estado='S' ";
 		$res=mysqli_query($linkbd, $sql);
-		$correo=mysqli_fetch_row($res);
+		$correo=($res ? mysqli_fetch_row($res) : null);
 		$sql="SELECT web,direccion,telefono FROM configbasica";
 		$res=mysqli_query($linkbd, $sql);
-		$datBasicos=mysqli_fetch_row($res);
+		$datBasicos=($res ? mysqli_fetch_row($res) : null);
 		$sql2="SELECT lema FROM interfaz01";
 		$res2=mysqli_query($linkbd, $sql2);
-		$lema=mysqli_fetch_row($res2);
+		$lema=($res2 ? mysqli_fetch_row($res2) : null);
 		
 	    $this->SetY(-35);
 		$this->SetFont('Arial','BI',14);
@@ -195,7 +195,7 @@ $totalpagar=array();
 $sql="select *from tesocobroreporte where idtesoreporte>-1 $crit1 $crit2 $crit3 ";
 $result = mysqli_query($linkbd, $sql);
 $i=0;
-while($row=mysqli_fetch_array($result)){
+while($row=($result ? mysqli_fetch_array($result) : null)){
 	$dvigencias[$i]=$row[2];
 	$dcodcatas[$i]=$row[3];
 	$dpredial[$i]=$row[4];
@@ -217,7 +217,7 @@ while($row=mysqli_fetch_array($result)){
 //$disc=0;
 $sqlr="select *from configbasica where estado='S'";
 $res=mysqli_query($linkbd, $sqlr);
-while($row=mysqli_fetch_row($res))
+while($row=($res ? mysqli_fetch_row($res) : null))
 {
   $nit=$row[0];
   $rs=$row[1];
@@ -226,7 +226,7 @@ while($row=mysqli_fetch_row($res))
 $nr=selconsecutivo('tesocobroreportepdf','numresolucion');
 $fecharesol=date('Y-m-d');
 
-$disc=count($dcodcatas);
+$disc=count(is_array($dcodcatas ?? null) ? $dcodcatas : []);
 $nuevo="";
 $actual="";
 for($v=0;$v<$disc;$v++)
@@ -247,7 +247,7 @@ for($v=0;$v<$disc;$v++)
 
 		$sqlr2="select tl.fecha, tp.* from tesopredios AS tp, tesocobroreporte AS tl where tp.cedulacatastral='".$dcodcatas[$v]."' and tp.cedulacatastral=tl.codcatastral and tp.estado='S'";
 		$res2=mysqli_query($linkbd, $sqlr2);
-		while($row2=mysqli_fetch_row($res2))
+		while($row2=($res2 ? mysqli_fetch_row($res2) : null))
 		{
 			$fecha=$row2[0];
 			$direccion=$row2[8];
@@ -284,7 +284,7 @@ for($v=0;$v<$disc;$v++)
 		$pdf->MultiCell(195,7,'FACTURA No. '.$numresolucion[$v].' - '.date('Y'),0,'C'); 
 		$pdf->MultiCell(195,8,utf8_decode('DETERMINACION DEL IMPUESTO PREDIAL UNIFICADO - ACTO DE LIQUIDACION OFICIAL TESORERIA MUNICIPAL '.strtoupper($rs)),0,'C');
 		$pdf->SetFont('Arial','',10);
-		$pdf->MultiCell(195,4,utf8_decode('La Tesorera del '.$rs.' , en uso de sus facultades legales y especialmente las conferidas en el Art.66 Ley 383 de 1997; Art.59 Ley 788 de 2002; Acuerdo 0003 de Mayo 30 de 2014, Estatuto Tributario Municipal profiere el presente acto de liquidación del Impuesto Predial Unificado, tasas y sobretasas, con relación al predio identificado con cedula catastral No.'.$dcodcatas[$v].'denominado y/o ubicado en '.strtoupper($direccion).' zona URBANO, del '.$rs.', y con cargo al contribuyente '.$ntercero.' identificado con la C.C./Nit. No.'.$tercero.' y/o actual propietario o poseedor del predio referido, deuda que equivale a la suma de '.convertir($totdeuda).' PESOS ($ '.number_format($totdeuda).'.oo), discriminados en los siguientes de los siguientes periodos gravables y conceptos que permiten calcular el monto de la obligación, así:'),0,'J');	
+		$pdf->MultiCell(195,4,utf8_decode('La Tesorera del '.$rs.' , en uso de sus facultades legales y especialmente las conferidas en el Art.66 Ley 383 de 1997; Art.59 Ley 788 de 2002; Acuerdo 0003 de Mayo 30 de 2014, Estatuto Tributario Municipal profiere el presente acto de liquidación del Impuesto Predial Unificado, tasas y sobretasas, con relación al predio identificado con cedula catastral No.'.$dcodcatas[$v].'denominado y/o ubicado en '.strtoupper($direccion).' zona URBANO, del '.$rs.', y con cargo al contribuyente '.$ntercero.' identificado con la C.C./Nit. No.'.$tercero.' y/o actual propietario o poseedor del predio referido, deuda que equivale a la suma de '.convertir($totdeuda).' PESOS ($ '.number_format((float)($totdeuda ?? 0)).'.oo), discriminados en los siguientes de los siguientes periodos gravables y conceptos que permiten calcular el monto de la obligación, así:'),0,'J');	
 		
 		//********************************************************************************************************************************
 		
@@ -375,15 +375,15 @@ for($v=0;$v<$disc;$v++)
 				$interes=$dinteres1[$cont]+$dipredial[$cont];
 				$pdf->Cell(10,4,''.$dvigencias[$cont],'RL',0,'C'); //1
 				$pdf->Cell(15,4,utf8_encode('PREDIAL'),'R',0,'C'); //2
-				$pdf->Cell(25,4,''.number_format($dvaloravaluo[$cont],2),'R',0,'C'); //3
+				$pdf->Cell(25,4,''.number_format((float)($dvaloravaluo[$cont] ?? 0),2),'R',0,'C'); //3
 				$pdf->Cell(10,4,''.$dtasavig[$cont].' xmil','R',0,'C');//4
-				$pdf->Cell(24,4,''.number_format($dpredial[$cont],2),'R',0,'C');//CAPITAL
-				$pdf->Cell(18,4,''.number_format($interes,2),'R',0,'C');//6
-				$pdf->Cell(14,4,''.number_format($dimpuesto2[$cont],2),'R',0,'C');//7
-				$pdf->Cell(18,4,''.number_format($dinteres2[$cont],2),'R',0,'C');//8
-				$pdf->Cell(14,4,''.number_format($dimpuesto1[$cont],2),'R',0,'C');//9
-				$pdf->Cell(17,4,''.number_format($ddescuentos[$cont],2),'R',0,'C');//11
-				$pdf->Cell(34,4,''.number_format($totalpagar[$cont],2),'R',1,'C');//12
+				$pdf->Cell(24,4,''.number_format((float)($dpredial[$cont] ?? 0),2),'R',0,'C');//CAPITAL
+				$pdf->Cell(18,4,''.number_format((float)($interes ?? 0),2),'R',0,'C');//6
+				$pdf->Cell(14,4,''.number_format((float)($dimpuesto2[$cont] ?? 0),2),'R',0,'C');//7
+				$pdf->Cell(18,4,''.number_format((float)($dinteres2[$cont] ?? 0),2),'R',0,'C');//8
+				$pdf->Cell(14,4,''.number_format((float)($dimpuesto1[$cont] ?? 0),2),'R',0,'C');//9
+				$pdf->Cell(17,4,''.number_format((float)($ddescuentos[$cont] ?? 0),2),'R',0,'C');//11
+				$pdf->Cell(34,4,''.number_format((float)($totalpagar[$cont] ?? 0),2),'R',1,'C');//12
 
 				$dvaloravaluo1=$dvaloravaluo[$cont];
 				$dvigencias1=$dvigencias[$cont];
@@ -409,7 +409,7 @@ for($v=0;$v<$disc;$v++)
 		//echo $sqlr;
 		$res=mysqli_query($linkbd, $sqlr);
 
-		while($row=mysqli_fetch_row($res))
+		while($row=($res ? mysqli_fetch_row($res) : null))
  		{
 			//$ppto=$row[0];
 			$teso=$row[4];

@@ -2,7 +2,7 @@
 	require_once("tcpdf/tcpdf_include.php");
 	require('comun.inc');
 	require"funciones.inc";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$desplaza = 0;
 	date_default_timezone_set("America/New_York");
 	class MYPDF extends TCPDF 
@@ -14,7 +14,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT * FROM configbasica WHERE estado='S'";
 			$res=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($res))
+			while($row=($res ? mysqli_fetch_row($res) : null))
 			{
 				$nit=$row[0];
 				$rs=$row[1];
@@ -103,7 +103,7 @@
 			$fecha = date("Y-m-d H:i:s");
 			$ip = $_SERVER['REMOTE_ADDR'];
 			$useri = $_POST['user'];
-			while($row=mysqli_fetch_row($resp))
+			while($row=($resp ? mysqli_fetch_row($resp) : null))
 			{
 				$direcc=strtoupper($row[0]);
 				$telefonos=$row[1];
@@ -141,7 +141,7 @@
 	$sqlr="select id_cargo,id_comprobante from pptofirmas where id_comprobante='7' and vigencia='".$_POST['vigencia']."'";
 	$res=mysqli_query($linkbd,$sqlr);
 	
-	while($row=mysqli_fetch_assoc($res))
+	while($row=($res ? mysqli_fetch_assoc($res) : null))
 	{
 		if($row["id_cargo"]=='0')
 		{
@@ -152,7 +152,7 @@
 		{
 			$sqlr1="select cedulanit,(select nombrecargo from planaccargos where codcargo='".$row["id_cargo"]."') from planestructura_terceros where codcargo='".$row["id_cargo"]."' and estado='S'";
 			$res1=mysqli_query($linkbd,$sqlr1);
-			$row1=mysqli_fetch_row($res1);
+			$row1=($res1 ? mysqli_fetch_row($res1) : null);
 			$_POST['ppto'][]=buscar_empleado($row1[0]);
 			$_POST['nomcargo'][]=$row1[1];
 		}
@@ -241,7 +241,7 @@
 	//$posy=$pdf->GetY()+$_POST[desplaza];
 	//$pdf->SetY(5+$posy);   
 	$con=0;
-	while ($con<count($_POST['dcuenta']))
+	while ($con<count(is_array($_POST['dcuenta'] ?? null) ? $_POST['dcuenta'] : []))
 	{	
 		/* $altura=6;
 		$altini=6;
@@ -273,7 +273,7 @@
 		$pdf->MultiCell(40,$altura,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[dServProduct][$con].' - '.$_POST[dnServProduct][$con]),1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
 		$pdf->MultiCell(36,$altura,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[dindicador][$con].' - '.$_POST[dnindicador][$con]),1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
         $pdf->MultiCell(36,$altura,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[codPoliticap][$con].' - '.$_POST[nomPoliticap][$con]),1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
-		$pdf->Cell(30,$altura,"$ ".number_format($_POST[dgastos][$con],2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."   ",1,1,'R',true,0,0,false,'T','C');
+		$pdf->Cell(30,$altura,"$ ".number_format((float)($_POST[dgastos][$con] ?? 0),2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."   ",1,1,'R',true,0,0,false,'T','C');
 		$con++; */
 
         $altura=4;
@@ -350,7 +350,7 @@
 		/*$pdf->MultiCell(20,$altura,$_POST['ddivipola'][$con],1,'C',true,0,'','',true,0,false,true,$altura,'M',false);
 		$pdf->MultiCell(20,$altura,$_POST['dchip'][$con],1,'C',true,0,'','',true,0,false,true,$altura,'M',false);*/	
         //$pdf->MultiCell(50,$altura,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[dServProduct][$con].' - '.$_POST[dnServProduct][$con]),1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
-		$pdf->Cell(30,$altura,"$ ".number_format($_POST['dvalor'][$con],2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."   ",1,1,'C',true,0,0,false,'T','C');
+		$pdf->Cell(30,$altura,"$ ".number_format((float)($_POST['dvalor'][$con] ?? 0),2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."   ",1,1,'C',true,0,0,false,'T','C');
 		$con++;
 
 	}	
@@ -360,7 +360,7 @@
 	$pdf->SetLineWidth(0.5);
 	$pdf->cell(186.8,5,'','T',0,'R');
 	$pdf->cell(57,5,'Total','T',0,0,'R');
-	$pdf->cell(35,5,'$'.number_format($_POST['cuentagas2'],2,$_SESSION["spdecimal"],$_SESSION["spmillares"]),'T',0,'R');
+	$pdf->cell(35,5,'$'.number_format((float)($_POST['cuentagas2'] ?? 0),2,$_SESSION["spdecimal"],$_SESSION["spmillares"]),'T',0,'R');
 	$pdf->SetLineWidth(0.2);
 	$pdf->ln(10);
 
@@ -371,7 +371,7 @@
 	$pdf->RoundedRect(8, $v-1, 282, 8, 1.2,'' );
 	$pdf->MultiCell(199,4,'SON: '.$_POST['letras'],0,'L');
     $pdf->ln(8);
-	for($x=0;$x<count($_POST['ppto']);$x++)
+	for($x=0;$x<count(is_array($_POST['ppto'] ?? null) ? $_POST['ppto'] : []);$x++)
 	{
 		/* $pdf->ln(6);
 		$v=$pdf->gety();

@@ -3,7 +3,7 @@
 	require_once("tcpdf/tcpdf_include.php");
 	require('comun.inc');
 	require "funciones.inc";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	
 	$_POST['datoaux'][0]=0;
 	$_POST['datoaux2'][0]=0;
@@ -18,12 +18,12 @@
 			$_POST['contador']=0;
 			$sql="SELECT MAX(cod_meta) FROM planproyectos_det WHERE codigo='$_POST[conproyec]'";
 			$result=mysqli_query($linkbd,$sql);
-			$rowc = mysqli_fetch_row($result);
+			$rowc = ($result ? mysqli_fetch_row($result) : null);
 			$_POST['contador']=$rowc[0]+1;
 			
 			$sqlr="SELECT nit, razonsocial FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sql);
-			while($row=mysqli_fetch_row($resp)){$nit=$row[0];$rs=strtoupper($row[1]);}
+			while($row=($resp ? mysqli_fetch_row($resp) : null)){$nit=$row[0];$rs=strtoupper($row[1]);}
 			$this->Image('imagenes/escudo.jpg', 25, 10, 25, 23.9, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
 			$this->SetFont('helvetica','B',8);
 			$this->SetY(10);
@@ -63,7 +63,7 @@
 			$linkbd=conectar_v7();
 			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($resp))
+			while($row=($resp ? mysqli_fetch_row($resp) : null))
 			{
 				$direcc=strtoupper($row[0]);
 				$telefonos=$row[1];
@@ -94,7 +94,7 @@ EOD;
 		$linkbd=conectar_v7();
 		$sql="SELECT planproyectos_det.cod_meta FROM planproyectos_det WHERE planproyectos_det.codigo='$proyecto' AND planproyectos_det.valor='$meta' ";
 		$res=mysqli_query($linkbd,$sql);
-		$fila=mysqli_fetch_row($res);
+		$fila=($res ? mysqli_fetch_row($res) : null);
 		return $fila[0];
 	}
 		
@@ -122,11 +122,11 @@ EOD;
 	//-----------------------------------------------------
 	$sql="SELECT UPPER(razonsocial) from configbasica";
 	$res=mysqli_query($linkbd,$sql);
-	$config=mysqli_fetch_row($res);
+	$config=($res ? mysqli_fetch_row($res) : null);
 	
 	$sql="SELECT tipo,descripcion FROM contrasolicitudproyecto WHERE codsolicitud='$_POST[codigot]' ";
 	$res=mysqli_query($linkbd,$sql);
-	$fila=mysqli_fetch_row($res);
+	$fila=($res ? mysqli_fetch_row($res) : null);
 	$tipo="EL PROYECTO DENOMINADO";
 	if($fila[0]=='proyecto'){
 		$tipo="EL PROYECTO DENOMINADO";
@@ -150,15 +150,15 @@ EOD;
 	$pdf->SetFillColor(255,255,255);
 	$sql="SELECT contrasolicitudproyecto.metascert FROM contrasolicitudproyecto WHERE contrasolicitudproyecto.codsolicitud='$_POST[codigot]'  ";
 	$res=mysqli_query($linkbd,$sql);
-	$fila = mysqli_fetch_row($res);
+	$fila = ($res ? mysqli_fetch_row($res) : null);
 	$cont=0;
 	$arreglo=explode("-",$fila[0]);
-	$cantidad=count($arreglo);
+	$cantidad=count(is_array($arreglo ?? null) ? $arreglo : []);
 	for($i=0;$i<$cantidad;$i++){
 		$nummeta=obtenerCodigoMeta($_POST['codigoproy'],$arreglo[$i]);
 		$sql1="SELECT valor,nombre_valor FROM planproyectos_det WHERE codigo='$_POST[codigoproy]' AND cod_meta='$nummeta'  ORDER BY LENGTH(valor),cod_meta ASC ";
 		$res1=mysqli_query($linkbd,$sql1);
-		while($row1 = mysqli_fetch_row($res1)){
+		while($row1 = ($res1 ? mysqli_fetch_row($res1) : null)){
 			$_POST['datoaux'][$cont]=$row1[0];
 			$_POST['datoaux2'][$cont]=$row1[1];
 			$tam=strlen($row1[0])+strlen(strtoupper($row1[1]))+1;
@@ -169,21 +169,21 @@ EOD;
 	}
 	$sql="SELECT valor FROM planproyectos WHERE codigo='$_POST[codigoproy]' ";
 	$res=mysqli_query($linkbd,$sql);
-	$fila=mysqli_fetch_row($res);
+	$fila=($res ? mysqli_fetch_row($res) : null);
 	$pdf->Cell(50.1);
-	$pdf->Cell(140,5.5,' $'.number_format($_POST['valactiu'],2,',','.'),1,1,'L');
+	$pdf->Cell(140,5.5,' $'.number_format((float)($_POST['valactiu'] ?? 0),2,',','.'),1,1,'L');
 	$pdf->Cell(50.1);
 	$sql="SELECT val_actividad, apor_convenio, apor_municipio FROM contrasolicitudproyecto WHERE codsolicitud='$_POST[codigot]' ";
 	$res=mysqli_query($linkbd,$sql);
-	$row = mysqli_fetch_row($res);
+	$row = ($res ? mysqli_fetch_row($res) : null);
 	$_POST['valacti']=$row[0];
 	$_POST['aporconv']=$row[1];
 	$_POST['apormuni']=$row[2];
-	$pdf->Cell(140,5.5,' $'.number_format($_POST['valactiu'],2,',','.'),1,1,'L');
+	$pdf->Cell(140,5.5,' $'.number_format((float)($_POST['valactiu'] ?? 0),2,',','.'),1,1,'L');
 	$pdf->Cell(50.1);
-	$pdf->Cell(140,5.5,' $'.number_format($_POST['aporconvu'],2,',','.'),1,1,'L');
+	$pdf->Cell(140,5.5,' $'.number_format((float)($_POST['aporconvu'] ?? 0),2,',','.'),1,1,'L');
 	$pdf->Cell(50.1);
-	$pdf->Cell(140,5.5,' $'.number_format($_POST['apormuniu'],2,',','.'),1,1,'L');
+	$pdf->Cell(140,5.5,' $'.number_format((float)($_POST['apormuniu'] ?? 0),2,',','.'),1,1,'L');
 	$posicionfinal=$pdf->GetY();
 	$pdf->SetPage(1);
 	$pdf->SetY($posy+1);
@@ -191,7 +191,7 @@ EOD;
 	$pdf->SetFillColor(255,255,255);
 	$sql="SELECT contrasolicitudproyecto.metascert FROM contrasolicitudproyecto WHERE contrasolicitudproyecto.codsolicitud='$_POST[codigot]'  ";
 	$res=mysqli_query($linkbd,$sql);
-	$fila = mysqli_fetch_row($res);
+	$fila = ($res ? mysqli_fetch_row($res) : null);
 	$cantidad=count(explode("-",$fila[0]));
 	$numax=$cantidad;
 	for($x=0;$x<$numax; $x++){
@@ -199,7 +199,7 @@ EOD;
 		$resn=mysqli_query($linkbd,$sqln);
 		$n=0; $j=0;
 		$pdf->Cell(0.1);
-		while($wres=mysqli_fetch_array($resn))
+		while($wres=($resn ? mysqli_fetch_array($resn) : null))
 			{
 				if (strcmp($wres[0],'INDICADORES')!=0)
 				{

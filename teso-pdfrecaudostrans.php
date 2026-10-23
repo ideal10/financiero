@@ -3,7 +3,7 @@
 	require_once("tcpdf/tcpdf_include.php");
 	require('comun.inc');
 	require "funciones.inc";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$linkbd=conectar_v7();
 	$vigusu=vigencia_usuarios($_SESSION['cedulausu']);
 
@@ -14,7 +14,7 @@
 			$linkbd=conectar_v7();
 			$sqlr="SELECT nit, razonsocial FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($resp)){$nit=$row[0];$rs=utf8_encode(strtoupper($row[1]));}
+			while($row=($resp ? mysqli_fetch_row($resp) : null)){$nit=$row[0];$rs=utf8_encode(strtoupper($row[1]));}
 			if($_POST['nomdep']!='')
 			{
 				if($_POST['nompro']!=''){$titulo1="Listado: ".utf8_encode($_POST['nomdep']).", Proceso: ".utf8_encode($_POST['nompro']);}
@@ -32,7 +32,7 @@
 				if($_POST['tipo']=="1"){
 					$sql="SELECT cuotas,cuota_pagada FROM tesoacuerdopredial WHERE idacuerdo=$_POST[idrecaudo]";
 					$res=mysqli_query($linkbd,$sql);
-					$fila=mysqli_fetch_row($res);
+					$fila=($res ? mysqli_fetch_row($res) : null);
 					
 					$cuotas="Cuota No. ".$fila[1].' de '.$fila[0];
 				}
@@ -75,7 +75,7 @@
 			$linkbd=conectar_v7();
 			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($resp))
+			while($row=($resp ? mysqli_fetch_row($resp) : null))
 			{
 				$direcc=utf8_encode(strtoupper($row[0]));
 				$telefonos=$row[1];
@@ -149,7 +149,7 @@ EOD;
 	$pdf->SetFont('helvetica','I',10);
 	$con=0;
 	//while ($con<<count($_POST[balan]))
-	while ($con<count($_POST['dcoding']))
+	while ($con<count(is_array($_POST['dcoding'] ?? null) ? $_POST['dcoding'] : []))
 	{	
 		if ($con%2==0){
 			$pdf->SetFillColor(245,245,245);
@@ -160,7 +160,7 @@ EOD;
 		if ($_POST['dcoding'][$con]!='')
 	 	{
 			$pdf->Cell(156,6,$_POST['dcoding'][$con]." - ".utf8_encode($_POST['dncoding'][$con]),0,0,'L',true,'',1,false,'T','C');
-			$pdf->Cell(39,6,''.number_format($_POST['dvalores'][$con],2),'L',1,'R',true,'',1,false,'T','C');
+			$pdf->Cell(39,6,''.number_format((float)($_POST['dvalores'][$con] ?? 0),2),'L',1,'R',true,'',1,false,'T','C');
 	 	}
 		else
 	 	{
@@ -169,7 +169,7 @@ EOD;
 		}
 		$con=$con+1;   
 	}
-	while ($con<8-count($_POST['dcoding']))
+	while ($con<8-count(is_array($_POST['dcoding'] ?? null) ? $_POST['dcoding'] : []))
 	{	
 		if ($con%2==0){$pdf->SetFillColor(245,245,245);}
     	else{$pdf->SetFillColor(255,255,255);}
@@ -192,7 +192,7 @@ EOD;
 	$con=0;
 	$ltrb = '';
 
-	while ($con<count($_POST['dcuenta']))
+	while ($con<count(is_array($_POST['dcuenta'] ?? null) ? $_POST['dcuenta'] : []))
 	{	
 		if ($con%2==0){
 			$pdf->SetFillColor(245,245,245);

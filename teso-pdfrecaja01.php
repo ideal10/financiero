@@ -3,7 +3,7 @@
 	require_once("tcpdf/tcpdf_include.php");
 	require('comun.inc');
 	require"funciones.inc";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 	$vigusu=vigencia_usuarios($_SESSION['cedulausu']);
@@ -14,7 +14,7 @@
 			$tipos='';
 			$sqlr="SELECT nit, razonsocial FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($resp)){$nit=$row[0];
+			while($row=($resp ? mysqli_fetch_row($resp) : null)){$nit=$row[0];
 				$rs=strtoupper($row[1]);}
 			if($_POST['nomdep']!='')
 			{
@@ -33,7 +33,7 @@
 				if($_POST['tipo']=="1"){
 					$sql="SELECT cuotas,cuota_pagada FROM tesoacuerdopredial WHERE idacuerdo=$_POST[idrecaudo]";
 					$res=mysqli_query($linkbd,$sql);
-					$fila=mysqli_fetch_row($res);
+					$fila=($res ? mysqli_fetch_row($res) : null);
 					$cuotas="Cuota No. ".$fila[1].' de '.$fila[0];
 				}
 			}
@@ -98,7 +98,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($resp))
+			while($row=($resp ? mysqli_fetch_row($resp) : null))
 			{
 				$direcc=strtoupper($row[0]);
 				$telefonos=$row[1];
@@ -108,7 +108,7 @@
 
 			$sqlrUriario = "SELECT nom_usu FROM usuarios WHERE usu_usu = '$_POST[usuario_elaboro]'";
 			$resUsuario = mysqli_query($linkbd, $sqlrUriario);
-			$rowUsuario = mysqli_fetch_row($resUsuario);
+			$rowUsuario = ($resUsuario ? mysqli_fetch_row($resUsuario) : null);
 			$styleline = '';
 
 			$this->SetY(-25);
@@ -193,7 +193,7 @@ EOD;
 	$pdf->SetFont('helvetica','I',10);
 	$con=0;
 	//while ($con<<count($_POST[balan]))
-	while ($con<count($_POST['dcoding']))
+	while ($con<count(is_array($_POST['dcoding'] ?? null) ? $_POST['dcoding'] : []))
 	{	
 		if ($con%2==0){
 			$pdf->SetFillColor(245,245,245);
@@ -202,14 +202,14 @@ EOD;
 		}
 		if ($_POST['dcoding'][$con]!=''){
 			$pdf->Cell(156,6,$_POST['dcoding'][$con]." - ".$_POST['dncoding'][$con],0,0,'L',true,'',1,false,'T','C');
-			$pdf->Cell(39,6,''.number_format($_POST['dvalores'][$con],2),'L',1,'R',true,'',1,false,'T','C');
+			$pdf->Cell(39,6,''.number_format((float)($_POST['dvalores'][$con] ?? 0),2),'L',1,'R',true,'',1,false,'T','C');
 		}else{
 			$pdf->Cell(156,6,'',0,0,'L',true,'',1,false,'T','C');
 			$pdf->Cell(39,6,'','L',1,'R',true,'',0,false,'T','C');
 		}
 		$con=$con+1;   
 	}
-	while ($con<8-count($_POST['dcoding'])){	
+	while ($con<8-count(is_array($_POST['dcoding'] ?? null) ? $_POST['dcoding'] : [])){	
 		if ($con%2==0){$pdf->SetFillColor(245,245,245);}
 		else{$pdf->SetFillColor(255,255,255);}
 		$pdf->Cell(156,6,'',0,0,'L',true,'',1,false,'T','C');
@@ -229,11 +229,11 @@ EOD;
 	$pdf->ln(25);
 	$sqlr = "SELECT funcionario,nomcargo FROM firmaspdf_det WHERE idfirmas='15' AND estado ='S' AND fecha < '" . $_POST['fecha'] . "' ORDER BY orden";
 	$res = mysqli_query($linkbd, $sqlr);
-	while ($row = mysqli_fetch_row($res)) {
+	while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 		$_POST['ppto'][] = $row[0];
 		$_POST['nomcargo'][] = $row[1];
 	}
-	for ($x = 0; $x < count($_POST['ppto']); $x++) {
+	for ($x = 0; $x < count(is_array($_POST['ppto'] ?? null) ? $_POST['ppto'] : []); $x++) {
 		$pdf->ln(14);
 		$v = $pdf->gety();
 		if ($v >= 251) {

@@ -3,7 +3,7 @@
 	require_once("tcpdf/tcpdf_include.php");
 	require('comun.inc');
 	require "funciones.inc";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$linkbd = conectar_v7();
 	$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 
@@ -14,7 +14,7 @@
 			$linkbd = conectar_v7();
 			$sqlr = "SELECT nit, razonsocial FROM configbasica WHERE estado='S'";
 			$resp = mysqli_query($linkbd,$sqlr);
-			while($row = mysqli_fetch_row($resp))
+			while($row = ($resp ? mysqli_fetch_row($resp) : null))
             {
                 $nit = $row[0];
                 $rs = utf8_encode(strtoupper($row[1]));
@@ -102,7 +102,7 @@
 			$linkbd=conectar_v7();
 			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($resp))
+			while($row=($resp ? mysqli_fetch_row($resp) : null))
 			{
 				$direcc=utf8_encode(strtoupper($row[0]));
 				$telefonos=$row[1];
@@ -191,7 +191,7 @@ EOD;
 	
     
         $pdf->Cell(156,6,$_POST['descripcion'],0,0,'L',true,'',1,false,'T','C');
-        $pdf->Cell(39,6,''.number_format($_POST['valorFactura'],2),'L',1,'R',true,'',1,false,'T','C');
+        $pdf->Cell(39,6,''.number_format((float)($_POST['valorFactura'] ?? 0),2),'L',1,'R',true,'',1,false,'T','C');
 
         $pdf->Cell(156,6,"Valor abonado a la factura",0,0,'L',true,'',1,false,'T','C');
         $pdf->Cell(39,6,"-".$_POST['valorAbono'],'L',1,'R',true,'',1,false,'T','C'); 
@@ -202,7 +202,7 @@ EOD;
         $pdf->Cell(156,6,"El numero de cuotas queda en ".$_POST['numeroCuotas']." con valor de: ",0,0,'L',true,'',1,false,'T','C');
         $pdf->Cell(39,6,$_POST['valorCuota'],'L',1,'R',true,'',1,false,'T','C');
 
-	while ($con<8-count($_POST['codigoServicio']))
+	while ($con<8-count(is_array($_POST['codigoServicio'] ?? null) ? $_POST['codigoServicio'] : []))
 	{	
 		if ($con%2==0){$pdf->SetFillColor(245,245,245);}
     	else{$pdf->SetFillColor(255,255,255);}

@@ -2,7 +2,7 @@
 	require('comun.inc');
 	require('fpdf.php');
 	require "funciones.inc";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	require_once("tcpdf/tcpdf_include.php");
 	//require_once('barras/tcpdf_include.php');
 	date_default_timezone_set("America/Bogota");
@@ -17,7 +17,7 @@
 			$sqlr="select *from configbasica where estado='S'";
 			//echo $sqlr;
 			$res=mysqli_query($linkbd, $sqlr);
-			while($row=mysqli_fetch_row($res))
+			while($row=($res ? mysqli_fetch_row($res) : null))
 			{
 				$nit=$row[0];
 				$rs=$row[1];
@@ -128,7 +128,7 @@
 	$con=0;
 
 	//while ($con<15)
-	while ($con<count($_POST['tipocomps']))
+	while ($con<count(is_array($_POST['tipocomps'] ?? null) ? $_POST['tipocomps'] : []))
 	{
 		if ($con%2==0)
 		{
@@ -148,12 +148,12 @@
 		
 		$pdf->Cell(2,4,''.$_POST['ccs'][$con],0,0,'R',1);//descrip
 
-		$pdf->Cell(31,4,''.number_format($_POST['saldanteriores'][$con],2),0,0,'R',1);//descrip
-		$pdf->Cell(30,4,''.number_format($_POST['debitos'][$con],2),0,0,'R',1);//descrip
+		$pdf->Cell(31,4,''.number_format((float)($_POST['saldanteriores'][$con] ?? 0),2),0,0,'R',1);//descrip
+		$pdf->Cell(30,4,''.number_format((float)($_POST['debitos'][$con] ?? 0),2),0,0,'R',1);//descrip
 
-		$pdf->Cell(25,4,''.number_format($_POST['creditos'][$con],2),0,0,'R',1);//descrip
+		$pdf->Cell(25,4,''.number_format((float)($_POST['creditos'][$con] ?? 0),2),0,0,'R',1);//descrip
 
-		$pdf->Cell(31,4,''.number_format($_POST['nuevosaldos'][$con],2),0,0,'R',1);
+		$pdf->Cell(31,4,''.number_format((float)($_POST['nuevosaldos'][$con] ?? 0),2),0,0,'R',1);
 		$pdf->ln(4);	
 
 		$con=$con+1;
@@ -162,10 +162,10 @@
 	$pdf->SetFont('Times','B',10);
 
 	$pdf->Cell(141,5,'Total','T',0,'R');
-	$pdf->Cell(30,5,''.number_format($_POST['totiniciales'],2,".",","),'T',0,'R');
-	$pdf->Cell(31,5,''.number_format($_POST['sumadebitos'],2,".",","),'T',0,'R');
-	$pdf->Cell(25,5,''.number_format($_POST['sumacreditos'],2,".",","),'T',0,'R');
-	$pdf->Cell(31,5,''.number_format($_POST['totnuevosaldos'],2,".",","),'T',0,'R');
+	$pdf->Cell(30,5,''.number_format((float)($_POST['totiniciales'] ?? 0),2,".",","),'T',0,'R');
+	$pdf->Cell(31,5,''.number_format((float)($_POST['sumadebitos'] ?? 0),2,".",","),'T',0,'R');
+	$pdf->Cell(25,5,''.number_format((float)($_POST['sumacreditos'] ?? 0),2,".",","),'T',0,'R');
+	$pdf->Cell(31,5,''.number_format((float)($_POST['totnuevosaldos'] ?? 0),2,".",","),'T',0,'R');
 
 	$pdf->Output();
 ?> 

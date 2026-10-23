@@ -3,7 +3,7 @@
 	require('comun.inc');
     require "funciones.inc";
 	require "conversor.php";
-	session_start();	
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	date_default_timezone_set("America/Bogota");
     class MYPDF extends TCPDF 
 	{
@@ -13,7 +13,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr = "SELECT * FROM configbasica WHERE estado='S'";
 			$res = mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($res)){
+			while($row=($res ? mysqli_fetch_row($res) : null)){
 				$nit=$row[0];
 				$rs=$row[1];
 			}
@@ -69,7 +69,7 @@
 			$fecha = date("Y-m-d H:i:s");
 			$ip = $_SERVER['REMOTE_ADDR'];
 			$useri = $_POST['user'];
-			while($row=mysqli_fetch_row($resp))
+			while($row=($resp ? mysqli_fetch_row($resp) : null))
 			{
 				$direcc=strtoupper($row[0]);
 				$telefonos=$row[1];
@@ -155,7 +155,7 @@
 	$sqlrps="SELECT * FROM tesoacuerdopredial_pagos WHERE idacuerdo = '$_POST[numacuerdo]'";
 	$resps = mysqli_query($linkbd,$sqlrps);
 	$con = 0;
-    while ($rowps=mysqli_fetch_row($resps)){
+    while ($rowps=($resps ? mysqli_fetch_row($resps) : null)){
 		if ($con%2==0)
 		{
 			$pdf->SetFillColor(245,245,245);
@@ -167,21 +167,21 @@
 		$pdf->MultiCell(36,4,$rowps[1],0,'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(62,4,$rowps[3],0,'C',true,0,'','',true,0,false,true,0,'M',true);
 		$pdf->MultiCell(49,4,$rowps[1],0,'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(42,4,'$'.number_format($rowps[4],2),0,'R',true,1,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(42,4,'$'.number_format((float)($rowps[4] ?? 0),2),0,'R',true,1,'','',true,0,false,true,0,'M',true);
 		$con++;
 	}
 	//termina tabla
 	$sqlr="select fechas from tesoacuerdopredial where tesoacuerdopredial.idacuerdo=$_POST[numacuerdo]  ";
 	$res=mysqli_query($linkbd, $sqlr);
 	$fechas="";
-	$fila=mysqli_fetch_row($res);
+	$fila=($res ? mysqli_fetch_row($res) : null);
 	$fechas=substr($fila[0],0,-1);
 	
 	//Creación del objeto de la clase heredada
 	$sqlr="select vigencia from tesoacuerdopredial_det where tesoacuerdopredial_det.idacuerdo=$_POST[numacuerdo]  ";
 	$res=mysqli_query($linkbd, $sqlr);
 	$vigencias="";
-	while($row = mysqli_fetch_row($res)){
+	while($row = ($res ? mysqli_fetch_row($res) : null)){
 		$vigencias.=($row[0].",");
 	}
 	$vigencias=substr($vigencias,0,-1);		
@@ -226,7 +226,7 @@
 	$pdf->SetFont('helvetica','',6);
 	$pdf->ln(1);
 	$cont=0;
-	while($cont<count($_POST['dcodcatas'])){
+	while($cont<count(is_array($_POST['dcodcatas'] ?? null) ? $_POST['dcodcatas'] : [])){
 		if ($cont%2==0)
 		{
 			$pdf->SetFillColor(245,245,245);
@@ -236,15 +236,15 @@
 			$pdf->SetFillColor(255,255,255);
 		}
 		$lineascod = $pdf-> getNumLines($_POST['dcodcatas'][$cont], 36);
-		$lineaspred = $pdf-> getNumLines('$ '.number_format($_POST['dpredial'][$cont]).'/ $ '.number_format($_POST['dipredial'][$cont]), 36);
+		$lineaspred = $pdf-> getNumLines('$ '.number_format((float)($_POST['dpredial'][$cont] ?? 0)).'/ $ '.number_format((float)($_POST['dipredial'][$cont] ?? 0)), 36);
 		$max = max($lineascod, $lineaspred);
 		$altura = $max * 4;
 		$pdf->MultiCell(21,$altura,$_POST['dvigencias'][$cont],0,'C',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(36,$altura,$_POST['dcodcatas'][$cont],0,'C',true,0,'','',true,0,false,true,0,'M',true);
-		$pdf->MultiCell(36,$altura,'$ '.number_format($_POST['dpredial'][$cont]).'/ $ '.number_format($_POST['dipredial'][$cont]),0,'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(36,$altura,'$ '.number_format($_POST['dimpuesto1'][$cont]).'/ $ '.number_format($_POST['dinteres1'][$cont]),0,'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(36,$altura,'$ '.number_format($_POST['dimpuesto2'][$cont]).'/ $ '.number_format($_POST['dinteres2'][$cont]),0,'C',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(25,$altura,'$ '.number_format($_POST['ddescuentos'][$cont]),0,'R',true,1,'','',true,0,false,true,0,'M',true);
+		$pdf->MultiCell(36,$altura,'$ '.number_format((float)($_POST['dpredial'][$cont] ?? 0)).'/ $ '.number_format((float)($_POST['dipredial'][$cont] ?? 0)),0,'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(36,$altura,'$ '.number_format((float)($_POST['dimpuesto1'][$cont] ?? 0)).'/ $ '.number_format((float)($_POST['dinteres1'][$cont] ?? 0)),0,'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(36,$altura,'$ '.number_format((float)($_POST['dimpuesto2'][$cont] ?? 0)).'/ $ '.number_format((float)($_POST['dinteres2'][$cont] ?? 0)),0,'C',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(25,$altura,'$ '.number_format((float)($_POST['ddescuentos'][$cont] ?? 0)),0,'R',true,1,'','',true,0,false,true,0,'M',true);
 		$cont++;
 	}
 	//termina tabla
@@ -252,7 +252,7 @@
 	$linkbd -> set_charset("utf8");
 	$sqlr="select nombreteso from  tesoparametros where estado='S'";
 	$res=mysqli_query($linkbd, $sqlr);
-	while($row=mysqli_fetch_row($res)){$ppto=$row[0];}
+	while($row=($res ? mysqli_fetch_row($res) : null)){$ppto=$row[0];}
 	
 	$pdf->ln(50);
 	$v=$pdf->gety();

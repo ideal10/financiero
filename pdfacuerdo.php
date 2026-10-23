@@ -4,12 +4,12 @@
 	require('comun.inc');
 	require "funciones.inc";
 	require "conversor.php";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
    	date_default_timezone_set("America/Bogota");
 	$anos="";
-	for($x=0;$x<count($_POST['dselvigencias']);$x++){$anos=$anos.$_POST['dselvigencias'][$x].", ";}
+	for($x=0;$x<count(is_array($_POST['dselvigencias'] ?? null) ? $_POST['dselvigencias'] : []);$x++){$anos=$anos.$_POST['dselvigencias'][$x].", ";}
 	class PDF extends FPDF
 	{
 		function Header()//Cabecera de página************************************************************
@@ -18,7 +18,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr="select * from configbasica where estado='S'";
 			$res=mysqli_query($linkbd, $sqlr);
-			while($row=mysqli_fetch_row($res))
+			while($row=($res ? mysqli_fetch_row($res) : null))
 			{
 				$nit=$row[0];
 				$rs=$row[1];
@@ -83,14 +83,14 @@
 	$sqlr="select fechas from tesoacuerdopredial where tesoacuerdopredial.idacuerdo=$_POST[numacuerdo]  ";
 	$res=mysqli_query($linkbd, $sqlr);
 	$fechas="";
-	$fila=mysqli_fetch_row($res);
+	$fila=($res ? mysqli_fetch_row($res) : null);
 	$fechas=substr($fila[0],0,-1);
 	
 	//Creación del objeto de la clase heredada
 	$sqlr="select vigencia from tesoacuerdopredial_det where tesoacuerdopredial_det.idacuerdo=$_POST[numacuerdo]  ";
 	$res=mysqli_query($linkbd, $sqlr);
 	$vigencias="";
-	while($row = mysqli_fetch_row($res)){
+	while($row = ($res ? mysqli_fetch_row($res) : null)){
 		$vigencias.=($row[0].",");
 	}
 	$vigencias=substr($vigencias,0,-1);		
@@ -131,13 +131,13 @@
 	$pdf->ln(5);
 	$pdf->SetFont('times','',9);
 	$cont=0;
-	while($cont<count($_POST['dcodcatas'])){
+	while($cont<count(is_array($_POST['dcodcatas'] ?? null) ? $_POST['dcodcatas'] : [])){
 		$pdf->Cell(30,5,$_POST['dvigencias'][$cont],1,0,'C',false,0,0,false,'T','C');
 		$pdf->Cell(32,5,$_POST['dcodcatas'][$cont],1,0,'C',false,0,0,false,'T','C');
-		$pdf->Cell(31,5,'$ '.number_format($_POST['dpredial'][$cont]).'/ $ '.number_format($_POST['dipredial'][$cont]),1,0,'C',false,0,0,false,'T','C');
-		$pdf->Cell(32,5,'$ '.number_format($_POST['dimpuesto1'][$cont]).'/ $ '.number_format($_POST['dinteres1'][$cont]),1,0,'C',false,0,0,false,'T','C');
-		$pdf->Cell(33,5,'$ '.number_format($_POST['dimpuesto2'][$cont]).'/ $ '.number_format($_POST['dinteres2'][$cont]),1,0,'C',false,0,0,false,'T','C');
-		$pdf->Cell(31,5,'$ '.number_format($_POST['ddescuentos'][$cont]),1,0,'C',false,0,0,false,'T','C');
+		$pdf->Cell(31,5,'$ '.number_format((float)($_POST['dpredial'][$cont] ?? 0)).'/ $ '.number_format((float)($_POST['dipredial'][$cont] ?? 0)),1,0,'C',false,0,0,false,'T','C');
+		$pdf->Cell(32,5,'$ '.number_format((float)($_POST['dimpuesto1'][$cont] ?? 0)).'/ $ '.number_format((float)($_POST['dinteres1'][$cont] ?? 0)),1,0,'C',false,0,0,false,'T','C');
+		$pdf->Cell(33,5,'$ '.number_format((float)($_POST['dimpuesto2'][$cont] ?? 0)).'/ $ '.number_format((float)($_POST['dinteres2'][$cont] ?? 0)),1,0,'C',false,0,0,false,'T','C');
+		$pdf->Cell(31,5,'$ '.number_format((float)($_POST['ddescuentos'][$cont] ?? 0)),1,0,'C',false,0,0,false,'T','C');
 		$pdf->ln(5);
 		$cont++;
 	}
@@ -145,7 +145,7 @@
 	$linkbd -> set_charset("utf8");
 	$sqlr="select nombreteso from  tesoparametros where estado='S'";
 	$res=mysqli_query($linkbd, $sqlr);
-	while($row=mysqli_fetch_row($res)){$ppto=$row[0];}
+	while($row=($res ? mysqli_fetch_row($res) : null)){$ppto=$row[0];}
 	
 	$pdf->ln(50);
 	$v=$pdf->gety();

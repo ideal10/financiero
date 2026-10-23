@@ -4,7 +4,7 @@
 	require "funciones.inc";
     require 'funcionesSP.inc.php';
 	date_default_timezone_set("America/Bogota");
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	class MYPDF extends TCPDF
 	{
 		public function Header()
@@ -14,7 +14,7 @@
 			$sqlr="select *from configbasica where estado='S' ";
 			//echo $sqlr;
 			$res=mysqli_query($linkbd, $sqlr);
-			while($row=mysqli_fetch_row($res))
+			while($row=($res ? mysqli_fetch_row($res) : null))
 			{
 				$nit=$row[0];
 				$rs=$row[1];
@@ -65,7 +65,7 @@
             $cedula = $_SESSION['cedulausu'];
 			$fecha = date("Y-m-d H:i:s");
 			$ip = $_SERVER['REMOTE_ADDR'];
-			while($row=mysqli_fetch_row($resp))
+			while($row=($resp ? mysqli_fetch_row($resp) : null))
 			{
 				$direcc=strtoupper($row[0]);
 				$telefonos=$row[1];
@@ -93,7 +93,7 @@
 
             $sqlrcc="SELECT * FROM `usuarios` WHERE `cc_usu` = '$cedula'";
             $respcc=mysqli_query($linkbd, $sqlrcc);
-            $rowcc=mysqli_fetch_row($respcc);
+            $rowcc=($respcc ? mysqli_fetch_row($respcc) : null);
             //echo $rowcc[1];
 
 			$this->Cell(50, 10, 'Hecho por: '.$rowcc[1], 00, false, 'C', 0, '', 0, false, 'T', 'M');
@@ -140,7 +140,7 @@
         $pdf ->ln();
 
         $descripcion = "Realizar el pago del predio con código catastral No. ".$arrCabecera['codcatastral']." de las vigencias desde ";
-        $descripcion.=$arrDetalle[count($arrDetalle)-1]['vigencia']." hasta ".$arrDetalle[0]['vigencia']." por la suma total de $".number_format($arrCabecera['valor_pago']);
+        $descripcion.=$arrDetalle[count(is_array($arrDetalle ?? null) ? $arrDetalle : [])-1]['vigencia']." hasta ".$arrDetalle[0]['vigencia']." por la suma total de $".number_format((float)($arrCabecera['valor_pago'] ?? 0));
         $descripcion.=" dividido de la siguiente manera:";
         $pdf->MultiCell(190,8,$descripcion,0,'L');
         $pdf ->ln();
@@ -156,7 +156,7 @@
         foreach ($arrCuotas as $data) {
             $pdf->cell(20,4,$data['cuota'],'',0,'C',$fill);
             $pdf->cell(85,4,$data['fecha'],'',0,'C',$fill);
-            $pdf->cell(85,4,"$".number_format($data['valor_pago']),'',0,'R',$fill);
+            $pdf->cell(85,4,"$".number_format((float)($data['valor_pago'] ?? 0)),'',0,'R',$fill);
             $pdf->ln();
             $fill = !$fill;
         }
@@ -188,19 +188,19 @@
         $fill = true;
         foreach ($arrDetalle as $data) {
             $pdf->cell(11,4,$data['vigencia'],'',0,'C',$fill);
-            $pdf->cell(13,4,"$".number_format($data['valor_avaluo']),'',0,'R',$fill);
+            $pdf->cell(13,4,"$".number_format((float)($data['valor_avaluo'] ?? 0)),'',0,'R',$fill);
             $pdf->cell(8,4,$data['tasa_por_mil'],'',0,'C',$fill);
-            $pdf->cell(12,4,"$".number_format($data['predial']),'',0,'R',$fill);
-            $pdf->cell(15,4,"$".number_format($data['predial_descuento']),'',0,'R',$fill);
+            $pdf->cell(12,4,"$".number_format((float)($data['predial'] ?? 0)),'',0,'R',$fill);
+            $pdf->cell(15,4,"$".number_format((float)($data['predial_descuento'] ?? 0)),'',0,'R',$fill);
             $pdf->cell(13,4,"$".number_format($data['predial']-$data['predial_descuento']),'',0,'R',$fill);
-            $pdf->cell(13,4,"$".number_format($data['predial_intereses']),'',0,'R',$fill);
-            $pdf->cell(15,4,"$".number_format($data['predial_descuento_intereses']),'',0,'R',$fill);
-            $pdf->cell(12,4,"$".number_format($data['bomberil']),'',0,'R',$fill);
-            $pdf->cell(13,4,"$".number_format($data['bomberil_intereses']),'',0,'R',$fill);
-            $pdf->cell(13,4,"$".number_format($data['ambiental']),'',0,'R',$fill);
-            $pdf->cell(13,4,"$".number_format($data['ambiental_intereses']),'',0,'R',$fill);
-            $pdf->cell(14,4,"$".number_format($data['alumbrado']),'',0,'R',$fill);
-            $pdf->cell(14,4,"$".number_format($data['total_liquidacion']),'',0,'R',$fill);
+            $pdf->cell(13,4,"$".number_format((float)($data['predial_intereses'] ?? 0)),'',0,'R',$fill);
+            $pdf->cell(15,4,"$".number_format((float)($data['predial_descuento_intereses'] ?? 0)),'',0,'R',$fill);
+            $pdf->cell(12,4,"$".number_format((float)($data['bomberil'] ?? 0)),'',0,'R',$fill);
+            $pdf->cell(13,4,"$".number_format((float)($data['bomberil_intereses'] ?? 0)),'',0,'R',$fill);
+            $pdf->cell(13,4,"$".number_format((float)($data['ambiental'] ?? 0)),'',0,'R',$fill);
+            $pdf->cell(13,4,"$".number_format((float)($data['ambiental_intereses'] ?? 0)),'',0,'R',$fill);
+            $pdf->cell(14,4,"$".number_format((float)($data['alumbrado'] ?? 0)),'',0,'R',$fill);
+            $pdf->cell(14,4,"$".number_format((float)($data['total_liquidacion'] ?? 0)),'',0,'R',$fill);
             $pdf->cell(11,4,$data['dias_mora'],'',0,'R',$fill);
             $pdf->ln();
             $fill = !$fill;
@@ -211,7 +211,7 @@
         $linkbd = conectar_v7();
 	    $linkbd -> set_charset("utf8");
         $sql="SELECT nombreteso FROM tesoparametros WHERE estado='S'";
-        $tesorero = mysqli_query($linkbd,$sql)->fetch_assoc()['nombreteso'];
+        $tesorero = ((($__q = mysqli_query($linkbd, $sql)) && ($__r = $__q->fetch_assoc())) ? ($__r['nombreteso'] ?? null) : null);
         //Firma funcionario
         $getY = $pdf->getY();
         $pdf->SetFont('helvetica','B',9);

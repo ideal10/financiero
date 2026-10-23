@@ -2,7 +2,7 @@
 //V 1000 12/12/16 
 require('fpdf.php');
 require('comun.inc');
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 //*****las variables con los contenidos***********
 //**********pdf*******
@@ -169,7 +169,7 @@ $pdf->SetFont('Arial','',8);
 			 $pdf->ln(5); 
 			 $suming=0;
 			 	$pdf->SetFont('Arial','',7);
- for($x=0;$x<count($_POST[vigencias]);$x++)
+ for($x=0;$x<count(is_array($_POST[vigencias] ?? null) ? $_POST[vigencias] : []);$x++)
 	 {	
 	  if ($con%2==0)
 	  {$pdf->SetFillColor(255,255,255);
@@ -182,7 +182,7 @@ $pdf->SetFont('Arial','',8);
 		$pdf->Cell(10,4,''.$_POST[cdps][$x],'',0,'C',1);
 		$pdf->Cell(61.4,4,''.substr($_POST[objetos][$x],0,40),'',0,'L',1);
 		$pdf->Cell(45,4,''.substr($_POST[terceros][$x],0,60),'',0,'L',1);
-		$pdf->Cell(23,4,''.number_format($_POST[valores][$x],2,",","."),'',0,'R',1);
+		$pdf->Cell(23,4,''.number_format((float)($_POST[valores][$x] ?? 0),2,",","."),'',0,'R',1);
 		$pdf->Cell(13,4,''.$_POST[fechas][$x],'',0,'C',1);
 		$pdf->Cell(12,4,''.$_POST[contratos][$x],'',0,'C',1);		
 		$pdf->Cell(14,4,''.$_POST[estados][$x],'',1,'C',1);		

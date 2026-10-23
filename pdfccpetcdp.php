@@ -3,7 +3,7 @@
 	require_once("tcpdf/tcpdf_include.php");
 	require('comun.inc');
 	require"funciones.inc";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	class MYPDF extends TCPDF 
 	{
 		public function Header() 
@@ -183,14 +183,14 @@ EOD;
 	if ($_POST[numero]!=""){$crit2=" AND TB1.consvigencia like '%$_POST[numero]%' ";}
 	if ($_POST[fechaini]!="" and $_POST[fechafin]!="" )
 	{	
-		ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechaini],$fecha);
+		preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", $_POST[fechaini] ?? "", $fecha);
 		$fechai=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-		ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechafin],$fecha);
+		preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", $_POST[fechafin] ?? "", $fecha);
 		$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 		$crit3=" AND TB1.fecha between '$fechai' and '$fechaf'  ";
 	}
 	$con=0;
-	while ($con<count($_POST[dcuentas]))
+	while ($con<count(is_array($_POST[dcuentas] ?? null) ? $_POST[dcuentas] : []))
 	{
 		$altura=6;
 		$altini=6;
@@ -222,7 +222,7 @@ EOD;
         $pdf->MultiCell(36,$altura,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[dIndicador][$con].' - '.$_POST[dnIndicador][$con]),1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
         $pdf->MultiCell(36,$altura,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[codPoliticap][$con].' - '.$_POST[nomPoliticap][$con]),1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
         //$pdf->MultiCell(50,$altura,iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$_POST[dServProduct][$con].' - '.$_POST[dnServProduct][$con]),1,'L',true,0,'','',true,0,false,true,$altura,'M',false);
-		$pdf->Cell(32,$altura,"$ ".number_format($_POST[dgastos][$con],2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."   ",1,1,'R',true,0,0,false,'T','C');
+		$pdf->Cell(32,$altura,"$ ".number_format((float)($_POST[dgastos][$con] ?? 0),2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."   ",1,1,'R',true,0,0,false,'T','C');
 		$con++;
 	}
 
@@ -232,12 +232,12 @@ EOD;
 	$row = mysql_fetch_row($res);
 	$pdf->Cell(248,6,'TOTAL:',0,0,'R',false,0,0,false,'T','C');
 	$pdf->setFont('times','B',9);
-    $pdf->Cell(32,6,"$ ".number_format($_POST[cuentagas2],2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."  ",1,1,'R',false,0,0,false,'T','C');
+    $pdf->Cell(32,6,"$ ".number_format((float)($_POST[cuentagas2] ?? 0),2,$_SESSION["spdecimal"],$_SESSION["spmillares"])."  ",1,1,'R',false,0,0,false,'T','C');
 	$pdf->ln(8);
 	$v=$pdf->gety();
 	$pdf->MultiCell(280,8,'SON: '.strtoupper($_POST[letras]." M/CTE"),1,'L',false,1,'','',true,0,false,true,8,'M',false); // Valor letra
 	
-	for($x=0;$x<count($_POST[ppto]);$x++)
+	for($x=0;$x<count(is_array($_POST[ppto] ?? null) ? $_POST[ppto] : []);$x++)
 	{
 		$pdf->ln(20);
 		$v=$pdf->gety();

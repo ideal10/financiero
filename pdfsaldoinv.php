@@ -2,7 +2,7 @@
 //V 1000 12/12/16 
 require('fpdf.php');
 require('comun.inc');
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 $linkbd=conectar_bd();
 //*****las variables con los contenidos***********
@@ -99,7 +99,7 @@ while($row=mysql_fetch_array($res)){
 	$pdf->Cell(63,4,$row[3],0,0,'L',1);//descrip
 	$pdf->Cell(24,4,$row[4],0,0,'L',1);//descrip
     $pdf->Cell(31,4,$row[5],0,0,'L',1);//descrip
-    $pdf->Cell(30,4,number_format($row[6]),0,0,'R',1);//descrip
+    $pdf->Cell(30,4,number_format((float)($row[6] ?? 0)),0,0,'R',1);//descrip
 	$pdf->ln(4);	
 $con=$con+1;
 }

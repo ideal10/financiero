@@ -2,7 +2,7 @@
 	//V 1000 12/12/16 
 	require('fpdf.php');
 	require('comun.inc');
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	date_default_timezone_set("America/Bogota");
 	//*****las variables con los contenidos***********
 	//**********pdf*******
@@ -17,7 +17,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr="select *from configbasica where estado='S'";
 			$res=mysqli_query($linkbd, $sqlr);
-			while($row=mysqli_fetch_row($res))
+			while($row=($res ? mysqli_fetch_row($res) : null))
 			{
 				$nit=$row[0];
 				$rs=$row[1];
@@ -63,7 +63,7 @@
 				if(!empty($_POST['cc'])){
 					$sqlr="select nombre from centrocosto where estado='S' AND id_cc='$_POST[cc]' ";
 					$res=mysqli_query($linkbd, $sqlr);
-					$row = mysqli_fetch_row($res);
+					$row = ($res ? mysqli_fetch_row($res) : null);
 					$this->Cell(135,5,'Centro de Costo: '.$row[0],0,0,'C');
 				}
 			}
@@ -126,7 +126,7 @@
 
 
 	//while ($con<15)
-	while ($con<count($_POST['dcuentas']))
+	while ($con<count(is_array($_POST['dcuentas'] ?? null) ? $_POST['dcuentas'] : []))
 	{	
 		if ($con%2==0)
 		{
@@ -157,10 +157,10 @@
 	$pdf->SetFont('Times','B',10);
 
 	$pdf->Cell(75,5,'Total','T',0,'R');
-	$pdf->Cell(31,5,''.number_format($_POST['tsaldoant'],2,".",","),'T',0,'R');
-	$pdf->Cell(31,5,''.number_format($_POST['tdebito'],2,".",","),'T',0,'R');
-	$pdf->Cell(31,5,''.number_format($_POST['tcredito'],2,".",","),'T',0,'R');
-	$pdf->Cell(31,5,''.number_format($_POST['tsaldofinal'],2,".",","),'T',0,'R');
+	$pdf->Cell(31,5,''.number_format((float)($_POST['tsaldoant'] ?? 0),2,".",","),'T',0,'R');
+	$pdf->Cell(31,5,''.number_format((float)($_POST['tdebito'] ?? 0),2,".",","),'T',0,'R');
+	$pdf->Cell(31,5,''.number_format((float)($_POST['tcredito'] ?? 0),2,".",","),'T',0,'R');
+	$pdf->Cell(31,5,''.number_format((float)($_POST['tsaldofinal'] ?? 0),2,".",","),'T',0,'R');
 
 	$pdf->Output();
 ?> 

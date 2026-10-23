@@ -3,7 +3,7 @@
 require_once('tcpdf/tcpdf.php');
 require('comun.inc');
 require('funciones.inc');
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 //*****las variables con los contenidos***********
 //**********pdf*******
@@ -30,9 +30,9 @@ class MYPDF extends TCPDF {
 		$this->Cell(270,20,'SECRETARÍA DE HACIENDA MUNICIPAL',0,0,'C'); 
 		$this->SetFont('dejavusans','B',10);
 		$this->SetY(15);
-		ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
+		preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", $_POST[fecha] ?? "", $fecha);
 		$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-		ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha2],$fecha);
+		preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", $_POST[fecha2] ?? "", $fecha);
 		$fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1];	
 		$this->Cell(270,20,'AUXILIAR CUENTA PRESUPUESTAL DEL '.$fechaf.' AL '.$fechaf2,0,0,'C'); 
 		$this->SetY(20);
@@ -72,7 +72,7 @@ $pdf->SetY(50);
 $con=0;
 $control=52;
 $ct=2;	
-while ($con<count($_POST[nrec]))
+while ($con<count(is_array($_POST[nrec] ?? null) ? $_POST[nrec] : []))
 {	if ($con%2==0)
 	{$pdf->SetFillColor(255,255,255);
 	}
@@ -84,7 +84,7 @@ while ($con<count($_POST[nrec]))
 	$pdf->Cell(20,4,''.$_POST[nrec][$con],0,0,'L',1);//descrip
 //	$pdf->Cell(90,4,''.buscatercero($_POST[terrec][$con]),0,0,'L',1);//descrip
 	$pdf->Cell(140,4,''.substr($_POST[terrec][$con],0,90),0,0,'L',1);//descrip
-    $pdf->Cell(40,4,''.number_format($_POST[valrec][$con],2,',','.'),0,0,'R',1);//descrip
+    $pdf->Cell(40,4,''.number_format((float)($_POST[valrec][$con] ?? 0),2,',','.'),0,0,'R',1);//descrip
 	$pdf->ln(4);	
 	$con=$con+1;
 	$ct=$ct+1;

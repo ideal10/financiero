@@ -336,7 +336,7 @@
 		$pdf->MultiCell(30,$height,$data['cod_articulo'],"",'C',$fill,0,'','',true,0,false,true,0,'M',true);
 		$pdf->MultiCell(95,$height,$data['nom_articulo'],"",'L',$fill,0,'','',true,0,false,true,0,'M',true);
 		$pdf->MultiCell(30,$height,$data['cantidad'],"",'C',$fill,0,'','',true,0,false,true,0,'M',true);
-		$pdf->MultiCell(35,$height,"$".number_format($data['valor'], 2),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
+		$pdf->MultiCell(35,$height,"$".number_format((float)($data['valor'] ?? 0), 2),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
 		
 		$total += $data["valor"];
 
@@ -345,7 +345,7 @@
 	}
 	$pdf->ln();
 	$pdf->MultiCell(155,4,"TOTAL","",'C',$fill,0,'','',true,0,false,true,0,'M',true);
-	$pdf->MultiCell(35,4,"$".number_format($total, 2),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
+	$pdf->MultiCell(35,4,"$".number_format((float)($total ?? 0), 2),"",'R',$fill,0,'','',true,0,false,true,0,'M',true);
 
     $pdf->Output("acta_recibido_$consecutivo.pdf", 'I');
 ?>

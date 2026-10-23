@@ -2,7 +2,7 @@
 //V 1000 12/12/16 
 	require_once("tcpdf/tcpdf_include.php");
 	require('comun.inc');
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	class MYPDF extends TCPDF 
 	{
 		

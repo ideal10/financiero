@@ -3,7 +3,7 @@
 require('fpdf.php');
 require('comun.inc');
 require"funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
    date_default_timezone_set("America/Bogota");
 //*****las variables con los contenidos***********
 //**********pdf*******
@@ -132,7 +132,7 @@ $pdf->SetY(68);
 $con=0;
 
 
-while ($con<count($_POST[rubrosp]))
+while ($con<count(is_array($_POST[rubrosp] ?? null) ? $_POST[rubrosp] : []))
 {	if ($con%2==0)
 	{$pdf->SetFillColor(245,245,245);
 	}
@@ -141,7 +141,7 @@ while ($con<count($_POST[rubrosp]))
 	}
 	$pdf->Cell(30,4,''.$_POST[rubrosp][$con],0,0,'L',1);
     $pdf->Cell(135,4,substr(''.$_POST[nrubrosp][$con],0,80),0,0,'L',1);
-    $pdf->Cell(34,4,''.number_format($_POST[vrubrosp][$con],2),0,0,'R',1);
+    $pdf->Cell(34,4,''.number_format((float)($_POST[vrubrosp][$con] ?? 0),2),0,0,'R',1);
 	$pdf->ln(4);	
 	$con=$con+1;
 }

@@ -3,7 +3,7 @@
     require './funciones.inc';
     require './funcionesSP.inc.php';
 
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
     class MYPDF extends TCPDF {
 
         // Load table data from file
@@ -16,7 +16,7 @@
             $sqlr="select *from configbasica where estado='S' ";
             //echo $sqlr;
             $res=mysqli_query($linkbd, $sqlr);
-            while($row=mysqli_fetch_row($res))
+            while($row=($res ? mysqli_fetch_row($res) : null))
             {
                 $nit=$row[0];
                 $rs=$row[1];
@@ -85,7 +85,7 @@
             $fecha = date("Y-m-d H:i:s");
             $ip = $_SERVER['REMOTE_ADDR'];
             $useri = $_POST['user'];
-            while($row=mysqli_fetch_row($resp))
+            while($row=($resp ? mysqli_fetch_row($resp) : null))
             {
                 $direcc=strtoupper($row[0]);
                 $telefonos=$row[1];
@@ -139,7 +139,7 @@
                 "Estado liquidación",
                 "Tarifas aplicadas"
             );
-            $num_headers = count($header);
+            $num_headers = count(is_array($header ?? null) ? $header : []);
             for ($i=0; $i < $num_headers; $i++) { 
                 $this->Cell($w[$i], 7, $header[$i], 0, 0, 'C', 1);
             }
@@ -189,7 +189,7 @@
             version_tarifa as tarifa
             FROM srvcortes ORDER BY numero_corte DESC";
 
-            $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $request = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
             return $request;
         }
     }

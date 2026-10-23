@@ -5,7 +5,7 @@
     require_once 'funcionesSP.inc.php';
 	date_default_timezone_set("America/Bogota");
 	if (session_status() === PHP_SESSION_NONE) {
-		session_start();
+		if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	}
     $codigo_dominio = $_SESSION['codigo_dominio'] ?? null;
 	if ($codigo_dominio) {
@@ -33,7 +33,7 @@
 			$nit = '';
 			$rs  = '';
 			if ($res) {
-				while($row=mysqli_fetch_row($res)) {
+				while($row=($res ? mysqli_fetch_row($res) : null)) {
 					$nit = $row[0];
 					$rs  = $row[1];
 				}
@@ -95,7 +95,7 @@
 			$ip = $_SERVER['REMOTE_ADDR'] ?? '';
 			$direcc = $telefonos = $dirweb = $coemail = '';
 			if ($resp) {
-				while($row=mysqli_fetch_row($resp))
+				while($row=($resp ? mysqli_fetch_row($resp) : null))
 				{
 					$direcc=strtoupper($row[0] ?? '');
 					$telefonos=$row[1] ?? '';
@@ -387,7 +387,7 @@
 
 
 
-    if(count($data) == 0) {
+    if(count(is_array($data ?? null) ? $data : []) == 0) {
 
         $sqlrCpdDet = "SELECT cuenta, fuente as codFuente, indicador_producto AS codIndicador, bpim AS bpin, valor, meta FROM ccpetcdp_detalle WHERE consvigencia = $codigoCdp AND vigencia = '$vigencia' AND tipo_mov = '$_POST[tipomov]'";
         $resCdepDet = mysqli_query($linkbd, $sqlrCpdDet);
@@ -407,8 +407,8 @@
     if($codSector == 19){
         $resSectorial = mysqli_query($linkbd, $sql);
         $arrRequest = $resSectorial ? mysqli_fetch_all($resSectorial, MYSQLI_ASSOC) : [];
-        $arrCodigoSectorial = array_values(array_filter($arrRequest,function($e){return $e['sectorial_detalle'] != 0;}));
-        $arrCodigoSectorialGasto = array_values(array_filter($arrRequest,function($e){return $e['sectorial_gasto'] != 0;}));
+        $arrCodigoSectorial = array_values(array_filter(is_array($arrRequest ?? null) ? $arrRequest : [],function($e){return $e['sectorial_detalle'] != 0;}));
+        $arrCodigoSectorialGasto = array_values(array_filter(is_array($arrRequest ?? null) ? $arrRequest : [],function($e){return $e['sectorial_gasto'] != 0;}));
     }else if($codSector == 22){
         $resSectorial = mysqli_query($linkbd, $sql);
         $arrCodigoSectorial = $resSectorial ? mysqli_fetch_all($resSectorial, MYSQLI_ASSOC) : [];
@@ -901,7 +901,7 @@
 
         /* $pdf->MultiCell(65,12,$armadoNumero,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->MultiCell(100,12,$nombreRubro,"LRBT",'L',true,0,'','',true,0,false,true,0,'M',true);
-        $pdf->MultiCell(25,12,"$".number_format($d["valor"], 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
+        $pdf->MultiCell(25,12,"$".number_format((float)($d["valor"] ?? 0), 2),"LRBT",'R',true,0,'','',true,0,false,true,0,'M',true);
         $pdf->ln();
 
         $getY = $pdf->getY();

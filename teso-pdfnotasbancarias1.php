@@ -3,7 +3,7 @@
     require('comun.inc');
     require"funciones.inc";
     date_default_timezone_set("America/Bogota");
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
     $val = 0;
       class MYPDF extends TCPDF 
       {
@@ -259,7 +259,7 @@ $pdf->line(10.1,$y + 5,209,$y + 5);
 			$_POST[nomcargo][]=$row1[1];
 		}
 	};
-	for($x=0;$x<count($_POST[ppto]);$x++)
+	for($x=0;$x<count(is_array($_POST[ppto] ?? null) ? $_POST[ppto] : []);$x++)
 	{
 		$pdf->ln(20);
 		$v=$pdf->gety();

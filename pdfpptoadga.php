@@ -1,7 +1,7 @@
 <?php
 //V 1000 12/12/16 
 require('fpdf.php');
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
    date_default_timezone_set("America/Bogota");
 //*****las variables con los contenidos***********
 //**********pdf*******
@@ -111,7 +111,7 @@ $con=0;
 
 
 //while ($con<$_POST[control])
-while ($con<count($_POST[dcuentas]))
+while ($con<count(is_array($_POST[dcuentas] ?? null) ? $_POST[dcuentas] : []))
 {	if ($con%2==0)
 	{$pdf->SetFillColor(245,245,245);
 	}

@@ -2,7 +2,7 @@
 	require_once("tcpdf/tcpdf_include.php");
 	require('comun.inc');
 	require('funciones.inc');
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	date_default_timezone_set("America/Bogota");
 	$val = 0;
 	class MYPDF extends TCPDF 
@@ -13,7 +13,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT nit, razonsocial FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($resp)){$nit=$row[0];$rs=strtoupper($row[1]);}
+			while($row=($resp ? mysqli_fetch_row($resp) : null)){$nit=$row[0];$rs=strtoupper($row[1]);}
 			$this->Image('imagenes/escudo.jpg',  13, 13, 20, 20, 'JPG', '', 'T', true, 300, '', false, false, 0, false, false, false);// Logo
 			$this->SetFont('helvetica','B',8);
 			$this->SetY(10);
@@ -64,7 +64,7 @@
 			$linkbd -> set_charset("utf8");
 			$sqlr="SELECT direccion,telefono,web,email FROM configbasica WHERE estado='S'";
 			$resp=mysqli_query($linkbd,$sqlr);
-			while($row=mysqli_fetch_row($resp))
+			while($row=($resp ? mysqli_fetch_row($resp) : null))
 			{
 				$direcc=iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",strtoupper($row[0]));
 				$telefonos=$row[1];
@@ -193,7 +193,7 @@
 	$pdf->cell(0.2);
 	$pdf->cell(23,4,'Valor Pago:','L',0,'L',1);
 	$pdf->SetFont('helvetica','',7);
-	$pdf->cell(90,4,'$'.number_format($_POST['valorecaudo'],2),0,0,'L',1);
+	$pdf->cell(90,4,'$'.number_format((float)($_POST['valorecaudo'] ?? 0),2),0,0,'L',1);
 	$pdf->SetFont('helvetica','B',7);
 	$pdf->cell(23,4,'Retenciones: ',0,0,'L',1);
 	$pdf->SetFont('helvetica','',7);
@@ -252,7 +252,7 @@
 
     $sqlDet = "SELECT codigo, nombre, porcentaje, valor FROM teso_ingreso_bienes_servicios_det WHERE id_recibos = '$_POST[idcomp]' AND tipo LIKE 'R%'";
     $resDet = mysqli_query($linkbd, $sqlDet);
-    while ($rowDet = mysqli_fetch_row($resDet)) {
+    while ($rowDet = ($resDet ? mysqli_fetch_row($resDet) : null)) {
         
         $codigos[] = $rowDet[0];
         $nombres[] = $rowDet[1];
@@ -260,14 +260,14 @@
         $valores[] = $rowDet[3];
     }
 
-	for($x=0;$x<count($codigos);$x++)
+	for($x=0;$x<count(is_array($codigos ?? null) ? $codigos : []);$x++)
 	{
 		if ($con%2==0){$pdf->SetFillColor(255,255,255);}
 		else {$pdf->SetFillColor(245,245,245);}
 		$pdf->Cell(46,4,''.$codigos[$x],'',0,'C',1);
 		$pdf->Cell(141,4,''.$nombres[$x],'',0,'L',1);
 		$pdf->Cell(46,4,''.$porcentajes[$x].'%','',0,'R',1);
-		$pdf->Cell(44,4,'$'.number_format($valores[$x],2),'',1,'R',1);
+		$pdf->Cell(44,4,'$'.number_format((float)($valores[$x] ?? 0),2),'',1,'R',1);
 		$con=$con+1;
 	}
 

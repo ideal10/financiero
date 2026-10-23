@@ -1,7 +1,7 @@
 <?php
 require('comun.inc');
 require_once("tcpdf/tcpdf_include.php");
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 //require_once('barras/tcpdf_include.php');
 date_default_timezone_set("America/Bogota");
 class MYPDF extends TCPDF
@@ -13,7 +13,7 @@ class MYPDF extends TCPDF
         $linkbd->set_charset("utf8");
         $sqlr = "select *from configbasica where estado='S'";
         $res = mysqli_query($linkbd, $sqlr);
-        while ($row = mysqli_fetch_row($res)) {
+        while ($row = ($res ? mysqli_fetch_row($res) : null)) {
             $nit = $row[0];
             $rs = $row[1];
         }
@@ -45,7 +45,7 @@ class MYPDF extends TCPDF
         $user = $_SESSION['nickusu'];
         $fecha = date("Y-m-d H:i:s");
         $ip = $_SERVER['REMOTE_ADDR'];
-        while ($row = mysqli_fetch_row($resp)) {
+        while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
             $direcc = strtoupper($row[0]);
             $telefonos = $row[1];
             $dirweb = strtoupper($row[3]);
@@ -120,7 +120,7 @@ $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 $sqlr = "select *from configbasica where estado='S'";
 $res = mysqli_query($linkbd, $sqlr);
-while ($row = mysqli_fetch_row($res)) {
+while ($row = ($res ? mysqli_fetch_row($res) : null)) {
     $nit = $row[0];
     $rs = $row[1];
 }
@@ -150,7 +150,7 @@ $pdf->Cell(150, 4, 'LA SUMA DE: ' . $_POST['letras'], 0, 0, 'L');
 
 $sqlr = "SELECT valor_inicial, valor_final, tipo FROM dominios WHERE nombre_dominio='COBRO_RECIBOS' AND descripcion_valor='" . $_POST['vigencia'] . "' and  tipo='S'";
 $res = mysqli_query($linkbd, $sqlr);
-while ($row = mysqli_fetch_row($res)) {
+while ($row = ($res ? mysqli_fetch_row($res) : null)) {
     $cobrorecibo = $row[0];
     $vcobrorecibo = $row[1];
     $tcobrorecibo = $row[2];
@@ -175,19 +175,19 @@ $pdf->SetY(74);
 
 $pdf->SetFont('dejavusans', '', 8);
 $pdf->Cell(155, 4, 'Industria y Comercio', 0, 0, 'L'); //descrip
-$pdf->Cell(32, 4, '' . number_format($_POST['industria']), 0, 1, 'R');
+$pdf->Cell(32, 4, '' . number_format((float)($_POST['industria'] ?? 0)), 0, 1, 'R');
 $pdf->Cell(155, 4, 'Intereses', 0, 0, 'L'); //descrip
-$pdf->Cell(32, 4, '' . number_format($_POST['intereses']), 0, 1, 'R');
+$pdf->Cell(32, 4, '' . number_format((float)($_POST['intereses'] ?? 0)), 0, 1, 'R');
 $pdf->Cell(155, 4, 'Avisos y Tableros', 0, 0, 'L'); //descrip
-$pdf->Cell(32, 4, '' . number_format($_POST['avisos']), 0, 1, 'R');
+$pdf->Cell(32, 4, '' . number_format((float)($_POST['avisos'] ?? 0)), 0, 1, 'R');
 $pdf->Cell(155, 4, 'Sobretasa Bomberil', 0, 0, 'L'); //descrip
-$pdf->Cell(32, 4, '' . number_format($_POST['bomberil']), 0, 1, 'R');
+$pdf->Cell(32, 4, '' . number_format((float)($_POST['bomberil'] ?? 0)), 0, 1, 'R');
 $pdf->Cell(155, 4, 'Sanciones', 0, 0, 'L'); //descrip
-$pdf->Cell(32, 4, '' . number_format($_POST['sanciones']), 0, 1, 'R');
+$pdf->Cell(32, 4, '' . number_format((float)($_POST['sanciones'] ?? 0)), 0, 1, 'R');
 $pdf->Cell(155, 4, 'Retenciones', 0, 0, 'L'); //descrip
-$pdf->Cell(32, 4, '-' . number_format($_POST['retenciones']), 0, 1, 'R');
+$pdf->Cell(32, 4, '-' . number_format((float)($_POST['retenciones'] ?? 0)), 0, 1, 'R');
 $pdf->Cell(155, 4, 'Descuentos', 0, 0, 'L'); //descrip
-$pdf->Cell(32, 4, '-' . number_format($_POST['id36']), 0, 1, 'R');
+$pdf->Cell(32, 4, '-' . number_format((float)($_POST['id36'] ?? 0)), 0, 1, 'R');
 if ($_POST['id26'] > 0) {
     $pdf->Cell(155, 4, 'Menos valor de exención o exoneración sobre el impuesto y no sobre los ingresos ', 0, 0, 'L'); //descrip
     $pdf->Cell(32, 4, '-' . $_POST['id26'], 0, 1, 'R');
@@ -200,7 +200,7 @@ if ($_POST['id28'] > 0) {
 //$pdf->Cell(32,4,$_POST[saldopagar],0,1,'R');
 if ($vcobrorecibo > 0) {
     $pdf->Cell(155, 4, 'COBRO PAPELERIA ', 0, 0, 'L'); //descrip
-    $pdf->Cell(32, 4, '' . number_format($vcobrorecibo, 2, ',', '.'), 0, 1, 'R');
+    $pdf->Cell(32, 4, '' . number_format((float)($vcobrorecibo ?? 0), 2, ',', '.'), 0, 1, 'R');
 }
 $pdf->RoundedRect(130, 129, 70, 15, 1.2, '1111', '');
 $pdf->SetY(129.5);
@@ -222,7 +222,7 @@ $pdf->Cell(25, 4, number_format(($_POST['saldopagar'] + $vcobrorecibo), 2, ',', 
 
 $sqlr = "SELECT codigo, codini FROM codigosbarras WHERE estado='S' AND tipo='02'";
 $res = mysqli_query($linkbd, $sqlr);
-$row = mysqli_fetch_row($res);
+$row = ($res ? mysqli_fetch_row($res) : null);
 $fecdi = explode('-', $_POST['fecha']);
 $codini = $row[1];
 $cod01 = $row[0]; //codigo GS1 Asignado

@@ -3,7 +3,7 @@
     require './funciones.inc';
     require './funcionesSP.inc.php';
 
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
     class MYPDF extends TCPDF {
 
         // Load table data from file
@@ -16,7 +16,7 @@
             $sqlr="select *from configbasica where estado='S' ";
             //echo $sqlr;
             $res=mysqli_query($linkbd, $sqlr);
-            while($row=mysqli_fetch_row($res))
+            while($row=($res ? mysqli_fetch_row($res) : null))
             {
                 $nit=$row[0];
                 $rs=$row[1];
@@ -85,7 +85,7 @@
             $fecha = date("Y-m-d H:i:s");
             $ip = $_SERVER['REMOTE_ADDR'];
             $useri = $_POST['user'];
-            while($row=mysqli_fetch_row($resp))
+            while($row=($resp ? mysqli_fetch_row($resp) : null))
             {
                 $direcc=strtoupper($row[0]);
                 $telefonos=$row[1];
@@ -137,7 +137,7 @@
                 "Pago",
                 "Saldo"
             );
-            $num_headers = count($header);
+            $num_headers = count(is_array($header ?? null) ? $header : []);
             for ($i=0; $i < $num_headers; $i++) { 
                 $this->Cell($w[$i], 7, $header[$i], 0, 0, 'C', 1);
             }
@@ -152,9 +152,9 @@
                 $this->Cell($w[0], 6, $row['tipo'], '', 0, 'C', $fill);
                 $this->Cell($w[1], 6, $row['consecutivo'], '', 0, 'C', $fill);
                 $this->Cell($w[2], 6, $row['fecha'], '', 0, 'C', $fill);
-                $this->Cell($w[3], 6, '$'.number_format($row['cobro'],2), '', 0, 'C', $fill);
-                $this->Cell($w[4], 6, '$'.number_format($row['pago'],2), '', 0, 'C', $fill);
-                $this->Cell($w[5], 6, '$'.number_format($row['saldo'],2), '', 0, 'C', $fill);
+                $this->Cell($w[3], 6, '$'.number_format((float)($row['cobro'] ?? 0),2), '', 0, 'C', $fill);
+                $this->Cell($w[4], 6, '$'.number_format((float)($row['pago'] ?? 0),2), '', 0, 'C', $fill);
+                $this->Cell($w[5], 6, '$'.number_format((float)($row['saldo'] ?? 0),2), '', 0, 'C', $fill);
                 $this->Ln();
                 $fill=!$fill;
             }
@@ -178,7 +178,7 @@
         public function getMovimientos(string $codigo){ 
             $this->strCodigoUsuario = $codigo;
             $sql="SELECT id,id_tercero,id_barrio,id_estrato,estado,cod_usuario FROM srvclientes WHERE cod_usuario=$this->strCodigoUsuario";
-            $requestUser = mysqli_query($this->linkbd,$sql)->fetch_assoc();
+            $requestUser = (($__q = mysqli_query($this->linkbd, $sql)) ? $__q->fetch_assoc() : null);
             if(!empty($requestUser)){
                 if($requestUser['estado']=="S"){
                     $this->intIdTercero = $requestUser['id_tercero'];
@@ -204,7 +204,7 @@
                     //DATOS FACTURAS
                     $arrFacturas = mysqli_fetch_all(mysqli_query($this->linkbd,
                     "SELECT id_corte,numero_facturacion FROM srvcortes_detalle WHERE id_cliente = $this->intIdCliente"),MYSQLI_ASSOC);
-                    $rows = count($arrFacturas);
+                    $rows = count(is_array($arrFacturas ?? null) ? $arrFacturas : []);
                     for ($i=0; $i < $rows; $i++) { 
                         $idCorte = $arrFacturas[$i]['id_corte'];
                         $arrFacturas[$i]['fecha'] = mysqli_query($this->linkbd,
@@ -246,7 +246,7 @@
                 }
                 return ($fechaA < $fechaB) ? -1 : 1;
             });
-            $arrLength = count($arrMovimientos);
+            $arrLength = count(is_array($arrMovimientos ?? null) ? $arrMovimientos : []);
             for ($i=0; $i < $arrLength; $i++) { 
                 $arrDate = explode("-",$arrMovimientos[$i]['fecha']);
                 $arrMovimientos[$i]['fecha'] = $arrDate[2]."/".$arrDate[1]."/".$arrDate[0];
