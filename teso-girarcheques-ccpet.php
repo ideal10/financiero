@@ -38,7 +38,7 @@ if (!empty($arrNotificacion)) {
     <link href="css/tabs.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" />
     <link href="css/style.css?<?php echo date('d_m_Y_h_i_s'); ?>" rel="stylesheet" />
     <script type="text/javascript" src="css/calendario.js?<?php echo filemtime('css/calendario.js'); ?>"></script>
-    <script type="text/javascript" src="css/programas.js?<?php echo filemtime('css/programas.css'); ?>"></script>
+    <script type="text/javascript" src="css/programas.js?<?php echo file_exists('css/programas.js') ? filemtime('css/programas.js') : ''; ?>"></script>
     <script type="text/javascript" src="JQuery/jquery-2.1.4.min.js?<?php echo filemtime('JQuery/jquery-2.1.4.min.js'); ?>"></script>
     <script>
         function despliegamodal2(_valor, _num) {
@@ -352,7 +352,7 @@ if (!empty($arrNotificacion)) {
         }
 
         $sqlr = "SELECT redondeo_miles FROM configbasica";
-        $resp = mysqli_query($linkbd_V7, $sqlr);
+        $resp = mysqli_query($linkbd, $sqlr);
         $row = ($resp ? mysqli_fetch_row($resp) : null);
         if ($row[0] == 'S') {
             $_POST['redondeo_miles'] = 1;
@@ -1203,7 +1203,7 @@ if (!empty($arrNotificacion)) {
                     $nreg = $row[0];
                     if ($nreg == 0) {
                         $sqlr6 = "select max(id_egreso) from  tesoegresos ";
-                        $res1 = mysqli_query($linkbd_V7, $sqlr6);
+                        $res1 = mysqli_query($linkbd, $sqlr6);
                         while ($r = ($res1 ? mysqli_fetch_row($res1) : null)) {
                             $_POST['egreso'] = $r[0] + 1;
                         }
