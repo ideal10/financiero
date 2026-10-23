@@ -5,7 +5,7 @@ require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
 require 'funcionesnomima.inc';
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -239,13 +239,13 @@ date_default_timezone_set("America/Bogota");
     $res = mysqli_query($linkbd, $sqlr);
     $_POST['anio'] = array();
     $_POST['bloqueo'] = array();
-    while ($row = mysqli_fetch_row($res)) {
+    while ($row = ($res ? mysqli_fetch_row($res) : null)) {
         $_POST['anio'][] = $row[0];
         $_POST['bloqueo'][] = $row[1];
     }
     $sqlr = "SELECT sueldo, cajacompensacion, icbf, sena, iti, esap, arp, salud_empleador, salud_empleado, pension_empleador,pension_empleado, sub_alimentacion, aux_transporte FROM humparametrosliquida";
     $resp = mysqli_query($linkbd, $sqlr);
-    while ($row = mysqli_fetch_row($resp)) {
+    while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
         $_POST['salmin'] = '01';
         $_POST['cajacomp'] = $row[1];
         $_POST['icbf'] = $row[2];
@@ -274,7 +274,7 @@ date_default_timezone_set("America/Bogota");
             //************CREACION DEL COMPROBANTE CONTABLE ************************
             $sqlr = "SELECT count(*) FROM tesoegresosnomina WHERE id_egreso='" . $_POST['egreso'] . "' and estado ='S'";
             $res = mysqli_query($linkbd, $sqlr);
-            $row = mysqli_fetch_row($res);
+            $row = ($res ? mysqli_fetch_row($res) : null);
             $nreg = $row[0];
             if ($nreg >= 0) {
                 $sqlr = "INSERT INTO tesoegresosnomina_cheque (id_cheque,id_egreso,estado,motivo) values ('" . $_POST['ncheque'] . "','$ideg','S','')";
@@ -284,7 +284,7 @@ date_default_timezone_set("America/Bogota");
                 mysqli_query($linkbd, $sqlr);
                 $idcomp = mysqli_insert_id($linkbd);
                 $estado_cuentas = 0;
-                for ($y = 0; $y < count($_POST['tedet']); $y++) {
+                for ($y = 0; $y < count(is_array($_POST['tedet'] ?? null) ? $_POST['tedet'] : []); $y++) {
                     switch ($_POST['tedet'][$y]) {
                         case '':
                             break;
@@ -428,11 +428,11 @@ date_default_timezone_set("America/Bogota");
                                 if ($vnom > 0) {
                                     $sqlr = "SELECT descripcion, id_retencion, modo_pago, tipopago FROM humretenempleados WHERE id='" . $_POST['idedescuento'][$y] . "'";
                                     $respr = mysqli_query($linkbd, $sqlr);
-                                    $rret = mysqli_fetch_row($respr);
+                                    $rret = ($respr ? mysqli_fetch_row($respr) : null);
                                     if ($rret[2] == 'CSF') {
                                         $sqlrcu = "SELECT DISTINCT T1.nombre,T1.beneficiario,T2.cuenta FROM humvariablesretenciones T1, humvariablesretenciones_det T2 WHERE T1.codigo = '$rret[1]' AND T1.codigo = T2.codigo AND T2.credito = 'S' AND fechainicial=(SELECT MAX(T3.fechainicial) FROM humvariablesretenciones_det T3 WHERE T3.codigo=T2.codigo AND T3.credito = 'S' AND T3.fechainicial<='" . $_POST['fechafi'] . "')";
                                         $respcu = mysqli_query($linkbd, $sqlrcu);
-                                        while ($rowcu = mysqli_fetch_row($respcu)) {
+                                        while ($rowcu = ($respcu ? mysqli_fetch_row($respcu) : null)) {
                                             $ctaconcepto = $rowcu[2];
                                             $docbenefi = $rowcu[1];
                                             $nomdescu = strtolower($rowcu[0]);
@@ -443,12 +443,12 @@ date_default_timezone_set("America/Bogota");
                                     } else {
                                         $sqlrcu = "SELECT nombre, cuentacontable FROM tesomediodepagossf WHERE id = '$rret[1]'";
                                         $respcu = mysqli_query($linkbd, $sqlrcu);
-                                        $rowcu = mysqli_fetch_row($respcu);
+                                        $rowcu = ($respcu ? mysqli_fetch_row($respcu) : null);
                                         $ctabanco = $rowcu[1];
                                         $nomdescu = strtolower($rowcu[0]);
                                         $sqlrcu = "SELECT DISTINCT T1.nombre,T1.beneficiario,T2.cuenta FROM humvariablesretenciones T1, humvariablesretenciones_det T2 WHERE T1.codigo = '01' AND T1.codigo = T2.codigo AND T2.credito = 'S' AND fechainicial=(SELECT MAX(T3.fechainicial) FROM humvariablesretenciones_det T3 WHERE T3.codigo=T2.codigo AND T3.credito = 'S' AND T3.fechainicial<='" . $_POST['fechafi'] . "')";
                                         $respcu = mysqli_query($linkbd, $sqlrcu);
-                                        while ($rowcu = mysqli_fetch_row($respcu)) {
+                                        while ($rowcu = ($respcu ? mysqli_fetch_row($respcu) : null)) {
                                             $ctaconcepto = $rowcu[2];
                                         }
                                         $desdecuento = "Pago Sin SF";
@@ -562,7 +562,7 @@ date_default_timezone_set("America/Bogota");
     if (!$_POST['oculto']) {
         $sqlr = "SELECT * FROM tesoegresosnomina WHERE fecha >= '2021-01-01' ORDER BY id_EGRESO DESC";
         $res = mysqli_query($linkbd, $sqlr);
-        $r = mysqli_fetch_row($res);
+        $r = ($res ? mysqli_fetch_row($res) : null);
         $_POST['maximo'] = $r[0];
         if ($_POST['codrec'] != "" || $_GET['idegre'] != "") {
             if ($_POST['codrec'] != "") {
@@ -574,7 +574,7 @@ date_default_timezone_set("America/Bogota");
             $sqlr = "SELECT * FROM tesoegresosnomina WHERE fecha >= '2021-01-01' ORDER BY id_EGRESO DESC";
         }
         $res = mysqli_query($linkbd, $sqlr);
-        $r = mysqli_fetch_row($res);
+        $r = ($res ? mysqli_fetch_row($res) : null);
         $_POST['ncomp'] = $r[0];
         $_POST['egreso'] = $r[0];
     }
@@ -582,7 +582,7 @@ date_default_timezone_set("America/Bogota");
         $sqlr = "SELECT * FROM tesoegresosnomina WHERE id_egreso='" . $_POST['egreso'] . "' AND fecha >= '2021-01-01'";
         $res = mysqli_query($linkbd, $sqlr);
         $consec = 0;
-        while ($r = mysqli_fetch_row($res)) {
+        while ($r = ($res ? mysqli_fetch_row($res) : null)) {
             $consec = $r[0];
             $_POST['orden'] = $r[2];
             $_POST['estado'] = $r[13];
@@ -597,7 +597,7 @@ date_default_timezone_set("America/Bogota");
                 if ($_POST['tipop'] == 'caja') {
                     $sqlcuenta = "SELECT nombre, cuentacontable FROM tesomediodepago WHERE id = '$r[12]'";
                     $rescuenta = mysqli_query($linkbd, $sqlcuenta);
-                    $rowcuenta = mysqli_fetch_row($rescuenta);
+                    $rowcuenta = ($rescuenta ? mysqli_fetch_row($rescuenta) : null);
                     $_POST['tcta'] = $rowcuenta[1] . ' - ' . $rowcuenta[0];
                     $_POST['cb'] = $rowcuenta[1];
                 } else {
@@ -610,7 +610,7 @@ date_default_timezone_set("America/Bogota");
             } else {
                 $sqlcuenta = "SELECT nombre, cuentacontable FROM tesomediodepagossf WHERE id = '$r[12]'";
                 $rescuenta = mysqli_query($linkbd, $sqlcuenta);
-                $rowcuenta = mysqli_fetch_row($rescuenta);
+                $rowcuenta = ($rescuenta ? mysqli_fetch_row($rescuenta) : null);
                 $_POST['tcta'] = $rowcuenta[1] . ' - ' . $rowcuenta[0];
                 $_POST['cb'] = $rowcuenta[1];
             }
@@ -653,7 +653,7 @@ date_default_timezone_set("America/Bogota");
             //*** busca detalle cdp
             $sqlr = "SELECT * FROM tesoegresosnomina WHERE id_egreso='" . $_POST['ncomp'] . "' AND fecha >= '2021-01-01'";
             $resp = mysqli_query($linkbd, $sqlr);
-            $row = mysqli_fetch_row($resp);
+            $row = ($resp ? mysqli_fetch_row($resp) : null);
             $_POST['concepto'] = $row[8];
             $_POST['tercero'] = $row[11];
             $_POST['ntercero'] = buscatercero($_POST['tercero']);
@@ -769,7 +769,7 @@ date_default_timezone_set("America/Bogota");
 										<select id='banco' name='banco' onChange='validar()' onKeyUp='return tabular(event,this)'>";
                     $sqlr = "SELECT tesobancosctas.estado, tesobancosctas.cuenta, tesobancosctas.ncuentaban, tesobancosctas.tipo, terceros.razonsocial, tesobancosctas.tercero FROM tesobancosctas, terceros WHERE tesobancosctas.tercero = terceros.cedulanit AND tesobancosctas.estado = 'S' AND tesobancosctas.tipo = 'Corriente'";
                     $res = mysqli_query($linkbd, $sqlr);
-                    while ($row = mysqli_fetch_row($res)) {
+                    while ($row = ($res ? mysqli_fetch_row($res) : null)) {
                         if ($row[1] == $_POST['banco']) {
                             echo "<option value = $row[1] SELECTED>$row[2] - Cuenta $row[3] - $row[4]</option>";
                             $_POST['nbanco'] = $row[4];
@@ -798,7 +798,7 @@ date_default_timezone_set("America/Bogota");
 										<select id='banco' name='banco' onChange='validar()' onKeyUp='return tabular(event,this)'>";
                     $sqlr = "SELECT tesobancosctas.estado,tesobancosctas.cuenta,tesobancosctas.ncuentaban,tesobancosctas.tipo, terceros.razonsocial,tesobancosctas.tercero FROM tesobancosctas,terceros WHERE tesobancosctas.tercero=terceros.cedulanit AND tesobancosctas.estado='S' ";
                     $res = mysqli_query($linkbd, $sqlr);
-                    while ($row = mysqli_fetch_row($res)) {
+                    while ($row = ($res ? mysqli_fetch_row($res) : null)) {
                         if ($row[1] == $_POST['banco']) {
                             echo "<option value='$row[1]' SELECTED>$row[2] - Cuenta $row[3] - $row[4]</option>";
                             $_POST['nbanco'] = $row[4];
@@ -907,13 +907,13 @@ date_default_timezone_set("America/Bogota");
                 $resp2 = mysqli_query($linkbd, $sqlr);
                 $iter = 'saludo1a';
                 $iter2 = 'saludo2';
-                while ($row2 = mysqli_fetch_row($resp2)) {
+                while ($row2 = ($resp2 ? mysqli_fetch_row($resp2) : null)) {
                     $vauxali = $vauxtra = 0;
                     $mediopagos = '';
                     if ($row2[3] == '01') {
                         $sqlrnom = "SELECT auxalim, auxtran FROM humnomina_det WHERE id_nom='" . $_POST['orden'] . "' AND cedulanit='$row2[4]' AND tipopago='01'";
                         $resn = mysqli_query($linkbd, $sqlrnom);
-                        $rown = mysqli_fetch_row($resn);
+                        $rown = ($resn ? mysqli_fetch_row($resn) : null);
                         $vauxali = $rown[0];
                         $vauxtra = $rown[1];
                         $valorneto = $row2[8] - $vauxali - $vauxtra;
@@ -944,13 +944,13 @@ date_default_timezone_set("America/Bogota");
                             default:
                                 $sqlrdes = "SELECT nombre FROM ccpethumvariables WHERE estado='S' AND codigo='$row2[3]'";
                                 $resdes = mysqli_query($linkbd, $sqlrdes);
-                                $rowdes = mysqli_fetch_row($resdes);
+                                $rowdes = ($resdes ? mysqli_fetch_row($resdes) : null);
                                 $nomdetalle = $rowdes[0];
                         }
                     } else if ($row2[3] == 'F') {
                         $sqlrdes = "SELECT nombre FROM humparafiscalesccpet WHERE estado='S' AND codigo='$row2[10]'";
                         $resdes = mysqli_query($linkbd, $sqlrdes);
-                        $rowdes = mysqli_fetch_row($resdes);
+                        $rowdes = ($resdes ? mysqli_fetch_row($resdes) : null);
                         $nomdetalle = $rowdes[0];
                     } else {
                     }
@@ -979,11 +979,11 @@ date_default_timezone_set("America/Bogota");
                     if ($vauxali != 0) {
                         $sqlrdes = "SELECT nombre FROM ccpethumvariables WHERE estado='S' AND codigo='07'";
                         $resdes = mysqli_query($linkbd, $sqlrdes);
-                        $rowdes = mysqli_fetch_row($resdes);
+                        $rowdes = ($resdes ? mysqli_fetch_row($resdes) : null);
                         $nomdetalle = $rowdes[0];
                         $sqlrcp = "SELECT cuentapres FROM ccpethumvariables_det WHERE codigo='07' AND cc='$row2[7]' AND estado='S' AND vigencia='" . $_POST['vigencia'] . "'";
                         $rescp = mysqli_query($linkbd, $sqlrcp);
-                        $rcp = mysqli_fetch_row($rescp);
+                        $rcp = ($rescp ? mysqli_fetch_row($rescp) : null);
                         echo "
 									<tr class='$iter'>
 										<input type='hidden' name='tedet[]' value='07'/>

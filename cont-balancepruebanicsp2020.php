@@ -4,7 +4,7 @@
 ini_set('max_execution_time', 3600);
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private");
@@ -347,7 +347,7 @@ date_default_timezone_set("America/Bogota");
 				}
 
 				for ($y = 0; $y < $_POST[nivel]; $y++) {
-					$lonc = count($pctasb);
+					$lonc = count(is_array($pctasb ?? null) ? $pctasb : []);
 					//foreach($pctasb as $k => $valores )
 					$k = 0;
 					// echo "lonc:".$lonc;

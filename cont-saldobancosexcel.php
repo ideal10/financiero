@@ -2,7 +2,7 @@
 require_once 'PHPExcel/Classes/PHPExcel.php';
 require"comun.inc";
 require"funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd -> set_charset("utf8");  
 $objPHPExcel = new PHPExcel();
@@ -72,13 +72,13 @@ if ($_POST['fechaini']!="" and $_POST['fechafin']!="" )
 {	
     preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechaini'],$fecha);
 	$fechai=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechafin'],$fecha);
+	preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", $_POST['fechafin'] ?? "", $fecha);
     preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fechaini'],$fecha);
 	$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 	$crit3=" AND TB1.fecha between '$fechai' and '$fechaf'  ";
 }
 $i=3;
-for($ii=0;$ii<=count ($_POST['nitercero']);$ii++)
+for($ii=0;$ii<=count(is_array($_POST['nitercero'] ?? null) ? $_POST['nitercero'] : []);$ii++)
 {
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(0,$i,$_POST['nitercero'][$ii]);
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$i,$_POST['razonsocial'][$ii]);

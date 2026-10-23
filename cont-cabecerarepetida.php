@@ -8,7 +8,7 @@ require "funciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 $_POST['fecha'] = isset($_POST['fecha']) && $_POST['fecha'] != "" ? $_POST['fecha'] : "01/01/" . date("Y");
 $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['fecha2'] : date("d/m/Y");
@@ -127,13 +127,13 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
 				$res = mysqli_query($linkbd, $sqlr);
 				$co = "zebra1";
 				$co2 = "zebra2";
-				while ($row = mysqli_fetch_row($res)) {
+				while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 					$sqlrCab = "SELECT CAB.fecha, CAB.concepto FROM comprobante_cab AS CAB WHERE CAB.tipo_comp = $row[0] AND CAB.numerotipo = $row[1] AND CAB.estado = '1' ORDER BY CAB.fecha, CAB.concepto LIMIT 1";
 					$resCab = mysqli_query($linkbd, $sqlrCab);
-					$rowCab = mysqli_fetch_row($resCab);
+					$rowCab = ($resCab ? mysqli_fetch_row($resCab) : null);
 					$sqlr = "SELECT * FROM tipo_comprobante WHERE codigo=$row[0]";
 					$res2 = mysqli_query($linkbd, $sqlr);
-					$row2 = mysqli_fetch_row($res2);
+					$row2 = ($res2 ? mysqli_fetch_row($res2) : null);
 
 					echo "
 								<tr class='$co' ondblclick='direccionaComprobante($row2[5],$row2[3],$row[1])' style=\"cursor: hand\" onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"

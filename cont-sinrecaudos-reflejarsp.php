@@ -10,7 +10,7 @@ require "validaciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
@@ -193,7 +193,7 @@ date_default_timezone_set("America/Bogota");
 			$res = mysqli_query($linkbd, $sqlr);
 			$_POST['anio'] = array();
 			$_POST['bloqueo'] = array();
-			while ($row = mysqli_fetch_row($res)) {
+			while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 				$_POST['anio'][] = $row[0];
 				$_POST['bloqueo'][] = $row[1];
 			}
@@ -207,7 +207,7 @@ date_default_timezone_set("America/Bogota");
 				$fec = date("d/m/Y");
 				$sqlr = "select * from tesosinrecaudossp ORDER BY id_recaudo DESC";
 				if ($res = mysqli_query($linkbd, $sqlr)) {
-					$r = mysqli_fetch_row($res);
+					$r = ($res ? mysqli_fetch_row($res) : null);
 					$_POST['maximo'] = $r[0];
 				}
 				if ($_POST['codrec'] != "" || $_GET['idr'] != "") {
@@ -220,7 +220,7 @@ date_default_timezone_set("America/Bogota");
 					$sqlr = "select * from tesosinrecaudossp ORDER BY id_recaudo DESC";
 				}
 				$res = mysqli_query($linkbd, $sqlr);
-				$r = mysqli_fetch_row($res);
+				$r = ($res ? mysqli_fetch_row($res) : null);
 				$_POST['ncomp'] = $r[0];
 				$_POST['idcomp'] = $r[0];
 				$check1 = "checked";
@@ -228,7 +228,7 @@ date_default_timezone_set("America/Bogota");
 				$sqlr = "select * from tesosinrecaudossp where id_recaudo=" . $_POST['ncomp'];
 				$res = mysqli_query($linkbd, $sqlr);
 				$consec = 0;
-				while ($r = mysqli_fetch_row($res)) {
+				while ($r = ($res ? mysqli_fetch_row($res) : null)) {
 					$_POST['vigencia'] = $r[3];
 					$_POST['fecha'] = $r[2];
 					$_POST['compcont'] = $r[1];
@@ -238,7 +238,7 @@ date_default_timezone_set("America/Bogota");
 				//$_POST[vigencia]=$vigencia;
 				$sqlr = "select *from cuentacaja where estado='S' and vigencia=$_POST[vigencia]";
 				$res = mysqli_query($linkbd, $sqlr);
-				while ($row = mysqli_fetch_row($res)) {
+				while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 					$_POST['cuentacaja'] = $row[1];
 				}
 				//	$_POST[idcomp]=$consec;	
@@ -249,7 +249,7 @@ date_default_timezone_set("America/Bogota");
 			$sqlr = "select *from tesosinrecaudossp where tesosinrecaudossp.id_recaudo=$_POST[idcomp] ";
 			$_POST['encontro'] = "";
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($res)) {
+			while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 				$_POST['concepto'] = $row[6];
 				$_POST['valorecaudo'] = $row[5];
 				$_POST['valortotal'] = $row[5];
@@ -374,7 +374,7 @@ date_default_timezone_set("America/Bogota");
 					$_POST['dncoding'] = array();
 					$_POST['dvalores'] = array();
 					$res = mysqli_query($linkbd, $sqlr);
-					while ($row = mysqli_fetch_row($res)) {
+					while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 						$_POST['dcoding'][] = $row[2];
 						$_POST['dncoding'][] = buscaingreso($row[2]);
 						$_POST['dvalores'][] = $row[3];
@@ -393,7 +393,7 @@ date_default_timezone_set("America/Bogota");
 						$_POST['totalc'] = 0;
 						$iter = 'saludo1a';
 						$iter2 = 'saludo2';
-						for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+						for ($x = 0; $x < count(is_array($_POST['dcoding'] ?? null) ? $_POST['dcoding'] : []); $x++) {
 							echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
 								<td style='width:10%'>
 									<input name='dcoding[]' value='" . $_POST['dcoding'][$x] . "' type='hidden'>" . $_POST['dcoding'][$x] . "
@@ -437,7 +437,7 @@ date_default_timezone_set("America/Bogota");
 					$anioact = explode("/", $_POST['fecha']);
 					$_POST['anioact'] = $anioact[2];
 					//echo $anioact[2]." anio: ".count($_POST[anio]);
-					for ($x = 0; $x < count($_POST['anio']); $x++) {
+					for ($x = 0; $x < count(is_array($_POST['anio'] ?? null) ? $_POST['anio'] : []); $x++) {
 						if ($_POST['anioact'] == $_POST['anio'][$x]) {
 							//echo "anio: ".$_POST[anio][$x]."<br>";
 							if ($_POST['bloqueo'][$x] == 'S') {
@@ -478,22 +478,22 @@ date_default_timezone_set("America/Bogota");
 									//***cabecera comprobante
 									echo "<input type='hidden' name='ncomp' value='$idcomp'>";
 									//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
-									for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+									for ($x = 0; $x < count(is_array($_POST['dcoding'] ?? null) ? $_POST['dcoding'] : []); $x++) {
 										//***** BUSQUEDA INGRESO ********
 										$sqlri = "Select * from tesoingresos_det where codigo=" . $_POST['dcoding'][$x] . " and vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '" . $_POST['dcoding'][$x] . "')";
 										$resi = mysqli_query($linkbd, $sqlri);
 										//	echo "$sqlri <br>";	    
-										while ($rowi = mysqli_fetch_row($resi)) {
+										while ($rowi = ($resi ? mysqli_fetch_row($resi) : null)) {
 											//**** busqueda concepto contable*****
 											$sq = "select fechainicial from conceptoscontables_det where codigo='" . $rowi[2] . "' and modulo='4' and tipo='C' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
 											$re = mysqli_query($linkbd, $sq);
-											while ($ro = mysqli_fetch_assoc($re)) {
+											while ($ro = ($re ? mysqli_fetch_assoc($re) : null)) {
 												$_POST['fechacausa'] = $ro["fechainicial"];
 											}
 											$sqlrc = "Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo=" . $rowi[2] . " and tipo='C' and fechainicial='" . $_POST['fechacausa'] . "'";
 											$resc = mysqli_query($linkbd, $sqlrc);
 											//	echo "con: $sqlrc <br>";	      
-											while ($rowc = mysqli_fetch_row($resc)) {
+											while ($rowc = ($resc ? mysqli_fetch_row($resc) : null)) {
 												$porce = $rowi[5];
 												if ($rowc[6] == 'S') {
 													$valordeb = $_POST['dvalores'][$x] * ($porce / 100);

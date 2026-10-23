@@ -11,7 +11,7 @@ require_once "PHPExcel/Classes/PHPExcel.php";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
@@ -317,11 +317,11 @@ date_default_timezone_set("America/Bogota");
     if ($_POST['oculto'] == '6') {
         $sqlr = "select fijo,nombre from tipo_comprobante where codigo='$_POST[tipocomprobante]'";
         $res2 = mysqli_query($linkbd, $sqlr);
-        $rt = mysqli_fetch_row($res2);
+        $rt = ($res2 ? mysqli_fetch_row($res2) : null);
         if ($rt[0] == 'N') {
             $sqlr = "select max(numerotipo) from comprobante_cab where tipo_comp=$_POST[tipocomprobante] ";
             $res = mysqli_query($linkbd, $sqlr);
-            while ($r = mysqli_fetch_row($res)) {
+            while ($r = ($res ? mysqli_fetch_row($res) : null)) {
                 $maximo = $r[0];
             }
             if (!$maximo) {
@@ -358,7 +358,7 @@ date_default_timezone_set("America/Bogota");
             $valorCredito = round($hojaDatos->getCell("F$i")->getValue(), 2); //redondear a dos cifras
 
             $sql_cuenta = "SELECT nombre FROM cuentasnicsp WHERE cuenta = '$cuenta' AND tipo = 'Auxiliar'";
-            $row_cuenta = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_cuenta));
+            $row_cuenta = (($__q = mysqli_query($linkbd, $sql_cuenta)) ? mysqli_fetch_assoc($__q) : null);
             if ($row_cuenta["nombre"] == "" || $row_cuenta["nombre"] == null) {
                 $error = "Cuenta contable no encontrada en la posicion $i";
                 $status = false;
@@ -367,7 +367,7 @@ date_default_timezone_set("America/Bogota");
 
             $sql_tercero = "SELECT COUNT(*) AS total_row
             FROM terceros WHERE cedulanit LIKE '$tercero'";
-            $row_tercero = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_tercero));
+            $row_tercero = (($__q = mysqli_query($linkbd, $sql_tercero)) ? mysqli_fetch_assoc($__q) : null);
 
             if ($row_tercero["total_row"] == 0 || $row_tercero["total_row"] == null) {
                 $error = "Tercero no encontrado en la posicion $i";
@@ -376,7 +376,7 @@ date_default_timezone_set("America/Bogota");
             }
 
             $sql_cc = "SELECT COUNT(*) AS total_row FROM centrocosto WHERE id_cc = '$centroCostos'";
-            $row_cc = mysqli_fetch_assoc(mysqli_query($linkbd, $sql_cc));
+            $row_cc = (($__q = mysqli_query($linkbd, $sql_cc)) ? mysqli_fetch_assoc($__q) : null);
 
             if ($row_cc["total_row"] == 0 || $row_cc["total_row"] == null) {
                 $error = "Centro de costos no encontrado en la posicion $i";
@@ -417,7 +417,7 @@ date_default_timezone_set("America/Bogota");
                         <?php
                         $sqlr = "Select * from tipo_comprobante  where estado='S' AND fijo='N' order by nombre";
                         $resp = mysqli_query($linkbd, $sqlr);
-                        while ($row = mysqli_fetch_row($resp)) {
+                        while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
                             if ($row[3] == $_POST['tipocomprobante']) {
                                 $_POST['ntipocomp'] = $row[1];
                                 echo "<option value=$row[3] SELECTED>$row[1]</option>";
@@ -624,7 +624,7 @@ date_default_timezone_set("America/Bogota");
                 $iter = 'saludo1a';
                 $iter2 = 'saludo2';
 
-                for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+                for ($x = 0; $x < count(is_array($_POST['dcuentas'] ?? null) ? $_POST['dcuentas'] : []); $x++) {
                     echo "
 							<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 							onMouseOut=\"this.style.backgroundColor=anterior\" >
@@ -713,7 +713,7 @@ date_default_timezone_set("America/Bogota");
             if ($bloq >= 1) {
                 $sqlr = "select count(*) from comprobante_cab where tipo_comp=$_POST[tipocomprobante] and numerotipo=$_POST[ncomp]";
                 $res = mysqli_query($linkbd, $sqlr);
-                $nc = mysqli_fetch_row($resp);
+                $nc = ($resp ? mysqli_fetch_row($resp) : null);
                 if ($nc[0] > 0) {
                     $sqlr = "update comprobante_cab set numerotipo=$_POST[ncomp],tipo_comp=$_POST[tipocomprobante],fecha='$fechaf',concepto='$_POST[concepto]',total=0,total_debito=$_POST[cuentadeb2],total_credito=$_POST[cuentadeb2],diferencia=$_POST[diferencia] where tipo_comp='$_POST[tipocomprobante]' and numerotipo='$_POST[ncomp]'";
                 } else {
@@ -727,7 +727,7 @@ date_default_timezone_set("America/Bogota");
                     echo "<script>despliegamodalm('visible','3','Se ha almacenado el Encabezado del Comprobante con Exito');</script>";
                     echo "<script>despliegamodalm('visible','3','Para MODIFICAR el Comprobante Creado Vaya a Buscar Comprobante dando Click en la Lupa de la Barra de Herramientas');</script>";
                     $idcomp = mysqli_insert_id($linkbd);
-                    for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+                    for ($x = 0; $x < count(is_array($_POST['dcuentas'] ?? null) ? $_POST['dcuentas'] : []); $x++) {
                         $sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado, vigencia) values ('$_POST[tipocomprobante] $_POST[ncomp]','" . $_POST['dcuentas'][$x] . "','" . $_POST['dterceros'][$x] . "','" . $_POST['dccs'][$x] . "','" . $_POST['ddetalles'][$x] . "',''," . $_POST['ddebitos'][$x] . "," . $_POST['dcreditos'][$x] . ",'1','" . $vigusu . "')";
                         if (!mysqli_query($linkbd, $sqlr)) {
                             echo "<table><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petici�n: <br><font color=red><b>$sqlr</b></font></p>";

@@ -4,7 +4,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -386,7 +386,7 @@ while ($row =mysql_fetch_row($res))
   $pctasb["$row[0]"][1]+=$row[1]; 
  } */
 				for ($y = 0; $y < $_POST[nivel]; $y++) {
-					$lonc = count($pctasb);
+					$lonc = count(is_array($pctasb ?? null) ? $pctasb : []);
 					//foreach($pctasb as $k => $valores )
 					$k = 0;
 					// echo "lonc:".$lonc;

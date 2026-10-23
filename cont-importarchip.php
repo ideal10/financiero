@@ -10,7 +10,7 @@ require "validaciones.inc";
 $linkbn_v7 = conectar_v7();
 $linkbn_v7->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
@@ -187,7 +187,7 @@ date_default_timezone_set("America/Bogota");
 				} else {
 					$sql = "select * from cuentasaldos where vigencia='" . $_POST['vigencia'] . "' and trimestre='" . $_POST['trimestre'] . "' order by cuenta";
 					$res = mysqli_query($linkbn_v7, $sql);
-					while ($row = mysqli_fetch_array($res)) {
+					while ($row = ($res ? mysqli_fetch_array($res) : null)) {
 						echo '<tr>
 								<td>' . $row[0] . '</td>
 								<td>' . utf8_encode($row[1]) . '</td>

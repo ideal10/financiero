@@ -8,7 +8,7 @@ require 'funciones.inc';
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
@@ -218,7 +218,7 @@ date_default_timezone_set("America/Bogota");
                         <?php
                         $sql = "SELECT * FROM categoria_compro WHERE estado='S' ORDER BY id";
                         $result = mysqli_query($linkbd, $sql);
-                        while ($row = mysqli_fetch_array($result)) {
+                        while ($row = ($result ? mysqli_fetch_array($result) : null)) {
                             echo "<option value='$row[0]' >$row[1]</option>";
                         }
                         ?>
@@ -249,7 +249,7 @@ date_default_timezone_set("America/Bogota");
         if ($_POST['oculto'] == "8") {
             $sqlr = "SELECT * FROM tipo_comprobante WHERE codigo='$_POST[codigo]'";
             $res = mysqli_query($linkbd, $sqlr);
-            $ntr = mysqli_num_rows($res);
+            $ntr = ($res ? mysqli_num_rows($res) : 0);
             if ($ntr > 0) {
                 echo "
 						<script>

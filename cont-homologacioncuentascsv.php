@@ -2,7 +2,7 @@
 ini_set('max_execution_time',3600);
 require"comun.inc"; 
 	$cont = 0;
-	while($cont<count($_POST[dexcelc])) 
+	while($cont<count(is_array($_POST[dexcelc] ?? null) ? $_POST[dexcelc] : [])) 
 	{	
 		$cuenta = substr($_POST[dexcelc][$cont],0,6);
 		$dcuentas[$cuenta][0] = $cuenta;
@@ -44,7 +44,7 @@ require"comun.inc";
 	include '/PHPExcel/Classes/PHPExcel/IOFactory.php';// PHPExcel_IOFactory
 	require"comun.inc";
 	require"funciones.inc";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$linkbd=conectar_bd();
 
 	$objPHPExcel = new PHPExcel();// Crea un nuevo objeto PHPExcel
@@ -130,14 +130,14 @@ require"comun.inc";
 
 	$fechadep=$_POST[vigdep].'-'.$_POST[periodo].'-01';
 
-	$tama=count($row);
+	$tama=count(is_array($row ?? null) ? $row : []);
 	$i = 4;
 	$con=0;
 	$co="zebra1";
 	$co2='zebra2';
 
 
-	while($con<count($_POST[dcuentas])) 
+	while($con<count(is_array($_POST[dcuentas] ?? null) ? $_POST[dcuentas] : [])) 
 	{	
 		$objWorksheet->fromArray(array($_POST[dcuentas][$con],$_POST[dncuentas][$con],number_format($_POST[dexcel1][$con],2,',','.'),number_format($_POST[dexcel2][$con],2,',','.'),number_format($_POST[dexcel3][$con],2,',','.'),number_format($_POST[dexcel4][$con],2,',','.'),$_POST[cuentanicsp][$con],$_POST[nomcuentanicsp][$con]),NULL,'A'.$i);
 		$objPHPExcel->getActiveSheet()->getStyle("A$i:H$i")->applyFromArray($borders);

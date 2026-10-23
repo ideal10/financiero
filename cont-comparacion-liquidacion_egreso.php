@@ -9,7 +9,7 @@ require "funcionesSP.inc.php";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 $_POST['fechaini'] = isset($_POST['fechaini']) && $_POST['fechaini'] != "" ? $_POST['fechaini'] : "01/01/" . date("Y");
 $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_POST['fechafin'] : date("d/m/Y");
@@ -280,7 +280,7 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 				if (isset($_POST['oculto']) && $_POST['oculto'] == '2') {
 					/* $codigoComprobante = 4; // tipo de comprobante - liquidacion Noomina en contabilidad
 					$sqlIdCat = "SELECT id_cat FROM tipo_comprobante WHERE codigo = '$codigoComprobante'";
-					$rowIdCat = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlIdCat)); */
+					$rowIdCat = (($__q = mysqli_query($linkbd, $sqlIdCat)) ? mysqli_fetch_assoc($__q) : null); */
 
 					$fec = explode("/", $_POST['fechaini']);
 					$fechaInicial = $fec[2] . '-' . $fec[1] . '-' . $fec[0];
@@ -306,7 +306,7 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 
 					$sqlr1 = "SELECT cuentacentral FROM contcuentashomologacion WHERE cuentaexterna = '$vncuenta'";
 					$rs = mysqli_query($linkbd, $sqlr1);
-					while ($row = mysqli_fetch_row($rs)) {
+					while ($row = ($rs ? mysqli_fetch_row($rs) : null)) {
 						$cuentav[] = $row[0];
 					}
 
@@ -322,7 +322,7 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 						} else {
 							$sqlrcc = "SELECT id_cc FROM centrocosto WHERE entidad = 'N'";
 							$rescc = mysqli_query($linkbd, $sqlrcc);
-							while ($rowcc = mysqli_fetch_row($rescc)) {
+							while ($rowcc = ($rescc ? mysqli_fetch_row($rescc) : null)) {
 								$critcons2 .= "AND det.centrocosto <> '$rowcc[0]'";
 							}
 						}
@@ -347,14 +347,14 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 						$condicioninic2 = "AND cab.tipo_comp <> '7'";
 					}
 					$cuentanterior = '';
-					for ($j = 0; $j < count($cuentav); $j++) {
+					for ($j = 0; $j < count(is_array($cuentav ?? null) ? $cuentav : []); $j++) {
 						$cuentanterior = $cuentanterior . "OR det.cuenta='$cuentav[$j]'";
 					}
 
 					/* if (strlen($vncuenta) > 8) {
 						$sqlr = "SELECT det.cuenta,(SUM(det.valdebito)-SUM(det.valcredito)) AS saldof FROM comprobante_cab cab,comprobante_det det WHERE det.cuenta='$vncuenta' AND det.tipo_comp = cab.tipo_comp AND det.numerotipo = cab.numerotipo  AND cab.estado = '1' AND cab.tipo_comp = '102' $condicioninic $critcons $critcons2 AND det.centrocosto LIKE '%$ncc%' AND det.cuenta != '' GROUP BY det.cuenta ORDER BY cab.tipo_comp, cab.numerotipo,det.id_det ";
 						$res = mysqli_query($linkbd, $sqlr);
-						$row = mysqli_fetch_row($res);
+						$row = ($res ? mysqli_fetch_row($res) : null);
 						$compini = $row[1];
 					}
  */
@@ -390,7 +390,7 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 					GROUP BY det.cuenta
 					ORDER BY cab.tipo_comp, cab.numerotipo, det.id_det";
 					$saldoperant = 0;
-					while ($row = mysqli_fetch_row($res)) {
+					while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 						$saldoperant = $row[1];
 					}
 
@@ -406,7 +406,7 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 
 						/* $sqrlRev = "SELECT tipo_comp, numerotipo FROM comprobante_cab WHERE tipo_comp > 2000 AND fecha between '$fechaf' AND '$fechaf2' AND estado = '1' ORDER BY tipo_comp, numerotipo" */;
 						$resRev = mysqli_query($linkbd, $sqrlRev);
-						while ($rowRev = mysqli_fetch_row($resRev)) {
+						while ($rowRev = ($resRev ? mysqli_fetch_row($resRev) : null)) {
 							array_push($docReversados, "{$rowRev[0]} {$rowRev[1]}");
 							array_push($docReversados, ($rowRev[0] - 2000) . " " . $rowRev[1]);
 						}
@@ -493,10 +493,10 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 						ORDER BY cab.fecha ASC, cab.tipo_comp ASC";
 					}
 					$res = mysqli_query($linkbd, $sqlr);
-					while ($row = mysqli_fetch_row($res)) {
+					while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 						$sqlr = "SELECT * FROM tipo_comprobante WHERE codigo = $row[1]";
 						$res2 = mysqli_query($linkbd, $sqlr);
-						$row2 = mysqli_fetch_row($res2);
+						$row2 = ($res2 ? mysqli_fetch_row($res2) : null);
 						$nt = buscatercero($row[5]);
 						$ns = $saldant + $row[8] - $row[9];
 						$nc = buscacuenta($row[4]);
@@ -519,7 +519,7 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 						$saldant = $ns;
 					}
 
-					for ($x = 0; $x < count($fechas); $x++) {
+					for ($x = 0; $x < count(is_array($fechas ?? null) ? $fechas : []); $x++) {
 
 						if (in_array($vtipocomps[$x], $configuraciones[$grupoSeleccionado])) {
 							
@@ -538,7 +538,7 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 											WHERE a.id_egreso = e.id_egreso AND a.tipo_mov = '401' AND a.estado = 'S'
 										) LIMIT 1";
 										$resvl = mysqli_query($linkbd, $sqlvl);
-										while ($rowvl = mysqli_fetch_row($resvl)) {
+										while ($rowvl = ($resvl ? mysqli_fetch_row($resvl) : null)) {
 											$sqlvk = "SELECT SUM(det.valdebito), SUM(det.valcredito), det.numerotipo
 												FROM comprobante_det det
 												INNER JOIN comprobante_cab cab
@@ -546,7 +546,7 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 												WHERE det.tipo_comp = '6' AND det.numerotipo = '$rowvl[0]' 
 												AND det.cuenta = '$vncuenta' AND cab.estado = '1'";
 											$resvk = mysqli_query($linkbd, $sqlvk);
-											$rowvk = mysqli_fetch_row($resvk);
+											$rowvk = ($resvk ? mysqli_fetch_row($resvk) : null);
 											$valorvk += $rowvk[0] - $rowvk[1];
 											if ($vnominas == '') {
 												$vnominas = $rowvk[2];

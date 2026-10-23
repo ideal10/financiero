@@ -9,7 +9,7 @@ require "Librerias/core/Helpers.php";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE html>
@@ -108,7 +108,7 @@ date_default_timezone_set("America/Bogota");
 								<?php
 								$query = "SELECT conta_pago FROM tesoparametros";
 								$resultado = mysqli_query($linkbd, $query);
-								$arreglo = mysqli_fetch_row($resultado);
+								$arreglo = ($resultado ? mysqli_fetch_row($resultado) : null);
 								$opcion = $arreglo[0];
 
 								if ($opcion == 1) {

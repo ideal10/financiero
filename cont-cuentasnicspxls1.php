@@ -2,7 +2,7 @@
 	require_once 'PHPExcel/Classes/PHPExcel.php';
 	require "comun.inc";
 	require "funciones.inc";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$objPHPExcel = new PHPExcel();
     
 	//----Propiedades----
@@ -59,7 +59,7 @@
 	->setCellValue('F2', 'NATURALEZA');
 	
 	$xx=3;
-    for($i=0; $i<count($_POST['item']); $i++)
+    for($i=0; $i<count(is_array($_POST['item'] ?? null) ? $_POST['item'] : []); $i++)
     {
 		$objPHPExcel->setActiveSheetIndex(0)
         ->setCellValueExplicit ("A$xx", $_POST['item'][$i], PHPExcel_Cell_DataType :: TYPE_STRING)

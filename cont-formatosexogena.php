@@ -8,7 +8,7 @@ require "funciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
@@ -242,7 +242,7 @@ date_default_timezone_set("America/Bogota");
 								if ($resp > 0) {
 									$cont = 0;
 									$_POST['total'] = 0;
-									$nrow = mysqli_num_rows($resp);
+									$nrow = ($resp ? mysqli_num_rows($resp) : 0);
 									while ($cont < $nrow) {
 										//$comentario=mysqli_result($resp,$cont,('Comment'));
 										//$campo=mysqli_result($resp,$cont,('Field'));
@@ -281,7 +281,7 @@ date_default_timezone_set("America/Bogota");
 											<?php
 											$sqlr = "select *from contexocolumnasfijas where estado='S' ORDER BY id ASC";
 											$res = mysqli_query($linkbd, $sqlr);
-											while ($row = mysqli_fetch_row($res)) {
+											while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 												echo "<option value=$row[0] ";
 												$i = $row[0];
 
@@ -329,7 +329,7 @@ date_default_timezone_set("America/Bogota");
 									$_POST['dnColumnaFija'][] = $_POST['nColumnaFija'];
 									$_POST['agregadetFija'] = 0;
 								}
-								$numctas = count($_POST['dnColumnaFija']);
+								$numctas = count(is_array($_POST['dnColumnaFija'] ?? null) ? $_POST['dnColumnaFija'] : []);
 								//echo "numero ".$numctas;
 								$co = "saludo1";
 								$co2 = "saludo2";
@@ -433,7 +433,7 @@ date_default_timezone_set("America/Bogota");
 									//echo "numero ".$_POST[cuentacierre];	 		 
 									$_POST['agregadet'] = 0;
 								}
-								$numctas = count($_POST['dcampos']);
+								$numctas = count(is_array($_POST['dcampos'] ?? null) ? $_POST['dcampos'] : []);
 								//echo "numero ".$numctas;
 								$co = "saludo1";
 								$co2 = "saludo2";
@@ -467,7 +467,7 @@ date_default_timezone_set("America/Bogota");
 											<?php
 											$sqlr = "select *from contexogenaconce_cab where estado='S' ORDER BY codigo";
 											$res = mysqli_query($linkbd, $sqlr);
-											while ($row = mysqli_fetch_row($res)) {
+											while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 												echo "<option value=$row[0] ";
 												$i = $row[0];
 
@@ -541,7 +541,7 @@ date_default_timezone_set("America/Bogota");
 									//echo "numero ".$_POST[cuentacierre];	 		 
 									$_POST['agregadet'] = 0;
 								}
-								$numctas = count($_POST['dcuentas']);
+								$numctas = count(is_array($_POST['dcuentas'] ?? null) ? $_POST['dcuentas'] : []);
 								//echo "numero ".$numctas;
 								$co = "saludo1";
 								$co2 = "saludo2";
@@ -573,7 +573,7 @@ date_default_timezone_set("America/Bogota");
 									<td class="titulos2">Campo</td>
 								</tr>
 								<?php
-								$numctas = count($_POST['dcuentas']);
+								$numctas = count(is_array($_POST['dcuentas'] ?? null) ? $_POST['dcuentas'] : []);
 								//echo "numero ".$numctas;
 								$co = "saludo1";
 								$co2 = "saludo2";
@@ -583,7 +583,7 @@ date_default_timezone_set("America/Bogota");
 									$sqlr = "select *from contexogenaconce_det where codigo='" . $_POST['dcuentas'][$x] . "'";
 									$res = mysqli_query($linkbd, $sqlr);
 
-									while ($row = mysqli_fetch_row($res)) {
+									while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 										$ncuenta = buscacuentacont($row[1]);
 										echo "<tr class=$co><td><input type='hidden' name='didconc[]' value='" . $row[0] . "'> " . $row[0] . "</td><td ><input type='hidden' name='didnconc[]' value='" . $nombreconc . "'> " . $nombreconc . "</td><td><input type='hidden' name='didcuentas[]' value='" . $row[1] . "'> " . $row[1] . "</td><td><input type='hidden' name='didncuentas[]' value='" . $ncuenta . "'> " . $ncuenta . "</td>";
 										echo "<td>";
@@ -592,7 +592,7 @@ date_default_timezone_set("America/Bogota");
 										if ($_POST['camposvar'][$contsel] == '')
 											echo "SELECTED";
 										echo '>Seleccione...</option>';
-										$numctas = count($_POST['dcampos']);
+										$numctas = count(is_array($_POST['dcampos'] ?? null) ? $_POST['dcampos'] : []);
 										for ($y = 0; $y < $numctas; $y++) {
 											echo "<option value='" . $_POST['idcampos'][$y] . "'";
 											if ($_POST['camposvar'][$contsel] == $_POST['idcampos'][$y])
@@ -615,7 +615,7 @@ date_default_timezone_set("America/Bogota");
 			if ($_POST['oculto'] == "2") {
 				$sqlr = "insert into contexogenaforma_cab (codigo, nombre,valor_limite, estado) values ('" . $_POST['codigo'] . "','" . $_POST['nombre'] . "'," . $_POST['valor'] . ",'S')";
 				if (mysqli_query($linkbd, $sqlr)) {
-					$numctas = count($_POST['dcampos']);
+					$numctas = count(is_array($_POST['dcampos'] ?? null) ? $_POST['dcampos'] : []);
 					//echo "numero ".$numctas;
 					//*************** ALMACENA LOS CAMPOS ****************
 					for ($x = 0; $x < $numctas; $x++) {
@@ -635,7 +635,7 @@ date_default_timezone_set("America/Bogota");
 						}
 					}
 					//**** DATOS BASICOS ***********
-					$numctas = count($_POST['comentarios']);
+					$numctas = count(is_array($_POST['comentarios'] ?? null) ? $_POST['comentarios'] : []);
 					//echo "numero ".$numctas;
 					//*************** DATOS BASICOS TABLA TERCEROS ****************
 					for ($x = 0; $x < $numctas; $x++) {
@@ -657,7 +657,7 @@ date_default_timezone_set("America/Bogota");
 						}
 					}
 					//************ ALMACENA CONCEPTOS ************
-					$numctas = count($_POST['dcuentas']);
+					$numctas = count(is_array($_POST['dcuentas'] ?? null) ? $_POST['dcuentas'] : []);
 					for ($x = 0; $x < $numctas; $x++) {
 						// echo "<div><div>sqlr:".$sqlr."</div></div>";
 						$sqlr = "insert into contexogenaforma_det (codigo, concepto,tipo,estado) values ('" . $_POST['codigo'] . "','" . $_POST['dcuentas'][$x] . "','','S') ";
@@ -675,7 +675,7 @@ date_default_timezone_set("America/Bogota");
 						}
 					}
 					//**********ALMACENA PARAMETRIZACION CAMPOS CONCEPTOS **************
-					$numctas = count($_POST['didconc']);
+					$numctas = count(is_array($_POST['didconc'] ?? null) ? $_POST['didconc'] : []);
 					for ($x = 0; $x < $numctas; $x++) {
 						// echo "<div><div>sqlr:".$sqlr."</div></div>";
 						$sqlr = "insert into contexogenaforma_campos_conce (codigo, codcampo, concepto,cuenta,estado) values ('" . $_POST['codigo'] . "','" . $_POST['camposvar'][$x] . "','" . $_POST['didconc'][$x] . "','" . $_POST['didcuentas'][$x] . "','S') ";

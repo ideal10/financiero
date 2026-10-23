@@ -7,7 +7,7 @@ require "funciones.inc";
 require "conversor.php";
 require "validaciones.inc";
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 if (!checkPermisoLegacy("r", "cont-auxiliarescontabilidad")) {
 	header("location: index2");

@@ -3,7 +3,7 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=iso-8859-1");
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 date_default_timezone_set("America/Bogota");
@@ -398,7 +398,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				}
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
-				$cdtll = count($_POST['dcodigo']);
+				$cdtll = count(is_array($_POST['dcodigo'] ?? null) ? $_POST['dcodigo'] : []);
 				$_POST['condeta'] = $cdtll;
 				for ($x = 0; $x < $cdtll; $x++) {
 					echo "
@@ -439,7 +439,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 
 				$sqlr = "DELETE FROM contexoconceptos_det WHERE idnum='" . $_POST['idnum'] . "'";
 				mysql_query($sqlr, $linkbd);
-				for ($x = 0; $x < count($_POST['dcodigo']); $x++) {
+				for ($x = 0; $x < count(is_array($_POST['dcodigo'] ?? null) ? $_POST['dcodigo'] : []); $x++) {
 					$niddet = selconsecutivo('contexoconceptos_det', 'iddet');
 					$sqlr = "INSERT INTO contexoconceptos_det (iddet,idnum,cuenta,descipcion,tipo,concepto,columna,estado)VALUES ('$niddet','" . $_POST['idnum'] . "','" . $_POST['dcodigo'][$x] . "','" . $_POST['dncuentas'][$x] . "', '" . $_POST['dconceptos'][$x] . "','" . $_POST['dconceptoDian'][$x] . "','" . $_POST['dcolumna'][$x] . "','S')";
 					if (!mysql_query($sqlr, $linkbd)) {

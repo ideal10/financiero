@@ -4,7 +4,7 @@
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -527,7 +527,7 @@ date_default_timezone_set("America/Bogota");
 							$_POST[totalc] = 0;
 							$iter = 'saludo1a';
 							$iter2 = 'saludo2';
-							for ($x = 0; $x < count($_POST[dcoding]); $x++) {
+							for ($x = 0; $x < count(is_array($_POST[dcoding] ?? null) ? $_POST[dcoding] : []); $x++) {
 								echo "
 							<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
 								<td style='width:10%;'><input type='hidden' name='dcoding[]' value='" . $_POST[dcoding][$x] . "'>" . $_POST[dcoding][$x] . "</td>
@@ -625,7 +625,7 @@ date_default_timezone_set("America/Bogota");
 
 										//******parte para el recaudo del cobro por recibo de caja
 
-										for ($x = 0; $x < count($_POST[dcoding]); $x++) {
+										for ($x = 0; $x < count(is_array($_POST[dcoding] ?? null) ? $_POST[dcoding] : []); $x++) {
 											if ($_POST[dcoding][$x] == $_POST[cobrorecibo]) {
 												//***** BUSQUEDA INGRESO ********
 												$sqlri = "Select * from tesoingresos_det where codigo='" . $_POST[dcoding][$x] . "' and vigencia='$vigusu'";
@@ -1547,7 +1547,7 @@ date_default_timezone_set("America/Bogota");
 
 											//******parte para el recaudo del cobro por recibo de caja
 
-											for ($x = 0; $x < count($_POST[dcoding]); $x++) {
+											for ($x = 0; $x < count(is_array($_POST[dcoding] ?? null) ? $_POST[dcoding] : []); $x++) {
 												if ($_POST[dcoding][$x] == $_POST[cobrorecibo]) {
 													//***** BUSQUEDA INGRESO ********
 													$sqlri = "Select * from tesoingresos_det where codigo='" . $_POST[dcoding][$x] . "' and vigencia='$vigusu'";
@@ -1616,7 +1616,7 @@ date_default_timezone_set("America/Bogota");
 											//*************** fin de cobro de recibo
 
 
-											for ($x = 0; $x < count($_POST[dcoding]); $x++) {
+											for ($x = 0; $x < count(is_array($_POST[dcoding] ?? null) ? $_POST[dcoding] : []); $x++) {
 												//***** BUSQUEDA INGRESO ********
 												$sqlr = "Select * from tesoindustria_det where id_industria=" . $_POST[idrecaudo];
 												$res = mysql_query($sqlr, $linkbd);
@@ -1823,7 +1823,7 @@ date_default_timezone_set("America/Bogota");
 									$sqlr = "delete from pptorecibocajappto where idrecibo=$consec ";
 									//  mysql_query($sqlr,$linkbd);	
 									//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
-									for ($x = 0; $x < count($_POST[dcoding]); $x++) {
+									for ($x = 0; $x < count(is_array($_POST[dcoding] ?? null) ? $_POST[dcoding] : []); $x++) {
 										//***** BUSQUEDA INGRESO ********
 										$sqlri = "Select * from tesoingresos_det where codigo='" . $_POST[dcoding][$x] . "' and vigencia=$vigusu";
 										$resi = mysql_query($sqlri, $linkbd);
@@ -1973,7 +1973,7 @@ date_default_timezone_set("America/Bogota");
 							} //*****fin del switch
 							/*$sqlr="delete from tesoreciboscaja_det where id_recibos=$_POST[idcomp]";
 	mysql_query($sqlr,$linkbd); 
-	for($x=0;$x<count($_POST[dcoding]);$x++)
+	for($x=0;$x<count(is_array($_POST[dcoding] ?? null) ? $_POST[dcoding] : []);$x++)
 		 {
 		  $sqlr="insert into tesoreciboscaja_det (id_recibos,ingreso,valor,estado) values($_POST[idcomp],'".$_POST[dcoding][$x]."',".$_POST[dvalores][$x].",'S')";	  
 		  mysql_query($sqlr,$linkbd);  

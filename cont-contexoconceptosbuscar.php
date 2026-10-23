@@ -1,7 +1,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -204,7 +204,7 @@ date_default_timezone_set("America/Bogota");
 				}
 				$sqlr = "SELECT * FROM contexoformatos $crit1";
 				$resp = mysqli_query($linkbd, $sqlr);
-				$_POST['numtop'] = mysqli_num_rows($resp);
+				$_POST['numtop'] = ($resp ? mysqli_num_rows($resp) : 0);
 				$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 				$cond2 = "";
 				if ($_POST['numres'] != "-1") {
@@ -278,11 +278,11 @@ date_default_timezone_set("America/Bogota");
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
 				$filas = 1;
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 					$con2 = $con + $_POST['numpos'];
 					$sqlr2 = "SELECT * FROM contexoconceptos_det WHERE estado='S' AND idnum='$row[0]'";
 					$resp2 = mysqli_query($linkbd, $sqlr2);
-					$concep = mysqli_num_rows($resp2);
+					$concep = ($resp2 ? mysqli_num_rows($resp2) : 0);
 					if ($row[4] == 'S') {
 						$imgsem = "src='imagenes/sema_verdeON.jpg' title='Activo'";
 						$coloracti = "#0F0";

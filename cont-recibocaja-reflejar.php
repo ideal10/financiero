@@ -7,7 +7,7 @@ require "conversor.php";
 require "validaciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
@@ -120,7 +120,7 @@ date_default_timezone_set("America/Bogota");
 		$linkbd->set_charset("utf8");
 		$sqlr = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='$ncod' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='$ncod' AND tipo='C' AND fechainicial<='$fechaf')";
 		$res = mysqli_query($linkbd, $sqlr);
-		while ($row = mysqli_fetch_row($res)) {
+		while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 			if ($row[3] == 'N') {
 				if ($row[7] == 'N') {
 					$cuenta = $row[4];
@@ -168,14 +168,14 @@ date_default_timezone_set("America/Bogota");
 		$vigencia = $vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 		$sqlr = "select cuentacaja, cobro_ambiental from tesoparametros";
 		$res = mysqli_query($linkbd, $sqlr);
-		while ($row = mysqli_fetch_row($res)) {
+		while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 			$_POST['cuentacaja'] = $row[0];
 			$_POST['cobro_ambiental'] = $row[1];
 		}
 		if (!$_POST['oculto']) {
 			$sqlr = "select valor_inicial,valor_final, tipo from dominios where nombre_dominio = 'COBRO_RECIBOS' AND descripcion_valor = '$vigusu' and tipo = 'S'";
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($res)) {
+			while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 				$_POST['cobrorecibo'] = $row[0];
 				$_POST['vcobrorecibo'] = $row[1];
 				$_POST['tcobrorecibo'] = $row[2];
@@ -187,7 +187,7 @@ date_default_timezone_set("America/Bogota");
 		}
 		$sqlr = "select id_recibos,id_recaudo from tesoreciboscaja ORDER BY id_recibos DESC";
 		$res = mysqli_query($linkbd, $sqlr);
-		$r = mysqli_fetch_row($res);
+		$r = ($res ? mysqli_fetch_row($res) : null);
 		$_POST['maximo'] = $r[0];
 		if (!$_POST['oculto']) {
 			$fec = date("d/m/Y");
@@ -202,7 +202,7 @@ date_default_timezone_set("America/Bogota");
 				$sqlr = "select id_recibos,id_recaudo from  tesoreciboscaja ORDER BY id_recibos DESC";
 			}
 			$res = mysqli_query($linkbd, $sqlr);
-			$r = mysqli_fetch_row($res);
+			$r = ($res ? mysqli_fetch_row($res) : null);
 			$_POST['ncomp'] = $r[0];
 			$_POST['idcomp'] = $r[0];
 			$_POST['idrecaudo'] = $r[1];
@@ -213,7 +213,7 @@ date_default_timezone_set("America/Bogota");
 			$sqlr = "select * from tesoreciboscaja where id_recibos='" . $_POST['idcomp'] . "'";
 		}
 		$res = mysqli_query($linkbd, $sqlr);
-		while ($r = mysqli_fetch_row($res)) {
+		while ($r = ($res ? mysqli_fetch_row($res) : null)) {
 			$_POST['tiporec'] = $r[10];
 			$_POST['idrecaudo'] = $r[4];
 			$_POST['ncomp'] = $r[0];
@@ -240,7 +240,7 @@ date_default_timezone_set("America/Bogota");
 					$result = mysqli_query($linkbd, $sql);
 					$val = 0;
 					$compro = 0;
-					while ($fila = mysqli_fetch_row($result)) {
+					while ($fila = ($result ? mysqli_fetch_row($result) : null)) {
 						if ($fila[0] != 0) {
 							$val = $fila[0];
 							$compro = $fila[1];
@@ -253,14 +253,14 @@ date_default_timezone_set("America/Bogota");
 						$sqlr = "SELECT vigencia FROM tesoacuerdopredial_det WHERE idacuerdo='" . $_POST['idrecaudo'] . "'";
 						$res = mysqli_query($linkbd, $sqlr);
 						$vigencias = "";
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 							$vigencias .= ($row[0] . "-");
 						}
 						$vigencias = "Años liquidados: " . substr($vigencias, 0, -1);
 						$sql = "SELECT * FROM tesoacuerdopredial WHERE idacuerdo='" . $_POST['idrecaudo'] . "' AND (estado='S' or estado='P') ";
 						$result = mysqli_query($linkbd, $sql);
 						$_POST['encontro'] = "";
-						while ($row = mysqli_fetch_row($result)) {
+						while ($row = ($result ? mysqli_fetch_row($result) : null)) {
 							$_POST['cuotas'] = $row[10] + 1;
 							$_POST['tcuotas'] = $row[4];
 							$_POST['codcatastral'] = $row[1];
@@ -272,12 +272,12 @@ date_default_timezone_set("America/Bogota");
 						}
 						$sqlr1 = "SELECT nombrepropietario FROM tesopredios WHERE cedulacatastral='" . $_POST['codcatastral'] . "' AND estado='S'";
 						$resul = mysqli_query($linkbd, $sqlr1);
-						$row1 = mysqli_fetch_row($resul);
+						$row1 = ($resul ? mysqli_fetch_row($resul) : null);
 						$_POST['ntercero'] = $row1[0];
 						if ($_POST['ntercero'] == '') {
 							$sqlr2 = "SELECT * from tesopredios WHERE cedulacatastral='$row[1]' ";
 							$resc = mysqli_query($linkbd, $sqlr2);
-							$rowc = mysqli_fetch_row($resc);
+							$rowc = ($resc ? mysqli_fetch_row($resc) : null);
 							$_POST['ntercero'] = $rowc[6];
 						}
 					} else {
@@ -285,7 +285,7 @@ date_default_timezone_set("America/Bogota");
 						$sqlr = "SELECT * FROM tesoliquidapredial, tesoreciboscaja WHERE tesoliquidapredial.idpredial = tesoreciboscaja.id_recaudo AND tesoreciboscaja.estado !='' AND tesoreciboscaja.id_recibos='" . $_POST['idcomp'] . "'";
 						$_POST['encontro'] = "";
 						$res = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 							preg_match("/([0-9]{4})\-([0-9]{2})\-([0-9]{2})/", $row[23], $fecha);
 							$_POST['fecha'] = "$fecha[3]/$fecha[2]/$fecha[1]";
 							$_POST['codcatastral'] = $row[1];
@@ -308,12 +308,12 @@ date_default_timezone_set("America/Bogota");
 							}
 							$sqlr1 = "SELECT nombrepropietario FROM tesopredios WHERE cedulacatastral='" . $_POST['codcatastral'] . "' AND estado='S'";
 							$resul = mysqli_query($linkbd, $sqlr1);
-							$row1 = mysqli_fetch_row($resul);
+							$row1 = ($resul ? mysqli_fetch_row($resul) : null);
 							$_POST['ntercero'] = $row1[0];
 							if ($_POST['ntercero'] == '') {
 								$sqlr2 = "SELECT * FROM tesopredios WHERE cedulacatastral='" . $row[1] . "' ";
 								$resc = mysqli_query($linkbd, $sqlr2);
-								$rowc = mysqli_fetch_row($resc);
+								$rowc = ($resc ? mysqli_fetch_row($resc) : null);
 								$_POST['ntercero'] = $rowc[6];
 							}
 							$_POST['encontro'] = 1;
@@ -321,7 +321,7 @@ date_default_timezone_set("America/Bogota");
 					}
 					$sqlr = "SELECT * FROM tesoreciboscaja WHERE tipo='1' AND id_recaudo=$_POST[idrecaudo] AND id_recibos=$_POST[idcomp]";
 					$res = mysqli_query($linkbd, $sqlr);
-					$row = mysqli_fetch_row($res);
+					$row = ($res ? mysqli_fetch_row($res) : null);
 					$_POST['estadoc'] = $row[9];
 					if ($_POST['estadoc'] == 'N') {
 						$_POST['estado'] = "ANULADO";
@@ -342,7 +342,7 @@ date_default_timezone_set("America/Bogota");
 					$sqlr = "SELECT * FROM tesoindustria WHERE id_industria=$_POST[idrecaudo] AND 2=$_POST[tiporec]";
 					$_POST['encontro'] = "";
 					$res = mysqli_query($linkbd, $sqlr);
-					while ($row = mysqli_fetch_row($res)) {
+					while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 						$_POST['concepto'] = "Liquidacion Industria y Comercio avisos y tableros - $row[3]";
 						$_POST['valorecaudo'] = $row[6];
 						$_POST['totalc'] = $row[6];
@@ -352,7 +352,7 @@ date_default_timezone_set("America/Bogota");
 					}
 					$sqlr = "SELECT * FROM tesoreciboscaja WHERE id_recibos='" . $_POST['idcomp'] . "' ";
 					$res = mysqli_query($linkbd, $sqlr);
-					$row = mysqli_fetch_row($res);
+					$row = ($res ? mysqli_fetch_row($res) : null);
 					$_POST['estadoc'] = $row[9];
 					if ($row[9] == 'N') {
 						$_POST['estado'] = "ANULADO";
@@ -375,7 +375,7 @@ date_default_timezone_set("America/Bogota");
 					$sqlr = "SELECT * FROM tesorecaudos where tesorecaudos.id_recaudo='" . $_POST['idrecaudo'] . "' and 3=" . $_POST['tiporec'];
 					$_POST['encontro'] = "";
 					$res = mysqli_query($linkbd, $sqlr);
-					while ($row = mysqli_fetch_row($res)) {
+					while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 						$_POST['concepto'] = $row[6];
 						$_POST['valorecaudo'] = $row[5];
 						$_POST['totalc'] = $row[5];
@@ -385,7 +385,7 @@ date_default_timezone_set("America/Bogota");
 					}
 					$sqlr = "SELECT * FROM tesoreciboscaja WHERE  id_recibos='" . $_POST['idcomp'] . "'";
 					$res = mysqli_query($linkbd, $sqlr);
-					$row = mysqli_fetch_row($res);
+					$row = ($res ? mysqli_fetch_row($res) : null);
 					preg_match("/([0-9]{4})\-([0-9]{2})\-([0-9]{2})/", $row[2], $fecha);
 					$_POST['fecha'] = "$fecha[3]/$fecha[2]/$fecha[1]";
 					$_POST['estadoc'] = $row[9];
@@ -539,7 +539,7 @@ date_default_timezone_set("America/Bogota");
 									<option value=''>Seleccione....</option>";
 				$sqlr = "SELECT TB1.estado,TB1.cuenta,TB1.ncuentaban,TB1.tipo,TB2.razonsocial,TB1.tercero FROM tesobancosctas TB1,terceros TB2 WHERE TB1.tercero=TB2.cedulanit AND TB1.estado='S' ";
 				$res = mysqli_query($linkbd, $sqlr);
-				while ($row = mysqli_fetch_row($res)) {
+				while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 					if ("$row[1]" == $_POST['banco']) {
 						echo "<option value='$row[1]' SELECTED>$row[2] - Cuenta $row[3]</option>";
 						$_POST['nbanco'] = $row[4];
@@ -562,7 +562,7 @@ date_default_timezone_set("America/Bogota");
 
 			$sqlr = "SELECT nota FROM teso_notasrevelaciones WHERE modulo='teso' AND tipo_documento='5' AND numero_documento='$_POST[idcomp]'";
 			$res = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($res);
+			$row = ($res ? mysqli_fetch_row($res) : null);
 			$_POST['notaf'] = $row[0];
 			?>
 			<tr>
@@ -628,7 +628,7 @@ date_default_timezone_set("America/Bogota");
 				$linkbd->set_charset("utf8");
 				$sqlr = "SELECT tipopredio FROM tesopredios WHERE cedulacatastral='$catastral'";
 				$res = mysqli_query($linkbd, $sqlr);
-				$r = mysqli_fetch_row($res);
+				$r = ($res ? mysqli_fetch_row($res) : null);
 				$tipo = $r[0];
 				return $tipo;
 			}
@@ -655,20 +655,20 @@ date_default_timezone_set("America/Bogota");
 							$sqlr = "select tb1.vigliquidada, tb1.totaliquidavig, tb2.codigocatastral from tesoliquidapredial_det AS tb1, tesoliquidapredial AS tb2 where tb1.idpredial = '" . $_POST['idrecaudo'] . "' AND tb1.idpredial = tb2.idpredial and tb1.estado ='S' and 1=" . $_POST['tiporec'];
 							$res = mysqli_query($linkbd, $sqlr);
 							//*******************CREANDO EL RECIBO DE CAJA DE PREDIAL ***********************
-							while ($row = mysqli_fetch_row($res)) {
+							while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 								$vig = $row[0];
 								if (substr($row[2], 0, 2) == '00') {
 									if ($vig == $vigusu) {
 										$sqlr2 = "SELECT * FROM tesoingresos_predial WHERE codigo='03'";
 										$res2 = mysqli_query($linkbd, $sqlr2);
-										$row2 = mysqli_fetch_row($res2);
+										$row2 = ($res2 ? mysqli_fetch_row($res2) : null);
 										$_POST['dcoding'][] = $row2[0];
 										$_POST['dncoding'][] = $row2[1] . " " . $vig;
 										$_POST['dvalores'][] = $row[1];
 									} else {
 										$sqlr2 = "SELECT * FROM tesoingresos_predial WHERE codigo='04'";
 										$res2 = mysqli_query($linkbd, $sqlr2);
-										$row2 = mysqli_fetch_row($res2);
+										$row2 = ($res2 ? mysqli_fetch_row($res2) : null);
 										$_POST['dcoding'][] = $row2[0];
 										$_POST['dncoding'][] = $row2[1] . " " . $vig;
 										$_POST['dvalores'][] = $row[1];
@@ -677,14 +677,14 @@ date_default_timezone_set("America/Bogota");
 									if ($vig == $vigusu) {
 										$sqlr2 = "SELECT * FROM tesoingresos_predial WHERE codigo='01'";
 										$res2 = mysqli_query($linkbd, $sqlr2);
-										$row2 = mysqli_fetch_row($res2);
+										$row2 = ($res2 ? mysqli_fetch_row($res2) : null);
 										$_POST['dcoding'][] = $row2[0];
 										$_POST['dncoding'][] = $row2[1] . " " . $vig;
 										$_POST['dvalores'][] = $row[1];
 									} else {
 										$sqlr2 = "SELECT * FROM tesoingresos_predial WHERE codigo='02'";
 										$res2 = mysqli_query($linkbd, $sqlr2);
-										$row2 = mysqli_fetch_row($res2);
+										$row2 = ($res2 ? mysqli_fetch_row($res2) : null);
 										$_POST['dcoding'][] = $row2[0];
 										$_POST['dncoding'][] = $row2[1] . " " . $vig;
 										$_POST['dvalores'][] = $row[1];
@@ -706,10 +706,10 @@ date_default_timezone_set("America/Bogota");
 							}
 							$sqlr = "SELECT * FROM tesoindustria WHERE id_industria='" . $_POST['idrecaudo'] . "' AND  2='$_POST[tiporec]'";
 							$res = mysqli_query($linkbd, $sqlr);
-							while ($row = mysqli_fetch_row($res)) {
+							while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 								$sqlr2 = "SELECT * FROM tesoingresos_ica WHERE codigo='$row[16]'";
 								$res2 = mysqli_query($linkbd, $sqlr2);
-								$row2 = mysqli_fetch_row($res2);
+								$row2 = ($res2 ? mysqli_fetch_row($res2) : null);
 								$_POST['dcoding'][] = $row2[0];
 								$_POST['dncoding'][] = $row2[1];
 								if ($row[8] > 1) {
@@ -733,11 +733,11 @@ date_default_timezone_set("America/Bogota");
 								$_POST['dvalores'][] = $_POST['vcobrorecibo'];
 							}
 							$res = mysqli_query($linkbd, $sqlr);
-							while ($row = mysqli_fetch_row($res)) {
+							while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 								$_POST['dcoding'][] = $row[2];
 								$sqlr2 = "SELECT nombre FROM tesoingresos WHERE codigo='" . $row[2] . "'";
 								$res2 = mysqli_query($linkbd, $sqlr2);
-								$row2 = mysqli_fetch_row($res2);
+								$row2 = ($res2 ? mysqli_fetch_row($res2) : null);
 								$_POST['dncoding'][] = $row2[0];
 								$_POST['dvalores'][] = $row[3];
 							}
@@ -759,7 +759,7 @@ date_default_timezone_set("America/Bogota");
 				$_POST['totalc'] = 0;
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
-				for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+				for ($x = 0; $x < count(is_array($_POST['dcoding'] ?? null) ? $_POST['dcoding'] : []); $x++) {
 					$idcta = $_POST['dcoding'][$x];
 					echo "
 							<tr class='$iter' onDblClick='verUltimaPos($idcta)'>
@@ -804,7 +804,7 @@ date_default_timezone_set("America/Bogota");
 					case 1: { //***** PREDIAL *****************************************
 							$sqlr = "SELECT count(*) FROM tesoreciboscaja WHERE id_recaudo='" . $_POST['idrecaudo'] . "' AND tipo='1' ";
 							$res = mysqli_query($linkbd, $sqlr);
-							while ($r = mysqli_fetch_row($res)) {
+							while ($r = ($res ? mysqli_fetch_row($res) : null)) {
 								$numerorecaudos = $r[0];
 							}
 							if ($numerorecaudos >= 0) {
@@ -852,22 +852,22 @@ date_default_timezone_set("America/Bogota");
 								$sqlr = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) values ($concecc,5,'$fechaf','" . $_POST['concepto'] . "',0," . $_POST['totalc'] . "," . $_POST['totalc'] . ",0,'$estado')";
 								mysqli_query($linkbd, $sqlr);
 								//******parte para el recaudo del cobro por recibo de caja
-								for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+								for ($x = 0; $x < count(is_array($_POST['dcoding'] ?? null) ? $_POST['dcoding'] : []); $x++) {
 									if ($_POST['dcoding'][$x] == $_POST['cobrorecibo']) {
 										//***** BUSQUEDA INGRESO ********
 										$sqlri = "SELECT * FROM tesoingresos_det WHERE codigo = '" . $_POST['dcoding'][$x] . "' AND vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '" . $_POST['dcoding'][$x] . "')";
 										$resi = mysqli_query($linkbd, $sqlri);
-										while ($rowi = mysqli_fetch_row($resi)) {
+										while ($rowi = ($resi ? mysqli_fetch_row($resi) : null)) {
 											//**** busqueda cuenta presupuestal*****
 											//busqueda concepto contable
 											$sq = "SELECT fechainicial FROM conceptoscontables_det WHERE codigo = '$rowi[2]' AND modulo='4' AND tipo='C' AND fechainicial<'$fechaf' AND cuenta!='' ORDER BY fechainicial ASC";
 											$re = mysqli_query($linkbd, $sq);
-											while ($ro = mysqli_fetch_assoc($re)) {
+											while ($ro = ($re ? mysqli_fetch_assoc($re) : null)) {
 												$_POST['fechacausa'] = $ro["fechainicial"];
 											}
 											$sqlrc = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='$rowi[2]' AND tipo='C' AND fechainicial='$_POST[fechacausa]'";
 											$resc = mysqli_query($linkbd, $sqlrc);
-											while ($rowc = mysqli_fetch_row($resc)) {
+											while ($rowc = ($resc ? mysqli_fetch_row($resc) : null)) {
 												$porce = $rowi[5];
 												if ($rowc[7] == 'S') {
 													$valorcred = $_POST['dvalores'][$x] * ($porce / 100);
@@ -877,7 +877,7 @@ date_default_timezone_set("America/Bogota");
 														//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 														$sqlrpto = "SELECT * FROM pptocuentas WHERE estado='S' AND cuenta='$rowi[6]' AND vigencia='$vigusu'";
 														$respto = mysqli_query($linkbd, $sqlrpto);
-														$rowpto = mysqli_fetch_row($respto);
+														$rowpto = ($respto ? mysqli_fetch_row($respto) : null);
 														$vi = $_POST['dvalores'][$x] * ($porce / 100);
 														//************ FIN MODIFICACION PPTAL
 														$sqlr = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque,valdebito, valcredito, estado, vigencia) VALUES ('5 $concecc','$rowc[4]','" . $_POST['tercero'] . "', '$rowc[5]','Ingreso " . strtoupper($_POST['dncoding'][$x]) . "','','" . round($valordeb, 0) . "','" . round($valorcred, 0) . "','1','" . $_POST['vigencia'] . "')";
@@ -904,35 +904,35 @@ date_default_timezone_set("America/Bogota");
 								//*************** fin de cobro de recibo
 								$sql = "SELECT codigocatastral FROM tesoliquidapredial WHERE idpredial = " . $_POST['idrecaudo'];
 								$resul = mysqli_query($linkbd, $sql);
-								$rowcod = mysqli_fetch_row($resul);
+								$rowcod = ($resul ? mysqli_fetch_row($resul) : null);
 								$tipopre = obtenerTipoPredio($rowcod[0]);
 								$cedulaCatastral = '';
 								/* if($_POST['tipo']=='1'){
 								$sqlrs = "SELECT * FROM tesoacuerdopredial_det WHERE idacuerdo = ".$_POST['idrecaudo'];
 								$res =mysqli_query($linkbd,$sqlrs);
-								$rowd=mysqli_fetch_row($res);
+								$rowd=($res ? mysqli_fetch_row($res) : null);
 								$tasadesc=(($rowd[5]/$_POST['tcuotas'])/100);
 								$sqlr="SELECT * FROM tesoacuerdopredial_det WHERE idacuerdo = ".$_POST['idrecaudo'];
 
 								$sqlrC = "SELECT codcatastral FROM tesoacuerdopredial idacuerdo = ".$_POST['idrecaudo']."";
 								$resC = mysqli_query($linkbd, $sqlrC);
-								$rowdC = mysqli_fetch_row($resC);
+								$rowdC = ($resC ? mysqli_fetch_row($resC) : null);
 								$cedulaCatastral = $rowdC[0];
 							}else{ */
 								$sqlrs = "SELECT * FROM tesoliquidapredial_det WHERE idpredial = " . $_POST['idrecaudo'] . " AND estado ='S'  AND 1 = " . $_POST['tiporec'];
 								$res = mysqli_query($linkbd, $sqlrs);
-								$rowd = mysqli_fetch_row($res);
+								$rowd = ($res ? mysqli_fetch_row($res) : null);
 								$tasadesc = ($rowd[6] / 100);
 								$sqlr = "SELECT * FROM tesoliquidapredial_det WHERE idpredial = " . $_POST['idrecaudo'] . " AND estado ='S' AND 1=" . $_POST['tiporec'];
 
 								$sqlrC = "SELECT codigocatastral FROM tesoliquidapredial WHERE idpredial = " . $_POST['idrecaudo'] . "";
 								$resC = mysqli_query($linkbd, $sqlrC);
-								$rowdC = mysqli_fetch_row($resC);
+								$rowdC = ($resC ? mysqli_fetch_row($resC) : null);
 								$cedulaCatastral = $rowdC[0];
 								/* } */
 								$res = mysqli_query($linkbd, $sqlr);
 								//*******************CREANDO EL RECIBO DE CAJA DE PREDIAL ***********************
-								while ($row = mysqli_fetch_row($res)) {
+								while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 									/* if($_POST['tipo']=='1'){
 									$vig=$row[13];
 									$vlrdesc=($row[9]/$_POST['tcuotas']);
@@ -955,24 +955,24 @@ date_default_timezone_set("America/Bogota");
 										$sqlr2 = "SELECT * FROM tesoingresos_predial_det WHERE codigo='$codigoIng' AND vigencia=(SELECT MAX(vigencia) FROM tesoingresos_predial_det WHERE codigo = '$codigoIng') GROUP BY concepto ORDER BY concepto ASC";
 										$res2 = mysqli_query($linkbd, $sqlr2);
 										//****** $cuentacb   ES LA CUENTA CAJA O BANCO
-										while ($rowi = mysqli_fetch_row($res2)) {
+										while ($rowi = ($res2 ? mysqli_fetch_row($res2) : null)) {
 											switch ($rowi[2]) {
 												//Impuesto Predial Vigente
 												case '21':
 												case '20': {
 														/* $sqlrds="SELECT * FROM tesoingresos_det WHERE codigo='01' AND concepto='P01' AND modulo='4' AND vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '01')";
 												$resds=mysqli_query($linkbd,$sqlrds);
-												while($rowds =mysqli_fetch_row($resds)){
+												while($rowds =($resds ? mysqli_fetch_row($resds) : null)){
 													$descpredial=round($vlrdesc*(round($rowds[5]/100,2)),2);
 												} */
 														$sq = "SELECT fechainicial FROM conceptoscontables_det WHERE codigo='$rowi[2]' AND modulo='4' AND tipo='PR' AND fechainicial<'$fechaf' AND cuenta!='' ORDER BY fechainicial ASC";
 														$re = mysqli_query($linkbd, $sq);
-														while ($ro = mysqli_fetch_assoc($re)) {
+														while ($ro = ($re ? mysqli_fetch_assoc($re) : null)) {
 															$_POST['fechacausa'] = $ro["fechainicial"];
 														}
 														$sqlrc = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo = '$rowi[2]' AND tipo='PR' AND fechainicial='$_POST[fechacausa]'";
 														$resc = mysqli_query($linkbd, $sqlrc);
-														while ($rowc = mysqli_fetch_row($resc)) {
+														while ($rowc = ($resc ? mysqli_fetch_row($resc) : null)) {
 															$porce = $rowi[5];
 															$centroCostosCeros = str_pad($rowc[5], 2, "0", STR_PAD_LEFT);
 															if ($rowc[6] == 'S') {
@@ -1003,12 +1003,12 @@ date_default_timezone_set("America/Bogota");
 												case '25': {
 														$sq = "SELECT fechainicial FROM conceptoscontables_det WHERE codigo='$rowi[2]' AND modulo='4' AND tipo='PR' AND fechainicial<'$fechaf' AND cuenta!='' ORDER BY fechainicial ASC";
 														$re = mysqli_query($linkbd, $sq);
-														while ($ro = mysqli_fetch_assoc($re)) {
+														while ($ro = ($re ? mysqli_fetch_assoc($re) : null)) {
 															$_POST['fechacausa'] = $ro["fechainicial"];
 														}
 														$sqlrc = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='$rowi[2]' AND tipo='PR' AND fechainicial='" . $_POST['fechacausa'] . "' ORDER BY cuenta DESC";
 														$resc = mysqli_query($linkbd, $sqlrc);
-														while ($rowc = mysqli_fetch_row($resc)) {
+														while ($rowc = ($resc ? mysqli_fetch_row($resc) : null)) {
 															$centroCostosCeros = str_pad($rowc[5], 2, "0", STR_PAD_LEFT);
 															$porce = $rowi[5];
 															$valorcred = $row[8];
@@ -1077,13 +1077,13 @@ date_default_timezone_set("America/Bogota");
 
 														$sq = "SELECT fechainicial FROM conceptoscontables_det WHERE codigo='$rowi[2]' AND modulo='4' AND tipo='PR' AND fechainicial<'$fechaf' AND cuenta!='' ORDER BY fechainicial ASC";
 														$re = mysqli_query($linkbd, $sq);
-														while ($ro = mysqli_fetch_assoc($re)) {
+														while ($ro = ($re ? mysqli_fetch_assoc($re) : null)) {
 															$_POST['fechacausa'] = $ro["fechainicial"];
 														}
 														$sqlrc = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='$rowi[2]' AND tipo='PR' AND fechainicial='" . $_POST['fechacausa'] . "' ORDER BY cuenta DESC ";
 														$resc = mysqli_query($linkbd, $sqlrc);
 
-														while ($rowc = mysqli_fetch_row($resc)) {
+														while ($rowc = ($resc ? mysqli_fetch_row($resc) : null)) {
 															$centroCostosCeros = str_pad($rowc[5], 2, "0", STR_PAD_LEFT);
 															$porce = $rowi[5];
 															$valorcred = $row[6];
@@ -1122,12 +1122,12 @@ date_default_timezone_set("America/Bogota");
 												case '31': {
 														$sq = "SELECT fechainicial FROM conceptoscontables_det WHERE codigo='$rowi[2]' AND modulo='4' AND tipo='PR' AND fechainicial<'$fechaf' AND cuenta!='' ORDER BY fechainicial ASC";
 														$re = mysqli_query($linkbd, $sq);
-														while ($ro = mysqli_fetch_assoc($re)) {
+														while ($ro = ($re ? mysqli_fetch_assoc($re) : null)) {
 															$_POST['fechacausa'] = $ro["fechainicial"];
 														}
 														$sqlrc = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo = '$rowi[2]' AND tipo='PR' AND fechainicial='" . $_POST['fechacausa'] . "'";
 														$resc = mysqli_query($linkbd, $sqlrc);
-														while ($rowc = mysqli_fetch_row($resc)) {
+														while ($rowc = ($resc ? mysqli_fetch_row($resc) : null)) {
 
 															$centroCostosCeros = str_pad($rowc[5], 2, "0", STR_PAD_LEFT);
 
@@ -1150,18 +1150,18 @@ date_default_timezone_set("America/Bogota");
 												case '28': {
 														$sq = "SELECT fechainicial FROM conceptoscontables_det WHERE codigo='$rowi[2]' AND modulo='4' AND tipo='PR' AND fechainicial<'$fechaf' AND cuenta!='' ORDER BY fechainicial ASC";
 														$re = mysqli_query($linkbd, $sq);
-														while ($ro = mysqli_fetch_assoc($re)) {
+														while ($ro = ($re ? mysqli_fetch_assoc($re) : null)) {
 															$_POST['fechacausa'] = $ro["fechainicial"];
 														}
 														$sqlrc = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo = '$rowi[2]' AND tipo='PR' AND fechainicial='" . $_POST['fechacausa'] . "' ORDER BY cuenta DESC";
 														$resc = mysqli_query($linkbd, $sqlrc);
-														while ($rowc = mysqli_fetch_row($resc)) {
+														while ($rowc = ($resc ? mysqli_fetch_row($resc) : null)) {
 															$centroCostosCeros = str_pad($rowc[5], 2, "0", STR_PAD_LEFT);
 															$porce = $rowi[5];
 
 															$sqlrDescIntPredial = "SELECT descuentointpredial FROM tesoliquidapredial_desc WHERE id_predial='" . $_POST['idrecaudo'] . "' AND vigencia = '$vig'";
 															$rescDescIntPredial = mysqli_query($linkbd, $sqlrDescIntPredial);
-															$rowcDescIntPredial = mysqli_fetch_row($rescDescIntPredial);
+															$rowcDescIntPredial = ($rescDescIntPredial ? mysqli_fetch_row($rescDescIntPredial) : null);
 
 															$valorcred = $row[5] - $rowcDescIntPredial[0];
 
@@ -1199,18 +1199,18 @@ date_default_timezone_set("America/Bogota");
 
 														$sq = "SELECT fechainicial FROM conceptoscontables_det WHERE codigo='$rowi[2]' AND modulo='4' AND tipo='PR' AND fechainicial<'$fechaf' AND cuenta!='' ORDER BY fechainicial ASC";
 														$re = mysqli_query($linkbd, $sq);
-														while ($ro = mysqli_fetch_assoc($re)) {
+														while ($ro = ($re ? mysqli_fetch_assoc($re) : null)) {
 															$_POST['fechacausa'] = $ro["fechainicial"];
 														}
 														$sqlrc = "SELECT * from conceptoscontables_det where estado = 'S' and modulo = '4' AND codigo = '$rowi[2]' AND tipo = 'PR' AND fechainicial = '" . $_POST['fechacausa'] . "' ORDER BY cuenta DESC ";
 														$resc = mysqli_query($linkbd, $sqlrc);
-														while ($rowc = mysqli_fetch_row($resc)) {
+														while ($rowc = ($resc ? mysqli_fetch_row($resc) : null)) {
 
 															$centroCostosCeros = str_pad($rowc[5], 2, "0", STR_PAD_LEFT);
 
 															$sqlrDescIntAmbiental = "SELECT descuentointambiental FROM tesoliquidapredial_desc WHERE id_predial='" . $_POST['idrecaudo'] . "' AND vigencia = '$vig'";
 															$rescDescIntAmbiental = mysqli_query($linkbd, $sqlrDescIntAmbiental);
-															$rowcDescIntAmbiental = mysqli_fetch_row($rescDescIntAmbiental);
+															$rowcDescIntAmbiental = ($rescDescIntAmbiental ? mysqli_fetch_row($rescDescIntAmbiental) : null);
 
 															$valorcred = $row[9] - $rowcDescIntAmbiental[0];
 
@@ -1273,18 +1273,18 @@ date_default_timezone_set("America/Bogota");
 												case '30': {
 														$sq = "SELECT fechainicial FROM conceptoscontables_det WHERE codigo='$rowi[2]' AND modulo='4' AND tipo='PR' AND fechainicial<'$fechaf' AND cuenta!='' ORDER BY fechainicial ASC";
 														$re = mysqli_query($linkbd, $sq);
-														while ($ro = mysqli_fetch_assoc($re)) {
+														while ($ro = ($re ? mysqli_fetch_assoc($re) : null)) {
 															$_POST['fechacausa'] = $ro["fechainicial"];
 														}
 														$sqlrc = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='$rowi[2]' AND tipo='PR' AND fechainicial = '" . $_POST['fechacausa'] . "' ORDER BY cuenta DESC";
 														$resc = mysqli_query($linkbd, $sqlrc);
-														while ($rowc = mysqli_fetch_row($resc)) {
+														while ($rowc = ($resc ? mysqli_fetch_row($resc) : null)) {
 															$centroCostosCeros = str_pad($rowc[5], 2, "0", STR_PAD_LEFT);
 															$porce = $rowi[5];
 
 															$sqlrDescIntBomberil = "SELECT descuentointbomberil FROM tesoliquidapredial_desc WHERE id_predial='" . $_POST['idrecaudo'] . "' AND vigencia = '$vig'";
 															$rescDescIntBomberil = mysqli_query($linkbd, $sqlrDescIntBomberil);
-															$rowcDescIntBomberil = mysqli_fetch_row($rescDescIntBomberil);
+															$rowcDescIntBomberil = ($rescDescIntBomberil ? mysqli_fetch_row($rescDescIntBomberil) : null);
 
 															$valorcred = $row[7] - $rowcDescIntBomberil[0];
 
@@ -1321,7 +1321,7 @@ date_default_timezone_set("America/Bogota");
 
 														$sqlca = "SELECT valor_inicial,valor_final,tipo FROM dominios WHERE nombre_dominio='COBRO_ALUMBRADO' AND tipo='S'";
 														$resca = mysqli_query($linkbd, $sqlca);
-														while ($rowca = mysqli_fetch_row($resca)) {
+														while ($rowca = ($resca ? mysqli_fetch_row($resca) : null)) {
 															$cobroalumbrado = $rowca[0];
 															$vcobroalumbrado = $rowca[1];
 															$tcobroalumbrado = $rowca[2];
@@ -1331,16 +1331,16 @@ date_default_timezone_set("America/Bogota");
 															//$valorAlumbrado=round($row[2]*($vcobroalumbrado/1000),0);
 															$sqlrAlumbrado = "SELECT val_alumbrado FROM tesoliquidapredial_desc WHERE id_predial='" . $_POST['idrecaudo'] . "' AND vigencia = '$vig'";
 															$rescAlumbrado = mysqli_query($linkbd, $sqlrAlumbrado);
-															$rowcAlumbrado = mysqli_fetch_row($rescAlumbrado);
+															$rowcAlumbrado = ($rescAlumbrado ? mysqli_fetch_row($rescAlumbrado) : null);
 															$valorAlumbrado = $rowcAlumbrado[0];
 															$sq = "SELECT fechainicial FROM conceptoscontables_det WHERE codigo='$rowi[2]' AND modulo='4' AND tipo='PR' AND fechainicial<'$fechaf' AND cuenta!='' ORDER BY fechainicial ASC";
 															$re = mysqli_query($linkbd, $sq);
-															while ($ro = mysqli_fetch_assoc($re)) {
+															while ($ro = ($re ? mysqli_fetch_assoc($re) : null)) {
 																$_POST['fechacausa'] = $ro["fechainicial"];
 															}
 															$sqlrc = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='$rowi[2]' AND tipo='PR' AND fechainicial='" . $_POST['fechacausa'] . "' ORDER BY cuenta DESC";
 															$resc = mysqli_query($linkbd, $sqlrc);
-															while ($rowc = mysqli_fetch_row($resc)) {
+															while ($rowc = ($resc ? mysqli_fetch_row($resc) : null)) {
 																$centroCostosCeros = str_pad($rowc[5], 2, "0", STR_PAD_LEFT);
 																$porce = $rowi[5];
 																$valorcred = $valorAlumbrado;
@@ -1384,18 +1384,18 @@ date_default_timezone_set("America/Bogota");
 														$cobroPapeleria = 0;
 														$sqlrDesc = "SELECT cobro_papeleria FROM tesoliquidapredial_desc WHERE id_predial='" . $_POST['idrecaudo'] . "' AND vigencia = '$vig' ORDER BY vigencia ASC";
 														$resDesc = mysqli_query($linkbd, $sqlrDesc);
-														while ($rowDesc = mysqli_fetch_assoc($resDesc)) {
+														while ($rowDesc = ($resDesc ? mysqli_fetch_assoc($resDesc) : null)) {
 															$cobroPapeleria = $rowDesc['cobro_papeleria'];
 														}
 														if ($cobroPapeleria > 0) {
 															$sq = "SELECT fechainicial FROM conceptoscontables_det WHERE codigo='$rowi[2]' AND modulo='4' AND tipo='PR' AND fechainicial<'$fechaf' AND cuenta!='' ORDER BY fechainicial ASC";
 															$re = mysqli_query($linkbd, $sq);
-															while ($ro = mysqli_fetch_assoc($re)) {
+															while ($ro = ($re ? mysqli_fetch_assoc($re) : null)) {
 																$_POST['fechacausa'] = $ro["fechainicial"];
 															}
 															$sqlrc = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='$rowi[2]' AND tipo='PR' AND fechainicial='" . $_POST['fechacausa'] . "' ORDER BY cuenta DESC";
 															$resc = mysqli_query($linkbd, $sqlrc);
-															while ($rowc = mysqli_fetch_row($resc)) {
+															while ($rowc = ($resc ? mysqli_fetch_row($resc) : null)) {
 																$centroCostosCeros = str_pad($rowc[5], 2, "0", STR_PAD_LEFT);
 																$porce = $rowi[5];
 																$valorcred = $cobroPapeleria;
@@ -1456,19 +1456,19 @@ date_default_timezone_set("America/Bogota");
 										/* $sqlr2="SELECT * FROM tesoingresos_det WHERE codigo='03' AND MODULO='4' AND vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '03') GROUP BY concepto"; */
 										$res2 = mysqli_query($linkbd, $sqlr2);
 										//****** $cuentacb   ES LA CUENTA CAJA O BANCO
-										while ($rowi = mysqli_fetch_row($res2)) {
+										while ($rowi = ($res2 ? mysqli_fetch_row($res2) : null)) {
 											switch ($rowi[2]) {
 												//Ingreso Impuesto Predial Otras Vigencias
 												case '22':
 												case '23': {
 														$sq = "select fechainicial from conceptoscontables_det where codigo='" . $rowi[2] . "' and modulo='4' and tipo='PR' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
 														$re = mysqli_query($linkbd, $sq);
-														while ($ro = mysqli_fetch_assoc($re)) {
+														while ($ro = ($re ? mysqli_fetch_assoc($re) : null)) {
 															$_POST['fechacausa'] = $ro["fechainicial"];
 														}
 														$sqlrc = "Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='$rowi[2]' and tipo='PR' and fechainicial='$_POST[fechacausa]'";
 														$resc = mysqli_query($linkbd, $sqlrc);
-														while ($rowc = mysqli_fetch_row($resc)) {
+														while ($rowc = ($resc ? mysqli_fetch_row($resc) : null)) {
 															$centroCostosCeros = str_pad($rowc[5], 2, "0", STR_PAD_LEFT);
 															if ($rowc[6] == 'S') {
 																$valorcred = $row[4] + $tasadesc;
@@ -1482,10 +1482,10 @@ date_default_timezone_set("America/Bogota");
 																		mysqli_query($linkbd, $sqlr);
 																		/* $sq="select fechainicial from conceptoscontables_det where codigo='P01' and modulo='4' and tipo='PR' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
 																$re=mysqli_query($linkbd,$sq);
-																while($ro=mysqli_fetch_assoc($re)){$_POST['fechacausa']=$ro["fechainicial"];}
+																while($ro=($re ? mysqli_fetch_assoc($re) : null)){$_POST['fechacausa']=$ro["fechainicial"];}
 																$sqlrc="Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo = 'P01' and tipo='PR' and fechainicial='$_POST[fechacausa]'";
 																$resc_1=mysqli_query($linkbd,$sqlrc);
-																while($rowc_1=mysqli_fetch_row($resc_1))
+																while($rowc_1=($resc_1 ? mysqli_fetch_row($resc_1) : null))
 																{
 																	$sqlrdes="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto, detalle,cheque,valdebito,valcredito,estado,vigencia) values ('5 $concecc','$rowc_1[4]','$_POST[tercero]','$rowc_1[5]','Descuento Pago Predial $vig','', '".round($desc,0)."','0','1','$_POST[vigencia]')";
 																	mysqli_query($linkbd,$sqlrdes);
@@ -1503,12 +1503,12 @@ date_default_timezone_set("America/Bogota");
 												case '25': {
 														$sq = "select fechainicial from conceptoscontables_det where codigo='$rowi[2]' and modulo='4' and tipo='PR' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
 														$re = mysqli_query($linkbd, $sq);
-														while ($ro = mysqli_fetch_assoc($re)) {
+														while ($ro = ($re ? mysqli_fetch_assoc($re) : null)) {
 															$_POST['fechacausa'] = $ro["fechainicial"];
 														}
 														$sqlrc = "Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='$rowi[2]' and tipo='PR' and fechainicial='" . $_POST['fechacausa'] . "' ORDER BY cuenta DESC";
 														$resc = mysqli_query($linkbd, $sqlrc);
-														while ($rowc = mysqli_fetch_row($resc)) {
+														while ($rowc = ($resc ? mysqli_fetch_row($resc) : null)) {
 
 															$centroCostosCeros = str_pad($rowc[5], 2, "0", STR_PAD_LEFT);
 															$porce = $rowi[5];
@@ -1576,12 +1576,12 @@ date_default_timezone_set("America/Bogota");
 												case '27': {
 														$sq = "select fechainicial from conceptoscontables_det where codigo='$rowi[2]' and modulo='4' and tipo='PR' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
 														$re = mysqli_query($linkbd, $sq);
-														while ($ro = mysqli_fetch_assoc($re)) {
+														while ($ro = ($re ? mysqli_fetch_assoc($re) : null)) {
 															$_POST['fechacausa'] = $ro["fechainicial"];
 														}
 														$sqlrc = "Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='$rowi[2]' and tipo='PR' and fechainicial='$_POST[fechacausa]' ORDER BY cuenta DESC";
 														$resc = mysqli_query($linkbd, $sqlrc);
-														while ($rowc = mysqli_fetch_row($resc)) {
+														while ($rowc = ($resc ? mysqli_fetch_row($resc) : null)) {
 
 															$centroCostosCeros = str_pad($rowc[5], 2, "0", STR_PAD_LEFT);
 															$porce = $rowi[5];
@@ -1626,12 +1626,12 @@ date_default_timezone_set("America/Bogota");
 
 														$sq = "select fechainicial from conceptoscontables_det where codigo='$rowi[2]' and modulo='4' and tipo='PR' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
 														$re = mysqli_query($linkbd, $sq);
-														while ($ro = mysqli_fetch_assoc($re)) {
+														while ($ro = ($re ? mysqli_fetch_assoc($re) : null)) {
 															$_POST['fechacausa'] = $ro["fechainicial"];
 														}
 														$sqlrc = "Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='$rowi[2]' and tipo='PR' and fechainicial='$_POST[fechacausa]'";
 														$resc = mysqli_query($linkbd, $sqlrc);
-														while ($rowc = mysqli_fetch_row($resc)) {
+														while ($rowc = ($resc ? mysqli_fetch_row($resc) : null)) {
 															$centroCostosCeros = str_pad($rowc[5], 2, "0", STR_PAD_LEFT);
 															$porce = $rowi[5];
 															if ($rowc[7] == 'S') {
@@ -1652,17 +1652,17 @@ date_default_timezone_set("America/Bogota");
 
 														$sq = "select fechainicial from conceptoscontables_det where codigo='" . $rowi[2] . "' and modulo='4' and tipo='PR' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
 														$re = mysqli_query($linkbd, $sq);
-														while ($ro = mysqli_fetch_assoc($re)) {
+														while ($ro = ($re ? mysqli_fetch_assoc($re) : null)) {
 															$_POST['fechacausa'] = $ro["fechainicial"];
 														}
 														$sqlrc = "Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='" . $rowi[2] . "' and tipo='PR' and fechainicial='" . $_POST['fechacausa'] . "' ORDER BY cuenta DESC";
 														$resc = mysqli_query($linkbd, $sqlrc);
-														while ($rowc = mysqli_fetch_row($resc)) {
+														while ($rowc = ($resc ? mysqli_fetch_row($resc) : null)) {
 															$centroCostosCeros = str_pad($rowc[5], 2, "0", STR_PAD_LEFT);
 
 															$sqlrDescIntPredial = "SELECT descuentointpredial FROM tesoliquidapredial_desc WHERE id_predial='" . $_POST['idrecaudo'] . "' AND vigencia = '$vig'";
 															$rescDescIntPredial = mysqli_query($linkbd, $sqlrDescIntPredial);
-															$rowcDescIntPredial = mysqli_fetch_row($rescDescIntPredial);
+															$rowcDescIntPredial = ($rescDescIntPredial ? mysqli_fetch_row($rescDescIntPredial) : null);
 
 															$porce = $rowi[5];
 															$valdescuento = 0;
@@ -1708,17 +1708,17 @@ date_default_timezone_set("America/Bogota");
 													{
 														$sq = "select fechainicial from conceptoscontables_det where codigo='$rowi[2]' and modulo='4' and tipo='PR' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
 														$re = mysqli_query($linkbd, $sq);
-														while ($ro = mysqli_fetch_assoc($re)) {
+														while ($ro = ($re ? mysqli_fetch_assoc($re) : null)) {
 															$_POST['fechacausa'] = $ro["fechainicial"];
 														}
 														$sqlrc = "Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='" . $rowi[2] . "' and tipo='PR' and fechainicial='" . $_POST['fechacausa'] . "' ORDER BY cuenta DESC ";
 														$resc = mysqli_query($linkbd, $sqlrc);
-														while ($rowc = mysqli_fetch_row($resc)) {
+														while ($rowc = ($resc ? mysqli_fetch_row($resc) : null)) {
 															$centroCostosCeros = str_pad($rowc[5], 2, "0", STR_PAD_LEFT);
 
 															$sqlrDescIntAmbiental = "SELECT descuentointambiental FROM tesoliquidapredial_desc WHERE id_predial='" . $_POST['idrecaudo'] . "' AND vigencia = '$vig'";
 															$rescDescIntAmbiental = mysqli_query($linkbd, $sqlrDescIntAmbiental);
-															$rowcDescIntAmbiental = mysqli_fetch_row($rescDescIntAmbiental);
+															$rowcDescIntAmbiental = ($rescDescIntAmbiental ? mysqli_fetch_row($rescDescIntAmbiental) : null);
 
 															$porce = $rowi[5];
 
@@ -1785,18 +1785,18 @@ date_default_timezone_set("America/Bogota");
 													{
 														$sq = "select fechainicial from conceptoscontables_det where codigo='$rowi[2]' and modulo='4' and tipo='PR' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
 														$re = mysqli_query($linkbd, $sq);
-														while ($ro = mysqli_fetch_assoc($re)) {
+														while ($ro = ($re ? mysqli_fetch_assoc($re) : null)) {
 															$_POST['fechacausa'] = $ro["fechainicial"];
 														}
 														$sqlrc = "Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='$rowi[2]' and tipo='PR' and fechainicial='$_POST[fechacausa]' ORDER BY cuenta DESC ";
 														$resc = mysqli_query($linkbd, $sqlrc);
-														while ($rowc = mysqli_fetch_row($resc)) {
+														while ($rowc = ($resc ? mysqli_fetch_row($resc) : null)) {
 															$centroCostosCeros = str_pad($rowc[5], 2, "0", STR_PAD_LEFT);
 															$porce = $rowi[5];
 
 															$sqlrDescIntBomberil = "SELECT descuentointbomberil FROM tesoliquidapredial_desc WHERE id_predial='" . $_POST['idrecaudo'] . "' AND vigencia = '$vig'";
 															$rescDescIntBomberil = mysqli_query($linkbd, $sqlrDescIntBomberil);
-															$rowcDescIntBomberil = mysqli_fetch_row($rescDescIntBomberil);
+															$rowcDescIntBomberil = ($rescDescIntBomberil ? mysqli_fetch_row($rescDescIntBomberil) : null);
 
 															$valorcred = $row[7] - $rowcDescIntBomberil[0];
 															$valordeb = 0;
@@ -1838,7 +1838,7 @@ date_default_timezone_set("America/Bogota");
 													{
 														$sqlca = "SELECT valor_inicial,valor_final,tipo FROM dominios WHERE nombre_dominio='COBRO_ALUMBRADO' AND tipo='S'";
 														$resca = mysqli_query($linkbd, $sqlca);
-														while ($rowca = mysqli_fetch_row($resca)) {
+														while ($rowca = ($resca ? mysqli_fetch_row($resca) : null)) {
 															$cobroalumbrado = $rowca[0];
 															$vcobroalumbrado = $rowca[1];
 															$tcobroalumbrado = $rowca[2];
@@ -1848,17 +1848,17 @@ date_default_timezone_set("America/Bogota");
 															//$valorAlumbrado=round($row[2]*($vcobroalumbrado/1000),0);
 															$sqlrAlumbrado = "SELECT val_alumbrado FROM tesoliquidapredial_desc WHERE id_predial='" . $_POST['idrecaudo'] . "' AND vigencia = '$vig'";
 															$rescAlumbrado = mysqli_query($linkbd, $sqlrAlumbrado);
-															$rowcAlumbrado = mysqli_fetch_row($rescAlumbrado);
+															$rowcAlumbrado = ($rescAlumbrado ? mysqli_fetch_row($rescAlumbrado) : null);
 															$valorAlumbrado = $rowcAlumbrado[0];
 
 															$sq = "select fechainicial from conceptoscontables_det where codigo='$rowi[2]' and modulo='4' and tipo='PR' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
 															$re = mysqli_query($linkbd, $sq);
-															while ($ro = mysqli_fetch_assoc($re)) {
+															while ($ro = ($re ? mysqli_fetch_assoc($re) : null)) {
 																$_POST['fechacausa'] = $ro["fechainicial"];
 															}
 															$sqlrc = "Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='$rowi[2]' and tipo='PR' and fechainicial='$_POST[fechacausa]' ORDER BY cuenta DESC";
 															$resc = mysqli_query($linkbd, $sqlrc);
-															while ($rowc = mysqli_fetch_row($resc)) {
+															while ($rowc = ($resc ? mysqli_fetch_row($resc) : null)) {
 																$centroCostosCeros = str_pad($rowc[5], 2, "0", STR_PAD_LEFT);
 																$porce = $rowi[5];
 																$valorcred = $valorAlumbrado;
@@ -1904,19 +1904,19 @@ date_default_timezone_set("America/Bogota");
 														$cobroPapeleria = 0;
 														$sqlrDesc = "SELECT cobro_papeleria FROM tesoliquidapredial_desc WHERE id_predial='" . $_POST['idrecaudo'] . "' AND vigencia = '$vig' ORDER BY vigencia ASC";
 														$resDesc = mysqli_query($linkbd, $sqlrDesc);
-														while ($rowDesc = mysqli_fetch_assoc($resDesc)) {
+														while ($rowDesc = ($resDesc ? mysqli_fetch_assoc($resDesc) : null)) {
 															$cobroPapeleria = $rowDesc['cobro_papeleria'];
 														}
 														if ($cobroPapeleria > 0) {
 
 															$sq = "select fechainicial from conceptoscontables_det where codigo='$rowi[2]' and modulo='4' and tipo='PR' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
 															$re = mysqli_query($linkbd, $sq);
-															while ($ro = mysqli_fetch_assoc($re)) {
+															while ($ro = ($re ? mysqli_fetch_assoc($re) : null)) {
 																$_POST['fechacausa'] = $ro["fechainicial"];
 															}
 															$sqlrc = "Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='$rowi[2]' and tipo='PR' and fechainicial='$_POST[fechacausa]' ORDER BY cuenta DESC";
 															$resc = mysqli_query($linkbd, $sqlrc);
-															while ($rowc = mysqli_fetch_row($resc)) {
+															while ($rowc = ($resc ? mysqli_fetch_row($resc) : null)) {
 																$centroCostosCeros = str_pad($rowc[5], 2, "0", STR_PAD_LEFT);
 																$porce = $rowi[5];
 																$valorcred = $cobroPapeleria;
@@ -1975,7 +1975,7 @@ date_default_timezone_set("America/Bogota");
 							$concecc = $_POST['idcomp'];
 							$sqlr = "SELECT tmindustria, desindustria, desavisos, desbomberil, intindustria, intavisos, intbomberil FROM tesoparametros";
 							$res = mysqli_query($linkbd, $sqlr);
-							while ($row = mysqli_fetch_row($res)) {
+							while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 								$descunidos = "$row[1]$row[2]$row[3]";
 								$intecunidos = "$row[4]$row[5]$row[6]";
 							}
@@ -1987,7 +1987,7 @@ date_default_timezone_set("America/Bogota");
 							}
 							$sqlr = "SELECT count(*) FROM tesoreciboscaja WHERE id_recaudo='" . $_POST['idrecaudo'] . "' and tipo='2'";
 							$res = mysqli_query($linkbd, $sqlr);
-							while ($r = mysqli_fetch_row($res)) {
+							while ($r = ($res ? mysqli_fetch_row($res) : null)) {
 								$numerorecaudos = $r[0];
 							}
 							if ($numerorecaudos >= 0) {
@@ -2022,15 +2022,15 @@ date_default_timezone_set("America/Bogota");
 										$cajas = "";
 										$cbancos = $_POST['banco'];
 									}
-									for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+									for ($x = 0; $x < count(is_array($_POST['dcoding'] ?? null) ? $_POST['dcoding'] : []); $x++) {
 										//***** BUSQUEDA INGRESO ********
 										$sqlr = "SELECT ncuotas FROM tesoindustria WHERE id_industria='" . $_POST['idrecaudo'] . "'";
 										$res = mysqli_query($linkbd, $sqlr);
-										$row = mysqli_fetch_row($res);
+										$row = ($res ? mysqli_fetch_row($res) : null);
 										$ncuotas = $row[0];
 										$sqlr = "SELECT * FROM tesoindustria_det WHERE id_industria='" . $_POST['idrecaudo'] . "'";
 										$res = mysqli_query($linkbd, $sqlr);
-										$row = mysqli_fetch_row($res);
+										$row = ($res ? mysqli_fetch_row($res) : null);
 										$industria = $row[1] + $row[15] + $row[31];
 										$avisos = $row[2];
 										$bomberil = $row[3];
@@ -2120,13 +2120,13 @@ date_default_timezone_set("America/Bogota");
 										$idcodigo = $_POST['dcoding'][$x];
 										$sqlri = "SELECT * FROM tesoingresos_ica_det WHERE codigo = '$idcodigo'  OR codigo = '04' AND vigencia = (SELECT MAX(vigencia) FROM tesoingresos_ica_det WHERE codigo =  '$idcodigo' OR codigo = '04') ORDER BY concepto ASC";
 										$res = mysqli_query($linkbd, $sqlri);
-										while ($row = mysqli_fetch_row($res)) {
+										while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 											switch ($row[2]) {
 												case '00': { //*****Sanciones
 														if (($totalsanciones > 0) && ($_POST['valorecaudo'] > 0)) {
 															$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='00' AND tipo='C' AND tipocuenta='N' AND debito='S' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='00' AND tipo='C' AND tipocuenta='N' AND debito='S' AND fechainicial<='$fechaf')";
 															$res2 = mysqli_query($linkbd, $sqlr2);
-															while ($row2 = mysqli_fetch_row($res2)) {
+															while ($row2 = ($res2 ? mysqli_fetch_row($res2) : null)) {
 																if ($numcc == '') {
 																	$numcc = $row2[5];
 																}
@@ -2159,7 +2159,7 @@ date_default_timezone_set("America/Bogota");
 													if (($totalica > 0) || ($_POST['valorecaudo'] >= 0)) {
 														$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='04' AND tipo='C' AND tipocuenta='N' AND debito='S' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='04' AND tipo='C' AND tipocuenta='N' AND debito='S' AND fechainicial<='$fechaf')";
 														$res2 = mysqli_query($linkbd, $sqlr2);
-														while ($row2 = mysqli_fetch_row($res2)) {
+														while ($row2 = ($res2 ? mysqli_fetch_row($res2) : null)) {
 															if ($_POST['valorecaudo'] == 0) {
 																$totalica = 0;
 															}
@@ -2191,7 +2191,7 @@ date_default_timezone_set("America/Bogota");
 														if (($totalavisos > 0) && ($_POST['valorecaudo'] > 0)) {
 															$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='05' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='05' AND tipo='C' AND fechainicial<='$fechaf')";
 															$res2 = mysqli_query($linkbd, $sqlr2);
-															while ($row2 = mysqli_fetch_row($res2)) {
+															while ($row2 = ($res2 ? mysqli_fetch_row($res2) : null)) {
 																if ($numcc == '') {
 																	$numcc = $row2[5];
 																}
@@ -2224,7 +2224,7 @@ date_default_timezone_set("America/Bogota");
 														if (($totalbombe > 0) && ($_POST['valorecaudo'] > 0)) {
 															$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='06' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='06' AND tipo='C' AND fechainicial<='$fechaf')";
 															$res2 = mysqli_query($linkbd, $sqlr2);
-															while ($row2 = mysqli_fetch_row($res2)) {
+															while ($row2 = ($res2 ? mysqli_fetch_row($res2) : null)) {
 																if ($numcc == '') {
 																	$numcc = $row2[5];
 																}
@@ -2256,7 +2256,7 @@ date_default_timezone_set("America/Bogota");
 														if (($totalantivigact > 0) && ($_POST['valorecaudo'] > 0)) {
 															$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P12' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P12' AND tipo='C' AND fechainicial<='$fechaf')";
 															$res2 = mysqli_query($linkbd, $sqlr2);
-															while ($row2 = mysqli_fetch_row($res2)) {
+															while ($row2 = ($res2 ? mysqli_fetch_row($res2) : null)) {
 																if ($row2[3] == 'N') {
 																	if ($row2[6] == 'S') {
 																		$valorcred = $totalantivigact;
@@ -2288,7 +2288,7 @@ date_default_timezone_set("America/Bogota");
 														if (($indinteres > 0) && ($_POST['valorecaudo'] > 0)) {
 															$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P16' AND tipo='C' AND debito='S' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P16' AND tipo='C' AND debito='S' AND fechainicial<='$fechaf')";
 															$res2 = mysqli_query($linkbd, $sqlr2);
-															while ($row2 = mysqli_fetch_row($res2)) {
+															while ($row2 = ($res2 ? mysqli_fetch_row($res2) : null)) {
 																if ($row2[3] == 'N') {
 																	$valorcred = $indinteres;
 																	$valorcred_abs = abs($valorcred);
@@ -2316,7 +2316,7 @@ date_default_timezone_set("America/Bogota");
 										$diferencia_abs = abs($diferenciatotal);
 										$sqlr = "SELECT valor_inicial from dominios where nombre_dominio='CUENTA_MILES'";
 										$res = mysqli_query($linkbd, $sqlr);
-										while ($row = mysqli_fetch_row($res)) {
+										while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 											$cuentaredondeos = $row[0];
 										}
 										if ($diferenciatotal > 0) {
@@ -2376,21 +2376,21 @@ date_default_timezone_set("America/Bogota");
 							mysqli_query($linkbd, $sqlr);
 							$idcomp = mysqli_insert_id($linkbd);
 							//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
-							for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+							for ($x = 0; $x < count(is_array($_POST['dcoding'] ?? null) ? $_POST['dcoding'] : []); $x++) {
 								//***** BUSQUEDA INGRESO ********
 								$sqlri = "Select * from tesoingresos_det where codigo='" . $_POST['dcoding'][$x] . "' and vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '" . $_POST['dcoding'][$x] . "')";
 								$resi = mysqli_query($linkbd, $sqlri);
-								while ($rowi = mysqli_fetch_row($resi)) {
+								while ($rowi = ($resi ? mysqli_fetch_row($resi) : null)) {
 									//**** busqueda cuenta presupuestal*****
 									//busqueda concepto contable
 									$sq = "select fechainicial from conceptoscontables_det where codigo='$rowi[2]' and modulo='4' and tipo='C' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
 									$re = mysqli_query($linkbd, $sq);
-									while ($ro = mysqli_fetch_assoc($re)) {
+									while ($ro = ($re ? mysqli_fetch_assoc($re) : null)) {
 										$_POST['fechacausa'] = $ro["fechainicial"];
 									}
 									$sqlrc = "Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='$rowi[2]' and tipo='C' and fechainicial='$_POST[fechacausa]'";
 									$resc = mysqli_query($linkbd, $sqlrc);
-									while ($rowc = mysqli_fetch_row($resc)) {
+									while ($rowc = ($resc ? mysqli_fetch_row($resc) : null)) {
 										$porce = $rowi[5];
 										if ($rowc[6] == 'S' and $_POST['dcoding'][$x] != $_POST['cobrorecibo']) {
 											$cuenta = $rowc[4];
@@ -2401,12 +2401,12 @@ date_default_timezone_set("America/Bogota");
 												//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 												$sqlrpto = "Select * from pptocuentas where estado='S' and cuenta='$rowi[6]' and vigencia='$vigusu'";
 												$respto = mysqli_query($linkbd, $sqlrpto);
-												$rowpto = mysqli_fetch_row($respto);
+												$rowpto = ($respto ? mysqli_fetch_row($respto) : null);
 												$vi = $_POST['dvalores'][$x] * ($porce / 100);
 												//****creacion documento presupuesto ingresos
 												$sql = "SELECT terceros FROM tesoingresos WHERE codigo=" . $_POST['dcoding'][$x];
 												$res = mysqli_query($linkbd, $sql);
-												$row = mysqli_fetch_row($res);
+												$row = ($res ? mysqli_fetch_row($res) : null);
 												//************ FIN MODIFICACION PPTAL
 												$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) values ('5 $consec','$cuenta','$_POST[tercero]','$rowc[5]','Ingreso " . strtoupper($_POST['dncoding'][$x]) . "','', '$valordeb.','$valorcred','1','$_POST[vigencia]')";
 												mysqli_query($linkbd, $sqlr);
@@ -2434,11 +2434,11 @@ date_default_timezone_set("America/Bogota");
 												//***********MODIFICAR CUENTA PPTAL DE INGRESO AGREGARLE EL RECAUDO *********
 												$sqlrpto = "Select * from pptocuentas where estado='S' and cuenta='$rowi[6]' and vigencia=$vigusu";
 												$respto = mysqli_query($linkbd, $sqlrpto);
-												$rowpto = mysqli_fetch_row($respto);
+												$rowpto = ($respto ? mysqli_fetch_row($respto) : null);
 												$vi = $_POST['dvalores'][$x] * ($porce / 100);
 												$sql = "SELECT terceros FROM tesoingresos WHERE codigo='" . $_POST['dcoding'][$x] . "'";
 												$res = mysqli_query($linkbd, $sql);
-												$row = mysqli_fetch_row($res);
+												$row = ($res ? mysqli_fetch_row($res) : null);
 												//****creacion documento presupuesto ingresos
 												//************ FIN MODIFICACION PPTAL
 												$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito, valcredito,estado,vigencia) values ('5 $consec','$cuenta','" . $_POST['tercero'] . "','$rowc[5]','Ingreso " . strtoupper($_POST['dncoding'][$x]) . "','', '$valordeb','$valorcred','1','" . $_POST['vigencia'] . "')";

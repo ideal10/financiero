@@ -1,5 +1,5 @@
 <?php
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	header("Cache-control: no-cache, no-store, must-revalidate");
 	require_once 'PHPExcel/Classes/PHPExcel.php';
     ini_set('max_execution_time',36000);
@@ -60,7 +60,7 @@
         $objPHPExcel->setActiveSheetIndex(0)->setCellValue("$abecedario[$x]2", $_POST[$nombre][0]);
     }
     $i=3;
-	for($ii=0;$ii<count($_POST['registro_0']);$ii++)
+	for($ii=0;$ii<count(is_array($_POST['registro_0'] ?? null) ? $_POST['registro_0'] : []);$ii++)
 	{
         for($x=0; $x<=$letra;$x++)
         {

@@ -245,7 +245,7 @@ $i+=1;
         //echo "$sqlr<br>";
         $resp = mysql_query($sqlr, $linkbd);
         $i = 1;
-        foreach ($_POST[tabla] as $id) //For ($i=1;$i<=count($v);$i++)
+        foreach ($_POST[tabla] as $id) //For ($i=1;$i<=count(is_array($v ?? null) ? $v : []);$i++)
         {
           $sqlr = "Select MAX(id_rolpri) from rol_priv ";
           //$statement = oci_parse ($linkbd, $sqlr);

@@ -10,7 +10,7 @@ require "validaciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
@@ -211,7 +211,7 @@ date_default_timezone_set("America/Bogota");
 			$res = mysqli_query($linkbd, $sqlr);
 			$_POST['anio'] = array();
 			$_POST['bloqueo'] = array();
-			while ($row = mysqli_fetch_row($res)) {
+			while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 				$_POST['anio'][] = $row[0];
 				$_POST['bloqueo'][] = $row[1];
 			}
@@ -225,7 +225,7 @@ date_default_timezone_set("America/Bogota");
 				$fec = date("d/m/Y");
 				$sqlr = "select * from almginventario where tipomov='2' and tiporeg='01' ORDER BY consec DESC";
 				$res = mysqli_query($linkbd, $sqlr);
-				$r = mysqli_fetch_row($res);
+				$r = ($res ? mysqli_fetch_row($res) : null);
 				$_POST['maximo'] = $r[0];
 
 				if ($_POST['codrec'] != "" || $_GET['consecutivo'] != "") {
@@ -238,7 +238,7 @@ date_default_timezone_set("America/Bogota");
 					$sqlr = "select * from almginventario where tipomov='2' and tiporeg='01' ORDER BY consec DESC";
 				}
 				$res = mysqli_query($linkbd, $sqlr);
-				$r = mysqli_fetch_row($res);
+				$r = ($res ? mysqli_fetch_row($res) : null);
 				$_POST['ncomp'] = $r[9];
 				$_POST['idcomp'] = $r[9];
 				$check1 = "checked";
@@ -248,7 +248,7 @@ date_default_timezone_set("America/Bogota");
 			$sqlr = "select * from almginventario where  tipomov='2' and tiporeg='01' and consec=" . $_POST['idcomp'];
 			$res = mysqli_query($linkbd, $sqlr);
 			$consec = 0;
-			while ($r = mysqli_fetch_row($res)) {
+			while ($r = ($res ? mysqli_fetch_row($res) : null)) {
 				$_POST['fecha'] = $r[1];
 				$_POST['compcont'] = $r[9];
 				$consec = $r[9];
@@ -264,7 +264,7 @@ date_default_timezone_set("America/Bogota");
 			$sqlr = "select *from almginventario where tipomov='2' and tiporeg='01' and almginventario.consec=$_POST[idcomp] ";
 			$_POST['encontro'] = "";
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($res)) {
+			while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 				$_POST['concepto'] = $row[8];
 				$_POST['valorecaudo'] = $row[5];
 				$_POST['valortotal'] = $row[5];
@@ -377,7 +377,7 @@ date_default_timezone_set("America/Bogota");
 					$_POST['valunitario'] = array();
 					$_POST['valtotal'] = array();
 					$res = mysqli_query($linkbd, $sqlr);
-					while ($row = mysqli_fetch_row($res)) {
+					while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 						$_POST['codunspc'][] = $row[2];
 						$_POST['codart'][] = $row[3];
 						$_POST['codartnom'][] = buscararticulos($row[3]);
@@ -406,7 +406,7 @@ date_default_timezone_set("America/Bogota");
 						$_POST['totalc'] = 0;
 						$iter = 'saludo1a';
 						$iter2 = 'saludo2';
-						for ($x = 0; $x < count($_POST['codart']); $x++) {
+						for ($x = 0; $x < count(is_array($_POST['codart'] ?? null) ? $_POST['codart'] : []); $x++) {
 							echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
 									<td style='width:10%'>
 										<input name='codunspc[]' value='" . $_POST['codunspc'][$x] . "' type='hidden'>" . $_POST['codunspc'][$x] . "
@@ -469,7 +469,7 @@ date_default_timezone_set("America/Bogota");
 					$anioact = explode("/", $_POST['fecha']);
 					$_POST['anioact'] = $anioact[2];
 					//echo $anioact[2]." anio: ".count($_POST[anio]);
-					for ($x = 0; $x < count($_POST['anio']); $x++) {
+					for ($x = 0; $x < count(is_array($_POST['anio'] ?? null) ? $_POST['anio'] : []); $x++) {
 						if ($_POST['anioact'] == $_POST['anio'][$x]) {
 							//echo "anio: ".$_POST[anio][$x]."<br>";
 							if ($_POST['bloqueo'][$x] == 'S') {
@@ -506,7 +506,7 @@ date_default_timezone_set("America/Bogota");
 								//echo "<input type='hidden' name='ncomp' value='$idcomp'>";
 								//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
 								//**** busqueda concepto contable*****
-								for ($x = 0; $x < count($_POST['codart']); $x++) {
+								for ($x = 0; $x < count(is_array($_POST['codart'] ?? null) ? $_POST['codart'] : []); $x++) {
 									if ($_POST['ccd'][$x] == '') {
 										$_POST['cc'][$x] = 01;
 									}

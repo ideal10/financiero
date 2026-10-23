@@ -419,7 +419,7 @@ date_default_timezone_set("America/Bogota");
 					//MOVIMIENTOS DEL COMPROBANTE 100 Y 101
 
 					for ($y = 0; $y < $_POST[nivel]; $y++) {
-						$lonc = count($pctasb);
+						$lonc = count(is_array($pctasb ?? null) ? $pctasb : []);
 						//foreach($pctasb as $k => $valores )
 						$k = 0;
 						// echo "lonc:".$lonc;
@@ -538,7 +538,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\" >
 				if ($_POST[vchip] == 1) {
 				?>
 					<div class="inicio">
-						<div class="titulos">ERROR CUENTAS INEXISTENTES VALIDACION CHIP: <input type="text" name="erroresent" size="5" value="<?php echo count($cuentachipno) ?>" readonly></div>
+						<div class="titulos">ERROR CUENTAS INEXISTENTES VALIDACION CHIP: <input type="text" name="erroresent" size="5" value="<?php echo count(is_array($cuentachipno ?? null) ? $cuentachipno : []) ?>" readonly></div>
 					<?php
 				}
 					?>
@@ -557,7 +557,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\" >
 				//echo "Error".mysql_error($linkbd); 
 				$cerror = 0;
 				$cexit = 0;
-				for ($x = 0; $x < count($_POST[dcuentas]); $x++) {
+				for ($x = 0; $x < count(is_array($_POST[dcuentas] ?? null) ? $_POST[dcuentas] : []); $x++) {
 					$sqlr = "insert into chipcarga_det (entidad, vigencia, periodo, cuenta, saldoinicial, debitos, creditos, saldofinal, saldofincte, saldofincteno) values ('$_POST[nitentidad]','$_POST[vigencias]','$_POST[periodo]'," . $_POST[dcuentas][$x] . "," . $_POST[dsaldoant][$x] . "," . $_POST[ddebitos][$x] . "," . $_POST[dcreditos][$x] . "," . $_POST[dsaldo][$x] . ",'','') ";
 					if (mysql_query($sqlr, $linkbd)) {
 						$cexit += 1;
@@ -664,7 +664,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\" >
 					$namearch = "archivos/" . $_SESSION[usuario] . "chip-$_POST[periodo].csv";
 					$Descriptor1 = fopen($namearch, "w+");
 					fputs($Descriptor1, "S;" . $_POST[codent] . ";" . $_POST[periodo] . ";" . $_POST[vigencias] . ";CGN2015_001_SALDOS_Y_MOVIMIENTOS_CONVERGENCIA\r\n");
-					for ($x = 0; $x < count($_POST[cuentac]); $x++) {
+					for ($x = 0; $x < count(is_array($_POST[cuentac] ?? null) ? $_POST[cuentac] : []); $x++) {
 						$signo = cuenta_colocar_signo($_POST[cuentac][$x]);
 						if (strlen($_POST[cuentac][$x]) == 6) {
 							$chk = "";

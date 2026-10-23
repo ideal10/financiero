@@ -10,7 +10,7 @@ require "validaciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
@@ -218,7 +218,7 @@ date_default_timezone_set("America/Bogota");
 				$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
 				$vigencia = $fecha[3];
 				$totalcli = mysqli_affected_rows($linkbd);
-				while ($rown = mysqli_fetch_row($respn)) {
+				while ($rown = ($respn ? mysqli_fetch_row($respn) : null)) {
 					$c += 1;
 					$porcentaje = $c * 100 / $totalcli;
 					echo "<script>progres='" . round($porcentaje) . "';callprogress(progres);</script>";
@@ -229,11 +229,11 @@ date_default_timezone_set("America/Bogota");
 					$fecha = $rown[1];
 					$sqlr = "SELECT * FROM acticrearact_det WHERE codigo='$rown[0]' ORDER BY codigo";
 					$resp = mysqli_query($linkbd, $sqlr);
-					while ($row = mysqli_fetch_assoc($resp)) {
+					while ($row = ($resp ? mysqli_fetch_assoc($resp) : null)) {
 						//***datos	
 						$sqlrCon = "SELECT numerotipo FROM comprobante_det WHERE numacti='" . $row['placa'] . "' AND tipo_comp='70'";
 						$resCon = mysqli_query($linkbd, $sqlrCon);
-						$rowCon = mysqli_fetch_assoc($resCon);
+						$rowCon = ($resCon ? mysqli_fetch_assoc($resCon) : null);
 						if ($rowCon['numerotipo'] != '') {
 							$result += 1;
 						} else {
@@ -255,7 +255,7 @@ date_default_timezone_set("America/Bogota");
 							$placar = SUBSTR($row['placa'], 0, 6);
 							$sqlr1 = "SELECT cuenta_activo FROM acti_activos_det WHERE tipo='$placar' and disposicion_activos='" . $row['dispoact'] . "' AND centro_costos = '$centrocosto'";
 							$res1 = mysqli_query($linkbd, $sqlr1);
-							$row1 = mysqli_fetch_row($res1);
+							$row1 = ($res1 ? mysqli_fetch_row($res1) : null);
 							if ($row1[0] != '') {
 								$sqlrj = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito, estado, vigencia,tipo_comp,numerotipo,numacti) values ('70 $rown[0]','$row1[0]','$_POST[tercero]','$centrocosto' , '" . $row['placa'] . "','','" . $valor . "', '0','1' ,'$vigencia','70','$rown[0]','" . $row['placa'] . "')";
 								mysqli_query($linkbd, $sqlrj);

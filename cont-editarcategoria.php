@@ -8,7 +8,7 @@ require 'funciones.inc';
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 
 $scroll = $_GET['scrtop'];
@@ -135,12 +135,12 @@ $altura = $_GET['altura'];
 		<?php
 		$sql = "select * from categoria_compro";
 		$result = mysqli_query($linkbd, $sql);
-		$max = mysqli_num_rows($result);
+		$max = ($result ? mysqli_num_rows($result) : 0);
 		$_POST['maximo'] = $max;
 		if (!$_POST['oculto'] || $_POST['oculto'] == "3") {
 			$sqlr = "Select *from categoria_compro where id=$_GET[idtipocom]";
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($res)) {
+			while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 				$_POST['idcomp'] = $row[0];
 				$_POST['nombre'] = $row[1];
 				$_POST['estado'] = $row[2];

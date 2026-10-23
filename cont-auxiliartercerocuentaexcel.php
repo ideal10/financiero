@@ -3,13 +3,13 @@
 	include '/PHPExcel/Classes/PHPExcel/IOFactory.php';// PHPExcel_IOFactory
 	require "comun.inc";
 	require "funciones.inc";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 	$vigusu=vigencia_usuarios($_SESSION['cedulausu']);
 	$sqlr="select *from configbasica where estado='S'";
 	$res=mysqli_query($linkbd, $sqlr);
-	while($row=mysqli_fetch_row($res)){$nit=$row[0];$rs=$row[1];}
+	while($row=($res ? mysqli_fetch_row($res) : null)){$nit=$row[0];$rs=$row[1];}
 	$objPHPExcel = new PHPExcel();// Crea un nuevo objeto PHPExcel
 	$objPHPExcel->getProperties()->setCreator("G&C Tecnoinversiones SAS")
 	   ->setLastModifiedBy("HAFR")

@@ -8,7 +8,7 @@ require 'funciones.inc';
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
@@ -217,10 +217,10 @@ date_default_timezone_set("America/Bogota");
         if ($_POST['cambioestado'] != "") {
             if ($_POST['cambioestado'] == "1") {
                 $sqlr = "UPDATE cuentas SET estado='S' WHERE cuenta='" . $_POST['idestado'] . "'";
-                mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+                (($__q = mysqli_query($linkbd, $sqlr)) ? mysqli_fetch_row($__q) : null);
             } else {
                 $sqlr = "UPDATE cuentas SET estado='N' WHERE cuenta='" . $_POST['idestado'] . "'";
-                mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+                (($__q = mysqli_query($linkbd, $sqlr)) ? mysqli_fetch_row($__q) : null);
             }
             echo "<script>document.form2.cambioestado.value=''</script>";
         }
@@ -271,7 +271,7 @@ date_default_timezone_set("America/Bogota");
             if ($ca == 2) {
                 $sqlr = "select count(*) from comprobante_det where  cuenta='$_POST[cod]'";
                 $res = mysqli_query($linkbd, $sqlr);
-                $cf = mysqli_fetch_row($res);
+                $cf = ($res ? mysqli_fetch_row($res) : null);
                 if ($cf[0] == 0) {
                     $sqlr = "delete from cuentas  where cuenta='$_POST[cod]' ";
                     $cont = 0;
@@ -301,7 +301,7 @@ date_default_timezone_set("America/Bogota");
                 }
                 $sqlr = "SELECT DISTINCT * FROM cuentas $cond";
                 $resp = mysqli_query($linkbd, $sqlr);
-                $_POST['numtop'] = mysqli_num_rows($resp);
+                $_POST['numtop'] = ($resp ? mysqli_num_rows($resp) : 0);
                 $nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
                 $cond2 = "";
                 if ($_POST['numres'] != "-1") {
@@ -399,7 +399,7 @@ date_default_timezone_set("America/Bogota");
                 $co2 = 'saludo2';
                 $i = 1;
                 $filas = 1;
-                while ($r = mysqli_fetch_row($resp)) {
+                while ($r = ($resp ? mysqli_fetch_row($resp) : null)) {
                     $con2 = $i + $_POST['numpos'];
                     if ($r[6] == 'S') {
                         $imgsem = "src='imagenes/sema_verdeON.jpg' title='Activo'";

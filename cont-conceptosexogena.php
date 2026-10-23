@@ -8,7 +8,7 @@ require "funciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
@@ -273,7 +273,7 @@ date_default_timezone_set("America/Bogota");
 					$_POST['dtipos'][] = $_POST['debcred'];
 					$_POST['agregadet'] = 0;
 				}
-				$numctas = count($_POST['dcuentas']);
+				$numctas = count(is_array($_POST['dcuentas'] ?? null) ? $_POST['dcuentas'] : []);
 				$co = "saludo1a";
 				$co2 = "saludo2";
 				$tipos = array('', 'Debito', 'Credito', 'Saldos');
@@ -300,7 +300,7 @@ date_default_timezone_set("America/Bogota");
 		$sqlr = "insert into contexogenaconce_cab (codigo, nombre, estado) values ('" . $_POST['codigo'] . "','" . $_POST['nombre'] . "','S')";
 		mysqli_query($linkbd, $sqlr);
 
-		$numctas = count($_POST['dcuentas']);
+		$numctas = count(is_array($_POST['dcuentas'] ?? null) ? $_POST['dcuentas'] : []);
 		for ($x = 0; $x < $numctas; $x++) {
 			$sqlr = "INSERT INTO contexogenaconce_det (codigo, cuenta, tipo,estado) values ('" . $_POST['codigo'] . "','" . $_POST['dcuentas'][$x] . "','" . $_POST['dtipos'][$x] . "','S') ";
 			if (!mysqli_query($linkbd, $sqlr)) {

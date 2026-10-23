@@ -8,7 +8,7 @@ require 'funciones.inc';
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
@@ -267,7 +267,7 @@ date_default_timezone_set("America/Bogota");
                 $cant = strlen($_POST['cuenta']);
                 $sql = "SELECT digitos,posiciones FROM nivelesctasing WHERE estado='S' AND  posiciones=$cant";
                 $res = mysqli_query($linkbd, $sql);
-                $numreg = mysqli_num_rows($res);
+                $numreg = ($res ? mysqli_num_rows($res) : 0);
                 if ($numreg == 0) {
                     echo "
 								<script>
@@ -278,13 +278,13 @@ date_default_timezone_set("America/Bogota");
                     if ($cant > 1) {
                         $sqlr = "select *from nivelesctasing where posiciones=$cant";
                         $res = mysqli_query($linkbd, $sqlr);
-                        $con = mysqli_fetch_row($res);
+                        $con = ($res ? mysqli_fetch_row($res) : null);
                         $ncuen = substr($_POST['cuenta'], '0', $cant - $con[1]);
                         $digito = substr($_POST['cuenta'], 0, 1);
                         $resultado = existecuentanicsp($ncuen);
                         $sqlrr = "select max(posiciones) from nivelesctasing";
                         $resr = mysqli_query($linkbd, $sqlrr);
-                        $r = mysqli_fetch_row($resr);
+                        $r = ($resr ? mysqli_fetch_row($resr) : null);
                         $maxposiciones = $r[0];
                         if ($resultado != '') {
                             if ($cant < $maxposiciones) {

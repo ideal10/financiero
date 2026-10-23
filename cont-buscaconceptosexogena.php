@@ -3,7 +3,7 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -145,7 +145,7 @@ date_default_timezone_set("America/Bogota");
 				}
 				$sqlr = "SELECT * FROM contexogenaconce_cab $crit1 ORDER BY codigo";
 				$resp = mysqli_query($linkbd, $sqlr);
-				$ntr = mysqli_num_rows($resp);
+				$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 
 				$_POST['numtop'] = $ntr;
 				$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
@@ -222,7 +222,7 @@ date_default_timezone_set("America/Bogota");
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
 				$filas = 1;
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 
 					$idcta = "'" . $row[0] . "'";
 					$numfil = "'" . $filas . "'";

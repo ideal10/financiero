@@ -8,7 +8,7 @@ require "funciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 $_POST['fechaini'] = isset($_POST['fechaini']) && $_POST['fechaini'] != "" ? $_POST['fechaini'] : date("Y") . "/01/01";
 $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_POST['fechafin'] : date("Y/m/d");
@@ -195,30 +195,30 @@ $_POST['oculto2'] = $_GET['oculto2'];
 			$arreglo = array();
 			$co = "zebra1";
 			$co2 = "zebra2";
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 				$estilo = "";
 				$stado = "";
 				$totdet = 0;
 				$sqldet = "SELECT SUM(valor) FROM tesoordenpago_det WHERE id_orden = '$row[0]' AND tipo_mov = '201' and valor > '0'";
 				$respdet = mysqli_query($linkbd, $sqldet);
-				$rowdet = mysqli_fetch_row($respdet);
+				$rowdet = ($respdet ? mysqli_fetch_row($respdet) : null);
 				$totdet = $rowdet[0];
 				$totdec = 0;
 				$totcontabilidad = 0;
 				$sqlcuenta = "SELECT DISTINCT cuenta_deb FROM tesoordenpago_cuenta WHERE id_orden = '$row[0]'";
 				$rescuenta = mysqli_query($linkbd, $sqlcuenta);
-				while ($rowcuenta = mysqli_fetch_row($rescuenta)) {
+				while ($rowcuenta = ($rescuenta ? mysqli_fetch_row($rescuenta) : null)) {
 					$sqlcomp1 = "SELECT SUM(valdebito) FROM comprobante_det WHERE tipo_comp = '11' AND numerotipo = '$row[0]' AND cuenta = '$rowcuenta[0]'";
 					$rescomp1 = mysqli_query($linkbd, $sqlcomp1);
-					$rowcomp1 = mysqli_fetch_row($rescomp1);
+					$rowcomp1 = ($rescomp1 ? mysqli_fetch_row($rescomp1) : null);
 					$totdec = $totdec + $rowcomp1[0];
 				}
 				$sqlcuenta = "SELECT DISTINCT cuenta_cred FROM tesoordenpago_cuenta WHERE id_orden = '$row[0]'";
 				$rescuenta = mysqli_query($linkbd, $sqlcuenta);
-				while ($rowcuenta = mysqli_fetch_row($rescuenta)) {
+				while ($rowcuenta = ($rescuenta ? mysqli_fetch_row($rescuenta) : null)) {
 					$sqlcomp2 = "SELECT SUM(valdebito) FROM comprobante_det WHERE tipo_comp = '11' AND numerotipo = '$row[0]' AND cuenta = '$rowcuenta[0]'";
 					$rescomp2 = mysqli_query($linkbd, $sqlcomp2);
-					$rowcomp2 = mysqli_fetch_row($rescomp2);
+					$rowcomp2 = ($rescomp2 ? mysqli_fetch_row($rescomp2) : null);
 					$totcontabilidad = $totcontabilidad + $rowcomp2[0];
 				}
 
@@ -234,7 +234,7 @@ $_POST['oculto2'] = $_GET['oculto2'];
 				}
 				$sqlr1 = "SELECT * FROM tipo_comprobante WHERE codigo=11";
 				$res2 = mysqli_query($linkbd, $sqlr1);
-				$row2 = mysqli_fetch_row($res2);
+				$row2 = ($res2 ? mysqli_fetch_row($res2) : null);
 				echo "<tr class='$co' ondblclick='direccionaComprobante($row2[5],$row2[3],$row[0])' style='text-transform:uppercase;cursor: hand; $estilo;' >
 									<td style='width:7%;' id='1'>$row[0]</td>
 									<td style='width:10%;' id='2'>$row[3]</td>

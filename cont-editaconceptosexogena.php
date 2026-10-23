@@ -3,7 +3,7 @@ require "comun.inc";
 require "funciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 ?>
@@ -127,14 +127,14 @@ date_default_timezone_set("America/Bogota");
 				$_POST['dtipos'] = array();
 				$sqlr = "select * from  contexogenaconce_cab where codigo='$_GET[cod]'";
 				$res = mysqli_query($linkbd, $sqlr);
-				while ($row = mysqli_fetch_row($res)) {
+				while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 					$_POST['codigo'] = $row[0];
 					$_POST['nombre'] = $row[1];
 					$_POST['estado'] = $row[2];
 				}
 				$sqlr = "select * from  contexogenaconce_det where codigo='$_GET[cod]'";
 				$res = mysqli_query($linkbd, $sqlr);
-				while ($row = mysqli_fetch_row($res)) {
+				while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 					$_POST['dcuentas'][] = $row[1];
 					$_POST['dncuentas'][] = buscacuenta($row[1]);
 					$_POST['dtipos'][] = $row[2];
@@ -243,7 +243,7 @@ date_default_timezone_set("America/Bogota");
 							//echo "numero ".$_POST[cuentacierre];	 		 
 							$_POST['agregadet'] = 0;
 						}
-						$numctas = count($_POST['dcuentas']);
+						$numctas = count(is_array($_POST['dcuentas'] ?? null) ? $_POST['dcuentas'] : []);
 						//echo "numero ".$numctas;
 						$co = "saludo1";
 						$co2 = "saludo2";
@@ -271,7 +271,7 @@ date_default_timezone_set("America/Bogota");
 					if (mysqli_query($linkbd, $sqlr)) {
 						// echo "<div><div>sqlr:".$sqlr."</div></div>";
 
-						$numctas = count($_POST['dcuentas']);
+						$numctas = count(is_array($_POST['dcuentas'] ?? null) ? $_POST['dcuentas'] : []);
 						$sqlr = "delete from contexogenaconce_det where codigo='" . $_POST['codigo'] . "'";
 						mysqli_query($linkbd, $sqlr);
 						//echo "numero ".$numctas;

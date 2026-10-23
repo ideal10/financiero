@@ -12,7 +12,7 @@ require "./Librerias/core/Helpers.php";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
@@ -231,7 +231,7 @@ date_default_timezone_set("America/Bogota");
 			if (!$_POST['oculto']) {
 				$sqlr = "SELECT * FROM tesorecaudotransferencialiquidar WHERE 1 ORDER BY id_recaudo DESC";
 				$res = mysqli_query($linkbd, $sqlr);
-				$row = mysqli_fetch_row($res);
+				$row = ($res ? mysqli_fetch_row($res) : null);
 				$_POST['idcomp'] = $row[0];
 				if ($_GET['consecutivo'] != '')
 					$_GET['idrecaudo'] = $_GET['consecutivo'];
@@ -246,7 +246,7 @@ date_default_timezone_set("America/Bogota");
 			$sqlr = "select max(id_recaudo) from tesorecaudotransferencialiquidar ";
 			$res = mysqli_query($linkbd, $sqlr);
 			$consec = 0;
-			while ($r = mysqli_fetch_row($res)) {
+			while ($r = ($res ? mysqli_fetch_row($res) : null)) {
 				$_POST['maximo'] = $r[0];
 			}
 			//*********** 11050501	CAJA PRINCIPAL esta es la cuenta que va a credito en todas las consignacones
@@ -259,7 +259,7 @@ date_default_timezone_set("America/Bogota");
 				$_POST['idcomp'] = $_GET['idrecaudo'];
 				$_POST['ncomp'] = $_POST['idcomp'];
 				$total = 0;
-				while ($row = mysqli_fetch_assoc($res)) {
+				while ($row = ($res ? mysqli_fetch_assoc($res) : null)) {
 					$p1 = substr($row['fecha'], 0, 4);
 					$p2 = substr($row['fecha'], 5, 2);
 					$p3 = substr($row['fecha'], 8, 2);
@@ -291,7 +291,7 @@ date_default_timezone_set("America/Bogota");
 			//echo $sqlr;
 			//$_POST[idcomp]=$_GET[idrecaudo];	
 			$total = 0;
-			while ($row = mysqli_fetch_assoc($res)) {
+			while ($row = ($res ? mysqli_fetch_assoc($res) : null)) {
 				$p1 = substr($row['fecha'], 0, 4);
 				$p2 = substr($row['fecha'], 5, 2);
 				$p3 = substr($row['fecha'], 8, 2);
@@ -321,7 +321,7 @@ date_default_timezone_set("America/Bogota");
 
 				$sqlr = "select *from cuentacaja where estado='S' and vigencia=$_POST[vigencia]";
 				$res = mysqli_query($linkbd, $sqlr);
-				while ($row = mysqli_fetch_row($res)) {
+				while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 					$_POST['cuentacaja'] = $row[1];
 				}
 			}
@@ -515,7 +515,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						}
 						$_POST['totalc'] = 0;
-						for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+						for ($x = 0; $x < count(is_array($_POST['dcoding'] ?? null) ? $_POST['dcoding'] : []); $x++) {
 							echo "<tr>
 										<td class='saludo1'>
 											<input name='dcoding[]' value='" . $_POST['dcoding'][$x] . "' type='text' style='width:100%;' readonly>
@@ -587,25 +587,25 @@ date_default_timezone_set("America/Bogota");
 						echo "<input type='hidden' name='ncomp' value='$consec'>";
 						if ($_POST['causacion'] != '2') {
 							//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
-							for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+							for ($x = 0; $x < count(is_array($_POST['dcoding'] ?? null) ? $_POST['dcoding'] : []); $x++) {
 								//***** BUSQUEDA INGRESO ********
 								$sqlri = "Select * from tesoingresos_det where codigo='" . $_POST['dcoding'][$x] . "' AND id_det= (SELECT MAX(id_det) FROM tesoingresos_det where codigo='" . $_POST['dcoding'][$x] . "') ";
 								//echo $sqlri.'</br>';
 								$resi = mysqli_query($linkbd, $sqlri);
 								//echo "$sqlri <br>";	    
-								while ($rowi = mysqli_fetch_row($resi)) {
+								while ($rowi = ($resi ? mysqli_fetch_row($resi) : null)) {
 									$seccionP = getCentroCosto($_POST['dseccion'][$x]);
 									//**** busqueda concepto contable*****
 									$sq = "select fechainicial from conceptoscontables_det where codigo='" . $rowi[2] . "' and modulo='4' and tipo='C' and fechainicial<'$fechaf' and cuenta!='' and cc='" . $seccionP['id_cc'] . "' order by fechainicial asc";
 									$re = mysqli_query($linkbd, $sq);
-									while ($ro = mysqli_fetch_assoc($re)) {
+									while ($ro = ($re ? mysqli_fetch_assoc($re) : null)) {
 										$_POST['fechacausa'] = $ro["fechainicial"];
 									}
 									$sqlrc = "Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo=" . $rowi[2] . " and tipo='C' and fechainicial='" . $_POST['fechacausa'] . "' and cc='" . $seccionP['id_cc'] . "'";
 									//echo $sqlrc.'</br>';
 									$resc = mysqli_query($linkbd, $sqlrc);
 									//echo "con: $sqlrc <br>";	      
-									while ($rowc = mysqli_fetch_row($resc)) {
+									while ($rowc = ($resc ? mysqli_fetch_row($resc) : null)) {
 										$porce = $rowi[5];
 										if ($seccionP['id_cc'] == $rowc[5]) {
 											if ($rowc[3] == 'N') {
@@ -640,7 +640,7 @@ date_default_timezone_set("America/Bogota");
 							mysqli_query($linkbd, $sqlr);
 
 							$idrec=mysqli_insert_id($linkbd);
-							for($x=0;$x<count($_POST['dcoding']);$x++)
+							for($x=0;$x<count(is_array($_POST['dcoding'] ?? null) ? $_POST['dcoding'] : []);$x++)
 							{
 								$sqlr="insert into tesorecaudotransferencialiquidar_det (id_recaudo,ingreso,valor,estado) values($consec,'".$_POST['dcoding'][$x]."',".$_POST['dvalores'][$x].",'S')";	
 

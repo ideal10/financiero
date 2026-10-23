@@ -11,7 +11,7 @@ require "validaciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 ?>
 <script>
@@ -200,10 +200,10 @@ date_default_timezone_set("America/Bogota");
 				$iter2 = 'saludo3';
 				$filas = 1;
 				$cont = 1;
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 					$sql2 = "SELECT archivo FROM cont_extractos_conciliacion WHERE cuenta = '$row[1]' AND fechaini = '$fechaini' AND fechafin = '$fechafin' AND estado = 'S'";
 					$res2 = mysqli_query($linkbd, $sql2);
-					$row2 = mysqli_fetch_row($res2);
+					$row2 = ($res2 ? mysqli_fetch_row($res2) : null);
 					if ($row2[0] != '') {
 						$nomarchivo = $row2[0];
 					} else {
@@ -211,9 +211,9 @@ date_default_timezone_set("America/Bogota");
 					}
 					$sqlr1 = "SELECT * FROM conciliacion_cab WHERE cuenta = '$row[1]' AND periodo1 = '$fechaini' AND periodo2 = '$fechafin'";
 					$resp1 = mysqli_query($linkbd, $sqlr1);
-					$row1 = mysqli_fetch_row($resp1);
+					$row1 = ($resp1 ? mysqli_fetch_row($resp1) : null);
 					$num_cols = mysqli_num_fields($resp1);
-					$num_filas = mysqli_num_rows($resp1);
+					$num_filas = ($resp1 ? mysqli_num_rows($resp1) : 0);
 					$val = round($row1[1], 2);
 					$dif = $val - $row1[2];
 					$dif = round($dif, 2);
@@ -236,7 +236,7 @@ date_default_timezone_set("America/Bogota");
 							GROUP BY det.cuenta
 							ORDER BY cab.tipo_comp, cab.numerotipo, det.id_det, cab.fecha";
 					$resbookMes = mysqli_query($linkbd, $sqlrbookMes);
-					while ($rowbookMes = mysqli_fetch_row($resbookMes)) {
+					while ($rowbookMes = ($resbookMes ? mysqli_fetch_row($resbookMes) : null)) {
 						$saldogeneral = $rowbookMes[0];
 					}
 
@@ -248,7 +248,7 @@ date_default_timezone_set("America/Bogota");
 							GROUP BY det.cuenta
 							ORDER BY cab.tipo_comp, cab.numerotipo, det.id_det, cab.fecha";
 					$resbook = mysqli_query($linkbd, $sqlrbook);
-					while ($rowbook = mysqli_fetch_row($resbook)) {
+					while ($rowbook = ($resbook ? mysqli_fetch_row($resbook) : null)) {
 						$saldoperant = $rowbook[1];
 					}
 					$saldoperant = round($saldoperant, 2);

@@ -1,7 +1,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd_v7 = conectar_v7();
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -134,7 +134,7 @@ date_default_timezone_set("America/Bogota");
 		//*** PASO 2
 		$sqlr = "select *from configbasica where estado='S'";
 		$res = mysqli_query($linkbd_v7, $sqlr);
-		while ($row = mysqli_fetch_row($res)) {
+		while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 			$_POST['nitentidad'] = $row[0];
 			$_POST['entidad'] = $row[1];
 			$_POST['codent'] = $row[8];
@@ -143,7 +143,7 @@ date_default_timezone_set("America/Bogota");
 			if (!empty($_POST['cuenta'])) {
 				$sqlr = "SELECT distinct nombre from cuentasnicsp where  cuenta like'%" . $_POST['cuenta'] . "%' order by cuenta";
 				$res = mysqli_query($linkbd_v7, $sqlr);
-				$row = mysqli_fetch_row($res);
+				$row = ($res ? mysqli_fetch_row($res) : null);
 				$_POST['ncuenta'] = $row[0];
 			} else {
 				$_POST['ncuenta'] = "";
@@ -152,7 +152,7 @@ date_default_timezone_set("America/Bogota");
 			if (!empty($_POST['tercero'])) {
 				$sqlr = "SELECT distinct nombre from codigoscun where  id_entidad like'%" . $_POST['tercero'] . "%' order by id_entidad";
 				$res = mysqli_query($linkbd_v7, $sqlr);
-				$row = mysqli_fetch_row($res);
+				$row = ($res ? mysqli_fetch_row($res) : null);
 				$_POST['ntercero'] = $row[0];
 			} else {
 				$_POST['ntercero'] = "";
@@ -167,7 +167,7 @@ date_default_timezone_set("America/Bogota");
 			$sqlr = "SELECT cuenta, tercero, valor FROM  cuentasreciprocas  WHERE estado='S' ORDER BY id desc";
 			$res = mysqli_query($linkbd_v7, $sqlr);
 			$cont = 0;
-			while ($row = mysqli_fetch_assoc($res)) {
+			while ($row = ($res ? mysqli_fetch_assoc($res) : null)) {
 				$_POST['dcuentas'][$cont] = $row["cuenta"];
 				$_POST['dncuentas'][$cont] = existecuentanicsp($row["cuenta"]);
 				$_POST['dterceros'][$cont] = $row["tercero"];
@@ -261,7 +261,7 @@ date_default_timezone_set("America/Bogota");
 				}
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
-				for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+				for ($x = 0; $x < count(is_array($_POST['dcuentas'] ?? null) ? $_POST['dcuentas'] : []); $x++) {
 					echo "<tr class='$iter'>
 								<td>
 									<input name='dcuentas[]' id='dcuentas[]' value='" . $_POST['dcuentas'][$x] . "' type='text' style='width: 100%' readonly class='inpnovisibles'>
@@ -300,7 +300,7 @@ date_default_timezone_set("America/Bogota");
 		$sql = "DELETE FROM cuentasreciprocas WHERE estado='S'";
 		mysqli_query($linkbd_v7, $sql);
 		//**** crear el detalle del concepto
-		for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+		for ($x = 0; $x < count(is_array($_POST['dcuentas'] ?? null) ? $_POST['dcuentas'] : []); $x++) {
 			$sqlr = "INSERT INTO cuentasreciprocas (cuenta,tercero, valor, estado) VALUES ('" . $_POST['dcuentas'][$x] . "','" . $_POST['dterceros'][$x] . "','" . $_POST['dvalores'][$x] . "','S')";
 			$res = mysqli_query($linkbd_v7, $sqlr);
 		}

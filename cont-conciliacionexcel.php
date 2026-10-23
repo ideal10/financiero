@@ -56,7 +56,7 @@
 			->setCellValue('G2', 'SALDO LIBROS')
 			->setCellValue('H2', 'ESTADO');
 	$i=3;
-	for($ii = 0; $ii<count($_POST['concepto1']); $ii++){
+	for($ii = 0; $ii<count(is_array($_POST['concepto1'] ?? null) ? $_POST['concepto1'] : []); $ii++){
 		$val = $ii + 1;
 		$objPHPExcel->setActiveSheetIndex(0)
 		->setCellValueExplicit ("A$i", $val, PHPExcel_Cell_DataType :: TYPE_NUMERIC)

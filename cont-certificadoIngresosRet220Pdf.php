@@ -4,7 +4,7 @@
 	require "funciones.inc";
     require 'funcionesSP.inc.php';
 	date_default_timezone_set("America/Bogota");
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	class MYPDF extends TCPDF
 	{
 		public function Header()
@@ -14,7 +14,7 @@
 			$sqlr="select *from configbasica where estado='S' ";
 			//echo $sqlr;
 			$res=mysqli_query($linkbd, $sqlr);
-			while($row=mysqli_fetch_row($res))
+			while($row=($res ? mysqli_fetch_row($res) : null))
 			{
 				$nit=$row[0];
 				$rs=$row[1];
@@ -159,8 +159,8 @@
         $fill = 1;
         $columnasIngresos = $arrTercero['columnas_ingresos'];
         $columnasAportes = $arrTercero['columnas_aportes'];
-        $totalIngresos = count($columnasIngresos);
-        $totalAportes = count($columnasAportes);
+        $totalIngresos = count(is_array($columnasIngresos ?? null) ? $columnasIngresos : []);
+        $totalAportes = count(is_array($columnasAportes ?? null) ? $columnasAportes : []);
         //Tabla ingresos
         $pdf->SetFont('helvetica','',7);
         for ($i=0; $i < $totalIngresos ; $i++) {
@@ -233,7 +233,7 @@
         $pdf->ln();
         $pdf->SetFillColor(241, 244, 247);
         $fill = 1;
-        $rowsEmpleado = count($arrEmpleado);
+        $rowsEmpleado = count(is_array($arrEmpleado ?? null) ? $arrEmpleado : []);
         $pdf->SetFont('helvetica','',7);
         for ($i=0; $i < $rowsEmpleado ; $i++) {
             $pdf->Cell(90, $alturaFilas, $arrEmpleado[$i]['nombre'], 'LR', 0, 'L', $fill);

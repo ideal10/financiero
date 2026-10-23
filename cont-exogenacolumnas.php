@@ -8,7 +8,7 @@ require "funciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 ini_set('max_execution_time', 3600);
 ?>
@@ -97,7 +97,7 @@ ini_set('max_execution_time', 3600);
 				}
 				$sqlr = "SELECT * FROM contexocolumnasfijas $crit1";
 				$resp = mysqli_query($linkbd, $sqlr);
-				$_POST['numtop'] = mysqli_num_rows($resp);
+				$_POST['numtop'] = ($resp ? mysqli_num_rows($resp) : 0);
 				$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 				$cond2 = "";
 				if ($_POST['numres'] != "-1") {
@@ -169,7 +169,7 @@ ini_set('max_execution_time', 3600);
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
 				$filas = 1;
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 					if ($row[2] == 'S') {
 						$imgsem = "src='imagenes/sema_verdeON.jpg' title='Activo'";
 						$coloracti = "#0F0";

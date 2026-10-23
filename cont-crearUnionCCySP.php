@@ -9,7 +9,7 @@ require 'funcionesSP.inc.php';
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 ?>
 
@@ -216,7 +216,7 @@ date_default_timezone_set("America/Bogota");
         if (@$_POST['oculto'] == "") {
             $sql = "SELECT CS.id, CS.id_sp, SP.nombre, CS.id_cc, CC.nombre FROM centrocostos_seccionpresupuestal AS CS INNER JOIN pptoseccion_presupuestal AS SP ON CS.id_sp = SP.id_seccion_presupuestal INNER JOIN centrocosto AS CC ON CS.id_cc = CC.id_cc";
             $res = mysqli_query($linkbd, $sql);
-            while ($row = mysqli_fetch_row($res)) {
+            while ($row = ($res ? mysqli_fetch_row($res) : null)) {
                 $_POST['id'][] = $row[0];
                 $_POST['codeSP'][] = $row[1];
                 $_POST['nameSP'][] = $row[2];
@@ -243,7 +243,7 @@ date_default_timezone_set("America/Bogota");
                             <?php
                             $query = "SELECT id_seccion_presupuestal, nombre FROM pptoseccion_presupuestal WHERE estado = 'S'";
                             $resp = mysqli_query($linkbd, $query);
-                            while ($row = mysqli_fetch_row($resp)) {
+                            while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 
                                 if (@$_POST['seccionPresupuestal'] == $row[0]) {
                                     echo "<option class='aumentarTamaño' value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
@@ -267,7 +267,7 @@ date_default_timezone_set("America/Bogota");
                             <?php
                             $query = "SELECT id_cc, nombre FROM centrocosto WHERE estado = 'S'";
                             $resp = mysqli_query($linkbd, $query);
-                            while ($row = mysqli_fetch_row($resp)) {
+                            while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 
                                 if (@$_POST['centroCosto'] == $row[0]) {
                                     echo "<option class='aumentarTamaño' value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
@@ -306,7 +306,7 @@ date_default_timezone_set("America/Bogota");
                     <?php
                     if ($_POST['oculto'] == '4') {
 
-                        for ($x = 0; $x < count($_POST['codeSP']); $x++) {
+                        for ($x = 0; $x < count(is_array($_POST['codeSP'] ?? null) ? $_POST['codeSP'] : []); $x++) {
 
                             if (($_POST['seccionPresupuestal'] == $_POST['codeSP'][$x]) && ($_POST['centroCosto'] == $_POST['codeCC'][$x])) {
                                 $validacion01 = 1;
@@ -345,7 +345,7 @@ date_default_timezone_set("America/Bogota");
                     $co = "saludo1a";
                     $co2 = "saludo2";
 
-                    for ($x = 0; $x < count($_POST['codeSP']); $x++) {
+                    for ($x = 0; $x < count(is_array($_POST['codeSP'] ?? null) ? $_POST['codeSP'] : []); $x++) {
 
                         echo "
 
@@ -383,7 +383,7 @@ date_default_timezone_set("America/Bogota");
             $clearTable = "DELETE FROM centrocostos_seccionpresupuestal";
             mysqli_query($linkbd, $clearTable);
 
-            for ($x = 0; $x < count($_POST['codeSP']); $x++) {
+            for ($x = 0; $x < count(is_array($_POST['codeSP'] ?? null) ? $_POST['codeSP'] : []); $x++) {
 
                 $length = 2;
                 $centroCosto = substr(str_repeat(0, $length) . $_POST['codeCC'][$x], -$length);

@@ -521,7 +521,7 @@ date_default_timezone_set("America/Bogota");
 					$pctasb["$row[0]"][9] = $row[4];
 				}
 				for ($y = 0; $y < $_POST[nivel]; $y++) {
-					$lonc = count($pctasb);
+					$lonc = count(is_array($pctasb ?? null) ? $pctasb : []);
 					$k = 0;
 					foreach ($pctasb as $k => $valores) {
 						if (strlen($pctasb[$k][0]) >= $niveles[$y]) {
@@ -784,7 +784,7 @@ date_default_timezone_set("America/Bogota");
 				$link = conectar_bd();
 				$sql = "DELETE FROM contcuentashomologacion ";
 				mysql_query($sql, $link);
-				for ($x = 0; $x < count($_POST[cuentanicsp]); $x++) {
+				for ($x = 0; $x < count(is_array($_POST[cuentanicsp] ?? null) ? $_POST[cuentanicsp] : []); $x++) {
 					if ($_POST[cuentanicsp][$x] != '') {
 						$arreglo = explode("-", $_POST[concecausa][$x]);
 						$sqlr = "insert into contcuentashomologacion (cuentacentral,cuentaexterna,nombrecuenta,vigencia,saldo,cc) values ('" . $_POST[dcuentas][$x] . "','" . $_POST[cuentanicsp][$x] . "','" . $_POST[nomcuentanicsp][$x] . "','$vigusu','" . $_POST[saldfinal][$x] . "','" . $_POST[cc1][$x] . "')";
@@ -813,7 +813,7 @@ date_default_timezone_set("America/Bogota");
 				$res = mysql_query($sql, $link);
 				$row = mysql_fetch_row($res);
 				$tercero = $row[0];
-				for ($x = 0; $x < count($_POST[cuentanicsp]); $x += 2) {
+				for ($x = 0; $x < count(is_array($_POST[cuentanicsp] ?? null) ? $_POST[cuentanicsp] : []); $x += 2) {
 					$valdebito = $_POST[dexcel5][$x];
 					$valcredito = $_POST[dexcel4][$x];
 					if ($_POST[cuentanicsp][$x] != '') {
@@ -828,7 +828,7 @@ date_default_timezone_set("America/Bogota");
 				$consec = '1';
 				$sql = "insert into comprobante_cab(numerotipo, tipo_comp, fecha, concepto, total,total_debito,total_credito,diferencia,estado) values ('$consec','103','2018-01-01','Comprobante inicial NICSP',0,0,0,0,'1')";
 				mysql_query($sql, $link);
-				for ($x = 0; $x < count($_POST[dexcelc]); $x += 2) {
+				for ($x = 0; $x < count(is_array($_POST[dexcelc] ?? null) ? $_POST[dexcelc] : []); $x += 2) {
 					$valdebito = $_POST[dexcel4][$x];
 					$valcredito = $_POST[dexcel5][$x];
 					if ($_POST[dexcelc][$x] != '') {

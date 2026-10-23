@@ -3,7 +3,7 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -245,7 +245,7 @@ date_default_timezone_set("America/Bogota");
 			$_POST['dcuentatras'] = array();
 			$sqlr = "SELECT * FROM contparametroscierrecostos";
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($res)) {
+			while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 				$_POST['dcuentacerrar'][] = $row[0];
 				$_POST['dcuentacierre'][] = $row[1];
 				$_POST['dcuentatras'][] = $row[2];
@@ -365,7 +365,7 @@ date_default_timezone_set("America/Bogota");
 								<td class='titulos2'>Cuenta Traslado</td>
 								<td class='titulos2' style='width:5%;'>Eliminar</td>
 							</tr>";
-			$numctas = count($_POST['dcuentacierre']);
+			$numctas = count(is_array($_POST['dcuentacierre'] ?? null) ? $_POST['dcuentacierre'] : []);
 			echo "<script>document.getElementById('cotcant').value=$numctas;</script>";
 			$co = "saludo1a";
 			$co2 = "saludo2";
@@ -391,7 +391,7 @@ date_default_timezone_set("America/Bogota");
 			//****CUENTA_COSTOS_CREDITO
 			$sqlr = "delete from contparametroscierrecostos   ";
 			mysqli_query($linkbd, $sqlr);
-			$numctas = count($_POST['dcuentacierre']);
+			$numctas = count(is_array($_POST['dcuentacierre'] ?? null) ? $_POST['dcuentacierre'] : []);
 			for ($x = 0; $x < $numctas; $x++) {
 				$sqlr = "insert into contparametroscierrecostos (cuentacerrar, cuentacierre, cuentatras) values ('" . $_POST['dcuentacerrar'][$x] . "','" . $_POST['dcuentacierre'][$x] . "','" . $_POST['dcuentatras'][$x] . "') ";
 				if (!mysqli_query($linkbd, $sqlr)) {

@@ -11,7 +11,7 @@ require "validaciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
@@ -127,7 +127,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "Select * from meses where estado='S' ";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							$i = $row[0];
 							echo "<option value=$row[0] ";
 							if ($i == $_POST['periodo1']) {
@@ -154,7 +154,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlrAnio =  "SELECT anio FROM admbloqueoanio WHERE bloqueado='N' ORDER BY anio DESC";
 						$respAnio = mysqli_query($linkbd, $sqlrAnio);
-						while ($rowAnio = mysqli_fetch_row($respAnio)) {
+						while ($rowAnio = ($respAnio ? mysqli_fetch_row($respAnio) : null)) {
 							$i = $rowAnio[0];
 							echo "<option value=$rowAnio[0] ";
 							if ($i == $_POST['anio']) {
@@ -173,7 +173,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "Select * from dominios where nombre_dominio='ORDENA_LIBROS' order by valor_inicial ";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							$i = $row[0];
 							echo "<option value=$row[0] ";
 							if ($i == $_POST['orden']) {
@@ -227,7 +227,7 @@ date_default_timezone_set("America/Bogota");
 						$cuentainicial = '';
 						//echo $sqlr;
 						$res = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 							if ($row[1] != $compdif) {
 								$aux = $iter;
 								$iter = $iter2;
@@ -302,7 +302,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 						$cuentainicial = '';
 						//echo $sqlr;
 						$res = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 							if ($row[1] != $compdif) {
 								$aux = $iter;
 								$iter = $iter2;
@@ -366,7 +366,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\">
 						$cuentainicial = '';
 						//echo $sqlr;
 						$res = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 							if ($row[1] != $compdif) {
 								$aux = $iter;
 								$iter = $iter2;

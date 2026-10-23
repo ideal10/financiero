@@ -9,7 +9,7 @@
     ini_set('display_startup_errors', '1');
     error_reporting(E_ALL);*/
 
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
     class Plantilla{
         private $linkbd;
@@ -20,19 +20,19 @@
         }
         public function selectFormatos(){
             $sql = "SELECT * FROM contexogenaformatos ORDER BY id";
-            $arrData = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $arrData = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
             return $arrData;
         }
         public function selectData(){
             $sql = "SELECT codigo,nombre,formato
             FROM contexogenaconceptos
             ORDER BY id";
-            $arrData = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $arrData = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
             return $arrData;
         }
         public function selectColumns(){
             $sql = "SELECT * FROM contexogenacolumnas ORDER BY id";
-            $arrData = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
+            $arrData = (($__q = mysqli_query($this->linkbd, $sql)) ? mysqli_fetch_all($__q, MYSQLI_ASSOC) : []);
             return $arrData;
         }
     }
@@ -257,7 +257,7 @@
 
     //Formatos
     if(!empty($requestForm)){
-        $total = count($requestForm);
+        $total = count(is_array($requestForm ?? null) ? $requestForm : []);
         $row = 4;
         for ($i=0; $i < $total ; $i++) {
             $objPHPExcel->getSheet(0)
@@ -268,7 +268,7 @@
     }
     //Conceptos
     if(!empty($request)){
-        $total = count($request);
+        $total = count(is_array($request ?? null) ? $request : []);
         $row = 4;
         for ($i=0; $i < $total ; $i++) {
             $objPHPExcel->getSheet(1)
@@ -280,7 +280,7 @@
     }
     //Columnas
     if(!empty($requestCol)){
-        $total = count($requestCol);
+        $total = count(is_array($requestCol ?? null) ? $requestCol : []);
         $row = 4;
         for ($i=0; $i < $total ; $i++) {
             $objPHPExcel->getSheet(2)

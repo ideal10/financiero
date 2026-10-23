@@ -9,7 +9,7 @@ require 'funciones.inc';
 $linkbd_v7 = conectar_v7();
 $linkbd_v7->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 $_POST['fecha'] = isset($_POST['fecha']) && $_POST['fecha'] != "" ? $_POST['fecha'] : "01/01/" . date("Y");
 $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['fecha2'] : date("d/m/Y");
@@ -677,7 +677,7 @@ if (!checkPermisoLegacy("w", "cont-balancepruebanicsp")) {
                         $niveles = array();
                         $sqlr = "Select * from nivelesctas  where estado='S' order by id_nivel";
                         $resp = mysqli_query($linkbd_v7, $sqlr);
-                        while ($row = mysqli_fetch_row($resp)) {
+                        while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
                             $niveles[] = $row[4];
                             if ($row[0] == $_POST['nivel']) {
                                 echo "<option value=$row[0] SELECTED>$row[0]</option>";
@@ -780,7 +780,7 @@ if (!checkPermisoLegacy("w", "cont-balancepruebanicsp")) {
                             //$sqlr="select *from pptouniejecu where estado='S' AND  entidad='N'";
                             $sqlr = "SELECT codigo, base, nombre, usuario FROM redglobal WHERE tipo = 'EX' AND contabilidad = 'S' ORDER BY id";
                             $res = mysqli_query($linkbd_v7, $sqlr);
-                            while ($row = mysqli_fetch_row($res)) {
+                            while ($row = ($res ? mysqli_fetch_row($res) : null)) {
                                 if ($_POST['cc'] == $row[0]) {
                                     echo "<option value='$row[0]' SELECTED> $row[0] - $row[2]</option>";
                                     $_POST['baseext'] = $row[1];
@@ -811,7 +811,7 @@ if (!checkPermisoLegacy("w", "cont-balancepruebanicsp")) {
                             $usuarioBase = '';
                             $sqlrCentral = "SELECT base, usuario FROM redglobal WHERE tipo = 'IN'";
                             $resCentral = mysqli_query($linkbd_v7, $sqlrCentral);
-                            $rowCentral = mysqli_fetch_row($resCentral);
+                            $rowCentral = ($resCentral ? mysqli_fetch_row($resCentral) : null);
                             $baseCentral = $rowCentral[0];
                             $usuarioBase = $rowCentral[1];
                         }
@@ -829,7 +829,7 @@ if (!checkPermisoLegacy("w", "cont-balancepruebanicsp")) {
                                 <?php
                                 $sql = "Select * from centrocosto where estado='S' AND  entidad='S'";
                                 $query = mysqli_query($linkbd_v7, $sql);
-                                while ($row = mysqli_fetch_array($query)) {
+                                while ($row = ($query ? mysqli_fetch_array($query) : null)) {
                                     echo "<label for='" . $row[0] . "'>
 													<input type='checkbox' class='" . $row[0] . "' id='$row[0]' name='tipocc'/>$row[0] - " . utf8_encode($row[1]) . " </label>";
                                 }
@@ -858,7 +858,7 @@ if (!checkPermisoLegacy("w", "cont-balancepruebanicsp")) {
             {
                 $resultado = "";
                 if (isset($arreglo)) {
-                    $tamArreglo = count($arreglo);
+                    $tamArreglo = count(is_array($arreglo ?? null) ? $arreglo : []);
                     if ($tamArreglo > 0) {
                         $resultado = " and (";
                     } else {
@@ -894,7 +894,7 @@ if (!checkPermisoLegacy("w", "cont-balancepruebanicsp")) {
 
                 $sqlrcc = "select id_cc from centrocosto where entidad='N'";
                 $rescc = mysqli_query($linkbd_v7, $sqlrcc);
-                while ($rowcc = mysqli_fetch_row($rescc)) {
+                while ($rowcc = ($rescc ? mysqli_fetch_row($rescc) : null)) {
                     $critcons2 .= " and comprobante_det.centrocosto <> '$rowcc[0]' ";
                 }
 
@@ -935,7 +935,7 @@ if (!checkPermisoLegacy("w", "cont-balancepruebanicsp")) {
                 //Borrar el balance de prueba anterior
                 $sqlr2 = "select distinct digitos, posiciones from nivelesctas where estado='S' ORDER BY id_nivel DESC ";
                 $resn = mysqli_query($linkbd_v7, $sqlr2);
-                $rown = mysqli_fetch_row($resn);
+                $rown = ($resn ? mysqli_fetch_row($resn) : null);
                 $nivmax = $rown[0];
                 $dignivmax = $rown[1];
                 //continuar**** creacion balance de prueba
@@ -962,7 +962,7 @@ if (!checkPermisoLegacy("w", "cont-balancepruebanicsp")) {
 
                     $sqrlRev = "SELECT tipo_comp, numerotipo FROM comprobante_cab WHERE tipo_comp > 2000 AND fecha between '$fechaf1' AND '$fechaf2' AND estado = '1' ORDER BY tipo_comp, numerotipo";
                     $resRev = mysqli_query($linkbd_v7, $sqrlRev);
-                    while ($rowRev = mysqli_fetch_row($resRev)) {
+                    while ($rowRev = ($resRev ? mysqli_fetch_row($resRev) : null)) {
                         array_push($docReversados, "{$rowRev[0]} {$rowRev[1]}");
                         array_push($docReversados, ($rowRev[0] - 2000) . " " . $rowRev[1]);
                     }
@@ -972,7 +972,7 @@ if (!checkPermisoLegacy("w", "cont-balancepruebanicsp")) {
                 //echo $sqlr2;
                 $pctas = array();
                 $pctasb[] = array();
-                while ($row = mysqli_fetch_row($rescta)) {
+                while ($row = ($rescta ? mysqli_fetch_row($rescta) : null)) {
                     $pctas[] = $row[0];
                     $pctasb["$row[0]"][0] = $row[0];
                     $pctasb["$row[0]"][1] = 0;
@@ -1019,7 +1019,7 @@ if (!checkPermisoLegacy("w", "cont-balancepruebanicsp")) {
                     $usuarios = [];
                     $sqlrBases = "SELECT base, usuario FROM redglobal WHERE contabilidad = 'S'";
                     $resBases = mysqli_query($linkbd_v7, $sqlrBases);
-                    while ($rowBases = mysqli_fetch_row($resBases)) {
+                    while ($rowBases = ($resBases ? mysqli_fetch_row($resBases) : null)) {
                         array_push($bases, $rowBases[0]);
                         array_push($usuarios, $rowBases[1]);
                     }
@@ -1028,14 +1028,14 @@ if (!checkPermisoLegacy("w", "cont-balancepruebanicsp")) {
                         $linkmulti = conectar_Multi($base, $usuarios[$clave]);
                         $linkmulti->set_charset("utf8");
                         $res = mysqli_query($linkmulti, $sqlr3);
-                        while ($row = mysqli_fetch_row($res)) {
+                        while ($row = ($res ? mysqli_fetch_row($res) : null)) {
                             $pctasb["$row[0]"][0] = $row[0];
                             $pctasb["$row[0]"][2] += $row[1];
                             $pctasb["$row[0]"][3] += $row[2];
                         }
                     }
                 } else {
-                    while ($row = mysqli_fetch_row($res)) {
+                    while ($row = ($res ? mysqli_fetch_row($res) : null)) {
                         $pctasb["$row[0]"][0] = $row[0];
                         $pctasb["$row[0]"][2] = $row[1];
                         $pctasb["$row[0]"][3] = $row[2];
@@ -1075,7 +1075,7 @@ if (!checkPermisoLegacy("w", "cont-balancepruebanicsp")) {
                 /* if($_POST['consolidado'] == '1')
                             {
                                 $res = mysqli_query($linkbd_v7, $sqlr3);
-                                while ($row = mysqli_fetch_row($res))
+                                while ($row = ($res ? mysqli_fetch_row($res) : null))
                                 {
                                     //echo $row[0]." -> ".$row[1]."<br>";
                                     $pctasb["$row[0]"][0]=$row[0];
@@ -1085,7 +1085,7 @@ if (!checkPermisoLegacy("w", "cont-balancepruebanicsp")) {
 
                                 $res = mysqli_query($linkbd_concejo_v7, $sqlr3);
 
-                                while ($row = mysqli_fetch_row($res))
+                                while ($row = ($res ? mysqli_fetch_row($res) : null))
                                 {
                                     $pctasb["$row[0]"][0]=$row[0];
                                     $pctasb["$row[0]"][2]+=$row[1];
@@ -1093,7 +1093,7 @@ if (!checkPermisoLegacy("w", "cont-balancepruebanicsp")) {
                                 }
 
                                 $res = mysqli_query($linkbd_personeria_v7, $sqlr3);
-                                while ($row = mysqli_fetch_row($res))
+                                while ($row = ($res ? mysqli_fetch_row($res) : null))
                                 {
                                     $pctasb["$row[0]"][0]=$row[0];
                                     $pctasb["$row[0]"][2]+=$row[1];
@@ -1101,7 +1101,7 @@ if (!checkPermisoLegacy("w", "cont-balancepruebanicsp")) {
                                 }
 
                                 $res = mysqli_query($linkbd_servicios_v7, $sqlr3);
-                                while ($row = mysqli_fetch_row($res))
+                                while ($row = ($res ? mysqli_fetch_row($res) : null))
                                 {
                                     $pctasb["$row[0]"][0]=$row[0];
                                     $pctasb["$row[0]"][2]+=$row[1];
@@ -1109,7 +1109,7 @@ if (!checkPermisoLegacy("w", "cont-balancepruebanicsp")) {
                                 }
 
                                 $res = mysqli_query($linkbd_regalias_v7, $sqlr3);
-                                while ($row = mysqli_fetch_row($res))
+                                while ($row = ($res ? mysqli_fetch_row($res) : null))
                                 {
                                     $pctasb["$row[0]"][0]=$row[0];
                                     $pctasb["$row[0]"][2]+=$row[1];
@@ -1118,7 +1118,7 @@ if (!checkPermisoLegacy("w", "cont-balancepruebanicsp")) {
                             }
                             else
                             {
-                                while ($row = mysqli_fetch_row($res))
+                                while ($row = ($res ? mysqli_fetch_row($res) : null))
                                 {
                                     $pctasb["$row[0]"][0]=$row[0];
                                     $pctasb["$row[0]"][2]=$row[1];
@@ -1129,7 +1129,7 @@ if (!checkPermisoLegacy("w", "cont-balancepruebanicsp")) {
 
                 $sqlrTipoComp = "SELECT codigo FROM tipo_comprobante WHERE codigo=102";
                 $resTipoComp = mysqli_query($linkbd_v7, $sqlrTipoComp);
-                $rowTipoComp = mysqli_fetch_row($resTipoComp);
+                $rowTipoComp = ($resTipoComp ? mysqli_fetch_row($resTipoComp) : null);
                 if ($rowTipoComp[0] != '') {
                     $tipo_comp = 102;
                 } else {
@@ -1169,7 +1169,7 @@ if (!checkPermisoLegacy("w", "cont-balancepruebanicsp")) {
                     $usuarios = [];
                     $sqlrBases = "SELECT base, usuario FROM redglobal WHERE contabilidad = 'S'";
                     $resBases = mysqli_query($linkbd_v7, $sqlrBases);
-                    while ($rowBases = mysqli_fetch_row($resBases)) {
+                    while ($rowBases = ($resBases ? mysqli_fetch_row($resBases) : null)) {
                         array_push($bases, $rowBases[0]);
                         array_push($usuarios, $rowBases[1]);
                     }
@@ -1177,13 +1177,13 @@ if (!checkPermisoLegacy("w", "cont-balancepruebanicsp")) {
                         $linkmulti = conectar_Multi($base, $usuarios[$clave]);
                         $linkmulti->set_charset("utf8");
                         $res = mysqli_query($linkmulti, $sqlr3);
-                        while ($row = mysqli_fetch_row($res)) {
+                        while ($row = ($res ? mysqli_fetch_row($res) : null)) {
                             $pctasb["$row[0]"][0] = $row[0];
                             $pctasb["$row[0]"][1] += $row[1];
                         }
                     }
                 } else {
-                    while ($row = mysqli_fetch_row($res)) {
+                    while ($row = ($res ? mysqli_fetch_row($res) : null)) {
                         $pctasb["$row[0]"][0] = $row[0];
                         $pctasb["$row[0]"][1] = $row[1];
                     }
@@ -1225,7 +1225,7 @@ if (!checkPermisoLegacy("w", "cont-balancepruebanicsp")) {
                 /* if($_POST['consolidado'] == '1')
                             {
                                 $res = mysqli_query($linkbd_v7, $sqlr3);
-                                while ($row = mysqli_fetch_row($res))
+                                while ($row = ($res ? mysqli_fetch_row($res) : null))
                                 {
                                     $pctasb["$row[0]"][0]=$row[0];
                                     $pctasb["$row[0]"][1]=$row[1];
@@ -1233,28 +1233,28 @@ if (!checkPermisoLegacy("w", "cont-balancepruebanicsp")) {
 
                                  $res = mysqli_query($linkbd_concejo_v7, $sqlr3);
 
-                                while ($row = mysqli_fetch_row($res))
+                                while ($row = ($res ? mysqli_fetch_row($res) : null))
                                 {
                                     $pctasb["$row[0]"][0]=$row[0];
                                     $pctasb["$row[0]"][1]+=$row[1];
                                 }
 
                                 $res = mysqli_query($linkbd_personeria_v7, $sqlr3);
-                                while ($row = mysqli_fetch_row($res))
+                                while ($row = ($res ? mysqli_fetch_row($res) : null))
                                 {
                                     $pctasb["$row[0]"][0]=$row[0];
                                     $pctasb["$row[0]"][1]+=$row[1];
                                 }
 
                                 $res = mysqli_query($linkbd_servicios_v7, $sqlr3);
-                                while ($row = mysqli_fetch_row($res))
+                                while ($row = ($res ? mysqli_fetch_row($res) : null))
                                 {
                                     $pctasb["$row[0]"][0]=$row[0];
                                     $pctasb["$row[0]"][1]+=$row[1];
                                 }
 
                                 $res = mysqli_query($linkbd_regalias_v7, $sqlr3);
-                                while ($row = mysqli_fetch_row($res))
+                                while ($row = ($res ? mysqli_fetch_row($res) : null))
                                 {
                                     $pctasb["$row[0]"][0]=$row[0];
                                     $pctasb["$row[0]"][1]+=$row[1];
@@ -1262,7 +1262,7 @@ if (!checkPermisoLegacy("w", "cont-balancepruebanicsp")) {
                             }
                             else
                             {
-                                while ($row = mysqli_fetch_row($res))
+                                while ($row = ($res ? mysqli_fetch_row($res) : null))
                                 {
                                     $pctasb["$row[0]"][0]=$row[0];
                                     $pctasb["$row[0]"][1]=$row[1];
@@ -1311,7 +1311,7 @@ if (!checkPermisoLegacy("w", "cont-balancepruebanicsp")) {
                         $usuarios = [];
                         $sqlrBases = "SELECT base, usuario FROM redglobal WHERE contabilidad = 'S'";
                         $resBases = mysqli_query($linkbd_v7, $sqlrBases);
-                        while ($rowBases = mysqli_fetch_row($resBases)) {
+                        while ($rowBases = ($resBases ? mysqli_fetch_row($resBases) : null)) {
                             array_push($bases, $rowBases[0]);
                             array_push($usuarios, $rowBases[1]);
                         }
@@ -1320,13 +1320,13 @@ if (!checkPermisoLegacy("w", "cont-balancepruebanicsp")) {
                             $linkmulti = conectar_Multi($base, $usuarios[$clave]);
                             $linkmulti->set_charset("utf8");
                             $res = mysqli_query($linkmulti, $sqlr3);
-                            while ($row = mysqli_fetch_row($res)) {
+                            while ($row = ($res ? mysqli_fetch_row($res) : null)) {
                                 $pctasb["$row[0]"][0] = $row[0];
                                 $pctasb["$row[0]"][1] += $row[1];
                             }
                         }
                     } else {
-                        while ($row = mysqli_fetch_row($res)) {
+                        while ($row = ($res ? mysqli_fetch_row($res) : null)) {
                             $pctasb["$row[0]"][0] = $row[0];
                             $pctasb["$row[0]"][1] += $row[1];
                         }
@@ -1368,7 +1368,7 @@ if (!checkPermisoLegacy("w", "cont-balancepruebanicsp")) {
                     /* if($_POST['consolidado'] == '1')
                                    {
                                        $res = mysqli_query($linkbd_v7, $sqlr3);
-                                       while ($row = mysqli_fetch_row($res))
+                                       while ($row = ($res ? mysqli_fetch_row($res) : null))
                                        {
                                            $pctasb["$row[0]"][0]=$row[0];
                                            $pctasb["$row[0]"][1]+=$row[1];
@@ -1376,28 +1376,28 @@ if (!checkPermisoLegacy("w", "cont-balancepruebanicsp")) {
 
                                        $res = mysqli_query($linkbd_concejo_v7, $sqlr3);
 
-                                       while ($row = mysqli_fetch_row($res))
+                                       while ($row = ($res ? mysqli_fetch_row($res) : null))
                                        {
                                            $pctasb["$row[0]"][0]=$row[0];
                                            $pctasb["$row[0]"][1]+=$row[1];
                                        }
 
                                        $res = mysqli_query($linkbd_personeria_v7, $sqlr3);
-                                       while ($row = mysqli_fetch_row($res))
+                                       while ($row = ($res ? mysqli_fetch_row($res) : null))
                                        {
                                            $pctasb["$row[0]"][0]=$row[0];
                                            $pctasb["$row[0]"][1]+=$row[1];
                                        }
 
                                        $res = mysqli_query($linkbd_servicios_v7, $sqlr3);
-                                       while ($row = mysqli_fetch_row($res))
+                                       while ($row = ($res ? mysqli_fetch_row($res) : null))
                                        {
                                            $pctasb["$row[0]"][0]=$row[0];
                                            $pctasb["$row[0]"][1]+=$row[1];
                                        }
 
                                        $res = mysqli_query($linkbd_regalias_v7, $sqlr3);
-                                       while ($row = mysqli_fetch_row($res))
+                                       while ($row = ($res ? mysqli_fetch_row($res) : null))
                                        {
                                            $pctasb["$row[0]"][0]=$row[0];
                                            $pctasb["$row[0]"][1]+=$row[1];
@@ -1405,7 +1405,7 @@ if (!checkPermisoLegacy("w", "cont-balancepruebanicsp")) {
                                    }
                                    else
                                    {
-                                       while ($row =mysqli_fetch_row($res))
+                                       while ($row =($res ? mysqli_fetch_row($res) : null))
                                        {
                                            $pctasb["$row[0]"][0]=$row[0];
                                            $pctasb["$row[0]"][1]+=$row[1];
@@ -1414,7 +1414,7 @@ if (!checkPermisoLegacy("w", "cont-balancepruebanicsp")) {
                 }
 
                 for ($y = 0; $y < $_POST['nivel']; $y++) {
-                    $lonc = count($pctasb);
+                    $lonc = count(is_array($pctasb ?? null) ? $pctasb : []);
                     //foreach($pctasb as $k => $valores )
                     $k = 0;
                     // echo "lonc:".$lonc;
@@ -1463,7 +1463,7 @@ if (!checkPermisoLegacy("w", "cont-balancepruebanicsp")) {
                 fputs($Descriptor1, "CODIGO;CUENTA;SALDO ANTERIOR;DEBITO;CREDITO;SALDO FINAL\r\n");
                 $co = 'zebra1';
                 $co2 = 'zebra2';
-                while ($row = mysqli_fetch_row($res)) {
+                while ($row = ($res ? mysqli_fetch_row($res) : null)) {
                     $negrilla = "style='font-weight:bold'";
                     $puntero = "";
                     $dobleclick = "";

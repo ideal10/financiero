@@ -8,7 +8,7 @@ require "funciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 $_POST['fecha'] = isset($_POST['fecha']) && $_POST['fecha'] != "" ? $_POST['fecha'] : "01/01/" . date("Y");
 $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['fecha2'] : date("d/m/Y");
@@ -101,7 +101,7 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
 			<?php
 			$sqlrDigitos = "SELECT SUM(digitos) FROM nivelesctas ";
 			$resDigitos = mysqli_query($linkbd, $sqlrDigitos);
-			$rowDigitos = mysqli_fetch_row($resDigitos);
+			$rowDigitos = ($resDigitos ? mysqli_fetch_row($resDigitos) : null);
 			$numdigitos = $rowDigitos[0];
 			$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 			if ($_POST['oculto']) {
@@ -132,10 +132,10 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
 				$res = mysqli_query($linkbd, $sqlr);
 				$co = "zebra1";
 				$co2 = "zebra2";
-				while ($row = mysqli_fetch_row($res)) {
+				while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 					$sqlr = "SELECT * FROM tipo_comprobante WHERE codigo=$row[1]";
 					$res2 = mysqli_query($linkbd, $sqlr);
-					$row2 = mysqli_fetch_row($res2);
+					$row2 = ($res2 ? mysqli_fetch_row($res2) : null);
 					switch ($row[1]) {
 						case '5':
 							$linkreflejar = "cont-recibocaja-reflejar.php";

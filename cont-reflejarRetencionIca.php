@@ -3,7 +3,7 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -196,14 +196,14 @@ date_default_timezone_set("America/Bogota");
 
 					$sqlbanco = "SELECT cuenta FROM tesobancosctas WHERE ncuentaban = '$row->banco'";
 					$resbanco = mysqli_query($linkbd, $sqlbanco);
-					$rowbanco = mysqli_fetch_row($resbanco);
+					$rowbanco = ($resbanco ? mysqli_fetch_row($resbanco) : null);
 					$cuentacbr = $rowbanco[0];
 
 					//********Comprobante contable sanciones
 					if($row->sanciones){
 						$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='00' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='00' AND tipo='C' AND fechainicial<='$row->fecha')";
 						$res2 = mysqli_query($linkbd, $sqlr2);
-						while ($row2 = mysqli_fetch_row($res2)) {
+						while ($row2 = ($res2 ? mysqli_fetch_row($res2) : null)) {
 							$vigentem = $row->vigencia;
 							if ($row2[3] == 'N') {
 								if ($row2[6] == 'S') {
@@ -228,7 +228,7 @@ date_default_timezone_set("America/Bogota");
 					if($row->intereses){
 						$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P16' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P16' AND tipo='C' AND fechainicial<='$row->fecha')";
 						$res2 = mysqli_query($linkbd, $sqlr2);
-						while ($row2 = mysqli_fetch_row($res2)) {
+						while ($row2 = ($res2 ? mysqli_fetch_row($res2) : null)) {
 							$vigentem = $row->vigencia;
 							if ($row2[3] == 'N') {
 								if ($row2[6] == 'S') {
@@ -256,7 +256,7 @@ date_default_timezone_set("America/Bogota");
 						if($row->valor > 0){
 							$sqlr2 = "SELECT * FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P11' AND tipo='C' AND fechainicial=(SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE estado='S' AND modulo='4' AND codigo='P11' AND tipo='C' AND fechainicial<='$row->fecha')";
 							$res2 = mysqli_query($linkbd, $sqlr2);
-							while ($row2 = mysqli_fetch_row($res2)) {
+							while ($row2 = ($res2 ? mysqli_fetch_row($res2) : null)) {
 								$vigentem = '2025';
 								if ($row2[3] == 'N') {
 									if ($row2[6] == 'S') {
@@ -307,7 +307,7 @@ date_default_timezone_set("America/Bogota");
 			}
 
 			$resp = mysqli_query($linkbd, $sqlr);
-			$ntr = mysqli_num_rows($resp);
+			$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 
 			$_POST['numtop'] = $ntr;
 
@@ -408,7 +408,7 @@ date_default_timezone_set("America/Bogota");
 								</tr>
 							</table>";
 				$nuncilumnas = 0;
-			} elseif (mysqli_num_rows($resp) == 0 || mysqli_num_rows($resp) == '0') {
+			} elseif (($resp ? mysqli_num_rows($resp) : 0) == 0 || ($resp ? mysqli_num_rows($resp) : 0) == '0') {
 				echo "
 							<table class='inicio'>
 								<tr>
@@ -416,7 +416,7 @@ date_default_timezone_set("America/Bogota");
 								</tr>
 							</table>";
 			} else {
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 
 					$ntr2 = $ntr;
 

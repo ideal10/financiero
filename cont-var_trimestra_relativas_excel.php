@@ -2,7 +2,7 @@
 	require_once 'PHPExcel/Classes/PHPExcel.php';
 	require "comun.inc";
 	require "funciones.inc";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$linkbd=conectar_v7(); 
 	$linkbd -> set_charset("utf8"); 
 	$objPHPExcel = new PHPExcel();
@@ -68,7 +68,7 @@
 	
 	$i=3;
 
-    for($xx=0; $xx<count($_POST['dcuentas']); $xx++)
+    for($xx=0; $xx<count(is_array($_POST['dcuentas'] ?? null) ? $_POST['dcuentas'] : []); $xx++)
     {
         $total = 0;
         $porcentaje = 0;

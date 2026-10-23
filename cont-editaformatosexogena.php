@@ -1,7 +1,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 $linkbd = conectar_v7();
@@ -141,21 +141,21 @@ $linkbd->set_charset("utf8");
 				//*****datos basicos *******
 				$sqlr = "select *from contexogenaforma_cab where codigo='$_GET[cod]'";
 				$res = mysqli_query($linkbd, $sqlr);
-				while ($row = mysqli_fetch_row($res)) {
+				while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 					$_POST['codigo'] = $row[0];
 					$_POST['nombre'] = $row[1];
 				}
 				//*****datos terceros *******
 				$sqlr = "select *from contexogenaforma_basicos where codigo='$_GET[cod]'";
 				$res = mysqli_query($linkbd, $sqlr);
-				while ($row = mysqli_fetch_row($res)) {
+				while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 					$_POST['listadatos'][] = $row[1];
 				}
 
 				//*****campos *******
 				$sqlr = "select *from contexogenaforma_campos where codigo='$_GET[cod]'";
 				$res = mysqli_query($linkbd, $sqlr);
-				while ($row = mysqli_fetch_row($res)) {
+				while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 					$_POST['idcampos'][] = $row[1];
 					$_POST['dcampos'][] = $row[2];
 					$_POST['dvalores'][] = $row[3];
@@ -163,17 +163,17 @@ $linkbd->set_charset("utf8");
 				//*****conceptos *******
 				$sqlr = "select *from contexogenaforma_det where codigo='$_GET[cod]'";
 				$res = mysqli_query($linkbd, $sqlr);
-				while ($row = mysqli_fetch_row($res)) {
+				while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 					$_POST['dcuentas'][] = $row[1];
 					$sqlr = "select *from contexogenaconce_cab where codigo='$row[1]' ";
 					$resc = mysqli_query($linkbd, $sqlr);
-					while ($rowc = mysqli_fetch_row($resc))
+					while ($rowc = ($resc ? mysqli_fetch_row($resc) : null))
 						$_POST['dncuentas'][] = $rowc[1];
 				}
 				//*****CONCEPTOS - CAMPOS *******
 				$sqlr = "select *from contexogenaforma_campos_conce where codigo='$_GET[cod]'";
 				$res = mysqli_query($linkbd, $sqlr);
-				while ($row = mysqli_fetch_row($res)) {
+				while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 					$_POST['camposvar'][] = $row[1];
 					$_POST['didconc'][] = $row[2];
 					$_POST['didcuentas'][] = $row[3];
@@ -236,7 +236,7 @@ $linkbd->set_charset("utf8");
 								if ($resp > 0) {
 									$cont = 0;
 									$_POST['total'] = 0;
-									$nrow = mysqli_num_rows($resp);
+									$nrow = ($resp ? mysqli_num_rows($resp) : 0);
 									while ($cont < $nrow) {
 										//   $comentario=mysqli_result($resp,$cont,('Comment'));
 										//   $campo=mysqli_result($resp,$cont,('Field'));
@@ -329,7 +329,7 @@ $linkbd->set_charset("utf8");
 									//echo "numero ".$_POST[cuentacierre];	 		 
 									$_POST['agregadet'] = 0;
 								}
-								$numctas = count($_POST['dcampos']);
+								$numctas = count(is_array($_POST['dcampos'] ?? null) ? $_POST['dcampos'] : []);
 								//echo "numero ".$numctas;
 								$co = "saludo1";
 								$co2 = "saludo2";
@@ -362,7 +362,7 @@ $linkbd->set_charset("utf8");
 
 											$sqlr = "select *from contexogenaconce_cab where estado='S' ORDER BY codigo";
 											$res = mysqli_query($linkbd, $sqlr);
-											while ($row = mysqli_fetch_row($res)) {
+											while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 												echo "<option value=$row[0] ";
 												$i = $row[0];
 
@@ -432,7 +432,7 @@ $linkbd->set_charset("utf8");
 									//echo "numero ".$_POST[cuentacierre];	 		 
 									$_POST['agregadet'] = 0;
 								}
-								$numctas = count($_POST['dcuentas']);
+								$numctas = count(is_array($_POST['dcuentas'] ?? null) ? $_POST['dcuentas'] : []);
 								//echo "numero ".$numctas;
 								$co = "saludo1";
 								$co2 = "saludo2";
@@ -464,7 +464,7 @@ $linkbd->set_charset("utf8");
 									<td class="titulos2">Campo</td>
 								</tr>
 								<?php
-								$numctas = count($_POST['dcuentas']);
+								$numctas = count(is_array($_POST['dcuentas'] ?? null) ? $_POST['dcuentas'] : []);
 								//echo "numero ".$numctas;
 								$co = "saludo1";
 								$co2 = "saludo2";
@@ -473,7 +473,7 @@ $linkbd->set_charset("utf8");
 									$nombreconc = strtoupper($_POST['dncuentas'][$x]);
 									$sqlr = "select *from contexogenaconce_det where codigo='" . $_POST['dcuentas'][$x] . "'";
 									$res = mysqli_query($linkbd, $sqlr);
-									while ($row = mysqli_fetch_row($res)) {
+									while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 										$ncuenta = buscacuentacont($row[1]);
 										echo "<tr class=$co><td><input type='hidden' name='didconc[]' value='" . $row[0] . "'> " . $row[0] . "</td><td ><input type='hidden' name='didnconc[]' value='" . $nombreconc . "'> " . $nombreconc . "</td><td><input type='hidden' name='didcuentas[]' value='" . $row[1] . "'> " . $row[1] . "</td><td><input type='hidden' name='didncuentas[]' value='" . $ncuenta . "'> " . $ncuenta . "</td>";
 										echo "<td>";
@@ -482,7 +482,7 @@ $linkbd->set_charset("utf8");
 										if ($_POST['camposvar'][$contsel] == '')
 											echo "SELECTED";
 										echo '>Seleccione...</option>';
-										$numctas = count($_POST['dcampos']);
+										$numctas = count(is_array($_POST['dcampos'] ?? null) ? $_POST['dcampos'] : []);
 										for ($y = 0; $y < $numctas; $y++) {
 											echo "<option value='" . $_POST['idcampos'][$y] . "'";
 											if ($_POST['camposvar'][$contsel] == $_POST['idcampos'][$y])
@@ -508,7 +508,7 @@ $linkbd->set_charset("utf8");
 				<?php
 				$sqlr = "update contexogenaforma_cab set nombre='" . $_POST['nombre'] . "' where codigo='" . $_POST['codigo'] . "'";
 				if (mysqli_query($linkbd, $sqlr)) {
-					$numctas = count($_POST['dcampos']);
+					$numctas = count(is_array($_POST['dcampos'] ?? null) ? $_POST['dcampos'] : []);
 					$sqlr = "delete from contexogenaforma_campos where codigo='" . $_POST['codigo'] . "'";
 					mysqli_query($linkbd, $sqlr);
 					//echo "numero ".$numctas;
@@ -530,7 +530,7 @@ $linkbd->set_charset("utf8");
 						}
 					}
 					//**** DATOS BASICOS ***********
-					$numctas = count($_POST['comentarios']);
+					$numctas = count(is_array($_POST['comentarios'] ?? null) ? $_POST['comentarios'] : []);
 					$sqlr = "delete from contexogenaforma_basicos where codigo='" . $_POST['codigo'] . "'";
 					mysqli_query($linkbd, $sqlr);
 					//echo "numero ".$numctas;
@@ -556,7 +556,7 @@ $linkbd->set_charset("utf8");
 					//************ ALMACENA CONCEPTOS ************
 					$sqlr = "delete from contexogenaforma_det where codigo='" . $_POST['codigo'] . "'";
 					mysqli_query($linkbd, $sqlr);
-					$numctas = count($_POST['dcuentas']);
+					$numctas = count(is_array($_POST['dcuentas'] ?? null) ? $_POST['dcuentas'] : []);
 					for ($x = 0; $x < $numctas; $x++) {
 						// echo "<div><div>sqlr:".$sqlr."</div></div>";
 						$sqlr = "insert into contexogenaforma_det (codigo, concepto,tipo,estado) values ('" . $_POST['codigo'] . "','" . $_POST['dcuentas'][$x] . "','','S') ";
@@ -576,7 +576,7 @@ $linkbd->set_charset("utf8");
 					//**********ALMACENA PARAMETRIZACION CAMPOS CONCEPTOS **************
 					$sqlr = "delete from contexogenaforma_campos_conce where codigo='" . $_POST['codigo'] . "'";
 					mysqli_query($linkbd, $sqlr);
-					$numctas = count($_POST['didconc']);
+					$numctas = count(is_array($_POST['didconc'] ?? null) ? $_POST['didconc'] : []);
 					for ($x = 0; $x < $numctas; $x++) {
 						// echo "<div><div>sqlr:".$sqlr."</div></div>";
 						$sqlr = "insert into contexogenaforma_campos_conce (codigo, codcampo, concepto,cuenta,estado) values ('" . $_POST['codigo'] . "','" . $_POST['camposvar'][$x] . "','" . $_POST['didconc'][$x] . "','" . $_POST['didcuentas'][$x] . "','S') ";

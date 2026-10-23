@@ -9,7 +9,7 @@ require 'funcionesSP.inc.php';
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 if (!checkPermisoLegacy("w", "cont-buscacomprobantes.php")) {
     header("location: index2");
@@ -478,10 +478,10 @@ if (!checkPermisoLegacy("w", "cont-buscacomprobantes.php")) {
 
         $sqlrRev = "SELECT tipo_comp, numerotipo FROM comprobante_cab WHERE numerotipo = '" . $_GET['num_compro'] . "' AND tipo_comp = '$tipo_compRev'";
         $resRev = mysqli_query($linkbd, $sqlrRev);
-        $numRows = mysqli_num_rows($resRev);
+        $numRows = ($resRev ? mysqli_num_rows($resRev) : 0);
         $colorRev = '';
         if ($numRows > 0) {
-            $rowRev = mysqli_fetch_row($resRev);
+            $rowRev = ($resRev ? mysqli_fetch_row($resRev) : null);
             $_POST['estadoRev'] = $rowRev[0] . '-' . $rowRev[1];
             $colorRev = " style='background-color:#aa0000 ; color:#fff'";
         }
@@ -502,7 +502,7 @@ if (!checkPermisoLegacy("w", "cont-buscacomprobantes.php")) {
         $_POST['estado'] = "";
         $sqlr = "SELECT * FROM comprobante_cab WHERE tipo_comp = '" . $_POST['tipocomprobante'] . "' $consulta ORDER BY numerotipo DESC";
         $res = mysqli_query($linkbd, $sqlr);
-        $r = mysqli_fetch_row($res);
+        $r = ($res ? mysqli_fetch_row($res) : null);
         $_POST['maximo'] = $r[1];
         if (isset($_GET['num_compro'])) {
             $_POST['ncomp'] = $_GET['num_compro'];
@@ -534,7 +534,7 @@ if (!checkPermisoLegacy("w", "cont-buscacomprobantes.php")) {
         $ndet = $_POST['ncomp'];
         $sqlr = "SELECT * FROM comprobante_det WHERE tipo_comp = '$idet' AND numerotipo = '$ndet' ORDER BY id_det";
         $res2 = mysqli_query($linkbd, $sqlr);
-        while ($r2 = mysqli_fetch_row($res2)) {
+        while ($r2 = ($res2 ? mysqli_fetch_row($res2) : null)) {
             $_POST['dcuentas'][] = $r2[2];
             $nresul = buscacuenta($r2[2]);
             $_POST['dncuentas'][] = $nresul;
@@ -546,18 +546,18 @@ if (!checkPermisoLegacy("w", "cont-buscacomprobantes.php")) {
         }
         $sqlConsultaManual = "SELECT fijo FROM tipo_comprobante WHERE codigo = '" . $_POST['tipocomprobante'] . "'";
         $resConsultaManual = mysqli_query($linkbd, $sqlConsultaManual);
-        $rowConsultaManual = mysqli_fetch_row($resConsultaManual);
+        $rowConsultaManual = ($resConsultaManual ? mysqli_fetch_row($resConsultaManual) : null);
         $_POST['estadoFijo'] = $rowConsultaManual[0];
     } else {
         $sqlConsultaManual = "SELECT fijo FROM tipo_comprobante WHERE codigo = '" . $_POST['tipocomprobante'] . "'";
         $resConsultaManual = mysqli_query($linkbd, $sqlConsultaManual);
-        $rowConsultaManual = mysqli_fetch_row($resConsultaManual);
+        $rowConsultaManual = ($resConsultaManual ? mysqli_fetch_row($resConsultaManual) : null);
         $_POST['estadoFijo'] = $rowConsultaManual[0];
 
         if ($_POST['elimina'] == '' && $_POST['agregadet'] == '') {
             $sqlConsultaManual = "SELECT fijo FROM tipo_comprobante WHERE codigo = '" . $_POST['tipocomprobante'] . "'";
             $resConsultaManual = mysqli_query($linkbd, $sqlConsultaManual);
-            $rowConsultaManual = mysqli_fetch_row($resConsultaManual);
+            $rowConsultaManual = ($resConsultaManual ? mysqli_fetch_row($resConsultaManual) : null);
             $_POST['estadoFijo'] = $rowConsultaManual[0];
             $_POST['concepto'] = "";
             $_POST['total'] = "";
@@ -576,7 +576,7 @@ if (!checkPermisoLegacy("w", "cont-buscacomprobantes.php")) {
             $res = mysqli_query($linkbd, $sqlr);
             $color = '';
             $colorRev = '';
-            while ($r = mysqli_fetch_row($res)) {
+            while ($r = ($res ? mysqli_fetch_row($res) : null)) {
                 if ($_POST['oculto'] == 2) {
                     $_POST['fecha'] = $r[3];
                 }
@@ -599,10 +599,10 @@ if (!checkPermisoLegacy("w", "cont-buscacomprobantes.php")) {
 
                 $sqlrRev = "SELECT tipo_comp, numerotipo FROM comprobante_cab WHERE numerotipo = '" . $_POST['ncomp'] . "' AND tipo_comp = '$tipo_compRev'";
                 $resRev = mysqli_query($linkbd, $sqlrRev);
-                $numRows = mysqli_num_rows($resRev);
+                $numRows = ($resRev ? mysqli_num_rows($resRev) : 0);
 
                 if ($numRows > 0) {
-                    $rowRev = mysqli_fetch_row($resRev);
+                    $rowRev = ($resRev ? mysqli_fetch_row($resRev) : null);
                     $_POST['estadoRev'] = $rowRev[0] . '-' . $rowRev[1];
                     $colorRev = " style='background-color:#aa0000 ; color:#fff'";
                 }
@@ -620,7 +620,7 @@ if (!checkPermisoLegacy("w", "cont-buscacomprobantes.php")) {
             $_POST['ddebitos'] = array();
             $sqlr = "SELECT * FROM comprobante_det WHERE tipo_comp = '" . $_POST['tipocomprobante'] . "' AND numerotipo = '" . $_POST['ncomp'] . "' ORDER BY id_det";
             $res2 = mysqli_query($linkbd, $sqlr);
-            while ($r2 = mysqli_fetch_row($res2)) {
+            while ($r2 = ($res2 ? mysqli_fetch_row($res2) : null)) {
                 $_POST['dcuentas'][] = $r2[2];
                 $nresul = buscacuenta($r2[2]);
                 $_POST['dncuentas'][] = $nresul;
@@ -659,7 +659,7 @@ if (!checkPermisoLegacy("w", "cont-buscacomprobantes.php")) {
                         <?php
                         $sql = "SELECT * FROM categoria_compro WHERE estado='S' ORDER BY id";
                         $result = mysqli_query($linkbd, $sql);
-                        while ($row = mysqli_fetch_array($result)) {
+                        while ($row = ($result ? mysqli_fetch_array($result) : null)) {
                             // Verifica si el valor coincide con 'categoria' (nombre del select) o 'catcompro' (hidden)
                             $selected = ($_POST['categoria'] == $row[0] || $_POST['catcompro'] == $row[0]) ? 'SELECTED' : '';
                             echo "<option value='$row[0]' $selected>$row[1]</option>";
@@ -691,7 +691,7 @@ if (!checkPermisoLegacy("w", "cont-buscacomprobantes.php")) {
                         $movimientos["1"]["estado"] = "";
                         $movimientos["2"]["nombre"] = "2-Reversion";
                         $movimientos["2"]["estado"] = "";
-                        while ($row = mysqli_fetch_row($resultMov)) {
+                        while ($row = ($resultMov ? mysqli_fetch_row($resultMov) : null)) {
                             $mov = $movimientos[$row[0]]["nombre"];
                             $movimientos[$codMovimiento]["estado"] = "selected";
                             $state = $movimientos[$row[0]]["estado"];
@@ -717,7 +717,7 @@ if (!checkPermisoLegacy("w", "cont-buscacomprobantes.php")) {
                         <?php
                         $sqlr = "SELECT * FROM tipo_comprobante WHERE estado = 'S' AND id_cat = '" . $_POST['categoria'] . "' ORDER BY id_tipo";
                         $resp = mysqli_query($linkbd, $sqlr);
-                        while ($row = mysqli_fetch_row($resp)) {
+                        while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
                             $selected = ($_POST['tipocomprobante'] == $row[3] || $_POST['tipcomp'] == $row[3]) ? 'SELECTED' : '';
                             if ($selected) {
                                 $_POST['ntipocomp'] = $row[1];
@@ -951,7 +951,7 @@ if (!checkPermisoLegacy("w", "cont-buscacomprobantes.php")) {
                 $cuentacred = 0;
                 $cuentadeb = 0;
                 $diferencia = 0;
-                for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+                for ($x = 0; $x < count(is_array($_POST['dcuentas'] ?? null) ? $_POST['dcuentas'] : []); $x++) {
                     $lectura = "readonly ";
                     if ($_POST['tipocomprobante'] == "16" || $_POST['tipocomprobante'] == "102") {
                         $lectura = "'";
@@ -1014,7 +1014,7 @@ if (!checkPermisoLegacy("w", "cont-buscacomprobantes.php")) {
             if ($bloq >= 1) {
                 $sqlr = "SELECT fijo FROM tipo_comprobante WHERE codigo='" . $_POST['tipocomprobante'] . "'";
                 $res2 = mysqli_query($linkbd, $sqlr);
-                $rt = mysqli_fetch_row($res2);
+                $rt = ($res2 ? mysqli_fetch_row($res2) : null);
                 if ($rt[0] == 'N') //**** validacion tipo comprobante
                 {
                     $fechaf = $_POST['fecha'];
@@ -1025,7 +1025,7 @@ if (!checkPermisoLegacy("w", "cont-buscacomprobantes.php")) {
                         echo "<script>despliegamodalm('visible','3','Se ha modificado el encabezado con Exito');</script>";
                         $sqlr = "delete from comprobante_det where id_comp='" . $_POST['tipocomprobante'] . " " . $_POST['ncomp'] . "'";
                         mysqli_query($linkbd, $sqlr);
-                        for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+                        for ($x = 0; $x < count(is_array($_POST['dcuentas'] ?? null) ? $_POST['dcuentas'] : []); $x++) {
                             $sqlr = "insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('" . $_POST['tipocomprobante'] . " " . $_POST['ncomp'] . "', '" . $_POST['dcuentas'][$x] . "', '" . $_POST['dterceros'][$x] . "', '" . $_POST['dccs'][$x] . "', '" . $_POST['ddetalles'][$x] . "',''," . $_POST['ddebitos'][$x] . ", " . $_POST['dcreditos'][$x] . ", '1', '$vigusu')";
                             if (!mysqli_query($linkbd, $sqlr)) {
                                 echo "<table ><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la peticiï¿½n: <br><font color=red><b>$sqlr</b></font></p>";
@@ -1048,12 +1048,12 @@ if (!checkPermisoLegacy("w", "cont-buscacomprobantes.php")) {
             if ($bloq >= 1) {
                 $sqlr = "select fijo from tipo_comprobante where codigo = '" . $_POST['tipocomprobante'] . "'";
                 $res2 = mysqli_query($linkbd, $sqlr);
-                $rt = mysqli_fetch_row($res2);
+                $rt = ($res2 ? mysqli_fetch_row($res2) : null);
                 if ($rt[0] == 'N') //**** validacion tipo comprobante
                 {
                     $sqlr = "select * from comprobante_cab where tipo_comp = '" . $_POST['tipocomprobante'] . "'  ORDER BY numerotipo DESC";
                     $res = mysqli_query($linkbd, $sqlr);
-                    $r = mysqli_fetch_row($res);
+                    $r = ($res ? mysqli_fetch_row($res) : null);
                     $nuevocomp = $r[1] + 1;
                     $fechaf = $_POST['fecha'];
                     $sqlr = "insert into comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado) values ('$nuevocomp', '" . $_POST['tipocomprobante'] . "', '$fechaf', '" . $_POST['concepto'] . "', 0, '" . $_POST['cuentadeb2'] . "', '" . $_POST['cuentacred2'] . "', '" . $_POST['diferencia'] . "', '" . $_POST['estado'] . "')";
@@ -1061,7 +1061,7 @@ if (!checkPermisoLegacy("w", "cont-buscacomprobantes.php")) {
                         echo "<table><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petici?n: <br><font color=red><b>$sqlr</b></font></p>Ocurri? el siguiente problema:<br><pre></pre></center></td></tr></table>";
                     } else {
                         echo "<script>despliegamodalm('visible','3','Se ha Duplicado el Comprobante con Exito');</script>";
-                        for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+                        for ($x = 0; $x < count(is_array($_POST['dcuentas'] ?? null) ? $_POST['dcuentas'] : []); $x++) {
                             $sqlr = "insert into comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) values ('" . $_POST['tipocomprobante'] . " $nuevocomp', '" . $_POST['dcuentas'][$x] . "', '" . $_POST['dterceros'][$x] . "', '" . $_POST['dccs'][$x] . "', '" . $_POST['ddetalles'][$x] . "', '', " . $_POST['ddebitos'][$x] . ", " . $_POST['dcreditos'][$x] . ", '1', '" . $vigusu . "')";
                             if (!mysqli_query($linkbd, $sqlr)) {
                                 echo "<table ><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petici?n: <br><font color=red><b>$sqlr</b></font></p>";

@@ -12,7 +12,7 @@ require "validaciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 if (!checkPermisoLegacy("w", "cont-auxiliarescontabilidad")) {
 	header("location: index2");
@@ -125,7 +125,7 @@ if (!checkPermisoLegacy("w", "cont-auxiliarescontabilidad")) {
 						$sqlr = "SELECT * from tipo_comprobante  where estado='S' order by nombre";
 						// echo $sqlr;
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							$i = $row[3];
 							echo "<option value=$row[3] ";
 							if ($i == $_POST['tipocomprobante']) {
@@ -186,10 +186,10 @@ if (!checkPermisoLegacy("w", "cont-auxiliarescontabilidad")) {
 				$res = mysqli_query($linkbd, $sqlr);
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
-				while ($row = mysqli_fetch_row($res)) {
+				while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 					$sqlr = "SELECT *from tipo_comprobante where codigo=$row[2]";
 					$res2 = mysqli_query($linkbd, $sqlr);
-					$row2 = mysqli_fetch_row($res2);
+					$row2 = ($res2 ? mysqli_fetch_row($res2) : null);
 					$nt = buscatercero($row[13]);
 					$nc = buscacuenta($row[12]);
 					$ns = $saldant + $row[17] - $row[18];

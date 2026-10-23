@@ -8,7 +8,7 @@ require 'funciones.inc';
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 
 ?>
@@ -233,7 +233,7 @@ date_default_timezone_set("America/Bogota");
         if ($_POST['oculto'] == "8") {
             $sqlr = "SELECT * FROM centrocosto WHERE id_cc='" . $_POST['codigo'] . "'";
             $res = mysqli_query($linkbd, $sqlr);
-            $ntr = mysqli_num_rows($res);
+            $ntr = ($res ? mysqli_num_rows($res) : 0);
             if ($ntr > 0)
                 echo "
 							<script>

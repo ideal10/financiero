@@ -3,7 +3,7 @@
 	header("Content-Type: text/html;charset=utf8");
 	require_once 'PHPExcel/Classes/PHPExcel.php';
 	ini_set('max_execution_time',36000);
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$objPHPExcel = new PHPExcel();
 	//----Propiedades----
 	$objPHPExcel->getProperties()
@@ -66,7 +66,7 @@
 		$datos = $_SESSION['datos_nomia_egreso_excel'];
 	}
 
-	for($ii = 0; $ii<count($datos['fechas']); $ii++){
+	for($ii = 0; $ii<count(is_array($datos['fechas'] ?? null) ? $datos['fechas'] : []); $ii++){
 		$objPHPExcel->setActiveSheetIndex(0)
 		->setCellValue ("A$i", $datos['fechas'][$ii] ?? '')
 		->setCellValue ("B$i", $datos['tipocomps'][$ii] ?? '')

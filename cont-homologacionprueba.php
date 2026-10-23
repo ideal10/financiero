@@ -250,7 +250,7 @@ date_default_timezone_set("America/Bogota");
 				}
 				//FIN CHIP
 				if ($_POST[bc] == '1') {
-					for ($i = 0; $i < count($_POST[cuentanicsp]); $i++) {
+					for ($i = 0; $i < count(is_array($_POST[cuentanicsp] ?? null) ? $_POST[cuentanicsp] : []); $i++) {
 						if ($_POST[cuentanicsp][$i] != '') {
 							$nresul = buscacuenta($_POST[cuentanicsp][$i]);
 							if ($nresul != '') {
@@ -373,7 +373,7 @@ date_default_timezone_set("America/Bogota");
 					$pctasb["$row[0]"][4] = $row[2];
 				}
 				for ($y = 0; $y < $_POST[nivel]; $y++) {
-					$lonc = count($pctasb);
+					$lonc = count(is_array($pctasb ?? null) ? $pctasb : []);
 					$k = 0;
 					foreach ($pctasb as $k => $valores) {
 						if (strlen($pctasb[$k][0]) >= $niveles[$y]) {
@@ -515,7 +515,7 @@ date_default_timezone_set("America/Bogota");
 			if ($_POST[oculto] == '3') //**********guardar la configuracion de la cuenta
 			{
 				$link = conectar_bd();
-				for ($x = 0; $x < count($_POST[cuentanicsp]); $x++) {
+				for ($x = 0; $x < count(is_array($_POST[cuentanicsp] ?? null) ? $_POST[cuentanicsp] : []); $x++) {
 					if ($_POST[cuentanicsp][$x] != '') {
 						$sql = "DELETE FROM contcuentashomologacion WHERE cuentacentral=" . $_POST[dcuentas][$x] . "";
 						mysql_query($sql, $link);

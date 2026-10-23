@@ -8,7 +8,7 @@ require "funciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 $_POST['fecha'] = isset($_POST['fecha']) && $_POST['fecha'] != "" ? $_POST['fecha'] : "01/01/" . date("Y");
 $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['fecha2'] : date("d/m/Y");
@@ -99,7 +99,7 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
 						<?php
 						$sqlr = "SELECT * FROM tipo_comprobante WHERE estado='S' ORDER BY nombre";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if ($row[3] == $_POST['tipocomprobante']) {
 								$_POST['ntipocomp'] = $row[1];
 								echo "<option value='$row[3]' SELECTED> $row[1]</option>";
@@ -166,7 +166,7 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
 				$crit3 = '';
 				$sqlrBase = "SELECT base FROM redglobal WHERE base = 'u657666394_alcaldiarosa'";
 				$respBase = mysqli_query($linkbd, $sqlrBase);
-				$rowBase = mysqli_fetch_row($respBase);
+				$rowBase = ($respBase ? mysqli_fetch_row($respBase) : null);
 				if ($rowBase[0] == 'u657666394_alcaldiarosa') {
 					$crit3 = " AND cab.tipo_comp != 5 AND cab.numerotipo != 916";
 				}
@@ -208,19 +208,19 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
 				$co = "zebra1";
 				$co2 = "zebra2";
 				$res = mysqli_query($linkbd, $sqlr);
-				while ($row = mysqli_fetch_row($res)) {
+				while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 					if ($_POST['compcero'] == 'S') {
 						if ($row[6] == '0') {
 							$sqlr2 = "SELECT numerotipo,tipo_comp FROM comprobante_det WHERE numerotipo='$row[1]' AND tipo_comp='$row[0]' AND estado='1'";
 							//echo "$sqlr2 <br>";
 							$r = mysqli_query($linkbd, $sqlr2);
-							$rr = mysqli_fetch_row($r);
+							$rr = ($r ? mysqli_fetch_row($r) : null);
 							//echo $rr[0];
 							//if($rr[0]==''){
 							// echo "hola";
 							$sqlr1 = "SELECT * FROM tipo_comprobante WHERE codigo=$row[0]";
 							$res2 = mysqli_query($linkbd, $sqlr1);
-							$row2 = mysqli_fetch_row($res2);
+							$row2 = ($res2 ? mysqli_fetch_row($res2) : null);
 							switch ($row[0]) {
 								case '5':
 									$linkreflejar = "cont-recibocaja-reflejar.php";
@@ -286,13 +286,13 @@ $_POST['fecha2'] = isset($_POST['fecha2']) && $_POST['fecha2'] != "" ? $_POST['f
 						$sqlr2 = "SELECT numerotipo,tipo_comp FROM comprobante_det WHERE numerotipo='$row[1]' AND tipo_comp='$row[0]' AND estado='1'";
 						//echo "$sqlr2 <br>";
 						$r = mysqli_query($linkbd, $sqlr2);
-						$rr = mysqli_fetch_row($r);
+						$rr = ($r ? mysqli_fetch_row($r) : null);
 						//echo $rr[0];
 						//if($rr[0]==''){
 						// echo "hola";
 						$sqlr1 = "SELECT * FROM tipo_comprobante WHERE codigo=$row[0]";
 						$res2 = mysqli_query($linkbd, $sqlr1);
-						$row2 = mysqli_fetch_row($res2);
+						$row2 = ($res2 ? mysqli_fetch_row($res2) : null);
 						switch ($row[0]) {
 							case '5':
 								$linkreflejar = "cont-recibocaja-reflejar.php";

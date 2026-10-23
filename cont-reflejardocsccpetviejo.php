@@ -8,7 +8,7 @@ require "funciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 if (!checkPermisoLegacy("r", "cont-reflejardocsccpet")) {
 	header("location: index2");
@@ -76,7 +76,7 @@ if (!checkPermisoLegacy("r", "cont-reflejardocsccpet")) {
 										<?php
 										/* $sqlr = "SELECT version FROM hum_parametros_nom";
 												$resp = mysqli_query($linkbd, $sqlr);
-												$row = mysqli_fetch_row($resp);
+												$row = ($resp ? mysqli_fetch_row($resp) : null);
 												if ($row[0] == 2){
 													echo "
 													<li onClick=\"location.href='contabilidad/herramientas/reflejar/aprobar-nomina/buscar'\" class='mgbt3'>Liquidaci&oacute;n de N&oacute;mina </li>

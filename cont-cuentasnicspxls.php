@@ -3,7 +3,7 @@
 	include '/PHPExcel/Classes/PHPExcel/IOFactory.php';// PHPExcel_IOFactory
 	require"comun.inc";
 	require"funciones.inc";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
 	$objPHPExcel = new PHPExcel();// Crea un nuevo objeto PHPExcel
 	$objPHPExcel->getProperties()->setCreator("G&C Tecnoinversiones SAS")
@@ -73,8 +73,8 @@
 	$objWorksheet->fromArray(array(utf8_encode('Item'),utf8_encode('Cuenta'),'Descripción',utf8_encode('Tipo'),utf8_encode('Estado'),utf8_encode('Naturaleza')),NULL,'A3');
 
 	$x=3;
-	if (count($_POST[item])>0) {
-		for ($i=0; $i < count($_POST[item]); $i++) { 
+	if (count(is_array($_POST[item] ?? null) ? $_POST[item] : [])>0) {
+		for ($i=0; $i < count(is_array($_POST[item] ?? null) ? $_POST[item] : []); $i++) { 
 
 			$objPHPExcel->setActiveSheetIndex(0)
 			->setCellValueExplicit ("A$xx", $_POST[item][$i], PHPExcel_Cell_DataType :: TYPE_STRING)

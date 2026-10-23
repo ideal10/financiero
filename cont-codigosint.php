@@ -8,7 +8,7 @@ require "funciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
@@ -204,7 +204,7 @@ date_default_timezone_set("America/Bogota");
 			$sqlr = "SELECT codigo FROM contcodigosinternos";
 			$resp = mysqli_query($linkbd, $sqlr);
 			$x = 0;
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 				$temparray[] = $row[0];
 				$x++;
 			}
@@ -271,7 +271,7 @@ date_default_timezone_set("America/Bogota");
 				}
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
-				$cdtll = count($_POST['dcodigo']);
+				$cdtll = count(is_array($_POST['dcodigo'] ?? null) ? $_POST['dcodigo'] : []);
 				$_POST['condeta'] = $cdtll;
 				for ($x = 0; $x < $cdtll; $x++) {
 					echo "
@@ -304,7 +304,7 @@ date_default_timezone_set("America/Bogota");
 				if (!mysqli_query($linkbd, $sqlr)) {
 					echo "<script>despliegamodalm('visible','2','Manejador de Errores de la Clase BD humvariables, No se pudo ejecutar la petici�n');</script>";
 				} else {
-					for ($x = 0; $x < count($_POST['dcodigo']); $x++) {
+					for ($x = 0; $x < count(is_array($_POST['dcodigo'] ?? null) ? $_POST['dcodigo'] : []); $x++) {
 						$niddet = selconsecutivo('contcodigosinternos_det', 'iddet');
 						$sqlr = "INSERT INTO contcodigosinternos_det (iddet,idnum,codigo,nombre,concepto,estado)VALUES ('$niddet','" . $_POST['idnum'] . "','" . $_POST['dcodigo'][$x] . "','" . $_POST['dncuentas'][$x] . "', '" . $_POST['dconceptos'][$x] . "','S')";
 						if (!mysqli_query($linkbd, $sqlr)) {
@@ -313,7 +313,7 @@ date_default_timezone_set("America/Bogota");
 							echo "<script>despliegamodalm('visible','1','Se ha almacenado la Variable con Exito');</script>";
 						}
 					} //***** fin del for	
-					if (count($_POST['dcodigo']) == 0) {
+					if (count(is_array($_POST['dcodigo'] ?? null) ? $_POST['dcodigo'] : []) == 0) {
 						echo "<script>despliegamodalm('visible','1','Se ha almacenado la Variable con Exito');</script>";
 					}
 				}

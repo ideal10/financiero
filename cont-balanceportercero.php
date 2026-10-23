@@ -11,7 +11,7 @@ require "validaciones.inc";
 $linkbd_v7 = conectar_v7();
 $linkbd_v7->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
@@ -511,7 +511,7 @@ date_default_timezone_set("America/Bogota");
 						$niveles = array();
 						$sqlr = "Select * from nivelesctas  where estado='S' order by id_nivel";
 						$resp = mysqli_query($linkbd_v7, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							$niveles[] = $row[4];
 							if ($row[0] == $_POST['nivel']) {
 								echo "<option value=$row[0] SELECTED>$row[0]</option>";
@@ -552,7 +552,7 @@ date_default_timezone_set("America/Bogota");
 							<?php
 							$sqlr = "select *from pptouniejecu where estado='S' AND  entidad='N'";
 							$res = mysqli_query($linkbd_v7, $sqlr);
-							while ($row = mysqli_fetch_row($res)) {
+							while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 								if ($row[0] == $_POST['cc']) {
 									echo "<option value=$row[0] SELECTED>$row[0] - $row[1]</option>";
 									$_POST['tipocc'] = $row[3];
@@ -578,7 +578,7 @@ date_default_timezone_set("America/Bogota");
 								<?php
 								$sql = "Select * from centrocosto where estado='S' AND  entidad='S'";
 								$query = mysqli_query($linkbd_v7, $sql);
-								while ($row = mysqli_fetch_array($query)) {
+								while ($row = ($query ? mysqli_fetch_array($query) : null)) {
 									echo "<label for='" . $row[0] . "'>
 													<input type='checkbox' class='" . $row[0] . "' id='$row[0]' name='tipocc'/>$row[0] - " . utf8_encode($row[1]) . " </label>";
 								}
@@ -604,7 +604,7 @@ date_default_timezone_set("America/Bogota");
 			<?php
 			function generarCentroCosto($conector, $tabla, $arreglo)
 			{
-				$tamArreglo = count($arreglo);
+				$tamArreglo = count(is_array($arreglo ?? null) ? $arreglo : []);
 				if ($tamArreglo > 0) {
 					$resultado = " and (";
 				} else {
@@ -639,7 +639,7 @@ date_default_timezone_set("America/Bogota");
 
 				$sqlrcc = "select id_cc from centrocosto where entidad='N'";
 				$rescc = mysqli_query($linkbd_v7, $sqlrcc);
-				while ($rowcc = mysqli_fetch_row($rescc)) {
+				while ($rowcc = ($rescc ? mysqli_fetch_row($rescc) : null)) {
 					$critcons2 .= " and comprobante_det.centrocosto <> '$rowcc[0]' ";
 				}
 
@@ -681,7 +681,7 @@ date_default_timezone_set("America/Bogota");
 				//Borrar el balance de prueba anterior
 				$sqlr2 = "select distinct digitos, posiciones from nivelesctas where estado='S' ORDER BY id_nivel DESC ";
 				$resn = mysqli_query($linkbd_v7, $sqlr2);
-				$rown = mysqli_fetch_row($resn);
+				$rown = ($resn ? mysqli_fetch_row($resn) : null);
 				$nivmax = $rown[0];
 				$dignivmax = $rown[1];
 				//continuar**** creacion balance de prueba
@@ -704,7 +704,7 @@ date_default_timezone_set("America/Bogota");
 				//echo $sqlr2;
 				$pctas = array();
 				$pctasb[] = array();
-				while ($row = mysqli_fetch_row($rescta)) {
+				while ($row = ($rescta ? mysqli_fetch_row($rescta) : null)) {
 					$pctas[] = $row[0];
 					$pctasb["$row[0]"][0] = $row[0];
 					$pctasb["$row[0]"][1] = 0;
@@ -734,7 +734,7 @@ date_default_timezone_set("America/Bogota");
 				//compara si no es una entidad externa
 
 				$res = mysqli_query($linkbd_v7, $sqlr3);
-				while ($row = mysqli_fetch_row($res)) {
+				while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 					$pctasb["$row[0]"][0] = $row[0];
 					$pctasb["$row[0]"][2] = $row[1];
 					$pctasb["$row[0]"][3] = $row[2];
@@ -742,7 +742,7 @@ date_default_timezone_set("America/Bogota");
 
 				$sqlrTipoComp = "SELECT codigo FROM tipo_comprobante WHERE codigo=102";
 				$resTipoComp = mysqli_query($linkbd_v7, $sqlrTipoComp);
-				$rowTipoComp = mysqli_fetch_row($resTipoComp);
+				$rowTipoComp = ($resTipoComp ? mysqli_fetch_row($resTipoComp) : null);
 				if ($rowTipoComp[0] != '') {
 					$tipo_comp = 102;
 				} else {
@@ -766,7 +766,7 @@ date_default_timezone_set("America/Bogota");
 				ORDER BY comprobante_det.cuenta";
 
 				$res = mysqli_query($linkbd_v7, $sqlr3);
-				while ($row = mysqli_fetch_row($res)) {
+				while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 					$pctasb["$row[0]"][0] = $row[0];
 					$pctasb["$row[0]"][1] = $row[1];
 				}
@@ -799,14 +799,14 @@ date_default_timezone_set("America/Bogota");
 
 
 					$res = mysqli_query($linkbd_v7, $sqlr3);
-					while ($row = mysqli_fetch_row($res)) {
+					while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 						$pctasb["$row[0]"][0] = $row[0];
 						$pctasb["$row[0]"][1] += $row[1];
 					}
 				}
 
 				for ($y = 0; $y < $_POST['nivel']; $y++) {
-					$lonc = count($pctasb);
+					$lonc = count(is_array($pctasb ?? null) ? $pctasb : []);
 					//foreach($pctasb as $k => $valores )
 					$k = 0;
 					// echo "lonc:".$lonc;
@@ -854,7 +854,7 @@ date_default_timezone_set("America/Bogota");
 				fputs($Descriptor1, "CODIGO;CUENTA;SALDO ANTERIOR;DEBITO;CREDITO;SALDO FINAL\r\n");
 				$co = 'zebra1';
 				$co2 = 'zebra2';
-				while ($row = mysqli_fetch_row($res)) {
+				while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 					$negrilla = "style='font-weight:bold'";
 					$puntero = "";
 					$dobleclick = "";
@@ -891,7 +891,7 @@ date_default_timezone_set("America/Bogota");
 						$resAux = mysqli_query($linkbd_v7, $sqlrAux);
 
 
-						while ($rowAux = mysqli_fetch_row($resAux)) {
+						while ($rowAux = ($resAux ? mysqli_fetch_row($resAux) : null)) {
 							$nt = buscatercero($rowAux[0]);
 
 							echo "<tr style='background-color: lightgreen' text-rendering: optimizeLegibility;>

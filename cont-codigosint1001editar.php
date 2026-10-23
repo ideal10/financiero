@@ -3,7 +3,7 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=iso-8859-1");
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 date_default_timezone_set("America/Bogota");
@@ -208,7 +208,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				$_POST['codigo'] = $row[1];
 				$_POST['nombre'] = $row[2];
 			}
-			$_POST['cuentap'] = count($_POST['dcodigo']) + 1;
+			$_POST['cuentap'] = count(is_array($_POST['dcodigo'] ?? null) ? $_POST['dcodigo'] : []) + 1;
 		}
 	}
 	?>
@@ -279,7 +279,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 					unset($_POST['dncuentas'][$posi]);
 					$_POST['dcodigo'] = array_values($_POST['dcodigo']);
 					$_POST['dncuentas'] = array_values($_POST['dncuentas']);
-					$cod = count($_POST['dcodigo']) + 1;
+					$cod = count(is_array($_POST['dcodigo'] ?? null) ? $_POST['dcodigo'] : []) + 1;
 					echo "
 								<script>
 									document.form2.cuentap.value=\"$cod\";
@@ -289,7 +289,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 					$_POST['dcodigo'][] = $_POST['cuentap'];
 					$_POST['dncuentas'][] = $_POST['ncuentap'];
 					$_POST['agregadet'] = 0;
-					$cod = count($_POST['dcodigo']) + 1;
+					$cod = count(is_array($_POST['dcodigo'] ?? null) ? $_POST['dcodigo'] : []) + 1;
 					echo "
 								<script>
 									document.form2.cuentap.value=\"$cod\";
@@ -298,7 +298,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				}
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
-				$cdtll = count($_POST['dcodigo']);
+				$cdtll = count(is_array($_POST['dcodigo'] ?? null) ? $_POST['dcodigo'] : []);
 				$_POST['condeta'] = $cdtll;
 				for ($x = 0; $x < $cdtll; $x++) {
 					echo "
@@ -330,7 +330,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			if ($_POST['nombre'] != "") {
 				$sqlr = "DELETE FROM contexoformatos_det WHERE idnum='" . $_POST['idnum'] . "'";
 				mysql_query($sqlr, $linkbd);
-				for ($x = 0; $x < count($_POST['dcodigo']); $x++) {
+				for ($x = 0; $x < count(is_array($_POST['dcodigo'] ?? null) ? $_POST['dcodigo'] : []); $x++) {
 					$niddet = selconsecutivo('contexoformatos_det', 'iddet');
 					$sqlr = "INSERT INTO contexoformatos_det (iddet,idnum,concepto,nombre,estado)VALUES ('$niddet','" . $_POST['idnum'] . "','" . $_POST[dcodigo][$x] . "','" . $_POST[dncuentas][$x] . "','S')";
 					if (!mysql_query($sqlr, $linkbd)) {

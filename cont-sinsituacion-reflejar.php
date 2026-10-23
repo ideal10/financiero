@@ -5,7 +5,7 @@ require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
 $linkbd = conectar_bd();
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 ?>
 <html xmlns="http://www.w3.org/1999/xhtml">
 
@@ -331,7 +331,7 @@ session_start();
 						$_POST[totalc] = 0;
 						$iter = 'saludo1a';
 						$iter2 = 'saludo2';
-						for ($x = 0; $x < count($_POST[dcoding]); $x++) {
+						for ($x = 0; $x < count(is_array($_POST[dcoding] ?? null) ? $_POST[dcoding] : []); $x++) {
 							echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
 				<td style='width:10%'>
 					<input name='dcoding[]' value='" . $_POST[dcoding][$x] . "' type='hidden'>" . $_POST[dcoding][$x] . "
@@ -375,7 +375,7 @@ session_start();
 					//$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
 					$anioact = split("-", $_POST[fecha]);
 					$_POST[anioact] = $anioact[0];
-					for ($x = 0; $x < count($_POST[anio]); $x++) {
+					for ($x = 0; $x < count(is_array($_POST[anio] ?? null) ? $_POST[anio] : []); $x++) {
 						if ($_POST[anioact] == $_POST[anio][$x]) {
 							if ($_POST[bloqueo][$x] == 'S') {
 								$bloquear = "S";
@@ -418,7 +418,7 @@ session_start();
 
 						mysql_query($sqlr, $linkbd);
 						//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
-						for ($x = 0; $x < count($_POST[dcoding]); $x++) {
+						for ($x = 0; $x < count(is_array($_POST[dcoding] ?? null) ? $_POST[dcoding] : []); $x++) {
 							//***** BUSQUEDA INGRESO ********
 							$sqlri = "Select * from tesoingresossf_det where codigo='" . $_POST[dcoding][$x] . "' and vigencia='$_POST[vigencia]' GROUP BY conceing";
 							$res2 = mysql_query($sqlri, $linkbd);
@@ -465,7 +465,7 @@ session_start();
 						$idrec = $consec;
 						//echo "Conc: $sqlr <br>";
 						//************** insercion de consignaciones **************
-						for ($x = 0; $x < count($_POST[dcoding]); $x++) {
+						for ($x = 0; $x < count(is_array($_POST[dcoding] ?? null) ? $_POST[dcoding] : []); $x++) {
 							$sqlr = "insert into tesossfingreso_det (id_recaudo,ingreso,valor,estado) values($consec,'" . $_POST[dcoding][$x] . "'," . $_POST[dvalores][$x] . ",'$_POST[estado]')";
 							if (!mysql_query($sqlr, $linkbd)) {
 								echo "<table ><tr><td class='saludo1'><center><font color=blue><img src='imagenes/alert.png'> Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petición: <br><font color=red><b>$sqlr</b></font></p>";

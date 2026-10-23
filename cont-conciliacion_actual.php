@@ -5,7 +5,7 @@
 //***** modificacion cabecera de conciliacion : extracto diferencia  2016-03-07
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -363,13 +363,13 @@ date_default_timezone_set("America/Bogota");
 			mysql_query($sqlr, $linkbd);
 			$sqlr = "insert into conciliacion_cab (cuenta,extractobanc,extractocalc,diferencia,fecha,vigencia,periodo1,periodo2) values ('$_POST[cuenta]','$_POST[extractofis]','$_POST[extracto]','$_POST[diferencia]','$fec','$vigusu','$fechaf','$fechaf2')";
 			mysql_query($sqlr, $linkbd);
-			for ($y = 0; $y < count($_POST[detalles]); $y++) {
+			for ($y = 0; $y < count(is_array($_POST[detalles] ?? null) ? $_POST[detalles] : []); $y++) {
 				$dnc = esta_en_array($_POST[conciliados], $_POST[detalles][$y]);
 				if ($dnc != '1') {
 					$sqlr = "delete from conciliacion where id_det=" . $_POST[detalles][$y] . " and periodo2 between '$fechaf' and '$fechaf2'";
 					mysql_query($sqlr, $linkbd);
 				}
-				for ($x = 0; $x < count($_POST[conciliados]); $x++) {
+				for ($x = 0; $x < count(is_array($_POST[conciliados] ?? null) ? $_POST[conciliados] : []); $x++) {
 					if ($_POST[detalles][$y] == $_POST[conciliados][$x]) {
 						$sqlr = "insert into conciliacion (id_comp, cuenta, id_det, valordeb, valorcred,fecha,vigencia,periodo1,periodo2) values ('" . $_POST[compro][$y] . "','$_POST[cuenta]'," . $_POST[conciliados][$x] . "," . $_POST[debitos][$y] . "," . $_POST[creditos][$y] . ",'$fec','" . $vigusu . "','$fechaf','$fechaf2')";
 						if (!mysql_query($sqlr, $linkbd)) {

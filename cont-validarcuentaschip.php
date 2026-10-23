@@ -10,7 +10,7 @@ require "validaciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
@@ -148,7 +148,7 @@ date_default_timezone_set("America/Bogota");
 		//*** PASO 2		  
 		$sqlr = "select *from configbasica where estado='S'";
 		$res = mysqli_query($linkbd, $sqlr);
-		while ($row = mysqli_fetch_row($res)) {
+		while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 			$_POST['nitentidad'] = $row[0];
 			$_POST['entidad'] = $row[1];
 			$_POST['codent'] = $row[8];
@@ -198,7 +198,7 @@ date_default_timezone_set("America/Bogota");
 					if ($_POST['pasos'] > 1) {
 						$sqlr = "Select * from chip_periodos  where id=$_POST[periodos] ";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							$_POST['periodo'] = $row[1];
 							$_POST['cperiodo'] = $row[2];
 						}
@@ -212,7 +212,7 @@ date_default_timezone_set("America/Bogota");
 							<?php
 							$sqlr = "Select * from chip_periodos  where estado='S' order by id";
 							$resp = mysqli_query($linkbd, $sqlr);
-							while ($row = mysqli_fetch_row($resp)) {
+							while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 								if ($row[0] == $_POST['periodos']) {
 									echo "<option value=$row[0] SELECTED>$row[2]</option>";
 									$_POST['periodo'] = $row[1];
@@ -271,7 +271,7 @@ date_default_timezone_set("America/Bogota");
 					$niveles = array();
 					$sqlr = "Select * from nivelesctas  where estado='S' order by id_nivel";
 					$resp = mysqli_query($linkbd, $sqlr);
-					while ($row = mysqli_fetch_row($resp)) {
+					while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 						$niveles[] = $row[4];
 					}
 					/*
@@ -306,7 +306,7 @@ date_default_timezone_set("America/Bogota");
 					//Borrar el balance de prueba anterior
 					$sqlr2 = "select distinct digitos, posiciones from nivelesctas where estado='S' ORDER BY id_nivel DESC ";
 					$resn = mysqli_query($linkbd, $sqlr2);
-					$rown = mysqli_fetch_row($resn);
+					$rown = ($resn ? mysqli_fetch_row($resn) : null);
 					$nivmax = $rown[0];
 					$dignivmax = $rown[1];
 					//continuar**** creacion balance de prueba
@@ -333,7 +333,7 @@ date_default_timezone_set("America/Bogota");
 					//echo $sqlr2;
 					$pctas = array();
 					$pctasb[] = array();
-					while ($row = mysqli_fetch_row($rescta)) {
+					while ($row = ($rescta ? mysqli_fetch_row($rescta) : null)) {
 						$pctas[] = $row[0];
 						$pctasb["$row[0]"][0] = $row[0];
 						$pctasb["$row[0]"][1] = 0;
@@ -380,14 +380,14 @@ date_default_timezone_set("America/Bogota");
 
 					$res = mysqli_query($linkbd, $sqlr3);
 					// echo $sqlr3;
-					while ($row = mysqli_fetch_row($res)) {
+					while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 						$pctasb["$row[0]"][0] = $row[0];
 						$pctasb["$row[0]"][2] = $row[1];
 						$pctasb["$row[0]"][3] = $row[2];
 					}
 					$sqlrTipoComp = "SELECT codigo FROM tipo_comprobante WHERE codigo=102";
 					$resTipoComp = mysqli_query($linkbd, $sqlrTipoComp);
-					$rowTipoComp = mysqli_fetch_row($resTipoComp);
+					$rowTipoComp = ($resTipoComp ? mysqli_fetch_row($resTipoComp) : null);
 					if ($rowTipoComp[0] != '') {
 						$tipo_comp = 102;
 					} else {
@@ -411,7 +411,7 @@ date_default_timezone_set("America/Bogota");
 								ORDER BY comprobante_det.cuenta";
 					$res = mysqli_query($linkbd, $sqlr3);
 					// echo $sqlr3;
-					while ($row = mysqli_fetch_row($res)) {
+					while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 						$pctasb["$row[0]"][0] = $row[0];
 						$pctasb["$row[0]"][1] = $row[1];
 					}
@@ -442,7 +442,7 @@ date_default_timezone_set("America/Bogota");
 							ORDER BY comprobante_det.cuenta";
 						$res = mysqli_query($linkbd, $sqlr3);
 						//  sort($pctasb[]);
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 							$pctasb["$row[0]"][0] = $row[0];
 							$pctasb["$row[0]"][1] += $row[1];
 						}
@@ -450,7 +450,7 @@ date_default_timezone_set("America/Bogota");
 
 
 					for ($y = 0; $y < $_POST['nivel']; $y++) {
-						$lonc = count($pctasb);
+						$lonc = count(is_array($pctasb ?? null) ? $pctasb : []);
 						//foreach($pctasb as $k => $valores )
 						$k = 0;
 						// echo "lonc:".$lonc;
@@ -496,11 +496,11 @@ date_default_timezone_set("America/Bogota");
 					fputs($Descriptor1, "CODIGO;CUENTA;SALDO ANTERIOR;DEBITO;CREDITO;SALDO FINAL\r\n");
 					$co = 'saludo1a';
 					$co2 = 'saludo2';
-					while ($row = mysqli_fetch_row($res)) {
+					while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 						if (strlen($row[1]) == 6) {
 							$sqlrchip = "select count(*) from chipcuentas where cuenta=$row[1]";
 							$reschip = mysqli_query($linkbd, $sqlrchip);
-							$rowchip = mysqli_fetch_row($reschip);
+							$rowchip = ($reschip ? mysqli_fetch_row($reschip) : null);
 							if ($rowchip[0] == 0) {
 								$cuentachipno[] = $row[1];
 								// $ncuentachipno[]=buscacuenta($row[1]);		 
@@ -566,7 +566,7 @@ date_default_timezone_set("America/Bogota");
 
 					?>
 					<div class="inicio">
-						<div class="titulos">ERROR CUENTAS INEXISTENTES VALIDACION CHIP: <input type="text" name="erroresent" size="5" value="<?php echo count($cuentachipno) ?>" readonly></div>
+						<div class="titulos">ERROR CUENTAS INEXISTENTES VALIDACION CHIP: <input type="text" name="erroresent" size="5" value="<?php echo count(is_array($cuentachipno ?? null) ? $cuentachipno : []) ?>" readonly></div>
 					<?php
 				}
 					?>
@@ -590,7 +590,7 @@ date_default_timezone_set("America/Bogota");
 				//echo "Error".mysql_error($linkbd); 
 				$cerror = 0;
 				$cexit = 0;
-				for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+				for ($x = 0; $x < count(is_array($_POST['dcuentas'] ?? null) ? $_POST['dcuentas'] : []); $x++) {
 					$sqlr = "insert into chipcarga_det (entidad, vigencia, periodo, cuenta, saldoinicial, debitos, creditos, saldofinal, saldofincte, saldofincteno) values ('$_POST[nitentidad]','$_POST[vigencias]','$_POST[periodo]'," . $_POST['dcuentas'][$x] . "," . $_POST['dsaldoant'][$x] . "," . $_POST['ddebitos'][$x] . "," . $_POST['dcreditos'][$x] . "," . $_POST['dsaldo'][$x] . ",'','') ";
 					if (mysqli_query($linkbd, $sqlr)) {
 						$cexit += 1;
@@ -633,7 +633,7 @@ date_default_timezone_set("America/Bogota");
 							$sqlrc = "select distinct cuenta, sum(saldoinicial),sum(debitos), sum(creditos), sum(saldofinal) from chipcarga_det where vigencia=$_POST[vigencias] and periodo=$_POST[periodo] group by cuenta";
 							$resc = mysqli_query($linkbd, $sqlrc);
 
-							while ($rowc = mysqli_fetch_row($resc)) {
+							while ($rowc = ($resc ? mysqli_fetch_row($resc) : null)) {
 								$ncta = existecuenta($rowc[0]);
 								echo "<tr class='saludo3'><td ><input type='hidden' name='cuentac[]' value='$rowc[0]'>$rowc[0]</td><td >$ncta</td><td><input type='hidden' name='saldoinic[]' value='$rowc[1]'>$rowc[1]</td><td ><input type='hidden' name='debitosc[]' value='$rowc[2]'>$rowc[2]</td><td ><input type='hidden' name='creditosc[]' value='$rowc[3]'>$rowc[3]</td><td ><input type='hidden' name='saldofinc[]' value='$rowc[4]'>$rowc[4]</td>";
 								$chk = '';
@@ -674,7 +674,7 @@ date_default_timezone_set("America/Bogota");
 						$namearch = "archivos/" . $_SESSION['usuario'] . "chip-$_POST[periodo].csv";
 						$Descriptor1 = fopen($namearch, "w+");
 						fputs($Descriptor1, "S;" . $_POST['codent'] . ";" . $_POST['periodo'] . ";" . $_POST['vigencias'] . ";CGN2005_001_SALDOS_Y_MOVIMIENTOS\r\n");
-						for ($x = 0; $x < count($_POST['cuentac']); $x++) {
+						for ($x = 0; $x < count(is_array($_POST['cuentac'] ?? null) ? $_POST['cuentac'] : []); $x++) {
 							$signo = cuenta_colocar_signo($_POST['cuentac'][$x]);
 							if (strlen($_POST['cuentac'][$x]) == 6) {
 								$chk = "";

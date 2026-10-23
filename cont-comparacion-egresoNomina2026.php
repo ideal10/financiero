@@ -9,7 +9,7 @@ require "funcionesSP.inc.php";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 $_POST['fechaini'] = isset($_POST['fechaini']) && $_POST['fechaini'] != "" ? $_POST['fechaini'] : "01/01/" . date("Y");
 $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_POST['fechafin'] : date("d/m/Y");
@@ -216,7 +216,7 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 					if (isset($_POST['oculto']) && $_POST['oculto'] == '2') {
 						$codigoComprobante = 17; // tipo de comprobante - liquidacion Noomina en contabilidad
 						$sqlIdCat = "SELECT id_cat FROM tipo_comprobante WHERE codigo = '$codigoComprobante'";
-						$rowIdCat = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlIdCat));
+						$rowIdCat = (($__q = mysqli_query($linkbd, $sqlIdCat)) ? mysqli_fetch_assoc($__q) : null);
 
 						$fec = explode("/", $_POST['fechaini']);
 						$fechaInicial = $fec[2] . '-' . $fec[1] . '-' . $fec[0];
@@ -230,23 +230,23 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 								WHERE estado = 'S' AND fecha BETWEEN '$fechaInicial' AND '$fechaFinal' 
 								ORDER BY id_egreso DESC";
 						$resReciboCaja = mysqli_query($linkbd, $sqlReciboCaja);
-						while ($rowReciboCaja = mysqli_fetch_assoc($resReciboCaja)) {
+						while ($rowReciboCaja = ($resReciboCaja ? mysqli_fetch_assoc($resReciboCaja) : null)) {
 
 							$valorTotalRecibo = 0;
 
 							$sqlComprobanteCab = "SELECT concepto FROM comprobante_cab WHERE tipo_comp = $codigoComprobante AND numerotipo = $rowReciboCaja[id_egreso]";
-							$rowComprobanteCab = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlComprobanteCab));
+							$rowComprobanteCab = (($__q = mysqli_query($linkbd, $sqlComprobanteCab)) ? mysqli_fetch_assoc($__q) : null);
 
 							
 							$sqlReciboCajaDetalles = "SELECT SUM(valor) AS total_general 
 									FROM tesoegresosnomina_det
 									WHERE id_egreso = $rowReciboCaja[id_egreso] AND estado != 'N'";
-							$rowReciboCajaDetalles = mysqli_fetch_row(mysqli_query($linkbd, $sqlReciboCajaDetalles));
+							$rowReciboCajaDetalles = (($__q = mysqli_query($linkbd, $sqlReciboCajaDetalles)) ? mysqli_fetch_row($__q) : null);
 
 							$valorTotalRecibo = $rowReciboCajaDetalles[0];
 
 							$sqlComprobanteDet = "SELECT SUM(valdebito), SUM(valcredito) FROM comprobante_det WHERE tipo_comp = $codigoComprobante AND numerotipo = $rowReciboCaja[id_egreso] AND valdebito > 0";
-							$rowComprobanteDet = mysqli_fetch_assoc(mysqli_query($linkbd, $sqlComprobanteDet));
+							$rowComprobanteDet = (($__q = mysqli_query($linkbd, $sqlComprobanteDet)) ? mysqli_fetch_assoc($__q) : null);
 
 							$valorBanco = $rowComprobanteDet['SUM(valdebito)'] - $rowComprobanteDet['SUM(valcredito)'];
 							$diferencia = $valorTotalRecibo - $valorBanco;

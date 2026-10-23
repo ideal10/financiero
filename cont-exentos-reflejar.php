@@ -8,7 +8,7 @@ require "funciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
@@ -117,7 +117,7 @@ date_default_timezone_set("America/Bogota");
 			if ($idpred == '') {
 				$sqlr = "SELECT max(id) from tesoexentos";
 				$resp = mysqli_query($linkbd, $sqlr);
-				$ntr = mysqli_fetch_row($resp);
+				$ntr = ($resp ? mysqli_fetch_row($resp) : null);
 				$idpred = $ntr[0];
 			}
 			// echo $idpred;
@@ -130,12 +130,12 @@ date_default_timezone_set("America/Bogota");
 
 			$sqlr = "SELECT max(id) from tesoexentos";
 			$res = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($res);
+			$row = ($res ? mysqli_fetch_row($res) : null);
 			$_POST['maximo'] = $row[0];
 
 			$sqlr = "select *from tesoexentos where id=" . $_POST['idpres'] . " ";
 			$res = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($res);
+			$row = ($res ? mysqli_fetch_row($res) : null);
 			//echo "s:$sqlr";
 
 			$_POST['idpres'] = $row[0];
@@ -145,7 +145,7 @@ date_default_timezone_set("America/Bogota");
 			$sqlr = "select *from tesopredios where cedulacatastral=" . $_POST['codcat'] . " ";
 			//echo "s:$sqlr";
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($res)) {
+			while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 				//$_POST[vigencia]=$row[0];
 				$_POST['catastral'] = $row[0];
 				$_POST['propietario'] = $row[6];
@@ -272,7 +272,7 @@ date_default_timezone_set("America/Bogota");
 									<?php
 									$sqlr = "select *from estratos where estado='S'";
 									$res = mysqli_query($linkbd, $sqlr);
-									while ($row = mysqli_fetch_row($res)) {
+									while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 										echo "<option value=$row[0] ";
 										$i = $row[0];
 										if ($i == $_POST['estrato']) {
@@ -296,7 +296,7 @@ date_default_timezone_set("America/Bogota");
 									<?php
 									$sqlr = "select *from rangoavaluos where estado='S'";
 									$res = mysqli_query($linkbd, $sqlr);
-									while ($row = mysqli_fetch_row($res)) {
+									while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 										echo "<option value=$row[0] ";
 										$i = $row[0];
 										if ($i == $_POST['rangos']) {
@@ -329,10 +329,10 @@ date_default_timezone_set("America/Bogota");
 						$sqlr = "Select * from tesoexentos_det where cedulacatastral=$_POST[codcat]";
 						// echo $sqlr;
 						$res = mysqli_query($linkbd, $sqlr);
-						while ($r = mysqli_fetch_row($res)) {
+						while ($r = ($res ? mysqli_fetch_row($res) : null)) {
 							$sqlrAvaluo = "SELECT avaluo from tesoprediosavaluos where codigocatastral=$_POST[codcat] AND vigencia='$r[4]'";
 							$resAvaluo = mysqli_query($linkbd, $sqlrAvaluo);
-							$rowAvaluo = mysqli_fetch_row($resAvaluo);
+							$rowAvaluo = ($resAvaluo ? mysqli_fetch_row($resAvaluo) : null);
 							echo "<tr>
 									<td class='saludo1'>
 										<input type='hidden' name='pvigencias[]' id='pvigencias[]' value='" . $r[4] . "'>
@@ -365,7 +365,7 @@ date_default_timezone_set("America/Bogota");
 								$esra = $_POST['rangos'];
 							}
 
-							$tam = count($_POST['pvigencias']);
+							$tam = count(is_array($_POST['pvigencias'] ?? null) ? $_POST['pvigencias'] : []);
 							//************** modificacion del presupuesto **************
 							for ($x = 0; $x < $tam; $x++) {
 								echo "<input name='pvigencias[]' type='hidden' value='" . $_POST['pvigencias'][$x] . "'>";
@@ -375,30 +375,30 @@ date_default_timezone_set("America/Bogota");
 								//*********COMPROBANTE CONTABLE - CONFIGURACIONES CONTABLES ******
 								$sqlr2 = "select IF(tasa='-1',0,tasa) from tesoprediosavaluos where vigencia='" . $_POST['pvigencias'][$x] . "' and codigocatastral='" . $_POST['catastral'] . "' ";
 								$res2 = mysqli_query($linkbd, $sqlr2);
-								$row2 = mysqli_fetch_row($res2);
+								$row2 = ($res2 ? mysqli_fetch_row($res2) : null);
 								$base = $_POST['pavaluo'][$x];
 								$predial = $base * ($row2[0] / 1000);
 								$sqlr2 = "select *from tesoingresos_det where codigo='01' and modulo='4' and  estado='S' and concepto='03' order by concepto";
 
 								$res3 = mysqli_query($linkbd, $sqlr2);
-								$r3 = mysqli_fetch_row($res3);
+								$r3 = ($res3 ? mysqli_fetch_row($res3) : null);
 								$bomberil = ceil($predial * ($r3[5] / 100));
 
 								$sqlr2 = "select *from tesoingresos_det where codigo='01' and modulo='4' and  estado='S' and concepto='02' order by concepto";
 								//echo $sqlr2;
 								$res3 = mysqli_query($linkbd, $sqlr2);
-								$r3 = mysqli_fetch_row($res3);
+								$r3 = ($res3 ? mysqli_fetch_row($res3) : null);
 								$ambiental = ceil($predial * ($r3[5] / 100));
 								//*** conceptos contables ***
 								//***BOMBERIL
 								$sq = "select fechainicial from conceptoscontables_det where codigo='01' and modulo='4' and tipo='PR' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
 								$re = mysqli_query($linkbd, $sq);
-								while ($ro = mysqli_fetch_assoc($re)) {
+								while ($ro = ($re ? mysqli_fetch_assoc($re) : null)) {
 									$_POST['fechacausa'] = $ro["fechainicial"];
 								}
 								$sqlr2 = "Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='08' and tipo='PR' and fechainicial='" . $_POST['fechacausa'] . "'";
 								$res2 = mysqli_query($linkbd, $sqlr2);
-								while ($row2 = mysqli_fetch_row($res2)) {
+								while ($row2 = ($res2 ? mysqli_fetch_row($res2) : null)) {
 									if ($row2[3] == 'N') {
 										if ($row2[6] == 'S') {
 											$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('33 $nid','" . $row2[4] . "','" . $_POST['documento'] . "','" . $row2[5] . "','EXENTO BOMBERIL COD CAT $_POST[catastral] - $vig',''," . $bomberil . ",0,'1','" . $vigusu . "')";
@@ -413,12 +413,12 @@ date_default_timezone_set("America/Bogota");
 								//*****AMBIENTAL
 								$sq = "select fechainicial from conceptoscontables_det where codigo='01' and modulo='4' and tipo='PR' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
 								$re = mysqli_query($linkbd, $sq);
-								while ($ro = mysqli_fetch_assoc($re)) {
+								while ($ro = ($re ? mysqli_fetch_assoc($re) : null)) {
 									$_POST['fechacausa'] = $ro["fechainicial"];
 								}
 								$sqlr2 = "Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='09' and tipo='PR' and fechainicial='" . $_POST['fechacausa'] . "'";
 								$res2 = mysqli_query($linkbd, $sqlr2);
-								while ($row2 = mysqli_fetch_row($res2)) {
+								while ($row2 = ($res2 ? mysqli_fetch_row($res2) : null)) {
 									if ($row2[3] == 'N') {
 										if ($row2[6] == 'S') {
 											$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('33 $nid','" . $row2[4] . "','" . $_POST['documento'] . "','" . $row2[5] . "','EXENTO SOBRETASA AMBIENTAL COD CAT $_POST[catastral] - $vig',''," . $ambiental . ",0,'1','" . $vigusu . "')";
@@ -433,12 +433,12 @@ date_default_timezone_set("America/Bogota");
 								//****** PREDIAL ***
 								$sq = "select fechainicial from conceptoscontables_det where codigo='01' and modulo='4' and tipo='PR' and fechainicial<'$fechaf' and cuenta!='' order by fechainicial asc";
 								$re = mysqli_query($linkbd, $sq);
-								while ($ro = mysqli_fetch_assoc($re)) {
+								while ($ro = ($re ? mysqli_fetch_assoc($re) : null)) {
 									$_POST['fechacausa'] = $ro["fechainicial"];
 								}
 								$sqlr2 = "Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo='07' and tipo='PR' and fechainicial='" . $_POST['fechacausa'] . "'";
 								$res2 = mysqli_query($linkbd, $sqlr2);
-								while ($row2 = mysqli_fetch_row($res2)) {
+								while ($row2 = ($res2 ? mysqli_fetch_row($res2) : null)) {
 									if ($row2[3] == 'N') {
 										if ($row2[6] == 'S') {
 											$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('33 $nid','" . $row2[4] . "','" . $_POST['documento'] . "','" . $row2[5] . "','EXENTO PREDIAL COD CAT $_POST[catastral] - $vig',''," . $predial . ",0,'1','" . $vigusu . "')";

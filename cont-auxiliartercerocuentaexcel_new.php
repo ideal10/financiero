@@ -3,13 +3,13 @@ require_once 'PHPExcel/Classes/PHPExcel.php';
 require "comun.inc";
 require "funciones.inc";
 ini_set('max_execution_time', 3600);
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $objPHPExcel = new PHPExcel();
 $linkbd=conectar_v7();
 $sqlr="select *from configbasica where estado='S'";
 //echo $sqlr;
 $res = mysqli_query($linkbd, $sqlr);
-while($row = mysqli_fetch_row($res)) {
+while($row = ($res ? mysqli_fetch_row($res) : null)) {
     $nit=$row[0];
     $rs=$row[1];
 }
@@ -139,7 +139,7 @@ $objPHPExcel->setActiveSheetIndex(0)
 
 $i = 5;
 
-$count = count($_POST['fechas']);
+$count = count(is_array($_POST['fechas'] ?? null) ? $_POST['fechas'] : []);
 for ($x = 0; $x <= $count; $x++) {
     $i++;
     if ($x < $count) {

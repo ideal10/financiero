@@ -8,7 +8,7 @@ require "funciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
@@ -70,7 +70,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "SELECT * FROM tipo_comprobante WHERE estado='S' ORDER BY nombre";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if ($row[3] == $_POST['tipocomprobante']) {
 								$_POST['ntipocomp'] = $row[1];
 								echo "<option value='$row[3]' SELECTED>$row[1]</option>";
@@ -103,12 +103,12 @@ date_default_timezone_set("America/Bogota");
 					if ($_POST['tipocomprobante'] == '') {
 						$sqlr4 = "SELECT * FROM tipo_comprobante WHERE estado='S' ORDER BY nombre";
 						$resp4 = mysqli_query($linkbd, $sqlr4);
-						while ($row4 = mysqli_fetch_row($resp4)) {
+						while ($row4 = ($resp4 ? mysqli_fetch_row($resp4) : null)) {
 							$sqlr = "SELECT MAX(numerotipo) FROM comprobante_cab 
 									WHERE tipo_comp='$row4[3]'";
 							//echo $sqlr.'<br>';
 							$res = mysqli_query($linkbd, $sqlr);
-							$row = mysqli_fetch_row($res);
+							$row = ($res ? mysqli_fetch_row($res) : null);
 							//echo $row[0].'<br>';
 							$co = "zebra1";
 							$co2 = "zebra2";
@@ -119,11 +119,11 @@ date_default_timezone_set("America/Bogota");
 								//echo $sqlr.'<br>';
 								$res2 = mysqli_query($linkbd, $sqlr2);
 
-								if (mysqli_num_rows($res2) == '0') {
+								if (($res2 ? mysqli_num_rows($res2) : 0) == '0') {
 									$sqlr3 = "SELECT nombre FROM tipo_comprobante WHERE estado='S' AND codigo='$row4[3]'";
 									$sqlr3;
 									$resp3 = mysqli_query($linkbd, $sqlr3);
-									$row3 = mysqli_fetch_row($resp3);
+									$row3 = ($resp3 ? mysqli_fetch_row($resp3) : null);
 
 									echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 											onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
@@ -141,7 +141,7 @@ date_default_timezone_set("America/Bogota");
 								WHERE comprobante_cab.tipo_comp='$_POST[tipocomprobante]'";
 						//echo $sqlr.'<br>';
 						$res = mysqli_query($linkbd, $sqlr);
-						$row = mysqli_fetch_row($res);
+						$row = ($res ? mysqli_fetch_row($res) : null);
 						//echo $row[0].'<br>';
 						$co = "zebra1";
 						$co2 = "zebra2";
@@ -152,10 +152,10 @@ date_default_timezone_set("America/Bogota");
 							//	echo $sqlr2.'<br>';
 							$res2 = mysqli_query($linkbd, $sqlr2);
 
-							if (mysqli_num_rows($res2) == '0') {
+							if (($res2 ? mysqli_num_rows($res2) : 0) == '0') {
 								$sqlr3 = "SELECT nombre FROM tipo_comprobante WHERE estado='S' AND codigo='$_POST[tipocomprobante]'";
 								$resp3 = mysqli_query($linkbd, $sqlr3);
-								$row3 = mysqli_fetch_row($resp3);
+								$row3 = ($resp3 ? mysqli_fetch_row($resp3) : null);
 
 								echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 										onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>

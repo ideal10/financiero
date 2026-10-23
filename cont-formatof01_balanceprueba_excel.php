@@ -30,7 +30,7 @@
 	$linkbd -> set_charset("utf8");
 	$sqlr="select *from configbasica where estado='S'";
 	$res=mysqli_query($linkbd, $sqlr);
-	while($row=mysqli_fetch_row($res))
+	while($row=($res ? mysqli_fetch_row($res) : null))
 	{
 	  $nit=$row[0];
 	  $rs=$row[1];
@@ -56,7 +56,7 @@
 					</tr>";  
 				$ft="<tr><td > %s </td><td>%s</td><td >%s</td><td >%s</td><td >%s</td><td>%s</td></tr>";
 				$ftn="<tr><td style='font-weight:bold'> %s </td><td style='font-weight:bold'>%s</td><td style='font-weight:bold'>%s</td><td style='font-weight:bold'>%s</td><td style='font-weight:bold'>%s</td><td style='font-weight:bold'>%s</td><td style='font-weight:bold'>%s</td><td style='font-weight:bold'>%s</td></tr>";
-	for($x=0;$x<count($_POST['dcuentas']);$x++)
+	for($x=0;$x<count(is_array($_POST['dcuentas'] ?? null) ? $_POST['dcuentas'] : []);$x++)
 	{
 		$sumapcr+=$pcr;
 		$sumapccr+=$pccr;

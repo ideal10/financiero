@@ -8,7 +8,7 @@ require "funciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 ini_set('max_execution_time', 3600);
 ?>
@@ -79,7 +79,7 @@ ini_set('max_execution_time', 3600);
 				$co = 'saludo1a';
 				$co2 = 'saludo2';
 				$i = 1;
-				while ($r = mysqli_fetch_row($resp)) {
+				while ($r = ($resp ? mysqli_fetch_row($resp) : null)) {
 					echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" ";
 					echo " onClick=\"javascript:ponprefijo('$r[1]','$_POST[posicion]')\"";
 					echo "><td>$i</td>

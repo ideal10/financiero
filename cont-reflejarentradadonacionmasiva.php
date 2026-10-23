@@ -2,7 +2,7 @@
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE  6
@@ -244,7 +244,7 @@ $_POST[oculto2] = $_GET[oculto2];
 		echo "<div class='subpantallac5' style='height:55%; width:99.6%; margin-top:0px; overflow-x:hidden' id='divdet'>
 		<table class='inicio' align='center' id='valores' >
 		<tbody>";
-		echo "<tr class='titulos'><td colspan='7'>.:Resultados: " . count($_POST[recaudocc]) . "</td></tr>";
+		echo "<tr class='titulos'><td colspan='7'>.:Resultados: " . count(is_array($_POST[recaudocc] ?? null) ? $_POST[recaudocc] : []) . "</td></tr>";
 		echo "<tr class='titulos ' style='text-align:center;'>
 					<td ></td>
 					<td colspan='2'></td>
@@ -262,7 +262,7 @@ $_POST[oculto2] = $_GET[oculto2];
 					<td id='col7'>Diferencia</td>
 				</tr>";
 
-		for ($k = 0; $k < count($_POST[recaudocc]); $k++) {
+		for ($k = 0; $k < count(is_array($_POST[recaudocc] ?? null) ? $_POST[recaudocc] : []); $k++) {
 
 			echo "<input type='hidden' name='recaudocc[]' value='" . $_POST[recaudocc][$k] . "'/>";
 			echo "<input type='hidden' name='conceptocc[]' value='" . $_POST[conceptocc][$k] . "'/>";
@@ -303,7 +303,7 @@ $_POST[oculto2] = $_GET[oculto2];
 
 				$vigusu = vigencia_usuarios($_SESSION[cedulausu]);
 
-				for ($n = 0; $n < count($_POST[recaudocc]); $n++) {
+				for ($n = 0; $n < count(is_array($_POST[recaudocc] ?? null) ? $_POST[recaudocc] : []); $n++) {
 
 					$bloq = bloqueos($_SESSION[cedulausu], $_POST[fechacc][$n]);
 
@@ -360,7 +360,7 @@ $_POST[oculto2] = $_GET[oculto2];
 									$_POST[cuentacon][] = $cuentadeb[0];
 								}
 
-								for ($x = 0; $x < count($_POST[codinard]); $x++) {
+								for ($x = 0; $x < count(is_array($_POST[codinard] ?? null) ? $_POST[codinard] : []); $x++) {
 									echo "<input type='hidden' name='codinard[]' value='" . $_POST[codinard][$x] . "'>";
 									echo "<input type='hidden' name='cantidadd[]' value='" . $_POST[cantidadd][$x] . "'>";
 									echo "<input type='hidden' name='codunsd[]' value='" . $_POST[codunsd][$x] . "'>";
@@ -374,7 +374,7 @@ $_POST[oculto2] = $_GET[oculto2];
 
 								$total = 0;
 
-								for ($x = 0; $x < count($_POST[codinard]); $x++) {
+								for ($x = 0; $x < count(is_array($_POST[codinard] ?? null) ? $_POST[codinard] : []); $x++) {
 									//DEBITO
 									if ($_POST[cuentacon][$x] != "") {
 										$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado, vigencia,tipo_comp,numerotipo) VALUES ('51 " . $_POST[recaudocc][$n] . "','" . $_POST[cuentacon][$x] . "','" . $_POST[terceros][$n] . "','" . $_POST[ccd][$x] . "','" . $_POST[conceptocc][$n] . "','','" . $_POST[valtotald][$x] . "','0','1','$vigusu','51','" . $_POST[recaudocc][$n] . "')";

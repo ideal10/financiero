@@ -9,7 +9,7 @@ require "funcionesSP.inc.php";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 $_POST['fechaini'] = isset($_POST['fechaini']) && $_POST['fechaini'] != "" ? $_POST['fechaini'] : "01/01/" . date("Y");
 $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_POST['fechafin'] : date("d/m/Y");
@@ -303,7 +303,7 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 
 					$sqlr1 = "SELECT cuentacentral FROM contcuentashomologacion WHERE cuentaexterna = '$vncuenta'";
 					$rs = mysqli_query($linkbd, $sqlr1);
-					while ($row = mysqli_fetch_row($rs)) {
+					while ($row = ($rs ? mysqli_fetch_row($rs) : null)) {
 						$cuentav[] = $row[0];
 					}
 
@@ -319,7 +319,7 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 						} else {
 							$sqlrcc = "SELECT id_cc FROM centrocosto WHERE entidad = 'N'";
 							$rescc = mysqli_query($linkbd, $sqlrcc);
-							while ($rowcc = mysqli_fetch_row($rescc)) {
+							while ($rowcc = ($rescc ? mysqli_fetch_row($rescc) : null)) {
 								$critcons2 .= "AND det.centrocosto <> '$rowcc[0]'";
 							}
 						}
@@ -344,7 +344,7 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 						$condicioninic2 = "AND cab.tipo_comp <> '7'";
 					}
 					$cuentanterior = '';
-					for ($j = 0; $j < count($cuentav); $j++) {
+					for ($j = 0; $j < count(is_array($cuentav ?? null) ? $cuentav : []); $j++) {
 						$cuentanterior = $cuentanterior . "OR det.cuenta='$cuentav[$j]'";
 					}
 
@@ -379,7 +379,7 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 					GROUP BY det.cuenta
 					ORDER BY cab.tipo_comp, cab.numerotipo, det.id_det";
 					$saldoperant = 0;
-					while ($row = mysqli_fetch_row($res)) {
+					while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 						$saldoperant = $row[1];
 					}
 
@@ -472,10 +472,10 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 						ORDER BY cab.fecha ASC, cab.tipo_comp ASC";
 					}
 					$res = mysqli_query($linkbd, $sqlr);
-					while ($row = mysqli_fetch_row($res)) {
+					while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 						$sqlr = "SELECT * FROM tipo_comprobante WHERE codigo = $row[1]";
 						$res2 = mysqli_query($linkbd, $sqlr);
-						$row2 = mysqli_fetch_row($res2);
+						$row2 = ($res2 ? mysqli_fetch_row($res2) : null);
 						$nt = buscatercero($row[5]);
 						$ns = $saldant + $row[8] - $row[9];
 						$nc = buscacuenta($row[4]);
@@ -498,7 +498,7 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 						$saldant = $ns;
 					}
 
-					for ($x = 0; $x < count($fechas); $x++) {
+					for ($x = 0; $x < count(is_array($fechas ?? null) ? $fechas : []); $x++) {
 
 						if (in_array($vtipocomps[$x], $configuraciones[$grupoSeleccionado])) {
 							
@@ -517,7 +517,7 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 											WHERE a.id_egreso = e.id_egreso AND a.tipo_mov = '401' AND a.estado = 'S'
 										) LIMIT 1";
 										$resvl = mysqli_query($linkbd, $sqlvl);
-										while ($rowvl = mysqli_fetch_row($resvl)) {
+										while ($rowvl = ($resvl ? mysqli_fetch_row($resvl) : null)) {
 											$sqlvk = "SELECT SUM(det.valdebito), SUM(det.valcredito), det.numerotipo
 												FROM comprobante_det det
 												INNER JOIN comprobante_cab cab
@@ -525,7 +525,7 @@ $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_P
 												WHERE det.tipo_comp = '11' AND det.numerotipo = '$rowvl[0]' 
 												AND det.cuenta = '$vncuenta' AND cab.estado = '1'";
 											$resvk = mysqli_query($linkbd, $sqlvk);
-											$rowvk = mysqli_fetch_row($resvk);
+											$rowvk = ($resvk ? mysqli_fetch_row($resvk) : null);
 											$valorvk += $rowvk[1] - $rowvk[0] ;
 											if ($vnominas == '') {
 												$vnominas = $rowvk[2];

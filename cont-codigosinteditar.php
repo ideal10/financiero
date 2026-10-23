@@ -8,7 +8,7 @@ require "funciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 $scroll = $_GET['scrtop'];
 $totreg = $_GET['totreg'];
@@ -178,7 +178,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 	}
 	$sqlr = "SELECT MIN(idnum), MAX(idnum) FROM contcodigosinternos ORDER BY idnum";
 	$res = mysqli_query($linkbd, $sqlr);
-	$r = mysqli_fetch_row($res);
+	$r = ($res ? mysqli_fetch_row($res) : null);
 	$_POST['minimo'] = $r[0];
 	$_POST['maximo'] = $r[1];
 	if ($_POST['oculto'] == "") {
@@ -192,7 +192,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			$sqlr = "SELECT * FROM contcodigosinternos ORDER BY idnum DESC";
 		}
 		$res = mysqli_query($linkbd, $sqlr);
-		$row = mysqli_fetch_row($res);
+		$row = ($res ? mysqli_fetch_row($res) : null);
 		$_POST['idnum'] = $row[0];
 		$_POST['codigo'] = $row[1];
 		$_POST['nombre'] = $row[2];
@@ -203,7 +203,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			unset($_POST['dncuentas']);
 			unset($_POST['dconceptos']);
 			$resp = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 				$_POST['dcodigo'][$cont] = $row[2];
 				$_POST['dncuentas'][$cont] = $row[3];
 				$_POST['dconceptos'][$cont] = $row[4];
@@ -211,7 +211,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			}
 			$sqlr = "SELECT * FROM contcodigosinternos WHERE idnum='" . $_POST['idnum'] . "'";
 			$resp = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 				$_POST['codigo'] = $row[1];
 				$_POST['nombre'] = $row[2];
 			}
@@ -304,7 +304,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				}
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
-				$cdtll = count($_POST['dcodigo']);
+				$cdtll = count(is_array($_POST['dcodigo'] ?? null) ? $_POST['dcodigo'] : []);
 				$_POST['condeta'] = $cdtll;
 				for ($x = 0; $x < $cdtll; $x++) {
 					echo "
@@ -337,7 +337,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				} else {
 					$sqlr = "DELETE FROM contcodigosinternos_det WHERE idnum='" . $_POST['idnum'] . "'";
 					mysqli_query($linkbd, $sqlr);
-					for ($x = 0; $x < count($_POST['dcodigo']); $x++) {
+					for ($x = 0; $x < count(is_array($_POST['dcodigo'] ?? null) ? $_POST['dcodigo'] : []); $x++) {
 						$niddet = selconsecutivo('contcodigosinternos_det', 'iddet');
 						$sqlr = "INSERT INTO contcodigosinternos_det (iddet,idnum,codigo,nombre,concepto,estado)VALUES ('$niddet','" . $_POST['idnum'] . "','" . $_POST['dcodigo'][$x] . "','" . $_POST['dncuentas'][$x] . "', '" . $_POST['dconceptos'][$x] . "','S')";
 						if (!mysqli_query($linkbd, $sqlr)) {

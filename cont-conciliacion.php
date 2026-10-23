@@ -8,7 +8,7 @@ require 'funciones.inc';
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 ini_set('max_execution_time', 7200);
 ?>
@@ -371,7 +371,7 @@ ini_set('max_execution_time', 7200);
             $sqlr = "SELECT * FROM conciliacion_cab WHERE cuenta = '" . $_POST['cuenta'] . "' AND periodo1 = '$fechaf' AND periodo2 = '$fechaf2'";
             $res = mysqli_query($linkbd, $sqlr);
             $saldoperant = 0;
-            while ($row = mysqli_fetch_row($res)) {
+            while ($row = ($res ? mysqli_fetch_row($res) : null)) {
                 $_POST['extractofis'] = $row[1];
                 $_POST['difextracto'] = round($row[3], 2);
             }
@@ -380,7 +380,7 @@ ini_set('max_execution_time', 7200);
             $sqlr = "SELECT T2.cuenta, (sum(T2.valdebito) - sum(T2.valcredito)) AS saldof FROM comprobante_cab AS T1 INNER JOIN comprobante_det AS T2 ON T2.tipo_comp = T1.tipo_comp AND T2.numerotipo = T1.numerotipo WHERE T2.cuenta = '" . $_POST['cuenta'] . "' AND T1.estado = '1' AND T2.cuenta != '' AND T1.fecha BETWEEN '' AND '$fechafa2' ORDER BY T1.tipo_comp, T1.numerotipo, T2.id_det, T1.fecha";
             $res = mysqli_query($linkbd, $sqlr);
             $saldoperant = 0;
-            while ($row = mysqli_fetch_row($res)) {
+            while ($row = ($res ? mysqli_fetch_row($res) : null)) {
                 $saldoperant = $row[1];
             }
             $_POST['saldoini'] = round($compinicial + $saldoperant, 2);
@@ -389,7 +389,7 @@ ini_set('max_execution_time', 7200);
             $res = mysqli_query($linkbd, $sqlr);
             $acumd = 0;
             $acumc = 0;
-            while ($row = mysqli_fetch_row($res)) {
+            while ($row = ($res ? mysqli_fetch_row($res) : null)) {
                 $acumd += $row[1];
                 $acumc += $row[2];
             }
@@ -451,7 +451,7 @@ ini_set('max_execution_time', 7200);
                             $sqlr = "SELECT cuenta, nombre FROM cuentasnicsp WHERE cuenta LIKE '1110%' AND (tipo = 'Auxiliar' OR tipo = 'AUXILIAR') ORDER BY cuenta";
                             /* $sqlr="SELECT T1.estado, T1.cuenta, T1.ncuentaban, T1.tipo, T2.razonsocial, T1.tercero FROM tesobancosctas AS T1 INNER JOIN terceros AS T2 ON T1.tercero = T2.cedulanit WHERE T1.estado = 'S' ORDER BY T1.cuenta"; */
                             $res = mysqli_query($linkbd, $sqlr);
-                            while ($row = mysqli_fetch_row($res)) {
+                            while ($row = ($res ? mysqli_fetch_row($res) : null)) {
                                 $inicioCuenta = substr($row[0], 0, 6);
                                 $tipo_cuenta = 'Ahorros';
                                 if ($inicioCuenta == '111005') {
@@ -471,7 +471,7 @@ ini_set('max_execution_time', 7200);
                             $sqlr = "SELECT T2.estado, T2.cuentant, T2.ncuentaban, T2.tipo, T1.razonsocial, T2.tercero
 									FROM terceros AS T1 INNER JOIN tesobancosctas AS T2 ON T2.tercero = T1.cedulanit WHERE T2.estado='S' ORDER BY T2.cuentant";
                             $res = mysqli_query($linkbd, $sqlr);
-                            while ($row = mysqli_fetch_row($res)) {
+                            while ($row = ($res ? mysqli_fetch_row($res) : null)) {
                                 if ($row[1] == $_POST['cuenta']) {
                                     echo "<option value='$row[1]' SELECTED>$row[1]-$row[4] $row[2] - Cuenta $row[3]</option>";
                                     $_POST['nbanco'] = $row[4];
@@ -540,13 +540,13 @@ ini_set('max_execution_time', 7200);
             mysqli_query($linkbd, $sqlr);
             $sqlr = "INSERT INTO conciliacion_cab (cuenta, extractobanc, extractocalc, diferencia, fecha, vigencia, periodo1, periodo2) values ('" . $_POST['cuenta'] . "', '" . $_POST['extractofis'] . "', '" . $_POST['extracto'] . "', '" . $_POST['difextracto'] . "', '$fec', '$vigusu', '$fechaf', '$fechaf2')";
             mysqli_query($linkbd, $sqlr);
-            for ($y = 0; $y < count($_POST['detalles']); $y++) {
+            for ($y = 0; $y < count(is_array($_POST['detalles'] ?? null) ? $_POST['detalles'] : []); $y++) {
                 $dnc = esta_en_array($_POST['conciliados'], $_POST['detalles'][$y]);
                 if ($dnc != '1') {
                     $sqlr = "DELETE FROM conciliacion WHERE id_comp = '" . $_POST['compro'][$y] . "' AND periodo2 BETWEEN '$fechaf'AND '$fechaf2' AND cuenta = '" . $_POST['cuenta'] . "'";
                     mysqli_query($linkbd, $sqlr);
                 }
-                for ($x = 0; $x < count($_POST['conciliados']); $x++) {
+                for ($x = 0; $x < count(is_array($_POST['conciliados'] ?? null) ? $_POST['conciliados'] : []); $x++) {
                     if ($_POST['detalles'][$y] == $_POST['conciliados'][$x]) {
                         $sqlr = "INSERT INTO conciliacion (id_comp, cuenta, id_det, valordeb, valorcred, fecha, vigencia, periodo1, periodo2) values ('" . $_POST['compro'][$y] . "', '" . $_POST['cuenta'] . "', " . $_POST['conciliados'][$x] . ", " . $_POST['debitos'][$y] . ", " . $_POST['creditos'][$y] . ", '$fec', '$vigusu', '$fechaf', '$fechaf2')";
                         if (!mysqli_query($linkbd, $sqlr)) {
@@ -611,10 +611,10 @@ ini_set('max_execution_time', 7200);
                 $i = 0;
                 $iter = "zebra1";
                 $iter2 = "zebra2";
-                while ($row = mysqli_fetch_row($res)) {
+                while ($row = ($res ? mysqli_fetch_row($res) : null)) {
                     $sqlr = "SELECT * FROM tipo_comprobante WHERE codigo = '$row[2]'";
                     $res2 = mysqli_query($linkbd, $sqlr);
-                    $row2 = mysqli_fetch_row($res2);
+                    $row2 = ($res2 ? mysqli_fetch_row($res2) : null);
                     $chk = "";
                     $fecon = "";
                     $concant = "";
@@ -629,7 +629,7 @@ ini_set('max_execution_time', 7200);
                     $sqlr = "SELECT count(*),periodo2 FROM conciliacion WHERE id_comp = '$row[2] $row[1]' AND cuenta = '" . $_POST['cuenta'] . "' AND periodo2 BETWEEN '$fechaf' AND '$fechaf2'";
                     $vc = 0;
                     $res3 = mysqli_query($linkbd, $sqlr);
-                    $row3 = mysqli_fetch_row($res3);
+                    $row3 = ($res3 ? mysqli_fetch_row($res3) : null);
                     $vc = $row3[0];
                     $ncc = '';
                     if ($vc >= 1) {
@@ -649,7 +649,7 @@ ini_set('max_execution_time', 7200);
                         }
                         $sqlr = "SELECT count(*), periodo2 FROM conciliacion WHERE id_comp LIKE '$row[2] $row[1]' AND cuenta = '" . $_POST['cuenta'] . "' AND periodo2 <= '$fechaf'";
                         $res4 = mysqli_query($linkbd, $sqlr);
-                        $row4 = mysqli_fetch_row($res4);
+                        $row4 = ($res4 ? mysqli_fetch_row($res4) : null);
                         if ($row4[0] > 0) {
                             $ncc = 'N';
                         }
@@ -658,7 +658,7 @@ ini_set('max_execution_time', 7200);
                     $nt = "";
                     $sqltercero = "SELECT * FROM terceros WHERE cedulanit = '$row[7]' AND estado = 'S'";
                     $restercero = mysqli_query($linkbd, $sqltercero);
-                    while ($rtercero = mysqli_fetch_row($restercero)) {
+                    while ($rtercero = ($restercero ? mysqli_fetch_row($restercero) : null)) {
                         if ($rtercero[16] == '1') {
                             $nt = $rtercero[5];
                         } else {

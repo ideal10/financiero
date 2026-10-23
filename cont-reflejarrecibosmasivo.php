@@ -2,7 +2,7 @@
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE  6
@@ -286,7 +286,7 @@ $_POST[oculto2] = $_GET[oculto2];
 		echo "<div class='subpantallac5' style='height:55%; width:99.6%; margin-top:0px; overflow-x:hidden' id='divdet'>
 				<table class='inicio' align='center' id='valores' >
 				<tbody>";
-		echo "<tr class='titulos'><td colspan='5'>.:Resultados: " . count($_POST['recaudocc']) . "</td></tr>";
+		echo "<tr class='titulos'><td colspan='5'>.:Resultados: " . count(is_array($_POST['recaudocc'] ?? null) ? $_POST['recaudocc'] : []) . "</td></tr>";
 		echo "<tr class='titulos ' style='text-align:center;'>
 							<td ></td>
 							<td ></td>
@@ -302,7 +302,7 @@ $_POST[oculto2] = $_GET[oculto2];
 							<td id='col7'>Diferencia</td>
 						</tr>";
 
-		for ($k = 0; $k < count($_POST['recaudocc']); $k++) {
+		for ($k = 0; $k < count(is_array($_POST['recaudocc'] ?? null) ? $_POST['recaudocc'] : []); $k++) {
 
 			echo "<input type='hidden' name='recaudocc[]' value='" . $_POST['recaudocc'][$k] . "'/>";
 			echo "<input type='hidden' name='conceptocc[]' value='" . $_POST['conceptocc'][$k] . "'/>";
@@ -362,7 +362,7 @@ $_POST[oculto2] = $_GET[oculto2];
 
 			$recibos = "";
 			$recibosfallidos = "";
-			for ($n = 0; $n < count($_POST[recaudocc]); $n++) {
+			for ($n = 0; $n < count(is_array($_POST[recaudocc] ?? null) ? $_POST[recaudocc] : []); $n++) {
 				$vigusu = vigencia_usuarios($_SESSION[cedulausu]);
 				$vigencia = $vigusu;
 				$codrecibo = $_POST[recaudocc][$n];
@@ -653,7 +653,7 @@ $_POST[oculto2] = $_GET[oculto2];
 						}
 					}
 
-					for ($x = 0; $x < count($_POST[dcoding]); $x++) {
+					for ($x = 0; $x < count(is_array($_POST[dcoding] ?? null) ? $_POST[dcoding] : []); $x++) {
 						echo "
 							<input type='hidden' name='dcoding[]' value='" . $_POST[dcoding][$x] . "'>
 							<input type='hidden' name='dncoding[]' value='" . $_POST[dncoding][$x] . "'>
@@ -711,7 +711,7 @@ $_POST[oculto2] = $_GET[oculto2];
 
 									//******parte para el recaudo del cobro por recibo de caja
 
-									for ($x = 0; $x < count($_POST[dcoding]); $x++) {
+									for ($x = 0; $x < count(is_array($_POST[dcoding] ?? null) ? $_POST[dcoding] : []); $x++) {
 										if ($_POST[dcoding][$x] == $_POST[cobrorecibo]) {
 											//***** BUSQUEDA INGRESO ********
 											$sqlri = "Select * from tesoingresos_det where codigo='" . $_POST[dcoding][$x] . "' and vigencia='$vigusu'";
@@ -1780,7 +1780,7 @@ $_POST[oculto2] = $_GET[oculto2];
 											$cbancos = $_POST['banco'];
 										}
 										//******parte para el recaudo del cobro por recibo de caja
-										for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+										for ($x = 0; $x < count(is_array($_POST['dcoding'] ?? null) ? $_POST['dcoding'] : []); $x++) {
 											if ($_POST['dcoding'][$x] == $_POST['cobrorecibo']) {
 												//***** BUSQUEDA INGRESO ********
 												$sqlri = "Select * from tesoingresos_det where codigo='" . $_POST['dcoding'][$x] . "' and vigencia='$vigusu'";
@@ -1832,7 +1832,7 @@ $_POST[oculto2] = $_GET[oculto2];
 											}
 										}
 										//*************** fin de cobro de recibo
-										for ($x = 0; $x < count($_POST[dcoding]); $x++) {
+										for ($x = 0; $x < count(is_array($_POST[dcoding] ?? null) ? $_POST[dcoding] : []); $x++) {
 											//***** BUSQUEDA INGRESO ********
 											$sqlr = "SELECT ncuotas FROM tesoindustria WHERE id_industria='$_POST[idrecaudo]'";
 											$res = mysql_query($sqlr, $linkbd);
@@ -2300,7 +2300,7 @@ $_POST[oculto2] = $_GET[oculto2];
 								mysql_query($sqlr, $linkbd);
 								$idcomp = mysql_insert_id();
 								//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
-								for ($x = 0; $x < count($_POST[dcoding]); $x++) {
+								for ($x = 0; $x < count(is_array($_POST[dcoding] ?? null) ? $_POST[dcoding] : []); $x++) {
 									//***** BUSQUEDA INGRESO ********
 									$sqlri = "Select * from tesoingresos_det where codigo='" . $_POST[dcoding][$x] . "' and vigencia=$vigusu";
 									$resi = mysql_query($sqlri, $linkbd);

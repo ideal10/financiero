@@ -8,7 +8,7 @@ require "funciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
@@ -284,7 +284,7 @@ date_default_timezone_set("America/Bogota");
 				$sqlr = "SELECT T1.id_aprob,T1.id_nom,T2.cedulanit,SUM(T2.netopagar),T2.tipopago,T2.cc,T2.id FROM humnomina_aprobado T1 INNER JOIN humnomina_det T2 ON T1.id_nom=T2.id_nom $fechach GROUP BY T2.id_nom,T2.cedulanit,T2.tipopago,T2.cc";
 				$resp = mysqli_query($linkbd, $sqlr);
 				$totalcli = mysqli_affected_rows($linkbd);
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 					$c += 1;
 					$porcentaje = $c * 100 / $totalcli;
 					echo "<script>progres='" . round($porcentaje) . "';callprogress(progres,'Nomina');</script>";
@@ -300,7 +300,7 @@ date_default_timezone_set("America/Bogota");
 				$c = 0;
 				$sqlpf = "SELECT * FROM admfiscales WHERE estado='S' AND vigencia='2018'";
 				$respf = mysqli_query($linkbd, $sqlpf);
-				while ($rowpf = mysqli_fetch_row($respf)) {
+				while ($rowpf = ($respf ? mysqli_fetch_row($respf) : null)) {
 					$cajascom = $rowpf[13];
 					$icbf = $rowpf[10];
 					$sena = $rowpf[11];
@@ -311,7 +311,7 @@ date_default_timezone_set("America/Bogota");
 				$sqlr = "SELECT T1.id_aprob,T1.id_nom,T2.valor,T2.id_parafiscal,T2.cc FROM humnomina_aprobado T1 INNER JOIN humnomina_parafiscales T2 ON T1.id_nom=T2.id_nom $fechach";
 				$resp = mysqli_query($linkbd, $sqlr);
 				$totalcli = mysqli_affected_rows($linkbd);
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 					$c += 1;
 					$porcentaje = $c * 100 / $totalcli;
 					echo "<script>progres='" . round($porcentaje) . "';callprogress(progres,'Parafiscales');</script>";
@@ -348,7 +348,7 @@ date_default_timezone_set("America/Bogota");
 				$sqlr = "SELECT T1.id_aprob,T1.id_nom,T2.tercero,SUM(T2.valor),T2.tipo,T2.cc,T2.id FROM humnomina_aprobado T1 INNER JOIN humnomina_saludpension T2 ON T1.id_nom=T2.id_nom $fechach GROUP BY T1.id_nom,T2.tercero,T2.tipo";
 				$resp = mysqli_query($linkbd, $sqlr);
 				$totalcli = mysqli_affected_rows($linkbd);
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 					$c += 1;
 					$porcentaje = $c * 100 / $totalcli;
 					echo "<script>progres='" . round($porcentaje) . "';callprogress(progres,'Salud y Pension');</script>";
@@ -361,7 +361,7 @@ date_default_timezone_set("America/Bogota");
 							$tipopro2 = '';
 							$sqlrtp = "SELECT valor FROM humnomina_saludpension WHERE tipo='FS' AND id_nom='$row[1]' AND tercero='$row[2]'";
 							$resptp = mysqli_query($linkbd, $sqlrtp);
-							$rowtp = mysqli_fetch_row($resptp);
+							$rowtp = ($resptp ? mysqli_fetch_row($resptp) : null);
 							$valortp = $row[3] + $rowtp[0];
 							if ($rowtp[0] > 0) {
 								$tipopro2 = 'PE - FS';
@@ -381,7 +381,7 @@ date_default_timezone_set("America/Bogota");
 				$sqlr = "SELECT T1.id_aprob,T1.id_nom,T2.id,T2.valor,T2.tipo_des,T2.id_des FROM humnomina_aprobado T1 INNER JOIN humnominaretenemp T2 ON T1.id_nom=T2.id_nom $fechach";
 				$resp = mysqli_query($linkbd, $sqlr);
 				$totalcli = mysqli_affected_rows($linkbd);
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 					$c += 1;
 					$porcentaje = $c * 100 / $totalcli;
 					echo "<script>progres='" . round($porcentaje) . "';callprogress(progres,'Descuentos');</script>";
@@ -391,10 +391,10 @@ date_default_timezone_set("America/Bogota");
 					if ($row[4] == 'DS') {
 						$sqlre0 = "SELECT id_retencion FROM humretenempleados WHERE id='$row[2]'";
 						$resre0 = mysqli_query($linkbd, $sqlre0);
-						$rowre0 = mysqli_fetch_row($resre0);
+						$rowre0 = ($resre0 ? mysqli_fetch_row($resre0) : null);
 						$sqlre1 = "SELECT beneficiario FROM humvariablesretenciones WHERE codigo='$rowre0[0]'";
 						$resre1 = mysqli_query($linkbd, $sqlre1);
-						$rowre1 = mysqli_fetch_row($resre1);
+						$rowre1 = ($resre1 ? mysqli_fetch_row($resre1) : null);
 						$tercero = $rowre1[0];
 					} else {
 						$tercero = "";
@@ -409,7 +409,7 @@ date_default_timezone_set("America/Bogota");
 				$sqlr = "SELECT id,nomina,tipopago,documento,netonom FROM hum_temreporteliquiegreso";
 				$resp = mysqli_query($linkbd, $sqlr);
 				$totalcli = mysqli_affected_rows($linkbd);
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 					$c += 1;
 					$porcentaje = $c * 100 / $totalcli;
 					echo "<script>progres='" . round($porcentaje) . "';callprogress(progres,'Egresos');</script>";
@@ -431,7 +431,7 @@ date_default_timezone_set("America/Bogota");
 							break;
 					}
 					$reseg = mysqli_query($linkbd, $sqleg);
-					while ($roweg = mysqli_fetch_row($reseg)) {
+					while ($roweg = ($reseg ? mysqli_fetch_row($reseg) : null)) {
 						if ($varidegreso == "") {
 							$varidegreso = $roweg[0];
 						} else {
@@ -454,7 +454,7 @@ date_default_timezone_set("America/Bogota");
 						}
 						$sqleg2 = "SELECT estado FROM tesoegresosnomina WHERE id_egreso='$roweg[0]'";
 						$reseg2 = mysqli_query($linkbd, $sqleg2);
-						$roweg2 = mysqli_fetch_row($reseg2);
+						$roweg2 = ($reseg2 ? mysqli_fetch_row($reseg2) : null);
 						if ($varestado == "") {
 							$varestado = $roweg2[0];
 						} else {
@@ -552,7 +552,7 @@ date_default_timezone_set("America/Bogota");
 			}
 			$sqlr = "SELECT * FROM hum_temreporteliquiegreso WHERE id<>'' $crit1 $crit2";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$_POST['numtop'] = mysqli_num_rows($resp);
+			$_POST['numtop'] = ($resp ? mysqli_num_rows($resp) : 0);
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 			if ($_POST['numres'] != "-1") {
 				$cond2 = "LIMIT $_POST[numpos], $_POST[numres]";
@@ -561,7 +561,7 @@ date_default_timezone_set("America/Bogota");
 			}
 			$sqlr = "SELECT * FROM hum_temreporteliquiegreso WHERE id<>'' $crit1 $crit2 $crit3 $ord01 $ord02 $ord03 $ord04 $ord05 $cond2";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$totalcli = $ntr = mysqli_num_rows($resp);
+			$totalcli = $ntr = ($resp ? mysqli_num_rows($resp) : 0);
 			$con = 1;
 			$numcontrol = $_POST['nummul'] + 1;
 			if ($nuncilumnas == $numcontrol) {
@@ -644,7 +644,7 @@ date_default_timezone_set("America/Bogota");
 			$iter = 'saludo1a';
 			$iter2 = 'saludo2';
 			$c = 0;
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 				$nomdesc = iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"] . "//TRANSLIT", $row[1]);
 				$nemp = iconv($_SESSION["VERCARPHPINI"], $_SESSION["VERCARPHPFIN"] . "//TRANSLIT", $row[11]);
 				$fechar = date('d-m-Y', strtotime($row[3]));

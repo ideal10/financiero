@@ -3,7 +3,7 @@ ini_set('max_execution_time', 3600);
 require "comun.inc";
 require "funciones.inc";
 require "validaciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
 $linkbd_v7 = conectar_v7();
 
@@ -109,7 +109,7 @@ date_default_timezone_set("America/Bogota");
 		//*** PASO 2
 		$sqlr = "select *from configbasica where estado='S'";
 		$res = mysqli_query($linkbd_v7, $sqlr);
-		while ($row = mysqli_fetch_row($res)) {
+		while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 			$_POST['nitentidad'] = $row[0];
 			$_POST['entidad'] = $row[1];
 			$_POST['codent'] = $row[8];
@@ -145,7 +145,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "Select * from chip_periodos  where estado='S' order by id";
 						$resp = mysqli_query($linkbd_v7, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if ($row[0] == $_POST['periodos']) {
 								echo "<option value=$row[0] SELECTED>$row[2]</option>";
 								$_POST['nperiodo'] = $row[0];
@@ -194,7 +194,7 @@ date_default_timezone_set("America/Bogota");
 				$niveles = array();
 				$sqlr = "Select * from nivelesctas  where estado='S' order by id_nivel";
 				$resp = mysqli_query($linkbd_v7, $sqlr);
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 					$niveles[] = $row[4];
 				}
 
@@ -222,7 +222,7 @@ date_default_timezone_set("America/Bogota");
 				//Borrar el balance de prueba anterior
 				$sqlr2 = "select distinct digitos, posiciones from nivelesctas where estado='S' ORDER BY id_nivel DESC ";
 				$resn = mysqli_query($linkbd_v7, $sqlr2);
-				$rown = mysqli_fetch_row($resn);
+				$rown = ($resn ? mysqli_fetch_row($resn) : null);
 				$nivmax = $rown[0];
 				$dignivmax = $rown[1];
 				//TRIMESTRE Y VIGENCIA CHIP
@@ -254,7 +254,7 @@ date_default_timezone_set("America/Bogota");
 				$usuariosBase = [];
 				$sqlrBases = "SELECT base, usuario FROM redglobal";
 				$resBases = mysqli_query($linkbd_v7, $sqlrBases);
-				while ($rowBases = mysqli_fetch_row($resBases)) {
+				while ($rowBases = ($resBases ? mysqli_fetch_row($resBases) : null)) {
 					array_push($bases, $rowBases[0]);
 					array_push($usuariosBase, $rowBases[1]);
 				}
@@ -267,7 +267,7 @@ date_default_timezone_set("America/Bogota");
 				//echo $sqlr2;
 				$pctas = array();
 				$pctasb[] = array();
-				while ($row = mysqli_fetch_row($rescta)) {
+				while ($row = ($rescta ? mysqli_fetch_row($rescta) : null)) {
 					$pctas[] = $row[0];
 					$pctasb["$row[0]"][0] = $row[0];
 					$pctasb["$row[0]"][1] = 0;
@@ -301,7 +301,7 @@ date_default_timezone_set("America/Bogota");
 				//echo $sqlr3;
 				/* $res = mysqli_query($linkbd_v7, $sqlr3);
 				// echo $sqlr3;
-				while ($row = mysqli_fetch_row($res))
+				while ($row = ($res ? mysqli_fetch_row($res) : null))
 				{
 					$pctasb["$row[0]"][0]=$row[0];
 					$pctasb["$row[0]"][2]=$row[1];
@@ -313,7 +313,7 @@ date_default_timezone_set("America/Bogota");
 					$linkmulti = conectar_Multi($base, $usuariosBase[$key]);
 					$linkmulti->set_charset("utf8");
 					$res = mysqli_query($linkmulti, $sqlr3);
-					while ($row = mysqli_fetch_row($res)) {
+					while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 
 						$pctasb["$row[0]"][0] = $row[0];
 						$pctasb["$row[0]"][2] += $row[1];
@@ -374,7 +374,7 @@ date_default_timezone_set("America/Bogota");
 
 				$sqlrTipoComp = "SELECT codigo FROM tipo_comprobante WHERE codigo=102";
 				$resTipoComp = mysqli_query($linkbd_v7, $sqlrTipoComp);
-				$rowTipoComp = mysqli_fetch_row($resTipoComp);
+				$rowTipoComp = ($resTipoComp ? mysqli_fetch_row($resTipoComp) : null);
 				if ($rowTipoComp[0] != '') {
 					$tipo_comp = 102;
 				} else {
@@ -400,7 +400,7 @@ date_default_timezone_set("America/Bogota");
 
 				/* $res = mysqli_query($linkbd_v7, $sqlr3);
 				//echo $sqlr3;
-				while ($row = mysqli_fetch_row($res))
+				while ($row = ($res ? mysqli_fetch_row($res) : null))
 				{
 					$pctasb["$row[0]"][0]=$row[0];
 					$pctasb["$row[0]"][1]=$row[1];
@@ -412,7 +412,7 @@ date_default_timezone_set("America/Bogota");
 					$linkmulti = conectar_Multi($base, $usuariosBase[$key]);
 					$linkmulti->set_charset("utf8");
 					$res = mysqli_query($linkmulti, $sqlr3);
-					while ($row = mysqli_fetch_row($res)) {
+					while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 						$pctasb["$row[0]"][0] = $row[0];
 						$pctasb["$row[0]"][1] += $row[1];
 						$pctasb["$row[0]"][4] = $row[2];
@@ -488,7 +488,7 @@ date_default_timezone_set("America/Bogota");
 					GROUP BY SUBSTR(comprobante_det.cuenta,1,$tam)
 					ORDER BY comprobante_det.cuenta";
 					/* $res = mysqli_query($linkbd_v7, $sqlr3);
-					while ($row = mysqli_fetch_row($res))
+					while ($row = ($res ? mysqli_fetch_row($res) : null))
 					{
 						$pctasb["$row[0]"][0]=$row[0];
 						$pctasb["$row[0]"][1]+=$row[1];
@@ -500,7 +500,7 @@ date_default_timezone_set("America/Bogota");
 						$linkmulti = conectar_Multi($base, $usuariosBase[$key]);
 						$linkmulti->set_charset("utf8");
 						$res = mysqli_query($linkmulti, $sqlr3);
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 							$pctasb["$row[0]"][0] = $row[0];
 							$pctasb["$row[0]"][1] += $row[1];
 							$pctasb["$row[0]"][4] = $row[2];
@@ -553,7 +553,7 @@ date_default_timezone_set("America/Bogota");
 
 
 				for ($y = 0; $y < $_POST['nivel']; $y++) {
-					$lonc = count($pctasb);
+					$lonc = count(is_array($pctasb ?? null) ? $pctasb : []);
 					$k = 0;
 					foreach ($pctasb as $k => $valores) {
 						if (strlen($pctasb[$k][0]) >= $niveles[$y]) {
@@ -592,11 +592,11 @@ date_default_timezone_set("America/Bogota");
 				$cuentachipno = array();
 				$co = 'saludo1a';
 				$co2 = 'saludo2';
-				while ($row = mysqli_fetch_row($res)) {
+				while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 					if (strlen($row[1]) == 6) {
 						$sqlrchip = "select count(*) from chipcuentas where cuenta=$row[1]";
 						$reschip = mysqli_query($linkbd_v7, $sqlrchip);
-						$rowchip = mysqli_fetch_row($reschip);
+						$rowchip = ($reschip ? mysqli_fetch_row($reschip) : null);
 						if ($rowchip[0] == 0) {
 							$cuentachipno[] = $row[1];
 						}
@@ -616,7 +616,7 @@ date_default_timezone_set("America/Bogota");
 					}
 					$sqlc = "select * from cuentasaldos where cuenta='$row[1]' and trimestre='$trimchip' and vigencia='$vigchip'";
 					$resc = mysqli_query($linkbd_v7, $sqlc);
-					$rowc = mysqli_fetch_array($resc);
+					$rowc = ($resc ? mysqli_fetch_array($resc) : null);
 					// se quita la division entre 1000
 					$miles = $row[3];
 					//echo $row[1];echo " ";
@@ -630,7 +630,7 @@ date_default_timezone_set("America/Bogota");
 					echo $row[6];echo "<br>"; // valor final */
 					$sql = "SELECT naturaleza from cuentasnicsp WHERE cuenta='$row[1]' ";
 					$res2 = mysqli_query($linkbd_v7, $sql);
-					$ro = mysqli_fetch_row($res2);
+					$ro = ($res2 ? mysqli_fetch_row($res2) : null);
 
 					if (substr($row[1], 0, 1) == '2' || substr($row[1], 0, 1) == '3' || substr($row[1], 0, 1) == '4') {
 						$var1 = number_format($miles, 0, ",", ".");
@@ -693,7 +693,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\" >
 				//$sqld="SELECT cuenta, count(*) as total FROM (SELECT cuenta FROM cuentasaldos UNION ALL SELECT cuenta FROM usr_session WHERE fecha BETWEEN '$fechaf1' AND '$fechaf2') as list GROUP BY cuenta HAVING total=1";
 				$sqld = "SELECT cuenta, count(*) as total FROM ( SELECT cuenta FROM usr_session  NOT IN (SELECT cuenta FROM cuentasaldos)) as list GROUP BY cuenta HAVING total=1";
 				$resd = mysqli_query($linkbd_v7, $sqld);
-				if (mysqli_num_rows($resd) != 0) {
+				if (($resd ? mysqli_num_rows($resd) : 0) != 0) {
 					echo "<table class='inicio' >
 						<tr>
 							<td colspan='5' class='titulos'>Cuentas Faltantes</td>
@@ -701,7 +701,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\" >
 						<tr>
 							<td class='titulos2' width='10%' align='center'>Cuenta</td>
 						</tr>";
-					while ($wd = mysqli_fetch_array($resd)) {
+					while ($wd = ($resd ? mysqli_fetch_array($resd) : null)) {
 						echo "<tr class='$co'>
 							<td class='$co' align='right'>" . $wd[0] . "</td>
 						</tr>";

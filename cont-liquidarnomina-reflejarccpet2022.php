@@ -5,7 +5,7 @@ require "comun.inc";
 require "funciones.inc";
 require "funciones_nomina.inc";
 require 'funcionesnomima.inc';
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -185,7 +185,7 @@ ini_set('max_execution_time', 7200);
 						<?php
 						$sqlr = "SELECT T1.id_nom,T1.fecha,T1.periodo,T1.mes,T1.cc,T1.vigencia FROM humnomina AS T1 INNER JOIN humnomina_aprobado AS T2 ON T1.id_nom=T2.id_nom AND T2.estado='S' WHERE T1.vigencia >= '2021' AND T1.cc = '00' ORDER BY T1.id_nom DESC";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if ($row[0] == $_POST['idliq']) {
 								echo "<option value='$row[0]' SELECTED>$row[0]</option>";
 								$_POST['periodo'] = $row[3];
@@ -197,12 +197,12 @@ ini_set('max_execution_time', 7200);
 								$_POST['vigenomi'] = $row[5];
 								$sqlr2 = "SELECT cdp,rp FROM hum_nom_cdp_rp WHERE nomina = '$row[0]' AND estado='S'";
 								$resp2 = mysqli_query($linkbd, $sqlr2);
-								$row2 = mysqli_fetch_row($resp2);
+								$row2 = ($resp2 ? mysqli_fetch_row($resp2) : null);
 								$_POST['cdp'] = $row2[0];
 								$_POST['rp'] = $row2[1];
 								$sqlr3 = "SELECT valor,detalle,tercero FROM ccpetrp WHERE consvigencia = '$row2[1]' AND vigencia = '$row[5]' AND idcdp = '$row2[0]'";
 								$resp3 = mysqli_query($linkbd, $sqlr3);
-								$row3 = mysqli_fetch_row($resp3);
+								$row3 = ($resp3 ? mysqli_fetch_row($resp3) : null);
 								$_POST['valorp'] = $row3[0];
 								$_POST['hvalorp'] = $row3[0];
 								$_POST['detallecdp'] = $row3[1];
@@ -257,7 +257,7 @@ ini_set('max_execution_time', 7200);
 				}
 				$sqlr = "SELECT balimentacion,btransporte,bfsol,alimentacion,transporte,salario,cajas,icbf,sena,esap,iti FROM admfiscales WHERE vigencia = '" . $_POST['vigenomi'] . "'";
 				$resp = mysqli_query($linkbd, $sqlr);
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 					$_POST['balim'] = $row[0];
 					$_POST['btrans'] = $row[1];
 					$_POST['bfsol'] = $row[2];
@@ -272,7 +272,7 @@ ini_set('max_execution_time', 7200);
 				}
 				$sqlr = "SELECT sueldo,cajacompensacion,icbf,sena,iti,esap,arp,salud_empleador,salud_empleado,pension_empleador,pension_empleado, sub_alimentacion,aux_transporte,prima_navidad FROM humparametrosliquida";
 				$resp = mysqli_query($linkbd, $sqlr);
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 					$_POST['psalmin'] = $row[0];
 					$_POST['pcajacomp'] = $row[1];
 					$_POST['picbf'] = $row[2];
@@ -331,7 +331,7 @@ ini_set('max_execution_time', 7200);
 						<?php
 						$sqlr = "SELECT * FROM centrocosto WHERE estado='S'";
 						$res = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 							if ($row[0] == $_POST['cc']) {
 								echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
 							}
@@ -345,7 +345,7 @@ ini_set('max_execution_time', 7200);
 						<?php
 						$sqlr = "SELECT * FROM meses WHERE estado='S'";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if ($row[0] == $_POST['periodo']) {
 								echo "<option value='$row[0]' SELECTED>$row[1]</option>";
 							}
@@ -395,7 +395,7 @@ ini_set('max_execution_time', 7200);
 			$iter2 = "zebra2";
 			$sqlr = "SELECT cedulanit, SUM(devendias), SUM(auxalim), SUM(auxtran), SUM(salud), SUM(saludemp), SUM(pension), SUM(pensionemp), SUM(fondosolid), SUM(otrasdeduc), SUM(arp), SUM(cajacf), SUM(sena), SUM(icbf), SUM(instecnicos), SUM(esap), tipofondopension, prima_navi, cc, tipopago, SUM(retefte), idfuncionario FROM humnomina_det WHERE id_nom='" . $_POST['idliq'] . "' GROUP BY idfuncionario, tipopago ORDER BY tipopago, cc";
 			$resp = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 				$ccosto = $row[18];
 				$empleado = buscatercero($row[0]);
 				$formapago = buscartipovinculacion($numnomina, $row[19], $row[21]);
@@ -712,14 +712,14 @@ ini_set('max_execution_time', 7200);
 						ON T1.id = T2.id
 						WHERE T1.id_nom='" . $_POST['idliq'] . "' AND T1.cedulanit='$row[0]' AND T1.tipo_des='DS' AND T1.tipopago='" . $row[19] . "' AND T2.empleado='$row[0]'";
 					$respd1 = mysqli_query($linkbd, $sqlrd1);
-					while ($rowd1 = mysqli_fetch_row($respd1)) {
+					while ($rowd1 = ($respd1 ? mysqli_fetch_row($respd1) : null)) {
 						//debito
 						$ctaconcepto = $ctacont = '';
 						$ctacont = cuentascontablesccpet::cuentacredito_tipomovccpet($rowd1[2], $row[21], $row[18], $_POST['fechafi'], '0', '', $numnomina, $row[19]);
 						$nresul = buscacuenta($ctacont);
 						$sqlrdes = "SELECT nombre FROM humvariables WHERE estado='S' AND codigo='$row[19]'";
 						$resdes = mysqli_query($linkbd, $sqlrdes);
-						$rowdes = mysqli_fetch_row($resdes);
+						$rowdes = ($resdes ? mysqli_fetch_row($resdes) : null);
 						$nomceunta = ucwords(strtolower($rowdes[0]));
 						if ($ctacont == 'Sin Cuenta') {
 							$estilo = 'background-color: yellow;';
@@ -756,7 +756,7 @@ ini_set('max_execution_time', 7200);
 						if (1 == 1) {
 							$sqlrcu = "SELECT DISTINCT T1.nombre, T1.beneficiario, T2.cuenta FROM humvariablesretenciones T1, humvariablesretenciones_det T2 WHERE T1.codigo = '$rowd1[1]' AND T1.codigo = T2.codigo AND T2.credito = 'S' AND fechainicial=(SELECT MAX(T3.fechainicial) FROM humvariablesretenciones_det T3 WHERE T3.codigo=T2.codigo AND T3.credito = 'S' AND T3.fechainicial<='" . $_POST['fechafi'] . "')";
 							$respcu = mysqli_query($linkbd, $sqlrcu);
-							while ($rowcu = mysqli_fetch_row($respcu)) {
+							while ($rowcu = ($respcu ? mysqli_fetch_row($respcu) : null)) {
 								$ctaconcepto = $rowcu[2];
 								$docbenefi = $rowcu[1];
 								$nomdescu = ucwords(strtolower($rowcu[0]));
@@ -764,7 +764,7 @@ ini_set('max_execution_time', 7200);
 						} else {
 							$sqlrcu = "SELECT cuentacontable, tercero FROM tesomediodepagossf WHERE id = '$rowd1[1]'";
 							$respcu = mysqli_query($linkbd, $sqlrcu);
-							while ($rowcu = mysqli_fetch_row($respcu)) {
+							while ($rowcu = ($respcu ? mysqli_fetch_row($respcu) : null)) {
 								$ctaconcepto = $rowcu[0];
 								$docbenefi = $row[0];
 								$nomdescu = ucwords(strtolower($rowcu[0]));
@@ -1392,13 +1392,13 @@ ini_set('max_execution_time', 7200);
 					$ctaconcepto = $ctacont = '';
 					$sqlrd1 = "SELECT valorretencion, tiporetencion FROM hum_retencionesfun WHERE id_nom = '" . $_POST['idliq'] . "' AND docfuncionario = '$row[0]'";
 					$respd1 = mysqli_query($linkbd, $sqlrd1);
-					while ($rowd1 = mysqli_fetch_row($respd1)) {
+					while ($rowd1 = ($respd1 ? mysqli_fetch_row($respd1) : null)) {
 						$sqlcodi = "SELECT T2.conceptoingreso,T1.nombre FROM tesoretenciones T1,tesoretenciones_det T2 WHERE T1.id=T2.codigo AND T1.id = '$rowd1[1]'";
 						$rescodi = mysqli_query($linkbd, $sqlcodi);
-						$rowcodi = mysqli_fetch_row($rescodi);
+						$rowcodi = ($rescodi ? mysqli_fetch_row($rescodi) : null);
 						$sqlrcu = "SELECT DISTINCT cuenta, debito, credito FROM conceptoscontables_det WHERE modulo='4' AND tipo='RI' AND cc='$row[18]' AND tipocuenta = 'N' AND codigo='$rowcodi[0]' AND fechainicial = (SELECT MAX(fechainicial) FROM conceptoscontables_det WHERE fechainicial <=  '" . $_POST['fechafi'] . "' AND modulo='4' AND tipo='RI' AND cc='$row[18]' AND tipocuenta='N' AND codigo='$rowcodi[0]')  ORDER BY credito";
 						$respcu = mysqli_query($linkbd, $sqlrcu);
-						while ($rowcu = mysqli_fetch_row($respcu)) {
+						while ($rowcu = ($respcu ? mysqli_fetch_row($respcu) : null)) {
 							$ctaconcepto = $rowcu[0];
 							$docbenefi = $rowcu[1];
 							$nomdescu = ucwords(strtolower($rowcu[0]));
@@ -1505,7 +1505,7 @@ ini_set('max_execution_time', 7200);
 				mysqli_query($linkbd, $sqlr);
 				if ($_POST['causacion'] != '2') {
 					$estado_cuentas = 0;
-					for ($x = 0; $x < count($listacuentas); $x++) {
+					for ($x = 0; $x < count(is_array($listacuentas ?? null) ? $listacuentas : []); $x++) {
 						$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) VALUES ('4 $id','$listacuentas[$x]','$listaterceros[$x]','$listaccs[$x]','$listadetalles[$x]','','$listadebitos[$x]','$listacreditos[$x]','1', '" . $_POST['vigenomi'] . "')";
 						mysqli_query($linkbd, $sqlr);
 						if (trim($listacuentas[$x]) == '') {

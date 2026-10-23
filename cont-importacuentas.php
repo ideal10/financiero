@@ -10,7 +10,7 @@ require "validaciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
@@ -157,7 +157,7 @@ date_default_timezone_set("America/Bogota");
 						if ($datos[1] == '') {
 							$datos = explode(",", $buffer);
 						}
-						$tama = count($datos);
+						$tama = count(is_array($datos ?? null) ? $datos : []);
 						$cuentaSinPuntos = str_replace('.', '', $datos[0]);
 						$cuentaSinPuntos = str_replace(',', '', $cuentaSinPuntos);
 						if ($datos[0] != '' && true == is_numeric($cuentaSinPuntos) && $tama == '2' && strlen($cuentaSinPuntos) <= 6) {
@@ -182,7 +182,7 @@ date_default_timezone_set("America/Bogota");
 			} else {
 				$sql = "select * from chipcuentas order by cuenta";
 				$res = mysqli_query($linkbd, $sql);
-				while ($row = mysqli_fetch_array($res)) {
+				while ($row = ($res ? mysqli_fetch_array($res) : null)) {
 					echo "<tr  class='$iter'>
 							<td style='width:5%;'></td>
 							<td style='width:15%;'>" . $row[0] . "</td>

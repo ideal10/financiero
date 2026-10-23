@@ -3,7 +3,7 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=iso-8859-1");
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 date_default_timezone_set("America/Bogota");
@@ -277,7 +277,7 @@ date_default_timezone_set("America/Bogota");
 				}
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
-				$cdtll = count($_POST['dcodigo']);
+				$cdtll = count(is_array($_POST['dcodigo'] ?? null) ? $_POST['dcodigo'] : []);
 				$_POST['condeta'] = $cdtll;
 				for ($x = 0; $x < $cdtll; $x++) {
 					echo "
@@ -310,7 +310,7 @@ date_default_timezone_set("America/Bogota");
 				if (!mysql_query($sqlr, $linkbd)) {
 					echo "<script>despliegamodalm('visible','2','Manejador de Errores de la Clase BD contexoconceptos, No se pudo ejecutar la petici�n');</script>";
 				} else {
-					for ($x = 0; $x < count($_POST['dcodigo']); $x++) {
+					for ($x = 0; $x < count(is_array($_POST['dcodigo'] ?? null) ? $_POST['dcodigo'] : []); $x++) {
 						$niddet = selconsecutivo('contexoconceptos_det', 'iddet');
 						$sqlr = "INSERT INTO contexoconceptos_det (iddet,idnum,cuenta,descipcion,tipo,estado)VALUES ('$niddet','" . $_POST['idnum'] . "','" . $_POST['dcodigo'][$x] . "','" . $_POST['dncuentas'][$x] . "', '" . $_POST['dconceptos'][$x] . "','S')";
 						if (!mysql_query($sqlr, $linkbd)) {
@@ -319,7 +319,7 @@ date_default_timezone_set("America/Bogota");
 							echo "<script>despliegamodalm('visible','1','Se ha almacenado la Variable con Exito');</script>";
 						}
 					} //***** fin del for	
-					if (count($_POST['dcodigo']) == 0) {
+					if (count(is_array($_POST['dcodigo'] ?? null) ? $_POST['dcodigo'] : []) == 0) {
 						echo "<script>despliegamodalm('visible','1','Se ha almacenado la Variable con Exito');</script>";
 					}
 				}

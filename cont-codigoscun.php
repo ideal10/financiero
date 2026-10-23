@@ -3,7 +3,7 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -152,7 +152,7 @@ date_default_timezone_set("America/Bogota");
 							while (!feof($contenido)) {
 								$buffer = fgets($contenido, 4096);
 								$datos = explode(";", $buffer);
-								$tama = count($datos);
+								$tama = count(is_array($datos ?? null) ? $datos : []);
 								if ($datos[0] != '' && true == is_numeric($datos[0])) {
 									$cv = $datos[1];
 									// nit cv2
@@ -204,7 +204,7 @@ date_default_timezone_set("America/Bogota");
 
 						$sql = "select * from codigoscun order by id_entidad";
 						$res = mysqli_query($linkbd, $sql);
-						while ($row = mysqli_fetch_array($res)) {
+						while ($row = ($res ? mysqli_fetch_array($res) : null)) {
 							echo "<tr  class='$iter'>
 
 									<td style='width:5%;'></td>
