@@ -1,7 +1,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -72,7 +72,7 @@ titlepag();
 
 			$sqlr = "select valor_inicial from dominios where dominios.nombre_dominio='HORA_ALERTA'";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$fila = mysqli_fetch_row($resp);
+			$fila = ($resp ? mysqli_fetch_row($resp) : null);
 			//ereg( "([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $fila[0],$fecha);
 			//$fechaf=$fecha[3]."/".$fecha[2]."/".$fecha[1];
 			$_POST['horac'] = $fila[0];
@@ -145,7 +145,7 @@ titlepag();
 				echo "<table class='inicio'><tr><td class='saludo1'><center>No se ha Actualizado la Hora de Activacion de la Alerta " . $fechan . " Error: " . mysqli_error($linkbd) . " <img src='imagenes/alert.png'></center></td></tr></table>";
 			else
 				echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha Actualizado la Hora de Activacion de la Alerta " . $fechan . " <img src='imagenes/confirm.png'></center></td></tr></table>";
-			$tam = count($_POST['id']);
+			$tam = count(is_array($_POST['id'] ?? null) ? $_POST['id'] : []);
 			for ($x = 0; $x < $tam; $x++) {
 				if (!esta_en_array($_POST['bloqueados'], $_POST['id'][$x]))
 					$fechad = $_POST['fechau'][$x];
@@ -186,7 +186,7 @@ titlepag();
 				$idf = 1198971546;
 				$co = "saludo1a";
 				$co2 = "saludo2";
-				while ($r = mysqli_fetch_row($resp)) {
+				while ($r = ($resp ? mysqli_fetch_row($resp) : null)) {
 					$idf += 1;
 					ereg("([0-9]{2,4})-([0-9]{1,2})-([0-9]{1,2})", $r[2], $fecha);
 					$fechab = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];

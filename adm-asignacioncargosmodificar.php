@@ -3,7 +3,7 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -165,7 +165,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		}
 		$sqlr = "SELECT MIN(pt.cedulanit), MAX(pt.cedulanit) FROM terceros t, planestructura_terceros pt, planaccargos pl WHERE pt.cedulanit = t.cedulanit AND pl.codcargo = pt.codcargo ORDER BY pt.cedulanit";
 		$res = mysqli_query($linkbd, $sqlr);
-		$r = mysqli_fetch_row($res);
+		$r = ($res ? mysqli_fetch_row($res) : null);
 		$_POST['minimo'] = $r[0];
 		$_POST['maximo'] = $r[1];
 		if ($_POST['oculto'] == "") {
@@ -179,7 +179,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				$sqlr = "SELECT t.*, pl.*, pt.codestter FROM terceros t, planestructura_terceros pt, planaccargos pl WHERE pt.cedulanit = t.cedulanit AND pl.codcargo = pt.codcargo ORDER BY pt.cedulanit DESC";
 			}
 			$res = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($res);
+			$row = ($res ? mysqli_fetch_row($res) : null);
 			$_POST['oculid'] = $row[12];
 		}
 
@@ -187,7 +187,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			$sqlr = "SELECT t.*, pl.*, pt.codestter FROM terceros t, planestructura_terceros pt, planaccargos pl WHERE pt.cedulanit = t.cedulanit AND pl.codcargo = pt.codcargo AND pt.cedulanit = '$_POST[oculid]'";
 			//echo $sqlr;
 			$res = mysqli_query($linkbd, $sqlr);
-			$rowEmp = mysqli_fetch_assoc($res);
+			$rowEmp = ($res ? mysqli_fetch_assoc($res) : null);
 			$nombreemp = $rowEmp['nombre1'] . " " . $rowEmp['nombre2'] . " " . $rowEmp['apellido1'] . " " . $rowEmp['apellido2'];;
 			$_POST['tercero'] = $rowEmp['cedulanit'];
 			$_POST['ntercero'] = $nombreemp;
@@ -198,13 +198,13 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		//NEXT
 		$sqln = "SELECT t.*, pl.*, pt.codestter FROM terceros t, planestructura_terceros pt, planaccargos pl WHERE pt.cedulanit = t.cedulanit AND pl.codcargo = pt.codcargo AND pt.cedulanit > '$_POST[tercero]' ORDER BY pt.cedulanit ASC LIMIT 1";
 		$resn = mysqli_query($linkbd, $sqln);
-		$row = mysqli_fetch_row($resn);
+		$row = ($resn ? mysqli_fetch_row($resn) : null);
 		$next = "'" . $row[12] . "'";
 
 		//PREV
 		$sqlp = "SELECT t.*, pl.*, pt.codestter FROM terceros t, planestructura_terceros pt, planaccargos pl WHERE pt.cedulanit = t.cedulanit AND pl.codcargo = pt.codcargo AND pt.cedulanit < '$_POST[tercero]' ORDER BY pt.cedulanit DESC LIMIT 1";
 		$resp = mysqli_query($linkbd, $sqlp);
-		$row = mysqli_fetch_row($resp);
+		$row = ($resp ? mysqli_fetch_row($resp) : null);
 		$prev = "'" . $row[12] . "'";
 		?>
 		<table class="inicio ancho">
@@ -243,7 +243,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						<?php
 						$sqlr = "SELECT * FROM planaccargos WHERE estado='S'";
 						$res = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 							if ($row[0] == $_POST['nombrecargo']) {
 								echo "<option value='$row[0]' SELECTED> &#8226; $row[2]</option>";
 							} else {

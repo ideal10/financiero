@@ -3,13 +3,13 @@
 	require('comun.inc');
 	require "funciones.inc";
 	date_default_timezone_set("America/Bogota");
-	session_start();	
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
     $linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 
 	$sqlr = "SELECT id_cargo, id_comprobante FROM pptofirmas WHERE id_comprobante='6' AND vigencia='".$_POST['vigencia']."'";
 	$res = mysqli_query($linkbd,$sqlr);
-	while($row=mysqli_fetch_assoc($res))
+	while($row=($res ? mysqli_fetch_assoc($res) : null))
 	{
 		if($row["id_cargo"] == '0')
 		{
@@ -20,7 +20,7 @@
 		{
 			$sqlr1="SELECT cedulanit,(SELECT nombrecargo FROM planaccargos WHERE codcargo='".$row["id_cargo"]."') FROM planestructura_terceros WHERE codcargo='".$row["id_cargo"]."' AND estado='S'";
 			$res1 = mysqli_query($linkbd,$sqlr1);
-			$row1 = mysqli_fetch_row($res1);
+			$row1 = ($res1 ? mysqli_fetch_row($res1) : null);
 			$_POST['ppto'][] = buscatercero($row1[0]);
 			$_POST['nomcargo'][] = $row1[1];
 		}
@@ -34,7 +34,7 @@
 			$sqlr="select *from configbasica where estado='S' ";
 			//echo $sqlr;
 			$res=mysqli_query($linkbd, $sqlr);
-			while($row=mysqli_fetch_row($res))
+			while($row=($res ? mysqli_fetch_row($res) : null))
 			{
 				$nit=$row[0];
 				$rs=$row[1];
@@ -94,7 +94,7 @@
 			$fecha = date("Y-m-d H:i:s");
 			$ip = $_SERVER['REMOTE_ADDR'];
 			$useri = $_POST['user'];
-			while($row=mysqli_fetch_row($resp))
+			while($row=($resp ? mysqli_fetch_row($resp) : null))
 			{
 				$direcc=strtoupper($row[0]);
 				$telefonos=$row[1];
@@ -183,7 +183,7 @@
 	$pdf->Cell(254);
 	$pdf->Cell(23,5,'Valor gastos',0,1,'C',1);
 	$con=0;
-	while ($con<count($_POST['tipoCuenta']))
+	while ($con<count(is_array($_POST['tipoCuenta'] ?? null) ? $_POST['tipoCuenta'] : []))
 	{
 	
 		if ($con%2==0){
@@ -223,8 +223,8 @@
 	$pdf->Cell(23,5,"$".number_format($_POST['totalIngreso'],2,$_SESSION["spdecimal"],$_SESSION["spmillares"]),'T',1,'R');
     $sql="SELECT user FROM pptocdp WHERE consvigencia='".$_POST['numero']."' AND vigencia='".$_POST['vigencia']."' ";
 	$res=mysqli_query($linkbd,$sql);
-	$row = mysqli_fetch_row($res);
-    for($x=0;$x<count($_POST['ppto']);$x++)
+	$row = ($res ? mysqli_fetch_row($res) : null);
+    for($x=0;$x<count(is_array($_POST['ppto'] ?? null) ? $_POST['ppto'] : []);$x++)
 	{
 		$pdf->ln(20);
 		$v=$pdf->gety();

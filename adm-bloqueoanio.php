@@ -1,7 +1,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -99,7 +99,7 @@ if (!checkPermisoLegacy("r", "adm-bloqueoanio")) {
 			//$vigusu=vigencia_usuarios($_SESSION[cedulausu]);
 			$sqlr = "select count(anio) from admbloqueoanio";
 			$r = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($r);
+			$row = ($r ? mysqli_fetch_row($r) : null);
 			$ntr = $row[0];
 
 			echo utf8_decode("
@@ -120,7 +120,7 @@ if (!checkPermisoLegacy("r", "adm-bloqueoanio")) {
 
 			$sqlr = "select * from admbloqueoanio ORDER BY anio DESC";
 			$resp = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 				if ($row[1] == "N") {
 					$imgsem = "src='imagenes/sema_verdeON.jpg' title='Activo'";
 					$coloracti = "#0F0";

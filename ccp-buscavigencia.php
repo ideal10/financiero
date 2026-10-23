@@ -2,7 +2,7 @@
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 ?>
@@ -158,7 +158,7 @@ $linkbd->set_charset("utf8");
 				        WHEN valor_inicial<>'$_POST[idinicial]' AND valor_final<>'$_POST[idfinal]' and nombre_dominio='VIGENCIA_RG' THEN 'N'
 				    END
 					WHERE nombre_dominio='VIGENCIA_RG'";
-				mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+				(($__q = mysqli_query($linkbd, $sqlr)) ? mysqli_fetch_row($__q) : null);
 			}
 			echo "<script>document.form2.cambioestado.value=''</script>";
 		}
@@ -200,7 +200,7 @@ $linkbd->set_charset("utf8");
 			{
 				$sqlr = "select * from dominios where nombre_dominio='VIGENCIA_RG'";
 				$resp = mysqli_query($linkbd, $sqlr);
-				$_POST['numtop'] = mysqli_num_rows($resp);
+				$_POST['numtop'] = ($resp ? mysqli_num_rows($resp) : 0);
 				$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 
 				$cond2 = "";
@@ -274,7 +274,7 @@ $linkbd->set_charset("utf8");
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
 				$filas = 1;
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 					if ($gidcta != "") {
 						if ($gidcta == $row[0]) {
 							$estilo = 'background-color:#FF9';

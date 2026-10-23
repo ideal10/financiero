@@ -10,7 +10,7 @@ require "validaciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 
 ?>
@@ -249,7 +249,7 @@ date_default_timezone_set("America/Bogota");
         <?php
         $sqlr = "SELECT version FROM configbasica";
         $resr = mysqli_query($linkbd, $sqlr);
-        $rowr = mysqli_fetch_array($resr);
+        $rowr = ($resr ? mysqli_fetch_array($resr) : null);
         $orden = $rowr['version'];
         if ($orden == 2) {
         ?>
@@ -312,7 +312,7 @@ date_default_timezone_set("America/Bogota");
         }
         $sqlr = "SELECT consvigencia FROM  ccpetcdp WHERE vigencia = '$vigusu' AND tipo_mov='$codMovimiento' ORDER BY consvigencia DESC";
         $res = mysqli_query($linkbd, $sqlr);
-        $r = mysqli_fetch_row($res);
+        $r = ($res ? mysqli_fetch_row($res) : null);
         $_POST['maximo'] = $r[0];
         $_POST['solicita'] = "";
         $_POST['objeto'] = "";
@@ -321,7 +321,7 @@ date_default_timezone_set("America/Bogota");
         $res = mysqli_query($linkbd, $sqlr);
         $_POST['agregadet'] = '';
         $cont = 0;
-        while ($row = mysqli_fetch_row($res)) {
+        while ($row = ($res ? mysqli_fetch_row($res) : null)) {
             $_POST['vigencia'] = $row[1];
             $_POST['estado'] = $row[5];
             switch ($row[5]) {
@@ -356,7 +356,7 @@ date_default_timezone_set("America/Bogota");
 
         $sqlrVigFut = "SELECT * FROM ccpetcdp_vigencias_futuras WHERE vigencia = '$vigusu' AND consvigencia = '" . $_POST['ncomp'] . "'";
         $resVigFut = mysqli_query($linkbd, $sqlrVigFut);
-        $rowVigFut = mysqli_fetch_row($resVigFut);
+        $rowVigFut = ($resVigFut ? mysqli_fetch_row($resVigFut) : null);
         if ($rowVigFut[0] !== null && $rowVigFut[0] != '') {
             $_POST['numacuerdo'] = $rowVigFut[3];
             $_POST['objacuerdo'] = $rowVigFut[4];
@@ -370,7 +370,7 @@ date_default_timezone_set("America/Bogota");
 
             $sqlrVigFutDet = "SELECT * FROM ccpetcdp_vigencias_futuras_det WHERE idccpetcdp_vigencia_futura = '" . $rowVigFut[0] . "'";
             $resVigFutDet = mysqli_query($linkbd, $sqlrVigFutDet);
-            while ($rowVigFutDet = mysqli_fetch_row($resVigFutDet)) {
+            while ($rowVigFutDet = ($resVigFutDet ? mysqli_fetch_row($resVigFutDet) : null)) {
                 array_push($_POST['dvigenciafutura'], $rowVigFutDet[2]);
                 array_push($_POST['dsectorfuturo'], $rowVigFutDet[3]);
                 array_push($_POST['dfuentefutura'], $rowVigFutDet[4]);
@@ -396,33 +396,33 @@ date_default_timezone_set("America/Bogota");
         $res = mysqli_query($linkbd, $sqlr);
         $_POST['agregadet'] = '';
         $cont = 0;
-        while ($row = mysqli_fetch_assoc($res)) {
+        while ($row = ($res ? mysqli_fetch_assoc($res) : null)) {
             $_POST['dtipoGasto'][$cont] = $row['tipo_gasto'];
             $sqlSeccionPresupuestal = "SELECT nombre FROM pptoseccion_presupuestal WHERE (id_seccion_presupuestal = '" . intVal($row['seccion_presupuestal']) . "' OR id_seccion_presupuestal = '$row[seccion_presupuestal]')";
             $resSeccionPresupuestal = mysqli_query($linkbd, $sqlSeccionPresupuestal);
-            $rowSeccionPresupuestal = mysqli_fetch_row($resSeccionPresupuestal);
+            $rowSeccionPresupuestal = ($resSeccionPresupuestal ? mysqli_fetch_row($resSeccionPresupuestal) : null);
             $_POST['dsecPresupuestal'][$cont] = $row['seccion_presupuestal'] . ' - ' . $rowSeccionPresupuestal[0];
             $_POST['dmedioPago'][$cont] = $row['medio_pago'];
             $sqlVigencia = "SELECT nombre FROM ccpet_vigenciadelgasto WHERE codigo = '$row[codigo_vigenciag]'";
             $resVigencia = mysqli_query($linkbd, $sqlVigencia);
-            $rowVigencia = mysqli_fetch_row($resVigencia);
+            $rowVigencia = ($resVigencia ? mysqli_fetch_row($resVigencia) : null);
             $_POST['dvigGasto'][$cont] = $row['codigo_vigenciag'] . ' - ' . $rowVigencia[0];
 
             $sqlCuenta = "SELECT nombre FROM cuentasccpet WHERE codigo = '$row[cuenta]'";
             $resCuenta = mysqli_query($linkbd, $sqlCuenta);
-            $rowCuenta = mysqli_fetch_row($resCuenta);
+            $rowCuenta = ($resCuenta ? mysqli_fetch_row($resCuenta) : null);
             $_POST['dcuenta'][$cont] = $row['cuenta'] . ' - ' . $rowCuenta[0];
             //echo  $_POST['dcuenta'][$cont]."<br>";
             $_POST['dbpim'][$cont] = $row['bpim'];
 
             $sqlrNomProy = "SELECT nombre FROM ccpproyectospresupuesto WHERE codigo = '" . $row['bpim'] . "' AND vigencia = '" . $row['vigencia'] . "'";
             $respNomProy = mysqli_query($linkbd, $sqlrNomProy);
-            $rowNomProy = mysqli_fetch_row($respNomProy);
+            $rowNomProy = ($respNomProy ? mysqli_fetch_row($respNomProy) : null);
             $_POST['nombreProyecto'][$cont] = $rowNomProy[0];
 
             $sqlrIndPro = "SELECT producto FROM ccpetproductos WHERE codigo_indicador = '" . $row['indicador_producto'] . "'";
             $respIndPro = mysqli_query($linkbd, $sqlrIndPro);
-            $rowNomIndPro = mysqli_fetch_row($respIndPro);
+            $rowNomIndPro = ($respIndPro ? mysqli_fetch_row($respIndPro) : null);
             $_POST['indpro'][$cont] = $rowNomIndPro[0];
 
             $nomCpc = '';
@@ -431,12 +431,12 @@ date_default_timezone_set("America/Bogota");
             if ($primerDigitoCpc < 5) {
                 $sqlrBienesT = "SELECT titulo FROM ccpetbienestransportables WHERE grupo = '$row[productoservicio]'";
                 $respBienesT = mysqli_query($linkbd, $sqlrBienesT);
-                $rowBienesT = mysqli_fetch_row($respBienesT);
+                $rowBienesT = ($respBienesT ? mysqli_fetch_row($respBienesT) : null);
                 $nomCpc = $rowBienesT[0];
             } else {
                 $sqlrServicio = "SELECT titulo FROM ccpetservicios WHERE grupo = '$row[productoservicio]'";
                 $respServicio = mysqli_query($linkbd, $sqlrServicio);
-                $rowServicio = mysqli_fetch_row($respServicio);
+                $rowServicio = ($respServicio ? mysqli_fetch_row($respServicio) : null);
                 $nomCpc = $rowServicio[0];
             }
 
@@ -445,7 +445,7 @@ date_default_timezone_set("America/Bogota");
 
                                $sqlcp = "SELECT * FROM `ccpetbienestransportables`";
                                $rescp = mysqli_query($linkbd,$sqlcp);
-                               $rowcp = mysqli_fetch_row($rescp);
+                               $rowcp = ($rescp ? mysqli_fetch_row($rescp) : null);
                                $_POST['dproductoservicio'][$cont] = $rowcp;
                                echo $rowcp;
                            }
@@ -461,14 +461,14 @@ date_default_timezone_set("America/Bogota");
             $_POST['dchip'][$cont] = $row['chip'];
             $sqlFuente = "SELECT nombre FROM ccpet_fuentes_cuipo WHERE codigo_fuente = '$row[fuente]' AND  LENGTH(codigo_fuente) > 6";
             $resFuente = mysqli_query($linkbd, $sqlFuente);
-            $rowFuente = mysqli_fetch_row($resFuente);
+            $rowFuente = ($resFuente ? mysqli_fetch_row($resFuente) : null);
             $_POST['dfuente'][$cont] = $row['fuente'] . ' - ' . $rowFuente[0];
             $_POST['dvalor'][$cont] = $row['valor'];
             $cont++;
         }
         $sqlrp = "SELECT valor FROM ccpetrp WHERE estado <> 'R' AND estado <> 'N' AND tipo_mov = '201' AND vigencia = '$vigusu' AND idcdp = '" . $_POST['ncomp'] . "'";
         $resrp = mysqli_query($linkbd, $sqlrp);
-        $_POST['numrp'] = mysqli_num_rows($resrp);
+        $_POST['numrp'] = ($resrp ? mysqli_num_rows($resrp) : 0);
     }
     if (!$_POST['oculto']) {
 
@@ -543,7 +543,7 @@ date_default_timezone_set("America/Bogota");
                                     $movimientos["401"]["estado"] = "";
                                     $movimientos["402"]["nombre"] = "402-Reversion Parcial";
                                     $movimientos["402"]["estado"] = "";
-                                    while ($row = mysqli_fetch_row($resultMov)) {
+                                    while ($row = ($resultMov ? mysqli_fetch_row($resultMov) : null)) {
                                         $mov = $movimientos[$row[0]]["nombre"];
                                         $movimientos[$codMovimiento]["estado"] = "selected";
                                         $state = $movimientos[$row[0]]["estado"];
@@ -647,7 +647,7 @@ date_default_timezone_set("America/Bogota");
                         <?php
                         $iter1 = 'saludo1a';
                         $iter2 = 'saludo2';
-                        for ($x = 0; $x < count($_POST['dcuenta']); $x++) {
+                        for ($x = 0; $x < count(is_array($_POST['dcuenta'] ?? null) ? $_POST['dcuenta'] : []); $x++) {
                             echo "
                                             <input type='hidden' name='dtipoGasto[]' value='" . $_POST['dtipoGasto'][$x] . "'/>
                                             <input type='hidden' name='dsecPresupuestal[]' value='" . $_POST['dsecPresupuestal'][$x] . "'/>
@@ -707,15 +707,15 @@ date_default_timezone_set("America/Bogota");
                             mysqli_query($linkbd, $sqlrVDel);
                             $sqlrVSel = "SELECT * FROM ccpetcdp_vigencias_futuras WHERE vigencia = '" . $_POST['vigencia'] . "' AND consvigencia = '" . $_POST['idcomp'] . "'";
                             $resVSel = mysqli_query($linkbd, $sqlrVSel);
-                            $rowVSel = mysqli_fetch_row($resVSel);
+                            $rowVSel = ($resVSel ? mysqli_fetch_row($resVSel) : null);
                             $sqlrVDetDel = "DELETE FROM ccpetcdp_vigencias_futuras_det WHERE idccpetcdp_vigencia_futura = '" . $rowVSel[0] . "'";
                             mysqli_query($linkbd, $sqlrVDetDel);
 
-                            if (count($_POST['dvigenciafutura']) > 0) {
+                            if (count(is_array($_POST['dvigenciafutura'] ?? null) ? $_POST['dvigenciafutura'] : []) > 0) {
 
                                 /* $sqlrVSel = "SELECT * FROM ccpetcdp_vigencias_futuras WHERE vigencia = '" . $_POST['vigencia'] . "' AND consvigencia = '" . $_POST['idcomp'] . "'";
                                         $resVSel = mysqli_query($linkbd, $sqlrVSel);
-                                        $rowVSel = mysqli_fetch_row($resVSel); */
+                                        $rowVSel = ($resVSel ? mysqli_fetch_row($resVSel) : null); */
                                 /* if ($rowVSel[0] == '' || $rowVSel[0] == null) { */
                                 $sqlrVIns = "INSERT INTO ccpetcdp_vigencias_futuras (vigencia, consvigencia, num_acuerdo, objeto) VALUES ('" . $_POST['vigencia'] . "', '" . $_POST['idcomp'] . "', '" . $_POST['numacuerdo'] . "', '" . $_POST['objacuerdo'] . "')";
                                 mysqli_query($linkbd, $sqlrVIns);
@@ -761,7 +761,7 @@ date_default_timezone_set("America/Bogota");
                                 cargartrazas('presu', 'ccpetcdp_detalle', 'anular', $_POST['idcomp'], '0', '0', $_POST['vigencia'], $_POST['obanular'], $sqldet);
                                 $sqlunion = "SELECT nomina FROM hum_nom_cdp_rp WHERE vigencia = '$vigusu' AND cdp = '" . $_POST['idcomp'] . "'";
                                 $resunion = mysqli_query($linkbd, $sqldet);
-                                $rowunion = mysqli_num_rows($resunion);
+                                $rowunion = ($resunion ? mysqli_num_rows($resunion) : 0);
                                 if ($rowunion[0] != '') {
                                     $sqluni = "UPDATE hum_nom_cdp_rp SET cdp = '0' WHERE nomina = '$rowunion[0]'";
                                     mysqli_query($linkbd, $sqluni);

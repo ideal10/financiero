@@ -177,10 +177,10 @@ date_default_timezone_set("America/Bogota");
 		if ($_POST['cambioestado'] != "") {
 			if ($_POST['cambioestado'] == "1") {
 				$sqlr = "UPDATE pptouniejecu SET estado='S' WHERE id_cc='" . $_POST['idestado'] . "'";
-				mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+				(($__q = mysqli_query($linkbd, $sqlr)) ? mysqli_fetch_row($__q) : null);
 			} else {
 				$sqlr = "UPDATE pptouniejecu SET estado='N' WHERE id_cc='" . $_POST['idestado'] . "'";
-				mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+				(($__q = mysqli_query($linkbd, $sqlr)) ? mysqli_fetch_row($__q) : null);
 			}
 			echo "<script>document.form2.cambioestado.value=''</script>";
 		}
@@ -226,7 +226,7 @@ date_default_timezone_set("America/Bogota");
 
 				$sqlr = "SELECT * FROM pptouniejecu $crit1";
 				$resp = mysqli_query($linkbd, $sqlr);
-				$_POST['numtop'] = mysqli_num_rows($resp);
+				$_POST['numtop'] = ($resp ? mysqli_num_rows($resp) : 0);
 				$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 
 				$cond2 = "";
@@ -326,7 +326,7 @@ date_default_timezone_set("America/Bogota");
 				$iter = 'saludo1a';
 				$iter2 = 'saludo2';
 				$filas = 1;
-				while ($row = mysqli_fetch_row($resp)) {
+				while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 					$tipo = "";
 					$con2 = $con + $_POST['numpos'];
 					if ($row[2] == 'S') {

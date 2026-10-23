@@ -191,12 +191,12 @@ date_default_timezone_set("America/Bogota");
 			$filas = 1;
 			$con = 0;
 			$contabula = 1;
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 				if ($row[2] == 'C') {
 					if ($_POST['oculto'] == "") {
 						$sqlcom = "SELECT aplicade,tiponorma,numeronorma,fechanorma FROM ccpecuentastiponormas WHERE cuenta = '$row[0]'";
 						$rescom = mysqli_query($linkbd, $sqlcom);
-						$rowcom = mysqli_fetch_row($rescom);
+						$rowcom = ($rescom ? mysqli_fetch_row($rescom) : null);
 						$_POST['celdasino'][$con] = $rowcom[0];
 						$_POST["tiponorma$con"] = $rowcom[1];
 						$_POST['celdascodigonorma1'][$con] = $rowcom[2];
@@ -268,11 +268,11 @@ date_default_timezone_set("America/Bogota");
 			echo "
 					</table>";
 			if (@$_POST['oculto'] == 2) {
-				for ($x = 0; $x < count($_POST['cuenta']); $x++) {
+				for ($x = 0; $x < count(is_array($_POST['cuenta'] ?? null) ? $_POST['cuenta'] : []); $x++) {
 					if ($_POST['estados'][$x] == "S") {
 						$sqlr = "SELECT id FROM ccpecuentastiponormas WHERE cuenta='" . $_POST['cuenta'][$x] . "'";
 						$resp = mysqli_query($linkbd, $sqlr);
-						$row = mysqli_fetch_row($resp);
+						$row = ($resp ? mysqli_fetch_row($resp) : null);
 						if ($row[0] != '') {
 							$sqlup = "UPDATE ccpecuentastiponormas SET aplicade = '" . $_POST['celdasino'][$x] . "', tiponorma = '" . $_POST["tiponorma$x"] . "', numeronorma = '" . $_POST['celdascodigonorma1'][$x] . "', fechanorma = '" . $_POST["fecha"][$x] . "' WHERE id = '$row[0]'";
 							mysqli_query($linkbd, $sqlup);

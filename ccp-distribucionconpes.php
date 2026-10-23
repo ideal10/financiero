@@ -10,7 +10,7 @@ require "validaciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 ?>
 <!DOCTYPE>
@@ -159,7 +159,7 @@ date_default_timezone_set("America/Bogota");
 	$sqlr = "select  MAX(ID_CONPES) from presuconpes  ";
 	//echo $sqlr;
 	$res = mysqli_query($linkbd, $sqlr);
-	$row = mysqli_fetch_row($res);
+	$row = ($res ? mysqli_fetch_row($res) : null);
 	$_POST['codigo'] = $row[0] + 1;
 
 	if ($_POST['oculto'] == "") {
@@ -173,7 +173,7 @@ date_default_timezone_set("America/Bogota");
 		$sqlr = "select  MAX(ID_CONPES) from presuconpes  ";
 		//echo $sqlr;
 		$res = mysqli_query($linkbd, $sqlr);
-		$row = mysqli_fetch_row($res);
+		$row = ($res ? mysqli_fetch_row($res) : null);
 		$_POST['codigo'] = $row[0] + 1;
 	}
 	?>
@@ -237,7 +237,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "Select * from tesoingresos  where estado='S' and tipoIngreso='sgp' order by codigo";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							$i = $row[0];
 							echo "<option value=$row[0] ";
 							if ($i == $_POST['ingreso']) {
@@ -256,7 +256,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "select *from centrocosto where estado='S'";
 						$res = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 							echo "<option value=$row[0] ";
 							$i = $row[0];
 							if ($i == $_POST['cc']) {
@@ -351,7 +351,7 @@ date_default_timezone_set("America/Bogota");
 				<?php
 				}
 				$_POST['totalc'] = 0;
-				for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+				for ($x = 0; $x < count(is_array($_POST['dcoding'] ?? null) ? $_POST['dcoding'] : []); $x++) {
 					echo "<tr><td class='saludo1'><input name='dmovs[]' value='" . $_POST['dmovs'][$x] . "' type='text' size='4' readonly></td><td class='saludo1'><input name='dcoding[]' value='" . $_POST['dcoding'][$x] . "' type='text' size='4' readonly><input name='dncoding[]' value='" . $_POST['dncoding'][$x] . "' type='text' size='90' readonly></td><td class='saludo1'><input name='dterceros[]' value='" . $_POST['dterceros'][$x] . "' type='text' size='10' readonly><input name='dnterceros[]' value='" . $_POST['dnterceros'][$x] . "' type='text' size='30' readonly></td><td class='saludo1'><input name='dccs[]' value='" . $_POST['dccs'][$x] . "' type='text' size='4' readonly></td><td class='saludo1'><input name='dvalores[]' value='" . $_POST['dvalores'][$x] . "' type='text' size='15' readonly></td><td class='saludo1'><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td></tr>";
 					$_POST['totalc'] = $_POST['totalc'] + $_POST['dvalores'][$x];
 					$_POST['totalcf'] = number_format($_POST['totalc'], 2);
@@ -388,22 +388,22 @@ date_default_timezone_set("America/Bogota");
 				$idcomp = mysqli_insert_id($linkbd);
 				echo "<input type='hidden' name='ncomp' value='$idcomp'>";
 				//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
-				for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+				for ($x = 0; $x < count(is_array($_POST['dcoding'] ?? null) ? $_POST['dcoding'] : []); $x++) {
 					//***** BUSQUEDA INGRESO ********
 					$sqlri = "Select * from tesoingresos_det where codigo='" . $_POST['dcoding'][$x] . "' and vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo='" . $_POST['dcoding'][$x] . "')";
 					$resi = mysqli_query($linkbd, $sqlri);
 					//	echo "$sqlri <br>";	    
-					while ($rowi = mysqli_fetch_row($resi)) {
+					while ($rowi = ($resi ? mysqli_fetch_row($resi) : null)) {
 						//**** busqueda concepto contable*****
 						$sq = "select fechainicial from conceptoscontables_det where codigo=" . $rowi[2] . " and modulo='4' and tipo='C' and fechainicial<='$fechaf' and cuenta!='' order by fechainicial asc";
 						$re = mysqli_query($linkbd, $sq);
-						while ($ro = mysqli_fetch_assoc($re)) {
+						while ($ro = ($re ? mysqli_fetch_assoc($re) : null)) {
 							$_POST['fechacausa'] = $ro["fechainicial"];
 						}
 						$sqlrc = "Select * from conceptoscontables_det where estado='S' and modulo='4' AND codigo=" . $rowi[2] . " and tipo='C' and fechainicial='" . $_POST['fechacausa'] . "'";
 						$resc = mysqli_query($linkbd, $sqlrc);
 						//	echo "con: $sqlrc <br>";	      
-						while ($rowc = mysqli_fetch_row($resc)) {
+						while ($rowc = ($resc ? mysqli_fetch_row($resc) : null)) {
 							if ($_POST['dmovs'][$x] == 'A') {
 								$porce = $rowi[5];
 								if ($rowc[6] == 'S') {
@@ -435,7 +435,7 @@ date_default_timezone_set("America/Bogota");
 				}
 				//************ insercion de cabecera consignaciones ************
 				//************** insercion de consignaciones **************
-				for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+				for ($x = 0; $x < count(is_array($_POST['dcoding'] ?? null) ? $_POST['dcoding'] : []); $x++) {
 					$sqlr = "insert into presuconpes_det(id_conpes,tipomov,cc,tercero,codigo,valor) values($idconsig,'" . $_POST['dmovs'][$x] . "','" . $_POST['dccs'][$x] . "','" . $_POST['dterceros'][$x] . "','" . $_POST['dcoding'][$x] . "'," . str_replace(",", ".", $_POST['dvalores'][$x]) . ")";
 					if (!mysqli_query($linkbd, $sqlr)) {
 						echo "<table class='inicio'><tr><td class='saludo1'><center><font color=blue>Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petici�n: <br><font color=red><b>$sqlr</b></font></p>";

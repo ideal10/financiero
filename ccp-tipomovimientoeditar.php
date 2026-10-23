@@ -2,7 +2,7 @@
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 $scroll = $_GET['scrtop'];
@@ -134,7 +134,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		$sqlr = "SELECT MIN(id), MAX(id) FROM tipo_movdocumentos ORDER BY id";
 
 		$res = mysqli_query($linkbd, $sqlr);
-		$r = mysqli_fetch_row($res);
+		$r = ($res ? mysqli_fetch_row($res) : null);
 		$_POST['minimo'] = $r[0];
 		$_POST['maximo'] = $r[1];
 		if ($_POST['oculto'] == "") {
@@ -148,7 +148,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				$sqlr = "SELECT * FROM tipo_movdocumentos  ORDER BY id DESC";
 			}
 			$res = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($res);
+			$row = ($res ? mysqli_fetch_row($res) : null);
 			$_POST['codigo'] = $row[1];
 			$_POST['id'] = $row[0];
 			$_POST['nombre'] = $row[2];
@@ -158,7 +158,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		if ($_POST['oculto'] != "2") {
 			$sqlr = "SELECT id,codigo,descripcion,estado FROM tipo_movdocumentos where id=" . $_POST['id'] . "and codigo =" . $_POST['codigo'];
 			$resp = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 				$_POST['id'] = $row[0];
 
 				$_POST['codigo'] = $row[1];
@@ -171,12 +171,12 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		//NEXT
 		$sqln = "SELECT * FROM tipo_movdocumentos where CONVERT(id, SIGNED INTEGER) > CONVERT('$_POST[id]', SIGNED INTEGER) ORDER BY CONVERT(id, SIGNED INTEGER) ASC LIMIT 1";
 		$resn = mysqli_query($linkbd, $sqln);
-		$row = mysqli_fetch_row($resn);
+		$row = ($resn ? mysqli_fetch_row($resn) : null);
 		$next = "'" . $row[0] . "'";
 		//PREV
 		$sqlp = "SELECT * FROM tipo_movdocumentos WHERE CONVERT(id, SIGNED INTEGER) < CONVERT('$_POST[id]', SIGNED INTEGER) ORDER BY CONVERT(id, SIGNED INTEGER) DESC LIMIT 1";
 		$resp = mysqli_query($linkbd, $sqlp);
-		$row = mysqli_fetch_row($resp);
+		$row = ($resp ? mysqli_fetch_row($resp) : null);
 		$prev = "'" . $row[0] . "'";
 		?>
 		<table class="inicio">

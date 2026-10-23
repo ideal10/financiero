@@ -2,7 +2,7 @@
 require_once 'PHPExcel/Classes/PHPExcel.php';
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd -> set_charset("utf8");
 $objPHPExcel = new PHPExcel();
@@ -80,7 +80,7 @@ if ($_POST['fechaini']!="" and $_POST['fechafin']!="" )
 $sqlr="SELECT TB1.* FROM ccpetcdp TB1 WHERE TB1.estado!='A' $crit1 $crit2 $crit3  ORDER BY TB1.consvigencia";
 $resp = mysqli_query($linkbd,$sqlr);
 $i=3;
-while ($row =mysqli_fetch_row($resp)){
+while ($row =($resp ? mysqli_fetch_row($resp) : null)){
 	if($row[5]=="S"){
 		$estado="Activo";
 	}else if($row[5]=="N"){

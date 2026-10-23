@@ -5,7 +5,7 @@ require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
 require "validaciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -148,21 +148,21 @@ date_default_timezone_set("America/Bogota");
 			$_POST['numero'] = $_GET['idnumero'];
 			$sqlr = "SELECT MIN(id), MAX(id), editable FROM ccpetdc";
 			$res = mysqli_query($linkbd, $sqlr);
-			$r = mysqli_fetch_row($res);
+			$r = ($res ? mysqli_fetch_row($res) : null);
 			$_POST['minimo'] = $r[0];
 			$_POST['maximo'] = $r[1];
 			$_POST['editable'] = $r[2];
 			$sqlediat = "SELECT editable FROM ccpetdc WHERE id = " . $_POST['numero'] . "-1";
 			$resediat = mysqli_query($linkbd, $sqlediat);
-			$rowediat = mysqli_fetch_row($resediat);
+			$rowediat = ($resediat ? mysqli_fetch_row($resediat) : null);
 			$_POST['editableat'] = $rowediat[0];
 			$sqlediad = "SELECT editable FROM ccpetdc WHERE id = " . $_POST['numero'] . "+1";
 			$resediad = mysqli_query($linkbd, $sqlediad);
-			$rowediad = mysqli_fetch_row($resediad);
+			$rowediad = ($resediad ? mysqli_fetch_row($resediad) : null);
 			$_POST['editablead'] = $rowediad[0];
 			$sqlEdiCab = "SELECT * FROM ccpetdc WHERE id = " . $_POST['numero'];
 			$resEdiCab = mysqli_query($linkbd, $sqlEdiCab);
-			$rowEdiCab = mysqli_fetch_row($resEdiCab);
+			$rowEdiCab = ($resEdiCab ? mysqli_fetch_row($resEdiCab) : null);
 			$_POST['rp'] = $rowEdiCab[2];
 			$_POST['fecha'] = $rowEdiCab[4];
 			$_POST['vigencia'] = $rowEdiCab[1];
@@ -174,12 +174,12 @@ date_default_timezone_set("America/Bogota");
 			$_POST['tipomov'] = $rowEdiCab[10];
 			$sqlrcdp = "SELECT solicita, objeto FROM ccpetcdp WHERE id_cdp = $rowEdiCab[9]";
 			$rescdp = mysqli_query($linkbd, $sqlrcdp);
-			$rowcdp = mysqli_fetch_row($rescdp);
+			$rowcdp = ($rescdp ? mysqli_fetch_row($rescdp) : null);
 			$_POST['solicita'] = $rowcdp[0];
 			$_POST['objeto'] = $rowcdp[1];
 			$sqlrter = "SELECT nombre1, nombre2, apellido1, apellido2, razonsocial FROM terceros WHERE cedulanit = '" . $_POST['ntercero'] . "'";
 			$rester = mysqli_query($linkbd, $sqlrter);
-			$rowter = mysqli_fetch_row($rester);
+			$rowter = ($rester ? mysqli_fetch_row($rester) : null);
 			if ($rowter[4] != "") {
 				$_POST['nomtercero'] = $rowter[4];
 			} else {
@@ -221,10 +221,10 @@ date_default_timezone_set("America/Bogota");
 			$_POST['iddestcompra'] = array();
 			$sqlEdiDet = "SELECT * FROM ccpetdc_detalle WHERE consvigencia = '" . $_POST['numero'] . "'";
 			$resEdiDet = mysqli_query($linkbd, $sqlEdiDet);
-			while ($rowEdiDet = mysqli_fetch_row($resEdiDet)) {
+			while ($rowEdiDet = ($resEdiDet ? mysqli_fetch_row($resEdiDet) : null)) {
 				$sqlcodVigenciag = "SELECT nombre FROM ccpet_vigenciadelgasto WHERE codigo = '" . $rowEdiDet[10] . "'";
 				$rescodVigenciag = mysqli_query($linkbd, $sqlcodVigenciag);
-				$rowcodVigenciag = mysqli_fetch_row($rescodVigenciag);
+				$rowcodVigenciag = ($rescodVigenciag ? mysqli_fetch_row($rescodVigenciag) : null);
 				$_POST['nomVigenciag'][] = $rowcodVigenciag[0];
 				$_POST['codVigenciag'][] = $rowEdiDet[10];
 				$_POST['codCuenta'][] = $rowEdiDet[3];
@@ -244,7 +244,7 @@ date_default_timezone_set("America/Bogota");
 				$_POST['nomProductos'][] = $nomProductosres;
 				$sqlcodPoliticap = "SELECT nombre FROM ccpet_politicapublica WHERE codigo = '$rowEdiDet[9]'";
 				$rescodPoliticap = mysqli_query($linkbd, $sqlcodPoliticap);
-				$rowcodPoliticap = mysqli_fetch_row($rescodPoliticap);
+				$rowcodPoliticap = ($rescodPoliticap ? mysqli_fetch_row($rescodPoliticap) : null);
 				$_POST['nomPoliticap'][] = $rowcodPoliticap[0];
 				$_POST['codPoliticap'][] = $rowEdiDet[9];
 				$_POST['medioPago'][] = $rowEdiDet[14];
@@ -334,7 +334,7 @@ date_default_timezone_set("America/Bogota");
 										<td style='width:5%'><center>Destino de compra</center></td>
 									</tr>";
 						$_POST['cuentagas'] = 0;
-						for ($x = 0; $x < count($_POST['nomCuenta']); $x++) {
+						for ($x = 0; $x < count(is_array($_POST['nomCuenta'] ?? null) ? $_POST['nomCuenta'] : []); $x++) {
 							echo "
 									<tr class='$co'>
 										<input type='hidden' name='codVigenciag[]' value='" . $_POST['codVigenciag'][$x] . "'/>
@@ -368,7 +368,7 @@ date_default_timezone_set("America/Bogota");
 									";
 							$sqldest = "SELECT * FROM almdestinocompra WHERE estado='S' ORDER BY codigo";
 							$resdest = mysqli_query($linkbd, $sqldest);
-							while ($rowdest = mysqli_fetch_row($resdest)) {
+							while ($rowdest = ($resdest ? mysqli_fetch_row($resdest) : null)) {
 								if ($_POST["destcompra$x"] == $rowdest[0]) {
 									echo "<option value='$rowdest[0]' SELECTED>$rowdest[1]</option>";
 								} else {
@@ -438,7 +438,7 @@ date_default_timezone_set("America/Bogota");
 			$sqlCabecera = "UPDATE ccpetdc SET editable = '1' WHERE id = '" . $_POST['numero'] . "' ";
 			mysqli_query($linkbd, $sqlCabecera);
 
-			for ($x = 0; $x < count($_POST['nomCuenta']); $x++) {
+			for ($x = 0; $x < count(is_array($_POST['nomCuenta'] ?? null) ? $_POST['nomCuenta'] : []); $x++) {
 				$sqlDetalle = "UPDATE ccpetdc_detalle SET destino_compra = '" . $_POST["destcompra$x"] . "' WHERE id = '" . $_POST['iddestcompra'][$x] . "' ";
 
 				if (!mysqli_query($linkbd, $sqlDetalle)) {

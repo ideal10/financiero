@@ -9,7 +9,7 @@ require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
 require "validaciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -478,7 +478,7 @@ date_default_timezone_set("America/Bogota");
 					$_POST[cuentagas] = 0;
 					$_POST[cuentagas2] = 0;
 					$_POST[letras] = '';
-					for ($x = 0; $x < count($_POST[dcuentas]); $x++) {
+					for ($x = 0; $x < count(is_array($_POST[dcuentas] ?? null) ? $_POST[dcuentas] : []); $x++) {
 						echo "
 								<input type='hidden' name='dcuentas[]' value='" . $_POST[dcuentas][$x] . "'/>
 								<input type='hidden' name='dncuentas[]' value='" . $_POST[dncuentas][$x] . "'/'>
@@ -561,7 +561,7 @@ date_default_timezone_set("America/Bogota");
 					}
 					$co = "zebra1";
 					$co2 = "zebra2";
-					for ($x = 0; $x < count($_POST[dcuentas]); $x++) {
+					for ($x = 0; $x < count(is_array($_POST[dcuentas] ?? null) ? $_POST[dcuentas] : []); $x++) {
 						echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" ><td><input name='dcuentas[]' value='" . $_POST[dcuentas][$x] . "' type='text' style='width:100%' readonly class='inpnovisibles'></td><td ><input name='dncuentas[]' value='" . $_POST[dncuentas][$x] . "' type='text' style='width:100%' readonly class='inpnovisibles'></td><td><input name='dcfuentes[]' value='" . $_POST[dcfuentes][$x] . "' type='hidden'><input name='dfuentes[]' value='" . $_POST[dfuentes][$x] . "' type='text' style='width:100%' readonly class='inpnovisibles'></td><td><input name='dgastos[]' value='" . $_POST[dgastos][$x] . "' type='text' style='text-align:right; width:100%' onDblClick='llamarventana(this,$x)' readonly class='inpnovisibles'></td></tr>";
 						//		 		$cred= $vc[$x]*1;
 						$gas = $_POST[dgastos][$x];
@@ -638,7 +638,7 @@ date_default_timezone_set("America/Bogota");
 								mysql_query($sqlr, $linkbd);
 							}
 
-							for ($x = 0; $x < count($_POST[dgastos]); $x++) {
+							for ($x = 0; $x < count(is_array($_POST[dgastos] ?? null) ? $_POST[dgastos] : []); $x++) {
 								$sqlr = "update ccpet_cuentasccpet_inicial set saldoscdprp=saldoscdprp-" . $_POST[dgastos][$x] . " where cuenta='" . $_POST[dcuentas][$x] . "' and (ccpet_cuentasccpet_inicial.vigencia='$_POST[vigencia]' or vigenciaf='$vigusu')";
 								mysql_query($sqlr, $linkbd);
 								$sqlr = "insert into ccpetrp_detalle (vigencia,consvigencia,cuenta,fuente,valor,estado,saldo,saldo_liberado,tipo_mov) values('$_POST[vigencia]','$_POST[numero]','" . $_POST[dcuentas][$x] . "','" . $_POST[dcfuentes][$x] . "'," . $_POST[dgastos][$x] . ",'S'," . $_POST[dgastos][$x] . ",0,'201')";
@@ -711,7 +711,7 @@ date_default_timezone_set("America/Bogota");
 						// echo $sqlr."<br><br>";
 
 					}
-					for ($x = 0; $x < count($_POST[dgastos]); $x++) {
+					for ($x = 0; $x < count(is_array($_POST[dgastos] ?? null) ? $_POST[dgastos] : []); $x++) {
 						if ($_POST[tipomovimiento] == '401') {
 							$sqlr = "update ccpet_rp set saldo=saldo-" . $_POST[dgastos][$x] . ", estado='RT' where consvigencia=$_POST[rp] and  vigencia=" . $vigusu . " AND tipo_mov='201' ";
 							mysql_query($sqlr, $linkbd);

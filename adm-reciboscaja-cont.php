@@ -8,7 +8,7 @@ require "funciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 $_POST['fechaini'] = isset($_POST['fechaini']) && $_POST['fechaini'] != "" ? $_POST['fechaini'] : date("Y") . "/01/01";
 $_POST['fechafin'] = isset($_POST['fechafin']) && $_POST['fechafin'] != "" ? $_POST['fechafin'] : date("Y/m/d");
@@ -217,7 +217,7 @@ $_POST['oculto2'] = $_GET['oculto2'];
 			$crit5 = '';
 			$sqlrBase = "SELECT base FROM redglobal WHERE base = 'u657666394_alcaldiarosa'";
 			$respBase = mysqli_query($linkbd, $sqlrBase);
-			$rowBase = mysqli_fetch_row($respBase);
+			$rowBase = ($respBase ? mysqli_fetch_row($respBase) : null);
 			if ($rowBase[0] == 'u657666394_alcaldiarosa') {
 				$crit3 = " AND T.id_recibos != 1188 AND T.id_recibos != 1189 ";
 				$crit4 = " AND T.id_recibos != 2442 AND T.id_recibos != 2443 ";
@@ -229,18 +229,18 @@ $_POST['oculto2'] = $_GET['oculto2'];
 			$arreglo = array();
 			$co = "zebra1";
 			$co2 = "zebra2";
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 				//$valorReciboCaja = 0;
 
 				$sq = "select TD.ingreso,T.codigo,T.terceros, SUM(TD.valor) from tesoreciboscaja_det TD,tesoingresos T where id_recibos='$row[0]' and TD.ingreso=T.codigo AND TD.estado = 'S'";
 				$re = mysqli_query($linkbd, $sq);
-				$ro = mysqli_fetch_row($re);
+				$ro = ($re ? mysqli_fetch_row($re) : null);
 				$estilo = "";
 				$stado = "";
 
 				$sql = "select C.numerotipo,sum(C.valdebito),C.cuenta,T.estado,sum(C.valcredito) from comprobante_det C, comprobante_cab T  where T.numerotipo=C.numerotipo and T.tipo_comp=C.tipo_comp and C.numerotipo='$row[0]' and C.tipo_comp='5' and LEFT(cuenta,2)='11'";
 				$rs = mysqli_query($linkbd, $sql);
-				$rw = mysqli_fetch_row($rs);
+				$rw = ($rs ? mysqli_fetch_row($rs) : null);
 
 				$dif = round($row[1]) - round($rw[1]) + round($rw[4]);
 
@@ -263,7 +263,7 @@ $_POST['oculto2'] = $_GET['oculto2'];
 				}
 				$sqlr1 = "SELECT * FROM tipo_comprobante WHERE codigo='5'";
 				$res2 = mysqli_query($linkbd, $sqlr1);
-				$row2 = mysqli_fetch_row($res2);
+				$row2 = ($res2 ? mysqli_fetch_row($res2) : null);
 
 				echo "
 									<tr class='$co' ondblclick='direccionaComprobante($row2[5],$row2[3],$row[0])' style='text-transform:uppercase; $estilo; $stado' >

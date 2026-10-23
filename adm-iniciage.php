@@ -3,7 +3,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -77,7 +77,7 @@ if (!checkPermisoLegacy("w", "adm-iniciage.php")) {
 	if (!$_POST['oculto']) {
 		$sqlr = "select *from parametros where estado='S'";
 		$res = mysqli_query($linkbd, $sqlr);
-		while ($r = mysqli_fetch_row($res)) {
+		while ($r = ($res ? mysqli_fetch_row($res) : null)) {
 			$_POST['vigenciaact'] = $r[1];
 		}
 	}
@@ -111,7 +111,7 @@ if (!checkPermisoLegacy("w", "adm-iniciage.php")) {
 	if ($_POST['oculto']) {
 		$sqlr = "select count(*) from parametros where vigencia='" . $_POST['ages'] . "'";
 		$resp = mysqli_query($linkbd, $sqlr);
-		$r = mysqli_fetch_row($resp);
+		$r = ($resp ? mysqli_fetch_row($resp) : null);
 		$ntr = $r[0];
 		$sqlr = "update parametros set estado='N' where vigencia='$_POST[vigenciaact]'";
 		mysqli_query($linkbd, $sqlr);

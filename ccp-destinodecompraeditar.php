@@ -10,7 +10,7 @@ require "validaciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 date_default_timezone_set("America/Bogota");
 
 $scroll = $_GET['scrtop'];
@@ -465,7 +465,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			$_POST['orden'] =  substr($row[0], 0, 1);
 			$sqlr = "SELECT id, vigencia, consvigencia, fecha, contrato, idcdp, tercero, estado, valor, saldo, tipo_mov  FROM ccpetdc WHERE id = '" . $_GET['id'] . "'";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($resp);
+			$row = ($resp ? mysqli_fetch_row($resp) : null);
 			$_POST['numero'] = $row[0];
 			$_POST['vigencia'] = $row[1];
 			$_POST['rp'] = $row[2];
@@ -475,7 +475,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			$_POST['ntercero'] = $row[6];
 			$sqlrter = "SELECT nombre1, nombre2, apellido1, apellido2, razonsocial FROM terceros WHERE cedulanit = '$row[6]'";
 			$rester = mysqli_query($linkbd, $sqlrter);
-			$rowter = mysqli_fetch_row($rester);
+			$rowter = ($rester ? mysqli_fetch_row($rester) : null);
 			if ($rowter[4] != "") {
 				$_POST['nomtercero'] = $rowter[4];
 			} else {
@@ -483,7 +483,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			}
 			$sqlrcdp = "SELECT solicita, objeto FROM ccpetcdp WHERE consvigencia = '$row[5]' AND vigencia = '$row[1]'";
 			$rescdp = mysqli_query($linkbd, $sqlrcdp);
-			$rowcdp = mysqli_fetch_row($rescdp);
+			$rowcdp = ($rescdp ? mysqli_fetch_row($rescdp) : null);
 			$_POST['solicita'] = $rowcdp[0];
 			$_POST['objeto'] = $rowcdp[1];
 			$_POST['base'] = $row[8];
@@ -511,18 +511,18 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			$d = 0;
 			$sqldet = "SELECT id, cod_vigenciag, cuenta, fuente, indicador_producto, productoservicio, cod_politicap, medio_pago, valor, destino_compra, sector, contabiliza, cuenta_debito, cuenta_credito, seccion_presupuestal, bpim FROM ccpetdc_detalle WHERE consvigencia = '$row[0]' ORDER BY id";
 			$resdet = mysqli_query($linkbd, $sqldet);
-			while ($rowdet = mysqli_fetch_row($resdet)) {
+			while ($rowdet = ($resdet ? mysqli_fetch_row($resdet) : null)) {
 				$_POST['iddetalle'][] = $rowdet[0];
 				$sqlcodVigenciag = " SELECT nombre FROM ccpet_vigenciadelgasto WHERE codigo = '$rowdet[1]'";
 				$rescodVigenciag = mysqli_query($linkbd, $sqlcodVigenciag);
-				$rowcodVigenciag = mysqli_fetch_row($rescodVigenciag);
+				$rowcodVigenciag = ($rescodVigenciag ? mysqli_fetch_row($rescodVigenciag) : null);
 				$_POST['nomVigenciag'][] = $rowcodVigenciag[0];
 				$_POST['codVigenciag'][] = $rowdet[1];
 
 				$sec_presu = intval($rowdet[14]);
 				$sqlSeccion_presupuestal = "SELECT nombre FROM pptoseccion_presupuestal WHERE (id_seccion_presupuestal = $sec_presu OR id_seccion_presupuestal = $rowdet[14])";
 				$resSeccion_presupuestal = mysqli_query($linkbd, $sqlSeccion_presupuestal);
-				$rowSeccion_presupuestal = mysqli_fetch_row($resSeccion_presupuestal);
+				$rowSeccion_presupuestal = ($resSeccion_presupuestal ? mysqli_fetch_row($resSeccion_presupuestal) : null);
 				$_POST['seccion_presupuestal'][] = $rowdet[14];
 				$_POST['nomSeccion_presupuestal'][] = $rowSeccion_presupuestal[0];
 
@@ -542,7 +542,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				$_POST['nomProductos'][] = $nomProductosres;
 				$sqlcodPoliticap = " SELECT nombre FROM ccpet_politicapublica WHERE codigo = '$rowdet[6]'";
 				$rescodPoliticap = mysqli_query($linkbd, $sqlcodPoliticap);
-				$rowcodPoliticap = mysqli_fetch_row($rescodPoliticap);
+				$rowcodPoliticap = ($rescodPoliticap ? mysqli_fetch_row($rescodPoliticap) : null);
 				$_POST['nomPoliticap'][] = $rowcodPoliticap[0];
 				$_POST['codPoliticap'][] = $rowdet[6];
 				$_POST['medioPago'][] = $rowdet[7];
@@ -551,7 +551,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 				$_POST['codsector'][] = $rowdet[10];
 				$sqlnomsector = " SELECT nombre FROM ccpetsectores WHERE codigo = '$rowdet[10]'";
 				$resnomsector = mysqli_query($linkbd, $sqlnomsector);
-				$rownomsector = mysqli_fetch_row($resnomsector);
+				$rownomsector = ($resnomsector ? mysqli_fetch_row($resnomsector) : null);
 				$_POST['nomsector'][] = $rownomsector[0];
 
 				if ($rowdet[11] == 'S') {
@@ -575,12 +575,12 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			}
 			$sqlrett = "SELECT id, idretencion, porcentaje, valor FROM ccpetdc_retenciones WHERE iddestino = '$row[0]' ORDER BY id";
 			$resrett = mysqli_query($linkbd, $sqlrett);
-			while ($rowrett = mysqli_fetch_row($resrett)) {
+			while ($rowrett = ($resrett ? mysqli_fetch_row($resrett) : null)) {
 				$_POST['iddescuentos'][] = $rowrett[0];
 				$_POST['ddescuentos'][] = $rowrett[1];
 				$sqltem = "SELECT codigo, nombre FROM tesoretenciones WHERE id = '$rowrett[1]'";
 				$restem = mysqli_query($linkbd, $sqltem);
-				$rowtem = mysqli_fetch_row($restem);
+				$rowtem = ($restem ? mysqli_fetch_row($restem) : null);
 				$_POST['dndescuentos'][] = "$rowtem[0] - $rowtem[1]";
 				$_POST['dporcentajes'][] = $rowrett[2];
 				$_POST['ddesvalores'][] = $rowrett[3];
@@ -632,7 +632,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 									<?php
 									$sqlr = "SELECT anio FROM admbloqueoanio WHERE bloqueado = 'N' ORDER BY anio DESC";
 									$resp = mysqli_query($linkbd, $sqlr);
-									while ($row = mysqli_fetch_row($resp)) {
+									while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 										if ($_POST['vigencia'] == $row[0]) {
 											echo "<option value='$row[0]' selected>$row[0]</option>";
 										}
@@ -696,7 +696,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 										<td style='width:5%;text-align:center;'>Destino de compra</td>
 									</tr>";
 						$_POST['cuentagas'] = 0;
-						for ($x = 0; $x < count($_POST['nomCuenta']); $x++) {
+						for ($x = 0; $x < count(is_array($_POST['nomCuenta'] ?? null) ? $_POST['nomCuenta'] : []); $x++) {
 							echo "
 									<tr class='$co'>
 										<input type='hidden' name='iddetalle[]' value='" . $_POST['iddetalle'][$x] . "'>
@@ -736,7 +736,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 									";
 							$sqldest = "SELECT * FROM almdestinocompra WHERE estado='S' ORDER BY codigo";
 							$resdest = mysqli_query($linkbd, $sqldest);
-							while ($rowdest = mysqli_fetch_row($resdest)) {
+							while ($rowdest = ($resdest ? mysqli_fetch_row($resdest) : null)) {
 								if ($_POST["destcompra$x"] == $rowdest[0]) {
 									echo "<option value='$rowdest[0]' SELECTED>$rowdest[1]</option>";
 								} else {
@@ -801,7 +801,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 									<td style='text-align:center;' ></td>
 								</tr>";
 					$_POST['cuentagas'] = 0;
-					for ($x = 0; $x < count($_POST['nomCuenta']); $x++) {
+					for ($x = 0; $x < count(is_array($_POST['nomCuenta'] ?? null) ? $_POST['nomCuenta'] : []); $x++) {
 						echo "
 								<tr class='$co'>
 									<td style='width=10%'>" . $_POST['codVigenciag'][$x] . " - " . $_POST['nomVigenciag'][$x] . "</td>
@@ -830,7 +830,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						if ($_POST['oculto'] == '') {
 							$sqladd = "SELECT cuenta_debito, cuenta_credito FROM ccpetdc_cuentasadd WHERE id_detalle = '" . $_POST['iddetalle'][$x] . "'";
 							$resadd = mysqli_query($linkbd, $sqladd);
-							while ($rowadd = mysqli_fetch_row($resadd)) {
+							while ($rowadd = ($resadd ? mysqli_fetch_row($resadd) : null)) {
 								echo "<script>agregarcampo('$x','$rowadd[0]','$rowadd[1]');</script>";
 							}
 						}
@@ -859,11 +859,11 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						$xyz = $_POST['cuendevcre'];
 						$sqltem = "SELECT id_cuenta FROM ccpet_cuentasectores WHERE id_sector = '" . $_POST['codsector'][$xyz] . "'";
 						$restem = mysqli_query($linkbd, $sqltem);
-						$rowtem = mysqli_fetch_row($restem);
+						$rowtem = ($restem ? mysqli_fetch_row($restem) : null);
 						$temsector = $rowtem[0];
 						$sqltem = "SELECT concepto_cont, tipo FROM ccpetcuentas_concepto_contable WHERE cuenta_p = '" . $_POST['codCuenta'][$xyz] . "' AND estado = 'S'";
 						$restem = mysqli_query($linkbd, $sqltem);
-						$rowtem = mysqli_fetch_row($restem);
+						$rowtem = ($restem ? mysqli_fetch_row($restem) : null);
 						$temconcepto = $rowtem[0];
 						$temtipo = $rowtem[1];
 						if (substr($_POST['codCuenta'][$xyz], 0, 5) == '2.1.1') {
@@ -871,14 +871,14 @@ $filtro = "'" . $_GET['filtro'] . "'";
 							$restem = mysqli_query($linkbd, $sqltem);
 							$cuentasDebito = array();
 							$cuentasCredito = array();
-							while ($rowtem = mysqli_fetch_row($restem)) {
+							while ($rowtem = ($restem ? mysqli_fetch_row($restem) : null)) {
 								if ($rowtem[1] == 'S') {
 									$cuentasDebito[] = $rowtem[0];
 								} else {
 									$cuentasCredito[] = $rowtem[0];
 								}
 							}
-							if (count($cuentasDebito) == 1) {
+							if (count(is_array($cuentasDebito ?? null) ? $cuentasDebito : []) == 1) {
 								echo "
 										<script>
 											document.getElementsByName('cuentaDebito[]').item('$xyz').value = '$cuentasDebito[0]';
@@ -890,14 +890,14 @@ $filtro = "'" . $_GET['filtro'] . "'";
 							$restem = mysqli_query($linkbd, $sqltem);
 							$cuentasDebito = array();
 							$cuentasCredito = array();;
-							while ($rowtem = mysqli_fetch_row($restem)) {
+							while ($rowtem = ($restem ? mysqli_fetch_row($restem) : null)) {
 								if ($rowtem[1] == 'S') {
 									$cuentasDebito[] = $rowtem[0];
 								} else {
 									$cuentasCredito[] = $rowtem[0];
 								}
 							}
-							if (count($cuentasDebito) == 1) {
+							if (count(is_array($cuentasDebito ?? null) ? $cuentasDebito : []) == 1) {
 								echo "
 										<script>
 											document.getElementsByName('cuentaDebito[]').item('$xyz').value = '$cuentasDebito[0]';
@@ -909,13 +909,13 @@ $filtro = "'" . $_GET['filtro'] . "'";
 							$restem = mysqli_query($linkbd, $sqltem);
 							$cuentasDebito = array();
 							$cuentasCredito = array();
-							while ($rowtem = mysqli_fetch_row($restem)) {
+							while ($rowtem = ($restem ? mysqli_fetch_row($restem) : null)) {
 								if (substr($rowtem[0], 0, 4) == $temsector || substr($_POST['codCuenta'][$xyz], 0, 3) != '2.3') {
 									$cuentasDebito[] = $rowtem[0];
 									$cuentasCredito[] = $rowtem[1];
 								}
 							}
-							if (count($cuentasDebito) == 1) {
+							if (count(is_array($cuentasDebito ?? null) ? $cuentasDebito : []) == 1) {
 								echo "
 										<script>
 											document.getElementsByName('cuentaDebito[]').item('$xyz').value = '$cuentasDebito[0]';
@@ -945,7 +945,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 									<?php
 									$sqlr = "SELECT * FROM tesoretenciones WHERE estado='S'";
 									$res = mysqli_query($linkbd, $sqlr);
-									while ($row = mysqli_fetch_row($res)) {
+									while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 										if ("$row[0]" == $_POST['retencion']) {
 											echo "<option value='$row[0]' SELECTED>$row[1] - $row[2]</option>";
 											$_POST['porcentaje'] = $row[5];
@@ -964,7 +964,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 													} else {
 														$sqlr1 = "SELECT conceptocausa, conceptoingreso, conceptosgr, id FROM tesoretenciones_det WHERE codigo = '$row[0]'";
 														$res1 = mysqli_query($linkbd, $sqlr1);
-														$row1 = mysqli_fetch_row($res1);
+														$row1 = ($res1 ? mysqli_fetch_row($res1) : null);
 														if (($row1[0] == '') || ($row1[1] == '') || ($row1[2] == '')) {
 															echo "<script>despliegamodalm('visible','2','Se debe correguir el orden en retenciones de pagos faltan uno o mas conceptos por agregar');</script>";
 															$_POST['permisoac'] = 1;
@@ -974,7 +974,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 																{
 																	$sqlr2="SELECT cuentapres FROM tesoretenciones_det_presu WHERE id_retencion = '$row1[3]' AND codigo = '$row[0]'";
 																	$res2 = mysqli_query($linkbd, $sqlr2);
-																	$row2 = mysqli_fetch_row($res2);
+																	$row2 = ($res2 ? mysqli_fetch_row($res2) : null);
 																	if($row2[0] == '')
 																	{
 																		echo "<script>despliegamodalm('visible','2','Se debe correguir el orden en retenciones de pagos falta agregar la cuenta presupuestal');</script>";
@@ -992,7 +992,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 													} else {
 														$sqlr1 = "SELECT conceptocausa, conceptoingreso, conceptosgr, id FROM tesoretenciones_det WHERE codigo = '$row[0]'";
 														$res1 = mysqli_query($linkbd, $sqlr1);
-														$row1 = mysqli_fetch_row($res1);
+														$row1 = ($res1 ? mysqli_fetch_row($res1) : null);
 														if (($row1[0] == '') || ($row1[1] == '') || ($row1[2] == '')) {
 															echo "<script>despliegamodalm('visible','2','Se debe correguir el orden en retenciones de pagos faltan uno o mas conceptos por agregar');</script>";
 															$_POST['permisoac'] = 1;
@@ -1002,7 +1002,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 																{
 																	$sqlr2="SELECT cuentapres FROM tesoretenciones_det_presu WHERE id_retencion = '$row1[3]' AND codigo = '$row[0]'";
 																	$res2 = mysqli_query($linkbd, $sqlr2);
-																	$row2 = mysqli_fetch_row($res2);
+																	$row2 = ($res2 ? mysqli_fetch_row($res2) : null);
 																	if($row2[0] == '')
 																	{
 																		echo "<script>despliegamodalm('visible','2','Se debe correguir el orden en retenciones de pagos falta agregar la cuenta presupuestal');</script>";
@@ -1018,10 +1018,10 @@ $filtro = "'" . $_GET['filtro'] . "'";
 												$sipi = 0;
 												$sqlr1 = "SELECT conceptocausa, conceptoingreso, conceptosgr, id, destino FROM tesoretenciones_det WHERE codigo = '$row[0]'";
 												$res1 = mysqli_query($linkbd, $sqlr1);
-												$totalcli = mysqli_num_rows($res1);
+												$totalcli = ($res1 ? mysqli_num_rows($res1) : 0);
 												/* if($totalcli == 2)
 															{ */
-												while ($row1 = mysqli_fetch_row($res1)) {
+												while ($row1 = ($res1 ? mysqli_fetch_row($res1) : null)) {
 													if (($row1[0] == '') || ($row1[1] == '') || ($row1[2] == '')) {
 														if ($_POST['permisoac'] != 1) {
 															echo "<script>despliegamodalm('visible','2','Se debe correguir el orden en retenciones de pagos faltan uno o mas conceptos por agregar');</script>";
@@ -1036,7 +1036,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 																			$sipi++;
 																			$sqlr2="SELECT cuentapres FROM tesoretenciones_det_presu WHERE id_retencion = '$row2[3]' AND codigo = '$row[0]'";
 																			$res2 = mysqli_query($linkbd, $sqlr2);
-																			$row2 = mysqli_fetch_row($res2);
+																			$row2 = ($res2 ? mysqli_fetch_row($res2) : null);
 																			if($row2[0] == '')
 																			{
 																				if( $_POST['permisoac'] != 1)
@@ -1141,7 +1141,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						<?php
 						$totaldes = 0;
 						if (isset($_POST['ddescuentos'])) {
-							for ($x = 0; $x < count($_POST['ddescuentos']); $x++) {
+							for ($x = 0; $x < count(is_array($_POST['ddescuentos'] ?? null) ? $_POST['ddescuentos'] : []); $x++) {
 								echo "
 									<input type='hidden' name='iddescuentos[]' value='" . $_POST['iddescuentos'][$x] . "'>
 									<input type='hidden' name='dndescuentos[]' value='" . $_POST['dndescuentos'][$x] . "'>
@@ -1198,7 +1198,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 									<td style='text-align:center;'>Contabiliza</td>
 								</tr>";
 					$_POST['cuentagas'] = 0;
-					for ($x = 0; $x < count($_POST['nomCuenta']); $x++) {
+					for ($x = 0; $x < count(is_array($_POST['nomCuenta'] ?? null) ? $_POST['nomCuenta'] : []); $x++) {
 						echo "
 								<tr class='$co'>
 									<td style='width=10%'>" . $_POST['codVigenciag'][$x] . " - " . $_POST['nomVigenciag'][$x] . "</td>
@@ -1251,7 +1251,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		<input type="hidden" id="cuendevcre" name="cuendevcre" value="">
 		<?php echo $_POST['numero'];
 		if ($_POST['oculto'] == '2') {
-			for ($x = 0; $x < count($_POST['codCuenta']); $x++) {
+			for ($x = 0; $x < count(is_array($_POST['codCuenta'] ?? null) ? $_POST['codCuenta'] : []); $x++) {
 				if ($_POST["idswsino$x"] != 'checked') {
 					$vlsino = 'N';
 				} else {
@@ -1262,14 +1262,14 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			}
 			$sqlrDel = "DELETE FROM ccpetdc_retenciones WHERE iddestino='" . $_POST['numero'] . "'";
 			mysqli_query($linkbd, $sqlrDel);
-			for ($x = 0; $x < count($_POST['ddescuentos']); $x++) {
+			for ($x = 0; $x < count(is_array($_POST['ddescuentos'] ?? null) ? $_POST['ddescuentos'] : []); $x++) {
 				$idretencion = selconsecutivo('ccpetdc_retenciones', 'id');
 				$sqlRetencion = "INSERT INTO ccpetdc_retenciones (id, iddestino, idretencion, porcentaje, valor, estado) values('$idretencion', '" . $_POST['numero'] . "', '" . $_POST['ddescuentos'][$x] . "', '" . $_POST['dporcentajes'][$x] . "', '" . $_POST['ddesvalores'][$x] . "', 'S')";
 				mysqli_query($linkbd, $sqlRetencion);
 			}
 			if ($_POST['retedel'] == '') {
 				$detallesdel = explode('<->', $_POST['retedel']);
-				for ($x = 0; $x < count($detallesdel); $x++) {
+				for ($x = 0; $x < count(is_array($detallesdel ?? null) ? $detallesdel : []); $x++) {
 					$sqldel = "DELETE FROM ccpetdc_retenciones WHERE id = '$detallesdel[$x]'";
 					mysqli_query($linkbd, $sqldel);
 				}
@@ -1278,7 +1278,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			$vigenciaTT = $_POST['vigencia'];
 			$sqlDel = "DELETE FROM ccpetdc_cuentasadd WHERE consvigencia = '$idradicado'";
 			mysqli_query($linkbd, $sqlDel);
-			for ($x = 0; $x < count($_POST['iddetalle']); $x++) {
+			for ($x = 0; $x < count(is_array($_POST['iddetalle'] ?? null) ? $_POST['iddetalle'] : []); $x++) {
 				$iddetallev = $_POST['iddetalle'][$x];
 				if (isset($_POST['cuentaDebitoM'][$x]) && is_array($_POST['cuentaDebitoM'][$x]) && isset($_POST['cuentaCreditoM'][$x]) && is_array($_POST['cuentaCreditoM'][$x])) {
 					foreach ($_POST['cuentaDebitoM'][$x] as $y => $valorDebito) {

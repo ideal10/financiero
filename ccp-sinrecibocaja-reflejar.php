@@ -4,7 +4,7 @@ header("Content-Type: text/html;charset=utf8");
 require 'comun.inc';
 require 'funciones.inc';
 require 'conversor.php';
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -111,7 +111,7 @@ date_default_timezone_set("America/Bogota");
                 }
                 $sqlr = "SELECT id_recibos, id_recaudo, vigencia FROM tesosinreciboscaja ORDER BY id_recibos DESC";
                 $res = mysqli_query($linkbd, $sqlr);
-                $r = mysqli_fetch_row($res);
+                $r = ($res ? mysqli_fetch_row($res) : null);
                 $_POST['maximo'] = $r[0];
                 $vigusu = $r[2];
                 $vigencia = $vigusu;
@@ -129,7 +129,7 @@ date_default_timezone_set("America/Bogota");
                         $sqlr = "SELECT id_recibos,id_recaudo FROM  tesosinreciboscaja ORDER BY id_recibos DESC";
                     }
                     $res = mysqli_query($linkbd, $sqlr);
-                    $r = mysqli_fetch_row($res);
+                    $r = ($res ? mysqli_fetch_row($res) : null);
                     $_POST['ncomp'] = $r[0];
                     $_POST['idcomp'] = $r[0];
                     $_POST['idrecaudo'] = $r[1];
@@ -140,7 +140,7 @@ date_default_timezone_set("America/Bogota");
                 }
                 $sqlr = "SELECT * FROM tesosinreciboscaja WHERE id_recibos=$_POST[idcomp]";
                 $res = mysqli_query($linkbd, $sqlr);
-                while ($r = mysqli_fetch_row($res)) {
+                while ($r = ($res ? mysqli_fetch_row($res) : null)) {
                     $_POST['tiporec'] = $r[10];
                     $_POST['idrecaudo'] = $r[4];
                     $_POST['ncomp'] = $r[0];
@@ -164,7 +164,7 @@ date_default_timezone_set("America/Bogota");
                         $sqlr = "SELECT * FROM tesosinrecaudos WHERE tesosinrecaudos.id_recaudo=$_POST[idrecaudo] AND 3=$_POST[tiporec]";
                         $_POST['encontro'] = "";
                         $res = mysqli_query($linkbd, $sqlr);
-                        while ($row = mysqli_fetch_row($res)) {
+                        while ($row = ($res ? mysqli_fetch_row($res) : null)) {
                             $_POST['concepto'] = $row[6];
                             $_POST['valorecaudo'] = $row[5];
                             $_POST['totalc'] = $row[5];
@@ -175,7 +175,7 @@ date_default_timezone_set("America/Bogota");
                         }
                         $sqlr = "SELECT * FROM tesosinreciboscaja WHERE id_recibos=$_POST[idcomp] ";
                         $res = mysqli_query($linkbd, $sqlr);
-                        $row = mysqli_fetch_row($res);
+                        $row = ($res ? mysqli_fetch_row($res) : null);
                         $_POST['fecha'] = $row[2];
                         $_POST['estadoc'] = $row[9];
                         if ($row[9] == 'N') {
@@ -259,7 +259,7 @@ date_default_timezone_set("America/Bogota");
                                     <?php
                                     $sqlr = "SELECT tesobancosctas.estado,tesobancosctas.cuenta,tesobancosctas.ncuentaban,tesobancosctas.tipo,terceros.razonsocial,tesobancosctas.tercero FROM tesobancosctas,terceros WHERE tesobancosctas.tercero=terceros.cedulanit AND tesobancosctas.estado='S' ";
                                     $res = mysqli_query($linkbd, $sqlr);
-                                    while ($row = mysqli_fetch_row($res)) {
+                                    while ($row = ($res ? mysqli_fetch_row($res) : null)) {
                                         echo "<option value=$row[1] ";
                                         if ($row[1] == $_POST['banco']) {
                                             echo "<option value='$row[1]' SELECTED>$row[2] - Cuenta $row[3] - $row[4]</option>";
@@ -318,11 +318,11 @@ date_default_timezone_set("America/Bogota");
                                 $_POST['dSeccion'] = array();
                                 $_POST['dCuentaPres'] = array();
                                 $res = mysqli_query($linkbd, $sqlr);
-                                while ($row = mysqli_fetch_row($res)) {
+                                while ($row = ($res ? mysqli_fetch_row($res) : null)) {
                                     $_POST['dcoding'][] = $row[2];
                                     $sqlr2 = "SELECT nombre FROM tesoingresos WHERE codigo='" . $row[2] . "'";
                                     $res2 = mysqli_query($linkbd, $sqlr2);
-                                    $row2 = mysqli_fetch_row($res2);
+                                    $row2 = ($res2 ? mysqli_fetch_row($res2) : null);
                                     $_POST['dncoding'][] = $row2[0];
                                     $_POST['dvalores'][] = $row[3];
                                     $_POST['dCuentaPres'][] = $row[8];
@@ -348,7 +348,7 @@ date_default_timezone_set("America/Bogota");
                         $_POST['totalc'] = 0;
                         $iter = 'saludo1a';
                         $iter2 = 'saludo2';
-                        for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+                        for ($x = 0; $x < count(is_array($_POST['dcoding'] ?? null) ? $_POST['dcoding'] : []); $x++) {
                             echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\">
                                     <td style='width:10%'>
                                         <input name='dcoding[]' value='" . $_POST['dcoding'][$x] . "' type='hidden'>" . $_POST['dcoding'][$x] . "
@@ -405,11 +405,11 @@ date_default_timezone_set("America/Bogota");
                             $idcomp = $consec;
                             echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha reflejado a presupuesto el Ingreso Propio con Exito <img src='imagenes/confirm.png'><script></script></center></td></tr></table>";
 
-                            for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+                            for ($x = 0; $x < count(is_array($_POST['dcoding'] ?? null) ? $_POST['dcoding'] : []); $x++) {
                                 //***** BUSQUEDA INGRESO ********
                                 $sqlri = "SELECT * FROM tesoingresos_det WHERE codigo='" . $_POST['dcoding'][$x] . "' AND estado='S' AND seccion = '" . $_POST['dSeccion'][$x] . "' AND cuentapres = '" . $_POST['dCuentaPres'][$x] . "' AND vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo='" . $_POST['dcoding'][$x] . "' AND seccion = '" . $_POST['dSeccion'][$x] . "' AND estado='S') AND cuentapres != ''";
                                 $resi = mysqli_query($linkbd, $sqlri);
-                                $rowi = mysqli_fetch_row($resi);
+                                $rowi = ($resi ? mysqli_fetch_row($resi) : null);
                                 /* while($rowi=mysqli_fetch_row($resi))
                                     { */
                                 if ($rowi[6] != "") {
@@ -419,7 +419,7 @@ date_default_timezone_set("America/Bogota");
                                     if ($valor > 0) {
                                         $sqlrFuente = "SELECT fuente FROM tesoingresos_fuentes WHERE codigo = '" . $_POST['dcoding'][$x] . "' AND estado = 'S'";
                                         $respFuente = mysqli_query($linkbd, $sqlrFuente);
-                                        $rowFuente = mysqli_fetch_row($respFuente);
+                                        $rowFuente = ($respFuente ? mysqli_fetch_row($respFuente) : null);
                                         $fuente = $rowFuente[0] == '' ? $_POST['dFuente'][$x] : $rowFuente[0];
                                         $sqlr = "INSERT INTO pptosinrecibocajappto (cuenta, idrecibo, valor, vigencia, fuente, productoservicio, seccion_presupuestal, medio_pago, vigencia_gasto) VALUES('$rowi[6]', $_POST[idcomp], $valor, '$_POST[vigencia]', '$rowFuente[0]', '$rowi[7]', '" . $_POST['dSeccion'][$x] . "', '" . $_POST['medio_pago'] . "', '1')";
                                         mysqli_query($linkbd, $sqlr);

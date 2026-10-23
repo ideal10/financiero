@@ -2,7 +2,7 @@
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 ?>
@@ -88,7 +88,7 @@ $linkbd->set_charset("utf8");
 		<?php if ($_POST['oculto'] == "") {
 			$sqlr = "SELECT MAX(id) FROM tipo_movdocumentos;";
 			$resp = mysqli_query($linkbd, $sqlr);
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 				$mx = $row[0];
 			}
 			$mx = $mx + 1;

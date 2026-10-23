@@ -8,7 +8,7 @@ require "comun.inc";
 require "funciones.inc";
 require "validaciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -562,7 +562,7 @@ date_default_timezone_set("America/Bogota");
 				<?php
 				$iter1 = 'saludo1a';
 				$iter2 = 'saludo2';
-				for ($x = 0; $x < count($_POST[dcuentas]); $x++) {
+				for ($x = 0; $x < count(is_array($_POST[dcuentas] ?? null) ? $_POST[dcuentas] : []); $x++) {
 					$nfuente = buscafuenteppto($_POST[dcuentas][$x], $vigusu);
 					$cdfuente = substr($nfuente, 0, strpos($nfuente, "_"));
 					// echo "cc ".$cdfuente;
@@ -626,7 +626,7 @@ date_default_timezone_set("America/Bogota");
 					mysql_query($sqlr, $linkbd);
 					$sql = "UPDATE pptocdp SET estado='R' where consvigencia='$_POST[idcomp]' AND vigencia='$vigusu'  ";
 					mysql_query($sql, $linkbd);
-					for ($x = 0; $x < count($_POST[dcuentas]); $x++) {
+					for ($x = 0; $x < count(is_array($_POST[dcuentas] ?? null) ? $_POST[dcuentas] : []); $x++) {
 						$sqlr = "update pptocuentaspptoinicial set saldos=saldos+" . $_POST[dgastos][$x] . " where cuenta='" . $_POST[dcuentas][$x] . "' and (pptocuentaspptoinicial.vigencia='$_POST[vigencia]' or vigenciaf='$vigusu')";
 						mysql_query($sqlr, $linkbd);
 

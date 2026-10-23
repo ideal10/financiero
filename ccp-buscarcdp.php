@@ -4,7 +4,7 @@ header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 date_default_timezone_set("America/Bogota");
@@ -219,11 +219,11 @@ date_default_timezone_set("America/Bogota");
 
             $sqlr = "SELECT * FROM ccpetcdp WHERE idcdp='" . $_POST['iddesh'] . "' AND vigencia='$vigusu'";
             $resp = mysqli_query($linkbd, $sqlr);
-            $row = mysqli_fetch_row($resp); {
+            $row = ($resp ? mysqli_fetch_row($resp) : null); {
                 $idrp = $row[1];
                 $sqlr = "SELECT * FROM ccpetcdp_detalle WHERE consvigencia = '" . $_POST['iddesh'] . "' AND vigencia = '$vigusu'";
                 $resp2 = mysqli_query($linkbd, $sqlr);
-                while ($row2 = mysqli_fetch_row($resp2)) {
+                while ($row2 = ($resp2 ? mysqli_fetch_row($resp2) : null)) {
                     $sqlr = "UPDATE ccpet_cuentasccpet_inicial SET saldos= saldos + $row2[5] WHERE cuenta='$row2[3]' AND vigencia = '$vigusu'";
                     mysqli_query($linkbd, $sqlr);
                     $sqlr = "UPDATE ccpet_cuentasccpet_inicial SET saldoscdprp= saldoscdprp + $row2[5] WHERE cuenta = '$row2[3]' AND vigencia = '$vigusu'";
@@ -274,7 +274,7 @@ date_default_timezone_set("America/Bogota");
                     <?php
                     $sqlr = "SELECT * FROM ccpetcdp WHERE tipo_mov='201' $crit1 $crit2 $crit3  ORDER BY consvigencia DESC";
                     $resp = mysqli_query($linkbd, $sqlr);
-                    $ntr = mysqli_num_rows($resp);
+                    $ntr = ($resp ? mysqli_num_rows($resp) : 0);
                     $con = 1;
                     echo "
 							<table class='tablamv'>
@@ -295,7 +295,7 @@ date_default_timezone_set("America/Bogota");
                     $iter = 'saludo1a';
                     $iter2 = 'saludo2';
                     $filas = 1;
-                    while ($row = mysqli_fetch_row($resp)) {
+                    while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
                         switch ($row[5]) {
                             case "S":
                                 $imgsem = "src='imagenes/sema_verdeON.jpg' title='Activo'";
@@ -356,7 +356,7 @@ date_default_timezone_set("America/Bogota");
                     <?php
                     $sqlr = "SELECT * FROM ccpetcdp WHERE tipo_mov='201' $crit1 $crit2 $crit3 and estado = 'R' ORDER BY consvigencia DESC";
                     $resp = mysqli_query($linkbd, $sqlr);
-                    $ntr = mysqli_num_rows($resp);
+                    $ntr = ($resp ? mysqli_num_rows($resp) : 0);
                     $con = 1;
                     echo "
 							<table class='tablamv'>
@@ -375,10 +375,10 @@ date_default_timezone_set("America/Bogota");
 								<tbody style='max-height: 49vh;'>";
                     $iter = 'saludo1a';
                     $iter2 = 'saludo2';
-                    while ($row = mysqli_fetch_row($resp)) {
+                    while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
                         $sqlr1 = "SELECT sum(valor) from ccpetcdp_detalle where consvigencia = $row[2] and vigencia = $row[1] AND (tipo_mov = '401' OR tipo_mov = '402')";
                         $resp1 = mysqli_query($linkbd, $sqlr1);
-                        $row1 = mysqli_fetch_row($resp1);
+                        $row1 = ($resp1 ? mysqli_fetch_row($resp1) : null);
                         echo "
 								<tr class='$iter' onDblClick=\"location.href='ccp-cdpVisualizar.php?is=$row[2]&vig=$row[1]'\" style='text-transform:uppercase; $estilo' >
 										<td style='width:5%'>$row[1]</td>

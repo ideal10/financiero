@@ -191,7 +191,7 @@ date_default_timezone_set("America/Bogota");
 		if ($_POST['oculto'] == "") {
 			$sqlr = "SELECT * FROM ccpenormas WHERE id='" . $_GET['idban'] . "'";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$row = mysqli_fetch_row($resp);
+			$row = ($resp ? mysqli_fetch_row($resp) : null);
 			$_POST['idnorma'] = $row[0];
 			$_POST['codnorma'] = $row[1];
 			$_POST['nomnorma'] = $_POST['codaux'] = $row[2];
@@ -201,7 +201,7 @@ date_default_timezone_set("America/Bogota");
 		if ($_POST['validaco'] == "1") {
 			$sqlr = "SELECT codigo FROM ccpenormas WHERE codigo='" . $_POST['codnorma'] . "'";
 			$resultado = mysqli_query($linkbd, $sqlr) or die(mysqli_error());
-			if (mysqli_num_rows($resultado) > 0) {
+			if (($resultado ? mysqli_num_rows($resultado) : 0) > 0) {
 				echo "<script>despliegamodalm('visible','2','Ya existe Numero de Norma N\u00B0 " . $_POST['codnorma'] . "');</script>";
 				$_POST['validaco'] = "0";
 				$_POST['codnorma'] = $_POST['codaux'];
@@ -245,7 +245,7 @@ date_default_timezone_set("America/Bogota");
 		<input type="hidden" name="idnorma" id="idnorma" value="<?php echo $_POST['idnorma'] ?>" />
 		<?php
 		if ($_POST['oculto'] == "2") {
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+			preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", $_POST['fecha'] ?? "", $fecha);
 			$fechap = "$fecha[3]-$fecha[2]-$fecha[1]";
 			$sqlr = "UPDATE ccpenormas SET codigo='" . $_POST['codnorma'] . "',tipo='" . $_POST['nomnorma'] . "',fecha='$fechap', estado='" . $_POST['onoffswitch'] . "' WHERE id='" . $_POST['idnorma'] . "'";
 			if (!mysqli_query($linkbd, $sqlr)) {

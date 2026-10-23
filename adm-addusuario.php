@@ -5,7 +5,7 @@
 require "comun.inc";
 require "funciones.inc";
 $linkbd = conectar_v7();
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
@@ -188,7 +188,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$sqlr = "select * from roles where id_rol>1 AND est_rol='1' order by nom_rol";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($fila = mysqli_fetch_row($resp)) {
+						while ($fila = ($resp ? mysqli_fetch_row($resp) : null)) {
 							$nar = $fila[1];
 							if ($fila[0] == $_POST['rol']) {
 								echo "<option value='$fila[0]' SELECTED>$fila[1]</option>";
@@ -292,7 +292,7 @@ date_default_timezone_set("America/Bogota");
 						if (!empty($_POST['modulo01'])) {
 							$sql = "SELECT comando FROM opciones WHERE comando<>'' AND modulo='$_POST[modulo01]' ";
 							$res = mysqli_query($linkbd, $sql);
-							while ($row = mysqli_fetch_row($res)) {
+							while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 								if ($_POST['transaccion'] == $row[0]) {
 									echo "<option value='$row[0]' SELECTED>$row[0]</option>";
 								} else {
@@ -313,7 +313,7 @@ date_default_timezone_set("America/Bogota");
 						if (!empty($_POST['modulo01'])) {
 							$sql = "SELECT CONCAT(id,codigo),descripcion FROM tipo_movdocumentos where estado='S' AND modulo='$_POST[modulo01]' ";
 							$res = mysqli_query($linkbd, $sql);
-							while ($row = mysqli_fetch_row($res)) {
+							while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 								if ($_POST['tipomov'] == $row[0]) {
 									echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option> ";
 									$_POST['ntipomov'] = $row[1];
@@ -365,7 +365,7 @@ date_default_timezone_set("America/Bogota");
 		}
 		$zebra1 = "zebra1";
 		$zebra1 = "zebra2";
-		for ($i = 0; $i < count($_POST['modulos']); $i++) {
+		for ($i = 0; $i < count(is_array($_POST['modulos'] ?? null) ? $_POST['modulos'] : []); $i++) {
 
 			echo "<tr class='$zebra1'>";
 			echo "<td style='text-align: center' >" . ($i + 1) . "</td>";
@@ -396,7 +396,7 @@ date_default_timezone_set("America/Bogota");
 		//$resp = oci_parse ($linkbd, $sqlr2);
 		//oci_execute ($resp);
 		$i = 0;
-		while ($row = mysqli_fetch_row($resp)) {
+		while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 			$_SESSION['idexacli'][$i] = $row[0];
 			$_SESSION['valexacli'][$i] = $row[1];
 			$i += 1;
@@ -406,7 +406,7 @@ date_default_timezone_set("America/Bogota");
 		//$resp = oci_parse ($linkbd, $sqlr);
 		//oci_execute ($resp);
 		$i = 1;
-		while ($row = mysqli_fetch_row($resp)) {
+		while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 			echo "<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 			onMouseOut=\"this.style.backgroundColor=anterior\"><td>$i</td>";
 			echo "<td>$row[8]</td>";
@@ -504,7 +504,7 @@ date_default_timezone_set("America/Bogota");
 					$sql = "INSERT INTO permisos_movimientos(modulo,nombre_modulo,transaccion,codmov,tipomov,usuario,estado) VALUES (0,'-','-','-','-','$_POST[cc]','T')";
 					mysqli_query($linkbd, $sql);
 				} else {
-					for ($i = 0; $i < count($_POST['modulos']); $i++) {
+					for ($i = 0; $i < count(is_array($_POST['modulos'] ?? null) ? $_POST['modulos'] : []); $i++) {
 
 						$sql = "INSERT INTO permisos_movimientos(modulo,nombre_modulo,transaccion,codmov,tipomov,usuario,estado) VALUES('" . $_POST['modulos'][$i] . "','" . $_POST['nmodulos'][$i] . "','" . $_POST['transacciones'][$i] . "','" . $_POST['tipomovs'][$i] . "','" . $_POST['ntipomovs'][$i] . "','$_POST[cc]','S') ";
 						mysqli_query($linkbd, $sql);

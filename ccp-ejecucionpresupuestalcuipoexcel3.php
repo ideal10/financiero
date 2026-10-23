@@ -77,7 +77,7 @@
 			->setCellValue('U2', 'Pagos')
 			->setCellValue('V2', 'Tipo Tabla');
 	$i=3;
-	for($ii=0;$ii<count ($_POST['infpcelda01']);$ii++)
+	for($ii=0;$ii<count(is_array($_POST['infpcelda01'] ?? null) ? $_POST['infpcelda01'] : []);$ii++)
 	{
 		$objPHPExcel->setActiveSheetIndex(0)
 		->setCellValueExplicit ("A$i", $_POST['infpcelda01'][$ii], PHPExcel_Cell_DataType :: TYPE_STRING)

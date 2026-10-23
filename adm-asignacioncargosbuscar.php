@@ -3,7 +3,7 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require 'comun.inc';
 require 'funciones.inc';
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -161,10 +161,10 @@ titlepag();
 		if ($_POST['cambioestado'] != "") {
 			if ($_POST['cambioestado'] == "1") {
 				$sqlr = "UPDATE planestructura_terceros SET estado = 'S' WHERE codestter = '" . $_POST['idestado'] . "'";
-				mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+				(($__q = mysqli_query($linkbd, $sqlr)) ? mysqli_fetch_row($__q) : null);
 			} else {
 				$sqlr = "UPDATE planestructura_terceros SET estado = 'N' WHERE codestter = '" . $_POST['idestado'] . "'";
-				mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+				(($__q = mysqli_query($linkbd, $sqlr)) ? mysqli_fetch_row($__q) : null);
 			}
 		}
 		if ($_POST['nocambioestado'] != "") {
@@ -211,7 +211,7 @@ titlepag();
 					INNER JOIN planacareas AS pa ON pa.codarea = pl.dependencia
 					$crit1";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$_POST['numtop'] = mysqli_num_rows($resp);
+			$_POST['numtop'] = ($resp ? mysqli_num_rows($resp) : 0);
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 			$cond2 = "";
 			if ($_POST['numres'] != "-1") {
@@ -225,7 +225,7 @@ titlepag();
 					$crit1
 					ORDER BY pt.cedulanit ASC " . $cond2;
 			$resp = mysqli_query($linkbd, $sqlr);
-			$filas = mysqli_num_rows($resp);
+			$filas = ($resp ? mysqli_num_rows($resp) : 0);
 			$numcontrol = $_POST['nummul'] + 1;
 			if (($nuncilumnas == $numcontrol) || ($_POST['numres'] == "-1")) {
 				$imagenforward = "<img src='imagenes/forward02.png' style='width:17px'>";
@@ -289,7 +289,7 @@ titlepag();
 							<td class='titulos2' width='6%'>Estado</td>
 						</tr>";
 			$filas = 1;
-			while ($rowEmp = mysqli_fetch_row($resp)) {
+			while ($rowEmp = ($resp ? mysqli_fetch_row($resp) : null)) {
 				if ($rowEmp[31] == 'S') {
 					$coloracti = "#0F0";
 					$_POST['lswitch1'][$rowEmp[28]] = 0;

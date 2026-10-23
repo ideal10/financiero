@@ -4,7 +4,7 @@
 	require_once 'PHPExcel/Classes/PHPExcel.php';
 	require"comun.inc";
 	require"funciones.inc";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$listantr=unserialize($_POST['lista_ntr']);
 	$listasector=unserialize($_POST['lista_sector']);
 	$listaproyecto=unserialize($_POST['lista_proyecto']);
@@ -69,7 +69,7 @@
 			->setCellValue('H2', 'VALOR TOTAL CSF')
 			->setCellValue('I2', 'VALOR TOTAL CFF');
 	$posi=3;
-	for($ii=0;$ii<count ($listantr);$ii++)
+	for($ii=0;$ii<count(is_array($listantr ?? null) ? $listantr : []);$ii++)
 	{
 		$fposi=$posi +$listantr[$ii] -1;
 		$objPHPExcel->getActiveSheet()->mergeCells("A$posi:A$fposi");
@@ -93,7 +93,7 @@
 		$posi=$listantr[$ii]+$posi;
 	}
 	$i=3;
-	for($ii=0;$ii<count ($listaproyecto);$ii++)
+	for($ii=0;$ii<count(is_array($listaproyecto ?? null) ? $listaproyecto : []);$ii++)
 	{
 		$objPHPExcel->setActiveSheetIndex(0)
 		->setCellValueExplicit ("C$i", iconv($_SESSION["VERCARPDFINI"], $_SESSION["VERCARPDFFIN"]."//TRANSLIT",$listaproyecto[$ii]), PHPExcel_Cell_DataType :: TYPE_STRING)

@@ -2,7 +2,7 @@
 require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 ?>
@@ -96,7 +96,7 @@ $linkbd->set_charset("utf8");
 		if (!$_POST['oculto']) {
 			$sqlr = "select *from dominios where nombre_dominio='VIGENCIA_RG' and tipo='S'";
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($r = mysqli_fetch_row($res)) {
+			while ($r = ($res ? mysqli_fetch_row($res) : null)) {
 				$_POST['vigenciaacti'] = $r[0];
 				$_POST['vigenciaactf'] = $r[1];
 			}
@@ -123,7 +123,7 @@ $linkbd->set_charset("utf8");
 		if ($_POST['oculto'] == 2) {
 			$sqlr = "select count(*) from dominios where nombre_dominio='VIGENCIA_RG' and  ('$_POST[vigenciai]' between valor_inicial and valor_final or '$_POST[vigenciaf]' between valor_inicial and valor_final)";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$nreg = mysqli_fetch_row($resp);
+			$nreg = ($resp ? mysqli_fetch_row($resp) : null);
 			if ($nreg[0] <= 0) {
 				$sqlr = "update dominios set tipo='N' where nombre_dominio='VIGENCIA_RG' and tipo='S'";
 				mysqli_query($linkbd, $sqlr);

@@ -3,7 +3,7 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -105,7 +105,7 @@ date_default_timezone_set("America/Bogota");
 			}
 			$sqlr = "SELECT id FROM ccpproyectospresupuesto $crit1 ORDER BY id DESC";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$_POST['numtop'] = mysqli_num_rows($resp);
+			$_POST['numtop'] = ($resp ? mysqli_num_rows($resp) : 0);
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 
 			$cond2 = "";
@@ -181,7 +181,7 @@ date_default_timezone_set("America/Bogota");
 			$iter = 'saludo1a';
 			$iter2 = 'saludo2';
 			$filas = 1;
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 				if ($gidcta != "") {
 					if ($gidcta == $row[0]) {
 						$estilo = 'background-color:yellow';
@@ -196,7 +196,7 @@ date_default_timezone_set("America/Bogota");
 				$filtro = "'" . $_POST['nombre'] . "'";
 				$sql2 = "SELECT SUM(valorcsf), SUM(valorssf) FROM ccpproyectospresupuesto_presupuesto WHERE codproyecto='$row[0]'";
 				$res2 = mysqli_query($linkbd, $sql2);
-				$row2 = mysqli_fetch_row($res2);
+				$row2 = ($res2 ? mysqli_fetch_row($res2) : null);
 				echo "<tr class='$iter' onDblClick=\"verUltimaPos($idcta, $numfil, $filtro)\" style='text-transform:uppercase; $estilo' >
 								<td>$row[3]</td>
 								<td>$row[0]</td>

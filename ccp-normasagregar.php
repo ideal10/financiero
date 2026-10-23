@@ -194,7 +194,7 @@ date_default_timezone_set("America/Bogota");
 		if ($_POST['validaco'] == "1") {
 			$sqlr = "SELECT codigo FROM ccpenormas WHERE codigo='" . $_POST['codnorma'] . "'";
 			$resultado = mysqli_query($linkbd, $sqlr) or die(mysqli_error());
-			if (mysqli_num_rows($resultado) > 0) {
+			if (($resultado ? mysqli_num_rows($resultado) : 0) > 0) {
 				echo "<script>despliegamodalm('visible','2','Ya existe Numero de Norma N\u00B0 " . $_POST['codnorma'] . "');</script>";
 				$_POST['validaco'] = "0";
 				$_POST['codnorma'] = "";
@@ -238,7 +238,7 @@ date_default_timezone_set("America/Bogota");
 		<?php
 		if ($_POST['oculto'] == "2") {
 			$consec = selconsecutivo('ccpenormas', 'id');
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+			preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", $_POST['fecha'] ?? "", $fecha);
 			$fechap = "$fecha[3]-$fecha[2]-$fecha[1]";
 			$sqlr = "INSERT INTO ccpenormas (id,codigo,tipo,fecha,estado) VALUES ('$consec','" . $_POST['codnorma'] . "', '" . $_POST['nomnorma'] . "','$fechap','" . $_POST['onoffswitch'] . "')";
 			if (!mysqli_query($linkbd, $sqlr)) {

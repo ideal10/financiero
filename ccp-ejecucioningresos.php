@@ -6,7 +6,7 @@ require "comun.inc";
 require "funciones.inc";
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 date_default_timezone_set("America/Bogota");
 
@@ -120,7 +120,7 @@ $maxVersion = ultimaVersionIngresosCCPET();
                             <?php
                             $sqlr = "select *from pptoseccion_presupuestal where estado='S'";
                             $res = mysqli_query($linkbd, $sqlr);
-                            while ($row = mysqli_fetch_row($res)) {
+                            while ($row = ($res ? mysqli_fetch_row($res) : null)) {
                                 echo "<option value=$row[0] ";
                                 $i = $row[0];
                                 if ($i == $_POST['unidadEjecutora']) {
@@ -153,7 +153,7 @@ $maxVersion = ultimaVersionIngresosCCPET();
                             <?php
                             $sqlr = "select *from ccpet_vigenciadelgasto ";
                             $res = mysqli_query($linkbd, $sqlr);
-                            while ($row = mysqli_fetch_row($res)) {
+                            while ($row = ($res ? mysqli_fetch_row($res) : null)) {
                                 echo "<option value=$row[1] ";
                                 $i = $row[1];
                                 if ($i == $_POST['selectVigenciaGasto']) {
@@ -259,7 +259,7 @@ $maxVersion = ultimaVersionIngresosCCPET();
                         $res = mysqli_query($linkbd, $sql);
                         $i = 0;
 
-                        while ($row = mysqli_fetch_row($res)) {
+                        while ($row = ($res ? mysqli_fetch_row($res) : null)) {
                             $recaudoPorCuenta = 0;
                             $totalRecaudoCuenta = 0;
                             $saldoPorRecaudar = 0;

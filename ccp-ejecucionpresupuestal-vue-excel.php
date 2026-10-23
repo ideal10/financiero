@@ -5,13 +5,13 @@
 	require "funciones.inc";
     ini_set('max_execution_time',99999999);
     header("Content-type: application/json");
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$linkbd=conectar_v7();
     $linkbd -> set_charset("utf8");
 
     $sqlr="select *from configbasica where estado='S' ";
     $res=mysqli_query($linkbd, $sqlr);
-    while($row=mysqli_fetch_row($res))
+    while($row=($res ? mysqli_fetch_row($res) : null))
     {
         $nit=$row[0];
         $rs=$row[1];
@@ -156,7 +156,7 @@
 
 	$i=5;
 
-    $tamTotal = count($_POST['rubroTot']);
+    $tamTotal = count(is_array($_POST['rubroTot'] ?? null) ? $_POST['rubroTot'] : []);
     if($tamTotal > 0){
         $objPHPExcel-> getActiveSheet ()
 		-> getStyle ("A$i:W$i")
@@ -210,7 +210,7 @@
         $i++;
 	}
 
-    $tamTotalFun = count($_POST['rubroFun']);
+    $tamTotalFun = count(is_array($_POST['rubroFun'] ?? null) ? $_POST['rubroFun'] : []);
     if($tamTotalFun > 0){
         $objPHPExcel-> getActiveSheet ()
 		-> getStyle ("A$i:W$i")
@@ -264,7 +264,7 @@
         $i++;
 	}
 
-    $tamTotalInv = count($_POST['rubroInv']);
+    $tamTotalInv = count(is_array($_POST['rubroInv'] ?? null) ? $_POST['rubroInv'] : []);
     if($tamTotalInv > 0){
         $objPHPExcel-> getActiveSheet ()
 		-> getStyle ("A$i:W$i")
@@ -318,7 +318,7 @@
         $i++;
 	}
     
-	for($ii=0;$ii<count ($_POST['rubro']);$ii++)
+	for($ii=0;$ii<count(is_array($_POST['rubro'] ?? null) ? $_POST['rubro'] : []);$ii++)
 	{
         $saldosPorComprometer = round(($_POST['definitivo'][$ii]-$_POST['compromiso'][$ii]), 2);
         $compromisosEnEjecucion = round(($_POST['compromiso'][$ii]-$_POST['obligacion'][$ii]), 2);

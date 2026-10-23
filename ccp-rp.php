@@ -3,7 +3,7 @@ require "comun.inc";
 require "funciones.inc";
 require "conversor.php";
 require "validaciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -289,7 +289,7 @@ date_default_timezone_set("America/Bogota");
 		$sesion = $_SESSION['cedulausu'];
 		$sqlr = "Select dominios.valor_final from usuarios,dominios where usuarios.cc_usu=$sesion and dominios.NOMBRE_DOMINIO='PERMISO_MODIFICA_DOC' and dominios.valor_inicial=usuarios.cc_usu ";
 		$resp = mysqli_query($linkbd, $sqlr);
-		$fechaBloqueo = mysqli_fetch_row($resp);
+		$fechaBloqueo = ($resp ? mysqli_fetch_row($resp) : null);
 		echo "<input type='hidden' name='fechabloq' id='fechabloq' value='$fechaBloqueo[0]' />";
 		?>
 		<table class="inicio">
@@ -303,11 +303,11 @@ date_default_timezone_set("America/Bogota");
 						$user = $_SESSION['cedulausu'];
 						$sql = "SELECT * from permisos_movimientos WHERE usuario='$user' AND estado='T' ";
 						$res = mysqli_query($linkbd, $sql);
-						$num = mysqli_num_rows($res);
+						$num = ($res ? mysqli_num_rows($res) : 0);
 						if ($num == 1) {
 							$sqlr = "select * from tipo_movdocumentos where estado='S' and modulo=3 AND (id='2' OR id='4')";
 							$resp = mysqli_query($linkbd, $sqlr);
-							while ($row = mysqli_fetch_row($resp)) {
+							while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 								if ($_POST['tipomovimiento'] == $row[0] . $row[1]) {
 									echo "<option value='$row[0]$row[1]' SELECTED >$row[0]$row[1]-$row[2]</option>";
 								} else {
@@ -317,7 +317,7 @@ date_default_timezone_set("America/Bogota");
 						} else {
 							$sql = "SELECT codmov,tipomov from permisos_movimientos WHERE usuario='$user' AND estado='S' AND modulo='3' AND transaccion='PGB' ";
 							$res = mysqli_query($linkbd, $sql);
-							while ($row = mysqli_fetch_row($res)) {
+							while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 								if ($_POST['tipomovimiento'] == $row[0]) {
 									echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
 								} else {
@@ -358,7 +358,7 @@ date_default_timezone_set("America/Bogota");
 			$_POST['cuentagas2'] = 0;
 			$sqlr = "select max(consvigencia) from ccpetrp where vigencia=$_POST[vigencia] ";
 			$res = mysqli_query($linkbd, $sqlr);
-			while ($r = mysqli_fetch_row($res)) {
+			while ($r = ($res ? mysqli_fetch_row($res) : null)) {
 				$maximo = $r[0];
 			}
 			if (!$maximo) {
@@ -424,7 +424,7 @@ date_default_timezone_set("America/Bogota");
 						if (isset($_POST['numerocdp']) && $_POST['numerocdp'] != '-1') {
 							$sqlrNom = 'SELECT * FROM hum_nom_cdp_rp WHERE cdp = ' . $_POST['numerocdp'] . ' AND vigencia=' . $_POST['vigencia'];
 							$resultNom = mysqli_query($linkbd, $sqlrNom);
-							if (mysqli_fetch_row($resultNom)) {
+							if (($resultNom ? mysqli_fetch_row($resultNom) : null)) {
 								$_POST['nomina'] = '1';
 							} else {
 								$_POST['nomina'] = '';
@@ -445,7 +445,7 @@ date_default_timezone_set("America/Bogota");
 							<?php
 							$sql = "SELECT * FROM almdestinocompra WHERE estado='S' ORDER BY codigo";
 							$result = mysqli_query($linkbd, $sql);
-							while ($row = mysqli_fetch_row($result)) {
+							while ($row = ($result ? mysqli_fetch_row($result) : null)) {
 								if ($_POST['destcompra'] == $row[0]) {
 									echo "<option value='$row[0]' SELECTED>$row[1]</option>";
 								} else {
@@ -476,7 +476,7 @@ date_default_timezone_set("America/Bogota");
 
 							$resp = mysqli_query($linkbd, $sqlr);
 							$valorCDP = 0;
-							while ($row = mysqli_fetch_row($resp)) {
+							while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 								$valorCDP = generaSaldoCDPccpet($row[2], $row[1], $fechaf1);
 								if ($valorCDP > 0) {
 									if ($row[2] == $_POST['numerocdp']) {
@@ -596,7 +596,7 @@ date_default_timezone_set("America/Bogota");
 						if ($_POST['nomina'] != '1') {
 							$sqlr = "Select * from ccpetcdp_detalle  where vigencia=$_POST[vigenciaCDP] and consvigencia=$_POST[numerocdp] AND tipo_mov='201' order by consvigencia";
 							$resp = mysqli_query($linkbd, $sqlr);
-							while ($row = mysqli_fetch_row($resp)) {
+							while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 
 								$_POST['dcuentas'][] = $row[3];
 								$nresul = buscacuentaccpetgastos($row[3], $maxVersion);
@@ -629,7 +629,7 @@ date_default_timezone_set("America/Bogota");
 						} else {
 							$sqlr = "Select * from ccpetcdp_detalle  where vigencia='" . $_POST['vigenciaCDP'] . "' and consvigencia='" . $_POST['numerocdp'] . "' AND tipo_mov='201' order by consvigencia";
 							$resp = mysqli_query($linkbd, $sqlr);
-							while ($row = mysqli_fetch_row($resp)) {
+							while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 								$_POST['dcuentas'][] = $row[3];
 								$nresul = buscacuentaccpetgastos($row[3], $maxVersion);
 								$_POST['dncuentas'][] = $nresul;
@@ -654,7 +654,7 @@ date_default_timezone_set("America/Bogota");
 					$_POST['cuentagas'] = 0;
 					$_POST['cuentagas2'] = 0;
 					$_POST['letras'] = '';
-					for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+					for ($x = 0; $x < count(is_array($_POST['dcuentas'] ?? null) ? $_POST['dcuentas'] : []); $x++) {
 						echo "
 								<input type='hidden' name='dcuentas[]' value='" . $_POST['dcuentas'][$x] . "'/>
 								<input type='hidden' name='dncuentas[]' value='" . $_POST['dncuentas'][$x] . "'/'>
@@ -737,7 +737,7 @@ date_default_timezone_set("America/Bogota");
 					$sqlr = "Select * from ccpetrp_detalle  where vigencia='$vigusu' and consvigencia=$_POST[rp] AND tipo_mov='201' order by CUENTA";
 					//echo $sqlr;
 					$resp = mysqli_query($linkbd, $sqlr);
-					while ($row = mysqli_fetch_row($resp)) {
+					while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 						$_POST['dcuentas'][] = $row[3];
 						$nresul = buscacuentaccpetgastos($row[3], $maxVersion);
 						$_POST['dncuentas'][] = $nresul;
@@ -755,7 +755,7 @@ date_default_timezone_set("America/Bogota");
 					}
 					$co = "zebra1";
 					$co2 = "zebra2";
-					for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+					for ($x = 0; $x < count(is_array($_POST['dcuentas'] ?? null) ? $_POST['dcuentas'] : []); $x++) {
 						echo "<tr class='$co' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
 								<td>
 									<input name='dcuentas[]' value='" . $_POST['dcuentas'][$x] . "' type='text' style='width:100%' readonly class='inpnovisibles'>
@@ -817,7 +817,7 @@ date_default_timezone_set("America/Bogota");
 				if ($bloq >= 1) {
 					$sqlr = "select count(*) from ccpetrp where vigencia='$_POST[vigencia]' and consvigencia=$_POST[numero] AND tipo_mov='201'";
 					$res = mysqli_query($linkbd, $sqlr);
-					while ($r = mysqli_fetch_row($res)) {
+					while ($r = ($res ? mysqli_fetch_row($res) : null)) {
 						$numerorecaudos = $r[0];
 					}
 					if ($numerorecaudos == 0) {
@@ -842,14 +842,14 @@ date_default_timezone_set("America/Bogota");
 
 							$sqlr = "select sum(saldo) from ccpetcdp_detalle where consvigencia=$_POST[numerocdp] and vigencia=$_POST[vigencia] AND tipo_mov='201' ";
 							$res = mysqli_query($linkbd, $sqlr);
-							$row = mysqli_fetch_row($res);
+							$row = ($res ? mysqli_fetch_row($res) : null);
 
 							if ($row[0] == $_POST['valorrp']) {
 								$sqlr = "update ccpetcdp set estado='C' where vigencia=" . $vigusu . " and consvigencia=$_POST[numerocdp] and tipo_mov='201'";
 								mysqli_query($linkbd, $sqlr);
 							}
 
-							for ($x = 0; $x < count($_POST['dgastos']); $x++) {
+							for ($x = 0; $x < count(is_array($_POST['dgastos'] ?? null) ? $_POST['dgastos'] : []); $x++) {
 								//$sqlr="update ccpet_cuentasccpet_inicial set saldoscdprp=saldoscdprp-".$_POST[dgastos][$x]." where cuenta='".$_POST[dcuentas][$x]."' and (ccpet_cuentasccpet_inicial.vigencia='$_POST[vigencia]' or vigenciaf='$vigusu')";
 								//mysql_query($sqlr,$linkbd);
 								$sqlr = "insert into ccpetrp_detalle (vigencia,consvigencia,cuenta,productoservicio,fuente,valor,estado,saldo,saldo_liberado,tipo_mov, indicador_producto, medio_pago, proyecto, bpim) values('$_POST[vigencia]','$_POST[numero]','" . $_POST['dcuentas'][$x] . "','" . $_POST['dServProduct'][$x] . "','" . $_POST['dfuentes'][$x] . "'," . $_POST['dgastos'][$x] . ",'S'," . $_POST['dgastos'][$x] . ",0,'201','" . $_POST['dindicador'][$x] . "', '" . $_POST['medioPago'][$x] . "','" . $_POST['dproyecto'][$x] . "', '" . $_POST['bpim'][$x] . "')";
@@ -914,7 +914,7 @@ date_default_timezone_set("America/Bogota");
 						// echo $sqlr."<br><br>";
 
 					}
-					for ($x = 0; $x < count($_POST['dgastos']); $x++) {
+					for ($x = 0; $x < count(is_array($_POST['dgastos'] ?? null) ? $_POST['dgastos'] : []); $x++) {
 						if ($_POST['tipomovimiento'] == '401') {
 							$sqlr = "update ccpetrp set saldo=saldo-" . $_POST['dgastos'][$x] . ", estado='RT' where consvigencia=$_POST[rp] and  vigencia=" . $vigusu . " and tipo_mov='201' ";
 							mysqli_query($linkbd, $sqlr);

@@ -2,7 +2,7 @@
 	require_once 'PHPExcel/Classes/PHPExcel.php';
 	require "comun.inc";
 	require "funciones.inc";
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$linkbd=conectar_v7(); 
 	$linkbd_V7=conectar_v7(); 
 
@@ -80,7 +80,7 @@
 	//echo count($_POST[codigo])."holaaa";
 	$crit = '';
 	
-    for($xx=0; $xx<count($_POST['codigo']); $xx++)
+    for($xx=0; $xx<count(is_array($_POST['codigo'] ?? null) ? $_POST['codigo'] : []); $xx++)
     {
         $objPHPExcel->setActiveSheetIndex(0)
 		->setCellValueExplicit ("A$i", $_POST['codigo'][$xx], PHPExcel_Cell_DataType :: TYPE_STRING)

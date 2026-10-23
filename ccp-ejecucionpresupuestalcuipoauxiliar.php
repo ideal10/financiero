@@ -108,11 +108,11 @@ ini_set('max_execution_time', 720);
 		$linkbd->set_charset("utf8");
 		$sqlmax = "SELECT MAX(version) FROM ccpet_fuentes_cuipo";
 		$resmax = mysqli_query($linkbd, $sqlmax);
-		$rowmax = mysqli_fetch_row($resmax);
+		$rowmax = ($resmax ? mysqli_fetch_row($resmax) : null);
 		$sql = "SELECT concuipocpc FROM ccpet_fuentes_cuipo WHERE codigo_fuente = '$codigo' AND version = '$rowmax[0]'";
 		$res = mysqli_query($linkbd, $sql);
-		$totalcli = mysqli_num_rows($res);
-		$row = mysqli_fetch_row($res);
+		$totalcli = ($res ? mysqli_num_rows($res) : 0);
+		$row = ($res ? mysqli_fetch_row($res) : null);
 		return ($row[0]);
 	}
 	function buscarcpccuipo($codigo) //0-4
@@ -122,16 +122,16 @@ ini_set('max_execution_time', 720);
 		if (substr($codigo, 0, 1) <= 4) {
 			$sqlmax = "SELECT MAX(version) FROM ccpetbienestransportables";
 			$resmax = mysqli_query($linkbd, $sqlmax);
-			$rowmax = mysqli_fetch_row($resmax);
+			$rowmax = ($resmax ? mysqli_fetch_row($resmax) : null);
 			$sql = "SELECT concuipocpc FROM ccpetbienestransportables WHERE cpc = '$codigo' AND version = '$rowmax[0]'";
 		} else {
 			$sqlmax = "SELECT MAX(version) FROM ccpetservicios";
 			$resmax = mysqli_query($linkbd, $sqlmax);
-			$rowmax = mysqli_fetch_row($resmax);
+			$rowmax = ($resmax ? mysqli_fetch_row($resmax) : null);
 			$sql = "SELECT concuipocpc FROM ccpetservicios WHERE cpc = '$codigo' AND version = '$rowmax[0]'";
 		}
 		$res = mysqli_query($linkbd, $sql);
-		$row = mysqli_fetch_row($res);
+		$row = ($res ? mysqli_fetch_row($res) : null);
 		return ($row[0]);
 	}
 	function buscarprogramatico($codigo, $tipo)
@@ -145,7 +145,7 @@ ini_set('max_execution_time', 720);
 			$sqlproducto = "SELECT concuipom2 FROM ccpetproductos WHERE cod_producto LIKE '$codm1%'";
 		}
 		$resproducto = mysqli_query($linkbd, $sqlproducto);
-		$rowproducto = mysqli_fetch_row($resproducto);
+		$rowproducto = ($resproducto ? mysqli_fetch_row($resproducto) : null);
 		return ($rowproducto[0]);
 	}
 	titlepag();
@@ -258,11 +258,11 @@ ini_set('max_execution_time', 720);
 				WHERE codigocuenta = '" . $_POST['vcuenta'] . "' AND seccpresupuestal = '" . $_POST['vseccpresupuestal'] . "' AND programatico2 = '" . $_POST['vprogramatico'] . "' AND cpc2 = '" . $_POST['vcpc'] . "' AND fuente2 = '" . $_POST['vfuente'] . "' AND bpin = '" . $_POST['vbpin'] . "' AND vigenciagastos = '" . $_POST['vvigengasto'] . "'
 				ORDER BY id ASC";
 		$resver = mysqli_query($linkbd, $sqlver);
-		while ($rowver = mysqli_fetch_row($resver)) {
+		while ($rowver = ($resver ? mysqli_fetch_row($resver) : null)) {
 			if (($rowver[31] == $_POST['selcdp']) || ($_POST['selcdp'] == '-1')) {
 				$sqlredglobal = "SELECT tipo FROM redglobal WHERE codigo = '$rowver[3]'";
 				$resredglobal = mysqli_query($linkbd, $sqlredglobal);
-				$rowredglobal = mysqli_fetch_row($resredglobal);
+				$rowredglobal = ($resredglobal ? mysqli_fetch_row($resredglobal) : null);
 				$vardobleclick = '';
 				if ($rowredglobal[0] == 'IN') {
 					if ($rowver[26] != '0') {
@@ -348,7 +348,7 @@ ini_set('max_execution_time', 720);
 				document.form2.totalobligaciones.value = '$" . number_format($auxobligaciones, 0, ',', '.') . "';
 				document.form2.totalpagos.value = '$" . number_format($auxpagos, 0, ',', '.') . "';
 				</script>";
-		for ($zz = 0; $zz < count($auxttcdp); $zz++) {
+		for ($zz = 0; $zz < count(is_array($auxttcdp ?? null) ? $auxttcdp : []); $zz++) {
 			if ($_POST['selcdp'] == $auxttcdp[$zz]) {
 				$selactiva = "option.selected = true;";
 			} else {

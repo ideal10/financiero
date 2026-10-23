@@ -1,7 +1,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -87,7 +87,7 @@ titlepag();
 			<?php
 			$sqlr = "select anio from admbloqueoanio ORDER BY anio DESC LIMIT 0,1";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$arreglo = mysqli_fetch_array($resp);
+			$arreglo = ($resp ? mysqli_fetch_array($resp) : null);
 			echo utf8_decode("
                             <table class='inicio' align='center'>
                                 <tr>

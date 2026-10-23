@@ -6,7 +6,7 @@ include(basesdedatos . 'adm-backups.php');
 define('googledriver', "C:/Users/USER/Google Drive");
 include(googledriver . 'adm-backups.php');
 //require"PHPMailer-master/PHPMailerAutoload.php";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $datin = datosiniciales();
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -155,10 +155,10 @@ titlepag();
 		if ($_POST['cambioestado'] != "") {
 			if ($_POST['cambioestado'] == "1") {
 				$sqlr = "UPDATE dominios SET valor_inicial='N', descripcion_valor='" . $_SESSION['cedulausu'] . "' WHERE  nombre_dominio='ESTADO_BACKUP'";
-				mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+				(($__q = mysqli_query($linkbd, $sqlr)) ? mysqli_fetch_row($__q) : null);
 			} else {
 				$sqlr = "UPDATE dominios SET valor_inicial='S', descripcion_valor='" . $_SESSION['cedulausu'] . "' WHERE  nombre_dominio='ESTADO_BACKUP'";
-				mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+				(($__q = mysqli_query($linkbd, $sqlr)) ? mysqli_fetch_row($__q) : null);
 			}
 			$_POST['cambioestado'] = "";
 		}
@@ -181,7 +181,7 @@ titlepag();
 				<td class="saludo1" style='width:16%'>::Estado del Servidor:</td>
 				<?php
 				$sqlr = "SELECT valor_inicial FROM dominios WHERE nombre_dominio='ESTADO_BACKUP'";
-				$row = mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+				$row = (($__q = mysqli_query($linkbd, $sqlr)) ? mysqli_fetch_row($__q) : null);
 				if ($row[0] == 'N') {
 					$imgsem = "src='imagenes/sema_verdeON.jpg' title='Activo'";
 					$coloracti = "#0F0";
@@ -237,10 +237,10 @@ titlepag();
 				$command = "$mysqldumppath --default-character-set=latin1 --skip-set-charset --opt --triggers -h $dbhost -u$dbuser -p$dbpass $dbname > $backupFile";
 				$sql = "show tables from " . $dbname . "";
 				$resc = mysqli_query($linkbd, $sql);
-				$rowc = mysqli_num_rows($resc);
+				$rowc = ($resc ? mysqli_num_rows($resc) : 0);
 				$valortotal = $rowc;
 				$i = 0;
-				while ($rowc = mysqli_fetch_row($resc)) {
+				while ($rowc = ($resc ? mysqli_fetch_row($resc) : null)) {
 					$i += 1;
 					$porcentaje = $i * 100 / $valortotal;
 					echo "<script>progres='" . round($porcentaje) . "';callprogress(progres);</script>";
@@ -275,10 +275,10 @@ titlepag();
 				$command = "$mysqldumppath --default-character-set=latin1 --skip-set-charset --opt --triggers -h $dbhost -u$dbuser -p$dbpass $dbname > $backupFile";
 				$sql = "show tables from " . $dbname . "";
 				$resc = mysqli_query($linkbd, $sql);
-				$rowc = mysqli_num_rows($resc);
+				$rowc = ($resc ? mysqli_num_rows($resc) : 0);
 				$valortotal = $rowc;
 				$i = 0;
-				while ($rowc = mysqli_fetch_row($resc)) {
+				while ($rowc = ($resc ? mysqli_fetch_row($resc) : null)) {
 					$i += 1;
 					$porcentaje = $i * 100 / $valortotal;
 					//llamo a la función JS(JavaScript) para actualizar el progreso

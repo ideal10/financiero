@@ -88,7 +88,7 @@
 	WHERE codigocuenta = '".$_GET['cuenta']."'AND seccpresupuestal = '".$_GET['seccpresupuestal']."' AND programatico = '$vprogematico' AND cpc = '$vcpc' AND fuente2 = '".$_GET['fuente']."' AND bpin = '".$_GET['bpin']."' AND vigenciagastos = '".$_GET['vigengasto']."'
 	ORDER BY id ASC";
 	$resver = mysqli_query($linkbd,$sqlver);
-	while ($rowver = mysqli_fetch_row($resver))
+	while ($rowver = ($resver ? mysqli_fetch_row($resver) : null))
 	{
 		$objPHPExcel->setActiveSheetIndex(0)
 		->setCellValueExplicit ("A$i", $rowver[1], PHPExcel_Cell_DataType :: TYPE_STRING)

@@ -3,7 +3,7 @@
 require_once 'PHPExcel/Classes/PHPExcel.php';
 require"comun.inc";
 require"funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
 $objPHPExcel = new PHPExcel();
 
@@ -62,7 +62,7 @@ $objPHPExcel->setActiveSheetIndex(0)
             ->setCellValue('F2', 'Fecha')
             ->setCellValue('G2', 'Estado');
 $i = 3;
-for ($x = 0; $x < count($_POST['vigencia']); $x++) {
+for ($x = 0; $x < count(is_array($_POST['vigencia'] ?? null) ? $_POST['vigencia'] : []); $x++) {
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(0,$i,$_POST['vigenciaD'][$x]);
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(1,$i,$_POST['num'][$x]);
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(2,$i,$_POST['valor'][$x]);

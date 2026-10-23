@@ -83,13 +83,13 @@
 	if($_POST['secpresupuestal']=='0'){$sqlredglobal ="SELECT codigo, base, nombre FROM redglobal ORDER BY id ASC";}
 	else {$sqlredglobal ="SELECT codigo, base, nombre FROM redglobal WHERE codigo = '".$_POST['secpresupuestal']."'";}
 	$resredglobal = mysqli_query($linkbd,$sqlredglobal);
-	while ($rowredglobal = mysqli_fetch_row($resredglobal))
+	while ($rowredglobal = ($resredglobal ? mysqli_fetch_row($resredglobal) : null))
 	{
 		$linkmulti = conectar_Multi($rowredglobal[1]);
 		$linkmulti -> set_charset("utf8");
 		$sqlmax = "SELECT MAX(version) FROM cuentasccpet";
 		$resmax = mysqli_query($linkmulti, $sqlmax);
-		$rowmax = mysqli_fetch_row($resmax);
+		$rowmax = ($resmax ? mysqli_fetch_row($resmax) : null);
 		$maxVersion = $rowmax[0];
 		//$sqlty="SELECT DISTINCT vigenciagastos FROM $nombretablatemporal WHERE codigocuenta LIKE '$rowcta[0]%' AND seccpresupuestal = '$rowredglobal[0]'";
 		//$resty = mysqli_query($linkbd,$sqlty);
@@ -98,7 +98,7 @@
 		{
 			$sqlcta ="SELECT codigo, tipo, nombre FROM cuentasccpet WHERE version='$maxVersion' AND municipio=1 ORDER BY id ASC";
 			$rescta = mysqli_query($linkmulti,$sqlcta);
-			while ($rowcta = mysqli_fetch_row($rescta))
+			while ($rowcta = ($rescta ? mysqli_fetch_row($rescta) : null))
 			{
 				if($rowcta[1]=='A')
 				{
@@ -107,7 +107,7 @@
 					FROM $nombretablatemporal
 					WHERE codigocuenta LIKE '$rowcta[0]%' AND seccpresupuestal = '$rowredglobal[0]'";
 					$resver = mysqli_query($linkbd,$sqlver);
-					$rowver = mysqli_fetch_row($resver);
+					$rowver = ($resver ? mysqli_fetch_row($resver) : null);
 					if(($rowver[0] > 0) || ($rowver[1] > 0) || ($rowver[2] > 0) || ($rowver[3] > 0) || ($rowver[4] > 0) || ($rowver[5] > 0) || ($rowver[6] > 0) || ($rowver[7] > 0) || ($rowver[8] > 0) || ($rowver[9] > 0))
 					{
 						$saldopresu = $rowver[5] - $rowver[6];
@@ -155,7 +155,7 @@
 					GROUP BY codigocuenta, seccpresupuestal, programatico2, cpc2, fuente2, bpin, vigenciagastos
 					ORDER BY seccpresupuestal, vigenciagastos, id ASC";
 					$resver = mysqli_query($linkbd,$sqlver);
-					while ($rowver = mysqli_fetch_row($resver))
+					while ($rowver = ($resver ? mysqli_fetch_row($resver) : null))
 					{
 						$saldopresu = $rowver[20] - $rowver[18];
 						$objPHPExcel->setActiveSheetIndex(0)

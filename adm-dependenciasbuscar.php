@@ -3,7 +3,7 @@ header("Cache-control: no-cache, no-store, must-revalidate");
 header("Content-Type: text/html;charset=utf8");
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 $linkbd->set_charset("utf8");
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -161,10 +161,10 @@ date_default_timezone_set("America/Bogota");
 		if ($_POST['cambioestado'] != "") {
 			if ($_POST['cambioestado'] == "1") {
 				$sqlr = "UPDATE planacareas SET estado='S' WHERE codarea='$_POST[idestado]'";
-				mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+				(($__q = mysqli_query($linkbd, $sqlr)) ? mysqli_fetch_row($__q) : null);
 			} else {
 				$sqlr = "UPDATE planacareas SET estado='N' WHERE codarea='$_POST[idestado]'";
-				mysqli_fetch_row(mysqli_query($linkbd, $sqlr));
+				(($__q = mysqli_query($linkbd, $sqlr)) ? mysqli_fetch_row($__q) : null);
 			}
 		}
 		//*****************************************************************
@@ -207,7 +207,7 @@ date_default_timezone_set("America/Bogota");
 				$crit1 = "WHERE concat_ws(' ', codarea, nombrearea) LIKE '%$_POST[nombre]%'";
 			$sqlr = "SELECT distinct * FROM planacareas $crit1";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$_POST['numtop'] = mysqli_num_rows($resp);
+			$_POST['numtop'] = ($resp ? mysqli_num_rows($resp) : 0);
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 
 			$cond2 = "";
@@ -278,7 +278,7 @@ date_default_timezone_set("America/Bogota");
 							<td class='titulos2' style='width:6%;'>Estado</td>
 							</tr>";
 			$filas = 1;
-			while ($rowEmp = mysqli_fetch_assoc($resp)) {
+			while ($rowEmp = ($resp ? mysqli_fetch_assoc($resp) : null)) {
 				if ($rowEmp['estado'] == 'S') {
 					$coloracti = "#0F0";
 					$_POST['lswitch1'][$rowEmp['codarea']] = 0;
@@ -291,7 +291,7 @@ date_default_timezone_set("America/Bogota");
 				} else {
 					$sqlr2 = "SELECT * FROM planacareas WHERE codarea = " . $rowEmp['codpadrearea'];
 					$res2 = mysqli_query($linkbd, $sqlr2);
-					$rowEmp2 = mysqli_fetch_assoc($res2);
+					$rowEmp2 = ($res2 ? mysqli_fetch_assoc($res2) : null);
 					$nompadre = $rowEmp2['nombrearea'];
 				}
 				if ($gidcta != "") {

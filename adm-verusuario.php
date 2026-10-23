@@ -4,7 +4,7 @@
 require "comun.inc";
 require "funciones.inc";
 $linkbd = conectar_v7();
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
@@ -190,7 +190,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			}
 			$sql = "select 1 from permisos_movimientos WHERE usuario='$_POST[cc]'";
 			$res = mysqli_query($linkbd, $sql);
-			$num = mysqli_num_rows($res);
+			$num = ($res ? mysqli_num_rows($res) : 0);
 			if ($num > 0) {
 				$_POST["todos"] = 1;
 			}
@@ -202,9 +202,9 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			}
 			$sqlr = "SELECT * FROM usuarios_privilegios WHERE id_usu=$_GET[r]";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$numfilas = mysqli_num_rows($resp);
+			$numfilas = ($resp ? mysqli_num_rows($resp) : 0);
 			if ($numfilas != 0) {
-				$row = mysqli_fetch_row($resp);
+				$row = ($resp ? mysqli_fetch_row($resp) : null);
 				$_POST['trcrear'] = $row[1];
 				$_POST['treditar'] = $row[2];
 				$_POST['trdesactivar'] = $row[3];
@@ -241,7 +241,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						<?php
 						$sqlr = "select * from roles where id_rol>1 AND est_rol='1' order by nom_rol";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($fila = mysqli_fetch_row($resp)) {
+						while ($fila = ($resp ? mysqli_fetch_row($resp) : null)) {
 							$nar = $fila[1];
 							if ($fila[0] == $_POST['rol']) {
 								echo "<option value='$fila[0]' SELECTED>$fila[1]</option>";
@@ -345,7 +345,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						if (!empty($_POST['modulo01'])) {
 							$sql = "SELECT comando FROM opciones WHERE comando<>'' AND modulo='$_POST[modulo01]' ";
 							$res = mysqli_query($linkbd, $sql);
-							while ($row = mysqli_fetch_row($res)) {
+							while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 								if ($_POST['transaccion'] == $row[0]) {
 									echo "<option value='$row[0]' SELECTED>$row[0]</option>";
 								} else {
@@ -366,7 +366,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						if (!empty($_POST['modulo01'])) {
 							$sql = "SELECT CONCAT(id,codigo),descripcion FROM tipo_movdocumentos where estado='S' AND modulo='$_POST[modulo01]' ";
 							$res = mysqli_query($linkbd, $sql);
-							while ($row = mysqli_fetch_row($res)) {
+							while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 								if ($_POST['tipomov'] == $row[0]) {
 									echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option> ";
 									$_POST['ntipomov'] = $row[1];
@@ -446,7 +446,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 		}
 		$zebra1 = "zebra1";
 		$zebra1 = "zebra2";
-		for ($i = 0; $i < count($_POST['modulos']); $i++) {
+		for ($i = 0; $i < count(is_array($_POST['modulos'] ?? null) ? $_POST['modulos'] : []); $i++) {
 
 			echo "<tr class='$zebra1'>";
 			echo "<td style='text-align: center' >" . ($i + 1) . "</td>";
@@ -529,7 +529,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 					$sql = "INSERT INTO permisos_movimientos(modulo,nombre_modulo,transaccion,codmov,tipomov,usuario,estado) VALUES (0,'-','-','-','-','$_POST[cc]','T')";
 					mysqli_query($linkbd, $sql);
 				} else {
-					for ($i = 0; $i < count($_POST['modulos']); $i++) {
+					for ($i = 0; $i < count(is_array($_POST['modulos'] ?? null) ? $_POST['modulos'] : []); $i++) {
 
 						$sql = "INSERT INTO permisos_movimientos(modulo,nombre_modulo,transaccion,codmov,tipomov,usuario,estado) VALUES('" . $_POST['modulos'][$i] . "','" . $_POST['nmodulos'][$i] . "','" . $_POST['transacciones'][$i] . "','" . $_POST['tipomovs'][$i] . "','" . $_POST['ntipomovs'][$i] . "','$_POST[cc]','S') ";
 						mysqli_query($linkbd, $sql);

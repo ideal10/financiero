@@ -4,7 +4,7 @@
 error_reporting(0);
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_bd();
 $linkbd_v7 = conectar_v7();
 cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
@@ -73,7 +73,7 @@ date_default_timezone_set("America/Bogota");
 			}
 			$sqlr = "SELECT id, codigo, vigencia, nombre FROM ccpproyectospresupuesto WHERE estado='S' $crit1 UNION SELECT id, codigo, vigencia, nombre FROM ccpetadicion_inversion WHERE estado='S' $crit1 ";
 			$resp = mysqli_query($linkbd_v7, $sqlr);
-			$_POST['numtop'] = mysqli_num_rows($resp);
+			$_POST['numtop'] = ($resp ? mysqli_num_rows($resp) : 0);
 			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 			$sqlr = "SELECT id, codigo, vigencia, nombre FROM ccpproyectospresupuesto WHERE estado='S' $crit1 UNION SELECT id, codigo, vigencia, nombre FROM ccpetadicion_inversion WHERE estado = 'S' $crit1 ORDER BY CAST(id AS UNSIGNED) LIMIT $_POST[numpos], $_POST[numres]";
 			$resp = mysqli_query($linkbd_v7, $sqlr);
@@ -135,7 +135,7 @@ date_default_timezone_set("America/Bogota");
 						</tr>";
 			$iter = 'saludo1a';
 			$iter2 = 'saludo2';
-			while ($row = mysqli_fetch_row($resp)) {
+			while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 				echo "
 						<tr class='$iter' onClick=\"javascript:ponprefijo('$row[1]','$row[3]','$row[0]');\"  onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>

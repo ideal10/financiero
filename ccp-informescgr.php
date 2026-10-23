@@ -5,7 +5,7 @@ ini_set('max_execution_time', 3600);
 require "comun.inc";
 require "funciones.inc";
 require "validaciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
 $linkbd_V7 = conectar_v7();
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
@@ -179,12 +179,12 @@ $maxVersionGastos = ultimaVersionGastosCCPET();
 							$sqlr = "SELECT CDP.vigencia, CDP_DET.cuenta, CDP_DET.fuente, CDP.consvigencia, CDP.fecha, SUM(CDP_DET.valor), CDP.objeto, CDP_DET.codigo_vigenciag FROM ccpetcdp AS CDP, ccpetcdp_detalle AS CDP_DET WHERE CDP.vigencia = CDP_DET.vigencia AND CDP.consvigencia = CDP_DET.consvigencia AND CDP.estado <> 'N' AND CDP.tipo_mov = '201' AND CDP.tipo_mov = CDP_DET.tipo_mov $crit3 GROUP BY CDP.vigencia, CDP_DET.cuenta, CDP_DET.fuente, CDP.consvigencia";
 						}
 						$resp = mysqli_query($linkbd_V7, $sqlr);
-						$ntr = mysqli_num_rows($resp);
+						$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 						$con = 1;
 
 						$sqlrEnt = "SELECT nit, razonsocial FROM configbasica";
 						$respEnt = mysqli_query($linkbd_V7, $sqlrEnt);
-						$rowEnt = mysqli_fetch_row($respEnt);
+						$rowEnt = ($respEnt ? mysqli_fetch_row($respEnt) : null);
 
 						echo "<table class='inicio' align='center' width='80%'>
 									<tr>
@@ -208,7 +208,7 @@ $maxVersionGastos = ultimaVersionGastosCCPET();
 										<td class='titulos2'>Detalle_CDP</td>
 									</tr>";
 
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							$vigenciaGasto = '';
 							$nomFuente = '';
 
@@ -237,7 +237,7 @@ $maxVersionGastos = ultimaVersionGastosCCPET();
 							$total = 0;
 
 							$respRev = mysqli_query($linkbd_V7, $sqlrRev);
-							$rowRev = mysqli_fetch_row($respRev);
+							$rowRev = ($respRev ? mysqli_fetch_row($respRev) : null);
 
 							$total = intVal($row[5]) - intVal($rowRev[0]);
 
@@ -306,12 +306,12 @@ $maxVersionGastos = ultimaVersionGastosCCPET();
 						}
 
 						$resp = mysqli_query($linkbd_V7, $sqlr);
-						$ntr = mysqli_num_rows($resp);
+						$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 						$con = 1;
 
 						$sqlrEnt = "SELECT nit, razonsocial FROM configbasica";
 						$respEnt = mysqli_query($linkbd_V7, $sqlrEnt);
-						$rowEnt = mysqli_fetch_row($respEnt);
+						$rowEnt = ($respEnt ? mysqli_fetch_row($respEnt) : null);
 
 						echo "<table class='inicio' align='center' width='80%'>
 									<tr>
@@ -343,7 +343,7 @@ $maxVersionGastos = ultimaVersionGastosCCPET();
 										<td class='titulos2'>Tipo_Gasto</td>
 									</tr>";
 
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							$vigenciaGasto = '';
 							$nomFuente = '';
 							$tipoDeCuenta = '';
@@ -369,7 +369,7 @@ $maxVersionGastos = ultimaVersionGastosCCPET();
 
 
 							$respCdp = mysqli_query($linkbd_V7, $sqlrCdp);
-							$rowCdp = mysqli_fetch_row($respCdp);
+							$rowCdp = ($respCdp ? mysqli_fetch_row($respCdp) : null);
 
 							/* $tercero = $row[10]; */
 							$tercero = buscatercero($row[7]);
@@ -385,25 +385,25 @@ $maxVersionGastos = ultimaVersionGastosCCPET();
 							$sqlrCxpNom = "SELECT SUM(TB2.valor) FROM hum_nom_cdp_rp AS TB1, humnom_presupuestal AS TB2 WHERE TB1.rp = '$row[3]' AND TB1.vigencia = '$row[0]' AND TB1.nomina = TB2.id_nom AND TB1.estado != 'N' AND TB2.cuenta = '$row[1]'";
 
 							$respCxpNom = mysqli_query($linkbd_V7, $sqlrCxpNom);
-							$rowCxp = mysqli_fetch_row($respCxpNom);
+							$rowCxp = ($respCxpNom ? mysqli_fetch_row($respCxpNom) : null);
 
 							//echo $cantCxpNom."<br>";
 							if ($rowCxp[0] != null) {
 
 								$respCxpNom = mysqli_query($linkbd_V7, $sqlrCxpNom);
-								$rowCxp = mysqli_fetch_row($respCxpNom);
+								$rowCxp = ($respCxpNom ? mysqli_fetch_row($respCxpNom) : null);
 								/* echo $rowCxp[0]."<br>";
 									echo $sqlrCxpNom."<br>"; */
 								$respCxpNom = mysqli_query($linkbd_V7, $sqlrCxpNom);
-								$rowEgreso = mysqli_fetch_row($respCxpNom);
+								$rowEgreso = ($respCxpNom ? mysqli_fetch_row($respCxpNom) : null);
 							} else {
 								$sqlrCxp = "SELECT SUM(TB2.valor) FROM tesoordenpago AS TB1, tesoordenpago_det AS TB2 WHERE TB1.id_rp = '$row[3]' AND TB1.vigencia = '$row[0]' AND TB1.id_orden = TB2.id_orden AND TB1.estado != 'N' AND TB2.cuentap = '$row[1]' AND TB2.fuente = '$row[2]' ";
 								$respCxp = mysqli_query($linkbd_V7, $sqlrCxp);
-								$rowCxp = mysqli_fetch_row($respCxp);
+								$rowCxp = ($respCxp ? mysqli_fetch_row($respCxp) : null);
 
 								$sqlrEgreso = "SELECT SUM(TB2.valor) FROM tesoordenpago AS TB1, tesoordenpago_det AS TB2 WHERE TB1.id_rp = '$row[3]' AND TB1.vigencia = '$row[0]' AND TB1.id_orden = TB2.id_orden AND TB1.estado != 'N' AND TB2.cuentap = '$row[1]' AND TB1.estado = 'P' AND TB2.fuente = '$row[2]' ";
 								$respEgreso = mysqli_query($linkbd_V7, $sqlrEgreso);
-								$rowEgreso = mysqli_fetch_row($respEgreso);
+								$rowEgreso = ($respEgreso ? mysqli_fetch_row($respEgreso) : null);
 							}
 
 							//echo $rowCxp[0]."<br>";
@@ -438,7 +438,7 @@ $maxVersionGastos = ultimaVersionGastosCCPET();
 										GROUP BY RP.vigencia, RP_DET.cuenta, RP_DET.fuente, RP.consvigencia";
 							$sumaRp = 0;
 							$respSumDet = mysqli_query($linkbd_V7, $sqlrSumDet);
-							while ($rowSumDet = mysqli_fetch_row($respSumDet)) {
+							while ($rowSumDet = ($respSumDet ? mysqli_fetch_row($respSumDet) : null)) {
 
 								if ($rowSumDet[1] == '201') {
 									$sumaRp += round($rowSumDet[0], 2);
@@ -512,12 +512,12 @@ $maxVersionGastos = ultimaVersionGastosCCPET();
 						}
 
 						$resp = mysqli_query($linkbd_V7, $sqlr);
-						$ntr = mysqli_num_rows($resp);
+						$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 						$con = 1;
 
 						$sqlrEnt = "SELECT nit, razonsocial FROM configbasica";
 						$respEnt = mysqli_query($linkbd_V7, $sqlrEnt);
-						$rowEnt = mysqli_fetch_row($respEnt);
+						$rowEnt = ($respEnt ? mysqli_fetch_row($respEnt) : null);
 
 						echo "<table class='inicio' align='center' width='80%'>
 									<tr>
@@ -544,7 +544,7 @@ $maxVersionGastos = ultimaVersionGastosCCPET();
 										<td class='titulos2'>Detalle_compromiso</td>
 									</tr>";
 
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if ($row[5] > 0) {
 								$vigenciaGasto = '';
 								$tipoDeCuenta = '';
@@ -563,14 +563,14 @@ $maxVersionGastos = ultimaVersionGastosCCPET();
 								if ($row[0] >= 2021) {
 									$sqlrRp = "SELECT fecha, detalle FROM ccpetrp WHERE vigencia = '$row[0]' AND consvigencia = $row[4]";
 									$respRp = mysqli_query($linkbd_V7, $sqlrRp);
-									$rowRp = mysqli_fetch_row($respRp);
+									$rowRp = ($respRp ? mysqli_fetch_row($respRp) : null);
 
 									$nrub = str_replace(",", " ", buscacuentaccpetgastos($row[1], $maxVersionGastos));
 									$nrub = str_replace(";", " ", $nrub);
 								} else {
 									$sqlrRp = "SELECT fecha, detalle FROM pptorp WHERE vigencia = '$row[0]' AND consvigencia = $row[4]";
 									$respRp = mysqli_query($linkbd_V7, $sqlrRp);
-									$rowRp = mysqli_fetch_row($respRp);
+									$rowRp = ($respRp ? mysqli_fetch_row($respRp) : null);
 
 									$nrub = str_replace(",", " ", buscaNombreCuenta($row[1], $row[0]));
 									$nrub = str_replace(";", " ", $nrub);
@@ -624,10 +624,10 @@ $maxVersionGastos = ultimaVersionGastosCCPET();
 
 						$sqlrEnt = "SELECT nit, razonsocial FROM configbasica";
 						$respEnt = mysqli_query($linkbd_V7, $sqlrEnt);
-						$rowEnt = mysqli_fetch_row($respEnt);
+						$rowEnt = ($respEnt ? mysqli_fetch_row($respEnt) : null);
 
 
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							$vigenciaGasto = '';
 							$tipoDeCuenta = '';
 							$nrub = '';
@@ -640,14 +640,14 @@ $maxVersionGastos = ultimaVersionGastosCCPET();
 							if ($row[0] >= 2021) {
 								$sqlrRp = "SELECT fecha, detalle FROM ccpetrp WHERE vigencia = '$row[0]' AND consvigencia = $row[6]";
 								$respRp = mysqli_query($linkbd_V7, $sqlrRp);
-								$rowRp = mysqli_fetch_row($respRp);
+								$rowRp = ($respRp ? mysqli_fetch_row($respRp) : null);
 
 								$nrub = str_replace(",", " ", buscacuentaccpetgastos($row[2], $maxVersionGastos));
 								$nrub = str_replace(";", " ", $nrub);
 							} else {
 								$sqlrRp = "SELECT fecha, detalle FROM pptorp WHERE vigencia = '$row[0]' AND consvigencia = $row[1]";
 								$respRp = mysqli_query($linkbd_V7, $sqlrRp);
-								$rowRp = mysqli_fetch_row($respRp);
+								$rowRp = ($respRp ? mysqli_fetch_row($respRp) : null);
 
 								$nrub = str_replace(",", " ", buscaNombreCuenta($row[2], $row[0]));
 								$nrub = str_replace(";", " ", $nrub);
@@ -714,12 +714,12 @@ $maxVersionGastos = ultimaVersionGastosCCPET();
 						}
 
 						$resp = mysqli_query($linkbd_V7, $sqlr);
-						$ntr = mysqli_num_rows($resp);
+						$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 						$con = 1;
 
 						$sqlrEnt = "SELECT nit, razonsocial FROM configbasica";
 						$respEnt = mysqli_query($linkbd_V7, $sqlrEnt);
-						$rowEnt = mysqli_fetch_row($respEnt);
+						$rowEnt = ($respEnt ? mysqli_fetch_row($respEnt) : null);
 
 						echo "<table class='inicio' align='center' width='80%'>
 									<tr>
@@ -752,7 +752,7 @@ $maxVersionGastos = ultimaVersionGastosCCPET();
 										<td class='titulos2'>Detalle_Egreso</td>
 									</tr>";
 
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if ($row[8] > 0) {
 								$vigenciaGasto = '';
 								$tipoDeCuenta = '';
@@ -806,7 +806,7 @@ $maxVersionGastos = ultimaVersionGastosCCPET();
 
 								$sqlrBanco = "SELECT tercero, ncuentaban FROM tesobancosctas WHERE cuenta = '$row[11]'";
 								$respBanco = mysqli_query($linkbd_V7, $sqlrBanco);
-								$rowBanco = mysqli_fetch_row($respBanco);
+								$rowBanco = ($respBanco ? mysqli_fetch_row($respBanco) : null);
 
 								$banco = buscatercero($rowBanco[0]);
 
@@ -862,9 +862,9 @@ $maxVersionGastos = ultimaVersionGastosCCPET();
 
 						$sqlrEnt = "SELECT nit, razonsocial FROM configbasica";
 						$respEnt = mysqli_query($linkbd_V7, $sqlrEnt);
-						$rowEnt = mysqli_fetch_row($respEnt);
+						$rowEnt = ($respEnt ? mysqli_fetch_row($respEnt) : null);
 
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							$vigenciaGasto = '';
 							$tipoDeCuenta = '';
 							$nrub = '';
@@ -906,7 +906,7 @@ $maxVersionGastos = ultimaVersionGastosCCPET();
 
 							$sqlrBanco = "SELECT tercero, ncuentaban FROM tesobancosctas WHERE cuenta = '$row[8]'";
 							$respBanco = mysqli_query($linkbd_V7, $sqlrBanco);
-							$rowBanco = mysqli_fetch_row($respBanco);
+							$rowBanco = ($respBanco ? mysqli_fetch_row($respBanco) : null);
 
 							$banco = buscatercero($rowBanco[0]);
 
@@ -1005,7 +1005,7 @@ $maxVersionGastos = ultimaVersionGastosCCPET();
 						$res = mysqli_query($linkbd_V7, $sql);
 						$i = 0;
 
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 							$recaudoPorCuenta = 0;
 							$totalRecaudoCuenta = 0;
 							$saldoPorRecaudar = 0;
@@ -1053,7 +1053,7 @@ $maxVersionGastos = ultimaVersionGastosCCPET();
 
 						$sqlrEnt = "SELECT nit, razonsocial FROM configbasica";
 						$respEnt = mysqli_query($linkbd_V7, $sqlrEnt);
-						$rowEnt = mysqli_fetch_row($respEnt);
+						$rowEnt = ($respEnt ? mysqli_fetch_row($respEnt) : null);
 
 
 						foreach ($cuentas as $key => $value) {
@@ -1181,7 +1181,7 @@ $maxVersionGastos = ultimaVersionGastosCCPET();
 						$res = mysqli_query($linkbd_V7, $sql);
 						$i = 0;
 
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 							$valorTotal = 0;
 							$valorCxp = 0;
 							$valorEgreso = 0;
@@ -1248,7 +1248,7 @@ $maxVersionGastos = ultimaVersionGastosCCPET();
 
 						$sqlrEnt = "SELECT nit, razonsocial FROM configbasica";
 						$respEnt = mysqli_query($linkbd_V7, $sqlrEnt);
-						$rowEnt = mysqli_fetch_row($respEnt);
+						$rowEnt = ($respEnt ? mysqli_fetch_row($respEnt) : null);
 
 
 						foreach ($cuentas as $key => $value) {
@@ -1408,7 +1408,7 @@ $maxVersionGastos = ultimaVersionGastosCCPET();
 						$res = mysqli_query($linkbd_V7, $sql);
 						$i = 0;
 
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 							$valorTotal = 0;
 							$valorCxp = 0;
 							$valorEgreso = 0;
@@ -1472,7 +1472,7 @@ $maxVersionGastos = ultimaVersionGastosCCPET();
 
 						$sqlrEnt = "SELECT nit, razonsocial FROM configbasica";
 						$respEnt = mysqli_query($linkbd_V7, $sqlrEnt);
-						$rowEnt = mysqli_fetch_row($respEnt);
+						$rowEnt = ($respEnt ? mysqli_fetch_row($respEnt) : null);
 
 
 						foreach ($cuentas as $key => $value) {
@@ -1584,12 +1584,12 @@ $maxVersionGastos = ultimaVersionGastosCCPET();
 						}
 
 						$resp = mysqli_query($linkbd_V7, $sqlr);
-						$ntr = mysqli_num_rows($resp);
+						$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 						$con = 1;
 
 						$sqlrEnt = "SELECT nit, razonsocial FROM configbasica";
 						$respEnt = mysqli_query($linkbd_V7, $sqlrEnt);
-						$rowEnt = mysqli_fetch_row($respEnt);
+						$rowEnt = ($respEnt ? mysqli_fetch_row($respEnt) : null);
 
 
 
@@ -1620,7 +1620,7 @@ $maxVersionGastos = ultimaVersionGastosCCPET();
 										<td class='titulos2'>Cta_Contable</td>
 									</tr>";
 
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if ($row[5] > 0) {
 								$vigenciaGasto = '';
 								$tipoDeCuenta = '';
@@ -1637,13 +1637,13 @@ $maxVersionGastos = ultimaVersionGastosCCPET();
 								}
 
 								$resp_rec = mysqli_query($linkbd_V7, $sqlr_rec);
-								$row_rec = mysqli_fetch_row($resp_rec);
+								$row_rec = ($resp_rec ? mysqli_fetch_row($resp_rec) : null);
 
 								$tercero = buscatercero($row_rec[0]);
 								if ($tercero == '') {
 									$sqlrTer = "SELECT nombrepropietario FROM tesopredios WHERE documento = '$row_rec[0]'";
 									$respTer = mysqli_query($linkbd_V7, $sqlrTer);
-									$rowTer = mysqli_fetch_row($respTer);
+									$rowTer = ($respTer ? mysqli_fetch_row($respTer) : null);
 									$tercero = $rowTer[0];
 								}
 
@@ -1657,7 +1657,7 @@ $maxVersionGastos = ultimaVersionGastosCCPET();
 
 								$sqlrBanco = "SELECT tercero, ncuentaban FROM tesobancosctas WHERE cuenta = '$row[6]'";
 								$respBanco = mysqli_query($linkbd_V7, $sqlrBanco);
-								$rowBanco = mysqli_fetch_row($respBanco);
+								$rowBanco = ($respBanco ? mysqli_fetch_row($respBanco) : null);
 
 								$banco = buscatercero($rowBanco[0]);
 
@@ -1701,16 +1701,16 @@ $maxVersionGastos = ultimaVersionGastosCCPET();
 
 
 						$resp = mysqli_query($linkbd_V7, $sqlr);
-						$ntr = mysqli_num_rows($resp);
+						$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 						$con = 1;
 
 						$sqlrEnt = "SELECT nit, razonsocial FROM configbasica";
 						$respEnt = mysqli_query($linkbd_V7, $sqlrEnt);
-						$rowEnt = mysqli_fetch_row($respEnt);
+						$rowEnt = ($respEnt ? mysqli_fetch_row($respEnt) : null);
 
 
 
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if ($row[5] > 0) {
 								$vigenciaGasto = '';
 								$tipoDeCuenta = '';
@@ -1723,7 +1723,7 @@ $maxVersionGastos = ultimaVersionGastosCCPET();
 
 
 								$resp_rec = mysqli_query($linkbd_V7, $sqlr_rec);
-								$row_rec = mysqli_fetch_row($resp_rec);
+								$row_rec = ($resp_rec ? mysqli_fetch_row($resp_rec) : null);
 
 								$tercero = buscatercero($row_rec[0]);
 
@@ -1735,7 +1735,7 @@ $maxVersionGastos = ultimaVersionGastosCCPET();
 
 								$sqlrBanco = "SELECT tercero, ncuentaban FROM tesobancosctas WHERE cuenta = '$row[6]'";
 								$respBanco = mysqli_query($linkbd_V7, $sqlrBanco);
-								$rowBanco = mysqli_fetch_row($respBanco);
+								$rowBanco = ($respBanco ? mysqli_fetch_row($respBanco) : null);
 
 								$banco = buscatercero($rowBanco[0]);
 
@@ -1782,16 +1782,16 @@ $maxVersionGastos = ultimaVersionGastosCCPET();
 
 
 						$resp = mysqli_query($linkbd_V7, $sqlr);
-						$ntr = mysqli_num_rows($resp);
+						$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 						$con = 1;
 
 						$sqlrEnt = "SELECT nit, razonsocial FROM configbasica";
 						$respEnt = mysqli_query($linkbd_V7, $sqlrEnt);
-						$rowEnt = mysqli_fetch_row($respEnt);
+						$rowEnt = ($respEnt ? mysqli_fetch_row($respEnt) : null);
 
 
 
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if ($row[5] > 0) {
 								$vigenciaGasto = '';
 								$tipoDeCuenta = '';
@@ -1810,7 +1810,7 @@ $maxVersionGastos = ultimaVersionGastosCCPET();
 
 								$sqlrBanco = "SELECT tercero, ncuentaban FROM tesobancosctas WHERE cuenta = '$row[6]'";
 								$respBanco = mysqli_query($linkbd_V7, $sqlrBanco);
-								$rowBanco = mysqli_fetch_row($respBanco);
+								$rowBanco = ($respBanco ? mysqli_fetch_row($respBanco) : null);
 
 								$banco = buscatercero($rowBanco[0]);
 
@@ -1854,16 +1854,16 @@ $maxVersionGastos = ultimaVersionGastosCCPET();
 
 
 						$resp = mysqli_query($linkbd_V7, $sqlr);
-						$ntr = mysqli_num_rows($resp);
+						$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 						$con = 1;
 
 						$sqlrEnt = "SELECT nit, razonsocial FROM configbasica";
 						$respEnt = mysqli_query($linkbd_V7, $sqlrEnt);
-						$rowEnt = mysqli_fetch_row($respEnt);
+						$rowEnt = ($respEnt ? mysqli_fetch_row($respEnt) : null);
 
 
 
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if ($row[5] > 0) {
 								$vigenciaGasto = '';
 								$tipoDeCuenta = '';
@@ -1921,16 +1921,16 @@ $maxVersionGastos = ultimaVersionGastosCCPET();
 
 
 						$resp = mysqli_query($linkbd_V7, $sqlr);
-						$ntr = mysqli_num_rows($resp);
+						$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 						$con = 1;
 
 						$sqlrEnt = "SELECT nit, razonsocial FROM configbasica";
 						$respEnt = mysqli_query($linkbd_V7, $sqlrEnt);
-						$rowEnt = mysqli_fetch_row($respEnt);
+						$rowEnt = ($respEnt ? mysqli_fetch_row($respEnt) : null);
 
 
 
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if ($row[5] > 0) {
 								$vigenciaGasto = '';
 								$tipoDeCuenta = '';
@@ -1943,7 +1943,7 @@ $maxVersionGastos = ultimaVersionGastosCCPET();
 
 
 								$resp_rec = mysqli_query($linkbd_V7, $sqlr_rec);
-								$row_rec = mysqli_fetch_row($resp_rec);
+								$row_rec = ($resp_rec ? mysqli_fetch_row($resp_rec) : null);
 
 								$tercero = buscatercero($row_rec[0]);
 
@@ -1955,7 +1955,7 @@ $maxVersionGastos = ultimaVersionGastosCCPET();
 
 								$sqlrBanco = "SELECT tercero, ncuentaban FROM tesobancosctas WHERE cuenta = '$row[6]'";
 								$respBanco = mysqli_query($linkbd_V7, $sqlrBanco);
-								$rowBanco = mysqli_fetch_row($respBanco);
+								$rowBanco = ($respBanco ? mysqli_fetch_row($respBanco) : null);
 
 								$banco = buscatercero($rowBanco[0]);
 
@@ -1997,16 +1997,16 @@ $maxVersionGastos = ultimaVersionGastosCCPET();
 
 
 						$resp = mysqli_query($linkbd_V7, $sqlr);
-						$ntr = mysqli_num_rows($resp);
+						$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 						$con = 1;
 
 						$sqlrEnt = "SELECT nit, razonsocial FROM configbasica";
 						$respEnt = mysqli_query($linkbd_V7, $sqlrEnt);
-						$rowEnt = mysqli_fetch_row($respEnt);
+						$rowEnt = ($respEnt ? mysqli_fetch_row($respEnt) : null);
 
 
 
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if ($row[5] > 0) {
 								$vigenciaGasto = '';
 								$tipoDeCuenta = '';
@@ -2064,16 +2064,16 @@ $maxVersionGastos = ultimaVersionGastosCCPET();
 
 
 						$resp = mysqli_query($linkbd_V7, $sqlr);
-						$ntr = mysqli_num_rows($resp);
+						$ntr = ($resp ? mysqli_num_rows($resp) : 0);
 						$con = 1;
 
 						$sqlrEnt = "SELECT nit, razonsocial FROM configbasica";
 						$respEnt = mysqli_query($linkbd_V7, $sqlrEnt);
-						$rowEnt = mysqli_fetch_row($respEnt);
+						$rowEnt = ($respEnt ? mysqli_fetch_row($respEnt) : null);
 
 
 
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if ($row[5] > 0) {
 								$vigenciaGasto = '';
 								$tipoDeCuenta = '';
@@ -2094,7 +2094,7 @@ $maxVersionGastos = ultimaVersionGastosCCPET();
 
 								$sqlrBanco = "SELECT tercero, ncuentaban, cuenta FROM tesobancosctas WHERE ncuentaban = '$row[6]'";
 								$respBanco = mysqli_query($linkbd_V7, $sqlrBanco);
-								$rowBanco = mysqli_fetch_row($respBanco);
+								$rowBanco = ($respBanco ? mysqli_fetch_row($respBanco) : null);
 
 								$banco = buscatercero($rowBanco[0]);
 
@@ -2200,7 +2200,7 @@ $maxVersionGastos = ultimaVersionGastosCCPET();
 						$res = mysqli_query($linkbd_V7, $sql);
 						$i = 0;
 
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 							$valorTotal = 0;
 							$valorCxp = 0;
 							$valorEgreso = 0;
@@ -2253,7 +2253,7 @@ $maxVersionGastos = ultimaVersionGastosCCPET();
 						$res = mysqli_query($linkbd_V7, $sql);
 						$i = 0;
 
-						while ($row = mysqli_fetch_row($res)) {
+						while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 							$valorTotal = 0;
 							$valorCxp = 0;
 							$valorEgreso = 0;
@@ -2314,7 +2314,7 @@ $maxVersionGastos = ultimaVersionGastosCCPET();
 
 						$sqlrEnt = "SELECT nit, razonsocial FROM configbasica";
 						$respEnt = mysqli_query($linkbd_V7, $sqlrEnt);
-						$rowEnt = mysqli_fetch_row($respEnt);
+						$rowEnt = ($respEnt ? mysqli_fetch_row($respEnt) : null);
 
 
 						foreach ($cuentas as $key => $value) {

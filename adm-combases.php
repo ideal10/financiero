@@ -1,7 +1,7 @@
 <?php
 require "comun.inc";
 require "funciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -90,7 +90,7 @@ titlepag();
                                     <select name="base1" id="base1" onChange="document.form2.submit();" style='text-transform:uppercase'>
                                         <option value="">Sel..</option>
                                         <?php
-                                        $xb1 = count($bases);
+                                        $xb1 = count(is_array($bases ?? null) ? $bases : []);
                                         for ($x = 0; $x < $xb1; $x++) {
                                             if ($bases[$x] == $_POST[base1]) {
                                                 echo "<option value='$bases[$x]' SELECTED>- $bases[$x]</option>";
@@ -203,7 +203,7 @@ titlepag();
                                     <select name="base2" id="base2" onChange="document.form2.submit();" style='text-transform:uppercase'>
                                         <option value="">Sel..</option>
                                         <?php
-                                        $xb1 = count($bases);
+                                        $xb1 = count(is_array($bases ?? null) ? $bases : []);
                                         for ($x = 0; $x < $xb1; $x++) {
                                             if ($bases[$x] == $_POST[base2]) {
                                                 echo "<option value='$bases[$x]' SELECTED>- $bases[$x]</option>";
@@ -338,7 +338,7 @@ titlepag();
                             </tr>
                             <?php
                             if ($_POST[base1] != "" && $_POST[base2] != "") {
-                                $ctad = count($camposdifb1);
+                                $ctad = count(is_array($camposdifb1 ?? null) ? $camposdifb1 : []);
                                 $iter = 'zebra1';
                                 $iter2 = 'zebra2';
                                 for ($x = 0; $x < $ctad; $x++) {

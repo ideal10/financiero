@@ -5,7 +5,7 @@
 	require "funciones.inc";
     ini_set('max_execution_time',99999999);
     header("Content-type: application/json");
-	session_start();
+	if (session_status() === PHP_SESSION_NONE) { session_start(); }
 	$linkbd=conectar_v7();
 	$linkbd -> set_charset("utf8");
 
@@ -88,7 +88,7 @@
 
 	$i=3;
 
-    $tamRubros = $_POST['rubro'] !== null ? count($_POST['rubro']) : 0;
+    $tamRubros = $_POST['rubro'] !== null ? count(is_array($_POST['rubro'] ?? null) ? $_POST['rubro'] : []) : 0;
     
 	for($ii=0; $ii < $tamRubros; $ii++)
 	{

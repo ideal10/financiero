@@ -2,7 +2,7 @@
 require "comun.inc";
 require "funciones.inc";
 require "validaciones.inc";
-session_start();
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
 $linkbd = conectar_v7();
 cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
@@ -405,7 +405,7 @@ date_default_timezone_set("America/Bogota");
 
 		$resp = mysqli_query($linkbd, $sqlr);
 
-		while ($row = mysqli_fetch_row($resp)) {
+		while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 			$_POST['dcuentas'][]  	  = $row[0];
 			$_POST['debcred'][]   	  = $row[2];
 			$_POST['dfuentes'][]  	  = $row[3];
@@ -441,7 +441,7 @@ date_default_timezone_set("America/Bogota");
 		$sqlr = "SELECT dominios.valor_final FROM usuarios,dominios WHERE usuarios.cc_usu=$sesion AND dominios.NOMBRE_DOMINIO='PERMISO_MODIFICA_DOC' AND dominios.valor_inicial=usuarios.cc_usu ";
 
 		$resp = mysqli_query($linkbd, $sqlr);
-		$fechaBloqueo = mysqli_fetch_row($resp);
+		$fechaBloqueo = ($resp ? mysqli_fetch_row($resp) : null);
 
 		echo
 		"<input type='hidden' name='fechabloq' id='fechabloq' value='$fechaBloqueo[0]' />";
@@ -491,7 +491,7 @@ date_default_timezone_set("America/Bogota");
 
 									$resp = mysqli_query($linkbd, $sqlr);
 
-									while ($row = mysqli_fetch_row($resp)) {
+									while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 										echo
 										"<option value = $row[0] ";
 
@@ -518,7 +518,7 @@ date_default_timezone_set("America/Bogota");
 
 														$contador = 0;
 
-														while ($row2 = mysqli_fetch_row($resp2)) {
+														while ($row2 = ($resp2 ? mysqli_fetch_row($resp2) : null)) {
 															$_POST['dcuentas'][] = $row2[4];
 															$nresul = existecuentain($row2[4]);
 															$_POST['dncuentas'][] = $nresul;
@@ -526,7 +526,7 @@ date_default_timezone_set("America/Bogota");
 															$sqlrad = "SELECT clasificacion FROM pptocuentas WHERE estado='S' AND cuenta='" . $row2[4] . "' AND (vigencia='" . $vigusu . "' OR vigenciaf='$vigusu')";
 															$respc = mysqli_query($linkbd, $sqlrad);
 
-															while ($rowc = mysqli_fetch_row($respc)) {
+															while ($rowc = ($respc ? mysqli_fetch_row($respc) : null)) {
 																$tipo = $rowc[0];
 															}
 
@@ -553,7 +553,7 @@ date_default_timezone_set("America/Bogota");
 
 														$resp2 = mysqli_query($linkbd, $sqlr2);
 
-														while ($row2 = mysqli_fetch_row($resp2)) {
+														while ($row2 = ($resp2 ? mysqli_fetch_row($resp2) : null)) {
 															$_POST['dcuentas'][] = $row2[4];
 															$nresul = existecuentain($row2[4]);
 															$_POST['dncuentas'][] = $nresul;
@@ -562,7 +562,7 @@ date_default_timezone_set("America/Bogota");
 
 															$respc = mysqli_query($linkbd, $sqlrad);
 
-															while ($rowc = mysqli_fetch_row($respc)) {
+															while ($rowc = ($respc ? mysqli_fetch_row($respc) : null)) {
 																$tipo = $rowc[0];
 															}
 
@@ -653,7 +653,7 @@ date_default_timezone_set("America/Bogota");
 
 					$numeroClasificadorEncontrado = '';
 
-					while ($row = mysqli_fetch_row($resp)) {
+					while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 						if (isset($row[0])) {
 							$tieneClasificador = 'S';
 							if ($row[0] == '1') {
@@ -674,7 +674,7 @@ date_default_timezone_set("America/Bogota");
 
 					$numeroClasificadorEncontrado = '';
 
-					while ($row = mysqli_fetch_row($resp)) {
+					while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 						if (isset($row[0])) {
 							$tieneClasificador = 'S';
 
@@ -772,7 +772,7 @@ date_default_timezone_set("America/Bogota");
 			$cont = 0;
 			global $linkbd, $vigusu;
 
-			for ($i = 0; $i < count($arreglo); $i++) {
+			for ($i = 0; $i < count(is_array($arreglo ?? null) ? $arreglo : []); $i++) {
 				$saldo = generaSaldo($arreglo[$i], $vigusu, $vigusu);
 				if ($tipo == 2) {
 					if ($ingresos[$i] == 0) {   //GASTOS
@@ -905,7 +905,7 @@ date_default_timezone_set("America/Bogota");
 
 							$cont = 0;
 
-							for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+							for ($x = 0; $x < count(is_array($_POST['dcuentas'] ?? null) ? $_POST['dcuentas'] : []); $x++) {
 								$saldo = generaSaldo($_POST['dcuentas'][$x], $vigusu, $vigusu);
 								$stilo = '';
 
@@ -913,7 +913,7 @@ date_default_timezone_set("America/Bogota");
 
 								$result = mysqli_query($linkbd, $sqlr);
 
-								$row1 = mysqli_fetch_row($result);
+								$row1 = ($result ? mysqli_fetch_row($result) : null);
 
 								if ($_POST['tipomov'] == 2) {
 									if ($_POST['dingresos'][$x] == 0) {   //GASTOS
@@ -1032,7 +1032,7 @@ date_default_timezone_set("America/Bogota");
 		if ($_POST['acuerdo'] != '') {
 			$nr = '1';
 
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
+			preg_match("/([0-9]{1,2})\/([0-9]{1,2})\/([0-9]{2,4})/", $_POST['fecha'] ?? "", $fecha);
 
 			$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 
@@ -1053,7 +1053,7 @@ date_default_timezone_set("America/Bogota");
 
 					mysqli_query($linkbd, $sqlr);
 
-					for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+					for ($x = 0; $x < count(is_array($_POST['dcuentas'] ?? null) ? $_POST['dcuentas'] : []); $x++) {
 						if ($_POST['dingresos'][$x] <= 0) {
 							$valores = $_POST['dgastos'][$x];
 							$tc = 'G';
@@ -1092,7 +1092,7 @@ date_default_timezone_set("America/Bogota");
 					$sqlr = "DELETE FROM pptoreducciones WHERE vigencia='$_POST[vigencia]' AND id_acuerdo=$_POST[acuerdo]";
 					mysqli_query($linkbd, $sqlr);
 
-					for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+					for ($x = 0; $x < count(is_array($_POST['dcuentas'] ?? null) ? $_POST['dcuentas'] : []); $x++) {
 						$sqlr = "DELETE FROM pptoreducciones WHERE cuenta='" . $_POST['dcuentas'][$x] . "' AND vigencia='$_POST[vigencia]' AND id_acuerdo=$_POST[acuerdo]";
 
 						mysqli_query($linkbd, $sqlr);

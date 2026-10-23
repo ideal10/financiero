@@ -186,11 +186,11 @@ ini_set('max_execution_time', 1800);
 		$linkbd->set_charset("utf8");
 		$sqlmax = "SELECT MAX(version) FROM ccpet_fuentes_cuipo";
 		$resmax = mysqli_query($linkbd, $sqlmax);
-		$rowmax = mysqli_fetch_row($resmax);
+		$rowmax = ($resmax ? mysqli_fetch_row($resmax) : null);
 		$sql = "SELECT concuipocpc FROM ccpet_fuentes_cuipo WHERE codigo_fuente = '$codigo' AND version = '$rowmax[0]'";
 		$res = mysqli_query($linkbd, $sql);
-		$totalcli = mysqli_num_rows($res);
-		$row = mysqli_fetch_row($res);
+		$totalcli = ($res ? mysqli_num_rows($res) : 0);
+		$row = ($res ? mysqli_fetch_row($res) : null);
 		return ($row[0]);
 	}
 	function buscarcpccuipo($codigo)
@@ -200,16 +200,16 @@ ini_set('max_execution_time', 1800);
 		if (substr($codigo, 0, 1) <= 4) {
 			$sqlmax = "SELECT MAX(version) FROM ccpetbienestransportables";
 			$resmax = mysqli_query($linkbd, $sqlmax);
-			$rowmax = mysqli_fetch_row($resmax);
+			$rowmax = ($resmax ? mysqli_fetch_row($resmax) : null);
 			$sql = "SELECT concuipocpc FROM ccpetbienestransportables WHERE cpc = '$codigo' AND version = '$rowmax[0]'";
 		} else {
 			$sqlmax = "SELECT MAX(version) FROM ccpetservicios";
 			$resmax = mysqli_query($linkbd, $sqlmax);
-			$rowmax = mysqli_fetch_row($resmax);
+			$rowmax = ($resmax ? mysqli_fetch_row($resmax) : null);
 			$sql = "SELECT concuipocpc FROM ccpetservicios WHERE cpc = '$codigo' AND version = '$rowmax[0]'";
 		}
 		$res = mysqli_query($linkbd, $sql);
-		$row = mysqli_fetch_row($res);
+		$row = ($res ? mysqli_fetch_row($res) : null);
 		return ($row[0]);
 	}
 	function buscarprogramatico($codigo, $tipo)
@@ -225,7 +225,7 @@ ini_set('max_execution_time', 1800);
 			$sqlproducto = "SELECT concuipom2 FROM ccpetproductos WHERE codigo_indicador LIKE '$codigo'";
 		}
 		$resproducto = mysqli_query($linkbd, $sqlproducto);
-		$rowproducto = mysqli_fetch_row($resproducto);
+		$rowproducto = ($resproducto ? mysqli_fetch_row($resproducto) : null);
 		return ($rowproducto[0]);
 	}
 	function fcolorlinea($valor1, $valor2, $valor3)
@@ -274,7 +274,7 @@ ini_set('max_execution_time', 1800);
 		<?php
 		$sqlr = "SELECT * FROM configbasica WHERE estado = 'S'";
 		$res = mysqli_query($linkbd, $sqlr);
-		while ($row = mysqli_fetch_row($res)) {
+		while ($row = ($res ? mysqli_fetch_row($res) : null)) {
 			$_POST['nitentidad'] = $row[0];
 			$_POST['entidad'] = $row[1];
 			$_POST['codent'] = $row[8];
@@ -326,7 +326,7 @@ ini_set('max_execution_time', 1800);
 						<?php
 						$sqlr = "SELECT * FROM periodos_cuipo WHERE estado='S' ORDER BY id";
 						$resp = mysqli_query($linkbd, $sqlr);
-						while ($row = mysqli_fetch_row($resp)) {
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null)) {
 							if ($row[0] == $_POST['periodos']) {
 								echo "<option value=$row[0] SELECTED>$row[2]</option>";
 								$_POST['periodo'] = $row[1];
@@ -407,21 +407,21 @@ ini_set('max_execution_time', 1800);
 							$sqlredglobal = "SELECT codigo, base, nombre, tipo, usuario FROM redglobal WHERE unirreporte = 'S' ORDER BY id ASC";
 						}
 						$resredglobal = mysqli_query($linkbd, $sqlredglobal);
-						while ($rowredglobal = mysqli_fetch_row($resredglobal)) {
+						while ($rowredglobal = ($resredglobal ? mysqli_fetch_row($resredglobal) : null)) {
 							$numid = $c = 0;
 							$linkmulti = conectar_Multi($rowredglobal[1], $rowredglobal[4]);
 							$linkmulti->set_charset("utf8");
 							$maxVersion = ultimaVersionIngresosCCPETmulti($rowredglobal[1], $rowredglobal[4]);
 							$sqlcta = "SELECT codigo, nombre FROM cuentasingresosccpet WHERE municipio = '1' AND version = '$maxVersion' AND tipo = 'C' AND codigo <> '1.2.10.01' ORDER BY id ASC";
 							$rescta = mysqli_query($linkmulti, $sqlcta);
-							$totalcli = mysqli_num_rows($rescta);
-							while ($rowcta = mysqli_fetch_row($rescta)) {
+							$totalcli = ($rescta ? mysqli_num_rows($rescta) : 0);
+							while ($rowcta = ($rescta ? mysqli_fetch_row($rescta) : null)) {
 								$numid++;
 								$c++;
 
 								$sqlinicialing = "SELECT SUM(valor) FROM ccpetinicialing WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu' AND vigencia_gasto <> '2'";
 								$resinicialing = mysqli_query($linkmulti, $sqlinicialing);
-								$rowinicialing = mysqli_fetch_row($resinicialing);
+								$rowinicialing = ($resinicialing ? mysqli_fetch_row($resinicialing) : null);
 								if ($rowinicialing[0] != '') {
 									$valinicialing = round($rowinicialing[0]);
 								} else {
@@ -431,7 +431,7 @@ ini_set('max_execution_time', 1800);
 								$sqladiciones = "
 									SELECT SUM(valor) FROM ccpet_adiciones WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu' AND fecha BETWEEN '$fechai' AND '$fechaf' AND codigo_vigenciag <> '2'";
 								$resadiciones = mysqli_query($linkmulti, $sqladiciones);
-								$rowadiciones = mysqli_fetch_row($resadiciones);
+								$rowadiciones = ($resadiciones ? mysqli_fetch_row($resadiciones) : null);
 								if ($rowadiciones[0] != '') {
 									$valadiciones = round($rowadiciones[0]);
 								} else {
@@ -458,7 +458,7 @@ ini_set('max_execution_time', 1800);
 						$iter2 = "filas02";
 						$sqlver = "SELECT id, codigocuenta, nombrecuenta, SUM(vinicialing), SUM(vadicion), SUM(vreduccion) FROM " . $_SESSION['tablatemporal'] . " GROUP BY codigocuenta ORDER BY id ASC";
 						$resver = mysqli_query($linkbd, $sqlver);
-						while ($rowver = mysqli_fetch_row($resver)) {
+						while ($rowver = ($resver ? mysqli_fetch_row($resver) : null)) {
 							$sumaini = $rowver[3];
 							$sumatotal = $sumaini + $rowver[4] - $rowver[5];
 							if (($sumaini > 0) || ($sumatotal > 0)) {
@@ -572,20 +572,20 @@ ini_set('max_execution_time', 1800);
 							$sqlredglobal = "SELECT codigo, base, nombre, tipo, usuario FROM redglobal WHERE unirreporte = 'S' ORDER BY id ASC";
 						}
 						$resredglobal = mysqli_query($linkbd, $sqlredglobal);
-						while ($rowredglobal = mysqli_fetch_row($resredglobal)) {
+						while ($rowredglobal = ($resredglobal ? mysqli_fetch_row($resredglobal) : null)) {
 							$numid = $c = 0;
 							$linkmulti = conectar_Multi($rowredglobal[1], $rowredglobal[4]);
 							$linkmulti->set_charset("utf8");
 							$maxVersion = ultimaVersionIngresosCCPETmulti($rowredglobal[1], $rowredglobal[4]);
 							$sqlcta = "SELECT codigo, nombre FROM cuentasingresosccpet WHERE municipio = 1 AND version = '$maxVersion' AND tipo = 'C' ORDER BY id ASC";
 							$rescta = mysqli_query($linkmulti, $sqlcta);
-							$totalcli = mysqli_num_rows($rescta);
-							while ($rowcta = mysqli_fetch_row($rescta)) {
+							$totalcli = ($rescta ? mysqli_num_rows($rescta) : 0);
+							while ($rowcta = ($rescta ? mysqli_fetch_row($rescta) : null)) {
 								$numid++;
 								$c++;
 								$sqlnormas = "SELECT aplicade,tiponorma,numeronorma,fechanorma FROM ccpecuentastiponormas WHERE cuenta = '$rowcta[0]' AND estado='S'";
 								$resnormas = mysqli_query($linkmulti, $sqlnormas);
-								$rownormas = mysqli_fetch_row($resnormas);
+								$rownormas = ($resnormas ? mysqli_fetch_row($resnormas) : null);
 								//RECIBOS DE CAJA
 								{
 									$cx = 0;
@@ -596,8 +596,8 @@ ini_set('max_execution_time', 1800);
 										ON trc.id_recibos = prc.idrecibo AND prc.cuenta = '$rowcta[0]'
 										WHERE prc.vigencia = '$vigusu' AND NOT(trc.estado = 'N' OR trc.estado = 'R') AND NOT(prc.tipo = 'R' OR prc.tipo = 'P') AND trc.fecha BETWEEN '$fechai' AND '$fechaf'"; //1
 									$resreccaja = mysqli_query($linkmulti, $sqlreccaja);
-									$totalcx = mysqli_num_rows($resreccaja);
-									while ($rowreccaja = mysqli_fetch_row($resreccaja)) {
+									$totalcx = ($resreccaja ? mysqli_num_rows($resreccaja) : 0);
+									while ($rowreccaja = ($resreccaja ? mysqli_fetch_row($resreccaja) : null)) {
 										$cx++;
 										$numerocuenta[] = $rowcta[0];
 										$nombrecuenta[] = $rowcta[1];
@@ -663,8 +663,8 @@ ini_set('max_execution_time', 1800);
 										ON tsrc.id_recibos = psrc.idrecibo AND psrc.cuenta = '$rowcta[0]'
 										WHERE psrc.vigencia = '$vigusu' AND NOT(tsrc.estado = 'N' OR tsrc.estado = 'R') AND tsrc.fecha BETWEEN '$fechai' AND '$fechaf'"; //2
 									$ressinreccaja = mysqli_query($linkmulti, $sqlsinreccaja);
-									$totalcx = mysqli_num_rows($ressinreccaja);
-									while ($rowsinreccaja = mysqli_fetch_row($ressinreccaja)) {
+									$totalcx = ($ressinreccaja ? mysqli_num_rows($ressinreccaja) : 0);
+									while ($rowsinreccaja = ($ressinreccaja ? mysqli_fetch_row($ressinreccaja) : null)) {
 										$numerocuenta[] = $rowcta[0];
 										$nombrecuenta[] = $rowcta[1];
 										$auxcpc = trim($rowsinreccaja[2]);
@@ -734,8 +734,8 @@ ini_set('max_execution_time', 1800);
 										ON pissf.idrecibo = tissf.id_recaudo AND pissf.cuenta = '$rowcta[0]'
 										WHERE pissf.vigencia = '$vigusu' AND NOT(tissf.estado = 'N' OR tissf.estado = 'R') AND tissf.vigencia = '$vigusu' AND tissf.fecha BETWEEN '$fechai' AND '$fechaf'"; //3
 									$resingssf = mysqli_query($linkmulti, $sqlingssf);
-									$totalcx = mysqli_num_rows($resingssf);
-									while ($rowingssf = mysqli_fetch_row($resingssf)) {
+									$totalcx = ($resingssf ? mysqli_num_rows($resingssf) : 0);
+									while ($rowingssf = ($resingssf ? mysqli_fetch_row($resingssf) : null)) {
 										$numerocuenta[] = $rowcta[0];
 										$nombrecuenta[] = $rowcta[1];
 										$varcpc[] = 'NO APLICA';
@@ -785,8 +785,8 @@ ini_set('max_execution_time', 1800);
 										ON tnp.id_comp = pnb.idrecibo AND pnb.cuenta = '$rowcta[0]'
 										WHERE pnb.vigencia = '$vigusu' AND NOT(tnp.estado = 'R' OR tnp.estado = 'N') AND tnp.vigencia = '$vigusu' AND tnp.fecha BETWEEN '$fechai' AND '$fechaf'"; //4
 									$resnotasban = mysqli_query($linkmulti, $sqlnotasban);
-									$totalcx = mysqli_num_rows($resnotasban);
-									while ($rownotasban = mysqli_fetch_row($resnotasban)) {
+									$totalcx = ($resnotasban ? mysqli_num_rows($resnotasban) : 0);
+									while ($rownotasban = ($resnotasban ? mysqli_fetch_row($resnotasban) : null)) {
 										$numerocuenta[] = $rowcta[0];
 										$nombrecuenta[] = $rowcta[1];
 										$varcpc[] = 'NO APLICA';
@@ -842,8 +842,8 @@ ini_set('max_execution_time', 1800);
 										ON pitp.idrecibo = titp.id_recaudo AND pitp.cuenta = '$rowcta[0]'
 										WHERE pitp.vigencia = '$vigusu' AND NOT(titp.estado = 'N' OR titp.estado = 'R') AND titp.fecha BETWEEN '$fechai' AND '$fechaf' "; //5
 									$resrecatrans = mysqli_query($linkmulti, $sqlrecatrans);
-									$totalcx = mysqli_num_rows($resrecatrans);
-									while ($rowrecatrans = mysqli_fetch_row($resrecatrans)) {
+									$totalcx = ($resrecatrans ? mysqli_num_rows($resrecatrans) : 0);
+									while ($rowrecatrans = ($resrecatrans ? mysqli_fetch_row($resrecatrans) : null)) {
 										$numerocuenta[] = $rowcta[0];
 										$nombrecuenta[] = $rowcta[1];
 										$auxcpc = trim($rowrecatrans[2]);
@@ -914,8 +914,8 @@ ini_set('max_execution_time', 1800);
 										ON trc.id_egreso = prc.idrecibo AND prc.cuenta = '$rowcta[0]'
 										WHERE prc.vigencia = '$vigusu' AND NOT(trc.estado='N') AND trc.fecha BETWEEN '$fechai' AND '$fechaf' AND trc.tipo_mov = '201' AND prc.tipo = 'egreso' AND NOT EXISTS (SELECT 1 FROM tesoegresos tra WHERE tra.id_egreso = trc.id_egreso AND tra.tipo_mov = '401') "; //7
 									$resretencionE = mysqli_query($linkmulti, $sqlretencionE);
-									$totalcx = mysqli_num_rows($resretencionE);
-									while ($rowretencionE = mysqli_fetch_row($resretencionE)) {
+									$totalcx = ($resretencionE ? mysqli_num_rows($resretencionE) : 0);
+									while ($rowretencionE = ($resretencionE ? mysqli_fetch_row($resretencionE) : null)) {
 										$numerocuenta[] = $rowcta[0];
 										$nombrecuenta[] = $rowcta[1];
 										$auxcpc = trim($rowretencionE[2]);
@@ -980,8 +980,8 @@ ini_set('max_execution_time', 1800);
 										ON trc.id_orden = prc.idrecibo AND prc.cuenta = '$rowcta[0]'
 										WHERE prc.vigencia = '$vigusu' AND NOT(trc.estado='N') AND trc.fecha BETWEEN '$fechai' AND '$fechaf' AND trc.tipo_mov = '201' AND prc.tipo = 'orden' AND NOT EXISTS (SELECT 1 FROM tesoordenpago tca WHERE tca.id_orden = trc.id_orden  AND tca.tipo_mov = '401') "; //8
 									$resretencionO = mysqli_query($linkmulti, $sqlretencionO);
-									$totalcx = mysqli_num_rows($resretencionO);
-									while ($rowretencionO = mysqli_fetch_row($resretencionO)) {
+									$totalcx = ($resretencionO ? mysqli_num_rows($resretencionO) : 0);
+									while ($rowretencionO = ($resretencionO ? mysqli_fetch_row($resretencionO) : null)) {
 										$numerocuenta[] = $rowcta[0];
 										$nombrecuenta[] = $rowcta[1];
 										$auxcpc = trim($rowretencionO[2]);
@@ -1051,8 +1051,8 @@ ini_set('max_execution_time', 1800);
 										ON ps.consvigencia = psd.consvigencia AND psd.cuenta = '$rowcta[0]';
 										WHERE psd.vigencia = '$vigusu' AND NOT(ps.estado = 'N' OR psd.estado = 'R') AND ps.fecha BETWEEN '$fechai' AND '$fechaf' "; //9
 									$ressuperavit = mysqli_query($linkmulti, $sqlsuperavit);
-									$totalcx = mysqli_num_rows($ressuperavit);
-									while ($rowsuperavit = mysqli_fetch_row($ressuperavit)) {
+									$totalcx = ($ressuperavit ? mysqli_num_rows($ressuperavit) : 0);
+									while ($rowsuperavit = ($ressuperavit ? mysqli_fetch_row($ressuperavit) : null)) {
 										$numerocuenta[] = $rowcta[0];
 										$nombrecuenta[] = $rowcta[1];
 										$varcpc[] = 'NO APLICA';
@@ -1102,8 +1102,8 @@ ini_set('max_execution_time', 1800);
 										ON ps.consvigencia = psd.consvigencia AND psd.cuenta = '$rowcta[0]'
 										WHERE psd.vigencia = '$vigusu' AND NOT(ps.estado = 'N' OR psd.estado = 'R') AND ps.fecha BETWEEN '$fechai' AND '$fechaf'"; //10
 									$resreservas = mysqli_query($linkmulti, $sqlreservas);
-									$totalcx = mysqli_num_rows($resreservas);
-									while ($rowreservas = mysqli_fetch_row($resreservas)) {
+									$totalcx = ($resreservas ? mysqli_num_rows($resreservas) : 0);
+									while ($rowreservas = ($resreservas ? mysqli_fetch_row($resreservas) : null)) {
 										$numerocuenta[] = $rowcta[0];
 										$nombrecuenta[] = $rowcta[1];
 										$varcpc[] = 'NO APLICA';
@@ -1153,8 +1153,8 @@ ini_set('max_execution_time', 1800);
 										ON TB1.id_recibos = TB2.idrecibo AND TB1.vigencia = TB2.vigencia AND TB2.cuenta = '$rowcta[0]'
 										WHERE TB1.estado = 'S' AND TB2.vigencia = '$vigusu' AND TB1.fecha BETWEEN '$fechai' AND '$fechaf' "; //12
 									$ressp = mysqli_query($linkmulti, $sqlsp);
-									$totalcx = mysqli_num_rows($ressp);
-									while ($rowsp = mysqli_fetch_row($ressp)) {
+									$totalcx = ($ressp ? mysqli_num_rows($ressp) : 0);
+									while ($rowsp = ($ressp ? mysqli_fetch_row($ressp) : null)) {
 										$numerocuenta[] = $rowcta[0];
 										$nombrecuenta[] = $rowcta[1];
 										$auxcpc = trim($rowsp[3]);
@@ -1225,8 +1225,8 @@ ini_set('max_execution_time', 1800);
 										ON T2.id_recibos = T1.id_recibos AND T1.cuentapres = '$rowcta[0]'
 										WHERE T2.estado = 'S' AND T2.vigencia = '$vigusu' AND T2.fecha BETWEEN '$fechai' AND '$fechaf'"; //13
 									$resrsp = mysqli_query($linkmulti, $sqlrsp);
-									$totalcx = mysqli_num_rows($resrsp);
-									while ($rowrsp = mysqli_fetch_row($resrsp)) {
+									$totalcx = ($resrsp ? mysqli_num_rows($resrsp) : 0);
+									while ($rowrsp = ($resrsp ? mysqli_fetch_row($resrsp) : null)) {
 										$numerocuenta[] = $rowcta[0];
 										$nombrecuenta[] = $rowcta[1];
 										$varcpc[] = 'NO APLICA';
@@ -1283,8 +1283,8 @@ ini_set('max_execution_time', 1800);
 										ON tsa.id = tsad.id_tesosuperavit AND tsad.rubro = '$rowcta[0]'
 										WHERE tsa.estado = 'S' AND tsa.vigencia = '$vigusu' AND tsa.fecha BETWEEN '$fechai' AND '$fechaf'"; //14
 									$resavit = mysqli_query($linkmulti, $sqlavit);
-									$totalcx = mysqli_num_rows($resavit);
-									while ($rowavit = mysqli_fetch_row($resavit)) {
+									$totalcx = ($resavit ? mysqli_num_rows($resavit) : 0);
+									while ($rowavit = ($resavit ? mysqli_fetch_row($resavit) : null)) {
 										$numerocuenta[] = $rowcta[0];
 										$nombrecuenta[] = $rowcta[1];
 										$varcpc[] = 'NO APLICA';
@@ -1344,8 +1344,8 @@ ini_set('max_execution_time', 1800);
 										ON tsa.id = tsad.id_reserva AND tsad.rubro = '$rowcta[0]'
 										WHERE tsa.estado = 'S' AND tsa.vigencia = '$vigusu' AND tsa.fecha BETWEEN '$fechai' AND '$fechaf'"; //15
 									$resReservas = mysqli_query($linkmulti, $sqlReservas);
-									$totalcx = mysqli_num_rows($resReservas);
-									while ($rowReservas = mysqli_fetch_row($resReservas)) {
+									$totalcx = ($resReservas ? mysqli_num_rows($resReservas) : 0);
+									while ($rowReservas = ($resReservas ? mysqli_fetch_row($resReservas) : null)) {
 										$numerocuenta[] = $rowcta[0];
 										$nombrecuenta[] = $rowcta[1];
 										$varcpc[] = 'NO APLICA';
@@ -1405,8 +1405,8 @@ ini_set('max_execution_time', 1800);
 										ON T1.codigo_recaudo = T2.codigo_recaudo AND T2.cuenta = '$rowcta[0]'
 										WHERE T1.estado = 'ACTIVO' AND T2.vigencia = '$vigusu' AND T1.fecha_recaudo BETWEEN '$fechai' AND '$fechaf'"; //15
 									$resrecaudosp = mysqli_query($linkmulti, $sqlrecaudosp);
-									$totalcx = mysqli_num_rows($resrecaudosp);
-									while ($rowrecaudosp = mysqli_fetch_row($resrecaudosp)) {
+									$totalcx = ($resrecaudosp ? mysqli_num_rows($resrecaudosp) : 0);
+									while ($rowrecaudosp = ($resrecaudosp ? mysqli_fetch_row($resrecaudosp) : null)) {
 										$numerocuenta[] = $rowcta[0];
 										$nombrecuenta[] = $rowcta[1];
 										$resrecaudosp = mysqli_query($linkmulti, $sqlrecaudosp);
@@ -1478,7 +1478,7 @@ ini_set('max_execution_time', 1800);
 						$iter = "zebra1";
 						$iter2 = "zebra2";
 						$c = 0;
-						$totalcli = count($numerocuenta);
+						$totalcli = count(is_array($numerocuenta ?? null) ? $numerocuenta : []);
 						for ($xx = 0; $xx < $totalcli; $xx++) {
 							$c++;
 							$idtemporal++;
@@ -1502,8 +1502,8 @@ ini_set('max_execution_time', 1800);
 						$c = 0;
 						$sqlver = "SELECT id, codigocuenta, nombrecuenta, cpc, aplicadestinacion, tiponorma, numeronorma, fechanorma, SUM(valordestinacionesp), fuente, tercerochip, politicapublica, SUM(recaudoactualscf), SUM(recaudoactualccf), SUM(recaudoanteriorscf), SUM(recaudoanteriorccf), SUM(totalrecaudo),fuente2 FROM " . $_SESSION['tablatemporal'] . " GROUP BY codigocuenta, cpc, fuente2 ORDER BY id ASC";
 						$resver = mysqli_query($linkbd, $sqlver);
-						$totalcli = mysqli_num_rows($resver);
-						while ($rowver = mysqli_fetch_row($resver)) {
+						$totalcli = ($resver ? mysqli_num_rows($resver) : 0);
+						while ($rowver = ($resver ? mysqli_fetch_row($resver) : null)) {
 							$c++;
 							$porcentaje = $c * 100 / $totalcli;
 							switch ($rowver[5]) {
@@ -1665,7 +1665,7 @@ ini_set('max_execution_time', 1800);
 
 						$sqlredglobal = "SELECT codigo, base, nombre, tipo, usuario FROM redglobal ORDER BY id ASC";
 						$resredglobal = mysqli_query($linkbd, $sqlredglobal);
-						while ($rowredglobal = mysqli_fetch_row($resredglobal)) {
+						while ($rowredglobal = ($resredglobal ? mysqli_fetch_row($resredglobal) : null)) {
 							$c = $numid = 0;
 							echo "
 								<script>document.getElementById('titulogento').innerHTML='.: C. PROGRAMACI&Oacute;N DE GASTOS: $rowredglobal[2]';</script>";
@@ -1674,15 +1674,15 @@ ini_set('max_execution_time', 1800);
 							$maxVersion = ultimaVersionGastosCCPETmulti($rowredglobal[1], $rowredglobal[4]);
 							$sqlcta = "SELECT codigo,nombre FROM cuentasccpet WHERE version = '$maxVersion' AND municipio = '1' AND tipo = 'C' ORDER BY id ASC";
 							$rescta = mysqli_query($linkmulti, $sqlcta);
-							$totalcli = mysqli_num_rows($rescta);
-							while ($rowcta = mysqli_fetch_row($rescta)) {
+							$totalcli = ($rescta ? mysqli_num_rows($rescta) : 0);
+							while ($rowcta = ($rescta ? mysqli_fetch_row($rescta) : null)) {
 								$numid++;
 								$c++;
 								//INICIAL GASTOS
 								{
 									$sqlinicialgastosfun = "SELECT vigencia_gasto, valor, id, seccion_presupuestal FROM ccpetinicialgastosfun WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu'";
 									$resinicialgastosfun = mysqli_query($linkmulti, $sqlinicialgastosfun);
-									while ($rowinicialgastosfun = mysqli_fetch_row($resinicialgastosfun)) {
+									while ($rowinicialgastosfun = ($resinicialgastosfun ? mysqli_fetch_row($resinicialgastosfun) : null)) {
 										$numerocuenta[] = $rowcta[0];
 										$nombrecuenta[] = $rowcta[1];
 										$numerocuentaaux[] = $rowcta[0];
@@ -1693,7 +1693,7 @@ ini_set('max_execution_time', 1800);
 										}
 										$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
 										$resunieje = mysqli_query($linkmulti, $sqlunieje);
-										$rowunieje = mysqli_fetch_row($resunieje);
+										$rowunieje = ($resunieje ? mysqli_fetch_row($resunieje) : null);
 										$secpresupuestal[] = $rowunieje[0];
 										$vigenciagasto[] = $rowinicialgastosfun[0];
 										$sector[] = 0;
@@ -1708,7 +1708,7 @@ ini_set('max_execution_time', 1800);
 								{
 									$sqlAdicion = "SELECT valor, id_adicion, codigo_vigenciag, seccion_presupuestal FROM ccpet_adiciones WHERE cuenta = '$rowcta[0]' AND vigencia = '$vigusu' AND estado != 'N' AND fecha BETWEEN '$fechai' AND '$fechaf'";
 									$resAdicion = mysqli_query($linkmulti, $sqlAdicion);
-									while ($rowAdicion = mysqli_fetch_row($resAdicion)) {
+									while ($rowAdicion = ($resAdicion ? mysqli_fetch_row($resAdicion) : null)) {
 										$numerocuenta[] = $rowcta[0];
 										$nombrecuenta[] = $rowcta[1];
 										$numerocuentaaux[] = $rowcta[0];
@@ -1719,7 +1719,7 @@ ini_set('max_execution_time', 1800);
 										}
 										$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
 										$resunieje = mysqli_query($linkmulti, $sqlunieje);
-										$rowunieje = mysqli_fetch_row($resunieje);
+										$rowunieje = ($resunieje ? mysqli_fetch_row($resunieje) : null);
 										$secpresupuestal[] = $rowunieje[0];
 										$vigenciagasto[] = $rowAdicion[2];
 										$sector[] = 0;
@@ -1734,7 +1734,7 @@ ini_set('max_execution_time', 1800);
 								{
 									$sqlReduccion = "SELECT valor, id_adicion, codigo_vigenciag, seccion_presupuestal FROM ccpet_reducciones WHERE cuenta = '$rowcta[0]' AND fecha BETWEEN '$fechai' AND '$fechaf' AND vigencia = '$vigusu' AND estado != 'N'";
 									$resReduccion = mysqli_query($linkmulti, $sqlReduccion);
-									while ($rowReduccion = mysqli_fetch_row($resReduccion)) {
+									while ($rowReduccion = ($resReduccion ? mysqli_fetch_row($resReduccion) : null)) {
 										$numerocuenta[] = $rowcta[0];
 										$nombrecuenta[] = $rowcta[1];
 										$numerocuentaaux[] = $rowcta[0];
@@ -1745,7 +1745,7 @@ ini_set('max_execution_time', 1800);
 										}
 										$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
 										$resunieje = mysqli_query($linkmulti, $sqlunieje);
-										$rowunieje = mysqli_fetch_row($resunieje);
+										$rowunieje = ($resunieje ? mysqli_fetch_row($resunieje) : null);
 										$secpresupuestal[] = $rowunieje[0];
 										$vigenciagasto[] = $rowReduccion[2];
 										$sector[] = 0;
@@ -1760,7 +1760,7 @@ ini_set('max_execution_time', 1800);
 								{
 									$sqlCredito = "SELECT valor, id_traslado, codigo_vigenciag, seccion_presupuestal FROM ccpet_traslados WHERE cuenta = '$rowcta[0]' AND fecha BETWEEN '$fechai' AND '$fechaf' AND vigencia = '$vigusu' AND estado != 'N' AND tipo = 'C'";
 									$resCredito = mysqli_query($linkmulti, $sqlCredito);
-									while ($rowCredito = mysqli_fetch_row($resCredito)) {
+									while ($rowCredito = ($resCredito ? mysqli_fetch_row($resCredito) : null)) {
 										$numerocuenta[] = $rowcta[0];
 										$nombrecuenta[] = $rowcta[1];
 										$numerocuentaaux[] = $rowcta[0];
@@ -1771,7 +1771,7 @@ ini_set('max_execution_time', 1800);
 										}
 										$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
 										$resunieje = mysqli_query($linkmulti, $sqlunieje);
-										$rowunieje = mysqli_fetch_row($resunieje);
+										$rowunieje = ($resunieje ? mysqli_fetch_row($resunieje) : null);
 										$secpresupuestal[] = $rowunieje[0];
 										$vigenciagasto[] = $rowCredito[2];
 										$sector[] = 0;
@@ -1786,7 +1786,7 @@ ini_set('max_execution_time', 1800);
 								{
 									$sqlCredito = "SELECT valor, id_traslado, codigo_vigenciag, seccion_presupuestal FROM ccpet_traslados WHERE cuenta = '$rowcta[0]' AND fecha BETWEEN '$fechai' AND '$fechaf' AND vigencia = '$vigusu' AND estado != 'N' AND tipo = 'R'";
 									$resCredito = mysqli_query($linkmulti, $sqlCredito);
-									while ($rowCredito = mysqli_fetch_row($resCredito)) {
+									while ($rowCredito = ($resCredito ? mysqli_fetch_row($resCredito) : null)) {
 										$numerocuenta[] = $rowcta[0];
 										$nombrecuenta[] = $rowcta[1];
 										$numerocuentaaux[] = $rowcta[0];
@@ -1797,7 +1797,7 @@ ini_set('max_execution_time', 1800);
 										}
 										$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
 										$resunieje = mysqli_query($linkmulti, $sqlunieje);
-										$rowunieje = mysqli_fetch_row($resunieje);
+										$rowunieje = ($resunieje ? mysqli_fetch_row($resunieje) : null);
 										$secpresupuestal[] = $rowunieje[0];
 										$vigenciagasto[] = $rowCredito[2];
 										$sector[] = 0;
@@ -1827,7 +1827,7 @@ ini_set('max_execution_time', 1800);
 									ON P.id = PD.codproyecto
 									WHERE P.vigencia = '$vigusu'";
 								$resProyectos = mysqli_query($linkmulti, $sqlrProyectos);
-								while ($rowProyectos = mysqli_fetch_row($resProyectos)) {
+								while ($rowProyectos = ($resProyectos ? mysqli_fetch_row($resProyectos) : null)) {
 									$numerocuenta[] = '2.99';
 									$nombrecuenta[] = 'CONSOLIDADO';
 									$numerocuentaaux[] = '2.99';
@@ -1841,7 +1841,7 @@ ini_set('max_execution_time', 1800);
 									$uniejecuaux = $rowredglobal[0];
 									$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
 									$resunieje = mysqli_query($linkmulti, $sqlunieje);
-									$rowunieje = mysqli_fetch_row($resunieje);
+									$rowunieje = ($resunieje ? mysqli_fetch_row($resunieje) : null);
 									$secpresupuestal[] = $rowunieje[0];
 									$vigenciagasto[] = $rowProyectos[5];
 									if ($rowProyectos[3] == '') {
@@ -1858,7 +1858,7 @@ ini_set('max_execution_time', 1800);
 							{
 								$sqlAdicion = "SELECT valor, id_adicion, codigo_vigenciag, programatico, bpim, seccion_presupuestal FROM ccpet_adiciones WHERE cuenta = '' AND vigencia = '$vigusu' AND estado != 'N' AND fecha BETWEEN '$fechai' AND '$fechaf'";
 								$resAdicion = mysqli_query($linkmulti, $sqlAdicion);
-								while ($rowAdicion = mysqli_fetch_row($resAdicion)) {
+								while ($rowAdicion = ($resAdicion ? mysqli_fetch_row($resAdicion) : null)) {
 									$numerocuenta[] = '2.99';
 									$nombrecuenta[] = 'CONSOLIDADO';
 									$numerocuentaaux[] = '2.99';
@@ -1869,7 +1869,7 @@ ini_set('max_execution_time', 1800);
 									}
 									$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
 									$resunieje = mysqli_query($linkmulti, $sqlunieje);
-									$rowunieje = mysqli_fetch_row($resunieje);
+									$rowunieje = ($resunieje ? mysqli_fetch_row($resunieje) : null);
 									$secpresupuestal[] = $rowunieje[0];
 									$vigenciagasto[] = $rowAdicion[2];
 									$sector[] = substr($rowAdicion[3], 0, 2);
@@ -1893,7 +1893,7 @@ ini_set('max_execution_time', 1800);
 							{
 								$sqlCredito = "SELECT valor, id_traslado, codigo_vigenciag, seccion_presupuestal, bpim, programatico FROM ccpet_traslados WHERE cuenta = '' AND fecha BETWEEN '$fechai' AND '$fechaf' AND vigencia = '$vigusu' AND estado != 'N' AND tipo = 'C'";
 								$resCredito = mysqli_query($linkmulti, $sqlCredito);
-								while ($rowCredito = mysqli_fetch_row($resCredito)) {
+								while ($rowCredito = ($resCredito ? mysqli_fetch_row($resCredito) : null)) {
 									$numerocuenta[] = '2.99';
 									$nombrecuenta[] = 'CONSOLIDADO';
 									$numerocuentaaux[] = '2.99';
@@ -1904,7 +1904,7 @@ ini_set('max_execution_time', 1800);
 									}
 									$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
 									$resunieje = mysqli_query($linkmulti, $sqlunieje);
-									$rowunieje = mysqli_fetch_row($resunieje);
+									$rowunieje = ($resunieje ? mysqli_fetch_row($resunieje) : null);
 									$secpresupuestal[] = $rowunieje[0];
 									$vigenciagasto[] = $rowCredito[2];
 									$sector[] = 0;
@@ -1924,7 +1924,7 @@ ini_set('max_execution_time', 1800);
 							{
 								$sqlCredito = "SELECT valor, id_traslado, codigo_vigenciag, seccion_presupuestal, bpim, programatico FROM ccpet_traslados WHERE cuenta = '' AND fecha BETWEEN '$fechai' AND '$fechaf' AND vigencia = '$vigusu' AND estado != 'N' AND tipo = 'R'";
 								$resCredito = mysqli_query($linkmulti, $sqlCredito);
-								while ($rowCredito = mysqli_fetch_row($resCredito)) {
+								while ($rowCredito = ($resCredito ? mysqli_fetch_row($resCredito) : null)) {
 									$numerocuenta[] = '2.99';
 									$nombrecuenta[] = 'CONSOLIDADO';
 									$numerocuentaaux[] = '2.99';
@@ -1935,7 +1935,7 @@ ini_set('max_execution_time', 1800);
 									}
 									$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
 									$resunieje = mysqli_query($linkmulti, $sqlunieje);
-									$rowunieje = mysqli_fetch_row($resunieje);
+									$rowunieje = ($resunieje ? mysqli_fetch_row($resunieje) : null);
 									$secpresupuestal[] = $rowunieje[0];
 									$vigenciagasto[] = $rowCredito[2];
 									$sector[] = 0;
@@ -1959,7 +1959,7 @@ ini_set('max_execution_time', 1800);
 						$iter = "zebra1";
 						$iter2 = "zebra2";
 						$c = 0;
-						$totalcli = count($numerocuenta);
+						$totalcli = count(is_array($numerocuenta ?? null) ? $numerocuenta : []);
 						for ($xx = 0; $xx < $totalcli; $xx++) {
 							$c++;
 							$idtemporal++;
@@ -1979,8 +1979,8 @@ ini_set('max_execution_time', 1800);
 						$sqlver = "SELECT id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, sector, programatico, bpin, SUM(apropiacionini), SUM(apropiaciondef) FROM " . $_SESSION['tablatemporal'] . " GROUP BY codigocuenta, seccpresupuestal, programatico,bpin, vigenciagastos ORDER BY seccpresupuestal,vigenciagastos,id ASC";
 						//$sqlver="SELECT id, codigocuenta, nombrecuenta, seccpresupuestal, vigenciagastos, sector, programatico, bpin, apropiacionini, apropiaciondef FROM ".$_SESSION['tablatemporal']." ORDER BY seccpresupuestal,vigenciagastos,id ASC";
 						$resver = mysqli_query($linkbd, $sqlver);
-						$totalcli = mysqli_num_rows($resver);
-						while ($rowver = mysqli_fetch_row($resver)) {
+						$totalcli = ($resver ? mysqli_num_rows($resver) : 0);
+						while ($rowver = ($resver ? mysqli_fetch_row($resver) : null)) {
 							$c++;
 							$porcentaje = $c * 100 / $totalcli;
 							echo "
@@ -2101,7 +2101,7 @@ ini_set('max_execution_time', 1800);
 						}
 						$sqlredglobal = "SELECT codigo, base, nombre, tipo, usuario FROM redglobal ORDER BY id ASC";
 						$resredglobal = mysqli_query($linkbd, $sqlredglobal);
-						while ($rowredglobal = mysqli_fetch_row($resredglobal)) {
+						while ($rowredglobal = ($resredglobal ? mysqli_fetch_row($resredglobal) : null)) {
 							$c = $numid = 0;
 							echo "
 								<script>document.getElementById('titulogento').innerHTML='.: C. EJECUCI&Oacute;N DE GASTOS: $rowredglobal[2]';</script>";
@@ -2110,8 +2110,8 @@ ini_set('max_execution_time', 1800);
 							$maxVersion = ultimaVersionGastosCCPETmulti($rowredglobal[1], $rowredglobal[4]);
 							$sqlcta = "SELECT codigo,nombre FROM cuentasccpet WHERE version = '$maxVersion' AND municipio=1 AND tipo = 'C' ORDER BY id ASC";
 							$rescta = mysqli_query($linkmulti, $sqlcta);
-							$totalcli = mysqli_num_rows($rescta);
-							while ($rowcta = mysqli_fetch_row($rescta)) {
+							$totalcli = ($rescta ? mysqli_num_rows($rescta) : 0);
+							while ($rowcta = ($rescta ? mysqli_fetch_row($rescta) : null)) {
 								$numid++;
 								$c++;
 								//COMPROMISOS (RP)
@@ -2125,8 +2125,8 @@ ini_set('max_execution_time', 1800);
 										WHERE T1.vigencia = '$vigusu' AND NOT(T2.estado = 'N') AND T2.fecha BETWEEN '$fechai' AND '$fechaf' 
 										ORDER BY consvigencia";
 									$resrp = mysqli_query($linkmulti, $sqlrp);
-									$totalcx = mysqli_num_rows($resrp);
-									while ($rowrp = mysqli_fetch_row($resrp)) {
+									$totalcx = ($resrp ? mysqli_num_rows($resrp) : 0);
+									while ($rowrp = ($resrp ? mysqli_fetch_row($resrp) : null)) {
 										$cx++;
 										$numerocuenta[] = $rowcta[0];
 										$nombrecuenta[] = $rowcta[1];
@@ -2137,7 +2137,7 @@ ini_set('max_execution_time', 1800);
 										}
 										$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
 										$resunieje = mysqli_query($linkmulti, $sqlunieje);
-										$rowunieje = mysqli_fetch_row($resunieje);
+										$rowunieje = ($resunieje ? mysqli_fetch_row($resunieje) : null);
 										$secpresupuestal[] = $rowunieje[0];
 										if ($rowrp[9] == '') {
 											$vigenciagasto[] = 1;
@@ -2237,8 +2237,8 @@ ini_set('max_execution_time', 1800);
 										WHERE T2.vigencia='$vigusu' AND NOT(T2.estado='N' OR T2.estado='R') AND T2.fecha BETWEEN '$fechai' AND '$fechaf'
 										ORDER BY T1.id_orden";
 									$rescxp = mysqli_query($linkmulti, $sqlcxp);
-									$totalcx = mysqli_num_rows($rescxp);
-									while ($rowcxp = mysqli_fetch_row($rescxp)) {
+									$totalcx = ($rescxp ? mysqli_num_rows($rescxp) : 0);
+									while ($rowcxp = ($rescxp ? mysqli_fetch_row($rescxp) : null)) {
 										$cx++;
 										$numerocuenta[] = $rowcta[0];
 										$nombrecuenta[] = $rowcta[1];
@@ -2249,7 +2249,7 @@ ini_set('max_execution_time', 1800);
 										}
 										$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
 										$resunieje = mysqli_query($linkmulti, $sqlunieje);
-										$rowunieje = mysqli_fetch_row($resunieje);
+										$rowunieje = ($resunieje ? mysqli_fetch_row($resunieje) : null);
 										$secpresupuestal[] = $rowunieje[0];
 										if ($rowcxp[10] == '') {
 											$vigenciagasto[] = 1;
@@ -2349,8 +2349,8 @@ ini_set('max_execution_time', 1800);
 										WHERE T2.cuenta = '$rowcta[0]' AND T1.vigencia = '$vigusu' AND T3.estado != 'N' AND NOT(T1.estado='N' OR T1.estado='R') AND T2.estado = 'P' AND T3.fecha BETWEEN '$fechai' AND '$fechaf'
 										ORDER BY T1.nomina";
 									$rescxpnom = mysqli_query($linkmulti, $sqlcxpnom);
-									$totalcx = mysqli_num_rows($rescxpnom);
-									while ($rowcxpnom = mysqli_fetch_row($rescxpnom)) {
+									$totalcx = ($rescxpnom ? mysqli_num_rows($rescxpnom) : 0);
+									while ($rowcxpnom = ($rescxpnom ? mysqli_fetch_row($rescxpnom) : null)) {
 										$cx++;
 										$numerocuenta[] = $rowcta[0];
 										$nombrecuenta[] = $rowcta[1];
@@ -2361,7 +2361,7 @@ ini_set('max_execution_time', 1800);
 										}
 										$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
 										$resunieje = mysqli_query($linkmulti, $sqlunieje);
-										$rowunieje = mysqli_fetch_row($resunieje);
+										$rowunieje = ($resunieje ? mysqli_fetch_row($resunieje) : null);
 										$secpresupuestal[] = $rowunieje[0];
 										$vigenciagasto[] = 1;
 										if ($rowcxpnom[1] != '' && $rowcxpnom[1] != null && $rowcxpnom[1] != 0) {
@@ -2449,8 +2449,8 @@ ini_set('max_execution_time', 1800);
 										WHERE T1.cuentap = '$rowcta[0]' AND T3.vigencia='$vigusu' AND NOT(T2.estado='N') AND T2.fecha BETWEEN '$fechai' AND '$fechaf'
 										ORDER BY T1.id_orden";
 									$resegreso = mysqli_query($linkmulti, $sqlegreso);
-									$totalcx = mysqli_num_rows($resegreso);
-									while ($rowegreso = mysqli_fetch_row($resegreso)) {
+									$totalcx = ($resegreso ? mysqli_num_rows($resegreso) : 0);
+									while ($rowegreso = ($resegreso ? mysqli_fetch_row($resegreso) : null)) {
 										$cx++;
 										$numerocuenta[] = $rowcta[0];
 										$nombrecuenta[] = $rowcta[1];
@@ -2461,7 +2461,7 @@ ini_set('max_execution_time', 1800);
 										}
 										$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
 										$resunieje = mysqli_query($linkmulti, $sqlunieje);
-										$rowunieje = mysqli_fetch_row($resunieje);
+										$rowunieje = ($resunieje ? mysqli_fetch_row($resunieje) : null);
 										$secpresupuestal[] = $rowunieje[0];
 										if ($rowegreso[11] == '') {
 											$vigenciagasto[] = 1;
@@ -2569,8 +2569,8 @@ ini_set('max_execution_time', 1800);
 											WHERE T2.cuentap = '$rowcta[0]' AND T1.vigencia = '$vigusu' AND NOT(T1.estado='N' OR T1.estado='R') AND T1.fecha BETWEEN '$fechai' AND '$fechaf'";
 									}
 									$resegresonom = mysqli_query($linkmulti, $sqlegresonom);
-									$totalcx = mysqli_num_rows($resegresonom);
-									while ($rowegresonom = mysqli_fetch_row($resegresonom)) {
+									$totalcx = ($resegresonom ? mysqli_num_rows($resegresonom) : 0);
+									while ($rowegresonom = ($resegresonom ? mysqli_fetch_row($resegresonom) : null)) {
 										$cx++;
 										$numerocuenta[] = $rowcta[0];
 										$nombrecuenta[] = $rowcta[1];
@@ -2581,7 +2581,7 @@ ini_set('max_execution_time', 1800);
 										}
 										$sqlunieje = "SELECT id_unidad_ejecutora FROM pptoseccion_presupuestal WHERE estado = 'S' AND id_seccion_presupuestal = '$uniejecuaux'";
 										$resunieje = mysqli_query($linkmulti, $sqlunieje);
-										$rowunieje = mysqli_fetch_row($resunieje);
+										$rowunieje = ($resunieje ? mysqli_fetch_row($resunieje) : null);
 										$secpresupuestal[] = $rowunieje[0];
 										$vigenciagasto[] = 1;
 										if ($rowegresonom[2] != '' && $rowegresonom[2] != null && $rowegresonom[2] != 0) {
@@ -2645,7 +2645,7 @@ ini_set('max_execution_time', 1800);
 										}
 										$sqlrpnom = "SELECT rp FROM hum_nom_cdp_rp WHERE nomina = '$rowegresonom[1]'";
 										$resrpnom = mysqli_query($linkmulti, $sqlrpnom);
-										$rowrpnom = mysqli_fetch_row($resrpnom);
+										$rowrpnom = ($resrpnom ? mysqli_fetch_row($resrpnom) : null);
 										$numero_rp[] = $rowrpnom[0];
 										$tablasinfo[] = "Egreso Nomina No: $rowegresonom[0] (Mov: $rowegresonom[8], CXPN: $rowegresonom[1], RP: $rowrpnom[0])";
 										$porcentaje2 = $cx * 100 / $totalcx;
@@ -2678,7 +2678,7 @@ ini_set('max_execution_time', 1800);
 						}
 						echo "<script>document.getElementById('titulogento').innerHTML='.: C. EJECUCI&Oacute;N DE GASTOS';</script>";
 						$c = 0;
-						$totalcli = count($numerocuenta);
+						$totalcli = count(is_array($numerocuenta ?? null) ? $numerocuenta : []);
 						for ($xx = 0; $xx < $totalcli; $xx++) {
 							$c++;
 							$idtemporal++;
@@ -2707,8 +2707,8 @@ ini_set('max_execution_time', 1800);
 							GROUP BY codigocuenta, seccpresupuestal, programatico2, cpc2, fuente2, bpin, vigenciagastos
 							ORDER BY seccpresupuestal, vigenciagastos, id ASC";
 						$resver = mysqli_query($linkbd, $sqlver);
-						$totalcli = mysqli_num_rows($resver);
-						while ($rowver = mysqli_fetch_row($resver)) {
+						$totalcli = ($resver ? mysqli_num_rows($resver) : 0);
+						while ($rowver = ($resver ? mysqli_fetch_row($resver) : null)) {
 							$c++;
 							$porcentaje = $c * 100 / $totalcli;
 							$colorlinea = fcolorlinea($rowver[12], $rowver[13], $rowver[14]);

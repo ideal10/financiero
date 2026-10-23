@@ -3,7 +3,7 @@
     header("Content-Type: text/html;charset=uft8");
     require "comun.inc";
     require "funciones.inc";
-    session_start();
+    if (session_status() === PHP_SESSION_NONE) { session_start(); }
     $linkbd = conectar_v7();
     $linkbd -> set_charset("utf8");
     cargarcodigopag($_GET['codpag'],$_SESSION["nivel"]);
@@ -131,7 +131,7 @@
 						$iter = 'saludo1a';
 						$iter2 = 'saludo2';
 						$filas = 1;
-						while ($row = mysqli_fetch_row($resp))
+						while ($row = ($resp ? mysqli_fetch_row($resp) : null))
 						{
 							$idcta = $row[0];
 							$numfil = $filas;
