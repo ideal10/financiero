@@ -13,7 +13,7 @@
                 $data['botones'] = [
                     "guardar" => ["mostrar"=>true,"funcion"=>"save()"],
                     "buscar" => ["mostrar"=>true,"url"=>URL."/ccp-cdp-buscar"],
-                    "ventana" => ["mostrar"=>true,"url"=>URL."/ccp-principal"],
+                    "ventana" => ["mostrar"=>true,"url"=>URL."/principal/modulo/presupuesto-ccpet"],
                     "duplicar_ventana" => ["mostrar"=>true,"url"=>URL."/presupuesto/procesos/cdp/nomina/crear"],
                     "atras" => ["mostrar"=>true,"url"=>URL."/ccp-gestioncdp"],
                 ];
