@@ -6,7 +6,7 @@ require "comun.inc";
 require "funciones.inc";
 session_start();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 ?>
@@ -34,10 +34,10 @@ date_default_timezone_set("America/Bogota");
 
 <body>
 	<form action="" method="post" name="form2">
-		<?php if ($_POST[oculto] == "") {
-			$_POST[numpos] = 0;
-			$_POST[numres] = 10;
-			$_POST[nummul] = 0;
+		<?php if ($_POST['oculto'] == "") {
+			$_POST['numpos'] = 0;
+			$_POST['numres'] = 10;
+			$_POST['nummul'] = 0;
 		} ?>
 		<table class="inicio" style="width:99.4%;">
 			<tr>
@@ -46,26 +46,26 @@ date_default_timezone_set("America/Bogota");
 			</tr>
 			<tr>
 				<td class="saludo1" style="width:5cm">:: No. de Proceso u Objeto:</td>
-				<td style="width:35%"><input type="search" name="numero" id="numero" value="<?php echo $_POST[numero]; ?>" style="width:98%;"></td>
+				<td style="width:35%"><input type="search" name="numero" id="numero" value="<?php echo $_POST['numero']; ?>" style="width:98%;"></td>
 				<td class="saludo1" style="width:2cm">:: Vigencia:</td>
-				<td><input type="search" name="vigenciab" id="vigenciab" value="<?php echo $_POST[vigenciab]; ?>" style="width:50%;">&nbsp;&nbsp;<input type="button" name="bboton" onClick="limbusquedas();" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" /></td>
+				<td><input type="search" name="vigenciab" id="vigenciab" value="<?php echo $_POST['vigenciab']; ?>" style="width:50%;">&nbsp;&nbsp;<input type="button" name="bboton" onClick="limbusquedas();" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" /></td>
 			</tr>
 		</table>
 		<input type="hidden" name="oculto" id="oculto" value="1">
-		<input type="hidden" name="vigencia" value="<?php echo $_GET[vigencia] ?>">
-		<input type="hidden" name="numres" id="numres" value="<?php echo $_POST[numres]; ?>" />
-		<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST[numpos]; ?>" />
-		<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST[nummul]; ?>" />
+		<input type="hidden" name="vigencia" value="<?php echo $_GET['vigencia'] ?>">
+		<input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres']; ?>" />
+		<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos']; ?>" />
+		<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul']; ?>" />
 		<div class="subpantalla" style="height:86%; width:99%; overflow-x:hidden;">
 			<?php
-			$_POST[vigenciab] = $_GET[vigencia];
+			$_POST['vigenciab'] = $_GET['vigencia'];
 			$crit1 = "";
 			$crit2 = " ";
-			if ($_POST[numero] != "") {
+			if ($_POST['numero'] != "") {
 				$crit1 = "AND contraprocesos.idproceso LIKE '$_POST[numero]'";
 			}
 
-			if ($_POST[vigenciab] != "") {
+			if ($_POST['vigenciab'] != "") {
 				$crit2 = " and (contraprocesos.vigencia like '%$_POST[vigenciab]%')";
 			}
 
@@ -87,12 +87,12 @@ date_default_timezone_set("America/Bogota");
 					$i++;
 				}
 			}
-			$_POST[numtop] = $i;
-			$nuncilumnas = ceil($_POST[numtop] / $_POST[numres]);
+			$_POST['numtop'] = $i;
+			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 			$sqlr = "SELECT contraprocesos.idproceso,contraprocesos.vigencia,contraprocesos.objeto,contracontrato.valor_contrato FROM  contraprocesos,contracontrato, contrasoladquisiciones WHERE contraprocesos.estado='S' AND contracontrato.id_contrato=contraprocesos.idproceso AND contrasoladquisiciones.codsolicitud=contraprocesos.codsolicitud AND contrasoladquisiciones.coddestcompra='00' $crit1 $crit2 order by contraprocesos.idproceso LIMIT $_POST[numpos],$_POST[numres]";
 			$resp = mysql_query($sqlr, $linkbd);
 			$con = 1;
-			$numcontrol = $_POST[nummul] + 1;
+			$numcontrol = $_POST['nummul'] + 1;
 			if ($nuncilumnas == $numcontrol) {
 				$imagenforward = "<img src='imagenes/forward02.png' style='width:17px'>";
 				$imagensforward = "<img src='imagenes/skip_forward02.png' style='width:16px' >";
@@ -100,7 +100,7 @@ date_default_timezone_set("America/Bogota");
 				$imagenforward = "<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
 				$imagensforward = "<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
 			}
-			if ($_POST[numpos] == 0) {
+			if ($_POST['numpos'] == 0) {
 				$imagenback = "<img src='imagenes/back02.png' style='width:17px'>";
 				$imagensback = "<img src='imagenes/skip_back02.png' style='width:16px'>";
 			} else {
@@ -114,27 +114,27 @@ date_default_timezone_set("America/Bogota");
 					<td class='submenu'>
 								<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
 									<option value='10'";
-			if ($_POST[renumres] == '10') {
+			if ($_POST['renumres'] == '10') {
 				echo 'selected';
 			}
 			echo ">10</option>
 									<option value='20'";
-			if ($_POST[renumres] == '20') {
+			if ($_POST['renumres'] == '20') {
 				echo 'selected';
 			}
 			echo ">20</option>
 									<option value='30'";
-			if ($_POST[renumres] == '30') {
+			if ($_POST['renumres'] == '30') {
 				echo 'selected';
 			}
 			echo ">30</option>
 									<option value='50'";
-			if ($_POST[renumres] == '50') {
+			if ($_POST['renumres'] == '50') {
 				echo 'selected';
 			}
 			echo ">50</option>
 									<option value='100'";
-			if ($_POST[renumres] == '100') {
+			if ($_POST['renumres'] == '100') {
 				echo 'selected';
 			}
 			echo ">100</option>
@@ -159,7 +159,7 @@ date_default_timezone_set("America/Bogota");
 				if ($numca > 0) {
 					if ($rowp[0] != $rowp[1]) {
 						$nomter = buscatercero($row[6]);
-						$con2 = $con + $_POST[numpos];
+						$con2 = $con + $_POST['numpos'];
 						echo "<tr class='$iter' style='text-transform:uppercase' onClick=\"javascript:ponprefijo('$row[0]')\" onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
 						<td>$con2</td>
 						<td><b>$row[0]</b></td>
@@ -169,7 +169,7 @@ date_default_timezone_set("America/Bogota");
 					}
 				} else {
 					$nomter = buscatercero($row[6]);
-					$con2 = $con + $_POST[numpos];
+					$con2 = $con + $_POST['numpos'];
 					echo "<tr class='$iter' style='text-transform:uppercase' onClick=\"javascript:ponprefijo('$row[0]')\" onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" >
 						<td>$con2</td>
 						<td><b>$row[0]</b></td>
@@ -182,7 +182,7 @@ date_default_timezone_set("America/Bogota");
 				$iter = $iter2;
 				$iter2 = $aux;
 			}
-			if ($_POST[numtop] == 0) {
+			if ($_POST['numtop'] == 0) {
 				echo "
 						<table class='inicio'>
 							<tr>
@@ -221,7 +221,7 @@ date_default_timezone_set("America/Bogota");
 						</table>";
 			?>
 		</div>
-		<input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST[numtop]; ?>" />
+		<input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST['numtop']; ?>" />
 	</form>
 </body>
 

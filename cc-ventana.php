@@ -50,14 +50,14 @@ require "funciones.inc";
 		<div class="subpantalla" style="height:84.5%; width:99.6%; overflow-x:hidden;">
 			<?php
 			$oculto = $_POST['oculto'];
-			if ($_POST[oculto]) {
+			if ($_POST['oculto']) {
 				$linkbd = conectar_bd();
 				$crit1 = " ";
 				$crit2 = " ";
-				if ($_POST[nombre] != "") {
-					$crit1 = " and (centrocosto.nombre like '%" . $_POST[nombre] . "%' ) ";
+				if ($_POST['nombre'] != "") {
+					$crit1 = " and (centrocosto.nombre like '%" . $_POST['nombre'] . "%' ) ";
 				}
-				if ($_POST[documento] != "") {
+				if ($_POST['documento'] != "") {
 					$crit2 = " and centrocosto.id_cc like '%$_POST[documento]%' ";
 				}
 				//sacar el consecutivo 

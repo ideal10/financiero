@@ -40,32 +40,32 @@ session_start();
 			</tr>
 		</table>
 		<input name="oculto" type="hidden" value="1">
-		<input name="iddel" id="iddel" type="hidden" value="<?php echo $_POST[iddel] ?>">
-		<input name="ocudel" id="ocudel" type="hidden" value="<?php echo $_POST[ocudel] ?>">
-		<input name="archdel" id="archdel" type="hidden" value="<?php echo $_POST[archdel] ?>">
-		<input name="nomdel" id="nomdel" type="hidden" value="<?php echo $_POST[nomdel] ?>">
-		<input name="idclase" id="idclase" type="hidden" value="<?php echo $_POST[idclase] ?>">
-		<input name="ocudelplan" id="ocudelplan" type="hidden" value="<?php echo $_POST[ocudelplan] ?>">
-		<input name="contador" id="contador" type="hidden" value="<?php echo $_POST[contador] ?>">
+		<input name="iddel" id="iddel" type="hidden" value="<?php echo $_POST['iddel'] ?>">
+		<input name="ocudel" id="ocudel" type="hidden" value="<?php echo $_POST['ocudel'] ?>">
+		<input name="archdel" id="archdel" type="hidden" value="<?php echo $_POST['archdel'] ?>">
+		<input name="nomdel" id="nomdel" type="hidden" value="<?php echo $_POST['nomdel'] ?>">
+		<input name="idclase" id="idclase" type="hidden" value="<?php echo $_POST['idclase'] ?>">
+		<input name="ocudelplan" id="ocudelplan" type="hidden" value="<?php echo $_POST['ocudelplan'] ?>">
+		<input name="contador" id="contador" type="hidden" value="<?php echo $_POST['contador'] ?>">
 		<div class="subpantallac5" style="height:86%; overflow-x:hidden;">
 			<?php
 			$oculto = $_POST['oculto'];
-			if ($_POST[oculto]) {
+			if ($_POST['oculto']) {
 				$linkbd = conectar_bd();
 				$crit1 = " ";
 				$crit2 = " ";
 				$crit3 = " ";
 				$hoy = date('Y-m-d');
-				if ($_POST[cevento] != "") {
-					$crit1 = "AND evento= ANY (SELECT valor_inicial FROM dominios WHERE nombre_dominio='TIPO_EVENTO_AG' AND descripcion_valor LIKE '%" . $_POST[cevento] . "%')";
+				if ($_POST['cevento'] != "") {
+					$crit1 = "AND evento= ANY (SELECT valor_inicial FROM dominios WHERE nombre_dominio='TIPO_EVENTO_AG' AND descripcion_valor LIKE '%" . $_POST['cevento'] . "%')";
 				}
-				if ($_POST[cdescripcio] != "") {
+				if ($_POST['cdescripcio'] != "") {
 					$crit2 = " AND descripcion LIKE '%$_POST[cdescripcio]%' ";
 				}
-				if ($_POST[cprioridad] != "") {
-					$crit3 = "AND prioridad= ANY (SELECT valor_inicial FROM dominios WHERE nombre_dominio='PRIORIDAD_EVENTOS_AG' AND descripcion_valor LIKE '%" . $_POST[cprioridad] . "%')";
+				if ($_POST['cprioridad'] != "") {
+					$crit3 = "AND prioridad= ANY (SELECT valor_inicial FROM dominios WHERE nombre_dominio='PRIORIDAD_EVENTOS_AG' AND descripcion_valor LIKE '%" . $_POST['cprioridad'] . "%')";
 				}
-				$sqlr = "SELECT fechaevento,horainicial,horafinal,evento,descripcion,prioridad,tiempoalerta,frecuencia FROM agenda WHERE usrecibe='" . $_SESSION[cedulausu] . "' AND estado='C' " . $crit1 . $crit2 . $crit3 . " ORDER BY fechaevento ASC";
+				$sqlr = "SELECT fechaevento,horainicial,horafinal,evento,descripcion,prioridad,tiempoalerta,frecuencia FROM agenda WHERE usrecibe='" . $_SESSION['cedulausu'] . "' AND estado='C' " . $crit1 . $crit2 . $crit3 . " ORDER BY fechaevento ASC";
 				$res = mysql_query($sqlr, $linkbd);
 				$iter = 'saludo1';
 				$iter2 = 'saludo2';

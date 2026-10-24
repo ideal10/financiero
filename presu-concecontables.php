@@ -4,7 +4,7 @@ require "comun.inc";
 require "funciones.inc";
 session_start();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 ?>
@@ -72,14 +72,14 @@ date_default_timezone_set("America/Bogota");
 	<?php
 	$vigencia = date(Y);
 	$linkbd = conectar_bd();
-	if (!$_POST[oculto]) {
+	if (!$_POST['oculto']) {
 		$fec = date("d/m/Y");
-		$_POST[fecha] = $fec;
-		$_POST[vigencia] = $vigencia;
-		$_POST[valoradicion] = 0;
-		$_POST[valorreduccion] = 0;
-		$_POST[valortraslados] = 0;
-		$_POST[valor] = 0;
+		$_POST['fecha'] = $fec;
+		$_POST['vigencia'] = $vigencia;
+		$_POST['valoradicion'] = 0;
+		$_POST['valorreduccion'] = 0;
+		$_POST['valortraslados'] = 0;
+		$_POST['valor'] = 0;
 	}
 	?>
 	<form name="form2" method="post" action="">

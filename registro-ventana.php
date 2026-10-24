@@ -45,7 +45,7 @@ require "funciones.inc";
 				<td><input name="numero" type="text" value="" size="40" onKeyPress="javascript:return solonumeros(event)">
 				</td>
 				<td><input type="submit" name="Submit" value="Buscar">
-					<input name="vigencia" type="hidden" value="<?php echo $_GET[vigencia] ?>">
+					<input name="vigencia" type="hidden" value="<?php echo $_GET['vigencia'] ?>">
 					<input name="oculto" type="hidden" value="1">
 				</td>
 			</tr>
@@ -59,8 +59,8 @@ require "funciones.inc";
 			$linkbd = conectar_bd();
 			$crit1 = " ";
 			$crit2 = " ";
-			if ($_POST[numero] != "") {
-				$crit1 = " and (pptorp.consvigencia like '%" . $_POST[numero] . "%') ";
+			if ($_POST['numero'] != "") {
+				$crit1 = " and (pptorp.consvigencia like '%" . $_POST['numero'] . "%') ";
 			}
 			$crit2 = " and  pptorp.vigencia=$_GET[vigencia] and  pptocdp.vigencia=$_GET[vigencia]";
 			$sqlr = "select pptorp.vigencia,pptorp.consvigencia,pptocdp.objeto,pptorp.estado,pptocdp.consvigencia,pptorp.valor,pptorp.saldo,pptorp.tercero from pptorp,pptocdp where pptorp.estado='S' and pptorp.idcdp=pptocdp.consvigencia " . $crit1 . $crit2 . "  order by pptorp.vigencia,pptorp.consvigencia,pptocdp.objeto,pptorp.estado";

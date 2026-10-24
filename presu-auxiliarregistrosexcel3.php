@@ -27,7 +27,7 @@
     $objPHPExcel->setActiveSheetIndex(0)->setCellValue('A1', $rs." - ".$nit);
     
     $objPHPExcel->getActiveSheet()->mergeCells('A2:L2');
-	$objPHPExcel->setActiveSheetIndex(0)->setCellValue('A2', 'AUXILIAR DE COMPROMISOS - Periodo: '.$_POST[fechaini].' - '.$_POST[fechafin]);
+	$objPHPExcel->setActiveSheetIndex(0)->setCellValue('A2', 'AUXILIAR DE COMPROMISOS - Periodo: '.$_POST['fechaini'].' - '.$_POST['fechafin']);
 
 	$objFont=$objPHPExcel->getActiveSheet()->getStyle('A1:A2')->getFont();
 	$objFont->setName('Courier New'); 
