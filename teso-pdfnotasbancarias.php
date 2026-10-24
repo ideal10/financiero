@@ -98,7 +98,7 @@ $pdf->SetAutoPageBreak(true,20);
 $pdf->SetY(50);   
 $con=0;
 
-while ($con<count($_POST['dccs']))
+while ($con<count((array) $_POST['dccs']))
 
 {	if ($con%2==0)
 	{$pdf->SetFillColor(245,245,245);

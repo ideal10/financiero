@@ -312,7 +312,7 @@ $nreg=$row[0];
 		  //$sqlr="select *from tesoordenpago_det where id_orden=$_POST[orden] ";
 			//	$resp2 = mysql_query($sqlr,$linkbd);
 				//while($row2=mysql_fetch_row($resp2))
-				for($y=0;$y<count($_POST['decuentas']);$y++)								 
+				for($y=0;$y<count((array) $_POST['decuentas']);$y++)								 
 				 {
 	  			
 			/*	$sqlr="UPDATE  pptocuentaspptoinicial SET pagos=pagos+".$_POST[devalores][$y]." where vigencia=".$vigusu." and cuenta='".$_POST[derecursos][$y]."'";				
@@ -332,7 +332,7 @@ $nreg=$row[0];
 		 // $sqlr="select *from tesoordenpago_det where id_orden=$_POST[orden] ";
 			//	$resp2 = mysql_query($sqlr,$linkbd);
 				//while($row2=mysql_fetch_row($resp2))
-				for($y=0;$y<count($_POST['decuentas']);$y++)				
+				for($y=0;$y<count((array) $_POST['decuentas']);$y++)				
 				 {
 					if($_POST['tedet'][$y]!='D' and $_POST['tedet'][$y]!='SE' and $_POST['tedet'][$y]!='PE' and $_POST['tedet'][$y]!='N')
 					//if($_POST[tedet][$y]=='N')

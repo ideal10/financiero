@@ -749,7 +749,7 @@ date_default_timezone_set("America/Bogota");
 				}
 
 				$xx = 0;
-				$varconta = count($_POST['dvigencias']);
+				$varconta = count((array) $_POST['dvigencias']);
 				$xy = 0;
 				while ($xx < $varconta) {
 					$sumatotal = 0;

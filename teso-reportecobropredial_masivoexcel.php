@@ -37,7 +37,7 @@
 	$linkbd=conectar_bd();
 	
 	
-	$varconta= count($_POST['dvigencias']);
+	$varconta= count((array) $_POST['dvigencias']);
 	$ejem=2;
 	$xx=1;
 	$i=3;

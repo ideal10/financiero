@@ -287,7 +287,7 @@ session_start();
 					// $sqlr="select *from tesoordenpago_det where id_orden=$_POST[orden] ";
 					//	$resp2 = mysql_query($sqlr,$linkbd);
 					//while($row2=mysql_fetch_row($resp2))
-					for ($y = 0; $y < count($_POST['tedet']); $y++) {
+					for ($y = 0; $y < count((array) $_POST['tedet']); $y++) {
 						//********************** TIPO N NOMINA **************************************
 						if ($_POST['tedet'][$y] == 'N') {
 							//*** BUSCAR NOMINA

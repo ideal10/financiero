@@ -592,7 +592,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 									<?php
 									$totaldes = 0;
 									//		echo "v:".$_POST[valor];
-									for ($x = 0; $x < count($_POST['ddescuentos']); $x++) {
+									for ($x = 0; $x < count((array) $_POST['ddescuentos']); $x++) {
 										echo "<tr><td class='saludo2'><input name='dndescuentos[]' value='" . $_POST['dndescuentos'][$x] . "' type='text' size='100' readonly><input name='ddescuentos[]' value='" . $_POST['ddescuentos'][$x] . "' type='hidden'></td>";
 										echo "<td class='saludo2'><input name='dporcentajes[]' value='" . $_POST['dporcentajes'][$x] . "' type='text' size='5' readonly></td>";
 										echo "<td class='saludo2'><input name='ddesvalores[]' value='" . ($_POST['ddesvalores'][$x]) . "' type='text' size='15' readonly></td><td class='saludo2'><a href='#' onclick='eliminard($x)'><img src='imagenes/del.png'></a></td></tr>";
@@ -708,7 +708,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 						</tr>
 						<?php
 						$_POST['totalc'] = 0;
-						for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 							$chk = '';
 							$ch = esta_en_array($_POST['rubros'], $_POST['dcuentas'][$x]);
 							if ($ch == '1') {
@@ -765,8 +765,8 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 							$_POST['idcomp'] = $idcomp;
 							echo "<input type='hidden' name='ncomp' value='$idcomp'>";
 							//******************* DETALLE DEL COMPROBANTE CONTABLE  *********************
-							for ($y = 0; $y < count($_POST['rubros']); $y++) {
-								for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+							for ($y = 0; $y < count((array) $_POST['rubros']); $y++) {
+								for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 									if ($_POST['dcuentas'][$x] == $_POST['rubros'][$y]) {
 										//***BUSCAR CUENTA PPTAL ***************
 										$sqlr = "select codconcepago,codconcecausa,nomina from pptocuentas where cuenta=" . $_POST['dcuentas'][$x] . " and vigencia=" . $_SESSION['vigencia'];
@@ -809,8 +809,8 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 
 
 							//**************PPTO AFECTAR LAS CUENTAS PPTALES CAMPO CxP
-							for ($y = 0; $y < count($_POST['rubros']); $y++) {
-								for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+							for ($y = 0; $y < count((array) $_POST['rubros']); $y++) {
+								for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 									if ($_POST['dcuentas'][$x] == $_POST['rubros'][$y]) {
 										$sqlr = "update pptocuentaspptoinicial set cxp=cxp+" . $_POST['dvalores'][$x] . " where cuenta=" . $_POST['dcuentas'][$x] . " ";
 										$res = mysql_query($sqlr, $linkbd);

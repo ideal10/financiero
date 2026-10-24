@@ -657,7 +657,7 @@ if ($_POST['oculto'] == '3') {
 		$_POST['totalc'] = 0;
 		$iter = 'saludo1a';
 		$iter2 = 'saludo2';
-		for ($x = 0; $x < count($_POST['dcc']); $x++) {
+		for ($x = 0; $x < count((array) $_POST['dcc']); $x++) {
 			$chk = '';
 			$ch = esta_en_array($_POST['dcc'], $_POST['dcc'][$x]);
 			if ($ch == '1') {
@@ -757,7 +757,7 @@ if ($_POST['oculto'] == '2') {
 				echo "<input type='hidden' name='ncomp' value='$idcomp'>";
 				//******************* DETALLE DEL COMPROBANTE CONTABLE  *********************
 
-				for ($y = 0; $y < count($_POST['dcc']); $y++) {
+				for ($y = 0; $y < count((array) $_POST['dcc']); $y++) {
 					//CONTABILIZACION
 					$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('37 $consec','$_POST[banco]','" . $_POST['tercero'] . "','" . $_POST['dcc'][$y] . "','Egreso caja menor " . $_POST['dnombreCc'][$y] . "','',0," . $_POST['dvalor'][$y] . ",'1','" . $_POST['vigencia'] . "')";
 					mysqli_query($linkbd_V7, $sqlr);
@@ -792,7 +792,7 @@ if ($_POST['oculto'] == '2') {
 					echo "</pre></center></td></tr></table>";
 				} else {
 
-					for ($y = 0; $y < count($_POST['dcc']); $y++) {
+					for ($y = 0; $y < count((array) $_POST['dcc']); $y++) {
 						$sqlr = "insert into tesoegresocajamenor_det (id_egreso,cuentap,cc,valor,estado) values ($consec,'','" . $_POST['dcc'][$y] . "'," . $_POST['dvalor'][$y] . ",'S')";
 						//echo "<br>".$sqlr;
 						mysqli_query($linkbd_V7, $sqlr);

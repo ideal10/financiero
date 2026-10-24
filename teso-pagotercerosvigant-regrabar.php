@@ -609,7 +609,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 					$linkbd = conectar_bd();
 					ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
 					$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-					for ($x = 0; $x < count($_POST['ddescuentos']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['ddescuentos']); $x++) {
 						$tm = strlen($_POST['ddescuentos'][$x]);
 						if (substr($_POST['ddescuentos'][$x], 0, 1) == 'R') {
 							// $sqlr="select *from tesoretenciones_det where codigo='".$_POST[ddescuentos][$x]."' ";
@@ -748,7 +748,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 						$sqlr = "insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($_POST[idcomp] ,15,'$fechaf','$_POST[concepto]',0,$totalpagar,$totalpagar,0,'$esta')";
 						mysql_query($sqlr, $linkbd);
 						//echo "<br>C:".count($_POST[mddescuentos]);
-						for ($x = 0; $x < count($_POST['ddescuentos']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['ddescuentos']); $x++) {
 							$sqlr = "insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('15 $_POST[idcomp]','" . $_POST['dcontable'][$x] . "','" . $_POST['tercero'] . "','" . $_POST['cc'] . "','PAGO RECAUDO A VIG ANTERIOR MES " . $meses[$_POST['mes']] . "','$_POST[ncheque]$_POST[ntransfe]'," . $_POST['dvalores'][$x] . ",0,'$esta','" . $vigusu . "')";
 							//	echo "$sqlr <br>";
 							mysql_query($sqlr, $linkbd);

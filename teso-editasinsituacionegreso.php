@@ -299,7 +299,7 @@ date_default_timezone_set("America/Bogota");
 				</tr>
 				<?php
 				$_POST['totalc'] = 0;
-				for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 					$chk = '';
 					$ch = esta_en_array($_POST['rubros'], $_POST['dcuentas'][$x]);
 					if ($ch == '1') {
@@ -373,7 +373,7 @@ date_default_timezone_set("America/Bogota");
 			$sqlr = "insert into  pptocomprobante_cab (numerotipo,tipo_comp,fecha,concepto,vigencia,total_debito,total_credito, diferencia,estado) values($consec,21,'$fechaf','INGRESOS SSF $_POST[concepto]',$_POST[vigencia],0,0,0,'$_POST[estadoc]')";
 			mysql_query($sqlr, $linkbd);
 			//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
-			for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+			for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 				//***** BUSQUEDA INGRESO ********
 				$sqlri = "Select * from tesoingresossf_det where codigo='" . $_POST['dcoding'][$x] . "' and vigencia=$_POST[vigencia]";
 				$res2 = mysql_query($sqlri, $linkbd);
@@ -403,7 +403,7 @@ date_default_timezone_set("America/Bogota");
 			mysql_query($sqlr, $linkbd);
 			$idrec = $consec;
 			//************** insercion de consignaciones **************
-			for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+			for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 				$sqlr = "insert into tesossfingreso_det (id_recaudo,ingreso,valor,estado) values($consec,'" . $_POST['dcoding'][$x] . "'," . $_POST['dvalores'][$x] . ",'S')";
 				if (!mysql_query($sqlr, $linkbd)) {
 					echo "<table ><tr><td class='saludo1'><center><font color=blue><img src='imagenes/alert.png'> Manejador de Errores de la Clase BD<br><font size=1></font></font><br><p align=center>No se pudo ejecutar la petici�n: <br><font color=red><b>$sqlr</b></font></p>";

@@ -524,7 +524,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 						<?php
 						$_POST['totalc'] = 0;
 
-						for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 
 							echo "<tr><td class='saludo2'><input name='dcuentas[]' value='" . $_POST['dcuentas'][$x] . "' type='text' size='40' readonly></td><td class='saludo2'><input name='dncuentas[]' value='" . $_POST['dncuentas'][$x] . "' type='text' size='80' readonly></td><td class='saludo2'><input name='drecursos[]' value='" . $_POST['drecursos'][$x] . "' type='text' readonly></td><td class='saludo2'><input name='dvalores[]' value='" . $_POST['dvalores'][$x] . "' type='text' size='20'  readonly></td><td class='saludo2'><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td></tr>";
 							$_POST['totalc'] = $_POST['totalc'] + $_POST['dvalores'][$x];
@@ -575,7 +575,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 							//echo "<input type='hidden' name='ncomp' value='$idcomp'>";
 							//******************* DETALLE DEL COMPROBANTE CONTABLE  *********************
 							if ($_POST['causacion'] != '2') {
-								for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+								for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 									//***BUSCAR CUENTA PPTAL ***************
 									$sqlr = "select codconcepago,codconcecausa,nomina from pptocuentas where cuenta='" . $_POST['dcuentas'][$x] . "' and (vigencia=" . $vigusu . " or vigenciaf=$vigusu)";
 									$resp = mysql_query($sqlr, $linkbd);

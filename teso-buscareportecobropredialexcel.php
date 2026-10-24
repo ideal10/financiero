@@ -79,7 +79,7 @@
 
 	$i = 4;
 
-	for($x = 0; $x < count($_POST['codcatastral']); $x++ )
+	for($x = 0; $x < count((array) $_POST['codcatastral']); $x++ )
 	{
 		$objPHPExcel->setActiveSheetIndex(0)
 		

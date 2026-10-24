@@ -21,7 +21,7 @@
 	// Agregar Informacion
     $xy=4;
     
-    for ($x=0 ; $x < count($_POST['conexogena']) ; $x++)
+    for ($x=0 ; $x < count((array) $_POST['conexogena']) ; $x++)
 	{
 			
 			$filbor="A".$xy.":J".$xy;

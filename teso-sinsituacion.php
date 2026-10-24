@@ -445,7 +445,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 						<?php
 						}
 						$_POST['totalc'] = 0;
-						for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 							echo "<tr>
 		 		<td style='width:5%;' class='saludo1'>
 		 			<input name='dcoding[]' value='" . $_POST['dcoding'][$x] . "' style='width:100%;' type='text' >
@@ -507,7 +507,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 					$sqlr = "insert into  pptocomprobante_cab (numerotipo,tipo_comp,fecha,concepto,vigencia,total_debito,total_credito,diferencia,estado) values($consec,21,'$fechaf','INGRESOS SSF $_POST[concepto]',$_POST[vigencia],0,0,0,'$_POST[estadoc]')";
 					mysql_query($sqlr, $linkbd);
 					//******************* DETALLE DEL COMPROBANTE CONTABLE *********************
-					for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 						//***** BUSQUEDA INGRESO ********
 						$sqlri = "Select * from tesoingresossf_det where codigo='" . $_POST['dcoding'][$x] . "' and vigencia=$vigusu";
 						$res2 = mysql_query($sqlri, $linkbd);
@@ -552,7 +552,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 					$idrec = mysql_insert_id();
 					//echo "Conc: $sqlr <br>";
 					//************** insercion de consignaciones **************
-					for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
 						$sqlr = "insert into tesossfingreso_det (id_recaudo,ingreso,valor,estado) values($idrec,'" . $_POST['dcoding'][$x] . "'," . $_POST['dvalores'][$x] . ",'S')";
 						if (!mysql_query($sqlr, $linkbd)) {
 							echo "

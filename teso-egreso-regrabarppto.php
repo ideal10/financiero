@@ -517,7 +517,7 @@ session_start();
 						<?php
 						$_POST['totalc'] = 0;
 
-						for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 
 							echo "<tr><td class='saludo2'><input name='dcuentas[]' value='" . $_POST['dcuentas'][$x] . "' type='text' size='40' readonly></td><td class='saludo2'><input name='dncuentas[]' value='" . $_POST['dncuentas'][$x] . "' type='text' size='80' readonly></td><td class='saludo2'><input name='drecursos[]' value='" . $_POST['drecursos'][$x] . "' type='text' readonly></td><td class='saludo2'><input name='dvalores[]' value='" . $_POST['dvalores'][$x] . "' type='text' size='20'  readonly></td><td class='saludo2'><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></td></tr>";
 							$_POST['totalc'] = $_POST['totalc'] + $_POST['dvalores'][$x];
@@ -561,7 +561,7 @@ session_start();
 						//echo "<input type='hidden' name='ncomp' value='$idcomp'>";
 						//******************* DETALLE DEL COMPROBANTE CONTABLE  *********************
 
-						for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 							//***BUSCAR CUENTA PPTAL ***************
 							$sqlr = "insert into  pptocomprobante_det (cuenta,tercero,detalle,valdebito,valcredito,estado,vigencia,tipo_comp,numerotipo) values('" . $_POST['dcuentas'][$x] . "','" . $_POST['tercero'] . "','CxP '," . $_POST['dvalores'][$x] . ",0,'$estado','$_POST[vigencia]',8,'$_POST[idcomp]')";
 							mysql_query($sqlr, $linkbd);

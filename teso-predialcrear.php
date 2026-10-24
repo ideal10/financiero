@@ -689,7 +689,7 @@ session_start();
 							echo "</pre></center></td></tr></table>";
 						} else {
 							echo "<table class='inicio'><tr><td class='saludo1'><center>Se ha Creado el Predio con Exito <img src='imagenes\confirm.png'></center></td></tr></table>";
-							$tam = count($_POST['valores']);
+							$tam = count((array) $_POST['valores']);
 							for ($i = 0; $i < $_POST['tot']; $i++) {
 
 								$ords = '';

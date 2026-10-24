@@ -472,7 +472,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 							$_POST['totalpred'] = 0;
 						}
 						//if($_POST[oculto]==1){
-						for ($i = 0; $i < count($_POST['codcatastral']); $i++) {
+						for ($i = 0; $i < count((array) $_POST['codcatastral']); $i++) {
 							$arregloFinal = generaReporteSinPagos($_POST['codcatastral'][$i], $vigencia);
 							$codcasarr = explode("-", limpiaNumero($_POST['codcatastral'][$i]));
 							$codcas = $codcasarr[0];

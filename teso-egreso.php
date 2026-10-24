@@ -860,7 +860,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 								$_POST['token'] = 0;
 								$iter = 'saludo1a';
 								$iter2 = 'saludo2';
-								for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+								for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 									$chs = '';
 									$chk = '';
 									// echo "a".$_POST[dcuentas][$x];
@@ -1120,7 +1120,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 								$co = 'saludo1';
 								$co2 = 'saludo2';
 								$sumabase = 0;
-								for ($x = 0; $x < count($_POST['pvalores']); $x++) {
+								for ($x = 0; $x < count((array) $_POST['pvalores']); $x++) {
 									$valoranterior = 0;
 									$chkpag = '';
 									$ch = esta_en_array($_POST['pagos'], $_POST['pcxp'][$x]);
@@ -1275,7 +1275,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 							</tr>
 							<?php
 							$totaldes = 0;
-							for ($x = 0; $x < count($_POST['ddescuentos']); $x++) {
+							for ($x = 0; $x < count((array) $_POST['ddescuentos']); $x++) {
 								echo "
 								<input type='hidden' name='dndescuentos[]' value='" . $_POST['dndescuentos'][$x] . "'>
 								<input type='hidden' name='ddescuentos[]' value='" . $_POST['ddescuentos'][$x] . "' >
@@ -1333,7 +1333,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 				$_POST['sinConta'] = array();
 				$_POST['conceptosContables'] = array();
 				$nametab = '';
-				for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 					$sq = "SELECT regalias FROM pptocuentas WHERE cuenta='" . $_POST['dcuentas'][$x] . "'";
 					$r = mysql_query($sq, $linkbd);
 					$row = mysql_fetch_row($r);
@@ -1350,7 +1350,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 						$nametab = "tabgroup1";
 					}
 				}
-				if (count($_POST['sinConta']) != '0') {
+				if (count((array) $_POST['sinConta']) != '0') {
 				?>
 					<div class="tab">
 						<input type="radio" id="tab-6" name="tabgroup1" value="6" <?php echo $check6; ?>>
@@ -1370,7 +1370,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 								<?php
 								$iter = 'saludo1a';
 								$iter2 = 'saludo2';
-								for ($x = 0; $x < count($_POST['sinConta']); $x++) {
+								for ($x = 0; $x < count((array) $_POST['sinConta']); $x++) {
 									echo "
 										<tr  class='$iter' style=\"cursor: hand\" ondblclick=\"direccionaCuentaGastos('" . $_POST['sinConta'][$x] . "')\"  onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 					onMouseOut=\"this.style.backgroundColor=anterior\" style='text-transform:uppercase'>
@@ -1400,7 +1400,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 				}
 				$_POST['conceptosHermanos'] = array();
 				$_POST['nombreConceptosHermanos'] = array();
-				for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 					$sqlrH = "SELECT CH.codigo, C.nombre FROM conceptoscontableshermanos CH, conceptoscontables C WHERE CH.asociado_a='" . $_POST['conceptosContables'][$_POST['dcuentas'][$x]] . "' AND C.modulo = CH.modulo AND C.tipo = CH.tipo AND C.codigo = CH.codigo";
 					$res = mysqli_query($linkbd_v7, $sqlrH);
 					while ($row = mysqli_fetch_row($res)) {
@@ -1408,7 +1408,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 						$_POST['nombreConceptosHermanos'][] = $row[1];
 					}
 				}
-				$totConcepto = count($_POST['conceptosHermanos']);
+				$totConcepto = count((array) $_POST['conceptosHermanos']);
 				if ($totConcepto > 0) {
 				?>
 					<div class="tab">
@@ -1598,7 +1598,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 					$_POST['totalc'] = 0;
 					$iter = 'saludo1a';
 					$iter2 = 'saludo2';
-					for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 						$chk = '';
 						// echo "a".$_POST[dcuentas][$x];
 						$ch = esta_en_array($_POST['rubros'], $_POST['dcuentas'][$x]);
@@ -1692,7 +1692,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 						if ($_POST['selectipo'] == 'servicio') {
 							$aumenta = 0;
 							$pagos = "";
-							for ($i = 0; $i < count($_POST['posicion']); $i++) {
+							for ($i = 0; $i < count((array) $_POST['posicion']); $i++) {
 								if (isset($_POST['poscheck'][$i])) {
 									if (($_POST['poscheck'][$i] == '' || $_POST['poscheck'][$i] == '1') && $_POST['bloqueos'][$i] != '1') {
 										$sql = "UPDATE inv_servicio_det SET estado='P' WHERE codcompro='$_POST[servicio]' AND numpago='" . $_POST['posicion'][$i] . "' ";
@@ -1717,11 +1717,11 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 							}
 						}
 						$arreglocuenta = array();
-						for ($j = 0; $j < count($_POST['dcuentas']); $j++) {
+						for ($j = 0; $j < count((array) $_POST['dcuentas']); $j++) {
 							if ($opcion == "1") {
 								$valneto = 0;
 								if ($_POST['valor'] > 0) {
-									for ($x = 0; $x < count($_POST['dndescuentos']); $x++) {
+									for ($x = 0; $x < count((array) $_POST['dndescuentos']); $x++) {
 										$dd = $_POST['ddescuentos'][$x];
 
 										$sqlr = "select * from tesoretenciones_det,tesoretenciones where tesoretenciones_det.codigo=tesoretenciones.id and tesoretenciones.id='" . $dd . "'";
@@ -1844,8 +1844,8 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 
 						if ($_POST['causacion'] != '2') {
 							//******************* DETALLE DEL COMPROBANTE CONTABLE  *********************
-							for ($y = 0; $y < count($_POST['rubros']); $y++) {
-								for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+							for ($y = 0; $y < count((array) $_POST['rubros']); $y++) {
+								for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 									if ($_POST['dcuentas'][$x] == $_POST['rubros'][$y]) {
 										//***BUSCAR CUENTA PPTAL ***************
 										if ($_POST['dregalias'][$x] == 'S') {
@@ -1964,9 +1964,9 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 
 						}
 
-						for ($y = 0; $y < count($_POST['rubros']); $y++) //**************PPTO AFECTAR LAS CUENTAS PPTALES CAMPO CxP
+						for ($y = 0; $y < count((array) $_POST['rubros']); $y++) //**************PPTO AFECTAR LAS CUENTAS PPTALES CAMPO CxP
 						{
-							for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+							for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 								if ($_POST['dcuentas'][$x] == $_POST['rubros'][$y]) {
 									$sqlr2 = "update pptorp_detalle set saldo=saldo-" . $_POST['dvalores'][$x] . " where cuenta='" . $_POST['dcuentas'][$x] . "' and consvigencia=" . $_POST['rp'] . " and vigencia=" . $vigusu . " and tipo_mov='201'";
 									$res2 = mysql_query($sqlr2, $linkbd);
@@ -1992,8 +1992,8 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 						mysql_query($sqlr, $linkbd);
 						$idorden = mysql_insert_id();
 						//****** DETALLE ORDEN DE PAGO
-						for ($y = 0; $y < count($_POST['rubros']); $y++) {
-							for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+						for ($y = 0; $y < count((array) $_POST['rubros']); $y++) {
+							for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 								if ($_POST['dcuentas'][$x] == $_POST['rubros'][$y]) {
 									$sqlr = "insert into tesoordenpago_det (id_orden,cuentap,cc,valor,estado,tipo_mov) values ($idorden,'" . $_POST['dcuentas'][$x] . "','" . $_POST['cc'] . "'," . $_POST['dvalores'][$x] . ",'S','201')";
 									if (!mysql_query($sqlr, $linkbd)) {
@@ -2018,7 +2018,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 						$sqlr = "insert into tesoordenpago_almacen (id_orden,destino,vigencia) values ($idorden,'" . $_POST['destino'] . "',$vigusu)";
 						mysql_query($sqlr, $linkbd);
 						//****** ORDEN PAGO BASES RETENCION ****
-						for ($x = 0; $x < count($_POST['pcxp']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['pcxp']); $x++) {
 							$ch = esta_en_array($_POST['pagos'], $_POST['pcxp'][$x]);
 							if ($ch == '1') {
 								$sqlr = "insert into tesoordenpago_bases (id_orden,id_ordenbase,valor,vigencia) values ($idorden," . $_POST['pcxp'][$x] . "," . $_POST['pvalores'][$x] . ",'" . $vigusu . "')";
@@ -2037,7 +2037,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 						}
 
 						//****** RETENCIONES ORDEN DE PAGO 
-						for ($x = 0; $x < count($_POST['ddescuentos']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['ddescuentos']); $x++) {
 							$sqlr = "insert into tesoordenpago_retenciones_manual_automatico (id_orden,id_retencion,automatico) values ($idorden,'" . $_POST['ddescuentos'][$x] . "','" . $_POST['dmanual'][$x] . "')";
 							mysql_query($sqlr, $linkbd);
 
@@ -2101,7 +2101,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 					mysql_query($sqlr, $linkbd);
 					$sqlr = "update tesoordenpago_retenciones set estado='R' where id_orden='$_POST[cxp]'";
 					mysql_query($sqlr, $linkbd);
-					for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 						$sqlr = "update pptorp_det set valor=$_POST[dvalores][$x] where consvigencia='$_POST[rp]' and vigencia='$_POST[vigencia]' and tipo_mov='201'";
 						mysql_query($sqlr, $linkbd);
 					}
@@ -2111,7 +2111,7 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 					$sqlr = "insert into tesoordenpago(id_orden,fecha,vigencia,id_rp,cc,tercero,conceptorden,user,tipo_mov,estado) values ('$_POST[cxp]','$fechaf','$vigenciaReversion','$_POST[rp]','$_POST[ccR]','$_POST[terceroR]','$_POST[descripcion]','" . $_SESSION['nickusu'] . "','401','R')";
 					mysql_query($sqlr, $linkbd);
 
-					for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+					for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 						//$sqlr="insert into tesoordenpago_det_r (id_orden,vigencia,cuenta,fuente,valor) values ('$_POST[cxp]','$_POST[vigencia]','".$_POST[dcuentas][$x]."','".$_POST[drecursos][$x]."','".$_POST[dvalores][$x]."')";	
 						$sqlr = "insert into tesoordenpago_det(id_orden,cuentap,valor,vigencia,fuente,tipo_mov,estado) values('$_POST[cxp]','" . $_POST['dcuentas'][$x] . "','" . $_POST['dvalores'][$x] . "','$_POST[vigencia]','" . $_POST['drecursos'][$x] . "','401','R')";
 						mysql_query($sqlr, $linkbd);
@@ -2133,9 +2133,9 @@ OR inv_servicio.estado =  'P' ) AND contracontrato.codsolicitud=contrasoladquisi
 							}
 						}*/
 
-					for ($y = 0; $y < count($_POST['rubros']); $y++) //**************PPTO AFECTAR LAS CUENTAS PPTALES CAMPO CxP
+					for ($y = 0; $y < count((array) $_POST['rubros']); $y++) //**************PPTO AFECTAR LAS CUENTAS PPTALES CAMPO CxP
 					{
-						for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+						for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 							if ($_POST['dcuentas'][$x] == $_POST['rubros'][$y]) {
 								$sqlr2 = "update pptorp_detalle set saldo=saldo+" . $_POST['dvalores'][$x] . " where cuenta='" . $_POST['dcuentas'][$x] . "' and consvigencia=" . $_POST['rp'] . " and vigencia=" . $vigusu . " and tipo_mov='201' ";
 								$res2 = mysql_query($sqlr2, $linkbd);

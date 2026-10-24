@@ -576,9 +576,9 @@ date_default_timezone_set("America/Bogota");
 						} //***fin condicion de total vigencias
 
 					} //****fin del while principal	
-					$_POST['contador'] = count($_POST['dcodcatas']);
+					$_POST['contador'] = count((array) $_POST['dcodcatas']);
 					$xx = 1;
-					$varconta = count($_POST['dvigencias']);
+					$varconta = count((array) $_POST['dvigencias']);
 					// echo "varc-".$varconta;
 					$xy = 0;
 					$iter = saludo1a;
@@ -638,7 +638,7 @@ date_default_timezone_set("America/Bogota");
 			$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 
 			$xy = 0;
-			$disc = count($_POST['dcodcatas']);
+			$disc = count((array) $_POST['dcodcatas']);
 			$nuevo = "";
 			$actual = "";
 			$id = $id + 1;

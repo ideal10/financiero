@@ -76,8 +76,8 @@
 	$objWorksheet->fromArray(array(utf8_encode('Nit Tercero'),utf8_encode('Razon Social'),'Cuenta',utf8_encode('Cuenta Contable'),utf8_encode('Estado'),utf8_encode('Tipo cuenta')),NULL,'A3');
 
 
-	if (count($_POST['nitercero'])>0) {
-		for ($i=0; $i < count($_POST['nitercero']); $i++) { 
+	if (count((array) $_POST['nitercero'])>0) {
+		for ($i=0; $i < count((array) $_POST['nitercero']); $i++) { 
 			$x=$i+4;
 			
 			$objWorksheet->fromArray(array($_POST['nitercero'][$i],$_POST['rasocial'][$i],$_POST['cuenta'][$i],$_POST['cuentacont'][$i],$_POST['cuentaban'][$i],$_POST['tipocuenta'][$i]),NULL,'A'.$x);

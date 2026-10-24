@@ -757,7 +757,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						$numrecibo = $fila[0];
 						$sql = "DELETE FROM tesoreciboscaja_det WHERE id_recibos='$numrecibo'";
 						mysql_query($sql, $linkbd);
-						for ($i = 0; $i < count($_POST['dpredial']); $i++) {
+						for ($i = 0; $i < count((array) $_POST['dpredial']); $i++) {
 							$sqlr = "SELECT tasav,predial,intpredial,bomberil,intbomb,medioambiente,intmedioambiente,descuentos,totaliquidavig FROM tesoliquidapredial_det WHERE idpredial='$_POST[numpredial]' AND vigliquidada='" . $_POST['dvigencias'][$i] . "' ";
 							$result = mysql_query($sqlr, $linkbd);
 							$registros = mysql_fetch_row($result);
@@ -768,7 +768,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 							$sqlr = "UPDATE tesoliquidapredial_det SET tasav='" . $_POST['tasas'][$i] . "',predial='" . $_POST['dpredial'][$i] . "',intpredial='" . $_POST['dipredial'][$i] . "',bomberil='" . $_POST['dimpuesto1'][$i] . "',intbomb='" . $_POST['dinteres1'][$i] . "',medioambiente='" . $_POST['dimpuesto2'][$i] . "',intmedioambiente='" . $_POST['dinteres2'][$i] . "',descuentos='" . $_POST['ddescuentos'][$i] . "',totaliquidavig='" . $_POST['davaluos'][$i] . "' WHERE idpredial='$_POST[numpredial]' AND vigliquidada='" . $_POST['dvigencias'][$i] . "' ";
 							mysql_query($sqlr, $linkbd);
 
-							if ($i == count($_POST['dpredial']) - 1) {
+							if ($i == count((array) $_POST['dpredial']) - 1) {
 								$sqlr2 = "UPDATE tesoliquidapredial SET tasapredial='$_POST[tasas][$i]' WHERE codigocatastral='$_POST[codcat]' AND idpredial='$_POST[numpredial]' ";
 								mysql_query($sqlr2, $linkbd);
 								$sqlr = "INSERT INTO tesoreciboscaja_det (id_recibos,ingreso,valor,estado) VALUES ('$numrecibo','01','" . $_POST['davaluos'][$i] . "','S') ";

@@ -434,7 +434,7 @@ if (isset($_POST["enviar"])) // obtenemos los datos del archivo
 				$_POST['totalc'] = 0;
 				$co = "saludo1a";
 				$co2 = "saludo2";
-				for ($x = 0; $x < count(@$_POST['codliq']); $x++) {
+				for ($x = 0; $x < count((array) @$_POST['codliq']); $x++) {
 					$semaf = 0;
 					if ($_POST['egresos'][$x] != '') {
 						$egresn = $_POST['egresos'][$x];
@@ -511,7 +511,7 @@ if (isset($_POST["enviar"])) // obtenemos los datos del archivo
 				$sqlp = "INSERT INTO tesoplanos (numero,fecha,vigencia,convenio,cuenta,banco,concepto,registros,fecarc,total, modlec,estado) values('" . $_POST['idcomp'] . "','$fechaf','" . $_POST['vigencia'] . "','" . $_POST['convenio'] . "', '" . $_POST['banco'] . "','" . $_POST['nbanco'] . "','" . $_POST['concepto'] . "','" . $_POST['numreg'] . "', '" . $_POST['fecarc'] . "','" . $_POST['valtot'] . "','" . $_POST['modlec'] . "','N')";
 				mysqli_query($linkbd, $sqlp);
 				//******* GUARDAR DETALLE DEL RECIBO DE CAJA ******	
-				for ($x = 0; $x < count($_POST['codliq']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['codliq']); $x++) {
 					if ((@$_POST['egresos'][$x] == '') && (@$_POST['valliq'][$x] == @$_POST['valrec'][$x])) {
 						$maxid = selconsecutivo('tesoplanos_det', 'id');
 						$valdet = (float) $_POST['valrec'][$x];

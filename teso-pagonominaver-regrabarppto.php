@@ -262,7 +262,7 @@ session_start();
 					$sqlr = "insert into  pptocomprobante_cab (numerotipo,tipo_comp,fecha,concepto,vigencia,total_debito,total_credito,diferencia,estado) values($ideg,10,'$fechaf','EGRESO NOMINA',$_POST[vigencia],0,0,0,'$_POST[estadoc]')";
 					mysql_query($sqlr, $linkbd);
 					$idcomp = mysql_insert_id();
-					for ($y = 0; $y < count($_POST['decuentas']); $y++) {
+					for ($y = 0; $y < count((array) $_POST['decuentas']); $y++) {
 						//********************** TIPO N NOMINA **************************************
 						if ($_POST['tedet'][$y] == 'N') {
 							//*** BUSCAR NOMINA

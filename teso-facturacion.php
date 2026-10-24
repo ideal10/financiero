@@ -599,7 +599,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 									}
 								}
 							} else {
-								for ($i = 0; $i < count($_POST['codcatastral']); $i++) {
+								for ($i = 0; $i < count((array) $_POST['codcatastral']); $i++) {
 
 									$arregloFinal = generaReporteSinPagos($_POST['codcatastral'][$i], $vigencia);
 									$codcasarr = explode("-", limpiaNumero($_POST['codcatastral'][$i]));
@@ -668,7 +668,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 
 						$res = mysql_query($sql, $linkbd);
 						if ($res) {
-							for ($i = 0; $i < count($_POST['seleccion']); $i++) {
+							for ($i = 0; $i < count((array) $_POST['seleccion']); $i++) {
 								try {
 									if (!empty($_POST['seleccion'])) {
 										$codcatastral = $_POST['codcatastral'][$i];

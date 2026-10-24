@@ -1036,8 +1036,8 @@ date_default_timezone_set("America/Bogota");
 			} else {
 				$idp = $_POST['numpredial'];
 				echo "<input name='idpredial' value='$idp' type='hidden' >";
-				for ($y = 0; $y < count($_POST['dselvigencias']); $y++) {
-					for ($x = 0; $x < count($_POST['dvigencias']); $x++) {
+				for ($y = 0; $y < count((array) $_POST['dselvigencias']); $y++) {
+					for ($x = 0; $x < count((array) $_POST['dvigencias']); $x++) {
 						if ($_POST['dvigencias'][$x] == $_POST['dselvigencias'][$y]) {
 							$sqlr = "insert into tesoliquidapredial_det (idpredial,vigliquidada,avaluo,tasav,predial,intpredial,bomberil, intbomb,medioambiente,intmedioambiente,descuentos,totaliquidavig,estado) values ('$idp','" . $_POST['dvigencias'][$x] . "'," . $_POST['dvaloravaluo'][$x] . "," . $_POST['dtasavig'][$x] . "," . $_POST['dpredial'][$x] . "," . $_POST['ditpredial'][$x] . "," . $_POST['dimpuesto1'][$x] . "," . $_POST['dinteres1'][$x] . "," . $_POST['dimpuesto2'][$x] . "," . $_POST['dinteres2'][$x] . "," . $_POST['ddescuentos'][$x] . "," . $_POST['dhavaluos'][$x] . ",'S')";
 							mysql_query($sqlr, $linkbd);
