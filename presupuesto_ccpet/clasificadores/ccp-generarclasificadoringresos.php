@@ -10,7 +10,7 @@
 
     $maxVersion = ultimaVersionIngresosCCPET();
 
-    $out = array('error' => false);
+    $out = ['error' => false];
 
     $action = "show";
 

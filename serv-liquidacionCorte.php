@@ -274,49 +274,49 @@ if (!checkPermisoLegacy("r", "serv-menuFacturacionNew")) {
 		<?php
 
 		//variables mostrar factura -- se guardan en una tabla que se usa solo para mostrar la factura ya que una factura una vez emitida no puede ser cambiada.
-		$cliente = array();
-		$num_factura = array();
-		$codUsuario = array();
-		$idRuta = array();
-		$nombre_suscriptor = array();
-		$documento = array();
-		$servicio = array();
-		$cargo_f = array();
-		$consumo_b = array();
-		$consumo_c = array();
-		$consumo_s = array();
-		$subsidio_cf = array();
-		$subsidio_cb = array();
-		$subsidio_cc = array();
-		$subsidio_cs = array();
-		$contribucion_cf = array();
-		$contribucion_cb = array();
-		$contribucion_cc = array();
-		$contribucion_cs = array();
-		$deuda_anterior = array();
-		$acuerdo_pago = array();
-		$venta_medidor = array();
-		$interes_mora = array();
-		$alumbrado = array();
-		$abonos = array();
-		$desincentivo = array();
+		$cliente = [];
+		$num_factura = [];
+		$codUsuario = [];
+		$idRuta = [];
+		$nombre_suscriptor = [];
+		$documento = [];
+		$servicio = [];
+		$cargo_f = [];
+		$consumo_b = [];
+		$consumo_c = [];
+		$consumo_s = [];
+		$subsidio_cf = [];
+		$subsidio_cb = [];
+		$subsidio_cc = [];
+		$subsidio_cs = [];
+		$contribucion_cf = [];
+		$contribucion_cb = [];
+		$contribucion_cc = [];
+		$contribucion_cs = [];
+		$deuda_anterior = [];
+		$acuerdo_pago = [];
+		$venta_medidor = [];
+		$interes_mora = [];
+		$alumbrado = [];
+		$abonos = [];
+		$desincentivo = [];
 
 		$corte = $_POST['codigo'];
-		$id_cliente = array();
-		$numero_facturacion = array();
-		$tipoMovimiento = array();
-		$fechaMovimiento = array();
-		$id_servicio = array();
-		$id_tipo_cobro = array();
-		$credito = array();
-		$debito = array();
-		$saldo = array();
+		$id_cliente = [];
+		$numero_facturacion = [];
+		$tipoMovimiento = [];
+		$fechaMovimiento = [];
+		$id_servicio = [];
+		$id_tipo_cobro = [];
+		$credito = [];
+		$debito = [];
+		$saldo = [];
 		$año = date('Y');
 		//srvcortes_detalles
-		$id_cliente2 = array();
-		$id_corte = array();
-		$numero_facturacion2 = array();
-		$estado_pago = array();
+		$id_cliente2 = [];
+		$id_corte = [];
+		$numero_facturacion2 = [];
+		$estado_pago = [];
 
 		//Variables publicas
 		$valortotalLectura = 0;
@@ -326,10 +326,10 @@ if (!checkPermisoLegacy("r", "serv-menuFacturacionNew")) {
 		$contFacturacion = 0;
 
 		//id's de otros cobros, subsidios, exoneraciones y contribución
-		$idOtrosCobros    = array();
-		$idSubsidios      = array();
-		$idExoneraciones  = array();
-		$idContribuciones = array();
+		$idOtrosCobros    = [];
+		$idSubsidios      = [];
+		$idExoneraciones  = [];
+		$idContribuciones = [];
 
 		// Cachés para reducir consultas repetidas por cliente/servicio
 		$cacheCargoFijo     = [];
@@ -611,9 +611,9 @@ if (!checkPermisoLegacy("r", "serv-menuFacturacionNew")) {
 												if ($rangoConsumo == 'multiple') {
 													$band = 0;
 													$totalValorConsumo = 0;
-													$consumo = array();
-													$subsidio = array();
-													$contribucion = array();
+													$consumo = [];
+													$subsidio = [];
+													$contribucion = [];
 													$tarifa1 = 0;
 													$totalSubsidioConsumo = 0;
 													$totalContribucionConsumo = 0;

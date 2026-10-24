@@ -26,12 +26,12 @@
                 $request = mysqli_query($this->linkbd,"SELECT *, DATE_FORMAT(fecha_recaudo,'%d/%m/%Y') as fecha_recaudo FROM srv_recaudo_factura WHERE id = $this->intId")->fetch_assoc();
                 if(!empty($request)){
                     $request['valor_factura'] = ceil (consultaValorFactura($request['numero_factura']) / 100) * 100;
-                    $arrResponse = array("status"=>true,"data"=>$request);
+                    $arrResponse = ["status"=>true,"data"=>$request];
                 }else{
-                    $arrResponse = array("status"=>false,"msg"=>"La factura no existe!");
+                    $arrResponse = ["status"=>false,"msg"=>"La factura no existe!"];
                 }
             }else{
-                $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+                $arrResponse = ["status"=>false,"msg"=>"Error de datos"];
             }
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             die();

@@ -34,7 +34,7 @@
         public function getPrograma() {
             if (!empty($_SESSION)) {
                 $codSector = (string) $_POST["codSector"];
-                $arrResponse = array("programas" => $this->programas($codSector));
+                $arrResponse = ["programas" => $this->programas($codSector)];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -43,7 +43,7 @@
         public function getProducto() {
             if (!empty($_SESSION)) {
                 $codPrograma = (string) $_POST["codPrograma"];
-                $arrResponse = array("productos" => $this->productos($codPrograma));
+                $arrResponse = ["productos" => $this->productos($codPrograma)];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -52,7 +52,7 @@
         public function getIndicador() {
             if (!empty($_SESSION)) {
                 $codProducto = (string) $_POST["codProducto"];
-                $arrResponse = array("indicador" => $this->indicadores($codProducto));
+                $arrResponse = ["indicador" => $this->indicadores($codProducto)];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -75,10 +75,10 @@
                 $consec = $this->insertIndicador($data);
                 if ($consec > 0) {
                     $this->insertIndicadorEjes($consec, $ejes);
-                    $arrResponse = array("status" => true, "msg" => "Indicador de resultado fue creado", "id" => $consec);    
+                    $arrResponse = ["status" => true, "msg" => "Indicador de resultado fue creado", "id" => $consec];    
                 }
                 else {
-                    $arrResponse = array("status" => false, "msg" => "Error en guardado, vuelva a intentar");    
+                    $arrResponse = ["status" => false, "msg" => "Error en guardado, vuelva a intentar"];    
                 }
                 
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -90,7 +90,7 @@
 
         public function getSearch() {
             if (!empty($_SESSION)) {
-                $arrResponse = array("status" => true, "data" => $this->getDataSearch());    
+                $arrResponse = ["status" => true, "data" => $this->getDataSearch()];    
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -153,10 +153,10 @@
                 $result = $this->updateIndicadorProducto($id, $data);
                 if ($result > 0) {
                     $this->updateEjes($id, $ejes);
-                    $arrResponse = array("status" => true, "msg" => "Indicador de producto fue actualizado");    
+                    $arrResponse = ["status" => true, "msg" => "Indicador de producto fue actualizado"];    
                 }
                 else {
-                    $arrResponse = array("status" => false, "msg" => "Error en guardado, vuelva a intentar");    
+                    $arrResponse = ["status" => false, "msg" => "Error en guardado, vuelva a intentar"];    
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }

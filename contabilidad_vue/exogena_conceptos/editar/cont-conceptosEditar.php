@@ -33,9 +33,9 @@
                     $request['cuentas'] = $this->selectCuentas();
                     $request['concepto'] = $concepto;
                     $request['max'] = $max;
-                    $arrResponse = array("status"=>true,"data"=>$request);
+                    $arrResponse = ["status"=>true,"data"=>$request];
                 }else{
-                    $arrResponse = array("status"=>false,"data"=>$max);
+                    $arrResponse = ["status"=>false,"data"=>$max];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -45,20 +45,20 @@
             if(!empty($_SESSION)){
                 $arrData = json_decode($_POST['data'],true);
                 if(empty($arrData)){
-                    $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+                    $arrResponse = ["status"=>false,"msg"=>"Error de datos"];
                 }else{
                     $request = $this->updateConcepto($arrData['cabecera']);
                     if(is_numeric($request) && $request > 0){
                         $request = $this->insertConceptoDet($arrData['cabecera']['id'],$arrData['detalle']);
                         if(is_numeric($request) && $request > 0){
-                            $arrResponse = array("status"=>true,"msg"=>"Datos actualizados correctamente.");
+                            $arrResponse = ["status"=>true,"msg"=>"Datos actualizados correctamente."];
                         }else{
-                            $arrResponse = array("status"=>false,"msg"=>"Error en detalle");
+                            $arrResponse = ["status"=>false,"msg"=>"Error en detalle"];
                         }
                     }else if($request =="existe"){
-                        $arrResponse = array("status"=>false,"msg"=>"El concepto ya existe, pruebe con otro.");
+                        $arrResponse = ["status"=>false,"msg"=>"El concepto ya existe, pruebe con otro."];
                     }else{
-                        $arrResponse = array("status"=>false,"msg"=>"Error en cabecera");
+                        $arrResponse = ["status"=>false,"msg"=>"Error en cabecera"];
                     }
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -106,7 +106,7 @@
         public function selectCuentas(){
             $sql ="SELECT * FROM cuentasnicsp WHERE tipo = 'Mayor' AND LENGTH(cuenta) < 9 AND estado = 'S'";
             $request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
-            return array("data"=>$request,"total"=>count($request));
+            return ["data"=>$request,"total"=>count($request)];
         }
     }
 ?>

@@ -64,8 +64,8 @@
         public function configTerceros($terceros,$vigencia){
             $arrNewTerceros = [];
             $arrNeedles = ["aporte","aportes","valor","tipo","identificacion","apoyo","apoyos","salud","obligatorios","fondos","pensiones"];
-            $arrConceptos = array_values(array_unique(array_filter(array_column($terceros,"concepto"),function($e){return !empty($e);})));
-            $arrConceptosInternos = array_values(array_filter($arrConceptos,function($e){return strlen($e)==3;}));
+            $arrConceptos = array_values(array_unique(array_filter(array_column($terceros,"concepto"),fn($e) => !empty($e))));
+            $arrConceptosInternos = array_values(array_filter($arrConceptos,fn($e) => strlen($e)==3));
             $strConceptoInterno = implode(",",$arrConceptosInternos);
             $strConcepto = implode(",",$arrConceptos);
             $sqlColumnas = "SELECT codigo, nombre
@@ -73,7 +73,7 @@
             WHERE estado='S' AND formato='1001' AND codigo IN ($strConcepto)";
 
             $columnas = mysqli_fetch_all(mysqli_query($this->linkbd,$sqlColumnas),MYSQLI_ASSOC);
-            array_push($columnas,array("codigo"=>"2276","nombre"=>"Otros pagos"));
+            array_push($columnas,["codigo"=>"2276","nombre"=>"Otros pagos"]);
 
             //Códigos internos
             $sqlCodigosInternos = "SELECT codigo, nombre FROM contcodigosinternos WHERE estado='S' AND codigo IN ($strConceptoInterno)";
@@ -92,7 +92,7 @@
                     for ($j=0; $j < $totalNewTerceros; $j++) {
                         if($arrNewTerceros[$j]['documento'] == $terceros[$i]['documento']){
                             $arrCols = $arrNewTerceros[$j]['columnas'];
-                            $arrNewCol = array("concepto"=>$terceros[$i]['concepto'],"valor"=>$terceros[$i]['valor']);
+                            $arrNewCol = ["concepto"=>$terceros[$i]['concepto'],"valor"=>$terceros[$i]['valor']];
                             array_push($arrCols,$arrNewCol);
                             $arrNewTerceros[$j]['columnas'] = $arrCols;
                             $flag = true;
@@ -100,14 +100,14 @@
                         }
                     }
                     if(!$flag){
-                        $arrNewCol = array("concepto"=>$terceros[$i]['concepto'],"valor"=>$terceros[$i]['valor']);
+                        $arrNewCol = ["concepto"=>$terceros[$i]['concepto'],"valor"=>$terceros[$i]['valor']];
                         $arrCols = $terceros[$i]['columnas'];
                         array_push($arrCols,$arrNewCol);
                         $terceros[$i]['columnas'] = $arrCols;
                         array_push($arrNewTerceros,$terceros[$i]);
                     }
                 }else{
-                    $arrNewCol = array("concepto"=>$terceros[$i]['concepto'],"valor"=>$terceros[$i]['valor']);
+                    $arrNewCol = ["concepto"=>$terceros[$i]['concepto'],"valor"=>$terceros[$i]['valor']];
                     $arrCols = $terceros[$i]['columnas'];
                     array_push($arrCols,$arrNewCol);
                     $terceros[$i]['columnas'] = $arrCols;
@@ -182,11 +182,9 @@
         public function filtrarColumnas($columnas){
 
             $totalIngresos = 0;
-            $arrIngresos = array_values(array_filter($columnas,function($e){return $e['tipo']==1;}));
-            $arrAportes = array_values(array_filter($columnas,function($e){return $e['tipo']==2;}));
-            usort($arrAportes,function($a,$b){
-                return strcmp($a['nombre'],$b['nombre']);
-            });
+            $arrIngresos = array_values(array_filter($columnas,fn($e) => $e['tipo']==1));
+            $arrAportes = array_values(array_filter($columnas,fn($e) => $e['tipo']==2));
+            usort($arrAportes,fn($a, $b) => strcmp($a['nombre'],$b['nombre']));
             $renglonIngreso =  $arrIngresos[count($arrIngresos)-1]['renglon']+1;
             foreach ($arrIngresos as $col) {
                 $totalIngresos+= $col['valor'];
@@ -196,13 +194,13 @@
                 $arrAportes[$l]['renglon'] = $renglonAporte;
                 $renglonAporte++;
             }
-            return array(
+            return [
                 "columnas_ingresos"=>$arrIngresos,
                 "columnas_aportes"=>$arrAportes,
                 "total_ingresos"=>$totalIngresos,
                 "renglon_ingreso"=>$renglonIngreso,
                 "renglon_aporte"=>$renglonAporte-1
-            );
+            ];
         }
     }
 ?>

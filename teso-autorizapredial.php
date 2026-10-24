@@ -275,7 +275,7 @@ date_default_timezone_set("America/Bogota");
 			$sqlr = "SELECT * FROM tesotasainteres WHERE vigencia='$vigproy'";
 			$res = mysqli_query($linkbd, $sqlr);
 			$r = mysqli_fetch_row($res);
-			$tasam = array();
+			$tasam = [];
 			$tasam[0] = $r[14];
 			$tasam[1] = $r[15];
 			$tasam[2] = $r[16];
@@ -368,7 +368,7 @@ date_default_timezone_set("America/Bogota");
 			$sqlr = "select *from tesotasainteres where vigencia='$vigproy'";
 			$res = mysqli_query($linkbd, $sqlr);
 			$r = mysqli_fetch_row($res);
-			$tasam = array();
+			$tasam = [];
 			$tasam[0] = $r[14];
 			$tasam[1] = $r[15];
 			$tasam[2] = $r[16];
@@ -449,10 +449,10 @@ date_default_timezone_set("America/Bogota");
 				$_POST['tot'] = $rowot[1];
 				echo "<script>document.form2.ord.value=$rowot[0];document.form2.tot.value=$rowot[1];</script>";
 			}
-			$_POST['dcuentas'] = array();
-			$_POST['dncuentas'] = array();
-			$_POST['dtcuentas'] = array();
-			$_POST['dvalores'] = array();
+			$_POST['dcuentas'] = [];
+			$_POST['dncuentas'] = [];
+			$_POST['dtcuentas'] = [];
+			$_POST['dvalores'] = [];
 			$sqlr = "SELECT * FROM tesopredios WHERE cedulacatastral='$_POST[codcat]' AND ord='$_POST[ord]' AND tot='$_POST[tot]'";
 			$res = mysqli_query($linkbd, $sqlr);
 			while ($row = mysqli_fetch_row($res)) {
@@ -826,8 +826,8 @@ date_default_timezone_set("America/Bogota");
 						//echo "vp:".$valorperiodo.' - Pr:'.$predial;
 						$sidescuentos = 0;
 						//****buscar en el concepto del ingreso *******
-						$intereses = array();
-						$valoringreso = array();
+						$intereses = [];
+						$valoringreso = [];
 						//Inicializando intereses a cero
 						$intereses[0] = 0;
 						$intereses[1] = 0;
@@ -861,7 +861,7 @@ date_default_timezone_set("America/Bogota");
 									elseif($rowfd[12]!="0000-00-00"){$ulfedes01=$rowfd[12];}
 									elseif($rowfd[10]!="0000-00-00"){$ulfedes01=$rowfd[10];}
 									else {$ulfedes01=$rowfd[8];}
-									
+
 									preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", date('d/m/Y',strtotime($ulfedes01)), $fecha);
 									$fechainiciocobro=$fecha[2];
 									$vigenciacobro=$fecha[3];
@@ -937,7 +937,7 @@ date_default_timezone_set("America/Bogota");
 									$diasd=$difecha/(24*60*60);
 									$diasd=floor($diasd);
 									$totalintereses=0; 
-									
+
 								}
 			 				} */
 						if ($cuentavigencias > 1) {
@@ -1170,7 +1170,7 @@ date_default_timezone_set("America/Bogota");
 														{
 															continue;
 														}
-														
+
 													}*/
 											$numdias = cal_days_in_month(CAL_GREGORIAN, $i, $vigcal);
 											$totdiastri += $numdias;
@@ -1273,7 +1273,7 @@ date_default_timezone_set("America/Bogota");
 														if($i <= $mesesIntereses[1])
 														{
 															continue;
-															
+
 														}
 													}*/
 											$numdias = cal_days_in_month(CAL_GREGORIAN, $i, $vigcal);
@@ -1386,8 +1386,8 @@ date_default_timezone_set("America/Bogota");
 									{
 										continue;
 									}
-									
-									
+
+
 								}*/
 								//echo $i." Hola ".$vigcal."<br>";
 

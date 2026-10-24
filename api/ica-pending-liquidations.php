@@ -82,7 +82,7 @@ try {
 
         try {
             $componentes = ica_calcular_componentes($liq, $det, $parametros);
-        } catch (RuntimeException $e) {
+        } catch (RuntimeException) {
             continue;
         }
 

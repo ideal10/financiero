@@ -10,7 +10,7 @@ class RecaudoSinIdentificarModel extends Mysql{
 
     public function anularComprobanteCab($id){
         $sql = "UPDATE comprobante_cab SET estado = 0 WHERE id_comp = ?";
-        $arrData = array($id);
+        $arrData = [$id];
         return $this->update($sql, $arrData);   
     }
  
@@ -128,7 +128,7 @@ class RecaudoSinIdentificarModel extends Mysql{
 
         $totalPages = intval($total_registros > 0 ? ceil($total_registros/$limite_pagina) : 0);
         $totalPages = $totalPages == 0 ? 1 : $totalPages;
-        return array("data"=>$request,"valortotal"=>$totalPages,"full_data" => $requestFullData);
+        return ["data"=>$request,"valortotal"=>$totalPages,"full_data" => $requestFullData];
 
 
 

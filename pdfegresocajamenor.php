@@ -105,9 +105,9 @@ EOD;
 	$pdf->SetFooterMargin(20);// set margins
 	$pdf->SetAutoPageBreak(TRUE, 20);// set auto page breaks
 	// set some language-dependent strings (optional)
-	if (@file_exists(dirname(__FILE__).'/lang/spa.php')) 
+	if (@file_exists(__DIR__.'/lang/spa.php')) 
 	{
-		require_once(dirname(__FILE__).'/lang/spa.php');
+		require_once(__DIR__.'/lang/spa.php');
 		$pdf->setLanguageArray($l);
 	}
 	$pdf->AddPage();
@@ -221,7 +221,7 @@ EOD;
 	$pdf->Cell(35,5,'Valor',0,1,'C',1);
 	$pdf->SetFont('helvetica','',8);
 	$cont=0;
-	$nombreCc = array();
+	$nombreCc = [];
 	$sqlr="SELECT * FROM centrocosto WHERE estado='S'";
 	$res=mysqli_query($linkbd_V7, $sqlr);
 	while ($row =mysqli_fetch_row($res)) 

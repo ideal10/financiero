@@ -120,7 +120,7 @@
                 $arrInfo = $this->getInfo($tipo);
 
                 if($tipo == "documento"){
-                    $arrResponse = array("data"=>$arrInfo,"html"=>$this->getHtml($arrInfo['data']));
+                    $arrResponse = ["data"=>$arrInfo,"html"=>$this->getHtml($arrInfo['data'])];
                 }else{
                     $arrResponse = $arrInfo;
                 }
@@ -192,13 +192,13 @@
                 $arrInfo = $this->fixArrayInfo($arrInfo);
                 $arrBanks = $this->filterByBanks($arrInfo['data']);
                 $arrBanksDet = $this->filterByBanksDet($arrInfo['data']);
-                return array(
+                return [
                     "data"=>$arrInfo,
                     "banco"=>$arrBanks,
                     "banco_det"=>$arrBanksDet,
                     "html"=>$this->getHtmlDetail($arrBanks),
                     "html_bancos"=>$this->getHtmlBancos($arrBanksDet)
-                );
+                ];
             }
         }
 
@@ -215,12 +215,12 @@
                     }
                 }
             }
-            return array(
+            return [
                 "total_cuentas"=>$cuentas,
                 "total_valor"=>$total,
                 "total_valor_letras"=>convertir($total)." PESOS M/CTE",
                 "data"=>$arrData
-            );
+            ];
         }
 
         private function filterByBanks($data){
@@ -256,12 +256,12 @@
 
             foreach($bancos as $b){
                 $arrDetalle = [];
-                $detalle = array_values(array_filter($data,function($e) use($b){return $e["cuenta_banco"] == $b;}));
+                $detalle = array_values(array_filter($data,fn($e) => $e["cuenta_banco"] == $b));
                 $total = 0;
 
                 foreach($retenciones as $ret){
                     $totalRet = 0;
-                    $retDetalle = array_values(array_filter($detalle,function($e) use($ret){return $e["nombre"] == $ret;}));
+                    $retDetalle = array_values(array_filter($detalle,fn($e) => $e["nombre"] == $ret));
                     foreach($retDetalle as $det){ 
                         $totalRet += $det["valor"];
                     }

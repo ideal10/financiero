@@ -7,17 +7,17 @@
         /* crear */
         public function get() {
             if (!empty($_SESSION)) {
-                $params = array(
+                $params = [
                     "consecutivoIni" => $_POST["consecutivoIni"],
                     "consecutivoFin" => $_POST["consecutivoFinal"],
                     "fechaIni" => $_POST["fechaInicial"],
                     "fechaFin" => $_POST["fechaFinal"],
                     "beneficiario" => $_POST["beneficiario"]
-                );
+                ];
                 $data = $this->get_egresos($params);
-                $arrResponse = array(
+                $arrResponse = [
                    "egresos" => $data
-                );
+                ];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);    
             }
             die();

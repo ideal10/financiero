@@ -11,7 +11,7 @@ class PDF extends FPDF
 {
 
 //Cabecera de página
-function Header()
+public function Header()
 {	
 $linkbd=conectar_bd();
 $sqlr="select *from configbasica where estado='S'";
@@ -36,9 +36,9 @@ while($row=mysql_fetch_row($res))
 	$this->SetY(35);
     $this->Cell(0.1);
     $this->Cell(50,5,''.$nit,0,0,'C'); //Cuadro Izquierda
-	
 
-	
+
+
     //*****************************************************************************************************************************
 	$this->SetFont('Arial','B',14);
 	$this->SetY(10);
@@ -51,23 +51,23 @@ while($row=mysql_fetch_row($res))
     $this->Cell(149,20,'LISTADO REGISTROS PRESUPUESTALES',0,0,'C'); 
 	//************************************
     $this->SetFont('Arial','B',10);
-	
+
 	$this->SetY(27);
 	$this->Cell(50.2);
 	$this->multiCell(110.7,7,'PERIODO: '.$_POST[fechaini].' al '.$_POST[fechafin],'T','L');
-	
+
 	$this->SetY(27);
     $this->Cell(161.1);
 	$this->Cell(37.8,14,'','TL',0,'L');
-	
+
 	$this->SetY(28.5);
     $this->Cell(161);
 	$this->Cell(38,5,'VIGENCIA','B',0,'C');
-	
+
 	$this->SetY(34.5);
     $this->Cell(161);
 	$this->Cell(38,5,''.$_POST[vigencia],'0',0,'C');
-	
+
 	//$this->SetY(35.5);
     //$this->Cell(162);
 	//$this->Cell(35,5,'FECHA: '.$_POST[fecha],0,0,'L');
@@ -76,9 +76,9 @@ while($row=mysql_fetch_row($res))
 	$this->Cell(50.2);
 
 	$this->MultiCell(105.7,4,'',0,'L');		
-	
 
-	
+
+
 //********************************************************************************************************************************
 //	$this->line(10.1,42,209,42);
 //	$this->RoundedRect(10,42.7, 199, 4, 1.2,'' );
@@ -86,10 +86,10 @@ while($row=mysql_fetch_row($res))
 //	$this->SetY(42.5);
  //   $this->Cell(0.1);
 //	$this->Cell(199,5,'IDENTIFICACION DEL PREDIO',0,1,'C');
-    
-	
-			
-			
+
+
+
+
 	//		$this->SetY(48);
      //   	$this->Cell(101);
 ///			$this->Cell(36,5,'DETALLE',0,1,'C');
@@ -98,18 +98,18 @@ while($row=mysql_fetch_row($res))
 //			$this->Cell(5,5,'C.C.',0,1,'C');
 //			$this->SetY(48);
  //       	$this->Cell(137);
-			
+
 //			$this->Cell(31,5,'DEBITO',0,1,'C');
 //			$this->SetY(48);
  //       	$this->Cell(168);
 //			$this->Cell(31,5,'CREDITO',0,1,'C');
 			//$this->line(10.1,49,209,49);
 				$this->ln(12);
-			
+
 //************************	***********************************************************************************************************
 }
 //Pie de página
-function Footer()
+public function Footer()
 {
 
 

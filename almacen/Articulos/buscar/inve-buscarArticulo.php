@@ -53,7 +53,7 @@
                 }
             }
             $totalPages = $totalRows > 0 ? ceil($totalRows/$perPage) : 1;
-            $arrResponse = array("status"=>true,"data"=>$request,"total"=>$totalRows,"total_pages"=>$totalPages);
+            $arrResponse = ["status"=>true,"data"=>$request,"total"=>$totalRows,"total_pages"=>$totalPages];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             die();
         }

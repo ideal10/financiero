@@ -419,8 +419,8 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 						$_POST['totalc'] = 0;
 						$sqlr = "select *from humnomina_det where id_nom=$_POST[orden] and 'S'=(select estado from tesoordenpago where id_orden=$_POST[orden] )";
 						//echo $sqlr;
-						$dcuentas[] = array();
-						$dncuentas[] = array();
+						$dcuentas[] = [];
+						$dncuentas[] = [];
 						$resp2 = mysql_query($sqlr, $linkbd);
 						while ($row2 = mysql_fetch_row($resp2)) {
 							//$_POST[dcuentas][]=$row2[2];

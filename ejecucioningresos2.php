@@ -144,7 +144,7 @@ date_default_timezone_set("America/Bogota");
 			</tr>
 			<tr>
 				<td width="10%" class="saludo1">Fecha Inicial:</td>
-				<td width="10%"><input type="hidden" value="<?php echo $$vigusu ?>" name="vigencias"><input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" size="10" value="<?php echo $_POST[fecha]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10"> <a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/calendario04.png" style="width:20px;" align="absmiddle" border="0"></a> </td>
+				<td width="10%"><input type="hidden" value="<?php echo ${$vigusu} ?>" name="vigencias"><input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" size="10" value="<?php echo $_POST[fecha]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10"> <a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/calendario04.png" style="width:20px;" align="absmiddle" border="0"></a> </td>
 				<td width="10%" class="saludo1">Fecha Final: </td>
 				<td width="10%"><input name="fecha2" type="text" id="fc_1198971546" title="DD/MM/YYYY" size="10" value="<?php echo $_POST[fecha2]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10"> <a href="#" onClick="displayCalendarFor('fc_1198971546');"><img src="imagenes/calendario04.png" style="width:20px;" align="absmiddle" border="0"></a>
 				</td>
@@ -262,54 +262,54 @@ date_default_timezone_set("America/Bogota");
 			<div class="subpantallap" style="height:66.6%; width:115.6%; ">
 
 				<?php
-				$var1 = array();
-				$var2 = array();
-				$var3 = array();
-				$var4 = array();
-				$var5 = array();
-				$var6 = array();
-				$var7 = array();
-				$var8 = array();
-				$var9 = array();
-				$var10 = array();
-				$var11 = array();
-				$var12 = array();
-				$var13 = array();
-				$var14 = array();
-				$var15 = array();
-				$var16 = array();
-				$_POST[cuenta] = array();
-				$_POST[nombre] = array();
-				$_POST[pid] = array();
-				$_POST[pic] = array();
-				$_POST[adc] = array();
-				$_POST[red] = array();
-				$_POST[cred] = array();
-				$_POST[contra] = array();
-				$_POST[ppto] = array();
-				$_POST[cdpd] = array();
-				$_POST[cdpc] = array();
-				$_POST[rpd] = array();
-				$_POST[rpc] = array();
-				$_POST[cxpd] = array();
-				$_POST[cxpc] = array();
-				$_POST[cxp] = array();
-				$_POST[egd] = array();
-				$_POST[egc] = array();
-				$_POST[cee] = array();
-				$_POST[saldos] = array();
+				$var1 = [];
+				$var2 = [];
+				$var3 = [];
+				$var4 = [];
+				$var5 = [];
+				$var6 = [];
+				$var7 = [];
+				$var8 = [];
+				$var9 = [];
+				$var10 = [];
+				$var11 = [];
+				$var12 = [];
+				$var13 = [];
+				$var14 = [];
+				$var15 = [];
+				$var16 = [];
+				$_POST[cuenta] = [];
+				$_POST[nombre] = [];
+				$_POST[pid] = [];
+				$_POST[pic] = [];
+				$_POST[adc] = [];
+				$_POST[red] = [];
+				$_POST[cred] = [];
+				$_POST[contra] = [];
+				$_POST[ppto] = [];
+				$_POST[cdpd] = [];
+				$_POST[cdpc] = [];
+				$_POST[rpd] = [];
+				$_POST[rpc] = [];
+				$_POST[cxpd] = [];
+				$_POST[cxpc] = [];
+				$_POST[cxp] = [];
+				$_POST[egd] = [];
+				$_POST[egc] = [];
+				$_POST[cee] = [];
+				$_POST[saldos] = [];
 
-				$c1 = array();
-				$c2 = array();
-				$c3 = array();
-				$c4 = array();
-				$c5 = array();
-				$c6 = array();
-				$c7 = array();
-				$c8 = array();
+				$c1 = [];
+				$c2 = [];
+				$c3 = [];
+				$c4 = [];
+				$c5 = [];
+				$c6 = [];
+				$c7 = [];
+				$c8 = [];
 				$iter = "zebra1";
 				$iter2 = "zebra2";
-				$tipo = array();
+				$tipo = [];
 				echo "<table class='inicio2'>
 			<tr class='titulos'>
 				<td colspan='8'>.: Ejecucion Cuentas</td>

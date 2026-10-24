@@ -99,9 +99,9 @@
             if(checkPermiso("r","gestion-humana/procesos/nomina/menu")){
                 $arrData = json_decode($_POST['data'],true);
                 if(empty($arrData) || empty($_POST['fecha']) || empty($_POST['novedad'])){
-                    $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+                    $arrResponse = ["status"=>false,"msg"=>"Error de datos"];
                 }else if($this->model->selectCodigoRetencion() ==""){
-                    $arrResponse = array("status"=>false,"msg"=>"No existe ninguna retención para nómina, por favor crearla.");
+                    $arrResponse = ["status"=>false,"msg"=>"No existe ninguna retención para nómina, por favor crearla."];
                 }else{
                     $strFecha = strClean($_POST['fecha']);
                     $arrNovedad = json_decode($_POST['novedad'],true);
@@ -125,13 +125,13 @@
                         $this->model->insertRetencionDet($id,$arrData,$strFecha);
                         if($opcion == 1){
                             insertAuditoria("hum_auditoria","hum_funciones_id",3,"Crear",$request,"Retenciones de nomina","hum_funciones");
-                            $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
+                            $arrResponse = ["status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request];
                         }else{
                             insertAuditoria("hum_auditoria","hum_funciones_id",3,"Editar",$intConsecutivo,"Retenciones de nomina","hum_funciones");
-                            $arrResponse = array("status"=>true,"msg"=>"Datos actualizados correctamente.");
+                            $arrResponse = ["status"=>true,"msg"=>"Datos actualizados correctamente."];
                         }
                     }else{
-                        $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo.");
+                        $arrResponse = ["status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo."];
                     }
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -149,26 +149,26 @@
                     $total = count($dataNovedad);
                     for ($i=0; $i < $total ; $i++) {
                         $e=$dataNovedad[$i];
-                        $arrRet = array_values(array_filter($request['detalle'],function($r) use($e){return $r['cod_funcionario'] == $e['id'];}));
+                        $arrRet = array_values(array_filter($request['detalle'],fn($r) => $r['cod_funcionario'] == $e['id']));
                         $e['retencion'] = $arrRet[0]['retencion'];
                         $e['tipo_pago'] = $arrRet[0]['tipo_pago'];
                         $dataNovedad[$i] = $e;
                     }
-                    $arrResponse = array(
+                    $arrResponse = [
                         "status"=>true,
-                        "data"=>array(
+                        "data"=>[
                             "id"=>$request['id'],
                             "novedad_id"=>$request['novedad_id'],
                             "fecha"=>$request['fecha'],
                             "detalle"=>$dataNovedad,
                             "estado"=>$request['estado'],
                             "id_nom"=>$request['id_nom']
-                        ),
+                        ],
                         "novedades"=>$this->novedad->selectNovedades(),
                         "consecutivos"=>getConsecutivos("hum_retencionesfun_cab","id")
-                    );
+                    ];
                 }else{
-                    $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("hum_retencionesfun_cab ","id")-1);
+                    $arrResponse = ["status"=>false,"consecutivo"=>searchConsec("hum_retencionesfun_cab ","id")-1];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -193,9 +193,9 @@
                 $request = $this->model->updateRetencionesStatus($id,$estado);
                 if($request == 1){
                     insertAuditoria("hum_auditoria","hum_funciones_id",3,"Editar estado",$id,"Retenciones de nomina","hum_funciones");
-                    $arrResponse = array("status"=>true);
+                    $arrResponse = ["status"=>true];
                 }else{
-                    $arrResponse = array("status"=>false,"msg"=>"Error");
+                    $arrResponse = ["status"=>false,"msg"=>"Error"];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -226,16 +226,14 @@
             $arrData = [];
             $arrTerceros = array_unique(array_column($arrNovedades,"documento"));
             foreach ($arrTerceros as $tercero) {
-                $data = array_values(array_filter($arrNovedades,function($e)use($tercero){
-                    return $e['documento'] == $tercero;
-                }))[0];
+                $data = array_values(array_filter($arrNovedades,fn($e) => $e['documento'] == $tercero))[0];
                 if(!empty($data)){
                     array_push($arrData,["documento"=>$data['documento'],"fecha_ingreso"=>$data['fecha_ingreso']]);
                 }
             }
             $arrData = $this->model->selectHistorico($strFecha,$arrData);
             foreach ($arrData as &$data) {
-                $dependiente = array_values(array_filter($arrRetenciones,function($e)use($data){return $e['documento'] == $data['documento'];}))[0]['dependiente'];
+                $dependiente = array_values(array_filter($arrRetenciones,fn($e) => $e['documento'] == $data['documento']))[0]['dependiente'];
                 $constitutivos = $data['total'];
                 $noConstitutivos = $data['valor_salud_empleado']+$data['valor_pension_empleado']+$data['valor_fondo'];
                 $deducciones = $data['valor_descuento'];

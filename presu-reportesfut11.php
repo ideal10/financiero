@@ -52,7 +52,7 @@ date_default_timezone_set("America/Bogota");
 		<tr><?php menu_desplegable("presu"); ?></tr>
 		<tr>
 			<?php
-			$informes = array();
+			$informes = [];
 			$informes[1] = "538";
 			$informes[2] = "539";
 			$informes[3] = "540";
@@ -155,7 +155,7 @@ date_default_timezone_set("America/Bogota");
 				echo "<table class='inicio' ><tr><td colspan='17' class='titulos'>Ejecucion Cuentas $_POST[fecha] - $_POST[fecha2]</td></tr>";
 				//$nc=buscacuentap($_POST[cuenta]);
 				$linkbd = conectar_bd();
-				$cuentanp = array();
+				$cuentanp = [];
 				$namearch = "archivos/" . $_SESSION[usuario] . "GASTOSINVERSION" . $fec . ".csv";
 				$Descriptor1 = fopen($namearch, "w+");
 				$namearch2 = "archivos/GASTOSINVERSION.txt";
@@ -192,10 +192,10 @@ date_default_timezone_set("America/Bogota");
 				// echo "e1: ".mysql_error($linkbd);
 				$sqlr2 = "Select distinct cuenta, tipo, vigencia, vigenciaf from pptocuentas where (clasificacion='inversion' OR clasificacion='reservas-gastos' OR clasificacion='deuda') and  (vigencia='" . $vigusu . "' or vigenciaf='$vigusu') and (tipo='Auxiliar' OR tipo='auxiliar') order by cuenta";
 
-				$pctas = array();
-				$tpctas = array();
-				$pctasvig1 = array();
-				$pctasvig2 = array();
+				$pctas = [];
+				$tpctas = [];
+				$pctasvig1 = [];
+				$pctasvig2 = [];
 				$i = 0;
 				$rescta = mysql_query($sqlr2, $linkbd);
 				while ($row = mysql_fetch_row($rescta)) {

@@ -52,7 +52,7 @@ date_default_timezone_set("America/Bogota");
 		<tr><?php menu_desplegable("presu"); ?></tr>
 		<tr>
 			<?php
-			$informes = array();
+			$informes = [];
 			$informes[1] = "538";
 			$informes[2] = "539";
 			$informes[3] = "540";
@@ -146,7 +146,7 @@ date_default_timezone_set("America/Bogota");
 			$iter = "zebra1";
 			$iter2 = "zebra2";
 			if ($_POST[oculto]) {
-				$cuentanp = array();
+				$cuentanp = [];
 				$namearch = "archivos/" . $_SESSION[usuario] . "informecgr" . $fec . ".csv";
 				$Descriptor1 = fopen($namearch, "w+");
 				$namearch2 = "archivos/informecgr.txt";
@@ -186,10 +186,10 @@ date_default_timezone_set("America/Bogota");
 				$sqlr = "create  temporary table usr_session (id int(11),codigo varchar(100),recurso varchar(10),origen varchar(10),destino varchar(10),situacion varchar(10),nreg varchar(10), entidad varchar(50), acto varchar(5),definitivo double, devoluciones double, reversiones double, recvigant double, revrecvigant double)";
 				mysql_query($sqlr, $linkbd);
 				$sqlr2 = "Select distinct cuenta, tipo, vigencia, vigenciaf from pptocuentas where clasificacion='ingresos' and  (vigencia='$vigusu' or vigenciaf='$vigusu') and tipo='Auxiliar' order by cuenta";
-				$pctas = array();
-				$tpctas = array();
-				$pctasvig1 = array();
-				$pctasvig2 = array();
+				$pctas = [];
+				$tpctas = [];
+				$pctasvig1 = [];
+				$pctasvig2 = [];
 				$i = 0;
 				$rescta = mysql_query($sqlr2, $linkbd);
 				while ($row = mysql_fetch_row($rescta)) {

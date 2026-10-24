@@ -179,8 +179,8 @@ date_default_timezone_set("America/Bogota");
           echo "<td class='titulos2' width='50' height='25'><center> Sel </center></td></tr>";
           $linkbd = conectar_bd();
           //********Sacar los privilegios****
-          $_SESSION[idexacli] = array();
-          $_SESSION[valexacli] = array();
+          $_SESSION[idexacli] = [];
+          $_SESSION[valexacli] = [];
           $sqlr = "Select *from opciones order by nom_opcion";
           $sqlr2 = "select ROL_PRIV.ID_opcion, opciones.NOM_opcion,ROL_PRIV.ID_opcion,ROLES.ID_ROL, ROL_PRIV.ID_ROL from	ROLES,ROL_PRIV,opciones where ROL_PRIV.ID_opcion=opciones.id_opcion ";
           $sqlr2 = $sqlr2 . "and	 ROLES.ID_ROL=rol_priv.id_rol and ROL_PRIV.ID_ROL=$cr";

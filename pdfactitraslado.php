@@ -79,8 +79,8 @@ EOD;
 	$pdf->SetHeaderMargin(45);
 	$pdf->SetFooterMargin(20);
 	$pdf->SetAutoPageBreak(TRUE, 20);
-	if (@file_exists(dirname(__FILE__).'/lang/spa.php')){
-		require_once(dirname(__FILE__).'/lang/spa.php');
+	if (@file_exists(__DIR__.'/lang/spa.php')){
+		require_once(__DIR__.'/lang/spa.php');
 		$pdf->setLanguageArray($l);
 	}
 	$pdf->AddPage();
@@ -96,9 +96,9 @@ EOD;
 	$txt = "Fecha, ".@$rowTraslado[2];
 	$txt1 = "ACTA DE ENTREGA DE ACTIVO N° ".$_POST['idtras'];
 	$txt2 = "Se realiza entrega con constancia fisica, lo cual hace responsable del a quien recibe el activo de su estado, cuidado y entrega, en constancia firman.";
-	$headerSizes = array(20,100,25,20,25);
-	$headerNames = array('Placa', 'Nombre', 'Referencia', 'Modelo', 'Serial');
-	$bodyText = array($rowActivo[1], $rowActivo[2], $rowActivo[3], $rowActivo[4], $rowActivo[5]);
+	$headerSizes = [20,100,25,20,25];
+	$headerNames = ['Placa', 'Nombre', 'Referencia', 'Modelo', 'Serial'];
+	$bodyText = [$rowActivo[1], $rowActivo[2], $rowActivo[3], $rowActivo[4], $rowActivo[5]];
 
 	//Info Cabecera
 	$y=$pdf->gety();

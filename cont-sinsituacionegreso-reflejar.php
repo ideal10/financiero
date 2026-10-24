@@ -242,15 +242,15 @@ date_default_timezone_set("America/Bogota");
 			$_POST[estadoc] = "ANULADO";
 		}
 	}
-	$_POST[dcodssf] = array();
-	$_POST[dcodssfnom] = array();
-	$_POST[dvalores] = array();
-	$_POST[dvalores] = array();
-	$_POST[dcuentas] = array();
-	$_POST[rubros] = array();
-	$_POST[dncuentas] = array();
-	$_POST[drecursos] = array();
-	$_POST[dnrecursos] = array();
+	$_POST[dcodssf] = [];
+	$_POST[dcodssfnom] = [];
+	$_POST[dvalores] = [];
+	$_POST[dvalores] = [];
+	$_POST[dcuentas] = [];
+	$_POST[rubros] = [];
+	$_POST[dncuentas] = [];
+	$_POST[drecursos] = [];
+	$_POST[dnrecursos] = [];
 	$sqlr = "select * from tesossfegreso_det WHERE id_egreso='$_POST[idcomp]'";
 	$res = mysql_query($sqlr, $linkbd);
 	while ($r = mysql_fetch_row($res)) {

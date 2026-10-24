@@ -174,9 +174,9 @@ date_default_timezone_set("America/Bogota");
 			//echo  "oc".$_POST[oculto];
 			if ($_POST['oculto'] == "") {
 				$check1 = 'checked';
-				$_POST['dcuentas'] = array();
-				$_POST['dncuentas'] = array();
-				$_POST['dtipos'] = array();
+				$_POST['dcuentas'] = [];
+				$_POST['dncuentas'] = [];
+				$_POST['dtipos'] = [];
 				/*$sqlr="select * from  contexogenaconce_cab";
 					$res=mysql_query($sqlr,$linkbd);
 					while($row=mysql_fetch_row($res))
@@ -437,7 +437,7 @@ date_default_timezone_set("America/Bogota");
 								//echo "numero ".$numctas;
 								$co = "saludo1";
 								$co2 = "saludo2";
-								$tipos = array('', 'Debito', 'Credito', 'Saldos');
+								$tipos = ['', 'Debito', 'Credito', 'Saldos'];
 								for ($x = 0; $x < $numctas; $x++) {
 									echo "<tr class='$co'><td ><input type='hidden' name='idcampos[]' value='" . ($x + 1) . "'>" . ($x + 1) . "</td><td ><input type='hidden' name='dcampos[]' value='" . $_POST['dcampos'][$x] . "'> " . strtoupper($_POST['dcampos'][$x]) . "</td><td ><input type='hidden' name='dvalores[]' value='" . $_POST['dvalores'][$x] . "'> " . number_format($_POST['dvalores'][$x], 0, ",", ".") . "</td><td ><center><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></center></td></tr>";
 									$aux = $co;
@@ -545,7 +545,7 @@ date_default_timezone_set("America/Bogota");
 								//echo "numero ".$numctas;
 								$co = "saludo1";
 								$co2 = "saludo2";
-								$tipos = array('', 'Debito', 'Credito', 'Saldos');
+								$tipos = ['', 'Debito', 'Credito', 'Saldos'];
 								for ($x = 0; $x < $numctas; $x++) {
 									echo "<tr class='$co'><td ><input type='hidden' name='dcuentas[]' value='" . $_POST['dcuentas'][$x] . "'> " . $_POST['dcuentas'][$x] . "</td><td ><input type='hidden' name='dncuentas[]' value='" . $_POST['dncuentas'][$x] . "'> " . strtoupper($_POST['dncuentas'][$x]) . "</td><td ><center><a href='#' onclick='eliminar($x)'><img src='imagenes/del.png'></a></center></td></tr>";
 									$aux = $co;

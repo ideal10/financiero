@@ -73,7 +73,7 @@
                 $arrInfo = $this->fixArrayInfo($arrInfo);
                 $arrBanks = $this->filterByBanks($arrInfo['data']);
                 $arrBanksDet = $this->filterByBanksDet($arrInfo['data']);
-                $arrResponse = array("data"=>$arrInfo,"html"=>$this->getHtmlDetail($arrBanks),"html_bancos"=>$this->getHtmlBancos($arrBanksDet));
+                $arrResponse = ["data"=>$arrInfo,"html"=>$this->getHtmlDetail($arrBanks),"html_bancos"=>$this->getHtmlBancos($arrBanksDet)];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -125,7 +125,7 @@
                     array_push($arrData,$data[$i]);
                 }
             }
-            usort($arrData,function($a,$b){return $a['tercero_banco'] > $b['tercero_banco'];});
+            usort($arrData,fn($a, $b) => $a['tercero_banco'] > $b['tercero_banco']);
             return $arrData;
         }
         public function fixArrayInfo(array $arrInfo){
@@ -141,12 +141,12 @@
                     }
                 }
             }
-            return array(
+            return [
                 "total_cuentas"=>$cuentas,
                 "total_valor"=>$total,
                 "total_valor_letras"=>convertir($total)." PESOS M/CTE",
                 "data"=>$arrData
-            );
+            ];
         }
         public function getHtmlBancos($data){
             $total = count($data);

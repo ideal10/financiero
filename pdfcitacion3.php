@@ -11,7 +11,7 @@ class PDF extends FPDF
 {
 
 	//Cabecera de página
-	function Header()
+	public function Header()
 	{	
 		$linkbd=conectar_bd();
 		$sqlr="select *from configbasica where estado='S'";
@@ -22,7 +22,7 @@ class PDF extends FPDF
 		  $rs=$row[1];
 		  $nalca=$row[6];
 		}
-		 
+
 		     //Parte Izquierda
 		    $this->Image('imagenes/eng.jpg',23,10,25,25);
 			$this->SetFont('Arial','B',10);
@@ -49,15 +49,15 @@ class PDF extends FPDF
 		    $this->Cell(149,18,'SECRETARIA DE HACIENDA',0,0,'C'); 
 			//************************************
 		    $this->SetFont('Arial','B',10);
-			
+
 			$this->SetY(27);
 		    $this->Cell(161.1);
 			$this->Cell(37.8,14,'','TL',0,'L');
-			
+
 			$this->SetY(28.5);
 		    $this->Cell(161);
 			$this->Cell(38,5,'FECHA','B',0,'C');
-			
+
 			$this->SetY(34.5);
 		    $this->Cell(161);
 			$this->Cell(38,5,'  '.date('d-m-Y'),'0',0,'C');
@@ -69,9 +69,9 @@ class PDF extends FPDF
 			$this->Cell(50.2);
 
 			$this->MultiCell(105.7,4,'',0,'L');		
-			
 
-			
+
+
 		//********************************************************************************************************************************
 		//	$this->line(10.1,42,209,42);
 		//	$this->RoundedRect(10,42.7, 199, 4, 1.2,'' );
@@ -79,10 +79,10 @@ class PDF extends FPDF
 		//	$this->SetY(42.5);
 		 //   $this->Cell(0.1);
 		//	$this->Cell(199,5,'IDENTIFICACION DEL PREDIO',0,1,'C');
-		    
-			
-					
-					
+
+
+
+
 			//		$this->SetY(48);
 		     //   	$this->Cell(101);
 		///			$this->Cell(36,5,'DETALLE',0,1,'C');
@@ -91,18 +91,18 @@ class PDF extends FPDF
 		//			$this->Cell(5,5,'C.C.',0,1,'C');
 		//			$this->SetY(48);
 		 //       	$this->Cell(137);
-					
+
 		//			$this->Cell(31,5,'DEBITO',0,1,'C');
 		//			$this->SetY(48);
 		 //       	$this->Cell(168);
 		//			$this->Cell(31,5,'CREDITO',0,1,'C');
 					//$this->line(10.1,49,209,49);
 						$this->ln(2);
-					
+
 	//************************	***********************************************************************************************************
 	}
 	//Pie de página
-	function Footer()
+	public function Footer()
 	{
 
 	/*

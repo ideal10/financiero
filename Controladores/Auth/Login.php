@@ -40,21 +40,21 @@
                                 $_SESSION['id'] = $request['id'];
                                 $_SESSION['login'] = true;
                                 $this->model->sessionLogin($request['id']);
-                                $arrResponse = array("status" => true, "msg" => 'Sesión iniciada.');
+                                $arrResponse = ["status" => true, "msg" => 'Sesión iniciada.'];
                             }else{
-                                $arrResponse = array("status" => false, "msg" => 'El usuario no está activo.');
+                                $arrResponse = ["status" => false, "msg" => 'El usuario no está activo.'];
                             }
                         }else{
-                            $arrResponse = array("status" => false, "msg" => 'El usuario o la contraseña son incorrectos.',"errors"=>$errors);
+                            $arrResponse = ["status" => false, "msg" => 'El usuario o la contraseña son incorrectos.',"errors"=>$errors];
                         }
                     }else{
-                        $arrResponse = array(
+                        $arrResponse = [
                             "status" => false, 
                             "msg" => 'La entidad no se encuentra al día con los pagos para el acceso autorizado del sistema. Comuníquese de inmediato con el encargado.'
-                        );
+                        ];
                     }
                 }else{
-                    $arrResponse = array("status" => false, "msg" => 'No es posible iniciar sesión, por favor revise los campos.',"errors"=>$errors);
+                    $arrResponse = ["status" => false, "msg" => 'No es posible iniciar sesión, por favor revise los campos.',"errors"=>$errors];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }

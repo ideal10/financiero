@@ -69,9 +69,9 @@ date_default_timezone_set("America/Bogota");
 			$_POST[fecha] = date('d/m/Y', strtotime($rowg[1]));
 			$_POST[vigencia] = $rowg[7];
 			//*****************************************
-			$_POST[diast] = array();
-			$_POST[devengado] = array();
-			$_POST[empleados] = array();
+			$_POST[diast] = [];
+			$_POST[devengado] = [];
+			$_POST[empleados] = [];
 			$sqlrf = "SELECT * FROM admfiscales WHERE vigencia='$_POST[vigencia]'";
 			$rowf = mysql_fetch_row(mysql_query($sqlrf, $linkbd));
 			$_POST[balim] = $rowf[7];
@@ -144,8 +144,8 @@ date_default_timezone_set("America/Bogota");
 			}
 			//*** fin parametros de nomina *******					
 		}
-		$pf[] = array();
-		$pfcp = array();
+		$pf[] = [];
+		$pfcp = [];
 		switch ($_POST[tabgroup1]) {
 			case 1:
 				$check1 = 'checked';

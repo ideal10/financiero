@@ -83,60 +83,60 @@
                 $this->selectEgresosNomina($intVigencia,$intMes,$strPago,$strGasto,"deuda",false);
                 $totalPagos = $inversionPagos+$funcionamientoPagos+$operacionPagos+$deudaPagos;
 
-                $arrResponse = array(
-                    "inicial"=>array(
+                $arrResponse = [
+                    "inicial"=>[
                         "inversion"=>formatNum($inversionInicial),
                         "funcionamiento"=>formatNum($funcionamientoInicial),
                         "operacion"=>formatNum($operacionInicial),
                         "deuda"=>formatNum($deudaInicial),
                         "total"=>formatNum($totalInicial)
-                    ),
-                    "rps"=>array(
+                    ],
+                    "rps"=>[
                         "inversion"=>formatNum($inversionRp),
                         "funcionamiento"=>formatNum($funcionamientoRp),
                         "operacion"=>formatNum($operacionRp),
                         "deuda"=>formatNum($deudaRp),
                         "total"=>formatNum($totalRp)
-                    ),
-                    "actual"=>array(
-                        "cdps"=>array(
+                    ],
+                    "actual"=>[
+                        "cdps"=>[
                             "inversion"=>formatNum($inversionCdp),
                             "funcionamiento"=>formatNum($funcionamientoCdp),
                             "operacion"=>formatNum($operacionCdp),
                             "deuda"=>formatNum($deudaCdp),
                             "total"=>formatNum($totalCdp)
-                        ),
-                        "rps"=>array(
+                        ],
+                        "rps"=>[
                             "inversion"=>formatNum($inversionRpActual),
                             "funcionamiento"=>formatNum($funcionamientoRpActual),
                             "operacion"=>formatNum($operacionRpActual),
                             "deuda"=>formatNum($deudaRpActual),
                             "total"=>formatNum($totalRpActual)
-                        ),
-                        "obligaciones"=>array(
+                        ],
+                        "obligaciones"=>[
                             "inversion"=>formatNum($inversionObligacion),
                             "funcionamiento"=>formatNum($funcionamientoObligacion),
                             "operacion"=>formatNum($operacionObligacion),
                             "deuda"=>formatNum($deudaObligacion),
                             "total"=>formatNum($totalObligacion)
-                        ),
-                        "pagos"=>array(
+                        ],
+                        "pagos"=>[
                             "inversion"=>formatNum($inversionPagos),
                             "funcionamiento"=>formatNum($funcionamientoPagos),
                             "operacion"=>formatNum($operacionPagos),
                             "deuda"=>formatNum($deudaPagos),
                             "total"=>formatNum($totalPagos)
-                        )
+                        ]
 
-                    ),
-                    "saldos"=>array(
+                    ],
+                    "saldos"=>[
                         "inversion"=>formatNum($inversionInicial-$inversionRp),
                         "funcionamiento"=>formatNum($funcionamientoInicial-$funcionamientoRp),
                         "operacion"=>formatNum($operacionInicial-$operacionRp),
                         "deuda"=>formatNum($deudaInicial-$deudaRp),
                         "total"=>formatNum($totalInicial-$totalRp)
-                    )
-                );
+                    ]
+                ];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();

@@ -141,7 +141,7 @@ titlepag();
 		}
 
 		if ($_POST['busqueda_tercero'] != '') {
-			$nombredividido = array();
+			$nombredividido = [];
 			$nombredividido = explode(" ", $_POST['busqueda_tercero']);
 
 			for ($i = 0; $i < count($nombredividido); $i++) {

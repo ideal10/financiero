@@ -11,7 +11,7 @@ class ReversionLiquidacionIngresosInternosModel extends Mysql
     private int $vigencia;
     private int $vigenciaDocumento;
 
-    function __construct()
+    public function __construct()
     {
         parent::__construct();
     }
@@ -74,12 +74,12 @@ class ReversionLiquidacionIngresosInternosModel extends Mysql
             $paginaInicial = max(1, $totalPaginas - CANT_BTNS + 1);
         }
         $limitePaginas = min($paginaInicial + CANT_BTNS, $totalPaginas + 1);
-        return array(
+        return [
             "data" => $rowOtrosTributos,
             "start_page" => $paginaInicial,
             "limit_page" => $limitePaginas,
             "total_pages" => $totalPaginas
-        ); 
+        ]; 
     }
 
     public function getDetalleLiquidacionById(int $id)
@@ -165,11 +165,11 @@ class ReversionLiquidacionIngresosInternosModel extends Mysql
             HelperVarios::auditoria($this->liquidacionId, "reversar");
 
             $this->commit();
-            return array("status" => true, "msg" => "Reversión realizada con exito");
+            return ["status" => true, "msg" => "Reversión realizada con exito"];
 
         } catch (Exception $e) {
             $this->rollBack();
-            return array("status" => false, "msg" => $e->getMessage());
+            return ["status" => false, "msg" => $e->getMessage()];
         }
     }
 }

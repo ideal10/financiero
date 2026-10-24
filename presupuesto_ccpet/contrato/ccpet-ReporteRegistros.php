@@ -8,7 +8,7 @@
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 
-    $out = array('error' => false);
+    $out = ['error' => false];
 
     $maxVersion = ultimaVersionGastosCCPET();
 
@@ -20,7 +20,7 @@
 
     if($action == 'buscarContratos'){
 
-        $contratos = array();
+        $contratos = [];
 
         $critFecha = '';
         $critNumContrato = '';
@@ -46,10 +46,10 @@
             $res_det = mysqli_query($linkbd, $sqlr_det);
             while($row_det = mysqli_fetch_assoc($res_det)){
 
-                
+
                 $valorRp += $row_det['valor'];
 
-                
+
 
                 $valorCxp_det = 0;
 
@@ -57,7 +57,7 @@
 
                 $res_cxp = mysqli_query($linkbd, $sqlr_cxp);
                 $row_cxp = mysqli_fetch_row($res_cxp);
-                
+
                 if($row_cxp[1] != ''){
                     //agregar al array de documentos solo si no existe ya
                     $documentosArray = explode(' - ', $row_cxp[1]);
@@ -83,13 +83,13 @@
                 $saldoPorEjecutar = $row_det['valor'] - $row_cxp[0];
                 $saldoPorEjecu += $saldoPorEjecutar; */
 
-                
+
 
                 $sqlr_cxp_nom = "SELECT SUM(TB2.valor), STRING_AGG(CAST(TB2.id_nom AS TEXT), ', ') AS registros_incluidos FROM hum_nom_cdp_rp AS TB1, humnom_presupuestal AS TB2 WHERE TB1.rp = '".$row['consvigencia']."' AND TB1.vigencia = '".$row['vigencia']."' AND TB1.nomina = TB2.id_nom AND TB2.estado = 'P' AND TB2.cuenta = '".$row_det['cuenta']."' AND TB2.fuente = '".$row_det['fuente']."' AND TB2.producto = '".$row_det['productoservicio']."' AND TB2.indicador = '".$row_det['indicador_producto']."' AND TB2.medio_pago = '".$row_det['medio_pago']."' AND TB2.vigencia_gasto = '".$row_det['codigo_vigenciag']."' AND TB2.bpin = '".$row_det['bpim']."' AND TB2.seccion_presupuestal = '".$row_det['seccion_presupuestal']."' GROUP BY TB1.rp";
 
                 $res_cxp_nom = mysqli_query($linkbd, $sqlr_cxp_nom);
                 $row_cxp_nom = mysqli_fetch_row($res_cxp_nom);
-                
+
 
                 $valorCxp += $row_cxp_nom[0];
 
@@ -109,8 +109,8 @@
             }
 
             $sqlr = "SELECT SUM(valor) FROM ";
-           
-            $det = array();
+
+            $det = [];
             array_push($det, $row['contrato']);
             array_push($det, $row['consvigencia']);
             array_push($det, $row['vigencia']);
@@ -121,7 +121,7 @@
             array_push($det, buscatercero($row['tercero']));
             array_push($det, $valorRp);
             array_push($det, $valorCxp);
-            
+
             $saldoPorEjecu = 0;
             $saldoPorEjecu = round($valorRp - $valorCxp, 2);
             $adicion = 0;
@@ -137,7 +137,7 @@
             array_push($det, $documentos);
             array_push($det, $egresosRelacionados);
             array_push($contratos, $det);
-            
+
 
             /* array_push($contratos, $row); */
         }

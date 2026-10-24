@@ -347,8 +347,8 @@ date_default_timezone_set("America/Bogota");
 							$res = mysqli_query($linkbd, $sqlr);
 
 							try {
-								(new PropertyTax())->reverseInvoicePayment((int) $row[4]);
-							} catch (\AMS\ApiException $e) {
+								new PropertyTax()->reverseInvoicePayment((int) $row[4]);
+							} catch (\AMS\ApiException) {
 								$reversalFailed = true;
 								echo "<script>despliegamodalm('visible','2','No se pudo reversar el pago en AMS, intente de nuevo.');</script>";
 							}
@@ -495,7 +495,7 @@ date_default_timezone_set("America/Bogota");
 						</tr>";
 			$iter = 'saludo1a';
 			$iter2 = 'saludo2';
-			$tipos = array('Predial', 'Industria y Comercio', 'Otros Recaudos');
+			$tipos = ['Predial', 'Industria y Comercio', 'Otros Recaudos'];
 
 			if ($_POST['fechaini'] == '' && $_POST['fechafin'] == '' && $_POST['nombre'] == '' && $_POST['numero'] == '') {
 				echo "

@@ -5,7 +5,7 @@ require '../funciones.inc';
 $linkbd = conectar_v7();
 $maxVersion = ultimaVersionIngresosCCPET();
 
-$out = array('error' => false);
+$out = ['error' => false];
 $codigo = "";
 
 $action="show";
@@ -23,7 +23,7 @@ if($action == 'get_codigos'){
     $codigo = $_POST['codigo'];
     $sql="SELECT codigo, id FROM `cuentasingresosccpet` WHERE codigo LIKE '$codigo%' AND version = '$maxVersion' ORDER BY codigo ASC";
     $res=mysqli_query($linkbd,$sql);
-    $codes = array();
+    $codes = [];
 
     while($row=mysqli_fetch_row($res))
     {
@@ -36,7 +36,7 @@ if($action == 'get_codigos'){
 if($action=='show'){ 
     $sql="SELECT * FROM cuentasingresosccpet  WHERE version = '$maxVersion' ORDER BY cuentasingresosccpet.codigo ASC";
     $res=mysqli_query($linkbd,$sql);
-    $codigos = array();
+    $codigos = [];
 
     while($row=mysqli_fetch_row($res))
     {

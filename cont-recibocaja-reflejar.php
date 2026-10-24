@@ -642,9 +642,7 @@ date_default_timezone_set("America/Bogota");
 				$tipo = $r[0];
 				return $tipo;
 			}
-			if (!isset($_POST['oculto'])) {
-				$_POST['oculto'] = 1;
-			}
+			$_POST['oculto'] ??= 1;
 			if ($_POST['oculto'] && $_POST['encontro'] == '1') {
 				switch ($_POST['tiporec']) {
 					//********PREDIAL
@@ -652,9 +650,9 @@ date_default_timezone_set("America/Bogota");
 							unset($_POST['dcoding']);
 							unset($_POST['dncoding']);
 							unset($_POST['dvalores']);
-							$_POST['dcoding'] = array();
-							$_POST['dncoding'] = array();
-							$_POST['dvalores'] = array();
+							$_POST['dcoding'] = [];
+							$_POST['dncoding'] = [];
+							$_POST['dvalores'] = [];
 							if ($_POST['tcobrorecibo'] == 'S') {
 								$_POST['dcoding'][] = $_POST['cobrorecibo'];
 								$_POST['dncoding'][] = buscaingreso($_POST['cobrorecibo']) . " " . $vigusu;
@@ -705,9 +703,9 @@ date_default_timezone_set("America/Bogota");
 						break;
 					//***********INDUSTRIA Y COMERCIO
 					case 2: {
-							$_POST['dcoding'] = array();
-							$_POST['dncoding'] = array();
-							$_POST['dvalores'] = array();
+							$_POST['dcoding'] = [];
+							$_POST['dncoding'] = [];
+							$_POST['dvalores'] = [];
 							$_POST['trec'] = 'INDUSTRIA Y COMERCIO';
 							if ($_POST['tcobrorecibo'] == 'S') {
 								$_POST['dcoding'][] = $_POST['cobrorecibo'];
@@ -734,9 +732,9 @@ date_default_timezone_set("America/Bogota");
 					case 3: {
 							$_POST['trec'] = 'OTROS RECAUDOS';
 							$sqlr = "SELECT * FROM tesorecaudos_det WHERE id_recaudo = $_POST[idrecaudo] AND 3=$_POST[tiporec]";
-							$_POST['dcoding'] = array();
-							$_POST['dncoding'] = array();
-							$_POST['dvalores'] = array();
+							$_POST['dcoding'] = [];
+							$_POST['dncoding'] = [];
+							$_POST['dvalores'] = [];
 							if ($_POST['tcobrorecibo'] == 'S') {
 								$_POST['dcoding'][] = $_POST['cobrorecibo'];
 								$_POST['dncoding'][] = buscaingreso($_POST['cobrorecibo']) . " " . $vigusu;

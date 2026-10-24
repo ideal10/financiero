@@ -8,7 +8,7 @@
     class imprimirController extends imprimirModel {
         public function getData() {
             if (!empty($_SESSION)) {
-                $arrResponse = array("status" => true, "periodos" => $this->periodos(), "rutas" => $this->rutas(), "namePdf" => $this->nombrePdf());
+                $arrResponse = ["status" => true, "periodos" => $this->periodos(), "rutas" => $this->rutas(), "namePdf" => $this->nombrePdf()];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
         }
@@ -19,7 +19,7 @@
                     $periodoId = $_POST["periodoId"];
                     $rutaId = $_POST["rutaId"];
 
-                    $arrResponse = array("status" => true, "data" => $this->getFacturas($periodoId, $rutaId) );
+                    $arrResponse = ["status" => true, "data" => $this->getFacturas($periodoId, $rutaId) ];
                 }
                 
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);

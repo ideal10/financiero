@@ -98,9 +98,9 @@ EOD;
 	$pdf->SetFooterMargin(20);// set margins
 	$pdf->SetAutoPageBreak(TRUE, 20);// set auto page breaks
 	// set some language-dependent strings (optional)
-	if (@file_exists(dirname(__FILE__).'/lang/spa.php')) 
+	if (@file_exists(__DIR__.'/lang/spa.php')) 
 	{
-		require_once(dirname(__FILE__).'/lang/spa.php');
+		require_once(__DIR__.'/lang/spa.php');
 		$pdf->setLanguageArray($l);
 	}
 	// ---------------------------------------------------------
@@ -123,7 +123,7 @@ EOD;
 		$crit3=" AND TB1.fecha between '$fechai' and '$fechaf'  ";
 	}
 	$sqlr="SELECT TB1.* FROM tesoexoneracion TB1  ";
-	
+
 	$resp = mysql_query($sqlr,$linkbd);
 	while ($row =mysql_fetch_row($resp))
 	{
