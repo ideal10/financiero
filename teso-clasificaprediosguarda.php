@@ -203,7 +203,7 @@ date_default_timezone_set("America/Bogota");
 				}
 				$iter = 'saludo1';
 				$iter2 = 'saludo2';
-				for ($x = 0; $x < count($_POST['dnvars']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dnvars']); $x++) {
 					echo "
                             <tr class='$iter' style='text-transform:uppercase'>
                                 <td>
@@ -226,7 +226,7 @@ date_default_timezone_set("America/Bogota");
 		if ($_POST['oculto'] == "2") {
 			$status = TRUE;
 
-			for ($x = 0; $x < count($_POST['dnvars']); $x++) {
+			for ($x = 0; $x < count((array) $_POST['dnvars']); $x++) {
 				$sqlr = "insert into teso_clasificapredios (codigo,nombre,estado,id_rango,nom_rango) values ('" . $_POST['codigo'] . "','" . $_POST['nombre'] . "','" . $_POST['estado'] . "','" . $_POST['dids'][$x] . "','" . $_POST['dnvars'][$x] . "') ";
 				$resultado = mysqli_query($linkbd, $sqlr);
 				if (!$resultado) {

@@ -711,7 +711,7 @@ date_default_timezone_set("America/Bogota");
 							$co = "zebra1";
 							$co2 = "zebra2";
 							if (isset($_POST['tercero'])) {
-								$tam = count($_POST['tercero']);
+								$tam = count((array) $_POST['tercero']);
 								$saludo1 = 'saludo1a';
 								$saludo2 = 'saludo2';
 								for ($x = 0; $x < $tam; $x++) {
@@ -752,7 +752,7 @@ date_default_timezone_set("America/Bogota");
 			$co = "zebra1";
 			$co2 = "zebra2";
 			if (isset($_POST['dvigencias'])) {
-				$tam = count($_POST['dvigencias']);
+				$tam = count((array) $_POST['dvigencias']);
 				for ($x = 0; $x < $tam; $x++) {
 					echo "
 										<tr>
@@ -945,7 +945,7 @@ date_default_timezone_set("America/Bogota");
 			//	echo $sqlr.'<br>';
 			mysqli_query($linkbd, $sqlr);
 			//******crear y actualizar predio avaluos	
-			$tam = count($_POST['dvigencias']);
+			$tam = count((array) $_POST['dvigencias']);
 			for ($x = 0; $x < $tam; $x++) {
 				//echo $_POST[dsistema];
 				if ($_POST['dsistema'][$x] == 'S') {

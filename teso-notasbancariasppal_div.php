@@ -315,8 +315,8 @@ $filtro = "'" . $_GET['filtro'] . "'";
 
 	<span id="todastablas2"></span>
 	<?php
-	$numpag = $_GET[numpag];
-	$limreg = $_GET[limreg];
+	$numpag = $_GET['numpag'];
+	$limreg = $_GET['limreg'];
 	$scrtop = 22 * $totreg;
 	?>
 	<div id="bgventanamodalm" class="bgventanamodalm">
@@ -349,12 +349,12 @@ $filtro = "'" . $_GET['filtro'] . "'";
 			<?php
 			$linkbd = conectar_bd();
 			$vigencia = date(Y);
-			$vigusu = vigencia_usuarios($_SESSION[cedulausu]);
+			$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 			$vigencia = $vigusu;
 			?>
 			<form name="form2" method="post" action="">
 				<?php
-				$_POST[totregs] = $totreg;
+				$_POST['totregs'] = $totreg;
 				?>
 				<div>
 
@@ -363,7 +363,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 						<select name="tipomovimiento" id="tipomovimiento" onKeyUp="return tabular(event,this)" onChange="validarsel()" style="width:20%;">
 							<option>Seleccione Tipo Movimiento</option>
 							<?php
-							$user = $_SESSION[cedulausu];
+							$user = $_SESSION['cedulausu'];
 							$sql = "SELECT * from permisos_movimientos WHERE usuario='$user' AND estado='T' ";
 							$res = mysql_query($sql, $linkbd);
 							$num = mysql_num_rows($res);
@@ -371,7 +371,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 								$sqlr = "select * from tipo_movdocumentos where estado='S' and modulo=4 AND (id='2' OR id='4')";
 								$resp = mysql_query($sqlr, $linkbd);
 								while ($row = mysql_fetch_row($resp)) {
-									if ($_POST[tipomovimiento] == $row[0] . $row[1]) {
+									if ($_POST['tipomovimiento'] == $row[0] . $row[1]) {
 										echo "<option value='$row[0]$row[1]' SELECTED >$row[0]$row[1]-$row[2]</option>";
 									} else {
 										echo "<option value='$row[0]$row[1]'>$row[0]$row[1]-$row[2]</option>";
@@ -381,7 +381,7 @@ $filtro = "'" . $_GET['filtro'] . "'";
 								$sql = "SELECT codmov,tipomov from permisos_movimientos WHERE usuario='$user' AND estado='S' AND modulo='4' AND transaccion='TPB' ";
 								$res = mysql_query($sql, $linkbd);
 								while ($row = mysql_fetch_row($res)) {
-									if ($_POST[tipomovimiento] == $row[0]) {
+									if ($_POST['tipomovimiento'] == $row[0]) {
 										echo "<option value='$row[0]' SELECTED>$row[0] - $row[1]</option>";
 									} else {
 										echo "<option value='$row[0]'>$row[0] - $row[1]</option>";
