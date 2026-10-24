@@ -56,7 +56,6 @@ return RectorConfig::configure()
     ->withSkip([
         __DIR__.'/rector.php',
         // Per-environment, gitignored credentials files.
-        __DIR__.'/comun.inc',
         __DIR__.'/zxy.inc.php',
         __DIR__.'/zzz.php',
         '*/vendor/*',
