@@ -21,7 +21,7 @@ $(document).keydown(function(e){if (e.keyCode == tecla01){continuar();}})
 <body style="overflow:hidden"></br></br>
   <table id='ventanamensaje1' class='inicio'>
   	<tr>
-    	<td class='saludo1'><center><?php echo $_GET[titulos];?><img src='imagenes\confirm.png'></center></td>
+    	<td class='saludo1'><center><?php echo $_GET['titulos'];?><img src='imagenes\confirm.png'></center></td>
     </tr>
   </table>
   <table>

@@ -21,11 +21,11 @@ public function Header()
     $this->Cell(50,31,'','R',0,'L'); 
 	$this->SetY(31);
     $this->Cell(0.1);
-    $this->Cell(50,5,''.$_POST[nomemp],0,0,'C'); 
+    $this->Cell(50,5,''.$_POST['nomemp'],0,0,'C'); 
 	$this->SetFont('Arial','B',8);
 	$this->SetY(35);
     $this->Cell(0.1);
-    $this->Cell(50,5,''.$_POST[nit],0,0,'C'); //Cuadro Izquierda
+    $this->Cell(50,5,''.$_POST['nit'],0,0,'C'); //Cuadro Izquierda
 
 
 
@@ -49,15 +49,15 @@ public function Header()
 
 	$this->SetY(30);
     $this->Cell(162);
-	$this->Cell(35,5,'VIGENCIA F.: '.$_POST[vigencia],0,0,'L');
+	$this->Cell(35,5,'VIGENCIA F.: '.$_POST['vigencia'],0,0,'L');
 	$this->SetY(34);
     $this->Cell(162);
-	$this->Cell(35,5,'FECHA:  '.$_POST[fecha],0,0,'L');
+	$this->Cell(35,5,'FECHA:  '.$_POST['fecha'],0,0,'L');
 
 	$this->SetY(29);
 	$this->Cell(50.2);
 
-	$this->MultiCell(110.7,4,'Acto Administrativo No. : '.$_POST[nomacuerdo],'T','L');		
+	$this->MultiCell(110.7,4,'Acto Administrativo No. : '.$_POST['nomacuerdo'],'T','L');		
 
 //********************************************************************************************************************************
 
@@ -111,7 +111,7 @@ $con=0;
 
 
 //while ($con<$_POST[control])
-while ($con<count($_POST[dcuentas]))
+while ($con<count($_POST['dcuentas']))
 {	if ($con%2==0)
 	{$pdf->SetFillColor(245,245,245);
 	}
@@ -120,16 +120,16 @@ while ($con<count($_POST[dcuentas]))
 	}
 	
 
-    $pdf->Cell(30,4,''.$_POST[dcuentas][$con],0,0,'L',1);//descrip
+    $pdf->Cell(30,4,''.$_POST['dcuentas'][$con],0,0,'L',1);//descrip
 
-    $pdf->Cell(93,4,substr(''.ucwords(strtolower($_POST[dncuentas][$con])),0,56),0,0,'L',1);//descrip
+    $pdf->Cell(93,4,substr(''.ucwords(strtolower($_POST['dncuentas'][$con])),0,56),0,0,'L',1);//descrip
 
     //$pdf->Cell(8,4,substr(''.$_POST[balan][2],0,4),1,0,'R',1);//descrip
 
    // $pdf->Cell(32,4,substr(''.$_POST[balan][3],0,28),0,0,'L',1);//descrip
 
-    $pdf->Cell(38,4,''.number_format($_POST[dingresos][$con],2),0,0,'R',1);//descrip
-  $pdf->Cell(38,4,''.number_format($_POST[dgastos][$con],2),0,0,'R',1);
+    $pdf->Cell(38,4,''.number_format($_POST['dingresos'][$con],2),0,0,'R',1);//descrip
+  $pdf->Cell(38,4,''.number_format($_POST['dgastos'][$con],2),0,0,'R',1);
 	$pdf->ln(4);	
 
 $con=$con+1;
@@ -142,15 +142,15 @@ $con=$con+1;
 	$pdf->cell(91,5,'','T',0,'R');
 	$pdf->cell(32,5,'Total','T',0,'R');
 
-	$pdf->cell(38,5,''.$_POST[cuentaing],'T',0,'R');
+	$pdf->cell(38,5,''.$_POST['cuentaing'],'T',0,'R');
 
-	$pdf->cell(38,5,''.$_POST[cuentagas],'T',0,'R');
+	$pdf->cell(38,5,''.$_POST['cuentagas'],'T',0,'R');
 		
 	$pdf->ln(10);
 	$pdf->SetLineWidth(0.2);
 	$v=$pdf->gety();
 	$pdf->RoundedRect(10, $v-1, 199, 10, 1.2,'' );
-	$pdf->MultiCell(199,4,'SON: '.$_POST[letras],0,'L');
+	$pdf->MultiCell(199,4,'SON: '.$_POST['letras'],0,'L');
 	$pdf->ln(20);
 	$pdf->cell(60);
 	$pdf->Cell(80,5,'PAGADOR','T',0,'C');

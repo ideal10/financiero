@@ -5,7 +5,7 @@ require "comun.inc";
 require "funciones.inc";
 session_start();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 ?>
@@ -66,7 +66,7 @@ date_default_timezone_set("America/Bogota");
 </body>
 <script>
   jQuery(function($) {
-    var user = "<?php echo $_SESSION[cedulausu]; ?>";
+    var user = "<?php echo $_SESSION['cedulausu']; ?>";
     var bloque = '';
     $.post('peticionesjquery/seleccionavigencia.php', {
       usuario: user
@@ -75,7 +75,7 @@ date_default_timezone_set("America/Bogota");
 
     $('#cambioVigencia').change(function(event) {
       var valor = $('#cambioVigencia').val();
-      var user = "<?php echo $_SESSION[cedulausu]; ?>";
+      var user = "<?php echo $_SESSION['cedulausu']; ?>";
       var confirma = confirm('�Realmente desea cambiar la vigencia?');
       if (confirma) {
         var anobloqueo = bloqueo.split("-");

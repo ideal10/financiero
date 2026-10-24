@@ -38,9 +38,9 @@ require "funciones.inc";
 
 <body>
   <?php
-  if (!$_POST[tipo]) {
-    $_POST[tipo] = $_GET[ti];
-    $_POST[modulo] = $_GET[modulo];
+  if (!$_POST['tipo']) {
+    $_POST['tipo'] = $_GET['ti'];
+    $_POST['modulo'] = $_GET['modulo'];
   }
   ?>
   <form action="" method="post" enctype="multipart/form-data" name="form1">
@@ -57,20 +57,20 @@ require "funciones.inc";
         <td class="saludo1">:: Codigo:
         </td>
         <td><input name="documento" type="text" id="documento" value=""> <input type="submit" name="Submit" value="Buscar">
-          <input name="oculto" type="hidden" value="1"><input name="tipo" type="hidden" value="<?php echo $_POST[tipo] ?>"><input name="modulo" type="hidden" value="<?php echo $_POST[modulo] ?>">
+          <input name="oculto" type="hidden" value="1"><input name="tipo" type="hidden" value="<?php echo $_POST['tipo'] ?>"><input name="modulo" type="hidden" value="<?php echo $_POST['modulo'] ?>">
         </td>
       </tr>
     </table>
   </form>
   <?php
   $oculto = $_POST['oculto'];
-  if ($_POST[oculto]) {
+  if ($_POST['oculto']) {
     $linkbd = conectar_bd();
     $crit1 = " ";
     $crit2 = " ";
-    if ($_POST[nombre] != "")
-      $crit1 = " and (tesoingresos.nombre like '%" . $_POST[nombre] . "%' ) ";
-    if ($_POST[documento] != "")
+    if ($_POST['nombre'] != "")
+      $crit1 = " and (tesoingresos.nombre like '%" . $_POST['nombre'] . "%' ) ";
+    if ($_POST['documento'] != "")
       $crit2 = " and tesoingresos.codigo like '%$_POST[documento]%' ";
     //sacar el consecutivo 
     $sqlr = "select *from tesoingresos where tesoingresos.estado='S'" . $crit1 . $crit2 . "  order by tesoingresos.codigo";

@@ -7,7 +7,7 @@ require "funciones.inc";
 
 session_start();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 ?>
@@ -90,7 +90,7 @@ date_default_timezone_set("America/Bogota");
 						<option value="">Sel...</option>
 						<?php
 						for ($i = date('Y'); $i >= (date('Y') - 3); $i--) {
-							if ($_POST[vigencia] == $i)
+							if ($_POST['vigencia'] == $i)
 								$selected = 'selected="selected"';
 							else
 								$selected = '';
@@ -124,7 +124,7 @@ date_default_timezone_set("America/Bogota");
 							<td class='titulos'>NOMBRE CUENTA</td>
 							<td class='titulos'>SALDO FINAL</td>
 						</tr>";
-				if ($_POST[oculto] == 2) {
+				if ($_POST['oculto'] == 2) {
 					if (is_uploaded_file($_FILES['archivotexto']['tmp_name'])) {
 						$archivo = $_FILES['archivotexto']['name'];
 						$archivoF = "$archivo";
@@ -143,7 +143,7 @@ date_default_timezone_set("America/Bogota");
 					$cod = 1;
 					$co = 'saludo1';
 					$co2 = 'saludo2';
-					$sqlr = "DELETE FROM cuentasaldos WHERE vigencia='" . $_POST[vigencia] . "' AND trimestre='" . $_POST[trimestre] . "'";
+					$sqlr = "DELETE FROM cuentasaldos WHERE vigencia='" . $_POST['vigencia'] . "' AND trimestre='" . $_POST['trimestre'] . "'";
 					mysql_query($sqlr, $linkbd);
 					for ($row = 2; $row <= $highestRow; $row++) {
 						if ($cod == '1')
@@ -163,7 +163,7 @@ date_default_timezone_set("America/Bogota");
                                             </tr>
                                         ";
 							$maxid = selconsecutivo('cuentasaldos', 'id');
-							$sqlr = "INSERT INTO cuentasaldos (cuenta, nommbre, saldofinal, vigencia, trimestre, id) VALUES ('" . $val1 . "','" . $val2 . "','" . $val3 . "','" . $_POST[vigencia] . "','" . $_POST[trimestre] . "','" . $maxid . "')";
+							$sqlr = "INSERT INTO cuentasaldos (cuenta, nommbre, saldofinal, vigencia, trimestre, id) VALUES ('" . $val1 . "','" . $val2 . "','" . $val3 . "','" . $_POST['vigencia'] . "','" . $_POST['trimestre'] . "','" . $maxid . "')";
 							if (!mysql_query($sqlr, $linkbd)) {
 								echo '<tr>
                                                 <td>' . mysql_error() . '</td>
@@ -178,7 +178,7 @@ date_default_timezone_set("America/Bogota");
 						}
 					}
 				} else {
-					$sql = "select * from cuentasaldos where vigencia='" . $_POST[vigencia] . "' and trimestre='" . $_POST[trimestre] . "' order by cuenta";
+					$sql = "select * from cuentasaldos where vigencia='" . $_POST['vigencia'] . "' and trimestre='" . $_POST['trimestre'] . "' order by cuenta";
 					$res = mysql_query($sql, $linkbd);
 					while ($row = mysql_fetch_array($res)) {
 						echo '<tr>
