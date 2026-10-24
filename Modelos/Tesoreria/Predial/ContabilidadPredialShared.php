@@ -92,7 +92,7 @@ function predial_resumen_por_vigencia(array $assessments): array
  */
 function predial_tipo_predio(mysqli $con, string $cedulaCatastral, bool $vigenciaActual): array
 {
-    $esRural = substr($cedulaCatastral, 0, 2) === '00';
+    $esRural = str_starts_with($cedulaCatastral, '00');
     $codigo = $vigenciaActual ? ($esRural ? '03' : '01') : ($esRural ? '04' : '02');
 
     $stmt = $con->prepare('SELECT codigo, nombre FROM tesoingresos_predial WHERE codigo = ?');
@@ -175,7 +175,7 @@ function predial_construir_asientos(mysqli $con, string $cedulaCatastral, array 
     /** Ambiental pattern: liability accounts (class 2) settle against the cash account. */
     $ambiental = function (array $cuentas, string $detalle, string $detalleRec, float $valor) use ($debito, $credito, $cuentaDebito, $conReconocimiento) {
         foreach ($cuentas as $cuenta) {
-            if (substr($cuenta['cuenta'], 0, 1) === '2') {
+            if (str_starts_with($cuenta['cuenta'], '2')) {
                 if ($cuenta['credito'] === 'S') {
                     $credito($cuenta['cuenta'], $detalle, $valor);
                     $debito($cuentaDebito, $detalle, $valor);

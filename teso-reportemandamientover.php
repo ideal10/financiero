@@ -776,7 +776,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 			mysql_query($sql, $linkbd);
 			$sql = "DELETE FROM tesoreportemandamiento_adj WHERE codmandamiento=$_POST[codigo]";
 			mysql_query($sql, $linkbd);
-			if (strpos($_POST['fechaman'], "-") === false) {
+			if (!str_contains($_POST['fechaman'], "-")) {
 				preg_match("#([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})#", $_POST['fechaman'], $fechafina);
 				$fechaman = $fechafina[3] . "-" . $fechafina[2] . "-" . $fechafina[1];
 			} else {

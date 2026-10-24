@@ -243,7 +243,7 @@ date_default_timezone_set("America/Bogota");
 						$_POST['descuenaviso'] = 0;
 					}
 					if (buscaconcontalbles('02', 'P10', $vigusu) > 0) {
-						if (substr($_POST['descunidos'], -1, 1) == 'S') {
+						if (str_ends_with($_POST['descunidos'], 'S')) {
 							if ($row[24] > 0) {
 								$_POST['descuenbombe'] = $row[24];
 							} else {

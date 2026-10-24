@@ -500,7 +500,7 @@ date_default_timezone_set("America/Bogota");
 						for ($x = 0; $x < count((array) $_POST['ddescuentos']); $x++) {
 							$tm = strlen($_POST['ddescuentos'][$x]);
 							//********** RETENCIONES *********
-							if (substr($_POST['ddescuentos'][$x], 0, 1) == 'R') {
+							if (str_starts_with($_POST['ddescuentos'][$x], 'R')) {
 								$query = "SELECT conta_pago FROM tesoparametros";
 								$resultado = mysqli_query($linkbd, $query);
 								$arreglo = mysqli_fetch_row($resultado);
@@ -798,7 +798,7 @@ date_default_timezone_set("America/Bogota");
 							}
 							// echo "<br>cccc".count($_POST[mddescuentos]);
 							//****** INGRESOS *******
-							if (substr($_POST['ddescuentos'][$x], 0, 1) == 'I') {
+							if (str_starts_with($_POST['ddescuentos'][$x], 'I')) {
 								//$sqlr="select distinct tesorecaudos_det.ingreso, sum(tesorecaudos_det.valor), tesoreciboscaja.cuentabanco,tesoreciboscaja.cuentacaja from tesorecaudos, tesorecaudos_det,tesoreciboscaja where tesorecaudos.estado='P' and MONTH(tesoreciboscaja.fecha)='$_POST[mes]' and YEAR(tesoreciboscaja.fecha)='".$_POST[vigencias]."' and tesorecaudos_det.ingreso='".substr($_POST[ddescuentos][$x],2,$tm-2)."' and tesorecaudos.id_recaudo=tesorecaudos_det.id_recaudo and tesorecaudos.id_recaudo=tesoreciboscaja.id_recaudo and tesoreciboscaja.tipo=3";
 								$sqlr = "SELECT DISTINCT tesoreciboscaja_det.ingreso, SUM(tesoreciboscaja_det.valor), tesoreciboscaja.cuentabanco,tesoreciboscaja.cuentacaja FROM  tesoreciboscaja_det,tesoreciboscaja where tesoreciboscaja.estado='S' AND tesoreciboscaja.fecha BETWEEN '$f1' AND '$f2' AND tesoreciboscaja_det.ingreso='" . substr($_POST['ddescuentos'][$x], 2, $tm - 2) . "' and tesoreciboscaja_det.id_recibos=tesoreciboscaja.id_recibos AND tesoreciboscaja.ESTADO='S' GROUP BY tesoreciboscaja_det.ingreso, tesoreciboscaja.cuentabanco";
 								$res = mysqli_query($linkbd, $sqlr);
@@ -813,7 +813,7 @@ date_default_timezone_set("America/Bogota");
 										$res3 = mysqli_query($linkbd, $sqlr);
 										// echo "$row2[1] - ".$sqlr;
 										while ($row3 = mysqli_fetch_row($res3)) {
-											if (substr($row3[4], 0, 1) == '2') {
+											if (str_starts_with($row3[4], '2')) {
 												$vpor = $row2[5];
 												$_POST['mtdescuentos'][] = 'I';
 												$_POST['mddesvalores'][] = $row[1] * ($vpor / 100);
@@ -843,7 +843,7 @@ date_default_timezone_set("America/Bogota");
 										$res3 = mysqli_query($linkbd, $sqlr);
 										// echo "$row2[1] - ".$sqlr;
 										while ($row3 = mysqli_fetch_row($res3)) {
-											if (substr($row3[4], 0, 1) == '2' || substr($row3[4], 0, 1) == '4' || substr($row3[4], 0, 1) == 3 || substr($row3[4], 0, 1) == 1) {
+											if (str_starts_with($row3[4], '2') || str_starts_with($row3[4], '4') || substr($row3[4], 0, 1) == 3 || substr($row3[4], 0, 1) == 1) {
 												$vpor = $row2[5];
 												$_POST['mtdescuentos'][] = 'I';
 												$_POST['mddesvalores'][] = $row[1] * ($vpor / 100);
@@ -874,7 +874,7 @@ date_default_timezone_set("America/Bogota");
 										$res3 = mysqli_query($linkbd, $sqlr);
 										// echo "$row2[1] - ".$sqlr;
 										while ($row3 = mysqli_fetch_row($res3)) {
-											if (substr($row3[4], 0, 1) == '2') {
+											if (str_starts_with($row3[4], '2')) {
 												$vpor = $row2[5];
 												$_POST['mtdescuentos'][] = 'I';
 												$_POST['mddesvalores'][] = $row[1] * ($vpor / 100);

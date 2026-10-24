@@ -655,7 +655,7 @@ date_default_timezone_set("America/Bogota");
 							//*******************CREANDO EL RECIBO DE CAJA DE PREDIAL ***********************
 							while ($row = mysqli_fetch_row($res)) {
 								$vig = $row[0];
-								if (substr($row[2], 0, 2) == '00') {
+								if (str_starts_with($row[2], '00')) {
 									if ($vig == $vigusu) {
 										$sqlr2 = "SELECT * FROM tesoingresos_predial WHERE codigo='03'";
 										$res2 = mysqli_query($linkbd, $sqlr2);
@@ -790,7 +790,7 @@ date_default_timezone_set("America/Bogota");
 		</div>
 		<?php
 		if ($_POST['oculto'] == '2') {
-			if (strpos($_POST['fecha'], "-") === false) {
+			if (!str_contains($_POST['fecha'], "-")) {
 				preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fecha);
 				$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
 			} else {
@@ -826,7 +826,7 @@ date_default_timezone_set("America/Bogota");
 									$cbancos = buscabanco($_POST['cuentaPuente']);
 								}
 								$concecc = $_POST['idcomp'];
-								if (strpos($_POST['fecha'], "-") === false) {
+								if (!str_contains($_POST['fecha'], "-")) {
 									preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fecha);
 									$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
 								} else {
@@ -944,7 +944,7 @@ date_default_timezone_set("America/Bogota");
 										$idcomp = $_POST['idcomp'];
 
 										$codigoIng = '';
-										if (substr($cedulaCatastral, 0, 2) == '00') {
+										if (str_starts_with($cedulaCatastral, '00')) {
 											$codigoIng = '03';
 										} else {
 											$codigoIng = '01';
@@ -1324,7 +1324,7 @@ date_default_timezone_set("America/Bogota");
 															$vcobroalumbrado = $rowca[1];
 															$tcobroalumbrado = $rowca[2];
 														}
-														if ($tcobroalumbrado == 'S' && substr($cedulaCatastral, 0, 2) == '00') {
+														if ($tcobroalumbrado == 'S' && str_starts_with($cedulaCatastral, '00')) {
 															$rowcAlumbrado = 0;
 															//$valorAlumbrado=round($row[2]*($vcobroalumbrado/1000),0);
 															$sqlrAlumbrado = "SELECT val_alumbrado FROM tesoliquidapredial_desc WHERE id_predial='" . $_POST['idrecaudo'] . "' AND vigencia = '$vig'";
@@ -1440,7 +1440,7 @@ date_default_timezone_set("America/Bogota");
 										$idcomp = $_POST['idcomp'];
 
 										$codigoIng = '';
-										if (substr($cedulaCatastral, 0, 2) == '00') {
+										if (str_starts_with($cedulaCatastral, '00')) {
 											$codigoIng = '04';
 										} else {
 											$codigoIng = '02';
@@ -1841,7 +1841,7 @@ date_default_timezone_set("America/Bogota");
 															$vcobroalumbrado = $rowca[1];
 															$tcobroalumbrado = $rowca[2];
 														}
-														if ($tcobroalumbrado == 'S' && substr($cedulaCatastral, 0, 2) == '00') {
+														if ($tcobroalumbrado == 'S' && str_starts_with($cedulaCatastral, '00')) {
 															$rowcAlumbrado = 0;
 															//$valorAlumbrado=round($row[2]*($vcobroalumbrado/1000),0);
 															$sqlrAlumbrado = "SELECT val_alumbrado FROM tesoliquidapredial_desc WHERE id_predial='" . $_POST['idrecaudo'] . "' AND vigencia = '$vig'";
@@ -1977,7 +1977,7 @@ date_default_timezone_set("America/Bogota");
 								$descunidos = "$row[1]$row[2]$row[3]";
 								$intecunidos = "$row[4]$row[5]$row[6]";
 							}
-							if (strpos($_POST['fecha'], "-") === false) {
+							if (!str_contains($_POST['fecha'], "-")) {
 								preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fecha);
 								$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
 							} else {
@@ -2072,7 +2072,7 @@ date_default_timezone_set("America/Bogota");
 												} else {
 													$descuenaviso = 0;
 												}
-												if (substr($descunidos, -1, 1) == 'S') { //descuento bomberil
+												if (str_ends_with($descunidos, 'S')) { //descuento bomberil
 													$descuenbombe = $row[3] * ($row[13] / 100);
 												} else {
 													$descuenbombe = 0;
@@ -2360,7 +2360,7 @@ date_default_timezone_set("America/Bogota");
 							mysqli_query($linkbd, $sqlr);
 							$sqlr = "delete from comprobante_det where  numerotipo=$_POST[idcomp] and tipo_comp='5'";
 							mysqli_query($linkbd, $sqlr);
-							if (strpos($_POST['fecha'], "-") === false) {
+							if (!str_contains($_POST['fecha'], "-")) {
 								preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fecha);
 								$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
 							} else {

@@ -398,7 +398,7 @@ $_POST['oculto2'] = $_GET['oculto2'];
 					$_POST['modorec'] = $r[5];
 					$_POST['vigencia'] = $r[3];
 				}
-				if (strpos($_POST['fecha'], "-") === false) {
+				if (!str_contains($_POST['fecha'], "-")) {
 					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fecha);
 					$fechaf1 = "$fecha[3]-$fecha[2]-$fecha[1]";
 				} else {
@@ -686,7 +686,7 @@ $_POST['oculto2'] = $_GET['oculto2'];
 										$cbancos = $_POST['banco'];
 									}
 									$concecc = $_POST['idcomp'];
-									if (strpos($_POST['fecha'], "-") === false) {
+									if (!str_contains($_POST['fecha'], "-")) {
 										preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fecha);
 										$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
 									} else {
@@ -1744,7 +1744,7 @@ $_POST['oculto2'] = $_GET['oculto2'];
 									$descunidos = "$row[1]$row[2]$row[3]";
 									$intecunidos = "$row[4]$row[5]$row[6]";
 								}
-								if (strpos($_POST['fecha'], "-") === false) {
+								if (!str_contains($_POST['fecha'], "-")) {
 									preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fecha);
 									$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
 								} else {
@@ -1887,7 +1887,7 @@ $_POST['oculto2'] = $_GET['oculto2'];
 													} else {
 														$descuenaviso = 0;
 													}
-													if (substr($descunidos, -1, 1) == 'S') //descuento bomberil
+													if (str_ends_with($descunidos, 'S')) //descuento bomberil
 													{
 														$descuenbombe = $row[3] * ($row[13] / 100);
 													} else {
@@ -2286,7 +2286,7 @@ $_POST['oculto2'] = $_GET['oculto2'];
 								mysql_query($sqlr, $linkbd);
 								$sqlr = "delete from comprobante_det where  numerotipo=$_POST[idcomp] and tipo_comp='5'";
 								mysql_query($sqlr, $linkbd);
-								if (strpos($_POST['fecha'], "-") === false) {
+								if (!str_contains($_POST['fecha'], "-")) {
 									preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fecha);
 									$fechaf = "$fecha[3]-$fecha[2]-$fecha[1]";
 								} else {

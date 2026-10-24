@@ -435,7 +435,7 @@ date_default_timezone_set("America/Bogota");
 					$_POST['modorec'] = $r[5];
 					$_POST['vigencia'] = $r[3];
 				}
-				if (strpos($_POST['fecha'], "-") === false) {
+				if (!str_contains($_POST['fecha'], "-")) {
 					preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_POST['fecha'], $fecha);
 					$fechaf1 = "$fecha[3]-$fecha[2]-$fecha[1]";
 				} else {
@@ -555,7 +555,7 @@ date_default_timezone_set("America/Bogota");
 								//*******************CREANDO EL RECIBO DE CAJA DE PREDIAL ***********************
 								while ($row = mysqli_fetch_row($res)) {
 									$vig = $row[0];
-									if (substr($row[2], 0, 2) == '00') {
+									if (str_starts_with($row[2], '00')) {
 										if ($vig == $vigusu) {
 											$sqlr2 = "select * from tesoingresos_predial where codigo='03'";
 											$res2 = mysqli_query($linkbd_v7, $sqlr2);
@@ -722,7 +722,7 @@ date_default_timezone_set("America/Bogota");
 									if ($vig == $vigusu) //*************VIGENCIA ACTUAL *****************
 									{
 										$codigoIng = '';
-										if (substr($cedulaCatastral, 0, 2) == '00') {
+										if (str_starts_with($cedulaCatastral, '00')) {
 											$codigoIng = '03';
 										} else {
 											$codigoIng = '01';
@@ -909,7 +909,7 @@ date_default_timezone_set("America/Bogota");
 										$tasadesc = $row[10];
 
 										$codigoIng = '';
-										if (substr($cedulaCatastral, 0, 2) == '00') {
+										if (str_starts_with($cedulaCatastral, '00')) {
 											$codigoIng = '04';
 										} else {
 											$codigoIng = '02';
@@ -1202,7 +1202,7 @@ date_default_timezone_set("America/Bogota");
 											} else {
 												$descuenaviso = 0;
 											}
-											if (substr($_POST['descunidos'], -1, 1) == 'S') //descuento bomberil
+											if (str_ends_with($_POST['descunidos'], 'S')) //descuento bomberil
 											{
 												$descuenbombe = $row[3] * ($row[13] / 100);
 											} else {

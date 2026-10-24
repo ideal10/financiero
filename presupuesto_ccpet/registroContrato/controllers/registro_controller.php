@@ -118,8 +118,8 @@
                     // Quitar espacios (incluye espacio no separable)
                     $valor = str_replace([" ", "\xC2\xA0"], "", $valor);
 
-                    $tienePunto = strpos($valor, ".") !== false;
-                    $tieneComa  = strpos($valor, ",") !== false;
+                    $tienePunto = str_contains($valor, ".");
+                    $tieneComa  = str_contains($valor, ",");
 
                     if ($tienePunto && $tieneComa) {
                         // Asumir formato 1.234,56 -> 1234.56

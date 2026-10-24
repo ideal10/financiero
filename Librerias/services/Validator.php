@@ -26,7 +26,7 @@
                 $strNickName =!empty($arrNickName) ? $arrNickName[1] : "";
                 foreach ($arrRules as $ruleSet) {
                     $params = null;
-                    if(strpos($ruleSet,":") !== false){
+                    if(str_contains($ruleSet,":")){
                         [$ruleName,$params] = explode(":",$ruleSet);
                         $params = explode(";",$params)[0];
                     }else{

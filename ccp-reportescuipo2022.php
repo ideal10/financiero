@@ -4574,7 +4574,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 										} else {
 											$terceroschip = 1;
 										}
-										if (substr($rowrp[8], 0, 1) == '2') {
+										if (str_starts_with($rowrp[8], '2')) {
 											$compromisos = round($rowrp[3], 2);
 										} else {
 											$compromisos = -1 * round($rowrp[3], 2);
@@ -4774,7 +4774,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 											$terceroschip = 1;
 										}
 										$compromisos = 0;
-										if (substr($rowcxp[7], 0, 1) == '2') {
+										if (str_starts_with($rowcxp[7], '2')) {
 											$obligaciones = round($rowcxp[8], 2);
 										} else {
 											$obligaciones = -1 * round($rowcxp[8], 2);
@@ -5130,7 +5130,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 										}
 										$compromisos = 0;
 										$obligaciones = 0;
-										if (substr($rowegreso[8], 0, 1) == '2') {
+										if (str_starts_with($rowegreso[8], '2')) {
 											$pagos = round($rowegreso[9], 2);
 										} else {
 											$pagos = -1 * round($rowegreso[9], 2);
@@ -5305,7 +5305,7 @@ $_SESSION['tablatemporal'] = str_replace(' ', '', $_SESSION['usuario']);
 										$terceroschip = 1;
 										$compromisos = 0;
 										$obligaciones = 0;
-										if (substr($rowegresonom[8], 0, 1) == '2') {
+										if (str_starts_with($rowegresonom[8], '2')) {
 											$pagos = round($rowegresonom[9], 2);
 										} else {
 											$pagos = -1 * round($rowegresonom[9], 2);

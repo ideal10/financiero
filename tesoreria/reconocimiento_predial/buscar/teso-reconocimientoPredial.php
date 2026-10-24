@@ -71,7 +71,7 @@
 
                                 $concepto_predio = $request[$index]['concepto_predio'];
                                 $concepto_ambiental = $request[$index]['concepto_ambiental'];
-                                $detalle_predio = substr($request[$index]['codigo_catastro'],0,2) == "00" ? 20 : 21;
+                                $detalle_predio = str_starts_with($request[$index]['codigo_catastro'], "00") ? 20 : 21;
                                 $detalle_ambiental = "AMBIENTAL";
                                 $request[$index]['debito_ambiental'] = getCuentaConcepto("PR",$concepto_ambiental,"debito","4");
                                 $request[$index]['credito_ambiental'] = getCuentaConcepto("PR",$concepto_ambiental,"credito","4");
@@ -167,7 +167,7 @@
                     $ambiental = 0;
                 }
 
-                $tipoPredio = substr($codigoCatastro,0,2) == "00" ? 21 : 20;
+                $tipoPredio = str_starts_with($codigoCatastro, "00") ? 21 : 20;
 
                 $fila = [
                     'codigo_catastro' => $codigoCatastro,

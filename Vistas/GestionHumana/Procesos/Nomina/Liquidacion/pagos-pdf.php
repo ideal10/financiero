@@ -341,7 +341,7 @@
         for ($i=0; $i < $totalFilas ; $i++) {
 
             $fila = $arrFilasNomina[$i];
-            $arrFilaEmpleado = array_values(array_filter($data,fn($e) => $e['documento'] == $fila && $e['valor_neto'] > 0 && strpos($e['nombre'],"VACACIONES - SUELDO PERSONAL DE NOMINA") === false))[0];
+            $arrFilaEmpleado = array_values(array_filter($data,fn($e) => $e['documento'] == $fila && $e['valor_neto'] > 0 && !str_contains($e['nombre'],"VACACIONES - SUELDO PERSONAL DE NOMINA")))[0];
 
             
 

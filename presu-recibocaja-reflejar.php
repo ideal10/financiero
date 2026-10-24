@@ -694,7 +694,7 @@ date_default_timezone_set("America/Bogota");
 			if ($_POST['tiporec'] != '1') {
 
 
-				if (strpos($_POST['fecha'], "-") === false) {
+				if (!str_contains($_POST['fecha'], "-")) {
 					ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
 					$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 				} else {

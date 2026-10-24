@@ -1851,7 +1851,7 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 												} else {
 													$_POST['descuenaviso'] = 0;
 												}
-												if ((substr($_POST['descunidos'], -1, 1) == 'S') || ($row[24] > 0)) {
+												if ((str_ends_with($_POST['descunidos'], 'S')) || ($row[24] > 0)) {
 													if ($row[24] > 0) {
 														$_POST['descuenbombe'] = $row[24];
 													} else {

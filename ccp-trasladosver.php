@@ -287,7 +287,7 @@ $altura = $_GET['altura'];
 												$resp2 = mysql_query($sqlr2, $link);
 												while ($row2 = mysql_fetch_row($resp2)) {
 													$_POST['dcuentas'][] = $row2[4];
-													if (substr($row2[4], 0, 1) == '1') {
+													if (str_starts_with($row2[4], '1')) {
 														$_POST['dcreditos'][] = $row2[5];
 														$_POST['dcontras'][] = 0;
 														$nresul = buscacuentapres($row2[4], 1);
@@ -304,7 +304,7 @@ $altura = $_GET['altura'];
 												$resp2 = mysql_query($sqlr2, $link);;
 												while ($row2 = mysql_fetch_row($resp2)) {
 													$_POST['dcuentas'][] = $row2[4];
-													if (substr($row2[4], 0, 1) == '1') {
+													if (str_starts_with($row2[4], '1')) {
 														$_POST['dcreditos'][] = $row2[5];
 														$_POST['dcontras'][] = 0;
 														$nresul = buscacuentapres($row2[4], 1);

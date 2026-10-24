@@ -193,7 +193,7 @@
                 $strRoute = implode("/",$arrRoute);
 
                 if($strRoute == $strOption){
-                    $arrPermit = array_values(array_filter($arrPermits,fn($e) => strpos($e['ruta'],$strRoute) !== false))[0] ;
+                    $arrPermit = array_values(array_filter($arrPermits,fn($e) => str_contains($e['ruta'],$strRoute)))[0] ;
                     $_SESSION['permisos'] = $arrPermit;
                     $flag = true;
                 }

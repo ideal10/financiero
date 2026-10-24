@@ -157,7 +157,7 @@ date_default_timezone_set("America/Bogota");
 						echo "<tr><td class='saludo3'><input type='hidden' name='tiporec[]' value='PRESUPUESTO INICIAL'>PRESUPUESTO INICIAL</td><td class='saludo3'><input type='hidden' name='nrec[]' value=''></td><td class='saludo3'><input type='hidden' name='fecrec[]' value=''></td><td class='saludo3'><input type='hidden' name='terrec[]' value=''></td><td class='saludo3'><input type='hidden' name='desc[]' value='PRESUPUESTO INCIAL'>PRESUPUESTO INCIAL</td><td class='saludo3'><input type='hidden' name='valrec[]' value='$rowi[1]'>" . number_format($rowi[1], 2) . "</td></tr>";
 					}
 					//***** ADICIONES **********  
-					if (substr($_POST['cuenta'], 0, 1) != 'R') {
+					if (!str_starts_with($_POST['cuenta'], 'R')) {
 						$sqlr = "Select cuenta, fecha,VALOR  from pptoadiciones where pptoadiciones.Cuenta='$_POST[cuenta]'  and pptoadiciones.vigencia='" . $vigusu . "'";
 						$resi = mysql_query($sqlr, $linkbd);
 					}
