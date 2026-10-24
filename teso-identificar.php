@@ -691,7 +691,7 @@ if (!checkPermisoLegacy("w", "teso-identificar")) {
                         <?php
                         }
                         $_POST['totalc'] = 0;
-                        for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+                        for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
                             echo "<tr class='saludo1'>
                                         <td style='width:5%;'>
                                             <input name='dcoding[]' value='" . $_POST['dcoding'][$x] . "' type='text' style='width:100%;' readonly>
@@ -749,7 +749,7 @@ if (!checkPermisoLegacy("w", "teso-identificar")) {
                         //***ppto		
                         echo "<input type='hidden' name='ncomp' value='$idcomp'>";
                         //******************* DETALLE DEL COMPROBANTE CONTABLE *********************
-                        for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+                        for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
                             //***** BUSQUEDA INGRESO ********
                             $sqlri = "Select * from tesoingresos_det where codigo='" . $_POST['dcoding'][$x] . "'  and vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '" . $_POST['dcoding'][$x] . "')";
                             $resi = mysqli_query($linkbd, $sqlri);
@@ -792,7 +792,7 @@ if (!checkPermisoLegacy("w", "teso-identificar")) {
                         $idrec = mysqli_insert_id($linkbd);
                         //$idrec=$_POST[idcomp];
                         //************** insercion de consignaciones **************
-                        for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+                        for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
                             $sqlr = "insert into tesoidentificar_det (id_identificar,ingreso,valor,estado,tipo_mov) values($idrec,'" . $_POST['dcoding'][$x] . "'," . $_POST['dvalores'][$x] . ",'S','$_POST[tipomovimiento]')";
                             //echo $sqlr;
                             if (!mysqli_query($linkbd, $sqlr)) {
@@ -834,7 +834,7 @@ if (!checkPermisoLegacy("w", "teso-identificar")) {
                         $sqlr = "insert into comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia,estado) values ($consec,35,'$fechaf','" . strtoupper($_POST['descripcion']) . "',0,$_POST[totalc],$_POST[totalc],0,'2')";
                         mysqli_query($linkbd, $sqlr);
 
-                        for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+                        for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
                             //***** BUSQUEDA INGRESO ********
                             $sqlri = "Select * from tesoingresos_det where codigo='" . $_POST['dcoding'][$x] . "'  and vigencia=(SELECT MAX(vigencia) FROM tesoingresos_det WHERE codigo = '" . $_POST['dcoding'][$x] . "')";
                             $resi = mysqli_query($linkbd, $sqlri);
@@ -876,7 +876,7 @@ if (!checkPermisoLegacy("w", "teso-identificar")) {
                         $idrec = mysqli_insert_id($linkbd);
 
                         //************** insercion de consignaciones **************
-                        for ($x = 0; $x < count($_POST['dcoding']); $x++) {
+                        for ($x = 0; $x < count((array) $_POST['dcoding']); $x++) {
                             $sqlr = "UPDATE tesoidentificar_det SET estado='R' WHERE id_identificar='$consec'";
                             mysqli_query($linkbd, $sqlr);
                             $sqlr = "insert into tesoidentificar_det (id_identificar,ingreso,valor,estado,tipo_mov) values($idrec,'" . $_POST['dcoding'][$x] . "'," . $_POST['dvalores'][$x] . ",'R','$_POST[tipomovimiento]')";

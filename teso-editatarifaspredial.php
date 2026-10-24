@@ -487,7 +487,7 @@ date_default_timezone_set("America/Bogota");
 								document.form2.cuenta.focus();	
 							</script>";
 				}
-				for ($x = 0; $x < count($_POST['dncuentas']); $x++) {
+				for ($x = 0; $x < count((array) $_POST['dncuentas']); $x++) {
 					echo "
 							<tr class='saludo2'>
 								<td style='width:25%;'>
@@ -524,7 +524,7 @@ date_default_timezone_set("America/Bogota");
 			$sqlr = "delete from tesotarifaspredial where vigencia=" . $_POST['vigencia'];
 			mysqli_query($linkbd, $sqlr);
 			//************** modificacion del presupuesto **************
-			for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+			for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
 				$sqlr = "insert into tesotarifaspredial(vigencia,tipo,estratos,ha,avaluo,tasa,estado) values('" . $_POST['vigencia'] . "','" . $_POST['dtcuentascod'][$x] . "','" . $_POST['dcuentas'][$x] . "','','','" . $_POST['dvalores'][$x] . "','S')";
 
 				if (!mysqli_query($linkbd, $sqlr)) {
