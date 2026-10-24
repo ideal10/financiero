@@ -5,7 +5,7 @@ require "comun.inc";
 require "funciones.inc";
 session_start();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 ?>
@@ -156,26 +156,26 @@ date_default_timezone_set("America/Bogota");
 	<form name="form2" method="post" action="inve-donacion.php">
 		<input type="hidden" name="valfocus" id="valfocus" value="0" />
 		<?php
-		if ($_POST[oculto] == "") {
+		if ($_POST['oculto'] == "") {
 			$sqlr = "SELECT MAX(codigo) FROM almdonaciones";
 			$resp = mysql_query($sqlr, $linkbd);
 			$row = mysql_fetch_row($resp);
 
-			$_POST[fecha] = date("Y-m-d");
-			$_POST[conarticulos] = 0;
-			$_POST[codigo] = $row[0] + 1;
+			$_POST['fecha'] = date("Y-m-d");
+			$_POST['conarticulos'] = 0;
+			$_POST['codigo'] = $row[0] + 1;
 		}
 
-		if ($_POST[bt] == '1') //***** busca tercero
+		if ($_POST['bt'] == '1') //***** busca tercero
 		{
-			$nresul = buscatercero($_POST[tercero]);
+			$nresul = buscatercero($_POST['tercero']);
 			if ($nresul != '') {
-				$_POST[ntercero] = $nresul;
+				$_POST['ntercero'] = $nresul;
 			} else {
-				$_POST[ntercero] = "";
+				$_POST['ntercero'] = "";
 			}
 		}
-		$_POST[vautorizadoh] ??= 0;
+		$_POST['vautorizadoh'] ??= 0;
 		?>
 		<table class="inicio" align="center">
 			<tr>
@@ -185,12 +185,12 @@ date_default_timezone_set("America/Bogota");
 			<tr>
 				<td class="saludo1" width="7%">.: Consecutivo:</td>
 				<td valign="middle" width="8%">
-					<input type="text" id="codigo" name="codigo" style="width:100%; text-align:center" value="<?php echo $_POST[codigo] ?>" readonly>
+					<input type="text" id="codigo" name="codigo" style="width:100%; text-align:center" value="<?php echo $_POST['codigo'] ?>" readonly>
 				</td>
 				<td class="saludo1" style="width:10%;">.: Fecha Registro:</td>
-				<td style="width:9%"><input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" value="<?php echo $_POST[fecha]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" style="width: 85%">&nbsp;<img src="imagenes/calendario04.png" style="width:20px; cursor:pointer;" title="Calendario" onClick="displayCalendarFor('fc_1198971545');" class="icobut" /><input type="hidden" name="chacuerdo" value="1"></td>
+				<td style="width:9%"><input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" style="width: 85%">&nbsp;<img src="imagenes/calendario04.png" style="width:20px; cursor:pointer;" title="Calendario" onClick="displayCalendarFor('fc_1198971545');" class="icobut" /><input type="hidden" name="chacuerdo" value="1"></td>
 				<td class="saludo1" width="8%">.: Descripci&oacute;n:</td>
-				<td valign="middle" width="25%"><input type="text" id="descripcion" name="descripcion" style="width:100%;" onKeyUp="return tabular(event,this)" value="<?php echo $_POST[descripcion] ?>" /></td>
+				<td valign="middle" width="25%"><input type="text" id="descripcion" name="descripcion" style="width:100%;" onKeyUp="return tabular(event,this)" value="<?php echo $_POST['descripcion'] ?>" /></td>
 				<td width="7%">
 
 				</td>
@@ -198,19 +198,19 @@ date_default_timezone_set("America/Bogota");
 			<tr>
 				<td class="saludo1">.: Donante:</td>
 				<td valign="middle">
-					<input type="hidden" name="npbodega" id="npbodega" value="<?php echo $_POST[npbodega]; ?>">
-					<input type="hidden" name="ccaux" id="ccaux" value="<?php echo $_POST[ccaux]; ?>">
+					<input type="hidden" name="npbodega" id="npbodega" value="<?php echo $_POST['npbodega']; ?>">
+					<input type="hidden" name="ccaux" id="ccaux" value="<?php echo $_POST['ccaux']; ?>">
 					<input type="hidden" value="0" name="bt">
-					<input type="text" id="tercero" name="tercero" style="width:80%; text-align:center" value="<?php echo $_POST[tercero] ?>" onKeyUp="return tabular(event,this)" onBlur="buscater(event)">
+					<input type="text" id="tercero" name="tercero" style="width:80%; text-align:center" value="<?php echo $_POST['tercero'] ?>" onKeyUp="return tabular(event,this)" onBlur="buscater(event)">
 					<img src="imagenes/find02.png" onClick="despliegamodal2('visible','2'); " class="icobut" title="Lista de Terceros" />
 				</td>
 				<td valign="middle" colspan="2">
-					<input type="text" id="ntercero" name="ntercero" style="width:100%; text-align:center" value="<?php echo $_POST[ntercero] ?>" readonly>
+					<input type="text" id="ntercero" name="ntercero" style="width:100%; text-align:center" value="<?php echo $_POST['ntercero'] ?>" readonly>
 				</td>
 				<td class="saludo1">.: Valor autorizado:</td>
 				<td valign="middle">
-					<input type="hidden" name="vautorizado" id="vautorizado" value="<?php echo $_POST[vautorizado] ?>" />
-					<input type="text" name="vautorizadoh" id="vautorizadoh" value="<?php echo $_POST[vautorizadoh] ?>" style="width:100%;text-align:left;" data-a-dec=',' data-a-sep='.' data-v-min='0' onKeyUp="sinpuntitos('vautorizado','vautorizadoh');" />
+					<input type="hidden" name="vautorizado" id="vautorizado" value="<?php echo $_POST['vautorizado'] ?>" />
+					<input type="text" name="vautorizadoh" id="vautorizadoh" value="<?php echo $_POST['vautorizadoh'] ?>" style="width:100%;text-align:left;" data-a-dec=',' data-a-sep='.' data-v-min='0' onKeyUp="sinpuntitos('vautorizado','vautorizadoh');" />
 				</td>
 			</tr>
 
@@ -221,7 +221,7 @@ date_default_timezone_set("America/Bogota");
 		<input type='hidden' name='elimina' id='elimina'>
 		<?php
 
-		if ($_POST[oculto] == "2") {
+		if ($_POST['oculto'] == "2") {
 			$sqlr = "SELECT  pl.codcargo, pl.dependencia FROM terceros t, planestructura_terceros pt, planaccargos pl WHERE pt.estado='S' AND pt.cedulanit = t.cedulanit AND pl.codcargo = pt.codcargo and t.cedulanit='$_SESSION[cedulausu]'";
 			$resp = mysql_query($sqlr, $linkbd);
 			$row = mysql_fetch_row($resp);
@@ -246,7 +246,7 @@ date_default_timezone_set("America/Bogota");
 				</IFRAME>
 			</div>
 		</div>
-		<input type="hidden" name="conarticulos" id="conarticulos" value="<?php echo $_POST[conarticulos]; ?>">
+		<input type="hidden" name="conarticulos" id="conarticulos" value="<?php echo $_POST['conarticulos']; ?>">
 	</form>
 </body>
 

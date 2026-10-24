@@ -109,7 +109,7 @@ EOD;
 	$totalfacg=0;
 	$totaldeuda=0;
 	$vsum=1;
-	if($_POST[cdc]!=""){$crips01="AND T2.servicio='$_POST[cdc]'";}
+	if($_POST['cdc']!=""){$crips01="AND T2.servicio='$_POST[cdc]'";}
 	$sqlr="SELECT T1.mes,T2.servicio,T1.fecha,T1.mesfin,SUM(T2.subsidio) FROM servliquidaciones T1, servliquidaciones_det T2 WHERE  T1.id_liquidacion=T2.id_liquidacion AND T1.vigencia='$_POST[vigencia]' AND (CAST(T1.mes as UNSIGNED) BETWEEN $_POST[mesini] AND $_POST[mesfin]) $crips01 GROUP BY T1.mes,T2.servicio ORDER BY CAST(T1.mes as UNSIGNED)";
 	$resp = mysql_query($sqlr,$linkbd);
 	while ($row =mysql_fetch_row($resp))

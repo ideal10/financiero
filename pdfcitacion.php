@@ -139,9 +139,9 @@ $numresolucion=[];
 	}
 		 
 
-	if ($_POST[nombre]!="")
+	if ($_POST['nombre']!="")
 			$crit1="and codcatastral LIKE '%$_POST[nombre]%'";
-	if($_POST[numresolucion]!=""){
+	if($_POST['numresolucion']!=""){
 			$crit2="and numresolucion='$_POST[numresolucion]'";
 		}
 		$sql5="SELECT numresolucion FROM tesoreportecitacion";
@@ -165,7 +165,7 @@ $numresolucion=[];
 				$dtasavig[$i]=$row[14];
 				$dvaloravaluo[$i]=$row[15];
 				$numresolucion[$i]=$row[16];
-				$codigoproceso[$i]=$_POST[codigo];
+				$codigoproceso[$i]=$_POST['codigo'];
 				$i++;
 			}
 		}
@@ -177,7 +177,7 @@ $linkbd=conectar_bd();
 $nr=selconsecutivo('tesocobroreportepdf','numresolucion');
 $fecharesol=date('Y-m-d');
 
-$disc=count($_POST[codcatastral]);
+$disc=count($_POST['codcatastral']);
 $nuevo="";
 $actual="";
 for($v=0;$v<$disc;$v++)
@@ -192,7 +192,7 @@ for($v=0;$v<$disc;$v++)
 		$tercero="";
 		$ntercero="";
 
-		$sqlr="select *from tesopredios where cedulacatastral='".$_POST[codcatastral][$v]."' and estado='S'";
+		$sqlr="select *from tesopredios where cedulacatastral='".$_POST['codcatastral'][$v]."' and estado='S'";
 		$res=mysql_query($sqlr,$linkbd);
 		while($row=mysql_fetch_row($res))
 		{
@@ -231,7 +231,7 @@ for($v=0;$v<$disc;$v++)
 		$pdf->Cell(1);
 		//$nr=$nr+1;
 		$pdf->SetFont('Times','',10);
-		$pdf->MultiCell(195,4,utf8_decode("\n \n \n \n Señor(a): ".$ntercero." \n \n Cedula Catastral No. ".$_POST[codcatastral][$v]." \n \n Dirección: ".$direccion." \n \n REFERENCIA: Proceso  Administrativo Coactivo  del ".$rs." \n \n  Expediente No: ".$_POST[codigo][$v]." \n \n \n \n Sírvase  comparecer ante  este Despacho, en  horas hábiles de oficina, dentro de los diez(10) días siguientes  a la fecha de la presente comunicación, para efectos de la notificación  personal del mandamiento de Pago librado  dentro del proceso de la referencia. \n Se le advierte que de no comparecer dentro del término fijado, el mandamiento se le notificará conforme  lo  dispuesto en  el artículo  826 del Estatuto Tributario Nacional concordante con el artículo 432 del estatuto de rentas del municipio. \n \n Cordialmente, "),0,'J');			
+		$pdf->MultiCell(195,4,utf8_decode("\n \n \n \n Señor(a): ".$ntercero." \n \n Cedula Catastral No. ".$_POST['codcatastral'][$v]." \n \n Dirección: ".$direccion." \n \n REFERENCIA: Proceso  Administrativo Coactivo  del ".$rs." \n \n  Expediente No: ".$_POST['codigo'][$v]." \n \n \n \n Sírvase  comparecer ante  este Despacho, en  horas hábiles de oficina, dentro de los diez(10) días siguientes  a la fecha de la presente comunicación, para efectos de la notificación  personal del mandamiento de Pago librado  dentro del proceso de la referencia. \n Se le advierte que de no comparecer dentro del término fijado, el mandamiento se le notificará conforme  lo  dispuesto en  el artículo  826 del Estatuto Tributario Nacional concordante con el artículo 432 del estatuto de rentas del municipio. \n \n Cordialmente, "),0,'J');			
 		$sqlr="select *from  tesoparametros where estado='S'";
 		//echo $sqlr;
 		$res=mysql_query($sqlr,$linkbd);

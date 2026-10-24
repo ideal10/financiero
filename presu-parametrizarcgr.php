@@ -3,7 +3,7 @@ require "comun.inc";
 require "funciones.inc";
 session_start();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 error_reporting(0);
@@ -76,7 +76,7 @@ ini_set('max_execution_time', 720);
 			if (_valor == "hidden") {
 				document.getElementById('ventana2').src = "";
 			} else {
-				document.getElementById('ventana2').src = "cuentasgral-ventana03.php?vigencia=<?php echo $_SESSION[vigencia] ?>&objeto=" + _nomcu + "&nobjeto=000";
+				document.getElementById('ventana2').src = "cuentasgral-ventana03.php?vigencia=<?php echo $_SESSION['vigencia'] ?>&objeto=" + _nomcu + "&nobjeto=000";
 			}
 		}
 
@@ -268,16 +268,16 @@ ini_set('max_execution_time', 720);
 		</div>
 	</div>
 	<form name="form2" method="post" action="presu-parametrizarcgr.php">
-		<input type="hidden" name="vigencia" id="vigencia" value="<?php echo $_POST[vigencia]; ?>">
+		<input type="hidden" name="vigencia" id="vigencia" value="<?php echo $_POST['vigencia']; ?>">
 		<?php
-		$vigusu = vigencia_usuarios($_SESSION[cedulausu]);
+		$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 		$vigencia = $vigusu;
-		if ($_POST[bc] != '') {
-			$nresul = buscacuentapres($_POST[cuenta], 2);
+		if ($_POST['bc'] != '') {
+			$nresul = buscacuentapres($_POST['cuenta'], 2);
 			if ($nresul != '') {
-				$_POST[ncuenta] = $nresul;
+				$_POST['ncuenta'] = $nresul;
 			} else {
-				$_POST[ncuenta] = "";
+				$_POST['ncuenta'] = "";
 			}
 		}
 		?>
@@ -334,19 +334,19 @@ ini_set('max_execution_time', 720);
 				</td>
 				<td width="5%">
 					<input type="button" name="generar" value="Generar" onClick="validar()">
-					<input type="hidden" value="<?php echo $_POST[oculto]; ?>" name="oculto" id="oculto">
+					<input type="hidden" value="<?php echo $_POST['oculto']; ?>" name="oculto" id="oculto">
 				</td>
 				<td width="33%"></td>
 			</tr>
 		</table>
 		<?php
 
-		if ($_POST[oculto] == 2) {
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha1);
+		if ($_POST['oculto'] == 2) {
+			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha1);
 			$fechaf = $fecha1[3] . "-" . $fecha1[2] . "-" . $fecha1[1];
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha2], $fecha2);
+			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha2'], $fecha2);
 			$fechaf2 = $fecha2[3] . "-" . $fecha2[2] . "-" . $fecha2[1];
-			if ($_POST[vereg] == '1') {
+			if ($_POST['vereg'] == '1') {
 				if ($fecha1[3] == $fecha2[3]) {
 					$correcto = 1;
 					$sqlv = "SELECT vigencia, vigenciaf FROM pptocuentas WHERE vigencia='$fecha1[3]' AND regalias='S'";
@@ -360,7 +360,7 @@ ini_set('max_execution_time', 720);
 					$correcto = 0;
 					echo "<script>despliegamodalm('visible','1','El Presupuesto General SOLO Aplica para Una Vigencia');</script>";
 				}
-			} elseif ($_POST[vereg] == '2') {
+			} elseif ($_POST['vereg'] == '2') {
 				if ($fecha1[3] == $fecha2[3]) {
 					$correcto = 1;
 					$sqlv = "SELECT vigencia, vigenciaf FROM pptocuentas WHERE vigencia='$fecha1[3]' AND regalias='S'";
@@ -402,10 +402,10 @@ ini_set('max_execution_time', 720);
 			}
 		}
 		//**** busca cuenta
-		if ($_POST[bc] != '') {
-			$nresul = buscacuentapres($_POST[cuenta], 2);
+		if ($_POST['bc'] != '') {
+			$nresul = buscacuentapres($_POST['cuenta'], 2);
 			if ($nresul != '') {
-				$_POST[ncuenta] = $nresul;
+				$_POST['ncuenta'] = $nresul;
 				/*$linkbd=conectar_bd();
 				$sqlr="select *from pptocuentas where cuenta=$_POST[cuenta] and vigencia=$vigusu";
 				$res=mysql_query($sqlr,$linkbd);
@@ -419,7 +419,7 @@ ini_set('max_execution_time', 720);
 				</script>
 			<?php
 			} else {
-				$_POST[ncuenta] = "";
+				$_POST['ncuenta'] = "";
 			?>
 				<script>
 					alert("Cuenta Incorrecta");
@@ -433,15 +433,15 @@ ini_set('max_execution_time', 720);
 
 		</table>
 		<?php
-		if ($_POST[oculto] == 3) {
+		if ($_POST['oculto'] == 3) {
 		?>
 
 
 			<?php
-			$_POST[vigencia] = $_SESSION[vigencia];
+			$_POST['vigencia'] = $_SESSION['vigencia'];
 			//$vigencia=$_SESSION[vigencia];
-			$fech1 = split("/", $_POST[fecha]);
-			$fech2 = split("/", $_POST[fecha2]);
+			$fech1 = split("/", $_POST['fecha']);
+			$fech2 = split("/", $_POST['fecha2']);
 			$f1 = $fech1[2] . "-" . $fech1[1] . "-" . $fech1[0];
 			$f2 = $fech2[2] . "-" . $fech2[1] . "-" . $fech2[0];
 			$cuentaInicial = '';
@@ -459,7 +459,7 @@ ini_set('max_execution_time', 720);
 			$cuentaPadre = [];
 			$vectorDif = [];
 			cuentasAux();
-			$vectorBusqueda = explode("-", $_POST[filtros]);
+			$vectorBusqueda = explode("-", $_POST['filtros']);
 			echo "<div class='subpantallac5' style='height:60%; width:99.6%; margin-top:0px; overflow-x:scroll' id='divdet'>
 				<table class='inicio' align='center' id='valores' >
 					<tr class='titulos'>
@@ -918,8 +918,8 @@ ini_set('max_execution_time', 720);
 			$datosBase = datosiniciales();
 			$orden = 'cuenta';
 			$buqueda = " ";
-			$vectorBusqueda = explode("-", $_POST[filtros]);
-			$vectorBusquedaClases = explode("-", $_POST[filtrosclases]);
+			$vectorBusqueda = explode("-", $_POST['filtros']);
+			$vectorBusquedaClases = explode("-", $_POST['filtrosclases']);
 			$tieneAntes = false;
 			$sqlunidadext = "SELECT * FROM entidadesgastos";
 			$tabla2 = "";
@@ -1007,8 +1007,8 @@ ini_set('max_execution_time', 720);
 					$tieneAntes = true;
 				}
 			}
-			if (isset($_POST[regalias])) {
-				if (!empty($_POST[regalias])) {
+			if (isset($_POST['regalias'])) {
+				if (!empty($_POST['regalias'])) {
 					$regalias = "AND pptocuentas.regalias='S' ";
 				}
 			}
@@ -1017,19 +1017,19 @@ ini_set('max_execution_time', 720);
 				$buqueda .= ")";
 			}
 
-			if (isset($_POST[sectores])) {
-				if (!empty($_POST[sectores])) {
+			if (isset($_POST['sectores'])) {
+				if (!empty($_POST['sectores'])) {
 					$buqueda .= " AND pptocuentas_sectores.cuenta=pptocuentas.cuenta AND pptocuentas_sectores.sector LIKE '%$_POST[sectores]%' AND (pptocuentas_sectores.vigenciai=$vigencia OR pptocuentas_sectores.vigenciaf=$vigencia)";
 					$tabla2 = ",pptocuentas_sectores";
 				}
 			}
-			if (isset($_POST[ffunc])) {
-				if (!empty($_POST[ffunc])) {
+			if (isset($_POST['ffunc'])) {
+				if (!empty($_POST['ffunc'])) {
 					$buqueda .= "AND pptocuentas.futfuentefunc=$_POST[ffunc]";
 				}
 			}
-			if (isset($_POST[finv])) {
-				if (!empty($_POST[finv])) {
+			if (isset($_POST['finv'])) {
+				if (!empty($_POST['finv'])) {
 					$buqueda .= "AND pptocuentas.futfuenteinv=$_POST[finv]";
 				}
 			}
@@ -1418,7 +1418,7 @@ ini_set('max_execution_time', 720);
 
 	<script>
 		jQuery(function($) {
-			var user = "<?php echo $_SESSION[cedulausu]; ?>";
+			var user = "<?php echo $_SESSION['cedulausu']; ?>";
 			var bloque = '';
 			$.post('peticionesjquery/seleccionavigencia.php', {
 				usuario: user
@@ -1427,7 +1427,7 @@ ini_set('max_execution_time', 720);
 
 			$('#cambioVigencia').change(function(event) {
 				var valor = $('#cambioVigencia').val();
-				var user = "<?php echo $_SESSION[cedulausu]; ?>";
+				var user = "<?php echo $_SESSION['cedulausu']; ?>";
 				var confirma = confirm('¿Realmente desea cambiar la vigencia?');
 				if (confirma) {
 					var anobloqueo = bloqueo.split("-");

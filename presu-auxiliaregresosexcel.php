@@ -38,7 +38,7 @@ echo "<table bordercolor=#333333 border=1 >
 		<td style='color:#000000; font-weight:bold;background-color:#0066FF''>VALOR</td>
 	</tr>";
 	$crit1="";
-	if($_POST[estado]!="-1")
+	if($_POST['estado']!="-1")
 		$crit1=" AND estado='$_POST[estado]'";
 	$sqlr="SELECT pptocomprobante_cab.fecha, pptocomprobante_cab.tipo_comp, pptotipo_comprobante.nombre, pptocomprobante_cab.numerotipo, pptocomprobante_cab.vigencia FROM pptocomprobante_cab INNER JOIN pptotipo_comprobante ON pptocomprobante_cab.tipo_comp=pptotipo_comprobante.id_tipo WHERE pptotipo_comprobante.tipo='G'".$crit1." AND pptocomprobante_cab.fecha BETWEEN '$_POST[fechaini]' AND '$_POST[fechafin]' ORDER BY pptocomprobante_cab.fecha, pptocomprobante_cab.numerotipo";
 	$resp = mysql_query($sqlr,$linkbd);

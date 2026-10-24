@@ -5,7 +5,7 @@ require "comun.inc";
 require "funciones.inc";
 session_start();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 ?>
@@ -77,7 +77,7 @@ date_default_timezone_set("America/Bogota");
 		</tr>
 		<tr><?php menu_desplegable("inve"); ?></tr>
 		<tr>
-			<td colspan="3" class="cinta"><a href="#" class="mgbt"><img src="imagenes/add.png" title="Nuevo" /></a><a class="mgbt"><img src="imagenes/guardad.png" /></a><a onClick="document.form2.submit();" href="#" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a><a href="#" onClick="mypop=window.open('inve-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a><a href="<?php echo "archivos/" . $_SESSION[usuario] . "-reportereservas.csv"; ?>" target="_blank"><img src="imagenes/csv.png" alt="csv"></a></td>
+			<td colspan="3" class="cinta"><a href="#" class="mgbt"><img src="imagenes/add.png" title="Nuevo" /></a><a class="mgbt"><img src="imagenes/guardad.png" /></a><a onClick="document.form2.submit();" href="#" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a><a href="#" onClick="mypop=window.open('inve-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a><a href="<?php echo "archivos/" . $_SESSION['usuario'] . "-reportereservas.csv"; ?>" target="_blank"><img src="imagenes/csv.png" alt="csv"></a></td>
 		</tr>
 	</table>
 	<div id="bgventanamodalm" class="bgventanamodalm">
@@ -87,10 +87,10 @@ date_default_timezone_set("America/Bogota");
 		</div>
 	</div>
 	<form name="form2" method="post" action="inve-reporeservas.php">
-		<?php if ($_POST[oculto] == "") {
-			$_POST[numpos] = 0;
-			$_POST[numres] = 10;
-			$_POST[nummul] = 0;
+		<?php if ($_POST['oculto'] == "") {
+			$_POST['numpos'] = 0;
+			$_POST['numres'] = 10;
+			$_POST['nummul'] = 0;
 		} ?>
 		<table class="inicio" align="center">
 			<tr>
@@ -99,25 +99,25 @@ date_default_timezone_set("America/Bogota");
 			</tr>
 			<tr>
 				<td class="saludo1" style="width:2cm;">c&oacute;digo:</td>
-				<td style="width:15%;"><input type="text" name="nombre" id="nombre" value="<?php echo $_POST[nombre]; ?>" style="width:100%;"></td>
+				<td style="width:15%;"><input type="text" name="nombre" id="nombre" value="<?php echo $_POST['nombre']; ?>" style="width:100%;"></td>
 				<td class="saludo1" style="width:2cm;">.: Solicitante:</td>
-				<td style="width:12%;"><input type="text" name="responsable" id="responsable" value="<?php echo $_POST[responsable] ?>" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="guiabuscar('1');" style="width:80%" />&nbsp;<a href="#" onClick="despliegamodal2('visible');"><img src="imagenes/buscarep.png" /></a></td>
-				<td><input type="text" name="nresponsable" id="nresponsable" value="<?php echo $_POST[nresponsable] ?>" style="width:60%;text-transform:uppercase" readonly />&nbsp;<input type="submit" name="Submit" value="&nbsp;Buscar&nbsp;"></td>
+				<td style="width:12%;"><input type="text" name="responsable" id="responsable" value="<?php echo $_POST['responsable'] ?>" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this)" onBlur="guiabuscar('1');" style="width:80%" />&nbsp;<a href="#" onClick="despliegamodal2('visible');"><img src="imagenes/buscarep.png" /></a></td>
+				<td><input type="text" name="nresponsable" id="nresponsable" value="<?php echo $_POST['nresponsable'] ?>" style="width:60%;text-transform:uppercase" readonly />&nbsp;<input type="submit" name="Submit" value="&nbsp;Buscar&nbsp;"></td>
 			</tr>
 		</table>
 		<input type="hidden" name="oculto" id="oculto" value="1">
-		<input type="hidden" name="numres" id="numres" value="<?php echo $_POST[numres]; ?>" />
-		<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST[numpos]; ?>" />
-		<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST[nummul]; ?>" />
+		<input type="hidden" name="numres" id="numres" value="<?php echo $_POST['numres']; ?>" />
+		<input type="hidden" name="numpos" id="numpos" value="<?php echo $_POST['numpos']; ?>" />
+		<input type="hidden" name="nummul" id="nummul" value="<?php echo $_POST['nummul']; ?>" />
 		<div class="subpantalla" style="height:69.5%; width:99.6%; overflow-x:hidden;">
 			<?php
 			$crit1 = " ";
 			$crit2 = " ";
-			if ($_POST[nombre] != "") {
+			if ($_POST['nombre'] != "") {
 				$crit1 = "WHERE codigo LIKE '%$_POST[nombre]%'";
 			}
-			if ($_POST[responsable] != "") {
-				if ($_POST[nombre] != "") {
+			if ($_POST['responsable'] != "") {
+				if ($_POST['nombre'] != "") {
 					$crit2 = "AND solicitante LIKE '%$_POST[responsable]%'";
 				} else {
 					$crit2 = "WHERE solicitante LIKE '%$_POST[responsable]%'";
@@ -125,12 +125,12 @@ date_default_timezone_set("America/Bogota");
 			}
 			$sqlr = "SELECT * FROM almreservas $crit1 $crit2";
 			$resp = mysql_query($sqlr, $linkbd);
-			$_POST[numtop] = mysql_num_rows($resp);
-			$nuncilumnas = ceil($_POST[numtop] / $_POST[numres]);
+			$_POST['numtop'] = mysql_num_rows($resp);
+			$nuncilumnas = ceil($_POST['numtop'] / $_POST['numres']);
 			$sqlr = "SELECT * FROM almreservas $crit1 $crit2 ORDER BY codigo LIMIT $_POST[numpos],$_POST[numres]";
 			$resp = mysql_query($sqlr, $linkbd);
 			$con = 1;
-			$numcontrol = $_POST[nummul] + 1;
+			$numcontrol = $_POST['nummul'] + 1;
 			if ($nuncilumnas == $numcontrol) {
 				$imagenforward = "<img src='imagenes/forward02.png' style='width:17px'>";
 				$imagensforward = "<img src='imagenes/skip_forward02.png' style='width:16px' >";
@@ -138,7 +138,7 @@ date_default_timezone_set("America/Bogota");
 				$imagenforward = "<img src='imagenes/forward01.png' style='width:17px' title='Siguiente' onClick='numsiguiente()'>";
 				$imagensforward = "<img src='imagenes/skip_forward01.png' style='width:16px' title='Fin' onClick='saltocol(\"$nuncilumnas\")'>";
 			}
-			if ($_POST[numpos] == 0) {
+			if ($_POST['numpos'] == 0) {
 				$imagenback = "<img src='imagenes/back02.png' style='width:17px'>";
 				$imagensback = "<img src='imagenes/skip_back02.png' style='width:16px'>";
 			} else {
@@ -152,27 +152,27 @@ date_default_timezone_set("America/Bogota");
 							<td class='submenu'>
 								<select name='renumres' id='renumres' onChange='cambionum();' style='width:100%'>
 									<option value='10'";
-			if ($_POST[renumres] == '10') {
+			if ($_POST['renumres'] == '10') {
 				echo 'selected';
 			}
 			echo ">10</option>
 									<option value='20'";
-			if ($_POST[renumres] == '20') {
+			if ($_POST['renumres'] == '20') {
 				echo 'selected';
 			}
 			echo ">20</option>
 									<option value='30'";
-			if ($_POST[renumres] == '30') {
+			if ($_POST['renumres'] == '30') {
 				echo 'selected';
 			}
 			echo ">30</option>
 									<option value='50'";
-			if ($_POST[renumres] == '50') {
+			if ($_POST['renumres'] == '50') {
 				echo 'selected';
 			}
 			echo ">50</option>
 									<option value='100'";
-			if ($_POST[renumres] == '100') {
+			if ($_POST['renumres'] == '100') {
 				echo 'selected';
 			}
 			echo ">100</option>
@@ -195,7 +195,7 @@ date_default_timezone_set("America/Bogota");
                         </tr>";
 			$iter = 'saludo1a';
 			$iter2 = 'saludo2';
-			$namearch = "archivos/" . $_SESSION[usuario] . "-reportereservas.csv";
+			$namearch = "archivos/" . $_SESSION['usuario'] . "-reportereservas.csv";
 			$Descriptor1 = fopen($namearch, "w+");
 			fputs($Descriptor1, "CODIGO;FECHA;SOLICITANTE;DEPENDENCIA;ARTICULO;CANTIDAD;ESTADO\r\n");
 			while ($row = mysql_fetch_row($resp)) {
@@ -227,7 +227,7 @@ date_default_timezone_set("America/Bogota");
 						$imganu = "<img src='imagenes/anulard.png' title=' Ya Anulada' style='width:24px'/>";
 						break;
 				}
-				if ($row[2] != $_SESSION[cedulausu]) {
+				if ($row[2] != $_SESSION['cedulausu']) {
 					$imganu = "<img src='imagenes/candado.png' title='Solo Usuario Solicitante' style='width:22px'/>";
 					$imgedi = "<img src='imagenes/candado.png' title='Solo Usuario Solicitante' style='width:22px'/>";
 				}
@@ -293,7 +293,7 @@ date_default_timezone_set("America/Bogota");
 						</table>";
 			?>
 		</div>
-		<input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST[numtop]; ?>" />
+		<input type="hidden" name="numtop" id="numtop" value="<?php echo $_POST['numtop']; ?>" />
 		<div id="bgventanamodal2">
 			<div id="ventanamodal2">
 				<IFRAME src="" name="buster" marginWidth=0 marginHeight=0 frameBorder=0 id="ventana2" frameSpacing=0 style="left:500px; width:900px; height:500px; top:200;">

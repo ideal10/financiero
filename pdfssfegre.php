@@ -54,7 +54,7 @@ while($row=mysql_fetch_row($res))
 
 	$this->SetY(27);
 	$this->Cell(50.2);
-	$this->multiCell(110.7,3,''.strtoupper($_POST[detallegreso]),'T','J');
+	$this->multiCell(110.7,3,''.strtoupper($_POST['detallegreso']),'T','J');
 	    $this->SetFont('Arial','B',10);
 	$this->SetY(27);
     $this->Cell(161.1);
@@ -62,13 +62,13 @@ while($row=mysql_fetch_row($res))
 
 	$this->SetY(27);
     $this->Cell(162);
-	$this->Cell(35,5,'NUMERO : '.$_POST[idcomp],0,0,'L');
+	$this->Cell(35,5,'NUMERO : '.$_POST['idcomp'],0,0,'L');
 	$this->SetY(31);
     $this->Cell(162);
-	$this->Cell(35,5,'FECHA: '.$_POST[fecha],0,0,'L');
+	$this->Cell(35,5,'FECHA: '.$_POST['fecha'],0,0,'L');
 	$this->SetY(35);
     $this->Cell(162);
-	$this->Cell(35,5,'VIGENCIA: '.$_POST[vigencia],0,0,'L');
+	$this->Cell(35,5,'VIGENCIA: '.$_POST['vigencia'],0,0,'L');
 
 	$this->SetY(27);
 	$this->Cell(50.2);
@@ -108,7 +108,7 @@ $pdf->SetY(46);
 $pdf->cell(125);
 $pdf->cell(27,8,'NETO A PAGAR: ',0,0,'R');
 $pdf->RoundedRect(161, 46 ,48, 8, 1,'');
-$pdf->cell(45,8,'$'.number_format($_POST[valorcheque],2),0,'C');
+$pdf->cell(45,8,'$'.number_format($_POST['valorcheque'],2),0,'C');
 
 $pdf->ln(10);
 
@@ -117,32 +117,32 @@ $pdf->cell(0.2);
 $pdf->SetFont('Arial','B',10);
 $pdf->cell(35,5,'Beneficiario: ',0,0,'L',1);
 $pdf->SetFont('Arial','',10);
-$pdf->cell(165,5,''.substr(ucwords(strtolower($_POST[ntercero])),0,100),0,1,'L',1);
+$pdf->cell(165,5,''.substr(ucwords(strtolower($_POST['ntercero'])),0,100),0,1,'L',1);
 
 $pdf->cell(0.2);  
 $pdf->SetFillColor(245,245,245);
 $pdf->SetFont('Arial','B',10);
 $pdf->cell(35,5,'C.C. o NIT: ',0,0,'L',1);
 $pdf->SetFont('Arial','',10);
-$pdf->cell(163,5,''.$_POST[tercero],0,1,'L',1);
+$pdf->cell(163,5,''.$_POST['tercero'],0,1,'L',1);
 
 $pdf->SetFillColor(255,255,255);
 $pdf->SetFont('Arial','B',10);
 $pdf->cell(0.2);
 $pdf->cell(35,5,'Registro:',0,0,'L',1);
 $pdf->SetFont('Arial','',10);
-$pdf->cell(40,5,''.$_POST[rp],0,0,'L',1);
+$pdf->cell(40,5,''.$_POST['rp'],0,0,'L',1);
 $pdf->SetFont('Arial','B',10);
 $pdf->cell(15,5,'Detalle: ',0,0,'L',1);
 $pdf->SetFont('Arial','',10);
-$pdf->cell(20,5,''.substr(ucwords(strtolower($_POST[detallecdp])),0,60),0,1,'L',1);
+$pdf->cell(20,5,''.substr(ucwords(strtolower($_POST['detallecdp'])),0,60),0,1,'L',1);
 
 $pdf->SetFillColor(245,245,245);
 $pdf->SetFont('Arial','B',10);
 $pdf->cell(0.2);
 $pdf->cell(35,5,'Valor Pago:',0,0,'L',1);
 $pdf->SetFont('Arial','',10);
-$pdf->cell(40,5,'$'.number_format(array_sum($_POST[dvalores]),2),0,0,'L',1);
+$pdf->cell(40,5,'$'.number_format(array_sum($_POST['dvalores']),2),0,0,'L',1);
 $pdf->SetFont('Arial','B',10);
 /*$pdf->cell(25,5,'Retenciones: ',0,0,'L',1);
 $pdf->SetFont('Arial','',10);
@@ -180,13 +180,13 @@ $pdf->SetFont('Arial','B',10);
 $pdf->SetFont('Arial','',8);
 	 	$cont=0;
 			 $pdf->ln(5); 
- for($y=0;$y<count($_POST[rubros]);$y++)
+ for($y=0;$y<count($_POST['rubros']);$y++)
 	 {	
- for($x=0;$x<count($_POST[dcuentas]);$x++)
+ for($x=0;$x<count($_POST['dcuentas']);$x++)
 	 {	
-	 if(0==strcmp($_POST[dcuentas][$x],$_POST[rubros][$y]))
+	 if(0==strcmp($_POST['dcuentas'][$x],$_POST['rubros'][$y]))
 			  {
-		  if($_POST[dvalores][$x]>0)
+		  if($_POST['dvalores'][$x]>0)
 		   {
 	  if ($con%2==0)
 	  {$pdf->SetFillColor(255,255,255);
@@ -194,10 +194,10 @@ $pdf->SetFont('Arial','',8);
       else
 	  {$pdf->SetFillColor(245,245,245);
 	  }
-		$pdf->Cell(22,4,''.$_POST[dcuentas][$x],'',0,'L',1);
-		$pdf->Cell(82,4,''.$_POST[dncuentas][$x],'',0,'L',1);
-		$pdf->Cell(51,4,''.substr($_POST[dnrecursos][$x],0,29).'','',0,'L',1);		
-		$pdf->Cell(44,4,'$'.number_format($_POST[dvalores][$x],2),'',1,'R',1);				
+		$pdf->Cell(22,4,''.$_POST['dcuentas'][$x],'',0,'L',1);
+		$pdf->Cell(82,4,''.$_POST['dncuentas'][$x],'',0,'L',1);
+		$pdf->Cell(51,4,''.substr($_POST['dnrecursos'][$x],0,29).'','',0,'L',1);		
+		$pdf->Cell(44,4,'$'.number_format($_POST['dvalores'][$x],2),'',1,'R',1);				
 		$con=$con+1;
 		   }
 			  }
@@ -232,7 +232,7 @@ $pdf->SetFont('Arial','B',10);
 $pdf->SetFont('Arial','',8);
 	 	$cont=0;
 			 $pdf->ln(5); 
- for($x=0;$x<count($_POST[ddescuentos]);$x++)
+ for($x=0;$x<count($_POST['ddescuentos']);$x++)
 	 {	
 	  if ($con%2==0)
 	  {$pdf->SetFillColor(255,255,255);
@@ -240,10 +240,10 @@ $pdf->SetFont('Arial','',8);
       else
 	  {$pdf->SetFillColor(245,245,245);
 	  }
-		$pdf->Cell(22,4,''.$_POST[ddescuentos][$x],'',0,'L',1);
-		$pdf->Cell(110,4,''.$_POST[dndescuentos][$x],'',0,'L',1);
-		$pdf->Cell(20,4,''.$_POST[dporcentajes][$x].'%','',0,'R',1);		
-		$pdf->Cell(47,4,'$'.number_format($_POST[ddesvalores][$x],2),'',1,'R',1);				
+		$pdf->Cell(22,4,''.$_POST['ddescuentos'][$x],'',0,'L',1);
+		$pdf->Cell(110,4,''.$_POST['dndescuentos'][$x],'',0,'L',1);
+		$pdf->Cell(20,4,''.$_POST['dporcentajes'][$x].'%','',0,'R',1);		
+		$pdf->Cell(47,4,'$'.number_format($_POST['ddesvalores'][$x],2),'',1,'R',1);				
 		$con=$con+1;
 	 }
 
@@ -282,7 +282,7 @@ $pdf->ln(29);
 $pdf->ln(29);
 	$pdf->Cell(50);
 	$pdf->SetFont('times','B',9);
-	$pdf->Cell(80,4,''.strtoupper($_POST[ntercero]).' CC/NIT '.$_POST[tercero],'T',1,'C');
+	$pdf->Cell(80,4,''.strtoupper($_POST['ntercero']).' CC/NIT '.$_POST['tercero'],'T',1,'C');
 	$pdf->Cell(50);
 	$pdf->SetFont('times','B',9);
 	$pdf->Cell(80,4,'BENEFICIARIO','',1,'C');

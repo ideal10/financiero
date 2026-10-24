@@ -101,15 +101,15 @@ color:white;
 
 var linksets=new Array()
 var linkset2=new Array()
-linksets= '<?php echo $_SESSION[linkset][0]; ?>'
+linksets= '<?php echo $_SESSION['linkset'][0]; ?>'
 linkset2[0]=linksets
-linksets= '<?php echo $_SESSION[linkset][1]; ?>'
+linksets= '<?php echo $_SESSION['linkset'][1]; ?>'
 linkset2[1]=linksets
-linksets= '<?php echo $_SESSION[linkset][2]; ?>'
+linksets= '<?php echo $_SESSION['linkset'][2]; ?>'
 linkset2[2]=linksets
-linksets= '<?php echo $_SESSION[linkset][3]; ?>'
+linksets= '<?php echo $_SESSION['linkset'][3]; ?>'
 linkset2[3]=linksets
-linksets= '<?php echo $_SESSION[linkset][4]; ?>'
+linksets= '<?php echo $_SESSION['linkset'][4]; ?>'
 linkset2[4]=linksets
 
 ////No need to edit beyond here
@@ -301,11 +301,11 @@ a:active {
   <tr bordercolor="#FFFFFF" bgcolor="#CCCCCC">
     <td width="51%" height="106" rowspan="5" bgcolor="#FFFFFF"><img src="imagenes/Logo-web.png" width="448" height="100"></td>
     <td width="27%" rowspan="5" bgcolor="#FFFFFF"><img src="imagenes/saic2.png" width="250" height="63"></td>
-    <td width="22%" height="14" bordercolor="#CCCCCC" bgcolor="#bbbbbb" class="Estilo72"><strong><span class="Estilo20">:<span class="Estilo3">&middot;</span> <span class="Estilo2">Usuario: </span></span></strong><span class="Estilo21"><?php echo $_SESSION[usuario]; ?></span></td>
+    <td width="22%" height="14" bordercolor="#CCCCCC" bgcolor="#bbbbbb" class="Estilo72"><strong><span class="Estilo20">:<span class="Estilo3">&middot;</span> <span class="Estilo2">Usuario: </span></span></strong><span class="Estilo21"><?php echo $_SESSION['usuario']; ?></span></td>
   </tr>
   <tr bgcolor="#CCCCCC">
     <td height="13" bordercolor="#CCCCCC" bgcolor="#bbbbbb">
-	<span class="Estilo72"><strong><span class="Estilo20">:<span class="Estilo3">&middot;</span> <span class="Estilo2">Perfil: </span></span></strong><span class="Estilo21"><?php echo $_SESSION[perfil]; ?></span></span> </td>
+	<span class="Estilo72"><strong><span class="Estilo20">:<span class="Estilo3">&middot;</span> <span class="Estilo2">Perfil: </span></span></strong><span class="Estilo21"><?php echo $_SESSION['perfil']; ?></span></span> </td>
   </tr>
   <tr bgcolor="#CCCCCC">
     <td height="13" bordercolor="#CCCCCC" bgcolor="#bbbbbb"><span class="Estilo72"><strong><span class="Estilo20">:<span class="Estilo3">&middot;</span></span></strong><span class="Estilo20"><span class="Estilo3"><strong> <span class="Estilo2">Hora de Ingreso</span></strong></span><span class="Estilo74">: </span></span><span class="Estilo21">
@@ -339,7 +339,7 @@ echo date ( "h:i:s" , $fecha ); ?>
   <tr valign="top" bgcolor="#FFFFFF">
    <td colspan="3"><p>&nbsp;</p>
 <?php
-if ($_POST[oculto]=="")
+if ($_POST['oculto']=="")
  {
   $linkbd=conectar();
   $sqlr="select *from usuarios where id_usu=$_GET[r]";

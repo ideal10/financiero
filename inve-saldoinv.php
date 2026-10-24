@@ -5,7 +5,7 @@ require "comun.inc";
 require "funciones.inc";
 session_start();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 ?>
@@ -118,9 +118,9 @@ date_default_timezone_set("America/Bogota");
 						while ($row = mysql_fetch_row($resp)) {
 							$i = $row[0];
 							echo "<option value=$row[0] ";
-							if ($i == $_POST[grupoinv]) {
+							if ($i == $_POST['grupoinv']) {
 								echo "SELECTED";
-								$_POST[grupoinv] = $row[0];
+								$_POST['grupoinv'] = $row[0];
 							}
 							echo " >" . $row[0] . " - " . $row[1] . "</option>";
 						}
@@ -129,13 +129,13 @@ date_default_timezone_set("America/Bogota");
 				</td>
 				<td><input type="button" name="buscarb" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" onClick="validar();" /></td>
 				<td class="tamano03">
-					<input type="checkbox" name="todos" id="todos" class="defaultcheckbox" <?php if (!empty($_POST[todos])) {
+					<input type="checkbox" name="todos" id="todos" class="defaultcheckbox" <?php if (!empty($_POST['todos'])) {
 																								echo "CHECKED";
 																							} ?> />Todos
 				</td>
 			</tr>
 		</table>
-		<input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST[oculto] ?>">
+		<input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST['oculto'] ?>">
 		<table class="inicio">
 			<tr>
 				<td class="titulos" style="width:93%">:.Saldo Inventario</td>
@@ -157,9 +157,9 @@ date_default_timezone_set("America/Bogota");
 				$crit2 = "";
 				$co = 'saludo1a';
 				$co2 = 'saludo2';
-				if ($_POST[grupoinv] != "-1")
+				if ($_POST['grupoinv'] != "-1")
 					$crit1 = " AND grupoinven = '$_POST[grupoinv]' ";
-				if ($_POST[bodega] != "-1")
+				if ($_POST['bodega'] != "-1")
 					$crit2 = "almarticulos_exis.bodega = '$_POST[bodega]' AND";
 				$sqlr = "SELECT * FROM almarticulos WHERE estado='S' $crit1  ORDER BY length(grupoinven),grupoinven ASC, length(codigo),codigo ASC";
 				$resp = mysql_query($sqlr, $linkbd);
@@ -173,7 +173,7 @@ date_default_timezone_set("America/Bogota");
 					$codart = "$row[3]$row[0]";
 					$unprinart = almconculta_um_principal($codart);
 					$disponible = totalinventario2($codart);
-					if (!empty($_POST[todos])) {
+					if (!empty($_POST['todos'])) {
 						echo "
 									<tr class='$co' style='text-transform:uppercase'>
 										<td>$codUNSPSC</td>

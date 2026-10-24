@@ -30,7 +30,7 @@
 			$this->SetY(27);
 			$this->SetX(62);
 			$this->Cell(100,7,' Tareas Programadas Por Dependencia.','T',0,'L',false,0,1); 
-			if ($_POST[fechaini]!="" && $_POST[fechafin]!="")
+			if ($_POST['fechaini']!="" && $_POST['fechafin']!="")
 			{
 				$this->SetY(33);
 				$this->SetX(62);
@@ -107,9 +107,9 @@ EOD;
 	$linkbd=conectar_bd();
 	$crit1="";
 	$crit2="";
-	if ($_POST[fechaini]!="" && $_POST[fechafin]!="")
+	if ($_POST['fechaini']!="" && $_POST['fechafin']!="")
 	{$crit2=" AND TB3.fechar BETWEEN CAST('$_POST[fechaini]' AS DATE) AND CAST('$_POST[fechafin]' AS DATE)";}
-	if ($_POST[nombre]!=""){$crit1="AND nombrearea like '%$_POST[nombre]%'";}
+	if ($_POST['nombre']!=""){$crit1="AND nombrearea like '%$_POST[nombre]%'";}
 	$sqlr="SELECT * FROM planacareas WHERE estado='S' $crit1";
 	$resp = mysql_query($sqlr,$linkbd);
 	$concolor=0;

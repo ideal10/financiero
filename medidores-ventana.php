@@ -64,8 +64,8 @@ require "funciones.inc";
 		</tr>
 		<?php
 		$link = conectar_bd();
-		if ($_POST[numero] != "") {
-			$cond = "and serial like'%" . $_POST[numero] . "%' or descripcion like '%" . strtoupper($_POST[numero]) . "%'";
+		if ($_POST['numero'] != "") {
+			$cond = "and serial like'%" . $_POST['numero'] . "%' or descripcion like '%" . strtoupper($_POST['numero']) . "%'";
 		}
 		$sqlr = "Select * from srvmedidores where estado='S' " . $cond . " order by id";
 		$resp = mysql_query($sqlr, $link);

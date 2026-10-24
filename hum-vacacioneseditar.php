@@ -353,7 +353,7 @@ $scrtop = 20 * $totreg;
 				<?php
 				if ($_POST['oculto'] == '3') {
 					$posi = $_POST['elimina'];
-					if ($_POST[idinca][$posi] != "") {
+					if ($_POST['idinca'][$posi] != "") {
 						if ($_POST['ideliminar'] == "") {
 							$_POST['ideliminar'] = $_POST['idinca'][$posi];
 						} else {

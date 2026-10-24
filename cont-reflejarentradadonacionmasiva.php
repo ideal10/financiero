@@ -4,10 +4,10 @@ require "funciones.inc";
 require "conversor.php";
 session_start();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE  6
 date_default_timezone_set("America/Bogota");
-$_POST[oculto2] = $_GET[oculto2];
+$_POST['oculto2'] = $_GET['oculto2'];
 ?>
 <!DOCTYPE>
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="es">
@@ -122,45 +122,45 @@ $_POST[oculto2] = $_GET[oculto2];
 			<tr>
 				<td class="titulos" colspan="9">:: Buscar .: Entradas por Donacion Almacen </td>
 				<td class="cerrar" style='width:7%' onClick="location.href='cont-principal.php'">Cerrar</td>
-				<input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST[oculto]; ?>">
-				<input type="hidden" name="iddeshff" id="iddeshff" value="<?php echo $_POST[iddeshff]; ?>">
+				<input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST['oculto']; ?>">
+				<input type="hidden" name="iddeshff" id="iddeshff" value="<?php echo $_POST['iddeshff']; ?>">
 			</tr>
 			<tr>
 				<td class="saludo1">Fecha Inicial: </td>
-				<td><input type="search" name="fechaini" id="fechaini" title="YYYY/MM/DD" value="<?php echo $_POST[fechaini]; ?>" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)" maxlength="10">&nbsp;<img src="imagenes/calendario04.png" style="width:20px" onClick="displayCalendarFor('fechaini');" class="icobut" title="Calendario"></td>
+				<td><input type="search" name="fechaini" id="fechaini" title="YYYY/MM/DD" value="<?php echo $_POST['fechaini']; ?>" onKeyUp="return tabular(event,this)" onKeyDown="mascara(this,'/',patron,true)" maxlength="10">&nbsp;<img src="imagenes/calendario04.png" style="width:20px" onClick="displayCalendarFor('fechaini');" class="icobut" title="Calendario"></td>
 				<td class="saludo1">Fecha Final: </td>
-				<td><input type="search" name="fechafin" id="fechafin" title="YYYY/MM/DD" value="<?php echo $_POST[fechafin]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10">&nbsp;<img src="imagenes/calendario04.png" style="width:20px" onClick="displayCalendarFor('fechafin');" class="icobut" title="Calendario"></td>
+				<td><input type="search" name="fechafin" id="fechafin" title="YYYY/MM/DD" value="<?php echo $_POST['fechafin']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10">&nbsp;<img src="imagenes/calendario04.png" style="width:20px" onClick="displayCalendarFor('fechafin');" class="icobut" title="Calendario"></td>
 				<td><input type="button" name="bboton" onClick="buscar()" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" /><input type="button" name="bboton" onClick="reflejar()" value="&nbsp;&nbsp;Reflejar&nbsp;&nbsp;" /></td>
 			</tr>
 		</table>
 
 		<?php
 
-		if ($_POST[oculto] == 3) {
+		if ($_POST['oculto'] == 3) {
 			//Variables ocultas para información de tablas
-			unset($_POST[recaudocc]);
-			unset($_POST[conceptocc]);
-			unset($_POST[valtotaltescc]);
-			unset($_POST[valtotalcontcc]);
-			unset($_POST[diferenciacc]);
-			unset($_POST[fechacc]);
-			unset($_POST[cc]);
-			unset($_POST[conceptoscc]);
-			unset($_POST[documecc]);
-			unset($_POST[terceros]);
-			unset($_POST[cuentadon]);
+			unset($_POST['recaudocc']);
+			unset($_POST['conceptocc']);
+			unset($_POST['valtotaltescc']);
+			unset($_POST['valtotalcontcc']);
+			unset($_POST['diferenciacc']);
+			unset($_POST['fechacc']);
+			unset($_POST['cc']);
+			unset($_POST['conceptoscc']);
+			unset($_POST['documecc']);
+			unset($_POST['terceros']);
+			unset($_POST['cuentadon']);
 
-			$_POST[recaudocc] = array_values($_POST[recaudocc]);
-			$_POST[conceptocc] = array_values($_POST[conceptocc]);
-			$_POST[valtotaltescc] = array_values($_POST[valtotaltescc]);
-			$_POST[valtotalcontcc] = array_values($_POST[valtotalcontcc]);
-			$_POST[diferenciacc] = array_values($_POST[diferenciacc]);
-			$_POST[fechacc] = array_values($_POST[fechacc]);
-			$_POST[cc] = array_values($_POST[cc]);
-			$_POST[conceptoscc] = array_values($_POST[conceptoscc]);
-			$_POST[documecc] = array_values($_POST[documecc]);
-			$_POST[terceros] = array_values($_POST[terceros]);
-			$_POST[cuentadon] = array_values($_POST[cuentadon]);
+			$_POST['recaudocc'] = array_values($_POST['recaudocc']);
+			$_POST['conceptocc'] = array_values($_POST['conceptocc']);
+			$_POST['valtotaltescc'] = array_values($_POST['valtotaltescc']);
+			$_POST['valtotalcontcc'] = array_values($_POST['valtotalcontcc']);
+			$_POST['diferenciacc'] = array_values($_POST['diferenciacc']);
+			$_POST['fechacc'] = array_values($_POST['fechacc']);
+			$_POST['cc'] = array_values($_POST['cc']);
+			$_POST['conceptoscc'] = array_values($_POST['conceptoscc']);
+			$_POST['documecc'] = array_values($_POST['documecc']);
+			$_POST['terceros'] = array_values($_POST['terceros']);
+			$_POST['cuentadon'] = array_values($_POST['cuentadon']);
 
 			$queryDate = "";
 			if (isset($_POST['fechafin']) and isset($_POST['fechaini'])) {
@@ -211,30 +211,30 @@ $_POST[oculto2] = $_GET[oculto2];
 					$difround = round($dif);
 
 					if ($totaldebitocab != $totaldebitodet || $totalcreditocab != $totalcreditodet || $difround != 0) {
-						$_POST[recaudocc][] = $row[0];
-						$_POST[conceptocc][] = $row[3];
-						$_POST[valtotaltescc][] = $rowinvdet[1];
-						$_POST[valtotalcontcc][] = $rw[1];
-						$_POST[diferenciacc][] = $difround;
-						$_POST[fechacc][] = $row[4];
-						$_POST[cc][] = $cc;
-						$_POST[conceptoscc][] = $rowinvdet[2];
-						$_POST[documecc][] = $row[5];
-						$_POST[terceros][] = $rowacto[0];
-						$_POST[cuentadon][] = $rowconcepto[2];
+						$_POST['recaudocc'][] = $row[0];
+						$_POST['conceptocc'][] = $row[3];
+						$_POST['valtotaltescc'][] = $rowinvdet[1];
+						$_POST['valtotalcontcc'][] = $rw[1];
+						$_POST['diferenciacc'][] = $difround;
+						$_POST['fechacc'][] = $row[4];
+						$_POST['cc'][] = $cc;
+						$_POST['conceptoscc'][] = $rowinvdet[2];
+						$_POST['documecc'][] = $row[5];
+						$_POST['terceros'][] = $rowacto[0];
+						$_POST['cuentadon'][] = $rowconcepto[2];
 					}
 				} else {
-					$_POST[recaudocc][] = $row[0];
-					$_POST[conceptocc][] = $row[3];
-					$_POST[valtotaltescc][] = $rowinvdet[1];
-					$_POST[valtotalcontcc][] = 0;
-					$_POST[diferenciacc][] = $row[1];
-					$_POST[fechacc][] = $row[4];
-					$_POST[cc][] = $cc;
-					$_POST[conceptoscc][] = $rowinvdet[2];
-					$_POST[documecc][] = $row[5];
-					$_POST[terceros][] = $rowacto[0];
-					$_POST[cuentadon][] = $rowconcepto[2];
+					$_POST['recaudocc'][] = $row[0];
+					$_POST['conceptocc'][] = $row[3];
+					$_POST['valtotaltescc'][] = $rowinvdet[1];
+					$_POST['valtotalcontcc'][] = 0;
+					$_POST['diferenciacc'][] = $row[1];
+					$_POST['fechacc'][] = $row[4];
+					$_POST['cc'][] = $cc;
+					$_POST['conceptoscc'][] = $rowinvdet[2];
+					$_POST['documecc'][] = $row[5];
+					$_POST['terceros'][] = $rowacto[0];
+					$_POST['cuentadon'][] = $rowconcepto[2];
 				}
 			}
 		}
@@ -244,7 +244,7 @@ $_POST[oculto2] = $_GET[oculto2];
 		echo "<div class='subpantallac5' style='height:55%; width:99.6%; margin-top:0px; overflow-x:hidden' id='divdet'>
 		<table class='inicio' align='center' id='valores' >
 		<tbody>";
-		echo "<tr class='titulos'><td colspan='7'>.:Resultados: " . count($_POST[recaudocc]) . "</td></tr>";
+		echo "<tr class='titulos'><td colspan='7'>.:Resultados: " . count($_POST['recaudocc']) . "</td></tr>";
 		echo "<tr class='titulos ' style='text-align:center;'>
 					<td ></td>
 					<td colspan='2'></td>
@@ -262,28 +262,28 @@ $_POST[oculto2] = $_GET[oculto2];
 					<td id='col7'>Diferencia</td>
 				</tr>";
 
-		for ($k = 0; $k < count($_POST[recaudocc]); $k++) {
+		for ($k = 0; $k < count($_POST['recaudocc']); $k++) {
 
-			echo "<input type='hidden' name='recaudocc[]' value='" . $_POST[recaudocc][$k] . "'/>";
-			echo "<input type='hidden' name='conceptocc[]' value='" . $_POST[conceptocc][$k] . "'/>";
-			echo "<input type='hidden' name='valtotaltescc[]' value='" . $_POST[valtotaltescc][$k] . "'/>";
-			echo "<input type='hidden' name='valtotalcontcc[]' value='" . $_POST[valtotalcontcc][$k] . "'/>";
-			echo "<input type='hidden' name='diferenciacc[]' value='" . $_POST[diferenciacc][$k] . "'/>";
-			echo "<input type='hidden' name='fechacc[]' value='" . $_POST[fechacc][$k] . "'/>";
-			echo "<input type='hidden' name='cc[]' value='" . $_POST[cc][$k] . "'/>";
-			echo "<input type='hidden' name='conceptoscc[]' value='" . $_POST[conceptoscc][$k] . "'/>";
-			echo "<input type='hidden' name='estilocc[]' value='" . $_POST[estilocc][$k] . "'/>";
-			echo "<input type='hidden' name='terceros[]' value='" . $_POST[terceros][$k] . "'/>";
-			echo "<input type='hidden' name='cuentadon[]' value='" . $_POST[cuentadon][$k] . "'/>";
+			echo "<input type='hidden' name='recaudocc[]' value='" . $_POST['recaudocc'][$k] . "'/>";
+			echo "<input type='hidden' name='conceptocc[]' value='" . $_POST['conceptocc'][$k] . "'/>";
+			echo "<input type='hidden' name='valtotaltescc[]' value='" . $_POST['valtotaltescc'][$k] . "'/>";
+			echo "<input type='hidden' name='valtotalcontcc[]' value='" . $_POST['valtotalcontcc'][$k] . "'/>";
+			echo "<input type='hidden' name='diferenciacc[]' value='" . $_POST['diferenciacc'][$k] . "'/>";
+			echo "<input type='hidden' name='fechacc[]' value='" . $_POST['fechacc'][$k] . "'/>";
+			echo "<input type='hidden' name='cc[]' value='" . $_POST['cc'][$k] . "'/>";
+			echo "<input type='hidden' name='conceptoscc[]' value='" . $_POST['conceptoscc'][$k] . "'/>";
+			echo "<input type='hidden' name='estilocc[]' value='" . $_POST['estilocc'][$k] . "'/>";
+			echo "<input type='hidden' name='terceros[]' value='" . $_POST['terceros'][$k] . "'/>";
+			echo "<input type='hidden' name='cuentadon[]' value='" . $_POST['cuentadon'][$k] . "'/>";
 
 			echo "<tr class='$iter' style='text-transform:uppercase;background-color:yellow; ' >
-				<td style='width:7%;' id='1'>" . $_POST[recaudocc][$k] . "</td>
-				<td style='width:32%;' id='2'>" . $_POST[conceptocc][$k] . "</td>
-				<td style='width:32%;' id='3'>" . $_POST[fechacc][$k] . "</td>
-				<td style='text-align:right;width:3%;' id='4'>$" . number_format($_POST[valtotaltescc][$k], 2, ',', '.') . "</td>
-				<td style='width:32%;' id='5'>" . (($_POST[cuentadon][$k] == '') ? 'Sin parametrizar' : $_POST[cuentadon][$k]) . "</td>
-				<td  style='text-align:right;width:4.5%;' id='6'>$" . number_format($_POST[valtotalcontcc][$k], 2, ',', '.') . "</td>
-				<td  style='text-align:right;width:4.5%;' id='7'>$" . number_format($_POST[diferenciacc][$k], 2, ',', '.') . "</td></tr>";
+				<td style='width:7%;' id='1'>" . $_POST['recaudocc'][$k] . "</td>
+				<td style='width:32%;' id='2'>" . $_POST['conceptocc'][$k] . "</td>
+				<td style='width:32%;' id='3'>" . $_POST['fechacc'][$k] . "</td>
+				<td style='text-align:right;width:3%;' id='4'>$" . number_format($_POST['valtotaltescc'][$k], 2, ',', '.') . "</td>
+				<td style='width:32%;' id='5'>" . (($_POST['cuentadon'][$k] == '') ? 'Sin parametrizar' : $_POST['cuentadon'][$k]) . "</td>
+				<td  style='text-align:right;width:4.5%;' id='6'>$" . number_format($_POST['valtotalcontcc'][$k], 2, ',', '.') . "</td>
+				<td  style='text-align:right;width:4.5%;' id='7'>$" . number_format($_POST['diferenciacc'][$k], 2, ',', '.') . "</td></tr>";
 			$aux = $iter;
 			$iter = $iter2;
 			$iter2 = $aux;
@@ -301,11 +301,11 @@ $_POST[oculto2] = $_GET[oculto2];
 
 			try {
 
-				$vigusu = vigencia_usuarios($_SESSION[cedulausu]);
+				$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 
-				for ($n = 0; $n < count($_POST[recaudocc]); $n++) {
+				for ($n = 0; $n < count($_POST['recaudocc']); $n++) {
 
-					$bloq = bloqueos($_SESSION[cedulausu], $_POST[fechacc][$n]);
+					$bloq = bloqueos($_SESSION['cedulausu'], $_POST['fechacc'][$n]);
 
 					if ($bloq >= 1) {
 						$resultado1 = 0;
@@ -313,98 +313,98 @@ $_POST[oculto2] = $_GET[oculto2];
 						$resultado3 = 0;
 						$resultado4 = 0;
 						$resultado5 = 0;
-						$fecha = $_POST[fechacc][$n];
+						$fecha = $_POST['fechacc'][$n];
 						$nfecha = cambiar_fecha($fecha);
 						//Eliminar cabecera
-						$sql = "delete from comprobante_cab where numerotipo='" . $_POST[recaudocc][$n] . "' AND tipo_comp='51' ";
+						$sql = "delete from comprobante_cab where numerotipo='" . $_POST['recaudocc'][$n] . "' AND tipo_comp='51' ";
 						$res = mysql_query($sql, $linkbd) or die($resultado1 = 1);
 
 						if ($res) {
-							$sql = "delete from comprobante_det where numerotipo='" . $_POST[recaudocc][$n] . "' AND tipo_comp='51' ";
+							$sql = "delete from comprobante_det where numerotipo='" . $_POST['recaudocc'][$n] . "' AND tipo_comp='51' ";
 							$res = mysql_query($sql, $linkbd) or die($resultado2 = 1);
 							if (mysql_query($sql, $linkbd)) {
 								//Aqui logica para almacenar salida directa
 								$valtotf = 0;
 								$totalcab = 0;
 
-								$_POST[codinard] = [];
-								$_POST[cantidadd] = [];
-								$_POST[codunsd] = [];
-								$_POST[undadd] = [];
-								$_POST[ccd] = [];
-								$_POST[agcuen] = [];
-								$_POST[codbodd] = [];
-								$_POST[valtotald] = [];
-								$_POST[cuentacon] = [];
+								$_POST['codinard'] = [];
+								$_POST['cantidadd'] = [];
+								$_POST['codunsd'] = [];
+								$_POST['undadd'] = [];
+								$_POST['ccd'] = [];
+								$_POST['agcuen'] = [];
+								$_POST['codbodd'] = [];
+								$_POST['valtotald'] = [];
+								$_POST['cuentacon'] = [];
 
-								$sql = "select codigo,unspsc,codart,cantidad_entrada,valortotal,bodega,cc,concepto,unidad from almginventario_det where codigo='" . $_POST[recaudocc][$n] . "' AND tiporeg='07' AND tipomov='1'";
+								$sql = "select codigo,unspsc,codart,cantidad_entrada,valortotal,bodega,cc,concepto,unidad from almginventario_det where codigo='" . $_POST['recaudocc'][$n] . "' AND tiporeg='07' AND tipomov='1'";
 								$res = mysql_query($sql, $linkbd);
 
 								while ($row = mysql_fetch_row($res)) {
 
-									$_POST[codinard][] = $row[2];
-									$_POST[cantidadd][] = $row[3];
-									$_POST[codunsd][] = $row[1];
-									$_POST[undadd][] = $row[8];
-									$_POST[agcuen][] = $row[7];
-									$_POST[codbodd][] = $row[5];
-									$_POST[valtotald][] = $row[4];
+									$_POST['codinard'][] = $row[2];
+									$_POST['cantidadd'][] = $row[3];
+									$_POST['codunsd'][] = $row[1];
+									$_POST['undadd'][] = $row[8];
+									$_POST['agcuen'][] = $row[7];
+									$_POST['codbodd'][] = $row[5];
+									$_POST['valtotald'][] = $row[4];
 									$cc = (($row[6] == '') ? '01' : $row[6]);
-									$_POST[ccd][] = $cc;
+									$_POST['ccd'][] = $cc;
 
 									$codgrupo = substr($row[2], 0, 4);
 
 									$sqlrcumdon = "SELECT T2.cuenta FROM almgrupoinv T1, conceptoscontables_det T2 WHERE  T1.codigo='$codgrupo' AND T1.concepent=T2.codigo AND T2.cc = '$cc' AND T2.modulo='5' AND T2.debito='S' AND T2.estado='S' AND T2.fechainicial=(SELECT MAX(T3.fechainicial) FROM conceptoscontables_det T3 WHERE  T3.codigo=T2.codigo AND T3.cc = '$cc' AND T3.modulo='5' AND T3.debito='S' AND T3.estado='S' AND T3.fechainicial<='$nfecha')";
 									$rescumdon = mysql_query($sqlrcumdon, $linkbd);
 									$cuentadeb = mysql_fetch_row($rescumdon);
-									$_POST[cuentacon][] = $cuentadeb[0];
+									$_POST['cuentacon'][] = $cuentadeb[0];
 								}
 
-								for ($x = 0; $x < count($_POST[codinard]); $x++) {
-									echo "<input type='hidden' name='codinard[]' value='" . $_POST[codinard][$x] . "'>";
-									echo "<input type='hidden' name='cantidadd[]' value='" . $_POST[cantidadd][$x] . "'>";
-									echo "<input type='hidden' name='codunsd[]' value='" . $_POST[codunsd][$x] . "'>";
-									echo "<input type='hidden' name='undadd[]' value='" . $_POST[undadd][$x] . "'>";
-									echo "<input type='hidden' name='ccd[]' value='" . $_POST[ccd][$x] . "'>";
-									echo "<input type='hidden' name='agcuen[]' value='" . $_POST[agcuen][$x] . "'>";
-									echo "<input type='hidden' name='codbodd[]' value='" . $_POST[codbodd][$x] . "'>";
-									echo "<input type='hidden' name='valtotald[]' value='" . $_POST[valtotald][$x] . "'>";
-									echo "<input type='hidden' name='cuentacon[]' value='" . $_POST[cuentacon][$x] . "'>";
+								for ($x = 0; $x < count($_POST['codinard']); $x++) {
+									echo "<input type='hidden' name='codinard[]' value='" . $_POST['codinard'][$x] . "'>";
+									echo "<input type='hidden' name='cantidadd[]' value='" . $_POST['cantidadd'][$x] . "'>";
+									echo "<input type='hidden' name='codunsd[]' value='" . $_POST['codunsd'][$x] . "'>";
+									echo "<input type='hidden' name='undadd[]' value='" . $_POST['undadd'][$x] . "'>";
+									echo "<input type='hidden' name='ccd[]' value='" . $_POST['ccd'][$x] . "'>";
+									echo "<input type='hidden' name='agcuen[]' value='" . $_POST['agcuen'][$x] . "'>";
+									echo "<input type='hidden' name='codbodd[]' value='" . $_POST['codbodd'][$x] . "'>";
+									echo "<input type='hidden' name='valtotald[]' value='" . $_POST['valtotald'][$x] . "'>";
+									echo "<input type='hidden' name='cuentacon[]' value='" . $_POST['cuentacon'][$x] . "'>";
 								}
 
 								$total = 0;
 
-								for ($x = 0; $x < count($_POST[codinard]); $x++) {
+								for ($x = 0; $x < count($_POST['codinard']); $x++) {
 									//DEBITO
-									if ($_POST[cuentacon][$x] != "") {
-										$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado, vigencia,tipo_comp,numerotipo) VALUES ('51 " . $_POST[recaudocc][$n] . "','" . $_POST[cuentacon][$x] . "','" . $_POST[terceros][$n] . "','" . $_POST[ccd][$x] . "','" . $_POST[conceptocc][$n] . "','','" . $_POST[valtotald][$x] . "','0','1','$vigusu','51','" . $_POST[recaudocc][$n] . "')";
+									if ($_POST['cuentacon'][$x] != "") {
+										$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado, vigencia,tipo_comp,numerotipo) VALUES ('51 " . $_POST['recaudocc'][$n] . "','" . $_POST['cuentacon'][$x] . "','" . $_POST['terceros'][$n] . "','" . $_POST['ccd'][$x] . "','" . $_POST['conceptocc'][$n] . "','','" . $_POST['valtotald'][$x] . "','0','1','$vigusu','51','" . $_POST['recaudocc'][$n] . "')";
 										mysql_query($sqlr, $linkbd) or die($resultado3 = 1);
 									} else {
 										$resultado3 = 1;
 									}
 
 									//CREDITO
-									if ($_POST[cuentadon][$n] != "") {
-										$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado, vigencia,tipo_comp,numerotipo) VALUES ('51 " . $_POST[recaudocc][$n] . "','" . $_POST[cuentadon][$n] . "','" . $_POST[terceros][$n] . "','" . $_POST[ccd][$x] . "','" . $_POST[conceptocc][$n] . "','','0','" . $_POST[valtotald][$x] . "','1','$vigusu','51','" . $_POST[recaudocc][$n] . "')";
+									if ($_POST['cuentadon'][$n] != "") {
+										$sqlr = "INSERT INTO comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado, vigencia,tipo_comp,numerotipo) VALUES ('51 " . $_POST['recaudocc'][$n] . "','" . $_POST['cuentadon'][$n] . "','" . $_POST['terceros'][$n] . "','" . $_POST['ccd'][$x] . "','" . $_POST['conceptocc'][$n] . "','','0','" . $_POST['valtotald'][$x] . "','1','$vigusu','51','" . $_POST['recaudocc'][$n] . "')";
 										mysql_query($sqlr, $linkbd) or die($resultado4 = 1);
 									} else {
 										$resultado4 = 1;
 									}
 
 									//Validaciones
-									$total += (float)($_POST[valtotald][$x]);
+									$total += (float)($_POST['valtotald'][$x]);
 									if ($resultado3 == 1 || $resultado4 == 1) {
-										$entradasfallidas += ($_POST[codinard][$n]) . " ";
+										$entradasfallidas += ($_POST['codinard'][$n]) . " ";
 									}
 								}
 
-								$sqlr = "INSERT INTO comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia, estado) VALUES (" . $_POST[recaudocc][$n] . ",51,'$nfecha','" . $_POST[conceptocc][$n] . "',0,$total,$total,0,'1')";
+								$sqlr = "INSERT INTO comprobante_cab (numerotipo,tipo_comp,fecha,concepto,total,total_debito,total_credito,diferencia, estado) VALUES (" . $_POST['recaudocc'][$n] . ",51,'$nfecha','" . $_POST['conceptocc'][$n] . "',0,$total,$total,0,'1')";
 								mysql_query($sqlr, $linkbd) or die($resultado5 = 1);
 
 								if ($resultado1 == 1 || $resultado2 == 1 || $resultado5 == 1) {
-									$entradasfallidas += ($_POST[codinard][$n]) . " ";
+									$entradasfallidas += ($_POST['codinard'][$n]) . " ";
 								} else {
-									$entradas += ($_POST[codinard][$n]) . " ";
+									$entradas += ($_POST['codinard'][$n]) . " ";
 								}
 							}
 						}

@@ -39,7 +39,7 @@ $linkbd = conectar_bd();
 			<tr>
 				<td class="saludo1" style="width:10%">Placa:</td>
 				<td style="width:40%">
-					<input type="text" id="placa" name="placa" onKeyUp="return tabular(event,this)" style="width:90%;" value="<?php echo $_POST[placa] ?>">
+					<input type="text" id="placa" name="placa" onKeyUp="return tabular(event,this)" style="width:90%;" value="<?php echo $_POST['placa'] ?>">
 				</td>
 				<td class="saludo1" style="width:10%">Origen:</td>
 				<td style="width:40%">
@@ -51,7 +51,7 @@ $linkbd = conectar_bd();
 						while ($row = mysql_fetch_row($resp)) {
 							echo "<option value='A-" . $row[0] . "'";
 							$i = "A-" . $row[0];
-							if ($i == $_POST[origen]) {
+							if ($i == $_POST['origen']) {
 								echo "SELECTED";
 							}
 							echo ">A-" . $row[0] . ' - ' . $row[1] . "</option>";
@@ -61,7 +61,7 @@ $linkbd = conectar_bd();
 						while ($row = mysql_fetch_row($resp)) {
 							echo "<option value='F-" . $row[0] . "'";
 							$i = "F-" . $row[0];
-							if ($i == $_POST[origen]) {
+							if ($i == $_POST['origen']) {
 								echo "SELECTED";
 							}
 							echo ">F-" . $row[0] . ' - ' . $row[1] . "</option>";
@@ -82,9 +82,9 @@ $linkbd = conectar_bd();
 						while ($row = mysql_fetch_row($resp)) {
 							echo "<option value=$row[0] ";
 							$i = $row[0];
-							if ($i == $_POST[clasificacion]) {
+							if ($i == $_POST['clasificacion']) {
 								echo "SELECTED";
-								$_POST[agedep] = $row[3];
+								$_POST['agedep'] = $row[3];
 							}
 							echo ">" . $row[0] . ' - ' . $row[1] . "</option>";
 						}
@@ -101,7 +101,7 @@ $linkbd = conectar_bd();
 						while ($row = mysql_fetch_row($resp)) {
 							echo "<option value=$row[0] ";
 							$i = $row[0];
-							if ($i == $_POST[grupo]) {
+							if ($i == $_POST['grupo']) {
 								echo "SELECTED";
 							}
 							echo ">" . $row[0] . ' - ' . $row[2] . "</option>";
@@ -121,7 +121,7 @@ $linkbd = conectar_bd();
 						while ($row = mysql_fetch_row($resp)) {
 							echo "<option value=$row[0] ";
 							$i = $row[0];
-							if ($i == $_POST[tipo]) {
+							if ($i == $_POST['tipo']) {
 								echo "SELECTED";
 							}
 							echo ">" . $row[0] . ' - ' . $row[1] . "</option>";
@@ -139,7 +139,7 @@ $linkbd = conectar_bd();
 						while ($row = mysql_fetch_row($resp)) {
 							echo "<option value=$row[0] ";
 							$i = $row[0];
-							if ($i == $_POST[prototipo]) {
+							if ($i == $_POST['prototipo']) {
 								echo "SELECTED";
 							}
 							echo ">" . $row[0] . ' - ' . $row[1] . "</option>";
@@ -151,21 +151,21 @@ $linkbd = conectar_bd();
 			<tr>
 				<td class="saludo1" style="width:10%">Nombre:</td>
 				<td style="width:40%">
-					<input type="text" id="nombre" name="nombre" onKeyUp="return tabular(event,this)" style="width:90%; text-transform:uppercase;" value="<?php echo $_POST[nombre] ?>">
+					<input type="text" id="nombre" name="nombre" onKeyUp="return tabular(event,this)" style="width:90%; text-transform:uppercase;" value="<?php echo $_POST['nombre'] ?>">
 				</td>
 				<td class="saludo1" style="width:10%">Ref:</td>
 				<td style="width:40%">
-					<input type="text" id="referencia" name="referencia" onKeyUp="return tabular(event,this)" style="width:90%" value="<?php echo $_POST[referencia] ?>">
+					<input type="text" id="referencia" name="referencia" onKeyUp="return tabular(event,this)" style="width:90%" value="<?php echo $_POST['referencia'] ?>">
 				</td>
 			</tr>
 			<tr>
 				<td class="saludo1" style="width:10%">Modelo:</td>
 				<td style="width:40%">
-					<input type="text" id="modelo" name="modelo" onKeyUp="return tabular(event,this)" style="width:90%" value="<?php echo $_POST[modelo] ?>">
+					<input type="text" id="modelo" name="modelo" onKeyUp="return tabular(event,this)" style="width:90%" value="<?php echo $_POST['modelo'] ?>">
 				</td>
 				<td class="saludo1" style="width:10%">Serial:</td>
 				<td style="width:40%">
-					<input type="text" id="serial" name="serial" onKeyUp="return tabular(event,this)" style="width:70%" value="<?php echo $_POST[serial] ?>">
+					<input type="text" id="serial" name="serial" onKeyUp="return tabular(event,this)" style="width:70%" value="<?php echo $_POST['serial'] ?>">
 					<input type="submit" name="Submit" value="Buscar">
 				</td>
 			</tr>
@@ -192,16 +192,16 @@ $linkbd = conectar_bd();
 				$crit8 = " ";
 				$crit9 = " ";
 				$crit10 = " ";
-				if ($_POST[placa] != "") $crit1 = "AND placa='$_POST[placa]'";
-				if ($_POST[origen] != "") $crit2 = "AND origen='$_POST[origen]'";
-				if ($_POST[clasificacion] != "") $crit3 = "AND clasificacion='$_POST[clasificacion]'";
-				if ($_POST[grupo] != "") $crit4 = "AND grupo='$_POST[grupo]'";
-				if ($_POST[tipo] != "") $crit5 = "AND tipo='$_POST[tipo]'";
-				if ($_POST[prototipo] != "") $crit6 = "AND prototipo='$_POST[prototipo]'";
-				if ($_POST[nombre] != "") $crit7 = "AND nombre='$_POST[nombre]'";
-				if ($_POST[modelo] != "") $crit7 = "AND modelo='$_POST[modelo]'";
-				if ($_POST[referencia] != "") $crit7 = "AND referencia='$_POST[referencia]'";
-				if ($_POST[serial] != "") $crit7 = "AND serial='$_POST[serial]'";
+				if ($_POST['placa'] != "") $crit1 = "AND placa='$_POST[placa]'";
+				if ($_POST['origen'] != "") $crit2 = "AND origen='$_POST[origen]'";
+				if ($_POST['clasificacion'] != "") $crit3 = "AND clasificacion='$_POST[clasificacion]'";
+				if ($_POST['grupo'] != "") $crit4 = "AND grupo='$_POST[grupo]'";
+				if ($_POST['tipo'] != "") $crit5 = "AND tipo='$_POST[tipo]'";
+				if ($_POST['prototipo'] != "") $crit6 = "AND prototipo='$_POST[prototipo]'";
+				if ($_POST['nombre'] != "") $crit7 = "AND nombre='$_POST[nombre]'";
+				if ($_POST['modelo'] != "") $crit7 = "AND modelo='$_POST[modelo]'";
+				if ($_POST['referencia'] != "") $crit7 = "AND referencia='$_POST[referencia]'";
+				if ($_POST['serial'] != "") $crit7 = "AND serial='$_POST[serial]'";
 				$sqlr = "SELECT * FROM acticrearact_det WHERE estado='S' $crit1 $crit2 $crit3 $crit4 $crit5 $crit6 $crit7 $crit8 $crit9 $crit10 ORDER BY placa";
 				$resp = mysql_query($sqlr, $linkbd);
 				$ntr = mysql_num_rows($resp);

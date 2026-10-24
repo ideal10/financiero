@@ -5,7 +5,7 @@ require "conversor.php";
 require "validaciones.inc";
 session_start();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 header("Content-Type: text/html;charset=iso-8859-1");
 date_default_timezone_set("America/Bogota");
@@ -76,7 +76,7 @@ date_default_timezone_set("America/Bogota");
 						$sqlr = "SELECT DISTINCT vigencia FROM servfacturas ORDER BY vigencia DESC";
 						$resp = mysql_query($sqlr, $linkbd);
 						while ($row = mysql_fetch_row($resp)) {
-							if ("$row[0]" == $_POST[vigencia]) {
+							if ("$row[0]" == $_POST['vigencia']) {
 								echo "<option value='$row[0]' SELECTED>$row[0]</option>";
 							} else {
 								echo "<option value='$row[0]'>$row[0]</option>";
@@ -91,7 +91,7 @@ date_default_timezone_set("America/Bogota");
 						<option value="">....</option>
 						<?php
 						for ($i = 1; $i <= 12; $i++) {
-							if ("$i" == $_POST[mesini]) {
+							if ("$i" == $_POST['mesini']) {
 								echo "<option value='$i' SELECTED>" . mesletras($i) . "</option>";
 							} else {
 								echo "<option value='$i'>" . mesletras($i) . "</option>";
@@ -105,12 +105,12 @@ date_default_timezone_set("America/Bogota");
 					<select name="mesfin" id="mesfin" style="width:100%">
 						<option value="">....</option>
 						<?php
-						$sy = $_POST[mesini];
+						$sy = $_POST['mesini'];
 						if ($sy == "") {
 							$sy = 1;
 						}
 						for ($i = $sy; $i <= 12; $i++) {
-							if ("$i" == $_POST[mesfin]) {
+							if ("$i" == $_POST['mesfin']) {
 								echo "<option value='$i' SELECTED>" . mesletras($i) . "</option>";
 							} else {
 								echo "<option value='$i'>" . mesletras($i) . "</option>";
@@ -127,7 +127,7 @@ date_default_timezone_set("America/Bogota");
 						$sqlr = "SELECT * FROM servservicios";
 						$resp = mysql_query($sqlr, $linkbd);
 						while ($row = mysql_fetch_row($resp)) {
-							if ("$row[0]" == $_POST[cdc]) {
+							if ("$row[0]" == $_POST['cdc']) {
 								echo "<option value='$row[0]' SELECTED>$row[1]</option>";
 							} else {
 								echo "<option value='$row[0]'>$row[1]</option>";
@@ -140,12 +140,12 @@ date_default_timezone_set("America/Bogota");
 			</tr>
 		</table>
 		<input type="hidden" name="oculto" id="oculto" value="1" />
-		<input type="hidden" name="tirespuesta" id="tirespuesta" value="<?php echo $_POST[tirespuesta] ?>">
+		<input type="hidden" name="tirespuesta" id="tirespuesta" value="<?php echo $_POST['tirespuesta'] ?>">
 		<div class="subpantalla" style="height:68.5%; width:99.6%; overflow-x:hidden;">
 			<?php
-			if ($_POST[oculto] == "3") {
+			if ($_POST['oculto'] == "3") {
 				$crips01 = "";
-				if ($_POST[cdc] != "") {
+				if ($_POST['cdc'] != "") {
 					$crips01 = "AND T2.ingreso='$_POST[cdc]'";
 				}
 				$sqlr = "SELECT MONTH(T1.fecha),T2.ingreso, SUM(T2.valor) FROM servreciboscaja T1, servreciboscaja_det T2 WHERE T1.id_recibos=T2.id_recibos AND T1.estado='S' AND (T1.tipo='4' OR T1.tipo='5') AND YEAR(T1.fecha)='$_POST[vigencia]' AND (CAST(MONTH(T1.fecha) as UNSIGNED) BETWEEN $_POST[mesini] AND $_POST[mesfin]) $crips01 GROUP BY MONTH(T1.fecha),T2.ingreso ORDER BY CAST(MONTH(T1.fecha) as UNSIGNED)";

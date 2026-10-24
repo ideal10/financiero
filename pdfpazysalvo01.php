@@ -58,9 +58,9 @@ while($row=mysql_fetch_row($res))
 
 	$this->SetY(27);
 	$this->Cell(50.2);
-	$this->multiCell(110.7,7,'Fecha Expedicion: '.$_POST[fecha].' - Cod Catastral: '.$_POST[codcat],'T','L');
+	$this->multiCell(110.7,7,'Fecha Expedicion: '.$_POST['fecha'].' - Cod Catastral: '.$_POST['codcat'],'T','L');
 	$this->Cell(50.2);
-	$this->multiCell(110.7,7,'Recibo de Caja No: '.$_POST[recibo],'','L');
+	$this->multiCell(110.7,7,'Recibo de Caja No: '.$_POST['recibo'],'','L');
 	$this->SetY(27);
     $this->Cell(161.1);
 	$this->Cell(37.8,14,'','TL',0,'L');
@@ -71,7 +71,7 @@ while($row=mysql_fetch_row($res))
 
 	$this->SetY(34.5);
     $this->Cell(161);
-	$this->Cell(38,5,''.$_POST[numpredial],'0',0,'C');
+	$this->Cell(38,5,''.$_POST['numpredial'],'0',0,'C');
 
 	//$this->SetY(35.5);
     //$this->Cell(162);
@@ -158,17 +158,17 @@ $pdf->SetAutoPageBreak(true,20);
 		$pdf->ln(14);
 	$pdf->SetFont('times','',12);	
 	$otros="";
-	if($_POST[tot]>'001')
+	if($_POST['tot']>'001')
 	$otros=" y otros ";
-$texto=utf8_decode("Que el Predio No. ").$_POST[codcat].utf8_decode(" Inscrito en el Listado de Catastro para este Municipio a nombre de ").$_POST[ntercero].utf8_decode(" CC/NIT ").$_POST[tercero].$otros.utf8_decode(" Denominado ").$_POST[direccion].utf8_decode(" con una Extension de ").$_POST[ha].utf8_decode(" Hectareas, ").$_POST[mt2].utf8_decode(" Metros y ").$_POST[areac].utf8_decode(" AC. Avaluo de $").$_POST[avaluo].utf8_decode(" Se halla a PAZ Y SALVO con el Tesoro Municipal, Por concepto de IMPUESTO PREDIAL hasta el Treinta y Uno (31) de Diciembre de ").substr($_POST[fecha],6,4);
+$texto=utf8_decode("Que el Predio No. ").$_POST['codcat'].utf8_decode(" Inscrito en el Listado de Catastro para este Municipio a nombre de ").$_POST['ntercero'].utf8_decode(" CC/NIT ").$_POST['tercero'].$otros.utf8_decode(" Denominado ").$_POST['direccion'].utf8_decode(" con una Extension de ").$_POST['ha'].utf8_decode(" Hectareas, ").$_POST['mt2'].utf8_decode(" Metros y ").$_POST['areac'].utf8_decode(" AC. Avaluo de $").$_POST['avaluo'].utf8_decode(" Se halla a PAZ Y SALVO con el Tesoro Municipal, Por concepto de IMPUESTO PREDIAL hasta el Treinta y Uno (31) de Diciembre de ").substr($_POST['fecha'],6,4);
 	$pdf->MultiCell(0,4,$texto,0,'J');
 	$pdf->ln(10);
-	$texto=utf8_decode("Valido para: ".$_POST[destino]);
+	$texto=utf8_decode("Valido para: ".$_POST['destino']);
 	$pdf->MultiCell(0,4,$texto,0,'J');
 	$pdf->ln(6);
 	$meses=["","Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
-	$mm=substr($_POST[fecha],3,2)*1;
-	$texto=utf8_decode("Se Expide, a los ").substr($_POST[fecha],0,2).utf8_decode(" dias del Mes de ").$meses[$mm].utf8_decode(" de ").substr($_POST[fecha],6,4);
+	$mm=substr($_POST['fecha'],3,2)*1;
+	$texto=utf8_decode("Se Expide, a los ").substr($_POST['fecha'],0,2).utf8_decode(" dias del Mes de ").$meses[$mm].utf8_decode(" de ").substr($_POST['fecha'],6,4);
 	$pdf->MultiCell(0,4,$texto,0,'J');
 	$pdf->ln(30);
 	$pdf->SetFont('times','B',9);

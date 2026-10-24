@@ -5,7 +5,7 @@ require "comun.inc";
 require "funciones.inc";
 session_start();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 ?>
@@ -42,7 +42,7 @@ date_default_timezone_set("America/Bogota");
 			if (_valor == "hidden") {
 				document.getElementById('ventana2').src = "";
 			} else {
-				document.getElementById('ventana2').src = "cuentasgral-ventana03.php?vigencia=<?php echo $_SESSION[vigencia] ?>&objeto=" + _nomcu + "&nobjeto=000";
+				document.getElementById('ventana2').src = "cuentasgral-ventana03.php?vigencia=<?php echo $_SESSION['vigencia'] ?>&objeto=" + _nomcu + "&nobjeto=000";
 			}
 		}
 
@@ -135,14 +135,14 @@ date_default_timezone_set("America/Bogota");
 		</div>
 	</div>
 	<form name="form2" method="post" action="presu-ejecuciongastos5.php">
-		<input type="hidden" name="vigencia" id="vigencia" value="<?php echo $_POST[vigencia]; ?>">
+		<input type="hidden" name="vigencia" id="vigencia" value="<?php echo $_POST['vigencia']; ?>">
 		<?php
-		$vigusu = vigencia_usuarios($_SESSION[cedulausu]);
+		$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 		$vigencia = $vigusu;
-		if ($_POST[bc] != '') {
-			$nresul = buscacuentapres($_POST[cuenta], 2);
+		if ($_POST['bc'] != '') {
+			$nresul = buscacuentapres($_POST['cuenta'], 2);
 			if ($nresul != '') {
-				$_POST[ncuenta] = $nresul;
+				$_POST['ncuenta'] = $nresul;
 				/* $linkbd=conectar_bd();
 			  $sqlr="select *from pptocuentaspptoinicial where cuenta=$_POST[cuenta] and vigencia=". $vigusu;
 			  $res=mysql_query($sqlr,$linkbd);
@@ -150,7 +150,7 @@ date_default_timezone_set("America/Bogota");
 			  $_POST[valor]=$row[5];		  
 			  $_POST[valor2]=$row[5];	*/
 			} else {
-				$_POST[ncuenta] = "";
+				$_POST['ncuenta'] = "";
 			}
 		}
 		?>
@@ -161,38 +161,38 @@ date_default_timezone_set("America/Bogota");
 			</tr>
 			<tr>
 				<td width="10%" class="saludo1">Fecha Inicial:</td>
-				<td width="10%"><input type="hidden" value="<?php echo ${$vigusu} ?>" name="vigencias"><input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" size="10" value="<?php echo $_POST[fecha]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10"> <a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/calendario04.png" style="width:20px;" align="absmiddle" border="0"></a> </td>
+				<td width="10%"><input type="hidden" value="<?php echo ${$vigusu} ?>" name="vigencias"><input name="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" size="10" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10"> <a href="#" onClick="displayCalendarFor('fc_1198971545');"><img src="imagenes/calendario04.png" style="width:20px;" align="absmiddle" border="0"></a> </td>
 				<td width="10%" class="saludo1">Fecha Final: </td>
-				<td width="10%"><input name="fecha2" type="text" id="fc_1198971546" title="DD/MM/YYYY" size="10" value="<?php echo $_POST[fecha2]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10"> <a href="#" onClick="displayCalendarFor('fc_1198971546');"><img src="imagenes/calendario04.png" style="width:20px;" align="absmiddle" border="0"></a>
+				<td width="10%"><input name="fecha2" type="text" id="fc_1198971546" title="DD/MM/YYYY" size="10" value="<?php echo $_POST['fecha2']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10"> <a href="#" onClick="displayCalendarFor('fc_1198971546');"><img src="imagenes/calendario04.png" style="width:20px;" align="absmiddle" border="0"></a>
 				</td>
 				<td style="width=5%" class="saludo1">Ver: </td>
 				<td style="width=10%">
 					<select name="vereg" id="vereg" style='width: 100%;'>
-						<option value="1" <?php if ($_POST[vereg] == '1') echo 'selected="selected"'; ?>>TODOS</option>
-						<option value="2" <?php if ($_POST[vereg] == '2') echo 'selected="selected"'; ?>>SGR</option>
+						<option value="1" <?php if ($_POST['vereg'] == '1') echo 'selected="selected"'; ?>>TODOS</option>
+						<option value="2" <?php if ($_POST['vereg'] == '2') echo 'selected="selected"'; ?>>SGR</option>
 					</select>
 				</td>
 				<td width="5%">
 					<input type="button" name="generar" value="Generar" onClick="validar()">
-					<input type="hidden" value="<?php echo $_POST[oculto]; ?>" name="oculto" id="oculto">
+					<input type="hidden" value="<?php echo $_POST['oculto']; ?>" name="oculto" id="oculto">
 				</td>
 				<td width="33%"></td>
 			</tr>
 			<tr>
 				<td class="saludo1">Cuenta Inicial:</td>
-				<td><input name="cuenta1" type="text" id="cuenta1" size="10" value="<?php echo $_POST[cuenta1]; ?>" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this) " tabindex="6" />&nbsp;<a href="#" tabindex="7" onClick="despliegamodal2('visible','cuenta1')"><img src="imagenes/find02.png" style="width:20px;" align="absmiddle" border="0"></a></td>
+				<td><input name="cuenta1" type="text" id="cuenta1" size="10" value="<?php echo $_POST['cuenta1']; ?>" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this) " tabindex="6" />&nbsp;<a href="#" tabindex="7" onClick="despliegamodal2('visible','cuenta1')"><img src="imagenes/find02.png" style="width:20px;" align="absmiddle" border="0"></a></td>
 				<td class="saludo1">Cuenta Final:</td>
-				<td><input name="cuenta2" type="text" id="cuenta2" size="10" value="<?php echo $_POST[cuenta2]; ?>" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this) " tabindex="8">&nbsp;<a href="#" tabindex="9" onClick="despliegamodal2('visible','cuenta2')"><img src="imagenes/find02.png" style="width:20px;" align="absmiddle" border="0"></a></td>
+				<td><input name="cuenta2" type="text" id="cuenta2" size="10" value="<?php echo $_POST['cuenta2']; ?>" onKeyPress="javascript:return solonumeros(event)" onKeyUp="return tabular(event,this) " tabindex="8">&nbsp;<a href="#" tabindex="9" onClick="despliegamodal2('visible','cuenta2')"><img src="imagenes/find02.png" style="width:20px;" align="absmiddle" border="0"></a></td>
 			</tr>
 		</table>
 		<?php
 
-		if ($_POST[oculto] == 2) {
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha1);
+		if ($_POST['oculto'] == 2) {
+			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha1);
 			$fechaf = $fecha1[3] . "-" . $fecha1[2] . "-" . $fecha1[1];
-			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha2], $fecha2);
+			ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha2'], $fecha2);
 			$fechaf2 = $fecha2[3] . "-" . $fecha2[2] . "-" . $fecha2[1];
-			if ($_POST[vereg] == '1') {
+			if ($_POST['vereg'] == '1') {
 				if ($fecha1[3] == $fecha2[3]) {
 					$correcto = 1;
 					$sqlv = "SELECT vigencia, vigenciaf FROM pptocuentas WHERE vigencia='$fecha1[3]' AND regalias='S'";
@@ -206,7 +206,7 @@ date_default_timezone_set("America/Bogota");
 					$correcto = 0;
 					echo "<script>despliegamodalm('visible','1','El Presupuesto General SOLO Aplica para Una Vigencia');</script>";
 				}
-			} elseif ($_POST[vereg] == '2') {
+			} elseif ($_POST['vereg'] == '2') {
 				if ($fecha1[3] == $fecha2[3]) {
 					$correcto = 1;
 					$sqlv = "SELECT vigencia, vigenciaf FROM pptocuentas WHERE vigencia='$fecha1[3]' AND regalias='S'";
@@ -248,10 +248,10 @@ date_default_timezone_set("America/Bogota");
 			}
 		}
 		//**** busca cuenta
-		if ($_POST[bc] != '') {
-			$nresul = buscacuentapres($_POST[cuenta], 2);
+		if ($_POST['bc'] != '') {
+			$nresul = buscacuentapres($_POST['cuenta'], 2);
 			if ($nresul != '') {
-				$_POST[ncuenta] = $nresul;
+				$_POST['ncuenta'] = $nresul;
 				/*$linkbd=conectar_bd();
 				$sqlr="select *from pptocuentas where cuenta=$_POST[cuenta] and vigencia=$vigusu";
 				$res=mysql_query($sqlr,$linkbd);
@@ -265,7 +265,7 @@ date_default_timezone_set("America/Bogota");
 				</script>
 			<?php
 			} else {
-				$_POST[ncuenta] = "";
+				$_POST['ncuenta'] = "";
 			?>
 				<script>
 					alert("Cuenta Incorrecta");
@@ -279,15 +279,15 @@ date_default_timezone_set("America/Bogota");
 
 		</table>
 		<?php
-		if ($_POST[oculto] == 3) {
+		if ($_POST['oculto'] == 3) {
 		?>
 
 
 			<?php
-			$_POST[vigencia] = $_SESSION[vigencia];
+			$_POST['vigencia'] = $_SESSION['vigencia'];
 			//$vigencia=$_SESSION[vigencia];
-			$fech1 = split("/", $_POST[fecha]);
-			$fech2 = split("/", $_POST[fecha2]);
+			$fech1 = split("/", $_POST['fecha']);
+			$fech2 = split("/", $_POST['fecha2']);
 			$f1 = $fech1[2] . "-" . $fech1[1] . "-" . $fech1[0];
 			$f2 = $fech2[2] . "-" . $fech2[1] . "-" . $fech2[0];
 			$cuentaInicial = '';
@@ -504,19 +504,19 @@ date_default_timezone_set("America/Bogota");
 						echo "</tr>";
 					} else {
 						echo "<tr style='font-weight:bold; font-size:9px; text-rendering: optimizeLegibility' class='$iter'>";
-						echo "<td id='1' style='width: 5%'>$numeroCuenta</td><td id='2' style='width: 20%'>$nombreCuenta</td><td id='3' style='width: 20%'>$fuenteCuenta</td><td id='4' style='width: 5.5%'>" . number_format($cuentasNuevas[$numeroCuenta][presuInicial], 2, ",", ".") . "</td><td id='5' style='width: 4.5%'>" . number_format($cuentasNuevas[$numeroCuenta][adicion], 2, ",", ".") . "</td><td id='6' style='width: 4.5%'>" . number_format($cuentasNuevas[$numeroCuenta][reduccion], 2, ",", ".") . "</td><td id='7' style='width: 4.5%'>" . number_format($cuentasNuevas[$numeroCuenta][credito], 2, ",", ".") . "</td><td id='8' style='width: 4.5%'>" . number_format($cuentasNuevas[$numeroCuenta][conCredito], 2, ",", ".") . "</td><td id='9' style='width: 5%'>" . number_format($cuentasNuevas[$numeroCuenta][presuDefinitivo], 2, ",", ".") . "</td><td id='10' style='width: 4.5%'>" . number_format($cuentasNuevas[$numeroCuenta][cdp], 2, ",", ".") . "</td><td id='11' style='width: 4.5%'>" . number_format($cuentasNuevas[$numeroCuenta][rp], 2, ",", ".") . "</td><td id='12' style='width: 4.5%'>" . number_format($cuentasNuevas[$numeroCuenta][cxp], 2, ",", ".") . "</td><td id='13' style='width: 4.5%'>" . number_format($cuentasNuevas[$numeroCuenta][egreso], 2, ",", ".") . "</td><td id='14' style='width: 4.5%'>" . number_format($cuentasNuevas[$numeroCuenta][saldo], 2, ",", ".") . "</td>";
+						echo "<td id='1' style='width: 5%'>$numeroCuenta</td><td id='2' style='width: 20%'>$nombreCuenta</td><td id='3' style='width: 20%'>$fuenteCuenta</td><td id='4' style='width: 5.5%'>" . number_format($cuentasNuevas[$numeroCuenta]['presuInicial'], 2, ",", ".") . "</td><td id='5' style='width: 4.5%'>" . number_format($cuentasNuevas[$numeroCuenta]['adicion'], 2, ",", ".") . "</td><td id='6' style='width: 4.5%'>" . number_format($cuentasNuevas[$numeroCuenta]['reduccion'], 2, ",", ".") . "</td><td id='7' style='width: 4.5%'>" . number_format($cuentasNuevas[$numeroCuenta]['credito'], 2, ",", ".") . "</td><td id='8' style='width: 4.5%'>" . number_format($cuentasNuevas[$numeroCuenta]['conCredito'], 2, ",", ".") . "</td><td id='9' style='width: 5%'>" . number_format($cuentasNuevas[$numeroCuenta]['presuDefinitivo'], 2, ",", ".") . "</td><td id='10' style='width: 4.5%'>" . number_format($cuentasNuevas[$numeroCuenta]['cdp'], 2, ",", ".") . "</td><td id='11' style='width: 4.5%'>" . number_format($cuentasNuevas[$numeroCuenta]['rp'], 2, ",", ".") . "</td><td id='12' style='width: 4.5%'>" . number_format($cuentasNuevas[$numeroCuenta]['cxp'], 2, ",", ".") . "</td><td id='13' style='width: 4.5%'>" . number_format($cuentasNuevas[$numeroCuenta]['egreso'], 2, ",", ".") . "</td><td id='14' style='width: 4.5%'>" . number_format($cuentasNuevas[$numeroCuenta]['saldo'], 2, ",", ".") . "</td>";
 						echo "</tr>";
-						$presupuestoInicial = $cuentasNuevas[$numeroCuenta][presuInicial];
-						$adicion = $cuentasNuevas[$numeroCuenta][adicion];
-						$reduccion = $cuentasNuevas[$numeroCuenta][reduccion];
-						$credito = $cuentasNuevas[$numeroCuenta][credito];
-						$contracredito = $cuentasNuevas[$numeroCuenta][conCredito];
-						$presupuestoDefinitivo = $cuentasNuevas[$numeroCuenta][presuDefinitivo];
-						$cdp = $cuentasNuevas[$numeroCuenta][cdp];
-						$rp = $cuentasNuevas[$numeroCuenta][rp];
-						$cxp = $cuentasNuevas[$numeroCuenta][cxp];
-						$egreso = $cuentasNuevas[$numeroCuenta][egreso];
-						$saldo = $cuentasNuevas[$numeroCuenta][saldo];
+						$presupuestoInicial = $cuentasNuevas[$numeroCuenta]['presuInicial'];
+						$adicion = $cuentasNuevas[$numeroCuenta]['adicion'];
+						$reduccion = $cuentasNuevas[$numeroCuenta]['reduccion'];
+						$credito = $cuentasNuevas[$numeroCuenta]['credito'];
+						$contracredito = $cuentasNuevas[$numeroCuenta]['conCredito'];
+						$presupuestoDefinitivo = $cuentasNuevas[$numeroCuenta]['presuDefinitivo'];
+						$cdp = $cuentasNuevas[$numeroCuenta]['cdp'];
+						$rp = $cuentasNuevas[$numeroCuenta]['rp'];
+						$cxp = $cuentasNuevas[$numeroCuenta]['cxp'];
+						$egreso = $cuentasNuevas[$numeroCuenta]['egreso'];
+						$saldo = $cuentasNuevas[$numeroCuenta]['saldo'];
 					}
 					if ($numeroCuenta == '2' || $numeroCuenta == '3' ||  $numeroCuenta == '4' || $numeroCuenta == '5') {
 						$totPresuInicial += $presupuestoInicial;
@@ -700,19 +700,19 @@ date_default_timezone_set("America/Bogota");
 						echo "</tr>";
 					} else {
 						echo "<tr style='font-weight:bold; font-size:9px; text-rendering: optimizeLegibility' class='$iter'>";
-						echo "<td id='1' style='width: 5%'>$numeroCuenta</td><td id='2' style='width: 20%'>$nombreCuenta</td><td id='3' style='width: 20%'>$fuenteCuenta</td><td id='4' style='width: 5.5%'>" . number_format($cuentasInvertidas1[$numeroCuenta][presuInicial], 2, ",", ".") . "</td><td id='5' style='width: 4.5%'>" . number_format($cuentasInvertidas1[$numeroCuenta][adicion], 2, ",", ".") . "</td><td id='6' style='width: 4.5%'>" . number_format($cuentasInvertidas1[$numeroCuenta][reduccion], 2, ",", ".") . "</td><td id='7' style='width: 4.5%'>" . number_format($cuentasInvertidas1[$numeroCuenta][credito], 2, ",", ".") . "</td><td id='8' style='width: 4.5%'>" . number_format($cuentasInvertidas1[$numeroCuenta][conCredito], 2, ",", ".") . "</td><td id='9' style='width: 5%'>" . number_format($cuentasInvertidas1[$numeroCuenta][presuDefinitivo], 2, ",", ".") . "</td><td id='10' style='width: 4.5%'>" . number_format($cuentasInvertidas1[$numeroCuenta][cdp], 2, ",", ".") . "</td><td id='11' style='width: 4.5%'>" . number_format($cuentasInvertidas1[$numeroCuenta][rp], 2, ",", ".") . "</td><td id='12' style='width: 4.5%'>" . number_format($cuentasInvertidas1[$numeroCuenta][cxp], 2, ",", ".") . "</td><td id='13' style='width: 4.5%'>" . number_format($cuentasInvertidas1[$numeroCuenta][egreso], 2, ",", ".") . "</td><td id='14' style='width: 4.5%'>" . number_format($cuentasInvertidas1[$numeroCuenta][saldo], 2, ",", ".") . "</td";
+						echo "<td id='1' style='width: 5%'>$numeroCuenta</td><td id='2' style='width: 20%'>$nombreCuenta</td><td id='3' style='width: 20%'>$fuenteCuenta</td><td id='4' style='width: 5.5%'>" . number_format($cuentasInvertidas1[$numeroCuenta]['presuInicial'], 2, ",", ".") . "</td><td id='5' style='width: 4.5%'>" . number_format($cuentasInvertidas1[$numeroCuenta]['adicion'], 2, ",", ".") . "</td><td id='6' style='width: 4.5%'>" . number_format($cuentasInvertidas1[$numeroCuenta]['reduccion'], 2, ",", ".") . "</td><td id='7' style='width: 4.5%'>" . number_format($cuentasInvertidas1[$numeroCuenta]['credito'], 2, ",", ".") . "</td><td id='8' style='width: 4.5%'>" . number_format($cuentasInvertidas1[$numeroCuenta]['conCredito'], 2, ",", ".") . "</td><td id='9' style='width: 5%'>" . number_format($cuentasInvertidas1[$numeroCuenta]['presuDefinitivo'], 2, ",", ".") . "</td><td id='10' style='width: 4.5%'>" . number_format($cuentasInvertidas1[$numeroCuenta]['cdp'], 2, ",", ".") . "</td><td id='11' style='width: 4.5%'>" . number_format($cuentasInvertidas1[$numeroCuenta]['rp'], 2, ",", ".") . "</td><td id='12' style='width: 4.5%'>" . number_format($cuentasInvertidas1[$numeroCuenta]['cxp'], 2, ",", ".") . "</td><td id='13' style='width: 4.5%'>" . number_format($cuentasInvertidas1[$numeroCuenta]['egreso'], 2, ",", ".") . "</td><td id='14' style='width: 4.5%'>" . number_format($cuentasInvertidas1[$numeroCuenta]['saldo'], 2, ",", ".") . "</td";
 						echo "</tr>";
-						$presupuestoInicial = number_format($cuentasInvertidas1[$numeroCuenta][presuInicial], 2, ",", ".");
-						$adicion = number_format($cuentasInvertidas1[$numeroCuenta][adicion], 2, ",", ".");
-						$reduccion = number_format($cuentasInvertidas1[$numeroCuenta][reduccion], 2, ",", ".");
-						$credito = number_format($cuentasInvertidas1[$numeroCuenta][credito], 2, ",", ".");
-						$contracredito = number_format($cuentasInvertidas1[$numeroCuenta][conCredito], 2, ",", ".");
-						$presupuestoDefinitivo = number_format($cuentasInvertidas1[$numeroCuenta][presuDefinitivo], 2, ",", ".");
-						$cdp = number_format($cuentasInvertidas1[$numeroCuenta][cdp], 2, ",", ".");
-						$rp = number_format($cuentasInvertidas1[$numeroCuenta][rp], 2, ",", ".");
-						$cxp = number_format($cuentasInvertidas1[$numeroCuenta][cxp], 2, ",", ".");
-						$egreso = number_format($cuentasInvertidas1[$numeroCuenta][egreso], 2, ",", ".");
-						$saldo = number_format($cuentasInvertidas1[$numeroCuenta][saldo], 2, ",", ".");
+						$presupuestoInicial = number_format($cuentasInvertidas1[$numeroCuenta]['presuInicial'], 2, ",", ".");
+						$adicion = number_format($cuentasInvertidas1[$numeroCuenta]['adicion'], 2, ",", ".");
+						$reduccion = number_format($cuentasInvertidas1[$numeroCuenta]['reduccion'], 2, ",", ".");
+						$credito = number_format($cuentasInvertidas1[$numeroCuenta]['credito'], 2, ",", ".");
+						$contracredito = number_format($cuentasInvertidas1[$numeroCuenta]['conCredito'], 2, ",", ".");
+						$presupuestoDefinitivo = number_format($cuentasInvertidas1[$numeroCuenta]['presuDefinitivo'], 2, ",", ".");
+						$cdp = number_format($cuentasInvertidas1[$numeroCuenta]['cdp'], 2, ",", ".");
+						$rp = number_format($cuentasInvertidas1[$numeroCuenta]['rp'], 2, ",", ".");
+						$cxp = number_format($cuentasInvertidas1[$numeroCuenta]['cxp'], 2, ",", ".");
+						$egreso = number_format($cuentasInvertidas1[$numeroCuenta]['egreso'], 2, ",", ".");
+						$saldo = number_format($cuentasInvertidas1[$numeroCuenta]['saldo'], 2, ",", ".");
 					}
 					$aux = $iter;
 					$iter = $iter2;

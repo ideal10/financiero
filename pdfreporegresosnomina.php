@@ -54,7 +54,7 @@ while($row=mysql_fetch_row($res))
 
 	$this->SetY(27);
 	$this->Cell(50.2);
-	$this->multiCell(110.7,7,$_POST[fecha].' - '.$_POST[fecha2],'T','L');
+	$this->multiCell(110.7,7,$_POST['fecha'].' - '.$_POST['fecha2'],'T','L');
 
 	$this->SetY(27);
     $this->Cell(161.1);
@@ -162,7 +162,7 @@ $pdf->SetFont('Arial','',8);
 			 	$pdf->SetFont('Arial','',7);
 				$con=0;
 				$anterior="";
- for($x=0;$x<count($_POST[egresos]);$x++)
+ for($x=0;$x<count($_POST['egresos']);$x++)
 	 {	
 	  if ($con%2==0)
 	  {$pdf->SetFillColor(255,255,255);
@@ -172,13 +172,13 @@ $pdf->SetFont('Arial','',8);
 	  }
 	  $con+=1;
 	 	$pdf->Cell(9,4,''.$con,'',0,'C',1);
-		$pdf->Cell(10,4,''.$_POST[egresos][$x],'',0,'C',1);
-		$pdf->Cell(15.4,4,''.substr($_POST[ordenes][$x],0,40),'',0,'C',1);
-		$pdf->Cell(51,4,''.substr($_POST[nterceros][$x],0,60),'',0,'L',1);
-		$pdf->Cell(19,4,''.$_POST[fechas][$x],'',0,'C',1);
-		$pdf->Cell(35,4,''.$_POST[valores][$x],'',0,'R',1);
-		$pdf->Cell(40,4,''.substr($_POST[conceptos][$x],0,25),'',0,'L',1);
-		$pdf->Cell(10,4,''.$_POST[estados][$x],'',1,'C',1);				
+		$pdf->Cell(10,4,''.$_POST['egresos'][$x],'',0,'C',1);
+		$pdf->Cell(15.4,4,''.substr($_POST['ordenes'][$x],0,40),'',0,'C',1);
+		$pdf->Cell(51,4,''.substr($_POST['nterceros'][$x],0,60),'',0,'L',1);
+		$pdf->Cell(19,4,''.$_POST['fechas'][$x],'',0,'C',1);
+		$pdf->Cell(35,4,''.$_POST['valores'][$x],'',0,'R',1);
+		$pdf->Cell(40,4,''.substr($_POST['conceptos'][$x],0,25),'',0,'L',1);
+		$pdf->Cell(10,4,''.$_POST['estados'][$x],'',1,'C',1);				
 		$con=$con+1;
 	}
 	 $pdf->SetFillColor(245,245,245);

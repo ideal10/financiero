@@ -3,7 +3,7 @@ require "comun.inc";
 require "funciones.inc";
 session_start();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 ?>
@@ -64,8 +64,8 @@ date_default_timezone_set("America/Bogota");
 	</table>
 	<form action="presu-gastosfun.php" method="post" enctype="multipart/form-data" name="form2">
 		<?php
-		$_POST[tabgroup1] = 1;
-		switch ($_POST[tabgroup1]) {
+		$_POST['tabgroup1'] = 1;
+		switch ($_POST['tabgroup1']) {
 			case 1:
 				$check1 = 'checked';
 				break;
@@ -122,7 +122,7 @@ date_default_timezone_set("America/Bogota");
 					}
 
 
-					if ($_POST[oculto] == 2) {
+					if ($_POST['oculto'] == 2) {
 						$subio = '';
 						if (is_uploaded_file($_FILES['archivotexto']['tmp_name'])) {
 							$archivo = $_FILES['archivotexto']['name'];

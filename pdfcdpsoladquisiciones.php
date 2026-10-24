@@ -9,20 +9,20 @@
 	//*****las variables con los contenidos***********
 	//**********pdf*******
 	$linkbd=conectar_bd();
-	$sqlr="SELECT codcdp FROM contrasoladquisiciones  WHERE codsolicitud='".$_POST[codid]."'";
+	$sqlr="SELECT codcdp FROM contrasoladquisiciones  WHERE codsolicitud='".$_POST['codid']."'";
 	$res=mysql_query($sqlr,$linkbd);
 	$row =mysql_fetch_row($res);
 	if($row[0]=="")
 	{
-		$sqlr2="UPDATE contrasoladquisiciones SET codcdp='S' WHERE codsolicitud='".$_POST[codid]."'";
+		$sqlr2="UPDATE contrasoladquisiciones SET codcdp='S' WHERE codsolicitud='".$_POST['codid']."'";
 		mysql_query($sqlr2,$linkbd);
 	}
 	
-	$sql="SELECT descripcion,fecha,valtotalsol FROM contrasolicitudpaa WHERE codsolicitud='".$_POST[codigot]."' ";
+	$sql="SELECT descripcion,fecha,valtotalsol FROM contrasolicitudpaa WHERE codsolicitud='".$_POST['codigot']."' ";
 	$res=mysql_query($sql,$linkbd);
 	$fila=mysql_fetch_row($res);
-	$_POST[descripciont]=$fila[0];
-	$_POST[fechat]=$fila[1];
+	$_POST['descripciont']=$fila[0];
+	$_POST['fechat']=$fila[1];
 	$valorsol=$fila[2];
 	$sql="SELECT codigossol,cantidadunit,valoresunit from contrasolicitudpaa WHERE codsolicitud='$_POST[codigot]'";
 	$res=mysql_query($sql,$linkbd);
@@ -37,12 +37,12 @@
 			if(!empty($valor)){
 				$sqlr2="SELECT nombre FROM productospaa WHERE codigo='$valor'";
 				$row2 =mysql_fetch_row(mysql_query($sqlr2,$linkbd));
-				$_POST[dproductos1][]=$valor;
-				$_POST[dnproductos1][]=$row2[0]; 
+				$_POST['dproductos1'][]=$valor;
+				$_POST['dnproductos1'][]=$row2[0]; 
 				$nt=buscaproductotipo($valor);
-				$_POST[dtipos1][]=buscadominiov2("UNSPSC",$nt);
-				$_POST[dcantidad1][]=$cantidad[$i];
-				$_POST[dvaluni1][]=$valores[$i];
+				$_POST['dtipos1'][]=buscadominiov2("UNSPSC",$nt);
+				$_POST['dcantidad1'][]=$cantidad[$i];
+				$_POST['dvaluni1'][]=$valores[$i];
 				$i++;
 			}
 			
@@ -89,15 +89,15 @@
 			$this->Cell(161.1);
 			$this->SetY(28.5);
 			$this->Cell(60);
-			$this->Cell(35,5,'SOLICITUD : '.$_POST[codigot],0,0,'L');
+			$this->Cell(35,5,'SOLICITUD : '.$_POST['codigot'],0,0,'L');
 			$this->SetY(35);
 			$this->Cell(60);
-			$this->Cell(35,5,'VIGENCIA : '.$_POST[ovigencia],0,0,'L');
+			$this->Cell(35,5,'VIGENCIA : '.$_POST['ovigencia'],0,0,'L');
 			$this->SetY(28.5);
 			$this->Cell(130);
 			$this->Cell(35,5,'FECHA ELABORACION:',0,0,'L');
 			$this->Cell(10);
-			$this->Cell(35,5,$_POST[fechat],0,0,'L');
+			$this->Cell(35,5,$_POST['fechat'],0,0,'L');
 			$this->SetY(35);
 			$this->Cell(130);
 			$this->Cell(35,5,'FECHA RECIBIDO: ',0,0,'L');
@@ -155,7 +155,7 @@
 	$con=0;
 	
 	$linkbd=conectar_bd();
-	$sqlr="SELECT codsolicitante FROM contrasoladquisiciones  WHERE codsolicitud='".$_POST[codigot]."'";
+	$sqlr="SELECT codsolicitante FROM contrasoladquisiciones  WHERE codsolicitud='".$_POST['codigot']."'";
 	$res=mysql_query($sqlr,$linkbd);
 	$row=mysql_fetch_row($res);
 	$pdf->SetFillColor(255,255,255);
@@ -205,15 +205,15 @@
 	$posy=$pdf->GetY();
 	$pdf->SetY($posy+1);   
 	$con=0;
-	while ($con<count($_POST[dproductos1]))
+	while ($con<count($_POST['dproductos1']))
 	{	
 		if ($con%2==0){$pdf->SetFillColor(245,245,245);}
 		else{$pdf->SetFillColor(255,255,255);}
-		$pdf->Cell(32,4,'   '.$_POST[dproductos1][$con],0,0,'L',TRUE);
-		$pdf->Cell(67,4,substr(''.$_POST[dnproductos1][$con],0,70),0,0,'L',TRUE);
-		$pdf->Cell(40,4,substr(''.$_POST[dtipos1][$con],0,20),0,0,'L',TRUE);
-		$pdf->Cell(29,4,''.$_POST[dcantidad1][$con],0,0,'L',TRUE);
-		$pdf->Cell(31,4,' $ '.number_format($_POST[dvaluni1][$con],2,',','.'),0,0,'L',TRUE);
+		$pdf->Cell(32,4,'   '.$_POST['dproductos1'][$con],0,0,'L',TRUE);
+		$pdf->Cell(67,4,substr(''.$_POST['dnproductos1'][$con],0,70),0,0,'L',TRUE);
+		$pdf->Cell(40,4,substr(''.$_POST['dtipos1'][$con],0,20),0,0,'L',TRUE);
+		$pdf->Cell(29,4,''.$_POST['dcantidad1'][$con],0,0,'L',TRUE);
+		$pdf->Cell(31,4,' $ '.number_format($_POST['dvaluni1'][$con],2,',','.'),0,0,'L',TRUE);
 		$pdf->ln(4);	
 		$con=$con+1;
 	}
@@ -222,7 +222,7 @@
 	
 	$pdf->ln(5);
  	//********************************************************************************************************************************
-	$tamano=strlen($_POST[descripciont])+1;
+	$tamano=strlen($_POST['descripciont'])+1;
 	$modulo=$tamano%80;	
 										
 	$pdf->SetFont('times','B',9);
@@ -256,7 +256,7 @@
 	$pdf->Cell(169,6.5,' ALMACEN MUNICIPAL',1,1,'L');
 	$pdf->SetFillColor(255,255,255);
 	$pdf->Cell(30.1);
-	$pdf->MultiCell(169,6.5,' '.strtoupper($_POST[descripciont]),1,1,'L');
+	$pdf->MultiCell(169,6.5,' '.strtoupper($_POST['descripciont']),1,1,'L');
 	$pdf->SetFillColor(255,255,255);
 	$pdf->Cell(30.1);
 	$pdf->MultiCell(169,6.5,' $ '.number_format($valorsol,2,',','.'),1,1,'L');
@@ -269,9 +269,9 @@
 	$pdf->Cell(60,5.5,$nresul[0],'T',1,'C');
 	$pdf->SetFont('arial','',10);
 	$pdf->MultiCell(200,5.5,$nresul[1],0,'C');
-	$cod=$_POST[codigot];
+	$cod=$_POST['codigot'];
 	$filename="informacion/proyectos/temp/solicitudpaa$cod.pdf";
 	$pdf->Output($filename,'F');
-	$host=$_SERVER[REQUEST_URI];
+	$host=$_SERVER['REQUEST_URI'];
 	echo "<meta http-equiv=\"refresh\" content=\"0;URL='/financiero/informacion/proyectos/temp/solicitudpaa$cod.pdf' \" />";
 ?> 

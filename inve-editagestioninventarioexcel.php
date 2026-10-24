@@ -25,7 +25,7 @@
 		-> getStartColor ()
 		-> setRGB ('A6E5F3');
 	//----Cuerpo de Documento----
-	if($_POST[tip]=='1'){$titulo=" - Entrada";}
+	if($_POST['tip']=='1'){$titulo=" - Entrada";}
 	else {$titulo=" - Salida";}
 	$objPHPExcel->getActiveSheet()->mergeCells('A1:J1');
 	$objPHPExcel->setActiveSheetIndex(0)

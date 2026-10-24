@@ -9,8 +9,8 @@ class PDF extends FPDF{
 		$linkbd=conectar_bd();
 		$criterio="";
 		$criterio2="";
-		if($_POST[vigencias]!=""){$criterio=" AND hm.vigencia='$_POST[vigencias]' ";}
-		if($_POST[mes]!=""){$criterio2=" AND hm.mes='$_POST[mes]' ";}
+		if($_POST['vigencias']!=""){$criterio=" AND hm.vigencia='$_POST[vigencias]' ";}
+		if($_POST['mes']!=""){$criterio2=" AND hm.mes='$_POST[mes]' ";}
 		$sqlrg="SELECT hm.id_nom FROM humnomina hm,humnomina_det ht WHERE hm.id_nom=ht.id_nom ".$criterio.$criterio2." AND hm.id_nom LIKE '%$_POST[nnomina]%' AND hm.estado <> 'N' ";
 		$ntrg = (mysql_num_rows(mysql_query($sqlrg,$linkbd)))/2;
 		$ntrgr=round($ntrg,0);
@@ -144,8 +144,8 @@ $sqlrjn="SELECT nombrejnomina FROM humparametrosnomina WHERE estado='S'";
 $rowjn =mysql_fetch_row(mysql_query($sqlrjn,$linkbd));
 $jnomina=ucwords(strtolower($rowjn[0]));
 
-if($_POST[vigencias]!=""){$criterio=" AND hm.vigencia='$_POST[vigencias]' ";}
-if($_POST[mes]!=""){$criterio2=" AND hm.mes='$_POST[mes]' ";}
+if($_POST['vigencias']!=""){$criterio=" AND hm.vigencia='$_POST[vigencias]' ";}
+if($_POST['mes']!=""){$criterio2=" AND hm.mes='$_POST[mes]' ";}
 
 $sqlrg="SELECT hm.id_nom,hm.mes,hm.vigencia,ht.netopagar,ht.diaslab,ht.devendias,ht.auxalim,ht.auxtran,ht.totaldeduc, ht.netopagar, ht.salbas,ht.valhorex,ht.salud,ht.pension,ht.fondosolid,ht.retefte,ht.cedulanit FROM humnomina hm,humnomina_det ht WHERE hm.id_nom=ht.id_nom ".$criterio.$criterio2." AND hm.id_nom LIKE '%$_POST[nnomina]%' AND hm.estado <> 'N' ORDER BY hm.id_nom DESC";
 $respg = mysql_query($sqlrg,$linkbd);

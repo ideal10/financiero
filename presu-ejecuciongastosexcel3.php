@@ -21,9 +21,9 @@ $sumacdp=0;
 $sumapred=0;	
 $sumapcr=0;	
 $sumapccr=0;						
-ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha],$fecha);
+ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'],$fecha);
 	$fechaf=$fecha[3]."-".$fecha[2]."-".$fecha[1];
-	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha2],$fecha);
+	ereg( "([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha2'],$fecha);
 	$fechaf2=$fecha[3]."-".$fecha[2]."-".$fecha[1];	
  // echo "<table class='inicio' ><tr><td colspan='12' class='titulos'>Ejecucion Cuentas $_POST[fecha] - $_POST[fecha2]</td></tr>";
 	 //$nc=buscacuentap($_POST[cuenta]);
@@ -44,25 +44,25 @@ while($row=mysql_fetch_row($res))
   $ftn="<tr><td style='font-weight:bold'> %s </td><td style='font-weight:bold'>%s</td><td style='font-weight:bold'>%s</td><td style='font-weight:bold'>%s</td><td style='font-weight:bold'>%s</td><td style='font-weight:bold'>%s</td><td style='font-weight:bold'>%s</td><td style='font-weight:bold'>%s</td><td style='font-weight:bold'>%s</td><td style='font-weight:bold'>%s</td><td style='font-weight:bold'>%s</td><td style='font-weight:bold'>%s</td><td style='font-weight:bold'>%s</td><td style='font-weight:bold'>%s</td><td style='font-weight:bold'>%s</td><td style='font-weight:bold'>%s</td></tr>";
 //echo $sqlr;
 //$res=mysql_query($sqlr,$linkbd);
-for($x=0;$x<count($_POST[codcuenta]);$x++)
+for($x=0;$x<count($_POST['codcuenta']);$x++)
  {		 		
-	$compeje=$_POST[rpcuenta][$x]-$_POST[opcuenta][$x];
-	$cxxp=$_POST[opcuenta][$x]-$_POST[pgcuenta][$x];
-	if($_POST[tcodcuenta][$x]=='1')	 
+	$compeje=$_POST['rpcuenta'][$x]-$_POST['opcuenta'][$x];
+	$cxxp=$_POST['opcuenta'][$x]-$_POST['pgcuenta'][$x];
+	if($_POST['tcodcuenta'][$x]=='1')	 
 	{
-	$sumapcr+=$_POST[pcrcuenta][$x];
-	$sumapccr+=$_POST[pccrcuenta][$x];
-	$sumapred+=$_POST[predcuenta][$x];
-	$sumapad+=$_POST[padcuenta][$x];
-	$sumapi+=$_POST[picuenta][$x];
-	$sumai+=$_POST[pdefcuenta][$x]; 
-	$sumacdp+=$_POST[cdpcuenta][$x];
-	$sumarp+=$_POST[rpcuenta][$x];
-	$sumaop+=$_POST[opcuenta][$x];
-	$sumap+=$_POST[pgcuenta][$x];
-	$compeje=$_POST[rpcuenta][$x]-$_POST[opcuenta][$x];
-	$cxxp=$_POST[opcuenta][$x]-$_POST[pgcuenta][$x];
-	printf($ft,'CG:'.$_POST[codcuenta][$x],$_POST[nomcuenta][$x],$_POST[nomfuente][$x],$_POST[picuenta][$x],$_POST[padcuenta][$x],$_POST[predcuenta][$x],$_POST[pcrcuenta][$x],$_POST[pccrcuenta][$x],$_POST[pdefcuenta][$x],$_POST[cdpcuenta][$x],$_POST[rpcuenta][$x],$_POST[opcuenta][$x], $compeje,$_POST[pgcuenta][$x], $cxxp,$_POST[saldocuenta][$x]);
+	$sumapcr+=$_POST['pcrcuenta'][$x];
+	$sumapccr+=$_POST['pccrcuenta'][$x];
+	$sumapred+=$_POST['predcuenta'][$x];
+	$sumapad+=$_POST['padcuenta'][$x];
+	$sumapi+=$_POST['picuenta'][$x];
+	$sumai+=$_POST['pdefcuenta'][$x]; 
+	$sumacdp+=$_POST['cdpcuenta'][$x];
+	$sumarp+=$_POST['rpcuenta'][$x];
+	$sumaop+=$_POST['opcuenta'][$x];
+	$sumap+=$_POST['pgcuenta'][$x];
+	$compeje=$_POST['rpcuenta'][$x]-$_POST['opcuenta'][$x];
+	$cxxp=$_POST['opcuenta'][$x]-$_POST['pgcuenta'][$x];
+	printf($ft,'CG:'.$_POST['codcuenta'][$x],$_POST['nomcuenta'][$x],$_POST['nomfuente'][$x],$_POST['picuenta'][$x],$_POST['padcuenta'][$x],$_POST['predcuenta'][$x],$_POST['pcrcuenta'][$x],$_POST['pccrcuenta'][$x],$_POST['pdefcuenta'][$x],$_POST['cdpcuenta'][$x],$_POST['rpcuenta'][$x],$_POST['opcuenta'][$x], $compeje,$_POST['pgcuenta'][$x], $cxxp,$_POST['saldocuenta'][$x]);
 	}
 	else
 	{
@@ -78,7 +78,7 @@ for($x=0;$x<count($_POST[codcuenta]);$x++)
 	$sumap+=$_POST[pgcuenta][$x];
 	$compeje=$_POST[rpcuenta][$x]-$_POST[opcuenta][$x];
 	$cxxp=$_POST[opcuenta][$x]-$_POST[pgcuenta][$x];*/
-	printf($ftn,'CG:'.$_POST[codcuenta][$x],strtoupper($_POST[nomcuenta][$x]),strtoupper($_POST[nomfuente][$x]),$_POST[picuenta][$x],$_POST[padcuenta][$x],$_POST[predcuenta][$x],$_POST[pcrcuenta][$x],$_POST[pccrcuenta][$x],$_POST[pdefcuenta][$x],$_POST[cdpcuenta][$x],$_POST[rpcuenta][$x],$_POST[opcuenta][$x], $compeje,$_POST[pgcuenta][$x], $cxxp, $_POST[saldocuenta][$x]);
+	printf($ftn,'CG:'.$_POST['codcuenta'][$x],strtoupper($_POST['nomcuenta'][$x]),strtoupper($_POST['nomfuente'][$x]),$_POST['picuenta'][$x],$_POST['padcuenta'][$x],$_POST['predcuenta'][$x],$_POST['pcrcuenta'][$x],$_POST['pccrcuenta'][$x],$_POST['pdefcuenta'][$x],$_POST['cdpcuenta'][$x],$_POST['rpcuenta'][$x],$_POST['opcuenta'][$x], $compeje,$_POST['pgcuenta'][$x], $cxxp, $_POST['saldocuenta'][$x]);
 	}
  }
 printf($ftn,'','TOTALES',number_format($sumapi,2,",",""),number_format($sumapad,2,",",""),number_format($sumapred,2,",",""),number_format($sumapcr,2,",",""),number_format($sumapccr,2,",",""),number_format($sumai,2,",",""),number_format($sumacdp,2,",",""),number_format($sumarp,2,",",""),number_format($sumaop,2,",",""),number_format($compeje,2,",",""),number_format($sumap,2,",",""),number_format($cxxp,2,",",""),'');

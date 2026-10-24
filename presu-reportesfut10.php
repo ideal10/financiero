@@ -5,7 +5,7 @@ require "comun.inc";
 require "funciones.inc";
 session_start();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 ?>
@@ -60,31 +60,31 @@ date_default_timezone_set("America/Bogota");
 			$informes[5] = "543";
 			$informes[6] = "544";
 			?>
-			<td colspan="3" class="cinta"><a class="mgbt" onClick="location.href='presu-reportesfut.php'"><img src="imagenes/add.png" title="Nuevo" /></a><a class="mgbt" onClick="document.form2.submit();"><img src="imagenes/guarda.png" title="Guardar" /></a><a onClick="document.form2.submit()" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a><a onClick="<?php echo paginasnuevas("presu"); ?>" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a><a onClick="pdf()" class="mgbt"><img src="imagenes/print.png" title="imprimir" style="width:29px; height:25px;"></a><a href="#" onClick="excell()" class="mgbt"><img src="imagenes/excel.png" title="excel"></a><a href="<?php echo "archivos/" . $_SESSION[usuario] . "informecgr" . $fec . ".csv"; ?>" target="_blank" class="mgbt"><img src="imagenes/csv.png" title="csv" style="width:29px; height:25px;"></a><a onClick="location.href='presu-reportesfut.php'" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a></td>
+			<td colspan="3" class="cinta"><a class="mgbt" onClick="location.href='presu-reportesfut.php'"><img src="imagenes/add.png" title="Nuevo" /></a><a class="mgbt" onClick="document.form2.submit();"><img src="imagenes/guarda.png" title="Guardar" /></a><a onClick="document.form2.submit()" class="mgbt"><img src="imagenes/busca.png" title="Buscar" /></a><a onClick="<?php echo paginasnuevas("presu"); ?>" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a><a onClick="pdf()" class="mgbt"><img src="imagenes/print.png" title="imprimir" style="width:29px; height:25px;"></a><a href="#" onClick="excell()" class="mgbt"><img src="imagenes/excel.png" title="excel"></a><a href="<?php echo "archivos/" . $_SESSION['usuario'] . "informecgr" . $fec . ".csv"; ?>" target="_blank" class="mgbt"><img src="imagenes/csv.png" title="csv" style="width:29px; height:25px;"></a><a onClick="location.href='presu-reportesfut.php'" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a></td>
 		</tr>
 	</table>
 	<form name="form2" method="post" action="presu-reportesfut10.php">
 		<?php
-		$vigusu = vigencia_usuarios($_SESSION[cedulausu]);
-		if ($_POST[bc] != '') {
-			$nresul = buscacuentapres($_POST[cuenta], 2);
+		$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
+		if ($_POST['bc'] != '') {
+			$nresul = buscacuentapres($_POST['cuenta'], 2);
 			if ($nresul != '') {
-				$_POST[ncuenta] = $nresul;
+				$_POST['ncuenta'] = $nresul;
 				$sqlr = "select *from pptocuentaspptoinicial where cuenta='$_POST[cuenta]' and vigencia='$vigusu'";
 				$res = mysql_query($sqlr, $linkbd);
 				$row = mysql_fetch_row($res);
-				$_POST[valor] = $row[5];
-				$_POST[valor2] = $row[5];
+				$_POST['valor'] = $row[5];
+				$_POST['valor2'] = $row[5];
 			} else {
-				$_POST[ncuenta] = "";
+				$_POST['ncuenta'] = "";
 			}
 		}
 		$sqlr = "select *from configbasica where estado='S'";
 		$res = mysql_query($sqlr, $linkbd);
 		while ($row = mysql_fetch_row($res)) {
-			$_POST[nitentidad] = $row[0];
-			$_POST[entidad] = $row[1];
-			$_POST[codent] = $row[8];
+			$_POST['nitentidad'] = $row[0];
+			$_POST['entidad'] = $row[1];
+			$_POST['codent'] = $row[8];
 		}
 		?>
 		<table align="center" class="inicio">
@@ -101,41 +101,41 @@ date_default_timezone_set("America/Bogota");
 						$sqlr = "Select * from chip_periodos  where estado='S' order by id";
 						$resp = mysql_query($sqlr, $linkbd);
 						while ($row = mysql_fetch_row($resp)) {
-							if ($row[0] == $_POST[periodos]) {
+							if ($row[0] == $_POST['periodos']) {
 								echo "<option value='$row[0]' SELECTED>$row[2]</option>";
-								$_POST[periodo] = $row[1];
-								$_POST[cperiodo] = $row[2];
+								$_POST['periodo'] = $row[1];
+								$_POST['cperiodo'] = $row[2];
 							} else {
 								echo "<option value='$row[0]'>$row[2]</option>";
 							}
 						}
 						?>
 					</select>
-					<input type="hidden" name="periodo" value="<?php echo $_POST[periodo] ?>">
-					<input type="text" name="cperiodo" value="<?php echo $_POST[cperiodo] ?>" style="width:45%;" readonly>
+					<input type="hidden" name="periodo" value="<?php echo $_POST['periodo'] ?>">
+					<input type="text" name="cperiodo" value="<?php echo $_POST['cperiodo'] ?>" style="width:45%;" readonly>
 				</td>
 				<td class="saludo3" style="width:11%;">Codigo Entidad</td>
 				<td>
-					<input name="codent" type="text" value="<?php echo $_POST[codent] ?>">
+					<input name="codent" type="text" value="<?php echo $_POST['codent'] ?>">
 					<input type="button" name="generar" value="Generar" onClick="document.form2.submit()">
 					<input type="hidden" value="1" name="oculto">
 				</td>
 			</tr>
 		</table>
 		<?php
-		if ($_POST[bc] != '') //**** busca cuenta
+		if ($_POST['bc'] != '') //**** busca cuenta
 		{
-			$nresul = buscacuentapres($_POST[cuenta], 2);
+			$nresul = buscacuentapres($_POST['cuenta'], 2);
 			if ($nresul != '') {
-				$_POST[ncuenta] = $nresul;
+				$_POST['ncuenta'] = $nresul;
 				$sqlr = "select * from pptocuentaspptoinicial where cuenta='$_POST[cuenta]' and vigencia='$vigusu' and vigenciaf='$vigusu'";
 				$res = mysql_query($sqlr, $linkbd);
 				$row = mysql_fetch_row($res);
-				$_POST[valor] = $row[5];
-				$_POST[valor2] = $row[5];
+				$_POST['valor'] = $row[5];
+				$_POST['valor2'] = $row[5];
 				echo "<script>document.form2.fecha.focus(); document.form2.fecha.select();</script>";
 			} else {
-				$_POST[ncuenta] = "";
+				$_POST['ncuenta'] = "";
 				echo "<script>alert('Cuenta Incorrecta');document.form2.cuenta.focus();</script>";
 			}
 		}
@@ -145,8 +145,8 @@ date_default_timezone_set("America/Bogota");
 			$oculto = $_POST['oculto'];
 			$iter = "zebra1";
 			$iter2 = "zebra2";
-			if ($_POST[oculto]) {
-				switch ($_POST[reporte]) {
+			if ($_POST['oculto']) {
+				switch ($_POST['reporte']) {
 					case 1:
 						break;
 					case 2:

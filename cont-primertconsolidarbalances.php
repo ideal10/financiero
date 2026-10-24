@@ -6,7 +6,7 @@ require "comun.inc";
 require "funciones.inc";
 require "validaciones.inc";
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 ?>
@@ -112,36 +112,36 @@ date_default_timezone_set("America/Bogota");
 				<a onClick="mypop=window.open('plan-agenda.php','','');mypop.focus()" class="mgbt"><img src="imagenes/agenda1.png" title="Agenda" /></a>
 				<a href="#" onClick="mypop=window.open('cont-principal.php','','');mypop.focus();" class="mgbt"><img src="imagenes/nv.png" title="Nueva Ventana"></a>
 				<a href="#" onClick="pdf()" class="mgbt"><img src="imagenes/print.png" title="Imprimir"></a>
-				<?php if ($_POST[gchip] == '1') { ?><a href="<?php echo "archivos/" . $_SESSION[usuario] . "chip-$_POST[periodo].csv"; ?>" target="_blank" class="mgbt"><img src="imagenes/csv.png" title="csv"></a><?php } ?>
+				<?php if ($_POST['gchip'] == '1') { ?><a href="<?php echo "archivos/" . $_SESSION['usuario'] . "chip-$_POST[periodo].csv"; ?>" target="_blank" class="mgbt"><img src="imagenes/csv.png" title="csv"></a><?php } ?>
 				<a href="cont-gestioninformecgr.php" class="mgbt"><img src="imagenes/iratras.png" title="Atr&aacute;s"></a>
 			</td>
 		</tr>
 	</table>
 	<form name="form2" action="cont-primertconsolidarbalances.php" method="post" enctype="multipart/form-data">
 		<?php
-		$vigusu = vigencia_usuarios($_SESSION[cedulausu]);
-		if ($_POST[reglas] == 1) {
+		$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
+		if ($_POST['reglas'] == 1) {
 			$chkchip = " checked";
 		} else {
 			$chkchip = " ";
 		}
-		if (!$_POST[oculto]) {
-			$_POST[pasos] = 1;
-			$_POST[oculto] = 1;
+		if (!$_POST['oculto']) {
+			$_POST['pasos'] = 1;
+			$_POST['oculto'] = 1;
 		}
 		$vact = $vigusu;
 		//*** PASO 2		  
 		$sqlr = "select *from configbasica where estado='S'";
 		$res = mysql_query($sqlr, $linkbd);
 		while ($row = mysql_fetch_row($res)) {
-			$_POST[nitentidad] = $row[0];
-			$_POST[entidad] = $row[1];
-			$_POST[codent] = $row[8];
+			$_POST['nitentidad'] = $row[0];
+			$_POST['entidad'] = $row[1];
+			$_POST['codent'] = $row[8];
 		}
 		?>
-		<input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST[oculto] ?>">
-		<input type="hidden" name="pasos" id="pasos" value="<?php echo $_POST[pasos] ?>">
-		<input type="hidden" name="periodo" id="periodo" value="<?php echo $_POST[periodo] ?>">
+		<input type="hidden" name="oculto" id="oculto" value="<?php echo $_POST['oculto'] ?>">
+		<input type="hidden" name="pasos" id="pasos" value="<?php echo $_POST['pasos'] ?>">
+		<input type="hidden" name="periodo" id="periodo" value="<?php echo $_POST['periodo'] ?>">
 		<table class="inicio" align="center">
 			<tr>
 				<td class="titulos" colspan="10">Consolidacion CHIP</td>
@@ -152,9 +152,9 @@ date_default_timezone_set("America/Bogota");
 				<td style="width:11%;">
 					<?php
 
-					if ($_POST[pasos] > 1) {
+					if ($_POST['pasos'] > 1) {
 					?>
-						<input type="text" name="vigencias" value="<?php echo $_POST[vigencias] ?>" style="width:98%;" readonly>
+						<input type="text" name="vigencias" value="<?php echo $_POST['vigencias'] ?>" style="width:98%;" readonly>
 					<?php
 					} else {
 					?>
@@ -162,7 +162,7 @@ date_default_timezone_set("America/Bogota");
 							<option value="">Sel..</option>
 							<?php
 							for ($x = $vact; $x >= $vact - 2; $x--) {
-								if ($x == $_POST[vigencias]) {
+								if ($x == $_POST['vigencias']) {
 									echo "<option  value=$x SELECTED>$x</option>";
 								} else {
 									echo "<option value=$x>$x</option>";
@@ -177,15 +177,15 @@ date_default_timezone_set("America/Bogota");
 				<td class="saludo3" style="width:6%;">Periodo:</td>
 				<td style="width:14%;">
 					<?php
-					if ($_POST[pasos] > 1) {
+					if ($_POST['pasos'] > 1) {
 						$sqlr = "Select * from chip_periodos  where id=$_POST[periodos] ";
 						$resp = mysql_query($sqlr, $linkbd);
 						while ($row = mysql_fetch_row($resp)) {
-							$_POST[periodo] = $row[1];
-							$_POST[cperiodo] = $row[2];
+							$_POST['periodo'] = $row[1];
+							$_POST['cperiodo'] = $row[2];
 						}
 					?>
-						<input type="hidden" name="periodos" value="<?php echo $_POST[periodos] ?>">
+						<input type="hidden" name="periodos" value="<?php echo $_POST['periodos'] ?>">
 					<?php
 					} else {
 					?>
@@ -195,10 +195,10 @@ date_default_timezone_set("America/Bogota");
 							$sqlr = "Select * from chip_periodos  where estado='S' order by id";
 							$resp = mysql_query($sqlr, $linkbd);
 							while ($row = mysql_fetch_row($resp)) {
-								if ($row[0] == $_POST[periodos]) {
+								if ($row[0] == $_POST['periodos']) {
 									echo "<option value=$row[0] SELECTED>$row[2]</option>";
-									$_POST[periodo] = $row[1];
-									$_POST[cperiodo] = $row[2];
+									$_POST['periodo'] = $row[1];
+									$_POST['cperiodo'] = $row[2];
 								} else {
 									echo "<option value=$row[0]>$row[2]</option>";
 								}
@@ -208,8 +208,8 @@ date_default_timezone_set("America/Bogota");
 					<?php
 					}
 					?>
-					<input type="hidden" name="periodo" value="<?php echo $_POST[periodo] ?>">
-					<input type="text" name="cperiodo" value="<?php echo $_POST[cperiodo] ?>" style="width:45%;" readonly>
+					<input type="hidden" name="periodo" value="<?php echo $_POST['periodo'] ?>">
+					<input type="text" name="cperiodo" value="<?php echo $_POST['cperiodo'] ?>" style="width:45%;" readonly>
 				</td>
 				<td class="saludo1" style="width:15%;">
 					<span style=" vertical-align:middle; width:10px"> Reglas Chip (Signos)&nbsp;
@@ -218,23 +218,23 @@ date_default_timezone_set("America/Bogota");
 				</td>
 				<td></td>
 				<td class="saludo3" style="width:11%;">Codigo Entidad</td>
-				<td><input name="codent" type="text" value="<?php echo $_POST[codent] ?>"></td>
+				<td><input name="codent" type="text" value="<?php echo $_POST['codent'] ?>"></td>
 			</tr>
 			<tr>
 				<td class="saludo3">Nit:</td>
 				<td>
 					<input type="hidden" name="nivel" value="4">
-					<input type="hidden" name="genbal" value=" <?php echo $_POST[genbal] ?>">
-					<input type="text" name="nitentidad" value="<?php echo $_POST[nitentidad] ?>" style="width:98%;" readonly>
+					<input type="hidden" name="genbal" value=" <?php echo $_POST['genbal'] ?>">
+					<input type="text" name="nitentidad" value="<?php echo $_POST['nitentidad'] ?>" style="width:98%;" readonly>
 				</td>
 				<td class="saludo3">Entidad:</td>
 				<td colspan="3">
-					<input type="text" name="entidad" value="<?php echo $_POST[entidad] ?>" style="width:100%;" readonly>
+					<input type="text" name="entidad" value="<?php echo $_POST['entidad'] ?>" style="width:100%;" readonly>
 				</td>
 				<td colspan="2">
 					<input type="button" name="genera" value=" Generar " onClick="generar()">
-					<input type="hidden" name="vchip" value="<?php echo $_POST[vchip] ?>" readonly>
-					<input type="hidden" name="gbalance" value="<?php echo $_POST[gbalance] ?>" readonly>
+					<input type="hidden" name="vchip" value="<?php echo $_POST['vchip'] ?>" readonly>
+					<input type="hidden" name="gbalance" value="<?php echo $_POST['gbalance'] ?>" readonly>
 					<input type="button" name="guardabal" value="Clasificar Cuentas" onClick="guardarbalance()">
 					<input name="finalizar" type="button" value="Generar Archivo CSV" onClick="guardarchip()">
 				</td>
@@ -246,13 +246,13 @@ date_default_timezone_set("America/Bogota");
 			//**** para sacar la consulta del balance se necesitan estos datos ********
 			//**** nivel, mes inicial, mes final, cuenta inicial, cuenta final, cc inicial, cc final  
 
-			if ($_POST[genbal] == 1 && $_POST[gbalance] == 0) {
+			if ($_POST['genbal'] == 1 && $_POST['gbalance'] == 0) {
 				//**** para sacar la consulta del balance se necesitan estos datos ********
 				//**** nivel, mes inicial, mes final, cuenta inicial, cuenta final, cc inicial, cc final  
 				$oculto = $_POST['oculto'];
-				if ($_POST[oculto]) {
-					$_POST[cuenta1] = '1';
-					$_POST[cuenta2] = '9999999999999';
+				if ($_POST['oculto']) {
+					$_POST['cuenta1'] = '1';
+					$_POST['cuenta2'] = '9999999999999';
 					$horaini = date('h:i:s');
 					$niveles = [];
 					$sqlr = "Select * from nivelesctas  where estado='S' order by id_nivel";
@@ -272,22 +272,22 @@ date_default_timezone_set("America/Bogota");
 						$f2=mktime(0,0,0,$fecha[2],$fecha[1],$fecha[3]);
 						$fechafa=$vigusu."-01-01";
 						$fechafa2=date('Y-m-d',$fechafa2-((24*60*60)));*/
-					$mes1 = substr($_POST[periodo], 1, 2);
-					$mes2 = substr($_POST[periodo], 3, 2);
-					$_POST[fecha] = '01' . '/' . $mes1 . '/' . $_POST[vigencias];
-					$_POST[fecha2] = intval(date("t", $mes2)) . '/' . $mes2 . '/' . $_POST[vigencias];
+					$mes1 = substr($_POST['periodo'], 1, 2);
+					$mes2 = substr($_POST['periodo'], 3, 2);
+					$_POST['fecha'] = '01' . '/' . $mes1 . '/' . $_POST['vigencias'];
+					$_POST['fecha2'] = intval(date("t", $mes2)) . '/' . $mes2 . '/' . $_POST['vigencias'];
 					//echo "Fechas:".$_POST[fecha].'  '.$_POST[fecha2];	
-					ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+					ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
 					$fechaf1 = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
-					ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha2], $fecha);
+					ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha2'], $fecha);
 					$fechaf2 = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 					//echo "Fechas2:".$fechaf1.'  '.$fechaf2;	
-					ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fecha], $fecha);
+					ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fecha'], $fecha);
 					$fechaf = $fecha[3] . "-" . $fecha[2] . "-" . $fecha[1];
 					$fechafa2 = mktime(0, 0, 0, $fecha[2], $fecha[1], $fecha[3]);
 					$f1 = $fechafa2;
 					$f2 = mktime(0, 0, 0, $fecha[2], $fecha[1], $fecha[3]);
-					$fechafa = $_POST[vigencias] . "-01-01";
+					$fechafa = $_POST['vigencias'] . "-01-01";
 					$fechafa2 = date('Y-m-d', $fechafa2 - ((24 * 60 * 60)));
 					//Borrar el balance de prueba anterior
 					$sqlr2 = "select distinct digitos, posiciones from nivelesctas where estado='S' ORDER BY id_nivel DESC ";
@@ -311,7 +311,7 @@ date_default_timezone_set("America/Bogota");
 									<td class='titulos2'>Credito</td>
 									<td class='titulos2'>Saldo Final</td>
 							</tr>";
-					$tam = $niveles[$_POST[nivel] - 1];
+					$tam = $niveles[$_POST['nivel'] - 1];
 					$crit1 = " and left(cuenta,$tam)>='$_POST[cuenta1]' and left(cuenta,$tam)<='$_POST[cuenta2]' ";
 					$sqlr2 = "select distinct cuenta,tipo from cuentas where estado ='S' and length(cuenta)=$tam " . $crit1 . " group by cuenta,tipo order by cuenta ";
 					$rescta = mysql_query($sqlr2, $linkbd);
@@ -327,7 +327,7 @@ date_default_timezone_set("America/Bogota");
 						$pctasb["$row[0]"][3] = 0;
 					}
 					mysql_free_result($rescta);
-					$tam = $niveles[$_POST[nivel] - 1];
+					$tam = $niveles[$_POST['nivel'] - 1];
 					//echo "tc:".count($pctas);
 					//******MOVIMIENTOS PERIODO
 					$sqlr3 = "SELECT DISTINCT
@@ -426,7 +426,7 @@ date_default_timezone_set("America/Bogota");
 						$pctasb["$row[0]"][2] += $row[1];
 						$pctasb["$row[0]"][3] += $row[2];
 					}
-					for ($y = 0; $y < $_POST[nivel]; $y++) {
+					for ($y = 0; $y < $_POST['nivel']; $y++) {
 						$lonc = count($pctasb);
 						//foreach($pctasb as $k => $valores )
 						$k = 0;
@@ -463,12 +463,12 @@ date_default_timezone_set("America/Bogota");
 					}
 					$sqlr = "select *from usr_session order by cuenta";
 					$res = mysql_query($sqlr, $linkbd);
-					$_POST[tsaldoant] = 0;
-					$_POST[tdebito] = 0;
-					$_POST[tcredito] = 0;
-					$_POST[tsaldofinal] = 0;
+					$_POST['tsaldoant'] = 0;
+					$_POST['tdebito'] = 0;
+					$_POST['tcredito'] = 0;
+					$_POST['tsaldofinal'] = 0;
 					$cuentachipno = [];
-					$namearch = "archivos/" . $_SESSION[usuario] . "balanceprueba-nivel$_POST[nivel].csv";
+					$namearch = "archivos/" . $_SESSION['usuario'] . "balanceprueba-nivel$_POST[nivel].csv";
 					$Descriptor1 = fopen($namearch, "w+");
 					fputs($Descriptor1, "CODIGO;CUENTA;SALDO ANTERIOR;DEBITO;CREDITO;SALDO FINAL\r\n");
 					$co = 'saludo1a';
@@ -491,12 +491,12 @@ date_default_timezone_set("America/Bogota");
 							//$_POST[tdebito]+=$row[4];
 							//$_POST[tcredito]+=$row[5];
 						}
-						if ($niveles[$_POST[nivel] - 1] == strlen($row[1])) {
+						if ($niveles[$_POST['nivel'] - 1] == strlen($row[1])) {
 							$negrilla = " ";
-							$_POST[tsaldoant] += $row[3];
-							$_POST[tdebito] += $row[4];
-							$_POST[tcredito] += $row[5];
-							$_POST[tsaldofinal] += $row[6];
+							$_POST['tsaldoant'] += $row[3];
+							$_POST['tdebito'] += $row[4];
+							$_POST['tcredito'] += $row[5];
+							$_POST['tsaldofinal'] += $row[6];
 						}
 						echo "<tr class='$co' style='text-transform:uppercase' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 onMouseOut=\"this.style.backgroundColor=anterior\" >
@@ -524,16 +524,16 @@ onMouseOut=\"this.style.backgroundColor=anterior\" >
 					echo "<tr class='$co'>
 			<td colspan='2'>
 			</td>
-			<td class='$co' align='right'>" . number_format($_POST[tsaldoant], 2, ".", ",") . "
+			<td class='$co' align='right'>" . number_format($_POST['tsaldoant'], 2, ".", ",") . "
 				<input type='hidden' name='tsaldoant' value= '$_POST[tsaldoant]'>
 			</td>
-			<td class='$co' align='right'>" . number_format($_POST[tdebito], 2, ".", ",") . "
+			<td class='$co' align='right'>" . number_format($_POST['tdebito'], 2, ".", ",") . "
 				<input type='hidden' name='tdebito' value= '$_POST[tdebito]'>
 			</td>
-			<td class='$co' align='right'>" . number_format($_POST[tcredito], 2, ".", ",") . "
+			<td class='$co' align='right'>" . number_format($_POST['tcredito'], 2, ".", ",") . "
 				<input type='hidden' name='tcredito' value= '$_POST[tcredito]'>
 			</td>
-			<td class='$co' align='right'>" . number_format($_POST[tsaldofinal], 2, ".", ",") . "
+			<td class='$co' align='right'>" . number_format($_POST['tsaldofinal'], 2, ".", ",") . "
 				<input type='hidden' name='tsaldofinal' value= '$_POST[tsaldofinal]'>
 			</td>
 			</tr>";
@@ -542,7 +542,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\" >
 				}
 			?>
 				<?php
-				if ($_POST[vchip] == 1) {
+				if ($_POST['vchip'] == 1) {
 				?>
 					<div class="inicio">
 						<div class="titulos">ERROR CUENTAS INEXISTENTES VALIDACION CHIP: <input type="text" name="erroresent" size="5" value="<?php echo count($cuentachipno) ?>" readonly></div>
@@ -552,7 +552,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\" >
 					</div>
 				<?php
 			}
-			if ($_POST[gbalance] == 1 && $_POST[gchip] != '1') {
+			if ($_POST['gbalance'] == 1 && $_POST['gchip'] != '1') {
 				$fechab = date('Y-m-d');
 				$linkbd = conectar_bd();
 				$sqlr = "Delete from chipcarga_cab where vigencia=$_POST[vigencias] and periodo=$_POST[periodo]";
@@ -564,8 +564,8 @@ onMouseOut=\"this.style.backgroundColor=anterior\" >
 				//echo "Error".mysql_error($linkbd); 
 				$cerror = 0;
 				$cexit = 0;
-				for ($x = 0; $x < count($_POST[dcuentas]); $x++) {
-					$sqlr = "insert into chipcarga_det (entidad, vigencia, periodo, cuenta, saldoinicial, debitos, creditos, saldofinal, saldofincte, saldofincteno) values ('$_POST[nitentidad]','$_POST[vigencias]','$_POST[periodo]'," . $_POST[dcuentas][$x] . "," . $_POST[dsaldoant][$x] . "," . $_POST[ddebitos][$x] . "," . $_POST[dcreditos][$x] . "," . $_POST[dsaldo][$x] . ",'','') ";
+				for ($x = 0; $x < count($_POST['dcuentas']); $x++) {
+					$sqlr = "insert into chipcarga_det (entidad, vigencia, periodo, cuenta, saldoinicial, debitos, creditos, saldofinal, saldofincte, saldofincteno) values ('$_POST[nitentidad]','$_POST[vigencias]','$_POST[periodo]'," . $_POST['dcuentas'][$x] . "," . $_POST['dsaldoant'][$x] . "," . $_POST['ddebitos'][$x] . "," . $_POST['dcreditos'][$x] . "," . $_POST['dsaldo'][$x] . ",'','') ";
 					if (mysql_query($sqlr, $linkbd)) {
 						$cexit += 1;
 					} else {
@@ -578,7 +578,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\" >
 			//***** PASO 3 ****			 
 			//**** FIN PASO 3 ****
 			//***** PASO 3 ****		 
-			if ($_POST[gbalance] == 1) {
+			if ($_POST['gbalance'] == 1) {
 				?>
 					<div class="subpantalla">
 						<table class="inicio">
@@ -620,11 +620,11 @@ onMouseOut=\"this.style.backgroundColor=anterior\" >
 								$chk = '';
 								$chk2 = '';
 								if (strlen($rowc[0]) == 6) {
-									$ch = esta_en_array($_POST[ctes], $rowc[0]);
+									$ch = esta_en_array($_POST['ctes'], $rowc[0]);
 									if ($ch == 1) {
 										$chk = "checked";
 									}
-									$ch2 = esta_en_array($_POST[nctes], $rowc[0]);
+									$ch2 = esta_en_array($_POST['nctes'], $rowc[0]);
 									if ($ch2 == 1) {
 										$chk2 = "checked";
 									}
@@ -652,23 +652,23 @@ onMouseOut=\"this.style.backgroundColor=anterior\" >
 					<!-- <div class='inicio'>Guardar y Finalizar Consolidado <input name="finalizar" type="button" value="Finalizar" onClick="guardarchip()" ></div>      -->
 
 					<?php
-					if ($_POST[gchip] == '1') {
-						$namearch = "archivos/" . $_SESSION[usuario] . "chip-$_POST[periodo].csv";
+					if ($_POST['gchip'] == '1') {
+						$namearch = "archivos/" . $_SESSION['usuario'] . "chip-$_POST[periodo].csv";
 						$Descriptor1 = fopen($namearch, "w+");
-						fputs($Descriptor1, "S;" . $_POST[codent] . ";" . $_POST[periodo] . ";" . $_POST[vigencias] . ";CGN2005_001_SALDOS_Y_MOVIMIENTOS\r\n");
-						for ($x = 0; $x < count($_POST[cuentac]); $x++) {
-							$signo = cuenta_colocar_signo($_POST[cuentac][$x]);
-							if (strlen($_POST[cuentac][$x]) == 6) {
+						fputs($Descriptor1, "S;" . $_POST['codent'] . ";" . $_POST['periodo'] . ";" . $_POST['vigencias'] . ";CGN2005_001_SALDOS_Y_MOVIMIENTOS\r\n");
+						for ($x = 0; $x < count($_POST['cuentac']); $x++) {
+							$signo = cuenta_colocar_signo($_POST['cuentac'][$x]);
+							if (strlen($_POST['cuentac'][$x]) == 6) {
 								$chk = "";
 								$chk2 = "";
 								$salfinal = 0;
-								$ch = esta_en_array($_POST[ctes], $_POST[cuentac][$x]);
-								$saldoinicial = $_POST[saldoinic][$x];
-								$debitos = $_POST[debitosc][$x];
-								$creditos = $_POST[creditosc][$x];
+								$ch = esta_en_array($_POST['ctes'], $_POST['cuentac'][$x]);
+								$saldoinicial = $_POST['saldoinic'][$x];
+								$debitos = $_POST['debitosc'][$x];
+								$creditos = $_POST['creditosc'][$x];
 								$salfinal = ($saldoinicial + $debitos - $creditos);
-								if ($_POST[reglas] == '1') {
-									if (substr($_POST[cuentac][$x], 0, 1) > 1 && substr($_POST[cuentac][$x], 0, 1) < 5) {
+								if ($_POST['reglas'] == '1') {
+									if (substr($_POST['cuentac'][$x], 0, 1) > 1 && substr($_POST['cuentac'][$x], 0, 1) < 5) {
 										$saldoinicial = $saldoinicial * (-1);
 										$salfinal = $salfinal * (-1);
 									} else {
@@ -677,15 +677,15 @@ onMouseOut=\"this.style.backgroundColor=anterior\" >
 									}
 								}
 								if ($ch == 1) {
-									$ncuentas = substr($_POST[cuentac][$x], 0, 1) . "." . substr($_POST[cuentac][$x], 1, 1) . "." . substr($_POST[cuentac][$x], 2, 2) . "." . substr($_POST[cuentac][$x], 4, 2);
+									$ncuentas = substr($_POST['cuentac'][$x], 0, 1) . "." . substr($_POST['cuentac'][$x], 1, 1) . "." . substr($_POST['cuentac'][$x], 2, 2) . "." . substr($_POST['cuentac'][$x], 4, 2);
 									fputs($Descriptor1, "D;" . $ncuentas . ";" . round($saldoinicial) . ";" . round($debitos) . ";" . round($creditos) . ";" . round($salfinal) . ";" . round($salfinal) . ";0\r\n");
 									$chk = "checked";
 									//echo "<br>D;".$ncuentas.";".abs($saldoinicial).";".round($_POST[debitosc][$x]/1000,0).";".round($_POST[creditosc][$x]/1000,0).";".$salfinal.";".$salfinal.";0";
 								}
-								$ch2 = esta_en_array($_POST[nctes], $_POST[cuentac][$x]);
+								$ch2 = esta_en_array($_POST['nctes'], $_POST['cuentac'][$x]);
 								if ($ch2 == 1) {
 									//$salfinal=($_POST[saldoinic][$x]+$_POST[debitosc][$x]-$_POST[creditosc][$x])/1000; 
-									$ncuentas = substr($_POST[cuentac][$x], 0, 1) . "." . substr($_POST[cuentac][$x], 1, 1) . "." . substr($_POST[cuentac][$x], 2, 2) . "." . substr($_POST[cuentac][$x], 4, 2);
+									$ncuentas = substr($_POST['cuentac'][$x], 0, 1) . "." . substr($_POST['cuentac'][$x], 1, 1) . "." . substr($_POST['cuentac'][$x], 2, 2) . "." . substr($_POST['cuentac'][$x], 4, 2);
 									fputs($Descriptor1, "D;" . $ncuentas . ";" . round($saldoinicial) . ";" . round($debitos) . ";" . round($creditos) . ";" . round($salfinal) . ";0;" . round($salfinal) . ";\r\n");
 									$chk2 = "checked";
 									//  echo "<br>D;".$ncuentas.";".abs($saldoinicial).";".($_POST[debitosc][$x]/1000).";".($_POST[creditosc][$x]/1000).";".$salfinal.";".$salfinal.";0";
@@ -694,7 +694,7 @@ onMouseOut=\"this.style.backgroundColor=anterior\" >
 							fclose($namearch);
 						}
 					?>
-						<div class='inicio'>Formato CHIP da Click <a href="<?php echo "archivos/" . $_SESSION[usuario] . "chip-$_POST[periodo].csv"; ?>" target="_blank"><img src="imagenes/csv.png" alt="csv"></a> </div>
+						<div class='inicio'>Formato CHIP da Click <a href="<?php echo "archivos/" . $_SESSION['usuario'] . "chip-$_POST[periodo].csv"; ?>" target="_blank"><img src="imagenes/csv.png" alt="csv"></a> </div>
 				<?php
 					}
 				}

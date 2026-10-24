@@ -5,7 +5,7 @@ require "comun.inc";
 require "funciones.inc";
 session_start();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 ?>
@@ -78,15 +78,15 @@ date_default_timezone_set("America/Bogota");
 			<tr>
 				<td class="saludo1" style="width:2.5cm;">Fecha Inicial: </td>
 				<td style="width:10%;">
-					<input type="date" name="fechaini" id="fechaini" value="<?php echo $_POST[fechaini]; ?>" style="width:100%;" />
+					<input type="date" name="fechaini" id="fechaini" value="<?php echo $_POST['fechaini']; ?>" style="width:100%;" />
 				</td>
 				<td class="saludo1" style="width:2.5cm;">Fecha Final:</td>
 				<td style="width:10%;">
-					<input type="date" name="fechafin" id="fechafin" value="<?php echo $_POST[fechafin]; ?>" style="width:100%;" />
+					<input type="date" name="fechafin" id="fechafin" value="<?php echo $_POST['fechafin']; ?>" style="width:100%;" />
 				</td>
 				<td class="saludo1" style="width:2cm;">Dependencia:</td>
 				<td>
-					<input type="search" name="nombre" id="nombre" value="<?php echo $_POST[nombre]; ?>" style="width:50%;" />&nbsp;&nbsp;
+					<input type="search" name="nombre" id="nombre" value="<?php echo $_POST['nombre']; ?>" style="width:50%;" />&nbsp;&nbsp;
 					<input type="button" name="bboton" onClick="document.form2.submit();" value="&nbsp;&nbsp;Buscar&nbsp;&nbsp;" />
 				</td>
 			</tr>
@@ -95,22 +95,22 @@ date_default_timezone_set("America/Bogota");
 			<?php
 			$crit1 = "";
 			$crit2 = "";
-			if ($_POST[fechaini] != "" xor $_POST[fechafin] != "") {
-				if ($_POST[fechaini] == "") {
+			if ($_POST['fechaini'] != "" xor $_POST['fechafin'] != "") {
+				if ($_POST['fechaini'] == "") {
 					echo "<script>despliegamodalm('visible','2','Se deben ingresar la fecha inicial ')</script>";
 				} else {
 					echo "<script>despliegamodalm('visible','2','Se deben ingresar la fecha final ')</script>";
 				}
-			} elseif ($_POST[fechaini] != "" && $_POST[fechafin] != "") {
-				$fecini = explode("-", date('d-m-Y', strtotime($_POST[fechaini])));
-				$fecfin = explode("-", date('d-m-Y', strtotime($_POST[fechafin])));
+			} elseif ($_POST['fechaini'] != "" && $_POST['fechafin'] != "") {
+				$fecini = explode("-", date('d-m-Y', strtotime($_POST['fechaini'])));
+				$fecfin = explode("-", date('d-m-Y', strtotime($_POST['fechafin'])));
 				if (gregoriantojd($fecfin[1], $fecfin[0], $fecfin[2]) < gregoriantojd($fecini[1], $fecini[0], $fecini[2])) {
 					echo "<script>despliegamodalm('visible','2','La fecha inicial no debe ser mayor a la fecha final')</script>";
 				} else {
 					$crit2 = " AND TB3.fechar BETWEEN CAST('$_POST[fechaini]' AS DATE) AND CAST('$_POST[fechafin]' AS DATE)";
 				}
 			}
-			if ($_POST[nombre] != "") {
+			if ($_POST['nombre'] != "") {
 				$crit1 = "AND nombrearea like '%$_POST[nombre]%'";
 			}
 			$sqlr = "SELECT * FROM planacareas WHERE estado='S' $crit1";
@@ -165,7 +165,7 @@ date_default_timezone_set("America/Bogota");
 						}
 					}
 				}
-				if ($row[0] == $_GET[dependencia]) {
+				if ($row[0] == $_GET['dependencia']) {
 					//background-color: yellow;
 					echo "<tr class='' style='background-color: yellow;' onMouseOver=\"anterior=this.style.backgroundColor; this.style.backgroundColor='#40b3ff';\" onMouseOut=\"this.style.backgroundColor=anterior\" >";
 				} else {

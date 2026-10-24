@@ -270,7 +270,7 @@
             for ($i=0; $i < $total ; $i++) {
                 $element = [];
                 $arrOrden = $request[$i];
-                $sql = "SELECT codigo FROM tesoretenciones WHERE id = '{$arrOrden[id_retencion]}'";
+                $sql = "SELECT codigo FROM tesoretenciones WHERE id = '{$arrOrden['id_retencion']}'";
                 $codigoRetencion = $this->select($sql)['codigo'];
                 if($parametros == 1){
                     $condicion = $data['tipo'] == "C" ? "AND destino='$strDestino' AND conceptoingreso!= '-1'" : "";
