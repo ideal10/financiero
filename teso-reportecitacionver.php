@@ -4,7 +4,7 @@ require "funciones.inc";
 require "conversor.php";
 session_start();
 $linkbd = conectar_bd();
-cargarcodigopag($_GET[codpag], $_SESSION["nivel"]);
+cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 header("Cache-control: private"); // Arregla IE 6
 date_default_timezone_set("America/Bogota");
 ?>
@@ -226,12 +226,12 @@ date_default_timezone_set("America/Bogota");
 	</table>
 	<form name="form2" method="post" enctype="multipart/form-data">
 		<?php
-		$vigusu = vigencia_usuarios($_SESSION[cedulausu]);
+		$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 		$vigencia = $vigusu;
 		$proce = 'citacion';
-		$_POST[codigcatas] = $_GET[codcatas];
-		if ($_POST[oculto] == "") {
-			$_POST[tabgroup1] = 1;
+		$_POST['codigcatas'] = $_GET['codcatas'];
+		if ($_POST['oculto'] == "") {
+			$_POST['tabgroup1'] = 1;
 		}
 		function calcularTamano($ruta)
 		{
@@ -250,16 +250,16 @@ date_default_timezone_set("America/Bogota");
 			}
 			rmdir($carpeta);
 		}
-		if ($_POST[agregadets] == '1') {
-			$_POST[descripcion1][] = $_POST[descripcion];
-			$_POST[cpdigo1][] = $_POST[codigo];
-			$_POST[numresolucion1][] = $_POST[numresolucion];
-			$_POST[codcatastral1][] = $_POST[codcatastral];
-			$_POST[agregadets] = 0;
-			$_POST[descripcion] = "";
+		if ($_POST['agregadets'] == '1') {
+			$_POST['descripcion1'][] = $_POST['descripcion'];
+			$_POST['cpdigo1'][] = $_POST['codigo'];
+			$_POST['numresolucion1'][] = $_POST['numresolucion'];
+			$_POST['codcatastral1'][] = $_POST['codcatastral'];
+			$_POST['agregadets'] = 0;
+			$_POST['descripcion'] = "";
 			echo "<script> document.form2.descripcion.value=''</script>";
 		}
-		switch ($_POST[tabgroup1]) {
+		switch ($_POST['tabgroup1']) {
 			case 1:
 				$check1 = 'checked';
 				break;
@@ -269,31 +269,31 @@ date_default_timezone_set("America/Bogota");
 			case 3:
 				$check3 = 'checked';
 		}
-		if (!$_POST[oculto]) {
+		if (!$_POST['oculto']) {
 
 			$linkbd = conectar_bd();
 			$contacu = 0;
-			$_POST[numresolucion] = $_GET[resolucion];
-			$_POST[codigo] = $_GET[cod];
-			$_POST[codcatastral] = $_GET[codcatas];
-			$_POST[vigencia1] = $vigusu;
-			$_POST[codigocatastral] = $_POST[codcatastral];
+			$_POST['numresolucion'] = $_GET['resolucion'];
+			$_POST['codigo'] = $_GET['cod'];
+			$_POST['codcatastral'] = $_GET['codcatas'];
+			$_POST['vigencia1'] = $vigusu;
+			$_POST['codigocatastral'] = $_POST['codcatastral'];
 			$sqlr1 = "select *from tesocobroreporte where tesocobroreporte.numresolucion='$_POST[numresolucion]' and tesocobroreporte.codcatastral='$_POST[codcatastral]'";
 			$res1 = mysql_query($sqlr1, $linkbd);
 			$con = 0;
 			while ($row1 = mysql_fetch_row($res1)) {
-				$_POST[vigencia][$con] = $row1[2];
-				$_POST[predial][$con] = $row1[4];
-				$_POST[interesespredial][$con] = $row1[5];
-				$_POST[sobretasabombe][$con] = $row1[6];
-				$_POST[intsobretasabombe][$con] = $row1[7];
-				$_POST[sobretasamb][$con] = $row1[8];
-				$_POST[intsobretasamb][$con] = $row1[9];
-				$_POST[descuento][$con] = $row1[10];
-				$_POST[valortotal][$con] = $row1[12];
-				$_POST[diasmora][$con] = $row1[13];
-				$_POST[fecha] = $row1[17];
-				$_POST[total] += $row1[12];
+				$_POST['vigencia'][$con] = $row1[2];
+				$_POST['predial'][$con] = $row1[4];
+				$_POST['interesespredial'][$con] = $row1[5];
+				$_POST['sobretasabombe'][$con] = $row1[6];
+				$_POST['intsobretasabombe'][$con] = $row1[7];
+				$_POST['sobretasamb'][$con] = $row1[8];
+				$_POST['intsobretasamb'][$con] = $row1[9];
+				$_POST['descuento'][$con] = $row1[10];
+				$_POST['valortotal'][$con] = $row1[12];
+				$_POST['diasmora'][$con] = $row1[13];
+				$_POST['fecha'] = $row1[17];
+				$_POST['total'] += $row1[12];
 				$con++;
 			}
 			$sql = "SELECT * FROM tesoreportecitacion WHERE codproceso='$_POST[codigo]' AND vigencia='$_POST[vigencia1]'";
@@ -301,30 +301,30 @@ date_default_timezone_set("America/Bogota");
 			$result = mysql_query($sql, $linkbd);
 			while ($row = mysql_fetch_row($result)) {
 
-				$_POST[fechaini] = $row[7];
-				$_POST[fechafin] = $row[8];
-				$_POST[nomarch] = $row[3];
-				$_POST[descripcion1][] = $row[5];
+				$_POST['fechaini'] = $row[7];
+				$_POST['fechafin'] = $row[8];
+				$_POST['nomarch'] = $row[3];
+				$_POST['descripcion1'][] = $row[5];
 			}
 
 			$sql = "SELECT * FROM tesoreportecitacion_adj WHERE numresolucion='$_POST[numresolucion]' AND vigencia='$_POST[vigencia1]'";
 			$result = mysql_query($sql, $linkbd);
 			while ($row = mysql_fetch_row($result)) {
-				$_POST[nomarchivos][] = $row[5];
-				$_POST[rutarchivos][] = basename($row[4]);
-				$_POST[tamarchivos][] = filesize($row[4]);
-				$_POST[patharchivos][] = basename($row[4]);
+				$_POST['nomarchivos'][] = $row[5];
+				$_POST['rutarchivos'][] = basename($row[4]);
+				$_POST['tamarchivos'][] = filesize($row[4]);
+				$_POST['patharchivos'][] = basename($row[4]);
 			}
 			$sql = "SELECT * FROM tesoreportecitacion_notas WHERE numresolucion='$_POST[numresolucion]' AND codproceso='$_POST[codigo]' AND vigencia='$_POST[vigencia1]'";
 			$result = mysql_query($sql, $linkbd);
 			while ($row = mysql_fetch_row($result)) {
-				$_POST[cpdigo1][] = $row[1];
-				$_POST[numresolucion1][] = $row[0];
-				$_POST[descripcion1][] = $row[2];
-				$_POST[codcatastral1][] = $_POST[codcatastral];
+				$_POST['cpdigo1'][] = $row[1];
+				$_POST['numresolucion1'][] = $row[0];
+				$_POST['descripcion1'][] = $row[2];
+				$_POST['codcatastral1'][] = $_POST['codcatastral'];
 			}
 		}
-		switch ($_POST[tabgroup1]) {
+		switch ($_POST['tabgroup1']) {
 			case 1:
 				$check1 = 'checked';
 				break;
@@ -338,19 +338,19 @@ date_default_timezone_set("America/Bogota");
 				$check4 = 'checked';
 				break;
 		}
-		if ($_POST[eliminarc] != '') {
-			$posi = $_POST[eliminarc];
-			unset($_POST[cpdigo1][$posi]);
-			unset($_POST[descripcion1][$posi]);
-			unset($_POST[numresolucion1][$posi]);
-			unset($_POST[codcatastral1][$posi]);
-			$_POST[cpdigo1] = array_values($_POST[cpdigo1]);
-			$_POST[descripcion1] = array_values($_POST[descripcion1]);
-			$_POST[numresolucion1] = array_values($_POST[numresolucion1]);
-			$_POST[codcatastral1] = array_values($_POST[codcatastral1]);
+		if ($_POST['eliminarc'] != '') {
+			$posi = $_POST['eliminarc'];
+			unset($_POST['cpdigo1'][$posi]);
+			unset($_POST['descripcion1'][$posi]);
+			unset($_POST['numresolucion1'][$posi]);
+			unset($_POST['codcatastral1'][$posi]);
+			$_POST['cpdigo1'] = array_values($_POST['cpdigo1']);
+			$_POST['descripcion1'] = array_values($_POST['descripcion1']);
+			$_POST['numresolucion1'] = array_values($_POST['numresolucion1']);
+			$_POST['codcatastral1'] = array_values($_POST['codcatastral1']);
 		}
 		$fec = date("Y-m-d");
-		$dias = dias_transcurridos($fec, $_POST[fechafin]);
+		$dias = dias_transcurridos($fec, $_POST['fechafin']);
 		?>
 		<div class="tabsmeci" style="height:76.5%; width:99.6%">
 			<div class="tab">
@@ -364,38 +364,38 @@ date_default_timezone_set("America/Bogota");
 						</tr>
 						<tr>
 							<td class="saludo1" style="width:7%">Codigo Proceso:</td>
-							<td style="width:7%"><input type="text" name="codigo" id="codigo" value="<?php echo $_POST[codigo] ?>" style="width:98%" readonly></td>
+							<td style="width:7%"><input type="text" name="codigo" id="codigo" value="<?php echo $_POST['codigo'] ?>" style="width:98%" readonly></td>
 							<td class="saludo1" style="width:7%">No Resolucion Persuasivo:</td>
-							<td style="width:10%"><input type="text" id="numresolucion" name="numresolucion" onKeyUp="return tabular(event,this)" onBlur="buscacta(event)" value="<?php echo $_POST[numresolucion] ?>" onClick="document.getElementById('numresolucion').focus();document.getElementById('numresolucion').select();" style="width:80%;" readonly><input type="hidden" name="bc" id="bc" value="<?php echo $_POST[numresolucion] ?>">&nbsp;<img src="imagenes/ojo.png" height="20px" width="20px" onClick="despliegamodal2('visible',1);" title="Listado de Cuentas"></td>
+							<td style="width:10%"><input type="text" id="numresolucion" name="numresolucion" onKeyUp="return tabular(event,this)" onBlur="buscacta(event)" value="<?php echo $_POST['numresolucion'] ?>" onClick="document.getElementById('numresolucion').focus();document.getElementById('numresolucion').select();" style="width:80%;" readonly><input type="hidden" name="bc" id="bc" value="<?php echo $_POST['numresolucion'] ?>">&nbsp;<img src="imagenes/ojo.png" height="20px" width="20px" onClick="despliegamodal2('visible',1);" title="Listado de Cuentas"></td>
 							<td class="saludo1" style="width:7%">Vigencia:</td>
-							<td style="width:7%"><input type="text" name="vigencia1" id="vigencia1" value="<?php echo $_POST[vigencia1] ?>" style="width:98%" readonly></td>
+							<td style="width:7%"><input type="text" name="vigencia1" id="vigencia1" value="<?php echo $_POST['vigencia1'] ?>" style="width:98%" readonly></td>
 							<td class="saludo1" style="width:7%">Codigo Catastral:</td>
-							<td style="width:10%"><input type="text" id="codcatastral" name="codcatastral" onKeyUp="return tabular(event,this)" onBlur="buscacta(event)" value="<?php echo $_POST[codcatastral] ?>" onClick="document.getElementById('codcatastral').focus();document.getElementById('codcatastral').select();" style="width:80%;" readonly>
+							<td style="width:10%"><input type="text" id="codcatastral" name="codcatastral" onKeyUp="return tabular(event,this)" onBlur="buscacta(event)" value="<?php echo $_POST['codcatastral'] ?>" onClick="document.getElementById('codcatastral').focus();document.getElementById('codcatastral').select();" style="width:80%;" readonly>
 
 						</tr>
 						<tr>
 							<td style="width:5%;" class="saludo1">Fecha de Resolucion Persuasivo: </td>
 							<td style="width:7%;">
-								<input name="fecha" id="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" style="width:100%;" value="<?php echo $_POST[fecha]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" readonly>
+								<input name="fecha" id="fecha" type="text" id="fc_1198971545" title="DD/MM/YYYY" style="width:100%;" value="<?php echo $_POST['fecha']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="10" readonly>
 							</td>
 							<td style="width:10%;" class="saludo1">Total a pagar ($)</td>
 							<td style="width:10%;">
-								<input type="text" id="total" name="total" onKeyPress="javascript:return solonumeros(event)" style="width:100%;" onKeyUp="return tabular(event,this)" value="<?php echo number_format($_POST[total], 2) ?>" onClick="document.getElementById('tipocta').focus(); document.getElementById('tipocta').select();" readonly>
+								<input type="text" id="total" name="total" onKeyPress="javascript:return solonumeros(event)" style="width:100%;" onKeyUp="return tabular(event,this)" value="<?php echo number_format($_POST['total'], 2) ?>" onClick="document.getElementById('tipocta').focus(); document.getElementById('tipocta').select();" readonly>
 							</td>
 							<td class="saludo1" style="width:5%;">Fecha inicio:</td>
 							<td colspan="1">
-								<input name="fechaini" type="text" id="fechaini" title="DD/MM/YYYY" value="<?php echo $_POST[fechaini]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="5">&nbsp;<img src="imagenes/calendario04.png" style="width:20px; cursor:pointer;" title="Calendario" onClick="displayCalendarFor('fechaini');" class="icobut" />
+								<input name="fechaini" type="text" id="fechaini" title="DD/MM/YYYY" value="<?php echo $_POST['fechaini']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="5">&nbsp;<img src="imagenes/calendario04.png" style="width:20px; cursor:pointer;" title="Calendario" onClick="displayCalendarFor('fechaini');" class="icobut" />
 							</td>
 							<td style="width:5%;" class="saludo1">Fecha fin: </td>
 							<td colspan="1">
-								<input name="fechafin" type="text" id="fechafin" title="DD/MM/YYYY" value="<?php echo $_POST[fechafin]; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="5">&nbsp;<img src="imagenes/calendario04.png" style="width:20px; cursor:pointer;" title="Calendario" onClick="displayCalendarFor('fechafin');" class="icobut" />
+								<input name="fechafin" type="text" id="fechafin" title="DD/MM/YYYY" value="<?php echo $_POST['fechafin']; ?>" onKeyUp="return tabular(event,this) " onKeyDown="mascara(this,'/',patron,true)" maxlength="5">&nbsp;<img src="imagenes/calendario04.png" style="width:20px; cursor:pointer;" title="Calendario" onClick="displayCalendarFor('fechafin');" class="icobut" />
 							</td>
 
 						</tr>
 						<tr>
 							<td class="saludo1">Descripci&oacute;n:</td>
 							<td colspan="4">
-								<input type="text" name="descripcion" id="descripcion" value="<?php echo $_POST[descripcion] ?>" style="width:100%;text-transform: uppercase;">
+								<input type="text" name="descripcion" id="descripcion" value="<?php echo $_POST['descripcion'] ?>" style="width:100%;text-transform: uppercase;">
 							</td>
 							<td>
 								<center><input type="button" name="agregas" value="  Agregar  " onClick="agregardetallesol()"></center>
@@ -420,14 +420,14 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$iter = 'zebra1';
 						$iter2 = 'zebra2';
-						for ($x = 0; $x < count($_POST[cpdigo1]); $x++) {
+						for ($x = 0; $x < count($_POST['cpdigo1']); $x++) {
 							echo "
 									<tr class='$iter' onMouseOver=\"anterior=this.style.backgroundColor;this.style.backgroundColor='#40b3ff';\"
 	onMouseOut=\"this.style.backgroundColor=anterior\">
-									<td><input class='inpnovisibles' name='cpdigo1[]' value='" . $_POST[cpdigo1][$x] . "' type='text' readonly style='width:100%'></td>
-									<td><input class='inpnovisibles' name='descripcion1[]'  value='" . $_POST[descripcion1][$x] . "' type='text' style=\"width:100%\" readonly style='width:100%'></td>
-									<td><input class='inpnovisibles' name='numresolucion1[]' value='" . $_POST[numresolucion1][$x] . "' type='text' readonly style='width:100%'></td>
-									<td><input class='inpnovisibles' name='codcatastral[]' value='" . $_POST[codcatastral1][$x] . "' type='text' readonly style='width:100%'></td>
+									<td><input class='inpnovisibles' name='cpdigo1[]' value='" . $_POST['cpdigo1'][$x] . "' type='text' readonly style='width:100%'></td>
+									<td><input class='inpnovisibles' name='descripcion1[]'  value='" . $_POST['descripcion1'][$x] . "' type='text' style=\"width:100%\" readonly style='width:100%'></td>
+									<td><input class='inpnovisibles' name='numresolucion1[]' value='" . $_POST['numresolucion1'][$x] . "' type='text' readonly style='width:100%'></td>
+									<td><input class='inpnovisibles' name='codcatastral[]' value='" . $_POST['codcatastral1'][$x] . "' type='text' readonly style='width:100%'></td>
 									<td align=\"middle\"><a href='#' onclick='eliminarc($x)'><img src='imagenes/del.png'></a></td>
 								</tr>";
 							$aux = $iter;
@@ -463,20 +463,20 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$iter = 'zebra1';
 						$iter2 = 'zebra2';
-						for ($x = 0; $x < count($_POST[vigencia]); $x++) {
+						for ($x = 0; $x < count($_POST['vigencia']); $x++) {
 
 							echo "<tr class='$iter'>
-								<td><input name='vigencia[]' value='" . $_POST[vigencia][$x] . "' type='text' style='width:100%;' readonly></td>
-								<td><input name='codigocatastral[]' value='" . $_POST[codigocatastral] . "'  style='width:100%;' readonly></td>
-								<td><input name='predial[]' value='" . number_format($_POST[predial][$x], 2) . "' type='text' style='width:100%;' readonly></td>
-								<td><input name='interesespredial[]' value='" . number_format($_POST[interesespredial][$x], 2) . "' type='text' style='width:100%;' readonly></td>
-								<td><input name='sobretasabombe[]' value='" . number_format($_POST[sobretasabombe][$x], 2) . "' type='text' style='width:100%;' readonly></td>
-								<td><input name='intsobretasabombe[]' value='" . number_format($_POST[intsobretasabombe][$x], 2) . "' type='text' style='width:100%;' readonly></td>
-								<td><input name='sobretasamb[]' value='" . number_format($_POST[sobretasamb][$x], 2) . "' type='text' style='width:100%;' readonly></td>
-								<td><input name='intsobretasamb[]' value='" . number_format($_POST[intsobretasamb][$x], 2) . "' type='text' style='width:100%;' readonly></td>
-								<td><input name='descuento[]' value='" . number_format($_POST[descuento][$x], 2) . "' type='text' style='width:100%;' readonly></td>
-								<td><input name='valortotal[]' value='" . number_format($_POST[valortotal][$x], 2) . "' type='text' style='width:100%;' readonly></td>
-								<td><input name='diasmora[]' value='" . $_POST[diasmora][$x] . "' type='text' style='width:100%;' readonly></td>
+								<td><input name='vigencia[]' value='" . $_POST['vigencia'][$x] . "' type='text' style='width:100%;' readonly></td>
+								<td><input name='codigocatastral[]' value='" . $_POST['codigocatastral'] . "'  style='width:100%;' readonly></td>
+								<td><input name='predial[]' value='" . number_format($_POST['predial'][$x], 2) . "' type='text' style='width:100%;' readonly></td>
+								<td><input name='interesespredial[]' value='" . number_format($_POST['interesespredial'][$x], 2) . "' type='text' style='width:100%;' readonly></td>
+								<td><input name='sobretasabombe[]' value='" . number_format($_POST['sobretasabombe'][$x], 2) . "' type='text' style='width:100%;' readonly></td>
+								<td><input name='intsobretasabombe[]' value='" . number_format($_POST['intsobretasabombe'][$x], 2) . "' type='text' style='width:100%;' readonly></td>
+								<td><input name='sobretasamb[]' value='" . number_format($_POST['sobretasamb'][$x], 2) . "' type='text' style='width:100%;' readonly></td>
+								<td><input name='intsobretasamb[]' value='" . number_format($_POST['intsobretasamb'][$x], 2) . "' type='text' style='width:100%;' readonly></td>
+								<td><input name='descuento[]' value='" . number_format($_POST['descuento'][$x], 2) . "' type='text' style='width:100%;' readonly></td>
+								<td><input name='valortotal[]' value='" . number_format($_POST['valortotal'][$x], 2) . "' type='text' style='width:100%;' readonly></td>
+								<td><input name='diasmora[]' value='" . $_POST['diasmora'][$x] . "' type='text' style='width:100%;' readonly></td>
 							</tr>";
 							$aux = $iter;
 							$iter = $iter2;
@@ -501,7 +501,7 @@ date_default_timezone_set("America/Bogota");
 						</tr>
 						<tr>
 							<td class="saludo1" style="width:8%">Anexo:</td>
-							<td style="width:25%"><input type="text" name="rutarchivo" id="rutarchivo" style="width:100%;" value="<?php echo $_POST[rutarchivo] ?>" readonly> <input type="hidden" name="tamarchivo" id="tamarchivo" value="<?php echo $_POST[tamarchivo] ?>" /><input type="hidden" name="patharchivo" id="patharchivo" value="<?php echo $_POST[patharchivo] ?>" />
+							<td style="width:25%"><input type="text" name="rutarchivo" id="rutarchivo" style="width:100%;" value="<?php echo $_POST['rutarchivo'] ?>" readonly> <input type="hidden" name="tamarchivo" id="tamarchivo" value="<?php echo $_POST['tamarchivo'] ?>" /><input type="hidden" name="patharchivo" id="patharchivo" value="<?php echo $_POST['patharchivo'] ?>" />
 
 							</td>
 							<td style="width:3%">
@@ -531,25 +531,25 @@ date_default_timezone_set("America/Bogota");
                                                 <td class='titulos2'><img src='imagenes/del.png'></td>
                                             </tr>";
 
-					if ($_POST[eliminars] != '') {
-						$posi = $_POST[eliminars];
-						unset($_POST[sdocumento][$posi]);
-						unset($_POST[snombre][$posi]);
-						unset($_POST[sidependencia][$posi]);
-						unset($_POST[sndependencia][$posi]);
-						$_POST[sdocumento] = array_values($_POST[sdocumento]);
-						$_POST[snombre] = array_values($_POST[snombre]);
-						$_POST[sidependencia] = array_values($_POST[sidependencia]);
-						$_POST[sndependencia] = array_values($_POST[sndependencia]);
+					if ($_POST['eliminars'] != '') {
+						$posi = $_POST['eliminars'];
+						unset($_POST['sdocumento'][$posi]);
+						unset($_POST['snombre'][$posi]);
+						unset($_POST['sidependencia'][$posi]);
+						unset($_POST['sndependencia'][$posi]);
+						$_POST['sdocumento'] = array_values($_POST['sdocumento']);
+						$_POST['snombre'] = array_values($_POST['snombre']);
+						$_POST['sidependencia'] = array_values($_POST['sidependencia']);
+						$_POST['sndependencia'] = array_values($_POST['sndependencia']);
 					}
-					if ($_POST[agregadet3] == '1') {
-						$ch = esta_en_array($_POST[nomarchivos], $_POST[nomarchivo]);
+					if ($_POST['agregadet3'] == '1') {
+						$ch = esta_en_array($_POST['nomarchivos'], $_POST['nomarchivo']);
 						if ($ch != '1') {
-							$_POST[nomarchivos][] = $_POST[nomarchivo];
-							$_POST[rutarchivos][] = $_POST[rutarchivo];
-							$_POST[tamarchivos][] = $_POST[tamarchivo];
-							$_POST[patharchivos][] = $_POST[patharchivo];
-							$_POST[agregadet3] = 0;
+							$_POST['nomarchivos'][] = $_POST['nomarchivo'];
+							$_POST['rutarchivos'][] = $_POST['rutarchivo'];
+							$_POST['tamarchivos'][] = $_POST['tamarchivo'];
+							$_POST['patharchivos'][] = $_POST['patharchivo'];
+							$_POST['agregadet3'] = 0;
 							echo "
                                         <script>	
                                             document.form2.nomarchivo.value='';
@@ -562,17 +562,17 @@ date_default_timezone_set("America/Bogota");
 					}
 					$itern = 'saludo1a';
 					$iter2n = 'saludo2';
-					for ($x = 0; $x < count($_POST[nomarchivos]); $x++) {
-						$rutaarchivo = "informacion/proyectos/temp/" . $_POST[patharchivos][$x];
+					for ($x = 0; $x < count($_POST['nomarchivos']); $x++) {
+						$rutaarchivo = "informacion/proyectos/temp/" . $_POST['patharchivos'][$x];
 						echo "
-                                    <input type='hidden' name='nomarchivos[]' value='" . $_POST[nomarchivos][$x] . "'/>
-                                    <input type='hidden' name='rutarchivos[]' value='" . $_POST[rutarchivos][$x] . "'/>
-                                    <input type='hidden' name='tamarchivos[]' value='" . $_POST[tamarchivos][$x] . "'/>
-                                    <input type='hidden' name='patharchivos[]' value='" . $_POST[patharchivos][$x] . "'/>
+                                    <input type='hidden' name='nomarchivos[]' value='" . $_POST['nomarchivos'][$x] . "'/>
+                                    <input type='hidden' name='rutarchivos[]' value='" . $_POST['rutarchivos'][$x] . "'/>
+                                    <input type='hidden' name='tamarchivos[]' value='" . $_POST['tamarchivos'][$x] . "'/>
+                                    <input type='hidden' name='patharchivos[]' value='" . $_POST['patharchivos'][$x] . "'/>
                                         <tr class='$itern'>
-                                            <td>" . $_POST[nomarchivos][$x] . "</td>
-                                            <td>" . $_POST[rutarchivos][$x] . "</td>
-                                            <td>" . $_POST[tamarchivos][$x] . " Bytes</td>
+                                            <td>" . $_POST['nomarchivos'][$x] . "</td>
+                                            <td>" . $_POST['rutarchivos'][$x] . "</td>
+                                            <td>" . $_POST['tamarchivos'][$x] . " Bytes</td>
                                             <td style='text-align:center;width: 30px'><a href='$rutaarchivo' target='_blank' ><img src='imagenes/descargar.png'  title='(Descargar)' ></a></td>
                                         
                                             <td><a href='#' onclick='eliminar3($x)'><img src='imagenes/del.png'></a></td>
@@ -589,10 +589,10 @@ date_default_timezone_set("America/Bogota");
 		</div>
 
 		<input type="hidden" name="oculto" id="oculto" value="1">
-		<input type="hidden" name="oculgen" id="oculgen" value="<?php echo $_POST[oculgen]; ?>">
-		<input type="hidden" name="indindex" id="indindex" value="<?php echo $_POST[indindex]; ?>">
-		<input type="hidden" name="codid" id="codid" value="<?php echo $_POST[codid]; ?>">
-		<input type="hidden" name="pesactiva" id="pesactiva" value="<?php echo $_POST[pesactiva]; ?>">
+		<input type="hidden" name="oculgen" id="oculgen" value="<?php echo $_POST['oculgen']; ?>">
+		<input type="hidden" name="indindex" id="indindex" value="<?php echo $_POST['indindex']; ?>">
+		<input type="hidden" name="codid" id="codid" value="<?php echo $_POST['codid']; ?>">
+		<input type="hidden" name="pesactiva" id="pesactiva" value="<?php echo $_POST['pesactiva']; ?>">
 		<input type="hidden" name="busadq" id="busadq" value="0">
 		<input type="hidden" name="bctercero" id="bctercero" value="0">
 		<input type="hidden" name="agregadets" id="agregadets" value="0">
@@ -609,9 +609,9 @@ date_default_timezone_set("America/Bogota");
 		<input type='hidden' name='eliminar' id='eliminar'>
 		<?php
 		//********Validar codigo y vigencia
-		if ($_POST[oculto] == "3") {
+		if ($_POST['oculto'] == "3") {
 			$linkbd = conectar_bd();
-			$sqlr = "SELECT * FROM planproyectos WHERE codigo='" . $_POST[codigo] . "' AND vigencia='" . $_POST[vigencia] . "'";
+			$sqlr = "SELECT * FROM planproyectos WHERE codigo='" . $_POST['codigo'] . "' AND vigencia='" . $_POST['vigencia'] . "'";
 			$resp = mysql_query($sqlr, $linkbd);
 			$ntr = mysql_num_rows($resp);
 			if ($ntr == 0) {
@@ -622,37 +622,37 @@ date_default_timezone_set("America/Bogota");
 				</script><?php }
 					}
 					//********guardar
-					if ($_POST[oculto] == "2") {
-						ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechaini], $fechain);
+					if ($_POST['oculto'] == "2") {
+						ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechaini'], $fechain);
 						$fechin = $fechain[3] . "-" . $fechain[2] . "-" . $fechain[1];
-						ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST[fechafin], $fechafina);
+						ereg("([0-9]{1,2})/([0-9]{1,2})/([0-9]{2,4})", $_POST['fechafin'], $fechafina);
 						$fechfin = $fechafina[3] . "-" . $fechafina[2] . "-" . $fechafina[1];
 						$linkbd = conectar_bd();
-						$rutaprincipal = "informacion/proyectos/temp/" . $_POST[nomarchadj];
-						$sqlr = "INSERT INTO tesoreportecitacion (codproceso,numresolucion,codcatastral,ruta,vigencia,descripcion,fechainicio,fechafin) VALUES ('$_POST[codigo]','$_POST[numresolucion]','$_POST[codcatastral]','$rutaprincipal','$vigusu','" . $_POST[descripcion1][0] . "','" . $_POST[fechaini] . "','" . $_POST[fechafin] . "') ";
+						$rutaprincipal = "informacion/proyectos/temp/" . $_POST['nomarchadj'];
+						$sqlr = "INSERT INTO tesoreportecitacion (codproceso,numresolucion,codcatastral,ruta,vigencia,descripcion,fechainicio,fechafin) VALUES ('$_POST[codigo]','$_POST[numresolucion]','$_POST[codcatastral]','$rutaprincipal','$vigusu','" . $_POST['descripcion1'][0] . "','" . $_POST['fechaini'] . "','" . $_POST['fechafin'] . "') ";
 						if (!mysql_query($sqlr, $linkbd)) {
 							echo "<script>alert('ERROR EN LA CREACION DEL PROCESO');document.form2.nombre.focus();</script>";
 							echo $sqlr;
 						} else {
-							$tamdescripcion = count($_POST[descripcion1]);
+							$tamdescripcion = count($_POST['descripcion1']);
 							if ($tamdescripcion == 0) {
 								echo "<script>despliegamodalm4('visible','2','Debe digitar alguna descripcion'); </script>";
 							} else {
 
-								for ($i = 0; $i < count($_POST[nomarchivos]); $i++) {
-									$nombre = $_POST[nomarchivos][$i];
-									$ruta = "informacion/proyectos/temp/" . $_POST[rutarchivos][$i];
-									$sqlr = "INSERT INTO tesoreportecitacion_adj(numresolucion,codcatastral,nombre,vigencia,ruta) VALUES ('$_POST[resolucion]','" . $_POST[codigocatastral] . "','$nombre','$vigusu','$ruta') ";
+								for ($i = 0; $i < count($_POST['nomarchivos']); $i++) {
+									$nombre = $_POST['nomarchivos'][$i];
+									$ruta = "informacion/proyectos/temp/" . $_POST['rutarchivos'][$i];
+									$sqlr = "INSERT INTO tesoreportecitacion_adj(numresolucion,codcatastral,nombre,vigencia,ruta) VALUES ('$_POST[resolucion]','" . $_POST['codigocatastral'] . "','$nombre','$vigusu','$ruta') ";
 									mysql_query($sqlr, $linkbd);
 								}
-								for ($y = 0; $y < count($_POST[descripcion1]); $y++) {
-									$sql = "INSERT INTO tesoreportecitacion_notas(numresolucion,codproceso,notas,vigencia) VALUES ('$_POST[numresolucion]','$_POST[codigo]','" . $_POST[descripcion1][$y] . "','$vigusu')";
+								for ($y = 0; $y < count($_POST['descripcion1']); $y++) {
+									$sql = "INSERT INTO tesoreportecitacion_notas(numresolucion,codproceso,notas,vigencia) VALUES ('$_POST[numresolucion]','$_POST[codigo]','" . $_POST['descripcion1'][$y] . "','$vigusu')";
 									mysql_query($sql, $linkbd);
 								}
 
-								if ($_POST[nomarch] != "") {
+								if ($_POST['nomarch'] != "") {
 									$dircarga = "informacion/proyectos/temp/";
-									copy($dircarga . $_POST[nomarch], ("informacion/proyectos/" . $_POST[nomarch]));
+									copy($dircarga . $_POST['nomarch'], ("informacion/proyectos/" . $_POST['nomarch']));
 								}
 								echo "<script>despliegamodalm4('visible','1','Se almaceno el proceso con exito');</script>";
 							}
