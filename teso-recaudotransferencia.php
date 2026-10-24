@@ -246,11 +246,11 @@ $linkbd->set_charset("utf8");
 					$check3 = 'checked';
 			}
 
-			$_POST['dcoding'] = array();
-			$_POST['dncoding'] = array();
-			$_POST['dvalores'] = array();
-			$_POST['dfuente'] = array();
-			$_POST['dcc'] = array();
+			$_POST['dcoding'] = [];
+			$_POST['dncoding'] = [];
+			$_POST['dvalores'] = [];
+			$_POST['dfuente'] = [];
+			$_POST['dcc'] = [];
 
 			$sqlrComprobarExist = "SELECT * FROM tesorecaudotransferencia WHERE idcomp = '" . $_POST['idrecaudo'] . "' AND estado = 'S'";
 			$resComprobarExist = mysqli_query($linkbd, $sqlrComprobarExist);

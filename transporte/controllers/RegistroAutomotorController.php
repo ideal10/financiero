@@ -7,7 +7,7 @@
 
         public function getInitialDataCreate(){
             if(!empty($_SESSION)){
-                $arrResponse = array(
+                $arrResponse = [
                     "departamentos" => $this->getAllDepartamentos(),
                     "municipios" => $this->getAllMunicipios(),
                     "tipos" => $this->getAllTipos(),
@@ -17,7 +17,7 @@
                     "tipo_publicos" => $this->getAllTipoPublicos(),
                     "carrocerias" => $this->getAllCarrocerias(),
                     "servicios" => $this->getAllServicios()
-                );
+                ];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -26,9 +26,9 @@
         public function getDataClases() {
             if(!empty($_SESSION)){
                 $tipo_id = $_POST["tipo_id"];
-                $arrResponse = array(
+                $arrResponse = [
                     "clases" => $this->getAllClases($tipo_id),
-                );
+                ];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -37,9 +37,9 @@
         public function getDataMarcas() {
             if(!empty($_SESSION)){
                 $clase_id = $_POST["clase_id"];
-                $arrResponse = array(
+                $arrResponse = [
                     "marcas" => $this->getAllMarcas($clase_id),
-                );
+                ];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -48,9 +48,9 @@
         public function getDataLineas() {
             if(!empty($_SESSION)){
                 $marcaId = $_POST["marcaId"];
-                $arrResponse = array(
+                $arrResponse = [
                     "lineas" => $this->getAllLineas($marcaId),
-                );
+                ];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -59,9 +59,9 @@
         public function getDataTerceros() {
             if(!empty($_SESSION)){
                 $txt_search = $_POST["txt_search"];
-                $arrResponse = array(
+                $arrResponse = [
                     "terceros" => getAllTerceros($txt_search),
-                );
+                ];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -70,9 +70,9 @@
         public function checkPlaca() {
             if(!empty($_SESSION)){
                 $placa = strtoupper($_POST["placa"]);
-                $arrResponse = array(
+                $arrResponse = [
                     "status" => $this->existePlaca($placa),
-                );
+                ];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -117,16 +117,16 @@
                 $resp = $this->insertRegistroAutomotor($data);
 
                 if ($resp > 0) {
-                    $arrResponse = array(
+                    $arrResponse = [
                         "status" => true,
                         "msg" => "Registro automotor guardado con exito!",
                         "id" => $resp
-                    );
+                    ];
                 } else {
-                    $arrResponse = array(
+                    $arrResponse = [
                         "status" => false,
                         "msg" => "Error en guardado de registro automotor"
-                    );
+                    ];
                 }
 
 
@@ -151,14 +151,14 @@
                     $startPage = max(1, $total_paginas - CANT_BTNS + 1);
                 }
                 $limitPages = min($startPage + CANT_BTNS, $total_paginas+1);
-                $arrResponse = array(
+                $arrResponse = [
                     "clases" => $this->getClasesAutomotores(),
                     "marcas" => $this->getMarcasAutomotores(),
                     "lineas" => $this->getLineasAutomotores(),
                     "modelos" => $this->getModelosAutomotores(),
                     "automotores" => $request["data"],
                     "start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$total_paginas
-                );
+                ];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -168,10 +168,10 @@
             if(!empty($_SESSION)){
                 $id = $_POST["id"];
                 $data = $this->getAutomotorEdit($id);
-                $arrResponse = array(
+                $arrResponse = [
                     "data" => $data,
                     "historial" => $this->getHistorialAutomotor($data["placa"])
-                );
+                ];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -217,15 +217,15 @@
                 $id = $this->InsertEditRegistroAutomotor($data);
 
                 if ($id > 0) {
-                    $arrResponse = array(
+                    $arrResponse = [
                         "status" => true,
                         "msg" => "Registro automotor actualizado con exito!",
-                    );
+                    ];
                 } else {
-                    $arrResponse = array(
+                    $arrResponse = [
                         "status" => false,
                         "msg" => "Error en guardado de registro automotor"
-                    );
+                    ];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }

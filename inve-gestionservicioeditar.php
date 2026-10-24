@@ -678,10 +678,10 @@ date_default_timezone_set("America/Bogota");
 			$res = mysql_query($sql, $linkbd);
 			$cant = mysql_num_rows($res);
 			$bandera = "0";
-			$_POST[idanex2] = array();
-			$_POST[nanex2] = array();
-			$_POST[obliga2] = array();
-			$_POST[namearc2] = array();
+			$_POST[idanex2] = [];
+			$_POST[nanex2] = [];
+			$_POST[obliga2] = [];
+			$_POST[namearc2] = [];
 			while ($row = mysql_fetch_row($res)) {
 				$_POST[namearc2][] = $row[3];
 				$_POST[idanex2][] = $row[1];
@@ -705,10 +705,10 @@ date_default_timezone_set("America/Bogota");
 
 			$sql = "SELECT anexo,ruta FROM inv_servicio_adj WHERE codcompro='$_POST[codigo]' AND tipo='A'";
 			$result = mysql_query($sql, $linkbd);
-			$_POST[nomarchivos] = array();
-			$_POST[rutarchivos] = array();
-			$_POST[tamarchivos] = array();
-			$_POST[patharchivos] = array();
+			$_POST[nomarchivos] = [];
+			$_POST[rutarchivos] = [];
+			$_POST[tamarchivos] = [];
+			$_POST[patharchivos] = [];
 			while ($row = mysql_fetch_row($result)) {
 				$_POST[nomarchivos][] = $row[0];
 				$_POST[rutarchivos][] = $row[1];

@@ -80,7 +80,7 @@ class Servicios extends Controllers{
     --------------------------- */
     public function getDataCreate() {
         if(!empty($_SESSION)) {
-            $arrResponse = array(
+            $arrResponse = [
                 "centro_costos" => getAllCentroCostos(), 
                 "dependencias" => getSeccionesPresupuestales(),
                 "conceptos_cargo_fijo" => getConceptoContable(10, 'SS'),
@@ -92,7 +92,7 @@ class Servicios extends Controllers{
                 "conceptos_acuerdo_pago" => getConceptoContable(10, 'AP'),
                 "conceptos_anticipos" => getConceptoContable(10, 'SA'),
                 "cuentas_presupuestales" => $this->model->cuentasPresupuestales(),
-            );
+            ];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
         die();
@@ -113,10 +113,10 @@ class Servicios extends Controllers{
                 $paginaInicial = max(1, $totalPaginas - CANT_BTNS + 1);
             }
             $limitePaginas = min($paginaInicial + CANT_BTNS, $totalPaginas+1);
-            $arrResponse = array(
+            $arrResponse = [
                 "data" => $request["data"],
                 "start_page"=>$paginaInicial,"limit_page"=>$limitePaginas,"total_pages"=>$totalPaginas
-            );
+            ];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
         die();
@@ -137,10 +137,10 @@ class Servicios extends Controllers{
                 $paginaInicial = max(1, $totalPaginas - CANT_BTNS + 1);
             }
             $limitePaginas = min($paginaInicial + CANT_BTNS, $totalPaginas+1);
-            $arrResponse = array(
+            $arrResponse = [
                 "data" => $request["data"],
                 "start_page"=>$paginaInicial,"limit_page"=>$limitePaginas,"total_pages"=>$totalPaginas
-            );
+            ];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
         die();
@@ -176,15 +176,15 @@ class Servicios extends Controllers{
                 if ($validaCodigoServicio == 0) {
                     $requestSave = $this->model->saveServicio($data);
                     if ($requestSave > 0) {
-                        $arrResponse = array("status"=>true,"msg"=>"Guardado de servicio con exito", "id" => $requestSave);
+                        $arrResponse = ["status"=>true,"msg"=>"Guardado de servicio con exito", "id" => $requestSave];
                     } else {
-                        $arrResponse = array("status"=>false,"msg"=>"Error al guardar, intente de nuevo");
+                        $arrResponse = ["status"=>false,"msg"=>"Error al guardar, intente de nuevo"];
                     }
                 } else {
-                    $arrResponse = array("status"=>false,"msg"=>"El código de servicio ya esta en uso");
+                    $arrResponse = ["status"=>false,"msg"=>"El código de servicio ya esta en uso"];
                 }
             } else {
-                $arrResponse = array("status"=>false,"msg"=>"Por favor, revise los campos.","errores"=>$errores);
+                $arrResponse = ["status"=>false,"msg"=>"Por favor, revise los campos.","errores"=>$errores];
             }
 
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -193,9 +193,9 @@ class Servicios extends Controllers{
 
     public function getDataSearch() {
         if(!empty($_SESSION)) {
-            $arrResponse = array(
+            $arrResponse = [
                 "data" => $this->model->servicios(),
-            );
+            ];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
         die();
@@ -207,11 +207,11 @@ class Servicios extends Controllers{
             $requestAnular = $this->model->anulaServicio($codigo);
 
             if ($requestAnular > 0) {
-                $arrResponse = array("status"=>true,"msg"=>"Servicio ha sido anulado con exito");
+                $arrResponse = ["status"=>true,"msg"=>"Servicio ha sido anulado con exito"];
                 
 
             } else {
-                $arrResponse = array("status"=>false,"msg"=>"Error al anular el servicio, intente de nuevo");
+                $arrResponse = ["status"=>false,"msg"=>"Error al anular el servicio, intente de nuevo"];
             }
 
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -222,9 +222,9 @@ class Servicios extends Controllers{
     public function getDataView() {
         if(!empty($_SESSION)) {
             $codigo = $_POST['codigo'];
-            $arrResponse = array(
+            $arrResponse = [
                 "data" => $this->model->getDataServicio($codigo), "consecutivos" => getConsecutivos('srvservicios', 'id')
-            );
+            ];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
         die();

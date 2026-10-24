@@ -679,7 +679,7 @@
 	}
 	function producto_servicio_nomina ($cuenta,$vigencia){
 		$linkbd = conectar_v7();
-		$varcarga = array();
+		$varcarga = [];
 		if(substr($cuenta,0,3) == "2.1"){
 			$total = 0;
 			$sql = "SELECT medioPago FROM ccpetinicialvalorgastos WHERE cuenta = '$cuenta' AND vigencia = '$vigencia'";
@@ -770,7 +770,7 @@
 		$sql = "SELECT secpresu, tippresu1, tippresu2, pse, psr, ppe, ppr, parl, pccf, picbf, psena, pitec, pesap FROM hum_novedadespagos WHERE codigo = '$noveda' AND idfun = '$codfunc' AND tipo = '$tipo'";
 		$resp = mysqli_query($linkbd,$sql);
 		$row = mysqli_fetch_row($resp);
-		$datos = array();
+		$datos = [];
 		$datos[0] = $row[0];
 		$datos[1] = $row[1];
 		$datos[2] = $row[2];
@@ -834,7 +834,7 @@
 			case 'FT':
 			case 'CP':
 			case 'CT':{
-				$busfuentes = array();
+				$busfuentes = [];
 				$fuentesfin = '';
 				$sql = "SELECT fuente FROM ccpetinicialgastosfun WHERE cuenta = '$cuenta' AND seccion_presupuestal = '$secpresu' AND vigencia = '$vigencia' AND valor > 0";
 				$res = mysqli_query($linkbd,$sql);
@@ -853,7 +853,7 @@
 					$tipogasto = '1';
 					$mediopago = 'CSF';
 					$viggasto = '1';
-					$parametros = array(
+					$parametros = [
 						'rubro' => $cuenta,
 						'fuente' => $fuentess,
 						'vigencia' => $vigencia,
@@ -863,7 +863,7 @@
 						'vigencia_gasto' => $viggasto,
 						'codProyecto' => '',
 						'programatico' => ''
-					);
+					];
 					$cuentafuente = $secpresu.'<_>'.$cuenta.'<_>'.$fuentess;
 					if($pfcp[$cuentafuente] == ''){
 						$valsumatotal = $valfuente;

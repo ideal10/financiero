@@ -13,7 +13,7 @@
         private $cedula;
         private $vigencia;
 
-        function __construct(){
+        public function __construct(){
             parent::__construct();
             $this->cedula = $_SESSION["cedulausu"];
             $this->vigencia = getVigenciaUsuario($this->cedula);
@@ -110,12 +110,12 @@
         public function insert_cab($form) {
             $consecutivo = searchConsec("teso_legalizacion", "consecutivo");
             $sql = "INSERT INTO teso_legalizacion (consecutivo, fecha, cod_obligacion, valor_obligacion, valor_legalizacion, detalle, estado) VALUES (?, ?, ?, ?, ?, ?, ?)";
-            $data = array($consecutivo, $form["fecha"], $form["codObligacion"], $form["valorObligacion"], $form["valorLegalizacion"], $form["detalle"], "S");
+            $data = [$consecutivo, $form["fecha"], $form["codObligacion"], $form["valorObligacion"], $form["valorLegalizacion"], $form["detalle"], "S"];
             $id = $this->insert($sql, $data);
             if ($id > 0) {
                 $this->insert_cont_cab($consecutivo, $form["fecha"], $form["detalle"]);
                 $this->create_auditoria("Crear", $consecutivo);
-                return array("id" => $id, "consecutivo" => $consecutivo);
+                return ["id" => $id, "consecutivo" => $consecutivo];
             } else {
                 return false;
             }
@@ -124,7 +124,7 @@
         public function insert_det($items, $consecutivo, $codRp, $vigencia, $beneficiario, $obligacion) {
             $sql = "INSERT INTO teso_legalizacion_det (consec_legalizacion, tercero, concepto, cuenta_contable, valor) VALUES (?, ?, ?, ?, ?)";
             foreach ($items as $item) {
-                $data = array($consecutivo, $item["documento"], $item["codigo"], $item["cuenta"], $item["valor"]);
+                $data = [$consecutivo, $item["documento"], $item["codigo"], $item["cuenta"], $item["valor"]];
                 $id = $this->insert($sql, $data);
                 if ($id > 0) {
                     $this->insert_cont_det($item["documento"], $item["cuenta"], $item["concepto"], $item["valor"], $consecutivo, $codRp, $vigencia, $beneficiario, $obligacion);
@@ -144,7 +144,7 @@
 
         private function insert_cont_cab($consecutivo, $fecha, $detalle) {
             $sql = "INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, estado) VALUES (?, ?, ?, ?, ?)";   
-            $data = array($consecutivo, $this->tipoComprobante, $fecha, $detalle, "1");
+            $data = [$consecutivo, $this->tipoComprobante, $fecha, $detalle, "1"];
             $this->insert($sql, $data);
         }
 
@@ -164,9 +164,9 @@
             $sql = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, valdebito, valcredito, estado, vigencia) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
             //Debito
-            $dataDeb = array("$this->tipoComprobante $consecutivo", $cuenta, $tercero, "$cc", "Legalizacion comision por concepto $concepto", $valor, 0, "S", "$this->vigencia");
+            $dataDeb = ["$this->tipoComprobante $consecutivo", $cuenta, $tercero, "$cc", "Legalizacion comision por concepto $concepto", $valor, 0, "S", "$this->vigencia"];
             // Credito
-            $dataCred = array("$this->tipoComprobante $consecutivo", $cuentaCred, $docBeneficiario, "$cc", "Legalizacion comision por concepto $concepto", 0, $valor, "S", "$this->vigencia");
+            $dataCred = ["$this->tipoComprobante $consecutivo", $cuentaCred, $docBeneficiario, "$cc", "Legalizacion comision por concepto $concepto", 0, $valor, "S", "$this->vigencia"];
 
             $this->insert($sql, $dataDeb);
             $this->insert($sql, $dataCred);
@@ -192,7 +192,7 @@
 
             return $request;
         }
-        
+
         /* Delate data */
        
     }

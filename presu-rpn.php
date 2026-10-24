@@ -261,11 +261,11 @@ date_default_timezone_set("America/Bogota");
 		}
 	}
 	if ($_POST[chacuerdo] == '2') {
-		$_POST[dcuentas] = array();
-		$_POST[dncuetas] = array();
-		$_POST[dingresos] = array();
-		$_POST[dcdpgastos] = array();
-		$_POST[dgastos] = array();
+		$_POST[dcuentas] = [];
+		$_POST[dncuetas] = [];
+		$_POST[dingresos] = [];
+		$_POST[dcdpgastos] = [];
+		$_POST[dgastos] = [];
 		$_POST[diferencia] = 0;
 		$_POST[cuentagas] = 0;
 		$_POST[cuentaing] = 0;
@@ -370,7 +370,7 @@ date_default_timezone_set("America/Bogota");
 										$fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 										$_POST[fechacdp] = $fechaf;
 										$_POST[objeto] = $row[7];
-										$_POST[valorrp] = $$_POST[saldocdp];
+										$_POST[valorrp] = ${$_POST}[saldocdp];
 										$_POST[scdp] = $row[4];
 									}
 									echo "<option value='$row[2]' SELECTED>$row[2]</option>";
@@ -452,13 +452,13 @@ date_default_timezone_set("America/Bogota");
 					</tr>
 					<?php
 					if ($_POST[oculto] == 1) {
-						$_POST[dcuentas] = array();
-						$_POST[dncuentas] = array();
-						$_POST[dgastos] = array();
-						$_POST[dfuentes] = array();
-						$_POST[dcfuentes] = array();
-						$saldoscdpdet = array();
-						$valorcdpor = array();
+						$_POST[dcuentas] = [];
+						$_POST[dncuentas] = [];
+						$_POST[dgastos] = [];
+						$_POST[dfuentes] = [];
+						$_POST[dcfuentes] = [];
+						$saldoscdpdet = [];
+						$valorcdpor = [];
 						$sqlr = "Select * from pptocdp_detalle  where estado='S' and vigencia=$_POST[vigencia] and consvigencia=$_POST[numerocdp] and tipo_mov='201'  order by consvigencia";
 						$resp = mysql_query($sqlr, $linkbd);
 						while ($row = mysql_fetch_row($resp)) {
@@ -540,11 +540,11 @@ date_default_timezone_set("America/Bogota");
 						<td class="titulos2" style='width:10%'>Valor</td>
 					</tr>
 					<?php
-					$_POST[dcuentas] = array();
-					$_POST[dncuentas] = array();
-					$_POST[dgastos] = array();
-					$_POST[dfuentes] = array();
-					$_POST[dcfuentes] = array();
+					$_POST[dcuentas] = [];
+					$_POST[dncuentas] = [];
+					$_POST[dgastos] = [];
+					$_POST[dfuentes] = [];
+					$_POST[dcfuentes] = [];
 					$sqlr = "Select * from pptorp_detalle  where vigencia='$vigusu' and consvigencia=$_POST[rp] and tipo_mov='201'  order by CUENTA";
 					//echo $sqlr;
 					$resp = mysql_query($sqlr, $linkbd);

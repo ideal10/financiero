@@ -3,7 +3,7 @@
 class SeleccionCuentasGastosModel extends Mysql {
     private $versionCatalogoGastos;
 
-    function __construct(){
+    public function __construct(){
         parent::__construct();
         $this->versionCatalogoGastos = ultimaVersionCatalogoGastos();
     }

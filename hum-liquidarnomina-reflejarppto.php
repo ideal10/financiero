@@ -157,8 +157,8 @@ date_default_timezone_set("America/Bogota");
 						$_POST[fecha] = $r[2];
 					}
 				}
-				$pf[] = array();
-				$pfcp = array();
+				$pf[] = [];
+				$pfcp = [];
 				?>
 				<table class="inicio" align="center">
 					<tr>
@@ -244,9 +244,9 @@ date_default_timezone_set("America/Bogota");
 						</td>
 						<?php
 						if (!$_POST[oculto]) {
-							$_POST[diast] = array();
-							$_POST[devengado] = array();
-							$_POST[empleados] = array();
+							$_POST[diast] = [];
+							$_POST[devengado] = [];
+							$_POST[empleados] = [];
 						}
 
 						$linkbd = conectar_bd();

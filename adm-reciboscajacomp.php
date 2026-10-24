@@ -257,7 +257,7 @@ $_POST[oculto2] = $_GET[oculto2];
 			$sqlr = "select C.numerotipo, C.tipo_comp, C.total_debito, T.estado, T.descripcion from comprobante_cab C, tesoreciboscaja T $queryDate and C.tipo_comp='5' ORDER BY C.numerotipo DESC";
 			echo $sqlr;
 			$resp = mysql_query($sqlr, $linkbd);
-			$arreglo = array();
+			$arreglo = [];
 			/*while ($row=mysql_fetch_row($resp)) 
                         {
                         	$resultadoSuma=0.0;

@@ -28,18 +28,18 @@
 			if(!empty($_SESSION)){
 				if($_POST){
 					if(empty($_POST['codigo']) || empty($_POST['nombre'])){
-						$arrResponse = array("status"=>false,"msg"=>"Error de datos");
+						$arrResponse = ["status"=>false,"msg"=>"Error de datos"];
 					}else{
 						$intCodigo = intval($_POST['codigo']);
 						$strNombre = ucwords(replaceChar(strClean($_POST['nombre'])));
 						$intCodPadre = $_POST['codpadre'];
-						$request = $this->updateData(array("codigo"=>$intCodigo,"nombre"=>$strNombre,"codpadrearea"=>$intCodPadre));
+						$request = $this->updateData(["codigo"=>$intCodigo,"nombre"=>$strNombre,"codpadrearea"=>$intCodPadre]);
 						if(is_numeric($request) && $request> 0 ){
-							$arrResponse = array("status"=>true,"msg"=>"Datos guardados.");
+							$arrResponse = ["status"=>true,"msg"=>"Datos guardados."];
 						}else if($request =="existe"){
-							$arrResponse = array("status"=>false,"msg"=>"El nombre del ya existe, pruebe con otro.");
+							$arrResponse = ["status"=>false,"msg"=>"El nombre del ya existe, pruebe con otro."];
 						}else{
-							$arrResponse = array("status"=>false,"msg"=>"Ha ocurrido un error, intente de nuevo.");
+							$arrResponse = ["status"=>false,"msg"=>"Ha ocurrido un error, intente de nuevo."];
 						}
 					}
 				}
@@ -53,14 +53,14 @@
 				$id = strClean($_POST['codigo']);
 				$request = $this->selectData($id);
 				if(!empty($request['data'])){
-					$arrData = array(
+					$arrData = [
 						"dependencias"=>$this->selectDependencias(),
 						"consecutivo"=>$this->selectConsecutivo(),
 						"status"=>true,
 						"data"=>$request
-					);
+					];
 				}else{
-					$arrData = array("status"=>false,"consecutivo"=>$this->selectConsecutivo()-1);
+					$arrData = ["status"=>false,"consecutivo"=>$this->selectConsecutivo()-1];
 				}
 				echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
 			}
@@ -82,8 +82,8 @@
 			$this->intId = $id;
 			$sql = "SELECT * FROM planacareas ORDER BY codarea ASC";
 			$request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
-			$data = array_values(array_filter($request,function($e){return $e['codarea'] == $this->intId;}))[0];
-			return array("consecutivos"=>$request,"data"=>$data);
+			$data = array_values(array_filter($request,fn($e) => $e['codarea'] == $this->intId))[0];
+			return ["consecutivos"=>$request,"data"=>$data];
 		}
 		public function selectConsecutivo(){
 			$sql = "SELECT MAX(codarea) as max FROM planacareas";
@@ -93,7 +93,7 @@
 		public function selectDependencias(){
 			$sql = "SELECT * FROM planacareas ORDER BY codarea ASC";
 			$request = mysqli_fetch_all(mysqli_query($this->linkbd,$sql),MYSQLI_ASSOC);
-			$arrData = array_values(array_filter($request,function($e){return $e['estado'] == "S";}));
+			$arrData = array_values(array_filter($request,fn($e) => $e['estado'] == "S"));
 			return $arrData;
         }
 	}

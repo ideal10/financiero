@@ -83,13 +83,13 @@
 
         public function initialData(){
             if(checkPermiso("r","gestion-humana/procesos/contratos/menu")){
-                $arrResponse = array(
+                $arrResponse = [
                     "unidades"=>$this->model->selectUnidades(),
                     "secciones"=>$this->model->selecSecciones(),
                     "periodos"=>$this->model->selectPeriodos(),
                     "centros"=>$this->model->selectCentros(),
                     "riesgos"=>$this->model->selectRiesgos(),
-                );
+                ];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -106,18 +106,18 @@
                         $arrCargo = $arrData['cargo'];
                         $arrTercero = $arrData['tercero'];
                         $arrFormaPago = json_decode($_POST['forma_pago'],true);
-                        $strJornada = json_encode(array("jornada"=>$arrData['jornada'],"horario"=>$arrData['horario']),JSON_UNESCAPED_UNICODE);
-                        $strContrato = json_encode(array("obligaciones"=>$arrData['obligaciones'],"clausulas"=>$arrData['clausulas']),JSON_UNESCAPED_UNICODE);
+                        $strJornada = json_encode(["jornada"=>$arrData['jornada'],"horario"=>$arrData['horario']],JSON_UNESCAPED_UNICODE);
+                        $strContrato = json_encode(["obligaciones"=>$arrData['obligaciones'],"clausulas"=>$arrData['clausulas']],JSON_UNESCAPED_UNICODE);
                         if($intConsecutivo == 0 && ($arrTercero['codigo'] == "" || $arrCuenta['numero'] == "" || empty($_POST['vinculacion'])
                         || empty($_POST['ptto_salario']) || empty($_POST['ptto_para']) || empty($_POST['ptto_pagos']) || empty($_POST['unidad']) || empty($_POST['seccion'])
                         || empty($_POST['centro']))){
-                            $arrResponse = array("status"=>false,"msg"=>"Error de datos, revise los campos");
+                            $arrResponse = ["status"=>false,"msg"=>"Error de datos, revise los campos"];
                         }else if($intConsecutivo != 0 && (empty($_POST['vinculacion']) || empty($_POST['unidad']) || empty($_POST['seccion'])
                         || empty($_POST['centro']) || empty($_POST['cesantias']) || empty($_POST['ptto_para']))){
-                            $arrResponse = array("status"=>false,"msg"=>"Error de datos, revise los campos");
+                            $arrResponse = ["status"=>false,"msg"=>"Error de datos, revise los campos"];
     
                         }else if($intConsecutivo != 0 && (empty($arrCargo['codigo']))){
-                            $arrResponse = array("status"=>false,"msg"=>"Error de datos, revise los campos");
+                            $arrResponse = ["status"=>false,"msg"=>"Error de datos, revise los campos"];
     
                         }else{
                             $strTercero = strClean($arrTercero['codigo']);
@@ -197,22 +197,22 @@
                                                 uploadFile($_FILES['pdf'],$ruta);
                                                 $this->model->insertRuta($request,$ruta);
                                             }
-                                            $arrResponse = array("status"=>true,"msg"=>"Contrato creado correctamente","id"=>$request);
+                                            $arrResponse = ["status"=>true,"msg"=>"Contrato creado correctamente","id"=>$request];
                                             insertAuditoria("hum_auditoria","hum_funciones_id",9,"Crear",$request,"Contratos laborales","hum_funciones");
                                         }else{
                                             insertAuditoria("hum_auditoria","hum_funciones_id",9,"Editar",$intConsecutivo,"Contratos laborales","hum_funciones");
-                                            $arrResponse = array("status"=>true,"msg"=>"Datos actualizados correctamente.");
+                                            $arrResponse = ["status"=>true,"msg"=>"Datos actualizados correctamente."];
                                         }
                                     }else{
-                                        $arrResponse = array("status"=>false,"msg"=>"Error al guardar seguridad social.");
+                                        $arrResponse = ["status"=>false,"msg"=>"Error al guardar seguridad social."];
                                     }
                                 }else{
-                                    $arrResponse = array("status"=>false,"msg"=>"Error al guardar afectación presupuestal.");
+                                    $arrResponse = ["status"=>false,"msg"=>"Error al guardar afectación presupuestal."];
                                 }
                             }else if($request =="existe" && $intConsecutivo == 0){
-                                $arrResponse = array("status"=>false,"msg"=>"El tercero ya tiene un contrato asignado con el mismo cargo. En caso de modificaciones debe dirigirse a novedades de contrato");
+                                $arrResponse = ["status"=>false,"msg"=>"El tercero ya tiene un contrato asignado con el mismo cargo. En caso de modificaciones debe dirigirse a novedades de contrato"];
                             }else{
-                                $arrResponse = array("status"=>false,"msg"=>"Error al guardar, inténtelo de nuevo.");
+                                $arrResponse = ["status"=>false,"msg"=>"Error al guardar, inténtelo de nuevo."];
                             }
                         }
                         echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -239,19 +239,17 @@
                                     $requisitos = $tipo['requisitos'];
                                     for ($k=0; $k < count($requisitos)  ; $k++) {
                                         $requisito = $requisitos[$k];
-                                        $cargoReq = array_values(array_filter($arrCargoRequisitos,function($e)use($requisito,$areas,$tipo){
-                                            return $requisito['id'] == $e['requisito_id'] && $tipo['id'] == $e['tipo_id']
-                                            && $areas['id'] == $e['funciones_id'];
-                                        }));
+                                        $cargoReq = array_values(array_filter($arrCargoRequisitos,fn($e) => $requisito['id'] == $e['requisito_id'] && $tipo['id'] == $e['tipo_id']
+                                        && $areas['id'] == $e['funciones_id']));
                                         $requisito['is_checked'] = !empty($cargoReq) ? 1 : 0;
                                         $requisito['checked'] = intval($cargoReq[0]['estado']);
                                         $requisitos[$k] = $requisito;
                                     }
                                     $tipos[$j]['requisitos'] = $requisitos;
-                                    $tipos[$j]['is_checked'] = !empty(array_filter($requisitos,function($e){return $e['is_checked'] == 1;})) ? 1 : 0;
+                                    $tipos[$j]['is_checked'] = !empty(array_filter($requisitos,fn($e) => $e['is_checked'] == 1)) ? 1 : 0;
                                 }
                                 $arrRequisitos[$i]['tipos'] = $tipos;
-                                $arrRequisitos[$i]['is_checked'] = !empty(array_filter($tipos,function($e){return $e['is_checked'] == 1;})) ? 1 : 0;
+                                $arrRequisitos[$i]['is_checked'] = !empty(array_filter($tipos,fn($e) => $e['is_checked'] == 1)) ? 1 : 0;
                             }
                             $request['requisitos'] = $arrRequisitos;
                         }
@@ -290,7 +288,7 @@
                             $request['ptto'] = $arrPtto;
                         }
 
-                        $arrResponse = array(
+                        $arrResponse = [
                             "status"=>true,
                             "data"=>$request,
                             "consecutivos"=>getConsecutivos("hum_contratos","id"),
@@ -299,9 +297,9 @@
                             "periodos"=>$this->model->selectPeriodos(),
                             "centros"=>$this->model->selectCentros(),
                             "riesgos"=>$this->model->selectRiesgos(),
-                        );
+                        ];
                     }else{
-                        $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("hum_contratos ","id")-1);
+                        $arrResponse = ["status"=>false,"consecutivo"=>searchConsec("hum_contratos ","id")-1];
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }

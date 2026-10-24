@@ -585,10 +585,10 @@ date_default_timezone_set("America/Bogota");
 								$_POST['totalc'] = 0;
 								$sqlr = "select * from tesoordenpago_det where id_orden=$_POST[orden] and estado='S' and tipo_mov='201'";
 								// echo $sqlr;
-								$_POST['dcuentas'] = array();
-								$_POST['dncuentas'] = array();
-								$_POST['drecursos'] = array();
-								$_POST['dnrecursos'] = array();
+								$_POST['dcuentas'] = [];
+								$_POST['dncuentas'] = [];
+								$_POST['drecursos'] = [];
+								$_POST['dnrecursos'] = [];
 								$resp2 = mysql_query($sqlr, $linkbd);
 								$iter = 'saludo1a';
 								$iter2 = 'saludo2';
@@ -663,15 +663,15 @@ date_default_timezone_set("America/Bogota");
 							if ($_POST['oculto'] != '') {
 
 								$totaldes = 0;
-								$_POST['dndescuentos'] = array();
+								$_POST['dndescuentos'] = [];
 								//$_POST[ddescuentos]=array();
-								$_POST['dporcentajes'] = array();
+								$_POST['dporcentajes'] = [];
 								//$_POST[ddesvalores]=array();
 
-								$gdndescuentos = array();
-								$gddescuentos = array();
-								$gdporcentajes = array();
-								$gddesvalores = array();
+								$gdndescuentos = [];
+								$gddescuentos = [];
+								$gdporcentajes = [];
+								$gddesvalores = [];
 								$sqlr = "select *from tesoordenpago_retenciones where id_orden=$_POST[orden] and estado='S'";
 
 								$resd = mysql_query($sqlr, $linkbd);
@@ -718,7 +718,7 @@ date_default_timezone_set("America/Bogota");
 					</div>
 				</div>
 				<?php
-				$_POST['sinConta'] = array();
+				$_POST['sinConta'] = [];
 				$nametab = '';
 				//echo count($_POST[dcuentas]);
 				for ($x = 0; $x < count((array) $_POST['dcuentas']); $x++) {
@@ -845,7 +845,7 @@ date_default_timezone_set("America/Bogota");
 		function generaRetenciones($orden, $valor)
 		{
 			$linkbd = conectar_bd();
-			$arreglocuenta = array();
+			$arreglocuenta = [];
 			$total = 0;
 			for ($x = 0; $x < count((array) $_POST['ddescuentos']); $x++) {
 				$dd = $_POST['ddescuentos'][$x];

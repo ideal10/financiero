@@ -81,32 +81,30 @@
                                     $requisitos = $tipo['requisitos'];
                                     for ($k=0; $k < count($requisitos)  ; $k++) {
                                         $requisito = $requisitos[$k];
-                                        $cargoReq = array_values(array_filter($arrCargoRequisitos,function($e)use($requisito,$areas,$tipo){
-                                            return $requisito['id'] == $e['requisito_id'] && $tipo['id'] == $e['tipo_id']
-                                            && $areas['id'] == $e['funciones_id'];
-                                        }));
+                                        $cargoReq = array_values(array_filter($arrCargoRequisitos,fn($e) => $requisito['id'] == $e['requisito_id'] && $tipo['id'] == $e['tipo_id']
+                                        && $areas['id'] == $e['funciones_id']));
                                         $requisito['is_checked'] = !empty($cargoReq) ? 1 : 0;
                                         $requisito['checked'] = intval($cargoReq[0]['estado']);
                                         $requisitos[$k] = $requisito;
                                     }
                                     $tipos[$j]['requisitos'] = $requisitos;
-                                    $tipos[$j]['is_checked'] = !empty(array_filter($requisitos,function($e){return $e['is_checked'] == 1;})) ? 1 : 0;
+                                    $tipos[$j]['is_checked'] = !empty(array_filter($requisitos,fn($e) => $e['is_checked'] == 1)) ? 1 : 0;
                                 }
                                 $arrRequisitos[$i]['tipos'] = $tipos;
-                                $arrRequisitos[$i]['is_checked'] = !empty(array_filter($tipos,function($e){return $e['is_checked'] == 1;})) ? 1 : 0;
+                                $arrRequisitos[$i]['is_checked'] = !empty(array_filter($tipos,fn($e) => $e['is_checked'] == 1)) ? 1 : 0;
                             }
                             $arrContratos[$p]['requisitos'] = $arrRequisitos;
                         }
                     }
                 }
-                $arrData = array(
+                $arrData = [
                     "motivos"=>$this->model->selectMotivos(),
                     "contratos"=>$arrContratos,
                     "cargos"=>$this->model->selectCargos(),
                     "terceros"=>getTerceros(),
                     "bancos"=>$this->model->selectBancos(),
                     "periodos"=>$this->model->selectPeriodos(),
-                );
+                ];
                 echo json_encode($arrData);
             }
         }
@@ -114,7 +112,7 @@
             if(!empty($_SESSION)){
                 if($_POST){
                     if(empty($_POST['novedad']) || empty($_POST['contrato'])){
-                        $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+                        $arrResponse = ["status"=>false,"msg"=>"Error de datos"];
                     }else{
                         $intConsecutivo = intval($_POST['consecutivo']);
                         $intNovedad = intval($_POST['novedad']);
@@ -140,19 +138,19 @@
                                     $this->model->insertRuta($request,$ruta);
                                 }
                                 insertAuditoria("hum_auditoria","hum_funciones_id",11,"Crear",$request,"Novedad de contrato","hum_funciones");
-                                $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
+                                $arrResponse = ["status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request];
                             }else{
                                 insertAuditoria("hum_auditoria","hum_funciones_id",11,"Editar",$intConsecutivo,"Novedad de contrato","hum_funciones");
-                                $arrResponse = array("status"=>true,"msg"=>"Contrato firmado cargado correctamente.");
+                                $arrResponse = ["status"=>true,"msg"=>"Contrato firmado cargado correctamente."];
                             }
                         }else if($request =="existe"){
                             if($intNovedad == 1){
-                                $arrResponse = array("status"=>false,"msg"=>"Este contrato ya fue renovado, debe retirarlo para renovarlo de nuevo.");
+                                $arrResponse = ["status"=>false,"msg"=>"Este contrato ya fue renovado, debe retirarlo para renovarlo de nuevo."];
                             }else if($intNovedad == 2){
-                                $arrResponse = array("status"=>false,"msg"=>"Este contrato ya fue retirado, debe renovarlo para retirarlo de nuevo.");
+                                $arrResponse = ["status"=>false,"msg"=>"Este contrato ya fue retirado, debe renovarlo para retirarlo de nuevo."];
                             }
                         }else{
-                            $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo.");
+                            $arrResponse = ["status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo."];
                         }
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -177,23 +175,21 @@
                                     $requisitos = $tipo['requisitos'];
                                     for ($k=0; $k < count($requisitos)  ; $k++) {
                                         $requisito = $requisitos[$k];
-                                        $cargoReq = array_values(array_filter($arrCargoRequisitos,function($e)use($requisito,$areas,$tipo){
-                                            return $requisito['id'] == $e['requisito_id'] && $tipo['id'] == $e['tipo_id']
-                                            && $areas['id'] == $e['funciones_id'];
-                                        }));
+                                        $cargoReq = array_values(array_filter($arrCargoRequisitos,fn($e) => $requisito['id'] == $e['requisito_id'] && $tipo['id'] == $e['tipo_id']
+                                        && $areas['id'] == $e['funciones_id']));
                                         $requisito['is_checked'] = !empty($cargoReq) ? 1 : 0;
                                         $requisito['checked'] = intval($cargoReq[0]['estado']);
                                         $requisitos[$k] = $requisito;
                                     }
                                     $tipos[$j]['requisitos'] = $requisitos;
-                                    $tipos[$j]['is_checked'] = !empty(array_filter($requisitos,function($e){return $e['is_checked'] == 1;})) ? 1 : 0;
+                                    $tipos[$j]['is_checked'] = !empty(array_filter($requisitos,fn($e) => $e['is_checked'] == 1)) ? 1 : 0;
                                 }
                                 $arrRequisitos[$i]['tipos'] = $tipos;
-                                $arrRequisitos[$i]['is_checked'] = !empty(array_filter($tipos,function($e){return $e['is_checked'] == 1;})) ? 1 : 0;
+                                $arrRequisitos[$i]['is_checked'] = !empty(array_filter($tipos,fn($e) => $e['is_checked'] == 1)) ? 1 : 0;
                             }
                             $request['detalle']['requisitos'] = $arrRequisitos;
                         }
-                        $arrResponse = array(
+                        $arrResponse = [
                             "status"=>true,
                             "data"=>$request,
                             "motivos"=>$this->model->selectMotivos(),
@@ -202,9 +198,9 @@
                             "bancos"=>$this->model->selectBancos(),
                             "periodos"=>$this->model->selectPeriodos(),
                             "consecutivos"=>getConsecutivos("hum_contratos_novedades","id")
-                        );
+                        ];
                     }else{
-                        $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("hum_contratos_novedades ","id")-1);
+                        $arrResponse = ["status"=>false,"consecutivo"=>searchConsec("hum_contratos_novedades ","id")-1];
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }

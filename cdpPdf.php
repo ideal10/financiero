@@ -181,9 +181,9 @@
     $pdf->SetFooterMargin(17);// set margins
     $pdf->SetAutoPageBreak(TRUE, 20);// set auto page breaks
     // set some language-dependent strings (optional)
-    if (@file_exists(dirname(__FILE__).'/lang/spa.php'))
+    if (@file_exists(__DIR__.'/lang/spa.php'))
     {
-        require_once(dirname(__FILE__).'/lang/spa.php');
+        require_once(__DIR__.'/lang/spa.php');
         $pdf->setLanguageArray($l);
     }
     $pdf->SetFillColor(255,255,255);
@@ -367,8 +367,8 @@
     WHERE det.id_solicitud_cdp = '$solicitudCdpId'";
     if($codSector == 19){
         $arrRequest = mysqli_fetch_all(mysqli_query($linkbd, $sql), MYSQLI_ASSOC);
-        $arrCodigoSectorial = array_values(array_filter($arrRequest,function($e){return $e['sectorial_detalle'] != 0;}));
-        $arrCodigoSectorialGasto = array_values(array_filter($arrRequest,function($e){return $e['sectorial_gasto'] != 0;}));
+        $arrCodigoSectorial = array_values(array_filter($arrRequest,fn($e) => $e['sectorial_detalle'] != 0));
+        $arrCodigoSectorialGasto = array_values(array_filter($arrRequest,fn($e) => $e['sectorial_gasto'] != 0));
     }else if($codSector == 22){
         $arrCodigoSectorial = mysqli_fetch_all(mysqli_query($linkbd, $sql), MYSQLI_ASSOC);
     }
@@ -829,8 +829,8 @@
                     $armadoNumero = "$sector.$programa.$subPrograma.$producto.$indicador-$d[bpin]-$d[meta]-$d[codFuente]";
                 }
             }
-            
-            
+
+
         }
 
         array_push($rubroActual, $armadoNumero);
@@ -855,14 +855,12 @@
     foreach ($rubroAcumulado as $item) {
         $codigo      = $item[0];
         $descripcion = $item[1];
-        $valor       = (double)$item[2];
+        $valor       = (float) $item[2];
 
-        if (!isset($resultado[$codigo])) {
-            $resultado[$codigo] = [
-                'descripcion' => $descripcion,
-                'total'       => 0
-            ];
-        }
+        $resultado[$codigo] ??= [
+            'descripcion' => $descripcion,
+            'total'       => 0
+        ];
 
         $resultado[$codigo]['total'] += $valor;
     }

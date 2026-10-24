@@ -135,18 +135,18 @@
 				
 					if($request > 0){
 						$this->model->insertDet($id,$arrData);
-						$arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
+						$arrResponse = ["status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request];
 						if(!in_array($usuarioActual, $usuariosHistorial) && $yearRetencion > 2025){
 							$this->model->insertPresupuesto($id,$dataCab['valorTotal'],$yearRetencion);
 							$this->model->insertComprobanteCab($id, $dataCab['objeto'], $dataCab['fechaSolicitud'], 43, $dataCab['valorTotal']);
 							$this->model->insertComprobanteDet($id, $dataCab, $arrData);
 						}	
 					}else{
-						$arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo.");
+						$arrResponse = ["status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo."];
 					}
 					
 				}else{
-                    $arrResponse = array("status"=>false,"msg"=>"No es posible anular, la fecha está bloqueada.");
+                    $arrResponse = ["status"=>false,"msg"=>"No es posible anular, la fecha está bloqueada."];
                 }
 				echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
 			}
@@ -188,13 +188,13 @@
 								$this->model->updateComprobanteCab($dataCab);
 								$this->model->insertComprobanteDet($id, $dataCab, $arrData);
 							}
-							$arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
+							$arrResponse = ["status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request];
 						}else{
-							$arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo.");
+							$arrResponse = ["status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo."];
 						}
 					}
 				}else{
-                    $arrResponse = array("status"=>false,"msg"=>"No es posible anular, la fecha está bloqueada.");
+                    $arrResponse = ["status"=>false,"msg"=>"No es posible anular, la fecha está bloqueada."];
                 }
 				echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
 			}
@@ -206,13 +206,13 @@
 				$intId = intval($_POST['codigo']);
 				$request = $this->model->selectEdit($intId); 
 				if(!empty($request)){
-					$arrResponse = array(
+					$arrResponse = [
 						"status"=>true,
 						"data"=>$request,
 						"consecutivos"=>getConsecutivos("tesoindustriaretenciones_cab","id")
-					);
+					];
 				}else{
-					$arrResponse = array("status"=>false,"consecutivo"=>searchConsec("tesoindustriaretenciones_cab","id")-1);
+					$arrResponse = ["status"=>false,"consecutivo"=>searchConsec("tesoindustriaretenciones_cab","id")-1];
 				}
 				echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
 			}
@@ -251,15 +251,15 @@
                         if(checkBlock($_SESSION['cedulausu'],$request['fecha'] )){
                             $request = $this->model->updateAnular($intConsecutivo);
                             if($request>0){
-                                $arrResponse = array("status"=>true,"msg"=>"El egreso se anuló correctamente.");
+                                $arrResponse = ["status"=>true,"msg"=>"El egreso se anuló correctamente."];
                             }else{
-                                $arrResponse = array("status"=>false,"msg"=>"El egreso no se ha podido anular, intente de nuevo.");
+                                $arrResponse = ["status"=>false,"msg"=>"El egreso no se ha podido anular, intente de nuevo."];
                             }
                         }else{
-                            $arrResponse = array("status"=>false,"msg"=>"No es posible anular, la fecha está bloqueada.");
+                            $arrResponse = ["status"=>false,"msg"=>"No es posible anular, la fecha está bloqueada."];
                         }
                     }else{
-                        $arrResponse = array("status"=>false,"msg"=>"No existe el egreso.");
+                        $arrResponse = ["status"=>false,"msg"=>"No existe el egreso."];
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }

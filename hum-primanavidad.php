@@ -205,8 +205,8 @@ date_default_timezone_set("America/Bogota");
 			}
 			//*** fin parametros de nomina *******					
 		}
-		$pf[] = array();
-		$pfcp = array();
+		$pf[] = [];
+		$pfcp = [];
 		switch ($_POST[tabgroup1]) {
 			case 1:
 				$check1 = 'checked';
@@ -270,9 +270,9 @@ date_default_timezone_set("America/Bogota");
 				<td class="saludo1">Periodo Liquidar:</td>
 				<?php
 				if (!$_POST[oculto]) {
-					$_POST[diast] = array();
-					$_POST[devengado] = array();
-					$_POST[empleados] = array();
+					$_POST[diast] = [];
+					$_POST[devengado] = [];
+					$_POST[empleados] = [];
 				}
 				$sqlr = "select *from admfiscales where vigencia='" . $vigusu . "'";
 				$resp = mysql_query($sqlr, $linkbd);
@@ -728,7 +728,7 @@ date_default_timezone_set("America/Bogota");
 						<?php
 						$co = "zebra1s";
 						$co2 = "zebra2s";
-						$tnov = array("g" => "Enfermedad General", "p" => "Enfermedad Profesional");
+						$tnov = ["g" => "Enfermedad General", "p" => "Enfermedad Profesional"];
 						$sqlr = "select *from humincapacidades where vigencia=$vigusu and mes=$_POST[periodo] and estado='S' ";
 						$res = mysql_query($sqlr, $linkbd);
 						$con = 1;

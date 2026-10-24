@@ -41,14 +41,14 @@ $objFont->setSize(15);
 $objFont->setBold(true); 
 $objFont->setUnderline(PHPExcel_Style_Font::UNDERLINE_SINGLE);
 $objFont->getColor()->setARGB( PHPExcel_Style_Color::COLOR_BLACK);
-$borders = array(
-      'borders' => array(
-        'allborders' => array(
+$borders = [
+      'borders' => [
+        'allborders' => [
           'style' => PHPExcel_Style_Border::BORDER_THIN,
-          'color' => array('argb' => 'FF000000'),
-        )
-      ),
-    );
+          'color' => ['argb' => 'FF000000'],
+        ]
+      ],
+    ];
     $objPHPExcel->getActiveSheet()->getStyle('A2:E2')->applyFromArray($borders);
 
 $objAlign=$objPHPExcel->getActiveSheet()->getStyle('A1')->getAlignment(); 
@@ -58,7 +58,7 @@ $objPHPExcel-> getActiveSheet()->getColumnDimension('A')->setWidth(15);
 $objPHPExcel-> getActiveSheet()->getColumnDimension('B')->setWidth(15);
 $objPHPExcel-> getActiveSheet()->getColumnDimension('C')->setWidth(50);
 $objPHPExcel-> getActiveSheet()->getColumnDimension('D')->setWidth(15);
-$objPHPExcel-> getActiveSheet()-> getStyle('D')->getAlignment()-> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,) );
+$objPHPExcel-> getActiveSheet()-> getStyle('D')->getAlignment()-> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,] );
 $objPHPExcel-> getActiveSheet()->getColumnDimension('E')->setWidth(20);
 $objWorksheet = $objPHPExcel->getActiveSheet();
 $objPHPExcel->setActiveSheetIndex(0)
@@ -80,7 +80,7 @@ for($x=0;$x<count($_POST[codUNSPSC]);$x++)
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(4,$i,$_POST[disponible][$x]);
     
     //$objPHPExcel->getActiveSheet()->getStyle("A$i:P$i")->applyFromArray($borders);
-    $objPHPExcel->getActiveSheet()->getStyle("A$i:E$i")->getAlignment()->applyFromArray(array('vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER,));
+    $objPHPExcel->getActiveSheet()->getStyle("A$i:E$i")->getAlignment()->applyFromArray(['vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER,]);
     $i+=1;
     $tot=$tot+$_POST[valtotal][$x];
 }
@@ -88,7 +88,7 @@ for($x=0;$x<count($_POST[codUNSPSC]);$x++)
 //----Propiedades de la hoja
 
 //$objPHPExcel->getActiveSheet()->getStyle("A$i:P$i")->getAlignment()->applyFromArray(array('horizontal' => PHPExcel_Style_Alignment::VERTICAL_CENTER,));
-$objPHPExcel->getActiveSheet()->getStyle('A2:E2')->getAlignment()->applyFromArray(array('horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_CENTER,));
+$objPHPExcel->getActiveSheet()->getStyle('A2:E2')->getAlignment()->applyFromArray(['horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_CENTER,]);
 $objPHPExcel->getActiveSheet()->setTitle('Gestion de inventario');
 $objPHPExcel->setActiveSheetIndex(0);
 

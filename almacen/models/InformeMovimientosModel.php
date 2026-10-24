@@ -63,9 +63,7 @@
 
             $resultados_combinados = array_merge($row_movimientos, $row_movimientos_no_contables);
 
-            usort($resultados_combinados, function($a, $b) {
-                return strtotime($a['fecha']) - strtotime($b['fecha']);
-            });
+            usort($resultados_combinados, fn($a, $b) => strtotime($a['fecha']) - strtotime($b['fecha']));
 
             return $resultados_combinados;
         }

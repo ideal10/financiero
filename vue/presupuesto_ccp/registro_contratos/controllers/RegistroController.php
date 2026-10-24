@@ -18,7 +18,7 @@
                 $arrData = json_decode($_POST['data'],true);
                 $arrCdp = json_decode($_POST['cdp'],true);
                 if(empty($arrData) || empty($arrCdp) || empty($_POST['contrato']) || empty($_POST['tercero'])){
-                    $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+                    $arrResponse = ["status"=>false,"msg"=>"Error de datos"];
                 }else{  
                     $strContrato = strtoupper(replaceChar(strClean($_POST['contrato'])));
                     $strAnexos = replaceChar(strClean($_POST['anexos']));
@@ -40,15 +40,15 @@
                         $this->insertDet($id,$arrData);
                         if($opcion == 1){
                             insertAuditoria("ccpet_auditoria","ccpet_funciones_id",2,"Crear",$request,"Registro de contrato","ccpet_funciones");
-                            $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
+                            $arrResponse = ["status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request];
                         }else{
                             insertAuditoria("ccpet_auditoria","ccpet_funciones_id",2,"Editar",$intConsecutivo,"Registro de contrato","ccpet_funciones");
-                            $arrResponse = array("status"=>true,"msg"=>"Datos actualizados correctamente.");
+                            $arrResponse = ["status"=>true,"msg"=>"Datos actualizados correctamente."];
                         }
                     }else if($request =="existe"){
-                        $arrResponse = array("status"=>false,"msg"=>"La disponibilidad ya pertenece a un registro de contrato, intente con otro o anule el registro que lo usa.");
+                        $arrResponse = ["status"=>false,"msg"=>"La disponibilidad ya pertenece a un registro de contrato, intente con otro o anule el registro que lo usa."];
                     }else{
-                        $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo.");
+                        $arrResponse = ["status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo."];
                     }
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -60,14 +60,14 @@
                 $intId = intval($_POST['codigo']);
                 $request = $this->selectEdit($intId);
                 if(!empty($request)){
-                    $arrResponse = array(
+                    $arrResponse = [
                         "data" => $request,
                         "status"=>true,
                         "terceros"=>getTerceros(),
                         "cdps"=>$this->selectCdps(),
-                        "consecutivos"=>getConsecutivos("ccp_registro_contrato","id"));
+                        "consecutivos"=>getConsecutivos("ccp_registro_contrato","id")];
                 }else{
-                    $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("ccp_registro_contrato ","id")-1);
+                    $arrResponse = ["status"=>false,"consecutivo"=>searchConsec("ccp_registro_contrato ","id")-1];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -92,9 +92,9 @@
                 $request = $this->updateStatus($id);
                 if($request == 1){
                     insertAuditoria("ccpet_auditoria","ccpet_funciones_id",2,"Anular",$id,"Registro de contrato","ccpet_funciones");
-                    $arrResponse = array("status"=>true);
+                    $arrResponse = ["status"=>true];
                 }else{
-                    $arrResponse = array("status"=>false,"msg"=>"Error");
+                    $arrResponse = ["status"=>false,"msg"=>"Error"];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }

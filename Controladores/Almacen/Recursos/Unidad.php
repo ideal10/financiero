@@ -77,8 +77,8 @@
         //Metodos
         public function getInitialData() {
             if(!empty($_SESSION)){
-                $arrResponse = array(      
-                );
+                $arrResponse = [      
+                ];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -95,9 +95,9 @@
                     $request = $this->model->insertUnidad($params);
 
                     if ($request > 0) {
-                        $arrResponse = array("status"=>true,"msg"=>"Proceso guardado con exito","id"=>$request);
+                        $arrResponse = ["status"=>true,"msg"=>"Proceso guardado con exito","id"=>$request];
                     } else {
-                        $arrResponse = array("status"=>false,"msg"=>"Ocurrio un error al guardar");
+                        $arrResponse = ["status"=>false,"msg"=>"Ocurrio un error al guardar"];
                     }
                     
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -113,16 +113,16 @@
                     $request = $this->model->selectUnidadView($id);
 
                     if (!empty($request)) {
-                        $arrResponse = array(
+                        $arrResponse = [
                             "status" => true,
                             "arr_data" => $request,
                             "consecutivos" => getConsecutivos('alm_unidad', 'id')
-                        );
+                        ];
                     } else {
-                        $arrResponse = array(
+                        $arrResponse = [
                             "status" => false,
                             "msg" => "Información no encontrada"
-                        );
+                        ];
                     }
                     
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -143,9 +143,9 @@
                     $request = $this->model->updateUnidad($params);
 
                     if ($request) {
-                        $arrResponse = array("status"=>true,"msg"=>"Proceso actualizado con exito");
+                        $arrResponse = ["status"=>true,"msg"=>"Proceso actualizado con exito"];
                     } else {
-                        $arrResponse = array("status"=>false,"msg"=>"Ocurrio un error al guardar");
+                        $arrResponse = ["status"=>false,"msg"=>"Ocurrio un error al guardar"];
                     }
 
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -156,9 +156,9 @@
 
         public function getSearch() {
             if(!empty($_SESSION)){
-                $arrResponse = array(
+                $arrResponse = [
                     "data" => $this->model->selectAllUnidades()
-                );
+                ];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -170,12 +170,12 @@
 
                 if ($this->model->existUnidad($id) == false) {
                     if ($this->model->deleteUnidad($id) == "ok") {
-                        $arrResponse = array("status"=>true,"msg"=>"Unidad ha sido eliminada");    
+                        $arrResponse = ["status"=>true,"msg"=>"Unidad ha sido eliminada"];    
                     } else {
-                        $arrResponse = array("status"=>false,"msg"=>"Error al eliminar unidad");    
+                        $arrResponse = ["status"=>false,"msg"=>"Error al eliminar unidad"];    
                     }
                 } else {
-                    $arrResponse = array("status"=>false,"msg"=>"Ya existen articulos creados con esta unidad de medida");
+                    $arrResponse = ["status"=>false,"msg"=>"Ya existen articulos creados con esta unidad de medida"];
                 }
 
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);

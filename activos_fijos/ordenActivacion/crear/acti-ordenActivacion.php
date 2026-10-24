@@ -9,7 +9,7 @@
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 
-    $out = array('error' => false);
+    $out = ['error' => false];
 
     $action = "show";
 
@@ -49,7 +49,7 @@
 
     if ($action == "datosIniciales") {
 
-        $origenes = array();
+        $origenes = [];
 
         $sqlOrigenes = "SELECT * FROM acti_origenes";
         $resOrigenes = mysqli_query($linkbd, $sqlOrigenes);
@@ -60,7 +60,7 @@
 
         $out['origenes'] = $origenes;
 
-        $clases = array();
+        $clases = [];
 
         $sqlClase = "SELECT codigo, nombre FROM actipo WHERE niveluno = '0' AND estado = 'S'";
 		$resClase = mysqli_query($linkbd,$sqlClase);
@@ -72,7 +72,7 @@
         $out['clases'] = $clases;
 
 
-        $prototipos = array();
+        $prototipos = [];
 
         $sqlPrototipo = "SELECT id, nombre FROM acti_prototipo WHERE estado = 'S'";
         $resPrototipo = mysqli_query($linkbd, $sqlPrototipo);
@@ -83,7 +83,7 @@
 
         $out['prototipos'] = $prototipos;
 
-        $dependencias = array();
+        $dependencias = [];
 
         $sqlDependencia = "SELECT codarea, nombrearea FROM planacareas WHERE estado = 'S'";
         $resDependencia = mysqli_query($linkbd, $sqlDependencia);
@@ -94,7 +94,7 @@
 
         $out['dependencias'] = $dependencias;
 
-        $ubicaciones = array();
+        $ubicaciones = [];
         
         $sqlUbicaciones = "SELECT id_cc, nombre FROM actiubicacion WHERE estado = 'S' ORDER BY CONVERT(id_cc, INT) ASC";
         $resUbicaciones = mysqli_query($linkbd, $sqlUbicaciones);
@@ -105,7 +105,7 @@
 
         $out['ubicaciones'] = $ubicaciones;
 
-        $centroCostos = array();
+        $centroCostos = [];
 
         $sqlCentroCosto = "SELECT id_cc, nombre FROM centrocosto WHERE estado = 'S'";
         $resCentroCosto = mysqli_query($linkbd, $sqlCentroCosto);
@@ -116,7 +116,7 @@
 
         $out['centroCostos'] = $centroCostos;
 
-        $disposiciones = array();
+        $disposiciones = [];
 
         $sqlDisposicion = "SELECT id, nombre FROM acti_disposicionactivos WHERE estado = 'S' ";
         $resDisposicion = mysqli_query($linkbd, $sqlDisposicion);
@@ -136,8 +136,8 @@
     }
 
     if ($action == "buscarRegistrosPresupuestales") {
-        $registros = array();
-        $documentos = array();
+        $registros = [];
+        $documentos = [];
 
         $vigencia = $f[3];
         $destinoCompra = "02";
@@ -172,8 +172,8 @@
 
     if ($action == "buscarSalidaAlmacen") {
 
-        $registros = array();
-        $documentos = array();
+        $registros = [];
+        $documentos = [];
         $fecha = $_POST["fecha"];
 
         $sqlDocumentos = "SELECT documento, SUM(valor) FROM acticrearact WHERE origen = 4 AND estado = 'S' GROUP BY documento";
@@ -237,13 +237,13 @@
 
     if ($action == "buscarTerceros") {
 
-        $terceros = array();
+        $terceros = [];
 
         $sqlTercero = "SELECT nombre1, nombre2, apellido1, apellido2, cedulanit, razonsocial, tipodoc FROM terceros WHERE estado = 'S'";
         $resTercero = mysqli_query($linkbd, $sqlTercero);
         while ($rowTerceros = mysqli_fetch_row($resTercero)) {
             
-            $temporal = array();
+            $temporal = [];
 
             if ($rowTerceros[6] == "31") {
 
@@ -270,7 +270,7 @@
         $resTercero = mysqli_query($linkbd, $sqlTercero);
         while ($rowTerceros = mysqli_fetch_row($resTercero)) {
             
-            $temporal = array();
+            $temporal = [];
 
             if ($rowTerceros[6] == "31") {
 
@@ -372,8 +372,8 @@
                 $fechaActivacion =  $_POST["activosGuardar"][$i][16];
                 $unidadMedida = $_POST['activosGuardar'][$i][17];
                 $numeroMeses = $_POST['activosGuardar'][$i][19];
-                $valorDesmantelamiento = (double) $_POST["activosGuardar"][$i][23];
-                $valorSalvamento = (double) $_POST["activosGuardar"][$i][24];
+                $valorDesmantelamiento = (float) $_POST["activosGuardar"][$i][23];
+                $valorSalvamento = (float) $_POST["activosGuardar"][$i][24];
                 if ($_POST['activosGuardar'][$i][18] == true) {
                     $bloque = 1;
                     $valorDepreciarMensual = 0;
@@ -430,7 +430,7 @@
     if ($action == "buscaOrdenes") {
         $fechaReversion = $_POST['fechaReversion'];
 
-        $ordenes = array();
+        $ordenes = [];
 
         $sqlCab = "SELECT CAB.codigo, CAB.fechareg, CAB.origen, CAB.documento, CAB.valor FROM acticrearact AS CAB WHERE CAB.fechareg <= '$fechaReversion' AND CAB.estado = 'S' ORDER BY CAB.codigo DESC";
         $resCab = mysqli_query($linkbd, $sqlCab);
@@ -445,13 +445,13 @@
     if ($action == "buscaOrdenesDet") {
 
         $orden = $_POST['orden'];
-        $activos = array();
+        $activos = [];
 
         $sqlActivos = "SELECT CAB.codigo, CAB.origen, DET.placa, DET.nombre, CAB.fechareg, DET.clasificacion, DET.grupo, DET.tipo, DET.prototipo, DET.area, DET.ubicacion, DET.cc, DET.dispoact, DET.valor, DET.referencia, DET.modelo, DET.serial, DET.estadoactivo, DET.fechacom, DET.fechact, DET.unidadmed, DET.bloque, DET.saldomesesdep, DET.foto, DET.ficha FROM acticrearact_det AS DET INNER JOIN acticrearact AS CAB ON CAB.codigo = DET.codigo WHERE CAB.estado = 'S' AND CAB.codigo = '$orden' AND DET.codigo = '$orden' ORDER BY CAST(DET.codigo AS unsigned) DESC";
         $resActivos = mysqli_query($linkbd, $sqlActivos);
         while ($rowActivos = mysqli_fetch_row($resActivos)) {
 
-            $datos = array();
+            $datos = [];
 
             $fechaCompra = date("d/m/Y", strtotime($rowActivos[18]));
             $fechaActivacion = date("d/m/Y", strtotime($rowActivos[19]));

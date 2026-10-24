@@ -5,7 +5,7 @@
         private $formato;
         private $fuentes;
 
-        function __construct(){
+        public function __construct(){
             $this->formato = 1;
             parent::__construct();
         }
@@ -76,8 +76,8 @@
 
                 $req['fut_codigo'] = $codigoFut['codigo'];
                 $req['fut_nombre'] = $codigoFut['nombre'];
-                $req['fut_codigo_fuente'] = isset($fuente['codigo']) ? $fuente['codigo'] : "0";
-                $req['fut_nombre_fuente'] = isset($fuente['nombre']) ? $fuente['nombre'] : "NO APLICA";
+                $req['fut_codigo_fuente'] = $fuente['codigo'] ?? "0";
+                $req['fut_nombre_fuente'] = $fuente['nombre'] ?? "NO APLICA";
                 /* $req['contrato_modalidad'] = $contrato[''] */
             }
 

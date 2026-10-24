@@ -55,7 +55,7 @@ try {
     if ($row) {
         $tercero = terceroToArray($row);
     }
-} catch (\Throwable $e) {
+} catch (\Throwable) {
     // financiero database unavailable: report an empty result, matching AMS's own graceful-degradation contract.
 }
 

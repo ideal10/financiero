@@ -220,7 +220,7 @@ ini_set('max_execution_time', 5000);
 		$sqlr = "select *from tesotasainteres where vigencia=" . $vigusu;
 		$res = mysqli_query($linkbd, $sqlr);
 		$r = mysqli_fetch_row($res);
-		$tasam = array();
+		$tasam = [];
 		$tasam[0] = $r[14];
 		$tasam[1] = $r[15];
 		$tasam[2] = $r[16];
@@ -423,10 +423,10 @@ ini_set('max_execution_time', 5000);
 					if ($_POST['tipov'] != "") {
 						$criterio3 = " and tesoprediosavaluos.pago='$_POST[tipov]' ";
 					}
-					$_POST['dcuentas'] = array();
-					$_POST['dncuentas'] = array();
-					$_POST['dtcuentas'] = array();
-					$_POST['dvalores'] = array();
+					$_POST['dcuentas'] = [];
+					$_POST['dncuentas'] = [];
+					$_POST['dtcuentas'] = [];
+					$_POST['dvalores'] = [];
 					$sqlr = "SELECT * FROM tesoparametros ";
 					$res = mysqli_query($linkbd, $sqlr);
 					$row = mysqli_fetch_row($res);
@@ -596,7 +596,7 @@ ini_set('max_execution_time', 5000);
 					$sqlr = "select * from tesotasainteres where vigencia=" . $vigusu;
 					$res = mysqli_query($linkbd, $sqlr);
 					$r = mysqli_fetch_row($res);
-					$tasam = array();
+					$tasam = [];
 					$tasam[0] = $r[14];
 					$tasam[1] = $r[15];
 					$tasam[2] = $r[16];
@@ -647,10 +647,10 @@ ini_set('max_execution_time', 5000);
 						$_POST['tot'] = $rowot[1];
 						echo "<script>document.form2.ord.value=$rowot[0];document.form2.tot.value=$rowot[1];</script>";
 
-						$_POST['dcuentas'] = array();
-						$_POST['dncuentas'] = array();
-						$_POST['dtcuentas'] = array();
-						$_POST['dvalores'] = array();
+						$_POST['dcuentas'] = [];
+						$_POST['dncuentas'] = [];
+						$_POST['dtcuentas'] = [];
+						$_POST['dvalores'] = [];
 						$sqlr = "select * from tesopredios where cedulacatastral='$codcatastral' and ord='$_POST[ord]' and tot='$_POST[tot]'";
 						$res = mysqli_query($linkbd, $sqlr);
 						while ($row = mysqli_fetch_row($res)) {
@@ -774,8 +774,8 @@ ini_set('max_execution_time', 5000);
 						$valoringresos = 0;
 						$sidescuentos = 0;
 						//****buscar en el concepto del ingreso *******
-						$intereses = array();
-						$valoringreso = array();
+						$intereses = [];
+						$valoringreso = [];
 						//Inicializando intereses a cero
 						$intereses[0] = 0;
 						$intereses[1] = 0;

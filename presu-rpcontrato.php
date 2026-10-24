@@ -231,11 +231,11 @@ date_default_timezone_set("America/Bogota");
 		}
 	}
 	if ($_POST[chacuerdo] == '2') {
-		$_POST[dcuentas] = array();
-		$_POST[dncuetas] = array();
-		$_POST[dingresos] = array();
-		$_POST[dcdpgastos] = array();
-		$_POST[dgastos] = array();
+		$_POST[dcuentas] = [];
+		$_POST[dncuetas] = [];
+		$_POST[dingresos] = [];
+		$_POST[dcdpgastos] = [];
+		$_POST[dgastos] = [];
 		$_POST[diferencia] = 0;
 		$_POST[cuentagas] = 0;
 		$_POST[cuentaing] = 0;
@@ -292,7 +292,7 @@ date_default_timezone_set("America/Bogota");
 									$fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 									$_POST[fechacdp] = $fechaf;
 									$_POST[objeto] = $row[7];
-									$_POST[valorrp] = $$_POST[saldocdp];
+									$_POST[valorrp] = ${$_POST}[saldocdp];
 								}
 								echo "<option value='$row[2]' SELECTED>$row[2]</option>";
 							} else {
@@ -369,11 +369,11 @@ date_default_timezone_set("America/Bogota");
 				</tr>
 				<?php
 				if ($_POST[oculto] == 1) {
-					$_POST[dcuentas] = array();
-					$_POST[dncuentas] = array();
-					$_POST[dgastos] = array();
-					$_POST[dfuentes] = array();
-					$_POST[dcfuentes] = array();
+					$_POST[dcuentas] = [];
+					$_POST[dncuentas] = [];
+					$_POST[dgastos] = [];
+					$_POST[dfuentes] = [];
+					$_POST[dcfuentes] = [];
 					$sqlr = "Select * from pptocdp_detalle  where estado='S' and vigencia=$_POST[vigencia] and consvigencia=$_POST[numerocdp]  order by consvigencia";
 					$resp = mysql_query($sqlr, $linkbd);
 					while ($row = mysql_fetch_row($resp)) {

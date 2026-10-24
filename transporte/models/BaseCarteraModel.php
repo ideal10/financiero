@@ -14,7 +14,7 @@
         private $strBuscar;
         private $intInicio;
         private $intVigencia;
-        function __construct(){
+        public function __construct(){
             parent::__construct();
         }
         public function selectVigencias(){
@@ -62,7 +62,7 @@
             $totalPages = intval($totalRecords > 0 ? ceil($totalRecords/$this->intPaginas) : 0);
             $totalPages = $totalPages == 0 ? 1 : $totalPages;
             $request = $this->select_all($sql);
-            return array("data"=>$request,"total"=>$totalPages);
+            return ["data"=>$request,"total"=>$totalPages];
         }
         public function insertCarroceria($intIdCarroceria,$strCarroceria){
             $sql = "SELECT * FROM trans_caracterizacion_carroceria WHERE id = $intIdCarroceria";

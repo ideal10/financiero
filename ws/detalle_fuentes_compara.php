@@ -18,8 +18,8 @@ $tabla='<table width="100%" class="titulos2" >
 	</tr>';
 	$j=$vigenciai;
 	for($i=$vigenciai;$i<=$vigenciaf;$i++){
-		$arreglo=Array();
-		$arregloplan=Array();
+		$arreglo=[];
+		$arregloplan=[];
 		$sql1="SELECT cuenta,valor,vigencia FROM planfuentes WHERE vigencia='$i' AND meta='$meta' ";
 	    $result=mysql_query($sql1, $linkbd);
 		while($row=mysql_fetch_array($result)){
@@ -56,7 +56,7 @@ $tabla='<table width="100%" class="titulos2" >
 	
 $tabla.='</table>';
 	
-$data_row = array('detalle'=>$tabla);
+$data_row = ['detalle'=>$tabla];
 header('Content-Type: application/json');
 echo json_encode($data_row);
 

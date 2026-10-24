@@ -112,13 +112,13 @@
         define("CABECERA",$data['cabecera']);
         define("CONTRIBUYENTE",$data['cabecera']['contribuyente']);
         define("REVISOR",$data['cabecera']['revisor']);
-        define("TIPOPERSONA",array(1=>"Natural",2=>"Jurídica"));
-        define("TIPOREGIMEN",array(1=>"Responsable de IVA",2=>"No responsable de IVA"));
-        define("TIPOMATRICULA",array(1=>"Común",2=>"Simple"));
+        define("TIPOPERSONA",[1=>"Natural",2=>"Jurídica"]);
+        define("TIPOREGIMEN",[1=>"Responsable de IVA",2=>"No responsable de IVA"]);
+        define("TIPOMATRICULA",[1=>"Común",2=>"Simple"]);
         define("REPRESENTANTES",$data['representantes']);
         define("ACTIVIDADES",$data['actividades']);
         define("ESTABLECIMIENTOS",$data['establecimientos']);
-        define("TIPODOC",array(
+        define("TIPODOC",[
             12=>"Tarjeta de Identidad",
             21=>"Tarjeta de Extranjeria",
             11=>"Registro Civil de Nacimiento",
@@ -126,8 +126,8 @@
             22=>"Cedula Extranjera",
             31=>"NIT",
             41=>"Pasaporte"
-        ));
-        $arrEstado = array("S"=>"Inscripción de matrícula","A"=>"Actualización de matrícula","N"=>"Cancelación de matrícula");
+        ]);
+        $arrEstado = ["S"=>"Inscripción de matrícula","A"=>"Actualización de matrícula","N"=>"Cancelación de matrícula"];
         $pdf = new MYPDF('P','mm','Letter', true, 'iso-8859-1', false);
         $pdf->SetDocInfoUnicode (true);
         // set document information
@@ -142,9 +142,9 @@
         $pdf->SetFooterMargin(17);// set margins
         $pdf->SetAutoPageBreak(TRUE, 20);// set auto page breaks
         // set some language-dependent strings (optional)
-        if (@file_exists(dirname(__FILE__).'/lang/spa.php'))
+        if (@file_exists(__DIR__.'/lang/spa.php'))
         {
-            require_once(dirname(__FILE__).'/lang/spa.php');
+            require_once(__DIR__.'/lang/spa.php');
             $pdf->setLanguageArray($l);
         }
         $pdf->AddPage();

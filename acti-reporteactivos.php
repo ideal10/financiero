@@ -342,7 +342,7 @@ if (!isset($_POST['clasificacion'])) {
 					$con = 1;
 					$co = "zebra1";
 					$co2 = 'zebra2';
-					$cuentas[] = array();
+					$cuentas[] = [];
 					$sumavalor = 0;
 					$sumavalordep = 0;
 					$sumaxvalordep = 0;

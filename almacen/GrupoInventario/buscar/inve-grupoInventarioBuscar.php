@@ -34,7 +34,7 @@
                 FROM almgrupoinv
             WHERE (nombre LIKE '$search%' OR codigo LIKE '$search%') AND estado ='S' ORDER BY codigo DESC LIMIT $startRows, $perPage")->fetch_assoc()['total']);
             $totalPages = $totalRows > 0 ? ceil($totalRows/$perPage) : 1;
-            $arrResponse = array("status"=>true,"data"=>$request,"total"=>$totalRows,"total_pages"=>$totalPages);
+            $arrResponse = ["status"=>true,"data"=>$request,"total"=>$totalRows,"total_pages"=>$totalPages];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             die();
         }

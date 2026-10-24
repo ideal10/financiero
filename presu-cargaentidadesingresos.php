@@ -248,7 +248,7 @@ date_default_timezone_set("America/Bogota");
 									<td class='titulos'>TOTAL RECAUDO</td>
 									<td class='titulos'>SALDO POR RECAUDAR</td>
 								</tr>";
-						$cuentachipno = array();
+						$cuentachipno = [];
 						$co = 'saludo1a';
 						$co2 = 'saludo2';
 						$sumdeb = 0;

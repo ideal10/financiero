@@ -10,7 +10,7 @@ class PDF extends FPDF
 {
 
 //Cabecera de página
-function Header()
+public function Header()
 {	
     //Parte Izquierda
     $this->Image('imagenes/eng.jpg',18,12,38,20);
@@ -27,7 +27,7 @@ function Header()
     $this->Cell(0.1);
     $this->Cell(50,5,''.$_POST[nit],0,0,'C'); //Cuadro Izquierda
 
-	
+
     //*****************************************************************************************************************************
 	$this->SetFont('Arial','B',14);
 	$this->SetY(10);
@@ -40,12 +40,12 @@ function Header()
     $this->Cell(149,25,''.$_POST[adre],0,0,'C'); 
 	//************************************
     $this->SetFont('Arial','B',10);
-	
+
 	$this->SetY(29);
     $this->Cell(161.1);
 	$this->Cell(38,12,'','TL',0,'L');
-	
-	
+
+
 	$this->SetY(30);
     $this->Cell(162);
 	$this->Cell(35,5,'VIGENCIA : '.$_POST[vigencia],0,0,'L');
@@ -60,7 +60,7 @@ function Header()
 
 
 //********************************************************************************************************************************
-		
+
 	$this->line(10.1,42,209,42);
 	$this->RoundedRect(10,43, 199, 5, 1.2,'' );
 	$this->SetFont('Arial','B',10);
@@ -78,11 +78,11 @@ function Header()
 			$this->Cell(38,5,'CONTRACREDITO',0,1,'C');
 			$this->line(10.1,49,209,49);
 				$this->ln(2);
-			
+
 //***********************************************************************************************************************************
 }
 //Pie de página
-function Footer()
+public function Footer()
 {
 
     $this->SetY(-15);

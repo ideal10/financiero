@@ -10,7 +10,7 @@ $rowjn =mysql_fetch_row(mysql_query($sqlrjn,$linkbd));
 $jnomina=ucwords(strtolower($rowjn[0]));
 date_default_timezone_set("America/Bogota");
 class PDF extends FPDF{
-	function Header(){//Cabecera de página************************************************************
+	public function Header(){//Cabecera de página************************************************************
 	  	$linkbd=conectar_bd();	
 		$sqlr="select *from configbasica where estado='S'";
 		$res=mysql_query($sqlr,$linkbd);
@@ -19,7 +19,7 @@ class PDF extends FPDF{
 		  $rs=$row[1];
 	 	}
 		$detalles='Relación Descuentos de Nómina periodo laborado '.$_POST[pdfmes].' del '.$_POST[pdfvigen];
-		
+
 		//Parte Izquierda
 		$this->Image('imagenes/eng.jpg',23,10,25,25);
 		$this->SetFont('Arial','B',10);
@@ -66,32 +66,32 @@ class PDF extends FPDF{
 		$this->SetFont('times','B',10);
 		$this->ln(12);
 	}
-	function Footer(){
+	public function Footer(){
 		$this->SetY(-15);
 		$this->SetFont('Arial','I',8);
 		$this->Cell(0,10,'Impreso por: Software SPID - G&C Tecnoinversiones SAS. - Pagina '.$this->PageNo().' de 1',0,0,'R');  	
 	}
 
 //MULTICOLUMNA
-	var $widths;
-	var $aligns;
+	public $widths;
+	public $aligns;
 
-	function SetWidths($w){
+	public function SetWidths($w){
 		//Set the array of column widths
 		$this->widths=$w;
 	}
 
-	function SetAligns($a){
+	public function SetAligns($a){
 		//Set the array of column alignments
 		$this->aligns=$a;
 	}
 
-	function fill($f){
+	public function fill($f){
 		//juego de arreglos de relleno
 		$this->fill=$f;
 	}
 
-	function Row($data, $item){
+	public function Row($data, $item){
 		//Calculate the height of the row
 		$nb=0;
 		for($i=0;$i<count($data);$i++)
@@ -102,7 +102,7 @@ class PDF extends FPDF{
 		//Draw the cells of the row
 		for($i=0;$i<count($data);$i++){
 			$w=$this->widths[$i];
-			$a=isset($this->aligns[$i]) ? $this->aligns[$i] : 'L';
+			$a=$this->aligns[$i] ?? 'L';
 			//Save the current position
 			$x=$this->GetX();
 			$y=$this->GetY();
@@ -125,13 +125,13 @@ class PDF extends FPDF{
 		$this->Ln($h);
 	}
 
-	function CheckPageBreak($h){
+	public function CheckPageBreak($h){
 		//If the height h would cause an overflow, add a new page immediately
 		if($this->GetY()+$h>$this->PageBreakTrigger)
 			$this->AddPage($this->CurOrientation);
 		}
 
-	function NbLines($w,$txt){
+	public function NbLines($w,$txt){
 		//Computes the number of lines a MultiCell of width w will take
 		$cw=&$this->CurrentFont['cw'];
 		if($w==0)
@@ -237,22 +237,22 @@ class PDF extends FPDF{
     $pdf->Cell(24,5,'DESCUENTOS',0,1,'C');
 
 	//MULTICOLUMNAS CONCEPTOS
-	$pdf->SetWidths(array(5,105,30,55));
-	$pdf->SetAligns(array('L','L','R','R'));
+	$pdf->SetWidths([5,105,30,55]);
+	$pdf->SetAligns(['L','L','R','R']);
 	$fill1='245,245,245';
 	$fill2='255,255,255';
-	$pdf->fill(array(1, 0));
+	$pdf->fill([1, 0]);
 
 	$pdf->SetFont('Times','',10);
 	$pdf->Ln(1);
 	$suming=0;
 	$sumegr=0;
 
-	$pdf->Row(array('','Salario Básico','$'.number_format($_POST[pdfsalbasico],2),'$'.number_format(0,2)),0);
-	$pdf->Row(array('','Salud','$'.number_format(0,2),'$'.number_format($_POST[pdfsalud],2)),5);
-	$pdf->Row(array('','Pensión','$'.number_format(0,2),'$'.number_format($_POST[pdfpension],2)),6);
-	$pdf->Row(array('','Fondo de Solidaridad','$'.number_format(0,2),'$'.number_format($_POST[pdffondos],2)),7);
-	$pdf->Row(array('','Retención en la Fuente','$'.number_format(0,2),'$'.number_format($_POST[pdfrete],2)),8);
+	$pdf->Row(['','Salario Básico','$'.number_format($_POST[pdfsalbasico],2),'$'.number_format(0,2)],0);
+	$pdf->Row(['','Salud','$'.number_format(0,2),'$'.number_format($_POST[pdfsalud],2)],5);
+	$pdf->Row(['','Pensión','$'.number_format(0,2),'$'.number_format($_POST[pdfpension],2)],6);
+	$pdf->Row(['','Fondo de Solidaridad','$'.number_format(0,2),'$'.number_format($_POST[pdffondos],2)],7);
+	$pdf->Row(['','Retención en la Fuente','$'.number_format(0,2),'$'.number_format($_POST[pdfrete],2)],8);
 	$suming=$_POST[pdfdeveng]+$_POST[pdfauxali]+$_POST[pdfauxtran]+$_POST[pdfhorax];
 	$sumegr=$_POST[pdfsalud]+$_POST[pdfpension]+$_POST[pdffondos]+$_POST[pdfrete];
 	$sqlr="SELECT hp.descripcion,hp.ncta,hr.ncuotas,hr.valorcuota FROM humnominaretenemp hp, humretenempleados hr WHERE hp.id_nom='$_POST[pdfidnom]' AND hp.cedulanit='$_POST[pdftercero]' AND hr.id=hp.id ORDER BY hr.id";
@@ -263,13 +263,13 @@ class PDF extends FPDF{
 		$sumegr+=$row[3];
 		if ($cont%2==0){$pdf->SetFillColor(245,245,245);}
 		else{$pdf->SetFillColor(255,255,255);}
-		$pdf->Row(array('',ucwords(strtolower($row[0])).' '.$row[1].' de '.$row[2],'$'.number_format(0,2),'$'.number_format($row[3],2)),$cont);
+		$pdf->Row(['',ucwords(strtolower($row[0])).' '.$row[1].' de '.$row[2],'$'.number_format(0,2),'$'.number_format($row[3],2)],$cont);
 		$cont=$cont+1;
 		$interv=$interv+4.5;
 	}
 	$interv=$interv+4.5;
 	$pdf->line(10,106+$interv,209,106+$interv);
-	$pdf->Row(array('','','$'.number_format($suming,2),'$'.number_format($sumegr,2)),1);
+	$pdf->Row(['','','$'.number_format($suming,2),'$'.number_format($sumegr,2)],1);
 	$pdf->line(10,127+$interv,110,127+$interv);
 	$pdf->SetFont('Arial','I',8);
 	$pdf->SetY(128+$interv);

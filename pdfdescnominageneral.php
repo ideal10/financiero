@@ -5,7 +5,7 @@ require('comun.inc');
 require"funciones.inc";
 session_start();
 class PDF extends FPDF{
-	function Footer(){
+	public function Footer(){
 		$linkbd=conectar_bd();
 		$criterio="";
 		$criterio2="";
@@ -19,25 +19,25 @@ class PDF extends FPDF{
 		$this->Cell(0,10,'Impreso por: Software SPID - G&C Tecnoinversiones SAS. - Pagina '.$this->PageNo().' de '.$ntrgr,0,0,'R'); 	
 	}
 //MULTICOLUMNA
-	var $widths;
-	var $aligns;
+	public $widths;
+	public $aligns;
 
-	function SetWidths($w){
+	public function SetWidths($w){
 		//Set the array of column widths
 		$this->widths=$w;
 	}
 
-	function SetAligns($a){
+	public function SetAligns($a){
 		//Set the array of column alignments
 		$this->aligns=$a;
 	}
 
-	function fill($f){
+	public function fill($f){
 		//juego de arreglos de relleno
 		$this->fill=$f;
 	}
 
-	function Row($data, $item){
+	public function Row($data, $item){
 		//Calculate the height of the row
 		$nb=0;
 		for($i=0;$i<count($data);$i++)
@@ -48,7 +48,7 @@ class PDF extends FPDF{
 		//Draw the cells of the row
 		for($i=0;$i<count($data);$i++){
 			$w=$this->widths[$i];
-			$a=isset($this->aligns[$i]) ? $this->aligns[$i] : 'L';
+			$a=$this->aligns[$i] ?? 'L';
 			//Save the current position
 			$x=$this->GetX();
 			$y=$this->GetY();
@@ -71,13 +71,13 @@ class PDF extends FPDF{
 		$this->Ln($h);
 	}
 
-	function CheckPageBreak($h){
+	public function CheckPageBreak($h){
 		//If the height h would cause an overflow, add a new page immediately
 		if($this->GetY()+$h>$this->PageBreakTrigger)
 			$this->AddPage($this->CurOrientation);
 		}
 
-	function NbLines($w,$txt){
+	public function NbLines($w,$txt){
 		//Computes the number of lines a MultiCell of width w will take
 		$cw=&$this->CurrentFont['cw'];
 		if($w==0)
@@ -258,8 +258,8 @@ while ($rowg =mysql_fetch_row($respg)){
 	$pdf->Cell(24,5,'DESCUENTOS',0,1,'C');
 			
 	//MULTICOLUMNAS CONCEPTOS
-	$pdf->SetWidths(array(5,105,30,55));
-	$pdf->SetAligns(array('L','L','R','R'));
+	$pdf->SetWidths([5,105,30,55]);
+	$pdf->SetAligns(['L','L','R','R']);
 
 	$pdf->SetFont('Times','',10);
 	$pdf->SetFillColor(245,245,245);
@@ -267,11 +267,11 @@ while ($rowg =mysql_fetch_row($respg)){
 	$suming=0;
 	$sumegr=0;
 
-		$pdf->Row(array('','Salario Básico','$'.number_format($rowg[10],2),'$'.number_format(0,2)),0);
-		$pdf->Row(array('','Salud','$'.number_format(0,2),'$'.number_format($rowg[12],2)),5);
-		$pdf->Row(array('','Pensión','$'.number_format(0,2),'$'.number_format($rowg[13],2)),6);
-		$pdf->Row(array('','Fondo de Solidaridad','$'.number_format(0,2),'$'.number_format($rowg[14],2)),7);
-		$pdf->Row(array('','Retención en la Fuente','$'.number_format(0,2),'$'.number_format($rowg[15],2)),8);
+		$pdf->Row(['','Salario Básico','$'.number_format($rowg[10],2),'$'.number_format(0,2)],0);
+		$pdf->Row(['','Salud','$'.number_format(0,2),'$'.number_format($rowg[12],2)],5);
+		$pdf->Row(['','Pensión','$'.number_format(0,2),'$'.number_format($rowg[13],2)],6);
+		$pdf->Row(['','Fondo de Solidaridad','$'.number_format(0,2),'$'.number_format($rowg[14],2)],7);
+		$pdf->Row(['','Retención en la Fuente','$'.number_format(0,2),'$'.number_format($rowg[15],2)],8);
 		$suming=$rowg[5]+$rowg[6]+$rowg[7]+$rowg[11];
 		$sumegr=$rowg[12]+$rowg[13]+$rowg[14]+$rowg[15];
 		$sqlr="SELECT hp.descripcion,hp.ncta,hr.ncuotas,hr.valorcuota FROM humnominaretenemp hp, humretenempleados hr WHERE hp.id_nom='$rowg[0]' AND hp.cedulanit='$rowg[16]' AND hr.id=hp.id ORDER BY hr.id";
@@ -282,7 +282,7 @@ while ($rowg =mysql_fetch_row($respg)){
 			$sumegr+=$row[3];
 			if ($cont%2==0){$pdf->SetFillColor(245,245,245);}
 			else{$pdf->SetFillColor(255,255,255);}
-			$pdf->Row(array('',ucwords(strtolower($row[0])).' '.$row[1].' de '.$row[2],'$'.number_format(0,2),'$'.number_format($row[3],2)),$cont);
+			$pdf->Row(['',ucwords(strtolower($row[0])).' '.$row[1].' de '.$row[2],'$'.number_format(0,2),'$'.number_format($row[3],2)],$cont);
 			$cont=$cont+1;
 			$interv=$interv+4.5;
 		}
@@ -294,7 +294,7 @@ while ($rowg =mysql_fetch_row($respg)){
 //		$pdf->SetY(109+$intervmaes+$interv);
 //		$pdf->Cell(0.2);
 //		$pdf->cell(100,5,'Elaborado por: '.$jnomina,0,0,'L',1);	
-		$pdf->Row(array('','','$'.number_format($suming,2),'$'.number_format($sumegr,2)),1);
+		$pdf->Row(['','','$'.number_format($suming,2),'$'.number_format($sumegr,2)],1);
 
 		if($intervmaes!=0){$pdf->AddPage();}
 	}

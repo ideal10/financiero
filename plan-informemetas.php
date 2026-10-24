@@ -115,7 +115,7 @@ date_default_timezone_set("America/Bogota");
 			$_POST[vigenciai] = $row[0];
 			$_POST[vigenciaf] = $row[1];
 		}
-		$tiponom = array();
+		$tiponom = [];
 		?>
 		<table class="inicio" align="center">
 			<tr>

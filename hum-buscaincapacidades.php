@@ -125,7 +125,7 @@ date_default_timezone_set("America/Bogota");
 				echo "<script>document.form2.idanul.value='';</script>";
 			}
 			$crit1 = $crit2 = $crit3 = " ";
-			$tnov = array("g" => "Enfermedad General", "p" => "Enfermedad Profesional");
+			$tnov = ["g" => "Enfermedad General", "p" => "Enfermedad Profesional"];
 			if ($_POST[numero] != "") {
 				$crit1 = " AND humincapacidades.tercero LIKE '%$_POST[numero]%'";
 			}

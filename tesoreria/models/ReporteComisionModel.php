@@ -10,7 +10,7 @@
         private $intPaginaNow;
         private $intInicio;
         private $intObligacion;
-        function __construct(){
+        public function __construct(){
             parent::__construct();
         }
         public function selectObligaciones(string $strFechaInicial,string $strFechaFinal,string $strCodigo,string $strDocumento){

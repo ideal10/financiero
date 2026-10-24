@@ -44,7 +44,7 @@
 		private $intValorSanciones;
 		private $intValorIntereses;
 
-		function __construct(){
+		public function __construct(){
 			parent::__construct();
 		}
 
@@ -109,7 +109,7 @@
 
 			$sql="INSERT INTO comprobante_cab (numerotipo, tipo_comp, fecha, concepto, total, total_debito, total_credito, diferencia, estado)
 			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
-			$data = array($this->strLiquidacion, $this->intTipoComp, $this->strFecha, $this->strDescripcion, 0, 0, 0, 0, 1);
+			$data = [$this->strLiquidacion, $this->intTipoComp, $this->strFecha, $this->strDescripcion, 0, 0, 0, 0, 1];
 			$request = $this->insert($sql,$data);
 			return $request;
 		}
@@ -148,7 +148,7 @@
 				}
 				
 				$sql = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
-				$dataBanco = array(
+				$dataBanco = [
 					$this->strComprobante,
 					$this->strCuentaContableBanco,
 					$this->strTerceroRecaudo,
@@ -159,11 +159,11 @@
 					0,
 					'1',
 					$this->strVigencia
-				);
+				];
 				$this->insert($sql,$dataBanco);
 
 				$sql = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
-				$data = array(
+				$data = [
 					$this->strComprobante,
 					$this->strCuentaContable,
 					$this->strTerceroRecaudo,
@@ -174,7 +174,7 @@
 					$this->intValorSanciones,
 					'1',
 					$this->strVigencia
-				);
+				];
 				$this->insert($sql,$data);
 
 			}
@@ -192,7 +192,7 @@
 				}
 
 				$sql = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
-				$dataBanco = array(
+				$dataBanco = [
 					$this->strComprobante,
 					$this->strCuentaContableBanco,
 					$this->strTerceroRecaudo,
@@ -203,11 +203,11 @@
 					0,
 					'1',
 					$this->strVigencia
-				);
+				];
 				$this->insert($sql,$dataBanco);
 
 				$sql = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
-				$data = array(
+				$data = [
 					$this->strComprobante,
 					$this->strCuentaContable,
 					$this->strTerceroRecaudo,
@@ -218,7 +218,7 @@
 					$this->intValorIntereses,
 					'1',
 					$this->strVigencia
-				);
+				];
 				$this->insert($sql,$data);
 
 			}
@@ -241,7 +241,7 @@
 				$this->strTerceroRecaudo = $det['documento'];
 
 				$sql = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
-				$dataBanco = array(
+				$dataBanco = [
 					$this->strComprobante,
 					$this->strCuentaContableBanco,
 					$this->strTerceroRecaudo,
@@ -252,11 +252,11 @@
 					0,
 					'1',
 					$this->strVigencia
-				);
+				];
 				$this->insert($sql,$dataBanco);
 
 				$sql = "INSERT INTO comprobante_det (id_comp, cuenta, tercero, centrocosto, detalle, cheque, valdebito, valcredito, estado, vigencia) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
-				$data = array(
+				$data = [
 					$this->strComprobante,
 					$this->strCuentaContable,
 					$this->strTerceroRecaudo,
@@ -267,7 +267,7 @@
 					$this->intValor,
 					'1',
 					$this->strVigencia
-				);
+				];
 				$this->insert($sql,$data);
 			}
 		}
@@ -289,7 +289,7 @@
 			$fuente=0;
 
 			$sql = "INSERT INTO tesoindustriaretencione_ppto(cuenta, idrecibo, valor, vigencia, tipo, ingreso, fuente, productoservicio, seccion_presupuestal, medio_pago, vigencia_gasto) VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
-			$data = array(
+			$data = [
 				$this->strCuentaPresu,
 				$this->strLiquidacion,
 				$this->intValorTotal,
@@ -301,7 +301,7 @@
 				$this->strSeccion['codigo'],
 				'CSF', 
 				'1'
-			);
+			];
 			$this->insert($sql,$data);
 
 		}
@@ -419,7 +419,7 @@
 				$startPage = max(1, $totalPages - CANT_BTNS + 1);
 			}
 			$limitPages = min($startPage + CANT_BTNS, $totalPages+1);
-			$arrResponse = array("data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages);
+			$arrResponse = ["data"=>$request,"start_page"=>$startPage,"limit_page"=>$limitPages,"total_pages"=>$totalPages];
 			return $arrResponse;
 		}
 	

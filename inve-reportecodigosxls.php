@@ -37,14 +37,14 @@ $objFont->setSize(15);
 $objFont->setBold(true); 
 $objFont->setUnderline(PHPExcel_Style_Font::UNDERLINE_SINGLE);
 $objFont->getColor()->setARGB( PHPExcel_Style_Color::COLOR_BLACK);
-$borders = array(
-      'borders' => array(
-        'allborders' => array(
+$borders = [
+      'borders' => [
+        'allborders' => [
           'style' => PHPExcel_Style_Border::BORDER_THIN,
-          'color' => array('argb' => 'FF000000'),
-        )
-      ),
-    );
+          'color' => ['argb' => 'FF000000'],
+        ]
+      ],
+    ];
     $objPHPExcel->getActiveSheet()->getStyle('A2:E2')->applyFromArray($borders);
 
 $objAlign=$objPHPExcel->getActiveSheet()->getStyle('A1')->getAlignment(); 
@@ -75,7 +75,7 @@ for($x=0;$x<count($_POST[codigo]);$x++)
     $objPHPExcel->getActiveSheet()->setCellValueByColumnAndRow(4,$i,$_POST[estado][$x]);
     
     //$objPHPExcel->getActiveSheet()->getStyle("A$i:P$i")->applyFromArray($borders);
-    $objPHPExcel->getActiveSheet()->getStyle("A$i:E$i")->getAlignment()->applyFromArray(array('vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER,));
+    $objPHPExcel->getActiveSheet()->getStyle("A$i:E$i")->getAlignment()->applyFromArray(['vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER,]);
     $objPHPExcel->getActiveSheet()->getStyle("F$i")->getNumberFormat()->setFormatCode(PHPExcel_Style_NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1);
     $i+=1;
 }
@@ -84,7 +84,7 @@ for($x=0;$x<count($_POST[codigo]);$x++)
 //----Propiedades de la hoja
 
 //$objPHPExcel->getActiveSheet()->getStyle("A$i:P$i")->getAlignment()->applyFromArray(array('horizontal' => PHPExcel_Style_Alignment::VERTICAL_CENTER,));
-$objPHPExcel->getActiveSheet()->getStyle('A2:E2')->getAlignment()->applyFromArray(array('horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_CENTER,));
+$objPHPExcel->getActiveSheet()->getStyle('A2:E2')->getAlignment()->applyFromArray(['horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_CENTER,]);
 $objPHPExcel->getActiveSheet()->setTitle('Teso-Reporte-Codigos');
 $objPHPExcel->setActiveSheetIndex(0);
 

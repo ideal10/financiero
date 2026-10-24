@@ -29,31 +29,31 @@
             ->setDescription("Plantilla para cargue de códigos de inventario");
 
         /* Estilos comunes */
-        $headerStyle = array(
-            'font' => array('bold' => true, 'size' => 10),
-            'fill' => array(
+        $headerStyle = [
+            'font' => ['bold' => true, 'size' => 10],
+            'fill' => [
                 'type' => PHPExcel_Style_Fill::FILL_SOLID,
-                'color' => array('rgb' => '99DDFF')
-            ),
-            'alignment' => array(
+                'color' => ['rgb' => '99DDFF']
+            ],
+            'alignment' => [
                 'horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_CENTER,
                 'vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER,
                 'wrap' => true
-            ),
-            'borders' => array(
-                'allborders' => array('style' => PHPExcel_Style_Border::BORDER_THIN)
-            )
-        );
+            ],
+            'borders' => [
+                'allborders' => ['style' => PHPExcel_Style_Border::BORDER_THIN]
+            ]
+        ];
 
-        $cellStyle = array(
-            'alignment' => array(
+        $cellStyle = [
+            'alignment' => [
                 'vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER,
                 'wrap' => true
-            ),
-            'borders' => array(
-                'allborders' => array('style' => PHPExcel_Style_Border::BORDER_THIN)
-            )
-        );
+            ],
+            'borders' => [
+                'allborders' => ['style' => PHPExcel_Style_Border::BORDER_THIN]
+            ]
+        ];
 
         /* ========== PESTAÑA 1: Cargue (para que el usuario ingrese códigos) ========== */
         $objPHPExcel->setActiveSheetIndex(0);
@@ -72,7 +72,7 @@
         $sheet1->getStyle('A2')->getAlignment()->setWrapText(true);
         $sheet1->getRowDimension(2)->setRowHeight(30);
 
-        $encabezados1 = array('Código de inventario', 'Nombre', 'Unidad de medida', 'Cantidad', 'Valor unitario', 'Subtotal');
+        $encabezados1 = ['Código de inventario', 'Nombre', 'Unidad de medida', 'Cantidad', 'Valor unitario', 'Subtotal'];
         $col = 'A';
         foreach ($encabezados1 as $enc) {
             $sheet1->setCellValue($col . '4', $enc);
@@ -114,7 +114,7 @@
         $sheet2->getStyle('A2')->getAlignment()->setWrapText(true);
         $sheet2->getRowDimension(2)->setRowHeight(30);
 
-        $encabezados2 = array('Código de inventario', 'Nombre', 'Unidad de medida');
+        $encabezados2 = ['Código de inventario', 'Nombre', 'Unidad de medida'];
         $col = 'A';
         foreach ($encabezados2 as $enc) {
             $sheet2->setCellValue($col . '4', $enc);

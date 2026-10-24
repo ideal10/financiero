@@ -129,7 +129,7 @@
         $sql="SELECT funcionario, nomcargo as cargo FROM firmaspdf_det WHERE idfirmas='5' AND estado ='S' AND fecha < '".date("Y-m-d")."'";
         $arrFuncionario = mysqli_query($linkbd,$sql)->fetch_assoc();
 
-        $arrTipoDoc = array(
+        $arrTipoDoc = [
             12=>"Tarjeta de Identidad",
             21=>"Tarjeta de Extranjeria",
             11=>"Registro Civil de Nacimiento",
@@ -137,16 +137,16 @@
             22=>"Cedula Extranjera",
             31=>"NIT",
             41=>"Pasaporte"
-        );
-        $arrMeses = array(
+        ];
+        $arrMeses = [
             "01"=>"Enero","02"=> "Febrero","03"=> "Marzo", "04"=>"Abril", "05"=>"Mayo","06"=> "Junio",
             "07"=> "Julio", "08"=>"Agosto", "09"=>"Septiembre", "10"=>"Octubre", "11"=>"Noviembre", "12"=>"Diciembre"
-        );
-        $arrEstado = array(
+        ];
+        $arrEstado = [
             "S"=>" se encuentra matriculado con número ".$matricula." en la base de datos de industria y comercio de la alcadía desde el día ".$arrFecha[0]." del mes de ".$arrMeses[$arrFecha[1]]." del año ".$arrFecha[2],
             "A"=>" se encuentra matriculado con número ".$matricula." en la base de datos de industria y comercio de la alcadía desde el día ".$arrFecha[0]." del mes de ".$arrMeses[$arrFecha[1]]." del año ".$arrFecha[2],
             "N"=>" ha cancelado la matrícula con número ".$matricula." que se encontraba en la base de datos de industria y comercio de la alcadía desde el día ".$arrFecha[0]." del mes de ".$arrMeses[$arrFecha[1]]." del año ".$arrFecha[2]
-        );
+        ];
         $tipoDoc = $arrTipoDoc[$request['tipodoc']];
         $arrFechaExp = explode("/",date("d/m/Y"));
         $descripcion = "Certifica que el contribuyente ".$nombre." con ".$tipoDoc." ".$cedula." ".$arrEstado[$estado].".";
@@ -167,9 +167,9 @@
         $pdf->SetFooterMargin(17);// set margins
         $pdf->SetAutoPageBreak(TRUE, 20);// set auto page breaks
         // set some language-dependent strings (optional)
-        if (@file_exists(dirname(__FILE__).'/lang/spa.php'))
+        if (@file_exists(__DIR__.'/lang/spa.php'))
         {
-            require_once(dirname(__FILE__).'/lang/spa.php');
+            require_once(__DIR__.'/lang/spa.php');
             $pdf->setLanguageArray($l);
         }
         $pdf->AddPage();

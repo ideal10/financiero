@@ -78,9 +78,9 @@
 
         public function getInitialData() {
             if(!empty($_SESSION)){
-                $arrResponse = array(
+                $arrResponse = [
                    "centroCostos" => $this->model->selectAllCentroCostos(),
-                );
+                ];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -93,13 +93,13 @@
                     $request = $this->model->selectBodegaEdit($id);
 
                     if (!empty($request)) {
-                        $arrResponse = array(
+                        $arrResponse = [
                             "status" => true,
                             "data" => $request,
                             "consecutivos" => getConsecutivos('alm_bodega', 'id')
-                        );
+                        ];
                     } else {
-                        $arrResponse = array("status"=>false,"msg"=>"Información no encontrada");
+                        $arrResponse = ["status"=>false,"msg"=>"Información no encontrada"];
                     }
                     
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -110,9 +110,9 @@
 
         public function getSearch() {
             if(!empty($_SESSION)){
-                $arrResponse = array(
+                $arrResponse = [
                    "arr_data" => $this->model->selectAllBodegas(),
-                );
+                ];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -130,9 +130,9 @@
                     $request = $this->model->insertBodega($params);
 
                     if ($request > 0) {
-                        $arrResponse = array("status"=>true,"msg"=>"Proceso guardado con exito","id"=>$params["id"]);
+                        $arrResponse = ["status"=>true,"msg"=>"Proceso guardado con exito","id"=>$params["id"]];
                     } else {
-                        $arrResponse = array("status"=>false,"msg"=>"Ocurrio un error al guardar");
+                        $arrResponse = ["status"=>false,"msg"=>"Ocurrio un error al guardar"];
                     }
 
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -153,9 +153,9 @@
                     $request = $this->model->updateBodega($params);
 
                     if ($request) {
-                        $arrResponse = array("status"=>true,"msg"=>"Proceso actualizado con exito");
+                        $arrResponse = ["status"=>true,"msg"=>"Proceso actualizado con exito"];
                     } else {
-                        $arrResponse = array("status"=>false,"msg"=>"Ocurrio un error al actualizar");
+                        $arrResponse = ["status"=>false,"msg"=>"Ocurrio un error al actualizar"];
                     }
 
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);

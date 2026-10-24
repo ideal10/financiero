@@ -142,11 +142,11 @@ require"comun.inc";
 		$objPHPExcel->getActiveSheet()->getStyle("A$i:H$i")->applyFromArray($borders);
 		$objPHPExcel->getActiveSheet()->getStyle("C$i:G$i")->getNumberFormat()
 		->setFormatCode(PHPExcel_Style_NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1);
-		
+
 		$objPHPExcel->getActiveSheet()->getStyle('A')->getAlignment()->applyFromArray(array('horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_CENTER,));
 		$objPHPExcel->getActiveSheet()->getStyle('H')->getAlignment()->applyFromArray(array('horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_JUSTIFY,));
 		$objPHPExcel-> getActiveSheet()-> getStyle ("A3:H3")-> getFont ()-> setBold ( true );
-		
+
 		$i++;
 		$con++;
 	}

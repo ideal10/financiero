@@ -5,7 +5,7 @@ class CriticasModel extends Mysql {
     private $corteProximo;
     private $consumoElevado = 33;
 
-    function __construct(){
+    public function __construct(){
         parent::__construct();
         $this->corteActual = $this->selectCorteActual();
         $this->corteProximo = $this->corteActual + 1;

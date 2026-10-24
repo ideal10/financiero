@@ -184,9 +184,9 @@ class OtrosRecaudos extends Controllers
 
     public function getDatosInicialesCrear() 
     {
-        $arrResponse = array(
+        $arrResponse = [
             "fecha_bloqueo" => getFechaBlock($_SESSION['cedulausu'])
-        );
+        ];
 
         echo json_encode($arrResponse, JSON_UNESCAPED_UNICODE);
     }

@@ -123,10 +123,10 @@ date_default_timezone_set("America/Bogota");
 			// echo $idpred;
 			//$_POST[codcat]=$_GET[idpredial];
 			$_POST['idpres'] = $idpred;
-			$_POST['dcuentas'] = array();
-			$_POST['dncuentas'] = array();
-			$_POST['dtcuentas'] = array();
-			$_POST['dvalores'] = array();
+			$_POST['dcuentas'] = [];
+			$_POST['dncuentas'] = [];
+			$_POST['dtcuentas'] = [];
+			$_POST['dvalores'] = [];
 
 			$sqlr = "SELECT max(id) from tesoexoneracion";
 			$res = mysqli_query($linkbd, $sqlr);

@@ -14,7 +14,7 @@
     $maxVersion = ultimaVersionGastosCCPET();
 
 
-    $out = array('error' => false);
+    $out = ['error' => false];
 
     $action = "show";
 
@@ -181,32 +181,32 @@
 
         }
 
-        $cuentasCcpet = array();
-        $cuentasCcpetUsadasFun = array();
-        $cuentasCcpetUsadas = array();
-        $cuentasCcpetUsadasAd = array();
-        $cuentasCcpetUsadasRed = array();
-        $cuentasCcpetUsadasCred = array();
-        $cuentasCcpetUsadasContraCred = array();
-        $cuentasCcpetUsadasProy = array();
-        $nombreSectores = array();
-        $nombreProgramas = array();
-        $nombreSubProgramas = array();
-        $nombreProductos = array();
-        $nombreProgramatico = array();
-        $cuentasCcpetUsadasCdp = array();
-        $cuentasCcpetUsadasCdpInv = array();
-        $cuentasCcpetUsadasRpInv = array();
-        $cuentasCcpetUsadasRp = array();
-        $cuentasCcpetUsadasCxpInv = array();
-        $cuentasCcpetUsadasCxp = array();
-        $cuentasCcpetUsadasEgreso = array();
-        $cuentasCcpetUsadasEgresoInv = array();
-        $cuentasCcpetUsadasIniInv = array();
-        $cuentasCcpetUsadasAdInv = array();
-        $cuentasCcpetUsadasRedInv = array();
-        $cuentasCcpetUsadasTrasladoCredInv = array();
-        $cuentasCcpetUsadasTrasladoContraCredInv = array();
+        $cuentasCcpet = [];
+        $cuentasCcpetUsadasFun = [];
+        $cuentasCcpetUsadas = [];
+        $cuentasCcpetUsadasAd = [];
+        $cuentasCcpetUsadasRed = [];
+        $cuentasCcpetUsadasCred = [];
+        $cuentasCcpetUsadasContraCred = [];
+        $cuentasCcpetUsadasProy = [];
+        $nombreSectores = [];
+        $nombreProgramas = [];
+        $nombreSubProgramas = [];
+        $nombreProductos = [];
+        $nombreProgramatico = [];
+        $cuentasCcpetUsadasCdp = [];
+        $cuentasCcpetUsadasCdpInv = [];
+        $cuentasCcpetUsadasRpInv = [];
+        $cuentasCcpetUsadasRp = [];
+        $cuentasCcpetUsadasCxpInv = [];
+        $cuentasCcpetUsadasCxp = [];
+        $cuentasCcpetUsadasEgreso = [];
+        $cuentasCcpetUsadasEgresoInv = [];
+        $cuentasCcpetUsadasIniInv = [];
+        $cuentasCcpetUsadasAdInv = [];
+        $cuentasCcpetUsadasRedInv = [];
+        $cuentasCcpetUsadasTrasladoCredInv = [];
+        $cuentasCcpetUsadasTrasladoContraCredInv = [];
 
         $sqlrMaxLargo = "SELECT codigo FROM cuentasccpet WHERE LENGTH(codigo) = (SELECT MAX(LENGTH(codigo)) FROM cuentasccpet WHERE version = '".$maxVersion."') AND version = '".$maxVersion."' LIMIT 1";
         $respMaxLargo = mysqli_query($linkbd, $sqlrMaxLargo);
@@ -565,14 +565,14 @@
         $arrUnidades = mysqli_fetch_all(mysqli_query($linkbd, $sqlrUnidades),MYSQLI_ASSOC);
 
         $arrArbol = [];
-        $arrCuentasPrincipales = array_values(array_filter($arrCuentas,function($e){return $e['tipo'] == "A";}));
-        $arrCuentasSecundarias = array_values(array_filter($arrCuentas,function($e){return $e['tipo'] == "C";}));
+        $arrCuentasPrincipales = array_values(array_filter($arrCuentas,fn($e) => $e['tipo'] == "A"));
+        $arrCuentasSecundarias = array_values(array_filter($arrCuentas,fn($e) => $e['tipo'] == "C"));
 
         $arrColumCuentasPrincipales = array_column($arrCuentasPrincipales,'codigo');
         usort($arrColumCuentasPrincipales,'strnatcmp');
         if($_POST['unidad'] != -1){
             $strUnidad = $_POST['unidad'];
-            $arrUnidades = array_values(array_filter($arrUnidades,function($e) use($strUnidad){return $e['id'] == $strUnidad;}));
+            $arrUnidades = array_values(array_filter($arrUnidades,fn($e) => $e['id'] == $strUnidad));
         }
         foreach ($arrUnidades as $unidad) {
             $arbolInversion = [];
@@ -617,22 +617,20 @@
                             "nivel"=>$cuentaPrincipal['nivel'],
                             "tipo"=>$cuentaPrincipal['tipo']
                         ];
-                        $arrCuentasDetalle = array_values(array_filter($arrCuentasSecundarias,function($e) use($cuentaPrincipal){
-                            return $e['padre'] == $cuentaPrincipal['codigo'];
-                        }));
+                        $arrCuentasDetalle = array_values(array_filter($arrCuentasSecundarias,fn($e) => $e['padre'] == $cuentaPrincipal['codigo']));
                         //En este for asigno todas las cuentas usadas a la cuenta tipo C correspondiente
                         $totalCuentasDetalle = count($arrCuentasDetalle);
                         for ($i=0; $i < $totalCuentasDetalle ; $i++) {
                             $e = $arrCuentasDetalle[$i];
-                            $arrInicial = array_values(array_filter($cuentasCcpetUsadas,function($cuenta) use($e,$unidad){return $cuenta[0] == $e['codigo'] && $cuenta[6] == $unidad['codigo'];}));
-                            $arrAdicion = array_values(array_filter($cuentasCcpetUsadasAd,function($cuenta) use($e,$unidad){return $cuenta[0] == $e['codigo'] && $cuenta[6] == $unidad['codigo'];}));
-                            $arrReduccion = array_values(array_filter($cuentasCcpetUsadasRed,function($cuenta) use($e,$unidad){return $cuenta[0] == $e['codigo'] && $cuenta[6] == $unidad['codigo'];}));
-                            $arrCredito = array_values(array_filter($cuentasCcpetUsadasCred,function($cuenta) use($e,$unidad){return $cuenta[0] == $e['codigo'] && $cuenta[6] == $unidad['codigo'];}));
-                            $arrContracredito = array_values(array_filter($cuentasCcpetUsadasContraCred,function($cuenta) use($e,$unidad){return $cuenta[0] == $e['codigo'] && $cuenta[6] == $unidad['codigo'];}));
-                            $arrCdp = array_values(array_filter($cuentasCcpetUsadasCdp,function($cuenta) use($e,$unidad){return $cuenta[0] == $e['codigo'] && $cuenta[6] == $unidad['codigo'];}));
-                            $arrRp = array_values(array_filter($cuentasCcpetUsadasRp,function($cuenta) use($e,$unidad){return $cuenta[0] == $e['codigo'] && $cuenta[6] == $unidad['codigo'];}));
-                            $arrCxp = array_values(array_filter($cuentasCcpetUsadasCxp,function($cuenta) use($e,$unidad){return $cuenta[0] == $e['codigo'] && $cuenta[6] == $unidad['codigo'];}));
-                            $arrEgreso = array_values(array_filter($cuentasCcpetUsadasEgreso,function($cuenta) use($e,$unidad){return $cuenta[0] == $e['codigo'] && $cuenta[6] == $unidad['codigo'];}));
+                            $arrInicial = array_values(array_filter($cuentasCcpetUsadas,fn($cuenta) => $cuenta[0] == $e['codigo'] && $cuenta[6] == $unidad['codigo']));
+                            $arrAdicion = array_values(array_filter($cuentasCcpetUsadasAd,fn($cuenta) => $cuenta[0] == $e['codigo'] && $cuenta[6] == $unidad['codigo']));
+                            $arrReduccion = array_values(array_filter($cuentasCcpetUsadasRed,fn($cuenta) => $cuenta[0] == $e['codigo'] && $cuenta[6] == $unidad['codigo']));
+                            $arrCredito = array_values(array_filter($cuentasCcpetUsadasCred,fn($cuenta) => $cuenta[0] == $e['codigo'] && $cuenta[6] == $unidad['codigo']));
+                            $arrContracredito = array_values(array_filter($cuentasCcpetUsadasContraCred,fn($cuenta) => $cuenta[0] == $e['codigo'] && $cuenta[6] == $unidad['codigo']));
+                            $arrCdp = array_values(array_filter($cuentasCcpetUsadasCdp,fn($cuenta) => $cuenta[0] == $e['codigo'] && $cuenta[6] == $unidad['codigo']));
+                            $arrRp = array_values(array_filter($cuentasCcpetUsadasRp,fn($cuenta) => $cuenta[0] == $e['codigo'] && $cuenta[6] == $unidad['codigo']));
+                            $arrCxp = array_values(array_filter($cuentasCcpetUsadasCxp,fn($cuenta) => $cuenta[0] == $e['codigo'] && $cuenta[6] == $unidad['codigo']));
+                            $arrEgreso = array_values(array_filter($cuentasCcpetUsadasEgreso,fn($cuenta) => $cuenta[0] == $e['codigo'] && $cuenta[6] == $unidad['codigo']));
                             $arrDataDet = [];
                             foreach ($arrInicial as $data) {$data['tipo'] = "inicial";array_push($arrDataDet,$data);}
                             foreach ($arrAdicion as $data) {$data['tipo'] = "adicion";array_push($arrDataDet,$data);}
@@ -651,7 +649,7 @@
                          */
                         $arbolDet = $arrCuentasDetalle;
                         if(!empty($arbolDet)){
-                            $arbolDet = array_values(array_filter($arbolDet,function($e){return $e['tipo']==!empty($e['data']);}));
+                            $arbolDet = array_values(array_filter($arbolDet,fn($e) => $e['tipo']==!empty($e['data'])));
                             sort($arbolDet);
                             $arrCuentasDet = [];
                             foreach ($arbolDet as $data) {
@@ -710,7 +708,7 @@
                                             $totalDefinitivo =  ($totalInicial+$totalAdicion-$totalReduccion) + ($totalCredito-$totalContraCredito);
                                             $saldo = $totalDefinitivo-$totalCdp;
                                             $codigoFuente = $arbolDetData[$i][1];
-                                            $nombreFuente = array_values(array_filter($arrFuentes,function($e) use($codigoFuente) {return $e['codigo_fuente'] == $codigoFuente;}))[0]['nombre'];
+                                            $nombreFuente = array_values(array_filter($arrFuentes,fn($e) => $e['codigo_fuente'] == $codigoFuente))[0]['nombre'];
                                             array_push($arrCuentasDet,[
                                                 'codigo_cuenta' => $arbolDetData[$i][0],
                                                 'codigo_fuente' => $arbolDetData[$i][1],
@@ -752,7 +750,7 @@
                                         $totalDefinitivo =  ($totalInicial+$totalAdicion-$totalReduccion) + ($totalCredito-$totalContraCredito);
                                         $saldo = $totalDefinitivo-$totalCdp;
                                         $codigoFuente = $arbolDetData[$i][1];
-                                        $nombreFuente = array_values(array_filter($arrFuentes,function($e) use($codigoFuente) {return $e['codigo_fuente'] == $codigoFuente;}))[0]['nombre'];
+                                        $nombreFuente = array_values(array_filter($arrFuentes,fn($e) => $e['codigo_fuente'] == $codigoFuente))[0]['nombre'];
                                         array_push($arrCuentasDet,[
                                             'codigo_cuenta' => $arbolDetData[$i][0],
                                             'codigo_fuente' => $arbolDetData[$i][1],
@@ -783,7 +781,7 @@
                                     }
                                 }
                             }
-                            $arbolDet = array_values(array_filter($arrCuentasDet,function($e){return $e['codigo_fuente'] !="";}));
+                            $arbolDet = array_values(array_filter($arrCuentasDet,fn($e) => $e['codigo_fuente'] !=""));
                         }
                         $totalInicial = 0;
                         $totalAdicion = 0;
@@ -863,9 +861,7 @@
                     ]
                 );
                 //Filtro los programas por sector
-                $programas = array_values(array_filter($arrProgramas,function($pro) use($sector){
-                    return strpos($pro['codigo'],$sector['codigo']) === 0;
-                }));
+                $programas = array_values(array_filter($arrProgramas,fn($pro) => strpos($pro['codigo'],$sector['codigo']) === 0));
                 if(!empty($programas)){
 
                     foreach ($programas as $pro) {
@@ -888,9 +884,7 @@
                                 'total' => 0,
                             ]
                         );
-                        $subprogramas = array_values(array_filter($arrProgramas,function($sub) use($pro){
-                            return $pro['codigo']==$sub['codigo'];
-                        }));
+                        $subprogramas = array_values(array_filter($arrProgramas,fn($sub) => $pro['codigo']==$sub['codigo']));
                         foreach ($subprogramas as $sub) {
                             $codigoSubprograma = $sub['codigo'].$sub['codigo_subprograma'];
                             array_push($arbolInversion,[
@@ -915,13 +909,9 @@
                             );
 
                             //Filtro los productos que pertenecen al subprograma
-                            $productos = array_values(array_filter($arrProductos,function($e) use($sub){
-                                return strpos($e['cod_producto'],$sub['codigo'])  ===0;
-                            }));
+                            $productos = array_values(array_filter($arrProductos,fn($e) => strpos($e['cod_producto'],$sub['codigo'])  ===0));
                             foreach ($productos as $p) {
-                                $programaticos = array_values(array_filter($arrProgramatico,function($e) use($p){
-                                    return strpos($e['cod_producto'],$p['cod_producto'])  ===0;
-                                }));
+                                $programaticos = array_values(array_filter($arrProgramatico,fn($e) => strpos($e['cod_producto'],$p['cod_producto'])  ===0));
 
                                 if(!empty($programaticos)){
                                     array_push($arbolInversion,
@@ -945,9 +935,7 @@
                                         ]
                                     );
                                     foreach ($programaticos as $ind) {
-                                        $arrProyectos = array_values(array_filter($cuentasCcpetUsadasProy,function($e) use($ind,$unidad){
-                                            return $e[6] == $ind['codigo_indicador'] && $e[15] == $unidad['codigo'];
-                                        }));
+                                        $arrProyectos = array_values(array_filter($cuentasCcpetUsadasProy,fn($e) => $e[6] == $ind['codigo_indicador'] && $e[15] == $unidad['codigo']));
                                         //En este for asigno todas los proyectos usados al indicador producto correspondiente correspondiente
                                         $totalProyectos = count($arrProyectos);
                                         $arbolDet = [];
@@ -962,42 +950,24 @@
                                                 $pago = $e[14];
                                                 $unidadEj = $e[15];
 
-                                                $arrInicial = array_filter($cuentasCcpetUsadasIniInv,function($cuenta) use($unidadEj,$proyecto,$fuente,$seccion,$vigencia,$pago,$indicadorProducto){
-                                                    return $cuenta[4] == $indicadorProducto && $cuenta[8] == $unidadEj && $cuenta[0] == $seccion
-                                                    && $cuenta[1] == $proyecto && $cuenta[2] == $fuente && $vigencia == $cuenta[7] && $pago == $cuenta[3];
-                                                });
-                                                $arrAdicion = array_filter($cuentasCcpetUsadasAdInv,function($cuenta) use($unidadEj,$proyecto,$fuente,$seccion,$vigencia,$pago,$indicadorProducto){
-                                                    return $cuenta[4] == $indicadorProducto && $cuenta[7] == $unidadEj && $cuenta[0] == $seccion && $cuenta[1] == $proyecto
-                                                    && $cuenta[2] == $fuente && $vigencia == $cuenta[6] && $pago == $cuenta[3];
-                                                });
-                                                $arrReduccion = array_filter($cuentasCcpetUsadasRedInv,function($cuenta) use($unidadEj,$proyecto,$fuente,$seccion,$vigencia,$pago,$indicadorProducto){
-                                                    return $cuenta[4] == $indicadorProducto && $cuenta[7] == $unidadEj && $cuenta[0] == $seccion && $cuenta[1] == $proyecto
-                                                    && $cuenta[2] == $fuente && $vigencia == $cuenta[6] && $pago == $cuenta[3];
-                                                });
-                                                $arrCredito = array_filter($cuentasCcpetUsadasTrasladoCredInv,function($cuenta) use($unidadEj,$proyecto,$fuente,$seccion,$vigencia,$pago,$indicadorProducto){
-                                                    return $cuenta[4] == $indicadorProducto && $cuenta[7] == $unidadEj && $cuenta[0] == $seccion && $cuenta[1] == $proyecto
-                                                    && $cuenta[2] == $fuente && $vigencia == $cuenta[6] && $pago == $cuenta[3];
-                                                });
-                                                $arrContracredito = array_filter($cuentasCcpetUsadasTrasladoContraCredInv,function($cuenta) use($unidadEj,$proyecto,$fuente,$seccion,$vigencia,$pago,$indicadorProducto){
-                                                    return $cuenta[4] == $indicadorProducto && $cuenta[7] == $unidadEj && $cuenta[0] == $seccion && $cuenta[1] == $proyecto
-                                                    && $cuenta[2] == $fuente && $vigencia == $cuenta[6] && $pago == $cuenta[3];
-                                                });
-                                                $arrCdp = array_filter($cuentasCcpetUsadasCdpInv,function($cuenta) use($unidadEj,$proyecto,$fuente,$seccion,$vigencia,$pago,$indicadorProducto){
-                                                    return $cuenta[4] == $indicadorProducto && $cuenta[7] == $unidadEj && $cuenta[0] == $seccion && $cuenta[1] == $proyecto
-                                                    && $cuenta[2] == $fuente && $vigencia == $cuenta[6] && $pago == $cuenta[3];
-                                                });
-                                                $arrRp = array_filter($cuentasCcpetUsadasRpInv,function($cuenta) use($unidadEj,$proyecto,$fuente,$seccion,$vigencia,$pago,$indicadorProducto){
-                                                    return $cuenta[4] == $indicadorProducto && $cuenta[7] == $unidadEj && $cuenta[0] == $seccion && $cuenta[1] == $proyecto
-                                                    && $cuenta[2] == $fuente && $vigencia == $cuenta[6] && $pago == $cuenta[3];
-                                                });
-                                                $arrCxp = array_filter($cuentasCcpetUsadasCxpInv,function($cuenta) use($unidadEj,$proyecto,$fuente,$seccion,$vigencia,$pago,$indicadorProducto){
-                                                    return $cuenta[4] == $indicadorProducto && $cuenta[7] == $unidadEj && $cuenta[0] == $seccion && $cuenta[1] == $proyecto
-                                                    && $cuenta[2] == $fuente && $vigencia == $cuenta[6] && $pago == $cuenta[3];
-                                                });
-                                                $arrEgreso = array_filter($cuentasCcpetUsadasEgresoInv,function($cuenta) use($unidadEj,$proyecto,$fuente,$seccion,$vigencia,$pago,$indicadorProducto){
-                                                    return $cuenta[4] == $indicadorProducto && $cuenta[7] == $unidadEj && $cuenta[0] == $seccion && $cuenta[1] == $proyecto
-                                                    && $cuenta[2] == $fuente && $vigencia == $cuenta[6] && $pago == $cuenta[3];
-                                                });
+                                                $arrInicial = array_filter($cuentasCcpetUsadasIniInv,fn($cuenta) => $cuenta[4] == $indicadorProducto && $cuenta[8] == $unidadEj && $cuenta[0] == $seccion
+                                                && $cuenta[1] == $proyecto && $cuenta[2] == $fuente && $vigencia == $cuenta[7] && $pago == $cuenta[3]);
+                                                $arrAdicion = array_filter($cuentasCcpetUsadasAdInv,fn($cuenta) => $cuenta[4] == $indicadorProducto && $cuenta[7] == $unidadEj && $cuenta[0] == $seccion && $cuenta[1] == $proyecto
+                                                && $cuenta[2] == $fuente && $vigencia == $cuenta[6] && $pago == $cuenta[3]);
+                                                $arrReduccion = array_filter($cuentasCcpetUsadasRedInv,fn($cuenta) => $cuenta[4] == $indicadorProducto && $cuenta[7] == $unidadEj && $cuenta[0] == $seccion && $cuenta[1] == $proyecto
+                                                && $cuenta[2] == $fuente && $vigencia == $cuenta[6] && $pago == $cuenta[3]);
+                                                $arrCredito = array_filter($cuentasCcpetUsadasTrasladoCredInv,fn($cuenta) => $cuenta[4] == $indicadorProducto && $cuenta[7] == $unidadEj && $cuenta[0] == $seccion && $cuenta[1] == $proyecto
+                                                && $cuenta[2] == $fuente && $vigencia == $cuenta[6] && $pago == $cuenta[3]);
+                                                $arrContracredito = array_filter($cuentasCcpetUsadasTrasladoContraCredInv,fn($cuenta) => $cuenta[4] == $indicadorProducto && $cuenta[7] == $unidadEj && $cuenta[0] == $seccion && $cuenta[1] == $proyecto
+                                                && $cuenta[2] == $fuente && $vigencia == $cuenta[6] && $pago == $cuenta[3]);
+                                                $arrCdp = array_filter($cuentasCcpetUsadasCdpInv,fn($cuenta) => $cuenta[4] == $indicadorProducto && $cuenta[7] == $unidadEj && $cuenta[0] == $seccion && $cuenta[1] == $proyecto
+                                                && $cuenta[2] == $fuente && $vigencia == $cuenta[6] && $pago == $cuenta[3]);
+                                                $arrRp = array_filter($cuentasCcpetUsadasRpInv,fn($cuenta) => $cuenta[4] == $indicadorProducto && $cuenta[7] == $unidadEj && $cuenta[0] == $seccion && $cuenta[1] == $proyecto
+                                                && $cuenta[2] == $fuente && $vigencia == $cuenta[6] && $pago == $cuenta[3]);
+                                                $arrCxp = array_filter($cuentasCcpetUsadasCxpInv,fn($cuenta) => $cuenta[4] == $indicadorProducto && $cuenta[7] == $unidadEj && $cuenta[0] == $seccion && $cuenta[1] == $proyecto
+                                                && $cuenta[2] == $fuente && $vigencia == $cuenta[6] && $pago == $cuenta[3]);
+                                                $arrEgreso = array_filter($cuentasCcpetUsadasEgresoInv,fn($cuenta) => $cuenta[4] == $indicadorProducto && $cuenta[7] == $unidadEj && $cuenta[0] == $seccion && $cuenta[1] == $proyecto
+                                                && $cuenta[2] == $fuente && $vigencia == $cuenta[6] && $pago == $cuenta[3]);
                                                 $arrDataDet = [];
                                                 foreach ($arrInicial as $data) {$data['tipo'] = "inicial";$data['vigencia'] =$vigencia;array_push($arrDataDet,$data);}
                                                 foreach ($arrAdicion as $data) {$data['tipo'] = "adicion";$data['vigencia'] = $vigencia;array_push($arrDataDet,$data);}
@@ -1012,7 +982,7 @@
                                                 $arrProyectos[$i]['data']=$arrDataDet;
                                             }
                                             $arbolDet = $arrProyectos;
-                                            $arbolDet = array_values(array_filter($arbolDet,function($e){return !empty($e['data']);}));
+                                            $arbolDet = array_values(array_filter($arbolDet,fn($e) => !empty($e['data'])));
                                             $arrCuentasDet = [];
                                             if(!empty($arbolDet)){
                                                 sort($arbolDet);
@@ -1060,7 +1030,7 @@
                                                 $totalDefinitivo =  ($totalInicial+$totalAdicion-$totalReduccion) + ($totalCredito-$totalContraCredito);
                                                 $saldo = $totalDefinitivo-$totalCdp;
                                                 $codigoFuente = $arbolDetData[2];
-                                                $nombreFuente = array_values(array_filter($arrFuentes,function($e) use($codigoFuente) {return $e['codigo_fuente'] == $codigoFuente;}))[0]['nombre'];
+                                                $nombreFuente = array_values(array_filter($arrFuentes,fn($e) => $e['codigo_fuente'] == $codigoFuente))[0]['nombre'];
                                                 array_push($arrCuentasDet,[
                                                     'codigo_cuenta' => $rubro,
                                                     'codigo_fuente' => $arbolDetData[2],
@@ -1208,7 +1178,7 @@
             for ($j=0; $j < $totalArbolInfo ; $j++) {
                 $info = $arbolInfo[$j];
                 $arrNiveles = array_values(array_filter(
-                    $arbolInfo,function($e) use($info){return strpos($e['codigo'],$info['codigo'])===0;}
+                    $arbolInfo,fn($e) => strpos($e['codigo'],$info['codigo'])===0
                 ));
                 if(!empty($arrNiveles)){
                     $totalInicial = 0;
@@ -1264,10 +1234,10 @@
             $arbolInfo[0]['total_obligacion'] = $arbol['funcionamiento']['total_obligacion'];
             $arbolInfo[0]['total_saldo'] =  $arbol['funcionamiento']['total_saldo'];
             $arbolInfo[0]['total_egreso'] = $arbol['funcionamiento']['total_egreso'];
-            $arbol['info'] = array_values(array_filter($arbolInfo,function($e){return $e['total']!=0;}));
+            $arbol['info'] = array_values(array_filter($arbolInfo,fn($e) => $e['total']!=0));
             $arrArbol[$i] = $arbol;
         }
-        $arrArbol = array_values(array_filter($arrArbol,function($e){return !empty($e['info']);}));
+        $arrArbol = array_values(array_filter($arrArbol,fn($e) => !empty($e['info'])));
         $out['arbol'] = $arrArbol;
     }
 

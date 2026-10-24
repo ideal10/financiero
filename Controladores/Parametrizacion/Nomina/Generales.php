@@ -106,18 +106,18 @@
                         if($request > 0){
                             if($opcion == 1){
                                 insertAuditoria("hum_auditoria","hum_funciones_id",8,"Crear",$request,"Variables generales","hum_funciones");
-                                $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
+                                $arrResponse = ["status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request];
                             }else{
                                 insertAuditoria("hum_auditoria","hum_funciones_id",8,"Editar",$intConsecutivo,"Variables generales","hum_funciones");
-                                $arrResponse = array("status"=>true,"msg"=>"Datos actualizados correctamente.");
+                                $arrResponse = ["status"=>true,"msg"=>"Datos actualizados correctamente."];
                             }
                         }else if($request =="existe"){
-                            $arrResponse = array("status"=>false,"msg"=>"Esta vigencia ya existe, intente con otra.");
+                            $arrResponse = ["status"=>false,"msg"=>"Esta vigencia ya existe, intente con otra."];
                         }else{
-                            $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, intente de nuevo.");
+                            $arrResponse = ["status"=>false,"msg"=>"No se ha podido guardar, intente de nuevo."];
                         }
                     }else{
-                        $arrResponse = array("status"=>false,"msg"=>"Por favor, revise los campos.","errores"=>$errores);   
+                        $arrResponse = ["status"=>false,"msg"=>"Por favor, revise los campos.","errores"=>$errores];   
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }
@@ -130,9 +130,9 @@
                     $intId = intval($_POST['codigo']);
                     $request = $this->model->selectEdit($intId);
                     if(!empty($request)){
-                        $arrResponse = array("status"=>true,"data"=>$request,"consecutivos"=>getConsecutivos("admfiscales","id"));
+                        $arrResponse = ["status"=>true,"data"=>$request,"consecutivos"=>getConsecutivos("admfiscales","id")];
                     }else{
-                        $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("admfiscales ","id")-1);
+                        $arrResponse = ["status"=>false,"consecutivo"=>searchConsec("admfiscales ","id")-1];
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }

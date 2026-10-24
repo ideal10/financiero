@@ -137,27 +137,27 @@
                             
                             $errores = validator()->validate($arrValidaciones,$arrCampos)->getErrors();
                             if(!empty($errores)){
-                                $arrResponse = array("status"=>false,"msg"=>"Por favor, revise los campos.","errores"=>$errores);
+                                $arrResponse = ["status"=>false,"msg"=>"Por favor, revise los campos.","errores"=>$errores];
                             }else{
                                 $request = $this->model->insertData($data);
                                 if($request > 0){
                                     insertAuditoria("hum_auditoria","hum_funciones_id",9,"Crear",$request,"Aprobar nomina","hum_funciones");
-                                    $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
+                                    $arrResponse = ["status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request];
                                 }else if($request =="existe"){
-                                    $arrResponse = array("status"=>false,"msg"=>"Esta liquidación ya fue aprobada, pruebe con otra.");
+                                    $arrResponse = ["status"=>false,"msg"=>"Esta liquidación ya fue aprobada, pruebe con otra."];
                                 }else{
-                                    $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, intente de nuevo.","error"=>$request);
+                                    $arrResponse = ["status"=>false,"msg"=>"No se ha podido guardar, intente de nuevo.","error"=>$request];
                                 }
                             }
                         }else{
-                            $arrResponse = array("status"=>false,"msg"=>"No es posible guardar, la fecha está bloqueada.");
+                            $arrResponse = ["status"=>false,"msg"=>"No es posible guardar, la fecha está bloqueada."];
                         }
                     }else{
-                        $arrResponse = array("status"=>false,"msg"=>"La fecha no puede ser menor a la fecha del RP.");
+                        $arrResponse = ["status"=>false,"msg"=>"La fecha no puede ser menor a la fecha del RP."];
                     }
 
                 }else{
-                    $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+                    $arrResponse = ["status"=>false,"msg"=>"Error de datos"];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -186,9 +186,9 @@
                 $intId = intval($_POST['codigo']);
                 $request = $this->model->selectEdit($intId);
                 if(!empty($request)){
-                    $arrResponse = array("status"=>true,"data"=>$request,"consecutivos"=>getConsecutivos("humnomina_aprobado","id_aprob","tipo_mov",201));
+                    $arrResponse = ["status"=>true,"data"=>$request,"consecutivos"=>getConsecutivos("humnomina_aprobado","id_aprob","tipo_mov",201)];
                 }else{
-                    $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("humnomina_aprobado ","id_aprob")-1);
+                    $arrResponse = ["status"=>false,"consecutivo"=>searchConsec("humnomina_aprobado ","id_aprob")-1];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -228,14 +228,14 @@
                     $request = $this->model->updateStatus($id,$nomina);
                     if($request == 1){
                         insertAuditoria("hum_auditoria","hum_funciones_id",9,"Anular",$id,"Aprobar nomina","hum_funciones");
-                        $arrResponse = array("status"=>true);
+                        $arrResponse = ["status"=>true];
                     }else if($request == "existe"){
-                        $arrResponse = array("status"=>false,"msg"=>"La liquidación ".$nomina." ya tiene egreso, no puede anular.");
+                        $arrResponse = ["status"=>false,"msg"=>"La liquidación ".$nomina." ya tiene egreso, no puede anular."];
                     }else{
-                        $arrResponse = array("status"=>false,"msg"=>"Error");
+                        $arrResponse = ["status"=>false,"msg"=>"Error"];
                     }
                 }else{
-                    $arrResponse = array("status"=>false,"msg"=>"No es posible anular, la fecha está bloqueada.");
+                    $arrResponse = ["status"=>false,"msg"=>"No es posible anular, la fecha está bloqueada."];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }

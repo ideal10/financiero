@@ -14,7 +14,7 @@ ini_set('memory_limit', 51200000000);
 class PDF extends FPDF
 {
 	//Cabecera de página
-	function Header()
+	public function Header()
 	{	
 			$linkbd=conectar_bd();
 			$sqlr="select *from configbasica where estado='S'";
@@ -32,7 +32,7 @@ class PDF extends FPDF
 			$this->SetFont('Arial','B',10);
 			$this->SetY(10);
 			$this->Cell(0.1);
-			
+
 
 		    //*****************************************************************************************************************************
 			$this->SetFont('Arial','B',12);
@@ -45,29 +45,29 @@ class PDF extends FPDF
 			$this->Cell(0,10,'HACE CONSTAR',0,1,'C');
 		    $this->Cell(40);
 			$this->SetFont('Arial','B',12);
-			 
+
 			//************************************
-		    
+
 			$this->SetY(27);
 			$this->Cell(50.2);
 
 			$this->MultiCell(105.7,4,'',0,'L');		
-			
 
-			
+
+
 		//********************************************************************************************************************************
 
 			$this->SetFont('times','B',10);
 
 						$this->ln(2);
-						
-					
+
+
 	//************************	***********************************************************************************************************
 	}
 	
 
 	//Pie de página
-	function Footer()
+	public function Footer()
 	{
 
 		$linkbd=conectar_bd();
@@ -102,20 +102,20 @@ class PDF extends FPDF
 $pdf=new PDF('P','mm','Legal');
 $pdf->AliasNbPages();
 $linkbd=conectar_bd();
-$dvigencias=array();
-$dcodcatas=array();
-$dpredial=array();
-$dipredial=array();
-$dimpuesto1=array();
-$dinteres1=array();
-$dimpuesto2=array();
-$dinteres2=array();
-$ddescuentos=array();
-$dtasavig=array();
-$dvaloravaluo=array();
-$numresolucion=array();
-$fecha=Array();
-$totalpagar=array();
+$dvigencias=[];
+$dcodcatas=[];
+$dpredial=[];
+$dipredial=[];
+$dimpuesto1=[];
+$dinteres1=[];
+$dimpuesto2=[];
+$dinteres2=[];
+$ddescuentos=[];
+$dtasavig=[];
+$dvaloravaluo=[];
+$numresolucion=[];
+$fecha=[];
+$totalpagar=[];
 	if ($_POST[nombre]!="")
 			$crit1="and codcatastral LIKE '%$_POST[nombre]%'";
 	if($_POST[numresolucion]!=""){

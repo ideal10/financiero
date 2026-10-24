@@ -199,7 +199,7 @@ $_POST['oculto2'] = $_GET['oculto2'];
 			}
 			$sqlr = "select T.id_egreso, T.valorpago, T.estado,T.concepto,T.fecha, T.id_orden from tesoegresos T where T.tipo_mov='201' $queryDate ";
 			$resp = mysqli_query($linkbd, $sqlr);
-			$arreglo = array();
+			$arreglo = [];
 			$co = "zebra1";
 			$co2 = "zebra2";
 			while ($row = mysqli_fetch_row($resp)) {

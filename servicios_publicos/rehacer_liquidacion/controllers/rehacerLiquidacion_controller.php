@@ -8,7 +8,7 @@
         /* crear */
         public function get() {
             if (!empty($_SESSION)) {
-                $arrResponse = array("dataUsuarios" => $this->usuarios(), "novedades" => $this->novedades());
+                $arrResponse = ["dataUsuarios" => $this->usuarios(), "novedades" => $this->novedades()];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -16,7 +16,7 @@
 
         public function getSearch() {
             if (!empty($_SESSION)) {
-                $arrResponse = array("data" => $this->getDataSearch());
+                $arrResponse = ["data" => $this->getDataSearch()];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -25,7 +25,7 @@
         public function getVariables() {
             if (!empty($_SESSION)) {
                 $usuarioId = $_POST["usuarioId"];
-                $arrResponse = array("lectura" => $this->getLectura($usuarioId), "novedad" => $this->getNovedad($usuarioId));
+                $arrResponse = ["lectura" => $this->getLectura($usuarioId), "novedad" => $this->getNovedad($usuarioId)];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -52,12 +52,12 @@
                 $this->insertCorteDet($data["usuarioId"], $newFactura);
                 $result = $this->insertReliquidacion($data["fecha"], $data["motivo"], $data["usuarioId"], $data["factura"], $newFactura);
                 if ($result) {
-                    $arrResponse = array("status" => true, "msg" => "Proceso de reliquidación realizado con exito, la nueva factura es $newFactura");
+                    $arrResponse = ["status" => true, "msg" => "Proceso de reliquidación realizado con exito, la nueva factura es $newFactura"];
                 }
                 else {
-                    $arrResponse = array("status" => false, "msg" => "Error en guardar, vuelva intentar");
+                    $arrResponse = ["status" => false, "msg" => "Error en guardar, vuelva intentar"];
                 }
-                
+
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();

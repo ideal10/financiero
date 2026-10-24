@@ -212,18 +212,18 @@ titlepag();
 				$check2 = 'checked';
 				break;
 		}
-		$modul01 = array(
-			array("Sistema", "Parametros", "Herramientas", "Informes"),
-			array("Archivos Maestros", "Procesos", "Herramientas", "Informes"),
-			array("Archivos Maestros", "Procesos", "Herramientas", "Informes"),
-			array("Archivos Maestros", "Proceso Ingreso", "Proceso Gastos", "Reportes", "Herramientas"),
-			array("Archivos Maestros", "Recaudo", "Pago", "Traslados", "Herramientas", "Informes"),
-			array("Archivos Maestros", "Procesos", "Herramientas", "Informes"),
-			array("Archivos Maestros", "Procesos", "Herramientas", "Informes"),
-			array("Archivos Maestros", "Procesos", "Herramientas", "Informes"),
-			array("Archivos Maestros", "Procesos", "Herramientas", "Informes"),
-			array("Archivos Maestros", "Procesos", "Herramientas", "Informes")
-		);
+		$modul01 = [
+			["Sistema", "Parametros", "Herramientas", "Informes"],
+			["Archivos Maestros", "Procesos", "Herramientas", "Informes"],
+			["Archivos Maestros", "Procesos", "Herramientas", "Informes"],
+			["Archivos Maestros", "Proceso Ingreso", "Proceso Gastos", "Reportes", "Herramientas"],
+			["Archivos Maestros", "Recaudo", "Pago", "Traslados", "Herramientas", "Informes"],
+			["Archivos Maestros", "Procesos", "Herramientas", "Informes"],
+			["Archivos Maestros", "Procesos", "Herramientas", "Informes"],
+			["Archivos Maestros", "Procesos", "Herramientas", "Informes"],
+			["Archivos Maestros", "Procesos", "Herramientas", "Informes"],
+			["Archivos Maestros", "Procesos", "Herramientas", "Informes"]
+		];
 		?>
 		<div class="tabsmeci" style="height:76.5%; width:99.6%">
 			<div class="tab">
@@ -379,7 +379,7 @@ titlepag();
 			$sqlr = "SELECT * FROM opciones ORDER BY id_opcion";
 			$res = mysqli_query($linkbd, $sqlr);
 			while ($row = mysqli_fetch_row($res)) {
-				$lista = array($row[0], $row[1], $row[2], $row[3], $row[4], $row[5], $row[6], $row[7], $row[8]);
+				$lista = [$row[0], $row[1], $row[2], $row[3], $row[4], $row[5], $row[6], $row[7], $row[8]];
 				fputcsv($Descriptor1, $lista, ";");
 			}
 			fclose($Descriptor1);

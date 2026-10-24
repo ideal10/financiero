@@ -95,9 +95,9 @@ use AMS\Payroll;
 		}
 		public function iniTerceros(){
 			if(!empty($_SESSION)){
-				$arrData = array(
+				$arrData = [
 					"terceros" =>$this->selectTerceros()
-				);
+				];
 				echo json_encode($arrData,JSON_UNESCAPED_UNICODE);
 			}
 			die();
@@ -186,8 +186,8 @@ use AMS\Payroll;
             }
 
             try {
-                (new Payroll())->updatePayrollOperatorSetting($operadorPlanilla);
-            } catch (\AMS\ApiException $e) {
+                new Payroll()->updatePayrollOperatorSetting($operadorPlanilla);
+            } catch (\AMS\ApiException) {
                 echo json_encode(['status' => 'error', 'message' => 'Error al actualizar el operador de planillas']);
                 die;
             }

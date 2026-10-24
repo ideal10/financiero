@@ -10,7 +10,7 @@
         private $strTipo;
         private $strId;
         private $intModulo;
-        function __construct(){
+        public function __construct(){
             parent::__construct();
         }
         public function selectCuentas(){
@@ -37,7 +37,7 @@
             $request = $this->select_all($sql);
             if(empty($request)){
                 $sql = "INSERT INTO acti_deterioro_cab(id,nombre,estado) VALUES(?,?,?)";
-                $arrData = array($this->strId,$this->strNombre,"S");
+                $arrData = [$this->strId,$this->strNombre,"S"];
                 $this->insert($sql,$arrData);
                 $return =$this->strId;
                 insertAuditoria("cont_auditoria","cont_funciones_id",4,"Crear correccion por deterioro",$return);
@@ -56,7 +56,7 @@
             if(empty($request)){
                 $sql = "UPDATE acti_deterioro_cab SET nombre =?
                 WHERE id = '$this->strId'";
-                $arrData = array($this->strNombre);
+                $arrData = [$this->strNombre];
                 $return = $this->update($sql,$arrData);
                 insertAuditoria("cont_auditoria","cont_funciones_id",4,"Editar correccion por deterioro",$strId);
             }else{
@@ -74,7 +74,7 @@
                 $sql = "INSERT INTO acti_deterioro_det(id_cab,fechainicial,cuenta_debito,cuenta_credito,
                 disposicion_activos,centro_costos,estado,tipo)
                 VALUES(?,?,?,?,?,?,?,?)";
-                $arrData = array(
+                $arrData = [
                     $this->strId,
                     $d['fecha'],
                     $d['cuenta_debito']['codigo'],
@@ -83,7 +83,7 @@
                     $d['centro']['codigo'],
                     'S',
                     $this->strTipo
-                );
+                ];
                 $this->insert($sql,$arrData);
                 $request = 1;
             }
@@ -151,7 +151,7 @@
         public function updateStatus($id,$estado){
             insertAuditoria("cont_auditoria","cont_funciones_id",4,"Editar estado de correccion por deterioro",$id);
             $sql = "UPDATE acti_activos_cab SET estado = ? WHERE id = $id";
-            $request = $this->update($sql,array($estado));
+            $request = $this->update($sql,[$estado]);
             return $request;
         }
     }

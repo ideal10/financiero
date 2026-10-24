@@ -38,12 +38,12 @@
 	$objPHPExcel-> getActiveSheet ()	
 		-> getStyle ('A1:A2')
 		-> getAlignment ()
-		-> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) ); 
+		-> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,] ); 
 	$objPHPExcel-> getActiveSheet ()	
 		-> getStyle ('A3:V3')
 		-> getAlignment ()
-		-> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) )
-		-> applyFromArray (array ( 'vertical'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,) );  
+		-> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,] )
+		-> applyFromArray ( [ 'vertical'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,] );  
 	$objPHPExcel-> getActiveSheet ()
 		-> getStyle ("A2")
         -> getFill ()
@@ -56,14 +56,14 @@
         -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
         -> getStartColor ()
         -> setRGB ('2335FF');
-	$borders = array(
-      'borders' => array(
-        'allborders' => array(
+	$borders = [
+      'borders' => [
+        'allborders' => [
           'style' => PHPExcel_Style_Border::BORDER_THIN,
-          'color' => array('argb' => 'FF000000'),
-        )
-      ),
-    );
+          'color' => ['argb' => 'FF000000'],
+        ]
+      ],
+    ];
 	$objPHPExcel->getActiveSheet()->getStyle('A1:V1')->applyFromArray($borders);
 	$objPHPExcel->getActiveSheet()->getStyle('A2:V2')->applyFromArray($borders);
 	$objPHPExcel->getActiveSheet()->getStyle('A3:V3')->applyFromArray($borders);
@@ -90,7 +90,7 @@
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('U')->setWidth(12);
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('V')->setWidth(12);
 	$objWorksheet = $objPHPExcel->getActiveSheet();
-	$objWorksheet->fromArray(array(utf8_encode("N° Contrato"),"Objeto","Nombre Contratista",utf8_encode('Identificación'),"Rubro presupuestal","Tipo rubro","",utf8_encode('Modalidad de Selección'),"Procedimiento","Fecha de Suscripcion","Fecha de inicio",utf8_encode('Fecha Finalización'),utf8_encode('Tiempo Ejecución (dias)'),"Valor",utf8_encode("N° CDP"),"Fecha CDP","Valor CDP",utf8_encode("N° RP"),"Fecha RP","Valor RP","Prorrogas","Adiciones"),NULL,'A3');
+	$objWorksheet->fromArray([utf8_encode("N° Contrato"),"Objeto","Nombre Contratista",utf8_encode('Identificación'),"Rubro presupuestal","Tipo rubro","",utf8_encode('Modalidad de Selección'),"Procedimiento","Fecha de Suscripcion","Fecha de inicio",utf8_encode('Fecha Finalización'),utf8_encode('Tiempo Ejecución (dias)'),"Valor",utf8_encode("N° CDP"),"Fecha CDP","Valor CDP",utf8_encode("N° RP"),"Fecha RP","Valor RP","Prorrogas","Adiciones"],NULL,'A3');
 	$cont=4;
 	if ($_POST[fechaini]!="" && $_POST[fechafin]!="")
 	{$cond1=" AND TB1.fecha_registro BETWEEN CAST('$_POST[fechaini]' AS DATE) AND CAST('$_POST[fechafin]' AS DATE)";}
@@ -182,7 +182,7 @@
 		$objPHPExcel-> getActiveSheet ()	
 		-> getStyle ($filbor)
 		-> getAlignment ()
-		-> applyFromArray (array ( 'vertical'  =>  PHPExcel_Style_Alignment :: VERTICAL_TOP ,) );  
+		-> applyFromArray ( [ 'vertical'  =>  PHPExcel_Style_Alignment :: VERTICAL_TOP ,] );  
 		$cont=$cont+1;					
 	}
 	$objPHPExcel->getActiveSheet()->setTitle('Listado 1');// Renombrar Hoja

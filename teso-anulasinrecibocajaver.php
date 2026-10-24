@@ -316,9 +316,9 @@ $filtro = "'" . $_GET['filtro'] . "'";
 					switch ($_POST['tiporec']) {
 						case 3: ///*****************otros recaudos *******************
 							$_POST['trec'] = 'OTROS RECAUDOS';
-							$_POST['dcoding'] = array();
-							$_POST['dncoding'] = array();
-							$_POST['dvalores'] = array();
+							$_POST['dcoding'] = [];
+							$_POST['dncoding'] = [];
+							$_POST['dvalores'] = [];
 							$sqlr = "select *from tesosinrecaudos_det where tesosinrecaudos_det.id_recaudo=$_POST[idrecaudo] and estado ='S'  and 3=$_POST[tiporec]";
 							$res = mysql_query($sqlr, $linkbd);
 							while ($row = mysql_fetch_row($res)) {

@@ -251,11 +251,11 @@ date_default_timezone_set("America/Bogota");
 		$_POST[objeto] = $row[7];
 		$_POST[numero] = $row[2];
 	}
-	$_POST[dcuentas] = array();
-	$_POST[dncuentas] = array();
-	$_POST[dgastos] = array();
-	$_POST[dcfuentes] = array();
-	$_POST[dfuentes] = array();
+	$_POST[dcuentas] = [];
+	$_POST[dncuentas] = [];
+	$_POST[dgastos] = [];
+	$_POST[dcfuentes] = [];
+	$_POST[dfuentes] = [];
 	$sqlr = "select distinct *from  pptocdp_detalle where  pptocdp_detalle.consvigencia=$_POST[ncomp] and pptocdp_detalle.vigencia='" . $vigusu . "' ORDER BY CUENTA ";
 	//echo $sqlr;
 	$res = mysql_query($sqlr, $linkbd);

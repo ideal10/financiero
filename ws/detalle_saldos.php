@@ -26,7 +26,7 @@ $tabla='<table width="70%">
 	}
 $tabla.='</table>';
 	
-$data_row = array('detalle'=>$tabla);
+$data_row = ['detalle'=>$tabla];
 header('Content-Type: application/json');
 echo json_encode($data_row);
 ?>

@@ -209,7 +209,7 @@ date_default_timezone_set("America/Bogota");
 		//echo $sqlr;
 		$res = mysql_query($sqlr, $linkbd);
 		$r = mysql_fetch_row($res);
-		$tasam = array();
+		$tasam = [];
 		$tasam[0] = $r[6];
 		$tasam[1] = $r[7];
 		$tasam[2] = $r[8];
@@ -289,7 +289,7 @@ date_default_timezone_set("America/Bogota");
 		//		echo $sqlr;
 		$res = mysql_query($sqlr, $linkbd);
 		$r = mysql_fetch_row($res);
-		$tasam = array();
+		$tasam = [];
 		$tasam[0] = $r[6];
 		$tasam[1] = $r[7];
 		$tasam[2] = $r[8];
@@ -299,7 +299,7 @@ date_default_timezone_set("America/Bogota");
 		//echo $sqlr;
 		$res = mysql_query($sqlr, $linkbd);
 		$r = mysql_fetch_row($res);
-		$tasam = array();
+		$tasam = [];
 		$tasam[0] = $r[6];
 		$tasam[1] = $r[7];
 		$tasam[2] = $r[8];
@@ -629,8 +629,8 @@ date_default_timezone_set("America/Bogota");
 								$valoringresos = 0;
 								$sidescuentos = 0;
 								//****buscar en el concepto del ingreso *******
-								$intereses = array();
-								$valoringreso = array();
+								$intereses = [];
+								$valoringreso = [];
 								$in = 0;
 
 								if ($cuentavigencias > 1) {

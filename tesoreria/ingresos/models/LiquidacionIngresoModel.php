@@ -15,7 +15,7 @@
         private $floatTotal;
         private $intCausacion;
         private $strFechaBusqueda;
-        function __construct(){
+        public function __construct(){
             parent::__construct();
         }
         public function selectSeccionesPresupuestales(){
@@ -340,7 +340,7 @@
             $totalPages = intval($total_registros > 0 ? ceil($total_registros/$limite_pagina) : 0);
             $totalPages = $totalPages == 0 ? 1 : $totalPages;
 
-            return array("data"=>$request,"total"=>$totalPages, "full_data" => $requestFullData);
+            return ["data"=>$request,"total"=>$totalPages, "full_data" => $requestFullData];
         }
         public function selectEdit(int $intConsecutivo){
             $this->intConsecutivo = $intConsecutivo;

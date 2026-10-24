@@ -848,17 +848,13 @@ cargarcodigopag($_GET['codpag'], $_SESSION["nivel"]);
 							</td>
 							<td class="saludo1" style="width:5%">Aporte Convenio:</td>
 							<td style="width:10%">
-								<input type="hidden" name="aporconvu" id="aporconvu" value="<?php if (!isset($_POST['aporconvu'])) {
-																								$_POST['aporconvu'] = 0;
-																							}
+								<input type="hidden" name="aporconvu" id="aporconvu" value="<?php $_POST['aporconvu'] ??= 0;
 																							echo $_POST['aporconvu']; ?>" />
 								<input type="text" name="aporconv" id="aporconv" value="<?php echo $_POST['aporconv']; ?>" onchange="cambiaValor();" style="width:100%;text-align:right;" data-a-sign="$" data-a-dec="," data-a-sep="." data-v-min="0" onKeyUp="sinpuntitos('aporconvu','aporconv');" />
 							</td>
 							<td class="saludo1" style="width:5%">Aporte Municipio:</td>
 							<td style="width:10%">
-								<input type="hidden" name="apormuniu" id="apormuniu" value="<?php if (!isset($_POST['apormuniu'])) {
-																								$_POST['apormuniu'] = 0;
-																							}
+								<input type="hidden" name="apormuniu" id="apormuniu" value="<?php $_POST['apormuniu'] ??= 0;
 																							echo $_POST['apormuniu']; ?>" />
 								<input type="text" name="apormuni" id="apormuni" value="<?php echo $_POST['apormuni']; ?>" onchange="cambiaValor();" style="width:100%;text-align:right;" data-a-sign="$" data-a-dec="," data-a-sep="." data-v-min="0" onKeyUp="sinpuntitos('apormuniu','apormuni');" />
 							</td>

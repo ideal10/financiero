@@ -89,7 +89,7 @@
                     $arrData = json_decode($_POST['data'],true);
                     $arrContrato = json_decode($_POST['contrato'],true);
                     if( empty($_POST['fecha_final'])  || empty($arrData)|| empty($arrContrato)){
-                        $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+                        $arrResponse = ["status"=>false,"msg"=>"Error de datos"];
                     }else{
                         $strFecha = strClean($_POST['fecha']);
                         $strFechaInicial = strClean($_POST['fecha_inicial']);
@@ -155,15 +155,15 @@
                             $this->model->insertDet($id,$arrData,$arrContrato);
                             if($opcion == 1){
                                 insertAuditoria("hum_auditoria","hum_funciones_id",6,"Crear",$request,"Novedad de vacaciones","hum_funciones");
-                                $arrResponse = array("status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request);
+                                $arrResponse = ["status"=>true,"msg"=>"Datos guardados correctamente.","id"=>$request];
                             }else{
                                 insertAuditoria("hum_auditoria","hum_funciones_id",6,"Editar",$intConsecutivo,"Novedad de vacaciones","hum_funciones");
-                                $arrResponse = array("status"=>true,"msg"=>"Datos actualizados correctamente.");
+                                $arrResponse = ["status"=>true,"msg"=>"Datos actualizados correctamente."];
                             }
                         }else if($request =="existe"){
-                            $arrResponse = array("status"=>false,"msg"=>"El contrato ya tiene este descuento asignado, debe pagarlo por completo o desactivarlo para crear uno nuevo.");
+                            $arrResponse = ["status"=>false,"msg"=>"El contrato ya tiene este descuento asignado, debe pagarlo por completo o desactivarlo para crear uno nuevo."];
                         }else{
-                            $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo.");
+                            $arrResponse = ["status"=>false,"msg"=>"No se ha podido guardar, inténte de nuevo."];
                         }
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -182,7 +182,7 @@
                         $arrMeses = $this->model->selectMeses();
                         $arrDet = $request['det'];
                         $totalDet = count($arrDet);
-                        $contrato = array_values(array_filter($arrContratos,function($e)use($request){return $request['doc_funcionario'] == $e['tercero'];}))[0];
+                        $contrato = array_values(array_filter($arrContratos,fn($e) => $request['doc_funcionario'] == $e['tercero']))[0];
                         $contrato['salario'] = $request['salario'];
                         $request['contrato'] = $contrato;
                         $request['paga_ibc'] = $request['paga_ibc'] == "S" ? 1 : 0;
@@ -190,20 +190,20 @@
                         $request['paga_para'] = $request['paga_para'] == "S" ? 1 : 0;
                         for ($i=0; $i < $totalDet ; $i++) {
                             $e = $arrDet[$i];
-                            $e['mes'] = array_values(array_filter($arrMeses,function($f)use($e){return $f['id'] == $e['mes'];}))[0];
+                            $e['mes'] = array_values(array_filter($arrMeses,fn($f) => $f['id'] == $e['mes']))[0];
                             $e['valor_dia'] = intval($e['valor_dia']);
                             $e['valor_total'] = intval($e['valor_total']);
                             $arrDet[$i] = $e;
                         }
                         $request['det'] = $arrDet;
-                        $arrResponse = array(
+                        $arrResponse = [
                         "data" => $request,
                         "status"=>true,
                         "meses"=>$arrMeses,
                         "contratos"=>$arrContratos,
-                        "consecutivos"=>getConsecutivos("hum_vacaciones","num_vaca"));
+                        "consecutivos"=>getConsecutivos("hum_vacaciones","num_vaca")];
                     }else{
-                        $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("hum_vacaciones ","num_vaca")-1);
+                        $arrResponse = ["status"=>false,"consecutivo"=>searchConsec("hum_vacaciones ","num_vaca")-1];
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }
@@ -234,9 +234,9 @@
                     $request = $this->model->updateStatus($id,$estado);
                     if($request == 1){
                         insertAuditoria("hum_auditoria","hum_funciones_id",6,"Editar estado",$id,"Novedad de vacaciones","hum_funciones");
-                        $arrResponse = array("status"=>true);
+                        $arrResponse = ["status"=>true];
                     }else{
-                        $arrResponse = array("status"=>false,"msg"=>"Error");
+                        $arrResponse = ["status"=>false,"msg"=>"Error"];
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }

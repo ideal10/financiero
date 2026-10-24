@@ -501,7 +501,7 @@ if ($_POST['tipoegreso'] == 'apertura') {
 		<td style="width:15%;">
 			<select name="cc" style="width:90%;" onKeyUp="return tabular(event,this)">
 				<?php
-				$nombreCc = array();
+				$nombreCc = [];
 				$sqlr = "select *from centrocosto where estado='S'";
 				$res = mysqli_query($linkbd_V7, $sqlr);
 				while ($row = mysqli_fetch_row($res)) {
@@ -557,7 +557,7 @@ if ($_POST['validaTipo'] == '1') {
 
 if ($_POST['buscaReintegro'] == '1') {
 
-	$nombreCc = array();
+	$nombreCc = [];
 	$sqlr = "select *from centrocosto where estado='S'";
 	$res = mysqli_query($linkbd_V7, $sqlr);
 	while ($row = mysqli_fetch_row($res)) {
@@ -784,7 +784,7 @@ if ($_POST['oculto'] == '2') {
 						mysqli_query($linkbd_V7, $sqlr);
 						/* if (!mysqli_query($linkbd_V7, $sqlr))
 											{
-												
+
 											} */
 					}
 

@@ -32,7 +32,7 @@ if (!isset($_SESSION["usuario"])) {
   } else {
     //login correcto
     //   session_start();
-    $_SESSION["usuario"] = array();
+    $_SESSION["usuario"] = [];
     //session_register("usuario");
     //$usuario=array();
     $_SESSION["usuario"] = $user;
@@ -47,7 +47,7 @@ if (!isset($_SESSION["usuario"])) {
     //$nivel="";
     //$nivel=$niv;
     //   $niv=$_SESSION["nivel"];
-    $_SESSION["linksetpr"] = array();
+    $_SESSION["linksetpr"] = [];
     if ($dirfoto == "") {
       $dirfoto = "blanco.png";
     }
@@ -64,7 +64,7 @@ if (!isset($_SESSION["usuario"])) {
   }
 } else {
   $link = conectar_v7();
-  $_SESSION["linksetpr"] = array();
+  $_SESSION["linksetpr"] = [];
   $niv = $_SESSION["nivel"];
   $sqlr = "";
   $sqlr = "Select DISTINCT (opciones.nom_opcion),opciones.ruta_opcion, opciones.niv_opcion,opciones.comando from rol_priv, opciones where rol_priv.id_rol=$niv and opciones.id_opcion=rol_priv.id_opcion and opciones.modulo=3 group by (opciones.nom_opcion), opciones.ruta_opcion, opciones.niv_opcion order by opciones.orden";

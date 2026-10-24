@@ -166,9 +166,9 @@ $pdf = new MYPDF('P','mm','A4', true, 'iso-8859-1', false);
 	$pdf->SetHeaderMargin(101);// set margins
 	$pdf->SetFooterMargin(20);// set margins
 	$pdf->SetAutoPageBreak(TRUE, 20);// set auto page breaks
-	if (@file_exists(dirname(__FILE__).'/lang/spa.php')) 
+	if (@file_exists(__DIR__.'/lang/spa.php')) 
 	{
-		require_once(dirname(__FILE__).'/lang/spa.php');
+		require_once(__DIR__.'/lang/spa.php');
 		$pdf->setLanguageArray($l);
 	}
 	$pdf->AddPage();
@@ -199,7 +199,7 @@ $pdf = new MYPDF('P','mm','A4', true, 'iso-8859-1', false);
 	$pdf->SetFont('helvetica','',10);
 	$detallegreso = $_POST['concepto'];
 	$pdf->MultiCell(164,5,"$detallegreso",'R','L',false,1,'','',true,0,false,true,0,'T',false);
-	$meses=array('','Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre');
+	$meses=['','Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 	$pdf->SetFillColor(255,255,255);
 	$pdf->SetFont('helvetica','B',10);
 	$pdf->cell(0.2);

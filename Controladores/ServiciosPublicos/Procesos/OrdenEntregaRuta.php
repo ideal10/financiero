@@ -67,9 +67,9 @@ class OrdenEntregaRuta extends Controllers{
     --------------------------- */
     public function getDataCrear() {
         if(!empty($_SESSION)) {
-            $arrResponse = array(
+            $arrResponse = [
                 "rutas" => selectAllRutas(),
-            );
+            ];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
         die();
@@ -79,9 +79,9 @@ class OrdenEntregaRuta extends Controllers{
         if(!empty($_SESSION)) {
 
             $rutaId = $_POST['ruta_id'];
-            $arrResponse = array(
+            $arrResponse = [
                 "listado_usuarios" => $this->model->getUsuariosPorRuta($rutaId),
-            );
+            ];
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
         }
         die();

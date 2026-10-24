@@ -145,7 +145,7 @@ date_default_timezone_set("America/Bogota");
 		<tr><?php menu_desplegable("presu"); ?></tr>
 		<tr>
 			<?php
-			$informes = array();
+			$informes = [];
 			$informes[1] = "F05-Registros_PresupuestalesCDM";
 			$informes[2] = "F06-IngresosCDM";
 			$informes[3] = "F07-FuentedeRecursosCDM";
@@ -379,7 +379,7 @@ date_default_timezone_set("America/Bogota");
 						else
 							$cond = "";
 						$sqlr2 = "Select distinct pptocuentas.cuenta, pptocuentas.tipo, pptocuentas.vigencia, pptocuentas.vigenciaf from pptocuentas where (pptocuentas.vigencia='" . $vigenciaTr . "' or  pptocuentas.vigenciaf='" . $vigenciaTr . "') AND (pptocuentas.clasificacion='ingresos' or pptocuentas.clasificacion='reservas-ingresos') $cond ORDER BY pptocuentas.cuenta ASC ";
-						$cuentaPadre = array();
+						$cuentaPadre = [];
 						$rescta = mysql_query($sqlr2, $linkbd);
 						while ($row = mysql_fetch_row($rescta)) {
 							//$nc=buscacuentap($_POST[cuenta]);
@@ -458,7 +458,7 @@ date_default_timezone_set("America/Bogota");
 						function buscaCuentasHijo($cuenta)
 						{
 							global $cuentas, $linkbd, $vigenciaTr, $f1, $f2, $cuentaPadre;
-							$arreglo = array('0', '1', '2', '3', '4', '5', '6', '7', '8', '9');
+							$arreglo = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
 							$numcuenta = strlen($cuenta);
 							$cuentaPunto = strpos($cuenta, '.');
 							$cuentaGuion = strpos($cuenta, '-');
@@ -623,10 +623,10 @@ date_default_timezone_set("America/Bogota");
 						}
 						$sqlr2 = "Select distinct cuenta, tipo, vigencia, vigenciaf from pptocuentas where  (left(cuenta,1)>=2 OR (left(cuenta,1)='R' and substring(cuenta,2,1)>=2)) and  (vigencia='" . $vigusu . "' or vigenciaf='" . $vigusu . "') and tipo='Auxiliar' order by cuenta";
 						//echo "$sqlr2";
-						$pctas = array();
-						$tpctas = array();
-						$pctasvig1 = array();
-						$pctasvig2 = array();
+						$pctas = [];
+						$tpctas = [];
+						$pctasvig1 = [];
+						$pctasvig2 = [];
 						$rescta = mysql_query($sqlr2, $linkbd);
 						while ($row = mysql_fetch_row($rescta)) {
 							$pctas[] = $row[0];
@@ -991,13 +991,13 @@ date_default_timezone_set("America/Bogota");
 									<td class="titulos">Valor</td>
 								</tr>
 								<?php
-								$_POST[mddescuentos] = array();
-								$_POST[mtdescuentos] = array();
-								$_POST[mddesvalores] = array();
-								$_POST[mddesvalores2] = array();
-								$_POST[mdndescuentos] = array();
-								$_POST[mdctas] = array();
-								$_POST[mdmes] = array();
+								$_POST[mddescuentos] = [];
+								$_POST[mtdescuentos] = [];
+								$_POST[mddesvalores] = [];
+								$_POST[mddesvalores2] = [];
+								$_POST[mdndescuentos] = [];
+								$_POST[mdctas] = [];
+								$_POST[mdmes] = [];
 								$totalpagar = 0;
 								//**** buscar movimientos
 								for ($x = 0; $x < count($_POST[ddescuentos]); $x++) {
@@ -1228,7 +1228,7 @@ date_default_timezone_set("America/Bogota");
 										$_POST[cuenta1] = '1';
 										$_POST[cuenta2] = '9999999999999';
 										$horaini = date('h:i:s');
-										$niveles = array();
+										$niveles = [];
 										$sqlr = "Select * from nivelesctas  where estado='S' order by id_nivel";
 										$resp = mysql_query($sqlr, $linkbd);
 										while ($row = mysql_fetch_row($resp)) {
@@ -1262,8 +1262,8 @@ date_default_timezone_set("America/Bogota");
 										$rescta = mysql_query($sqlr2, $linkbd);
 										$i = 0;
 										//echo $sqlr2;
-										$pctas = array();
-										$pctasb[] = array();
+										$pctas = [];
+										$pctasb[] = [];
 										while ($row = mysql_fetch_row($rescta)) {
 											$pctas[] = $row[0];
 											$pctasb["$row[0]"][0] = $row[0];
@@ -1379,7 +1379,7 @@ date_default_timezone_set("America/Bogota");
 										$_POST[tdebito] = 0;
 										$_POST[tcredito] = 0;
 										$_POST[tsaldofinal] = 0;
-										$cuentachipno = array();
+										$cuentachipno = [];
 										$namearch = "archivos/" . $_SESSION[usuario] . "balanceprueba-nivel$_POST[nivel].csv";
 										$Descriptor1 = fopen($namearch, "w+");
 										fputs($Descriptor1, "CODIGO;CUENTA;SALDO ANTERIOR;DEBITO;CREDITO;SALDO FINAL\r\n");

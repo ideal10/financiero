@@ -160,13 +160,13 @@ date_default_timezone_set("America/Bogota");
 		$fechaf = $fecha[3] . "/" . $fecha[2] . "/" . $fecha[1];
 		$_POST['fecha'] = $fechaf;
 
-		$_POST['dmovs'] = array();
-		$_POST['dcoding'] = array();
-		$_POST['dncoding'] = array();
-		$_POST['dterceros'] = array();
-		$_POST['dnterceros'] = array();
-		$_POST['dvalores'] = array();
-		$_POST['dccs'] = array();
+		$_POST['dmovs'] = [];
+		$_POST['dcoding'] = [];
+		$_POST['dncoding'] = [];
+		$_POST['dterceros'] = [];
+		$_POST['dnterceros'] = [];
+		$_POST['dvalores'] = [];
+		$_POST['dccs'] = [];
 		$sqlr = "select  * from presuconpes_det  where id_conpes=$_POST[codigo]  order by codigo";
 		//echo $sqlr;
 		$res = mysqli_query($linkbd, $sqlr);
@@ -484,7 +484,7 @@ date_default_timezone_set("America/Bogota");
 								if($r2[6]=='S')  //debito
 								{
 									$sqlr2="insert into comprobante_det (id_comp,cuenta,tercero,centrocosto,detalle,cheque,valdebito,valcredito,estado,vigencia) values ('24 $consec','".$r2[4]."','".$_POST[dterceros][$x]."','".$_POST[dccs][$x]."','CONPES ".$_POST[dncoding][$x]."','',".str_replace(",",".",$_POST[dvalores][$x]).",0,'1','".$vigusu."')";
-									
+
 									mysql_query($sqlr2,$linkbd);  
 									$sqlr="";
 								}
@@ -516,7 +516,7 @@ date_default_timezone_set("America/Bogota");
 								}
 								}//*****FIN INGRESO	
 							}
-							
+
 							}*/
 				//************ insercion de cabecera consignaciones ************
 				//************** insercion de consignaciones **************

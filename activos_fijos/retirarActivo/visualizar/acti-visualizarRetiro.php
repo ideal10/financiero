@@ -7,7 +7,7 @@
 	header("Content-Type: text/html;charset=utf8");
     session_start();
 
-    $out = array('error' => false);
+    $out = ['error' => false];
 
     class visualizar extends Mysql {
         
@@ -78,7 +78,7 @@
                     }
                 }
     
-                $arrResponse = array("status"=>true, "dataCab"=>$dataCab, "dataDet"=>$dataDet);
+                $arrResponse = ["status"=>true, "dataCab"=>$dataCab, "dataDet"=>$dataDet];
             }
             echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             die();

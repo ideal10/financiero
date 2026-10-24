@@ -2,7 +2,7 @@
 
 class SalidaNoContableModel extends Mysql
 {
-    function __construct()
+    public function __construct()
     {
         parent::__construct();
     }
@@ -38,7 +38,7 @@ class SalidaNoContableModel extends Mysql
         $totalPages = intval($totalRegistros > 0 ? ceil($totalRegistros / $limitePagina) : 0);
         $totalPages = $totalPages == 0 ? 1 : $totalPages;
 
-        return array("data" => $row, "total" => $totalPages);
+        return ["data" => $row, "total" => $totalPages];
     }
 
     public function getAllArticulos($bodega_id)
@@ -67,9 +67,7 @@ class SalidaNoContableModel extends Mysql
             $row_inventario[$key]["modelo"] = $this->getModelo($inventario["cod_articulo"]);
         }
 
-        $row_inventario = array_filter($row_inventario, function ($inv) {
-            return $inv["cantidad_saldo"] != 0;
-        });
+        $row_inventario = array_filter($row_inventario, fn($inv) => $inv["cantidad_saldo"] != 0);
 
         $row_inventario = array_values($row_inventario);
 
@@ -180,7 +178,7 @@ class SalidaNoContableModel extends Mysql
         $totalPages = intval($total_registros > 0 ? ceil($total_registros / $limite_pagina) : 0);
         $totalPages = $totalPages == 0 ? 1 : $totalPages;
 
-        return array("data" => $row_cab, "total" => $totalPages);
+        return ["data" => $row_cab, "total" => $totalPages];
     }
 
     public function anulaSalidaNoContable($id)
@@ -260,7 +258,7 @@ class SalidaNoContableModel extends Mysql
         $sql_consecs = "SELECT id FROM alm_registro_no_contable WHERE tipo_mov = 2";
         $row_consecs = $this->select_all($sql_consecs);
 
-        return array("data_cab" => $row_cab, "data_det" => $row_det, "consecs" => $row_consecs);
+        return ["data_cab" => $row_cab, "data_det" => $row_det, "consecs" => $row_consecs];
     }
 
     public function getSalidaNoContableById(int $id)
@@ -287,14 +285,12 @@ class SalidaNoContableModel extends Mysql
             }
 
             $key = $cod . '_' . $bodega;
-            if (!isset($cantidadesNuevas[$key])) {
-                $cantidadesNuevas[$key] = [
-                    'cod_articulo' => $cod,
-                    'bodega' => $bodega,
-                    'cantidad_salida' => 0,
-                    'nombre' => $nombre
-                ];
-            }
+            $cantidadesNuevas[$key] ??= [
+                'cod_articulo' => $cod,
+                'bodega' => $bodega,
+                'cantidad_salida' => 0,
+                'nombre' => $nombre
+            ];
             $cantidadesNuevas[$key]['cantidad_salida'] += $cant;
         }
 

@@ -385,9 +385,9 @@ date_default_timezone_set("America/Bogota");
 				switch ($_POST['tiporec']) {
 					case 1: //********PREDIAL
 						$sqlr = "select *from tesoliquidapredial_det where tesoliquidapredial_det.idpredial=$_POST[idrecaudo] and estado ='S'  and 1=$_POST[tiporec]";
-						$_POST['dcoding'] = array();
-						$_POST['dncoding'] = array();
-						$_POST['dvalores'] = array();
+						$_POST['dcoding'] = [];
+						$_POST['dncoding'] = [];
+						$_POST['dvalores'] = [];
 						$_POST['trec'] = 'PREDIAL';
 						if ($_POST['tcobrorecibo'] == 'S') {
 							$_POST['dcoding'][] = $_POST['cobrorecibo'];
@@ -417,9 +417,9 @@ date_default_timezone_set("America/Bogota");
 						}
 						break;
 					case 2: //***********INDUSTRIA Y COMERCIO
-						$_POST['dcoding'] = array();
-						$_POST['dncoding'] = array();
-						$_POST['dvalores'] = array();
+						$_POST['dcoding'] = [];
+						$_POST['dncoding'] = [];
+						$_POST['dvalores'] = [];
 						$_POST['trec'] = 'INDUSTRIA Y COMERCIO';
 						if ($_POST['tcobrorecibo'] == 'S') {
 							$_POST['dcoding'][] = $_POST['cobrorecibo'];
@@ -439,9 +439,9 @@ date_default_timezone_set("America/Bogota");
 						break;
 					case 3: ///*****************otros recaudos *******************
 						$_POST['trec'] = 'OTROS RECAUDOS';
-						$_POST['dcoding'] = array();
-						$_POST['dncoding'] = array();
-						$_POST['dvalores'] = array();
+						$_POST['dcoding'] = [];
+						$_POST['dncoding'] = [];
+						$_POST['dvalores'] = [];
 						if ($_POST['tcobrorecibo'] == 'S') {
 							$_POST['dcoding'][] = $_POST['cobrorecibo'];
 							$_POST['dncoding'][] = buscaingreso($_POST['cobrorecibo']) . " " . $vigusu;
@@ -565,7 +565,7 @@ date_default_timezone_set("America/Bogota");
 							echo "<script>
 											despliegamodalm('visible','1','>Se ha almacenado el Recibo de Caja con Exito');
 											document.form2.vguardar.value='1';
-											
+
 										</script>";
 							$sqlr = "update tesoliquidapredial set estado='P' WHERE idpredial=$_POST[idrecaudo]";
 							mysql_query($sqlr, $linkbd);

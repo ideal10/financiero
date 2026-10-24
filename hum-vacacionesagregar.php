@@ -204,8 +204,8 @@ date_default_timezone_set("America/Bogota");
 				$_POST['ntercero'] = "";
 			}
 		}
-		$pf[] = array();
-		$pfcp = array();
+		$pf[] = [];
+		$pfcp = [];
 		if ($_POST['vactodos'] == 1) {
 			$checkt = " checked";
 		} else {

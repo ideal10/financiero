@@ -7,7 +7,7 @@
     $linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 
-    $out = array('error' => false);
+    $out = ['error' => false];
 
     $action = "show";
 
@@ -17,7 +17,7 @@
     
     if ($action == "servicios") {
 
-        $servicios = array();
+        $servicios = [];
         
         $sql = "SELECT id, nombre FROM srvservicios WHERE estado = 'S'";
         $res = mysqli_query($linkbd, $sql);
@@ -31,7 +31,7 @@
 
     if ($action == "clases") {
 
-        $clases = array();
+        $clases = [];
 
         $sql = "SELECT id_clase, nombre_clase FROM srv_clases WHERE estado = 'S'";
         $res = mysqli_query($linkbd, $sql);
@@ -47,7 +47,7 @@
 
         $keywordClase = $_POST['keywordClase'];
         
-        $clases = array();
+        $clases = [];
 
         $sql = "SELECT id_clase, nombre_clase FROM srv_clases WHERE estado = 'S' AND concat_ws(' ', id_clase, nombre_clase) LIKE '%$keywordClase%'";
         $res = mysqli_query($linkbd, $sql);
@@ -64,13 +64,13 @@
         $idServicio = $_GET['servicio'];
         $idClase = $_GET['clase'];
 
-        $tarifas = array();
+        $tarifas = [];
 
         $sqlUbicaciones = "SELECT id_ubicacion, nombre_ubicacion FROM srv_ubicacion WHERE estado = 'S'";
         $resUbidaciones = mysqli_query($linkbd, $sqlUbicaciones);
         while ($rowUbicaciones = mysqli_fetch_row($resUbidaciones)) {
             
-            $datos = array();
+            $datos = [];
             $cargoFijo = 0;
             $subsidio = 0;
             $contribucion = 0;

@@ -11,7 +11,7 @@
 
     $maxVersion = ultimaVersionIngresosCCPET();
 
-    $out = array('error' => false);
+    $out = ['error' => false];
 
     $action = "show";
 
@@ -72,7 +72,7 @@
 
         $keywordFuenteDiari=$_POST['keywordFuenteDiari'];
 
-        $fuentesdiari = array();
+        $fuentesdiari = [];
 
         $sqlr = "SELECT * FROM ccpet_fuentes_diari WHERE concat_ws(' ', fuente) LIKE '%$keywordFuenteDiari%' ORDER BY id ASC";//echo $sqlr;
         $res = mysqli_query($linkbd, $sqlr);

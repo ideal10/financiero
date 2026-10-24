@@ -24,7 +24,7 @@
         $rs=$row[1];
     }
     //PARTE VARIABLES PERSONALIZADAS PHP
-    $abecedario=array("A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z");
+    $abecedario=["A","B","C","D","E","F","G","H","I","J","K","L","M","N","O","P","Q","R","S","T","U","V","W","X","Y","Z"];
     $letra = intval($_POST[cantColum1])-1;
     // FIN VARIABLES PERSONALIZADAS
 	//----Cuerpo de Documento----
@@ -58,14 +58,14 @@
 		-> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
 		-> getStartColor ()
 		-> setRGB ('A6E5F3');
-	$borders = array(
-		'borders' => array(
-			'allborders' => array(
+	$borders = [
+		'borders' => [
+			'allborders' => [
 				'style' => PHPExcel_Style_Border::BORDER_THIN,
-				'color' => array('argb' => 'FF000000'),
-			)
-		),
-	);
+				'color' => ['argb' => 'FF000000'],
+			]
+		],
+	];
     $objPHPExcel->getActiveSheet()->getStyle("A3:$abecedario[$letra]3")->applyFromArray($borders);
     
     for($x=0; $x<=$letra;$x++)

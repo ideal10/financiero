@@ -7,7 +7,7 @@
     class productoController extends productoModel {
         public function get() {
             if (!empty($_SESSION)) {
-                $arrResponse = array("planes" => $this->planesDesarrolloTerritorial());
+                $arrResponse = ["planes" => $this->planesDesarrolloTerritorial()];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
         }
@@ -38,7 +38,7 @@
                     /* validaciones indicador producto*/
                     if ($this->validaIndicadorProducto($codIndicadorProducto) == 0) {
                         $error = true;
-                        $arrResponse = array("status" => false, "msg" => "Error en el campo código indicador producto en la fila $i, revise los datos del formato");
+                        $arrResponse = ["status" => false, "msg" => "Error en el campo código indicador producto en la fila $i, revise los datos del formato"];
                         goto salir;
                     }
 
@@ -50,14 +50,14 @@
                             if ($this->validaEjeEstrategico ($id) == 0) {
                                 $posicion = $i;
                                 $error = true;
-                                $arrResponse = array("status" => false, "msg" => "Error en la linea estrategica en la fila $posicion, revise los datos del formato");
+                                $arrResponse = ["status" => false, "msg" => "Error en la linea estrategica en la fila $posicion, revise los datos del formato"];
                                 goto salir;
                             }
                         }
                         else {
                             $posicion = $i;
                             $error = true;
-                            $arrResponse = array("status" => false, "msg" => "Error en la abreviación de la linea estrategica en la fila $posicion, revise los datos del formato");
+                            $arrResponse = ["status" => false, "msg" => "Error en la abreviación de la linea estrategica en la fila $posicion, revise los datos del formato"];
                             goto salir;
                         }
 
@@ -70,20 +70,20 @@
                         $id = str_replace("IR","",$indicadorResultadoId);
                         if ($this->validaIndicadorResultado($id) == 0) {
                             $error = true;
-                            $arrResponse = array("status" => false, "msg" => "Error en el indicador resultado en la fila $i, revise los datos del formato");
+                            $arrResponse = ["status" => false, "msg" => "Error en el indicador resultado en la fila $i, revise los datos del formato"];
                             goto salir;
                         }
                     }
                     else {
                         $error = true;
-                        $arrResponse = array("status" => false, "msg" => "Error en la abreviación del indicador resultado en la fila $i, revise los datos del formato");
+                        $arrResponse = ["status" => false, "msg" => "Error en la abreviación del indicador resultado en la fila $i, revise los datos del formato"];
                         goto salir;
                     }
                     
                     /* validacion documento funcionario*/
                     if ($this->validaDocumentoFuncionario($documento) == 0) {
                         $error = true;
-                        $arrResponse = array("status" => false, "msg" => "Error en el campo documento funcionario en la fila $i, revise los datos del formato");
+                        $arrResponse = ["status" => false, "msg" => "Error en el campo documento funcionario en la fila $i, revise los datos del formato"];
                         goto salir;
                     }
 
@@ -104,7 +104,7 @@
 
                 if ($error == false) {
                     $this->insertData($pdtId, $data);
-                    $arrResponse = array("status" => true, "msg" => "El archivo ha sido cargado correctamente correctamente.");
+                    $arrResponse = ["status" => true, "msg" => "El archivo ha sido cargado correctamente correctamente."];
                 }
                 
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);

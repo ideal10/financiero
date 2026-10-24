@@ -37,9 +37,9 @@
                         $eliminar = '<button type="button" onclick="deleteItem(this,'.$request[$i]['id'].')">Borrar</button>';
                         $request[$i]['opciones'] = $editar.$eliminar;
                     }
-                    $arrResponse = array("status"=>true,"data"=>$request);
+                    $arrResponse = ["status"=>true,"data"=>$request];
                 }else{
-                    $arrResponse = array("status"=>false,"data"=>$request);
+                    $arrResponse = ["status"=>false,"data"=>$request];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -50,9 +50,9 @@
                 $id = intval($_POST['id']);
                 $request = $this->selectInfo($id);
                 if(!empty($request)){
-                    $arrResponse = array("status"=>true,"data"=>$request);
+                    $arrResponse = ["status"=>true,"data"=>$request];
                 }else{
-                    $arrResponse = array("status"=>false,"data"=>$request);
+                    $arrResponse = ["status"=>false,"data"=>$request];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -61,7 +61,7 @@
         public function setData(){
             if(!empty($_SESSION)){
                 if(empty($_POST['strName'])){
-                    $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+                    $arrResponse = ["status"=>false,"msg"=>"Error de datos"];
                 }else{
                     $intId = intval($_POST['id']);
                     $strName = ucwords(strtolower(strClean($_POST['strName'])));
@@ -74,14 +74,14 @@
                     }
                     if(is_numeric($request) && $request > 0){
                         if($option == 1){
-                            $arrResponse = array("status"=>true,"msg"=>"Datos guardados.");
+                            $arrResponse = ["status"=>true,"msg"=>"Datos guardados."];
                         }else{
-                            $arrResponse = array("status"=>true,"msg"=>"Datos actualizados.");
+                            $arrResponse = ["status"=>true,"msg"=>"Datos actualizados."];
                         }
                     }else if($request =="existe"){
-                        $arrResponse = array("status"=>false,"msg"=>"Este nombre ya existe, pruebe con otro.");
+                        $arrResponse = ["status"=>false,"msg"=>"Este nombre ya existe, pruebe con otro."];
                     }else{
-                        $arrResponse = array("status"=>false,"msg"=>"Ha ocurrido un error.");
+                        $arrResponse = ["status"=>false,"msg"=>"Ha ocurrido un error."];
                     }
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
@@ -93,9 +93,9 @@
                 $intId = intval($_POST['id']);
                 $request = $this->delete($intId);
                 if(is_numeric($request)){
-                    $arrResponse = array("status"=>true,"msg"=>"Se ha eliminado.");
+                    $arrResponse = ["status"=>true,"msg"=>"Se ha eliminado."];
                 }else{
-                    $arrResponse = array("status"=>false,"msg"=>"Esta función ya tiene registros en auditoría, no puede ser eliminado.");
+                    $arrResponse = ["status"=>false,"msg"=>"Esta función ya tiene registros en auditoría, no puede ser eliminado."];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }

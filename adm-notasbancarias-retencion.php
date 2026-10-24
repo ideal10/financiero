@@ -249,7 +249,7 @@ $_POST[oculto2] = $_GET[oculto2];
 			}
 			$sqlr = "select TC.id_notaban, TC.concepto, sum(TD.valor), C.total_debito, TC.estado, C.numerotipo,sum(D.valdebito),sum(D.valcredito),C.total_credito from tesonotasbancarias_cab TC,tesonotasbancarias_det TD, pptocomprobante_cab C,pptocomprobante_det D where TC.id_notaban=C.numerotipo AND D.numerotipo=C.numerotipo AND TC.id_notaban=TD.id_notabancab AND C.tipo_comp='20' AND D.tipo_comp='20' $queryDate group by TC.id_notaban";
 			$resp = mysql_query($sqlr, $linkbd);
-			$arreglo = array();
+			$arreglo = [];
 			$resp = mysql_query($sqlr, $linkbd);
 			while ($row = mysql_fetch_row($resp)) {
 				$stilo = "";

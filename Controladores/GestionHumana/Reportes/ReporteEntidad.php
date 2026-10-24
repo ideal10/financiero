@@ -201,9 +201,9 @@
             if($tipo == "salario"){
                 foreach ($arrTipoPagos as $tipo_pago) {
                     $total = 0;
-                    $arrDet = array_values(array_filter($arrData,function($e)use($tercero,$columna,$tipo_pago){return $e["tipo_pago"] == $tipo_pago;}));
+                    $arrDet = array_values(array_filter($arrData,fn($e) => $e["tipo_pago"] == $tipo_pago));
                     if(!empty($arrDet)){
-                        array_push($arrNewData,array("tipo"=>"cab","tercero"=>$tercero,"nombre"=> $arrDet[0]['nombre_entidad'],"tipo_dato"=>$arrDet[0]['nombre_variable']));
+                        array_push($arrNewData,["tipo"=>"cab","tercero"=>$tercero,"nombre"=> $arrDet[0]['nombre_entidad'],"tipo_dato"=>$arrDet[0]['nombre_variable']]);
                     }
                     foreach ($arrDet as $det) {
                         $total +=$det['valor_neto'];
@@ -212,21 +212,21 @@
                     }
                     $totalNeto+=$total;
                     if($total > 0){
-                        array_push($arrNewData,array(
+                        array_push($arrNewData,[
                             "tipo"=>"total",
                             "tercero"=>$tercero,
                             "total_neto"=> $total,
                             "tipo_dato"=>$tipo,
-                            "nombre"=>$arrDet[0]['nombre'])
+                            "nombre"=>$arrDet[0]['nombre']]
                         );
                     }
                 }
             }else{
                 foreach ($arrTercero as $tercero) {
                     $total = 0;
-                    $arrDet = array_values(array_filter($arrData,function($e)use($tercero,$columna,$tipo){return $e[$columna] == $tercero && $e["tipo"] == $tipo ;}));
+                    $arrDet = array_values(array_filter($arrData,fn($e) => $e[$columna] == $tercero && $e["tipo"] == $tipo));
                     if(!empty($arrDet)){
-                        array_push($arrNewData,array("tipo"=>"cab","tercero"=>$tercero,"nombre"=> $arrDet[0]['nombre_entidad'],"tipo_dato"=>$tipo));
+                        array_push($arrNewData,["tipo"=>"cab","tercero"=>$tercero,"nombre"=> $arrDet[0]['nombre_entidad'],"tipo_dato"=>$tipo]);
                     }
                     foreach ($arrDet as $det) {
                         $total +=$det['valor_neto'];
@@ -235,17 +235,17 @@
                     }
                     $totalNeto+=$total;
                     if($total > 0){
-                        array_push($arrNewData,array(
+                        array_push($arrNewData,[
                             "tipo"=>"total",
                             "tercero"=>$tercero,
                             "total_neto"=> $total,
                             "tipo_dato"=>$tipo,
-                            "nombre"=>$arrDet[0]['nombre'])
+                            "nombre"=>$arrDet[0]['nombre']]
                         );
                     }
                 }
             }
-            if($totalNeto > 0){array_push($arrNewData,array("tipo"=>"neto","total_neto"=>$totalNeto,"tipo_dato"=>$tipo));}
+            if($totalNeto > 0){array_push($arrNewData,["tipo"=>"neto","total_neto"=>$totalNeto,"tipo_dato"=>$tipo]);}
             return $arrNewData;
         }
 

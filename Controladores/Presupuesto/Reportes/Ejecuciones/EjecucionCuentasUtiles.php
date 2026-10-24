@@ -31,7 +31,7 @@
             $arrSecciones = $arrFiltros['secciones'];
             if(!empty($arrSecciones)){
                 foreach ($arrSecciones as $seccion) {
-                    $base = array_values(array_filter($arrBases,function($e)use($seccion){ return $seccion == "'$e[codigo]'"; }))[0];
+                    $base = array_values(array_filter($arrBases,fn($e) => $seccion == "'$e[codigo]'"))[0];
                     $con = connectBase($base['base'], $base['usuario']);
                     $base['conexion'] = $con;
                     array_push($arrBasesTemp,$base);
@@ -193,7 +193,7 @@
                     $mesFin = clone $fechaFinal;
                 }
 
-                if ($fecha->format("Y-m") == (new DateTime($strFechaInicial))->format("Y-m")) {
+                if ($fecha->format("Y-m") == new DateTime($strFechaInicial)->format("Y-m")) {
                     $mesInicio = new DateTime($strFechaInicial);
                 }
 

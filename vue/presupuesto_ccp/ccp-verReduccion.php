@@ -3,7 +3,7 @@
     require '../../validaciones.inc';
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
-	$out = array('error' => false);
+	$out = ['error' => false];
 
 	$action="show";
 
@@ -18,12 +18,12 @@
                 //var_dump($_GET);
                 $acuerdo =$_GET['acuerdo'];
 
-                $ingresosCodigos = array();
-                $nombreRubro = array();
-                $nombreFuente = array();
-                $nombreVigenciaGasto = array();
-                $nombrePoliticaPublica = array();
-                $nombreClasificador = array();
+                $ingresosCodigos = [];
+                $nombreRubro = [];
+                $nombreFuente = [];
+                $nombreVigenciaGasto = [];
+                $nombrePoliticaPublica = [];
+                $nombreClasificador = [];
 
                 $sqlReduccionIngresos = "SELECT acuerdo,rubro,fuente,vigencia_gasto,politica_publica,id_metas,indicador_producto,medio_pago,clasificacion,clasificador,cod_proyecto,bpin,vigencia,valor FROM ccpetreduccion WHERE acuerdo = $acuerdo AND rubro LIKE '1%' ORDER BY id ";
                 $resReduccionIngresos = mysqli_query($linkbd,$sqlReduccionIngresos);
@@ -113,13 +113,13 @@
 
                 //Llenado de Gastos
 
-                $gastosCodigos = array();
-                $nombreRubro = array();
-                $nombreFuente = array();
-                $nombreVigencia = array();
-                $nombrePolitica = array();
-                $nombreMeta = array();
-                $nombreClasificador = array();
+                $gastosCodigos = [];
+                $nombreRubro = [];
+                $nombreFuente = [];
+                $nombreVigencia = [];
+                $nombrePolitica = [];
+                $nombreMeta = [];
+                $nombreClasificador = [];
                 
                 $sqlReduccionGastos = "SELECT acuerdo,rubro,fuente,vigencia_gasto,politica_publica,id_metas,indicador_producto,medio_pago,clasificacion,clasificador,cod_proyecto,bpin,vigencia,valor FROM ccpetreduccion WHERE acuerdo = $acuerdo AND rubro LIKE '2%' ORDER BY id ";
                 $resReduccionGastos = mysqli_query($linkbd, $sqlReduccionGastos);

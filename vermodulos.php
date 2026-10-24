@@ -158,8 +158,8 @@ $filtro = "'" . $_GET['filtro'] . "'";
                 echo "<td class='titulos2' width='10' height='25'><center> Sel </center></td></tr>";
                 $linkbd = conectar_v7();
                 //********Sacar los privilegios****
-                $_SESSION['idexacli'] = array();
-                $_SESSION['valexacli'] = array();
+                $_SESSION['idexacli'] = [];
+                $_SESSION['valexacli'] = [];
                 $sqlr = "Select * from modulos  order by modulos.nombre";
                 //	$sqlr="Select * from opciones,modulos where modulos.id_modulo=opciones.modulo and opciones.modulo=(Select modulo_rol.id_modulo from modulo_rol where modulo_rol.id_rol=$_SESSION[nivel]) order by opciones.nom_opcion";
                 //echo "sql:$sqlr";

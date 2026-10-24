@@ -9,14 +9,14 @@
         }
         public function getData(){
             if(!empty($_SESSION)){
-                $arrResponse = array(
+                $arrResponse = [
                     "conceptos"=>$this->selectConceptos(),
                     "clasificadores"=>$this->selectClasificadores(),
                     "servicios"=>$this->selectServicios(),
                     "bienes"=>$this->selectBienes(),
                     "cuin"=>$this->selectCuin(),
                     "secciones"=>getSeccionesPresupuestales(),
-                );
+                ];
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
             die();
@@ -32,7 +32,7 @@
                 $id = strClean($_POST['codigo']);
                 $request = $this->selectInfo($id);
                 if(!empty($request)){
-                    $arrResponse = array(
+                    $arrResponse = [
                         "status"=>true,
                         "data"=>$request,
                         "consecutivos"=>getConsecutivos("tesoretenciones","codigo"),
@@ -42,9 +42,9 @@
                         "bienes"=>$this->selectBienes(),
                         "cuin"=>$this->selectCuin(),
                         "secciones"=>getSeccionesPresupuestales(),
-                    );
+                    ];
                 }else{
-                     $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("tesoretenciones","codigo")-1);
+                     $arrResponse = ["status"=>false,"consecutivo"=>searchConsec("tesoretenciones","codigo")-1];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -56,9 +56,9 @@
                 $estado = $_POST['estado'];
                 $request = $this->updateStatus($id,$estado);
                 if($request == 1){
-                    $arrResponse = array("status"=>true);
+                    $arrResponse = ["status"=>true];
                 }else{
-                    $arrResponse = array("status"=>false,"msg"=>"Error");
+                    $arrResponse = ["status"=>false,"msg"=>"Error"];
                 }
                 echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
             }
@@ -69,7 +69,7 @@
                 if($_POST){
                     $objData = json_decode($_POST['data']);
                     if(empty($objData->nombre) || empty($objData->detalles)){
-                        $arrResponse = array("status"=>false,"msg"=>"Error de datos");
+                        $arrResponse = ["status"=>false,"msg"=>"Error de datos"];
                     }else{
                         $arrRequest = [];
                         $strNombre = replaceChar(strClean(strtoupper($objData->nombre)));
@@ -106,17 +106,17 @@
                             $request = $this->insertDetalle($requestId,$objData->detalles,$objData->fuentes);
                             if($request > 0){
                                 if($option == 1){
-                                    $arrResponse = array("status"=>true,"msg"=>"Datos guardados.","id"=>$arrRequest['codigo']);
+                                    $arrResponse = ["status"=>true,"msg"=>"Datos guardados.","id"=>$arrRequest['codigo']];
                                 }else{
-                                    $arrResponse = array("status"=>true,"msg"=>"Datos actualizados.");
+                                    $arrResponse = ["status"=>true,"msg"=>"Datos actualizados."];
                                 }
                             }else{
-                                $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar el detalle.");
+                                $arrResponse = ["status"=>false,"msg"=>"No se ha podido guardar el detalle."];
                             }
                         }else if($requestId=="existe"){
-                            $arrResponse = array("status"=>false,"msg"=>"El nombre ya existe, pruebe con uno diferente.");
+                            $arrResponse = ["status"=>false,"msg"=>"El nombre ya existe, pruebe con uno diferente."];
                         }else{
-                            $arrResponse = array("status"=>false,"msg"=>"No se ha podido guardar la cabecera.");
+                            $arrResponse = ["status"=>false,"msg"=>"No se ha podido guardar la cabecera."];
                         }
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);

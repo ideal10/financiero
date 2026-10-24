@@ -7,7 +7,7 @@
     $linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 
-    $out = array('error' => false);
+    $out = ['error' => false];
 
     $action = "show";
 
@@ -28,7 +28,7 @@
         
         $out['corte'] = $siguienteCorte;
 
-        $rutas = array();
+        $rutas = [];
 
         $sqlRutas = "SELECT id, nombre FROM srvrutas WHERE estado = 'S'";
         $resRutas = mysqli_query($linkbd,$sqlRutas);
@@ -42,7 +42,7 @@
 
     if ($action == 'cargaNovedades') {
          
-        $listadoNovedades = array();
+        $listadoNovedades = [];
 
         $sqlNovedades = "SELECT codigo_observacion, descripcion, afecta_facturacion FROM srv_tipo_observacion WHERE estado = 'S' ORDER BY codigo_observacion ASC";
         $resNovedades = mysqli_query($linkbd, $sqlNovedades);
@@ -65,13 +65,13 @@
         $corte = $_GET['corte'];
         $corteAnt = $corte - 1;
 
-        $datosUsuarios = array();
+        $datosUsuarios = [];
 
         $sqlUsuarios = "SELECT C.id, C.cod_usuario, DC.direccion, C.id_tercero FROM srvclientes AS C INNER JOIN srvdireccion_cliente AS DC ON C.id = DC.id_cliente WHERE C.estado = 'S' $filtro01 ORDER BY C.id_ruta ASC, C.codigo_ruta ASC";
         $resUsuarios = mysqli_query($linkbd, $sqlUsuarios);
         while ($rowUsuarios = mysqli_fetch_assoc($resUsuarios)) {
             
-            $datos = array();
+            $datos = [];
 
             $sqlTercero = "SELECT nombre1, nombre2, apellido1, apellido2, razonsocial FROM terceros WHERE id_tercero = $rowUsuarios[id_tercero]";
             $resTercero = mysqli_query($linkbd,$sqlTercero);

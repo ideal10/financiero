@@ -11,7 +11,7 @@
 		
 		$f = fopen('php://memory', 'w');
 		
-		$fields = array('Fecha Adquisición O Baja', 'Concepto', 'Codigo Contable', 'Detalle', 'Valor');
+		$fields = ['Fecha Adquisición O Baja', 'Concepto', 'Codigo Contable', 'Detalle', 'Valor'];
 		fputcsv($f, $fields, $delimiter,"\t\n\r");
 		
 		while($row=mysqli_fetch_row($res)){
@@ -21,10 +21,10 @@
 			
 			$detalle = $row[2];
 			$detalle = trim($detalle, ",;\t\n\r\x0B\0");
-			$caracteres = array(",", ";", "\t", "\n", "\r", "\x0B", "\0", "?", "\r\n");
+			$caracteres = [",", ";", "\t", "\n", "\r", "\x0B", "\0", "?", "\r\n"];
 			$detalle = str_replace($caracteres, "", $detalle);
 
-			$lineData = array($row[8], "ADQUISICION", $rowDebito[0], $detalle , $row[15]);
+			$lineData = [$row[8], "ADQUISICION", $rowDebito[0], $detalle , $row[15]];
 			fputcsv($f, $lineData, $delimiter,"\t\n\r");
 		}
 		

@@ -311,9 +311,9 @@ session_start();
 					<?php
 					$linkbd = conectar_bd();
 					$sqlr = "select *from tesorecaudos_det where tesorecaudos_det.id_recaudo=$_POST[idcomp] ";
-					$_POST['dcoding'] = array();
-					$_POST['dncoding'] = array();
-					$_POST['dvalores'] = array();
+					$_POST['dcoding'] = [];
+					$_POST['dncoding'] = [];
+					$_POST['dvalores'] = [];
 					$res = mysql_query($sqlr, $linkbd);
 					while ($row = mysql_fetch_row($res)) {
 						$_POST['dcoding'][] = $row[2];

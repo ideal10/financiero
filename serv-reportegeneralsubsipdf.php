@@ -94,9 +94,9 @@ EOD;
 	$pdf->SetFooterMargin(20);// set margins
 	$pdf->SetAutoPageBreak(TRUE, 20);// set auto page breaks
 	// set some language-dependent strings (optional)
-	if (@file_exists(dirname(__FILE__).'/lang/spa.php')) 
+	if (@file_exists(__DIR__.'/lang/spa.php')) 
 	{
-		require_once(dirname(__FILE__).'/lang/spa.php');
+		require_once(__DIR__.'/lang/spa.php');
 		$pdf->setLanguageArray($l);
 	}
 	// ---------------------------------------------------------
@@ -132,7 +132,7 @@ EOD;
 		else {$pdf->SetFillColor(255,255,255);$concolor=0;}
 		$pdf->Cell(140,$altura,"Total:",1,0,'R',true,0,0,false,'T','C');
 		$pdf->Cell(60,$altura,"$ ".number_format((float)$totalfac1,0,",",".")." ",1,1,'R',true,0,0,false,'T','C');
-		
+
 	// ---------------------------------------------------------
 	$pdf->Output('reportergeneralsubsidios.pdf', 'I');//Close and output PDF document
 ?>

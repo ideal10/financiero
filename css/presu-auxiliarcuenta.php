@@ -302,7 +302,7 @@ while($row=mysql_fetch_row($res))
 	 //echo $sqlr;
 	 //$res2=mysql_query($sqlr);
 	// $row2=mysql_fetch_row($res2);
-$tipor=array('','Predial','Industria y Comercio','Otros Recaudos');
+$tipor=['','Predial','Industria y Comercio','Otros Recaudos'];
   echo "<tr><td class='saludo3'><input type='hidden' name='tiporec[]' value='NOTAS BANCARIAS'>NOTAS BANCARIAS</td><td class='saludo3'><input type='hidden' name='nrec[]' value='$row[2]'>$row[2]</td><td class='saludo3'><input type='hidden' name='fecrec[]' value='$row[7]'>$row[7]</td><td class='saludo3'><input type='hidden' name='terrec[]' value='NOTAS BANCARIAS $row[2]'>NOTAS BANCARIAS $row[2]</td><td class='saludo3'><input type='hidden' name='valrec[]' value='$row[3]'>".number_format($row[3],2)."</td></tr>";
  	$sumad+=$row[3];
  }

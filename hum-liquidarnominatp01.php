@@ -183,7 +183,7 @@
 			$tiporedondeoibcp2 = 1000;
 			$tiporedondeoibca1 = -3;
 			$tiporedondeoibca2 = 1000;
-			$tnov = array();
+			$tnov = [];
 			$sqlr = "Select * from dominios where tipo='S' and nombre_dominio LIKE 'LICENCIAS' ";
 			$res = mysql_query($sqlr, $linkbd);
 			while ($r = mysql_fetch_row($res)) {
@@ -226,39 +226,39 @@
 				$_POST[tpensionemp] = $row[26];
 				//*** fin parametros de nomina *******					
 			}
-			$pf[] = array();
-			$pfcp = array();
-			$listaempleados = array();
-			$listadocumentos = array();
-			$listasalariobasico = array();
-			$listadevengados = array();
-			$listaauxalimentacion = array();
-			$listaauxtrasporte = array();
-			$listaotrospagos = array();
-			$listatotaldevengados = array();
-			$listaibc = array();
-			$listabaseparafiscales = array();
-			$listabasearp = array();
-			$listaarp = array();
-			$listasaludempleado = array();
-			$listasaludempresa = array();
-			$listasaludtotal = array();
-			$listapensionempleado = array();
-			$listapensionempresa = array();
-			$listapensiontotal = array();
-			$listafondosolidaridad = array();
-			$listaotrasdeducciones = array();
-			$listatotaldeducciones = array();
-			$listanetoapagar = array();
-			$listaccf = array();
-			$listasena = array();
-			$listaicbf = array();
-			$listainstecnicos = array();
-			$listaesap = array();
-			$listatotalparafiscales = array();
-			$listadiasincapacidad = array();
-			$listatipofondopension = array();
-			$listadiaslaborados = array();
+			$pf[] = [];
+			$pfcp = [];
+			$listaempleados = [];
+			$listadocumentos = [];
+			$listasalariobasico = [];
+			$listadevengados = [];
+			$listaauxalimentacion = [];
+			$listaauxtrasporte = [];
+			$listaotrospagos = [];
+			$listatotaldevengados = [];
+			$listaibc = [];
+			$listabaseparafiscales = [];
+			$listabasearp = [];
+			$listaarp = [];
+			$listasaludempleado = [];
+			$listasaludempresa = [];
+			$listasaludtotal = [];
+			$listapensionempleado = [];
+			$listapensionempresa = [];
+			$listapensiontotal = [];
+			$listafondosolidaridad = [];
+			$listaotrasdeducciones = [];
+			$listatotaldeducciones = [];
+			$listanetoapagar = [];
+			$listaccf = [];
+			$listasena = [];
+			$listaicbf = [];
+			$listainstecnicos = [];
+			$listaesap = [];
+			$listatotalparafiscales = [];
+			$listadiasincapacidad = [];
+			$listatipofondopension = [];
+			$listadiaslaborados = [];
 
 			switch ($_POST[tabgroup1]) {
 				case 1:
@@ -322,8 +322,8 @@
 					<td class="saludo1">Periodo Liquidar:</td>
 					<?php
 					if (!$_POST[oculto]) {
-						$_POST[diast] = array();
-						$_POST[empleados] = array();
+						$_POST[diast] = [];
+						$_POST[empleados] = [];
 					}
 					$sqlr = "select *from admfiscales where vigencia='$vigusu'";
 					$resp = mysql_query($sqlr, $linkbd);

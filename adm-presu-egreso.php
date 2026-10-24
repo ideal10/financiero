@@ -134,7 +134,7 @@ $_POST[oculto2] = $_GET[oculto2];
 			$sqlr = "select T.id_egreso, T.concepto, T.valortotal, T.estado, D.id_orden, sum(D.valor),T.retenciones,T.id_orden from tesoegresos T, tesoordenpago_det D where T.id_orden=D.id_orden and T.estado!='R' AND T.estado!='' $queryDate group by T.id_egreso";
 			//echo $sqlr."<br>";						
 			$resp = mysql_query($sqlr, $linkbd);
-			$arreglo = array();
+			$arreglo = [];
 			$resp = mysql_query($sqlr, $linkbd);
 			while ($row = mysql_fetch_row($resp)) {
 				$totalteso = 0;

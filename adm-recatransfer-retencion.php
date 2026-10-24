@@ -132,7 +132,7 @@ $_POST[oculto2] = $_GET[oculto2];
 			$sqlr = "select T.id_recaudo, T.concepto, T.valortotal, T.estado from tesorecaudotransferencia T, pptoingtranppto C  where T.estado!='N' $queryDate group by T.id_recaudo";
 
 			$resp = mysql_query($sqlr, $linkbd);
-			$arreglo = array();
+			$arreglo = [];
 			while ($row = mysql_fetch_row($resp)) {
 				$sql = "select C.idrecibo,sum(C.valor),C.cuenta from pptoingtranppto C  where C.idrecibo=$row[0]";
 				//echo $sql."<br>";

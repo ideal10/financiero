@@ -37,11 +37,11 @@
 	$objPHPExcel-> getActiveSheet ()
 		-> getStyle ('A1:A2')
 		-> getAlignment ()
-		-> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,) );
+		-> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: HORIZONTAL_CENTER ,] );
 	$objPHPExcel-> getActiveSheet ()
 		-> getStyle ('A3:S3')
 		-> getAlignment ()
-		-> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,) );
+		-> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,] );
 	$objPHPExcel-> getActiveSheet ()
 		-> getStyle ("A2")
         -> getFill ()
@@ -54,14 +54,14 @@
         -> setFillType (PHPExcel_Style_Fill :: FILL_SOLID)
         -> getStartColor ()
         -> setRGB ('22C6CB');
-	$borders = array(
-      'borders' => array(
-        'allborders' => array(
+	$borders = [
+      'borders' => [
+        'allborders' => [
           'style' => PHPExcel_Style_Border::BORDER_THIN,
-          'color' => array('argb' => 'FF000000'),
-        )
-      ),
-    );
+          'color' => ['argb' => 'FF000000'],
+        ]
+      ],
+    ];
 	$objPHPExcel->getActiveSheet()->getStyle('A1:S1')->applyFromArray($borders);
 	$objPHPExcel->getActiveSheet()->getStyle('A2:S2')->applyFromArray($borders);
 	$objPHPExcel->getActiveSheet()->getStyle('A3:S3')->applyFromArray($borders);
@@ -70,7 +70,7 @@
 	$objPHPExcel-> getActiveSheet ()
 		-> getStyle ('B:C')
 		-> getAlignment ()
-		-> applyFromArray (array ( 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,) );
+		-> applyFromArray ( [ 'horizontal'  =>  PHPExcel_Style_Alignment :: VERTICAL_JUSTIFY ,] );
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('C')->setWidth(10);
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('D')->setWidth(20);
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('E')->setWidth(55);
@@ -89,7 +89,7 @@
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('R')->setWidth(15);
 	$objPHPExcel-> getActiveSheet()->getColumnDimension('S')->setWidth(15);
 	$objWorksheet = $objPHPExcel->getActiveSheet();
-	$objWorksheet->fromArray(array(utf8_decode('No liquidacion'),utf8_decode('No Recibo caja'),utf8_decode('Vigencia'),utf8_decode('Codigo catastral'),utf8_decode('Tercero'),utf8_decode('Fecha'),utf8_decode('Avaluo'),utf8_decode('Tasa'),utf8_decode('Predial'),utf8_decode('Interes Predial'),utf8_decode('Bomberil'),utf8_decode('Interes Bomberil'),utf8_encode('Medio Ambiente'),utf8_encode('Interes M. Amb.'),utf8_decode('Descuentos'),utf8_decode('Total'),utf8_decode('Estado'),utf8_decode('Fecha de pago'),utf8_decode('Descuento Intereses')),NULL,'A3');
+	$objWorksheet->fromArray([utf8_decode('No liquidacion'),utf8_decode('No Recibo caja'),utf8_decode('Vigencia'),utf8_decode('Codigo catastral'),utf8_decode('Tercero'),utf8_decode('Fecha'),utf8_decode('Avaluo'),utf8_decode('Tasa'),utf8_decode('Predial'),utf8_decode('Interes Predial'),utf8_decode('Bomberil'),utf8_decode('Interes Bomberil'),utf8_encode('Medio Ambiente'),utf8_encode('Interes M. Amb.'),utf8_decode('Descuentos'),utf8_decode('Total'),utf8_decode('Estado'),utf8_decode('Fecha de pago'),utf8_decode('Descuento Intereses')],NULL,'A3');
 
 
 	preg_match("/([0-9]{2})\/([0-9]{2})\/([0-9]{4})/", $_GET['fecha1'],$fecha);
@@ -145,18 +145,18 @@
 
             $descIntereses = $rowDesc[0] + $rowDesc[1] + $rowDesc[2];
 
-			$objWorksheet->fromArray(array($row['idpredial'],$row1[0],$row['vigliquidada'],"COD:".$row['codigocatastral'],$row['tercero']." - ".$tercero,$row['fecha'],$row2[0],round($tasa,2),$row['predial'],$intpredial,$row['bomberil'],$intbomberil,$row['medioambiente'],$intambiental,$row['descuentos'],$row['totaliquidavig'],$row1[1],$row1[2],$descIntereses),NULL,"A$cont");
+			$objWorksheet->fromArray([$row['idpredial'],$row1[0],$row['vigliquidada'],"COD:".$row['codigocatastral'],$row['tercero']." - ".$tercero,$row['fecha'],$row2[0],round($tasa,2),$row['predial'],$intpredial,$row['bomberil'],$intbomberil,$row['medioambiente'],$intambiental,$row['descuentos'],$row['totaliquidavig'],$row1[1],$row1[2],$descIntereses],NULL,"A$cont");
 			$objPHPExcel->getActiveSheet()->getStyle("A$cont:S$cont")->applyFromArray($borders);
 			$objPHPExcel->getActiveSheet()->getStyle("H$cont:I$cont")->getNumberFormat()
 			->setFormatCode(PHPExcel_Style_NumberFormat::FORMAT_NUMBER_COMMA_SEPARATED1);
-			$objPHPExcel->getActiveSheet()->getStyle('A3:S3')->getAlignment()->applyFromArray(array('vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER,));
-			$objPHPExcel->getActiveSheet()->getStyle('A4:S4')->getAlignment()->applyFromArray(array('vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER,));
-			$objPHPExcel->getActiveSheet()->getStyle('A4')->getAlignment()->applyFromArray(array('horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_CENTER,));
-			$objPHPExcel->getActiveSheet()->getStyle('J:K')->getAlignment()->applyFromArray(array('horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_CENTER,));
-			$objPHPExcel->getActiveSheet()->getStyle('F3:H3')->getAlignment()->applyFromArray(array('horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_CENTER,));
-			$objPHPExcel->getActiveSheet()->getStyle('C3')->getAlignment()->applyFromArray(array('horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_CENTER,));
-			$objPHPExcel->getActiveSheet()->getStyle('A:S')->getAlignment()->applyFromArray(array('vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER,));
-			$objPHPExcel->getActiveSheet()->getStyle('A')->getAlignment()->applyFromArray(array('horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_CENTER,));
+			$objPHPExcel->getActiveSheet()->getStyle('A3:S3')->getAlignment()->applyFromArray(['vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER,]);
+			$objPHPExcel->getActiveSheet()->getStyle('A4:S4')->getAlignment()->applyFromArray(['vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER,]);
+			$objPHPExcel->getActiveSheet()->getStyle('A4')->getAlignment()->applyFromArray(['horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_CENTER,]);
+			$objPHPExcel->getActiveSheet()->getStyle('J:K')->getAlignment()->applyFromArray(['horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_CENTER,]);
+			$objPHPExcel->getActiveSheet()->getStyle('F3:H3')->getAlignment()->applyFromArray(['horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_CENTER,]);
+			$objPHPExcel->getActiveSheet()->getStyle('C3')->getAlignment()->applyFromArray(['horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_CENTER,]);
+			$objPHPExcel->getActiveSheet()->getStyle('A:S')->getAlignment()->applyFromArray(['vertical' => PHPExcel_Style_Alignment::VERTICAL_CENTER,]);
+			$objPHPExcel->getActiveSheet()->getStyle('A')->getAlignment()->applyFromArray(['horizontal' => PHPExcel_Style_Alignment::HORIZONTAL_CENTER,]);
 			$objPHPExcel-> getActiveSheet()-> getStyle ("A3:S3")-> getFont ()-> setBold ( true );
 
 			$cont=$cont+1;

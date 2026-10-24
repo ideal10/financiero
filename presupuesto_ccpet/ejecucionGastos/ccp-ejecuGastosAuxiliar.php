@@ -7,7 +7,7 @@
 	$linkbd = conectar_v7();
 	$linkbd -> set_charset("utf8");
 
-    $out = array('error' => false);
+    $out = ['error' => false];
 
     $action = "show";
 
@@ -32,7 +32,7 @@
         $fechaFin = "$fecha[3]-$fecha[2]-$fecha[1]";
         $vigenciaFin = $fecha[3];
 
-        $auxiliar = array();
+        $auxiliar = [];
 
         if($cpc == "") {
             $inicial = 0;
@@ -40,7 +40,7 @@
             $sqlPresupuestoInicial = "SELECT COALESCE(valor,0), vigencia FROM ccpetinicialgastosfun WHERE cuenta LIKE '$cuenta' AND seccion_presupuestal LIKE '$secPresupuestal' AND vigencia_gasto LIKE '$vigGasto' AND medio_pago LIKE '$medioPago' AND fuente LIKE '$fuente' AND (vigencia = '$vigenciaIni' OR vigencia = '$vigenciaFin')";
             $rowPresupuestoInicial = mysqli_fetch_row(mysqli_query($linkbd, $sqlPresupuestoInicial));
                
-            $datos = array();
+            $datos = [];
     
             array_push($datos, "T");
             array_push($datos, "Presupuesto inicial");
@@ -59,7 +59,7 @@
             $resAdiciones = mysqli_query($linkbd, $sqlAdiciones);
             while ($rowAdiciones = mysqli_fetch_row($resAdiciones)) {
                 
-                $datos = array();
+                $datos = [];
 
                 $estado = $rowAdiciones[3] == 'S' ? 'Activo' : 'Anulado';
     
@@ -73,7 +73,7 @@
                 array_push($auxiliar, $datos);
             }
     
-            $datos = array();
+            $datos = [];
     
             array_push($datos, "T");
             array_push($datos, " Total Adición");
@@ -89,7 +89,7 @@
             $resReducciones = mysqli_query($linkbd, $sqlReducciones);
             while ($rowReducciones = mysqli_fetch_row($resReducciones)) {
                 
-                $datos = array();
+                $datos = [];
 
                 $estado = $rowReducciones[3] == 'S' ? 'Activo' : 'Anulado';
     
@@ -104,7 +104,7 @@
             }
     
     
-            $datos = array();
+            $datos = [];
     
             array_push($datos, "T");
             array_push($datos, " Total Reducción");
@@ -120,7 +120,7 @@
             $resCredito = mysqli_query($linkbd, $sqlCredito);
             while ($rowCredito = mysqli_fetch_row($resCredito)) {
                 
-                $datos = array();
+                $datos = [];
 
                 $estado = $rowCredito[3] == 'S' ? 'Activo' : 'Anulado';
     
@@ -134,7 +134,7 @@
                 array_push($auxiliar, $datos);
             }
     
-            $datos = array();
+            $datos = [];
     
             array_push($datos, "T");
             array_push($datos, " Total Creditos");
@@ -151,7 +151,7 @@
             $resContraCredito = mysqli_query($linkbd, $sqlContraCredito);
             while ($rowContraCredito = mysqli_fetch_row($resContraCredito)) {
                 
-                $datos = array();
+                $datos = [];
 
                 $estado = $rowContraCredito[3] == 'S' ? 'Activo' : 'Anulado';
     
@@ -165,7 +165,7 @@
                 array_push($auxiliar, $datos);
             }
     
-            $datos = array();
+            $datos = [];
     
             array_push($datos, "T");
             array_push($datos, " Total ContraCredito");
@@ -176,7 +176,7 @@
             array_push($auxiliar, $datos);
     
     
-            $datos = array();
+            $datos = [];
     
             $definitivo = 0;
             $definitivo = $inicial + $totalAdicion - $totalReduccion + $totalCredito - $totalContraCredito;
@@ -191,7 +191,7 @@
         }
         else {
 
-            $datos = array();
+            $datos = [];
     
             array_push($datos, "T");
             array_push($datos, "Presupuesto inicial");
@@ -201,7 +201,7 @@
             array_push($datos, 0);
             array_push($auxiliar, $datos);
 
-            $datos = array();
+            $datos = [];
     
             array_push($datos, "T");
             array_push($datos, " Total Adición");
@@ -211,7 +211,7 @@
             array_push($datos, 0);
             array_push($auxiliar, $datos);
 
-            $datos = array();
+            $datos = [];
     
             array_push($datos, "T");
             array_push($datos, " Total Reducción");
@@ -221,7 +221,7 @@
             array_push($datos, 0);
             array_push($auxiliar, $datos);
 
-            $datos = array();
+            $datos = [];
     
             array_push($datos, "T");
             array_push($datos, " Total Creditos");
@@ -231,7 +231,7 @@
             array_push($datos, 0);
             array_push($auxiliar, $datos);
 
-            $datos = array();
+            $datos = [];
     
             array_push($datos, "T");
             array_push($datos, " Total ContraCredito");
@@ -241,7 +241,7 @@
             array_push($datos, 0);
             array_push($auxiliar, $datos);
             
-            $datos = array();
+            $datos = [];
 
             array_push($datos, "T");
             array_push($datos, "Definitivo");
@@ -268,7 +268,7 @@
                 $valor = 0;
                 $valor = $rowCdp[2]-$rowCdpRev[0];
 
-                $datos = array();
+                $datos = [];
 
                 $estado = $rowCdp[4] != 'R' ? 'Activo' : 'Reversado';
 
@@ -284,7 +284,7 @@
             }
         }
 
-        $datos = array();
+        $datos = [];
 
         array_push($datos, "T");
         array_push($datos, " Total Disponibilidad");
@@ -308,7 +308,7 @@
                 $valor = 0;
                 $valor = $rowRp[2] - $rowRpRev[0];
 
-                $datos = array();
+                $datos = [];
 
                 $estado = $rowRp[4] != 'R' ? 'Activo' : 'Reversado';
 
@@ -324,7 +324,7 @@
             }
         }
 
-        $datos = array();
+        $datos = [];
 
         array_push($datos, "T");
         array_push($datos, " Total Compromisos");
@@ -342,7 +342,7 @@
 
             if ($rowCxp) {
 
-                $datos = array();
+                $datos = [];
 
                 array_push($datos, "D");
                 array_push($datos, "Obligacion");
@@ -361,7 +361,7 @@
             
             if ($rowCxpNomina) {
 
-                $datos = array();
+                $datos = [];
 
                 array_push($datos, "D");
                 array_push($datos, "Obligacion Nomina");
@@ -374,7 +374,7 @@
             }
         }
 
-        $datos = array();
+        $datos = [];
 
         array_push($datos, "T");
         array_push($datos, " Total Obligaciones");
@@ -393,7 +393,7 @@
             
             if ($rowEgreso) {
 
-                $datos = array();
+                $datos = [];
 
                 array_push($datos, "D");
                 array_push($datos, "Egreso");
@@ -412,7 +412,7 @@
             
             if ($rowEgresoNomina) {
  
-                $datos = array();
+                $datos = [];
 
                 array_push($datos, "D");
                 array_push($datos, "Egreso Nomina");
@@ -425,7 +425,7 @@
             }
         }
 
-        $datos = array();
+        $datos = [];
 
         array_push($datos, "T");
         array_push($datos, " Total Egresos");
@@ -443,7 +443,7 @@
         }
         
 
-        $datos = array();
+        $datos = [];
 
         array_push($datos, "T");
         array_push($datos, " Total Saldo");

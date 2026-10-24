@@ -182,8 +182,8 @@ $filtro = "'" . $_GET['filtro'] . "'";
             }
 
             //Variables para guardar en detalles facturacion
-            $saldos = array();
-            $abonos = array();
+            $saldos = [];
+            $abonos = [];
 
             $sqlAsignacionServicios = "SELECT id_servicio FROM srvasignacion_servicio WHERE id_clientes = '$rowCorteDetalles[0]' AND estado = 'S' ";
             $resAsignacionServicios = mysqli_query($linkbd, $sqlAsignacionServicios);

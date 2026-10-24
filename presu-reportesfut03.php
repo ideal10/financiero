@@ -52,7 +52,7 @@ date_default_timezone_set("America/Bogota");
 		<tr><?php menu_desplegable("presu"); ?></tr>
 		<tr>
 			<?php
-			$informes = array();
+			$informes = [];
 			$informes[1] = "538";
 			$informes[2] = "539";
 			$informes[3] = "540";

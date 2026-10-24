@@ -218,9 +218,9 @@ date_default_timezone_set("America/Bogota");
 		$vigusu = vigencia_usuarios($_SESSION['cedulausu']);
 		//*********** 11050501	CAJA PRINCIPAL esta es la cuenta que va a credito en todas las consignacones
 		if ($_POST['oculto'] == "") {
-			$_POST['dcoding'] = array();
-			$_POST['dncoding'] = array();
-			$_POST['dvalores'] = array();
+			$_POST['dcoding'] = [];
+			$_POST['dncoding'] = [];
+			$_POST['dvalores'] = [];
 			$check1 = "checked";
 			$fec = date("d/m/Y");
 			$_POST['vigencia'] = $vigusu;

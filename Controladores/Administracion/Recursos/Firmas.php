@@ -111,17 +111,17 @@
                         }
                         if($request > 0){
                             if($opcion == 1){
-                                $arrResponse = array("status" => true, "msg" => 'Datos guardados.',"id"=>$request);
+                                $arrResponse = ["status" => true, "msg" => 'Datos guardados.',"id"=>$request];
                             }else{
-                                $arrResponse = array("status" => true, "msg" => 'Datos actualizados.');
+                                $arrResponse = ["status" => true, "msg" => 'Datos actualizados.'];
                             }
                         }else if($request == "existe"){
-                            $arrResponse = array("status" => false, "msg" => 'El nombre de documento ya existe, intente con otro.');
+                            $arrResponse = ["status" => false, "msg" => 'El nombre de documento ya existe, intente con otro.'];
                         }else{
-                            $arrResponse = array("status" => false, "msg" => 'Ha ocurriendo un error, inténtelo de nuevo.');
+                            $arrResponse = ["status" => false, "msg" => 'Ha ocurriendo un error, inténtelo de nuevo.'];
                         }
                     }else{
-                        $arrResponse = array("status"=>false,"msg"=>"Por favor, revise los campos.","errores"=>$errores);
+                        $arrResponse = ["status"=>false,"msg"=>"Por favor, revise los campos.","errores"=>$errores];
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }
@@ -153,14 +153,14 @@
                     $intId = intval($_POST['codigo']);
                     $request = $this->model->selectDatos($intId);
                     if(!empty($request)){
-                        $arrResponse = array(
+                        $arrResponse = [
                             "status"=>true,
                             "data"=>$request,
                             "consecutivos"=>getConsecutivos("adm_firma","id"),
                             "modulos"=>$this->model->selectModulos($intId)
-                        );
+                        ];
                     }else{
-                        $arrResponse = array("status"=>false,"consecutivo"=>searchConsec("adm_firma ","id")-1);
+                        $arrResponse = ["status"=>false,"consecutivo"=>searchConsec("adm_firma ","id")-1];
                     }
                     echo json_encode($arrResponse,JSON_UNESCAPED_UNICODE);
                 }

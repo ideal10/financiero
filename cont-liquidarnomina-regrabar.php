@@ -98,8 +98,8 @@ ini_set('max_execution_time', 7200);
 	</table>
 	<form name="form2" method="post" action="">
 		<?php
-		$pf[] = array();
-		$pfcp = array();
+		$pf[] = [];
+		$pfcp = [];
 		?>
 		<table class="inicio" align="center">
 			<tr>
@@ -187,9 +187,9 @@ ini_set('max_execution_time', 7200);
 				<td class="saludo1">Periodo Liquidar:</td>
 				<?php
 				if (!$_POST[oculto]) {
-					$_POST[diast] = array();
-					$_POST[devengado] = array();
-					$_POST[empleados] = array();
+					$_POST[diast] = [];
+					$_POST[devengado] = [];
+					$_POST[empleados] = [];
 				}
 				$sqlr = "select * from admfiscales where vigencia='$_POST[vigenomi]'";
 				$resp = mysql_query($sqlr, $linkbd);
@@ -358,20 +358,20 @@ ini_set('max_execution_time', 7200);
 		</table>
 		<div class="subpantalla">
 			<?php
-			$listacuentas = array();
-			$listanombrecuentas = array();
-			$listaterceros = array();
-			$listanombreterceros = array();
-			$listaccs = array();
-			$listadetalles = array();
-			$listadebitos = array();
-			$listacreditos = array();
-			$listacajacf[] = array();
-			$listasena[] = array();
-			$listaicbf[] = array();
-			$listainstecnicos[] = array();
-			$listaesap[] = array();
-			$listatipo[] = array();
+			$listacuentas = [];
+			$listanombrecuentas = [];
+			$listaterceros = [];
+			$listanombreterceros = [];
+			$listaccs = [];
+			$listadetalles = [];
+			$listadebitos = [];
+			$listacreditos = [];
+			$listacajacf[] = [];
+			$listasena[] = [];
+			$listaicbf[] = [];
+			$listainstecnicos[] = [];
+			$listaesap[] = [];
+			$listatipo[] = [];
 			$crit1 = $crit2 = " ";
 			$con = 1;
 			$sqlr = "SELECT mes,vigencia FROM humnomina WHERE id_nom='$_POST[idliq]'";

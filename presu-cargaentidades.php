@@ -253,7 +253,7 @@ date_default_timezone_set("America/Bogota");
 									<td class='titulos'>CUENTA POR PAGAR</td>
 									<td class='titulos'>SALDO</td>
 								</tr>";
-						$cuentachipno = array();
+						$cuentachipno = [];
 						$co = 'saludo1a';
 						$co2 = 'saludo2';
 						$sumdeb = 0;
